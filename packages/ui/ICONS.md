@@ -1,11 +1,11 @@
 # Kovil icons
 
-Status: geometry and motion math shipped. Renderer and glass tiers are blocked on dependencies (below).
+- `src/icons/paths.ts`: 32 original icons on a 24 grid, 2 px rounded stroke. Outline + filled (`fillable`).
+- `src/icons/Icon.tsx`: static glyph renderer (react-native-svg). Label optional; omit for decorative icons.
+- `src/icons/GlassIcon.tsx`: glass container, tiers `frosted | tile | jelly`, water ripple, jelly squash, sheen sweep. 44 pt minimum target.
+- `src/icons/LiquidTabBar.tsx`: liquid-glass tab bar (spring capsule, velocity stretch, filled-icon lift, springing badge). Used by the customer app.
+- `src/icons/LikeIcon.tsx`: liquid-fill heart with droplet burst. Used by the wishlist heart.
+- `src/icons/motion-math.ts`: pure curves, reduced motion collapses to end state (`motionProgress`).
+- `apps/customer/app/icons.tsx`: `/icons` showcase, demo mode only (redirects otherwise).
 
-- `src/icons/paths.ts`: 32 original icons on a 24 grid, 2 px rounded stroke. `fillable` = solid variant fills closed shapes; line-only icons thicken the stroke.
-- `src/icons/motion-math.ts`: pure curves (liquid fill, droplet burst, ripple, bag wobble, metaball tab blob). `motionProgress(reduced, p)` collapses to an instant state change under reduced motion.
-- Tests: `src/icons/icons.test.ts` (vitest).
-
-Blocked:
-- Renderer (`react-native-svg`) and the animated components (HeartButton fill, bag drop, tab blob, bell swing, search lens, check draw-on): new native dependency. A `package.json` change on main makes `pnpm install --frozen-lockfile` fail until the lockfile bot PR merges.
-- Glass tiers (frosted layer, iridescent tiles, crystal jelly) need build-time WebP rendering (resvg or sharp) and a dependency decision.
+Not built yet: WebP pre-render pipeline (`scripts/render-icons.mjs` with @resvg/resvg-js, dependency added), blur-based frosted layers (react-native-svg has no blur), drag-to-select on the tab bar, category glyphs (tops, bottoms, etc.).

@@ -28,6 +28,7 @@ const SCREENS = [
   { slug: "product-sizechart", path: "/product/p-linen-shirt", action: "sizeChart" },
   { slug: "deals", path: "/deals" },
   { slug: "likes", path: "/likes" },
+  { slug: "icons", path: "/icons" },
   { slug: "cart", path: "/cart" },
   { slug: "checkout", path: "/checkout" },
   { slug: "orders", path: "/orders" },
