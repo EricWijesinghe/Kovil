@@ -26,6 +26,6 @@ export function Screen({ children, scroll = true, style, edges = ["top"], maxWid
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1 },
+  root: { flex: 1, overflow: "hidden" },
   pad: { padding: space.lg, paddingBottom: 120, gap: space.lg },
 });

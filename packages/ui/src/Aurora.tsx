@@ -38,7 +38,8 @@ export function Aurora() {
   const { width: w, height: h } = useWindowDimensions();
   const big = Math.max(w, h) * 0.6;
   return (
-    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+    // Blobs are larger than the screen by design: clip them so they never widen the page (web scrollWidth, RTL shift).
+    <View style={[StyleSheet.absoluteFill, styles.clip]} pointerEvents="none">
       <LinearGradient colors={color.aurora} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
       <Blob c={color.blobs[0]} x={w * 0.15} y={h * 0.12} size={big} phase={0} />
       <Blob c={color.blobs[1]} x={w * 0.95} y={h * 0.35} size={big * 0.9} phase={1} />
@@ -48,3 +49,5 @@ export function Aurora() {
     </View>
   );
 }
+
+const styles = StyleSheet.create({ clip: { overflow: "hidden" } });
