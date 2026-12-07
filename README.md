@@ -37,6 +37,23 @@ pnpm install && pnpm turbo run lint typecheck test
 Local secrets: none. `.env.example` lists variable names with fake placeholder values only.
 License: proprietary, all rights reserved (see [`LICENSE`](LICENSE)); the owner has not chosen one yet.
 
+## Live demo
+
+Demo data only, no backend or payments. Built from `main` by [`pages-demo.yml`](.github/workflows/pages-demo.yml) and published to GitHub Pages.
+
+- [Demo landing and screenshot gallery](https://ericwijesinghe.github.io/Kovil/)
+- [Customer app](https://ericwijesinghe.github.io/Kovil/app/) (Expo web export, demo fixtures)
+- [Console](https://ericwijesinghe.github.io/Kovil/console/) (Vite demo build, demo fixtures)
+- Website: screenshots only (its server features do not export statically)
+
+| Customer, Korean, mobile | Customer, English, mobile | Customer product, Korean |
+|---|---|---|
+| ![Customer home in Korean](docs/screenshots/customer-ko-mobile-home.png) | ![Customer home in English](docs/screenshots/customer-en-mobile-home.png) | ![Product page in Korean](docs/screenshots/customer-ko-mobile-product.png) |
+
+| Customer cart, Korean | Console dashboard, English | Website home, English |
+|---|---|---|
+| ![Cart in Korean](docs/screenshots/customer-ko-mobile-cart.png) | ![Console dashboard in English](docs/screenshots/console-en-desktop.png) | ![Website home in English](docs/screenshots/web-en-desktop-home.png) |
+
 ## Documentation
 
 - [`docs/README.md`](docs/README.md): documentation index and deliverable map

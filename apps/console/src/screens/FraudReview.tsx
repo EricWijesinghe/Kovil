@@ -39,7 +39,7 @@ function FraudReviewView() {
                 {r.orderId.slice(0, 8)} · {t("fraud.score", { score: r.riskScore })} · {t(`fraud.band.${riskBand(r.riskScore)}`)}
               </span>
               <span className="flex flex-wrap gap-2">
-                <Badge label={t(`fraud.action.${r.action}`)} />
+                <Badge label={t(`fraud.action.${r.action}`)} tone="urgency" />
                 <Badge label={t(`fraud.status.${r.status}`)} />
               </span>
               {canDecide(r.status) ? <DecisionButtons id={r.id} /> : null}

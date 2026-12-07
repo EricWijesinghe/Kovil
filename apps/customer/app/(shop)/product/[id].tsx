@@ -20,7 +20,6 @@ import { HeartButton } from "../../../src/likes/HeartButton";
 import { ProductGallery } from "../../../src/product/ProductGallery";
 import { SellerBlock } from "../../../src/product/SellerBlock";
 import { StickyBuyBar } from "../../../src/product/StickyBuyBar";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 // Buy bar: pill (~72px) + bottom padding and margin. Keep in step with StickyBuyBar.
 const BUY_BAR_CLEARANCE = 160;
@@ -34,7 +33,6 @@ export default function ProductScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t, locale } = useT();
   const { width } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
   const cart = useCart();
   const q = useLoadedProduct(id ?? "", locale);
   const [size, setSize] = useState("");
@@ -61,6 +59,7 @@ export default function ProductScreen() {
   const variant = findVariant(p, size, colorName);
   const canBuy = !!variant && variant.stock > 0;
   const stock = variant?.stock ?? 0;
+  const low = canBuy && stockState(stock) === "low";
   const imgW = Math.min(width - space.lg * 2, MAX_IMG);
 
   const add = () => {
@@ -76,7 +75,7 @@ export default function ProductScreen() {
 
   return (
     <View style={{ flex: 1 }}>
-      <Screen maxWidth={720} style={{ paddingBottom: BUY_BAR_CLEARANCE + insets.bottom }}>
+      <Screen maxWidth={720} bottomInset={BUY_BAR_CLEARANCE}>
         <View style={styles.header}>
           <Press onPress={() => router.back()} accessibilityLabel={t("shop.back")}>
             <Glass radius={radius.pill} strong style={styles.round}><Ionicons name="chevron-back" size={22} color={color.text} /></Glass>
@@ -97,8 +96,8 @@ export default function ProductScreen() {
         </GlassCard>
         <GlassCard>
           <VariantPicker product={p} size={size} color={colorName} onSize={(s) => { setSize(s); setColorName(firstInStock(p, s)?.color ?? colorName); }} onColor={setColorName} />
-          <Txt variant="caption" tone={canBuy ? color.success : color.danger}>
-            {!canBuy ? t("shop.soldOut") : stockState(stock) === "low" ? t("shop.lowStock", { count: stock }) : t("shop.inStock", { count: stock })}
+          <Txt variant="caption" tone={!canBuy ? color.danger : low ? color.urgency.text : color.success}>
+            {!canBuy ? t("shop.soldOut") : low ? t("shop.lowStock", { count: stock }) : t("shop.inStock", { count: stock })}
           </Txt>
           <SizeChartSheet rows={p.sizeChart} />
         </GlassCard>
@@ -109,6 +108,7 @@ export default function ProductScreen() {
       </Screen>
       <StickyBuyBar
         priceKrw={p.priceKrw}
+        compareAtKrw={p.compareAtKrw}
         state={{ canBuy, added, soldOut: !canBuy }}
         onAdd={add}
       />

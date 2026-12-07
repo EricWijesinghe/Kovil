@@ -8,7 +8,6 @@ import com.kovil.shared.security.StepUpVerifier;
 import com.kovil.user.api.UserDtos.ContactReveal;
 import com.kovil.user.api.UserDtos.PiiRevealRequest;
 import com.kovil.user.api.UserDtos.UserStatusUpdate;
-import com.kovil.user.internal.PiiRevealService;
 import jakarta.validation.Valid;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;

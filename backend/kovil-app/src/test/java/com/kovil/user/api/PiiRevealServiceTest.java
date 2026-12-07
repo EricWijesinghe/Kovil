@@ -1,4 +1,4 @@
-package com.kovil.user.internal;
+package com.kovil.user.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -16,6 +16,7 @@ import com.kovil.shared.security.Actor;
 import com.kovil.shared.security.Role;
 import com.kovil.shared.security.StepUpVerifier;
 import com.kovil.user.api.UserDtos.ContactReveal;
+import com.kovil.user.internal.UserRepository;
 import com.kovil.user.internal.UserRepository.EncryptedContacts;
 import java.util.Optional;
 import java.util.Set;

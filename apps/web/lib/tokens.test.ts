@@ -6,6 +6,11 @@ describe("tokenCss", () => {
     expect(tokenCss).toContain("--k-color-ink: #07061A;");
   });
 
+  it("resolves alias references to concrete colours", () => {
+    expect(tokenCss).toContain("--k-color-action-bg: #FFB547;");
+    expect(tokenCss).not.toContain("{");
+  });
+
   it("adds px units to blur and radius dimensions only", () => {
     expect(tokenCss).toContain("--k-blur-glass: 28px;");
     expect(tokenCss).toContain("--k-motion-spring-damping: 18;");

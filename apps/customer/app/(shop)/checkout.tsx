@@ -71,8 +71,8 @@ export default function CheckoutScreen() {
       <CouponApplyPanel coupons={usableCoupons(wallet, new Date())} selected={couponIds} onChange={changeCoupons} />
       <Glass radius={radius.lg} style={{ padding: space.md, gap: space.sm }} accessibilityRole="summary">
         <Row label={t("shop.subtotal")} value={formatKrw(total)} />
-        <Row label={t("shop.shipping")} value={shipping === 0 ? t("shop.freeShipping") : formatKrw(shipping)} />
-        {discount > 0 ? <Row label={t("promo.checkout.discount")} value={`-${formatKrw(discount)}`} /> : null}
+        <Row label={t("shop.shipping")} value={shipping === 0 ? t("shop.freeShipping") : formatKrw(shipping)} tone={shipping === 0 ? color.savings.text : undefined} />
+        {discount > 0 ? <Row label={t("promo.checkout.discount")} value={`-${formatKrw(discount)}`} tone={color.savings.text} /> : null}
         <Row label={t("shop.total")} value={formatKrw(total + shipping - discount)} strong />
       </Glass>
       <PaymentMethodPicker value={selection} onChange={setSelection} />
@@ -87,11 +87,11 @@ export default function CheckoutScreen() {
   );
 }
 
-function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+function Row({ label, value, strong, tone }: { label: string; value: string; strong?: boolean; tone?: string | undefined }) {
   return (
     <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
       <Txt dim={!strong} variant={strong ? "bodyLg" : "body"}>{label}</Txt>
-      <Txt variant={strong ? "bodyLg" : "body"}>{value}</Txt>
+      <Txt variant={strong ? "bodyLg" : "body"} tone={tone}>{value}</Txt>
     </View>
   );
 }

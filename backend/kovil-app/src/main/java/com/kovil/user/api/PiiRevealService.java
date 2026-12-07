@@ -1,4 +1,4 @@
-package com.kovil.user.internal;
+package com.kovil.user.api;
 
 import com.kovil.audit.AuditEvent;
 import com.kovil.audit.AuditWriter;
@@ -7,6 +7,7 @@ import com.kovil.shared.error.ProblemException;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.security.StepUpVerifier;
 import com.kovil.user.api.UserDtos.ContactReveal;
+import com.kovil.user.internal.UserRepository;
 import com.kovil.user.internal.UserRepository.EncryptedContacts;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;

@@ -41,7 +41,7 @@ export default function ProfileScreen() {
         )}
       </GlassCard>
       {hasRole("SELLER") ? (
-        <Press onPress={() => router.push("/(seller)")} accessibilityLabel={t("shop.sellerMode")}>
+        <Press onPress={() => router.push("/(seller)/dashboard")} accessibilityLabel={t("shop.sellerMode")}>
           <GlassCard><Txt variant="bodyLg">{t("shop.sellerMode")}</Txt></GlassCard>
         </Press>
       ) : null}

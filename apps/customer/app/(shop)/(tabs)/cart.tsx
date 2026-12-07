@@ -24,7 +24,7 @@ export default function CartScreen() {
       {lines.map((l) => <LineRow key={l.key} line={l} onQty={(q) => void setQuantity(l.key, q)} />)}
       <GlassCard strong>
         <Row label={t("shop.subtotal")} value={formatKrw(total)} />
-        <Row label={t("shop.shipping")} value={shipping === 0 ? t("shop.freeShipping") : formatKrw(shipping)} />
+        <Row label={t("shop.shipping")} value={shipping === 0 ? t("shop.freeShipping") : formatKrw(shipping)} tone={shipping === 0 ? color.savings.text : undefined} />
         <Row label={t("shop.total")} value={formatKrw(total + shipping)} strong />
         <Txt variant="caption" faint>{t("shop.freeShippingNote", { amount: formatKrw(50000) })}</Txt>
       </GlassCard>
@@ -55,11 +55,11 @@ function LineRow({ line, onQty }: { line: CartLine; onQty: (q: number) => void }
   );
 }
 
-function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+function Row({ label, value, strong, tone }: { label: string; value: string; strong?: boolean; tone?: string | undefined }) {
   return (
     <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
       <Txt dim={!strong} variant={strong ? "bodyLg" : "body"}>{label}</Txt>
-      <Txt variant={strong ? "bodyLg" : "body"}>{value}</Txt>
+      <Txt variant={strong ? "bodyLg" : "body"} tone={tone}>{value}</Txt>
     </View>
   );
 }

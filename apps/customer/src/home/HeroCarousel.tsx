@@ -1,4 +1,4 @@
-import { Button, color, Glass, gradient, radius, space, Txt } from "@kovil/ui";
+import { Button, color, Glass, GradientFill, gradient, radius, space, Txt } from "@kovil/ui";
 import { Image } from "expo-image";
 import { useState } from "react";
 import { ScrollView, StyleSheet, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
@@ -57,7 +57,7 @@ function Slide({ width, index, eyebrow, title, cta, onCta, imageUrl }: {
       {imageUrl ? (
         <Image source={imageUrl} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} />
       ) : (
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: pair?.[0] ?? color.night }]} />
+        <GradientFill colors={pair ?? [color.night, color.ink]} />
       )}
       <View style={styles.copy}>
         <Txt variant="caption" faint>{eyebrow}</Txt>

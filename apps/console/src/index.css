@@ -9,6 +9,11 @@
   --color-rose: #ff6b8b;
   --color-success: #3ddc97;
   --color-danger: #ff5a6e;
+  /* ADR-030 rev.2 roles: trust = verification/payout, urgency = SLA breach/fraud flag. */
+  --color-trust: #6ca8ff;
+  --color-trust-text: #8fbdff;
+  --color-urgency: #ff7a59;
+  --color-urgency-text: #ff8a6e;
   --font-sans: system-ui, -apple-system, "Segoe UI", "Noto Sans KR", "Noto Sans Arabic", sans-serif;
 }
 

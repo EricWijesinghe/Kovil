@@ -16,6 +16,7 @@ export { Press } from "./Press";
 export { Button } from "./Button";
 export { Badge, Chip } from "./Chip";
 export { Field } from "./Field";
-export { Screen } from "./Screen";
+export { CHROME_CLEARANCE, Screen } from "./Screen";
+export { GradientFill } from "./GradientFill";
 export { GlassTabBar, type TabBarLike } from "./GlassTabBar";
 export { Empty, Failed, Loading } from "./States";

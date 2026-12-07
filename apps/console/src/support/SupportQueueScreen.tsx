@@ -68,8 +68,8 @@ function SupportQueueView() {
   );
 }
 
-function slaTone(state: SlaState): "neutral" | "saffron" | "danger" | "success" {
-  if (state === "breached") return "danger";
+function slaTone(state: SlaState): "neutral" | "saffron" | "urgency" | "success" {
+  if (state === "breached") return "urgency";
   if (state === "atRisk") return "saffron";
   if (state === "ok") return "success";
   return "neutral";
