@@ -24,14 +24,14 @@ function mountPreview(entries = [DANGER, SAFE]) {
 describe("diff confirm keyboard path", () => {
   it("keeps cancel first in tab order and enabled", () => {
     const { buttons } = mountPreview();
-    expect(buttons()[0]?.textContent).toBe("cc.diff.cancel");
+    expect(buttons()[0]?.textContent).toBe("Cancel");
     expect(buttons()[0]?.disabled).toBe(false);
   });
 
   it("labels the confirm button with the verb and key, disabled until typed", () => {
     const { buttons } = mountPreview();
     const confirm = buttons()[1];
-    expect(confirm?.textContent).toBe("cc.verb.lower checkout.payment_request_hours");
+    expect(confirm?.textContent).toBe("Lower checkout.payment_request_hours");
     expect(confirm?.disabled).toBe(true);
   });
 
@@ -71,10 +71,10 @@ describe("diff confirm keyboard path", () => {
   });
 
   it("shows the dangerous badge only for dangerous-direction keys", () => {
-    expect(mountPreview([DANGER]).host.textContent).toContain("cc.badge.dangerDown");
+    expect(mountPreview([DANGER]).host.textContent).toContain("Dangerous: lowering");
     cleanup();
     const { host, buttons } = mountPreview([SAFE]);
-    expect(host.textContent).not.toContain("cc.badge.dangerDown");
+    expect(host.textContent).not.toContain("Dangerous: lowering");
     expect(buttons()[1]?.disabled).toBe(false);
   });
 });

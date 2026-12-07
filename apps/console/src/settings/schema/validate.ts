@@ -56,6 +56,5 @@ export function validateCidrs(text: string): string | null {
 function validateJson(spec: SettingSpec, value: unknown): string | null {
   if (spec.widget !== "CIDR_LIST") return typeof value === "object" ? null : "cc.err.type";
   if (!Array.isArray(value) || !value.every((v) => typeof v === "string")) return "cc.err.type";
-  return validateCidrs(value.join("
-"));
+  return validateCidrs(value.join("\n"));
 }

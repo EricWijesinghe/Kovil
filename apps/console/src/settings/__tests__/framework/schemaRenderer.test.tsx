@@ -56,7 +56,7 @@ describe("schema renderer, one control per type", () => {
   it("SECRET_REF shows presence only, no input", () => {
     const host = mount("t.secret");
     expect(host.querySelector("input,textarea,select")).toBeNull();
-    expect(host.textContent).toContain("cc.secret.notSet");
+    expect(host.textContent).toContain("Not set");
   });
 
   it("SEMVER falls back to a text input", () => {
