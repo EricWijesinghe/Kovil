@@ -1,4 +1,10 @@
 /* Kovil Glass (ADR-030). Tokens come from packages/ui via lib/tokens.ts as --k-* custom properties. */
+:root {
+  /* AA on glass: secondary and tertiary text raised from the packages/ui defaults. */
+  --k-color-textDim: rgb(255 255 255 / 0.86);
+  --k-color-textFaint: rgb(255 255 255 / 0.68);
+}
+
 *,
 *::before,
 *::after {
