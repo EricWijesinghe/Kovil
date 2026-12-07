@@ -1,25 +1,31 @@
 import { Image } from "expo-image";
 import { StyleSheet, View } from "react-native";
-import { Badge, Glass, Press, Price, Txt, color, gradient, radius, savePct, space } from "@kovil/ui";
+import { Badge, cardToDetail, color, Glass, Press, Price, Txt, gradient, radius, savePct, space } from "@kovil/ui";
+import Animated, { useReducedMotion } from "react-native-reanimated";
 import type { ProductSummary } from "../api/types";
 import { useT } from "../i18n";
+
+/** Shared-element tag: the card's image and the detail's first image morph into each other (zoom). */
+export const productHeroTag = (id: string) => `product-hero-${id}`;
 
 /** Catalog card: image (or gradient placeholder), saving badge, KRW price. */
 export function ProductTile({ p, width, onPress }: { p: ProductSummary; width: number; onPress: () => void }) {
   const { t } = useT();
+  const reduced = useReducedMotion() ?? false;
+  const { sharedTransitionStyle } = cardToDetail(reduced);
   const pct = savePct(p);
   const img = p.thumbnailUrl;
   return (
     <Press onPress={onPress} accessibilityLabel={`${p.title}, ${p.priceKrw}`} style={{ width }}>
       <Glass radius={radius.lg} style={styles.card}>
-        <View style={[styles.media, { height: width }]}>
+        <Animated.View sharedTransitionTag={productHeroTag(p.id)} sharedTransitionStyle={sharedTransitionStyle} style={[styles.media, { height: width }]}>
           {img ? (
             <Image source={img} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} />
           ) : (
-            <View style={[StyleSheet.absoluteFill, { backgroundColor: gradient.tiles[p.id.length % gradient.tiles.length]?.[0] ?? color.night }]} />
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: gradient.tiles[p.id.length % gradient.tiles.length]?.[0] ?? PLACEHOLDER }]} />
           )}
           {pct > 0 ? <View style={styles.badge}><Badge label={t("shop.saveBadge", { pct })} tone={color.savings.bg} /></View> : null}
-        </View>
+        </Animated.View>
         <View style={styles.body}>
           <Txt variant="caption" faint numberOfLines={1}>{p.brand}</Txt>
           <Txt numberOfLines={2} style={{ minHeight: 40 }}>{p.title}</Txt>
@@ -30,9 +36,12 @@ export function ProductTile({ p, width, onPress }: { p: ProductSummary; width: n
   );
 }
 
+/** Paper grey behind images that have not loaded (white system, ADR-030 rev.3). */
+const PLACEHOLDER = "#F5F5F7";
+
 const styles = StyleSheet.create({
   card: { padding: space.sm },
-  media: { borderRadius: radius.md, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.06)" },
+  media: { borderRadius: radius.md, overflow: "hidden", backgroundColor: PLACEHOLDER },
   badge: { position: "absolute", start: space.sm, top: space.sm },
   body: { padding: space.sm, gap: space.xs },
 });

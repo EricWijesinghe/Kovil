@@ -1,7 +1,9 @@
-import { Txt, color, radius, space } from "@kovil/ui";
+import { cardToDetail, Txt, color, radius, space } from "@kovil/ui";
+import Animated, { useReducedMotion } from "react-native-reanimated";
 import { Image } from "expo-image";
 import { useState } from "react";
 import { FlatList, type NativeScrollEvent, type NativeSyntheticEvent, StyleSheet, View } from "react-native";
+import { productHeroTag } from "../components/ProductTile";
 import { useT } from "../i18n";
 import { pageAt } from "./gallery";
 import { MIN_ZOOM, pinchScale, settleZoom, touchDistance } from "./zoom";
@@ -9,8 +11,11 @@ import { MIN_ZOOM, pinchScale, settleZoom, touchDistance } from "./zoom";
 interface Pinch { startDist: number; startScale: number }
 
 /** Paged image gallery. Two-finger pinch zooms the current image; paging locks while zoomed. */
-export function ProductGallery({ images, width, title }: { images: readonly string[]; width: number; title: string }) {
+/** heroId: product id; the first image is the zoom target of the card tapped in the grid. */
+export function ProductGallery({ images, width, title, heroId }: { images: readonly string[]; width: number; title: string; heroId?: string }) {
   const { t } = useT();
+  const reduced = useReducedMotion() ?? false;
+  const { sharedTransitionStyle } = cardToDetail(reduced);
   const [index, setIndex] = useState(0);
   const [zoom, setZoom] = useState(MIN_ZOOM);
   const [pinch, setPinch] = useState<Pinch | null>(null);
@@ -55,7 +60,9 @@ export function ProductGallery({ images, width, title }: { images: readonly stri
         onMomentumScrollEnd={onScrollEnd}
         getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
         renderItem={({ item, index: i }) => (
-          <View
+          <Animated.View
+            sharedTransitionTag={heroId && i === 0 ? productHeroTag(heroId) : undefined}
+            sharedTransitionStyle={sharedTransitionStyle}
             style={[styles.media, { width, height: width }]}
             onTouchStart={(e) => onTouchStart(e.nativeEvent.touches)}
             onTouchMove={(e) => onTouchMove(e.nativeEvent.touches)}
@@ -72,7 +79,7 @@ export function ProductGallery({ images, width, title }: { images: readonly stri
               contentFit="cover"
               transition={300}
             />
-          </View>
+          </Animated.View>
         )}
       />
       {images.length > 1 ? (

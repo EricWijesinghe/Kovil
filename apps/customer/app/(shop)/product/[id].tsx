@@ -84,7 +84,7 @@ export default function ProductScreen() {
             <Glass radius={radius.pill} strong style={styles.round}><Ionicons name="share-outline" size={22} color={color.text} /></Glass>
           </Press>
         </View>
-        <ProductGallery images={p.images} width={imgW} title={p.title} />
+        <ProductGallery images={p.images} width={imgW} title={p.title} heroId={p.id} />
         <GlassCard strong style={{ padding: space.xl, gap: space.md }}>
           <Txt variant="caption" faint>{p.brand}</Txt>
           <Txt variant="title">{p.title}</Txt>
