@@ -3,6 +3,7 @@ package com.kovil.notify.internal;
 import com.kovil.notify.api.DeliveryException;
 import com.kovil.notify.api.NotifyCategory;
 import com.kovil.notify.api.NotifyChannel;
+import com.kovil.shared.scheduling.HeartbeatJob;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -47,6 +48,7 @@ class NotifyDispatcher {
   /** Provider id recorded when a crash hid the real one. Delivery is at-most-once for that case. */
   static final String UNCONFIRMED_PROVIDER_ID = "UNCONFIRMED";
 
+  @HeartbeatJob("notify-dispatch")
   @Scheduled(fixedDelayString = "${kovil.notify.poll-ms:10000}")
   void poll() {
     Instant now = clock.instant();

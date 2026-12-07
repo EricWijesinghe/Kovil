@@ -1984,7 +1984,8 @@
     "aiBudgetBurn": "អត្រាប្រើថវិកា AI",
     "appVersions": "ការបែងចែកកំណែកម្មវិធី",
     "lastBackup": "ការបម្រុងទុកចុងក្រោយ",
-    "integrations": "ការរួមបញ្ចូល"
+    "integrations": "ការរួមបញ្ចូល",
+    "sqsDepth": "ជម្រៅជួរ SQS"
   },
   "console": {
     "security": {

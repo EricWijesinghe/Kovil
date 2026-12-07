@@ -7,6 +7,7 @@ import com.kovil.payment.api.PaymentGatewayUnavailableException;
 import com.kovil.payment.api.PaymentRejectedException;
 import com.kovil.payment.internal.PaymentRepository.PendingRefund;
 import com.kovil.shared.crypto.FieldCipher;
+import com.kovil.shared.scheduling.HeartbeatJob;
 import com.kovil.shared.security.Role;
 import java.time.Clock;
 import java.time.Duration;
@@ -65,6 +66,7 @@ class PaymentRefundSettler {
     settle(event.refundId());
   }
 
+  @HeartbeatJob("payment-refund-reconcile")
   @Scheduled(fixedDelayString = "${kovil.payment.refund-reconcile-ms:60000}")
   void reconcile() {
     Instant now = clock.instant();

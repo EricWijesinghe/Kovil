@@ -1,5 +1,6 @@
 package com.kovil.taxinvoice.internal;
 
+import com.kovil.shared.scheduling.HeartbeatJob;
 import java.time.Clock;
 import java.time.Instant;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -21,6 +22,7 @@ class TaxInvoiceIssueJob {
     this.clock = clock;
   }
 
+  @HeartbeatJob("taxinvoice-issue")
   @Scheduled(fixedDelayString = "${kovil.taxinvoice.issue-interval:PT1M}")
   void run() {
     Instant now = clock.instant();

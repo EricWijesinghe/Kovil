@@ -1984,7 +1984,8 @@
     "aiBudgetBurn": "Laju pemakaian anggaran AI",
     "appVersions": "Distribusi versi aplikasi",
     "lastBackup": "Cadangan terakhir",
-    "integrations": "Integrasi"
+    "integrations": "Integrasi",
+    "sqsDepth": "Kedalaman antrean SQS"
   },
   "console": {
     "security": {

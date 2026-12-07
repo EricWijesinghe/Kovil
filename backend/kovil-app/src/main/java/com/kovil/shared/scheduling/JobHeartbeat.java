@@ -1,15 +1,13 @@
-package com.kovil.system.health;
+package com.kovil.shared.scheduling;
 
 import java.time.Instant;
 import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-/** Last successful run per scheduled job. Written by the job, read by the health page. */
+/** Last successful run per scheduled job. Written by the scheduler, read by the health page. */
 @Repository
 public class JobHeartbeat {
-
-  public static final String SETTING_SCHEDULE = "setting-schedule";
 
   private final JdbcClient jdbc;
 

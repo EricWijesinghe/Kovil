@@ -1,5 +1,6 @@
 package com.kovil.loyalty.internal;
 
+import com.kovil.shared.scheduling.HeartbeatJob;
 import java.time.Clock;
 import java.util.List;
 import org.slf4j.Logger;
@@ -32,6 +33,7 @@ public class PointsExpiryJob {
     }
   }
 
+  @HeartbeatJob("points-expiry")
   @Scheduled(fixedDelayString = "${kovil.loyalty.expiry-interval:PT1H}")
   public int expireDue() {
     List<Long> users = repo.usersWithExpiredLots(clock.instant(), LoyaltyPolicy.EXPIRY_BATCH);

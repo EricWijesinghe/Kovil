@@ -1984,7 +1984,8 @@
     "aiBudgetBurn": "AI बजेट खपत दर",
     "appVersions": "एप संस्करण वितरण",
     "lastBackup": "अन्तिम ब्याकअप",
-    "integrations": "एकीकरणहरू"
+    "integrations": "एकीकरणहरू",
+    "sqsDepth": "SQS कतारको गहिराइ"
   },
   "console": {
     "security": {

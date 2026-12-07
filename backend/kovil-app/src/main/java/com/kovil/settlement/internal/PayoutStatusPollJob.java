@@ -1,6 +1,7 @@
 package com.kovil.settlement.internal;
 
 import com.kovil.settlement.api.PayoutGateway;
+import com.kovil.shared.scheduling.HeartbeatJob;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -35,6 +36,7 @@ class PayoutStatusPollJob {
     this.tx = tx;
   }
 
+  @HeartbeatJob("settlement-payout-poll")
   @Scheduled(fixedDelayString = "${kovil.settlement.payout-poll-ms:300000}")
   void pollSent() {
     List<PayoutRow> sent = payouts.listByStatus("SENT", BATCH_SIZE);

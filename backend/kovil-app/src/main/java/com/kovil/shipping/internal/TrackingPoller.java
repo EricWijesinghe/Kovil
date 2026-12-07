@@ -3,6 +3,7 @@ package com.kovil.shipping.internal;
 import com.kovil.integration.carrier.api.CarrierTrackingPort;
 import com.kovil.integration.carrier.api.CarrierUnavailableException;
 import com.kovil.integration.carrier.api.TrackingSnapshot;
+import com.kovil.shared.scheduling.HeartbeatJob;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
@@ -30,6 +31,7 @@ class TrackingPoller {
     this.clock = clock;
   }
 
+  @HeartbeatJob("shipping-tracking-poll")
   @Scheduled(fixedDelayString = "${kovil.shipping.poll-interval:PT1M}")
   public void pollDue() {
     Instant now = clock.instant();

@@ -1,5 +1,6 @@
 package com.kovil.shipping.internal;
 
+import com.kovil.shared.scheduling.HeartbeatJob;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -35,6 +36,7 @@ public class PurchaseConfirmationJob {
     this.autoConfirmDays = autoConfirmDays;
   }
 
+  @HeartbeatJob("shipping-purchase-confirm")
   @Scheduled(fixedDelayString = "${kovil.shipping.confirm-interval:PT10M}")
   @Transactional
   public int confirmDue() {

@@ -1984,7 +1984,8 @@
     "aiBudgetBurn": "Tốc độ dùng ngân sách AI",
     "appVersions": "Phân bố phiên bản ứng dụng",
     "lastBackup": "Bản sao lưu gần nhất",
-    "integrations": "Tích hợp"
+    "integrations": "Tích hợp",
+    "sqsDepth": "Độ sâu hàng đợi SQS"
   },
   "console": {
     "security": {
