@@ -1,8 +1,8 @@
-import { color, DURATION, Empty, Failed, space } from "@kovil/ui";
+import { color, Empty, Failed, listEntering, space, type useScrollOffset } from "@kovil/ui";
 import type { ReactElement } from "react";
-import { FlatList, RefreshControl, StyleSheet, useWindowDimensions } from "react-native";
+import { RefreshControl, StyleSheet, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Animated, { FadeIn, useReducedMotion } from "react-native-reanimated";
+import Animated, { useReducedMotion } from "react-native-reanimated";
 import type { ProductSummary } from "../api/types";
 import { ProductTile } from "../components/ProductTile";
 import { useT } from "../i18n";
@@ -13,15 +13,18 @@ import { SkeletonGrid } from "./SkeletonTile";
 const FIRST_PAGE_SKELETONS = 6;
 const NEXT_PAGE_SKELETONS = 2;
 const BOTTOM_CLEARANCE = 120;
+/** Stagger restarts each page so later pages do not wait behind earlier rows. */
+const STAGGER_WINDOW = 8;
 
 interface Props {
   header: ReactElement | undefined;
   feed: FeedState;
   onOpen: (p: ProductSummary) => void;
+  onScroll?: ReturnType<typeof useScrollOffset>["onScroll"];
 }
 
 /** Infinite two/four-column product grid with pull-to-refresh, skeletons and reduced-motion-aware entrance. */
-export function DiscoveryList({ header, feed, onOpen }: Props) {
+export function DiscoveryList({ header, feed, onOpen, onScroll }: Props) {
   const { t } = useT();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -37,12 +40,12 @@ export function DiscoveryList({ header, feed, onOpen }: Props) {
   );
 
   return (
-    <FlatList
+    <Animated.FlatList
       key={cols}
       numColumns={cols}
       data={feed.loading || feed.error ? [] : feed.items}
       keyExtractor={(p) => p.id}
-      renderItem={({ item }) => <FeedTile p={item} width={tile} onOpen={onOpen} />}
+      renderItem={({ item, index }) => <FeedTile p={item} index={index} width={tile} onOpen={onOpen} />}
       columnWrapperStyle={styles.wrapper}
       ListHeaderComponent={header}
       ListEmptyComponent={empty}
@@ -53,14 +56,16 @@ export function DiscoveryList({ header, feed, onOpen }: Props) {
       contentContainerStyle={[styles.content, { paddingBottom: BOTTOM_CLEARANCE + insets.bottom }]}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
+      onScroll={onScroll}
+      scrollEventThrottle={16}
     />
   );
 }
 
-function FeedTile({ p, width, onOpen }: { p: ProductSummary; width: number; onOpen: (p: ProductSummary) => void }) {
-  const reduced = useReducedMotion();
+function FeedTile({ p, index, width, onOpen }: { p: ProductSummary; index: number; width: number; onOpen: (p: ProductSummary) => void }) {
+  const reduced = useReducedMotion() ?? false;
   return (
-    <Animated.View {...(reduced ? {} : { entering: FadeIn.duration(DURATION.base) })}>
+    <Animated.View entering={listEntering(index % STAGGER_WINDOW, reduced)}>
       <ProductTile p={p} width={width} onPress={() => onOpen(p)} />
     </Animated.View>
   );

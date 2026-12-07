@@ -17,7 +17,6 @@ export function LikesList({ token }: { token: string }) {
 
   return (
     <View style={{ gap: space.md }}>
-      <Txt variant="title" accessibilityRole="header">{t("likes.title")}</Txt>
       {list.items.map((p) => (
         <Press key={p.productId} onPress={() => router.push(`/product/${p.productId}`)} accessibilityLabel={`${p.title}, ${formatKrw(p.priceKrw)}`}>
           <GlassCard>

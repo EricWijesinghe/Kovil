@@ -1,4 +1,4 @@
-import { Badge, Empty, Failed, GlassCard, Loading, Press, Screen, Txt, formatKrw, space } from "@kovil/ui";
+import { Badge, Empty, Failed, GlassCard, LargeTitle, Loading, Press, Screen, Txt, formatKrw, space, useScrollOffset } from "@kovil/ui";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
@@ -15,6 +15,7 @@ export default function OrdersScreen() {
   const { t } = useT();
   const { token } = useSession();
   const [state, setState] = useState<State>({ status: "loading" });
+  const { scrollY, onScroll } = useScrollOffset();
 
   useEffect(() => {
     if (!token) return;
@@ -30,8 +31,8 @@ export default function OrdersScreen() {
   if (state.status === "loading") return <Screen><Loading /></Screen>;
   if (state.status === "error") return <Screen><Failed text={t("order.errorGeneric")} retryLabel={t("c.retry")} onRetry={() => setState({ status: "loading" })} /></Screen>;
   return (
-    <Screen>
-      <Txt variant="title">{t("order.list")}</Txt>
+    <Screen onScroll={onScroll}>
+      <LargeTitle scrollY={scrollY}>{t("order.list")}</LargeTitle>
       {state.items.length === 0 ? <Empty text={t("order.empty")} /> : null}
       {state.items.map((o) => (
         <Press key={o.id} accessibilityRole="button" accessibilityLabel={t("order.openDetail", { orderNo: o.orderNo })}

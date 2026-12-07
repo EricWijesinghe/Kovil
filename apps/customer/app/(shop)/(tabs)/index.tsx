@@ -1,4 +1,4 @@
-import { Button, formatKrw, Glass, Press, Screen, Txt, radius, space } from "@kovil/ui";
+import { Button, formatKrw, Glass, LargeTitle, Press, Screen, Txt, radius, space, useScrollOffset } from "@kovil/ui";
 import { router } from "expo-router";
 import { Linking, StyleSheet, View } from "react-native";
 import type { ProductSummary } from "../../../src/api/types";
@@ -32,8 +32,10 @@ export default function HomeScreen() {
   const { token } = useSession();
   const feed = useFeed(locale);
   const banner = useHomeBanner(locale);
+  const { scrollY, onScroll } = useScrollOffset();
   const header = (
     <View style={styles.header}>
+      <LargeTitle scrollY={scrollY}>{t("shop.home")}</LargeTitle>
       <BellBadge token={token} />
       <Press onPress={() => router.push("/(shop)/search")} accessibilityLabel={t("shop.search")} style={styles.full}>
         <Glass radius={radius.pill} strong style={styles.search}>
@@ -54,7 +56,7 @@ export default function HomeScreen() {
   );
   return (
     <Screen scroll={false}>
-      <DiscoveryList header={header} feed={feed} onOpen={openProduct} />
+      <DiscoveryList header={header} feed={feed} onOpen={openProduct} onScroll={onScroll} />
     </Screen>
   );
 }
