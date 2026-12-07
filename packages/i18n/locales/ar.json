@@ -1984,7 +1984,8 @@
     "aiBudgetBurn": "استهلاك ميزانية الذكاء الاصطناعي",
     "appVersions": "توزيع إصدارات التطبيق",
     "lastBackup": "آخر نسخة احتياطية",
-    "integrations": "التكاملات"
+    "integrations": "التكاملات",
+    "sqsDepth": "عمق قائمة SQS"
   },
   "console": {
     "security": {

@@ -1,5 +1,6 @@
 package com.kovil.loyalty.internal;
 
+import com.kovil.order.api.OrderEvents;
 import com.kovil.payment.api.PaymentEvents;
 import com.kovil.referral.api.ReferralEvents;
 import com.kovil.shipping.api.PurchaseConfirmed;
@@ -12,10 +13,18 @@ class LoyaltyListeners {
 
   private final OrderPointsService orderPoints;
   private final LoyaltyLedger ledger;
+  private final LoyaltyService loyalty;
 
-  LoyaltyListeners(OrderPointsService orderPoints, LoyaltyLedger ledger) {
+  LoyaltyListeners(OrderPointsService orderPoints, LoyaltyLedger ledger, LoyaltyService loyalty) {
     this.orderPoints = orderPoints;
     this.ledger = ledger;
+    this.loyalty = loyalty;
+  }
+
+  @EventListener
+  void onPointsSpendRequested(OrderEvents.PointsSpendRequested event) {
+    loyalty.spendAtCheckout(
+        event.buyerId(), event.orderId(), event.pointsKrw(), event.orderTotalKrw());
   }
 
   @EventListener

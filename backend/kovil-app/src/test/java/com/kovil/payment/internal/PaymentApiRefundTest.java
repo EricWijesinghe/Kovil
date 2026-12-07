@@ -12,6 +12,7 @@ import static org.mockito.Mockito.when;
 
 import com.kovil.payment.internal.PaymentRepository.Intent;
 import com.kovil.payment.internal.PaymentRepository.Payment;
+import com.kovil.shared.crypto.FieldCipher;
 import com.kovil.shared.web.ApiException;
 import java.time.Clock;
 import java.time.Instant;
@@ -41,7 +42,7 @@ class PaymentApiRefundTest {
     repository = mock(PaymentRepository.class);
     events = mock(ApplicationEventPublisher.class);
     PaymentTransitions transitions = mock(PaymentTransitions.class);
-    api = new PaymentApiImpl(repository, transitions, events, CLOCK);
+    api = new PaymentApiImpl(repository, transitions, events, mock(FieldCipher.class), CLOCK);
     Intent intent =
         new Intent(
             UUID.randomUUID(),
@@ -99,7 +100,7 @@ class PaymentApiRefundTest {
     api.cancelForOrder(ORDER, "CANCEL");
 
     verify(repository).addRefunded(PAYMENT, 40_000L, 0L);
-    verify(repository).insertPendingRefund(any(), eq(PAYMENT), eq(40_000L), eq("CANCEL"));
+    verify(repository).insertPendingRefund(any(), eq(PAYMENT), eq(40_000L), eq("CANCEL"), any());
     verify(events).publishEvent(any(RefundReserved.class));
   }
 

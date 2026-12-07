@@ -31,6 +31,14 @@ class ReturnQuoteRepository {
         .single();
   }
 
+  /** Loyalty points spent at checkout; they reduce the captured amount like a platform coupon. */
+  long pointsKrw(UUID orderId) {
+    return jdbc.sql("SELECT points_krw FROM orders WHERE id = :order")
+        .param("order", orderId)
+        .query(Long.class)
+        .single();
+  }
+
   boolean ownsOrder(long buyerId, UUID orderId) {
     return jdbc.sql("SELECT EXISTS (SELECT 1 FROM orders WHERE id = :order AND buyer_id = :buyer)")
         .param("order", orderId)
@@ -60,12 +68,16 @@ class ReturnQuoteRepository {
   }
 
   /** Coupons that took effect on the order (committed at payment). */
+  /** Coupons that discounted a paid order. A cancel releases them first, so RELEASED counts too. */
   List<CommittedCoupon> committedCoupons(UUID orderId) {
     return jdbc.sql(
             """
             SELECT pc.id, pc.funding, pc.seller_user_id, pc.min_spend_krw, pr.discount_krw
-            FROM promo_redemption pr JOIN promo_coupon pc ON pc.id = pr.coupon_id
-            WHERE pr.order_id = :order AND pr.state = 'COMMITTED'
+            FROM promo_redemption pr
+            JOIN promo_coupon pc ON pc.id = pr.coupon_id
+            JOIN orders o ON o.id = pr.order_id
+            WHERE pr.order_id = :order
+              AND (pr.state = 'COMMITTED' OR (pr.state = 'RELEASED' AND o.paid_at IS NOT NULL))
             ORDER BY pc.id
             """)
         .param("order", orderId)

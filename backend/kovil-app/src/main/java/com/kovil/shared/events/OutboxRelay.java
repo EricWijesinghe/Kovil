@@ -1,6 +1,7 @@
 package com.kovil.shared.events;
 
 import com.kovil.shared.events.EventOutboxRepository.OutboxRow;
+import com.kovil.shared.scheduling.HeartbeatJob;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -34,6 +35,7 @@ class OutboxRelay {
     this.clock = clock;
   }
 
+  @HeartbeatJob("events-outbox-relay")
   @Scheduled(fixedDelayString = "${kovil.events.sqs.relay-poll-ms:5000}")
   void relay() {
     Instant now = clock.instant();

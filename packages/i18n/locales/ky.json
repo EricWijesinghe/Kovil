@@ -1984,7 +1984,8 @@
     "aiBudgetBurn": "AI бюджетинин сарпталышы",
     "appVersions": "Колдонмо версияларынын бөлүштүрүлүшү",
     "lastBackup": "Акыркы резервдик көчүрмө",
-    "integrations": "Интеграциялар"
+    "integrations": "Интеграциялар",
+    "sqsDepth": "SQS кезегинин тереңдиги"
   },
   "console": {
     "security": {

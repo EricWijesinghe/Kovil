@@ -1984,7 +1984,8 @@
     "aiBudgetBurn": "AI বাজেট ব্যয়ের হার",
     "appVersions": "অ্যাপ সংস্করণের বণ্টন",
     "lastBackup": "সর্বশেষ ব্যাকআপ",
-    "integrations": "ইন্টিগ্রেশন"
+    "integrations": "ইন্টিগ্রেশন",
+    "sqsDepth": "SQS সারির গভীরতা"
   },
   "console": {
     "security": {

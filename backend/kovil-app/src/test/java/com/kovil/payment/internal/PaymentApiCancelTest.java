@@ -4,6 +4,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.kovil.shared.crypto.FieldCipher;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Optional;
@@ -24,7 +25,11 @@ class PaymentApiCancelTest {
     when(repository.findIntentByOrder(orderId)).thenReturn(Optional.of(intent));
 
     new PaymentApiImpl(
-            repository, transitions, mock(ApplicationEventPublisher.class), Clock.systemUTC())
+            repository,
+            transitions,
+            mock(ApplicationEventPublisher.class),
+            mock(FieldCipher.class),
+            Clock.systemUTC())
         .cancelForOrder(orderId, "BUYER_CANCEL");
 
     verify(transitions).markFailed(intent, "ORDER_CANCELED");

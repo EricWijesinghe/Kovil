@@ -20,15 +20,15 @@ Study basis: pattern study of a sibling product's control panel (patterns only, 
 - s6 and s7: capability cells are now derived from the registry (`CapabilityCells`, served from `CapabilityController`), with dashboard widgets as `dashboard.widget.*` keys.
 
 Not built (open):
-- Registered families: `notify.template.<template>.<ko|en>`, `fraud.rule.<signal>.enabled` (and `.threshold` for count signals, wired into RiskRules), `ai.features.<feature>.enabled|budget_krw|model`. Not registered: `fraud.rule.*.weight`, `app.update_message.<locale>`, per-seller `seller.<id>.<key>` overrides, per-SQS queue depth.
+- Registered families: `notify.template.<template>.<ko|en>`, `fraud.rule.<signal>.enabled` (and `.threshold` for count signals, wired into RiskRules), `fraud.rule.<signal>.weight` (scales base points), `ai.features.<feature>.enabled|budget_krw|model` (model is a slug: default, claude_opus, claude_haiku), `ai.price.<model>.input_krw_per_mtok|output_krw_per_mtok`. Not registered: `app.update_message.<locale>`, per-seller `seller.<id>.<key>` overrides.
 - `checkout.deposit_percent` is meant to require `deposit_mode=percent`; `requires` is boolean-only, so it is not enforced.
 - `notify.quiet_start/_end` are kept as legacy TEXT (`21:00`, read by `LiveAudience`); spec says INT 0-23.
 - Legacy keys without spec rows are kept because live code reads them: `payments.enabled`, `sms.enabled`, `shipping.feeKrw`, `shipping.freeOverKrw` (duplicates of `shipping.base_fee_krw` / `free_threshold_krw`).
-- `ai.monthly_budget_krw` is not yet read by the AI gateway, which still uses the token budget property. `ai.features.*.enabled` is not yet enforced by the gateway.
+- AI gateway enforces `ai.enabled`, `ai.features.<feature>.enabled`, the pinned model, KRW prices per model, and the monthly caps (`ai.monthly_budget_krw` for the environment, `ai.features.<feature>.budget_krw` per feature). Anything off, unpriced or over budget returns empty so callers use their rule or template path. Cost is rounded up per call; `ai.hard_stop_on_budget=false` drops the caps but keeps recording spend.
 - Brand colour gate: the default primary is `#5B3FD6` (ADR-030 rev.3). A save that puts primary-on-white, white-on-primary or ink-on-action below 4.5:1 is rejected (`BrandContrast`, run from `SettingRules`).
 - Integration status/test actions and `dev.*` actions are endpoints, not registry rows.
 - `packages/api/openapi.yaml` and `schema.ts` are not updated for the new admin endpoints (regeneration needs an npm install).
-- Health: measured now are db, outbox lag and queue depth, payment and SMS/email last-success age, scheduled-job lag (heartbeat, only `setting-schedule` writes one so far), and heap/disk. UNMEASURED: valkey (disabled here), AI budget burn (token budget is not in KRW), app version distribution (no telemetry), backup record, integration status.
+- Health: measured now are db, outbox lag and queue depth, payment and SMS/email last-success age, heap/disk, AI budget burn in KRW (FAILED at 100% of the environment cap), one row per `@HeartbeatJob` (every `@Scheduled` method must carry it, enforced by `ScheduledJobsAnnotatedTest`), and per-queue SQS depth with DLQ depth when SQS is enabled on the worker. Alerts at `ai.budget_warn_pct` and 100% are logged by the gateway. UNMEASURED: valkey (disabled here), app version distribution (no telemetry), backup record, integration status.
 - Locale keys `cc.key.*`/`cc.help.*` for the ~120 new settings are not yet written; labels fall back to the raw key.
 
 ## 1. Core model
@@ -250,6 +250,7 @@ Budget alerts fire at `ai.budget_warn_pct`; `hard_stop_on_budget` makes the `ai`
 | `fraud.block_mode` | ENUM | observe / review / block [review] | DEVELOPER | yes | DOWN | INSTANT |
 | `fraud.rule.<id>.enabled` | BOOL | per rule [true] | DEVELOPER | yes | DOWN | INSTANT |
 | `fraud.rule.<id>.weight` | DECIMAL | 0-10 [1.0] | DEVELOPER | yes | UP | INSTANT |
+| `fraud.review_score` / `fraud.block_score` | INT | 1-100 [50] / [80] | DEVELOPER | yes | UP | INSTANT | block_score > review_score |
 
 `fraud.block_mode` = `block` requires a fraud dry-run report from the last 7 days (self-test gate, 1.8).
 

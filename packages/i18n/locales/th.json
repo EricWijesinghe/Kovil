@@ -1984,7 +1984,8 @@
     "aiBudgetBurn": "อัตราการใช้งบ AI",
     "appVersions": "การกระจายเวอร์ชันแอป",
     "lastBackup": "การสำรองข้อมูลล่าสุด",
-    "integrations": "การเชื่อมต่อ"
+    "integrations": "การเชื่อมต่อ",
+    "sqsDepth": "ความลึกคิว SQS"
   },
   "console": {
     "security": {

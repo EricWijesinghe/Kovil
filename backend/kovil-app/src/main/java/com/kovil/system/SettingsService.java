@@ -78,6 +78,16 @@ public class SettingsService {
 
   /** Integral effective value for other slices, so they never touch registry types. */
   @Transactional(readOnly = true)
+  /** Text value for a setting, or empty when the stored value is not a string. */
+  public String resolveText(String key) {
+    JsonNode value = resolve(key).value();
+    return value.isString() ? value.asString() : "";
+  }
+
+  public double resolveDecimal(String key) {
+    return resolve(key).value().asDouble();
+  }
+
   public long resolveLong(String key) {
     return resolve(key).value().asLong();
   }

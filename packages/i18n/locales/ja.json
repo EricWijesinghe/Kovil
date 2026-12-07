@@ -1984,7 +1984,8 @@
     "aiBudgetBurn": "AI 予算の消費率",
     "appVersions": "アプリバージョンの内訳",
     "lastBackup": "最新のバックアップ",
-    "integrations": "連携"
+    "integrations": "連携",
+    "sqsDepth": "SQSキューの深さ"
   },
   "console": {
     "security": {

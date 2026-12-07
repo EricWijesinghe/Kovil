@@ -34,6 +34,8 @@ public class ReturnQuoteService {
   /** Sentinel seller for quotes that span sellers: no seller-funded split is needed there. */
   static final long NO_SELLER = -1L;
 
+  private static final String POINTS_ID = "POINTS";
+
   private final ReturnQuoteRepository repo;
   private final LoyaltyApi loyalty;
 
@@ -154,6 +156,16 @@ public class ReturnQuoteService {
     List<Coupon> coupons = new ArrayList<>();
     for (CommittedCoupon c : repo.committedCoupons(orderId)) {
       coupons.add(coupon(c, lines));
+    }
+    // Points are a platform-funded discount with no minimum spend: the buyer keeps their pro-rata
+    // share as cash-free recovery and gets that share back as points (LoyaltyReversals).
+    long points = repo.pointsKrw(orderId);
+    if (points > 0) {
+      long items = 0L;
+      for (OrderLine line : lines) {
+        items += line.unitPriceKrw() * line.qty();
+      }
+      coupons.add(new Coupon(POINTS_ID, true, NO_SELLER, 0L, points, items));
     }
     return new Facts(lines, done, List.copyOf(coupons), List.copyOf(prior));
   }

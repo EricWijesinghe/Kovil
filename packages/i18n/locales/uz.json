@@ -1984,7 +1984,8 @@
     "aiBudgetBurn": "AI byudjetidan sarflanish tezligi",
     "appVersions": "Ilova versiyalari taqsimoti",
     "lastBackup": "Oxirgi zaxira nusxa",
-    "integrations": "Integratsiyalar"
+    "integrations": "Integratsiyalar",
+    "sqsDepth": "SQS navbat chuqurligi"
   },
   "console": {
     "security": {
