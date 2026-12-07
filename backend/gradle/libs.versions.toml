@@ -10,6 +10,7 @@ bouncycastle = "1.87"
 awsSdk = "2.31.0"
 webauthn4j = "0.32.1.RELEASE"
 openfeature = "1.23.0"
+webpImageio = "0.1.6"
 spotbugsAnnotations = "4.10.5"
 
 [libraries]
@@ -38,6 +39,8 @@ bucket4j-core = { module = "com.bucket4j:bucket4j-core", version.ref = "bucket4j
 aws-sdk-bom = { module = "software.amazon.awssdk:bom", version.ref = "awsSdk" }
 aws-sdk-sesv2 = { module = "software.amazon.awssdk:sesv2" }
 aws-sdk-sqs = { module = "software.amazon.awssdk:sqs" }
+aws-sdk-s3 = { module = "software.amazon.awssdk:s3" }
+webp-imageio = { module = "org.sejda.imageio:webp-imageio", version.ref = "webpImageio" }
 aws-sdk-bedrockruntime = { module = "software.amazon.awssdk:bedrockruntime", version.ref = "awsSdk" }
 openfeature-sdk = { module = "dev.openfeature:sdk", version.ref = "openfeature" }
 spotbugs-annotations = { module = "com.github.spotbugs:spotbugs-annotations", version.ref = "spotbugsAnnotations" }

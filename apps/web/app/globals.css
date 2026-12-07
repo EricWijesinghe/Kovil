@@ -5,6 +5,32 @@
   --k-color-textFaint: rgb(255 255 255 / 0.68);
 }
 
+/* Self-hosted Pretendard Variable (OFL, public/fonts/PRETENDARD-OFL.txt). Split by unicode-range.
+   Later rules win for overlapping ranges, so the rare-Hangul chunk is declared first and KS X 1001 Hangul second. */
+@font-face {
+  font-family: "Pretendard Variable";
+  src: url("/fonts/pretendard-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20A9, U+20AC, U+2122, U+2190-2199, U+2212;
+}
+
+@font-face {
+  font-family: "Pretendard Variable";
+  src: url("/fonts/pretendard-ext.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+AC00-D7A3;
+}
+
+@font-face {
+  font-family: "Pretendard Variable";
+  src: url("/fonts/pretendard-ks.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+3131-318E, U+AC00-D7A3;
+}
+
 *,
 *::before,
 *::after {
@@ -23,7 +49,7 @@ html:lang(ko) {
 body {
   margin: 0;
   min-height: 100dvh;
-  font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans Arabic", "Noto Sans", sans-serif;
+  font-family: "Pretendard Variable", system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans Arabic", "Noto Sans", sans-serif;
   background:
     radial-gradient(60rem 40rem at 8% -12%, color-mix(in srgb, var(--k-color-blob-violet) 32%, transparent), transparent 62%),
     radial-gradient(52rem 36rem at 104% -6%, color-mix(in srgb, var(--k-color-teal) 20%, transparent), transparent 60%),
@@ -656,6 +682,7 @@ a {
 }
 
 .k-detail-price {
+  font-variant-numeric: tabular-nums;
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
@@ -700,6 +727,7 @@ a {
 }
 
 .k-save {
+  font-variant-numeric: tabular-nums;
   color: var(--k-color-savings-text);
   font-weight: 600;
 }

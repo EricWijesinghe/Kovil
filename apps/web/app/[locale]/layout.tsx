@@ -28,6 +28,8 @@ export default async function LocaleLayout({
   return (
     <html lang={locale} dir={textDirection(locale)}>
       <head>
+        {/* Latin is the only font chunk preloaded; Hangul chunks load via unicode-range on demand. */}
+        <link rel="preload" href="/fonts/pretendard-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <style dangerouslySetInnerHTML={{ __html: tokenCss }} />
       </head>
       <body>

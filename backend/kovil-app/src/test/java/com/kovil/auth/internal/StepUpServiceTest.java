@@ -61,17 +61,32 @@ class StepUpServiceTest {
   }
 
   @Test
-  void missingTokenIsNeverSatisfiedAndSkipsLookup() {
-    assertThat(service.isSatisfied(DEV, null)).isFalse();
-    assertThat(service.isSatisfied(DEV, " ")).isFalse();
-    verify(grants, never()).isValid(any(), anyLong(), any());
+  void missingTokenIsNeverConsumedAndSkipsLookup() {
+    assertThat(service.consume(DEV, null)).isFalse();
+    assertThat(service.consume(DEV, " ")).isFalse();
+    verify(grants, never()).consume(any(), anyLong(), any());
   }
 
   @Test
-  void tokenIsCheckedAgainstCallerAndClock() {
-    when(grants.isValid(any(), eq(9L), eq(NOW))).thenReturn(true);
+  void tokenIsConsumedAgainstCallerAndClock() {
+    when(grants.consume(any(), eq(9L), eq(NOW))).thenReturn(true);
 
-    assertThat(service.isSatisfied(DEV, "tok")).isTrue();
-    assertThat(service.isSatisfied(new Actor(10L, Set.of(Role.DEVELOPER)), "tok")).isFalse();
+    assertThat(service.consume(DEV, "tok")).isTrue();
+    verify(grants).consume(eq(StepUpService.sha256("tok")), eq(9L), eq(NOW));
+  }
+
+  @Test
+  void replayOfAConsumedTokenIsRefused() {
+    when(grants.consume(any(), eq(9L), eq(NOW))).thenReturn(true, false);
+
+    assertThat(service.consume(DEV, "tok")).isTrue();
+    assertThat(service.consume(DEV, "tok")).isFalse();
+  }
+
+  @Test
+  void tokenOfAnotherActorIsNotConsumed() {
+    when(grants.consume(any(), eq(9L), eq(NOW))).thenReturn(true);
+
+    assertThat(service.consume(new Actor(10L, Set.of(Role.DEVELOPER)), "tok")).isFalse();
   }
 }

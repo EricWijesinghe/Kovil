@@ -3,6 +3,7 @@ package com.kovil.ai.internal;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -23,6 +24,8 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 class DefaultAiGatewayTest {
+
+  private static final long RESERVED = DefaultAiGateway.RESERVATION_TOKENS;
 
   private AiProvider provider;
   private AiUsageRepository usage;
@@ -50,6 +53,7 @@ class DefaultAiGatewayTest {
 
   @Test
   void overBudgetFailsClosedBeforeAnyCall() {
+    when(usage.tryReserve(any(LocalDate.class), anyLong(), anyLong())).thenReturn(false);
     when(usage.tokensSince(any(LocalDate.class))).thenReturn(500L);
 
     assertThatThrownBy(() -> gateway(500).embed(AiFeature.CATEGORIZATION, "tee"))
@@ -60,15 +64,27 @@ class DefaultAiGatewayTest {
 
   @Test
   void zeroBudgetBlocksEverything() {
-    when(usage.tokensSince(any(LocalDate.class))).thenReturn(0L);
+    when(usage.tryReserve(any(LocalDate.class), anyLong(), anyLong())).thenReturn(false);
 
     assertThatThrownBy(() -> gateway(0).embed(AiFeature.SEARCH, "tee"))
         .isInstanceOf(AiBudgetExceededException.class);
+    verify(provider, never()).embed(anyString());
   }
 
   @Test
-  void redactsBeforeProviderAndRecordsUsage() {
-    when(usage.tokensSince(any(LocalDate.class))).thenReturn(0L);
+  void reservesAgainstTheCapBeforeCalling() {
+    when(usage.tryReserve(any(LocalDate.class), anyLong(), anyLong())).thenReturn(true);
+    when(provider.embed(anyString()))
+        .thenReturn(new AiProvider.Embedding(new float[] {0.1f}, TokenUsage.NONE));
+
+    gateway(1000).embed(AiFeature.SEARCH, "hoodie");
+
+    verify(usage).tryReserve(any(LocalDate.class), eq(RESERVED), eq(1000L));
+  }
+
+  @Test
+  void redactsBeforeProviderAndSettlesActualUsage() {
+    when(usage.tryReserve(any(LocalDate.class), anyLong(), anyLong())).thenReturn(true);
     when(provider.embed(anyString()))
         .thenReturn(new AiProvider.Embedding(new float[] {0.1f}, new TokenUsage(7, 0)));
 
@@ -78,11 +94,24 @@ class DefaultAiGatewayTest {
     verify(provider).embed(sent.capture());
     assertThat(sent.getValue()).isEqualTo("call [PHONE] for hoodie");
     verify(usage).record(any(LocalDate.class), any(AiFeature.class), any(TokenUsage.class));
+    verify(usage).settle(any(LocalDate.class), eq(RESERVED), eq(7L));
+  }
+
+  @Test
+  void failedProviderCallSettlesReservationToZero() {
+    when(usage.tryReserve(any(LocalDate.class), anyLong(), anyLong())).thenReturn(true);
+    when(provider.embed(anyString())).thenThrow(new IllegalStateException("upstream down"));
+
+    assertThatThrownBy(() -> gateway(1000).embed(AiFeature.SEARCH, "hoodie"))
+        .isInstanceOf(IllegalStateException.class);
+    verify(usage).settle(any(LocalDate.class), eq(RESERVED), eq(0L));
+    verify(usage, never())
+        .record(any(LocalDate.class), any(AiFeature.class), any(TokenUsage.class));
   }
 
   @Test
   void converseRedactsEveryMessage() {
-    when(usage.tokensSince(any(LocalDate.class))).thenReturn(0L);
+    when(usage.tryReserve(any(LocalDate.class), anyLong(), anyLong())).thenReturn(true);
     when(provider.converse(anyString(), any()))
         .thenReturn(new AiProvider.Completion("ok", new TokenUsage(1, 1)));
 
@@ -91,6 +120,7 @@ class DefaultAiGatewayTest {
             AiFeature.SUPPORT, "sys", List.of(new ChatMessage(Role.USER, "mail kim@example.com")));
 
     verify(provider).converse(anyString(), eq(List.of(new ChatMessage(Role.USER, "mail [EMAIL]"))));
+    verify(usage).settle(any(LocalDate.class), eq(RESERVED), eq(2L));
   }
 
   @Test

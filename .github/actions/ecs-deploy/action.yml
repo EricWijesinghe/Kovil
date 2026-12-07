@@ -46,6 +46,27 @@ runs:
     - id: ecr
       uses: aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783 # v2.2.0
 
+    # Verify before any ECS change: the digest must be signed by build.yml (Sigstore keyless) and carry a CycloneDX SBOM attestation.
+    - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+    - name: Verify signature and SBOM attestation
+      shell: bash
+      env:
+        IMAGE_REF: ${{ steps.ecr.outputs.registry }}/${{ inputs.ecr-repository }}@${{ inputs.image-digest }}
+        REPO_RE: ${{ github.repository }}
+      run: |
+        set -euo pipefail
+        repo_re=${REPO_RE//./\\.}
+        identity="^https://github\\.com/${repo_re}/\\.github/workflows/build\\.yml@"
+        issuer=https://token.actions.githubusercontent.com
+        cosign verify --certificate-identity-regexp "$identity" --certificate-oidc-issuer "$issuer" "$IMAGE_REF" >/dev/null
+        cosign verify-attestation --type cyclonedx --certificate-identity-regexp "$identity" \
+          --certificate-oidc-issuer "$issuer" "$IMAGE_REF" \
+          | jq -r '.payload' | while read -r p; do base64 -d <<< "$p"; echo; done \
+          | jq -es 'map(select(.predicate.bomFormat == "CycloneDX")) | length > 0' >/dev/null \
+          || { echo "::error::no CycloneDX SBOM attestation for $IMAGE_REF"; exit 1; }
+        echo "signature and SBOM attestation verified"
+
     # Snapshot the live task definition and network config: rollback target and migration network.
     - name: Snapshot current service
       shell: bash

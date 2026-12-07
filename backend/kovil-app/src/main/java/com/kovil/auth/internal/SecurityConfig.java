@@ -60,14 +60,20 @@ class SecurityConfig {
     "/v1/products/*/review-summary",
     "/v1/products/*/questions",
     "/v1/payments/fail",
-    "/v1/recently-viewed/products"
+    "/v1/recently-viewed/products",
+    "/v1/me/privacy/documents/current",
+    "/v1/me/privacy/exports/*/download"
   };
 
   /**
    * Anonymous POST routes with their own abuse controls (ad events are rate-limited and deduped).
    */
   static final String[] PUBLIC_POST_ROUTES = {
-    "/v1/ads/events", "/v1/analytics/events", "/v1/webhooks/toss"
+    "/v1/ads/events",
+    "/v1/analytics/events",
+    "/v1/webhooks/toss",
+    "/v1/notify/unsubscribe",
+    "/v1/notify/ses/events"
   };
 
   @Bean

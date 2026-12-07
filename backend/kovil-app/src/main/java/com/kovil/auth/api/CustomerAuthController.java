@@ -58,16 +58,18 @@ public class CustomerAuthController {
   @PreAuthorize("permitAll()")
   public ResponseEntity<Void> requestEmailOtp(
       @Valid @RequestBody AuthDtos.EmailOtpRequest body, HttpServletRequest request) {
-    otp.requestEmail(body.email(), body.turnstileToken(), ClientInfo.from(request));
-    return ResponseEntity.accepted().build();
+    String deviceId =
+        otp.requestEmail(body.email(), body.turnstileToken(), ClientInfo.from(request));
+    return ResponseEntity.accepted().header(ClientInfo.DEVICE_HEADER, deviceId).build();
   }
 
   @PostMapping("/otp/phone")
   @PreAuthorize("permitAll()")
   public ResponseEntity<Void> requestPhoneOtp(
       @Valid @RequestBody AuthDtos.PhoneOtpRequest body, HttpServletRequest request) {
-    otp.requestPhone(body.phone(), body.turnstileToken(), ClientInfo.from(request));
-    return ResponseEntity.accepted().build();
+    String deviceId =
+        otp.requestPhone(body.phone(), body.turnstileToken(), ClientInfo.from(request));
+    return ResponseEntity.accepted().header(ClientInfo.DEVICE_HEADER, deviceId).build();
   }
 
   @PostMapping("/otp/verify")

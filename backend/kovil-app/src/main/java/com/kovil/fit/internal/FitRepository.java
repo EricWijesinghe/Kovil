@@ -1,6 +1,7 @@
 package com.kovil.fit.internal;
 
 import com.kovil.fit.internal.SizeRecommender.FitCounts;
+import com.kovil.shared.crypto.BodyMetricCipher;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -11,10 +12,8 @@ import org.springframework.stereotype.Repository;
 @Repository
 class FitRepository {
 
-  /** Similar buyers: same height and weight within these bounds (cm, kg). */
-  static final int HEIGHT_TOLERANCE_CM = 5;
-
-  static final int WEIGHT_TOLERANCE_KG = 5;
+  /** Similar buyers: height and weight bands within one band of the caller's (5 cm / 5 kg each). */
+  static final int BAND_TOLERANCE = 1;
 
   private final JdbcClient jdbc;
 
@@ -106,12 +105,13 @@ class FitRepository {
                 + " count(*) FILTER (WHERE fit = 'LARGE') AS large"
                 + " FROM review WHERE product_id = :pid AND status = 'PUBLISHED'"
                 + " AND body_opt_in AND fit IS NOT NULL"
-                + " AND height_cm BETWEEN :hMin AND :hMax AND weight_kg BETWEEN :wMin AND :wMax")
+                + " AND height_band BETWEEN :hMin AND :hMax"
+                + " AND weight_band BETWEEN :wMin AND :wMax")
         .param("pid", productId)
-        .param("hMin", heightCm - HEIGHT_TOLERANCE_CM)
-        .param("hMax", heightCm + HEIGHT_TOLERANCE_CM)
-        .param("wMin", weightKg - WEIGHT_TOLERANCE_KG)
-        .param("wMax", weightKg + WEIGHT_TOLERANCE_KG)
+        .param("hMin", BodyMetricCipher.band(heightCm) - BAND_TOLERANCE)
+        .param("hMax", BodyMetricCipher.band(heightCm) + BAND_TOLERANCE)
+        .param("wMin", BodyMetricCipher.band(weightKg) - BAND_TOLERANCE)
+        .param("wMax", BodyMetricCipher.band(weightKg) + BAND_TOLERANCE)
         .query(FitCounts.class)
         .single();
   }

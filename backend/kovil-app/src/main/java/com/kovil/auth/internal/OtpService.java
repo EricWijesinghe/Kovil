@@ -29,6 +29,7 @@ class OtpService {
   private static final int CODE_DIGITS = 6;
 
   private final OtpStore store;
+  private final DeviceIds devices;
   private final OtpSender sender;
   private final BlindIndex blindIndex;
   private final RateLimiter limiter;
@@ -39,6 +40,7 @@ class OtpService {
 
   OtpService(
       OtpStore store,
+      DeviceIds devices,
       OtpSender sender,
       BlindIndex blindIndex,
       RateLimiter limiter,
@@ -46,6 +48,7 @@ class OtpService {
       AuthProperties properties,
       Clock clock) {
     this.store = store;
+    this.devices = devices;
     this.sender = sender;
     this.blindIndex = blindIndex;
     this.limiter = limiter;
@@ -56,15 +59,19 @@ class OtpService {
 
   /**
    * Destination must already be normalised (email lower-cased, phone E.164). Throttles are keyed on
-   * IP, device and destination only, so the response never depends on whether an account exists.
+   * IP, verified device and destination only, so the response never depends on whether an account
+   * exists. Returns the device id the client should keep: its own when verified, else a fresh one.
    */
-  void send(OtpChannel channel, String destination, ClientInfo info) {
+  String send(OtpChannel channel, String destination, ClientInfo info) {
     String bidx = targetIndex(channel, destination);
     Instant now = clock.instant();
     limiter.consume(info.ip(), AuthRateLimits.OTP_SEND_IP);
-    // shortcut: a request without X-Device-Id skips the device cap; the IP cap still applies.
-    if (info.deviceId() != null) {
-      limiter.consume(info.deviceId(), AuthRateLimits.OTP_SEND_DEVICE);
+    Optional<String> device = devices.verify(info.deviceId());
+    if (device.isPresent()) {
+      limiter.consume(device.get(), AuthRateLimits.OTP_SEND_DEVICE);
+    } else {
+      // Unverified ids share one stricter IP bucket, so rotating ids buys nothing.
+      limiter.consume("unverified:" + info.ip(), AuthRateLimits.OTP_SEND_UNVERIFIED_DEVICE);
     }
     limiter.consume(bidx, AuthRateLimits.OTP_SEND);
     backoff.checkAndRecord(bidx, now);
@@ -73,6 +80,7 @@ class OtpService {
     store.insert(
         channel, bidx, hashCode(bidx, code), info.ip(), now, now.plus(properties.otpTtl()));
     sender.send(channel, destination, code);
+    return device.isPresent() ? info.deviceId() : devices.issue();
   }
 
   void verify(OtpChannel channel, String destination, String code) {

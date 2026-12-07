@@ -142,6 +142,11 @@ paths:
       responses:
         '202':
           description: Code sent if the address is valid (no account enumeration)
+          headers:
+            X-Device-Id:
+              description: Signed device id (random.HMAC). Send it back as X-Device-Id on later requests.
+              schema:
+                type: string
         '403':
           description: Turnstile failed (code TURNSTILE_FAILED)
           content:
@@ -168,6 +173,11 @@ paths:
       responses:
         '202':
           description: Code sent if the number is valid
+          headers:
+            X-Device-Id:
+              description: Signed device id (random.HMAC). Send it back as X-Device-Id on later requests.
+              schema:
+                type: string
         '403':
           description: Turnstile failed (code TURNSTILE_FAILED)
           content:
@@ -5053,107 +5063,409 @@ paths:
         "403": {$ref: "#/components/responses/Problem"}
         "404": {$ref: "#/components/responses/Problem"}
         "409": {$ref: "#/components/responses/Problem"}
+  /v1/notify/unsubscribe:
+    post:
+      operationId: notifyUnsubscribeOneClick
+      summary: One-click marketing unsubscribe (RFC 8058); token from List-Unsubscribe link
+      parameters:
+        - name: token
+          in: query
+          required: true
+          schema: {type: string}
+      responses:
+        "200": {description: Marketing consent withdrawn}
+        "400": {description: Token invalid (UNSUBSCRIBE_TOKEN_INVALID)}
+  /v1/notify/ses/events:
+    post:
+      operationId: notifySesEventIntake
+      summary: SES/SNS configuration-set event intake (bounce and complaint suppression)
+      parameters:
+        - name: token
+          in: query
+          required: true
+          schema: {type: string}
+      responses:
+        "200": {description: Event accepted}
+        "403": {description: Shared token rejected}
+  /v1/admin/notify/email-templates/{key}/preview:
+    get:
+      operationId: notifyEmailTemplatePreview
+      summary: Staff preview of an email template rendered with sample data
+      parameters:
+        - name: key
+          in: path
+          required: true
+          schema: {type: string}
+        - name: locale
+          in: query
+          required: false
+          schema: {type: string, enum: [ko, en, zh-Hans, vi]}
+      responses:
+        "200":
+          description: Rendered subject, html and text
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [key, version, locale, subject, html, text]
+                properties:
+                  key: {type: string}
+                  version: {type: integer}
+                  locale: {type: string}
+                  subject: {type: string}
+                  html: {type: string}
+                  text: {type: string}
+        "403": {description: Missing notify:template:preview}
+        "404": {description: Unknown template (NOT_FOUND)}
+  /v1/media/uploads:
+    post:
+      operationId: createMediaUpload
+      summary: Reserve a media id and get a presigned PUT URL (content type and exact length bound)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [purpose, contentType, contentLength]
+              properties:
+                purpose: {type: string, enum: [PRODUCT, REVIEW, RETURN, SELLER_DOC, SUPPORT]}
+                contentType: {type: string, enum: [image/jpeg, image/png, image/webp]}
+                contentLength: {type: integer, minimum: 1, maximum: 20971520}
+      responses:
+        "201":
+          description: Upload ticket issued (PENDING_UPLOAD)
+        "400":
+          description: Unsupported type or file too large (VALIDATION_FAILED)
+        "403":
+          description: Seller role required for PRODUCT or SELLER_DOC (AUTH_FORBIDDEN)
+        "429":
+          description: Upload rate limit reached (RATE_LIMITED)
+        "503":
+          description: Media storage not configured (SERVICE_UNAVAILABLE)
+  /v1/media/uploads/{id}/complete:
+    post:
+      operationId: completeMediaUpload
+      summary: Verify the staged object matches the declared size and type; queue for processing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        "202":
+          description: Upload accepted for processing; status UPLOADED or later
+        "400":
+          description: Object does not match declared size or type (VALIDATION_FAILED)
+        "404":
+          description: Unknown or foreign media id (NOT_FOUND)
+        "409":
+          description: Object not yet uploaded (MEDIA_STATE_CONFLICT)
+  /v1/media/{id}:
+    get:
+      operationId: getMedia
+      summary: Media status, moderation state and URLs (CDN for public purposes, signed GET for private)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        "200":
+          description: Media asset view
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, purpose, status, moderationStatus, urls]
+                properties:
+                  id: {type: string, format: uuid}
+                  purpose: {type: string, enum: [PRODUCT, REVIEW, RETURN, SELLER_DOC, SUPPORT]}
+                  status: {type: string, enum: [PENDING_UPLOAD, UPLOADED, PROCESSING, READY, REJECTED, FAILED]}
+                  moderationStatus: {type: string, enum: [PENDING, APPROVED, REJECTED]}
+                  urls:
+                    type: object
+                    description: Keys thumbnail, medium, large (public) or large only (private); empty until READY
+                    additionalProperties: {type: string}
+                  urlsExpireAt: {type: [string, "null"], format: date-time}
+        "404":
+          description: Unknown or foreign media id (NOT_FOUND)
+  /v1/me/privacy/documents/current:
+    get:
+      operationId: privacyListCurrentDocuments
+      summary: List current legal and privacy document versions (public)
+      responses:
+        "200":
+          description: Current document versions
+  /v1/me/privacy/consents:
+    get:
+      operationId: privacyGetConsentStatus
+      summary: Get acceptance status of required documents and the re-consent flag
+      responses:
+        "200":
+          description: Consent status
+  /v1/me/privacy/acceptances:
+    post:
+      operationId: privacyAcceptDocuments
+      summary: Accept current versions of legal documents (all required must be included)
+      responses:
+        "200":
+          description: Updated consent status
+        "400":
+          description: Version not current or required document missing
+  /v1/me/privacy/deletion:
+    post:
+      operationId: privacyRequestAccountDeletion
+      summary: Request account deletion (soft delete now, PII cleared after retention)
+      responses:
+        "202":
+          description: Deletion accepted with purge date
+        "400":
+          description: Confirmation missing
+        "409":
+          description: Account already deleted
+  /v1/me/privacy/exports:
+    post:
+      operationId: privacyRequestDataExport
+      summary: Request an asynchronous export of the caller's personal data
+      responses:
+        "202":
+          description: Export queued
+        "409":
+          description: An export is already in progress
+        "503":
+          description: Export disabled in this environment
+  /v1/me/privacy/exports/{id}:
+    get:
+      operationId: privacyGetDataExport
+      summary: Get export status and a short-lived signed download link when ready
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Export status
+        "404":
+          description: Not found
+  /v1/me/privacy/exports/{id}/download:
+    get:
+      operationId: privacyDownloadDataExport
+      summary: Download the export JSON via signed link (no bearer token)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: exp
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: sig
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Export JSON
+        "403":
+          description: Link invalid or expired
+  /v1/admin/privacy/documents:
+    get:
+      operationId: adminListLegalDocuments
+      summary: List all legal document versions including future-dated ones
+      responses:
+        "200":
+          description: Document versions
+    post:
+      operationId: adminPublishLegalDocument
+      summary: Publish a new version of a legal or privacy document
+      responses:
+        "201":
+          description: Version published
+        "409":
+          description: Version already published
+  /v1/admin/privacy/transfers:
+    get:
+      operationId: adminListCrossBorderTransfers
+      summary: List the 국외이전 register
+      responses:
+        "200":
+          description: Register entries
+  /v1/admin/privacy/transfers/disclosures:
+    post:
+      operationId: adminRecordTransferDisclosure
+      summary: Record disclosure of a cross-border transfer with contract reference
+      responses:
+        "204":
+          description: Disclosure recorded
+        "409":
+          description: Vendor unknown or already disclosed
+  /v1/admin/privacy/retention-rules:
+    get:
+      operationId: adminListRetentionRules
+      summary: List legal retention periods
+      responses:
+        "200":
+          description: Retention rules
+  /v1/trust/reports:
+    post:
+      operationId: trustReportCreate
+      summary: File a report against a product or an account
+      responses:
+        "201": {description: Report filed}
+        "400": {description: Validation failed or self-report}
+        "404": {description: Target not found}
+        "409": {description: Report already open for this target}
+  /v1/trust/takedowns:
+    post:
+      operationId: trustTakedownNoticeCreate
+      summary: Public IP-rights-holder takedown notice intake (no account required, rate limited)
+      responses:
+        "201": {description: Notice received}
+        "400": {description: Validation failed or good-faith attestation missing}
+        "404": {description: Product not found}
+        "429": {description: Rate limited}
+  /v1/trust/takedowns/{id}/counter-notice:
+    post:
+      operationId: trustTakedownCounterNotice
+      summary: Seller counter-notice against a removed listing; restore waits 14 days
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        "201": {description: Counter-notice filed}
+        "404": {description: Takedown not found or not owned by caller}
+        "409": {description: Takedown not in REMOVED state}
+  /v1/trust/sanctions/{id}/appeal:
+    post:
+      operationId: trustSanctionAppeal
+      summary: Appeal one in-force sanction on own product or account
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        "201": {description: Appeal filed}
+        "404": {description: Sanction not found or not owned by caller}
+        "409": {description: Sanction not in force or already appealed}
   /v1/admin/trust/reports:
     get:
-      operationId: listTrustReports
-      summary: List trust and safety reports by status (staff queue)
+      operationId: adminTrustReportQueue
+      summary: Open report queue, oldest first
       parameters:
-      - name: status
-        in: query
-        required: false
-        schema:
-          type: string
-          enum:
-          - OPEN
-          - ACTIONED
-          - DISMISSED
+        - name: limit
+          in: query
+          required: false
+          schema: {type: integer, minimum: 1, maximum: 100}
       responses:
-        '200':
-          description: Report list
+        "200": {description: Open reports}
   /v1/admin/trust/reports/{id}/decision:
     post:
-      operationId: decideTrustReport
-      summary: Dismiss or take down a reported target; note is required
+      operationId: adminTrustReportDecide
+      summary: Dismiss a report, or action it with a sanction
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-              - decision
-              - note
-              properties:
-                decision:
-                  type: string
-                  enum:
-                  - DISMISS
-                  - TAKEDOWN
-                  - SANCTION
-                note:
-                  type: string
-                  minLength: 1
+        - name: id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
       responses:
-        '200':
-          description: Updated report
-  /v1/admin/trust/sanctions:
+        "200": {description: Report decided}
+        "400": {description: Sanction kind does not fit the subject}
+        "409": {description: Report already decided}
+  /v1/admin/trust/takedowns:
     get:
-      operationId: listTrustSanctions
-      summary: List sanctions by status
+      operationId: adminTrustTakedownQueue
+      summary: Takedown notice queue, optionally filtered by status
       parameters:
-      - name: status
-        in: query
-        required: false
-        schema:
-          type: string
-          enum:
-          - ACTIVE
-          - EXPIRED
-          - APPEALED
-          - REVERSED
+        - name: status
+          in: query
+          required: false
+          schema: {type: string, enum: [RECEIVED, REMOVED, COUNTER_NOTICED, RESTORED, REJECTED]}
+        - name: limit
+          in: query
+          required: false
+          schema: {type: integer, minimum: 1, maximum: 100}
       responses:
-        '200':
-          description: Sanction list
+        "200": {description: Takedown notices}
+  /v1/admin/trust/takedowns/{id}/reject:
     post:
-      operationId: issueTrustSanction
-      summary: Issue a sanction; expiresAt null means permanent
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-              - userId
-              - type
-              - reason
-              - expiresAt
-              properties:
-                userId:
-                  type: string
-                type:
-                  type: string
-                  enum:
-                  - WARNING
-                  - SUSPEND
-                  - BAN
-                reason:
-                  type: string
-                  minLength: 1
-                expiresAt:
-                  type:
-                  - string
-                  - 'null'
-                  format: date-time
+      operationId: adminTrustTakedownReject
+      summary: Reject a received takedown notice as invalid
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
       responses:
-        '200':
-          description: Issued sanction
+        "200": {description: Notice rejected}
+        "409": {description: Notice not in RECEIVED state}
+  /v1/admin/trust/takedowns/{id}/remove:
+    post:
+      operationId: adminTrustTakedownRemove
+      summary: Remove the listing for an upheld takedown notice
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        "200": {description: Listing removed}
+        "409": {description: Notice not in RECEIVED state}
+  /v1/admin/trust/takedowns/{id}/restore:
+    post:
+      operationId: adminTrustTakedownRestore
+      summary: Restore a removed listing (withdrawn notice, or counter-notice window elapsed)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        "200": {description: Listing restored}
+        "409": {description: Restore not allowed yet}
+  /v1/admin/trust/sanctions:
+    post:
+      operationId: adminTrustSanctionIssue
+      summary: Issue a sanction directly against a product or an account
+      responses:
+        "201": {description: Sanction issued}
+        "400": {description: Sanction kind does not fit the subject}
+        "404": {description: Target not found}
+  /v1/admin/trust/sanctions/{id}/lift:
+    post:
+      operationId: adminTrustSanctionLift
+      summary: Lift an active sanction
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        "200": {description: Sanction lifted}
+        "409": {description: Sanction not active}
+  /v1/admin/trust/appeals/{id}/decision:
+    post:
+      operationId: adminTrustAppealDecide
+      summary: Uphold or overturn a pending appeal; overturning lifts the sanction
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        "200": {description: Appeal decided}
+        "409": {description: Appeal already decided}
   /v1/admin/trust/sanctions/{id}/appeal-decision:
     post:
       operationId: decideTrustSanctionAppeal
@@ -5302,10 +5614,18 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [email, phone]
+                required:
+                - email
+                - phone
                 properties:
-                  email: {type: [string, 'null']}
-                  phone: {type: [string, 'null']}
+                  email:
+                    type:
+                    - string
+                    - 'null'
+                  phone:
+                    type:
+                    - string
+                    - 'null'
         '412':
           $ref: '#/components/responses/Problem'
         '403':

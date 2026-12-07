@@ -18,7 +18,7 @@ final class CriticalGuard {
           ProblemException.AUTH_FORBIDDEN,
           "critical settings: DEVELOPER only");
     }
-    if (!stepUp.isSatisfied(actor, stepUpToken)) {
+    if (!stepUp.consume(actor, stepUpToken)) {
       throw new ProblemException(
           HttpStatus.PRECONDITION_FAILED, ProblemException.STEP_UP_REQUIRED, "step-up required");
     }

@@ -26,14 +26,15 @@ public class OtpLoginService {
     this.turnstile = turnstile;
   }
 
-  public void requestEmail(String email, String turnstileToken, ClientInfo info) {
+  /** Returns the device id to hand back to the client (see {@link OtpService#send}). */
+  public String requestEmail(String email, String turnstileToken, ClientInfo info) {
     turnstile.verify(turnstileToken, info.ip());
-    otp.send(OtpChannel.EMAIL, UserAccounts.normalizeEmail(email), info);
+    return otp.send(OtpChannel.EMAIL, UserAccounts.normalizeEmail(email), info);
   }
 
-  public void requestPhone(String phone, String turnstileToken, ClientInfo info) {
+  public String requestPhone(String phone, String turnstileToken, ClientInfo info) {
     turnstile.verify(turnstileToken, info.ip());
-    otp.send(OtpChannel.PHONE, phone, info);
+    return otp.send(OtpChannel.PHONE, phone, info);
   }
 
   public AuthDtos.Session verify(AuthDtos.OtpVerify req, ClientInfo info) {

@@ -57,6 +57,22 @@ interface DemoOrder {
   shipped: boolean;
 }
 
+const DEMO_LIKES = ["p-linen-shirt", "p-zip-hoodie", "p-wool-coat"].map((id) => {
+  const p = product(id);
+  return { productId: p.id, title: p.title, priceKrw: p.priceKrw, status: "LIVE", likeCount: 12, likedAt: "2026-12-01T00:00:00Z" };
+});
+
+const dealItem = (id: string, remaining: number) => {
+  const p = product(id);
+  return { skuPublicId: `sku-${p.id}`, productTitle: p.title, regularPriceKrw: p.compareAtKrw ?? p.priceKrw, dealPriceKrw: p.priceKrw, stockCap: 50, remaining, perUserLimit: 2 };
+};
+
+const DEMO_DEALS = [{
+  id: "d-flash", title: "Flash deal", status: "LIVE", startsAt: "2026-12-01T00:00:00Z", endsAt: "2030-01-01T00:00:00Z",
+  serverTime: "2026-12-08T00:00:00Z",
+  items: [dealItem("p-linen-shirt", 12), dealItem("p-zip-hoodie", 30), dealItem("p-knit-cardigan", 4)],
+}];
+
 const DEMO_ORDERS: readonly DemoOrder[] = [
   { id: "o-2612001", status: "PAID", sellerStatus: "SHIPPED", createdAt: "2026-12-02T10:14:00+09:00", shipped: true, items: [item("o-2612001", "p-zip-hoodie", "M", "Navy", 1), item("o-2612001", "p-garment-tee", "M", "Rose", 1)] },
   { id: "o-2612002", status: "PAID", sellerStatus: "PREPARING", createdAt: "2026-12-06T19:40:00+09:00", shipped: false, items: [item("o-2612002", "p-wool-coat", "M", "Black", 1)] },
@@ -98,6 +114,8 @@ export function demoOrder(id: string): Order {
 export function demoResponse(path: string, method: string): unknown {
   const pathname = path.split("?")[0] ?? path;
   if (method === "GET" && pathname === "/v1/me/addresses") return [ADDRESS];
+  if (method === "GET" && pathname === "/v1/deals") return DEMO_DEALS;
+  if (method === "GET" && pathname === "/v1/me/likes") return { items: DEMO_LIKES, nextCursor: null };
   if (method === "GET" && pathname === "/v1/me/coupons") return [];
   if (method === "GET" && pathname === "/v1/orders") return { items: demoOrderSummaries(), nextCursor: null };
   if (method === "POST" && pathname === "/v1/orders/preview") {
