@@ -60,32 +60,34 @@ export default async function ProductPage({ params }: Props) {
       <div className="k-detail-info">
         <span className="k-card-brand">{product.brand}</span>
         <h1>{product.title}</h1>
-        <p className="k-detail-price">
-          <span className="k-price">{formatKrw(product.priceKrw, locale)}</span>
-          {off > 0 && product.compareAtKrw ? (
-            <>
-              <s className="k-was">{formatKrw(product.compareAtKrw, locale)}</s>
-              <span className="k-meta">{copy(locale, "priceOff", { percent: off })}</span>
-            </>
-          ) : null}
-        </p>
-        <p className="k-note">{available ? t(locale, "w.product.inStock") : t(locale, "w.product.outOfStock")}</p>
-        {product.variants.length > 0 && (
-          <section aria-labelledby="variants-title">
-            <h2 id="variants-title" className="k-filter-label">{t(locale, "w.product.variants")}</h2>
-            <ul className="k-variants">
-              {product.variants.map((v) => (
-                <li key={v.id}>
-                  <span className="k-variant" data-soldout={v.stock > 0 ? "false" : "true"}>
-                    {v.size}
-                    <small>{v.stock > 0 ? t(locale, "w.product.inStock") : t(locale, "w.product.outOfStock")}</small>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-        <p className="k-cta k-primary">{t(locale, "w.product.getApp")}</p>
+        <div className="k-buy">
+          <p className="k-detail-price">
+            <span className="k-price">{formatKrw(product.priceKrw, locale)}</span>
+            {off > 0 && product.compareAtKrw ? (
+              <>
+                <s className="k-was">{formatKrw(product.compareAtKrw, locale)}</s>
+                <span className="k-save">{copy(locale, "priceOff", { percent: off })}</span>
+              </>
+            ) : null}
+          </p>
+          <p className="k-note">{available ? t(locale, "w.product.inStock") : t(locale, "w.product.outOfStock")}</p>
+          {product.variants.length > 0 && (
+            <section aria-labelledby="variants-title">
+              <h2 id="variants-title" className="k-filter-label">{t(locale, "w.product.variants")}</h2>
+              <ul className="k-variants">
+                {product.variants.map((v) => (
+                  <li key={v.id}>
+                    <span className="k-variant" data-soldout={v.stock > 0 ? "false" : "true"}>
+                      {v.size}
+                      <small>{v.stock > 0 ? t(locale, "w.product.inStock") : t(locale, "w.product.outOfStock")}</small>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          <p className="k-cta k-primary">{t(locale, "w.product.getApp")}</p>
+        </div>
         <section className="k-glass k-panel" aria-labelledby="specs-title">
           <h2 id="specs-title">{copy(locale, "productSpecs")}</h2>
           <p className="k-note">
