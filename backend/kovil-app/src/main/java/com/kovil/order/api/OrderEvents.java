@@ -14,6 +14,13 @@ public final class OrderEvents {
   public record OrderPaid(UUID orderId, long buyerId, long totalKrw) {}
 
   /**
+   * Checkout spend of loyalty points. Synchronous: a refused spend rolls the checkout back.
+   * orderTotalKrw is the total before points, which caps the spend.
+   */
+  public record PointsSpendRequested(
+      UUID orderId, long buyerId, long pointsKrw, long orderTotalKrw) {}
+
+  /**
    * Pre-shipment cancel or payment timeout or payment failure. Payment refunds when it was paid.
    */
   public record OrderCancelled(UUID orderId, long buyerId, String reason) {}

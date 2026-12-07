@@ -8,9 +8,11 @@ import com.kovil.inventory.api.InventoryApi;
 import com.kovil.order.api.OrderDtos.CheckoutOrder;
 import com.kovil.order.api.OrderDtos.CheckoutPreview;
 import com.kovil.order.api.OrderEvents.OrderPlaced;
+import com.kovil.order.api.OrderEvents.PointsSpendRequested;
 import com.kovil.order.internal.CheckoutPricing.PricedCart;
 import com.kovil.order.internal.CheckoutPricing.PricedLine;
 import com.kovil.order.internal.OrderRows.NewLine;
+import com.kovil.payment.api.PaymentApi;
 import com.kovil.promo.api.PromoApi;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.web.ApiException;
@@ -46,6 +48,7 @@ public class CheckoutService {
   private final ApplicationEventPublisher events;
   private final PromoApi promo;
   private final TimeDealApi timeDeals;
+  private final PaymentApi payments;
   private final Clock clock;
 
   CheckoutService(
@@ -56,7 +59,9 @@ public class CheckoutService {
       ApplicationEventPublisher events,
       PromoApi promo,
       TimeDealApi timeDeals,
+      PaymentApi payments,
       Clock clock) {
+    this.payments = payments;
     this.promo = promo;
     this.timeDeals = timeDeals;
     this.cart = cart;
@@ -68,10 +73,14 @@ public class CheckoutService {
   }
 
   @Transactional
-  public CheckoutOrder create(long buyerId, UUID addressId, List<UUID> couponIds) {
+  public CheckoutOrder create(long buyerId, UUID addressId, List<UUID> couponIds, long points) {
     if (addressId == null) {
       throw new ApiException(
           HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.VALIDATION_FAILED, "addressId is required");
+    }
+    if (points < 0) {
+      throw new ApiException(
+          HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.VALIDATION_FAILED, "points must be >= 0");
     }
     List<CartLine> lines = checkoutLines(buyerId);
     Map<Long, SkuSnapshot> skus = skusOf(lines);
@@ -84,7 +93,12 @@ public class CheckoutService {
     timeDeals.reserve(orderId, buyerId, dealQty(lines, deals));
     // Reserves the coupons in the same transaction: a failed checkout gives the quota back.
     long discount = promo.reserve(orderId, buyerId, couponIds, promoLines(priced));
-    long total = priced.itemsKrw() - discount;
+    long beforePoints = priced.itemsKrw() - discount;
+    if (points > 0) {
+      // Sync listener: a refused spend (balance or cap) rolls the whole checkout back.
+      events.publishEvent(new PointsSpendRequested(orderId, buyerId, points, beforePoints));
+    }
+    long total = beforePoints - points;
     // shortcut: shipping fee is 0 until its rules land.
     repo.insertOrder(
         orderId,
@@ -93,10 +107,12 @@ public class CheckoutService {
         addressId,
         priced.itemsKrw(),
         discount,
+        points,
         total,
         expires);
     writeGroups(orderId, priced);
     cart.clear(buyerId);
+    payments.openIntent(orderId, buyerId, total);
     events.publishEvent(new OrderPlaced(orderId, buyerId, total, expires));
     return new CheckoutOrder(orderId, "PENDING_PAYMENT", total, orderName(priced), expires);
   }

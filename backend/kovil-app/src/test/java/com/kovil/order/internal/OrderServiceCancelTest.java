@@ -47,6 +47,6 @@ class OrderServiceCancelTest {
 
     service.cancelOrder(order, "BUYER_CANCEL");
 
-    verify(payments).cancelForOrder(orderId, "BUYER_CANCEL");
+    verify(payments).cancelForOrder(orderId, "BUYER_CANCEL", null);
   }
 }

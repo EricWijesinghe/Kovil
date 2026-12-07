@@ -14,5 +14,17 @@ public interface PaymentGateway {
 
   GatewayPayment cancel(String paymentKey, String reason, long amountKrw, UUID idempotencyKey);
 
+  /**
+   * Virtual-account cancels need the refund account; card cancels pass null and use the 4-arg form.
+   */
+  default GatewayPayment cancel(
+      String paymentKey,
+      String reason,
+      long amountKrw,
+      UUID idempotencyKey,
+      RefundAccount refundAccount) {
+    return cancel(paymentKey, reason, amountKrw, idempotencyKey);
+  }
+
   boolean verifyWebhookSignature(byte[] rawBody, String signatureHeader);
 }
