@@ -23,7 +23,7 @@
     "lefthook": "^1.13.0",
     "prettier": "^3.6.0",
     "turbo": "^2.5.0",
-    "typescript": "^5.9.0"
+    "typescript": "^7.0.2"
   },
   "prettier": "@kovil/config/prettier"
 }
