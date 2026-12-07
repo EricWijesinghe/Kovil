@@ -8,6 +8,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..", "..");
 const GUARDED_ROLES = ["savings", "urgency", "trust"];
 const SCAN_ROOTS = ["apps/customer/app", "apps/customer/src", "packages/ui/src"];
+const NEUTRALS = new Set(["#FFFFFF", "#FFF", "#000000", "#000"]);
 const SKIP = /\.(test|spec)\.[tj]sx?$|\/mock\//;
 
 /** Pure: hex literals (upper-cased) that belong to the guarded token roles, from DTCG source. */
@@ -18,7 +19,8 @@ export function guardedHexes(tokens) {
       if (node && typeof node === "object" && typeof node.$value === "string" && node.$value.startsWith("#")) hexes.add(node.$value);
     }
   }
-  return [...hexes].map((h) => h.toUpperCase());
+  // Pure white/black are neutrals (surfaces, ink) even when a role reuses them as "on" colours.
+  return [...hexes].map((h) => h.toUpperCase()).filter((h) => !NEUTRALS.has(h));
 }
 
 /** Pure: lines of `file` containing a guarded hex literal. */

@@ -12,3 +12,8 @@ test("guarded hexes cover saffron and the savings role, case-insensitive", () =>
 test("unrelated hexes and token references pass", () => {
   assert.deepEqual(findLiterals('tone={color.savings.text} c="#FFFFFF"', guardedHexes(tokens)), []);
 });
+
+test("neutral white/black are never guarded even when a role reuses them", () => {
+  const tokens = { color: { saffron: { $value: "#FFB547" }, savings: { on: { $value: "#FFFFFF" } }, urgency: { ink: { $value: "#000000" } }, trust: {} } };
+  assert.deepEqual(guardedHexes(tokens), ["#FFB547"]);
+});
