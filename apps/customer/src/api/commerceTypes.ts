@@ -59,6 +59,7 @@ export interface OrderSummary {
 export interface OrderItem {
   id: string;
   skuId: string;
+  productId: string;
   productTitle: string;
   size: string;
   color: string;

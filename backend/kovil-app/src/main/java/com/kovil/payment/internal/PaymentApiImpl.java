@@ -88,8 +88,15 @@ class PaymentApiImpl implements PaymentApi {
     if (amountKrw <= 0 || amountKrw > payment.amountKrw()) {
       throw new IllegalArgumentException("refund amount out of range: " + amountKrw);
     }
-    // shortcut: refunded total is not tracked and payment state stays CONFIRMED, so a second
-    // partial refund is not capped; add a refunded_krw column before allowing multiple returns.
+    if (!repository.insertRefundIfAbsent(refundKey, payment.id(), amountKrw)) {
+      return; // replayed refund key: already applied
+    }
+    if (!repository.addRefunded(payment.id(), amountKrw)) {
+      throw new ApiException(
+          HttpStatus.CONFLICT,
+          PaymentErrors.REFUND_EXCEEDS_CAPTURED,
+          "refund exceeds captured amount");
+    }
     cancelAtGateway(payment, reason, amountKrw, refundKey);
   }
 

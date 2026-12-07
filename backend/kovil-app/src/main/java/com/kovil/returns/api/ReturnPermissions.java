@@ -7,6 +7,7 @@ public final class ReturnPermissions {
   public static final String READ = "return:read";
   public static final String SELLER_READ = "seller:return:read";
   public static final String SELLER_WRITE = "seller:return:write";
+  public static final String ADMIN_READ = "admin:return:read";
 
   private ReturnPermissions() {}
 }

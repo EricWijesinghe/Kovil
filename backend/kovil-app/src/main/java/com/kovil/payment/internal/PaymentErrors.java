@@ -10,6 +10,7 @@ public final class PaymentErrors {
   public static final String TOSS_PAYMENT_DECLINED = "TOSS_PAYMENT_DECLINED";
   public static final String PAYMENT_CANCEL_REJECTED = "PAYMENT_CANCEL_REJECTED";
   public static final String WEBHOOK_SIGNATURE_INVALID = "WEBHOOK_SIGNATURE_INVALID";
+  public static final String REFUND_EXCEEDS_CAPTURED = "REFUND_EXCEEDS_CAPTURED";
 
   private PaymentErrors() {}
 }

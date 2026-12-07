@@ -3,6 +3,8 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { getMyOrder } from "../../../src/api/commerce";
 import type { Order, OrderItem } from "../../../src/api/commerceTypes";
+import { getProduct } from "../../../src/api/catalog";
+import type { Product } from "../../../src/api/types";
 import { ApiError } from "../../../src/api/client";
 import { listMyOrderShipments, requestReturn, type ShipmentView } from "../../../src/api/returns";
 import { ExchangeSizePicker } from "../../../src/components/ExchangeSizePicker";
@@ -34,6 +36,16 @@ export default function NewReturnScreen() {
       .catch(() => setState({ status: "error" }));
   };
   useEffect(load, [token, orderId]);
+
+  const selectedItems = state.status === "ready" ? state.data.order.sellers.flatMap((s) => s.items) : [];
+  const selectedProductId = (selectedItems.find((i) => i.id === draft.lineId) ?? selectedItems[0])?.productId;
+  const [product, setProduct] = useState<Product | undefined>(undefined);
+  useEffect(() => {
+    if (!selectedProductId) return;
+    let live = true;
+    getProduct(selectedProductId).then((p) => { if (live) setProduct(p); }).catch(() => { if (live) setProduct(undefined); });
+    return () => { live = false; };
+  }, [selectedProductId]);
 
   if (state.status === "loading") return <Screen><Loading /></Screen>;
   if (state.status === "error") return <Screen><Failed text={t("returns.errorGeneric")} retryLabel={t("c.retry")} onRetry={load} /></Screen>;
@@ -76,8 +88,7 @@ export default function NewReturnScreen() {
       {draft.kind === "EXCHANGE" ? (
         <GlassCard>
           <Txt variant="caption" dim>{t("returns.exchangeSize")}</Txt>
-          {/* shortcut: openapi OrderItem has no productId, so the product (and its sibling sizes) cannot load yet; pass it once the contract exposes it. */}
-          <ExchangeSizePicker product={undefined} onPick={(skuId) => change({ exchangeSkuId: skuId })} />
+          <ExchangeSizePicker product={product} onPick={(skuId) => change({ exchangeSkuId: skuId })} />
         </GlassCard>
       ) : null}
       {/* shortcut: openapi v0.2.0 has no upload presign, so photoKeys are not sent; enable when the upload flow lands. */}

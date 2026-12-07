@@ -21,6 +21,12 @@ export async function getProductReviewSummary(productId: string, locale?: string
 export const createProductReview = (token: string, productId: string, body: ReviewRequest) =>
   apiRequest<ReviewView>(`/v1/products/${encodeURIComponent(productId)}/reviews`, { method: "POST", token, body });
 
+/** Server decides: eligible only for a verified buyer with a delivered line of this product. */
+export interface ReviewEligibility { eligible: boolean; orderId: string | null; sellerOrderId: string | null }
+
+export const getMyReviewEligibility = (token: string, productId: string) =>
+  apiRequest<ReviewEligibility>(`/v1/me/review-eligibility?productId=${encodeURIComponent(productId)}`, { token });
+
 export const listMyReviews = (token: string, cursor?: string) =>
   apiRequest<CursorPage<ReviewView>>(`/v1/me/reviews${pageQuery(cursor)}`, { token });
 

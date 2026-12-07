@@ -147,6 +147,37 @@ class PaymentRepository {
         == 1;
   }
 
+  /** Returns false when this refund key was already recorded (replay). */
+  boolean insertRefundIfAbsent(UUID refundKey, UUID paymentId, long amountKrw) {
+    return jdbc.sql(
+                """
+            INSERT INTO payment_refund (id, payment_id, amount_krw)
+            VALUES (:id, :p, :a)
+            ON CONFLICT (id) DO NOTHING
+            """)
+            .param("id", refundKey)
+            .param("p", paymentId)
+            .param("a", amountKrw)
+            .update()
+        == 1;
+  }
+
+  /**
+   * Adds amountKrw to refunded_krw only while the total stays within the captured amount. The row
+   * lock taken by this UPDATE serializes concurrent refunds on the same payment.
+   */
+  boolean addRefunded(UUID paymentId, long amountKrw) {
+    return jdbc.sql(
+                """
+            UPDATE payment SET refunded_krw = refunded_krw + :a
+             WHERE id = :id AND status = 'APPROVED' AND refunded_krw + :a <= amount_krw
+            """)
+            .param("a", amountKrw)
+            .param("id", paymentId)
+            .update()
+        == 1;
+  }
+
   private int update(String sql, UUID id) {
     return jdbc.sql(sql).param("id", id).update();
   }

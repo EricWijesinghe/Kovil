@@ -1,10 +1,15 @@
 import { color } from "@kovil/ui";
-import { Redirect, Stack } from "expo-router";
+import { Redirect, Stack, useSegments } from "expo-router";
 import { useSession } from "../../src/session/SessionProvider";
 
-/** Server role gate: customers are redirected and never see seller screens (ADR-012, FR-SEL). */
+/**
+ * Server role gate: customers never see seller screens (ADR-012, FR-SEL). Applicants (CUSTOMER with a
+ * pending application) may open the status screen only; seller APIs still answer 403 for them.
+ */
 export default function SellerLayout() {
   const { hasRole } = useSession();
-  if (!hasRole("SELLER")) return <Redirect href="/(shop)/(tabs)/profile" />;
+  const segments = useSegments();
+  const applicantStatus = segments[segments.length - 1] === "status";
+  if (!hasRole("SELLER") && !applicantStatus) return <Redirect href="/(shop)/(tabs)/profile" />;
   return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.ink } }} />;
 }

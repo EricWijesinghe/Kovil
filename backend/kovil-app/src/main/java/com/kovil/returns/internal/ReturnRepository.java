@@ -143,6 +143,32 @@ class ReturnRepository {
         .list();
   }
 
+  /** Staff read by id. No seller or buyer scoping. */
+  Optional<ReturnRow> findById(UUID id) {
+    return jdbc.sql("SELECT " + RETURN_COLUMNS + " FROM return_request r WHERE r.id = :id")
+        .param("id", id)
+        .query(ReturnRepository::map)
+        .optional();
+  }
+
+  /** Staff list with optional status and kind filters, newest first. */
+  List<ReturnRow> listForAdmin(ReturnStatus status, ReturnKind kind, int limit) {
+    return jdbc.sql(
+            """
+            SELECT %s FROM return_request r
+            WHERE (CAST(:status AS TEXT) IS NULL OR r.status = CAST(:status AS TEXT))
+              AND (CAST(:kind AS TEXT) IS NULL OR r.kind = CAST(:kind AS TEXT))
+            ORDER BY r.requested_at DESC, r.id DESC
+            LIMIT :limit
+            """
+                .formatted(RETURN_COLUMNS))
+        .param("status", status == null ? null : status.name())
+        .param("kind", kind == null ? null : kind.name())
+        .param("limit", limit)
+        .query(ReturnRepository::map)
+        .list();
+  }
+
   void update(UUID id, ReturnUpdate u) {
     jdbc.sql(
             """

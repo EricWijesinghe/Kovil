@@ -1674,6 +1674,74 @@ paths:
                 $ref: "#/components/schemas/Problem"
         default:
           $ref: "#/components/responses/Problem"
+  /v1/admin/returns:
+    get:
+      operationId: listAdminReturns
+      summary: Staff return oversight, newest first (max 100, default 50). Buyer ids and photo keys are not exposed.
+      tags: [admin, returns]
+      x-permission: admin:return:read
+      security:
+      - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/ReturnStatus'
+        - name: kind
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/ReturnKind'
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+      responses:
+        '200':
+          description: List
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReturnView'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+  /v1/admin/returns/{id}:
+    get:
+      operationId: getAdminReturn
+      summary: Staff detail of one return request
+      tags: [admin, returns]
+      x-permission: admin:return:read
+      security:
+      - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Return request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReturnView'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
   /v1/admin/orders:
     get:
       operationId: listAdminOrders
@@ -1704,6 +1772,35 @@ paths:
                 $ref: "#/components/schemas/AdminOrderPage"
         default:
           $ref: "#/components/responses/Problem"
+  /v1/me/review-eligibility:
+    get:
+      operationId: getMyReviewEligibility
+      summary: Whether I am a verified buyer (delivered line) of a product, so I may review it
+      tags:
+      - reviews
+      x-permission: order:place
+      security:
+      - bearerAuth: []
+      parameters:
+        - name: productId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Eligibility
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewEligibility'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
   /v1/me/notification-preferences:
     get:
       operationId: getNotificationPreferences
@@ -4296,13 +4393,28 @@ components:
           description: Stock reservation expiry (15 min from creation)
         toss:
           $ref: "#/components/schemas/TossClientParams"
+    ReviewEligibility:
+      type: object
+      required: [eligible, orderId, sellerOrderId]
+      description: Verified-buyer gate for writing a review. orderId and sellerOrderId are set only when eligible.
+      properties:
+        eligible:
+          type: boolean
+        orderId:
+          type: [string, "null"]
+          format: uuid
+        sellerOrderId:
+          type: [string, "null"]
+          format: uuid
     OrderItem:
       type: object
-      required: [id, skuId, productTitle, size, color, qty, unitPriceKrw, lineTotalKrw]
+      required: [id, skuId, productId, productTitle, size, color, qty, unitPriceKrw, lineTotalKrw]
       properties:
         id:
           $ref: "#/components/schemas/Id"
         skuId:
+          $ref: "#/components/schemas/Id"
+        productId:
           $ref: "#/components/schemas/Id"
         productTitle:
           type: string

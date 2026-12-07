@@ -166,9 +166,11 @@ class OrderRepository {
 
   List<LineRow> lines(UUID orderId) {
     return jdbc.sql(
-            "SELECT id, seller_order_id, sku_public_id, product_title, size, color, qty,"
-                + " unit_price_krw, line_total_krw FROM order_lines WHERE order_id = :oid"
-                + " ORDER BY id")
+            "SELECT ol.id, ol.seller_order_id, ol.sku_public_id, p.public_id AS product_public_id,"
+                + " ol.product_title, ol.size, ol.color, ol.qty, ol.unit_price_krw, ol.line_total_krw"
+                + " FROM order_lines ol JOIN product_variant v ON v.id = ol.sku_id"
+                + " JOIN products p ON p.id = v.product_id"
+                + " WHERE ol.order_id = :oid ORDER BY ol.id")
         .param("oid", orderId)
         .query(
             (rs, n) ->
@@ -176,6 +178,7 @@ class OrderRepository {
                     rs.getObject("id", UUID.class),
                     rs.getObject("seller_order_id", UUID.class),
                     rs.getObject("sku_public_id", UUID.class),
+                    rs.getObject("product_public_id", UUID.class),
                     rs.getString("product_title"),
                     rs.getString("size"),
                     rs.getString("color"),

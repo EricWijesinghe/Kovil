@@ -63,6 +63,7 @@ class OrderViews {
     return new OrderItem(
         l.id(),
         l.skuPublicId(),
+        l.productId(),
         l.title(),
         l.size(),
         l.color(),

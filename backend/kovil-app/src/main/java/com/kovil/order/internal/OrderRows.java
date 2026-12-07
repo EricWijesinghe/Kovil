@@ -35,6 +35,7 @@ final class OrderRows {
       UUID id,
       UUID sellerOrderId,
       UUID skuPublicId,
+      UUID productId,
       String title,
       String size,
       String color,

@@ -17,6 +17,7 @@ public final class OrderDtos {
   public record OrderItem(
       UUID id,
       UUID skuId,
+      UUID productId,
       String productTitle,
       String size,
       String color,

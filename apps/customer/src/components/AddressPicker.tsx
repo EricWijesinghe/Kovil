@@ -32,7 +32,6 @@ export function AddressPicker({ token, selectedId, onSelect }: {
       })
       .catch(() => setMessage(t("address.loadError")));
     // Runs once per mount; onSelect/selectedId are read for the initial default only.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
   const search = async () => {

@@ -28,7 +28,6 @@ export default function CheckoutSuccessScreen() {
       })
       .catch(() => setFailed(true));
     // Runs once per redirect; params are stable for this screen instance.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (!failed) return <Screen><Txt variant="bodyLg" accessibilityRole="progressbar">{t("order.confirming")}</Txt></Screen>;

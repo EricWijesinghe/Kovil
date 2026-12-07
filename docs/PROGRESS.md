@@ -165,7 +165,7 @@ Scope: review and fixes only. Nothing committed or pushed. P1-owned paths not to
 - Web: JSON-LD escapes `<`; `CampaignFrame` and console `PreviewFrame` sandbox omit allow-scripts and allow-same-origin.
 
 **Security review**
-- Partial refund: `PaymentApiImpl.refundPartial` caps each call at the captured amount. Idempotency key is the return id, so a replayed return does not refund twice. Cumulative refunds across returns are not tracked locally; Toss rejects over-cancel (409). Open: add `refunded_krw`.
+- Partial refund: `PaymentApiImpl.refundPartial` caps each call at the captured amount. Idempotency key is the return id, so a replayed return does not refund twice. Cumulative refunds tracked in `payment.refunded_krw` (V26) with `payment_refund` keyed by refund key; conditional UPDATE caps total at captured amount, replays are no-ops.
 - Payout redispatch: dispatch key is the payout id, so re-dispatch cannot double-pay at the gateway. Open: a crash after `SENT` leaves the row `APPROVED`.
 - OTP send: per-destination limit (3 per 10 min) and Turnstile. No per-IP cap. Open.
 - Console step-up: server returns 412 `STEP_UP_REQUIRED`; the UI shows a message only, no passkey re-auth. Open.
@@ -174,7 +174,6 @@ Scope: review and fixes only. Nothing committed or pushed. P1-owned paths not to
 - F06-01 payment_intent and confirm with amount check
 
 **Open**
-- F06-03 partial (refunded-total tracking missing).
 - F08-04 Toss payout adapter still a stub.
 - F10-03 partial (approve/reject shipped, step-up flow missing).
 - F11-02/F11-03 partial (OrderPlaced notify only; OTP sender not routed through notify).
@@ -216,3 +215,33 @@ Scope: review and fixes only. Nothing committed or pushed. P1-owned paths not to
 **Open**
 - Nothing run locally (no install): tsc, eslint and vitest for wave-3 code unverified.
 - Campaign edit, returns oversight, KYC detail and review eligibility endpoints absent from openapi.
+
+## Wave 4 (refunds, returns oversight, review eligibility, openapi merge)
+
+**Changed**
+- Partial refunds cumulative: `payment.refunded_krw` (V26) and `payment_refund` keyed by refund key. `PaymentApiImpl.refundPartial` inserts the key, then conditional UPDATE caps the total, then calls the gateway inside the same tx (gateway failure rolls back the local total). `REFUND_EXCEEDS_CAPTURED` 409.
+- `OrderItem.productId` (join on `product_variant`/`products`, no migration).
+- `GET /v1/me/review-eligibility?productId=` (ORDER_PLACE, buyer-scoped; returns orderId and sellerOrderId only when a delivered purchase exists).
+- `GET /v1/admin/returns` (status, kind, limit clamped 1..100) and `GET /v1/admin/returns/{id}`, `admin:return:read` granted to ADMIN (V23). Buyer id and photo keys not exposed.
+- Customer: seller status route open to applicants; `ReviewEntryButton` on delivered orders; exchange size picker receives product.
+- `packages/api/openapi.yaml`: new paths, `ReviewEligibility`, `OrderItem.productId`. No `docs/openapi-pending/` fragment existed to merge.
+
+**Verified**
+- `backend: ./gradlew --offline spotlessCheck compileJava compileTestJava test -x jacocoTestCoverageVerification`: 405 tests, 11 failed, all Docker/Testcontainers `initializationError` plus FlywayMigrationTest (same set as wave 3).
+- New unit tests passing: `PaymentApiRefundTest`, `AdminReturnServiceTest`, `ArchitectureTest`.
+- openapi.yaml parses (3.1.0, 107 paths), no duplicate operationIds. `packages/api` test not run (no install).
+
+**Security review**
+- No CRITICAL or HIGH findings left open in either scope.
+- Full cancel (`cancelForOrder`) does not consume `refunded_krw`. Toss rejects over-cancel (`PAYMENT_CANCEL_REJECTED` 409), so not a money leak, but the cancel fails locally. Open: cancel only the remaining amount.
+- Partial refund after full cancel returns `REFUND_EXCEEDS_CAPTURED` (status is no longer APPROVED). Safe, message is misleading. Open: dedicated error code.
+- Review eligibility does not check for an existing review. Open.
+
+**DONE**
+- F06-03 Refund and cancel flows
+
+**Open**
+- Console returns screen (wave-3 open item) and F10-03 step-up flow.
+- F12-03 review events and photo presign (partial).
+- KYC detail, ads items: not started.
+- Customer TS not type-checked; `src/schema.ts` not regenerated.

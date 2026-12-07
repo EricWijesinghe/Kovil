@@ -1,12 +1,13 @@
 import { Badge, Button, Failed, GlassCard, Loading, Screen, Txt, formatKrw } from "@kovil/ui";
 import { useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { cancelMyOrder, getMyOrder } from "../../../src/api/commerce";
 import type { Order } from "../../../src/api/commerceTypes";
 import { useT } from "../../../src/i18n";
 import { useSession } from "../../../src/session/SessionProvider";
 import { OrderTimeline } from "../../../src/shipping/OrderTimeline";
 import { ReturnEntryButton } from "../../../src/returns/ReturnEntryButton";
+import { ReviewEntryButton } from "../../../src/reviews/ReviewEntryButton";
 import { canCancel, shipmentLabel } from "../../../src/orders/status";
 
 type State = { status: "loading" } | { status: "error" } | { status: "ready"; order: Order };
@@ -51,7 +52,10 @@ export default function OrderDetailScreen() {
         <GlassCard key={s.sellerId}>
           <Txt variant="caption" dim>{t(`order.sellerStatus.${s.status}`)}</Txt>
           {s.items.map((i) => (
-            <Txt key={i.id}>{i.productTitle} · {i.size} / {i.color} × {i.qty} · {formatKrw(i.lineTotalKrw)}</Txt>
+            <Fragment key={i.id}>
+              <Txt>{i.productTitle} · {i.size} / {i.color} × {i.qty} · {formatKrw(i.lineTotalKrw)}</Txt>
+              <ReviewEntryButton token={token} productId={i.productId} />
+            </Fragment>
           ))}
           <Txt variant="caption" dim>{shipmentLabel(s.shipment, t)}</Txt>
         </GlassCard>
