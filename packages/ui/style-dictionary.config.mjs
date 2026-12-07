@@ -15,11 +15,15 @@ const sd = new StyleDictionary({
       transformGroup: "js",
       buildPath: "dist/",
       files: [
-        { destination: "tokens.js", format: ({ dictionary }) => themeJs(dictionary) },
-        { destination: "tokens.d.ts", format: ({ dictionary }) => themeDts(dictionary) },
+        { destination: "tokens.js", format: "kovil/rn-theme-js" },
+        { destination: "tokens.d.ts", format: "kovil/rn-theme-dts" },
       ],
     },
   },
 });
+
+// Style Dictionary v4 resolves `format` by registered name; inline functions are rejected.
+sd.registerFormat({ name: "kovil/rn-theme-js", format: ({ dictionary }) => themeJs(dictionary) });
+sd.registerFormat({ name: "kovil/rn-theme-dts", format: ({ dictionary }) => themeDts(dictionary) });
 
 await sd.buildAllPlatforms();
