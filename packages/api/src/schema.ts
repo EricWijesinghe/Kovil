@@ -5065,33 +5065,51 @@ export interface components {
             /** Format: uuid */
             orderId: string;
             lines: components["schemas"]["ReturnQuoteLine"][];
-            /** @description Unit price times returned qty, summed over the requested lines */
+            /**
+             * Format: int64
+             * @description Unit price times returned qty, summed over the requested lines
+             */
             grossKrw: number;
             coupons: components["schemas"]["ReturnQuoteCoupon"][];
-            /** @description Coupon discount the buyer no longer keeps for these lines (ADR-MRP-1 rev.1) */
+            /**
+             * Format: int64
+             * @description Coupon discount the buyer no longer keeps for these lines (ADR-MRP-1 rev.1)
+             */
             couponRecoveryKrw: number;
             points: components["schemas"]["ReturnQuotePoints"];
-            /** @description Shipping is 0 until its rules land */
+            /**
+             * Format: int64
+             * @description Shipping is 0 until its rules land
+             */
             shippingKrw: number;
-            /** @description Cash refunded to the buyer for this return */
+            /**
+             * Format: int64
+             * @description Cash refunded to the buyer for this return
+             */
             refundKrw: number;
         };
         ReturnQuoteLine: {
             /** Format: uuid */
             orderLineId: string;
             qty: number;
+            /** Format: int64 */
             unitPriceKrw: number;
+            /** Format: int64 */
             grossKrw: number;
         };
         ReturnQuoteCoupon: {
             couponId: string;
+            /** @enum {string} */
             funding: "PLATFORM" | "SELLER";
+            /** Format: int64 */
             recoveredKrw: number;
             /** @description True when the discount no longer applies at all */
             withdrawn: boolean;
         };
         ReturnQuotePoints: {
+            /** Format: int64 */
             earnClawbackKrw: number;
+            /** Format: int64 */
             spendRestoreKrw: number;
         };
         ReturnRequestCreate: {
