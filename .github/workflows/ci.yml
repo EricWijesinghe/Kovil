@@ -99,8 +99,10 @@ jobs:
         run: pnpm --filter @kovil/customer build && pnpm --filter @kovil/customer check:bundle
       - if: steps.lock.outputs.present == 'true'
         run: pnpm turbo run lint typecheck test --continue
+      # CI only proves the web build compiles; deploys export the real KOVIL_APPLE_TEAM_ID etc. (fail-closed otherwise).
       - if: steps.lock.outputs.present == 'true'
         run: pnpm turbo run build --filter=@kovil/web --filter=@kovil/console --continue
+        env: { KOVIL_WELL_KNOWN_SKIP: "1" }
 
   terraform:
     needs: changes
