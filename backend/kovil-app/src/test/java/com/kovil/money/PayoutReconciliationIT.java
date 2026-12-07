@@ -53,8 +53,10 @@ class PayoutReconciliationIT extends MoneyFlowSupport {
     assertThat(payableBalance(seller)).isZero();
 
     shipments.confirmPurchase(buyer, orderId);
-    long payable = payableOf(sellerOrder);
-    assertThat(payableBalance(seller)).isEqualTo(payable);
+    // Seller payable is a credit (negative); the released amount is net of the platform commission.
+    long payable = netPayable(sellerOrder);
+    assertThat(payable).isPositive().isLessThan(50_000L);
+    assertThat(-payableBalance(seller)).isEqualTo(payable);
 
     payoutAccounts.save(seller, new AccountRequest("088", "1101234567890"));
     // The hold runs 24h from account registration; backdate the seeded row instead of waiting.
@@ -84,8 +86,9 @@ class PayoutReconciliationIT extends MoneyFlowSupport {
     assertThat(ledgerTotal()).isZero();
   }
 
-  private long payableOf(UUID sellerOrder) {
-    return jdbc.sql("SELECT payable_krw FROM seller_orders WHERE id = :id")
+  /** Seller-side net of the settlement line: gross minus commission minus PG fee. */
+  private long netPayable(UUID sellerOrder) {
+    return jdbc.sql("SELECT payable_krw FROM seller_settlement WHERE seller_order_id = :id")
         .param("id", sellerOrder)
         .query(Long.class)
         .single();

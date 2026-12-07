@@ -27,10 +27,7 @@ class ShipReturnRefundIT extends MoneyFlowSupport {
     setCart(buyer, lineB, 1);
     UUID coupon = platformCoupon(buyer, 5_000);
     grantPoints(buyer, 2_000);
-    UUID orderId =
-        checkout.create(buyer, UUID.randomUUID(), List.of(coupon), 2_000).amountKrw() > 0
-            ? checkoutOrderId(buyer, coupon)
-            : null;
+    UUID orderId = checkout.create(buyer, UUID.randomUUID(), List.of(coupon), 2_000).orderId();
     payAndAwaitPaid(buyer, orderId, 28_000L, "pk_money_ship_1");
     assertThat(captured(orderId)).isEqualTo(28_000L);
 
@@ -57,10 +54,6 @@ class ShipReturnRefundIT extends MoneyFlowSupport {
     assertThat(refunded(orderId)).isEqualTo(captured(orderId));
     assertThat(unbalancedJournals()).isZero();
     assertThat(ledgerTotal()).isZero();
-  }
-
-  private UUID checkoutOrderId(long buyer, UUID coupon) {
-    throw new UnsupportedOperationException("replaced below");
   }
 
   private ReturnQuoteView quote(long buyer, UUID orderId, Sku sku) {
