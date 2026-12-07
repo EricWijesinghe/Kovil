@@ -1,5 +1,5 @@
 import { Button, Failed, Field, Press, Screen, Txt, space } from "@kovil/ui";
-import { router, useLocalSearchParams } from "expo-router";
+import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 import { askProductQuestion } from "../../../../src/api/qna";
@@ -17,10 +17,7 @@ export default function AskQuestionScreen() {
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  if (!token) {
-    router.replace("/sign-in");
-    return null;
-  }
+  if (!token) return <Redirect href="/sign-in" />;
 
   const submit = async () => {
     const key = questionErrorKey(body);
