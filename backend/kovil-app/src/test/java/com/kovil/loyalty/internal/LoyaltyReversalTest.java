@@ -109,4 +109,21 @@ class LoyaltyReversalTest {
     verify(repo).addOwed(BUYER, -80L);
     verify(repo).addCredit(BUYER, 120L);
   }
+
+  @Test
+  void priceProtectionCreditIsEarnedAndTakenBackByClaimKey() {
+    LoyaltyLedgerRepository repo = mock(LoyaltyLedgerRepository.class);
+    LoyaltyLedger ledger = mock(LoyaltyLedger.class);
+    UUID claim = UUID.randomUUID();
+    LoyaltyReversals reversals =
+        new LoyaltyReversals(ledger, repo, mock(LoyaltyQueryRepository.class));
+
+    reversals.onPriceProtectionClaimed(
+        new com.kovil.priceprotect.api.PriceProtectionEvents.Claimed(claim, BUYER, 3_000L));
+    reversals.onPriceProtectionReversed(
+        new com.kovil.priceprotect.api.PriceProtectionEvents.Reversed(claim, BUYER, 3_000L));
+
+    verify(ledger).earn(BUYER, LoyaltyLedger.EARN_PRICE_PROTECTION, "pp:" + claim, 3_000L);
+    verify(ledger).reverseEarned(BUYER, "pp:" + claim, 3_000L);
+  }
 }

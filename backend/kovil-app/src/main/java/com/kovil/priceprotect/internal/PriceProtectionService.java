@@ -2,11 +2,15 @@ package com.kovil.priceprotect.internal;
 
 import com.kovil.priceprotect.api.PriceProtectionDtos.ClaimRequest;
 import com.kovil.priceprotect.api.PriceProtectionDtos.ClaimResult;
+import com.kovil.priceprotect.api.PriceProtectionEvents;
+import com.kovil.settlement.api.SettlementInbound;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,10 +24,13 @@ public class PriceProtectionService {
   static final String MONTHLY_CAP_REACHED = "PRICE_PROTECTION_CAP_REACHED";
 
   private final PriceProtectionRepository repo;
+  private final ApplicationEventPublisher events;
   private final Clock clock;
 
-  PriceProtectionService(PriceProtectionRepository repo, Clock clock) {
+  PriceProtectionService(
+      PriceProtectionRepository repo, ApplicationEventPublisher events, Clock clock) {
     this.repo = repo;
+    this.events = events;
     this.clock = clock;
   }
 
@@ -51,15 +58,13 @@ public class PriceProtectionService {
     if (credit <= 0) {
       throw new ApiException(HttpStatus.CONFLICT, MONTHLY_CAP_REACHED, "monthly cap reached");
     }
+    UUID claimId = Ids.newUuidV7();
     if (!repo.insertClaim(
-        Ids.newUuidV7(),
-        buyerId,
-        line.lineId(),
-        line.paidUnitPrice(),
-        line.currentUnitPrice(),
-        credit)) {
+        claimId, buyerId, line.lineId(), line.paidUnitPrice(), line.currentUnitPrice(), credit)) {
       throw new ApiException(HttpStatus.CONFLICT, ALREADY_CLAIMED, "line already claimed");
     }
+    events.publishEvent(new PriceProtectionEvents.Claimed(claimId, buyerId, credit));
+    events.publishEvent(new SettlementInbound.MarketingExpense(claimId, credit));
     return new ClaimResult(line.lineId(), credit, line.paidUnitPrice(), line.currentUnitPrice());
   }
 

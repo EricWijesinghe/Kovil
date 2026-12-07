@@ -1,6 +1,7 @@
 package com.kovil.loyalty.internal;
 
 import com.kovil.order.api.OrderEvents;
+import com.kovil.priceprotect.api.PriceProtectionEvents;
 import com.kovil.settlement.api.SettlementInbound;
 import java.util.Optional;
 import java.util.UUID;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Component;
 class LoyaltyReversals {
 
   private static final String ORDER_KEY = "order:";
+  private static final String PRICE_PROTECTION_KEY = "pp:";
 
   private final LoyaltyLedger ledger;
   private final LoyaltyLedgerRepository repo;
@@ -54,6 +56,22 @@ class LoyaltyReversals {
                     fact.amountKrw(),
                     event.amountKrw(),
                     "return:" + event.refundId()));
+  }
+
+  /** Price-protection credit paid in points; a later return or cancel claws it back. */
+  @EventListener
+  void onPriceProtectionClaimed(PriceProtectionEvents.Claimed event) {
+    ledger.earn(
+        event.buyerId(),
+        LoyaltyLedger.EARN_PRICE_PROTECTION,
+        PRICE_PROTECTION_KEY + event.claimId(),
+        event.creditKrw());
+  }
+
+  @EventListener
+  void onPriceProtectionReversed(PriceProtectionEvents.Reversed event) {
+    ledger.reverseEarned(
+        event.buyerId(), PRICE_PROTECTION_KEY + event.claimId(), event.creditKrw());
   }
 
   private void reverse(long buyerId, UUID orderId, long paid, long returned, String tag) {

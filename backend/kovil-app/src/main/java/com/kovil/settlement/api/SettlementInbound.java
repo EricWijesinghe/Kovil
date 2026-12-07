@@ -17,4 +17,12 @@ public final class SettlementInbound {
   public record OrderDelivered(UUID sellerOrderId, Instant deliveredAt) {}
 
   public record SellerOrderRefunded(UUID refundId, UUID sellerOrderId, long amountKrw) {}
+
+  /**
+   * A price-protection credit paid in points: platform marketing expense against points liability.
+   */
+  public record MarketingExpense(UUID sourceId, long amountKrw) {}
+
+  /** Reverses a MarketingExpense whose claim was taken back by a return or cancel. */
+  public record MarketingExpenseReversed(UUID sourceId, long amountKrw) {}
 }

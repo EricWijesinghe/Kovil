@@ -39,6 +39,16 @@ class SettlementListeners {
   }
 
   @EventListener
+  void onMarketingExpense(SettlementInbound.MarketingExpense event) {
+    settlement.onMarketingExpense(event.sourceId(), event.amountKrw());
+  }
+
+  @EventListener
+  void onMarketingExpenseReversed(SettlementInbound.MarketingExpenseReversed event) {
+    settlement.onMarketingExpenseReversed(event.sourceId(), event.amountKrw());
+  }
+
+  @EventListener
   void onSellerOrderRefunded(SettlementInbound.SellerOrderRefunded event) {
     settlement.onSellerOrderRefunded(event.refundId(), event.sellerOrderId(), event.amountKrw());
   }

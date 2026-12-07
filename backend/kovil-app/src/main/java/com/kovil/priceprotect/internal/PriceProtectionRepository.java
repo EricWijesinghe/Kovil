@@ -105,4 +105,28 @@ class PriceProtectionRepository {
         .query(Long.class)
         .list();
   }
+
+  /**
+   * Takes back the unreversed claims on a seller order's lines, or on every line of an order when
+   * sellerOrderId is null. Returns the claims taken back so the caller can post the reversals.
+   */
+  List<Claim> reverseClaims(UUID sellerOrderId, UUID orderId) {
+    String scope = sellerOrderId != null ? "ol.seller_order_id = :scope" : "ol.order_id = :scope";
+    String sql =
+        "UPDATE price_protection_claim c SET reversed_at = now() FROM order_lines ol"
+            + " WHERE ol.id = c.order_line_id AND c.reversed_at IS NULL AND "
+            + scope
+            + " RETURNING c.id, c.buyer_id, c.credit_krw";
+    return jdbc.sql(sql)
+        .param("scope", sellerOrderId != null ? sellerOrderId : orderId)
+        .query(
+            (rs, n) ->
+                new Claim(
+                    rs.getObject("id", UUID.class),
+                    rs.getLong("buyer_id"),
+                    rs.getLong("credit_krw")))
+        .list();
+  }
+
+  record Claim(UUID id, long buyerId, long creditKrw) {}
 }

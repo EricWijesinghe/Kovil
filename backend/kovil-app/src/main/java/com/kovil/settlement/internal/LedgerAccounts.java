@@ -7,6 +7,8 @@ final class LedgerAccounts {
   static final String PG_CLEARING = "pg_clearing";
   static final String PLATFORM_FEE_REVENUE = "platform_fee_revenue";
   static final String PAYOUT_CLEARING = "payout_clearing";
+  static final String MARKETING_EXPENSE = "marketing_expense";
+  static final String POINTS_LIABILITY = "points_liability";
   static final String SELLER_PAYABLE_PREFIX = "seller_payable:";
 
   private LedgerAccounts() {}
