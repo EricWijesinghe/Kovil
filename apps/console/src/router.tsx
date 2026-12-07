@@ -32,6 +32,9 @@ import { FlagsScreen } from "./screens/Flags";
 import { CouponAdminScreen } from "./promo/CouponAdminScreen";
 import { FraudReviewScreen } from "./screens/FraudReview";
 import { OpsBriefScreen } from "./screens/OpsBrief";
+import { TrustQueueScreen } from "./trust/TrustQueueScreen";
+import { MediaModerationScreen } from "./media/MediaModerationScreen";
+import { UserLookupScreen } from "./userLookup/UserLookupScreen";
 
 function Root() {
   const session = useSessionQuery();
@@ -78,6 +81,9 @@ const routeTree = rootRoute.addChildren([
   route("/support", SupportQueueScreen),
   route("/fraud", FraudReviewScreen),
   route("/ops/brief", OpsBriefScreen),
+  route("/trust", TrustQueueScreen),
+  route("/media/moderation", MediaModerationScreen),
+  route("/user-lookup", UserLookupScreen),
   route("/settings", SettingsScreen),
 ]);
 

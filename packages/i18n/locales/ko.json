@@ -1620,5 +1620,109 @@
     "approve": "승인",
     "block": "차단",
     "empty": "이 대기열에 항목이 없습니다."
+  },
+  "legal": {
+    "title": "법적 고지 및 사업자 정보",
+    "terms": "이용약관",
+    "privacy": "개인정보처리방침",
+    "refund": "청약철회·환불 정책",
+    "youth": "청소년보호정책",
+    "business": "사업자 정보"
+  },
+  "newcomer": {
+    "hub": {
+      "title": "뉴커머 키트",
+      "subtitle": "여기서 시작하세요. 이번 주에 필요한 것부터 고르세요."
+    },
+    "need": {
+      "first-week": "첫 며칠을 위한 식료품, 위생용품, 즉석식품",
+      "kitchen": "냄비, 식료품, 주방용품",
+      "bathroom": "욕실, 위생, 세탁용품",
+      "sim-bank": "휴대폰 유심과 은행 계좌 개설",
+      "categories": "카테고리",
+      "kits": "뉴커머 키트",
+      "noKits": "아직 이 필요에 맞는 키트가 없어요.",
+      "simBankPending": "유심·이심 파트너는 곧 열립니다."
+    },
+    "bundle": {
+      "inStock": "바로 주문 가능",
+      "soldOut": "품절",
+      "contents": "구성품"
+    }
+  },
+  "sellerDash": {
+    "title": "대시보드",
+    "range": "최근 {days}일",
+    "loadFailed": "대시보드를 불러오지 못했습니다.",
+    "retry": "다시 시도",
+    "openMoney": "정산",
+    "openQna": "상품 문의",
+    "kpi": {
+      "gmv": "거래액",
+      "orders": "주문",
+      "conversion": "전환율",
+      "payoutPending": "정산 대기",
+      "payoutSent": "지급 완료",
+      "adSpend": "광고비",
+      "adSpendSoon": "광고 플랫폼 출시 후 제공",
+      "questions": "답변 대기 문의"
+    },
+    "ship": {
+      "title": "출고 대기",
+      "empty": "출고 대기 주문이 없습니다.",
+      "order": "주문",
+      "prepare": "상품 준비 시작",
+      "carrier": "택배사 코드",
+      "tracking": "운송장 번호",
+      "ship": "출고 완료",
+      "failed": "주문을 변경하지 못했습니다. 다시 시도해 주세요."
+    },
+    "stock": {
+      "title": "재고 부족",
+      "none": "모든 옵션의 재고가 충분합니다."
+    }
+  },
+  "telecom": {
+    "back": "뒤로",
+    "title": "USIM·eSIM",
+    "intro": "비자와 체류 기간에 맞는 파트너 요금제를 비교하세요. 개통은 파트너가 진행합니다.",
+    "visa": "비자 종류",
+    "arc": "외국인등록증(ARC)",
+    "arc.HOLDER": "외국인등록증 있음",
+    "arc.APPLYING": "발급 신청 중",
+    "arc.NONE": "없음",
+    "stay": "한국 체류 예정 일수",
+    "stayHint": "0~3650 사이의 정수 일수를 입력하세요.",
+    "compare": "요금제 비교",
+    "retry": "다시 시도",
+    "loadFailed": "요금제를 불러오지 못했습니다.",
+    "empty": "조건에 맞는 요금제가 아직 없습니다.",
+    "partner": "파트너: {name}",
+    "validity": "{days}일",
+    "data.unlimited": "데이터 무제한",
+    "data.gb": "{gb}GB",
+    "activation.INSTANT": "즉시 개통",
+    "activation.UNDER_HOUR": "1시간 이내 개통",
+    "activation.UNDER_DAY": "하루 이내 개통",
+    "activation.DAYS": "개통까지 며칠 소요",
+    "notEligible": "가입 불가: {reasons}",
+    "reason.VISA_TYPE": "이 비자는 가입할 수 없습니다",
+    "reason.STAY_TOO_SHORT": "체류 기간이 부족합니다",
+    "reason.ARC_REQUIRED": "외국인등록증이 필요합니다",
+    "choose": "이 요금제 선택",
+    "disclaimer": "파트너가 운영하는 서비스입니다. KOVIL은 회선을 판매하거나 재판매하지 않으며 개통을 보장하지 않습니다. 파트너의 약관이 적용됩니다.",
+    "order": {
+      "title": "요금제 확인",
+      "loadFailed": "이 요금제를 불러오지 못했습니다.",
+      "place": "파트너에게 보내기",
+      "notice": "주문은 파트너에게 전달되며, 파트너가 서류를 확인하고 개통합니다. KOVIL은 개통을 보장하지 않습니다. 파트너의 약관이 적용됩니다.",
+      "status": {
+        "PENDING": "주문이 접수되었습니다. 파트너에게 전달하는 중입니다.",
+        "HANDED_OFF": "파트너에게 전달되었습니다. 개통 상태가 여기에 표시됩니다.",
+        "ACTIVATED": "회선이 개통되었습니다.",
+        "FAILED": "파트너가 이 회선을 개통하지 못했습니다.",
+        "CANCELLED": "이 주문은 취소되었습니다."
+      }
+    }
   }
 }

@@ -34,6 +34,19 @@ public class UserRepository {
         .optional();
   }
 
+  /** Encrypted contact columns for an admin reveal. Never returned by the regular account reads. */
+  public record EncryptedContacts(long id, byte[] emailEnc, byte[] phoneEnc) {}
+
+  public Optional<EncryptedContacts> findEncryptedContacts(UUID publicId) {
+    return jdbc.sql("SELECT id, email_enc, phone_enc FROM users WHERE public_id = :id")
+        .param("id", publicId)
+        .query(
+            (rs, n) ->
+                new EncryptedContacts(
+                    rs.getLong("id"), rs.getBytes("email_enc"), rs.getBytes("phone_enc")))
+        .optional();
+  }
+
   public Optional<UserRow> findById(long id) {
     return jdbc.sql("SELECT " + COLUMNS + " FROM users WHERE id = :id")
         .param("id", id)

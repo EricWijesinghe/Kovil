@@ -1,31 +1,40 @@
 import tokens from "@kovil/ui/tokens.json";
 
 type TokenNode = { $value?: unknown; [key: string]: unknown };
+type Leaf = { path: string[]; value: string | number };
 
 const PX_GROUPS: ReadonlySet<string> = new Set(["blur", "radius", "space"]);
-const REF = /\{([^}]+)\}/g;
+const ALIAS = /^\{([^}]+)\}$/;
+const MAX_ALIAS_DEPTH = 8;
 
-type Entry = { path: string; raw: string; px: boolean };
-
-function flatten(node: TokenNode, path: string[]): Entry[] {
+/** Flattens DTCG leaves by dotted path ("color.action.bg"). Composite tokens are skipped. */
+function leaves(node: TokenNode, path: string[], out: Map<string, Leaf>): Map<string, Leaf> {
   const value = node.$value;
   if (typeof value === "string" || typeof value === "number") {
-    return [{ path: path.join("."), raw: String(value), px: typeof value === "number" && PX_GROUPS.has(path[0] ?? "") }];
+    out.set(path.join("."), { path, value });
+    return out;
   }
-  return Object.entries(node).flatMap(([key, child]) =>
-    typeof child === "object" && child !== null ? flatten(child as TokenNode, [...path, key]) : [],
-  );
+  for (const [key, child] of Object.entries(node)) {
+    if (typeof child === "object" && child !== null) leaves(child as TokenNode, [...path, key], out);
+  }
+  return out;
 }
 
-// Resolves "{color.saffron}" aliases so the emitted custom property holds a real colour, not braces.
-function resolve(raw: string, byPath: ReadonlyMap<string, string>): string {
-  return raw.replace(REF, (_, ref: string) => resolve(byPath.get(ref) ?? "", byPath));
+/** Follows `{group.token}` references until a concrete value. */
+function resolve(value: string | number, byPath: Map<string, Leaf>, depth = 0): string | number {
+  const ref = typeof value === "string" ? ALIAS.exec(value) : null;
+  if (!ref) return value;
+  const target = byPath.get(ref[1] ?? "");
+  if (!target || depth >= MAX_ALIAS_DEPTH) throw new Error(`unresolvable token reference ${value}`);
+  return resolve(target.value, byPath, depth + 1);
 }
 
-const entries = flatten(tokens as TokenNode, []);
-const byPath = new Map(entries.map((e) => [e.path, e.raw] as const));
+const all = leaves(tokens as TokenNode, [], new Map());
+const declarations = [...all.values()].map(({ path, value }) => {
+  const concrete = resolve(value, all);
+  const rendered = typeof concrete === "number" && PX_GROUPS.has(path[0] ?? "") ? `${concrete}px` : String(concrete);
+  return `--k-${path.join("-")}: ${rendered};`;
+});
 
-// Generated from packages/ui/tokens.json (ADR-030); composite tokens are skipped.
-export const tokenCss = `:root{${entries
-  .map((e) => `--k-${e.path.replaceAll(".", "-")}: ${e.px ? `${e.raw}px` : resolve(e.raw, byPath)};`)
-  .join("")}}`;
+// Generated from packages/ui/tokens.json (ADR-030); alias references are resolved to concrete values.
+export const tokenCss = `:root{${declarations.join("")}}`;

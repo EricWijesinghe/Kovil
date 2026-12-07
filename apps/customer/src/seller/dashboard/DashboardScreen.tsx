@@ -1,0 +1,55 @@
+import { Button, Failed, GlassCard, Loading, Screen, Txt, color, space } from "@kovil/ui";
+import { router } from "expo-router";
+import { useMemo, useState } from "react";
+import { StyleSheet, View } from "react-native";
+import { useT } from "../../i18n";
+import { useSession } from "../../session/SessionProvider";
+import { useAsyncData } from "../money/useAsyncData";
+import { KpiGrid } from "./KpiGrid";
+import { ShipQueue } from "./ShipQueue";
+import { loadDashboard } from "./loadDashboard";
+import { RANGE_DAYS, type RangeDays } from "./logic";
+
+/** Seller dashboard: KPI cards with 7/30-day sparklines, ship queue, and low-stock alerts (F09-03). */
+export default function SellerDashboardScreen() {
+  const { t } = useT();
+  const { token } = useSession();
+  const [days, setDays] = useState<RangeDays>(7);
+  const fetcher = useMemo(() => (tok: string) => loadDashboard(tok, days), [days]);
+  const { state, reload } = useAsyncData(fetcher, token);
+
+  return (
+    <Screen>
+      <Txt variant="title">{t("sellerDash.title")}</Txt>
+      <View style={styles.range}>
+        {RANGE_DAYS.map((d) => (
+          <Button key={d} label={t("sellerDash.range", { days: d })} kind={d === days ? "primary" : "glass"} onPress={() => setDays(d)} />
+        ))}
+      </View>
+      {state.status === "loading" ? <Loading /> : null}
+      {state.status === "error" ? <Failed text={t("sellerDash.loadFailed")} retryLabel={t("sellerDash.retry")} onRetry={reload} /> : null}
+      {state.status === "ready" ? (
+        <>
+          <KpiGrid totals={state.data.totals} spark={state.data.spark} />
+          <GlassCard>
+            <Txt variant="bodyLg">{t("sellerDash.ship.title")}</Txt>
+            <ShipQueue orders={state.data.orders} onChanged={reload} />
+          </GlassCard>
+          <GlassCard>
+            <Txt variant="bodyLg">{t("sellerDash.stock.title")}</Txt>
+            {state.data.lowStock.length === 0 ? <Txt variant="caption" dim>{t("sellerDash.stock.none")}</Txt> : null}
+            {state.data.lowStock.map((row) => (
+              <Txt key={row.variantId} variant="body" tone={row.stock === 0 ? color.danger : undefined}>
+                {`${row.title} · ${row.size} / ${row.color}: ${row.stock}`}
+              </Txt>
+            ))}
+          </GlassCard>
+        </>
+      ) : null}
+      <Button label={t("sellerDash.openMoney")} kind="glass" onPress={() => router.push("/(seller)/money")} />
+      <Button label={t("sellerDash.openQna")} kind="glass" onPress={() => router.push("/(seller)/qna")} />
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({ range: { flexDirection: "row", gap: space.sm } });

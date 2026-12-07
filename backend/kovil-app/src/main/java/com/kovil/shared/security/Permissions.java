@@ -10,6 +10,7 @@ public final class Permissions {
   public static final String SETTING_CRITICAL_WRITE = "setting:critical:write";
   public static final String FLAG_READ = "flag:read";
   public static final String FLAG_WRITE = "flag:write";
+  public static final String PII_REVEAL = "support:pii:reveal";
 
   private Permissions() {}
 }

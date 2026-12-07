@@ -1,0 +1,64 @@
+import { describe, expect, it } from "vitest";
+import type { SellerOrder } from "../../api/commerceTypes";
+import type { Payout } from "../../api/sellerMoney";
+import type { SellerDay } from "./dashboardApi";
+import { dailySeries, dayWindow, lowStockRows, payoutTotals, shipQueue, sparklineSvg } from "./logic";
+
+const day = (d: string, orders: number, gmvKrw: number): SellerDay => ({ day: d, orders, gmvKrw, productViews: 0, addToCarts: 0 });
+
+describe("dayWindow", () => {
+  it("returns an inclusive window ending today", () => {
+    expect(dayWindow(7, "2026-12-08")).toEqual({ from: "2026-12-02", to: "2026-12-08" });
+  });
+
+  it("crosses month boundaries for 30 days", () => {
+    expect(dayWindow(30, "2026-03-01")).toEqual({ from: "2026-01-31", to: "2026-03-01" });
+  });
+});
+
+describe("dailySeries", () => {
+  it("fills missing days with zero in window order", () => {
+    const window = { from: "2026-12-01", to: "2026-12-04" };
+    const daily = [day("2026-12-02", 3, 300), day("2026-12-04", 1, 50)];
+    expect(dailySeries(daily, window, (d) => d.orders)).toEqual([0, 3, 0, 1]);
+  });
+});
+
+describe("payoutTotals", () => {
+  it("sums pending states and sent separately", () => {
+    const payouts = [
+      { status: "PROPOSED", amountKrw: 100 },
+      { status: "APPROVED", amountKrw: 200 },
+      { status: "SENT", amountKrw: 400 },
+      { status: "FAILED", amountKrw: 800 },
+    ] as Payout[];
+    expect(payoutTotals(payouts)).toEqual({ pendingKrw: 300, sentKrw: 400 });
+  });
+});
+
+describe("shipQueue", () => {
+  it("keeps only PAID and PREPARING orders", () => {
+    const orders = [{ id: "a", status: "PAID" }, { id: "b", status: "PREPARING" }, { id: "c", status: "SHIPPED" }] as SellerOrder[];
+    expect(shipQueue(orders).map((o) => o.id)).toEqual(["a", "b"]);
+  });
+});
+
+describe("lowStockRows", () => {
+  it("lists variants at or under the threshold, lowest first", () => {
+    const products = [
+      { id: "p1", title: "Shirt", variants: [{ id: "v1", size: "M", color: "black", stock: 5 }, { id: "v2", size: "L", color: "black", stock: 0 }] },
+      { id: "p2", title: "Coat", variants: [{ id: "v3", size: "S", color: "navy", stock: 2 }] },
+    ] as never;
+    expect(lowStockRows(products, 3).map((r) => r.variantId)).toEqual(["v2", "v3"]);
+  });
+});
+
+describe("sparklineSvg", () => {
+  it("draws a flat midline when there is no variation", () => {
+    expect(sparklineSvg([0, 0], "#fff")).toContain('d="M0.0,32.0 L240.0,32.0"');
+  });
+
+  it("maps the maximum to the top padding", () => {
+    expect(sparklineSvg([0, 10], "#fff")).toContain('d="M0.0,60.0 L240.0,4.0"');
+  });
+});

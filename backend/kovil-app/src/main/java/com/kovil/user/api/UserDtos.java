@@ -25,6 +25,10 @@ public final class UserDtos {
 
   public record UserStatusUpdate(@NotNull UserStatus status) {}
 
+  public record PiiRevealRequest(@NotBlank @Size(max = 500) String reason) {}
+
+  public record ContactReveal(String email, String phone) {}
+
   public static Me toMe(UserAccount account) {
     return new Me(
         account.publicId(),

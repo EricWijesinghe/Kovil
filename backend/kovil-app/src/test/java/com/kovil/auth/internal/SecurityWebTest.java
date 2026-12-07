@@ -41,6 +41,7 @@ class SecurityWebTest {
   @Autowired private MockMvc mvc;
   @MockitoBean private UserAccounts accounts;
   @MockitoBean private RolePermissionService perms;
+  @MockitoBean private com.kovil.user.api.PiiRevealService piiReveal;
 
   @DynamicPropertySource
   static void properties(DynamicPropertyRegistry registry) {

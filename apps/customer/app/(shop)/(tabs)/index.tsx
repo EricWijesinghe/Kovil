@@ -1,4 +1,4 @@
-import { formatKrw, Glass, Press, Screen, Txt, radius, space } from "@kovil/ui";
+import { Button, formatKrw, Glass, Press, Screen, Txt, radius, space } from "@kovil/ui";
 import { router } from "expo-router";
 import { Linking, StyleSheet, View } from "react-native";
 import type { ProductSummary } from "../../../src/api/types";
@@ -40,6 +40,8 @@ export default function HomeScreen() {
           <Txt dim>{t("shop.searchPlaceholder")}</Txt>
         </Glass>
       </Press>
+      <Button label={t("newcomer.hub.title")} kind="glass" onPress={() => router.push("/newcomer")} />
+      <Button label={t("telecom.title")} kind="glass" onPress={() => router.push("/telecom")} />
       <HeroCarousel banner={banner} onFallbackPress={openBrowse} onAdPress={openAd} />
       <Txt variant="bodyLg" style={styles.heading}>{t("shop.categories")}</Txt>
       <CategoryChips onSelect={(id) => router.push({ pathname: "/(shop)/(tabs)/browse", params: { category: id } })} />

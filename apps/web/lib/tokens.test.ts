@@ -8,7 +8,8 @@ describe("tokenCss", () => {
 
   it("resolves alias references to concrete colours", () => {
     expect(tokenCss).toContain("--k-color-action-bg: #FFB547;");
-    expect(tokenCss).not.toContain("{");
+    // Only the :root block braces may remain; no unresolved "{group.token}" references.
+    expect(tokenCss.slice(":root{".length)).not.toContain("{");
   });
 
   it("adds px units to blur and radius dimensions only", () => {

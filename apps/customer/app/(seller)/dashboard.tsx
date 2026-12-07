@@ -1,3 +1,3 @@
 import { lazyScreen } from "../../src/seller/lazyScreen";
 
-export default lazyScreen(() => import("../../src/seller/screens/index"));
+export default lazyScreen(() => import("../../src/seller/dashboard/DashboardScreen"));

@@ -29,6 +29,7 @@ export default function ProfileScreen() {
             <Button label={t("inbox.title")} kind="glass" onPress={() => router.push("/(shop)/inbox")} />
             <Button label={t("timeDeal.title")} kind="glass" onPress={() => router.push("/(shop)/deals")} />
             <Button label={t("fit.title")} kind="glass" onPress={() => router.push("/(shop)/settings/fit-profile")} />
+            <Button label={t("legal.title")} kind="glass" onPress={() => router.push("/(shop)/settings/legal")} />
             <Button label={t("support.helpTitle")} kind="glass" onPress={() => router.push("/(shop)/support")} />
             <Button label={t("shop.signOut")} kind="glass" onPress={end} />
           </>

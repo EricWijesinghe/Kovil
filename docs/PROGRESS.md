@@ -418,3 +418,37 @@ Scope: review and fixes only. Nothing committed or pushed. P1-owned paths not to
 - Email: SNS signature not verified (URL token gate only). OTP locale not wired.
 - pipa i18n pending locales (`packages/i18n/locales/pending/pipa.*.json`) not written.
 - Security review was targeted (presign, sniff/re-encode, export signature, step-up replay, SES token). Not exhaustive.
+
+## Wave 12 (newcomer kit, USIM/eSIM, seller dashboard, console T&S, legal pages, tax invoices)
+
+**Merged this wave**
+- newcomer F15-04: V70 `product_attr_schema` + bundles, `com.kovil.bundle` (stock = min over components, LIVE-only), `catalog` Newcomer endpoints, customer `/newcomer`, `/bundle/[id]`. Food-label fields are an engineering reading of 식품 표시기준; legal to verify.
+- telecom F15-05: V71 `com.kovil.telecom` (partners, listings, orders, HMAC callbacks, commission ledger). Partner HIREVISA disabled; listings inactive. Launch blocked on 전기통신사업법 memo.
+- seller-dash F09-03: customer `(seller)/dashboard`. Ad-spend card stub until E13.
+- console-ts: trust queue, media moderation, user lookup screens (`/trust`, `/media/moderation`, `/user-lookup`, STAFF). **Backend endpoints not built** (`/v1/admin/trust/*`, `/v1/admin/media/*`, `/v1/admin/users/*`).
+- legal-web: `/[locale]/legal/{terms,privacy,refund,youth,business}`, `BusinessFooter` (env-driven, `[TBD]` when unset). Draft copy, counsel review gate (ADR-033).
+- tax-invoice F08-06: V72 `com.kovil.taxinvoice`, `integration/popbill`, `integration/tosscashreceipt`. Provider off by default; rows stay PENDING.
+- OpenAPI fragments folded into `packages/api/openapi.yaml` (+210 paths total on branch, redocly lint passes, 0 errors). i18n folded into `en`/`ko`; `check-i18n` passes.
+- Wiring applied: console router/Shell/policy, web layout footer, customer profile legal entry, home newcomer/telecom entries, seller home dashboard entry, ArchitectureTest module list (`telecom`, `bundle`, `taxinvoice`).
+
+**Security review (CRITICAL/HIGH)**
+- Fixed: `cash_receipt.identity_no` (phone/card number, PII) now `FieldCipher`-encrypted at rest (BYTEA, V72 edited pre-release).
+- Fixed: `PopbillProperties.toString()` masks the HMAC secret.
+- Fixed: customer tax endpoints lacked `@PreAuthorize` (ArchitectureTest violation).
+- Fixed: `Identifiers.mask` throws on values shorter than 4 chars (now masks fully).
+- Fixed: `"[\s-]"` invalid Java escape in `TaxInvoiceService` (compile error from merge).
+- Reviewed, no change: bundle stock. Holds use the conditional UPDATE in `StockLedger` (oversell-safe, sorted SKU order). `BundleService.units` is display-only. Checkout does not call `skuQuantities` yet, so kits are not purchasable.
+- Reviewed, no change: telecom callback replay. 300 s timestamp window plus signed `eventId` dedupe (`telecom_callback` PK) makes replays a no-op. No separate nonce header; `eventId` is the nonce. Partner is disabled, so the contract is free to change before enabling.
+- Contract: `x-permission` added to new-wave ops (`seller:bundle:write`, `telecom:*`, `tax:*`, `support:pii:reveal`). `support:pii:reveal` is a new permission name and needs a V-seed plus step-up enforcement when the console backend lands.
+
+**Not done / open**
+- Console backend for trust/media/user-lookup (contract only).
+- Checkout integration: kit holds via `BundleApi.skuQuantities`; bundle-status and cart-kit guard.
+- Tax forms on order detail; console tax-invoice list. Toss `계좌이체` not mapped.
+- Pre-existing records with secrets lack masked `toString` (`CryptoProperties`, `TossProperties`, `TossPayoutProperties`).
+- Telecom: no retry job for PENDING orders; `POST /v1/telecom/orders` has no Idempotency-Key.
+- Customer and web TS not typechecked (no `npm install`).
+
+**Test notes**
+- `./gradlew spotlessApply compileJava compileTestJava test jacocoTestCoverageVerification`: compile green. 851 test cases; all non-Docker unit tests and ArchitectureTest pass. 36 suites fail with Testcontainers "no valid Docker environment" (ITs + FlywayMigrationTest + AuditPartitionIT). Coverage verification passed for kovil-app.
+- Not run: Docker ITs, customer/web/console vitest and tsc.
