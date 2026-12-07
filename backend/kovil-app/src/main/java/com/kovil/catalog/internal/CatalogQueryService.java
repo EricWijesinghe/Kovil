@@ -32,16 +32,19 @@ public class CatalogQueryService {
   private final ProductRepository products;
   private final ProductFacets facets;
   private final SellerApi sellers;
+  private final SemanticRerank semantic;
 
   public CatalogQueryService(
       CatalogQueryRepository queries,
       ProductRepository products,
       ProductFacets facets,
-      SellerApi sellers) {
+      SellerApi sellers,
+      SemanticRerank semantic) {
     this.queries = queries;
     this.products = products;
     this.facets = facets;
     this.sellers = sellers;
+    this.semantic = semantic;
   }
 
   @Transactional(readOnly = true)
@@ -95,14 +98,15 @@ public class CatalogQueryService {
     ProductQuery q = toQuery(root, req);
     int size = Limit.clamp(req.limit());
     CatalogCursor cursor = CatalogCursor.decode(req.cursor());
-    List<CatalogQueryRepository.SummaryRow> rows = queries.listLive(q, cursor, size + 1);
+    String vector = semantic.vectorFor(q).orElse(null);
+    List<CatalogQueryRepository.SummaryRow> rows = queries.listLive(q, cursor, size + 1, vector);
     CursorPage<CatalogQueryRepository.SummaryRow> page =
         CursorPage.of(rows, size, r -> new CatalogCursor(r.sortKey(), r.id()).position());
     boolean wantFacets = req.facets() && cursor == null;
     return new ProductListPage(
         page.items().stream().map(CatalogQueryRepository::toSummary).toList(),
         page.nextCursor(),
-        wantFacets ? facets.of(q) : null);
+        wantFacets ? facets.of(q, vector) : null);
   }
 
   private long categoryId(UUID publicId) {

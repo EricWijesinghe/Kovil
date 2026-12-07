@@ -1,5 +1,6 @@
 package com.kovil.catalog.internal;
 
+import com.kovil.catalog.api.CatalogDtos.CategorySuggestion;
 import com.kovil.catalog.api.CatalogDtos.ReviewDetail;
 import com.kovil.catalog.api.CatalogDtos.ReviewItem;
 import com.kovil.catalog.api.CatalogDtos.SellerProduct;
@@ -13,11 +14,17 @@ class ProductViews {
   private final ProductRepository products;
   private final CatalogQueryRepository queries;
   private final SellerApi sellers;
+  private final ProductCategorySuggestionRepository suggestions;
 
-  ProductViews(ProductRepository products, CatalogQueryRepository queries, SellerApi sellers) {
+  ProductViews(
+      ProductRepository products,
+      CatalogQueryRepository queries,
+      SellerApi sellers,
+      ProductCategorySuggestionRepository suggestions) {
     this.products = products;
     this.queries = queries;
     this.sellers = sellers;
+    this.suggestions = suggestions;
   }
 
   SellerProduct sellerProduct(ProductRow r) {
@@ -65,6 +72,13 @@ class ProductViews {
         item.updatedAt(),
         r.description(),
         products.images(r.id()),
-        r.sourceLocale());
+        r.sourceLocale(),
+        suggestions
+            .find(r.id(), r.sourceLocale())
+            .map(
+                s ->
+                    new CategorySuggestion(
+                        s.categoryId(), s.categoryName(), s.confidence(), s.source()))
+            .orElse(null));
   }
 }

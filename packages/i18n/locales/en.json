@@ -589,6 +589,13 @@
       "lengthCm": "Length (cm)",
       "removeRow": "Remove row",
       "sizeChartCount": "Size chart rows: {count}"
+    },
+    "assist": {
+      "hint": "Draft listing copy from your product details. Review before applying.",
+      "generate": "Generate draft",
+      "apply": "Apply draft",
+      "policyFlag": "Policy check",
+      "error": "Could not create a draft. Try again."
     }
   },
   "address": {
@@ -888,7 +895,11 @@
       "VERIFYING": "Verifying",
       "APPROVED": "Approved",
       "REJECTED": "Rejected"
-    }
+    },
+    "title": "Daily brief",
+    "day": "Day",
+    "source": "Source: {source}",
+    "brief": "Daily brief"
   },
   "notify": {
     "title": "Notifications",
@@ -1355,5 +1366,39 @@
       "delta": "Delta KRW",
       "status": "Status"
     }
+  },
+  "cat": {
+    "suggestion": "Suggested category",
+    "none": "No category suggestion",
+    "confidence": "Confidence {value}",
+    "source": {
+      "RULES": "keyword rules",
+      "EMBEDDING": "similarity match"
+    },
+    "lowConfidence": "Low confidence. Check the category before accepting.",
+    "accept": "Use suggested category"
+  },
+  "fraud": {
+    "title": "Fraud review",
+    "filterStatus": "Status",
+    "status": {
+      "OPEN": "Open",
+      "APPROVED": "Approved",
+      "BLOCKED": "Blocked"
+    },
+    "action": {
+      "ALLOW": "Allow",
+      "REVIEW": "Review",
+      "BLOCK": "Block"
+    },
+    "band": {
+      "low": "Low risk",
+      "medium": "Medium risk",
+      "high": "High risk"
+    },
+    "score": "Score {score}",
+    "approve": "Approve",
+    "block": "Block",
+    "empty": "No items in this queue."
   }
 }

@@ -4384,6 +4384,179 @@ paths:
               schema:
                 type: string
         '404': *id001
+  /v1/admin/products/{id}/category:
+    put:
+      tags:
+      - admin-catalog
+      operationId: overrideProductCategory
+      summary: Staff override of product category while PENDING_REVIEW
+      security:
+      - bearer: []
+      x-permission: product:review
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - categoryId
+              properties:
+                categoryId:
+                  type: string
+                  format: uuid
+      responses:
+        '200':
+          description: Updated review detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewDetail'
+        '404':
+          description: Product or category not found
+        '409':
+          description: Not PENDING_REVIEW (ILLEGAL_TRANSITION)
+        '422':
+          description: Invalid categoryId
+  /v1/admin/fraud/assessments:
+    post:
+      operationId: assessFraudOrder
+      tags:
+      - fraud
+      security:
+      - cookieAuth: []
+      x-permission: fraud:assess
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FraudAssessRequest'
+      responses:
+        '201':
+          description: Assessment (existing one returned on repeat)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FraudAssessment'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/admin/fraud/reviews:
+    get:
+      operationId: listFraudReviews
+      tags:
+      - fraud
+      security:
+      - cookieAuth: []
+      x-permission: fraud:review:read
+      parameters:
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - OPEN
+          - APPROVED
+          - BLOCKED
+      responses:
+        '200':
+          description: Review queue, newest first, max 100
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FraudReview'
+  /v1/admin/fraud/reviews/{id}/decision:
+    post:
+      operationId: decideFraudReview
+      tags:
+      - fraud
+      security:
+      - cookieAuth: []
+      x-permission: fraud:review:write
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FraudDecision'
+      responses:
+        '200':
+          description: Decided review
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FraudReview'
+        '409':
+          $ref: '#/components/responses/Problem'
+  /v1/admin/ops/brief:
+    get:
+      operationId: getOpsBrief
+      tags:
+      - ops
+      security:
+      - cookieAuth: []
+      x-permission: ops:brief:read
+      parameters:
+      - name: day
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      responses:
+        '200':
+          description: Brief for the Seoul day (default yesterday)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpsBrief'
+  /v1/seller/assist/listing-drafts:
+    post:
+      tags:
+      - seller-assistant
+      summary: Draft multilingual listing copy, category and size-chart template, with policy flags
+      operationId: draftSellerListing
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ListingDraftRequest'
+      responses:
+        '200':
+          description: Draft (not persisted)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListingDraft'
+        '400':
+          description: VALIDATION_FAILED (RFC 9457)
+        '403':
+          description: AUTH_FORBIDDEN
+          missing seller:assist:use: null
+        '404':
+          description: FEATURE_DISABLED while flag ai.seller_assist is off
+
 components:
   securitySchemes:
     bearerAuth:
@@ -5245,6 +5418,10 @@ components:
               format: uri
           sourceLocale:
             $ref: '#/components/schemas/Lang'
+          categorySuggestion:
+            anyOf:
+            - $ref: '#/components/schemas/CategorySuggestion'
+            - type: 'null'
     ReviewPage:
       allOf:
       - $ref: '#/components/schemas/CursorPageInfo'
@@ -7849,6 +8026,225 @@ components:
           description: base64url
         displayName:
           type: string
+    CategorySuggestion:
+      type: object
+      required:
+      - categoryId
+      - categoryName
+      - confidence
+      - source
+      properties:
+        categoryId:
+          type: string
+          format: uuid
+        categoryName:
+          type: string
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+        source:
+          type: string
+          enum:
+          - RULES
+          - EMBEDDING
+    FraudAssessRequest:
+      type: object
+      required:
+      - orderId
+      - deviceHash
+      - ipHash
+      properties:
+        orderId:
+          type: string
+          format: uuid
+        deviceHash:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+        ipHash:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+        ipCountry:
+          type: string
+          pattern: ^[A-Z]{2}$
+        billingCountry:
+          type: string
+          pattern: ^[A-Z]{2}$
+    FraudAssessment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        orderId:
+          type: string
+          format: uuid
+        riskScore:
+          type: integer
+          minimum: 0
+          maximum: 100
+        action:
+          type: string
+          enum:
+          - ALLOW
+          - REVIEW
+          - BLOCK
+        signals:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+    FraudReview:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        assessmentId:
+          type: string
+          format: uuid
+        orderId:
+          type: string
+          format: uuid
+        riskScore:
+          type: integer
+        action:
+          type: string
+          enum:
+          - ALLOW
+          - REVIEW
+          - BLOCK
+        status:
+          type: string
+          enum:
+          - OPEN
+          - APPROVED
+          - BLOCKED
+        createdAt:
+          type: string
+          format: date-time
+        decidedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+    FraudDecision:
+      type: object
+      required:
+      - decision
+      properties:
+        decision:
+          type: string
+          enum:
+          - APPROVE
+          - BLOCK
+        note:
+          type: string
+          maxLength: 500
+    OpsBrief:
+      type: object
+      properties:
+        day:
+          type: string
+          format: date
+        summary:
+          type: string
+        source:
+          type: string
+          enum:
+          - RULES
+          - BEDROCK
+        createdAt:
+          type: string
+          format: date-time
+    ListingDraftRequest:
+      type: object
+      required:
+      - productName
+      - photoAltTexts
+      properties:
+        productName:
+          type: string
+          maxLength: 200
+        brand:
+          type: string
+          maxLength: 200
+        material:
+          type: string
+          maxLength: 200
+        color:
+          type: string
+          maxLength: 200
+        size:
+          type: string
+          maxLength: 200
+        condition:
+          type: string
+          maxLength: 200
+        photoAltTexts:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+            maxLength: 200
+    LocalizedText:
+      type: object
+      required:
+      - locale
+      - title
+      - description
+      properties:
+        locale:
+          type: string
+          enum:
+          - ko
+          - en
+          - zh
+          - vi
+        title:
+          type: string
+        description:
+          type: string
+    PolicyFlag:
+      type: object
+      required:
+      - code
+      - term
+      properties:
+        code:
+          type: string
+          enum:
+          - COUNTERFEIT_TERM
+          - PROHIBITED_ITEM
+        term:
+          type: string
+    ListingDraft:
+      type: object
+      required:
+      - texts
+      - categoryCode
+      - sizeChartTemplate
+      - policyFlags
+      - submittable
+      properties:
+        texts:
+          type: array
+          items:
+            $ref: '#/components/schemas/LocalizedText'
+        categoryCode:
+          type: string
+        sizeChartTemplate:
+          type: string
+        policyFlags:
+          type: array
+          items:
+            $ref: '#/components/schemas/PolicyFlag'
+        submittable:
+          type: boolean
+          description: false while any policy flag is open
+
   parameters:
     Cursor:
       name: cursor

@@ -24,18 +24,21 @@ public class ProductSellerService {
   private final ProductViews views;
   private final SellerApi sellers;
   private final ApplicationEventPublisher events;
+  private final ProductCategorizer categorizer;
 
   ProductSellerService(
       ProductRepository products,
       CatalogQueryRepository queries,
       ProductViews views,
       SellerApi sellers,
-      ApplicationEventPublisher events) {
+      ApplicationEventPublisher events,
+      ProductCategorizer categorizer) {
     this.products = products;
     this.queries = queries;
     this.views = views;
     this.sellers = sellers;
     this.events = events;
+    this.categorizer = categorizer;
   }
 
   @Transactional
@@ -106,6 +109,7 @@ public class ProductSellerService {
     ProductRow row = owned(publicId, sellerUserId);
     ProductStatus next = row.status().moveTo(ProductStatus.PENDING_REVIEW);
     products.setStatus(row.id(), next, null, null);
+    categorizer.suggest(row.id(), row.title(), row.description());
     return views.sellerProduct(reload(publicId));
   }
 

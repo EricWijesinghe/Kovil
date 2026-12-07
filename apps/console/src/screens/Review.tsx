@@ -8,6 +8,7 @@ import { CursorList } from "../ui/CursorList";
 import { Badge, Button, Failed, Loading, Muted, Panel, PageTitle, TextArea } from "../ui/primitives";
 import { t } from "../i18n/useT";
 import { formatKrw } from "../i18n/format";
+import { CategorySuggestion } from "../ui/CategorySuggestion";
 
 export function ReviewQueueScreen() {
   return (
@@ -78,6 +79,7 @@ function ReviewDetail() {
           <Badge label={t(`st.${p.status}`)} />
           <p className="text-2xl tabular-nums text-saffron">{formatKrw(p.priceKrw)}</p>
           <Muted>{p.shopName} · {p.sourceLocale}</Muted>
+          <CategorySuggestion productId={p.id} suggestion={p.categorySuggestion} />
           <p className="whitespace-pre-wrap text-white/90">{p.description}</p>
           <Muted>{t("cn.reviewChecklist")}</Muted>
           <TextArea label={t("o.rejectReason")} maxLength={1000} value={reason} onChange={(e) => setReason(e.target.value)} />

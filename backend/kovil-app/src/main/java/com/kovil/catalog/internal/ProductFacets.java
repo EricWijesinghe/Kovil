@@ -17,7 +17,11 @@ class ProductFacets {
   }
 
   Facets of(ProductQuery q) {
-    ProductSearchSql.Filter f = ProductSearchSql.filter(q);
+    return of(q, null);
+  }
+
+  Facets of(ProductQuery q, String vector) {
+    ProductSearchSql.Filter f = ProductSearchSql.filter(q, vector);
     return new Facets(
         counts(
             "SELECT v.size AS value, count(DISTINCT p.id) AS n FROM products p"
