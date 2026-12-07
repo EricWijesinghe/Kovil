@@ -106,9 +106,11 @@ class HeartbeatTaskSchedulerTest {
             scheduler.schedule(work, new PeriodicTrigger(Duration.ofHours(1))),
             scheduler.schedule(work, Instant.now().plus(Duration.ofHours(1))),
             scheduler.scheduleAtFixedRate(work, Duration.ofHours(1)),
-            scheduler.scheduleAtFixedRate(work, Instant.now().plus(Duration.ofHours(1)), Duration.ofHours(1)),
+            scheduler.scheduleAtFixedRate(
+                work, Instant.now().plus(Duration.ofHours(1)), Duration.ofHours(1)),
             scheduler.scheduleWithFixedDelay(work, Duration.ofHours(1)),
-            scheduler.scheduleWithFixedDelay(work, Instant.now().plus(Duration.ofHours(1)), Duration.ofHours(1)));
+            scheduler.scheduleWithFixedDelay(
+                work, Instant.now().plus(Duration.ofHours(1)), Duration.ofHours(1)));
 
     futures.forEach(f -> f.cancel(false));
     assertThat(scheduler.jobs()).hasSize(1);
