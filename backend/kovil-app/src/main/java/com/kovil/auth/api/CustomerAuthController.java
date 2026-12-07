@@ -1,0 +1,99 @@
+package com.kovil.auth.api;
+
+import com.kovil.auth.internal.AuthDtos;
+import com.kovil.auth.internal.ClientInfo;
+import com.kovil.auth.internal.OtpLoginService;
+import com.kovil.auth.internal.PasswordAuthService;
+import com.kovil.auth.internal.SessionService;
+import com.kovil.shared.web.ApiException;
+import com.kovil.shared.web.ErrorCode;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import java.util.UUID;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * Customer sign-in. Unauthenticated routes are listed in SecurityConfig.PUBLIC_ROUTES; logout
+ * requires a valid token.
+ */
+@RestController
+@RequestMapping("/v1/auth")
+public class CustomerAuthController {
+
+  private final PasswordAuthService passwords;
+  private final OtpLoginService otp;
+  private final SessionService sessions;
+
+  public CustomerAuthController(
+      PasswordAuthService passwords, OtpLoginService otp, SessionService sessions) {
+    this.passwords = passwords;
+    this.otp = otp;
+    this.sessions = sessions;
+  }
+
+  @PostMapping("/password/sign-up")
+  @PreAuthorize("permitAll()")
+  public ResponseEntity<AuthDtos.Session> signUp(
+      @Valid @RequestBody AuthDtos.PasswordSignUp body, HttpServletRequest request) {
+    return ResponseEntity.status(HttpStatus.CREATED)
+        .body(passwords.signUp(body, ClientInfo.from(request)));
+  }
+
+  @PostMapping("/password/sign-in")
+  @PreAuthorize("permitAll()")
+  public AuthDtos.Session signIn(
+      @Valid @RequestBody AuthDtos.PasswordSignIn body, HttpServletRequest request) {
+    return passwords.signIn(body, ClientInfo.from(request));
+  }
+
+  @PostMapping("/otp/email")
+  @PreAuthorize("permitAll()")
+  public ResponseEntity<Void> requestEmailOtp(
+      @Valid @RequestBody AuthDtos.EmailOtpRequest body, HttpServletRequest request) {
+    otp.requestEmail(body.email(), body.turnstileToken(), ClientInfo.from(request));
+    return ResponseEntity.accepted().build();
+  }
+
+  @PostMapping("/otp/phone")
+  @PreAuthorize("permitAll()")
+  public ResponseEntity<Void> requestPhoneOtp(
+      @Valid @RequestBody AuthDtos.PhoneOtpRequest body, HttpServletRequest request) {
+    otp.requestPhone(body.phone(), body.turnstileToken(), ClientInfo.from(request));
+    return ResponseEntity.accepted().build();
+  }
+
+  @PostMapping("/otp/verify")
+  @PreAuthorize("permitAll()")
+  public AuthDtos.Session verifyOtp(
+      @Valid @RequestBody AuthDtos.OtpVerify body, HttpServletRequest request) {
+    return otp.verify(body, ClientInfo.from(request));
+  }
+
+  /** Body is optional so a future web cookie flow can omit it; mobile always sends the token. */
+  @PostMapping("/refresh")
+  @PreAuthorize("permitAll()")
+  public AuthDtos.Session refresh(
+      @Valid @RequestBody(required = false) AuthDtos.RefreshRequest body,
+      HttpServletRequest request) {
+    if (body == null) {
+      throw new ApiException(
+          HttpStatus.UNAUTHORIZED, ErrorCode.REFRESH_INVALID, "Invalid refresh token");
+    }
+    return sessions.refresh(body.refreshToken(), ClientInfo.from(request));
+  }
+
+  @PostMapping("/logout")
+  @PreAuthorize("isAuthenticated()")
+  public ResponseEntity<Void> logout(@AuthenticationPrincipal Jwt jwt) {
+    sessions.logout(UUID.fromString(jwt.getClaimAsString("sid")));
+    return ResponseEntity.noContent().build();
+  }
+}

@@ -1,0 +1,139 @@
+name: ecs-deploy
+description: Deploy a digest-pinned kovil-api image to ECS. Snapshots the current task definition, optionally runs a one-shot migration task, updates the service with the circuit breaker (auto-rollback), then smoke-tests readiness and rolls back to the snapshot on failure.
+
+inputs:
+  environment-name:
+    description: dev, stg or prod (logs only)
+    required: true
+  role-arn:
+    description: OIDC deploy role ARN for this environment
+    required: true
+  region:
+    required: true
+  cluster:
+    required: true
+  service:
+    required: true
+  container:
+    required: true
+  ecr-repository:
+    required: true
+  image-digest:
+    description: sha256:<64 hex>, never a mutable tag
+    required: true
+  run-migrations:
+    description: "true runs a one-shot migrate task (KOVIL_RUN_MODE=migrate) before the service update"
+    default: "false"
+  health-url:
+    description: Base URL for the readiness smoke test; empty skips it
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Validate image digest
+      shell: bash
+      env:
+        IMAGE_DIGEST: ${{ inputs.image-digest }}
+      run: |
+        [[ "$IMAGE_DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]] || { echo "::error::image-digest must be sha256:<64 hex>"; exit 1; }
+
+    - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+      with:
+        role-to-assume: ${{ inputs.role-arn }}
+        aws-region: ${{ inputs.region }}
+
+    - id: ecr
+      uses: aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783 # v2.2.0
+
+    # Snapshot the live task definition and network config: rollback target and migration network.
+    - name: Snapshot current service
+      shell: bash
+      env:
+        CLUSTER: ${{ inputs.cluster }}
+        SERVICE: ${{ inputs.service }}
+      run: |
+        set -euo pipefail
+        svc=$(aws ecs describe-services --cluster "$CLUSTER" --services "$SERVICE" --query 'services[0]')
+        prev=$(jq -r '.taskDefinition' <<< "$svc")
+        echo "PREVIOUS_TD=$prev" >> "$GITHUB_ENV"
+        jq -c '.networkConfiguration' <<< "$svc" > "$RUNNER_TEMP/network.json"
+        echo "NETWORK_FILE=$RUNNER_TEMP/network.json" >> "$GITHUB_ENV"
+        aws ecs describe-task-definition --task-definition "$prev" --query taskDefinition \
+          | jq 'del(.taskDefinitionArn,.revision,.status,.requiresAttributes,.compatibilities,.registeredAt,.registeredBy)' \
+          > "$RUNNER_TEMP/taskdef.json"
+        echo "TASKDEF_FILE=$RUNNER_TEMP/taskdef.json" >> "$GITHUB_ENV"
+
+    - id: render
+      uses: aws-actions/amazon-ecs-render-task-definition@8d79160660ad39c402a16e5fc7cd2a32e8f7d6b7 # v1.9.1
+      with:
+        task-definition: ${{ env.TASKDEF_FILE }}
+        container-name: ${{ inputs.container }}
+        image: ${{ steps.ecr.outputs.registry }}/${{ inputs.ecr-repository }}@${{ inputs.image-digest }}
+
+    - id: register
+      shell: bash
+      env:
+        TASKDEF: ${{ steps.render.outputs.task-definition }}
+      run: |
+        set -euo pipefail
+        arn=$(aws ecs register-task-definition --cli-input-json "fileb://$TASKDEF" --query taskDefinition.taskDefinitionArn --output text)
+        echo "arn=$arn" >> "$GITHUB_OUTPUT"
+
+    # Expand/contract: the migration must be backward compatible with the still-running previous revision.
+    - name: Run migrations (one-shot task)
+      if: inputs.run-migrations == 'true'
+      shell: bash
+      env:
+        CLUSTER: ${{ inputs.cluster }}
+        CONTAINER: ${{ inputs.container }}
+        TD: ${{ steps.register.outputs.arn }}
+      run: |
+        set -euo pipefail
+        overrides=$(jq -nc --arg n "$CONTAINER" '{containerOverrides:[{name:$n,environment:[{name:"KOVIL_RUN_MODE",value:"migrate"}]}]}')
+        task=$(aws ecs run-task --cluster "$CLUSTER" --task-definition "$TD" --launch-type FARGATE --count 1 \
+          --network-configuration "$(cat "$NETWORK_FILE")" --overrides "$overrides" \
+          --query 'tasks[0].taskArn' --output text)
+        [ -n "$task" ] && [ "$task" != "None" ] || { echo "::error::migration task did not start"; exit 1; }
+        aws ecs wait tasks-stopped --cluster "$CLUSTER" --tasks "$task"
+        code=$(aws ecs describe-tasks --cluster "$CLUSTER" --tasks "$task" \
+          --query "tasks[0].containers[?name=='$CONTAINER'].exitCode | [0]" --output text)
+        [ "$code" = "0" ] || { echo "::error::migration exited with $code"; exit 1; }
+
+    # deploymentCircuitBreaker rollback: ECS reverts to the last steady-state revision if tasks fail health checks.
+    - name: Update service and wait for stability
+      shell: bash
+      env:
+        CLUSTER: ${{ inputs.cluster }}
+        SERVICE: ${{ inputs.service }}
+        TD: ${{ steps.register.outputs.arn }}
+      run: |
+        set -euo pipefail
+        aws ecs update-service --cluster "$CLUSTER" --service "$SERVICE" --task-definition "$TD" \
+          --deployment-configuration "deploymentCircuitBreaker={enable=true,rollback=true}" >/dev/null
+        aws ecs wait services-stable --cluster "$CLUSTER" --services "$SERVICE"
+
+    - name: Smoke test readiness (rollback on failure)
+      if: inputs.health-url != ''
+      shell: bash
+      env:
+        HEALTH_URL: ${{ inputs.health-url }}
+        CLUSTER: ${{ inputs.cluster }}
+        SERVICE: ${{ inputs.service }}
+      run: |
+        for _ in 1 2 3 4 5 6; do
+          if curl -fsS --max-time 10 "$HEALTH_URL/actuator/health/readiness" >/dev/null; then
+            echo "readiness ok (${{ inputs.environment-name }})"
+            exit 0
+          fi
+          sleep 10
+        done
+        echo "::error::readiness failed, rolling back to $PREVIOUS_TD"
+        aws ecs update-service --cluster "$CLUSTER" --service "$SERVICE" --task-definition "$PREVIOUS_TD" >/dev/null
+        aws ecs wait services-stable --cluster "$CLUSTER" --services "$SERVICE"
+        exit 1
+
+outputs:
+  task-definition-arn:
+    description: Registered revision now serving traffic
+    value: ${{ steps.register.outputs.arn }}

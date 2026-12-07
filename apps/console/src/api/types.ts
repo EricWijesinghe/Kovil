@@ -1,6 +1,6 @@
 import type { Role } from "../auth/policy";
 
-// Hand-written until packages/api generates console endpoints (openapi.yaml is still a skeleton).
+// Hand-written from openapi.yaml v0.2.0 until packages/api generation covers the admin schemas.
 export interface Me {
   id: string;
   displayName: string;
@@ -60,27 +60,65 @@ export interface CampaignDraft {
   html: string;
 }
 
+/** Contract AdminMe (openapi components.schemas.AdminMe). */
+export interface AdminMeDto {
+  id: string;
+  displayName: string;
+  roles: Role[];
+  mfaEnrolled: boolean;
+}
+
+/** Contract AdminUserItem. */
+export interface AdminUserDto {
+  id: string;
+  displayName: string;
+  phoneMasked: string | null;
+  roles: Role[];
+  status: UserStatus;
+}
+
+export type UserStatus = "ACTIVE" | "LOCKED" | "DELETED";
+
+/** View model: `role` is the highest granted role (screens gate on one role). */
 export interface AdminUser {
   id: string;
   displayName: string;
-  phone: string;
+  phoneMasked: string | null;
   role: Role;
-  status: "ACTIVE" | "SUSPENDED";
+  status: UserStatus;
 }
 
+/** Contract SystemSetting. `value` is any JSON value. */
 export interface SettingItem {
   key: string;
-  value: string;
+  value: unknown;
   critical: boolean;
+  updatedAt: string;
 }
 
+/** Contract ChangeRequest, returned with 202 for critical keys. */
+export interface ChangeRequest {
+  id: string;
+  settingKey: string;
+  proposedValue: unknown;
+  status: "PENDING" | "APPLIED" | "CANCELLED";
+  requestedAt: string;
+  applicableAt: string;
+  appliedAt: string | null;
+}
+
+/** Contract AuditEntry. */
 export interface AuditEntry {
   id: string;
+  occurredAt: string;
   actorId: string | null;
+  actorRole?: Role;
   action: string;
-  target: string;
-  createdAt: string;
-  detail: unknown;
+  targetType: string;
+  targetId: string | null;
+  requestId: string;
+  before: Record<string, unknown> | null;
+  after: Record<string, unknown> | null;
 }
 
 export interface KpiSummary {

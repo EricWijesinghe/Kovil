@@ -1,0 +1,22 @@
+package com.kovil.shared.web;
+
+/** Stable machine-readable error codes (RFC 9457 `code` extension). Clients branch on these. */
+public final class ErrorCode {
+
+  public static final String VALIDATION_FAILED = "VALIDATION_FAILED";
+  public static final String AUTH_REQUIRED = "AUTH_REQUIRED";
+  public static final String AUTH_FORBIDDEN = "AUTH_FORBIDDEN";
+  public static final String INVALID_CREDENTIALS = "INVALID_CREDENTIALS";
+  public static final String ACCOUNT_LOCKED = "ACCOUNT_LOCKED";
+  public static final String EMAIL_TAKEN = "EMAIL_TAKEN";
+  public static final String OTP_INVALID = "OTP_INVALID";
+  public static final String OTP_LOCKED = "OTP_LOCKED";
+  public static final String REFRESH_INVALID = "REFRESH_INVALID";
+  public static final String TURNSTILE_FAILED = "TURNSTILE_FAILED";
+  public static final String PASSWORD_BREACHED = "PASSWORD_BREACHED";
+  public static final String RATE_LIMITED = "RATE_LIMITED";
+  public static final String NOT_FOUND = "NOT_FOUND";
+  public static final String NOT_IMPLEMENTED = "NOT_IMPLEMENTED";
+
+  private ErrorCode() {}
+}

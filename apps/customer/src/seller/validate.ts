@@ -14,7 +14,7 @@ export function validateDraft(d: NewProductDraft): DraftError[] {
   if (!title) errors.push("titleRequired");
   else if (title.length > MAX_TITLE) errors.push("titleTooLong");
   if (!d.brand.trim()) errors.push("brandRequired");
-  if (!d.category.trim()) errors.push("categoryRequired");
+  if (!d.categoryId.trim()) errors.push("categoryRequired");
   if (!Number.isInteger(d.priceKrw) || d.priceKrw < 100) errors.push("priceInvalid");
   if (d.variants.length === 0 || d.variants.length > MAX_VARIANTS) errors.push("variantsRequired");
   const keys = d.variants.map((v) => `${v.size}|${v.color}`.toLowerCase());
@@ -24,5 +24,5 @@ export function validateDraft(d: NewProductDraft): DraftError[] {
 }
 
 export function emptyDraft(): NewProductDraft {
-  return { title: "", brand: "", category: "tops", priceKrw: 0, fit: "regular", variants: [] };
+  return { title: "", brand: "", categoryId: "", priceKrw: 0, fit: "regular", variants: [] };
 }

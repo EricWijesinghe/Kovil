@@ -42,9 +42,9 @@ function Audit() {
         <div className="flex flex-col gap-2">
           {q.data.pages.flatMap((p) => p.items).map((a) => (
             <Panel key={a.id} className="p-4">
-              <p className="font-medium">{a.action} <span className="text-white/[0.74]">{a.target}</span></p>
+              <p className="font-medium">{a.action} <span className="text-white/[0.74]">{a.targetType}{a.targetId ? `:${a.targetId}` : ""}</span></p>
               <p className="text-xs text-white/[0.74]">
-                {a.createdAt.slice(0, 19).replace("T", " ")} · {a.actorId ?? "system"}
+                {a.occurredAt.slice(0, 19).replace("T", " ")} · {a.actorId ?? "system"}
               </p>
             </Panel>
           ))}

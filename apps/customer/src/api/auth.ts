@@ -2,10 +2,11 @@ import { apiRequest } from "./client";
 import { USE_MOCK } from "./config";
 import type { Session } from "./types";
 
-// Auth contract is not in packages/api yet; paths follow ADR-009/011 and FR-CUS-001..004.
+// Dev-only mock session (USE_MOCK). Paths and bodies follow openapi.yaml v0.2.0 (auth tag).
 const mockSession = (email: string): Session => ({
   accessToken: "mock-token",
-  me: { id: "u-mock", name: email.split("@")[0] ?? "guest", roles: email.includes("seller") ? ["CUSTOMER", "SELLER"] : ["CUSTOMER"] },
+  refreshToken: "mock-refresh",
+  me: { id: "u-mock", name: email.split("@")[0] ?? "guest", locale: "ko", roles: email.includes("seller") ? ["CUSTOMER", "SELLER"] : ["CUSTOMER"] },
 });
 
 export async function signInWithPassword(email: string, password: string): Promise<Session> {
@@ -28,6 +29,17 @@ export async function requestEmailOtp(email: string): Promise<void> {
 export async function requestPhoneOtp(phone: string): Promise<void> {
   if (USE_MOCK) return;
   await apiRequest<void>("/v1/auth/otp/phone", { method: "POST", body: { phone } });
+}
+
+/** Rotates the refresh token. Mobile passes the stored token; web omits it and sends the cookie. */
+export async function refreshSession(refreshToken?: string): Promise<Session> {
+  if (USE_MOCK) return mockSession("refreshed");
+  return apiRequest<Session>("/v1/auth/refresh", { method: "POST", body: refreshToken ? { refreshToken } : undefined });
+}
+
+export async function logout(token: string | undefined): Promise<void> {
+  if (USE_MOCK) return;
+  await apiRequest<void>("/v1/auth/logout", { method: "POST", token });
 }
 
 export async function verifyOtp(target: { email: string } | { phone: string }, code: string): Promise<Session> {

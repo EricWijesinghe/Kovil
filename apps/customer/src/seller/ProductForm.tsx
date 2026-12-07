@@ -1,12 +1,11 @@
 import { Button, Chip, Field, GlassCard, Press, Txt, color, space } from "@kovil/ui";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { createProduct } from "../api/catalog";
-import type { Fit, NewProductDraft } from "../api/types";
+import { createProduct, listCategories } from "../api/catalog";
+import type { Category, Fit, NewProductDraft } from "../api/types";
 import { useT } from "../i18n";
 import { useSession } from "../session/SessionProvider";
-import { CATEGORIES } from "../catalog/categories";
 import { emptyDraft, validateDraft, type DraftError } from "./validate";
 
 const FITS: Fit[] = ["slim", "regular", "relaxed", "oversized"];
@@ -14,13 +13,17 @@ const SIZES = ["XS", "S", "M", "L", "XL"];
 
 /** Create form: basics, fit, and a variant builder (size × colour × stock). Validation runs before submit. */
 export function ProductForm() {
-  const { t } = useT();
+  const { t, locale } = useT();
   const { token } = useSession();
+  const [categories, setCategories] = useState<Category[]>([]);
   const [draft, setDraft] = useState<NewProductDraft>(emptyDraft);
   const [errors, setErrors] = useState<DraftError[]>([]);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [colorInput, setColorInput] = useState("");
+  useEffect(() => {
+    listCategories(locale).then(setCategories, () => setCategories([]));
+  }, [locale]);
   const set = <K extends keyof NewProductDraft>(k: K, v: NewProductDraft[K]) => setDraft((d) => ({ ...d, [k]: v }));
 
   const addVariant = (size: string) => {
@@ -57,7 +60,7 @@ export function ProductForm() {
           onChangeText={(v) => set("priceKrw", Number(v.replace(/\D/g, "")) || 0)} />
         <Txt variant="caption" dim>{t("seller.category")}</Txt>
         <View style={styles.row}>
-          {CATEGORIES.map((c) => <Chip key={c.id} label={t(c.labelKey)} selected={draft.category === c.id} onPress={() => set("category", c.id)} />)}
+          {categories.map((c) => <Chip key={c.id} label={c.name} selected={draft.categoryId === c.id} onPress={() => set("categoryId", c.id)} />)}
         </View>
         <Txt variant="caption" dim>{t("seller.fit")}</Txt>
         <View style={styles.row}>

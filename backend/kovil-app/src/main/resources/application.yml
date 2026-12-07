@@ -27,3 +27,19 @@ management:
     health:
       probes:
         enabled: true
+
+# Auth and PII keys: required at startup, no defaults (fail fast). Local dev sets them from a
+# gitignored env file. Generate the JWK with ECKeyGenerator(Curve.P_256); keys are never logged.
+kovil:
+  crypto:
+    data-key: ${KOVIL_DATA_KEY}
+    blind-index-key: ${KOVIL_BLIND_INDEX_KEY}
+  auth:
+    jwt-jwk: ${KOVIL_JWT_JWK}
+  juso:
+    base-url: ${JUSO_BASE_URL}
+    confm-key: ${JUSO_CONFM_KEY}
+    connect-timeout: 2s
+    read-timeout: 5s
+    max-attempts: 3
+    backoff: 200ms

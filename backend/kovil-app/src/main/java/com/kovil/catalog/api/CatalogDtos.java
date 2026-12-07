@@ -1,0 +1,115 @@
+package com.kovil.catalog.api;
+
+import com.kovil.seller.api.SellerIdentityView;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+
+/** Request and response shapes for the catalog module (openapi.yaml schemas). */
+public final class CatalogDtos {
+
+  private CatalogDtos() {}
+
+  public record Category(UUID id, String slug, String name, String icon, List<Category> children) {}
+
+  public record CategoryList(List<Category> items) {}
+
+  public record ListRequest(
+      UUID categoryId,
+      String q,
+      String fit,
+      String size,
+      Long minPriceKrw,
+      Long maxPriceKrw,
+      String sort,
+      String cursor,
+      Integer limit,
+      String lang) {}
+
+  public record ProductSummary(
+      UUID id, String title, String brand, long priceKrw, Long compareAtKrw, String thumbnailUrl) {}
+
+  public record Variant(UUID id, String size, String color, int stock) {}
+
+  public record SizeRow(String size, BigDecimal chestCm, BigDecimal waistCm, BigDecimal lengthCm) {}
+
+  public record ProductDetail(
+      UUID id,
+      String title,
+      String brand,
+      String category,
+      long priceKrw,
+      Long compareAtKrw,
+      String fit,
+      String originCountry,
+      List<String> images,
+      List<Variant> variants,
+      List<SizeRow> sizeChart,
+      SellerIdentityView seller) {}
+
+  public record SellerProduct(
+      UUID id,
+      String title,
+      String brand,
+      String category,
+      long priceKrw,
+      Long compareAtKrw,
+      String fit,
+      String originCountry,
+      List<String> images,
+      List<Variant> variants,
+      List<SizeRow> sizeChart,
+      String description,
+      String status,
+      String reviewNote,
+      String version,
+      Instant updatedAt) {}
+
+  public record VariantDraft(String size, String color, int stock) {}
+
+  public record ProductDraft(
+      String title,
+      String description,
+      String brand,
+      UUID categoryId,
+      long priceKrw,
+      Long compareAtKrw,
+      String fit,
+      String originCountry,
+      List<VariantDraft> variants,
+      List<SizeRow> sizeChart,
+      List<String> images) {}
+
+  public record ProductPatch(
+      String title,
+      String description,
+      Long priceKrw,
+      Long compareAtKrw,
+      List<VariantDraft> variants) {}
+
+  public record ReviewItem(
+      UUID id,
+      String title,
+      String shopName,
+      long priceKrw,
+      String status,
+      Instant submittedAt,
+      Instant updatedAt) {}
+
+  public record ReviewDetail(
+      UUID id,
+      String title,
+      String shopName,
+      long priceKrw,
+      String status,
+      Instant submittedAt,
+      Instant updatedAt,
+      String description,
+      List<String> images,
+      String sourceLocale) {}
+
+  public record ApproveRequest(String version) {}
+
+  public record RejectRequest(String reason) {}
+}

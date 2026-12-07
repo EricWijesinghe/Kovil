@@ -1,34 +1,49 @@
-// Contract: packages/api/openapi.yaml. Product paths are assumed until the contract adds them (see reviewer notes).
+// Contract: packages/api/openapi.yaml v0.2.0 (ProductDetail, ProductSummary, Category, paths under /v1/products and /v1/categories).
 export const REVALIDATE_SECONDS = 300;
 
+export type Fit = "slim" | "regular" | "relaxed" | "oversized";
+
 export type SellerInfo = {
-  businessName: string;
+  name: string;
   representative: string;
-  mailOrderNumber: string;
-  businessRegNumber: string;
+  mailOrderNo: string;
+  businessNo: string;
   contact: string;
 };
 
-export type Variant = { id: string; label: string; priceKrw: number; inStock: boolean };
+export type Variant = { id: string; size: string; color: string; stock: number };
 
-export type SizeChart = { headers: string[]; rows: string[][] };
+/** Measurements in cm; one row per size. */
+export type SizeRow = { size: string; chestCm?: number; waistCm?: number; lengthCm?: number };
 
 export type Product = {
   id: string;
-  name: string;
-  description: string;
-  imageUrl: string;
+  title: string;
+  brand: string;
+  category: string;
   priceKrw: number;
-  inStock: boolean;
-  fit: string | null;
-  sizeChart: SizeChart | null;
+  compareAtKrw?: number;
+  fit: Fit;
+  originCountry?: string;
+  images: string[];
   variants: Variant[];
+  sizeChart: SizeRow[];
   seller: SellerInfo;
 };
 
-export type ProductSummary = { id: string; name: string; imageUrl: string; priceKrw: number };
+export type ProductSummary = {
+  id: string;
+  title: string;
+  brand: string;
+  priceKrw: number;
+  compareAtKrw?: number;
+  thumbnailUrl: string;
+};
 
 export type Page<T> = { items: T[]; nextCursor: string | null };
+
+/** A product is sellable when any variant has stock. */
+export const inStock = (product: Pick<Product, "variants">): boolean => product.variants.some((v) => v.stock > 0);
 
 const apiBase = (): string => {
   const base = process.env.NEXT_PUBLIC_API_BASE_URL;

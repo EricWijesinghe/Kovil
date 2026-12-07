@@ -1,0 +1,11 @@
+package com.kovil.seller.api;
+
+/** Authority strings checked by @PreAuthorize; seeded by rbac (V8 permission table). */
+public final class SellerPermissions {
+
+  public static final String PROFILE_READ = "seller:profile:read";
+  public static final String KYC_READ = "seller:kyc:read";
+  public static final String KYC_REVIEW = "seller:kyc:review";
+
+  private SellerPermissions() {}
+}

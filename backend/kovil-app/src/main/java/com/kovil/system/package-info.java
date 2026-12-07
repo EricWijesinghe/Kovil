@@ -1,4 +1,4 @@
-/** Module boundary: other modules reach this one only through its {@code api} package. */
+/** Module boundary: system settings and critical-change requests (ADR-019). */
 @ApplicationModule
 package com.kovil.system;
 

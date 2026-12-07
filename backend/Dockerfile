@@ -1,13 +1,17 @@
-# Multi-stage build. Both base images are multi-arch (amd64 and arm64), so the image runs on Graviton.
-FROM eclipse-temurin:21-jdk AS build
+# syntax=docker/dockerfile:1
+# Multi-stage build. Base images are pinned by index digest (multi-arch: amd64 and arm64, so the image runs on Graviton).
+# Refresh digests with Dependabot or `docker buildx imagetools inspect <image>:<tag>`.
+FROM eclipse-temurin:21-jdk@sha256:c861c938f5ca89b5f2c22ac53d1dc270a1b029bace4fbccb6aa7966d569656d0 AS build
 WORKDIR /src
 COPY . .
-RUN chmod +x ./gradlew && ./gradlew --no-daemon :kovil-app:bootJar
+# Gradle cache mount keeps dependency downloads out of the image layers.
+RUN --mount=type=cache,target=/root/.gradle \
+    chmod +x ./gradlew && ./gradlew --no-daemon :kovil-app:bootJar
 
-# Distroless: no shell, no package manager, non-root user.
-FROM gcr.io/distroless/java21-debian12:nonroot
+# Distroless: no shell, no package manager, non-root user. Health is probed by the ALB and ECS, not Docker HEALTHCHECK (no shell or curl here).
+FROM gcr.io/distroless/java21-debian12:nonroot@sha256:7e37784d94dccbf5ccb195c73b295f5ad00cd266512dfbac12eb9c3c28f8077d
 WORKDIR /app
-COPY --from=build /src/kovil-app/build/libs/kovil-app.jar /app/kovil-app.jar
+COPY --from=build --chown=65532:65532 /src/kovil-app/build/libs/kovil-app.jar /app/kovil-app.jar
 USER 65532:65532
 EXPOSE 8080
 ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-XX:+ExitOnOutOfMemoryError", "-Djava.security.egd=file:/dev/urandom", "-jar", "/app/kovil-app.jar"]

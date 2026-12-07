@@ -34,7 +34,7 @@ export default async function CampaignPage({ params }: Props) {
       <CampaignFrame
         src={src}
         title={t(locale, "w.campaign.frameTitle", { title: campaign.title })}
-        campaign={campaign.slug}
+        height={campaign.frameHeight}
       />
     </article>
   );

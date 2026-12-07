@@ -8,8 +8,8 @@ export function ProductCard({ product, locale }: { product: ProductSummary; loca
   return (
     <li className="k-glass k-card">
       <Link href={`/${locale}/products/${encodeURIComponent(product.id)}`}>
-        <Image src={product.imageUrl} alt={product.name} width={480} height={600} sizes="(max-width: 640px) 50vw, 240px" />
-        <span className="k-card-name">{product.name}</span>
+        <Image src={product.thumbnailUrl} alt={product.title} width={480} height={600} sizes="(max-width: 640px) 50vw, 240px" />
+        <span className="k-card-name">{product.title}</span>
       </Link>
       <span className="k-price">{formatKrw(product.priceKrw, locale)}</span>
     </li>

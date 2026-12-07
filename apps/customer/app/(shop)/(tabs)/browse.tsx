@@ -1,6 +1,6 @@
 import { Chip, Empty, Failed, Loading, Screen, Txt, space } from "@kovil/ui";
 import { router, useLocalSearchParams } from "expo-router";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { View } from "react-native";
 import { ProductGrid } from "../../../src/components/ProductGrid";
 import { CATEGORIES } from "../../../src/catalog/categories";
@@ -13,7 +13,8 @@ export default function BrowseScreen() {
   const params = useLocalSearchParams<{ category?: string }>();
   const [category, setCategory] = useState<string | undefined>(params.category);
   const feed = useProducts("");
-  const rows = useMemo(() => feed.items.filter((p) => !category || p.category === category), [feed.items, category]);
+  // shortcut: summaries carry no category, so the chip filter is not applied; server filter needs contract categoryId (UUID) from /v1/categories
+  const rows = feed.items;
   return (
     <Screen>
       <Txt variant="title">{t("shop.browse")}</Txt>

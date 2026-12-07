@@ -1,0 +1,95 @@
+package com.kovil.auth.internal;
+
+import com.kovil.shared.id.Ids;
+import com.kovil.shared.ratelimit.RateLimiter;
+import com.kovil.shared.security.Role;
+import com.kovil.shared.web.ApiException;
+import com.kovil.shared.web.ErrorCode;
+import com.kovil.user.api.UserAccount;
+import com.kovil.user.api.UserAccounts;
+import com.kovil.user.api.UserDtos;
+import com.kovil.user.api.UserStatus;
+import java.util.List;
+import java.util.UUID;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+
+/** Issues and renews sessions: an access JWT plus a refresh token in one family. */
+@Service
+public class SessionService {
+
+  private final TokenService tokens;
+  private final RefreshTokenService refreshTokens;
+  private final LoginEvents events;
+  private final UserAccounts accounts;
+  private final RateLimiter limiter;
+
+  SessionService(
+      TokenService tokens,
+      RefreshTokenService refreshTokens,
+      LoginEvents events,
+      UserAccounts accounts,
+      RateLimiter limiter) {
+    this.tokens = tokens;
+    this.refreshTokens = refreshTokens;
+    this.events = events;
+    this.accounts = accounts;
+    this.limiter = limiter;
+  }
+
+  AuthDtos.Session start(UserAccount user, LoginEvents.Method method, ClientInfo info) {
+    Audience audience = audienceOf(user);
+    if (audience == Audience.STAFF && method != LoginEvents.Method.TOTP) {
+      // Staff must pass TOTP; password and OTP sign-in cannot mint a staff session.
+      throw new ApiException(
+          HttpStatus.UNAUTHORIZED, ErrorCode.INVALID_CREDENTIALS, "Invalid credentials");
+    }
+    UUID family = Ids.newUuidV7();
+    AuthDtos.Session session = build(user, family, audience, info);
+    events.record(user.id(), method, LoginEvents.Outcome.SUCCESS, info);
+    return session;
+  }
+
+  public AuthDtos.Session refresh(String raw, ClientInfo info) {
+    limiter.consume(info.ip(), AuthRateLimits.REFRESH);
+    RefreshTokenService.Rotated rotated = refreshTokens.rotate(raw, info);
+    UserAccount user = accounts.findById(rotated.userId()).orElseThrow(() -> invalid());
+    if (user.status() != UserStatus.ACTIVE) {
+      refreshTokens.revokeFamily(rotated.family());
+      throw invalid();
+    }
+    String access =
+        tokens.issueAccess(user.publicId(), roles(user), rotated.family(), rotated.audience());
+    events.record(user.id(), LoginEvents.Method.REFRESH, LoginEvents.Outcome.SUCCESS, info);
+    return new AuthDtos.Session(access, rotated.nextToken(), UserDtos.toMe(user));
+  }
+
+  public void logout(UUID sessionId) {
+    refreshTokens.revokeFamily(sessionId);
+  }
+
+  static Audience audienceOf(UserAccount user) {
+    boolean staff = user.roles().stream().anyMatch(SessionService::isStaffRole);
+    return staff ? Audience.STAFF : Audience.CUSTOMER;
+  }
+
+  private AuthDtos.Session build(
+      UserAccount user, UUID family, Audience audience, ClientInfo info) {
+    String access = tokens.issueAccess(user.publicId(), roles(user), family, audience);
+    String refresh = refreshTokens.issue(user.id(), family, audience, info);
+    return new AuthDtos.Session(access, refresh, UserDtos.toMe(user));
+  }
+
+  private static List<Role> roles(UserAccount user) {
+    return user.roles().stream().sorted().toList();
+  }
+
+  private static boolean isStaffRole(Role role) {
+    return role == Role.STAFF || role == Role.ADMIN || role == Role.DEVELOPER;
+  }
+
+  private static ApiException invalid() {
+    return new ApiException(
+        HttpStatus.UNAUTHORIZED, ErrorCode.REFRESH_INVALID, "Invalid refresh token");
+  }
+}

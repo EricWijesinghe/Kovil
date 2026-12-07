@@ -1,11 +1,21 @@
 import type { ApiClient } from "./client";
+import { primaryRole, type Role } from "../auth/policy";
 import type {
-  AdminUser, AuditEntry, CampaignDraft, CampaignItem, KpiSummary, Me, OrderItem, Page, ReviewDetail, ReviewItem,
-  LoginChallenge, SellerItem, SettingItem,
+  AdminMeDto, AdminUser, AdminUserDto, AuditEntry, CampaignDraft, CampaignItem, ChangeRequest, KpiSummary, LoginChallenge,
+  Me, OrderItem, Page, ReviewDetail, ReviewItem, SellerItem, SettingItem,
 } from "./types";
 
+// shortcut: kpis, orders, campaigns are not in the P1 contract (openapi.yaml v0.2.0); they stay on mock paths until P2+.
+const toMe = (m: AdminMeDto): Me => ({ id: m.id, displayName: m.displayName, role: primaryRole(m.roles), mfaEnrolled: m.mfaEnrolled });
+const toUser = (u: AdminUserDto): AdminUser => ({ id: u.id, displayName: u.displayName, phoneMasked: u.phoneMasked, role: primaryRole(u.roles), status: u.status });
+const toIso = (date: string | undefined): string | undefined => (date ? new Date(date).toISOString() : undefined);
+
+/** Critical keys answer 202 with a ChangeRequest; non-critical answer 200 with a SystemSetting. */
+export type SaveSettingResult = SettingItem | ChangeRequest;
+export const isChangeRequest = (r: SaveSettingResult): r is ChangeRequest => "applicableAt" in r;
+
 export const createAdminApi = (api: ApiClient) => ({
-  me: () => api.get<Me>("/v1/admin/me"),
+  me: () => api.get<AdminMeDto>("/v1/admin/me").then(toMe),
   challenge: (email: string) => api.send<LoginChallenge>("POST", "/v1/admin/auth/challenge", { email }),
   passkeyVerify: (challengeId: string, credential: unknown) =>
     api.send<void>("POST", "/v1/admin/auth/passkey", { challengeId, credential }),
@@ -15,6 +25,7 @@ export const createAdminApi = (api: ApiClient) => ({
 
   reviewQueue: (cursor?: string) => api.get<Page<ReviewItem>>("/v1/admin/products/review", { cursor }),
   reviewDetail: (id: string) => api.get<ReviewDetail>(`/v1/admin/products/${id}`),
+  /** `version` is the optimistic-lock token from the review row (updatedAt-based); stale = 409 VERSION_CONFLICT. */
   approve: (id: string, version: string) => api.send<void>("POST", `/v1/admin/products/${id}/approve`, { version }),
   reject: (id: string, reason: string) => api.send<void>("POST", `/v1/admin/products/${id}/reject`, { reason }),
 
@@ -26,15 +37,26 @@ export const createAdminApi = (api: ApiClient) => ({
   saveCampaign: (id: string | null, draft: CampaignDraft) =>
     id ? api.send<CampaignItem>("PATCH", `/v1/admin/campaigns/${id}`, draft) : api.send<CampaignItem>("POST", "/v1/admin/campaigns", draft),
 
-  users: (q: string, cursor?: string) => api.get<Page<AdminUser>>("/v1/admin/users", { q, cursor }),
-  setRole: (id: string, role: string) => api.send<void>("PATCH", `/v1/admin/users/${id}/role`, { role }),
-  setStatus: (id: string, status: AdminUser["status"]) => api.send<void>("PATCH", `/v1/admin/users/${id}/status`, { status }),
+  users: (q: string, cursor?: string) =>
+    api.get<Page<AdminUserDto>>("/v1/admin/users", { q, cursor }).then((p) => ({ ...p, items: p.items.map(toUser) })),
+  /** Grants `next`, then revokes `current` when it differs (grant first so the user never loses access mid-change). */
+  setRole: async (id: string, current: Role, next: Role) => {
+    await api.send<void>("POST", `/v1/admin/users/${id}/roles`, { role: next });
+    if (current !== next && current !== "CUSTOMER") await api.send<void>("DELETE", `/v1/admin/users/${id}/roles/${current}`);
+  },
+  setStatus: (id: string, status: "ACTIVE" | "LOCKED") => api.send<void>("PATCH", `/v1/admin/users/${id}/status`, { status }),
 
   audit: (filter: { actor?: string; action?: string; from?: string; to?: string }, cursor?: string) =>
-    api.get<Page<AuditEntry>>("/v1/admin/audit", { ...filter, cursor }),
+    api.get<Page<AuditEntry>>("/v1/admin/audit-logs", {
+      actorId: filter.actor,
+      action: filter.action,
+      from: toIso(filter.from),
+      to: toIso(filter.to),
+      cursor,
+    }),
 
   settings: () => api.get<SettingItem[]>("/v1/admin/settings"),
-  saveSetting: (key: string, value: string) => api.send<void>("PUT", `/v1/admin/settings/${key}`, { value }),
+  saveSetting: (key: string, value: string) => api.send<SaveSettingResult>("PUT", `/v1/admin/settings/${key}`, { value }),
 });
 
 export type AdminApi = ReturnType<typeof createAdminApi>;

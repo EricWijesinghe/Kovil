@@ -1,0 +1,255 @@
+package com.kovil.catalog.internal;
+
+import com.kovil.catalog.api.CatalogDtos.SizeRow;
+import com.kovil.catalog.api.CatalogDtos.Variant;
+import com.kovil.catalog.api.CatalogDtos.VariantDraft;
+import com.kovil.shared.id.Ids;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Repository;
+
+/** Product core, variants, size chart and images. Parameterized JdbcClient only. */
+@Repository
+class ProductRepository {
+
+  static final String ROW_COLUMNS =
+      "p.id, p.public_id, p.seller_id, p.category_id, p.status, p.title, p.description, p.brand,"
+          + " p.fit, p.origin_country, p.price_krw, p.compare_at_krw, p.version, p.review_note,"
+          + " p.source_locale, p.submitted_at, p.updated_at";
+
+  private final JdbcClient jdbc;
+
+  ProductRepository(JdbcClient jdbc) {
+    this.jdbc = jdbc;
+  }
+
+  long insert(UUID publicId, long sellerUserId, long categoryId, ProductRowInput in) {
+    return jdbc.sql(
+            """
+            INSERT INTO products (public_id, seller_id, category_id, status, title, description, brand,
+              fit, origin_country, price_krw, compare_at_krw, source_locale)
+            VALUES (:pid, :seller, :cat, 'DRAFT', :title, :description, :brand, :fit, :origin,
+              :price, :compare, 'ko')
+            RETURNING id
+            """)
+        .param("pid", publicId)
+        .param("seller", sellerUserId)
+        .param("cat", categoryId)
+        .param("title", in.title())
+        .param("description", in.description())
+        .param("brand", in.brand())
+        .param("fit", in.fit())
+        .param("origin", in.origin())
+        .param("price", in.price())
+        .param("compare", in.compare())
+        .query(Long.class)
+        .single();
+  }
+
+  void updateFields(long id, ProductRowInput in, long categoryId) {
+    jdbc.sql(
+            """
+            UPDATE products SET title = :title, description = :description, brand = :brand,
+              fit = :fit, origin_country = :origin, price_krw = :price, compare_at_krw = :compare,
+              category_id = :cat, version = version + 1, updated_at = now()
+            WHERE id = :id
+            """)
+        .param("id", id)
+        .param("cat", categoryId)
+        .param("title", in.title())
+        .param("description", in.description())
+        .param("brand", in.brand())
+        .param("fit", in.fit())
+        .param("origin", in.origin())
+        .param("price", in.price())
+        .param("compare", in.compare())
+        .update();
+  }
+
+  /** Moves status and bumps the version. Review fields are set only when a reviewer acts. */
+  void setStatus(long id, ProductStatus to, String reviewNote, Long reviewerId) {
+    jdbc.sql(
+            """
+            UPDATE products SET status = :status, review_note = CAST(:note AS TEXT),
+              submitted_at = CASE WHEN CAST(:status AS TEXT) = 'PENDING_REVIEW' THEN now() ELSE submitted_at END,
+              reviewed_by = COALESCE(CAST(:reviewer AS BIGINT), reviewed_by),
+              reviewed_at = CASE WHEN CAST(:reviewer AS BIGINT) IS NOT NULL THEN now() ELSE reviewed_at END,
+              version = version + 1, updated_at = now()
+            WHERE id = :id
+            """)
+        .param("id", id)
+        .param("status", to.name())
+        .param("note", reviewNote)
+        .param("reviewer", reviewerId)
+        .update();
+  }
+
+  void delete(long id) {
+    jdbc.sql("DELETE FROM products WHERE id = :id").param("id", id).update();
+  }
+
+  Optional<ProductRow> findByPublicId(UUID publicId, boolean lock) {
+    String suffix = lock ? " FOR UPDATE" : "";
+    return jdbc.sql("SELECT " + ROW_COLUMNS + " FROM products p WHERE p.public_id = :pid" + suffix)
+        .param("pid", publicId)
+        .query((rs, n) -> mapRow(rs))
+        .optional();
+  }
+
+  List<ProductRow> pageBySeller(long sellerUserId, long afterId, int limit) {
+    return jdbc.sql(
+            "SELECT "
+                + ROW_COLUMNS
+                + " FROM products p WHERE p.seller_id = :seller AND p.id > :after"
+                + " ORDER BY p.id LIMIT :limit")
+        .param("seller", sellerUserId)
+        .param("after", afterId)
+        .param("limit", limit)
+        .query((rs, n) -> mapRow(rs))
+        .list();
+  }
+
+  Optional<ProductRow> findOwned(UUID publicId, long sellerUserId) {
+    return findByPublicId(publicId, false).filter(r -> r.sellerUserId() == sellerUserId);
+  }
+
+  void replaceVariants(long productId, List<VariantDraft> variants) {
+    jdbc.sql("DELETE FROM product_variant WHERE product_id = :id").param("id", productId).update();
+    for (VariantDraft v : variants) {
+      jdbc.sql(
+              "INSERT INTO product_variant (public_id, product_id, size, color, stock)"
+                  + " VALUES (:pid, :id, :size, :color, :stock)")
+          .param("pid", Ids.newUuidV7())
+          .param("id", productId)
+          .param("size", v.size())
+          .param("color", v.color())
+          .param("stock", v.stock())
+          .update();
+    }
+  }
+
+  void replaceSizeChart(long productId, List<SizeRow> chart) {
+    jdbc.sql("DELETE FROM size_chart WHERE product_id = :id").param("id", productId).update();
+    int sort = 0;
+    for (SizeRow row : chart) {
+      jdbc.sql(
+              "INSERT INTO size_chart (product_id, size, chest_cm, waist_cm, length_cm, sort)"
+                  + " VALUES (:id, :size, :chest, :waist, :length, :sort)")
+          .param("id", productId)
+          .param("size", row.size())
+          .param("chest", row.chestCm())
+          .param("waist", row.waistCm())
+          .param("length", row.lengthCm())
+          .param("sort", sort++)
+          .update();
+    }
+  }
+
+  void replaceImages(long productId, List<String> urls) {
+    jdbc.sql("DELETE FROM product_images WHERE product_id = :id").param("id", productId).update();
+    int sort = 0;
+    for (String url : urls) {
+      jdbc.sql("INSERT INTO product_images (product_id, url, sort) VALUES (:id, :url, :sort)")
+          .param("id", productId)
+          .param("url", url)
+          .param("sort", sort++)
+          .update();
+    }
+  }
+
+  List<Variant> variants(long productId) {
+    return jdbc.sql(
+            "SELECT public_id, size, color, stock FROM product_variant WHERE product_id = :id ORDER BY size, color")
+        .param("id", productId)
+        .query(
+            (rs, n) ->
+                new Variant(
+                    rs.getObject("public_id", UUID.class),
+                    rs.getString("size"),
+                    rs.getString("color"),
+                    rs.getInt("stock")))
+        .list();
+  }
+
+  List<SizeRow> sizeChart(long productId) {
+    return jdbc.sql(
+            "SELECT size, chest_cm, waist_cm, length_cm FROM size_chart WHERE product_id = :id ORDER BY sort")
+        .param("id", productId)
+        .query(
+            (rs, n) ->
+                new SizeRow(
+                    rs.getString("size"),
+                    rs.getBigDecimal("chest_cm"),
+                    rs.getBigDecimal("waist_cm"),
+                    rs.getBigDecimal("length_cm")))
+        .list();
+  }
+
+  List<String> images(long productId) {
+    return jdbc.sql("SELECT url FROM product_images WHERE product_id = :id ORDER BY sort, id")
+        .param("id", productId)
+        .query(String.class)
+        .list();
+  }
+
+  /** Review queue: PENDING_REVIEW, oldest submission first, keyset on (submitted_at, id). */
+  List<ProductRow> pageReview(CatalogCursor cursor, int limit) {
+    String where = cursor == null ? "" : " AND (p.submitted_at, p.id) > (:ts, :id)";
+    var spec =
+        jdbc.sql(
+                "SELECT "
+                    + ROW_COLUMNS
+                    + " FROM products p WHERE p.status = 'PENDING_REVIEW'"
+                    + where
+                    + " ORDER BY p.submitted_at, p.id LIMIT :limit")
+            .param("limit", limit);
+    if (cursor != null) {
+      spec =
+          spec.param("ts", Timestamp.from(java.time.Instant.parse(cursor.sortKey())))
+              .param("id", cursor.id());
+    }
+    return spec.query((rs, n) -> mapRow(rs)).list();
+  }
+
+  /** Maps a row from ROW_COLUMNS. */
+  static ProductRow mapRow(ResultSet rs) throws SQLException {
+    Long compare = rs.getObject("compare_at_krw", Long.class);
+    return new ProductRow(
+        rs.getLong("id"),
+        rs.getObject("public_id", UUID.class),
+        rs.getLong("seller_id"),
+        rs.getLong("category_id"),
+        ProductStatus.valueOf(rs.getString("status")),
+        rs.getString("title"),
+        rs.getString("description"),
+        rs.getString("brand"),
+        rs.getString("fit"),
+        rs.getString("origin_country"),
+        rs.getLong("price_krw"),
+        compare,
+        rs.getLong("version"),
+        rs.getString("review_note"),
+        rs.getString("source_locale"),
+        instantOrNull(rs.getTimestamp("submitted_at")),
+        rs.getTimestamp("updated_at").toInstant());
+  }
+
+  private static java.time.Instant instantOrNull(Timestamp ts) {
+    return ts == null ? null : ts.toInstant();
+  }
+
+  /** Write-side inputs, already validated. */
+  record ProductRowInput(
+      String title,
+      String description,
+      String brand,
+      String fit,
+      String origin,
+      long price,
+      Long compare) {}
+}

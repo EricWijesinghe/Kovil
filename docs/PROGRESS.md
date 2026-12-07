@@ -18,6 +18,20 @@ Legend: ✅ verified locally · ⏳ needs CI, GitHub or Docker · ❌ not done
 | LICENSE | ⏳ | `LICENSE` is All rights reserved. Owner has not chosen a license. |
 | CODEOWNERS | ⏳ | `.github/CODEOWNERS` placeholder `@founder`. Owner must replace it. |
 
+## P1 Core backend exit criteria (docs/05-roadmap.md, M1-core-backend)
+
+| Criterion | Status | Evidence |
+|---|---|---|
+| Auth JaCoCo ≥ 80 % | ❌ | Not measured. Builder A reports `shared.security` at 47 % (others' `Actor`/`Permissions`). |
+| ArchUnit green | ✅ | `ArchitectureTest` passes after controller helpers moved to `shared/web/RequestParams` and public ads/content endpoints marked `permitAll()`. |
+| Modulith `verify()` green | ✅ | `ModulithTest` passes; `address` now allows `shared`. |
+| ADR-012/019 rules covered by tests (self-role-edit, ADMIN-cannot-grant, critical write denied) | ⏳ | Written in rbac tests (`RoleGuard`, `CriticalGuard`); not separately re-verified this pass. |
+| OpenAPI spec diff in CI | ❌ | Not wired in this pass. `/v1/me/permissions` marked `x-kovil-phase: P2`; passkey 501 vs contract 404 open. |
+
+Build: `./gradlew --offline build` compiles and runs unit, slice, ArchUnit and Modulith tests. Fixed in this pass: illegal regex escape in `AddressDtos` phone pattern, `MethodSecurityConfig` visibility. Test run: 256 tests, 251 pass, 5 fail with no Docker daemon (`FlywayMigrationTest`, `AddressRepositoryTest`, `AuditChainIntegrationTest`, `JdbcAuthStoresTest`, `CatalogSearchIT`). `spotlessCheck` passes.
+
+Security spot-checks (not a full review): SQL uses JdbcClient params; the only concatenated identifiers (`ServeRepository` column, `UserRepository` column) come from fixed literals. OTP is HMAC-hashed with a 5-attempt cap and 5-minute TTL. Refresh tokens are SHA-256 hashed. Secrets come from env with no defaults. Known open: access tokens outlive logout by up to 15 min; challenges are in memory; no real Turnstile/HIBP/SOLAPI; V7–V9 unverified on Postgres.
+
 ## Verification log (integrator)
 
 - `./gradlew build` (JAVA_HOME jdk-21.0.12): FAILED only in `FlywayMigrationTest` (Docker). All other tests pass.

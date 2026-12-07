@@ -1,0 +1,119 @@
+package com.kovil.catalog.internal;
+
+import com.kovil.catalog.api.CatalogDtos.ProductDraft;
+import com.kovil.catalog.api.CatalogDtos.ProductPatch;
+import com.kovil.catalog.api.CatalogDtos.SizeRow;
+import com.kovil.catalog.api.CatalogDtos.VariantDraft;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/** Contract limits for product drafts and patches. Throws VALIDATION_FAILED on the first breach. */
+final class ProductDraftValidator {
+
+  private static final Set<String> FITS = Set.of("slim", "regular", "relaxed", "oversized");
+  private static final int MAX_TITLE = 200;
+  private static final int MAX_DESCRIPTION = 10_000;
+  private static final int MAX_BRAND = 100;
+  private static final int MAX_VARIANTS = 200;
+  private static final int MAX_SIZE_CHART = 50;
+  private static final int MAX_IMAGES = 20;
+  private static final int MAX_SIZE = 16;
+  private static final int MAX_COLOR = 32;
+  private static final int MAX_STOCK = 1_000_000;
+  private static final int MAX_URL = 2048;
+
+  private ProductDraftValidator() {}
+
+  static void validateDraft(ProductDraft d) {
+    if (d == null) {
+      throw CatalogErrors.invalid("body required");
+    }
+    requireText(d.title(), MAX_TITLE, "title");
+    optionalText(d.description(), MAX_DESCRIPTION, "description");
+    optionalText(d.brand(), MAX_BRAND, "brand");
+    require(d.categoryId() != null, "categoryId");
+    require(d.fit() != null && FITS.contains(d.fit()), "fit");
+    require(d.originCountry() == null || d.originCountry().matches("[A-Z]{2}"), "originCountry");
+    validatePrice(d.priceKrw(), d.compareAtKrw());
+    validateVariants(d.variants());
+    validateSizeChart(d.sizeChart());
+    validateImages(d.images());
+  }
+
+  /** Merges a patch over the current values, then re-checks the merged price pair and variants. */
+  static void validatePatch(ProductPatch p, long currentPrice, Long currentCompare) {
+    if (p == null) {
+      throw CatalogErrors.invalid("body required");
+    }
+    if (p.title() != null) {
+      requireText(p.title(), MAX_TITLE, "title");
+    }
+    optionalText(p.description(), MAX_DESCRIPTION, "description");
+    long price = p.priceKrw() != null ? p.priceKrw() : currentPrice;
+    Long compare = p.compareAtKrw() != null ? p.compareAtKrw() : currentCompare;
+    validatePrice(price, compare);
+    if (p.variants() != null) {
+      validateVariants(p.variants());
+    }
+  }
+
+  static void validatePrice(long price, Long compare) {
+    require(price > 0, "priceKrw");
+    require(compare == null || compare >= price, "compareAtKrw");
+  }
+
+  static void validateVariants(List<VariantDraft> variants) {
+    require(variants != null && !variants.isEmpty() && variants.size() <= MAX_VARIANTS, "variants");
+    Set<String> seen = new HashSet<>();
+    for (VariantDraft v : variants) {
+      requireText(v.size(), MAX_SIZE, "variant.size");
+      requireText(v.color(), MAX_COLOR, "variant.color");
+      require(v.stock() >= 0 && v.stock() <= MAX_STOCK, "variant.stock");
+      require(seen.add(v.size() + "\u0000" + v.color()), "variant duplicate");
+    }
+  }
+
+  private static void validateSizeChart(List<SizeRow> chart) {
+    if (chart == null) {
+      return;
+    }
+    require(chart.size() <= MAX_SIZE_CHART, "sizeChart");
+    Set<String> seen = new HashSet<>();
+    for (SizeRow row : chart) {
+      requireText(row.size(), MAX_SIZE, "sizeChart.size");
+      require(seen.add(row.size()), "sizeChart duplicate");
+      require(
+          nonNegative(row.chestCm()) && nonNegative(row.waistCm()) && nonNegative(row.lengthCm()),
+          "sizeChart measurement");
+    }
+  }
+
+  private static boolean nonNegative(java.math.BigDecimal v) {
+    return v == null || v.signum() >= 0;
+  }
+
+  private static void validateImages(List<String> images) {
+    if (images == null) {
+      return;
+    }
+    require(images.size() <= MAX_IMAGES, "images");
+    for (String url : images) {
+      require(url != null && url.length() <= MAX_URL && url.matches("https?://\\S+"), "images");
+    }
+  }
+
+  private static void requireText(String value, int max, String field) {
+    require(value != null && !value.isBlank() && value.length() <= max, field);
+  }
+
+  private static void optionalText(String value, int max, String field) {
+    require(value == null || value.length() <= max, field);
+  }
+
+  private static void require(boolean ok, String field) {
+    if (!ok) {
+      throw CatalogErrors.invalid("invalid " + field);
+    }
+  }
+}

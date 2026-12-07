@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { listProducts } from "../api/catalog";
-import type { Product } from "../api/types";
+import type { ProductSummary } from "../api/types";
 import { useT } from "../i18n";
 
 export interface ProductsState {
-  items: Product[];
+  items: ProductSummary[];
   loading: boolean;
   error: boolean;
   reload: () => void;
@@ -13,7 +13,7 @@ export interface ProductsState {
 /** Loads the catalog for a query; ignores stale responses so fast typing cannot show old results. */
 export function useProducts(q: string): ProductsState {
   const { locale } = useT();
-  const [items, setItems] = useState<Product[]>([]);
+  const [items, setItems] = useState<ProductSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [nonce, setNonce] = useState(0);

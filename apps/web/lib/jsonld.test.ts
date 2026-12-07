@@ -4,15 +4,15 @@ import { jsonLdHtml, productLd } from "./jsonld";
 
 const product: Product = {
   id: "p1",
-  name: "Linen shirt",
-  description: "Breathable",
-  imageUrl: "https://media.example.test/p1.webp",
+  title: "Linen shirt",
+  brand: "Shop",
+  category: "tops",
   priceKrw: 39000,
-  inStock: false,
-  fit: null,
-  sizeChart: null,
-  variants: [],
-  seller: { businessName: "Shop", representative: "Kim", mailOrderNumber: "x", businessRegNumber: "y", contact: "z" },
+  fit: "regular",
+  images: ["https://media.example.test/p1.webp"],
+  variants: [{ id: "v1", size: "M", color: "white", stock: 0 }],
+  sizeChart: [],
+  seller: { name: "Shop", representative: "Kim", mailOrderNo: "x", businessNo: "y", contact: "z" },
 };
 
 describe("productLd", () => {

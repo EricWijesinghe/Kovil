@@ -1,4 +1,5 @@
-export type Role = "CUSTOMER" | "SELLER";
+/** Contract Role enum (openapi.yaml components.schemas.Role). Mobile only ever receives CUSTOMER or SELLER. */
+export type Role = "DEVELOPER" | "ADMIN" | "STAFF" | "SELLER" | "CUSTOMER";
 export type Fit = "slim" | "regular" | "relaxed" | "oversized";
 
 export interface Variant {
@@ -43,18 +44,45 @@ export interface Product {
 export interface Me {
   id: string;
   name: string;
+  locale: string;
   roles: Role[];
 }
 
+/** refreshToken is set for mobile (SecureStore); null on web, where the refresh cookie is used. */
 export interface Session {
   accessToken: string;
+  refreshToken: string | null;
   me: Me;
+}
+
+export interface Page<T> {
+  items: T[];
+  nextCursor: string | null;
+}
+
+/** Search and list row (openapi ProductSummary). */
+export interface ProductSummary {
+  id: string;
+  title: string;
+  brand: string;
+  priceKrw: number;
+  compareAtKrw?: number;
+  thumbnailUrl: string;
+}
+
+/** Category tree node; `name` is resolved for the request locale. */
+export interface Category {
+  id: string;
+  slug: string;
+  name: string;
+  icon: string | null;
+  children: Category[];
 }
 
 export interface NewProductDraft {
   title: string;
   brand: string;
-  category: string;
+  categoryId: string;
   priceKrw: number;
   fit: Fit;
   variants: Omit<Variant, "id">[];

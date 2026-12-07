@@ -7,6 +7,10 @@ export const ROLE_RANK: Record<Role, number> = { CUSTOMER: 0, SELLER: 1, STAFF: 
 /** Roles allowed into the console at all. */
 export const CONSOLE_ROLES = ["STAFF", "ADMIN", "DEVELOPER"] as const satisfies readonly Role[];
 
+/** Highest granted role; no roles means CUSTOMER. */
+export const primaryRole = (roles: readonly Role[]): Role =>
+  roles.reduce<Role>((best, r) => (ROLE_RANK[r] > ROLE_RANK[best] ? r : best), "CUSTOMER");
+
 export const isConsoleRole = (role: Role): boolean => (CONSOLE_ROLES as readonly Role[]).includes(role);
 
 /** Hierarchy check: DEVELOPER > ADMIN > STAFF. */

@@ -1,4 +1,4 @@
-import type { Product } from "./api";
+import { inStock, type Product } from "./api";
 
 const CONTEXT = "https://schema.org";
 
@@ -9,13 +9,13 @@ export function organizationLd(name: string, url: string): Record<string, unknow
 }
 
 export function productLd(product: Product, url: string): Record<string, unknown> {
-  const availability = product.inStock ? "InStock" : "OutOfStock";
+  const availability = inStock(product) ? "InStock" : "OutOfStock";
   return {
     "@context": CONTEXT,
     "@type": "Product",
-    name: product.name,
-    description: product.description,
-    image: product.imageUrl,
+    name: product.title,
+    brand: product.brand,
+    image: product.images,
     url,
     offers: {
       "@type": "Offer",
@@ -23,7 +23,7 @@ export function productLd(product: Product, url: string): Record<string, unknown
       priceCurrency: "KRW",
       availability: `https://schema.org/${availability}`,
       url,
-      seller: { "@type": "Organization", name: product.seller.businessName },
+      seller: { "@type": "Organization", name: product.seller.name },
     },
   };
 }

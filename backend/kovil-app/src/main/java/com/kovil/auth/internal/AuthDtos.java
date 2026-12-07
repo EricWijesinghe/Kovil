@@ -1,0 +1,57 @@
+package com.kovil.auth.internal;
+
+import com.kovil.shared.security.Role;
+import com.kovil.user.api.UserDtos;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+import java.util.List;
+import java.util.UUID;
+
+/** Wire shapes for auth. Field names and limits follow packages/api/openapi.yaml. */
+public final class AuthDtos {
+
+  static final String E164 = "^\\+[1-9][0-9]{7,14}$";
+  static final String OTP_CODE = "^[0-9]{6}$";
+
+  private AuthDtos() {}
+
+  public record Session(String accessToken, String refreshToken, UserDtos.Me me) {}
+
+  public record PasswordSignUp(
+      @NotBlank @Email @Size(max = 255) String email,
+      @NotBlank @Size(min = 10, max = 128) String password,
+      @NotBlank @Size(max = 100) String name,
+      @Size(max = 2048) String turnstileToken) {}
+
+  public record PasswordSignIn(
+      @NotBlank @Email String email,
+      @NotBlank @Size(max = 128) String password,
+      @Size(max = 2048) String turnstileToken) {}
+
+  public record EmailOtpRequest(
+      @NotBlank @Email @Size(max = 255) String email, @Size(max = 2048) String turnstileToken) {}
+
+  public record PhoneOtpRequest(
+      @NotBlank @Pattern(regexp = E164) String phone, @Size(max = 2048) String turnstileToken) {}
+
+  public record OtpVerify(
+      @Email @Size(max = 255) String email,
+      @Pattern(regexp = E164) String phone,
+      @NotNull @Pattern(regexp = OTP_CODE) String code) {}
+
+  public record RefreshRequest(@NotBlank @Size(max = 512) String refreshToken) {}
+
+  public record StaffChallengeRequest(
+      @NotBlank @Email String email, @Size(max = 2048) String turnstileToken) {}
+
+  public record StaffTotpRequest(
+      @NotBlank String challengeId, @NotNull @Pattern(regexp = OTP_CODE) String code) {}
+
+  /** passkey is always null until T01-06 ships; the field stays so clients need no change later. */
+  public record LoginChallenge(String challengeId, Object passkey, boolean totpAllowed) {}
+
+  public record AdminMe(UUID id, String displayName, List<Role> roles, boolean mfaEnrolled) {}
+}

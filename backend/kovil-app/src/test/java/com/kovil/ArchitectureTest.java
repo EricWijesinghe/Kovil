@@ -1,6 +1,7 @@
 package com.kovil;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 import com.tngtech.archunit.core.domain.JavaClasses;
@@ -9,6 +10,7 @@ import com.tngtech.archunit.lang.ArchRule;
 import java.lang.annotation.Annotation;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -19,12 +21,14 @@ class ArchitectureTest {
           "auth",
           "user",
           "seller",
+          "address",
           "catalog",
           "order",
           "payment",
           "settlement",
           "audit",
           "system",
+          "rbac",
           "shared");
   private static final JavaClasses CLASSES = new ClassFileImporter().importPackages("com.kovil");
 
@@ -54,5 +58,18 @@ class ArchitectureTest {
               .allowEmptyShould(true);
       rule.check(CLASSES);
     }
+  }
+
+  @Test
+  void everyControllerMethodIsAuthorized() {
+    ArchRule rule =
+        methods()
+            .that()
+            .areDeclaredInClassesThat()
+            .areAnnotatedWith(RestController.class)
+            .should()
+            .beAnnotatedWith(PreAuthorize.class)
+            .allowEmptyShould(true);
+    rule.check(CLASSES);
   }
 }

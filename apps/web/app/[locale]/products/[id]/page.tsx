@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
-import { getProduct } from "@/lib/api";
+import { getProduct, inStock } from "@/lib/api";
 import { localeOrNotFound } from "@/lib/route";
 import { t } from "@/lib/messages";
 import { pageMetadata } from "@/lib/metadata";
@@ -23,8 +23,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return pageMetadata({
     locale,
     path: `/products/${id}`,
-    title: product.name,
-    description: product.description.slice(0, 160),
+    title: product.title,
+    description: `${product.brand} · ${product.title}`.slice(0, 160),
   });
 }
 
@@ -35,27 +35,30 @@ export default async function ProductPage({ params }: Props) {
   if (!product) notFound();
   const url = `${SITE_URL}/${locale}/products/${id}`;
   const seller = product.seller;
+  const image = product.images[0];
   return (
     <article>
       <JsonLd data={productLd(product, url)} />
-      <JsonLd data={breadcrumbLd([{ name: product.name, url }])} />
-      <div className="k-glass k-panel">
-        <Image src={product.imageUrl} alt={product.name} width={960} height={1200} sizes="(max-width: 720px) 100vw, 480px" priority />
-      </div>
-      <h1>{product.name}</h1>
+      <JsonLd data={breadcrumbLd([{ name: product.title, url }])} />
+      {image ? (
+        <div className="k-glass k-panel">
+          <Image src={image} alt={product.title} width={960} height={1200} sizes="(max-width: 720px) 100vw, 480px" priority />
+        </div>
+      ) : null}
+      <h1>{product.title}</h1>
       <p className="k-price">{formatKrw(product.priceKrw, locale)}</p>
-      <p>{product.inStock ? t(locale, "w.product.inStock") : t(locale, "w.product.outOfStock")}</p>
+      <p>{inStock(product) ? t(locale, "w.product.inStock") : t(locale, "w.product.outOfStock")}</p>
       <section className="k-glass k-panel" aria-labelledby="seller-title">
         <h2 id="seller-title">{t(locale, "w.product.sellerIdentity")}</h2>
         <dl>
           <dt>{t(locale, "w.product.businessName")}</dt>
-          <dd>{seller.businessName}</dd>
+          <dd>{seller.name}</dd>
           <dt>{t(locale, "w.product.representative")}</dt>
           <dd>{seller.representative}</dd>
           <dt>{t(locale, "w.product.mailOrderNumber")}</dt>
-          <dd>{seller.mailOrderNumber}</dd>
+          <dd>{seller.mailOrderNo}</dd>
           <dt>{t(locale, "w.product.businessRegNumber")}</dt>
-          <dd>{seller.businessRegNumber}</dd>
+          <dd>{seller.businessNo}</dd>
           <dt>{t(locale, "w.product.contact")}</dt>
           <dd>{seller.contact}</dd>
         </dl>
@@ -66,21 +69,19 @@ export default async function ProductPage({ params }: Props) {
           <ul>
             {product.variants.map((v) => (
               <li key={v.id}>
-                {v.label} · {formatKrw(v.priceKrw, locale)} ·{" "}
-                {v.inStock ? t(locale, "w.product.inStock") : t(locale, "w.product.outOfStock")}
+                {v.size} · {v.color} ·{" "}
+                {v.stock > 0 ? t(locale, "w.product.inStock") : t(locale, "w.product.outOfStock")}
               </li>
             ))}
           </ul>
         </section>
       )}
-      {product.sizeChart && (
+      {product.sizeChart.length > 0 && (
         <section className="k-glass k-panel">
-          <SizeChart chart={product.sizeChart} caption={t(locale, "w.product.sizeChart")} />
-          {product.fit && (
-            <p>
-              {t(locale, "w.product.fit")}: {product.fit}
-            </p>
-          )}
+          <SizeChart rows={product.sizeChart} caption={t(locale, "w.product.sizeChart")} locale={locale} />
+          <p>
+            {t(locale, "w.product.fit")}: {product.fit}
+          </p>
         </section>
       )}
       <p>{t(locale, "w.product.getApp")}</p>

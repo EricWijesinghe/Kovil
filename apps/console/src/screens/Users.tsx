@@ -58,16 +58,16 @@ function UserRow({ u, me }: { u: AdminUser; me: Me }) {
           <Badge label={t(u.status === "ACTIVE" ? "cn.statusActive" : "cn.statusSuspended")} tone={u.status === "ACTIVE" ? "success" : "danger"} />
         </span>
       </div>
-      <Muted>#{u.id} · {u.phone}</Muted>
+      <Muted>#{u.id} · {u.phoneMasked ?? "—"}</Muted>
       {grantable.length > 0 || canSuspend ? (
         <div className="flex flex-wrap gap-2">
           {grantable.map((r) => (
-            <Button key={r} variant="ghost" onClick={() => void run(() => api.setRole(u.id, r))}>
+            <Button key={r} variant="ghost" onClick={() => void run(() => api.setRole(u.id, u.role, r))}>
               {t("cn.roleAssign")}: {r}
             </Button>
           ))}
           {canSuspend ? (
-            <Button variant="ghost" onClick={() => void run(() => api.setStatus(u.id, u.status === "ACTIVE" ? "SUSPENDED" : "ACTIVE"))}>
+            <Button variant="ghost" onClick={() => void run(() => api.setStatus(u.id, u.status === "ACTIVE" ? "LOCKED" : "ACTIVE"))}>
               {t(u.status === "ACTIVE" ? "o.suspend" : "o.activate")}
             </Button>
           ) : null}

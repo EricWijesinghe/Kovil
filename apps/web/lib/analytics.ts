@@ -2,9 +2,7 @@ import { analyticsAllowed, CONSENT_KEY } from "./consent";
 
 export type ConversionEvent =
   | "view_product"
-  | "view_category"
-  | "campaign_impression"
-  | "campaign_click";
+  | "view_category";
 
 export type EventProps = Record<string, string | number>;
 

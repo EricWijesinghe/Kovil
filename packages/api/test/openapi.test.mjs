@@ -7,9 +7,12 @@ import { parse } from "yaml";
 
 const spec = parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "openapi.yaml"), "utf8"));
 
-test("OpenAPI 3.1 with only the health path in P0", () => {
+test("OpenAPI 3.1, every path versioned under /v1 and every operation has an operationId", () => {
   assert.match(spec.openapi, /^3\.1\./);
-  assert.deepEqual(Object.keys(spec.paths), ["/v1/health"]);
+  for (const [path, ops] of Object.entries(spec.paths)) {
+    assert.match(path, /^\/v1\//);
+    for (const [m, op] of Object.entries(ops)) if (m !== "parameters") assert.ok(op.operationId, `${m} ${path}`);
+  }
 });
 
 test("Problem schema requires RFC 9457 fields plus stable code", () => {

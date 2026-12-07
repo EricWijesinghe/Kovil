@@ -9,7 +9,7 @@ export class ApiError extends Error {
 }
 
 export interface RequestOptions {
-  method?: "GET" | "POST" | "PATCH" | "DELETE";
+  method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
   body?: unknown;
   token?: string | undefined;
   locale?: string;
@@ -32,5 +32,7 @@ export async function apiRequest<T>(path: string, opts: RequestOptions = {}): Pr
     const problem = (await res.json().catch(() => ({}))) as { code?: unknown };
     throw new ApiError(res.status, typeof problem.code === "string" ? problem.code : "UNKNOWN");
   }
-  return (await res.json()) as T;
+  // 202 (OTP sent) and 204 (logout) carry no body.
+  const text = await res.text();
+  return (text ? JSON.parse(text) : undefined) as T;
 }

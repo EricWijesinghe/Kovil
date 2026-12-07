@@ -1,0 +1,143 @@
+package com.kovil.catalog.internal;
+
+import static java.util.stream.Collectors.groupingBy;
+
+import com.kovil.catalog.api.CatalogDtos.Category;
+import com.kovil.catalog.api.CatalogDtos.CategoryList;
+import com.kovil.catalog.api.CatalogDtos.ListRequest;
+import com.kovil.catalog.api.CatalogDtos.ProductDetail;
+import com.kovil.catalog.api.CatalogDtos.ProductSummary;
+import com.kovil.catalog.api.CatalogDtos.SizeRow;
+import com.kovil.catalog.api.CatalogDtos.Variant;
+import com.kovil.seller.api.SellerApi;
+import com.kovil.seller.api.SellerIdentityView;
+import com.kovil.shared.web.CursorPage;
+import com.kovil.shared.web.Limit;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Public reads: category tree, LIVE listing with filters and search, LIVE product detail. */
+@Service
+public class CatalogQueryService {
+
+  private static final String DEFAULT_LANG = "ko";
+  private static final int MAX_TEXT = 100;
+  private static final Set<String> FITS = Set.of("slim", "regular", "relaxed", "oversized");
+
+  private final CatalogQueryRepository queries;
+  private final ProductRepository products;
+  private final SellerApi sellers;
+
+  public CatalogQueryService(
+      CatalogQueryRepository queries, ProductRepository products, SellerApi sellers) {
+    this.queries = queries;
+    this.products = products;
+    this.sellers = sellers;
+  }
+
+  @Transactional(readOnly = true)
+  public CategoryList categories(String lang) {
+    List<CatalogQueryRepository.CategoryRow> rows = queries.allCategories(lang(lang));
+    Map<Long, List<CatalogQueryRepository.CategoryRow>> byParent =
+        rows.stream()
+            .filter(r -> r.parentId() != null)
+            .collect(groupingBy(CatalogQueryRepository.CategoryRow::parentId));
+    List<Category> roots =
+        rows.stream().filter(r -> r.parentId() == null).map(r -> node(r, byParent)).toList();
+    return new CategoryList(roots);
+  }
+
+  @Transactional(readOnly = true)
+  public CursorPage<ProductSummary> list(ListRequest req) {
+    Long root = req.categoryId() == null ? null : categoryId(req.categoryId());
+    return page(root, req);
+  }
+
+  @Transactional(readOnly = true)
+  public CursorPage<ProductSummary> byCategory(String slug, ListRequest req) {
+    long root = queries.categoryIdBySlug(slug).orElseThrow(CatalogErrors::notFound);
+    return page(root, req);
+  }
+
+  @Transactional(readOnly = true)
+  public ProductDetail detail(UUID publicId, String lang) {
+    CatalogQueryRepository.DetailCore core =
+        queries.detailCore(publicId, lang(lang)).orElseThrow(CatalogErrors::notFound);
+    SellerIdentityView seller =
+        sellers.identityOf(core.sellerUserId()).orElseThrow(CatalogErrors::notFound);
+    List<Variant> variants = products.variants(core.id());
+    List<SizeRow> chart = products.sizeChart(core.id());
+    return new ProductDetail(
+        publicId,
+        core.title(),
+        core.brand(),
+        core.category(),
+        core.priceKrw(),
+        core.compareAtKrw(),
+        core.fit(),
+        core.originCountry(),
+        products.images(core.id()),
+        variants,
+        chart,
+        seller);
+  }
+
+  private CursorPage<ProductSummary> page(Long root, ListRequest req) {
+    ProductSort sort = ProductSort.parse(req.sort());
+    ProductQuery q = toQuery(root, req, sort);
+    int size = Limit.clamp(req.limit());
+    List<CatalogQueryRepository.SummaryRow> rows =
+        queries.listLive(q, CatalogCursor.decode(req.cursor()), size + 1);
+    CursorPage<CatalogQueryRepository.SummaryRow> page =
+        CursorPage.of(
+            rows,
+            size,
+            r -> new CatalogCursor(CatalogQueryRepository.sortKeyOf(sort, r), r.id()).position());
+    return new CursorPage<>(
+        page.items().stream().map(CatalogQueryRepository::toSummary).toList(), page.nextCursor());
+  }
+
+  private long categoryId(UUID publicId) {
+    return queries.categoryIdByPublicId(publicId).orElseThrow(CatalogErrors::notFound);
+  }
+
+  private static ProductQuery toQuery(Long root, ListRequest req, ProductSort sort) {
+    if (req.fit() != null && !FITS.contains(req.fit())) {
+      throw CatalogErrors.invalid("fit");
+    }
+    String text = req.q() == null || req.q().isBlank() ? null : req.q().strip();
+    if (text != null && text.length() > MAX_TEXT) {
+      throw CatalogErrors.invalid("q");
+    }
+    if (req.minPriceKrw() != null
+        && req.maxPriceKrw() != null
+        && req.minPriceKrw() > req.maxPriceKrw()) {
+      throw CatalogErrors.invalid("priceKrw range");
+    }
+    return new ProductQuery(
+        root,
+        text,
+        req.fit(),
+        req.size(),
+        req.minPriceKrw(),
+        req.maxPriceKrw(),
+        sort,
+        lang(req.lang()));
+  }
+
+  private static Category node(
+      CatalogQueryRepository.CategoryRow r,
+      Map<Long, List<CatalogQueryRepository.CategoryRow>> byParent) {
+    List<Category> children =
+        byParent.getOrDefault(r.id(), List.of()).stream().map(c -> node(c, byParent)).toList();
+    return new Category(r.publicId(), r.slug(), r.name(), r.icon(), children);
+  }
+
+  private static String lang(String lang) {
+    return lang == null || lang.isBlank() ? DEFAULT_LANG : lang;
+  }
+}

@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { isChangeRequest } from "../api/admin";
 import { api } from "../api/instance";
 import { errorMessage } from "../api/errors";
 import type { Me, SettingItem } from "../api/types";
@@ -21,19 +22,28 @@ function Settings({ me }: { me: Me }) {
       <div className="mt-4 flex flex-col gap-3">
         {q.isPending ? <Loading label={t("c.loading")} /> : q.isError ? (
           <Failed message={errorMessage(q.error)} retryLabel={t("c.retry")} onRetry={() => void q.refetch()} />
-        ) : visibleSettings(me.role, q.data).map((s) => <SettingRow key={`${s.key}:${s.value}`} s={s} />)}
+        ) : visibleSettings(me.role, q.data).map((s) => <SettingRow key={`${s.key}:${display(s.value)}`} s={s} />)}
       </div>
     </>
   );
 }
 
+const display = (v: unknown): string => (typeof v === "string" ? v : JSON.stringify(v));
+
 function SettingRow({ s }: { s: SettingItem }) {
   const qc = useQueryClient();
-  const [value, setValue] = useState(s.value);
+  const current = display(s.value);
+  const [value, setValue] = useState(current);
   const [error, setError] = useState<string>();
+  const [pendingAt, setPendingAt] = useState<string>();
   const save = () =>
     api.saveSetting(s.key, value).then(
-      () => { setError(undefined); void qc.invalidateQueries({ queryKey: ["settings"] }); },
+      (res) => {
+        setError(undefined);
+        // 202: critical change queued behind the 24 h cooldown (applicableAt).
+        setPendingAt(isChangeRequest(res) ? res.applicableAt : undefined);
+        void qc.invalidateQueries({ queryKey: ["settings"] });
+      },
       (e: unknown) => setError(errorMessage(e)),
     );
   return (
@@ -43,8 +53,9 @@ function SettingRow({ s }: { s: SettingItem }) {
         {s.critical ? <Badge label={t("o.critical")} tone="danger" /> : null}
       </div>
       <Field label={s.key} value={value} onChange={(e) => setValue(e.target.value)} autoCapitalize="none" autoCorrect="off" />
+      {pendingAt ? <p role="status" className="text-sm">{pendingAt.slice(0, 19).replace("T", " ")}</p> : null}
       {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
-      {value !== s.value ? <Button onClick={() => void save()}>{t("cn.save")}</Button> : null}
+      {value !== current ? <Button onClick={() => void save()}>{t("cn.save")}</Button> : null}
     </Panel>
   );
 }
