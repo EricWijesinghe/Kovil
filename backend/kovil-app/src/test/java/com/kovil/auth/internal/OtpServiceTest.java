@@ -25,12 +25,16 @@ class OtpServiceTest {
   private final FakeOtpStore store = new FakeOtpStore();
   private final List<String> sent = new ArrayList<>();
   private final List<String> consumed = new ArrayList<>();
+  private final DeviceIds devices = new DeviceIds(TestFixtures.blindIndex());
+  private final String device = devices.issue();
+  private final ClientInfo known = new ClientInfo("203.0.113.7", device, "junit", "ko-KR");
   private final OtpService otp = newService();
 
   private OtpService newService() {
     BlindIndex blind = TestFixtures.blindIndex();
     return new OtpService(
         store,
+        devices,
         (channel, destination, code) -> sent.add(code),
         blind,
         (key, rule) -> consumed.add(rule.name() + '|' + key),
@@ -42,7 +46,7 @@ class OtpServiceTest {
   /** Advances past the longest backoff so each helper call is a fresh, allowed send. */
   private String sendAndGetCode() {
     clock.advance(OtpSendBackoff.MAX);
-    otp.send(OtpChannel.EMAIL, EMAIL, TestFixtures.INFO);
+    otp.send(OtpChannel.EMAIL, EMAIL, known);
     return sent.get(sent.size() - 1);
   }
 
@@ -53,18 +57,38 @@ class OtpServiceTest {
     assertThat(consumed)
         .containsExactly(
             "auth.otpSendIp|203.0.113.7",
-            "auth.otpSendDevice|device-1",
+            "auth.otpSendDevice|" + devices.verify(device).orElseThrow(),
             "auth.otpSend|" + bidx(EMAIL));
   }
 
   @Test
-  void missingDeviceIdSkipsDeviceBucketButKeepsIpCap() {
+  void missingDeviceIdUsesStricterUnverifiedBucketAndIssuesOne() {
     ClientInfo noDevice = new ClientInfo("203.0.113.7", null, "junit", "ko-KR");
 
-    otp.send(OtpChannel.EMAIL, EMAIL, noDevice);
+    String issued = otp.send(OtpChannel.EMAIL, EMAIL, noDevice);
 
     assertThat(consumed)
-        .containsExactly("auth.otpSendIp|203.0.113.7", "auth.otpSend|" + bidx(EMAIL));
+        .containsExactly(
+            "auth.otpSendIp|203.0.113.7",
+            "auth.otpSendUnverifiedDevice|unverified:203.0.113.7",
+            "auth.otpSend|" + bidx(EMAIL));
+    assertThat(devices.verify(issued)).isPresent();
+  }
+
+  @Test
+  void forgedDeviceIdGetsNoPerDeviceCapAndRotatingItBuysNothing() {
+    ClientInfo forged = new ClientInfo("203.0.113.7", "device-1", "junit", "ko-KR");
+
+    otp.send(OtpChannel.EMAIL, EMAIL, forged);
+
+    assertThat(consumed)
+        .noneMatch(entry -> entry.startsWith("auth.otpSendDevice|"))
+        .contains("auth.otpSendUnverifiedDevice|unverified:203.0.113.7");
+  }
+
+  @Test
+  void verifiedDeviceIsEchoedBackUnchanged() {
+    assertThat(otp.send(OtpChannel.EMAIL, EMAIL, known)).isEqualTo(device);
   }
 
   @Test

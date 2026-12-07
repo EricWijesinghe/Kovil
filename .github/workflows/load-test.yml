@@ -1,0 +1,132 @@
+name: load-test
+
+# Manual only. `smoke-ci` runs the k6 smoke profile against a backend jar + compose deps started in the job (no AWS, no spend).
+# `target` runs k6 against a deployed URL from the LOAD_TEST_TARGET_URL var; it needs the `infrastructure` approval
+# (docs/06-operations.md 22.5: owner approves each run).
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "smoke-ci = local stack in job; target = deployed URL"
+        type: choice
+        options: [smoke-ci, target]
+        default: smoke-ci
+      profile:
+        description: "k6 profile from load/lib/config.js"
+        type: choice
+        options: [smoke, baseline, launch]
+        default: smoke
+
+permissions:
+  contents: read
+
+concurrency:
+  group: load-test-${{ inputs.mode }}
+  cancel-in-progress: false
+
+jobs:
+  smoke-ci:
+    if: inputs.mode == 'smoke-ci'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults: { run: { working-directory: backend } }
+    env:
+      PROFILE: ${{ inputs.profile }}
+      BASE_URL: http://localhost:8080
+      DATABASE_URL: jdbc:postgresql://localhost:5432/kovil
+      DATABASE_USER: kovil
+      DATABASE_PASSWORD: kovil-local-only
+      SPRING_PROFILES_ACTIVE: dev
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: "21", cache: gradle }
+      - name: Build backend jar
+        run: ./gradlew :kovil-app:bootJar --no-daemon --console=plain
+      # Same dependency set as compose/compose.yaml (postgres, valkey, elasticmq, wiremock). Fake credentials only.
+      - name: Start compose dependencies
+        working-directory: compose
+        run: docker compose -f compose.yaml up -d --wait postgres valkey elasticmq wiremock
+      - name: Generate ephemeral app keys and ES256 JWK
+        run: |
+          echo "KOVIL_DATA_KEY=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+          echo "KOVIL_BLIND_INDEX_KEY=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+          cat > "$RUNNER_TEMP/GenJwk.java" <<'JAVA'
+          import java.math.BigInteger;
+          import java.security.KeyPairGenerator;
+          import java.security.interfaces.ECPrivateKey;
+          import java.security.interfaces.ECPublicKey;
+          import java.security.spec.ECGenParameterSpec;
+          import java.util.Base64;
+
+          public class GenJwk {
+            static String enc(BigInteger v) {
+              byte[] b = v.toByteArray();
+              int from = b.length > 32 ? b.length - 32 : 0;
+              byte[] out = new byte[32];
+              System.arraycopy(b, from, out, 32 - (b.length - from), b.length - from);
+              return Base64.getUrlEncoder().withoutPadding().encodeToString(out);
+            }
+            public static void main(String[] a) throws Exception {
+              var kp = KeyPairGenerator.getInstance("EC");
+              kp.initialize(new ECGenParameterSpec("secp256r1"));
+              var pair = kp.generateKeyPair();
+              var pub = (ECPublicKey) pair.getPublic();
+              var priv = (ECPrivateKey) pair.getPrivate();
+              System.out.printf("{\"kty\":\"EC\",\"crv\":\"P-256\",\"x\":\"%s\",\"y\":\"%s\",\"d\":\"%s\"}%n",
+                  enc(pub.getW().getAffineX()), enc(pub.getW().getAffineY()), enc(priv.getS()));
+            }
+          }
+          JAVA
+          java "$RUNNER_TEMP/GenJwk.java" > "$RUNNER_TEMP/jwk.json"
+          echo "KOVIL_JWT_JWK=$(cat "$RUNNER_TEMP/jwk.json")" >> "$GITHUB_ENV"
+      - name: Start backend
+        run: |
+          nohup java -jar build/libs/kovil-app.jar > "$RUNNER_TEMP/app.log" 2>&1 &
+          for _ in $(seq 1 60); do
+            curl -fsS "$BASE_URL/actuator/health/readiness" >/dev/null 2>&1 && exit 0
+            sleep 2
+          done
+          echo "::error::backend not ready"; tail -n 200 "$RUNNER_TEMP/app.log"; exit 1
+      - uses: grafana/setup-k6-action@c47136d33d365efbeb9ae7266908b5dcf98cdece # v1
+      - name: k6 smoke (browse, search)
+        working-directory: load
+        run: |
+          k6 run browse.js
+          k6 run search.js
+      - name: Stop stack
+        if: always()
+        run: |
+          pkill -f kovil-app.jar || true
+          docker compose -f ../compose/compose.yaml down -v || true
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: smoke-ci-app-log
+          path: ${{ runner.temp }}/app.log
+          retention-days: 7
+          if-no-files-found: ignore
+
+  target:
+    if: inputs.mode == 'target'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    environment: infrastructure
+    env:
+      PROFILE: ${{ inputs.profile }}
+      BASE_URL: ${{ vars.LOAD_TEST_TARGET_URL }}
+    steps:
+      - if: vars.LOAD_TEST_TARGET_URL == ''
+        run: echo "::error::LOAD_TEST_TARGET_URL var is not set"; exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: grafana/setup-k6-action@c47136d33d365efbeb9ae7266908b5dcf98cdece # v1
+      # Thresholds are in load/lib/config.js (NFR-PERF-001..004; docs/02-requirements.md). A failed threshold fails the job.
+      - name: k6 browse
+        working-directory: load
+        run: k6 run browse.js
+      - name: k6 search
+        working-directory: load
+        run: k6 run search.js

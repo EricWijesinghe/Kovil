@@ -6,7 +6,10 @@ public enum CarrierCode {
   HANJIN("한진"),
   LOTTE("롯데"),
   EPOST("우체국"),
-  LOGEN("로젠");
+  LOGEN("로젠"),
+  KDEXP("경동택배"),
+  DAESIN("대신택배"),
+  ILYANG("일양로지스");
 
   private final String displayName;
 

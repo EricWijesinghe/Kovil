@@ -3,11 +3,13 @@ package com.kovil.review.internal;
 import com.kovil.review.api.ReviewDtos.ReviewRequest;
 import com.kovil.review.api.ReviewDtos.ReviewStatus;
 import com.kovil.review.api.ReviewDtos.ReviewView;
+import com.kovil.shared.crypto.BodyMetricCipher;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -16,9 +18,13 @@ import org.springframework.stereotype.Repository;
 class ReviewRepository {
 
   private final JdbcClient jdbc;
+  private final BodyMetricCipher metrics;
+  private final RowMapper<ReviewRow> mapper;
 
-  ReviewRepository(JdbcClient jdbc) {
+  ReviewRepository(JdbcClient jdbc, BodyMetricCipher metrics) {
     this.jdbc = jdbc;
+    this.metrics = metrics;
+    this.mapper = (rs, rowNum) -> ReviewRow.map(rs, rowNum, metrics);
   }
 
   Optional<ReviewRow> findById(long id) {
@@ -47,7 +53,7 @@ class ReviewRepository {
                 + " WHERE r.public_id = :pid AND r.user_id = :uid FOR UPDATE OF r")
         .param("pid", publicId)
         .param("uid", userId)
-        .query(ReviewRow::map)
+        .query(mapper)
         .optional();
   }
 
@@ -67,9 +73,10 @@ class ReviewRepository {
     return jdbc.sql(
             """
             INSERT INTO review (public_id, product_id, user_id, order_id, rating, fit,
-                                height_cm, weight_kg, body_opt_in, title, body)
-            VALUES (:pid, :product, :uid, :order, :rating, :fit, :height, :weight, :optIn,
-                    :title, :body)
+                                height_enc, weight_enc, height_band, weight_band,
+                                body_opt_in, title, body)
+            VALUES (:pid, :product, :uid, :order, :rating, :fit, :height, :weight,
+                    :heightBand, :weightBand, :optIn, :title, :body)
             ON CONFLICT (product_id, user_id) DO NOTHING
             RETURNING id\
             """)
@@ -79,8 +86,10 @@ class ReviewRepository {
         .param("order", orderId)
         .param("rating", r.rating())
         .param("fit", r.fit() == null ? null : r.fit().name())
-        .param("height", r.heightCm())
-        .param("weight", r.weightKg())
+        .param("height", metrics.seal(r.heightCm()))
+        .param("weight", metrics.seal(r.weightKg()))
+        .param("heightBand", BodyMetricCipher.band(r.heightCm()))
+        .param("weightBand", BodyMetricCipher.band(r.weightKg()))
         .param("optIn", r.bodyOptIn())
         .param("title", r.title())
         .param("body", r.body() == null ? "" : r.body())
@@ -91,16 +100,20 @@ class ReviewRepository {
   void updateContent(long id, ReviewRequest r) {
     jdbc.sql(
             """
-            UPDATE review SET rating = :rating, fit = :fit, height_cm = :height,
-                   weight_kg = :weight, body_opt_in = :optIn, title = :title, body = :body,
+            UPDATE review SET rating = :rating, fit = :fit, height_enc = :height,
+                   weight_enc = :weight, height_band = :heightBand, weight_band = :weightBand,
+                   height_cm = NULL, weight_kg = NULL,
+                   body_opt_in = :optIn, title = :title, body = :body,
                    updated_at = now()
              WHERE id = :id\
             """)
         .param("id", id)
         .param("rating", r.rating())
         .param("fit", r.fit() == null ? null : r.fit().name())
-        .param("height", r.heightCm())
-        .param("weight", r.weightKg())
+        .param("height", metrics.seal(r.heightCm()))
+        .param("weight", metrics.seal(r.weightKg()))
+        .param("heightBand", BodyMetricCipher.band(r.heightCm()))
+        .param("weightBand", BodyMetricCipher.band(r.weightKg()))
         .param("optIn", r.bodyOptIn())
         .param("title", r.title())
         .param("body", r.body() == null ? "" : r.body())
@@ -148,7 +161,7 @@ class ReviewRepository {
         .param("product", productId)
         .param("after", afterId)
         .param("limit", limit)
-        .query(ReviewRow::map)
+        .query(mapper)
         .list();
   }
 
@@ -162,7 +175,7 @@ class ReviewRepository {
         .param("uid", userId)
         .param("after", afterId)
         .param("limit", limit)
-        .query(ReviewRow::map)
+        .query(mapper)
         .list();
   }
 
@@ -208,7 +221,7 @@ class ReviewRepository {
   private Optional<ReviewRow> one(String where, String param, Object value, String suffix) {
     return jdbc.sql("SELECT " + ReviewRow.COLUMNS + ReviewRow.FROM + " WHERE " + where + suffix)
         .param(param, value)
-        .query(ReviewRow::map)
+        .query(mapper)
         .optional();
   }
 

@@ -145,7 +145,7 @@ public class PayoutService {
       throw ProblemException.conflict(
           ProblemException.COOLDOWN_ACTIVE, "payout account is within its 24 h hold");
     }
-    if (PayoutPolicy.requiresStepUp(row.amountKrw()) && !stepUp.isSatisfied(actor, stepUpToken)) {
+    if (PayoutPolicy.requiresStepUp(row.amountKrw()) && !stepUp.consume(actor, stepUpToken)) {
       throw new ProblemException(
           HttpStatus.PRECONDITION_FAILED,
           ProblemException.STEP_UP_REQUIRED,

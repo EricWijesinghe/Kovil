@@ -14,6 +14,7 @@ import com.kovil.notify.api.NotifyChannel;
 import com.kovil.notify.api.Outbound;
 import com.kovil.notify.api.TemplateKey;
 import com.kovil.notify.internal.DeviceTokenRepository.DeviceToken;
+import com.kovil.notify.internal.email.EmailRenderer;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -33,6 +34,10 @@ class ChannelSenderTest {
   private static final Recipient TO = new Recipient("+821012345678", null, "ko");
   private static final TemplateCatalog.Rendered TEXT =
       new TemplateCatalog.Rendered("title", "body");
+  private static final EmailRenderer EMAILS = new EmailRenderer();
+  private static final EmailSuppressionRepository SUPPRESSIONS =
+      mock(EmailSuppressionRepository.class);
+  private static final UnsubscribeTokens UNSUBSCRIBE = mock(UnsubscribeTokens.class);
 
   @Test
   void alimtalkWithoutApprovedTemplateFailsSoChainFallsBackToSms() {
@@ -77,7 +82,13 @@ class ChannelSenderTest {
                 new DeviceToken(5L, "ExponentPushToken[a]"),
                 new DeviceToken(6L, "ExponentPushToken[b]")));
 
-    new ChannelSender(List.of(push), devices, new AlimtalkTemplates(Map.of()))
+    new ChannelSender(
+            List.of(push),
+            devices,
+            new AlimtalkTemplates(Map.of()),
+            EMAILS,
+            SUPPRESSIONS,
+            UNSUBSCRIBE)
         .send(NotifyChannel.PUSH, MESSAGE, TO, TEXT);
 
     verify(push, org.mockito.Mockito.times(2)).send(org.mockito.ArgumentMatchers.any());
@@ -92,12 +103,35 @@ class ChannelSenderTest {
 
     assertThatThrownBy(
             () ->
-                new ChannelSender(List.of(), devices, new AlimtalkTemplates(Map.of()))
+                new ChannelSender(
+                        List.of(),
+                        devices,
+                        new AlimtalkTemplates(Map.of()),
+                        EMAILS,
+                        SUPPRESSIONS,
+                        UNSUBSCRIBE)
                     .send(NotifyChannel.PUSH, MESSAGE, TO, TEXT))
         .isInstanceOf(DeliveryException.class);
   }
 
+  @Test
+  void suppressedAddressFailsSoChainMovesOn() {
+    DeliveryGateway email = mock(DeliveryGateway.class);
+    when(email.channel()).thenReturn(NotifyChannel.EMAIL);
+    Recipient mailOnly = new Recipient(null, "buyer@example.com", "ko");
+    when(SUPPRESSIONS.isSuppressed("buyer@example.com")).thenReturn(true);
+
+    assertThatThrownBy(
+            () ->
+                sender(List.of(email), new AlimtalkTemplates(Map.of()))
+                    .send(NotifyChannel.EMAIL, MESSAGE, mailOnly, TEXT))
+        .isInstanceOf(DeliveryException.class)
+        .hasMessageContaining("suppressed");
+    verify(email, org.mockito.Mockito.never()).send(org.mockito.ArgumentMatchers.any());
+  }
+
   private static ChannelSender sender(List<DeliveryGateway> gateways, AlimtalkTemplates templates) {
-    return new ChannelSender(gateways, mock(DeviceTokenRepository.class), templates);
+    return new ChannelSender(
+        gateways, mock(DeviceTokenRepository.class), templates, EMAILS, SUPPRESSIONS, UNSUBSCRIBE);
   }
 }

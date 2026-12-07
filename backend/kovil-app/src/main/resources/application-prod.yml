@@ -11,6 +11,12 @@ management:
 kovil:
   payout:
     provider: toss   # Toss 지급대행 real adapter; mock is refused under prod (F08-04)
+  carrier:
+    tracking:
+      provider: delivery-tracker   # real adapter; unconfigured keys fail closed (no mock in prod)
+      delivery-tracker:
+        client-id: ${DELIVERY_TRACKER_CLIENT_ID:}
+        client-secret: ${DELIVERY_TRACKER_CLIENT_SECRET:}
 
 kovil:
   events:

@@ -8,5 +8,9 @@ public interface StepUpVerifier {
 
   String HEADER = "X-Step-Up-Token";
 
-  boolean isSatisfied(Actor actor, String token);
+  /**
+   * Spends the token: true only for a live token bound to the actor that has not been used before.
+   * Each critical write needs its own fresh token, so a replayed token is refused.
+   */
+  boolean consume(Actor actor, String token);
 }

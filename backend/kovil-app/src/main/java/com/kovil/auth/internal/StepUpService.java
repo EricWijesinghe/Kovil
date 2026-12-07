@@ -55,11 +55,11 @@ public class StepUpService implements StepUpVerifier {
   }
 
   @Override
-  public boolean isSatisfied(Actor actor, String token) {
+  public boolean consume(Actor actor, String token) {
     if (token == null || token.isBlank()) {
       return false;
     }
-    return grants.isValid(sha256(token), actor.userId(), clock.instant());
+    return grants.consume(sha256(token), actor.userId(), clock.instant());
   }
 
   static byte[] sha256(String token) {
