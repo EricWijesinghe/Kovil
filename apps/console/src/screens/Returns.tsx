@@ -29,14 +29,14 @@ function ReturnsView() {
       <div className="mb-4 flex flex-wrap gap-3">
         <label className="flex flex-col text-sm">
           {t("ret.filterStatus")}
-          <select aria-label={t("ret.filterStatus")} value={status} onChange={(e) => setStatus(e.target.value)} className="rounded bg-white/10 p-2">
+          <select aria-label={t("ret.filterStatus")} value={status} onChange={(e) => setStatus(e.target.value)} className="rounded bg-black/[0.05] p-2">
             <option value="">{t("ret.all")}</option>
             {RETURN_STATUSES.map((s) => <option key={s} value={s}>{t(`ret.status.${s}`)}</option>)}
           </select>
         </label>
         <label className="flex flex-col text-sm">
           {t("ret.filterKind")}
-          <select aria-label={t("ret.filterKind")} value={kind} onChange={(e) => setKind(e.target.value)} className="rounded bg-white/10 p-2">
+          <select aria-label={t("ret.filterKind")} value={kind} onChange={(e) => setKind(e.target.value)} className="rounded bg-black/[0.05] p-2">
             <option value="">{t("ret.all")}</option>
             {RETURN_KINDS.map((k) => <option key={k} value={k}>{t(`ret.kind.${k}`)}</option>)}
           </select>
@@ -86,7 +86,7 @@ function DetailBody({ view }: { view: ReturnView }) {
       </dl>
       <ol aria-label={t("ret.timeline")} className="flex flex-col gap-1">
         {timelineFor(view.status).map((s) => (
-          <li key={s.status} data-state={s.state} className={s.state === "pending" ? "text-white/[0.5]" : ""}>
+          <li key={s.status} data-state={s.state} className={s.state === "pending" ? "text-faint" : ""}>
             {t(`ret.status.${s.status}`)}{s.state === "current" || s.state === "terminal" ? ` · ${t("ret.now")}` : ""}
           </li>
         ))}

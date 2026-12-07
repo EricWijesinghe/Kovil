@@ -40,7 +40,7 @@ function Root() {
   const session = useSessionQuery();
   if (session.isError) {
     return (
-      <main className="aurora flex min-h-dvh items-center justify-center p-6">
+      <main className="console-canvas flex min-h-dvh items-center justify-center p-6">
         <div className="w-full max-w-sm">
           <Failed message={errorMessage(session.error)} retryLabel={t("c.retry")} onRetry={() => void session.refetch()} />
         </div>

@@ -3,11 +3,11 @@ import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, TextareaHTML
 type Tone = "neutral" | "success" | "danger" | "saffron" | "teal" | "trust" | "urgency";
 
 const TONE: Record<Tone, string> = {
-  neutral: "bg-white/15 text-white",
+  neutral: "bg-black/[0.08] text-ink",
   success: "bg-success/20 text-success",
-  danger: "bg-danger/20 text-danger",
-  saffron: "bg-saffron/20 text-saffron",
-  teal: "bg-teal/20 text-teal",
+  danger: "bg-danger/10 text-danger",
+  saffron: "bg-action/30 text-action-text",
+  teal: "bg-brand/10 text-brand",
   trust: "bg-trust/20 text-trust-text",
   urgency: "bg-urgency/20 text-urgency-text",
 };
@@ -26,15 +26,15 @@ export function Button({
   ...rest
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "danger" | "ghost" | "trust" }) {
   const look = {
-    primary: "bg-saffron text-ink",
-    danger: "bg-danger text-ink",
-    trust: "bg-trust text-ink",
-    ghost: "glass text-white",
+    primary: "bg-action text-ink hover:brightness-105",
+    danger: "bg-danger text-white hover:brightness-110",
+    trust: "bg-trust text-white hover:brightness-110",
+    ghost: "glass text-ink hover:bg-white",
   }[variant];
   return (
     <button
       type="button"
-      className={`min-h-11 rounded-xl px-4 font-semibold transition-transform active:scale-[0.98] disabled:opacity-50 ${look} ${className}`}
+      className={`glass-transition min-h-11 rounded-xl px-4 font-semibold active:scale-[0.97] disabled:opacity-50 ${look} ${className}`}
       {...rest}
     />
   );
@@ -43,9 +43,9 @@ export function Button({
 export function Field({ label, hint, ...rest }: InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string }) {
   return (
     <label className="flex flex-col gap-1.5 text-sm">
-      <span className="font-medium text-white/90">{label}</span>
-      <input className="glass min-h-11 px-3 text-white placeholder:text-white/50" {...rest} />
-      {hint ? <span className="text-xs text-white/70">{hint}</span> : null}
+      <span className="font-medium text-ink">{label}</span>
+      <input className="glass min-h-11 px-3 text-ink placeholder:text-faint" {...rest} />
+      {hint ? <span className="text-xs text-dim">{hint}</span> : null}
     </label>
   );
 }
@@ -53,8 +53,8 @@ export function Field({ label, hint, ...rest }: InputHTMLAttributes<HTMLInputEle
 export function TextArea({ label, ...rest }: { label: string } & TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
     <label className="flex flex-col gap-1.5 text-sm">
-      <span className="font-medium text-white/90">{label}</span>
-      <textarea className="glass min-h-32 p-3 font-mono text-sm text-white" {...rest} />
+      <span className="font-medium text-ink">{label}</span>
+      <textarea className="glass min-h-32 p-3 font-mono text-sm text-ink" {...rest} />
     </label>
   );
 }
@@ -68,12 +68,16 @@ export function PageTitle({ children, aside }: { children: ReactNode; aside?: Re
   );
 }
 
-export const Muted = ({ children }: { children: ReactNode }) => <p className="text-sm text-white/[0.74]">{children}</p>;
+export const Muted = ({ children }: { children: ReactNode }) => <p className="text-sm text-dim">{children}</p>;
 
+/** Skeleton placeholder; the label stays in the DOM for screen readers. */
 export const Loading = ({ label }: { label: string }) => (
-  <p role="status" className="text-white/[0.74]">
-    {label}
-  </p>
+  <div role="status" className="flex flex-col gap-3 py-2">
+    <span className="sr-only">{label}</span>
+    <span aria-hidden="true" className="skeleton h-4 w-2/5" />
+    <span aria-hidden="true" className="skeleton h-24 w-full" />
+    <span aria-hidden="true" className="skeleton h-4 w-3/5" />
+  </div>
 );
 
 export function Failed({ message, retryLabel, onRetry }: { message: string; retryLabel: string; onRetry: () => void }) {

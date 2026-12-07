@@ -45,9 +45,9 @@ export function RevealPanel({ userId }: { userId: string }) {
       {modal}
       {revealed ? (
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-          <dt className="text-white/70">{t("lookup.phone")}</dt>
+          <dt className="text-dim">{t("lookup.phone")}</dt>
           <dd className="tabular-nums">{revealed.phone ?? "—"}</dd>
-          <dt className="text-white/70">{t("lookup.email")}</dt>
+          <dt className="text-dim">{t("lookup.email")}</dt>
           <dd className="tabular-nums">{revealed.email ?? "—"}</dd>
         </dl>
       ) : null}

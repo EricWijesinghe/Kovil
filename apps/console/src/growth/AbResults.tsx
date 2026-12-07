@@ -9,7 +9,7 @@ const krw = (v: number | null): string => (v === null ? "—" : formatKrw(Math.r
 
 function Row({ m }: { m: VariantMetrics }) {
   return (
-    <tr className="border-t border-white/10">
+    <tr className="border-t border-hairline">
       <th scope="row" className="py-2 text-start font-semibold">{m.variant}</th>
       <td className="py-2 tabular-nums">{m.impressions.toLocaleString()}</td>
       <td className="py-2 tabular-nums">{m.clicks.toLocaleString()}</td>
@@ -29,7 +29,7 @@ export function AbResults({ rows }: { rows: VariantResult[] }) {
       <table className="w-full min-w-[32rem] text-sm">
         <caption className="sr-only">{t("gr.ab.caption")}</caption>
         <thead>
-          <tr className="text-white/70">
+          <tr className="text-dim">
             {head.map((k) => <th key={k} scope="col" className="py-2 text-start font-medium">{t(k)}</th>)}
           </tr>
         </thead>

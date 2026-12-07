@@ -24,14 +24,14 @@ function OpsBriefView() {
       <PageTitle>{t("ops.title")}</PageTitle>
       <label className="mb-4 flex flex-col text-sm">
         {t("ops.day")}
-        <input type="date" aria-label={t("ops.day")} value={day} onChange={(e) => setDay(e.target.value)} className="rounded bg-white/10 p-2" />
+        <input type="date" aria-label={t("ops.day")} value={day} onChange={(e) => setDay(e.target.value)} className="rounded bg-black/[0.05] p-2" />
       </label>
       {brief.isPending ? <Loading label={t("c.loading")} /> : null}
       {brief.isError ? <Failed message={errorMessage(brief.error)} retryLabel={t("c.retry")} onRetry={() => void brief.refetch()} /> : null}
       {brief.data ? (
         <Panel className="flex flex-col gap-2 text-sm">
           <p>{brief.data.summary}</p>
-          <p className="text-white/[0.6]">{t("ops.source", { source: brief.data.source })}</p>
+          <p className="text-faint">{t("ops.source", { source: brief.data.source })}</p>
         </Panel>
       ) : null}
     </>

@@ -50,8 +50,8 @@ export function SupportTicketPanel({ ticketId, api }: Props) {
       <Muted>{t("support.queue.resolutionDue", { date: ticket.resolutionDueAt.slice(0, 16) })}</Muted>
       <ol className="flex flex-col gap-2">
         {detail.data.messages.map((m) => (
-          <li key={m.id} className="rounded bg-white/5 p-3 text-sm">
-            <span className="block text-xs text-white/[0.6]">{t(`support.author.${m.authorSide}`)} · {m.createdAt.slice(0, 16)}</span>
+          <li key={m.id} className="rounded bg-black/[0.03] p-3 text-sm">
+            <span className="block text-xs text-faint">{t(`support.author.${m.authorSide}`)} · {m.createdAt.slice(0, 16)}</span>
             {m.body}
           </li>
         ))}
@@ -66,7 +66,7 @@ export function SupportTicketPanel({ ticketId, api }: Props) {
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col text-sm">
           {t("support.queue.setStatus")}
-          <select aria-label={t("support.queue.setStatus")} value={status} onChange={(e) => setStatus(e.target.value as StaffStatus)} className="rounded bg-white/10 p-2">
+          <select aria-label={t("support.queue.setStatus")} value={status} onChange={(e) => setStatus(e.target.value as StaffStatus)} className="rounded bg-black/[0.05] p-2">
             {STAFF_STATUSES.map((s) => <option key={s} value={s}>{t(`support.status.${s}`)}</option>)}
           </select>
         </label>

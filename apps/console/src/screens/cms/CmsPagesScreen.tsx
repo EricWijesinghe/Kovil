@@ -49,7 +49,7 @@ function PageList({ query, kind }: { query: { isPending: boolean; isError: boole
             <Panel className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-medium">{p.title.en ?? p.slug}</span>
               <span className="flex items-center gap-2 text-sm">
-                <span className="text-white/70">{t(`gr.kind.${p.kind}`)}</span>
+                <span className="text-dim">{t(`gr.kind.${p.kind}`)}</span>
                 <Badge label={t(`gr.status.${p.status}`)} tone={TONE[p.status]} />
               </span>
             </Panel>

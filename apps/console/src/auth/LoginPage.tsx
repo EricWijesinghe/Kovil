@@ -49,10 +49,10 @@ export function LoginPage() {
     run(() => api.totpVerify(challenge.challengeId, code.trim()), t("cn.invalidCode"));
 
   return (
-    <main className="aurora flex min-h-dvh items-center justify-center p-6">
+    <main className="console-canvas flex min-h-dvh items-center justify-center p-6">
       <div className="w-full max-w-sm">
         <div className="mb-6 flex items-center gap-3">
-          <span aria-hidden="true" className="grid size-10 place-items-center rounded-2xl bg-saffron text-base font-bold text-ink">K</span>
+          <span aria-hidden="true" className="grid size-10 place-items-center rounded-2xl bg-action text-base font-bold text-ink">K</span>
           <h1 className="text-xl font-semibold tracking-tight">KOVIL</h1>
         </div>
         <Panel strong>
@@ -72,7 +72,7 @@ export function LoginPage() {
           )}
           {error ? <p role="alert" className="mt-4 text-sm text-danger">{error}</p> : null}
         </Panel>
-        <p className="mt-4 text-xs text-white/[0.74]">{t("cn.mfaHint")}</p>
+        <p className="mt-4 text-xs text-dim">{t("cn.mfaHint")}</p>
       </div>
     </main>
   );

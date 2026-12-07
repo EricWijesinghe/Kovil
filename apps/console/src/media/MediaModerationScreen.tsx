@@ -25,7 +25,7 @@ function MediaModerationView() {
       <PageTitle>{t("media.title")}</PageTitle>
       <label className="mb-4 flex flex-col text-sm">
         {t("media.filterStatus")}
-        <select aria-label={t("media.filterStatus")} value={status} onChange={(e) => setStatus(e.target.value as MediaStatus)} className="rounded bg-white/10 p-2">
+        <select aria-label={t("media.filterStatus")} value={status} onChange={(e) => setStatus(e.target.value as MediaStatus)} className="rounded bg-black/[0.05] p-2">
           {MEDIA_STATUSES.map((s) => <option key={s} value={s}>{t(`media.status.${s}`)}</option>)}
         </select>
       </label>

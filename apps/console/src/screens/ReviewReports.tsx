@@ -41,7 +41,7 @@ function ReportRow({ report: r }: { report: ReportView }) {
         <Badge label={t(`ops.reportStatus.${r.status}`)} />
         <Badge label={t(`ops.reviewStatus.${r.review.status}`)} tone={r.review.status === "HIDDEN" ? "danger" : "success"} />
       </div>
-      <p className="whitespace-pre-wrap text-white/90">{r.review.title ? `${r.review.title} — ` : ""}{r.review.body}</p>
+      <p className="whitespace-pre-wrap text-ink">{r.review.title ? `${r.review.title} — ` : ""}{r.review.body}</p>
       {r.detail ? <Muted>{r.detail}</Muted> : null}
       {m.isError ? <p role="alert" className="text-sm text-danger">{errorMessage(m.error)}</p> : null}
       {isOpen ? (

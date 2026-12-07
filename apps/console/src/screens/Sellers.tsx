@@ -21,7 +21,7 @@ export function SellersScreen() {
           renderItem={(s) => (
             <Panel className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-medium">{s.shopName}</span>
-              <span className="flex items-center gap-2 text-sm text-white/90">
+              <span className="flex items-center gap-2 text-sm text-ink">
                 {t("cn.kycTitle")}: <Badge label={t(`cn.kyc.${s.kyc}`)} tone={KYC_TONE[s.kyc]} />
               </span>
             </Panel>

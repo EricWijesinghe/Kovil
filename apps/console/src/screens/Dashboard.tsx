@@ -22,11 +22,11 @@ function Dashboard() {
   return (
     <>
       <PageTitle>{t("o.dashboard")}</PageTitle>
-      <h2 className="mb-3 text-sm font-medium text-white/[0.74]">{t("cn.kpiTitle")}</h2>
+      <h2 className="mb-3 text-sm font-medium text-dim">{t("cn.kpiTitle")}</h2>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {tiles.map((tile) => (
           <Panel key={tile.label} className="flex flex-col gap-4 p-5">
-            <p className="text-sm font-medium text-white/[0.74]">{tile.label}</p>
+            <p className="text-sm font-medium text-dim">{tile.label}</p>
             <p className={`text-4xl font-semibold tabular-nums tracking-tight ${tile.valueClass ?? ""}`}>{tile.value.toLocaleString()}</p>
           </Panel>
         ))}

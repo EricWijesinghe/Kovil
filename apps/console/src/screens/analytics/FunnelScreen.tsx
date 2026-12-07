@@ -33,11 +33,11 @@ function FunnelView() {
       <div className="mb-4 flex flex-wrap gap-3">
         <label className="flex flex-col text-sm">
           {t("an.from")}
-          <input type="date" aria-label={t("an.from")} value={from} onChange={(e) => setFrom(e.target.value)} className="rounded bg-white/10 p-2" />
+          <input type="date" aria-label={t("an.from")} value={from} onChange={(e) => setFrom(e.target.value)} className="rounded bg-black/[0.05] p-2" />
         </label>
         <label className="flex flex-col text-sm">
           {t("an.to")}
-          <input type="date" aria-label={t("an.to")} value={to} onChange={(e) => setTo(e.target.value)} className="rounded bg-white/10 p-2" />
+          <input type="date" aria-label={t("an.to")} value={to} onChange={(e) => setTo(e.target.value)} className="rounded bg-black/[0.05] p-2" />
         </label>
       </div>
       {report.isPending ? <Loading label={t("c.loading")} /> : null}
@@ -55,7 +55,7 @@ function ReportBody({ report }: { report: FunnelReport }) {
         <FunnelChart steps={report.steps} />
         <table className="mt-3 w-full text-sm">
           <thead>
-            <tr className="text-left text-white/[0.74]">
+            <tr className="text-left text-dim">
               <th>{t("an.step")}</th>
               <th className="text-right">{t("an.events")}</th>
               <th className="text-right">{t("an.sessions")}</th>
@@ -107,7 +107,7 @@ function FunnelChart({ steps }: { steps: FunnelStep[] }) {
         return (
           <g key={s.eventType}>
             <rect x={x} y={CHART_H - h} width={BAR_W} height={h} rx={4} className="fill-current text-sky-400" />
-            <text x={x + BAR_W / 2} y={CHART_H + 16} textAnchor="middle" className="fill-current text-xs text-white/[0.74]">
+            <text x={x + BAR_W / 2} y={CHART_H + 16} textAnchor="middle" className="fill-current text-xs text-dim">
               {s.sessions}
             </text>
           </g>

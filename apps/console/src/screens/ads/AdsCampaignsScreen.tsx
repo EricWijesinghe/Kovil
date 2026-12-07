@@ -72,7 +72,7 @@ function CampaignList({ pending, error, items, onRetry, hasMore, loadingMore, on
             <Panel className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-medium">{c.name}</span>
               <span className="flex items-center gap-3 text-sm">
-                <span className="tabular-nums text-saffron">{formatKrw(c.budgetKrw)}</span>
+                <span className="tabular-nums text-action-text">{formatKrw(c.budgetKrw)}</span>
                 <Badge label={t(`gr.status.${c.status}`)} tone={c.status === "ACTIVE" ? "success" : "neutral"} />
               </span>
             </Panel>

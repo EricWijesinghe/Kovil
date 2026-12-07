@@ -61,8 +61,8 @@ function PayoutsView() {
           <li key={p.id}>
             <Panel className="flex flex-wrap items-center justify-between gap-2">
               <span>
-                <span className="tabular-nums text-saffron">{formatKrw(p.amountKrw)}</span>{" "}
-                <span className="text-sm text-white/[0.74]">{p.sellerId}</span>
+                <span className="tabular-nums text-action-text">{formatKrw(p.amountKrw)}</span>{" "}
+                <span className="text-sm text-dim">{p.sellerId}</span>
                 {needsStepUp(p.amountKrw) ? <span className="ms-2 text-sm">{t("pay.stepUpHint")}</span> : null}
               </span>
               <span className="flex items-center gap-2">

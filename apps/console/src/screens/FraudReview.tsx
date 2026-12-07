@@ -24,7 +24,7 @@ function FraudReviewView() {
       <PageTitle>{t("fraud.title")}</PageTitle>
       <label className="mb-4 flex flex-col text-sm">
         {t("fraud.filterStatus")}
-        <select aria-label={t("fraud.filterStatus")} value={status} onChange={(e) => setStatus(e.target.value as ReviewStatus)} className="rounded bg-white/10 p-2">
+        <select aria-label={t("fraud.filterStatus")} value={status} onChange={(e) => setStatus(e.target.value as ReviewStatus)} className="rounded bg-black/[0.05] p-2">
           {REVIEW_STATUSES.map((s) => <option key={s} value={s}>{t(`fraud.status.${s}`)}</option>)}
         </select>
       </label>
@@ -60,10 +60,10 @@ function DecisionButtons({ id }: { id: string }) {
   return (
     <span className="flex flex-col gap-1">
       <span className="flex gap-2">
-        <button type="button" disabled={decide.isPending} onClick={() => decide.mutate("APPROVE")} className="rounded bg-white/10 px-3 py-1 text-sm">
+        <button type="button" disabled={decide.isPending} onClick={() => decide.mutate("APPROVE")} className="rounded bg-black/[0.05] px-3 py-1 text-sm">
           {t("fraud.approve")}
         </button>
-        <button type="button" disabled={decide.isPending} onClick={() => decide.mutate("BLOCK")} className="rounded bg-white/10 px-3 py-1 text-sm">
+        <button type="button" disabled={decide.isPending} onClick={() => decide.mutate("BLOCK")} className="rounded bg-black/[0.05] px-3 py-1 text-sm">
           {t("fraud.block")}
         </button>
       </span>

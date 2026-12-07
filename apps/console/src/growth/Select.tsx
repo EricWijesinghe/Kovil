@@ -12,10 +12,10 @@ export function Select({
 }) {
   return (
     <label className="flex flex-col gap-1.5 text-sm">
-      <span className="font-medium text-white/90">{label}</span>
-      <select className="glass min-h-11 px-3 text-white" value={value} onChange={(e) => onChange(e.target.value)}>
+      <span className="font-medium text-ink">{label}</span>
+      <select className="glass min-h-11 px-3 text-ink" value={value} onChange={(e) => onChange(e.target.value)}>
         {options.map(([v, text]) => (
-          <option key={v} value={v} className="bg-ink">{text}</option>
+          <option key={v} value={v} className="bg-white">{text}</option>
         ))}
       </select>
     </label>

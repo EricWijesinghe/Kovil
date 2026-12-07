@@ -10,6 +10,6 @@ export function Gate({ min, children }: { min: Role; children: (me: Me) => React
   const me = useSession();
   if (me === undefined) return <Loading label={t("c.loading")} />;
   if (me === null) return null;
-  if (!atLeast(me.role, min)) return <Panel><p className="text-white/90">{t("cn.noAccess")}</p></Panel>;
+  if (!atLeast(me.role, min)) return <Panel><p className="text-ink">{t("cn.noAccess")}</p></Panel>;
   return <>{children(me)}</>;
 }

@@ -6,10 +6,10 @@ const DEMO_ROLES: Role[] = ["STAFF", "ADMIN", "DEVELOPER"];
 
 export function DemoRoleSwitch({ current }: { current: Role }) {
   return (
-    <label className="flex items-center justify-between gap-2 px-2 text-xs text-white/[0.74]">
+    <label className="flex items-center justify-between gap-2 px-2 text-xs text-dim">
       <span>Demo role</span>
       <select
-        className="min-h-9 rounded-lg border border-white/20 bg-night px-2 text-sm text-white"
+        className="min-h-9 rounded-lg border border-hairline bg-white px-2 text-sm text-ink"
         value={current}
         onChange={(e) => {
           setDemoRole(e.target.value as Role);

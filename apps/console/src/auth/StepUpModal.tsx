@@ -46,12 +46,12 @@ export function StepUpModal({
   };
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4 backdrop-blur-sm fade-in"
       onKeyDown={(e) => {
         if (e.key === "Escape") onCancel();
       }}
     >
-      <form role="dialog" aria-modal="true" aria-labelledby="su-title" onSubmit={submit} className="w-full max-w-sm">
+      <form role="dialog" aria-modal="true" aria-labelledby="su-title" onSubmit={submit} className="pop-in w-full max-w-sm">
         <Panel strong className="flex flex-col gap-3">
           <h2 id="su-title" className="text-lg font-semibold">{t("su.title")}</h2>
           <Muted>{t("su.body")}</Muted>

@@ -8,14 +8,14 @@ function renderBlock(block: BodyBlock, i: number) {
     case "heading":
       return <h3 key={i} className="text-lg font-semibold">{block.text}</h3>;
     case "paragraph":
-      return <p key={i} className="text-white/90">{block.text}</p>;
+      return <p key={i} className="text-ink">{block.text}</p>;
     case "image":
       return isSafeUrl(block.src)
         ? <img key={i} src={block.src} alt={block.alt} className="w-full rounded-xl" loading="lazy" />
-        : <p key={i} className="text-sm text-white/70">{block.alt}</p>;
+        : <p key={i} className="text-sm text-dim">{block.alt}</p>;
     case "link":
       return isSafeUrl(block.href)
-        ? <a key={i} href={block.href} rel="noopener noreferrer" className="text-teal underline">{block.label}</a>
+        ? <a key={i} href={block.href} rel="noopener noreferrer" className="text-trust-text underline">{block.label}</a>
         : <span key={i}>{block.label}</span>;
   }
 }

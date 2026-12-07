@@ -53,7 +53,7 @@ function DealCreateForm() {
   };
   return (
     <Panel>
-      <p className="font-medium text-white">{t("dealAdmin.newDeal")}</p>
+      <p className="font-medium text-ink">{t("dealAdmin.newDeal")}</p>
       <div className="mt-3 grid grid-cols-3 gap-3">
         <Field label={t("dealAdmin.dealTitle")} value={form.title} onChange={set("title")} />
         <Field label={t("dealAdmin.startsAt")} type="datetime-local" value={form.startsAt} onChange={set("startsAt")} />
@@ -91,7 +91,7 @@ function DealCard({ deal }: { deal: DealView }) {
     <Panel>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="font-medium text-white">{deal.title} · {deal.status}</p>
+          <p className="font-medium text-ink">{deal.title} · {deal.status}</p>
           <Muted>{new Date(deal.startsAt).toLocaleString()} → {new Date(deal.endsAt).toLocaleString()}</Muted>
         </div>
         <Button variant="ghost" onClick={() => cancel.mutate()} disabled={cancel.isPending || deal.status !== "SCHEDULED"}>

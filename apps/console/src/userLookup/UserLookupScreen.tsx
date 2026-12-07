@@ -67,11 +67,11 @@ function UserDetail({ id }: { id: string }) {
     <Panel className="mt-6 flex flex-col gap-4">
       <h2 className="font-semibold">{u.displayName} · <span className="tabular-nums">{u.id.slice(0, 8)}</span></h2>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-        <dt className="text-white/70">{t("lookup.phone")}</dt>
+        <dt className="text-dim">{t("lookup.phone")}</dt>
         <dd className="tabular-nums">{u.phoneMasked ?? "—"}</dd>
-        <dt className="text-white/70">{t("lookup.email")}</dt>
+        <dt className="text-dim">{t("lookup.email")}</dt>
         <dd className="tabular-nums">{u.emailMasked ?? "—"}</dd>
-        <dt className="text-white/70">{t("lookup.status")}</dt>
+        <dt className="text-dim">{t("lookup.status")}</dt>
         <dd>{u.status} · {u.roles.join(", ")}</dd>
       </dl>
       <RevealPanel userId={id} />

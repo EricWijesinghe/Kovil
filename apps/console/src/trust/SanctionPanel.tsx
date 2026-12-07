@@ -22,7 +22,7 @@ export function SanctionPanel() {
       <h2 className="text-lg font-semibold">{t("trust.sanctions.title")}</h2>
       <label className="flex flex-col text-sm">
         {t("trust.filterStatus")}
-        <select aria-label={t("trust.filterStatus")} value={status} onChange={(e) => setStatus(e.target.value as SanctionStatus)} className="rounded bg-white/10 p-2">
+        <select aria-label={t("trust.filterStatus")} value={status} onChange={(e) => setStatus(e.target.value as SanctionStatus)} className="rounded bg-black/[0.05] p-2">
           {SANCTION_STATUSES.map((s) => <option key={s} value={s}>{t(`trust.sanctionStatus.${s}`)}</option>)}
         </select>
       </label>
@@ -134,13 +134,13 @@ function IssueSanctionForm() {
           <Field label={t("trust.userId")} value={userId} onChange={(e) => setUserId(e.target.value)} />
           <label className="flex flex-col text-sm">
             {t("trust.sanctionTypeLabel")}
-            <select aria-label={t("trust.sanctionTypeLabel")} value={type} onChange={(e) => setType(e.target.value as SanctionType)} className="rounded bg-white/10 p-2">
+            <select aria-label={t("trust.sanctionTypeLabel")} value={type} onChange={(e) => setType(e.target.value as SanctionType)} className="rounded bg-black/[0.05] p-2">
               {SANCTION_TYPES.map((s) => <option key={s} value={s}>{t(`trust.sanctionType.${s}`)}</option>)}
             </select>
           </label>
           <label className="flex flex-col text-sm">
             {t("trust.expiry")}
-            <select aria-label={t("trust.expiry")} value={expiry} onChange={(e) => setExpiry(e.target.value as (typeof EXPIRY_CHOICES)[number])} className="rounded bg-white/10 p-2">
+            <select aria-label={t("trust.expiry")} value={expiry} onChange={(e) => setExpiry(e.target.value as (typeof EXPIRY_CHOICES)[number])} className="rounded bg-black/[0.05] p-2">
               {EXPIRY_CHOICES.map((c) => <option key={c} value={c}>{c === PERMANENT ? t("trust.permanent") : t("trust.days", { days: c })}</option>)}
             </select>
           </label>

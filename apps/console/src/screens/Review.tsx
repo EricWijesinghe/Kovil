@@ -24,10 +24,10 @@ export function ReviewQueueScreen() {
               <Panel className="flex flex-wrap items-center justify-between gap-2">
                 <span>
                   <span className="font-medium">{item.title}</span>{" "}
-                  <span className="text-sm text-white/[0.74]">{item.shopName}</span>
+                  <span className="text-sm text-dim">{item.shopName}</span>
                 </span>
                 <span className="flex items-center gap-3">
-                  <span className="tabular-nums text-saffron">{formatKrw(item.priceKrw)}</span>
+                  <span className="tabular-nums text-action-text">{formatKrw(item.priceKrw)}</span>
                   <Badge label={t(`st.${item.status}`)} />
                 </span>
               </Panel>
@@ -77,10 +77,10 @@ function ReviewDetail() {
         </div>
         <Panel strong className="flex flex-col gap-3">
           <Badge label={t(`st.${p.status}`)} />
-          <p className="text-2xl tabular-nums text-saffron">{formatKrw(p.priceKrw)}</p>
+          <p className="text-2xl tabular-nums text-action-text">{formatKrw(p.priceKrw)}</p>
           <Muted>{p.shopName} · {p.sourceLocale}</Muted>
           <CategorySuggestion productId={p.id} suggestion={p.categorySuggestion} />
-          <p className="whitespace-pre-wrap text-white/90">{p.description}</p>
+          <p className="whitespace-pre-wrap text-ink">{p.description}</p>
           <Muted>{t("cn.reviewChecklist")}</Muted>
           <TextArea label={t("o.rejectReason")} maxLength={1000} value={reason} onChange={(e) => setReason(e.target.value)} />
           {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}

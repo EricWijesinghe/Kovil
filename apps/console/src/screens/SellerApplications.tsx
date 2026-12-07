@@ -38,7 +38,7 @@ function ApplicationRow({ app }: { app: SellerApplication }) {
     <Panel className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Badge label={t(`ops.appStatus.${app.status}`)} />
-        <time dateTime={app.submittedAt} className="text-sm text-white/[0.74] tabular-nums">
+        <time dateTime={app.submittedAt} className="text-sm text-dim tabular-nums">
           {new Date(app.submittedAt).toLocaleDateString()}
         </time>
       </div>
@@ -61,13 +61,13 @@ function ApplicationRow({ app }: { app: SellerApplication }) {
 function KycBlock({ kyc }: { kyc: KycSummary }) {
   return (
     <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-      <dt className="text-white/[0.74]">{t("ops.apps.kyc.level")}</dt>
+      <dt className="text-dim">{t("ops.apps.kyc.level")}</dt>
       <dd><Badge label={kyc.level} /></dd>
-      <dt className="text-white/[0.74]">{t("ops.apps.kyc.bizReg")}</dt>
+      <dt className="text-dim">{t("ops.apps.kyc.bizReg")}</dt>
       <dd className="tabular-nums">{kyc.bizRegNoMasked}</dd>
-      <dt className="text-white/[0.74]">{t("ops.apps.kyc.salesReg")}</dt>
+      <dt className="text-dim">{t("ops.apps.kyc.salesReg")}</dt>
       <dd className="tabular-nums">{kyc.salesRegNo ?? t("ops.apps.kyc.salesRegNone")}</dd>
-      <dt className="text-white/[0.74]">{t("ops.apps.kyc.docs")}</dt>
+      <dt className="text-dim">{t("ops.apps.kyc.docs")}</dt>
       <dd className="flex flex-col gap-0.5">
         {kyc.documents.map((d) => (
           <span key={d.type}>

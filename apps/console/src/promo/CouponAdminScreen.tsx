@@ -63,16 +63,16 @@ function CouponCreateForm({ onCreated }: { onCreated: (c: CreatedCoupon) => void
         <Field label={t("promo.admin.name")} value={form.name} onChange={set("name")} />
         <Field label={t("promo.admin.code")} value={form.code} onChange={set("code")} />
         <label className="flex flex-col gap-1.5 text-sm">
-          <span className="font-medium text-white/90">{t("promo.admin.funding")}</span>
-          <select className="glass min-h-11 px-3 text-white" value={form.funding} onChange={set("funding")}>
+          <span className="font-medium text-ink">{t("promo.admin.funding")}</span>
+          <select className="glass min-h-11 px-3 text-ink" value={form.funding} onChange={set("funding")}>
             <option value="PLATFORM">PLATFORM</option>
             <option value="SELLER">SELLER</option>
           </select>
         </label>
         {form.funding === "SELLER" ? <Field label={t("promo.admin.sellerUserId")} value={form.sellerUserId} onChange={set("sellerUserId")} /> : null}
         <label className="flex flex-col gap-1.5 text-sm">
-          <span className="font-medium text-white/90">{t("promo.admin.kind")}</span>
-          <select className="glass min-h-11 px-3 text-white" value={form.kind} onChange={set("kind")}>
+          <span className="font-medium text-ink">{t("promo.admin.kind")}</span>
+          <select className="glass min-h-11 px-3 text-ink" value={form.kind} onChange={set("kind")}>
             <option value="FIXED">FIXED</option>
             <option value="PERCENT">PERCENT</option>
           </select>
@@ -113,7 +113,7 @@ function CouponRow({ coupon }: { coupon: CouponView }) {
     <Panel>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="font-medium text-white">{coupon.name} · {coupon.funding} · {coupon.kind}</p>
+          <p className="font-medium text-ink">{coupon.name} · {coupon.funding} · {coupon.kind}</p>
           <Muted>{t("promo.admin.redeemed", { used: coupon.redeemedCount, quota: coupon.totalQuota ?? "∞" })} · {coupon.status}</Muted>
         </div>
         <Button variant="ghost" onClick={() => toggle.mutate()} disabled={toggle.isPending}>

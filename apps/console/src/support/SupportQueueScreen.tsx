@@ -30,7 +30,7 @@ function SupportQueueView() {
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <label className="flex flex-col text-sm">
           {t("support.queue.filterStatus")}
-          <select aria-label={t("support.queue.filterStatus")} value={status} onChange={(e) => setStatus(e.target.value as SupportStatus | "")} className="rounded bg-white/10 p-2">
+          <select aria-label={t("support.queue.filterStatus")} value={status} onChange={(e) => setStatus(e.target.value as SupportStatus | "")} className="rounded bg-black/[0.05] p-2">
             <option value="">{t("support.queue.all")}</option>
             {STATUSES.map((s) => <option key={s} value={s}>{t(`support.status.${s}`)}</option>)}
           </select>

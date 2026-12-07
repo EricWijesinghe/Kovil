@@ -53,11 +53,11 @@ function FlagRow({ flag }: { flag: FeatureFlag }) {
   return (
     <Panel>
       <div className="flex flex-wrap items-center gap-3">
-        <code className="text-white">{flag.key}</code>
+        <code className="text-ink">{flag.key}</code>
         {draft.killSwitch && <span className="text-danger">{t("flags.killEngaged")}</span>}
       </div>
       <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-5">
-        <label className="flex items-center gap-2 text-white">
+        <label className="flex items-center gap-2 text-ink">
           <input type="checkbox" checked={draft.enabled} onChange={(e) => setDraft({ ...draft, enabled: e.target.checked })} />
           {t("flags.enabled")}
         </label>
@@ -67,7 +67,7 @@ function FlagRow({ flag }: { flag: FeatureFlag }) {
           onChange={(e) => setDraft({ ...draft, targetRoles: list(e.target.value) })} />
         <Field label={t("flags.locales")} hint={t("flags.listHint")} value={draft.targetLocales.join(", ")}
           onChange={(e) => setDraft({ ...draft, targetLocales: list(e.target.value) })} />
-        <label className="flex items-center gap-2 text-white">
+        <label className="flex items-center gap-2 text-ink">
           <input type="checkbox" checked={draft.killSwitch} onChange={(e) => setDraft({ ...draft, killSwitch: e.target.checked })} />
           {t("flags.killSwitch")}
         </label>

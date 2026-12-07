@@ -1,4 +1,4 @@
-import { Link, Outlet } from "@tanstack/react-router";
+import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { atLeast, SCREEN_MIN_ROLE, type Role, type ScreenKey } from "../auth/policy";
 import { api } from "../api/instance";
@@ -39,42 +39,46 @@ export const visibleNav = (role: Role) => NAV.filter((n) => atLeast(role, SCREEN
 
 export function Shell({ me }: { me: Me }) {
   const qc = useQueryClient();
+  // Keyed on path so every route change replays the fade/slide entrance.
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   const signOut = async () => {
     await api.logout().catch(() => undefined);
     qc.clear();
     await qc.invalidateQueries({ queryKey: ["me"] });
   };
   return (
-    <div className="aurora min-h-dvh md:flex">
+    <div className="console-canvas min-h-dvh md:flex">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-50 glass p-2">
         {t("cn.skip")}
       </a>
       <aside className="glass m-3 flex flex-col gap-3 p-3 md:sticky md:top-3 md:h-[calc(100dvh-1.5rem)] md:w-60 md:shrink-0">
-        <div className="flex items-center gap-2.5 px-2 pt-1">
-          <span aria-hidden="true" className="grid size-8 place-items-center rounded-xl bg-saffron text-sm font-bold text-ink">K</span>
+        <div className="flex items-center gap-2.5 border-b border-hairline px-2 pb-3 pt-1">
+          <span aria-hidden="true" className="grid size-8 place-items-center rounded-xl bg-action text-sm font-bold text-ink">K</span>
           <span className="text-base font-semibold tracking-tight">KOVIL</span>
           {__DEMO__ ? <Badge label="Demo" tone="saffron" /> : null}
         </div>
         {__DEMO__ ? <DemoRoleSwitch current={me.role} /> : null}
         <nav aria-label={t("cn.nav")} className="-mx-1 flex gap-1 overflow-x-auto px-1 md:mx-0 md:flex-1 md:flex-col md:overflow-y-auto md:px-0">
           {visibleNav(me.role).map((n) => (
-            <Link key={n.key} to={n.to} className="flex min-h-11 shrink-0 items-center rounded-xl px-3 text-sm text-white/90 transition-colors hover:bg-white/10"
-              activeProps={{ className: "bg-white/15 font-semibold text-saffron" }} activeOptions={{ exact: n.to === "/" }}>
+            <Link key={n.key} to={n.to} className="flex min-h-11 shrink-0 items-center rounded-xl px-3 text-sm text-ink transition-colors hover:bg-black/[0.05]"
+              activeProps={{ className: "bg-black/[0.08] font-semibold text-action-text" }} activeOptions={{ exact: n.to === "/" }}>
               {t(n.label)}
             </Link>
           ))}
         </nav>
-        <div className="flex items-center justify-between gap-2 border-t border-white/10 pt-3">
+        <div className="flex items-center justify-between gap-2 border-t border-hairline pt-3">
           <div className="min-w-0">
             <p className="truncate text-sm font-medium">{me.displayName}</p>
-            <p className="text-xs text-white/[0.74]">{me.role}</p>
+            <p className="text-xs text-dim">{me.role}</p>
           </div>
           <Button variant="ghost" className="min-h-9 px-3 text-sm" onClick={() => void signOut()}>{t("cn.signOut")}</Button>
         </div>
       </aside>
       <main id="main" className="min-w-0 flex-1 px-4 pb-10 pt-2 md:px-10 md:py-8">
         <div className="mx-auto max-w-6xl">
-          <Outlet />
+          <div key={pathname} className="route-enter stagger">
+            <Outlet />
+          </div>
         </div>
       </main>
     </div>
