@@ -1,4 +1,4 @@
-import { Empty, Failed, GlassCard, Loading, Price, Txt, space } from "@kovil/ui";
+import { Empty, Failed, GlassCard, Loading, Price, Txt, space, color } from "@kovil/ui";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { listDeals, type Deal } from "../api/deals";
@@ -44,7 +44,7 @@ export function DealsTab({ token }: { token: string }) {
             <View key={item.skuPublicId} style={{ gap: space.xs, paddingVertical: space.xs }}>
               <Txt variant="body">{item.productTitle}</Txt>
               <Price krw={item.dealPriceKrw} compareAtKrw={item.regularPriceKrw} />
-              <Txt variant="caption" dim>
+              <Txt variant="caption" tone={item.remaining > 0 ? color.urgency.text : undefined} dim={item.remaining <= 0}>
                 {item.remaining > 0 ? t("timeDeal.left", { count: item.remaining }) : t("timeDeal.soldOut")}
               </Txt>
             </View>
