@@ -24,6 +24,19 @@ export default function CheckoutSuccessScreen() {
     confirmPayment(token, query)
       .then(async (res) => {
         await reload();
+        if (res.status === "WAITING_FOR_DEPOSIT" && res.virtualAccount) {
+          router.replace({
+            pathname: "/(shop)/checkout/virtual-account",
+            params: {
+              orderId: res.orderId,
+              amount: String(res.amountKrw),
+              bankCode: res.virtualAccount.bankCode,
+              accountNumber: res.virtualAccount.accountNumber,
+              dueAt: res.virtualAccount.dueAt,
+            },
+          });
+          return;
+        }
         router.replace({ pathname: "/(shop)/orders/[id]", params: { id: res.orderId } });
       })
       .catch(() => setFailed(true));

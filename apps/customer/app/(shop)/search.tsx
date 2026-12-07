@@ -1,23 +1,26 @@
-import { Empty, Failed, Field, Loading, Press, Screen, Txt, space } from "@kovil/ui";
+import { Button, Empty, Failed, Field, Loading, Press, Screen, Txt, space } from "@kovil/ui";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { ProductGrid } from "../../src/components/ProductGrid";
-import { useProducts } from "../../src/catalog/useProducts";
 import { useT } from "../../src/i18n";
+import { SearchFilterBar } from "../../src/search/SearchFilterBar";
+import { EMPTY_FILTERS, activeFilterCount, type SearchFilters } from "../../src/search/searchFilters";
+import { useSearch } from "../../src/search/useSearch";
 
 const DEBOUNCE_MS = 250;
 
-/** Keyword search (FR-CUS-007). Debounced so typing does not fire a request per key. */
+/** Keyword search with sort, facet and free-shipping filters; cursor infinite scroll (FR-CUS-007). */
 export default function SearchScreen() {
   const { t } = useT();
   const [input, setInput] = useState("");
-  const [query, setQuery] = useState("");
+  const [filters, setFilters] = useState<SearchFilters>(EMPTY_FILTERS);
   useEffect(() => {
-    const id = setTimeout(() => setQuery(input.trim()), DEBOUNCE_MS);
+    const id = setTimeout(() => setFilters((f) => ({ ...f, q: input.trim() })), DEBOUNCE_MS);
     return () => clearTimeout(id);
   }, [input]);
-  const feed = useProducts(query);
+  const active = filters.q !== "" || activeFilterCount(filters) > 0;
+  const search = useSearch(filters, active);
   return (
     <Screen>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
@@ -28,12 +31,16 @@ export default function SearchScreen() {
           <Txt variant="bodyLg">{t("shop.close")}</Txt>
         </Press>
       </View>
-      {query === "" ? null : feed.loading ? <Loading /> : feed.error ? (
-        <Failed text={t("shop.loadError")} retryLabel={t("shop.retry")} onRetry={feed.reload} />
-      ) : feed.items.length === 0 ? (
-        <Empty text={t("shop.noResults", { query })} />
+      <SearchFilterBar filters={filters} facets={search.facets} onChange={setFilters} />
+      {!active ? null : search.loading ? <Loading /> : search.error ? (
+        <Failed text={t("shop.loadError")} retryLabel={t("shop.retry")} onRetry={search.reload} />
+      ) : search.items.length === 0 ? (
+        <Empty text={t("shop.noResults", { query: filters.q })} />
       ) : (
-        <ProductGrid items={feed.items} onOpen={(p) => router.replace(`/(shop)/product/${p.id}`)} />
+        <>
+          <ProductGrid items={search.items} onOpen={(p) => router.replace(`/(shop)/product/${p.id}`)} />
+          {search.hasMore ? <Button label={t("shop.searchFilter.loadMore")} kind="glass" busy={search.loadingMore} onPress={search.loadMore} /> : null}
+        </>
       )}
     </Screen>
   );

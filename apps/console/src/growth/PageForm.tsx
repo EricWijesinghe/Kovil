@@ -14,7 +14,7 @@ interface Props {
   onChange: (next: PageInput) => void;
   onSave: () => void;
   saving: boolean;
-  error?: string;
+  error?: string | undefined;
 }
 
 /** Multilingual page form. ko and en are always shown; optional locales are added on demand. */

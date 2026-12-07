@@ -36,7 +36,7 @@ function PagesView() {
   );
 }
 
-function PageList({ query, kind }: { query: { isPending: boolean; isError: boolean; error: unknown; data?: PageItem[]; refetch: () => unknown }; kind: ContentKind | "all" }) {
+function PageList({ query, kind }: { query: { isPending: boolean; isError: boolean; error: unknown; data?: PageItem[] | undefined; refetch: () => unknown }; kind: ContentKind | "all" }) {
   if (query.isPending) return <Loading label={t("c.loading")} />;
   if (query.isError) return <Failed message={errorMessage(query.error)} retryLabel={t("c.retry")} onRetry={() => void query.refetch()} />;
   const items = (query.data ?? []).filter((p) => kind === "all" || p.kind === kind);

@@ -1,7 +1,8 @@
 import type { TossClientParams } from "../api/commerceTypes";
+import { DEFAULT_PAY_SELECTION, type PaySelection } from "./methods";
 
 // shortcut: web only. Native needs a WebView (react-native-webview is not installed; no installs this phase), so native throws NATIVE_UNSUPPORTED.
-// Toss v2 standard SDK loaded by script tag, no npm dependency. Toss facts UNVERIFIED in repo docs: SDK URL, TossPayments() global, requestPayment shape.
+// Toss v2 standard SDK loaded by script tag, no npm dependency. Toss facts UNVERIFIED in repo docs: SDK URL, TossPayments() global, requestPayment shape, method codes (VIRTUAL_ACCOUNT, EASY_PAY + easyPay.provider).
 const SDK_URL = "https://js.tosspayments.com/v2/standard";
 
 interface TossPaymentsSdk {
@@ -30,13 +31,18 @@ function loadSdk(): Promise<TossFactory> {
 }
 
 /** Opens the Toss card widget for a server-issued checkout. Amount is the server amount, never a client figure. */
-export async function requestTossPayment(p: TossClientParams, platformOs: string): Promise<void> {
+export async function requestTossPayment(
+  p: TossClientParams,
+  platformOs: string,
+  selection: PaySelection = DEFAULT_PAY_SELECTION,
+): Promise<void> {
   if (platformOs !== "web") throw new Error("NATIVE_UNSUPPORTED");
   const factory = await loadSdk();
   await factory(p.clientKey)
     .payment({ customerKey: p.customerKey })
     .requestPayment({
-      method: "CARD",
+      method: selection.method,
+      ...(selection.method === "EASY_PAY" ? { easyPay: { provider: selection.provider } } : {}),
       amount: { currency: "KRW", value: p.amount },
       orderId: p.orderId,
       orderName: p.orderName,

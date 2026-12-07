@@ -1,5 +1,5 @@
 import { color, DURATION, Empty, Failed, space } from "@kovil/ui";
-import type { ReactNode } from "react";
+import type { ReactElement } from "react";
 import { FlatList, RefreshControl, StyleSheet, useWindowDimensions } from "react-native";
 import Animated, { FadeIn, useReducedMotion } from "react-native-reanimated";
 import type { ProductSummary } from "../api/types";
@@ -14,7 +14,7 @@ const NEXT_PAGE_SKELETONS = 2;
 const BOTTOM_CLEARANCE = 120;
 
 interface Props {
-  header: ReactNode;
+  header: ReactElement | undefined;
   feed: FeedState;
   onOpen: (p: ProductSummary) => void;
 }
@@ -44,7 +44,7 @@ export function DiscoveryList({ header, feed, onOpen }: Props) {
       columnWrapperStyle={styles.wrapper}
       ListHeaderComponent={header}
       ListEmptyComponent={empty}
-      ListFooterComponent={feed.loadingMore ? <SkeletonGrid count={NEXT_PAGE_SKELETONS} width={tile} /> : null}
+      ListFooterComponent={feed.loadingMore ? <SkeletonGrid count={NEXT_PAGE_SKELETONS} width={tile} /> : undefined}
       onEndReached={feed.loadMore}
       onEndReachedThreshold={0.5}
       refreshControl={<RefreshControl refreshing={feed.refreshing} onRefresh={feed.refresh} tintColor={color.saffron} />}
@@ -58,7 +58,7 @@ export function DiscoveryList({ header, feed, onOpen }: Props) {
 function FeedTile({ p, width, onOpen }: { p: ProductSummary; width: number; onOpen: (p: ProductSummary) => void }) {
   const reduced = useReducedMotion();
   return (
-    <Animated.View entering={reduced ? undefined : FadeIn.duration(DURATION.base)}>
+    <Animated.View {...(reduced ? {} : { entering: FadeIn.duration(DURATION.base) })}>
       <ProductTile p={p} width={width} onPress={() => onOpen(p)} />
     </Animated.View>
   );

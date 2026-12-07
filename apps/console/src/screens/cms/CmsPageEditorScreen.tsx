@@ -27,7 +27,7 @@ function PageEditorLoader() {
   return <PageEditor id={id} initial={isNew ? undefined : page.data} />;
 }
 
-function PageEditor({ id, initial }: { id: string; initial?: PageItem }) {
+function PageEditor({ id, initial }: { id: string; initial?: PageItem | undefined }) {
   const isNew = id === "new";
   const navigate = useNavigate();
   const qc = useQueryClient();

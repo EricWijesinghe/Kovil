@@ -1,8 +1,8 @@
-import { FadeIn, FadeOut, SharedTransition, SlideInDown, SlideOutDown, type LayoutAnimationBuilder } from "react-native-reanimated";
+import { FadeIn, FadeOut, SharedTransition, SlideInDown, SlideOutDown, type ILayoutAnimationBuilder } from "react-native-reanimated";
 import { DURATION, SPRING_PRESETS, transitionFor } from "./motion";
 
 /** Sheet enters on a smooth spring (physics, slight settle); reduced motion fades in. */
-export function sheetEntering(reduced: boolean): LayoutAnimationBuilder {
+export function sheetEntering(reduced: boolean): ILayoutAnimationBuilder {
   const t = transitionFor("smooth", reduced);
   if (t.kind === "fade") return FadeIn.duration(t.ms);
   const p = SPRING_PRESETS[t.preset];
@@ -10,7 +10,7 @@ export function sheetEntering(reduced: boolean): LayoutAnimationBuilder {
 }
 
 /** Sheet exits on a fast timed slide; reduced motion fades out. */
-export function sheetExiting(reduced: boolean): LayoutAnimationBuilder {
+export function sheetExiting(reduced: boolean): ILayoutAnimationBuilder {
   const t = transitionFor("snappy", reduced);
   return t.kind === "fade" ? FadeOut.duration(t.ms) : SlideOutDown.duration(DURATION.fast);
 }
@@ -22,8 +22,8 @@ export function sheetExiting(reduced: boolean): LayoutAnimationBuilder {
  */
 export function cardToDetail(reduced: boolean): {
   sharedTransitionStyle: SharedTransition;
-  entering: LayoutAnimationBuilder;
-  exiting: LayoutAnimationBuilder;
+  entering: ILayoutAnimationBuilder;
+  exiting: ILayoutAnimationBuilder;
 } {
   const t = transitionFor("smooth", reduced);
   if (t.kind === "fade") {

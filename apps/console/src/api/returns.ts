@@ -29,8 +29,8 @@ export interface ReturnView {
 }
 
 export interface ReturnFilter {
-  status?: ReturnStatus;
-  kind?: ReturnKind;
+  status?: ReturnStatus | undefined;
+  kind?: ReturnKind | undefined;
 }
 
 /** Read-only oversight calls; the server enforces admin:return:read. */

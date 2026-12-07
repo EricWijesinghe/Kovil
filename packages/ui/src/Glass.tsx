@@ -38,7 +38,7 @@ export function Glass({ children, style, radius = R.lg, intensity = 40, strong, 
   }
   if (LIQUID) {
     return (
-      <GlassView glassEffectStyle={liquidStyleFor(m)} tintColor={tint} isInteractive={interactive ?? false} accessibilityRole={accessibilityRole} style={[shape, style]}>
+      <GlassView glassEffectStyle={liquidStyleFor(m)} {...(tint === undefined ? {} : { tintColor: tint })} isInteractive={interactive ?? false} {...(accessibilityRole === undefined ? {} : { accessibilityRole })} style={[shape, style]}>
         {children}
       </GlassView>
     );

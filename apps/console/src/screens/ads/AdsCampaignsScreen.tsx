@@ -52,7 +52,7 @@ function CampaignsView() {
 
 interface ListProps {
   pending: boolean;
-  error?: string;
+  error?: string | undefined;
   items: { id: string; name: string; status: string; budgetKrw: number }[];
   onRetry: () => void;
   hasMore: boolean;

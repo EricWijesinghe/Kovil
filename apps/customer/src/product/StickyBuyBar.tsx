@@ -1,4 +1,4 @@
-import { Button, Glass, Price, Txt, formatKrw, radius, space } from "@kovil/ui";
+import { Button, Glass, Price, Txt, radius, space } from "@kovil/ui";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useT } from "../i18n";
@@ -17,9 +17,9 @@ export function StickyBuyBar({ priceKrw, state, onAdd }: { priceKrw: number; sta
       <Glass radius={radius.pill} strong style={styles.bar}>
         <View style={{ flex: 1 }}>
           <Price krw={priceKrw} />
-          <Text style={styles.ship} accessibilityLabel={t("shop.shipEstimateA11y", { min: ship.days.min, max: ship.days.max })}>
+          <Txt variant="caption" dim style={styles.ship} accessibilityLabel={t("shop.shipEstimateA11y", { min: ship.days.min, max: ship.days.max })}>
             {ship.free ? t("shop.shipFree") : t("shop.shipFee", { amount: ship.feeKrw })} · {t("shop.shipDays", { min: ship.days.min, max: ship.days.max })}
-          </Text>
+          </Txt>
         </View>
         <Button label={label} icon={state.added ? "checkmark-circle" : "bag-add"} onPress={onAdd} disabled={!state.canBuy} />
       </Glass>
@@ -29,5 +29,6 @@ export function StickyBuyBar({ priceKrw, state, onAdd }: { priceKrw: number; sta
 
 const styles = StyleSheet.create({
   dock: { position: "absolute", left: space.lg, right: space.lg, bottom: 0, alignItems: "center" },
+  ship: { marginTop: 2 },
   bar: { flexDirection: "row", alignItems: "center", gap: space.md, paddingLeft: space.xl, padding: space.sm, width: "100%", maxWidth: 560 },
 });

@@ -90,13 +90,21 @@ export interface Order extends OrderSummary {
   sellers: Array<{ sellerId: string; status: SellerOrderStatus; items: OrderItem[]; shipment: Shipment | null }>;
 }
 
+export interface VirtualAccountInfo {
+  bankCode: string;
+  accountNumber: string;
+  dueAt: string;
+}
+
+/** WAITING_FOR_DEPOSIT carries the issued account; paymentId and approvedAt are null until the deposit clears. */
 export interface PaymentConfirmResult {
   orderId: string;
-  status: "PAID";
-  paymentId: string;
+  status: "PAID" | "WAITING_FOR_DEPOSIT";
+  paymentId: string | null;
   amountKrw: number;
   method: "CARD" | "EASY_PAY" | "VBANK";
-  approvedAt: string;
+  approvedAt: string | null;
+  virtualAccount: VirtualAccountInfo | null;
 }
 
 export interface NotifyChannels {

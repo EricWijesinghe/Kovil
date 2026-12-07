@@ -1,11 +1,16 @@
 import { Button, Glass, Screen, Txt, color, formatKrw, radius, space } from "@kovil/ui";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Platform, View } from "react-native";
 import { createCheckout, newIdempotencyKey } from "../../src/api/commerce";
+import { listMyCoupons, previewCheckout, type CheckoutPreview, type WalletCoupon } from "../../src/api/coupons";
 import { useCart } from "../../src/cart/CartProvider";
 import { shippingFee } from "../../src/cart/math";
+import { CouponApplyPanel } from "../../src/coupons/CouponApplyPanel";
+import { usableCoupons } from "../../src/coupons/couponMath";
 import { useT } from "../../src/i18n";
 import { requestTossPayment } from "../../src/payment/toss";
+import { DEFAULT_PAY_SELECTION, type PaySelection } from "../../src/payment/methods";
+import { PaymentMethodPicker } from "../../src/components/PaymentMethodPicker";
 import { AddressPicker } from "../../src/components/AddressPicker";
 import { useSession } from "../../src/session/SessionProvider";
 
@@ -16,18 +21,39 @@ export default function CheckoutScreen() {
   const { lines, total } = useCart();
   const [addressId, setAddressId] = useState<string | undefined>(undefined);
   const [busy, setBusy] = useState(false);
+  const [selection, setSelection] = useState<PaySelection>(DEFAULT_PAY_SELECTION);
   const [error, setError] = useState<string | null>(null);
-  // One key per checkout attempt: a double tap or retry reuses it, so the server returns the same order.
+  const [wallet, setWallet] = useState<WalletCoupon[]>([]);
+  const [couponIds, setCouponIds] = useState<string[]>([]);
+  const [preview, setPreview] = useState<CheckoutPreview | null>(null);
+  // One key per checkout attempt: a double tap or retry reuses it. Changing coupons starts a new attempt.
   const idemKey = useRef(newIdempotencyKey());
   const shipping = shippingFee(total);
+  const discount = preview?.discountKrw ?? 0;
+
+  useEffect(() => {
+    if (token) void listMyCoupons(token).then(setWallet).catch(() => setWallet([]));
+  }, [token]);
+
+  useEffect(() => {
+    if (!token || lines.length === 0) return;
+    previewCheckout(token, couponIds)
+      .then(setPreview)
+      .catch(() => setPreview(null));
+  }, [token, couponIds, lines.length]);
+
+  const changeCoupons = (next: string[]) => {
+    idemKey.current = newIdempotencyKey();
+    setCouponIds(next);
+  };
 
   const pay = async () => {
     if (!token || !addressId || lines.length === 0) return;
     setBusy(true);
     setError(null);
     try {
-      const checkout = await createCheckout(token, addressId, idemKey.current);
-      await requestTossPayment(checkout.toss, Platform.OS);
+      const checkout = await createCheckout(token, addressId, idemKey.current, couponIds);
+      await requestTossPayment(checkout.toss, Platform.OS, selection);
     } catch (e) {
       setError(e instanceof Error && e.message === "NATIVE_UNSUPPORTED" ? t("order.nativePaymentPending") : t("order.checkoutError"));
     } finally {
@@ -40,11 +66,14 @@ export default function CheckoutScreen() {
       <Txt variant="title">{t("order.checkout")}</Txt>
       <Txt variant="bodyLg">{t("order.address")}</Txt>
       {token ? <AddressPicker token={token} selectedId={addressId} onSelect={(a) => setAddressId(a.id)} /> : null}
+      <CouponApplyPanel coupons={usableCoupons(wallet, new Date())} selected={couponIds} onChange={changeCoupons} />
       <Glass radius={radius.lg} style={{ padding: space.md, gap: space.sm }} accessibilityRole="summary">
         <Row label={t("shop.subtotal")} value={formatKrw(total)} />
         <Row label={t("shop.shipping")} value={shipping === 0 ? t("shop.freeShipping") : formatKrw(shipping)} />
-        <Row label={t("shop.total")} value={formatKrw(total + shipping)} strong />
+        {discount > 0 ? <Row label={t("promo.checkout.discount")} value={`-${formatKrw(discount)}`} /> : null}
+        <Row label={t("shop.total")} value={formatKrw(total + shipping - discount)} strong />
       </Glass>
+      <PaymentMethodPicker value={selection} onChange={setSelection} />
       {error ? <Txt tone={color.danger} accessibilityRole="alert">{error}</Txt> : null}
       <Button
         label={busy ? t("order.paying") : t("order.payNow")}

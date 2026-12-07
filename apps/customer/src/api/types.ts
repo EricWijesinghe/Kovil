@@ -66,7 +66,7 @@ export interface ProductSummary {
   title: string;
   brand: string;
   priceKrw: number;
-  compareAtKrw?: number;
+  compareAtKrw?: number | undefined;
   thumbnailUrl: string;
 }
 

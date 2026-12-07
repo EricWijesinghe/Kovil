@@ -1,8 +1,8 @@
 import { visibleSettings } from "./settingsPolicy";
 
 const SETTINGS = [
-  { key: "ui.banner", value: "true", critical: false },
-  { key: "payments.kill", value: "false", critical: true },
+  { key: "ui.banner", value: "true", critical: false, updatedAt: "2026-01-01T00:00:00Z" },
+  { key: "payments.kill", value: "false", critical: true, updatedAt: "2026-01-01T00:00:00Z" },
 ];
 
 describe("visibleSettings", () => {

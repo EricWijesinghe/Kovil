@@ -41,7 +41,7 @@ export function createApiClient(env: Pick<ConsoleEnv, "apiBase">, lang: string, 
         ...(body ? { "Content-Type": "application/json" } : {}),
         ...extra,
       },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
     if (!res.ok) throw await toApiError(res);
     return (res.status === 204 ? undefined : await res.json()) as T;

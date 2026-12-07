@@ -5,6 +5,7 @@
     "moduleResolution": "Bundler",
     "jsx": "preserve",
     "resolveJsonModule": true,
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "allowJs": false,
     "incremental": true,
     "plugins": [{ "name": "next" }],

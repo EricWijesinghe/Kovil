@@ -90,6 +90,8 @@ jobs:
         run: pnpm install --frozen-lockfile
       - if: steps.lock.outputs.present == 'true'
         run: pnpm turbo run lint typecheck test --continue
+      - if: steps.lock.outputs.present == 'true'
+        run: pnpm turbo run build --filter=@kovil/web --filter=@kovil/console --continue
 
   terraform:
     needs: changes
@@ -106,6 +108,8 @@ jobs:
         run: |
           set -euo pipefail
           find infra/terraform -name '*.tf' -printf '%h\n' | sort -u | while read -r dir; do
+            # Modules that take a provider alias cannot validate standalone; the envs that pass it validate them.
+            if grep -q 'configuration_aliases' "$dir"/*.tf; then continue; fi
             terraform -chdir="$dir" init -backend=false -input=false -no-color >/dev/null
             terraform -chdir="$dir" validate -no-color
           done

@@ -33,7 +33,7 @@ export function AdsCreativesPanel({ campaignId }: { campaignId: string }) {
   );
 }
 
-function CreativeList({ query, onChanged }: { query: { isPending: boolean; isError: boolean; error: unknown; data?: CreativeSummary[]; refetch: () => unknown }; onChanged: () => void }) {
+function CreativeList({ query, onChanged }: { query: { isPending: boolean; isError: boolean; error: unknown; data?: CreativeSummary[] | undefined; refetch: () => unknown }; onChanged: () => void }) {
   if (query.isPending) return <Loading label={t("c.loading")} />;
   if (query.isError) return <Failed message={errorMessage(query.error)} retryLabel={t("c.retry")} onRetry={() => void query.refetch()} />;
   if (!query.data?.length) return <Muted>{t("gr.creative.empty")}</Muted>;

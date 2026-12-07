@@ -1,7 +1,7 @@
 import { Txt, color, radius, space } from "@kovil/ui";
 import { Image } from "expo-image";
 import { useState } from "react";
-import { FlatList, NativeScrollEvent, NativeSyntheticEvent, StyleSheet, View } from "react-native";
+import { FlatList, type NativeScrollEvent, type NativeSyntheticEvent, StyleSheet, View } from "react-native";
 import { useT } from "../i18n";
 import { pageAt } from "./gallery";
 import { MIN_ZOOM, pinchScale, settleZoom, touchDistance } from "./zoom";
