@@ -1,4 +1,4 @@
-import { Txt } from "@kovil/ui";
+import { Txt, color } from "@kovil/ui";
 import { useEffect, useState } from "react";
 import { useT } from "../i18n";
 import { remaining } from "./countdown";
@@ -22,7 +22,7 @@ export function Countdown({ endsAt, serverOffsetMs = 0 }: { endsAt: string; serv
   }
   const spoken = t("timeDeal.timeLeft", { hours: left.hours, minutes: left.minutes, seconds: left.seconds });
   return (
-    <Txt variant="bodyLg" accessibilityRole="timer" accessibilityLabel={spoken}>
+    <Txt variant="bodyLg" tone={color.urgency.text} accessibilityRole="timer" accessibilityLabel={spoken}>
       {`${pad(left.hours)}:${pad(left.minutes)}:${pad(left.seconds)}`}
     </Txt>
   );

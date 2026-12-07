@@ -83,7 +83,7 @@ const routeTree = rootRoute.addChildren([
 
 export const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, retry: 1 } } });
 
-export const router = createRouter({ routeTree });
+export const router = createRouter({ routeTree, basepath: import.meta.env.BASE_URL });
 
 declare module "@tanstack/react-router" {
   interface Register {

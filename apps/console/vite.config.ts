@@ -11,6 +11,8 @@ export default defineConfig(({ mode, command }) => {
     throw new Error("VITE_DEMO=1 is not allowed in production builds; use `vite build --mode demo`.");
   }
   return {
+    // Demo Pages build serves under /Kovil/console/ (KOVIL_DEMO_BASE); unset keeps the root base.
+    base: process.env.KOVIL_DEMO_BASE ?? "/",
     define: { __DEMO__: JSON.stringify(demo) },
     plugins: [
       react(),
