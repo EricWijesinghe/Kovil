@@ -82,8 +82,7 @@ class ExternalEventConsumerTest {
   @Test
   void successfulReceiveDeletesMessage() {
     when(processed.markIfNew(anyString(), any())).thenReturn(true);
-    when(sqs.receiveMessage(any(ReceiveMessageRequest.class)))
-        .thenReturn(receiveOf(BODY, "rh-1"));
+    when(sqs.receiveMessage(any(ReceiveMessageRequest.class))).thenReturn(receiveOf(BODY, "rh-1"));
 
     under.receive(consumer, "https://q/notify");
 
@@ -107,8 +106,7 @@ class ExternalEventConsumerTest {
                 })
             .build();
     when(processed.markIfNew(anyString(), any())).thenReturn(true);
-    when(sqs.receiveMessage(any(ReceiveMessageRequest.class)))
-        .thenReturn(receiveOf(BODY, "rh-2"));
+    when(sqs.receiveMessage(any(ReceiveMessageRequest.class))).thenReturn(receiveOf(BODY, "rh-2"));
 
     under.receive(failing, "https://q/notify");
 
@@ -129,8 +127,7 @@ class ExternalEventConsumerTest {
   @Test
   void pollReceivesFromEachConsumersQueue() {
     SqsEventsProperties props =
-        new SqsEventsProperties(
-            true, true, null, null, Map.of("notify", "https://q/notify"));
+        new SqsEventsProperties(true, true, null, null, Map.of("notify", "https://q/notify"));
     ExternalEventConsumer polling =
         new ExternalEventConsumer(List.of(consumer), props, sqs, json, processed, txManager);
     when(sqs.receiveMessage(any(ReceiveMessageRequest.class)))
