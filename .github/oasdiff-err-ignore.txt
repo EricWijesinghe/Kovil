@@ -1,3 +1,1 @@
-# oasdiff change IDs to ignore. new-required-request-body: POST trust decision and sanction issue already
-# required a body on the backend (@RequestBody); the contract only documents it now.
-new-required-request-body
+POST /v1/admin/trust/(sanctions|reports/\{id\}/decision) added required request body
