@@ -3,6 +3,14 @@ package com.kovil.money;
 import com.kovil.cart.internal.CartService;
 import com.kovil.loyalty.internal.LoyaltyLedger;
 import com.kovil.money.MoneyFakesConfig.FakeToss;
+import com.kovil.order.internal.CheckoutService;
+import com.kovil.order.internal.OrderService;
+import com.kovil.order.internal.SellerOrderService;
+import com.kovil.payment.api.PaymentDtos.ConfirmRequest;
+import com.kovil.payment.internal.PaymentConfirmService;
+import com.kovil.returns.internal.ReturnQuoteService;
+import com.kovil.returns.internal.ReturnService;
+import com.kovil.returns.internal.SellerReturnService;
 import com.kovil.shared.id.Ids;
 import com.kovil.testing.PostgresIntegrationTest;
 import com.nimbusds.jose.jwk.Curve;
@@ -37,10 +45,20 @@ abstract class MoneyFlowSupport extends PostgresIntegrationTest {
   private static final String BLIND_KEY = "ZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTA=";
   private static final Duration WAIT = Duration.ofSeconds(60);
 
+  /** Carrier polling runs once a minute; a delivery can take a full cycle to appear. */
+  static final Duration DELIVERY_WAIT = Duration.ofSeconds(180);
+
   @Autowired protected JdbcClient jdbc;
   @Autowired protected FakeToss toss;
   @Autowired protected LoyaltyLedger loyaltyLedger;
   @Autowired protected CartService cart;
+  @Autowired protected PaymentConfirmService payments;
+  @Autowired protected OrderService orders;
+  @Autowired protected CheckoutService checkout;
+  @Autowired protected SellerOrderService sellerOrders;
+  @Autowired protected ReturnService returns;
+  @Autowired protected SellerReturnService sellerReturns;
+  @Autowired protected ReturnQuoteService quotes;
 
   @DynamicPropertySource
   static void properties(DynamicPropertyRegistry registry) {
@@ -165,6 +183,31 @@ abstract class MoneyFlowSupport extends PostgresIntegrationTest {
         .update();
   }
 
+  /** Seller-side order group id for this buyer order and seller. */
+  protected UUID sellerOrderId(UUID orderId, long sellerId) {
+    return jdbc.sql("SELECT id FROM seller_orders WHERE order_id = :o AND seller_id = :s")
+        .param("o", orderId)
+        .param("s", sellerId)
+        .query(UUID.class)
+        .single();
+  }
+
+  protected UUID orderLineId(UUID orderId, Sku sku) {
+    return jdbc.sql("SELECT id FROM order_lines WHERE order_id = :o AND sku_id = :s")
+        .param("o", orderId)
+        .param("s", sku.skuId())
+        .query(UUID.class)
+        .single();
+  }
+
+  protected String sellerOrderStatus(UUID orderId, long sellerId) {
+    return jdbc.sql("SELECT status FROM seller_orders WHERE order_id = :o AND seller_id = :s")
+        .param("o", orderId)
+        .param("s", sellerId)
+        .query(String.class)
+        .single();
+  }
+
   protected long pointsBalance(long userId) {
     return jdbc.sql("SELECT COALESCE((SELECT balance FROM points_account WHERE user_id = :u), 0)")
         .param("u", userId)
@@ -231,7 +274,12 @@ abstract class MoneyFlowSupport extends PostgresIntegrationTest {
 
   /** Polls until the condition holds; the PAID transition runs in an async module listener. */
   protected static void await(String what, BooleanSupplier condition) {
-    Instant deadline = Instant.now().plus(WAIT);
+    await(what, WAIT, condition);
+  }
+
+  /** Same as {@link #await(String, BooleanSupplier)} with an explicit budget. */
+  protected static void await(String what, Duration budget, BooleanSupplier condition) {
+    Instant deadline = Instant.now().plus(budget);
     while (!condition.getAsBoolean()) {
       if (Instant.now().isAfter(deadline)) {
         throw new AssertionError("timed out waiting for " + what);
@@ -252,6 +300,18 @@ abstract class MoneyFlowSupport extends PostgresIntegrationTest {
   /** Seeds the buyer's points through the real ledger (kind EARN_REFERRAL, unique source key). */
   protected void grantPoints(long buyerId, long points) {
     loyaltyLedger.earn(buyerId, "EARN_REFERRAL", "it-grant:" + UUID.randomUUID(), points);
+  }
+
+  /** Card payment through the real confirm path; waits for the async PAID transition. */
+  protected void payAndAwaitPaid(long buyerId, UUID orderId, long amountKrw, String paymentKey) {
+    payments.confirm(buyerId, new ConfirmRequest(paymentKey, orderId, amountKrw));
+    await("order PAID", () -> "PAID".equals(orderStatus(orderId)));
+  }
+
+  /** Amount of the most recent Toss cancel. */
+  protected long lastCancelAmount() {
+    List<MoneyFakesConfig.Cancel> all = tossCancels();
+    return all.get(all.size() - 1).amountKrw();
   }
 
   protected record Sku(long skuId, UUID publicId, long sellerId) {}

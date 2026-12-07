@@ -1,4 +1,4 @@
--- V84: loyalty points spent at checkout reduce the order total (1 point = KRW 1). Forward-only.
+-- V86: loyalty points spent at checkout reduce the order total (1 point = KRW 1). Forward-only.
 ALTER TABLE orders ADD COLUMN points_krw BIGINT NOT NULL DEFAULT 0 CHECK (points_krw >= 0);
 -- Replace the unnamed total check by its definition, so the constraint name does not matter.
 DO $$

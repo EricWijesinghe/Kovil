@@ -5,6 +5,7 @@ import com.kovil.payment.api.PaymentGateway;
 import com.kovil.payment.api.PaymentGatewayUnavailableException;
 import com.kovil.payment.api.RefundAccount;
 import com.kovil.payment.api.VirtualAccount;
+import com.kovil.settlement.api.PayoutGateway;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -24,6 +25,12 @@ class MoneyFakesConfig {
   @Primary
   FakeToss fakeToss() {
     return new FakeToss();
+  }
+
+  @Bean
+  @Primary
+  FakeTossPayout fakeTossPayout() {
+    return new FakeTossPayout();
   }
 
   /** One Toss cancel as the PG received it. */
@@ -106,6 +113,27 @@ class MoneyFakesConfig {
     @Override
     public boolean verifyWebhookSignature(byte[] rawBody, String signatureHeader) {
       return true;
+    }
+  }
+
+  /** Toss payout stand-in: accepts every submission and reports it completed on poll. */
+  static final class FakeTossPayout implements PayoutGateway {
+
+    private final List<Command> submitted = new CopyOnWriteArrayList<>();
+
+    List<Command> submitted() {
+      return List.copyOf(submitted);
+    }
+
+    @Override
+    public Submission submit(Command command) {
+      submitted.add(command);
+      return new Submission(Outcome.SENT, "toss-payout-" + command.payoutId());
+    }
+
+    @Override
+    public Status poll(UUID payoutId) {
+      return Status.COMPLETED;
     }
   }
 }
