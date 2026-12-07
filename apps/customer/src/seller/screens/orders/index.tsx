@@ -33,7 +33,7 @@ export default function SellerOrdersScreen() {
   return (
     <Screen>
       <Txt variant="title">{t("order.sellerOrders")}</Txt>
-      {state.items.length === 0 ? <Empty text={t("order.sellerEmpty")} /> : null}
+      {state.items.length === 0 ? <Empty icon="orders" text={t("order.sellerEmpty")} /> : null}
       {state.items.map((o) => (
         <SellerOrderCard key={o.id} order={o} onChanged={load} />
       ))}

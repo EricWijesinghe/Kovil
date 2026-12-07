@@ -35,7 +35,7 @@ export default function SearchScreen() {
       {!active ? null : search.loading ? <Loading /> : search.error ? (
         <Failed text={t("shop.loadError")} retryLabel={t("shop.retry")} onRetry={search.reload} />
       ) : search.items.length === 0 ? (
-        <Empty text={t("shop.noResults", { query: filters.q })} />
+        <Empty icon="search" text={t("shop.noResults", { query: filters.q })} />
       ) : (
         <>
           <ProductGrid items={search.items} onOpen={(p) => router.replace(`/(shop)/product/${p.id}`)} />

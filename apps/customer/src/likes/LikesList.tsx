@@ -13,7 +13,7 @@ export function LikesList({ token }: { token: string }) {
 
   if (list.loading) return <Loading />;
   if (list.failed) return <Failed text={t("likes.error")} retryLabel={t("likes.retry")} onRetry={list.retry} />;
-  if (list.items.length === 0) return <Empty text={t("likes.empty")} />;
+  if (list.items.length === 0) return <Empty icon="heart" text={t("likes.empty")} />;
 
   return (
     <View style={{ gap: space.md }}>

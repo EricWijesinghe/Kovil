@@ -33,7 +33,7 @@ export default function OrdersScreen() {
   return (
     <Screen onScroll={onScroll}>
       <LargeTitle scrollY={scrollY}>{t("order.list")}</LargeTitle>
-      {state.items.length === 0 ? <Empty text={t("order.empty")} /> : null}
+      {state.items.length === 0 ? <Empty icon="orders" text={t("order.empty")} /> : null}
       {state.items.map((o) => (
         <Press key={o.id} accessibilityRole="button" accessibilityLabel={t("order.openDetail", { orderNo: o.orderNo })}
           onPress={() => router.push({ pathname: "/(shop)/orders/[id]", params: { id: o.id } })}>

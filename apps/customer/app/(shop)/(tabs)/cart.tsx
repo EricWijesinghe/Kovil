@@ -17,7 +17,7 @@ export default function CartScreen() {
     else router.push("/(shop)/checkout");
   };
   if (failed) return <Screen><Failed text={t("order.errorGeneric")} retryLabel={t("c.retry")} onRetry={() => void reload()} /></Screen>;
-  if (lines.length === 0) return <Screen><Empty text={t("shop.emptyCart")} /></Screen>;
+  if (lines.length === 0) return <Screen><Empty icon="bag" text={t("shop.emptyCart")} /></Screen>;
   return (
     <Screen>
       <Txt variant="title">{t("shop.cart")}</Txt>
