@@ -1,4 +1,4 @@
-import { Empty, Failed, Loading, Press, Screen, Txt, color, space } from "@kovil/ui";
+import { Empty, Failed, Press, Screen, Txt, color, space, ListSkeleton } from "@kovil/ui";
 import { router } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -36,7 +36,7 @@ export default function RecentScreen() {
       .catch(() => setState({ status: "error" }));
   };
 
-  if (state.status === "loading") return <Screen><Loading /></Screen>;
+  if (state.status === "loading") return <Screen><ListSkeleton /></Screen>;
   if (state.status === "error") return <Screen><Failed text={t("recent.loadError")} retryLabel={t("c.retry")} onRetry={load} /></Screen>;
   if (state.items.length === 0) return <Screen><Empty text={t("recent.empty")} /></Screen>;
   return (

@@ -1,4 +1,4 @@
-import { Badge, Button, Empty, Failed, Field, GlassCard, Loading, Screen, Txt, color } from "@kovil/ui";
+import { Badge, Button, Empty, Failed, Field, GlassCard, Screen, Txt, color, ListSkeleton } from "@kovil/ui";
 import { useEffect, useState } from "react";
 import { listMySellerOrders, markSellerOrderPreparing, markSellerOrderShipped } from "../../../api/commerce";
 import type { SellerOrder } from "../../../api/commerceTypes";
@@ -28,7 +28,7 @@ export default function SellerOrdersScreen() {
   };
   useEffect(load, [token]);
 
-  if (state.status === "loading") return <Screen><Loading /></Screen>;
+  if (state.status === "loading") return <Screen><ListSkeleton /></Screen>;
   if (state.status === "error") return <Screen><Failed text={t("order.errorGeneric")} retryLabel={t("c.retry")} onRetry={load} /></Screen>;
   return (
     <Screen>

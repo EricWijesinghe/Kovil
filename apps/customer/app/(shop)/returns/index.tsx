@@ -1,4 +1,4 @@
-import { Badge, Empty, Failed, GlassCard, Loading, Press, Screen, Txt, space } from "@kovil/ui";
+import { Badge, Empty, Failed, GlassCard, Press, Screen, Txt, space, ListSkeleton } from "@kovil/ui";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
@@ -29,7 +29,7 @@ export default function MyReturnsScreen() {
   };
   useEffect(load, [token]);
 
-  if (state.status === "loading") return <Screen><Loading /></Screen>;
+  if (state.status === "loading") return <Screen><ListSkeleton /></Screen>;
   if (state.status === "error") return <Screen><Failed text={t("returns.errorGeneric")} retryLabel={t("c.retry")} onRetry={load} /></Screen>;
   return (
     <Screen>

@@ -1,4 +1,4 @@
-import { Badge, Button, Empty, Failed, GlassCard, Loading, Screen, Txt } from "@kovil/ui";
+import { Badge, Button, Empty, Failed, GlassCard, Screen, Txt, ListSkeleton } from "@kovil/ui";
 import { useEffect, useState } from "react";
 import {
   checkInForPoints, getPointsBalance, listPointsHistory,
@@ -37,7 +37,7 @@ export default function PointsScreen() {
       .finally(() => setBusy(false));
   };
 
-  if (state.status === "loading") return <Screen><Loading /></Screen>;
+  if (state.status === "loading") return <Screen><ListSkeleton /></Screen>;
   if (state.status === "error") return <Screen><Failed text={t("points.errorGeneric")} retryLabel={t("c.retry")} onRetry={load} /></Screen>;
   const { balance: b, history } = state;
   return (

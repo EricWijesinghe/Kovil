@@ -1,4 +1,4 @@
-import { Badge, Button, Empty, Failed, GlassCard, Loading, Press, Screen, Txt, space } from "@kovil/ui";
+import { Badge, Button, Empty, Failed, GlassCard, Press, Screen, Txt, space, ListSkeleton } from "@kovil/ui";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
@@ -36,7 +36,7 @@ export default function SupportHomeScreen() {
       ))}
       <Button label={t("support.openNew")} onPress={() => router.push("/(shop)/support/new")} />
       <Txt variant="title">{t("support.myTickets")}</Txt>
-      {state.status === "loading" ? <Loading /> : null}
+      {state.status === "loading" ? <ListSkeleton /> : null}
       {state.status === "error" ? (
         <Failed text={t("support.errorGeneric")} retryLabel={t("c.retry")} onRetry={load} />
       ) : null}
