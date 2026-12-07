@@ -54,6 +54,19 @@ Demo data only, no backend or payments. Built from `main` by [`pages-demo.yml`](
 |---|---|---|
 | ![Cart in Korean](docs/screenshots/customer-ko-mobile-cart.png) | ![Console dashboard in English](docs/screenshots/console-en-desktop.png) | ![Website home in English](docs/screenshots/web-en-desktop-home.png) |
 
+### Transition clips
+
+Recorded from the demo builds by [`clips.yml`](.github/workflows/clips.yml). Each GIF links to its MP4 (desktop 1280x800; mobile 390x844 MP4 in the same folder).
+
+| Journey | Desktop |
+|---|---|
+| Product to size chart, drag to dismiss, add to cart | [![Product to size chart, drag to dismiss, add to cart](https://raw.githubusercontent.com/EricWijesinghe/Kovil/clips/docs/clips/customer-shop-sheet-desktop.gif)](https://raw.githubusercontent.com/EricWijesinghe/Kovil/clips/docs/clips/customer-shop-sheet-desktop.mp4) |
+| Tab switching and search with filters | [![Tab switching and search with filters](https://raw.githubusercontent.com/EricWijesinghe/Kovil/clips/docs/clips/customer-tabs-search-desktop.gif)](https://raw.githubusercontent.com/EricWijesinghe/Kovil/clips/docs/clips/customer-tabs-search-desktop.mp4) |
+| Home scroll reveal, product, back | [![Home scroll reveal, product, back](https://raw.githubusercontent.com/EricWijesinghe/Kovil/clips/docs/clips/web-home-scroll-desktop.gif)](https://raw.githubusercontent.com/EricWijesinghe/Kovil/clips/docs/clips/web-home-scroll-desktop.mp4) |
+| Dashboard, review queue, approve with toast | [![Dashboard, review queue, approve with toast](https://raw.githubusercontent.com/EricWijesinghe/Kovil/clips/docs/clips/console-review-approve-desktop.gif)](https://raw.githubusercontent.com/EricWijesinghe/Kovil/clips/docs/clips/console-review-approve-desktop.mp4) |
+
+Mobile MP4s: [customer-shop-sheet](https://raw.githubusercontent.com/EricWijesinghe/Kovil/clips/docs/clips/customer-shop-sheet-mobile.mp4), [customer-tabs-search](https://raw.githubusercontent.com/EricWijesinghe/Kovil/clips/docs/clips/customer-tabs-search-mobile.mp4), [web-home-scroll](https://raw.githubusercontent.com/EricWijesinghe/Kovil/clips/docs/clips/web-home-scroll-mobile.mp4), [console-review-approve](https://raw.githubusercontent.com/EricWijesinghe/Kovil/clips/docs/clips/console-review-approve-mobile.mp4).
+
 ## Documentation
 
 - [`docs/README.md`](docs/README.md): documentation index and deliverable map
