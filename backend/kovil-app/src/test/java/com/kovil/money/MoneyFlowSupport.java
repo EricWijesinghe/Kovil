@@ -15,8 +15,10 @@ import com.kovil.shared.id.Ids;
 import com.kovil.testing.PostgresIntegrationTest;
 import com.nimbusds.jose.jwk.Curve;
 import com.nimbusds.jose.jwk.gen.ECKeyGenerator;
+import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Base64;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
@@ -39,10 +41,10 @@ import org.springframework.test.context.DynamicPropertySource;
 @Import(MoneyFakesConfig.class)
 abstract class MoneyFlowSupport extends PostgresIntegrationTest {
 
-  /** 32-byte test keys, base64. Never used outside tests. */
-  private static final String DATA_KEY = "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=";
+  /** Fresh 32-byte keys per run, base64. Nothing persisted outside the throwaway container. */
+  private static final String DATA_KEY = randomKey();
 
-  private static final String BLIND_KEY = "ZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTA=";
+  private static final String BLIND_KEY = randomKey();
   private static final Duration WAIT = Duration.ofSeconds(60);
 
   /** Carrier polling runs once a minute; a delivery can take a full cycle to appear. */
@@ -73,6 +75,12 @@ abstract class MoneyFlowSupport extends PostgresIntegrationTest {
     // Refund reconciliation sweeps stay out of the test window; the AFTER_COMMIT settle is
     // exercised.
     registry.add("kovil.payment.refund-reconcile-ms", () -> "3600000");
+  }
+
+  private static String randomKey() {
+    byte[] key = new byte[32];
+    new SecureRandom().nextBytes(key);
+    return Base64.getEncoder().encodeToString(key);
   }
 
   private static String signingJwk() {
