@@ -7,8 +7,8 @@ import type {
 } from "./types";
 
 // shortcut: kpis are not in the P1 contract (openapi.yaml v0.2.0); they stay on mock paths until P2+. Orders follow v0.3.0.
-const toMe = (m: AdminMeDto): Me => ({ id: m.id, displayName: m.displayName, role: primaryRole(m.roles), mfaEnrolled: m.mfaEnrolled });
-const toUser = (u: AdminUserDto): AdminUser => ({ id: u.id, displayName: u.displayName, phoneMasked: u.phoneMasked, role: primaryRole(u.roles), status: u.status });
+const toMe = (m: AdminMeDto): Me => ({ id: m.id, displayName: m.displayName, role: primaryRole(m.roles ?? []), mfaEnrolled: m.mfaEnrolled });
+const toUser = (u: AdminUserDto): AdminUser => ({ id: u.id, displayName: u.displayName, phoneMasked: u.phoneMasked, role: primaryRole(u.roles ?? []), status: u.status });
 const toIso = (date: string | undefined): string | undefined => (date ? new Date(date).toISOString() : undefined);
 
 /** Critical keys answer 202 with a ChangeRequest; non-critical answer 200 with a SystemSetting. */

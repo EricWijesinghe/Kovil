@@ -2,7 +2,10 @@ import type { ReactElement } from "react";
 import { createRootRoute, createRoute, createRouter } from "@tanstack/react-router";
 import { QueryClient } from "@tanstack/react-query";
 import { Shell } from "./ui/Shell";
-import { useSession } from "./auth/useSession";
+import { useSessionQuery } from "./auth/useSession";
+import { isConsoleRole } from "./auth/policy";
+import { errorMessage } from "./api/errors";
+import { Failed } from "./ui/primitives";
 import { LoginPage } from "./auth/LoginPage";
 import { Loading } from "./ui/primitives";
 import { t } from "./i18n/useT";
@@ -29,8 +32,18 @@ import { FraudReviewScreen } from "./screens/FraudReview";
 import { OpsBriefScreen } from "./screens/OpsBrief";
 
 function Root() {
-  const me = useSession();
-  if (me === undefined) return <Loading label={t("c.loading")} />;
+  const session = useSessionQuery();
+  if (session.isError) {
+    return (
+      <main className="aurora flex min-h-dvh items-center justify-center p-6">
+        <div className="w-full max-w-sm">
+          <Failed message={errorMessage(session.error)} retryLabel={t("c.retry")} onRetry={() => void session.refetch()} />
+        </div>
+      </main>
+    );
+  }
+  if (session.data === undefined) return <Loading label={t("c.loading")} />;
+  const me = session.data && isConsoleRole(session.data.role) ? session.data : null;
   if (me === null) return <LoginPage />;
   return <Shell me={me} />;
 }

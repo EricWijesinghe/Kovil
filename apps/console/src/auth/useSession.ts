@@ -2,10 +2,11 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "../api/instance";
 import { ApiError } from "../api/client";
 import type { Me } from "../api/types";
+import { isConsoleRole } from "./policy";
 
-/** `undefined` while loading, `null` when signed out, otherwise the staff user. */
-export function useSession(): Me | null | undefined {
-  const q = useQuery({
+/** Raw session query: `data` is the staff user, `null` when signed out, `undefined` while loading. */
+export function useSessionQuery() {
+  return useQuery({
     queryKey: ["me"],
     queryFn: async (): Promise<Me | null> => {
       try {
@@ -18,5 +19,11 @@ export function useSession(): Me | null | undefined {
     retry: false,
     staleTime: 30_000,
   });
-  return q.data;
+}
+
+/** `undefined` while loading, `null` when signed out or not a console role, otherwise the staff user. */
+export function useSession(): Me | null | undefined {
+  const data = useSessionQuery().data;
+  if (data && !isConsoleRole(data.role)) return null;
+  return data;
 }
