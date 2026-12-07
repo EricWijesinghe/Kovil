@@ -25,10 +25,12 @@
     "@kovil/config": "workspace:*",
     "@types/react": "^19.3.3",
     "style-dictionary": "^4.3.0",
+    "@resvg/resvg-js": "2.6.2",
     "vitest": "^3.2.4"
   },
   "peerDependencies": {
     "react": ">=19.0.0",
+    "react-native-svg": ">=15.16.0",
     "react-native": ">=0.88.0"
   }
 }
