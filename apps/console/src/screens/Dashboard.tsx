@@ -15,9 +15,9 @@ function Dashboard() {
   if (q.isError) return <Failed message={errorMessage(q.error)} retryLabel={t("c.retry")} onRetry={() => void q.refetch()} />;
   const tiles = [
     { label: t("o.pendingProducts"), value: q.data.pendingProducts },
-    { label: t("o.liveProducts"), value: q.data.liveProducts },
-    { label: t("o.pendingSellers"), value: q.data.pendingSellers },
-    { label: t("o.totalUsers"), value: q.data.activeUsers },
+    { label: t("o.liveProducts"), value: q.data.liveProducts, valueClass: "text-success" },
+    { label: t("o.pendingSellers"), value: q.data.pendingSellers, valueClass: "text-trust-text" },
+    { label: t("o.totalUsers"), value: q.data.activeUsers, valueClass: "text-success" },
   ];
   return (
     <>
@@ -27,7 +27,7 @@ function Dashboard() {
         {tiles.map((tile) => (
           <Panel key={tile.label} className="flex flex-col gap-4 p-5">
             <p className="text-sm font-medium text-white/[0.74]">{tile.label}</p>
-            <p className="text-4xl font-semibold tabular-nums tracking-tight">{tile.value.toLocaleString()}</p>
+            <p className={`text-4xl font-semibold tabular-nums tracking-tight ${tile.valueClass ?? ""}`}>{tile.value.toLocaleString()}</p>
           </Panel>
         ))}
       </div>
