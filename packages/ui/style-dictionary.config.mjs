@@ -1,7 +1,10 @@
 // Builds dist/tokens.css (web CSS vars), dist/tokens.js and dist/tokens.d.ts (RN theme) from tokens.json (ADR-030).
 // packages/ui/src/tokens.ts re-exports dist, so no hand-mirrored copy exists; scripts/check-tokens.mjs gates drift.
+import { readFileSync } from "node:fs";
 import StyleDictionary from "style-dictionary";
-import { themeDts, themeJs } from "./scripts/rn-theme.mjs";
+import { flattenDtcg, themeDts, themeJs } from "./scripts/rn-theme.mjs";
+
+const rnDictionary = flattenDtcg(JSON.parse(readFileSync(new URL("./tokens.json", import.meta.url), "utf8")));
 
 const sd = new StyleDictionary({
   source: ["tokens.json"],
@@ -25,7 +28,7 @@ const sd = new StyleDictionary({
 });
 
 // Style Dictionary v4 resolves `format` by registered name; inline functions are rejected.
-sd.registerFormat({ name: "kovil/rn-theme-js", format: ({ dictionary }) => themeJs(dictionary) });
-sd.registerFormat({ name: "kovil/rn-theme-dts", format: ({ dictionary }) => themeDts(dictionary) });
+sd.registerFormat({ name: "kovil/rn-theme-js", format: () => themeJs(rnDictionary) });
+sd.registerFormat({ name: "kovil/rn-theme-dts", format: () => themeDts(rnDictionary) });
 
 await sd.buildAllPlatforms();

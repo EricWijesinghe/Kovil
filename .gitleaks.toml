@@ -14,4 +14,6 @@ paths = [
 regexes = [
   '''REPLACE_ME''',
   '''<redacted>''',
+  # Kakao AlimTalk template codes (public identifiers, not credentials); tests use KA01TP-* fixtures.
+  '''KA01TP-[\w-]+''',
 ]

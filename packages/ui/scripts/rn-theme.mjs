@@ -1,6 +1,30 @@
 // Shapes Style Dictionary tokens into the RN theme the components import (ADR-030).
 // Arrays (aurora, blobs, gradient stops) are rebuilt from named tokens so tokens.json stays flat.
 
+/**
+ * Flattens the DTCG source to {path, value} with `{a.b}` references resolved. The RN theme reads the
+ * source rather than Style Dictionary's js-transformed tokens, which came out undefined for colors.
+ */
+export function flattenDtcg(source) {
+  const flat = [];
+  (function walk(node, path) {
+    if (node && typeof node === "object" && "$value" in node) {
+      flat.push({ path, value: node.$value });
+      return;
+    }
+    for (const [key, child] of Object.entries(node)) if (!key.startsWith("$")) walk(child, [...path, key]);
+  })(source, []);
+  const byPath = new Map(flat.map((t) => [t.path.join("."), t]));
+  const resolve = (value, depth = 0) => {
+    const ref = typeof value === "string" ? /^\{([^}]+)\}$/.exec(value) : null;
+    if (!ref) return value;
+    const target = byPath.get(ref[1]);
+    if (!target || depth > 8) throw new Error(`unresolved token reference ${value}`);
+    return resolve(target.value, depth + 1);
+  };
+  return { allTokens: flat.map((t) => ({ path: t.path, value: resolve(t.value) })) };
+}
+
 function tree(dictionary) {
   const out = {};
   for (const token of dictionary.allTokens) {
