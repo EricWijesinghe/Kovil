@@ -8,7 +8,9 @@ import { budgetProblems, initialScripts, sumSizes } from "./web-bundle-budget.mj
 // __common ~1.4MB + entry ~1.1MB + metro runtime (sizes as Expo prints them, rounded to 0.1MB), rounded up,
 // plus 10%. The seller UI ships in the shared chunk by design (ADR-012 rev): raise the budget only with
 // a perf reason, and move seller code behind a split (tracked in the perf issue) to lower it.
-const BUDGET_BYTES = 3_000_000;
+// 2026-12-08: +react-native-svg +react-native-gesture-handler for glass icons / LiquidTabBar (owner-requested
+// interaction quality); reduce via #170 seller split + icon tree-shaking.
+const BUDGET_BYTES = 3_200_000;
 
 const app = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(app, "dist");
