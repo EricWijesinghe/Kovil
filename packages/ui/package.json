@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "build": "node style-dictionary.config.mjs",
     "check:tokens": "node scripts/check-tokens.mjs && node scripts/check-colour-literals.mjs",
-    "test": "node --test \"test/*.test.mjs\" && vitest run"
+    "test": "node --test \"test/*.test.mjs\" && vitest run",
+    "render:icons": "node scripts/render-icons.mjs"
   },
   "dependencies": {
     "@expo/vector-icons": "15.1.1",

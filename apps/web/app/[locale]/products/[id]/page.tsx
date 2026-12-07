@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Image from "next/image";
 import { getProduct, inStock } from "@/lib/api";
 import { getReviewSummary } from "@/lib/reviews";
 import { localeOrNotFound } from "@/lib/route";
@@ -11,6 +10,7 @@ import { breadcrumbLd, productLd } from "@/lib/jsonld";
 import { formatKrw } from "@/lib/price";
 import { SITE_URL } from "@/lib/site";
 import { JsonLd } from "@/components/JsonLd";
+import { ProductGallery } from "@/components/ProductGallery";
 import { SizeChart } from "@/components/SizeChart";
 import { ReviewSummary } from "@/components/ReviewSummary";
 
@@ -52,11 +52,7 @@ export default async function ProductPage({ params }: Props) {
     <article className="k-detail">
       <JsonLd data={productLd(product, url, reviews ?? undefined)} />
       <JsonLd data={breadcrumbLd(crumbs)} />
-      {image ? (
-        <figure className="k-glass k-gallery">
-          <Image src={image} alt={product.title} width={960} height={1200} sizes="(max-width: 860px) 100vw, 560px" priority />
-        </figure>
-      ) : null}
+      {image ? <ProductGallery images={product.images} alt={product.title} thumbLabel={t(locale, "w.product.gallery")} /> : null}
       <div className="k-detail-info">
         <span className="k-card-brand">{product.brand}</span>
         <h1>{product.title}</h1>

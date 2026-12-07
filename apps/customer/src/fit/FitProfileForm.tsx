@@ -1,6 +1,6 @@
-import { Button, Chip, Field, Glass, Loading, Txt, color, space } from "@kovil/ui";
+import { Button, Chip, Field, Glass, Loading, Press, Txt, color, space } from "@kovil/ui";
 import { useEffect, useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { useT } from "../i18n";
 import { deleteFitProfile, getFitProfile, saveFitProfile, type BodyShape } from "./fitApi";
 import { BODY_SHAPES, fromFitProfile, toFitRequest, validateFitForm, type FitFormErrors, type FitFormInput } from "./fitProfile";
@@ -53,16 +53,17 @@ export function FitProfileForm({ token }: { token: string }) {
   return (
     <View style={{ gap: space.lg }}>
       <Glass style={{ padding: space.lg, gap: space.md }}>
-        <Pressable
+        <Press
           accessibilityRole="switch"
           accessibilityState={{ checked: form.bodyOptIn }}
           accessibilityLabel={t("fit.optIn.label")}
           onPress={() => patch({ bodyOptIn: !form.bodyOptIn })}
+          highlight={false}
           style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}
         >
           <Txt variant="body">{t("fit.optIn.label")}</Txt>
           <Txt variant="body" dim>{form.bodyOptIn ? t("fit.optIn.on") : t("fit.optIn.off")}</Txt>
-        </Pressable>
+        </Press>
         <Txt variant="caption" dim>{t("fit.optIn.help")}</Txt>
         {form.bodyOptIn ? (
           <View style={{ gap: space.md }}>

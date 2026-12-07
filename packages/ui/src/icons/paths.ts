@@ -63,7 +63,7 @@ export const ICON_PATHS: Readonly<Record<IconName, IconGeometry>> = {
   ticket: { fillable: true, d: ["M3 7.5A1.5 1.5 0 0 1 4.5 6h15A1.5 1.5 0 0 1 21 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 16.5V14a2 2 0 0 0 0-4z", "M14 6v12"] },
   wallet: { fillable: true, d: ["M4 7.5A1.5 1.5 0 0 1 5.5 6H18v3", "M3.5 9.5h17v10h-15a2 2 0 0 1-2-2z", "M16 14.5h2"] },
   "tops": { fillable: true, d: ["M8.5 3.5 4 6l-2 4 3 1.5V20h14v-8.5L22 10l-2-4-4.5-2.5a3.5 3.5 0 0 1-7 0z"] },
-  "bottoms": { fillable: true, d: ["M5 3.5h14l.5 17H13.5L12 12l-1.5 8.5H5z"] },
+  "bottoms": { fillable: true, d: ["M5 3.5h14l.5 17h-6L12 11l-1.5 9.5h-6z", "M5 6.5h14"] },
   "outer": { fillable: true, d: ["M8 3.5 3.5 6v14h5V11h7v9h5V6L16 3.5a4 4 0 0 1-8 0z"] },
   "dress": { fillable: true, d: ["M9.5 3.5h5l.8 4.2L19 20.5H5L8.7 7.7z"] },
   "shoes": { fillable: true, d: ["M2.5 16.5V9.5h4.5l3 3.5 4-3 5.5 3.5v3.5z", "M2.5 18.5h19"] },

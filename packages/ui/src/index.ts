@@ -10,7 +10,7 @@ export { glassFill, solidFill, materialFor, type GlassMaterial } from "./glassMa
 export { useReduceTransparency } from "./a11y";
 export { Aurora } from "./Aurora";
 export { Skeleton } from "./Skeleton";
-export { useLargeTitleStyle } from "./LargeTitle";
+export { LargeTitle, useLargeTitleStyle, useScrollOffset } from "./LargeTitle";
 export { Glass, type GlassProps } from "./Glass";
 export { GlassCard } from "./GlassCard";
 export { GlassSheet } from "./GlassSheet";

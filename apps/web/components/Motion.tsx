@@ -29,6 +29,10 @@ export function Motion() {
   return null;
 }
 
+/**
+ * Only below-the-fold sections are armed (hidden until they enter). Anything else, including sections that
+ * never get observed, stays visible, so content is never stuck hidden.
+ */
 function attachReveal(): () => void {
   const observer = new IntersectionObserver(
     (entries) => {
@@ -40,8 +44,29 @@ function attachReveal(): () => void {
     },
     { rootMargin: REVEAL_ROOT_MARGIN, threshold: REVEAL_THRESHOLD },
   );
-  document.querySelectorAll("[data-reveal]:not(.is-in)").forEach((el) => observer.observe(el));
-  return () => observer.disconnect();
+  const arm = (el: Element) => {
+    if (!(el instanceof HTMLElement) || el.classList.contains("is-in")) return;
+    if (el.getBoundingClientRect().top < window.innerHeight) return;
+    el.classList.add("is-armed");
+    observer.observe(el);
+  };
+  const scan = (root: ParentNode) => root.querySelectorAll("[data-reveal]:not(.is-in)").forEach(arm);
+  scan(document);
+  // Sections rendered after mount (client-side data) are armed as they arrive.
+  const mutations = new MutationObserver((records) => {
+    for (const record of records) {
+      record.addedNodes.forEach((node) => {
+        if (!(node instanceof HTMLElement)) return;
+        if (node.matches("[data-reveal]:not(.is-in)")) arm(node);
+        scan(node);
+      });
+    }
+  });
+  mutations.observe(document.body, { childList: true, subtree: true });
+  return () => {
+    mutations.disconnect();
+    observer.disconnect();
+  };
 }
 
 function attachScroll(): () => void {

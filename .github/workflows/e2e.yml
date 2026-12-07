@@ -37,8 +37,10 @@ jobs:
         with: { node-version-file: .node-version, cache: pnpm }
       - if: steps.lock.outputs.present == 'true'
         run: pnpm install --frozen-lockfile
+        timeout-minutes: 10
       - if: steps.lock.outputs.present == 'true'
         run: pnpm --filter @kovil/console --filter @kovil/web build
+        timeout-minutes: 15
         env: { KOVIL_WELL_KNOWN_SKIP: "1" }
       - if: steps.lock.outputs.present == 'true'
         run: pnpm --filter @kovil/e2e install-browsers
@@ -83,12 +85,20 @@ jobs:
       - id: deps
         if: steps.lock.outputs.present == 'true'
         continue-on-error: true
+        timeout-minutes: 10
         run: pnpm install --frozen-lockfile
       - id: ui-build
         if: steps.deps.outcome == 'success'
         continue-on-error: true
+        timeout-minutes: 5
         name: Build shared UI tokens
         run: pnpm --filter @kovil/ui build
+      - id: icons
+        if: steps.ui-build.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 5
+        name: Render icon PNGs (build output, not committed)
+        run: pnpm --filter @kovil/ui render:icons
       # Each app builds, serves and captures on its own: one failed build never skips another app's shots.
       - id: build-console
         if: steps.deps.outcome == 'success'
@@ -106,7 +116,9 @@ jobs:
         if: steps.ui-build.outcome == 'success'
         continue-on-error: true
         name: Customer demo web export (mock data, no API)
-        env: { EXPO_PUBLIC_DEMO: "1" }
+        # Hung on hosted runners in earlier runs; CI=1 keeps Expo non-interactive and the cap fails fast.
+        timeout-minutes: 15
+        env: { CI: "1", EXPO_NO_TELEMETRY: "1", EXPO_PUBLIC_DEMO: "1" }
         run: pnpm --filter @kovil/customer exec expo export --platform web --output-dir dist --clear
       - id: browsers
         if: steps.deps.outcome == 'success'
@@ -138,6 +150,7 @@ jobs:
         if: steps.browsers.outcome == 'success' && (steps.serve-console.outcome == 'success' || steps.serve-web.outcome == 'success')
         continue-on-error: true
         name: Capture console and web screenshots and axe
+        timeout-minutes: 10
         env:
           CI: "true"
           VISUAL_QA: "1"
@@ -149,6 +162,7 @@ jobs:
         if: steps.serve-customer.outcome == 'success'
         continue-on-error: true
         name: Capture customer screenshots
+        timeout-minutes: 10
         env:
           CI: "true"
           VISUAL_QA: "1"

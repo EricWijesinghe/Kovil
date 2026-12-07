@@ -1,4 +1,4 @@
-import { Chip, Screen, Txt, space } from "@kovil/ui";
+import { Chip, LargeTitle, Screen, space, useScrollOffset } from "@kovil/ui";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
@@ -16,10 +16,11 @@ export default function BrowseScreen() {
   const params = useLocalSearchParams<{ category?: string }>();
   const [category, setCategory] = useState<string | undefined>(params.category);
   const feed = useFeed(locale);
+  const { scrollY, onScroll } = useScrollOffset();
   // shortcut: summaries carry no category, so the chip filter is not applied; server filter needs contract categoryId (UUID) from /v1/categories
   const header = (
     <View style={styles.header}>
-      <Txt variant="title">{t("shop.browse")}</Txt>
+      <LargeTitle scrollY={scrollY}>{t("shop.browse")}</LargeTitle>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
         <Chip label={t("shop.all")} selected={!category} onPress={() => setCategory(undefined)} />
         {CATEGORIES.map((c) => (
@@ -30,7 +31,7 @@ export default function BrowseScreen() {
   );
   return (
     <Screen scroll={false}>
-      <DiscoveryList header={header} feed={feed} onOpen={openProduct} />
+      <DiscoveryList header={header} feed={feed} onOpen={openProduct} onScroll={onScroll} />
     </Screen>
   );
 }
