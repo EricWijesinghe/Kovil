@@ -4,6 +4,11 @@ import type { ExpoConfig } from "expo/config";
 const LINK_DOMAIN = process.env.KOVIL_LINK_DOMAIN ?? "";
 const BUNDLE_ID = "com.kovil.app";
 
+// Demo fixtures (EXPO_PUBLIC_DEMO=1) must never reach a store build: fail the config load instead.
+if (process.env.EXPO_PUBLIC_DEMO === "1" && (process.env.EAS_BUILD_PROFILE === "production" || process.env.KOVIL_RELEASE === "1")) {
+  throw new Error("EXPO_PUBLIC_DEMO=1 is not allowed in release builds");
+}
+
 const config: ExpoConfig = {
   name: "KOVIL",
   slug: "kovil",

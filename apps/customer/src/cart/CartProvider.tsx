@@ -1,9 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { getCart, removeCartItem, setCartQty } from "../api/commerce";
 import type { Cart, CartSeller } from "../api/commerceTypes";
-import { USE_MOCK } from "../api/config";
+import { DEMO, USE_MOCK } from "../api/config";
 import { useSession } from "../session/SessionProvider";
 import { addLine, cartCount, cartTotal, setQty, type CartLine } from "./math";
+import { demoCartLines } from "../mock/demo";
 import { toCartLines } from "./serverCart";
 
 type AddItem = Parameters<typeof addLine>[1];
@@ -26,7 +27,7 @@ const CartCtx = createContext<CartApi | null>(null);
 /** Signed-in cart lives on the server (ADR-004 cart, §9.3); guests keep a local cart until the account is needed. */
 export function CartProvider({ children }: { children: ReactNode }) {
   const { token } = useSession();
-  const [lines, setLines] = useState<CartLine[]>([]);
+  const [lines, setLines] = useState<CartLine[]>(() => (DEMO ? demoCartLines() : []));
   const [sellers, setSellers] = useState<CartSeller[]>([]);
   const [failed, setFailed] = useState(false);
   const remote = token !== undefined && !USE_MOCK;
