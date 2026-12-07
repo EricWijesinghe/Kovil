@@ -89,7 +89,7 @@ jobs:
       - if: steps.lock.outputs.present == 'true'
         run: pnpm install --frozen-lockfile
       - if: steps.lock.outputs.present == 'true'
-        run: pnpm turbo run lint typecheck test
+        run: pnpm turbo run lint typecheck test --continue
 
   terraform:
     needs: changes
