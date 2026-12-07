@@ -72,14 +72,13 @@ test.describe("sandboxed partner HTML escape", () => {
   test("negative control: same payload WITH allow-scripts does execute (harness is not vacuous)", async ({ page }) => {
     // about:blank: the web host CSP would block the control's inline script and hide the harness state.
     // Writing a property on a cross-origin parent throws for an opaque-origin frame, so the control
-    // signals through postMessage (allowed cross-origin) and the host records it.
+    // signals through postMessage. The listener lives in the same document as the frame: setContent
+    // calls document.open(), which would erase a listener installed beforehand.
     await page.goto("about:blank");
-    await page.evaluate(() =>
-      window.addEventListener("message", (e: MessageEvent) => {
-        if (e.data && e.data.pwned === 1) (window as unknown as { __pwned?: number }).__pwned = 1;
-      }),
+    await page.setContent(
+      `<script>window.addEventListener("message", (e) => { if (e.data && e.data.pwned === 1) window.__pwned = 1; });</script>` +
+        frameHtml("allow-scripts", "<script>parent.postMessage({ pwned: 1 }, '*');</script>"),
     );
-    await page.setContent(frameHtml("allow-scripts", "<script>parent.postMessage({ pwned: 1 }, '*');</script>"));
     await expect.poll(async () => (await hostState(page)).pwned, { timeout: 5000 }).toBe(1);
   });
 });

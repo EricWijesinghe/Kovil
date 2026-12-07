@@ -7,6 +7,8 @@ const BLOCKING = new Set(["critical", "serious"]);
 
 for (const path of PAGES) {
   test(`axe: no critical/serious violations on ${path}`, async ({ page }) => {
+    // Reduced motion freezes the hero entrance fade, so axe samples final colours, not a mid-fade blend.
+    await page.emulateMedia({ reducedMotion: "reduce" });
     const response = await page.goto(path);
     expect(response?.status()).toBeLessThan(500);
     const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();

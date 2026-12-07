@@ -5,6 +5,7 @@ describe("demo transport", () => {
   beforeEach(() => sessionStorage.clear());
 
   it("answers 401 without a demo role so the login screen renders", async () => {
+    sessionStorage.setItem("kovil-demo-signed-out", "1");
     const res = await createDemoFetch()("https://api.example.test/v1/admin/me");
     expect(res.status).toBe(401);
   });
@@ -17,6 +18,7 @@ describe("demo transport", () => {
 
   it("ignores roles that are not console roles", () => {
     sessionStorage.setItem("kovil-demo-role", "CUSTOMER");
+    sessionStorage.setItem("kovil-demo-signed-out", "1");
     expect(demoRole()).toBeNull();
   });
 
