@@ -29,7 +29,7 @@ export interface ListingDraft {
 }
 
 export interface ListingAssistPanelProps {
-  token: string;
+  token: string | undefined;
   request: ListingDraftRequest;
   /** Seller accepts a locale's copy; the wizard decides what to prefill. Seller edits before submit. */
   onApply: (draft: ListingDraft, text: LocalizedText) => void;

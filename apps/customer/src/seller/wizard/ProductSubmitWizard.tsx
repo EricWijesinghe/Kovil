@@ -79,7 +79,7 @@ export function ProductSubmitWizard() {
   );
 }
 
-function StepBody({ step, draft, set, categories, token }: { step: ProductStep; draft: ProductWizardDraft; set: DraftSetter; categories: Category[]; token: string }) {
+function StepBody({ step, draft, set, categories, token }: { step: ProductStep; draft: ProductWizardDraft; set: DraftSetter; categories: Category[]; token: string | undefined }) {
   switch (step) {
     case "photos": return <PhotosStep draft={draft} set={set} />;
     case "basics": return (
