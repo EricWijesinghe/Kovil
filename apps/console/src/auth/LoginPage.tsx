@@ -51,9 +51,12 @@ export function LoginPage() {
   return (
     <main className="aurora flex min-h-dvh items-center justify-center p-6">
       <div className="w-full max-w-sm">
-        <h1 className="mb-2 text-2xl font-bold">KOVIL</h1>
+        <div className="mb-6 flex items-center gap-3">
+          <span aria-hidden="true" className="grid size-10 place-items-center rounded-2xl bg-saffron text-base font-bold text-ink">K</span>
+          <h1 className="text-xl font-semibold tracking-tight">KOVIL</h1>
+        </div>
         <Panel strong>
-          <h2 className="mb-4 text-lg font-semibold">{t("cn.signIn")}</h2>
+          <h2 className="mb-5 text-lg font-semibold">{t("cn.signIn")}</h2>
           {step.kind === "email" ? (
             <form onSubmit={submitEmail} className="flex flex-col gap-4">
               <Field label={t("cn.email")} type="email" autoComplete="username" required placeholder={t("cn.emailPlaceholder")}

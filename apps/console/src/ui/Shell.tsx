@@ -4,7 +4,7 @@ import { atLeast, SCREEN_MIN_ROLE, type Role, type ScreenKey } from "../auth/pol
 import { api } from "../api/instance";
 import type { Me } from "../api/types";
 import { t } from "../i18n/useT";
-import { Button } from "./primitives";
+import { Badge, Button } from "./primitives";
 
 const NAV = [
   { key: "dashboard", to: "/", label: "o.dashboard" },
@@ -43,22 +43,32 @@ export function Shell({ me }: { me: Me }) {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-50 glass p-2">
         {t("cn.skip")}
       </a>
-      <aside className="glass m-3 flex flex-col gap-2 p-3 md:w-56 md:shrink-0">
-        <nav aria-label={t("cn.nav")} className="flex flex-col gap-1">
+      <aside className="glass m-3 flex flex-col gap-3 p-3 md:sticky md:top-3 md:h-[calc(100dvh-1.5rem)] md:w-60 md:shrink-0">
+        <div className="flex items-center gap-2.5 px-2 pt-1">
+          <span aria-hidden="true" className="grid size-8 place-items-center rounded-xl bg-saffron text-sm font-bold text-ink">K</span>
+          <span className="text-base font-semibold tracking-tight">KOVIL</span>
+          {__DEMO__ ? <Badge label="Demo" tone="saffron" /> : null}
+        </div>
+        <nav aria-label={t("cn.nav")} className="-mx-1 flex gap-1 overflow-x-auto px-1 md:mx-0 md:flex-1 md:flex-col md:overflow-y-auto md:px-0">
           {visibleNav(me.role).map((n) => (
-            <Link key={n.key} to={n.to} className="min-h-11 rounded-xl px-3 py-2 text-start text-white/90 hover:bg-white/10"
-              activeProps={{ className: "bg-white/15 text-saffron" }} activeOptions={{ exact: n.to === "/" }}>
+            <Link key={n.key} to={n.to} className="flex min-h-11 shrink-0 items-center rounded-xl px-3 text-sm text-white/90 transition-colors hover:bg-white/10"
+              activeProps={{ className: "bg-white/15 font-semibold text-saffron" }} activeOptions={{ exact: n.to === "/" }}>
               {t(n.label)}
             </Link>
           ))}
         </nav>
-        <div className="mt-auto flex items-center justify-between gap-2 pt-3 text-sm text-white/[0.74]">
-          <span>{me.displayName} · {me.role}{__DEMO__ ? " · demo data" : ""}</span>
-          <Button variant="ghost" onClick={() => void signOut()}>{t("cn.signOut")}</Button>
+        <div className="flex items-center justify-between gap-2 border-t border-white/10 pt-3">
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium">{me.displayName}</p>
+            <p className="text-xs text-white/[0.74]">{me.role}</p>
+          </div>
+          <Button variant="ghost" className="min-h-9 px-3 text-sm" onClick={() => void signOut()}>{t("cn.signOut")}</Button>
         </div>
       </aside>
-      <main id="main" className="min-w-0 flex-1 p-4 md:p-8">
-        <Outlet />
+      <main id="main" className="min-w-0 flex-1 px-4 pb-10 pt-2 md:px-10 md:py-8">
+        <div className="mx-auto max-w-6xl">
+          <Outlet />
+        </div>
       </main>
     </div>
   );

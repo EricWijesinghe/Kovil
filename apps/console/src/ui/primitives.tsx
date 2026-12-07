@@ -58,8 +58,8 @@ export function TextArea({ label, ...rest }: { label: string } & TextareaHTMLAtt
 
 export function PageTitle({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
   return (
-    <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
-      <h1 className="text-2xl font-bold tracking-tight">{children}</h1>
+    <header className="mb-8 flex flex-wrap items-end justify-between gap-3">
+      <h1 className="text-[28px] font-semibold leading-tight tracking-tight">{children}</h1>
       {aside}
     </header>
   );
