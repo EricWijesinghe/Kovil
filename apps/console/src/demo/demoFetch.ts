@@ -1,16 +1,8 @@
-import { isConsoleRole, type Role } from "../auth/policy";
+import type { Role } from "../auth/policy";
 import * as F from "./fixtures";
+import { clearDemoRole, demoRole } from "./session";
 
 // Demo transport: answers console API calls from fixtures. Only compiled into VITE_DEMO builds (see transport.ts).
-const SESSION_KEY = "kovil-demo-role";
-
-/** `?demo=ADMIN` starts a demo session; it persists in sessionStorage across in-app navigation. */
-export function demoRole(): Role | null {
-  const fromUrl = new URLSearchParams(window.location.search).get("demo");
-  if (fromUrl !== null && isConsoleRole(fromUrl as Role)) sessionStorage.setItem(SESSION_KEY, fromUrl);
-  const stored = sessionStorage.getItem(SESSION_KEY);
-  return stored !== null && isConsoleRole(stored as Role) ? (stored as Role) : null;
-}
 
 type Result = { status: number; body?: unknown };
 /** `captured` is the first path group of the matching route (an id), or "". */
@@ -71,7 +63,7 @@ const json = (result: Result): Response =>
 export function createDemoFetch(): typeof fetch {
   return async (input) => {
     const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url, window.location.origin);
-    if (url.pathname === "/v1/admin/auth/logout") sessionStorage.removeItem(SESSION_KEY);
+    if (url.pathname === "/v1/admin/auth/logout") clearDemoRole();
     const role = demoRole();
     if (role === null) return json(denied);
     return json(dispatch(url.pathname, role));

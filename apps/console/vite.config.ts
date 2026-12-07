@@ -10,9 +10,10 @@ export default defineConfig(({ mode, command }) => {
   if (demo && command === "build" && mode === "production") {
     throw new Error("VITE_DEMO=1 is not allowed in production builds; use `vite build --mode demo`.");
   }
+  // Demo Pages build serves under /Kovil/console/ (KOVIL_DEMO_BASE); unset keeps the root base.
+  const base = process.env.KOVIL_DEMO_BASE ?? "/";
   return {
-    // Demo Pages build serves under /Kovil/console/ (KOVIL_DEMO_BASE); unset keeps the root base.
-    base: process.env.KOVIL_DEMO_BASE ?? "/",
+    base,
     define: { __DEMO__: JSON.stringify(demo) },
     plugins: [
       react(),
@@ -23,13 +24,15 @@ export default defineConfig(({ mode, command }) => {
         manifest: {
           name: "KOVIL Console",
           short_name: "KOVIL",
-          start_url: "/",
+          // Relative to base so the installed app and icon resolve under /Kovil/console/ too.
+          start_url: base,
+          scope: base,
           display: "standalone",
           background_color: "#07061A",
           theme_color: "#07061A",
-          icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any maskable" }],
+          icons: [{ src: `${base}icon.svg`, sizes: "any", type: "image/svg+xml", purpose: "any maskable" }],
         },
-        workbox: { navigateFallback: "/index.html", globPatterns: ["**/*.{js,css,html,svg}"] },
+        workbox: { navigateFallback: "index.html", globPatterns: ["**/*.{js,css,html,svg}"] },
       }),
     ],
     test: {

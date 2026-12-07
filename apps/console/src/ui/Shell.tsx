@@ -5,6 +5,7 @@ import { api } from "../api/instance";
 import type { Me } from "../api/types";
 import { t } from "../i18n/useT";
 import { Badge, Button } from "./primitives";
+import { DemoRoleSwitch } from "../demo/RoleSwitch";
 
 const NAV = [
   { key: "dashboard", to: "/", label: "o.dashboard" },
@@ -51,6 +52,7 @@ export function Shell({ me }: { me: Me }) {
           <span className="text-base font-semibold tracking-tight">KOVIL</span>
           {__DEMO__ ? <Badge label="Demo" tone="saffron" /> : null}
         </div>
+        {__DEMO__ ? <DemoRoleSwitch current={me.role} /> : null}
         <nav aria-label={t("cn.nav")} className="-mx-1 flex gap-1 overflow-x-auto px-1 md:mx-0 md:flex-1 md:flex-col md:overflow-y-auto md:px-0">
           {visibleNav(me.role).map((n) => (
             <Link key={n.key} to={n.to} className="flex min-h-11 shrink-0 items-center rounded-xl px-3 text-sm text-white/90 transition-colors hover:bg-white/10"
