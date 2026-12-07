@@ -8,8 +8,27 @@ Study basis: pattern study of a sibling product's control panel (patterns only, 
 - ADR-019: critical settings writable only by DEVELOPER, each change is a `change_request` with 24 h cooldown, audit alert.
 - ADR-028: feature flags via OpenFeature, `feature_flag` table, 30 s cache, fields `key, enabled, rollout_pct, audience, critical`.
 - Backend `com.kovil.system`: `Setting`, `SettingsService`, `SettingsRepository`, `CriticalGuard`, `ChangeRequestService`, `FeatureFlagService`, `FlagEvaluator`, `DbFeatureProvider`, controllers `SettingsController`, `ChangeRequestController`, `FeatureFlagController`.
-- Migrations present up to `V76__notify_attempt.sql`. Next free number is V81. (Task text said V74.. but V74-V76 are taken in this worktree.)
+- Migrations: `V81__control_center_settings.sql` (settings history, schedules), `V82__feature_check.sql`, `V83__dashboard_layout.sql` (per-user widget order). Main's highest is V80.
 - Gaps vs target: no typed spec registry, no group save, no history or rollback, no schedule, no diff preview, no live push, no settings search, no per-role dashboard.
+
+## Implementation status (2026-12-08)
+
+- s1 registry core, s3 console framework, s5 live propagation, s6 ops, s7 capabilities: done.
+- s2 setting definitions: every §2 category except `dev` has registry rows (`dev` is action endpoints, not settings). Built: the fixed keys of §2.1-2.19 except the exceptions listed below. Consumers wired: `shipping.free_threshold_krw` drives catalog free-shipping filter (`CatalogQueryService.freeShipMin`, read per request). Ops kill switches (`checkout.enabled`, `ads.enabled`, `ai.enabled`, `app.min_version.*`, `app.force_update_mode`) now exist in the registry because `OpsKeys` already referenced them.
+- s4 console: schema-driven category screens (`/settings/:group`), theme preview with WCAG gate, settings index with Ctrl+K and `?key=` deep links, system health (`GET /v1/admin/system/health`, only `db` probed, the rest report UNMEASURED), dashboard widget customisation (`GET/PUT /v1/me/dashboard/layout`).
+- s5: `SettingWriter.write` (every stored-value write: save, group save, rollback, schedule apply) and `FeatureFlagService.save` bump the epoch in their transaction. `GET /v1/config/public` and `/v1/config/stream` are permitted anonymously at the filter chain (the controllers still check audience).
+- s6 and s7: capability cells are now derived from the registry (`CapabilityCells`, served from `CapabilityController`), with dashboard widgets as `dashboard.widget.*` keys.
+
+Not built (open):
+- Pattern families: `notify.template.<id>`, `ai.features.<name>`, `fraud.rule.<id>.enabled|weight`, `app.update_message.<locale>`, `app.latest_version.<platform>` beyond the three web/mobile platforms listed, per-seller `seller.<id>.<key>` overrides.
+- `checkout.deposit_percent` is meant to require `deposit_mode=percent`; `requires` is boolean-only, so it is not enforced.
+- `notify.quiet_start/_end` are kept as legacy TEXT (`21:00`, read by `LiveAudience`); spec says INT 0-23.
+- Legacy keys without spec rows are kept because live code reads them: `payments.enabled`, `sms.enabled`, `shipping.feeKrw`, `shipping.freeOverKrw` (duplicates of `shipping.base_fee_krw` / `free_threshold_krw`).
+- `ai.monthly_budget_krw` is not yet read by the AI gateway, which still uses the token budget property.
+- Integration status/test actions and `dev.*` actions are endpoints, not registry rows.
+- `packages/api/openapi.yaml` and `schema.ts` are not updated for the new admin endpoints (regeneration needs an npm install).
+- Health checks other than `db` are not measured.
+- Locale keys `cc.key.*`/`cc.help.*` for the ~120 new settings are not yet written; labels fall back to the raw key.
 
 ## 1. Core model
 
@@ -56,7 +75,7 @@ Null write = reset to env seed or default (server owns the default).
 
 1. Role: ADMIN edits non-critical; DEVELOPER edits all. Enforced on server, UI mirrors via capabilities endpoint.
 2. Critical: `change_request` + 24 h cooldown (ADR-019). Rotation of compromised secret bypasses cooldown only with DEVELOPER step-up.
-3. Step-up: fresh re-auth (password or passkey, 5 min window) for critical writes and dangerous-direction changes. Server answers `403 stepup_required`; client prompts once, retries once. Non-privileged actor gets `403 forbidden` and is never prompted.
+3. Step-up: fresh re-auth (password or passkey, 5 min window) for critical writes and dangerous-direction changes. Server answers `412 STEP_UP_REQUIRED` (the existing contract, `CriticalGuard.requireStepUp`); client prompts once, retries once with `X-Step-Up-Token`. Non-privileged actor gets `403 AUTH_FORBIDDEN` and is never prompted.
 4. Lockout guard: auth-factor minimums cannot be raised above what the DEVELOPER holds on the current host.
 5. Capability matrix: `GET /v1/me/capabilities` returns per-key `{read, write, step_up, change_request}` so the UI hides what the caller cannot do.
 
