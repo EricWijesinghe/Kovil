@@ -4,6 +4,7 @@ import com.kovil.payment.api.GatewayPayment;
 import com.kovil.payment.api.PaymentGateway;
 import com.kovil.payment.api.PaymentGatewayUnavailableException;
 import com.kovil.payment.api.PaymentRejectedException;
+import com.kovil.payment.api.RefundAccount;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
@@ -95,9 +96,25 @@ class TossPaymentGateway implements PaymentGateway {
   @Override
   public GatewayPayment cancel(
       String paymentKey, String reason, long amountKrw, UUID idempotencyKey) {
+    return cancel(paymentKey, reason, amountKrw, idempotencyKey, null);
+  }
+
+  @Override
+  public GatewayPayment cancel(
+      String paymentKey,
+      String reason,
+      long amountKrw,
+      UUID idempotencyKey,
+      RefundAccount refundAccount) {
     ObjectNode body = json.createObjectNode();
     body.put("cancelReason", reason);
     body.put("cancelAmount", amountKrw);
+    if (refundAccount != null) {
+      ObjectNode account = body.putObject("refundReceiveAccount");
+      account.put("bank", refundAccount.bankCode());
+      account.put("accountNumber", refundAccount.accountNumber());
+      account.put("holderName", refundAccount.holderName());
+    }
     return send(
         client
             .post()

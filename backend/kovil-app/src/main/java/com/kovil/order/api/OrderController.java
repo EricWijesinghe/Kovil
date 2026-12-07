@@ -8,6 +8,7 @@ import com.kovil.order.api.OrderDtos.OrderCancelRequest;
 import com.kovil.order.api.OrderDtos.OrderSummary;
 import com.kovil.order.internal.CheckoutService;
 import com.kovil.order.internal.OrderService;
+import com.kovil.payment.api.RefundAccount;
 import com.kovil.shared.idempotency.IdempotencyOutcome;
 import com.kovil.shared.idempotency.IdempotencyService;
 import com.kovil.shared.idempotency.IdempotentReplies;
@@ -61,7 +62,8 @@ public class OrderController {
       @RequestBody CheckoutRequest request) {
     long buyer = Actor.from(authentication).userId();
     List<UUID> coupons = Objects.requireNonNullElse(request.couponIds(), List.of());
-    String body = request.addressId() + "|" + coupons;
+    long points = Objects.requireNonNullElse(request.points(), 0L);
+    String body = request.addressId() + "|" + coupons + "|" + points;
     IdempotencyOutcome outcome =
         idempotency.run(
             buyer,
@@ -72,7 +74,7 @@ public class OrderController {
                 IdempotentReplies.stored(
                     json,
                     HttpStatus.CREATED,
-                    checkout.create(buyer, request.addressId(), coupons)));
+                    checkout.create(buyer, request.addressId(), coupons, points)));
     return IdempotentReplies.replay(outcome.response());
   }
 
@@ -109,14 +111,21 @@ public class OrderController {
       @RequestBody(required = false) OrderCancelRequest request) {
     long buyer = Actor.from(authentication).userId();
     String reason = request == null ? null : request.reasonCode();
-    String body = id + "|" + reason;
+    RefundAccount account =
+        request == null || request.refundAccount() == null
+            ? null
+            : request.refundAccount().toAccount();
+    // Fingerprint only: the account itself is not stored with the idempotency record.
+    String body = id + "|" + reason + "|" + (account == null ? "" : account.hashCode());
     IdempotencyOutcome outcome =
         idempotency.run(
             buyer,
             "POST /v1/orders/{id}/cancel",
             key,
             body,
-            () -> IdempotentReplies.stored(json, HttpStatus.OK, orders.cancel(buyer, id, reason)));
+            () ->
+                IdempotentReplies.stored(
+                    json, HttpStatus.OK, orders.cancel(buyer, id, reason, account)));
     return IdempotentReplies.replay(outcome.response());
   }
 }
