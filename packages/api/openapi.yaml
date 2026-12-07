@@ -7764,9 +7764,8 @@ components:
           type: string
           format: date-time
         updatedBy:
-          type: string
+          type: [string, "null"]
           format: uuid
-          nullable: true
     ReconBreak:
       type: object
       required:
