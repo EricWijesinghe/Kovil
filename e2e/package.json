@@ -13,7 +13,7 @@
     "clips": "playwright test -c playwright.clips.config.ts"
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.10.1",
-    "@playwright/test": "1.55.0"
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.2"
   }
 }
