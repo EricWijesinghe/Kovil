@@ -9,7 +9,10 @@ export type CheckId =
   | "ai.budget_burn"
   | "app.version_distribution"
   | "backup.last"
-  | "integration.status";
+  | "integration.status"
+  | "job.lag"
+  | "host.resources"
+  | "valkey";
 
 export interface HealthCheckSpec {
   readonly id: CheckId;
@@ -26,7 +29,10 @@ export const HEALTH_CHECKS: readonly HealthCheckSpec[] = [
   { id: "ai.budget_burn", labelKey: "health.aiBudgetBurn", controlKey: "ai.monthly_budget_krw" },
   { id: "app.version_distribution", labelKey: "health.appVersions", controlKey: "app.min_version.customer_ios" },
   { id: "backup.last", labelKey: "health.lastBackup", controlKey: null },
-  { id: "integration.status", labelKey: "health.integrations", controlKey: "integrations.payments.status" },
+  { id: "integration.status", labelKey: "health.integrations", controlKey: "integrations.payments.secret_ref" },
+  { id: "job.lag", labelKey: "health.jobLag", controlKey: null },
+  { id: "host.resources", labelKey: "health.host", controlKey: null },
+  { id: "valkey", labelKey: "health.valkey", controlKey: null },
 ];
 
 /** Settings route target for a check, or null when infra-managed. */

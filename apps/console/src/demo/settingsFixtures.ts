@@ -43,7 +43,7 @@ const base = (key: string, group: string, type: string, defaultValue: unknown, c
 
 export const DEMO_SPECS: WireSpec[] = [
   { ...base("store.name", "store", "TEXT", "KOVIL", false), maxChars: 60, applies: "CACHE_TTL" },
-  { ...base("brand.primary_color", "store", "TEXT", "#8B70FF", false), maxChars: 7, pattern: "^#[0-9A-Fa-f]{6}$", widget: "COLOR", applies: "CACHE_TTL" },
+  { ...base("brand.primary_color", "store", "TEXT", "#5B3FD6", false), maxChars: 7, pattern: "^#[0-9A-Fa-f]{6}$", widget: "COLOR", applies: "CACHE_TTL" },
   { ...base("brand.action_color", "store", "TEXT", "#FFB547", false), maxChars: 7, pattern: "^#[0-9A-Fa-f]{6}$", widget: "COLOR", applies: "CACHE_TTL" },
   { ...base("brand.theme_preset", "store", "ENUM", "kovil-glass", false), choices: ["kovil-glass", "plain"], applies: "CACHE_TTL" },
   { ...base("checkout.enabled", "checkout", "BOOL", true, true, "DOWN") },
@@ -96,12 +96,15 @@ export const demoRegistry = (): unknown[] =>
 
 export const DEMO_HEALTH = [
   { id: "db", status: "OK", detail: null },
-  { id: "queue.depth", status: "UNMEASURED", detail: "not probed yet" },
-  { id: "outbox.lag", status: "UNMEASURED", detail: "not probed yet" },
+  { id: "queue.depth", status: "OK", detail: "0 queued" },
+  { id: "outbox.lag", status: "OK", detail: "0 queued, oldest 0s" },
   { id: "webhook.lag", status: "UNMEASURED", detail: "not probed yet" },
   { id: "delivery.rate", status: "UNMEASURED", detail: "not probed yet" },
   { id: "ai.budget_burn", status: "UNMEASURED", detail: "not probed yet" },
   { id: "app.version_distribution", status: "UNMEASURED", detail: "not probed yet" },
   { id: "backup.last", status: "UNMEASURED", detail: "not probed yet" },
   { id: "integration.status", status: "UNMEASURED", detail: "not probed yet" },
+  { id: "job.lag", status: "OK", detail: "setting-schedule last ran 42s ago" },
+  { id: "host.resources", status: "OK", detail: "heap 41%, disk free 63%" },
+  { id: "valkey", status: "UNMEASURED", detail: "disabled in this environment" },
 ];

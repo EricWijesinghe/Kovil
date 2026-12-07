@@ -68,7 +68,7 @@ public final class SettingCatalog {
           text("store.name", "KOVIL", 60).in("store").applies(CACHE_TTL),
           text("store.support_email", "", 254).in("store").pattern(EMAIL_OR_EMPTY),
           text("store.support_phone", "", 20).in("store").pattern(PHONE_OR_EMPTY),
-          text("brand.primary_color", "#8B70FF", 7)
+          text("brand.primary_color", "#5B3FD6", 7)
               .in("store")
               .pattern(HEX)
               .widget(Widget.COLOR)
@@ -238,7 +238,76 @@ public final class SettingCatalog {
           json("obs.quiet_hours", "{\"start\":22,\"end\":8}").in("data"),
           bool("obs.install_version_report_enabled", true).in("data").crit().dir(DOWN));
 
-  public static final List<SettingSpec> ALL = DEFS.stream().map(Def::build).toList();
+  /**
+   * Parameterised families (spec 2.8, 2.11, 2.13): one row per id, generated from the lists here.
+   */
+  private static final List<String> TEMPLATE_IDS =
+      List.of(
+          "order_placed",
+          "payment_confirmed",
+          "order_shipped",
+          "order_delivered",
+          "price_protection_available",
+          "qna_answered",
+          "marketing_notice");
+
+  private static final List<String> LOCALES = List.of("ko", "en");
+  private static final List<String> AI_FEATURES =
+      List.of("categorization", "search", "support", "seller_assist", "ops_brief");
+
+  /** Fraud signal codes from RiskRules. Thresholds exist only for the count-based signals. */
+  private static final List<String> FRAUD_SIGNALS =
+      List.of(
+          "velocity_high",
+          "velocity_elevated",
+          "device_reuse_high",
+          "device_reuse_elevated",
+          "ip_reuse_high",
+          "new_account_high_value",
+          "geo_mismatch",
+          "coupon_abuse");
+
+  private static final java.util.Map<String, Integer> FRAUD_THRESHOLDS =
+      java.util.Map.of(
+          "velocity_high",
+          5,
+          "velocity_elevated",
+          3,
+          "device_reuse_high",
+          3,
+          "device_reuse_elevated",
+          2,
+          "ip_reuse_high",
+          5);
+
+  public static final List<SettingSpec> ALL =
+      java.util.stream.Stream.concat(DEFS.stream(), families().stream()).map(Def::build).toList();
+
+  private static List<Def> families() {
+    List<Def> out = new java.util.ArrayList<>();
+    for (String id : TEMPLATE_IDS) {
+      for (String locale : LOCALES) {
+        out.add(
+            text("notify.template." + id + "." + locale, "", 500).in("notify").scope(Scope.LOCALE));
+      }
+    }
+    for (String signal : FRAUD_SIGNALS) {
+      String prefix = "fraud.rule." + signal;
+      out.add(bool(prefix + ".enabled", true).in("fraud").crit().dir(DOWN));
+      Integer threshold = FRAUD_THRESHOLDS.get(signal);
+      if (threshold != null) {
+        out.add(integer(prefix + ".threshold", threshold, 1, 100).in("fraud").crit().dir(UP));
+      }
+    }
+    for (String feature : AI_FEATURES) {
+      String prefix = "ai.features." + feature;
+      out.add(bool(prefix + ".enabled", false).in("ai").dir(DOWN).requires("ai.enabled"));
+      out.add(
+          money(prefix + ".budget_krw", 0, 0, 2_000_000).in("ai").dir(UP).requires("ai.enabled"));
+      out.add(text(prefix + ".model", "", 64).in("ai").crit().pattern("^[a-z0-9.\\-]{0,64}$"));
+    }
+    return out;
+  }
 
   private SettingCatalog() {}
 

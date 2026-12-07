@@ -2056,6 +2056,9 @@
       "UNMEASURED": "Not measured"
     },
     "control": "Open setting",
-    "infra": "Managed by infrastructure"
+    "infra": "Managed by infrastructure",
+    "jobLag": "Scheduled job lag",
+    "host": "Heap and disk",
+    "valkey": "Valkey cache"
   }
 }

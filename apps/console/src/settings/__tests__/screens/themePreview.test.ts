@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import { themeSaveAllowed, themeBadges } from "../../screens/ThemePreview";
 
 describe("theme save gate", () => {
-  it("rejects the shipped default primary (about 3.57:1 on white)", () => {
+  it("accepts the shipped light primary (6.7:1 on white)", () => {
+    expect(themeSaveAllowed("#5B3FD6", "#FFB547")).toBe(true);
+  });
+
+  it("rejects the superseded primary #8B70FF (3.57:1 on white)", () => {
     expect(themeSaveAllowed("#8B70FF", "#FFB547")).toBe(false);
   });
 

@@ -36,7 +36,21 @@ class FraudFlowIT extends PostgresIntegrationTest {
             POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
     jdbc = JdbcClient.create(ds);
     FraudRepository repo = new FraudRepository(jdbc);
-    fraud = new FraudService(repo);
+    com.kovil.system.SettingsService settings =
+        org.mockito.Mockito.mock(com.kovil.system.SettingsService.class);
+    org.mockito.Mockito.when(settings.resolveBool(org.mockito.ArgumentMatchers.anyString()))
+        .thenReturn(true);
+    org.mockito.Mockito.when(settings.resolveLong(org.mockito.ArgumentMatchers.anyString()))
+        .thenAnswer(
+            inv ->
+                java.util.Map.of(
+                        "fraud.rule.velocity_high.threshold", 5L,
+                        "fraud.rule.velocity_elevated.threshold", 3L,
+                        "fraud.rule.device_reuse_high.threshold", 3L,
+                        "fraud.rule.device_reuse_elevated.threshold", 2L,
+                        "fraud.rule.ip_reuse_high.threshold", 5L)
+                    .get(inv.<String>getArgument(0)));
+    fraud = new FraudService(repo, settings);
     reviews = new ReviewService(repo);
   }
 

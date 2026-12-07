@@ -70,6 +70,12 @@ public class SettingsService {
     return registry.resolve(key, stored);
   }
 
+  /** Boolean effective value for other slices, so they never touch registry types. */
+  @Transactional(readOnly = true)
+  public boolean resolveBool(String key) {
+    return resolve(key).value().asBoolean();
+  }
+
   /** Integral effective value for other slices, so they never touch registry types. */
   @Transactional(readOnly = true)
   public long resolveLong(String key) {

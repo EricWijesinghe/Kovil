@@ -8,7 +8,7 @@ Study basis: pattern study of a sibling product's control panel (patterns only, 
 - ADR-019: critical settings writable only by DEVELOPER, each change is a `change_request` with 24 h cooldown, audit alert.
 - ADR-028: feature flags via OpenFeature, `feature_flag` table, 30 s cache, fields `key, enabled, rollout_pct, audience, critical`.
 - Backend `com.kovil.system`: `Setting`, `SettingsService`, `SettingsRepository`, `CriticalGuard`, `ChangeRequestService`, `FeatureFlagService`, `FlagEvaluator`, `DbFeatureProvider`, controllers `SettingsController`, `ChangeRequestController`, `FeatureFlagController`.
-- Migrations: `V81__control_center_settings.sql` (settings history, schedules), `V82__feature_check.sql`, `V83__dashboard_layout.sql` (per-user widget order). Main's highest is V80.
+- Migrations: `V81__control_center_settings.sql` (settings history, schedules), `V82__feature_check.sql`, `V84__dashboard_layout.sql` (per-user widget order). Main's highest is V83 (`V83__payment_retained.sql`).
 - Gaps vs target: no typed spec registry, no group save, no history or rollback, no schedule, no diff preview, no live push, no settings search, no per-role dashboard.
 
 ## Implementation status (2026-12-08)
@@ -20,14 +20,15 @@ Study basis: pattern study of a sibling product's control panel (patterns only, 
 - s6 and s7: capability cells are now derived from the registry (`CapabilityCells`, served from `CapabilityController`), with dashboard widgets as `dashboard.widget.*` keys.
 
 Not built (open):
-- Pattern families: `notify.template.<id>`, `ai.features.<name>`, `fraud.rule.<id>.enabled|weight`, `app.update_message.<locale>`, `app.latest_version.<platform>` beyond the three web/mobile platforms listed, per-seller `seller.<id>.<key>` overrides.
+- Registered families: `notify.template.<template>.<ko|en>`, `fraud.rule.<signal>.enabled` (and `.threshold` for count signals, wired into RiskRules), `ai.features.<feature>.enabled|budget_krw|model`. Not registered: `fraud.rule.*.weight`, `app.update_message.<locale>`, per-seller `seller.<id>.<key>` overrides, per-SQS queue depth.
 - `checkout.deposit_percent` is meant to require `deposit_mode=percent`; `requires` is boolean-only, so it is not enforced.
 - `notify.quiet_start/_end` are kept as legacy TEXT (`21:00`, read by `LiveAudience`); spec says INT 0-23.
 - Legacy keys without spec rows are kept because live code reads them: `payments.enabled`, `sms.enabled`, `shipping.feeKrw`, `shipping.freeOverKrw` (duplicates of `shipping.base_fee_krw` / `free_threshold_krw`).
-- `ai.monthly_budget_krw` is not yet read by the AI gateway, which still uses the token budget property.
+- `ai.monthly_budget_krw` is not yet read by the AI gateway, which still uses the token budget property. `ai.features.*.enabled` is not yet enforced by the gateway.
+- Brand colour gate: the default primary is `#5B3FD6` (ADR-030 rev.3). A save that puts primary-on-white, white-on-primary or ink-on-action below 4.5:1 is rejected (`BrandContrast`, run from `SettingRules`).
 - Integration status/test actions and `dev.*` actions are endpoints, not registry rows.
 - `packages/api/openapi.yaml` and `schema.ts` are not updated for the new admin endpoints (regeneration needs an npm install).
-- Health checks other than `db` are not measured.
+- Health: measured now are db, outbox lag and queue depth, payment and SMS/email last-success age, scheduled-job lag (heartbeat, only `setting-schedule` writes one so far), and heap/disk. UNMEASURED: valkey (disabled here), AI budget burn (token budget is not in KRW), app version distribution (no telemetry), backup record, integration status.
 - Locale keys `cc.key.*`/`cc.help.*` for the ~120 new settings are not yet written; labels fall back to the raw key.
 
 ## 1. Core model

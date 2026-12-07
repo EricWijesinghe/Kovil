@@ -19,6 +19,11 @@ describe("health checks", () => {
     expect(db && controlLink(db)).toBeNull();
   });
 
+  it("lists the probes the server now measures", () => {
+    const ids = HEALTH_CHECKS.map((c) => c.id);
+    expect(ids).toEqual(expect.arrayContaining(["job.lag", "host.resources", "valkey"]));
+  });
+
   it("encodes the controlling key in the link", () => {
     const ai = HEALTH_CHECKS.find((c) => c.id === "ai.budget_burn");
     expect(ai && controlLink(ai)).toBe("/settings?key=ai.monthly_budget_krw");

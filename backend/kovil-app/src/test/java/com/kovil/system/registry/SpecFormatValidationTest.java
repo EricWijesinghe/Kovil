@@ -65,4 +65,19 @@ class SpecFormatValidationTest {
                     BY_KEY.get("payments.webhook_secret_ref"), SettingJson.of("x")))
         .hasMessageContaining("secret refs");
   }
+
+  @Test
+  void parameterisedFamiliesAreRegistered() {
+    assertThat(BY_KEY)
+        .containsKeys(
+            "notify.template.order_placed.ko",
+            "notify.template.marketing_notice.en",
+            "fraud.rule.velocity_high.enabled",
+            "fraud.rule.velocity_high.threshold",
+            "ai.features.search.enabled",
+            "ai.features.search.budget_krw",
+            "ai.features.search.model");
+    assertThat(BY_KEY.get("ai.features.search.enabled").requires()).isEqualTo("ai.enabled");
+    assertThat(BY_KEY.get("fraud.rule.geo_mismatch.threshold")).isNull();
+  }
 }

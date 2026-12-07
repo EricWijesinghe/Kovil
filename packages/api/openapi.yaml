@@ -6667,6 +6667,56 @@ paths:
         '401':
           $ref: '#/components/responses/Problem'
       x-permission: self (authenticated)
+  /v1/me/dashboard/layout:
+    get:
+      summary: The caller's dashboard widget order (spec 4.8)
+      operationId: getDashboardLayout
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Saved widget order, empty when the caller has none
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardLayout'
+    put:
+      summary: Save the caller's dashboard widget order
+      operationId: saveDashboardLayout
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DashboardLayout'
+      responses:
+        '200':
+          description: Saved order, unknown or duplicate ids removed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardLayout'
+        '400':
+          description: Unknown widget id or missing widgetIds
+  /v1/admin/system/health:
+    get:
+      summary: System health checks for the console (spec 4.9)
+      operationId: getSystemHealth
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: One row per check. UNMEASURED means disabled here or not yet measured.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SystemHealthCheck'
+        '403':
+          description: Caller lacks setting:read
 components:
   securitySchemes:
     bearerAuth:
@@ -6675,6 +6725,38 @@ components:
       bearerFormat: JWT
       description: ES256 access JWT (15 min). Staff tokens carry aud kovil-console and expire in 5 min.
   schemas:
+    DashboardLayout:
+      type: object
+      required:
+      - widgetIds
+      properties:
+        widgetIds:
+          type: array
+          items:
+            type: string
+            enum:
+            - orders.today
+            - payouts.due
+            - ai.budget
+            - fraud.queue
+            - app.versions
+            - system.health
+    SystemHealthCheck:
+      type: object
+      required:
+      - id
+      - status
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+          enum:
+          - OK
+          - FAILED
+          - UNMEASURED
+        detail:
+          type: [string, 'null']
     TrustReportView:
       type: object
       required: [id, targetType, targetId, reason, status, createdAt, decidedAt]

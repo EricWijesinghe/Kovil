@@ -2056,6 +2056,9 @@
       "UNMEASURED": "측정 안 됨"
     },
     "control": "설정 열기",
-    "infra": "인프라에서 관리"
+    "infra": "인프라에서 관리",
+    "jobLag": "예약 작업 지연",
+    "host": "힙 및 디스크",
+    "valkey": "Valkey 캐시"
   }
 }

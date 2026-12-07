@@ -1,5 +1,6 @@
 package com.kovil.system;
 
+import com.kovil.system.registry.BrandContrast;
 import com.kovil.system.registry.OrderRule;
 import com.kovil.system.registry.SettingRegistry;
 import com.kovil.system.registry.SettingSpec;
@@ -14,6 +15,9 @@ import tools.jackson.databind.JsonNode;
 /** Cross-field rules (order, requires) checked on the post-save effective state. */
 @Component
 class SettingRules {
+
+  private static final String BRAND_PRIMARY = "brand.primary_color";
+  private static final String BRAND_ACTION = "brand.action_color";
 
   private final SettingRegistry registry;
   private final SettingChangePlanner planner;
@@ -49,6 +53,11 @@ class SettingRules {
       if (touches(spec, changed)) {
         checkOne(spec, planned, locked);
       }
+    }
+    if (changed.contains(BRAND_PRIMARY) || changed.contains(BRAND_ACTION)) {
+      BrandContrast.check(
+          planner.effective(BRAND_PRIMARY, planned, locked).value().asString(),
+          planner.effective(BRAND_ACTION, planned, locked).value().asString());
     }
   }
 
