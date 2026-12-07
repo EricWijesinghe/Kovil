@@ -1,4 +1,4 @@
-import { color, Glass, Icon, Press, Txt, radius, space, type IconName } from "@kovil/ui";
+import { color, Icon, Press, Txt, radius, space, type IconName } from "@kovil/ui";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { CATEGORIES, type CategoryId } from "../catalog/categories";
 import { useT } from "../i18n";
@@ -23,9 +23,9 @@ export function CategoryChips({ onSelect }: { onSelect: (id: CategoryId) => void
         return (
           <View key={c.id} style={styles.tile}>
             <Press onPress={() => onSelect(c.id)} accessibilityLabel={label} style={styles.press}>
-              <Glass radius={radius.md} style={styles.tileGlass}>
+              <View style={styles.tileGlass}>
                 <Icon name={CATEGORY_ICON[c.id]} size={ICON_SIZE} color={color.ink} />
-              </Glass>
+              </View>
             </Press>
             <Txt variant="caption">{label}</Txt>
           </View>
@@ -39,5 +39,6 @@ const styles = StyleSheet.create({
   strip: { gap: space.md, paddingVertical: space.xs },
   tile: { alignItems: "center", gap: space.xs, width: 72 },
   press: { width: 56, height: 56 },
-  tileGlass: { width: 56, height: 56, alignItems: "center", justifyContent: "center" },
+  // Plain surface, not Glass: Glass paints its blur layer over children and hides the glyph.
+  tileGlass: { width: 56, height: 56, borderRadius: radius.md, borderWidth: 1, borderColor: color.glassBorder, backgroundColor: color.solidGlass, alignItems: "center", justifyContent: "center" },
 });
