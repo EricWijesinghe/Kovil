@@ -27,7 +27,8 @@ const config: ExpoConfig = {
       ? { intentFilters: [{ action: "VIEW", autoVerify: true, data: [{ scheme: "https", host: LINK_DOMAIN }], category: ["BROWSABLE", "DEFAULT"] }] }
       : {}),
   },
-  web: { bundler: "metro", output: "single", favicon: "./assets/favicon.png" },
+  // Static output: one HTML per route, so each page loads only its own script tags (ADR-011 rev).
+  web: { bundler: "metro", output: "static", favicon: "./assets/favicon.png" },
   plugins: [
     "expo-router",
     ["expo-splash-screen", { image: "./assets/icon.png", imageWidth: 180, backgroundColor: "#07061A" }],
