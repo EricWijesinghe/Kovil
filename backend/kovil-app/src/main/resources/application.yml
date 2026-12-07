@@ -1,6 +1,11 @@
 # Base config. Secrets and DB coordinates come only from environment variables; no defaults here.
 # Activate exactly one environment profile: dev | stg | uat | prod | worker.
 spring:
+  http:
+    clients:
+      # Every RestClient the container builds gets these (Popbill, Solapi, Expo, web revalidation).
+      connect-timeout: 3s
+      read-timeout: 10s
   application:
     name: kovil-api
   threads:

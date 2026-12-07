@@ -4,6 +4,7 @@ import com.kovil.notify.api.DeliveryException;
 import com.kovil.notify.api.DeliveryGateway;
 import com.kovil.notify.api.NotifyChannel;
 import com.kovil.notify.api.Outbound;
+import com.kovil.shared.http.OutboundTimeouts;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
@@ -31,7 +32,11 @@ class SesEmailGateway implements DeliveryGateway {
       @Value("${kovil.notify.email.configuration-set:}") String configurationSet) {
     this.from = from;
     this.configurationSet = configurationSet.isBlank() ? null : configurationSet;
-    this.client = SesV2Client.builder().region(Region.of(region)).build();
+    this.client =
+        SesV2Client.builder()
+            .region(Region.of(region))
+            .overrideConfiguration(OutboundTimeouts.sdk(OutboundTimeouts.SDK_ATTEMPT))
+            .build();
   }
 
   @Override

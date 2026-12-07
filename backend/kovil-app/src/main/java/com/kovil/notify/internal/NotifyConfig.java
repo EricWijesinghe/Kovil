@@ -2,6 +2,7 @@ package com.kovil.notify.internal;
 
 import com.kovil.notify.api.DeliveryGateway;
 import com.kovil.notify.api.NotifyChannel;
+import com.kovil.shared.http.OutboundTimeouts;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import org.springframework.beans.factory.annotation.Value;
@@ -80,6 +81,9 @@ class NotifyConfig {
   @Bean
   @Profile("!local")
   SesV2Client otpSesClient(@Value("${kovil.notify.email.region:ap-northeast-2}") String region) {
-    return SesV2Client.builder().region(Region.of(region)).build();
+    return SesV2Client.builder()
+        .region(Region.of(region))
+        .overrideConfiguration(OutboundTimeouts.sdk(OutboundTimeouts.SDK_ATTEMPT))
+        .build();
   }
 }

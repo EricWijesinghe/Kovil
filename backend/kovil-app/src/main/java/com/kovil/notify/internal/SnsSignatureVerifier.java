@@ -1,6 +1,7 @@
 package com.kovil.notify.internal;
 
 import com.kovil.shared.error.ProblemException;
+import com.kovil.shared.http.OutboundTimeouts;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.net.URI;
@@ -230,7 +231,8 @@ class SnsSignatureVerifier {
   private static byte[] fetchCert(URI uri) throws IOException, InterruptedException {
     HttpResponse<byte[]> res =
         HTTP.send(
-            HttpRequest.newBuilder(uri).GET().build(), HttpResponse.BodyHandlers.ofByteArray());
+            HttpRequest.newBuilder(uri).timeout(OutboundTimeouts.READ).GET().build(),
+            HttpResponse.BodyHandlers.ofByteArray());
     if (res.statusCode() != HttpStatus.OK.value()) {
       throw new IOException("cert status " + res.statusCode());
     }

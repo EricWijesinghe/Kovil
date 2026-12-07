@@ -1,5 +1,6 @@
 package com.kovil.media.internal;
 
+import com.kovil.shared.http.OutboundTimeouts;
 import java.net.URI;
 import java.time.Duration;
 import java.util.Optional;
@@ -95,7 +96,10 @@ final class S3ObjectStorage implements ObjectStorage {
 
   /** Endpoint is set only for MinIO or other S3-compatible local stores (path-style addressing). */
   static S3ObjectStorage create(MediaProperties props) {
-    var s3 = S3Client.builder().region(region(props));
+    var s3 =
+        S3Client.builder()
+            .region(region(props))
+            .overrideConfiguration(OutboundTimeouts.sdk(OutboundTimeouts.SDK_TRANSFER_ATTEMPT));
     var presigner = S3Presigner.builder().region(region(props));
     if (props.endpoint() != null && !props.endpoint().isBlank()) {
       URI uri = URI.create(props.endpoint());

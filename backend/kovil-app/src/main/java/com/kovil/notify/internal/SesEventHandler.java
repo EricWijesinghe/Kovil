@@ -1,6 +1,7 @@
 package com.kovil.notify.internal;
 
 import com.kovil.shared.error.ProblemException;
+import com.kovil.shared.http.OutboundTimeouts;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -82,7 +83,8 @@ public class SesEventHandler {
     try {
       HttpResponse<Void> res =
           http.send(
-              HttpRequest.newBuilder(uri).GET().build(), HttpResponse.BodyHandlers.discarding());
+              HttpRequest.newBuilder(uri).timeout(OutboundTimeouts.READ).GET().build(),
+              HttpResponse.BodyHandlers.discarding());
       LOG.info("sns subscription confirm status={}", res.statusCode());
     } catch (IOException e) {
       throw new ProblemException(HttpStatus.BAD_GATEWAY, "SNS_CONFIRM_FAILED", "confirm failed");

@@ -1,5 +1,6 @@
 package com.kovil.shared.events;
 
+import com.kovil.shared.http.OutboundTimeouts;
 import java.net.URI;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -18,7 +19,10 @@ class SqsEventsConfig {
       name = {"kovil.events.sqs.enabled", "kovil.events.sqs.worker-enabled"},
       havingValue = "true")
   SqsClient sqsClient(SqsEventsProperties props) {
-    var builder = SqsClient.builder().region(Region.of(props.region()));
+    var builder =
+        SqsClient.builder()
+            .region(Region.of(props.region()))
+            .overrideConfiguration(OutboundTimeouts.sdk(OutboundTimeouts.SDK_ATTEMPT));
     if (props.endpoint() != null) {
       builder.endpointOverride(URI.create(props.endpoint()));
     }

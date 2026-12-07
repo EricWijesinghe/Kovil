@@ -1,6 +1,7 @@
 package com.kovil.ai.internal;
 
 import com.kovil.ai.api.AiProvider;
+import com.kovil.shared.http.OutboundTimeouts;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -17,7 +18,10 @@ class AiConfig {
   @Bean
   @ConditionalOnProperty(prefix = "kovil.ai", name = "enabled", havingValue = "true")
   BedrockRuntimeClient bedrockRuntimeClient(AiProperties props) {
-    return BedrockRuntimeClient.builder().region(Region.of(props.region())).build();
+    return BedrockRuntimeClient.builder()
+        .region(Region.of(props.region()))
+        .overrideConfiguration(OutboundTimeouts.sdk(OutboundTimeouts.SDK_TRANSFER_ATTEMPT))
+        .build();
   }
 
   @Bean
