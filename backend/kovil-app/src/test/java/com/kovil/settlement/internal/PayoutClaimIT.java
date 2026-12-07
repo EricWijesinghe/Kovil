@@ -88,10 +88,20 @@ class PayoutClaimIT extends PostgresIntegrationTest {
         .update();
   }
 
+  /** A user with a seller profile: the claim query joins seller_profiles to build each row. */
   private static long seedUser() {
-    return jdbc.sql("INSERT INTO users (phone) VALUES (:p) RETURNING id")
-        .param("p", "+82" + UUID.randomUUID().toString().replace("-", "").substring(0, 9))
-        .query(Long.class)
-        .single();
+    long id =
+        jdbc.sql("INSERT INTO users (phone) VALUES (:p) RETURNING id")
+            .param("p", "+82" + UUID.randomUUID().toString().replace("-", "").substring(0, 9))
+            .query(Long.class)
+            .single();
+    jdbc.sql(
+            "INSERT INTO seller_profiles (user_id, shop_name, status, public_id)"
+                + " VALUES (:u, :n, 'APPROVED', :pid)")
+        .param("u", id)
+        .param("n", "shop-" + id)
+        .param("pid", UUID.randomUUID())
+        .update();
+    return id;
   }
 }
