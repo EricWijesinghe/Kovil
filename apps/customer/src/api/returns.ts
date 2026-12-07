@@ -54,3 +54,22 @@ export const getMyReturn = (token: string, id: string) =>
 
 export const listMyOrderShipments = (token: string, orderId: string) =>
   apiRequest<ShipmentView[]>(`/v1/orders/${encodeURIComponent(orderId)}/shipments`, { token });
+
+/** Breakdown of a return refund (ADR-MRP-1 rev.1). Mirrors ReturnQuoteView in packages/api/openapi.yaml. */
+export interface ReturnQuote {
+  orderId: string;
+  lines: { orderLineId: string; qty: number; unitPriceKrw: number; grossKrw: number }[];
+  grossKrw: number;
+  coupons: { couponId: string; funding: "PLATFORM" | "SELLER"; recoveredKrw: number; withdrawn: boolean }[];
+  couponRecoveryKrw: number;
+  points: { earnClawbackKrw: number; spendRestoreKrw: number };
+  shippingKrw: number;
+  refundKrw: number;
+}
+
+/** Read-only quote; the refund completion uses the same computation, so these numbers are the refund. */
+export const getReturnQuote = (token: string, orderId: string, lineId: string, qty: number) =>
+  apiRequest<ReturnQuote>(
+    `/v1/orders/${encodeURIComponent(orderId)}/returns/quote?lines=${encodeURIComponent(`${lineId}:${qty}`)}`,
+    { token },
+  );

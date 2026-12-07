@@ -1,4 +1,4 @@
-import { Button, Empty, Failed, GlassCard, Loading, Screen, Txt, color } from "@kovil/ui";
+import { Button, Empty, Failed, GlassCard, Loading, Screen, Txt, color, formatKrw } from "@kovil/ui";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { getMyOrder } from "../../../src/api/commerce";
@@ -6,7 +6,7 @@ import type { Order, OrderItem } from "../../../src/api/commerceTypes";
 import { getProduct } from "../../../src/api/catalog";
 import type { Product } from "../../../src/api/types";
 import { ApiError } from "../../../src/api/client";
-import { listMyOrderShipments, requestReturn, type ShipmentView } from "../../../src/api/returns";
+import { getReturnQuote, listMyOrderShipments, requestReturn, type ReturnQuote, type ShipmentView } from "../../../src/api/returns";
 import { ExchangeSizePicker } from "../../../src/components/ExchangeSizePicker";
 import { useT } from "../../../src/i18n";
 import { useSession } from "../../../src/session/SessionProvider";
@@ -47,6 +47,22 @@ export default function NewReturnScreen() {
     return () => { live = false; };
   }, [selectedProductId]);
 
+  const quoteLine = selectedItems.find((i) => i.id === draft.lineId) ?? selectedItems[0];
+  const quoteLineId = quoteLine?.id;
+  const quoteLineQty = quoteLine?.qty ?? 0;
+  const [quote, setQuote] = useState<ReturnQuote | null>(null);
+  useEffect(() => {
+    if (!token || !orderId || !quoteLineId || draft.kind !== "RETURN") {
+      setQuote(null);
+      return;
+    }
+    let live = true;
+    getReturnQuote(token, orderId, quoteLineId, Math.min(draft.qty, quoteLineQty))
+      .then((q) => { if (live) setQuote(q); })
+      .catch(() => { if (live) setQuote(null); });
+    return () => { live = false; };
+  }, [token, orderId, quoteLineId, quoteLineQty, draft.qty, draft.kind]);
+
   if (state.status === "loading") return <Screen><Loading /></Screen>;
   if (state.status === "error") return <Screen><Failed text={t("returns.errorGeneric")} retryLabel={t("c.retry")} onRetry={load} /></Screen>;
   const { order, shipments } = state.data;
@@ -85,6 +101,17 @@ export default function NewReturnScreen() {
       <GlassCard>
         <ReturnOptions items={items} line={line} draft={draft} onChange={change} />
       </GlassCard>
+      {quote ? (
+        <GlassCard>
+          <Txt variant="caption" dim>{t("returns.quoteTitle")}</Txt>
+          <Txt>{t("returns.quoteGross")} · {formatKrw(quote.grossKrw)}</Txt>
+          {quote.couponRecoveryKrw > 0 ? <Txt>{t("returns.quoteRecovery")} · -{formatKrw(quote.couponRecoveryKrw)}</Txt> : null}
+          {quote.coupons.some((c) => c.withdrawn) ? <Txt variant="caption" dim>{t("returns.quoteWithdrawn")}</Txt> : null}
+          {quote.points.earnClawbackKrw > 0 ? <Txt>{t("returns.quotePointsClawback")} · {formatKrw(quote.points.earnClawbackKrw)}</Txt> : null}
+          {quote.points.spendRestoreKrw > 0 ? <Txt>{t("returns.quotePointsRestore")} · {formatKrw(quote.points.spendRestoreKrw)}</Txt> : null}
+          <Txt variant="title">{t("returns.quoteRefund")} · {formatKrw(quote.refundKrw)}</Txt>
+        </GlassCard>
+      ) : null}
       {draft.kind === "EXCHANGE" ? (
         <GlassCard>
           <Txt variant="caption" dim>{t("returns.exchangeSize")}</Txt>
