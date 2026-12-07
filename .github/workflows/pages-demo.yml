@@ -23,7 +23,8 @@ concurrency:
 
 jobs:
   build:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    # Only push-triggered e2e: PR e2e runs must not queue behind the single-slot pages-demo group.
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -36,19 +37,30 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version-file: .node-version, cache: pnpm }
       - run: pnpm install --frozen-lockfile
+        timeout-minutes: 10
       - name: Build shared UI (customer imports it)
+        timeout-minutes: 5
         run: pnpm --filter @kovil/ui build
+      - name: Render icon PNGs (build output, not committed)
+        timeout-minutes: 5
+        run: pnpm --filter @kovil/ui render:icons
       - name: Customer demo web export (demo data, base /Kovil/app)
+        # CI=1 and no telemetry keep Expo non-interactive; the 15-minute cap fails a hang fast.
+        timeout-minutes: 15
         env:
+          CI: "1"
+          EXPO_NO_TELEMETRY: "1"
           EXPO_PUBLIC_DEMO: "1"
           KOVIL_DEMO_BASE: /Kovil/app
         run: pnpm --filter @kovil/customer exec expo export --platform web --output-dir dist --clear
       - name: Console demo build (demo data, base /Kovil/console/)
+        timeout-minutes: 10
         env:
           KOVIL_DEMO_BASE: /Kovil/console/
         run: pnpm --filter @kovil/console build:demo
       - id: run
         name: Find latest e2e ui-screenshots artifact
+        timeout-minutes: 5
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -57,6 +69,7 @@ jobs:
       - id: shots
         if: steps.run.outputs.id != ''
         continue-on-error: true
+        timeout-minutes: 5
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ui-screenshots
@@ -64,6 +77,7 @@ jobs:
           run-id: ${{ steps.run.outputs.id }}
           github-token: ${{ github.token }}
       - name: Assemble site
+        timeout-minutes: 5
         run: |
           set -euo pipefail
           mkdir -p _site/app _site/console _site/shots
@@ -96,4 +110,5 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
+        timeout-minutes: 10
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
