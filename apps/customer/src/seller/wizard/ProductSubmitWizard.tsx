@@ -8,7 +8,7 @@ import type { Category } from "../../api/types";
 import { useT } from "../../i18n";
 import { useSession } from "../../session/SessionProvider";
 import { BasicsStep, PhotosStep, ShippingStep } from "./ProductStepFields";
-import { ListingAssistPanel, type LocalizedText } from "./ListingAssistPanel";
+import { ListingAssistPanel, type ListingDraftRequest, type LocalizedText } from "./ListingAssistPanel";
 import { SizeChartStep, VariantsStep } from "./VariantStepFields";
 import {
   emptyProductDraft, nextProductStep, PRODUCT_STEPS, prevProductStep, toProductDraft, validateStep,
@@ -96,12 +96,16 @@ function StepBody({ step, draft, set, categories, token }: { step: ProductStep; 
 }
 
 /** Category mapping to catalog ids is not wired yet; only copy is prefilled from the assist draft. */
-function assistRequest(draft: ProductWizardDraft) {
+function assistRequest(draft: ProductWizardDraft): ListingDraftRequest {
+  const brand = draft.brand || undefined;
+  const color = draft.colors[0];
+  const size = draft.sizes[0];
+  // exactOptionalPropertyTypes: omit absent optionals instead of passing undefined.
   return {
     productName: draft.titleKo || draft.titleEn,
-    brand: draft.brand || undefined,
-    color: draft.colors[0],
-    size: draft.sizes[0],
+    ...(brand !== undefined && { brand }),
+    ...(color !== undefined && { color }),
+    ...(size !== undefined && { size }),
     photoAltTexts: [],
   };
 }
