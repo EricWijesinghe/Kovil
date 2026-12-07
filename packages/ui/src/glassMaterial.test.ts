@@ -1,0 +1,58 @@
+import { describe, expect, it } from "vitest";
+import { SOLID_GLASS, blurIntensity, glassFill, liquidStyleFor, materialFor, solidFill } from "./glassMaterial";
+
+describe("materialFor", () => {
+  it("maps legacy strong flag to thick and default to regular", () => {
+    expect(materialFor(undefined, true)).toBe("thick");
+    expect(materialFor(undefined, undefined)).toBe("regular");
+  });
+
+  it("prefers an explicit material over the legacy flag", () => {
+    expect(materialFor("thin", true)).toBe("thin");
+  });
+});
+
+describe("liquidStyleFor", () => {
+  it("uses the heavier regular liquid style only for thick", () => {
+    expect(liquidStyleFor("thick")).toBe("regular");
+    expect(liquidStyleFor("regular")).toBe("clear");
+    expect(liquidStyleFor("thin")).toBe("clear");
+  });
+});
+
+describe("blurIntensity", () => {
+  it("scales the base intensity per material", () => {
+    expect(blurIntensity(40, "regular")).toBe(40);
+    expect(blurIntensity(40, "thin")).toBe(24);
+    expect(blurIntensity(40, "thick")).toBe(50);
+  });
+});
+
+describe("glassFill", () => {
+  it("returns the neutral material fill without a tint", () => {
+    expect(glassFill("regular")).toBe("rgba(255,255,255,0.10)");
+  });
+
+  it("appends an alpha byte to a tint", () => {
+    expect(glassFill("thick", "#FFB547")).toBe("#FFB54759");
+  });
+
+  it("rejects malformed tints", () => {
+    expect(() => glassFill("thin", "saffron")).toThrow(TypeError);
+    expect(() => glassFill("thin", "#FFF")).toThrow(TypeError);
+  });
+});
+
+describe("solidFill", () => {
+  it("falls back to the legacy solid colour without a tint", () => {
+    expect(solidFill()).toBe(SOLID_GLASS);
+  });
+
+  it("keeps the tint opaque under Reduce Transparency", () => {
+    expect(solidFill("#19D3C5")).toBe("#19D3C5");
+  });
+
+  it("rejects malformed tints", () => {
+    expect(() => solidFill("#19D3C5FF")).toThrow(TypeError);
+  });
+});

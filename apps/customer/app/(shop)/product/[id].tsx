@@ -1,28 +1,29 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Button, Glass, GlassCard, Loading, Failed, Press, Price, Screen, Txt, color, radius, space, tap } from "@kovil/ui";
-import { Image } from "expo-image";
+import { Glass, GlassCard, Loading, Failed, Press, Price, Screen, Txt, color, formatKrw, radius, space, tap } from "@kovil/ui";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { StyleSheet, View, useWindowDimensions } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import type { Product } from "../../../src/api/types";
+import { Share, StyleSheet, View, useWindowDimensions } from "react-native";
 import { useCart } from "../../../src/cart/CartProvider";
 import { findVariant, firstInStock, sizesOf } from "../../../src/catalog/variants";
-import { SizeChart } from "../../../src/components/SizeChart";
+import { SizeChartSheet } from "../../../src/components/SizeChartSheet";
 import { VariantPicker } from "../../../src/components/VariantPicker";
 import { ReviewsSection } from "../../../src/components/reviews/ReviewsSection";
 import { useT } from "../../../src/i18n";
 import { useLoadedProduct } from "../../../src/catalog/useLoadedProduct";
+import { FitSummary } from "../../../src/product/FitSummary";
+import { ProductGallery } from "../../../src/product/ProductGallery";
+import { SellerBlock } from "../../../src/product/SellerBlock";
+import { StickyBuyBar } from "../../../src/product/StickyBuyBar";
+import { stockState } from "../../../src/product/stock";
 
 const MAX_IMG = 640;
 const ADDED_MS = 1600;
 
-/** Product detail: images, KRW price, seller identity above the fold (FR-CUS-008), variant and size picker. */
+/** Product detail: gallery, KRW price, seller identity above the fold (FR-CUS-008), variant and size picker, sticky buy bar. */
 export default function ProductScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t, locale } = useT();
   const { width } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
   const cart = useCart();
   const q = useLoadedProduct(id ?? "", locale);
   const [size, setSize] = useState("");
@@ -42,6 +43,7 @@ export default function ProductScreen() {
 
   const variant = findVariant(p, size, colorName);
   const canBuy = !!variant && variant.stock > 0;
+  const stock = variant?.stock ?? 0;
   const imgW = Math.min(width - space.lg * 2, MAX_IMG);
 
   const add = () => {
@@ -52,63 +54,48 @@ export default function ProductScreen() {
     setTimeout(() => setAdded(false), ADDED_MS);
   };
 
+  // shortcut: share sends title and price only; add the canonical product URL once the web storefront domain is fixed.
+  const share = () => void Share.share({ message: `${p.title} · ${formatKrw(p.priceKrw)}` }).catch(() => undefined);
+
   return (
     <View style={{ flex: 1 }}>
-      <Screen maxWidth={720} style={{ paddingBottom: 140 }}>
-        <Press onPress={() => router.back()} accessibilityLabel={t("shop.back")} style={{ alignSelf: "flex-start" }}>
-          <Glass radius={radius.pill} strong style={styles.round}><Ionicons name="chevron-back" size={22} color={color.text} /></Glass>
-        </Press>
-        <ProductMedia uri={p.images[0]} width={imgW} />
-        <GlassCard strong style={{ padding: space.xl }}>
+      <Screen maxWidth={720} style={{ paddingBottom: 160 }}>
+        <View style={styles.header}>
+          <Press onPress={() => router.back()} accessibilityLabel={t("shop.back")}>
+            <Glass radius={radius.pill} strong style={styles.round}><Ionicons name="chevron-back" size={22} color={color.text} /></Glass>
+          </Press>
+          <Press onPress={share} accessibilityLabel={t("shop.share")}>
+            <Glass radius={radius.pill} strong style={styles.round}><Ionicons name="share-outline" size={22} color={color.text} /></Glass>
+          </Press>
+        </View>
+        <ProductGallery images={p.images} width={imgW} title={p.title} />
+        <GlassCard strong style={{ padding: space.xl, gap: space.md }}>
           <Txt variant="caption" faint>{p.brand}</Txt>
           <Txt variant="title">{p.title}</Txt>
           <Price krw={p.priceKrw} compareAtKrw={p.compareAtKrw} size="display" />
-          <SellerBlock product={p} />
+          <SellerBlock seller={p.seller} />
+          <FitSummary productId={p.id} locale={locale} />
         </GlassCard>
         <GlassCard>
           <VariantPicker product={p} size={size} color={colorName} onSize={(s) => { setSize(s); setColorName(firstInStock(p, s)?.color ?? colorName); }} onColor={setColorName} />
           <Txt variant="caption" tone={canBuy ? color.success : color.danger}>
-            {canBuy ? t("shop.inStock", { count: variant?.stock ?? 0 }) : t("shop.soldOut")}
+            {!canBuy ? t("shop.soldOut") : stockState(stock) === "low" ? t("shop.lowStock", { count: stock }) : t("shop.inStock", { count: stock })}
           </Txt>
+          <SizeChartSheet rows={p.sizeChart} />
         </GlassCard>
-        <SizeChart rows={p.sizeChart} />
         <ReviewsSection productId={p.id} />
         <Txt variant="caption" dim>{t("shop.fitLabel")}: {t(`shop.fit.${p.fit}`)}</Txt>
       </Screen>
-      <View style={[styles.dock, { paddingBottom: Math.max(insets.bottom, space.md) }]} pointerEvents="box-none">
-        <Glass radius={radius.pill} strong style={styles.dockBar}>
-          <Price krw={p.priceKrw} />
-          <Button label={added ? t("shop.added") : t("shop.addToCart")} icon={added ? "checkmark-circle" : "bag-add"} onPress={add} disabled={!canBuy} />
-        </Glass>
-      </View>
-    </View>
-  );
-}
-
-function ProductMedia({ uri, width }: { uri: string | undefined; width: number }) {
-  return (
-    <View style={[styles.media, { width, height: width }]}>
-      {uri ? <Image source={uri} style={{ width, height: width }} contentFit="cover" transition={300} /> : null}
-    </View>
-  );
-}
-
-/** Seller identity block required above the fold (E-Commerce Act art. 20, ADR-033). */
-function SellerBlock({ product }: { product: Product }) {
-  const { t } = useT();
-  const s = product.seller;
-  return (
-    <View style={{ gap: space.xs }} accessibilityLabel={t("shop.sellerIdentity")}>
-      <Txt variant="caption" dim>{t("shop.soldBy", { name: s.name })}</Txt>
-      <Txt variant="caption" faint>{t("shop.representative")}: {s.representative} · {t("shop.businessNo")}: {s.businessNo}</Txt>
-      <Txt variant="caption" faint>{t("shop.mailOrderNo")}: {s.mailOrderNo} · {s.contact}</Txt>
+      <StickyBuyBar
+        priceKrw={p.priceKrw}
+        state={{ canBuy, added, soldOut: !canBuy }}
+        onAdd={add}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  header: { flexDirection: "row", justifyContent: "space-between" },
   round: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  media: { alignSelf: "center", borderRadius: radius.xl, overflow: "hidden" },
-  dock: { position: "absolute", left: space.lg, right: space.lg, bottom: 0, alignItems: "center" },
-  dockBar: { flexDirection: "row", alignItems: "center", gap: space.md, paddingLeft: space.xl, padding: space.sm, width: "100%", maxWidth: 560 },
 });

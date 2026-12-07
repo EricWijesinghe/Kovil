@@ -65,3 +65,21 @@ module "budget" {
   monthly_limit_usd = var.monthly_budget_usd
   alert_emails      = var.alert_emails
 }
+
+module "observability" {
+  source = "../../modules/observability"
+  providers = {
+    aws           = aws
+    aws.us_east_1 = aws.us_east_1
+  }
+  env                     = "stg"
+  alert_emails            = var.alert_emails
+  monthly_limit_usd       = var.monthly_budget_usd
+  alb_arn_suffix          = module.api.alb_arn_suffix
+  target_group_arn_suffix = module.api.target_group_arn_suffix
+  ecs_cluster_name        = module.api.cluster_name
+  ecs_service_name        = module.api.service_name
+  db_identifier           = module.db.identifier
+  # Literal names from the events module naming (kovil-<env>-events-dlq); known at plan time.
+  dlq_names = ["kovil-stg-events-dlq"]
+}

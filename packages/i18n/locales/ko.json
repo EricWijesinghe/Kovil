@@ -281,6 +281,9 @@
       "fitSmall": "작게 맞아요",
       "fitTrueToSize": "사이즈 그대로예요",
       "fitLarge": "크게 맞아요"
+    },
+    "seo": {
+      "home": "홈"
     }
   },
   "shop": {
@@ -370,7 +373,29 @@
       "kk": "Қазақша",
       "ky": "Кыргызча",
       "ar": "العربية"
-    }
+    },
+    "rail": {
+      "newArrivals": "신상품",
+      "under": "{amount} 이하",
+      "trending": "지금 인기 할인"
+    },
+    "hero": {
+      "brand": "추천",
+      "clothingFirst": "의류부터, 합리적인 가격"
+    },
+    "sizeChart": "사이즈표",
+    "done": "완료",
+    "share": "공유",
+    "imageOf": "이미지 {index} / {total}",
+    "zoomHint": "두 손가락으로 벌려 확대",
+    "fitSmall": "작게 나와요",
+    "fitTrue": "정사이즈",
+    "fitLarge": "크게 나와요",
+    "fitFromReviews": "핏, 리뷰 {count}건 기준",
+    "shipFree": "무료배송",
+    "shipFee": "배송비 {amount}",
+    "shipDays": "영업일 {min}–{max}일 내 발송",
+    "lowStock": "{count}개 남음"
   },
   "auth": {
     "signIn": "로그인",

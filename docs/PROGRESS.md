@@ -276,3 +276,24 @@ Scope: review and fixes only. Nothing committed or pushed. P1-owned paths not to
 - Not committed or pushed. Docker ITs unverified.
 - Console returns: no timeline or items in ReturnView; no list cursor.
 - Step-up Console `stepUp.test.ts` not run.
+
+## Wave 6 (6 slices: ui-motion, home, pdp, web-seo, visual-qa, ops)
+
+**Verified (local)**
+- i18n: `pending/{home,pdp,web-seo}.{en,ko}.json` deep-merged into `en.json`/`ko.json` (no key conflicts); pending dir deleted; `check-i18n.mjs` passes; `node --test` 7/7.
+- Customer home/pdp named imports from `@kovil/ui` resolve to existing exports (incl. `tokens`/`format` star re-exports, `gradient.tiles`). Bare imports (`expo-image`, `@expo/vector-icons`, `react-native-reanimated`, `react-native-safe-area-context`, `expo-router`, `vitest`) all declared in `apps/customer/package.json`.
+- `actionlint` clean on `e2e.yml`; YAML parses.
+- Terraform: `fmt -check -recursive` clean; `validate` valid in dev, stg, prod.
+
+**Not run (no local installs)**
+- vitest, tsc, lint, `next build`, lighthouse, Playwright visual, expo export.
+- Terraform plan (no apply).
+
+**Open**
+- ui-motion: Reanimated layout-builder chains and `GlassView tintColor` tsc; reduce-motion/transparency device check; Press highlight untested on device.
+- home: `/v1/products` has no `cursor` param (infinite scroll inert until openapi adds it); `useFeed` untested; "Trending" ranks by discount depth.
+- pdp: no device test of pinch or sheets; shipping thresholds hardcoded; share has no URL.
+- web-seo: `SITE_ENV=production` required in deploy env (else noindex); `SITEMAP_PRODUCT_SHARDS` manual; needs API count/sitemap endpoint; `/search` route missing (SearchAction dangles); OG font lacks Hangul; Naver/Daum meta unverified.
+- visual-qa: customer expo export is build-check only; console `ar` may be unsupported.
+- ops: SNS email subscriptions and billing alerts per account to confirm; us-east-1 billing alarm has no dashboard widget; PIPA 72h and PIPC/KISA details unverified.
+- Not committed or pushed.

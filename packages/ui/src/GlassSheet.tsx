@@ -1,23 +1,25 @@
 import type { ReactNode } from "react";
 import { Modal, Pressable, StyleSheet, View } from "react-native";
-import Animated, { FadeIn, FadeOut, SlideInDown, SlideOutDown, useReducedMotion } from "react-native-reanimated";
+import Animated, { FadeIn, FadeOut, useReducedMotion } from "react-native-reanimated";
 import { Glass } from "./Glass";
-import { DURATION, motionDuration } from "./motion";
+import { DURATION } from "./motion";
+import { sheetEntering, sheetExiting } from "./transitions";
 import { radius, space } from "./tokens";
 
-/** Bottom sheet over a scrim. Reduced motion: instant show/hide. Back/scrim tap calls onClose. */
+/** Bottom sheet over a scrim. Spring physics; reduced motion fades. Back/scrim tap calls onClose. */
 export function GlassSheet({ visible, onClose, children }: {
   visible: boolean; onClose: () => void; children: ReactNode;
 }) {
   const reduced = useReducedMotion();
-  const ms = motionDuration(reduced, DURATION.base);
+  const ms = reduced ? DURATION.fast : DURATION.base;
   return (
     <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
-      <Animated.View {...(reduced ? {} : { entering: FadeIn.duration(ms), exiting: FadeOut.duration(ms) })} style={styles.scrim}>
+      <Animated.View entering={FadeIn.duration(ms)} exiting={FadeOut.duration(ms)} style={styles.scrim}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" />
       </Animated.View>
       <Animated.View
-        {...(reduced ? {} : { entering: SlideInDown.duration(ms), exiting: SlideOutDown.duration(ms) })}
+        entering={sheetEntering(reduced)}
+        exiting={sheetExiting(reduced)}
         style={styles.anchor}
         pointerEvents="box-none"
         accessibilityViewIsModal

@@ -281,6 +281,9 @@
       "fitSmall": "Fits small",
       "fitTrueToSize": "True to size",
       "fitLarge": "Fits large"
+    },
+    "seo": {
+      "home": "Home"
     }
   },
   "shop": {
@@ -370,7 +373,29 @@
       "kk": "Қазақша",
       "ky": "Кыргызча",
       "ar": "العربية"
-    }
+    },
+    "rail": {
+      "newArrivals": "New arrivals",
+      "under": "Under {amount}",
+      "trending": "Trending deals"
+    },
+    "hero": {
+      "brand": "Featured",
+      "clothingFirst": "Clothing first, fair prices"
+    },
+    "sizeChart": "Size chart",
+    "done": "Done",
+    "share": "Share",
+    "imageOf": "image {index} of {total}",
+    "zoomHint": "Pinch with two fingers to zoom",
+    "fitSmall": "Runs small",
+    "fitTrue": "True to size",
+    "fitLarge": "Runs large",
+    "fitFromReviews": "Fit, from {count} reviews",
+    "shipFree": "Free shipping",
+    "shipFee": "Shipping {amount}",
+    "shipDays": "Ships in {min}–{max} business days",
+    "lowStock": "Only {count} left"
   },
   "auth": {
     "signIn": "Sign in",

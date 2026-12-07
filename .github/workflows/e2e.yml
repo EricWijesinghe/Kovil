@@ -5,6 +5,8 @@ name: e2e
 
 on:
   pull_request:
+  push:
+    branches: [main]
   schedule:
     - cron: "17 18 * * *" # 03:17 KST nightly
   workflow_dispatch:
@@ -18,6 +20,7 @@ concurrency:
 
 jobs:
   playwright:
+    if: github.event_name != 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -56,3 +59,73 @@ jobs:
       - if: failure() && steps.lock.outputs.present == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: e2e-report, path: e2e/playwright-report/, retention-days: 7 }
+
+  # Visual QA: screenshots + axe on push to main. Non-blocking: every build/serve/test step is gated
+  # on the previous outcome, and the job itself is continue-on-error so ci.yml is never affected.
+  visual:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    continue-on-error: true
+    env:
+      API_BASE: http://127.0.0.1:8080
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - id: lock
+        run: echo "present=$(test -f pnpm-lock.yaml && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - if: steps.lock.outputs.present == 'true'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - if: steps.lock.outputs.present == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version-file: .node-version, cache: pnpm }
+      - id: deps
+        if: steps.lock.outputs.present == 'true'
+        continue-on-error: true
+        run: pnpm install --frozen-lockfile
+      - id: build-console
+        if: steps.deps.outcome == 'success'
+        continue-on-error: true
+        env: { VITE_API_BASE_URL: "${{ env.API_BASE }}" }
+        run: pnpm --filter @kovil/console build
+      - id: build-web
+        if: steps.deps.outcome == 'success'
+        continue-on-error: true
+        env: { NEXT_PUBLIC_API_BASE_URL: "${{ env.API_BASE }}" }
+        run: pnpm --filter @kovil/web build
+      - id: browsers
+        if: steps.build-console.outcome == 'success' && steps.build-web.outcome == 'success'
+        continue-on-error: true
+        run: pnpm --filter @kovil/e2e install-browsers
+      - id: serve
+        if: steps.browsers.outcome == 'success'
+        continue-on-error: true
+        name: Serve built apps
+        run: |
+          pnpm --filter @kovil/console exec vite preview --host 127.0.0.1 --port 4173 --strictPort > "$RUNNER_TEMP/console.log" 2>&1 &
+          pnpm --filter @kovil/web exec next start --hostname 127.0.0.1 --port 3000 > "$RUNNER_TEMP/web.log" 2>&1 &
+          curl --retry 30 --retry-delay 2 --retry-connrefused -fsS http://127.0.0.1:4173/ -o /dev/null
+          curl --retry 30 --retry-delay 2 --retry-connrefused -fsS http://127.0.0.1:3000/en -o /dev/null
+      - id: shots
+        if: steps.serve.outcome == 'success'
+        continue-on-error: true
+        name: Capture screenshots and axe
+        env:
+          CI: "true"
+          VISUAL_QA: "1"
+          API_MOCK_ORIGIN: ${{ env.API_BASE }}
+          CONSOLE_BASE_URL: http://127.0.0.1:4173
+          WEB_BASE_URL: http://127.0.0.1:3000
+        run: pnpm --filter @kovil/e2e exec playwright test --project=visual
+      - id: customer
+        if: steps.deps.outcome == 'success'
+        continue-on-error: true
+        name: Customer web export (build check only)
+        run: pnpm --filter @kovil/customer exec expo export --platform web
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ui-screenshots
+          path: e2e/screenshots/
+          retention-days: 14
+          if-no-files-found: ignore

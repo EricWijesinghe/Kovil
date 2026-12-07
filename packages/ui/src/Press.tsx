@@ -1,25 +1,31 @@
-import * as Haptics from "expo-haptics";
 import type { ReactNode } from "react";
-import { Platform, Pressable, type PressableProps, type StyleProp, type ViewStyle } from "react-native";
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from "react-native-reanimated";
-import { pressScale, SPRING } from "./motion";
+import { Pressable, StyleSheet, type PressableProps, type StyleProp, type ViewStyle } from "react-native";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
+import { tap, type HapticKind } from "./haptics";
+import { DURATION, highlightOpacity, pressScale, SPRING_PRESETS, transitionFor } from "./motion";
+
+export { tap } from "./haptics";
 
 const APressable = Animated.createAnimatedComponent(Pressable);
 
-export function tap(kind: "light" | "medium" | "success" = "light") {
-  if (Platform.OS === "web") return;
-  if (kind === "success") void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-  else void Haptics.impactAsync(kind === "medium" ? Haptics.ImpactFeedbackStyle.Medium : Haptics.ImpactFeedbackStyle.Light);
-}
-
-/** Pressable that sinks under the finger on the shared spring, plus a haptic tick. Reduced motion: no scale. */
-export function Press({ children, style, onPress, haptic = "light", ...rest }: Omit<PressableProps, "style" | "children"> & {
-  children: ReactNode; style?: StyleProp<ViewStyle>; haptic?: "light" | "medium" | "success" | false;
+/**
+ * Pressable that sinks under the finger on the snappy spring, shows a pressed highlight, and fires a haptic
+ * tick. Reduced motion: no scale, highlight fades only. `highlight={false}` for text-only links.
+ */
+export function Press({ children, style, onPress, haptic = "light", highlight = true, ...rest }: Omit<PressableProps, "style" | "children"> & {
+  children: ReactNode; style?: StyleProp<ViewStyle>; haptic?: HapticKind | false; highlight?: boolean;
 }) {
   const reduced = useReducedMotion();
   const s = useSharedValue(1);
+  const h = useSharedValue(0);
   const a = useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }));
-  const sink = (pressed: boolean) => { s.value = withSpring(pressScale(pressed, reduced), SPRING); };
+  const hl = useAnimatedStyle(() => ({ opacity: h.value }));
+  const borderRadius = StyleSheet.flatten(style)?.borderRadius ?? 0;
+  const sink = (pressed: boolean) => {
+    s.value = withSpring(pressScale(pressed, reduced), SPRING_PRESETS.snappy);
+    const t = transitionFor("snappy", reduced);
+    h.value = withTiming(highlightOpacity(pressed), { duration: t.kind === "fade" ? t.ms : DURATION.fast });
+  };
   return (
     <APressable
       accessibilityRole="button"
@@ -30,6 +36,7 @@ export function Press({ children, style, onPress, haptic = "light", ...rest }: O
       style={[a, style]}
     >
       {children}
+      {highlight ? <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius, backgroundColor: "#FFFFFF" }, hl]} /> : null}
     </APressable>
   );
 }

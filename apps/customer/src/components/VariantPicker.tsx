@@ -1,10 +1,11 @@
 import { Chip, Txt, space } from "@kovil/ui";
 import { StyleSheet, View } from "react-native";
-import { colorsOf, isSizeSoldOut, sizesOf } from "../catalog/variants";
+import { colorsOf, findVariant, isSizeSoldOut, sizesOf } from "../catalog/variants";
 import type { Product } from "../api/types";
 import { useT } from "../i18n";
+import { stockState } from "../product/stock";
 
-/** Size row then colour row. Sold-out sizes are shown but not selectable (FR-CUS-008). */
+/** Size row then colour row. Sold-out sizes and colours are shown but not selectable; low stock is labelled (FR-CUS-008). */
 export function VariantPicker({ product, size, color, onSize, onColor }: {
   product: Product; size: string; color: string; onSize: (s: string) => void; onColor: (c: string) => void;
 }) {
@@ -24,9 +25,14 @@ export function VariantPicker({ product, size, color, onSize, onColor }: {
       </View>
       <Txt variant="caption" dim>{t("shop.color")}</Txt>
       <View style={styles.row}>
-        {colors.map((c) => (
-          <Chip key={c} label={c} selected={c === color} onPress={() => onColor(c)} />
-        ))}
+        {colors.map((c) => {
+          const stock = findVariant(product, size, c)?.stock ?? 0;
+          const state = stockState(stock);
+          const label = state === "out" ? `${c} · ${t("shop.soldOut")}` : c;
+          return (
+            <Chip key={c} label={label} selected={c === color} onPress={state === "out" ? undefined : () => onColor(c)} />
+          );
+        })}
       </View>
     </View>
   );

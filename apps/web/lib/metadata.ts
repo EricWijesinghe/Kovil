@@ -1,16 +1,20 @@
 import type { Metadata } from "next";
-import { CONTENT_LOCALES, type Locale } from "./locales";
+import type { Locale } from "./locales";
+import { alternates, isProduction } from "./seo";
 import { SITE_NAME, SITE_URL } from "./site";
 
 type PageMeta = { locale: Locale; path: string; title: string; description: string };
 
-// hreflang only for locales with content; canonical is the per-locale path.
+// hreflang only for published locales (see seo.alternates); canonical is the per-locale path.
 export function pageMetadata({ locale, path, title, description }: PageMeta): Metadata {
-  const languages = Object.fromEntries(CONTENT_LOCALES.map((l) => [l, `${SITE_URL}/${l}${path}`]));
+  const indexable = isProduction();
+  const url = `${SITE_URL}/${locale}${path}`;
   return {
     title: `${title} · ${SITE_NAME}`,
     description,
-    alternates: { canonical: `${SITE_URL}/${locale}${path}`, languages },
-    openGraph: { title, description, siteName: SITE_NAME, type: "website" },
+    alternates: { canonical: url, languages: alternates(path) },
+    robots: { index: indexable, follow: indexable },
+    openGraph: { title, description, url, siteName: SITE_NAME, type: "website" },
+    twitter: { card: "summary_large_image", title, description },
   };
 }

@@ -1,0 +1,57 @@
+/** Glass material weights. thin = lightest veil, thick = most opaque, closest to a solid card. */
+export type GlassMaterial = "thin" | "regular" | "thick";
+
+/** Solid fallback for Reduce Transparency when no tint is given (matches the legacy Glass fallback). */
+export const SOLID_GLASS = "#221B52";
+
+const FILL: Record<GlassMaterial, string> = {
+  thin: "rgba(255,255,255,0.06)",
+  regular: "rgba(255,255,255,0.10)",
+  thick: "rgba(255,255,255,0.18)",
+};
+
+/** Blur strength multiplier on web / Android backdrop blur. */
+const BLUR_SCALE: Record<GlassMaterial, number> = { thin: 0.6, regular: 1, thick: 1.25 };
+
+/** Alpha byte appended to a #RRGGBB tint (about 15%, 25%, 35% opacity). */
+const TINT_ALPHA: Record<GlassMaterial, string> = { thin: "26", regular: "40", thick: "59" };
+
+const HEX_RGB = /^#[0-9a-f]{6}$/i;
+
+/**
+ * Resolves the material. Legacy `strong` maps to thick so existing call sites keep their look:
+ * default -> regular, strong -> thick.
+ */
+export function materialFor(material: GlassMaterial | undefined, strong: boolean | undefined): GlassMaterial {
+  return material ?? (strong ? "thick" : "regular");
+}
+
+/** iOS 26 liquid glass variant. Thick uses the heavier "regular" style; thin and regular keep the "clear" style. */
+export function liquidStyleFor(material: GlassMaterial): "clear" | "regular" {
+  return material === "thick" ? "regular" : "clear";
+}
+
+/** Blur intensity for the web/Android fallback, scaled per material. */
+export function blurIntensity(base: number, material: GlassMaterial): number {
+  return Math.round(base * BLUR_SCALE[material]);
+}
+
+/**
+ * Background for the translucent path. A tint is a #RRGGBB hue laid under the material at a
+ * material-dependent alpha. Throws on malformed tints: they are developer input, fail loudly.
+ */
+export function glassFill(material: GlassMaterial, tint?: string): string {
+  if (tint === undefined) return FILL[material];
+  if (!HEX_RGB.test(tint)) throw new TypeError(`Glass tint must be #RRGGBB, got "${tint}"`);
+  return `${tint}${TINT_ALPHA[material]}`;
+}
+
+/**
+ * Background for the Reduce Transparency solid path. Tints become opaque so the hue survives;
+ * callers must keep text on a tint at >= 4.5:1 (WCAG 2.2 AA).
+ */
+export function solidFill(tint?: string): string {
+  if (tint === undefined) return SOLID_GLASS;
+  if (!HEX_RGB.test(tint)) throw new TypeError(`Glass tint must be #RRGGBB, got "${tint}"`);
+  return tint;
+}

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { localeOrNotFound } from "@/lib/route";
 import { t } from "@/lib/messages";
 import { pageMetadata } from "@/lib/metadata";
-import { organizationLd } from "@/lib/jsonld";
+import { organizationLd, webSiteLd } from "@/lib/jsonld";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { JsonLd } from "@/components/JsonLd";
 
@@ -19,6 +19,7 @@ export default async function HomePage({ params }: Props) {
   return (
     <>
       <JsonLd data={organizationLd(SITE_NAME, SITE_URL)} />
+      <JsonLd data={webSiteLd(SITE_NAME, SITE_URL, `${SITE_URL}/${locale}/search?q={search_term_string}`)} />
       <section className="k-glass k-panel">
         <h1>{t(locale, "w.home.title")}</h1>
         <p>{t(locale, "w.home.tagline")}</p>

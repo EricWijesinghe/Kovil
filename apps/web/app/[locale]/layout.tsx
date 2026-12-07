@@ -1,11 +1,16 @@
 import type { ReactNode } from "react";
+import type { Metadata } from "next";
 import { LOCALES, textDirection } from "@/lib/locales";
 import { localeOrNotFound } from "@/lib/route";
 import { tokenCss } from "@/lib/tokens";
 import { t } from "@/lib/messages";
+import { verificationMeta } from "@/lib/seo";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ConsentBanner } from "@/components/ConsentBanner";
 import "../globals.css";
+
+// Search-engine verification tokens (Google, Naver, Daum) come from env; absent tokens render nothing.
+export const metadata: Metadata = { verification: verificationMeta() };
 
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));

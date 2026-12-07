@@ -1,47 +1,59 @@
-import { Button, Empty, Failed, Glass, GlassTile, Loading, Press, Screen, Txt, radius, space } from "@kovil/ui";
+import { formatKrw, Glass, Press, Screen, Txt, radius, space } from "@kovil/ui";
 import { router } from "expo-router";
-import { ScrollView, StyleSheet } from "react-native";
-import { ProductGrid } from "../../../src/components/ProductGrid";
-import { CATEGORIES } from "../../../src/catalog/categories";
-import { useProducts } from "../../../src/catalog/useProducts";
+import { Linking, StyleSheet, View } from "react-native";
+import type { ProductSummary } from "../../../src/api/types";
+import { CategoryChips } from "../../../src/home/CategoryChips";
+import { DiscoveryList } from "../../../src/home/DiscoveryList";
+import { HeroCarousel } from "../../../src/home/HeroCarousel";
+import { Rail } from "../../../src/home/Rail";
+import { recordAdEvent } from "../../../src/home/adApi";
+import type { BannerCreative } from "../../../src/home/banner";
+import { newArrivals, trending, UNDER_KRW, underPrice } from "../../../src/home/rails";
+import { useFeed } from "../../../src/home/useFeed";
+import { useHomeBanner } from "../../../src/home/useHomeBanner";
 import { useT } from "../../../src/i18n";
 
-/** Home: campaign banner slot, category strip, curated clothing feed (clothing launches first). */
+const openProduct = (p: ProductSummary) => router.push(`/(shop)/product/${p.id}`);
+const openBrowse = () => router.push("/(shop)/(tabs)/browse");
+
+/** Served ad click: record best-effort, open only the validated https destination. */
+function openAd(b: BannerCreative) {
+  if (!b.ctaUrl) return;
+  void recordAdEvent(b.serveId, "CLICK").catch(() => undefined); // analytics best-effort, see useHomeBanner
+  void Linking.openURL(b.ctaUrl);
+}
+
+/** Home: served hero banner, clothing chips, curated rails, then the infinite discovery grid. */
 export default function HomeScreen() {
-  const { t } = useT();
-  const feed = useProducts("");
-  return (
-    <Screen>
-      <Press onPress={() => router.push("/(shop)/search")} accessibilityLabel={t("shop.search")} style={{ width: "100%" }}>
+  const { t, locale } = useT();
+  const feed = useFeed(locale);
+  const banner = useHomeBanner(locale);
+  const header = (
+    <View style={styles.header}>
+      <Press onPress={() => router.push("/(shop)/search")} accessibilityLabel={t("shop.search")} style={styles.full}>
         <Glass radius={radius.pill} strong style={styles.search}>
           <Txt dim>{t("shop.searchPlaceholder")}</Txt>
         </Glass>
       </Press>
-      <Glass radius={radius.lg} strong style={styles.banner}>
-        <Txt variant="caption" faint>{t("shop.sponsoredLabel")}</Txt>
-        <Txt variant="title">{t("shop.tagline")}</Txt>
-        <Button label={t("shop.seeNew")} onPress={() => router.push("/(shop)/(tabs)/browse")} kind="glass" />
-      </Glass>
-      <Txt variant="bodyLg" style={{ fontWeight: "700" }}>{t("shop.categories")}</Txt>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip}>
-        {CATEGORIES.map((c, i) => (
-          <GlassTile key={c.id} index={i} label={t(c.labelKey)} width={140} onPress={() => router.push({ pathname: "/(shop)/(tabs)/browse", params: { category: c.id } })} />
-        ))}
-      </ScrollView>
-      <Txt variant="bodyLg" style={{ fontWeight: "700" }}>{t("shop.curated")}</Txt>
-      {feed.loading ? <Loading /> : feed.error ? (
-        <Failed text={t("shop.loadError")} retryLabel={t("shop.retry")} onRetry={feed.reload} />
-      ) : feed.items.length === 0 ? (
-        <Empty text={t("shop.empty")} />
-      ) : (
-        <ProductGrid items={feed.items} onOpen={(p) => router.push(`/(shop)/product/${p.id}`)} />
-      )}
+      <HeroCarousel banner={banner} onFallbackPress={openBrowse} onAdPress={openAd} />
+      <Txt variant="bodyLg" style={styles.heading}>{t("shop.categories")}</Txt>
+      <CategoryChips onSelect={(id) => router.push({ pathname: "/(shop)/(tabs)/browse", params: { category: id } })} />
+      <Rail title={t("shop.rail.newArrivals")} items={newArrivals(feed.items)} onOpen={openProduct} />
+      <Rail title={t("shop.rail.under", { amount: formatKrw(UNDER_KRW) })} items={underPrice(feed.items)} onOpen={openProduct} />
+      <Rail title={t("shop.rail.trending")} items={trending(feed.items)} onOpen={openProduct} />
+      <Txt variant="bodyLg" style={styles.heading}>{t("shop.curated")}</Txt>
+    </View>
+  );
+  return (
+    <Screen scroll={false}>
+      <DiscoveryList header={header} feed={feed} onOpen={openProduct} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  header: { gap: space.lg },
+  full: { width: "100%" },
   search: { paddingVertical: space.md, paddingHorizontal: space.lg },
-  banner: { padding: space.lg, gap: space.sm, minHeight: 140, justifyContent: "flex-end" },
-  strip: { gap: space.md, paddingVertical: space.xs },
+  heading: { fontWeight: "700" },
 });

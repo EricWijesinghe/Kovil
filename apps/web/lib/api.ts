@@ -1,4 +1,6 @@
 // Contract: packages/api/openapi.yaml v0.2.0 (ProductDetail, ProductSummary, Category, paths under /v1/products and /v1/categories).
+import { shardOf } from "./seo";
+
 export const REVALIDATE_SECONDS = 300;
 
 export type Fit = "slim" | "regular" | "relaxed" | "oversized";
@@ -66,6 +68,19 @@ export const getProduct = (id: string): Promise<Product | null> =>
 export const getCategoryProducts = (slug: string): Promise<Page<ProductSummary> | null> =>
   getJson<Page<ProductSummary>>(`/v1/categories/${encodeURIComponent(slug)}/products?limit=50`);
 
-// shortcut: first page only (100 URLs), cursor walk needed before sitemap shards exceed 50,000 URLs
-export const getProductSummaries = async (): Promise<ProductSummary[]> =>
-  (await getJson<Page<ProductSummary>>("/v1/products?limit=100"))?.items ?? [];
+/** Walks every live product page and keeps ids in one sitemap shard; memory stays at ~1/shards of the catalogue. */
+// shortcut: full cursor walk per shard request; swap for an API sitemap feed or count endpoint at millions of SKUs
+export async function getProductIdsInShard(shard: number, shards: number): Promise<string[]> {
+  const ids: string[] = [];
+  const seen = new Set<string>();
+  let cursor: string | null = null;
+  do {
+    const query = cursor ? `&cursor=${encodeURIComponent(cursor)}` : "";
+    const page: Page<ProductSummary> | null = await getJson<Page<ProductSummary>>(`/v1/products?limit=100${query}`);
+    for (const item of page?.items ?? []) if (shardOf(item.id, shards) === shard) ids.push(item.id);
+    cursor = page?.nextCursor ?? null;
+    if (cursor !== null && seen.has(cursor)) throw new Error("product cursor loop detected");
+    if (cursor !== null) seen.add(cursor);
+  } while (cursor !== null);
+  return ids;
+}

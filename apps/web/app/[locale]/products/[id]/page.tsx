@@ -38,10 +38,15 @@ export default async function ProductPage({ params }: Props) {
   const url = `${SITE_URL}/${locale}/products/${id}`;
   const seller = product.seller;
   const image = product.images[0];
+  const crumbs = [
+    { name: t(locale, "w.seo.home"), url: `${SITE_URL}/${locale}` },
+    { name: product.category, url: `${SITE_URL}/${locale}/categories/${encodeURIComponent(product.category)}` },
+    { name: product.title, url },
+  ];
   return (
     <article>
-      <JsonLd data={productLd(product, url)} />
-      <JsonLd data={breadcrumbLd([{ name: product.title, url }])} />
+      <JsonLd data={productLd(product, url, reviews ?? undefined)} />
+      <JsonLd data={breadcrumbLd(crumbs)} />
       {image ? (
         <div className="k-glass k-panel">
           <Image src={image} alt={product.title} width={960} height={1200} sizes="(max-width: 720px) 100vw, 480px" priority />

@@ -38,5 +38,9 @@ export default defineConfig({
       testDir: "./tests/sandbox",
       use: { ...devices["Desktop Chrome"], baseURL: WEB_URL },
     },
+    // Visual QA screenshots: opt-in so PR and nightly runs stay unchanged (see e2e.yml `visual` job).
+    ...(process.env.VISUAL_QA
+      ? [{ name: "visual", testDir: "./tests/visual", use: { ...devices["Desktop Chrome"] } }]
+      : []),
   ],
 });
