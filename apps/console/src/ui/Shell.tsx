@@ -23,6 +23,8 @@ const NAV = [
   { key: "audit", to: "/audit", label: "o.audit" },
   { key: "recon", to: "/recon-breaks", label: "recon.title" },
   { key: "flags", to: "/flags", label: "flags.nav" },
+  { key: "deals", to: "/deals", label: "dealAdmin.title" },
+  { key: "support", to: "/support", label: "support.queue.title" },
   { key: "settings", to: "/settings", label: "o.settings" },
 ] as const satisfies readonly { key: ScreenKey; to: string; label: string }[];
 

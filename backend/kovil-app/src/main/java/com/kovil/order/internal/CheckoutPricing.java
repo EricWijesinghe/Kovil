@@ -6,6 +6,7 @@ import com.kovil.shared.money.Krw;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,6 +40,31 @@ final class CheckoutPricing {
           .add(new PricedLine(sku, line.qty(), lineTotal));
     }
     return new PricedCart(groups, items.won());
+  }
+
+  /** Copies each SKU that has a deal price, leaving the catalog snapshots themselves untouched. */
+  static Map<Long, SkuSnapshot> withDealPrices(
+      Map<Long, SkuSnapshot> skus, Map<Long, Long> dealPrices) {
+    Map<Long, SkuSnapshot> priced = new HashMap<>(skus);
+    dealPrices.forEach(
+        (skuId, price) -> {
+          SkuSnapshot s = priced.get(skuId);
+          if (s != null) {
+            priced.put(
+                skuId,
+                new SkuSnapshot(
+                    s.skuId(),
+                    s.skuPublicId(),
+                    s.productPublicId(),
+                    s.sellerUserId(),
+                    s.productTitle(),
+                    s.size(),
+                    s.color(),
+                    price,
+                    s.purchasable()));
+          }
+        });
+    return priced;
   }
 
   static long subtotal(List<PricedLine> lines) {

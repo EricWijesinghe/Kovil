@@ -1,5 +1,6 @@
 package com.kovil.payment.internal;
 
+import com.kovil.payment.api.PaymentReceipt;
 import com.kovil.payment.api.VirtualAccount;
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -201,6 +202,56 @@ class PaymentRepository {
             .param("e", p.easyPayProvider())
             .update()
         == 1;
+  }
+
+  /** Stores Toss receipt links on the payment row; a null link keeps the stored value. */
+  void attachReceipts(UUID paymentId, String cardReceiptUrl, String cashReceiptUrl) {
+    jdbc.sql(
+            """
+            UPDATE payment
+            SET receipt_url = COALESCE(:card, receipt_url),
+                cash_receipt_url = COALESCE(:cash, cash_receipt_url)
+            WHERE id = :id
+            """)
+        .param("id", paymentId)
+        .param("card", cardReceiptUrl)
+        .param("cash", cashReceiptUrl)
+        .update();
+  }
+
+  boolean intentOwnedBy(UUID orderId, long buyerId) {
+    return jdbc.sql(
+            "SELECT EXISTS (SELECT 1 FROM payment_intent WHERE order_id = :o AND buyer_id = :b)")
+        .param("o", orderId)
+        .param("b", buyerId)
+        .query(Boolean.class)
+        .single();
+  }
+
+  /** Receipt links of every payment on one order, oldest first. */
+  List<PaymentReceipt> receipts(UUID orderId) {
+    return jdbc.sql(
+            """
+            SELECT p.id, p.method, p.amount_krw, p.approved_at, p.status,
+                   p.receipt_url, p.cash_receipt_url
+            FROM payment p JOIN payment_intent i ON i.id = p.intent_id
+            WHERE i.order_id = :o
+            ORDER BY p.created_at
+            """)
+        .param("o", orderId)
+        .query(
+            (rs, n) ->
+                new PaymentReceipt(
+                    rs.getObject("id", UUID.class),
+                    rs.getString("method"),
+                    rs.getLong("amount_krw"),
+                    rs.getTimestamp("approved_at") == null
+                        ? null
+                        : rs.getTimestamp("approved_at").toInstant(),
+                    rs.getString("status"),
+                    rs.getString("receipt_url"),
+                    rs.getString("cash_receipt_url")))
+        .list();
   }
 
   boolean markPaymentCanceled(UUID paymentId) {

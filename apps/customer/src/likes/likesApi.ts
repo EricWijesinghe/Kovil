@@ -1,0 +1,31 @@
+import { apiRequest } from "../api/client";
+
+export interface LikeState { productId: string; liked: boolean; likeCount: number }
+export interface FollowState { shopId: string; following: boolean; followerCount: number }
+export interface LikedProduct { productId: string; title: string; priceKrw: number; status: string; likeCount: number; likedAt: string }
+export interface FollowedShop { shopId: string; shopName: string; followerCount: number; followedAt: string }
+export interface FeedItem { productId: string; title: string; priceKrw: number; shopId: string; shopName: string }
+export interface CursorPage<T> { items: T[]; nextCursor: string | null }
+
+const page = (cursor?: string | null) => (cursor ? `?cursor=${encodeURIComponent(cursor)}` : "");
+
+export const getLikeState = (token: string, productId: string) =>
+  apiRequest<LikeState>(`/v1/me/likes/${productId}`, { token });
+
+export const setLiked = (token: string, productId: string, liked: boolean) =>
+  apiRequest<void>(`/v1/me/likes/${productId}`, { method: liked ? "PUT" : "DELETE", token });
+
+export const listLiked = (token: string, cursor?: string | null) =>
+  apiRequest<CursorPage<LikedProduct>>(`/v1/me/likes${page(cursor)}`, { token });
+
+export const getFollowState = (token: string, shopId: string) =>
+  apiRequest<FollowState>(`/v1/me/follows/${shopId}`, { token });
+
+export const setFollowing = (token: string, shopId: string, following: boolean) =>
+  apiRequest<void>(`/v1/me/follows/${shopId}`, { method: following ? "PUT" : "DELETE", token });
+
+export const listFollowed = (token: string, cursor?: string | null) =>
+  apiRequest<CursorPage<FollowedShop>>(`/v1/me/follows${page(cursor)}`, { token });
+
+export const listFollowFeed = (token: string, cursor?: string | null) =>
+  apiRequest<CursorPage<FeedItem>>(`/v1/me/follows/feed${page(cursor)}`, { token });

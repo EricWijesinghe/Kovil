@@ -6,6 +6,7 @@ import com.kovil.order.api.OrderDelivered;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
+import com.kovil.shipping.api.PurchaseConfirmation;
 import com.kovil.shipping.api.ShipmentApi;
 import com.kovil.shipping.api.ShipmentStatus;
 import com.kovil.shipping.api.ShipmentView;
@@ -28,11 +29,17 @@ class ShipmentService implements ShipmentApi {
   private final ShipmentRepository repo;
   private final ApplicationEventPublisher events;
   private final Clock clock;
+  private final PurchaseConfirmer confirmer;
 
-  ShipmentService(ShipmentRepository repo, ApplicationEventPublisher events, Clock clock) {
+  ShipmentService(
+      ShipmentRepository repo,
+      ApplicationEventPublisher events,
+      Clock clock,
+      PurchaseConfirmer confirmer) {
     this.repo = repo;
     this.events = events;
     this.clock = clock;
+    this.confirmer = confirmer;
   }
 
   @Override
@@ -53,6 +60,22 @@ class ShipmentService implements ShipmentApi {
       throw new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Not found");
     }
     return repo.listForOrder(orderId);
+  }
+
+  @Override
+  @Transactional
+  public PurchaseConfirmation confirmPurchase(long buyerId, UUID orderId) {
+    if (!repo.orderOwnedBy(orderId, buyerId)) {
+      throw new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Not found");
+    }
+    int confirmed = confirmer.confirm(orderId, null, clock.instant()).size();
+    if (confirmed == 0 && !repo.hasConfirmed(orderId)) {
+      throw new ApiException(
+          HttpStatus.CONFLICT,
+          ErrorCode.ORDER_STATE_CONFLICT,
+          "No delivered seller order to confirm");
+    }
+    return new PurchaseConfirmation(orderId, confirmed);
   }
 
   /** Applies one carrier snapshot. Delivered waybills also move the seller order forward. */

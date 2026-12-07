@@ -24,6 +24,12 @@ export default function ProfileScreen() {
             <Button label={t("points.title")} kind="glass" onPress={() => router.push("/(shop)/points")} />
             <Button label={t("referral.title")} kind="glass" onPress={() => router.push("/(shop)/referral")} />
             <Button label={t("promo.wallet.title")} kind="glass" onPress={() => router.push("/(shop)/coupons")} />
+            <Button label={t("likes.title")} kind="glass" onPress={() => router.push("/(shop)/likes")} />
+            <Button label={t("likes.followTitle")} kind="glass" onPress={() => router.push("/(shop)/following")} />
+            <Button label={t("inbox.title")} kind="glass" onPress={() => router.push("/(shop)/inbox")} />
+            <Button label={t("timeDeal.title")} kind="glass" onPress={() => router.push("/(shop)/deals")} />
+            <Button label={t("fit.title")} kind="glass" onPress={() => router.push("/(shop)/settings/fit-profile")} />
+            <Button label={t("support.helpTitle")} kind="glass" onPress={() => router.push("/(shop)/support")} />
             <Button label={t("shop.signOut")} kind="glass" onPress={end} />
           </>
         ) : (

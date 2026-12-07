@@ -9,6 +9,7 @@ import com.kovil.order.api.OrderPaymentApi;
 import com.kovil.order.internal.OrderRows.OrderRow;
 import com.kovil.order.internal.OrderRows.SellerOrderRow;
 import com.kovil.promo.api.PromoApi;
+import com.kovil.timedeal.api.TimeDealApi;
 import java.time.Clock;
 import java.util.OptionalLong;
 import java.util.UUID;
@@ -27,6 +28,7 @@ class OrderPaymentService implements OrderPaymentApi {
   private final InventoryApi inventory;
   private final ApplicationEventPublisher events;
   private final PromoApi promo;
+  private final TimeDealApi timeDeals;
   private final Clock clock;
 
   OrderPaymentService(
@@ -35,12 +37,14 @@ class OrderPaymentService implements OrderPaymentApi {
       InventoryApi inventory,
       ApplicationEventPublisher events,
       PromoApi promo,
+      TimeDealApi timeDeals,
       Clock clock) {
     this.repo = repo;
     this.orders = orders;
     this.inventory = inventory;
     this.events = events;
     this.promo = promo;
+    this.timeDeals = timeDeals;
     this.clock = clock;
   }
 
@@ -69,6 +73,7 @@ class OrderPaymentService implements OrderPaymentApi {
       return false;
     }
     promo.commit(orderId);
+    timeDeals.confirm(orderId);
     repo.updateOrderStatus(orderId, PAID, null);
     for (SellerOrderRow group : repo.sellerOrders(orderId)) {
       repo.updateSellerOrderStatus(group.id(), PAID);

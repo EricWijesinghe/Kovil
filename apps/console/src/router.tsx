@@ -17,6 +17,8 @@ import { PayoutsScreen } from "./screens/Payouts";
 import { ReviewReportsScreen } from "./screens/ReviewReports";
 import { SellerApplicationsScreen } from "./screens/SellerApplications";
 import { ReturnsScreen } from "./screens/Returns";
+import { DealManagerScreen } from "./deals/DealManagerScreen";
+import { SupportQueueScreen } from "./support/SupportQueueScreen";
 import { AdsCampaignsScreen } from "./screens/ads/AdsCampaignsScreen";
 import { AdsCampaignDetailScreen } from "./screens/ads/AdsCampaignDetailScreen";
 import { CmsPagesScreen } from "./screens/cms/CmsPagesScreen";
@@ -57,6 +59,8 @@ const routeTree = rootRoute.addChildren([
   route("/audit", AuditScreen),
   route("/recon-breaks", ReconBreaksScreen),
   route("/flags", FlagsScreen),
+  route("/deals", DealManagerScreen),
+  route("/support", SupportQueueScreen),
   route("/settings", SettingsScreen),
 ]);
 

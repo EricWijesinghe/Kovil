@@ -4384,6 +4384,499 @@ paths:
               schema:
                 type: string
         '404': *id001
+  /v1/orders/{orderId}/confirm:
+    post:
+      operationId: confirmMyPurchase
+      summary: Buyer 구매확정 for one order; confirms delivered seller orders with no open return
+      tags: [orders]
+      parameters:
+        - {name: orderId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        "200":
+          description: Confirmed count (0 when already confirmed)
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PurchaseConfirmation"}
+        "404": {description: Order not found for this buyer}
+        "409": {description: No seller order delivered yet}
+  /v1/orders/{orderId}/receipts:
+    get:
+      operationId: listMyOrderReceipts
+      summary: Card slip and cash receipt links of the buyer's payments on one order
+      tags: [orders, payments]
+      parameters:
+        - {name: orderId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        "200":
+          description: One entry per payment
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: "#/components/schemas/PaymentReceipt"}
+        "404": {description: Order not found for this buyer}
+  /v1/orders/{orderId}/statement:
+    get:
+      operationId: getMyOrderStatement
+      summary: 거래명세서 as a self-contained HTML page (no PDF)
+      tags: [orders]
+      parameters:
+        - {name: orderId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        "200":
+          description: HTML document
+          content:
+            text/html:
+              schema: {type: string}
+        "404": {description: Order not found for this buyer}
+  /v1/me/fit-profile:
+    get:
+      summary: Get the caller's fit profile (empty defaults when none saved)
+      operationId: getMyFitProfile
+      security: [{bearerAuth: []}]
+      responses:
+        "200": {description: Fit profile, content: {application/json: {schema: {$ref: "#/components/schemas/FitProfile"}}}}
+        "401": {$ref: "#/components/responses/Problem"}
+        "403": {$ref: "#/components/responses/Problem"}
+    put:
+      summary: Replace the caller's fit profile; metrics kept only when bodyOptIn is true
+      operationId: saveMyFitProfile
+      security: [{bearerAuth: []}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/FitProfileRequest"}}}}
+      responses:
+        "200": {description: Saved profile, content: {application/json: {schema: {$ref: "#/components/schemas/FitProfile"}}}}
+        "400": {$ref: "#/components/responses/Problem"}
+        "401": {$ref: "#/components/responses/Problem"}
+        "403": {$ref: "#/components/responses/Problem"}
+    delete:
+      summary: Delete the caller's body metrics, body shape and usual sizes
+      operationId: deleteMyFitProfile
+      security: [{bearerAuth: []}]
+      responses:
+        "204": {description: Deleted}
+        "401": {$ref: "#/components/responses/Problem"}
+        "403": {$ref: "#/components/responses/Problem"}
+  /v1/products/{productId}/size-recommendation:
+    get:
+      summary: Rule-based size pick for a LIVE product from its size chart, usual size and similar buyers' fit votes
+      operationId: getProductSizeRecommendation
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: productId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        "200": {description: Recommendation, content: {application/json: {schema: {$ref: "#/components/schemas/SizeRecommendation"}}}}
+        "401": {$ref: "#/components/responses/Problem"}
+        "403": {$ref: "#/components/responses/Problem"}
+        "404": {$ref: "#/components/responses/Problem"}
+  /v1/me/likes/{productId}:
+    parameters:
+      - {name: productId, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      operationId: getProductLikeState
+      summary: Like state and denormalized like count for one live product (buyer)
+      responses:
+        "200": {description: LikeState, content: {application/json: {schema: {$ref: "#/components/schemas/LikeState"}}}}
+        "404": {description: Product not found or not live}
+    put:
+      operationId: likeProduct
+      summary: Add a live product to the wishlist (idempotent)
+      responses:
+        "204": {description: Liked}
+        "404": {description: Product not found or not live}
+        "429": {description: Rate limited}
+    delete:
+      operationId: unlikeProduct
+      summary: Remove a product from the wishlist (idempotent)
+      responses:
+        "204": {description: Unliked}
+        "404": {description: Product not found}
+  /v1/me/likes:
+    get:
+      operationId: listLikedProducts
+      summary: Wishlist, newest first, cursor paged
+      parameters:
+        - {name: cursor, in: query, schema: {type: string}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+      responses:
+        "200": {description: Liked products page, content: {application/json: {schema: {$ref: "#/components/schemas/LikedProductPage"}}}}
+  /v1/me/follows/{shopId}:
+    parameters:
+      - {name: shopId, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      operationId: getShopFollowState
+      summary: Follow state and denormalized follower count for one shop (buyer)
+      responses:
+        "200": {description: FollowState, content: {application/json: {schema: {$ref: "#/components/schemas/FollowState"}}}}
+        "404": {description: Shop not found}
+    put:
+      operationId: followShop
+      summary: Follow an approved shop (idempotent)
+      responses:
+        "204": {description: Following}
+        "404": {description: Shop not found or not approved}
+        "422": {description: Cannot follow own shop}
+        "429": {description: Rate limited}
+    delete:
+      operationId: unfollowShop
+      summary: Unfollow a shop (idempotent)
+      responses:
+        "204": {description: Unfollowed}
+        "404": {description: Shop not found}
+  /v1/me/follows:
+    get:
+      operationId: listFollowedShops
+      summary: Followed shops, newest follow first, cursor paged
+      parameters:
+        - {name: cursor, in: query, schema: {type: string}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+      responses:
+        "200": {description: Followed shops page, content: {application/json: {schema: {$ref: "#/components/schemas/FollowedShopPage"}}}}
+  /v1/me/follows/feed:
+    get:
+      operationId: listFollowFeed
+      summary: Live products from followed shops, newest first, cursor paged
+      parameters:
+        - {name: cursor, in: query, schema: {type: string}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+      responses:
+        "200": {description: Feed page, content: {application/json: {schema: {$ref: "#/components/schemas/FeedPage"}}}}
+  /v1/me/inbox:
+    get:
+      operationId: listMyInbox
+      summary: List the caller's in-app inbox, newest first (cursor paging by id)
+      parameters:
+        - {name: before, in: query, required: false, schema: {type: string, format: uuid}}
+        - {name: limit, in: query, required: false, schema: {type: integer, minimum: 1, maximum: 50, default: 20}}
+      responses:
+        "200": {description: Page of inbox items, content: {application/json: {schema: {$ref: "#/components/schemas/InboxPage"}}}}
+        "401": {description: Unauthenticated}
+  /v1/me/inbox/unread-count:
+    get:
+      operationId: getMyInboxUnreadCount
+      summary: Unread count for the header bell badge
+      responses:
+        "200": {description: Count, content: {application/json: {schema: {$ref: "#/components/schemas/InboxUnreadCount"}}}}
+        "401": {description: Unauthenticated}
+  /v1/me/inbox/{id}/read:
+    post:
+      operationId: markMyInboxItemRead
+      summary: Mark one inbox item read (idempotent)
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        "204": {description: Marked read}
+        "404": {description: Not found or not owned by the caller (RFC 9457 problem)}
+  /v1/me/inbox/read-all:
+    post:
+      operationId: markAllMyInboxRead
+      summary: Mark every unread inbox item read
+      responses:
+        "200": {description: Count updated, content: {application/json: {schema: {$ref: "#/components/schemas/InboxReadAll"}}}}
+  /v1/products/{productId}/questions:
+    get:
+      operationId: listProductQuestions
+      summary: Public paged Q&A feed for a product (secret questions masked)
+      security: []
+      parameters:
+        - {name: productId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: cursor, in: query, schema: {type: string}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100}}
+      responses:
+        "200": {description: Page of questions, content: {application/json: {schema: {$ref: "#/components/schemas/QuestionPage"}}}}
+        "404": {description: Product not found}
+    post:
+      operationId: askProductQuestion
+      parameters:
+        - {name: productId, in: path, required: true, schema: {type: string, format: uuid}}
+      summary: Ask a public or secret question about a product
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: "#/components/schemas/AskQuestionRequest"}}}
+      responses:
+        "201": {description: Question created, content: {application/json: {schema: {$ref: "#/components/schemas/Question"}}}}
+        "400": {description: Validation failed}
+        "404": {description: Product not found}
+        "429": {description: Too many questions}
+  /v1/me/product-questions:
+    get:
+      operationId: listMyProductQuestions
+      summary: The caller's own questions in every status, newest first
+      parameters:
+        - {name: cursor, in: query, schema: {type: string}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100}}
+      responses:
+        "200": {description: Page of questions, content: {application/json: {schema: {$ref: "#/components/schemas/QuestionPage"}}}}
+  /v1/seller/product-questions:
+    get:
+      operationId: listSellerProductQuestions
+      summary: Questions on the caller's products (non-hidden), optionally unanswered only
+      parameters:
+        - {name: unansweredOnly, in: query, schema: {type: boolean, default: false}}
+        - {name: cursor, in: query, schema: {type: string}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100}}
+      responses:
+        "200": {description: Page of questions, content: {application/json: {schema: {$ref: "#/components/schemas/QuestionPage"}}}}
+  /v1/seller/product-questions/{questionId}/answer:
+    put:
+      operationId: answerProductQuestion
+      summary: Seller answers (or replaces the answer to) a question on own product; notifies the asker
+      parameters:
+        - {name: questionId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: "#/components/schemas/AnswerQuestionRequest"}}}
+      responses:
+        "200": {description: Updated question, content: {application/json: {schema: {$ref: "#/components/schemas/Question"}}}}
+        "404": {description: "Not found, hidden, or not owned by caller"}
+  /v1/admin/product-questions/{questionId}/visibility:
+    put:
+      operationId: setProductQuestionVisibility
+      summary: Staff hides or restores a product question
+      parameters:
+        - {name: questionId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: "#/components/schemas/QuestionVisibilityRequest"}}}
+      responses:
+        "200": {description: Updated question, content: {application/json: {schema: {$ref: "#/components/schemas/Question"}}}}
+        "404": {description: Not found}
+  /v1/me/recently-viewed:
+    get:
+      summary: List the caller's recently viewed live products, newest first (max 100)
+      operationId: listMyRecentlyViewed
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: lang, in: query, required: false, schema: {type: string}}
+      responses:
+        "200": {description: Recently viewed cards, content: {application/json: {schema: {$ref: "#/components/schemas/RecentList"}}}}
+        "401": {$ref: "#/components/responses/Problem"}
+        "403": {$ref: "#/components/responses/Problem"}
+    delete:
+      summary: Clear the caller's recently viewed list
+      operationId: clearMyRecentlyViewed
+      security: [{bearerAuth: []}]
+      responses:
+        "204": {description: Cleared}
+        "401": {$ref: "#/components/responses/Problem"}
+        "403": {$ref: "#/components/responses/Problem"}
+  /v1/me/recently-viewed/{productId}:
+    put:
+      summary: Record a product view for the caller (dedupes; 404 when the product is not live)
+      operationId: recordMyRecentlyViewed
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: productId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        "204": {description: Recorded}
+        "401": {$ref: "#/components/responses/Problem"}
+        "403": {$ref: "#/components/responses/Problem"}
+        "404": {$ref: "#/components/responses/Problem"}
+  /v1/me/recently-viewed/merge:
+    post:
+      summary: Merge a guest's local recently viewed list into the caller's account (max 100 items)
+      operationId: mergeMyRecentlyViewed
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: lang, in: query, required: false, schema: {type: string}}
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/RecentMerge"}}}}
+      responses:
+        "200": {description: Merged list, content: {application/json: {schema: {$ref: "#/components/schemas/RecentList"}}}}
+        "401": {$ref: "#/components/responses/Problem"}
+        "403": {$ref: "#/components/responses/Problem"}
+        "422": {$ref: "#/components/responses/Problem"}
+  /v1/recently-viewed/products:
+    get:
+      summary: Public cards for guest-side product ids (live products only, caller order, max 100 ids)
+      operationId: listRecentlyViewedCards
+      security: []
+      parameters:
+        - {name: ids, in: query, required: false, description: Comma-separated product UUIDs, schema: {type: string}}
+        - {name: lang, in: query, required: false, schema: {type: string}}
+      responses:
+        "200": {description: Cards, content: {application/json: {schema: {$ref: "#/components/schemas/RecentList"}}}}
+        "422": {$ref: "#/components/responses/Problem"}
+  /v1/support/tickets:
+    get:
+      summary: List the caller's support tickets, newest first
+      operationId: listMySupportTickets
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: limit, in: query, required: false, schema: {type: integer, minimum: 1, maximum: 100}}
+      responses:
+        "200": {description: Ticket summaries, content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/SupportTicketSummary"}}}}}
+        "401": {$ref: "#/components/responses/Problem"}
+        "403": {$ref: "#/components/responses/Problem"}
+    post:
+      summary: Open a support ticket from an order, a product or as a general inquiry
+      operationId: openSupportTicket
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: "#/components/schemas/SupportTicketCreate"}}}
+      responses:
+        "201": {description: Ticket with its first message, content: {application/json: {schema: {$ref: "#/components/schemas/SupportTicketDetail"}}}}
+        "400": {$ref: "#/components/responses/Problem"}
+        "401": {$ref: "#/components/responses/Problem"}
+        "403": {$ref: "#/components/responses/Problem"}
+        "404": {$ref: "#/components/responses/Problem"}
+  /v1/support/tickets/{id}:
+    get:
+      summary: Read one of the caller's tickets with its thread (404 for other users)
+      operationId: getMySupportTicket
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        "200": {description: Ticket thread, content: {application/json: {schema: {$ref: "#/components/schemas/SupportTicketDetail"}}}}
+        "401": {$ref: "#/components/responses/Problem"}
+        "403": {$ref: "#/components/responses/Problem"}
+        "404": {$ref: "#/components/responses/Problem"}
+  /v1/support/tickets/{id}/messages:
+    post:
+      summary: Reply on the caller's ticket (reopens waiting or resolved tickets; 409 when closed)
+      operationId: replyMySupportTicket
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: "#/components/schemas/SupportMessageCreate"}}}
+      responses:
+        "201": {description: Posted message, content: {application/json: {schema: {$ref: "#/components/schemas/SupportMessage"}}}}
+        "400": {$ref: "#/components/responses/Problem"}
+        "401": {$ref: "#/components/responses/Problem"}
+        "403": {$ref: "#/components/responses/Problem"}
+        "404": {$ref: "#/components/responses/Problem"}
+        "409": {$ref: "#/components/responses/Problem"}
+  /v1/admin/support/tickets:
+    get:
+      summary: Staff queue, most urgent first; filter by status and mine (assigned to caller)
+      operationId: listAdminSupportTickets
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: status, in: query, required: false, schema: {$ref: "#/components/schemas/SupportStatus"}}
+        - {name: mine, in: query, required: false, schema: {type: boolean}}
+        - {name: limit, in: query, required: false, schema: {type: integer, minimum: 1, maximum: 100}}
+      responses:
+        "200": {description: Queue page, content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/AdminSupportTicket"}}}}}
+        "401": {$ref: "#/components/responses/Problem"}
+        "403": {$ref: "#/components/responses/Problem"}
+  /v1/admin/support/tickets/{id}:
+    get:
+      summary: Staff view of one ticket with its thread
+      operationId: getAdminSupportTicket
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        "200": {description: Ticket thread, content: {application/json: {schema: {$ref: "#/components/schemas/AdminSupportTicketDetail"}}}}
+        "401": {$ref: "#/components/responses/Problem"}
+        "403": {$ref: "#/components/responses/Problem"}
+        "404": {$ref: "#/components/responses/Problem"}
+  /v1/admin/support/tickets/{id}/messages:
+    post:
+      summary: Staff reply; moves the ticket to WAITING_CUSTOMER and notifies the requester
+      operationId: replyAdminSupportTicket
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: "#/components/schemas/SupportMessageCreate"}}}
+      responses:
+        "201": {description: Posted message, content: {application/json: {schema: {$ref: "#/components/schemas/SupportMessage"}}}}
+        "400": {$ref: "#/components/responses/Problem"}
+        "401": {$ref: "#/components/responses/Problem"}
+        "403": {$ref: "#/components/responses/Problem"}
+        "404": {$ref: "#/components/responses/Problem"}
+        "409": {$ref: "#/components/responses/Problem"}
+  /v1/admin/support/tickets/{id}/status:
+    patch:
+      summary: Set ticket status (IN_PROGRESS, WAITING_CUSTOMER, RESOLVED or CLOSED; 409 when closed)
+      operationId: setAdminSupportTicketStatus
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: "#/components/schemas/SupportStatusUpdate"}}}
+      responses:
+        "200": {description: Updated ticket, content: {application/json: {schema: {$ref: "#/components/schemas/AdminSupportTicket"}}}}
+        "400": {$ref: "#/components/responses/Problem"}
+        "401": {$ref: "#/components/responses/Problem"}
+        "403": {$ref: "#/components/responses/Problem"}
+        "404": {$ref: "#/components/responses/Problem"}
+        "409": {$ref: "#/components/responses/Problem"}
+  /v1/admin/support/tickets/{id}/assignee:
+    put:
+      summary: Assign a ticket to a staff or admin account by public id; null unassigns
+      operationId: assignAdminSupportTicket
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: "#/components/schemas/SupportAssignment"}}}
+      responses:
+        "200": {description: Updated ticket, content: {application/json: {schema: {$ref: "#/components/schemas/AdminSupportTicket"}}}}
+        "400": {$ref: "#/components/responses/Problem"}
+        "401": {$ref: "#/components/responses/Problem"}
+        "403": {$ref: "#/components/responses/Problem"}
+        "404": {$ref: "#/components/responses/Problem"}
+  /v1/deals:
+    get:
+      summary: List live and upcoming time deals with items, deal prices and remaining stock
+      operationId: listTimeDeals
+      security: [{bearerAuth: []}]
+      responses:
+        "200": {description: Deals, content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/TimeDeal"}}}}}
+        "401": {$ref: "#/components/responses/Problem"}
+        "403": {$ref: "#/components/responses/Problem"}
+  /v1/admin/deals:
+    get:
+      summary: Staff list of scheduled deals with items and remaining stock
+      operationId: adminListTimeDeals
+      security: [{bearerAuth: []}]
+      responses:
+        "200": {description: Deals, content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/TimeDeal"}}}}}
+        "401": {$ref: "#/components/responses/Problem"}
+        "403": {$ref: "#/components/responses/Problem"}
+    post:
+      summary: Create a time deal slot (start and end must be in order, end in the future)
+      operationId: adminCreateTimeDeal
+      security: [{bearerAuth: []}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/TimeDealCreate"}}}}
+      responses:
+        "201": {description: Created deal id, content: {application/json: {schema: {type: object, properties: {id: {type: string, format: uuid}}}}}}
+        "401": {$ref: "#/components/responses/Problem"}
+        "403": {$ref: "#/components/responses/Problem"}
+        "422": {$ref: "#/components/responses/Problem"}
+  /v1/admin/deals/{id}/items:
+    post:
+      summary: Add a SKU to a scheduled deal at a deal price below its regular price
+      operationId: adminAddTimeDealItem
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/TimeDealItemAdd"}}}}
+      responses:
+        "204": {description: Added}
+        "401": {$ref: "#/components/responses/Problem"}
+        "403": {$ref: "#/components/responses/Problem"}
+        "404": {$ref: "#/components/responses/Problem"}
+        "409": {$ref: "#/components/responses/Problem"}
+        "422": {$ref: "#/components/responses/Problem"}
+  /v1/admin/deals/{id}/cancel:
+    post:
+      summary: Cancel a scheduled deal that has not ended; reservations still release normally
+      operationId: adminCancelTimeDeal
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}]
+      responses:
+        "204": {description: Cancelled}
+        "401": {$ref: "#/components/responses/Problem"}
+        "403": {$ref: "#/components/responses/Problem"}
+        "404": {$ref: "#/components/responses/Problem"}
+        "409": {$ref: "#/components/responses/Problem"}
 components:
   securitySchemes:
     bearerAuth:
@@ -7849,6 +8342,298 @@ components:
           description: base64url
         displayName:
           type: string
+    PurchaseConfirmation:
+      type: object
+      required: [orderId, confirmedSellerOrders]
+      properties:
+        orderId: {type: string, format: uuid}
+        confirmedSellerOrders: {type: integer, minimum: 0}
+    PaymentReceipt:
+      type: object
+      required: [paymentId, method, amountKrw, status]
+      properties:
+        paymentId: {type: string, format: uuid}
+        method: {type: string}
+        amountKrw: {type: integer, format: int64}
+        approvedAt: {type: [string, "null"], format: date-time}
+        status: {type: string, enum: [APPROVED, CANCELED]}
+        cardReceiptUrl: {type: [string, "null"]}
+        cashReceiptUrl: {type: [string, "null"]}
+    FitProfileRequest:
+      type: object
+      required: [bodyOptIn]
+      properties:
+        bodyOptIn: {type: boolean}
+        heightCm: {type: [integer, "null"], minimum: 100, maximum: 250}
+        weightKg: {type: [integer, "null"], minimum: 25, maximum: 300}
+        bodyShape: {type: [string, "null"], enum: [SLIM, AVERAGE, ATHLETIC, CURVY, PLUS, null]}
+        usualSizes: {type: object, maxProperties: 20, additionalProperties: {type: string, minLength: 1, maxLength: 20}}
+    FitProfile:
+      type: object
+      properties:
+        bodyOptIn: {type: boolean}
+        heightCm: {type: [integer, "null"]}
+        weightKg: {type: [integer, "null"]}
+        bodyShape: {type: [string, "null"]}
+        usualSizes: {type: object, additionalProperties: {type: string}}
+    SizeRecommendation:
+      type: object
+      properties:
+        size: {type: [string, "null"]}
+        confidencePercent: {type: [integer, "null"], description: Share of similar buyers whose fit was TRUE_TO_SIZE; null below 5 buyers}
+        sampleSize: {type: integer}
+        basis: {type: string, enum: [USUAL_SIZE, CHART_MIDPOINT, NO_DATA]}
+    LikeState:
+      type: object
+      required: [productId, liked, likeCount]
+      properties:
+        productId: {type: string, format: uuid}
+        liked: {type: boolean}
+        likeCount: {type: integer, format: int64, minimum: 0}
+    FollowState:
+      type: object
+      required: [shopId, following, followerCount]
+      properties:
+        shopId: {type: string, format: uuid}
+        following: {type: boolean}
+        followerCount: {type: integer, format: int64, minimum: 0}
+    LikedProduct:
+      type: object
+      required: [productId, title, priceKrw, status, likeCount, likedAt]
+      properties:
+        productId: {type: string, format: uuid}
+        title: {type: string}
+        priceKrw: {type: integer, format: int64}
+        status: {type: string, enum: [DRAFT, PENDING_REVIEW, REJECTED, LIVE, PAUSED, DELISTED]}
+        likeCount: {type: integer, format: int64}
+        likedAt: {type: string, format: date-time}
+    LikedProductPage:
+      type: object
+      required: [items]
+      properties:
+        items: {type: array, items: {$ref: "#/components/schemas/LikedProduct"}}
+        nextCursor: {type: [string, "null"]}
+    FollowedShop:
+      type: object
+      required: [shopId, shopName, followerCount, followedAt]
+      properties:
+        shopId: {type: string, format: uuid}
+        shopName: {type: string}
+        followerCount: {type: integer, format: int64}
+        followedAt: {type: string, format: date-time}
+    FollowedShopPage:
+      type: object
+      required: [items]
+      properties:
+        items: {type: array, items: {$ref: "#/components/schemas/FollowedShop"}}
+        nextCursor: {type: [string, "null"]}
+    FeedItem:
+      type: object
+      required: [productId, title, priceKrw, shopId, shopName]
+      properties:
+        productId: {type: string, format: uuid}
+        title: {type: string}
+        priceKrw: {type: integer, format: int64}
+        shopId: {type: string, format: uuid}
+        shopName: {type: string}
+    FeedPage:
+      type: object
+      required: [items]
+      properties:
+        items: {type: array, items: {$ref: "#/components/schemas/FeedItem"}}
+        nextCursor: {type: [string, "null"]}
+    InboxItem:
+      type: object
+      required: [id, kind, category, title, body, createdAt, read]
+      properties:
+        id: {type: string, format: uuid}
+        kind: {type: string, enum: [ORDER, QNA_ANSWER, DEAL, FOLLOWED_SHOP]}
+        category: {type: string, enum: [SERVICE, MARKETING]}
+        title: {type: string}
+        body: {type: string}
+        deepLink: {type: [string, "null"], description: In-app path only}
+        createdAt: {type: string, format: date-time}
+        read: {type: boolean}
+    InboxPage:
+      type: object
+      required: [items, unreadCount]
+      properties:
+        items: {type: array, items: {$ref: "#/components/schemas/InboxItem"}}
+        unreadCount: {type: integer, format: int64}
+        nextCursor: {type: [string, "null"], format: uuid}
+    InboxUnreadCount:
+      type: object
+      required: [count]
+      properties:
+        count: {type: integer, format: int64}
+    InboxReadAll:
+      type: object
+      required: [updated]
+      properties:
+        updated: {type: integer, format: int64}
+    Question:
+      type: object
+      required: [id, productId, secret, status, createdAt]
+      properties:
+        id: {type: string, format: uuid}
+        productId: {type: string, format: uuid}
+        body: {type: [string, "null"], description: "Null for a secret question read anonymously"}
+        secret: {type: boolean}
+        status: {type: string, enum: [OPEN, ANSWERED, HIDDEN]}
+        answer: {type: [string, "null"]}
+        answeredAt: {type: [string, "null"], format: date-time}
+        createdAt: {type: string, format: date-time}
+    QuestionPage:
+      type: object
+      properties:
+        items: {type: array, items: {$ref: "#/components/schemas/Question"}}
+        nextCursor: {type: [string, "null"]}
+    AskQuestionRequest:
+      type: object
+      required: [body]
+      properties:
+        body: {type: string, minLength: 1, maxLength: 1000}
+        secret: {type: boolean, default: false}
+    AnswerQuestionRequest:
+      type: object
+      required: [body]
+      properties:
+        body: {type: string, minLength: 1, maxLength: 2000}
+    QuestionVisibilityRequest:
+      type: object
+      required: [hidden]
+      properties:
+        hidden: {type: boolean}
+        note: {type: string, maxLength: 500}
+    RecentCard:
+      type: object
+      required: [id, title, priceKrw]
+      properties:
+        id: {type: string, format: uuid}
+        title: {type: string}
+        priceKrw: {type: integer, format: int64}
+        thumbnailUrl: {type: [string, "null"]}
+    RecentList:
+      type: object
+      required: [items]
+      properties:
+        items: {type: array, maxItems: 100, items: {$ref: "#/components/schemas/RecentCard"}}
+    RecentMergeItem:
+      type: object
+      required: [productId, viewedAt]
+      properties:
+        productId: {type: string, format: uuid}
+        viewedAt: {type: string, format: date-time}
+    RecentMerge:
+      type: object
+      required: [items]
+      properties:
+        items: {type: array, maxItems: 100, items: {$ref: "#/components/schemas/RecentMergeItem"}}
+    SupportSource: {type: string, enum: [ORDER, PRODUCT, GENERAL]}
+    SupportCategory: {type: string, enum: [ORDER, DELIVERY, RETURN_EXCHANGE, PAYMENT, PRODUCT, ACCOUNT, OTHER]}
+    SupportStatus: {type: string, enum: [OPEN, IN_PROGRESS, WAITING_CUSTOMER, RESOLVED, CLOSED]}
+    SupportTicketCreate:
+      type: object
+      required: [source, category, subject, body]
+      properties:
+        source: {$ref: "#/components/schemas/SupportSource"}
+        category: {$ref: "#/components/schemas/SupportCategory"}
+        subject: {type: string, maxLength: 200}
+        body: {type: string, maxLength: 4000}
+        orderId: {type: string, format: uuid, description: "Required for ORDER, rejected otherwise"}
+        productId: {type: string, format: uuid, description: "Required for PRODUCT, rejected otherwise"}
+        attachmentKeys: {type: array, maxItems: 5, items: {type: string}, description: "Object keys under support/{userId}/"}
+    SupportMessageCreate:
+      type: object
+      required: [body]
+      properties:
+        body: {type: string, maxLength: 4000}
+        attachmentKeys: {type: array, maxItems: 5, items: {type: string}}
+    SupportStatusUpdate:
+      type: object
+      required: [status]
+      properties:
+        status: {type: string, enum: [IN_PROGRESS, WAITING_CUSTOMER, RESOLVED, CLOSED]}
+    SupportAssignment:
+      type: object
+      properties:
+        assigneeId: {type: [string, "null"], format: uuid}
+    SupportTicketSummary:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        source: {$ref: "#/components/schemas/SupportSource"}
+        category: {$ref: "#/components/schemas/SupportCategory"}
+        subject: {type: string}
+        status: {$ref: "#/components/schemas/SupportStatus"}
+        orderId: {type: [string, "null"], format: uuid}
+        productId: {type: [string, "null"], format: uuid}
+        firstResponseDueAt: {type: string, format: date-time}
+        resolutionDueAt: {type: string, format: date-time}
+        firstRespondedAt: {type: [string, "null"], format: date-time}
+        resolvedAt: {type: [string, "null"], format: date-time}
+        createdAt: {type: string, format: date-time}
+        updatedAt: {type: string, format: date-time}
+    SupportMessage:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        authorSide: {type: string, enum: [CUSTOMER, STAFF]}
+        body: {type: string}
+        attachmentKeys: {type: array, items: {type: string}}
+        createdAt: {type: string, format: date-time}
+    SupportTicketDetail:
+      type: object
+      properties:
+        ticket: {$ref: "#/components/schemas/SupportTicketSummary"}
+        messages: {type: array, items: {$ref: "#/components/schemas/SupportMessage"}}
+    AdminSupportTicket:
+      type: object
+      properties:
+        ticket: {$ref: "#/components/schemas/SupportTicketSummary"}
+        requesterId: {type: string, format: uuid}
+        assigneeId: {type: [string, "null"], format: uuid}
+    AdminSupportTicketDetail:
+      type: object
+      properties:
+        ticket: {$ref: "#/components/schemas/AdminSupportTicket"}
+        messages: {type: array, items: {$ref: "#/components/schemas/SupportMessage"}}
+    TimeDeal:
+      type: object
+      required: [id, title, status, startsAt, endsAt, serverTime, items]
+      properties:
+        id: {type: string, format: uuid}
+        title: {type: string}
+        status: {type: string, enum: [SCHEDULED, CANCELLED]}
+        startsAt: {type: string, format: date-time}
+        endsAt: {type: string, format: date-time}
+        serverTime: {type: string, format: date-time}
+        items: {type: array, items: {$ref: "#/components/schemas/TimeDealItem"}}
+    TimeDealItem:
+      type: object
+      properties:
+        skuPublicId: {type: string, format: uuid}
+        productTitle: {type: string}
+        regularPriceKrw: {type: integer, format: int64}
+        dealPriceKrw: {type: integer, format: int64}
+        stockCap: {type: integer}
+        remaining: {type: integer}
+        perUserLimit: {type: integer}
+    TimeDealCreate:
+      type: object
+      required: [title, startsAt, endsAt]
+      properties:
+        title: {type: string, maxLength: 120}
+        startsAt: {type: string, format: date-time}
+        endsAt: {type: string, format: date-time}
+    TimeDealItemAdd:
+      type: object
+      required: [skuPublicId, dealPriceKrw, stockCap, perUserLimit]
+      properties:
+        skuPublicId: {type: string, format: uuid}
+        dealPriceKrw: {type: integer, format: int64, minimum: 1}
+        stockCap: {type: integer, minimum: 1}
+        perUserLimit: {type: integer, minimum: 1}
   parameters:
     Cursor:
       name: cursor

@@ -21,7 +21,13 @@ final class TossPayloadMapper {
         mapMethod(node.path("method").asString()),
         approvedAt.isEmpty() ? null : OffsetDateTime.parse(approvedAt).toInstant(),
         easyPayProvider(node),
-        virtualAccount(node));
+        virtualAccount(node),
+        nonEmpty(node.path("receipt").path("url").asString()),
+        nonEmpty(node.path("cashReceipt").path("receiptUrl").asString()));
+  }
+
+  private static String nonEmpty(String value) {
+    return value.isEmpty() ? null : value;
   }
 
   /** Easy-pay provider label as Toss sends it (e.g. the Toss Pay name). Null for other methods. */

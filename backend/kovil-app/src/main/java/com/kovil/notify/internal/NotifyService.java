@@ -18,12 +18,17 @@ class NotifyService implements NotifyApi {
   private final NotifyMessageRepository messages;
   private final ConsentRegistry consents;
   private final RecipientDirectory recipients;
+  private final InboxService inbox;
 
   NotifyService(
-      NotifyMessageRepository messages, ConsentRegistry consents, RecipientDirectory recipients) {
+      NotifyMessageRepository messages,
+      ConsentRegistry consents,
+      RecipientDirectory recipients,
+      InboxService inbox) {
     this.messages = messages;
     this.consents = consents;
     this.recipients = recipients;
+    this.inbox = inbox;
   }
 
   @Override
@@ -34,9 +39,9 @@ class NotifyService implements NotifyApi {
       return false;
     }
     String locale = recipients.find(userId).locale();
-    messages.insert(
-        new QueuedMessage(
-            Ids.newUuidV7(), userId, category, key, locale, Map.copyOf(variables), 0));
+    Map<String, String> vars = Map.copyOf(variables);
+    messages.insert(new QueuedMessage(Ids.newUuidV7(), userId, category, key, locale, vars, 0));
+    inbox.postFromTemplate(userId, key, locale, vars);
     return true;
   }
 }

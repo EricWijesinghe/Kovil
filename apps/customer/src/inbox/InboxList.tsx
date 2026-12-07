@@ -1,0 +1,31 @@
+import { Press, Txt, color } from "@kovil/ui";
+import { StyleSheet, View } from "react-native";
+import { useT } from "../i18n";
+import type { InboxItem } from "./inboxModel";
+
+/** One inbox row. Unread state is a dot plus a label, never colour alone. */
+export function InboxRow({ item, onOpen }: { item: InboxItem; onOpen: (item: InboxItem) => void }) {
+  const { t } = useT();
+  const state = item.read ? t("inbox.read") : t("inbox.unread");
+  return (
+    <Press
+      onPress={() => onOpen(item)}
+      accessibilityRole="button"
+      accessibilityLabel={`${item.title}. ${state}`}
+      style={styles.row}
+    >
+      <View style={[styles.dot, item.read && styles.dotRead]} />
+      <View style={styles.grow}>
+        <Txt variant="bodyLg" dim={item.read}>{item.title}</Txt>
+        {item.body ? <Txt variant="caption" dim>{item.body}</Txt> : null}
+      </View>
+    </Press>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: "row", alignItems: "flex-start", gap: 12, minHeight: 44, paddingVertical: 10 },
+  grow: { flex: 1, gap: 2 },
+  dot: { width: 8, height: 8, borderRadius: 4, marginTop: 8, backgroundColor: color.saffron },
+  dotRead: { backgroundColor: "transparent" },
+});

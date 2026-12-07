@@ -15,6 +15,7 @@ import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.CursorPage;
 import com.kovil.shared.web.ErrorCode;
 import com.kovil.shared.web.Limit;
+import com.kovil.timedeal.api.TimeDealApi;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
@@ -38,6 +39,7 @@ public class OrderService {
   private final InventoryApi inventory;
   private final ApplicationEventPublisher events;
   private final PromoApi promo;
+  private final TimeDealApi timeDeals;
   private final Clock clock;
 
   OrderService(
@@ -46,12 +48,14 @@ public class OrderService {
       InventoryApi inventory,
       ApplicationEventPublisher events,
       PromoApi promo,
+      TimeDealApi timeDeals,
       Clock clock) {
     this.repo = repo;
     this.views = views;
     this.inventory = inventory;
     this.events = events;
     this.promo = promo;
+    this.timeDeals = timeDeals;
     this.clock = clock;
   }
 
@@ -108,6 +112,7 @@ public class OrderService {
     }
     inventory.release(order.id());
     promo.release(order.id());
+    timeDeals.release(order.id());
     events.publishEvent(new OrderCancelled(order.id(), order.buyerId(), reason));
   }
 

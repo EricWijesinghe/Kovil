@@ -1,5 +1,6 @@
 package com.kovil.payment.api;
 
+import java.util.List;
 import java.util.UUID;
 
 /** Entry point for the order module. Other modules never import payment internals. */
@@ -16,4 +17,11 @@ public interface PaymentApi {
    * Idempotency-Key, so a retried event never refunds twice.
    */
   void refundPartial(UUID orderId, long amountKrw, String reason, UUID refundKey);
+
+  /**
+   * Receipt links (카드전표, 현금영수증) of the buyer's payments on one order.
+   *
+   * @throws com.kovil.shared.web.ApiException 404 when the order is not the buyer's
+   */
+  List<PaymentReceipt> receiptsForOrder(long buyerId, UUID orderId);
 }

@@ -144,6 +144,14 @@ class ShipmentRepository {
         .single();
   }
 
+  boolean hasConfirmed(UUID orderId) {
+    return jdbc.sql(
+            "SELECT EXISTS (SELECT 1 FROM seller_orders WHERE order_id = :o AND status = 'PURCHASE_CONFIRMED')")
+        .param("o", orderId)
+        .query(Boolean.class)
+        .single();
+  }
+
   List<ShipmentView> listForOrder(UUID orderId) {
     return jdbc.sql(
             """
@@ -167,15 +175,19 @@ class ShipmentRepository {
   }
 
   /**
-   * Confirms SHIPPED-then-DELIVERED seller orders whose delivery is older than the cutoff and that
-   * have no open return. Locks and updates in one statement, so concurrent runs skip each other.
+   * 구매확정 for DELIVERED seller orders with no open return. orderId scopes it to one buyer order
+   * (manual); a null orderId with a cutoff is the auto run over every order delivered before it.
+   * The status guard makes each seller order transition once, so each returned row is one event.
+   * Locks in one statement, so concurrent runs skip each other.
    */
-  List<ConfirmedRef> confirmDue(Instant now, Instant cutoff, int limit) {
+  List<ConfirmedRef> confirmDelivered(UUID orderId, Instant cutoff, Instant now, int limit) {
     return jdbc.sql(
             """
             WITH due AS (
               SELECT so.id FROM seller_orders so
-              WHERE so.status = 'DELIVERED' AND so.delivered_at <= :cutoff
+              WHERE so.status = 'DELIVERED'
+                AND (CAST(:order AS uuid) IS NULL OR so.order_id = CAST(:order AS uuid))
+                AND (CAST(:cutoff AS timestamptz) IS NULL OR so.delivered_at <= CAST(:cutoff AS timestamptz))
                 AND NOT EXISTS (
                   SELECT 1 FROM return_request r
                   WHERE r.seller_order_id = so.id
@@ -190,8 +202,9 @@ class ShipmentRepository {
             WHERE so.id = due.id
             RETURNING so.id, so.order_id
             """)
+        .param("order", orderId)
+        .param("cutoff", cutoff == null ? null : Timestamp.from(cutoff))
         .param("now", Timestamp.from(now))
-        .param("cutoff", Timestamp.from(cutoff))
         .param("limit", limit)
         .query(
             (rs, n) ->

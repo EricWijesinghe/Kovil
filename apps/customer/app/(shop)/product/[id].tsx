@@ -8,10 +8,15 @@ import { findVariant, firstInStock, sizesOf } from "../../../src/catalog/variant
 import { SizeChartSheet } from "../../../src/components/SizeChartSheet";
 import { VariantPicker } from "../../../src/components/VariantPicker";
 import { ReviewsSection } from "../../../src/components/reviews/ReviewsSection";
+import { QnaSection } from "../../../src/qna/QnaSection";
 import { YouMayAlsoLike } from "../../../src/components/YouMayAlsoLike";
 import { useT } from "../../../src/i18n";
+import { recordView } from "../../../src/recent/recentSync";
+import { useSession } from "../../../src/session/SessionProvider";
 import { useLoadedProduct } from "../../../src/catalog/useLoadedProduct";
 import { FitSummary } from "../../../src/product/FitSummary";
+import { SizeRecommendationBadge } from "../../../src/fit/SizeRecommendationBadge";
+import { HeartButton } from "../../../src/likes/HeartButton";
 import { ProductGallery } from "../../../src/product/ProductGallery";
 import { SellerBlock } from "../../../src/product/SellerBlock";
 import { StickyBuyBar } from "../../../src/product/StickyBuyBar";
@@ -31,6 +36,7 @@ export default function ProductScreen() {
   const [colorName, setColorName] = useState("");
   const [added, setAdded] = useState(false);
   const p = q.product;
+  const { token } = useSession();
 
   useEffect(() => {
     if (!p) return;
@@ -38,6 +44,11 @@ export default function ProductScreen() {
     setSize(first);
     setColorName(firstInStock(p, first)?.color ?? "");
   }, [p]);
+
+  const pid = p?.id;
+  useEffect(() => {
+    if (pid) void recordView(pid, token).catch(() => undefined); // best-effort history write
+  }, [pid, token]);
 
   if (q.loading) return <Screen><Loading /></Screen>;
   if (q.error || !p) return <Screen><Failed text={t("shop.loadError")} retryLabel={t("shop.retry")} onRetry={q.reload} /></Screen>;
@@ -76,6 +87,8 @@ export default function ProductScreen() {
           <Price krw={p.priceKrw} compareAtKrw={p.compareAtKrw} size="display" />
           <SellerBlock seller={p.seller} />
           <FitSummary productId={p.id} locale={locale} />
+          <SizeRecommendationBadge productId={p.id} locale={locale} />
+          <HeartButton productId={p.id} token={token} />
         </GlassCard>
         <GlassCard>
           <VariantPicker product={p} size={size} color={colorName} onSize={(s) => { setSize(s); setColorName(firstInStock(p, s)?.color ?? colorName); }} onColor={setColorName} />
@@ -85,6 +98,7 @@ export default function ProductScreen() {
           <SizeChartSheet rows={p.sizeChart} />
         </GlassCard>
         <ReviewsSection productId={p.id} />
+        <QnaSection productId={p.id} />
         <YouMayAlsoLike productId={p.id} locale={locale} onOpen={(pid) => router.push(`/product/${pid}`)} />
         <Txt variant="caption" dim>{t("shop.fitLabel")}: {t(`shop.fit.${p.fit}`)}</Txt>
       </Screen>
