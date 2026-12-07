@@ -103,6 +103,30 @@ class TimeDealRepository {
         .update();
   }
 
+  /**
+   * SOLD to RELEASED: the sold count drops, so stock and the buyer's per-user quota come back.
+   * Limited to one SKU when skuId is set (a full return of that deal line); otherwise the whole
+   * order.
+   */
+  void releaseSoldPurchases(UUID orderId, Long skuId) {
+    String skuFilter = skuId == null ? "" : " AND i.sku_id = :sku";
+    var stmt =
+        jdbc.sql(
+                "WITH done AS (UPDATE time_deal_purchase p SET status = 'RELEASED'"
+                    + " FROM time_deal_item i"
+                    + " WHERE i.id = p.item_id AND p.order_id = :order AND p.status = 'SOLD'"
+                    + skuFilter
+                    + " RETURNING p.item_id, p.qty)"
+                    + " UPDATE time_deal_item i SET sold_qty = i.sold_qty - r.qty"
+                    + " FROM (SELECT item_id, SUM(qty) AS qty FROM done GROUP BY item_id) r"
+                    + " WHERE i.id = r.item_id")
+            .param("order", orderId);
+    if (skuId != null) {
+      stmt = stmt.param("sku", skuId);
+    }
+    stmt.update();
+  }
+
   void insertDeal(UUID publicId, String title, Instant startsAt, Instant endsAt, long createdBy) {
     jdbc.sql(
             "INSERT INTO time_deal (public_id, title, starts_at, ends_at, created_by)"

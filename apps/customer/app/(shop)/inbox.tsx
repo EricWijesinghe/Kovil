@@ -1,4 +1,4 @@
-import { Button, Empty, Failed, GlassCard, Loading, Press, Screen, Txt, color } from "@kovil/ui";
+import { Button, Empty, Failed, GlassCard, Press, Screen, Txt, color, ListSkeleton } from "@kovil/ui";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { FlatList } from "react-native";
@@ -26,7 +26,7 @@ export default function InboxScreen() {
         <Ionicons name="chevron-back" size={24} color={color.text} />
       </Press>
       <Txt variant="title">{t("inbox.title")}</Txt>
-      {state.status === "loading" ? <Loading /> : null}
+      {state.status === "loading" ? <ListSkeleton /> : null}
       {state.status === "error" ? <Failed text={t("inbox.error")} retryLabel={t("c.retry")} onRetry={reload} /> : null}
       {state.status === "ready" && state.items.length === 0 ? <Empty text={t("inbox.empty")} /> : null}
       {state.status === "ready" && state.items.length > 0 ? (

@@ -166,6 +166,7 @@
     "stepUpRequired": "Cần xác nhận bổ sung: hãy xác nhận bằng khóa truy cập",
     "forbidden": "Bạn không có quyền thực hiện thao tác này",
     "signOut": "Đăng xuất",
+    "demoRole": "Vai trò demo",
     "nav": "Điều hướng bảng quản trị",
     "skip": "Chuyển đến nội dung",
     "reviewChecklist": "Danh sách kiểm tra chất lượng (thủ công cho đến khi có kiểm tra AI)",

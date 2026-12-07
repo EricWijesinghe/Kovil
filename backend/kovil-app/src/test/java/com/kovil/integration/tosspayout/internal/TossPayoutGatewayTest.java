@@ -25,16 +25,6 @@ class TossPayoutGatewayTest {
   }
 
   @Test
-  void rejectsBatchOverOneHundredBeforeAnyNetworkCall() {
-    TossPayoutGateway gateway = gateway(new TossPayoutProperties(null, "test_sk_x", KEY));
-    List<Command> tooMany =
-        java.util.stream.Stream.generate(TossPayoutGatewayTest::command).limit(101).toList();
-
-    assertThatThrownBy(() -> gateway.submitAll(tooMany))
-        .isInstanceOf(IllegalArgumentException.class);
-  }
-
-  @Test
   void emptyBatchIsANoOp() {
     TossPayoutGateway gateway = gateway(new TossPayoutProperties(null, "", ""));
 

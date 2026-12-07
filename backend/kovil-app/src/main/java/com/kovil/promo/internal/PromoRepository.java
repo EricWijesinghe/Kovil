@@ -151,15 +151,22 @@ class PromoRepository {
         .update();
   }
 
-  /** Releases every live redemption of the order and gives back the quota it held. */
-  void releaseRedemptions(UUID orderId) {
+  /**
+   * Releases the order's redemptions and gives back the quota they held. A committed redemption is
+   * restored only while its coupon is still live (ADR-MRP-1 item 3); an expired one stays consumed.
+   */
+  void releaseRedemptions(UUID orderId, Instant now) {
     jdbc.sql(
-            "WITH released AS (UPDATE promo_redemption SET state = 'RELEASED'"
-                + " WHERE order_id = :order AND state <> 'RELEASED' RETURNING coupon_id)"
+            "WITH released AS (UPDATE promo_redemption r SET state = 'RELEASED'"
+                + " FROM promo_coupon c"
+                + " WHERE c.id = r.coupon_id AND r.order_id = :order AND r.state <> 'RELEASED'"
+                + "   AND (r.state = 'RESERVED' OR (c.ends_at > :now AND c.status = 'ACTIVE'))"
+                + " RETURNING r.coupon_id)"
                 + " UPDATE promo_coupon c SET redeemed_count = c.redeemed_count - r.n"
                 + " FROM (SELECT coupon_id, count(*) AS n FROM released GROUP BY coupon_id) r"
                 + " WHERE c.id = r.coupon_id")
         .param("order", orderId)
+        .param("now", Timestamp.from(now))
         .update();
   }
 }

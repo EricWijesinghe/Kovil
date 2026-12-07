@@ -25,4 +25,9 @@ public interface TimeDealApi {
 
   /** Returns the order's reservations to the deal, for failure, timeout or cancel. Idempotent. */
   void release(UUID orderId);
+
+  /**
+   * Full return of one deal line: restores that SKU's sold units and the buyer's per-user quota.
+   */
+  void releaseLine(UUID orderId, long skuId);
 }

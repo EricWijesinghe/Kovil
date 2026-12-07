@@ -67,9 +67,12 @@ const dealItem = (id: string, remaining: number) => {
   return { skuPublicId: `sku-${p.id}`, productTitle: p.title, regularPriceKrw: p.compareAtKrw ?? p.priceKrw, dealPriceKrw: p.priceKrw, stockCap: 50, remaining, perUserLimit: 2 };
 };
 
+// Relative to load time so the countdown reads as a live 2-hour flash deal, never a multi-year timer.
+const HOUR_MS = 3_600_000;
+const DEMO_NOW = Date.now();
 const DEMO_DEALS = [{
-  id: "d-flash", title: "Flash deal", status: "LIVE", startsAt: "2026-12-01T00:00:00Z", endsAt: "2030-01-01T00:00:00Z",
-  serverTime: "2026-12-08T00:00:00Z",
+  id: "d-flash", title: "Flash deal", status: "LIVE", startsAt: new Date(DEMO_NOW - HOUR_MS).toISOString(),
+  endsAt: new Date(DEMO_NOW + 2 * HOUR_MS).toISOString(), serverTime: new Date(DEMO_NOW).toISOString(),
   items: [dealItem("p-linen-shirt", 12), dealItem("p-zip-hoodie", 30), dealItem("p-knit-cardigan", 4)],
 }];
 

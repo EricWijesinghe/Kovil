@@ -1,4 +1,4 @@
-import { Badge, Empty, Failed, GlassCard, LargeTitle, Loading, Press, Screen, Txt, formatKrw, space, useScrollOffset } from "@kovil/ui";
+import { Badge, Empty, Failed, GlassCard, LargeTitle, Press, Screen, Txt, formatKrw, space, useScrollOffset, ListSkeleton } from "@kovil/ui";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
@@ -28,7 +28,7 @@ export default function OrdersScreen() {
       .catch(() => setState({ status: "error" }));
   }, [token]);
 
-  if (state.status === "loading") return <Screen><Loading /></Screen>;
+  if (state.status === "loading") return <Screen><ListSkeleton /></Screen>;
   if (state.status === "error") return <Screen><Failed text={t("order.errorGeneric")} retryLabel={t("c.retry")} onRetry={() => setState({ status: "loading" })} /></Screen>;
   return (
     <Screen onScroll={onScroll}>

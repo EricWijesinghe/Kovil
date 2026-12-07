@@ -107,6 +107,31 @@ class TimeDealReservationIT extends PostgresIntegrationTest {
     assertThat(deals.activeDealPrices(user(), List.of(sku))).isEmpty();
   }
 
+  @Test
+  void paidUnitsReturnToStockAndQuotaOnCancelAndOnLineReturn() {
+    long sku = sku();
+    deal(sku, 2, 1);
+    long buyer = user();
+    UUID cancelled = Ids.newUuidV7();
+    deals.reserve(cancelled, buyer, Map.of(sku, 1));
+    deals.confirm(cancelled);
+    assertThat(soldAndReserved(sku)).containsExactly(1, 0);
+    assertThat(deals.activeDealPrices(buyer, List.of(sku))).isEmpty();
+
+    deals.release(cancelled);
+
+    assertThat(soldAndReserved(sku)).containsExactly(0, 0);
+    assertThat(deals.activeDealPrices(buyer, List.of(sku))).containsEntry(sku, DEAL_PRICE);
+
+    UUID returned = Ids.newUuidV7();
+    deals.reserve(returned, buyer, Map.of(sku, 1));
+    deals.confirm(returned);
+    deals.releaseLine(returned, sku);
+
+    assertThat(soldAndReserved(sku)).containsExactly(0, 0);
+    assertThat(deals.activeDealPrices(buyer, List.of(sku))).containsEntry(sku, DEAL_PRICE);
+  }
+
   private static UUID orderOf(long buyer) {
     return jdbc.sql(
             "SELECT order_id FROM time_deal_purchase WHERE buyer_id = :b AND status = 'RESERVED'")

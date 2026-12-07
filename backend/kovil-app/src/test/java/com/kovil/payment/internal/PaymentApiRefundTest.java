@@ -10,7 +10,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.kovil.payment.api.PaymentGateway;
 import com.kovil.payment.internal.PaymentRepository.Intent;
 import com.kovil.payment.internal.PaymentRepository.Payment;
 import com.kovil.shared.web.ApiException;
@@ -21,6 +20,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 
 class PaymentApiRefundTest {
@@ -33,15 +33,15 @@ class PaymentApiRefundTest {
       Clock.fixed(Instant.parse("2026-12-07T00:00:00Z"), ZoneOffset.UTC);
 
   private PaymentRepository repository;
-  private PaymentGateway gateway;
+  private ApplicationEventPublisher events;
   private PaymentApiImpl api;
 
   @BeforeEach
   void setUp() {
     repository = mock(PaymentRepository.class);
-    gateway = mock(PaymentGateway.class);
+    events = mock(ApplicationEventPublisher.class);
     PaymentTransitions transitions = mock(PaymentTransitions.class);
-    api = new PaymentApiImpl(repository, transitions, gateway, CLOCK);
+    api = new PaymentApiImpl(repository, transitions, events, CLOCK);
     Intent intent =
         new Intent(
             UUID.randomUUID(),
@@ -57,47 +57,50 @@ class PaymentApiRefundTest {
                 new Payment(PAYMENT, intent.id(), "pk_1", CAPTURED, "APPROVED", "CARD", null)));
   }
 
+  /** The PG call is not made in the caller's transaction: only a reservation and an event. */
   @Test
-  void partialRefundWithinCapCallsGatewayOnce() {
-    when(repository.insertRefundIfAbsent(REFUND, PAYMENT, 10_000L)).thenReturn(true);
+  void partialRefundReservesAndDefersGatewayCallToAfterCommit() {
+    when(repository.insertPendingRefund(REFUND, PAYMENT, 10_000L, "RETURN")).thenReturn(true);
     when(repository.addRefunded(PAYMENT, 10_000L)).thenReturn(true);
 
     api.refundPartial(ORDER, 10_000L, "RETURN", REFUND);
 
-    verify(gateway).cancel("pk_1", "RETURN", 10_000L, REFUND);
+    verify(events).publishEvent(new RefundReserved(REFUND));
   }
 
   @Test
-  void refundBeyondCapturedRejectedWithoutGatewayCall() {
-    when(repository.insertRefundIfAbsent(eq(REFUND), any(), anyLong())).thenReturn(true);
+  void refundBeyondCapturedRejectedWithoutReservationEvent() {
+    when(repository.insertPendingRefund(eq(REFUND), any(), anyLong(), anyString()))
+        .thenReturn(true);
     when(repository.addRefunded(any(), anyLong())).thenReturn(false);
 
     assertThatThrownBy(() -> api.refundPartial(ORDER, 30_000L, "RETURN", REFUND))
         .isInstanceOf(ApiException.class)
         .extracting("status")
         .isEqualTo(HttpStatus.CONFLICT);
-    verify(gateway, never()).cancel(anyString(), anyString(), anyLong(), any());
+    verify(events, never()).publishEvent(any());
   }
 
   @Test
   void replayedRefundKeyIsNoOp() {
-    when(repository.insertRefundIfAbsent(REFUND, PAYMENT, 10_000L)).thenReturn(false);
+    when(repository.insertPendingRefund(REFUND, PAYMENT, 10_000L, "RETURN")).thenReturn(false);
 
     api.refundPartial(ORDER, 10_000L, "RETURN", REFUND);
 
     verify(repository, never()).addRefunded(any(), anyLong());
-    verify(gateway, never()).cancel(anyString(), anyString(), anyLong(), any());
+    verify(events, never()).publishEvent(any());
   }
 
   @Test
-  void fullCancelRefundsOnlyRemainingAmount() {
+  void fullCancelReservesOnlyRemainingAmount() {
     when(repository.lockRemainingKrw(PAYMENT)).thenReturn(Optional.of(40_000L));
     when(repository.addRefunded(PAYMENT, 40_000L)).thenReturn(true);
 
     api.cancelForOrder(ORDER, "CANCEL");
 
     verify(repository).addRefunded(PAYMENT, 40_000L);
-    verify(gateway).cancel("pk_1", "CANCEL", 40_000L, PAYMENT);
+    verify(repository).insertPendingRefund(any(), eq(PAYMENT), eq(40_000L), eq("CANCEL"));
+    verify(events).publishEvent(any(RefundReserved.class));
   }
 
   @Test
@@ -107,7 +110,7 @@ class PaymentApiRefundTest {
     api.cancelForOrder(ORDER, "CANCEL");
 
     verify(repository, never()).addRefunded(any(), anyLong());
-    verify(gateway, never()).cancel(anyString(), anyString(), anyLong(), any());
+    verify(events, never()).publishEvent(any());
   }
 
   @Test
@@ -117,13 +120,13 @@ class PaymentApiRefundTest {
     api.cancelForOrder(ORDER, "CANCEL");
 
     verify(repository, never()).addRefunded(any(), anyLong());
-    verify(gateway, never()).cancel(anyString(), anyString(), anyLong(), any());
+    verify(events, never()).publishEvent(any());
   }
 
   @Test
   void nonPositiveAmountRejected() {
     assertThatThrownBy(() -> api.refundPartial(ORDER, 0L, "RETURN", REFUND))
         .isInstanceOf(IllegalArgumentException.class);
-    verify(gateway, never()).cancel(anyString(), anyString(), anyLong(), any());
+    verify(events, never()).publishEvent(any());
   }
 }

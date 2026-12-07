@@ -40,7 +40,8 @@ class PayoutClaimIT extends PostgresIntegrationTest {
     long seller = seedUser();
     long proposer = seedUser();
     UUID journal = UUID.randomUUID();
-    jdbc.sql("INSERT INTO ledger_journal (id, event_type, source_id) VALUES (:j, 'payout', :s)")
+    jdbc.sql(
+            "INSERT INTO ledger_journal (id, event_type, source_id) VALUES (:j, 'payout_requested', :s)")
         .param("j", journal)
         .param("s", UUID.randomUUID())
         .update();

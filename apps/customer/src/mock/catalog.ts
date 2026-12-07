@@ -10,7 +10,7 @@ const SELLERS = {
 type SellerKey = keyof typeof SELLERS;
 
 const PALETTES: Record<string, Palette> = {
-  oat: { name: "Oat", bg: "#F6F1E8", ink: "#CDC3B2", fabric: "#EAE2D3", shade: "#B3A790" },
+  oat: { name: "Oat", bg: "#F6F1E8", ink: "#B8AA90", fabric: "#CDBFA5", shade: "#8E7F64" },
   navy: { name: "Navy", bg: "#DDE4EF", ink: "#7D8BA5", fabric: "#2F4468", shade: "#17233A" },
   sage: { name: "Sage", bg: "#E4EAE1", ink: "#9AAA92", fabric: "#7D9276", shade: "#4B5C45" },
   clay: { name: "Clay", bg: "#F3E3D8", ink: "#CB9F88", fabric: "#B5714F", shade: "#7A4530" },

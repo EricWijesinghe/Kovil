@@ -166,6 +166,7 @@
     "stepUpRequired": "Perlu konfirmasi tambahan: konfirmasi dengan passkey Anda",
     "forbidden": "Anda tidak memiliki izin untuk tindakan ini",
     "signOut": "Keluar",
+    "demoRole": "Peran demo",
     "nav": "Navigasi konsol",
     "skip": "Lewati ke konten",
     "reviewChecklist": "Daftar periksa QC (manual sampai pemeriksaan kualitas AI tersedia)",

@@ -29,9 +29,8 @@ class OrderPointsService {
   }
 
   /**
-   * shortcut: earns on the whole order at the first seller-order confirmation, and refunds do not
-   * claw points back; needs per-seller-order amounts and a refund reversal before multi-seller
-   * partial returns earn exactly.
+   * Earns once per order at the first seller-order confirmation, on the amount still owed to the
+   * buyer. Lines returned or cancelled before confirmation earn nothing (ADR-MRP-1 residual).
    */
   @Transactional
   public void earnForOrder(UUID orderId) {
@@ -42,7 +41,8 @@ class OrderPointsService {
     }
     long buyerId = fact.get().buyerId();
     Tier tier = queries.account(buyerId).map(a -> Tier.named(a.tier())).orElse(Tier.BRONZE);
-    long points = tier.earnFor(fact.get().amountKrw());
+    long eligible = queries.eligibleAmount(orderId, fact.get().amountKrw());
+    long points = tier.earnFor(eligible);
     if (points > 0) {
       ledger.earn(buyerId, LoyaltyLedger.EARN_PURCHASE, "order:" + orderId, points);
     }

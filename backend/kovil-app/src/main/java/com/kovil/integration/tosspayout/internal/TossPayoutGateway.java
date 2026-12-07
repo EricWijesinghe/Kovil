@@ -4,7 +4,6 @@ import com.kovil.settlement.api.PayoutGateway;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.util.Base64;
-import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -50,26 +49,19 @@ class TossPayoutGateway implements PayoutGateway {
         RestClient.builder().baseUrl(properties.baseUrl()).requestFactory(factory).build();
   }
 
-  @Override
-  public List<Submission> submitAll(List<Command> commands) {
-    if (commands.isEmpty()) {
-      return List.of();
-    }
-    if (commands.size() > MAX_BATCH) {
-      throw new IllegalArgumentException("payout batch exceeds " + MAX_BATCH);
-    }
-    String idempotencyKey = batchKey(commands);
-    ArrayNode items = json.createArrayNode();
-    commands.forEach(c -> items.add(item(c)));
-    ObjectNode body = json.createObjectNode();
-    body.set("payouts", items);
-    JsonNode response = post("/v2/payouts", body, idempotencyKey);
-    return commands.stream().map(c -> submission(c, response)).toList();
-  }
-
+  /**
+   * One request per payout, keyed by the payout id. The id is persisted before dispatch and never
+   * changes, so a re-send of the same payout reuses the provider key. Batch-key semantics are not
+   * verified against the Toss contract (see DEPLOY-notes), so batching is not used.
+   */
   @Override
   public Submission submit(Command command) {
-    return submitAll(List.of(command)).get(0);
+    ObjectNode body = json.createObjectNode();
+    ArrayNode items = json.createArrayNode();
+    items.add(item(command));
+    body.set("payouts", items);
+    JsonNode response = post("/v2/payouts", body, command.payoutId().toString());
+    return submission(command, response);
   }
 
   @Override
@@ -155,12 +147,5 @@ class TossPayoutGateway implements PayoutGateway {
     if (!properties.configured()) {
       throw new IllegalStateException("toss payout keys not configured");
     }
-  }
-
-  /** Deterministic per batch, so a resubmit of the same items reuses the provider key. */
-  private static String batchKey(List<Command> commands) {
-    String ids =
-        commands.stream().map(c -> c.payoutId().toString()).reduce("", (a, b) -> a + "," + b);
-    return UUID.nameUUIDFromBytes(ids.getBytes(StandardCharsets.UTF_8)).toString();
   }
 }

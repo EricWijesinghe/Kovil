@@ -1,4 +1,4 @@
-import { Empty, Failed, Loading, Screen, Txt } from "@kovil/ui";
+import { Empty, Failed, Screen, Txt, ListSkeleton } from "@kovil/ui";
 import { useEffect, useState } from "react";
 import { USE_MOCK } from "../../../api/config";
 import type { ReviewView } from "../../../api/sellerOps";
@@ -28,7 +28,7 @@ export default function SellerReviewsScreen() {
   };
   useEffect(load, [token]);
 
-  if (state.status === "loading") return <Screen><Loading /></Screen>;
+  if (state.status === "loading") return <Screen><ListSkeleton /></Screen>;
   if (state.status === "error") return <Screen><Failed text={t("order.errorGeneric")} retryLabel={t("c.retry")} onRetry={load} /></Screen>;
   return (
     <Screen>

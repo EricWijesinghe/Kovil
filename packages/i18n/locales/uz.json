@@ -166,6 +166,7 @@
     "stepUpRequired": "Qo‘shimcha tasdiq kerak: passkey bilan tasdiqlang",
     "forbidden": "Bu amal uchun ruxsatingiz yo‘q",
     "signOut": "Chiqish",
+    "demoRole": "Demo rol",
     "nav": "Konsol navigatsiyasi",
     "skip": "Asosiy qismga o‘tish",
     "reviewChecklist": "Sifat nazorati ro‘yxati (AI tekshiruvi ishga tushguncha qo‘lda)",

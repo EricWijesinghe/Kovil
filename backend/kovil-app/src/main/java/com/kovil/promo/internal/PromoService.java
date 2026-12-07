@@ -91,7 +91,7 @@ public class PromoService implements PromoApi {
   @Override
   @Transactional
   public void release(UUID orderId) {
-    repo.releaseRedemptions(orderId);
+    repo.releaseRedemptions(orderId, clock.instant());
   }
 
   /** Wallet ownership, liveness, quota, per-user limit and stacking. Locks rows when asked. */

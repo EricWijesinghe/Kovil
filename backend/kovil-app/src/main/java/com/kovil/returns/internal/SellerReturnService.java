@@ -28,11 +28,17 @@ public class SellerReturnService {
 
   private final ReturnRepository repo;
   private final ApplicationEventPublisher events;
+  private final com.kovil.timedeal.api.TimeDealApi timeDeals;
   private final Clock clock;
 
-  SellerReturnService(ReturnRepository repo, ApplicationEventPublisher events, Clock clock) {
+  SellerReturnService(
+      ReturnRepository repo,
+      ApplicationEventPublisher events,
+      com.kovil.timedeal.api.TimeDealApi timeDeals,
+      Clock clock) {
     this.repo = repo;
     this.events = events;
+    this.timeDeals = timeDeals;
     this.clock = clock;
   }
 
@@ -90,6 +96,10 @@ public class SellerReturnService {
       return new ReturnUpdate(COMPLETED, null, null, null, note, null, replacement);
     }
     long amount = repo.refundAmount(row.orderLineId(), row.qty());
+    ReturnRepository.LineFact line = repo.lineFact(row.orderLineId());
+    if (row.qty() == line.qty()) {
+      timeDeals.releaseLine(row.orderId(), line.skuId());
+    }
     events.publishEvent(
         new ReturnRefundRequested(
             row.id(),

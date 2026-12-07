@@ -166,6 +166,7 @@
     "stepUpRequired": "需要二次验证：请使用通行密钥确认",
     "forbidden": "您没有执行此操作的权限",
     "signOut": "退出登录",
+    "demoRole": "演示角色",
     "nav": "后台导航",
     "skip": "跳到正文",
     "reviewChecklist": "质检清单（AI质检上线前需手动核对）",

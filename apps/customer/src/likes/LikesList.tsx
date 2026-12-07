@@ -1,4 +1,4 @@
-import { Button, Empty, Failed, GlassCard, Loading, Press, Txt, formatKrw, space } from "@kovil/ui";
+import { Button, Empty, Failed, GlassCard, ListSkeleton, Press, Txt, formatKrw, space } from "@kovil/ui";
 import { useRouter } from "expo-router";
 import { View } from "react-native";
 import { useT } from "../i18n";
@@ -11,7 +11,7 @@ export function LikesList({ token }: { token: string }) {
   const router = useRouter();
   const list = useCursorList((cursor) => listLiked(token, cursor), [token]);
 
-  if (list.loading) return <Loading />;
+  if (list.loading) return <ListSkeleton />;
   if (list.failed) return <Failed text={t("likes.error")} retryLabel={t("likes.retry")} onRetry={list.retry} />;
   if (list.items.length === 0) return <Empty icon="heart" text={t("likes.empty")} />;
 

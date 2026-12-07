@@ -1,4 +1,4 @@
-import { Button, Empty, Failed, GlassCard, Loading, Price, Screen, Txt } from "@kovil/ui";
+import { Button, Empty, Failed, GlassCard, Price, Screen, Txt, ListSkeleton } from "@kovil/ui";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { listMyProducts } from "../../../api/catalog";
@@ -18,7 +18,7 @@ export default function SellerProductList() {
   useEffect(load, [token]);
 
   if (error) return <Screen><Failed text={t("shop.loadError")} retryLabel={t("shop.retry")} onRetry={load} /></Screen>;
-  if (!items) return <Screen><Loading /></Screen>;
+  if (!items) return <Screen><ListSkeleton /></Screen>;
   return (
     <Screen>
       <Button label={t("seller.newProduct")} kind="glass" onPress={() => router.push("/(seller)/products/wizard")} />

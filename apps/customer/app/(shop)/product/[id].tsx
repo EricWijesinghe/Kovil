@@ -21,8 +21,8 @@ import { ProductGallery } from "../../../src/product/ProductGallery";
 import { SellerBlock } from "../../../src/product/SellerBlock";
 import { StickyBuyBar } from "../../../src/product/StickyBuyBar";
 
-// Buy bar: pill (~72px) + bottom padding and margin. Keep in step with StickyBuyBar.
-const BUY_BAR_CLEARANCE = 160;
+// Buy bar: 8pt rhythm, one-line shipping copy, ~72px pill plus 16px dock inset and 40px breathing room.
+const BUY_BAR_CLEARANCE = 128;
 import { stockState } from "../../../src/product/stock";
 
 const MAX_IMG = 640;

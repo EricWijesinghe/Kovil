@@ -105,4 +105,15 @@ public class SettlementService {
       posting.reverse(line.sellerOrderId(), line.sellerOrderId(), line.remainingGrossKrw());
     }
   }
+
+  /** Price-protection credit: platform marketing expense against the points liability. */
+  public void onMarketingExpense(UUID sourceId, long amountKrw) {
+    poster.postOnce(
+        "price_protection_credit", sourceId, LedgerJournals.marketingExpense(amountKrw));
+  }
+
+  public void onMarketingExpenseReversed(UUID sourceId, long amountKrw) {
+    poster.postOnce(
+        "price_protection_reversal", sourceId, LedgerJournals.marketingExpenseReversed(amountKrw));
+  }
 }

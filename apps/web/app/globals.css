@@ -474,6 +474,11 @@ html[data-scrolled="true"] .k-header {
   gap: clamp(0.75rem, 2vw, 1.25rem);
 }
 
+/* Even rows for short card sets: auto-fit collapses empty tracks, so 2 items fill the row. */
+.k-grid-even {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+
 .k-card {
   padding: 0.5rem;
   background: transparent;

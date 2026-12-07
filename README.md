@@ -46,17 +46,25 @@ Demo data only, no backend or payments. Built from `main` by [`pages-demo.yml`](
 - [Console](https://ericwijesinghe.github.io/Kovil/console/) (Vite demo build, demo fixtures)
 - Website: screenshots only (its server features do not export statically)
 
-| Customer, Korean, mobile | Customer, English, mobile | Customer product, Korean |
+| Customer home, Korean | Customer home, English | Product, Korean |
 |---|---|---|
-| ![Customer home in Korean](docs/screenshots/customer-ko-mobile-home.png) | ![Customer home in English](docs/screenshots/customer-en-mobile-home.png) | ![Product page in Korean](docs/screenshots/customer-ko-mobile-product.png) |
+| ![Customer home in Korean](https://raw.githubusercontent.com/EricWijesinghe/Kovil/clips/docs/screenshots/customer-ko-mobile-home.webp) | ![Customer home in English](https://raw.githubusercontent.com/EricWijesinghe/Kovil/clips/docs/screenshots/customer-en-mobile-home.webp) | ![Product page in Korean](https://raw.githubusercontent.com/EricWijesinghe/Kovil/clips/docs/screenshots/customer-ko-mobile-product.webp) |
 
-| Customer cart, Korean | Console dashboard, English | Website home, English |
+| Cart, Korean | Likes, Korean | Customer home, desktop |
 |---|---|---|
-| ![Cart in Korean](docs/screenshots/customer-ko-mobile-cart.png) | ![Console dashboard in English](docs/screenshots/console-en-desktop.png) | ![Website home in English](docs/screenshots/web-en-desktop-home.png) |
+| ![Cart in Korean](https://raw.githubusercontent.com/EricWijesinghe/Kovil/clips/docs/screenshots/customer-ko-mobile-cart.webp) | ![Likes in Korean](https://raw.githubusercontent.com/EricWijesinghe/Kovil/clips/docs/screenshots/customer-ko-mobile-likes.webp) | ![Customer desktop home in English](https://raw.githubusercontent.com/EricWijesinghe/Kovil/clips/docs/screenshots/customer-en-desktop-home.webp) |
 
-### Transition clips
+| Console dashboard, English | Website home, English desktop | Website home, Korean mobile |
+|---|---|---|
+| ![Console dashboard in English](https://raw.githubusercontent.com/EricWijesinghe/Kovil/clips/docs/screenshots/console-en-desktop.webp) | ![Website home in English](https://raw.githubusercontent.com/EricWijesinghe/Kovil/clips/docs/screenshots/web-en-desktop-home.webp) | ![Website home in Korean](https://raw.githubusercontent.com/EricWijesinghe/Kovil/clips/docs/screenshots/web-ko-mobile-home.webp) |
 
-Recorded from the demo builds by [`clips.yml`](.github/workflows/clips.yml). Each GIF links to its MP4 (desktop 1280x800; mobile 390x844 MP4 in the same folder).
+Icon set (outline and filled, 24 grid):
+
+![Icons showcase](https://raw.githubusercontent.com/EricWijesinghe/Kovil/clips/docs/screenshots/customer-en-desktop-icons.webp)
+
+### Motion
+
+Recorded from the demo builds by [`clips.yml`](.github/workflows/clips.yml). Screenshots above are refreshed on `clips` by [`readme-media.yml`](.github/workflows/readme-media.yml) via [`scripts/curate-screenshots.py`](scripts/curate-screenshots.py). Each GIF links to its MP4 (desktop 1280x800; mobile 390x844 MP4 in the same folder).
 
 | Journey | Desktop |
 |---|---|

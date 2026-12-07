@@ -86,9 +86,18 @@ public class TimeDealService implements TimeDealApi {
     repo.confirmPurchases(orderId);
   }
 
+  /** Cancel: holds (RESERVED) and sold units (SOLD) both go back to stock and quota. */
   @Override
   @Transactional
   public void release(UUID orderId) {
     repo.releasePurchases(orderId);
+    repo.releaseSoldPurchases(orderId, null);
+  }
+
+  /** Full return of one deal line: that SKU's sold units go back to stock and the buyer's quota. */
+  @Override
+  @Transactional
+  public void releaseLine(UUID orderId, long skuId) {
+    repo.releaseSoldPurchases(orderId, skuId);
   }
 }

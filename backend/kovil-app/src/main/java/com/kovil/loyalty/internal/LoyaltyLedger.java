@@ -18,8 +18,11 @@ public class LoyaltyLedger {
   static final String EARN_PURCHASE = "EARN_PURCHASE";
   static final String EARN_CHECKIN = "EARN_CHECKIN";
   static final String EARN_REFERRAL = "EARN_REFERRAL";
+  static final String EARN_PRICE_PROTECTION = "EARN_PRICE_PROTECTION";
   static final String SPEND_CHECKOUT = "SPEND_CHECKOUT";
   static final String EXPIRE = "EXPIRE";
+  static final String REVERSE_EARN = "REVERSE_EARN";
+  static final String RESTORE_SPEND = "RESTORE_SPEND";
 
   private final LoyaltyLedgerRepository repo;
   private final Clock clock;
@@ -38,10 +41,71 @@ public class LoyaltyLedger {
     if (!repo.insertJournal(journal, userId, kind, sourceKey, points)) {
       return false;
     }
-    repo.insertEntries(journal, points);
-    repo.insertLot(Ids.newUuidV7(), userId, journal, points, expiry(clock.instant()));
-    repo.addCredit(userId, points);
+    credit(userId, journal, points);
     return true;
+  }
+
+  /**
+   * Claws back earned points. What the open lots cannot cover becomes owed, which blocks spend
+   * until later credits repay it. Returns false on replay.
+   */
+  @Transactional
+  public boolean reverseEarned(long userId, String sourceKey, long points) {
+    UUID journal = Ids.newUuidV7();
+    if (!repo.insertJournal(journal, userId, REVERSE_EARN, sourceKey, points)) {
+      return false;
+    }
+    repo.lockBalance(userId);
+    long drawn = drawAvailable(userId, points);
+    if (drawn > 0) {
+      repo.insertEntries(journal, -drawn);
+      repo.addDebit(userId, drawn);
+    }
+    if (points > drawn) {
+      repo.addOwed(userId, points - drawn);
+    }
+    return true;
+  }
+
+  /** Gives back points a cancelled or returned line had spent. Repays owed first. */
+  @Transactional
+  public boolean restoreSpent(long userId, String sourceKey, long points) {
+    UUID journal = Ids.newUuidV7();
+    if (!repo.insertJournal(journal, userId, RESTORE_SPEND, sourceKey, points)) {
+      return false;
+    }
+    credit(userId, journal, points);
+    return true;
+  }
+
+  /**
+   * Books points into the balance after repaying any owed clawback; only the rest becomes a lot.
+   */
+  private void credit(long userId, UUID journal, long points) {
+    long repay = Math.min(repo.lockOwed(userId), points);
+    if (repay > 0) {
+      repo.addOwed(userId, -repay);
+    }
+    long credit = points - repay;
+    if (credit > 0) {
+      repo.insertEntries(journal, credit);
+      repo.insertLot(Ids.newUuidV7(), userId, journal, credit, expiry(clock.instant()));
+      repo.addCredit(userId, credit);
+    }
+  }
+
+  /** Takes up to points from open lots, oldest first. Returns how much was taken. */
+  private long drawAvailable(long userId, long points) {
+    long need = points;
+    for (LoyaltyLedgerRepository.Lot lot : repo.lockOpenLots(userId, clock.instant())) {
+      long take = Math.min(lot.remaining(), need);
+      repo.setRemaining(lot.id(), lot.remaining() - take);
+      need -= take;
+      if (need == 0) {
+        break;
+      }
+    }
+    return points - need;
   }
 
   /** Debits points oldest lot first. Returns false on replay; throws when the balance is short. */

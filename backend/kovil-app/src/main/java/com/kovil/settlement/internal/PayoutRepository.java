@@ -117,6 +117,27 @@ class PayoutRepository {
         .list();
   }
 
+  /** APPROVED rows whose provider outcome is unknown. Only the status poll may resolve them. */
+  List<PayoutRow> listUnknown(int limit) {
+    return jdbc.sql(
+            SELECT
+                + " WHERE p.status = 'APPROVED' AND p.dispatch_unknown ORDER BY p.decided_at LIMIT :lim")
+        .param("lim", limit)
+        .query(PayoutRepository::map)
+        .list();
+  }
+
+  void markUnknown(UUID id, String error) {
+    jdbc.sql("UPDATE payout SET dispatch_unknown = TRUE, last_error = :e WHERE id = :id")
+        .param("e", error)
+        .param("id", id)
+        .update();
+  }
+
+  void clearUnknown(UUID id) {
+    jdbc.sql("UPDATE payout SET dispatch_unknown = FALSE WHERE id = :id").param("id", id).update();
+  }
+
   List<PayoutRow> listByStatus(String status, int limit) {
     return jdbc.sql(SELECT + " WHERE p.status = :st ORDER BY p.proposed_at DESC LIMIT :lim")
         .param("st", status)
@@ -136,7 +157,7 @@ class PayoutRepository {
                 UPDATE payout SET dispatch_lease_until = :lease
                  WHERE id IN (SELECT id FROM payout
                                WHERE status = 'APPROVED' AND decided_at < :cutoff
-                                 AND (dispatch_lease_until IS NULL OR dispatch_lease_until < :now)
+                                 AND NOT dispatch_unknown AND (dispatch_lease_until IS NULL OR dispatch_lease_until < :now)
                                ORDER BY decided_at LIMIT :lim FOR UPDATE SKIP LOCKED)
                 RETURNING id""")
             .param("lease", Timestamp.from(leaseUntil))

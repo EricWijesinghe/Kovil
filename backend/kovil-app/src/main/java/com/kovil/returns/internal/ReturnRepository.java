@@ -194,6 +194,16 @@ class ReturnRepository {
         .update();
   }
 
+  /** SKU and ordered quantity of a line, for the full-return checks. */
+  record LineFact(long skuId, int qty) {}
+
+  LineFact lineFact(UUID orderLineId) {
+    return jdbc.sql("SELECT sku_id, qty FROM order_lines WHERE id = :id")
+        .param("id", orderLineId)
+        .query((rs, n) -> new LineFact(rs.getLong("sku_id"), rs.getInt("qty")))
+        .single();
+  }
+
   long refundAmount(UUID orderLineId, int qty) {
     return jdbc.sql("SELECT unit_price_krw * :qty FROM order_lines WHERE id = :id")
         .param("id", orderLineId)

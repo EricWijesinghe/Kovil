@@ -4,6 +4,7 @@ import com.kovil.shared.id.Ids;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -142,5 +143,57 @@ class LoyaltyLedgerRepository {
         .param("limit", limit)
         .query(Long.class)
         .list();
+  }
+
+  /** Points still owed to the ledger after a clawback the balance could not cover. */
+  long lockOwed(long userId) {
+    return jdbc.sql("SELECT owed FROM points_account WHERE user_id = :uid FOR UPDATE")
+        .param("uid", userId)
+        .query(Long.class)
+        .optional()
+        .orElse(0L);
+  }
+
+  void addOwed(long userId, long delta) {
+    jdbc.sql(
+            """
+            INSERT INTO points_account (user_id, owed) VALUES (:uid, :d)
+            ON CONFLICT (user_id) DO UPDATE SET owed = points_account.owed + EXCLUDED.owed, updated_at = now()""")
+        .param("uid", userId)
+        .param("d", delta)
+        .update();
+  }
+
+  /** Points of one journal row, 0 when none. */
+  long journalPoints(long userId, String kind, String sourceKey) {
+    return jdbc.sql(
+            "SELECT COALESCE(SUM(points), 0) FROM points_journal"
+                + " WHERE user_id = :uid AND kind = :k AND source_key = :s")
+        .param("uid", userId)
+        .param("k", kind)
+        .param("s", sourceKey)
+        .query(Long.class)
+        .single();
+  }
+
+  /**
+   * Points already reversed or restored under one order's key prefix, across cancels and returns.
+   */
+  long journalPointsWithPrefix(long userId, String kind, String keyPrefix) {
+    return jdbc.sql(
+            "SELECT COALESCE(SUM(points), 0) FROM points_journal"
+                + " WHERE user_id = :uid AND kind = :k AND starts_with(source_key, :p)")
+        .param("uid", userId)
+        .param("k", kind)
+        .param("p", keyPrefix)
+        .query(Long.class)
+        .single();
+  }
+
+  Optional<UUID> orderIdOfSellerOrder(UUID sellerOrderId) {
+    return jdbc.sql("SELECT order_id FROM seller_orders WHERE id = :id")
+        .param("id", sellerOrderId)
+        .query(UUID.class)
+        .optional();
   }
 }

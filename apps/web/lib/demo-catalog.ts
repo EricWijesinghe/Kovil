@@ -75,9 +75,9 @@ const STRIPED: ReadonlySet<Garment> = new Set<Garment>(["knit", "sport"]);
 const stripeLines = (): string =>
   Array.from({ length: 14 }, (_, i) => `<line x1="0" x2="400" y1="${i * 40 + 20}" y2="${i * 40 + 20}"/>`).join("");
 
-/** Original vector art: gradient backdrop, garment silhouette, floor shadow. Returned as a data URI. */
+/** Original vector art: flat backdrop, garment silhouette, floor shadow (ADR-030 rev.3: no gradients). Data URI. */
 export function garmentArt(garment: Garment, palette: readonly [string, string]): string {
-  const [from, to] = palette;
+  const [from] = palette;
   const path = SHAPES[garment];
   const stripes = STRIPED.has(garment)
     ? `<g clip-path="url(#c)" stroke="${from}" stroke-opacity=".35" stroke-width="10">${stripeLines()}</g>`
@@ -85,14 +85,12 @@ export function garmentArt(garment: Garment, palette: readonly [string, string])
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">` +
     `<defs>` +
-    `<linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient>` +
-    `<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".96"/><stop offset="1" stop-color="#fff" stop-opacity=".72"/></linearGradient>` +
     `<clipPath id="c"><path d="${path}"/></clipPath>` +
     `</defs>` +
-    `<rect width="400" height="500" fill="url(#b)"/>` +
+    `<rect width="400" height="500" fill="${from}"/>` +
     `<circle cx="318" cy="96" r="150" fill="#fff" opacity=".16"/>` +
     `<ellipse cx="200" cy="466" rx="150" ry="14" fill="#000" opacity=".22"/>` +
-    `<path d="${path}" fill="url(#g)" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>` +
+    `<path d="${path}" fill="#fff" fill-opacity=".92" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>` +
     stripes +
     `</svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;

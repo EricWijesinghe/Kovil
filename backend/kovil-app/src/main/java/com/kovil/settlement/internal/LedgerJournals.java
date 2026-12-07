@@ -1,9 +1,11 @@
 package com.kovil.settlement.internal;
 
 import static com.kovil.settlement.internal.LedgerAccounts.BUYER_RECEIVABLE;
+import static com.kovil.settlement.internal.LedgerAccounts.MARKETING_EXPENSE;
 import static com.kovil.settlement.internal.LedgerAccounts.PAYOUT_CLEARING;
 import static com.kovil.settlement.internal.LedgerAccounts.PG_CLEARING;
 import static com.kovil.settlement.internal.LedgerAccounts.PLATFORM_FEE_REVENUE;
+import static com.kovil.settlement.internal.LedgerAccounts.POINTS_LIABILITY;
 import static com.kovil.settlement.internal.LedgerAccounts.sellerPayable;
 
 import java.util.List;
@@ -59,5 +61,18 @@ final class LedgerJournals {
     return List.of(
         new JournalLine(PAYOUT_CLEARING, amountKrw),
         new JournalLine(sellerPayable(sellerId), -amountKrw));
+  }
+
+  /** Price-protection credit paid in points: expense recognized, points owed to the buyer. */
+  static List<JournalLine> marketingExpense(long amountKrw) {
+    return List.of(
+        new JournalLine(MARKETING_EXPENSE, amountKrw),
+        new JournalLine(POINTS_LIABILITY, -amountKrw));
+  }
+
+  static List<JournalLine> marketingExpenseReversed(long amountKrw) {
+    return List.of(
+        new JournalLine(MARKETING_EXPENSE, -amountKrw),
+        new JournalLine(POINTS_LIABILITY, amountKrw));
   }
 }

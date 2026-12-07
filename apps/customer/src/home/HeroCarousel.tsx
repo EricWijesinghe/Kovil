@@ -1,4 +1,4 @@
-import { Button, color, Glass, GradientFill, gradient, radius, space, Txt } from "@kovil/ui";
+import { Button, color, Glass, GradientFill, radius, space, Txt } from "@kovil/ui";
 import { Image } from "expo-image";
 import { useState } from "react";
 import { ScrollView, StyleSheet, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
@@ -31,12 +31,12 @@ export function HeroCarousel({ banner, onFallbackPress, onAdPress }: HeroCarouse
     <View style={styles.wrap}>
       <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onEnd} style={{ width: slideWidth }}>
         {banner ? (
-          <Slide width={slideWidth} index={0} eyebrow={t("shop.sponsoredLabel")} title={banner.headline} imageUrl={banner.imageUrl}
+          <Slide width={slideWidth} eyebrow={t("shop.sponsoredLabel")} title={banner.headline} imageUrl={banner.imageUrl}
             cta={banner.cta && banner.ctaUrl ? banner.cta : undefined} onCta={() => onAdPress(banner)} />
         ) : null}
-        <Slide width={slideWidth} index={banner ? 1 : 0} eyebrow={t("shop.hero.brand")} title={t("shop.tagline")}
+        <Slide width={slideWidth} eyebrow={t("shop.hero.brand")} title={t("shop.tagline")}
           cta={t("shop.seeNew")} onCta={onFallbackPress} />
-        <Slide width={slideWidth} index={banner ? 2 : 1} eyebrow={t("shop.hero.brand")} title={t("shop.hero.clothingFirst")}
+        <Slide width={slideWidth} eyebrow={t("shop.hero.brand")} title={t("shop.hero.clothingFirst")}
           cta={t("shop.categories")} onCta={onFallbackPress} />
       </ScrollView>
       <View style={styles.dots} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -48,22 +48,22 @@ export function HeroCarousel({ banner, onFallbackPress, onAdPress }: HeroCarouse
   );
 }
 
-function Slide({ width, index, eyebrow, title, cta, onCta, imageUrl }: {
-  width: number; index: number; eyebrow: string; title: string; cta?: string | undefined; onCta: () => void; imageUrl?: string | null;
+function Slide({ width, eyebrow, title, cta, onCta, imageUrl }: {
+  width: number; eyebrow: string; title: string; cta?: string | undefined; onCta: () => void; imageUrl?: string | null;
 }) {
-  const pair = gradient.tiles[index % gradient.tiles.length];
+  // Flat white card by default (ADR-030 rev.3: no gradients). A photo gets a scrim and white copy.
+  const tone = imageUrl ? color.solidGlass : color.ink;
   return (
     <Glass radius={radius.lg} strong style={[styles.slide, { width }]}>
       {imageUrl ? (
         <Image source={imageUrl} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} />
       ) : (
-        <GradientFill colors={pair ?? [color.night, color.ink]} />
+        <GradientFill colors={[color.aurora[3], color.aurora[3]]} />
       )}
-      {/* Dark scrim keeps the white copy at AA contrast on any gradient or photo. */}
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: color.night, opacity: 0.28 }]} />
+      {imageUrl ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: color.night, opacity: 0.28 }]} /> : null}
       <View style={styles.copy}>
-        <Txt variant="caption" tone={color.solidGlass}>{eyebrow}</Txt>
-        <Txt variant="headline" tone={color.solidGlass}>{title}</Txt>
+        <Txt variant="caption" tone={tone}>{eyebrow}</Txt>
+        <Txt variant="headline" tone={tone}>{title}</Txt>
         {cta ? <Button label={cta} onPress={onCta} kind="glass" /> : null}
       </View>
     </Glass>
