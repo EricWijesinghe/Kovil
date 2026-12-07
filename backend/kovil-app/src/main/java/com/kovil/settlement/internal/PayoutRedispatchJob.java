@@ -2,6 +2,7 @@ package com.kovil.settlement.internal;
 
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -14,6 +15,10 @@ import org.springframework.stereotype.Component;
 class PayoutRedispatchJob {
 
   static final Duration STALE_AFTER = Duration.ofMinutes(5);
+
+  /** Longer than the poll interval, so a claimed row is not picked by the next tick. */
+  static final Duration LEASE = Duration.ofMinutes(10);
+
   static final int BATCH_SIZE = 50;
 
   private final PayoutRepository payouts;
@@ -28,7 +33,9 @@ class PayoutRedispatchJob {
 
   @Scheduled(fixedDelayString = "${kovil.settlement.payout-redispatch-ms:300000}")
   void redispatchStale() {
-    List<PayoutRow> stale = payouts.approvedBefore(clock.instant().minus(STALE_AFTER), BATCH_SIZE);
+    Instant now = clock.instant();
+    List<PayoutRow> stale =
+        payouts.claimStale(now, now.minus(STALE_AFTER), now.plus(LEASE), BATCH_SIZE);
     if (!stale.isEmpty()) {
       dispatcher.dispatchAll(stale);
     }

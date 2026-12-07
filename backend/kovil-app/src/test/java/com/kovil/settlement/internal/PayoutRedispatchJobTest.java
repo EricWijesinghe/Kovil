@@ -24,7 +24,11 @@ class PayoutRedispatchJobTest {
     PayoutRepository payouts = mock(PayoutRepository.class);
     PayoutDispatcher dispatcher = mock(PayoutDispatcher.class);
     PayoutRow row = row();
-    when(payouts.approvedBefore(eq(NOW.minus(PayoutRedispatchJob.STALE_AFTER)), any(int.class)))
+    when(payouts.claimStale(
+            eq(NOW),
+            eq(NOW.minus(PayoutRedispatchJob.STALE_AFTER)),
+            eq(NOW.plus(PayoutRedispatchJob.LEASE)),
+            any(int.class)))
         .thenReturn(List.of(row));
 
     new PayoutRedispatchJob(payouts, dispatcher, CLOCK).redispatchStale();
@@ -36,7 +40,7 @@ class PayoutRedispatchJobTest {
   void noStaleRowsMeansNoSubmission() {
     PayoutRepository payouts = mock(PayoutRepository.class);
     PayoutDispatcher dispatcher = mock(PayoutDispatcher.class);
-    when(payouts.approvedBefore(any(), any(int.class))).thenReturn(List.of());
+    when(payouts.claimStale(any(), any(), any(), any(int.class))).thenReturn(List.of());
 
     new PayoutRedispatchJob(payouts, dispatcher, CLOCK).redispatchStale();
 

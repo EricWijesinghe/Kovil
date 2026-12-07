@@ -126,17 +126,26 @@ class PayoutRepository {
   }
 
   /**
-   * APPROVED rows decided before the cutoff: never submitted, or submitted with an ambiguous error.
+   * Claims APPROVED rows decided before the cutoff whose lease has lapsed, for redispatch. SKIP
+   * LOCKED plus the lease keeps two nodes from taking the same row, so their batches never overlap.
    */
-  List<PayoutRow> approvedBefore(Instant cutoff, int limit) {
-    return jdbc.sql(
-            SELECT
-                + " WHERE p.status = 'APPROVED' AND p.decided_at < :cutoff"
-                + " ORDER BY p.decided_at LIMIT :lim")
-        .param("cutoff", Timestamp.from(cutoff))
-        .param("lim", limit)
-        .query(PayoutRepository::map)
-        .list();
+  List<PayoutRow> claimStale(Instant now, Instant cutoff, Instant leaseUntil, int limit) {
+    List<UUID> ids =
+        jdbc.sql(
+                """
+                UPDATE payout SET dispatch_lease_until = :lease
+                 WHERE id IN (SELECT id FROM payout
+                               WHERE status = 'APPROVED' AND decided_at < :cutoff
+                                 AND (dispatch_lease_until IS NULL OR dispatch_lease_until < :now)
+                               ORDER BY decided_at LIMIT :lim FOR UPDATE SKIP LOCKED)
+                RETURNING id""")
+            .param("lease", Timestamp.from(leaseUntil))
+            .param("now", Timestamp.from(now))
+            .param("cutoff", Timestamp.from(cutoff))
+            .param("lim", limit)
+            .query(UUID.class)
+            .list();
+    return ids.stream().map(this::find).flatMap(Optional::stream).toList();
   }
 
   void insertBatch(UUID id, long createdBy) {
