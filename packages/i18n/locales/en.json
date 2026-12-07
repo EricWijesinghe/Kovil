@@ -1250,6 +1250,9 @@
       "due": "Deposit by",
       "expiryNote": "If no deposit arrives by the deadline, the order is cancelled and the items are released.",
       "viewOrder": "View order"
+    },
+    "trust": {
+      "line": "Payments are processed securely by TossPayments."
     }
   },
   "points": {
@@ -1723,6 +1726,164 @@
         "FAILED": "The partner could not activate this line.",
         "CANCELLED": "This order was cancelled."
       }
+    }
+  },
+  "trust": {
+    "title": "Trust & safety",
+    "filterStatus": "Status",
+    "empty": "No open reports.",
+    "note": "Decision note (required)",
+    "dismiss": "Dismiss",
+    "sanction": "Sanction",
+    "lift": "Lift sanction",
+    "uphold": "Uphold",
+    "reverse": "Reverse",
+    "appealNote": "Appeal note: {note}",
+    "appealNoteLabel": "Appeal decision note (required)",
+    "permanent": "Permanent",
+    "days": "{days} days",
+    "expiry": "Expires",
+    "userId": "User ID",
+    "reason": "Reason (required)",
+    "sanctionTypeLabel": "Sanction type",
+    "reportStatus": {
+      "OPEN": "Open",
+      "ACTIONED": "Actioned",
+      "DISMISSED": "Dismissed"
+    },
+    "target": {
+      "LISTING": "Listing",
+      "REVIEW": "Review",
+      "USER": "User"
+    },
+    "sanctionType": {
+      "WARNING": "Warning",
+      "SUSPEND": "Suspend",
+      "BAN": "Ban"
+    },
+    "sanctionStatus": {
+      "ACTIVE": "Active",
+      "EXPIRED": "Expired",
+      "APPEALED": "Appealed",
+      "REVERSED": "Reversed"
+    },
+    "sanctions": {
+      "title": "Sanctions",
+      "empty": "No sanctions for this filter.",
+      "issue": "Issue sanction",
+      "submit": "Issue sanction"
+    },
+    "err": {
+      "userRequired": "User ID is required.",
+      "reasonRequired": "A reason is required.",
+      "dateInvalid": "Expiry date is invalid.",
+      "dateInPast": "Expiry must be in the future."
+    },
+    "takedownStatus": {
+      "RECEIVED": "Received",
+      "REMOVED": "Removed",
+      "COUNTER_NOTICED": "Counter-noticed",
+      "RESTORED": "Restored",
+      "REJECTED": "Rejected"
+    },
+    "takedowns": {
+      "title": "Takedown notices",
+      "empty": "No takedown notices for this status.",
+      "listing": "Listing {id}",
+      "action": {
+        "reject": "Reject notice",
+        "remove": "Remove listing",
+        "restore": "Restore listing"
+      }
+    }
+  },
+  "media": {
+    "title": "Media moderation",
+    "filterStatus": "Status",
+    "empty": "No images in this status.",
+    "listing": "Listing {id}",
+    "detail": "Upload {id}",
+    "variantAlt": "{name} variant",
+    "exifPresent": "EXIF present",
+    "noVariants": "No served variants.",
+    "reason": "Decision reason (required to reject)",
+    "approve": "Approve",
+    "reject": "Reject",
+    "status": {
+      "PENDING": "Pending",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected"
+    }
+  },
+  "lookup": {
+    "title": "User lookup",
+    "query": "Name, user ID or phone",
+    "hint": "At least 2 characters",
+    "search": "Search",
+    "empty": "No users match.",
+    "noPhone": "No phone",
+    "phone": "Phone",
+    "email": "Email",
+    "status": "Status",
+    "orders": "Orders",
+    "tickets": "Tickets",
+    "sanctions": "Sanctions",
+    "consents": "Consents",
+    "granted": "Granted",
+    "withdrawn": "Withdrawn",
+    "none": "None",
+    "reveal": "Reveal contact",
+    "revealReason": "Reveal reason (required, audited)",
+    "revealNoPermission": "Only admins can reveal contact details.",
+    "hide": "Hide"
+  },
+  "privacy": {
+    "title": "Privacy center",
+    "errorGeneric": "Something went wrong. Please try again.",
+    "doc": {
+      "terms": "Terms of Service",
+      "privacy": "Privacy Policy",
+      "marketing": "Marketing notice",
+      "other": "Policy"
+    },
+    "reconsent": {
+      "title": "We updated our policies",
+      "body": "Please review and accept the latest versions to keep using your account.",
+      "accept": "Review and accept"
+    },
+    "documents": {
+      "title": "Current versions",
+      "open": "Open {name}",
+      "accepted": "Accepted",
+      "notAccepted": "Not accepted"
+    },
+    "marketing": {
+      "title": "Marketing messages",
+      "explain": "Ads and offers are sent only while you agree. Service notices are separate and unaffected.",
+      "grantedAt": "Agreed on {date}",
+      "withdrawnAt": "Withdrawn on {date}",
+      "grant": "Agree to marketing",
+      "withdraw": "Withdraw marketing consent"
+    },
+    "export": {
+      "title": "Download my data",
+      "explain": "We prepare a JSON copy of your personal data. The download link expires after a short time.",
+      "request": "Request export",
+      "refresh": "Check status",
+      "download": "Download JSON",
+      "status": "Status: {status}",
+      "inProgress": "An export is already in progress. Please wait for it to finish."
+    },
+    "delete": {
+      "title": "Delete account",
+      "explain": "Your account is closed now and your personal data is removed after the retention period.",
+      "retention": "Some records are kept for as long as the law requires, such as payment and tax records. Retention periods are listed in the Privacy Policy. Other data is removed on the purge date shown after you confirm.",
+      "start": "Delete my account",
+      "typeLabel": "Type {phrase} to confirm",
+      "confirm": "Permanently delete account",
+      "cancel": "Cancel",
+      "done": "Deletion requested. Personal data will be removed by {date}.",
+      "alreadyDeleted": "This account has already been deleted."
     }
   }
 }

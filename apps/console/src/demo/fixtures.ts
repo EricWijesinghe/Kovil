@@ -7,6 +7,9 @@ import type { FunnelReport } from "../api/analytics";
 import type { ReturnView } from "../api/returns";
 import type { ReportView, SellerApplication, SellerKycDetail } from "../api/ops";
 import type { ReconBreak } from "../screens/ReconBreaks";
+import type { MediaItem } from "../api/media";
+import type { ReportView as TrustReportView, SanctionView, TakedownView } from "../api/trust";
+import type { RevealedContact, SupportUserView, UserSearchHit } from "../api/userLookup";
 
 // Demo fixtures for VITE_DEMO builds only (never shipped to production). Fixed dates keep screenshots stable.
 const at = (day: number, hm: string) => `2026-12-${String(day).padStart(2, "0")}T${hm}:00+09:00`;
@@ -189,3 +192,50 @@ export const DEMO_SELLERS_PAGE: Page<SellerItem> = page(SELLERS);
 export const DEMO_REPORTS_PAGE: Page<ReportView> = page(REPORTS);
 export const DEMO_APPLICATIONS_PAGE: Page<SellerApplication> = page(APPLICATIONS);
 export const DEMO_CAMPAIGNS_PAGE: Page<CampaignView> = page(CAMPAIGNS);
+
+const TRUST_ID = (n: number) => `0b9c2e4a-1f3d-4c8e-9a71-5d2e8f0c7a${String(n).padStart(2, "0")}`;
+
+export const TRUST_REPORTS: TrustReportView[] = [
+  { id: TRUST_ID(1), targetType: "LISTING", targetId: TRUST_ID(41), reason: "Counterfeit logo", status: "OPEN", createdAt: at(7, "09:12"), decidedAt: null },
+  { id: TRUST_ID(2), targetType: "REVIEW", targetId: TRUST_ID(42), reason: "Contact details in review", status: "OPEN", createdAt: at(8, "06:40"), decidedAt: null },
+];
+
+export const TRUST_SANCTIONS: SanctionView[] = [
+  { id: TRUST_ID(3), userId: TRUST_ID(51), type: "WARNING", status: "ACTIVE", reason: "Repeated off-platform payment requests", issuedAt: at(5, "14:03"), expiresAt: at(12, "23:59"), appealNote: null },
+  { id: TRUST_ID(4), userId: TRUST_ID(52), type: "SUSPEND", status: "APPEALED", reason: "Listing spam", issuedAt: at(2, "10:30"), expiresAt: at(16, "23:59"), appealNote: "Seller re-listed after fixing photos" },
+];
+
+export const TAKEDOWNS: TakedownView[] = [
+  { id: TRUST_ID(5), listingId: TRUST_ID(61), status: "RECEIVED", receivedAt: at(6, "11:20") },
+  { id: TRUST_ID(6), listingId: TRUST_ID(62), status: "REMOVED", receivedAt: at(3, "16:45") },
+];
+
+const MEDIA_VARIANTS = (hue: number, label: string): MediaItem["variants"] => [
+  { name: "THUMB", url: swatch(hue, label), width: 320, height: 240, exifStripped: true },
+  { name: "LARGE", url: swatch(hue, label), width: 1280, height: 960, exifStripped: true },
+];
+
+export const MEDIA_QUEUE: MediaItem[] = [
+  { id: TRUST_ID(7), listingId: TRUST_ID(41), status: "PENDING", uploadedAt: at(7, "08:55"), decidedAt: null, variants: MEDIA_VARIANTS(200, "Linen shirt") },
+  { id: TRUST_ID(8), listingId: TRUST_ID(63), status: "PENDING", uploadedAt: at(7, "10:02"), decidedAt: null, variants: [{ name: "THUMB", url: swatch(20, "Tote"), width: 320, height: 240, exifStripped: false }] },
+];
+
+export const USER_SEARCH: UserSearchHit[] = [
+  { id: "u-101", displayName: "Seo-yeon Kim", phoneMasked: "010-****-2291" },
+  { id: "u-118", displayName: "Jae-won Han", phoneMasked: null },
+];
+
+export const SUPPORT_VIEW: SupportUserView = {
+  id: "u-101",
+  displayName: "Seo-yeon Kim",
+  phoneMasked: "010-****-2291",
+  emailMasked: "s***@example.test",
+  roles: ["CUSTOMER"],
+  status: "ACTIVE",
+  orders: [{ id: "o-5530", status: "DELIVERED", totalKrw: 48000, placedAt: at(4, "12:10") }],
+  tickets: [{ id: "t-903", subject: "Size exchange", status: "OPEN", updatedAt: at(7, "09:40") }],
+  sanctions: TRUST_SANCTIONS.slice(0, 1),
+  consents: [{ purpose: "MARKETING_EMAIL", granted: true, recordedAt: at(1, "00:00") }],
+};
+
+export const PII_REVEAL: RevealedContact = { phone: "010-2291-4473", email: "seo.yeon@example.test" };

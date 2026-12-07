@@ -1250,6 +1250,9 @@
       "due": "입금 기한",
       "expiryNote": "기한까지 입금되지 않으면 주문이 취소되고 상품 재고가 풀립니다.",
       "viewOrder": "주문 보기"
+    },
+    "trust": {
+      "line": "결제는 토스페이먼츠로 안전하게 처리돼요"
     }
   },
   "points": {
@@ -1723,6 +1726,164 @@
         "FAILED": "파트너가 이 회선을 개통하지 못했습니다.",
         "CANCELLED": "이 주문은 취소되었습니다."
       }
+    }
+  },
+  "trust": {
+    "title": "신뢰·안전",
+    "filterStatus": "상태",
+    "empty": "열린 신고가 없습니다.",
+    "note": "처리 메모 (필수)",
+    "dismiss": "기각",
+    "sanction": "제재",
+    "lift": "제재 해제",
+    "uphold": "유지",
+    "reverse": "번복",
+    "appealNote": "이의 메모: {note}",
+    "appealNoteLabel": "이의 처리 메모 (필수)",
+    "permanent": "영구",
+    "days": "{days}일",
+    "expiry": "만료",
+    "userId": "사용자 ID",
+    "reason": "사유 (필수)",
+    "sanctionTypeLabel": "제재 유형",
+    "reportStatus": {
+      "OPEN": "접수",
+      "ACTIONED": "조치 완료",
+      "DISMISSED": "기각"
+    },
+    "target": {
+      "LISTING": "상품",
+      "REVIEW": "리뷰",
+      "USER": "사용자"
+    },
+    "sanctionType": {
+      "WARNING": "경고",
+      "SUSPEND": "이용 정지",
+      "BAN": "영구 정지"
+    },
+    "sanctionStatus": {
+      "ACTIVE": "적용 중",
+      "EXPIRED": "만료",
+      "APPEALED": "이의 제기",
+      "REVERSED": "번복"
+    },
+    "sanctions": {
+      "title": "제재",
+      "empty": "이 필터에 해당하는 제재가 없습니다.",
+      "issue": "제재 발급",
+      "submit": "제재 발급"
+    },
+    "err": {
+      "userRequired": "사용자 ID를 입력하세요.",
+      "reasonRequired": "사유를 입력하세요.",
+      "dateInvalid": "만료일이 올바르지 않습니다.",
+      "dateInPast": "만료일은 미래여야 합니다."
+    },
+    "takedownStatus": {
+      "RECEIVED": "접수",
+      "REMOVED": "삭제됨",
+      "COUNTER_NOTICED": "반박 접수",
+      "RESTORED": "복구됨",
+      "REJECTED": "반려"
+    },
+    "takedowns": {
+      "title": "삭제 요청",
+      "empty": "이 상태의 삭제 요청이 없습니다.",
+      "listing": "상품 {id}",
+      "action": {
+        "reject": "요청 반려",
+        "remove": "상품 삭제",
+        "restore": "상품 복구"
+      }
+    }
+  },
+  "media": {
+    "title": "이미지 검수",
+    "filterStatus": "상태",
+    "empty": "이 상태의 이미지가 없습니다.",
+    "listing": "상품 {id}",
+    "detail": "업로드 {id}",
+    "variantAlt": "{name} 크기",
+    "exifPresent": "EXIF 남아 있음",
+    "noVariants": "제공 가능한 크기가 없습니다.",
+    "reason": "처리 사유 (반려 시 필수)",
+    "approve": "승인",
+    "reject": "반려",
+    "status": {
+      "PENDING": "검수 대기",
+      "APPROVED": "승인",
+      "REJECTED": "반려"
+    }
+  },
+  "lookup": {
+    "title": "사용자 조회",
+    "query": "이름, 사용자 ID 또는 전화번호",
+    "hint": "2자 이상 입력",
+    "search": "검색",
+    "empty": "일치하는 사용자가 없습니다.",
+    "noPhone": "전화번호 없음",
+    "phone": "전화번호",
+    "email": "이메일",
+    "status": "상태",
+    "orders": "주문",
+    "tickets": "문의",
+    "sanctions": "제재",
+    "consents": "동의",
+    "granted": "동의",
+    "withdrawn": "철회",
+    "none": "없음",
+    "reveal": "연락처 보기",
+    "revealReason": "열람 사유 (필수, 감사 기록)",
+    "revealNoPermission": "연락처 열람은 관리자만 가능합니다.",
+    "hide": "숨기기"
+  },
+  "privacy": {
+    "title": "개인정보 센터",
+    "errorGeneric": "문제가 생겼어요. 잠시 후 다시 시도해 주세요.",
+    "doc": {
+      "terms": "이용약관",
+      "privacy": "개인정보 처리방침",
+      "marketing": "광고성 정보 수신 안내",
+      "other": "약관"
+    },
+    "reconsent": {
+      "title": "약관과 방침이 변경됐어요",
+      "body": "계속 이용하시려면 최신 버전을 확인하고 동의해 주세요.",
+      "accept": "확인하고 동의하기"
+    },
+    "documents": {
+      "title": "현재 버전",
+      "open": "{name} 열기",
+      "accepted": "동의함",
+      "notAccepted": "미동의"
+    },
+    "marketing": {
+      "title": "마케팅 정보 수신",
+      "explain": "광고성 정보와 혜택은 동의하신 동안에만 보내드려요. 서비스 안내 알림은 별도이며 변하지 않아요.",
+      "grantedAt": "{date}에 동의",
+      "withdrawnAt": "{date}에 철회",
+      "grant": "마케팅 정보 수신 동의",
+      "withdraw": "마케팅 정보 수신 철회"
+    },
+    "export": {
+      "title": "내 데이터 내려받기",
+      "explain": "개인정보를 JSON 파일로 준비해 드려요. 다운로드 링크는 일정 시간 후 만료돼요.",
+      "request": "내보내기 요청",
+      "refresh": "상태 확인",
+      "download": "JSON 내려받기",
+      "status": "상태: {status}",
+      "inProgress": "이미 내보내기가 진행 중이에요. 완료될 때까지 기다려 주세요."
+    },
+    "delete": {
+      "title": "회원 탈퇴",
+      "explain": "지금 계정이 닫히고, 보관 기간이 지나면 개인정보가 삭제돼요.",
+      "retention": "결제·세금 기록 등 법령이 정한 기간 동안 보관해야 하는 정보는 남아 있어요. 보관 기간은 개인정보 처리방침에 안내돼 있어요. 나머지 정보는 탈퇴 확인 후 표시되는 파기일에 삭제돼요.",
+      "start": "회원 탈퇴 진행",
+      "typeLabel": "확인을 위해 {phrase}를 입력해 주세요",
+      "confirm": "계정 영구 삭제",
+      "cancel": "취소",
+      "done": "탈퇴가 접수됐어요. {date}까지 개인정보가 삭제돼요.",
+      "alreadyDeleted": "이미 탈퇴 처리된 계정이에요."
     }
   }
 }

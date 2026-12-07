@@ -3617,7 +3617,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Sanction list, optionally filtered by status */
+        get: operations["adminTrustSanctionQueue"];
         put?: never;
         /** Issue a sanction directly against a product or an account */
         post: operations["adminTrustSanctionIssue"];
@@ -4192,6 +4193,47 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        TrustReportView: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            targetType: "LISTING" | "REVIEW" | "USER";
+            /** Format: uuid */
+            targetId: string;
+            reason: string;
+            /** @enum {string} */
+            status: "OPEN" | "ACTIONED" | "DISMISSED";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            decidedAt: string | null;
+        };
+        TrustSanctionView: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            userId: string;
+            /** @enum {string} */
+            type: "WARNING" | "SUSPEND" | "BAN";
+            /** @enum {string} */
+            status: "ACTIVE" | "EXPIRED" | "APPEALED" | "REVERSED";
+            reason: string;
+            /** Format: date-time */
+            issuedAt: string;
+            /** Format: date-time */
+            expiresAt: string | null;
+            appealNote: string | null;
+        };
+        TakedownNoticeView: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            listingId: string;
+            /** @enum {string} */
+            status: "RECEIVED" | "REMOVED" | "COUNTER_NOTICED" | "RESTORED" | "REJECTED";
+            /** Format: date-time */
+            receivedAt: string;
+        };
         Health: {
             /** @enum {string} */
             status: "ok";
@@ -12830,7 +12872,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["TrustReportView"][];
+                };
             };
         };
     };
@@ -12843,7 +12887,15 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    decision: "DISMISS" | "SANCTION";
+                    note: string;
+                };
+            };
+        };
         responses: {
             /** @description Report decided */
             200: {
@@ -12885,7 +12937,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["TakedownNoticeView"][];
+                };
             };
         };
     };
@@ -12970,6 +13024,28 @@ export interface operations {
             };
         };
     };
+    adminTrustSanctionQueue: {
+        parameters: {
+            query?: {
+                status?: "ACTIVE" | "EXPIRED" | "APPEALED" | "REVERSED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sanctions */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrustSanctionView"][];
+                };
+            };
+        };
+    };
     adminTrustSanctionIssue: {
         parameters: {
             query?: never;
@@ -12977,7 +13053,22 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    userId: string;
+                    /** @enum {string} */
+                    type: "WARNING" | "SUSPEND" | "BAN";
+                    reason: string;
+                    /**
+                     * Format: date-time
+                     * @description null means permanent
+                     */
+                    expiresAt: string | null;
+                };
+            };
+        };
         responses: {
             /** @description Sanction issued */
             201: {

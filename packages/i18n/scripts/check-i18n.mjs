@@ -30,6 +30,19 @@ export function findProblems(locales) {
   return problems;
 }
 
+export const REPORTED_LOCALES = ["zh-Hans", "vi"];
+
+/** Pure, informational: percent of en keys each reported locale carries (never fails the gate). */
+export function coverage(locales, codes = REPORTED_LOCALES) {
+  const enKeys = flatten(locales.en ?? {}).map(([k]) => k);
+  const total = enKeys.length;
+  return codes.map((code) => {
+    const have = new Set(flatten(locales[code] ?? {}).map(([k]) => k));
+    const hit = enKeys.filter((k) => have.has(k)).length;
+    return { code, hit, total, pct: total === 0 ? 0 : Math.round((hit / total) * 1000) / 10 };
+  });
+}
+
 /** Reads every *.json in dir, keyed by locale code (file name without extension). */
 export function loadLocales(dir) {
   return Object.fromEntries(
@@ -42,7 +55,9 @@ export function loadLocales(dir) {
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
 if (isMain) {
   const dir = join(dirname(fileURLToPath(import.meta.url)), "..", "locales");
-  const problems = findProblems(loadLocales(dir));
+  const locales = loadLocales(dir);
+  const problems = findProblems(locales);
+  for (const c of coverage(locales)) console.log(`info: ${c.code} coverage ${c.pct}% (${c.hit}/${c.total} keys)`);
   for (const p of problems) console.error(p);
   if (problems.length > 0) process.exit(1);
   console.log("i18n ok");

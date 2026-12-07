@@ -10,7 +10,6 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Duration;
-import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -23,19 +22,18 @@ import tools.jackson.databind.ObjectMapper;
 /**
  * SES configuration-set events via SNS. Permanent bounces and complaints go to the suppression
  * list; transient bounces and deliveries are ignored. Fails closed when no shared token is set.
- * shortcut: SNS signature is not verified; the URL token gates the endpoint. Upgrade to X.509
- * signature checks before the topic is exposed outside the AWS account.
+ * Every message must pass {@link SnsSignatureVerifier}; the URL token is a second factor.
  */
 @Service
 public class SesEventHandler {
 
   static final String CONFIRMATION = "SubscriptionConfirmation";
   static final String NOTIFICATION = "Notification";
-  private static final Pattern SNS_HOST = Pattern.compile("^sns\\.[a-z0-9-]+\\.amazonaws\\.com$");
   private static final Logger LOG = LoggerFactory.getLogger(SesEventHandler.class);
 
   private final ObjectMapper json;
   private final EmailSuppressionRepository suppressions;
+  private final SnsSignatureVerifier verifier;
   private final String sharedToken;
   private final HttpClient http =
       HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
@@ -43,20 +41,24 @@ public class SesEventHandler {
   SesEventHandler(
       ObjectMapper json,
       EmailSuppressionRepository suppressions,
+      SnsSignatureVerifier verifier,
       @Value("${kovil.notify.email.sns-token:}") String sharedToken) {
     this.json = json;
     this.suppressions = suppressions;
+    this.verifier = verifier;
     this.sharedToken = sharedToken;
   }
 
-  public void handle(String token, String messageType, String body) {
+  public void handle(String token, String body) {
     if (sharedToken.isBlank() || token == null || !tokenMatches(token)) {
       throw ProblemException.forbidden("ses event token rejected");
     }
     JsonNode envelope = parse(body);
-    if (CONFIRMATION.equals(messageType)) {
+    verifier.verify(envelope);
+    String type = envelope.path("Type").asString("");
+    if (CONFIRMATION.equals(type)) {
       confirm(envelope.path("SubscribeURL").asString());
-    } else if (NOTIFICATION.equals(messageType)) {
+    } else if (NOTIFICATION.equals(type)) {
       recordEvent(parse(envelope.path("Message").asString()));
     }
   }
@@ -93,8 +95,7 @@ public class SesEventHandler {
   private static URI snsUri(String url) {
     try {
       URI uri = new URI(url);
-      boolean snsHost = uri.getHost() != null && SNS_HOST.matcher(uri.getHost()).matches();
-      if ("https".equals(uri.getScheme()) && snsHost) {
+      if (SnsSignatureVerifier.isSnsHttps(uri)) {
         return uri;
       }
     } catch (URISyntaxException e) {

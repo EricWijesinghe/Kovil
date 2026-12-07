@@ -452,3 +452,26 @@ Scope: review and fixes only. Nothing committed or pushed. P1-owned paths not to
 **Test notes**
 - `./gradlew spotlessApply compileJava compileTestJava test jacocoTestCoverageVerification`: compile green. 851 test cases; all non-Docker unit tests and ArchitectureTest pass. 36 suites fail with Testcontainers "no valid Docker environment" (ITs + FlywayMigrationTest + AuditPartitionIT). Coverage verification passed for kovil-app.
 - Not run: Docker ITs, customer/web/console vitest and tsc.
+
+## Wave 13 (console T&S wiring, privacy center, SNS signatures, CI IT guard, i18n)
+
+**Merged this wave**
+- console-wire: trust reports/sanctions/takedowns/media/user-lookup clients wired to contract. Router `/trust/takedowns`. `docs/wiring/console-wire.md`. Folded `console-wire` OpenAPI fragment into `packages/api/openapi.yaml` (+3 schemas, POST bodies, two GET response schemas) and regenerated `schema.ts`. Takedown shapes are PROPOSED pending backend owner.
+- privacy-ui: customer `/settings/privacy`, consents, deletion (typed `DELETE` gate), exports, `PaymentTrustLine` at checkout. `docs/wiring/privacy-ui.md`.
+- sns (#175): `SnsSignatureVerifier` checks SNS v1/v2 signatures, topic, 1h freshness, replay. `NotifyEmailController` signed Type replaces the unsigned header. `docs/wiring/sns.md`.
+- ci-its: backend job asserts every `*IT`/`*IntegrationTest` class executed and has no skips.
+- pipa-i18n: 293 keys each for zh-Hans/vi, folded into locales. Coverage zh-Hans/vi 26.3%.
+
+**Security review**
+- SNS: signature, topic, age, replay checked before key use. `SubscribeURL` only fetched on SNS https hosts. Shortcut kept: replay and cert cache are per instance.
+- Account deletion: gate is a typed phrase only. No server step-up. Open.
+- PII reveal: server step-up headers passed; reason stored with the audit event.
+
+**Test notes**
+- `SesEventHandlerTest` 12/12. `check-i18n` ok. `check-i18n.test.mjs` 8/8. `icu.test.mjs` fails (`intl-messageformat` not installed).
+- Not run: customer/console vitest and tsc (no `node_modules`). Docker ITs not run locally.
+
+**Not done / open**
+- Deletion has no server re-auth. No export list endpoint.
+- SNS replay guard is per instance.
+- Takedown and sanction response shapes need backend owner sign-off.

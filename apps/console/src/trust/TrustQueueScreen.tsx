@@ -3,7 +3,7 @@ import { useState } from "react";
 import { createApiClient } from "../api/client";
 import { errorMessage } from "../api/errors";
 import { env } from "../api/instance";
-import { createTrustApi, REPORT_STATUSES, type ReportDecision, type ReportStatus, type ReportView } from "../api/trust";
+import { createTrustApi, type ReportDecision, type ReportView } from "../api/trust";
 import { t } from "../i18n/useT";
 import { Gate } from "../ui/Gate";
 import { Badge, Button, Failed, Loading, Muted, PageTitle, Panel, TextArea } from "../ui/primitives";
@@ -21,18 +21,11 @@ export function TrustQueueScreen() {
 }
 
 function TrustQueueView() {
-  const [status, setStatus] = useState<ReportStatus>("OPEN");
-  const reports = useQuery({ queryKey: ["trust-reports", status], queryFn: () => trustApi.reports(status) });
+  const reports = useQuery({ queryKey: ["trust-reports"], queryFn: () => trustApi.reports() });
 
   return (
     <>
       <PageTitle>{t("trust.title")}</PageTitle>
-      <label className="mb-4 flex flex-col text-sm">
-        {t("trust.filterStatus")}
-        <select aria-label={t("trust.filterStatus")} value={status} onChange={(e) => setStatus(e.target.value as ReportStatus)} className="rounded bg-white/10 p-2">
-          {REPORT_STATUSES.map((s) => <option key={s} value={s}>{t(`trust.reportStatus.${s}`)}</option>)}
-        </select>
-      </label>
       {reports.isPending ? <Loading label={t("c.loading")} /> : null}
       {reports.isError ? <Failed message={errorMessage(reports.error)} retryLabel={t("c.retry")} onRetry={() => void reports.refetch()} /> : null}
       {reports.data?.length === 0 ? <Muted>{t("trust.empty")}</Muted> : null}
@@ -72,8 +65,8 @@ function ReportRow({ report }: { report: ReportView }) {
             <Button variant="ghost" disabled={decide.isPending || !hasText(note)} onClick={() => decide.mutate("DISMISS")}>
               {t("trust.dismiss")}
             </Button>
-            <Button variant="danger" disabled={decide.isPending || !hasText(note)} onClick={() => decide.mutate("TAKEDOWN")}>
-              {t("trust.takedown")}
+            <Button variant="danger" disabled={decide.isPending || !hasText(note)} onClick={() => decide.mutate("SANCTION")}>
+              {t("trust.sanction")}
             </Button>
           </div>
         </>

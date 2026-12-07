@@ -1,6 +1,6 @@
 import { atLeast, type Role } from "../auth/policy";
 import type { MediaItem, MediaStatus } from "../api/media";
-import type { ReportStatus, SanctionView } from "../api/trust";
+import type { ReportStatus, SanctionView, TakedownStatus } from "../api/trust";
 
 /** UX gate only; the server enforces support:pii:reveal and trust:* permissions. */
 export const canRevealPii = (role: Role): boolean => atLeast(role, "ADMIN");
@@ -15,6 +15,14 @@ export const canDecideMedia = (status: MediaStatus): boolean => status === "PEND
 /** Approval needs served variants and every one must be EXIF-stripped. */
 export const canApproveMedia = (item: MediaItem): boolean =>
   canDecideMedia(item.status) && item.variants.length > 0 && item.variants.every((v) => v.exifStripped);
+
+export type TakedownAction = "reject" | "remove" | "restore";
+
+/** Server state machine: RECEIVED can be rejected or removed; REMOVED/COUNTER_NOTICED can be restored (server may 409 before the window ends). */
+export const takedownActions = (status: TakedownStatus): TakedownAction[] => {
+  if (status === "RECEIVED") return ["reject", "remove"];
+  return status === "REMOVED" || status === "COUNTER_NOTICED" ? ["restore"] : [];
+};
 
 export const canAppeal = (s: SanctionView): boolean => s.status === "ACTIVE";
 

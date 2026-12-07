@@ -35,10 +35,10 @@ export interface SupportUserView {
   consents: LookupConsent[];
 }
 
+/** Contract: pii-reveal 200 body is exactly {email, phone}; both nullable. */
 export interface RevealedContact {
   phone: string | null;
   email: string | null;
-  revealedAt: string;
 }
 
 export interface UserSearchHit {
