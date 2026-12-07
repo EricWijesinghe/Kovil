@@ -129,7 +129,7 @@ class ReturnQuoteIT extends PostgresIntegrationTest {
             """
             INSERT INTO orders (id, order_no, buyer_id, address_id, status, items_krw, discount_krw,
               total_krw, reservation_expires_at, paid_at)
-            VALUES (:id, :no, :buyer, :addr, 'DELIVERED', :items, :discount, :total, now(), now())
+            VALUES (:id, :no, :buyer, :addr, 'PREPARING', :items, :discount, :total, now(), now())
             """)
         .param("id", orderId)
         .param("no", "RQ-" + orderId)
@@ -194,9 +194,8 @@ class ReturnQuoteIT extends PostgresIntegrationTest {
     UUID id = UUID.randomUUID();
     jdbc.sql(
             """
-            INSERT INTO seller_orders (id, order_id, seller_id, status, subtotal_krw, payable_krw,
-              delivered_at)
-            VALUES (:id, :order, :seller, 'DELIVERED', :sub, :sub, now())
+            INSERT INTO seller_orders (id, order_id, seller_id, status, subtotal_krw, payable_krw)
+            VALUES (:id, :order, :seller, 'PREPARING', :sub, :sub)
             """)
         .param("id", id)
         .param("order", orderId)
