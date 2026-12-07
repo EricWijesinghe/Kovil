@@ -10,7 +10,7 @@ export default function TabsLayout() {
   const { count } = useCart();
   return (
     <Tabs
-      screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: "transparent" } }}
+      screenOptions={{ headerShown: false, animation: "fade", sceneStyle: { backgroundColor: "transparent" } }}
       tabBar={(p) => <LiquidTabBar {...(p as unknown as TabBarLike)} icons={ICONS} />}
     >
       <Tabs.Screen name="index" options={{ title: t("shop.home") }} />
