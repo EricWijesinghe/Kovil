@@ -3,6 +3,7 @@ package com.kovil.settlement.internal;
 import static com.kovil.settlement.internal.LedgerJournals.paymentConfirmed;
 
 import com.kovil.settlement.internal.SettlementRepository.SellerOrderLine;
+import com.kovil.settlement.internal.SettlementRepository.SettlementRow;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -92,5 +93,16 @@ public class SettlementService {
 
   public void onSellerOrderRefunded(UUID refundId, UUID sellerOrderId, long amountKrw) {
     posting.reverse(refundId, sellerOrderId, amountKrw);
+  }
+
+  /**
+   * An order cancel refunds whatever the buyer still has captured, so every open line gives back
+   * its unrefunded gross. Keyed by the seller order id, which no return refund shares. A failure
+   * here propagates and rolls the cancel back, so the ledger and the refund never disagree.
+   */
+  public void onOrderCancelled(UUID orderId) {
+    for (SettlementRow line : repository.openLines(orderId)) {
+      posting.reverse(line.sellerOrderId(), line.sellerOrderId(), line.remainingGrossKrw());
+    }
   }
 }

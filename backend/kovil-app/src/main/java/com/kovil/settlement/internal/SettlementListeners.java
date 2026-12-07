@@ -1,5 +1,6 @@
 package com.kovil.settlement.internal;
 
+import com.kovil.order.api.OrderEvents;
 import com.kovil.payment.api.PaymentEvents;
 import com.kovil.settlement.api.SettlementInbound;
 import org.springframework.context.event.EventListener;
@@ -30,6 +31,11 @@ class SettlementListeners {
   @EventListener
   void onOrderDelivered(SettlementInbound.OrderDelivered event) {
     settlement.onOrderDelivered(event.sellerOrderId(), event.deliveredAt());
+  }
+
+  @EventListener
+  void onOrderCancelled(OrderEvents.OrderCancelled event) {
+    settlement.onOrderCancelled(event.orderId());
   }
 
   @EventListener
