@@ -39,6 +39,7 @@ jobs:
         run: pnpm install --frozen-lockfile
       - if: steps.lock.outputs.present == 'true'
         run: pnpm --filter @kovil/console --filter @kovil/web build
+        env: { KOVIL_WELL_KNOWN_SKIP: "1" }
       - if: steps.lock.outputs.present == 'true'
         run: pnpm --filter @kovil/e2e install-browsers
       - if: steps.lock.outputs.present == 'true'
