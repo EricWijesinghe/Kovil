@@ -24,4 +24,13 @@ public interface ShipmentApi {
    * @throws com.kovil.shared.web.ApiException 404 when the order is not the buyer's
    */
   List<ShipmentView> listForOrder(long buyerId, UUID orderId);
+
+  /**
+   * Buyer 구매확정 for one order. Confirms its delivered seller orders that have no open return; a
+   * repeat call confirms nothing and still returns 200 once the order is confirmed.
+   *
+   * @throws com.kovil.shared.web.ApiException 404 when the order is not the buyer's, 409 when no
+   *     seller order is delivered yet
+   */
+  PurchaseConfirmation confirmPurchase(long buyerId, UUID orderId);
 }

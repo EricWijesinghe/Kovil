@@ -365,6 +365,20 @@ Scope: review and fixes only. Nothing committed or pushed. P1-owned paths not to
 - DONE: F13-03 Sandbox serving on ads-usercontent domain, CSP
 - DONE: F05-03 Checkout UI and seller identity block
 
+## Wave 9 (8 parity slices: likes-follow, recent-viewed, product-qna, fit-profile, time-deals, inbox, support, confirm-receipts)
+
+**Verified (local)**
+- Backend: `./gradlew spotlessApply compileJava compileTestJava` green. `test`: 723 run, 34 failed, all Testcontainers-backed (`initializationError`, Docker down). ArchitectureTest, NewArrivalListenerTest, TemplateCatalogTest pass. `jacocoTestCoverageVerification` passes on existing exec data.
+- OpenAPI: 202 ops, operationIds unique, every op has summary. Redocly lint not run (no node_modules).
+- i18n: `pending/*` already merged; `check-i18n.mjs` ok. `docs/wiring` already folded into `DEPLOY-notes.md`.
+- Security review: likes, follows, secret Q&A, tickets, inbox, recent and fit profile are owner-scoped on every query. Fit metrics sealed via `FieldCipher`. Purchase confirm is one guarded `UPDATE ... FOR UPDATE SKIP LOCKED` per row, so one event per transition.
+- Fix: time-deal checkout reserves only the deal-priced SKUs and fails with `TIME_DEAL_UNAVAILABLE` if a quoted deal lost quota before the lock. `activeItems` ordered by id to avoid lock-order deadlocks.
+
+**Open**
+- Docker ITs unverified: V46-V53 Flyway, TimeDealReservationIT, FitRepositoryTest, RecentRepositoryIT, InboxServiceIntegrationTest, PurchaseConfirmationRepositoryIntegrationTest.
+- Fit similar-buyer counts read plaintext `review.height_cm`/`weight_kg`. Counts can be probed with narrow ranges; add a minimum sample threshold.
+- Merged `origin/main` (CI fixes) into wave/w9 without conflicts.
+
 ## Wave 10 (AI platform slices: categorize, search-rerank, support-assistant, seller-assistant, fraud-ops)
 
 **Merged this wave**

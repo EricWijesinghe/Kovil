@@ -3,14 +3,17 @@ package com.kovil.payment.internal;
 import com.kovil.payment.api.PaymentApi;
 import com.kovil.payment.api.PaymentGateway;
 import com.kovil.payment.api.PaymentGatewayUnavailableException;
+import com.kovil.payment.api.PaymentReceipt;
 import com.kovil.payment.api.PaymentRejectedException;
 import com.kovil.payment.internal.PaymentRepository.Intent;
 import com.kovil.payment.internal.PaymentRepository.Payment;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.web.ApiException;
+import com.kovil.shared.web.ErrorCode;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -44,6 +47,15 @@ class PaymentApiImpl implements PaymentApi {
   public void openIntent(UUID orderId, long buyerId, long amountKrw) {
     repository.insertIntent(
         Ids.newUuidV7(), orderId, buyerId, amountKrw, Instant.now(clock).plus(INTENT_TTL));
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public List<PaymentReceipt> receiptsForOrder(long buyerId, UUID orderId) {
+    if (!repository.intentOwnedBy(orderId, buyerId)) {
+      throw new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Not found");
+    }
+    return repository.receipts(orderId);
   }
 
   @Override

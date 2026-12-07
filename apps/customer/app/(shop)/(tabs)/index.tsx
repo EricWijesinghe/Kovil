@@ -6,12 +6,15 @@ import { CategoryChips } from "../../../src/home/CategoryChips";
 import { DiscoveryList } from "../../../src/home/DiscoveryList";
 import { HeroCarousel } from "../../../src/home/HeroCarousel";
 import { Rail } from "../../../src/home/Rail";
+import { RecentRail } from "../../../src/recent/RecentRail";
 import { recordAdEvent } from "../../../src/home/adApi";
 import type { BannerCreative } from "../../../src/home/banner";
 import { newArrivals, trending, UNDER_KRW, underPrice } from "../../../src/home/rails";
 import { useFeed } from "../../../src/home/useFeed";
 import { useHomeBanner } from "../../../src/home/useHomeBanner";
 import { useT } from "../../../src/i18n";
+import { BellBadge } from "../../../src/inbox/BellBadge";
+import { useSession } from "../../../src/session/SessionProvider";
 
 const openProduct = (p: ProductSummary) => router.push(`/(shop)/product/${p.id}`);
 const openBrowse = () => router.push("/(shop)/(tabs)/browse");
@@ -26,10 +29,12 @@ function openAd(b: BannerCreative) {
 /** Home: served hero banner, clothing chips, curated rails, then the infinite discovery grid. */
 export default function HomeScreen() {
   const { t, locale } = useT();
+  const { token } = useSession();
   const feed = useFeed(locale);
   const banner = useHomeBanner(locale);
   const header = (
     <View style={styles.header}>
+      <BellBadge token={token} />
       <Press onPress={() => router.push("/(shop)/search")} accessibilityLabel={t("shop.search")} style={styles.full}>
         <Glass radius={radius.pill} strong style={styles.search}>
           <Txt dim>{t("shop.searchPlaceholder")}</Txt>
@@ -41,6 +46,7 @@ export default function HomeScreen() {
       <Rail title={t("shop.rail.newArrivals")} items={newArrivals(feed.items)} onOpen={openProduct} />
       <Rail title={t("shop.rail.under", { amount: formatKrw(UNDER_KRW) })} items={underPrice(feed.items)} onOpen={openProduct} />
       <Rail title={t("shop.rail.trending")} items={trending(feed.items)} onOpen={openProduct} />
+      <RecentRail />
       <Txt variant="bodyLg" style={styles.heading}>{t("shop.curated")}</Txt>
     </View>
   );

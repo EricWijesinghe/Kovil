@@ -2,7 +2,7 @@
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { dirname, join, normalize } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, URL } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "dist");
 const port = Number(process.argv[2] ?? 8081);

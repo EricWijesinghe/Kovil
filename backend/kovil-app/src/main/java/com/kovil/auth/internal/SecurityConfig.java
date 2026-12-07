@@ -58,7 +58,9 @@ class SecurityConfig {
     "/v1/content/*/*",
     "/v1/products/*/reviews",
     "/v1/products/*/review-summary",
-    "/v1/payments/fail"
+    "/v1/products/*/questions",
+    "/v1/payments/fail",
+    "/v1/recently-viewed/products"
   };
 
   /**

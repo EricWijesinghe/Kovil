@@ -55,6 +55,9 @@ final class TemplateCatalog {
         TemplateKey.PRICE_PROTECTION_AVAILABLE,
         new Template("가격이 내려갔습니다", "구매하신 상품 {productId}의 가격이 내려갔습니다. 차액을 적립금으로 받으실 수 있습니다"));
     map.put(TemplateKey.MARKETING_NOTICE, new Template("[광고] {headline}", "{body}\n수신거부: 설정 > 알림"));
+    map.put(
+        TemplateKey.QNA_ANSWERED,
+        new Template("문의에 답변이 달렸습니다", "{productTitle} 상품 문의에 판매자가 답변했습니다"));
     return Map.copyOf(map);
   }
 
@@ -78,6 +81,10 @@ final class TemplateCatalog {
     map.put(
         TemplateKey.MARKETING_NOTICE,
         new Template("[Ad] {headline}", "{body}\nUnsubscribe: Settings > Notifications"));
+    map.put(
+        TemplateKey.QNA_ANSWERED,
+        new Template(
+            "Your question was answered", "{productTitle}: the seller replied to your question"));
     return Map.copyOf(map);
   }
 }

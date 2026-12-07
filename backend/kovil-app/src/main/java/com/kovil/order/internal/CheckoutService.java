@@ -15,6 +15,7 @@ import com.kovil.promo.api.PromoApi;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
+import com.kovil.timedeal.api.TimeDealApi;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -44,6 +45,7 @@ public class CheckoutService {
   private final OrderRepository repo;
   private final ApplicationEventPublisher events;
   private final PromoApi promo;
+  private final TimeDealApi timeDeals;
   private final Clock clock;
 
   CheckoutService(
@@ -53,8 +55,10 @@ public class CheckoutService {
       OrderRepository repo,
       ApplicationEventPublisher events,
       PromoApi promo,
+      TimeDealApi timeDeals,
       Clock clock) {
     this.promo = promo;
+    this.timeDeals = timeDeals;
     this.cart = cart;
     this.catalog = catalog;
     this.inventory = inventory;
@@ -70,10 +74,14 @@ public class CheckoutService {
           HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.VALIDATION_FAILED, "addressId is required");
     }
     List<CartLine> lines = checkoutLines(buyerId);
-    PricedCart priced = CheckoutPricing.price(lines, skusOf(lines));
+    Map<Long, SkuSnapshot> skus = skusOf(lines);
+    Map<Long, Long> deals = timeDeals.activeDealPrices(buyerId, skus.keySet());
+    PricedCart priced = CheckoutPricing.price(lines, CheckoutPricing.withDealPrices(skus, deals));
     UUID orderId = Ids.newUuidV7();
     Instant expires = clock.instant().plus(HOLD_TTL);
     inventory.hold(orderId, qtyBySku(lines), expires);
+    // Reserve only the deal-priced SKUs: a lost quota fails checkout, never underprices it.
+    timeDeals.reserve(orderId, buyerId, dealQty(lines, deals));
     // Reserves the coupons in the same transaction: a failed checkout gives the quota back.
     long discount = promo.reserve(orderId, buyerId, couponIds, promoLines(priced));
     long total = priced.itemsKrw() - discount;
@@ -97,7 +105,7 @@ public class CheckoutService {
   @Transactional(readOnly = true)
   public CheckoutPreview preview(long buyerId, List<UUID> couponIds) {
     List<CartLine> lines = checkoutLines(buyerId);
-    PricedCart priced = CheckoutPricing.price(lines, skusOf(lines));
+    PricedCart priced = CheckoutPricing.price(lines, pricedSkus(buyerId, lines));
     long discount = promo.preview(buyerId, couponIds, promoLines(priced));
     return new CheckoutPreview(priced.itemsKrw(), discount, priced.itemsKrw() - discount);
   }
@@ -120,12 +128,24 @@ public class CheckoutService {
         .toList();
   }
 
+  /** Catalog prices with any live time-deal price substituted for the lines the buyer can deal. */
+  private Map<Long, SkuSnapshot> pricedSkus(long buyerId, List<CartLine> lines) {
+    Map<Long, SkuSnapshot> skus = skusOf(lines);
+    return CheckoutPricing.withDealPrices(skus, timeDeals.activeDealPrices(buyerId, skus.keySet()));
+  }
+
   private Map<Long, SkuSnapshot> skusOf(List<CartLine> lines) {
     Map<Long, SkuSnapshot> byId = new HashMap<>();
     catalog
         .findByIds(lines.stream().map(CartLine::skuId).toList())
         .forEach(s -> byId.put(s.skuId(), s));
     return byId;
+  }
+
+  private static Map<Long, Integer> dealQty(List<CartLine> lines, Map<Long, Long> deals) {
+    Map<Long, Integer> qty = qtyBySku(lines);
+    qty.keySet().retainAll(deals.keySet());
+    return qty;
   }
 
   private static Map<Long, Integer> qtyBySku(List<CartLine> lines) {

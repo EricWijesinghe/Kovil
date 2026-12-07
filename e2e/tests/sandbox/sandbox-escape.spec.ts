@@ -23,7 +23,13 @@ function frameHtml(sandbox: string, body: string): string {
 async function hostState(page: Page) {
   return page.evaluate(() => ({
     pwned: (window as unknown as { __pwned?: number }).__pwned ?? null,
-    cookie: document.cookie,
+    cookie: (() => {
+      try {
+        return document.cookie;
+      } catch {
+        return "unreadable"; // about:blank denies cookie access; the control only reads the pwned flag
+      }
+    })(),
     storage: localStorage.getItem("stolen"),
     dataPwned: document.body.getAttribute("data-pwned"),
   }));
@@ -58,7 +64,8 @@ test.describe("sandboxed partner HTML escape", () => {
   });
 
   test("negative control: same payload WITH allow-scripts does execute (harness is not vacuous)", async ({ page }) => {
-    await page.goto("/en");
+    // about:blank: the web host CSP would block the control's inline script and hide the harness state.
+    await page.goto("about:blank");
     await page.setContent(frameHtml("allow-scripts", "<script>parent.__pwned = 1;</script>"));
     await expect.poll(async () => (await hostState(page)).pwned, { timeout: 5000 }).toBe(1);
   });

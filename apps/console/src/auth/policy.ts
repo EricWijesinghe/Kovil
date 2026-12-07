@@ -53,6 +53,8 @@ export const SCREEN_MIN_ROLE = {
   settings: "ADMIN",
   recon: "ADMIN",
   flags: "DEVELOPER",
+  deals: "ADMIN",
+  support: "STAFF",
   fraud: "STAFF",
   opsBrief: "ADMIN",
 } as const satisfies Record<string, Role>;

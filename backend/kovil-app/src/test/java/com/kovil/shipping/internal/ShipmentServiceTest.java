@@ -30,7 +30,8 @@ class ShipmentServiceTest {
   private final ShipmentRepository repo = mock(ShipmentRepository.class);
   private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
   private final ShipmentService service =
-      new ShipmentService(repo, events, Clock.fixed(NOW, ZoneOffset.UTC));
+      new ShipmentService(
+          repo, events, Clock.fixed(NOW, ZoneOffset.UTC), new PurchaseConfirmer(repo, events));
 
   @Test
   void deliveredSnapshotMovesOrderAndPublishesOnce() {

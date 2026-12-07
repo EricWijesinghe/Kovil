@@ -1,5 +1,5 @@
 import { Badge, Button, Failed, GlassCard, Loading, Screen, Txt, formatKrw } from "@kovil/ui";
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { Fragment, useEffect, useState } from "react";
 import { cancelMyOrder, getMyOrder } from "../../../src/api/commerce";
 import type { Order } from "../../../src/api/commerceTypes";
@@ -9,6 +9,8 @@ import { OrderTimeline } from "../../../src/shipping/OrderTimeline";
 import { ReturnEntryButton } from "../../../src/returns/ReturnEntryButton";
 import { ReviewEntryButton } from "../../../src/reviews/ReviewEntryButton";
 import { canCancel, shipmentLabel } from "../../../src/orders/status";
+import { PurchaseConfirmButton } from "../../../src/purchase/PurchaseConfirmButton";
+import { ReceiptLinks } from "../../../src/purchase/ReceiptLinks";
 
 type State = { status: "loading" } | { status: "error" } | { status: "ready"; order: Order };
 
@@ -67,6 +69,11 @@ export default function OrderDetailScreen() {
         <Button label={t("order.cancel")} kind="danger" busy={busy} onPress={() => void cancel(order)} />
       ) : null}
       {order.status === "PAID" ? <ReturnEntryButton orderId={order.id} /> : null}
+      <Button label={t("support.newTitle")} kind="glass" onPress={() => router.push({ pathname: "/(shop)/support/new", params: { orderId: order.id } })} />
+      {order.sellers.some((s) => s.status === "DELIVERED") ? (
+        <PurchaseConfirmButton token={token} orderId={order.id} onConfirmed={load} />
+      ) : null}
+      <ReceiptLinks token={token} orderId={order.id} />
       <GlassCard>
         <Txt variant="bodyLg">{t("notify.tracking.title")}</Txt>
         <OrderTimeline token={token} orderId={order.id} />
