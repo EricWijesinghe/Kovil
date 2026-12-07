@@ -8,6 +8,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: "0 18 * * *" # nightly full run (03:00 KST), ignores path filters
 
 permissions:
   contents: read
@@ -24,10 +26,10 @@ jobs:
       contents: read
       pull-requests: read
     outputs:
-      backend: ${{ steps.filter.outputs.backend }}
-      js: ${{ steps.filter.outputs.js }}
-      infra: ${{ steps.filter.outputs.infra }}
-      api: ${{ steps.filter.outputs.api }}
+      backend: ${{ github.event_name != 'push' && github.event_name != 'pull_request' || steps.filter.outputs.backend }}
+      js: ${{ github.event_name != 'push' && github.event_name != 'pull_request' || steps.filter.outputs.js }}
+      infra: ${{ github.event_name != 'push' && github.event_name != 'pull_request' || steps.filter.outputs.infra }}
+      api: ${{ github.event_name != 'push' && github.event_name != 'pull_request' || steps.filter.outputs.api }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
