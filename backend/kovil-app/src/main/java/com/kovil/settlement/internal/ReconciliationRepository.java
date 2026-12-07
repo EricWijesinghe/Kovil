@@ -10,7 +10,8 @@ import org.springframework.stereotype.Repository;
 @Repository
 class ReconciliationRepository {
 
-  private static final String DAY = "(%s AT TIME ZONE 'Asia/Seoul')::date = :d";
+  // Trailing space: the text block that follows starts directly after this fragment.
+  private static final String DAY = "(%s AT TIME ZONE 'Asia/Seoul')::date = :d ";
 
   private final JdbcClient jdbc;
 
