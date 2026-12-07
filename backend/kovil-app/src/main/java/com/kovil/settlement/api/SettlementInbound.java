@@ -16,7 +16,24 @@ public final class SettlementInbound {
 
   public record OrderDelivered(UUID sellerOrderId, Instant deliveredAt) {}
 
-  public record SellerOrderRefunded(UUID refundId, UUID sellerOrderId, long amountKrw) {}
+  /**
+   * amountKrw is the gross of the returned lines. recoveryKrw is the coupon discount the buyer
+   * keeps (ADR-MRP-1 rev.1), sellerRecoveryKrw the seller-funded part of it. Cash back = amount -
+   * recovery.
+   */
+  /**
+   * An open seller line cancelled with the order: gross reversed, recovery kept (ADR-MRP-1 rev.1).
+   */
+  public record SellerOrderCancelled(
+      UUID sellerOrderId, long grossKrw, long recoveryKrw, long sellerRecoveryKrw) {}
+
+  public record SellerOrderRefunded(
+      UUID refundId, UUID sellerOrderId, long amountKrw, long recoveryKrw, long sellerRecoveryKrw) {
+
+    public SellerOrderRefunded(UUID refundId, UUID sellerOrderId, long amountKrw) {
+      this(refundId, sellerOrderId, amountKrw, 0L, 0L);
+    }
+  }
 
   /**
    * A price-protection credit paid in points: platform marketing expense against points liability.

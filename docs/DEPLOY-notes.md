@@ -62,5 +62,5 @@ Replaces the former `docs/wiring/*.md`. Env vars are read at startup; fail-close
 - Payouts are keyed per item. Rows with `dispatch_unknown = TRUE` are not redispatched; `PayoutStatusPollJob` resolves them. Ops should review any that stay flagged for more than a day.
 - Toss payout idempotency: **verify with Toss docs/contract** that a single-item `POST /v2/payouts` with `Idempotency-Key` dedupes, the replay window, and the duplicate-key status code before enabling live payouts.
 - Points reversal can leave a buyer's `owed` balance above zero. Spend is blocked until credits repay it; there is no UI yet.
-- Partial-return coupon deduction is **not** applied (owner decision, ADR-MRP-1 item 3). Refunds on partial returns of coupon orders still refund the full line amount.
+- Partial-return coupon recovery is applied (ADR-MRP-1 rev.1). Partial returns refund the cumulative formula amount; see `GET /v1/orders/{id}/returns/quote`.
 

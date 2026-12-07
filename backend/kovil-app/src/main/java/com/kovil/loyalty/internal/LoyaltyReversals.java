@@ -1,5 +1,6 @@
 package com.kovil.loyalty.internal;
 
+import com.kovil.loyalty.api.LoyaltyApi.PointsReversal;
 import com.kovil.order.api.OrderEvents;
 import com.kovil.priceprotect.api.PriceProtectionEvents;
 import com.kovil.settlement.api.SettlementInbound;
@@ -74,26 +75,49 @@ class LoyaltyReversals {
         event.buyerId(), PRICE_PROTECTION_KEY + event.claimId(), event.creditKrw());
   }
 
+  /** Read-only twin of the reversal: same shares, nothing written. Zero for an unpaid order. */
+  PointsReversal preview(long buyerId, UUID orderId, long returned) {
+    Optional<LoyaltyQueryRepository.OrderFact> fact = queries.orderFact(orderId);
+    if (fact.isEmpty() || returned <= 0) {
+      return new PointsReversal(0L, 0L);
+    }
+    Shares shares = shares(buyerId, orderId, fact.get().amountKrw(), returned);
+    return new PointsReversal(shares.earn(), shares.spend());
+  }
+
   private void reverse(long buyerId, UUID orderId, long paid, long returned, String tag) {
+    String prefix = ORDER_KEY + orderId + ":";
+    Shares shares = shares(buyerId, orderId, paid, returned);
+    if (shares.earn() > 0) {
+      ledger.reverseEarned(buyerId, prefix + tag, shares.earn());
+    }
+    if (shares.spend() > 0) {
+      ledger.restoreSpent(buyerId, prefix + tag, shares.spend());
+    }
+  }
+
+  /** Points to claw back (earn) and restore (spend) now, net of what earlier reversals took. */
+  private Shares shares(long buyerId, UUID orderId, long paid, long returned) {
     String orderKey = ORDER_KEY + orderId;
     String prefix = orderKey + ":";
     long earned = repo.journalPoints(buyerId, LoyaltyLedger.EARN_PURCHASE, orderKey);
     long spent = repo.journalPoints(buyerId, LoyaltyLedger.SPEND_CHECKOUT, orderKey);
-    long earnShare =
-        Math.min(
-            earned - repo.journalPointsWithPrefix(buyerId, LoyaltyLedger.REVERSE_EARN, prefix),
-            share(earned, returned, paid));
-    long spendShare =
-        Math.min(
-            spent - repo.journalPointsWithPrefix(buyerId, LoyaltyLedger.RESTORE_SPEND, prefix),
-            share(spent, returned, paid));
-    if (earnShare > 0) {
-      ledger.reverseEarned(buyerId, prefix + tag, earnShare);
-    }
-    if (spendShare > 0) {
-      ledger.restoreSpent(buyerId, prefix + tag, spendShare);
-    }
+    long earn =
+        Math.max(
+            0L,
+            Math.min(
+                earned - repo.journalPointsWithPrefix(buyerId, LoyaltyLedger.REVERSE_EARN, prefix),
+                share(earned, returned, paid)));
+    long spend =
+        Math.max(
+            0L,
+            Math.min(
+                spent - repo.journalPointsWithPrefix(buyerId, LoyaltyLedger.RESTORE_SPEND, prefix),
+                share(spent, returned, paid)));
+    return new Shares(earn, spend);
   }
+
+  private record Shares(long earn, long spend) {}
 
   /**
    * round(points * returned / paid), HALF_UP, exact in long arithmetic. paid is never zero here.

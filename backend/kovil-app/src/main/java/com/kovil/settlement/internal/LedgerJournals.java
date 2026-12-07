@@ -8,6 +8,7 @@ import static com.kovil.settlement.internal.LedgerAccounts.PLATFORM_FEE_REVENUE;
 import static com.kovil.settlement.internal.LedgerAccounts.POINTS_LIABILITY;
 import static com.kovil.settlement.internal.LedgerAccounts.sellerPayable;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -35,10 +36,20 @@ final class LedgerJournals {
         new JournalLine(PLATFORM_FEE_REVENUE, -feeKrw));
   }
 
-  /** Cash back to the buyer. Pairs with {@link #releaseReversed} when the order was released. */
-  static List<JournalLine> refundIssued(long grossKrw) {
-    return List.of(
-        new JournalLine(BUYER_RECEIVABLE, grossKrw), new JournalLine(PG_CLEARING, -grossKrw));
+  /**
+   * Cash back to the buyer for grossKrw of returned lines. recoveryKrw is the coupon discount the
+   * buyer keeps (ADR-MRP-1 rev.1); its seller-funded part credits the seller payable and the rest
+   * credits platform fee revenue. Balanced: gross = cash + recovery. Pairs with {@link
+   * #releaseReversed} when the order was released.
+   */
+  static List<JournalLine> refundIssued(
+      long sellerId, long grossKrw, long recoveryKrw, long sellerRecoveryKrw) {
+    List<JournalLine> lines = new ArrayList<>();
+    lines.add(new JournalLine(BUYER_RECEIVABLE, grossKrw));
+    lines.add(new JournalLine(PG_CLEARING, -(grossKrw - recoveryKrw)));
+    lines.add(new JournalLine(PLATFORM_FEE_REVENUE, -(recoveryKrw - sellerRecoveryKrw)));
+    lines.add(new JournalLine(sellerPayable(sellerId), -sellerRecoveryKrw));
+    return lines.stream().filter(line -> line.amountKrw() != 0L).toList();
   }
 
   /** Claws back the seller share of a refund of grossKrw; payable and fee portions sum to it. */

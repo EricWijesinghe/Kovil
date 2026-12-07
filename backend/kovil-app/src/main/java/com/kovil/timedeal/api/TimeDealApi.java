@@ -30,4 +30,10 @@ public interface TimeDealApi {
    * Full return of one deal line: restores that SKU's sold units and the buyer's per-user quota.
    */
   void releaseLine(UUID orderId, long skuId);
+
+  /**
+   * Partial return of qty units of one deal line: those units go back to stock and the buyer quota.
+   * The purchase keeps the rest. Full returns use {@link #releaseLine}.
+   */
+  void releaseQty(UUID orderId, long skuId, int qty);
 }

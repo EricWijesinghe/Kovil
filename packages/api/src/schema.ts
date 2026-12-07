@@ -1492,6 +1492,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/orders/{orderId}/returns/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        /** Exact refund breakdown for returning lines of one of my orders (ADR-MRP-1 rev.1) */
+        get: operations["quoteMyOrderReturn"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/returns/{id}": {
         parameters: {
             query?: never;
@@ -5286,6 +5305,62 @@ export interface components {
         CarrierCode: "CJ_LOGISTICS" | "HANJIN" | "LOTTE" | "EPOST" | "LOGEN";
         /** @enum {string} */
         ShipmentStatus: "REGISTERED" | "IN_TRANSIT" | "OUT_FOR_DELIVERY" | "DELIVERED" | "EXCEPTION";
+        ReturnQuoteView: {
+            /** Format: uuid */
+            orderId: string;
+            lines: components["schemas"]["ReturnQuoteLine"][];
+            /**
+             * Format: int64
+             * @description Unit price times returned qty, summed over the requested lines
+             */
+            grossKrw: number;
+            coupons: components["schemas"]["ReturnQuoteCoupon"][];
+            /**
+             * Format: int64
+             * @description Coupon discount the buyer no longer keeps for these lines (ADR-MRP-1 rev.1)
+             */
+            couponRecoveryKrw: number;
+            /**
+             * Format: int64
+             * @description Clawback the buyer cannot be charged for, absorbed by KOVIL (ADR-MRP-1 rev.1)
+             */
+            couponBenefitAdjustedKrw: number;
+            points: components["schemas"]["ReturnQuotePoints"];
+            /**
+             * Format: int64
+             * @description Shipping is 0 until its rules land
+             */
+            shippingKrw: number;
+            /**
+             * Format: int64
+             * @description Cash refunded to the buyer for this return
+             */
+            refundKrw: number;
+        };
+        ReturnQuoteLine: {
+            /** Format: uuid */
+            orderLineId: string;
+            qty: number;
+            /** Format: int64 */
+            unitPriceKrw: number;
+            /** Format: int64 */
+            grossKrw: number;
+        };
+        ReturnQuoteCoupon: {
+            couponId: string;
+            /** @enum {string} */
+            funding: "PLATFORM" | "SELLER";
+            /** Format: int64 */
+            recoveredKrw: number;
+            /** @description True when the discount no longer applies at all */
+            withdrawn: boolean;
+        };
+        ReturnQuotePoints: {
+            /** Format: int64 */
+            earnClawbackKrw: number;
+            /** Format: int64 */
+            spendRestoreKrw: number;
+        };
         ReturnRequestCreate: {
             /** Format: uuid */
             orderLineId: string;
@@ -9399,6 +9474,36 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+        };
+    };
+    quoteMyOrderReturn: {
+        parameters: {
+            query: {
+                /** @description Comma-separated lineId:qty pairs */
+                lines: string;
+            };
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Breakdown. The refund equals what completion of the same return refunds. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReturnQuoteView"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
         };
     };
     getMyReturn: {
