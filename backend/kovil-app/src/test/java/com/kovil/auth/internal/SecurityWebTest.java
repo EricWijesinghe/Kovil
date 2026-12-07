@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.kovil.rbac.RolePermissionService;
 import com.kovil.shared.security.Role;
 import com.kovil.user.api.AdminUserController;
 import com.kovil.user.api.MeController;
@@ -39,6 +40,7 @@ class SecurityWebTest {
 
   @Autowired private MockMvc mvc;
   @MockitoBean private UserAccounts accounts;
+  @MockitoBean private RolePermissionService perms;
 
   @DynamicPropertySource
   static void properties(DynamicPropertyRegistry registry) {

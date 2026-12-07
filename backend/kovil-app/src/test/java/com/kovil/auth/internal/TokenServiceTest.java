@@ -2,7 +2,9 @@ package com.kovil.auth.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
 
+import com.kovil.rbac.RolePermissionService;
 import com.kovil.shared.security.Role;
 import com.nimbusds.jose.jwk.Curve;
 import com.nimbusds.jose.jwk.ECKey;
@@ -72,7 +74,8 @@ class TokenServiceTest {
                 UUID.randomUUID(),
                 Audience.STAFF));
 
-    assertThat(SecurityConfig.authorities(jwt))
+    RolePermissionService perms = mock(RolePermissionService.class);
+    assertThat(SecurityConfig.authorities(jwt, perms))
         .extracting(a -> a.getAuthority())
         .containsExactlyInAnyOrder("ROLE_ADMIN", "ROLE_CUSTOMER");
   }

@@ -1,6 +1,8 @@
 package com.kovil.auth.internal;
 
+import com.kovil.rbac.RolePermissionService;
 import com.kovil.shared.security.Role;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import org.springframework.context.annotation.Bean;
@@ -63,7 +65,8 @@ class SecurityConfig {
   static final String[] PUBLIC_POST_ROUTES = {"/v1/ads/events", "/v1/webhooks/toss"};
 
   @Bean
-  SecurityFilterChain apiFilterChain(HttpSecurity http) throws Exception {
+  SecurityFilterChain apiFilterChain(HttpSecurity http, RolePermissionService perms)
+      throws Exception {
     // CSRF is off: no cookie-based auth on these routes; every call carries a bearer token.
     http.csrf(csrf -> csrf.disable())
         .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -91,25 +94,30 @@ class SecurityConfig {
                             ProblemWriter.write(
                                 res, HttpStatus.FORBIDDEN, "AUTH_FORBIDDEN", "Forbidden")))
         .oauth2ResourceServer(
-            oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtConverter())));
+            oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtConverter(perms))));
     return http.build();
   }
 
-  static JwtAuthenticationConverter jwtConverter() {
+  static JwtAuthenticationConverter jwtConverter(RolePermissionService perms) {
     JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
-    converter.setJwtGrantedAuthoritiesConverter(SecurityConfig::authorities);
+    converter.setJwtGrantedAuthoritiesConverter(jwt -> authorities(jwt, perms));
     return converter;
   }
 
-  static Collection<GrantedAuthority> authorities(Jwt jwt) {
-    List<String> roles = jwt.getClaimAsStringList("roles");
-    if (roles == null) {
+  /** ROLE_* per role claim, plus every permission those roles hold (ADR-018). */
+  static Collection<GrantedAuthority> authorities(Jwt jwt, RolePermissionService perms) {
+    List<String> claim = jwt.getClaimAsStringList("roles");
+    if (claim == null) {
       return List.of();
     }
-    return roles.stream()
-        .map(Role::valueOf)
-        .map(r -> new SimpleGrantedAuthority("ROLE_" + r.name()))
-        .map(GrantedAuthority.class::cast)
-        .toList();
+    List<Role> roles = claim.stream().map(Role::valueOf).toList();
+    List<GrantedAuthority> out = new ArrayList<>();
+    for (Role role : roles) {
+      out.add(new SimpleGrantedAuthority("ROLE_" + role.name()));
+    }
+    for (String permission : perms.permissionsFor(roles)) {
+      out.add(new SimpleGrantedAuthority(permission));
+    }
+    return out;
   }
 }
