@@ -45,6 +45,7 @@ export const REVIEW_DETAIL: ReviewDetail = {
   description: "Hand-cut mulberry paper over a bamboo frame. Ships flat, assembles in two minutes.",
   images: [swatch(28, "Hanji lantern"), swatch(200, "Detail")],
   sourceLocale: "en",
+  categorySuggestion: null,
 };
 
 export const SELLERS: SellerItem[] = [
