@@ -7,6 +7,8 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import java.util.function.Supplier;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -17,9 +19,12 @@ import org.springframework.stereotype.Service;
 @Service
 public class IdempotencyService {
 
+  private static final Logger LOG = LoggerFactory.getLogger(IdempotencyService.class);
   private static final HttpStatus UNPROCESSABLE = HttpStatus.valueOf(422);
   private static final String ALGORITHM = "SHA-256";
   private static final int MAX_KEY_LENGTH = 255;
+  /** Absorbs a transient DB blip. Bounded so a dead DB cannot hold the request open. */
+  private static final int COMPLETE_ATTEMPTS = 3;
 
   private final IdempotencyRepository repository;
 
@@ -67,8 +72,31 @@ public class IdempotencyService {
       repository.release(principalId, key);
       throw e;
     }
-    repository.complete(principalId, key, response);
+    completeWithRetry(principalId, key, response);
     return new IdempotencyOutcome(response, false);
+  }
+
+  /**
+   * The action has already moved money, so the claim is never released here (a retry would repeat
+   * it). If every attempt fails the claim stays IN_PROGRESS until it expires, a same-key retry gets
+   * 409 rather than a second execution, and the real result still goes back to the caller. Ops
+   * reconciles from the ERROR log line.
+   */
+  private void completeWithRetry(long principalId, String key, StoredResponse response) {
+    RuntimeException last = null;
+    for (int attempt = 1; attempt <= COMPLETE_ATTEMPTS; attempt++) {
+      try {
+        repository.complete(principalId, key, response);
+        return;
+      } catch (RuntimeException e) {
+        last = e;
+      }
+    }
+    LOG.error(
+        "idempotency complete failed after action principal={} status={}",
+        principalId,
+        response.status(),
+        last);
   }
 
   private static IdempotencyOutcome existing(IdempotencyRepository.Row row, String hash) {
