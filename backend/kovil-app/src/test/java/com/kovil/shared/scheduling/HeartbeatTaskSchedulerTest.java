@@ -14,12 +14,14 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.scheduling.support.PeriodicTrigger;
 import org.springframework.scheduling.support.ScheduledMethodRunnable;
 
 class HeartbeatTaskSchedulerTest {
@@ -93,5 +95,33 @@ class HeartbeatTaskSchedulerTest {
 
     verify(heartbeats, timeout(2_000)).beat(eq("sample-job"), any(Instant.class));
     verify(heartbeats, after(200).never()).beat(eq("failing-job"), any());
+  }
+
+  @Test
+  void everySchedulingVariantIsTrackedAndRegisters() throws Exception {
+    var sample = new Sample();
+    var work = new ScheduledMethodRunnable(sample, method("work"));
+    var futures =
+        List.of(
+            scheduler.schedule(work, new PeriodicTrigger(Duration.ofHours(1))),
+            scheduler.schedule(work, Instant.now().plus(Duration.ofHours(1))),
+            scheduler.scheduleAtFixedRate(work, Duration.ofHours(1)),
+            scheduler.scheduleAtFixedRate(work, Instant.now().plus(Duration.ofHours(1)), Duration.ofHours(1)),
+            scheduler.scheduleWithFixedDelay(work, Duration.ofHours(1)),
+            scheduler.scheduleWithFixedDelay(work, Instant.now().plus(Duration.ofHours(1)), Duration.ofHours(1)));
+
+    futures.forEach(f -> f.cancel(false));
+    assertThat(scheduler.jobs()).hasSize(1);
+  }
+
+  @Test
+  void configBuildsSchedulerNamedForTheWorkerThreads() {
+    HeartbeatTaskScheduler built =
+        new SchedulingConfig()
+            .taskScheduler(
+                mock(JobHeartbeat.class),
+                Clock.fixed(Instant.parse("2026-12-08T00:00:00Z"), ZoneOffset.UTC));
+
+    assertThat(built.getThreadNamePrefix()).isEqualTo("scheduling-");
   }
 }
