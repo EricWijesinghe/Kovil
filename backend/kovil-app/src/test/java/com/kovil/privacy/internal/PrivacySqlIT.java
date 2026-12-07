@@ -60,7 +60,7 @@ class PrivacySqlIT extends PostgresIntegrationTest {
     acceptances.accept(user, Set.of(terms.id(), privacy.id()), AcceptanceService.SIGNUP);
     assertThat(policies.status(user).reconsentRequired()).isFalse();
 
-    DocumentView privacy2 = publish("PRIVACY_POLICY", "1.1.0");
+    DocumentView privacy2 = publishAt("PRIVACY_POLICY", "1.1.0", true, T0.minusSeconds(30));
 
     assertThat(policies.status(user).reconsentRequired()).isTrue();
     acceptances.accept(user, Set.of(terms.id(), privacy2.id()), AcceptanceService.RECONSENT);
@@ -117,9 +117,15 @@ class PrivacySqlIT extends PostgresIntegrationTest {
   }
 
   private static DocumentView publish(String kind, String version, boolean required) {
+    return publishAt(kind, version, required, T0.minusSeconds(60));
+  }
+
+  /** Later effective dates make a newer version win the current-document query. */
+  private static DocumentView publishAt(
+      String kind, String version, boolean required, Instant effectiveAt) {
     return policies.publish(
         UUID.randomUUID(),
-        new PublishRequest(kind, version, "Title", "Body", required, T0.minusSeconds(60)));
+        new PublishRequest(kind, version, "Title", "Body", required, effectiveAt));
   }
 
   private static long user() {
