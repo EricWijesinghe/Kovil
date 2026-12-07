@@ -30,5 +30,5 @@ export function BellBadge({ token }: { token: string | undefined }) {
 
 const styles = StyleSheet.create({
   wrap: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  badge: { position: "absolute", top: 2, right: 0 },
+  badge: { position: "absolute", top: 2, end: 0 },
 });
