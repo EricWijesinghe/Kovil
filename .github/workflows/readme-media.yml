@@ -20,8 +20,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: readme-media-${{ github.ref }}
-  cancel-in-progress: true
+  group: readme-media-${{ github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   curate:

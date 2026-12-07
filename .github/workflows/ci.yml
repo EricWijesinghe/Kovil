@@ -15,9 +15,8 @@ permissions:
   contents: read
 
 concurrency:
-  # One run per ref: a newer push supersedes older runs (keeps the shared runner queue short).
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   changes:
