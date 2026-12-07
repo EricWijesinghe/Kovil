@@ -166,6 +166,7 @@
     "stepUpRequired": "Step-up required: confirm with your passkey",
     "forbidden": "You do not have permission for this action",
     "signOut": "Sign out",
+    "demoRole": "Demo role",
     "nav": "Console navigation",
     "skip": "Skip to content",
     "reviewChecklist": "QC checklist (manual until the AI quality check ships)",

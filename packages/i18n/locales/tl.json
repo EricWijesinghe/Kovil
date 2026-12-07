@@ -166,6 +166,7 @@
     "stepUpRequired": "Kailangan ng step-up: kumpirmahin gamit ang passkey mo",
     "forbidden": "Wala kang pahintulot para sa aksyong ito",
     "signOut": "Mag-sign out",
+    "demoRole": "Papel ng demo",
     "nav": "Nabigasyon ng console",
     "skip": "Lumaktaw sa nilalaman",
     "reviewChecklist": "QC checklist (manual hanggang ilunsad ang AI quality check)",

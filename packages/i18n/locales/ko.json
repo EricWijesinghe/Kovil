@@ -166,6 +166,7 @@
     "stepUpRequired": "추가 인증 필요: 패스키로 확인하세요",
     "forbidden": "이 작업에 대한 권한이 없어요",
     "signOut": "로그아웃",
+    "demoRole": "데모 역할",
     "nav": "콘솔 메뉴",
     "skip": "본문으로 건너뛰기",
     "reviewChecklist": "품질 점검 목록 (AI 점검 전까지 수동)",
