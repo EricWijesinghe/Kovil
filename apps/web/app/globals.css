@@ -23,7 +23,7 @@ html:lang(ko) {
 body {
   margin: 0;
   min-height: 100dvh;
-  font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans Arabic", "Noto Sans", sans-serif;
+  font-family: var(--k-font-sans), system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans Arabic", "Noto Sans", sans-serif;
   background:
     radial-gradient(60rem 40rem at 8% -12%, color-mix(in srgb, var(--k-color-blob-violet) 32%, transparent), transparent 62%),
     radial-gradient(52rem 36rem at 104% -6%, color-mix(in srgb, var(--k-color-teal) 20%, transparent), transparent 60%),
@@ -656,6 +656,7 @@ a {
 }
 
 .k-detail-price {
+  font-variant-numeric: tabular-nums;
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
@@ -700,6 +701,7 @@ a {
 }
 
 .k-save {
+  font-variant-numeric: tabular-nums;
   color: var(--k-color-savings-text);
   font-weight: 600;
 }

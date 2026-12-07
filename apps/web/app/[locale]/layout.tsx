@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 import { LOCALES, textDirection } from "@/lib/locales";
 import { localeOrNotFound } from "@/lib/route";
 import { tokenCss } from "@/lib/tokens";
@@ -8,6 +9,14 @@ import { verificationMeta } from "@/lib/seo";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ConsentBanner } from "@/components/ConsentBanner";
 import "../globals.css";
+
+// Self-hosted Pretendard Variable (OFL, Latin + Hangul subset, wght 400-700). No CDN.
+const pretendard = localFont({
+  src: "../fonts/PretendardVariable.woff2",
+  weight: "400 700",
+  display: "swap",
+  variable: "--k-font-sans",
+});
 
 // Search-engine verification tokens (Google, Naver, Daum) come from env; absent tokens render nothing.
 export const metadata: Metadata = { verification: verificationMeta() };
@@ -25,7 +34,7 @@ export default async function LocaleLayout({
 }) {
   const locale = localeOrNotFound((await params).locale);
   return (
-    <html lang={locale} dir={textDirection(locale)}>
+    <html lang={locale} dir={textDirection(locale)} className={pretendard.variable}>
       <head>
         <style dangerouslySetInnerHTML={{ __html: tokenCss }} />
       </head>
