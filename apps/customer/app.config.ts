@@ -29,7 +29,7 @@ const config: ExpoConfig = {
   },
   web: { bundler: "metro", output: "single", favicon: "./assets/favicon.png" },
   plugins: [
-    ["expo-router", { asyncRoutes: { web: true, default: false } }],
+    "expo-router",
     ["expo-splash-screen", { image: "./assets/icon.png", imageWidth: 180, backgroundColor: "#07061A" }],
   ],
   experiments: { typedRoutes: false },
