@@ -83,6 +83,11 @@ jobs:
         if: steps.lock.outputs.present == 'true'
         continue-on-error: true
         run: pnpm install --frozen-lockfile
+      - id: ui-build
+        if: steps.deps.outcome == 'success'
+        continue-on-error: true
+        name: Build shared UI tokens
+        run: pnpm --filter @kovil/ui build
       - id: build-console
         if: steps.deps.outcome == 'success'
         continue-on-error: true
@@ -91,7 +96,8 @@ jobs:
       - id: build-web
         if: steps.deps.outcome == 'success'
         continue-on-error: true
-        env: { NEXT_PUBLIC_API_BASE_URL: "${{ env.API_BASE }}" }
+        # Well-known files need Apple/Android ids; the visual build only needs to compile.
+        env: { NEXT_PUBLIC_API_BASE_URL: "${{ env.API_BASE }}", KOVIL_WELL_KNOWN_SKIP: "1" }
         run: pnpm --filter @kovil/web build
       - id: browsers
         if: steps.build-console.outcome == 'success' && steps.build-web.outcome == 'success'
@@ -118,7 +124,7 @@ jobs:
           WEB_BASE_URL: http://127.0.0.1:3000
         run: pnpm --filter @kovil/e2e exec playwright test --project=visual
       - id: customer
-        if: steps.deps.outcome == 'success'
+        if: steps.ui-build.outcome == 'success'
         continue-on-error: true
         name: Customer web export (build check only)
         run: pnpm --filter @kovil/customer exec expo export --platform web
