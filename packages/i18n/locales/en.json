@@ -639,7 +639,13 @@
       "PAID": "Paid",
       "PARTIAL": "Partly shipped",
       "CANCELLED": "Cancelled",
-      "FAILED": "Payment failed"
+      "FAILED": "Payment failed",
+      "PENDING_PAYMENT": "Awaiting payment",
+      "PREPARING": "Preparing",
+      "SHIPPED": "Shipped",
+      "DELIVERED": "Delivered",
+      "PURCHASE_CONFIRMED": "Purchase confirmed",
+      "REFUNDED": "Refunded"
     },
     "sellerStatus": {
       "PENDING": "Pending",

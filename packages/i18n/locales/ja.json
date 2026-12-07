@@ -638,7 +638,13 @@
       "PAID": "支払い済み",
       "PARTIAL": "一部発送済み",
       "CANCELLED": "キャンセル済み",
-      "FAILED": "支払い失敗"
+      "FAILED": "支払い失敗",
+      "PENDING_PAYMENT": "支払い待ち",
+      "PREPARING": "準備中",
+      "SHIPPED": "発送済み",
+      "DELIVERED": "配達済み",
+      "PURCHASE_CONFIRMED": "購入確定",
+      "REFUNDED": "返金済み"
     },
     "sellerStatus": {
       "PENDING": "保留中",

@@ -638,7 +638,13 @@
       "PAID": "مدفوع",
       "PARTIAL": "شُحن جزئياً",
       "CANCELLED": "ملغى",
-      "FAILED": "فشل الدفع"
+      "FAILED": "فشل الدفع",
+      "PENDING_PAYMENT": "بانتظار الدفع",
+      "PREPARING": "قيد التجهيز",
+      "SHIPPED": "تم الشحن",
+      "DELIVERED": "تم التسليم",
+      "PURCHASE_CONFIRMED": "تم تأكيد الشراء",
+      "REFUNDED": "تم الاسترداد"
     },
     "sellerStatus": {
       "PENDING": "قيد الانتظار",

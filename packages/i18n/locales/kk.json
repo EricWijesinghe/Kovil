@@ -638,7 +638,13 @@
       "PAID": "Төленді",
       "PARTIAL": "Ішінара жіберілді",
       "CANCELLED": "Бас тартылды",
-      "FAILED": "Төлем сәтсіз аяқталды"
+      "FAILED": "Төлем сәтсіз аяқталды",
+      "PENDING_PAYMENT": "Төлем күтілуде",
+      "PREPARING": "Дайындалуда",
+      "SHIPPED": "Жіберілді",
+      "DELIVERED": "Жеткізілді",
+      "PURCHASE_CONFIRMED": "Сатып алу расталды",
+      "REFUNDED": "Қаражат қайтарылды"
     },
     "sellerStatus": {
       "PENDING": "Күтуде",

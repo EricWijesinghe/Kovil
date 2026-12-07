@@ -638,7 +638,13 @@
       "PAID": "Sudah dibayar",
       "PARTIAL": "Sebagian sudah dikirim",
       "CANCELLED": "Dibatalkan",
-      "FAILED": "Pembayaran gagal"
+      "FAILED": "Pembayaran gagal",
+      "PENDING_PAYMENT": "Menunggu pembayaran",
+      "PREPARING": "Sedang disiapkan",
+      "SHIPPED": "Sudah dikirim",
+      "DELIVERED": "Sudah diterima",
+      "PURCHASE_CONFIRMED": "Pembelian dikonfirmasi",
+      "REFUNDED": "Dana dikembalikan"
     },
     "sellerStatus": {
       "PENDING": "Menunggu",

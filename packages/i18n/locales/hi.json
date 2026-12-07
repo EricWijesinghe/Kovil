@@ -638,7 +638,13 @@
       "PAID": "भुगतान हो गया",
       "PARTIAL": "आंशिक रूप से भेजा गया",
       "CANCELLED": "रद्द",
-      "FAILED": "भुगतान विफल"
+      "FAILED": "भुगतान विफल",
+      "PENDING_PAYMENT": "भुगतान की प्रतीक्षा",
+      "PREPARING": "तैयार की जा रही है",
+      "SHIPPED": "भेजा गया",
+      "DELIVERED": "डिलीवर किया गया",
+      "PURCHASE_CONFIRMED": "खरीद की पुष्टि",
+      "REFUNDED": "धनवापसी की गई"
     },
     "sellerStatus": {
       "PENDING": "प्रतीक्षारत",

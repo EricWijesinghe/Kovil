@@ -638,7 +638,13 @@
       "PAID": "Bayad na",
       "PARTIAL": "Bahagyang naipadala",
       "CANCELLED": "Kinansela",
-      "FAILED": "Nabigo ang bayad"
+      "FAILED": "Nabigo ang bayad",
+      "PENDING_PAYMENT": "Naghihintay ng bayad",
+      "PREPARING": "Inihahanda",
+      "SHIPPED": "Naipadala",
+      "DELIVERED": "Naihatid",
+      "PURCHASE_CONFIRMED": "Nakumpirma ang pagbili",
+      "REFUNDED": "Naibalik ang bayad"
     },
     "sellerStatus": {
       "PENDING": "Naghihintay",
