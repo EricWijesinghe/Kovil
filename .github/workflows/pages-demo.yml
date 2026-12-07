@@ -69,6 +69,8 @@ jobs:
           mkdir -p _site/app _site/console _site/shots
           cp -r apps/customer/dist/. _site/app/
           cp -r apps/console/dist/. _site/console/
+          # GitHub Pages has no SPA rewrites: deep links (/review) get the app shell via 404.html.
+          cp _site/console/index.html _site/console/404.html
           cp demo/index.html _site/index.html
           if [ -d shots ]; then find shots -maxdepth 1 -name '*.png' -exec cp {} _site/shots/ \; ; fi
           (cd _site/shots && ls -1 *.png 2>/dev/null | jq -R -s 'split("\n") | map(select(length > 0))') > _site/shots.json
