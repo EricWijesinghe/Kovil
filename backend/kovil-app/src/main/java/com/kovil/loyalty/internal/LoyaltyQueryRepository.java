@@ -82,6 +82,27 @@ class LoyaltyQueryRepository {
         .optional();
   }
 
+  /**
+   * The part of a paid order still owed to the buyer: paid total scaled by the unreturned,
+   * uncancelled share of the settlement lines. Equals paid when nothing has been reversed.
+   */
+  long eligibleAmount(UUID orderId, long paidKrw) {
+    var totals =
+        jdbc.sql(
+                """
+                SELECT COALESCE(SUM(gross_krw), 0) AS gross,
+                       COALESCE(SUM(gross_krw - refunded_payable_krw - refunded_fee_krw), 0) AS remaining
+                  FROM seller_settlement WHERE order_id = :oid""")
+            .param("oid", orderId)
+            .query((rs, n) -> new long[] {rs.getLong("gross"), rs.getLong("remaining")})
+            .single();
+    long gross = totals[0];
+    if (gross == 0) {
+      return paidKrw;
+    }
+    return Math.multiplyExact(paidKrw, totals[1]) / gross;
+  }
+
   List<Spend> paidSpendSince(Instant since) {
     return jdbc.sql(
             """
