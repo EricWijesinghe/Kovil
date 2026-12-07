@@ -23,6 +23,7 @@ public class IdempotencyService {
   private static final HttpStatus UNPROCESSABLE = HttpStatus.valueOf(422);
   private static final String ALGORITHM = "SHA-256";
   private static final int MAX_KEY_LENGTH = 255;
+
   /** Absorbs a transient DB blip. Bounded so a dead DB cannot hold the request open. */
   private static final int COMPLETE_ATTEMPTS = 3;
 
