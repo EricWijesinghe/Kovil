@@ -18,7 +18,7 @@ import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-/** JdbcClient access to support_ticket, support_message and support_attachment. */
+/** JdbcClient access to support_case, support_case_message and support_case_attachment. */
 @Repository
 class SupportRepository {
 
@@ -28,7 +28,7 @@ class SupportRepository {
              t.subject, t.order_id, p.public_id AS product_public_id, t.status, t.assignee_id,
              au.public_id AS assignee_public_id, t.first_response_due_at, t.resolution_due_at,
              t.first_responded_at, t.resolved_at, t.created_at, t.updated_at
-      FROM support_ticket t
+      FROM support_case t
       JOIN users ru ON ru.id = t.requester_id
       LEFT JOIN users au ON au.id = t.assignee_id
       LEFT JOIN products p ON p.id = t.product_id
@@ -97,7 +97,7 @@ class SupportRepository {
       Instant now) {
     jdbc.sql(
             """
-            INSERT INTO support_ticket (id, requester_id, source, category, subject, order_id,
+            INSERT INTO support_case (id, requester_id, source, category, subject, order_id,
                 product_id, status, first_response_due_at, resolution_due_at, created_at,
                 updated_at)
             VALUES (:id, :requester, :source, :category, :subject, :order, :product, 'OPEN',
@@ -144,7 +144,7 @@ class SupportRepository {
     UUID id = Ids.newUuidV7();
     jdbc.sql(
             """
-            INSERT INTO support_message (id, ticket_id, author_id, author_side, body, created_at)
+            INSERT INTO support_case_message (id, ticket_id, author_id, author_side, body, created_at)
             VALUES (:id, :ticket, :author, :side, :body, :now)
             """)
         .param("id", id)
@@ -161,7 +161,7 @@ class SupportRepository {
   void insertAttachment(UUID messageId, String objectKey, Instant now) {
     jdbc.sql(
             """
-            INSERT INTO support_attachment (id, message_id, object_key, created_at)
+            INSERT INTO support_case_attachment (id, message_id, object_key, created_at)
             VALUES (:id, :message, :key, :now)
             """)
         .param("id", Ids.newUuidV7())
@@ -174,7 +174,7 @@ class SupportRepository {
   List<MessageRow> messages(UUID ticketId) {
     return jdbc.sql(
             """
-            SELECT id, ticket_id, author_side, body, created_at FROM support_message
+            SELECT id, ticket_id, author_side, body, created_at FROM support_case_message
             WHERE ticket_id = :ticket ORDER BY created_at, id
             """)
         .param("ticket", ticketId)
@@ -192,8 +192,8 @@ class SupportRepository {
   List<AttachmentRow> attachments(UUID ticketId) {
     return jdbc.sql(
             """
-            SELECT a.message_id, a.object_key FROM support_attachment a
-            JOIN support_message m ON m.id = a.message_id
+            SELECT a.message_id, a.object_key FROM support_case_attachment a
+            JOIN support_case_message m ON m.id = a.message_id
             WHERE m.ticket_id = :ticket ORDER BY a.created_at, a.id
             """)
         .param("ticket", ticketId)
@@ -208,7 +208,7 @@ class SupportRepository {
       UUID id, SupportStatus status, Instant firstRespondedAt, Instant resolvedAt, Instant now) {
     jdbc.sql(
             """
-            UPDATE support_ticket
+            UPDATE support_case
             SET status = :status,
                 first_responded_at = COALESCE(first_responded_at, CAST(:frAt AS TIMESTAMPTZ)),
                 resolved_at = CAST(:resolvedAt AS TIMESTAMPTZ),
@@ -224,7 +224,7 @@ class SupportRepository {
   }
 
   void updateAssignee(UUID id, Long assigneeId, Instant now) {
-    jdbc.sql("UPDATE support_ticket SET assignee_id = :assignee, updated_at = :now WHERE id = :id")
+    jdbc.sql("UPDATE support_case SET assignee_id = :assignee, updated_at = :now WHERE id = :id")
         .param("id", id)
         .param("assignee", assigneeId)
         .param("now", ts(now))
