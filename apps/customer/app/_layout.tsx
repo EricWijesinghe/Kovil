@@ -4,12 +4,19 @@ import { color } from "@kovil/ui";
 import { CartProvider } from "../src/cart/CartProvider";
 import { I18nProvider } from "../src/i18n";
 import { SessionProvider } from "../src/session/SessionProvider";
+import { usePushRegistration } from "../src/notifications/pushRegistration";
+
+function PushBridge() {
+  usePushRegistration();
+  return null;
+}
 
 export default function RootLayout() {
   return (
     <I18nProvider>
       <SessionProvider>
         <CartProvider>
+          <PushBridge />
           <StatusBar style="light" />
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.ink }, animation: "fade" }}>
             <Stack.Screen name="(shop)" />

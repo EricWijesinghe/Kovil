@@ -1,6 +1,8 @@
+import { useEffect } from "react";
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 import { apiRequest } from "../api/client";
+import { useSession } from "../session/SessionProvider";
 
 /** EAS project id from build env; getExpoPushTokenAsync needs it outside Expo Go. */
 const PROJECT_ID = process.env.EXPO_PUBLIC_EAS_PROJECT_ID;
@@ -30,4 +32,24 @@ export async function registerPushDevice(
 /** Call on logout, before the access token is dropped. Server side is idempotent. */
 export async function unregisterPushDevice(accessToken: string, id: number): Promise<void> {
   await apiRequest<void>(`/v1/me/push-tokens/${id}`, { method: "DELETE", token: accessToken });
+}
+
+/** Registers this device while signed in; unregisters when the token goes away (sign-out). */
+export function usePushRegistration(): void {
+  const { token, me } = useSession();
+  const locale = me?.locale;
+  useEffect(() => {
+    if (!token || !locale) return undefined;
+    let id: number | undefined;
+    registerPushDevice(token, locale).then(
+      (value) => {
+        id = value;
+      },
+      (e: unknown) => console.warn("push registration failed", e),
+    );
+    return () => {
+      if (id === undefined) return;
+      unregisterPushDevice(token, id).catch((e: unknown) => console.warn("push unregister failed", e));
+    };
+  }, [token, locale]);
 }

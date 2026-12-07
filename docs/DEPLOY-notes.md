@@ -1,0 +1,46 @@
+# Deploy notes: env, wiring gaps, owner gates
+
+Replaces the former `docs/wiring/*.md`. Env vars are read at startup; fail-closed defaults noted.
+
+## Backend env
+
+- **SQS events** (`kovil.events.sqs.*`): `NOTIFY_EVENTS_QUEUE_URL` = output `notify_events_queue_url` of `infra/terraform/envs/<env>`. Required when `kovil.events.sqs.enabled=true`; startup fails without it. Worker task uses profiles `worker,<env>` (relay and consumer). Local: set `KOVIL_EVENTS_SQS_ENABLED=true` + worker profile for ElasticMQ (`compose/elasticmq`, queue `kovil-dev-notify-events`); SDK needs dummy AWS credentials.
+- **IAM**: worker task role needs `sqs:SendMessage` on outbox targets and `sqs:ReceiveMessage`, `sqs:DeleteMessage` on `kovil-<env>-notify-events`. API task role needs nothing (writes `event_outbox` only).
+- **Ops alarms (open)**: `event_outbox.status = 'DLQ'` rows need an alert (no metric yet). SQS DLQ `kovil-<env>-notify-events-dlq` needs a CloudWatch alarm.
+- **Passkeys**: `KOVIL_PASSKEY_ENABLED` (default false), `KOVIL_PASSKEY_RP_ID`, `KOVIL_PASSKEY_ORIGINS` (comma list). Enabled with blank RP ID or origins fails at startup. Staff and customer share one RP ID for now (split when both origins ship).
+- **Push / AlimTalk** (fail-closed when unset):
+  - `kovil.notify.push.provider`: `expo` | `local` | unset (= none, falls to SMS).
+  - `kovil.notify.alimtalk.provider`: `solapi` | `local` | unset (= none, falls to SMS).
+  - `kovil.integration.solapi.alimtalk.pf-id` required with `solapi`.
+  - `kovil.notify.alimtalk.templates.<ko|en>.<TEMPLATE_KEY>` owner-approved Kakao codes; missing = SMS fallback.
+  - `kovil.notify.push.receipt-poll-ms` (default 900000).
+  - NOTE: SMS and email defaults still log when unset (pre-existing; same fail-closed treatment needed).
+- **Payouts (Toss)**: `kovil.payout.provider` = `toss` (prod) or `mock` (default; refused under prod profile). `KOVIL_TOSS_PAYOUT_SECRET_KEY`, `KOVIL_TOSS_PAYOUT_SECURITY_KEY` (64 hex). Missing = payout calls throw; payouts stay APPROVED. `KOVIL_TOSS_SECRET_KEY` used for settlement report lookup. `kovil.settlement.payout-poll-ms` (default 300000).
+- **Ads**: `KOVIL_ADS_USERCONTENT_ORIGIN`, `KOVIL_ADS_WEB_ORIGIN`, `KOVIL_ADS_MEDIA_ORIGIN`. The ads-usercontent host must route `/v1/ads/frames/*` to the API (Cloudflare).
+- **Web ISR purge**: `KOVIL_WEB_REVALIDATE_URL`, `KOVIL_WEB_REVALIDATE_SECRET` (must match web `REVALIDATE_SECRET`; unset = skip with log).
+- **Audit partitions**: `kovil.audit.partition-cron` (default `0 15 3 * * *`).
+
+## Web / well-known
+
+- `apps/web/scripts/well-known.mjs` runs on `build`, `preview`, `deploy`. Requires `KOVIL_APPLE_TEAM_ID`, `KOVIL_ANDROID_SHA256` (comma list). Optional: `KOVIL_IOS_BUNDLE_ID`, `KOVIL_ANDROID_PACKAGE` (both default `com.kovil.app`). Escape hatch `KOVIL_WELL_KNOWN_SKIP=1`. CI build must export these.
+
+## Feature flags
+
+- Kill switches seeded as `kill.payments`, `kill.payouts`, `kill.sms`, `kill.ads`, `kill.ai`, `kill.search_vendor`. Guard pattern: `if (!flags.isEnabled("kill.payments", subject)) block()`. Missing row blocks (fail closed), so seed before deploying a guard.
+- `FeatureFlags.isEnabled(key, FlagSubject)` returns false on unknown flag or provider error.
+
+## Owner gates (blocking, not code)
+
+- Kakao channel registration and AlimTalk template approval (codes above; approved text must match `TemplateCatalog`).
+- SOLAPI sender number; Expo EAS project id (`EXPO_PUBLIC_EAS_PROJECT_ID`).
+- Toss payout integration: base URL, auth header, security-key envelope fields, request item names, and batch wrapper are assumed from prose docs and must be verified against Toss docs. Seller registration (`POST /v2/sellers`) and `payout.changed` webhook are NOT implemented (polling only).
+
+## Open wiring (not yet built)
+
+- Console: passkey registration screen (`createPasskey` exists in `apps/console/src/auth/webauthn.ts`; POST `/v1/auth/passkeys` with `{challengeId, credential}`).
+- Customer: passkey sign-in (`/v1/auth/passkeys/assertion/options` then `/v1/auth/passkeys/assertion`). Customer origin must be in `KOVIL_PASSKEY_ORIGINS`.
+- Customer: permission-based UI gating via `apps/customer/src/api/permissions.ts` (UI only, server enforces).
+- Console: ads creative preview still uses `srcDoc` with empty sandbox (no serve id for REVIEW creatives). Needs a preview-token frame route.
+- Design system: console `--color-*` vars should switch to generated `dist/tokens.css`. `packages/api/src/schema.ts` is a placeholder; run `pnpm --filter @kovil/api gen` and commit output or the drift gate fails.
+- Native passkey support: follow-up (mobile clients).
+- Customer push: `usePushRegistration` (in `apps/customer/src/notifications/pushRegistration.ts`) runs on sign-in and unregisters on token change. If sign-out beats the registration response the server id is lost and the token stays registered until the server prunes it. Needs `expo install expo-notifications` to pin the SDK version (`~58.0.0` was a guess).
