@@ -1025,14 +1025,15 @@ html[dir="rtl"] .k-tile-arrow {
   }
 }
 
-/* Scroll reveal: sections start hidden only when Motion.tsx has set k-motion (JS on, motion allowed). */
+/* Scroll reveal: visible by default; Motion.tsx sets k-motion (JS on, motion allowed) and arms below-fold sections. */
 .k-motion [data-reveal] {
   transition:
     opacity 700ms var(--k-ease-out),
     transform 900ms var(--k-ease-out);
 }
 
-.k-motion [data-reveal]:not(.is-in) {
+/* Only sections JS armed (below the fold) start hidden; everything else is visible without JS. */
+.k-motion [data-reveal].is-armed:not(.is-in) {
   opacity: 0;
   transform: translateY(28px);
 }
@@ -1047,6 +1048,10 @@ html[dir="rtl"] .k-tile-arrow {
 .k-card-media img {
   animation: k-fade 600ms var(--k-ease-out) both;
 }
+
+/* Reduced-motion segmented capsule: instant move, 120 ms opacity fade (LiquidSegmented). */
+@keyframes liquid-fade { from { opacity: 0; } to { opacity: 1; } }
+.liquid-segmented__capsule--fade { animation: liquid-fade 120ms ease-out; }
 
 @keyframes k-fade {
   from {
@@ -1133,7 +1138,7 @@ html[dir="rtl"] .k-tile-arrow {
   }
 
   .k-motion [data-reveal],
-  .k-motion [data-reveal]:not(.is-in) {
+  .k-motion [data-reveal].is-armed:not(.is-in) {
     opacity: 1;
     transform: none;
     transition: none;
@@ -1143,4 +1148,32 @@ html[dir="rtl"] .k-tile-arrow {
   ::view-transition-new(root) {
     animation-duration: 1ms;
   }
+}
+
+/* Product gallery: images share one grid cell; the current one fades in (crossfade, not a slide). */
+.k-gallery-stage { display: grid; }
+.k-gallery-stage > img {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transition: opacity 450ms var(--k-ease-out);
+  animation: none;
+}
+.k-gallery-stage > img.is-current { opacity: 1; }
+.k-gallery-thumbs { display: flex; gap: 8px; margin: 8px 0 0; }
+.k-gallery-thumb {
+  width: 56px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid rgba(60, 60, 67, 0.16);
+  border-radius: var(--k-radius-sm);
+  overflow: hidden;
+  background: #fff;
+  cursor: pointer;
+  opacity: 0.6;
+  transition: opacity 200ms var(--k-ease-out), border-color 200ms var(--k-ease-out);
+}
+.k-gallery-thumb[aria-pressed="true"] { opacity: 1; border-color: #5b3fd6; }
+.k-gallery-thumb img { display: block; width: 100%; height: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .k-gallery-stage > img { transition: none; }
 }

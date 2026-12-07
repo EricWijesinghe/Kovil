@@ -27,6 +27,26 @@ export function releaseIndex(offsetPx: number, velocityPxMs: number, segmentPx: 
   return Math.min(Math.max(raw, 0), count - 1);
 }
 
+/** Capsule motion: a spring slide, or under reduced motion an instant move with a 120 ms opacity fade. */
+export function capsuleMotion(reduced: boolean): { transition: string; className: string } {
+  if (reduced) return { transition: "none", className: "liquid-segmented__capsule liquid-segmented__capsule--fade" };
+  return { transition: "transform 420ms cubic-bezier(0.34, 1.4, 0.64, 1)", className: "liquid-segmented__capsule" };
+}
+
+const REDUCED_QUERY = "(prefers-reduced-motion: reduce)";
+
+function usePrefersReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia(REDUCED_QUERY);
+    const update = () => setReduced(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  return reduced;
+}
+
 /**
  * Segmented control with the same liquid capsule as the app tab bar: a raised clear capsule that slides on a
  * spring (CSS cubic-bezier, no View Transitions), follows a drag, and snaps by fling projection. Keyboard:
@@ -37,6 +57,7 @@ export function LiquidSegmented<T extends string>({ options, value, onChange, ar
   const drag = useRef<{ startX: number; startOffset: number; lastX: number; lastT: number; velocity: number } | null>(null);
   const [dragOffset, setDragOffset] = useState<number | null>(null);
   const [trackWidth, setTrackWidth] = useState(0);
+  const reduced = usePrefersReducedMotion();
   const count = options.length;
   const activeIndex = Math.max(0, options.findIndex((o) => o.value === value));
   const segmentPx = (trackWidth - 8) / Math.max(count, 1);
@@ -95,10 +116,11 @@ export function LiquidSegmented<T extends string>({ options, value, onChange, ar
   };
 
   const offset = dragOffset ?? restOffset;
+  const motion = capsuleMotion(reduced);
   const capsule: CSSProperties = {
     width: segmentPx,
     transform: `translateX(${offset}px)`,
-    transition: dragOffset === null ? "transform 420ms cubic-bezier(0.34, 1.4, 0.64, 1)" : "none",
+    transition: dragOffset === null ? motion.transition : "none",
   };
 
   return (
@@ -116,7 +138,7 @@ export function LiquidSegmented<T extends string>({ options, value, onChange, ar
       style={{ position: "relative", display: "flex", height: 48, padding: 4, borderRadius: 24, background: "#E9ECF2", touchAction: "pan-y", userSelect: "none" }}
     >
       {segmentPx > 0 ? (
-        <span aria-hidden="true" className="liquid-segmented__capsule" style={{ ...capsule, position: "absolute", top: -6, bottom: -6, left: 4, borderRadius: 999, background: "rgba(255,255,255,0.42)", border: "1.5px solid rgba(255,255,255,0.95)", boxShadow: "0 6px 14px rgba(31,95,191,0.22)", pointerEvents: "none" }} />
+        <span key={reduced ? activeIndex : "capsule"} aria-hidden="true" className={motion.className} style={{ ...capsule, position: "absolute", top: -6, bottom: -6, left: 4, borderRadius: 999, background: "rgba(255,255,255,0.42)", border: "1.5px solid rgba(255,255,255,0.95)", boxShadow: "0 6px 14px rgba(31,95,191,0.22)", pointerEvents: "none" }} />
       ) : null}
       {options.map((o, i) => {
         const on = i === activeIndex;
