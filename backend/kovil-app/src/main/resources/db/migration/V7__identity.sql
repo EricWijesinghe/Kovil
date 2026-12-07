@@ -9,7 +9,7 @@ SET lock_timeout = '3s';
 
 -- Users: public id, encrypted PII with blind indexes, country, lockout state.
 ALTER TABLE users
-    ADD COLUMN public_id    UUID,
+    ADD COLUMN public_id    UUID DEFAULT gen_random_uuid(),
     ADD COLUMN email_enc    BYTEA,
     ADD COLUMN email_bidx   TEXT,
     ADD COLUMN phone_enc    BYTEA,

@@ -4,7 +4,7 @@ SET lock_timeout = '3s';
 
 CREATE TABLE review (
     id              BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    public_id       UUID        NOT NULL UNIQUE,                 -- UUIDv7 set by the app
+    public_id       UUID DEFAULT gen_random_uuid()        NOT NULL UNIQUE,                 -- UUIDv7 set by the app
     product_id      BIGINT      NOT NULL REFERENCES products(id) ON DELETE CASCADE,
     user_id         BIGINT      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     order_id        UUID        NOT NULL REFERENCES orders(id),  -- verified purchase proof at write time
@@ -39,7 +39,7 @@ CREATE TABLE review_vote (
 
 CREATE TABLE review_report (
     id           BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    public_id    UUID        NOT NULL UNIQUE,
+    public_id    UUID DEFAULT gen_random_uuid()        NOT NULL UNIQUE,
     review_id    BIGINT      NOT NULL REFERENCES review(id) ON DELETE CASCADE,
     reporter_id  BIGINT      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     reason       TEXT        NOT NULL CHECK (reason IN ('SPAM','ABUSE','FAKE','PERSONAL_INFO','OTHER')),

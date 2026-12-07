@@ -8,7 +8,7 @@ CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
 -- ---------- seller ----------
 ALTER TABLE seller_profiles
-    ADD COLUMN public_id        UUID,
+    ADD COLUMN public_id        UUID DEFAULT gen_random_uuid(),
     ADD COLUMN business_type    TEXT CHECK (business_type IN ('INDIVIDUAL','CORP')),
     ADD COLUMN reg_no_enc       BYTEA,                  -- 사업자등록번호, AES-256-GCM envelope
     ADD COLUMN reg_no_bidx      TEXT,                   -- HMAC blind index, duplicate-registration lookup
@@ -31,7 +31,7 @@ CREATE UNIQUE INDEX seller_profiles_reg_no_bidx ON seller_profiles (reg_no_bidx)
 
 CREATE TABLE seller_application (
     id            BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    public_id     UUID        NOT NULL UNIQUE,
+    public_id     UUID DEFAULT gen_random_uuid()        NOT NULL UNIQUE,
     user_id       BIGINT      NOT NULL REFERENCES users(id),
     status        TEXT        NOT NULL DEFAULT 'REQUESTED'
                   CHECK (status IN ('REQUESTED','VERIFYING','APPROVED','REJECTED')),
@@ -58,7 +58,7 @@ CREATE INDEX seller_application_queue ON seller_application (submitted_at, id)
 CREATE INDEX seller_application_user ON seller_application (user_id, id DESC);
 
 -- ---------- catalog ----------
-ALTER TABLE categories ADD COLUMN public_id UUID;
+ALTER TABLE categories ADD COLUMN public_id UUID DEFAULT gen_random_uuid();
 UPDATE categories SET public_id = gen_random_uuid() WHERE public_id IS NULL;
 ALTER TABLE categories ALTER COLUMN public_id SET NOT NULL;
 ALTER TABLE categories ADD CONSTRAINT categories_public_id_key UNIQUE (public_id);
@@ -79,7 +79,7 @@ CROSS JOIN (VALUES
 WHERE p.slug = 'clothes';
 
 ALTER TABLE products
-    ADD COLUMN public_id UUID,
+    ADD COLUMN public_id UUID DEFAULT gen_random_uuid(),
     ADD COLUMN brand     TEXT NOT NULL DEFAULT '',
     ADD COLUMN fit       TEXT NOT NULL DEFAULT 'regular' CHECK (fit IN ('slim','regular','relaxed','oversized')),
     ADD COLUMN version   BIGINT NOT NULL DEFAULT 0;      -- optimistic lock, bumped on every write
@@ -95,7 +95,7 @@ ALTER TABLE products ADD CONSTRAINT products_status_check
 
 CREATE TABLE product_variant (
     id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    public_id   UUID    NOT NULL UNIQUE,
+    public_id   UUID DEFAULT gen_random_uuid()    NOT NULL UNIQUE,
     product_id  BIGINT  NOT NULL REFERENCES products(id) ON DELETE CASCADE,
     size        TEXT    NOT NULL,
     color       TEXT    NOT NULL,

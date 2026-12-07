@@ -4,7 +4,7 @@ SET lock_timeout = '3s';
 
 CREATE TABLE address (
     id             BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    public_id      UUID        NOT NULL UNIQUE,                 -- UUIDv7 set by the app
+    public_id      UUID DEFAULT gen_random_uuid()        NOT NULL UNIQUE,                 -- UUIDv7 set by the app
     user_id        BIGINT      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     country_code   TEXT        NOT NULL DEFAULT 'KR' CHECK (country_code ~ '^[A-Z]{2}$'),
     recipient_enc  BYTEA       NOT NULL,                        -- FieldCipher envelope

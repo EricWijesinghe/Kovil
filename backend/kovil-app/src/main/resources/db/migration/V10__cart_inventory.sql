@@ -4,7 +4,7 @@ SET lock_timeout = '3s';
 
 CREATE TABLE cart (
     id         BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    public_id  UUID        NOT NULL UNIQUE,
+    public_id  UUID DEFAULT gen_random_uuid()        NOT NULL UNIQUE,
     user_id    BIGINT      NOT NULL UNIQUE REFERENCES users(id),
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
