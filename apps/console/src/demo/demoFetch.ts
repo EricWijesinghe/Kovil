@@ -30,6 +30,7 @@ const adminRoutes: Array<[RegExp, Handler]> = [
   [/^\/v1\/admin\/audit-logs$/, () => ok(F.DEMO_AUDIT_PAGE)],
   [/^\/v1\/admin\/settings$/, () => ok(F.SETTINGS)],
   [/^\/v1\/admin\/payouts$/, () => ok(F.PAYOUTS)],
+  [/^\/v1\/admin\/fraud\/reviews$/, () => ok(F.FRAUD_REVIEWS)],
   [/^\/v1\/admin\/settlement\/reconciliation$/, () => ok(F.RECON)],
   [/^\/v1\/admin\/settlement\/recon-breaks$/, () => ok(F.RECON_BREAKS)],
   [/^\/v1\/admin\/returns$/, () => ok(F.RETURNS)],
