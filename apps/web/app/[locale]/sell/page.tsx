@@ -53,7 +53,7 @@ export default async function SellPage({ params }: Props) {
         </ul>
       </section>
 
-      <section className="k-section k-grid" aria-label={t(locale, "w.sell.feeTitle")}>
+      <section className="k-section k-grid k-grid-even" aria-label={t(locale, "w.sell.feeTitle")}>
         {FEE_KEYS.map(([title, body]) => (
           <article key={title} className="k-glass k-panel">
             <h2>{t(locale, title)}</h2>
