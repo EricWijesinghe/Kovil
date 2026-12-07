@@ -2197,9 +2197,7 @@ paths:
               $ref: '#/components/schemas/EventRequest'
       responses:
         '202':
-          description: Accepted (recorded
-          duplicate: null
-          or ignored): null
+          description: Accepted (recorded, duplicate or ignored)
         '404':
           $ref: '#/components/responses/Problem'
         '409':
@@ -2213,6 +2211,7 @@ paths:
       security: []
   /v1/admin/ads/campaigns:
     post:
+      summary: Create ads campaign
       operationId: adminAdsCreateCampaign
       tags:
       - ads-admin
@@ -2232,6 +2231,7 @@ paths:
         '400':
           $ref: '#/components/responses/Problem'
     get:
+      summary: List ads campaigns
       operationId: adminAdsListCampaigns
       tags:
       - ads-admin
@@ -2288,6 +2288,7 @@ paths:
           $ref: '#/components/responses/Problem'
   /v1/admin/ads/campaigns/{id}/status:
     put:
+      summary: Set ads campaign status
       operationId: adminAdsSetCampaignStatus
       tags:
       - ads-admin
@@ -2315,6 +2316,7 @@ paths:
           $ref: '#/components/responses/Problem'
   /v1/admin/ads/campaigns/{id}/flights:
     post:
+      summary: Add flight to ads campaign
       operationId: adminAdsAddFlight
       tags:
       - ads-admin
@@ -2337,6 +2339,7 @@ paths:
           $ref: '#/components/responses/Problem'
   /v1/admin/ads/campaigns/{id}/creatives:
     post:
+      summary: Create ads creative
       operationId: adminAdsCreateCreative
       tags:
       - ads-admin
@@ -2360,6 +2363,7 @@ paths:
     parameters:
     - $ref: '#/components/parameters/Id'
     get:
+      summary: List ads campaign creatives
       operationId: adminAdsListCreatives
       tags:
       - ads-admin
@@ -2377,6 +2381,7 @@ paths:
           $ref: '#/components/responses/Problem'
   /v1/admin/ads/creatives/{id}/review:
     post:
+      summary: Review ads creative
       operationId: adminAdsReviewCreative
       tags:
       - ads-admin
@@ -2467,6 +2472,7 @@ paths:
       security: []
   /v1/content/{kind}/{slug}:
     get:
+      summary: Get published content page
       operationId: contentOne
       tags:
       - content
@@ -2497,6 +2503,7 @@ paths:
       security: []
   /v1/admin/content/pages:
     get:
+      summary: List content pages (admin)
       operationId: adminContentList
       tags:
       - content-admin
@@ -2528,6 +2535,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/Page'
     post:
+      summary: Create content page (admin)
       operationId: adminContentCreate
       tags:
       - content-admin
@@ -2550,6 +2558,7 @@ paths:
           $ref: '#/components/responses/Problem'
   /v1/admin/content/pages/{id}:
     get:
+      summary: Get content page (admin)
       operationId: adminContentGet
       tags:
       - content-admin
@@ -2565,6 +2574,7 @@ paths:
         '404':
           $ref: '#/components/responses/Problem'
     put:
+      summary: Update content page (admin)
       operationId: adminContentUpdate
       tags:
       - content-admin
@@ -3511,20 +3521,17 @@ paths:
         '404':
           $ref: '#/components/responses/Problem'
         '409':
-          description: ILLEGAL_TRANSITION
-          COOLDOWN_ACTIVE (24 h hold) or PAYOUT_ACCOUNT_REQUIRED: null
+          description: ILLEGAL_TRANSITION; COOLDOWN_ACTIVE (24 h hold) or PAYOUT_ACCOUNT_REQUIRED
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '412':
-          description: STEP_UP_REQUIRED when amount > 5
+          description: STEP_UP_REQUIRED when amount > 5,000,000 KRW (ADR-032) and no valid token
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-          0: null
-          000 KRW and no valid token: null
   /v1/admin/payouts/{id}/reject:
     post:
       operationId: rejectPayout
@@ -3578,6 +3585,7 @@ paths:
     parameters:
     - $ref: '#/components/parameters/Id'
     patch:
+      summary: Partially update ads campaign
       operationId: adminAdsPatchCampaign
       tags:
       - ads-admin
@@ -3642,6 +3650,7 @@ paths:
     parameters:
     - $ref: '#/components/parameters/Id'
     get:
+      summary: Get ads campaign variant results
       operationId: adminAdsAbResults
       tags:
       - ads-admin
@@ -3687,6 +3696,7 @@ paths:
       tags:
       - auth
       summary: Exchange a TOTP code for a 5 min step-up token
+      operationId: createStepUpToken
       security:
       - bearerAuth: []
       requestBody:
@@ -5519,8 +5529,6 @@ components:
           format: int64
           minimum: 1
           description: CPC max bid per click. FIXED price per impression. Required for CPC and FIXED. Omit or null for CPA (payout is the cap).
-          FIXED per impression: null
-          CPA per conversion: null
         cpaCapKrw:
           type: integer
           format: int64
@@ -5594,10 +5602,7 @@ components:
         html:
           type: string
           maxLength: 204800
-          description: HTML only. Allowlist
-          no script: null
-          no on* handlers: null
-          200 KB cap: null
+          description: 'HTML only. Allowlist: no script, no on* handlers, 200 KB cap.'
     ServeResponse:
       type: object
       required:
@@ -5619,8 +5624,7 @@ components:
           type: string
         payload:
           type: object
-          description: BLOCK has headline/cta/imageUrl/ctaUrl. HTML has html
-          render in a sandboxed iframe: null
+          description: BLOCK has headline/cta/imageUrl/ctaUrl. HTML has html, rendered in a sandboxed iframe.
     EventRequest:
       type: object
       required:
@@ -5771,8 +5775,7 @@ components:
         exchangeSkuId:
           type: string
           format: uuid
-          description: Variant public id; EXCHANGE only
-          same product: null
+          description: Variant public id; EXCHANGE only, must be another size of the same product
         photoKeys:
           type: array
           maxItems: 5
@@ -6126,16 +6129,18 @@ components:
           type: integer
           format: int64
         approvedBy:
-          type: integer
+          type:
+          - integer
+          - 'null'
           format: int64
-          nullable: true
         proposedAt:
           type: string
           format: date-time
         decidedAt:
-          type: string
+          type:
+          - string
+          - 'null'
           format: date-time
-          nullable: true
     PayoutBatch:
       type: object
       properties:
