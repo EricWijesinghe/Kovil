@@ -17,7 +17,7 @@
   },
   "devDependencies": {
     "@commitlint/cli": "^19.8.0",
-    "@commitlint/config-conventional": "^19.8.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@kovil/config": "workspace:*",
     "eslint": "^9.39.0",
     "lefthook": "^1.13.0",
