@@ -8,13 +8,13 @@ import { color } from "./tokens";
 
 /** Four soft blobs (sky, periwinkle, mint, sun). Position and size are % / px; amp is the drift in px. */
 const BLOBS = [
-  { top: "-14%", left: "-20%", size: 520, amp: 46 },
-  { top: "16%", left: "46%", size: 440, amp: 60 },
-  { top: "54%", left: "-10%", size: 400, amp: 38 },
-  { top: "60%", left: "52%", size: 360, amp: 52 },
+  { top: "-12%", left: "-12%", size: 560, amp: 46 },
+  { top: "8%", left: "38%", size: 480, amp: 60 },
+  { top: "44%", left: "70%", size: 420, amp: 38 },
+  { top: "66%", left: "4%", size: 460, amp: 52 },
 ] as const;
 
-const BLOB_ALPHA = 0.6;
+const BLOB_ALPHA = 0.85;
 /** Web drift keyframes, one per blob: the CSS twin of the native Reanimated sine. */
 const DRIFT_CSS = BLOBS.map((b, i) => `@keyframes kovil-drift-${i} { 0%, 100% { transform: translate3d(0,0,0); } 50% { transform: translate3d(${b.amp}px, ${Math.round(b.amp * 0.6)}px, 0); } }`).join("\n");
 const WEB_BLUR_PX = 60;

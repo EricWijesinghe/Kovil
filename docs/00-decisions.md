@@ -281,6 +281,7 @@ Rules:
 Components:
 - `AquaBackdrop` (= `Aurora`): four soft blobs drifting on 20-40 s loops (CSS keyframes on web, Reanimated on native, BlurView over them). `Screen` renders it by default; `calm` surfaces opt out. Reduce motion: static.
 - `LiquidGlass` (used by `Glass` off iOS 26): web = `backdrop-filter: blur(px) saturate(180%)`, specular radial highlight, inner rim, slow sheen sweep, and a refraction layer `url(#kovil-liquid)` (SVG turbulence + displacement, baseFrequency animated by SMIL). Native = BlurView + top-left specular LinearGradient. iOS 26 keeps `GlassView`.
+- Glass fill lowered to 42 / 54 / 70 % white (thin / regular / thick, `glassMaterial.ts`) so the aurora refracts through; was 70-86 % in rev.3.
 - `Press`: jelly squash (snappy down, bouncy spring back), ripple from the touch point (`RIPPLE_MS` 480), ink highlight. Reduced motion: colour only.
 - Motion math in `motion.ts` (`jellyScale`, `rippleRadius`, `rippleMaxRadius`, `liquidLevel`, `shimmerOffset`, `aquaDrift`, `aquaPeriodS`), unit tested.
 
