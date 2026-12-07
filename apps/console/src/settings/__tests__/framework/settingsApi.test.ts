@@ -26,10 +26,20 @@ describe("settings api client", () => {
   it("sends the step-up token header only when one is provided", async () => {
     const { api, calls } = fakeApi();
     const client = createSettingsApi(api);
-    await client.save({ "store.name": "A" });
-    await client.save({ "store.name": "A" }, { stepUpToken: "tok" });
+    await client.save("store", { "store.name": "A" });
+    await client.save("store", { "store.name": "A" }, { stepUpToken: "tok" });
     expect(calls[0]?.headers).toBeUndefined();
     expect(calls[1]?.headers).toEqual({ "X-Step-Up-Token": "tok" });
+  });
+
+  it("saves a group through the groups path with dryRun false", async () => {
+    const { api, calls } = fakeApi();
+    await createSettingsApi(api).save("store", { "store.name": "A" });
+    expect(calls[0]).toMatchObject({
+      method: "PUT",
+      path: "/v1/admin/settings/groups/store",
+      body: { changes: { "store.name": "A" }, dryRun: false },
+    });
   });
 
   it("encodes keys in history and schedule-cancel paths", async () => {
@@ -38,6 +48,6 @@ describe("settings api client", () => {
     await client.history("fraud.rule.a b");
     await client.cancelSchedule("s1");
     expect(calls[0]?.path).toBe("/v1/admin/settings/fraud.rule.a%20b/history");
-    expect(calls[1]).toMatchObject({ method: "POST", path: "/v1/admin/settings/schedules/s1/cancel" });
+    expect(calls[1]).toMatchObject({ method: "DELETE", path: "/v1/admin/settings/schedule/s1" });
   });
 });

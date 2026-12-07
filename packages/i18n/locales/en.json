@@ -1931,7 +1931,8 @@
       "version": "Version {version}",
       "current": "current",
       "by": "{actor} at {at}",
-      "rollback": "Roll back to version {version}"
+      "rollback": "Roll back to version {version}",
+      "open": "History for"
     },
     "palette": {
       "label": "Search settings",
@@ -1959,6 +1960,55 @@
         "tooSoon": "Schedule at least 5 minutes ahead",
         "tooFar": "Schedule at most 30 days ahead"
       }
+    },
+    "group": {
+      "store": "Store and branding",
+      "catalog": "Catalog",
+      "checkout": "Checkout and payments",
+      "shipping": "Shipping and carriers",
+      "returns": "Returns",
+      "promo": "Promotions, coupons and points",
+      "ads": "Ads",
+      "notify": "Notifications",
+      "i18n": "Languages",
+      "search": "Search and recommendations",
+      "ai": "AI features and budget",
+      "trust": "Trust and safety",
+      "fraud": "Fraud rules",
+      "seller": "Sellers, fees and payouts",
+      "security": "Security",
+      "ops": "Maintenance and kill switches",
+      "app": "App versions",
+      "integrations": "Integrations",
+      "data": "Data, privacy and observability"
+    },
+    "index": {
+      "nav": "Setting categories"
+    },
+    "screen": {
+      "hint": "Changes are checked, reviewed as a diff, then saved together or scheduled.",
+      "history": "Version history"
+    },
+    "notice": {
+      "saved": "Saved {applied} setting(s). {queued} change request(s) waiting for the cooldown.",
+      "scheduled": "Scheduled {count} change(s).",
+      "rolledBack": "{key} rolled back to version {version} as a new version."
+    },
+    "theme": {
+      "title": "Theme preview",
+      "hint": "Preview uses the candidate colours only. Save is blocked if any text pair fails WCAG AA.",
+      "sampleHeading": "Your store heading",
+      "sampleBody": "Body text on the page background.",
+      "sampleBanner": "Promotion banner",
+      "sampleButton": "Shop now",
+      "contrastLabel": "Contrast checks",
+      "invalidColour": "Colour must be #RRGGBB",
+      "blocked": "A colour pair fails the contrast check. Fix it before saving.",
+      "pair": {
+        "primaryOnWhite": "Primary on white",
+        "inkOnAction": "Ink on action",
+        "whiteOnPrimary": "White on primary"
+      }
     }
   },
   "dash.ordersToday": "Orders today",
@@ -1979,5 +2029,25 @@
   "console.security.stepUpRequired": "Confirm with a fresh sign-in to save this change.",
   "console.security.forbidden": "Your role cannot change this setting.",
   "console.security.lockoutGuard": "This would lock you out of the console. Keep your current IP or enroll TOTP first.",
-  "console.security.allowlistInvalid": "One or more IP ranges are not valid CIDR."
+  "console.security.allowlistInvalid": "One or more IP ranges are not valid CIDR.",
+  "dash": {
+    "widgetsTitle": "Widgets",
+    "customize": "Customize",
+    "save": "Save layout",
+    "cancel": "Cancel",
+    "open": "Open",
+    "moveUp": "Move up",
+    "moveDown": "Move down"
+  },
+  "health": {
+    "title": "System health",
+    "hint": "Each check shows its status and the setting that controls it.",
+    "status": {
+      "OK": "OK",
+      "FAILED": "Failed",
+      "UNMEASURED": "Not measured"
+    },
+    "control": "Open setting",
+    "infra": "Managed by infrastructure"
+  }
 }

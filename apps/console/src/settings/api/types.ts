@@ -1,5 +1,3 @@
-import type { ChangeRequest } from "../../api/types";
-
 // Wire shapes for the s1 settings endpoints (control-center-spec.md 1.3-1.7). camelCase, matching the console contracts.
 export type ChangeSet = Readonly<Record<string, unknown>>; // null value = reset to env seed or default
 
@@ -14,7 +12,7 @@ export interface DiffEntry {
 
 export interface SaveResult {
   applied: string[];
-  changeRequests: ChangeRequest[];
+  changeRequests: { id: string | null; key: string }[];
 }
 
 export interface HistoryEntry {
@@ -36,7 +34,7 @@ export interface ScheduleEntry {
   key: string;
   value: unknown;
   applyAt: string;
-  createdBy: string;
   status: ScheduleStatus;
   appliedAt: string | null;
+  failureReason: string | null;
 }

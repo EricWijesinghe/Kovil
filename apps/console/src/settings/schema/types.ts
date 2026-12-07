@@ -27,6 +27,8 @@ export interface SettingSpec {
   applies: ApplyMode;
   readOnly?: boolean;
   requires?: string;
+  pattern?: string | null;
+  tightenOnly?: boolean;
   widget?: WidgetKind;
 }
 

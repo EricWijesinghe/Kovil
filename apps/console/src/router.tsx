@@ -15,7 +15,8 @@ import { SellersScreen } from "./screens/Sellers";
 import { OrdersScreen } from "./screens/Orders";
 import { UsersScreen } from "./screens/Users";
 import { AuditScreen } from "./screens/Audit";
-import { SettingsScreen } from "./screens/Settings";
+import { SettingsCategoryScreen, SettingsScreen } from "./screens/Settings";
+import { HealthScreen } from "./screens/Health";
 import { PayoutsScreen } from "./screens/Payouts";
 import { ReviewReportsScreen } from "./screens/ReviewReports";
 import { SellerApplicationsScreen } from "./screens/SellerApplications";
@@ -57,6 +58,13 @@ const rootRoute = createRootRoute({ component: Root });
 const route = <P extends string>(path: P, component: () => ReactElement) =>
   createRoute({ getParentRoute: () => rootRoute, path, component });
 
+/** Search params carry `?key=` deep links from the health page and the Ctrl+K palette. */
+const keySearch = (search: Record<string, unknown>): { key?: string } =>
+  typeof search.key === "string" ? { key: search.key } : {};
+
+const settingsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/settings", component: SettingsScreen, validateSearch: keySearch });
+const settingsCategoryRoute = createRoute({ getParentRoute: () => rootRoute, path: "/settings/$group", component: SettingsCategoryScreen, validateSearch: keySearch });
+
 const routeTree = rootRoute.addChildren([
   route("/", DashboardScreen),
   route("/review", ReviewQueueScreen),
@@ -84,7 +92,9 @@ const routeTree = rootRoute.addChildren([
   route("/trust", TrustQueueScreen),
   route("/media/moderation", MediaModerationScreen),
   route("/user-lookup", UserLookupScreen),
-  route("/settings", SettingsScreen),
+  route("/health", HealthScreen),
+  settingsRoute,
+  settingsCategoryRoute,
 ]);
 
 export const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, retry: 1 } } });
