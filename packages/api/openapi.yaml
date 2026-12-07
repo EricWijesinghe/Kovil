@@ -2689,6 +2689,46 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /v1/orders/{orderId}/returns/quote:
+    parameters:
+    - name: orderId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    get:
+      operationId: quoteMyOrderReturn
+      summary: Exact refund breakdown for returning lines of one of my orders (ADR-MRP-1 rev.1)
+      tags:
+      - returns
+      x-permission: return:read
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: lines
+        in: query
+        required: true
+        description: Comma-separated lineId:qty pairs
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Breakdown. The refund equals what completion of the same return refunds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReturnQuoteView'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
   /v1/returns/{id}:
     get:
       operationId: getMyReturn
@@ -8444,6 +8484,99 @@ components:
       - OUT_FOR_DELIVERY
       - DELIVERED
       - EXCEPTION
+    ReturnQuoteView:
+      type: object
+      required:
+      - orderId
+      - lines
+      - grossKrw
+      - coupons
+      - couponRecoveryKrw
+      - points
+      - shippingKrw
+      - refundKrw
+      properties:
+        orderId:
+          type: string
+          format: uuid
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReturnQuoteLine'
+        grossKrw:
+          type: integer
+          format: int64
+          description: Unit price times returned qty, summed over the requested lines
+        coupons:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReturnQuoteCoupon'
+        couponRecoveryKrw:
+          type: integer
+          format: int64
+          description: Coupon discount the buyer no longer keeps for these lines (ADR-MRP-1 rev.1)
+        points:
+          $ref: '#/components/schemas/ReturnQuotePoints'
+        shippingKrw:
+          type: integer
+          format: int64
+          description: Shipping is 0 until its rules land
+        refundKrw:
+          type: integer
+          format: int64
+          description: Cash refunded to the buyer for this return
+    ReturnQuoteLine:
+      type: object
+      required:
+      - orderLineId
+      - qty
+      - unitPriceKrw
+      - grossKrw
+      properties:
+        orderLineId:
+          type: string
+          format: uuid
+        qty:
+          type: integer
+        unitPriceKrw:
+          type: integer
+          format: int64
+        grossKrw:
+          type: integer
+          format: int64
+    ReturnQuoteCoupon:
+      type: object
+      required:
+      - couponId
+      - funding
+      - recoveredKrw
+      - withdrawn
+      properties:
+        couponId:
+          type: string
+        funding:
+          type: string
+          enum:
+          - PLATFORM
+          - SELLER
+        recoveredKrw:
+          type: integer
+          format: int64
+        withdrawn:
+          type: boolean
+          description: True when the discount no longer applies at all
+    ReturnQuotePoints:
+      type: object
+      required:
+      - earnClawbackKrw
+      - spendRestoreKrw
+      properties:
+        earnClawbackKrw:
+          type: integer
+          format: int64
+        spendRestoreKrw:
+          type: integer
+          format: int64
     ReturnRequestCreate:
       type: object
       required:
