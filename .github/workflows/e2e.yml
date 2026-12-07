@@ -96,8 +96,9 @@ jobs:
       - id: build-web
         if: steps.deps.outcome == 'success'
         continue-on-error: true
+        # No API base: prerender must not fetch a mock that is not running. Pages render empty states.
         # Well-known files need Apple/Android ids; the visual build only needs to compile.
-        env: { NEXT_PUBLIC_API_BASE_URL: "${{ env.API_BASE }}", KOVIL_WELL_KNOWN_SKIP: "1" }
+        env: { KOVIL_WELL_KNOWN_SKIP: "1" }
         run: pnpm --filter @kovil/web build
       - id: browsers
         if: steps.build-console.outcome == 'success' && steps.build-web.outcome == 'success'
