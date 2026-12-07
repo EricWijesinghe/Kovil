@@ -3,6 +3,7 @@ import type { CampaignView, CreativeSummary, VariantResult } from "../api/ads";
 import type { BodyBlock, PageItem } from "../api/cms";
 import type { FeatureFlag } from "../api/flags";
 import type { CouponView } from "../api/promo";
+import type { ReviewView } from "../api/fraud";
 import type { FunnelReport } from "../api/analytics";
 import type { ReturnView } from "../api/returns";
 import type { ReportView, SellerApplication, SellerKycDetail } from "../api/ops";
@@ -50,6 +51,14 @@ export const REVIEW_DETAIL: ReviewDetail = {
   sourceLocale: "en",
   categorySuggestion: null,
 };
+
+// Fraud review queue returns a bare array (ReviewView[]); timestamps are relative so the list reads as live.
+const FRAUD_NOW = Date.now();
+export const FRAUD_REVIEWS: ReviewView[] = [
+  { id: "fr-1", assessmentId: "fa-1", orderId: "KV-251208-8210", riskScore: 72, action: "REVIEW", status: "OPEN", createdAt: new Date(FRAUD_NOW - 3_600_000).toISOString(), decidedAt: null },
+  { id: "fr-2", assessmentId: "fa-2", orderId: "KV-251208-8204", riskScore: 88, action: "BLOCK", status: "OPEN", createdAt: new Date(FRAUD_NOW - 7_200_000).toISOString(), decidedAt: null },
+  { id: "fr-3", assessmentId: "fa-3", orderId: "KV-251207-8197", riskScore: 41, action: "REVIEW", status: "APPROVED", createdAt: new Date(FRAUD_NOW - 86_400_000).toISOString(), decidedAt: new Date(FRAUD_NOW - 80_000_000).toISOString() },
+];
 
 export const SELLERS: SellerItem[] = [
   { id: "s-12", shopName: "Sarang Studio", kyc: "L2_APPROVED", createdAt: at(1, "10:00") },

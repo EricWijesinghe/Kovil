@@ -17,8 +17,8 @@ permissions:
 # Per-run group: a single shared slot kept only one pending run and silently cancelled the rest.
 # Publishing is serialized by retrying against the latest clips branch instead.
 concurrency:
-  group: clips-${{ github.run_id }}
-  cancel-in-progress: false
+  group: clips-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   record:
