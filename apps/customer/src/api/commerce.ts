@@ -1,0 +1,58 @@
+import { apiRequest } from "./client";
+import type {
+  Cart, CheckoutOrder, Consent, CursorPage, NotificationPreferences, NotifyChannels, Order, OrderSummary,
+  PaymentConfirmResult, SellerOrder, SellerOrderStatus, Shipment,
+} from "./commerceTypes";
+
+/** Client-generated Idempotency-Key for money and order POSTs (stored >= 15 days server-side). */
+export const newIdempotencyKey = (): string => globalThis.crypto.randomUUID();
+
+const auth = (token: string | undefined) => ({ token });
+
+export const getCart = (token: string, locale?: string) => apiRequest<Cart>("/v1/cart", { token, locale });
+
+/** PUT is idempotent, so no Idempotency-Key. Returns the server cart after the change. */
+export const setCartQty = (token: string, skuId: string, qty: number) =>
+  apiRequest<Cart>(`/v1/cart/items/${encodeURIComponent(skuId)}`, { method: "PUT", token, body: { qty } });
+
+export const removeCartItem = (token: string, skuId: string) =>
+  apiRequest<Cart>(`/v1/cart/items/${encodeURIComponent(skuId)}`, { method: "DELETE", token });
+
+export const createCheckout = (token: string, addressId: string, idempotencyKey: string) =>
+  apiRequest<CheckoutOrder>("/v1/orders", { method: "POST", token, body: { addressId }, idempotencyKey });
+
+export const listMyOrders = (token: string, cursor?: string) =>
+  apiRequest<CursorPage<OrderSummary>>(`/v1/orders?limit=20${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`, auth(token));
+
+export const getMyOrder = (token: string, id: string) => apiRequest<Order>(`/v1/orders/${encodeURIComponent(id)}`, auth(token));
+
+export const cancelMyOrder = (token: string, id: string, reasonCode: string) =>
+  apiRequest<Order>(`/v1/orders/${encodeURIComponent(id)}/cancel`, {
+    method: "POST", token, body: { reasonCode }, idempotencyKey: newIdempotencyKey(),
+  });
+
+/** Called from the Toss success redirect. The server re-checks the amount against the order before approval. */
+export const confirmPayment = (token: string, input: { paymentKey: string; orderId: string; amount: number }) =>
+  apiRequest<PaymentConfirmResult>("/v1/payments/confirm", { method: "POST", token, body: input, idempotencyKey: newIdempotencyKey() });
+
+export const listMySellerOrders = (token: string, status?: SellerOrderStatus) =>
+  apiRequest<CursorPage<SellerOrder>>(`/v1/seller/orders?limit=20${status ? `&status=${status}` : ""}`, auth(token));
+
+export const markSellerOrderPreparing = (token: string, id: string) =>
+  apiRequest<SellerOrder>(`/v1/seller/orders/${encodeURIComponent(id)}/preparing`, { method: "POST", token });
+
+export const markSellerOrderShipped = (token: string, id: string, shipment: Pick<Shipment, "carrierCode" | "trackingNo">) =>
+  apiRequest<SellerOrder>(`/v1/seller/orders/${encodeURIComponent(id)}/shipment`, { method: "POST", token, body: shipment });
+
+export const getNotificationPreferences = (token: string) =>
+  apiRequest<NotificationPreferences>("/v1/me/notification-preferences", auth(token));
+
+export const updateNotificationPreferences = (
+  token: string,
+  patch: { serviceChannels?: NotifyChannels; marketingChannels?: NotifyChannels },
+) => apiRequest<NotificationPreferences>("/v1/me/notification-preferences", { method: "PATCH", token, body: patch });
+
+export const listMyConsents = (token: string) => apiRequest<{ items: Consent[] }>("/v1/me/consents", auth(token));
+
+export const setMarketingConsent = (token: string, granted: boolean, version: string) =>
+  apiRequest<Consent>("/v1/me/consents/marketing", { method: "PUT", token, body: { granted, version } });

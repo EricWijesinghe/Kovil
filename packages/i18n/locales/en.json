@@ -418,5 +418,54 @@
       "stockInvalid": "Stock cannot be negative.",
       "saveFailed": "Could not save. Try again."
     }
+  },
+  "order": {
+    "checkout": "Checkout",
+    "address": "Delivery address",
+    "addressPlaceholder": "Address book picker arrives with the address feature. Checkout stays closed until an address is selected.",
+    "selectAddress": "Select address (coming soon)",
+    "paying": "Opening payment…",
+    "payNow": "Pay now",
+    "checkoutError": "Checkout could not start. Check your cart and try again.",
+    "nativePaymentPending": "In-app payment is not available yet. Please pay from the web for now.",
+    "confirming": "Confirming your payment…",
+    "paymentFailed": "Payment did not complete",
+    "paymentFailedHint": "No charge was made. You can try again from your cart.",
+    "backToCart": "Back to cart",
+    "errorGeneric": "Something went wrong. Please try again.",
+    "list": "My orders",
+    "empty": "No orders yet.",
+    "openDetail": "Open order {orderNo}",
+    "status": {
+      "CREATED": "Awaiting payment",
+      "PAID": "Paid",
+      "PARTIAL": "Partly shipped",
+      "CANCELLED": "Cancelled",
+      "FAILED": "Payment failed"
+    },
+    "sellerStatus": {
+      "PENDING": "Pending",
+      "PAID": "Paid",
+      "PREPARING": "Preparing",
+      "SHIPPED": "Shipped",
+      "DELIVERED": "Delivered",
+      "CONFIRMED": "Confirmed",
+      "RETURNED": "Returned",
+      "SETTLED": "Settled",
+      "CANCELLED": "Cancelled"
+    },
+    "total": "Total",
+    "cancel": "Cancel order",
+    "tracking": "{carrier} · {trackingNo}",
+    "notShipped": "Not shipped yet",
+    "sellerOrders": "Orders to ship",
+    "sellerEmpty": "No orders to fulfil right now.",
+    "markPreparing": "Mark preparing",
+    "markShipped": "Mark shipped",
+    "carrier": "Carrier code (e.g. cj_logistics)",
+    "trackingNo": "Tracking number",
+    "errorCarrier": "Use 2–32 lowercase letters, digits or underscores.",
+    "errorTracking": "Use 4–40 letters, digits or hyphens.",
+    "sellerCount": "{count} seller(s)"
   }
 }

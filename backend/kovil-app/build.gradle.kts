@@ -17,6 +17,8 @@ dependencies {
     implementation(libs.bouncycastle.bcprov)
     implementation(libs.caffeine)
     implementation(libs.bucket4j.core)
+    implementation(platform(libs.aws.sdk.bom))
+    implementation(libs.aws.sdk.sesv2)
     runtimeOnly(libs.postgresql)
 
     testImplementation(project(":kovil-testing"))

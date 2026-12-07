@@ -1,0 +1,204 @@
+package com.kovil.review.internal;
+
+import com.kovil.review.api.ReviewDtos.ReviewRequest;
+import com.kovil.review.api.ReviewDtos.ReviewStatus;
+import com.kovil.review.api.ReviewDtos.ReviewView;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Repository;
+
+/** JdbcClient access to review rows and their photos. Every query is parameterized. */
+@Repository
+class ReviewRepository {
+
+  private final JdbcClient jdbc;
+
+  ReviewRepository(JdbcClient jdbc) {
+    this.jdbc = jdbc;
+  }
+
+  Optional<ReviewRow> findById(long id) {
+    return one("r.id = :id", "id", id, "");
+  }
+
+  Optional<ReviewRow> findByPublicId(UUID publicId) {
+    return one("r.public_id = :pid", "pid", publicId, "");
+  }
+
+  Optional<ReviewRow> lockById(long id) {
+    return one("r.id = :id", "id", id, " FOR UPDATE OF r");
+  }
+
+  /** Row lock on the review only (FOR UPDATE OF r); serializes counters and status changes. */
+  Optional<ReviewRow> lockByPublicId(UUID publicId) {
+    return one("r.public_id = :pid", "pid", publicId, " FOR UPDATE OF r");
+  }
+
+  /** Owner-scoped lock: another user's id yields empty, which callers map to 404. */
+  Optional<ReviewRow> lockOwned(UUID publicId, long userId) {
+    return jdbc.sql(
+            "SELECT "
+                + ReviewRow.COLUMNS
+                + ReviewRow.FROM
+                + " WHERE r.public_id = :pid AND r.user_id = :uid FOR UPDATE OF r")
+        .param("pid", publicId)
+        .param("uid", userId)
+        .query(ReviewRow::map)
+        .optional();
+  }
+
+  Optional<Long> insert(UUID publicId, long productId, long userId, UUID orderId, ReviewRequest r) {
+    return jdbc.sql(
+            """
+            INSERT INTO review (public_id, product_id, user_id, order_id, rating, fit,
+                                height_cm, weight_kg, body_opt_in, title, body)
+            VALUES (:pid, :product, :uid, :order, :rating, :fit, :height, :weight, :optIn,
+                    :title, :body)
+            ON CONFLICT (product_id, user_id) DO NOTHING
+            RETURNING id\
+            """)
+        .param("pid", publicId)
+        .param("product", productId)
+        .param("uid", userId)
+        .param("order", orderId)
+        .param("rating", r.rating())
+        .param("fit", r.fit() == null ? null : r.fit().name())
+        .param("height", r.heightCm())
+        .param("weight", r.weightKg())
+        .param("optIn", r.bodyOptIn())
+        .param("title", r.title())
+        .param("body", r.body() == null ? "" : r.body())
+        .query(Long.class)
+        .optional();
+  }
+
+  void updateContent(long id, ReviewRequest r) {
+    jdbc.sql(
+            """
+            UPDATE review SET rating = :rating, fit = :fit, height_cm = :height,
+                   weight_kg = :weight, body_opt_in = :optIn, title = :title, body = :body,
+                   updated_at = now()
+             WHERE id = :id\
+            """)
+        .param("id", id)
+        .param("rating", r.rating())
+        .param("fit", r.fit() == null ? null : r.fit().name())
+        .param("height", r.heightCm())
+        .param("weight", r.weightKg())
+        .param("optIn", r.bodyOptIn())
+        .param("title", r.title())
+        .param("body", r.body() == null ? "" : r.body())
+        .update();
+  }
+
+  void updateStatus(long id, ReviewStatus status, String moderationNote) {
+    jdbc.sql(
+            "UPDATE review SET status = :status, moderation_note = :note, updated_at = now()"
+                + " WHERE id = :id")
+        .param("id", id)
+        .param("status", status.name())
+        .param("note", moderationNote)
+        .update();
+  }
+
+  void setSellerReply(long id, String body) {
+    jdbc.sql(
+            "UPDATE review SET seller_reply = :body, seller_reply_at = now(), updated_at = now()"
+                + " WHERE id = :id")
+        .param("id", id)
+        .param("body", body)
+        .update();
+  }
+
+  void adjustHelpful(long id, int delta) {
+    jdbc.sql("UPDATE review SET helpful_count = helpful_count + :delta WHERE id = :id")
+        .param("id", id)
+        .param("delta", delta)
+        .update();
+  }
+
+  void delete(long id) {
+    jdbc.sql("DELETE FROM review WHERE id = :id").param("id", id).update();
+  }
+
+  /** Keyset page of PUBLISHED reviews for one product, newest first. */
+  List<ReviewRow> listPublished(long productId, long afterId, int limit) {
+    return jdbc.sql(
+            "SELECT "
+                + ReviewRow.COLUMNS
+                + ReviewRow.FROM
+                + " WHERE p.id = :product AND r.status = 'PUBLISHED' AND r.id < :after"
+                + " ORDER BY r.id DESC LIMIT :limit")
+        .param("product", productId)
+        .param("after", afterId)
+        .param("limit", limit)
+        .query(ReviewRow::map)
+        .list();
+  }
+
+  /** Keyset page of the caller's own reviews, any status, newest first. */
+  List<ReviewRow> listByUser(long userId, long afterId, int limit) {
+    return jdbc.sql(
+            "SELECT "
+                + ReviewRow.COLUMNS
+                + ReviewRow.FROM
+                + " WHERE r.user_id = :uid AND r.id < :after ORDER BY r.id DESC LIMIT :limit")
+        .param("uid", userId)
+        .param("after", afterId)
+        .param("limit", limit)
+        .query(ReviewRow::map)
+        .list();
+  }
+
+  void replaceMedia(long reviewId, List<String> keys) {
+    jdbc.sql("DELETE FROM review_media WHERE review_id = :id").param("id", reviewId).update();
+    for (int i = 0; i < keys.size(); i++) {
+      jdbc.sql(
+              "INSERT INTO review_media (review_id, position, storage_key)"
+                  + " VALUES (:id, :pos, :key)")
+          .param("id", reviewId)
+          .param("pos", i)
+          .param("key", keys.get(i))
+          .update();
+    }
+  }
+
+  List<ReviewView> views(List<ReviewRow> rows) {
+    Map<Long, List<String>> media = mediaFor(rows.stream().map(ReviewRow::id).toList());
+    return rows.stream().map(r -> r.toView(media.getOrDefault(r.id(), List.of()))).toList();
+  }
+
+  ReviewView view(ReviewRow row) {
+    return views(List.of(row)).get(0);
+  }
+
+  private Map<Long, List<String>> mediaFor(List<Long> reviewIds) {
+    if (reviewIds.isEmpty()) {
+      return Map.of();
+    }
+    return jdbc
+        .sql(
+            "SELECT review_id, storage_key FROM review_media"
+                + " WHERE review_id IN (:ids) ORDER BY review_id, position")
+        .param("ids", reviewIds)
+        .query((rs, n) -> new MediaRow(rs.getLong("review_id"), rs.getString("storage_key")))
+        .list()
+        .stream()
+        .collect(
+            Collectors.groupingBy(
+                MediaRow::reviewId, Collectors.mapping(MediaRow::key, Collectors.toList())));
+  }
+
+  private Optional<ReviewRow> one(String where, String param, Object value, String suffix) {
+    return jdbc.sql("SELECT " + ReviewRow.COLUMNS + ReviewRow.FROM + " WHERE " + where + suffix)
+        .param(param, value)
+        .query(ReviewRow::map)
+        .optional();
+  }
+
+  private record MediaRow(long reviewId, String key) {}
+}

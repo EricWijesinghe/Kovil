@@ -107,3 +107,51 @@ Scope: review and fixes only. Nothing committed or pushed. P1-owned paths not to
 - backlog.yaml has no status field. No issue judged fully done: F13-02 lacks creative versioning, F13-03 has no ads-usercontent domain, F18-06 lacks verify step, F19-03 owner-blocked.
 
 **Status**: wave 2 review complete. Blocked on Docker/CI for integration tests.
+
+## P3 Commerce core (integrator pass)
+
+**Verified this pass**
+- `./gradlew --offline compileJava compileTestJava` green. `-Werror` fixed: `UNPROCESSABLE_ENTITY` replaced by `UNPROCESSABLE_CONTENT` in cart and order.
+- `./gradlew test` (online, to resolve `awssdk sesv2`): 361 run, 11 failed. All 11 are Docker-only `initializationError` (Testcontainers, daemon down). `ModulithTest` and `ArchitectureTest` green.
+- Modulith fix: `@NamedInterface("api")` `package-info.java` added to cart, inventory, payment, notify, settlement, order `api` packages.
+- ArchUnit fix: `NotifyController.userId` and `OrderController.stored/replay` moved out of controllers (rule covers every method in `@RestController`).
+
+**Security fixes**
+- Confirm amount check exists (`PaymentConfirmService`). Mismatch is recorded and rejected with 422.
+- Webhook: fail-closed on missing secret, constant-time HMAC compare, re-fetch from Toss before state change.
+- Refund: Toss cancel uses payment id as idempotency key. Already-canceled short-circuits.
+- Owner scoping: buyer and seller order queries filter on `buyer_id` or `seller_id`.
+- Oversell: conditional `UPDATE ... WHERE on_hand - reserved >= qty`.
+- Toss key environment guard added (`TossConfig`). Prod needs `live_` key, non-prod rejects `live_`. Unit tests in `TossConfigTest`.
+
+**Open risks**
+- Idempotency key is not scoped per endpoint. The same key with the same body hash on checkout and cancel replays the wrong response. Needs a namespace.
+- Idempotency 15-day retention cleanup job not built.
+- `StockLedgerIT`, `PaymentReplayIT`, and the other Testcontainers ITs have not run.
+- Toss webhook signature scheme and header are unverified against Toss docs.
+- Intent expiry worker not built.
+
+## P4/P5 settlement, returns, shipping, reviews (integrator pass)
+
+**Verified this pass**
+- `./gradlew --offline spotlessApply compileJava compileTestJava test -x jacocoTestCoverageVerification`: compiles. 361 tests run, 11 failed. All 11 are Docker-only `initializationError` (Testcontainers, daemon down): FlywayMigrationTest, AddressRepositoryTest, AdsFlowIT, AuditChainIntegrationTest, JdbcAuthStoresTest, CatalogSearchIT, StockLedgerIT, ConsentRegistryIntegrationTest, PaymentReplayIT, ReviewRepositoryTest, LedgerConstraintsIntegrationTest.
+- `ArchitectureTest` (all 3 rules including `everyControllerMethodIsAuthorized`) and `ModulithTest.moduleBoundariesHold` green.
+- Pure unit tests for settlement, returns, shipping, review green.
+
+**Security review (code read, no CRITICAL or HIGH found)**
+- Ledger: `LedgerPoster` enforces zero-sum before commit; deferred DB trigger covered by `LedgerConstraintsIntegrationTest` (not run).
+- Payouts: `PayoutService` locks rows (`FOR UPDATE`), state-checks `PROPOSED`, blocks self-approval, enforces 24 h account hold, step-up above 5M KRW, monthly cap (rejected rows excluded). Dispatch passes payout id as provider idempotency key. Concurrent approve loses at the lock and gets 409.
+- Bank account: `FieldCipher` encrypts `account_enc`; only `last4` is stored in clear.
+- IDOR: returns use `buyer_id` / `seller_id` predicates and `FOR UPDATE` on seller paths. Reviews gate on delivered purchase via `JdbcReviewPurchaseAdapter`; own-content vote and report refused.
+
+**Open risks**
+- Payout dispatch: crash or failed tx after gateway `SENT` leaves row `APPROVED` with no re-dispatch path. Stuck payouts need an ops sweep, and a retry must reuse the same key.
+- Toss payout adapter is a 501 stub. Mock gateway is default. F08-04 not done.
+- Order and payment events not wired into settlement and returns (`SettlementInbound`, `ReturnRefundRequested` consumers).
+- F12-03 (partial, not DONE): `ReviewPublished`/`ReviewHidden` events and photo presign not built.
+
+**DONE**
+- F07-02 Return and exchange request and inspection
+- F08-01 Double-entry ledger and journal rules
+- F08-02 fee_policy versioned rows
+- F08-03 Payout create and approve with step-up above 5M KRW

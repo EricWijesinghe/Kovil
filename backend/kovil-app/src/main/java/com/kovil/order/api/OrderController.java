@@ -1,0 +1,104 @@
+package com.kovil.order.api;
+
+import com.kovil.order.api.OrderDtos.CheckoutRequest;
+import com.kovil.order.api.OrderDtos.Order;
+import com.kovil.order.api.OrderDtos.OrderCancelRequest;
+import com.kovil.order.api.OrderDtos.OrderSummary;
+import com.kovil.order.internal.CheckoutService;
+import com.kovil.order.internal.OrderService;
+import com.kovil.shared.idempotency.IdempotencyOutcome;
+import com.kovil.shared.idempotency.IdempotencyService;
+import com.kovil.shared.idempotency.IdempotentReplies;
+import com.kovil.shared.security.Actor;
+import com.kovil.shared.web.CursorPage;
+import java.util.UUID;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import tools.jackson.databind.ObjectMapper;
+
+/** Buyer checkout, order reads and cancel. POST money endpoints require Idempotency-Key. */
+@RestController
+@RequestMapping("/v1/orders")
+public class OrderController {
+
+  private static final String PLACE = "hasAuthority('" + OrderPermissions.ORDER_PLACE + "')";
+
+  private final CheckoutService checkout;
+  private final OrderService orders;
+  private final IdempotencyService idempotency;
+  private final ObjectMapper json;
+
+  public OrderController(
+      CheckoutService checkout,
+      OrderService orders,
+      IdempotencyService idempotency,
+      ObjectMapper json) {
+    this.checkout = checkout;
+    this.orders = orders;
+    this.idempotency = idempotency;
+    this.json = json;
+  }
+
+  @PostMapping
+  @PreAuthorize(PLACE)
+  public ResponseEntity<String> checkout(
+      Authentication authentication,
+      @RequestHeader("Idempotency-Key") String key,
+      @RequestBody CheckoutRequest request) {
+    long buyer = Actor.from(authentication).userId();
+    String body = String.valueOf(request.addressId());
+    IdempotencyOutcome outcome =
+        idempotency.run(
+            buyer,
+            key,
+            body,
+            () ->
+                IdempotentReplies.stored(
+                    json, HttpStatus.CREATED, checkout.create(buyer, request.addressId())));
+    return IdempotentReplies.replay(outcome.response());
+  }
+
+  @GetMapping
+  @PreAuthorize(PLACE)
+  public CursorPage<OrderSummary> list(
+      Authentication authentication,
+      @RequestParam(required = false) String cursor,
+      @RequestParam(required = false) Integer limit) {
+    return orders.list(Actor.from(authentication).userId(), cursor, limit);
+  }
+
+  @GetMapping("/{id}")
+  @PreAuthorize(PLACE)
+  public Order get(Authentication authentication, @PathVariable UUID id) {
+    return orders.get(Actor.from(authentication).userId(), id);
+  }
+
+  @PostMapping("/{id}/cancel")
+  @PreAuthorize(PLACE)
+  public ResponseEntity<String> cancel(
+      Authentication authentication,
+      @PathVariable UUID id,
+      @RequestHeader("Idempotency-Key") String key,
+      @RequestBody(required = false) OrderCancelRequest request) {
+    long buyer = Actor.from(authentication).userId();
+    String reason = request == null ? null : request.reasonCode();
+    String body = id + "|" + reason;
+    IdempotencyOutcome outcome =
+        idempotency.run(
+            buyer,
+            key,
+            body,
+            () -> IdempotentReplies.stored(json, HttpStatus.OK, orders.cancel(buyer, id, reason)));
+    return IdempotentReplies.replay(outcome.response());
+  }
+}

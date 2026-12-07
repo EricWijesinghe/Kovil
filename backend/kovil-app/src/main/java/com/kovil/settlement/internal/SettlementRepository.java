@@ -1,0 +1,130 @@
+package com.kovil.settlement.internal;
+
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Repository;
+
+/** seller_settlement rows plus a read of the P3 seller_orders lines. */
+@Repository
+class SettlementRepository {
+
+  record SellerOrderLine(UUID sellerOrderId, long sellerId, long subtotalKrw) {}
+
+  record SettlementRow(UUID sellerOrderId, long sellerId, String status, FeeSplit split) {}
+
+  private static final String ROW_COLUMNS =
+      "seller_order_id, seller_id, status, gross_krw, commission_krw, pg_fee_krw, payable_krw";
+
+  private final JdbcClient jdbc;
+
+  SettlementRepository(JdbcClient jdbc) {
+    this.jdbc = jdbc;
+  }
+
+  List<SellerOrderLine> sellerOrders(UUID orderId) {
+    return jdbc.sql(
+            "SELECT id, seller_id, subtotal_krw FROM seller_orders WHERE order_id = :o ORDER BY id")
+        .param("o", orderId)
+        .query(
+            (rs, n) ->
+                new SellerOrderLine(
+                    rs.getObject("id", UUID.class),
+                    rs.getLong("seller_id"),
+                    rs.getLong("subtotal_krw")))
+        .list();
+  }
+
+  void insertPending(
+      UUID sellerOrderId, UUID orderId, long sellerId, FeePolicy policy, FeeSplit s) {
+    jdbc.sql(
+            """
+            INSERT INTO seller_settlement (seller_order_id, order_id, seller_id, fee_policy_id,
+                gross_krw, commission_krw, pg_fee_krw, payable_krw)
+            VALUES (:so, :o, :s, :p, :g, :c, :f, :pay)
+            ON CONFLICT (seller_order_id) DO NOTHING""")
+        .param("so", sellerOrderId)
+        .param("o", orderId)
+        .param("s", sellerId)
+        .param("p", policy.id())
+        .param("g", s.grossKrw())
+        .param("c", s.commissionKrw())
+        .param("f", s.pgFeeKrw())
+        .param("pay", s.payableKrw())
+        .update();
+  }
+
+  Optional<SettlementRow> lockRow(UUID sellerOrderId) {
+    return jdbc.sql(
+            "SELECT "
+                + ROW_COLUMNS
+                + " FROM seller_settlement WHERE seller_order_id = :id"
+                + " FOR UPDATE")
+        .param("id", sellerOrderId)
+        .query(SettlementRepository::mapRow)
+        .optional();
+  }
+
+  void markReleased(UUID sellerOrderId, Instant at) {
+    jdbc.sql(
+            "UPDATE seller_settlement SET status = 'RELEASED', released_at = :at"
+                + " WHERE seller_order_id = :id")
+        .param("at", Timestamp.from(at))
+        .param("id", sellerOrderId)
+        .update();
+  }
+
+  void markReversed(UUID sellerOrderId) {
+    jdbc.sql("UPDATE seller_settlement SET status = 'REVERSED' WHERE seller_order_id = :id")
+        .param("id", sellerOrderId)
+        .update();
+  }
+
+  /** Delivery seen: payable becomes due D+N after delivery (ADR-032). */
+  void scheduleRelease(UUID sellerOrderId, Instant releaseAt) {
+    jdbc.sql(
+            "UPDATE seller_settlement SET release_at = :r"
+                + " WHERE seller_order_id = :id AND status = 'PENDING'")
+        .param("r", Timestamp.from(releaseAt))
+        .param("id", sellerOrderId)
+        .update();
+  }
+
+  List<UUID> dueIds(Instant now, int limit) {
+    return jdbc.sql(
+            """
+            SELECT seller_order_id FROM seller_settlement
+             WHERE status = 'PENDING' AND release_at <= :now
+             ORDER BY release_at LIMIT :lim""")
+        .param("now", Timestamp.from(now))
+        .param("lim", limit)
+        .query(UUID.class)
+        .list();
+  }
+
+  long pendingPayableKrw(long sellerId) {
+    return jdbc.sql(
+            "SELECT COALESCE(SUM(payable_krw), 0) FROM seller_settlement"
+                + " WHERE seller_id = :s AND status = 'PENDING'")
+        .param("s", sellerId)
+        .query(Long.class)
+        .single();
+  }
+
+  private static SettlementRow mapRow(java.sql.ResultSet rs, int n) throws java.sql.SQLException {
+    FeeSplit split =
+        new FeeSplit(
+            rs.getLong("gross_krw"),
+            rs.getLong("commission_krw"),
+            rs.getLong("pg_fee_krw"),
+            rs.getLong("payable_krw"));
+    return new SettlementRow(
+        rs.getObject("seller_order_id", UUID.class),
+        rs.getLong("seller_id"),
+        rs.getString("status"),
+        split);
+  }
+}

@@ -1,10 +1,11 @@
 # Contract source of truth (ADR-004, contract-first). Backend implements this; springdoc output is only a drift check.
 # P1 scope: auth, me, seller onboarding, catalog core, admin (review, sellers, users, RBAC, audit, settings, change requests).
-# Out of P1 (not in this file yet): cart, orders, payments, settlement, ads, content, notifications, feature flags, campaigns, KPIs.
+# P3 added: cart, checkout (POST /v1/orders), payments (confirm, fail redirect), Toss webhook, orders, seller/admin orders, notification prefs and consent.
+# Still out: settlement, ads, content, feature flags, campaigns, KPIs.
 openapi: 3.1.0
 info:
   title: KOVIL API
-  version: 0.2.0
+  version: 0.3.0
   description: |
     P1 core backend contract. Money is integer KRW (`priceKrw`, int64). IDs are UUIDv7 strings.
     Errors are RFC 9457 `application/problem+json` with a stable `code`. Every operation declares `x-permission`
@@ -24,6 +25,12 @@ tags:
   - name: catalog
   - name: admin-auth
   - name: admin
+  - name: cart
+  - name: checkout
+  - name: orders
+  - name: payments
+  - name: notifications
+  - name: webhooks
 paths:
   /v1/health:
     get:
@@ -1299,6 +1306,479 @@ paths:
         default:
           $ref: "#/components/responses/Problem"
 
+  /v1/cart:
+    get:
+      operationId: getCart
+      summary: My cart, grouped per seller with seller identity block
+      x-permission: self (CUSTOMER)
+      tags: [cart]
+      responses:
+        "200":
+          description: Cart
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cart"
+        default:
+          $ref: "#/components/responses/Problem"
+  /v1/cart/items/{skuId}:
+    parameters:
+      - $ref: "#/components/parameters/SkuId"
+    put:
+      operationId: setCartItemQty
+      summary: Add or set quantity of a SKU (idempotent PUT; qty 1-99, remove via DELETE)
+      description: Re-checks stock and price server-side. Lines with insufficient stock are returned with available=false and block checkout.
+      x-permission: self (CUSTOMER)
+      tags: [cart]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CartItemUpdate"
+      responses:
+        "200":
+          description: Updated cart
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cart"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "422":
+          description: SKU not purchasable (code CART_ITEM_UNAVAILABLE) or qty out of range (VALIDATION_FAILED)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+    delete:
+      operationId: removeCartItem
+      summary: Remove a SKU from my cart
+      x-permission: self (CUSTOMER)
+      tags: [cart]
+      responses:
+        "200":
+          description: Updated cart
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cart"
+        "404":
+          $ref: "#/components/responses/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+  /v1/orders:
+    get:
+      operationId: listMyOrders
+      summary: My orders, newest first, cursor paged
+      x-permission: self (CUSTOMER)
+      tags: [orders]
+      parameters:
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: Page of my orders
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderPage"
+        default:
+          $ref: "#/components/responses/Problem"
+    post:
+      operationId: createOrderFromCart
+      summary: Checkout. Create CREATED order from cart, reserve stock (TTL 15 min), return Toss client params
+      description: |
+        ADR-031 step 1. Totals are computed server-side; client amounts are never trusted. Stock reservation
+        expires after 15 min (checkout saga S2, 03 §11.7.1). Replay with the same Idempotency-Key returns the stored response.
+      x-permission: self (CUSTOMER)
+      tags: [checkout]
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKeyRequired"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CheckoutRequest"
+      responses:
+        "201":
+          description: Order created; client calls Toss SDK requestPayment with `toss` params
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutOrder"
+        "409":
+          description: "Stock insufficient (ORDER_STOCK_INSUFFICIENT) or idempotency in flight (IDEMPOTENCY_IN_PROGRESS, Retry-After: 1)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: Cart empty or unavailable lines (CART_EMPTY, CART_ITEM_UNAVAILABLE) or key reused with different body (IDEMPOTENCY_KEY_REUSED)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+  /v1/orders/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      operationId: getMyOrder
+      summary: My order detail with seller-order split, items and shipments
+      x-permission: self (CUSTOMER, own rows only)
+      tags: [orders]
+      responses:
+        "200":
+          description: Order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "404":
+          $ref: "#/components/responses/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+  /v1/orders/{id}/cancel:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    post:
+      operationId: cancelMyOrder
+      summary: Cancel before any seller shipment. Full Toss cancel when PAID (refund saga, full amount only)
+      description: Allowed while no seller_order is SHIPPED or later. Stock released; OrderCancelled emitted via outbox.
+      x-permission: self (CUSTOMER, own rows only)
+      tags: [orders]
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKeyRequired"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderCancelRequest"
+      responses:
+        "200":
+          description: Cancelled order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "409":
+          description: Not cancellable after shipment (ORDER_NOT_CANCELLABLE) or idempotency in flight
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+  /v1/payments/confirm:
+    post:
+      operationId: confirmPayment
+      summary: Confirm Toss payment after buyer approval (ADR-031 step 3)
+      description: |
+        Server compares `amount` with the DB order total before calling Toss confirm (no DB tx open during the call).
+        Mismatch returns PAYMENT_AMOUNT_MISMATCH and never calls Toss. Order must be CREATED with unexpired reservation.
+      x-permission: self (CUSTOMER, own order only)
+      tags: [payments]
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKeyRequired"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentConfirmRequest"
+      responses:
+        "200":
+          description: Order PAID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentConfirmResult"
+        "409":
+          description: Order not payable or expired (ORDER_NOT_PAYABLE)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: Amount mismatch (PAYMENT_AMOUNT_MISMATCH)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "502":
+          description: Toss unavailable or declined (TOSS_UNAVAILABLE / TOSS_PAYMENT_DECLINED)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+  /v1/payments/fail:
+    get:
+      operationId: handleTossFailRedirect
+      summary: Toss failUrl / cancel redirect target (browser GET, no bearer token)
+      description: |
+        Toss redirects the buyer here with orderId, code, message on failure or on buyer cancel (PAY_PROCESS_CANCELED).
+        Query params are untrusted. Server re-fetches the payment by orderId from Toss before any state change
+        (FAILED and stock release only after confirmation). Responds 302 to the app deep link.
+      security: []
+      x-permission: none (public redirect; state-checked)
+      tags: [payments]
+      parameters:
+        - name: orderId
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/OrderIdParam"
+        - name: code
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 64
+        - name: message
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 500
+      responses:
+        "302":
+          description: Redirect to app deep link (Location header)
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri
+        "400":
+          $ref: "#/components/responses/Problem"
+  /v1/webhooks/toss:
+    post:
+      operationId: receiveTossWebhook
+      summary: Toss payment status webhook (unauthenticated; signature-verified)
+      description: |
+        Verify `tosspayments-webhook-signature` against the raw body (UNVERIFIED header name, see docs/P3-allocation.md).
+        Store raw body in webhook_inbox (dedupe), return 200 within 10 s (target 1 s), process async, re-fetch by orderId
+        before any state change. Toss retries up to 7 times (1, 4, 16 ... 4096 min); handler must be idempotent.
+      security: []
+      x-permission: none (signature-verified)
+      tags: [webhooks]
+      parameters:
+        - name: tosspayments-webhook-signature
+          in: header
+          required: true
+          description: UNVERIFIED header name (ADR-004 fallback dedupe key paymentKey+status+timestamp)
+          schema:
+            type: string
+            maxLength: 512
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TossWebhook"
+      responses:
+        "200":
+          description: Accepted (no body)
+        "401":
+          description: Signature invalid (WEBHOOK_SIGNATURE_INVALID); body not processed
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+  /v1/seller/orders:
+    get:
+      operationId: listMySellerOrders
+      summary: My seller orders (seller split of buyer orders), cursor paged
+      x-permission: seller:order:read (own rows only)
+      tags: [seller]
+      parameters:
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/Limit"
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/SellerOrderStatus"
+      responses:
+        "200":
+          description: Page of my seller orders
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerOrderPage"
+        default:
+          $ref: "#/components/responses/Problem"
+  /v1/seller/orders/{id}/preparing:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    post:
+      operationId: markSellerOrderPreparing
+      summary: Mark a PAID seller order as PREPARING
+      x-permission: seller:order:write (own rows only)
+      tags: [seller]
+      responses:
+        "200":
+          description: Updated seller order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerOrder"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          description: Invalid transition (SELLER_ORDER_INVALID_TRANSITION)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+  /v1/seller/orders/{id}/shipment:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    post:
+      operationId: markSellerOrderShipped
+      summary: Mark PAID or PREPARING seller order as SHIPPED with carrier and tracking number
+      description: Emits OrderShipped via outbox (notify consumer).
+      x-permission: seller:order:write (own rows only)
+      tags: [seller]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShipmentRequest"
+      responses:
+        "200":
+          description: Updated seller order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerOrder"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          description: Invalid transition (SELLER_ORDER_INVALID_TRANSITION)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+  /v1/admin/orders:
+    get:
+      operationId: listAdminOrders
+      summary: Console order list (support view; buyer shown as id only, no contact data)
+      x-permission: order:read (STAFF and above)
+      tags: [admin]
+      parameters:
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/Limit"
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/OrderStatus"
+        - name: orderNo
+          in: query
+          required: false
+          description: Exact match on support order number
+          schema:
+            type: string
+            maxLength: 32
+      responses:
+        "200":
+          description: Admin order page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminOrderPage"
+        default:
+          $ref: "#/components/responses/Problem"
+  /v1/me/notification-preferences:
+    get:
+      operationId: getNotificationPreferences
+      summary: My channel preferences, marketing consent state and quiet hours (read-only policy)
+      x-permission: self (CUSTOMER)
+      tags: [notifications]
+      responses:
+        "200":
+          description: Preferences
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationPreferences"
+        default:
+          $ref: "#/components/responses/Problem"
+    patch:
+      operationId: updateNotificationPreferences
+      summary: Change channel toggles. Service channels and marketing channels are separate
+      description: Marketing channels take effect only while marketing consent is granted. SMS for marketing is opt-in only.
+      x-permission: self (CUSTOMER)
+      tags: [notifications]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotificationPreferencesPatch"
+      responses:
+        "200":
+          description: Updated preferences
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationPreferences"
+        "422":
+          $ref: "#/components/responses/Problem"
+        default:
+          $ref: "#/components/responses/Problem"
+  /v1/me/consents:
+    get:
+      operationId: listMyConsents
+      summary: My consent history (TERMS, PRIVACY, MARKETING)
+      x-permission: self (CUSTOMER)
+      tags: [notifications]
+      responses:
+        "200":
+          description: Consents
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConsentList"
+        default:
+          $ref: "#/components/responses/Problem"
+  /v1/me/consents/marketing:
+    put:
+      operationId: setMarketingConsent
+      summary: Grant or withdraw 광고성 정보 수신 동의 (separate from service notices, ADR-034)
+      description: Withdrawal takes effect immediately; ad-type messages stop before the next send.
+      x-permission: self (CUSTOMER)
+      tags: [notifications]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MarketingConsentUpdate"
+      responses:
+        "200":
+          description: Marketing consent record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Consent"
+        default:
+          $ref: "#/components/responses/Problem"
 components:
   securitySchemes:
     bearerAuth:
@@ -2153,6 +2633,442 @@ components:
               type: array
               items:
                 $ref: "#/components/schemas/ChangeRequest"
+    OrderStatus:
+      type: string
+      description: Buyer order status (03 §9.4)
+      enum: [CREATED, PAID, PARTIAL, CANCELLED, FAILED]
+    SellerOrderStatus:
+      type: string
+      description: Seller split status. PREPARING and CANCELLED added in P3 (not in 03 §9.4; see docs/P3-allocation.md)
+      enum: [PENDING, PAID, PREPARING, SHIPPED, DELIVERED, CONFIRMED, RETURNED, SETTLED, CANCELLED]
+    OrderIdParam:
+      type: string
+      description: Toss orderId; equals the order id (UUIDv7, 36 chars) so Toss and API share one identifier
+      pattern: "^[A-Za-z0-9_-]{6,64}$"
+    CartItem:
+      type: object
+      required: [skuId, productId, productTitle, size, color, qty, unitPriceKrw, lineTotalKrw, available, availableStock]
+      properties:
+        skuId:
+          $ref: "#/components/schemas/Id"
+        productId:
+          $ref: "#/components/schemas/Id"
+        productTitle:
+          type: string
+        size:
+          type: string
+        color:
+          type: string
+        qty:
+          type: integer
+          minimum: 1
+          maximum: 99
+        unitPriceKrw:
+          $ref: "#/components/schemas/Money"
+        lineTotalKrw:
+          $ref: "#/components/schemas/Money"
+        available:
+          type: boolean
+          description: False blocks checkout (price, listing or stock problem)
+        availableStock:
+          type: integer
+          minimum: 0
+    CartSeller:
+      type: object
+      description: One seller group in the cart; checkout splits orders per seller
+      required: [sellerId, identity, subtotalKrw, items]
+      properties:
+        sellerId:
+          $ref: "#/components/schemas/Id"
+        identity:
+          $ref: "#/components/schemas/SellerIdentity"
+        subtotalKrw:
+          $ref: "#/components/schemas/Money"
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CartItem"
+    Cart:
+      type: object
+      required: [sellers, itemCount, totalKrw, currency]
+      properties:
+        sellers:
+          type: array
+          items:
+            $ref: "#/components/schemas/CartSeller"
+        itemCount:
+          type: integer
+          minimum: 0
+        totalKrw:
+          $ref: "#/components/schemas/Money"
+        currency:
+          type: string
+          enum: [KRW]
+    CartItemUpdate:
+      type: object
+      required: [qty]
+      additionalProperties: false
+      properties:
+        qty:
+          type: integer
+          minimum: 1
+          maximum: 99
+    CheckoutRequest:
+      type: object
+      required: [addressId]
+      additionalProperties: false
+      properties:
+        addressId:
+          $ref: "#/components/schemas/Id"
+    TossClientParams:
+      type: object
+      description: Passed to Toss SDK requestPayment. clientKey is public; the secret key never leaves the server
+      required: [clientKey, orderId, amount, orderName, successUrl, failUrl, customerKey]
+      properties:
+        clientKey:
+          type: string
+          description: Test (test_ck_) or live (live_ck_) client key, never mixed (ADR-031)
+        orderId:
+          $ref: "#/components/schemas/OrderIdParam"
+        amount:
+          $ref: "#/components/schemas/Money"
+        orderName:
+          type: string
+          maxLength: 100
+        successUrl:
+          type: string
+          format: uri
+        failUrl:
+          type: string
+          format: uri
+        customerKey:
+          type: string
+          maxLength: 300
+          description: Stable per-user key for Toss (UNVERIFIED format; spike in P3)
+    CheckoutOrder:
+      type: object
+      required: [orderId, status, amountKrw, orderName, expiresAt, toss]
+      properties:
+        orderId:
+          $ref: "#/components/schemas/Id"
+        status:
+          type: string
+          enum: [CREATED]
+        amountKrw:
+          $ref: "#/components/schemas/Money"
+        orderName:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+          description: Stock reservation expiry (15 min from creation)
+        toss:
+          $ref: "#/components/schemas/TossClientParams"
+    OrderItem:
+      type: object
+      required: [id, skuId, productTitle, size, color, qty, unitPriceKrw, lineTotalKrw]
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        skuId:
+          $ref: "#/components/schemas/Id"
+        productTitle:
+          type: string
+        size:
+          type: string
+        color:
+          type: string
+        qty:
+          type: integer
+          minimum: 1
+        unitPriceKrw:
+          $ref: "#/components/schemas/Money"
+        lineTotalKrw:
+          $ref: "#/components/schemas/Money"
+    Shipment:
+      type: object
+      required: [carrierCode, trackingNo, shippedAt]
+      properties:
+        carrierCode:
+          type: string
+        trackingNo:
+          type: string
+        shippedAt:
+          type: string
+          format: date-time
+    SellerOrder:
+      type: object
+      required: [id, status, subtotalKrw, items, shipment]
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        status:
+          $ref: "#/components/schemas/SellerOrderStatus"
+        subtotalKrw:
+          $ref: "#/components/schemas/Money"
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderItem"
+        shipment:
+          oneOf:
+            - $ref: "#/components/schemas/Shipment"
+            - type: "null"
+    SellerOrderPage:
+      allOf:
+        - $ref: "#/components/schemas/CursorPageInfo"
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items:
+                $ref: "#/components/schemas/SellerOrder"
+    ShipmentRequest:
+      type: object
+      required: [carrierCode, trackingNo]
+      additionalProperties: false
+      properties:
+        carrierCode:
+          type: string
+          pattern: "^[a-z0-9_]{2,32}$"
+          description: Carrier registry code (registry open item)
+        trackingNo:
+          type: string
+          pattern: "^[A-Za-z0-9-]{4,40}$"
+    Order:
+      type: object
+      required: [id, orderNo, status, itemsKrw, discountKrw, shippingKrw, totalKrw, createdAt, sellers]
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        orderNo:
+          type: string
+          pattern: "^KV-[0-9]{8}-[0-9]+$"
+        status:
+          $ref: "#/components/schemas/OrderStatus"
+        itemsKrw:
+          $ref: "#/components/schemas/Money"
+        discountKrw:
+          $ref: "#/components/schemas/Money"
+        shippingKrw:
+          $ref: "#/components/schemas/Money"
+        totalKrw:
+          $ref: "#/components/schemas/Money"
+        createdAt:
+          type: string
+          format: date-time
+        paidAt:
+          type: ["string", "null"]
+          format: date-time
+        sellers:
+          type: array
+          items:
+            $ref: "#/components/schemas/SellerOrder"
+    OrderSummary:
+      type: object
+      required: [id, orderNo, status, totalKrw, createdAt]
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        orderNo:
+          type: string
+        status:
+          $ref: "#/components/schemas/OrderStatus"
+        totalKrw:
+          $ref: "#/components/schemas/Money"
+        createdAt:
+          type: string
+          format: date-time
+    OrderPage:
+      allOf:
+        - $ref: "#/components/schemas/CursorPageInfo"
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items:
+                $ref: "#/components/schemas/OrderSummary"
+    OrderCancelRequest:
+      type: object
+      required: [reasonCode]
+      additionalProperties: false
+      properties:
+        reasonCode:
+          type: string
+          enum: [CHANGE_OF_MIND, ORDER_MISTAKE, SELLER_UNAVAILABLE, OTHER]
+    PaymentConfirmRequest:
+      type: object
+      description: Field names mirror Toss confirm API (paymentKey, orderId, amount)
+      required: [paymentKey, orderId, amount]
+      additionalProperties: false
+      properties:
+        paymentKey:
+          type: string
+          minLength: 1
+          maxLength: 200
+        orderId:
+          $ref: "#/components/schemas/OrderIdParam"
+        amount:
+          $ref: "#/components/schemas/Money"
+    PaymentConfirmResult:
+      type: object
+      required: [orderId, status, paymentId, amountKrw, method, approvedAt]
+      properties:
+        orderId:
+          $ref: "#/components/schemas/Id"
+        status:
+          type: string
+          enum: [PAID]
+        paymentId:
+          $ref: "#/components/schemas/Id"
+        amountKrw:
+          $ref: "#/components/schemas/Money"
+        method:
+          type: string
+          enum: [CARD, EASY_PAY, VBANK]
+        approvedAt:
+          type: string
+          format: date-time
+    TossWebhook:
+      type: object
+      description: Untrusted until signature verified and re-fetched by orderId
+      required: [eventType, createdAt, data]
+      properties:
+        eventType:
+          type: string
+          description: e.g. PAYMENT_STATUS_CHANGED
+        createdAt:
+          type: string
+          format: date-time
+        data:
+          type: object
+          required: [paymentKey, orderId, status]
+          properties:
+            paymentKey:
+              type: string
+              maxLength: 200
+            orderId:
+              $ref: "#/components/schemas/OrderIdParam"
+            status:
+              type: string
+              maxLength: 64
+    AdminOrderItem:
+      type: object
+      required: [id, orderNo, status, totalKrw, buyerId, sellerCount, createdAt]
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        orderNo:
+          type: string
+        status:
+          $ref: "#/components/schemas/OrderStatus"
+        totalKrw:
+          $ref: "#/components/schemas/Money"
+        buyerId:
+          $ref: "#/components/schemas/Id"
+        sellerCount:
+          type: integer
+          minimum: 1
+        createdAt:
+          type: string
+          format: date-time
+    AdminOrderPage:
+      allOf:
+        - $ref: "#/components/schemas/CursorPageInfo"
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items:
+                $ref: "#/components/schemas/AdminOrderItem"
+    NotifyChannels:
+      type: object
+      additionalProperties: false
+      properties:
+        push:
+          type: boolean
+        sms:
+          type: boolean
+        email:
+          type: boolean
+    NotificationPreferences:
+      type: object
+      required: [serviceChannels, marketingChannels, marketingConsented, quietHours]
+      properties:
+        serviceChannels:
+          $ref: "#/components/schemas/NotifyChannels"
+        marketingChannels:
+          $ref: "#/components/schemas/NotifyChannels"
+        marketingConsented:
+          type: boolean
+          description: Mirrors latest MARKETING consent; marketing channels are inert while false
+        quietHours:
+          type: object
+          description: Read-only policy for ad-type messages (ADR-034; Assumption window, verify)
+          required: [start, end, appliesTo]
+          properties:
+            start:
+              type: string
+              enum: ["21:00"]
+            end:
+              type: string
+              enum: ["08:00"]
+            appliesTo:
+              type: string
+              enum: [MARKETING]
+    NotificationPreferencesPatch:
+      type: object
+      additionalProperties: false
+      properties:
+        serviceChannels:
+          $ref: "#/components/schemas/NotifyChannels"
+        marketingChannels:
+          $ref: "#/components/schemas/NotifyChannels"
+    Consent:
+      type: object
+      required: [kind, version, grantedAt]
+      properties:
+        kind:
+          type: string
+          enum: [TERMS, PRIVACY, MARKETING]
+        version:
+          type: string
+        channel:
+          type: string
+          enum: [WEB, APP, API]
+          description: Surface where the consent was given (evidence, P3 V13)
+        grantedAt:
+          type: string
+          format: date-time
+        withdrawnAt:
+          type: ["string", "null"]
+          format: date-time
+    ConsentList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Consent"
+    MarketingConsentUpdate:
+      type: object
+      required: [granted, version]
+      additionalProperties: false
+      properties:
+        granted:
+          type: boolean
+        version:
+          type: string
+          maxLength: 32
+          description: Version of the 광고성 정보 수신 notice shown to the user
+        channel:
+          type: string
+          enum: [WEB, APP]
+          description: Defaults to WEB when omitted
   parameters:
     Cursor:
       name: cursor
@@ -2186,6 +3102,21 @@ components:
       in: header
       required: false
       description: Required on POST for orders, payments, payouts and refunds. Stored at least 15 days (ADR-004). Accepted on change-requests for replay safety.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 255
+    SkuId:
+      name: skuId
+      in: path
+      required: true
+      schema:
+        $ref: "#/components/schemas/Id"
+    IdempotencyKeyRequired:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Required on money and order POSTs (ADR-004, 10.6). Stored at least 15 days per principal. Same key + same body replays the stored response; different body gives 422 IDEMPOTENCY_KEY_REUSED.
       schema:
         type: string
         minLength: 1

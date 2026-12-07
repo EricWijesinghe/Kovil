@@ -51,13 +51,14 @@ class SecurityConfig {
     "/v1/products/*",
     "/v1/ads/serve",
     "/v1/content/*",
-    "/v1/content/*/*"
+    "/v1/content/*/*",
+    "/v1/payments/fail"
   };
 
   /**
    * Anonymous POST routes with their own abuse controls (ad events are rate-limited and deduped).
    */
-  static final String[] PUBLIC_POST_ROUTES = {"/v1/ads/events"};
+  static final String[] PUBLIC_POST_ROUTES = {"/v1/ads/events", "/v1/webhooks/toss"};
 
   @Bean
   SecurityFilterChain apiFilterChain(HttpSecurity http) throws Exception {

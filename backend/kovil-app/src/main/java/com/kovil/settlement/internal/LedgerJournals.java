@@ -1,0 +1,60 @@
+package com.kovil.settlement.internal;
+
+import static com.kovil.settlement.internal.LedgerAccounts.BUYER_RECEIVABLE;
+import static com.kovil.settlement.internal.LedgerAccounts.PAYOUT_CLEARING;
+import static com.kovil.settlement.internal.LedgerAccounts.PG_CLEARING;
+import static com.kovil.settlement.internal.LedgerAccounts.PLATFORM_FEE_REVENUE;
+import static com.kovil.settlement.internal.LedgerAccounts.sellerPayable;
+
+import java.util.List;
+
+/**
+ * Pure journal builders. Every list sums to zero; LedgerJournalsPropertyTest checks this over
+ * random inputs. The shipping and discount remainder of a payment is booked as platform revenue
+ * (shortcut: no carrier cost or coupon accounts until P5).
+ */
+final class LedgerJournals {
+
+  private LedgerJournals() {}
+
+  static List<JournalLine> paymentConfirmed(long amountKrw, long grossSumKrw) {
+    return List.of(
+        new JournalLine(PG_CLEARING, amountKrw),
+        new JournalLine(BUYER_RECEIVABLE, -grossSumKrw),
+        new JournalLine(PLATFORM_FEE_REVENUE, grossSumKrw - amountKrw));
+  }
+
+  /** 구매확정 or D+N: buyer obligation moves to the seller payable and the platform fee. */
+  static List<JournalLine> orderReleased(long sellerId, FeeSplit split) {
+    return List.of(
+        new JournalLine(BUYER_RECEIVABLE, split.grossKrw()),
+        new JournalLine(sellerPayable(sellerId), -split.payableKrw()),
+        new JournalLine(PLATFORM_FEE_REVENUE, -split.feeKrw()));
+  }
+
+  /** Cash back to the buyer. Pairs with {@link #releaseReversed} when the order was released. */
+  static List<JournalLine> refundIssued(long grossKrw) {
+    return List.of(
+        new JournalLine(BUYER_RECEIVABLE, grossKrw), new JournalLine(PG_CLEARING, -grossKrw));
+  }
+
+  static List<JournalLine> releaseReversed(long sellerId, FeeSplit split) {
+    return List.of(
+        new JournalLine(sellerPayable(sellerId), split.payableKrw()),
+        new JournalLine(PLATFORM_FEE_REVENUE, split.feeKrw()),
+        new JournalLine(BUYER_RECEIVABLE, -split.grossKrw()));
+  }
+
+  /** Holds funds for a proposed payout. */
+  static List<JournalLine> payoutRequested(long sellerId, long amountKrw) {
+    return List.of(
+        new JournalLine(sellerPayable(sellerId), amountKrw),
+        new JournalLine(PAYOUT_CLEARING, -amountKrw));
+  }
+
+  static List<JournalLine> payoutReversed(long sellerId, long amountKrw) {
+    return List.of(
+        new JournalLine(PAYOUT_CLEARING, amountKrw),
+        new JournalLine(sellerPayable(sellerId), -amountKrw));
+  }
+}

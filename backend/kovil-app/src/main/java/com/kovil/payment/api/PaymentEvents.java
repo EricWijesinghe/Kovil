@@ -1,0 +1,13 @@
+package com.kovil.payment.api;
+
+import java.util.UUID;
+
+/** Published after the database write commits in the same transaction (outbox via Modulith). */
+public final class PaymentEvents {
+
+  private PaymentEvents() {}
+
+  public record PaymentConfirmed(UUID orderId, UUID paymentId, long amountKrw, String method) {}
+
+  public record PaymentFailed(UUID orderId, String code) {}
+}

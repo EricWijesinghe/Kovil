@@ -29,6 +29,12 @@ subprojects {
     tasks.withType<Test>().configureEach {
         useJUnitPlatform()
         systemProperty("user.timezone", "UTC")
+        testLogging {
+            events("failed")
+            exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+            showCauses = true
+            showStackTraces = false
+        }
         finalizedBy(tasks.named("jacocoTestReport"))
     }
 

@@ -1,4 +1,4 @@
-import { Button, Empty, Glass, GlassCard, Press, Price, Screen, Txt, color, formatKrw, radius, space } from "@kovil/ui";
+import { Button, Empty, Failed, Glass, GlassCard, Press, Price, Screen, Txt, color, formatKrw, radius, space } from "@kovil/ui";
 import { router } from "expo-router";
 import { View } from "react-native";
 import { useCart } from "../../../src/cart/CartProvider";
@@ -9,25 +9,26 @@ import { useT } from "../../../src/i18n";
 /** Guest cart is allowed; the account is only required at checkout (6A, FR-CUS-009/010). */
 export default function CartScreen() {
   const { t } = useT();
-  const { lines, total, setQuantity } = useCart();
+  const { lines, total, failed, setQuantity, reload } = useCart();
   const { me } = useSession();
   const shipping = shippingFee(total);
   const checkout = () => {
     if (!me) router.push("/(auth)/sign-in");
-    // shortcut: payment (Toss) is P3; checkout stops at the signed-in state until ADR-031 flow lands.
+    else router.push("/(shop)/checkout");
   };
+  if (failed) return <Screen><Failed text={t("order.errorGeneric")} retryLabel={t("c.retry")} onRetry={() => void reload()} /></Screen>;
   if (lines.length === 0) return <Screen><Empty text={t("shop.emptyCart")} /></Screen>;
   return (
     <Screen>
       <Txt variant="title">{t("shop.cart")}</Txt>
-      {lines.map((l) => <LineRow key={l.key} line={l} onQty={(q) => setQuantity(l.key, q)} />)}
+      {lines.map((l) => <LineRow key={l.key} line={l} onQty={(q) => void setQuantity(l.key, q)} />)}
       <GlassCard strong>
         <Row label={t("shop.subtotal")} value={formatKrw(total)} />
         <Row label={t("shop.shipping")} value={shipping === 0 ? t("shop.freeShipping") : formatKrw(shipping)} />
         <Row label={t("shop.total")} value={formatKrw(total + shipping)} strong />
         <Txt variant="caption" faint>{t("shop.freeShippingNote", { amount: formatKrw(50000) })}</Txt>
       </GlassCard>
-      <Button label={me ? t("shop.checkoutSoon") : t("shop.signInToCheckout")} onPress={checkout} />
+      <Button label={me ? t("order.checkout") : t("shop.signInToCheckout")} onPress={checkout} />
     </Screen>
   );
 }
@@ -40,11 +41,11 @@ function LineRow({ line, onQty }: { line: CartLine; onQty: (q: number) => void }
       <Txt variant="caption" dim>{line.variantLabel}</Txt>
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
-          <Press onPress={() => onQty(line.qty - 1)} accessibilityLabel={t("shop.decrease")} haptic={false}>
+          <Press onPress={() => onQty(line.qty - 1)} accessibilityLabel={t("shop.decrease")} accessibilityRole="button" haptic={false}>
             <Txt variant="bodyLg" style={{ minWidth: 36, textAlign: "center" }}>−</Txt>
           </Press>
           <Txt variant="bodyLg" accessibilityLabel={t("shop.qty", { count: line.qty })}>{line.qty}</Txt>
-          <Press onPress={() => onQty(line.qty + 1)} accessibilityLabel={t("shop.increase")} haptic={false} disabled={line.qty >= line.stock}>
+          <Press onPress={() => onQty(line.qty + 1)} accessibilityLabel={t("shop.increase")} accessibilityRole="button" haptic={false} disabled={line.qty >= line.stock}>
             <Txt variant="bodyLg" tone={line.qty >= line.stock ? color.textFaint : color.text} style={{ minWidth: 36, textAlign: "center" }}>+</Txt>
           </Press>
         </View>

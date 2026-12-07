@@ -1,0 +1,136 @@
+package com.kovil.notify.internal;
+
+import com.kovil.notify.api.NotifyCategory;
+import com.kovil.notify.api.NotifyChannel;
+import com.kovil.notify.api.TemplateKey;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Repository;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
+
+/**
+ * Queue for {@code notify_message}. Claims use SKIP LOCKED plus a lease, so workers never
+ * double-send.
+ */
+@Repository
+class NotifyMessageRepository {
+
+  private static final TypeReference<Map<String, String>> VARIABLES = new TypeReference<>() {};
+
+  private static final String CLAIM_SQL =
+      """
+      UPDATE notify_message SET next_attempt_at = :leaseUntil
+      WHERE id IN (
+        SELECT id FROM notify_message
+        WHERE status = 'QUEUED' AND next_attempt_at <= :now
+        ORDER BY next_attempt_at
+        LIMIT :limit
+        FOR UPDATE SKIP LOCKED)
+      RETURNING id, user_id, category, template_key, locale, variables::text AS variables, attempts
+      """;
+
+  private final JdbcClient jdbc;
+  private final ObjectMapper json;
+
+  NotifyMessageRepository(JdbcClient jdbc, ObjectMapper json) {
+    this.jdbc = jdbc;
+    this.json = json;
+  }
+
+  void insert(QueuedMessage message) {
+    jdbc.sql(
+            """
+            INSERT INTO notify_message (id, user_id, category, template_key, locale, variables)
+            VALUES (:id, :userId, :category, :templateKey, :locale, CAST(:variables AS jsonb))
+            """)
+        .param("id", message.id())
+        .param("userId", message.userId())
+        .param("category", message.category().name())
+        .param("templateKey", message.templateKey().name())
+        .param("locale", message.locale())
+        .param("variables", toJson(message.variables()))
+        .update();
+  }
+
+  List<QueuedMessage> claimDue(Instant now, Instant leaseUntil, int limit) {
+    return jdbc.sql(CLAIM_SQL)
+        .param("now", now)
+        .param("leaseUntil", leaseUntil)
+        .param("limit", limit)
+        .query((rs, row) -> toMessage(rs))
+        .list();
+  }
+
+  void reschedule(UUID id, Instant at) {
+    jdbc.sql("UPDATE notify_message SET next_attempt_at = :at WHERE id = :id")
+        .param("at", at)
+        .param("id", id)
+        .update();
+  }
+
+  void markSent(UUID id, NotifyChannel channel, String providerId, Instant at) {
+    jdbc.sql(
+            """
+            UPDATE notify_message
+            SET status = 'SENT', channel = :channel, provider_message_id = :providerId, sent_at = :at
+            WHERE id = :id
+            """)
+        .param("channel", channel.name())
+        .param("providerId", providerId)
+        .param("at", at)
+        .param("id", id)
+        .update();
+  }
+
+  void markRetry(UUID id, int attempts, Instant at, String error) {
+    jdbc.sql(
+            """
+            UPDATE notify_message
+            SET attempts = :attempts, next_attempt_at = :at, last_error = :error
+            WHERE id = :id
+            """)
+        .param("attempts", attempts)
+        .param("at", at)
+        .param("error", error)
+        .param("id", id)
+        .update();
+  }
+
+  void markFinal(UUID id, String status, int attempts, String error) {
+    jdbc.sql(
+            """
+            UPDATE notify_message SET status = :status, attempts = :attempts, last_error = :error
+            WHERE id = :id
+            """)
+        .param("status", status)
+        .param("attempts", attempts)
+        .param("error", error)
+        .param("id", id)
+        .update();
+  }
+
+  private QueuedMessage toMessage(ResultSet rs) throws SQLException {
+    return new QueuedMessage(
+        rs.getObject("id", UUID.class),
+        rs.getLong("user_id"),
+        NotifyCategory.valueOf(rs.getString("category")),
+        TemplateKey.valueOf(rs.getString("template_key")),
+        rs.getString("locale"),
+        fromJson(rs.getString("variables")),
+        rs.getInt("attempts"));
+  }
+
+  private String toJson(Map<String, String> variables) {
+    return json.writeValueAsString(variables);
+  }
+
+  private Map<String, String> fromJson(String text) {
+    return json.readValue(text, VARIABLES);
+  }
+}

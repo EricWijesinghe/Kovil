@@ -1,0 +1,284 @@
+package com.kovil.order.internal;
+
+import com.kovil.order.api.OrderDtos.AdminOrderItem;
+import com.kovil.order.internal.OrderRows.LineRow;
+import com.kovil.order.internal.OrderRows.NewLine;
+import com.kovil.order.internal.OrderRows.OrderRow;
+import com.kovil.order.internal.OrderRows.SellerOrderRow;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Repository;
+
+/** Order, seller group and line rows. Parameterized JdbcClient only. */
+@Repository
+class OrderRepository {
+
+  private static final String ORDER_COLUMNS =
+      "o.id, o.order_no, o.buyer_id, o.status, o.items_krw, o.discount_krw, o.shipping_krw,"
+          + " o.total_krw, o.reservation_expires_at, o.created_at, o.paid_at";
+  private static final String SELLER_COLUMNS =
+      "so.id, so.order_id, so.seller_id, so.status, so.subtotal_krw, so.carrier_code,"
+          + " so.tracking_no, so.shipped_at";
+
+  private final JdbcClient jdbc;
+
+  OrderRepository(JdbcClient jdbc) {
+    this.jdbc = jdbc;
+  }
+
+  String nextOrderNo() {
+    return jdbc.sql(
+            "SELECT 'KV-' || to_char(now() AT TIME ZONE 'Asia/Seoul', 'YYYYMMDD') || '-'"
+                + " || lpad(nextval('order_no_seq')::text, 6, '0')")
+        .query(String.class)
+        .single();
+  }
+
+  void insertOrder(
+      UUID id,
+      String orderNo,
+      long buyerId,
+      UUID addressId,
+      long items,
+      long total,
+      Instant expires) {
+    jdbc.sql(
+            "INSERT INTO orders (id, order_no, buyer_id, address_id, status, items_krw, total_krw,"
+                + " reservation_expires_at) VALUES (:id, :no, :buyer, :addr, 'PENDING_PAYMENT',"
+                + " :items, :total, :exp)")
+        .param("id", id)
+        .param("no", orderNo)
+        .param("buyer", buyerId)
+        .param("addr", addressId)
+        .param("items", items)
+        .param("total", total)
+        .param("exp", Timestamp.from(expires))
+        .update();
+  }
+
+  void insertSellerOrder(UUID id, UUID orderId, long sellerId, long subtotal) {
+    jdbc.sql(
+            "INSERT INTO seller_orders (id, order_id, seller_id, status, subtotal_krw, payable_krw)"
+                + " VALUES (:id, :oid, :seller, 'PENDING_PAYMENT', :sub, :sub)")
+        .param("id", id)
+        .param("oid", orderId)
+        .param("seller", sellerId)
+        .param("sub", subtotal)
+        .update();
+  }
+
+  void insertLine(NewLine l) {
+    jdbc.sql(
+            "INSERT INTO order_lines (id, order_id, seller_order_id, sku_id, sku_public_id,"
+                + " product_title, size, color, qty, unit_price_krw, line_total_krw)"
+                + " VALUES (:id, :oid, :soid, :sku, :skuPid, :title, :size, :color, :qty, :unit,"
+                + " :line)")
+        .param("id", l.id())
+        .param("oid", l.orderId())
+        .param("soid", l.sellerOrderId())
+        .param("sku", l.skuId())
+        .param("skuPid", l.skuPublicId())
+        .param("title", l.title())
+        .param("size", l.size())
+        .param("color", l.color())
+        .param("qty", l.qty())
+        .param("unit", l.unitPriceKrw())
+        .param("line", l.lineTotalKrw())
+        .update();
+  }
+
+  Optional<OrderRow> findOrder(UUID id) {
+    return jdbc.sql("SELECT " + ORDER_COLUMNS + " FROM orders o WHERE o.id = :id")
+        .param("id", id)
+        .query(OrderRepository::orderRow)
+        .optional();
+  }
+
+  /** Row lock for every state change: serializes payment, expiry, cancel and seller updates. */
+  Optional<OrderRow> lockOrder(UUID id) {
+    return jdbc.sql("SELECT " + ORDER_COLUMNS + " FROM orders o WHERE o.id = :id FOR UPDATE")
+        .param("id", id)
+        .query(OrderRepository::orderRow)
+        .optional();
+  }
+
+  void updateOrderStatus(UUID id, OrderState status, String reason) {
+    jdbc.sql(
+            "UPDATE orders SET status = :st, version = version + 1, updated_at = now(),"
+                + " cancel_reason = COALESCE(CAST(:reason AS TEXT), cancel_reason),"
+                + " paid_at = CASE WHEN :st = 'PAID' THEN now() ELSE paid_at END,"
+                + " cancelled_at = CASE WHEN :st = 'CANCELLED' THEN now() ELSE cancelled_at END"
+                + " WHERE id = :id")
+        .param("st", status.name())
+        .param("reason", reason)
+        .param("id", id)
+        .update();
+  }
+
+  List<SellerOrderRow> sellerOrders(UUID orderId) {
+    return jdbc.sql(
+            "SELECT "
+                + SELLER_COLUMNS
+                + " FROM seller_orders so WHERE so.order_id = :oid"
+                + " ORDER BY so.created_at, so.id")
+        .param("oid", orderId)
+        .query(OrderRepository::sellerRow)
+        .list();
+  }
+
+  Optional<SellerOrderRow> lockSellerOrder(UUID id, long sellerId) {
+    return jdbc.sql(
+            "SELECT "
+                + SELLER_COLUMNS
+                + " FROM seller_orders so"
+                + " WHERE so.id = :id AND so.seller_id = :seller FOR UPDATE")
+        .param("id", id)
+        .param("seller", sellerId)
+        .query(OrderRepository::sellerRow)
+        .optional();
+  }
+
+  void updateSellerOrderStatus(UUID id, OrderState status) {
+    jdbc.sql(
+            "UPDATE seller_orders SET status = :st, version = version + 1, updated_at = now()"
+                + " WHERE id = :id")
+        .param("st", status.name())
+        .param("id", id)
+        .update();
+  }
+
+  void setShipment(UUID id, String carrierCode, String trackingNo) {
+    jdbc.sql(
+            "UPDATE seller_orders SET status = 'SHIPPED', carrier_code = :carrier,"
+                + " tracking_no = :tracking, shipped_at = now(), version = version + 1, updated_at = now()"
+                + " WHERE id = :id")
+        .param("carrier", carrierCode)
+        .param("tracking", trackingNo)
+        .param("id", id)
+        .update();
+  }
+
+  List<LineRow> lines(UUID orderId) {
+    return jdbc.sql(
+            "SELECT id, seller_order_id, sku_public_id, product_title, size, color, qty,"
+                + " unit_price_krw, line_total_krw FROM order_lines WHERE order_id = :oid"
+                + " ORDER BY id")
+        .param("oid", orderId)
+        .query(
+            (rs, n) ->
+                new LineRow(
+                    rs.getObject("id", UUID.class),
+                    rs.getObject("seller_order_id", UUID.class),
+                    rs.getObject("sku_public_id", UUID.class),
+                    rs.getString("product_title"),
+                    rs.getString("size"),
+                    rs.getString("color"),
+                    rs.getInt("qty"),
+                    rs.getLong("unit_price_krw"),
+                    rs.getLong("line_total_krw")))
+        .list();
+  }
+
+  List<OrderRow> buyerOrders(long buyerId, UUID after, int limit) {
+    return jdbc.sql(
+            "SELECT "
+                + ORDER_COLUMNS
+                + " FROM orders o WHERE o.buyer_id = :buyer"
+                + " AND (CAST(:after AS UUID) IS NULL OR (o.created_at, o.id) < (SELECT created_at, id"
+                + " FROM orders WHERE id = :after)) ORDER BY o.created_at DESC, o.id DESC LIMIT :limit")
+        .param("buyer", buyerId)
+        .param("after", after)
+        .param("limit", limit)
+        .query(OrderRepository::orderRow)
+        .list();
+  }
+
+  List<SellerOrderRow> sellerOrderPage(long sellerId, UUID after, int limit) {
+    return jdbc.sql(
+            "SELECT "
+                + SELLER_COLUMNS
+                + " FROM seller_orders so"
+                + " WHERE so.seller_id = :seller AND (CAST(:after AS UUID) IS NULL"
+                + " OR (so.created_at, so.id) < (SELECT created_at, id FROM seller_orders WHERE id = :after))"
+                + " ORDER BY so.created_at DESC, so.id DESC LIMIT :limit")
+        .param("seller", sellerId)
+        .param("after", after)
+        .param("limit", limit)
+        .query(OrderRepository::sellerRow)
+        .list();
+  }
+
+  List<AdminOrderItem> adminPage(String status, String orderNo, UUID after, int limit) {
+    return jdbc.sql(
+            "SELECT o.id, o.order_no, o.status, o.total_krw, o.created_at, u.public_id AS"
+                + " buyer_public_id, (SELECT count(*) FROM seller_orders s WHERE s.order_id = o.id)"
+                + " AS sellers FROM orders o JOIN users u ON u.id = o.buyer_id"
+                + " WHERE (CAST(:st AS TEXT) IS NULL OR o.status = :st)"
+                + " AND (CAST(:no AS TEXT) IS NULL OR o.order_no = :no)"
+                + " AND (CAST(:after AS UUID) IS NULL OR (o.created_at, o.id) < (SELECT created_at, id"
+                + " FROM orders WHERE id = :after)) ORDER BY o.created_at DESC, o.id DESC LIMIT :limit")
+        .param("st", status)
+        .param("no", orderNo)
+        .param("after", after)
+        .param("limit", limit)
+        .query(
+            (rs, n) ->
+                new AdminOrderItem(
+                    rs.getObject("id", UUID.class),
+                    rs.getString("order_no"),
+                    rs.getString("status"),
+                    rs.getLong("total_krw"),
+                    rs.getObject("buyer_public_id", UUID.class),
+                    rs.getInt("sellers"),
+                    instant(rs, "created_at")))
+        .list();
+  }
+
+  /** Pending orders whose 15-minute hold has run out. Locks are taken per order by the caller. */
+  List<UUID> expiredPending(int limit) {
+    return jdbc.sql(
+            "SELECT id FROM orders WHERE status = 'PENDING_PAYMENT'"
+                + " AND reservation_expires_at < now() ORDER BY reservation_expires_at LIMIT :limit")
+        .param("limit", limit)
+        .query(UUID.class)
+        .list();
+  }
+
+  private static OrderRow orderRow(ResultSet rs, int n) throws SQLException {
+    return new OrderRow(
+        rs.getObject("id", UUID.class),
+        rs.getString("order_no"),
+        rs.getLong("buyer_id"),
+        OrderState.valueOf(rs.getString("status")),
+        rs.getLong("items_krw"),
+        rs.getLong("discount_krw"),
+        rs.getLong("shipping_krw"),
+        rs.getLong("total_krw"),
+        instant(rs, "reservation_expires_at"),
+        instant(rs, "created_at"),
+        instant(rs, "paid_at"));
+  }
+
+  private static SellerOrderRow sellerRow(ResultSet rs, int n) throws SQLException {
+    return new SellerOrderRow(
+        rs.getObject("id", UUID.class),
+        rs.getObject("order_id", UUID.class),
+        rs.getLong("seller_id"),
+        OrderState.valueOf(rs.getString("status")),
+        rs.getLong("subtotal_krw"),
+        rs.getString("carrier_code"),
+        rs.getString("tracking_no"),
+        instant(rs, "shipped_at"));
+  }
+
+  private static Instant instant(ResultSet rs, String column) throws SQLException {
+    Timestamp ts = rs.getTimestamp(column);
+    return ts == null ? null : ts.toInstant();
+  }
+}

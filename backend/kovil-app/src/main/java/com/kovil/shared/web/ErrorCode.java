@@ -17,6 +17,11 @@ public final class ErrorCode {
   public static final String RATE_LIMITED = "RATE_LIMITED";
   public static final String NOT_FOUND = "NOT_FOUND";
   public static final String NOT_IMPLEMENTED = "NOT_IMPLEMENTED";
+  public static final String ORDER_STATE_CONFLICT = "ORDER_STATE_CONFLICT";
+  public static final String SKU_UNAVAILABLE = "SKU_UNAVAILABLE";
+  public static final String CART_EMPTY = "CART_EMPTY";
+  public static final String IDEMPOTENCY_KEY_REUSED = "IDEMPOTENCY_KEY_REUSED";
+  public static final String IDEMPOTENCY_IN_PROGRESS = "IDEMPOTENCY_IN_PROGRESS";
 
   private ErrorCode() {}
 }

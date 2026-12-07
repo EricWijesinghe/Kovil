@@ -23,6 +23,7 @@ class ArchitectureTest {
           "seller",
           "address",
           "catalog",
+          "notify",
           "order",
           "payment",
           "settlement",

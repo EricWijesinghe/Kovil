@@ -1,0 +1,71 @@
+package com.kovil.notify.internal;
+
+import com.kovil.notify.api.TemplateKey;
+import java.util.EnumMap;
+import java.util.Map;
+
+/** Versioned copy per locale. Unknown locales fall back to English. Placeholders are {name}. */
+final class TemplateCatalog {
+
+  static final String FALLBACK_LANGUAGE = "en";
+
+  private static final Map<String, Map<TemplateKey, Template>> CATALOG =
+      Map.of("ko", korean(), "en", english());
+
+  record Template(String title, String body) {}
+
+  record Rendered(String title, String body) {}
+
+  private TemplateCatalog() {}
+
+  static Rendered render(TemplateKey key, String locale, Map<String, String> variables) {
+    Template template = lookup(key, language(locale));
+    return new Rendered(fill(template.title(), variables), fill(template.body(), variables));
+  }
+
+  private static Template lookup(TemplateKey key, String language) {
+    Map<TemplateKey, Template> set = CATALOG.getOrDefault(language, CATALOG.get(FALLBACK_LANGUAGE));
+    return set.get(key);
+  }
+
+  static String language(String locale) {
+    if (locale == null || locale.isBlank()) {
+      return FALLBACK_LANGUAGE;
+    }
+    return locale.split("-")[0].toLowerCase(java.util.Locale.ROOT);
+  }
+
+  static String fill(String text, Map<String, String> variables) {
+    String out = text;
+    for (Map.Entry<String, String> entry : variables.entrySet()) {
+      out = out.replace("{" + entry.getKey() + "}", entry.getValue());
+    }
+    return out;
+  }
+
+  private static Map<TemplateKey, Template> korean() {
+    EnumMap<TemplateKey, Template> map = new EnumMap<>(TemplateKey.class);
+    map.put(TemplateKey.ORDER_PLACED, new Template("주문이 접수되었습니다", "주문번호 {orderNo}"));
+    map.put(
+        TemplateKey.PAYMENT_CONFIRMED, new Template("결제가 완료되었습니다", "주문 {orderNo} 결제 금액 {amount}원"));
+    map.put(
+        TemplateKey.ORDER_SHIPPED, new Template("상품이 발송되었습니다", "주문 {orderNo} 운송장 {trackingNo}"));
+    map.put(TemplateKey.MARKETING_NOTICE, new Template("[광고] {headline}", "{body}\n수신거부: 설정 > 알림"));
+    return Map.copyOf(map);
+  }
+
+  private static Map<TemplateKey, Template> english() {
+    EnumMap<TemplateKey, Template> map = new EnumMap<>(TemplateKey.class);
+    map.put(TemplateKey.ORDER_PLACED, new Template("Order received", "Order {orderNo}"));
+    map.put(
+        TemplateKey.PAYMENT_CONFIRMED,
+        new Template("Payment confirmed", "Order {orderNo}: {amount} KRW paid"));
+    map.put(
+        TemplateKey.ORDER_SHIPPED,
+        new Template("Your order has shipped", "Order {orderNo}, tracking {trackingNo}"));
+    map.put(
+        TemplateKey.MARKETING_NOTICE,
+        new Template("[Ad] {headline}", "{body}\nUnsubscribe: Settings > Notifications"));
+    return Map.copyOf(map);
+  }
+}

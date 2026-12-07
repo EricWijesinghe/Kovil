@@ -1,0 +1,143 @@
+package com.kovil.order.internal;
+
+import static com.kovil.order.internal.OrderState.CANCELLED;
+import static com.kovil.order.internal.OrderState.PENDING_PAYMENT;
+
+import com.kovil.inventory.api.InventoryApi;
+import com.kovil.order.api.OrderDtos.AdminOrderItem;
+import com.kovil.order.api.OrderDtos.Order;
+import com.kovil.order.api.OrderDtos.OrderSummary;
+import com.kovil.order.api.OrderEvents.OrderCancelled;
+import com.kovil.order.internal.OrderRows.OrderRow;
+import com.kovil.order.internal.OrderRows.SellerOrderRow;
+import com.kovil.shared.web.ApiException;
+import com.kovil.shared.web.CursorPage;
+import com.kovil.shared.web.ErrorCode;
+import com.kovil.shared.web.Limit;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+import java.util.regex.Pattern;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Buyer reads and cancellation, staff listing, and the hold-expiry transition. */
+@Service
+public class OrderService {
+
+  static final String DEFAULT_REASON = "BUYER_CANCELLED";
+  static final String TIMEOUT_REASON = "PAYMENT_TIMEOUT";
+  private static final Pattern REASON_CODE = Pattern.compile("^[A-Z_]{1,40}$");
+
+  private final OrderRepository repo;
+  private final OrderViews views;
+  private final InventoryApi inventory;
+  private final ApplicationEventPublisher events;
+  private final Clock clock;
+
+  OrderService(
+      OrderRepository repo,
+      OrderViews views,
+      InventoryApi inventory,
+      ApplicationEventPublisher events,
+      Clock clock) {
+    this.repo = repo;
+    this.views = views;
+    this.inventory = inventory;
+    this.events = events;
+    this.clock = clock;
+  }
+
+  @Transactional(readOnly = true)
+  public Order get(long buyerId, UUID orderId) {
+    return views.detail(ownedBy(buyerId, orderId));
+  }
+
+  @Transactional(readOnly = true)
+  public CursorPage<OrderSummary> list(long buyerId, String cursor, Integer limit) {
+    int size = Limit.clamp(limit);
+    List<OrderRow> rows = repo.buyerOrders(buyerId, OrderViews.afterId(cursor), size + 1);
+    return CursorPage.of(rows.stream().map(views::summary).toList(), size, s -> s.id().toString());
+  }
+
+  @Transactional(readOnly = true)
+  public CursorPage<AdminOrderItem> listForStaff(
+      String status, String orderNo, String cursor, Integer limit) {
+    int size = Limit.clamp(limit);
+    List<AdminOrderItem> rows =
+        repo.adminPage(
+            blankToNull(status), blankToNull(orderNo), OrderViews.afterId(cursor), size + 1);
+    return CursorPage.of(rows, size, a -> a.id().toString());
+  }
+
+  /** Buyer cancel: allowed only while no seller group has shipped. */
+  @Transactional
+  public Order cancel(long buyerId, UUID orderId, String reasonCode) {
+    OrderRow order = lockedOwnedBy(buyerId, orderId);
+    boolean shipped =
+        repo.sellerOrders(orderId).stream().anyMatch(s -> !s.status().beforeShipment());
+    if (!order.status().beforeShipment() || shipped) {
+      throw new ApiException(
+          HttpStatus.CONFLICT, ErrorCode.ORDER_STATE_CONFLICT, "Order has already shipped");
+    }
+    cancelOrder(order, reasonOrDefault(reasonCode));
+    return views.detail(repo.findOrder(orderId).orElseThrow());
+  }
+
+  /** Hold TTL passed while still unpaid: cancel and release. No-op for any other state. */
+  @Transactional
+  public void expireIfPending(UUID orderId) {
+    repo.lockOrder(orderId)
+        .filter(o -> o.status() == PENDING_PAYMENT && !o.reservationExpiresAt().isAfter(now()))
+        .ifPresent(o -> cancelOrder(o, TIMEOUT_REASON));
+  }
+
+  /** Shared by buyer cancel, timeout and payment failure. Caller holds the order row lock. */
+  void cancelOrder(OrderRow order, String reason) {
+    order.status().moveTo(CANCELLED);
+    repo.updateOrderStatus(order.id(), CANCELLED, reason);
+    for (SellerOrderRow group : repo.sellerOrders(order.id())) {
+      repo.updateSellerOrderStatus(group.id(), CANCELLED);
+    }
+    inventory.release(order.id());
+    events.publishEvent(new OrderCancelled(order.id(), order.buyerId(), reason));
+  }
+
+  Instant now() {
+    return clock.instant();
+  }
+
+  private OrderRow ownedBy(long buyerId, UUID orderId) {
+    return repo.findOrder(orderId)
+        .filter(o -> o.buyerId() == buyerId)
+        .orElseThrow(OrderService::notFound);
+  }
+
+  private OrderRow lockedOwnedBy(long buyerId, UUID orderId) {
+    return repo.lockOrder(orderId)
+        .filter(o -> o.buyerId() == buyerId)
+        .orElseThrow(OrderService::notFound);
+  }
+
+  private static String reasonOrDefault(String reasonCode) {
+    if (reasonCode == null || reasonCode.isBlank()) {
+      return DEFAULT_REASON;
+    }
+    if (!REASON_CODE.matcher(reasonCode).matches()) {
+      throw new ApiException(
+          HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.VALIDATION_FAILED, "Invalid reasonCode");
+    }
+    return reasonCode;
+  }
+
+  static ApiException notFound() {
+    return new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Not found");
+  }
+
+  private static String blankToNull(String value) {
+    return value == null || value.isBlank() ? null : value;
+  }
+}

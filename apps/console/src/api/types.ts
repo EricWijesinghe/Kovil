@@ -35,12 +35,15 @@ export interface SellerItem {
   createdAt: string;
 }
 
-export interface OrderItem {
+/** Admin order row (openapi.yaml AdminOrderItem, P3). Buyer is an id only: no PII in the console list. */
+export interface AdminOrderItem {
   id: string;
-  buyerName: string;
-  totalKrw: number;
+  orderNo: string;
   status: string;
-  placedAt: string;
+  totalKrw: number;
+  buyerId: string;
+  sellerCount: number;
+  createdAt: string;
 }
 
 export interface CampaignItem {

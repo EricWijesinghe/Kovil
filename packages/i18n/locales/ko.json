@@ -418,5 +418,54 @@
       "stockInvalid": "재고는 음수일 수 없습니다.",
       "saveFailed": "저장하지 못했습니다. 다시 시도해 주세요."
     }
+  },
+  "order": {
+    "checkout": "결제하기",
+    "address": "배송지",
+    "addressPlaceholder": "배송지 선택은 주소 기능과 함께 제공됩니다. 배송지를 고르기 전까지 결제할 수 없습니다.",
+    "selectAddress": "배송지 선택 (준비 중)",
+    "paying": "결제창을 여는 중…",
+    "payNow": "결제하기",
+    "checkoutError": "결제를 시작하지 못했습니다. 장바구니를 확인하고 다시 시도해 주세요.",
+    "nativePaymentPending": "앱 내 결제는 아직 지원되지 않습니다. 웹에서 결제해 주세요.",
+    "confirming": "결제를 확인하는 중…",
+    "paymentFailed": "결제가 완료되지 않았습니다",
+    "paymentFailedHint": "결제 금액은 청구되지 않았습니다. 장바구니에서 다시 시도할 수 있습니다.",
+    "backToCart": "장바구니로 돌아가기",
+    "errorGeneric": "문제가 발생했습니다. 다시 시도해 주세요.",
+    "list": "내 주문",
+    "empty": "아직 주문이 없습니다.",
+    "openDetail": "주문 {orderNo} 열기",
+    "status": {
+      "CREATED": "결제 대기",
+      "PAID": "결제 완료",
+      "PARTIAL": "일부 발송",
+      "CANCELLED": "취소됨",
+      "FAILED": "결제 실패"
+    },
+    "sellerStatus": {
+      "PENDING": "대기",
+      "PAID": "결제 완료",
+      "PREPARING": "상품 준비 중",
+      "SHIPPED": "발송 완료",
+      "DELIVERED": "배송 완료",
+      "CONFIRMED": "구매 확정",
+      "RETURNED": "반품",
+      "SETTLED": "정산 완료",
+      "CANCELLED": "취소됨"
+    },
+    "total": "총 결제 금액",
+    "cancel": "주문 취소",
+    "tracking": "{carrier} · {trackingNo}",
+    "notShipped": "아직 발송 전",
+    "sellerOrders": "발송할 주문",
+    "sellerEmpty": "지금 처리할 주문이 없습니다.",
+    "markPreparing": "상품 준비 중으로 표시",
+    "markShipped": "발송 완료로 표시",
+    "carrier": "택배사 코드 (예: cj_logistics)",
+    "trackingNo": "운송장 번호",
+    "errorCarrier": "영소문자, 숫자, 밑줄 2~32자로 입력해 주세요.",
+    "errorTracking": "영문, 숫자, 하이픈 4~40자로 입력해 주세요.",
+    "sellerCount": "판매자 {count}곳"
   }
 }

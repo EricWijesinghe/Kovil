@@ -1,0 +1,22 @@
+package com.kovil.order.api;
+
+import java.time.Instant;
+import java.util.UUID;
+
+/** Domain events, published through Modulith's outbox in the same transaction as the change. */
+public final class OrderEvents {
+
+  private OrderEvents() {}
+
+  public record OrderPlaced(
+      UUID orderId, long buyerId, long totalKrw, Instant reservationExpiresAt) {}
+
+  public record OrderPaid(UUID orderId, long buyerId, long totalKrw) {}
+
+  /**
+   * Pre-shipment cancel or payment timeout or payment failure. Payment refunds when it was paid.
+   */
+  public record OrderCancelled(UUID orderId, long buyerId, String reason) {}
+
+  public record OrderShipped(UUID orderId, UUID sellerOrderId) {}
+}

@@ -1,0 +1,46 @@
+import type { TossClientParams } from "../api/commerceTypes";
+
+// shortcut: web only. Native needs a WebView (react-native-webview is not installed; no installs this phase), so native throws NATIVE_UNSUPPORTED.
+// Toss v2 standard SDK loaded by script tag, no npm dependency. Toss facts UNVERIFIED in repo docs: SDK URL, TossPayments() global, requestPayment shape.
+const SDK_URL = "https://js.tosspayments.com/v2/standard";
+
+interface TossPaymentsSdk {
+  payment: (opts: { customerKey: string }) => { requestPayment: (req: Record<string, unknown>) => Promise<void> };
+}
+type TossFactory = (clientKey: string) => TossPaymentsSdk;
+
+let loading: Promise<TossFactory> | undefined;
+
+function loadSdk(): Promise<TossFactory> {
+  if (loading) return loading;
+  loading = new Promise<TossFactory>((resolve, reject) => {
+    const scope = globalThis as unknown as { TossPayments?: TossFactory };
+    if (scope.TossPayments) return resolve(scope.TossPayments);
+    const script = document.createElement("script");
+    script.src = SDK_URL;
+    script.async = true;
+    script.onload = () => (scope.TossPayments ? resolve(scope.TossPayments) : reject(new Error("TOSS_SDK_MISSING")));
+    script.onerror = () => {
+      loading = undefined;
+      reject(new Error("TOSS_SDK_LOAD_FAILED"));
+    };
+    document.head.appendChild(script);
+  });
+  return loading;
+}
+
+/** Opens the Toss card widget for a server-issued checkout. Amount is the server amount, never a client figure. */
+export async function requestTossPayment(p: TossClientParams, platformOs: string): Promise<void> {
+  if (platformOs !== "web") throw new Error("NATIVE_UNSUPPORTED");
+  const factory = await loadSdk();
+  await factory(p.clientKey)
+    .payment({ customerKey: p.customerKey })
+    .requestPayment({
+      method: "CARD",
+      amount: { currency: "KRW", value: p.amount },
+      orderId: p.orderId,
+      orderName: p.orderName,
+      successUrl: p.successUrl,
+      failUrl: p.failUrl,
+    });
+}

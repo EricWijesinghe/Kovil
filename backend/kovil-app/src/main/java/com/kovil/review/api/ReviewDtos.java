@@ -1,0 +1,101 @@
+package com.kovil.review.api;
+
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+
+/** Request and response shapes for the review endpoints. No reviewer identity is exposed. */
+public final class ReviewDtos {
+
+  private ReviewDtos() {}
+
+  public enum FitFeedback {
+    SMALL,
+    TRUE_TO_SIZE,
+    LARGE
+  }
+
+  public enum ReviewStatus {
+    PUBLISHED,
+    HIDDEN
+  }
+
+  public enum ReportReason {
+    SPAM,
+    ABUSE,
+    FAKE,
+    PERSONAL_INFO,
+    OTHER
+  }
+
+  public enum ReportStatus {
+    OPEN,
+    UPHELD,
+    DISMISSED
+  }
+
+  public enum ReportAction {
+    UPHOLD,
+    DISMISS
+  }
+
+  /** Create and full-replace update share one shape. Body metrics need bodyOptIn = true. */
+  public record ReviewRequest(
+      @NotNull @Min(1) @Max(5) Integer rating,
+      FitFeedback fit,
+      @Min(100) @Max(250) Integer heightCm,
+      @Min(25) @Max(300) Integer weightKg,
+      boolean bodyOptIn,
+      @Size(max = 100) String title,
+      @Size(max = 2000) String body,
+      @Size(max = 5) List<@NotBlank @Size(max = 300) String> mediaKeys) {
+
+    public ReviewRequest {
+      mediaKeys = mediaKeys == null ? List.of() : List.copyOf(mediaKeys);
+    }
+  }
+
+  public record ReviewView(
+      UUID id,
+      UUID productId,
+      int rating,
+      FitFeedback fit,
+      Integer heightCm,
+      Integer weightKg,
+      String title,
+      String body,
+      List<String> mediaKeys,
+      ReviewStatus status,
+      int helpfulCount,
+      String sellerReply,
+      Instant sellerReplyAt,
+      Instant createdAt,
+      Instant updatedAt) {}
+
+  public record FitDistribution(long small, long trueToSize, long large) {}
+
+  /** averageRating is null when the product has no published reviews. */
+  public record ReviewSummary(BigDecimal averageRating, long count, FitDistribution fit) {}
+
+  public record SellerReplyRequest(@NotBlank @Size(max = 1000) String body) {}
+
+  public record ReportRequest(@NotNull ReportReason reason, @Size(max = 500) String detail) {}
+
+  public record ModerationRequest(@NotNull ReviewStatus status, @Size(max = 500) String reason) {}
+
+  public record ResolveReportRequest(@NotNull ReportAction action) {}
+
+  public record ReportView(
+      UUID id,
+      ReviewView review,
+      ReportReason reason,
+      String detail,
+      ReportStatus status,
+      Instant createdAt) {}
+}

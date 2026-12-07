@@ -1,0 +1,51 @@
+package com.kovil.returns.api;
+
+import com.kovil.integration.carrier.api.CarrierCode;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+
+/** Request and response bodies of the returns endpoints. */
+public final class ReturnDtos {
+
+  private ReturnDtos() {}
+
+  /** Buyer request. {@code exchangeSkuId} is required for EXCHANGE and rejected otherwise. */
+  public record CreateReturnRequest(
+      @NotNull UUID orderLineId,
+      @NotNull ReturnKind kind,
+      @NotNull ReturnReason reasonCode,
+      @Size(max = 500) String reasonNote,
+      @Min(1) @Max(99) int qty,
+      UUID exchangeSkuId,
+      @Size(max = 5) List<@NotBlank String> photoKeys) {}
+
+  public record ReturnView(
+      UUID id,
+      UUID orderId,
+      UUID sellerOrderId,
+      UUID orderLineId,
+      ReturnKind kind,
+      ReturnReason reasonCode,
+      int qty,
+      ReturnStatus status,
+      Long refundAmountKrw,
+      UUID replacementLineId,
+      CarrierCode pickupCarrier,
+      String pickupTrackingNo,
+      Instant requestedAt) {}
+
+  public record RejectRequest(@NotBlank @Size(max = 500) String reason) {}
+
+  public record PickupRequest(
+      @NotNull CarrierCode carrier,
+      @NotBlank @Pattern(regexp = "^[A-Za-z0-9-]{4,40}$") String trackingNo) {}
+
+  public record InspectionRequest(boolean passed, @Size(max = 500) String note) {}
+}

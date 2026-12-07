@@ -1,0 +1,91 @@
+package com.kovil.cart.internal;
+
+import com.kovil.cart.api.CartApi;
+import com.kovil.cart.api.CartDtos.CartView;
+import com.kovil.cart.api.CartLine;
+import com.kovil.catalog.api.CatalogSkuApi;
+import com.kovil.catalog.api.SkuSnapshot;
+import com.kovil.inventory.api.InventoryApi;
+import com.kovil.shared.web.ApiException;
+import com.kovil.shared.web.ErrorCode;
+import java.util.List;
+import java.util.UUID;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Cart commands. Quantities are checked against live stock; the checkout re-checks under lock. */
+@Service
+public class CartService implements CartApi {
+
+  static final int MIN_QTY = 1;
+  static final int MAX_QTY = 99;
+
+  private final CartRepository carts;
+  private final CatalogSkuApi catalog;
+  private final InventoryApi inventory;
+  private final CartViews views;
+
+  CartService(
+      CartRepository carts, CatalogSkuApi catalog, InventoryApi inventory, CartViews views) {
+    this.carts = carts;
+    this.catalog = catalog;
+    this.inventory = inventory;
+    this.views = views;
+  }
+
+  @Transactional(readOnly = true)
+  public CartView get(long userId) {
+    return views.build(carts.lines(userId));
+  }
+
+  @Transactional
+  public CartView setQty(long userId, UUID skuPublicId, int qty) {
+    if (qty < MIN_QTY || qty > MAX_QTY) {
+      throw new ApiException(
+          HttpStatus.UNPROCESSABLE_CONTENT,
+          ErrorCode.VALIDATION_FAILED,
+          "qty must be between 1 and 99");
+    }
+    SkuSnapshot sku =
+        catalog
+            .findByPublicId(skuPublicId)
+            .filter(SkuSnapshot::purchasable)
+            .orElseThrow(CartService::notFound);
+    if (inventory.available(sku.skuId()) < qty) {
+      throw new ApiException(
+          HttpStatus.UNPROCESSABLE_CONTENT,
+          InventoryApi.OUT_OF_STOCK,
+          "Requested quantity exceeds available stock");
+    }
+    long cartId = carts.ensureCart(userId);
+    carts.upsertItem(cartId, sku.skuId(), qty);
+    return get(userId);
+  }
+
+  @Transactional
+  public CartView remove(long userId, UUID skuPublicId) {
+    SkuSnapshot sku = catalog.findByPublicId(skuPublicId).orElseThrow(CartService::notFound);
+    long cartId = carts.findCartId(userId).orElseThrow(CartService::notFound);
+    if (carts.deleteItem(cartId, sku.skuId()) == 0) {
+      throw notFound();
+    }
+    return get(userId);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public List<CartLine> checkoutLines(long userId) {
+    return carts.lines(userId);
+  }
+
+  @Override
+  @Transactional
+  public void clear(long userId) {
+    carts.deleteAll(userId);
+  }
+
+  private static ApiException notFound() {
+    return new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Not found");
+  }
+}

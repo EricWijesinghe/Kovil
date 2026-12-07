@@ -1,0 +1,113 @@
+package com.kovil.inventory.internal;
+
+import com.kovil.inventory.api.InventoryApi;
+import com.kovil.shared.web.ApiException;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.UUID;
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Oversell guard: holds use a conditional UPDATE (on_hand - reserved >= qty), which takes the row
+ * lock and re-checks after any concurrent hold commits. Lines are locked in SKU order to avoid
+ * deadlocks between overlapping carts.
+ */
+@Component
+class StockLedger implements InventoryApi {
+
+  private static final String OUT_OF_STOCK_DETAIL = "Not enough stock for one or more items";
+
+  private final JdbcClient jdbc;
+
+  StockLedger(JdbcClient jdbc) {
+    this.jdbc = jdbc;
+  }
+
+  @Override
+  public int available(long skuId) {
+    return jdbc.sql("SELECT on_hand - reserved FROM inventory_level WHERE sku_id = :sku")
+        .param("sku", skuId)
+        .query(Integer.class)
+        .optional()
+        .orElse(0);
+  }
+
+  @Override
+  @Transactional
+  public void hold(UUID orderId, Map<Long, Integer> qtyBySku, Instant expiresAt) {
+    Timestamp expiry = Timestamp.from(expiresAt);
+    new TreeMap<>(qtyBySku).forEach((sku, qty) -> holdLine(orderId, sku, qty, expiry));
+  }
+
+  private void holdLine(UUID orderId, long skuId, int qty, Timestamp expiry) {
+    int updated =
+        jdbc.sql(
+                "UPDATE inventory_level SET reserved = reserved + :qty"
+                    + " WHERE sku_id = :sku AND on_hand - reserved >= :qty")
+            .param("qty", qty)
+            .param("sku", skuId)
+            .update();
+    if (updated == 0) {
+      throw new ApiException(HttpStatus.CONFLICT, OUT_OF_STOCK, OUT_OF_STOCK_DETAIL);
+    }
+    jdbc.sql(
+            "INSERT INTO stock_reservation (order_id, sku_id, qty, state, expires_at)"
+                + " VALUES (:oid, :sku, :qty, 'HELD', :exp)")
+        .param("oid", orderId)
+        .param("sku", skuId)
+        .param("qty", qty)
+        .param("exp", expiry)
+        .update();
+  }
+
+  @Override
+  @Transactional
+  public boolean commit(UUID orderId) {
+    int lines =
+        jdbc.sql(
+                """
+                WITH c AS (
+                    UPDATE stock_reservation SET state = 'COMMITTED'
+                    WHERE order_id = :oid AND state = 'HELD'
+                    RETURNING sku_id, qty)
+                UPDATE inventory_level i
+                   SET on_hand = i.on_hand - c.qty, reserved = i.reserved - c.qty
+                  FROM c WHERE i.sku_id = c.sku_id
+                """)
+            .param("oid", orderId)
+            .update();
+    return lines > 0;
+  }
+
+  @Override
+  @Transactional
+  public void release(UUID orderId) {
+    jdbc.sql(
+            """
+            WITH r AS (
+                UPDATE stock_reservation SET state = 'RELEASED'
+                WHERE order_id = :oid AND state = 'HELD'
+                RETURNING sku_id, qty)
+            UPDATE inventory_level i SET reserved = i.reserved - r.qty
+              FROM r WHERE i.sku_id = r.sku_id
+            """)
+        .param("oid", orderId)
+        .update();
+    jdbc.sql(
+            """
+            WITH r AS (
+                UPDATE stock_reservation SET state = 'RELEASED'
+                WHERE order_id = :oid AND state = 'COMMITTED'
+                RETURNING sku_id, qty)
+            UPDATE inventory_level i SET on_hand = i.on_hand + r.qty
+              FROM r WHERE i.sku_id = r.sku_id
+            """)
+        .param("oid", orderId)
+        .update();
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "mappings": [
+    {
+      "name": "Toss cancel (POST /v1/payments/{paymentKey}/cancel), inline body",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPathPattern": "/v1/payments/[^/]+/cancel",
+        "headers": {
+          "Authorization": { "matches": "Basic .+" },
+          "Idempotency-Key": { "matches": ".+" }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": {
+          "version": "2022-11-16",
+          "status": "CANCELED",
+          "cancels": [{ "cancelReason": "mock cancel", "canceledAt": "2026-12-07T11:00:00+09:00" }]
+        }
+      }
+    }
+  ]
+}

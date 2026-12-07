@@ -1,0 +1,90 @@
+package com.kovil.order.internal;
+
+import static com.kovil.order.internal.OrderState.PREPARING;
+import static com.kovil.order.internal.OrderState.SHIPPED;
+
+import com.kovil.order.api.OrderDtos.SellerOrder;
+import com.kovil.order.api.OrderDtos.ShipmentRequest;
+import com.kovil.order.api.OrderEvents.OrderShipped;
+import com.kovil.order.internal.OrderRows.SellerOrderRow;
+import com.kovil.shared.web.ApiException;
+import com.kovil.shared.web.CursorPage;
+import com.kovil.shared.web.ErrorCode;
+import com.kovil.shared.web.Limit;
+import java.util.List;
+import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Seller fulfilment: own order groups only. Order-level status follows the groups. */
+@Service
+public class SellerOrderService {
+
+  static final int MAX_TRACKING_LENGTH = 64;
+
+  private final OrderRepository repo;
+  private final OrderViews views;
+  private final ApplicationEventPublisher events;
+
+  SellerOrderService(OrderRepository repo, OrderViews views, ApplicationEventPublisher events) {
+    this.repo = repo;
+    this.views = views;
+    this.events = events;
+  }
+
+  @Transactional(readOnly = true)
+  public CursorPage<SellerOrder> list(long sellerId, String cursor, Integer limit) {
+    int size = Limit.clamp(limit);
+    List<SellerOrderRow> rows =
+        repo.sellerOrderPage(sellerId, OrderViews.afterId(cursor), size + 1);
+    return CursorPage.of(
+        rows.stream().map(views::sellerView).toList(), size, s -> s.id().toString());
+  }
+
+  @Transactional
+  public SellerOrder markPreparing(long sellerId, UUID id) {
+    SellerOrderRow group = lock(sellerId, id);
+    repo.updateSellerOrderStatus(id, group.status().moveTo(PREPARING));
+    syncOrder(group.orderId());
+    return views.sellerView(reload(sellerId, id));
+  }
+
+  @Transactional
+  public SellerOrder markShipped(long sellerId, UUID id, ShipmentRequest request) {
+    String carrier = requireText(request == null ? null : request.carrierCode(), "carrierCode");
+    String tracking = requireText(request == null ? null : request.trackingNo(), "trackingNo");
+    SellerOrderRow group = lock(sellerId, id);
+    group.status().moveTo(SHIPPED);
+    repo.setShipment(id, carrier, tracking);
+    syncOrder(group.orderId());
+    events.publishEvent(new OrderShipped(group.orderId(), id));
+    return views.sellerView(reload(sellerId, id));
+  }
+
+  private SellerOrderRow lock(long sellerId, UUID id) {
+    return repo.lockSellerOrder(id, sellerId).orElseThrow(OrderService::notFound);
+  }
+
+  private SellerOrderRow reload(long sellerId, UUID id) {
+    return repo.lockSellerOrder(id, sellerId).orElseThrow(OrderService::notFound);
+  }
+
+  /** The order's aggregate state is the earliest state among its seller groups. */
+  private void syncOrder(UUID orderId) {
+    List<OrderState> states =
+        repo.sellerOrders(orderId).stream().map(SellerOrderRow::status).toList();
+    repo.updateOrderStatus(orderId, OrderState.aggregate(states), null);
+  }
+
+  private static String requireText(String value, String field) {
+    if (value == null || value.isBlank() || value.length() > MAX_TRACKING_LENGTH) {
+      throw new ApiException(
+          HttpStatus.UNPROCESSABLE_CONTENT,
+          ErrorCode.VALIDATION_FAILED,
+          field + " is required (max " + MAX_TRACKING_LENGTH + " characters)");
+    }
+    return value.trim();
+  }
+}

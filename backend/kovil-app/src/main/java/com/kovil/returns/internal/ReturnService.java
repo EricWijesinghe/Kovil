@@ -1,0 +1,89 @@
+package com.kovil.returns.internal;
+
+import com.kovil.returns.api.ReturnDtos.CreateReturnRequest;
+import com.kovil.returns.api.ReturnDtos.ReturnView;
+import com.kovil.returns.api.ReturnKind;
+import com.kovil.shared.id.Ids;
+import java.time.Clock;
+import java.util.List;
+import java.util.UUID;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Buyer-side return and exchange requests. Ownership is checked on every lookup. */
+@Service
+public class ReturnService {
+
+  private final ReturnRepository repo;
+  private final Clock clock;
+
+  ReturnService(ReturnRepository repo, Clock clock) {
+    this.repo = repo;
+    this.clock = clock;
+  }
+
+  @Transactional
+  public ReturnView request(long buyerId, UUID orderId, CreateReturnRequest req) {
+    ReturnLine line =
+        repo.findOwnedLine(buyerId, orderId, req.orderLineId()).orElseThrow(ReturnErrors::notFound);
+    ReturnPolicy.requireEligible(line, clock.instant());
+    if (req.qty() > line.qty()) {
+      throw ReturnErrors.invalid("qty exceeds ordered quantity");
+    }
+    Long exchangeVariantId = resolveExchange(req, line);
+    List<String> photos = ReturnPolicy.validPhotos(req.photoKeys());
+    UUID id = Ids.newUuidV7();
+    insertOrConflict(
+        new NewReturn(
+            id,
+            line,
+            buyerId,
+            req.kind(),
+            req.reasonCode(),
+            req.reasonNote(),
+            req.qty(),
+            exchangeVariantId));
+    repo.insertPhotos(id, photos);
+    return repo.findForBuyer(id, buyerId).map(ReturnViews::of).orElseThrow(ReturnErrors::notFound);
+  }
+
+  @Transactional(readOnly = true)
+  public List<ReturnView> listForOrder(long buyerId, UUID orderId) {
+    return repo.listForOrderBuyer(orderId, buyerId).stream().map(ReturnViews::of).toList();
+  }
+
+  @Transactional(readOnly = true)
+  public ReturnView get(long buyerId, UUID id) {
+    return repo.findForBuyer(id, buyerId).map(ReturnViews::of).orElseThrow(ReturnErrors::notFound);
+  }
+
+  /** RETURN takes no variant. EXCHANGE needs another size of the same product. */
+  private Long resolveExchange(CreateReturnRequest req, ReturnLine line) {
+    if (req.kind() == ReturnKind.RETURN) {
+      if (req.exchangeSkuId() != null) {
+        throw ReturnErrors.invalid("exchangeSkuId is only valid for EXCHANGE");
+      }
+      return null;
+    }
+    if (req.exchangeSkuId() == null) {
+      throw ReturnErrors.invalid("exchangeSkuId is required for EXCHANGE");
+    }
+    ReturnRepository.VariantRef variant =
+        repo.findVariant(req.exchangeSkuId())
+            .orElseThrow(() -> ReturnErrors.invalid("exchange variant unknown"));
+    if (variant.productId() != line.productId() || variant.id() == line.skuId()) {
+      throw ReturnErrors.invalid("exchange must be another size of the same product");
+    }
+    return variant.id();
+  }
+
+  private void insertOrConflict(NewReturn n) {
+    try {
+      repo.insert(n);
+    } catch (DuplicateKeyException ex) {
+      throw ReturnErrors.conflict(
+          ReturnErrors.ALREADY_OPEN, "A return is already open for this line");
+    }
+  }
+}

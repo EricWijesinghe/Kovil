@@ -1,0 +1,25 @@
+{
+  "mappings": [
+    {
+      "name": "Toss re-fetch by paymentKey (GET /v1/payments/{paymentKey}) used after webhook delivery",
+      "priority": 1,
+      "request": {
+        "method": "GET",
+        "urlPathPattern": "/v1/payments/pk_test_[^/]+"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": {
+          "version": "2022-11-16",
+          "paymentKey": "pk_test_refetch",
+          "orderId": "0190a000-0000-7000-8000-000000000001",
+          "status": "DONE",
+          "totalAmount": 50000,
+          "method": "카드",
+          "approvedAt": "2026-12-07T10:00:00+09:00"
+        }
+      }
+    }
+  ]
+}

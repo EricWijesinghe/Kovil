@@ -1,0 +1,58 @@
+package com.kovil.order.internal;
+
+import java.time.Instant;
+import java.util.UUID;
+
+/** Persistence rows for the order module. Internal to the module. */
+final class OrderRows {
+
+  private OrderRows() {}
+
+  record OrderRow(
+      UUID id,
+      String orderNo,
+      long buyerId,
+      OrderState status,
+      long itemsKrw,
+      long discountKrw,
+      long shippingKrw,
+      long totalKrw,
+      Instant reservationExpiresAt,
+      Instant createdAt,
+      Instant paidAt) {}
+
+  record SellerOrderRow(
+      UUID id,
+      UUID orderId,
+      long sellerId,
+      OrderState status,
+      long subtotalKrw,
+      String carrierCode,
+      String trackingNo,
+      Instant shippedAt) {}
+
+  record LineRow(
+      UUID id,
+      UUID sellerOrderId,
+      UUID skuPublicId,
+      String title,
+      String size,
+      String color,
+      int qty,
+      long unitPriceKrw,
+      long lineTotalKrw) {}
+
+  /** A line to insert at checkout; prices are already snapshotted. */
+  record NewLine(
+      UUID id,
+      UUID orderId,
+      UUID sellerOrderId,
+      long skuId,
+      UUID skuPublicId,
+      String title,
+      String size,
+      String color,
+      int qty,
+      long unitPriceKrw,
+      long lineTotalKrw) {}
+}
