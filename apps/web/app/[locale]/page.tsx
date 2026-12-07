@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -58,7 +59,7 @@ export default async function HomePage({ params }: Props) {
           </div>
         </div>
         {collage.length === 3 ? (
-          <div className="k-hero-collage" aria-hidden="true">
+          <div className="k-hero-collage" aria-hidden="true" data-parallax="0.12">
             {collage.map((p, i) => (
               <Image key={p.id} src={p.thumbnailUrl} alt="" width={400} height={500} sizes="(max-width: 860px) 46vw, 260px" priority={i === 0} />
             ))}
@@ -66,13 +67,13 @@ export default async function HomePage({ params }: Props) {
         ) : null}
       </section>
 
-      <section className="k-section" aria-labelledby="home-categories">
+      <section className="k-section" aria-labelledby="home-categories" data-reveal>
         <div className="k-section-head">
           <h2 id="home-categories">{copy(locale, "categoriesTitle")}</h2>
         </div>
         <ul className="k-tiles">
           {CATEGORY_SLUGS.map((slug) => (
-            <li key={slug}>
+            <li key={slug} style={{ "--k-i": CATEGORY_SLUGS.indexOf(slug) } as CSSProperties}>
               <Link href={`/${locale}/categories/${slug}`} className="k-glass k-tile">
                 <span>{copy(locale, CATEGORY_LABEL[slug])}</span>
                 <span aria-hidden="true" className="k-tile-arrow">→</span>
@@ -83,7 +84,7 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {rails.map((rail) => (
-        <section key={rail.key} className="k-section" aria-labelledby={`rail-${rail.key}`}>
+        <section key={rail.key} className="k-section" aria-labelledby={`rail-${rail.key}`} data-reveal>
           <div className="k-section-head">
             <h2 id={`rail-${rail.key}`}>{rail.title}</h2>
             <Link href={rail.href} className="k-link">
@@ -98,7 +99,7 @@ export default async function HomePage({ params }: Props) {
         </section>
       ))}
 
-      <section className="k-section k-glass k-seller" aria-labelledby="home-seller">
+      <section className="k-section k-glass k-seller" aria-labelledby="home-seller" data-reveal>
         <div>
           <h2 id="home-seller">{copy(locale, "sellerTitle")}</h2>
           <p>{copy(locale, "sellerBody")}</p>
@@ -108,10 +109,10 @@ export default async function HomePage({ params }: Props) {
         </Link>
       </section>
 
-      <section className="k-section" aria-label={t(locale, "w.home.title")}>
+      <section className="k-section" aria-label={t(locale, "w.home.title")} data-reveal>
         <ul className="k-trust">
           {trust.map((item) => (
-            <li key={item.title} className="k-glass k-trust-item">
+            <li key={item.title} className="k-glass k-trust-item" style={{ "--k-i": trust.indexOf(item) } as CSSProperties}>
               <span className="k-trust-mark" aria-hidden="true">{item.mark}</span>
               <div>
                 <strong>{item.title}</strong>

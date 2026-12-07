@@ -1,8 +1,6 @@
-/* Kovil Glass (ADR-030). Tokens come from packages/ui via lib/tokens.ts as --k-* custom properties. */
+/* Kovil Glass, light-first (ADR-030 rev.3). Tokens come from packages/ui via lib/tokens.ts as --k-* custom properties. */
 :root {
-  /* AA on glass: secondary and tertiary text raised from the packages/ui defaults. */
-  --k-color-textDim: rgb(255 255 255 / 0.86);
-  --k-color-textFaint: rgb(255 255 255 / 0.68);
+  --k-ease-out: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 /* Self-hosted Pretendard Variable (OFL, public/fonts/PRETENDARD-OFL.txt). Split by unicode-range.
@@ -38,7 +36,7 @@
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 html:lang(ko) {
@@ -50,11 +48,7 @@ body {
   margin: 0;
   min-height: 100dvh;
   font-family: "Pretendard Variable", system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans Arabic", "Noto Sans", sans-serif;
-  background:
-    radial-gradient(60rem 40rem at 8% -12%, color-mix(in srgb, var(--k-color-blob-violet) 32%, transparent), transparent 62%),
-    radial-gradient(52rem 36rem at 104% -6%, color-mix(in srgb, var(--k-color-teal) 20%, transparent), transparent 60%),
-    var(--k-color-night);
-  background-attachment: fixed;
+  background: var(--k-color-page);
   color: var(--k-color-text);
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
@@ -77,7 +71,8 @@ h3 {
 }
 
 h1 {
-  font-size: clamp(2rem, 4.6vw, 3.25rem);
+  font-size: clamp(2.25rem, 5.6vw, 4rem);
+  letter-spacing: -0.03em;
   margin-block-end: 1rem;
 }
 
@@ -120,8 +115,9 @@ a {
   border: 1px solid var(--k-color-glassBorder);
   border-radius: var(--k-radius-lg);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.16),
-    0 24px 60px -32px color-mix(in srgb, var(--k-color-ink) 85%, transparent);
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 1px 2px rgb(0 0 0 / 0.04),
+    0 8px 24px -12px rgb(0 0 0 / 0.1);
   -webkit-backdrop-filter: blur(var(--k-blur-glass)) saturate(140%);
   backdrop-filter: blur(var(--k-blur-glass)) saturate(140%);
 }
@@ -158,19 +154,32 @@ a {
 
 /* Header */
 
+/* Full-bleed frosted bar; content aligns to the 76rem column via the inline padding. */
 .k-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem 1.5rem;
-  margin: 0.75rem auto 0;
-  padding: 0.5rem 1rem 0.5rem 1.25rem;
-  width: calc(100% - 2 * clamp(0.75rem, 3vw, 2rem));
-  max-width: 76rem;
+  margin: 0;
+  padding-block: 0.25rem;
+  padding-inline: max(clamp(1rem, 3vw, 2rem), calc((100% - 76rem) / 2 + clamp(1rem, 3vw, 2rem)));
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  border-block-end: 1px solid var(--k-color-glassBorder);
+  background: color-mix(in srgb, var(--k-color-page) 72%, transparent);
+  box-shadow: none;
   position: sticky;
-  inset-block-start: 0.5rem;
+  inset-block-start: 0;
   z-index: 10;
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  transition: box-shadow 300ms var(--k-ease-out);
+}
+
+html[data-scrolled="true"] .k-header {
+  box-shadow: 0 6px 24px -16px rgb(0 0 0 / 0.18);
 }
 
 .k-brand {
@@ -233,7 +242,7 @@ a {
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--k-color-teal);
+  color: var(--k-color-brand-text);
   margin-block-end: 0.75rem;
 }
 
@@ -265,13 +274,20 @@ a {
 
 /* Hero */
 
+/* White hero: no card, the product art carries the section. */
 .k-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
   gap: clamp(1.5rem, 4vw, 3rem);
-  padding: clamp(1.5rem, 4vw, 3.5rem);
-  margin-block-start: 0.5rem;
+  padding: clamp(2rem, 6vw, 5rem) 0 clamp(1rem, 3vw, 2rem);
+  margin-block-start: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   overflow: hidden;
 }
 
@@ -312,8 +328,8 @@ a {
   aspect-ratio: 4 / 5;
   object-fit: cover;
   border-radius: var(--k-radius-lg);
-  border: 1px solid var(--k-color-glassBorder);
-  box-shadow: 0 30px 60px -28px color-mix(in srgb, var(--k-color-ink) 90%, transparent);
+  border: 0;
+  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.28);
   animation: k-float 7s ease-in-out infinite alternate;
 }
 
@@ -427,17 +443,6 @@ a {
   color: var(--k-color-textDim);
 }
 
-.k-tiles > li:nth-child(3n + 1) .k-tile {
-  background: linear-gradient(150deg, color-mix(in srgb, var(--k-color-blob-violet) 50%, transparent), color-mix(in srgb, var(--k-color-text) 6%, transparent));
-}
-
-.k-tiles > li:nth-child(3n + 2) .k-tile {
-  background: linear-gradient(150deg, color-mix(in srgb, var(--k-color-teal) 42%, transparent), color-mix(in srgb, var(--k-color-text) 6%, transparent));
-}
-
-.k-tiles > li:nth-child(3n) .k-tile {
-  background: linear-gradient(150deg, color-mix(in srgb, var(--k-color-saffron) 38%, transparent), color-mix(in srgb, var(--k-color-text) 6%, transparent));
-}
 
 /* Product rails and grids */
 
@@ -470,6 +475,11 @@ a {
 
 .k-card {
   padding: 0.5rem;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -494,7 +504,7 @@ a {
   overflow: hidden;
   border-radius: var(--k-radius-md);
   aspect-ratio: 4 / 5;
-  background: var(--k-color-glassStrong);
+  background: var(--k-color-paper);
 }
 
 .k-card-media img {
@@ -636,9 +646,7 @@ a {
   align-items: center;
   gap: 1.5rem;
   padding: clamp(1.5rem, 4vw, 2.5rem);
-  background:
-    linear-gradient(120deg, color-mix(in srgb, var(--k-color-brand-bg) 26%, transparent), color-mix(in srgb, var(--k-color-trust-bg) 18%, transparent)),
-    var(--k-color-glass);
+  background: var(--k-color-surface-calm-bg);
 }
 
 .k-seller p {
@@ -954,13 +962,20 @@ html[dir="rtl"] .k-tile-arrow {
   transform: scaleX(-1);
 }
 
-/* Site footer (legal links, seller-of-record block). Full-strength text on the strongest glass for AA. */
+/* Legal footer: full-bleed grouped grey, hairline top edge, ink text for AA. */
 .k-footer {
-  margin-top: 3rem;
-  padding: 1.5rem;
+  max-width: none;
+  display: block;
+  margin: 4rem 0 0;
+  padding: 2.5rem max(clamp(1rem, 3vw, 2rem), calc((100% - 76rem) / 2 + clamp(1rem, 3vw, 2rem))) 3rem;
   color: var(--k-color-text);
-  background: var(--k-color-glassStrong);
-  border-radius: var(--k-radius-lg);
+  background: var(--k-color-surface-calm-bg);
+  border: 0;
+  border-block-start: 1px solid var(--k-color-glassBorder);
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 .k-footer-nav {
@@ -990,4 +1005,142 @@ html[dir="rtl"] .k-tile-arrow {
   margin: 0;
   font-size: 0.8125rem;
   color: var(--k-color-text);
+}
+
+/* Motion (ADR-030 rev.3). Everything here collapses under prefers-reduced-motion, see the block near the top. */
+
+/* Route entrance: template.tsx re-mounts per navigation. */
+.k-page {
+  animation: k-page-in 480ms var(--k-ease-out) both;
+}
+
+@keyframes k-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Scroll reveal: sections start hidden only when Motion.tsx has set k-motion (JS on, motion allowed). */
+.k-motion [data-reveal] {
+  transition:
+    opacity 700ms var(--k-ease-out),
+    transform 900ms var(--k-ease-out);
+}
+
+.k-motion [data-reveal]:not(.is-in) {
+  opacity: 0;
+  transform: translateY(28px);
+}
+
+.k-motion .k-tiles > li,
+.k-motion .k-trust-item {
+  transition-delay: calc(var(--k-i, 0) * 70ms);
+}
+
+/* Product art fades in once decoded, not on a hard pop. */
+.k-gallery img,
+.k-card-media img {
+  animation: k-fade 600ms var(--k-ease-out) both;
+}
+
+@keyframes k-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Press feedback: shrink and tint, springs approximated with the ease-out curve. */
+.k-cta:active,
+.k-tile:active,
+.k-nav-link:active {
+  transform: scale(0.97);
+  transition-duration: 120ms;
+}
+
+/* Skeleton shimmer for loading.tsx. */
+.k-skeleton-page {
+  display: grid;
+  gap: 1rem;
+  padding-block: 3rem;
+}
+
+.k-skeleton {
+  display: block;
+  border-radius: var(--k-radius-md);
+  background: linear-gradient(90deg, var(--k-color-paper) 25%, #ffffff 50%, var(--k-color-paper) 75%);
+  background-size: 200% 100%;
+  animation: k-shimmer 1.4s linear infinite;
+}
+
+.k-skeleton-title {
+  inline-size: min(28rem, 80%);
+  block-size: 2.5rem;
+}
+
+.k-skeleton-line {
+  inline-size: min(36rem, 100%);
+  block-size: 1rem;
+}
+
+.k-skeleton-short {
+  inline-size: 40%;
+}
+
+.k-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+}
+
+.k-skeleton-card {
+  aspect-ratio: 4 / 5;
+}
+
+@keyframes k-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* Cross-document navigations (MPA) cross-fade where the View Transitions API exists. */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 320ms;
+  animation-timing-function: var(--k-ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .k-page,
+  .k-gallery img,
+  .k-card-media img,
+  .k-skeleton {
+    animation: none;
+  }
+
+  .k-motion [data-reveal],
+  .k-motion [data-reveal]:not(.is-in) {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 1ms;
+  }
 }
