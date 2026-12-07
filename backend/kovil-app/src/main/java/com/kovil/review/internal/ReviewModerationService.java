@@ -15,7 +15,10 @@ import com.kovil.shared.web.CursorPage;
 import com.kovil.shared.web.Limit;
 import com.kovil.shared.web.RequestParams;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.IntStream;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -65,8 +68,7 @@ public class ReviewModerationService {
     long after = decoded == null ? 0L : decoded;
     List<ReportRow> rows = engagement.listOpen(after, size + 1);
     CursorPage<ReportRow> page = CursorPage.of(rows, size, r -> String.valueOf(r.id()));
-    List<ReportView> views = page.items().stream().map(this::reportView).toList();
-    return new CursorPage<>(views, page.nextCursor());
+    return new CursorPage<>(reportViews(page.items()), page.nextCursor());
   }
 
   /** UPHOLD hides the reported review; DISMISS leaves it published. Either closes the report. */
@@ -88,15 +90,26 @@ public class ReviewModerationService {
     }
   }
 
-  private ReportView reportView(ReportRow report) {
-    ReviewRow review = reviews.findById(report.reviewId()).orElseThrow();
-    return new ReportView(
-        report.publicId(),
-        reviews.view(review),
-        report.reason(),
-        report.detail(),
-        report.status(),
-        report.createdAt());
+  /** Batches the reviews and their media, so a page costs a fixed number of queries. */
+  private List<ReportView> reportViews(List<ReportRow> items) {
+    List<Long> reviewIds = items.stream().map(ReportRow::reviewId).distinct().toList();
+    Map<Long, ReviewRow> byId = reviews.findAllByIds(reviewIds);
+    List<ReviewRow> reviewRows =
+        items.stream().map(r -> Optional.ofNullable(byId.get(r.reviewId())).orElseThrow()).toList();
+    List<ReviewView> reviewViews = reviews.views(reviewRows);
+    return IntStream.range(0, items.size())
+        .mapToObj(
+            i -> {
+              ReportRow report = items.get(i);
+              return new ReportView(
+                  report.publicId(),
+                  reviewViews.get(i),
+                  report.reason(),
+                  report.detail(),
+                  report.status(),
+                  report.createdAt());
+            })
+        .toList();
   }
 
   /** Moves the aggregates by the status delta, so hidden reviews stop counting at once. */

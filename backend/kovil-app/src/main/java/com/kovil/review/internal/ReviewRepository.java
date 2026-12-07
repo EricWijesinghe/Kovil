@@ -31,6 +31,20 @@ class ReviewRepository {
     return one("r.id = :id", "id", id, "");
   }
 
+  /** One query for a page of reviews (moderation queue). Keyed by review id. */
+  Map<Long, ReviewRow> findAllByIds(List<Long> ids) {
+    if (ids.isEmpty()) {
+      return Map.of();
+    }
+    return jdbc
+        .sql("SELECT " + ReviewRow.COLUMNS + ReviewRow.FROM + " WHERE r.id IN (:ids)")
+        .param("ids", ids)
+        .query(mapper)
+        .list()
+        .stream()
+        .collect(java.util.stream.Collectors.toMap(ReviewRow::id, r -> r));
+  }
+
   Optional<ReviewRow> findByPublicId(UUID publicId) {
     return one("r.public_id = :pid", "pid", publicId, "");
   }
