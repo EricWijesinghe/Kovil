@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SOLID_GLASS, blurIntensity, glassFill, liquidStyleFor, materialFor, solidFill } from "./glassMaterial";
+import { GLASS_LAYER, splitGlassStyle, SOLID_GLASS, blurIntensity, glassFill, liquidStyleFor, materialFor, solidFill } from "./glassMaterial";
 
 describe("materialFor", () => {
   it("maps legacy strong flag to thick and default to regular", () => {
@@ -54,5 +54,19 @@ describe("solidFill", () => {
 
   it("rejects malformed tints", () => {
     expect(() => solidFill("#19D3C5FF")).toThrow(TypeError);
+  });
+});
+
+describe("GLASS_LAYER", () => {
+  it("paints children above the blur and sheen layers", () => {
+    expect(GLASS_LAYER.content).toBeGreaterThan(GLASS_LAYER.back);
+  });
+});
+
+describe("splitGlassStyle", () => {
+  it("moves padding and flex layout to the content layer and keeps paint on the surface", () => {
+    const { surface, content } = splitGlassStyle({ width: 56, padding: 8, flexDirection: "row", backgroundColor: "#fff" });
+    expect(content).toEqual({ padding: 8, flexDirection: "row" });
+    expect(surface).toEqual({ width: 56, backgroundColor: "#fff" });
   });
 });

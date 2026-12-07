@@ -1,6 +1,27 @@
 /** Glass material weights. thin = lightest veil, thick = most opaque, closest to a solid card. */
 export type GlassMaterial = "thin" | "regular" | "thick";
 
+/**
+ * Stacking for Glass. Decorative blur and sheen sit at `back`; children sit in a positioned `content` layer above
+ * them. Web paints positioned (absolute) layers over non-positioned siblings regardless of DOM order, which is
+ * why unpositioned icons and text were hidden under the blur.
+ */
+export const GLASS_LAYER = { back: 0, content: 1 } as const;
+
+const CONTENT_LAYOUT = new Set(["flexDirection", "alignItems", "justifyContent", "flexWrap", "gap", "rowGap", "columnGap"]);
+
+/** Splits a flattened style: layout (padding, flex, gap) moves to the content layer, paint and size stay on the surface. */
+export function splitGlassStyle<T extends Record<string, unknown>>(flat: T): { surface: Partial<T>; content: Partial<T> } {
+  const surface: Partial<T> = {};
+  const content: Partial<T> = {};
+  for (const key of Object.keys(flat) as (keyof T)[]) {
+    const isLayout = String(key).startsWith("padding") || CONTENT_LAYOUT.has(String(key));
+    if (isLayout) content[key] = flat[key];
+    else surface[key] = flat[key];
+  }
+  return { surface, content };
+}
+
 /** Solid fallback for Reduce Transparency when no tint is given: opaque white. */
 export const SOLID_GLASS = "#FFFFFF";
 
