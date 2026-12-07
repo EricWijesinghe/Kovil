@@ -42,3 +42,4 @@ GoogleService-Info.plist
 .vscode/
 .claude/settings.local.json
 .claude/session-handoff.md
+.claude/
