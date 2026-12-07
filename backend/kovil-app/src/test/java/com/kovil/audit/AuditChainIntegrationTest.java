@@ -10,6 +10,7 @@ import javax.sql.DataSource;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
@@ -80,7 +81,8 @@ class AuditChainIntegrationTest extends PostgresIntegrationTest {
                             + " 'otp.maxPerHour', '9', id, now(), now() + interval '1 hour' FROM"
                             + " users LIMIT 1")
                     .update())
-        .hasMessageContaining("change_request_applicable_at_check");
+        .isInstanceOf(DataIntegrityViolationException.class)
+        .hasMessageContaining("change_request_check");
   }
 
   private static void append(String action) {

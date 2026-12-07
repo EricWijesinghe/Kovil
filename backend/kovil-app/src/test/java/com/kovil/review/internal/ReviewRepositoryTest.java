@@ -48,13 +48,13 @@ class ReviewRepositoryTest extends PostgresIntegrationTest {
     stats.move(
         product,
         ReviewStats.NONE,
-        ReviewStats.contribution(ReviewStatus.PUBLISHED, 4, FitFeedback.SMALL));
+        ReviewStats.contribution(ReviewStatus.PUBLISHED, 4, FitFeedback.TRUE_TO_SIZE));
 
     ReviewRow row = reviews.findById(id).orElseThrow();
     stats.move(
         product,
         ReviewStats.of(row),
-        ReviewStats.contribution(ReviewStatus.HIDDEN, 4, FitFeedback.SMALL));
+        ReviewStats.contribution(ReviewStatus.HIDDEN, 4, FitFeedback.TRUE_TO_SIZE));
     assertThat(stats.find(product)).isEqualTo(ReviewStats.NONE);
 
     reviews.delete(id);

@@ -122,12 +122,13 @@ class PaymentReplayIT extends PostgresIntegrationTest {
     jdbc.sql(
             """
             INSERT INTO orders (id, buyer_id, order_no, status, items_krw, discount_krw,
-                                shipping_krw, total_krw, currency, ship_to, reservation_expires_at)
-            VALUES (:id, :b, :no, 'CREATED', :amt, 0, 0, :amt, 'KRW', '{}'::jsonb,
+                                shipping_krw, total_krw, currency, address_id, reservation_expires_at)
+            VALUES (:id, :b, :no, 'PENDING_PAYMENT', :amt, 0, 0, :amt, 'KRW', :addr,
                     now() + interval '15 minutes')
             """)
         .param("id", id)
         .param("b", seedUser())
+        .param("addr", Ids.newUuidV7())
         .param("no", "KV-T-" + id.toString().substring(0, 8))
         .param("amt", AMOUNT)
         .update();
