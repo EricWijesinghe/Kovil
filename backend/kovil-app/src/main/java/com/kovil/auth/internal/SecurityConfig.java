@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -40,13 +41,39 @@ class SecurityConfig {
     "/v1/admin/auth/totp"
   };
 
+  /**
+   * Anonymous read-only routes (catalog, ads serving, CMS). GET only, so writes stay authenticated.
+   */
+  static final String[] PUBLIC_GET_ROUTES = {
+    "/v1/categories",
+    "/v1/categories/*/products",
+    "/v1/products",
+    "/v1/products/*",
+    "/v1/ads/serve",
+    "/v1/content/*",
+    "/v1/content/*/*"
+  };
+
+  /**
+   * Anonymous POST routes with their own abuse controls (ad events are rate-limited and deduped).
+   */
+  static final String[] PUBLIC_POST_ROUTES = {"/v1/ads/events"};
+
   @Bean
   SecurityFilterChain apiFilterChain(HttpSecurity http) throws Exception {
     // CSRF is off: no cookie-based auth on these routes; every call carries a bearer token.
     http.csrf(csrf -> csrf.disable())
         .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(
-            auth -> auth.requestMatchers(PUBLIC_ROUTES).permitAll().anyRequest().authenticated())
+            auth ->
+                auth.requestMatchers(PUBLIC_ROUTES)
+                    .permitAll()
+                    .requestMatchers(HttpMethod.GET, PUBLIC_GET_ROUTES)
+                    .permitAll()
+                    .requestMatchers(HttpMethod.POST, PUBLIC_POST_ROUTES)
+                    .permitAll()
+                    .anyRequest()
+                    .authenticated())
         .exceptionHandling(
             ex ->
                 ex.authenticationEntryPoint(

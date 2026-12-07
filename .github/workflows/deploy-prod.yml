@@ -1,0 +1,45 @@
+name: deploy-prod
+
+# Production is manual only. The `prod` environment requires owner approval (environment protection rule).
+# Deploys the same digest that passed staging; no tag or `latest` input is accepted.
+# Skipped unless AWS_DEPLOY_ROLE_ARN_PROD and ECS_CLUSTER_PROD are set.
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_digest:
+        description: "Digest that passed staging, sha256:<64 hex>"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: vars.AWS_DEPLOY_ROLE_ARN_PROD != '' && vars.ECS_CLUSTER_PROD != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: prod
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/ecs-deploy
+        with:
+          environment-name: prod
+          role-arn: ${{ vars.AWS_DEPLOY_ROLE_ARN_PROD }}
+          region: ${{ vars.AWS_REGION || 'ap-northeast-2' }}
+          cluster: ${{ vars.ECS_CLUSTER_PROD }}
+          service: ${{ vars.ECS_SERVICE_PROD || 'kovil-prod-api' }}
+          container: ${{ vars.ECS_CONTAINER || 'api' }}
+          ecr-repository: ${{ vars.ECR_REPOSITORY || 'kovil-api' }}
+          image-digest: ${{ inputs.image_digest }}
+          run-migrations: ${{ vars.RUN_MIGRATIONS_PROD || 'false' }}
+          health-url: ${{ vars.API_URL_PROD || '' }}

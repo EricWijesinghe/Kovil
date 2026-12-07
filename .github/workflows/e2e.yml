@@ -1,0 +1,58 @@
+name: e2e
+
+# PR smoke + nightly full: Playwright against built console and web, sandbox escape tests.
+# Skips cleanly until pnpm-lock.yaml is committed (same gate as ci.yml).
+
+on:
+  pull_request:
+  schedule:
+    - cron: "17 18 * * *" # 03:17 KST nightly
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  playwright:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - id: lock
+        run: echo "present=$(test -f pnpm-lock.yaml && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - if: steps.lock.outputs.present != 'true'
+        run: echo "::notice::pnpm-lock.yaml not committed yet; E2E skipped"
+      - if: steps.lock.outputs.present == 'true'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - if: steps.lock.outputs.present == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version-file: .node-version, cache: pnpm }
+      - if: steps.lock.outputs.present == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.lock.outputs.present == 'true'
+        run: pnpm --filter @kovil/console --filter @kovil/web build
+      - if: steps.lock.outputs.present == 'true'
+        run: pnpm --filter @kovil/e2e install-browsers
+      - if: steps.lock.outputs.present == 'true'
+        name: Serve built apps
+        run: |
+          pnpm --filter @kovil/console exec vite preview --host 127.0.0.1 --port 4173 --strictPort > "$RUNNER_TEMP/console.log" 2>&1 &
+          pnpm --filter @kovil/web exec next start --hostname 127.0.0.1 --port 3000 > "$RUNNER_TEMP/web.log" 2>&1 &
+          curl --retry 30 --retry-delay 2 --retry-connrefused -fsS http://127.0.0.1:4173/ -o /dev/null
+          curl --retry 30 --retry-delay 2 --retry-connrefused -fsS http://127.0.0.1:3000/en -o /dev/null
+      - if: steps.lock.outputs.present == 'true'
+        name: Playwright
+        env:
+          CI: "true"
+          CONSOLE_BASE_URL: http://127.0.0.1:4173
+          WEB_BASE_URL: http://127.0.0.1:3000
+          ADS_SANDBOX_CREATIVE_URL: ${{ vars.ADS_SANDBOX_CREATIVE_URL }}
+        run: pnpm --filter @kovil/e2e e2e
+      - if: failure() && steps.lock.outputs.present == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: e2e-report, path: e2e/playwright-report/, retention-days: 7 }

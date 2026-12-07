@@ -1,0 +1,42 @@
+import { defineConfig, devices } from "@playwright/test";
+
+// Base URLs come from env so CI can point at built, locally served apps (see e2e.yml).
+const CONSOLE_URL = process.env.CONSOLE_BASE_URL ?? "http://localhost:4173";
+const WEB_URL = process.env.WEB_BASE_URL ?? "http://localhost:3000";
+
+export default defineConfig({
+  testDir: "./tests",
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 1 : 0,
+  workers: process.env.CI ? 2 : undefined,
+  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
+  use: {
+    trace: "retain-on-failure",
+    screenshot: "only-on-failure",
+    // Reduce motion for deterministic screenshots and a11y checks (docs/06 22.6).
+    reducedMotion: "reduce",
+  },
+  projects: [
+    {
+      name: "console-chromium",
+      testDir: "./tests/console",
+      use: { ...devices["Desktop Chrome"], baseURL: CONSOLE_URL },
+    },
+    {
+      name: "web-chromium",
+      testDir: "./tests/web",
+      use: { ...devices["Desktop Chrome"], baseURL: WEB_URL },
+    },
+    {
+      name: "web-mobile-chromium",
+      testDir: "./tests/web",
+      use: { ...devices["Pixel 7"], baseURL: WEB_URL },
+    },
+    {
+      name: "sandbox",
+      testDir: "./tests/sandbox",
+      use: { ...devices["Desktop Chrome"], baseURL: WEB_URL },
+    },
+  ],
+});

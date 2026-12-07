@@ -107,6 +107,17 @@ jobs:
             terraform -chdir="$dir" validate -no-color
           done
 
+  dockerfile:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
+        with: { dockerfile: backend/Dockerfile, failure-threshold: warning }
+
   openapi-diff:
     needs: changes
     if: needs.changes.outputs.api == 'true'
@@ -159,7 +170,7 @@ jobs:
 
   ci:
     if: always()
-    needs: [changes, backend, js, terraform, openapi-diff, gitleaks, dependency-review]
+    needs: [changes, backend, js, terraform, dockerfile, openapi-diff, gitleaks, dependency-review]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}

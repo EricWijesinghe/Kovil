@@ -1,0 +1,40 @@
+package com.kovil.auth.internal;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.Arrays;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.server.PathContainer;
+import org.springframework.web.util.pattern.PathPatternParser;
+
+/** Guards the anonymous route lists: public reads must match, private areas must never. */
+class PublicRoutesTest {
+
+  private static boolean matches(String[] patterns, String path) {
+    PathContainer container = PathContainer.parsePath(path);
+    return Arrays.stream(patterns)
+        .anyMatch(p -> PathPatternParser.defaultInstance.parse(p).matches(container));
+  }
+
+  @Test
+  void catalogAdsAndContentReadsArePublic() {
+    String[] get = SecurityConfig.PUBLIC_GET_ROUTES;
+    assertThat(matches(get, "/v1/products")).isTrue();
+    assertThat(matches(get, "/v1/products/0191d2c4-7b1e-7000-8000-000000000001")).isTrue();
+    assertThat(matches(get, "/v1/categories/tops/products")).isTrue();
+    assertThat(matches(get, "/v1/ads/serve")).isTrue();
+    assertThat(matches(get, "/v1/content/blog/hello")).isTrue();
+  }
+
+  @Test
+  void privateAreasAreNeverAnonymous() {
+    for (String path :
+        new String[] {
+          "/v1/seller/products", "/v1/admin/products/review", "/v1/me", "/v1/admin/settings"
+        }) {
+      assertThat(matches(SecurityConfig.PUBLIC_GET_ROUTES, path)).as(path).isFalse();
+      assertThat(matches(SecurityConfig.PUBLIC_POST_ROUTES, path)).as(path).isFalse();
+      assertThat(matches(SecurityConfig.PUBLIC_ROUTES, path)).as(path).isFalse();
+    }
+  }
+}

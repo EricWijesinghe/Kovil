@@ -1,0 +1,43 @@
+name: deploy-stg
+
+# Staging is dispatch-only with the digest that passed dev. Skipped unless AWS_DEPLOY_ROLE_ARN_STG and ECS_CLUSTER_STG are set.
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_digest:
+        description: "Image digest, sha256:<64 hex>"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-stg
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: vars.AWS_DEPLOY_ROLE_ARN_STG != '' && vars.ECS_CLUSTER_STG != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: stg
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/ecs-deploy
+        with:
+          environment-name: stg
+          role-arn: ${{ vars.AWS_DEPLOY_ROLE_ARN_STG }}
+          region: ${{ vars.AWS_REGION || 'ap-northeast-2' }}
+          cluster: ${{ vars.ECS_CLUSTER_STG }}
+          service: ${{ vars.ECS_SERVICE_STG || 'kovil-stg-api' }}
+          container: ${{ vars.ECS_CONTAINER || 'api' }}
+          ecr-repository: ${{ vars.ECR_REPOSITORY || 'kovil-api' }}
+          image-digest: ${{ inputs.image_digest }}
+          run-migrations: ${{ vars.RUN_MIGRATIONS_STG || 'false' }}
+          health-url: ${{ vars.API_URL_STG || '' }}

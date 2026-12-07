@@ -1,0 +1,23 @@
+# Sign-in with a seeded test account (password method). Credentials come from CI secrets, never this file.
+appId: ${APP_ID}
+env:
+  TEST_EMAIL: ${TEST_EMAIL}
+  TEST_PASSWORD: ${TEST_PASSWORD}
+---
+- launchApp:
+    clearState: true
+- tapOn: "Profile"
+- tapOn: "Sign in"
+- tapOn:
+    id: "Email"
+- inputText: ${TEST_EMAIL}
+- hideKeyboard
+- tapOn:
+    id: "Password (8+ characters)"
+- inputText: ${TEST_PASSWORD}
+- hideKeyboard
+- tapOn: "Sign in"
+- extendedWaitUntil:
+    visible: "Profile"
+    timeout: 15000
+- takeScreenshot: build/maestro/sign-in-ok

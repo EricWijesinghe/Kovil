@@ -1,0 +1,18 @@
+{
+  "name": "@kovil/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Cross-app Playwright E2E, sandbox escape tests, and Maestro mobile flows (see docs/qa/test-strategy-runbook.md).",
+  "type": "module",
+  "scripts": {
+    "e2e": "playwright test",
+    "e2e:sandbox": "playwright test tests/sandbox",
+    "e2e:console": "playwright test tests/console",
+    "e2e:web": "playwright test tests/web",
+    "install-browsers": "playwright install --with-deps chromium"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.10.1",
+    "@playwright/test": "1.55.0"
+  }
+}

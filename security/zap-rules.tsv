@@ -1,0 +1,18 @@
+# OWASP ZAP rule overrides for zap-baseline.py -c (format: <rule-id>	<IGNORE|WARN|FAIL>	<name>)
+# Policy (docs/06 G-DAST): high = block. Weekly baseline on stg only, never prod. Every IGNORE needs a reason and an owner.
+# Fail on injection and reflected/persistent XSS.
+40012	FAIL	Cross Site Scripting (Reflected)
+40014	FAIL	Cross Site Scripting (Persistent)
+40018	FAIL	SQL Injection
+40019	FAIL	SQL Injection - MySQL
+40024	FAIL	SQL Injection - SQLite
+90019	FAIL	Server Side Code Injection
+90020	FAIL	Remote OS Command Injection
+# Headers: fail on missing CSP and HSTS in prod-like stg; warn on the rest.
+10038	FAIL	Content Security Policy (CSP) Header Not Set
+10035	FAIL	Strict-Transport-Security Header Not Set
+10020	WARN	X-Frame-Options Header Not Set
+10021	WARN	X-Content-Type-Options Header Missing
+10036	WARN	Server Leaks Version Information via Server header
+90022	WARN	Application Error Disclosure
+# Known false positives (reason required): none accepted yet. Add as: <id>	IGNORE	<name> # reason, owner, expiry

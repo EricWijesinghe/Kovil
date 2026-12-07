@@ -1,0 +1,78 @@
+name: mobile-release
+
+# Manual EAS Build and optional EAS Submit for apps/customer. Skipped unless the EXPO_TOKEN secret is set.
+# Native builds take a while: the job waits for EAS so `submit --latest` picks up the finished build.
+
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: EAS build profile
+        type: choice
+        options: [preview, production]
+        default: preview
+      platform:
+        type: choice
+        options: [all, ios, android]
+        default: all
+      submit:
+        description: Submit the latest build to TestFlight / Play internal (production profile only)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-release
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      enabled: ${{ steps.check.outputs.enabled }}
+    steps:
+      - id: check
+        env:
+          EXPO: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -n "$EXPO" ]; then echo "enabled=true" >> "$GITHUB_OUTPUT"; else echo "enabled=false" >> "$GITHUB_OUTPUT"; fi
+
+  release:
+    needs: gate
+    if: needs.gate.outputs.enabled == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    permissions:
+      contents: read
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      PROFILE: ${{ inputs.profile }}
+      PLATFORM: ${{ inputs.platform }}
+    defaults:
+      run:
+        working-directory: apps/customer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version-file: .node-version, cache: pnpm }
+      - uses: expo/expo-github-action@5273c2136bd09c2a341fe3340d3e767ce5a13015 # 9.0.2
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - run: pnpm install --frozen-lockfile
+        working-directory: .
+      - name: EAS build
+        run: |
+          if [ "$PLATFORM" = "all" ]; then platforms=(ios android); else platforms=("$PLATFORM"); fi
+          for p in "${platforms[@]}"; do eas build --platform "$p" --profile "$PROFILE" --non-interactive; done
+      - name: EAS submit
+        if: inputs.submit && inputs.profile == 'production'
+        run: |
+          if [ "$PLATFORM" = "all" ]; then platforms=(ios android); else platforms=("$PLATFORM"); fi
+          for p in "${platforms[@]}"; do eas submit --platform "$p" --latest --non-interactive; done

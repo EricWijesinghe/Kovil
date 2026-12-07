@@ -120,10 +120,11 @@ runs:
         HEALTH_URL: ${{ inputs.health-url }}
         CLUSTER: ${{ inputs.cluster }}
         SERVICE: ${{ inputs.service }}
+        ENV_NAME: ${{ inputs.environment-name }}
       run: |
         for _ in 1 2 3 4 5 6; do
           if curl -fsS --max-time 10 "$HEALTH_URL/actuator/health/readiness" >/dev/null; then
-            echo "readiness ok (${{ inputs.environment-name }})"
+            echo "readiness ok ($ENV_NAME)"
             exit 0
           fi
           sleep 10

@@ -1,0 +1,17 @@
+# gitleaks config (extends defaults). Used by lefthook pre-commit, ci.yml, and the gitleaks job.
+title = "KOVIL gitleaks"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Non-secret fixtures and placeholders"
+paths = [
+  '''\.env\.example$''',
+  '''^e2e/tests/sandbox/''',
+  '''(^|/)mocks/.*\.(json|ya?ml)$''',
+]
+regexes = [
+  '''REPLACE_ME''',
+  '''<redacted>''',
+]

@@ -1,0 +1,23 @@
+# Critical shopping path: browse -> product -> size -> add to cart -> cart shows the line.
+# Selectors match accessibilityLabel/text from apps/customer (en locale). Verify on device before RC.
+appId: ${APP_ID}
+env:
+  SIZE: ${SIZE}
+---
+- launchApp:
+    clearState: true
+- tapOn: "Browse"
+- extendedWaitUntil:
+    visible: ".*,.*"
+    timeout: 15000
+- tapOn:
+    text: ".*,.*"
+    index: 0
+- assertVisible: "Size"
+- tapOn: ${SIZE}
+- tapOn: "Add to cart"
+- assertVisible: "Added"
+- tapOn: "Cart"
+- assertVisible: "Checkout"
+- assertVisible: "Qty 1"
+- takeScreenshot: build/maestro/browse-to-cart-ok

@@ -1,0 +1,35 @@
+{
+  "results": {
+    "common": {
+      "totalCount": "1",
+      "currentPage": "1",
+      "countPerPage": "10",
+      "errorCode": "0",
+      "errorMessage": "정상"
+    },
+    "juso": [
+      {
+        "roadAddr": "328, Teheran-ro, Gangnam-gu, Seoul",
+        "roadAddrPart1": "328, Teheran-ro, Gangnam-gu, Seoul",
+        "roadAddrPart2": "",
+        "jibunAddr": "Yeoksam-dong, Gangnam-gu, Seoul",
+        "engAddr": "328, Teheran-ro, Gangnam-gu, Seoul",
+        "zipNo": "06200",
+        "admCd": "1168010100",
+        "rnMgtSn": "116803122001000010000000001",
+        "bdMgtSn": "1168010100100000000000001",
+        "bdNm": "",
+        "siNm": "Seoul",
+        "sggNm": "Gangnam-gu",
+        "emdNm": "Yeoksam-dong",
+        "rn": "Teheran-ro",
+        "buldMnnm": 328,
+        "buldSlno": 0,
+        "udrtYn": "0",
+        "lnbrMnnm": 0,
+        "lnbrSlno": 0,
+        "emdNo": "01"
+      }
+    ]
+  }
+}

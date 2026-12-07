@@ -1,0 +1,49 @@
+name: deploy-dev
+
+# Dev deploys run from build.yml on main, or by dispatch with a given digest.
+# Skipped unless repo vars AWS_DEPLOY_ROLE_ARN_DEV and ECS_CLUSTER_DEV are set.
+
+on:
+  workflow_call:
+    inputs:
+      image_digest:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      image_digest:
+        description: "Image digest, sha256:<64 hex>"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-dev
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: vars.AWS_DEPLOY_ROLE_ARN_DEV != '' && vars.ECS_CLUSTER_DEV != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: dev
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/ecs-deploy
+        with:
+          environment-name: dev
+          role-arn: ${{ vars.AWS_DEPLOY_ROLE_ARN_DEV }}
+          region: ${{ vars.AWS_REGION || 'ap-northeast-2' }}
+          cluster: ${{ vars.ECS_CLUSTER_DEV }}
+          service: ${{ vars.ECS_SERVICE_DEV || 'kovil-dev-api' }}
+          container: ${{ vars.ECS_CONTAINER || 'api' }}
+          ecr-repository: ${{ vars.ECR_REPOSITORY || 'kovil-api' }}
+          image-digest: ${{ inputs.image_digest }}
+          run-migrations: ${{ vars.RUN_MIGRATIONS_DEV || 'false' }}
+          health-url: ${{ vars.API_URL_DEV || '' }}

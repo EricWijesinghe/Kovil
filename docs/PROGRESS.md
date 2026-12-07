@@ -79,3 +79,31 @@ Scope: apps/customer, apps/console, apps/web, packages/ui/src, i18n. Nothing ins
 - P6 exit criteria: sitemap/JSON-LD/hreflang validation and CSP/sandbox tests not run. Partner campaign not verified.
 
 **Status**: P2 partial, P6 partial. Blocked on install/CI run.
+
+## Wave 2 (delivery, ads+content, address, qa)
+
+Scope: review and fixes only. Nothing committed or pushed. P1-owned paths not touched.
+
+**Fixes applied**
+- `backend/kovil-app/src/main/java/com/kovil/ads/HtmlCreativeValidator.java`: style-block close now `</style\b[^>]*>`. Before, `<style>x</style foo><img onerror=...></style>` passed (browser ends style at `</style foo>`, then parses the img).
+- `backend/kovil-app/src/main/java/com/kovil/ads/CssPolicy.java`: `<` forbidden in CSS (second layer for the same bypass).
+- `backend/kovil-app/src/test/java/com/kovil/ads/HtmlCreativeValidatorTest.java`: 3 regression payloads.
+- `backend/kovil-app/src/main/java/com/kovil/integration/juso/internal/JusoProperties.java`: base-url must be `https://` or loopback `http://` (tests only; confmKey travels in query string).
+- `.github/actions/ecs-deploy/action.yml`: `environment-name` moved from `${{ }}` in run to env var.
+
+**Checks passed**
+- `./gradlew compileJava compileTestJava --offline`: BUILD SUCCESSFUL.
+- Unit tests (ads AbAssigner/HtmlCreativeValidator/Selection, content, address service/validator, juso): 113 pass before fix, all pass after.
+- `actionlint .github/workflows/*.yml`: rc 0. YAML parse of all `.github` YAML: ok.
+- Authz: every wave-2 endpoint has `@PreAuthorize`. Public ads routes rate limited.
+
+**Open risks**
+- Rate limit keys on `request.getRemoteAddr()`. Behind ALB this is one shared key unless forwarded headers are configured.
+- Not run: Testcontainers tests (`AddressRepositoryTest`, `AdsFlowIT`), Docker down.
+- Trivy `ignore-unfixed: true` hides unfixed CVEs by design.
+- Deploy: no Cosign verify step (F18-06 open). Prod uses circuit breaker, not canary.
+
+**Backlog**
+- backlog.yaml has no status field. No issue judged fully done: F13-02 lacks creative versioning, F13-03 has no ads-usercontent domain, F18-06 lacks verify step, F19-03 owner-blocked.
+
+**Status**: wave 2 review complete. Blocked on Docker/CI for integration tests.

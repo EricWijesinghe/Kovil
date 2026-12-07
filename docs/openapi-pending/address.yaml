@@ -1,0 +1,152 @@
+# OpenAPI fragment for the address module. Merge into packages/api/openapi.yaml (owner: other workflow).
+paths:
+  /v1/address/search:
+    get:
+      operationId: searchAddress
+      summary: Search road addresses (juso.go.kr proxy)
+      tags: [address]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string, minLength: 2, maxLength: 100 } }
+        - { name: lang, in: query, schema: { type: string, enum: [KO, EN], default: KO } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 1 } }
+        - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 20, default: 10 } }
+      responses:
+        "200":
+          description: Candidates (may be empty)
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/AddressCandidate" } }
+        "400": { $ref: "#/components/responses/Problem" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "429": { $ref: "#/components/responses/Problem" }
+        "503":
+          description: juso unavailable or circuit open; client falls back to manual entry (code ADDRESS_SEARCH_UNAVAILABLE)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+  /v1/me/addresses:
+    get:
+      operationId: listMyAddresses
+      summary: List the caller's addresses (default first)
+      tags: [address]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Addresses
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Address" } }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: createMyAddress
+      summary: Add an address (max 20 per account)
+      tags: [address]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AddressRequest" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Address" }
+        "400": { $ref: "#/components/responses/Problem" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+  /v1/me/addresses/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      operationId: getMyAddress
+      summary: Get one of the caller's addresses
+      tags: [address]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Address
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Address" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+    put:
+      operationId: updateMyAddress
+      summary: Replace one of the caller's addresses
+      tags: [address]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AddressRequest" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Address" }
+        "400": { $ref: "#/components/responses/Problem" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+    delete:
+      operationId: deleteMyAddress
+      summary: Delete one of the caller's addresses
+      tags: [address]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "204": { description: Deleted }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+components:
+  schemas:
+    AddressRequest:
+      type: object
+      required: [recipient, phone, countryCode, postalCode, detail]
+      properties:
+        recipient: { type: string, maxLength: 100 }
+        phone: { type: string, pattern: "^\+?[0-9]{8,15}$" }
+        countryCode: { type: string, pattern: "^[A-Z]{2}$", example: KR }
+        postalCode: { type: string, maxLength: 12, description: "KR: 5 digits" }
+        roadAddressKo: { type: string, maxLength: 300, description: "Required when countryCode is KR" }
+        roadAddressEn: { type: string, maxLength: 300, description: "Required when countryCode is not KR" }
+        detail: { type: string, maxLength: 200 }
+        isDefault: { type: boolean, default: false }
+    Address:
+      allOf:
+        - $ref: "#/components/schemas/AddressRequest"
+        - type: object
+          required: [id]
+          properties:
+            id: { type: string, format: uuid }
+    AddressCandidate:
+      type: object
+      properties:
+        roadAddress: { type: string }
+        jibunAddress: { type: string }
+        zipCode: { type: string }
+        admCode: { type: string }
+    Problem:
+      type: object
+      description: RFC 9457 problem+json; `code` carries the stable machine code
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        code: { type: string }
+  responses:
+    Problem:
+      description: Error
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
