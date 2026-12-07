@@ -14,6 +14,12 @@ spring:
 server:
   port: ${PORT:8080}
   shutdown: graceful
+  # M2: Cloudflare overwrites CF-Connecting-IP and the ALB admits only Cloudflare ranges, so the
+  # header is trusted when the peer is the internal ALB. Rate limits then see the real client.
+  forward-headers-strategy: native
+  tomcat:
+    remoteip:
+      remote-ip-header: CF-Connecting-IP
   error:
     include-stacktrace: never
     include-message: never
