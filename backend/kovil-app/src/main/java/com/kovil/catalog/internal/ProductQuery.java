@@ -6,7 +6,22 @@ record ProductQuery(
     String text,
     String fit,
     String size,
+    String color,
     Long minPrice,
     Long maxPrice,
+    boolean freeShipping,
     ProductSort sort,
-    String lang) {}
+    String lang) {
+
+  ProductQuery(
+      Long categoryId,
+      String text,
+      String fit,
+      String size,
+      Long minPrice,
+      Long maxPrice,
+      ProductSort sort,
+      String lang) {
+    this(categoryId, text, fit, size, null, minPrice, maxPrice, false, sort, lang);
+  }
+}

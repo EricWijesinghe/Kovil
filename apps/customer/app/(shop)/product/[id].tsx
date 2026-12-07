@@ -8,6 +8,7 @@ import { findVariant, firstInStock, sizesOf } from "../../../src/catalog/variant
 import { SizeChartSheet } from "../../../src/components/SizeChartSheet";
 import { VariantPicker } from "../../../src/components/VariantPicker";
 import { ReviewsSection } from "../../../src/components/reviews/ReviewsSection";
+import { YouMayAlsoLike } from "../../../src/components/YouMayAlsoLike";
 import { useT } from "../../../src/i18n";
 import { useLoadedProduct } from "../../../src/catalog/useLoadedProduct";
 import { FitSummary } from "../../../src/product/FitSummary";
@@ -84,6 +85,7 @@ export default function ProductScreen() {
           <SizeChartSheet rows={p.sizeChart} />
         </GlassCard>
         <ReviewsSection productId={p.id} />
+        <YouMayAlsoLike productId={p.id} locale={locale} onOpen={(pid) => router.push(`/product/${pid}`)} />
         <Txt variant="caption" dim>{t("shop.fitLabel")}: {t(`shop.fit.${p.fit}`)}</Txt>
       </Screen>
       <StickyBuyBar

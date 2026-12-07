@@ -1,6 +1,7 @@
 package com.kovil.integration.toss;
 
 import com.kovil.payment.api.GatewayPayment;
+import com.kovil.payment.api.VirtualAccount;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 import tools.jackson.databind.JsonNode;
@@ -18,7 +19,29 @@ final class TossPayloadMapper {
         node.path("status").asString(),
         node.path("totalAmount").asLong(),
         mapMethod(node.path("method").asString()),
-        approvedAt.isEmpty() ? null : OffsetDateTime.parse(approvedAt).toInstant());
+        approvedAt.isEmpty() ? null : OffsetDateTime.parse(approvedAt).toInstant(),
+        easyPayProvider(node),
+        virtualAccount(node));
+  }
+
+  /** Easy-pay provider label as Toss sends it (e.g. the Toss Pay name). Null for other methods. */
+  static String easyPayProvider(JsonNode node) {
+    String provider = node.path("easyPay").path("provider").asString();
+    return provider.isEmpty() ? null : provider;
+  }
+
+  /** Issued account for a VBANK payment; null when Toss sent no account number. */
+  static VirtualAccount virtualAccount(JsonNode node) {
+    JsonNode va = node.path("virtualAccount");
+    String number = va.path("accountNumber").asString();
+    if (number.isEmpty()) {
+      return null;
+    }
+    String dueDate = va.path("dueDate").asString();
+    return new VirtualAccount(
+        va.path("bankCode").asString(),
+        number,
+        dueDate.isEmpty() ? null : OffsetDateTime.parse(dueDate).toInstant());
   }
 
   // shortcut: Toss method labels (Korean) from memory, unverified; unknown => null => CARD in

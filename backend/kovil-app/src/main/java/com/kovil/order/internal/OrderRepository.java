@@ -46,17 +46,19 @@ class OrderRepository {
       long buyerId,
       UUID addressId,
       long items,
+      long discount,
       long total,
       Instant expires) {
     jdbc.sql(
-            "INSERT INTO orders (id, order_no, buyer_id, address_id, status, items_krw, total_krw,"
-                + " reservation_expires_at) VALUES (:id, :no, :buyer, :addr, 'PENDING_PAYMENT',"
-                + " :items, :total, :exp)")
+            "INSERT INTO orders (id, order_no, buyer_id, address_id, status, items_krw, discount_krw,"
+                + " total_krw, reservation_expires_at) VALUES (:id, :no, :buyer, :addr, 'PENDING_PAYMENT',"
+                + " :items, :discount, :total, :exp)")
         .param("id", id)
         .param("no", orderNo)
         .param("buyer", buyerId)
         .param("addr", addressId)
         .param("items", items)
+        .param("discount", discount)
         .param("total", total)
         .param("exp", Timestamp.from(expires))
         .update();
@@ -106,6 +108,16 @@ class OrderRepository {
         .param("id", id)
         .query(OrderRepository::orderRow)
         .optional();
+  }
+
+  void extendReservation(UUID id, Instant until) {
+    jdbc.sql(
+            "UPDATE orders SET reservation_expires_at = :until, updated_at = now()"
+                + " WHERE id = :id AND status = 'PENDING_PAYMENT'"
+                + " AND reservation_expires_at < :until")
+        .param("until", Timestamp.from(until))
+        .param("id", id)
+        .update();
   }
 
   void updateOrderStatus(UUID id, OrderState status, String reason) {

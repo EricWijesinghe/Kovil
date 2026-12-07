@@ -25,7 +25,49 @@ public final class CatalogDtos {
       String sort,
       String cursor,
       Integer limit,
-      String lang) {}
+      String lang,
+      String color,
+      boolean freeShipping,
+      boolean facets) {
+
+    public ListRequest(
+        UUID categoryId,
+        String q,
+        String fit,
+        String size,
+        Long minPriceKrw,
+        Long maxPriceKrw,
+        String sort,
+        String cursor,
+        Integer limit,
+        String lang) {
+      this(
+          categoryId,
+          q,
+          fit,
+          size,
+          minPriceKrw,
+          maxPriceKrw,
+          sort,
+          cursor,
+          limit,
+          lang,
+          null,
+          false,
+          false);
+    }
+  }
+
+  /** Listing page. facets is null unless requested on the first page. */
+  public record ProductListPage(List<ProductSummary> items, String nextCursor, Facets facets) {}
+
+  public record Facets(
+      List<FacetCount> sizes,
+      List<FacetCount> colors,
+      List<FacetCount> fits,
+      List<FacetCount> categories) {}
+
+  public record FacetCount(String value, long count) {}
 
   public record ProductSummary(
       UUID id, String title, String brand, long priceKrw, Long compareAtKrw, String thumbnailUrl) {}

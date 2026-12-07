@@ -1,0 +1,36 @@
+import { apiRequest } from "./client";
+
+// Shapes follow the F15-03 pending OpenAPI fragment (docs/openapi-pending/F15-03.yaml).
+export type PointsTier = "BRONZE" | "SILVER" | "GOLD";
+export type PointsKind = "EARN_PURCHASE" | "EARN_CHECKIN" | "SPEND_CHECKOUT" | "EXPIRE";
+
+export interface PointsBalance {
+  balance: number;
+  tier: PointsTier;
+  earnRateBp: number;
+  maxSpendBp: number;
+  checkedInToday: boolean;
+}
+
+export interface PointsHistoryItem {
+  id: string;
+  kind: PointsKind;
+  points: number;
+  createdAt: string;
+}
+
+export interface PointsCheckin {
+  date: string;
+  pointsEarned: number;
+  balance: number;
+}
+
+export const getPointsBalance = (token: string) =>
+  apiRequest<PointsBalance>("/v1/points/balance", { token });
+
+export const listPointsHistory = (token: string, limit = 20) =>
+  apiRequest<PointsHistoryItem[]>(`/v1/points/history?limit=${limit}`, { token });
+
+/** One claim per KST day; a second claim returns 409 CHECKIN_ALREADY_DONE. */
+export const checkInForPoints = (token: string) =>
+  apiRequest<PointsCheckin>("/v1/points/check-ins", { method: "POST", token });

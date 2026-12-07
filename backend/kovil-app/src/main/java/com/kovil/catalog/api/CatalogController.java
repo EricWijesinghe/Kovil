@@ -3,9 +3,8 @@ package com.kovil.catalog.api;
 import com.kovil.catalog.api.CatalogDtos.CategoryList;
 import com.kovil.catalog.api.CatalogDtos.ListRequest;
 import com.kovil.catalog.api.CatalogDtos.ProductDetail;
-import com.kovil.catalog.api.CatalogDtos.ProductSummary;
+import com.kovil.catalog.api.CatalogDtos.ProductListPage;
 import com.kovil.catalog.internal.CatalogQueryService;
-import com.kovil.shared.web.CursorPage;
 import java.util.UUID;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,25 +32,40 @@ public class CatalogController {
 
   @GetMapping("/products")
   @PreAuthorize("permitAll()")
-  public CursorPage<ProductSummary> products(
+  public ProductListPage products(
       @RequestParam(required = false) UUID categoryId,
       @RequestParam(required = false) String q,
       @RequestParam(required = false) String fit,
       @RequestParam(required = false) String size,
+      @RequestParam(required = false) String color,
       @RequestParam(required = false) Long minPriceKrw,
       @RequestParam(required = false) Long maxPriceKrw,
+      @RequestParam(defaultValue = "false") boolean freeShipping,
+      @RequestParam(defaultValue = "false") boolean facets,
       @RequestParam(required = false) String sort,
       @RequestParam(required = false) String cursor,
       @RequestParam(required = false) Integer limit,
       @RequestParam(required = false) String lang) {
     return service.list(
         new ListRequest(
-            categoryId, q, fit, size, minPriceKrw, maxPriceKrw, sort, cursor, limit, lang));
+            categoryId,
+            q,
+            fit,
+            size,
+            minPriceKrw,
+            maxPriceKrw,
+            sort,
+            cursor,
+            limit,
+            lang,
+            color,
+            freeShipping,
+            facets));
   }
 
   @GetMapping("/categories/{slug}/products")
   @PreAuthorize("permitAll()")
-  public CursorPage<ProductSummary> byCategory(
+  public ProductListPage byCategory(
       @PathVariable String slug,
       @RequestParam(required = false) String cursor,
       @RequestParam(required = false) Integer limit,

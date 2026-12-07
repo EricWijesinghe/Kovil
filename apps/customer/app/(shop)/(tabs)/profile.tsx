@@ -21,6 +21,9 @@ export default function ProfileScreen() {
             <Txt variant="bodyLg">{me.name}</Txt>
             <Button label={t("notify.title")} kind="glass" onPress={() => router.push("/(shop)/settings/notifications")} />
             <Button label={t("returns.title")} kind="glass" onPress={() => router.push("/(shop)/returns")} />
+            <Button label={t("points.title")} kind="glass" onPress={() => router.push("/(shop)/points")} />
+            <Button label={t("referral.title")} kind="glass" onPress={() => router.push("/(shop)/referral")} />
+            <Button label={t("promo.wallet.title")} kind="glass" onPress={() => router.push("/(shop)/coupons")} />
             <Button label={t("shop.signOut")} kind="glass" onPress={end} />
           </>
         ) : (

@@ -6,6 +6,7 @@ import com.kovil.payment.api.PaymentDtos.ConfirmResult;
 import com.kovil.payment.api.PaymentGateway;
 import com.kovil.payment.api.PaymentGatewayUnavailableException;
 import com.kovil.payment.api.PaymentRejectedException;
+import com.kovil.payment.api.VirtualAccount;
 import com.kovil.payment.internal.PaymentRepository.Intent;
 import com.kovil.payment.internal.PaymentRepository.Payment;
 import com.kovil.shared.idempotency.StoredResponse;
@@ -69,6 +70,7 @@ public class PaymentConfirmService {
       case "CONFIRMED" -> result(intent);
       case "CONFIRMING" -> throw inProgress();
       case "CREATED" -> confirmCreated(intent, request);
+      case "WAITING_FOR_DEPOSIT" -> waitingResult(intent);
       default -> throw notPayable();
     };
   }
@@ -88,6 +90,7 @@ public class PaymentConfirmService {
               HttpStatus.valueOf(422),
               PaymentErrors.PAYMENT_AMOUNT_MISMATCH,
               "payment provider amount does not match the order");
+      case WAITING_FOR_DEPOSIT -> waitingResult(intent);
       case NEEDS_REVIEW -> throw notPayable();
       default ->
           throw new ApiException(
@@ -119,7 +122,23 @@ public class PaymentConfirmService {
             .orElseThrow(() -> new IllegalStateException("confirmed intent without payment"));
     String method = payment.method() == null ? DEFAULT_METHOD : payment.method();
     return new ConfirmResult(
-        intent.orderId(), "PAID", payment.id(), payment.amountKrw(), method, payment.approvedAt());
+        intent.orderId(),
+        "PAID",
+        payment.id(),
+        payment.amountKrw(),
+        method,
+        payment.approvedAt(),
+        null);
+  }
+
+  /** Virtual account issued, deposit pending. Same answer on every confirm (replay-safe). */
+  private ConfirmResult waitingResult(Intent intent) {
+    VirtualAccount va =
+        repository
+            .findVirtualAccount(intent.id())
+            .orElseThrow(() -> new IllegalStateException("waiting intent without account"));
+    return new ConfirmResult(
+        intent.orderId(), "WAITING_FOR_DEPOSIT", null, intent.amountKrw(), "VBANK", null, va);
   }
 
   private static ApiException inProgress() {

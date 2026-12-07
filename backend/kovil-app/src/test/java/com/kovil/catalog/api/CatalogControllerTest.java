@@ -6,9 +6,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.kovil.catalog.api.CatalogDtos.ProductListPage;
 import com.kovil.catalog.internal.CatalogQueryService;
 import com.kovil.shared.web.ApiException;
-import com.kovil.shared.web.CursorPage;
 import com.kovil.shared.web.ErrorCode;
 import java.util.List;
 import java.util.UUID;
@@ -29,8 +29,8 @@ class CatalogControllerTest {
   @MockitoBean private CatalogQueryService service;
 
   @Test
-  void listReturnsCursorPageEnvelope() throws Exception {
-    when(service.list(any())).thenReturn(new CursorPage<>(List.of(), null));
+  void listReturnsPageEnvelope() throws Exception {
+    when(service.list(any())).thenReturn(new ProductListPage(List.of(), null, null));
 
     mvc.perform(get("/v1/products").param("limit", "500"))
         .andExpect(status().isOk())

@@ -1,5 +1,7 @@
 package com.kovil.order.api;
 
+import com.kovil.order.api.OrderDtos.CheckoutPreview;
+import com.kovil.order.api.OrderDtos.CheckoutPreviewRequest;
 import com.kovil.order.api.OrderDtos.CheckoutRequest;
 import com.kovil.order.api.OrderDtos.Order;
 import com.kovil.order.api.OrderDtos.OrderCancelRequest;
@@ -11,6 +13,8 @@ import com.kovil.shared.idempotency.IdempotencyService;
 import com.kovil.shared.idempotency.IdempotentReplies;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.web.CursorPage;
+import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -56,7 +60,8 @@ public class OrderController {
       @RequestHeader("Idempotency-Key") String key,
       @RequestBody CheckoutRequest request) {
     long buyer = Actor.from(authentication).userId();
-    String body = String.valueOf(request.addressId());
+    List<UUID> coupons = Objects.requireNonNullElse(request.couponIds(), List.of());
+    String body = request.addressId() + "|" + coupons;
     IdempotencyOutcome outcome =
         idempotency.run(
             buyer,
@@ -65,8 +70,19 @@ public class OrderController {
             body,
             () ->
                 IdempotentReplies.stored(
-                    json, HttpStatus.CREATED, checkout.create(buyer, request.addressId())));
+                    json,
+                    HttpStatus.CREATED,
+                    checkout.create(buyer, request.addressId(), coupons)));
     return IdempotentReplies.replay(outcome.response());
+  }
+
+  @PostMapping("/preview")
+  @PreAuthorize(PLACE)
+  public CheckoutPreview preview(
+      Authentication authentication, @RequestBody CheckoutPreviewRequest request) {
+    return checkout.preview(
+        Actor.from(authentication).userId(),
+        Objects.requireNonNullElse(request.couponIds(), List.of()));
   }
 
   @GetMapping

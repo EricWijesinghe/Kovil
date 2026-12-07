@@ -297,3 +297,44 @@ Scope: review and fixes only. Nothing committed or pushed. P1-owned paths not to
 - visual-qa: customer expo export is build-check only; console `ar` may be unsupported.
 - ops: SNS email subscriptions and billing alerts per account to confirm; us-east-1 billing alarm has no dashboard widget; PIPA 72h and PIPC/KISA details unverified.
 - Not committed or pushed.
+
+## Wave 7 (9 slices: promo, points, referral, analytics, search, recs, seller-wizards, pay-methods, price-protect)
+
+**Verified (local)**
+- Backend: `./gradlew --offline spotlessApply compileJava compileTestJava` green. Unit tests 543 run, only Docker-backed tests fail (Testcontainers, 17). ArchitectureTest, ModulithTest, PermissionSeedGuardTest pass.
+- Fixed in merge: `DiscountCalculatorTest` (undefined `lines`, seller-only expectation), `TierTest` (GOLD 999 at 2% = 19, not 0), `OrderController` helper flagged by ArchUnit, `priceprotect` allowedDependencies missing `shared`.
+- OpenAPI: fragments merged (`openapi.yaml` 127 paths), OAS 3.1 nullable converted to type unions, every new op has summary, operationId and x-permission (public ops `security: []`). Redocly lint: 0 errors, warnings only.
+- i18n: `pending/*` deep-merged into `en.json`/`ko.json`; `check-i18n.mjs` ok.
+
+**DONE**
+- DONE: F05-04 Coupon and promo preview hook
+- DONE: F15-02 Coupons with stacking rules
+- DONE: F15-03 Points ledger, check-in, tiers
+- DONE: F15-01 Referral and welcome pack
+- DONE: F16-01 events table, monthly partitions, first-party click IDs
+- DONE: F16-02 Materialized views for seller and ops KPIs
+- DONE: F16-03 Funnel dashboard in console
+- DONE: F12-01 PG FTS and pg_trgm search v1, attribute filters
+- DONE: F12-02 Rule-based recommendations (co-view)
+- DONE: F09-01 Seller onboarding wizard (L1 and manual docs)
+- DONE: F09-02 Product submit wizard and review status
+- DONE: F06-04 Payment methods: virtual account, easy pay
+- DONE: F07-03 Price-protection credit
+
+**Wiring applied**
+- Console: `/funnel`, `/promo/coupons` routes, nav, policy keys.
+- Customer: PDP `YouMayAlsoLike` rail; profile links to points, referral, coupons; seller gate admits `onboarding`; `products/new` redirects to wizard; `ProductForm.tsx` deleted.
+- Backend: `order.PaymentOrderListeners` (VA hold extension, PaymentFailed cancel); `loyalty` consumes `ReferralRewarded` (V33 kind `EARN_REFERRAL`).
+
+**Open**
+- Not committed or pushed. Docker ITs unverified (Flyway, all Testcontainers). jacocoTestCoverageVerification not verified.
+- No npm install: vitest, tsc, expo, next not run.
+- Analytics `productId` is `long` (internal id); contract says UUID. Needs catalog port.
+- `WelcomePackRequested` has no promo consumer (WELCOME_V1 bundle undefined).
+- Referral: `EXPO_PUBLIC_WEB_ORIGIN` unset; device fingerprint from client header; reward runs synchronously in PurchaseConfirmed tx.
+- Coupons: category scope not built; seller-funded discounts not in settlement.
+- Points: earn per order not per seller order; refunds don't reverse earn.
+- Price-protect: customer claim button not wired; no Testcontainers IT.
+- Seller: products list REJECTED/reviewNote link not wired; no upload endpoints; no per-variant price or shipping fields.
+- Pay-methods: Toss VA field names and webhook signature scheme unverified.
+- Business assumptions: points rates, ₩20k referral threshold, 50% checkout cap.

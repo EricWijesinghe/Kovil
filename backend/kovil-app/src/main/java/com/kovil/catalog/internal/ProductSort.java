@@ -1,23 +1,22 @@
 package com.kovil.catalog.internal;
 
-/** Public listing sort. Each entry fixes the ORDER BY column, direction and keyset comparison. */
+/**
+ * Public listing sort. Each entry fixes direction and keyset comparison; the sort value per row
+ * comes from {@link ProductSearchSql#sortValue}.
+ */
 enum ProductSort {
-  NEWEST("p.created_at", "DESC", "<"),
-  PRICE_ASC("p.price_krw", "ASC", ">"),
-  PRICE_DESC("p.price_krw", "DESC", "<");
+  RELEVANCE("DESC", "<"),
+  NEWEST("DESC", "<"),
+  PRICE_ASC("ASC", ">"),
+  PRICE_DESC("DESC", "<"),
+  POPULAR("DESC", "<");
 
-  private final String column;
   private final String direction;
   private final String keysetOp;
 
-  ProductSort(String column, String direction, String keysetOp) {
-    this.column = column;
+  ProductSort(String direction, String keysetOp) {
     this.direction = direction;
     this.keysetOp = keysetOp;
-  }
-
-  String orderBy() {
-    return column;
   }
 
   String direction() {

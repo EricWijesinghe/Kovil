@@ -5,6 +5,8 @@ import com.kovil.audit.AuditWriter;
 import com.kovil.payment.api.GatewayPayment;
 import com.kovil.payment.api.PaymentEvents.PaymentConfirmed;
 import com.kovil.payment.api.PaymentEvents.PaymentFailed;
+import com.kovil.payment.api.PaymentEvents.VirtualAccountIssued;
+import com.kovil.payment.api.VirtualAccount;
 import com.kovil.payment.internal.PaymentRepository.Intent;
 import com.kovil.payment.internal.PaymentRepository.Payment;
 import com.kovil.shared.id.Ids;
@@ -19,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 class PaymentTransitions {
 
   private static final String TARGET_TYPE = "payment_intent";
+  static final String VIRTUAL_ACCOUNT_EXPIRED = "VBANK_EXPIRED";
 
   private final PaymentRepository repository;
   private final AuditWriter audit;
@@ -73,6 +76,7 @@ class PaymentTransitions {
     return switch (payment.status()) {
       case "DONE" -> recordApproved(intent, payment);
       case "CANCELED", "PARTIAL_CANCELED" -> recordCanceled(intent);
+      case "WAITING_FOR_DEPOSIT" -> recordWaitingForDeposit(intent, payment);
       case "ABORTED", "EXPIRED" -> failFromPg(intent, payment.status());
       default -> PaymentOutcome.PENDING;
     };
@@ -95,7 +99,8 @@ class PaymentTransitions {
             payment.totalAmountKrw(),
             "APPROVED",
             payment.method(),
-            payment.approvedAt()));
+            payment.approvedAt(),
+            payment.easyPayProvider()));
     events.publishEvent(
         new PaymentConfirmed(
             intent.orderId(),
@@ -136,6 +141,29 @@ class PaymentTransitions {
             null,
             null,
             "{\"expectedKrw\":" + intent.amountKrw() + ",\"pgKrw\":" + pgAmountKrw + "}"));
+  }
+
+  /**
+   * Account issued, deposit pending. Replays find the intent already waiting and change nothing.
+   */
+  private PaymentOutcome recordWaitingForDeposit(Intent intent, GatewayPayment payment) {
+    VirtualAccount va = payment.virtualAccount();
+    if (va == null || va.dueAt() == null) {
+      return PaymentOutcome.PENDING;
+    }
+    if (repository.markIntentWaitingForDeposit(intent.id(), payment.paymentKey(), va)) {
+      events.publishEvent(new VirtualAccountIssued(intent.orderId(), va.dueAt()));
+      return PaymentOutcome.WAITING_FOR_DEPOSIT;
+    }
+    return repository.stateOf(intent.id()).filter("WAITING_FOR_DEPOSIT"::equals).isPresent()
+        ? PaymentOutcome.WAITING_FOR_DEPOSIT
+        : PaymentOutcome.PENDING;
+  }
+
+  /** Deposit window passed with no deposit: fail the intent so the order is cancelled. */
+  @Transactional
+  void expireVirtualAccount(Intent intent) {
+    markFailed(intent, VIRTUAL_ACCOUNT_EXPIRED);
   }
 
   private PaymentOutcome recordCanceled(Intent intent) {

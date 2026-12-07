@@ -1,6 +1,7 @@
 package com.kovil.catalog.internal;
 
 import com.kovil.catalog.api.CatalogDtos.ProductSummary;
+import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -64,42 +65,33 @@ class CatalogQueryRepository {
         .optional();
   }
 
-  /** Products on the LIVE list. Filters are bound parameters; sort keys come from a fixed enum. */
+  /** LIVE products: filtered, sorted by a per-row sort value, keyset on (sort value, id). */
   List<SummaryRow> listLive(ProductQuery q, CatalogCursor cursor, int limit) {
+    ProductSearchSql.Filter filter = ProductSearchSql.filter(q);
+    String dir = q.sort().direction();
     StringBuilder sql =
-        new StringBuilder("SELECT ")
+        new StringBuilder("SELECT r.* FROM (SELECT ")
             .append(SUMMARY_COLUMNS)
-            .append(" FROM products p WHERE p.status = 'LIVE'");
-    if (q.categoryId() != null) {
-      sql.append(" AND p.category_id IN (").append(SUBTREE).append(")");
+            .append(", ")
+            .append(ProductSearchSql.sortValue(q))
+            .append(" AS sort_val FROM products p")
+            .append(filter.where())
+            .append(") r");
+    if (cursor != null) {
+      sql.append(" WHERE (r.sort_val, r.id) ")
+          .append(q.sort().keysetOp())
+          .append(" (:sortKey, :cursorId)");
     }
-    if (q.text() != null) {
-      sql.append(
-          " AND (p.search_doc @@ plainto_tsquery('simple', :q)"
-              + " OR p.title % :q OR p.brand % :q)");
-    }
-    if (q.fit() != null) {
-      sql.append(" AND p.fit = :fit");
-    }
-    if (q.size() != null) {
-      sql.append(
-          " AND EXISTS (SELECT 1 FROM product_variant v WHERE v.product_id = p.id AND v.size = :size)");
-    }
-    if (q.minPrice() != null) {
-      sql.append(" AND p.price_krw >= :minPrice");
-    }
-    if (q.maxPrice() != null) {
-      sql.append(" AND p.price_krw <= :maxPrice");
-    }
-    appendKeyset(sql, q.sort(), cursor != null);
-    sql.append(" ORDER BY ")
-        .append(q.sort().orderBy())
-        .append(", p.id ")
-        .append(q.sort().direction());
+    sql.append(" ORDER BY r.sort_val ").append(dir).append(", r.id ").append(dir);
     sql.append(" LIMIT :limit");
     var spec = jdbc.sql(sql.toString()).param("lang", q.lang()).param("limit", limit);
-    spec = bindFilters(spec, q, cursor);
-    return spec.query((rs, n) -> mapSummary(rs)).list();
+    spec = ProductSearchSql.bind(spec, filter.params());
+    if (cursor != null) {
+      spec =
+          spec.param("sortKey", sortKeyValue(q.sort(), cursor.sortKey()))
+              .param("cursorId", cursor.id());
+    }
+    return spec.query((rs, n) -> mapSummary(rs, q.sort())).list();
   }
 
   Optional<DetailCore> detailCore(UUID publicId, String lang) {
@@ -117,62 +109,16 @@ class CatalogQueryRepository {
         .optional();
   }
 
-  private static final String SUBTREE =
-      "WITH RECURSIVE tree AS (SELECT id FROM categories WHERE id = :catId"
-          + " UNION ALL SELECT c.id FROM categories c JOIN tree t ON c.parent_id = t.id) SELECT id FROM tree";
-
-  private static void appendKeyset(StringBuilder sql, ProductSort sort, boolean hasCursor) {
-    if (hasCursor) {
-      sql.append(" AND (")
-          .append(sort.orderBy())
-          .append(", p.id) ")
-          .append(sort.keysetOp())
-          .append(" (:sortKey, :cursorId)");
-    }
-  }
-
-  private static JdbcClient.StatementSpec bindFilters(
-      JdbcClient.StatementSpec spec, ProductQuery q, CatalogCursor cursor) {
-    var s = spec;
-    if (q.categoryId() != null) {
-      s = s.param("catId", q.categoryId());
-    }
-    if (q.text() != null) {
-      s = s.param("q", q.text());
-    }
-    if (q.fit() != null) {
-      s = s.param("fit", q.fit());
-    }
-    if (q.size() != null) {
-      s = s.param("size", q.size());
-    }
-    if (q.minPrice() != null) {
-      s = s.param("minPrice", q.minPrice());
-    }
-    if (q.maxPrice() != null) {
-      s = s.param("maxPrice", q.maxPrice());
-    }
-    if (cursor != null) {
-      s =
-          s.param("sortKey", sortKeyValue(q.sort(), cursor.sortKey()))
-              .param("cursorId", cursor.id());
-    }
-    return s;
-  }
-
   private static Object sortKeyValue(ProductSort sort, String raw) {
     try {
-      return sort == ProductSort.NEWEST ? Timestamp.from(Instant.parse(raw)) : Long.parseLong(raw);
+      return switch (sort) {
+        case NEWEST -> Timestamp.from(Instant.parse(raw));
+        case RELEVANCE -> new BigDecimal(raw);
+        default -> Long.parseLong(raw);
+      };
     } catch (RuntimeException ex) {
       throw CatalogErrors.invalid("cursor");
     }
-  }
-
-  /**
-   * Cursor key for a row under the active sort: created_at ISO-8601 for NEWEST, price otherwise.
-   */
-  static String sortKeyOf(ProductSort sort, SummaryRow row) {
-    return sort == ProductSort.NEWEST ? row.createdAt().toString() : Long.toString(row.priceKrw());
   }
 
   static ProductSummary toSummary(SummaryRow r) {
@@ -180,7 +126,7 @@ class CatalogQueryRepository {
         r.publicId(), r.title(), r.brand(), r.priceKrw(), r.compareAtKrw(), r.thumbnailUrl());
   }
 
-  private static SummaryRow mapSummary(ResultSet rs) throws SQLException {
+  private static SummaryRow mapSummary(ResultSet rs, ProductSort sort) throws SQLException {
     Long compare = rs.getObject("compare_at_krw", Long.class);
     return new SummaryRow(
         rs.getLong("id"),
@@ -190,7 +136,17 @@ class CatalogQueryRepository {
         rs.getLong("price_krw"),
         compare,
         rs.getString("thumb"),
-        rs.getTimestamp("created_at").toInstant());
+        rs.getTimestamp("created_at").toInstant(),
+        sortKeyOf(sort, rs));
+  }
+
+  /** Cursor key as text: ISO instant for NEWEST, exact decimal for RELEVANCE, integer otherwise. */
+  private static String sortKeyOf(ProductSort sort, ResultSet rs) throws SQLException {
+    return switch (sort) {
+      case NEWEST -> rs.getTimestamp("created_at").toInstant().toString();
+      case RELEVANCE -> rs.getBigDecimal("sort_val").toPlainString();
+      default -> Long.toString(rs.getLong("sort_val"));
+    };
   }
 
   private static CategoryRow mapCategory(ResultSet rs) throws SQLException {
@@ -226,7 +182,8 @@ class CatalogQueryRepository {
       long priceKrw,
       Long compareAtKrw,
       String thumbnailUrl,
-      Instant createdAt) {}
+      Instant createdAt,
+      String sortKey) {}
 
   record CategoryRow(
       long id, Long parentId, UUID publicId, String slug, String name, String icon) {}

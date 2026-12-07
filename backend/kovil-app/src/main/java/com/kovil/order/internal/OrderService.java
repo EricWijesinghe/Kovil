@@ -10,6 +10,7 @@ import com.kovil.order.api.OrderDtos.OrderSummary;
 import com.kovil.order.api.OrderEvents.OrderCancelled;
 import com.kovil.order.internal.OrderRows.OrderRow;
 import com.kovil.order.internal.OrderRows.SellerOrderRow;
+import com.kovil.promo.api.PromoApi;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.CursorPage;
 import com.kovil.shared.web.ErrorCode;
@@ -36,6 +37,7 @@ public class OrderService {
   private final OrderViews views;
   private final InventoryApi inventory;
   private final ApplicationEventPublisher events;
+  private final PromoApi promo;
   private final Clock clock;
 
   OrderService(
@@ -43,11 +45,13 @@ public class OrderService {
       OrderViews views,
       InventoryApi inventory,
       ApplicationEventPublisher events,
+      PromoApi promo,
       Clock clock) {
     this.repo = repo;
     this.views = views;
     this.inventory = inventory;
     this.events = events;
+    this.promo = promo;
     this.clock = clock;
   }
 
@@ -103,6 +107,7 @@ public class OrderService {
       repo.updateSellerOrderStatus(group.id(), CANCELLED);
     }
     inventory.release(order.id());
+    promo.release(order.id());
     events.publishEvent(new OrderCancelled(order.id(), order.buyerId(), reason));
   }
 

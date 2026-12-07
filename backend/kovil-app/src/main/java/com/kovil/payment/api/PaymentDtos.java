@@ -21,5 +21,6 @@ public final class PaymentDtos {
       UUID paymentId,
       long amountKrw,
       String method,
-      Instant approvedAt) {}
+      Instant approvedAt,
+      VirtualAccount virtualAccount) {}
 }

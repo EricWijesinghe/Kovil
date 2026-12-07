@@ -6,7 +6,7 @@ import com.kovil.catalog.api.CatalogDtos.Category;
 import com.kovil.catalog.api.CatalogDtos.CategoryList;
 import com.kovil.catalog.api.CatalogDtos.ListRequest;
 import com.kovil.catalog.api.CatalogDtos.ProductDetail;
-import com.kovil.catalog.api.CatalogDtos.ProductSummary;
+import com.kovil.catalog.api.CatalogDtos.ProductListPage;
 import com.kovil.catalog.api.CatalogDtos.SizeRow;
 import com.kovil.catalog.api.CatalogDtos.Variant;
 import com.kovil.seller.api.SellerApi;
@@ -30,12 +30,17 @@ public class CatalogQueryService {
 
   private final CatalogQueryRepository queries;
   private final ProductRepository products;
+  private final ProductFacets facets;
   private final SellerApi sellers;
 
   public CatalogQueryService(
-      CatalogQueryRepository queries, ProductRepository products, SellerApi sellers) {
+      CatalogQueryRepository queries,
+      ProductRepository products,
+      ProductFacets facets,
+      SellerApi sellers) {
     this.queries = queries;
     this.products = products;
+    this.facets = facets;
     this.sellers = sellers;
   }
 
@@ -52,13 +57,13 @@ public class CatalogQueryService {
   }
 
   @Transactional(readOnly = true)
-  public CursorPage<ProductSummary> list(ListRequest req) {
+  public ProductListPage list(ListRequest req) {
     Long root = req.categoryId() == null ? null : categoryId(req.categoryId());
     return page(root, req);
   }
 
   @Transactional(readOnly = true)
-  public CursorPage<ProductSummary> byCategory(String slug, ListRequest req) {
+  public ProductListPage byCategory(String slug, ListRequest req) {
     long root = queries.categoryIdBySlug(slug).orElseThrow(CatalogErrors::notFound);
     return page(root, req);
   }
@@ -86,30 +91,29 @@ public class CatalogQueryService {
         seller);
   }
 
-  private CursorPage<ProductSummary> page(Long root, ListRequest req) {
-    ProductSort sort = ProductSort.parse(req.sort());
-    ProductQuery q = toQuery(root, req, sort);
+  private ProductListPage page(Long root, ListRequest req) {
+    ProductQuery q = toQuery(root, req);
     int size = Limit.clamp(req.limit());
-    List<CatalogQueryRepository.SummaryRow> rows =
-        queries.listLive(q, CatalogCursor.decode(req.cursor()), size + 1);
+    CatalogCursor cursor = CatalogCursor.decode(req.cursor());
+    List<CatalogQueryRepository.SummaryRow> rows = queries.listLive(q, cursor, size + 1);
     CursorPage<CatalogQueryRepository.SummaryRow> page =
-        CursorPage.of(
-            rows,
-            size,
-            r -> new CatalogCursor(CatalogQueryRepository.sortKeyOf(sort, r), r.id()).position());
-    return new CursorPage<>(
-        page.items().stream().map(CatalogQueryRepository::toSummary).toList(), page.nextCursor());
+        CursorPage.of(rows, size, r -> new CatalogCursor(r.sortKey(), r.id()).position());
+    boolean wantFacets = req.facets() && cursor == null;
+    return new ProductListPage(
+        page.items().stream().map(CatalogQueryRepository::toSummary).toList(),
+        page.nextCursor(),
+        wantFacets ? facets.of(q) : null);
   }
 
   private long categoryId(UUID publicId) {
     return queries.categoryIdByPublicId(publicId).orElseThrow(CatalogErrors::notFound);
   }
 
-  private static ProductQuery toQuery(Long root, ListRequest req, ProductSort sort) {
+  private static ProductQuery toQuery(Long root, ListRequest req) {
     if (req.fit() != null && !FITS.contains(req.fit())) {
       throw CatalogErrors.invalid("fit");
     }
-    String text = req.q() == null || req.q().isBlank() ? null : req.q().strip();
+    String text = SearchText.normalize(req.q());
     if (text != null && text.length() > MAX_TEXT) {
       throw CatalogErrors.invalid("q");
     }
@@ -118,15 +122,31 @@ public class CatalogQueryService {
         && req.minPriceKrw() > req.maxPriceKrw()) {
       throw CatalogErrors.invalid("priceKrw range");
     }
+    ProductSort sort = resolveSort(req.sort(), text);
     return new ProductQuery(
         root,
         text,
         req.fit(),
         req.size(),
+        blankToNull(req.color()),
         req.minPriceKrw(),
         req.maxPriceKrw(),
+        req.freeShipping(),
         sort,
         lang(req.lang()));
+  }
+
+  /** Relevance is the default when a text query is present; without text it cannot rank. */
+  private static ProductSort resolveSort(String requested, String text) {
+    if (requested == null) {
+      return text == null ? ProductSort.NEWEST : ProductSort.RELEVANCE;
+    }
+    ProductSort sort = ProductSort.parse(requested);
+    return sort == ProductSort.RELEVANCE && text == null ? ProductSort.NEWEST : sort;
+  }
+
+  private static String blankToNull(String value) {
+    return value == null || value.isBlank() ? null : value.strip();
   }
 
   private static Category node(

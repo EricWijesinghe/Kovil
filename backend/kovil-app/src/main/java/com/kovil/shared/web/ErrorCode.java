@@ -20,6 +20,9 @@ public final class ErrorCode {
   public static final String ORDER_STATE_CONFLICT = "ORDER_STATE_CONFLICT";
   public static final String SKU_UNAVAILABLE = "SKU_UNAVAILABLE";
   public static final String CART_EMPTY = "CART_EMPTY";
+  public static final String COUPON_INVALID = "COUPON_INVALID";
+  public static final String COUPON_NOT_APPLICABLE = "COUPON_NOT_APPLICABLE";
+  public static final String COUPON_CODE_TAKEN = "COUPON_CODE_TAKEN";
   public static final String IDEMPOTENCY_KEY_REUSED = "IDEMPOTENCY_KEY_REUSED";
   public static final String IDEMPOTENCY_IN_PROGRESS = "IDEMPOTENCY_IN_PROGRESS";
 

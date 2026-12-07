@@ -1,7 +1,9 @@
 package com.kovil.payment.internal;
 
+import com.kovil.payment.api.VirtualAccount;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -14,7 +16,7 @@ class PaymentRepository {
   private static final String INTENT_COLUMNS =
       "id, order_id, buyer_id, amount_krw, state, expires_at";
   private static final String PAYMENT_COLUMNS =
-      "id, intent_id, toss_payment_key, amount_krw, status, method, approved_at";
+      "id, intent_id, toss_payment_key, amount_krw, status, method, approved_at, easy_pay_provider";
 
   private final JdbcClient jdbc;
 
@@ -32,7 +34,21 @@ class PaymentRepository {
       long amountKrw,
       String status,
       String method,
-      Instant approvedAt) {}
+      Instant approvedAt,
+      String easyPayProvider) {
+
+    /** Card payments have no easy-pay provider. */
+    Payment(
+        UUID id,
+        UUID intentId,
+        String tossPaymentKey,
+        long amountKrw,
+        String status,
+        String method,
+        Instant approvedAt) {
+      this(id, intentId, tossPaymentKey, amountKrw, status, method, approvedAt, null);
+    }
+  }
 
   Optional<Intent> findIntentByOrder(UUID orderId) {
     return jdbc.sql("SELECT " + INTENT_COLUMNS + " FROM payment_intent WHERE order_id = :o")
@@ -65,11 +81,57 @@ class PaymentRepository {
         == 1;
   }
 
+  /** Stores the issued account and parks the intent until the deposit (or expiry) arrives. */
+  boolean markIntentWaitingForDeposit(UUID id, String paymentKey, VirtualAccount va) {
+    return jdbc.sql(
+                """
+            UPDATE payment_intent SET state = 'WAITING_FOR_DEPOSIT', toss_payment_key = :k,
+                   va_bank_code = :b, va_account_number = :n, va_due_at = :d, updated_at = now()
+             WHERE id = :id AND state IN ('CREATED', 'CONFIRMING')
+            """)
+            .param("k", paymentKey)
+            .param("b", va.bankCode())
+            .param("n", va.accountNumber())
+            .param("d", Timestamp.from(va.dueAt()))
+            .param("id", id)
+            .update()
+        == 1;
+  }
+
+  /** Issued account of an intent; empty when the intent never reached VBANK. */
+  Optional<VirtualAccount> findVirtualAccount(UUID intentId) {
+    return jdbc.sql(
+            """
+            SELECT va_bank_code, va_account_number, va_due_at FROM payment_intent
+             WHERE id = :id AND va_account_number IS NOT NULL
+            """)
+        .param("id", intentId)
+        .query(
+            (rs, n) ->
+                new VirtualAccount(
+                    rs.getString("va_bank_code"),
+                    rs.getString("va_account_number"),
+                    rs.getTimestamp("va_due_at").toInstant()))
+        .optional();
+  }
+
+  /** Waiting intents whose deposit window has passed, oldest first, up to limit. */
+  List<Intent> findExpiredVirtualAccounts(int limit) {
+    return jdbc.sql(
+            "SELECT "
+                + INTENT_COLUMNS
+                + " FROM payment_intent WHERE state = 'WAITING_FOR_DEPOSIT'"
+                + " AND va_due_at <= now() ORDER BY va_due_at LIMIT :limit")
+        .param("limit", limit)
+        .query((rs, n) -> toIntent(rs))
+        .list();
+  }
+
   boolean markIntentConfirmed(UUID id, String paymentKey) {
     return jdbc.sql(
                 """
             UPDATE payment_intent SET state = 'CONFIRMED', toss_payment_key = :k, updated_at = now()
-             WHERE id = :id AND state IN ('CREATED', 'CONFIRMING')
+             WHERE id = :id AND state IN ('CREATED', 'CONFIRMING', 'WAITING_FOR_DEPOSIT')
             """)
             .param("k", paymentKey)
             .param("id", id)
@@ -81,7 +143,7 @@ class PaymentRepository {
     return jdbc.sql(
                 """
             UPDATE payment_intent SET state = 'FAILED', failure_code = :c, updated_at = now()
-             WHERE id = :id AND state IN ('CREATED', 'CONFIRMING')
+             WHERE id = :id AND state IN ('CREATED', 'CONFIRMING', 'WAITING_FOR_DEPOSIT')
             """)
             .param("c", code)
             .param("id", id)
@@ -125,8 +187,9 @@ class PaymentRepository {
   boolean insertPayment(Payment p) {
     return jdbc.sql(
                 """
-            INSERT INTO payment (id, intent_id, toss_payment_key, amount_krw, status, method, approved_at)
-            VALUES (:id, :i, :k, :a, 'APPROVED', :m, :t)
+            INSERT INTO payment (id, intent_id, toss_payment_key, amount_krw, status, method,
+                                 approved_at, easy_pay_provider)
+            VALUES (:id, :i, :k, :a, 'APPROVED', :m, :t, :e)
             ON CONFLICT DO NOTHING
             """)
             .param("id", p.id())
@@ -135,6 +198,7 @@ class PaymentRepository {
             .param("a", p.amountKrw())
             .param("m", p.method())
             .param("t", p.approvedAt() == null ? null : Timestamp.from(p.approvedAt()))
+            .param("e", p.easyPayProvider())
             .update()
         == 1;
   }
@@ -216,6 +280,7 @@ class PaymentRepository {
         rs.getLong("amount_krw"),
         rs.getString("status"),
         rs.getString("method"),
-        approved == null ? null : approved.toInstant());
+        approved == null ? null : approved.toInstant(),
+        rs.getString("easy_pay_provider"));
   }
 }

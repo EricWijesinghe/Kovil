@@ -3,11 +3,13 @@ package com.kovil.catalog.internal;
 import com.kovil.catalog.api.CatalogDtos.ProductDraft;
 import com.kovil.catalog.api.CatalogDtos.ProductPatch;
 import com.kovil.catalog.api.CatalogDtos.SellerProduct;
+import com.kovil.catalog.api.ProductPriceChanged;
 import com.kovil.seller.api.SellerApi;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.web.CursorPage;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,16 +23,19 @@ public class ProductSellerService {
   private final CatalogQueryRepository queries;
   private final ProductViews views;
   private final SellerApi sellers;
+  private final ApplicationEventPublisher events;
 
   ProductSellerService(
       ProductRepository products,
       CatalogQueryRepository queries,
       ProductViews views,
-      SellerApi sellers) {
+      SellerApi sellers,
+      ApplicationEventPublisher events) {
     this.products = products;
     this.queries = queries;
     this.views = views;
     this.sellers = sellers;
+    this.events = events;
   }
 
   @Transactional
@@ -73,10 +78,18 @@ public class ProductSellerService {
     }
     ProductDraftValidator.validatePatch(patch, row.priceKrw(), row.compareAtKrw());
     products.updateFields(row.id(), merge(row, patch), row.categoryId());
+    publishPriceChange(row, patch);
     if (patch.variants() != null) {
       products.replaceVariants(row.id(), patch.variants());
     }
     return views.sellerProduct(reload(publicId));
+  }
+
+  private void publishPriceChange(ProductRow row, ProductPatch patch) {
+    if (patch.priceKrw() != null && patch.priceKrw() != row.priceKrw()) {
+      events.publishEvent(
+          new ProductPriceChanged(row.publicId(), row.priceKrw(), patch.priceKrw()));
+    }
   }
 
   @Transactional

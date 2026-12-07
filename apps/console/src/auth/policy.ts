@@ -46,6 +46,8 @@ export const SCREEN_MIN_ROLE = {
   sellerApplications: "STAFF",
   returns: "STAFF",
   payouts: "STAFF",
+  funnel: "STAFF",
+  coupons: "ADMIN",
   users: "ADMIN",
   audit: "ADMIN",
   settings: "ADMIN",

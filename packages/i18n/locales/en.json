@@ -284,6 +284,33 @@
     },
     "seo": {
       "home": "Home"
+    },
+    "search": {
+      "heading": "Search results for “{query}”",
+      "label": "Search products",
+      "placeholder": "Search products",
+      "submit": "Search",
+      "empty": "No products match “{query}”.",
+      "idle": "Type a keyword to search.",
+      "sortLabel": "Sort",
+      "sort": {
+        "relevance": "Relevance",
+        "newest": "Newest",
+        "priceAsc": "Price: low to high",
+        "priceDesc": "Price: high to low",
+        "popular": "Popular"
+      },
+      "filter": {
+        "size": "Size",
+        "color": "Color",
+        "fit": "Fit",
+        "freeShipping": "Free shipping",
+        "minPrice": "Min price (KRW)",
+        "maxPrice": "Max price (KRW)",
+        "apply": "Apply filters",
+        "reset": "Reset"
+      },
+      "loadMore": "Load more"
     }
   },
   "shop": {
@@ -395,7 +422,22 @@
     "shipFree": "Free shipping",
     "shipFee": "Shipping {amount}",
     "shipDays": "Ships in {min}–{max} business days",
-    "lowStock": "Only {count} left"
+    "lowStock": "Only {count} left",
+    "searchFilter": {
+      "sort": {
+        "RELEVANCE": "Relevance",
+        "NEWEST": "Newest",
+        "PRICE_ASC": "Price: low to high",
+        "PRICE_DESC": "Price: high to low",
+        "POPULAR": "Popular"
+      },
+      "freeShipping": "Free shipping",
+      "size": "Size",
+      "color": "Color",
+      "fit": "Fit",
+      "reset": "Reset",
+      "loadMore": "Load more"
+    }
   },
   "auth": {
     "signIn": "Sign in",
@@ -449,6 +491,102 @@
       "variantDuplicate": "Two variants have the same size and colour.",
       "stockInvalid": "Stock cannot be negative.",
       "saveFailed": "Could not save. Try again."
+    },
+    "onboarding": {
+      "title": "Become a seller",
+      "stepOf": "Step {step} of {total}",
+      "type": {
+        "INDIVIDUAL": "Individual",
+        "CORP": "Corporation"
+      },
+      "displayName": "Store name",
+      "regNo": "Business registration number (10 digits)",
+      "salesRegNo": "Mail-order sales registration number (optional until issued)",
+      "representative": "Representative name",
+      "contact": "Contact email",
+      "postalCode": "Postal code",
+      "road": "Road address",
+      "detail": "Address detail (optional)",
+      "doc": {
+        "BUSINESS_REG": "Business registration certificate",
+        "SALES_REG": "Mail-order sales registration certificate",
+        "EKYC_L2": "Identity verification (L2, optional)",
+        "uploadPending": "Upload opens later"
+      },
+      "reviewBody": "We review applications before you can sell.",
+      "openStatus": "Open status",
+      "status": {
+        "NONE": "No application yet",
+        "REQUESTED": "Application received",
+        "VERIFYING": "Under verification",
+        "APPROVED": "Approved",
+        "REJECTED": "Rejected"
+      },
+      "error": {
+        "displayNameRequired": "Enter a store name (up to 100 characters).",
+        "regNoInvalid": "Check the business registration number. The check digit does not match.",
+        "salesRegNoInvalid": "Use the form 2024-지역-00123, up to 40 characters.",
+        "representativeRequired": "Enter the representative name.",
+        "contactRequired": "Enter a contact.",
+        "roadRequired": "Enter the road address.",
+        "postalCodeInvalid": "Enter a 5-digit postal code.",
+        "applyFailed": "Could not submit the application. Try again."
+      }
+    },
+    "product": {
+      "error": {
+        "photosRequired": "Add at least one photo.",
+        "photoInvalid": "Photos must be https links, up to 20.",
+        "titleKoInvalid": "Enter a Korean title (up to 200 characters).",
+        "titleEnTooLong": "English title is up to 200 characters.",
+        "brandInvalid": "Enter a brand.",
+        "categoryRequired": "Choose a category.",
+        "priceInvalid": "Price must be a whole number of at least 100 KRW.",
+        "descriptionTooLong": "Description is up to 10,000 characters.",
+        "variantsRequired": "Add at least one size and one colour.",
+        "duplicateAxis": "Sizes and colours must be unique.",
+        "axisLabelInvalid": "Labels must be 1 to 16 characters for sizes and 1 to 32 for colours.",
+        "variantsTooMany": "A product can have up to 200 variants.",
+        "stockInvalid": "Stock must be a whole number from 0 to 1,000,000.",
+        "sizeChartTooLong": "A size chart can have up to 50 rows.",
+        "sizeChartInvalid": "Size chart rows need a size label and non-negative measurements.",
+        "sizeChartDuplicate": "Each size appears once in the size chart.",
+        "originCountryInvalid": "Use a 2-letter country code, such as KR.",
+        "submitFailed": "Could not submit for review. Your draft is saved; try again."
+      },
+      "rejected": "Rejected in review",
+      "noReason": "No reason was given.",
+      "resubmit": "Resubmit for review",
+      "notRejected": "Only rejected products can be resubmitted here."
+    },
+    "wizard": {
+      "stepOf": "Step {step} of {total}",
+      "back": "Back",
+      "next": "Next",
+      "submitForReview": "Submit for review",
+      "photosHint": "Paste https image links. Upload is coming later.",
+      "photoUrl": "Photo URL",
+      "addPhoto": "Add photo",
+      "removePhoto": "Remove photo",
+      "photoCount": "Photos: {count}",
+      "titleKo": "Title (Korean)",
+      "titleEn": "Title (English, optional)",
+      "description": "Description",
+      "shippingGap": "Shipping fee templates are not available in this version. Set the origin country below.",
+      "originCountry": "Origin country (2 letters)",
+      "sizeAxis": "Size label, for example S",
+      "colorAxis": "Colour name, for example Black",
+      "addSize": "Add size",
+      "addColor": "Add colour",
+      "removeAxis": "Remove",
+      "variantCount": "Variants: {count}",
+      "addRow": "Add size row",
+      "sizeLabel": "Size",
+      "chestCm": "Chest (cm)",
+      "waistCm": "Waist (cm)",
+      "lengthCm": "Length (cm)",
+      "removeRow": "Remove row",
+      "sizeChartCount": "Size chart rows: {count}"
     }
   },
   "address": {
@@ -1062,5 +1200,127 @@
     "invalid": "That code is not valid. Try the current code.",
     "submit": "Confirm",
     "cancel": "Cancel"
+  },
+  "an": {
+    "title": "Funnel",
+    "from": "From",
+    "to": "To",
+    "sessionsByStep": "Sessions by step",
+    "step": "Step",
+    "events": "Events",
+    "sessions": "Sessions",
+    "rate": "Step rate",
+    "ops": "Orders by day (placed date)",
+    "empty": "No data in range.",
+    "stepName": {
+      "PRODUCT_VIEW": "Product view",
+      "ADD_TO_CART": "Add to cart",
+      "CHECKOUT_START": "Checkout start",
+      "PURCHASE": "Purchase"
+    }
+  },
+  "payment": {
+    "methodTitle": "Payment method",
+    "method": {
+      "card": "Card (domestic or foreign)",
+      "virtualAccount": "Virtual account",
+      "tossPay": "Toss Pay",
+      "kakaoPay": "KakaoPay",
+      "naverPay": "Naver Pay"
+    },
+    "va": {
+      "title": "Transfer to complete your order",
+      "hint": "Send the exact amount to the account below from your bank app or online banking.",
+      "bank": "Bank code",
+      "account": "Account number",
+      "amount": "Amount",
+      "due": "Deposit by",
+      "expiryNote": "If no deposit arrives by the deadline, the order is cancelled and the items are released.",
+      "viewOrder": "View order"
+    }
+  },
+  "points": {
+    "title": "Points",
+    "errorGeneric": "Could not load your points.",
+    "balanceLabel": "Available points",
+    "amount": "{points} P",
+    "tier.BRONZE": "Bronze",
+    "tier.SILVER": "Silver",
+    "tier.GOLD": "Gold",
+    "earnRate": "Earn {percent}% on purchases",
+    "spendCap": "Use up to {percent}% of an order",
+    "checkIn": "Check in for today's points",
+    "checkedIn": "Checked in today",
+    "historyTitle": "Recent activity",
+    "empty": "No point activity yet.",
+    "kind.EARN_PURCHASE": "Purchase reward",
+    "kind.EARN_CHECKIN": "Daily check-in",
+    "kind.SPEND_CHECKOUT": "Used at checkout",
+    "kind.EXPIRE": "Expired"
+  },
+  "promo": {
+    "wallet": {
+      "title": "My coupons",
+      "empty": "No coupons yet.",
+      "claimLabel": "Coupon code",
+      "claimButton": "Add coupon",
+      "claimed": "Coupon added to your wallet.",
+      "minSpend": "Min. spend {{amount}}",
+      "expires": "Expires {{date}}",
+      "off": "{{amount}} off",
+      "percentOff": "{{percent}}% off",
+      "sellerFunded": "Seller coupon",
+      "platformFunded": "Platform coupon"
+    },
+    "checkout": {
+      "applyTitle": "Coupons",
+      "platformSlot": "Platform coupon",
+      "sellerSlot": "Seller coupon",
+      "none": "No coupon",
+      "discount": "Coupon discount",
+      "total": "Total",
+      "invalid": "This coupon can't be used with this order."
+    },
+    "errors": {
+      "COUPON_INVALID": "This coupon is not available.",
+      "COUPON_NOT_APPLICABLE": "This coupon does not apply to these items."
+    },
+    "admin": {
+      "title": "Coupons",
+      "create": "New coupon",
+      "name": "Name",
+      "code": "Code (blank to generate)",
+      "funding": "Funding",
+      "kind": "Type",
+      "value": "Amount (KRW)",
+      "percent": "Percent",
+      "cap": "Cap (KRW)",
+      "minSpend": "Min. spend (KRW)",
+      "startsAt": "Starts",
+      "endsAt": "Ends",
+      "perUserLimit": "Per-user limit",
+      "totalQuota": "Total quota (blank = unlimited)",
+      "sellerUserId": "Seller user ID",
+      "generatedCode": "Coupon code (shown once): {{code}}",
+      "pause": "Pause",
+      "resume": "Resume",
+      "issue": "Issue to users",
+      "userIds": "User IDs (comma separated)",
+      "issued": "Issued to {{count}} users",
+      "redeemed": "Used {{used}} / {{quota}}"
+    }
+  },
+  "recs": {
+    "youMayAlsoLike": "You may also like"
+  },
+  "referral": {
+    "title": "Invite friends",
+    "back": "Back",
+    "codeLabel": "Your invite code",
+    "explain": "Your friend gets a welcome pack. You both get points after their first qualifying purchase is confirmed.",
+    "invite": "Share invite link",
+    "shareMessage": "Shop Kovil with me: {link}",
+    "earned": "{count} friends rewarded · {points} points earned",
+    "error.load": "Could not load your invite code."
   }
 }

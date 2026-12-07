@@ -9,7 +9,15 @@ public final class OrderDtos {
 
   private OrderDtos() {}
 
-  public record CheckoutRequest(UUID addressId) {}
+  public record CheckoutRequest(UUID addressId, List<UUID> couponIds) {
+    public CheckoutRequest(UUID addressId) {
+      this(addressId, List.of());
+    }
+  }
+
+  public record CheckoutPreviewRequest(List<UUID> couponIds) {}
+
+  public record CheckoutPreview(long itemsKrw, long discountKrw, long totalKrw) {}
 
   public record CheckoutOrder(
       UUID orderId, String status, long amountKrw, String orderName, Instant expiresAt) {}

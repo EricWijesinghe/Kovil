@@ -62,7 +62,9 @@ class SecurityConfig {
   /**
    * Anonymous POST routes with their own abuse controls (ad events are rate-limited and deduped).
    */
-  static final String[] PUBLIC_POST_ROUTES = {"/v1/ads/events", "/v1/webhooks/toss"};
+  static final String[] PUBLIC_POST_ROUTES = {
+    "/v1/ads/events", "/v1/analytics/events", "/v1/webhooks/toss"
+  };
 
   @Bean
   SecurityFilterChain apiFilterChain(HttpSecurity http, RolePermissionService perms)

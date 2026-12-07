@@ -6,10 +6,12 @@ import com.kovil.catalog.api.CatalogSkuApi;
 import com.kovil.catalog.api.SkuSnapshot;
 import com.kovil.inventory.api.InventoryApi;
 import com.kovil.order.api.OrderDtos.CheckoutOrder;
+import com.kovil.order.api.OrderDtos.CheckoutPreview;
 import com.kovil.order.api.OrderEvents.OrderPlaced;
 import com.kovil.order.internal.CheckoutPricing.PricedCart;
 import com.kovil.order.internal.CheckoutPricing.PricedLine;
 import com.kovil.order.internal.OrderRows.NewLine;
+import com.kovil.promo.api.PromoApi;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
@@ -41,6 +43,7 @@ public class CheckoutService {
   private final InventoryApi inventory;
   private final OrderRepository repo;
   private final ApplicationEventPublisher events;
+  private final PromoApi promo;
   private final Clock clock;
 
   CheckoutService(
@@ -49,7 +52,9 @@ public class CheckoutService {
       InventoryApi inventory,
       OrderRepository repo,
       ApplicationEventPublisher events,
+      PromoApi promo,
       Clock clock) {
+    this.promo = promo;
     this.cart = cart;
     this.catalog = catalog;
     this.inventory = inventory;
@@ -59,29 +64,60 @@ public class CheckoutService {
   }
 
   @Transactional
-  public CheckoutOrder create(long buyerId, UUID addressId) {
+  public CheckoutOrder create(long buyerId, UUID addressId, List<UUID> couponIds) {
     if (addressId == null) {
       throw new ApiException(
           HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.VALIDATION_FAILED, "addressId is required");
     }
+    List<CartLine> lines = checkoutLines(buyerId);
+    PricedCart priced = CheckoutPricing.price(lines, skusOf(lines));
+    UUID orderId = Ids.newUuidV7();
+    Instant expires = clock.instant().plus(HOLD_TTL);
+    inventory.hold(orderId, qtyBySku(lines), expires);
+    // Reserves the coupons in the same transaction: a failed checkout gives the quota back.
+    long discount = promo.reserve(orderId, buyerId, couponIds, promoLines(priced));
+    long total = priced.itemsKrw() - discount;
+    // shortcut: shipping fee is 0 until its rules land.
+    repo.insertOrder(
+        orderId,
+        repo.nextOrderNo(),
+        buyerId,
+        addressId,
+        priced.itemsKrw(),
+        discount,
+        total,
+        expires);
+    writeGroups(orderId, priced);
+    cart.clear(buyerId);
+    events.publishEvent(new OrderPlaced(orderId, buyerId, total, expires));
+    return new CheckoutOrder(orderId, "PENDING_PAYMENT", total, orderName(priced), expires);
+  }
+
+  /** Totals the cart with the given wallet coupons applied, without reserving them. */
+  @Transactional(readOnly = true)
+  public CheckoutPreview preview(long buyerId, List<UUID> couponIds) {
+    List<CartLine> lines = checkoutLines(buyerId);
+    PricedCart priced = CheckoutPricing.price(lines, skusOf(lines));
+    long discount = promo.preview(buyerId, couponIds, promoLines(priced));
+    return new CheckoutPreview(priced.itemsKrw(), discount, priced.itemsKrw() - discount);
+  }
+
+  private List<CartLine> checkoutLines(long buyerId) {
     List<CartLine> lines = cart.checkoutLines(buyerId);
     if (lines.isEmpty()) {
       throw new ApiException(
           HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.CART_EMPTY, "Cart is empty");
     }
-    PricedCart priced = CheckoutPricing.price(lines, skusOf(lines));
-    UUID orderId = Ids.newUuidV7();
-    Instant expires = clock.instant().plus(HOLD_TTL);
-    inventory.hold(orderId, qtyBySku(lines), expires);
-    String orderNo = repo.nextOrderNo();
-    // shortcut: discount (F05-04 coupon hook) and shipping fee are 0 until their rules land.
-    repo.insertOrder(
-        orderId, orderNo, buyerId, addressId, priced.itemsKrw(), priced.itemsKrw(), expires);
-    writeGroups(orderId, priced);
-    cart.clear(buyerId);
-    events.publishEvent(new OrderPlaced(orderId, buyerId, priced.itemsKrw(), expires));
-    return new CheckoutOrder(
-        orderId, "PENDING_PAYMENT", priced.itemsKrw(), orderName(priced), expires);
+    return lines;
+  }
+
+  private static List<PromoApi.Line> promoLines(PricedCart priced) {
+    return priced.bySeller().entrySet().stream()
+        .flatMap(
+            group ->
+                group.getValue().stream()
+                    .map(line -> new PromoApi.Line(group.getKey(), line.lineTotalKrw())))
+        .toList();
   }
 
   private Map<Long, SkuSnapshot> skusOf(List<CartLine> lines) {

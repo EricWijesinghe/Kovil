@@ -1,0 +1,131 @@
+import { Button, Chip, Failed, Field, GlassCard, Loading, Txt, color, space } from "@kovil/ui";
+import { useRef, useState } from "react";
+import { StyleSheet, View } from "react-native";
+import { ApiError } from "../../api/client";
+import { newIdempotencyKey } from "../../api/commerce";
+import { useT } from "../../i18n";
+import { PayoutAccountForm } from "../money/PayoutAccountForm";
+import { useSession } from "../../session/SessionProvider";
+import { getMySellerApplication } from "../../api/sellerMoney";
+import { useAsyncData } from "../money/useAsyncData";
+import { applyForSeller } from "./sellerApi";
+import {
+  emptyOnboarding, nextOnboardingStep, ONBOARDING_STEPS, prevOnboardingStep, toApplicationBody,
+  validateOnboarding, type BusinessType, type OnboardingDraft, type OnboardingStep,
+} from "./onboarding";
+
+const DOCUMENTS = ["BUSINESS_REG", "SALES_REG", "EKYC_L2"] as const;
+const TYPES: BusinessType[] = ["INDIVIDUAL", "CORP"];
+
+/**
+ * Seller onboarding: business info, bank account, documents, review.
+ * Applying is the only write in the business step; a 409 APPLICATION_OPEN means one already exists, so we move on.
+ */
+export function OnboardingWizard({ onReview }: { onReview: () => void }) {
+  const { t } = useT();
+  const { token } = useSession();
+  const [draft, setDraft] = useState<OnboardingDraft>(emptyOnboarding);
+  const [step, setStep] = useState<OnboardingStep>("business");
+  const [errors, setErrors] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const applyKey = useRef(newIdempotencyKey());
+  const set = <K extends keyof OnboardingDraft>(k: K, v: OnboardingDraft[K]) => setDraft((d) => ({ ...d, [k]: v }));
+
+  const advance = () => setStep(nextOnboardingStep(step));
+
+  const applyAndAdvance = async () => {
+    const problems = validateOnboarding(draft);
+    setErrors(problems);
+    if (problems.length > 0) return;
+    setBusy(true);
+    setFailed(false);
+    try {
+      await applyForSeller(token, toApplicationBody(draft), applyKey.current);
+      advance();
+    } catch (e) {
+      if (e instanceof ApiError && e.code === "APPLICATION_OPEN") advance();
+      else setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <View style={{ gap: space.lg }}>
+      <Txt variant="caption" dim>{t("seller.onboarding.stepOf", { step: ONBOARDING_STEPS.indexOf(step) + 1, total: ONBOARDING_STEPS.length })}</Txt>
+      {step === "business" ? <BusinessStep draft={draft} set={set} /> : null}
+      {step === "bank" ? <PayoutAccountForm current={undefined} onSaved={advance} /> : null}
+      {step === "documents" ? <DocumentsStep /> : null}
+      {step === "review" ? <ReviewStep onReview={onReview} /> : null}
+      {errors.map((e) => <Txt key={e} variant="caption" tone={color.danger}>{t(`seller.onboarding.error.${e}`)}</Txt>)}
+      {failed ? <Txt variant="caption" tone={color.danger}>{t("seller.onboarding.error.applyFailed")}</Txt> : null}
+      <View style={styles.nav}>
+        {step !== "business" && step !== "review" ? (
+          <Button label={t("seller.wizard.back")} kind="glass" onPress={() => setStep(prevOnboardingStep(step))} />
+        ) : null}
+        {step === "business" ? <Button label={t("seller.wizard.next")} onPress={applyAndAdvance} busy={busy} /> : null}
+        {step === "documents" ? <Button label={t("seller.wizard.next")} onPress={advance} /> : null}
+      </View>
+    </View>
+  );
+}
+
+function BusinessStep({ draft, set }: { draft: OnboardingDraft; set: <K extends keyof OnboardingDraft>(k: K, v: OnboardingDraft[K]) => void }) {
+  const { t } = useT();
+  return (
+    <GlassCard strong>
+      <View style={styles.row}>
+        {TYPES.map((bt) => (
+          <Chip key={bt} label={t(`seller.onboarding.type.${bt}`)} selected={draft.businessType === bt} onPress={() => set("businessType", bt)} />
+        ))}
+      </View>
+      <Field label={t("seller.onboarding.displayName")} value={draft.displayName} onChangeText={(v) => set("displayName", v)} />
+      <Field label={t("seller.onboarding.regNo")} value={draft.regNo} keyboardType="number-pad" onChangeText={(v) => set("regNo", v)} />
+      <Field label={t("seller.onboarding.salesRegNo")} value={draft.salesRegNo} onChangeText={(v) => set("salesRegNo", v)} />
+      <Field label={t("seller.onboarding.representative")} value={draft.representative} onChangeText={(v) => set("representative", v)} />
+      <Field label={t("seller.onboarding.contact")} value={draft.contact} keyboardType="email-address" autoCapitalize="none"
+        onChangeText={(v) => set("contact", v)} />
+      <Field label={t("seller.onboarding.postalCode")} value={draft.postalCode} keyboardType="number-pad" onChangeText={(v) => set("postalCode", v)} />
+      <Field label={t("seller.onboarding.road")} value={draft.road} onChangeText={(v) => set("road", v)} />
+      <Field label={t("seller.onboarding.detail")} value={draft.detail} onChangeText={(v) => set("detail", v)} />
+    </GlassCard>
+  );
+}
+
+/** Upload is not in the contract yet, so each document shows its requirement with the upload disabled. */
+function DocumentsStep() {
+  const { t } = useT();
+  return (
+    <GlassCard strong>
+      {DOCUMENTS.map((d) => (
+        <View key={d} style={styles.docLine}>
+          <Txt style={{ flex: 1 }}>{t(`seller.onboarding.doc.${d}`)}</Txt>
+          <Txt variant="caption" dim>{t("seller.onboarding.doc.uploadPending")}</Txt>
+        </View>
+      ))}
+    </GlassCard>
+  );
+}
+
+/** Review status from the application record. 404 means nothing submitted yet, shown as NONE. */
+function ReviewStep({ onReview }: { onReview: () => void }) {
+  const { t } = useT();
+  const { token } = useSession();
+  const { state, reload } = useAsyncData(getMySellerApplication, token);
+  if (state.status === "loading") return <Loading />;
+  if (state.status === "error") return <Failed text={t("sellerMoney.loadFailed")} retryLabel={t("sellerMoney.retry")} onRetry={reload} />;
+  return (
+    <GlassCard strong>
+      <Txt variant="bodyLg">{t(`seller.onboarding.status.${state.data.status}`)}</Txt>
+      {state.data.reviewNote ? <Txt variant="caption" dim>{state.data.reviewNote}</Txt> : null}
+      <Button label={t("seller.onboarding.openStatus")} kind="glass" onPress={onReview} />
+    </GlassCard>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
+  nav: { flexDirection: "row", gap: space.sm, justifyContent: "space-between" },
+  docLine: { flexDirection: "row", alignItems: "center", gap: space.sm, paddingVertical: space.xs },
+});

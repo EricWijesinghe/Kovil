@@ -21,6 +21,8 @@ import { AdsCampaignsScreen } from "./screens/ads/AdsCampaignsScreen";
 import { AdsCampaignDetailScreen } from "./screens/ads/AdsCampaignDetailScreen";
 import { CmsPagesScreen } from "./screens/cms/CmsPagesScreen";
 import { CmsPageEditorScreen } from "./screens/cms/CmsPageEditorScreen";
+import { FunnelScreen } from "./screens/analytics/FunnelScreen";
+import { CouponAdminScreen } from "./promo/CouponAdminScreen";
 
 function Root() {
   const me = useSession();
@@ -47,6 +49,8 @@ const routeTree = rootRoute.addChildren([
   route("/cms/pages", CmsPagesScreen),
   route("/cms/pages/$id", CmsPageEditorScreen),
   route("/payouts", PayoutsScreen),
+  route("/funnel", FunnelScreen),
+  route("/promo/coupons", CouponAdminScreen),
   route("/users", UsersScreen),
   route("/audit", AuditScreen),
   route("/settings", SettingsScreen),

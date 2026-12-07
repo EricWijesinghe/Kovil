@@ -28,6 +28,11 @@ tags:
 - name: checkout
 - name: orders
 - name: payments
+- name: analytics
+- name: points
+- name: price-protection
+- name: promo
+- name: referral
 - name: notifications
 - name: webhooks
 paths:
@@ -676,14 +681,34 @@ paths:
         in: query
         schema:
           $ref: '#/components/schemas/Money'
-      - name: sort
+      - name: color
         in: query
         schema:
           type: string
+          maxLength: 32
+      - name: freeShipping
+        in: query
+        description: Price at or above the free-shipping threshold (shortcut 50000 KRW until shipping policy is final)
+        schema:
+          type: boolean
+          default: false
+      - name: facets
+        in: query
+        description: Return facet counts; honoured on the first page only (no cursor)
+        schema:
+          type: boolean
+          default: false
+      - name: sort
+        in: query
+        description: RELEVANCE is the default when q is set. The sort is part of the opaque cursor; do not reuse a cursor across sorts.
+        schema:
+          type: string
           enum:
+          - RELEVANCE
           - NEWEST
           - PRICE_ASC
           - PRICE_DESC
+          - POPULAR
           default: NEWEST
       responses:
         '200':
@@ -3718,6 +3743,329 @@ paths:
           description: Invalid TOTP code (INVALID_CREDENTIALS)
         '429':
           description: Rate limited (5 attempts per 5 min)
+  /v1/points/balance:
+    get:
+      operationId: getPointsBalance
+      x-permission: points:read
+      summary: Caller's points balance, tier and check-in status
+      tags: [points]
+      security: [{bearerAuth: []}]
+      responses:
+        '200':
+          description: Balance
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PointsBalance'}
+        '401': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+  /v1/points/history:
+    get:
+      operationId: listPointsHistory
+      x-permission: points:read
+      summary: Caller's recent points movements, newest first
+      tags: [points]
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+      responses:
+        '200':
+          description: Movements
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/PointsHistoryItem'}
+        '401': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+  /v1/points/check-ins:
+    post:
+      operationId: checkInForPoints
+      x-permission: points:checkin
+      summary: Claim today's check-in points (one per KST day)
+      tags: [points]
+      security: [{bearerAuth: []}]
+      responses:
+        '201':
+          description: Reward granted
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PointsCheckin'}
+        '401': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+  /v1/analytics/events:
+    post:
+      tags: [analytics]
+      operationId: createAnalyticsEvent
+      summary: Client event intake (consent-gated, batch up to 50, rate limited per IP)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [consent, events]
+              properties:
+                consent: {type: boolean}
+                anonId: {type: string, format: uuid}
+                clickId: {type: string, format: uuid, description: 'First-party ad click id, optional'}
+                events:
+                  type: array
+                  maxItems: 50
+                  items:
+                    type: object
+                    required: [type, productId]
+                    properties:
+                      type: {type: string, enum: [PRODUCT_VIEW, ADD_TO_CART]}
+                      productId: {type: integer, format: int64, minimum: 1}
+      responses:
+        '202': {description: Accepted (nothing stored when consent is false)}
+        '400': {$ref: '#/components/responses/Problem'}
+        '429': {$ref: '#/components/responses/Problem'}
+  /v1/seller/analytics/kpis:
+    get:
+      tags: [analytics]
+      operationId: getSellerKpis
+      x-permission: seller:analytics:read
+      summary: Own seller KPIs (GMV, orders, traffic, conversion) for a date range
+      parameters:
+        - {name: from, in: query, schema: {type: string, format: date}}
+        - {name: to, in: query, schema: {type: string, format: date}}
+      responses:
+        '200': {description: SellerKpis, content: {application/json: {schema: {$ref: '#/components/schemas/SellerKpis'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+  /v1/admin/analytics/funnel:
+    get:
+      tags: [analytics]
+      operationId: getAdminFunnel
+      x-permission: analytics:read
+      summary: Console funnel steps and ops KPIs (read-only)
+      parameters:
+        - {name: from, in: query, schema: {type: string, format: date}}
+        - {name: to, in: query, schema: {type: string, format: date}}
+      responses:
+        '200': {description: FunnelReport, content: {application/json: {schema: {$ref: '#/components/schemas/FunnelReport'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+  /v1/me/price-protection/claims:
+    post:
+      tags: [price-protection]
+      operationId: claimPriceProtection
+      x-permission: order:place
+      summary: Claim price-protection credit for a dropped-price order line (7-day window, one per line)
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [orderLineId]
+              properties:
+                orderLineId: {type: string, format: uuid}
+      responses:
+        "201":
+          description: Credit recorded
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  orderLineId: {type: string, format: uuid}
+                  creditKrw: {type: integer, format: int64}
+                  paidUnitPriceKrw: {type: integer, format: int64}
+                  currentUnitPriceKrw: {type: integer, format: int64}
+        "404": {description: 'Line not eligible (not yours, outside 7-day window, unpaid)'}
+        "409": {description: "code: PRICE_PROTECTION_ALREADY_CLAIMED | PRICE_PROTECTION_NO_DROP | PRICE_PROTECTION_CAP_REACHED"}
+        "422": {description: VALIDATION_FAILED}
+  /v1/me/coupons:
+    get:
+      operationId: listMyCoupons
+      x-permission: promo:use
+      tags: [promo]
+      summary: Caller's coupon wallet
+      security: [{bearerAuth: []}]
+      responses:
+        "200":
+          description: Wallet coupons
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: "#/components/schemas/WalletCoupon"}}
+        "401": {$ref: "#/components/responses/Problem"}
+        "403": {$ref: "#/components/responses/Problem"}
+  /v1/me/coupons/claim:
+    post:
+      operationId: claimCoupon
+      x-permission: promo:use
+      tags: [promo]
+      summary: Add a coupon to the caller's wallet by code (idempotent)
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/CouponClaimRequest"}
+      responses:
+        "200":
+          description: Wallet coupon
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/WalletCoupon"}
+        "422": {$ref: "#/components/responses/Problem"}
+  /v1/orders/preview:
+    post:
+      operationId: previewCheckout
+      x-permission: promo:use
+      tags: [promo, orders]
+      summary: Cart totals with wallet coupons applied; reserves nothing
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/CheckoutPreviewRequest"}
+      responses:
+        "200":
+          description: Totals in KRW
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/CheckoutPreview"}
+        "422": {$ref: "#/components/responses/Problem"}
+  /v1/admin/coupons:
+    get:
+      operationId: listCoupons
+      x-permission: promo:read
+      tags: [promo]
+      summary: Coupon definitions, newest first (max 200)
+      security: [{bearerAuth: []}]
+      responses:
+        "200":
+          description: Coupons
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: "#/components/schemas/CouponView"}}
+        "403": {$ref: "#/components/responses/Problem"}
+    post:
+      operationId: createCoupon
+      x-permission: promo:manage
+      tags: [promo]
+      summary: Define a coupon; plain code returned once when generated or supplied
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/CreateCouponRequest"}
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/CreatedCoupon"}
+        "409": {$ref: "#/components/responses/Problem"}
+        "422": {$ref: "#/components/responses/Problem"}
+  /v1/admin/coupons/{id}:
+    patch:
+      operationId: setCouponStatus
+      x-permission: promo:manage
+      tags: [promo]
+      summary: Pause or resume a coupon
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/CouponStatusRequest"}
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/CouponView"}
+        "404": {$ref: "#/components/responses/Problem"}
+  /v1/admin/coupons/{id}/issue:
+    post:
+      operationId: issueCoupon
+      x-permission: promo:manage
+      tags: [promo]
+      summary: Auto-issue a coupon to a list of users (skips users who hold it)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/CouponIssueRequest"}
+      responses:
+        "200":
+          description: Count issued
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/CouponIssueResult"}
+        "404": {$ref: "#/components/responses/Problem"}
+        "422": {$ref: "#/components/responses/Problem"}
+  /v1/products/{id}/related:
+    get:
+      operationId: getRelatedProducts
+      tags: [catalog]
+      summary: Up to 8 related products (co-purchase, co-view, then same-category bestsellers); nightly batch, public
+      security: []
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: lang, in: query, required: false, schema: {type: string}}
+      responses:
+        "200":
+          description: Related list (may be empty)
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/RelatedList"}
+        "404": {$ref: "#/components/responses/Problem"}
+  /v1/me/referral:
+    get:
+      operationId: getMyReferral
+      x-permission: referral:use
+      tags: [referral]
+      summary: Caller's share code, link path and rewards
+      security: [{bearerAuth: []}]
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ReferralSummaryView"}
+        "401": {$ref: "#/components/responses/Problem"}
+        "403": {$ref: "#/components/responses/Problem"}
+  /v1/me/referral/claim:
+    post:
+      operationId: claimReferral
+      x-permission: referral:use
+      tags: [referral]
+      summary: Claim welcome pack and attribute a referral code on signup (code or link)
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ReferralClaimRequest"}
+      responses:
+        "200":
+          description: Result; blocked or ineligible attributions return referralApplied false
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ReferralClaimResult"}
+        "400": {$ref: "#/components/responses/Problem"}
+        "401": {$ref: "#/components/responses/Problem"}
+        "403": {$ref: "#/components/responses/Problem"}
+        "404": {$ref: "#/components/responses/Problem"}
+        "429": {$ref: "#/components/responses/Problem"}
 components:
   securitySchemes:
     bearerAuth:
@@ -4133,6 +4481,24 @@ components:
             type: array
             items:
               $ref: '#/components/schemas/ProductSummary'
+          facets:
+            nullable: true
+            description: Present only when facets=true on the first page
+            $ref: '#/components/schemas/SearchFacets'
+    SearchFacets:
+      type: object
+      required: [sizes, colors, fits, categories]
+      properties:
+        sizes: {type: array, items: {$ref: '#/components/schemas/FacetCount'}}
+        colors: {type: array, items: {$ref: '#/components/schemas/FacetCount'}}
+        fits: {type: array, items: {$ref: '#/components/schemas/FacetCount'}}
+        categories: {type: array, items: {$ref: '#/components/schemas/FacetCount'}, description: category slug as value}
+    FacetCount:
+      type: object
+      required: [value, count]
+      properties:
+        value: {type: string}
+        count: {type: integer, format: int64}
     Variant:
       type: object
       required:
@@ -5212,10 +5578,8 @@ components:
       required:
       - orderId
       - status
-      - paymentId
       - amountKrw
       - method
-      - approvedAt
       properties:
         orderId:
           $ref: '#/components/schemas/Id'
@@ -5223,8 +5587,12 @@ components:
           type: string
           enum:
           - PAID
+          - WAITING_FOR_DEPOSIT
         paymentId:
-          $ref: '#/components/schemas/Id'
+          description: null until the virtual-account deposit clears
+          oneOf:
+          - $ref: '#/components/schemas/Id'
+          - type: 'null'
         amountKrw:
           $ref: '#/components/schemas/Money'
         method:
@@ -5234,8 +5602,27 @@ components:
           - EASY_PAY
           - VBANK
         approvedAt:
-          type: string
+          type:
+          - string
+          - 'null'
           format: date-time
+        virtualAccount:
+          description: Present when status is WAITING_FOR_DEPOSIT.
+          type:
+          - object
+          - 'null'
+          required:
+          - bankCode
+          - accountNumber
+          - dueAt
+          properties:
+            bankCode:
+              type: string
+            accountNumber:
+              type: string
+            dueAt:
+              type: string
+              format: date-time
     TossWebhook:
       type: object
       description: Untrusted until signature verified and re-fetched by orderId
@@ -6471,6 +6858,192 @@ components:
         expiresAt:
           type: string
           format: date-time
+    PointsBalance:
+      type: object
+      required: [balance, tier, earnRateBp, maxSpendBp, checkedInToday]
+      properties:
+        balance: {type: integer, format: int64, minimum: 0, description: 'Points; 1 point = KRW 1'}
+        tier: {type: string, enum: [BRONZE, SILVER, GOLD]}
+        earnRateBp: {type: integer, description: 'Earn rate in basis points of paid amount'}
+        maxSpendBp: {type: integer, description: 'Checkout cap in basis points of order total'}
+        checkedInToday: {type: boolean}
+    PointsHistoryItem:
+      type: object
+      required: [id, kind, points, createdAt]
+      properties:
+        id: {type: string, format: uuid}
+        kind: {type: string, enum: [EARN_PURCHASE, EARN_CHECKIN, SPEND_CHECKOUT, EXPIRE]}
+        points: {type: integer, format: int64, description: 'Signed: positive earns, negative spends or expires'}
+        createdAt: {type: string, format: date-time}
+    PointsCheckin:
+      type: object
+      required: [date, pointsEarned, balance]
+      properties:
+        date: {type: string, format: date, description: 'KST calendar day'}
+        pointsEarned: {type: integer, format: int64}
+        balance: {type: integer, format: int64}
+    SellerKpis:
+      type: object
+      properties:
+        from: {type: string, format: date}
+        to: {type: string, format: date}
+        orders: {type: integer, format: int64}
+        gmvKrw: {type: integer, format: int64}
+        productViews: {type: integer, format: int64}
+        addToCarts: {type: integer, format: int64}
+        conversionRate: {type: [number, 'null']}
+        daily:
+          type: array
+          items:
+            type: object
+            properties:
+              day: {type: string, format: date}
+              orders: {type: integer, format: int64}
+              gmvKrw: {type: integer, format: int64}
+              productViews: {type: integer, format: int64}
+              addToCarts: {type: integer, format: int64}
+    FunnelReport:
+      type: object
+      properties:
+        from: {type: string, format: date}
+        to: {type: string, format: date}
+        steps:
+          type: array
+          items:
+            type: object
+            properties:
+              eventType: {type: string, enum: [PRODUCT_VIEW, ADD_TO_CART, CHECKOUT_START, PURCHASE]}
+              events: {type: integer, format: int64}
+              sessions: {type: integer, format: int64}
+        ops:
+          type: array
+          items:
+            type: object
+            properties:
+              day: {type: string, format: date}
+              placed: {type: integer, format: int64}
+              paid: {type: integer, format: int64}
+              cancelled: {type: integer, format: int64}
+              paidGmvKrw: {type: integer, format: int64}
+    WalletCoupon:
+      type: object
+      required: [id, name, funding, kind, minSpendKrw, endsAt, status]
+      properties:
+        id: {type: string, format: uuid}
+        name: {type: string}
+        funding: {type: string, enum: [PLATFORM, SELLER]}
+        kind: {type: string, enum: [FIXED, PERCENT]}
+        valueKrw: {type: [integer, 'null'], format: int64}
+        percent: {type: [integer, 'null'], minimum: 1, maximum: 100}
+        capKrw: {type: [integer, 'null'], format: int64}
+        minSpendKrw: {type: integer, format: int64}
+        endsAt: {type: string, format: date-time}
+        status: {type: string, enum: [ACTIVE, PAUSED]}
+    CouponClaimRequest:
+      type: object
+      required: [code]
+      properties:
+        code: {type: string, minLength: 4, maxLength: 32}
+    CheckoutPreviewRequest:
+      type: object
+      properties:
+        couponIds: {type: array, maxItems: 2, items: {type: string, format: uuid}}
+    CheckoutPreview:
+      type: object
+      required: [itemsKrw, discountKrw, totalKrw]
+      properties:
+        itemsKrw: {type: integer, format: int64}
+        discountKrw: {type: integer, format: int64}
+        totalKrw: {type: integer, format: int64}
+    CouponView:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        name: {type: string}
+        funding: {type: string, enum: [PLATFORM, SELLER]}
+        sellerUserId: {type: [integer, 'null'], format: int64}
+        kind: {type: string, enum: [FIXED, PERCENT]}
+        valueKrw: {type: [integer, 'null'], format: int64}
+        percent: {type: [integer, 'null']}
+        capKrw: {type: [integer, 'null'], format: int64}
+        minSpendKrw: {type: integer, format: int64}
+        startsAt: {type: string, format: date-time}
+        endsAt: {type: string, format: date-time}
+        perUserLimit: {type: integer}
+        totalQuota: {type: [integer, 'null']}
+        redeemedCount: {type: integer}
+        status: {type: string, enum: [ACTIVE, PAUSED]}
+    CreatedCoupon:
+      type: object
+      properties:
+        coupon: {$ref: "#/components/schemas/CouponView"}
+        code: {type: string, description: "Shown once; only its hash is stored"}
+    CreateCouponRequest:
+      type: object
+      required: [name, funding, kind, startsAt, endsAt]
+      properties:
+        name: {type: string, maxLength: 120}
+        code: {type: [string, 'null'], description: "Generated when omitted"}
+        funding: {type: string, enum: [PLATFORM, SELLER]}
+        sellerUserId: {type: [integer, 'null'], format: int64}
+        kind: {type: string, enum: [FIXED, PERCENT]}
+        valueKrw: {type: [integer, 'null'], format: int64}
+        percent: {type: [integer, 'null'], minimum: 1, maximum: 100}
+        capKrw: {type: [integer, 'null'], format: int64}
+        minSpendKrw: {type: integer, format: int64, default: 0}
+        startsAt: {type: string, format: date-time}
+        endsAt: {type: string, format: date-time}
+        perUserLimit: {type: integer, default: 1, minimum: 1}
+        totalQuota: {type: [integer, 'null'], minimum: 1}
+    CouponStatusRequest:
+      type: object
+      required: [status]
+      properties:
+        status: {type: string, enum: [ACTIVE, PAUSED]}
+    CouponIssueRequest:
+      type: object
+      required: [userIds]
+      properties:
+        userIds: {type: array, minItems: 1, maxItems: 1000, items: {type: integer, format: int64}}
+    CouponIssueResult:
+      type: object
+      properties:
+        issued: {type: integer}
+    RelatedList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 8
+          items: {$ref: "#/components/schemas/RelatedItem"}
+    RelatedItem:
+      type: object
+      required: [id, title, priceKrw, source]
+      properties:
+        id: {type: string, format: uuid}
+        title: {type: string}
+        priceKrw: {type: integer, format: int64}
+        thumbnailUrl: {type: [string, "null"]}
+        source: {type: string, enum: [CO_PURCHASE, CO_VIEW, CATEGORY_BESTSELLER]}
+    ReferralSummaryView:
+      type: object
+      required: [code, path, rewardedCount, earnedPoints]
+      properties:
+        code: {type: string, minLength: 8, maxLength: 8}
+        path: {type: string}
+        rewardedCount: {type: integer, format: int64}
+        earnedPoints: {type: integer, format: int64, description: KRW-equivalent points}
+    ReferralClaimRequest:
+      type: object
+      properties:
+        code: {type: [string, 'null'], maxLength: 512}
+    ReferralClaimResult:
+      type: object
+      required: [welcomePackIssued, referralApplied]
+      properties:
+        welcomePackIssued: {type: boolean}
+        referralApplied: {type: boolean}
   parameters:
     Cursor:
       name: cursor

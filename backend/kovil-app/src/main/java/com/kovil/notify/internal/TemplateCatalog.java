@@ -51,6 +51,9 @@ final class TemplateCatalog {
     map.put(
         TemplateKey.ORDER_SHIPPED, new Template("상품이 발송되었습니다", "주문 {orderNo} 운송장 {trackingNo}"));
     map.put(TemplateKey.ORDER_DELIVERED, new Template("배송이 완료되었습니다", "주문 {orderNo} 배송이 완료되었습니다"));
+    map.put(
+        TemplateKey.PRICE_PROTECTION_AVAILABLE,
+        new Template("가격이 내려갔습니다", "구매하신 상품 {productId}의 가격이 내려갔습니다. 차액을 적립금으로 받으실 수 있습니다"));
     map.put(TemplateKey.MARKETING_NOTICE, new Template("[광고] {headline}", "{body}\n수신거부: 설정 > 알림"));
     return Map.copyOf(map);
   }
@@ -67,6 +70,11 @@ final class TemplateCatalog {
     map.put(
         TemplateKey.ORDER_DELIVERED,
         new Template("Your order was delivered", "Order {orderNo} has been delivered"));
+    map.put(
+        TemplateKey.PRICE_PROTECTION_AVAILABLE,
+        new Template(
+            "A price you paid has dropped",
+            "Product {productId} is cheaper now. Claim the difference as credit within 7 days"));
     map.put(
         TemplateKey.MARKETING_NOTICE,
         new Template("[Ad] {headline}", "{body}\nUnsubscribe: Settings > Notifications"));

@@ -21,7 +21,7 @@ export default function SellerProductList() {
   if (!items) return <Screen><Loading /></Screen>;
   return (
     <Screen>
-      <Button label={t("seller.newProduct")} kind="glass" onPress={() => router.push("/(seller)/products/new")} />
+      <Button label={t("seller.newProduct")} kind="glass" onPress={() => router.push("/(seller)/products/wizard")} />
       {items.length === 0 ? <Empty text={t("seller.noProducts")} /> : items.map((p) => (
         <GlassCard key={p.id}>
           <Txt variant="bodyLg">{p.title}</Txt>

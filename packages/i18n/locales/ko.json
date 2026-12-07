@@ -284,6 +284,33 @@
     },
     "seo": {
       "home": "홈"
+    },
+    "search": {
+      "heading": "“{query}” 검색 결과",
+      "label": "상품 검색",
+      "placeholder": "상품 검색",
+      "submit": "검색",
+      "empty": "“{query}”와 일치하는 상품이 없습니다.",
+      "idle": "검색어를 입력하세요.",
+      "sortLabel": "정렬",
+      "sort": {
+        "relevance": "관련도순",
+        "newest": "최신순",
+        "priceAsc": "낮은 가격순",
+        "priceDesc": "높은 가격순",
+        "popular": "인기순"
+      },
+      "filter": {
+        "size": "사이즈",
+        "color": "색상",
+        "fit": "핏",
+        "freeShipping": "무료배송",
+        "minPrice": "최소 가격 (원)",
+        "maxPrice": "최대 가격 (원)",
+        "apply": "필터 적용",
+        "reset": "초기화"
+      },
+      "loadMore": "더 보기"
     }
   },
   "shop": {
@@ -395,7 +422,22 @@
     "shipFree": "무료배송",
     "shipFee": "배송비 {amount}",
     "shipDays": "영업일 {min}–{max}일 내 발송",
-    "lowStock": "{count}개 남음"
+    "lowStock": "{count}개 남음",
+    "searchFilter": {
+      "sort": {
+        "RELEVANCE": "관련도순",
+        "NEWEST": "최신순",
+        "PRICE_ASC": "낮은 가격순",
+        "PRICE_DESC": "높은 가격순",
+        "POPULAR": "인기순"
+      },
+      "freeShipping": "무료배송",
+      "size": "사이즈",
+      "color": "색상",
+      "fit": "핏",
+      "reset": "초기화",
+      "loadMore": "더 보기"
+    }
   },
   "auth": {
     "signIn": "로그인",
@@ -449,6 +491,102 @@
       "variantDuplicate": "사이즈와 색상이 같은 옵션이 있습니다.",
       "stockInvalid": "재고는 음수일 수 없습니다.",
       "saveFailed": "저장하지 못했습니다. 다시 시도해 주세요."
+    },
+    "onboarding": {
+      "title": "판매자 등록",
+      "stepOf": "{total}단계 중 {step}단계",
+      "type": {
+        "INDIVIDUAL": "개인사업자",
+        "CORP": "법인사업자"
+      },
+      "displayName": "스토어 이름",
+      "regNo": "사업자등록번호 (10자리)",
+      "salesRegNo": "통신판매업 신고번호 (발급 전이면 비워 둘 수 있어요)",
+      "representative": "대표자명",
+      "contact": "연락처 이메일",
+      "postalCode": "우편번호",
+      "road": "도로명 주소",
+      "detail": "상세 주소 (선택)",
+      "doc": {
+        "BUSINESS_REG": "사업자등록증",
+        "SALES_REG": "통신판매업 신고증",
+        "EKYC_L2": "본인확인 (L2, 선택)",
+        "uploadPending": "업로드는 추후 제공"
+      },
+      "reviewBody": "검토가 끝나야 판매를 시작할 수 있어요.",
+      "openStatus": "심사 상태 보기",
+      "status": {
+        "NONE": "신청 전",
+        "REQUESTED": "신청 접수",
+        "VERIFYING": "심사 중",
+        "APPROVED": "승인됨",
+        "REJECTED": "반려됨"
+      },
+      "error": {
+        "displayNameRequired": "스토어 이름을 입력하세요 (100자 이내).",
+        "regNoInvalid": "사업자등록번호를 확인하세요. 검증 번호가 맞지 않아요.",
+        "salesRegNoInvalid": "2024-지역-00123 형식으로 입력하세요 (40자 이내).",
+        "representativeRequired": "대표자명을 입력하세요.",
+        "contactRequired": "연락처를 입력하세요.",
+        "roadRequired": "도로명 주소를 입력하세요.",
+        "postalCodeInvalid": "5자리 우편번호를 입력하세요.",
+        "applyFailed": "신청하지 못했어요. 다시 시도해 주세요."
+      }
+    },
+    "product": {
+      "error": {
+        "photosRequired": "사진을 한 장 이상 넣어 주세요.",
+        "photoInvalid": "사진은 https 링크만 가능하며 최대 20장이에요.",
+        "titleKoInvalid": "한국어 상품명을 입력하세요 (200자 이내).",
+        "titleEnTooLong": "영문 상품명은 200자 이내예요.",
+        "brandInvalid": "브랜드를 입력하세요.",
+        "categoryRequired": "카테고리를 선택하세요.",
+        "priceInvalid": "가격은 100원 이상의 정수여야 해요.",
+        "descriptionTooLong": "상품 설명은 10,000자 이내예요.",
+        "variantsRequired": "사이즈와 컬러를 한 개 이상 추가하세요.",
+        "duplicateAxis": "사이즈와 컬러는 중복될 수 없어요.",
+        "axisLabelInvalid": "사이즈는 16자, 컬러는 32자 이내로 입력하세요.",
+        "variantsTooMany": "옵션 조합은 최대 200개예요.",
+        "stockInvalid": "재고는 0 이상 1,000,000 이하의 정수여야 해요.",
+        "sizeChartTooLong": "사이즈표는 최대 50행이에요.",
+        "sizeChartInvalid": "사이즈표에는 사이즈 이름과 0 이상의 치수가 필요해요.",
+        "sizeChartDuplicate": "사이즈표에 같은 사이즈가 두 번 들어갔어요.",
+        "originCountryInvalid": "KR처럼 2자리 국가 코드를 입력하세요.",
+        "submitFailed": "심사 요청에 실패했어요. 임시 저장된 상품으로 다시 시도하세요."
+      },
+      "rejected": "심사에서 반려됨",
+      "noReason": "반려 사유가 없어요.",
+      "resubmit": "재심사 요청",
+      "notRejected": "반려된 상품만 여기서 재심사할 수 있어요."
+    },
+    "wizard": {
+      "stepOf": "{total}단계 중 {step}단계",
+      "back": "이전",
+      "next": "다음",
+      "submitForReview": "심사 요청",
+      "photosHint": "https 이미지 링크를 붙여 넣으세요. 업로드는 추후 지원돼요.",
+      "photoUrl": "사진 URL",
+      "addPhoto": "사진 추가",
+      "removePhoto": "사진 삭제",
+      "photoCount": "사진: {count}장",
+      "titleKo": "상품명 (한국어)",
+      "titleEn": "상품명 (영어, 선택)",
+      "description": "상품 설명",
+      "shippingGap": "배송비 템플릿은 이번 버전에서 제공되지 않아요. 아래에서 원산지만 입력하세요.",
+      "originCountry": "원산지 국가 코드 (2자리)",
+      "sizeAxis": "사이즈 이름 (예: S)",
+      "colorAxis": "컬러 이름 (예: Black)",
+      "addSize": "사이즈 추가",
+      "addColor": "컬러 추가",
+      "removeAxis": "삭제",
+      "variantCount": "옵션 조합: {count}개",
+      "addRow": "사이즈 행 추가",
+      "sizeLabel": "사이즈",
+      "chestCm": "가슴 (cm)",
+      "waistCm": "허리 (cm)",
+      "lengthCm": "총장 (cm)",
+      "removeRow": "행 삭제",
+      "sizeChartCount": "사이즈표 행: {count}개"
     }
   },
   "address": {
@@ -1062,5 +1200,127 @@
     "invalid": "코드가 올바르지 않습니다. 현재 표시된 코드를 입력하세요.",
     "submit": "확인",
     "cancel": "취소"
+  },
+  "an": {
+    "title": "퍼널",
+    "from": "시작일",
+    "to": "종료일",
+    "sessionsByStep": "단계별 세션",
+    "step": "단계",
+    "events": "이벤트",
+    "sessions": "세션",
+    "rate": "단계 전환율",
+    "ops": "일별 주문 (주문일 기준)",
+    "empty": "기간 내 데이터가 없습니다.",
+    "stepName": {
+      "PRODUCT_VIEW": "상품 조회",
+      "ADD_TO_CART": "장바구니 담기",
+      "CHECKOUT_START": "결제 시작",
+      "PURCHASE": "구매 완료"
+    }
+  },
+  "payment": {
+    "methodTitle": "결제 수단",
+    "method": {
+      "card": "카드 (국내·해외)",
+      "virtualAccount": "가상계좌",
+      "tossPay": "토스페이",
+      "kakaoPay": "카카오페이",
+      "naverPay": "네이버페이"
+    },
+    "va": {
+      "title": "입금하면 주문이 완료됩니다",
+      "hint": "아래 계좌로 정확한 금액을 은행 앱이나 인터넷뱅킹에서 입금해 주세요.",
+      "bank": "은행 코드",
+      "account": "계좌번호",
+      "amount": "입금 금액",
+      "due": "입금 기한",
+      "expiryNote": "기한까지 입금되지 않으면 주문이 취소되고 상품 재고가 풀립니다.",
+      "viewOrder": "주문 보기"
+    }
+  },
+  "points": {
+    "title": "적립금",
+    "errorGeneric": "적립금을 불러오지 못했습니다.",
+    "balanceLabel": "사용 가능 적립금",
+    "amount": "{points}P",
+    "tier.BRONZE": "브론즈",
+    "tier.SILVER": "실버",
+    "tier.GOLD": "골드",
+    "earnRate": "구매 시 {percent}% 적립",
+    "spendCap": "주문 금액의 최대 {percent}%까지 사용",
+    "checkIn": "오늘 출석 적립받기",
+    "checkedIn": "오늘 출석 완료",
+    "historyTitle": "최근 내역",
+    "empty": "적립금 내역이 없습니다.",
+    "kind.EARN_PURCHASE": "구매 적립",
+    "kind.EARN_CHECKIN": "출석 적립",
+    "kind.SPEND_CHECKOUT": "주문 사용",
+    "kind.EXPIRE": "기간 만료"
+  },
+  "promo": {
+    "wallet": {
+      "title": "내 쿠폰",
+      "empty": "보유한 쿠폰이 없습니다.",
+      "claimLabel": "쿠폰 코드",
+      "claimButton": "쿠폰 등록",
+      "claimed": "쿠폰이 등록되었습니다.",
+      "minSpend": "{{amount}} 이상 구매 시",
+      "expires": "{{date}} 까지",
+      "off": "{{amount}} 할인",
+      "percentOff": "{{percent}}% 할인",
+      "sellerFunded": "판매자 쿠폰",
+      "platformFunded": "플랫폼 쿠폰"
+    },
+    "checkout": {
+      "applyTitle": "쿠폰",
+      "platformSlot": "플랫폼 쿠폰",
+      "sellerSlot": "판매자 쿠폰",
+      "none": "쿠폰 사용 안 함",
+      "discount": "쿠폰 할인",
+      "total": "결제 금액",
+      "invalid": "이 주문에는 사용할 수 없는 쿠폰입니다."
+    },
+    "errors": {
+      "COUPON_INVALID": "사용할 수 없는 쿠폰입니다.",
+      "COUPON_NOT_APPLICABLE": "이 상품에는 적용되지 않는 쿠폰입니다."
+    },
+    "admin": {
+      "title": "쿠폰",
+      "create": "쿠폰 만들기",
+      "name": "이름",
+      "code": "코드 (비우면 자동 생성)",
+      "funding": "부담 주체",
+      "kind": "유형",
+      "value": "할인 금액 (원)",
+      "percent": "할인율",
+      "cap": "최대 할인 (원)",
+      "minSpend": "최소 구매 금액 (원)",
+      "startsAt": "시작",
+      "endsAt": "종료",
+      "perUserLimit": "1인당 사용 한도",
+      "totalQuota": "총 수량 (비우면 무제한)",
+      "sellerUserId": "판매자 사용자 ID",
+      "generatedCode": "쿠폰 코드 (한 번만 표시): {{code}}",
+      "pause": "일시 중지",
+      "resume": "재개",
+      "issue": "회원에게 지급",
+      "userIds": "사용자 ID (쉼표 구분)",
+      "issued": "{{count}}명에게 지급됨",
+      "redeemed": "사용 {{used}} / {{quota}}"
+    }
+  },
+  "recs": {
+    "youMayAlsoLike": "이런 상품도 찾고 계신가요?"
+  },
+  "referral": {
+    "title": "친구 초대",
+    "back": "뒤로",
+    "codeLabel": "내 초대 코드",
+    "explain": "친구는 웰컴 팩을 받아요. 친구의 첫 구매가 구매확정되면 두 분 모두 포인트를 받아요.",
+    "invite": "초대 링크 공유",
+    "shareMessage": "Kovil에서 같이 쇼핑해요: {link}",
+    "earned": "보상받은 친구 {count}명 · 적립 포인트 {points}",
+    "error.load": "초대 코드를 불러오지 못했어요."
   }
 }

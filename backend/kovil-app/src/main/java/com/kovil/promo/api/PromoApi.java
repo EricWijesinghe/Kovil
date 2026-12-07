@@ -1,0 +1,31 @@
+package com.kovil.promo.api;
+
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * Checkout port for coupons. Order calls it inside the checkout and payment transactions, so a
+ * reservation rolls back with a failed order and a commit joins the payment-confirm transaction.
+ */
+public interface PromoApi {
+
+  /** One checkout line as promo sees it: the seller it belongs to and its pre-discount total. */
+  record Line(long sellerUserId, long lineTotalKrw) {}
+
+  /**
+   * Discount in whole KRW for the given wallet coupons, without reserving anything. Throws 422 when
+   * a coupon is not in the buyer's wallet, not active, expired, exhausted or not applicable.
+   */
+  long preview(long buyerId, List<UUID> couponIds, List<Line> lines);
+
+  /** Validates as {@link #preview} and reserves the redemptions for the order under row locks. */
+  long reserve(UUID orderId, long buyerId, List<UUID> couponIds, List<Line> lines);
+
+  /** Marks the order's reserved redemptions as used. Idempotent. */
+  void commit(UUID orderId);
+
+  /**
+   * Returns the order's redemptions to the coupon quota, for failure, timeout, cancel or refund.
+   */
+  void release(UUID orderId);
+}

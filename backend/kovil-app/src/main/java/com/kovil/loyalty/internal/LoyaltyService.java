@@ -1,0 +1,57 @@
+package com.kovil.loyalty.internal;
+
+import com.kovil.loyalty.api.LoyaltyApi;
+import com.kovil.loyalty.api.LoyaltyDtos.BalanceView;
+import com.kovil.loyalty.api.LoyaltyDtos.HistoryItem;
+import java.time.Clock;
+import java.util.List;
+import java.util.UUID;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Balance, history and the checkout spend port. Reads run after due expiry is applied. */
+@Service
+public class LoyaltyService implements LoyaltyApi {
+
+  private final LoyaltyLedger ledger;
+  private final LoyaltyQueryRepository queries;
+  private final Clock clock;
+
+  LoyaltyService(LoyaltyLedger ledger, LoyaltyQueryRepository queries, Clock clock) {
+    this.ledger = ledger;
+    this.queries = queries;
+    this.clock = clock;
+  }
+
+  @Override
+  @Transactional
+  public void spendAtCheckout(long buyerId, UUID orderId, long points, long orderTotalKrw) {
+    if (points <= 0) {
+      throw LoyaltyErrors.invalid("points must be positive");
+    }
+    long cap = LoyaltyPolicy.maxSpendFor(orderTotalKrw);
+    if (points > cap) {
+      throw LoyaltyErrors.capExceeded(cap);
+    }
+    ledger.spend(buyerId, "order:" + orderId, points);
+  }
+
+  @Transactional
+  public BalanceView balance(long userId) {
+    ledger.expireDue(userId);
+    LoyaltyQueryRepository.Account account =
+        queries.account(userId).orElse(new LoyaltyQueryRepository.Account(0L, Tier.BRONZE.name()));
+    Tier tier = Tier.named(account.tier());
+    boolean checkedIn =
+        queries.hasJournal(
+            userId, LoyaltyLedger.EARN_CHECKIN, LoyaltyPolicy.checkinDateKey(clock.instant()));
+    return new BalanceView(
+        account.balance(), tier.name(), tier.earnRateBp(), LoyaltyPolicy.MAX_SPEND_BP, checkedIn);
+  }
+
+  @Transactional
+  public List<HistoryItem> history(long userId, int limit) {
+    ledger.expireDue(userId);
+    return queries.history(userId, limit);
+  }
+}

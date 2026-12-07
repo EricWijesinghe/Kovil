@@ -1,13 +1,6 @@
-import { Screen, Txt } from "@kovil/ui";
-import { ProductForm } from "../../../src/seller/ProductForm";
-import { useT } from "../../../src/i18n";
+import { Redirect } from "expo-router";
 
+/** Product creation moved to the submit wizard (F09-02). */
 export default function NewProductScreen() {
-  const { t } = useT();
-  return (
-    <Screen>
-      <Txt variant="title">{t("seller.newProduct")}</Txt>
-      <ProductForm />
-    </Screen>
-  );
+  return <Redirect href="/(seller)/products/wizard" />;
 }
