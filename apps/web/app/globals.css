@@ -34,10 +34,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-body:has(.k-consent) {
-  padding-block-end: 6.5rem;
-}
-
 main {
   max-width: 76rem;
   margin-inline: auto;
@@ -796,16 +792,15 @@ a {
 
 .k-consent {
   position: fixed;
-  inset-inline: 0.75rem;
-  inset-block-end: max(0.75rem, env(safe-area-inset-bottom));
-  max-width: 44rem;
-  margin-inline: auto;
-  padding: 0.875rem 1rem;
+  inset-inline-end: 1.25rem;
+  inset-block-end: 1.25rem;
+  inline-size: min(26rem, calc(100vw - 2.5rem));
   z-index: 20;
+  padding: 1rem 1.125rem;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.625rem;
   border-radius: var(--k-radius-lg);
   background: var(--k-color-solidGlass);
   border-color: var(--k-color-solidGlassBorder);
@@ -817,7 +812,7 @@ a {
 }
 
 .k-consent p {
-  flex: 1 1 14rem;
+  flex: none;
   margin: 0;
   font-size: 0.875rem;
   color: var(--k-color-textDim);
@@ -826,7 +821,7 @@ a {
 .k-consent-actions {
   display: flex;
   gap: 0.5rem;
-  margin-inline-start: auto;
+  justify-content: flex-end;
 }
 
 .k-consent button {
@@ -857,6 +852,16 @@ a {
 }
 
 @media (max-width: 560px) {
+  body:has(.k-consent) {
+    padding-block-end: 7rem;
+  }
+
+  .k-consent {
+    inset-inline: 0.75rem;
+    inset-block-end: max(0.75rem, env(safe-area-inset-bottom));
+    inline-size: auto;
+  }
+
   .k-consent-actions {
     width: 100%;
     margin-inline-start: 0;
