@@ -8,6 +8,10 @@ const dicts: Partial<Record<"en" | "ko" | "ja", Dict>> = {
 };
 
 describe("translate", () => {
+  it("replaces both {arg} and {{arg}} placeholders", () => {
+    expect(translate({ en: { k: "{{count}} left, {n} more" } }, "en", "k", { count: 2, n: 5 })).toBe("2 left, 5 more");
+  });
+
   it("uses the requested locale and replaces args", () => {
     expect(translate(dicts, "ja", "shop.count", { count: 3 })).toBe("3点");
   });

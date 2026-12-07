@@ -25,9 +25,12 @@ export function pickLocale(preferred: readonly string[]): Locale {
   return "en";
 }
 
-/** Looks up key in locale, then en, then ko, then the key itself; replaces {arg} placeholders. */
+/** Looks up key in locale, then en, then ko, then the key itself; replaces {arg} and {{arg}} placeholders (locale files use both forms). */
 export function translate(dicts: Partial<Record<Locale, Dict>>, locale: Locale, key: string, args?: Record<string, string | number>): string {
   const raw = dicts[locale]?.[key] ?? dicts.en?.[key] ?? dicts.ko?.[key] ?? key;
   if (!args) return raw;
-  return raw.replace(/\{(\w+)\}/g, (match, name: string) => (name in args ? String(args[name]) : match));
+  return raw.replace(/\{\{(\w+)\}\}|\{(\w+)\}/g, (match, dbl: string | undefined, single: string | undefined) => {
+    const name = dbl ?? single ?? "";
+    return name in args ? String(args[name]) : match;
+  });
 }
