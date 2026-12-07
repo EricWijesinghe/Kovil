@@ -479,6 +479,14 @@ ID rule (rev.1): the ADR heading number is the ID. At-a-glance row numbers are a
 | GitHub issue labels | `area:*`, `type:*`, `prio:P0-P3`, `owner-gate` | `owner-gate` for paid/legal blockers |
 | Milestones | `M{n}-{theme}` | `M1-commerce-mvp` |
 
+## Audit 2026-12-08 decisions (short ADR notes)
+
+- **ADR-A-H4 Partial refund clawback is pro rata.** Seller payable and platform fee give back a share of each refund; the fee share is cumulative-rounded (`round(fee * refunded / gross)`), so repeated partials never exceed the split. PENDING lines shrink, RELEASED lines are clawed back at once. Order cancel reverses every open line by its unrefunded gross.
+- **ADR-A-M2 Client IP comes from CF-Connecting-IP behind the ALB.** Cloudflare overwrites the header and the ALB admits only Cloudflare ranges (`alb.tf`), so the header is trusted only when the peer is the internal ALB (Tomcat RemoteIp, `forward-headers-strategy: native`).
+- **ADR-A-M3 A completed money action is never un-claimed.** `complete()` gets three attempts; if it still fails the real result is returned and an ERROR is logged. A same-key retry gets 409 until expiry, not a second execution.
+- **ADR-A-N1 Module-listener publications are resubmitted.** A leader-elected job (`pg_try_advisory_xact_lock`) resubmits publications older than two minutes. Listeners must be idempotent. Modulith's `IncompleteEventPublications` is deprecated in 2.2; migrate when upgrading.
+- **ADR-A-Stale payouts are leased.** Redispatch claims rows with `FOR UPDATE SKIP LOCKED` plus a 10-minute lease (V75).
+
 ## Open items (owner-blocked, no purchases)
 
 | Item | Blocks |
