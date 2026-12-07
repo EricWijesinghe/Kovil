@@ -7,7 +7,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
 /** SQL for partner orders and their status transitions. */
-@Repository
+@Repository("telecomOrderRepository") // "orderRepository" is the order module bean
 class OrderRepository {
 
   private static final String SELECT =
