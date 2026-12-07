@@ -16,8 +16,7 @@ const BLOBS = [
 
 const BLOB_ALPHA = 0.6;
 /** Web drift keyframes, one per blob: the CSS twin of the native Reanimated sine. */
-const DRIFT_CSS = BLOBS.map((b, i) => `@keyframes kovil-drift-${i} { 0%, 100% { transform: translate3d(0,0,0); } 50% { transform: translate3d(${b.amp}px, ${Math.round(b.amp * 0.6)}px, 0); } }`).join("
-");
+const DRIFT_CSS = BLOBS.map((b, i) => `@keyframes kovil-drift-${i} { 0%, 100% { transform: translate3d(0,0,0); } 50% { transform: translate3d(${b.amp}px, ${Math.round(b.amp * 0.6)}px, 0); } }`).join("\n");
 const WEB_BLUR_PX = 60;
 const NATIVE_BLUR = 70;
 
