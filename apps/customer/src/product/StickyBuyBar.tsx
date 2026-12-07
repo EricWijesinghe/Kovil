@@ -1,4 +1,4 @@
-import { Button, Glass, Price, Txt, radius, space } from "@kovil/ui";
+import { Button, formatKrw, Glass, Price, Txt, radius, space } from "@kovil/ui";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useT } from "../i18n";
@@ -18,7 +18,7 @@ export function StickyBuyBar({ priceKrw, state, onAdd }: { priceKrw: number; sta
         <View style={{ flex: 1 }}>
           <Price krw={priceKrw} />
           <Txt variant="caption" dim style={styles.ship} accessibilityLabel={t("shop.shipEstimateA11y", { min: ship.days.min, max: ship.days.max })}>
-            {ship.free ? t("shop.shipFree") : t("shop.shipFee", { amount: ship.feeKrw })} · {t("shop.shipDays", { min: ship.days.min, max: ship.days.max })}
+            {ship.free ? t("shop.shipFree") : t("shop.shipFee", { amount: formatKrw(ship.feeKrw) })} · {t("shop.shipDays", { min: ship.days.min, max: ship.days.max })}
           </Txt>
         </View>
         <Button label={label} icon={state.added ? "checkmark-circle" : "bag-add"} onPress={onAdd} disabled={!state.canBuy} />
