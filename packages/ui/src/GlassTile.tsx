@@ -1,4 +1,3 @@
-import { LinearGradient } from "expo-linear-gradient";
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { Press } from "./Press";
 import { Txt } from "./Txt";
@@ -11,10 +10,10 @@ export function GlassTile({ label, index = 0, onPress, style, width }: {
   const pair = gradient.tiles[index % gradient.tiles.length] ?? gradient.tiles[0];
   return (
     <Press onPress={onPress} accessibilityLabel={label} style={[width ? { width } : null, style]}>
-      <LinearGradient colors={pair} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.tile}>
+      <View style={[styles.tile, { backgroundColor: pair[0] }]}>
         <View style={styles.sheen} pointerEvents="none" />
         <Txt variant="bodyLg" style={{ fontWeight: "700" }}>{label}</Txt>
-      </LinearGradient>
+      </View>
     </Press>
   );
 }

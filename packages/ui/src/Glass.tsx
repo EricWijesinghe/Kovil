@@ -1,6 +1,5 @@
 import { BlurView } from "expo-blur";
 import { GlassView, isLiquidGlassAvailable } from "expo-glass-effect";
-import { LinearGradient } from "expo-linear-gradient";
 import type { ReactNode } from "react";
 import { Platform, StyleSheet, View, type AccessibilityRole, type StyleProp, type ViewStyle } from "react-native";
 import { useReduceTransparency } from "./a11y";
@@ -54,7 +53,7 @@ export function Glass({ children, style, radius = R.lg, intensity = 40, strong, 
     <View accessibilityRole={accessibilityRole} style={[shape, DEPTH, styles.rim, { backgroundColor: glassFill(m, tint) }, surface]}>
       {/* Decorative layers: never take touches, clip to the radius, and sit at the back layer. */}
       <BlurView intensity={blurIntensity(intensity, m)} tint="light" style={[StyleSheet.absoluteFill, shape, styles.back]} blurMethod="dimezisBlurViewSdk31Plus" pointerEvents="none" />
-      <LinearGradient colors={gradient.sheen} start={{ x: 0, y: 0 }} end={{ x: 0.4, y: 1 }} style={[StyleSheet.absoluteFill, shape, styles.back]} pointerEvents="none" />
+      <View style={[StyleSheet.absoluteFill, shape, styles.back, { backgroundColor: gradient.sheen[1] }]} pointerEvents="none" />
       {/* Content layer: positioned above the blur so text and icons stay crisp on web. */}
       <View style={[styles.content, content]}>{children}</View>
     </View>

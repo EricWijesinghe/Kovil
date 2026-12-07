@@ -1,10 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
 import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { Glass } from "./Glass";
 import { Press } from "./Press";
 import { Txt } from "./Txt";
-import { color, gradient, radius, space } from "./tokens";
+import { color, radius, space } from "./tokens";
 
 export function Button({ label, onPress, kind = "primary", icon, busy, disabled, style }: {
   label: string; onPress?: (() => void) | undefined; kind?: "primary" | "glass" | "danger"; icon?: keyof typeof Ionicons.glyphMap;
@@ -27,9 +26,9 @@ export function Button({ label, onPress, kind = "primary", icon, busy, disabled,
       {kind === "glass" ? (
         <Glass radius={radius.pill} strong style={styles.pad}>{content}</Glass>
       ) : (
-        <LinearGradient colors={kind === "danger" ? [color.danger, color.danger] : gradient.cta} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.pad, styles.pill]}>
+        <View style={[styles.pad, styles.pill, { backgroundColor: kind === "danger" ? color.danger : color.saffron }]}>
           {content}
-        </LinearGradient>
+        </View>
       )}
     </Press>
   );
