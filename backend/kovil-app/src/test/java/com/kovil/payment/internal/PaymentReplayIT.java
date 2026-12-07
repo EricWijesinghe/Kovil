@@ -129,7 +129,7 @@ class PaymentReplayIT extends PostgresIntegrationTest {
         .param("id", id)
         .param("b", seedUser())
         .param("addr", Ids.newUuidV7())
-        .param("no", "KV-T-" + id.toString().substring(0, 8))
+        .param("no", "KV-T-" + id)
         .param("amt", AMOUNT)
         .update();
     return id;

@@ -38,18 +38,23 @@ class ReviewStatsRepository {
         .orElse(ReviewStats.NONE);
   }
 
+  /**
+   * Two statements on purpose: CHECK constraints run on the proposed row before ON CONFLICT, so a
+   * negative delta in an upsert's VALUES always fails. Ensure the row exists, then UPDATE by delta.
+   */
   private void applyDelta(long productId, ReviewStats d) {
+    jdbc.sql("INSERT INTO product_review_stats (product_id) VALUES (:pid) ON CONFLICT DO NOTHING")
+        .param("pid", productId)
+        .update();
     jdbc.sql(
             """
-            INSERT INTO product_review_stats (product_id, review_count, rating_sum, fit_small,
-                                              fit_true_to_size, fit_large)
-            VALUES (:pid, :count, :sum, :small, :trueToSize, :large)
-            ON CONFLICT (product_id) DO UPDATE SET
-                review_count     = product_review_stats.review_count + EXCLUDED.review_count,
-                rating_sum       = product_review_stats.rating_sum + EXCLUDED.rating_sum,
-                fit_small        = product_review_stats.fit_small + EXCLUDED.fit_small,
-                fit_true_to_size = product_review_stats.fit_true_to_size + EXCLUDED.fit_true_to_size,
-                fit_large        = product_review_stats.fit_large + EXCLUDED.fit_large\
+            UPDATE product_review_stats SET
+                review_count     = review_count + :count,
+                rating_sum       = rating_sum + :sum,
+                fit_small        = fit_small + :small,
+                fit_true_to_size = fit_true_to_size + :trueToSize,
+                fit_large        = fit_large + :large
+            WHERE product_id = :pid
             """)
         .param("pid", productId)
         .param("count", d.count())
