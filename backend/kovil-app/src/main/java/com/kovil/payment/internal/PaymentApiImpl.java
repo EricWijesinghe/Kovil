@@ -1,10 +1,7 @@
 package com.kovil.payment.internal;
 
 import com.kovil.payment.api.PaymentApi;
-import com.kovil.payment.api.PaymentGateway;
-import com.kovil.payment.api.PaymentGatewayUnavailableException;
 import com.kovil.payment.api.PaymentReceipt;
-import com.kovil.payment.api.PaymentRejectedException;
 import com.kovil.payment.internal.PaymentRepository.Intent;
 import com.kovil.payment.internal.PaymentRepository.Payment;
 import com.kovil.shared.id.Ids;
@@ -15,6 +12,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,17 +26,17 @@ class PaymentApiImpl implements PaymentApi {
 
   private final PaymentRepository repository;
   private final PaymentTransitions transitions;
-  private final PaymentGateway gateway;
+  private final ApplicationEventPublisher events;
   private final Clock clock;
 
   PaymentApiImpl(
       PaymentRepository repository,
       PaymentTransitions transitions,
-      PaymentGateway gateway,
+      ApplicationEventPublisher events,
       Clock clock) {
     this.repository = repository;
     this.transitions = transitions;
-    this.gateway = gateway;
+    this.events = events;
     this.clock = clock;
   }
 
@@ -88,11 +86,19 @@ class PaymentApiImpl implements PaymentApi {
     if (remaining <= 0) {
       return; // already canceled or fully refunded
     }
-    if (!repository.addRefunded(payment.id(), remaining)) {
-      throw new IllegalStateException("refund race on payment " + payment.id());
+    reserve(payment, Ids.newUuidV7(), remaining, reason);
+  }
+
+  /** Reserves the refund in this transaction; the PG call runs after commit (see settler). */
+  private void reserve(Payment payment, UUID refundId, long amountKrw, String reason) {
+    if (!repository.addRefunded(payment.id(), amountKrw)) {
+      throw new ApiException(
+          HttpStatus.CONFLICT,
+          PaymentErrors.REFUND_EXCEEDS_CAPTURED,
+          "refund exceeds captured amount");
     }
-    cancelAtGateway(payment, reason, remaining, payment.id());
-    transitions.markCanceled(payment.id());
+    repository.insertPendingRefund(refundId, payment.id(), amountKrw, reason);
+    events.publishEvent(new RefundReserved(refundId));
   }
 
   @Override
@@ -109,8 +115,8 @@ class PaymentApiImpl implements PaymentApi {
     if (amountKrw <= 0 || amountKrw > payment.amountKrw()) {
       throw new IllegalArgumentException("refund amount out of range: " + amountKrw);
     }
-    if (!repository.insertRefundIfAbsent(refundKey, payment.id(), amountKrw)) {
-      return; // replayed refund key: already applied
+    if (!repository.insertPendingRefund(refundKey, payment.id(), amountKrw, reason)) {
+      return; // replayed refund key: already reserved or settled
     }
     if (!repository.addRefunded(payment.id(), amountKrw)) {
       throw new ApiException(
@@ -118,24 +124,12 @@ class PaymentApiImpl implements PaymentApi {
           PaymentErrors.REFUND_EXCEEDS_CAPTURED,
           "refund exceeds captured amount");
     }
-    cancelAtGateway(payment, reason, amountKrw, refundKey);
+    events.publishEvent(new RefundReserved(refundKey));
   }
 
   private Payment confirmedPayment(Intent intent) {
     return repository
         .findPaymentByIntent(intent.id())
         .orElseThrow(() -> new IllegalStateException("confirmed intent without payment"));
-  }
-
-  private void cancelAtGateway(Payment payment, String reason, long amountKrw, UUID key) {
-    try {
-      gateway.cancel(payment.tossPaymentKey(), reason, amountKrw, key);
-    } catch (PaymentRejectedException e) {
-      throw new ApiException(
-          HttpStatus.CONFLICT, PaymentErrors.PAYMENT_CANCEL_REJECTED, e.getMessage());
-    } catch (PaymentGatewayUnavailableException e) {
-      throw new ApiException(
-          HttpStatus.BAD_GATEWAY, PaymentErrors.TOSS_UNAVAILABLE, "payment provider unavailable");
-    }
   }
 }

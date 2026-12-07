@@ -338,4 +338,109 @@ class PaymentRepository {
         approved == null ? null : approved.toInstant(),
         rs.getString("easy_pay_provider"));
   }
+
+  /** Reserves a refund as PENDING in the caller's transaction. False when this refund id exists. */
+  boolean insertPendingRefund(UUID refundId, UUID paymentId, long amountKrw, String reason) {
+    return jdbc.sql(
+                """
+            INSERT INTO payment_refund (id, payment_id, amount_krw, status, reason)
+            VALUES (:id, :p, :a, 'PENDING', :r) ON CONFLICT (id) DO NOTHING
+            """)
+            .param("id", refundId)
+            .param("p", paymentId)
+            .param("a", amountKrw)
+            .param("r", reason)
+            .update()
+        == 1;
+  }
+
+  /** A refund reserved by the caller, with what the PG call needs. */
+  record PendingRefund(
+      UUID id,
+      UUID paymentId,
+      long buyerId,
+      long amountKrw,
+      String reason,
+      String status,
+      String tossPaymentKey) {}
+
+  Optional<PendingRefund> findRefund(UUID refundId) {
+    return jdbc.sql(
+            """
+            SELECT r.id, r.payment_id, i.buyer_id, r.amount_krw, r.reason, r.status,
+                   p.toss_payment_key
+              FROM payment_refund r
+              JOIN payment p ON p.id = r.payment_id
+              JOIN payment_intent i ON i.id = p.intent_id
+             WHERE r.id = :id
+            """)
+        .param("id", refundId)
+        .query(
+            (rs, n) ->
+                new PendingRefund(
+                    rs.getObject("id", UUID.class),
+                    rs.getObject("payment_id", UUID.class),
+                    rs.getLong("buyer_id"),
+                    rs.getLong("amount_krw"),
+                    rs.getString("reason"),
+                    rs.getString("status"),
+                    rs.getString("toss_payment_key")))
+        .optional();
+  }
+
+  boolean markRefundDone(UUID refundId) {
+    return jdbc.sql(
+                "UPDATE payment_refund SET status = 'DONE', settled_at = now(), lease_until = NULL"
+                    + " WHERE id = :id AND status = 'PENDING'")
+            .param("id", refundId)
+            .update()
+        == 1;
+  }
+
+  /**
+   * Gives the reserved amount back after a definite rejection. Runs in the caller's transaction.
+   */
+  boolean failRefund(UUID refundId, UUID paymentId, long amountKrw) {
+    boolean flipped =
+        jdbc.sql(
+                    "UPDATE payment_refund SET status = 'FAILED', settled_at = now()"
+                        + " WHERE id = :id AND status = 'PENDING'")
+                .param("id", refundId)
+                .update()
+            == 1;
+    if (flipped) {
+      jdbc.sql("UPDATE payment SET refunded_krw = refunded_krw - :a WHERE id = :p")
+          .param("a", amountKrw)
+          .param("p", paymentId)
+          .update();
+    }
+    return flipped;
+  }
+
+  void markFullyCanceled(UUID paymentId) {
+    jdbc.sql(
+            "UPDATE payment SET status = 'CANCELED', canceled_at = now()"
+                + " WHERE id = :id AND status = 'APPROVED' AND refunded_krw = amount_krw")
+        .param("id", paymentId)
+        .update();
+  }
+
+  /** Claims PENDING refunds older than the cutoff whose lease has lapsed, for the reconciler. */
+  List<UUID> claimStaleRefunds(Instant now, Instant cutoff, Instant leaseUntil, int limit) {
+    return jdbc.sql(
+            """
+            UPDATE payment_refund SET lease_until = :lease
+             WHERE id IN (SELECT id FROM payment_refund
+                           WHERE status = 'PENDING' AND created_at < :cutoff
+                             AND (lease_until IS NULL OR lease_until < :now)
+                           ORDER BY created_at LIMIT :lim FOR UPDATE SKIP LOCKED)
+            RETURNING id
+            """)
+        .param("lease", Timestamp.from(leaseUntil))
+        .param("now", Timestamp.from(now))
+        .param("cutoff", Timestamp.from(cutoff))
+        .param("lim", limit)
+        .query(UUID.class)
+        .list();
+  }
 }
