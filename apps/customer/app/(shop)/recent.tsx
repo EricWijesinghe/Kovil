@@ -2,11 +2,11 @@ import { Empty, Failed, Loading, Press, Screen, Txt, color, space } from "@kovil
 import { router } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
-import type { ProductSummary } from "../../../src/api/types";
-import { ProductTile } from "../../../src/components/ProductTile";
-import { useT } from "../../../src/i18n";
-import { clearRecent, loadRecent } from "../../../src/recent/recentSync";
-import { useSession } from "../../../src/session/SessionProvider";
+import type { ProductSummary } from "../../src/api/types";
+import { ProductTile } from "../../src/components/ProductTile";
+import { useT } from "../../src/i18n";
+import { clearRecent, loadRecent } from "../../src/recent/recentSync";
+import { useSession } from "../../src/session/SessionProvider";
 
 const TILE_WIDTH = 160;
 const openProduct = (p: ProductSummary) => router.push(`/(shop)/product/${p.id}`);
