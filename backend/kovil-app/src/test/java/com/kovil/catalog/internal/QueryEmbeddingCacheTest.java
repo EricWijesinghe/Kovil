@@ -22,7 +22,7 @@ class QueryEmbeddingCacheTest {
     cache.vectorFor("kim@example.com 후드");
     Optional<float[]> again = cache.vectorFor("kim@example.com 후드");
 
-    assertThat(sent).containsExactly(QueryRedactor.MASK + " 후드");
+    assertThat(sent).containsExactly("[EMAIL] 후드");
     assertThat(again).isPresent();
   }
 

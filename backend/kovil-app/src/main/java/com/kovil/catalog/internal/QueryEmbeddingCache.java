@@ -2,6 +2,7 @@ package com.kovil.catalog.internal;
 
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.github.benmanes.caffeine.cache.LoadingCache;
+import com.kovil.ai.api.PiiRedactor;
 import java.time.Duration;
 import java.util.Optional;
 import org.slf4j.Logger;
@@ -28,7 +29,7 @@ class QueryEmbeddingCache {
 
   /** Empty when embedding is unavailable or fails; exceptions are logged and never cached. */
   Optional<float[]> vectorFor(String query) {
-    String key = QueryRedactor.redact(query);
+    String key = PiiRedactor.redact(query);
     try {
       return cache.get(key);
     } catch (RuntimeException ex) {

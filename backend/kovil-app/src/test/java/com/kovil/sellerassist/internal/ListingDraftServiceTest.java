@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.kovil.ai.api.AiGateway;
 import com.kovil.sellerassist.api.SellerAssistDtos.ListingDraft;
 import com.kovil.sellerassist.api.SellerAssistDtos.ListingDraftRequest;
 import com.kovil.shared.security.Actor;
@@ -70,6 +71,10 @@ class ListingDraftServiceTest {
   private static ListingDraftService serviceWithFlag(boolean enabled) {
     FeatureFlags flags = mock(FeatureFlags.class);
     when(flags.isEnabled(any(), any())).thenReturn(enabled);
-    return new ListingDraftService(flags);
+    return new ListingDraftService(flags, new AiDraftWriter(disabledAi()));
+  }
+
+  private static AiGateway disabledAi() {
+    return mock(AiGateway.class);
   }
 }

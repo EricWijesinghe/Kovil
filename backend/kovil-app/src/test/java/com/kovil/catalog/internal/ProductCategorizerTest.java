@@ -26,7 +26,7 @@ class ProductCategorizerTest {
 
   @BeforeEach
   void setUp() {
-    categorizer = new ProductCategorizer(new PiiRedactor(), embedder, queries, suggestions);
+    categorizer = new ProductCategorizer(embedder, queries, suggestions);
     when(queries.categoryIdBySlug(anyString())).thenReturn(Optional.of(TOPS_ID));
   }
 

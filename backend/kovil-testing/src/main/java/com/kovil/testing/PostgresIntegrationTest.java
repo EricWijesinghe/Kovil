@@ -10,7 +10,8 @@ import org.testcontainers.utility.DockerImageName;
 public abstract class PostgresIntegrationTest {
 
   protected static final PostgreSQLContainer POSTGRES =
-      new PostgreSQLContainer(DockerImageName.parse("postgres:17-alpine"));
+      new PostgreSQLContainer(
+          DockerImageName.parse("pgvector/pgvector:pg17").asCompatibleSubstituteFor("postgres"));
 
   static {
     POSTGRES.start();

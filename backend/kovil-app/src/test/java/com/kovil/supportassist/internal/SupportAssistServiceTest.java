@@ -48,7 +48,8 @@ class SupportAssistServiceTest {
     orders = mock(OrderStatusRepository.class);
     tickets = mock(TicketRepository.class);
     when(flags.isEnabled(anyString(), any())).thenReturn(true);
-    service = new SupportAssistService(flags, consent, faqs, orders, tickets);
+    service =
+        new SupportAssistService(flags, consent, faqs, orders, tickets, mock(AiSupportModel.class));
   }
 
   @Test
@@ -107,7 +108,7 @@ class SupportAssistServiceTest {
     assertThat(answer.ticketId()).isNotNull();
     ArgumentCaptor<String> summary = ArgumentCaptor.forClass(String.class);
     verify(tickets).insert(any(UUID.class), eq(1L), summary.capture());
-    assertThat(summary.getValue()).doesNotContain("1234-5678").contains(SupportRedactor.MASK);
+    assertThat(summary.getValue()).doesNotContain("1234-5678").contains("[PHONE]");
   }
 
   @Test

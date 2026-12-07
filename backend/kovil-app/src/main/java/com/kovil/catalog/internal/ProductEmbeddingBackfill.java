@@ -1,5 +1,6 @@
 package com.kovil.catalog.internal;
 
+import com.kovil.ai.api.PiiRedactor;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -33,7 +34,7 @@ class ProductEmbeddingBackfill {
             .list();
     int written = 0;
     for (Row row : rows) {
-      Optional<float[]> v = embedder.embed(QueryRedactor.redact(row.title()));
+      Optional<float[]> v = embedder.embed(PiiRedactor.redact(row.title()));
       if (v.isPresent() && SemanticRerank.isUsable(v.get())) {
         jdbc.sql("UPDATE products SET embedding = CAST(:vec AS vector) WHERE id = :id")
             .param("vec", SemanticRerank.literal(v.get()))

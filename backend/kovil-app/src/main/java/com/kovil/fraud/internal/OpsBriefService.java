@@ -1,5 +1,6 @@
 package com.kovil.fraud.internal;
 
+import com.kovil.ai.api.PiiRedactor;
 import com.kovil.fraud.api.FraudDtos.BriefView;
 import com.kovil.shared.web.ApiException;
 import java.nio.charset.StandardCharsets;
@@ -44,10 +45,11 @@ public class OpsBriefService {
   private BriefView generate(LocalDate day) {
     KpiSnapshot snapshot = repo.snapshot(day);
     String prompt = PiiRedactor.redact(snapshot.toPrompt());
-    String summary = model.summarize(snapshot, prompt);
-    repo.insert(day, summary, model.source(), sha256Hex(prompt));
+    BriefModel.Brief brief = model.summarize(snapshot, prompt);
+    repo.insert(day, brief.text(), brief.source(), sha256Hex(prompt));
     return repo.brief(day)
-        .orElseGet(() -> new BriefView(day.toString(), summary, model.source(), Instant.now()));
+        .orElseGet(
+            () -> new BriefView(day.toString(), brief.text(), brief.source(), Instant.now()));
   }
 
   static String sha256Hex(String text) {

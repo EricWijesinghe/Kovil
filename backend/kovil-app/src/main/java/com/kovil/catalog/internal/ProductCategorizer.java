@@ -1,5 +1,6 @@
 package com.kovil.catalog.internal;
 
+import com.kovil.ai.api.PiiRedactor;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,24 +16,21 @@ class ProductCategorizer {
   private static final Logger LOG = LoggerFactory.getLogger(ProductCategorizer.class);
 
   private final CategoryRules rules = new CategoryRules();
-  private final PiiRedactor redactor;
   private final CategoryEmbedder embedder;
   private final CatalogQueryRepository queries;
   private final ProductCategorySuggestionRepository suggestions;
 
   ProductCategorizer(
-      PiiRedactor redactor,
       CategoryEmbedder embedder,
       CatalogQueryRepository queries,
       ProductCategorySuggestionRepository suggestions) {
-    this.redactor = redactor;
     this.embedder = embedder;
     this.queries = queries;
     this.suggestions = suggestions;
   }
 
   void suggest(long productId, String title, String description) {
-    String text = redactor.redact(title + "\n" + description);
+    String text = PiiRedactor.redact(title + "\n" + description);
     resolve(text)
         .flatMap(s -> queries.categoryIdBySlug(s.slug()).map(id -> new Resolved(id, s)))
         .ifPresent(

@@ -378,7 +378,7 @@ Scope: review and fixes only. Nothing committed or pushed. P1-owned paths not to
 - Security fix: seller-assist resident-number pattern now covers foreign-resident 5-8 prefixes.
 
 **Not done / open**
-- ai-core: no `com.kovil.ai` module in this tree. Bedrock adapters (`BriefModel`, `CategoryEmbedder`, `QueryEmbedder`, support model) are unwired. `bedrockruntime` absent from offline cache. Budget cap has no implementation yet.
+- ai-core: `com.kovil.ai` module (AiGateway, Bedrock Titan embeddings + Converse, one PiiRedactor, `ai_usage` V56 monthly cap). Off by default (`kovil.ai.enabled`); slices fall back to rules/templates when disabled or over budget.
 - Four PII redactors (catalog, query, fraud, seller) have divergent patterns. Consolidate into the ai module redactor.
 - Docker ITs not run (29 Testcontainers failures, all `PostgresIntegrationTest` init). Includes FraudFlowIT, SupportAssistSqlIT, ProductCategorySuggestionIT, V57-V61 migrations unverified.
 - Jacoco gate: `com.kovil.shared.events` 0.74 vs 0.80.

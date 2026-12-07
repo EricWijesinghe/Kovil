@@ -1,20 +1,13 @@
 package com.kovil.fraud.internal;
 
-import org.springframework.stereotype.Component;
-
 /**
- * Deterministic brief used when no model is configured. Renders from the snapshot, not the prompt.
+ * Deterministic brief used when no model is available. Renders from the snapshot, not the prompt.
  */
-@Component
-class RulesBriefModel implements BriefModel {
+final class RulesBriefModel {
 
-  @Override
-  public String source() {
-    return "RULES";
-  }
+  private RulesBriefModel() {}
 
-  @Override
-  public String summarize(KpiSnapshot s, String redactedPrompt) {
+  static String render(KpiSnapshot s) {
     return "Orders: %d placed, %d paid, %d cancelled; paid GMV %d KRW. Fraud: %d assessed, %d to review, %d blocked; %d review items open."
         .formatted(
             s.placed(),

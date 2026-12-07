@@ -2,7 +2,7 @@ package com.kovil.catalog.internal;
 
 import java.util.Optional;
 
-/** Port for text embeddings. The in-region ai adapter implements it; absent means FTS only. */
+/** Port for text embeddings. AiQueryEmbedder implements it; empty means FTS only. */
 @FunctionalInterface
 interface QueryEmbedder {
 

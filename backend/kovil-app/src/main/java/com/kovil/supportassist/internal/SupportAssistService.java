@@ -1,5 +1,6 @@
 package com.kovil.supportassist.internal;
 
+import com.kovil.ai.api.PiiRedactor;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.security.Role;
 import com.kovil.shared.web.ApiException;
@@ -20,8 +21,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 /**
- * One chat turn: flag and consent gates, validation, redaction, then order status, FAQ, or a human
- * ticket when unsure. The model call (Bedrock Converse, env-gated) is not wired in this slice.
+ * One chat turn: flag and consent gates, validation, redaction, then order status, FAQ, a model
+ * answer grounded in FAQ excerpts (AI only, env-gated), or a human ticket when unsure.
  */
 @Service
 public class SupportAssistService {
@@ -47,30 +48,43 @@ public class SupportAssistService {
   private final FaqRepository faqs;
   private final OrderStatusRepository orders;
   private final TicketRepository tickets;
+  private final AiSupportModel model;
 
   public SupportAssistService(
       FeatureFlags featureFlags,
       ConsentService consent,
       FaqRepository faqs,
       OrderStatusRepository orders,
-      TicketRepository tickets) {
+      TicketRepository tickets,
+      AiSupportModel model) {
     this.featureFlags = featureFlags;
     this.consent = consent;
     this.faqs = faqs;
     this.orders = orders;
     this.tickets = tickets;
+    this.model = model;
   }
 
   public Answer ask(Actor actor, AskRequest request) {
     requireFlag(actor);
     consent.requireConsent(actor.userId());
     AskRequest clean = validate(request);
-    String text = SupportRedactor.redact(clean.message());
+    String text = PiiRedactor.redact(clean.message());
     if (IntentClassifier.isOrderStatus(text)) {
       return orderStatus(actor.userId());
     }
-    Optional<FaqPage> hit = FaqScorer.best(faqs.published(clean.locale(), FAQ_LIMIT), text);
-    return hit.map(this::faqAnswer).orElseGet(() -> handoff(actor.userId(), text));
+    List<FaqPage> published = faqs.published(clean.locale(), FAQ_LIMIT);
+    Optional<FaqPage> hit = FaqScorer.best(published, text);
+    if (hit.isPresent()) {
+      return faqAnswer(hit.get());
+    }
+    return generated(text, published).orElseGet(() -> handoff(actor.userId(), text));
+  }
+
+  private Optional<Answer> generated(String redactedText, List<FaqPage> published) {
+    return model
+        .answer(redactedText, published)
+        .map(t -> new Answer(FAQ_INTENT, truncate(t, MAX_ANSWER), List.of(), List.of(), null));
   }
 
   private Answer orderStatus(long userId) {

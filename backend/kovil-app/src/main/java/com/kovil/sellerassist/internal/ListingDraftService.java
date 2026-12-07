@@ -1,5 +1,6 @@
 package com.kovil.sellerassist.internal;
 
+import com.kovil.ai.api.PiiRedactor;
 import com.kovil.sellerassist.api.SellerAssistDtos.ListingDraft;
 import com.kovil.sellerassist.api.SellerAssistDtos.ListingDraftRequest;
 import com.kovil.sellerassist.api.SellerAssistDtos.PolicyFlag;
@@ -25,9 +26,11 @@ public class ListingDraftService {
   private static final int MAX_PHOTOS = 10;
 
   private final FeatureFlags featureFlags;
+  private final AiDraftWriter drafts;
 
-  public ListingDraftService(FeatureFlags featureFlags) {
+  public ListingDraftService(FeatureFlags featureFlags, AiDraftWriter drafts) {
     this.featureFlags = featureFlags;
+    this.drafts = drafts;
   }
 
   public ListingDraft draft(Actor actor, ListingDraftRequest request) {
@@ -37,7 +40,7 @@ public class ListingDraftService {
     CategorySuggestion category = CategoryRules.suggest(text);
     List<PolicyFlag> flags = PolicyScanner.scan(text);
     return new ListingDraft(
-        DraftComposer.compose(clean),
+        drafts.compose(clean),
         category.code(),
         category.sizeChartTemplate(),
         flags,
