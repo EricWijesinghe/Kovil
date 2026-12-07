@@ -10,12 +10,15 @@ import com.kovil.returns.api.ReturnKind;
 import com.kovil.returns.api.ReturnQuoteView;
 import com.kovil.returns.api.ReturnReason;
 import com.kovil.returns.internal.ReturnQuoteService.RequestedLine;
+import com.kovil.shipping.api.ShipmentApi;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 /** Ship, deliver, then return the two lines one at a time; each quote equals its Toss cancel. */
 class ShipReturnRefundIT extends MoneyFlowSupport {
+
+  @org.springframework.beans.factory.annotation.Autowired private ShipmentApi shipments;
 
   @Test
   void partialReturnsRefundExactlyTheQuoteAndNeverExceedCapture() {
@@ -52,6 +55,12 @@ class ShipReturnRefundIT extends MoneyFlowSupport {
     assertThat(lastCancelAmount()).isEqualTo(quoteB.refundKrw());
 
     assertThat(refunded(orderId)).isEqualTo(captured(orderId));
+    assertThat(unbalancedJournals()).isZero();
+    assertThat(ledgerTotal()).isZero();
+
+    // Close the order: the purchase-confirm sweep in the shared test DB must not find our rows.
+    shipments.confirmPurchase(buyer, orderId);
+    assertThat(sellerOrderStatus(orderId, seller)).isEqualTo("PURCHASE_CONFIRMED");
     assertThat(unbalancedJournals()).isZero();
     assertThat(ledgerTotal()).isZero();
   }
