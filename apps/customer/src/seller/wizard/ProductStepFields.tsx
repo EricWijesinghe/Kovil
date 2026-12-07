@@ -11,7 +11,7 @@ interface StepProps { draft: ProductWizardDraft; set: DraftSetter }
 const FITS: Fit[] = ["slim", "regular", "relaxed", "oversized"];
 const digitsOnly = (s: string) => Number(s.replace(/\D/g, "")) || 0;
 
-/** Photos are https URLs for now: the contract has no upload endpoint (see docs/wiring/seller-wizards.md). */
+/** Photos are https URLs for now: the contract has no upload endpoint. */
 export function PhotosStep({ draft, set }: StepProps) {
   const { t } = useT();
   const [url, setUrl] = useState("");
