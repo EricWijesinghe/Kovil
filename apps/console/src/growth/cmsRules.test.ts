@@ -57,7 +57,7 @@ describe("toPublishAt", () => {
 
 describe("page request mapping", () => {
   it("omits blank locales, blank SEO and blank publish time", () => {
-    const req = inputToRequest({ ...VALID, titles: { ...VALID.titles, ja: "  " }, bodies: { en: "Hi", ko: "" } }, "blog");
+    const req = inputToRequest({ ...VALID, titles: { ...VALID.titles, ja: "  " }, bodies: { en: "Hi", ko: "" }, seoTitle: " " }, "blog");
     expect(req).toEqual({ kind: "blog", slug: "winter-kit", title: { en: "Winter kit", ko: "겨울 키트" }, body: { en: [{ type: "paragraph", text: "Hi" }] } });
   });
 

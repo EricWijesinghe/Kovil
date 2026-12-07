@@ -38,4 +38,4 @@ export function breadcrumbLd(crumbs: Crumb[]): Record<string, unknown> {
 
 // Escapes < so user-provided strings cannot close the script tag.
 export const jsonLdHtml = (data: Record<string, unknown>): string =>
-  JSON.stringify(data).replace(/</g, "\u003c");
+  JSON.stringify(data).replace(/</g, "\\u003c").replace(/>/g, "\\u003e");

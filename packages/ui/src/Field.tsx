@@ -6,7 +6,7 @@ import { Txt } from "./Txt";
 import { color, font, radius, space } from "./tokens";
 
 export function Field({ label, icon, error, style, ...rest }: TextInputProps & {
-  label?: string; icon?: keyof typeof Ionicons.glyphMap; error?: string;
+  label?: string | undefined; icon?: keyof typeof Ionicons.glyphMap; error?: string | undefined;
 }) {
   const [focused, setFocused] = useState(false);
   return (

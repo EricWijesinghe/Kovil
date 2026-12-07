@@ -6,7 +6,7 @@ export interface AddressRequest {
   phone: string;
   countryCode: string;
   postalCode: string;
-  roadAddressKo?: string;
+  roadAddressKo?: string | undefined;
   roadAddressEn?: string;
   detail: string;
   isDefault?: boolean;

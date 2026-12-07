@@ -12,7 +12,7 @@ export interface RequestOptions {
   method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
   body?: unknown;
   token?: string | undefined;
-  locale?: string;
+  locale?: string | undefined;
   idempotencyKey?: string;
 }
 

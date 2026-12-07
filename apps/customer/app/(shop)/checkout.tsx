@@ -1,5 +1,4 @@
 import { Button, Glass, Screen, Txt, color, formatKrw, radius, space } from "@kovil/ui";
-import { router } from "expo-router";
 import { useRef, useState } from "react";
 import { Platform, View } from "react-native";
 import { createCheckout, newIdempotencyKey } from "../../src/api/commerce";

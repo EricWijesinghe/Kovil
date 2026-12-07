@@ -4,7 +4,7 @@ import { Glass } from "./Glass";
 import { radius, space } from "./tokens";
 
 /** Standard content surface: glass, large radius, comfortable padding. */
-export function GlassCard({ children, style, strong }: { children: ReactNode; style?: StyleProp<ViewStyle>; strong?: boolean }) {
+export function GlassCard({ children, style, strong }: { children: ReactNode; style?: StyleProp<ViewStyle>; strong?: boolean | undefined }) {
   return (
     <Glass radius={radius.lg} strong={strong} style={[styles.card, style]}>
       {children}

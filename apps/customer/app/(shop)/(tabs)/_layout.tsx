@@ -15,7 +15,7 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="index" options={{ title: t("shop.home") }} />
       <Tabs.Screen name="browse" options={{ title: t("shop.browse") }} />
-      <Tabs.Screen name="cart" options={{ title: t("shop.cart"), tabBarBadge: count || undefined }} />
+      <Tabs.Screen name="cart" options={{ title: t("shop.cart"), ...(count ? { tabBarBadge: count } : {}) }} />
       <Tabs.Screen name="profile" options={{ title: t("shop.account") }} />
     </Tabs>
   );

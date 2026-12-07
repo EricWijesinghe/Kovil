@@ -5,6 +5,7 @@ const valid = {
   ...emptyDraft(),
   title: "Linen shirt",
   brand: "Hanok Thread",
+  categoryId: "tops",
   priceKrw: 39900,
   variants: [{ size: "M", color: "Black", stock: 3 }],
 };

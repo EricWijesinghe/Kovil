@@ -13,12 +13,11 @@ export function GlassSheet({ visible, onClose, children }: {
   const ms = motionDuration(reduced, DURATION.base);
   return (
     <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
-      <Animated.View entering={reduced ? undefined : FadeIn.duration(ms)} exiting={reduced ? undefined : FadeOut.duration(ms)} style={styles.scrim}>
+      <Animated.View {...(reduced ? {} : { entering: FadeIn.duration(ms), exiting: FadeOut.duration(ms) })} style={styles.scrim}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" />
       </Animated.View>
       <Animated.View
-        entering={reduced ? undefined : SlideInDown.duration(ms)}
-        exiting={reduced ? undefined : SlideOutDown.duration(ms)}
+        {...(reduced ? {} : { entering: SlideInDown.duration(ms), exiting: SlideOutDown.duration(ms) })}
         style={styles.anchor}
         pointerEvents="box-none"
         accessibilityViewIsModal
@@ -33,7 +32,7 @@ export function GlassSheet({ visible, onClose, children }: {
 }
 
 const styles = StyleSheet.create({
-  scrim: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(7,6,26,0.55)" },
+  scrim: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: "rgba(7,6,26,0.55)" },
   anchor: { flex: 1, justifyContent: "flex-end" },
   sheet: { padding: space.lg, paddingBottom: space.xxl, gap: space.md, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
   grab: { alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.4)" },

@@ -7,7 +7,7 @@ import type { Category, NewProductDraft, Page, Product, ProductSummary } from ".
 export async function listProducts(q = "", locale?: string): Promise<ProductSummary[]> {
   if (USE_MOCK) {
     const needle = q.trim().toLowerCase();
-    return MOCK_PRODUCTS.filter((p) => !needle || `${p.title} ${p.brand}`.toLowerCase().includes(needle));
+    return MOCK_PRODUCTS.filter((p) => !needle || `${p.title} ${p.brand}`.toLowerCase().includes(needle)).map((p) => ({ ...p, thumbnailUrl: p.images[0] ?? "" }));
   }
   const path = `/v1/products?q=${encodeURIComponent(q)}&limit=40`;
   return (await apiRequest<Page<ProductSummary>>(path, { locale })).items;

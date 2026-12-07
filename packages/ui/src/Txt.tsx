@@ -8,7 +8,7 @@ const weight: Record<Variant, "400" | "600" | "700" | "800"> = {
 };
 
 export function Txt({ variant = "body", dim, faint, tone, style, ...rest }: TextProps & {
-  variant?: Variant; dim?: boolean; faint?: boolean; tone?: string;
+  variant?: Variant; dim?: boolean | undefined; faint?: boolean | undefined; tone?: string | undefined;
 }) {
   const c = tone ?? (faint ? color.textFaint : dim ? color.textDim : color.text);
   return (

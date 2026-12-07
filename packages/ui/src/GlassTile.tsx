@@ -21,5 +21,5 @@ export function GlassTile({ label, index = 0, onPress, style, width }: {
 
 const styles = StyleSheet.create({
   tile: { borderRadius: radius.md, padding: space.lg, minHeight: 112, justifyContent: "flex-end", overflow: "hidden" },
-  sheen: { ...StyleSheet.absoluteFillObject, borderTopLeftRadius: radius.md, borderTopRightRadius: radius.md, backgroundColor: "rgba(255,255,255,0.08)", height: "50%" },
+  sheen: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, borderTopLeftRadius: radius.md, borderTopRightRadius: radius.md, backgroundColor: "rgba(255,255,255,0.08)", height: "50%" },
 });

@@ -22,7 +22,6 @@ const config: ExpoConfig = {
   },
   android: {
     package: BUNDLE_ID,
-    edgeToEdgeEnabled: true,
     blockedPermissions: ["android.permission.RECORD_AUDIO"],
     adaptiveIcon: { foregroundImage: "./assets/adaptive-icon.png", backgroundColor: "#14103A" },
     ...(LINK_DOMAIN
