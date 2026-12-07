@@ -437,7 +437,9 @@
       "fit": "핏",
       "reset": "초기화",
       "loadMore": "더 보기"
-    }
+    },
+    "address": "주소",
+    "contact": "연락처"
   },
   "auth": {
     "signIn": "로그인",
@@ -1322,5 +1324,36 @@
     "shareMessage": "Kovil에서 같이 쇼핑해요: {link}",
     "earned": "보상받은 친구 {count}명 · 적립 포인트 {points}",
     "error.load": "초대 코드를 불러오지 못했어요."
+  },
+  "flags": {
+    "nav": "기능 플래그",
+    "hint": "변경 사항은 30초 안에 반영됩니다. 킬 스위치는 모든 사용자에게 기능을 끕니다.",
+    "enabled": "사용",
+    "rollout": "노출 비율 %",
+    "roles": "대상 역할",
+    "locales": "대상 로케일",
+    "listHint": "쉼표로 구분, 비우면 전체",
+    "killSwitch": "킬 스위치",
+    "killEngaged": "킬 스위치 작동 중",
+    "save": "저장"
+  },
+  "recon": {
+    "title": "정산 대사 불일치",
+    "loading": "불일치 목록을 불러오는 중",
+    "failed": "불일치 목록을 불러오지 못했습니다",
+    "retry": "다시 시도",
+    "empty": "이 상태의 불일치가 없습니다",
+    "status": {
+      "OPEN": "미해결",
+      "RESOLVED": "해결됨"
+    },
+    "col": {
+      "day": "매출일",
+      "kind": "유형",
+      "ledger": "장부 원화",
+      "provider": "토스 원화",
+      "delta": "차이 원화",
+      "status": "상태"
+    }
   }
 }

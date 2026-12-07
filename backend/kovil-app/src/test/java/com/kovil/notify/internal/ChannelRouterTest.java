@@ -13,11 +13,20 @@ class ChannelRouterTest {
   private static final Preferences.Toggles NONE = new Preferences.Toggles(false, false, false);
 
   @Test
-  void pushFirstThenSmsThenEmail() {
+  void pushFirstThenAlimtalkThenSmsThenEmail() {
     Preferences prefs = new Preferences(ALL, NONE);
 
     assertThat(ChannelRouter.chain(NotifyCategory.SERVICE, prefs))
-        .containsExactly(NotifyChannel.PUSH, NotifyChannel.SMS, NotifyChannel.EMAIL);
+        .containsExactly(
+            NotifyChannel.PUSH, NotifyChannel.ALIMTALK, NotifyChannel.SMS, NotifyChannel.EMAIL);
+  }
+
+  @Test
+  void alimtalkNeverCarriesMarketing() {
+    Preferences prefs = new Preferences(NONE, ALL);
+
+    assertThat(ChannelRouter.chain(NotifyCategory.MARKETING, prefs))
+        .doesNotContain(NotifyChannel.ALIMTALK);
   }
 
   @Test

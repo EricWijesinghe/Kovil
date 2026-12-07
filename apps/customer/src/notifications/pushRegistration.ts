@@ -1,0 +1,33 @@
+import * as Notifications from "expo-notifications";
+import { Platform } from "react-native";
+import { apiRequest } from "../api/client";
+
+/** EAS project id from build env; getExpoPushTokenAsync needs it outside Expo Go. */
+const PROJECT_ID = process.env.EXPO_PUBLIC_EAS_PROJECT_ID;
+
+/**
+ * Asks permission, fetches this install's Expo push token and registers it for the signed-in user.
+ * Returns the server id (keep it for unregister on logout), or undefined when the user declines.
+ */
+export async function registerPushDevice(
+  accessToken: string,
+  locale: string,
+): Promise<number | undefined> {
+  if (!PROJECT_ID) throw new Error("EXPO_PUBLIC_EAS_PROJECT_ID is not set");
+  const current = await Notifications.getPermissionsAsync();
+  const granted = current.granted || (await Notifications.requestPermissionsAsync()).granted;
+  if (!granted) return undefined;
+  const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId: PROJECT_ID });
+  const platform = Platform.OS === "ios" ? "IOS" : "ANDROID";
+  const res = await apiRequest<{ id: number }>("/v1/me/push-tokens", {
+    method: "POST",
+    token: accessToken,
+    body: { token, platform, locale },
+  });
+  return res.id;
+}
+
+/** Call on logout, before the access token is dropped. Server side is idempotent. */
+export async function unregisterPushDevice(accessToken: string, id: number): Promise<void> {
+  await apiRequest<void>(`/v1/me/push-tokens/${id}`, { method: "DELETE", token: accessToken });
+}

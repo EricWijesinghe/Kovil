@@ -21,28 +21,30 @@ class SelectionTest {
 
   @Test
   void winnerWithHigherScoreWinsEvenWithLowerBid() {
-    // A: 1000*0.02=20, B: 800*0.05=40 -> B wins. B pays 20/0.05=400 (below its 800 bid)
+    // A: 1000*0.02=20, B: 800*0.05=40 -> B wins and pays its own bid (first price)
     Candidate a = cand(A, 1000, 0.02, 1);
     Candidate b = cand(B, 800, 0.05, 1);
     Auction result = Selection.auction(List.of(a, b), 10).orElseThrow();
     assertThat(result.winner().creativeId()).isEqualTo(B);
-    assertThat(result.clearingKrw()).isEqualTo(400L);
+    assertThat(result.clearingKrw()).isEqualTo(800L);
   }
 
   @Test
-  void secondPriceUsesRunnerUpWhenItIsBelowCap() {
-    // winner 1000*0.05=50; runner 500*0.04=20 -> clear at 20/0.05 = 400
+  void firstPriceWinnerPaysOwnBidNotRunnerUp() {
+    // winner 1000*0.05=50; runner 500*0.04=20 -> winner pays 1000, not the runner-up price
     Candidate winner = cand(A, 1000, 0.05, 1);
     Candidate runner = cand(B, 500, 0.04, 1);
     Auction result = Selection.auction(List.of(runner, winner), 10).orElseThrow();
     assertThat(result.winner().creativeId()).isEqualTo(A);
-    assertThat(result.clearingKrw()).isEqualTo(400L);
+    assertThat(result.clearingKrw()).isEqualTo(1000L);
   }
 
   @Test
-  void soleBidderPaysReserveNeverMoreThanBid() {
+  void winnerPaysBidAndNeverBelowReserve() {
     Auction result = Selection.auction(List.of(cand(A, 300, 0.01, 1)), 50).orElseThrow();
-    assertThat(result.clearingKrw()).isEqualTo(50L);
+    assertThat(result.clearingKrw()).isEqualTo(300L);
+    Auction atReserve = Selection.auction(List.of(cand(A, 50, 0.01, 1)), 50).orElseThrow();
+    assertThat(atReserve.clearingKrw()).isEqualTo(50L);
   }
 
   @Test

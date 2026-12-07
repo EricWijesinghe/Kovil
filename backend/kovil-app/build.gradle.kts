@@ -16,9 +16,15 @@ dependencies {
     implementation(libs.spring.boot.starter.validation)
     implementation(libs.bouncycastle.bcprov)
     implementation(libs.caffeine)
+    implementation(libs.webauthn4j.core)
     implementation(libs.bucket4j.core)
     implementation(platform(libs.aws.sdk.bom))
     implementation(libs.aws.sdk.sesv2)
+    implementation(libs.aws.sdk.sqs)
+    implementation(libs.openfeature.sdk)
+    // OpenFeature marks spotbugs annotations optional; -Werror needs them to resolve.
+    compileOnly(libs.spotbugs.annotations)
+    testCompileOnly(libs.spotbugs.annotations)
     runtimeOnly(libs.postgresql)
 
     testImplementation(project(":kovil-testing"))

@@ -7,11 +7,11 @@ import com.kovil.order.api.OrderEvents.OrderPlaced;
 import com.kovil.order.api.OrderEvents.OrderShipped;
 import com.kovil.payment.api.PaymentEvents.PaymentConfirmed;
 import java.util.Map;
-import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 /**
- * Service notices for order events. Each listener maps one event to a SERVICE notice for the buyer.
+ * Service notices for order events. Each handler maps one event to a SERVICE notice for the buyer.
+ * Driven by SQS in worker profiles, or by {@link LocalOrderNotificationListener} when SQS is off.
  * shortcut: orderNo carries the order id until the human-facing order number is passed in.
  */
 @Component
@@ -23,7 +23,6 @@ class OrderNotifications {
     this.notify = notify;
   }
 
-  @EventListener
   void onOrderPlaced(OrderPlaced event) {
     notify.enqueue(
         event.buyerId(),
@@ -32,7 +31,6 @@ class OrderNotifications {
         Map.of("orderNo", event.orderId().toString()));
   }
 
-  @EventListener
   void onPaymentConfirmed(PaymentConfirmed event) {
     notify.enqueue(
         event.buyerId(),
@@ -43,7 +41,6 @@ class OrderNotifications {
             "amount", String.valueOf(event.amountKrw())));
   }
 
-  @EventListener
   void onOrderShipped(OrderShipped event) {
     notify.enqueue(
         event.buyerId(),
@@ -54,7 +51,6 @@ class OrderNotifications {
             "trackingNo", event.trackingNo()));
   }
 
-  @EventListener
   void onOrderDelivered(OrderDelivered event) {
     notify.enqueue(
         event.buyerId(),

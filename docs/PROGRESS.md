@@ -338,3 +338,29 @@ Scope: review and fixes only. Nothing committed or pushed. P1-owned paths not to
 - Seller: products list REJECTED/reviewNote link not wired; no upload endpoints; no per-variant price or shipping fields.
 - Pay-methods: Toss VA field names and webhook signature scheme unverified.
 - Business assumptions: points rates, ₩20k referral threshold, 50% checkout cap.
+
+## Wave 8 (9 slices: turnstile-hibp, passkeys, sqs-outbox, push-alimtalk, payout-recon, flags-perms, audit-partitions, ds-gates, checkout-ads-web)
+
+**Verified (local)**
+- Backend: `./gradlew --offline spotlessApply compileJava compileTestJava` green. `test`: 644 run, 26 failed, all Testcontainers-backed (Docker down). ArchitectureTest, ModulithTest, PermissionSeedGuardTest pass. Fixed in merge: `AuditRepository`/`AuditWriter` visibility for ITs, `EventExternalizerTest` compile, `PushReceiptCheckerTest` and `SoftAuthenticator` -Werror warnings, `FeatureFlagController` helpers moved to `FlagValidation` (ArchUnit @PreAuthorize rule).
+- Security fix: HIBP outage now fails closed (`SERVICE_UNAVAILABLE` 503) instead of allowing the password. Turnstile fail-closed unchanged.
+- OpenAPI: fragments merged into `openapi.yaml` (135 paths), operationIds unique, every op has summary, refs resolve. `ProblemDetails` ref in push fragment corrected to `Problem`. Redocly lint not run (no node_modules).
+- i18n: `pending/*` merged into `en.json`/`ko.json`; `check-i18n.mjs` ok.
+- Console: `/flags` and `/recon-breaks` routes, nav entries and `SCREEN_MIN_ROLE` added.
+
+**Open**
+- Jacoco gate fails: `com.kovil.shared.events` 0.59 vs 0.80 floor (needs Docker ITs or more unit tests).
+- Docker ITs unverified: Flyway V40-V45, AuditPartitionIT (V45 hash chain), PasskeyRepositoryIT, EventOutboxIntegrationTest, ReconBreakIntegrationTest.
+- `docs/wiring/*` not deleted: customer `_layout` wiring (push registration, passkey sign-in, checkout seller blocks) not applied; operator env notes kept there.
+- `ds-gates`: no backlog item matched; `packages/api/src/schema.ts` placeholder; `intl-messageformat` not in lockfile.
+- Accepted risk: push token `ON CONFLICT` reassigns ownership to the new user (device takeover on login).
+- Passkey: staff 200 Session (doc said 204), customer hook not built. Payout: webhook not built, Toss payload fields unverified.
+
+**DONE**
+- DONE: T01-05 Turnstile verify on signup and OTP send; Bucket4j on Caffeine
+- DONE: T02-03 audit_log partitioned monthly, append-only trigger, AuditWriter
+- DONE: T02-04 Audit read API (ADMIN read, DEVELOPER full)
+- DONE: F10-04 DEVELOPER: settings, flags, role grants, audit viewer
+- DONE: F11-02 Outbox to SQS to channel workers, DLQ
+- DONE: F13-03 Sandbox serving on ads-usercontent domain, CSP
+- DONE: F05-03 Checkout UI and seller identity block

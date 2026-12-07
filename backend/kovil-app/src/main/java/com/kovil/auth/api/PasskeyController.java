@@ -1,36 +1,67 @@
 package com.kovil.auth.api;
 
-import com.kovil.shared.web.ApiException;
-import com.kovil.shared.web.ErrorCode;
+import com.kovil.auth.internal.AuthDtos;
+import com.kovil.auth.internal.ClientInfo;
+import com.kovil.auth.internal.PasskeyService;
+import com.kovil.auth.internal.StaffLoginService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Passkey stubs. Every route returns 501 until T01-06 ships; the paths are fixed by the contract.
+ * Passkey (WebAuthn) routes, gated by kovil.auth.passkey.enabled (off by default; 404 when off).
+ * Public routes are listed in SecurityConfig.PUBLIC_ROUTES.
  */
 @RestController
 public class PasskeyController {
 
-  static final String TODO = "Passkey login is not enabled (tracked in T01-06)";
+  private final PasskeyService passkeys;
+  private final StaffLoginService staff;
+
+  public PasskeyController(PasskeyService passkeys, StaffLoginService staff) {
+    this.passkeys = passkeys;
+    this.staff = staff;
+  }
+
+  @PostMapping("/v1/auth/passkeys/options")
+  @PreAuthorize("isAuthenticated()")
+  public AuthDtos.PasskeyRegistrationOptions registrationOptions(@AuthenticationPrincipal Jwt jwt) {
+    return passkeys.registrationOptions(UUID.fromString(jwt.getSubject()));
+  }
 
   @PostMapping("/v1/auth/passkeys")
   @PreAuthorize("isAuthenticated()")
-  public ResponseEntity<Void> register() {
-    throw new ApiException(HttpStatus.NOT_IMPLEMENTED, ErrorCode.NOT_IMPLEMENTED, TODO);
+  public ResponseEntity<Void> register(
+      @AuthenticationPrincipal Jwt jwt, @Valid @RequestBody AuthDtos.PasskeyVerifyRequest body) {
+    passkeys.register(UUID.fromString(jwt.getSubject()), body);
+    return ResponseEntity.status(HttpStatus.CREATED).build();
+  }
+
+  @PostMapping("/v1/auth/passkeys/assertion/options")
+  @PreAuthorize("permitAll()")
+  public AuthDtos.LoginChallenge assertionOptions() {
+    return passkeys.assertionOptions();
   }
 
   @PostMapping("/v1/auth/passkeys/assertion")
   @PreAuthorize("permitAll()")
-  public ResponseEntity<Void> assertCustomer() {
-    throw new ApiException(HttpStatus.NOT_IMPLEMENTED, ErrorCode.NOT_IMPLEMENTED, TODO);
+  public AuthDtos.Session assertCustomer(
+      @Valid @RequestBody AuthDtos.PasskeyVerifyRequest body, HttpServletRequest request) {
+    return passkeys.loginCustomer(body, ClientInfo.from(request));
   }
 
   @PostMapping("/v1/admin/auth/passkey")
   @PreAuthorize("permitAll()")
-  public ResponseEntity<Void> assertStaff() {
-    throw new ApiException(HttpStatus.NOT_IMPLEMENTED, ErrorCode.NOT_IMPLEMENTED, TODO);
+  public AuthDtos.Session assertStaff(
+      @Valid @RequestBody AuthDtos.PasskeyVerifyRequest body, HttpServletRequest request) {
+    return staff.completePasskey(body.challengeId(), body.credential(), ClientInfo.from(request));
   }
 }

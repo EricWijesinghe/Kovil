@@ -89,6 +89,15 @@ jobs:
       - if: steps.lock.outputs.present == 'true'
         run: pnpm install --frozen-lockfile
       - if: steps.lock.outputs.present == 'true'
+        name: Build Style Dictionary tokens and fail on console CSS drift
+        run: pnpm --filter @kovil/ui build && pnpm --filter @kovil/ui check:tokens
+      - if: steps.lock.outputs.present == 'true'
+        name: Fail on OpenAPI schema drift (openapi-typescript)
+        run: pnpm --filter @kovil/api gen && git diff --exit-code -- packages/api/src/schema.ts
+      - if: steps.lock.outputs.present == 'true'
+        name: Customer web bundle must not carry seller route code
+        run: pnpm --filter @kovil/customer build && pnpm --filter @kovil/customer check:bundle
+      - if: steps.lock.outputs.present == 'true'
         run: pnpm turbo run lint typecheck test --continue
       - if: steps.lock.outputs.present == 'true'
         run: pnpm turbo run build --filter=@kovil/web --filter=@kovil/console --continue

@@ -28,7 +28,7 @@ export function StickyBuyBar({ priceKrw, state, onAdd }: { priceKrw: number; sta
 }
 
 const styles = StyleSheet.create({
-  dock: { position: "absolute", left: space.lg, right: space.lg, bottom: 0, alignItems: "center" },
+  dock: { position: "absolute", start: space.lg, end: space.lg, bottom: 0, alignItems: "center" },
   ship: { marginTop: 2 },
-  bar: { flexDirection: "row", alignItems: "center", gap: space.md, paddingLeft: space.xl, padding: space.sm, width: "100%", maxWidth: 560 },
+  bar: { flexDirection: "row", alignItems: "center", gap: space.md, paddingStart: space.xl, padding: space.sm, width: "100%", maxWidth: 560 },
 });

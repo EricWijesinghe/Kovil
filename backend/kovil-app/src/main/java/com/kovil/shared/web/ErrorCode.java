@@ -15,8 +15,11 @@ public final class ErrorCode {
   public static final String TURNSTILE_FAILED = "TURNSTILE_FAILED";
   public static final String PASSWORD_BREACHED = "PASSWORD_BREACHED";
   public static final String RATE_LIMITED = "RATE_LIMITED";
+  public static final String SERVICE_UNAVAILABLE = "SERVICE_UNAVAILABLE";
   public static final String NOT_FOUND = "NOT_FOUND";
   public static final String NOT_IMPLEMENTED = "NOT_IMPLEMENTED";
+  public static final String FEATURE_DISABLED = "FEATURE_DISABLED";
+  public static final String PASSKEY_INVALID = "PASSKEY_INVALID";
   public static final String ORDER_STATE_CONFLICT = "ORDER_STATE_CONFLICT";
   public static final String SKU_UNAVAILABLE = "SKU_UNAVAILABLE";
   public static final String CART_EMPTY = "CART_EMPTY";

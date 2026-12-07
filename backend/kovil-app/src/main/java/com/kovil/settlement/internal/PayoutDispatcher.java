@@ -2,13 +2,16 @@ package com.kovil.settlement.internal;
 
 import com.kovil.settlement.api.PayoutGateway;
 import com.kovil.settlement.api.SettlementDtos.PayoutView;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Submits an approved payout outside any open transaction. A gateway exception is ambiguous, so the
- * row stays APPROVED for a status poll; it is never resubmitted under a new key.
+ * Submits approved payouts outside any open transaction, at most 100 per provider call. A gateway
+ * exception is ambiguous, so the row stays APPROVED for a status poll; it is never resubmitted
+ * under a new key.
  */
 @Component
 class PayoutDispatcher {
@@ -36,21 +39,49 @@ class PayoutDispatcher {
   }
 
   PayoutView dispatch(PayoutRow row) {
-    PayoutAccountService.Target target = accounts.target(row.sellerId());
-    PayoutGateway.Submission submission;
-    try {
-      submission =
-          gateway.submit(
-              new PayoutGateway.Command(
-                  row.id(), target.bankCode(), target.accountNo(), row.amountKrw()));
-    } catch (RuntimeException ex) {
-      tx.executeWithoutResult(s -> payouts.setLastError(row.id(), ex.getClass().getSimpleName()));
-      return current(row.id());
-    }
-    return tx.execute(status -> finish(row, submission));
+    return dispatchAll(List.of(row)).get(0);
   }
 
-  private PayoutView finish(PayoutRow row, PayoutGateway.Submission submission) {
+  List<PayoutView> dispatchAll(List<PayoutRow> rows) {
+    List<PayoutView> views = new ArrayList<>();
+    for (int from = 0; from < rows.size(); from += PayoutGateway.MAX_BATCH) {
+      int to = Math.min(rows.size(), from + PayoutGateway.MAX_BATCH);
+      views.addAll(dispatchChunk(rows.subList(from, to)));
+    }
+    return views;
+  }
+
+  private List<PayoutView> dispatchChunk(List<PayoutRow> chunk) {
+    List<PayoutGateway.Command> commands = chunk.stream().map(this::command).toList();
+    List<PayoutGateway.Submission> submissions;
+    try {
+      submissions = gateway.submitAll(commands);
+      if (submissions.size() != chunk.size()) {
+        throw new IllegalStateException("provider returned a partial batch");
+      }
+    } catch (RuntimeException ex) {
+      String error = ex.getClass().getSimpleName();
+      tx.executeWithoutResult(s -> chunk.forEach(r -> payouts.setLastError(r.id(), error)));
+      return chunk.stream().map(r -> current(r.id())).toList();
+    }
+    return tx.execute(status -> finishAll(chunk, submissions));
+  }
+
+  private PayoutGateway.Command command(PayoutRow row) {
+    PayoutAccountService.Target target = accounts.target(row.sellerId());
+    return new PayoutGateway.Command(
+        row.id(), target.bankCode(), target.accountNo(), row.amountKrw());
+  }
+
+  private List<PayoutView> finishAll(
+      List<PayoutRow> chunk, List<PayoutGateway.Submission> submissions) {
+    for (int i = 0; i < chunk.size(); i++) {
+      finish(chunk.get(i), submissions.get(i));
+    }
+    return chunk.stream().map(r -> current(r.id())).toList();
+  }
+
+  private void finish(PayoutRow row, PayoutGateway.Submission submission) {
     if (submission.outcome() == PayoutGateway.Outcome.SENT) {
       payouts.setSubmitResult(row.id(), "SENT", submission.providerKey(), null);
     } else {
@@ -61,7 +92,6 @@ class PayoutDispatcher {
           LedgerJournals.payoutReversed(row.sellerId(), row.amountKrw()));
     }
     audit.record(null, null, "payout.dispatched", row.id());
-    return current(row.id());
   }
 
   private PayoutView current(UUID payoutId) {

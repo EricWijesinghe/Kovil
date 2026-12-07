@@ -1,18 +1,13 @@
 package com.kovil.notify.internal;
 
 import com.kovil.notify.api.DeliveryException;
-import com.kovil.notify.api.DeliveryGateway;
 import com.kovil.notify.api.NotifyCategory;
 import com.kovil.notify.api.NotifyChannel;
-import com.kovil.notify.api.Outbound;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -31,7 +26,7 @@ class NotifyDispatcher {
   private final ConsentRegistry consents;
   private final RecipientDirectory recipients;
   private final PreferenceRepository preferences;
-  private final Map<NotifyChannel, DeliveryGateway> gateways;
+  private final ChannelSender channels;
   private final Clock clock;
 
   NotifyDispatcher(
@@ -39,14 +34,13 @@ class NotifyDispatcher {
       ConsentRegistry consents,
       RecipientDirectory recipients,
       PreferenceRepository preferences,
-      List<DeliveryGateway> gateways,
+      ChannelSender channels,
       Clock clock) {
     this.messages = messages;
     this.consents = consents;
     this.recipients = recipients;
     this.preferences = preferences;
-    this.gateways =
-        gateways.stream().collect(Collectors.toMap(DeliveryGateway::channel, Function.identity()));
+    this.channels = channels;
     this.clock = clock;
   }
 
@@ -81,14 +75,8 @@ class NotifyDispatcher {
         ChannelRouter.chain(message.category(), preferences.get(message.userId()));
     String lastError = "no channel enabled";
     for (NotifyChannel channel : chain) {
-      Optional<String> address = to.addressFor(channel);
-      if (address.isEmpty()) {
-        lastError = channel + " has no address";
-        continue;
-      }
       try {
-        Outbound outbound = new Outbound(channel, address.get(), text.title(), text.body());
-        String providerId = gateways.get(channel).send(outbound);
+        String providerId = channels.send(channel, message, to, text);
         messages.markSent(message.id(), channel, providerId, now);
         return;
       } catch (DeliveryException e) {

@@ -11,6 +11,7 @@ import { useT } from "../../src/i18n";
 import { requestTossPayment } from "../../src/payment/toss";
 import { DEFAULT_PAY_SELECTION, type PaySelection } from "../../src/payment/methods";
 import { PaymentMethodPicker } from "../../src/components/PaymentMethodPicker";
+import { SellerIdentityBlocks } from "../../src/checkout/SellerIdentityBlocks";
 import { AddressPicker } from "../../src/components/AddressPicker";
 import { useSession } from "../../src/session/SessionProvider";
 
@@ -18,7 +19,7 @@ import { useSession } from "../../src/session/SessionProvider";
 export default function CheckoutScreen() {
   const { t } = useT();
   const { token } = useSession();
-  const { lines, total } = useCart();
+  const { lines, sellers, total } = useCart();
   const [addressId, setAddressId] = useState<string | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   const [selection, setSelection] = useState<PaySelection>(DEFAULT_PAY_SELECTION);
@@ -66,6 +67,7 @@ export default function CheckoutScreen() {
       <Txt variant="title">{t("order.checkout")}</Txt>
       <Txt variant="bodyLg">{t("order.address")}</Txt>
       {token ? <AddressPicker token={token} selectedId={addressId} onSelect={(a) => setAddressId(a.id)} /> : null}
+      <SellerIdentityBlocks sellers={sellers} />
       <CouponApplyPanel coupons={usableCoupons(wallet, new Date())} selected={couponIds} onChange={changeCoupons} />
       <Glass radius={radius.lg} style={{ padding: space.md, gap: space.sm }} accessibilityRole="summary">
         <Row label={t("shop.subtotal")} value={formatKrw(total)} />

@@ -73,6 +73,13 @@ class PayoutRepository {
         .update();
   }
 
+  void setStatus(UUID id, String status) {
+    jdbc.sql("UPDATE payout SET status = :st WHERE id = :id")
+        .param("st", status)
+        .param("id", id)
+        .update();
+  }
+
   void setLastError(UUID id, String lastError) {
     jdbc.sql("UPDATE payout SET last_error = :e WHERE id = :id")
         .param("e", lastError)

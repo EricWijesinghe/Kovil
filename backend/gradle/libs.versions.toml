@@ -8,6 +8,9 @@ googleJavaFormat = "1.28.0"
 bucket4j = "8.10.1"
 bouncycastle = "1.87"
 awsSdk = "2.31.0"
+webauthn4j = "0.32.1.RELEASE"
+openfeature = "1.23.0"
+spotbugsAnnotations = "4.10.5"
 
 [libraries]
 spring-boot-starter-webmvc = { module = "org.springframework.boot:spring-boot-starter-webmvc" }
@@ -30,9 +33,13 @@ spring-boot-starter-security-test = { module = "org.springframework.boot:spring-
 spring-boot-webmvc-test = { module = "org.springframework.boot:spring-boot-webmvc-test" }
 bouncycastle-bcprov = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bouncycastle" }
 caffeine = { module = "com.github.ben-manes.caffeine:caffeine" }
+webauthn4j-core = { module = "com.webauthn4j:webauthn4j-core", version.ref = "webauthn4j" }
 bucket4j-core = { module = "com.bucket4j:bucket4j-core", version.ref = "bucket4j" }
 aws-sdk-bom = { module = "software.amazon.awssdk:bom", version.ref = "awsSdk" }
 aws-sdk-sesv2 = { module = "software.amazon.awssdk:sesv2" }
+aws-sdk-sqs = { module = "software.amazon.awssdk:sqs" }
+openfeature-sdk = { module = "dev.openfeature:sdk", version.ref = "openfeature" }
+spotbugs-annotations = { module = "com.github.spotbugs:spotbugs-annotations", version.ref = "spotbugsAnnotations" }
 
 [plugins]
 spring-boot = { id = "org.springframework.boot", version.ref = "springBoot" }

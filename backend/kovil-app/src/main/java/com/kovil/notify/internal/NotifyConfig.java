@@ -6,6 +6,7 @@ import java.net.http.HttpClient;
 import java.time.Duration;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -18,6 +19,7 @@ import software.amazon.awssdk.services.sesv2.SesV2Client;
  */
 @Configuration
 @EnableScheduling
+@EnableConfigurationProperties(AlimtalkTemplates.class)
 class NotifyConfig {
 
   @Bean
@@ -38,13 +40,35 @@ class NotifyConfig {
     return new LoggingGateway(NotifyChannel.EMAIL);
   }
 
+  /** Push and AlimTalk default to fail-closed: an unset provider never reports a fake send. */
+  @Bean
+  @ConditionalOnProperty(name = "kovil.notify.push.provider", havingValue = "local")
+  DeliveryGateway localPushGateway() {
+    return new LoggingGateway(NotifyChannel.PUSH);
+  }
+
   @Bean
   @ConditionalOnProperty(
       name = "kovil.notify.push.provider",
-      havingValue = "local",
+      havingValue = "none",
       matchIfMissing = true)
-  DeliveryGateway localPushGateway() {
-    return new LoggingGateway(NotifyChannel.PUSH);
+  DeliveryGateway unconfiguredPushGateway() {
+    return new UnconfiguredGateway(NotifyChannel.PUSH);
+  }
+
+  @Bean
+  @ConditionalOnProperty(name = "kovil.notify.alimtalk.provider", havingValue = "local")
+  DeliveryGateway localAlimtalkGateway() {
+    return new LoggingGateway(NotifyChannel.ALIMTALK);
+  }
+
+  @Bean
+  @ConditionalOnProperty(
+      name = "kovil.notify.alimtalk.provider",
+      havingValue = "none",
+      matchIfMissing = true)
+  DeliveryGateway unconfiguredAlimtalkGateway() {
+    return new UnconfiguredGateway(NotifyChannel.ALIMTALK);
   }
 
   @Bean

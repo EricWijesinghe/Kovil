@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { getCart, removeCartItem, setCartQty } from "../api/commerce";
-import type { Cart } from "../api/commerceTypes";
+import type { Cart, CartSeller } from "../api/commerceTypes";
 import { USE_MOCK } from "../api/config";
 import { useSession } from "../session/SessionProvider";
 import { addLine, cartCount, cartTotal, setQty, type CartLine } from "./math";
@@ -10,6 +10,8 @@ type AddItem = Parameters<typeof addLine>[1];
 
 interface CartApi {
   lines: readonly CartLine[];
+  /** Server cart grouped by seller, with the identity block each group must show before checkout. */
+  sellers: readonly CartSeller[];
   count: number;
   total: number;
   /** True when the last server sync or mutation failed; the screen shows a retry state. */
@@ -25,12 +27,15 @@ const CartCtx = createContext<CartApi | null>(null);
 export function CartProvider({ children }: { children: ReactNode }) {
   const { token } = useSession();
   const [lines, setLines] = useState<CartLine[]>([]);
+  const [sellers, setSellers] = useState<CartSeller[]>([]);
   const [failed, setFailed] = useState(false);
   const remote = token !== undefined && !USE_MOCK;
 
   const applyServer = useCallback(async (run: () => Promise<Cart>) => {
     try {
-      setLines(toCartLines(await run()));
+      const cart = await run();
+      setLines(toCartLines(cart));
+      setSellers(cart.sellers);
       setFailed(false);
     } catch {
       setFailed(true);
@@ -65,8 +70,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [remote, token, lines, applyServer]);
 
   const value = useMemo<CartApi>(
-    () => ({ lines, count: cartCount(lines), total: cartTotal(lines), failed, add, setQuantity, reload }),
-    [lines, failed, add, setQuantity, reload],
+    () => ({ lines, sellers, count: cartCount(lines), total: cartTotal(lines), failed, add, setQuantity, reload }),
+    [lines, sellers, failed, add, setQuantity, reload],
   );
   return <CartCtx.Provider value={value}>{children}</CartCtx.Provider>;
 }

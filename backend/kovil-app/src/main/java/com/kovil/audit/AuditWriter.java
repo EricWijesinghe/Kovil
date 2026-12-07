@@ -20,7 +20,7 @@ public class AuditWriter {
   private final AuditRepository repository;
   private final Clock clock;
 
-  AuditWriter(AuditRepository repository, Clock clock) {
+  public AuditWriter(AuditRepository repository, Clock clock) {
     this.repository = repository;
     this.clock = clock;
   }

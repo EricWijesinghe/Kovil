@@ -7,3 +7,10 @@ management:
   endpoint:
     health:
       show-details: never
+
+kovil:
+  events:
+    sqs:
+      enabled: true
+      queues:
+        notify: ${NOTIFY_EVENTS_QUEUE_URL}

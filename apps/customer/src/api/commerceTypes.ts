@@ -17,7 +17,7 @@ export interface CartItem {
 
 export interface CartSeller {
   sellerId: string;
-  identity: { name: string; representative: string; mailOrderNo: string; businessNo: string; contact: string };
+  identity: { name: string; representative: string; mailOrderNo: string; businessNo: string; contact: string; address: string };
   subtotalKrw: number;
   items: CartItem[];
 }

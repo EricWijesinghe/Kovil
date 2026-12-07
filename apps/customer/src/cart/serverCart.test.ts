@@ -9,7 +9,7 @@ const cart: Cart = {
   sellers: [
     {
       sellerId: "s1",
-      identity: { name: "A", representative: "B", mailOrderNo: "C", businessNo: "***", contact: "x" },
+      identity: { name: "A", representative: "B", mailOrderNo: "C", businessNo: "***", contact: "x", address: "Seoul" },
       subtotalKrw: 50000,
       items: [
         {

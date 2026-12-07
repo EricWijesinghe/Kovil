@@ -33,6 +33,6 @@ export function ProductTile({ p, width, onPress }: { p: ProductSummary; width: n
 const styles = StyleSheet.create({
   card: { padding: space.sm },
   media: { borderRadius: radius.md, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.06)" },
-  badge: { position: "absolute", left: space.sm, top: space.sm },
+  badge: { position: "absolute", start: space.sm, top: space.sm },
   body: { padding: space.sm, gap: space.xs },
 });

@@ -8,6 +8,8 @@ public final class Permissions {
   public static final String SETTING_READ = "setting:read";
   public static final String SETTING_WRITE = "setting:write";
   public static final String SETTING_CRITICAL_WRITE = "setting:critical:write";
+  public static final String FLAG_READ = "flag:read";
+  public static final String FLAG_WRITE = "flag:write";
 
   private Permissions() {}
 }

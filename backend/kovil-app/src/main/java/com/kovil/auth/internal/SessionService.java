@@ -9,7 +9,9 @@ import com.kovil.user.api.UserAccount;
 import com.kovil.user.api.UserAccounts;
 import com.kovil.user.api.UserDtos;
 import com.kovil.user.api.UserStatus;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -17,6 +19,9 @@ import org.springframework.stereotype.Service;
 /** Issues and renews sessions: an access JWT plus a refresh token in one family. */
 @Service
 public class SessionService {
+
+  private static final Set<LoginEvents.Method> STAFF_METHODS =
+      EnumSet.of(LoginEvents.Method.TOTP, LoginEvents.Method.PASSKEY);
 
   private final TokenService tokens;
   private final RefreshTokenService refreshTokens;
@@ -39,8 +44,8 @@ public class SessionService {
 
   AuthDtos.Session start(UserAccount user, LoginEvents.Method method, ClientInfo info) {
     Audience audience = audienceOf(user);
-    if (audience == Audience.STAFF && method != LoginEvents.Method.TOTP) {
-      // Staff must pass TOTP; password and OTP sign-in cannot mint a staff session.
+    if (audience == Audience.STAFF && !STAFF_METHODS.contains(method)) {
+      // Staff must pass TOTP or a passkey; password and OTP sign-in cannot mint a staff session.
       throw new ApiException(
           HttpStatus.UNAUTHORIZED, ErrorCode.INVALID_CREDENTIALS, "Invalid credentials");
     }

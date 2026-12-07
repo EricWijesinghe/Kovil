@@ -8,7 +8,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
 @Repository
-class AuditRepository {
+public class AuditRepository {
 
   private static final String INSERT =
       """
@@ -53,8 +53,16 @@ class AuditRepository {
 
   private final JdbcClient jdbc;
 
-  AuditRepository(JdbcClient jdbc) {
+  public AuditRepository(JdbcClient jdbc) {
     this.jdbc = jdbc;
+  }
+
+  /** Creates the current and next monthly partitions (see V45). Never takes user input. */
+  void ensurePartitions(int monthsAhead) {
+    jdbc.sql("SELECT audit_ensure_partitions(date_trunc('month', now())::date, :ahead)")
+        .param("ahead", monthsAhead)
+        .query()
+        .listOfRows();
   }
 
   void lockChain() {

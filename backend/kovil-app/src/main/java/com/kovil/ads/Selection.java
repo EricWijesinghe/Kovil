@@ -6,7 +6,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Pure ad selection: weighted pick for fixed slots, generalized second price for auctioned slots.
+ * Pure ad selection: weighted pick for fixed slots, first-price with reserve for auctioned slots.
  */
 public final class Selection {
 
@@ -15,7 +15,8 @@ public final class Selection {
       UUID campaignId, UUID creativeId, String variant, long bidKrw, double pctr, int weight) {}
 
   /**
-   * Auction result: winner and the per-click price charged on click (second price, capped at bid).
+   * Auction result: winner and the per-click price charged on click (first price (its own bid), at
+   * least reserve).
    */
   public record Auction(Candidate winner, long clearingKrw) {}
 
@@ -39,29 +40,18 @@ public final class Selection {
   }
 
   /**
-   * Ranks by bid x pCTR. Winner pays the smallest price that keeps its rank, floored at the reserve
-   * and capped at its own bid. Ties break on creative id for determinism.
+   * First-price (ADR-036 rev.2): ranks by bid x pCTR, winner pays its own bid. Bids below the
+   * reserve are excluded, so the clearing price is never below reserve. Ties break on creative id.
    */
   public static Optional<Auction> auction(List<Candidate> candidates, long reserveKrw) {
-    List<Candidate> ranked =
-        candidates.stream()
-            .filter(c -> c.bidKrw() >= reserveKrw && c.bidKrw() > 0 && c.pctr() > 0)
-            .sorted(
-                Comparator.comparingDouble((Candidate c) -> score(c))
-                    .reversed()
-                    .thenComparing(c -> c.creativeId().toString()))
-            .toList();
-    if (ranked.isEmpty()) {
-      return Optional.empty();
-    }
-    Candidate winner = ranked.get(0);
-    if (ranked.size() == 1) {
-      return Optional.of(new Auction(winner, Math.min(reserveKrw, winner.bidKrw())));
-    }
-    Candidate runnerUp = ranked.get(1);
-    long needed = (long) Math.ceil(score(runnerUp) / winner.pctr());
-    long clearing = Math.max(reserveKrw, Math.min(winner.bidKrw(), needed));
-    return Optional.of(new Auction(winner, clearing));
+    return candidates.stream()
+        .filter(c -> c.bidKrw() >= reserveKrw && c.bidKrw() > 0 && c.pctr() > 0)
+        .sorted(
+            Comparator.comparingDouble((Candidate c) -> score(c))
+                .reversed()
+                .thenComparing(c -> c.creativeId().toString()))
+        .findFirst()
+        .map(winner -> new Auction(winner, winner.bidKrw()));
   }
 
   private static double score(Candidate c) {

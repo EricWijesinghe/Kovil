@@ -7,3 +7,14 @@ management:
   endpoint:
     health:
       show-details: never
+
+kovil:
+  payout:
+    provider: toss   # Toss 지급대행 real adapter; mock is refused under prod (F08-04)
+
+kovil:
+  events:
+    sqs:
+      enabled: true
+      queues:
+        notify: ${NOTIFY_EVENTS_QUEUE_URL}

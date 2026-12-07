@@ -36,3 +36,38 @@ export async function getPasskeyAssertion(opts: PasskeyRequestJson): Promise<unk
     },
   };
 }
+
+export interface PasskeyRegistrationOptions {
+  challengeId: string;
+  challenge: string;
+  rpId: string;
+  userId: string;
+  displayName: string;
+}
+
+/** Creates a discoverable passkey for the signed-in account and returns the credential JSON. */
+export async function createPasskey(opts: PasskeyRegistrationOptions): Promise<unknown> {
+  if (typeof navigator === "undefined" || !navigator.credentials) throw new Error("WEBAUTHN_UNAVAILABLE");
+  const cred = (await navigator.credentials.create({
+    publicKey: {
+      challenge: b64urlToBytes(opts.challenge),
+      rp: { id: opts.rpId, name: "KOVIL" },
+      user: { id: b64urlToBytes(opts.userId), name: opts.displayName, displayName: opts.displayName },
+      pubKeyCredParams: [
+        { type: "public-key", alg: -7 },
+        { type: "public-key", alg: -257 },
+      ],
+      authenticatorSelection: { residentKey: "required", userVerification: "required" },
+      attestation: "none",
+    },
+  })) as PublicKeyCredential | null;
+  if (!cred) throw new Error("PASSKEY_CANCELLED");
+  const r = cred.response as AuthenticatorAttestationResponse;
+  return {
+    id: cred.id,
+    response: {
+      clientDataJSON: bytesToB64url(r.clientDataJSON),
+      attestationObject: bytesToB64url(r.attestationObject),
+    },
+  };
+}

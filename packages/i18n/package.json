@@ -2,7 +2,7 @@
   "name": "@kovil/i18n",
   "version": "0.0.0",
   "private": true,
-  "description": "21 locale JSON files (ADR-029); ICU {args}; en and ko complete, other locales keep c./k. keys.",
+  "description": "21 locale JSON files (ADR-029); ICU {args}, plural and select via src/icu.mjs; en and ko complete, other locales keep c./k. keys.",
   "type": "module",
   "scripts": {
     "lint": "eslint .",
@@ -11,5 +11,8 @@
   },
   "devDependencies": {
     "@kovil/config": "workspace:*"
+  },
+  "dependencies": {
+    "intl-messageformat": "^10.7.0"
   }
 }

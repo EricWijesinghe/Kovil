@@ -67,6 +67,18 @@ class ServeRepository {
         .update();
   }
 
+  Optional<String> findServedHtml(UUID serveId) {
+    return jdbc.sql(
+            """
+            SELECT cr.payload ->> 'html'
+              FROM ad_serve s JOIN ad_creative cr ON cr.id = s.creative_id
+             WHERE s.id = :id AND cr.kind = 'HTML'
+            """)
+        .param("id", serveId)
+        .query(String.class)
+        .optional();
+  }
+
   Optional<ServeRow> findServe(UUID id) {
     return jdbc.sql(
             """

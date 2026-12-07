@@ -18,7 +18,8 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Picks one creative for a placement: A/B arm, then fixed weighted pick or second-price auction.
+ * Picks one creative for a placement: A/B arm, then fixed weighted pick or first-price auction
+ * (reserve floor).
  */
 @Service
 public class ServingService {
@@ -85,6 +86,12 @@ public class ServingService {
             AbAssigner.assign(
                 c.campaignId() + ":" + placement.name(), anonId, variants.get(c.campaignId()));
     return rows.stream().filter(c -> c.variant().equals(chosen.apply(c))).toList();
+  }
+
+  /** HTML body of the creative behind a past serve, for the sandboxed usercontent origin. */
+  @Transactional(readOnly = true)
+  public Optional<String> servedHtml(UUID serveId) {
+    return repository.findServedHtml(serveId);
   }
 
   static Optional<Pick> auctionPick(List<Candidate> rows) {

@@ -29,6 +29,8 @@ class PayoutRedispatchJob {
   @Scheduled(fixedDelayString = "${kovil.settlement.payout-redispatch-ms:300000}")
   void redispatchStale() {
     List<PayoutRow> stale = payouts.approvedBefore(clock.instant().minus(STALE_AFTER), BATCH_SIZE);
-    stale.forEach(dispatcher::dispatch);
+    if (!stale.isEmpty()) {
+      dispatcher.dispatchAll(stale);
+    }
   }
 }

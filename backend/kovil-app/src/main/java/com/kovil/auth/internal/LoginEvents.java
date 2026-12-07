@@ -17,6 +17,7 @@ class LoginEvents {
     EMAIL_OTP,
     PHONE_OTP,
     TOTP,
+    PASSKEY,
     REFRESH
   }
 

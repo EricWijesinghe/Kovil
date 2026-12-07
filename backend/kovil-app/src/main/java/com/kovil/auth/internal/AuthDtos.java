@@ -2,6 +2,7 @@ package com.kovil.auth.internal;
 
 import com.kovil.shared.security.Role;
 import com.kovil.user.api.UserDtos;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -56,8 +57,35 @@ public final class AuthDtos {
   public record StaffTotpRequest(
       @NotBlank String challengeId, @NotNull @Pattern(regexp = OTP_CODE) String code) {}
 
-  /** passkey is always null until T01-06 ships; the field stays so clients need no change later. */
+  /** passkey is null when auth.passkey is off; clients then fall back to TOTP. */
   public record LoginChallenge(String challengeId, Object passkey, boolean totpAllowed) {}
+
+  /** Request options for navigator.credentials.get (WebAuthn assertion). */
+  public record PasskeyRequestJson(
+      String challenge,
+      String rpId,
+      String userVerification,
+      List<CredentialRef> allowCredentials) {}
+
+  public record CredentialRef(String id, String type) {}
+
+  /** Registration options: the client builds the full PublicKeyCredentialCreationOptions. */
+  public record PasskeyRegistrationOptions(
+      String challengeId, String challenge, String rpId, String userId, String displayName) {}
+
+  public record WebAuthnResponse(
+      @Size(max = 8192) String clientDataJSON,
+      @Size(max = 8192) String attestationObject,
+      @Size(max = 8192) String authenticatorData,
+      @Size(max = 8192) String signature) {}
+
+  public record WebAuthnCredential(
+      @NotBlank @Size(max = 512) String id, @NotNull @Valid WebAuthnResponse response) {}
+
+  /** Registration (attestation) and sign-in (assertion) share this body. */
+  public record PasskeyVerifyRequest(
+      @NotBlank @Size(max = 64) String challengeId,
+      @NotNull @Valid WebAuthnCredential credential) {}
 
   public record AdminMe(UUID id, String displayName, List<Role> roles, boolean mfaEnrolled) {}
 }

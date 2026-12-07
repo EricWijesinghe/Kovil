@@ -4,6 +4,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
+import com.kovil.audit.AuditWriter;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.lang.ArchRule;
@@ -82,5 +83,28 @@ class ArchitectureTest {
             .beAnnotatedWith(PreAuthorize.class)
             .allowEmptyShould(true);
     rule.check(CLASSES);
+  }
+
+  /** Controllers read the audit log through AuditService; only services append to the chain. */
+  @Test
+  void controllersNeverWriteAuditLogDirectly() {
+    for (Class<? extends Annotation> controller : List.of(Controller.class, RestController.class)) {
+      noClasses()
+          .that()
+          .areAnnotatedWith(controller)
+          .should()
+          .dependOnClassesThat()
+          .areAssignableTo(AuditWriter.class)
+          .allowEmptyShould(true)
+          .check(CLASSES);
+      noClasses()
+          .that()
+          .areAnnotatedWith(controller)
+          .should()
+          .dependOnClassesThat()
+          .haveSimpleName("AuditRepository")
+          .allowEmptyShould(true)
+          .check(CLASSES);
+    }
   }
 }

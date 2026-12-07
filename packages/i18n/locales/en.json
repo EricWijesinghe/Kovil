@@ -437,7 +437,9 @@
       "fit": "Fit",
       "reset": "Reset",
       "loadMore": "Load more"
-    }
+    },
+    "address": "Address",
+    "contact": "Contact"
   },
   "auth": {
     "signIn": "Sign in",
@@ -1322,5 +1324,36 @@
     "shareMessage": "Shop Kovil with me: {link}",
     "earned": "{count} friends rewarded · {points} points earned",
     "error.load": "Could not load your invite code."
+  },
+  "flags": {
+    "nav": "Feature flags",
+    "hint": "Changes apply within 30 seconds. A kill switch forces the feature off for everyone.",
+    "enabled": "Enabled",
+    "rollout": "Rollout %",
+    "roles": "Target roles",
+    "locales": "Target locales",
+    "listHint": "Comma-separated; empty means everyone",
+    "killSwitch": "Kill switch",
+    "killEngaged": "KILL SWITCH ENGAGED",
+    "save": "Save"
+  },
+  "recon": {
+    "title": "Reconciliation breaks",
+    "loading": "Loading breaks",
+    "failed": "Could not load breaks",
+    "retry": "Retry",
+    "empty": "No breaks in this status",
+    "status": {
+      "OPEN": "Open",
+      "RESOLVED": "Resolved"
+    },
+    "col": {
+      "day": "Sale day",
+      "kind": "Kind",
+      "ledger": "Ledger KRW",
+      "provider": "Toss KRW",
+      "delta": "Delta KRW",
+      "status": "Status"
+    }
   }
 }

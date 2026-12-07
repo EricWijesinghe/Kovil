@@ -29,7 +29,7 @@ class PayoutRedispatchJobTest {
 
     new PayoutRedispatchJob(payouts, dispatcher, CLOCK).redispatchStale();
 
-    verify(dispatcher).dispatch(row);
+    verify(dispatcher).dispatchAll(List.of(row));
   }
 
   @Test
@@ -40,7 +40,7 @@ class PayoutRedispatchJobTest {
 
     new PayoutRedispatchJob(payouts, dispatcher, CLOCK).redispatchStale();
 
-    verify(dispatcher, never()).dispatch(any());
+    verify(dispatcher, never()).dispatchAll(any());
   }
 
   private static PayoutRow row() {

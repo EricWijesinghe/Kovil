@@ -20,6 +20,11 @@ final class ChannelRouter {
     if (toggles.push()) {
       chain.add(NotifyChannel.PUSH);
     }
+    // shortcut: AlimTalk rides the service sms toggle; add a service_alimtalk column when the UI
+    // needs it.
+    if (toggles.sms() && category == NotifyCategory.SERVICE) {
+      chain.add(NotifyChannel.ALIMTALK);
+    }
     if (toggles.sms()) {
       chain.add(NotifyChannel.SMS);
     }

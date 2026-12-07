@@ -8,3 +8,12 @@ spring:
 logging:
   level:
     com.kovil: DEBUG
+
+# Local ElasticMQ (compose). Off by default: in-process listeners run instead.
+kovil:
+  events:
+    sqs:
+      enabled: ${KOVIL_EVENTS_SQS_ENABLED:false}
+      endpoint: ${SQS_ENDPOINT:http://localhost:9324}
+      queues:
+        notify: ${NOTIFY_EVENTS_QUEUE_URL:http://localhost:9324/000000000000/kovil-dev-notify-events}

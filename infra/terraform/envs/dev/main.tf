@@ -13,6 +13,13 @@ module "media" {
   name   = "media"
 }
 
+module "notify_events" {
+  source            = "../../modules/sqs-queue"
+  env               = "dev"
+  name              = "notify-events"
+  max_receive_count = 6
+}
+
 module "events" {
   source = "../../modules/sqs-queue"
   env    = "dev"

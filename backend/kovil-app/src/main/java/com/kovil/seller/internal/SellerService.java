@@ -21,8 +21,11 @@ import com.kovil.shared.web.CursorCodec;
 import com.kovil.shared.web.CursorPage;
 import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
@@ -226,7 +229,17 @@ public class SellerService implements SellerApi {
         crypto.open(p.identity().representative()),
         sales,
         mask(regNo),
-        crypto.open(p.identity().contact()));
+        crypto.open(p.identity().contact()),
+        address(p.identity()));
+  }
+
+  private String address(SealedIdentity identity) {
+    String road = crypto.open(identity.road());
+    String detail = crypto.open(identity.detail());
+    return Stream.of(road, detail)
+        .filter(Objects::nonNull)
+        .filter(v -> !v.isBlank())
+        .collect(Collectors.joining(" "));
   }
 
   private ProfileView profileView(ProfileRow p) {

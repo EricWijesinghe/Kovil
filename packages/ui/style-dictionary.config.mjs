@@ -1,5 +1,7 @@
-// Builds dist/tokens.css (CSS custom properties for web) and dist/tokens.js (RN theme object) from tokens.json.
+// Builds dist/tokens.css (web CSS vars), dist/tokens.js and dist/tokens.d.ts (RN theme) from tokens.json (ADR-030).
+// packages/ui/src/tokens.ts re-exports dist, so no hand-mirrored copy exists; scripts/check-tokens.mjs gates drift.
 import StyleDictionary from "style-dictionary";
+import { themeDts, themeJs } from "./scripts/rn-theme.mjs";
 
 const sd = new StyleDictionary({
   source: ["tokens.json"],
@@ -12,7 +14,10 @@ const sd = new StyleDictionary({
     rn: {
       transformGroup: "js",
       buildPath: "dist/",
-      files: [{ destination: "tokens.js", format: "javascript/es6" }],
+      files: [
+        { destination: "tokens.js", format: ({ dictionary }) => themeJs(dictionary) },
+        { destination: "tokens.d.ts", format: ({ dictionary }) => themeDts(dictionary) },
+      ],
     },
   },
 });

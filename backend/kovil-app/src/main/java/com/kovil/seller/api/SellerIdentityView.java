@@ -1,5 +1,13 @@
 package com.kovil.seller.api;
 
-/** Public seller identity block. businessNo is masked to its last four digits. */
+/**
+ * Public seller identity block (E-Commerce Act art. 13/20). businessNo is masked like other reg
+ * numbers; address is the road address plus detail, empty when not on file.
+ */
 public record SellerIdentityView(
-    String name, String representative, String mailOrderNo, String businessNo, String contact) {}
+    String name,
+    String representative,
+    String mailOrderNo,
+    String businessNo,
+    String contact,
+    String address) {}

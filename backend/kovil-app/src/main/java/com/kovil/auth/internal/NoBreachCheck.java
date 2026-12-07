@@ -1,12 +1,11 @@
 package com.kovil.auth.internal;
 
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
-/**
- * shortcut: HIBP is not called, so no password is rejected as breached. Wire the k-anon client
- * (T01-01) before launch.
- */
+/** Local profile only: HIBP is not called. Other profiles use HibpBreachedPasswordChecker. */
 @Component
+@Profile("local")
 class NoBreachCheck implements BreachedPasswordChecker {
 
   @Override

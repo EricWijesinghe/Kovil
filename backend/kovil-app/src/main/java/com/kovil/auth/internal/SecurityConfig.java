@@ -38,6 +38,7 @@ class SecurityConfig {
     "/v1/auth/otp/verify",
     "/v1/auth/refresh",
     "/v1/auth/passkeys/assertion",
+    "/v1/auth/passkeys/assertion/options",
     "/v1/admin/auth/challenge",
     "/v1/admin/auth/passkey",
     "/v1/admin/auth/totp"
@@ -52,6 +53,7 @@ class SecurityConfig {
     "/v1/products",
     "/v1/products/*",
     "/v1/ads/serve",
+    "/v1/ads/frames/*",
     "/v1/content/*",
     "/v1/content/*/*",
     "/v1/products/*/reviews",

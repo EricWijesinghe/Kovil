@@ -9,7 +9,8 @@
   "scripts": {
     "lint": "eslint .",
     "build": "node style-dictionary.config.mjs",
-    "test": "node --test test/tokens.test.mjs && vitest run"
+    "check:tokens": "node scripts/check-tokens.mjs",
+    "test": "node --test \"test/*.test.mjs\" && vitest run"
   },
   "dependencies": {
     "@expo/vector-icons": "15.1.1",

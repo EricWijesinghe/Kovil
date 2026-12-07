@@ -21,9 +21,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 /**
- * Staff login: challenge, then TOTP. Passkey is a stub (T01-06). Challenges live in memory for 5
- * min and allow 5 TOTP attempts each. shortcut: challenges are per instance; move them to Postgres
- * or Redis before running more than one replica.
+ * Staff login: challenge, then passkey (preferred) or TOTP. Challenges live in memory for 5 min and
+ * allow 5 attempts each. shortcut: challenges are per instance; move them to Postgres or Redis
+ * before running more than one replica.
  */
 @Service
 public class StaffLoginService {
@@ -32,7 +32,7 @@ public class StaffLoginService {
   static final Duration CHALLENGE_TTL = Duration.ofMinutes(5);
   private static final long MAX_CHALLENGES = 10_000L;
 
-  private record Challenge(Long userId, AtomicInteger attempts) {}
+  private record Challenge(Long userId, AtomicInteger attempts, byte[] passkeyChallenge) {}
 
   private final UserAccounts accounts;
   private final IdentityRepository identities;
@@ -42,6 +42,7 @@ public class StaffLoginService {
   private final SessionService sessions;
   private final LoginEvents events;
   private final Clock clock;
+  private final PasskeyService passkeys;
   private final Cache<String, Challenge> challenges =
       Caffeine.newBuilder().maximumSize(MAX_CHALLENGES).expireAfterWrite(CHALLENGE_TTL).build();
 
@@ -53,7 +54,8 @@ public class StaffLoginService {
       RateLimiter limiter,
       SessionService sessions,
       LoginEvents events,
-      Clock clock) {
+      Clock clock,
+      PasskeyService passkeys) {
     this.accounts = accounts;
     this.identities = identities;
     this.cipher = cipher;
@@ -62,6 +64,7 @@ public class StaffLoginService {
     this.sessions = sessions;
     this.events = events;
     this.clock = clock;
+    this.passkeys = passkeys;
   }
 
   /** Same shape for every email, so the response does not reveal whether staff access exists. */
@@ -70,8 +73,30 @@ public class StaffLoginService {
     turnstile.verify(turnstileToken, info.ip());
     Long userId = staffWithTotp(UserAccounts.normalizeEmail(email)).orElse(null);
     String challengeId = Ids.newUuidV7().toString();
-    challenges.put(challengeId, new Challenge(userId, new AtomicInteger()));
-    return new AuthDtos.LoginChallenge(challengeId, null, true);
+    byte[] passkeyChallenge = PasskeyCeremony.newChallenge();
+    challenges.put(challengeId, new Challenge(userId, new AtomicInteger(), passkeyChallenge));
+    Object passkey = passkeys.enabled() ? passkeys.requestOptions(passkeyChallenge) : null;
+    return new AuthDtos.LoginChallenge(challengeId, passkey, true);
+  }
+
+  public AuthDtos.Session completePasskey(
+      String challengeId, AuthDtos.WebAuthnCredential credential, ClientInfo info) {
+    Challenge challenge = challenges.getIfPresent(challengeId);
+    if (challenge == null) {
+      throw invalid();
+    }
+    if (challenge.attempts().incrementAndGet() > MAX_CHALLENGE_ATTEMPTS) {
+      throw new ApiException(
+          HttpStatus.TOO_MANY_REQUESTS, ErrorCode.OTP_LOCKED, "Too many attempts");
+    }
+    long userId = passkeys.authenticate(challenge.passkeyChallenge(), credential);
+    UserAccount user =
+        accounts
+            .findById(userId)
+            .filter(u -> u.status() == UserStatus.ACTIVE && isStaff(u))
+            .orElseThrow(StaffLoginService::invalid);
+    challenges.invalidate(challengeId);
+    return sessions.start(user, LoginEvents.Method.PASSKEY, info);
   }
 
   public AuthDtos.Session completeTotp(String challengeId, String code, ClientInfo info) {
