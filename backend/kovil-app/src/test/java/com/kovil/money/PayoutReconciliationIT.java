@@ -5,9 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.kovil.money.MoneyFakesConfig.FakeTossPayout;
 import com.kovil.order.api.OrderDtos.ShipmentRequest;
 import com.kovil.settlement.api.SettlementDtos.AccountRequest;
-import com.kovil.settlement.api.SettlementDtos.BatchView;
 import com.kovil.settlement.internal.PayoutAccountService;
-import com.kovil.settlement.internal.PayoutBatchService;
 import com.kovil.settlement.internal.PayoutService;
 import com.kovil.settlement.internal.ReconciliationService;
 import com.kovil.shared.security.Actor;
@@ -26,7 +24,6 @@ class PayoutReconciliationIT extends MoneyFlowSupport {
 
   @Autowired private ShipmentApi shipments;
   @Autowired private PayoutAccountService payoutAccounts;
-  @Autowired private PayoutBatchService payoutBatches;
   @Autowired private PayoutService payouts;
   @Autowired private ReconciliationService reconciliation;
   @Autowired private FakeTossPayout tossPayout;
@@ -35,6 +32,7 @@ class PayoutReconciliationIT extends MoneyFlowSupport {
   void confirmedPurchaseReleasesPayableAndPayoutReachesTossWithNoBreaks() {
     long buyer = newUser();
     long seller = newUser();
+    UUID sellerPublic = approvedSeller(seller);
     long proposer = newUser();
     long approver = newUser();
     Sku sku = liveSku(seller, 50_000, 3);
@@ -65,9 +63,10 @@ class PayoutReconciliationIT extends MoneyFlowSupport {
             "UPDATE seller_payout_account SET set_at = now() - interval '2 days' WHERE user_id = :s")
         .param("s", seller)
         .update();
-    BatchView batch = payoutBatches.propose(new Actor(proposer, EnumSet.of(Role.ADMIN)));
-    assertThat(batch.proposed()).isPositive();
-    UUID payout = payoutOf(seller);
+    // Single-seller proposal: the batch sweep takes the first 100 approved sellers by id, and the
+    // shared test DB holds more than that, so this seller would not reliably be in a batch.
+    UUID payout =
+        payouts.propose(new Actor(proposer, EnumSet.of(Role.ADMIN)), sellerPublic, payable).id();
 
     payouts.approve(new Actor(approver, EnumSet.of(Role.ADMIN)), payout, null);
 

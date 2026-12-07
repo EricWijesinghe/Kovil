@@ -216,6 +216,20 @@ abstract class MoneyFlowSupport extends PostgresIntegrationTest {
         .single();
   }
 
+  /** Seller profile in APPROVED state (the seller onboarding path is out of scope here). */
+  protected UUID approvedSeller(long userId) {
+    return jdbc.sql(
+            """
+            INSERT INTO seller_profiles (user_id, public_id, shop_name, status)
+            VALUES (:u, :pub, :shop, 'APPROVED') RETURNING public_id
+            """)
+        .param("u", userId)
+        .param("pub", UUID.randomUUID())
+        .param("shop", "it-shop-" + userId)
+        .query(UUID.class)
+        .single();
+  }
+
   protected long pointsBalance(long userId) {
     return jdbc.sql("SELECT COALESCE((SELECT balance FROM points_account WHERE user_id = :u), 0)")
         .param("u", userId)
