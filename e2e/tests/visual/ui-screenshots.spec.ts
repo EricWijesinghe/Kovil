@@ -47,20 +47,13 @@ async function shoot(page: Page, name: string): Promise<void> {
   await page.screenshot({ path: `${OUT_DIR}${name}.png`, fullPage: true });
 }
 
-// The cookie bar is fixed to the viewport; it must never sit over a page heading.
-async function expectConsentClearOfHeadings(page: Page): Promise<void> {
+// The cookie bar lives in flow above <main>; it must never overlay page content.
+async function expectConsentAboveContent(page: Page): Promise<void> {
   const consent = await page.locator(".k-consent").boundingBox();
   if (!consent) return;
-  for (const heading of await page.locator("main h1, main h2").all()) {
-    const box = await heading.boundingBox();
-    if (!box) continue;
-    const overlaps =
-      box.x < consent.x + consent.width &&
-      box.x + box.width > consent.x &&
-      box.y < consent.y + consent.height &&
-      box.y + box.height > consent.y;
-    expect(overlaps, `consent bar overlaps heading "${await heading.innerText()}"`).toBe(false);
-  }
+  const main = await page.locator("main").boundingBox();
+  expect(main, "main landmark").not.toBeNull();
+  expect(consent.y + consent.height, "consent bar bottom must not pass into main").toBeLessThanOrEqual(main!.y + 1);
 }
 
 async function expectNoBlockingA11y(page: Page): Promise<void> {
@@ -94,7 +87,7 @@ for (const viewport of Object.keys(VIEWPORTS) as (keyof typeof VIEWPORTS)[]) {
               await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
             }
             await shoot(page, `web-${locale.code}-${viewport}${path.replace(/\//g, "-") || "-home"}`);
-            await expectConsentClearOfHeadings(page);
+            await expectConsentAboveContent(page);
             await expectNoBlockingA11y(page);
           } finally {
             await context.close();
