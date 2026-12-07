@@ -95,7 +95,7 @@ jobs:
         name: Fail on OpenAPI schema drift (openapi-typescript)
         run: pnpm --filter @kovil/api gen && git diff --exit-code -- packages/api/src/schema.ts
       - if: steps.lock.outputs.present == 'true'
-        name: Customer web bundle must not carry seller route code
+        name: Customer web home-route JS budget
         run: pnpm --filter @kovil/customer build && pnpm --filter @kovil/customer check:bundle
       - if: steps.lock.outputs.present == 'true'
         run: pnpm turbo run lint typecheck test --continue

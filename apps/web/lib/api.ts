@@ -1,5 +1,5 @@
 // Contract: packages/api/openapi.yaml v0.2.0 (ProductDetail, ProductSummary, Category, paths under /v1/products and /v1/categories).
-import { shardOf } from "./seo";
+import { isProduction, shardOf } from "./seo";
 
 export const REVALIDATE_SECONDS = 300;
 
@@ -55,7 +55,25 @@ export const apiBase = (): string => {
 
 export const isApiConfigured = (): boolean => Boolean(process.env.NEXT_PUBLIC_API_BASE_URL);
 
+let warnedUnconfigured = false;
+
+/**
+ * Without an API base the pages render their empty states (no fetch, null data) so `next build`
+ * succeeds and ISR pages generate none. Production runtime still fails closed; build phase does not.
+ */
+function unconfiguredApi(): null {
+  if (isProduction() && process.env.NEXT_PHASE !== "phase-production-build") {
+    throw new Error("NEXT_PUBLIC_API_BASE_URL is not set");
+  }
+  if (!warnedUnconfigured) {
+    warnedUnconfigured = true;
+    console.warn("NEXT_PUBLIC_API_BASE_URL is not set; API-backed content renders empty");
+  }
+  return null;
+}
+
 export async function getJson<T>(path: string): Promise<T | null> {
+  if (!isApiConfigured()) return unconfiguredApi();
   const res = await fetch(`${apiBase()}${path}`, { next: { revalidate: REVALIDATE_SECONDS } });
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`GET ${path} failed: HTTP ${res.status}`);

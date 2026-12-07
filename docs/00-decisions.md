@@ -145,10 +145,12 @@ pnpm workspaces + Turborepo remote cache (Vercel-hosted cache is a third-party s
 **Context.** Brief: PASS/carrier verification fails for prepaid passport-registered SIMs; name mismatch rules; Hangul-only fields reported. Brief: passport verify in Naver Map is UNVERIFIED.
 **Decision.** Tiers per at-a-glance row 17. Name fields: `family_name`, `given_name` as Latin + optional Hangul; no length cap below 100 chars (Assumption: anecdotal 6-char cap issue); names stored as entered, matched by normalized comparison only for payout KYC. Addresses via juso for KR, free-text + country for foreigners outside KR.
 **Consequences.** L2 eKYC vendor choice = separate ADR at E-epic; blocked on owner (contract = paid).
+**Rev (2026-12-08, customer web).** Customer Expo web uses `output: "static"` (one HTML per route, route-split chunks). Hosting is unchanged: static files. Seller routes stay lazy-loaded shells (`src/seller/lazyScreen.tsx`); the bundle gate asserts no seller literal is in the script tags of any non-seller page. SSR-unsafe browser APIs (document, Toss SDK) run only in effects or handlers.
 
 ### ADR-012 · RBAC and role hierarchy
 **Decision.** Role hierarchy `DEVELOPER > ADMIN > STAFF > SELLER > CUSTOMER` (prior art). Multi-role: `SELLER` is a grant on a `CUSTOMER` user. STAFF/ADMIN/DEVELOPER are separate accounts (email-domain not enforced). Permission table: `role_permission(role, permission)`; examples: `product:review` (STAFF), `payout:approve` (ADMIN ≤ ₩5M, Assumption threshold), `setting:critical:write` (DEVELOPER only), `role:grant:admin` (DEVELOPER only), `audit:read` (ADMIN read, DEVELOPER full).
 **Rules.** Nobody edits own role. ADMIN cannot grant ADMIN/DEVELOPER. Every privileged write → `audit_log` (actor, action, target, before, after, ip, ua, requestId). Deny-by-default in Spring Security.
+**Rev (2026-12-08, seller UI in web bundle).** Seller UI may ship in the shared customer web chunk; server-side authz is the boundary (seller APIs answer 403 to non-sellers). Code-splitting is tracked as a perf issue, and the home-route JS budget (`apps/customer/scripts/check-web-bundle-budget.mjs`) guards the cost.
 
 ### ADR-019 · Critical changes and solo founder
 **Context.** Owner is solo; four-eyes impossible with one human. Prior rule: ADMIN cannot change critical settings.
