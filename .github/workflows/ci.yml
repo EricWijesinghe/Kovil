@@ -27,7 +27,8 @@ jobs:
       pull-requests: read
     outputs:
       backend: ${{ github.event_name != 'push' && github.event_name != 'pull_request' || steps.filter.outputs.backend }}
-      js: ${{ github.event_name != 'push' && github.event_name != 'pull_request' || steps.filter.outputs.js }}
+      # Push to main always runs js: a docs-only tip must not skip the tokens job for earlier UI commits in the range.
+      js: ${{ github.event_name != 'pull_request' || steps.filter.outputs.js }}
       infra: ${{ github.event_name != 'push' && github.event_name != 'pull_request' || steps.filter.outputs.infra }}
       api: ${{ github.event_name != 'push' && github.event_name != 'pull_request' || steps.filter.outputs.api }}
     steps:
