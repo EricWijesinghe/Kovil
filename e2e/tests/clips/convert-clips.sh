@@ -6,7 +6,8 @@ set -euo pipefail
 readonly MP4_MAX_BYTES=$((8 * 1024 * 1024))
 readonly GIF_MAX_BYTES=$((5 * 1024 * 1024))
 # GIF ladder: first rung is the target (20 fps, 640 px); later rungs shrink only if the first exceeds the budget.
-readonly GIF_LADDER=("20 640" "12 480" "10 360")
+# The drifting aurora adds colour noise that defeats palette compression, so the lower rungs go further down.
+readonly GIF_LADDER=("20 640" "12 480" "10 360" "8 320" "6 240")
 
 in_dir=$1
 out_dir=$2
