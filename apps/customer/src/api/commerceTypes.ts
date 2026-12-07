@@ -109,6 +109,7 @@ export interface NotificationPreferences {
   serviceChannels: NotifyChannels;
   marketingChannels: NotifyChannels;
   marketingConsented: boolean;
+  quietHours: { start: string; end: string; appliesTo: "MARKETING" };
 }
 
 export interface Consent {

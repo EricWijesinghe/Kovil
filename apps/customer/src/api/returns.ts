@@ -29,7 +29,7 @@ export interface ReturnRequestCreate {
   reasonCode: ReturnReason;
   qty: number;
   /** Variant public id; EXCHANGE only. */
-  exchangeSkuId?: string;
+  exchangeSkuId?: string | undefined;
 }
 
 export interface ShipmentView {

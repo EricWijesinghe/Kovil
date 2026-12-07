@@ -12,7 +12,6 @@ const config: ExpoConfig = {
   orientation: "portrait",
   userInterfaceStyle: "dark",
   backgroundColor: "#07061A",
-  newArchEnabled: true,
   icon: "./assets/icon.png",
   ios: {
     bundleIdentifier: BUNDLE_ID,
