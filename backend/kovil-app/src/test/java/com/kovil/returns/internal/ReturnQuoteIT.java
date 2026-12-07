@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.kovil.loyalty.api.LoyaltyApi;
 import com.kovil.loyalty.api.LoyaltyApi.PointsReversal;
 import com.kovil.returns.api.ReturnQuoteView;
+import com.kovil.returns.api.ReturnQuoteView.SellerSplit;
 import com.kovil.returns.internal.ReturnQuoteService.RequestedLine;
 import com.kovil.testing.PostgresIntegrationTest;
 import java.util.List;
@@ -114,6 +115,32 @@ class ReturnQuoteIT extends PostgresIntegrationTest {
     // Act and assert
     org.assertj.core.api.Assertions.assertThatThrownBy(() -> quotes.quote(buyer, orderId, tooMany))
         .isInstanceOf(com.kovil.shared.web.ApiException.class);
+  }
+
+  @Test
+  void cancelOfOpenOrderSplitsCashAndRecoveryPerSeller() {
+    // Act
+    List<SellerSplit> splits = quotes.cancelSplits(orderId);
+
+    // Assert: cash equals what was captured (90,000); the 10,000 platform coupon is recovered.
+    assertThat(splits).hasSize(2);
+    assertThat(splits.stream().mapToLong(SellerSplit::refundKrw).sum()).isEqualTo(90_000L);
+    assertThat(splits.stream().mapToLong(SellerSplit::recoveryKrw).sum()).isEqualTo(10_000L);
+    assertThat(splits.stream().mapToLong(SellerSplit::sellerRecoveryKrw).sum()).isZero();
+  }
+
+  @Test
+  void cancelAfterPartialReturnRefundsOnlyTheRemainder() {
+    // Arrange: line A already returned and refunded 50,000
+    insertCompletedReturn(UUID.randomUUID(), lineA, 2, sellerOne);
+
+    // Act
+    List<SellerSplit> splits = quotes.cancelSplits(orderId);
+
+    // Assert: 90,000 captured minus 50,000 refunded = 40,000 for line B
+    assertThat(splits).hasSize(1);
+    assertThat(splits.get(0).grossKrw()).isEqualTo(40_000L);
+    assertThat(splits.get(0).refundKrw()).isEqualTo(40_000L);
   }
 
   private static void seedOrder() {

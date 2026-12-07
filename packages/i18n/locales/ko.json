@@ -968,6 +968,7 @@
     "quoteWithdrawn": "이 주문의 나머지 상품에는 쿠폰이 더 이상 적용되지 않습니다.",
     "quotePointsClawback": "이 상품으로 적립된 포인트 회수",
     "quotePointsRestore": "이 상품에 사용한 포인트 복원",
+    "quoteAdjusted": "쿠폰 혜택 조정",
     "quoteRefund": "환불 예정 금액",
     "windowClosed": "반품은 배송 완료 후 7일 이내에만 접수됩니다. 이 주문은 기간이 지났습니다.",
     "line": "상품",

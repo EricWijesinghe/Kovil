@@ -43,6 +43,7 @@ final class RefundCalculator {
       long recoveryKrw,
       long sellerRecoveryKrw,
       long platformRecoveryKrw,
+      long absorbedKrw,
       List<CouponStep> coupons) {}
 
   /**
@@ -59,19 +60,29 @@ final class RefundCalculator {
     long refund = Math.max(0L, cumulativeRefund(coupons, after) - before);
     long recovery = gross - refund;
     long sellerDelta = 0L;
+    long totalDelta = 0L;
     List<CouponStep> steps = new ArrayList<>();
     for (Coupon coupon : coupons) {
       long delta = deduction(coupon, after) - deduction(coupon, prior);
       steps.add(
           new CouponStep(
               coupon.couponId(), coupon.platformFunded(), delta, withdrawn(coupon, after)));
+      totalDelta += delta;
       if (!coupon.platformFunded() && coupon.sellerId() == sellerId) {
         sellerDelta += delta;
       }
     }
     long sellerRecovery = Math.min(recovery, sellerDelta);
+    // Clawback the buyer could not be charged for: KOVIL absorbs it (ADR-MRP-1 rev.1).
+    long absorbed = Math.max(0L, totalDelta - recovery);
     return new Step(
-        gross, refund, recovery, sellerRecovery, recovery - sellerRecovery, List.copyOf(steps));
+        gross,
+        refund,
+        recovery,
+        sellerRecovery,
+        recovery - sellerRecovery,
+        absorbed,
+        List.copyOf(steps));
   }
 
   /** Cumulative cash the buyer keeps back for the given returned set, never below zero. */

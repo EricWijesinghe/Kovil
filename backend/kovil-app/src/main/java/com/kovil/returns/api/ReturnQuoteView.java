@@ -13,6 +13,7 @@ public record ReturnQuoteView(
     long grossKrw,
     List<CouponQuote> coupons,
     long couponRecoveryKrw,
+    long couponBenefitAdjustedKrw,
     PointsQuote points,
     long shippingKrw,
     long refundKrw) {
@@ -20,6 +21,14 @@ public record ReturnQuoteView(
   public record LineQuote(UUID orderLineId, int qty, long unitPriceKrw, long grossKrw) {}
 
   /** funding is PLATFORM or SELLER; withdrawn means the discount no longer applies at all. */
+  /** Seller-level split of a full cancel of the open lines (ADR-MRP-1 rev.1). */
+  public record SellerSplit(
+      UUID sellerOrderId,
+      long grossKrw,
+      long refundKrw,
+      long recoveryKrw,
+      long sellerRecoveryKrw) {}
+
   public record CouponQuote(
       String couponId, String funding, long recoveredKrw, boolean withdrawn) {}
 

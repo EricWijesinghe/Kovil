@@ -149,6 +149,8 @@ class RefundCalculatorTest {
     assertThat(firstStep.refundKrw()).isEqualTo(4_500L);
     assertThat(secondStep.refundKrw()).isZero();
     assertThat(secondStep.recoveryKrw()).isEqualTo(1_000L);
+    // The 9,500 clawback exceeds the 1,000 recovered; KOVIL absorbs the 8,500 (ADR-MRP-1 rev.1).
+    assertThat(secondStep.absorbedKrw()).isEqualTo(8_500L);
   }
 
   @Test
@@ -167,5 +169,19 @@ class RefundCalculatorTest {
 
     // Assert: refunds add up to the 90,000 captured, nothing more.
     assertThat(one.refundKrw() + two.refundKrw() + three.refundKrw()).isEqualTo(90_000L);
+  }
+
+  @Test
+  void absorbedIsZeroWhenRecoveryCoversTheClawback() {
+    // Arrange: 100% platform coupon, 10,000 on a 60,000 return; the buyer keeps all 60,000.
+    Coupon full = new Coupon("c", true, 0L, 0L, 100_000L, 100_000L);
+
+    // Act
+    Step step =
+        RefundCalculator.step(
+            List.of(full), List.of(), List.of(new Returned(SELLER_1, 60_000L)), SELLER_1);
+
+    // Assert: clawback 60,000 equals the recovery, so nothing is absorbed.
+    assertThat(step.absorbedKrw()).isZero();
   }
 }

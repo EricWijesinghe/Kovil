@@ -106,6 +106,7 @@ export default function NewReturnScreen() {
           <Txt variant="caption" dim>{t("returns.quoteTitle")}</Txt>
           <Txt>{t("returns.quoteGross")} · {formatKrw(quote.grossKrw)}</Txt>
           {quote.couponRecoveryKrw > 0 ? <Txt>{t("returns.quoteRecovery")} · -{formatKrw(quote.couponRecoveryKrw)}</Txt> : null}
+          {quote.couponBenefitAdjustedKrw > 0 ? <Txt variant="caption" dim>{t("returns.quoteAdjusted")}</Txt> : null}
           {quote.coupons.some((c) => c.withdrawn) ? <Txt variant="caption" dim>{t("returns.quoteWithdrawn")}</Txt> : null}
           {quote.points.earnClawbackKrw > 0 ? <Txt>{t("returns.quotePointsClawback")} · {formatKrw(quote.points.earnClawbackKrw)}</Txt> : null}
           {quote.points.spendRestoreKrw > 0 ? <Txt>{t("returns.quotePointsRestore")} · {formatKrw(quote.points.spendRestoreKrw)}</Txt> : null}

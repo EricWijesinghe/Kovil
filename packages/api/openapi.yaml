@@ -8492,6 +8492,7 @@ components:
       - grossKrw
       - coupons
       - couponRecoveryKrw
+      - couponBenefitAdjustedKrw
       - points
       - shippingKrw
       - refundKrw
@@ -8515,6 +8516,10 @@ components:
           type: integer
           format: int64
           description: Coupon discount the buyer no longer keeps for these lines (ADR-MRP-1 rev.1)
+        couponBenefitAdjustedKrw:
+          type: integer
+          format: int64
+          description: Clawback the buyer cannot be charged for, absorbed by KOVIL (ADR-MRP-1 rev.1)
         points:
           $ref: '#/components/schemas/ReturnQuotePoints'
         shippingKrw:

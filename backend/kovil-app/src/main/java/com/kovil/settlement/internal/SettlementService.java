@@ -3,7 +3,6 @@ package com.kovil.settlement.internal;
 import static com.kovil.settlement.internal.LedgerJournals.paymentConfirmed;
 
 import com.kovil.settlement.internal.SettlementRepository.SellerOrderLine;
-import com.kovil.settlement.internal.SettlementRepository.SettlementRow;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -97,14 +96,13 @@ public class SettlementService {
   }
 
   /**
-   * An order cancel refunds whatever the buyer still has captured, so every open line gives back
-   * its unrefunded gross. Keyed by the seller order id, which no return refund shares. A failure
-   * here propagates and rolls the cancel back, so the ledger and the refund never disagree.
+   * Cancel of one open seller line. Cash, coupon recovery and seller share come from the returns
+   * module, which runs the same refund math as a partial return (ADR-MRP-1 rev.1). A failure
+   * propagates and rolls the cancel back, so the ledger and the refund never disagree.
    */
-  public void onOrderCancelled(UUID orderId) {
-    for (SettlementRow line : repository.openLines(orderId)) {
-      posting.reverse(line.sellerOrderId(), line.sellerOrderId(), line.remainingGrossKrw());
-    }
+  public void onSellerOrderCancelled(
+      UUID sellerOrderId, long grossKrw, long recoveryKrw, long sellerRecoveryKrw) {
+    posting.reverse(sellerOrderId, sellerOrderId, grossKrw, recoveryKrw, sellerRecoveryKrw);
   }
 
   /** Price-protection credit: platform marketing expense against the points liability. */

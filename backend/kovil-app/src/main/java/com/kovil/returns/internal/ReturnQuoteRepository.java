@@ -17,10 +17,19 @@ class ReturnQuoteRepository {
     this.jdbc = jdbc;
   }
 
-  record OrderLine(UUID id, long sellerId, long unitPriceKrw, int qty) {}
+  record OrderLine(UUID id, UUID sellerOrderId, long sellerId, long unitPriceKrw, int qty) {}
 
   record CommittedCoupon(
       String couponId, String funding, long sellerId, long minSpendKrw, long discountKrw) {}
+
+  /** True once payment was captured (orders.paid_at is set on PAID). */
+  boolean paid(UUID orderId) {
+    return jdbc.sql(
+            "SELECT EXISTS (SELECT 1 FROM orders WHERE id = :order AND paid_at IS NOT NULL)")
+        .param("order", orderId)
+        .query(Boolean.class)
+        .single();
+  }
 
   boolean ownsOrder(long buyerId, UUID orderId) {
     return jdbc.sql("SELECT EXISTS (SELECT 1 FROM orders WHERE id = :order AND buyer_id = :buyer)")
@@ -33,7 +42,7 @@ class ReturnQuoteRepository {
   List<OrderLine> orderLines(UUID orderId) {
     return jdbc.sql(
             """
-            SELECT ol.id, so.seller_id, ol.unit_price_krw, ol.qty
+            SELECT ol.id, ol.seller_order_id, so.seller_id, ol.unit_price_krw, ol.qty
             FROM order_lines ol JOIN seller_orders so ON so.id = ol.seller_order_id
             WHERE ol.order_id = :order
             ORDER BY ol.id
@@ -43,6 +52,7 @@ class ReturnQuoteRepository {
             (rs, n) ->
                 new OrderLine(
                     rs.getObject("id", UUID.class),
+                    rs.getObject("seller_order_id", UUID.class),
                     rs.getLong("seller_id"),
                     rs.getLong("unit_price_krw"),
                     rs.getInt("qty")))

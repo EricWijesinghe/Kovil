@@ -6,6 +6,7 @@ import com.kovil.returns.api.ReturnQuoteView;
 import com.kovil.returns.api.ReturnQuoteView.CouponQuote;
 import com.kovil.returns.api.ReturnQuoteView.LineQuote;
 import com.kovil.returns.api.ReturnQuoteView.PointsQuote;
+import com.kovil.returns.api.ReturnQuoteView.SellerSplit;
 import com.kovil.returns.internal.RefundCalculator.Coupon;
 import com.kovil.returns.internal.RefundCalculator.Returned;
 import com.kovil.returns.internal.RefundCalculator.Step;
@@ -15,6 +16,7 @@ import com.kovil.returns.internal.ReturnQuoteRepository.OrderLine;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -66,6 +68,7 @@ public class ReturnQuoteService {
         step.grossKrw(),
         couponQuotes(step),
         step.recoveryKrw(),
+        step.absorbedKrw(),
         new PointsQuote(points.earnClawbackKrw(), points.spendRestoreKrw()),
         0L,
         step.refundKrw());
@@ -97,6 +100,40 @@ public class ReturnQuoteService {
       } catch (IllegalArgumentException ex) {
         throw ReturnErrors.invalid("lines has a malformed id or qty");
       }
+    }
+    return List.copyOf(out);
+  }
+
+  /**
+   * Cancel of every open line, split per seller order with the same step as a partial return. Sums
+   * to captured minus refunded when no clawback is floored.
+   */
+  List<SellerSplit> cancelSplits(UUID orderId) {
+    Facts facts = facts(orderId, null);
+    Map<UUID, List<RequestedLine>> open = new LinkedHashMap<>();
+    Map<UUID, Long> sellerOf = new HashMap<>();
+    for (OrderLine line : facts.lines()) {
+      int left = line.qty() - facts.done().getOrDefault(line.id(), 0);
+      if (left > 0) {
+        open.computeIfAbsent(line.sellerOrderId(), k -> new ArrayList<>())
+            .add(new RequestedLine(line.id(), left));
+        sellerOf.put(line.sellerOrderId(), line.sellerId());
+      }
+    }
+    List<Returned> prior = new ArrayList<>(facts.prior());
+    List<SellerSplit> out = new ArrayList<>();
+    for (Map.Entry<UUID, List<RequestedLine>> group : open.entrySet()) {
+      List<Returned> asked = requestedReturns(facts, group.getValue());
+      Step step =
+          RefundCalculator.step(facts.coupons(), prior, asked, sellerOf.get(group.getKey()));
+      prior.addAll(asked);
+      out.add(
+          new SellerSplit(
+              group.getKey(),
+              step.grossKrw(),
+              step.refundKrw(),
+              step.recoveryKrw(),
+              step.sellerRecoveryKrw()));
     }
     return List.copyOf(out);
   }

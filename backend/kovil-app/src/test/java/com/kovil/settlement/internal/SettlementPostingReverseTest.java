@@ -14,7 +14,6 @@ import com.kovil.settlement.internal.SettlementRepository.SettlementRow;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -104,28 +103,5 @@ class SettlementPostingReverseTest {
         assertThat(SettlementPosting.cumulativeFeeShare(split, gross)).isEqualTo(fee);
       }
     }
-  }
-
-  @Test
-  void cancelReversesEveryOpenLineByItsUnrefundedGross() {
-    UUID other = UUID.randomUUID();
-    UUID orderId = UUID.randomUUID();
-    SettlementRepository repo = mock(SettlementRepository.class);
-    SettlementPosting posting = mock(SettlementPosting.class);
-    SettlementRow partlyReturned =
-        new SettlementRow(sellerOrderId, SELLER, "RELEASED", SPLIT, 360L, 40L);
-    SettlementRow untouched = new SettlementRow(other, SELLER, "PENDING", SPLIT, 0L, 0L);
-    when(repo.openLines(orderId)).thenReturn(List.of(partlyReturned, untouched));
-
-    new SettlementService(
-            repo,
-            mock(FeePolicyRepository.class),
-            poster,
-            posting,
-            Clock.fixed(Instant.parse("2026-12-08T00:00:00Z"), ZoneOffset.UTC))
-        .onOrderCancelled(orderId);
-
-    verify(posting).reverse(sellerOrderId, sellerOrderId, 600L);
-    verify(posting).reverse(other, other, 1000L);
   }
 }

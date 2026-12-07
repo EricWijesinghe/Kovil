@@ -5076,6 +5076,11 @@ export interface components {
              * @description Coupon discount the buyer no longer keeps for these lines (ADR-MRP-1 rev.1)
              */
             couponRecoveryKrw: number;
+            /**
+             * Format: int64
+             * @description Clawback the buyer cannot be charged for, absorbed by KOVIL (ADR-MRP-1 rev.1)
+             */
+            couponBenefitAdjustedKrw: number;
             points: components["schemas"]["ReturnQuotePoints"];
             /**
              * Format: int64

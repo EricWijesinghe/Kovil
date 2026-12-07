@@ -82,18 +82,6 @@ class SettlementRepository {
         .update();
   }
 
-  /** Lines of one order that are not yet fully reversed; read before reversing them. */
-  List<SettlementRow> openLines(UUID orderId) {
-    return jdbc.sql(
-            "SELECT "
-                + ROW_COLUMNS
-                + " FROM seller_settlement WHERE order_id = :o AND status <> 'REVERSED'"
-                + " ORDER BY seller_order_id")
-        .param("o", orderId)
-        .query(SettlementRepository::mapRow)
-        .list();
-  }
-
   Optional<SettlementRow> lockRow(UUID sellerOrderId) {
     return jdbc.sql(
             "SELECT "

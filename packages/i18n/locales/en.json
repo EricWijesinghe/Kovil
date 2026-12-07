@@ -968,6 +968,7 @@
     "quoteWithdrawn": "The coupon no longer applies to the rest of this order.",
     "quotePointsClawback": "Points earned on these items reclaimed",
     "quotePointsRestore": "Points used on these items restored",
+    "quoteAdjusted": "Coupon benefit adjusted",
     "quoteRefund": "Refund to you",
     "windowClosed": "Returns are accepted within 7 days of delivery. This order is outside that window.",
     "line": "Item",

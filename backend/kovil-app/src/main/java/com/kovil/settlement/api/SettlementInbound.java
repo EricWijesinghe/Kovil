@@ -21,6 +21,12 @@ public final class SettlementInbound {
    * keeps (ADR-MRP-1 rev.1), sellerRecoveryKrw the seller-funded part of it. Cash back = amount -
    * recovery.
    */
+  /**
+   * An open seller line cancelled with the order: gross reversed, recovery kept (ADR-MRP-1 rev.1).
+   */
+  public record SellerOrderCancelled(
+      UUID sellerOrderId, long grossKrw, long recoveryKrw, long sellerRecoveryKrw) {}
+
   public record SellerOrderRefunded(
       UUID refundId, UUID sellerOrderId, long amountKrw, long recoveryKrw, long sellerRecoveryKrw) {
 
