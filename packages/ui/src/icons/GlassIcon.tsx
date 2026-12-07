@@ -67,7 +67,7 @@ export function GlassIcon({ name, tier = "frosted", size = 56, tint = color.trus
     onPress();
   };
 
-  const glyph = tier === "tile" ? "#FFFFFF" : tint;
+  const glyph = tier === "tile" ? color.solidGlass : tint;
   const body = (
     <Animated.View style={[styles.fill, { width: size, height: size, borderRadius: radius }, squashStyle]}>
       {tier === "frosted" ? (
