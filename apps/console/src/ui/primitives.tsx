@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from "react";
 
-type Tone = "neutral" | "success" | "danger" | "saffron" | "teal";
+type Tone = "neutral" | "success" | "danger" | "saffron" | "teal" | "trust" | "urgency";
 
 const TONE: Record<Tone, string> = {
   neutral: "bg-white/15 text-white",
@@ -8,6 +8,8 @@ const TONE: Record<Tone, string> = {
   danger: "bg-danger/20 text-danger",
   saffron: "bg-saffron/20 text-saffron",
   teal: "bg-teal/20 text-teal",
+  trust: "bg-trust/20 text-trust-text",
+  urgency: "bg-urgency/20 text-urgency-text",
 };
 
 export function Panel({ children, strong, className = "" }: { children: ReactNode; strong?: boolean; className?: string }) {
@@ -22,10 +24,11 @@ export function Button({
   variant = "primary",
   className = "",
   ...rest
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "danger" | "ghost" }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "danger" | "ghost" | "trust" }) {
   const look = {
     primary: "bg-saffron text-ink",
     danger: "bg-danger text-ink",
+    trust: "bg-trust text-ink",
     ghost: "glass text-white",
   }[variant];
   return (

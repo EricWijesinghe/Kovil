@@ -69,7 +69,7 @@ function PayoutsView() {
                 <Badge label={t(`st.${p.status}`)} />
                 {me && canDecidePayout(p, me.role) ? (
                   <>
-                    <Button disabled={busyId === p.id} onClick={() => void decide(p, "approve")}>{t("o.approve")}</Button>
+                    <Button variant="trust" disabled={busyId === p.id} onClick={() => void decide(p, "approve")}>{t("o.approve")}</Button>
                     <Button variant="danger" disabled={busyId === p.id} onClick={() => void decide(p, "reject")}>{t("o.reject")}</Button>
                   </>
                 ) : null}
