@@ -39,7 +39,7 @@ const config: ExpoConfig = {
     ["expo-splash-screen", { image: "./assets/icon.png", imageWidth: 180, backgroundColor: "#07061A" }],
   ],
   // KOVIL_DEMO_BASE serves the demo export under a Pages sub-path (e.g. /Kovil/app); unset = root.
-  experiments: { typedRoutes: false, baseUrl: process.env.KOVIL_DEMO_BASE || undefined },
+  experiments: { typedRoutes: false, ...(process.env.KOVIL_DEMO_BASE ? { baseUrl: process.env.KOVIL_DEMO_BASE } : {}) },
   extra: { router: {} },
 };
 
