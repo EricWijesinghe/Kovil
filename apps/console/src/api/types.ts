@@ -22,10 +22,18 @@ export interface ReviewItem {
   updatedAt: string;
 }
 
+export interface CategorySuggestion {
+  categoryId: string;
+  categoryName: string;
+  confidence: number;
+  source: "RULES" | "EMBEDDING";
+}
+
 export interface ReviewDetail extends ReviewItem {
   description: string;
   images: string[];
   sourceLocale: Lang;
+  categorySuggestion: CategorySuggestion | null;
 }
 
 export interface SellerItem {

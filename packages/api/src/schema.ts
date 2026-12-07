@@ -2439,6 +2439,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/products/{id}/category": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Staff override of product category while PENDING_REVIEW */
+        put: operations["overrideProductCategory"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/fraud/assessments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Score an order for fraud and queue review if needed */
+        post: operations["assessFraudOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/fraud/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List open fraud review items */
+        get: operations["listFraudReviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/fraud/reviews/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve or block a fraud review item */
+        post: operations["decideFraudReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/ops/brief": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Owner daily operations brief (Seoul day, defaults to yesterday) */
+        get: operations["getOpsBrief"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/assist/listing-drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Draft multilingual listing copy, category and size-chart template, with policy flags */
+        post: operations["draftSellerListing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2747,6 +2849,7 @@ export interface components {
             description: string;
             images: string[];
             sourceLocale: components["schemas"]["Lang"];
+            categorySuggestion?: components["schemas"]["CategorySuggestion"] | null;
         };
         ReviewPage: components["schemas"]["CursorPageInfo"] & {
             items: components["schemas"]["ReviewItem"][];
@@ -3850,6 +3953,93 @@ export interface components {
             /** @description base64url */
             userId: string;
             displayName: string;
+        };
+        CategorySuggestion: {
+            /** Format: uuid */
+            categoryId: string;
+            categoryName: string;
+            confidence: number;
+            /** @enum {string} */
+            source: "RULES" | "EMBEDDING";
+        };
+        FraudAssessRequest: {
+            /** Format: uuid */
+            orderId: string;
+            deviceHash: string;
+            ipHash: string;
+            ipCountry?: string;
+            billingCountry?: string;
+        };
+        FraudAssessment: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            orderId?: string;
+            riskScore?: number;
+            /** @enum {string} */
+            action?: "ALLOW" | "REVIEW" | "BLOCK";
+            signals?: string[];
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        FraudReview: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            assessmentId?: string;
+            /** Format: uuid */
+            orderId?: string;
+            riskScore?: number;
+            /** @enum {string} */
+            action?: "ALLOW" | "REVIEW" | "BLOCK";
+            /** @enum {string} */
+            status?: "OPEN" | "APPROVED" | "BLOCKED";
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            decidedAt?: string | null;
+        };
+        FraudDecision: {
+            /** @enum {string} */
+            decision: "APPROVE" | "BLOCK";
+            note?: string;
+        };
+        OpsBrief: {
+            /** Format: date */
+            day?: string;
+            summary?: string;
+            /** @enum {string} */
+            source?: "RULES" | "BEDROCK";
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        ListingDraftRequest: {
+            productName: string;
+            brand?: string;
+            material?: string;
+            color?: string;
+            size?: string;
+            condition?: string;
+            photoAltTexts: string[];
+        };
+        LocalizedText: {
+            /** @enum {string} */
+            locale: "ko" | "en" | "zh" | "vi";
+            title: string;
+            description: string;
+        };
+        PolicyFlag: {
+            /** @enum {string} */
+            code: "COUNTERFEIT_TERM" | "PROHIBITED_ITEM";
+            term: string;
+        };
+        ListingDraft: {
+            texts: components["schemas"]["LocalizedText"][];
+            categoryCode: string;
+            sizeChartTemplate: string;
+            policyFlags: components["schemas"]["PolicyFlag"][];
+            /** @description false while any policy flag is open */
+            submittable: boolean;
         };
     };
     responses: {
@@ -8366,6 +8556,198 @@ export interface operations {
                 };
             };
             404: components["responses"]["Problem"];
+        };
+    };
+    overrideProductCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    categoryId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Updated review detail */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewDetail"];
+                };
+            };
+            /** @description Product or category not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not PENDING_REVIEW (ILLEGAL_TRANSITION) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid categoryId */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    assessFraudOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FraudAssessRequest"];
+            };
+        };
+        responses: {
+            /** @description Assessment (existing one returned on repeat) */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FraudAssessment"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+        };
+    };
+    listFraudReviews: {
+        parameters: {
+            query?: {
+                status?: "OPEN" | "APPROVED" | "BLOCKED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Review queue, newest first, max 100 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FraudReview"][];
+                };
+            };
+        };
+    };
+    decideFraudReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FraudDecision"];
+            };
+        };
+        responses: {
+            /** @description Decided review */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FraudReview"];
+                };
+            };
+            409: components["responses"]["Problem"];
+        };
+    };
+    getOpsBrief: {
+        parameters: {
+            query?: {
+                day?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Brief for the Seoul day (default yesterday) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpsBrief"];
+                };
+            };
+        };
+    };
+    draftSellerListing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ListingDraftRequest"];
+            };
+        };
+        responses: {
+            /** @description Draft (not persisted) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListingDraft"];
+                };
+            };
+            /** @description VALIDATION_FAILED (RFC 9457) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description AUTH_FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description FEATURE_DISABLED while flag ai.seller_assist is off */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
 }

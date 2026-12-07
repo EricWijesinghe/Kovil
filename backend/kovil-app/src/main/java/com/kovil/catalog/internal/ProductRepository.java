@@ -89,6 +89,13 @@ class ProductRepository {
         .update();
   }
 
+  void setCategory(long id, long categoryId) {
+    jdbc.sql("UPDATE products SET category_id = :cat, updated_at = now() WHERE id = :id")
+        .param("id", id)
+        .param("cat", categoryId)
+        .update();
+  }
+
   void delete(long id) {
     jdbc.sql("DELETE FROM products WHERE id = :id").param("id", id).update();
   }

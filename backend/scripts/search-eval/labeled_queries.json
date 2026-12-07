@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "note": "Substring labels: a result title gets the max grade of every key it contains (case-insensitive). Curate per catalog snapshot.",
+  "queries": [
+    {"lang": "ko", "query": "검정 후드티", "grades": {"후드": 3, "hoodie": 3, "맨투맨": 1, "검정": 1}},
+    {"lang": "ko", "query": "여름 린넨 셔츠", "grades": {"린넨": 3, "linen": 3, "셔츠": 2, "반팔": 1}},
+    {"lang": "ko", "query": "와이드 데님 팬츠", "grades": {"데님": 3, "denim": 3, "와이드": 2, "팬츠": 2}},
+    {"lang": "en", "query": "black hoodie", "grades": {"hoodie": 3, "black": 2, "sweatshirt": 1}},
+    {"lang": "en", "query": "linen summer shirt", "grades": {"linen": 3, "shirt": 2, "summer": 1}},
+    {"lang": "en", "query": "wide denim pants", "grades": {"denim": 3, "wide": 2, "pants": 2, "jeans": 2}},
+    {"lang": "zh", "query": "黑色卫衣", "grades": {"卫衣": 3, "黑": 2, "hoodie": 1}},
+    {"lang": "zh", "query": "亚麻衬衫", "grades": {"亚麻": 3, "衬衫": 3, "linen": 2}},
+    {"lang": "zh", "query": "宽松牛仔裤", "grades": {"牛仔": 3, "宽松": 2, "denim": 2}},
+    {"lang": "vi", "query": "áo hoodie đen", "grades": {"hoodie": 3, "đen": 2, "áo": 1}},
+    {"lang": "vi", "query": "áo sơ mi linen", "grades": {"linen": 3, "sơ mi": 3, "áo": 1}},
+    {"lang": "vi", "query": "quần jeans rộng", "grades": {"jeans": 3, "rộng": 2, "quần": 2}}
+  ]
+}

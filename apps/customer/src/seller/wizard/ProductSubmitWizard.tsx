@@ -8,6 +8,7 @@ import type { Category } from "../../api/types";
 import { useT } from "../../i18n";
 import { useSession } from "../../session/SessionProvider";
 import { BasicsStep, PhotosStep, ShippingStep } from "./ProductStepFields";
+import { ListingAssistPanel, type ListingDraftRequest, type LocalizedText } from "./ListingAssistPanel";
 import { SizeChartStep, VariantsStep } from "./VariantStepFields";
 import {
   emptyProductDraft, nextProductStep, PRODUCT_STEPS, prevProductStep, toProductDraft, validateStep,
@@ -65,7 +66,7 @@ export function ProductSubmitWizard() {
   return (
     <View style={{ gap: space.lg }}>
       <Txt variant="caption" dim>{t("seller.wizard.stepOf", { step: PRODUCT_STEPS.indexOf(step) + 1, total: PRODUCT_STEPS.length })}</Txt>
-      <StepBody step={step} draft={draft} set={set} categories={categories} />
+      <StepBody step={step} draft={draft} set={set} categories={categories} token={token} />
       {errors.map((e) => <Txt key={e} variant="caption" tone={color.danger}>{t(`seller.product.error.${e}`)}</Txt>)}
       {failed ? <Txt variant="caption" tone={color.danger}>{t("seller.product.error.submitFailed")}</Txt> : null}
       <View style={styles.nav}>
@@ -78,15 +79,41 @@ export function ProductSubmitWizard() {
   );
 }
 
-function StepBody({ step, draft, set, categories }: { step: ProductStep; draft: ProductWizardDraft; set: DraftSetter; categories: Category[] }) {
+function StepBody({ step, draft, set, categories, token }: { step: ProductStep; draft: ProductWizardDraft; set: DraftSetter; categories: Category[]; token: string | undefined }) {
   switch (step) {
     case "photos": return <PhotosStep draft={draft} set={set} />;
-    case "basics": return <BasicsStep draft={draft} set={set} categories={categories} />;
+    case "basics": return (
+      <View style={{ gap: space.lg }}>
+        <ListingAssistPanel token={token} request={assistRequest(draft)} onApply={(_, text) => applyAssist(text, set)} />
+        <BasicsStep draft={draft} set={set} categories={categories} />
+      </View>
+    );
     case "variants": return <VariantsStep draft={draft} set={set} />;
     case "sizeChart": return <SizeChartStep draft={draft} set={set} />;
     case "shipping": return <ShippingStep draft={draft} set={set} />;
     case "preview": return <PreviewCard draft={draft} />;
   }
+}
+
+/** Category mapping to catalog ids is not wired yet; only copy is prefilled from the assist draft. */
+function assistRequest(draft: ProductWizardDraft): ListingDraftRequest {
+  const brand = draft.brand || undefined;
+  const color = draft.colors[0];
+  const size = draft.sizes[0];
+  // exactOptionalPropertyTypes: omit absent optionals instead of passing undefined.
+  return {
+    productName: draft.titleKo || draft.titleEn,
+    ...(brand !== undefined && { brand }),
+    ...(color !== undefined && { color }),
+    ...(size !== undefined && { size }),
+    photoAltTexts: [],
+  };
+}
+
+function applyAssist(text: LocalizedText, set: DraftSetter) {
+  if (text.locale === "ko") set("titleKo", text.title);
+  if (text.locale === "en") set("titleEn", text.title);
+  set("description", text.description);
 }
 
 /** Final read-through before submit. Shows what reviewers will see. */

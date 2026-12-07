@@ -149,7 +149,14 @@ public final class CatalogDtos {
       Instant updatedAt,
       String description,
       List<String> images,
-      String sourceLocale) {}
+      String sourceLocale,
+      CategorySuggestion categorySuggestion) {}
+
+  /** Auto-categorization suggestion; confidence in [0,1], source RULES or EMBEDDING. */
+  public record CategorySuggestion(
+      UUID categoryId, String categoryName, double confidence, String source) {}
+
+  public record CategoryOverrideRequest(UUID categoryId) {}
 
   public record ApproveRequest(String version) {}
 

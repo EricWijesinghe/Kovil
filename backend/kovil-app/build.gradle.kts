@@ -21,6 +21,7 @@ dependencies {
     implementation(platform(libs.aws.sdk.bom))
     implementation(libs.aws.sdk.sesv2)
     implementation(libs.aws.sdk.sqs)
+    implementation(libs.aws.sdk.bedrockruntime)
     implementation(libs.openfeature.sdk)
     // OpenFeature marks spotbugs annotations optional; -Werror needs them to resolve.
     compileOnly(libs.spotbugs.annotations)

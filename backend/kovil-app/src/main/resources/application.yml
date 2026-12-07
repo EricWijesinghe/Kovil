@@ -61,3 +61,10 @@ kovil:
     read-timeout: 5s
     max-attempts: 3
     backoff: 200ms
+  ai:
+    # ADR-037: off by default (noop). Monthly token cap per env; 0 blocks all AI calls (fail closed).
+    enabled: ${KOVIL_AI_ENABLED:false}
+    region: ${KOVIL_AI_REGION:ap-northeast-2}
+    chat-model: ${KOVIL_AI_CHAT_MODEL:anthropic.claude-opus-5-5}
+    allow-cross-region: ${KOVIL_AI_ALLOW_CROSS_REGION:false}
+    monthly-token-budget: ${KOVIL_AI_MONTHLY_TOKEN_BUDGET:0}
