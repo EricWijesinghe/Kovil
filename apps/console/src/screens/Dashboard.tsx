@@ -26,7 +26,7 @@ function Dashboard() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {tiles.map((tile) => (
           <Panel key={tile.label} className="flex flex-col gap-4 p-5">
-            <p className="text-sm font-medium text-dim">{tile.label}</p>
+            <p className="min-h-10 text-balance text-sm font-medium text-dim">{tile.label}</p>
             <p className={`text-4xl font-semibold tabular-nums tracking-tight ${tile.valueClass ?? ""}`}>{tile.value.toLocaleString()}</p>
           </Panel>
         ))}
