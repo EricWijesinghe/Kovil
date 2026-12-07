@@ -23,6 +23,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 class OrderPaymentService implements OrderPaymentApi {
 
+  static final String STOCK_CONFLICT_REASON = "STOCK_CONFLICT";
+
   private final OrderRepository repo;
   private final OrderService orders;
   private final InventoryApi inventory;
@@ -70,6 +72,8 @@ class OrderPaymentService implements OrderPaymentApi {
       return false;
     }
     if (!inventory.commit(orderId)) {
+      // Money is captured but the stock is gone: cancel now so the refund runs in this transaction.
+      orders.cancelOrder(order, STOCK_CONFLICT_REASON);
       return false;
     }
     promo.commit(orderId);
