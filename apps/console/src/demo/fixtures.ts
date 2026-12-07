@@ -234,7 +234,7 @@ export const SUPPORT_VIEW: SupportUserView = {
   status: "ACTIVE",
   orders: [{ id: "o-5530", status: "DELIVERED", totalKrw: 48000, placedAt: at(4, "12:10") }],
   tickets: [{ id: "t-903", subject: "Size exchange", status: "OPEN", updatedAt: at(7, "09:40") }],
-  sanctions: [TRUST_SANCTIONS[0]],
+  sanctions: TRUST_SANCTIONS.slice(0, 1),
   consents: [{ purpose: "MARKETING_EMAIL", granted: true, recordedAt: at(1, "00:00") }],
 };
 
