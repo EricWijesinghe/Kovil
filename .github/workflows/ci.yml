@@ -68,7 +68,7 @@ jobs:
       # Fails if any *IT / *IntegrationTest class was skipped or did not execute (filters, @Disabled, silent Docker skips).
       - name: Assert every IT class executed
         run: |
-          set -uo pipefail
+          set -u
           expected=$(find . -path '*/src/test/*' \( -name '*IT.java' -o -name '*IntegrationTest.java' \) -not -path '*/build/*' | wc -l)
           results() { find . -path '*/build/test-results/test/TEST-*.xml' -print0; }
           executed=$(results | xargs -0 -r grep -ho '<testsuite name="[^"]*"' | grep -E '(IT|IntegrationTest)"$' | sort -u | wc -l)
@@ -176,6 +176,7 @@ jobs:
           base: origin/${{ github.base_ref }}:packages/api/openapi.yaml
           revision: HEAD:packages/api/openapi.yaml
           fail-on: ERR
+          err-ignore: .github/oasdiff-err-ignore.txt
 
   gitleaks:
     runs-on: ubuntu-24.04

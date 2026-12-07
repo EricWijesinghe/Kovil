@@ -1,0 +1,2 @@
+# Known-safe breaking findings. Backend @RequestBody already required these bodies; the contract only documents them now.
+POST /v1/admin/trust/(reports/[^ ]+/decision|sanctions) added required request body
