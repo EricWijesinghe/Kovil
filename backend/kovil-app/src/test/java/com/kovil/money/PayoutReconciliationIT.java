@@ -54,6 +54,8 @@ class PayoutReconciliationIT extends MoneyFlowSupport {
 
     shipments.confirmPurchase(buyer, orderId);
     // Seller payable is a credit (negative): the released amount is net of the platform commission.
+    // Release runs in an async module listener, so wait for the credit to post.
+    await("seller payable released", () -> payableBalance(seller) < 0);
     long payable = -payableBalance(seller);
     assertThat(payable).isPositive().isLessThan(50_000L);
 
