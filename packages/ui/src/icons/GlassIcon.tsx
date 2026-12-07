@@ -1,7 +1,7 @@
 import { LinearGradient } from "expo-linear-gradient";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, View, type GestureResponderEvent } from "react-native";
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated";
 import { tap } from "../haptics";
 import { color } from "../tokens";
 import { Icon } from "./Icon";
@@ -23,6 +23,7 @@ export interface GlassIconProps {
 }
 
 const TARGET_MIN = 44;
+const IRIDESCENCE = ["rgba(255,179,230,0.45)", "rgba(179,229,255,0.45)", "rgba(255,242,179,0.45)", "rgba(217,179,255,0.45)"] as const;
 const RIPPLE_MS = 480;
 const SQUASH = { x: 1.08, y: 0.92 };
 
@@ -43,6 +44,7 @@ export function GlassIcon({ name, tier = "frosted", size = 56, tint = color.trus
   const ripple = useSharedValue(1);
   const squash = useSharedValue(1);
   const sheen = useSharedValue(-1);
+  const iri = useSharedValue(0);
   const radius = tier === "tile" ? size * 0.3 : size / 2;
   const box = Math.max(size, TARGET_MIN);
 
@@ -52,6 +54,13 @@ export function GlassIcon({ name, tier = "frosted", size = 56, tint = color.trus
     transform: [{ scale: ripple.value * 1.6 }],
   }));
   const sheenStyle = useAnimatedStyle(() => ({ transform: [{ translateX: sheen.value * size }] }));
+  const iriStyle = useAnimatedStyle(() => ({ transform: [{ translateX: -size * iri.value }] }));
+
+  // Slow iridescence drift for the crystal tier. Held still under reduced motion.
+  useEffect(() => {
+    if (tier !== "jelly" || reduced) return;
+    iri.value = withRepeat(withTiming(1, { duration: 9000, easing: Easing.inOut(Easing.quad) }), -1, true);
+  }, [tier, reduced, iri]);
 
   const press = (e: GestureResponderEvent) => {
     if (!onPress) return;
@@ -88,6 +97,17 @@ export function GlassIcon({ name, tier = "frosted", size = 56, tint = color.trus
       ) : null}
       {tier === "jelly" ? (
         <LinearGradient colors={[withAlpha(tint, 0.7), withAlpha(tint, 0.3)]} style={[StyleSheet.absoluteFill, styles.jelly, { borderRadius: radius }]} />
+      ) : null}
+      {tier === "jelly" ? (
+        <>
+          {reduced ? null : (
+            <Animated.View pointerEvents="none" style={[styles.iri, { width: size * 2, height: size }, iriStyle]}>
+              <LinearGradient colors={IRIDESCENCE} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+            </Animated.View>
+          )}
+          <View pointerEvents="none" style={[styles.chromatic, { borderRadius: radius }]} />
+          <View pointerEvents="none" style={[styles.spec, { width: size * 0.26, height: size * 0.14, borderRadius: size * 0.07 }]} />
+        </>
       ) : null}
       <View style={styles.glyph} pointerEvents="none">
         {tier === "tile" ? <View style={styles.emboss}><Icon name={name} size={size * 0.46} color="rgba(40,30,90,0.35)" /></View> : null}
@@ -131,4 +151,7 @@ const styles = StyleSheet.create({
   emboss: { position: "absolute", top: 1.5, left: 1.5 },
   sheen: { position: "absolute", top: 0, left: 0 },
   ripple: { position: "absolute", borderWidth: 1.5 },
+  iri: { position: "absolute", left: 0, top: 0 },
+  chromatic: { ...StyleSheet.absoluteFillObject, margin: 1, borderWidth: 1.5, borderColor: "rgba(255,179,230,0.75)" },
+  spec: { position: "absolute", top: "14%", left: "20%", backgroundColor: "rgba(255,255,255,0.92)", transform: [{ rotate: "-25deg" }] },
 });
