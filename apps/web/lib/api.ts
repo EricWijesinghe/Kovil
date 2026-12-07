@@ -1,5 +1,6 @@
 // Contract: packages/api/openapi.yaml v0.2.0 (ProductDetail, ProductSummary, Category, paths under /v1/products and /v1/categories).
 import { isProduction, shardOf } from "./seo";
+import { demoCategoryProducts, demoProduct, demoProducts } from "./demo-catalog";
 
 export const REVALIDATE_SECONDS = 300;
 
@@ -80,11 +81,19 @@ export async function getJson<T>(path: string): Promise<T | null> {
   return (await res.json()) as T;
 }
 
-export const getProduct = (id: string): Promise<Product | null> =>
-  getJson<Product>(`/v1/products/${encodeURIComponent(id)}`);
+// Demo catalogue only when no API origin is set and the site is not production (visual QA, previews).
+const useDemoCatalog = (): boolean => !isApiConfigured() && !isProduction();
 
-export const getCategoryProducts = (slug: string): Promise<Page<ProductSummary> | null> =>
-  getJson<Page<ProductSummary>>(`/v1/categories/${encodeURIComponent(slug)}/products?limit=50`);
+export const getProduct = async (id: string): Promise<Product | null> =>
+  useDemoCatalog() ? demoProduct(id) : getJson<Product>(`/v1/products/${encodeURIComponent(id)}`);
+
+export const getCategoryProducts = async (slug: string): Promise<Page<ProductSummary> | null> =>
+  useDemoCatalog()
+    ? { items: demoCategoryProducts(slug), nextCursor: null }
+    : getJson<Page<ProductSummary>>(`/v1/categories/${encodeURIComponent(slug)}/products?limit=50`);
+
+export const getProductList = async (): Promise<Page<ProductSummary> | null> =>
+  useDemoCatalog() ? { items: demoProducts(), nextCursor: null } : getJson<Page<ProductSummary>>("/v1/products?limit=48");
 
 /** Walks every live product page and keeps ids in one sitemap shard; memory stays at ~1/shards of the catalogue. */
 // shortcut: full cursor walk per shard request; swap for an API sitemap feed or count endpoint at millions of SKUs

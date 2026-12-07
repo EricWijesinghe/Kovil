@@ -23,7 +23,8 @@ const LOCALES = [
   { code: "ar", browser: "ar", rtl: true },
 ] as const;
 
-const WEB_PAGES = ["", "/products", "/sell"];
+// Demo catalogue (apps/web/lib/demo-catalog.ts) serves these ids when no API origin is set.
+const WEB_PAGES = ["", "/products", "/products/demo-01", "/sell", "/blog"];
 
 mkdirSync(OUT_DIR, { recursive: true });
 

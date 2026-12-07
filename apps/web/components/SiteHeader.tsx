@@ -14,7 +14,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
         KOVIL
       </Link>
       <nav aria-label="Primary" className="k-nav">
-        {link("/categories/clothing", "w.nav.clothing")}
+        {link("/products", "w.nav.clothing")}
         {link("/sell", "w.nav.sell")}
         {link("/blog", "w.nav.blog")}
         {link("/news", "w.nav.news")}
