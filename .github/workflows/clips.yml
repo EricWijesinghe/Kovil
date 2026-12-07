@@ -38,6 +38,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @kovil/ui build
       - name: Customer demo web export (demo data)
+        # The same export hangs on hosted runners (see e2e visual job); bound it so the run fails fast.
+        timeout-minutes: 15
         env: { EXPO_PUBLIC_DEMO: "1" }
         run: pnpm --filter @kovil/customer exec expo export --platform web --output-dir dist --clear
       - name: Console demo build (demo data)
