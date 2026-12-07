@@ -14,6 +14,7 @@ import com.kovil.payment.api.PaymentGateway;
 import com.kovil.payment.api.PaymentGatewayUnavailableException;
 import com.kovil.payment.api.PaymentRejectedException;
 import com.kovil.payment.internal.PaymentRepository.PendingRefund;
+import com.kovil.shared.crypto.FieldCipher;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -39,13 +40,15 @@ class PaymentRefundSettlerTest {
           gateway,
           new TransactionTemplate(mock(PlatformTransactionManager.class)),
           mock(AuditWriter.class),
+          mock(FieldCipher.class),
           CLOCK);
 
   private void pendingRefund() {
     when(repository.findRefund(REFUND))
         .thenReturn(
             Optional.of(
-                new PendingRefund(REFUND, PAYMENT, 11L, 10_000L, "RETURN", "PENDING", "pk_1")));
+                new PendingRefund(
+                    REFUND, PAYMENT, 11L, 10_000L, "RETURN", "PENDING", "pk_1", null)));
   }
 
   @Test
@@ -54,7 +57,7 @@ class PaymentRefundSettlerTest {
 
     settler.settle(REFUND);
 
-    verify(gateway).cancel("pk_1", "RETURN", 10_000L, REFUND);
+    verify(gateway).cancel("pk_1", "RETURN", 10_000L, REFUND, null);
     verify(repository).markRefundDone(REFUND);
   }
 
@@ -63,7 +66,7 @@ class PaymentRefundSettlerTest {
     pendingRefund();
     doThrow(new PaymentGatewayUnavailableException("down", null))
         .when(gateway)
-        .cancel(anyString(), anyString(), any(long.class), any());
+        .cancel(anyString(), anyString(), any(long.class), any(), any());
 
     settler.settle(REFUND);
 
@@ -76,7 +79,7 @@ class PaymentRefundSettlerTest {
     pendingRefund();
     doThrow(new PaymentRejectedException("ALREADY_CANCELED", "already canceled"))
         .when(gateway)
-        .cancel(anyString(), anyString(), any(long.class), any());
+        .cancel(anyString(), anyString(), any(long.class), any(), any());
     when(repository.failRefund(eq(REFUND), eq(PAYMENT), eq(10_000L))).thenReturn(true);
 
     settler.settle(REFUND);
@@ -90,10 +93,10 @@ class PaymentRefundSettlerTest {
     when(repository.findRefund(REFUND))
         .thenReturn(
             Optional.of(
-                new PendingRefund(REFUND, PAYMENT, 11L, 10_000L, "RETURN", "DONE", "pk_1")));
+                new PendingRefund(REFUND, PAYMENT, 11L, 10_000L, "RETURN", "DONE", "pk_1", null)));
 
     settler.settle(REFUND);
 
-    verify(gateway, never()).cancel(anyString(), anyString(), any(long.class), any());
+    verify(gateway, never()).cancel(anyString(), anyString(), any(long.class), any(), any());
   }
 }

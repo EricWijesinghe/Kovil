@@ -6,6 +6,7 @@ import com.kovil.payment.api.PaymentGateway;
 import com.kovil.payment.api.PaymentGatewayUnavailableException;
 import com.kovil.payment.api.PaymentRejectedException;
 import com.kovil.payment.internal.PaymentRepository.PendingRefund;
+import com.kovil.shared.crypto.FieldCipher;
 import com.kovil.shared.scheduling.HeartbeatJob;
 import com.kovil.shared.security.Role;
 import java.time.Clock;
@@ -42,6 +43,7 @@ class PaymentRefundSettler {
   private final PaymentGateway gateway;
   private final TransactionTemplate tx;
   private final AuditWriter audit;
+  private final FieldCipher cipher;
   private final Clock clock;
 
   PaymentRefundSettler(
@@ -49,11 +51,13 @@ class PaymentRefundSettler {
       PaymentGateway gateway,
       TransactionTemplate tx,
       AuditWriter audit,
+      FieldCipher cipher,
       Clock clock) {
     this.repository = repository;
     this.gateway = gateway;
     this.tx = tx;
     this.audit = audit;
+    this.cipher = cipher;
     this.clock = clock;
   }
 
@@ -78,7 +82,12 @@ class PaymentRefundSettler {
     }
     PendingRefund refund = found.get();
     try {
-      gateway.cancel(refund.tossPaymentKey(), refund.reason(), refund.amountKrw(), refund.id());
+      gateway.cancel(
+          refund.tossPaymentKey(),
+          refund.reason(),
+          refund.amountKrw(),
+          refund.id(),
+          RefundAccountCodec.open(cipher, refund.accountEnc()));
     } catch (PaymentRejectedException e) {
       tx.executeWithoutResult(s -> giveUp(refund, e.getMessage()));
       return;

@@ -343,17 +343,37 @@ class PaymentRepository {
 
   /** Reserves a refund as PENDING in the caller's transaction. False when this refund id exists. */
   boolean insertPendingRefund(UUID refundId, UUID paymentId, long amountKrw, String reason) {
+    return insertPendingRefund(refundId, paymentId, amountKrw, reason, null);
+  }
+
+  /** As above, with the sealed refund account of a virtual-account cancel (null otherwise). */
+  boolean insertPendingRefund(
+      UUID refundId, UUID paymentId, long amountKrw, String reason, byte[] accountEnc) {
     return jdbc.sql(
                 """
-            INSERT INTO payment_refund (id, payment_id, amount_krw, status, reason)
-            VALUES (:id, :p, :a, 'PENDING', :r) ON CONFLICT (id) DO NOTHING
+            INSERT INTO payment_refund (id, payment_id, amount_krw, status, reason, refund_account_enc)
+            VALUES (:id, :p, :a, 'PENDING', :r, CAST(:acc AS BYTEA)) ON CONFLICT (id) DO NOTHING
             """)
             .param("id", refundId)
             .param("p", paymentId)
             .param("a", amountKrw)
             .param("r", reason)
+            .param("acc", accountEnc)
             .update()
         == 1;
+  }
+
+  /** True when a captured virtual-account payment of the order still has money to refund. */
+  boolean openVirtualAccountPayment(UUID orderId) {
+    return jdbc.sql(
+            """
+            SELECT EXISTS (SELECT 1 FROM payment p JOIN payment_intent i ON i.id = p.intent_id
+             WHERE i.order_id = :o AND p.method = 'VBANK' AND p.status = 'APPROVED'
+               AND p.refunded_krw < p.amount_krw)
+            """)
+        .param("o", orderId)
+        .query(Boolean.class)
+        .single();
   }
 
   /** A refund reserved by the caller, with what the PG call needs. */
@@ -364,13 +384,14 @@ class PaymentRepository {
       long amountKrw,
       String reason,
       String status,
-      String tossPaymentKey) {}
+      String tossPaymentKey,
+      byte[] accountEnc) {}
 
   Optional<PendingRefund> findRefund(UUID refundId) {
     return jdbc.sql(
             """
             SELECT r.id, r.payment_id, i.buyer_id, r.amount_krw, r.reason, r.status,
-                   p.toss_payment_key
+                   p.toss_payment_key, r.refund_account_enc
               FROM payment_refund r
               JOIN payment p ON p.id = r.payment_id
               JOIN payment_intent i ON i.id = p.intent_id
@@ -386,7 +407,8 @@ class PaymentRepository {
                     rs.getLong("amount_krw"),
                     rs.getString("reason"),
                     rs.getString("status"),
-                    rs.getString("toss_payment_key")))
+                    rs.getString("toss_payment_key"),
+                    rs.getBytes("refund_account_enc")))
         .optional();
   }
 
