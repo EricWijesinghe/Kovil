@@ -789,7 +789,14 @@ html[data-scrolled="true"] .k-header {
 
 .k-dl dd {
   margin: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+}
+
+/* Narrow screens: label above value, so long values keep whole words. */
+@media (max-width: 560px) {
+  .k-dl { grid-template-columns: minmax(0, 1fr); gap: 0.25rem 0; }
+  .k-dl dt { margin-block-start: 0.75rem; }
+  .k-dl dt:first-child { margin-block-start: 0; }
 }
 
 /* Blog */

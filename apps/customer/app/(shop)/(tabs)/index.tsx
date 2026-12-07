@@ -35,8 +35,10 @@ export default function HomeScreen() {
   const { scrollY, onScroll } = useScrollOffset();
   const header = (
     <View style={styles.header}>
-      <LargeTitle scrollY={scrollY}>{t("shop.home")}</LargeTitle>
-      <BellBadge token={token} />
+      <View style={styles.titleRow}>
+        <LargeTitle scrollY={scrollY}>{t("shop.home")}</LargeTitle>
+        <BellBadge token={token} />
+      </View>
       <Press onPress={() => router.push("/(shop)/search")} accessibilityLabel={t("shop.search")} style={styles.full}>
         <Glass radius={radius.pill} strong style={styles.search}>
           <Txt dim>{t("shop.searchPlaceholder")}</Txt>
@@ -63,6 +65,7 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   header: { gap: space.lg },
+  titleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   full: { width: "100%" },
   search: { paddingVertical: space.md, paddingHorizontal: space.lg },
   heading: { fontWeight: "700" },
