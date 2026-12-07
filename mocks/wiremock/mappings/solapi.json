@@ -1,0 +1,14 @@
+{
+  "mappings": [
+    {
+      "name": "SOLAPI send message (POST /messages/v4/send)",
+      "priority": 10,
+      "request": { "method": "POST", "urlPath": "/messages/v4/send" },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "bodyFileName": "solapi/send-accepted.json"
+      }
+    }
+  ]
+}

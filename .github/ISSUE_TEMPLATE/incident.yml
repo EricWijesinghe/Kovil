@@ -1,0 +1,30 @@
+name: Incident
+description: Production or data incident. For a suspected vulnerability use the private advisory form instead (see config.yml).
+labels: [type:bug, prio:P0]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary and impact
+      description: What broke, who is affected, since when. Include user-visible effects.
+    validations: { required: true }
+  - type: textarea
+    id: timeline
+    attributes:
+      label: Timeline (UTC or KST, say which)
+      value: |
+        - HH:MM detected
+    validations: { required: true }
+  - type: textarea
+    id: actions
+    attributes:
+      label: Mitigation and follow-up
+      description: Rollback or fix, runbook used (docs/06-operations.md), and follow-up issues.
+  - type: checkboxes
+    id: data
+    attributes:
+      label: Data check
+      options:
+        - label: Personal data may be affected (PIPA breach-notice clock may apply)
+        - label: Payment data may be affected
+        - label: Secrets may have leaked (rotate first)

@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+/* Kovil Glass tokens (packages/ui/tokens.json, ADR-030). Saffron only on dark surfaces. */
+@theme {
+  --color-ink: #07061a;
+  --color-night: #14103a;
+  --color-saffron: #ffb547;
+  --color-teal: #19d3c5;
+  --color-rose: #ff6b8b;
+  --color-success: #3ddc97;
+  --color-danger: #ff5a6e;
+  --font-sans: system-ui, -apple-system, "Segoe UI", "Noto Sans KR", "Noto Sans Arabic", sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    background: var(--color-ink);
+    color: #fff;
+    min-height: 100dvh;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-teal);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .aurora {
+    background:
+      radial-gradient(60rem 40rem at 10% -10%, #1b1446 0%, transparent 60%),
+      radial-gradient(50rem 35rem at 100% 0%, rgb(15 181 174 / 0.25), transparent 60%),
+      var(--color-ink);
+  }
+  .glass {
+    background: rgb(255 255 255 / 0.1);
+    border: 1px solid rgb(255 255 255 / 0.18);
+    border-radius: 1rem;
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2);
+  }
+  .glass-strong {
+    background: rgb(255 255 255 / 0.16);
+  }
+  .glass-transition {
+    transition: background-color 200ms ease-out, transform 200ms ease-out;
+  }
+}
+
+/* Reduce transparency: opaque panels, no blur. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-strong {
+    background: var(--color-night);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* Reduce motion: no transitions or smooth scrolling. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

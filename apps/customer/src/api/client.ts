@@ -1,0 +1,36 @@
+import { API_BASE_URL } from "./config";
+
+/** RFC 9457 problem: the UI maps `code` to a localized message, never shows raw internals. */
+export class ApiError extends Error {
+  constructor(readonly status: number, readonly code: string) {
+    super(code);
+    this.name = "ApiError";
+  }
+}
+
+export interface RequestOptions {
+  method?: "GET" | "POST" | "PATCH" | "DELETE";
+  body?: unknown;
+  token?: string | undefined;
+  locale?: string;
+  idempotencyKey?: string;
+}
+
+export async function apiRequest<T>(path: string, opts: RequestOptions = {}): Promise<T> {
+  if (!API_BASE_URL) throw new Error("EXPO_PUBLIC_API_URL is not set");
+  const headers: Record<string, string> = { Accept: "application/json" };
+  if (opts.body !== undefined) headers["Content-Type"] = "application/json";
+  if (opts.token) headers.Authorization = `Bearer ${opts.token}`;
+  if (opts.locale) headers["Accept-Language"] = opts.locale;
+  if (opts.idempotencyKey) headers["Idempotency-Key"] = opts.idempotencyKey;
+  const res = await fetch(`${API_BASE_URL}${path}`, {
+    method: opts.method ?? "GET",
+    headers,
+    body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+  });
+  if (!res.ok) {
+    const problem = (await res.json().catch(() => ({}))) as { code?: unknown };
+    throw new ApiError(res.status, typeof problem.code === "string" ? problem.code : "UNKNOWN");
+  }
+  return (await res.json()) as T;
+}

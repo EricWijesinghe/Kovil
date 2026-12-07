@@ -1,0 +1,10 @@
+{
+  "extends": "@kovil/config/tsconfig.base.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "resolveJsonModule": true
+  },
+  "include": ["app/**/*", "src/**/*", "app.config.ts", "expo-env.d.ts"]
+}

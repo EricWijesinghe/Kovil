@@ -1,0 +1,28 @@
+name: Bug report
+description: Something works differently than documented
+labels: [type:bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Actual result, expected result, and the steps to reproduce.
+    validations: { required: true }
+  - type: input
+    id: where
+    attributes:
+      label: Where (app, endpoint, module)
+      placeholder: "e.g. backend order module, POST /v1/orders"
+    validations: { required: true }
+  - type: dropdown
+    id: prio
+    attributes:
+      label: Priority
+      options: [prio:P0, prio:P1, prio:P2, prio:P3]
+    validations: { required: true }
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Redact tokens, personal data and card data. Never paste secrets.
+      render: text

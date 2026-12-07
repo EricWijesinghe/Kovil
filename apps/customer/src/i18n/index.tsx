@@ -1,0 +1,73 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { I18nManager, Platform } from "react-native";
+import en from "@kovil/i18n/locales/en.json";
+import ko from "@kovil/i18n/locales/ko.json";
+import { isRtl, pickLocale, translate, type Dict, type Locale } from "./resolve";
+
+const BUILTIN: Partial<Record<Locale, Dict>> = { en: flatten(en), ko: flatten(ko) };
+// Other locales load on demand; each dynamic import becomes its own chunk.
+// shortcut: 14 of 21 locales have no loader yet and fall back to en, add a line here when each is translated.
+const LOADERS: Partial<Record<Locale, () => Promise<{ default: Record<string, unknown> }>>> = {
+  ja: () => import("@kovil/i18n/locales/ja.json"),
+  "zh-Hans": () => import("@kovil/i18n/locales/zh-Hans.json"),
+  vi: () => import("@kovil/i18n/locales/vi.json"),
+  th: () => import("@kovil/i18n/locales/th.json"),
+  ru: () => import("@kovil/i18n/locales/ru.json"),
+  ar: () => import("@kovil/i18n/locales/ar.json"),
+  ur: () => import("@kovil/i18n/locales/ur.json"),
+};
+
+export function flatten(obj: Record<string, unknown>, prefix = ""): Dict {
+  const out: Dict = {};
+  for (const [k, v] of Object.entries(obj)) {
+    const key = prefix ? `${prefix}.${k}` : k;
+    if (typeof v === "object" && v !== null) Object.assign(out, flatten(v as Record<string, unknown>, key));
+    else out[key] = String(v);
+  }
+  return out;
+}
+
+type Ctx = { locale: Locale; setLocale: (l: Locale) => void; t: (key: string, args?: Record<string, string | number>) => string };
+const I18nCtx = createContext<Ctx | null>(null);
+
+function deviceLocales(): string[] {
+  const list = Intl.DateTimeFormat().resolvedOptions().locale;
+  return [list];
+}
+
+export function I18nProvider({ children, initial }: { children: ReactNode; initial?: Locale }) {
+  const [locale, setLocaleState] = useState<Locale>(initial ?? pickLocale(deviceLocales()));
+  const [dicts, setDicts] = useState<Partial<Record<Locale, Dict>>>(BUILTIN);
+
+  useEffect(() => {
+    const loader = LOADERS[locale];
+    if (!loader || dicts[locale]) return;
+    let live = true;
+    void loader().then((m) => { if (live) setDicts((d) => ({ ...d, [locale]: flatten(m.default) })); });
+    return () => { live = false; };
+  }, [locale, dicts]);
+
+  useEffect(() => {
+    const rtl = isRtl(locale);
+    if (Platform.OS === "web") {
+      if (typeof document !== "undefined") document.documentElement.dir = rtl ? "rtl" : "ltr";
+    } else if (I18nManager.isRTL !== rtl) {
+      // Native RTL switch takes effect after an app reload (ADR-029); the flag is stored for the next launch.
+      I18nManager.allowRTL(rtl);
+      I18nManager.forceRTL(rtl);
+    }
+  }, [locale]);
+
+  const setLocale = useCallback((l: Locale) => setLocaleState(l), []);
+  const value = useMemo<Ctx>(
+    () => ({ locale, setLocale, t: (key, args) => translate(dicts, locale, key, args) }),
+    [locale, dicts, setLocale],
+  );
+  return <I18nCtx.Provider value={value}>{children}</I18nCtx.Provider>;
+}
+
+export function useT(): Ctx {
+  const ctx = useContext(I18nCtx);
+  if (!ctx) throw new Error("useT must be used inside I18nProvider");
+  return ctx;
+}

@@ -1,0 +1,169 @@
+name: ci
+
+# Path-filtered PR and main checks. The `ci` job is the single required check on main;
+# skipped jobs count as passing, failed or cancelled jobs block the merge.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      backend: ${{ steps.filter.outputs.backend }}
+      js: ${{ steps.filter.outputs.js }}
+      infra: ${{ steps.filter.outputs.infra }}
+      api: ${{ steps.filter.outputs.api }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - id: filter
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            backend:
+              - 'backend/**'
+            js:
+              - 'apps/**'
+              - 'packages/**'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'turbo.json'
+            infra:
+              - 'infra/**'
+            api:
+              - 'packages/api/**'
+
+  backend:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: "21", cache: gradle }
+      # Runs unit tests, ArchUnit, Modulith verify() and Testcontainers (Docker is on the runner).
+      - run: ./gradlew build --no-daemon --console=plain
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: backend-test-reports, path: backend/build/reports/tests/, retention-days: 7 }
+
+  js:
+    needs: changes
+    if: needs.changes.outputs.js == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - id: lock
+        run: echo "present=$(test -f pnpm-lock.yaml && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - if: steps.lock.outputs.present != 'true'
+        run: echo "::notice::pnpm-lock.yaml not committed yet; JS checks skipped"
+      - if: steps.lock.outputs.present == 'true'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - if: steps.lock.outputs.present == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version-file: .node-version, cache: pnpm }
+      - if: steps.lock.outputs.present == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.lock.outputs.present == 'true'
+        run: pnpm turbo run lint typecheck test
+
+  terraform:
+    needs: changes
+    if: needs.changes.outputs.infra == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+      - run: terraform fmt -check -recursive infra/terraform
+      # Validates every root and module directory without touching any backend or cloud account.
+      - name: Validate modules and envs
+        run: |
+          set -euo pipefail
+          find infra/terraform -name '*.tf' -printf '%h\n' | sort -u | while read -r dir; do
+            terraform -chdir="$dir" init -backend=false -input=false -no-color >/dev/null
+            terraform -chdir="$dir" validate -no-color
+          done
+
+  openapi-diff:
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write # oasdiff posts the change list as a PR comment
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - name: Lint contract
+        if: hashFiles('packages/api/openapi.yaml') != ''
+        run: npx --yes @redocly/cli@2.87.0 lint packages/api/openapi.yaml
+      - name: Check base has contract
+        if: github.event_name == 'pull_request'
+        id: base
+        run: |
+          git fetch --depth=1 origin "$BASE_REF"
+          echo "present=$(git cat-file -e "origin/$BASE_REF:packages/api/openapi.yaml" 2>/dev/null && echo true || echo false)" >> "$GITHUB_OUTPUT"
+        env: { BASE_REF: "${{ github.base_ref }}" }
+      - name: Breaking-change check against main
+        if: github.event_name == 'pull_request' && steps.base.outputs.present == 'true'
+        uses: oasdiff/oasdiff-action/breaking@4f50425ca28af94d3ece0bd23d5a59bc321eacd8 # v0.2.4
+        with:
+          base: origin/${{ github.base_ref }}:packages/api/openapi.yaml
+          revision: HEAD:packages/api/openapi.yaml
+          fail-on: ERR
+
+  gitleaks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: { contents: read, pull-requests: read } # gitleaks lists the PR's commits
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: { contents: read, pull-requests: write }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with: { fail-on-severity: high, comment-summary-in-pr: on-failure }
+
+  ci:
+    if: always()
+    needs: [changes, backend, js, terraform, openapi-diff, gitleaks, dependency-review]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require every job to pass or be skipped
+        env: { RESULTS: "${{ toJSON(needs) }}" }
+        run: echo "$RESULTS" | jq -e '[.[].result] | all(. == "success" or . == "skipped")'

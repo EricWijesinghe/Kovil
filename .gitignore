@@ -1,0 +1,44 @@
+# Dependencies and build output
+node_modules/
+dist/
+.open-next/
+.turbo/
+.expo/
+web-build/
+*.log
+.DS_Store
+
+# Gradle / Java
+.gradle/
+build/
+*.class
+
+# Secrets: never commit (keep only .env.example)
+.env
+.env.*
+!.env.example
+*.pem
+*.p8
+*.p12
+*.jks
+*.keystore
+google-services.json
+GoogleService-Info.plist
+
+# Terraform: tracked tfvars hold placeholders only; any other tfvars stays ignored
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!infra/terraform/envs/dev/dev.tfvars
+!infra/terraform/envs/stg/stg.tfvars
+!infra/terraform/envs/uat/uat.tfvars
+!infra/terraform/envs/prod/prod.tfvars
+!infra/terraform/bootstrap/nonprod.tfvars
+!infra/terraform/bootstrap/prod.tfvars
+
+# IDE and local agent state
+.idea/
+.vscode/
+.claude/settings.local.json
+.claude/session-handoff.md

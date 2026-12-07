@@ -1,0 +1,41 @@
+{
+  "name": "@kovil/customer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "KOVIL customer app: (shop) browse and buy, (auth), and role-gated (seller). Expo SDK 58, Expo Router (ADR-011).",
+  "main": "expo-router/entry",
+  "scripts": {
+    "start": "expo start --port 8081",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "build": "expo export --platform web --output-dir dist --clear",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@expo/metro-runtime": "~58.0.18",
+    "@expo/vector-icons": "15.1.1",
+    "@kovil/api": "workspace:*",
+    "@kovil/i18n": "workspace:*",
+    "@kovil/ui": "workspace:*",
+    "expo": "58.1.1",
+    "expo-image": "~58.0.19",
+    "expo-router": "~58.0.34",
+    "expo-splash-screen": "~58.0.15",
+    "expo-status-bar": "~58.0.5",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-reanimated": "4.7.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.30.1",
+    "react-native-web": "~0.21.4",
+    "react-native-worklets": "0.13.0"
+  },
+  "devDependencies": {
+    "@kovil/config": "workspace:*",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.4"
+  }
+}

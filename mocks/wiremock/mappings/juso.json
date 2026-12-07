@@ -1,0 +1,14 @@
+{
+  "mappings": [
+    {
+      "name": "juso road address search (GET /addrlink/addrLinkApi.do)",
+      "priority": 10,
+      "request": { "method": "GET", "urlPath": "/addrlink/addrLinkApi.do" },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "bodyFileName": "juso/search-result.json"
+      }
+    }
+  ]
+}

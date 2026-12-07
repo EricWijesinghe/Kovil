@@ -1,0 +1,29 @@
+{
+  "mId": "tgen_docs",
+  "lastTransactionKey": "txn_fake_0002",
+  "paymentKey": "fake_payment_key_0001",
+  "orderId": "fake-order-0001",
+  "orderName": "Mock product",
+  "status": "CANCELED",
+  "requestedAt": "2026-01-01T10:00:00+09:00",
+  "approvedAt": "2026-01-01T10:00:02+09:00",
+  "type": "NORMAL",
+  "country": "KR",
+  "currency": "KRW",
+  "totalAmount": 10000,
+  "balanceAmount": 0,
+  "method": "카드",
+  "cancels": [
+    {
+      "cancelAmount": 10000,
+      "cancelReason": "mock cancel",
+      "taxFreeAmount": 0,
+      "taxExemptionAmount": 0,
+      "refundableAmount": 0,
+      "cancelStatus": "DONE",
+      "cancelRequestId": null,
+      "transactionKey": "txn_fake_0002",
+      "canceledAt": "2026-01-01T11:00:00+09:00"
+    }
+  ]
+}

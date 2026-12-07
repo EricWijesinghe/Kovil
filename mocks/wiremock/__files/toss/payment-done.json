@@ -1,0 +1,32 @@
+{
+  "mId": "tgen_docs",
+  "lastTransactionKey": "txn_fake_0001",
+  "paymentKey": "fake_payment_key_0001",
+  "orderId": "fake-order-0001",
+  "orderName": "Mock product",
+  "status": "DONE",
+  "requestedAt": "2026-01-01T10:00:00+09:00",
+  "approvedAt": "2026-01-01T10:00:02+09:00",
+  "type": "NORMAL",
+  "country": "KR",
+  "currency": "KRW",
+  "totalAmount": 10000,
+  "balanceAmount": 10000,
+  "suppliedAmount": 9091,
+  "vat": 909,
+  "method": "카드",
+  "card": {
+    "issuerCode": "11",
+    "acquirerCode": "11",
+    "number": "433012******1234",
+    "installmentPlanMonths": 0,
+    "approveNo": "00000000",
+    "useCardPoint": false,
+    "cardType": "신용",
+    "ownerType": "개인",
+    "acquireStatus": "READY",
+    "amount": 10000
+  },
+  "cancels": null,
+  "failure": null
+}

@@ -1,0 +1,22 @@
+name: Seller request
+description: A seller needs a tool, a fix, or onboarding help
+labels: [type:feature, area:seller]
+body:
+  - type: input
+    id: seller
+    attributes:
+      label: Seller reference
+      description: Internal seller ID or store name. No personal data (name, phone, bank account, business registration number).
+    validations: { required: true }
+  - type: textarea
+    id: request
+    attributes:
+      label: What the seller needs
+      description: Goal, current workaround, and how often it happens.
+    validations: { required: true }
+  - type: dropdown
+    id: impact
+    attributes:
+      label: Business impact
+      options: [Blocks sales, Blocks settlement or payout, Slows work, Nice to have]
+    validations: { required: true }

@@ -1,0 +1,31 @@
+// ADR-029: en and ko are canonical; other locales fall back to en. Keys live in packages/i18n/locales.
+type Dict = Record<string, unknown>;
+
+const modules = import.meta.glob<Dict>("../../../../packages/i18n/locales/*.json", { import: "default", eager: true });
+
+const DICTS: Record<string, Dict> = Object.fromEntries(
+  Object.entries(modules).map(([path, dict]) => [path.split("/").pop()!.replace(".json", ""), dict]),
+);
+
+const RTL = new Set(["ar", "ur"]);
+
+export const resolveLocale = (requested: string | undefined): string => {
+  const base = (requested ?? "en").split("-")[0] ?? "en";
+  return DICTS[requested ?? ""] ? (requested as string) : DICTS[base] ? base : "en";
+};
+
+export const directionFor = (locale: string): "ltr" | "rtl" => (RTL.has(locale.split("-")[0] ?? "") ? "rtl" : "ltr");
+
+const lookup = (dict: Dict, key: string): string | undefined => {
+  const value = key.split(".").reduce<unknown>((node, part) => (node && typeof node === "object" ? (node as Dict)[part] : undefined), dict);
+  return typeof value === "string" ? value : undefined;
+};
+
+/** ICU-lite: replaces {name} placeholders; missing args are left visible to expose bugs. */
+export const format = (template: string, args: Record<string, string | number> = {}): string =>
+  template.replace(/\{(\w+)\}/g, (match, name: string) => (name in args ? String(args[name]) : match));
+
+export function translate(locale: string, key: string, args?: Record<string, string | number>): string {
+  const raw = lookup(DICTS[locale] ?? {}, key) ?? lookup(DICTS.en ?? {}, key) ?? key;
+  return format(raw, args);
+}

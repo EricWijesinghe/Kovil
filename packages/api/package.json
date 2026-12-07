@@ -1,0 +1,17 @@
+{
+  "name": "@kovil/api",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Generated TypeScript types from openapi.yaml (contract-first, ADR-004).",
+  "type": "module",
+  "scripts": {
+    "lint": "eslint .",
+    "gen": "openapi-typescript openapi.yaml -o src/schema.ts",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@kovil/config": "workspace:*",
+    "openapi-typescript": "^7.9.0",
+    "yaml": "^2.8.0"
+  }
+}

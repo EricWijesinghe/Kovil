@@ -1,0 +1,38 @@
+import type { ReactNode } from "react";
+import { LOCALES, textDirection } from "@/lib/locales";
+import { localeOrNotFound } from "@/lib/route";
+import { tokenCss } from "@/lib/tokens";
+import { t } from "@/lib/messages";
+import { SiteHeader } from "@/components/SiteHeader";
+import { ConsentBanner } from "@/components/ConsentBanner";
+import "../globals.css";
+
+export function generateStaticParams() {
+  return LOCALES.map((locale) => ({ locale }));
+}
+
+export default async function LocaleLayout({
+  children,
+  params,
+}: {
+  children: ReactNode;
+  params: Promise<{ locale: string }>;
+}) {
+  const locale = localeOrNotFound((await params).locale);
+  return (
+    <html lang={locale} dir={textDirection(locale)}>
+      <head>
+        <style dangerouslySetInnerHTML={{ __html: tokenCss }} />
+      </head>
+      <body>
+        <a href="#main" className="k-skip">
+          {t(locale, "w.skip")}
+        </a>
+        <SiteHeader locale={locale} />
+        <main id="main">{children}</main>
+        <footer>KOVIL</footer>
+        <ConsentBanner locale={locale} />
+      </body>
+    </html>
+  );
+}

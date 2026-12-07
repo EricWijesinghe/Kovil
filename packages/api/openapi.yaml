@@ -1,0 +1,101 @@
+# Contract source of truth (ADR-004, contract-first). Backend implements this; springdoc output is only a drift check.
+openapi: 3.1.0
+info:
+  title: KOVIL API
+  version: 0.1.0
+  description: Skeleton. Business endpoints are added per phase (P1+).
+servers:
+  - url: http://localhost:8080
+    description: Local (docker compose / Spring Boot dev profile)
+  - url: https://api.example.test
+    description: Placeholder for dev, stg, uat, prod (real hosts set by infra in P3+)
+paths:
+  /v1/health:
+    get:
+      operationId: getHealth
+      summary: Liveness and readiness probe
+      tags: [system]
+      responses:
+        "200":
+          description: Service is up
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+        default:
+          $ref: "#/components/responses/Problem"
+components:
+  schemas:
+    Health:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+    Problem:
+      description: RFC 9457 problem details. `code` is a stable machine-readable identifier; never stack traces.
+      type: object
+      required: [type, title, status, code]
+      properties:
+        type:
+          type: string
+          format: uri
+          default: about:blank
+        title:
+          type: string
+        status:
+          type: integer
+          minimum: 400
+          maximum: 599
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference
+        code:
+          type: string
+          pattern: "^[A-Z][A-Z0-9_]*$"
+          examples: [VALIDATION_FAILED]
+    CursorPageInfo:
+      description: Cursor pagination envelope (ADR-004). Pass nextCursor back as `cursor`; null means last page.
+      type: object
+      required: [nextCursor]
+      properties:
+        nextCursor:
+          type: ["string", "null"]
+    Limit:
+      type: integer
+      minimum: 1
+      maximum: 100
+      default: 20
+  parameters:
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      description: Opaque cursor from the previous page's nextCursor.
+      schema:
+        type: string
+        maxLength: 512
+    Limit:
+      name: limit
+      in: query
+      required: false
+      schema:
+        $ref: "#/components/schemas/Limit"
+  headers:
+    IdempotencyKey:
+      description: Required on POST for orders, payments, payouts and refunds. Stored at least 15 days (ADR-004).
+      required: false
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 255
+  responses:
+    Problem:
+      description: Error (application/problem+json)
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"

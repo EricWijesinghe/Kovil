@@ -1,0 +1,9 @@
+# Review is advisory for the solo owner (GitHub does not count self-approval); this file sets review scope.
+
+*                                @EricWijesinghe
+/backend/**/payment/             @EricWijesinghe
+/backend/**/settlement/          @EricWijesinghe
+/backend/**/auth/                @EricWijesinghe
+/infra/**                        @EricWijesinghe
+/.github/**                      @EricWijesinghe
+/packages/api/**                 @EricWijesinghe

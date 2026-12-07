@@ -1,0 +1,13 @@
+{
+  "groupId": "G4V00000000000000000000000000000",
+  "to": "01000000000",
+  "from": "0200000000",
+  "type": "SMS",
+  "statusCode": "2000",
+  "statusMessage": "정상 접수(이통사 접수 대기)",
+  "country": "82",
+  "messageId": "M4V00000000000000000000000000000",
+  "accountId": "fake-account-id",
+  "customFields": "{}",
+  "scheduledDate": null
+}

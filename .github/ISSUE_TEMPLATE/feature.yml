@@ -1,0 +1,29 @@
+name: Feature
+description: Propose a task or feature from the roadmap
+labels: [type:feature]
+body:
+  - type: input
+    id: backlog-key
+    attributes:
+      label: Backlog key
+      description: Existing key from docs/backlog.yaml (e.g. F00-02), or "new".
+    validations: { required: true }
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Testable conditions. Checklist form.
+      value: |
+        - [ ]
+    validations: { required: true }
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [area:identity, area:rbac-audit, area:catalog, area:seller, area:checkout, area:order, area:payment, area:settlement, area:console, area:customer-app, area:web-seo, area:design, area:i18n, area:ads, area:notify, area:search, area:growth, area:analytics, area:ai, area:infra, area:security, area:legal]
+    validations: { required: true }
+  - type: textarea
+    id: adr
+    attributes:
+      label: Related ADR
+      description: ADR number from docs/00-decisions.md, or "needs-adr" if a decision is missing.

@@ -1,0 +1,39 @@
+data "aws_iam_policy_document" "ecs_assume" {
+  statement {
+    actions = ["sts:AssumeRole"]
+    principals {
+      type        = "Service"
+      identifiers = ["ecs-tasks.amazonaws.com"]
+    }
+  }
+}
+
+# Execution role: pull image, write logs, read only the secrets the task injects.
+resource "aws_iam_role" "exec" {
+  name               = "kovil-${var.env}-${var.container_name}-exec"
+  assume_role_policy = data.aws_iam_policy_document.ecs_assume.json
+}
+
+resource "aws_iam_role_policy_attachment" "exec" {
+  role       = aws_iam_role.exec.name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
+}
+
+resource "aws_iam_role_policy" "exec_secrets" {
+  count = length(var.secret_arns) > 0 ? 1 : 0
+  role  = aws_iam_role.exec.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = ["secretsmanager:GetSecretValue"]
+      Resource = values(var.secret_arns)
+    }]
+  })
+}
+
+# Task role: no AWS permissions; the app uses its own credentials for Toss, SOLAPI and juso.
+resource "aws_iam_role" "task" {
+  name               = "kovil-${var.env}-${var.container_name}-task"
+  assume_role_policy = data.aws_iam_policy_document.ecs_assume.json
+}

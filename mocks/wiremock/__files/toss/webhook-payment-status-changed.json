@@ -1,0 +1,12 @@
+{
+  "eventType": "PAYMENT_STATUS_CHANGED",
+  "createdAt": "2026-01-01T11:00:00+09:00",
+  "data": {
+    "mId": "tgen_docs",
+    "paymentKey": "fake_payment_key_0001",
+    "orderId": "fake-order-0001",
+    "status": "CANCELED",
+    "transactionKey": "txn_fake_0002",
+    "cancelReason": "mock cancel"
+  }
+}

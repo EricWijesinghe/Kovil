@@ -1,0 +1,15 @@
+{
+  "name": "@kovil/i18n",
+  "version": "0.0.0",
+  "private": true,
+  "description": "21 locale JSON files (ADR-029); ICU {args}; en and ko complete, other locales keep c./k. keys.",
+  "type": "module",
+  "scripts": {
+    "lint": "eslint .",
+    "check": "node scripts/check-i18n.mjs",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@kovil/config": "workspace:*"
+  }
+}

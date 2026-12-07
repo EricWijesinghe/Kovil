@@ -1,0 +1,67 @@
+# Progress
+
+## P0 Foundation exit criteria (docs/05-roadmap.md, M0-foundation)
+
+Legend: ✅ verified locally · ⏳ needs CI, GitHub or Docker · ❌ not done
+
+| Criterion | Status | Evidence |
+|---|---|---|
+| Monorepo builds in CI | ⏳ | Backend `./gradlew build`: only Docker test fails locally. JS: `pnpm-lock.yaml` not committed, nothing installed; CI generates it. |
+| `docker compose up` gives PG 17, MinIO, Valkey, Toss/SOLAPI mocks | ⏳ | `docker compose -f compose/compose.yaml config -q` exit 0. Daemon down; stack not started. WireMock mappings and JSON fixtures parse. |
+| Flyway V1 applied in Testcontainers | ⏳ | `FlywayMigrationTest` written; fails with no Docker daemon. Migrations V1–V6 reviewed (money BIGINT KRW with CHECKs, append-only triggers on audit_log and ledger_entry, balanced-journal deferred trigger). |
+| gitleaks + CodeQL + Dependabot green | ⏳ | Workflows and `dependabot.yml` written; actionlint and YAML parse clean; all `uses:` SHA-pinned. Not run on GitHub. Local secret pattern scan clean (only placeholders). gitleaks not run (no binary, Docker down). |
+| ADR set accepted | ✅ | `docs/00-decisions.md` status line: Accepted (draft v1, rev.1). 39 spine ADRs indexed in `docs/adr/README.md`. Founder sign-off is an owner act. |
+| No cloud resource created | ✅ | No `terraform apply`, no GitHub repo, no push. |
+| Terraform scaffold, plan-only (F19-02) | ⏳ | `fmt -check` exit 0; `init -backend=false` and `validate` pass for bootstrap, 4 envs and 8 modules. Plan not run (needs AWS and Cloudflare). |
+| Local env, Flyway V1 (F19-01) | ⏳ | See compose and Flyway rows. `dev-up.sh --self-check` passes per builder. |
+| Seed GitHub labels, milestones, issues (T00-05) | ⏳ | `scripts/seed-github.py --self-test` ok; `--dry-run` plans 40 labels, 10 milestones, 136 issues. Not run against GitHub. |
+| LICENSE | ⏳ | `LICENSE` is All rights reserved. Owner has not chosen a license. |
+| CODEOWNERS | ⏳ | `.github/CODEOWNERS` placeholder `@founder`. Owner must replace it. |
+
+## Verification log (integrator)
+
+- `./gradlew build` (JAVA_HOME jdk-21.0.12): FAILED only in `FlywayMigrationTest` (Docker). All other tests pass.
+- `terraform fmt -check -recursive infra/terraform`: exit 0. `init -backend=false` + `validate`: 13 of 13 dirs pass.
+- `docker compose -f compose/compose.yaml config -q`: exit 0.
+- JSON and YAML parse of 71 files outside build dirs: 0 errors.
+- `packages/i18n` `node --test`: 7/7. `packages/ui` `node --test test/tokens.test.mjs`: 2/2.
+- Secret pattern scan (AKIA, sk_live, test_sk_, private keys, password=, PATs): only placeholders and variable refs.
+
+## Open items for the owner
+
+- Replace `@founder` in CODEOWNERS and `OWNER/kovil` in issue template config.
+- Create `infrastructure` environment. Set repo vars `AWS_ROLE_ARN`, `TFSTATE_BUCKET`, and secret `CLOUDFLARE_API_TOKEN`.
+- Choose license. Allow Actions to create PRs for the lockfile bot.
+- Digest-pin base images (Dockerfile, compose). Add monthly `audit_log` partitions before launch.
+
+
+---
+
+
+## Apps wave 1 (reviewer pass)
+
+Scope: apps/customer, apps/console, apps/web, packages/ui/src, i18n. Nothing installed or compiled; static review only.
+
+**Fixes applied**
+- `apps/customer/src/api/config.ts`: mock auth gated to `__DEV__`. Release build with unset `EXPO_PUBLIC_API_URL` now fails closed (was: any password issued a mock session, seller role on "seller" email).
+- `apps/customer/package.json`: `@kovil/api|i18n|ui` `*` → `workspace:*`.
+- `packages/i18n/locales/{en,ko}.json`: added `o.orders` (used by console Orders screen, missing).
+- `apps/web/app/[locale]/sell/page.tsx`: `#apply` anchor now resolves (`<div id="apply">`).
+
+**Checks passed**
+- `node packages/i18n/scripts/check-i18n.mjs` → ok; `node --test` 7/7.
+- Used `t()`/`w.`/`cn.`/`shop.`/`auth.`/`seller.` keys all present in en+ko (test-fixture keys excluded).
+- Import vs deps: no undeclared packages in customer, console, web.
+- No static import from `(shop)` into `(seller)`.
+- Console role policy matches ADR-012/019 (ADMIN cannot grant ADMIN/DEVELOPER; critical DEVELOPER only; nobody edits own role).
+- Web CSP has `frame-src` from env, `frame-ancestors 'none'`, JSON-LD escapes `<`. Campaign iframe sandbox has no allow-scripts and no allow-same-origin (ADR-035).
+
+**Open risks**
+- ADR-035 vs bridge: sandbox without allow-scripts cannot postMessage height/click. Bridge in `apps/web/components/CampaignFrame.tsx` is dead for creatives. Owner decision: keep sandbox (recommended), drop bridge, use pixel + fixed height.
+- Seller gate in customer is client-side only (`app/(seller)/_layout.tsx`). Real enforcement must be API-side.
+- Customer session token in memory only (no secure storage yet).
+- CSP `script-src 'unsafe-inline'` (shortcut, documented in code).
+- P2 exit criteria: RTL covered at `isRtl` unit level only, no `ar` screen test. Contrast report absent. No `(seller)` bundle split on native. Android emulator and web shell run unverified.
+- P6 exit criteria: sitemap/JSON-LD/hreflang validation and CSP/sandbox tests not run. Partner campaign not verified.
+
+**Status**: P2 partial, P6 partial. Blocked on install/CI run.

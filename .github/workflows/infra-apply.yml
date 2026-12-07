@@ -1,0 +1,49 @@
+name: infra-apply
+
+# Manual only. Gated twice: the repo variable AWS_ROLE_ARN must exist, and the `infrastructure`
+# environment requires owner approval before any credential is issued or any change is applied.
+
+on:
+  workflow_dispatch:
+    inputs:
+      env:
+        description: Environment to apply
+        type: choice
+        required: true
+        options: [dev, stg, uat, prod]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: infra-apply-${{ inputs.env }}
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    if: vars.AWS_ROLE_ARN != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: infrastructure
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: infra/terraform/envs/${{ inputs.env }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'ap-northeast-2' }}
+          role-session-name: kovil-apply-${{ inputs.env }}
+      - name: Init, plan and apply
+        env: { CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}" }
+        run: |
+          set -euo pipefail
+          terraform init -input=false -no-color -backend-config="bucket=${{ vars.TFSTATE_BUCKET }}"
+          terraform plan -input=false -no-color -var-file="${{ inputs.env }}.tfvars" -out=tfplan
+          terraform apply -input=false -no-color tfplan

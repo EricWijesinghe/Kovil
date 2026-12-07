@@ -1,0 +1,31 @@
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /backend
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 10
+    groups:
+      minor-and-patch: { update-types: [minor, patch] }
+
+  - package-ecosystem: npm # pnpm workspaces are read through the npm ecosystem
+    directory: /
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 10
+    groups:
+      expo: { patterns: ["expo", "expo-*", "@expo/*", "react-native*", "react", "react-dom", "jest-expo"] }
+      minor-and-patch: { update-types: [minor, patch] }
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    groups:
+      minor-and-patch: { update-types: [minor, patch] }
+
+  - package-ecosystem: docker
+    directory: /backend
+    schedule: { interval: weekly }
+
+  - { package-ecosystem: terraform, directory: /infra/terraform/envs/dev, schedule: { interval: weekly } }
+  - { package-ecosystem: terraform, directory: /infra/terraform/envs/stg, schedule: { interval: weekly } }
+  - { package-ecosystem: terraform, directory: /infra/terraform/envs/uat, schedule: { interval: weekly } }
+  - { package-ecosystem: terraform, directory: /infra/terraform/envs/prod, schedule: { interval: weekly } }

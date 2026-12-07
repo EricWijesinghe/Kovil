@@ -1,0 +1,66 @@
+name: infra-plan
+
+# Plan only, never apply. Runs when the repo variable AWS_ROLE_ARN is set (until then the job is skipped)
+# and each plan waits for approval in the `infrastructure` environment. OIDC, no static keys.
+
+on:
+  pull_request:
+    paths: ["infra/**", ".github/workflows/infra-*.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+  pull-requests: write # posts the plan as a PR comment
+
+concurrency:
+  group: infra-plan-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  plan:
+    if: vars.AWS_ROLE_ARN != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: infrastructure
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [dev, stg, uat, prod]
+    defaults:
+      run:
+        working-directory: infra/terraform/envs/${{ matrix.env }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Skip env without Terraform files
+        id: present
+        run: echo "present=$(ls "$ENV_DIR"/*.tf >/dev/null 2>&1 && echo true || echo false)" >> "$GITHUB_OUTPUT"
+        working-directory: .
+        env: { ENV_DIR: "infra/terraform/envs/${{ matrix.env }}" }
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        if: steps.present.outputs.present == 'true'
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        if: steps.present.outputs.present == 'true'
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }} # read-only plan role
+          aws-region: ${{ vars.AWS_REGION || 'ap-northeast-2' }}
+          role-session-name: kovil-plan-${{ matrix.env }}
+      - name: Init and plan
+        if: steps.present.outputs.present == 'true'
+        run: |
+          set -euo pipefail
+          terraform init -input=false -no-color -backend-config="bucket=${{ vars.TFSTATE_BUCKET }}"
+          terraform plan -input=false -no-color -var-file="${{ matrix.env }}.tfvars" 2>&1 | tee "$RUNNER_TEMP/plan.txt"
+        env: { CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}" }
+      - name: Post plan as PR comment
+        if: steps.present.outputs.present == 'true' && github.event_name == 'pull_request'
+        env: { GH_TOKEN: "${{ github.token }}", PR: "${{ github.event.pull_request.number }}" }
+        run: |
+          {
+            echo "### Terraform plan: ${{ matrix.env }}"
+            echo '```'
+            head -c 60000 "$RUNNER_TEMP/plan.txt"
+            echo '```'
+          } > "$RUNNER_TEMP/comment.md"
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/comment.md"

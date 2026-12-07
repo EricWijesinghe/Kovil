@@ -1,0 +1,977 @@
+# KOVIL backlog · machine-readable companion to docs/05-roadmap.md (§16–§21)
+# Consumer: script that creates labels, milestones, then issues (epic -> feature -> task via `parent` = issue key).
+# Conventions: key is unique and stable; parent is another key or null; labels are exact names from §16.3.
+# Dates are Assumption (start 2027-01-11), moved by owner gates. Bodies: Acceptance and Subtasks are checklists.
+# Source of truth for ADRs: docs/00-decisions.md. Do not invent ADR numbers.
+version: 1
+generated_from: docs/05-roadmap.md
+assumption_start: "2027-01-11"
+
+labels:
+  - {name: "type:epic", color: "3E4B9E", description: "Epic, parent of features"}
+  - {name: "type:feature", color: "0075CA", description: "Feature, parent of tasks"}
+  - {name: "type:task", color: "CFD3D7", description: "Unit of work, 3 days or less"}
+  - {name: "type:spike", color: "D4C5F9", description: "Time-boxed research"}
+  - {name: "type:bug", color: "D73A4A", description: "Defect"}
+  - {name: "type:adr", color: "7F5AF0", description: "Decision record change"}
+  - {name: "type:docs", color: "006B75", description: "Documentation only"}
+  - {name: "type:security", color: "E11D21", description: "Security control or finding"}
+  - {name: "area:identity", color: "5319E7", description: "auth, user, OTP, passkey"}
+  - {name: "area:rbac-audit", color: "6F42C1", description: "roles, permissions, audit, critical settings"}
+  - {name: "area:catalog", color: "0E8A16", description: "product, category, variant"}
+  - {name: "area:seller", color: "2EA44F", description: "seller onboarding and tools"}
+  - {name: "area:checkout", color: "FBCA04", description: "cart and checkout"}
+  - {name: "area:order", color: "FEF2C0", description: "order state machine, stock"}
+  - {name: "area:payment", color: "E4B400", description: "Toss payments and webhooks"}
+  - {name: "area:settlement", color: "B08800", description: "ledger, payouts, fees, reconciliation"}
+  - {name: "area:console", color: "1D76DB", description: "admin, staff, developer console"}
+  - {name: "area:customer-app", color: "0052CC", description: "Expo customer app"}
+  - {name: "area:web-seo", color: "0969DA", description: "public website, SEO"}
+  - {name: "area:design", color: "BFD4F2", description: "Kovil Glass tokens and primitives"}
+  - {name: "area:i18n", color: "C2E0C6", description: "locales, RTL"}
+  - {name: "area:ads", color: "D93F0B", description: "placements, campaigns, sandbox"}
+  - {name: "area:notify", color: "A2EEEF", description: "SMS, alimtalk, email, push, consent"}
+  - {name: "area:search", color: "7057FF", description: "FTS, filters, recs"}
+  - {name: "area:growth", color: "F9D0C4", description: "referral, coupons, loyalty"}
+  - {name: "area:analytics", color: "8957E5", description: "events, MVs, conversion"}
+  - {name: "area:ai", color: "B60205", description: "AI platform and features"}
+  - {name: "area:infra", color: "495057", description: "Terraform, AWS, Cloudflare, CI/CD"}
+  - {name: "area:security", color: "E11D21", description: "hardening, pen test, supply chain"}
+  - {name: "area:legal", color: "5C2D91", description: "e-commerce act, PIPA, tax"}
+  - {name: "prio:P0", color: "B60205", description: "Must before next milestone exit"}
+  - {name: "prio:P1", color: "D93F0B", description: "Needed for milestone"}
+  - {name: "prio:P2", color: "FBCA04", description: "Should"}
+  - {name: "prio:P3", color: "C2E0C6", description: "Nice to have"}
+  - {name: "owner-gate", color: "000000", description: "Needs owner action (purchase, legal, account). Never agent-executed"}
+  - {name: "blocked:owner", color: "E99695", description: "Waiting on owner decision or purchase"}
+  - {name: "legal-gate", color: "5C2D91", description: "Blocks launch until counsel or adviser sign-off"}
+  - {name: "risk:residency", color: "F5A623", description: "Personal data may leave ap-northeast-2 (ADR-038)"}
+  - {name: "needs-adr", color: "FFCC80", description: "Decision not recorded yet"}
+  - {name: "ai-agent-ok", color: "7CC0FF", description: "Agent may pick up (1 day or less, tests in acceptance)"}
+
+milestones:
+  - {title: "M0-foundation", phase: P0, due_on: "2027-01-25", description: "Monorepo CI green; compose stack up; ADRs accepted"}
+  - {title: "M1-core-backend", phase: P1, due_on: "2027-02-26", description: "Auth, RBAC, audit, catalog core; ArchUnit green"}
+  - {title: "M2-app-shell", phase: P2, due_on: "2027-03-23", description: "Tokens, glass primitives, shell on Android emulator and web; i18n ko/en"}
+  - {title: "M3-commerce-mvp", phase: P3, due_on: "2027-05-11", description: "Cart to checkout to Toss test payment to order PAID; dev env", owner_gate: "AWS accounts, domain, Toss test keys"}
+  - {title: "M4-seller-settlement", phase: P4, due_on: "2027-06-19", description: "Seller onboarding; ledger; payout test; console v1", owner_gate: "Toss payout (지급대행) access"}
+  - {title: "M5-launch-clothing", phase: P5, due_on: "2027-07-24", description: "Legal gates closed; soft launch go/no-go", owner_gate: "통신판매업, tax adviser, prod account"}
+  - {title: "M6-web-ads", phase: P6, due_on: "2027-08-25", description: "Public SEO site live; ads and partner campaign", owner_gate: "Cloudflare Pro"}
+  - {title: "M7-growth-newcomer", phase: P7, due_on: "2027-12-31", description: "Food and USIM/eSIM listings; referral, coupons (rolling)", owner_gate: "USIM legal memo"}
+  - {title: "M8-ai", phase: P8, due_on: "2028-03-31", description: "First 3 AI features with residency sign-off (rolling)", owner_gate: "Consent copy"}
+  - {title: "M9-scale-hardening", phase: P9, due_on: "2028-06-30", description: "Pen test clean; PIPA review; 10x load test", owner_gate: "Pen-test vendor (paid)"}
+
+issues:
+  # ---------- E00 Foundations ----------
+  - key: E00
+    type: epic
+    title: "E00 Foundations: monorepo, CI, governance"
+    parent: null
+    milestone: M0-foundation
+    priority: P0
+    size: M
+    labels: [type:epic, prio:P0, area:infra]
+    body: |
+      Goal: buildable monorepo with CI, supply-chain baseline and governance before any feature work.
+      Exit: M0 criteria in docs/05-roadmap.md §15.1.
+      ADR: ADR-008 (monorepo), ADR-025 (CI/CD), ADR-026 (supply chain).
+
+  - key: F00-01
+    type: feature
+    title: "F00-01 Monorepo and toolchain"
+    parent: E00
+    milestone: M0-foundation
+    priority: P0
+    size: S
+    labels: [type:feature, prio:P0, area:infra]
+    body: |
+      Layout per ADR-008. pnpm + Turborepo, Gradle multi-project under backend/.
+
+  - key: F00-02
+    type: feature
+    title: "F00-02 CI baseline and supply chain"
+    parent: E00
+    milestone: M0-foundation
+    priority: P0
+    size: M
+    labels: [type:feature, prio:P0, area:security]
+    body: |
+      ci.yml, CodeQL, gitleaks, dependency-review, Dependabot, SHA pinning.
+
+  - key: F00-03
+    type: feature
+    title: "F00-03 Governance: labels, milestones, Project, templates, ADR log"
+    parent: E00
+    milestone: M0-foundation
+    priority: P0
+    size: S
+    labels: [type:feature, prio:P0, area:infra]
+    body: |
+      Creates labels, milestones and Project v2 from this file. Issue and PR templates per docs/05-roadmap.md §16.4.
+
+  - key: T00-01
+    type: task
+    title: "T00-01 pnpm + Turborepo skeleton, Gradle multi-project"
+    parent: F00-01
+    milestone: M0-foundation
+    priority: P0
+    size: M
+    labels: [type:task, prio:P0, area:infra, ai-agent-ok]
+    body: |
+      Acceptance: pnpm -r build and ./gradlew build green in CI.
+      Subtasks:
+      - [ ] root pnpm-workspace.yaml and turbo.json (remote cache off)
+      - [ ] apps/customer, apps/console, apps/web, packages/{ui,i18n,api,config} stubs
+      - [ ] backend/settings.gradle.kts with Modulith modules from ADR-001
+      - [ ] CI job per workspace
+
+  - key: T00-02
+    type: task
+    title: "T00-02 Pre-commit: gitleaks, formatter, commitlint"
+    parent: F00-01
+    milestone: M0-foundation
+    priority: P0
+    size: S
+    labels: [type:task, prio:P0, area:infra, ai-agent-ok]
+    body: |
+      Acceptance: commit containing a fake key is rejected; Conventional Commit enforced.
+      Subtasks:
+      - [ ] gitleaks pre-commit hook
+      - [ ] prettier and eslint presets in packages/config
+      - [ ] commitlint config
+
+  - key: T00-03
+    type: task
+    title: "T00-03 ci.yml: lint, unit, ArchUnit, OpenAPI diff, CodeQL, dependency review"
+    parent: F00-02
+    milestone: M0-foundation
+    priority: P0
+    size: M
+    labels: [type:task, prio:P0, area:security]
+    body: |
+      Acceptance: required checks on main; PR with breaking /v1 change fails oasdiff.
+      Subtasks:
+      - [ ] lint and unit job
+      - [ ] ArchUnit and Modulith verify job
+      - [ ] oasdiff job against main spec
+      - [ ] CodeQL, dependency-review, gitleaks jobs
+
+  - key: T00-04
+    type: task
+    title: "T00-04 SHA pinning, Dependabot, CODEOWNERS, branch protection"
+    parent: F00-02
+    milestone: M0-foundation
+    priority: P0
+    size: S
+    labels: [type:task, prio:P0, area:security, ai-agent-ok]
+    body: |
+      Acceptance: settings verified with gh api; Dependabot PR opens.
+      Subtasks:
+      - [ ] pin every action to SHA
+      - [ ] Dependabot for gradle, pnpm, github-actions, docker
+      - [ ] CODEOWNERS for payment, settlement, auth, infra
+      - [ ] branch protection applied via gh api
+
+  - key: T00-05
+    type: task
+    title: "T00-05 Labels, milestones, Project v2 from backlog.yaml"
+    parent: F00-03
+    milestone: M0-foundation
+    priority: P0
+    size: S
+    labels: [type:task, prio:P0, area:infra, ai-agent-ok]
+    body: |
+      Acceptance: gh label list and milestone count equal this file.
+      Subtasks:
+      - [ ] labels created from this file
+      - [ ] milestones M0 to M9
+      - [ ] Project v2 fields and views (manual UI step, documented)
+      - [ ] issue creation script reads this file
+
+  - key: T00-06
+    type: task
+    title: "T00-06 ADR log and template; mark spine accepted"
+    parent: F00-03
+    milestone: M0-foundation
+    priority: P0
+    size: XS
+    labels: [type:task, prio:P0, type:adr]
+    body: |
+      Acceptance: docs/00-decisions.md status is Accepted.
+      Subtasks:
+      - [ ] docs/adr/_template.md
+      - [ ] ADR index
+
+  # ---------- E19 Infra ----------
+  - key: E19
+    type: epic
+    title: "E19 Infra and deploy (local to dev)"
+    parent: null
+    milestone: M0-foundation
+    priority: P0
+    size: L
+    labels: [type:epic, prio:P0, area:infra]
+    body: |
+      Goal: local stack in P0, Terraform plan-only in P0, first billable dev env in P3 behind owner gate.
+      ADR: 020, 022, 023, 024, 025, 045.
+
+  - key: F19-01
+    type: feature
+    title: "F19-01 Local env: docker compose, Flyway V1"
+    parent: E19
+    milestone: M0-foundation
+    priority: P0
+    size: S
+    labels: [type:feature, prio:P0, area:infra]
+    body: |
+      docker compose with PG 17, MinIO, Valkey, Toss and SOLAPI mocks.
+
+  - key: F19-02
+    type: feature
+    title: "F19-02 Terraform scaffold, plan-only"
+    parent: E19
+    milestone: M0-foundation
+    priority: P0
+    size: M
+    labels: [type:feature, prio:P0, area:infra]
+    body: |
+      Modules per ADR-022. No apply path until owner approves.
+
+  - key: F19-03
+    type: feature
+    title: "F19-03 Dev env: accounts, OIDC, deploy-dev, budgets"
+    parent: E19
+    milestone: M3-commerce-mvp
+    priority: P0
+    size: L
+    labels: [type:feature, prio:P0, area:infra, owner-gate, blocked:owner]
+    body: |
+      Owner gate: AWS mgmt and nonprod accounts, domain, Cloudflare zone. Budgets 50/80/100 % (ADR-045).
+
+  - key: F19-04
+    type: feature
+    title: "F19-04 stg, UAT (ephemeral), prod (Multi-AZ, PITR)"
+    parent: E19
+    milestone: M5-launch-clothing
+    priority: P0
+    size: L
+    labels: [type:feature, prio:P0, area:infra, owner-gate]
+    body: |
+      prod account before first real customer (ADR-023). PITR 35 d (ADR-040).
+
+  - key: T19-01
+    type: task
+    title: "T19-01 docker compose: PG 17, MinIO, Valkey, Toss/SOLAPI mocks"
+    parent: F19-01
+    milestone: M0-foundation
+    priority: P0
+    size: M
+    labels: [type:task, prio:P0, area:infra, ai-agent-ok]
+    body: |
+      Acceptance: docker compose up healthy in under 2 min on a clean machine.
+      Subtasks:
+      - [ ] services with healthchecks
+      - [ ] MinIO bucket kovil-media-local
+      - [ ] Toss and SOLAPI mock servers returning canned JSON
+      - [ ] make up target
+
+  - key: T19-02
+    type: task
+    title: "T19-02 Flyway V1 baseline + Testcontainers base class"
+    parent: F19-01
+    milestone: M0-foundation
+    priority: P0
+    size: S
+    labels: [type:task, prio:P0, area:infra, ai-agent-ok]
+    body: |
+      Acceptance: migration applies to empty DB; re-run is a no-op.
+      Subtasks:
+      - [ ] Testcontainers PG 17 base class
+      - [ ] V1 creates event_publication outbox and audit_log partition scaffold
+      - [ ] migration CI job
+
+  - key: T19-03
+    type: task
+    title: "T19-03 Terraform modules skeleton, plan-only"
+    parent: F19-02
+    milestone: M0-foundation
+    priority: P0
+    size: M
+    labels: [type:task, prio:P0, area:infra, ai-agent-ok]
+    body: |
+      Acceptance: terraform validate green; no apply path exists.
+      Subtasks:
+      - [ ] modules network, ecs-service, rds-postgres, s3-bucket, sqs-queue, edge-cloudflare, ci-oidc, budgets
+      - [ ] no default values for account IDs
+      - [ ] tfvars for dev, stg, uat, prod keys only
+
+  - key: T19-04
+    type: task
+    title: "T19-04 infra-plan and infra-apply workflows, disabled until owner gate"
+    parent: F19-02
+    milestone: M0-foundation
+    priority: P0
+    size: S
+    labels: [type:task, prio:P0, area:infra]
+    body: |
+      Acceptance: apply job refuses without infrastructure environment approval.
+      Subtasks:
+      - [ ] plan workflow with read-only OIDC role
+      - [ ] apply behind infrastructure environment reviewer
+      - [ ] manual workflow_dispatch only
+
+  # ---------- E01 Identity ----------
+  - key: E01
+    type: epic
+    title: "E01 Identity and auth"
+    parent: null
+    milestone: M1-core-backend
+    priority: P0
+    size: L
+    labels: [type:epic, prio:P0, area:identity]
+    body: |
+      Goal: customer and staff authentication per ADR-009/010/017. ES256 JWT, rotating refresh, OTP, abuse controls.
+
+  - key: F01-01
+    type: feature
+    title: "F01-01 Password credentials and token service"
+    parent: E01
+    milestone: M1-core-backend
+    priority: P0
+    size: M
+    labels: [type:feature, prio:P0, area:identity, type:security]
+    body: |
+      Argon2id, ES256 JWT, opaque refresh with family revoke.
+
+  - key: F01-02
+    type: feature
+    title: "F01-02 Phone and email OTP"
+    parent: E01
+    milestone: M1-core-backend
+    priority: P0
+    size: M
+    labels: [type:feature, prio:P0, area:identity]
+    body: |
+      SOLAPI behind port (mock until owner SOLAPI account), SES behind port.
+
+  - key: F01-03
+    type: feature
+    title: "F01-03 Abuse baseline: Turnstile, rate limits"
+    parent: E01
+    milestone: M1-core-backend
+    priority: P0
+    size: S
+    labels: [type:feature, prio:P0, area:identity, type:security]
+    body: |
+      ADR-041 app-level limits. Edge rules come with Cloudflare in P3.
+
+  - key: T01-01
+    type: task
+    title: "T01-01 Email+password with Argon2id, min 10 chars, HIBP k-anon"
+    parent: F01-01
+    milestone: M1-core-backend
+    priority: P0
+    size: M
+    labels: [type:task, prio:P0, area:identity, type:security]
+    body: |
+      Acceptance: hash params asserted in test; breached password rejected (mock HIBP).
+      Subtasks:
+      - [ ] Argon2id service, parameters from config (m=19 MiB, t=2, p=1)
+      - [ ] password policy min 10 chars
+      - [ ] HIBP k-anon client behind port, mock in tests
+
+  - key: T01-02
+    type: task
+    title: "T01-02 ES256 access JWT, JWKS, rotating opaque refresh, family revoke"
+    parent: F01-01
+    milestone: M1-core-backend
+    priority: P0
+    size: L
+    labels: [type:task, prio:P0, area:identity, type:security]
+    body: |
+      Acceptance: reused refresh revokes family (test); kid rotation test passes.
+      Subtasks:
+      - [ ] ES256 key from Secrets Manager (local: file)
+      - [ ] JWKS endpoint /.well-known/jwks.json
+      - [ ] refresh table with family_id and reuse detection
+      - [ ] TTLs 15 min access, 30 d refresh, from config
+
+  - key: T01-03
+    type: task
+    title: "T01-03 OTP service: 6 digits, 5 min, 5 attempts, HMAC storage"
+    parent: F01-02
+    milestone: M1-core-backend
+    priority: P0
+    size: M
+    labels: [type:task, prio:P0, area:identity, type:security]
+    body: |
+      Acceptance: 6th attempt locked; plaintext code never stored or logged.
+      Subtasks:
+      - [ ] 6-digit generator
+      - [ ] HMAC-SHA256 storage
+      - [ ] attempts counter, 5 min TTL
+      - [ ] SOLAPI port and mock adapter
+
+  - key: T01-04
+    type: task
+    title: "T01-04 Email OTP via SES port"
+    parent: F01-02
+    milestone: M1-core-backend
+    priority: P0
+    size: S
+    labels: [type:task, prio:P0, area:identity, ai-agent-ok]
+    body: |
+      Acceptance: same OTP rules as T01-03 tests pass.
+      Subtasks:
+      - [ ] SES port
+      - [ ] mock adapter logs with OTP redacted
+
+  - key: T01-05
+    type: task
+    title: "T01-05 Turnstile verify on signup and OTP send; Bucket4j on Caffeine"
+    parent: F01-03
+    milestone: M1-core-backend
+    priority: P0
+    size: M
+    labels: [type:task, prio:P0, area:identity, type:security]
+    body: |
+      Acceptance: 429 after limit per IP, account, phone, endpoint; Turnstile failure gives 403.
+      Subtasks:
+      - [ ] Turnstile server verify
+      - [ ] Bucket4j with Caffeine
+      - [ ] keys per IP, account, phone, endpoint
+      - [ ] 429 as problem+json
+
+  - key: T01-06
+    type: task
+    title: "T01-06 Passkey (WebAuthn) registration and login stub for staff MFA"
+    parent: F01-03
+    milestone: M1-core-backend
+    priority: P1
+    size: M
+    labels: [type:task, prio:P1, area:identity, needs-adr]
+    body: |
+      Acceptance: ceremony test vectors pass; flag auth.passkey off by default.
+      Subtasks:
+      - [ ] WebAuthn library evaluation (spike output)
+      - [ ] registration and assertion endpoints
+      - [ ] feature flag auth.passkey
+
+  # ---------- E02 RBAC ----------
+  - key: E02
+    type: epic
+    title: "E02 RBAC, audit, critical settings"
+    parent: null
+    milestone: M1-core-backend
+    priority: P0
+    size: M
+    labels: [type:epic, prio:P0, area:rbac-audit]
+    body: |
+      Goal: ADR-012 role order, ADR-019 critical-change guard, audit log. Must exist before any admin write.
+
+  - key: F02-01
+    type: feature
+    title: "F02-01 Role and permission model"
+    parent: E02
+    milestone: M1-core-backend
+    priority: P0
+    size: M
+    labels: [type:feature, prio:P0, area:rbac-audit]
+    body: |
+      DEVELOPER > ADMIN > STAFF > SELLER > CUSTOMER; permission strings domain:action.
+
+  - key: F02-02
+    type: feature
+    title: "F02-02 Append-only audit log"
+    parent: E02
+    milestone: M1-core-backend
+    priority: P0
+    size: S
+    labels: [type:feature, prio:P0, area:rbac-audit, type:security]
+    body: |
+      Partitioned monthly, trigger blocks UPDATE and DELETE.
+
+  - key: F02-03
+    type: feature
+    title: "F02-03 Critical settings and change_request"
+    parent: E02
+    milestone: M1-core-backend
+    priority: P0
+    size: M
+    labels: [type:feature, prio:P0, area:rbac-audit, type:security]
+    body: |
+      24 h cooldown, DEVELOPER-only writes, step-up stub.
+
+  - key: T02-01
+    type: task
+    title: "T02-01 role_permission and user_role tables; deny-by-default"
+    parent: F02-01
+    milestone: M1-core-backend
+    priority: P0
+    size: M
+    labels: [type:task, prio:P0, area:rbac-audit]
+    body: |
+      Acceptance: unlisted endpoint returns 403 in test.
+      Subtasks:
+      - [ ] tables with FK to users
+      - [ ] seed matrix from ADR-012
+      - [ ] @PreAuthorize helper
+      - [ ] deny-by-default filter test
+
+  - key: T02-02
+    type: task
+    title: "T02-02 Guard rules: no self-role edit; ADMIN cannot grant ADMIN or DEVELOPER"
+    parent: F02-01
+    milestone: M1-core-backend
+    priority: P0
+    size: S
+    labels: [type:task, prio:P0, area:rbac-audit, type:security]
+    body: |
+      Acceptance: unit and integration tests for each rule.
+      Subtasks:
+      - [ ] service-level check
+      - [ ] controller tests
+      - [ ] ArchUnit rule on role-grant code path
+
+  - key: T02-03
+    type: task
+    title: "T02-03 audit_log partitioned monthly, append-only trigger, AuditWriter"
+    parent: F02-02
+    milestone: M1-core-backend
+    priority: P0
+    size: M
+    labels: [type:task, prio:P0, area:rbac-audit, type:security]
+    body: |
+      Acceptance: UPDATE and DELETE on audit_log raise; each privileged write logged.
+      Subtasks:
+      - [ ] monthly partition creation job
+      - [ ] trigger rejects UPDATE and DELETE
+      - [ ] AuditWriter with actor, action, target, before, after, ip, ua, requestId
+
+  - key: T02-04
+    type: task
+    title: "T02-04 Audit read API (ADMIN read, DEVELOPER full)"
+    parent: F02-02
+    milestone: M1-core-backend
+    priority: P1
+    size: S
+    labels: [type:task, prio:P1, area:rbac-audit, ai-agent-ok]
+    body: |
+      Acceptance: role matrix test.
+      Subtasks:
+      - [ ] GET /v1/audit-logs cursor paged
+      - [ ] role matrix test
+
+  - key: T02-05
+    type: task
+    title: "T02-05 system_settings.critical and change_request with 24 h cooldown"
+    parent: F02-03
+    milestone: M1-core-backend
+    priority: P0
+    size: M
+    labels: [type:task, prio:P0, area:rbac-audit, type:security]
+    body: |
+      Acceptance: apply before cooldown rejected; audit row on request and on apply.
+      Subtasks:
+      - [ ] critical column
+      - [ ] change_request table
+      - [ ] cooldown check in service
+      - [ ] audit rows on request and apply
+
+  - key: T02-06
+    type: task
+    title: "T02-06 DEVELOPER-only write path; step-up stub"
+    parent: F02-03
+    milestone: M1-core-backend
+    priority: P0
+    size: S
+    labels: [type:task, prio:P0, area:rbac-audit, type:security]
+    body: |
+      Acceptance: ADMIN write to critical setting returns 403 (test).
+      Subtasks:
+      - [ ] DEVELOPER-only endpoint
+      - [ ] step-up stub returns 412 until passkey flag enabled
+      - [ ] negative tests for ADMIN
+
+  # ---------- E03 Catalog and seller core ----------
+  - key: E03
+    type: epic
+    title: "E03 Catalog and seller core"
+    parent: null
+    milestone: M1-core-backend
+    priority: P0
+    size: L
+    labels: [type:epic, prio:P0, area:catalog]
+    body: |
+      Goal: seller grant, identity record, categories, product status machine, money and id primitives.
+
+  - key: F03-01
+    type: feature
+    title: "F03-01 Seller grant request and identity record"
+    parent: E03
+    milestone: M1-core-backend
+    priority: P0
+    size: M
+    labels: [type:feature, prio:P0, area:seller, legal-gate]
+    body: |
+      E-commerce Act art. 20 fields collected at onboarding (ADR-033).
+
+  - key: F03-02
+    type: feature
+    title: "F03-02 Categories and product status machine"
+    parent: E03
+    milestone: M1-core-backend
+    priority: P0
+    size: M
+    labels: [type:feature, prio:P0, area:catalog]
+    body: |
+      Locale jsonb names, DRAFT to REVIEW to ACTIVE to SUSPENDED.
+
+  - key: F03-03
+    type: feature
+    title: "F03-03 Money and id primitives, cursor pagination"
+    parent: E03
+    milestone: M1-core-backend
+    priority: P0
+    size: S
+    labels: [type:feature, prio:P0, area:catalog]
+    body: |
+      UUIDv7, KRW BIGINT, cursor limit max 100 (ADR-004).
+
+  - key: T03-01
+    type: task
+    title: "T03-01 seller_profile and SELLER grant request state machine"
+    parent: F03-01
+    milestone: M1-core-backend
+    priority: P0
+    size: M
+    labels: [type:task, prio:P0, area:seller]
+    body: |
+      Acceptance: only REQUESTED to VERIFYING to APPROVED or REJECTED transitions allowed.
+      Subtasks:
+      - [ ] state table
+      - [ ] transition guard
+      - [ ] SellerRequestSubmitted event via outbox
+
+  - key: T03-02
+    type: task
+    title: "T03-02 Identity fields encrypted with blind index"
+    parent: F03-01
+    milestone: M1-core-backend
+    priority: P0
+    size: M
+    labels: [type:task, prio:P0, area:seller, type:security, legal-gate]
+    body: |
+      Fields: 통신판매업 no, 사업자등록 no, representative, address. Acceptance: ciphertext in DB; blind-index lookup works.
+      Subtasks:
+      - [ ] AES-256-GCM envelope with KMS data-key port (local: env key, validated at start)
+      - [ ] blind index HMAC
+      - [ ] masked output DTO
+
+  - key: T03-03
+    type: task
+    title: "T03-03 categories tree with locale jsonb names"
+    parent: F03-02
+    milestone: M1-core-backend
+    priority: P0
+    size: M
+    labels: [type:task, prio:P0, area:catalog, ai-agent-ok]
+    body: |
+      Acceptance: ordered path query; ko and en fallback tested.
+      Subtasks:
+      - [ ] category and category_name tables
+      - [ ] recursive CTE path query
+      - [ ] ko and en fallback test
+
+  - key: T03-04
+    type: task
+    title: "T03-04 product status machine DRAFT to REVIEW to ACTIVE to SUSPENDED"
+    parent: F03-02
+    milestone: M1-core-backend
+    priority: P0
+    size: M
+    labels: [type:task, prio:P0, area:catalog]
+    body: |
+      Acceptance: illegal transition rejected.
+      Subtasks:
+      - [ ] status enum
+      - [ ] transition table
+      - [ ] review queue event
+
+  - key: T03-05
+    type: task
+    title: "T03-05 UUIDv7 generator, KRW Money type, cursor helper"
+    parent: F03-03
+    milestone: M1-core-backend
+    priority: P0
+    size: S
+    labels: [type:task, prio:P0, area:catalog, ai-agent-ok]
+    body: |
+      Acceptance: ids monotonic; limit above 100 clamped; money never float.
+      Subtasks:
+      - [ ] UUIDv7 generator
+      - [ ] Money value type (Long KRW)
+      - [ ] cursor helper with max 100
+
+  - key: T03-06
+    type: task
+    title: "T03-06 Flyway V2 and V3 catalog migrations"
+    parent: F03-02
+    milestone: M1-core-backend
+    priority: P0
+    size: S
+    labels: [type:task, prio:P0, area:catalog, ai-agent-ok]
+    body: |
+      Acceptance: migrations apply; expand/contract note in header.
+      Subtasks:
+      - [ ] V2 categories
+      - [ ] V3 products
+      - [ ] header comment
+
+  # ---------- E04 Design and shell ----------
+  - key: E04
+    type: epic
+    title: "E04 Design system and customer shell"
+    parent: null
+    milestone: M2-app-shell
+    priority: P0
+    size: L
+    labels: [type:epic, prio:P0, area:design]
+    body: |
+      Goal: Kovil Glass tokens, primitives, i18n scaffold, Expo shell with mock-API screens. ADR-029, ADR-030, ADR-005.
+
+  - key: F04-01
+    type: feature
+    title: "F04-01 Kovil Glass tokens"
+    parent: E04
+    milestone: M2-app-shell
+    priority: P0
+    size: M
+    labels: [type:feature, prio:P0, area:design]
+    body: |
+      tokens.json to Style Dictionary to CSS vars and RN theme.
+
+  - key: F04-02
+    type: feature
+    title: "F04-02 Glass primitives and fallback chain"
+    parent: E04
+    milestone: M2-app-shell
+    priority: P0
+    size: M
+    labels: [type:feature, prio:P0, area:design]
+    body: |
+      expo-glass-effect, then expo-blur, then solid surface.
+
+  - key: F04-03
+    type: feature
+    title: "F04-03 i18n scaffold and RTL"
+    parent: E04
+    milestone: M2-app-shell
+    priority: P0
+    size: S
+    labels: [type:feature, prio:P0, area:i18n]
+    body: |
+      ICU, ko and en canonical, 21 locale scaffolds, RTL logical properties.
+
+  - key: F04-04
+    type: feature
+    title: "F04-04 Expo shell and route groups"
+    parent: E04
+    milestone: M2-app-shell
+    priority: P0
+    size: M
+    labels: [type:feature, prio:P0, area:customer-app]
+    body: |
+      (shop) group and lazy (seller) group (ADR-005).
+
+  - key: F04-05
+    type: feature
+    title: "F04-05 Mock-API screens: home, category, product, cart"
+    parent: E04
+    milestone: M2-app-shell
+    priority: P0
+    size: M
+    labels: [type:feature, prio:P0, area:customer-app]
+    body: |
+      Screens use generated client from packages/api against mock server.
+
+  - key: T04-01
+    type: task
+    title: "T04-01 tokens.json to Style Dictionary to CSS vars and RN theme"
+    parent: F04-01
+    milestone: M2-app-shell
+    priority: P0
+    size: M
+    labels: [type:task, prio:P0, area:design, ai-agent-ok]
+    body: |
+      Acceptance: build emits both targets; CI diff check.
+      Subtasks:
+      - [ ] tokens.json with palette from ADR-030
+      - [ ] Style Dictionary configs for web and RN
+      - [ ] diff check in CI
+
+  - key: T04-02
+    type: task
+    title: "T04-02 GlassCard, GlassSheet, GlassTile, Price, Button, Chip"
+    parent: F04-02
+    milestone: M2-app-shell
+    priority: P0
+    size: L
+    labels: [type:task, prio:P0, area:design, ai-agent-ok]
+    body: |
+      Acceptance: snapshot tests; capability detector picks fallback.
+      Subtasks:
+      - [ ] typed primitive props
+      - [ ] capability detector: expo-glass-effect, then expo-blur, then solid
+      - [ ] snapshot tests
+
+  - key: T04-03
+    type: task
+    title: "T04-03 packages/i18n: ICU, ko and en canonical, 21 scaffolds"
+    parent: F04-03
+    milestone: M2-app-shell
+    priority: P0
+    size: M
+    labels: [type:task, prio:P0, area:i18n, ai-agent-ok]
+    body: |
+      Acceptance: missing key falls back to en then ko; ICU plural test passes.
+      Subtasks:
+      - [ ] ICU runtime
+      - [ ] ko.json and en.json, 19 empty scaffolds
+      - [ ] fallback resolver test
+
+  - key: T04-04
+    type: task
+    title: "T04-04 RTL: logical CSS lint rule; ar and ur screen test"
+    parent: F04-03
+    milestone: M2-app-shell
+    priority: P0
+    size: S
+    labels: [type:task, prio:P0, area:i18n, ai-agent-ok]
+    body: |
+      Acceptance: lint fails on margin-left; ar screen mirrors.
+      Subtasks:
+      - [ ] ESLint rule for physical properties
+      - [ ] RTL preview route
+      - [ ] I18nManager wrapper
+
+  - key: T04-05
+    type: task
+    title: "T04-05 apps/customer Expo SDK 58, Expo Router, (shop) and lazy (seller) groups"
+    parent: F04-04
+    milestone: M2-app-shell
+    priority: P0
+    size: M
+    labels: [type:task, prio:P0, area:customer-app]
+    body: |
+      Acceptance: customer bundle has no (seller) chunk (bundle test).
+      Subtasks:
+      - [ ] Expo Router layout with groups
+      - [ ] lazy import of seller stub
+      - [ ] bundle-analysis CI check
+
+  - key: T04-06
+    type: task
+    title: "T04-06 Home, category, product, cart screens on mock API"
+    parent: F04-05
+    milestone: M2-app-shell
+    priority: P0
+    size: L
+    labels: [type:task, prio:P0, area:customer-app, ai-agent-ok]
+    body: |
+      Acceptance: screens render from generated client; no hard-coded data.
+      Subtasks:
+      - [ ] generated client from packages/api
+      - [ ] four screens with loading and error states
+      - [ ] mock server contract tests
+
+  - key: T04-07
+    type: task
+    title: "T04-07 Reduce-motion and reduce-transparency; spring motion"
+    parent: F04-05
+    milestone: M2-app-shell
+    priority: P0
+    size: M
+    labels: [type:task, prio:P0, area:design]
+    body: |
+      Acceptance: toggle tests pass; frame-time sample recorded on emulator (device target is Assumption).
+      Subtasks:
+      - [ ] reduce-motion query
+      - [ ] reduce-transparency query
+      - [ ] emulator frame-time sample in issue
+
+  # ---------- Later epics (epic and feature level) ----------
+  - {key: E05, type: epic, title: "E05 Cart, checkout, orders", parent: null, milestone: M3-commerce-mvp, priority: P0, size: XL, labels: [type:epic, prio:P0, area:checkout], body: "Goal: server cart, multi-seller split, order state machine, stock reservation TTL 15 min (ADR-031)."}
+  - {key: F05-01, type: feature, title: "F05-01 Server cart and multi-seller split", parent: E05, milestone: M3-commerce-mvp, priority: P0, size: L, labels: [type:feature, prio:P0, area:checkout], body: "Cart split per seller; preview contract for promo."}
+  - {key: F05-02, type: feature, title: "F05-02 Order state machine and stock reservation", parent: E05, milestone: M3-commerce-mvp, priority: P0, size: L, labels: [type:feature, prio:P0, area:order], body: "UPDATE WHERE qty >= n RETURNING (ADR-003)."}
+  - {key: F05-03, type: feature, title: "F05-03 Checkout UI and seller identity block", parent: E05, milestone: M3-commerce-mvp, priority: P0, size: M, labels: [type:feature, prio:P0, area:checkout, legal-gate], body: "Seller 통신판매업 no and 사업자등록 no shown pre-checkout (ADR-033)."}
+  - {key: F05-04, type: feature, title: "F05-04 Coupon and promo preview hook", parent: E05, milestone: M3-commerce-mvp, priority: P1, size: S, labels: [type:feature, prio:P1, area:checkout], body: "Contract only; engine in E15."}
+  - {key: E06, type: epic, title: "E06 Payments (Toss)", parent: null, milestone: M3-commerce-mvp, priority: P0, size: M, labels: [type:epic, prio:P0, area:payment], body: "Goal: Toss flow per ADR-031; amounts never trusted from client."}
+  - {key: F06-01, type: feature, title: "F06-01 payment_intent and confirm with amount check", parent: E06, milestone: M3-commerce-mvp, priority: P0, size: M, labels: [type:feature, prio:P0, area:payment, type:security], body: "Confirm compares DB amount; writes payment and ledger in one tx."}
+  - {key: F06-02, type: feature, title: "F06-02 Webhook: signature verify, 200 within 10 s, re-fetch", parent: E06, milestone: M3-commerce-mvp, priority: P0, size: M, labels: [type:feature, prio:P0, area:payment, type:security], body: "tosspayments-webhook-signature; re-fetch by orderId before state change."}
+  - {key: F06-03, type: feature, title: "F06-03 Refund and cancel flows", parent: E06, milestone: M5-launch-clothing, priority: P0, size: M, labels: [type:feature, prio:P0, area:payment], body: "Refund over limit needs step-up."}
+  - {key: F06-04, type: feature, title: "F06-04 Payment methods: virtual account, easy pay", parent: E06, milestone: M5-launch-clothing, priority: P1, size: M, labels: [type:feature, prio:P1, area:payment], body: "Foreign cards via standard card payment; billing excluded (brief)."}
+  - {key: E07, type: epic, title: "E07 Returns, refunds, buyer protection", parent: null, milestone: M5-launch-clothing, priority: P0, size: L, labels: [type:epic, prio:P0, area:order], body: "Goal: 구매확정, returns, price-protection credit."}
+  - {key: F07-01, type: feature, title: "F07-01 구매확정 and auto-release timer", parent: E07, milestone: M5-launch-clothing, priority: P0, size: S, labels: [type:feature, prio:P0, area:settlement], body: "N = 7 days after delivery (A12)."}
+  - {key: F07-02, type: feature, title: "F07-02 Return and exchange request and inspection", parent: E07, milestone: M5-launch-clothing, priority: P0, size: M, labels: [type:feature, prio:P0, area:order], body: "Return window per policy version."}
+  - {key: F07-03, type: feature, title: "F07-03 Price-protection credit", parent: E07, milestone: M5-launch-clothing, priority: P1, size: S, labels: [type:feature, prio:P1, area:order], body: "Credit via ledger entry."}
+  - {key: E08, type: epic, title: "E08 Settlement, payouts, tax receipts", parent: null, milestone: M4-seller-settlement, priority: P0, size: XL, labels: [type:epic, prio:P0, area:settlement, legal-gate], body: "Goal: double-entry ledger, Toss 지급대행 payouts, reconciliation (ADR-032)."}
+  - {key: F08-01, type: feature, title: "F08-01 Double-entry ledger and journal rules", parent: E08, milestone: M4-seller-settlement, priority: P0, size: L, labels: [type:feature, prio:P0, area:settlement, type:security], body: "Journals sum to zero; deferred constraint trigger (ADR-003)."}
+  - {key: F08-02, type: feature, title: "F08-02 fee_policy versioned rows", parent: E08, milestone: M4-seller-settlement, priority: P0, size: S, labels: [type:feature, prio:P0, area:settlement], body: "Order stores policy version."}
+  - {key: F08-03, type: feature, title: "F08-03 Payout create and approve with step-up above 5M KRW", parent: E08, milestone: M4-seller-settlement, priority: P0, size: M, labels: [type:feature, prio:P0, area:settlement, type:security], body: "Two-step, irreversible payouts (A11)."}
+  - {key: F08-04, type: feature, title: "F08-04 Toss 지급대행 integration, batches up to 100", parent: E08, milestone: M4-seller-settlement, priority: P0, size: L, labels: [type:feature, prio:P0, area:settlement, owner-gate], body: "Needs Toss payout access (owner)."}
+  - {key: F08-05, type: feature, title: "F08-05 Daily reconciliation vs Toss settlement", parent: E08, milestone: M4-seller-settlement, priority: P0, size: M, labels: [type:feature, prio:P0, area:settlement], body: "recon_break row and alert on mismatch."}
+  - {key: F08-06, type: feature, title: "F08-06 Receipt issuance via agency model", parent: E08, milestone: M5-launch-clothing, priority: P0, size: M, labels: [type:feature, prio:P0, area:legal, legal-gate, blocked:owner], body: "Blocked on tax adviser sign-off (ADR-032/033)."}
+  - {key: E09, type: epic, title: "E09 Seller area and dashboard", parent: null, milestone: M4-seller-settlement, priority: P1, size: L, labels: [type:epic, prio:P1, area:seller], body: "Goal: seller onboarding wizard, product submit, dashboard. Lives in customer app (ADR-005)."}
+  - {key: F09-01, type: feature, title: "F09-01 Seller onboarding wizard (L1 and manual docs)", parent: E09, milestone: M4-seller-settlement, priority: P0, size: M, labels: [type:feature, prio:P0, area:seller], body: "L2 eKYC vendor optional (owner-blocked)."}
+  - {key: F09-02, type: feature, title: "F09-02 Product submit wizard and review status", parent: E09, milestone: M4-seller-settlement, priority: P1, size: M, labels: [type:feature, prio:P1, area:seller], body: "Uses E03 state machine."}
+  - {key: F09-03, type: feature, title: "F09-03 Seller dashboard: orders, payouts, ad spend", parent: E09, milestone: M4-seller-settlement, priority: P1, size: M, labels: [type:feature, prio:P1, area:seller], body: "Ad spend view arrives with E13."}
+  - {key: E10, type: epic, title: "E10 Admin console", parent: null, milestone: M4-seller-settlement, priority: P0, size: L, labels: [type:epic, prio:P0, area:console], body: "Goal: role-gated SPA per ADR-006."}
+  - {key: F10-01, type: feature, title: "F10-01 Console shell: TanStack Router guards, PWA", parent: E10, milestone: M4-seller-settlement, priority: P0, size: M, labels: [type:feature, prio:P0, area:console], body: "Route guards from /v1/me/permissions."}
+  - {key: F10-02, type: feature, title: "F10-02 Product review queue", parent: E10, milestone: M4-seller-settlement, priority: P0, size: S, labels: [type:feature, prio:P0, area:console], body: "Staff approve or reject."}
+  - {key: F10-03, type: feature, title: "F10-03 Seller verification and payout approval", parent: E10, milestone: M4-seller-settlement, priority: P0, size: M, labels: [type:feature, prio:P0, area:console, type:security], body: "Step-up re-auth for payouts."}
+  - {key: F10-04, type: feature, title: "F10-04 DEVELOPER: settings, flags, role grants, audit viewer", parent: E10, milestone: M4-seller-settlement, priority: P0, size: M, labels: [type:feature, prio:P0, area:console, type:security], body: "DEVELOPER-only routes."}
+  - {key: E11, type: epic, title: "E11 Notifications and consent", parent: null, milestone: M3-commerce-mvp, priority: P0, size: M, labels: [type:epic, prio:P0, area:notify], body: "Goal: consent registry, outbox to SQS workers, SOLAPI, SES, Expo Push (ADR-034)."}
+  - {key: F11-01, type: feature, title: "F11-01 Consent registry (service vs ad notice)", parent: E11, milestone: M3-commerce-mvp, priority: P0, size: S, labels: [type:feature, prio:P0, area:notify, legal-gate], body: "광고성 consent separate from service notices."}
+  - {key: F11-02, type: feature, title: "F11-02 Outbox to SQS to channel workers, DLQ", parent: E11, milestone: M3-commerce-mvp, priority: P0, size: M, labels: [type:feature, prio:P0, area:notify], body: "6 retries then DLQ."}
+  - {key: F11-03, type: feature, title: "F11-03 SOLAPI SMS and alimtalk adapter, per-locale templates", parent: E11, milestone: M3-commerce-mvp, priority: P0, size: M, labels: [type:feature, prio:P0, area:notify, owner-gate], body: "Sender number registration is owner action."}
+  - {key: F11-04, type: feature, title: "F11-04 Expo Push and SES email", parent: E11, milestone: M3-commerce-mvp, priority: P1, size: S, labels: [type:feature, prio:P1, area:notify], body: "Push tokens per install."}
+  - {key: E12, type: epic, title: "E12 Search, discovery, reviews", parent: null, milestone: M5-launch-clothing, priority: P1, size: L, labels: [type:epic, prio:P1, area:search], body: "Goal: PG FTS search v1, rule-based recs, reviews (ADR-005, ADR-003 search row)."}
+  - {key: F12-01, type: feature, title: "F12-01 PG FTS and pg_trgm search v1, attribute filters", parent: E12, milestone: M5-launch-clothing, priority: P1, size: M, labels: [type:feature, prio:P1, area:search], body: "OpenSearch only after 100k SKUs (ADR-005)."}
+  - {key: F12-02, type: feature, title: "F12-02 Rule-based recommendations (co-view)", parent: E12, milestone: M5-launch-clothing, priority: P2, size: M, labels: [type:feature, prio:P2, area:search], body: "No ML before data."}
+  - {key: F12-03, type: feature, title: "F12-03 Reviews: text, photo, verified purchase", parent: E12, milestone: M5-launch-clothing, priority: P1, size: M, labels: [type:feature, prio:P1, area:catalog], body: "Verified purchase = 구매확정 order."}
+  - {key: E13, type: epic, title: "E13 Ad platform and sandbox", parent: null, milestone: M6-web-ads, priority: P1, size: L, labels: [type:epic, prio:P1, area:ads, type:security], body: "Goal: seller-controlled ads, sandboxed partner HTML (ADR-035, ADR-036)."}
+  - {key: F13-01, type: feature, title: "F13-01 Placements and campaigns, seller bids and caps", parent: E13, milestone: M6-web-ads, priority: P1, size: L, labels: [type:feature, prio:P1, area:ads], body: "First-price with cap, no black-box optimizer."}
+  - {key: F13-02, type: feature, title: "F13-02 Creative pipeline: sanitizer, versioning, review queue", parent: E13, milestone: M6-web-ads, priority: P1, size: M, labels: [type:feature, prio:P1, area:ads, type:security], body: "Immutable after publish; 200 KB cap."}
+  - {key: F13-03, type: feature, title: "F13-03 Sandbox serving on ads-usercontent domain, CSP", parent: E13, milestone: M6-web-ads, priority: P1, size: M, labels: [type:feature, prio:P1, area:ads, type:security], body: "Separate eTLD+1, no cookies, postMessage allowlist."}
+  - {key: F13-04, type: feature, title: "F13-04 Impression and click events, sponsored label", parent: E13, milestone: M6-web-ads, priority: P1, size: S, labels: [type:feature, prio:P1, area:analytics], body: "Honest labeling mandatory."}
+  - {key: E14, type: epic, title: "E14 Public website and SEO", parent: null, milestone: M6-web-ads, priority: P1, size: L, labels: [type:epic, prio:P1, area:web-seo], body: "Goal: apps/web on Cloudflare with SEO (ADR-007)."}
+  - {key: F14-01, type: feature, title: "F14-01 apps/web Next.js on OpenNext Workers", parent: E14, milestone: M6-web-ads, priority: P1, size: M, labels: [type:feature, prio:P1, area:web-seo, needs-adr], body: "Fallback: Pages static plus revalidate (A2)."}
+  - {key: F14-02, type: feature, title: "F14-02 Product and category ISR, purge on ProductChanged", parent: E14, milestone: M6-web-ads, priority: P1, size: M, labels: [type:feature, prio:P1, area:web-seo], body: "revalidate 300 s."}
+  - {key: F14-03, type: feature, title: "F14-03 Blog, news, landing and campaign blocks", parent: E14, milestone: M6-web-ads, priority: P1, size: M, labels: [type:feature, prio:P1, area:web-seo], body: "Structured blocks preferred over raw HTML."}
+  - {key: F14-04, type: feature, title: "F14-04 sitemap, robots, JSON-LD, hreflang x21", parent: E14, milestone: M6-web-ads, priority: P1, size: S, labels: [type:feature, prio:P1, area:web-seo], body: "Nightly generation from DB."}
+  - {key: F14-05, type: feature, title: "F14-05 Universal and App Link files on kovil domain", parent: E14, milestone: M6-web-ads, priority: P2, size: S, labels: [type:feature, prio:P2, area:web-seo], body: "apple-app-site-association and assetlinks.json (ADR-043)."}
+  - {key: E15, type: epic, title: "E15 Growth: referral, coupons, loyalty", parent: null, milestone: M7-growth-newcomer, priority: P1, size: L, labels: [type:epic, prio:P1, area:growth], body: "Goal: referral, coupons, points (prior E03-E05)."}
+  - {key: F15-01, type: feature, title: "F15-01 Referral and welcome pack", parent: E15, milestone: M7-growth-newcomer, priority: P1, size: M, labels: [type:feature, prio:P1, area:growth], body: "Anti-abuse: device and ATO checks (ADR-041)."}
+  - {key: F15-02, type: feature, title: "F15-02 Coupons with stacking rules", parent: E15, milestone: M7-growth-newcomer, priority: P1, size: L, labels: [type:feature, prio:P1, area:growth], body: "Seller-funded and platform-funded."}
+  - {key: F15-03, type: feature, title: "F15-03 Points ledger, check-in, tiers", parent: E15, milestone: M7-growth-newcomer, priority: P1, size: M, labels: [type:feature, prio:P1, area:growth], body: "Points as ledger entries."}
+  - {key: F15-04, type: feature, title: "F15-04 Newcomer kit: food and daily goods", parent: E15, milestone: M7-growth-newcomer, priority: P1, size: M, labels: [type:feature, prio:P1, area:catalog], body: "Second category wave after clothing."}
+  - {key: F15-05, type: feature, title: "F15-05 USIM and eSIM partner listings", parent: E15, milestone: M7-growth-newcomer, priority: P1, size: M, labels: [type:feature, prio:P1, area:legal, legal-gate], body: "Partner-only listings pending legal review (ADR-033)."}
+  - {key: E16, type: epic, title: "E16 Analytics and events", parent: null, milestone: M5-launch-clothing, priority: P1, size: M, labels: [type:epic, prio:P1, area:analytics], body: "Goal: events table and MVs (ADR-008 phase 1)."}
+  - {key: F16-01, type: feature, title: "F16-01 events table, monthly partitions, first-party click IDs", parent: E16, milestone: M5-launch-clothing, priority: P1, size: M, labels: [type:feature, prio:P1, area:analytics], body: "PII-free event payloads."}
+  - {key: F16-02, type: feature, title: "F16-02 Materialized views for seller and ops KPIs", parent: E16, milestone: M5-launch-clothing, priority: P1, size: S, labels: [type:feature, prio:P1, area:analytics], body: "Read replica when available."}
+  - {key: F16-03, type: feature, title: "F16-03 Funnel dashboard in console", parent: E16, milestone: M5-launch-clothing, priority: P2, size: S, labels: [type:feature, prio:P2, area:console], body: "Read-only."}
+  - {key: E17, type: epic, title: "E17 AI platform and features", parent: null, milestone: M8-ai, priority: P2, size: XL, labels: [type:epic, prio:P2, area:ai, risk:residency], body: "Goal: AiProvider port and features per ADR-037."}
+  - {key: F17-01, type: feature, title: "F17-01 AiProvider port, Titan embeddings in Seoul, noop adapter", parent: E17, milestone: M8-ai, priority: P2, size: M, labels: [type:feature, prio:P2, area:ai, needs-adr], body: "Titan Seoul availability is Assumption A4."}
+  - {key: F17-02, type: feature, title: "F17-02 PII redaction and prompt-hash logging", parent: E17, milestone: M8-ai, priority: P2, size: S, labels: [type:feature, prio:P2, area:ai, type:security], body: "Redaction before any LLM call."}
+  - {key: F17-03, type: feature, title: "F17-03 Categorization (rules and embeddings)", parent: E17, milestone: M8-ai, priority: P2, size: M, labels: [type:feature, prio:P2, area:ai], body: "First AI feature in roadmap order."}
+  - {key: F17-04, type: feature, title: "F17-04 Search rerank", parent: E17, milestone: M8-ai, priority: P2, size: M, labels: [type:feature, prio:P2, area:ai, area:search], body: "pgvector in region."}
+  - {key: F17-05, type: feature, title: "F17-05 Support assistant with consent", parent: E17, milestone: M8-ai, priority: P2, size: L, labels: [type:feature, prio:P2, area:ai, risk:residency, legal-gate], body: "Global Claude only after disclosure and consent (ADR-037)."}
+  - {key: F17-06, type: feature, title: "F17-06 Seller assistant", parent: E17, milestone: M8-ai, priority: P2, size: M, labels: [type:feature, prio:P2, area:ai, area:seller], body: "Uses seller-scoped data only."}
+  - {key: E18, type: epic, title: "E18 Security, DR, hardening, launch readiness", parent: null, milestone: M5-launch-clothing, priority: P0, size: L, labels: [type:epic, prio:P0, area:security], body: "Goal: restore drill, load tests, pen test, PIPA register, ISMS-P check (ADR-038 to 041)."}
+  - {key: F18-01, type: feature, title: "F18-01 Restore drill runbook and first run", parent: E18, milestone: M5-launch-clothing, priority: P0, size: S, labels: [type:feature, prio:P0, area:security], body: "Quarterly; RPO 5 min, RTO 4 h (ADR-040)."}
+  - {key: F18-02, type: feature, title: "F18-02 Load test 2x (P5) and 10x (P9)", parent: E18, milestone: M5-launch-clothing, priority: P1, size: M, labels: [type:feature, prio:P1, area:security], body: "Checkout p95 under 800 ms (ADR-027)."}
+  - {key: F18-03, type: feature, title: "F18-03 Pen test (paid) and fix bar", parent: E18, milestone: M9-scale-hardening, priority: P0, size: L, labels: [type:feature, prio:P0, area:security, owner-gate], body: "Owner purchase. High and Critical open count must be 0."}
+  - {key: F18-04, type: feature, title: "F18-04 PIPA register and 국외이전 disclosure", parent: E18, milestone: M9-scale-hardening, priority: P0, size: M, labels: [type:feature, prio:P0, area:legal, risk:residency, legal-gate], body: "Covers Toss, SOLAPI, juso, SES, Expo Push, Sentry, Grafana, Cloudflare (ADR-038)."}
+  - {key: F18-05, type: feature, title: "F18-05 ISMS-P readiness check", parent: E18, milestone: M9-scale-hardening, priority: P2, size: S, labels: [type:feature, prio:P2, area:legal], body: "Re-check at 1M DAU or 10B KRW revenue (ADR-033)."}
+  - {key: F18-06, type: feature, title: "F18-06 SBOM and Cosign verify at deploy", parent: E18, milestone: M5-launch-clothing, priority: P1, size: S, labels: [type:feature, prio:P1, area:security], body: "CycloneDX; verify signature in deploy workflow."}

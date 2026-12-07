@@ -1,0 +1,21 @@
+import { Text, type TextProps } from "react-native";
+import { color, font } from "./tokens";
+
+type Variant = "display" | "title" | "bodyLg" | "body" | "caption" | "price";
+
+const weight: Record<Variant, "400" | "600" | "700" | "800"> = {
+  display: "800", title: "700", bodyLg: "600", body: "400", caption: "400", price: "800",
+};
+
+export function Txt({ variant = "body", dim, faint, tone, style, ...rest }: TextProps & {
+  variant?: Variant; dim?: boolean; faint?: boolean; tone?: string;
+}) {
+  const c = tone ?? (faint ? color.textFaint : dim ? color.textDim : color.text);
+  return (
+    <Text
+      {...rest}
+      maxFontSizeMultiplier={1.6}
+      style={[{ color: c, fontSize: font[variant], fontWeight: weight[variant], letterSpacing: variant === "display" ? -0.6 : 0, writingDirection: "auto" }, style]}
+    />
+  );
+}

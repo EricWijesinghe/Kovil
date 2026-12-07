@@ -1,0 +1,52 @@
+import { Button, Chip, GlassCard, GlassSheet, Press, Screen, Txt, space } from "@kovil/ui";
+import { router } from "expo-router";
+import { useState } from "react";
+import { View } from "react-native";
+import { LOCALES, type Locale } from "../../../src/i18n/resolve";
+import { useT } from "../../../src/i18n";
+import { useSession } from "../../../src/session/SessionProvider";
+
+/** Account hub: language picker (21 locales, ADR-029), sign-in state, seller entry only for SELLER role. */
+export default function ProfileScreen() {
+  const { t, locale, setLocale } = useT();
+  const { me, hasRole, end } = useSession();
+  const [picking, setPicking] = useState(false);
+  const pick = (l: Locale) => { setLocale(l); setPicking(false); };
+  return (
+    <Screen>
+      <Txt variant="title">{t("shop.account")}</Txt>
+      <GlassCard>
+        {me ? (
+          <>
+            <Txt variant="bodyLg">{me.name}</Txt>
+            <Button label={t("shop.signOut")} kind="glass" onPress={end} />
+          </>
+        ) : (
+          <>
+            <Txt dim>{t("shop.signInPrompt")}</Txt>
+            <Button label={t("shop.signIn")} onPress={() => router.push("/(auth)/sign-in")} />
+          </>
+        )}
+      </GlassCard>
+      {hasRole("SELLER") ? (
+        <Press onPress={() => router.push("/(seller)")} accessibilityLabel={t("shop.sellerMode")}>
+          <GlassCard><Txt variant="bodyLg">{t("shop.sellerMode")}</Txt></GlassCard>
+        </Press>
+      ) : null}
+      <Press onPress={() => setPicking(true)} accessibilityLabel={t("shop.language")}>
+        <GlassCard>
+          <Txt variant="caption" dim>{t("shop.language")}</Txt>
+          <Txt variant="bodyLg">{t(`shop.localeName.${locale}`)}</Txt>
+        </GlassCard>
+      </Press>
+      <GlassSheet visible={picking} onClose={() => setPicking(false)}>
+        <Txt variant="title">{t("shop.language")}</Txt>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
+          {LOCALES.map((l) => (
+            <Chip key={l} label={t(`shop.localeName.${l}`)} selected={l === locale} onPress={() => pick(l)} />
+          ))}
+        </View>
+      </GlassSheet>
+    </Screen>
+  );
+}

@@ -1,0 +1,4 @@
+# Background worker (outbox relay, jobs): same image, no HTTP listener. Pair with one of dev|stg|uat|prod.
+spring:
+  main:
+    web-application-type: none

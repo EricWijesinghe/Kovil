@@ -1,0 +1,41 @@
+import type { ExpoConfig } from "expo/config";
+
+// Bundle ids and scheme per ADR-044 (store release). Universal/App Links domain comes from env, never hardcoded.
+const LINK_DOMAIN = process.env.KOVIL_LINK_DOMAIN ?? "";
+const BUNDLE_ID = "com.kovil.app";
+
+const config: ExpoConfig = {
+  name: "KOVIL",
+  slug: "kovil",
+  scheme: "kovil",
+  version: "0.1.0",
+  orientation: "portrait",
+  userInterfaceStyle: "dark",
+  backgroundColor: "#07061A",
+  newArchEnabled: true,
+  icon: "./assets/icon.png",
+  ios: {
+    bundleIdentifier: BUNDLE_ID,
+    supportsTablet: true,
+    ...(LINK_DOMAIN ? { associatedDomains: [`applinks:${LINK_DOMAIN}`] } : {}),
+    infoPlist: { ITSAppUsesNonExemptEncryption: false },
+  },
+  android: {
+    package: BUNDLE_ID,
+    edgeToEdgeEnabled: true,
+    blockedPermissions: ["android.permission.RECORD_AUDIO"],
+    adaptiveIcon: { foregroundImage: "./assets/adaptive-icon.png", backgroundColor: "#14103A" },
+    ...(LINK_DOMAIN
+      ? { intentFilters: [{ action: "VIEW", autoVerify: true, data: [{ scheme: "https", host: LINK_DOMAIN }], category: ["BROWSABLE", "DEFAULT"] }] }
+      : {}),
+  },
+  web: { bundler: "metro", output: "single", favicon: "./assets/favicon.png" },
+  plugins: [
+    "expo-router",
+    ["expo-splash-screen", { image: "./assets/icon.png", imageWidth: 180, backgroundColor: "#07061A" }],
+  ],
+  experiments: { typedRoutes: false },
+  extra: { router: {} },
+};
+
+export default config;

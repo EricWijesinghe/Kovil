@@ -1,0 +1,13 @@
+# Install once with `pnpm exec lefthook install`. Gitleaks must be on PATH (see docs/04-platform.md 14.3).
+pre-commit:
+  parallel: true
+  commands:
+    gitleaks:
+      run: gitleaks git --pre-commit --staged --redact --no-banner
+    format:
+      glob: "*.{ts,tsx,js,mjs,cjs,json,yaml,yml,md}"
+      run: pnpm exec prettier --check {staged_files}
+commit-msg:
+  commands:
+    commitlint:
+      run: pnpm exec commitlint --edit {1}

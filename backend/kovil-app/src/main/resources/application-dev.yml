@@ -1,0 +1,10 @@
+# Local docker compose stack only. Placeholder credentials; never reused outside dev.
+spring:
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/kovil}
+    username: ${DATABASE_USER:kovil}
+    password: ${DATABASE_PASSWORD:kovil-local-only}
+
+logging:
+  level:
+    com.kovil: DEBUG

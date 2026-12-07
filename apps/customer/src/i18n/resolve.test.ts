@@ -1,0 +1,35 @@
+import { describe, expect, it } from "vitest";
+import { isRtl, pickLocale, translate, type Dict } from "./resolve";
+
+const dicts: Partial<Record<"en" | "ko" | "ja", Dict>> = {
+  en: { "shop.count": "{count} items", "shop.only_en": "English" },
+  ko: { "shop.count": "{count}개", "shop.only_ko": "한국어" },
+  ja: { "shop.count": "{count}点" },
+};
+
+describe("translate", () => {
+  it("uses the requested locale and replaces args", () => {
+    expect(translate(dicts, "ja", "shop.count", { count: 3 })).toBe("3点");
+  });
+
+  it("falls back to en, then ko, then the key", () => {
+    expect(translate(dicts, "ja", "shop.only_en")).toBe("English");
+    expect(translate(dicts, "ja", "shop.only_ko")).toBe("한국어");
+    expect(translate(dicts, "ja", "missing.key")).toBe("missing.key");
+  });
+});
+
+describe("pickLocale and isRtl", () => {
+  it("matches device tags by region then base language", () => {
+    expect(pickLocale(["ko-KR", "en-US"])).toBe("ko");
+    expect(pickLocale(["zh-Hans-CN"])).toBe("en");
+    expect(pickLocale(["zh-Hans"])).toBe("zh-Hans");
+    expect(pickLocale(["fr-FR"])).toBe("en");
+  });
+
+  it("flags Arabic and Urdu as RTL", () => {
+    expect(isRtl("ar")).toBe(true);
+    expect(isRtl("ur")).toBe(true);
+    expect(isRtl("ko")).toBe(false);
+  });
+});

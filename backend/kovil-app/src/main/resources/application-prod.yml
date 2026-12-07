@@ -1,0 +1,9 @@
+# prod: DATABASE_URL, DATABASE_USER, DATABASE_PASSWORD must be injected by the platform. No defaults.
+logging:
+  level:
+    com.kovil: INFO
+
+management:
+  endpoint:
+    health:
+      show-details: never
