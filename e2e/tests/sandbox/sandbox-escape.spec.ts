@@ -58,7 +58,8 @@ test.describe("sandboxed partner HTML escape", () => {
   });
 
   test("negative control: same payload WITH allow-scripts does execute (harness is not vacuous)", async ({ page }) => {
-    await page.goto("/en");
+    // about:blank: the web host CSP would block the control's inline script and hide the harness state.
+    await page.goto("about:blank");
     await page.setContent(frameHtml("allow-scripts", "<script>parent.__pwned = 1;</script>"));
     await expect.poll(async () => (await hostState(page)).pwned, { timeout: 5000 }).toBe(1);
   });
