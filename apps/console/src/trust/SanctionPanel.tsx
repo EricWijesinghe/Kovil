@@ -56,7 +56,25 @@ function SanctionRow({ sanction: s }: { sanction: SanctionView }) {
       </div>
       {s.appealNote ? <Muted>{t("trust.appealNote", { note: s.appealNote })}</Muted> : null}
       {canAppeal(s) ? <Gate min="ADMIN">{() => <AppealButtons id={s.id} />}</Gate> : null}
+      {canAppeal(s) ? <Gate min="ADMIN">{() => <LiftButton id={s.id} />}</Gate> : null}
     </Panel>
+  );
+}
+
+/** Lifting an active sanction is an ADMIN decision; the server enforces trust:sanction:lift. */
+function LiftButton({ id }: { id: string }) {
+  const qc = useQueryClient();
+  const lift = useMutation({
+    mutationFn: () => trustApi.liftSanction(id),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["trust-sanctions"] }),
+  });
+  return (
+    <div className="flex flex-col gap-2">
+      <Button variant="ghost" disabled={lift.isPending} onClick={() => lift.mutate()}>
+        {t("trust.lift")}
+      </Button>
+      {lift.isError ? <Failed message={errorMessage(lift.error)} retryLabel={t("c.retry")} onRetry={() => lift.reset()} /> : null}
+    </div>
   );
 }
 

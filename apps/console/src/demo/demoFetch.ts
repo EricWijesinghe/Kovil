@@ -43,6 +43,15 @@ const adminRoutes: Array<[RegExp, Handler]> = [
   [/^\/v1\/admin\/coupons$/, () => ok(F.COUPONS)],
   [/^\/v1\/admin\/review-reports$/, () => ok(F.DEMO_REPORTS_PAGE)],
   [/^\/v1\/admin\/seller-applications$/, () => ok(F.DEMO_APPLICATIONS_PAGE)],
+  [/^\/v1\/admin\/trust\/reports$/, () => ok(F.TRUST_REPORTS)],
+  [/^\/v1\/admin\/trust\/sanctions$/, () => ok(F.TRUST_SANCTIONS)],
+  [/^\/v1\/admin\/trust\/takedowns$/, () => ok(F.TAKEDOWNS)],
+  [/^\/v1\/admin\/media$/, () => ok(F.MEDIA_QUEUE)],
+  [/^\/v1\/admin\/media\/([^/]+)$/, (_role, id) => ok(F.MEDIA_QUEUE.find((m) => m.id === id) ?? F.MEDIA_QUEUE[0])],
+  [/^\/v1\/admin\/media\/([^/]+)\/decision$/, (_role, id) => ok(F.MEDIA_QUEUE.find((m) => m.id === id) ?? F.MEDIA_QUEUE[0])],
+  [/^\/v1\/admin\/users\/search$/, () => ok(F.USER_SEARCH)],
+  [/^\/v1\/admin\/users\/([^/]+)\/support-view$/, (_role, id) => ok({ ...F.SUPPORT_VIEW, id: decodeURIComponent(id) })],
+  [/^\/v1\/admin\/users\/[^/]+\/pii-reveal$/, () => ok(F.PII_REVEAL)],
   [/^\/v1\/admin\/auth\/logout$/, () => none],
 ];
 

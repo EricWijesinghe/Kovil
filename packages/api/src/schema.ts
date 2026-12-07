@@ -786,6 +786,7 @@ export interface paths {
          * @description critical=false: 200 SystemSetting, audited.
          *     critical=true: DEVELOPER only (403 otherwise). Requires step-up (passkey within 5 min) else 412 STEP_UP_REQUIRED
          *     until auth.passkey is enabled. Returns 202 with the ChangeRequest; it is applied via /apply after cooldown.
+         *
          */
         put: operations["updateSetting"];
         post?: never;
@@ -886,6 +887,7 @@ export interface paths {
          * Checkout. Create CREATED order from cart, reserve stock (TTL 15 min), return Toss client params
          * @description ADR-031 step 1. Totals are computed server-side; client amounts are never trusted. Stock reservation
          *     expires after 15 min (checkout saga S2, 03 §11.7.1). Replay with the same Idempotency-Key returns the stored response.
+         *
          */
         post: operations["createOrderFromCart"];
         delete?: never;
@@ -948,6 +950,7 @@ export interface paths {
          * Confirm Toss payment after buyer approval (ADR-031 step 3)
          * @description Server compares `amount` with the DB order total before calling Toss confirm (no DB tx open during the call).
          *     Mismatch returns PAYMENT_AMOUNT_MISMATCH and never calls Toss. Order must be CREATED with unexpired reservation.
+         *
          */
         post: operations["confirmPayment"];
         delete?: never;
@@ -968,6 +971,7 @@ export interface paths {
          * @description Toss redirects the buyer here with orderId, code, message on failure or on buyer cancel (PAY_PROCESS_CANCELED).
          *     Query params are untrusted. Server re-fetches the payment by orderId from Toss before any state change
          *     (FAILED and stock release only after confirmation). Responds 302 to the app deep link.
+         *
          */
         get: operations["handleTossFailRedirect"];
         put?: never;
@@ -992,6 +996,7 @@ export interface paths {
          * @description Verify `tosspayments-webhook-signature` against the raw body (UNVERIFIED header name, see docs/P3-allocation.md).
          *     Store raw body in webhook_inbox (dedupe), return 200 within 10 s (target 1 s), process async, re-fetch by orderId
          *     before any state change. Toss retries up to 7 times (1, 4, 16 ... 4096 min); handler must be idempotent.
+         *
          */
         post: operations["receiveTossWebhook"];
         delete?: never;
@@ -3617,7 +3622,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Sanction list, optionally filtered by status */
+        get: operations["adminTrustSanctionQueue"];
         put?: never;
         /** Issue a sanction directly against a product or an account */
         post: operations["adminTrustSanctionIssue"];
@@ -4192,6 +4198,47 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        TrustReportView: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            targetType: "LISTING" | "REVIEW" | "USER";
+            /** Format: uuid */
+            targetId: string;
+            reason: string;
+            /** @enum {string} */
+            status: "OPEN" | "ACTIONED" | "DISMISSED";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            decidedAt: string | null;
+        };
+        TrustSanctionView: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            userId: string;
+            /** @enum {string} */
+            type: "WARNING" | "SUSPEND" | "BAN";
+            /** @enum {string} */
+            status: "ACTIVE" | "EXPIRED" | "APPEALED" | "REVERSED";
+            reason: string;
+            /** Format: date-time */
+            issuedAt: string;
+            /** Format: date-time */
+            expiresAt: string | null;
+            appealNote: string | null;
+        };
+        TakedownNoticeView: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            listingId: string;
+            /** @enum {string} */
+            status: "RECEIVED" | "REMOVED" | "COUNTER_NOTICED" | "RESTORED" | "REJECTED";
+            /** Format: date-time */
+            receivedAt: string;
+        };
         Health: {
             /** @enum {string} */
             status: "ok";
@@ -12830,7 +12877,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["TrustReportView"][];
+                };
             };
         };
     };
@@ -12843,7 +12892,15 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    decision: "DISMISS" | "SANCTION";
+                    note: string;
+                };
+            };
+        };
         responses: {
             /** @description Report decided */
             200: {
@@ -12885,7 +12942,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["TakedownNoticeView"][];
+                };
             };
         };
     };
@@ -12970,6 +13029,28 @@ export interface operations {
             };
         };
     };
+    adminTrustSanctionQueue: {
+        parameters: {
+            query?: {
+                status?: "ACTIVE" | "EXPIRED" | "APPEALED" | "REVERSED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sanctions */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrustSanctionView"][];
+                };
+            };
+        };
+    };
     adminTrustSanctionIssue: {
         parameters: {
             query?: never;
@@ -12977,7 +13058,22 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    userId: string;
+                    /** @enum {string} */
+                    type: "WARNING" | "SUSPEND" | "BAN";
+                    reason: string;
+                    /**
+                     * Format: date-time
+                     * @description null means permanent
+                     */
+                    expiresAt: string | null;
+                };
+            };
+        };
         responses: {
             /** @description Sanction issued */
             201: {

@@ -5369,7 +5369,7 @@ paths:
           required: false
           schema: {type: integer, minimum: 1, maximum: 100}
       responses:
-        "200": {description: Open reports}
+        "200": {description: Open reports, content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/TrustReportView"}}}}}
   /v1/admin/trust/reports/{id}/decision:
     post:
       operationId: adminTrustReportDecide
@@ -5379,6 +5379,16 @@ paths:
           in: path
           required: true
           schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision, note]
+              properties:
+                decision: {type: string, enum: [DISMISS, SANCTION]}
+                note: {type: string, minLength: 1}
       responses:
         "200": {description: Report decided}
         "400": {description: Sanction kind does not fit the subject}
@@ -5397,7 +5407,7 @@ paths:
           required: false
           schema: {type: integer, minimum: 1, maximum: 100}
       responses:
-        "200": {description: Takedown notices}
+        "200": {description: Takedown notices, content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/TakedownNoticeView"}}}}}
   /v1/admin/trust/takedowns/{id}/reject:
     post:
       operationId: adminTrustTakedownReject
@@ -5435,9 +5445,28 @@ paths:
         "200": {description: Listing restored}
         "409": {description: Restore not allowed yet}
   /v1/admin/trust/sanctions:
+    get:
+      operationId: adminTrustSanctionQueue
+      summary: Sanction list, optionally filtered by status
+      parameters:
+        - {name: status, in: query, required: false, schema: {type: string, enum: [ACTIVE, EXPIRED, APPEALED, REVERSED]}}
+      responses:
+        "200": {description: Sanctions, content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/TrustSanctionView"}}}}}
     post:
       operationId: adminTrustSanctionIssue
       summary: Issue a sanction directly against a product or an account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId, type, reason, expiresAt]
+              properties:
+                userId: {type: string, format: uuid}
+                type: {type: string, enum: [WARNING, SUSPEND, BAN]}
+                reason: {type: string, minLength: 1}
+                expiresAt: {type: [string, "null"], format: date-time, description: null means permanent}
       responses:
         "201": {description: Sanction issued}
         "400": {description: Sanction kind does not fit the subject}
@@ -6304,6 +6333,37 @@ components:
       bearerFormat: JWT
       description: ES256 access JWT (15 min). Staff tokens carry aud kovil-console and expire in 5 min.
   schemas:
+    TrustReportView:
+      type: object
+      required: [id, targetType, targetId, reason, status, createdAt, decidedAt]
+      properties:
+        id: {type: string, format: uuid}
+        targetType: {type: string, enum: [LISTING, REVIEW, USER]}
+        targetId: {type: string, format: uuid}
+        reason: {type: string}
+        status: {type: string, enum: [OPEN, ACTIONED, DISMISSED]}
+        createdAt: {type: string, format: date-time}
+        decidedAt: {type: [string, "null"], format: date-time}
+    TrustSanctionView:
+      type: object
+      required: [id, userId, type, status, reason, issuedAt, expiresAt, appealNote]
+      properties:
+        id: {type: string, format: uuid}
+        userId: {type: string, format: uuid}
+        type: {type: string, enum: [WARNING, SUSPEND, BAN]}
+        status: {type: string, enum: [ACTIVE, EXPIRED, APPEALED, REVERSED]}
+        reason: {type: string}
+        issuedAt: {type: string, format: date-time}
+        expiresAt: {type: [string, "null"], format: date-time}
+        appealNote: {type: [string, "null"]}
+    TakedownNoticeView:
+      type: object
+      required: [id, listingId, status, receivedAt]
+      properties:
+        id: {type: string, format: uuid}
+        listingId: {type: string, format: uuid}
+        status: {type: string, enum: [RECEIVED, REMOVED, COUNTER_NOTICED, RESTORED, REJECTED]}
+        receivedAt: {type: string, format: date-time}
     Health:
       type: object
       required:

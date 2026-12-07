@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { findProblems, loadLocales } from "../scripts/check-i18n.mjs";
+import { coverage, findProblems, loadLocales } from "../scripts/check-i18n.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const en = { c: { hi: "Hi {name}", n: "{count} left" } };
@@ -34,6 +34,15 @@ test("placeholder drift is reported", () => {
 
 test("missing canonical locale is reported", () => {
   assert.deepEqual(findProblems({ en }), ["ko: canonical locale missing"]);
+});
+
+test("coverage reports the share of en keys each locale carries", () => {
+  const cov = coverage({ ...ok, vi: { c: { hi: "Chào {name}" } } }, ["ko", "vi", "zh-Hans"]);
+  assert.deepEqual(cov, [
+    { code: "ko", hit: 2, total: 2, pct: 100 },
+    { code: "vi", hit: 1, total: 2, pct: 50 },
+    { code: "zh-Hans", hit: 0, total: 2, pct: 0 },
+  ]);
 });
 
 test("shipped locales (21) pass the gate", () => {

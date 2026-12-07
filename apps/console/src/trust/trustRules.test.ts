@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SanctionView } from "../api/trust";
-import { canApproveMedia, canAppeal, canRevealPii, expiryFromDays, isSanctionExpired, sanctionDraftError } from "./trustRules";
+import { canApproveMedia, canAppeal, canRevealPii, expiryFromDays, isSanctionExpired, sanctionDraftError, takedownActions } from "./trustRules";
 
 const NOW = Date.parse("2026-12-08T00:00:00Z");
 
@@ -51,5 +51,11 @@ describe("trustRules", () => {
 
   it("builds an expiry N days ahead", () => {
     expect(expiryFromDays(7, NOW)).toBe("2026-12-15T00:00:00.000Z");
+  });
+
+  it("offers takedown actions by state: reject/remove on RECEIVED, restore on REMOVED", () => {
+    expect(takedownActions("RECEIVED")).toEqual(["reject", "remove"]);
+    expect(takedownActions("REMOVED")).toEqual(["restore"]);
+    expect(takedownActions("RESTORED")).toEqual([]);
   });
 });

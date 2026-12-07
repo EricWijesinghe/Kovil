@@ -65,6 +65,18 @@ jobs:
         with: { distribution: temurin, java-version: "21", cache: gradle }
       # Runs unit tests, ArchUnit, Modulith verify() and Testcontainers (Docker is on the runner).
       - run: ./gradlew build --no-daemon --console=plain
+      # Fails if any *IT / *IntegrationTest class was skipped or did not execute (filters, @Disabled, silent Docker skips).
+      - name: Assert every IT class executed
+        run: |
+          set -uo pipefail
+          expected=$(find . -path '*/src/test/*' \( -name '*IT.java' -o -name '*IntegrationTest.java' \) -not -path '*/build/*' | wc -l)
+          results() { find . -path '*/build/test-results/test/TEST-*.xml' -print0; }
+          executed=$(results | xargs -0 -r grep -ho '<testsuite name="[^"]*"' | grep -E '(IT|IntegrationTest)"$' | sort -u | wc -l)
+          skipped=$(results | xargs -0 -r grep -lE 'testsuite name="[^"]*(IT|IntegrationTest)"[^>]*skipped="[1-9]' | wc -l)
+          echo "IT classes in source: $expected, executed: $executed, classes with skips: $skipped"
+          if [ "$executed" -lt "$expected" ] || [ "$skipped" -gt 0 ]; then
+            echo "::error::IT execution below source count or skipped tests present"; exit 1
+          fi
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: backend-test-reports, path: backend/*/build/reports/tests/, retention-days: 7 }

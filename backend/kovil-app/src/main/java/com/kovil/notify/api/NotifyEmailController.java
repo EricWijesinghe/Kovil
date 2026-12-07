@@ -9,7 +9,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -44,10 +43,8 @@ public class NotifyEmailController {
   @PostMapping("/notify/ses/events")
   @PreAuthorize("permitAll()")
   public ResponseEntity<Void> sesEvents(
-      @RequestParam("token") String token,
-      @RequestHeader(value = "x-amz-sns-message-type", required = false) String messageType,
-      @RequestBody String body) {
-    sesEvents.handle(token, messageType, body);
+      @RequestParam("token") String token, @RequestBody String body) {
+    sesEvents.handle(token, body);
     return ResponseEntity.ok().build();
   }
 
