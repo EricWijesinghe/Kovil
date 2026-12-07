@@ -1883,7 +1883,12 @@
       "confirm": "Permanently delete account",
       "cancel": "Cancel",
       "done": "Deletion requested. Personal data will be removed by {date}.",
-      "alreadyDeleted": "This account has already been deleted."
+      "alreadyDeleted": "This account has already been deleted.",
+      "reauthOtpSent": "Enter the 6-digit code we sent to your email or phone.",
+      "reauthTotp": "Enter the 6-digit code from your authenticator app.",
+      "reauthCode": "6-digit code",
+      "reauthSubmit": "Verify and delete account",
+      "reauthFailed": "The code is wrong or expired. Check it and try again."
     }
   }
 }

@@ -23,7 +23,7 @@ class RoleRepository {
   }
 
   /** Returns true when a new grant row was written. */
-  boolean grant(long userId, Role role, long grantedBy) {
+  boolean grant(long userId, Role role, Long grantedBy) {
     int rows =
         jdbc.sql(
                 "INSERT INTO user_role (user_id, role, granted_by) VALUES (:u, :r, :g)"

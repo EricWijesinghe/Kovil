@@ -15,6 +15,7 @@ export interface RequestOptions {
   token?: string | undefined;
   locale?: string | undefined;
   idempotencyKey?: string;
+  stepUpToken?: string;
 }
 
 export async function apiRequest<T>(path: string, opts: RequestOptions = {}): Promise<T> {
@@ -25,6 +26,7 @@ export async function apiRequest<T>(path: string, opts: RequestOptions = {}): Pr
   if (opts.token) headers.Authorization = `Bearer ${opts.token}`;
   if (opts.locale) headers["Accept-Language"] = opts.locale;
   if (opts.idempotencyKey) headers["Idempotency-Key"] = opts.idempotencyKey;
+  if (opts.stepUpToken) headers["X-Step-Up-Token"] = opts.stepUpToken;
   const res = await fetch(`${API_BASE_URL}${path}`, {
     method: opts.method ?? "GET",
     headers,

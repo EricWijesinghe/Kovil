@@ -1,10 +1,12 @@
 package com.kovil.auth.internal;
 
+import com.kovil.auth.api.OtpChannel;
 import com.kovil.shared.ratelimit.RateLimiter;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.security.StepUpVerifier;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
+import com.kovil.user.api.UserAccounts;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -13,12 +15,14 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
+import java.util.Optional;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 /**
- * Step-up re-auth: a valid TOTP code mints a 5 min opaque token bound to the caller. Only its
- * SHA-256 is stored. Passkey proof will issue the same token later.
+ * Step-up re-auth: a valid TOTP code, or for accounts without TOTP an OTP sent to the caller's own
+ * email or phone, mints a 5 min opaque token bound to the caller. Only its SHA-256 is stored.
+ * Passkey proof will issue the same token later.
  */
 @Service
 public class StepUpService implements StepUpVerifier {
@@ -28,30 +32,82 @@ public class StepUpService implements StepUpVerifier {
 
   private final StaffLoginService staff;
   private final StepUpGrantRepository grants;
+  private final IdentityRepository identities;
+  private final OtpService otp;
+  private final UserAccounts accounts;
   private final RateLimiter limiter;
   private final Clock clock;
   private final SecureRandom random = new SecureRandom();
 
   StepUpService(
-      StaffLoginService staff, StepUpGrantRepository grants, RateLimiter limiter, Clock clock) {
+      StaffLoginService staff,
+      StepUpGrantRepository grants,
+      IdentityRepository identities,
+      OtpService otp,
+      UserAccounts accounts,
+      RateLimiter limiter,
+      Clock clock) {
     this.staff = staff;
     this.grants = grants;
+    this.identities = identities;
+    this.otp = otp;
+    this.accounts = accounts;
     this.limiter = limiter;
     this.clock = clock;
   }
 
-  public AuthDtos.StepUpToken issue(Actor actor, String code) {
-    limiter.consume("stepup:" + actor.userId(), AuthRateLimits.STEP_UP);
-    if (!staff.verifyTotp(actor.userId(), code)) {
+  /** Sends a step-up OTP to the caller's own contact. Only for accounts without TOTP. */
+  public void sendOtp(Actor actor, OtpChannel channel, ClientInfo info) {
+    if (identities.hasTotp(actor.userId())) {
       throw new ApiException(
-          HttpStatus.UNAUTHORIZED, ErrorCode.INVALID_CREDENTIALS, "Invalid credentials");
+          HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED, "TOTP is enrolled; use its code");
     }
+    String destination = contactOf(actor.userId(), channel).orElseThrow(StepUpService::noContact);
+    otp.send(channel, destination, info);
+  }
+
+  public AuthDtos.StepUpToken issue(Actor actor, String code, OtpChannel channel) {
+    limiter.consume("stepup:" + actor.userId(), AuthRateLimits.STEP_UP);
+    if (identities.hasTotp(actor.userId())) {
+      if (!staff.verifyTotp(actor.userId(), code)) {
+        throw invalidCredentials();
+      }
+    } else {
+      verifyOtp(actor.userId(), channel, code);
+    }
+    return mint(actor.userId());
+  }
+
+  private void verifyOtp(long userId, OtpChannel channel, String code) {
+    if (channel == null) {
+      throw new ApiException(
+          HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED, "channel required without TOTP");
+    }
+    String destination = contactOf(userId, channel).orElseThrow(StepUpService::noContact);
+    otp.verify(channel, destination, code);
+  }
+
+  private Optional<String> contactOf(long userId, OtpChannel channel) {
+    return channel == OtpChannel.EMAIL ? accounts.ownEmail(userId) : accounts.ownPhone(userId);
+  }
+
+  private AuthDtos.StepUpToken mint(long userId) {
     byte[] raw = new byte[TOKEN_BYTES];
     random.nextBytes(raw);
     String token = Base64.getUrlEncoder().withoutPadding().encodeToString(raw);
     Instant expiresAt = clock.instant().plus(TTL);
-    grants.insert(sha256(token), actor.userId(), expiresAt);
+    grants.insert(sha256(token), userId, expiresAt);
     return new AuthDtos.StepUpToken(token, expiresAt);
+  }
+
+  private static ApiException invalidCredentials() {
+    return new ApiException(
+        HttpStatus.UNAUTHORIZED, ErrorCode.INVALID_CREDENTIALS, "Invalid credentials");
+  }
+
+  private static ApiException noContact() {
+    return new ApiException(
+        HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED, "No contact on file for that channel");
   }
 
   @Override

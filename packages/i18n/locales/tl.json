@@ -1,75 +1,1894 @@
 {
- "c": {
-  "tagline": "Lahat ng kailangan mo, sa presyong baryo.",
-  "search": "Maghanap ng damit, pagkain, USIM…",
-  "categories": "Mga kategorya",
-  "seeAll": "Tingnan lahat",
-  "addToCart": "Idagdag sa cart",
-  "buyNow": "Bilhin ngayon",
-  "cart": "Cart",
-  "home": "Home",
-  "explore": "Tuklasin",
-  "account": "Account",
-  "emptyCart": "Walang laman ang cart mo",
-  "checkout": "Checkout",
-  "total": "Kabuuan",
-  "language": "Wika",
-  "signIn": "Mag-sign in",
-  "signOut": "Mag-sign out",
-  "phone": "Numero ng telepono",
-  "sendCode": "Ipadala ang code",
-  "code": "6-digit na code",
-  "verify": "I-verify",
-  "inStock": "{count} ang stock",
-  "soldOut": "Ubos na",
-  "save": "Tipid {pct}%",
-  "origin": "Pinagmulan",
-  "soldBy": "Ibinebenta ni {name}",
-  "newcomerKit": "Newcomer Kit",
-  "newcomerKitSub": "Lahat para sa unang linggo mo sa Korea",
-  "usimTitle": "Kumuha ng Korean SIM",
-  "usimSub": "I-activate sa sarili mong wika",
-  "tasteOfHome": "Lasang Tahanan",
-  "tasteOfHomeSub": "Pagkain mula sa bansa mo",
-  "retry": "Subukang muli",
-  "errorGeneric": "May nangyaring mali",
-  "loading": "Naglo-load…",
-  "remove": "Alisin",
-  "trending": "Trending ngayon",
-  "deals": "Village deals",
-  "noResults": "Walang resulta",
-  "added": "Naidagdag sa cart"
- },
- "k": {
-  "checkout": "Checkout",
-  "shipTo": "Ipadala sa",
-  "addAddress": "Magdagdag ng address",
-  "searchAddress": "Hanapin ang kalye o gusali",
-  "useLocation": "Gamitin ang lokasyon ko",
-  "recipient": "Tatanggap",
-  "detail": "Unit/kuwarto (hal. 101-1203)",
-  "saveAddress": "I-save ang address",
-  "shipping": "Shipping",
-  "free": "Libre",
-  "pay": "Magbayad ng {amount}",
-  "paid": "Matagumpay ang bayad",
-  "payFailed": "Hindi natapos ang bayad",
-  "orders": "Mga order ko",
-  "cancelOrder": "Kanselahin ang order",
-  "received": "Natanggap ko na",
-  "track": "Tracking number",
-  "itemsTotal": "Halaga ng item",
-  "noOrders": "Wala pang order",
-  "signInToCheckout": "Mag-sign in para mag-checkout"
- },
- "st": {
-  "CREATED": "Hinihintay ang bayad",
-  "PAID": "Bayad na",
-  "CANCELLED": "Kinansela",
-  "EXPIRED": "Nag-expire",
-  "COMPLETED": "Tapos na",
-  "PREPARING": "Inihahanda",
-  "SHIPPED": "Padating",
-  "DELIVERED": "Naihatid na"
- }
+  "c": {
+    "tagline": "Lahat ng kailangan mo, sa presyong Village.",
+    "search": "Maghanap ng damit, pagkain, USIM…",
+    "categories": "Mga kategorya",
+    "seeAll": "Tingnan lahat",
+    "addToCart": "Idagdag sa cart",
+    "buyNow": "Bumili na",
+    "cart": "Cart",
+    "home": "Home",
+    "explore": "Tuklasin",
+    "account": "Account",
+    "emptyCart": "Walang laman ang iyong cart",
+    "checkout": "Checkout",
+    "total": "Kabuuan",
+    "language": "Wika",
+    "signIn": "Mag-sign in",
+    "signOut": "Mag-sign out",
+    "phone": "Numero ng telepono",
+    "sendCode": "Ipadala ang code",
+    "code": "6-digit na code",
+    "verify": "I-verify",
+    "inStock": "{count} ang natitira",
+    "soldOut": "Ubos na",
+    "save": "Makatipid ng {pct}%",
+    "origin": "Pinagmulan",
+    "soldBy": "Ibinebenta ni {name}",
+    "newcomerKit": "Kit para sa Bagong Dating",
+    "newcomerKitSub": "Lahat ng kailangan mo sa unang linggo mo sa Korea",
+    "usimTitle": "Kumuha ng Korean SIM",
+    "usimSub": "I-activate sa sarili mong wika",
+    "tasteOfHome": "Lasa ng Tahanan",
+    "tasteOfHomeSub": "Pagkain mula sa bansa mo",
+    "retry": "Subukan muli",
+    "errorGeneric": "May nangyaring mali",
+    "loading": "Naglo-load…",
+    "remove": "Alisin",
+    "trending": "Trending ngayon",
+    "deals": "Village deals",
+    "noResults": "Walang resulta",
+    "added": "Naidagdag sa cart"
+  },
+  "s": {
+    "myProducts": "Mga produkto ko",
+    "newProduct": "Bagong produkto",
+    "applyTitle": "Buksan ang iyong shop sa KOVIL",
+    "shopName": "Pangalan ng shop",
+    "bizRegNo": "Numero ng business registration (opsyonal)",
+    "contactEmail": "Email para sa contact",
+    "submitApplication": "Isumite ang application",
+    "applicationPending": "Sinusuri pa ang application mo",
+    "applicationRejected": "Tinanggihan ang application",
+    "title": "Pangalan ng produkto",
+    "description": "Paglalarawan",
+    "price": "Presyo (KRW)",
+    "compareAt": "Regular na presyo (opsyonal)",
+    "stock": "Stock",
+    "unit": "Unit (hal. 1kg, 1 pack)",
+    "origin": "Code ng bansang pinagmulan (hal. KR)",
+    "category": "Kategorya",
+    "images": "Mga larawan (hanggang 10)",
+    "saveDraft": "I-save ang draft",
+    "submitReview": "Isumite para suriin",
+    "pause": "I-pause",
+    "resume": "Ituloy",
+    "delist": "Alisin sa listahan",
+    "reviewNote": "Tala ng reviewer",
+    "updateStock": "I-update ang stock",
+    "empty": "Wala ka pang produkto — idagdag ang una mo",
+    "saved": "Na-save",
+    "orders": "Mga order na ipapadala",
+    "ship": "Markahang naipadala",
+    "carrier": "Carrier (hal. CJ대한통운)",
+    "trackingNo": "Tracking number",
+    "noOrders": "Walang ipapadala"
+  },
+  "o": {
+    "dashboard": "Dashboard",
+    "orders": "Mga order",
+    "reviewQueue": "Pila ng review",
+    "sellers": "Mga seller",
+    "users": "Mga user",
+    "settings": "Mga setting",
+    "audit": "Audit log",
+    "approve": "Aprubahan",
+    "reject": "Tanggihan",
+    "rejectReason": "Dahilan (kailangan kapag tatanggihan)",
+    "takedown": "Ibaba",
+    "pendingProducts": "Naghihintay na produkto",
+    "liveProducts": "Live na produkto",
+    "pendingSellers": "Naghihintay na seller",
+    "totalUsers": "Aktibong user",
+    "critical": "Kritikal — developer lang",
+    "role": "Role",
+    "suspend": "I-suspend",
+    "activate": "I-activate",
+    "queueEmpty": "Malinis ang pila",
+    "noAccess": "Walang ops access ang account na ito",
+    "searchUsers": "Maghanap gamit ang telepono o pangalan",
+    "marketing": "Marketing · ad tiles",
+    "newTile": "Bagong tile",
+    "tileTitle": "Pamagat",
+    "tileSubtitle": "Subtitle",
+    "allLanguages": "Lahat ng wika",
+    "link": "Magbubukas",
+    "publish": "I-publish",
+    "retire": "Alisin",
+    "linkValue": "Category slug / search words / product id"
+  },
+  "st": {
+    "DRAFT": "Draft",
+    "PENDING_REVIEW": "Sinusuri",
+    "REJECTED": "Tinanggihan",
+    "LIVE": "Live",
+    "PAUSED": "Naka-pause",
+    "DELISTED": "Naalis sa listahan",
+    "PENDING": "Naghihintay",
+    "APPROVED": "Aprubado",
+    "SUSPENDED": "Suspendido",
+    "CREATED": "Naghihintay ng bayad",
+    "PAID": "Bayad na",
+    "CANCELLED": "Kinansela",
+    "EXPIRED": "Nag-expire",
+    "COMPLETED": "Tapos na",
+    "PREPARING": "Inihahanda",
+    "SHIPPED": "Naipadala",
+    "DELIVERED": "Naihatid"
+  },
+  "k": {
+    "checkout": "Checkout",
+    "shipTo": "Ihatid sa",
+    "addAddress": "Magdagdag ng address",
+    "searchAddress": "Maghanap ng road name o gusali",
+    "useLocation": "Gamitin ang lokasyon ko",
+    "recipient": "Tatanggap",
+    "detail": "Apt / unit (hal. 101-1203)",
+    "saveAddress": "I-save ang address",
+    "shipping": "Shipping",
+    "free": "Libre",
+    "pay": "Bayaran ang {amount}",
+    "paid": "Kumpleto na ang bayad",
+    "payFailed": "Hindi natapos ang bayad",
+    "orders": "Mga order ko",
+    "cancelOrder": "Kanselahin ang order",
+    "received": "Natanggap ko na",
+    "track": "Tracking",
+    "itemsTotal": "Mga item",
+    "noOrders": "Wala ka pang order",
+    "signInToCheckout": "Mag-sign in para mag-checkout"
+  },
+  "cn": {
+    "signIn": "Mag-sign in sa console",
+    "email": "Email ng staff",
+    "emailPlaceholder": "name@kovil.example",
+    "next": "Magpatuloy",
+    "passkey": "Gumamit ng passkey",
+    "passkeyFailed": "Hindi tinanggap ang passkey. Subukan muli o gumamit ng code.",
+    "useTotp": "Gumamit ng authenticator code",
+    "totp": "6-digit na code",
+    "verify": "I-verify",
+    "backToEmail": "Gumamit ng ibang email",
+    "mfaHint": "Kailangan ng multi-factor sign-in para sa staff.",
+    "invalidCode": "Hindi valid ang code na iyon.",
+    "noAccess": "Walang access sa console ang account na ito",
+    "stepUp": "Kumpirmahin gamit ang passkey mo para magpatuloy",
+    "stepUpRequired": "Kailangan ng step-up: kumpirmahin gamit ang passkey mo",
+    "forbidden": "Wala kang pahintulot para sa aksyong ito",
+    "signOut": "Mag-sign out",
+    "nav": "Nabigasyon ng console",
+    "skip": "Lumaktaw sa nilalaman",
+    "reviewChecklist": "QC checklist (manual hanggang ilunsad ang AI quality check)",
+    "rejectRequired": "Maglagay ng dahilan para tanggihan",
+    "kpiTitle": "Ngayon",
+    "kycTitle": "Status ng KYC",
+    "kyc": {
+      "NONE": "Hindi pa nagsisimula",
+      "L1": "Na-verify ang L1",
+      "PENDING_L2": "Naghihintay ang L2",
+      "L2_APPROVED": "Aprubado ang L2",
+      "L2_REJECTED": "Tinanggihan ang L2"
+    },
+    "orderBuyer": "Mamimili",
+    "orderTotal": "Kabuuan",
+    "orderPlaced": "Inilagay",
+    "campaignNew": "Bagong kampanya",
+    "campaignBudget": "Budget (KRW)",
+    "campaignStart": "Magsisimula",
+    "campaignEnd": "Magtatapos",
+    "campaignHtml": "Marketing HTML (HTML + CSS lang)",
+    "campaignHtmlHint": "Tatanggalin ang scripts, iframes at event attributes kapag na-publish.",
+    "campaignPreview": "Preview (sandboxed, hiwalay na origin)",
+    "campaignSave": "I-save ang draft",
+    "campaignActive": "Aktibo",
+    "campaignEnded": "Natapos",
+    "auditActor": "ID ng gumawa",
+    "auditAction": "Aksyon",
+    "auditFrom": "Mula",
+    "auditTo": "Hanggang",
+    "auditFilter": "Filter",
+    "auditAppendOnly": "Append-only na log",
+    "settingsHint": "JSON ang mga value: true, 5, \"text\". Developer lang ang makakapag-edit ng kritikal na setting.",
+    "save": "I-save",
+    "saved": "Na-save",
+    "roleAssign": "Mag-assign ng role",
+    "statusActive": "Aktibo",
+    "statusSuspended": "Suspendido",
+    "userSearch": "Maghanap ng pangalan o telepono",
+    "campaignTitle": "Pamagat",
+    "more": "Mag-load pa"
+  },
+  "w": {
+    "skip": "Lumaktaw sa nilalaman",
+    "nav": {
+      "home": "Home",
+      "sell": "Magbenta sa KOVIL",
+      "blog": "Blog",
+      "news": "Balita",
+      "clothing": "Damit"
+    },
+    "home": {
+      "title": "Presyong Village, naihahatid",
+      "tagline": "Lahat ng kailangan mo, sa presyong Village.",
+      "shopClothing": "Mamili ng damit",
+      "sellCta": "Magsimulang magbenta",
+      "customerTitle": "Para sa mga mamimili",
+      "customerBody": "Mag-browse ayon sa kategorya at tingnan ang size chart at seller bago bumili.",
+      "sellerTitle": "Para sa mga seller",
+      "sellerBody": "Mag-list ng produkto sa loob ng ilang minuto. Makita ang bawat bayad sa bawat order."
+    },
+    "sell": {
+      "title": "Magbenta sa KOVIL",
+      "body": "Irehistro ang negosyo mo, mag-list ng produkto na may variants at size chart, at makatanggap ng bayad ayon sa nai-publish na iskedyul.",
+      "feeTitle": "Mga bayarin",
+      "feeBody": "Isang breakdown ng bayarin bawat order at bawat bersyon ng patakaran. Walang nakatagong bayad.",
+      "payoutTitle": "Mga payout",
+      "payoutBody": "Makikita ang oras ng payout bago ka sumali. Kailangan ng verification para sa business seller.",
+      "applyCta": "Mag-apply magbenta"
+    },
+    "product": {
+      "sellerIdentity": "Seller",
+      "businessName": "Pangalan ng negosyo",
+      "representative": "Kinatawan",
+      "mailOrderNumber": "Numero ng mail-order sales registration (통신판매업 신고)",
+      "businessRegNumber": "Numero ng business registration",
+      "contact": "Contact",
+      "variants": "Mga opsyon",
+      "inStock": "May stock",
+      "outOfStock": "Ubos na",
+      "sizeChart": "Size chart",
+      "fit": "Fit",
+      "getApp": "Bumili sa KOVIL app"
+    },
+    "category": {
+      "empty": "Wala pang produkto.",
+      "heading": "{name}"
+    },
+    "post": {
+      "empty": "Wala pang nai-publish.",
+      "publishedOn": "Na-publish noong {date}"
+    },
+    "blog": {
+      "title": "Blog"
+    },
+    "news": {
+      "title": "Balita"
+    },
+    "campaign": {
+      "sponsored": "Sponsored",
+      "frameTitle": "{title}"
+    },
+    "consent": {
+      "title": "Cookies at analytics",
+      "body": "Ginagamit lang namin ang analytics cookies kung papayag ka. Palaging naka-on ang kinakailangang storage.",
+      "accept": "Tanggapin",
+      "reject": "Tanggihan"
+    },
+    "reviews": {
+      "title": "Mga review",
+      "none": "Wala pang review.",
+      "average": "Average rating na {rating} mula sa {count} review",
+      "fitSmall": "Maliit ang sukat",
+      "fitTrueToSize": "Tama ang sukat",
+      "fitLarge": "Malaki ang sukat"
+    },
+    "seo": {
+      "home": "Home"
+    },
+    "search": {
+      "heading": "Mga resulta ng paghahanap para sa “{query}”",
+      "label": "Maghanap ng produkto",
+      "placeholder": "Maghanap ng produkto",
+      "submit": "Maghanap",
+      "empty": "Walang produktong tumutugma sa “{query}”.",
+      "idle": "Mag-type ng keyword para maghanap.",
+      "sortLabel": "Ayusin",
+      "sort": {
+        "relevance": "Kaugnayan",
+        "newest": "Pinakabago",
+        "priceAsc": "Presyo: mababa muna",
+        "priceDesc": "Presyo: mataas muna",
+        "popular": "Sikat"
+      },
+      "filter": {
+        "size": "Sukat",
+        "color": "Kulay",
+        "fit": "Fit",
+        "freeShipping": "Libreng shipping",
+        "minPrice": "Pinakamababang presyo (KRW)",
+        "maxPrice": "Pinakamataas na presyo (KRW)",
+        "apply": "Ilapat ang filters",
+        "reset": "I-reset"
+      },
+      "loadMore": "Mag-load pa"
+    }
+  },
+  "shop": {
+    "home": "Home",
+    "browse": "Mag-browse",
+    "cart": "Cart",
+    "account": "Account",
+    "search": "Maghanap",
+    "searchPlaceholder": "Maghanap ng damit, brand",
+    "close": "Isara",
+    "back": "Bumalik",
+    "categories": "Mga kategorya",
+    "curated": "Para sa iyo",
+    "tagline": "Bagong estilo, patas na presyo",
+    "seeNew": "Tingnan ang mga bagong dating",
+    "bannerSlot": "Campaign banner",
+    "sponsoredLabel": "Sponsored",
+    "empty": "Wala pa dito",
+    "loadError": "Hindi ma-load. Tingnan ang connection mo.",
+    "retry": "Subukan muli",
+    "noResults": "Walang resulta para sa {query}",
+    "all": "Lahat",
+    "saveBadge": "Makatipid ng {pct}%",
+    "soldOut": "Ubos na",
+    "inStock": "{count} na lang",
+    "size": "Sukat",
+    "color": "Kulay",
+    "chest": "Dibdib",
+    "waist": "Baywang",
+    "length": "Haba",
+    "sizeChartNote": "Mga sukat sa cm, nakalatag ang damit.",
+    "fitLabel": "Fit",
+    "fit": {
+      "slim": "Slim",
+      "regular": "Regular",
+      "relaxed": "Relaxed",
+      "oversized": "Oversized"
+    },
+    "cat": {
+      "tops": "Mga pang-itaas",
+      "bottoms": "Mga pang-ibaba",
+      "outer": "Panlabas na damit",
+      "knit": "Knitwear"
+    },
+    "addToCart": "Idagdag sa cart",
+    "added": "Naidagdag",
+    "emptyCart": "Walang laman ang iyong cart",
+    "subtotal": "Subtotal",
+    "shipping": "Shipping",
+    "freeShipping": "Libre",
+    "total": "Kabuuan",
+    "freeShippingNote": "Libreng shipping sa order na lampas {amount}",
+    "checkoutSoon": "Magbubukas ang checkout kasama ng payments",
+    "signInToCheckout": "Mag-sign in para mag-checkout",
+    "decrease": "Bawasan ang dami",
+    "increase": "Dagdagan ang dami",
+    "qty": "Dami {count}",
+    "signIn": "Mag-sign in",
+    "signOut": "Mag-sign out",
+    "signInPrompt": "Mag-sign in para i-save ang mga order at wishlist mo.",
+    "language": "Wika",
+    "sellerMode": "Seller mode",
+    "soldBy": "Ibinebenta ni {name}",
+    "sellerIdentity": "Impormasyon ng seller",
+    "representative": "Kinatawan",
+    "businessNo": "Numero ng business registration",
+    "mailOrderNo": "Numero ng mail-order sales",
+    "localeName": {
+      "en": "English",
+      "ko": "한국어",
+      "ne": "नेपाली",
+      "bn": "বাংলা",
+      "si": "සිංහල",
+      "ru": "Русский",
+      "uz": "O‘zbekcha",
+      "ur": "اردو",
+      "hi": "हिन्दी",
+      "zh-Hans": "简体中文",
+      "vi": "Tiếng Việt",
+      "th": "ไทย",
+      "id": "Bahasa Indonesia",
+      "tl": "Tagalog",
+      "km": "ភាសាខ្មែរ",
+      "my": "မြန်မာ",
+      "mn": "Монгол",
+      "ja": "日本語",
+      "kk": "Қазақша",
+      "ky": "Кыргызча",
+      "ar": "العربية"
+    },
+    "rail": {
+      "newArrivals": "Mga bagong dating",
+      "under": "Mas mababa sa {amount}",
+      "trending": "Trending na deals"
+    },
+    "hero": {
+      "brand": "Featured",
+      "clothingFirst": "Damit muna, patas na presyo"
+    },
+    "sizeChart": "Size chart",
+    "done": "Tapos na",
+    "share": "Ibahagi",
+    "imageOf": "larawan {index} ng {total}",
+    "zoomHint": "Pinch gamit ang dalawang daliri para mag-zoom",
+    "fitSmall": "Maliit ang sukat",
+    "fitTrue": "Tama ang sukat",
+    "fitLarge": "Malaki ang sukat",
+    "fitFromReviews": "Fit, mula sa {count} review",
+    "shipFree": "Libreng shipping",
+    "shipFee": "Shipping {amount}",
+    "shipDays": "Ipinapadala sa loob ng {min}–{max} na araw ng trabaho",
+    "lowStock": "{count} na lang",
+    "searchFilter": {
+      "sort": {
+        "RELEVANCE": "Kaugnayan",
+        "NEWEST": "Pinakabago",
+        "PRICE_ASC": "Presyo: mababa muna",
+        "PRICE_DESC": "Presyo: mataas muna",
+        "POPULAR": "Sikat"
+      },
+      "freeShipping": "Libreng shipping",
+      "size": "Sukat",
+      "color": "Kulay",
+      "fit": "Fit",
+      "reset": "I-reset",
+      "loadMore": "Mag-load pa"
+    },
+    "address": "Address",
+    "contact": "Contact"
+  },
+  "auth": {
+    "signIn": "Mag-sign in",
+    "signUp": "Gumawa ng account",
+    "name": "Pangalan (gaya sa passport)",
+    "email": "Email",
+    "password": "Password (8+ na character)",
+    "phone": "Numero ng Korean mobile",
+    "code": "6-digit na code",
+    "sendCode": "Ipadala ang code",
+    "verify": "I-verify",
+    "noAccount": "Bago ka rito? Gumawa ng account",
+    "haveAccount": "May account na? Mag-sign in",
+    "method": {
+      "password": "Password",
+      "emailOtp": "Email code",
+      "phoneOtp": "Phone code"
+    },
+    "error": {
+      "GENERIC": "May nangyaring mali. Subukan muli.",
+      "UNKNOWN": "May nangyaring mali. Subukan muli.",
+      "CREDENTIALS_INVALID": "Suriin ang email at password mo.",
+      "CODE_INVALID": "Ilagay ang 6-digit na code.",
+      "EMAIL_INVALID": "Maglagay ng tamang email.",
+      "PHONE_INVALID": "Maglagay ng tamang Korean mobile number."
+    }
+  },
+  "seller": {
+    "dashboard": "Dashboard ng seller",
+    "products": "Mga produkto",
+    "newProduct": "Bagong produkto",
+    "title": "Pangalan ng produkto",
+    "brand": "Brand",
+    "price": "Presyo (KRW)",
+    "category": "Kategorya",
+    "fit": "Fit",
+    "variants": "Mga variant",
+    "colorName": "Pangalan ng kulay",
+    "stock": "Stock",
+    "removeVariant": "Alisin ang variant",
+    "save": "I-save ang produkto",
+    "noProducts": "Wala pang produkto.",
+    "variantCount": "{count} na variant",
+    "error": {
+      "titleRequired": "Maglagay ng pangalan ng produkto.",
+      "titleTooLong": "Masyadong mahaba ang pangalan ng produkto.",
+      "brandRequired": "Maglagay ng brand.",
+      "categoryRequired": "Pumili ng kategorya.",
+      "priceInvalid": "Dapat buong KRW na halaga na hindi bababa sa 100 ang presyo.",
+      "variantsRequired": "Magdagdag ng kahit isang variant (hanggang 50).",
+      "variantDuplicate": "Magkapareho ang sukat at kulay ng dalawang variant.",
+      "stockInvalid": "Hindi maaaring negatibo ang stock.",
+      "saveFailed": "Hindi ma-save. Subukan muli."
+    },
+    "onboarding": {
+      "title": "Maging seller",
+      "stepOf": "Hakbang {step} ng {total}",
+      "type": {
+        "INDIVIDUAL": "Indibidwal",
+        "CORP": "Korporasyon"
+      },
+      "displayName": "Pangalan ng store",
+      "regNo": "Numero ng business registration (10 digit)",
+      "salesRegNo": "Numero ng mail-order sales registration (통신판매업 신고; opsyonal hangga't hindi pa naiisyu)",
+      "representative": "Pangalan ng kinatawan",
+      "contact": "Email para sa contact",
+      "postalCode": "Postal code",
+      "road": "Address sa kalsada",
+      "detail": "Detalye ng address (opsyonal)",
+      "doc": {
+        "BUSINESS_REG": "Sertipiko ng business registration",
+        "SALES_REG": "Sertipiko ng mail-order sales registration",
+        "EKYC_L2": "Pag-verify ng pagkakakilanlan (L2, opsyonal)",
+        "uploadPending": "Magbubukas ang upload mamaya"
+      },
+      "reviewBody": "Sinusuri namin ang mga application bago ka makapagbenta.",
+      "openStatus": "Status ng pagbubukas",
+      "status": {
+        "NONE": "Wala pang application",
+        "REQUESTED": "Natanggap ang application",
+        "VERIFYING": "Sinusuri ang verification",
+        "APPROVED": "Aprubado",
+        "REJECTED": "Tinanggihan"
+      },
+      "error": {
+        "displayNameRequired": "Maglagay ng pangalan ng store (hanggang 100 na character).",
+        "regNoInvalid": "Suriin ang numero ng business registration. Hindi tugma ang check digit.",
+        "salesRegNoInvalid": "Gamitin ang format na 2024-지역-00123, hanggang 40 na character.",
+        "representativeRequired": "Ilagay ang pangalan ng kinatawan.",
+        "contactRequired": "Maglagay ng contact.",
+        "roadRequired": "Ilagay ang address sa kalsada.",
+        "postalCodeInvalid": "Maglagay ng 5-digit na postal code.",
+        "applyFailed": "Hindi maisumite ang application. Subukan muli."
+      }
+    },
+    "product": {
+      "error": {
+        "photosRequired": "Magdagdag ng kahit isang larawan.",
+        "photoInvalid": "Dapat https links ang mga larawan, hanggang 20.",
+        "titleKoInvalid": "Maglagay ng Korean na pamagat (hanggang 200 na character).",
+        "titleEnTooLong": "Hanggang 200 na character ang English na pamagat.",
+        "brandInvalid": "Maglagay ng brand.",
+        "categoryRequired": "Pumili ng kategorya.",
+        "priceInvalid": "Dapat buong numero na hindi bababa sa 100 KRW ang presyo.",
+        "descriptionTooLong": "Hanggang 10,000 na character ang paglalarawan.",
+        "variantsRequired": "Magdagdag ng kahit isang sukat at isang kulay.",
+        "duplicateAxis": "Dapat natatangi ang mga sukat at kulay.",
+        "axisLabelInvalid": "Dapat 1 hanggang 16 na character ang label ng sukat at 1 hanggang 32 ang kulay.",
+        "variantsTooMany": "Hanggang 200 variant lang ang maaaring mayroon ang produkto.",
+        "stockInvalid": "Dapat buong numero mula 0 hanggang 1,000,000 ang stock.",
+        "sizeChartTooLong": "Hanggang 50 row lang ang size chart.",
+        "sizeChartInvalid": "Kailangan ng size label at hindi negatibong sukat ang bawat row ng size chart.",
+        "sizeChartDuplicate": "Isang beses lang dapat lumitaw ang bawat sukat sa size chart.",
+        "originCountryInvalid": "Gumamit ng 2-letter country code, gaya ng KR.",
+        "submitFailed": "Hindi maisumite para suriin. Na-save ang draft mo; subukan muli."
+      },
+      "rejected": "Tinanggihan sa review",
+      "noReason": "Walang dahilang ibinigay.",
+      "resubmit": "Isumiteng muli para suriin",
+      "notRejected": "Tanging tinanggihang produkto lang ang maisusumiteng muli dito."
+    },
+    "wizard": {
+      "stepOf": "Hakbang {step} ng {total}",
+      "back": "Bumalik",
+      "next": "Susunod",
+      "submitForReview": "Isumite para suriin",
+      "photosHint": "I-paste ang https na link ng larawan. Idadagdag ang upload sa susunod.",
+      "photoUrl": "URL ng larawan",
+      "addPhoto": "Magdagdag ng larawan",
+      "removePhoto": "Alisin ang larawan",
+      "photoCount": "Mga larawan: {count}",
+      "titleKo": "Pamagat (Korean)",
+      "titleEn": "Pamagat (English, opsyonal)",
+      "description": "Paglalarawan",
+      "shippingGap": "Hindi pa available ang shipping fee templates sa bersyong ito. Itakda ang bansang pinagmulan sa ibaba.",
+      "originCountry": "Bansang pinagmulan (2 letra)",
+      "sizeAxis": "Label ng sukat, halimbawa S",
+      "colorAxis": "Pangalan ng kulay, halimbawa Black",
+      "addSize": "Magdagdag ng sukat",
+      "addColor": "Magdagdag ng kulay",
+      "removeAxis": "Alisin",
+      "variantCount": "Mga variant: {count}",
+      "addRow": "Magdagdag ng row ng sukat",
+      "sizeLabel": "Sukat",
+      "chestCm": "Dibdib (cm)",
+      "waistCm": "Baywang (cm)",
+      "lengthCm": "Haba (cm)",
+      "removeRow": "Alisin ang row",
+      "sizeChartCount": "Mga row ng size chart: {count}"
+    },
+    "assist": {
+      "hint": "Gumawa ng draft ng listing copy mula sa detalye ng produkto. Suriin bago ilapat.",
+      "generate": "Gumawa ng draft",
+      "apply": "Ilapat ang draft",
+      "policyFlag": "Pagsusuri sa patakaran",
+      "error": "Hindi makagawa ng draft. Subukan muli."
+    }
+  },
+  "address": {
+    "book": "Address book",
+    "add": "Magdagdag ng bagong address",
+    "query": "Maghanap ng road address (hal. Teheran-ro 1)",
+    "search": "Maghanap",
+    "searchUnavailable": "Hindi available ang paghahanap ng address. Ilagay nang manwal ang address.",
+    "recipient": "Tatanggap",
+    "phone": "Telepono",
+    "postalCode": "Postal code",
+    "road": "Address sa kalsada",
+    "detail": "Detalye ng address",
+    "save": "I-save ang address",
+    "required": "Suriin ang field na ito",
+    "loadError": "Hindi ma-load ang mga address. Subukan muli.",
+    "saveError": "Hindi ma-save ang address. Subukan muli.",
+    "limit": "Hanggang 20 address lang ang maaari mong itago."
+  },
+  "order": {
+    "checkout": "Checkout",
+    "address": "Address ng delivery",
+    "addressPlaceholder": "Darating ang address book picker kasabay ng address feature. Mananatiling sarado ang checkout hangga't walang napiling address.",
+    "selectAddress": "Pumili ng address (malapit na)",
+    "paying": "Binubuksan ang payment…",
+    "payNow": "Bayaran na",
+    "checkoutError": "Hindi nagsimula ang checkout. Suriin ang cart mo at subukan muli.",
+    "nativePaymentPending": "Hindi pa available ang bayad sa app. Mangyaring magbayad sa web muna.",
+    "confirming": "Kinukumpirma ang bayad mo…",
+    "paymentFailed": "Hindi natapos ang bayad",
+    "paymentFailedHint": "Walang siningil. Maaari kang subukan muli mula sa cart mo.",
+    "backToCart": "Bumalik sa cart",
+    "errorGeneric": "May nangyaring mali. Pakisubukan muli.",
+    "list": "Mga order ko",
+    "empty": "Wala ka pang order.",
+    "openDetail": "Buksan ang order {orderNo}",
+    "status": {
+      "CREATED": "Naghihintay ng bayad",
+      "PAID": "Bayad na",
+      "PARTIAL": "Bahagyang naipadala",
+      "CANCELLED": "Kinansela",
+      "FAILED": "Nabigo ang bayad"
+    },
+    "sellerStatus": {
+      "PENDING": "Naghihintay",
+      "PAID": "Bayad na",
+      "PREPARING": "Inihahanda",
+      "SHIPPED": "Naipadala",
+      "DELIVERED": "Naihatid",
+      "CONFIRMED": "Kinumpirma",
+      "RETURNED": "Ibinalik",
+      "SETTLED": "Naayos na",
+      "CANCELLED": "Kinansela"
+    },
+    "total": "Kabuuan",
+    "cancel": "Kanselahin ang order",
+    "tracking": "{carrier} · {trackingNo}",
+    "notShipped": "Hindi pa naipapadala",
+    "sellerOrders": "Mga order na ipapadala",
+    "sellerEmpty": "Walang order na kailangang i-fulfill ngayon.",
+    "markPreparing": "Markahang inihahanda",
+    "markShipped": "Markahang naipadala",
+    "carrier": "Carrier code (hal. cj_logistics)",
+    "trackingNo": "Tracking number",
+    "errorCarrier": "Gumamit ng 2–32 maliit na letra, numero, o underscore.",
+    "errorTracking": "Gumamit ng 4–40 na letra, numero, o hyphen.",
+    "sellerCount": "{count} (na) seller"
+  },
+  "pay": {
+    "title": "Mga payout",
+    "empty": "Walang payout sa status na ito",
+    "stepUpHint": "Kailangan ng step-up passkey",
+    "reconciliation": "Reconciliation",
+    "reportDate": "Petsa ng report (blangko = ngayon)",
+    "runReport": "Patakbuhin ang report",
+    "paymentsKrw": "Mga bayad",
+    "pgClearingKrw": "Na-post ang PG clearing",
+    "unbalanced": "Hindi balanseng journal (dapat 0)"
+  },
+  "gr": {
+    "ads": {
+      "title": "Mga ad campaign",
+      "empty": "Wala pang campaign."
+    },
+    "campaign": {
+      "new": "Bagong campaign",
+      "detail": "Campaign",
+      "status": "Status",
+      "name": "Pangalan ng campaign",
+      "owner": "Uri ng may-ari",
+      "ownerId": "ID ng may-ari",
+      "partnerId": "Partner ID (kailangan para sa partner at CPA)",
+      "pricing": "Modelo ng presyo",
+      "bid": "Pinakamataas na CPC bid (KRW)",
+      "cpaCap": "CPA cap (KRW)",
+      "budget": "Budget (KRW)",
+      "pacing": "Pacing",
+      "start": "Magsisimula",
+      "end": "Magtatapos",
+      "save": "Gumawa ng campaign"
+    },
+    "owner": {
+      "STAFF": "Staff",
+      "SELLER": "Seller",
+      "PARTNER": "Partner"
+    },
+    "pricing": {
+      "CPC": "Bayad bawat click",
+      "FIXED": "Nakapirmi (bawat impression)",
+      "CPA": "Bayad bawat acquisition"
+    },
+    "pacing": {
+      "EVEN": "Pantay na pagkalat",
+      "ASAP": "Sa lalong madaling panahon"
+    },
+    "status": {
+      "ACTIVE": "Aktibo",
+      "PAUSED": "Naka-pause",
+      "ENDED": "Natapos",
+      "DRAFT": "Draft",
+      "PUBLISHED": "Na-publish",
+      "ARCHIVED": "Na-archive"
+    },
+    "flight": {
+      "title": "Mga placement",
+      "hint": "Bawat flight ay naglalagay ng campaign na ito sa isang placement.",
+      "placement": "Placement",
+      "locales": "Mga locale",
+      "localesHint": "Paghiwalayin ng kuwit; kapag blangko, lahat ng locale",
+      "weight": "Weight (1-1000)",
+      "add": "Magdagdag ng placement",
+      "added": "{count} placement ang naidagdag sa session na ito"
+    },
+    "placement": {
+      "HOME_BANNER": "Home banner",
+      "CATEGORY_BANNER": "Category banner",
+      "SEARCH_BANNER": "Search banner",
+      "CAMPAIGN_LANDING": "Campaign landing page",
+      "SELLER_PROMOTION": "Promosyon ng seller",
+      "SPONSORED_PRODUCT": "Sponsored na produkto",
+      "SPONSORED_CATEGORY": "Sponsored na kategorya"
+    },
+    "creative": {
+      "title": "Mga creative",
+      "new": "Bagong creative",
+      "empty": "Wala pang creative.",
+      "kind": "Uri ng creative",
+      "block": "Block",
+      "html": "HTML",
+      "variant": "Variant (A/B label)",
+      "locale": "Locale",
+      "headline": "Headline (hanggang 60)",
+      "cta": "CTA label (hanggang 20)",
+      "imageUrl": "Image URL (https)",
+      "ctaUrl": "CTA URL (https)",
+      "save": "Isumite para suriin",
+      "previewTitle": "Preview ng creative (sandboxed, walang scripts)"
+    },
+    "review": {
+      "REVIEW": "Sinusuri",
+      "APPROVED": "Aprubado",
+      "REJECTED": "Tinanggihan",
+      "approve": "Aprubahan",
+      "reject": "Tanggihan"
+    },
+    "ab": {
+      "title": "Mga resulta ng A/B",
+      "empty": "Wala pang resulta ng variant.",
+      "caption": "Mga resulta ng A/B variant",
+      "variant": "Variant",
+      "impressions": "Impressions",
+      "clicks": "Clicks",
+      "ctr": "CTR",
+      "cvr": "CVR",
+      "cpa": "CPA"
+    },
+    "cms": {
+      "title": "Pamagat",
+      "new": "Bagong pahina",
+      "empty": "Walang pahinang tumutugma sa mga filter na ito.",
+      "statusFilter": "Status",
+      "kindFilter": "Uri",
+      "allKinds": "Lahat ng uri",
+      "kind": "Uri",
+      "slug": "Slug",
+      "slugHint": "Maliliit na letra, numero, at hyphen",
+      "locale": "Locale {locale}",
+      "body": "Nilalaman",
+      "bodyHint": "# heading, ![alt](https://image), [label](https://link); ang ibang linya ay talata",
+      "addLocale": "Magdagdag ng locale",
+      "pickLocale": "Pumili ng locale",
+      "seoTitle": "SEO title (hanggang 70)",
+      "seoDescription": "SEO description (hanggang 160)",
+      "publishAt": "I-publish sa",
+      "publishAtHint": "Kapag blangko, mapu-publish pagbabago ng status",
+      "save": "I-save ang pahina",
+      "status": "Status ng publikasyon",
+      "preview": "Preview",
+      "previewLocale": "Locale ng preview",
+      "pageTitle": "Pamagat"
+    },
+    "kind": {
+      "blog": "Blog",
+      "news": "Balita",
+      "landing": "Landing"
+    },
+    "err": {
+      "name": "Maglagay ng pangalan ng campaign (hanggang 120)",
+      "owner": "Maglagay ng owner ID",
+      "budget": "Dapat at least 1 KRW ang budget",
+      "bid": "Dapat at least 1 KRW ang pinakamataas na bid",
+      "partner": "Kailangan ang partner ID",
+      "cpaCap": "Dapat at least 1 KRW ang CPA cap",
+      "schedule": "Dapat pagkatapos ng simula ang pagtatapos",
+      "variant": "Variant: letra, numero, _ o - (hanggang 16)",
+      "headline": "Kailangan ang headline (hanggang 60)",
+      "cta": "Hanggang 20 character ang CTA label",
+      "imageUrl": "Dapat https ang image URL",
+      "ctaUrl": "Dapat https ang CTA URL",
+      "htmlScript": "Hindi pinapayagan ang scripts at javascript: links",
+      "htmlFrame": "Hindi pinapayagan ang iframes at embedded objects",
+      "htmlHandler": "Hindi pinapayagan ang inline event handlers (on*)",
+      "htmlSize": "Dapat 200 KB pababa ang HTML",
+      "slug": "Slug: maliliit na letra, numero, hyphen (hanggang 96)",
+      "titleRequired": {
+        "en": "Kailangan ang English title",
+        "ko": "Kailangan ang Korean title"
+      },
+      "titleLength": "Hanggang 200 character ang mga pamagat",
+      "seoTitle": "Hanggang 70 character ang SEO title",
+      "seoDescription": "Hanggang 160 character ang SEO description",
+      "publishAt": "Hindi valid na petsa ang oras ng publikasyon",
+      "bodyBlocks": "Hanggang 100 block lang ang maaaring nasa nilalaman"
+    },
+    "nav": {
+      "ads": "Ads",
+      "cms": "Nilalaman"
+    }
+  },
+  "ops": {
+    "reports": {
+      "title": "Mga report ng review",
+      "empty": "Walang bukas na report.",
+      "uphold": "Panatilihin (itago ang review)",
+      "dismiss": "I-dismiss ang report",
+      "hide": "Itago ang review",
+      "restore": "Ibalik ang review",
+      "hideReason": "Dahilan ng pagtatago (kailangan)"
+    },
+    "reason": {
+      "SPAM": "Spam",
+      "ABUSE": "Pang-aabuso",
+      "FAKE": "Pekeng review",
+      "PERSONAL_INFO": "Personal na impormasyon",
+      "OTHER": "Iba pa"
+    },
+    "reportStatus": {
+      "OPEN": "Bukas",
+      "UPHELD": "Pinanatili",
+      "DISMISSED": "Na-dismiss"
+    },
+    "reviewStatus": {
+      "PUBLISHED": "Na-publish",
+      "HIDDEN": "Nakatago"
+    },
+    "apps": {
+      "title": "Mga application ng seller",
+      "empty": "Walang application na naghihintay ng review.",
+      "approve": "Aprubahan",
+      "reject": "Tanggihan",
+      "rejectReason": "Dahilan ng pagtanggi (kailangan)",
+      "kyc": {
+        "level": "Tier",
+        "bizReg": "Numero ng business reg.",
+        "salesReg": "Numero ng mail-order sales",
+        "salesRegNone": "Hindi ibinigay",
+        "docs": "Mga dokumento",
+        "docType": {
+          "BUSINESS_REG": "Business registration",
+          "SALES_REG": "Mail-order sales registration",
+          "EKYC_L2": "L2 eKYC"
+        },
+        "docStatus": {
+          "PENDING_REVIEW": "Naghihintay ng review",
+          "VERIFIED": "Na-verify",
+          "REJECTED": "Tinanggihan",
+          "SUBMITTED": "Naisumite",
+          "NOT_PROVIDED": "Hindi ibinigay",
+          "NOT_STARTED": "Hindi pa nagsisimula",
+          "PENDING": "Naghihintay",
+          "APPROVED": "Aprubado"
+        }
+      }
+    },
+    "appStatus": {
+      "REQUESTED": "Hiniling",
+      "VERIFYING": "Vine-verify",
+      "APPROVED": "Aprubado",
+      "REJECTED": "Tinanggihan"
+    },
+    "title": "Pang-araw-araw na buod",
+    "day": "Araw",
+    "source": "Pinagmulan: {source}",
+    "brief": "Pang-araw-araw na buod"
+  },
+  "notify": {
+    "title": "Mga notification",
+    "back": "Bumalik",
+    "refresh": "I-refresh",
+    "channel": {
+      "push": "Push",
+      "sms": "SMS",
+      "email": "Email"
+    },
+    "service": {
+      "title": "Mga service notice",
+      "explain": "Mga update sa order, bayad, at shipping. Ipinapadala ang mga ito kahit hindi ka pumayag sa marketing."
+    },
+    "marketing": {
+      "title": "Pahintulot sa marketing messages",
+      "explain": "Tumanggap ng promosyon at alok (광고성 정보 수신 동의 — pahintulot sa pagtanggap ng promotional information). Hiwalay ito sa service notice at puwedeng baguhin anumang oras.",
+      "grantedAt": "Pumayag noong {at}",
+      "withdrawnAt": "Binawi noong {at}",
+      "never": "Wala pang tala ng pahintulot sa marketing",
+      "grant": "Pumayag sa marketing messages",
+      "withdraw": "Bawiin ang pahintulot sa marketing",
+      "channelsTitle": "Mga channel ng marketing",
+      "smsHint": "Ang SMS para sa marketing ay opt-in lang at nakapatay hangga't hindi mo ito binubuksan.",
+      "needsConsent": "Magbigay ng pahintulot sa marketing para ma-enable ang mga marketing channel."
+    },
+    "quiet": {
+      "note": "Hindi ipinapadala ang marketing messages sa pagitan ng {start} at {end}."
+    },
+    "error": {
+      "load": "Hindi ma-load ang mga setting ng notification.",
+      "save": "Hindi ma-save. Pakisubukan muli."
+    },
+    "tracking": {
+      "title": "Delivery tracking",
+      "loading": "Naglo-load ng tracking…",
+      "error": "Hindi ma-load ang tracking.",
+      "notShipped": "Hindi pa naipapadala",
+      "waybill": "{carrier} · {trackingNo}",
+      "exception": "May problema sa delivery, makipag-ugnayan sa carrier",
+      "status": {
+        "REGISTERED": "Nairehistro ang shipment",
+        "IN_TRANSIT": "Nasa biyahe",
+        "OUT_FOR_DELIVERY": "Lumabas para ihatid",
+        "DELIVERED": "Naihatid"
+      },
+      "state": {
+        "done": "tapos na",
+        "current": "kasalukuyan",
+        "todo": "naghihintay"
+      }
+    }
+  },
+  "returns": {
+    "title": "Mga return at exchange",
+    "start": "Humiling ng return o exchange",
+    "empty": "Wala ka pang return o exchange request.",
+    "errorGeneric": "Hindi ma-load. Subukan muli.",
+    "openDetail": "Buksan ang {kind} request",
+    "requestTitle": "Humiling ng return o exchange",
+    "windowClosed": "Tinatanggap ang return sa loob ng 7 araw mula sa delivery. Lampas na sa palugit ang order na ito.",
+    "line": "Item",
+    "kindLabel": "Uri ng request",
+    "reasonLabel": "Dahilan",
+    "qty": "Dami",
+    "exchangeSize": "Sukat at kulay para sa exchange",
+    "exchangeUnavailable": "Hindi pa available ang mga sukat para sa exchange ng item na ito.",
+    "photos": "Maglakip ng larawan (malapit na)",
+    "submit": "Isumite ang request",
+    "kind": {
+      "RETURN": "Return (refund)",
+      "EXCHANGE": "Exchange"
+    },
+    "reason": {
+      "SIZE_MISMATCH": "Hindi tama ang sukat",
+      "DEFECTIVE": "Sira",
+      "WRONG_ITEM": "Maling item",
+      "NOT_AS_DESCRIBED": "Hindi tulad ng paglalarawan",
+      "CHANGED_MIND": "Nagbago ang isip ko"
+    },
+    "status": {
+      "REQUESTED": "Hiniling",
+      "REJECTED": "Tinanggihan",
+      "APPROVED": "Aprubado",
+      "PICKUP_SCHEDULED": "Naka-schedule ang pickup",
+      "RECEIVED": "Natanggap ng seller",
+      "COMPLETED": "Tapos na",
+      "INSPECTION_FAILED": "Bigo ang inspeksyon"
+    },
+    "detail": {
+      "reason": "Dahilan",
+      "requested": "Hiniling noong",
+      "pickup": "Pickup",
+      "pickupNone": "Hindi pa naka-schedule ang pickup",
+      "refund": "Halaga ng refund"
+    },
+    "error": {
+      "RETURN_WINDOW_CLOSED": "Lumipas na ang 7-araw na palugit ng return para sa delivery na ito.",
+      "RETURN_NOT_ELIGIBLE": "Hindi maaaring i-return ang item na ito.",
+      "RETURN_ALREADY_OPEN": "Bukas na ang request para sa item na ito.",
+      "generic": "Hindi maipadala ang request. Subukan muli."
+    }
+  },
+  "reviews": {
+    "title": "Mga review",
+    "none": "Wala pang review.",
+    "count": "{count} review",
+    "stars": "{rating} sa 5 bituin",
+    "fitTitle": "Fit",
+    "fit": {
+      "SMALL": "Maliit ang sukat",
+      "TRUE_TO_SIZE": "Tama ang sukat",
+      "LARGE": "Malaki ang sukat"
+    },
+    "bodyInfo": "Taas {height} cm · Timbang {weight} kg",
+    "photo": "Larawan ng review",
+    "sellerReply": "Sagot ng seller",
+    "helpful": "Nakatulong ({count})",
+    "report": "I-report",
+    "reportTitle": "Bakit mo ni-report ang review na ito?",
+    "reportSubmit": "Ipadala ang report",
+    "reason": {
+      "SPAM": "Spam",
+      "ABUSE": "Nakakasakit",
+      "FAKE": "Peke o hindi totoong pagbili",
+      "PERSONAL_INFO": "Naglalaman ng personal na impormasyon",
+      "OTHER": "Iba pa"
+    },
+    "more": "Mag-load pa",
+    "write": "Sumulat ng review",
+    "writeTitle": "Sumulat ng review",
+    "editTitle": "I-edit ang review mo",
+    "ratingLabel": "Ang rating mo",
+    "fitQuestion": "Ano ang fit?",
+    "titleLabel": "Pamagat (opsyonal)",
+    "bodyLabel": "Review (opsyonal)",
+    "bodyOptIn": "Ibahagi ang taas at timbang ko",
+    "bodyOptInHelp": "Opsyonal. Ipapakita kasama ng review mo para matulungan ang iba na pumili ng sukat.",
+    "heightLabel": "Taas (cm)",
+    "weightLabel": "Timbang (kg)",
+    "submit": "Isumite ang review",
+    "delete": "Burahin ang review",
+    "loadError": "Hindi ma-load ang mga review.",
+    "retry": "Subukan muli",
+    "err": {
+      "rating": "Pumili ng rating mula 1 hanggang 5.",
+      "title": "Masyadong mahaba ang pamagat.",
+      "body": "Masyadong mahaba ang review.",
+      "bodyRange": "Dapat 100 hanggang 250 cm ang taas at 25 hanggang 300 kg ang timbang.",
+      "notEligible": "Tanging mga na-verify na mamimili ng delivered na order ang maaaring mag-review ng produktong ito.",
+      "alreadyReviewed": "Na-review mo na ang produktong ito.",
+      "alreadyReported": "Na-report mo na ang review na ito.",
+      "rateLimited": "Sobrang dami ng pagsubok. Subukan muli mamaya.",
+      "generic": "May nangyaring mali. Pakisubukan muli."
+    }
+  },
+  "sellerMoney": {
+    "title": "Settlement",
+    "loadFailed": "Hindi ma-load ang settlement data.",
+    "retry": "Subukan muli",
+    "openAccount": "Payout account",
+    "openStatus": "Status ng onboarding",
+    "balance": {
+      "available": "Available na balanse",
+      "reservedKrw": "Nakalaan",
+      "pendingKrw": "Naghihintay",
+      "paidOutKrw": "Naibayad na"
+    },
+    "payouts": {
+      "title": "Kasaysayan ng payout",
+      "empty": "Wala pang payout."
+    },
+    "payoutStatus": {
+      "PROPOSED": "Iminungkahi",
+      "APPROVED": "Aprubado",
+      "SENT": "Naipadala",
+      "FAILED": "Nabigo",
+      "REJECTED": "Tinanggihan"
+    },
+    "account": {
+      "title": "Payout account",
+      "current": "Naka-file na account",
+      "none": "Wala pang naka-set na payout account.",
+      "holdEnds": "Magsisimula ang payout pagkatapos ng {date} (24-oras na hold).",
+      "bank": "Bank code (3 digit)",
+      "number": "Numero ng account",
+      "hint": "Magsisimulang muli ang 24-oras na hold kapag nag-save ng bagong account. Hindi na ipapakita ang buong numero pagkatapos i-save.",
+      "save": "I-save ang account",
+      "error": {
+        "bankCodeInvalid": "Maglagay ng 3-digit na bank code.",
+        "accountInvalid": "Maglagay ng 6 hanggang 20 digit.",
+        "saveFailed": "Hindi ma-save ang account. Subukan muli."
+      }
+    },
+    "status": {
+      "title": "Status ng onboarding",
+      "application": "Application",
+      "applicationStatus": {
+        "REQUESTED": "Hiniling",
+        "VERIFYING": "Vine-verify",
+        "APPROVED": "Aprubado",
+        "REJECTED": "Tinanggihan"
+      },
+      "none": "Wala pang seller application.",
+      "submitted": "Naisumite noong {date}",
+      "businessNo": "Numero ng business registration",
+      "salesRegNo": "Numero ng mail-order sales registration",
+      "notIssued": "Hindi pa naiisyu",
+      "kyc": "Level ng KYC",
+      "tier": "Tier ng seller"
+    },
+    "kyc": {
+      "NONE": "Hindi pa na-verify",
+      "L1": "Na-verify ang L1",
+      "PENDING_L2": "Naghihintay ang L2 review",
+      "L2_APPROVED": "Aprubado ang L2",
+      "L2_REJECTED": "Tinanggihan ang L2"
+    }
+  },
+  "sellerOps": {
+    "returns": {
+      "title": "Mga return request",
+      "empty": "Wala pang return request",
+      "kind": {
+        "RETURN": "Return",
+        "EXCHANGE": "Exchange"
+      },
+      "reason": {
+        "SIZE_MISMATCH": "Hindi tama ang sukat",
+        "DEFECTIVE": "Sira",
+        "WRONG_ITEM": "Maling item",
+        "NOT_AS_DESCRIBED": "Hindi tulad ng paglalarawan",
+        "CHANGED_MIND": "Nagbago ang isip"
+      },
+      "status": {
+        "REQUESTED": "Hiniling",
+        "REJECTED": "Tinanggihan",
+        "APPROVED": "Aprubado",
+        "PICKUP_SCHEDULED": "Naka-schedule ang pickup",
+        "RECEIVED": "Natanggap",
+        "COMPLETED": "Tapos na",
+        "INSPECTION_FAILED": "Bigo ang inspeksyon"
+      },
+      "refund": "I-refund ang {amount} KRW",
+      "approve": "Aprubahan",
+      "reject": "Tanggihan",
+      "rejectReason": "Dahilan ng pagtanggi",
+      "inspectionNote": "Tala sa inspeksyon (opsyonal)",
+      "inspectPassed": "Pumasa sa inspeksyon",
+      "inspectFailed": "Bigo ang inspeksyon"
+    },
+    "reviews": {
+      "title": "Mga review",
+      "empty": "Wala pang nai-publish na review",
+      "rating": "{rating} / 5",
+      "replyLabel": "Sagot ng seller",
+      "reply": "Sumagot",
+      "editReply": "I-edit ang sagot"
+    },
+    "errors": {
+      "reasonRequired": "Maglagay ng dahilan",
+      "reasonTooLong": "Dapat 500 character pababa ang dahilan",
+      "noteTooLong": "Dapat 500 character pababa ang tala",
+      "replyRequired": "Maglagay ng sagot",
+      "replyTooLong": "Dapat 1000 character pababa ang sagot",
+      "actionFailed": "Hindi ma-save. Subukan muli."
+    }
+  },
+  "ret": {
+    "title": "Mga return",
+    "filterStatus": "Status",
+    "filterKind": "Uri",
+    "all": "Lahat",
+    "empty": "Walang return request na tumutugma sa mga filter na ito",
+    "pickOne": "Pumili ng return para makita ang detalye",
+    "detail": "Detalye ng return",
+    "requestedAt": "Hiniling",
+    "items": "Item",
+    "lineQty": "Line {line} × {qty}",
+    "reasonLabel": "Dahilan",
+    "refund": "Refund",
+    "noRefund": "Hindi pa na-refund",
+    "pickup": "Pickup",
+    "timeline": "Timeline ng status",
+    "now": "ngayon",
+    "status": {
+      "REQUESTED": "Hiniling",
+      "REJECTED": "Tinanggihan",
+      "APPROVED": "Aprubado",
+      "PICKUP_SCHEDULED": "Naka-schedule ang pickup",
+      "RECEIVED": "Natanggap",
+      "COMPLETED": "Tapos na",
+      "INSPECTION_FAILED": "Bigo ang inspeksyon"
+    },
+    "kind": {
+      "RETURN": "Return",
+      "EXCHANGE": "Exchange"
+    },
+    "reason": {
+      "SIZE_MISMATCH": "Hindi tama ang sukat",
+      "DEFECTIVE": "Sira",
+      "WRONG_ITEM": "Maling item",
+      "NOT_AS_DESCRIBED": "Hindi tulad ng paglalarawan",
+      "CHANGED_MIND": "Nagbago ang isip"
+    }
+  },
+  "su": {
+    "title": "Kumpirmahing ikaw ito",
+    "body": "Ilagay ang 6-digit na code mula sa authenticator app mo para magpatuloy. Valid sa loob ng 5 minuto.",
+    "code": "Code ng authenticator",
+    "invalid": "Hindi valid ang code na iyon. Subukan ang kasalukuyang code.",
+    "submit": "Kumpirmahin",
+    "cancel": "Kanselahin"
+  },
+  "an": {
+    "title": "Funnel",
+    "from": "Mula",
+    "to": "Hanggang",
+    "sessionsByStep": "Mga session ayon sa hakbang",
+    "step": "Hakbang",
+    "events": "Mga event",
+    "sessions": "Mga session",
+    "rate": "Step rate",
+    "ops": "Mga order kada araw (petsa ng paglalagay)",
+    "empty": "Walang data sa saklaw na ito.",
+    "stepName": {
+      "PRODUCT_VIEW": "Pagtingin sa produkto",
+      "ADD_TO_CART": "Idagdag sa cart",
+      "CHECKOUT_START": "Pagsisimula ng checkout",
+      "PURCHASE": "Pagbili"
+    }
+  },
+  "payment": {
+    "methodTitle": "Paraan ng bayad",
+    "method": {
+      "card": "Card (lokal o banyaga)",
+      "virtualAccount": "Virtual account",
+      "tossPay": "Toss Pay",
+      "kakaoPay": "KakaoPay",
+      "naverPay": "Naver Pay"
+    },
+    "va": {
+      "title": "Maglipat para makumpleto ang order mo",
+      "hint": "Ipadala ang eksaktong halaga sa account sa ibaba mula sa bank app o online banking mo.",
+      "bank": "Bank code",
+      "account": "Numero ng account",
+      "amount": "Halaga",
+      "due": "Magdeposito bago ang",
+      "expiryNote": "Kapag walang deposito bago ang deadline, kakanselahin ang order at ilalabas ang mga item.",
+      "viewOrder": "Tingnan ang order"
+    },
+    "trust": {
+      "line": "Ligtas na pinoproseso ang mga bayad ng Toss Payments."
+    }
+  },
+  "points": {
+    "title": "Mga point",
+    "errorGeneric": "Hindi ma-load ang mga point mo.",
+    "balanceLabel": "Available na point",
+    "amount": "{points} P",
+    "tier.BRONZE": "Bronze",
+    "tier.SILVER": "Silver",
+    "tier.GOLD": "Gold",
+    "earnRate": "Kumita ng {percent}% sa mga pagbili",
+    "spendCap": "Gumamit ng hanggang {percent}% ng isang order",
+    "checkIn": "Mag-check in para sa points ngayong araw",
+    "checkedIn": "Nag-check in ngayong araw",
+    "historyTitle": "Kamakailang aktibidad",
+    "empty": "Wala pang point activity.",
+    "kind.EARN_PURCHASE": "Reward sa pagbili",
+    "kind.EARN_CHECKIN": "Pang-araw-araw na check-in",
+    "kind.SPEND_CHECKOUT": "Ginamit sa checkout",
+    "kind.EXPIRE": "Nag-expire"
+  },
+  "promo": {
+    "wallet": {
+      "title": "Mga coupon ko",
+      "empty": "Wala pang coupon.",
+      "claimLabel": "Coupon code",
+      "claimButton": "Magdagdag ng coupon",
+      "claimed": "Naidagdag ang coupon sa wallet mo.",
+      "minSpend": "Min. na gastos {{amount}}",
+      "expires": "Nag-e-expire {{date}}",
+      "off": "{{amount}} na diskwento",
+      "percentOff": "{{percent}}% na diskwento",
+      "sellerFunded": "Coupon ng seller",
+      "platformFunded": "Coupon ng platform"
+    },
+    "checkout": {
+      "applyTitle": "Mga coupon",
+      "platformSlot": "Coupon ng platform",
+      "sellerSlot": "Coupon ng seller",
+      "none": "Walang coupon",
+      "discount": "Diskwento mula sa coupon",
+      "total": "Kabuuan",
+      "invalid": "Hindi magagamit ang coupon na ito sa order na ito."
+    },
+    "errors": {
+      "COUPON_INVALID": "Hindi available ang coupon na ito.",
+      "COUPON_NOT_APPLICABLE": "Hindi naaangkop ang coupon na ito sa mga item na ito."
+    },
+    "admin": {
+      "title": "Mga coupon",
+      "create": "Bagong coupon",
+      "name": "Pangalan",
+      "code": "Code (blangko para mag-generate)",
+      "funding": "Pinagkukunan ng pondo",
+      "kind": "Uri",
+      "value": "Halaga (KRW)",
+      "percent": "Porsyento",
+      "cap": "Cap (KRW)",
+      "minSpend": "Min. na gastos (KRW)",
+      "startsAt": "Magsisimula",
+      "endsAt": "Magtatapos",
+      "perUserLimit": "Limitasyon bawat user",
+      "totalQuota": "Kabuuang quota (blangko = walang limitasyon)",
+      "sellerUserId": "User ID ng seller",
+      "generatedCode": "Coupon code (ipinapakita nang isang beses): {{code}}",
+      "pause": "I-pause",
+      "resume": "Ituloy",
+      "issue": "Ibigay sa mga user",
+      "userIds": "Mga user ID (paghiwalayin ng kuwit)",
+      "issued": "Naibigay sa {{count}} user",
+      "redeemed": "Nagamit {{used}} / {{quota}}"
+    }
+  },
+  "recs": {
+    "youMayAlsoLike": "Maaari mo ring magustuhan"
+  },
+  "referral": {
+    "title": "Mag-imbita ng kaibigan",
+    "back": "Bumalik",
+    "codeLabel": "Ang invite code mo",
+    "explain": "Makakakuha ang kaibigan mo ng welcome pack. Pareho kayong makakakuha ng points pagkatapos makumpirma ang una nilang kwalipikadong pagbili.",
+    "invite": "Ibahagi ang invite link",
+    "shareMessage": "Mag-shop sa KOVIL kasama ko: {link}",
+    "earned": "{count} kaibigan ang nagantimpalaan · {points} points ang nakuha",
+    "error.load": "Hindi ma-load ang invite code mo."
+  },
+  "flags": {
+    "nav": "Mga feature flag",
+    "hint": "Magkakabisa ang mga pagbabago sa loob ng 30 segundo. Pinapatay ng kill switch ang feature para sa lahat.",
+    "enabled": "Naka-enable",
+    "rollout": "Rollout %",
+    "roles": "Target na role",
+    "locales": "Target na locale",
+    "listHint": "Paghiwalayin ng kuwit; kapag blangko, para sa lahat",
+    "killSwitch": "Kill switch",
+    "killEngaged": "NAKA-ENGAGE ANG KILL SWITCH",
+    "save": "I-save"
+  },
+  "recon": {
+    "title": "Mga break sa reconciliation",
+    "loading": "Naglo-load ng mga break",
+    "failed": "Hindi ma-load ang mga break",
+    "retry": "Subukan muli",
+    "empty": "Walang break sa status na ito",
+    "status": {
+      "OPEN": "Bukas",
+      "RESOLVED": "Naayos na"
+    },
+    "col": {
+      "day": "Araw ng benta",
+      "kind": "Uri",
+      "ledger": "Ledger KRW",
+      "provider": "Toss KRW",
+      "delta": "Delta KRW",
+      "status": "Status"
+    }
+  },
+  "purchase": {
+    "confirm": "Kumpirmahin ang pagbili",
+    "confirmTitle": "Kumpirmahin ang pagbili?",
+    "confirmBody": "Kumpirmahing natanggap mo ang order na ito. Ilalabas ang bayad sa seller pagkatapos ng kumpirmasyon.",
+    "confirmError": "Hindi makumpirma ang pagbili. Subukan muli.",
+    "cardSlip": "Resibo ng card",
+    "cashReceipt": "Resibo ng cash",
+    "statement": "Statement ng transaksyon"
+  },
+  "fit.optIn.label": "Ibahagi ang taas at timbang ko para sa fit tips",
+  "fit.optIn.on": "Naka-on",
+  "fit.optIn.off": "Naka-off",
+  "fit.optIn.help": "Ginagamit lang para hanapin ang fit review ng mga katulad na mamimili. Naka-encrypt ang storage; puwede mong burahin anumang oras.",
+  "fit.height": "Taas (cm)",
+  "fit.weight": "Timbang (kg)",
+  "fit.error.height": "Maglagay ng taas sa pagitan ng 100 at 250 cm",
+  "fit.error.weight": "Maglagay ng timbang sa pagitan ng 25 at 300 kg",
+  "fit.error.usualSizes": "Punan ang kategorya at sukat sa bawat row",
+  "fit.bodyShape": "Hugis ng katawan",
+  "fit.shape.SLIM": "Slim",
+  "fit.shape.AVERAGE": "Karaniwan",
+  "fit.shape.ATHLETIC": "Athletic",
+  "fit.shape.CURVY": "Curvy",
+  "fit.shape.PLUS": "Plus",
+  "fit.usualSizes": "Karaniwang sukat",
+  "fit.category": "Kategorya (hal. top)",
+  "fit.size": "Sukat",
+  "fit.addSize": "Magdagdag ng sukat",
+  "fit.removeSize": "Alisin",
+  "fit.saved": "Na-save ang fit profile",
+  "fit.failed": "Hindi ma-update ang fit profile mo. Subukan muli.",
+  "fit.save": "I-save ang fit profile",
+  "fit.delete": "Burahin ang fit data",
+  "fit.recommend.none": "Wala pang rekomendasyon ng sukat",
+  "fit.recommend.sizeOnly": "Inirerekomenda: {size}",
+  "fit.recommend.withConfidence": "Inirerekomenda: {size}, {pct}% ng mga katulad na mamimili ang nanatili rito",
+  "likes": {
+    "title": "Wishlist",
+    "empty": "Wala ka pang nagustuhang produkto. I-tap ang puso sa produkto para i-save ito.",
+    "error": "Hindi ma-load. Tingnan ang connection mo.",
+    "retry": "Subukan muli",
+    "more": "Mag-load pa",
+    "unavailable": "Hindi available",
+    "heart": {
+      "add": "Idagdag sa wishlist",
+      "remove": "Alisin sa wishlist"
+    },
+    "followTitle": "Mga shop na sinusundan mo",
+    "followEmpty": "Wala ka pang sinusundang shop.",
+    "followers": "{count} follower",
+    "unfollow": "I-unfollow",
+    "feedTitle": "Bago mula sa mga sinusundan mong shop",
+    "feedEmpty": "Wala pang bagong produkto mula sa mga sinusundan mong shop."
+  },
+  "inbox.title": "Mga notification",
+  "inbox.back": "Bumalik",
+  "inbox.empty": "Wala pa dito. Lalabas dito ang mga update sa order at Q&A.",
+  "inbox.error": "Hindi ma-load ang mga notification.",
+  "inbox.read": "Nabasa",
+  "inbox.unread": "Hindi pa nababasa",
+  "inbox.markAll": "Markahang nabasa lahat",
+  "inbox.bell": "Mga notification",
+  "inbox.bell.withCount": "Mga notification, {count} na hindi pa nababasa",
+  "qna.title": "Mga tanong at sagot",
+  "qna.empty": "Wala pang tanong. Magtanong sa seller tungkol sa produktong ito.",
+  "qna.loadError": "Hindi ma-load ang mga tanong",
+  "qna.retry": "Subukan muli",
+  "qna.more": "Ipakita ang higit pang tanong",
+  "qna.ask": "Magtanong",
+  "qna.answered": "Nasagot na",
+  "qna.waiting": "Naghihintay ng sagot",
+  "qna.secret": "Lihim",
+  "qna.secretBody": "Lihim na tanong ito. Ang mamimili at ang seller lang ang makakabasa.",
+  "qna.answerLabel": "Sagot ng seller",
+  "qna.answerPrefix": "Seller:",
+  "qna.askTitle": "Magtanong sa seller",
+  "qna.askLabel": "Ang tanong mo",
+  "qna.secretToggle": "Gawing lihim na tanong ito",
+  "qna.secretHelp": "Makikita lang ng ikaw at ng seller ang mga lihim na tanong.",
+  "qna.submit": "Isumite ang tanong",
+  "qna.submitAnswer": "Ipadala ang sagot",
+  "qna.err.empty": "Maglagay ng tanong",
+  "qna.err.tooLong": "Panatilihing wala pang 1000 character ang tanong mo",
+  "qna.err.generic": "Hindi ma-save. Pakisubukan muli.",
+  "qna.seller.title": "Mga tanong sa produkto",
+  "qna.seller.unanswered": "Hindi pa nasasagot",
+  "qna.seller.all": "Lahat",
+  "qna.seller.empty": "Walang tanong na ipapakita",
+  "recent": {
+    "keepShopping": "Magpatuloy sa pamimili",
+    "title": "Kamakailang tiningnan",
+    "empty": "Lalabas dito ang mga produktong tiningnan mo",
+    "loadError": "Hindi ma-load ang mga kamakailang tiningnang produkto",
+    "clear": "I-clear",
+    "clearLabel": "I-clear ang mga kamakailang tiningnang produkto"
+  },
+  "support": {
+    "helpTitle": "Help center",
+    "faq": {
+      "shipping": {
+        "q": "Nasaan na ang order ko?",
+        "a": "Buksan ang Mga order ko at i-tap ang isang order para makita ang tracking number at status ng carrier."
+      },
+      "returns": {
+        "q": "Paano ako magbabalik o mag-e-exchange ng item?",
+        "a": "Nagbubukas ang return request sa loob ng 7 araw mula sa delivery. Piliin ang item sa Mga order ko at pumili ng dahilan."
+      },
+      "payment": {
+        "q": "Bakit na-decline ang bayad ko?",
+        "a": "Tingnan ang limit ng card mo o subukan ang ibang paraan. Magbukas ng ticket kung mali ang singil."
+      },
+      "account": {
+        "q": "Paano ko babaguhin ang numero ng telepono o notification ko?",
+        "a": "Pumunta sa Settings para i-update ang profile, telepono, at mga kagustuhan sa notification."
+      }
+    },
+    "openNew": "Makipag-ugnayan sa support",
+    "myTickets": "Mga ticket ko",
+    "errorGeneric": "May nangyaring mali. Pakisubukan muli.",
+    "empty": "Wala ka pang support ticket",
+    "openTicket": "Buksan ang ticket: {subject}",
+    "category": {
+      "ORDER": "Order",
+      "DELIVERY": "Delivery",
+      "RETURN_EXCHANGE": "Return o exchange",
+      "PAYMENT": "Bayad",
+      "PRODUCT": "Produkto",
+      "ACCOUNT": "Account",
+      "OTHER": "Iba pa"
+    },
+    "status": {
+      "OPEN": "Natanggap",
+      "IN_PROGRESS": "Ginagawa na",
+      "WAITING_CUSTOMER": "Kailangan ng sagot",
+      "RESOLVED": "Naayos na",
+      "CLOSED": "Sarado na"
+    },
+    "newTitle": "Bagong ticket",
+    "categoryLabel": "Kategorya",
+    "subjectLabel": "Paksa",
+    "subjectHint": "Maikling buod ng problema",
+    "bodyLabel": "Ilarawan ang problema",
+    "submit": "Ipadala ang ticket",
+    "error": {
+      "subjectRequired": "Maglagay ng paksa.",
+      "subjectTooLong": "Masyadong mahaba ang paksa.",
+      "bodyRequired": "Ilarawan ang problema.",
+      "bodyTooLong": "Masyadong mahaba ang paglalarawan.",
+      "orderRequired": "Pumili muna ng order.",
+      "productRequired": "Pumili muna ng produkto.",
+      "notFound": "Wala sa account mo ang order o produktong iyon."
+    },
+    "replyLabel": "Ang sagot mo",
+    "reply": "Ipadala ang sagot",
+    "replySent": "Naipadala ang sagot",
+    "dueBy": "Target na resolusyon bago ang {date}",
+    "author": {
+      "CUSTOMER": "Ikaw",
+      "STAFF": "Support team"
+    },
+    "closedNotice": "Sarado na ang ticket na ito. Magbukas ng bagong ticket kung kailangan mo pa rin ng tulong.",
+    "queue": {
+      "title": "Pila ng support",
+      "filterStatus": "Status",
+      "all": "Lahat",
+      "mineOnly": "Naka-assign sa akin",
+      "empty": "Walang ticket na tumutugma sa mga filter na ito",
+      "pick": "Pumili ng ticket para sumagot",
+      "sla": {
+        "ok": "Nasa oras",
+        "atRisk": "Malapit nang mag-due",
+        "breached": "Lampas na sa oras",
+        "done": "Tapos na"
+      },
+      "resolutionDue": "Target na resolusyon {date}",
+      "replyLabel": "Sagot sa customer",
+      "reply": "Ipadala ang sagot",
+      "setStatus": "Itakda ang status",
+      "applyStatus": "Ilapat ang status",
+      "assigneeLabel": "Assignee (staff ID)",
+      "assigneeHint": "Iwanang blangko para i-unassign",
+      "assign": "I-assign"
+    }
+  },
+  "timeDeal": {
+    "title": "Time deals",
+    "empty": "Walang deal ngayon. Balikan kaagad.",
+    "ended": "Tapos na ang deal",
+    "timeLeft": "{{hours}} oras {{minutes}} minuto {{seconds}} segundo na lang",
+    "left": "{{count}} na lang",
+    "soldOut": "Ubos na",
+    "loadFailed": "Hindi ma-load ang mga deal.",
+    "retry": "Subukan muli"
+  },
+  "dealAdmin": {
+    "title": "Manager ng time deal",
+    "newDeal": "Bagong deal",
+    "dealTitle": "Pamagat",
+    "startsAt": "Magsisimula sa",
+    "endsAt": "Magtatapos sa",
+    "create": "Gumawa ng deal",
+    "cancel": "Kanselahin ang deal",
+    "addItem": "Magdagdag ng SKU",
+    "skuId": "Public ID ng SKU",
+    "dealPrice": "Presyo ng deal (KRW)",
+    "stockCap": "Limit ng stock",
+    "perUserLimit": "Limitasyon bawat user",
+    "remaining": "{{remaining}} sa {{cap}} na lang",
+    "perUser": "limitasyon na {{limit}} bawat user",
+    "errors": {
+      "title": "Kailangan ang pamagat (hanggang 120)",
+      "window": "Dapat pagkatapos ng simula ang pagtatapos",
+      "pastEnd": "Dapat nasa hinaharap ang pagtatapos",
+      "sku": "Dapat UUID ang SKU id",
+      "dealPrice": "Dapat positibong buong numero ang presyo ng deal",
+      "stockCap": "Dapat positibong buong numero ang limit ng stock",
+      "perUserLimit": "Dapat positibong buong numero ang limitasyon bawat user"
+    }
+  },
+  "fit.title": "Fit profile",
+  "cat": {
+    "suggestion": "Iminungkahing kategorya",
+    "none": "Walang suhestiyon ng kategorya",
+    "confidence": "Kumpiyansa {value}",
+    "source": {
+      "RULES": "keyword rules",
+      "EMBEDDING": "similarity match"
+    },
+    "lowConfidence": "Mababa ang kumpiyansa. Suriin ang kategorya bago tanggapin.",
+    "accept": "Gamitin ang iminungkahing kategorya"
+  },
+  "fraud": {
+    "title": "Pagsusuri sa fraud",
+    "filterStatus": "Status",
+    "status": {
+      "OPEN": "Bukas",
+      "APPROVED": "Aprubado",
+      "BLOCKED": "Na-block"
+    },
+    "action": {
+      "ALLOW": "Payagan",
+      "REVIEW": "Suriin",
+      "BLOCK": "I-block"
+    },
+    "band": {
+      "low": "Mababang panganib",
+      "medium": "Katamtamang panganib",
+      "high": "Mataas na panganib"
+    },
+    "score": "Score {score}",
+    "approve": "Aprubahan",
+    "block": "I-block",
+    "empty": "Walang item sa pilang ito."
+  },
+  "legal": {
+    "title": "Legal at impormasyon ng negosyo",
+    "terms": "Mga Tuntunin ng Serbisyo",
+    "privacy": "Patakaran sa Privacy",
+    "refund": "Pag-withdraw at refund",
+    "youth": "Patakaran sa Proteksyon ng Kabataan",
+    "business": "Impormasyon ng negosyo"
+  },
+  "newcomer": {
+    "hub": {
+      "title": "Kit para sa Bagong Dating",
+      "subtitle": "Dito magsimula. Mamili ayon sa kailangan mo ngayong linggo."
+    },
+    "need": {
+      "first-week": "Groceries, hygiene, at instant meals para sa unang mga araw",
+      "kitchen": "Kawali, pantry staples, at kagamitan sa kusina",
+      "bathroom": "Paliguan, hygiene, at labada",
+      "sim-bank": "Pag-set up ng mobile SIM at bank account",
+      "categories": "Mga kategorya",
+      "kits": "Mga kit para sa bagong dating",
+      "noKits": "Wala pang kit para sa pangangailangang ito.",
+      "simBankPending": "Malapit nang dumating ang mga partner para sa USIM at eSIM."
+    },
+    "bundle": {
+      "inStock": "Handa nang i-order",
+      "soldOut": "Ubos na",
+      "contents": "Laman nito"
+    }
+  },
+  "sellerDash": {
+    "title": "Dashboard",
+    "range": "Huling {days} araw",
+    "loadFailed": "Hindi ma-load ang dashboard.",
+    "retry": "Subukan muli",
+    "openMoney": "Settlement",
+    "openQna": "Mga tanong sa produkto",
+    "kpi": {
+      "gmv": "GMV",
+      "orders": "Mga order",
+      "conversion": "Conversion",
+      "payoutPending": "Naghihintay na payout",
+      "payoutSent": "Naipadala",
+      "adSpend": "Gastos sa ad",
+      "adSpendSoon": "Available kasama ng ad platform",
+      "questions": "Mga tanong na sasagutin"
+    },
+    "ship": {
+      "title": "Ipapadala",
+      "empty": "Walang order na naghihintay na maipadala.",
+      "order": "Order",
+      "prepare": "Simulan ang paghahanda",
+      "carrier": "Carrier code",
+      "tracking": "Tracking number",
+      "ship": "Markahang naipadala",
+      "failed": "Hindi ma-update ang order. Subukan muli."
+    },
+    "stock": {
+      "title": "Mababang stock",
+      "none": "Sapat ang stock ng lahat ng variant."
+    }
+  },
+  "telecom": {
+    "back": "Bumalik",
+    "title": "USIM at eSIM",
+    "intro": "Ikumpara ang mga plano ng partner para sa visa at pananatili mo. Ang partner ang mag-a-activate ng linya.",
+    "visa": "Uri ng visa",
+    "arc": "Residence card (ARC)",
+    "arc.HOLDER": "May ARC ako",
+    "arc.APPLYING": "Nag-a-apply",
+    "arc.NONE": "Walang ARC",
+    "stay": "Mga araw sa Korea (plano)",
+    "stayHint": "Maglagay ng buong numero ng araw, 0 hanggang 3650.",
+    "compare": "Ikumpara ang mga plano",
+    "retry": "Subukan muli",
+    "loadFailed": "Hindi ma-load ang mga plano.",
+    "empty": "Wala pang planong tumutugma sa mga sagot mo.",
+    "partner": "Partner: {name}",
+    "validity": "{days} araw",
+    "data.unlimited": "Unlimited na data",
+    "data.gb": "{gb} GB",
+    "activation.INSTANT": "Agad na nag-a-activate",
+    "activation.UNDER_HOUR": "Nag-a-activate sa loob ng isang oras",
+    "activation.UNDER_DAY": "Nag-a-activate sa loob ng isang araw",
+    "activation.DAYS": "Inaabot ng ilang araw ang activation",
+    "notEligible": "Hindi kwalipikado: {reasons}",
+    "reason.VISA_TYPE": "hindi tinatanggap ang uri ng visa",
+    "reason.STAY_TOO_SHORT": "masyadong maikli ang pananatili",
+    "reason.ARC_REQUIRED": "kailangan ng ARC",
+    "choose": "Piliin ang planong ito",
+    "disclaimer": "Serbisyong pinapatakbo ng partner. Hindi nagbebenta o muling nagbebenta ng linya ang KOVIL at hindi nito ginagarantiya ang activation. Nalalapat ang mga tuntunin ng partner.",
+    "order": {
+      "title": "Kumpirmahin ang plano",
+      "loadFailed": "Hindi ma-load ang planong ito.",
+      "place": "Ipadala sa partner",
+      "notice": "Ipapadala ang order mo sa partner, na titingin sa mga dokumento mo at mag-a-activate ng linya. Hindi ginagarantiya ng KOVIL ang activation. Nalalapat ang mga tuntunin ng partner.",
+      "status": {
+        "PENDING": "Natanggap ang order. Ipinapadala namin ito sa partner.",
+        "HANDED_OFF": "Naipadala sa partner. Dito lalabas ang mga update sa activation.",
+        "ACTIVATED": "Aktibo na ang linya mo.",
+        "FAILED": "Hindi na-activate ng partner ang linyang ito.",
+        "CANCELLED": "Kinansela ang order na ito."
+      }
+    }
+  },
+  "trust": {
+    "title": "Trust at safety",
+    "filterStatus": "Status",
+    "empty": "Walang bukas na report.",
+    "note": "Tala sa desisyon (kailangan)",
+    "dismiss": "I-dismiss",
+    "sanction": "Parusa",
+    "lift": "Alisin ang parusa",
+    "uphold": "Panatilihin",
+    "reverse": "Baligtarin",
+    "appealNote": "Tala ng apela: {note}",
+    "appealNoteLabel": "Tala sa desisyon ng apela (kailangan)",
+    "permanent": "Permanente",
+    "days": "{days} araw",
+    "expiry": "Nag-e-expire",
+    "userId": "User ID",
+    "reason": "Dahilan (kailangan)",
+    "sanctionTypeLabel": "Uri ng parusa",
+    "reportStatus": {
+      "OPEN": "Bukas",
+      "ACTIONED": "Naaksyunan",
+      "DISMISSED": "Na-dismiss"
+    },
+    "target": {
+      "LISTING": "Listing",
+      "REVIEW": "Review",
+      "USER": "User"
+    },
+    "sanctionType": {
+      "WARNING": "Babala",
+      "SUSPEND": "I-suspend",
+      "BAN": "I-ban"
+    },
+    "sanctionStatus": {
+      "ACTIVE": "Aktibo",
+      "EXPIRED": "Nag-expire",
+      "APPEALED": "Inapela",
+      "REVERSED": "Binaliktad"
+    },
+    "sanctions": {
+      "title": "Mga parusa",
+      "empty": "Walang parusa para sa filter na ito.",
+      "issue": "Magbigay ng parusa",
+      "submit": "Magbigay ng parusa"
+    },
+    "err": {
+      "userRequired": "Kailangan ang user ID.",
+      "reasonRequired": "Kailangan ang dahilan.",
+      "dateInvalid": "Hindi valid ang petsa ng pag-expire.",
+      "dateInPast": "Dapat nasa hinaharap ang pag-expire."
+    },
+    "takedownStatus": {
+      "RECEIVED": "Natanggap",
+      "REMOVED": "Naalis",
+      "COUNTER_NOTICED": "May counter-notice",
+      "RESTORED": "Naibalik",
+      "REJECTED": "Tinanggihan"
+    },
+    "takedowns": {
+      "title": "Mga takedown notice",
+      "empty": "Walang takedown notice para sa status na ito.",
+      "listing": "Listing {id}",
+      "action": {
+        "reject": "Tanggihan ang notice",
+        "remove": "Alisin ang listing",
+        "restore": "Ibalik ang listing"
+      }
+    }
+  },
+  "media": {
+    "title": "Pag-moderate ng media",
+    "filterStatus": "Status",
+    "empty": "Walang larawan sa status na ito.",
+    "listing": "Listing {id}",
+    "detail": "Upload {id}",
+    "variantAlt": "Variant na {name}",
+    "exifPresent": "May EXIF",
+    "noVariants": "Walang naihaing variant.",
+    "reason": "Dahilan ng desisyon (kailangan kapag tatanggihan)",
+    "approve": "Aprubahan",
+    "reject": "Tanggihan",
+    "status": {
+      "PENDING": "Naghihintay",
+      "APPROVED": "Aprubado",
+      "REJECTED": "Tinanggihan"
+    }
+  },
+  "lookup": {
+    "title": "Hanapin ang user",
+    "query": "Pangalan, user ID, o telepono",
+    "hint": "Hindi bababa sa 2 character",
+    "search": "Maghanap",
+    "empty": "Walang tumutugmang user.",
+    "noPhone": "Walang telepono",
+    "phone": "Telepono",
+    "email": "Email",
+    "status": "Status",
+    "orders": "Mga order",
+    "tickets": "Mga ticket",
+    "sanctions": "Mga parusa",
+    "consents": "Mga pahintulot",
+    "granted": "Ibinigay",
+    "withdrawn": "Binawi",
+    "none": "Wala",
+    "reveal": "Ipakita ang contact",
+    "revealReason": "Dahilan ng pagpapakita (kailangan, naitala)",
+    "revealNoPermission": "Ang mga admin lang ang makakakita ng contact details.",
+    "hide": "Itago"
+  },
+  "privacy": {
+    "title": "Privacy center",
+    "errorGeneric": "May nangyaring mali. Pakisubukan muli.",
+    "doc": {
+      "terms": "Mga Tuntunin ng Serbisyo",
+      "privacy": "Patakaran sa Privacy",
+      "marketing": "Abiso sa marketing",
+      "other": "Patakaran"
+    },
+    "reconsent": {
+      "title": "Na-update namin ang aming mga patakaran",
+      "body": "Pakibasa at tanggapin ang pinakabagong bersyon para patuloy na magamit ang account mo.",
+      "accept": "Basahin at tanggapin"
+    },
+    "documents": {
+      "title": "Kasalukuyang mga bersyon",
+      "open": "Buksan ang {name}",
+      "accepted": "Tinanggap",
+      "notAccepted": "Hindi tinanggap"
+    },
+    "marketing": {
+      "title": "Marketing messages",
+      "explain": "Ipinapadala lang ang mga ad at alok habang pumapayag ka. Hiwalay at hindi apektado ang mga service notice.",
+      "grantedAt": "Pumayag noong {date}",
+      "withdrawnAt": "Binawi noong {date}",
+      "grant": "Pumayag sa marketing",
+      "withdraw": "Bawiin ang pahintulot sa marketing"
+    },
+    "export": {
+      "title": "I-download ang data ko",
+      "explain": "Maghahanda kami ng JSON copy ng personal mong data. Mag-e-expire ang download link pagkatapos ng maikling panahon.",
+      "request": "Humiling ng export",
+      "refresh": "Tingnan ang status",
+      "download": "I-download ang JSON",
+      "status": "Status: {status}",
+      "inProgress": "May export nang nagaganap. Hintayin itong matapos."
+    },
+    "delete": {
+      "title": "Burahin ang account",
+      "explain": "Isasara na ngayon ang account mo at buburahin ang personal mong data pagkatapos ng retention period.",
+      "retention": "May ilang tala na itinatago hangga't kailangan ng batas, tulad ng payment at tax record. Nakalista sa Privacy Policy ang mga retention period. Ang ibang data ay buburahin sa purge date na ipapakita pagkatapos mong kumpirmahin.",
+      "start": "Burahin ang account ko",
+      "typeLabel": "I-type ang {phrase} para kumpirmahin",
+      "confirm": "Permanenteng burahin ang account",
+      "cancel": "Kanselahin",
+      "done": "Naihain ang hiling na pagbura. Mabubura ang personal data sa {date}.",
+      "alreadyDeleted": "Nabura na ang account na ito.",
+      "reauthOtpSent": "Ilagay ang 6-digit na code na ipinadala namin sa email o telepono mo.",
+      "reauthTotp": "Ilagay ang 6-digit na code mula sa authenticator app mo.",
+      "reauthCode": "6-digit na code",
+      "reauthSubmit": "I-verify at burahin ang account",
+      "reauthFailed": "Mali o expired na ang code. Suriin ito at subukan muli."
+    }
+  }
 }

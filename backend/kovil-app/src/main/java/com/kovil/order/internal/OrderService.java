@@ -10,6 +10,7 @@ import com.kovil.order.api.OrderDtos.OrderSummary;
 import com.kovil.order.api.OrderEvents.OrderCancelled;
 import com.kovil.order.internal.OrderRows.OrderRow;
 import com.kovil.order.internal.OrderRows.SellerOrderRow;
+import com.kovil.payment.api.PaymentApi;
 import com.kovil.promo.api.PromoApi;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.CursorPage;
@@ -40,6 +41,7 @@ public class OrderService {
   private final ApplicationEventPublisher events;
   private final PromoApi promo;
   private final TimeDealApi timeDeals;
+  private final PaymentApi payments;
   private final Clock clock;
 
   OrderService(
@@ -49,6 +51,7 @@ public class OrderService {
       ApplicationEventPublisher events,
       PromoApi promo,
       TimeDealApi timeDeals,
+      PaymentApi payments,
       Clock clock) {
     this.repo = repo;
     this.views = views;
@@ -56,6 +59,7 @@ public class OrderService {
     this.events = events;
     this.promo = promo;
     this.timeDeals = timeDeals;
+    this.payments = payments;
     this.clock = clock;
   }
 
@@ -113,6 +117,7 @@ public class OrderService {
     inventory.release(order.id());
     promo.release(order.id());
     timeDeals.release(order.id());
+    payments.cancelForOrder(order.id(), reason); // refunds a captured payment; retry-safe
     events.publishEvent(new OrderCancelled(order.id(), order.buyerId(), reason));
   }
 

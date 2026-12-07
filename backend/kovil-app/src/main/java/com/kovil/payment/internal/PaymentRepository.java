@@ -152,12 +152,16 @@ class PaymentRepository {
         == 1;
   }
 
-  /** Expires up to limit CREATED intents past their deadline. Returns rows changed. */
+  /**
+   * Expires up to limit CREATED or CONFIRMING intents past their deadline. A CONFIRMING row whose
+   * Toss call died would otherwise block every retry (409) until the order hold lapsed.
+   */
   int expireStaleIntents(int limit) {
     return jdbc.sql(
             "UPDATE payment_intent SET state = 'EXPIRED', updated_at = now()"
-                + " WHERE id IN (SELECT id FROM payment_intent WHERE state = 'CREATED'"
-                + " AND expires_at <= now() ORDER BY expires_at LIMIT :limit)")
+                + " WHERE id IN (SELECT id FROM payment_intent"
+                + " WHERE state IN ('CREATED', 'CONFIRMING') AND expires_at <= now()"
+                + " ORDER BY expires_at LIMIT :limit)")
         .param("limit", limit)
         .update();
   }

@@ -5380,7 +5380,7 @@ paths:
           required: true
           schema: {type: string, format: uuid}
       requestBody:
-        required: false
+        required: true
         content:
           application/json:
             schema:
@@ -5456,7 +5456,7 @@ paths:
       operationId: adminTrustSanctionIssue
       summary: Issue a sanction directly against a product or an account
       requestBody:
-        required: false
+        required: true
         content:
           application/json:
             schema:

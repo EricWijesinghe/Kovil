@@ -8,12 +8,16 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /** Entry points for settlement events. Release and reversal postings live in SettlementPosting. */
 @Service
 public class SettlementService {
+
+  private static final Logger LOG = LoggerFactory.getLogger(SettlementService.class);
 
   /**
    * Assumption (ADR-032): payable is due D+7 after delivery, before the return window is modelled.
@@ -68,11 +72,22 @@ public class SettlementService {
     repository.scheduleRelease(sellerOrderId, deliveredAt.plus(DELIVERY_HOLD));
   }
 
-  /** Releases every payable whose hold has elapsed. Each row commits in its own transaction. */
+  /**
+   * Releases every payable whose hold has elapsed. Each row commits in its own transaction; a row
+   * that fails is logged and retried next sweep, so one bad row cannot block the batch behind it.
+   */
   public int releaseDue(Instant now) {
     List<UUID> due = repository.dueIds(now, RELEASE_BATCH);
-    due.forEach(posting::release);
+    due.forEach(this::releaseOne);
     return due.size();
+  }
+
+  private void releaseOne(UUID sellerOrderId) {
+    try {
+      posting.release(sellerOrderId);
+    } catch (RuntimeException ex) {
+      LOG.error("settlement release failed sellerOrderId={}", sellerOrderId, ex);
+    }
   }
 
   public void onSellerOrderRefunded(UUID refundId, UUID sellerOrderId, long amountKrw) {

@@ -30,7 +30,7 @@ export function findProblems(locales) {
   return problems;
 }
 
-export const REPORTED_LOCALES = ["zh-Hans", "vi"];
+export const REPORTED_LOCALES = ["ar", "bn", "hi", "id", "ja", "kk", "km", "ky", "mn", "my", "ne", "ru", "si", "th", "tl", "ur", "uz", "vi", "zh-Hans"];
 
 /** Pure, informational: percent of en keys each reported locale carries (never fails the gate). */
 export function coverage(locales, codes = REPORTED_LOCALES) {

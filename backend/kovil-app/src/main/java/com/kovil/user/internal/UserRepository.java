@@ -47,6 +47,17 @@ public class UserRepository {
         .optional();
   }
 
+  /** Same columns keyed by internal id, for step-up re-verification of the caller's own contact. */
+  public Optional<EncryptedContacts> findEncryptedContactsById(long id) {
+    return jdbc.sql("SELECT id, email_enc, phone_enc FROM users WHERE id = :id")
+        .param("id", id)
+        .query(
+            (rs, n) ->
+                new EncryptedContacts(
+                    rs.getLong("id"), rs.getBytes("email_enc"), rs.getBytes("phone_enc")))
+        .optional();
+  }
+
   public Optional<UserRow> findById(long id) {
     return jdbc.sql("SELECT " + COLUMNS + " FROM users WHERE id = :id")
         .param("id", id)

@@ -1,75 +1,1894 @@
 {
- "c": {
-  "tagline": "必要なものすべてを、村の価格で。",
-  "search": "服、食品、USIMを検索…",
-  "categories": "カテゴリー",
-  "seeAll": "すべて見る",
-  "addToCart": "カートに追加",
-  "buyNow": "今すぐ購入",
-  "cart": "カート",
-  "home": "ホーム",
-  "explore": "探す",
-  "account": "アカウント",
-  "emptyCart": "カートは空です",
-  "checkout": "レジに進む",
-  "total": "合計",
-  "language": "言語",
-  "signIn": "ログイン",
-  "signOut": "ログアウト",
-  "phone": "電話番号",
-  "sendCode": "コードを送信",
-  "code": "6桁のコード",
-  "verify": "確認",
-  "inStock": "在庫 {count} 点",
-  "soldOut": "売り切れ",
-  "save": "{pct}%お得",
-  "origin": "原産国",
-  "soldBy": "販売者：{name}",
-  "newcomerKit": "新生活キット",
-  "newcomerKitSub": "韓国での最初の1週間に必要なものすべて",
-  "usimTitle": "韓国SIMを入手",
-  "usimSub": "あなたの言語で開通",
-  "tasteOfHome": "ふるさとの味",
-  "tasteOfHomeSub": "あなたの国の食べ物",
-  "retry": "再試行",
-  "errorGeneric": "問題が発生しました",
-  "loading": "読み込み中…",
-  "remove": "削除",
-  "trending": "人気急上昇",
-  "deals": "村のお得情報",
-  "noResults": "結果がありません",
-  "added": "カートに追加しました"
- },
- "k": {
-  "checkout": "レジに進む",
-  "shipTo": "お届け先",
-  "addAddress": "住所を追加",
-  "searchAddress": "道路名・建物名で検索",
-  "useLocation": "現在地を使う",
-  "recipient": "受取人",
-  "detail": "部屋番号（例 101-1203）",
-  "saveAddress": "住所を保存",
-  "shipping": "送料",
-  "free": "無料",
-  "pay": "{amount} を支払う",
-  "paid": "お支払い完了",
-  "payFailed": "お支払いが完了しませんでした",
-  "orders": "注文履歴",
-  "cancelOrder": "注文をキャンセル",
-  "received": "受け取りました",
-  "track": "追跡番号",
-  "itemsTotal": "商品金額",
-  "noOrders": "注文はまだありません",
-  "signInToCheckout": "ログインして購入手続きへ"
- },
- "st": {
-  "CREATED": "お支払い待ち",
-  "PAID": "支払い済み",
-  "CANCELLED": "キャンセル済み",
-  "EXPIRED": "期限切れ",
-  "COMPLETED": "完了",
-  "PREPARING": "準備中",
-  "SHIPPED": "配送中",
-  "DELIVERED": "配達済み"
- }
+  "c": {
+    "tagline": "必要なものが、村の価格で。",
+    "search": "服、食品、USIMを検索…",
+    "categories": "カテゴリー",
+    "seeAll": "すべて見る",
+    "addToCart": "カートに入れる",
+    "buyNow": "今すぐ購入",
+    "cart": "カート",
+    "home": "ホーム",
+    "explore": "探す",
+    "account": "マイページ",
+    "emptyCart": "カートは空です",
+    "checkout": "注文手続き",
+    "total": "合計",
+    "language": "言語",
+    "signIn": "ログイン",
+    "signOut": "ログアウト",
+    "phone": "電話番号",
+    "sendCode": "コードを送信",
+    "code": "6桁のコード",
+    "verify": "確認",
+    "inStock": "在庫 {count} 点",
+    "soldOut": "売り切れ",
+    "save": "{pct}% お得",
+    "origin": "原産国",
+    "soldBy": "販売者: {name}",
+    "newcomerKit": "新生活キット",
+    "newcomerKitSub": "韓国での最初の1週間に必要なもの",
+    "usimTitle": "韓国のSIMを手に入れる",
+    "usimSub": "あなたの言語でかんたん開通",
+    "tasteOfHome": "わが家の味",
+    "tasteOfHomeSub": "故郷の食べ物",
+    "retry": "もう一度試す",
+    "errorGeneric": "問題が発生しました",
+    "loading": "読み込み中…",
+    "remove": "削除",
+    "trending": "今人気",
+    "deals": "村のお得商品",
+    "noResults": "結果がありません",
+    "added": "カートに追加しました"
+  },
+  "s": {
+    "myProducts": "自分の商品",
+    "newProduct": "新規商品",
+    "applyTitle": "KOVILでショップを開く",
+    "shopName": "ショップ名",
+    "bizRegNo": "事業者登録番号（任意）",
+    "contactEmail": "連絡先メールアドレス",
+    "submitApplication": "申請を送信",
+    "applicationPending": "申請を審査中です",
+    "applicationRejected": "申請が却下されました",
+    "title": "商品名",
+    "description": "説明",
+    "price": "価格（KRW）",
+    "compareAt": "通常価格（任意）",
+    "stock": "在庫",
+    "unit": "単位（例: 1kg、1パック）",
+    "origin": "原産国コード（例: KR）",
+    "category": "カテゴリー",
+    "images": "写真（最大10枚）",
+    "saveDraft": "下書きを保存",
+    "submitReview": "審査に提出",
+    "pause": "一時停止",
+    "resume": "再開",
+    "delist": "掲載を終了",
+    "reviewNote": "審査担当者のメモ",
+    "updateStock": "在庫を更新",
+    "empty": "まだ商品がありません。最初の商品を追加しましょう",
+    "saved": "保存しました",
+    "orders": "発送待ちの注文",
+    "ship": "発送済みにする",
+    "carrier": "配送会社（例: CJ대한통운）",
+    "trackingNo": "追跡番号",
+    "noOrders": "発送待ちの注文はありません"
+  },
+  "o": {
+    "dashboard": "ダッシュボード",
+    "orders": "注文",
+    "reviewQueue": "審査待ち",
+    "sellers": "販売者",
+    "users": "ユーザー",
+    "settings": "設定",
+    "audit": "監査ログ",
+    "approve": "承認",
+    "reject": "却下",
+    "rejectReason": "理由（却下には必須）",
+    "takedown": "掲載停止",
+    "pendingProducts": "審査待ちの商品",
+    "liveProducts": "公開中の商品",
+    "pendingSellers": "審査待ちの販売者",
+    "totalUsers": "アクティブユーザー",
+    "critical": "重要 — 開発者のみ",
+    "role": "役割",
+    "suspend": "利用停止",
+    "activate": "有効化",
+    "queueEmpty": "審査待ちはありません",
+    "noAccess": "このアカウントには運営権限がありません",
+    "searchUsers": "電話番号または名前で検索",
+    "marketing": "マーケティング · 広告タイル",
+    "newTile": "新しいタイル",
+    "tileTitle": "タイトル",
+    "tileSubtitle": "サブタイトル",
+    "allLanguages": "すべての言語",
+    "link": "開く先",
+    "publish": "公開",
+    "retire": "終了",
+    "linkValue": "カテゴリーのslug / 検索ワード / 商品ID"
+  },
+  "st": {
+    "DRAFT": "下書き",
+    "PENDING_REVIEW": "審査中",
+    "REJECTED": "却下",
+    "LIVE": "公開中",
+    "PAUSED": "一時停止中",
+    "DELISTED": "掲載終了",
+    "PENDING": "保留中",
+    "APPROVED": "承認済み",
+    "SUSPENDED": "利用停止中",
+    "CREATED": "支払い待ち",
+    "PAID": "支払い済み",
+    "CANCELLED": "キャンセル済み",
+    "EXPIRED": "期限切れ",
+    "COMPLETED": "完了",
+    "PREPARING": "準備中",
+    "SHIPPED": "発送済み",
+    "DELIVERED": "配達完了"
+  },
+  "k": {
+    "checkout": "注文手続き",
+    "shipTo": "お届け先",
+    "addAddress": "住所を追加",
+    "searchAddress": "道路名または建物名で検索",
+    "useLocation": "現在地を使う",
+    "recipient": "受取人",
+    "detail": "棟・部屋番号（例: 101-1203）",
+    "saveAddress": "住所を保存",
+    "shipping": "送料",
+    "free": "無料",
+    "pay": "{amount} を支払う",
+    "paid": "支払いが完了しました",
+    "payFailed": "支払いが完了しませんでした",
+    "orders": "マイ注文",
+    "cancelOrder": "注文をキャンセル",
+    "received": "受け取りました",
+    "track": "配送状況",
+    "itemsTotal": "商品",
+    "noOrders": "まだ注文はありません",
+    "signInToCheckout": "ログインして注文に進む"
+  },
+  "cn": {
+    "signIn": "管理画面にログイン",
+    "email": "スタッフのメールアドレス",
+    "emailPlaceholder": "name@kovil.example",
+    "next": "続ける",
+    "passkey": "パスキーを使う",
+    "passkeyFailed": "パスキーが受け付けられませんでした。もう一度試すか、コードを使ってください。",
+    "useTotp": "認証アプリのコードを使う",
+    "totp": "6桁のコード",
+    "verify": "確認",
+    "backToEmail": "別のメールアドレスを使う",
+    "mfaHint": "スタッフは多要素認証でのログインが必要です。",
+    "invalidCode": "このコードは無効です。",
+    "noAccess": "このアカウントには管理画面へのアクセス権がありません",
+    "stepUp": "続けるにはパスキーで確認してください",
+    "stepUpRequired": "追加認証が必要です: パスキーで確認してください",
+    "forbidden": "この操作の権限がありません",
+    "signOut": "ログアウト",
+    "nav": "管理画面のナビゲーション",
+    "skip": "本文へスキップ",
+    "reviewChecklist": "品質チェックリスト（AI品質チェック導入まで手動）",
+    "rejectRequired": "却下理由を入力してください",
+    "kpiTitle": "本日",
+    "kycTitle": "KYCステータス",
+    "kyc": {
+      "NONE": "未開始",
+      "L1": "L1認証済み",
+      "PENDING_L2": "L2審査中",
+      "L2_APPROVED": "L2承認済み",
+      "L2_REJECTED": "L2却下"
+    },
+    "orderBuyer": "購入者",
+    "orderTotal": "合計",
+    "orderPlaced": "注文日時",
+    "campaignNew": "新規キャンペーン",
+    "campaignBudget": "予算（KRW）",
+    "campaignStart": "開始",
+    "campaignEnd": "終了",
+    "campaignHtml": "マーケティングHTML（HTMLとCSSのみ）",
+    "campaignHtmlHint": "公開時にスクリプト、iframe、イベント属性は削除されます。",
+    "campaignPreview": "プレビュー（サンドボックス、別オリジン）",
+    "campaignSave": "下書きを保存",
+    "campaignActive": "実施中",
+    "campaignEnded": "終了",
+    "auditActor": "操作者ID",
+    "auditAction": "操作",
+    "auditFrom": "開始日",
+    "auditTo": "終了日",
+    "auditFilter": "絞り込み",
+    "auditAppendOnly": "追記専用ログ",
+    "settingsHint": "値はJSON形式: true、5、\"テキスト\"。重要な設定は開発者のみ変更できます。",
+    "save": "保存",
+    "saved": "保存しました",
+    "roleAssign": "役割を割り当て",
+    "statusActive": "有効",
+    "statusSuspended": "利用停止",
+    "userSearch": "名前または電話番号で検索",
+    "campaignTitle": "タイトル",
+    "more": "さらに読み込む"
+  },
+  "w": {
+    "skip": "本文へスキップ",
+    "nav": {
+      "home": "ホーム",
+      "sell": "KOVILで販売する",
+      "blog": "ブログ",
+      "news": "お知らせ",
+      "clothing": "ファッション"
+    },
+    "home": {
+      "title": "村の価格で、お届け",
+      "tagline": "必要なものが、村の価格で。",
+      "shopClothing": "服を見る",
+      "sellCta": "販売を始める",
+      "customerTitle": "お買い物の方へ",
+      "customerBody": "カテゴリーから探して、購入前にサイズ表と販売者を確認できます。",
+      "sellerTitle": "販売者の方へ",
+      "sellerBody": "数分で商品を登録できます。すべての注文の手数料がひと目でわかります。"
+    },
+    "sell": {
+      "title": "KOVILで販売する",
+      "body": "事業者登録をして、バリエーションとサイズ表付きで商品を登録し、公表されたスケジュールで受け取れます。",
+      "feeTitle": "手数料",
+      "feeBody": "注文ごと、ポリシー版ごとに手数料の内訳を表示します。隠れた手数料はありません。",
+      "payoutTitle": "入金",
+      "payoutBody": "参加前に入金のタイミングを表示します。事業者の販売者は本人確認が必要です。",
+      "applyCta": "販売を申し込む"
+    },
+    "product": {
+      "sellerIdentity": "販売者",
+      "businessName": "事業者名",
+      "representative": "代表者",
+      "mailOrderNumber": "通信販売業の届出番号",
+      "businessRegNumber": "事業者登録番号",
+      "contact": "連絡先",
+      "variants": "オプション",
+      "inStock": "在庫あり",
+      "outOfStock": "売り切れ",
+      "sizeChart": "サイズ表",
+      "fit": "フィット感",
+      "getApp": "KOVILアプリで購入"
+    },
+    "category": {
+      "empty": "まだ商品がありません。",
+      "heading": "{name}"
+    },
+    "post": {
+      "empty": "まだ公開されたものはありません。",
+      "publishedOn": "公開日: {date}"
+    },
+    "blog": {
+      "title": "ブログ"
+    },
+    "news": {
+      "title": "お知らせ"
+    },
+    "campaign": {
+      "sponsored": "広告",
+      "frameTitle": "{title}"
+    },
+    "consent": {
+      "title": "Cookieと分析",
+      "body": "分析用Cookieは、同意いただいた場合のみ使用します。必要なストレージは常に有効です。",
+      "accept": "同意する",
+      "reject": "拒否する"
+    },
+    "reviews": {
+      "title": "レビュー",
+      "none": "まだレビューはありません。",
+      "average": "平均評価 {rating}（{count} 件のレビュー）",
+      "fitSmall": "小さめ",
+      "fitTrueToSize": "ちょうど良い",
+      "fitLarge": "大きめ"
+    },
+    "seo": {
+      "home": "ホーム"
+    },
+    "search": {
+      "heading": "「{query}」の検索結果",
+      "label": "商品を検索",
+      "placeholder": "商品を検索",
+      "submit": "検索",
+      "empty": "「{query}」に一致する商品はありません。",
+      "idle": "キーワードを入力して検索してください。",
+      "sortLabel": "並び替え",
+      "sort": {
+        "relevance": "関連性",
+        "newest": "新着順",
+        "priceAsc": "価格の安い順",
+        "priceDesc": "価格の高い順",
+        "popular": "人気順"
+      },
+      "filter": {
+        "size": "サイズ",
+        "color": "カラー",
+        "fit": "フィット感",
+        "freeShipping": "送料無料",
+        "minPrice": "最低価格（KRW）",
+        "maxPrice": "最高価格（KRW）",
+        "apply": "絞り込みを適用",
+        "reset": "リセット"
+      },
+      "loadMore": "さらに読み込む"
+    }
+  },
+  "shop": {
+    "home": "ホーム",
+    "browse": "探す",
+    "cart": "カート",
+    "account": "マイページ",
+    "search": "検索",
+    "searchPlaceholder": "服、ブランドを検索",
+    "close": "閉じる",
+    "back": "戻る",
+    "categories": "カテゴリー",
+    "curated": "あなたへのおすすめ",
+    "tagline": "新鮮なコーデ、適正な価格",
+    "seeNew": "新着を見る",
+    "bannerSlot": "キャンペーンバナー",
+    "sponsoredLabel": "広告",
+    "empty": "まだ何もありません",
+    "loadError": "読み込めませんでした。接続を確認してください。",
+    "retry": "もう一度試す",
+    "noResults": "「{query}」の検索結果はありません",
+    "all": "すべて",
+    "saveBadge": "{pct}% お得",
+    "soldOut": "売り切れ",
+    "inStock": "残り {count} 点",
+    "size": "サイズ",
+    "color": "カラー",
+    "chest": "胸囲",
+    "waist": "ウエスト",
+    "length": "着丈",
+    "sizeChartNote": "寸法はcm単位、平置きで計測しています。",
+    "fitLabel": "フィット感",
+    "fit": {
+      "slim": "スリム",
+      "regular": "レギュラー",
+      "relaxed": "ゆったり",
+      "oversized": "オーバーサイズ"
+    },
+    "cat": {
+      "tops": "トップス",
+      "bottoms": "ボトムス",
+      "outer": "アウター",
+      "knit": "ニット"
+    },
+    "addToCart": "カートに入れる",
+    "added": "追加しました",
+    "emptyCart": "カートは空です",
+    "subtotal": "小計",
+    "shipping": "送料",
+    "freeShipping": "無料",
+    "total": "合計",
+    "freeShippingNote": "{amount} 以上で送料無料",
+    "checkoutSoon": "決済とともに注文手続きが開きます",
+    "signInToCheckout": "ログインして注文に進む",
+    "decrease": "数量を減らす",
+    "increase": "数量を増やす",
+    "qty": "数量 {count}",
+    "signIn": "ログイン",
+    "signOut": "ログアウト",
+    "signInPrompt": "ログインすると、注文やお気に入りを保存できます。",
+    "language": "言語",
+    "sellerMode": "販売者モード",
+    "soldBy": "販売者: {name}",
+    "sellerIdentity": "販売者情報",
+    "representative": "代表者",
+    "businessNo": "事業者登録番号",
+    "mailOrderNo": "通信販売業の届出番号",
+    "localeName": {
+      "en": "English",
+      "ko": "한국어",
+      "ne": "नेपाली",
+      "bn": "বাংলা",
+      "si": "සිංහල",
+      "ru": "Русский",
+      "uz": "O‘zbekcha",
+      "ur": "اردو",
+      "hi": "हिन्दी",
+      "zh-Hans": "简体中文",
+      "vi": "Tiếng Việt",
+      "th": "ไทย",
+      "id": "Bahasa Indonesia",
+      "tl": "Tagalog",
+      "km": "ភាសាខ្មែរ",
+      "my": "မြန်မာ",
+      "mn": "Монгол",
+      "ja": "日本語",
+      "kk": "Қазақша",
+      "ky": "Кыргызча",
+      "ar": "العربية"
+    },
+    "rail": {
+      "newArrivals": "新着",
+      "under": "{amount} 以下",
+      "trending": "人気のお得商品"
+    },
+    "hero": {
+      "brand": "注目",
+      "clothingFirst": "ファッション優先、適正な価格"
+    },
+    "sizeChart": "サイズ表",
+    "done": "完了",
+    "share": "シェア",
+    "imageOf": "画像 {index} / {total}",
+    "zoomHint": "2本の指でピンチするとズームできます",
+    "fitSmall": "小さめ",
+    "fitTrue": "ちょうど良い",
+    "fitLarge": "大きめ",
+    "fitFromReviews": "フィット感（{count} 件のレビューより）",
+    "shipFree": "送料無料",
+    "shipFee": "送料 {amount}",
+    "shipDays": "営業日 {min}〜{max} 日で発送",
+    "lowStock": "残りわずか {count} 点",
+    "searchFilter": {
+      "sort": {
+        "RELEVANCE": "関連性",
+        "NEWEST": "新着順",
+        "PRICE_ASC": "価格の安い順",
+        "PRICE_DESC": "価格の高い順",
+        "POPULAR": "人気順"
+      },
+      "freeShipping": "送料無料",
+      "size": "サイズ",
+      "color": "カラー",
+      "fit": "フィット感",
+      "reset": "リセット",
+      "loadMore": "さらに読み込む"
+    },
+    "address": "住所",
+    "contact": "連絡先"
+  },
+  "auth": {
+    "signIn": "ログイン",
+    "signUp": "アカウント作成",
+    "name": "氏名（パスポートの表記どおり）",
+    "email": "メールアドレス",
+    "password": "パスワード（8文字以上）",
+    "phone": "韓国の携帯電話番号",
+    "code": "6桁のコード",
+    "sendCode": "コードを送信",
+    "verify": "確認",
+    "noAccount": "初めてですか？アカウントを作成",
+    "haveAccount": "すでにアカウントをお持ちですか？ログイン",
+    "method": {
+      "password": "パスワード",
+      "emailOtp": "メールのコード",
+      "phoneOtp": "電話のコード"
+    },
+    "error": {
+      "GENERIC": "問題が発生しました。もう一度お試しください。",
+      "UNKNOWN": "問題が発生しました。もう一度お試しください。",
+      "CREDENTIALS_INVALID": "メールアドレスとパスワードを確認してください。",
+      "CODE_INVALID": "6桁のコードを入力してください。",
+      "EMAIL_INVALID": "有効なメールアドレスを入力してください。",
+      "PHONE_INVALID": "有効な韓国の携帯電話番号を入力してください。"
+    }
+  },
+  "seller": {
+    "dashboard": "販売者ダッシュボード",
+    "products": "商品",
+    "newProduct": "新規商品",
+    "title": "商品名",
+    "brand": "ブランド",
+    "price": "価格（KRW）",
+    "category": "カテゴリー",
+    "fit": "フィット感",
+    "variants": "バリエーション",
+    "colorName": "カラー名",
+    "stock": "在庫",
+    "removeVariant": "バリエーションを削除",
+    "save": "商品を保存",
+    "noProducts": "まだ商品がありません。",
+    "variantCount": "{count} 種類",
+    "error": {
+      "titleRequired": "商品名を入力してください。",
+      "titleTooLong": "商品名が長すぎます。",
+      "brandRequired": "ブランドを入力してください。",
+      "categoryRequired": "カテゴリーを選択してください。",
+      "priceInvalid": "価格は100 KRW以上の整数で入力してください。",
+      "variantsRequired": "バリエーションを1つ以上追加してください（最大50）。",
+      "variantDuplicate": "同じサイズとカラーのバリエーションが2つあります。",
+      "stockInvalid": "在庫はマイナスにできません。",
+      "saveFailed": "保存できませんでした。もう一度お試しください。"
+    },
+    "onboarding": {
+      "title": "販売者になる",
+      "stepOf": "ステップ {step} / {total}",
+      "type": {
+        "INDIVIDUAL": "個人",
+        "CORP": "法人"
+      },
+      "displayName": "ストア名",
+      "regNo": "事業者登録番号（10桁）",
+      "salesRegNo": "通信販売業の届出番号（発行までは任意）",
+      "representative": "代表者名",
+      "contact": "連絡先メールアドレス",
+      "postalCode": "郵便番号",
+      "road": "道路名住所",
+      "detail": "住所の詳細（任意）",
+      "doc": {
+        "BUSINESS_REG": "事業者登録証明書",
+        "SALES_REG": "通信販売業の届出証明書",
+        "EKYC_L2": "本人確認（L2、任意）",
+        "uploadPending": "アップロードは後日開始"
+      },
+      "reviewBody": "販売を始める前に、申請内容を審査します。",
+      "openStatus": "申請状況",
+      "status": {
+        "NONE": "まだ申請していません",
+        "REQUESTED": "申請を受け付けました",
+        "VERIFYING": "確認中",
+        "APPROVED": "承認済み",
+        "REJECTED": "却下"
+      },
+      "error": {
+        "displayNameRequired": "ストア名を入力してください（100文字以内）。",
+        "regNoInvalid": "事業者登録番号を確認してください。チェックデジットが一致しません。",
+        "salesRegNoInvalid": "2024-지역-00123の形式で入力してください（40文字以内）。",
+        "representativeRequired": "代表者名を入力してください。",
+        "contactRequired": "連絡先を入力してください。",
+        "roadRequired": "道路名住所を入力してください。",
+        "postalCodeInvalid": "5桁の郵便番号を入力してください。",
+        "applyFailed": "申請を送信できませんでした。もう一度お試しください。"
+      }
+    },
+    "product": {
+      "error": {
+        "photosRequired": "写真を1枚以上追加してください。",
+        "photoInvalid": "写真はhttpsのリンクで、最大20枚までです。",
+        "titleKoInvalid": "韓国語のタイトルを入力してください（200文字以内）。",
+        "titleEnTooLong": "英語のタイトルは200文字以内です。",
+        "brandInvalid": "ブランドを入力してください。",
+        "categoryRequired": "カテゴリーを選択してください。",
+        "priceInvalid": "価格は100 KRW以上の整数で入力してください。",
+        "descriptionTooLong": "説明は10,000文字以内です。",
+        "variantsRequired": "サイズとカラーを1つ以上ずつ追加してください。",
+        "duplicateAxis": "サイズとカラーは重複しないようにしてください。",
+        "axisLabelInvalid": "ラベルはサイズが1〜16文字、カラーが1〜32文字です。",
+        "variantsTooMany": "1つの商品に設定できるバリエーションは200までです。",
+        "stockInvalid": "在庫は0〜1,000,000の整数で入力してください。",
+        "sizeChartTooLong": "サイズ表は50行までです。",
+        "sizeChartInvalid": "サイズ表の各行にはサイズ名と0以上の寸法が必要です。",
+        "sizeChartDuplicate": "サイズ表の各サイズは1回だけ記載してください。",
+        "originCountryInvalid": "KRのような2文字の国コードを使ってください。",
+        "submitFailed": "審査に提出できませんでした。下書きは保存されています。もう一度お試しください。"
+      },
+      "rejected": "審査で却下されました",
+      "noReason": "理由は示されていません。",
+      "resubmit": "審査に再提出",
+      "notRejected": "却下された商品のみ、ここから再提出できます。"
+    },
+    "wizard": {
+      "stepOf": "ステップ {step} / {total}",
+      "back": "戻る",
+      "next": "次へ",
+      "submitForReview": "審査に提出",
+      "photosHint": "httpsの画像リンクを貼り付けてください。アップロード機能は今後追加されます。",
+      "photoUrl": "写真のURL",
+      "addPhoto": "写真を追加",
+      "removePhoto": "写真を削除",
+      "photoCount": "写真: {count} 枚",
+      "titleKo": "タイトル（韓国語）",
+      "titleEn": "タイトル（英語、任意）",
+      "description": "説明",
+      "shippingGap": "このバージョンでは送料テンプレートを利用できません。下の原産国を設定してください。",
+      "originCountry": "原産国（2文字）",
+      "sizeAxis": "サイズ名（例: S）",
+      "colorAxis": "カラー名（例: Black）",
+      "addSize": "サイズを追加",
+      "addColor": "カラーを追加",
+      "removeAxis": "削除",
+      "variantCount": "バリエーション: {count}",
+      "addRow": "サイズ行を追加",
+      "sizeLabel": "サイズ",
+      "chestCm": "胸囲（cm）",
+      "waistCm": "ウエスト（cm）",
+      "lengthCm": "着丈（cm）",
+      "removeRow": "行を削除",
+      "sizeChartCount": "サイズ表の行数: {count}"
+    },
+    "assist": {
+      "hint": "商品詳細から商品説明の下書きを作成します。適用前に必ず確認してください。",
+      "generate": "下書きを作成",
+      "apply": "下書きを適用",
+      "policyFlag": "ポリシーチェック",
+      "error": "下書きを作成できませんでした。もう一度お試しください。"
+    }
+  },
+  "address": {
+    "book": "住所帳",
+    "add": "新しい住所を追加",
+    "query": "道路名住所を検索（例: Teheran-ro 1）",
+    "search": "検索",
+    "searchUnavailable": "住所検索は利用できません。住所を手入力してください。",
+    "recipient": "受取人",
+    "phone": "電話番号",
+    "postalCode": "郵便番号",
+    "road": "道路名住所",
+    "detail": "詳細住所",
+    "save": "住所を保存",
+    "required": "この項目を確認してください",
+    "loadError": "住所を読み込めませんでした。もう一度お試しください。",
+    "saveError": "住所を保存できませんでした。もう一度お試しください。",
+    "limit": "保存できる住所は20件までです。"
+  },
+  "order": {
+    "checkout": "注文手続き",
+    "address": "お届け先住所",
+    "addressPlaceholder": "住所帳からの選択は住所機能とともに追加されます。住所を選ぶまで注文手続きは開きません。",
+    "selectAddress": "住所を選択（近日対応）",
+    "paying": "決済を開いています…",
+    "payNow": "今すぐ支払う",
+    "checkoutError": "注文手続きを開始できませんでした。カートを確認してもう一度お試しください。",
+    "nativePaymentPending": "アプリ内決済はまだご利用いただけません。現在はWebからお支払いください。",
+    "confirming": "お支払いを確認しています…",
+    "paymentFailed": "お支払いが完了しませんでした",
+    "paymentFailedHint": "請求は発生していません。カートからもう一度お試しいただけます。",
+    "backToCart": "カートに戻る",
+    "errorGeneric": "問題が発生しました。もう一度お試しください。",
+    "list": "マイ注文",
+    "empty": "まだ注文はありません。",
+    "openDetail": "注文 {orderNo} を開く",
+    "status": {
+      "CREATED": "支払い待ち",
+      "PAID": "支払い済み",
+      "PARTIAL": "一部発送済み",
+      "CANCELLED": "キャンセル済み",
+      "FAILED": "支払い失敗"
+    },
+    "sellerStatus": {
+      "PENDING": "保留中",
+      "PAID": "支払い済み",
+      "PREPARING": "準備中",
+      "SHIPPED": "発送済み",
+      "DELIVERED": "配達完了",
+      "CONFIRMED": "受取確認済み",
+      "RETURNED": "返品済み",
+      "SETTLED": "精算済み",
+      "CANCELLED": "キャンセル済み"
+    },
+    "total": "合計",
+    "cancel": "注文をキャンセル",
+    "tracking": "{carrier} · {trackingNo}",
+    "notShipped": "まだ発送されていません",
+    "sellerOrders": "発送待ちの注文",
+    "sellerEmpty": "現在、対応が必要な注文はありません。",
+    "markPreparing": "準備中にする",
+    "markShipped": "発送済みにする",
+    "carrier": "配送会社コード（例: cj_logistics）",
+    "trackingNo": "追跡番号",
+    "errorCarrier": "小文字の英字、数字、アンダースコアを2〜32文字で入力してください。",
+    "errorTracking": "英字、数字、ハイフンを4〜40文字で入力してください。",
+    "sellerCount": "販売者 {count} 社"
+  },
+  "pay": {
+    "title": "入金",
+    "empty": "この状態の入金はありません",
+    "stepUpHint": "追加認証のパスキーが必要です",
+    "reconciliation": "照合",
+    "reportDate": "レポート日（空欄 = 今日）",
+    "runReport": "レポートを実行",
+    "paymentsKrw": "決済",
+    "pgClearingKrw": "PG清算の計上",
+    "unbalanced": "不均衡な仕訳（0である必要があります）"
+  },
+  "gr": {
+    "ads": {
+      "title": "広告キャンペーン",
+      "empty": "まだキャンペーンはありません。"
+    },
+    "campaign": {
+      "new": "新規キャンペーン",
+      "detail": "キャンペーン",
+      "status": "ステータス",
+      "name": "キャンペーン名",
+      "owner": "所有者の種類",
+      "ownerId": "所有者ID",
+      "partnerId": "パートナーID（パートナーとCPAでは必須）",
+      "pricing": "課金モデル",
+      "bid": "CPC入札上限（KRW）",
+      "cpaCap": "CPA上限（KRW）",
+      "budget": "予算（KRW）",
+      "pacing": "配信ペース",
+      "start": "開始",
+      "end": "終了",
+      "save": "キャンペーンを作成"
+    },
+    "owner": {
+      "STAFF": "スタッフ",
+      "SELLER": "販売者",
+      "PARTNER": "パートナー"
+    },
+    "pricing": {
+      "CPC": "クリック課金（CPC）",
+      "FIXED": "固定（インプレッションごと）",
+      "CPA": "獲得課金（CPA）"
+    },
+    "pacing": {
+      "EVEN": "均等配信",
+      "ASAP": "できるだけ早く"
+    },
+    "status": {
+      "ACTIVE": "配信中",
+      "PAUSED": "一時停止中",
+      "ENDED": "終了",
+      "DRAFT": "下書き",
+      "PUBLISHED": "公開済み",
+      "ARCHIVED": "アーカイブ済み"
+    },
+    "flight": {
+      "title": "掲載枠",
+      "hint": "各フライトはこのキャンペーンを1つの掲載枠に配置します。",
+      "placement": "掲載枠",
+      "locales": "言語",
+      "localesHint": "カンマ区切り。空欄の場合はすべての言語",
+      "weight": "重み（1〜1000）",
+      "add": "掲載枠を追加",
+      "added": "今回のセッションで {count} 件の掲載枠を追加しました"
+    },
+    "placement": {
+      "HOME_BANNER": "ホームバナー",
+      "CATEGORY_BANNER": "カテゴリーバナー",
+      "SEARCH_BANNER": "検索バナー",
+      "CAMPAIGN_LANDING": "キャンペーンのランディングページ",
+      "SELLER_PROMOTION": "販売者プロモーション",
+      "SPONSORED_PRODUCT": "広告商品",
+      "SPONSORED_CATEGORY": "広告カテゴリー"
+    },
+    "creative": {
+      "title": "クリエイティブ",
+      "new": "新規クリエイティブ",
+      "empty": "まだクリエイティブはありません。",
+      "kind": "クリエイティブの種類",
+      "block": "ブロック",
+      "html": "HTML",
+      "variant": "バリアント（A/Bのラベル）",
+      "locale": "言語",
+      "headline": "見出し（最大60文字）",
+      "cta": "CTAラベル（最大20文字）",
+      "imageUrl": "画像URL（https）",
+      "ctaUrl": "CTAのURL（https）",
+      "save": "審査に提出",
+      "previewTitle": "クリエイティブのプレビュー（サンドボックス、スクリプトなし）"
+    },
+    "review": {
+      "REVIEW": "審査中",
+      "APPROVED": "承認済み",
+      "REJECTED": "却下",
+      "approve": "承認",
+      "reject": "却下"
+    },
+    "ab": {
+      "title": "A/Bテストの結果",
+      "empty": "まだバリアントの結果はありません。",
+      "caption": "A/Bバリアントの結果",
+      "variant": "バリアント",
+      "impressions": "インプレッション",
+      "clicks": "クリック",
+      "ctr": "CTR",
+      "cvr": "CVR",
+      "cpa": "CPA"
+    },
+    "cms": {
+      "title": "タイトル",
+      "new": "新規ページ",
+      "empty": "条件に一致するページはありません。",
+      "statusFilter": "ステータス",
+      "kindFilter": "種類",
+      "allKinds": "すべての種類",
+      "kind": "種類",
+      "slug": "スラッグ",
+      "slugHint": "小文字の英字、数字、ハイフン",
+      "locale": "言語 {locale}",
+      "body": "本文",
+      "bodyHint": "# 見出し、![代替テキスト](https://画像)、[ラベル](https://リンク)。その他の行は段落になります",
+      "addLocale": "言語を追加",
+      "pickLocale": "言語を選択",
+      "seoTitle": "SEOタイトル（最大70文字）",
+      "seoDescription": "SEO説明文（最大160文字）",
+      "publishAt": "公開日時",
+      "publishAtHint": "空欄の場合はステータス変更時に公開されます",
+      "save": "ページを保存",
+      "status": "公開ステータス",
+      "preview": "プレビュー",
+      "previewLocale": "プレビューの言語",
+      "pageTitle": "タイトル"
+    },
+    "kind": {
+      "blog": "ブログ",
+      "news": "お知らせ",
+      "landing": "ランディングページ"
+    },
+    "err": {
+      "name": "キャンペーン名を入力してください（120文字以内）",
+      "owner": "所有者IDを入力してください",
+      "budget": "予算は1 KRW以上で入力してください",
+      "bid": "入札上限は1 KRW以上で入力してください",
+      "partner": "パートナーIDは必須です",
+      "cpaCap": "CPA上限は1 KRW以上で入力してください",
+      "schedule": "終了は開始より後にしてください",
+      "variant": "バリアント: 英字、数字、_ または -（16文字以内）",
+      "headline": "見出しは必須です（最大60文字）",
+      "cta": "CTAラベルは20文字以内です",
+      "imageUrl": "画像URLはhttpsで入力してください",
+      "ctaUrl": "CTAのURLはhttpsで入力してください",
+      "htmlScript": "スクリプトとjavascript:のリンクは使用できません",
+      "htmlFrame": "iframeと埋め込みobjectは使用できません",
+      "htmlHandler": "インラインのイベントハンドラー（on*）は使用できません",
+      "htmlSize": "HTMLは200 KB以下にしてください",
+      "slug": "スラッグ: 小文字の英字、数字、ハイフン（96文字以内）",
+      "titleRequired": {
+        "en": "英語のタイトルは必須です",
+        "ko": "韓国語のタイトルは必須です"
+      },
+      "titleLength": "タイトルは200文字以内です",
+      "seoTitle": "SEOタイトルは70文字以内です",
+      "seoDescription": "SEO説明文は160文字以内です",
+      "publishAt": "公開日時が正しい日付ではありません",
+      "bodyBlocks": "本文のブロックは100個までです"
+    },
+    "nav": {
+      "ads": "広告",
+      "cms": "コンテンツ"
+    }
+  },
+  "ops": {
+    "reports": {
+      "title": "レビューの通報",
+      "empty": "未対応の通報はありません。",
+      "uphold": "維持（レビューを非表示）",
+      "dismiss": "通報を却下",
+      "hide": "レビューを非表示",
+      "restore": "レビューを復元",
+      "hideReason": "非表示の理由（必須）"
+    },
+    "reason": {
+      "SPAM": "スパム",
+      "ABUSE": "嫌がらせ",
+      "FAKE": "偽レビュー",
+      "PERSONAL_INFO": "個人情報",
+      "OTHER": "その他"
+    },
+    "reportStatus": {
+      "OPEN": "未対応",
+      "UPHELD": "維持",
+      "DISMISSED": "却下"
+    },
+    "reviewStatus": {
+      "PUBLISHED": "公開中",
+      "HIDDEN": "非表示"
+    },
+    "apps": {
+      "title": "販売者申請",
+      "empty": "審査待ちの申請はありません。",
+      "approve": "承認",
+      "reject": "却下",
+      "rejectReason": "却下理由（必須）",
+      "kyc": {
+        "level": "レベル",
+        "bizReg": "事業者登録番号",
+        "salesReg": "通信販売業の届出番号",
+        "salesRegNone": "未提出",
+        "docs": "書類",
+        "docType": {
+          "BUSINESS_REG": "事業者登録",
+          "SALES_REG": "通信販売業の届出",
+          "EKYC_L2": "L2の本人確認（eKYC）"
+        },
+        "docStatus": {
+          "PENDING_REVIEW": "審査待ち",
+          "VERIFIED": "確認済み",
+          "REJECTED": "却下",
+          "SUBMITTED": "提出済み",
+          "NOT_PROVIDED": "未提出",
+          "NOT_STARTED": "未開始",
+          "PENDING": "保留中",
+          "APPROVED": "承認済み"
+        }
+      }
+    },
+    "appStatus": {
+      "REQUESTED": "申請済み",
+      "VERIFYING": "確認中",
+      "APPROVED": "承認済み",
+      "REJECTED": "却下"
+    },
+    "title": "本日のブリーフィング",
+    "day": "日",
+    "source": "情報源: {source}",
+    "brief": "本日のブリーフィング"
+  },
+  "notify": {
+    "title": "お知らせ",
+    "back": "戻る",
+    "refresh": "更新",
+    "channel": {
+      "push": "プッシュ通知",
+      "sms": "SMS",
+      "email": "メール"
+    },
+    "service": {
+      "title": "サービスのお知らせ",
+      "explain": "注文、お支払い、配送の最新情報です。マーケティングへの同意に関係なく送信されます。"
+    },
+    "marketing": {
+      "title": "マーケティング情報の受信同意",
+      "explain": "プロモーションやお得な情報を受け取ります（광고성 정보 수신 동의: 広告性情報の受信同意）。サービスのお知らせとは別で、いつでも変更できます。",
+      "grantedAt": "{at} に同意",
+      "withdrawnAt": "{at} に撤回",
+      "never": "マーケティング同意の記録はまだありません",
+      "grant": "マーケティング情報の受信に同意する",
+      "withdraw": "マーケティング同意を撤回する",
+      "channelsTitle": "マーケティングの受信方法",
+      "smsHint": "マーケティング用のSMSは、オプトインした場合のみ送信され、それまでは停止しています。",
+      "needsConsent": "マーケティングの受信方法を有効にするには、マーケティング同意が必要です。"
+    },
+    "quiet": {
+      "note": "{start} から {end} までは、マーケティング情報を送信しません。"
+    },
+    "error": {
+      "load": "通知設定を読み込めませんでした。",
+      "save": "保存できませんでした。もう一度お試しください。"
+    },
+    "tracking": {
+      "title": "配送状況",
+      "loading": "配送状況を読み込んでいます…",
+      "error": "配送状況を読み込めませんでした。",
+      "notShipped": "まだ発送されていません",
+      "waybill": "{carrier} · {trackingNo}",
+      "exception": "配送に問題が発生しました。配送会社にお問い合わせください",
+      "status": {
+        "REGISTERED": "発送の登録が完了",
+        "IN_TRANSIT": "輸送中",
+        "OUT_FOR_DELIVERY": "配達中",
+        "DELIVERED": "配達完了"
+      },
+      "state": {
+        "done": "完了",
+        "current": "現在",
+        "todo": "未了"
+      }
+    }
+  },
+  "returns": {
+    "title": "返品・交換",
+    "start": "返品または交換を申請",
+    "empty": "返品・交換の申請はまだありません。",
+    "errorGeneric": "読み込めませんでした。もう一度お試しください。",
+    "openDetail": "{kind} の申請を開く",
+    "requestTitle": "返品または交換を申請",
+    "windowClosed": "返品は配達から7日以内に受け付けています。この注文は期間を過ぎています。",
+    "line": "商品",
+    "kindLabel": "申請の種類",
+    "reasonLabel": "理由",
+    "qty": "数量",
+    "exchangeSize": "交換後のサイズとカラー",
+    "exchangeUnavailable": "この商品はまだ交換用のサイズを選べません。",
+    "photos": "写真を添付（近日対応）",
+    "submit": "申請を送信",
+    "kind": {
+      "RETURN": "返品（返金）",
+      "EXCHANGE": "交換"
+    },
+    "reason": {
+      "SIZE_MISMATCH": "サイズが合わない",
+      "DEFECTIVE": "不良品",
+      "WRONG_ITEM": "違う商品が届いた",
+      "NOT_AS_DESCRIBED": "説明と異なる",
+      "CHANGED_MIND": "気が変わった"
+    },
+    "status": {
+      "REQUESTED": "申請済み",
+      "REJECTED": "却下",
+      "APPROVED": "承認済み",
+      "PICKUP_SCHEDULED": "集荷予定",
+      "RECEIVED": "販売者が受領",
+      "COMPLETED": "完了",
+      "INSPECTION_FAILED": "検品不合格"
+    },
+    "detail": {
+      "reason": "理由",
+      "requested": "申請日",
+      "pickup": "集荷",
+      "pickupNone": "集荷はまだ予定されていません",
+      "refund": "返金額"
+    },
+    "error": {
+      "RETURN_WINDOW_CLOSED": "この配達の7日間の返品期間は過ぎています。",
+      "RETURN_NOT_ELIGIBLE": "この商品は返品できません。",
+      "RETURN_ALREADY_OPEN": "この商品にはすでに未処理の申請があります。",
+      "generic": "申請を送信できませんでした。もう一度お試しください。"
+    }
+  },
+  "reviews": {
+    "title": "レビュー",
+    "none": "まだレビューはありません。",
+    "count": "{count} 件のレビュー",
+    "stars": "5点満点中 {rating} 点",
+    "fitTitle": "フィット感",
+    "fit": {
+      "SMALL": "小さめ",
+      "TRUE_TO_SIZE": "ちょうど良い",
+      "LARGE": "大きめ"
+    },
+    "bodyInfo": "身長 {height} cm · 体重 {weight} kg",
+    "photo": "レビューの写真",
+    "sellerReply": "販売者からの返信",
+    "helpful": "参考になった（{count}）",
+    "report": "通報",
+    "reportTitle": "このレビューを通報する理由は何ですか？",
+    "reportSubmit": "通報を送信",
+    "reason": {
+      "SPAM": "スパム",
+      "ABUSE": "嫌がらせ",
+      "FAKE": "偽物、または実際の購入ではない",
+      "PERSONAL_INFO": "個人情報が含まれている",
+      "OTHER": "その他"
+    },
+    "more": "さらに読み込む",
+    "write": "レビューを書く",
+    "writeTitle": "レビューを書く",
+    "editTitle": "レビューを編集",
+    "ratingLabel": "評価",
+    "fitQuestion": "フィット感はいかがでしたか？",
+    "titleLabel": "タイトル（任意）",
+    "bodyLabel": "レビュー（任意）",
+    "bodyOptIn": "身長と体重を共有する",
+    "bodyOptInHelp": "任意です。サイズ選びの参考になるよう、レビューと一緒に表示されます。",
+    "heightLabel": "身長（cm）",
+    "weightLabel": "体重（kg）",
+    "submit": "レビューを投稿",
+    "delete": "レビューを削除",
+    "loadError": "レビューを読み込めませんでした。",
+    "retry": "もう一度試す",
+    "err": {
+      "rating": "1から5までの評価を選んでください。",
+      "title": "タイトルが長すぎます。",
+      "body": "レビューが長すぎます。",
+      "bodyRange": "身長は100〜250 cm、体重は25〜300 kgで入力してください。",
+      "notEligible": "この商品のレビューは、配達済みの注文をした確認済みの購入者のみ投稿できます。",
+      "alreadyReviewed": "この商品にはすでにレビューを投稿しています。",
+      "alreadyReported": "このレビューはすでに通報済みです。",
+      "rateLimited": "試行回数が多すぎます。しばらくしてからお試しください。",
+      "generic": "問題が発生しました。もう一度お試しください。"
+    }
+  },
+  "sellerMoney": {
+    "title": "精算",
+    "loadFailed": "精算データを読み込めませんでした。",
+    "retry": "もう一度試す",
+    "openAccount": "入金口座",
+    "openStatus": "登録状況",
+    "balance": {
+      "available": "利用可能残高",
+      "reservedKrw": "保留中の金額",
+      "pendingKrw": "処理中",
+      "paidOutKrw": "入金済み"
+    },
+    "payouts": {
+      "title": "入金履歴",
+      "empty": "まだ入金はありません。"
+    },
+    "payoutStatus": {
+      "PROPOSED": "申請",
+      "APPROVED": "承認済み",
+      "SENT": "送金済み",
+      "FAILED": "失敗",
+      "REJECTED": "却下"
+    },
+    "account": {
+      "title": "入金口座",
+      "current": "登録済みの口座",
+      "none": "入金口座はまだ設定されていません。",
+      "holdEnds": "入金は {date} 以降に開始されます（24時間の保留期間）。",
+      "bank": "銀行コード（3桁）",
+      "number": "口座番号",
+      "hint": "新しい口座を保存すると、24時間の保留期間が再び始まります。保存後、口座番号の全桁は表示されません。",
+      "save": "口座を保存",
+      "error": {
+        "bankCodeInvalid": "3桁の銀行コードを入力してください。",
+        "accountInvalid": "6〜20桁の数字を入力してください。",
+        "saveFailed": "口座を保存できませんでした。もう一度お試しください。"
+      }
+    },
+    "status": {
+      "title": "登録状況",
+      "application": "申請",
+      "applicationStatus": {
+        "REQUESTED": "申請済み",
+        "VERIFYING": "確認中",
+        "APPROVED": "承認済み",
+        "REJECTED": "却下"
+      },
+      "none": "販売者の申請はまだありません。",
+      "submitted": "{date} に提出",
+      "businessNo": "事業者登録番号",
+      "salesRegNo": "通信販売業の届出番号",
+      "notIssued": "まだ発行されていません",
+      "kyc": "本人確認レベル",
+      "tier": "販売者ティア"
+    },
+    "kyc": {
+      "NONE": "未確認",
+      "L1": "L1確認済み",
+      "PENDING_L2": "L2審査中",
+      "L2_APPROVED": "L2承認済み",
+      "L2_REJECTED": "L2却下"
+    }
+  },
+  "sellerOps": {
+    "returns": {
+      "title": "返品申請",
+      "empty": "返品申請はまだありません",
+      "kind": {
+        "RETURN": "返品",
+        "EXCHANGE": "交換"
+      },
+      "reason": {
+        "SIZE_MISMATCH": "サイズが合わない",
+        "DEFECTIVE": "不良品",
+        "WRONG_ITEM": "違う商品",
+        "NOT_AS_DESCRIBED": "説明と異なる",
+        "CHANGED_MIND": "気が変わった"
+      },
+      "status": {
+        "REQUESTED": "申請済み",
+        "REJECTED": "却下",
+        "APPROVED": "承認済み",
+        "PICKUP_SCHEDULED": "集荷予定",
+        "RECEIVED": "受領済み",
+        "COMPLETED": "完了",
+        "INSPECTION_FAILED": "検品不合格"
+      },
+      "refund": "{amount} KRW を返金",
+      "approve": "承認",
+      "reject": "却下",
+      "rejectReason": "却下理由",
+      "inspectionNote": "検品メモ（任意）",
+      "inspectPassed": "検品合格",
+      "inspectFailed": "検品不合格"
+    },
+    "reviews": {
+      "title": "レビュー",
+      "empty": "公開中のレビューはまだありません",
+      "rating": "{rating} / 5",
+      "replyLabel": "販売者からの返信",
+      "reply": "返信",
+      "editReply": "返信を編集"
+    },
+    "errors": {
+      "reasonRequired": "理由を入力してください",
+      "reasonTooLong": "理由は500文字以内にしてください",
+      "noteTooLong": "メモは500文字以内にしてください",
+      "replyRequired": "返信を入力してください",
+      "replyTooLong": "返信は1000文字以内にしてください",
+      "actionFailed": "保存できませんでした。もう一度お試しください。"
+    }
+  },
+  "ret": {
+    "title": "返品",
+    "filterStatus": "ステータス",
+    "filterKind": "種類",
+    "all": "すべて",
+    "empty": "条件に一致する返品申請はありません",
+    "pickOne": "返品を選択すると詳細が表示されます",
+    "detail": "返品の詳細",
+    "requestedAt": "申請日",
+    "items": "商品",
+    "lineQty": "行 {line} × {qty}",
+    "reasonLabel": "理由",
+    "refund": "返金",
+    "noRefund": "まだ返金されていません",
+    "pickup": "集荷",
+    "timeline": "ステータスの履歴",
+    "now": "現在",
+    "status": {
+      "REQUESTED": "申請済み",
+      "REJECTED": "却下",
+      "APPROVED": "承認済み",
+      "PICKUP_SCHEDULED": "集荷予定",
+      "RECEIVED": "受領済み",
+      "COMPLETED": "完了",
+      "INSPECTION_FAILED": "検品不合格"
+    },
+    "kind": {
+      "RETURN": "返品",
+      "EXCHANGE": "交換"
+    },
+    "reason": {
+      "SIZE_MISMATCH": "サイズが合わない",
+      "DEFECTIVE": "不良品",
+      "WRONG_ITEM": "違う商品",
+      "NOT_AS_DESCRIBED": "説明と異なる",
+      "CHANGED_MIND": "気が変わった"
+    }
+  },
+  "su": {
+    "title": "本人確認",
+    "body": "続けるには、認証アプリの6桁のコードを入力してください。有効期限は5分です。",
+    "code": "認証アプリのコード",
+    "invalid": "このコードは無効です。最新のコードをお試しください。",
+    "submit": "確認",
+    "cancel": "キャンセル"
+  },
+  "an": {
+    "title": "ファネル",
+    "from": "開始日",
+    "to": "終了日",
+    "sessionsByStep": "ステップごとのセッション数",
+    "step": "ステップ",
+    "events": "イベント",
+    "sessions": "セッション",
+    "rate": "ステップ転換率",
+    "ops": "日別の注文数（注文日）",
+    "empty": "期間内のデータはありません。",
+    "stepName": {
+      "PRODUCT_VIEW": "商品閲覧",
+      "ADD_TO_CART": "カートに追加",
+      "CHECKOUT_START": "注文手続きの開始",
+      "PURCHASE": "購入"
+    }
+  },
+  "payment": {
+    "methodTitle": "支払い方法",
+    "method": {
+      "card": "カード（国内または海外）",
+      "virtualAccount": "仮想口座",
+      "tossPay": "Toss Pay",
+      "kakaoPay": "KakaoPay",
+      "naverPay": "Naver Pay"
+    },
+    "va": {
+      "title": "注文を完了するために振り込みをしてください",
+      "hint": "銀行アプリまたはネットバンキングから、下記の口座へ正確な金額を振り込んでください。",
+      "bank": "銀行コード",
+      "account": "口座番号",
+      "amount": "金額",
+      "due": "入金期限",
+      "expiryNote": "期限までに入金が確認できない場合、注文はキャンセルされ、商品は在庫に戻されます。",
+      "viewOrder": "注文を見る"
+    },
+    "trust": {
+      "line": "お支払いは Toss Payments が安全に処理します。"
+    }
+  },
+  "points": {
+    "title": "ポイント",
+    "errorGeneric": "ポイントを読み込めませんでした。",
+    "balanceLabel": "利用可能なポイント",
+    "amount": "{points} P",
+    "tier.BRONZE": "ブロンズ",
+    "tier.SILVER": "シルバー",
+    "tier.GOLD": "ゴールド",
+    "earnRate": "購入金額の {percent}% をポイントで還元",
+    "spendCap": "1回の注文で最大 {percent}% までポイントを使えます",
+    "checkIn": "今日のポイントをもらう",
+    "checkedIn": "本日チェックイン済み",
+    "historyTitle": "最近の履歴",
+    "empty": "ポイントの履歴はまだありません。",
+    "kind.EARN_PURCHASE": "購入特典",
+    "kind.EARN_CHECKIN": "毎日のチェックイン",
+    "kind.SPEND_CHECKOUT": "注文時に使用",
+    "kind.EXPIRE": "失効"
+  },
+  "promo": {
+    "wallet": {
+      "title": "マイクーポン",
+      "empty": "まだクーポンはありません。",
+      "claimLabel": "クーポンコード",
+      "claimButton": "クーポンを追加",
+      "claimed": "クーポンをウォレットに追加しました。",
+      "minSpend": "最低利用額 {{amount}}",
+      "expires": "{{date}} まで有効",
+      "off": "{{amount}} 割引",
+      "percentOff": "{{percent}}% 割引",
+      "sellerFunded": "販売者クーポン",
+      "platformFunded": "プラットフォームクーポン"
+    },
+    "checkout": {
+      "applyTitle": "クーポン",
+      "platformSlot": "プラットフォームクーポン",
+      "sellerSlot": "販売者クーポン",
+      "none": "クーポンなし",
+      "discount": "クーポン割引",
+      "total": "合計",
+      "invalid": "このクーポンはこの注文には使用できません。"
+    },
+    "errors": {
+      "COUPON_INVALID": "このクーポンは利用できません。",
+      "COUPON_NOT_APPLICABLE": "このクーポンは対象の商品に適用されません。"
+    },
+    "admin": {
+      "title": "クーポン",
+      "create": "新規クーポン",
+      "name": "名称",
+      "code": "コード（空欄で自動生成）",
+      "funding": "負担者",
+      "kind": "種類",
+      "value": "金額（KRW）",
+      "percent": "割引率",
+      "cap": "割引上限（KRW）",
+      "minSpend": "最低利用額（KRW）",
+      "startsAt": "開始",
+      "endsAt": "終了",
+      "perUserLimit": "ユーザーごとの利用上限",
+      "totalQuota": "総発行数（空欄 = 無制限）",
+      "sellerUserId": "販売者のユーザーID",
+      "generatedCode": "クーポンコード（一度だけ表示）: {{code}}",
+      "pause": "一時停止",
+      "resume": "再開",
+      "issue": "ユーザーに発行",
+      "userIds": "ユーザーID（カンマ区切り）",
+      "issued": "{{count}} 人のユーザーに発行しました",
+      "redeemed": "利用 {{used}} / {{quota}}"
+    }
+  },
+  "recs": {
+    "youMayAlsoLike": "こちらもおすすめ"
+  },
+  "referral": {
+    "title": "友だちを招待",
+    "back": "戻る",
+    "codeLabel": "あなたの招待コード",
+    "explain": "お友だちはウェルカムパックを受け取れます。お友だちの対象となる初回購入が確定すると、お二人ともポイントがもらえます。",
+    "invite": "招待リンクをシェア",
+    "shareMessage": "KOVILで一緒に買い物しよう: {link}",
+    "earned": "{count} 人の友だちが特典を獲得 · {points} ポイント獲得",
+    "error.load": "招待コードを読み込めませんでした。"
+  },
+  "flags": {
+    "nav": "機能フラグ",
+    "hint": "変更は30秒以内に反映されます。キルスイッチを有効にすると、全員に対して機能が停止します。",
+    "enabled": "有効",
+    "rollout": "公開割合（%）",
+    "roles": "対象の役割",
+    "locales": "対象の言語",
+    "listHint": "カンマ区切り。空欄の場合は全員が対象",
+    "killSwitch": "キルスイッチ",
+    "killEngaged": "キルスイッチが有効です",
+    "save": "保存"
+  },
+  "recon": {
+    "title": "照合の不一致",
+    "loading": "不一致を読み込んでいます",
+    "failed": "不一致を読み込めませんでした",
+    "retry": "再試行",
+    "empty": "この状態の不一致はありません",
+    "status": {
+      "OPEN": "未解決",
+      "RESOLVED": "解決済み"
+    },
+    "col": {
+      "day": "販売日",
+      "kind": "種類",
+      "ledger": "台帳（KRW）",
+      "provider": "Toss（KRW）",
+      "delta": "差額（KRW）",
+      "status": "ステータス"
+    }
+  },
+  "purchase": {
+    "confirm": "購入を確定",
+    "confirmTitle": "購入を確定しますか？",
+    "confirmBody": "この注文を受け取ったことを確認してください。確定後、販売者への支払いが実行されます。",
+    "confirmError": "購入を確定できませんでした。もう一度お試しください。",
+    "cardSlip": "カード利用明細",
+    "cashReceipt": "現金領収証",
+    "statement": "取引明細書"
+  },
+  "fit.optIn.label": "フィットのアドバイスのために身長と体重を共有する",
+  "fit.optIn.on": "オン",
+  "fit.optIn.off": "オフ",
+  "fit.optIn.help": "似た体型の購入者のフィットレビューを探すためだけに使用します。暗号化して保存され、いつでも削除できます。",
+  "fit.height": "身長（cm）",
+  "fit.weight": "体重（kg）",
+  "fit.error.height": "100〜250 cm の身長を入力してください",
+  "fit.error.weight": "25〜300 kg の体重を入力してください",
+  "fit.error.usualSizes": "各行のカテゴリーとサイズの両方を入力してください",
+  "fit.bodyShape": "体型",
+  "fit.shape.SLIM": "スリム",
+  "fit.shape.AVERAGE": "標準",
+  "fit.shape.ATHLETIC": "アスリート型",
+  "fit.shape.CURVY": "メリハリ",
+  "fit.shape.PLUS": "プラスサイズ",
+  "fit.usualSizes": "普段のサイズ",
+  "fit.category": "カテゴリー（例: トップス）",
+  "fit.size": "サイズ",
+  "fit.addSize": "サイズを追加",
+  "fit.removeSize": "削除",
+  "fit.saved": "フィットプロフィールを保存しました",
+  "fit.failed": "フィットプロフィールを更新できませんでした。もう一度お試しください。",
+  "fit.save": "フィットプロフィールを保存",
+  "fit.delete": "フィットデータを削除",
+  "fit.recommend.none": "おすすめサイズはまだありません",
+  "fit.recommend.sizeOnly": "おすすめ: {size}",
+  "fit.recommend.withConfidence": "おすすめ: {size}（似た購入者の {pct}% が同じサイズを選択）",
+  "likes": {
+    "title": "お気に入り",
+    "empty": "お気に入りの商品はまだありません。商品のハートをタップして保存しましょう。",
+    "error": "読み込めませんでした。接続を確認してください。",
+    "retry": "もう一度試す",
+    "more": "さらに読み込む",
+    "unavailable": "取り扱いなし",
+    "heart": {
+      "add": "お気に入りに追加",
+      "remove": "お気に入りから削除"
+    },
+    "followTitle": "フォロー中のショップ",
+    "followEmpty": "まだフォローしているショップはありません。",
+    "followers": "フォロワー {count} 人",
+    "unfollow": "フォロー解除",
+    "feedTitle": "フォロー中のショップの新着",
+    "feedEmpty": "フォロー中のショップの新着商品はまだありません。"
+  },
+  "inbox.title": "お知らせ",
+  "inbox.back": "戻る",
+  "inbox.empty": "まだ何もありません。注文やQ&Aの最新情報がここに表示されます。",
+  "inbox.error": "通知を読み込めませんでした。",
+  "inbox.read": "既読",
+  "inbox.unread": "未読",
+  "inbox.markAll": "すべて既読にする",
+  "inbox.bell": "お知らせ",
+  "inbox.bell.withCount": "お知らせ、未読 {count} 件",
+  "qna.title": "Q&A",
+  "qna.empty": "まだ質問はありません。この商品について販売者に何でも質問できます。",
+  "qna.loadError": "質問を読み込めませんでした",
+  "qna.retry": "もう一度試す",
+  "qna.more": "さらに質問を表示",
+  "qna.ask": "質問する",
+  "qna.answered": "回答済み",
+  "qna.waiting": "回答待ち",
+  "qna.secret": "非公開",
+  "qna.secretBody": "この質問は非公開です。購入者と販売者だけが読めます。",
+  "qna.answerLabel": "販売者の回答",
+  "qna.answerPrefix": "販売者:",
+  "qna.askTitle": "販売者に質問する",
+  "qna.askLabel": "質問内容",
+  "qna.secretToggle": "非公開で質問する",
+  "qna.secretHelp": "非公開の質問は、あなたと販売者だけが見られます。",
+  "qna.submit": "質問を送信",
+  "qna.submitAnswer": "回答を送信",
+  "qna.err.empty": "質問を入力してください",
+  "qna.err.tooLong": "質問は1000文字以内にしてください",
+  "qna.err.generic": "保存できませんでした。もう一度お試しください。",
+  "qna.seller.title": "商品への質問",
+  "qna.seller.unanswered": "未回答",
+  "qna.seller.all": "すべて",
+  "qna.seller.empty": "表示する質問はありません",
+  "recent": {
+    "keepShopping": "買い物を続ける",
+    "title": "最近見た商品",
+    "empty": "見た商品がここに表示されます",
+    "loadError": "最近見た商品を読み込めませんでした",
+    "clear": "クリア",
+    "clearLabel": "最近見た商品を消去"
+  },
+  "support": {
+    "helpTitle": "ヘルプセンター",
+    "faq": {
+      "shipping": {
+        "q": "注文した商品はどこにありますか？",
+        "a": "「マイ注文」を開き、注文をタップすると、追跡番号と配送会社の状況が表示されます。"
+      },
+      "returns": {
+        "q": "返品や交換はどうすればいいですか？",
+        "a": "返品の申請は配達から7日以内に行えます。「マイ注文」で商品を選び、理由を選択してください。"
+      },
+      "payment": {
+        "q": "支払いが拒否されたのはなぜですか？",
+        "a": "カードの利用限度額を確認するか、別の支払い方法をお試しください。請求内容が正しくない場合はお問い合わせを作成してください。"
+      },
+      "account": {
+        "q": "電話番号や通知設定を変更するにはどうすればいいですか？",
+        "a": "「設定」からプロフィール、電話番号、通知の設定を更新できます。"
+      }
+    },
+    "openNew": "サポートに問い合わせる",
+    "myTickets": "マイお問い合わせ",
+    "errorGeneric": "問題が発生しました。もう一度お試しください。",
+    "empty": "サポートへのお問い合わせはまだありません",
+    "openTicket": "お問い合わせを開く: {subject}",
+    "category": {
+      "ORDER": "注文",
+      "DELIVERY": "配送",
+      "RETURN_EXCHANGE": "返品・交換",
+      "PAYMENT": "支払い",
+      "PRODUCT": "商品",
+      "ACCOUNT": "アカウント",
+      "OTHER": "その他"
+    },
+    "status": {
+      "OPEN": "受付済み",
+      "IN_PROGRESS": "対応中",
+      "WAITING_CUSTOMER": "ご返信をお願いします",
+      "RESOLVED": "解決済み",
+      "CLOSED": "終了"
+    },
+    "newTitle": "新しいお問い合わせ",
+    "categoryLabel": "カテゴリー",
+    "subjectLabel": "件名",
+    "subjectHint": "問題の簡単な概要",
+    "bodyLabel": "問題の内容",
+    "submit": "お問い合わせを送信",
+    "error": {
+      "subjectRequired": "件名を入力してください。",
+      "subjectTooLong": "件名が長すぎます。",
+      "bodyRequired": "問題の内容を入力してください。",
+      "bodyTooLong": "説明が長すぎます。",
+      "orderRequired": "先に注文を選択してください。",
+      "productRequired": "先に商品を選択してください。",
+      "notFound": "その注文または商品はお客様のアカウントにありません。"
+    },
+    "replyLabel": "返信内容",
+    "reply": "返信を送信",
+    "replySent": "返信を送信しました",
+    "dueBy": "{date} までの解決目標",
+    "author": {
+      "CUSTOMER": "お客様",
+      "STAFF": "サポートチーム"
+    },
+    "closedNotice": "このお問い合わせは終了しています。まだサポートが必要な場合は、新しいお問い合わせを作成してください。",
+    "queue": {
+      "title": "サポートキュー",
+      "filterStatus": "ステータス",
+      "all": "すべて",
+      "mineOnly": "自分の担当",
+      "empty": "条件に一致するお問い合わせはありません",
+      "pick": "返信するお問い合わせを選択",
+      "sla": {
+        "ok": "期限内",
+        "atRisk": "まもなく期限",
+        "breached": "期限超過",
+        "done": "完了"
+      },
+      "resolutionDue": "解決目標 {date}",
+      "replyLabel": "お客様への返信",
+      "reply": "返信を送信",
+      "setStatus": "ステータスを設定",
+      "applyStatus": "ステータスを適用",
+      "assigneeLabel": "担当者（スタッフID）",
+      "assigneeHint": "空欄にすると担当を解除します",
+      "assign": "担当を割り当て"
+    }
+  },
+  "timeDeal": {
+    "title": "タイムセール",
+    "empty": "現在セールはありません。またすぐにチェックしてください。",
+    "ended": "セール終了",
+    "timeLeft": "残り {{hours}} 時間 {{minutes}} 分 {{seconds}} 秒",
+    "left": "残り {{count}} 点",
+    "soldOut": "売り切れ",
+    "loadFailed": "セールを読み込めませんでした。",
+    "retry": "もう一度試す"
+  },
+  "dealAdmin": {
+    "title": "タイムセール管理",
+    "newDeal": "新規セール",
+    "dealTitle": "タイトル",
+    "startsAt": "開始日時",
+    "endsAt": "終了日時",
+    "create": "セールを作成",
+    "cancel": "セールを中止",
+    "addItem": "SKUを追加",
+    "skuId": "SKUの公開ID",
+    "dealPrice": "セール価格（KRW）",
+    "stockCap": "在庫上限",
+    "perUserLimit": "ユーザーごとの購入上限",
+    "remaining": "{{cap}} 点中 残り {{remaining}} 点",
+    "perUser": "1人あたり {{limit}} 点まで",
+    "errors": {
+      "title": "タイトルは必須です（120文字以内）",
+      "window": "終了は開始より後にしてください",
+      "pastEnd": "終了は未来の日時にしてください",
+      "sku": "SKUのIDはUUIDである必要があります",
+      "dealPrice": "セール価格は正の整数で入力してください",
+      "stockCap": "在庫上限は正の整数で入力してください",
+      "perUserLimit": "ユーザーごとの購入上限は正の整数で入力してください"
+    }
+  },
+  "fit.title": "フィットプロフィール",
+  "cat": {
+    "suggestion": "おすすめのカテゴリー",
+    "none": "カテゴリーの提案はありません",
+    "confidence": "確度 {value}",
+    "source": {
+      "RULES": "キーワードルール",
+      "EMBEDDING": "類似度マッチ"
+    },
+    "lowConfidence": "確度が低めです。承認する前にカテゴリーを確認してください。",
+    "accept": "おすすめのカテゴリーを使う"
+  },
+  "fraud": {
+    "title": "不正利用の審査",
+    "filterStatus": "ステータス",
+    "status": {
+      "OPEN": "未対応",
+      "APPROVED": "承認済み",
+      "BLOCKED": "ブロック済み"
+    },
+    "action": {
+      "ALLOW": "許可",
+      "REVIEW": "要確認",
+      "BLOCK": "ブロック"
+    },
+    "band": {
+      "low": "低リスク",
+      "medium": "中リスク",
+      "high": "高リスク"
+    },
+    "score": "スコア {score}",
+    "approve": "承認",
+    "block": "ブロック",
+    "empty": "このキューに項目はありません。"
+  },
+  "legal": {
+    "title": "法的情報・事業者情報",
+    "terms": "利用規約",
+    "privacy": "プライバシーポリシー",
+    "refund": "撤回と返金",
+    "youth": "青少年保護方針",
+    "business": "事業者情報"
+  },
+  "newcomer": {
+    "hub": {
+      "title": "新生活キット",
+      "subtitle": "ここから始めましょう。今週必要なものをカテゴリー別にお買い物できます。"
+    },
+    "need": {
+      "first-week": "最初の数日に必要な食料品、衛生用品、インスタント食品",
+      "kitchen": "鍋、基本の食材、キッチン用品",
+      "bathroom": "バス用品、衛生用品、洗濯用品",
+      "sim-bank": "携帯SIMと銀行口座の開設",
+      "categories": "カテゴリー",
+      "kits": "新生活キット",
+      "noKits": "この項目のキットはまだありません。",
+      "simBankPending": "USIMとeSIMのパートナーは近日公開予定です。"
+    },
+    "bundle": {
+      "inStock": "注文可能",
+      "soldOut": "売り切れ",
+      "contents": "内容"
+    }
+  },
+  "sellerDash": {
+    "title": "ダッシュボード",
+    "range": "過去 {days} 日間",
+    "loadFailed": "ダッシュボードを読み込めませんでした。",
+    "retry": "もう一度試す",
+    "openMoney": "精算",
+    "openQna": "商品への質問",
+    "kpi": {
+      "gmv": "流通総額（GMV）",
+      "orders": "注文数",
+      "conversion": "転換率",
+      "payoutPending": "入金待ち",
+      "payoutSent": "送金済み",
+      "adSpend": "広告費",
+      "adSpendSoon": "広告プラットフォームで利用可能になります",
+      "questions": "未回答の質問"
+    },
+    "ship": {
+      "title": "発送予定",
+      "empty": "発送待ちの注文はありません。",
+      "order": "注文",
+      "prepare": "準備を開始",
+      "carrier": "配送会社コード",
+      "tracking": "追跡番号",
+      "ship": "発送済みにする",
+      "failed": "注文を更新できませんでした。もう一度お試しください。"
+    },
+    "stock": {
+      "title": "在庫わずか",
+      "none": "すべてのバリエーションの在庫は十分です。"
+    }
+  },
+  "telecom": {
+    "back": "戻る",
+    "title": "USIMとeSIM",
+    "intro": "ビザと滞在期間に合ったパートナーのプランを比較できます。回線の開通はパートナーが行います。",
+    "visa": "ビザの種類",
+    "arc": "外国人登録証（ARC）",
+    "arc.HOLDER": "ARCを持っている",
+    "arc.APPLYING": "申請中",
+    "arc.NONE": "ARCなし",
+    "stay": "韓国での滞在日数（予定）",
+    "stayHint": "0〜3650 の整数の日数を入力してください。",
+    "compare": "プランを比較",
+    "retry": "もう一度試す",
+    "loadFailed": "プランを読み込めませんでした。",
+    "empty": "回答に合うプランはまだありません。",
+    "partner": "パートナー: {name}",
+    "validity": "{days} 日間",
+    "data.unlimited": "データ無制限",
+    "data.gb": "{gb} GB",
+    "activation.INSTANT": "即時開通",
+    "activation.UNDER_HOUR": "1時間以内に開通",
+    "activation.UNDER_DAY": "1日以内に開通",
+    "activation.DAYS": "開通に数日かかります",
+    "notEligible": "対象外: {reasons}",
+    "reason.VISA_TYPE": "このビザの種類は対象外です",
+    "reason.STAY_TOO_SHORT": "滞在期間が短すぎます",
+    "reason.ARC_REQUIRED": "ARCが必要です",
+    "choose": "このプランを選ぶ",
+    "disclaimer": "パートナーが運営するサービスです。KOVILは回線の販売・再販売を行わず、開通を保証しません。パートナーの利用規約が適用されます。",
+    "order": {
+      "title": "プランの確認",
+      "loadFailed": "このプランを読み込めませんでした。",
+      "place": "パートナーに送信",
+      "notice": "ご注文はパートナーに送信され、パートナーが書類を確認して回線を開通します。KOVILは開通を保証しません。パートナーの利用規約が適用されます。",
+      "status": {
+        "PENDING": "注文を受け付けました。パートナーに送信しています。",
+        "HANDED_OFF": "パートナーに送信しました。開通状況はここに表示されます。",
+        "ACTIVATED": "回線が開通しました。",
+        "FAILED": "パートナーが回線を開通できませんでした。",
+        "CANCELLED": "この注文はキャンセルされました。"
+      }
+    }
+  },
+  "trust": {
+    "title": "信頼と安全",
+    "filterStatus": "ステータス",
+    "empty": "未対応の通報はありません。",
+    "note": "判断の理由（必須）",
+    "dismiss": "却下",
+    "sanction": "制裁",
+    "lift": "制裁を解除",
+    "uphold": "維持",
+    "reverse": "取り消し",
+    "appealNote": "異議申し立ての理由: {note}",
+    "appealNoteLabel": "異議申し立ての判断理由（必須）",
+    "permanent": "無期限",
+    "days": "{days} 日間",
+    "expiry": "期限",
+    "userId": "ユーザーID",
+    "reason": "理由（必須）",
+    "sanctionTypeLabel": "制裁の種類",
+    "reportStatus": {
+      "OPEN": "未対応",
+      "ACTIONED": "対応済み",
+      "DISMISSED": "却下"
+    },
+    "target": {
+      "LISTING": "商品掲載",
+      "REVIEW": "レビュー",
+      "USER": "ユーザー"
+    },
+    "sanctionType": {
+      "WARNING": "警告",
+      "SUSPEND": "利用停止",
+      "BAN": "利用禁止"
+    },
+    "sanctionStatus": {
+      "ACTIVE": "有効",
+      "EXPIRED": "期限切れ",
+      "APPEALED": "異議申し立て中",
+      "REVERSED": "取り消し済み"
+    },
+    "sanctions": {
+      "title": "制裁",
+      "empty": "この条件の制裁はありません。",
+      "issue": "制裁を科す",
+      "submit": "制裁を科す"
+    },
+    "err": {
+      "userRequired": "ユーザーIDは必須です。",
+      "reasonRequired": "理由は必須です。",
+      "dateInvalid": "期限の日付が正しくありません。",
+      "dateInPast": "期限は未来の日時にしてください。"
+    },
+    "takedownStatus": {
+      "RECEIVED": "受付済み",
+      "REMOVED": "削除済み",
+      "COUNTER_NOTICED": "反論あり",
+      "RESTORED": "復元済み",
+      "REJECTED": "却下"
+    },
+    "takedowns": {
+      "title": "削除申請",
+      "empty": "この状態の削除申請はありません。",
+      "listing": "商品 {id}",
+      "action": {
+        "reject": "申請を却下",
+        "remove": "商品を削除",
+        "restore": "商品を復元"
+      }
+    }
+  },
+  "media": {
+    "title": "メディアの審査",
+    "filterStatus": "ステータス",
+    "empty": "この状態の画像はありません。",
+    "listing": "商品 {id}",
+    "detail": "アップロード {id}",
+    "variantAlt": "{name} のバリアント",
+    "exifPresent": "EXIFあり",
+    "noVariants": "配信中のバリアントはありません。",
+    "reason": "判断の理由（却下には必須）",
+    "approve": "承認",
+    "reject": "却下",
+    "status": {
+      "PENDING": "保留中",
+      "APPROVED": "承認済み",
+      "REJECTED": "却下"
+    }
+  },
+  "lookup": {
+    "title": "ユーザー検索",
+    "query": "名前、ユーザーID、電話番号",
+    "hint": "2文字以上入力してください",
+    "search": "検索",
+    "empty": "一致するユーザーはいません。",
+    "noPhone": "電話番号なし",
+    "phone": "電話番号",
+    "email": "メールアドレス",
+    "status": "ステータス",
+    "orders": "注文",
+    "tickets": "お問い合わせ",
+    "sanctions": "制裁",
+    "consents": "同意",
+    "granted": "同意済み",
+    "withdrawn": "撤回済み",
+    "none": "なし",
+    "reveal": "連絡先を表示",
+    "revealReason": "表示の理由（必須、監査記録に残ります）",
+    "revealNoPermission": "連絡先を表示できるのは管理者のみです。",
+    "hide": "非表示"
+  },
+  "privacy": {
+    "title": "プライバシーセンター",
+    "errorGeneric": "問題が発生しました。もう一度お試しください。",
+    "doc": {
+      "terms": "利用規約",
+      "privacy": "プライバシーポリシー",
+      "marketing": "マーケティング情報のお知らせ",
+      "other": "ポリシー"
+    },
+    "reconsent": {
+      "title": "ポリシーを更新しました",
+      "body": "アカウントを引き続きご利用いただくには、最新版をご確認のうえ同意してください。",
+      "accept": "内容を確認して同意する"
+    },
+    "documents": {
+      "title": "現在のバージョン",
+      "open": "{name} を開く",
+      "accepted": "同意済み",
+      "notAccepted": "未同意"
+    },
+    "marketing": {
+      "title": "マーケティング情報",
+      "explain": "広告やお得な情報は、同意している間のみ送信されます。サービスのお知らせは別で、影響はありません。",
+      "grantedAt": "{date} に同意",
+      "withdrawnAt": "{date} に撤回",
+      "grant": "マーケティング情報に同意する",
+      "withdraw": "マーケティング同意を撤回する"
+    },
+    "export": {
+      "title": "自分のデータをダウンロード",
+      "explain": "個人データのJSON形式のコピーを作成します。ダウンロードリンクは一定時間で期限切れになります。",
+      "request": "書き出しを申請",
+      "refresh": "状況を確認",
+      "download": "JSONをダウンロード",
+      "status": "状況: {status}",
+      "inProgress": "書き出しは処理中です。完了するまでお待ちください。"
+    },
+    "delete": {
+      "title": "アカウントを削除",
+      "explain": "アカウントは今すぐ閉鎖され、個人データは保管期間の経過後に削除されます。",
+      "retention": "決済記録や税務記録など、法律で定められた期間保管される記録があります。保管期間はプライバシーポリシーに記載しています。その他のデータは、確認後に表示される削除予定日に削除されます。",
+      "start": "アカウントを削除する",
+      "typeLabel": "確認のため {phrase} と入力してください",
+      "confirm": "アカウントを完全に削除する",
+      "cancel": "キャンセル",
+      "done": "削除を申請しました。個人データは {date} までに削除されます。",
+      "alreadyDeleted": "このアカウントはすでに削除されています。",
+      "reauthOtpSent": "メールアドレスまたは電話番号に送信した6桁のコードを入力してください。",
+      "reauthTotp": "認証アプリに表示されている6桁のコードを入力してください。",
+      "reauthCode": "6桁のコード",
+      "reauthSubmit": "確認してアカウントを削除",
+      "reauthFailed": "コードが間違っているか、期限切れです。確認して、もう一度お試しください。"
+    }
+  }
 }

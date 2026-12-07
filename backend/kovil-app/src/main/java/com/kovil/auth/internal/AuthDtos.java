@@ -1,5 +1,6 @@
 package com.kovil.auth.internal;
 
+import com.kovil.auth.api.OtpChannel;
 import com.kovil.shared.security.Role;
 import com.kovil.user.api.UserDtos;
 import jakarta.validation.Valid;
@@ -49,7 +50,11 @@ public final class AuthDtos {
   public record StaffChallengeRequest(
       @NotBlank @Email String email, @Size(max = 2048) String turnstileToken) {}
 
-  public record StepUpRequest(@NotNull @Pattern(regexp = OTP_CODE) String code) {}
+  /** TOTP code when enrolled; otherwise the OTP code sent to the caller's {@code channel}. */
+  public record StepUpRequest(
+      @NotNull @Pattern(regexp = OTP_CODE) String code, OtpChannel channel) {}
+
+  public record StepUpOtpRequest(@NotNull OtpChannel channel) {}
 
   /** Opaque step-up token, valid for 5 min and bound to the caller. Send it in X-Step-Up-Token. */
   public record StepUpToken(String stepUpToken, Instant expiresAt) {}

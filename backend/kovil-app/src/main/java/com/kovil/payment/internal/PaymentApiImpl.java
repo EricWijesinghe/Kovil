@@ -68,6 +68,7 @@ class PaymentApiImpl implements PaymentApi {
     switch (intent.state()) {
       case "CREATED" -> transitions.markExpired(intent);
       case "CONFIRMED" -> refund(intent, reason);
+      case "WAITING_FOR_DEPOSIT" -> transitions.markFailed(intent, "ORDER_CANCELED");
       case "CONFIRMING" ->
           throw new ApiException(
               HttpStatus.CONFLICT, PaymentErrors.PAYMENT_IN_PROGRESS, "payment is being confirmed");
