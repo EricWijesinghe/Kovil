@@ -63,10 +63,12 @@ for (const viewport of Object.keys(VIEWPORTS) as (keyof typeof VIEWPORTS)[]) {
           await expect(page.locator("html")).toHaveAttribute("dir", locale.rtl ? "rtl" : "ltr");
           await page.waitForLoadState("networkidle");
           if (screen.slug === "product" || screen.slug === "product-sizechart") {
-            await page.getByRole("button", { name: "M", exact: true }).first().click().catch(() => undefined);
+            const size = page.getByRole("button", { name: "M", exact: true }).first();
+            if (await size.count()) await size.click({ timeout: 3000 });
           }
           if ("action" in screen && screen.action === "sizeChart") await openSizeChart(page);
-          await page.waitForTimeout(400);
+          // Let the route transition (Stack fade) and reduced-motion settles finish before the capture.
+          await page.waitForTimeout(1200);
           await page.screenshot({ path: `${OUT_DIR}customer-${locale.code}-${viewport}-${screen.slug}.png`, fullPage: true });
         } finally {
           await context.close();
