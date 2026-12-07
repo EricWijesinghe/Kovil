@@ -39,7 +39,10 @@ jobs:
         run: pnpm install --frozen-lockfile
       - if: steps.lock.outputs.present == 'true'
         run: pnpm --filter @kovil/console --filter @kovil/web build
-        env: { KOVIL_WELL_KNOWN_SKIP: "1" }
+        env:
+          KOVIL_WELL_KNOWN_SKIP: "1"
+          VITE_API_BASE_URL: http://127.0.0.1:8080
+          NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:8080
       - if: steps.lock.outputs.present == 'true'
         run: pnpm --filter @kovil/e2e install-browsers
       - if: steps.lock.outputs.present == 'true'
