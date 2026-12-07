@@ -8,7 +8,7 @@ const rnDictionary = flattenDtcg(JSON.parse(readFileSync(new URL("./tokens.json"
 
 // Short console names (apps/console/src/index.css) whose DTCG groups collide with color.action/urgency/trust/brand.
 const CSS_ALIASES = {
-  canvas: "color.light.paper",
+  canvas: "color.light.bg",
   dim: "color.light.textDim",
   faint: "color.textFaint",
   action: "color.light.action.bg",
