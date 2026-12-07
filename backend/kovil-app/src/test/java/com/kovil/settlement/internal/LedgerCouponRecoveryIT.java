@@ -50,10 +50,13 @@ class LedgerCouponRecoveryIT extends PostgresIntegrationTest {
     UUID refundId = UUID.randomUUID();
 
     // Act
-    poster.postOnce(
-        "refund_issued",
-        refundId,
-        LedgerJournals.refundIssued(seller, GROSS, RECOVERY, SELLER_SHARE));
+    // Production posts inside the caller's transaction; the balance trigger is deferred to commit.
+    tx.executeWithoutResult(
+        s ->
+            poster.postOnce(
+                "refund_issued",
+                refundId,
+                LedgerJournals.refundIssued(seller, GROSS, RECOVERY, SELLER_SHARE)));
 
     // Assert: four legs, net zero, with the expected amounts per account
     assertThat(legSum(refundId)).isZero();

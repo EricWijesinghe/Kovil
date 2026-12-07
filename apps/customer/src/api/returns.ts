@@ -63,7 +63,6 @@ export interface ReturnQuote {
   coupons: { couponId: string; funding: "PLATFORM" | "SELLER"; recoveredKrw: number; withdrawn: boolean }[];
   couponRecoveryKrw: number;
   couponBenefitAdjustedKrw: number;
-  couponBenefitAdjustedKrw: number;
   points: { earnClawbackKrw: number; spendRestoreKrw: number };
   shippingKrw: number;
   refundKrw: number;
