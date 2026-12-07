@@ -4391,7 +4391,7 @@ paths:
       operationId: overrideProductCategory
       summary: Staff override of product category while PENDING_REVIEW
       security:
-      - bearer: []
+      - bearerAuth: []
       x-permission: product:review
       parameters:
       - name: id
@@ -4428,10 +4428,11 @@ paths:
   /v1/admin/fraud/assessments:
     post:
       operationId: assessFraudOrder
+      summary: Score an order for fraud and queue review if needed
       tags:
       - fraud
       security:
-      - cookieAuth: []
+      - bearerAuth: []
       x-permission: fraud:assess
       requestBody:
         required: true
@@ -4453,10 +4454,11 @@ paths:
   /v1/admin/fraud/reviews:
     get:
       operationId: listFraudReviews
+      summary: List open fraud review items
       tags:
       - fraud
       security:
-      - cookieAuth: []
+      - bearerAuth: []
       x-permission: fraud:review:read
       parameters:
       - name: status
@@ -4479,10 +4481,11 @@ paths:
   /v1/admin/fraud/reviews/{id}/decision:
     post:
       operationId: decideFraudReview
+      summary: Approve or block a fraud review item
       tags:
       - fraud
       security:
-      - cookieAuth: []
+      - bearerAuth: []
       x-permission: fraud:review:write
       parameters:
       - name: id
@@ -4509,10 +4512,11 @@ paths:
   /v1/admin/ops/brief:
     get:
       operationId: getOpsBrief
+      summary: Owner daily operations brief (Seoul day, defaults to yesterday)
       tags:
       - ops
       security:
-      - cookieAuth: []
+      - bearerAuth: []
       x-permission: ops:brief:read
       parameters:
       - name: day
@@ -4553,7 +4557,6 @@ paths:
           description: VALIDATION_FAILED (RFC 9457)
         '403':
           description: AUTH_FORBIDDEN
-          missing seller:assist:use: null
         '404':
           description: FEATURE_DISABLED while flag ai.seller_assist is off
 
