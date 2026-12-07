@@ -2,6 +2,8 @@ package com.kovil.payment.internal;
 
 import com.kovil.payment.internal.PaymentRepository.Intent;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -12,6 +14,8 @@ import org.springframework.stereotype.Component;
  */
 @Component
 class IntentExpiryJob {
+
+  private static final Logger LOG = LoggerFactory.getLogger(IntentExpiryJob.class);
 
   static final int BATCH_SIZE = 100;
   static final long SCAN_INTERVAL_MS = 60_000L;
@@ -32,6 +36,15 @@ class IntentExpiryJob {
 
   private void expireVirtualAccounts() {
     List<Intent> lapsed = repository.findExpiredVirtualAccounts(BATCH_SIZE);
-    lapsed.forEach(transitions::expireVirtualAccount);
+    lapsed.forEach(this::expireIsolated);
+  }
+
+  /** One lapsed account must not block the others; the next sweep retries it. */
+  private void expireIsolated(Intent intent) {
+    try {
+      transitions.expireVirtualAccount(intent);
+    } catch (RuntimeException ex) {
+      LOG.error("virtual account expiry failed for intent {}", intent.id(), ex);
+    }
   }
 }

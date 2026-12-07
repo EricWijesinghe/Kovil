@@ -35,9 +35,18 @@ class TrackingPoller {
     Instant now = clock.instant();
     List<ShipmentRow> due =
         repo.claimDue(now, now.plus(ShippingPolicy.POLL_LEASE), ShippingPolicy.BATCH_SIZE);
-    due.forEach(this::pollOne);
+    due.forEach(this::pollIsolated);
     if (!due.isEmpty()) {
       LOG.info("tracking poll claimed {} waybills", due.size());
+    }
+  }
+
+  /** One bad shipment must not block the rows behind it; its lease expires and it is retried. */
+  void pollIsolated(ShipmentRow row) {
+    try {
+      pollOne(row);
+    } catch (RuntimeException ex) {
+      LOG.error("tracking poll failed for shipment {}", row.id(), ex);
     }
   }
 

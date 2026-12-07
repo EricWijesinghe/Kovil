@@ -1,10 +1,13 @@
 package com.kovil.payment.internal;
 
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.kovil.payment.internal.PaymentRepository.Intent;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -40,5 +43,23 @@ class IntentExpiryJobTest {
     new IntentExpiryJob(repository, transitions).expireStaleIntents();
 
     verify(transitions, times(1)).expireVirtualAccount(lapsed);
+  }
+
+  @Test
+  void oneFailingVirtualAccountDoesNotBlockTheRest() {
+    PaymentRepository repository = mock(PaymentRepository.class);
+    PaymentTransitions transitions = mock(PaymentTransitions.class);
+    Intent poison =
+        new Intent(
+            UUID.randomUUID(), UUID.randomUUID(), 1L, 1_000L, "WAITING_FOR_DEPOSIT", Instant.EPOCH);
+    Intent healthy =
+        new Intent(
+            UUID.randomUUID(), UUID.randomUUID(), 1L, 1_000L, "WAITING_FOR_DEPOSIT", Instant.EPOCH);
+    when(repository.findExpiredVirtualAccounts(anyInt())).thenReturn(List.of(poison, healthy));
+    doThrow(new IllegalStateException("db")).when(transitions).expireVirtualAccount(poison);
+
+    new IntentExpiryJob(repository, transitions).expireStaleIntents();
+
+    verify(transitions).expireVirtualAccount(healthy);
   }
 }
