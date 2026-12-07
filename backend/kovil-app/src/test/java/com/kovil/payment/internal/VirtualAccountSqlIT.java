@@ -43,7 +43,10 @@ class VirtualAccountSqlIT extends PostgresIntegrationTest {
   @Test
   void lapsedAccountIsFoundOnceThenFailedAndNotFoundAgain() {
     UUID intentId = seedIntent(Instant.now().minus(1, ChronoUnit.MINUTES));
-    VirtualAccount va = new VirtualAccount("088", "110-1", Instant.now().minusSeconds(60));
+    // timestamptz keeps microseconds only; an unrounded Instant can never round-trip equal.
+    VirtualAccount va =
+        new VirtualAccount(
+            "088", "110-1", Instant.now().minusSeconds(60).truncatedTo(ChronoUnit.MICROS));
 
     assertThat(repository.markIntentWaitingForDeposit(intentId, "pk_va_1", va)).isTrue();
     assertThat(repository.findVirtualAccount(intentId)).contains(va);

@@ -63,15 +63,26 @@ class LoyaltyLedgerRepository {
         .update();
   }
 
-  /** Creates the account on first earn; the CHECK constraint refuses a negative balance. */
-  void addBalance(long userId, long delta) {
+  /** Creates the account on first earn. Upsert only for credits: CHECKs run on the proposed row. */
+  void addCredit(long userId, long points) {
     jdbc.sql(
             """
             INSERT INTO points_account (user_id, balance) VALUES (:uid, :delta)
             ON CONFLICT (user_id) DO UPDATE
               SET balance = points_account.balance + EXCLUDED.balance, updated_at = now()""")
         .param("uid", userId)
-        .param("delta", delta)
+        .param("delta", points)
+        .update();
+  }
+
+  /** Debits an existing account; the CHECK (balance >= 0) refuses an overdraw. */
+  void addDebit(long userId, long points) {
+    jdbc.sql(
+            """
+            UPDATE points_account SET balance = balance - :points, updated_at = now()
+            WHERE user_id = :uid""")
+        .param("uid", userId)
+        .param("points", points)
         .update();
   }
 

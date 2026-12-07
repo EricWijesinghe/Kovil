@@ -40,7 +40,7 @@ public class LoyaltyLedger {
     }
     repo.insertEntries(journal, points);
     repo.insertLot(Ids.newUuidV7(), userId, journal, points, expiry(clock.instant()));
-    repo.addBalance(userId, points);
+    repo.addCredit(userId, points);
     return true;
   }
 
@@ -57,7 +57,7 @@ public class LoyaltyLedger {
     }
     drawFifo(userId, points);
     repo.insertEntries(journal, -points);
-    repo.addBalance(userId, -points);
+    repo.addDebit(userId, points);
     return true;
   }
 
@@ -73,7 +73,7 @@ public class LoyaltyLedger {
       }
       repo.insertEntries(journal, -lot.remaining());
       repo.setRemaining(lot.id(), 0L);
-      repo.addBalance(userId, -lot.remaining());
+      repo.addDebit(userId, lot.remaining());
     }
   }
 

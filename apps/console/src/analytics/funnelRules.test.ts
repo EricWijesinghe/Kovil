@@ -13,7 +13,7 @@ describe("funnelRules", () => {
   it("computes step-to-step rate and null for the first step or a zero denominator", () => {
     expect(stepRate(STEPS, 0)).toBeNull();
     expect(stepRate(STEPS, 1)).toBeCloseTo(0.25);
-    expect(stepRate(STEPS, 2)).toBeNull();
+    expect(stepRate(STEPS, 2)).toBe(0); // 0 of 100 sessions is a real 0%, not missing data
     expect(stepRate(STEPS, 3)).toBeNull();
   });
 

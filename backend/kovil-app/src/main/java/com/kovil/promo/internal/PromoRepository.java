@@ -1,6 +1,7 @@
 package com.kovil.promo.internal;
 
 import com.kovil.shared.id.Ids;
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -110,11 +111,11 @@ class PromoRepository {
         .param("pct", s.percent())
         .param("cap", s.capKrw())
         .param("min", s.minSpendKrw())
-        .param("starts", s.startsAt())
-        .param("ends", s.endsAt())
+        .param("starts", Timestamp.from(s.startsAt()))
+        .param("ends", Timestamp.from(s.endsAt()))
         .param("perUser", s.perUserLimit())
         .param("quota", s.totalQuota())
-        .param("created", createdAt)
+        .param("created", Timestamp.from(createdAt))
         .update();
   }
 

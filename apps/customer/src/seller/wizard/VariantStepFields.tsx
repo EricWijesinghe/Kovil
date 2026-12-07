@@ -4,6 +4,7 @@ import { StyleSheet, View } from "react-native";
 import { useT } from "../../i18n";
 import { buildVariants, stockKey, type ProductWizardDraft } from "./productDraft";
 import type { DraftSetter } from "./ProductStepFields";
+import type { SizeRow } from "./sellerApi";
 
 interface StepProps { draft: ProductWizardDraft; set: DraftSetter }
 
@@ -57,12 +58,22 @@ function AxisList({ items, onRemove, label }: { items: string[]; onRemove: (i: n
   );
 }
 
+type RowPatch = { [K in keyof SizeRow]?: SizeRow[K] | undefined };
+
+/** A cleared measurement (undefined) drops its key: exactOptionalPropertyTypes forbids undefined values. */
+const withoutUndefined = ({ size = "", chestCm, waistCm, lengthCm }: RowPatch): SizeRow => ({
+  size,
+  ...(chestCm === undefined ? {} : { chestCm }),
+  ...(waistCm === undefined ? {} : { waistCm }),
+  ...(lengthCm === undefined ? {} : { lengthCm }),
+});
+
 /** Measurements in cm, one row per size label. Blank size labels fail validation. */
 export function SizeChartStep({ draft, set }: StepProps) {
   const { t } = useT();
   const rows = draft.sizeChart;
-  const update = (i: number, patch: Partial<ProductWizardDraft["sizeChart"][number]>) =>
-    set("sizeChart", rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+  const update = (i: number, patch: RowPatch) =>
+    set("sizeChart", rows.map((r, j) => (j === i ? withoutUndefined({ ...r, ...patch }) : r)));
   return (
     <GlassCard strong>
       <Button label={t("seller.wizard.addRow")} kind="glass" onPress={() => set("sizeChart", [...rows, { size: "" }])} />

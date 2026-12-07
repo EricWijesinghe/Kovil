@@ -2,7 +2,7 @@ import { FadeIn, FadeOut, SharedTransition, SlideInDown, SlideOutDown, type ILay
 import { DURATION, SPRING_PRESETS, transitionFor } from "./motion";
 
 /** Sheet enters on a smooth spring (physics, slight settle); reduced motion fades in. */
-export function sheetEntering(reduced: boolean): ILayoutAnimationBuilder {
+export function sheetEntering(reduced: boolean) {
   const t = transitionFor("smooth", reduced);
   if (t.kind === "fade") return FadeIn.duration(t.ms);
   const p = SPRING_PRESETS[t.preset];
@@ -10,7 +10,7 @@ export function sheetEntering(reduced: boolean): ILayoutAnimationBuilder {
 }
 
 /** Sheet exits on a fast timed slide; reduced motion fades out. */
-export function sheetExiting(reduced: boolean): ILayoutAnimationBuilder {
+export function sheetExiting(reduced: boolean) {
   const t = transitionFor("snappy", reduced);
   return t.kind === "fade" ? FadeOut.duration(t.ms) : SlideOutDown.duration(DURATION.fast);
 }

@@ -39,8 +39,10 @@ const uniqueCount = (xs: string[]) => new Set(xs.map((x) => x.toLowerCase())).si
 
 /** Size x colour matrix to contract variants. Missing stock cells default to 0. */
 export function buildVariants(d: ProductWizardDraft): SellerProductDraft["variants"] {
+  // Stock keys may arrive in any case; normalise them the way stockKey writes them.
+  const stock = Object.fromEntries(Object.entries(d.stock).map(([k, v]): [string, number] => [k.toLowerCase(), v]));
   return d.sizes.flatMap((size) =>
-    d.colors.map((color) => ({ size, color, stock: d.stock[stockKey(size, color)] ?? 0 })),
+    d.colors.map((color) => ({ size, color, stock: stock[stockKey(size, color)] ?? 0 })),
   );
 }
 

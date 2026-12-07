@@ -15,6 +15,7 @@ export default function ReferralScreen() {
   const [failed, setFailed] = useState(false);
 
   const load = () => {
+    if (!token) return setFailed(true);
     setFailed(false);
     getMyReferral(token).then(setSummary).catch(() => setFailed(true));
   };

@@ -75,7 +75,7 @@ export async function getProductIdsInShard(shard: number, shards: number): Promi
   const seen = new Set<string>();
   let cursor: string | null = null;
   do {
-    const query = cursor ? `&cursor=${encodeURIComponent(cursor)}` : "";
+    const query: string = cursor ? `&cursor=${encodeURIComponent(cursor)}` : "";
     const page: Page<ProductSummary> | null = await getJson<Page<ProductSummary>>(`/v1/products?limit=100${query}`);
     for (const item of page?.items ?? []) if (shardOf(item.id, shards) === shard) ids.push(item.id);
     cursor = page?.nextCursor ?? null;

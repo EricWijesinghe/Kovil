@@ -103,7 +103,7 @@ function FunnelChart({ steps }: { steps: FunnelStep[] }) {
     <svg role="img" aria-label={t("an.sessionsByStep")} viewBox={`0 0 ${width} ${CHART_H + 24}`} className="w-full max-w-xl">
       {steps.map((s, i) => {
         const x = i * (BAR_W + GAP) + GAP / 2;
-        const h = heights[i];
+        const h = heights[i] ?? 0;
         return (
           <g key={s.eventType}>
             <rect x={x} y={CHART_H - h} width={BAR_W} height={h} rx={4} className="fill-current text-sky-400" />

@@ -8,16 +8,16 @@ export type SearchFacets = { sizes: FacetCount[]; colors: FacetCount[]; fits: Fa
 export type SearchPage = Page<ProductSummary> & { facets: SearchFacets | null };
 
 export type SearchQuery = {
-  q?: string;
-  sort?: SearchSort;
-  size?: string;
-  color?: string;
-  fit?: string;
-  minPriceKrw?: number;
-  maxPriceKrw?: number;
-  freeShipping?: boolean;
-  cursor?: string;
-  facets?: boolean;
+  q?: string | undefined;
+  sort?: SearchSort | undefined;
+  size?: string | undefined;
+  color?: string | undefined;
+  fit?: string | undefined;
+  minPriceKrw?: number | undefined;
+  maxPriceKrw?: number | undefined;
+  freeShipping?: boolean | undefined;
+  cursor?: string | undefined;
+  facets?: boolean | undefined;
 };
 
 export const MAX_QUERY_LENGTH = 100;
@@ -60,8 +60,8 @@ const toParams = (query: SearchQuery): URLSearchParams => {
 
 /** API path for a parsed query. Page size is the contract default for the listing. */
 export function searchPath(query: SearchQuery, limit = 40): string {
-  const params = toParams(query);
-  params.set("limit", String(limit));
+  const params = new URLSearchParams({ limit: String(limit) });
+  toParams(query).forEach((value, key) => params.set(key, value));
   return `/v1/products?${params.toString()}`;
 }
 

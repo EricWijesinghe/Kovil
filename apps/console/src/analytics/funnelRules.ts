@@ -2,9 +2,10 @@ import type { FunnelStep } from "../api/analytics";
 
 /** Step-to-step conversion (0..1), null when the previous step has no sessions. */
 export const stepRate = (steps: FunnelStep[], index: number): number | null => {
-  if (index <= 0 || index >= steps.length) return null;
-  const prev = steps[index - 1].sessions;
-  return prev === 0 ? null : steps[index].sessions / prev;
+  const prev = steps[index - 1]?.sessions;
+  const cur = steps[index]?.sessions;
+  if (prev === undefined || cur === undefined || prev === 0) return null;
+  return cur / prev;
 };
 
 /** Bar heights scaled to the largest session count, so the widest bar fills the chart. */
