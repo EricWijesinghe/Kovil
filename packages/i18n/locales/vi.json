@@ -639,7 +639,13 @@
       "PAID": "Đã thanh toán",
       "PARTIAL": "Đã giao một phần",
       "CANCELLED": "Đã hủy",
-      "FAILED": "Thanh toán thất bại"
+      "FAILED": "Thanh toán thất bại",
+      "PENDING_PAYMENT": "Chờ thanh toán",
+      "PREPARING": "Đang chuẩn bị",
+      "SHIPPED": "Đã giao vận chuyển",
+      "DELIVERED": "Đã giao",
+      "PURCHASE_CONFIRMED": "Đã xác nhận mua",
+      "REFUNDED": "Đã hoàn tiền"
     },
     "sellerStatus": {
       "PENDING": "Đang chờ",

@@ -639,7 +639,13 @@
       "PAID": "已付款",
       "PARTIAL": "部分已发货",
       "CANCELLED": "已取消",
-      "FAILED": "付款失败"
+      "FAILED": "付款失败",
+      "PENDING_PAYMENT": "等待付款",
+      "PREPARING": "备货中",
+      "SHIPPED": "已发货",
+      "DELIVERED": "已送达",
+      "PURCHASE_CONFIRMED": "已确认收货",
+      "REFUNDED": "已退款"
     },
     "sellerStatus": {
       "PENDING": "待处理",

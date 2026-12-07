@@ -639,7 +639,13 @@
       "PAID": "Төлсөн",
       "PARTIAL": "Хэсэгчлэн илгээсэн",
       "CANCELLED": "Цуцалсан",
-      "FAILED": "Төлбөр амжилтгүй"
+      "FAILED": "Төлбөр амжилтгүй",
+      "PENDING_PAYMENT": "Төлбөр хүлээгдэж байна",
+      "PREPARING": "Бэлтгэж байна",
+      "SHIPPED": "Илгээсэн",
+      "DELIVERED": "Хүргэгдсэн",
+      "PURCHASE_CONFIRMED": "Худалдан авалт баталгаажсан",
+      "REFUNDED": "Буцаан олгосон"
     },
     "sellerStatus": {
       "PENDING": "Хүлээгдэж буй",

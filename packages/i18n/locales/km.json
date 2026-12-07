@@ -639,7 +639,13 @@
       "PAID": "បានបង់ប្រាក់",
       "PARTIAL": "បានផ្ញើមួយផ្នែក",
       "CANCELLED": "បានបោះបង់",
-      "FAILED": "ការបង់ប្រាក់បរាជ័យ"
+      "FAILED": "ការបង់ប្រាក់បរាជ័យ",
+      "PENDING_PAYMENT": "រង់ចាំការទូទាត់",
+      "PREPARING": "កំពុងរៀបចំ",
+      "SHIPPED": "បានផ្ញើ",
+      "DELIVERED": "បានដឹកជញ្ជូន",
+      "PURCHASE_CONFIRMED": "បានបញ្ជាក់ការទិញ",
+      "REFUNDED": "បានសងប្រាក់វិញ"
     },
     "sellerStatus": {
       "PENDING": "រង់ចាំ",

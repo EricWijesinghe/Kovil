@@ -639,7 +639,13 @@
       "PAID": "To‘langan",
       "PARTIAL": "Qisman jo‘natilgan",
       "CANCELLED": "Bekor qilingan",
-      "FAILED": "To‘lov amalga oshmadi"
+      "FAILED": "To‘lov amalga oshmadi",
+      "PENDING_PAYMENT": "To‘lov kutilmoqda",
+      "PREPARING": "Tayyorlanmoqda",
+      "SHIPPED": "Jo‘natilgan",
+      "DELIVERED": "Yetkazib berildi",
+      "PURCHASE_CONFIRMED": "Xarid tasdiqlandi",
+      "REFUNDED": "Pul qaytarildi"
     },
     "sellerStatus": {
       "PENDING": "Kutilmoqda",

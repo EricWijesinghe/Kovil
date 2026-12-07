@@ -29,6 +29,7 @@ const NAV = [
   { key: "fraud", to: "/fraud", label: "fraud.title" },
   { key: "opsBrief", to: "/ops/brief", label: "ops.brief" },
   { key: "trust", to: "/trust", label: "trust.title" },
+  { key: "takedowns", to: "/trust/takedowns", label: "trust.takedowns.title" },
   { key: "media", to: "/media/moderation", label: "media.title" },
   { key: "userLookup", to: "/user-lookup", label: "lookup.title" },
   { key: "settings", to: "/settings", label: "o.settings" },

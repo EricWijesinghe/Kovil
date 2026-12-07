@@ -639,7 +639,13 @@
       "PAID": "ගෙවා ඇත",
       "PARTIAL": "කොටසක් යවා ඇත",
       "CANCELLED": "අවලංගු",
-      "FAILED": "ගෙවීම අසාර්ථකයි"
+      "FAILED": "ගෙවීම අසාර්ථකයි",
+      "PENDING_PAYMENT": "ගෙවීම බලාපොරොත්තුවෙන්",
+      "PREPARING": "සූදානම් කරමින්",
+      "SHIPPED": "යවා ඇත",
+      "DELIVERED": "බෙදා දෙන ලදී",
+      "PURCHASE_CONFIRMED": "මිලදී ගැනීම තහවුරු විය",
+      "REFUNDED": "මුදල් ආපසු ගෙවන ලදී"
     },
     "sellerStatus": {
       "PENDING": "බලාපොරොත්තුවෙන්",

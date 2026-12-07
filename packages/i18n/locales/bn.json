@@ -639,7 +639,13 @@
       "PAID": "পরিশোধিত",
       "PARTIAL": "আংশিক পাঠানো হয়েছে",
       "CANCELLED": "বাতিল",
-      "FAILED": "পেমেন্ট ব্যর্থ"
+      "FAILED": "পেমেন্ট ব্যর্থ",
+      "PENDING_PAYMENT": "পেমেন্টের অপেক্ষায়",
+      "PREPARING": "প্রস্তুত হচ্ছে",
+      "SHIPPED": "পাঠানো হয়েছে",
+      "DELIVERED": "পৌঁছে দেওয়া হয়েছে",
+      "PURCHASE_CONFIRMED": "ক্রয় নিশ্চিত",
+      "REFUNDED": "ফেরত দেওয়া হয়েছে"
     },
     "sellerStatus": {
       "PENDING": "অপেক্ষমাণ",

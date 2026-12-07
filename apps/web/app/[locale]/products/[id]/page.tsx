@@ -52,7 +52,7 @@ export default async function ProductPage({ params }: Props) {
     <article className="k-detail">
       <JsonLd data={productLd(product, url, reviews ?? undefined)} />
       <JsonLd data={breadcrumbLd(crumbs)} />
-      {image ? <ProductGallery images={product.images} alt={product.title} thumbLabel={t(locale, "w.product.gallery")} /> : null}
+      {image ? <ProductGallery images={product.images} alt={product.title} thumbLabel={t(locale, "w.product.gallery")} productId={product.id} /> : null}
       <div className="k-detail-info">
         <span className="k-card-brand">{product.brand}</span>
         <h1>{product.title}</h1>

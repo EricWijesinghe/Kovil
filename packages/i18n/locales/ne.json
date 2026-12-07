@@ -639,7 +639,13 @@
       "PAID": "भुक्तानी भयो",
       "PARTIAL": "आंशिक रूपमा पठाइयो",
       "CANCELLED": "रद्द भयो",
-      "FAILED": "भुक्तानी असफल"
+      "FAILED": "भुक्तानी असफल",
+      "PENDING_PAYMENT": "भुक्तानी कुर्खँदै",
+      "PREPARING": "तयारी हुँदैछ",
+      "SHIPPED": "पठाइयो",
+      "DELIVERED": "डेलिभर गरियो",
+      "PURCHASE_CONFIRMED": "खरिद पुष्टि भयो",
+      "REFUNDED": "रकम फिर्ता भयो"
     },
     "sellerStatus": {
       "PENDING": "पर्खिँदै",

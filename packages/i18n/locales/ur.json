@@ -639,7 +639,13 @@
       "PAID": "ادا شدہ",
       "PARTIAL": "جزوی طور پر بھیجا گیا",
       "CANCELLED": "منسوخ",
-      "FAILED": "ادائیگی ناکام"
+      "FAILED": "ادائیگی ناکام",
+      "PENDING_PAYMENT": "ادائیگی کا انتظار",
+      "PREPARING": "تیاری جاری ہے",
+      "SHIPPED": "بھیج دیا گیا",
+      "DELIVERED": "پہنچا دیا گیا",
+      "PURCHASE_CONFIRMED": "خریداری کی تصدیق",
+      "REFUNDED": "رقم واپس کر دی گئی"
     },
     "sellerStatus": {
       "PENDING": "زیرِ انتظار",

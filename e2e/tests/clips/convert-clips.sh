@@ -21,12 +21,27 @@ check_size() {
   fi
 }
 
+# Recordings start before the first paint, so the leading black run is trimmed.
+# Input seek is frame-accurate when re-encoding.
+# shortcut: a black run longer than MAX_TRIM seconds is kept, so a slow first paint cannot eat real content.
+readonly MAX_TRIM=3
+lead_trim() {
+  local black_end
+  black_end=$(ffmpeg -hide_banner -i "$1" -vf "blackdetect=d=0.05:pix_th=0.10" -an -f null - 2>&1 \
+    | sed -n 's/.*black_start:0 black_end:\([0-9.]*\).*/\1/p' | head -1)
+  if [ -n "$black_end" ] && awk -v t="$black_end" -v m="$MAX_TRIM" 'BEGIN { exit !(t <= m) }'; then
+    echo "$black_end"
+  else
+    echo 0
+  fi
+}
+
 make_gif() {
-  local src=$1 dst=$2 fps=$3 width=$4 palette
+  local src=$1 dst=$2 fps=$3 width=$4 start=$5 palette
   palette=$(mktemp --suffix=.png)
   local filter="fps=$fps,scale='min($width,iw)':-2:flags=lanczos"
-  ffmpeg -y -loglevel error -i "$src" -vf "$filter,palettegen=stats_mode=diff" "$palette"
-  ffmpeg -y -loglevel error -i "$src" -i "$palette" \
+  ffmpeg -y -loglevel error -ss "$start" -i "$src" -vf "$filter,palettegen=stats_mode=diff" "$palette"
+  ffmpeg -y -loglevel error -ss "$start" -i "$src" -i "$palette" \
     -lavfi "$filter [x]; [x][1:v] paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" \
     -loop 0 "$dst"
   rm -f "$palette"
@@ -44,12 +59,13 @@ for src in "${recordings[@]}"; do
   mp4="$out_dir/$name.mp4"
   gif="$out_dir/$name.gif"
 
-  ffmpeg -y -loglevel error -i "$src" -an -c:v libx264 -preset slow -crf 23 -pix_fmt yuv420p -movflags +faststart "$mp4"
+  start=$(lead_trim "$src")
+  ffmpeg -y -loglevel error -ss "$start" -i "$src" -an -c:v libx264 -preset slow -crf 23 -pix_fmt yuv420p -movflags +faststart "$mp4"
   check_size "$mp4" "$MP4_MAX_BYTES"
 
   for rung in "${GIF_LADDER[@]}"; do
     read -r fps width <<<"$rung"
-    make_gif "$src" "$gif" "$fps" "$width"
+    make_gif "$src" "$gif" "$fps" "$width" "$start"
     if [ "$(stat -c%s "$gif")" -le "$GIF_MAX_BYTES" ]; then break; fi
   done
   check_size "$gif" "$GIF_MAX_BYTES"

@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { productViewName } from "@/lib/viewTransition";
 
 /** Product gallery: images stack in one grid cell and crossfade on thumbnail select (CSS, ADR-030 motion). */
-export function ProductGallery({ images, alt, thumbLabel }: { readonly images: readonly string[]; readonly alt: string; readonly thumbLabel: string }) {
+export function ProductGallery({ images, alt, thumbLabel, productId }: { readonly images: readonly string[]; readonly alt: string; readonly thumbLabel: string; readonly productId: string }) {
   const [index, setIndex] = useState(0);
   return (
     <figure className="k-glass k-gallery">
@@ -18,6 +19,7 @@ export function ProductGallery({ images, alt, thumbLabel }: { readonly images: r
             height={1200}
             sizes="(max-width: 860px) 100vw, 560px"
             priority={i === 0}
+            style={i === 0 ? { viewTransitionName: productViewName(productId) } : undefined}
             className={i === index ? "is-current" : undefined}
             aria-hidden={i !== index}
           />

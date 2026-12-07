@@ -1143,6 +1143,12 @@ html[dir="rtl"] .k-tile-arrow {
   animation-timing-function: var(--k-ease-out);
 }
 
+/* Card image grows into the product gallery image (shared name product-<id>). */
+::view-transition-group(*:not(root)) {
+  animation-duration: 420ms;
+  animation-timing-function: var(--k-ease-out);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .k-page,
   .k-gallery img,
@@ -1159,7 +1165,8 @@ html[dir="rtl"] .k-tile-arrow {
   }
 
   ::view-transition-old(root),
-  ::view-transition-new(root) {
+  ::view-transition-new(root),
+  ::view-transition-group(*:not(root)) {
     animation-duration: 1ms;
   }
 }

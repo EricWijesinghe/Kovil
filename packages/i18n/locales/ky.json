@@ -639,7 +639,13 @@
       "PAID": "Төлөндү",
       "PARTIAL": "Жарым-жартылай жөнөтүлдү",
       "CANCELLED": "Жокко чыгарылды",
-      "FAILED": "Төлөм ийгиликсиз"
+      "FAILED": "Төлөм ийгиликсиз",
+      "PENDING_PAYMENT": "Төлөм күтүлүүдө",
+      "PREPARING": "Даярдалууда",
+      "SHIPPED": "Жөнөтүлдү",
+      "DELIVERED": "Жеткирилди",
+      "PURCHASE_CONFIRMED": "Сатып алуу ырасталды",
+      "REFUNDED": "Каражат кайтарылды"
     },
     "sellerStatus": {
       "PENDING": "Күтүүдө",

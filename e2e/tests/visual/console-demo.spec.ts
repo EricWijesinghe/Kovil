@@ -16,7 +16,7 @@ const DEMO_PORT = 4174;
 const DEMO_URL = `http://127.0.0.1:${DEMO_PORT}`;
 const BLOCKING = new Set(["critical", "serious"]);
 
-const ROUTES = ["/", "/review", "/orders", "/payouts", "/ads/campaigns", "/cms/pages", "/flags", "/fraud", "/support"];
+const ROUTES = ["/", "/review", "/orders", "/payouts", "/ads/campaigns", "/cms/pages", "/flags", "/fraud", "/support", "/trust", "/trust/takedowns", "/media/moderation"];
 const SHOTS: Array<{ role: "STAFF" | "ADMIN" | "DEVELOPER"; path: string; viewport: "desktop" | "mobile"; locale: "en" | "ko" }> = [
   ...ROUTES.map((path) => ({ role: "ADMIN" as const, path, viewport: "desktop" as const, locale: "en" as const })),
   { role: "STAFF", path: "/", viewport: "desktop", locale: "ko" },
@@ -25,6 +25,8 @@ const SHOTS: Array<{ role: "STAFF" | "ADMIN" | "DEVELOPER"; path: string; viewpo
   { role: "DEVELOPER", path: "/flags", viewport: "desktop", locale: "en" },
   { role: "ADMIN", path: "/payouts", viewport: "desktop", locale: "ko" },
   { role: "ADMIN", path: "/fraud", viewport: "desktop", locale: "ko" },
+  { role: "ADMIN", path: "/trust", viewport: "mobile", locale: "ko" },
+  { role: "ADMIN", path: "/media/moderation", viewport: "mobile", locale: "en" },
 ];
 
 const VIEWPORTS = {

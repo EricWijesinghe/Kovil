@@ -639,7 +639,13 @@
       "PAID": "ชำระแล้ว",
       "PARTIAL": "จัดส่งบางส่วนแล้ว",
       "CANCELLED": "ยกเลิกแล้ว",
-      "FAILED": "ชำระเงินไม่สำเร็จ"
+      "FAILED": "ชำระเงินไม่สำเร็จ",
+      "PENDING_PAYMENT": "รอชำระเงิน",
+      "PREPARING": "กำลังเตรียมสินค้า",
+      "SHIPPED": "จัดส่งแล้ว",
+      "DELIVERED": "จัดส่งสำเร็จ",
+      "PURCHASE_CONFIRMED": "ยืนยันการซื้อแล้ว",
+      "REFUNDED": "คืนเงินแล้ว"
     },
     "sellerStatus": {
       "PENDING": "รอดำเนินการ",

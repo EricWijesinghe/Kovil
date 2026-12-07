@@ -639,7 +639,13 @@
       "PAID": "Оплачено",
       "PARTIAL": "Частично отправлено",
       "CANCELLED": "Отменено",
-      "FAILED": "Оплата не прошла"
+      "FAILED": "Оплата не прошла",
+      "PENDING_PAYMENT": "Ожидает оплаты",
+      "PREPARING": "Готовится",
+      "SHIPPED": "Отправлено",
+      "DELIVERED": "Доставлено",
+      "PURCHASE_CONFIRMED": "Покупка подтверждена",
+      "REFUNDED": "Возврат выполнен"
     },
     "sellerStatus": {
       "PENDING": "В ожидании",
