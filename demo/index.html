@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>KOVIL demo</title>
+<meta name="description" content="KOVIL live demo: customer app, admin console and web screenshots. Demo data only.">
+<style>
+:root { color-scheme: dark; --bg: #07061a; --card: #14103a; --line: rgba(255,255,255,.12); --text: #f5f3ff; --muted: #a9a5c9; --accent: #f4a62a; --glow: #7c5cff; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans KR", "Noto Sans Arabic", sans-serif; }
+body { background: radial-gradient(60rem 40rem at 10% -10%, rgba(124,92,255,.35), transparent 60%), radial-gradient(50rem 36rem at 110% 0%, rgba(244,166,42,.22), transparent 60%), var(--bg); min-height: 100vh; }
+a { color: inherit; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 32px 20px 64px; }
+.ribbon { position: sticky; top: 0; z-index: 10; text-align: center; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 12px; padding: 8px; color: #1b1300; background: var(--accent); }
+header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 24px; }
+.brand { font-size: 28px; font-weight: 800; letter-spacing: .12em; }
+.glass { background: linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,.03)); border: 1px solid var(--line); border-radius: 20px; backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); box-shadow: 0 20px 60px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.12); }
+h1 { font-size: clamp(30px, 5vw, 48px); line-height: 1.1; margin: 48px 0 12px; letter-spacing: -.02em; }
+.lede { color: var(--muted); max-width: 60ch; margin: 0 0 28px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.card { padding: 22px; display: flex; flex-direction: column; gap: 10px; text-decoration: none; transition: transform .25s ease, border-color .25s ease; }
+.card:hover, .card:focus-visible { transform: translateY(-3px); border-color: rgba(244,166,42,.6); outline: none; }
+.card h2 { margin: 0; font-size: 20px; }
+.card p { margin: 0; color: var(--muted); font-size: 15px; }
+.tag { align-self: flex-start; font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--accent); }
+.go { margin-top: auto; font-weight: 600; color: var(--accent); }
+h3 { font-size: 22px; margin: 64px 0 6px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 22px; }
+.chip { font: inherit; font-size: 14px; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--glow); border-color: var(--glow); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; align-items: start; }
+.shot { margin: 0; padding: 10px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
+.shot img { width: 100%; height: auto; display: block; border-radius: 10px; background: #0b0a22; }
+.shot figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; word-break: break-all; }
+.empty { color: var(--muted); }
+footer { margin-top: 64px; color: var(--muted); font-size: 14px; }
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+</style>
+</head>
+<body>
+<div class="ribbon" role="note">Demo data. No real orders, payments or accounts.</div>
+<main class="wrap">
+  <header>
+    <div class="brand">KOVIL</div>
+    <span class="tag">Live demo</span>
+  </header>
+
+  <h1>See the marketplace before it opens.</h1>
+  <p class="lede">Clothing first, built for foreigners and newcomers in Korea. Every link below runs on fixture data with no backend.</p>
+
+  <section class="cards" aria-label="Demos">
+    <a class="card glass" href="app/">
+      <span class="tag">Mobile and web</span>
+      <h2>Customer app</h2>
+      <p>Browse, product detail, size chart, cart and checkout, in Korean, English and Arabic.</p>
+      <span class="go">Open demo &rarr;</span>
+    </a>
+    <a class="card glass" href="console/">
+      <span class="tag">Staff and admin</span>
+      <h2>Console</h2>
+      <p>Dashboard and operations screens for staff, admins and developers.</p>
+      <span class="go">Open demo &rarr;</span>
+    </a>
+    <a class="card glass" href="#gallery" data-filter-app="web">
+      <span class="tag">Screenshots only</span>
+      <h2>Website</h2>
+      <p>Public website: home, products, sell and blog. Not hosted as a live demo yet.</p>
+      <span class="go">View screenshots &darr;</span>
+    </a>
+  </section>
+
+  <h3 id="gallery">Screenshot gallery</h3>
+  <p class="lede">Captured from the latest <code>main</code> end-to-end run.</p>
+  <div class="filters" role="group" aria-label="Filter by app">
+    <button class="chip" type="button" data-kind="app" data-value="all" aria-pressed="true">All apps</button>
+    <button class="chip" type="button" data-kind="app" data-value="customer" aria-pressed="false">Customer</button>
+    <button class="chip" type="button" data-kind="app" data-value="console" aria-pressed="false">Console</button>
+    <button class="chip" type="button" data-kind="app" data-value="web" aria-pressed="false">Web</button>
+  </div>
+  <div class="filters" role="group" aria-label="Filter by language">
+    <button class="chip" type="button" data-kind="locale" data-value="all" aria-pressed="true">All languages</button>
+    <button class="chip" type="button" data-kind="locale" data-value="ko" aria-pressed="false">ko</button>
+    <button class="chip" type="button" data-kind="locale" data-value="en" aria-pressed="false">en</button>
+    <button class="chip" type="button" data-kind="locale" data-value="ar" aria-pressed="false">ar</button>
+    <button class="chip" type="button" data-kind="locale" data-value="zh-Hans" aria-pressed="false">zh-Hans</button>
+    <button class="chip" type="button" data-kind="locale" data-value="vi" aria-pressed="false">vi</button>
+  </div>
+  <div class="filters" role="group" aria-label="Filter by viewport">
+    <button class="chip" type="button" data-kind="view" data-value="all" aria-pressed="true">Mobile and desktop</button>
+    <button class="chip" type="button" data-kind="view" data-value="mobile" aria-pressed="false">Mobile</button>
+    <button class="chip" type="button" data-kind="view" data-value="desktop" aria-pressed="false">Desktop</button>
+  </div>
+  <div id="grid" class="grid"><p class="empty">Loading screenshots&hellip;</p></div>
+
+  <footer>Demo builds are generated from source on each push to <code>main</code>. No production API is contacted. <a href="https://github.com/EricWijesinghe/Kovil">Source on GitHub</a></footer>
+</main>
+<script>
+(() => {
+  const state = { app: "all", locale: "all", view: "all" };
+  const grid = document.getElementById("grid");
+  // Names: <app>-<locale>-<viewport>[-<screen>].png (see e2e/tests/visual). Unknown names are skipped.
+  const parse = (name) => {
+    const m = /^(customer|console|web)-(.+?)-(mobile|desktop)(?:-([\w-]+))?\.png$/.exec(name);
+    return m ? { file: name, app: m[1], locale: m[2], view: m[3], screen: m[4] || "home" } : null;
+  };
+  const render = (items) => {
+    const shown = items.filter((s) => (state.app === "all" || s.app === state.app) && (state.locale === "all" || s.locale === state.locale) && (state.view === "all" || s.view === state.view));
+    grid.replaceChildren();
+    if (!shown.length) {
+      const p = document.createElement("p");
+      p.className = "empty";
+      p.textContent = items.length ? "No screenshots match these filters." : "Screenshots are not available for this build.";
+      grid.append(p);
+      return;
+    }
+    for (const s of shown) {
+      const fig = document.createElement("figure");
+      fig.className = "shot";
+      const img = new Image();
+      img.loading = "lazy";
+      img.alt = `${s.app} ${s.screen}, ${s.locale}, ${s.view}`;
+      img.src = `shots/${encodeURIComponent(s.file)}`;
+      const cap = document.createElement("figcaption");
+      cap.textContent = `${s.app} · ${s.screen} · ${s.locale} · ${s.view}`;
+      fig.append(img, cap);
+      grid.append(fig);
+    }
+  };
+  const bind = (items) => {
+    document.querySelectorAll(".chip").forEach((btn) => btn.addEventListener("click", () => {
+      state[btn.dataset.kind] = btn.dataset.value;
+      document.querySelectorAll(`.chip[data-kind="${btn.dataset.kind}"]`).forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      render(items);
+    }));
+    document.querySelector("[data-filter-app]").addEventListener("click", () => {
+      state.app = "web";
+      document.querySelectorAll('.chip[data-kind="app"]').forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === "web")));
+      render(items);
+    });
+  };
+  fetch("shots.json", { cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : []))
+    .catch(() => [])
+    .then((names) => {
+      const items = names.map(parse).filter(Boolean);
+      bind(items);
+      render(items);
+    });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+name: pages-demo
+
+# Public demo on GitHub Pages: customer (Expo web, demo data), console (Vite demo build) and a landing page with
+# screenshots from the latest successful e2e `ui-screenshots` artifact. Web is screenshots only (its server
+# features do not export statically). Demo builds set no real API origin; they use placeholder origins only.
+
+on:
+  push:
+    branches: [main]
+    paths: ["apps/customer/**", "apps/console/**", "packages/**", "pnpm-lock.yaml", "demo/**", ".github/workflows/pages-demo.yml"]
+  workflow_run:
+    workflows: [e2e]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-demo
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version-file: .node-version, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Build shared UI (customer imports it)
+        run: pnpm --filter @kovil/ui build
+      - name: Customer demo web export (demo data, base /Kovil/app)
+        env:
+          EXPO_PUBLIC_DEMO: "1"
+          KOVIL_DEMO_BASE: /Kovil/app
+        run: pnpm --filter @kovil/customer exec expo export --platform web --output-dir dist --clear
+      - name: Console demo build (demo data, base /Kovil/console/)
+        env:
+          KOVIL_DEMO_BASE: /Kovil/console/
+        run: pnpm --filter @kovil/console build:demo
+      - id: run
+        name: Find latest e2e ui-screenshots artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=ui-screenshots&per_page=10" --jq '[.artifacts[] | select(.expired | not)] | first | .workflow_run.id // empty')
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+      - id: shots
+        if: steps.run.outputs.id != ''
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ui-screenshots
+          path: shots
+          run-id: ${{ steps.run.outputs.id }}
+          github-token: ${{ github.token }}
+      - name: Assemble site
+        run: |
+          set -euo pipefail
+          mkdir -p _site/app _site/console _site/shots
+          cp -r apps/customer/dist/. _site/app/
+          cp -r apps/console/dist/. _site/console/
+          cp demo/index.html _site/index.html
+          if [ -d shots ]; then find shots -maxdepth 1 -name '*.png' -exec cp {} _site/shots/ \; ; fi
+          (cd _site/shots && ls -1 *.png 2>/dev/null | jq -R -s 'split("\n") | map(select(length > 0))') > _site/shots.json
+          # Demo ribbon and noindex on every app page. The placeholder origin is never reached.
+          RIBBON='<div role="note" style="position:fixed;left:12px;bottom:12px;z-index:2147483647;padding:4px 10px;border-radius:999px;background:#f4a62a;color:#1b1300;font:700 11px/1.4 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;pointer-events:none">Demo data</div></body>'
+          find _site/app _site/console -name '*.html' -exec sed -i "s|</body>|${RIBBON}|" {} +
+          if grep -rl "demo.invalid" _site/app | head -1 | grep -q .; then echo "::error::placeholder origin leaked into customer build"; exit 1; fi
+          echo "Screenshots: $(ls _site/shots | wc -l) files, artifact run: ${{ steps.run.outputs.id || 'none' }}"
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with: { path: _site }
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
