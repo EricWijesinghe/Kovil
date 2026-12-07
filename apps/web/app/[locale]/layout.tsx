@@ -7,6 +7,7 @@ import { t } from "@/lib/messages";
 import { verificationMeta } from "@/lib/seo";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ConsentBanner } from "@/components/ConsentBanner";
+import { BusinessFooter } from "@/components/BusinessFooter";
 import "../globals.css";
 
 // Search-engine verification tokens (Google, Naver, Daum) come from env; absent tokens render nothing.
@@ -36,7 +37,7 @@ export default async function LocaleLayout({
         <SiteHeader locale={locale} />
         <ConsentBanner locale={locale} />
         <main id="main">{children}</main>
-        <footer>KOVIL</footer>
+        <BusinessFooter locale={locale} />
       </body>
     </html>
   );

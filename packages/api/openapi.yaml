@@ -5053,6 +5053,917 @@ paths:
         "403": {$ref: "#/components/responses/Problem"}
         "404": {$ref: "#/components/responses/Problem"}
         "409": {$ref: "#/components/responses/Problem"}
+  /v1/admin/trust/reports:
+    get:
+      operationId: listTrustReports
+      summary: List trust and safety reports by status (staff queue)
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - OPEN
+          - ACTIONED
+          - DISMISSED
+      responses:
+        '200':
+          description: Report list
+  /v1/admin/trust/reports/{id}/decision:
+    post:
+      operationId: decideTrustReport
+      summary: Dismiss or take down a reported target; note is required
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - decision
+              - note
+              properties:
+                decision:
+                  type: string
+                  enum:
+                  - DISMISS
+                  - TAKEDOWN
+                  - SANCTION
+                note:
+                  type: string
+                  minLength: 1
+      responses:
+        '200':
+          description: Updated report
+  /v1/admin/trust/sanctions:
+    get:
+      operationId: listTrustSanctions
+      summary: List sanctions by status
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - ACTIVE
+          - EXPIRED
+          - APPEALED
+          - REVERSED
+      responses:
+        '200':
+          description: Sanction list
+    post:
+      operationId: issueTrustSanction
+      summary: Issue a sanction; expiresAt null means permanent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - userId
+              - type
+              - reason
+              - expiresAt
+              properties:
+                userId:
+                  type: string
+                type:
+                  type: string
+                  enum:
+                  - WARNING
+                  - SUSPEND
+                  - BAN
+                reason:
+                  type: string
+                  minLength: 1
+                expiresAt:
+                  type:
+                  - string
+                  - 'null'
+                  format: date-time
+      responses:
+        '200':
+          description: Issued sanction
+  /v1/admin/trust/sanctions/{id}/appeal-decision:
+    post:
+      operationId: decideTrustSanctionAppeal
+      summary: Uphold or reverse an appealed sanction (ADMIN)
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - decision
+              - note
+              properties:
+                decision:
+                  type: string
+                  enum:
+                  - UPHOLD
+                  - REVERSE
+                note:
+                  type: string
+                  minLength: 1
+      responses:
+        '200':
+          description: Updated sanction
+  /v1/admin/media:
+    get:
+      operationId: listAdminMedia
+      summary: List uploaded images for moderation by status
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - PENDING
+          - APPROVED
+          - REJECTED
+      responses:
+        '200':
+          description: Media list
+  /v1/admin/media/{id}:
+    get:
+      operationId: getAdminMedia
+      summary: Get one media item with EXIF-stripped variants only (no original)
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Media item with variants
+  /v1/admin/media/{id}/decision:
+    post:
+      operationId: decideAdminMedia
+      summary: Approve or reject a media item; reason required for reject
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - decision
+              - reason
+              properties:
+                decision:
+                  type: string
+                  enum:
+                  - APPROVE
+                  - REJECT
+                reason:
+                  type: string
+      responses:
+        '200':
+          description: Updated media item
+  /v1/admin/users/search:
+    get:
+      operationId: searchSupportUsers
+      summary: Search users by id, name or masked phone for support lookup
+      parameters:
+      - name: q
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 2
+      responses:
+        '200':
+          description: Matching users with masked phone
+  /v1/admin/users/{id}/support-view:
+    get:
+      operationId: getSupportUserView
+      summary: Support view of a user (orders, tickets, sanctions, consents); PII masked
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Support user view
+  /v1/admin/users/{id}/pii-reveal:
+    post:
+      operationId: revealSupportUserPii
+      x-permission: support:pii:reveal
+      summary: Reveal unmasked contact fields; needs support:pii:reveal, step-up, and an audited reason
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - reason
+              properties:
+                reason:
+                  type: string
+                  minLength: 1
+      responses:
+        '200':
+          description: Revealed contact fields
+  /v1/newcomer/needs:
+    get:
+      summary: List newcomer needs (hub entry points)
+      operationId: listNewcomerNeeds
+      security: []
+      parameters:
+      - name: lang
+        in: query
+        required: false
+        schema:
+          type:
+          - string
+          - 'null'
+          enum:
+          - en
+          - ko
+          - null
+      responses:
+        '200':
+          description: Needs in display order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NeedList'
+  /v1/newcomer/needs/{slug}:
+    get:
+      summary: Get one need with its categories and LIVE kits
+      operationId: getNewcomerNeed
+      security: []
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: lang
+        in: query
+        required: false
+        schema:
+          type:
+          - string
+          - 'null'
+      responses:
+        '200':
+          description: Need detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NeedDetail'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/categories/{slug}/attribute-schema:
+    get:
+      summary: Attribute schema (food labelling fields, inherited from ancestors)
+      operationId: getCategoryAttributeSchema
+      security: []
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Schema rows for the category
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttributeSchema'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/seller/products/{id}/attributes:
+    put:
+      summary: Replace the attributes of a seller product after schema validation
+      operationId: putSellerProductAttributes
+      x-permission: seller:product:write
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Stored attributes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttributeSet'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/bundles/{id}:
+    get:
+      summary: Get a LIVE newcomer kit with contents and derived stock
+      operationId: getBundle
+      security: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Bundle detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BundleDetail'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/seller/bundles:
+    post:
+      summary: Create a newcomer kit in DRAFT from component SKUs
+      operationId: createSellerBundle
+      x-permission: seller:bundle:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BundleDraft'
+      responses:
+        '201':
+          description: Created kit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BundleDetail'
+        '400':
+          $ref: '#/components/responses/Problem'
+  /v1/seller/bundles/{id}/status:
+    put:
+      summary: Publish (LIVE) or pause (PAUSED) an own kit
+      operationId: setSellerBundleStatus
+      x-permission: seller:bundle:write
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - status
+              properties:
+                status:
+                  type: string
+                  enum:
+                  - LIVE
+                  - PAUSED
+      responses:
+        '200':
+          description: Updated kit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BundleDetail'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/seller/analytics/ad-spend:
+    get:
+      tags:
+      - analytics
+      operationId: getSellerAdSpend
+      x-permission: seller:analytics:read
+      summary: Own seller ad spend per day for a date range (ships with E13 ad platform)
+      parameters:
+      - name: from
+        in: query
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        schema:
+          type: string
+          format: date
+      responses:
+        '200':
+          description: SellerAdSpend
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SellerAdSpend'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+  /v1/seller/reviews:
+    get:
+      tags:
+      - reviews
+      operationId: listSellerReviews
+      x-permission: seller:review:reply
+      summary: Reviews on own products, optionally only those without a seller reply
+      parameters:
+      - name: unrepliedOnly
+        in: query
+        schema:
+          type: boolean
+          default: false
+      - name: cursor
+        in: query
+        schema:
+          type:
+          - string
+          - 'null'
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+      responses:
+        '200':
+          description: Cursor page of ReviewView
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                - nextCursor
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ReviewView'
+                  nextCursor:
+                    type:
+                    - string
+                    - 'null'
+        '403':
+          $ref: '#/components/responses/Problem'
+  /v1/tax-invoices/b2b:
+    post:
+      operationId: requestB2bTaxInvoice
+      summary: Buyer requests a 세금계산서 for one paid order (BRN, company name, optional CEO and email)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - orderId
+              - brn
+              - companyName
+              properties:
+                orderId:
+                  type: string
+                  format: uuid
+                brn:
+                  type: string
+                  pattern: ^[0-9-]{10,12}$
+                companyName:
+                  type: string
+                  minLength: 1
+                  maxLength: 200
+                ceoName:
+                  type:
+                  - string
+                  - 'null'
+                  maxLength: 100
+                email:
+                  type:
+                  - string
+                  - 'null'
+                  maxLength: 254
+      responses:
+        '202':
+          description: Invoice queued (PENDING)
+        '400':
+          description: Validation failed
+        '404':
+          description: Order not paid or not found
+        '409':
+          description: Already requested for this order
+  /v1/tax-invoices/cash-receipts:
+    post:
+      operationId: requestCashReceipt
+      summary: Buyer requests a 현금영수증 for a virtual-account payment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - orderId
+              - purpose
+              - identityNo
+              properties:
+                orderId:
+                  type: string
+                  format: uuid
+                purpose:
+                  type: string
+                  enum:
+                  - INCOME_DEDUCTION
+                  - EXPENSE_PROOF
+                identityNo:
+                  type: string
+                  maxLength: 30
+      responses:
+        '202':
+          description: Receipt queued (PENDING)
+        '400':
+          description: Validation failed or not a virtual-account payment
+        '404':
+          description: Order not paid or not found
+        '409':
+          description: Already requested for this order
+  /v1/admin/tax-invoices:
+    get:
+      operationId: listTaxInvoices
+      x-permission: tax:invoice:read
+      summary: Staff list of tax invoices by status
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - PENDING
+          - ISSUED
+          - FAILED
+      responses:
+        '200':
+          description: Tax invoice list
+  /v1/admin/tax-invoices/cash-receipts:
+    get:
+      operationId: listCashReceipts
+      x-permission: tax:invoice:read
+      summary: Staff list of cash receipts by status
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - PENDING
+          - ISSUED
+          - FAILED
+      responses:
+        '200':
+          description: Cash receipt list
+  /v1/admin/tax-invoices/{id}/retry:
+    post:
+      operationId: retryTaxInvoice
+      x-permission: tax:invoice:retry
+      summary: Re-queue a FAILED tax invoice
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Re-queued invoice
+        '409':
+          description: Row is not FAILED
+  /v1/admin/tax-invoices/cash-receipts/{id}/retry:
+    post:
+      operationId: retryCashReceipt
+      x-permission: tax:invoice:retry
+      summary: Re-queue a FAILED cash receipt
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Re-queued receipt
+        '409':
+          description: Row is not FAILED
+  /v1/admin/tax-invoices/commission-statements:
+    post:
+      operationId: generateCommissionStatements
+      x-permission: tax:statement:issue
+      summary: Generate monthly seller commission statements and queue commission tax invoices (idempotent per month)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - month
+              properties:
+                month:
+                  type: string
+                  pattern: ^[0-9]{4}-(0[1-9]|1[0-2])$
+      responses:
+        '202':
+          description: Created and skipped counts
+  /v1/telecom/listings:
+    get:
+      operationId: listTelecomListings
+      x-permission: telecom:use
+      summary: Compare active USIM/eSIM partner listings, optionally with eligibility for the applicant
+      tags:
+      - telecom
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: visaType
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: ^[A-Z]-?[0-9]{1,2}$
+      - name: stayDays
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 3650
+      - name: arcStatus
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/TelecomArcStatus'
+      responses:
+        '200':
+          description: Listings, cheapest first. Eligibility fields are null when no visaType was sent.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TelecomListingView'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+  /v1/telecom/orders:
+    post:
+      operationId: createTelecomOrder
+      x-permission: telecom:use
+      summary: Place a lead for a partner listing and hand it off to the partner
+      tags:
+      - telecom
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TelecomOrderRequest'
+      responses:
+        '201':
+          description: Order created. Status is HANDED_OFF, or PENDING when the partner was unreachable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TelecomOrderView'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+  /v1/me/telecom/orders:
+    get:
+      operationId: listMyTelecomOrders
+      x-permission: telecom:use
+      summary: The caller's telecom orders, newest first (max 50)
+      tags:
+      - telecom
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TelecomOrderView'
+  /v1/telecom/partner-callbacks/{partnerCode}:
+    post:
+      operationId: receiveTelecomPartnerCallback
+      summary: Partner status callback, authenticated by HMAC-SHA256 over timestamp and raw body
+      tags:
+      - telecom
+      - webhooks
+      parameters:
+      - name: partnerCode
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: X-Kovil-Timestamp
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: X-Kovil-Signature
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^v1=[0-9a-f]{64}$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TelecomCallbackBody'
+      responses:
+        '200':
+          description: Applied, or already applied (replay)
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+  /v1/admin/telecom/partners/{code}:
+    put:
+      operationId: configureTelecomPartner
+      x-permission: telecom:partner:write
+      summary: Set partner enabled flag, handoff URL and webhook secret (secret is write-only)
+      tags:
+      - telecom
+      - admin
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: code
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TelecomPartnerConfigRequest'
+      responses:
+        '200':
+          description: Partner
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TelecomPartnerView'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/admin/telecom/partners/{code}/listings:
+    post:
+      operationId: createTelecomListing
+      x-permission: telecom:partner:write
+      summary: Create an inactive partner listing with commission and CPA cap
+      tags:
+      - telecom
+      - admin
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: code
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TelecomListingCreateRequest'
+      responses:
+        '201':
+          description: Listing (inactive)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TelecomListingView'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/admin/telecom/listings/{id}/active:
+    patch:
+      operationId: setTelecomListingActive
+      x-permission: telecom:partner:write
+      summary: Activate or deactivate a listing
+      tags:
+      - telecom
+      - admin
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TelecomListingActiveRequest'
+      responses:
+        '200':
+          description: Updated
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/admin/telecom/commissions/summary:
+    get:
+      operationId: getTelecomCommissionSummary
+      x-permission: telecom:partner:read
+      summary: Open receivable and payable commission per partner
+      tags:
+      - telecom
+      - admin
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Balances
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TelecomCommissionSummary'
 components:
   securitySchemes:
     bearerAuth:
@@ -9033,6 +9944,538 @@ components:
         dealPriceKrw: {type: integer, format: int64, minimum: 1}
         stockCap: {type: integer, minimum: 1}
         perUserLimit: {type: integer, minimum: 1}
+    NeedSummary:
+      type: object
+      required:
+      - slug
+      - name
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+    NeedList:
+      type: object
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/NeedSummary'
+    CategoryRef:
+      type: object
+      required:
+      - id
+      - slug
+      - name
+      - children
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        name:
+          type: string
+        icon:
+          type:
+          - string
+          - 'null'
+        children:
+          type: array
+          items:
+            type: object
+    BundleSummary:
+      type: object
+      required:
+      - id
+      - title
+      - priceKrw
+      - units
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        priceKrw:
+          type: integer
+          format: int64
+        units:
+          type: integer
+          description: 'Kits sellable now: min over components'
+    NeedDetail:
+      type: object
+      required:
+      - slug
+      - name
+      - categories
+      - bundles
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryRef'
+        bundles:
+          type: array
+          items:
+            $ref: '#/components/schemas/BundleSummary'
+    AttributeSpec:
+      type: object
+      required:
+      - key
+      - valueType
+      - enumValues
+      - required
+      - label
+      properties:
+        key:
+          type: string
+        valueType:
+          type: string
+          enum:
+          - TEXT
+          - DATE
+          - BOOL
+          - ENUM
+          - TEXT_LIST
+          - COUNTRY
+        enumValues:
+          type: array
+          items:
+            type: string
+        required:
+          type: boolean
+        legalBasis:
+          type:
+          - string
+          - 'null'
+        label:
+          type: object
+          required:
+          - en
+          - ko
+          properties:
+            en:
+              type: string
+            ko:
+              type: string
+    AttributeSchema:
+      type: object
+      required:
+      - categorySlug
+      - attributes
+      properties:
+        categorySlug:
+          type: string
+        attributes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttributeSpec'
+    AttributeSet:
+      type: object
+      required:
+      - attributes
+      properties:
+        attributes:
+          type: object
+          additionalProperties: true
+    BundleComponent:
+      type: object
+      required:
+      - skuId
+      - productTitle
+      - size
+      - color
+      - qty
+      properties:
+        skuId:
+          type: string
+          format: uuid
+        productTitle:
+          type: string
+        size:
+          type: string
+        color:
+          type: string
+        qty:
+          type: integer
+          minimum: 1
+          maximum: 99
+    BundleDetail:
+      type: object
+      required:
+      - id
+      - title
+      - priceKrw
+      - needSlug
+      - status
+      - units
+      - components
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        priceKrw:
+          type: integer
+          format: int64
+        needSlug:
+          type:
+          - string
+          - 'null'
+        status:
+          type: string
+          enum:
+          - DRAFT
+          - LIVE
+          - PAUSED
+        units:
+          type: integer
+        components:
+          type: array
+          items:
+            $ref: '#/components/schemas/BundleComponent'
+    ComponentDraft:
+      type: object
+      required:
+      - skuId
+      - qty
+      properties:
+        skuId:
+          type: string
+          format: uuid
+        qty:
+          type: integer
+          minimum: 1
+          maximum: 99
+    BundleDraft:
+      type: object
+      required:
+      - title
+      - priceKrw
+      - components
+      properties:
+        title:
+          type: string
+          maxLength: 200
+        priceKrw:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+        needSlug:
+          type:
+          - string
+          - 'null'
+        components:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/ComponentDraft'
+    SellerAdSpend:
+      type: object
+      required:
+      - from
+      - to
+      - totalKrw
+      - daily
+      properties:
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        totalKrw:
+          type: integer
+          format: int64
+        daily:
+          type: array
+          items:
+            type: object
+            required:
+            - day
+            - spendKrw
+            properties:
+              day:
+                type: string
+                format: date
+              spendKrw:
+                type: integer
+                format: int64
+    TelecomArcStatus:
+      type: string
+      enum:
+      - HOLDER
+      - APPLYING
+      - NONE
+    TelecomProductKind:
+      type: string
+      enum:
+      - USIM
+      - ESIM
+    TelecomOrderStatus:
+      type: string
+      enum:
+      - PENDING
+      - HANDED_OFF
+      - ACTIVATED
+      - FAILED
+      - CANCELLED
+    TelecomApplicant:
+      type: object
+      required:
+      - visaType
+      - stayDays
+      - arcStatus
+      properties:
+        visaType:
+          type: string
+          pattern: ^[A-Z]-?[0-9]{1,2}$
+        stayDays:
+          type: integer
+          minimum: 0
+          maximum: 3650
+        arcStatus:
+          $ref: '#/components/schemas/TelecomArcStatus'
+    TelecomListingView:
+      type: object
+      required:
+      - id
+      - partnerCode
+      - partnerName
+      - sku
+      - productKind
+      - fulfillment
+      - title
+      - validityDays
+      - priceKrw
+      - activationMinutes
+      properties:
+        id:
+          type: string
+          format: uuid
+        partnerCode:
+          type: string
+        partnerName:
+          type: string
+        sku:
+          type: string
+        productKind:
+          $ref: '#/components/schemas/TelecomProductKind'
+        fulfillment:
+          type: string
+          enum:
+          - PARTNER
+        title:
+          type: string
+        dataMb:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+        validityDays:
+          type: integer
+        priceKrw:
+          type: integer
+          minimum: 0
+        activationMinutes:
+          type: integer
+          minimum: 0
+        eligible:
+          type:
+          - boolean
+          - 'null'
+        ineligibleReasons:
+          type:
+          - array
+          - 'null'
+          items:
+            type: string
+            enum:
+            - VISA_TYPE
+            - STAY_TOO_SHORT
+            - ARC_REQUIRED
+    TelecomOrderRequest:
+      type: object
+      required:
+      - listingId
+      - applicant
+      properties:
+        listingId:
+          type: string
+          format: uuid
+        applicant:
+          $ref: '#/components/schemas/TelecomApplicant'
+    TelecomOrderView:
+      type: object
+      required:
+      - id
+      - listingId
+      - status
+      - priceKrw
+      - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        listingId:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/TelecomOrderStatus'
+        priceKrw:
+          type: integer
+          minimum: 0
+        partnerRef:
+          type:
+          - string
+          - 'null'
+        createdAt:
+          type: string
+          format: date-time
+    TelecomCallbackBody:
+      type: object
+      required:
+      - eventId
+      - orderId
+      - status
+      properties:
+        eventId:
+          type: string
+          minLength: 1
+          maxLength: 128
+        orderId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - ACTIVATED
+          - FAILED
+          - CANCELLED
+    TelecomPartnerConfigRequest:
+      type: object
+      properties:
+        enabled:
+          type:
+          - boolean
+          - 'null'
+        handoffUrl:
+          type:
+          - string
+          - 'null'
+          pattern: ^https://
+        webhookSecret:
+          type:
+          - string
+          - 'null'
+          minLength: 32
+          maxLength: 256
+          writeOnly: true
+    TelecomPartnerView:
+      type: object
+      required:
+      - code
+      - name
+      - enabled
+      - handoffConfigured
+      - secretConfigured
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        enabled:
+          type: boolean
+        handoffConfigured:
+          type: boolean
+        secretConfigured:
+          type: boolean
+    TelecomListingCreateRequest:
+      type: object
+      required:
+      - sku
+      - productKind
+      - title
+      - validityDays
+      - priceKrw
+      - activationMinutes
+      - minStayDays
+      - arcRequired
+      - commissionKrw
+      - cpaCapKrw
+      properties:
+        sku:
+          type: string
+          minLength: 3
+          maxLength: 64
+        productKind:
+          $ref: '#/components/schemas/TelecomProductKind'
+        title:
+          type: string
+          maxLength: 200
+        dataMb:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+        validityDays:
+          type: integer
+          minimum: 1
+          maximum: 365
+        priceKrw:
+          type: integer
+          minimum: 0
+        activationMinutes:
+          type: integer
+          minimum: 0
+          maximum: 10080
+        allowedVisaTypes:
+          type:
+          - array
+          - 'null'
+          items:
+            type: string
+            pattern: ^[A-Z]-?[0-9]{1,2}$
+        minStayDays:
+          type: integer
+          minimum: 0
+        arcRequired:
+          type: boolean
+        commissionKrw:
+          type: integer
+          minimum: 0
+        cpaCapKrw:
+          type: integer
+          minimum: 1
+    TelecomListingActiveRequest:
+      type: object
+      required:
+      - active
+      properties:
+        active:
+          type: boolean
+    TelecomCommissionSummary:
+      type: object
+      required:
+      - partnerCode
+      - receivableOpenKrw
+      - payableOpenKrw
+      properties:
+        partnerCode:
+          type: string
+        receivableOpenKrw:
+          type: integer
+        payableOpenKrw:
+          type: integer
   parameters:
     Cursor:
       name: cursor
@@ -9088,6 +10531,12 @@ components:
   responses:
     Problem:
       description: Error (application/problem+json)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    NotFound:
+      description: RFC 9457 problem (NOT_FOUND)
       content:
         application/problem+json:
           schema:

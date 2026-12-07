@@ -1620,5 +1620,109 @@
     "approve": "Approve",
     "block": "Block",
     "empty": "No items in this queue."
+  },
+  "legal": {
+    "title": "Legal and business information",
+    "terms": "Terms of Service",
+    "privacy": "Privacy Policy",
+    "refund": "Withdrawal and refunds",
+    "youth": "Youth Protection Policy",
+    "business": "Business information"
+  },
+  "newcomer": {
+    "hub": {
+      "title": "Newcomer kit",
+      "subtitle": "Start here. Shop by what you need this week."
+    },
+    "need": {
+      "first-week": "Groceries, hygiene and instant meals for the first days",
+      "kitchen": "Pans, pantry staples and kitchenware",
+      "bathroom": "Bath, hygiene and laundry",
+      "sim-bank": "Mobile SIM and bank account set-up",
+      "categories": "Categories",
+      "kits": "Newcomer kits",
+      "noKits": "No kits for this need yet.",
+      "simBankPending": "USIM and eSIM partners are coming soon."
+    },
+    "bundle": {
+      "inStock": "Ready to order",
+      "soldOut": "Sold out",
+      "contents": "What's inside"
+    }
+  },
+  "sellerDash": {
+    "title": "Dashboard",
+    "range": "Last {days} days",
+    "loadFailed": "Could not load the dashboard.",
+    "retry": "Try again",
+    "openMoney": "Settlement",
+    "openQna": "Product questions",
+    "kpi": {
+      "gmv": "GMV",
+      "orders": "Orders",
+      "conversion": "Conversion",
+      "payoutPending": "Payouts pending",
+      "payoutSent": "Sent",
+      "adSpend": "Ad spend",
+      "adSpendSoon": "Available with the ad platform",
+      "questions": "Questions to answer"
+    },
+    "ship": {
+      "title": "To ship",
+      "empty": "No orders waiting to ship.",
+      "order": "Order",
+      "prepare": "Start preparing",
+      "carrier": "Carrier code",
+      "tracking": "Tracking number",
+      "ship": "Mark shipped",
+      "failed": "Could not update the order. Try again."
+    },
+    "stock": {
+      "title": "Low stock",
+      "none": "All variants are well stocked."
+    }
+  },
+  "telecom": {
+    "back": "Back",
+    "title": "USIM and eSIM",
+    "intro": "Compare partner plans for your visa and stay. The partner activates the line.",
+    "visa": "Visa type",
+    "arc": "Residence card (ARC)",
+    "arc.HOLDER": "I have an ARC",
+    "arc.APPLYING": "Applying",
+    "arc.NONE": "No ARC",
+    "stay": "Days in Korea (planned)",
+    "stayHint": "Enter a whole number of days, 0 to 3650.",
+    "compare": "Compare plans",
+    "retry": "Try again",
+    "loadFailed": "Could not load plans.",
+    "empty": "No plans match your answers yet.",
+    "partner": "Partner: {name}",
+    "validity": "{days} days",
+    "data.unlimited": "Unlimited data",
+    "data.gb": "{gb} GB",
+    "activation.INSTANT": "Activates instantly",
+    "activation.UNDER_HOUR": "Activates within an hour",
+    "activation.UNDER_DAY": "Activates within a day",
+    "activation.DAYS": "Activation takes days",
+    "notEligible": "Not eligible: {reasons}",
+    "reason.VISA_TYPE": "visa type not accepted",
+    "reason.STAY_TOO_SHORT": "stay too short",
+    "reason.ARC_REQUIRED": "ARC required",
+    "choose": "Choose this plan",
+    "disclaimer": "Partner-operated service. KOVIL does not sell or resell lines and does not guarantee activation. The partner's terms apply.",
+    "order": {
+      "title": "Confirm plan",
+      "loadFailed": "Could not load this plan.",
+      "place": "Send to partner",
+      "notice": "Your order is sent to the partner, who checks your documents and activates the line. KOVIL does not guarantee activation. The partner's terms apply.",
+      "status": {
+        "PENDING": "Order received. We are sending it to the partner.",
+        "HANDED_OFF": "Sent to the partner. Activation updates appear here.",
+        "ACTIVATED": "Your line is active.",
+        "FAILED": "The partner could not activate this line.",
+        "CANCELLED": "This order was cancelled."
+      }
+    }
   }
 }

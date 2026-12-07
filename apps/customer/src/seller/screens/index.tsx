@@ -9,6 +9,7 @@ export default function SellerDashboard() {
     <Screen>
       <Txt variant="title">{t("seller.dashboard")}</Txt>
       <GlassCard>
+        <Button label={t("sellerDash.title")} onPress={() => router.push("/(seller)/dashboard")} />
         <Button label={t("seller.products")} onPress={() => router.push("/(seller)/products")} />
         <Button label={t("seller.newProduct")} kind="glass" onPress={() => router.push("/(seller)/products/new")} />
         <Button label={t("order.sellerOrders")} kind="glass" onPress={() => router.push("/(seller)/orders")} />
