@@ -11929,13 +11929,20 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Revealed contact fields */
+            /** @description Revealed contact fields (audited as PII_REVEAL) */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": {
+                        email: string | null;
+                        phone: string | null;
+                    };
+                };
             };
+            403: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
         };
     };
     listNewcomerNeeds: {

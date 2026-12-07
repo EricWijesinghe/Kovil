@@ -30,7 +30,13 @@ async function hostState(page: Page) {
         return "unreadable"; // about:blank denies cookie access; the control only reads the pwned flag
       }
     })(),
-    storage: localStorage.getItem("stolen"),
+    storage: (() => {
+      try {
+        return localStorage.getItem("stolen");
+      } catch {
+        return null; // about:blank is an opaque origin: storage is unreachable, so nothing was written
+      }
+    })(),
     dataPwned: document.body.getAttribute("data-pwned"),
   }));
 }

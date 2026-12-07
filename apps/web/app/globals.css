@@ -908,3 +908,41 @@ html[dir="rtl"] .k-tile-arrow {
   display: inline-block;
   transform: scaleX(-1);
 }
+
+/* Site footer (legal links, seller-of-record block). Full-strength text on the strongest glass for AA. */
+.k-footer {
+  margin-top: 3rem;
+  padding: 1.5rem;
+  color: var(--k-color-text);
+  background: var(--k-color-glassStrong);
+  border-radius: var(--k-radius-lg);
+}
+
+.k-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.k-footer .k-nav-link {
+  color: var(--k-color-text);
+}
+
+.k-business {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
+}
+
+.k-business dd {
+  margin: 0;
+}
+
+.k-footer-notice {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--k-color-text);
+}

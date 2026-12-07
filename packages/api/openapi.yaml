@@ -5297,7 +5297,19 @@ paths:
                   minLength: 1
       responses:
         '200':
-          description: Revealed contact fields
+          description: Revealed contact fields (audited as PII_REVEAL)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [email, phone]
+                properties:
+                  email: {type: [string, 'null']}
+                  phone: {type: [string, 'null']}
+        '412':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
   /v1/newcomer/needs:
     get:
       summary: List newcomer needs (hub entry points)
