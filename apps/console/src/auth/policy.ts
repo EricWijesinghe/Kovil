@@ -58,6 +58,7 @@ export const SCREEN_MIN_ROLE = {
   fraud: "STAFF",
   opsBrief: "ADMIN",
   trust: "STAFF",
+  takedowns: "STAFF",
   media: "STAFF",
   userLookup: "STAFF",
 } as const satisfies Record<string, Role>;

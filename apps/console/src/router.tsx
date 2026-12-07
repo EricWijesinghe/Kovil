@@ -33,6 +33,7 @@ import { CouponAdminScreen } from "./promo/CouponAdminScreen";
 import { FraudReviewScreen } from "./screens/FraudReview";
 import { OpsBriefScreen } from "./screens/OpsBrief";
 import { TrustQueueScreen } from "./trust/TrustQueueScreen";
+import { TakedownQueueScreen } from "./trust/TakedownQueueScreen";
 import { MediaModerationScreen } from "./media/MediaModerationScreen";
 import { UserLookupScreen } from "./userLookup/UserLookupScreen";
 
@@ -82,6 +83,7 @@ const routeTree = rootRoute.addChildren([
   route("/fraud", FraudReviewScreen),
   route("/ops/brief", OpsBriefScreen),
   route("/trust", TrustQueueScreen),
+  route("/trust/takedowns", TakedownQueueScreen),
   route("/media/moderation", MediaModerationScreen),
   route("/user-lookup", UserLookupScreen),
   route("/settings", SettingsScreen),
