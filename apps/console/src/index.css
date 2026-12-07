@@ -2,18 +2,18 @@
 
 /* Kovil Glass tokens (packages/ui/tokens.json, ADR-030). Saffron only on dark surfaces. */
 @theme {
-  --color-ink: #07061a;
+  --color-ink: #1d1d1f;
   --color-night: #14103a;
   --color-saffron: #ffb547;
   --color-teal: #19d3c5;
   --color-rose: #ff6b8b;
-  --color-success: #3ddc97;
-  --color-danger: #ff5a6e;
+  --color-success: #0e7a4b;
+  --color-danger: #c0152f;
   /* ADR-030 rev.2 roles: trust = verification/payout, urgency = SLA breach/fraud flag. */
-  --color-trust-bg: #6ca8ff;
-  --color-trust-text: #8fbdff;
-  --color-urgency-bg: #ff7a59;
-  --color-urgency-text: #ff8a6e;
+  --color-trust-bg: #1f5fbf;
+  --color-trust-text: #1f5fbf;
+  --color-urgency-bg: #c23e1a;
+  --color-urgency-text: #b8381c;
   --font-sans: system-ui, -apple-system, "Segoe UI", "Noto Sans KR", "Noto Sans Arabic", sans-serif;
 }
 

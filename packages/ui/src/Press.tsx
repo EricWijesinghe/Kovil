@@ -3,14 +3,15 @@ import { Pressable, StyleSheet, type PressableProps, type StyleProp, type ViewSt
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { tap, type HapticKind } from "./haptics";
 import { DURATION, highlightOpacity, pressScale, SPRING_PRESETS, transitionFor } from "./motion";
+import { color } from "./tokens";
 
 export { tap } from "./haptics";
 
 const APressable = Animated.createAnimatedComponent(Pressable);
 
 /**
- * Pressable that sinks under the finger on the snappy spring, shows a pressed highlight, and fires a haptic
- * tick. Reduced motion: no scale, highlight fades only. `highlight={false}` for text-only links.
+ * Pressable that sinks to 0.97 on the snappy spring, shows an ink highlight (darkens white surfaces), and fires
+ * a haptic tick. Reduced motion: no scale, highlight fades only. `highlight={false}` for text-only links.
  */
 export function Press({ children, style, onPress, haptic = "light", highlight = true, ...rest }: Omit<PressableProps, "style" | "children"> & {
   children: ReactNode; style?: StyleProp<ViewStyle>; haptic?: HapticKind | false; highlight?: boolean;
@@ -36,7 +37,7 @@ export function Press({ children, style, onPress, haptic = "light", highlight = 
       style={[a, style]}
     >
       {children}
-      {highlight ? <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius, backgroundColor: "#FFFFFF" }, hl]} /> : null}
+      {highlight ? <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius, backgroundColor: color.ink }, hl]} /> : null}
     </APressable>
   );
 }

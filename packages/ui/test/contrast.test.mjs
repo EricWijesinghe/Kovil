@@ -1,5 +1,5 @@
-// WCAG 2.2 AA gate for colour roles (ADR-030 rev.2). Every declared text/background pair must clear its minimum.
-// Translucent backgrounds are composited over the ink base (worst-case backdrop, NFR-A11Y-002).
+// WCAG 2.2 AA gate for colour roles (ADR-030 rev.3, light-first). Every declared text/background pair must clear its minimum.
+// Translucent backgrounds are composited over the white base (worst-case backdrop, NFR-A11Y-002).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -13,7 +13,7 @@ const byPath = new Map(allTokens.map((t) => [t.path.join("."), t.value]));
 
 const AA_TEXT = 4.5;
 const AA_UI = 3;
-const BASE = "color.ink";
+const BASE = "color.light.bg";
 
 /** Parses #rrggbb or rgba(r,g,b,a) into [r,g,b,a] with 0..255 channels and 0..1 alpha. */
 export function parseColor(value) {
@@ -43,31 +43,32 @@ export function contrast(fgRgb, bgRgb) {
 // Each pair: foreground token, background token, minimum ratio.
 const TEXT = (fg, bgs) => bgs.map((bg) => ({ fg, bg, min: AA_TEXT }));
 const UI = (fg, bgs) => bgs.map((bg) => ({ fg, bg, min: AA_UI }));
-const DARK_SURFACES = ["color.ink", "color.night", "color.solidGlass", "color.surface.calm.bg"];
+// Light-first (ADR-030 rev.3): text sits on white, grouped grey, the calm surface, solid glass and frosted glass.
+const SURFACES = ["color.light.bg", "color.light.paper", "color.surface.calm.bg", "color.solidGlass"];
+const GLASS = ["color.glass", "color.glassStrong"];
 
 export const PAIRS = [
-  // Dark theme text on every dark surface (solid worst case is solidGlass, the lightest dark fill).
-  ...TEXT("color.text", DARK_SURFACES),
-  ...TEXT("color.textDim", DARK_SURFACES),
-  ...TEXT("color.textFaint", ["color.ink", "color.solidGlass"]),
-  // Filled roles: label sits on the fill.
+  ...TEXT("color.text", [...SURFACES, ...GLASS]),
+  ...TEXT("color.textDim", [...SURFACES, ...GLASS]),
+  ...TEXT("color.textFaint", SURFACES),
+  // Filled roles: the label sits on the fill.
   { fg: "color.action.onBg", bg: "color.action.bg", min: AA_TEXT },
   { fg: "color.urgency.onBg", bg: "color.urgency.bg", min: AA_TEXT },
   { fg: "color.savings.onBg", bg: "color.savings.bg", min: AA_TEXT },
   { fg: "color.trust.onBg", bg: "color.trust.bg", min: AA_TEXT },
   { fg: "color.brand.onBg", bg: "color.brand.bg", min: AA_TEXT },
   { fg: "color.warning.onBg", bg: "color.warning.bg", min: AA_TEXT },
-  { fg: "color.ink", bg: "color.danger", min: AA_TEXT },
-  // Coloured text on dark surfaces.
-  ...TEXT("color.action.text", ["color.ink", "color.solidGlass"]),
-  ...TEXT("color.urgency.text", ["color.ink", "color.solidGlass"]),
-  ...TEXT("color.savings.text", ["color.ink", "color.solidGlass"]),
-  ...TEXT("color.trust.text", ["color.ink", "color.solidGlass"]),
-  ...TEXT("color.brand.text", ["color.ink", "color.solidGlass"]),
-  ...TEXT("color.warning.text", ["color.ink", "color.solidGlass"]),
-  ...TEXT("color.success", ["color.ink", "color.solidGlass"]),
-  ...TEXT("color.danger", ["color.ink", "color.solidGlass"]),
-  // Light theme.
+  { fg: "color.onDanger", bg: "color.danger", min: AA_TEXT },
+  // Coloured text on light surfaces.
+  ...TEXT("color.action.text", SURFACES),
+  ...TEXT("color.urgency.text", SURFACES),
+  ...TEXT("color.savings.text", SURFACES),
+  ...TEXT("color.trust.text", SURFACES),
+  ...TEXT("color.brand.text", SURFACES),
+  ...TEXT("color.warning.text", SURFACES),
+  ...TEXT("color.success", SURFACES),
+  ...TEXT("color.danger", SURFACES),
+  // Light aliases stay gated for apps that still read color.light.*.
   ...TEXT("color.light.text", ["color.light.bg", "color.light.paper", "color.light.calmSurface"]),
   ...TEXT("color.light.textDim", ["color.light.bg", "color.light.paper", "color.light.calmSurface"]),
   { fg: "color.light.action.onBg", bg: "color.light.action.bg", min: AA_TEXT },
@@ -82,17 +83,18 @@ export const PAIRS = [
   ...TEXT("color.light.brand.text", ["color.light.bg", "color.light.paper"]),
   ...TEXT("color.light.danger.text", ["color.light.bg", "color.light.paper"]),
   ...TEXT("color.light.warning.text", ["color.light.bg", "color.light.paper"]),
-  // Non-text: focus ring colour on the calm surface needs 3:1.
+  // Non-text: brand focus on the calm surface needs 3:1. Glass hairlines are decorative (not gated).
   ...UI("color.brand.text", ["color.surface.calm.bg"]),
 ];
 
-/** Contrast of fg over bg, compositing a translucent fg over the solid bg it sits on. */
+/** Contrast of fg over bg, compositing a translucent fg or bg over the white base it sits on. */
 function pairRatio({ fg, bg }) {
   const bgValue = byPath.get(bg);
   const fgValue = byPath.get(fg);
   if (bgValue === undefined) throw new Error(`pair references missing token ${bg}`);
   if (fgValue === undefined) throw new Error(`pair references missing token ${fg}`);
-  const bgRgb = over(parseColor(bgValue), parseColor(byPath.get(BASE)).slice(0, 3));
+  const baseRgb = parseColor(byPath.get(BASE)).slice(0, 3);
+  const bgRgb = over(parseColor(bgValue), baseRgb);
   return contrast(over(parseColor(fgValue), bgRgb), bgRgb);
 }
 

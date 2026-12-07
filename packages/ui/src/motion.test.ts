@@ -1,14 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { DURATION, HIGHLIGHT_OPACITY, SPRING, SPRING_PRESETS, highlightOpacity, transitionFor } from "./motion";
+import {
+  DISMISS_FRACTION, DURATION, HIGHLIGHT_OPACITY, LARGE_TITLE_DISTANCE, PRESS_SCALE, SPRING, SPRING_PRESETS,
+  highlightOpacity, largeTitleProgress, largeTitleSize, shouldDismissSheet, sheetDragOffset, staggerDelay, transitionFor,
+} from "./motion";
 
 describe("spring presets", () => {
   it("keeps the legacy SPRING export equal to the smooth preset", () => {
     expect(SPRING).toEqual(SPRING_PRESETS.smooth);
   });
 
-  it("orders damping so bouncy is the least damped", () => {
+  it("orders damping so bouncy is the least damped and snappy the most", () => {
     expect(SPRING_PRESETS.bouncy.damping).toBeLessThan(SPRING_PRESETS.smooth.damping);
     expect(SPRING_PRESETS.smooth.damping).toBeLessThan(SPRING_PRESETS.snappy.damping);
+  });
+
+  it("keeps non-bouncy presets near critical damping (ratio 0.8-0.95)", () => {
+    for (const p of [SPRING_PRESETS.snappy, SPRING_PRESETS.smooth, SPRING_PRESETS.gentle]) {
+      const ratio = p.damping / (2 * Math.sqrt(p.stiffness * p.mass));
+      expect(ratio).toBeGreaterThanOrEqual(0.8);
+      expect(ratio).toBeLessThanOrEqual(0.95);
+    }
   });
 });
 
@@ -18,15 +29,66 @@ describe("transitionFor", () => {
   });
 
   it("collapses every preset to a fast fade under reduced motion", () => {
-    for (const preset of ["snappy", "smooth", "bouncy"] as const) {
+    for (const preset of ["snappy", "smooth", "gentle", "bouncy"] as const) {
       expect(transitionFor(preset, true)).toEqual({ kind: "fade", ms: DURATION.fast });
     }
   });
 });
 
-describe("highlightOpacity", () => {
-  it("shows the highlight only while pressed", () => {
+describe("press feedback", () => {
+  it("shows the ink highlight only while pressed", () => {
     expect(highlightOpacity(true)).toBe(HIGHLIGHT_OPACITY);
     expect(highlightOpacity(false)).toBe(0);
+  });
+
+  it("sinks to 0.97", () => {
+    expect(PRESS_SCALE).toBe(0.97);
+  });
+});
+
+describe("staggerDelay", () => {
+  it("steps by 40 ms and caps so long lists do not wait", () => {
+    expect(staggerDelay(0, false)).toBe(0);
+    expect(staggerDelay(3, false)).toBe(120);
+    expect(staggerDelay(50, false)).toBe(staggerDelay(8, false));
+  });
+
+  it("enters everything at once under reduced motion", () => {
+    expect(staggerDelay(5, true)).toBe(0);
+  });
+
+  it("rejects negative or fractional indices", () => {
+    expect(() => staggerDelay(-1, false)).toThrow(RangeError);
+    expect(() => staggerDelay(1.5, false)).toThrow(RangeError);
+  });
+});
+
+describe("large title collapse", () => {
+  it("maps scroll offset to 0..1 progress", () => {
+    expect(largeTitleProgress(0)).toBe(0);
+    expect(largeTitleProgress(LARGE_TITLE_DISTANCE / 2)).toBe(0.5);
+    expect(largeTitleProgress(999)).toBe(1);
+    expect(largeTitleProgress(-20)).toBe(0);
+  });
+
+  it("interpolates the title size from 34 to 17", () => {
+    expect(largeTitleSize(0)).toBe(34);
+    expect(largeTitleSize(1)).toBe(17);
+    expect(largeTitleSize(0.5)).toBe(25.5);
+  });
+});
+
+describe("sheet drag-to-dismiss", () => {
+  it("never moves the sheet upward", () => {
+    expect(sheetDragOffset(-30)).toBe(0);
+    expect(sheetDragOffset(30)).toBe(30);
+  });
+
+  it("dismisses past 35 % of the height or on a fast flick, otherwise springs back", () => {
+    const h = 400;
+    expect(shouldDismissSheet(h * DISMISS_FRACTION + 1, 0, h)).toBe(true);
+    expect(shouldDismissSheet(40, 0.9, h)).toBe(true);
+    expect(shouldDismissSheet(40, 0.1, h)).toBe(false);
+    expect(shouldDismissSheet(400, 0, 0)).toBe(false);
   });
 });

@@ -1,11 +1,16 @@
 export * from "./tokens";
 export * from "./format";
-export { SPRING, SPRING_PRESETS, DURATION, HIGHLIGHT_OPACITY, motionDuration, pressScale, transitionFor, highlightOpacity, type SpringPreset, type Transition } from "./motion";
+export {
+  SPRING, SPRING_PRESETS, DURATION, HIGHLIGHT_OPACITY, PRESS_SCALE, STAGGER_MS, LARGE_TITLE_DISTANCE, motionDuration, pressScale, transitionFor, highlightOpacity,
+  staggerDelay, largeTitleProgress, largeTitleSize, sheetDragOffset, shouldDismissSheet, type SpringPreset, type Transition,
+} from "./motion";
 export { tap, useHaptics, type HapticKind } from "./haptics";
-export { sheetEntering, sheetExiting, cardToDetail } from "./transitions";
+export { sheetEntering, sheetExiting, cardToDetail, listEntering, tabCrossFade } from "./transitions";
 export { glassFill, solidFill, materialFor, type GlassMaterial } from "./glassMaterial";
 export { useReduceTransparency } from "./a11y";
 export { Aurora } from "./Aurora";
+export { Skeleton } from "./Skeleton";
+export { useLargeTitleStyle } from "./LargeTitle";
 export { Glass, type GlassProps } from "./Glass";
 export { GlassCard } from "./GlassCard";
 export { GlassSheet } from "./GlassSheet";

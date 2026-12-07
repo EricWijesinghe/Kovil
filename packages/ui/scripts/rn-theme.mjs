@@ -55,6 +55,7 @@ export function themeFrom(dictionary) {
     space: t.space,
     font: t.font,
     blur: t.blur,
+    elevation: t.elevation,
   };
 }
 

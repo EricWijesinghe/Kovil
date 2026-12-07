@@ -1,13 +1,14 @@
 /** Glass material weights. thin = lightest veil, thick = most opaque, closest to a solid card. */
 export type GlassMaterial = "thin" | "regular" | "thick";
 
-/** Solid fallback for Reduce Transparency when no tint is given (matches the legacy Glass fallback). */
-export const SOLID_GLASS = "#221B52";
+/** Solid fallback for Reduce Transparency when no tint is given: opaque white. */
+export const SOLID_GLASS = "#FFFFFF";
 
+/** White frost over light surfaces: 70-86 % white (ADR-030 rev.3). */
 const FILL: Record<GlassMaterial, string> = {
-  thin: "rgba(255,255,255,0.06)",
-  regular: "rgba(255,255,255,0.10)",
-  thick: "rgba(255,255,255,0.18)",
+  thin: "rgba(255,255,255,0.7)",
+  regular: "rgba(255,255,255,0.78)",
+  thick: "rgba(255,255,255,0.86)",
 };
 
 /** Blur strength multiplier on web / Android backdrop blur. */

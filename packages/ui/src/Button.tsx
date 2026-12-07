@@ -11,8 +11,8 @@ export function Button({ label, onPress, kind = "primary", icon, busy, disabled,
   busy?: boolean; disabled?: boolean; style?: StyleProp<ViewStyle>;
 }) {
   const off = disabled || busy;
-  // Filled CTAs (action, danger) carry ink labels: AA on saffron and on the danger fill.
-  const onFill = kind === "glass" ? color.text : color.action.onBg;
+  // Saffron CTA: ink label. Danger fill: white label. Both clear AA (contrast.test.mjs).
+  const onFill = kind === "danger" ? color.onDanger : kind === "glass" ? color.text : color.action.onBg;
   const content = (
     <View style={styles.row}>
       {busy ? <ActivityIndicator color={onFill} /> : icon ? (

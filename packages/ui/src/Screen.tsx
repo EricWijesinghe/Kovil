@@ -7,7 +7,7 @@ import { color, space } from "./tokens";
 /** Height of the floating tab bar plus its gap: the scroll content inset under the tab bar. */
 export const CHROME_CLEARANCE = 120;
 
-/** Aurora background + safe area. scroll=false for screens that bring their own list. */
+/** White background + safe area. scroll=false for screens that bring their own list. */
 /** maxWidth keeps desktop web readable: content centres instead of stretching edge to edge. */
 /** calm: solid low-saturation surface, no aurora (checkout and payment, ADR-030 rev.2). */
 /** bottomInset: px kept clear under a floating bar (tab bar, sticky buy bar), above the safe area. */
@@ -16,7 +16,7 @@ export function Screen({ children, scroll = true, style, edges = ["top"], maxWid
 }) {
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.root, calm && { backgroundColor: color.surface.calm.bg }]}>
+    <View style={[styles.root, { backgroundColor: calm ? color.surface.calm.bg : color.light.bg }]}>
       {calm ? null : <Aurora />}
       <SafeAreaView edges={edges} style={styles.root}>
         {scroll ? (

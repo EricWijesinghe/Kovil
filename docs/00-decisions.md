@@ -249,6 +249,17 @@ Rules:
 - Checkout uses `Screen calm` (no aurora); one primary CTA; trust icon on the payment title.
 - Shortcut: light-theme tokens are tested but no app renders light yet (apps are dark-only); web and console not migrated. Upgrade when light theme ships.
 
+**Rev.3 (2026-12-08): light-first, Apple-level finish. Supersedes the dark-default base and the dark-only shortcut in rev.1 and rev.2.** Owner direction: the UI is white. Benchmark: apple.com, Apple Store app, iOS 26 light.
+
+- Base: white `#FFFFFF` page, grouped `#F5F5F7` surfaces; text ink `#1D1D1F`, secondary `#515157`, tertiary `#6E6E73`. Tertiary moved from the brief's `#86868B` because it is 3.6:1 on white and fails AA 4.5:1 for text; the gate wins.
+- Glass: frosted white at 70 / 78 / 86 % by material, 1 px hairline (`rgba(60,60,67,0.16)`), soft card shadow (`elevation.card`), light backdrop blur. Reduce Transparency falls back to opaque white.
+- Roles re-tuned for white, all AA-gated: action = saffron fill with ink label, text links `#9A5200`; urgency fill `#C23E1A` with white label (`#D9481F` fails 4.5:1 with white), text `#B8381C`; savings fill and text `#0E7A4B`; trust `#1F5FBF`; brand `#5B3FD6` (identity, selection, focus only); danger fill `#C0152F` with white label; warning fill `#FFD166` with ink label.
+- Saffron is a fill only, never text. Brand indigo is the focus rim (3:1).
+- Motion: Apple-style springs. snappy (response ~0.35 s, ζ 0.9), smooth (~0.45 s, ζ 0.85), gentle (~0.5 s, ζ 0.9), bouncy (celebration only). Press sinks to 0.97 with an ink highlight. Sheets drag to dismiss past 35 % of height or on a flick. Lists stagger 40 ms per item, capped at 8. Tab switches cross-fade. Large titles collapse from 34 to 17 px over 44 px of scroll. Skeletons shimmer. Card to detail uses shared-element zoom (`cardToDetail`).
+- Reduced motion: every spring, slide and stagger collapses to a fade or an instant change. Press keeps colour feedback only.
+- Compatibility: exported names are unchanged (`color.*`, `SPRING`, `SPRING_PRESETS`, `Glass`, `GlassSheet`, `Press`, `Aurora` and so on). `color.night` stays dark because the console reduced-transparency panel still reads it.
+- Dark mode is optional later. No dark token set ships in rev.3.
+- Shortcut: console `apps/console/src/index.css` is synced to the new values only because `check:tokens` gates the names it shares. Its dark body and trust/urgency text need a light console migration to reach AA on the dark body. Upgrade when the console moves to light.
 
 ### ADR-031 · Payments
 Sequence (order `CREATED` → `PAID`):
