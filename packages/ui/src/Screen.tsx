@@ -4,11 +4,15 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { Aurora } from "./Aurora";
 import { color, space } from "./tokens";
 
+/** Height of the floating tab bar plus its gap: the scroll content inset under the tab bar. */
+export const CHROME_CLEARANCE = 120;
+
 /** Aurora background + safe area. scroll=false for screens that bring their own list. */
 /** maxWidth keeps desktop web readable: content centres instead of stretching edge to edge. */
 /** calm: solid low-saturation surface, no aurora (checkout and payment, ADR-030 rev.2). */
-export function Screen({ children, scroll = true, style, edges = ["top"], maxWidth = 1100, calm = false }: {
-  children: ReactNode; scroll?: boolean; style?: StyleProp<ViewStyle>; edges?: ("top" | "bottom")[]; maxWidth?: number; calm?: boolean;
+/** bottomInset: px kept clear under a floating bar (tab bar, sticky buy bar), above the safe area. */
+export function Screen({ children, scroll = true, style, edges = ["top"], maxWidth = 1100, calm = false, bottomInset = CHROME_CLEARANCE }: {
+  children: ReactNode; scroll?: boolean; style?: StyleProp<ViewStyle>; edges?: ("top" | "bottom")[]; maxWidth?: number; calm?: boolean; bottomInset?: number;
 }) {
   const insets = useSafeAreaInsets();
   return (
@@ -16,7 +20,7 @@ export function Screen({ children, scroll = true, style, edges = ["top"], maxWid
       {calm ? null : <Aurora />}
       <SafeAreaView edges={edges} style={styles.root}>
         {scroll ? (
-          <ScrollView contentContainerStyle={[styles.pad, { width: "100%", maxWidth, alignSelf: "center", paddingBottom: 120 + insets.bottom }, style]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          <ScrollView contentContainerStyle={[styles.pad, { width: "100%", maxWidth, alignSelf: "center", paddingBottom: bottomInset + insets.bottom }, style]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
             {children}
           </ScrollView>
         ) : (
