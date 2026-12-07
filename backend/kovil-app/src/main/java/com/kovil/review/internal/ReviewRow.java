@@ -3,6 +3,7 @@ package com.kovil.review.internal;
 import com.kovil.review.api.ReviewDtos.FitFeedback;
 import com.kovil.review.api.ReviewDtos.ReviewStatus;
 import com.kovil.review.api.ReviewDtos.ReviewView;
+import com.kovil.shared.crypto.BodyMetricCipher;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -32,12 +33,12 @@ record ReviewRow(
 
   static final String COLUMNS =
       "r.id, r.public_id, p.public_id AS product_public_id, r.product_id, r.user_id, r.rating,"
-          + " r.fit, r.height_cm, r.weight_kg, r.title, r.body, r.status, r.helpful_count,"
+          + " r.fit, r.height_enc, r.weight_enc, r.title, r.body, r.status, r.helpful_count,"
           + " r.seller_reply, r.seller_reply_at, r.created_at, r.updated_at";
 
   static final String FROM = " FROM review r JOIN products p ON p.id = r.product_id";
 
-  static ReviewRow map(ResultSet rs, int rowNum) throws SQLException {
+  static ReviewRow map(ResultSet rs, int rowNum, BodyMetricCipher metrics) throws SQLException {
     String fit = rs.getString("fit");
     return new ReviewRow(
         rs.getLong("id"),
@@ -47,8 +48,8 @@ record ReviewRow(
         rs.getLong("user_id"),
         rs.getInt("rating"),
         fit == null ? null : FitFeedback.valueOf(fit),
-        rs.getObject("height_cm", Integer.class),
-        rs.getObject("weight_kg", Integer.class),
+        metrics.open(rs.getBytes("height_enc")),
+        metrics.open(rs.getBytes("weight_enc")),
         rs.getString("title"),
         rs.getString("body"),
         ReviewStatus.valueOf(rs.getString("status")),

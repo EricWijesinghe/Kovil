@@ -398,3 +398,23 @@ Scope: review and fixes only. Nothing committed or pushed. P1-owned paths not to
 - Jacoco gate: `com.kovil.shared.events` 0.74 vs 0.80.
 - Console and customer TS unverified (no `npm install`). Redocly lint not run.
 - Seller category codes not mapped to catalog ids.
+
+## Wave 11 (media, trust & safety, PIPA, carrier tracking, hardening, ops drills, email)
+
+**Merged this wave**
+- media: `com.kovil.media`, presigned PUT bound to type and exact length, server-side magic-byte sniff and WebP re-encode, V62. `POST /v1/media/uploads`, `POST /v1/media/uploads/{id}/complete`, `GET /v1/media/{id}`. Public API `MediaApi.requireReadyOwned`, `publicViews`.
+- trust-safety: `com.kovil.trust`, reports, takedowns, counter-notices, sanctions and appeals, V63. `TrustStatus` API for consumers.
+- pipa: `com.kovil.privacy`, consents, acceptances, deletion, signed export download, retention rules, V64. Public: `GET /v1/me/privacy/documents/current`, `GET /v1/me/privacy/exports/{id}/download` (HMAC link).
+- carrier: Delivery Tracker gateway behind `kovil.carrier.tracking.provider`, polling only, KDEXP/DAESIN/ILYANG codes, V65.
+- sec-harden: step-up single-use grants, OTP device id signed and echoed as `X-Device-Id`, metric cipher, V66. Closes #171, #172.
+- ops-drills: restore-drill and load-test workflows, ecs-deploy action verifies cosign and CycloneDX attestation.
+- email: SES events, one-click unsubscribe, template preview, suppression, V67. `POST /v1/notify/unsubscribe`, `POST /v1/notify/ses/events` in `PUBLIC_POST_ROUTES`.
+- OpenAPI fragments folded into `packages/api/openapi.yaml` (Redocly lint valid). `docs/openapi-pending/` removed. `check-i18n` passes.
+- `ArchitectureTest.MODULES` gains media, trust, privacy.
+
+**Not done / open**
+- Docker ITs not run (MediaFlowIT, TrustStatusIT, pipa Testcontainers IT, StepUpGrantRepositoryIT, EmailSuppressionRepositoryIntegrationTest, AiBudgetReservationIT). Repository `*Test` classes that need Testcontainers also fail locally with no Docker.
+- Carrier: Delivery Tracker endpoint, field names and carrier ids unverified against vendor docs.
+- Email: SNS signature not verified (URL token gate only). OTP locale not wired.
+- pipa i18n pending locales (`packages/i18n/locales/pending/pipa.*.json`) not written.
+- Security review was targeted (presign, sniff/re-encode, export signature, step-up replay, SES token). Not exhaustive.

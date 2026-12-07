@@ -38,6 +38,9 @@ class ArchitectureTest {
           "shipping",
           "cart",
           "inventory",
+          "media",
+          "trust",
+          "privacy",
           "loyalty",
           "priceprotect",
           "analytics",
@@ -47,7 +50,8 @@ class ArchitectureTest {
           "fit",
           "timedeal",
           "likes",
-          "support");
+          "support",
+          "trust");
   private static final JavaClasses CLASSES = new ClassFileImporter().importPackages("com.kovil");
 
   @Test

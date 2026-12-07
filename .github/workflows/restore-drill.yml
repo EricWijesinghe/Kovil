@@ -1,0 +1,117 @@
+name: restore-drill
+
+# Quarterly per NFR-AVL-004 (monthly cron here, so the quarterly cadence is met even if a run is skipped).
+# Restores a PITR copy of the prod RDS to a temp instance, runs Flyway validate and row-count/ledger sanity, then destroys it.
+# Skipped unless the drill vars are set. Needs a runner with VPC reach to the temp instance (set DRILL_RUNNER var to a self-hosted label).
+# Method and pass criteria: docs/06-operations.md 25.3.
+
+on:
+  schedule:
+    - cron: "0 3 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: restore-drill
+  cancel-in-progress: false
+
+jobs:
+  drill:
+    if: vars.AWS_DRILL_ROLE_ARN != '' && vars.DRILL_SOURCE_DB_ID != ''
+    runs-on: ${{ vars.DRILL_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 300
+    environment: infrastructure
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION || 'ap-northeast-2' }}
+      SOURCE_DB: ${{ vars.DRILL_SOURCE_DB_ID }}
+      TARGET_DB: kovil-drill-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ vars.AWS_DRILL_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      # Random PITR point within the last 30 days (PITR window 35 d), never in-place.
+      - name: Restore to temp instance (PITR, new instance)
+        env:
+          SUBNET_GROUP: ${{ vars.DRILL_SUBNET_GROUP }}
+          SECURITY_GROUP: ${{ vars.DRILL_SECURITY_GROUP_ID }}
+        run: |
+          set -euo pipefail
+          offset=$(( (RANDOM * 32768 + RANDOM) % 2592000 + 3600 ))
+          restore_time=$(date -u -d "@$(( $(date +%s) - offset ))" +%Y-%m-%dT%H:%M:%SZ)
+          echo "RESTORE_TIME=$restore_time" >> "$GITHUB_ENV"
+          echo "DRILL_START=$(date +%s)" >> "$GITHUB_ENV"
+          aws rds restore-db-instance-to-point-in-time \
+            --source-db-instance-identifier "$SOURCE_DB" \
+            --target-db-instance-identifier "$TARGET_DB" \
+            --restore-time "$restore_time" \
+            --db-instance-class db.t4g.medium \
+            --db-subnet-group-name "$SUBNET_GROUP" \
+            --vpc-security-group-ids "$SECURITY_GROUP" \
+            --no-publicly-accessible --no-multi-az --tags Key=purpose,Value=dr-drill >/dev/null
+          aws rds wait db-instance-available --db-instance-identifier "$TARGET_DB"
+          endpoint=$(aws rds describe-db-instances --db-instance-identifier "$TARGET_DB" \
+            --query 'DBInstances[0].Endpoint.Address' --output text)
+          echo "PGHOST=$endpoint" >> "$GITHUB_ENV"
+          echo "RESTORE_DONE=$(date +%s)" >> "$GITHUB_ENV"
+      # Flyway validate against the restored schema, using the repo's migration files (read-only).
+      - name: Flyway validate
+        env:
+          PGPASSWORD: ${{ secrets.DRILL_DB_PASSWORD }}
+          DRILL_DB_USER: ${{ vars.DRILL_DB_USER || 'kovil' }}
+          DRILL_DB_NAME: ${{ vars.DRILL_DB_NAME || 'kovil' }}
+        run: |
+          set -euo pipefail
+          docker run --rm -e FLYWAY_PASSWORD="$PGPASSWORD" \
+            -v "$PWD/backend/kovil-app/src/main/resources/db/migration:/flyway/sql:ro" \
+            flyway/flyway:11-alpine validate \
+            -url="jdbc:postgresql://$PGHOST:5432/$DRILL_DB_NAME" -user="$DRILL_DB_USER" -connectRetries=3
+      # Row-count and ledger sanity on order, ledger_entry, payment. Every journal must balance to zero (append-only ledger).
+      - name: Row-count and ledger sanity
+        env:
+          PGPASSWORD: ${{ secrets.DRILL_DB_PASSWORD }}
+          DRILL_DB_USER: ${{ vars.DRILL_DB_USER || 'kovil' }}
+          DRILL_DB_NAME: ${{ vars.DRILL_DB_NAME || 'kovil' }}
+        run: |
+          set -euo pipefail
+          psql -h "$PGHOST" -U "$DRILL_DB_USER" -d "$DRILL_DB_NAME" -v ON_ERROR_STOP=1 -At <<'SQL' | tee "$RUNNER_TEMP/drill.txt"
+          SELECT 'order', count(*), md5(coalesce(string_agg(id::text, ',' ORDER BY id), '')) FROM "order"
+          UNION ALL SELECT 'payment', count(*), md5(coalesce(string_agg(id::text, ',' ORDER BY id), '')) FROM payment
+          UNION ALL SELECT 'ledger_entry', count(*), md5(coalesce(string_agg(id::text, ',' ORDER BY id), '')) FROM ledger_entry;
+          SELECT 'unbalanced_journals', count(*), '' FROM (
+            SELECT journal_id FROM ledger_entry GROUP BY journal_id HAVING sum(amount_krw) <> 0) u;
+          SQL
+          unbalanced=$(awk -F'|' '$1=="unbalanced_journals"{print $2}' "$RUNNER_TEMP/drill.txt")
+          [ "$unbalanced" = "0" ] || { echo "::error::$unbalanced unbalanced ledger journals"; exit 1; }
+          for t in order payment ledger_entry; do
+            n=$(awk -F'|' -v t="$t" '$1==t{print $2}' "$RUNNER_TEMP/drill.txt")
+            [ "${n:-0}" -gt 0 ] || { echo "::error::$t has no rows after restore"; exit 1; }
+          done
+      - name: Record timings
+        if: always()
+        run: |
+          {
+            echo "### Restore drill (${{ job.status }})"
+            echo "- restore point: ${RESTORE_TIME:-n/a}"
+            echo "- restore duration s: $(( ${RESTORE_DONE:-0} - ${DRILL_START:-0} ))"
+            echo "- target (destroyed below): $TARGET_DB"
+            echo '```'
+            cat "$RUNNER_TEMP/drill.txt" 2>/dev/null || echo "no counts"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      # Always destroy the temp instance, even on failure. Final snapshot skipped: it is a drill copy.
+      - name: Destroy temp instance
+        if: always()
+        run: |
+          if aws rds describe-db-instances --db-instance-identifier "$TARGET_DB" >/dev/null 2>&1; then
+            aws rds delete-db-instance --db-instance-identifier "$TARGET_DB" \
+              --skip-final-snapshot --delete-automated-backups >/dev/null
+            aws rds wait db-instance-deleted --db-instance-identifier "$TARGET_DB"
+          fi

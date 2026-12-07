@@ -5,11 +5,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.kovil.review.api.ReviewDtos.FitFeedback;
 import com.kovil.review.api.ReviewDtos.ReviewRequest;
 import com.kovil.review.api.ReviewDtos.ReviewStatus;
+import com.kovil.shared.crypto.BodyMetricCipher;
+import com.kovil.shared.crypto.FieldCipher;
 import com.kovil.testing.PostgresIntegrationTest;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import javax.crypto.spec.SecretKeySpec;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -23,6 +27,7 @@ class ReviewRepositoryTest extends PostgresIntegrationTest {
   private static ReviewRepository reviews;
   private static ReviewStatsRepository stats;
   private static ReviewEngagementRepository engagement;
+  private static BodyMetricCipher metrics;
 
   @BeforeAll
   static void migrateAndWire() {
@@ -35,7 +40,8 @@ class ReviewRepositoryTest extends PostgresIntegrationTest {
         JdbcClient.create(
             new DriverManagerDataSource(
                 POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword()));
-    reviews = new ReviewRepository(jdbc);
+    metrics = new BodyMetricCipher(new FieldCipher(() -> new SecretKeySpec(new byte[32], "AES")));
+    reviews = new ReviewRepository(jdbc, metrics);
     stats = new ReviewStatsRepository(jdbc);
     engagement = new ReviewEngagementRepository(jdbc);
   }
@@ -59,6 +65,60 @@ class ReviewRepositoryTest extends PostgresIntegrationTest {
 
     reviews.delete(id);
     assertThat(stats.find(product).count()).isZero();
+  }
+
+  @Test
+  void bodyMetricsAreSealedAtRestAndReadBackDecrypted() {
+    long product = newProduct();
+    long user = newUser();
+    UUID order = UUID.randomUUID();
+    ensureOrder(order, user);
+    long id =
+        reviews
+            .insert(
+                UUID.randomUUID(),
+                product,
+                user,
+                order,
+                new ReviewRequest(5, FitFeedback.SMALL, 172, 66, true, "t", "b", List.of()))
+            .orElseThrow();
+
+    ReviewRow row = reviews.findById(id).orElseThrow();
+    Map<String, Object> raw =
+        jdbc.sql("SELECT height_cm, weight_kg, height_band, weight_band FROM review WHERE id = :id")
+            .param("id", id)
+            .query()
+            .singleRow();
+    assertThat(row.heightCm()).isEqualTo(172);
+    assertThat(row.weightKg()).isEqualTo(66);
+    assertThat(raw.get("height_cm")).isNull();
+    assertThat(raw.get("weight_kg")).isNull();
+    assertThat((Integer) raw.get("height_band")).isEqualTo(34);
+    assertThat((Integer) raw.get("weight_band")).isEqualTo(13);
+  }
+
+  @Test
+  void legacyPlaintextMetricsAreSealedByBackfill() {
+    long product = newProduct();
+    long user = newUser();
+    long id = insert(product, user, UUID.randomUUID(), 3).orElseThrow();
+    jdbc.sql(
+            "UPDATE review SET body_opt_in = TRUE, height_cm = 180, weight_kg = 75,"
+                + " height_enc = NULL, weight_enc = NULL WHERE id = :id")
+        .param("id", id)
+        .update();
+
+    assertThat(new ReviewMetricBackfill(jdbc, metrics).sealBatch()).isPositive();
+
+    Map<String, Object> raw =
+        jdbc.sql("SELECT height_cm, weight_kg, height_enc FROM review WHERE id = :id")
+            .param("id", id)
+            .query()
+            .singleRow();
+    assertThat(raw.get("height_cm")).isNull();
+    assertThat(raw.get("weight_kg")).isNull();
+    assertThat(raw.get("height_enc")).isNotNull();
+    assertThat(reviews.findById(id).orElseThrow().heightCm()).isEqualTo(180);
   }
 
   @Test

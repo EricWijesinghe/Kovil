@@ -14,6 +14,11 @@ final class AuthRateLimits {
   static final RateRule OTP_SEND_IP = new RateRule("auth.otpSendIp", 20, Duration.ofHours(1));
   static final RateRule OTP_SEND_DEVICE =
       new RateRule("auth.otpSendDevice", 5, Duration.ofHours(1));
+
+  /** Stricter per-IP bucket for OTP sends from devices without a server-issued id. */
+  static final RateRule OTP_SEND_UNVERIFIED_DEVICE =
+      new RateRule("auth.otpSendUnverifiedDevice", 5, Duration.ofHours(1));
+
   static final RateRule REFRESH = new RateRule("auth.refresh", 30, Duration.ofMinutes(1));
   static final RateRule STAFF_CHALLENGE =
       new RateRule("auth.staffChallenge", 5, Duration.ofMinutes(1));
