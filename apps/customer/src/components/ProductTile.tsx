@@ -18,7 +18,7 @@ export function ProductTile({ p, width, onPress }: { p: ProductSummary; width: n
           ) : (
             <View style={[StyleSheet.absoluteFill, { backgroundColor: gradient.tiles[p.id.length % gradient.tiles.length]?.[0] ?? color.night }]} />
           )}
-          {pct > 0 ? <View style={styles.badge}><Badge label={t("shop.saveBadge", { pct })} /></View> : null}
+          {pct > 0 ? <View style={styles.badge}><Badge label={t("shop.saveBadge", { pct })} tone={color.savings.bg} /></View> : null}
         </View>
         <View style={styles.body}>
           <Txt variant="caption" faint numberOfLines={1}>{p.brand}</Txt>
