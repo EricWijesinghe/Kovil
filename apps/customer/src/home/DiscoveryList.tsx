@@ -1,6 +1,7 @@
 import { color, DURATION, Empty, Failed, space } from "@kovil/ui";
 import type { ReactElement } from "react";
 import { FlatList, RefreshControl, StyleSheet, useWindowDimensions } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeIn, useReducedMotion } from "react-native-reanimated";
 import type { ProductSummary } from "../api/types";
 import { ProductTile } from "../components/ProductTile";
@@ -23,6 +24,7 @@ interface Props {
 export function DiscoveryList({ header, feed, onOpen }: Props) {
   const { t } = useT();
   const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const cols = gridColumns(width);
   const tile = tileWidth(width, cols);
 
@@ -48,7 +50,7 @@ export function DiscoveryList({ header, feed, onOpen }: Props) {
       onEndReached={feed.loadMore}
       onEndReachedThreshold={0.5}
       refreshControl={<RefreshControl refreshing={feed.refreshing} onRefresh={feed.refresh} tintColor={color.saffron} />}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingBottom: BOTTOM_CLEARANCE + insets.bottom }]}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
     />

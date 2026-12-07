@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Aurora } from "./Aurora";
 import { space } from "./tokens";
 
@@ -9,12 +9,13 @@ import { space } from "./tokens";
 export function Screen({ children, scroll = true, style, edges = ["top"], maxWidth = 1100 }: {
   children: ReactNode; scroll?: boolean; style?: StyleProp<ViewStyle>; edges?: ("top" | "bottom")[]; maxWidth?: number;
 }) {
+  const insets = useSafeAreaInsets();
   return (
     <View style={styles.root}>
       <Aurora />
       <SafeAreaView edges={edges} style={styles.root}>
         {scroll ? (
-          <ScrollView contentContainerStyle={[styles.pad, { width: "100%", maxWidth, alignSelf: "center" }, style]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          <ScrollView contentContainerStyle={[styles.pad, { width: "100%", maxWidth, alignSelf: "center", paddingBottom: 120 + insets.bottom }, style]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
             {children}
           </ScrollView>
         ) : (

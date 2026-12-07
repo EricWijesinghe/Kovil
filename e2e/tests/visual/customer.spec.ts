@@ -70,6 +70,9 @@ for (const viewport of Object.keys(VIEWPORTS) as (keyof typeof VIEWPORTS)[]) {
           // Let the route transition (Stack fade) and reduced-motion settles finish before the capture.
           await page.waitForTimeout(1200);
           await page.screenshot({ path: `${OUT_DIR}customer-${locale.code}-${viewport}-${screen.slug}.png`, fullPage: true });
+          // Checked after the capture so a failing page still leaves its screenshot for review.
+          const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+          expect(overflow, "page must not scroll horizontally").toBeLessThanOrEqual(0);
         } finally {
           await context.close();
         }

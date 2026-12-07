@@ -20,6 +20,10 @@ import { HeartButton } from "../../../src/likes/HeartButton";
 import { ProductGallery } from "../../../src/product/ProductGallery";
 import { SellerBlock } from "../../../src/product/SellerBlock";
 import { StickyBuyBar } from "../../../src/product/StickyBuyBar";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+// Buy bar: pill (~72px) + bottom padding and margin. Keep in step with StickyBuyBar.
+const BUY_BAR_CLEARANCE = 160;
 import { stockState } from "../../../src/product/stock";
 
 const MAX_IMG = 640;
@@ -30,6 +34,7 @@ export default function ProductScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t, locale } = useT();
   const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const cart = useCart();
   const q = useLoadedProduct(id ?? "", locale);
   const [size, setSize] = useState("");
@@ -71,7 +76,7 @@ export default function ProductScreen() {
 
   return (
     <View style={{ flex: 1 }}>
-      <Screen maxWidth={720} style={{ paddingBottom: 160 }}>
+      <Screen maxWidth={720} style={{ paddingBottom: BUY_BAR_CLEARANCE + insets.bottom }}>
         <View style={styles.header}>
           <Press onPress={() => router.back()} accessibilityLabel={t("shop.back")}>
             <Glass radius={radius.pill} strong style={styles.round}><Ionicons name="chevron-back" size={22} color={color.text} /></Glass>
