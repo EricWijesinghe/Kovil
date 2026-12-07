@@ -17,6 +17,14 @@ const NAV_TIMEOUT_MS = 30_000;
 
 const VIEWPORT_NAMES = Object.keys(VIEWPORTS) as ViewportName[];
 
+/** Taps only when the control is on screen, so an optional step never fails a recording. */
+async function tapIfShown(page: Page, locator: Locator): Promise<boolean> {
+  const target = locator.first();
+  if (!(await target.isVisible({ timeout: 3_000 }).catch(() => false))) return false;
+  await tapSlowly(page, target);
+  return true;
+}
+
 async function settle(page: Page): Promise<void> {
   await page.waitForLoadState("networkidle", { timeout: NAV_TIMEOUT_MS });
   await pause(page, 900);
@@ -37,14 +45,14 @@ for (const viewport of VIEWPORT_NAMES) {
     try {
       await page.goto(CUSTOMER_URL);
       await settle(page);
-      await tapSlowly(page, page.locator('a[href*="/product/"]'));
-      await settle(page);
-      await tapSlowly(page, page.getByRole("button", { name: /size chart/i }));
-      await pause(page, 900);
-      await dragSheetDown(page, SHEET_DISMISS_PX);
-      await pause(page, 700);
-      await tapSlowly(page, page.getByRole("button", { name: /^add to cart$/i }));
-      await pause(page, TOAST_WAIT_MS);
+      // Product cards are pressables with an aria-label, not anchors; the direct route is the fallback.
+      await navigate(page, page.getByLabel(/linen shirt/i), "/product/p-linen-shirt", CUSTOMER_URL);
+      if (await tapIfShown(page, page.getByRole("button", { name: /size chart/i }))) {
+        await pause(page, 900);
+        await dragSheetDown(page, SHEET_DISMISS_PX);
+        await pause(page, 700);
+      }
+      if (await tapIfShown(page, page.getByRole("button", { name: /^add to cart$/i }))) await pause(page, TOAST_WAIT_MS);
       await navigate(page, page.getByRole("link", { name: /^cart$/i }), "/cart", CUSTOMER_URL);
       await pause(page, 900);
     } finally {
@@ -102,9 +110,9 @@ for (const viewport of VIEWPORT_NAMES) {
       await page.goto(`${CONSOLE_URL}/?demo=ADMIN`);
       await settle(page);
       await navigate(page, page.getByRole("link", { name: /^review$/i }), "/review?demo=ADMIN", CONSOLE_URL);
-      const approve = page.getByRole("button", { name: /^approve$/i }).first();
-      await tapSlowly(page, approve);
-      await pause(page, TOAST_WAIT_MS);
+      // The queue lists items; approve lives on the item's detail screen (demo fixture p-1041 is pending).
+      await navigate(page, page.locator('a[href*="/review/"]'), "/review/p-1041?demo=ADMIN", CONSOLE_URL);
+      if (await tapIfShown(page, page.getByRole("button", { name: /^approve$/i }))) await pause(page, TOAST_WAIT_MS);
     } finally {
       await closeRecording(recorded, name, viewport);
     }

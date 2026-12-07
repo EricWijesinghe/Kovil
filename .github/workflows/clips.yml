@@ -14,8 +14,10 @@ on:
 permissions:
   contents: read
 
+# Per-run group: a single shared slot kept only one pending run and silently cancelled the rest.
+# Publishing is serialized by retrying against the latest clips branch instead.
 concurrency:
-  group: clips
+  group: clips-${{ github.run_id }}
   cancel-in-progress: false
 
 jobs:
@@ -81,27 +83,39 @@ jobs:
           retention-days: 14
           if-no-files-found: error
       - name: Publish to the clips branch (plain commit, no force)
-        timeout-minutes: 5
+        timeout-minutes: 10
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch --no-tags origin 'refs/heads/clips:refs/remotes/origin/clips' 2>/dev/null || true
-          wt="$RUNNER_TEMP/clips-wt"
-          if git rev-parse -q --verify refs/remotes/origin/clips >/dev/null; then
-            git worktree add -B clips "$wt" origin/clips
-          else
-            git worktree add --orphan -b clips "$wt"
-          fi
-          mkdir -p "$wt/docs/clips"
-          cp "$CLIPS_DIR"/*.mp4 "$CLIPS_DIR"/*.gif "$wt/docs/clips/"
-          cd "$wt"
-          git add docs/clips
-          if git diff --cached --quiet; then
-            echo "Clips unchanged; nothing to publish."
-          else
+          publish_once() {
+            local wt="$RUNNER_TEMP/clips-wt"
+            git worktree remove --force "$wt" 2>/dev/null || true
+            git branch -D clips 2>/dev/null || true
+            git fetch --no-tags origin 'refs/heads/clips:refs/remotes/origin/clips' 2>/dev/null || true
+            if git rev-parse -q --verify refs/remotes/origin/clips >/dev/null; then
+              git worktree add -B clips "$wt" origin/clips || return 1
+            else
+              git worktree add --orphan -b clips "$wt" || return 1
+            fi
+            mkdir -p "$wt/docs/clips"
+            cp "$CLIPS_DIR"/*.mp4 "$CLIPS_DIR"/*.gif "$wt/docs/clips/" || return 1
+            cd "$wt" || return 1
+            git add docs/clips
+            if git diff --cached --quiet; then
+              echo "Clips unchanged; nothing to publish."
+              return 0
+            fi
             git commit -m "chore(clips): refresh transition clips from e2e run ${GITHUB_RUN_ID}"
             git push origin HEAD:refs/heads/clips
-          fi
+          }
+          for attempt in 1 2 3 4; do
+            if publish_once; then exit 0; fi
+            echo "::warning::clips push raced (attempt $attempt); retrying on the latest clips branch"
+            cd "$GITHUB_WORKSPACE"
+            sleep $((attempt * 5))
+          done
+          echo "::error::clips publish failed after retries"
+          exit 1
