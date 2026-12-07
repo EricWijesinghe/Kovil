@@ -23,7 +23,13 @@ function frameHtml(sandbox: string, body: string): string {
 async function hostState(page: Page) {
   return page.evaluate(() => ({
     pwned: (window as unknown as { __pwned?: number }).__pwned ?? null,
-    cookie: document.cookie,
+    cookie: (() => {
+      try {
+        return document.cookie;
+      } catch {
+        return "unreadable"; // about:blank denies cookie access; the control only reads the pwned flag
+      }
+    })(),
     storage: localStorage.getItem("stolen"),
     dataPwned: document.body.getAttribute("data-pwned"),
   }));
