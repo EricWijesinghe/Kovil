@@ -1984,7 +1984,8 @@
     "aiBudgetBurn": "Расход бюджета ИИ",
     "appVersions": "Распределение версий приложений",
     "lastBackup": "Последняя резервная копия",
-    "integrations": "Интеграции"
+    "integrations": "Интеграции",
+    "sqsDepth": "Глубина очереди SQS"
   },
   "console": {
     "security": {

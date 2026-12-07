@@ -1,5 +1,6 @@
 package com.kovil.loyalty.internal;
 
+import com.kovil.shared.scheduling.HeartbeatJob;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -20,6 +21,7 @@ public class LoyaltyTierJob {
     this.clock = clock;
   }
 
+  @HeartbeatJob(value = "loyalty-tier", maxLagMinutes = 1560)
   @Scheduled(cron = "${kovil.loyalty.tier-cron:0 30 3 * * *}", zone = "Asia/Seoul")
   @Transactional
   public int recomputeTiers() {

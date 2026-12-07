@@ -23,8 +23,8 @@ public interface AiProvider {
   /** False for the noop adapter: nothing is sent and the gateway returns empty. */
   boolean enabled();
 
-  Embedding embed(String text);
+  Embedding embed(String modelId, String text);
 
   /** shortcut: no tool-use parameter yet, add when an assistant needs tools. */
-  Completion converse(String system, List<ChatMessage> messages);
+  Completion converse(String modelId, String system, List<ChatMessage> messages);
 }

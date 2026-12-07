@@ -1,5 +1,6 @@
 package com.kovil.settlement.internal;
 
+import com.kovil.shared.scheduling.HeartbeatJob;
 import java.time.Clock;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -16,6 +17,7 @@ class ReleaseSweep {
     this.clock = clock;
   }
 
+  @HeartbeatJob("settlement-release-sweep")
   @Scheduled(fixedDelayString = "${kovil.settlement.release-poll-ms:3600000}")
   void run() {
     settlement.releaseDue(clock.instant());

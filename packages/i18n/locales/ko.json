@@ -2065,6 +2065,7 @@
     "infra": "인프라에서 관리",
     "jobLag": "예약 작업 지연",
     "host": "힙 및 디스크",
-    "valkey": "Valkey 캐시"
+    "valkey": "Valkey 캐시",
+    "sqsDepth": "SQS 큐 적체"
   }
 }

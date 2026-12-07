@@ -29,9 +29,9 @@ class BedrockAiProviderTest {
 
   private final BedrockRuntimeClient client = mock(BedrockRuntimeClient.class);
   private final AiProperties props =
-      new AiProperties(true, "ap-northeast-2", null, null, false, null, 1000);
+      new AiProperties(true, "ap-northeast-2", null, null, false, null);
   private final BedrockAiProvider provider =
-      new BedrockAiProvider(client, props, JsonMapper.builder().build());
+      new BedrockAiProvider(client, JsonMapper.builder().build());
 
   @Test
   void embedParsesVectorAndInputTokens() {
@@ -43,7 +43,7 @@ class BedrockAiProviderTest {
                         "{\"embedding\":[0.5,-0.25,1.0],\"inputTextTokenCount\":4}"))
                 .build());
 
-    Embedding e = provider.embed("hoodie");
+    Embedding e = provider.embed("amazon.titan-embed-text-v2:0", "hoodie");
 
     assertThat(e.vector()).containsExactly(0.5f, -0.25f, 1.0f);
     assertThat(e.usage().inputTokens()).isEqualTo(4);
@@ -64,7 +64,9 @@ class BedrockAiProviderTest {
                 .usage(TokenUsage.builder().inputTokens(12).outputTokens(3).build())
                 .build());
 
-    Completion c = provider.converse("sys", List.of(new ChatMessage(Role.USER, "q")));
+    Completion c =
+        provider.converse(
+            "anthropic.claude-opus-5-5", "sys", List.of(new ChatMessage(Role.USER, "q")));
 
     assertThat(c.text()).isEqualTo("답변");
     assertThat(c.usage().inputTokens()).isEqualTo(12);

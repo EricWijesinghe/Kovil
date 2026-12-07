@@ -1,5 +1,6 @@
 package com.kovil.shared.events;
 
+import com.kovil.shared.scheduling.HeartbeatJob;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -51,6 +52,7 @@ class ExternalEventConsumer {
     this.tx = new TransactionTemplate(txManager);
   }
 
+  @HeartbeatJob("events-sqs-consume")
   @Scheduled(fixedDelayString = "${kovil.events.sqs.consume-poll-ms:1000}")
   void poll() {
     for (ExternalConsumer consumer : consumers) {

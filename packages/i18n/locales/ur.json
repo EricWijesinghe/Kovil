@@ -1984,7 +1984,8 @@
     "aiBudgetBurn": "AI بجٹ کے استعمال کی شرح",
     "appVersions": "ایپ ورژنز کی تقسیم",
     "lastBackup": "آخری بیک اپ",
-    "integrations": "انضمامات"
+    "integrations": "انضمامات",
+    "sqsDepth": "SQS قطار کی گہرائی"
   },
   "console": {
     "security": {

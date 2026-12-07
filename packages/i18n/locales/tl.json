@@ -1984,7 +1984,8 @@
     "aiBudgetBurn": "Bilis ng paggastos sa badyet ng AI",
     "appVersions": "Distribusyon ng bersyon ng app",
     "lastBackup": "Huling backup",
-    "integrations": "Mga integration"
+    "integrations": "Mga integration",
+    "sqsDepth": "Lalim ng pila ng SQS"
   },
   "console": {
     "security": {

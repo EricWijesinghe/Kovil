@@ -1984,7 +1984,8 @@
     "aiBudgetBurn": "AI 预算消耗",
     "appVersions": "应用版本分布",
     "lastBackup": "最近备份",
-    "integrations": "集成"
+    "integrations": "集成",
+    "sqsDepth": "SQS 队列深度"
   },
   "console": {
     "security": {

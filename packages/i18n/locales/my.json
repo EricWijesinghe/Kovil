@@ -1984,7 +1984,8 @@
     "aiBudgetBurn": "AI ဘတ်ဂျက် သုံးစွဲမှုနှုန်း",
     "appVersions": "အက်ပ်ဗားရှင်း ဖြန့်ဝေမှု",
     "lastBackup": "နောက်ဆုံး အရန်သိမ်းဆည်းမှု",
-    "integrations": "ပေါင်းစပ်မှုများ"
+    "integrations": "ပေါင်းစပ်မှုများ",
+    "sqsDepth": "SQS တန်းစီအတိမ်အနက်"
   },
   "console": {
     "security": {

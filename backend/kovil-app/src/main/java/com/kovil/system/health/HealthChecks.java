@@ -1,9 +1,14 @@
 package com.kovil.system.health;
 
+import com.kovil.shared.scheduling.HeartbeatTaskScheduler;
+import com.kovil.shared.scheduling.JobHeartbeat;
+import com.kovil.system.SettingsService;
 import java.io.File;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -25,18 +30,30 @@ public class HealthChecks {
   static final Duration OUTBOX_MAX_LAG = Duration.ofMinutes(5);
   static final Duration PAYMENT_MAX_SUCCESS_AGE = Duration.ofHours(24);
   static final Duration NOTIFY_MAX_SUCCESS_AGE = Duration.ofHours(24);
-  static final Duration JOB_MAX_AGE = Duration.ofHours(2);
   static final long QUEUE_MAX_DEPTH = 10_000L;
+  static final ZoneId SEOUL = ZoneId.of("Asia/Seoul");
   static final double HEAP_MAX_USED = 0.90;
   static final double DISK_MIN_FREE = 0.10;
 
   private final JdbcClient jdbc;
   private final JobHeartbeat heartbeats;
+  private final HeartbeatTaskScheduler scheduler;
+  private final SqsQueueProbe sqs;
+  private final SettingsService settings;
   private final Clock clock;
 
-  public HealthChecks(JdbcClient jdbc, JobHeartbeat heartbeats, Clock clock) {
+  public HealthChecks(
+      JdbcClient jdbc,
+      JobHeartbeat heartbeats,
+      HeartbeatTaskScheduler scheduler,
+      SqsQueueProbe sqs,
+      SettingsService settings,
+      Clock clock) {
     this.jdbc = jdbc;
     this.heartbeats = heartbeats;
+    this.scheduler = scheduler;
+    this.sqs = sqs;
+    this.settings = settings;
     this.clock = clock;
   }
 
@@ -50,10 +67,11 @@ public class HealthChecks {
     out.add(queueDepth());
     out.add(paymentSuccess());
     out.add(notifySuccess());
-    out.add(job());
+    out.addAll(jobs());
+    out.addAll(sqs.probe());
     out.add(host());
     out.add(new Result("valkey", UNMEASURED, "disabled in this environment"));
-    out.add(new Result("ai.budget_burn", UNMEASURED, "token budget is not expressed in KRW yet"));
+    out.add(aiBudget());
     out.add(
         new Result("app.version_distribution", UNMEASURED, "client version telemetry not wired"));
     out.add(new Result("backup.last", UNMEASURED, "no backup record table"));
@@ -123,19 +141,55 @@ public class HealthChecks {
     return new Result(id, age > maxAge.getSeconds() ? FAILED : OK, "last success " + age + "s ago");
   }
 
-  private Result job() {
+  /** One row per registered {@code @HeartbeatJob}, so jobs that never ran show UNMEASURED. */
+  private List<Result> jobs() {
     Instant now = clock.instant();
-    return heartbeats
-        .lastRun(JobHeartbeat.SETTING_SCHEDULE)
+    return scheduler.jobs().stream()
         .map(
-            at -> {
-              Duration lag = Duration.between(at, now);
-              return new Result(
-                  "job.lag",
-                  lag.compareTo(JOB_MAX_AGE) > 0 ? FAILED : OK,
-                  JobHeartbeat.SETTING_SCHEDULE + " last ran " + lag.toSeconds() + "s ago");
-            })
-        .orElseGet(() -> new Result("job.lag", UNMEASURED, "no run recorded yet"));
+            spec ->
+                heartbeats
+                    .lastRun(spec.name())
+                    .map(
+                        at -> {
+                          Duration lag = Duration.between(at, now);
+                          return new Result(
+                              "job." + spec.name(),
+                              lag.compareTo(spec.maxLag()) > 0 ? FAILED : OK,
+                              "last ran " + lag.toSeconds() + "s ago");
+                        })
+                    .orElseGet(
+                        () -> new Result("job." + spec.name(), UNMEASURED, "no run recorded yet")))
+        .toList();
+  }
+
+  /**
+   * Settled plus held KRW for the month against the environment cap; alerts are logged by the
+   * gateway.
+   */
+  private Result aiBudget() {
+    LocalDate month = LocalDate.now(SEOUL).withDayOfMonth(1);
+    long cap = settings.resolveLong("ai.monthly_budget_krw");
+    if (cap <= 0) {
+      return new Result("ai.budget_burn", UNMEASURED, "monthly budget is 0 KRW, AI is blocked");
+    }
+    long spent = spentKrw(month, "ENV");
+    long pct = spent * 100 / cap;
+    return new Result(
+        "ai.budget_burn",
+        pct >= 100 ? FAILED : OK,
+        spent + " of " + cap + " KRW this month (" + pct + "%)");
+  }
+
+  private long spentKrw(LocalDate month, String scope) {
+    return ((Number)
+            jdbc.sql(
+                    "SELECT COALESCE(SUM(spent_krw), 0) AS n FROM ai_spend_month WHERE month_start = :m AND scope = :s")
+                .param("m", month)
+                .param("s", scope)
+                .query()
+                .singleRow()
+                .get("n"))
+        .longValue();
   }
 
   private Result host() {

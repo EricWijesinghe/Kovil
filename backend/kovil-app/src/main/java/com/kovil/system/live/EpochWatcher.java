@@ -1,5 +1,6 @@
 package com.kovil.system.live;
 
+import com.kovil.shared.scheduling.HeartbeatJob;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -19,6 +20,7 @@ public class EpochWatcher {
     this.hub = hub;
   }
 
+  @HeartbeatJob("live-epoch-watch")
   @Scheduled(fixedDelayString = "${kovil.live.poll-ms:1000}")
   public void tick() {
     poll();
