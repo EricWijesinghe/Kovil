@@ -479,6 +479,21 @@ ID rule (rev.1): the ADR heading number is the ID. At-a-glance row numbers are a
 | GitHub issue labels | `area:*`, `type:*`, `prio:P0-P3`, `owner-gate` | `owner-gate` for paid/legal blockers |
 | Milestones | `M{n}-{theme}` | `M1-commerce-mvp` |
 
+## ADR-MRP-1 Money reversal policy (cancel, return, points, coupons, price protection)
+
+Status: accepted 2026-12-08 (lead decision). Applies to every cancel, refund and return path.
+
+1. **Cash refund is never reduced by loyalty.** The buyer's cash refund is the paid amount of the cancelled or returned lines (전자상거래법). Points are reversed separately.
+2. **Points.** Points EARNED on the returned lines are reversed pro rata: `earnReversal = pointsEarnedForOrder * returnedLineSubtotal / orderSubtotal`. Points SPENT on those lines are restored by the same share of the order's points redemption. If the reversal exceeds the current balance the balance goes negative; a negative balance blocks spending until restored and never blocks the cash refund.
+3. **Coupons.**
+   - Full cancel or full return: restore the coupon if it is still within validity and the per-user limit.
+   - Partial return: keep the coupon applied unless the remaining subtotal is below its minimum spend. If it is below, the refund for the returned lines is `paid(returned lines) - couponDiscountShare`, where `couponDiscountShare = couponDiscount * returnedSubtotal / orderSubtotal`.
+   - Worked example: order subtotal 100,000; coupon 10,000 with minimum spend 80,000; lines A 60,000 and B 40,000. Return A. Remaining 40,000 is below 80,000, so the coupon is re-allocated. Share to A = 10,000 * 60,000 / 100,000 = 6,000. Refund for A = 60,000 - 6,000 = 54,000. Line B keeps 40,000 with no discount. The return quote API shows this breakdown before the buyer confirms.
+4. **Time deals.** Per-user quota and deal stock are restored on full return or cancel of the deal line.
+5. **Price protection.** A claim credits points through the loyalty ledger and posts a platform marketing expense journal in the settlement ledger. The monthly cap stays. A claim is reversed if the original line is later returned.
+6. **Refunds run outside DB transactions.** The refund row is marked REFUND_PENDING in a transaction, the PG call happens after commit, and a second transaction finalizes it. A reconciler retries stuck PENDING rows using the same idempotency key.
+7. **Toss payouts.** Each payout item gets our own idempotency key, persisted before dispatch. Status is reconciled before any retry, and an item whose status is unknown is never re-dispatched until polled. Toss batch-key semantics are unverified: see DEPLOY notes.
+
 ## Audit 2026-12-08 decisions (short ADR notes)
 
 - **ADR-A-H4 Partial refund clawback is pro rata.** Seller payable and platform fee give back a share of each refund; the fee share is cumulative-rounded (`round(fee * refunded / gross)`), so repeated partials never exceed the split. PENDING lines shrink, RELEASED lines are clawed back at once. Order cancel reverses every open line by its unrefunded gross.
