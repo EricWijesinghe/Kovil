@@ -1,4 +1,5 @@
-import { createDemoFetch, demoRole } from "./demoFetch";
+import { createDemoFetch } from "./demoFetch";
+import { demoRole } from "./session";
 
 describe("demo transport", () => {
   beforeEach(() => sessionStorage.clear());
