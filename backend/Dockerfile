@@ -1,5 +1,5 @@
 # Multi-stage build. Both base images are multi-arch (amd64 and arm64), so the image runs on Graviton.
-FROM eclipse-temurin:21-jdk AS build
+FROM eclipse-temurin:25-jdk AS build
 WORKDIR /src
 COPY . .
 RUN chmod +x ./gradlew && ./gradlew --no-daemon :kovil-app:bootJar
