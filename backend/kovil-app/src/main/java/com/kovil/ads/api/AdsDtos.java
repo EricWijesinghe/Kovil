@@ -16,12 +16,64 @@ public final class AdsDtos {
       String ownerId,
       String partnerId,
       String pricingModel,
-      long bidKrw,
+      Long bidKrw,
       Long cpaCapKrw,
       long budgetKrw,
       String pacing,
       Instant startAt,
       Instant endAt) {}
+
+  /** Partial update. Null fields keep their stored value. Pricing model and owner are immutable. */
+  public record CampaignPatch(
+      String name,
+      Long bidKrw,
+      Long cpaCapKrw,
+      Long budgetKrw,
+      String pacing,
+      Instant startAt,
+      Instant endAt,
+      String status) {}
+
+  /** Campaign as served to staff. spentKrw is the running total charged so far. */
+  public record CampaignView(
+      UUID id,
+      String name,
+      String ownerType,
+      String ownerId,
+      String partnerId,
+      String pricingModel,
+      long bidKrw,
+      Long cpaCapKrw,
+      long budgetKrw,
+      long spentKrw,
+      String pacing,
+      Instant startAt,
+      Instant endAt,
+      String status) {}
+
+  /** Creative as served to staff. payload carries headline/cta/imageUrl/ctaUrl or html. */
+  public record CreativeView(
+      UUID id,
+      String kind,
+      String variant,
+      String locale,
+      String review,
+      long impressions,
+      long clicks,
+      JsonNode payload) {}
+
+  /**
+   * Per-variant funnel. ctr is clicks/impressions, cvr is conversions/clicks; null when the
+   * denominator is 0.
+   */
+  public record VariantResult(
+      String variant,
+      long impressions,
+      long clicks,
+      long conversions,
+      long spendKrw,
+      Double ctr,
+      Double cvr) {}
 
   public record StatusRequest(String status) {}
 

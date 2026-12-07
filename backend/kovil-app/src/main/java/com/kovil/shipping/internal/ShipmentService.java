@@ -2,10 +2,10 @@ package com.kovil.shipping.internal;
 
 import com.kovil.integration.carrier.api.CarrierCode;
 import com.kovil.integration.carrier.api.TrackingSnapshot;
+import com.kovil.order.api.OrderDelivered;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
-import com.kovil.shipping.api.OrderDelivered;
 import com.kovil.shipping.api.ShipmentApi;
 import com.kovil.shipping.api.ShipmentStatus;
 import com.kovil.shipping.api.ShipmentView;
@@ -67,9 +67,10 @@ class ShipmentService implements ShipmentApi {
     if (delivered) {
       repo.markSellerOrderDelivered(row.sellerOrderId(), deliveredAt)
           .ifPresent(
-              orderId ->
+              d ->
                   events.publishEvent(
-                      new OrderDelivered(orderId, row.sellerOrderId(), deliveredAt)));
+                      new OrderDelivered(
+                          d.orderId(), row.sellerOrderId(), deliveredAt, d.buyerId())));
     }
   }
 

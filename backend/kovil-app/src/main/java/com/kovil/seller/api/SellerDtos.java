@@ -1,6 +1,7 @@
 package com.kovil.seller.api;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 /** Request and response shapes for the seller module (openapi.yaml schemas). */
@@ -32,6 +33,29 @@ public final class SellerDtos {
       String payoutStatus) {}
 
   public record AdminSellerItem(UUID id, String shopName, String kyc, Instant createdAt) {}
+
+  /**
+   * One KYC document: type BUSINESS_REG | SALES_REG | EKYC_L2, status derived from seller state.
+   */
+  public record KycDocument(String type, String status) {}
+
+  /** level = tier (L0 applicant, L1, L2); bizRegNoMasked shows only the last three characters. */
+  public record KycSummary(
+      String level, String bizRegNoMasked, String salesRegNo, List<KycDocument> documents) {}
+
+  public record KycHistoryEntry(
+      String status, String reviewNote, Instant submittedAt, Instant updatedAt) {}
+
+  public record AdminSellerKyc(
+      UUID id, String shopName, KycSummary kyc, List<KycHistoryEntry> history) {}
+
+  public record AdminApplicationView(
+      UUID id,
+      String status,
+      String reviewNote,
+      Instant submittedAt,
+      Instant updatedAt,
+      KycSummary kyc) {}
 
   public record RejectRequest(String reason) {}
 }

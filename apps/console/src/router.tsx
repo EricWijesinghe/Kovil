@@ -16,6 +16,7 @@ import { SettingsScreen } from "./screens/Settings";
 import { PayoutsScreen } from "./screens/Payouts";
 import { ReviewReportsScreen } from "./screens/ReviewReports";
 import { SellerApplicationsScreen } from "./screens/SellerApplications";
+import { ReturnsScreen } from "./screens/Returns";
 import { AdsCampaignsScreen } from "./screens/ads/AdsCampaignsScreen";
 import { AdsCampaignDetailScreen } from "./screens/ads/AdsCampaignDetailScreen";
 import { CmsPagesScreen } from "./screens/cms/CmsPagesScreen";
@@ -40,6 +41,7 @@ const routeTree = rootRoute.addChildren([
   route("/orders", OrdersScreen),
   route("/review-reports", ReviewReportsScreen),
   route("/seller-applications", SellerApplicationsScreen),
+  route("/returns", ReturnsScreen),
   route("/ads/campaigns", AdsCampaignsScreen),
   route("/ads/campaigns/$id", AdsCampaignDetailScreen),
   route("/cms/pages", CmsPagesScreen),

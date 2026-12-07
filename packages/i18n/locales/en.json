@@ -694,7 +694,29 @@
       "empty": "No applications awaiting review.",
       "approve": "Approve",
       "reject": "Reject",
-      "rejectReason": "Rejection reason (required)"
+      "rejectReason": "Rejection reason (required)",
+      "kyc": {
+        "level": "Tier",
+        "bizReg": "Business reg. no.",
+        "salesReg": "Mail-order sales no.",
+        "salesRegNone": "Not provided",
+        "docs": "Documents",
+        "docType": {
+          "BUSINESS_REG": "Business registration",
+          "SALES_REG": "Mail-order sales registration",
+          "EKYC_L2": "L2 eKYC"
+        },
+        "docStatus": {
+          "PENDING_REVIEW": "Pending review",
+          "VERIFIED": "Verified",
+          "REJECTED": "Rejected",
+          "SUBMITTED": "Submitted",
+          "NOT_PROVIDED": "Not provided",
+          "NOT_STARTED": "Not started",
+          "PENDING": "Pending",
+          "APPROVED": "Approved"
+        }
+      }
     },
     "appStatus": {
       "REQUESTED": "Requested",
@@ -969,5 +991,51 @@
       "replyTooLong": "Reply must be 1000 characters or fewer",
       "actionFailed": "Could not save. Try again."
     }
+  },
+  "ret": {
+    "title": "Returns",
+    "filterStatus": "Status",
+    "filterKind": "Kind",
+    "all": "All",
+    "empty": "No return requests match these filters",
+    "pickOne": "Select a return to see details",
+    "detail": "Return detail",
+    "requestedAt": "Requested",
+    "items": "Item",
+    "lineQty": "Line {line} × {qty}",
+    "reasonLabel": "Reason",
+    "refund": "Refund",
+    "noRefund": "Not refunded yet",
+    "pickup": "Pickup",
+    "timeline": "Status timeline",
+    "now": "now",
+    "status": {
+      "REQUESTED": "Requested",
+      "REJECTED": "Rejected",
+      "APPROVED": "Approved",
+      "PICKUP_SCHEDULED": "Pickup scheduled",
+      "RECEIVED": "Received",
+      "COMPLETED": "Completed",
+      "INSPECTION_FAILED": "Inspection failed"
+    },
+    "kind": {
+      "RETURN": "Return",
+      "EXCHANGE": "Exchange"
+    },
+    "reason": {
+      "SIZE_MISMATCH": "Size mismatch",
+      "DEFECTIVE": "Defective",
+      "WRONG_ITEM": "Wrong item",
+      "NOT_AS_DESCRIBED": "Not as described",
+      "CHANGED_MIND": "Changed mind"
+    }
+  },
+  "su": {
+    "title": "Confirm it's you",
+    "body": "Enter the 6-digit code from your authenticator app to continue. Valid for 5 minutes.",
+    "code": "Authenticator code",
+    "invalid": "That code is not valid. Try the current code.",
+    "submit": "Confirm",
+    "cancel": "Cancel"
   }
 }

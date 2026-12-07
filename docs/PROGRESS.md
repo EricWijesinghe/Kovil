@@ -245,3 +245,34 @@ Scope: review and fixes only. Nothing committed or pushed. P1-owned paths not to
 - F12-03 review events and photo presign (partial).
 - KYC detail, ads items: not started.
 - Customer TS not type-checked; `src/schema.ts` not regenerated.
+
+## Wave 5 (8 slices: otp-caps, otp-sender, event-notify, step-up, ads-admin, kyc-admin, console-returns, refund-fixes)
+
+**Verified**
+- `backend: ./gradlew --offline spotlessApply compileJava compileTestJava test`: compile green; ModulithTest green after moving `OrderDelivered` to `order.api` (breaks integration -> notify -> shipping cycle) and adding `auth/api/package-info.java` (`@NamedInterface("api")`). Remaining failures: Docker/Testcontainers `initializationError` plus FlywayMigrationTest only.
+- `jacocoTestCoverageVerification` not green: skipped by test failures (Docker).
+- openapi: 4 fragments merged into `packages/api/openapi.yaml`; no dangling `$ref`, no duplicate operationIds, all paths `/v1`. File re-serialized by PyYAML (large whitespace diff, same content).
+- i18n: `pending/*` deep-merged into `en.json`/`ko.json`; `check-i18n.mjs` passes.
+- Console: router `/returns`, Shell nav item, `returns` in `SCREEN_MIN_ROLE` (STAFF). Not typechecked (no node_modules).
+
+**Security review**
+- Step-up: token bound to user, SHA-256 stored, 5 min TTL, TOTP rate-limited. Token is reusable within TTL (not single-use). Open by design.
+- OTP caps: IP taken from `getRemoteAddr` (X-Forwarded-For not trusted). Device cap uses client `X-Device-Id`, so rotating it bypasses the device cap; IP cap still applies. Behind a proxy, all clients share one IP bucket unless forward headers are configured. Open.
+- Ads PATCH: `hasAuthority('ad:manage')`. JWT authorities are ROLE_* only, so this fails closed for everyone. Same as existing `ad:review` gates. Open.
+- KYC: fixed. `salesRegNo` was returned in clear; now masked like `bizRegNoMasked`. Test and openapi updated.
+- Refund: full cancel now refunds remainder under row lock inside `@Transactional`. Math checked; no leak found.
+
+**DONE**
+- F01-03 Abuse baseline: Turnstile, rate limits
+- T01-04 Email OTP via SES port
+- F11-02 Outbox to SQS to channel workers, DLQ
+- T02-06 DEVELOPER-only write path; step-up stub
+- F13-01 Placements and campaigns, seller bids and caps
+- F10-03 Seller verification and payout approval
+- F07-02 Return and exchange request and inspection
+- F06-03 Refund and cancel flows
+
+**Open**
+- Not committed or pushed. Docker ITs unverified.
+- Console returns: no timeline or items in ReturnView; no list cursor.
+- Step-up Console `stepUp.test.ts` not run.

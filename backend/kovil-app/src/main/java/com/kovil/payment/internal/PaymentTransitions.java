@@ -98,7 +98,11 @@ class PaymentTransitions {
             payment.approvedAt()));
     events.publishEvent(
         new PaymentConfirmed(
-            intent.orderId(), paymentId, payment.totalAmountKrw(), payment.method()));
+            intent.orderId(),
+            paymentId,
+            payment.totalAmountKrw(),
+            payment.method(),
+            intent.buyerId()));
     return PaymentOutcome.CONFIRMED;
   }
 

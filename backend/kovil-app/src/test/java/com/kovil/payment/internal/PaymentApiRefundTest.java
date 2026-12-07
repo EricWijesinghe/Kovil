@@ -90,6 +90,37 @@ class PaymentApiRefundTest {
   }
 
   @Test
+  void fullCancelRefundsOnlyRemainingAmount() {
+    when(repository.lockRemainingKrw(PAYMENT)).thenReturn(Optional.of(40_000L));
+    when(repository.addRefunded(PAYMENT, 40_000L)).thenReturn(true);
+
+    api.cancelForOrder(ORDER, "CANCEL");
+
+    verify(repository).addRefunded(PAYMENT, 40_000L);
+    verify(gateway).cancel("pk_1", "CANCEL", 40_000L, PAYMENT);
+  }
+
+  @Test
+  void fullCancelNoOpWhenFullyRefunded() {
+    when(repository.lockRemainingKrw(PAYMENT)).thenReturn(Optional.of(0L));
+
+    api.cancelForOrder(ORDER, "CANCEL");
+
+    verify(repository, never()).addRefunded(any(), anyLong());
+    verify(gateway, never()).cancel(anyString(), anyString(), anyLong(), any());
+  }
+
+  @Test
+  void fullCancelNoOpWhenNotApproved() {
+    when(repository.lockRemainingKrw(PAYMENT)).thenReturn(Optional.empty());
+
+    api.cancelForOrder(ORDER, "CANCEL");
+
+    verify(repository, never()).addRefunded(any(), anyLong());
+    verify(gateway, never()).cancel(anyString(), anyString(), anyLong(), any());
+  }
+
+  @Test
   void nonPositiveAmountRejected() {
     assertThatThrownBy(() -> api.refundPartial(ORDER, 0L, "RETURN", REFUND))
         .isInstanceOf(IllegalArgumentException.class);

@@ -1,5 +1,6 @@
 package com.kovil.auth.internal;
 
+import com.kovil.auth.api.OtpChannel;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
 import com.kovil.user.api.UserAccount;

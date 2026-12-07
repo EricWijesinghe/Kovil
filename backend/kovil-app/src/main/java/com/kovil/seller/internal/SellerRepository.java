@@ -17,6 +17,11 @@ class SellerRepository {
           + " a.display_name, a.business_type, a.reg_no_enc, a.reg_no_bidx, a.sales_reg_no_enc,"
           + " a.representative_enc, a.contact_enc, a.road_enc, a.detail_enc, a.postal_enc";
 
+  private static final String PROFILE_SELECT =
+      "SELECT user_id, public_id, shop_name, business_type, reg_no_enc, sales_reg_no_enc, kyc_status,"
+          + " tier, payout_status, created_at, representative_enc, contact_enc, road_enc, detail_enc,"
+          + " postal_enc FROM seller_profiles";
+
   private final JdbcClient jdbc;
 
   SellerRepository(JdbcClient jdbc) {
@@ -148,24 +153,33 @@ class SellerRepository {
   }
 
   Optional<ProfileRow> findProfileByUser(long userId) {
-    return jdbc.sql(
-            """
-            SELECT user_id, public_id, shop_name, business_type, reg_no_enc, sales_reg_no_enc, kyc_status,
-              tier, payout_status, created_at, representative_enc, contact_enc, road_enc, detail_enc, postal_enc
-              FROM seller_profiles WHERE user_id = :uid
-            """)
+    return jdbc.sql(PROFILE_SELECT + " WHERE user_id = :uid")
         .param("uid", userId)
         .query((rs, n) -> mapProfile(rs))
         .optional();
   }
 
-  List<ProfileRow> pageProfiles(long afterUserId, int limit) {
+  Optional<ProfileRow> findProfileByPublicId(UUID publicId) {
+    return jdbc.sql(PROFILE_SELECT + " WHERE public_id = :pid")
+        .param("pid", publicId)
+        .query((rs, n) -> mapProfile(rs))
+        .optional();
+  }
+
+  /** Newest first; bounded so one seller's history cannot flood the admin response. */
+  List<ApplicationRow> applicationsByUser(long userId, int limit) {
     return jdbc.sql(
-            """
-            SELECT user_id, public_id, shop_name, business_type, reg_no_enc, sales_reg_no_enc, kyc_status,
-              tier, payout_status, created_at, representative_enc, contact_enc, road_enc, detail_enc, postal_enc
-              FROM seller_profiles WHERE user_id > :after ORDER BY user_id LIMIT :limit
-            """)
+            "SELECT "
+                + APP_COLUMNS
+                + " FROM seller_application a WHERE a.user_id = :uid ORDER BY a.id DESC LIMIT :limit")
+        .param("uid", userId)
+        .param("limit", limit)
+        .query((rs, n) -> mapApplication(rs))
+        .list();
+  }
+
+  List<ProfileRow> pageProfiles(long afterUserId, int limit) {
+    return jdbc.sql(PROFILE_SELECT + " WHERE user_id > :after ORDER BY user_id LIMIT :limit")
         .param("after", afterUserId)
         .param("limit", limit)
         .query((rs, n) -> mapProfile(rs))

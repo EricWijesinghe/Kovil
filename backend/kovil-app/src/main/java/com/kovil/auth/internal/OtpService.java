@@ -1,5 +1,7 @@
 package com.kovil.auth.internal;
 
+import com.kovil.auth.api.OtpChannel;
+import com.kovil.auth.api.OtpSender;
 import com.kovil.shared.crypto.BlindIndex;
 import com.kovil.shared.ratelimit.RateLimiter;
 import com.kovil.shared.web.ApiException;
@@ -30,6 +32,7 @@ class OtpService {
   private final OtpSender sender;
   private final BlindIndex blindIndex;
   private final RateLimiter limiter;
+  private final OtpSendBackoff backoff;
   private final AuthProperties properties;
   private final Clock clock;
   private final SecureRandom random = new SecureRandom();
@@ -39,22 +42,33 @@ class OtpService {
       OtpSender sender,
       BlindIndex blindIndex,
       RateLimiter limiter,
+      OtpSendBackoff backoff,
       AuthProperties properties,
       Clock clock) {
     this.store = store;
     this.sender = sender;
     this.blindIndex = blindIndex;
     this.limiter = limiter;
+    this.backoff = backoff;
     this.properties = properties;
     this.clock = clock;
   }
 
-  /** Destination must already be normalised (email lower-cased, phone E.164). */
+  /**
+   * Destination must already be normalised (email lower-cased, phone E.164). Throttles are keyed on
+   * IP, device and destination only, so the response never depends on whether an account exists.
+   */
   void send(OtpChannel channel, String destination, ClientInfo info) {
     String bidx = targetIndex(channel, destination);
-    limiter.consume(bidx, AuthRateLimits.OTP_SEND);
-    String code = newCode();
     Instant now = clock.instant();
+    limiter.consume(info.ip(), AuthRateLimits.OTP_SEND_IP);
+    // shortcut: a request without X-Device-Id skips the device cap; the IP cap still applies.
+    if (info.deviceId() != null) {
+      limiter.consume(info.deviceId(), AuthRateLimits.OTP_SEND_DEVICE);
+    }
+    limiter.consume(bidx, AuthRateLimits.OTP_SEND);
+    backoff.checkAndRecord(bidx, now);
+    String code = newCode();
     store.invalidateActive(bidx);
     store.insert(
         channel, bidx, hashCode(bidx, code), info.ip(), now, now.plus(properties.otpTtl()));

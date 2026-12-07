@@ -110,7 +110,7 @@ public class StaffLoginService {
         .map(UserAccount::id);
   }
 
-  private boolean verifyTotp(long userId, String code) {
+  boolean verifyTotp(long userId, String code) {
     Optional<IdentityRepository.TotpIdentity> totp = identities.findTotp(userId);
     if (totp.isEmpty()) {
       return false;

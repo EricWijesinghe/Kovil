@@ -1,1706 +1,1786 @@
-# Contract source of truth (ADR-004, contract-first). Backend implements this; springdoc output is only a drift check.
-# P1 scope: auth, me, seller onboarding, catalog core, admin (review, sellers, users, RBAC, audit, settings, change requests).
-# P3 added: cart, checkout (POST /v1/orders), payments (confirm, fail redirect), Toss webhook, orders, seller/admin orders, notification prefs and consent.
-# Still out: settlement, ads, content, feature flags, campaigns, KPIs.
 openapi: 3.1.0
 info:
   title: KOVIL API
   version: 0.3.0
-  description: |
-    P1 core backend contract. Money is integer KRW (`priceKrw`, int64). IDs are UUIDv7 strings.
+  description: 'P1 core backend contract. Money is integer KRW (`priceKrw`, int64). IDs are UUIDv7 strings.
+
     Errors are RFC 9457 `application/problem+json` with a stable `code`. Every operation declares `x-permission`
+
     (ADR-012 permission string) or is public (`security: []`). Server-side checks are authoritative; client gating is UX only.
+
+    '
 servers:
-  - url: http://localhost:8080
-    description: Local (docker compose / Spring Boot dev profile)
-  - url: https://api.example.test
-    description: Placeholder for dev, stg, uat, prod (real hosts set by infra in P3+)
+- url: http://localhost:8080
+  description: Local (docker compose / Spring Boot dev profile)
+- url: https://api.example.test
+  description: Placeholder for dev, stg, uat, prod (real hosts set by infra in P3+)
 security:
-  - bearerAuth: []
+- bearerAuth: []
 tags:
-  - name: system
-  - name: auth
-  - name: me
-  - name: seller
-  - name: catalog
-  - name: admin-auth
-  - name: admin
-  - name: cart
-  - name: checkout
-  - name: orders
-  - name: payments
-  - name: notifications
-  - name: webhooks
+- name: system
+- name: auth
+- name: me
+- name: seller
+- name: catalog
+- name: admin-auth
+- name: admin
+- name: cart
+- name: checkout
+- name: orders
+- name: payments
+- name: notifications
+- name: webhooks
 paths:
   /v1/health:
     get:
       operationId: getHealth
       summary: Liveness and readiness probe
-      tags: [system]
+      tags:
+      - system
       security: []
       responses:
-        "200":
+        '200':
           description: Service is up
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Health"
+                $ref: '#/components/schemas/Health'
         default:
-          $ref: "#/components/responses/Problem"
-
-  # ---------- auth (customer) ----------
+          $ref: '#/components/responses/Problem'
   /v1/auth/password/sign-up:
     post:
       operationId: signUpWithPassword
       summary: Create a customer account with email and password (Argon2id, breached-password check)
-      tags: [auth]
+      tags:
+      - auth
       security: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PasswordSignUp"
+              $ref: '#/components/schemas/PasswordSignUp'
       responses:
-        "201":
+        '201':
           description: Account created; session issued
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Session"
-        "400":
-          $ref: "#/components/responses/Problem"
-        "403":
+                $ref: '#/components/schemas/Session'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '403':
           description: Turnstile verification failed (code TURNSTILE_FAILED)
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
-        "409":
+                $ref: '#/components/schemas/Problem'
+        '409':
           description: Email already registered (code EMAIL_TAKEN)
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
-        "429":
-          $ref: "#/components/responses/Problem"
+                $ref: '#/components/schemas/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/auth/password/sign-in:
     post:
       operationId: signInWithPassword
       summary: Sign in with email and password
-      tags: [auth]
+      tags:
+      - auth
       security: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PasswordSignIn"
+              $ref: '#/components/schemas/PasswordSignIn'
       responses:
-        "200":
+        '200':
           description: Session issued
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Session"
-        "401":
+                $ref: '#/components/schemas/Session'
+        '401':
           description: Invalid credentials (code INVALID_CREDENTIALS; same response for unknown email)
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
-        "403":
+                $ref: '#/components/schemas/Problem'
+        '403':
           description: Turnstile required after 3 failures (code TURNSTILE_FAILED)
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
-        "429":
-          $ref: "#/components/responses/Problem"
+                $ref: '#/components/schemas/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/auth/otp/email:
     post:
       operationId: requestEmailOtp
       summary: Send a 6-digit email OTP (5 min TTL, 5 attempts, send limit 3 per 10 min)
-      tags: [auth]
+      tags:
+      - auth
       security: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/EmailOtpRequest"
+              $ref: '#/components/schemas/EmailOtpRequest'
       responses:
-        "202":
+        '202':
           description: Code sent if the address is valid (no account enumeration)
-        "403":
+        '403':
           description: Turnstile failed (code TURNSTILE_FAILED)
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
-        "429":
-          $ref: "#/components/responses/Problem"
+                $ref: '#/components/schemas/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/auth/otp/phone:
     post:
       operationId: requestPhoneOtp
       summary: Send a 6-digit KR phone OTP via SOLAPI port (5 min TTL, 5 attempts)
-      tags: [auth]
+      tags:
+      - auth
       security: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PhoneOtpRequest"
+              $ref: '#/components/schemas/PhoneOtpRequest'
       responses:
-        "202":
+        '202':
           description: Code sent if the number is valid
-        "403":
+        '403':
           description: Turnstile failed (code TURNSTILE_FAILED)
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
-        "429":
-          $ref: "#/components/responses/Problem"
+                $ref: '#/components/schemas/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/auth/otp/verify:
     post:
       operationId: verifyOtp
       summary: Verify an email or phone OTP and issue a session
       description: Sixth attempt on a code returns 429 OTP_LOCKED. Codes are HMAC-hashed at rest.
-      tags: [auth]
+      tags:
+      - auth
       security: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/OtpVerifyRequest"
+              $ref: '#/components/schemas/OtpVerifyRequest'
       responses:
-        "200":
+        '200':
           description: Session issued (account created on first verify)
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Session"
-        "401":
+                $ref: '#/components/schemas/Session'
+        '401':
           description: Wrong or expired code (code OTP_INVALID)
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
-        "429":
+                $ref: '#/components/schemas/Problem'
+        '429':
           description: Attempts exhausted (code OTP_LOCKED)
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
+                $ref: '#/components/schemas/Problem'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/auth/refresh:
     post:
       operationId: refreshSession
       summary: Rotate the refresh token (reuse revokes the whole family)
       description: Web sends the HttpOnly SameSite=Strict cookie and no body; mobile sends `refreshToken` in the body.
-      tags: [auth]
+      tags:
+      - auth
       security: []
       requestBody:
         required: false
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/RefreshRequest"
+              $ref: '#/components/schemas/RefreshRequest'
       responses:
-        "200":
+        '200':
           description: New access token and rotated refresh token
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Session"
-        "401":
+                $ref: '#/components/schemas/Session'
+        '401':
           description: Unknown, expired or reused token (code REFRESH_INVALID)
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
+                $ref: '#/components/schemas/Problem'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/auth/logout:
     post:
       operationId: logout
       summary: Revoke the current session family
-      tags: [auth]
+      tags:
+      - auth
       responses:
-        "204":
+        '204':
           description: Session revoked
-        "401":
-          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: '#/components/responses/Problem'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/auth/passkeys:
     post:
       operationId: registerPasskey
       summary: Register a WebAuthn credential (stub; feature flag auth.passkey, off by default)
       x-permission: self (authenticated)
-      tags: [auth]
+      tags:
+      - auth
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PasskeyCredential"
+              $ref: '#/components/schemas/PasskeyCredential'
       responses:
-        "201":
+        '201':
           description: Credential stored
-        "404":
+        '404':
           description: Flag off (code FEATURE_DISABLED)
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
+                $ref: '#/components/schemas/Problem'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/auth/passkeys/assertion:
     post:
       operationId: assertPasskey
       summary: Verify a WebAuthn assertion (stub; feature flag auth.passkey)
-      tags: [auth]
+      tags:
+      - auth
       security: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PasskeyCredential"
+              $ref: '#/components/schemas/PasskeyCredential'
       responses:
-        "200":
+        '200':
           description: Session issued
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Session"
-        "404":
+                $ref: '#/components/schemas/Session'
+        '404':
           description: Flag off (code FEATURE_DISABLED)
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
+                $ref: '#/components/schemas/Problem'
         default:
-          $ref: "#/components/responses/Problem"
-
-  # ---------- me ----------
+          $ref: '#/components/responses/Problem'
   /v1/me:
     get:
       operationId: getMe
       summary: Current user profile and roles
       x-permission: self (authenticated)
-      tags: [me]
+      tags:
+      - me
       responses:
-        "200":
+        '200':
           description: Profile
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Me"
-        "401":
-          $ref: "#/components/responses/Problem"
+                $ref: '#/components/schemas/Me'
+        '401':
+          $ref: '#/components/responses/Problem'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
     patch:
       operationId: updateMe
       summary: Update display name
       x-permission: self (authenticated)
-      tags: [me]
+      tags:
+      - me
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/MeUpdate"
+              $ref: '#/components/schemas/MeUpdate'
       responses:
-        "200":
+        '200':
           description: Updated profile
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Me"
+                $ref: '#/components/schemas/Me'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/me/locale:
     put:
       operationId: setMyLocale
       summary: Set preferred locale (also sent per request via Accept-Language)
       x-permission: self (authenticated)
-      tags: [me]
+      tags:
+      - me
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/LocaleUpdate"
+              $ref: '#/components/schemas/LocaleUpdate'
       responses:
-        "200":
+        '200':
           description: Locale saved
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Me"
+                $ref: '#/components/schemas/Me'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/me/roles:
     get:
       operationId: getMyRoles
       summary: Roles granted to the current user (SELLER is a grant on a CUSTOMER account)
       x-permission: self (authenticated)
-      tags: [me]
+      tags:
+      - me
       responses:
-        "200":
+        '200':
           description: Role list
           content:
             application/json:
               schema:
                 type: object
-                required: [roles]
+                required:
+                - roles
                 properties:
                   roles:
                     type: array
                     items:
-                      $ref: "#/components/schemas/Role"
+                      $ref: '#/components/schemas/Role'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/me/permissions:
     get:
       x-kovil-phase: P2
       operationId: getMyPermissions
       summary: Effective permission strings (30 s server cache; not in JWT)
       x-permission: self (authenticated)
-      tags: [me]
+      tags:
+      - me
       responses:
-        "200":
+        '200':
           description: Permission strings
           content:
             application/json:
               schema:
                 type: object
-                required: [permissions]
+                required:
+                - permissions
                 properties:
                   permissions:
                     type: array
                     items:
                       type: string
-                      pattern: "^[a-z-]+(:[a-z-]+)+$"
+                      pattern: ^[a-z-]+(:[a-z-]+)+$
         default:
-          $ref: "#/components/responses/Problem"
-
-  # ---------- seller onboarding and profile ----------
+          $ref: '#/components/responses/Problem'
   /v1/seller-applications:
     post:
       operationId: applyForSeller
       summary: Request the SELLER grant (E-Commerce Act art. 20 fields, ADR-033)
       x-permission: self (authenticated CUSTOMER)
-      tags: [seller]
+      tags:
+      - seller
       parameters:
-        - $ref: "#/components/parameters/IdempotencyKey"
+      - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/SellerApplicationDraft"
+              $ref: '#/components/schemas/SellerApplicationDraft'
       responses:
-        "201":
+        '201':
           description: Application REQUESTED
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SellerApplication"
-        "409":
+                $ref: '#/components/schemas/SellerApplication'
+        '409':
           description: Open application already exists (code APPLICATION_OPEN)
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
+                $ref: '#/components/schemas/Problem'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/seller-applications/me:
     get:
       operationId: getMySellerApplication
       summary: Status of my seller application
       x-permission: self (authenticated CUSTOMER)
-      tags: [seller]
+      tags:
+      - seller
       responses:
-        "200":
+        '200':
           description: Latest application
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SellerApplication"
-        "404":
-          $ref: "#/components/responses/Problem"
+                $ref: '#/components/schemas/SellerApplication'
+        '404':
+          $ref: '#/components/responses/Problem'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/seller/profile:
     get:
       operationId: getMySellerProfile
       summary: My seller profile (identifiers masked)
       x-permission: seller:profile:read (SELLER grant, server-verified)
-      tags: [seller]
+      tags:
+      - seller
       responses:
-        "200":
+        '200':
           description: Seller profile
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SellerProfile"
-        "403":
+                $ref: '#/components/schemas/SellerProfile'
+        '403':
           description: SELLER grant missing (code AUTH_FORBIDDEN)
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
+                $ref: '#/components/schemas/Problem'
         default:
-          $ref: "#/components/responses/Problem"
-
-  # ---------- seller products ----------
+          $ref: '#/components/responses/Problem'
   /v1/seller/products:
     get:
       operationId: listMySellerProducts
       summary: My products (all statuses), cursor paged
       x-permission: seller:product:write (own rows only)
-      tags: [seller]
+      tags:
+      - seller
       parameters:
-        - $ref: "#/components/parameters/Cursor"
-        - $ref: "#/components/parameters/Limit"
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
       responses:
-        "200":
+        '200':
           description: Page of my products
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SellerProductPage"
+                $ref: '#/components/schemas/SellerProductPage'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
     post:
       operationId: createSellerProduct
       summary: Create a DRAFT product
       x-permission: seller:product:write (own rows only)
-      tags: [seller]
+      tags:
+      - seller
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/SellerProductDraft"
+              $ref: '#/components/schemas/SellerProductDraft'
       responses:
-        "201":
+        '201':
           description: DRAFT created
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SellerProduct"
-        "400":
-          $ref: "#/components/responses/Problem"
-        "403":
-          $ref: "#/components/responses/Problem"
+                $ref: '#/components/schemas/SellerProduct'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/seller/products/{id}:
     parameters:
-      - $ref: "#/components/parameters/Id"
+    - $ref: '#/components/parameters/Id'
     get:
       operationId: getMySellerProduct
       summary: One of my products
       x-permission: seller:product:write (own rows only; 404 for others)
-      tags: [seller]
+      tags:
+      - seller
       responses:
-        "200":
+        '200':
           description: Product
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SellerProduct"
-        "404":
-          $ref: "#/components/responses/Problem"
+                $ref: '#/components/schemas/SellerProduct'
+        '404':
+          $ref: '#/components/responses/Problem'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
     patch:
       operationId: updateSellerProduct
       summary: Edit a DRAFT or REJECTED product (LIVE edits go through review)
       x-permission: seller:product:write (own rows only)
-      tags: [seller]
+      tags:
+      - seller
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/SellerProductPatch"
+              $ref: '#/components/schemas/SellerProductPatch'
       responses:
-        "200":
+        '200':
           description: Updated
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SellerProduct"
-        "409":
+                $ref: '#/components/schemas/SellerProduct'
+        '409':
           description: Illegal state for edit (code ILLEGAL_TRANSITION)
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
+                $ref: '#/components/schemas/Problem'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
     delete:
       operationId: deleteSellerProduct
       summary: Delete a DRAFT product
       x-permission: seller:product:write (own rows only)
-      tags: [seller]
+      tags:
+      - seller
       responses:
-        "204":
+        '204':
           description: Deleted
-        "409":
+        '409':
           description: Only DRAFT can be deleted (code ILLEGAL_TRANSITION)
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
+                $ref: '#/components/schemas/Problem'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/seller/products/{id}/submit:
     parameters:
-      - $ref: "#/components/parameters/Id"
+    - $ref: '#/components/parameters/Id'
     post:
       operationId: submitSellerProduct
       summary: Submit DRAFT (or REJECTED) for review; DRAFT to PENDING_REVIEW
       x-permission: seller:product:write (own rows only)
-      tags: [seller]
+      tags:
+      - seller
       responses:
-        "200":
+        '200':
           description: PENDING_REVIEW
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SellerProduct"
-        "409":
+                $ref: '#/components/schemas/SellerProduct'
+        '409':
           description: Illegal transition (code ILLEGAL_TRANSITION)
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
+                $ref: '#/components/schemas/Problem'
         default:
-          $ref: "#/components/responses/Problem"
-
-  # ---------- catalog (public) ----------
+          $ref: '#/components/responses/Problem'
   /v1/categories:
     get:
       operationId: listCategories
       summary: Category tree (ordered; names resolved from Accept-Language, ko/en fallback)
-      tags: [catalog]
+      tags:
+      - catalog
       security: []
       parameters:
-        - $ref: "#/components/parameters/Lang"
+      - $ref: '#/components/parameters/Lang'
       responses:
-        "200":
+        '200':
           description: Tree of root categories
           content:
             application/json:
               schema:
                 type: object
-                required: [items]
+                required:
+                - items
                 properties:
                   items:
                     type: array
                     items:
-                      $ref: "#/components/schemas/Category"
+                      $ref: '#/components/schemas/Category'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/products:
     get:
       operationId: listProducts
       summary: Live products, cursor paged, filterable (LIVE only)
-      tags: [catalog]
+      tags:
+      - catalog
       security: []
       parameters:
-        - $ref: "#/components/parameters/Cursor"
-        - $ref: "#/components/parameters/Limit"
-        - $ref: "#/components/parameters/Lang"
-        - name: categoryId
-          in: query
-          schema:
-            $ref: "#/components/schemas/Id"
-        - name: q
-          in: query
-          description: Free-text match on title and brand (PG FTS + pg_trgm)
-          schema:
-            type: string
-            maxLength: 100
-        - name: fit
-          in: query
-          schema:
-            $ref: "#/components/schemas/Fit"
-        - name: size
-          in: query
-          schema:
-            type: string
-            maxLength: 16
-        - name: minPriceKrw
-          in: query
-          schema:
-            $ref: "#/components/schemas/Money"
-        - name: maxPriceKrw
-          in: query
-          schema:
-            $ref: "#/components/schemas/Money"
-        - name: sort
-          in: query
-          schema:
-            type: string
-            enum: [NEWEST, PRICE_ASC, PRICE_DESC]
-            default: NEWEST
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Lang'
+      - name: categoryId
+        in: query
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: q
+        in: query
+        description: Free-text match on title and brand (PG FTS + pg_trgm)
+        schema:
+          type: string
+          maxLength: 100
+      - name: fit
+        in: query
+        schema:
+          $ref: '#/components/schemas/Fit'
+      - name: size
+        in: query
+        schema:
+          type: string
+          maxLength: 16
+      - name: minPriceKrw
+        in: query
+        schema:
+          $ref: '#/components/schemas/Money'
+      - name: maxPriceKrw
+        in: query
+        schema:
+          $ref: '#/components/schemas/Money'
+      - name: sort
+        in: query
+        schema:
+          type: string
+          enum:
+          - NEWEST
+          - PRICE_ASC
+          - PRICE_DESC
+          default: NEWEST
       responses:
-        "200":
+        '200':
           description: Page of product summaries
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ProductSummaryPage"
-        "400":
-          $ref: "#/components/responses/Problem"
+                $ref: '#/components/schemas/ProductSummaryPage'
+        '400':
+          $ref: '#/components/responses/Problem'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/categories/{slug}/products:
     get:
       operationId: listCategoryProducts
       summary: Live products of one category by slug (used by apps/web ISR)
-      tags: [catalog]
+      tags:
+      - catalog
       security: []
       parameters:
-        - name: slug
-          in: path
-          required: true
-          schema:
-            type: string
-            pattern: "^[a-z0-9-]{1,64}$"
-        - $ref: "#/components/parameters/Cursor"
-        - $ref: "#/components/parameters/Limit"
-        - $ref: "#/components/parameters/Lang"
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-z0-9-]{1,64}$
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Lang'
       responses:
-        "200":
+        '200':
           description: Page of product summaries
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ProductSummaryPage"
-        "404":
-          $ref: "#/components/responses/Problem"
+                $ref: '#/components/schemas/ProductSummaryPage'
+        '404':
+          $ref: '#/components/responses/Problem'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/products/{id}:
     parameters:
-      - $ref: "#/components/parameters/Id"
-      - $ref: "#/components/parameters/Lang"
+    - $ref: '#/components/parameters/Id'
+    - $ref: '#/components/parameters/Lang'
     get:
       operationId: getProduct
       summary: Product detail with variants, size chart and seller identity (E-Commerce Act art. 20)
-      tags: [catalog]
+      tags:
+      - catalog
       security: []
       responses:
-        "200":
+        '200':
           description: Product
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ProductDetail"
-        "404":
-          $ref: "#/components/responses/Problem"
+                $ref: '#/components/schemas/ProductDetail'
+        '404':
+          $ref: '#/components/responses/Problem'
         default:
-          $ref: "#/components/responses/Problem"
-
-  # ---------- admin auth (console, staff MFA) ----------
+          $ref: '#/components/responses/Problem'
   /v1/admin/auth/challenge:
     post:
       operationId: startStaffLogin
       summary: Step 1 of staff login; returns passkey options and whether TOTP fallback is allowed
-      tags: [admin-auth]
+      tags:
+      - admin-auth
       security: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/StaffChallengeRequest"
+              $ref: '#/components/schemas/StaffChallengeRequest'
       responses:
-        "200":
+        '200':
           description: Challenge issued (same shape for unknown accounts)
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/LoginChallenge"
-        "403":
+                $ref: '#/components/schemas/LoginChallenge'
+        '403':
           description: Turnstile failed (code TURNSTILE_FAILED)
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
-        "429":
-          $ref: "#/components/responses/Problem"
+                $ref: '#/components/schemas/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/admin/auth/passkey:
     post:
       operationId: completeStaffPasskey
       summary: Step 2 (passkey). Session cookie set on success
-      tags: [admin-auth]
+      tags:
+      - admin-auth
       security: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/StaffPasskeyRequest"
+              $ref: '#/components/schemas/StaffPasskeyRequest'
       responses:
-        "204":
+        '204':
           description: Session started (8 h absolute / 1 h idle)
-        "401":
+        '401':
           description: Assertion invalid (code INVALID_CREDENTIALS)
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
+                $ref: '#/components/schemas/Problem'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/admin/auth/totp:
     post:
       operationId: completeStaffTotp
       summary: Step 2 (TOTP fallback, mandatory MFA for STAFF and above). Session cookie set on success
-      tags: [admin-auth]
+      tags:
+      - admin-auth
       security: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/StaffTotpRequest"
+              $ref: '#/components/schemas/StaffTotpRequest'
       responses:
-        "204":
+        '204':
           description: Session started
-        "401":
+        '401':
           description: Wrong code or expired challenge (code INVALID_CREDENTIALS)
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
-        "429":
+                $ref: '#/components/schemas/Problem'
+        '429':
           description: Attempts exhausted (code OTP_LOCKED)
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
+                $ref: '#/components/schemas/Problem'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/admin/auth/logout:
     post:
       operationId: logoutStaff
       summary: End the staff session
-      tags: [admin-auth]
+      tags:
+      - admin-auth
       responses:
-        "204":
+        '204':
           description: Session ended
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/admin/me:
     get:
       operationId: getAdminMe
       summary: Current staff identity and MFA state (console route guards)
       x-permission: console:access
-      tags: [admin]
+      tags:
+      - admin
       responses:
-        "200":
+        '200':
           description: Staff profile
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AdminMe"
+                $ref: '#/components/schemas/AdminMe'
         default:
-          $ref: "#/components/responses/Problem"
-
-  # ---------- admin: review queue ----------
+          $ref: '#/components/responses/Problem'
   /v1/admin/products/review:
     get:
       operationId: listReviewQueue
       summary: Products in PENDING_REVIEW, oldest first
       x-permission: product:review
-      tags: [admin]
+      tags:
+      - admin
       parameters:
-        - $ref: "#/components/parameters/Cursor"
-        - $ref: "#/components/parameters/Limit"
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
       responses:
-        "200":
+        '200':
           description: Review queue page
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ReviewPage"
+                $ref: '#/components/schemas/ReviewPage'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/admin/products/{id}:
     parameters:
-      - $ref: "#/components/parameters/Id"
+    - $ref: '#/components/parameters/Id'
     get:
       operationId: getReviewDetail
       summary: Product under review, full content
       x-permission: product:review
-      tags: [admin]
+      tags:
+      - admin
       responses:
-        "200":
+        '200':
           description: Detail
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ReviewDetail"
-        "404":
-          $ref: "#/components/responses/Problem"
+                $ref: '#/components/schemas/ReviewDetail'
+        '404':
+          $ref: '#/components/responses/Problem'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/admin/products/{id}/approve:
     parameters:
-      - $ref: "#/components/parameters/Id"
+    - $ref: '#/components/parameters/Id'
     post:
       operationId: approveProduct
       summary: Approve; PENDING_REVIEW to LIVE. `version` is the optimistic lock (stale = 409)
       x-permission: product:review
-      tags: [admin]
+      tags:
+      - admin
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ApproveRequest"
+              $ref: '#/components/schemas/ApproveRequest'
       responses:
-        "200":
+        '200':
           description: LIVE
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ReviewDetail"
-        "409":
+                $ref: '#/components/schemas/ReviewDetail'
+        '409':
           description: Stale version or illegal transition (code ILLEGAL_TRANSITION / VERSION_CONFLICT)
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
+                $ref: '#/components/schemas/Problem'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/admin/products/{id}/reject:
     parameters:
-      - $ref: "#/components/parameters/Id"
+    - $ref: '#/components/parameters/Id'
     post:
       operationId: rejectProduct
       summary: Reject with reason; PENDING_REVIEW to REJECTED. Seller sees reason
       x-permission: product:review
-      tags: [admin]
+      tags:
+      - admin
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/RejectRequest"
+              $ref: '#/components/schemas/RejectRequest'
       responses:
-        "200":
+        '200':
           description: REJECTED
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ReviewDetail"
-        "409":
+                $ref: '#/components/schemas/ReviewDetail'
+        '409':
           description: Illegal transition (code ILLEGAL_TRANSITION)
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
+                $ref: '#/components/schemas/Problem'
         default:
-          $ref: "#/components/responses/Problem"
-
-  # ---------- admin: sellers ----------
+          $ref: '#/components/responses/Problem'
   /v1/admin/sellers:
     get:
       operationId: listSellers
       summary: Sellers with KYC status
       x-permission: seller:kyc:read
-      tags: [admin]
+      tags:
+      - admin
       parameters:
-        - $ref: "#/components/parameters/Cursor"
-        - $ref: "#/components/parameters/Limit"
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
       responses:
-        "200":
+        '200':
           description: Seller page
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AdminSellerPage"
+                $ref: '#/components/schemas/AdminSellerPage'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/admin/seller-applications:
     get:
       operationId: listSellerApplications
       summary: Seller applications awaiting review (REQUESTED or VERIFYING)
       x-permission: seller:kyc:review
-      tags: [admin]
+      tags:
+      - admin
       parameters:
-        - $ref: "#/components/parameters/Cursor"
-        - $ref: "#/components/parameters/Limit"
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
       responses:
-        "200":
-          description: Application page
+        '200':
+          description: Application page (items are AdminApplicationView)
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SellerApplicationPage"
+                $ref: '#/components/schemas/AdminApplicationPage'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/admin/seller-applications/{id}/approve:
     parameters:
-      - $ref: "#/components/parameters/Id"
+    - $ref: '#/components/parameters/Id'
     post:
       operationId: approveSellerApplication
       summary: Approve; grants SELLER (audited)
       x-permission: seller:kyc:review
-      tags: [admin]
+      tags:
+      - admin
       responses:
-        "200":
+        '200':
           description: APPROVED
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SellerApplication"
-        "409":
+                $ref: '#/components/schemas/SellerApplication'
+        '409':
           description: Illegal transition (code ILLEGAL_TRANSITION)
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
+                $ref: '#/components/schemas/Problem'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/admin/seller-applications/{id}/reject:
     parameters:
-      - $ref: "#/components/parameters/Id"
+    - $ref: '#/components/parameters/Id'
     post:
       operationId: rejectSellerApplication
       summary: Reject with reason
       x-permission: seller:kyc:review
-      tags: [admin]
+      tags:
+      - admin
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/RejectRequest"
+              $ref: '#/components/schemas/RejectRequest'
       responses:
-        "200":
+        '200':
           description: REJECTED
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SellerApplication"
-        "409":
+                $ref: '#/components/schemas/SellerApplication'
+        '409':
           description: Illegal transition (code ILLEGAL_TRANSITION)
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
+                $ref: '#/components/schemas/Problem'
         default:
-          $ref: "#/components/responses/Problem"
-
-  # ---------- admin: users and roles ----------
+          $ref: '#/components/responses/Problem'
   /v1/admin/users:
     get:
       operationId: listUsers
       summary: Users search; phone masked (last 4 only)
       x-permission: user:read
-      tags: [admin]
+      tags:
+      - admin
       parameters:
-        - name: q
-          in: query
-          description: Exact match on email or phone via blind index
-          schema:
-            type: string
-            maxLength: 255
-        - $ref: "#/components/parameters/Cursor"
-        - $ref: "#/components/parameters/Limit"
+      - name: q
+        in: query
+        description: Exact match on email or phone via blind index
+        schema:
+          type: string
+          maxLength: 255
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
       responses:
-        "200":
+        '200':
           description: User page
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AdminUserPage"
+                $ref: '#/components/schemas/AdminUserPage'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/admin/users/{id}/status:
     parameters:
-      - $ref: "#/components/parameters/Id"
+    - $ref: '#/components/parameters/Id'
     patch:
       operationId: setUserStatus
       summary: Lock, unlock or delete an account. Revokes sessions
       x-permission: user:status:write (ADMIN; not own account)
-      tags: [admin]
+      tags:
+      - admin
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/UserStatusUpdate"
+              $ref: '#/components/schemas/UserStatusUpdate'
       responses:
-        "204":
+        '204':
           description: Status updated
-        "403":
+        '403':
           description: Forbidden target or self-edit (code AUTH_FORBIDDEN)
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
+                $ref: '#/components/schemas/Problem'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/admin/users/{id}/roles:
     parameters:
-      - $ref: "#/components/parameters/Id"
+    - $ref: '#/components/parameters/Id'
     post:
       operationId: grantRole
       summary: Grant a role. Nobody edits own roles. ADMIN cannot grant ADMIN or DEVELOPER
       x-permission: role:grant (DEVELOPER for ADMIN/DEVELOPER; ADMIN for STAFF/SELLER/CUSTOMER)
-      tags: [admin]
+      tags:
+      - admin
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/RoleGrant"
+              $ref: '#/components/schemas/RoleGrant'
       responses:
-        "204":
+        '204':
           description: Granted (audit row written)
-        "403":
+        '403':
           description: Rule violation (code AUTH_FORBIDDEN)
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
+                $ref: '#/components/schemas/Problem'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/admin/users/{id}/roles/{role}:
     parameters:
-      - $ref: "#/components/parameters/Id"
-      - name: role
-        in: path
-        required: true
-        schema:
-          $ref: "#/components/schemas/Role"
+    - $ref: '#/components/parameters/Id'
+    - name: role
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/Role'
     delete:
       operationId: revokeRole
       summary: Revoke a role. Same guard rules as grant
       x-permission: role:grant (same rules as grant)
-      tags: [admin]
+      tags:
+      - admin
       responses:
-        "204":
+        '204':
           description: Revoked (audit row written)
-        "403":
+        '403':
           description: Rule violation (code AUTH_FORBIDDEN)
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
+                $ref: '#/components/schemas/Problem'
         default:
-          $ref: "#/components/responses/Problem"
-
-  # ---------- admin: audit ----------
+          $ref: '#/components/responses/Problem'
   /v1/admin/audit-logs:
     get:
       operationId: listAuditLogs
       summary: Append-only audit query (reading is itself audited)
       x-permission: audit:read (ADMIN read; DEVELOPER full)
-      tags: [admin]
+      tags:
+      - admin
       parameters:
-        - name: actorId
-          in: query
-          schema:
-            $ref: "#/components/schemas/Id"
-        - name: action
-          in: query
-          schema:
-            type: string
-            maxLength: 64
-        - name: targetType
-          in: query
-          schema:
-            type: string
-            maxLength: 64
-        - name: from
-          in: query
-          schema:
-            type: string
-            format: date-time
-        - name: to
-          in: query
-          schema:
-            type: string
-            format: date-time
-        - $ref: "#/components/parameters/Cursor"
-        - $ref: "#/components/parameters/Limit"
+      - name: actorId
+        in: query
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: action
+        in: query
+        schema:
+          type: string
+          maxLength: 64
+      - name: targetType
+        in: query
+        schema:
+          type: string
+          maxLength: 64
+      - name: from
+        in: query
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        schema:
+          type: string
+          format: date-time
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
       responses:
-        "200":
+        '200':
           description: Audit page (newest first)
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AuditPage"
+                $ref: '#/components/schemas/AuditPage'
         default:
-          $ref: "#/components/responses/Problem"
-
-  # ---------- admin: system settings and change requests ----------
+          $ref: '#/components/responses/Problem'
   /v1/admin/settings:
     get:
       operationId: listSettings
       summary: All system settings
       x-permission: setting:read
-      tags: [admin]
+      tags:
+      - admin
       responses:
-        "200":
+        '200':
           description: Settings
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/SystemSetting"
+                  $ref: '#/components/schemas/SystemSetting'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/admin/settings/{key}:
     parameters:
-      - name: key
-        in: path
-        required: true
-        schema:
-          type: string
-          pattern: "^[a-z][a-z0-9_.]{0,63}$"
+    - name: key
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: ^[a-z][a-z0-9_.]{0,63}$
     put:
       operationId: updateSetting
       summary: Update a setting. Non-critical applies now (200). Critical creates a change_request (202) with 24 h cooldown
-      description: |
-        critical=false: 200 SystemSetting, audited.
+      description: 'critical=false: 200 SystemSetting, audited.
+
         critical=true: DEVELOPER only (403 otherwise). Requires step-up (passkey within 5 min) else 412 STEP_UP_REQUIRED
+
         until auth.passkey is enabled. Returns 202 with the ChangeRequest; it is applied via /apply after cooldown.
+
+        '
       x-permission: setting:write; setting:critical:write (DEVELOPER only)
-      tags: [admin]
+      tags:
+      - admin
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/SettingUpdate"
+              $ref: '#/components/schemas/SettingUpdate'
       responses:
-        "200":
+        '200':
           description: Non-critical setting applied
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SystemSetting"
-        "202":
+                $ref: '#/components/schemas/SystemSetting'
+        '202':
           description: Critical change requested; cooldown started
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ChangeRequest"
-        "403":
+                $ref: '#/components/schemas/ChangeRequest'
+        '403':
           description: Not DEVELOPER for critical key (code AUTH_FORBIDDEN)
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
-        "412":
-          description: Step-up required (code STEP_UP_REQUIRED)
+                $ref: '#/components/schemas/Problem'
+        '412':
+          description: STEP_UP_REQUIRED for critical keys without a valid token
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
+                $ref: '#/components/schemas/Problem'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - name: X-Step-Up-Token
+        in: header
+        required: false
+        schema:
+          type: string
   /v1/admin/change-requests:
     get:
       operationId: listChangeRequests
       summary: Critical-setting change requests
       x-permission: setting:critical:write (DEVELOPER)
-      tags: [admin]
+      tags:
+      - admin
       parameters:
-        - $ref: "#/components/parameters/Cursor"
-        - $ref: "#/components/parameters/Limit"
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
       responses:
-        "200":
+        '200':
           description: Change requests
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ChangeRequestPage"
+                $ref: '#/components/schemas/ChangeRequestPage'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
     post:
       operationId: createChangeRequest
       summary: Request a critical-setting change (same effect as PUT on a critical key)
       x-permission: setting:critical:write (DEVELOPER)
-      tags: [admin]
+      tags:
+      - admin
       parameters:
-        - $ref: "#/components/parameters/IdempotencyKey"
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - name: X-Step-Up-Token
+        in: header
+        required: false
+        schema:
+          type: string
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ChangeRequestCreate"
+              $ref: '#/components/schemas/ChangeRequestCreate'
       responses:
-        "201":
+        '201':
           description: Requested; applicable at applicableAt
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ChangeRequest"
-        "403":
+                $ref: '#/components/schemas/ChangeRequest'
+        '403':
           description: Not DEVELOPER (code AUTH_FORBIDDEN)
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
+                $ref: '#/components/schemas/Problem'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
+        '412':
+          description: STEP_UP_REQUIRED without a valid token
   /v1/admin/change-requests/{id}/apply:
     parameters:
-      - $ref: "#/components/parameters/Id"
+    - $ref: '#/components/parameters/Id'
     post:
       operationId: applyChangeRequest
       summary: Apply a pending change after cooldown. Writes audit rows for request and apply
       x-permission: setting:critical:write (DEVELOPER)
-      tags: [admin]
+      tags:
+      - admin
       responses:
-        "200":
+        '200':
           description: Applied
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ChangeRequest"
-        "409":
+                $ref: '#/components/schemas/ChangeRequest'
+        '409':
           description: Cooldown not elapsed (code COOLDOWN_ACTIVE) or not pending (code ILLEGAL_TRANSITION)
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
-        "412":
-          description: Step-up required (code STEP_UP_REQUIRED)
+                $ref: '#/components/schemas/Problem'
+        '412':
+          description: STEP_UP_REQUIRED without a valid token
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
+                $ref: '#/components/schemas/Problem'
         default:
-          $ref: "#/components/responses/Problem"
-
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - name: X-Step-Up-Token
+        in: header
+        required: false
+        schema:
+          type: string
   /v1/cart:
     get:
       operationId: getCart
       summary: My cart, grouped per seller with seller identity block
       x-permission: self (CUSTOMER)
-      tags: [cart]
+      tags:
+      - cart
       responses:
-        "200":
+        '200':
           description: Cart
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Cart"
+                $ref: '#/components/schemas/Cart'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/cart/items/{skuId}:
     parameters:
-      - $ref: "#/components/parameters/SkuId"
+    - $ref: '#/components/parameters/SkuId'
     put:
       operationId: setCartItemQty
       summary: Add or set quantity of a SKU (idempotent PUT; qty 1-99, remove via DELETE)
       description: Re-checks stock and price server-side. Lines with insufficient stock are returned with available=false and block checkout.
       x-permission: self (CUSTOMER)
-      tags: [cart]
+      tags:
+      - cart
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CartItemUpdate"
+              $ref: '#/components/schemas/CartItemUpdate'
       responses:
-        "200":
+        '200':
           description: Updated cart
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Cart"
-        "404":
-          $ref: "#/components/responses/Problem"
-        "422":
+                $ref: '#/components/schemas/Cart'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
           description: SKU not purchasable (code CART_ITEM_UNAVAILABLE) or qty out of range (VALIDATION_FAILED)
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
+                $ref: '#/components/schemas/Problem'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
     delete:
       operationId: removeCartItem
       summary: Remove a SKU from my cart
       x-permission: self (CUSTOMER)
-      tags: [cart]
+      tags:
+      - cart
       responses:
-        "200":
+        '200':
           description: Updated cart
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Cart"
-        "404":
-          $ref: "#/components/responses/Problem"
+                $ref: '#/components/schemas/Cart'
+        '404':
+          $ref: '#/components/responses/Problem'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/orders:
     get:
       operationId: listMyOrders
       summary: My orders, newest first, cursor paged
       x-permission: self (CUSTOMER)
-      tags: [orders]
+      tags:
+      - orders
       parameters:
-        - $ref: "#/components/parameters/Cursor"
-        - $ref: "#/components/parameters/Limit"
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
       responses:
-        "200":
+        '200':
           description: Page of my orders
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/OrderPage"
+                $ref: '#/components/schemas/OrderPage'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
     post:
       operationId: createOrderFromCart
       summary: Checkout. Create CREATED order from cart, reserve stock (TTL 15 min), return Toss client params
-      description: |
-        ADR-031 step 1. Totals are computed server-side; client amounts are never trusted. Stock reservation
+      description: 'ADR-031 step 1. Totals are computed server-side; client amounts are never trusted. Stock reservation
+
         expires after 15 min (checkout saga S2, 03 §11.7.1). Replay with the same Idempotency-Key returns the stored response.
+
+        '
       x-permission: self (CUSTOMER)
-      tags: [checkout]
+      tags:
+      - checkout
       parameters:
-        - $ref: "#/components/parameters/IdempotencyKeyRequired"
+      - $ref: '#/components/parameters/IdempotencyKeyRequired'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CheckoutRequest"
+              $ref: '#/components/schemas/CheckoutRequest'
       responses:
-        "201":
+        '201':
           description: Order created; client calls Toss SDK requestPayment with `toss` params
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CheckoutOrder"
-        "409":
-          description: "Stock insufficient (ORDER_STOCK_INSUFFICIENT) or idempotency in flight (IDEMPOTENCY_IN_PROGRESS, Retry-After: 1)"
+                $ref: '#/components/schemas/CheckoutOrder'
+        '409':
+          description: 'Stock insufficient (ORDER_STOCK_INSUFFICIENT) or idempotency in flight (IDEMPOTENCY_IN_PROGRESS, Retry-After: 1)'
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
-        "422":
+                $ref: '#/components/schemas/Problem'
+        '422':
           description: Cart empty or unavailable lines (CART_EMPTY, CART_ITEM_UNAVAILABLE) or key reused with different body (IDEMPOTENCY_KEY_REUSED)
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
+                $ref: '#/components/schemas/Problem'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/orders/{id}:
     parameters:
-      - $ref: "#/components/parameters/Id"
+    - $ref: '#/components/parameters/Id'
     get:
       operationId: getMyOrder
       summary: My order detail with seller-order split, items and shipments
       x-permission: self (CUSTOMER, own rows only)
-      tags: [orders]
+      tags:
+      - orders
       responses:
-        "200":
+        '200':
           description: Order
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Order"
-        "404":
-          $ref: "#/components/responses/Problem"
+                $ref: '#/components/schemas/Order'
+        '404':
+          $ref: '#/components/responses/Problem'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/orders/{id}/cancel:
     parameters:
-      - $ref: "#/components/parameters/Id"
+    - $ref: '#/components/parameters/Id'
     post:
       operationId: cancelMyOrder
       summary: Cancel before any seller shipment. Full Toss cancel when PAID (refund saga, full amount only)
       description: Allowed while no seller_order is SHIPPED or later. Stock released; OrderCancelled emitted via outbox.
       x-permission: self (CUSTOMER, own rows only)
-      tags: [orders]
+      tags:
+      - orders
       parameters:
-        - $ref: "#/components/parameters/IdempotencyKeyRequired"
+      - $ref: '#/components/parameters/IdempotencyKeyRequired'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/OrderCancelRequest"
+              $ref: '#/components/schemas/OrderCancelRequest'
       responses:
-        "200":
+        '200':
           description: Cancelled order
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Order"
-        "409":
+                $ref: '#/components/schemas/Order'
+        '409':
           description: Not cancellable after shipment (ORDER_NOT_CANCELLABLE) or idempotency in flight
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
+                $ref: '#/components/schemas/Problem'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/payments/confirm:
     post:
       operationId: confirmPayment
       summary: Confirm Toss payment after buyer approval (ADR-031 step 3)
-      description: |
-        Server compares `amount` with the DB order total before calling Toss confirm (no DB tx open during the call).
+      description: 'Server compares `amount` with the DB order total before calling Toss confirm (no DB tx open during the call).
+
         Mismatch returns PAYMENT_AMOUNT_MISMATCH and never calls Toss. Order must be CREATED with unexpired reservation.
+
+        '
       x-permission: self (CUSTOMER, own order only)
-      tags: [payments]
+      tags:
+      - payments
       parameters:
-        - $ref: "#/components/parameters/IdempotencyKeyRequired"
+      - $ref: '#/components/parameters/IdempotencyKeyRequired'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PaymentConfirmRequest"
+              $ref: '#/components/schemas/PaymentConfirmRequest'
       responses:
-        "200":
+        '200':
           description: Order PAID
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/PaymentConfirmResult"
-        "409":
+                $ref: '#/components/schemas/PaymentConfirmResult'
+        '409':
           description: Order not payable or expired (ORDER_NOT_PAYABLE)
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
-        "422":
+                $ref: '#/components/schemas/Problem'
+        '422':
           description: Amount mismatch (PAYMENT_AMOUNT_MISMATCH)
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
-        "502":
+                $ref: '#/components/schemas/Problem'
+        '502':
           description: Toss unavailable or declined (TOSS_UNAVAILABLE / TOSS_PAYMENT_DECLINED)
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
+                $ref: '#/components/schemas/Problem'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/payments/fail:
     get:
       operationId: handleTossFailRedirect
       summary: Toss failUrl / cancel redirect target (browser GET, no bearer token)
-      description: |
-        Toss redirects the buyer here with orderId, code, message on failure or on buyer cancel (PAY_PROCESS_CANCELED).
+      description: 'Toss redirects the buyer here with orderId, code, message on failure or on buyer cancel (PAY_PROCESS_CANCELED).
+
         Query params are untrusted. Server re-fetches the payment by orderId from Toss before any state change
+
         (FAILED and stock release only after confirmation). Responds 302 to the app deep link.
+
+        '
       security: []
       x-permission: none (public redirect; state-checked)
-      tags: [payments]
+      tags:
+      - payments
       parameters:
-        - name: orderId
-          in: query
-          required: true
-          schema:
-            $ref: "#/components/schemas/OrderIdParam"
-        - name: code
-          in: query
-          required: false
-          schema:
-            type: string
-            maxLength: 64
-        - name: message
-          in: query
-          required: false
-          schema:
-            type: string
-            maxLength: 500
+      - name: orderId
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/OrderIdParam'
+      - name: code
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 64
+      - name: message
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 500
       responses:
-        "302":
+        '302':
           description: Redirect to app deep link (Location header)
           headers:
             Location:
               schema:
                 type: string
                 format: uri
-        "400":
-          $ref: "#/components/responses/Problem"
+        '400':
+          $ref: '#/components/responses/Problem'
   /v1/webhooks/toss:
     post:
       operationId: receiveTossWebhook
       summary: Toss payment status webhook (unauthenticated; signature-verified)
-      description: |
-        Verify `tosspayments-webhook-signature` against the raw body (UNVERIFIED header name, see docs/P3-allocation.md).
+      description: 'Verify `tosspayments-webhook-signature` against the raw body (UNVERIFIED header name, see docs/P3-allocation.md).
+
         Store raw body in webhook_inbox (dedupe), return 200 within 10 s (target 1 s), process async, re-fetch by orderId
+
         before any state change. Toss retries up to 7 times (1, 4, 16 ... 4096 min); handler must be idempotent.
+
+        '
       security: []
       x-permission: none (signature-verified)
-      tags: [webhooks]
+      tags:
+      - webhooks
       parameters:
-        - name: tosspayments-webhook-signature
-          in: header
-          required: true
-          description: UNVERIFIED header name (ADR-004 fallback dedupe key paymentKey+status+timestamp)
-          schema:
-            type: string
-            maxLength: 512
+      - name: tosspayments-webhook-signature
+        in: header
+        required: true
+        description: UNVERIFIED header name (ADR-004 fallback dedupe key paymentKey+status+timestamp)
+        schema:
+          type: string
+          maxLength: 512
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/TossWebhook"
+              $ref: '#/components/schemas/TossWebhook'
       responses:
-        "200":
+        '200':
           description: Accepted (no body)
-        "401":
+        '401':
           description: Signature invalid (WEBHOOK_SIGNATURE_INVALID); body not processed
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
+                $ref: '#/components/schemas/Problem'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/seller/orders:
     get:
       operationId: listMySellerOrders
       summary: My seller orders (seller split of buyer orders), cursor paged
       x-permission: seller:order:read (own rows only)
-      tags: [seller]
+      tags:
+      - seller
       parameters:
-        - $ref: "#/components/parameters/Cursor"
-        - $ref: "#/components/parameters/Limit"
-        - name: status
-          in: query
-          required: false
-          schema:
-            $ref: "#/components/schemas/SellerOrderStatus"
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      - name: status
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/SellerOrderStatus'
       responses:
-        "200":
+        '200':
           description: Page of my seller orders
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SellerOrderPage"
+                $ref: '#/components/schemas/SellerOrderPage'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/seller/orders/{id}/preparing:
     parameters:
-      - $ref: "#/components/parameters/Id"
+    - $ref: '#/components/parameters/Id'
     post:
       operationId: markSellerOrderPreparing
       summary: Mark a PAID seller order as PREPARING
       x-permission: seller:order:write (own rows only)
-      tags: [seller]
+      tags:
+      - seller
       responses:
-        "200":
+        '200':
           description: Updated seller order
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SellerOrder"
-        "404":
-          $ref: "#/components/responses/Problem"
-        "409":
+                $ref: '#/components/schemas/SellerOrder'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
           description: Invalid transition (SELLER_ORDER_INVALID_TRANSITION)
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
+                $ref: '#/components/schemas/Problem'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/seller/orders/{id}/shipment:
     parameters:
-      - $ref: "#/components/parameters/Id"
+    - $ref: '#/components/parameters/Id'
     post:
       operationId: markSellerOrderShipped
       summary: Mark PAID or PREPARING seller order as SHIPPED with carrier and tracking number
       description: Emits OrderShipped via outbox (notify consumer).
       x-permission: seller:order:write (own rows only)
-      tags: [seller]
+      tags:
+      - seller
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ShipmentRequest"
+              $ref: '#/components/schemas/ShipmentRequest'
       responses:
-        "200":
+        '200':
           description: Updated seller order
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SellerOrder"
-        "404":
-          $ref: "#/components/responses/Problem"
-        "409":
+                $ref: '#/components/schemas/SellerOrder'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
           description: Invalid transition (SELLER_ORDER_INVALID_TRANSITION)
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
+                $ref: '#/components/schemas/Problem'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/admin/returns:
     get:
       operationId: listAdminReturns
       summary: Staff return oversight, newest first (max 100, default 50). Buyer ids and photo keys are not exposed.
-      tags: [admin, returns]
+      tags:
+      - admin
+      - returns
       x-permission: admin:return:read
       security:
       - bearerAuth: []
       parameters:
-        - name: status
-          in: query
-          required: false
-          schema:
-            $ref: '#/components/schemas/ReturnStatus'
-        - name: kind
-          in: query
-          required: false
-          schema:
-            $ref: '#/components/schemas/ReturnKind'
-        - name: limit
-          in: query
-          required: false
-          schema:
-            type: integer
-            minimum: 1
-            maximum: 100
-            default: 50
+      - name: status
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/ReturnStatus'
+      - name: kind
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/ReturnKind'
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
       responses:
         '200':
           description: List
@@ -1718,17 +1798,19 @@ paths:
     get:
       operationId: getAdminReturn
       summary: Staff detail of one return request
-      tags: [admin, returns]
+      tags:
+      - admin
+      - returns
       x-permission: admin:return:read
       security:
       - bearerAuth: []
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
       responses:
         '200':
           description: Return request
@@ -1747,31 +1829,32 @@ paths:
       operationId: listAdminOrders
       summary: Console order list (support view; buyer shown as id only, no contact data)
       x-permission: order:read (STAFF and above)
-      tags: [admin]
+      tags:
+      - admin
       parameters:
-        - $ref: "#/components/parameters/Cursor"
-        - $ref: "#/components/parameters/Limit"
-        - name: status
-          in: query
-          required: false
-          schema:
-            $ref: "#/components/schemas/OrderStatus"
-        - name: orderNo
-          in: query
-          required: false
-          description: Exact match on support order number
-          schema:
-            type: string
-            maxLength: 32
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      - name: status
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/OrderStatus'
+      - name: orderNo
+        in: query
+        required: false
+        description: Exact match on support order number
+        schema:
+          type: string
+          maxLength: 32
       responses:
-        "200":
+        '200':
           description: Admin order page
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AdminOrderPage"
+                $ref: '#/components/schemas/AdminOrderPage'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/me/review-eligibility:
     get:
       operationId: getMyReviewEligibility
@@ -1782,12 +1865,12 @@ paths:
       security:
       - bearerAuth: []
       parameters:
-        - name: productId
-          in: query
-          required: true
-          schema:
-            type: string
-            format: uuid
+      - name: productId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
       responses:
         '200':
           description: Eligibility
@@ -1806,76 +1889,80 @@ paths:
       operationId: getNotificationPreferences
       summary: My channel preferences, marketing consent state and quiet hours (read-only policy)
       x-permission: self (CUSTOMER)
-      tags: [notifications]
+      tags:
+      - notifications
       responses:
-        "200":
+        '200':
           description: Preferences
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/NotificationPreferences"
+                $ref: '#/components/schemas/NotificationPreferences'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
     patch:
       operationId: updateNotificationPreferences
       summary: Change channel toggles. Service channels and marketing channels are separate
       description: Marketing channels take effect only while marketing consent is granted. SMS for marketing is opt-in only.
       x-permission: self (CUSTOMER)
-      tags: [notifications]
+      tags:
+      - notifications
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/NotificationPreferencesPatch"
+              $ref: '#/components/schemas/NotificationPreferencesPatch'
       responses:
-        "200":
+        '200':
           description: Updated preferences
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/NotificationPreferences"
-        "422":
-          $ref: "#/components/responses/Problem"
+                $ref: '#/components/schemas/NotificationPreferences'
+        '422':
+          $ref: '#/components/responses/Problem'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/me/consents:
     get:
       operationId: listMyConsents
       summary: My consent history (TERMS, PRIVACY, MARKETING)
       x-permission: self (CUSTOMER)
-      tags: [notifications]
+      tags:
+      - notifications
       responses:
-        "200":
+        '200':
           description: Consents
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ConsentList"
+                $ref: '#/components/schemas/ConsentList'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/me/consents/marketing:
     put:
       operationId: setMarketingConsent
       summary: Grant or withdraw 광고성 정보 수신 동의 (separate from service notices, ADR-034)
       description: Withdrawal takes effect immediately; ad-type messages stop before the next send.
       x-permission: self (CUSTOMER)
-      tags: [notifications]
+      tags:
+      - notifications
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/MarketingConsentUpdate"
+              $ref: '#/components/schemas/MarketingConsentUpdate'
       responses:
-        "200":
+        '200':
           description: Marketing consent record
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Consent"
+                $ref: '#/components/schemas/Consent'
         default:
-          $ref: "#/components/responses/Problem"
+          $ref: '#/components/responses/Problem'
   /v1/address/search:
     get:
       operationId: searchAddress
@@ -2144,6 +2231,61 @@ paths:
                 $ref: '#/components/schemas/IdResponse'
         '400':
           $ref: '#/components/responses/Problem'
+    get:
+      operationId: adminAdsListCampaigns
+      tags:
+      - ads-admin
+      x-permission: ad:manage or ad:review
+      parameters:
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - DRAFT
+          - ACTIVE
+          - PAUSED
+          - ENDED
+      - name: placement
+        in: query
+        schema:
+          $ref: '#/components/schemas/AdPlacement'
+      - name: partner
+        in: query
+        schema:
+          type: string
+      - name: cursor
+        in: query
+        schema:
+          type: string
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      responses:
+        '200':
+          description: Newest first
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                - nextCursor
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CampaignView'
+                  nextCursor:
+                    type:
+                    - string
+                    - 'null'
+        '400':
+          $ref: '#/components/responses/Problem'
   /v1/admin/ads/campaigns/{id}/status:
     put:
       operationId: adminAdsSetCampaignStatus
@@ -2214,6 +2356,24 @@ paths:
               schema:
                 $ref: '#/components/schemas/IdResponse'
         '400':
+          $ref: '#/components/responses/Problem'
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    get:
+      operationId: adminAdsListCreatives
+      tags:
+      - ads-admin
+      x-permission: ad:manage or ad:review
+      responses:
+        '200':
+          description: All creatives of the campaign, oldest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CreativeView'
+        '404':
           $ref: '#/components/responses/Problem'
   /v1/admin/ads/creatives/{id}/review:
     post:
@@ -3334,6 +3494,11 @@ paths:
         schema:
           type: string
           format: uuid
+      - name: X-Step-Up-Token
+        in: header
+        required: false
+        schema:
+          type: string
       responses:
         '200':
           description: Approved and dispatched
@@ -3353,11 +3518,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '412':
-          description: STEP_UP_REQUIRED
+          description: STEP_UP_REQUIRED when amount > 5
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+          0: null
+          000 KRW and no valid token: null
   /v1/admin/payouts/{id}/reject:
     post:
       operationId: rejectPayout
@@ -3407,7 +3574,140 @@ paths:
                 $ref: '#/components/schemas/ReconciliationReport'
         '403':
           $ref: '#/components/responses/Problem'
-
+  /v1/admin/ads/campaigns/{id}:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    patch:
+      operationId: adminAdsPatchCampaign
+      tags:
+      - ads-admin
+      x-permission: ad:manage
+      description: Partial update. Omitted fields keep their stored value. Pricing model, owner and partner are immutable. ENDED campaigns reject every change (409 ILLEGAL_TRANSITION). Budget cannot drop below spentKrw.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 120
+                bidKrw:
+                  type:
+                  - integer
+                  - 'null'
+                  format: int64
+                  minimum: 1
+                cpaCapKrw:
+                  type: integer
+                  format: int64
+                  minimum: 1
+                budgetKrw:
+                  type: integer
+                  format: int64
+                  minimum: 1
+                pacing:
+                  type: string
+                  enum:
+                  - EVEN
+                  - ASAP
+                startAt:
+                  type: string
+                  format: date-time
+                endAt:
+                  type: string
+                  format: date-time
+                status:
+                  type: string
+                  enum:
+                  - ACTIVE
+                  - PAUSED
+                  - ENDED
+      responses:
+        '200':
+          description: Updated campaign
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CampaignView'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+  /v1/admin/ads/campaigns/{id}/ab-results:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    get:
+      operationId: adminAdsAbResults
+      tags:
+      - ads-admin
+      x-permission: ad:manage or ad:review
+      description: Funnel per variant. Spend follows the charge rule (CPC per click, FIXED per impression, CPA per conversion).
+      responses:
+        '200':
+          description: One row per variant, sorted by variant
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/VariantResult'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/admin/sellers/{id}/kyc:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    get:
+      operationId: getSellerKyc
+      summary: Seller KYC detail (tier, masked biz reg no, 통신판매업 no, document statuses, application history)
+      x-permission: STAFF+ (DEVELOPER, ADMIN, STAFF roles)
+      tags:
+      - admin
+      responses:
+        '200':
+          description: Seller KYC
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSellerKyc'
+        '404':
+          description: Seller not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/auth/step-up:
+    post:
+      tags:
+      - auth
+      summary: Exchange a TOTP code for a 5 min step-up token
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StepUpRequest'
+      responses:
+        '200':
+          description: Token issued; send it as X-Step-Up-Token on critical writes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StepUpToken'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          description: Invalid TOTP code (INVALID_CREDENTIALS)
+        '429':
+          description: Rate limited (5 attempts per 5 min)
 components:
   securitySchemes:
     bearerAuth:
@@ -3418,15 +3718,21 @@ components:
   schemas:
     Health:
       type: object
-      required: [status]
+      required:
+      - status
       properties:
         status:
           type: string
-          enum: [ok]
+          enum:
+          - ok
     Problem:
       description: RFC 9457 problem details. `code` is a stable machine-readable identifier; never stack traces.
       type: object
-      required: [type, title, status, code]
+      required:
+      - type
+      - title
+      - status
+      - code
       properties:
         type:
           type: string
@@ -3445,15 +3751,19 @@ components:
           format: uri-reference
         code:
           type: string
-          pattern: "^[A-Z][A-Z0-9_]*$"
-          examples: [VALIDATION_FAILED]
+          pattern: ^[A-Z][A-Z0-9_]*$
+          examples:
+          - VALIDATION_FAILED
     CursorPageInfo:
       description: Cursor pagination envelope (ADR-004). Pass nextCursor back as `cursor`; null means last page.
       type: object
-      required: [nextCursor]
+      required:
+      - nextCursor
       properties:
         nextCursor:
-          type: ["string", "null"]
+          type:
+          - string
+          - 'null'
     Id:
       type: string
       format: uuid
@@ -3470,44 +3780,70 @@ components:
       default: 20
     Lang:
       type: string
-      pattern: "^[a-z]{2}(-[A-Z]{2})?$"
-      examples: [ko, en]
+      pattern: ^[a-z]{2}(-[A-Z]{2})?$
+      examples:
+      - ko
+      - en
     Role:
       type: string
-      enum: [DEVELOPER, ADMIN, STAFF, SELLER, CUSTOMER]
+      enum:
+      - DEVELOPER
+      - ADMIN
+      - STAFF
+      - SELLER
+      - CUSTOMER
     Fit:
       type: string
-      enum: [slim, regular, relaxed, oversized]
+      enum:
+      - slim
+      - regular
+      - relaxed
+      - oversized
     ProductStatus:
       type: string
-      enum: [DRAFT, PENDING_REVIEW, REJECTED, LIVE, PAUSED, DELISTED, TAKEN_DOWN]
+      enum:
+      - DRAFT
+      - PENDING_REVIEW
+      - REJECTED
+      - LIVE
+      - PAUSED
+      - DELISTED
+      - TAKEN_DOWN
     Session:
       type: object
-      required: [accessToken, me]
+      required:
+      - accessToken
+      - me
       properties:
         accessToken:
           type: string
         refreshToken:
-          type: ["string", "null"]
+          type:
+          - string
+          - 'null'
           description: Present for mobile (SecureStore). Null on web, where the refresh cookie is set instead.
         me:
-          $ref: "#/components/schemas/Me"
+          $ref: '#/components/schemas/Me'
     Me:
       type: object
-      required: [id, name, locale, roles]
+      required:
+      - id
+      - name
+      - locale
+      - roles
       properties:
         id:
-          $ref: "#/components/schemas/Id"
+          $ref: '#/components/schemas/Id'
         name:
           type: string
           maxLength: 100
         locale:
-          $ref: "#/components/schemas/Lang"
+          $ref: '#/components/schemas/Lang'
         roles:
           type: array
           uniqueItems: true
           items:
-            $ref: "#/components/schemas/Role"
+            $ref: '#/components/schemas/Role'
     MeUpdate:
       type: object
       additionalProperties: false
@@ -3519,14 +3855,18 @@ components:
           maxLength: 100
     LocaleUpdate:
       type: object
-      required: [locale]
+      required:
+      - locale
       additionalProperties: false
       properties:
         locale:
-          $ref: "#/components/schemas/Lang"
+          $ref: '#/components/schemas/Lang'
     PasswordSignUp:
       type: object
-      required: [email, password, name]
+      required:
+      - email
+      - password
+      - name
       additionalProperties: false
       properties:
         email:
@@ -3547,7 +3887,9 @@ components:
           maxLength: 2048
     PasswordSignIn:
       type: object
-      required: [email, password]
+      required:
+      - email
+      - password
       additionalProperties: false
       properties:
         email:
@@ -3561,7 +3903,8 @@ components:
           maxLength: 2048
     EmailOtpRequest:
       type: object
-      required: [email]
+      required:
+      - email
       additionalProperties: false
       properties:
         email:
@@ -3572,19 +3915,21 @@ components:
           maxLength: 2048
     PhoneOtpRequest:
       type: object
-      required: [phone]
+      required:
+      - phone
       additionalProperties: false
       properties:
         phone:
           type: string
-          pattern: "^\\+[1-9][0-9]{7,14}$"
+          pattern: ^\+[1-9][0-9]{7,14}$
           description: E.164, e.g. +821012345678
         turnstileToken:
           type: string
           maxLength: 2048
     OtpVerifyRequest:
       type: object
-      required: [code]
+      required:
+      - code
       additionalProperties: false
       properties:
         email:
@@ -3592,16 +3937,19 @@ components:
           format: email
         phone:
           type: string
-          pattern: "^\\+[1-9][0-9]{7,14}$"
+          pattern: ^\+[1-9][0-9]{7,14}$
         code:
           type: string
-          pattern: "^[0-9]{6}$"
+          pattern: ^[0-9]{6}$
       oneOf:
-        - required: [email]
-        - required: [phone]
+      - required:
+        - email
+      - required:
+        - phone
     RefreshRequest:
       type: object
-      required: [refreshToken]
+      required:
+      - refreshToken
       additionalProperties: false
       properties:
         refreshToken:
@@ -3620,7 +3968,8 @@ components:
           additionalProperties: true
     StaffChallengeRequest:
       type: object
-      required: [email]
+      required:
+      - email
       additionalProperties: false
       properties:
         email:
@@ -3631,7 +3980,8 @@ components:
           maxLength: 2048
     PasskeyRequestJson:
       type: object
-      required: [challenge]
+      required:
+      - challenge
       properties:
         challenge:
           type: string
@@ -3641,115 +3991,148 @@ components:
           type: integer
         userVerification:
           type: string
-          enum: [required, preferred, discouraged]
+          enum:
+          - required
+          - preferred
+          - discouraged
         allowCredentials:
           type: array
           items:
             type: object
-            required: [id, type]
+            required:
+            - id
+            - type
             properties:
               id:
                 type: string
               type:
                 type: string
-                enum: [public-key]
+                enum:
+                - public-key
     LoginChallenge:
       type: object
-      required: [challengeId, passkey, totpAllowed]
+      required:
+      - challengeId
+      - passkey
+      - totpAllowed
       properties:
         challengeId:
           type: string
         passkey:
           oneOf:
-            - $ref: "#/components/schemas/PasskeyRequestJson"
-            - type: "null"
+          - $ref: '#/components/schemas/PasskeyRequestJson'
+          - type: 'null'
           description: Null when the account has no passkey enrolled
         totpAllowed:
           type: boolean
     StaffPasskeyRequest:
       type: object
-      required: [challengeId, credential]
+      required:
+      - challengeId
+      - credential
       additionalProperties: false
       properties:
         challengeId:
           type: string
         credential:
-          $ref: "#/components/schemas/PasskeyCredential"
+          $ref: '#/components/schemas/PasskeyCredential'
     StaffTotpRequest:
       type: object
-      required: [challengeId, code]
+      required:
+      - challengeId
+      - code
       additionalProperties: false
       properties:
         challengeId:
           type: string
         code:
           type: string
-          pattern: "^[0-9]{6}$"
+          pattern: ^[0-9]{6}$
     AdminMe:
       type: object
-      required: [id, displayName, roles, mfaEnrolled]
+      required:
+      - id
+      - displayName
+      - roles
+      - mfaEnrolled
       properties:
         id:
-          $ref: "#/components/schemas/Id"
+          $ref: '#/components/schemas/Id'
         displayName:
           type: string
         roles:
           type: array
           items:
-            $ref: "#/components/schemas/Role"
+            $ref: '#/components/schemas/Role'
         mfaEnrolled:
           type: boolean
     Category:
       type: object
-      required: [id, slug, name, children]
+      required:
+      - id
+      - slug
+      - name
+      - children
       properties:
         id:
-          $ref: "#/components/schemas/Id"
+          $ref: '#/components/schemas/Id'
         slug:
           type: string
-          pattern: "^[a-z0-9-]{1,64}$"
+          pattern: ^[a-z0-9-]{1,64}$
         name:
           type: string
           description: Resolved for the request locale (ko/en fallback)
         icon:
-          type: ["string", "null"]
+          type:
+          - string
+          - 'null'
         children:
           type: array
           items:
-            $ref: "#/components/schemas/Category"
+            $ref: '#/components/schemas/Category'
     ProductSummary:
       type: object
-      required: [id, title, brand, priceKrw, thumbnailUrl]
+      required:
+      - id
+      - title
+      - brand
+      - priceKrw
+      - thumbnailUrl
       properties:
         id:
-          $ref: "#/components/schemas/Id"
+          $ref: '#/components/schemas/Id'
         title:
           type: string
         brand:
           type: string
         priceKrw:
-          $ref: "#/components/schemas/Money"
+          $ref: '#/components/schemas/Money'
         compareAtKrw:
-          $ref: "#/components/schemas/Money"
+          $ref: '#/components/schemas/Money'
         thumbnailUrl:
           type: string
           format: uri
     ProductSummaryPage:
       allOf:
-        - $ref: "#/components/schemas/CursorPageInfo"
-        - type: object
-          required: [items]
-          properties:
+      - $ref: '#/components/schemas/CursorPageInfo'
+      - type: object
+        required:
+        - items
+        properties:
+          items:
+            type: array
             items:
-              type: array
-              items:
-                $ref: "#/components/schemas/ProductSummary"
+              $ref: '#/components/schemas/ProductSummary'
     Variant:
       type: object
-      required: [id, size, color, stock]
+      required:
+      - id
+      - size
+      - color
+      - stock
       properties:
         id:
-          $ref: "#/components/schemas/Id"
+          $ref: '#/components/schemas/Id'
         size:
           type: string
         color:
@@ -3759,7 +4142,8 @@ components:
           minimum: 0
     SizeRow:
       type: object
-      required: [size]
+      required:
+      - size
       description: Measurements in cm, one row per size (clothing first, ADR-030 scope)
       properties:
         size:
@@ -3775,7 +4159,12 @@ components:
           minimum: 0
     SellerIdentity:
       type: object
-      required: [name, representative, mailOrderNo, businessNo, contact]
+      required:
+      - name
+      - representative
+      - mailOrderNo
+      - businessNo
+      - contact
       description: Shown above the fold (FR-CUS-008, E-Commerce Act art. 20). businessNo is masked
       properties:
         name:
@@ -3790,10 +4179,20 @@ components:
           type: string
     ProductDetail:
       type: object
-      required: [id, title, brand, category, priceKrw, fit, images, variants, sizeChart, seller]
+      required:
+      - id
+      - title
+      - brand
+      - category
+      - priceKrw
+      - fit
+      - images
+      - variants
+      - sizeChart
+      - seller
       properties:
         id:
-          $ref: "#/components/schemas/Id"
+          $ref: '#/components/schemas/Id'
         title:
           type: string
         brand:
@@ -3802,11 +4201,11 @@ components:
           type: string
           description: Category name for the request locale
         priceKrw:
-          $ref: "#/components/schemas/Money"
+          $ref: '#/components/schemas/Money'
         compareAtKrw:
-          $ref: "#/components/schemas/Money"
+          $ref: '#/components/schemas/Money'
         fit:
-          $ref: "#/components/schemas/Fit"
+          $ref: '#/components/schemas/Fit'
         originCountry:
           type: string
           maxLength: 2
@@ -3818,16 +4217,22 @@ components:
         variants:
           type: array
           items:
-            $ref: "#/components/schemas/Variant"
+            $ref: '#/components/schemas/Variant'
         sizeChart:
           type: array
           items:
-            $ref: "#/components/schemas/SizeRow"
+            $ref: '#/components/schemas/SizeRow'
         seller:
-          $ref: "#/components/schemas/SellerIdentity"
+          $ref: '#/components/schemas/SellerIdentity'
     SellerProductDraft:
       type: object
-      required: [title, brand, categoryId, priceKrw, fit, variants]
+      required:
+      - title
+      - brand
+      - categoryId
+      - priceKrw
+      - fit
+      - variants
       additionalProperties: false
       properties:
         title:
@@ -3841,23 +4246,26 @@ components:
           type: string
           maxLength: 100
         categoryId:
-          $ref: "#/components/schemas/Id"
+          $ref: '#/components/schemas/Id'
         priceKrw:
-          $ref: "#/components/schemas/Money"
+          $ref: '#/components/schemas/Money'
         compareAtKrw:
-          $ref: "#/components/schemas/Money"
+          $ref: '#/components/schemas/Money'
         fit:
-          $ref: "#/components/schemas/Fit"
+          $ref: '#/components/schemas/Fit'
         originCountry:
           type: string
-          pattern: "^[A-Z]{2}$"
+          pattern: ^[A-Z]{2}$
         variants:
           type: array
           minItems: 1
           maxItems: 200
           items:
             type: object
-            required: [size, color, stock]
+            required:
+            - size
+            - color
+            - stock
             additionalProperties: false
             properties:
               size:
@@ -3874,7 +4282,7 @@ components:
           type: array
           maxItems: 50
           items:
-            $ref: "#/components/schemas/SizeRow"
+            $ref: '#/components/schemas/SizeRow'
         images:
           type: array
           maxItems: 20
@@ -3894,15 +4302,18 @@ components:
           type: string
           maxLength: 10000
         priceKrw:
-          $ref: "#/components/schemas/Money"
+          $ref: '#/components/schemas/Money'
         compareAtKrw:
-          $ref: "#/components/schemas/Money"
+          $ref: '#/components/schemas/Money'
         variants:
           type: array
           maxItems: 200
           items:
             type: object
-            required: [size, color, stock]
+            required:
+            - size
+            - color
+            - stock
             additionalProperties: false
             properties:
               size:
@@ -3917,45 +4328,59 @@ components:
                 maximum: 1000000
     SellerProduct:
       allOf:
-        - $ref: "#/components/schemas/ProductDetail"
-        - type: object
-          required: [status, version, updatedAt]
-          properties:
-            status:
-              $ref: "#/components/schemas/ProductStatus"
-            reviewNote:
-              type: ["string", "null"]
-            version:
-              type: string
-              description: Optimistic-lock token (updated_at based)
-            updatedAt:
-              type: string
-              format: date-time
+      - $ref: '#/components/schemas/ProductDetail'
+      - type: object
+        required:
+        - status
+        - version
+        - updatedAt
+        properties:
+          status:
+            $ref: '#/components/schemas/ProductStatus'
+          reviewNote:
+            type:
+            - string
+            - 'null'
+          version:
+            type: string
+            description: Optimistic-lock token (updated_at based)
+          updatedAt:
+            type: string
+            format: date-time
     SellerProductPage:
       allOf:
-        - $ref: "#/components/schemas/CursorPageInfo"
-        - type: object
-          required: [items]
-          properties:
+      - $ref: '#/components/schemas/CursorPageInfo'
+      - type: object
+        required:
+        - items
+        properties:
+          items:
+            type: array
             items:
-              type: array
-              items:
-                $ref: "#/components/schemas/SellerProduct"
+              $ref: '#/components/schemas/SellerProduct'
     SellerApplicationDraft:
       type: object
-      required: [businessType, displayName, regNo, representative, contact, address]
+      required:
+      - businessType
+      - displayName
+      - regNo
+      - representative
+      - contact
+      - address
       additionalProperties: false
       properties:
         businessType:
           type: string
-          enum: [INDIVIDUAL, CORP]
+          enum:
+          - INDIVIDUAL
+          - CORP
         displayName:
           type: string
           minLength: 1
           maxLength: 100
         regNo:
           type: string
-          pattern: "^[0-9]{10}$"
+          pattern: ^[0-9]{10}$
           description: 사업자등록번호, encrypted at rest (ADR-039)
         salesRegNo:
           type: string
@@ -3969,7 +4394,9 @@ components:
           maxLength: 255
         address:
           type: object
-          required: [road, postalCode]
+          required:
+          - road
+          - postalCode
           additionalProperties: false
           properties:
             road:
@@ -3980,18 +4407,28 @@ components:
               maxLength: 200
             postalCode:
               type: string
-              pattern: "^[0-9]{5}$"
+              pattern: ^[0-9]{5}$
     SellerApplication:
       type: object
-      required: [id, status, submittedAt, updatedAt]
+      required:
+      - id
+      - status
+      - submittedAt
+      - updatedAt
       properties:
         id:
-          $ref: "#/components/schemas/Id"
+          $ref: '#/components/schemas/Id'
         status:
           type: string
-          enum: [REQUESTED, VERIFYING, APPROVED, REJECTED]
+          enum:
+          - REQUESTED
+          - VERIFYING
+          - APPROVED
+          - REJECTED
         reviewNote:
-          type: ["string", "null"]
+          type:
+          - string
+          - 'null'
         submittedAt:
           type: string
           format: date-time
@@ -4000,53 +4437,82 @@ components:
           format: date-time
     SellerApplicationPage:
       allOf:
-        - $ref: "#/components/schemas/CursorPageInfo"
-        - type: object
-          required: [items]
-          properties:
+      - $ref: '#/components/schemas/CursorPageInfo'
+      - type: object
+        required:
+        - items
+        properties:
+          items:
+            type: array
             items:
-              type: array
-              items:
-                $ref: "#/components/schemas/SellerApplication"
+              $ref: '#/components/schemas/SellerApplication'
     SellerProfile:
       type: object
-      required: [displayName, businessType, businessNoMasked, kycStatus, tier, payoutStatus]
+      required:
+      - displayName
+      - businessType
+      - businessNoMasked
+      - kycStatus
+      - tier
+      - payoutStatus
       properties:
         displayName:
           type: string
         businessType:
           type: string
-          enum: [INDIVIDUAL, CORP]
+          enum:
+          - INDIVIDUAL
+          - CORP
         businessNoMasked:
           type: string
           description: Last 4 digits only
         salesRegNoMasked:
-          type: ["string", "null"]
+          type:
+          - string
+          - 'null'
         kycStatus:
-          $ref: "#/components/schemas/KycStatus"
+          $ref: '#/components/schemas/KycStatus'
         tier:
           type: string
-          enum: [L0, L1, L2]
+          enum:
+          - L0
+          - L1
+          - L2
         payoutStatus:
           type: string
-          enum: [APPROVAL_REQUIRED, PARTIALLY_APPROVED, APPROVED]
+          enum:
+          - APPROVAL_REQUIRED
+          - PARTIALLY_APPROVED
+          - APPROVED
     KycStatus:
       type: string
-      enum: [NONE, L1, PENDING_L2, L2_APPROVED, L2_REJECTED]
+      enum:
+      - NONE
+      - L1
+      - PENDING_L2
+      - L2_APPROVED
+      - L2_REJECTED
     ReviewItem:
       type: object
-      required: [id, title, shopName, priceKrw, status, submittedAt, updatedAt]
+      required:
+      - id
+      - title
+      - shopName
+      - priceKrw
+      - status
+      - submittedAt
+      - updatedAt
       properties:
         id:
-          $ref: "#/components/schemas/Id"
+          $ref: '#/components/schemas/Id'
         title:
           type: string
         shopName:
           type: string
         priceKrw:
-          $ref: "#/components/schemas/Money"
+          $ref: '#/components/schemas/Money'
         status:
-          $ref: "#/components/schemas/ProductStatus"
+          $ref: '#/components/schemas/ProductStatus'
         submittedAt:
           type: string
           format: date-time
@@ -4055,32 +4521,37 @@ components:
           format: date-time
     ReviewDetail:
       allOf:
-        - $ref: "#/components/schemas/ReviewItem"
-        - type: object
-          required: [description, images, sourceLocale]
-          properties:
-            description:
+      - $ref: '#/components/schemas/ReviewItem'
+      - type: object
+        required:
+        - description
+        - images
+        - sourceLocale
+        properties:
+          description:
+            type: string
+          images:
+            type: array
+            items:
               type: string
-            images:
-              type: array
-              items:
-                type: string
-                format: uri
-            sourceLocale:
-              $ref: "#/components/schemas/Lang"
+              format: uri
+          sourceLocale:
+            $ref: '#/components/schemas/Lang'
     ReviewPage:
       allOf:
-        - $ref: "#/components/schemas/CursorPageInfo"
-        - type: object
-          required: [items]
-          properties:
+      - $ref: '#/components/schemas/CursorPageInfo'
+      - type: object
+        required:
+        - items
+        properties:
+          items:
+            type: array
             items:
-              type: array
-              items:
-                $ref: "#/components/schemas/ReviewItem"
+              $ref: '#/components/schemas/ReviewItem'
     ApproveRequest:
       type: object
-      required: [version]
+      required:
+      - version
       additionalProperties: false
       properties:
         version:
@@ -4088,7 +4559,8 @@ components:
           description: Version from ReviewDetail/SellerProduct; stale value returns 409 VERSION_CONFLICT
     RejectRequest:
       type: object
-      required: [reason]
+      required:
+      - reason
       additionalProperties: false
       properties:
         reason:
@@ -4097,112 +4569,151 @@ components:
           maxLength: 500
     AdminSellerItem:
       type: object
-      required: [id, shopName, kyc, createdAt]
+      required:
+      - id
+      - shopName
+      - kyc
+      - createdAt
       properties:
         id:
-          $ref: "#/components/schemas/Id"
+          $ref: '#/components/schemas/Id'
         shopName:
           type: string
         kyc:
-          $ref: "#/components/schemas/KycStatus"
+          $ref: '#/components/schemas/KycStatus'
         createdAt:
           type: string
           format: date-time
     AdminSellerPage:
       allOf:
-        - $ref: "#/components/schemas/CursorPageInfo"
-        - type: object
-          required: [items]
-          properties:
+      - $ref: '#/components/schemas/CursorPageInfo'
+      - type: object
+        required:
+        - items
+        properties:
+          items:
+            type: array
             items:
-              type: array
-              items:
-                $ref: "#/components/schemas/AdminSellerItem"
+              $ref: '#/components/schemas/AdminSellerItem'
     AdminUserItem:
       type: object
-      required: [id, displayName, phoneMasked, roles, status]
+      required:
+      - id
+      - displayName
+      - phoneMasked
+      - roles
+      - status
       properties:
         id:
-          $ref: "#/components/schemas/Id"
+          $ref: '#/components/schemas/Id'
         displayName:
           type: string
         phoneMasked:
-          type: ["string", "null"]
+          type:
+          - string
+          - 'null'
           description: Last 4 digits only; never the full number
         roles:
           type: array
           items:
-            $ref: "#/components/schemas/Role"
+            $ref: '#/components/schemas/Role'
         status:
           type: string
-          enum: [ACTIVE, LOCKED, DELETED]
+          enum:
+          - ACTIVE
+          - LOCKED
+          - DELETED
     AdminUserPage:
       allOf:
-        - $ref: "#/components/schemas/CursorPageInfo"
-        - type: object
-          required: [items]
-          properties:
+      - $ref: '#/components/schemas/CursorPageInfo'
+      - type: object
+        required:
+        - items
+        properties:
+          items:
+            type: array
             items:
-              type: array
-              items:
-                $ref: "#/components/schemas/AdminUserItem"
+              $ref: '#/components/schemas/AdminUserItem'
     UserStatusUpdate:
       type: object
-      required: [status]
+      required:
+      - status
       additionalProperties: false
       properties:
         status:
           type: string
-          enum: [ACTIVE, LOCKED, DELETED]
+          enum:
+          - ACTIVE
+          - LOCKED
+          - DELETED
     RoleGrant:
       type: object
-      required: [role]
+      required:
+      - role
       additionalProperties: false
       properties:
         role:
-          $ref: "#/components/schemas/Role"
+          $ref: '#/components/schemas/Role'
     AuditEntry:
       type: object
-      required: [id, occurredAt, action, targetType, requestId]
+      required:
+      - id
+      - occurredAt
+      - action
+      - targetType
+      - requestId
       properties:
         id:
-          $ref: "#/components/schemas/Id"
+          $ref: '#/components/schemas/Id'
         occurredAt:
           type: string
           format: date-time
         actorId:
-          type: ["string", "null"]
+          type:
+          - string
+          - 'null'
           format: uuid
         actorRole:
-          $ref: "#/components/schemas/Role"
+          $ref: '#/components/schemas/Role'
         action:
           type: string
         targetType:
           type: string
         targetId:
-          type: ["string", "null"]
+          type:
+          - string
+          - 'null'
         requestId:
           type: string
         before:
-          type: ["object", "null"]
+          type:
+          - object
+          - 'null'
           additionalProperties: true
           description: Changed fields only; PII masked or as ciphertext ids; no secrets
         after:
-          type: ["object", "null"]
+          type:
+          - object
+          - 'null'
           additionalProperties: true
     AuditPage:
       allOf:
-        - $ref: "#/components/schemas/CursorPageInfo"
-        - type: object
-          required: [items]
-          properties:
+      - $ref: '#/components/schemas/CursorPageInfo'
+      - type: object
+        required:
+        - items
+        properties:
+          items:
+            type: array
             items:
-              type: array
-              items:
-                $ref: "#/components/schemas/AuditEntry"
+              $ref: '#/components/schemas/AuditEntry'
     SystemSetting:
       type: object
-      required: [key, value, critical, updatedAt]
+      required:
+      - key
+      - value
+      - critical
+      - updatedAt
       properties:
         key:
           type: string
@@ -4213,26 +4724,38 @@ components:
           type: string
           format: date-time
         updatedBy:
-          type: ["string", "null"]
+          type:
+          - string
+          - 'null'
           format: uuid
     SettingUpdate:
       type: object
-      required: [value]
+      required:
+      - value
       additionalProperties: false
       properties:
         value: {}
     ChangeRequest:
       type: object
-      required: [id, settingKey, proposedValue, status, requestedAt, applicableAt]
+      required:
+      - id
+      - settingKey
+      - proposedValue
+      - status
+      - requestedAt
+      - applicableAt
       properties:
         id:
-          $ref: "#/components/schemas/Id"
+          $ref: '#/components/schemas/Id'
         settingKey:
           type: string
         proposedValue: {}
         status:
           type: string
-          enum: [PENDING, APPLIED, CANCELLED]
+          enum:
+          - PENDING
+          - APPLIED
+          - CANCELLED
         requestedAt:
           type: string
           format: date-time
@@ -4241,47 +4764,79 @@ components:
           format: date-time
           description: requestedAt + 24 h
         appliedAt:
-          type: ["string", "null"]
+          type:
+          - string
+          - 'null'
           format: date-time
     ChangeRequestCreate:
       type: object
-      required: [settingKey, value]
+      required:
+      - settingKey
+      - value
       additionalProperties: false
       properties:
         settingKey:
           type: string
-          pattern: "^[a-z][a-z0-9_.]{0,63}$"
+          pattern: ^[a-z][a-z0-9_.]{0,63}$
         value: {}
     ChangeRequestPage:
       allOf:
-        - $ref: "#/components/schemas/CursorPageInfo"
-        - type: object
-          required: [items]
-          properties:
+      - $ref: '#/components/schemas/CursorPageInfo'
+      - type: object
+        required:
+        - items
+        properties:
+          items:
+            type: array
             items:
-              type: array
-              items:
-                $ref: "#/components/schemas/ChangeRequest"
+              $ref: '#/components/schemas/ChangeRequest'
     OrderStatus:
       type: string
       description: Buyer order status, mirrors order.internal.OrderState
-      enum: [PENDING_PAYMENT, PAID, PREPARING, SHIPPED, DELIVERED, PURCHASE_CONFIRMED, CANCELLED, REFUNDED]
+      enum:
+      - PENDING_PAYMENT
+      - PAID
+      - PREPARING
+      - SHIPPED
+      - DELIVERED
+      - PURCHASE_CONFIRMED
+      - CANCELLED
+      - REFUNDED
     SellerOrderStatus:
       type: string
       description: Seller split status. PREPARING and CANCELLED added in P3 (not in 03 §9.4; see docs/P3-allocation.md)
-      enum: [PENDING, PAID, PREPARING, SHIPPED, DELIVERED, CONFIRMED, RETURNED, SETTLED, CANCELLED]
+      enum:
+      - PENDING
+      - PAID
+      - PREPARING
+      - SHIPPED
+      - DELIVERED
+      - CONFIRMED
+      - RETURNED
+      - SETTLED
+      - CANCELLED
     OrderIdParam:
       type: string
       description: Toss orderId; equals the order id (UUIDv7, 36 chars) so Toss and API share one identifier
-      pattern: "^[A-Za-z0-9_-]{6,64}$"
+      pattern: ^[A-Za-z0-9_-]{6,64}$
     CartItem:
       type: object
-      required: [skuId, productId, productTitle, size, color, qty, unitPriceKrw, lineTotalKrw, available, availableStock]
+      required:
+      - skuId
+      - productId
+      - productTitle
+      - size
+      - color
+      - qty
+      - unitPriceKrw
+      - lineTotalKrw
+      - available
+      - availableStock
       properties:
         skuId:
-          $ref: "#/components/schemas/Id"
+          $ref: '#/components/schemas/Id'
         productId:
-          $ref: "#/components/schemas/Id"
+          $ref: '#/components/schemas/Id'
         productTitle:
           type: string
         size:
@@ -4293,9 +4848,9 @@ components:
           minimum: 1
           maximum: 99
         unitPriceKrw:
-          $ref: "#/components/schemas/Money"
+          $ref: '#/components/schemas/Money'
         lineTotalKrw:
-          $ref: "#/components/schemas/Money"
+          $ref: '#/components/schemas/Money'
         available:
           type: boolean
           description: False blocks checkout (price, listing or stock problem)
@@ -4305,37 +4860,47 @@ components:
     CartSeller:
       type: object
       description: One seller group in the cart; checkout splits orders per seller
-      required: [sellerId, identity, subtotalKrw, items]
+      required:
+      - sellerId
+      - identity
+      - subtotalKrw
+      - items
       properties:
         sellerId:
-          $ref: "#/components/schemas/Id"
+          $ref: '#/components/schemas/Id'
         identity:
-          $ref: "#/components/schemas/SellerIdentity"
+          $ref: '#/components/schemas/SellerIdentity'
         subtotalKrw:
-          $ref: "#/components/schemas/Money"
+          $ref: '#/components/schemas/Money'
         items:
           type: array
           items:
-            $ref: "#/components/schemas/CartItem"
+            $ref: '#/components/schemas/CartItem'
     Cart:
       type: object
-      required: [sellers, itemCount, totalKrw, currency]
+      required:
+      - sellers
+      - itemCount
+      - totalKrw
+      - currency
       properties:
         sellers:
           type: array
           items:
-            $ref: "#/components/schemas/CartSeller"
+            $ref: '#/components/schemas/CartSeller'
         itemCount:
           type: integer
           minimum: 0
         totalKrw:
-          $ref: "#/components/schemas/Money"
+          $ref: '#/components/schemas/Money'
         currency:
           type: string
-          enum: [KRW]
+          enum:
+          - KRW
     CartItemUpdate:
       type: object
-      required: [qty]
+      required:
+      - qty
       additionalProperties: false
       properties:
         qty:
@@ -4344,23 +4909,31 @@ components:
           maximum: 99
     CheckoutRequest:
       type: object
-      required: [addressId]
+      required:
+      - addressId
       additionalProperties: false
       properties:
         addressId:
-          $ref: "#/components/schemas/Id"
+          $ref: '#/components/schemas/Id'
     TossClientParams:
       type: object
       description: Passed to Toss SDK requestPayment. clientKey is public; the secret key never leaves the server
-      required: [clientKey, orderId, amount, orderName, successUrl, failUrl, customerKey]
+      required:
+      - clientKey
+      - orderId
+      - amount
+      - orderName
+      - successUrl
+      - failUrl
+      - customerKey
       properties:
         clientKey:
           type: string
           description: Test (test_ck_) or live (live_ck_) client key, never mixed (ADR-031)
         orderId:
-          $ref: "#/components/schemas/OrderIdParam"
+          $ref: '#/components/schemas/OrderIdParam'
         amount:
-          $ref: "#/components/schemas/Money"
+          $ref: '#/components/schemas/Money'
         orderName:
           type: string
           maxLength: 100
@@ -4376,15 +4949,22 @@ components:
           description: Stable per-user key for Toss (UNVERIFIED format; spike in P3)
     CheckoutOrder:
       type: object
-      required: [orderId, status, amountKrw, orderName, expiresAt, toss]
+      required:
+      - orderId
+      - status
+      - amountKrw
+      - orderName
+      - expiresAt
+      - toss
       properties:
         orderId:
-          $ref: "#/components/schemas/Id"
+          $ref: '#/components/schemas/Id'
         status:
           type: string
-          enum: [CREATED]
+          enum:
+          - CREATED
         amountKrw:
-          $ref: "#/components/schemas/Money"
+          $ref: '#/components/schemas/Money'
         orderName:
           type: string
         expiresAt:
@@ -4392,30 +4972,55 @@ components:
           format: date-time
           description: Stock reservation expiry (15 min from creation)
         toss:
-          $ref: "#/components/schemas/TossClientParams"
+          $ref: '#/components/schemas/TossClientParams'
     ReviewEligibility:
       type: object
-      required: [eligible, orderId, sellerOrderId]
+      required:
+      - eligible
       description: Verified-buyer gate for writing a review. orderId and sellerOrderId are set only when eligible.
       properties:
         eligible:
           type: boolean
         orderId:
-          type: [string, "null"]
+          type:
+          - string
+          - 'null'
           format: uuid
+          description: Set only when eligible.
         sellerOrderId:
-          type: [string, "null"]
+          type:
+          - string
+          - 'null'
           format: uuid
+          description: Set only when eligible.
+        reason:
+          type:
+          - string
+          - 'null'
+          enum:
+          - ALREADY_REVIEWED
+          - NOT_PURCHASED
+          - null
+          description: Set only when not eligible.
     OrderItem:
       type: object
-      required: [id, skuId, productId, productTitle, size, color, qty, unitPriceKrw, lineTotalKrw]
+      required:
+      - id
+      - skuId
+      - productId
+      - productTitle
+      - size
+      - color
+      - qty
+      - unitPriceKrw
+      - lineTotalKrw
       properties:
         id:
-          $ref: "#/components/schemas/Id"
+          $ref: '#/components/schemas/Id'
         skuId:
-          $ref: "#/components/schemas/Id"
+          $ref: '#/components/schemas/Id'
         productId:
-          $ref: "#/components/schemas/Id"
+          $ref: '#/components/schemas/Id'
         productTitle:
           type: string
         size:
@@ -4426,12 +5031,15 @@ components:
           type: integer
           minimum: 1
         unitPriceKrw:
-          $ref: "#/components/schemas/Money"
+          $ref: '#/components/schemas/Money'
         lineTotalKrw:
-          $ref: "#/components/schemas/Money"
+          $ref: '#/components/schemas/Money'
     Shipment:
       type: object
-      required: [carrierCode, trackingNo, shippedAt]
+      required:
+      - carrierCode
+      - trackingNo
+      - shippedAt
       properties:
         carrierCode:
           type: string
@@ -4442,110 +5050,143 @@ components:
           format: date-time
     SellerOrder:
       type: object
-      required: [id, status, subtotalKrw, items, shipment]
+      required:
+      - id
+      - status
+      - subtotalKrw
+      - items
+      - shipment
       properties:
         id:
-          $ref: "#/components/schemas/Id"
+          $ref: '#/components/schemas/Id'
         status:
-          $ref: "#/components/schemas/SellerOrderStatus"
+          $ref: '#/components/schemas/SellerOrderStatus'
         subtotalKrw:
-          $ref: "#/components/schemas/Money"
+          $ref: '#/components/schemas/Money'
         items:
           type: array
           items:
-            $ref: "#/components/schemas/OrderItem"
+            $ref: '#/components/schemas/OrderItem'
         shipment:
           oneOf:
-            - $ref: "#/components/schemas/Shipment"
-            - type: "null"
+          - $ref: '#/components/schemas/Shipment'
+          - type: 'null'
     SellerOrderPage:
       allOf:
-        - $ref: "#/components/schemas/CursorPageInfo"
-        - type: object
-          required: [items]
-          properties:
+      - $ref: '#/components/schemas/CursorPageInfo'
+      - type: object
+        required:
+        - items
+        properties:
+          items:
+            type: array
             items:
-              type: array
-              items:
-                $ref: "#/components/schemas/SellerOrder"
+              $ref: '#/components/schemas/SellerOrder'
     ShipmentRequest:
       type: object
-      required: [carrierCode, trackingNo]
+      required:
+      - carrierCode
+      - trackingNo
       additionalProperties: false
       properties:
         carrierCode:
           type: string
-          pattern: "^[a-z0-9_]{2,32}$"
+          pattern: ^[a-z0-9_]{2,32}$
           description: Carrier registry code (registry open item)
         trackingNo:
           type: string
-          pattern: "^[A-Za-z0-9-]{4,40}$"
+          pattern: ^[A-Za-z0-9-]{4,40}$
     Order:
       type: object
-      required: [id, orderNo, status, itemsKrw, discountKrw, shippingKrw, totalKrw, createdAt, sellers]
+      required:
+      - id
+      - orderNo
+      - status
+      - itemsKrw
+      - discountKrw
+      - shippingKrw
+      - totalKrw
+      - createdAt
+      - sellers
       properties:
         id:
-          $ref: "#/components/schemas/Id"
+          $ref: '#/components/schemas/Id'
         orderNo:
           type: string
-          pattern: "^KV-[0-9]{8}-[0-9]+$"
+          pattern: ^KV-[0-9]{8}-[0-9]+$
         status:
-          $ref: "#/components/schemas/OrderStatus"
+          $ref: '#/components/schemas/OrderStatus'
         itemsKrw:
-          $ref: "#/components/schemas/Money"
+          $ref: '#/components/schemas/Money'
         discountKrw:
-          $ref: "#/components/schemas/Money"
+          $ref: '#/components/schemas/Money'
         shippingKrw:
-          $ref: "#/components/schemas/Money"
+          $ref: '#/components/schemas/Money'
         totalKrw:
-          $ref: "#/components/schemas/Money"
+          $ref: '#/components/schemas/Money'
         createdAt:
           type: string
           format: date-time
         paidAt:
-          type: ["string", "null"]
+          type:
+          - string
+          - 'null'
           format: date-time
         sellers:
           type: array
           items:
-            $ref: "#/components/schemas/SellerOrder"
+            $ref: '#/components/schemas/SellerOrder'
     OrderSummary:
       type: object
-      required: [id, orderNo, status, totalKrw, createdAt]
+      required:
+      - id
+      - orderNo
+      - status
+      - totalKrw
+      - createdAt
       properties:
         id:
-          $ref: "#/components/schemas/Id"
+          $ref: '#/components/schemas/Id'
         orderNo:
           type: string
         status:
-          $ref: "#/components/schemas/OrderStatus"
+          $ref: '#/components/schemas/OrderStatus'
         totalKrw:
-          $ref: "#/components/schemas/Money"
+          $ref: '#/components/schemas/Money'
         createdAt:
           type: string
           format: date-time
     OrderPage:
       allOf:
-        - $ref: "#/components/schemas/CursorPageInfo"
-        - type: object
-          required: [items]
-          properties:
+      - $ref: '#/components/schemas/CursorPageInfo'
+      - type: object
+        required:
+        - items
+        properties:
+          items:
+            type: array
             items:
-              type: array
-              items:
-                $ref: "#/components/schemas/OrderSummary"
+              $ref: '#/components/schemas/OrderSummary'
     OrderCancelRequest:
       type: object
-      required: [reasonCode]
+      required:
+      - reasonCode
       additionalProperties: false
       properties:
         reasonCode:
           type: string
-          enum: [CHANGE_OF_MIND, ORDER_MISTAKE, SELLER_UNAVAILABLE, OTHER]
+          enum:
+          - CHANGE_OF_MIND
+          - ORDER_MISTAKE
+          - SELLER_UNAVAILABLE
+          - OTHER
     PaymentConfirmRequest:
       type: object
       description: Field names mirror Toss confirm API (paymentKey, orderId, amount)
-      required: [paymentKey, orderId, amount]
+      required:
+      - paymentKey
+      - orderId
+      - amount
       additionalProperties: false
       properties:
         paymentKey:
@@ -4553,32 +5194,45 @@ components:
           minLength: 1
           maxLength: 200
         orderId:
-          $ref: "#/components/schemas/OrderIdParam"
+          $ref: '#/components/schemas/OrderIdParam'
         amount:
-          $ref: "#/components/schemas/Money"
+          $ref: '#/components/schemas/Money'
     PaymentConfirmResult:
       type: object
-      required: [orderId, status, paymentId, amountKrw, method, approvedAt]
+      required:
+      - orderId
+      - status
+      - paymentId
+      - amountKrw
+      - method
+      - approvedAt
       properties:
         orderId:
-          $ref: "#/components/schemas/Id"
+          $ref: '#/components/schemas/Id'
         status:
           type: string
-          enum: [PAID]
+          enum:
+          - PAID
         paymentId:
-          $ref: "#/components/schemas/Id"
+          $ref: '#/components/schemas/Id'
         amountKrw:
-          $ref: "#/components/schemas/Money"
+          $ref: '#/components/schemas/Money'
         method:
           type: string
-          enum: [CARD, EASY_PAY, VBANK]
+          enum:
+          - CARD
+          - EASY_PAY
+          - VBANK
         approvedAt:
           type: string
           format: date-time
     TossWebhook:
       type: object
       description: Untrusted until signature verified and re-fetched by orderId
-      required: [eventType, createdAt, data]
+      required:
+      - eventType
+      - createdAt
+      - data
       properties:
         eventType:
           type: string
@@ -4588,30 +5242,40 @@ components:
           format: date-time
         data:
           type: object
-          required: [paymentKey, orderId, status]
+          required:
+          - paymentKey
+          - orderId
+          - status
           properties:
             paymentKey:
               type: string
               maxLength: 200
             orderId:
-              $ref: "#/components/schemas/OrderIdParam"
+              $ref: '#/components/schemas/OrderIdParam'
             status:
               type: string
               maxLength: 64
     AdminOrderItem:
       type: object
-      required: [id, orderNo, status, totalKrw, buyerId, sellerCount, createdAt]
+      required:
+      - id
+      - orderNo
+      - status
+      - totalKrw
+      - buyerId
+      - sellerCount
+      - createdAt
       properties:
         id:
-          $ref: "#/components/schemas/Id"
+          $ref: '#/components/schemas/Id'
         orderNo:
           type: string
         status:
-          $ref: "#/components/schemas/OrderStatus"
+          $ref: '#/components/schemas/OrderStatus'
         totalKrw:
-          $ref: "#/components/schemas/Money"
+          $ref: '#/components/schemas/Money'
         buyerId:
-          $ref: "#/components/schemas/Id"
+          $ref: '#/components/schemas/Id'
         sellerCount:
           type: integer
           minimum: 1
@@ -4620,14 +5284,15 @@ components:
           format: date-time
     AdminOrderPage:
       allOf:
-        - $ref: "#/components/schemas/CursorPageInfo"
-        - type: object
-          required: [items]
-          properties:
+      - $ref: '#/components/schemas/CursorPageInfo'
+      - type: object
+        required:
+        - items
+        properties:
+          items:
+            type: array
             items:
-              type: array
-              items:
-                $ref: "#/components/schemas/AdminOrderItem"
+              $ref: '#/components/schemas/AdminOrderItem'
     NotifyChannels:
       type: object
       additionalProperties: false
@@ -4640,67 +5305,91 @@ components:
           type: boolean
     NotificationPreferences:
       type: object
-      required: [serviceChannels, marketingChannels, marketingConsented, quietHours]
+      required:
+      - serviceChannels
+      - marketingChannels
+      - marketingConsented
+      - quietHours
       properties:
         serviceChannels:
-          $ref: "#/components/schemas/NotifyChannels"
+          $ref: '#/components/schemas/NotifyChannels'
         marketingChannels:
-          $ref: "#/components/schemas/NotifyChannels"
+          $ref: '#/components/schemas/NotifyChannels'
         marketingConsented:
           type: boolean
           description: Mirrors latest MARKETING consent; marketing channels are inert while false
         quietHours:
           type: object
           description: Read-only policy for ad-type messages (ADR-034; Assumption window, verify)
-          required: [start, end, appliesTo]
+          required:
+          - start
+          - end
+          - appliesTo
           properties:
             start:
               type: string
-              enum: ["21:00"]
+              enum:
+              - '21:00'
             end:
               type: string
-              enum: ["08:00"]
+              enum:
+              - 08:00
             appliesTo:
               type: string
-              enum: [MARKETING]
+              enum:
+              - MARKETING
     NotificationPreferencesPatch:
       type: object
       additionalProperties: false
       properties:
         serviceChannels:
-          $ref: "#/components/schemas/NotifyChannels"
+          $ref: '#/components/schemas/NotifyChannels'
         marketingChannels:
-          $ref: "#/components/schemas/NotifyChannels"
+          $ref: '#/components/schemas/NotifyChannels'
     Consent:
       type: object
-      required: [kind, version, grantedAt]
+      required:
+      - kind
+      - version
+      - grantedAt
       properties:
         kind:
           type: string
-          enum: [TERMS, PRIVACY, MARKETING]
+          enum:
+          - TERMS
+          - PRIVACY
+          - MARKETING
         version:
           type: string
         channel:
           type: string
-          enum: [WEB, APP, API]
+          enum:
+          - WEB
+          - APP
+          - API
           description: Surface where the consent was given (evidence, P3 V13)
         grantedAt:
           type: string
           format: date-time
         withdrawnAt:
-          type: ["string", "null"]
+          type:
+          - string
+          - 'null'
           format: date-time
     ConsentList:
       type: object
-      required: [items]
+      required:
+      - items
       properties:
         items:
           type: array
           items:
-            $ref: "#/components/schemas/Consent"
+            $ref: '#/components/schemas/Consent'
     MarketingConsentUpdate:
       type: object
-      required: [granted, version]
+      required:
+      - granted
+      - version
       additionalProperties: false
       properties:
         granted:
@@ -4711,7 +5400,9 @@ components:
           description: Version of the 광고성 정보 수신 notice shown to the user
         channel:
           type: string
-          enum: [WEB, APP]
+          enum:
+          - WEB
+          - APP
           description: Defaults to WEB when omitted
     AddressRequest:
       type: object
@@ -4796,7 +5487,6 @@ components:
       - ownerType
       - ownerId
       - pricingModel
-      - bidKrw
       - budgetKrw
       - startAt
       - endAt
@@ -4823,10 +5513,12 @@ components:
           - FIXED
           - CPA
         bidKrw:
-          type: integer
+          type:
+          - integer
+          - 'null'
           format: int64
           minimum: 1
-          description: CPC max bid
+          description: CPC max bid per click. FIXED price per impression. Required for CPC and FIXED. Omit or null for CPA (payout is the cap).
           FIXED per impression: null
           CPA per conversion: null
         cpaCapKrw:
@@ -5486,7 +6178,294 @@ components:
         differenceKrw:
           type: integer
           format: int64
-
+    CampaignView:
+      type: object
+      required:
+      - id
+      - name
+      - ownerType
+      - ownerId
+      - pricingModel
+      - bidKrw
+      - budgetKrw
+      - spentKrw
+      - pacing
+      - startAt
+      - endAt
+      - status
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        ownerType:
+          type: string
+          enum:
+          - STAFF
+          - SELLER
+          - PARTNER
+        ownerId:
+          type: string
+        partnerId:
+          type:
+          - string
+          - 'null'
+        pricingModel:
+          type: string
+          enum:
+          - CPC
+          - FIXED
+          - CPA
+        bidKrw:
+          type: integer
+          format: int64
+          description: 0 when CPA has no bid
+        cpaCapKrw:
+          type:
+          - integer
+          - 'null'
+          format: int64
+        budgetKrw:
+          type: integer
+          format: int64
+        spentKrw:
+          type: integer
+          format: int64
+        pacing:
+          type: string
+          enum:
+          - EVEN
+          - ASAP
+        startAt:
+          type: string
+          format: date-time
+        endAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum:
+          - DRAFT
+          - ACTIVE
+          - PAUSED
+          - ENDED
+    CreativeView:
+      type: object
+      required:
+      - id
+      - kind
+      - variant
+      - review
+      - impressions
+      - clicks
+      - payload
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - BLOCK
+          - HTML
+        variant:
+          type: string
+        locale:
+          type:
+          - string
+          - 'null'
+        review:
+          type: string
+          enum:
+          - REVIEW
+          - APPROVED
+          - REJECTED
+        impressions:
+          type: integer
+          format: int64
+        clicks:
+          type: integer
+          format: int64
+        payload:
+          type: object
+          description: BLOCK has headline, cta, imageUrl, ctaUrl. HTML has html.
+    VariantResult:
+      type: object
+      required:
+      - variant
+      - impressions
+      - clicks
+      - conversions
+      - spendKrw
+      properties:
+        variant:
+          type: string
+        impressions:
+          type: integer
+          format: int64
+        clicks:
+          type: integer
+          format: int64
+        conversions:
+          type: integer
+          format: int64
+        spendKrw:
+          type: integer
+          format: int64
+        ctr:
+          type:
+          - number
+          - 'null'
+          description: clicks / impressions
+        cvr:
+          type:
+          - number
+          - 'null'
+          description: conversions / clicks
+    KycDocument:
+      type: object
+      required:
+      - type
+      - status
+      properties:
+        type:
+          type: string
+          enum:
+          - BUSINESS_REG
+          - SALES_REG
+          - EKYC_L2
+        status:
+          type: string
+          description: BUSINESS_REG PENDING_REVIEW|VERIFIED|REJECTED; SALES_REG SUBMITTED|NOT_PROVIDED; EKYC_L2 NOT_STARTED|PENDING|APPROVED|REJECTED
+    KycSummary:
+      type: object
+      required:
+      - level
+      - bizRegNoMasked
+      - documents
+      properties:
+        level:
+          type: string
+          enum:
+          - L0
+          - L1
+          - L2
+        bizRegNoMasked:
+          type: string
+          description: All characters masked except the last three.
+        salesRegNo:
+          type:
+          - string
+          - 'null'
+          description: 통신판매업 신고번호, masked like bizRegNoMasked (last three visible); null when not provided.
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/KycDocument'
+    KycHistoryEntry:
+      type: object
+      required:
+      - status
+      - submittedAt
+      - updatedAt
+      properties:
+        status:
+          type: string
+          enum:
+          - REQUESTED
+          - VERIFYING
+          - APPROVED
+          - REJECTED
+        reviewNote:
+          type:
+          - string
+          - 'null'
+        submittedAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    AdminSellerKyc:
+      type: object
+      required:
+      - id
+      - shopName
+      - kyc
+      - history
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        shopName:
+          type: string
+        kyc:
+          $ref: '#/components/schemas/KycSummary'
+        history:
+          type: array
+          maxItems: 50
+          items:
+            $ref: '#/components/schemas/KycHistoryEntry'
+    AdminApplicationView:
+      type: object
+      required:
+      - id
+      - status
+      - submittedAt
+      - updatedAt
+      - kyc
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        status:
+          type: string
+          enum:
+          - REQUESTED
+          - VERIFYING
+          - APPROVED
+          - REJECTED
+        reviewNote:
+          type:
+          - string
+          - 'null'
+        submittedAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        kyc:
+          $ref: '#/components/schemas/KycSummary'
+    AdminApplicationPage:
+      allOf:
+      - $ref: '#/components/schemas/CursorPageInfo'
+      - type: object
+        required:
+        - items
+        properties:
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/AdminApplicationView'
+    StepUpRequest:
+      type: object
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          pattern: ^[0-9]{6}$
+    StepUpToken:
+      type: object
+      required:
+      - stepUpToken
+      - expiresAt
+      properties:
+        stepUpToken:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
   parameters:
     Cursor:
       name: cursor
@@ -5501,20 +6480,20 @@ components:
       in: query
       required: false
       schema:
-        $ref: "#/components/schemas/Limit"
+        $ref: '#/components/schemas/Limit'
     Lang:
       name: lang
       in: query
       required: false
       description: Overrides Accept-Language (ADR-004)
       schema:
-        $ref: "#/components/schemas/Lang"
+        $ref: '#/components/schemas/Lang'
     Id:
       name: id
       in: path
       required: true
       schema:
-        $ref: "#/components/schemas/Id"
+        $ref: '#/components/schemas/Id'
     IdempotencyKey:
       name: Idempotency-Key
       in: header
@@ -5529,7 +6508,7 @@ components:
       in: path
       required: true
       schema:
-        $ref: "#/components/schemas/Id"
+        $ref: '#/components/schemas/Id'
     IdempotencyKeyRequired:
       name: Idempotency-Key
       in: header
@@ -5539,11 +6518,10 @@ components:
         type: string
         minLength: 1
         maxLength: 255
-
   responses:
     Problem:
       description: Error (application/problem+json)
       content:
         application/problem+json:
           schema:
-            $ref: "#/components/schemas/Problem"
+            $ref: '#/components/schemas/Problem'

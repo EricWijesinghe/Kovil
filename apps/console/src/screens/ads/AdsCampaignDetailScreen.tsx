@@ -10,7 +10,7 @@ import { t } from "../../i18n/useT";
 import { Select } from "../../growth/Select";
 import { AdsCreativesPanel } from "./AdsCreativesPanel";
 
-const STATUSES: CampaignStatus[] = ["ACTIVE", "PAUSED", "ENDED"];
+const STATUSES: Exclude<CampaignStatus, "DRAFT">[] = ["ACTIVE", "PAUSED", "ENDED"];
 const PLACEMENTS: AdPlacement[] = [
   "HOME_BANNER", "CATEGORY_BANNER", "SEARCH_BANNER", "CAMPAIGN_LANDING", "SELLER_PROMOTION", "SPONSORED_PRODUCT", "SPONSORED_CATEGORY",
 ];
@@ -36,7 +36,7 @@ function CampaignDetail() {
 function StatusControl({ id }: { id: string }) {
   const qc = useQueryClient();
   const m = useMutation({
-    mutationFn: (status: CampaignStatus) => adsApi.setCampaignStatus(id, status),
+    mutationFn: (status: Exclude<CampaignStatus, "DRAFT">) => adsApi.updateCampaign(id, { status }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["ads", "campaigns"] }),
   });
   return (

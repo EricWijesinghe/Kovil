@@ -3,6 +3,7 @@ package com.kovil.system.api;
 import com.kovil.shared.error.ProblemException;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.security.Permissions;
+import com.kovil.shared.security.StepUpVerifier;
 import com.kovil.shared.web.RequestParams;
 import com.kovil.system.ChangeRequest;
 import com.kovil.system.ChangeRequestService;
@@ -55,6 +56,7 @@ class ChangeRequestController {
   ChangeRequestResponse create(
       Authentication authentication,
       @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
+      @RequestHeader(value = StepUpVerifier.HEADER, required = false) String stepUpToken,
       @RequestBody ChangeRequestCreate body) {
     if (body.settingKey() == null || body.value() == null) {
       throw new ProblemException(
@@ -62,13 +64,20 @@ class ChangeRequestController {
     }
     ChangeRequest cr =
         changes.request(
-            Actor.from(authentication), body.settingKey(), body.value(), idempotencyKey);
+            Actor.from(authentication),
+            body.settingKey(),
+            body.value(),
+            idempotencyKey,
+            stepUpToken);
     return ChangeRequestResponse.of(cr);
   }
 
   @PostMapping("/{id}/apply")
   @PreAuthorize(CRITICAL)
-  ChangeRequestResponse apply(Authentication authentication, @PathVariable UUID id) {
-    return ChangeRequestResponse.of(changes.apply(Actor.from(authentication), id));
+  ChangeRequestResponse apply(
+      Authentication authentication,
+      @PathVariable UUID id,
+      @RequestHeader(value = StepUpVerifier.HEADER, required = false) String stepUpToken) {
+    return ChangeRequestResponse.of(changes.apply(Actor.from(authentication), id, stepUpToken));
   }
 }

@@ -1,15 +1,15 @@
 package com.kovil.auth.internal;
 
+import com.kovil.auth.api.OtpChannel;
+import com.kovil.auth.api.OtpSender;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
-/**
- * Local adapter for SOLAPI and SES. Logs the channel and a masked destination only. The code is
- * never logged. shortcut: no real provider until P3; the SOLAPI/SES HTTP adapters replace this
- * bean.
- */
+/** Local-only sender. Logs the channel and a masked destination; the code is never logged. */
 @Component
+@Profile("local")
 class LocalOtpSender implements OtpSender {
 
   private static final Logger LOG = LoggerFactory.getLogger(LocalOtpSender.class);

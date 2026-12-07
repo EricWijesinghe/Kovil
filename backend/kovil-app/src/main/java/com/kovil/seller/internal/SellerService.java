@@ -7,9 +7,13 @@ import static com.kovil.seller.internal.SellerApplicationStatus.VERIFYING;
 
 import com.kovil.seller.api.SellerApi;
 import com.kovil.seller.api.SellerApproved;
+import com.kovil.seller.api.SellerDtos.AdminApplicationView;
 import com.kovil.seller.api.SellerDtos.AdminSellerItem;
+import com.kovil.seller.api.SellerDtos.AdminSellerKyc;
 import com.kovil.seller.api.SellerDtos.ApplicationDraft;
 import com.kovil.seller.api.SellerDtos.ApplicationView;
+import com.kovil.seller.api.SellerDtos.KycHistoryEntry;
+import com.kovil.seller.api.SellerDtos.KycSummary;
 import com.kovil.seller.api.SellerDtos.ProfileView;
 import com.kovil.seller.api.SellerIdentityView;
 import com.kovil.shared.id.Ids;
@@ -30,6 +34,7 @@ public class SellerService implements SellerApi {
 
   private static final String MASK = "******";
   private static final int MAX_REASON = 500;
+  private static final int HISTORY_LIMIT = 50;
 
   private final SellerRepository repo;
   private final SellerCrypto crypto;
@@ -117,11 +122,44 @@ public class SellerService implements SellerApi {
   }
 
   @Transactional(readOnly = true)
-  public CursorPage<ApplicationView> openApplications(String cursor, int limit) {
+  public CursorPage<AdminApplicationView> openApplications(String cursor, int limit) {
     List<ApplicationRow> rows = repo.pageOpenApplications(afterId(cursor), limit + 1);
     CursorPage<ApplicationRow> page = CursorPage.of(rows, limit, r -> String.valueOf(r.id()));
     return new CursorPage<>(
-        page.items().stream().map(SellerService::applicationView).toList(), page.nextCursor());
+        page.items().stream().map(this::adminApplicationView).toList(), page.nextCursor());
+  }
+
+  @Transactional(readOnly = true)
+  public AdminSellerKyc sellerKyc(UUID publicId) {
+    ProfileRow p = repo.findProfileByPublicId(publicId).orElseThrow(SellerErrors::notFound);
+    KycSummary kyc =
+        SellerKyc.summary(
+            p.tier(),
+            p.kycStatus(),
+            "VERIFIED",
+            crypto.open(p.regNoEnc()),
+            p.salesRegNoEnc() == null ? null : crypto.open(p.salesRegNoEnc()));
+    List<KycHistoryEntry> history =
+        repo.applicationsByUser(p.userId(), HISTORY_LIMIT).stream()
+            .map(
+                r ->
+                    new KycHistoryEntry(
+                        r.status().name(), r.reviewNote(), r.submittedAt(), r.updatedAt()))
+            .toList();
+    return new AdminSellerKyc(p.publicId(), p.shopName(), kyc, history);
+  }
+
+  private AdminApplicationView adminApplicationView(ApplicationRow r) {
+    SellerFields f = r.fields();
+    KycSummary kyc =
+        SellerKyc.summary(
+            SellerKyc.APPLICANT_LEVEL,
+            "NONE",
+            SellerKyc.bizDocStatus(r.status()),
+            crypto.open(f.regNoEnc()),
+            f.salesRegNoEnc() == null ? null : crypto.open(f.salesRegNoEnc()));
+    return new AdminApplicationView(
+        r.publicId(), r.status().name(), r.reviewNote(), r.submittedAt(), r.updatedAt(), kyc);
   }
 
   @Transactional(readOnly = true)

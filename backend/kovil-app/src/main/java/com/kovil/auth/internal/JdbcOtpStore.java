@@ -1,5 +1,6 @@
 package com.kovil.auth.internal;
 
+import com.kovil.auth.api.OtpChannel;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.Optional;

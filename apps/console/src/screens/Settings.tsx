@@ -4,6 +4,8 @@ import { isChangeRequest } from "../api/admin";
 import { api } from "../api/instance";
 import { errorMessage } from "../api/errors";
 import type { Me, SettingItem } from "../api/types";
+import { useStepUp } from "../auth/StepUpModal";
+import { withStepUp } from "../auth/stepUp";
 import { visibleSettings } from "../auth/settingsPolicy";
 import { Gate } from "../ui/Gate";
 import { Badge, Button, Failed, Field, Loading, Muted, Panel, PageTitle } from "../ui/primitives";
@@ -36,8 +38,9 @@ function SettingRow({ s }: { s: SettingItem }) {
   const [value, setValue] = useState(current);
   const [error, setError] = useState<string>();
   const [pendingAt, setPendingAt] = useState<string>();
+  const { prompt, modal } = useStepUp();
   const save = () =>
-    api.saveSetting(s.key, value).then(
+    withStepUp((token) => api.saveSetting(s.key, value, token), prompt, api.stepUp).then(
       (res) => {
         setError(undefined);
         // 202: critical change queued behind the 24 h cooldown (applicableAt).
@@ -55,6 +58,7 @@ function SettingRow({ s }: { s: SettingItem }) {
       <Field label={s.key} value={value} onChange={(e) => setValue(e.target.value)} autoCapitalize="none" autoCorrect="off" />
       {pendingAt ? <p role="status" className="text-sm">{pendingAt.slice(0, 19).replace("T", " ")}</p> : null}
       {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
+      {modal}
       {value !== current ? <Button onClick={() => void save()}>{t("cn.save")}</Button> : null}
     </Panel>
   );

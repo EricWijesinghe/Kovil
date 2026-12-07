@@ -11,9 +11,13 @@ final class AuthRateLimits {
   static final RateRule SIGN_IN = new RateRule("auth.signIn", 10, Duration.ofMinutes(1));
   static final RateRule SIGN_UP = new RateRule("auth.signUp", 5, Duration.ofHours(1));
   static final RateRule OTP_SEND = new RateRule("auth.otpSend", 3, Duration.ofMinutes(10));
+  static final RateRule OTP_SEND_IP = new RateRule("auth.otpSendIp", 20, Duration.ofHours(1));
+  static final RateRule OTP_SEND_DEVICE =
+      new RateRule("auth.otpSendDevice", 5, Duration.ofHours(1));
   static final RateRule REFRESH = new RateRule("auth.refresh", 30, Duration.ofMinutes(1));
   static final RateRule STAFF_CHALLENGE =
       new RateRule("auth.staffChallenge", 5, Duration.ofMinutes(1));
+  static final RateRule STEP_UP = new RateRule("auth.stepUp", 5, Duration.ofMinutes(5));
 
   private AuthRateLimits() {}
 }

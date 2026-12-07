@@ -147,6 +147,21 @@ class PaymentRepository {
         == 1;
   }
 
+  /**
+   * Locks the APPROVED payment row and returns its unrefunded amount; empty when not APPROVED. Must
+   * run inside a transaction, or the lock is released immediately.
+   */
+  Optional<Long> lockRemainingKrw(UUID paymentId) {
+    return jdbc.sql(
+            """
+            SELECT amount_krw - refunded_krw FROM payment
+             WHERE id = :id AND status = 'APPROVED' FOR UPDATE\
+            """)
+        .param("id", paymentId)
+        .query(Long.class)
+        .optional();
+  }
+
   /** Returns false when this refund key was already recorded (replay). */
   boolean insertRefundIfAbsent(UUID refundKey, UUID paymentId, long amountKrw) {
     return jdbc.sql(

@@ -3,6 +3,7 @@ package com.kovil.review.internal;
 import com.kovil.review.api.ReviewDtos.FitDistribution;
 import com.kovil.review.api.ReviewDtos.ReviewSummary;
 import com.kovil.review.api.ReviewDtos.ReviewView;
+import com.kovil.review.api.ReviewStatusPort;
 import com.kovil.shared.web.CursorPage;
 import com.kovil.shared.web.Limit;
 import java.math.BigDecimal;
@@ -14,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /** Public reads: published reviews and per-product aggregates. Hidden reviews never appear. */
 @Service
-public class ReviewQueryService {
+public class ReviewQueryService implements ReviewStatusPort {
 
   private static final int AVERAGE_SCALE = 1;
 
@@ -27,6 +28,12 @@ public class ReviewQueryService {
     this.reviews = reviews;
     this.stats = stats;
     this.products = products;
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public boolean hasReviewed(long userId, UUID productPublicId) {
+    return reviews.existsByProductAndUser(productPublicId, userId);
   }
 
   @Transactional(readOnly = true)

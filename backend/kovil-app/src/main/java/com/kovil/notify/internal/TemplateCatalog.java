@@ -50,6 +50,7 @@ final class TemplateCatalog {
         TemplateKey.PAYMENT_CONFIRMED, new Template("결제가 완료되었습니다", "주문 {orderNo} 결제 금액 {amount}원"));
     map.put(
         TemplateKey.ORDER_SHIPPED, new Template("상품이 발송되었습니다", "주문 {orderNo} 운송장 {trackingNo}"));
+    map.put(TemplateKey.ORDER_DELIVERED, new Template("배송이 완료되었습니다", "주문 {orderNo} 배송이 완료되었습니다"));
     map.put(TemplateKey.MARKETING_NOTICE, new Template("[광고] {headline}", "{body}\n수신거부: 설정 > 알림"));
     return Map.copyOf(map);
   }
@@ -63,6 +64,9 @@ final class TemplateCatalog {
     map.put(
         TemplateKey.ORDER_SHIPPED,
         new Template("Your order has shipped", "Order {orderNo}, tracking {trackingNo}"));
+    map.put(
+        TemplateKey.ORDER_DELIVERED,
+        new Template("Your order was delivered", "Order {orderNo} has been delivered"));
     map.put(
         TemplateKey.MARKETING_NOTICE,
         new Template("[Ad] {headline}", "{body}\nUnsubscribe: Settings > Notifications"));

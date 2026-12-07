@@ -53,7 +53,7 @@ function CreativeRow({ creative, onChanged }: { creative: CreativeSummary; onCha
         <span className="text-sm">{creative.kind} · {creative.variant ?? "A"} · {creative.locale ?? "—"}</span>
         <Badge label={t(`gr.review.${creative.review}`)} tone={tone} />
       </div>
-      {creative.kind === "HTML" ? <CreativePreview html={creative.html ?? ""} /> : <p className="text-sm">{creative.headline}</p>}
+      {creative.kind === "HTML" ? <CreativePreview html={creative.payload.html ?? ""} /> : <p className="text-sm">{creative.payload.headline}</p>}
       {creative.review === "REVIEW" ? (
         <div className="mt-3 flex gap-2">
           <Button disabled={review.isPending} onClick={() => review.mutate(true)}>{t("gr.review.approve")}</Button>

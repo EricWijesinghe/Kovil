@@ -26,12 +26,43 @@ export interface ReportView {
   createdAt: string;
 }
 
+export type KycLevel = "L0" | "L1" | "L2";
+export type KycDocType = "BUSINESS_REG" | "SALES_REG" | "EKYC_L2";
+
+export interface KycDocument {
+  type: KycDocType;
+  status: string;
+}
+
+/** bizRegNoMasked shows only the last three characters. salesRegNo is null when not provided. */
+export interface KycSummary {
+  level: KycLevel;
+  bizRegNoMasked: string;
+  salesRegNo: string | null;
+  documents: KycDocument[];
+}
+
+export interface KycHistoryEntry {
+  status: ApplicationStatus;
+  reviewNote: string | null;
+  submittedAt: string;
+  updatedAt: string;
+}
+
 export interface SellerApplication {
   id: string;
   status: ApplicationStatus;
   reviewNote: string | null;
   submittedAt: string;
   updatedAt: string;
+  kyc: KycSummary;
+}
+
+export interface SellerKycDetail {
+  id: string;
+  shopName: string;
+  kyc: KycSummary;
+  history: KycHistoryEntry[];
 }
 
 export const createOpsApi = (client: ApiClient) => ({
@@ -44,6 +75,8 @@ export const createOpsApi = (client: ApiClient) => ({
     client.send<void>("POST", `/v1/admin/review-reports/${reportId}/resolve`, { action }),
 
   sellerApplications: (cursor?: string) => client.get<Page<SellerApplication>>("/v1/admin/seller-applications", { cursor }),
+  /** Seller KYC detail by seller public id (STAFF+). */
+  sellerKyc: (sellerId: string) => client.get<SellerKycDetail>(`/v1/admin/sellers/${sellerId}/kyc`),
   approveApplication: (id: string) => client.send<SellerApplication>("POST", `/v1/admin/seller-applications/${id}/approve`),
   rejectApplication: (id: string, reason: string) =>
     client.send<SellerApplication>("POST", `/v1/admin/seller-applications/${id}/reject`, { reason }),

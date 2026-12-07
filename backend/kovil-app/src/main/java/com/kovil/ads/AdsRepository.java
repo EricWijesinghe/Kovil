@@ -13,7 +13,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 class AdsRepository {
 
-  private static final String CAMPAIGN_COLUMNS =
+  static final String CAMPAIGN_COLUMNS =
       """
       id, name, owner_type, owner_id, partner_id, pricing_model, bid_krw, cpa_cap_krw,
       budget_krw, spent_krw, pacing, start_at, end_at, status, created_at
@@ -63,6 +63,26 @@ class AdsRepository {
         == 1;
   }
 
+  void updateCampaign(UUID id, CampaignUpdate u) {
+    jdbc.sql(
+            """
+            UPDATE ad_campaign SET name = :name, bid_krw = :bid, cpa_cap_krw = :cpaCap,
+              budget_krw = :budget, pacing = :pacing, start_at = :start, end_at = :end,
+              status = :status
+            WHERE id = :id
+            """)
+        .param("id", id)
+        .param("name", u.name())
+        .param("bid", u.bidKrw())
+        .param("cpaCap", u.cpaCapKrw())
+        .param("budget", u.budgetKrw())
+        .param("pacing", u.pacing())
+        .param("start", java.sql.Timestamp.from(u.startAt()))
+        .param("end", java.sql.Timestamp.from(u.endAt()))
+        .param("status", u.status())
+        .update();
+  }
+
   void insertFlight(
       UUID id, UUID campaignId, AdPlacement placement, List<String> locales, int weight) {
     jdbc.sql(
@@ -104,7 +124,7 @@ class AdsRepository {
         == 1;
   }
 
-  private static CampaignRow mapCampaign(ResultSet rs) throws SQLException {
+  static CampaignRow mapCampaign(ResultSet rs) throws SQLException {
     return new CampaignRow(
         rs.getObject("id", UUID.class),
         rs.getString("name"),
@@ -160,6 +180,17 @@ class AdsRepository {
       String pacing,
       Instant startAt,
       Instant endAt) {}
+
+  /** Validated mutable campaign fields after a partial update merge. */
+  record CampaignUpdate(
+      String name,
+      long bidKrw,
+      Long cpaCapKrw,
+      long budgetKrw,
+      String pacing,
+      Instant startAt,
+      Instant endAt,
+      String status) {}
 
   /** Validated creative input. Payload is already checked and serialised. */
   record CreativeDraft(

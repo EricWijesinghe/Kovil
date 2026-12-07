@@ -694,7 +694,29 @@
       "empty": "심사 대기 중인 신청이 없습니다.",
       "approve": "승인",
       "reject": "반려",
-      "rejectReason": "반려 사유 (필수)"
+      "rejectReason": "반려 사유 (필수)",
+      "kyc": {
+        "level": "등급",
+        "bizReg": "사업자등록번호",
+        "salesReg": "통신판매업 신고번호",
+        "salesRegNone": "미제출",
+        "docs": "서류",
+        "docType": {
+          "BUSINESS_REG": "사업자등록",
+          "SALES_REG": "통신판매업 신고",
+          "EKYC_L2": "L2 본인확인"
+        },
+        "docStatus": {
+          "PENDING_REVIEW": "심사 대기",
+          "VERIFIED": "확인 완료",
+          "REJECTED": "반려",
+          "SUBMITTED": "제출됨",
+          "NOT_PROVIDED": "미제출",
+          "NOT_STARTED": "미진행",
+          "PENDING": "진행 중",
+          "APPROVED": "승인"
+        }
+      }
     },
     "appStatus": {
       "REQUESTED": "신청됨",
@@ -969,5 +991,51 @@
       "replyTooLong": "답글은 1000자 이하여야 합니다",
       "actionFailed": "저장하지 못했습니다. 다시 시도하세요."
     }
+  },
+  "ret": {
+    "title": "반품",
+    "filterStatus": "상태",
+    "filterKind": "유형",
+    "all": "전체",
+    "empty": "조건에 맞는 반품 요청이 없습니다",
+    "pickOne": "반품을 선택하면 상세를 볼 수 있습니다",
+    "detail": "반품 상세",
+    "requestedAt": "요청일시",
+    "items": "상품",
+    "lineQty": "주문 라인 {line} × {qty}",
+    "reasonLabel": "사유",
+    "refund": "환불 금액",
+    "noRefund": "아직 환불되지 않음",
+    "pickup": "수거",
+    "timeline": "처리 흐름",
+    "now": "현재",
+    "status": {
+      "REQUESTED": "요청됨",
+      "REJECTED": "거절됨",
+      "APPROVED": "승인됨",
+      "PICKUP_SCHEDULED": "수거 예약됨",
+      "RECEIVED": "입고됨",
+      "COMPLETED": "완료됨",
+      "INSPECTION_FAILED": "검수 불합격"
+    },
+    "kind": {
+      "RETURN": "반품",
+      "EXCHANGE": "교환"
+    },
+    "reason": {
+      "SIZE_MISMATCH": "사이즈 불일치",
+      "DEFECTIVE": "불량",
+      "WRONG_ITEM": "오배송",
+      "NOT_AS_DESCRIBED": "상품 설명과 다름",
+      "CHANGED_MIND": "단순 변심"
+    }
+  },
+  "su": {
+    "title": "본인 확인",
+    "body": "계속하려면 인증 앱의 6자리 코드를 입력하세요. 5분 동안 유효합니다.",
+    "code": "인증 앱 코드",
+    "invalid": "코드가 올바르지 않습니다. 현재 표시된 코드를 입력하세요.",
+    "submit": "확인",
+    "cancel": "취소"
   }
 }

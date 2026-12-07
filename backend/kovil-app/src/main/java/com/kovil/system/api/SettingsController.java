@@ -3,6 +3,7 @@ package com.kovil.system.api;
 import com.kovil.shared.error.ProblemException;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.security.Permissions;
+import com.kovil.shared.security.StepUpVerifier;
 import com.kovil.system.SettingsService;
 import com.kovil.system.UpdateOutcome;
 import com.kovil.system.api.AdminSystemDtos.ChangeRequestResponse;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -41,12 +43,16 @@ class SettingsController {
   @PutMapping("/{key}")
   @PreAuthorize("hasAuthority('" + Permissions.SETTING_WRITE + "')")
   ResponseEntity<Object> update(
-      Authentication authentication, @PathVariable String key, @RequestBody SettingUpdate body) {
+      Authentication authentication,
+      @PathVariable String key,
+      @RequestHeader(value = StepUpVerifier.HEADER, required = false) String stepUpToken,
+      @RequestBody SettingUpdate body) {
     if (!key.matches(KEY_PATTERN) || body.value() == null) {
       throw new ProblemException(
           HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "invalid key or value");
     }
-    UpdateOutcome outcome = service.update(Actor.from(authentication), key, body.value(), null);
+    UpdateOutcome outcome =
+        service.update(Actor.from(authentication), key, body.value(), null, stepUpToken);
     return switch (outcome) {
       case UpdateOutcome.Applied a -> ResponseEntity.ok(SettingResponse.of(a.setting()));
       case UpdateOutcome.Requested r ->

@@ -19,5 +19,5 @@ public final class OrderEvents {
   public record OrderCancelled(UUID orderId, long buyerId, String reason) {}
 
   public record OrderShipped(
-      UUID orderId, UUID sellerOrderId, String carrierCode, String trackingNo) {}
+      UUID orderId, UUID sellerOrderId, String carrierCode, String trackingNo, long buyerId) {}
 }

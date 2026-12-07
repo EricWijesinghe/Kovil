@@ -59,7 +59,8 @@ public class SellerOrderService {
     group.status().moveTo(SHIPPED);
     repo.setShipment(id, carrier, tracking);
     syncOrder(group.orderId());
-    events.publishEvent(new OrderShipped(group.orderId(), id, carrier, tracking));
+    long buyerId = repo.findOrder(group.orderId()).orElseThrow(OrderService::notFound).buyerId();
+    events.publishEvent(new OrderShipped(group.orderId(), id, carrier, tracking, buyerId));
     return views.sellerView(reload(sellerId, id));
   }
 

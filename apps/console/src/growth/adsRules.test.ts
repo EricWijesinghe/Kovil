@@ -70,6 +70,16 @@ describe("toCampaignRequest", () => {
     expect(req).not.toHaveProperty("cpaCapKrw");
   });
 
+  it("sends the bid for FIXED, which is the per-impression price", () => {
+    const req = toCampaignRequest({ ...BASE, pricingModel: "FIXED" }, "EVEN");
+    expect(req).toMatchObject({ bidKrw: 500 });
+    expect(req).not.toHaveProperty("cpaCapKrw");
+  });
+
+  it("requires a bid for FIXED in the pre-check", () => {
+    expect(campaignErrors({ ...BASE, pricingModel: "FIXED", bidKrw: 0 })).toContain("gr.err.bid");
+  });
+
   it("sends partner, CPA cap and null bid for CPA", () => {
     const req = toCampaignRequest({ ...BASE, pricingModel: "CPA", partnerId: "p-9", cpaCapKrw: 3000 }, "ASAP");
     expect(req).toMatchObject({ bidKrw: null, partnerId: "p-9", cpaCapKrw: 3000, pacing: "ASAP" });

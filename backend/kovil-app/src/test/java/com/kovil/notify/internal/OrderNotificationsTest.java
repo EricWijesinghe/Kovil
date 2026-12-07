@@ -1,0 +1,73 @@
+package com.kovil.notify.internal;
+
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+
+import com.kovil.notify.api.NotifyCategory;
+import com.kovil.notify.api.TemplateKey;
+import com.kovil.order.api.OrderDelivered;
+import com.kovil.order.api.OrderEvents.OrderPlaced;
+import com.kovil.order.api.OrderEvents.OrderShipped;
+import com.kovil.payment.api.PaymentEvents.PaymentConfirmed;
+import java.time.Instant;
+import java.util.Map;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+
+class OrderNotificationsTest {
+
+  private static final long BUYER = 7L;
+  private static final UUID ORDER = UUID.fromString("0190a000-0000-7000-8000-000000000001");
+  private final NotifyService notify = mock(NotifyService.class);
+  private final OrderNotifications listener = new OrderNotifications(notify);
+
+  @Test
+  void orderPlacedQueuesServiceNotice() {
+    listener.onOrderPlaced(new OrderPlaced(ORDER, BUYER, 1000L, Instant.EPOCH));
+
+    verify(notify)
+        .enqueue(
+            eq(BUYER),
+            eq(NotifyCategory.SERVICE),
+            eq(TemplateKey.ORDER_PLACED),
+            eq(Map.of("orderNo", ORDER.toString())));
+  }
+
+  @Test
+  void paymentConfirmedQueuesAmountNotice() {
+    listener.onPaymentConfirmed(
+        new PaymentConfirmed(ORDER, UUID.randomUUID(), 15_000L, "CARD", BUYER));
+
+    verify(notify)
+        .enqueue(
+            eq(BUYER),
+            eq(NotifyCategory.SERVICE),
+            eq(TemplateKey.PAYMENT_CONFIRMED),
+            eq(Map.of("orderNo", ORDER.toString(), "amount", "15000")));
+  }
+
+  @Test
+  void orderShippedQueuesTrackingNotice() {
+    listener.onOrderShipped(new OrderShipped(ORDER, UUID.randomUUID(), "CJ", "1234567890", BUYER));
+
+    verify(notify)
+        .enqueue(
+            eq(BUYER),
+            eq(NotifyCategory.SERVICE),
+            eq(TemplateKey.ORDER_SHIPPED),
+            eq(Map.of("orderNo", ORDER.toString(), "trackingNo", "1234567890")));
+  }
+
+  @Test
+  void orderDeliveredQueuesServiceNotice() {
+    listener.onOrderDelivered(new OrderDelivered(ORDER, UUID.randomUUID(), Instant.EPOCH, BUYER));
+
+    verify(notify)
+        .enqueue(
+            eq(BUYER),
+            eq(NotifyCategory.SERVICE),
+            eq(TemplateKey.ORDER_DELIVERED),
+            eq(Map.of("orderNo", ORDER.toString())));
+  }
+}

@@ -3,7 +3,9 @@ package com.kovil.auth.internal;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.kovil.auth.api.OtpChannel;
 import com.kovil.shared.crypto.BlindIndex;
+import com.kovil.shared.ratelimit.RateLimitExceededException;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
 import java.time.Duration;
@@ -22,6 +24,7 @@ class OtpServiceTest {
   private final MutableClock clock = new MutableClock(Instant.parse("2026-01-01T00:00:00Z"));
   private final FakeOtpStore store = new FakeOtpStore();
   private final List<String> sent = new ArrayList<>();
+  private final List<String> consumed = new ArrayList<>();
   private final OtpService otp = newService();
 
   private OtpService newService() {
@@ -30,14 +33,65 @@ class OtpServiceTest {
         store,
         (channel, destination, code) -> sent.add(code),
         blind,
-        (key, rule) -> {},
+        (key, rule) -> consumed.add(rule.name() + '|' + key),
+        new OtpSendBackoff(),
         TestFixtures.authProperties(),
         clock);
   }
 
+  /** Advances past the longest backoff so each helper call is a fresh, allowed send. */
   private String sendAndGetCode() {
+    clock.advance(OtpSendBackoff.MAX);
     otp.send(OtpChannel.EMAIL, EMAIL, TestFixtures.INFO);
     return sent.get(sent.size() - 1);
+  }
+
+  @Test
+  void sendConsumesIpDeviceAndDestinationBuckets() {
+    sendAndGetCode();
+
+    assertThat(consumed)
+        .containsExactly(
+            "auth.otpSendIp|203.0.113.7",
+            "auth.otpSendDevice|device-1",
+            "auth.otpSend|" + bidx(EMAIL));
+  }
+
+  @Test
+  void missingDeviceIdSkipsDeviceBucketButKeepsIpCap() {
+    ClientInfo noDevice = new ClientInfo("203.0.113.7", null, "junit", "ko-KR");
+
+    otp.send(OtpChannel.EMAIL, EMAIL, noDevice);
+
+    assertThat(consumed)
+        .containsExactly("auth.otpSendIp|203.0.113.7", "auth.otpSend|" + bidx(EMAIL));
+  }
+
+  @Test
+  void secondSendInsideBackoffIsRejectedAndStoresNoCode() {
+    otp.send(OtpChannel.EMAIL, EMAIL, TestFixtures.INFO);
+
+    assertThatThrownBy(() -> otp.send(OtpChannel.EMAIL, EMAIL, TestFixtures.INFO))
+        .isInstanceOf(RateLimitExceededException.class)
+        .satisfies(
+            e ->
+                assertThat(((RateLimitExceededException) e).retryAfterSeconds())
+                    .isEqualTo(OtpSendBackoff.BASE.toSeconds()));
+    assertThat(store.rows).hasSize(1);
+  }
+
+  @Test
+  void sendAllowedOnceBackoffWindowHasPassed() {
+    otp.send(OtpChannel.EMAIL, EMAIL, TestFixtures.INFO);
+    clock.advance(OtpSendBackoff.BASE);
+
+    otp.send(OtpChannel.EMAIL, EMAIL, TestFixtures.INFO);
+
+    assertThat(store.rows).hasSize(2);
+  }
+
+  private static String bidx(String destination) {
+    return TestFixtures.blindIndex().of("email", destination);
   }
 
   @Test

@@ -44,6 +44,7 @@ export const SCREEN_MIN_ROLE = {
   cms: "STAFF",
   reviewReports: "STAFF",
   sellerApplications: "STAFF",
+  returns: "STAFF",
   payouts: "STAFF",
   users: "ADMIN",
   audit: "ADMIN",

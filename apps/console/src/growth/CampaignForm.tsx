@@ -17,7 +17,7 @@ const PRICING: PricingModel[] = ["CPC", "FIXED", "CPA"];
 const PACING: Pacing[] = ["EVEN", "ASAP"];
 const int = (raw: string): number => Math.max(0, Math.trunc(Number(raw) || 0));
 
-/** Budget, pacing, schedule, pricing and partner for a new campaign (contract has no PATCH; edits need a new contract route). */
+/** Budget, pacing, schedule, pricing and partner for a new campaign. Edits go through PATCH on the detail screen. */
 export function CampaignForm({ onCreated }: { onCreated: (id: string) => void }) {
   const [draft, setDraft] = useState<CampaignInput>(EMPTY);
   const [pacing, setPacing] = useState<Pacing>("EVEN");
@@ -47,7 +47,7 @@ export function CampaignForm({ onCreated }: { onCreated: (id: string) => void })
         <Field label={t("gr.campaign.partnerId")} value={draft.partnerId} onChange={(e) => set("partnerId", e.target.value)} />
         <Select label={t("gr.campaign.pricing")} value={draft.pricingModel} options={PRICING.map((p): [string, string] => [p, t(`gr.pricing.${p}`)])}
           onChange={(v) => set("pricingModel", v as PricingModel)} />
-        {draft.pricingModel === "CPC" ? (
+        {draft.pricingModel !== "CPA" ? (
           <Field label={t("gr.campaign.bid")} type="number" min={1} step={1} value={draft.bidKrw || ""}
             onChange={(e) => set("bidKrw", int(e.target.value))} />
         ) : null}

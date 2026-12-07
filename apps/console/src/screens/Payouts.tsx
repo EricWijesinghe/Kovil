@@ -2,6 +2,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../api/instance";
 import { errorMessage } from "../api/errors";
+import { useStepUp } from "../auth/StepUpModal";
+import { withStepUp } from "../auth/stepUp";
 import { formatKrw } from "../i18n/format";
 import { t } from "../i18n/useT";
 import { Gate } from "../ui/Gate";
@@ -23,12 +25,13 @@ function PayoutsView() {
   const [busyId, setBusyId] = useState<string>();
   const [error, setError] = useState<string>();
   const q = useQuery({ queryKey: ["payouts", status], queryFn: () => api.payouts(status) });
+  const { prompt, modal } = useStepUp();
 
   const decide = async (p: Payout, action: "approve" | "reject") => {
     setBusyId(p.id);
     setError(undefined);
     try {
-      if (action === "approve") await api.approvePayout(p.id);
+      if (action === "approve") await withStepUp((token) => api.approvePayout(p.id, token), prompt, api.stepUp);
       else await api.rejectPayout(p.id);
       await qc.invalidateQueries({ queryKey: ["payouts"] });
     } catch (e) {
@@ -41,6 +44,7 @@ function PayoutsView() {
   return (
     <>
       <PageTitle>{t("pay.title")}</PageTitle>
+      {modal}
       <div role="tablist" className="mb-4 flex flex-wrap gap-2">
         {PAYOUT_STATUSES.map((s) => (
           <Button key={s} variant={s === status ? "primary" : "ghost"} aria-pressed={s === status} onClick={() => setStatus(s)}>

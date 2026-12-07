@@ -116,18 +116,23 @@ class ShipmentRepository {
         .update();
   }
 
-  /** Moves a SHIPPED seller order to DELIVERED. @return the order id when the row changed */
-  Optional<UUID> markSellerOrderDelivered(UUID sellerOrderId, Instant deliveredAt) {
+  /** Order and buyer of a seller order that just became DELIVERED. */
+  record DeliveredOrder(UUID orderId, long buyerId) {}
+
+  /** Moves a SHIPPED seller order to DELIVERED. @return the order when the row changed */
+  Optional<DeliveredOrder> markSellerOrderDelivered(UUID sellerOrderId, Instant deliveredAt) {
     return jdbc.sql(
             """
             UPDATE seller_orders
             SET status = 'DELIVERED', delivered_at = :at, updated_at = now(), version = version + 1
             WHERE id = :id AND status = 'SHIPPED'
-            RETURNING order_id
+            RETURNING order_id, (SELECT buyer_id FROM orders WHERE orders.id = seller_orders.order_id) AS buyer_id
             """)
         .param("id", sellerOrderId)
         .param("at", Timestamp.from(deliveredAt))
-        .query((rs, n) -> rs.getObject("order_id", UUID.class))
+        .query(
+            (rs, n) ->
+                new DeliveredOrder(rs.getObject("order_id", UUID.class), rs.getLong("buyer_id")))
         .optional();
   }
 

@@ -32,11 +32,12 @@ public class SettingsService {
   }
 
   @Transactional
-  public UpdateOutcome update(Actor actor, String key, JsonNode value, String idemKey) {
+  public UpdateOutcome update(
+      Actor actor, String key, JsonNode value, String idemKey, String stepUpToken) {
     Setting current =
         settings.find(key).orElseThrow(() -> ProblemException.notFound("setting not found"));
     if (current.critical()) {
-      return new UpdateOutcome.Requested(changes.request(actor, key, value, idemKey));
+      return new UpdateOutcome.Requested(changes.request(actor, key, value, idemKey, stepUpToken));
     }
     settings.update(key, value.toString(), actor.userId());
     audit.append(

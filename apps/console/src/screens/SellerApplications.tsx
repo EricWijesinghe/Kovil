@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { opsApi, type SellerApplication } from "../api/ops";
+import { opsApi, type KycSummary, type SellerApplication } from "../api/ops";
 import { errorMessage } from "../api/errors";
 import { Gate } from "../ui/Gate";
 import { CursorList } from "../ui/CursorList";
@@ -43,6 +43,7 @@ function ApplicationRow({ app }: { app: SellerApplication }) {
         </time>
       </div>
       {app.reviewNote ? <Muted>{app.reviewNote}</Muted> : null}
+      <KycBlock kyc={app.kyc} />
       {m.isError ? <p role="alert" className="text-sm text-danger">{errorMessage(m.error)}</p> : null}
       <div className="flex flex-col gap-2">
         <TextArea label={t("ops.apps.rejectReason")} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} />
@@ -54,5 +55,26 @@ function ApplicationRow({ app }: { app: SellerApplication }) {
         </div>
       </div>
     </Panel>
+  );
+}
+
+function KycBlock({ kyc }: { kyc: KycSummary }) {
+  return (
+    <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+      <dt className="text-white/[0.74]">{t("ops.apps.kyc.level")}</dt>
+      <dd><Badge label={kyc.level} /></dd>
+      <dt className="text-white/[0.74]">{t("ops.apps.kyc.bizReg")}</dt>
+      <dd className="tabular-nums">{kyc.bizRegNoMasked}</dd>
+      <dt className="text-white/[0.74]">{t("ops.apps.kyc.salesReg")}</dt>
+      <dd className="tabular-nums">{kyc.salesRegNo ?? t("ops.apps.kyc.salesRegNone")}</dd>
+      <dt className="text-white/[0.74]">{t("ops.apps.kyc.docs")}</dt>
+      <dd className="flex flex-col gap-0.5">
+        {kyc.documents.map((d) => (
+          <span key={d.type}>
+            {t(`ops.apps.kyc.docType.${d.type}`)}: {t(`ops.apps.kyc.docStatus.${d.status}`)}
+          </span>
+        ))}
+      </dd>
+    </dl>
   );
 }

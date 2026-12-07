@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { adsApi } from "../../api/growthInstance";
@@ -18,7 +18,12 @@ function CampaignsView() {
   const [creating, setCreating] = useState(false);
   const qc = useQueryClient();
   const navigate = useNavigate();
-  const list = useQuery({ queryKey: ["ads", "campaigns"], queryFn: () => adsApi.campaigns() });
+  const list = useInfiniteQuery({
+    queryKey: ["ads", "campaigns"],
+    queryFn: ({ pageParam }) => adsApi.campaigns(pageParam),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
+  });
   return (
     <>
       <PageTitle aside={<Button variant="ghost" onClick={() => setCreating((c) => !c)}>{t("gr.campaign.new")}</Button>}>
@@ -35,8 +40,11 @@ function CampaignsView() {
       <CampaignList
         pending={list.isPending}
         error={list.isError ? errorMessage(list.error) : undefined}
-        items={list.data?.items ?? []}
+        items={list.data?.pages.flatMap((p) => p.items) ?? []}
         onRetry={() => void list.refetch()}
+        hasMore={list.hasNextPage}
+        loadingMore={list.isFetchingNextPage}
+        onMore={() => void list.fetchNextPage()}
       />
     </>
   );
@@ -47,9 +55,12 @@ interface ListProps {
   error?: string;
   items: { id: string; name: string; status: string; budgetKrw: number }[];
   onRetry: () => void;
+  hasMore: boolean;
+  loadingMore: boolean;
+  onMore: () => void;
 }
 
-function CampaignList({ pending, error, items, onRetry }: ListProps) {
+function CampaignList({ pending, error, items, onRetry, hasMore, loadingMore, onMore }: ListProps) {
   if (pending) return <Loading label={t("c.loading")} />;
   if (error) return <Failed message={error} retryLabel={t("c.retry")} onRetry={onRetry} />;
   if (items.length === 0) return <Muted>{t("gr.ads.empty")}</Muted>;
@@ -68,6 +79,7 @@ function CampaignList({ pending, error, items, onRetry }: ListProps) {
           </Link>
         </li>
       ))}
+      {hasMore ? <li><Button variant="ghost" disabled={loadingMore} onClick={onMore}>{t("cn.more")}</Button></li> : null}
     </ul>
   );
 }

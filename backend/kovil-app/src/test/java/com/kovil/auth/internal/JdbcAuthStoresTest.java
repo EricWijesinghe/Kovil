@@ -2,6 +2,7 @@ package com.kovil.auth.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.kovil.auth.api.OtpChannel;
 import com.kovil.testing.PostgresIntegrationTest;
 import java.time.Clock;
 import java.time.Duration;

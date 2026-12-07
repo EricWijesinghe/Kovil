@@ -1,5 +1,6 @@
 import type { ApiClient } from "./client";
 import { primaryRole, type Role } from "../auth/policy";
+import { stepUpHeaders, type StepUpIssued } from "../auth/stepUp";
 import type {
   AdminMeDto, AdminUser, AdminUserDto, AuditEntry, ChangeRequest, KpiSummary, LoginChallenge,
   AdminOrderItem, Me, Page, Payout, PayoutStatus, ReconciliationReport, ReviewDetail, ReviewItem, SellerItem, SettingItem,
@@ -52,13 +53,17 @@ export const createAdminApi = (api: ApiClient) => ({
 
   payouts: (status: PayoutStatus) => api.get<Payout[]>("/v1/admin/payouts", { status }),
   /** Idempotency key is the payout id (server-side); approve/reject are plain POSTs. */
-  approvePayout: (id: string) => api.send<Payout>("POST", `/v1/admin/payouts/${id}/approve`),
+  approvePayout: (id: string, stepUpToken?: string) =>
+    api.send<Payout>("POST", `/v1/admin/payouts/${id}/approve`, undefined, stepUpHeaders(stepUpToken)),
+  /** Exchanges a TOTP code for a 5 min step-up token (POST /v1/auth/step-up). */
+  stepUp: (code: string) => api.send<StepUpIssued>("POST", "/v1/auth/step-up", { code }),
   rejectPayout: (id: string) => api.send<Payout>("POST", `/v1/admin/payouts/${id}/reject`),
   proposePayoutBatch: () => api.send<{ batchId: string; proposed: number }>("POST", "/v1/admin/payouts/batches"),
   reconciliation: (date?: string) => api.get<ReconciliationReport>("/v1/admin/settlement/reconciliation", { date }),
 
   settings: () => api.get<SettingItem[]>("/v1/admin/settings"),
-  saveSetting: (key: string, value: string) => api.send<SaveSettingResult>("PUT", `/v1/admin/settings/${key}`, { value }),
+  saveSetting: (key: string, value: string, stepUpToken?: string) =>
+    api.send<SaveSettingResult>("PUT", `/v1/admin/settings/${key}`, { value }, stepUpHeaders(stepUpToken)),
 });
 
 export type AdminApi = ReturnType<typeof createAdminApi>;

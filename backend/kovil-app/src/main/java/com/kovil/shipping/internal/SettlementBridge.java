@@ -1,7 +1,7 @@
 package com.kovil.shipping.internal;
 
+import com.kovil.order.api.OrderDelivered;
 import com.kovil.settlement.api.SettlementInbound;
-import com.kovil.shipping.api.OrderDelivered;
 import com.kovil.shipping.api.PurchaseConfirmed;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;

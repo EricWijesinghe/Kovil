@@ -51,6 +51,18 @@ class ReviewRepository {
         .optional();
   }
 
+  boolean existsByProductAndUser(UUID productPublicId, long userId) {
+    return jdbc.sql(
+            """
+            SELECT EXISTS (SELECT 1 FROM review r JOIN products p ON p.id = r.product_id
+                            WHERE p.public_id = :pid AND r.user_id = :uid)\
+            """)
+        .param("pid", productPublicId)
+        .param("uid", userId)
+        .query(Boolean.class)
+        .single();
+  }
+
   Optional<Long> insert(UUID publicId, long productId, long userId, UUID orderId, ReviewRequest r) {
     return jdbc.sql(
             """

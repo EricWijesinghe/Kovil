@@ -21,7 +21,7 @@ export async function toApiError(res: Response): Promise<ApiError> {
 
 export interface ApiClient {
   get<T>(path: string, query?: Record<string, string | undefined>): Promise<T>;
-  send<T>(method: "POST" | "PATCH" | "PUT" | "DELETE", path: string, body?: unknown): Promise<T>;
+  send<T>(method: "POST" | "PATCH" | "PUT" | "DELETE", path: string, body?: unknown, headers?: Record<string, string>): Promise<T>;
 }
 
 const withQuery = (path: string, query?: Record<string, string | undefined>): string => {
@@ -31,11 +31,16 @@ const withQuery = (path: string, query?: Record<string, string | undefined>): st
 
 /** Cookie session (credentials: include); idempotency keys are added by the caller for money routes. */
 export function createApiClient(env: Pick<ConsoleEnv, "apiBase">, lang: string, fetchFn: typeof fetch = fetch): ApiClient {
-  const call = async <T>(method: string, path: string, body?: unknown): Promise<T> => {
+  const call = async <T>(method: string, path: string, body?: unknown, extra?: Record<string, string>): Promise<T> => {
     const res = await fetchFn(`${env.apiBase}${path}`, {
       method,
       credentials: "include",
-      headers: { Accept: "application/json", "Accept-Language": lang, ...(body ? { "Content-Type": "application/json" } : {}) },
+      headers: {
+        Accept: "application/json",
+        "Accept-Language": lang,
+        ...(body ? { "Content-Type": "application/json" } : {}),
+        ...extra,
+      },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     if (!res.ok) throw await toApiError(res);
@@ -43,6 +48,7 @@ export function createApiClient(env: Pick<ConsoleEnv, "apiBase">, lang: string, 
   };
   return {
     get: <T>(path: string, query?: Record<string, string | undefined>) => call<T>("GET", withQuery(path, query)),
-    send: <T>(method: "POST" | "PATCH" | "PUT" | "DELETE", path: string, body?: unknown) => call<T>(method, path, body),
+    send: <T>(method: "POST" | "PATCH" | "PUT" | "DELETE", path: string, body?: unknown, headers?: Record<string, string>) =>
+      call<T>(method, path, body, headers),
   };
 }

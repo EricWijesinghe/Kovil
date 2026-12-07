@@ -12,8 +12,8 @@ import static org.mockito.Mockito.when;
 import com.kovil.integration.carrier.api.CarrierCode;
 import com.kovil.integration.carrier.api.CarrierStatus;
 import com.kovil.integration.carrier.api.TrackingSnapshot;
+import com.kovil.order.api.OrderDelivered;
 import com.kovil.shared.web.ApiException;
-import com.kovil.shipping.api.OrderDelivered;
 import com.kovil.shipping.api.ShipmentStatus;
 import java.time.Clock;
 import java.time.Instant;
@@ -26,6 +26,7 @@ import org.springframework.context.ApplicationEventPublisher;
 class ShipmentServiceTest {
 
   private static final Instant NOW = Instant.parse("2027-03-02T01:00:00Z");
+  private static final long BUYER = 7L;
   private final ShipmentRepository repo = mock(ShipmentRepository.class);
   private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
   private final ShipmentService service =
@@ -36,12 +37,13 @@ class ShipmentServiceTest {
     UUID sellerOrder = UUID.randomUUID();
     UUID order = UUID.randomUUID();
     ShipmentRow row = row(sellerOrder);
-    when(repo.markSellerOrderDelivered(eq(sellerOrder), any())).thenReturn(Optional.of(order));
+    when(repo.markSellerOrderDelivered(eq(sellerOrder), any()))
+        .thenReturn(Optional.of(new ShipmentRepository.DeliveredOrder(order, BUYER)));
 
     service.applySnapshot(row, new TrackingSnapshot(CarrierStatus.DELIVERED, NOW));
 
     verify(repo).recordPoll(row.id(), ShipmentStatus.DELIVERED, NOW, 0, NOW.plusSeconds(1800));
-    verify(events).publishEvent(new OrderDelivered(order, sellerOrder, NOW));
+    verify(events).publishEvent(new OrderDelivered(order, sellerOrder, NOW, BUYER));
   }
 
   @Test

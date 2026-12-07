@@ -1,6 +1,8 @@
 package com.kovil.seller.api;
 
+import com.kovil.seller.api.SellerDtos.AdminApplicationView;
 import com.kovil.seller.api.SellerDtos.AdminSellerItem;
+import com.kovil.seller.api.SellerDtos.AdminSellerKyc;
 import com.kovil.seller.api.SellerDtos.ApplicationView;
 import com.kovil.seller.api.SellerDtos.RejectRequest;
 import com.kovil.seller.internal.SellerService;
@@ -19,11 +21,17 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Staff seller review: queue, approve and reject (grants SELLER via SellerApproved), seller list.
+ * Staff seller review: queue (with KYC summary), approve and reject (grants SELLER via
+ * SellerApproved), seller list, seller KYC detail.
  */
 @RestController
 @RequestMapping("/v1/admin")
 public class AdminSellerController {
+
+  /**
+   * JWT authorities carry ROLE_* only (SecurityConfig.authorities), so staff reads gate on roles.
+   */
+  private static final String STAFF_PLUS = "hasAnyRole('DEVELOPER','ADMIN','STAFF')";
 
   private final SellerService service;
 
@@ -39,9 +47,15 @@ public class AdminSellerController {
     return service.sellers(cursor, Limit.clamp(limit));
   }
 
+  @GetMapping("/sellers/{id}/kyc")
+  @PreAuthorize(STAFF_PLUS)
+  public AdminSellerKyc sellerKyc(@PathVariable UUID id) {
+    return service.sellerKyc(id);
+  }
+
   @GetMapping("/seller-applications")
-  @PreAuthorize("hasAuthority('" + SellerPermissions.KYC_REVIEW + "')")
-  public CursorPage<ApplicationView> applications(
+  @PreAuthorize(STAFF_PLUS)
+  public CursorPage<AdminApplicationView> applications(
       @RequestParam(required = false) String cursor,
       @RequestParam(required = false) Integer limit) {
     return service.openApplications(cursor, Limit.clamp(limit));

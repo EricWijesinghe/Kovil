@@ -73,9 +73,11 @@ public class AdEventService {
     return Outcome.RECORDED;
   }
 
+  /** Bid 0 means no bid was set, so the payout is the cap alone. */
   static long payout(ServeRow serve) {
+    long bid = serve.bidKrw();
     Optional<Long> cap = Optional.ofNullable(serve.cpaCapKrw());
-    return cap.map(c -> Math.min(c, serve.bidKrw())).orElse(serve.bidKrw());
+    return cap.map(c -> bid > 0 ? Math.min(c, bid) : c).orElse(bid);
   }
 
   private ServeRow requireServe(UUID serveId) {

@@ -28,7 +28,7 @@ export function campaignErrors(input: CampaignInput): string[] {
   if (input.name.trim().length === 0 || input.name.length > MAX_NAME) errors.push("gr.err.name");
   if (input.ownerId.trim().length === 0) errors.push("gr.err.owner");
   if (!Number.isInteger(input.budgetKrw) || input.budgetKrw < 1) errors.push("gr.err.budget");
-  if (!Number.isInteger(input.bidKrw) || input.bidKrw < 1) errors.push("gr.err.bid");
+  if (input.pricingModel !== "CPA" && (!Number.isInteger(input.bidKrw) || input.bidKrw < 1)) errors.push("gr.err.bid");
   if (input.pricingModel === "CPA") {
     if (input.partnerId.trim().length === 0) errors.push("gr.err.partner");
     if (!Number.isInteger(input.cpaCapKrw) || input.cpaCapKrw < 1) errors.push("gr.err.cpaCap");
@@ -79,7 +79,7 @@ export interface VariantMetrics extends VariantRow {
   cpaKrw: number | null;
 }
 
-/** Form draft to contract body. bidKrw is the CPC max bid only; CPA/FIXED send null (contract). */
+/** Form draft to contract body. bidKrw is required for CPC (max per click) and FIXED (per impression); CPA sends null. */
 export function toCampaignRequest(input: CampaignInput, pacing: "EVEN" | "ASAP"): CampaignRequest {
   const partnerId = input.partnerId.trim() || undefined;
   return {
@@ -88,7 +88,7 @@ export function toCampaignRequest(input: CampaignInput, pacing: "EVEN" | "ASAP")
     ownerId: input.ownerId.trim(),
     ...(partnerId ? { partnerId } : {}),
     pricingModel: input.pricingModel,
-    bidKrw: input.pricingModel === "CPC" ? input.bidKrw : null,
+    bidKrw: input.pricingModel === "CPA" ? null : input.bidKrw,
     ...(input.pricingModel === "CPA" ? { cpaCapKrw: input.cpaCapKrw } : {}),
     budgetKrw: input.budgetKrw,
     pacing,

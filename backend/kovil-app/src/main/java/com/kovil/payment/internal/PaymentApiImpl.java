@@ -47,6 +47,7 @@ class PaymentApiImpl implements PaymentApi {
   }
 
   @Override
+  @Transactional
   public void cancelForOrder(UUID orderId, String reason) {
     repository.findIntentByOrder(orderId).ifPresent(intent -> closeOrRefund(intent, reason));
   }
@@ -64,13 +65,20 @@ class PaymentApiImpl implements PaymentApi {
     }
   }
 
-  /** Full cancel at Toss with the payment id as the cancel Idempotency-Key. Retry-safe. */
+  /**
+   * Cancels only the unrefunded remainder at Toss, with the payment id as the cancel
+   * Idempotency-Key. The row lock serializes against partial refunds; no-op when nothing remains.
+   */
   private void refund(Intent intent, String reason) {
     Payment payment = confirmedPayment(intent);
-    if ("CANCELED".equals(payment.status())) {
-      return;
+    long remaining = repository.lockRemainingKrw(payment.id()).orElse(0L);
+    if (remaining <= 0) {
+      return; // already canceled or fully refunded
     }
-    cancelAtGateway(payment, reason, payment.amountKrw(), payment.id());
+    if (!repository.addRefunded(payment.id(), remaining)) {
+      throw new IllegalStateException("refund race on payment " + payment.id());
+    }
+    cancelAtGateway(payment, reason, remaining, payment.id());
     transitions.markCanceled(payment.id());
   }
 

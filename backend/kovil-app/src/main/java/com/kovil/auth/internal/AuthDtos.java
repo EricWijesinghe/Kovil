@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -46,6 +47,11 @@ public final class AuthDtos {
 
   public record StaffChallengeRequest(
       @NotBlank @Email String email, @Size(max = 2048) String turnstileToken) {}
+
+  public record StepUpRequest(@NotNull @Pattern(regexp = OTP_CODE) String code) {}
+
+  /** Opaque step-up token, valid for 5 min and bound to the caller. Send it in X-Step-Up-Token. */
+  public record StepUpToken(String stepUpToken, Instant expiresAt) {}
 
   public record StaffTotpRequest(
       @NotBlank String challengeId, @NotNull @Pattern(regexp = OTP_CODE) String code) {}

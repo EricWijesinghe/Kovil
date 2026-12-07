@@ -7,7 +7,8 @@ public final class PaymentEvents {
 
   private PaymentEvents() {}
 
-  public record PaymentConfirmed(UUID orderId, UUID paymentId, long amountKrw, String method) {}
+  public record PaymentConfirmed(
+      UUID orderId, UUID paymentId, long amountKrw, String method, long buyerId) {}
 
   public record PaymentFailed(UUID orderId, String code) {}
 }

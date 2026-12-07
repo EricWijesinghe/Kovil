@@ -5,6 +5,7 @@ import com.kovil.audit.AuditWriter;
 import com.kovil.shared.error.ProblemException;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.security.Actor;
+import com.kovil.shared.security.StepUpVerifier;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
@@ -51,8 +52,9 @@ public class ChangeRequestService {
   }
 
   @Transactional
-  public ChangeRequest request(Actor actor, String key, JsonNode value, String idemKey) {
-    CriticalGuard.require(actor, stepUp);
+  public ChangeRequest request(
+      Actor actor, String key, JsonNode value, String idemKey, String stepUpToken) {
+    CriticalGuard.require(actor, stepUp, stepUpToken);
     Optional<ChangeRequest> replay =
         idemKey == null ? Optional.empty() : changes.findByIdempotencyKey(idemKey);
     if (replay.isPresent()) {
@@ -71,8 +73,8 @@ public class ChangeRequestService {
   }
 
   @Transactional
-  public ChangeRequest apply(Actor actor, UUID id) {
-    CriticalGuard.require(actor, stepUp);
+  public ChangeRequest apply(Actor actor, UUID id, String stepUpToken) {
+    CriticalGuard.require(actor, stepUp, stepUpToken);
     ChangeRequest cr =
         changes.find(id).orElseThrow(() -> ProblemException.notFound("change request not found"));
     if (!"PENDING".equals(cr.status())) {

@@ -2,8 +2,11 @@ package com.kovil.ads;
 
 import com.kovil.ads.AdsRepository.CampaignDraft;
 import com.kovil.ads.AdsRepository.CampaignRow;
+import com.kovil.ads.AdsRepository.CampaignUpdate;
 import com.kovil.ads.AdsRepository.CreativeDraft;
+import com.kovil.ads.api.AdsDtos.CampaignPatch;
 import com.kovil.ads.api.AdsDtos.CampaignRequest;
+import com.kovil.ads.api.AdsDtos.CampaignView;
 import com.kovil.ads.api.AdsDtos.CreativeRequest;
 import com.kovil.ads.api.AdsDtos.FlightRequest;
 import com.kovil.shared.error.ProblemException;
@@ -28,7 +31,7 @@ public class AdminAdService {
   static final String VALIDATION_FAILED = "VALIDATION_FAILED";
   private static final Set<String> OWNER_TYPES = Set.of("STAFF", "SELLER", "PARTNER");
   private static final Set<String> PACING = Set.of("EVEN", "ASAP");
-  private static final Set<String> STATUSES = Set.of("ACTIVE", "PAUSED", "ENDED");
+  static final Set<String> STATUSES = Set.of("ACTIVE", "PAUSED", "ENDED");
   private static final int MAX_NAME = 120;
   private static final int MAX_WEIGHT = 1000;
   private static final String VARIANT_PATTERN = "^[A-Za-z0-9_-]{1,16}$";
@@ -61,7 +64,7 @@ public class AdminAdService {
             r.ownerId(),
             r.partnerId(),
             model,
-            r.bidKrw(),
+            storedBid(r.bidKrw()),
             r.cpaCapKrw(),
             r.budgetKrw(),
             r.pacing() == null ? "EVEN" : r.pacing(),
@@ -72,14 +75,51 @@ public class AdminAdService {
 
   @Transactional
   public void setStatus(UUID campaignId, String status) {
-    if (!STATUSES.contains(status)) {
-      throw invalid("status must be ACTIVE, PAUSED or ENDED");
-    }
+    String next = requireStatus(status);
     CampaignRow campaign = requireCampaign(campaignId);
-    if ("ENDED".equals(campaign.status())) {
-      throw new ProblemException(HttpStatus.CONFLICT, "ILLEGAL_TRANSITION", "campaign has ended");
-    }
-    repository.updateStatus(campaignId, status);
+    requireNotEnded(campaign);
+    repository.updateStatus(campaignId, next);
+  }
+
+  /** Partial update. Pricing model and owner are fixed at creation. Returns the stored campaign. */
+  @Transactional
+  public CampaignView updateCampaign(UUID campaignId, CampaignPatch p) {
+    CampaignRow row = requireCampaign(campaignId);
+    requireNotEnded(row);
+    String status = p.status() == null ? row.status() : requireStatus(p.status());
+    CampaignRequest merged = mergePatch(row, p);
+    failIfAny(patchErrors(merged, AdPricingModel.valueOf(row.pricingModel()), row.spentKrw()));
+    repository.updateCampaign(
+        campaignId,
+        new CampaignUpdate(
+            merged.name().strip(),
+            storedBid(merged.bidKrw()),
+            merged.cpaCapKrw(),
+            merged.budgetKrw(),
+            merged.pacing(),
+            merged.startAt(),
+            merged.endAt(),
+            status));
+    return toView(requireCampaign(campaignId));
+  }
+
+  /** Staff view of a stored campaign. */
+  public static CampaignView toView(CampaignRow r) {
+    return new CampaignView(
+        r.id(),
+        r.name(),
+        r.ownerType(),
+        r.ownerId(),
+        r.partnerId(),
+        r.pricingModel(),
+        r.bidKrw(),
+        r.cpaCapKrw(),
+        r.budgetKrw(),
+        r.spentKrw(),
+        r.pacing(),
+        r.startAt(),
+        r.endAt(),
+        r.status());
   }
 
   @Transactional
@@ -116,13 +156,55 @@ public class AdminAdService {
     }
   }
 
+  private static String requireStatus(String status) {
+    if (!STATUSES.contains(status)) {
+      throw invalid("status must be ACTIVE, PAUSED or ENDED");
+    }
+    return status;
+  }
+
+  private static void requireNotEnded(CampaignRow campaign) {
+    if ("ENDED".equals(campaign.status())) {
+      throw new ProblemException(HttpStatus.CONFLICT, "ILLEGAL_TRANSITION", "campaign has ended");
+    }
+  }
+
+  /** CPA stores no bid as 0. The payout falls back to the cap alone. */
+  private static long storedBid(Long bidKrw) {
+    return bidKrw == null ? 0L : bidKrw;
+  }
+
+  private static CampaignRequest mergePatch(CampaignRow row, CampaignPatch p) {
+    return new CampaignRequest(
+        p.name() == null ? row.name() : p.name(),
+        row.ownerType(),
+        row.ownerId(),
+        row.partnerId(),
+        row.pricingModel(),
+        p.bidKrw() == null ? row.bidKrw() : p.bidKrw(),
+        p.cpaCapKrw() == null ? row.cpaCapKrw() : p.cpaCapKrw(),
+        p.budgetKrw() == null ? row.budgetKrw() : p.budgetKrw(),
+        p.pacing() == null ? row.pacing() : p.pacing(),
+        p.startAt() == null ? row.startAt() : p.startAt(),
+        p.endAt() == null ? row.endAt() : p.endAt());
+  }
+
+  private static List<String> patchErrors(
+      CampaignRequest merged, AdPricingModel model, long spent) {
+    ArrayList<String> out = new ArrayList<>(campaignErrors(merged, model));
+    if (merged.budgetKrw() < spent) {
+      out.add("budget cannot be below the amount already spent");
+    }
+    return out;
+  }
+
   private CampaignRow requireCampaign(UUID id) {
     return repository
         .findCampaign(id)
         .orElseThrow(() -> ProblemException.notFound("campaign not found"));
   }
 
-  private List<String> campaignErrors(CampaignRequest r, AdPricingModel model) {
+  private static List<String> campaignErrors(CampaignRequest r, AdPricingModel model) {
     ArrayList<String> out = new ArrayList<>();
     if (r.name() == null || r.name().isBlank() || r.name().strip().length() > MAX_NAME) {
       out.add("name must be 1-" + MAX_NAME + " characters");
@@ -130,9 +212,10 @@ public class AdminAdService {
     if (!OWNER_TYPES.contains(r.ownerType()) || r.ownerId() == null || r.ownerId().isBlank()) {
       out.add("owner type and id are required");
     }
-    if (r.bidKrw() <= 0 || r.budgetKrw() <= 0) {
-      out.add("bid and budget must be positive KRW");
+    if (r.budgetKrw() <= 0) {
+      out.add("budget must be positive KRW");
     }
+    out.addAll(bidErrors(r.bidKrw(), model));
     if (model == AdPricingModel.CPA && (r.partnerId() == null || r.cpaCapKrw() == null)) {
       out.add("CPA campaigns need partner_id and cpa_cap_krw");
     }
@@ -146,6 +229,19 @@ public class AdminAdService {
       out.add("end must be after start");
     }
     return out;
+  }
+
+  /**
+   * CPC (max per click) and FIXED (price per impression) need a bid. CPA takes no bid, or 0 for
+   * none, because the payout is the cap.
+   */
+  private static List<String> bidErrors(Long bidKrw, AdPricingModel model) {
+    if (model == AdPricingModel.CPA) {
+      return bidKrw == null || bidKrw >= 0 ? List.of() : List.of("cpa bid cannot be negative");
+    }
+    return bidKrw == null || bidKrw <= 0
+        ? List.of("bid must be positive KRW for CPC and FIXED")
+        : List.of();
   }
 
   /**
@@ -204,7 +300,7 @@ public class AdminAdService {
     return JsonMapper.shared().writeValueAsString(fields);
   }
 
-  private static AdPricingModel parsePricing(String raw) {
+  static AdPricingModel parsePricing(String raw) {
     try {
       return AdPricingModel.valueOf(raw == null ? "" : raw.toUpperCase(Locale.ROOT));
     } catch (IllegalArgumentException e) {
