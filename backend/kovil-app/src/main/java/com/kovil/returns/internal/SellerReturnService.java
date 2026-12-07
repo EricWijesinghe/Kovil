@@ -29,16 +29,19 @@ public class SellerReturnService {
   private final ReturnRepository repo;
   private final ApplicationEventPublisher events;
   private final com.kovil.timedeal.api.TimeDealApi timeDeals;
+  private final ReturnQuoteService quotes;
   private final Clock clock;
 
   SellerReturnService(
       ReturnRepository repo,
       ApplicationEventPublisher events,
       com.kovil.timedeal.api.TimeDealApi timeDeals,
+      ReturnQuoteService quotes,
       Clock clock) {
     this.repo = repo;
     this.events = events;
     this.timeDeals = timeDeals;
+    this.quotes = quotes;
     this.clock = clock;
   }
 
@@ -95,10 +98,14 @@ public class SellerReturnService {
           repo.insertReplacementLine(row.orderLineId(), row.exchangeSkuId(), row.qty());
       return new ReturnUpdate(COMPLETED, null, null, null, note, null, replacement);
     }
-    long amount = repo.refundAmount(row.orderLineId(), row.qty());
-    ReturnRepository.LineFact line = repo.lineFact(row.orderLineId());
-    if (row.qty() == line.qty()) {
-      timeDeals.releaseLine(row.orderId(), line.skuId());
+    ReturnQuoteService.Settled settled =
+        quotes.settle(row.orderId(), row.id(), row.orderLineId(), row.qty(), row.sellerId());
+    RefundCalculator.Step step = settled.step();
+    long skuId = repo.lineFact(row.orderLineId()).skuId();
+    if (settled.lineFullyReturned()) {
+      timeDeals.releaseLine(row.orderId(), skuId);
+    } else {
+      timeDeals.releaseQty(row.orderId(), skuId, row.qty());
     }
     events.publishEvent(
         new ReturnRefundRequested(
@@ -106,10 +113,13 @@ public class SellerReturnService {
             row.orderId(),
             row.sellerOrderId(),
             row.buyerId(),
-            amount,
+            step.grossKrw(),
+            step.refundKrw(),
+            step.recoveryKrw(),
+            step.sellerRecoveryKrw(),
             row.reason(),
             clock.instant()));
-    return new ReturnUpdate(COMPLETED, null, null, null, note, amount, null);
+    return new ReturnUpdate(COMPLETED, null, null, null, note, step.refundKrw(), null);
   }
 
   /** Row-locks the return for this seller and checks the requested transition. */

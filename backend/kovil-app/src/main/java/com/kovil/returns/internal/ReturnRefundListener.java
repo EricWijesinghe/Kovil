@@ -8,9 +8,9 @@ import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 /**
- * Refunds an inspected return's amount through the payment module, then tells settlement to claw
- * back the seller share. Synchronous, so a PG failure or a settlement failure rolls back the return
- * completion. Lives here, not in payment, to keep payment free of returns.
+ * Refunds an inspected return's cash through the payment module, then tells settlement the gross
+ * returned and the coupon recovery kept. Synchronous, so a PG failure or a settlement failure rolls
+ * back the return completion. Lives here, not in payment, to keep payment free of returns.
  */
 @Component
 class ReturnRefundListener {
@@ -25,10 +25,20 @@ class ReturnRefundListener {
 
   @EventListener
   void onReturnRefundRequested(ReturnRefundRequested event) {
-    payments.refundPartial(
-        event.orderId(), event.amountKrw(), "return " + event.returnId(), event.returnId());
+    if (event.refundKrw() > 0) {
+      payments.refundPartial(
+          event.orderId(),
+          event.refundKrw(),
+          event.recoveryKrw(),
+          "return " + event.returnId(),
+          event.returnId());
+    }
     events.publishEvent(
         new SettlementInbound.SellerOrderRefunded(
-            event.returnId(), event.sellerOrderId(), event.amountKrw()));
+            event.returnId(),
+            event.sellerOrderId(),
+            event.grossKrw(),
+            event.recoveryKrw(),
+            event.sellerRecoveryKrw()));
   }
 }

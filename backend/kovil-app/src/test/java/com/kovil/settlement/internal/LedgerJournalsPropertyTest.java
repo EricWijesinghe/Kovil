@@ -41,7 +41,8 @@ class LedgerJournalsPropertyTest {
                   LedgerJournals.releaseReversed(
                       sellerId, split.grossKrw(), split.payableKrw(), split.feeKrw())))
           .isZero();
-      assertThat(sum(LedgerJournals.refundIssued(gross))).isZero();
+      assertThat(sum(LedgerJournals.refundIssued(sellerId, gross, 0L, 0L))).isZero();
+      assertThat(sum(LedgerJournals.refundIssued(sellerId, gross, gross / 3, gross / 6))).isZero();
       assertThat(sum(LedgerJournals.payoutRequested(sellerId, payoutKrw))).isZero();
       assertThat(sum(LedgerJournals.payoutReversed(sellerId, payoutKrw))).isZero();
     }

@@ -91,7 +91,7 @@ class PaymentApiImpl implements PaymentApi {
 
   /** Reserves the refund in this transaction; the PG call runs after commit (see settler). */
   private void reserve(Payment payment, UUID refundId, long amountKrw, String reason) {
-    if (!repository.addRefunded(payment.id(), amountKrw)) {
+    if (!repository.addRefunded(payment.id(), amountKrw, 0L)) {
       throw new ApiException(
           HttpStatus.CONFLICT,
           PaymentErrors.REFUND_EXCEEDS_CAPTURED,
@@ -103,7 +103,8 @@ class PaymentApiImpl implements PaymentApi {
 
   @Override
   @Transactional
-  public void refundPartial(UUID orderId, long amountKrw, String reason, UUID refundKey) {
+  public void refundPartial(
+      UUID orderId, long amountKrw, long retainedKrw, String reason, UUID refundKey) {
     Intent intent =
         repository
             .findIntentByOrder(orderId)
@@ -118,7 +119,7 @@ class PaymentApiImpl implements PaymentApi {
     if (!repository.insertPendingRefund(refundKey, payment.id(), amountKrw, reason)) {
       return; // replayed refund key: already reserved or settled
     }
-    if (!repository.addRefunded(payment.id(), amountKrw)) {
+    if (!repository.addRefunded(payment.id(), amountKrw, retainedKrw)) {
       throw new ApiException(
           HttpStatus.CONFLICT,
           PaymentErrors.REFUND_EXCEEDS_CAPTURED,

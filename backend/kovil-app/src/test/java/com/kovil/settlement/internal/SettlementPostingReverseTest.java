@@ -48,7 +48,8 @@ class SettlementPostingReverseTest {
 
     // fee share round(100 * 400 / 1000) = 40, payable share 360
     verify(repository).applyRefund(sellerOrderId, 360L, 40L, "PENDING");
-    verify(poster).postOnce("refund_issued", refundId, LedgerJournals.refundIssued(400L));
+    verify(poster)
+        .postOnce("refund_issued", refundId, LedgerJournals.refundIssued(SELLER, 400L, 0L, 0L));
     verify(poster, never()).postOnce(eq("refund_reversal"), any(), any());
   }
 

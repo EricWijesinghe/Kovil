@@ -297,16 +297,18 @@ class PaymentRepository {
   }
 
   /**
-   * Adds amountKrw to refunded_krw only while the total stays within the captured amount. The row
-   * lock taken by this UPDATE serializes concurrent refunds on the same payment.
+   * Adds amountKrw to refunded_krw and retainedKrw to retained_krw, only while the total stays
+   * within the captured amount. The row lock taken by this UPDATE serializes concurrent refunds on
+   * the same payment.
    */
-  boolean addRefunded(UUID paymentId, long amountKrw) {
+  boolean addRefunded(UUID paymentId, long amountKrw, long retainedKrw) {
     return jdbc.sql(
                 """
-            UPDATE payment SET refunded_krw = refunded_krw + :a
+            UPDATE payment SET refunded_krw = refunded_krw + :a, retained_krw = retained_krw + :r
              WHERE id = :id AND status = 'APPROVED' AND refunded_krw + :a <= amount_krw
             """)
             .param("a", amountKrw)
+            .param("r", retainedKrw)
             .param("id", paymentId)
             .update()
         == 1;

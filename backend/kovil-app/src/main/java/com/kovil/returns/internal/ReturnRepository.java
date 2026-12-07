@@ -204,14 +204,6 @@ class ReturnRepository {
         .single();
   }
 
-  long refundAmount(UUID orderLineId, int qty) {
-    return jdbc.sql("SELECT unit_price_krw * :qty FROM order_lines WHERE id = :id")
-        .param("id", orderLineId)
-        .param("qty", qty)
-        .query(Long.class)
-        .single();
-  }
-
   /** Copies the original line onto the replacement variant (same product, same price). */
   UUID insertReplacementLine(UUID originalLineId, long variantId, int qty) {
     UUID id = Ids.newUuidV7();

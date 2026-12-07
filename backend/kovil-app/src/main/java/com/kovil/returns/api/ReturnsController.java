@@ -2,6 +2,7 @@ package com.kovil.returns.api;
 
 import com.kovil.returns.api.ReturnDtos.CreateReturnRequest;
 import com.kovil.returns.api.ReturnDtos.ReturnView;
+import com.kovil.returns.internal.ReturnQuoteService;
 import com.kovil.returns.internal.ReturnService;
 import com.kovil.shared.security.Actor;
 import jakarta.validation.Valid;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -22,9 +24,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class ReturnsController {
 
   private final ReturnService service;
+  private final ReturnQuoteService quotes;
 
-  public ReturnsController(ReturnService service) {
+  public ReturnsController(ReturnService service, ReturnQuoteService quotes) {
     this.service = service;
+    this.quotes = quotes;
   }
 
   @PostMapping("/v1/orders/{orderId}/returns")
@@ -42,6 +46,16 @@ public class ReturnsController {
   public List<ReturnView> listForOrder(
       Authentication authentication, @PathVariable("orderId") UUID orderId) {
     return service.listForOrder(Actor.from(authentication).userId(), orderId);
+  }
+
+  @GetMapping("/v1/orders/{orderId}/returns/quote")
+  @PreAuthorize("hasAuthority('" + ReturnPermissions.READ + "')")
+  public ReturnQuoteView quote(
+      Authentication authentication,
+      @PathVariable("orderId") UUID orderId,
+      @RequestParam("lines") String lines) {
+    return quotes.quote(
+        Actor.from(authentication).userId(), orderId, ReturnQuoteService.parseLines(lines));
   }
 
   @GetMapping("/v1/returns/{id}")

@@ -100,4 +100,11 @@ public class TimeDealService implements TimeDealApi {
   public void releaseLine(UUID orderId, long skuId) {
     repo.releaseSoldPurchases(orderId, skuId);
   }
+
+  /** Partial return: the SOLD purchase shrinks by qty and the sold count drops with it. */
+  @Override
+  @Transactional
+  public void releaseQty(UUID orderId, long skuId, int qty) {
+    repo.reduceSoldQty(orderId, skuId, qty);
+  }
 }

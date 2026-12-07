@@ -50,6 +50,11 @@ class SettlementListeners {
 
   @EventListener
   void onSellerOrderRefunded(SettlementInbound.SellerOrderRefunded event) {
-    settlement.onSellerOrderRefunded(event.refundId(), event.sellerOrderId(), event.amountKrw());
+    settlement.onSellerOrderRefunded(
+        event.refundId(),
+        event.sellerOrderId(),
+        event.amountKrw(),
+        event.recoveryKrw(),
+        event.sellerRecoveryKrw());
   }
 }

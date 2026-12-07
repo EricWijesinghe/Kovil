@@ -91,8 +91,9 @@ public class SettlementService {
     }
   }
 
-  public void onSellerOrderRefunded(UUID refundId, UUID sellerOrderId, long amountKrw) {
-    posting.reverse(refundId, sellerOrderId, amountKrw);
+  public void onSellerOrderRefunded(
+      UUID refundId, UUID sellerOrderId, long amountKrw, long recoveryKrw, long sellerRecoveryKrw) {
+    posting.reverse(refundId, sellerOrderId, amountKrw, recoveryKrw, sellerRecoveryKrw);
   }
 
   /**

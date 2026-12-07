@@ -4,15 +4,18 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * An inspected RETURN passed. The payment module (P4/P5) consumes this to refund amountKrw, which
- * is unit price times returned qty. Shipping and discount shares are not included (see the returns
- * notes in the handoff).
+ * An inspected RETURN passed. grossKrw is the returned lines' paid-list value (unit price times
+ * qty); refundKrw is the cash the payment module refunds; recoveryKrw = gross - refund is the
+ * coupon discount the buyer keeps, of which sellerRecoveryKrw is seller-funded (ADR-MRP-1 rev.1).
  */
 public record ReturnRefundRequested(
     UUID returnId,
     UUID orderId,
     UUID sellerOrderId,
     long buyerId,
-    long amountKrw,
+    long grossKrw,
+    long refundKrw,
+    long recoveryKrw,
+    long sellerRecoveryKrw,
     ReturnReason reason,
     Instant requestedAt) {}

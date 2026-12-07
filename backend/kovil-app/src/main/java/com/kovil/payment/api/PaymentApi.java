@@ -13,10 +13,11 @@ public interface PaymentApi {
   void cancelForOrder(UUID orderId, String reason);
 
   /**
-   * Refunds part of a confirmed payment at the PG. refundKey (the return id) is the cancel
-   * Idempotency-Key, so a retried event never refunds twice.
+   * Refunds part of a confirmed payment at the PG. retainedKrw is the coupon recovery the buyer
+   * keeps on that return. refundKey (the return id) is the cancel Idempotency-Key, so a retried
+   * event never refunds twice.
    */
-  void refundPartial(UUID orderId, long amountKrw, String reason, UUID refundKey);
+  void refundPartial(UUID orderId, long amountKrw, long retainedKrw, String reason, UUID refundKey);
 
   /**
    * Receipt links (카드전표, 현금영수증) of the buyer's payments on one order.

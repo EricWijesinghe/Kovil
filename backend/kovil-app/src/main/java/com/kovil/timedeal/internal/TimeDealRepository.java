@@ -108,6 +108,22 @@ class TimeDealRepository {
    * Limited to one SKU when skuId is set (a full return of that deal line); otherwise the whole
    * order.
    */
+  /** Shrinks the SOLD purchase of one SKU by qty, only while it keeps at least one unit. */
+  void reduceSoldQty(UUID orderId, long skuId, int qty) {
+    jdbc.sql(
+            "WITH done AS (UPDATE time_deal_purchase p SET qty = p.qty - :qty"
+                + " FROM time_deal_item i"
+                + " WHERE i.id = p.item_id AND p.order_id = :order AND p.status = 'SOLD'"
+                + " AND i.sku_id = :sku AND p.qty > :qty"
+                + " RETURNING p.item_id)"
+                + " UPDATE time_deal_item i SET sold_qty = i.sold_qty - :qty"
+                + " FROM done WHERE i.id = done.item_id")
+        .param("order", orderId)
+        .param("sku", skuId)
+        .param("qty", qty)
+        .update();
+  }
+
   void releaseSoldPurchases(UUID orderId, Long skuId) {
     String skuFilter = skuId == null ? "" : " AND i.sku_id = :sku";
     var stmt =

@@ -1,6 +1,7 @@
 package com.kovil.loyalty.internal;
 
 import com.kovil.loyalty.api.LoyaltyApi;
+import com.kovil.loyalty.api.LoyaltyApi.PointsReversal;
 import com.kovil.loyalty.api.LoyaltyDtos.BalanceView;
 import com.kovil.loyalty.api.LoyaltyDtos.HistoryItem;
 import java.time.Clock;
@@ -16,11 +17,23 @@ public class LoyaltyService implements LoyaltyApi {
   private final LoyaltyLedger ledger;
   private final LoyaltyQueryRepository queries;
   private final Clock clock;
+  private final LoyaltyReversals reversals;
 
-  LoyaltyService(LoyaltyLedger ledger, LoyaltyQueryRepository queries, Clock clock) {
+  LoyaltyService(
+      LoyaltyLedger ledger,
+      LoyaltyQueryRepository queries,
+      Clock clock,
+      LoyaltyReversals reversals) {
+    this.reversals = reversals;
     this.ledger = ledger;
     this.queries = queries;
     this.clock = clock;
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public PointsReversal previewReversal(long buyerId, UUID orderId, long returnedKrw) {
+    return reversals.preview(buyerId, orderId, returnedKrw);
   }
 
   @Override

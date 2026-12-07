@@ -6,6 +6,7 @@ import static com.kovil.settlement.internal.LedgerJournals.releaseReversed;
 
 import com.kovil.settlement.internal.SettlementRepository.SettlementRow;
 import java.time.Clock;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -55,6 +56,13 @@ class SettlementPosting {
    */
   @Transactional
   public boolean reverse(UUID refundId, UUID sellerOrderId, long amountKrw) {
+    return reverse(refundId, sellerOrderId, amountKrw, 0L, 0L);
+  }
+
+  /** As above, with the coupon recovery the buyer keeps; see ADR-MRP-1 rev.1. */
+  @Transactional
+  public boolean reverse(
+      UUID refundId, UUID sellerOrderId, long amountKrw, long recoveryKrw, long sellerRecoveryKrw) {
     SettlementRow row =
         repository
             .lockRow(sellerOrderId)
@@ -65,7 +73,15 @@ class SettlementPosting {
     if (amountKrw <= 0 || amountKrw > row.remainingGrossKrw()) {
       throw new IllegalArgumentException("refund exceeds unrefunded amount for " + sellerOrderId);
     }
-    if (poster.postOnce("refund_issued", refundId, refundIssued(amountKrw)).isEmpty()) {
+    if (recoveryKrw < 0
+        || recoveryKrw > amountKrw
+        || sellerRecoveryKrw < 0
+        || sellerRecoveryKrw > recoveryKrw) {
+      throw new IllegalArgumentException("coupon recovery out of range for " + sellerOrderId);
+    }
+    List<JournalLine> issued =
+        refundIssued(row.sellerId(), amountKrw, recoveryKrw, sellerRecoveryKrw);
+    if (poster.postOnce("refund_issued", refundId, issued).isEmpty()) {
       return false;
     }
     long refundedAfter = row.refundedKrw() + amountKrw;
