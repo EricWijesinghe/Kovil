@@ -39,7 +39,7 @@ class PiiRevealServiceTest {
 
   @Test
   void revealsDecryptedContactsAndAuditsReason() {
-    when(stepUp.isSatisfied(SUPPORT, "token")).thenReturn(true);
+    when(stepUp.consume(SUPPORT, "token")).thenReturn(true);
     when(users.findEncryptedContacts(TARGET))
         .thenReturn(Optional.of(new EncryptedContacts(42L, EMAIL_ENV, PHONE_ENV)));
     when(cipher.decrypt(EMAIL_ENV)).thenReturn("a@example.test");
@@ -57,7 +57,7 @@ class PiiRevealServiceTest {
 
   @Test
   void withoutStepUpNothingIsRevealedOrAudited() {
-    when(stepUp.isSatisfied(any(), any())).thenReturn(false);
+    when(stepUp.consume(any(), any())).thenReturn(false);
 
     assertThatThrownBy(() -> service.reveal(SUPPORT, TARGET, "why", null))
         .isInstanceOf(ProblemException.class);

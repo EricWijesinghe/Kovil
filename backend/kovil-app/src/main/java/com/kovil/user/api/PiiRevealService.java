@@ -39,7 +39,7 @@ public class PiiRevealService {
 
   @Transactional
   public ContactReveal reveal(Actor actor, UUID target, String reason, String stepUpToken) {
-    if (!stepUp.isSatisfied(actor, stepUpToken)) {
+    if (!stepUp.consume(actor, stepUpToken)) {
       throw new ProblemException(
           HttpStatus.PRECONDITION_FAILED, ProblemException.STEP_UP_REQUIRED, "step-up required");
     }
