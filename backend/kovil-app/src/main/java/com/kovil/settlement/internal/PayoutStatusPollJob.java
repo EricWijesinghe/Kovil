@@ -39,6 +39,39 @@ class PayoutStatusPollJob {
   void pollSent() {
     List<PayoutRow> sent = payouts.listByStatus("SENT", BATCH_SIZE);
     sent.forEach(this::pollOne);
+    payouts.listUnknown(BATCH_SIZE).forEach(this::resolveUnknown);
+  }
+
+  /**
+   * An ambiguous dispatch is decided by the provider's status only. PENDING or an unreachable poll
+   * leaves the row flagged, so it is never resubmitted on a guess.
+   */
+  private void resolveUnknown(PayoutRow row) {
+    PayoutGateway.Status status;
+    try {
+      status = gateway.poll(row.id());
+    } catch (RuntimeException ex) {
+      String error = ex.getClass().getSimpleName();
+      tx.executeWithoutResult(s -> payouts.setLastError(row.id(), error));
+      return;
+    }
+    switch (status) {
+      case COMPLETED ->
+          tx.executeWithoutResult(
+              s -> {
+                payouts.setSubmitResult(row.id(), "SENT", row.id().toString(), null);
+                payouts.clearUnknown(row.id());
+              });
+      case FAILED ->
+          tx.executeWithoutResult(
+              s -> {
+                payouts.clearUnknown(row.id());
+                fail(row);
+              });
+      case PENDING -> {
+        // still unknown at the provider; next poll decides
+      }
+    }
   }
 
   private void pollOne(PayoutRow row) {

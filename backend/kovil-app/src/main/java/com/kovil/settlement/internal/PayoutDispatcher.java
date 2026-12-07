@@ -2,7 +2,6 @@ package com.kovil.settlement.internal;
 
 import com.kovil.settlement.api.PayoutGateway;
 import com.kovil.settlement.api.SettlementDtos.PayoutView;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
@@ -42,29 +41,25 @@ class PayoutDispatcher {
     return dispatchAll(List.of(row)).get(0);
   }
 
+  /**
+   * One provider request per payout, so each outcome stands alone. A thrown call is ambiguous: the
+   * provider may have accepted it, so the row is flagged and never resubmitted until polled.
+   */
   List<PayoutView> dispatchAll(List<PayoutRow> rows) {
-    List<PayoutView> views = new ArrayList<>();
-    for (int from = 0; from < rows.size(); from += PayoutGateway.MAX_BATCH) {
-      int to = Math.min(rows.size(), from + PayoutGateway.MAX_BATCH);
-      views.addAll(dispatchChunk(rows.subList(from, to)));
-    }
-    return views;
+    return rows.stream().map(this::dispatchOne).toList();
   }
 
-  private List<PayoutView> dispatchChunk(List<PayoutRow> chunk) {
-    List<PayoutGateway.Command> commands = chunk.stream().map(this::command).toList();
-    List<PayoutGateway.Submission> submissions;
+  private PayoutView dispatchOne(PayoutRow row) {
+    PayoutGateway.Submission submission;
     try {
-      submissions = gateway.submitAll(commands);
-      if (submissions.size() != chunk.size()) {
-        throw new IllegalStateException("provider returned a partial batch");
-      }
+      submission = gateway.submit(command(row));
     } catch (RuntimeException ex) {
       String error = ex.getClass().getSimpleName();
-      tx.executeWithoutResult(s -> chunk.forEach(r -> payouts.setLastError(r.id(), error)));
-      return chunk.stream().map(r -> current(r.id())).toList();
+      tx.executeWithoutResult(s -> payouts.markUnknown(row.id(), error));
+      return current(row.id());
     }
-    return tx.execute(status -> finishAll(chunk, submissions));
+    tx.executeWithoutResult(s -> finish(row, submission));
+    return current(row.id());
   }
 
   private PayoutGateway.Command command(PayoutRow row) {
@@ -73,15 +68,8 @@ class PayoutDispatcher {
         row.id(), target.bankCode(), target.accountNo(), row.amountKrw());
   }
 
-  private List<PayoutView> finishAll(
-      List<PayoutRow> chunk, List<PayoutGateway.Submission> submissions) {
-    for (int i = 0; i < chunk.size(); i++) {
-      finish(chunk.get(i), submissions.get(i));
-    }
-    return chunk.stream().map(r -> current(r.id())).toList();
-  }
-
   private void finish(PayoutRow row, PayoutGateway.Submission submission) {
+    payouts.clearUnknown(row.id());
     if (submission.outcome() == PayoutGateway.Outcome.SENT) {
       payouts.setSubmitResult(row.id(), "SENT", submission.providerKey(), null);
     } else {

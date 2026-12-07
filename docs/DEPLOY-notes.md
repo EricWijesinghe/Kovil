@@ -44,3 +44,13 @@ Replaces the former `docs/wiring/*.md`. Env vars are read at startup; fail-close
 - Design system: console `--color-*` vars should switch to generated `dist/tokens.css`. `packages/api/src/schema.ts` is a placeholder; run `pnpm --filter @kovil/api gen` and commit output or the drift gate fails.
 - Native passkey support: follow-up (mobile clients).
 - Customer push: `usePushRegistration` (in `apps/customer/src/notifications/pushRegistration.ts`) runs on sign-in and unregisters on token change. If sign-out beats the registration response the server id is lost and the token stays registered until the server prunes it. Needs `expo install expo-notifications` to pin the SDK version (`~58.0.0` was a guess).
+
+## Toss payout idempotency (verify before go-live)
+
+- Each payout is sent as its own request, `Idempotency-Key` = the payout id (persisted before dispatch).
+- The earlier batch-key scheme (key derived from the batch's id list) is retired; it only dedupes if
+  batch composition is identical, which redispatch cannot guarantee.
+- **Verify with Toss docs/contract:** that `Idempotency-Key` dedupes `POST /v2/payouts` for a single
+  item, the replay window length, and the status code returned on a duplicate key.
+- A thrown submit is flagged `dispatch_unknown` and never resubmitted; `PayoutStatusPollJob` resolves
+  it from `GET /v2/payouts/{id}`. An unknown payout the provider cannot find stays flagged for ops.
