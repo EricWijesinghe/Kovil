@@ -19,6 +19,8 @@ export default function ProfileScreen() {
         {me ? (
           <>
             <Txt variant="bodyLg">{me.name}</Txt>
+            <Button label={t("notify.title")} kind="glass" onPress={() => router.push("/(shop)/settings/notifications")} />
+            <Button label={t("returns.title")} kind="glass" onPress={() => router.push("/(shop)/returns")} />
             <Button label={t("shop.signOut")} kind="glass" onPress={end} />
           </>
         ) : (

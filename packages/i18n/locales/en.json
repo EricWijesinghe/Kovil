@@ -273,6 +273,14 @@
       "body": "We use analytics cookies only with your consent. Necessary storage is always on.",
       "accept": "Accept",
       "reject": "Reject"
+    },
+    "reviews": {
+      "title": "Reviews",
+      "none": "No reviews yet.",
+      "average": "Average rating {rating} from {count} reviews",
+      "fitSmall": "Fits small",
+      "fitTrueToSize": "True to size",
+      "fitLarge": "Fits large"
     }
   },
   "shop": {
@@ -394,7 +402,6 @@
     "dashboard": "Seller dashboard",
     "products": "Products",
     "newProduct": "New product",
-    "settlementSoon": "Orders and settlement arrive in the next release.",
     "title": "Product name",
     "brand": "Brand",
     "price": "Price (KRW)",
@@ -495,5 +502,472 @@
     "paymentsKrw": "Payments",
     "pgClearingKrw": "PG clearing posted",
     "unbalanced": "Unbalanced journals (must be 0)"
+  },
+  "gr": {
+    "ads": {
+      "title": "Ad campaigns",
+      "empty": "No campaigns yet."
+    },
+    "campaign": {
+      "new": "New campaign",
+      "detail": "Campaign",
+      "status": "Status",
+      "name": "Campaign name",
+      "owner": "Owner type",
+      "ownerId": "Owner ID",
+      "partnerId": "Partner ID (required for partner and CPA)",
+      "pricing": "Pricing model",
+      "bid": "Max CPC bid (KRW)",
+      "cpaCap": "CPA cap (KRW)",
+      "budget": "Budget (KRW)",
+      "pacing": "Pacing",
+      "start": "Starts",
+      "end": "Ends",
+      "save": "Create campaign"
+    },
+    "owner": {
+      "STAFF": "Staff",
+      "SELLER": "Seller",
+      "PARTNER": "Partner"
+    },
+    "pricing": {
+      "CPC": "Cost per click",
+      "FIXED": "Fixed (per impression)",
+      "CPA": "Cost per acquisition"
+    },
+    "pacing": {
+      "EVEN": "Even spread",
+      "ASAP": "As soon as possible"
+    },
+    "status": {
+      "ACTIVE": "Active",
+      "PAUSED": "Paused",
+      "ENDED": "Ended",
+      "DRAFT": "Draft",
+      "PUBLISHED": "Published",
+      "ARCHIVED": "Archived"
+    },
+    "flight": {
+      "title": "Placements",
+      "hint": "Each flight puts this campaign in one placement.",
+      "placement": "Placement",
+      "locales": "Locales",
+      "localesHint": "Comma-separated, empty means every locale",
+      "weight": "Weight (1-1000)",
+      "add": "Add placement",
+      "added": "{count} placement(s) added this session"
+    },
+    "placement": {
+      "HOME_BANNER": "Home banner",
+      "CATEGORY_BANNER": "Category banner",
+      "SEARCH_BANNER": "Search banner",
+      "CAMPAIGN_LANDING": "Campaign landing",
+      "SELLER_PROMOTION": "Seller promotion",
+      "SPONSORED_PRODUCT": "Sponsored product",
+      "SPONSORED_CATEGORY": "Sponsored category"
+    },
+    "creative": {
+      "title": "Creatives",
+      "new": "New creative",
+      "empty": "No creatives yet.",
+      "kind": "Creative type",
+      "block": "Block",
+      "html": "HTML",
+      "variant": "Variant (A/B label)",
+      "locale": "Locale",
+      "headline": "Headline (max 60)",
+      "cta": "CTA label (max 20)",
+      "imageUrl": "Image URL (https)",
+      "ctaUrl": "CTA URL (https)",
+      "save": "Submit for review",
+      "previewTitle": "Creative preview (sandboxed, no scripts)"
+    },
+    "review": {
+      "REVIEW": "In review",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "approve": "Approve",
+      "reject": "Reject"
+    },
+    "ab": {
+      "title": "A/B results",
+      "empty": "No variant results yet.",
+      "caption": "A/B variant results",
+      "variant": "Variant",
+      "impressions": "Impressions",
+      "clicks": "Clicks",
+      "ctr": "CTR",
+      "cvr": "CVR",
+      "cpa": "CPA"
+    },
+    "cms": {
+      "title": "Title",
+      "new": "New page",
+      "empty": "No pages match these filters.",
+      "statusFilter": "Status",
+      "kindFilter": "Kind",
+      "allKinds": "All kinds",
+      "kind": "Kind",
+      "slug": "Slug",
+      "slugHint": "Lowercase letters, digits and hyphens",
+      "locale": "Locale {locale}",
+      "body": "Body",
+      "bodyHint": "# heading, ![alt](https://image), [label](https://link), other lines are paragraphs",
+      "addLocale": "Add locale",
+      "pickLocale": "Choose a locale",
+      "seoTitle": "SEO title (max 70)",
+      "seoDescription": "SEO description (max 160)",
+      "publishAt": "Publish at",
+      "publishAtHint": "Empty publishes on status change",
+      "save": "Save page",
+      "status": "Publish status",
+      "preview": "Preview",
+      "previewLocale": "Preview locale",
+      "pageTitle": "Title"
+    },
+    "kind": {
+      "blog": "Blog",
+      "news": "News",
+      "landing": "Landing"
+    },
+    "err": {
+      "name": "Enter a campaign name (max 120)",
+      "owner": "Enter an owner ID",
+      "budget": "Budget must be at least 1 KRW",
+      "bid": "Max bid must be at least 1 KRW",
+      "partner": "Partner ID is required",
+      "cpaCap": "CPA cap must be at least 1 KRW",
+      "schedule": "End must be after start",
+      "variant": "Variant: letters, digits, _ or - (max 16)",
+      "headline": "Headline is required (max 60)",
+      "cta": "CTA label max 20 characters",
+      "imageUrl": "Image URL must be https",
+      "ctaUrl": "CTA URL must be https",
+      "htmlScript": "Scripts and javascript: links are not allowed",
+      "htmlFrame": "Iframes and embedded objects are not allowed",
+      "htmlHandler": "Inline event handlers (on*) are not allowed",
+      "htmlSize": "HTML must be 200 KB or less",
+      "slug": "Slug: lowercase letters, digits, hyphens (max 96)",
+      "titleRequired": {
+        "en": "English title is required",
+        "ko": "Korean title is required"
+      },
+      "titleLength": "Titles are max 200 characters",
+      "seoTitle": "SEO title max 70 characters",
+      "seoDescription": "SEO description max 160 characters",
+      "publishAt": "Publish time is not a valid date",
+      "bodyBlocks": "A body can have at most 100 blocks"
+    },
+    "nav": {
+      "ads": "Ads",
+      "cms": "Content"
+    }
+  },
+  "ops": {
+    "reports": {
+      "title": "Review reports",
+      "empty": "No open reports.",
+      "uphold": "Uphold (hide review)",
+      "dismiss": "Dismiss report",
+      "hide": "Hide review",
+      "restore": "Restore review",
+      "hideReason": "Hide reason (required)"
+    },
+    "reason": {
+      "SPAM": "Spam",
+      "ABUSE": "Abuse",
+      "FAKE": "Fake review",
+      "PERSONAL_INFO": "Personal info",
+      "OTHER": "Other"
+    },
+    "reportStatus": {
+      "OPEN": "Open",
+      "UPHELD": "Upheld",
+      "DISMISSED": "Dismissed"
+    },
+    "reviewStatus": {
+      "PUBLISHED": "Published",
+      "HIDDEN": "Hidden"
+    },
+    "apps": {
+      "title": "Seller applications",
+      "empty": "No applications awaiting review.",
+      "approve": "Approve",
+      "reject": "Reject",
+      "rejectReason": "Rejection reason (required)"
+    },
+    "appStatus": {
+      "REQUESTED": "Requested",
+      "VERIFYING": "Verifying",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected"
+    }
+  },
+  "notify": {
+    "title": "Notifications",
+    "back": "Back",
+    "refresh": "Refresh",
+    "channel": {
+      "push": "Push",
+      "sms": "SMS",
+      "email": "Email"
+    },
+    "service": {
+      "title": "Service notices",
+      "explain": "Order, payment and shipping updates. These are sent regardless of marketing consent."
+    },
+    "marketing": {
+      "title": "Marketing messages consent",
+      "explain": "Receive promotions and offers (광고성 정보 수신 동의). This is separate from service notices and can be changed any time.",
+      "grantedAt": "Agreed on {at}",
+      "withdrawnAt": "Withdrawn on {at}",
+      "never": "No marketing consent record yet",
+      "grant": "Agree to marketing messages",
+      "withdraw": "Withdraw marketing consent",
+      "channelsTitle": "Marketing channels",
+      "smsHint": "SMS for marketing is opt-in only and stays off until you turn it on.",
+      "needsConsent": "Grant marketing consent to enable marketing channels."
+    },
+    "quiet": {
+      "note": "Marketing messages are not sent between {start} and {end}."
+    },
+    "error": {
+      "load": "Could not load notification settings.",
+      "save": "Could not save. Please try again."
+    },
+    "tracking": {
+      "title": "Delivery tracking",
+      "loading": "Loading tracking…",
+      "error": "Could not load tracking.",
+      "notShipped": "Not shipped yet",
+      "waybill": "{carrier} · {trackingNo}",
+      "exception": "Delivery problem, contact the carrier",
+      "status": {
+        "REGISTERED": "Shipment registered",
+        "IN_TRANSIT": "In transit",
+        "OUT_FOR_DELIVERY": "Out for delivery",
+        "DELIVERED": "Delivered"
+      },
+      "state": {
+        "done": "done",
+        "current": "current",
+        "todo": "pending"
+      }
+    }
+  },
+  "returns": {
+    "title": "Returns & exchanges",
+    "start": "Request return or exchange",
+    "empty": "No return or exchange requests yet.",
+    "errorGeneric": "Could not load. Try again.",
+    "openDetail": "Open {kind} request",
+    "requestTitle": "Request return or exchange",
+    "windowClosed": "Returns are accepted within 7 days of delivery. This order is outside that window.",
+    "line": "Item",
+    "kindLabel": "Request type",
+    "reasonLabel": "Reason",
+    "qty": "Quantity",
+    "exchangeSize": "Exchange size and colour",
+    "exchangeUnavailable": "Exchange sizes are not available for this item yet.",
+    "photos": "Attach photos (coming soon)",
+    "submit": "Submit request",
+    "kind": {
+      "RETURN": "Return (refund)",
+      "EXCHANGE": "Exchange"
+    },
+    "reason": {
+      "SIZE_MISMATCH": "Size does not fit",
+      "DEFECTIVE": "Defective",
+      "WRONG_ITEM": "Wrong item",
+      "NOT_AS_DESCRIBED": "Not as described",
+      "CHANGED_MIND": "Changed my mind"
+    },
+    "status": {
+      "REQUESTED": "Requested",
+      "REJECTED": "Rejected",
+      "APPROVED": "Approved",
+      "PICKUP_SCHEDULED": "Pickup scheduled",
+      "RECEIVED": "Received by seller",
+      "COMPLETED": "Completed",
+      "INSPECTION_FAILED": "Inspection failed"
+    },
+    "detail": {
+      "reason": "Reason",
+      "requested": "Requested on",
+      "pickup": "Pickup",
+      "pickupNone": "Pickup not scheduled yet",
+      "refund": "Refund amount"
+    },
+    "error": {
+      "RETURN_WINDOW_CLOSED": "The 7-day return window for this delivery has passed.",
+      "RETURN_NOT_ELIGIBLE": "This item cannot be returned.",
+      "RETURN_ALREADY_OPEN": "A request for this item is already open.",
+      "generic": "The request could not be sent. Try again."
+    }
+  },
+  "reviews": {
+    "title": "Reviews",
+    "none": "No reviews yet.",
+    "count": "{count} reviews",
+    "stars": "{rating} out of 5 stars",
+    "fitTitle": "Fit",
+    "fit": {
+      "SMALL": "Runs small",
+      "TRUE_TO_SIZE": "True to size",
+      "LARGE": "Runs large"
+    },
+    "bodyInfo": "Height {height} cm · Weight {weight} kg",
+    "photo": "Review photo",
+    "sellerReply": "Seller reply",
+    "helpful": "Helpful ({count})",
+    "report": "Report",
+    "reportTitle": "Why are you reporting this review?",
+    "reportSubmit": "Send report",
+    "reason": {
+      "SPAM": "Spam",
+      "ABUSE": "Abusive",
+      "FAKE": "Fake or not a real purchase",
+      "PERSONAL_INFO": "Shows personal information",
+      "OTHER": "Other"
+    },
+    "more": "Load more",
+    "write": "Write a review",
+    "writeTitle": "Write a review",
+    "editTitle": "Edit your review",
+    "ratingLabel": "Your rating",
+    "fitQuestion": "How did it fit?",
+    "titleLabel": "Title (optional)",
+    "bodyLabel": "Review (optional)",
+    "bodyOptIn": "Share my height and weight",
+    "bodyOptInHelp": "Optional. Shown with your review to help others choose a size.",
+    "heightLabel": "Height (cm)",
+    "weightLabel": "Weight (kg)",
+    "submit": "Submit review",
+    "delete": "Delete review",
+    "loadError": "Could not load reviews.",
+    "retry": "Try again",
+    "err": {
+      "rating": "Choose a rating from 1 to 5.",
+      "title": "The title is too long.",
+      "body": "The review is too long.",
+      "bodyRange": "Height must be 100 to 250 cm and weight 25 to 300 kg.",
+      "notEligible": "Only verified buyers of a delivered order can review this product.",
+      "alreadyReviewed": "You have already reviewed this product.",
+      "alreadyReported": "You have already reported this review.",
+      "rateLimited": "Too many attempts. Try again later.",
+      "generic": "Something went wrong. Please try again."
+    }
+  },
+  "sellerMoney": {
+    "title": "Settlement",
+    "loadFailed": "Could not load settlement data.",
+    "retry": "Try again",
+    "openAccount": "Payout account",
+    "openStatus": "Onboarding status",
+    "balance": {
+      "available": "Available balance",
+      "reservedKrw": "Reserved",
+      "pendingKrw": "Pending",
+      "paidOutKrw": "Paid out"
+    },
+    "payouts": {
+      "title": "Payout history",
+      "empty": "No payouts yet."
+    },
+    "payoutStatus": {
+      "PROPOSED": "Proposed",
+      "APPROVED": "Approved",
+      "SENT": "Sent",
+      "FAILED": "Failed",
+      "REJECTED": "Rejected"
+    },
+    "account": {
+      "title": "Payout account",
+      "current": "Account on file",
+      "none": "No payout account set yet.",
+      "holdEnds": "Payouts start after {date} (24-hour hold).",
+      "bank": "Bank code (3 digits)",
+      "number": "Account number",
+      "hint": "Saving a new account restarts the 24-hour hold. The full number is not shown again after saving.",
+      "save": "Save account",
+      "error": {
+        "bankCodeInvalid": "Enter the 3-digit bank code.",
+        "accountInvalid": "Enter 6 to 20 digits.",
+        "saveFailed": "Could not save the account. Try again."
+      }
+    },
+    "status": {
+      "title": "Onboarding status",
+      "application": "Application",
+      "applicationStatus": {
+        "REQUESTED": "Requested",
+        "VERIFYING": "Verifying",
+        "APPROVED": "Approved",
+        "REJECTED": "Rejected"
+      },
+      "none": "No seller application yet.",
+      "submitted": "Submitted {date}",
+      "businessNo": "Business registration no.",
+      "salesRegNo": "Mail-order sales registration no.",
+      "notIssued": "Not issued yet",
+      "kyc": "KYC level",
+      "tier": "Seller tier"
+    },
+    "kyc": {
+      "NONE": "Not verified",
+      "L1": "L1 verified",
+      "PENDING_L2": "L2 review pending",
+      "L2_APPROVED": "L2 approved",
+      "L2_REJECTED": "L2 rejected"
+    }
+  },
+  "sellerOps": {
+    "returns": {
+      "title": "Return requests",
+      "empty": "No return requests yet",
+      "kind": {
+        "RETURN": "Return",
+        "EXCHANGE": "Exchange"
+      },
+      "reason": {
+        "SIZE_MISMATCH": "Size mismatch",
+        "DEFECTIVE": "Defective",
+        "WRONG_ITEM": "Wrong item",
+        "NOT_AS_DESCRIBED": "Not as described",
+        "CHANGED_MIND": "Changed mind"
+      },
+      "status": {
+        "REQUESTED": "Requested",
+        "REJECTED": "Rejected",
+        "APPROVED": "Approved",
+        "PICKUP_SCHEDULED": "Pickup scheduled",
+        "RECEIVED": "Received",
+        "COMPLETED": "Completed",
+        "INSPECTION_FAILED": "Inspection failed"
+      },
+      "refund": "Refund {amount} KRW",
+      "approve": "Approve",
+      "reject": "Reject",
+      "rejectReason": "Reason for rejection",
+      "inspectionNote": "Inspection note (optional)",
+      "inspectPassed": "Inspection passed",
+      "inspectFailed": "Inspection failed"
+    },
+    "reviews": {
+      "title": "Reviews",
+      "empty": "No published reviews yet",
+      "rating": "{rating} / 5",
+      "replyLabel": "Seller reply",
+      "reply": "Reply",
+      "editReply": "Edit reply"
+    },
+    "errors": {
+      "reasonRequired": "Enter a reason",
+      "reasonTooLong": "Reason must be 500 characters or fewer",
+      "noteTooLong": "Note must be 500 characters or fewer",
+      "replyRequired": "Enter a reply",
+      "replyTooLong": "Reply must be 1000 characters or fewer",
+      "actionFailed": "Could not save. Try again."
+    }
   }
 }

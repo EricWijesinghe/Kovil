@@ -10,11 +10,16 @@ import { DashboardScreen } from "./screens/Dashboard";
 import { ReviewQueueScreen, ReviewDetailScreen } from "./screens/Review";
 import { SellersScreen } from "./screens/Sellers";
 import { OrdersScreen } from "./screens/Orders";
-import { CampaignsScreen, CampaignEditorScreen } from "./screens/Campaigns";
 import { UsersScreen } from "./screens/Users";
 import { AuditScreen } from "./screens/Audit";
 import { SettingsScreen } from "./screens/Settings";
 import { PayoutsScreen } from "./screens/Payouts";
+import { ReviewReportsScreen } from "./screens/ReviewReports";
+import { SellerApplicationsScreen } from "./screens/SellerApplications";
+import { AdsCampaignsScreen } from "./screens/ads/AdsCampaignsScreen";
+import { AdsCampaignDetailScreen } from "./screens/ads/AdsCampaignDetailScreen";
+import { CmsPagesScreen } from "./screens/cms/CmsPagesScreen";
+import { CmsPageEditorScreen } from "./screens/cms/CmsPageEditorScreen";
 
 function Root() {
   const me = useSession();
@@ -33,8 +38,12 @@ const routeTree = rootRoute.addChildren([
   route("/review/$id", ReviewDetailScreen),
   route("/sellers", SellersScreen),
   route("/orders", OrdersScreen),
-  route("/campaigns", CampaignsScreen),
-  route("/campaigns/$id", CampaignEditorScreen),
+  route("/review-reports", ReviewReportsScreen),
+  route("/seller-applications", SellerApplicationsScreen),
+  route("/ads/campaigns", AdsCampaignsScreen),
+  route("/ads/campaigns/$id", AdsCampaignDetailScreen),
+  route("/cms/pages", CmsPagesScreen),
+  route("/cms/pages/$id", CmsPageEditorScreen),
   route("/payouts", PayoutsScreen),
   route("/users", UsersScreen),
   route("/audit", AuditScreen),

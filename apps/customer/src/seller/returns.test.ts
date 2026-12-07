@@ -1,0 +1,31 @@
+import { describe, expect, it } from "vitest";
+import { REASON_MAX, canDecide, canInspect, validateInspectionNote, validateRejectReason } from "./returns";
+
+describe("return decisions", () => {
+  it("allows approve/reject only while REQUESTED", () => {
+    expect(canDecide({ status: "REQUESTED" })).toBe(true);
+    expect(canDecide({ status: "APPROVED" })).toBe(false);
+  });
+
+  it("allows inspection only after RECEIVED", () => {
+    expect(canInspect({ status: "RECEIVED" })).toBe(true);
+    expect(canInspect({ status: "REQUESTED" })).toBe(false);
+  });
+});
+
+describe("validateRejectReason", () => {
+  it("rejects blank and whitespace-only reasons", () => {
+    expect(validateRejectReason("   ")).toBe("sellerOps.errors.reasonRequired");
+  });
+
+  it("accepts a reason at the cap and flags one over it", () => {
+    expect(validateRejectReason("a".repeat(REASON_MAX))).toBeNull();
+    expect(validateRejectReason("a".repeat(REASON_MAX + 1))).toBe("sellerOps.errors.reasonTooLong");
+  });
+});
+
+describe("validateInspectionNote", () => {
+  it("treats an empty note as valid", () => {
+    expect(validateInspectionNote("")).toBeNull();
+  });
+});

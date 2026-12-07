@@ -1,11 +1,11 @@
 import type { ApiClient } from "./client";
 import { primaryRole, type Role } from "../auth/policy";
 import type {
-  AdminMeDto, AdminUser, AdminUserDto, AuditEntry, CampaignDraft, CampaignItem, ChangeRequest, KpiSummary, LoginChallenge,
+  AdminMeDto, AdminUser, AdminUserDto, AuditEntry, ChangeRequest, KpiSummary, LoginChallenge,
   AdminOrderItem, Me, Page, Payout, PayoutStatus, ReconciliationReport, ReviewDetail, ReviewItem, SellerItem, SettingItem,
 } from "./types";
 
-// shortcut: kpis, campaigns are not in the P1 contract (openapi.yaml v0.2.0); they stay on mock paths until P2+. Orders follow v0.3.0.
+// shortcut: kpis are not in the P1 contract (openapi.yaml v0.2.0); they stay on mock paths until P2+. Orders follow v0.3.0.
 const toMe = (m: AdminMeDto): Me => ({ id: m.id, displayName: m.displayName, role: primaryRole(m.roles), mfaEnrolled: m.mfaEnrolled });
 const toUser = (u: AdminUserDto): AdminUser => ({ id: u.id, displayName: u.displayName, phoneMasked: u.phoneMasked, role: primaryRole(u.roles), status: u.status });
 const toIso = (date: string | undefined): string | undefined => (date ? new Date(date).toISOString() : undefined);
@@ -31,11 +31,6 @@ export const createAdminApi = (api: ApiClient) => ({
 
   sellers: (cursor?: string) => api.get<Page<SellerItem>>("/v1/admin/sellers", { cursor }),
   orders: (cursor?: string) => api.get<Page<AdminOrderItem>>("/v1/admin/orders", { cursor }),
-
-  campaign: (id: string) => api.get<CampaignDraft>(`/v1/admin/campaigns/${id}`),
-  campaigns: () => api.get<Page<CampaignItem>>("/v1/admin/campaigns"),
-  saveCampaign: (id: string | null, draft: CampaignDraft) =>
-    id ? api.send<CampaignItem>("PATCH", `/v1/admin/campaigns/${id}`, draft) : api.send<CampaignItem>("POST", "/v1/admin/campaigns", draft),
 
   users: (q: string, cursor?: string) =>
     api.get<Page<AdminUserDto>>("/v1/admin/users", { q, cursor }).then((p) => ({ ...p, items: p.items.map(toUser) })),

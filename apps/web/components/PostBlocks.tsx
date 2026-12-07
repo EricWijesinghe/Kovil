@@ -11,7 +11,7 @@ export function PostBlocks({ blocks }: { blocks: Block[] }) {
           case "paragraph":
             return <p key={i}>{block.text}</p>;
           case "image":
-            return <Image key={i} src={block.src} alt={block.alt} width={960} height={540} sizes="100vw" />;
+            return <Image key={i} src={block.src} alt={block.alt} width={960} height={540} sizes="100vw" unoptimized />;
         }
       })}
     </>

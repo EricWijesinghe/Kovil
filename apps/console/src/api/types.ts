@@ -46,22 +46,7 @@ export interface AdminOrderItem {
   createdAt: string;
 }
 
-export interface CampaignItem {
-  id: string;
-  title: string;
-  status: "DRAFT" | "ACTIVE" | "ENDED";
-  budgetKrw: number;
-  startsAt: string;
-  endsAt: string;
-}
 
-export interface CampaignDraft {
-  title: string;
-  budgetKrw: number;
-  startsAt: string;
-  endsAt: string;
-  html: string;
-}
 
 /** Contract AdminMe (openapi components.schemas.AdminMe). */
 export interface AdminMeDto {

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import { getProduct, inStock } from "@/lib/api";
+import { getReviewSummary } from "@/lib/reviews";
 import { localeOrNotFound } from "@/lib/route";
 import { t } from "@/lib/messages";
 import { pageMetadata } from "@/lib/metadata";
@@ -10,6 +11,7 @@ import { formatKrw } from "@/lib/price";
 import { SITE_URL } from "@/lib/site";
 import { JsonLd } from "@/components/JsonLd";
 import { SizeChart } from "@/components/SizeChart";
+import { ReviewSummary } from "@/components/ReviewSummary";
 
 export const revalidate = 300;
 
@@ -31,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProductPage({ params }: Props) {
   const { locale: raw, id } = await params;
   const locale = localeOrNotFound(raw);
-  const product = await getProduct(id);
+  const [product, reviews] = await Promise.all([getProduct(id), getReviewSummary(id)]);
   if (!product) notFound();
   const url = `${SITE_URL}/${locale}/products/${id}`;
   const seller = product.seller;
@@ -84,6 +86,7 @@ export default async function ProductPage({ params }: Props) {
           </p>
         </section>
       )}
+      {reviews && <ReviewSummary summary={reviews} locale={locale} />}
       <p>{t(locale, "w.product.getApp")}</p>
     </article>
   );

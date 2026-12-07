@@ -273,6 +273,14 @@
       "body": "분석 쿠키는 동의하신 경우에만 사용합니다. 필수 저장소는 항상 사용합니다.",
       "accept": "동의",
       "reject": "거부"
+    },
+    "reviews": {
+      "title": "리뷰",
+      "none": "아직 리뷰가 없습니다.",
+      "average": "{count}개 리뷰의 평균 평점 {rating}",
+      "fitSmall": "작게 맞아요",
+      "fitTrueToSize": "사이즈 그대로예요",
+      "fitLarge": "크게 맞아요"
     }
   },
   "shop": {
@@ -394,7 +402,6 @@
     "dashboard": "판매자 대시보드",
     "products": "상품 관리",
     "newProduct": "상품 등록",
-    "settlementSoon": "주문과 정산은 다음 릴리스에서 제공됩니다.",
     "title": "상품명",
     "brand": "브랜드",
     "price": "판매가 (원)",
@@ -495,5 +502,472 @@
     "paymentsKrw": "결제 금액",
     "pgClearingKrw": "PG 정산 반영액",
     "unbalanced": "불균형 분개 (0이어야 함)"
+  },
+  "gr": {
+    "ads": {
+      "title": "광고 캠페인",
+      "empty": "아직 캠페인이 없습니다."
+    },
+    "campaign": {
+      "new": "새 캠페인",
+      "detail": "캠페인",
+      "status": "상태",
+      "name": "캠페인 이름",
+      "owner": "소유자 유형",
+      "ownerId": "소유자 ID",
+      "partnerId": "파트너 ID (파트너 및 CPA 필수)",
+      "pricing": "과금 방식",
+      "bid": "CPC 최대 입찰가(원)",
+      "cpaCap": "CPA 상한(원)",
+      "budget": "예산(원)",
+      "pacing": "노출 속도",
+      "start": "시작",
+      "end": "종료",
+      "save": "캠페인 만들기"
+    },
+    "owner": {
+      "STAFF": "직원",
+      "SELLER": "판매자",
+      "PARTNER": "파트너"
+    },
+    "pricing": {
+      "CPC": "클릭당 과금",
+      "FIXED": "고정(노출당)",
+      "CPA": "전환당 과금"
+    },
+    "pacing": {
+      "EVEN": "균등 배분",
+      "ASAP": "가능한 빨리"
+    },
+    "status": {
+      "ACTIVE": "진행 중",
+      "PAUSED": "일시정지",
+      "ENDED": "종료",
+      "DRAFT": "초안",
+      "PUBLISHED": "게시됨",
+      "ARCHIVED": "보관됨"
+    },
+    "flight": {
+      "title": "노출 위치",
+      "hint": "각 플라이트는 이 캠페인을 한 위치에 배치합니다.",
+      "placement": "위치",
+      "locales": "언어",
+      "localesHint": "쉼표로 구분, 비우면 모든 언어",
+      "weight": "가중치 (1-1000)",
+      "add": "노출 위치 추가",
+      "added": "이번 세션에서 {count}개 추가됨"
+    },
+    "placement": {
+      "HOME_BANNER": "홈 배너",
+      "CATEGORY_BANNER": "카테고리 배너",
+      "SEARCH_BANNER": "검색 배너",
+      "CAMPAIGN_LANDING": "캠페인 랜딩",
+      "SELLER_PROMOTION": "판매자 프로모션",
+      "SPONSORED_PRODUCT": "스폰서 상품",
+      "SPONSORED_CATEGORY": "스폰서 카테고리"
+    },
+    "creative": {
+      "title": "크리에이티브",
+      "new": "새 크리에이티브",
+      "empty": "아직 크리에이티브가 없습니다.",
+      "kind": "크리에이티브 유형",
+      "block": "블록",
+      "html": "HTML",
+      "variant": "변형 (A/B 라벨)",
+      "locale": "언어",
+      "headline": "제목 (최대 60자)",
+      "cta": "버튼 문구 (최대 20자)",
+      "imageUrl": "이미지 URL (https)",
+      "ctaUrl": "버튼 URL (https)",
+      "save": "심사 요청",
+      "previewTitle": "크리에이티브 미리보기 (샌드박스, 스크립트 없음)"
+    },
+    "review": {
+      "REVIEW": "심사 중",
+      "APPROVED": "승인됨",
+      "REJECTED": "반려됨",
+      "approve": "승인",
+      "reject": "반려"
+    },
+    "ab": {
+      "title": "A/B 결과",
+      "empty": "아직 변형 결과가 없습니다.",
+      "caption": "A/B 변형 결과",
+      "variant": "변형",
+      "impressions": "노출",
+      "clicks": "클릭",
+      "ctr": "CTR",
+      "cvr": "CVR",
+      "cpa": "CPA"
+    },
+    "cms": {
+      "title": "제목",
+      "new": "새 페이지",
+      "empty": "조건에 맞는 페이지가 없습니다.",
+      "statusFilter": "상태",
+      "kindFilter": "종류",
+      "allKinds": "전체 종류",
+      "kind": "종류",
+      "slug": "슬러그",
+      "slugHint": "소문자, 숫자, 하이픈",
+      "locale": "언어 {locale}",
+      "body": "본문",
+      "bodyHint": "# 제목, ![대체텍스트](https://이미지), [문구](https://링크), 그 외 줄은 문단",
+      "addLocale": "언어 추가",
+      "pickLocale": "언어를 선택하세요",
+      "seoTitle": "SEO 제목 (최대 70자)",
+      "seoDescription": "SEO 설명 (최대 160자)",
+      "publishAt": "게시 예약",
+      "publishAtHint": "비우면 상태 변경 시 즉시 게시",
+      "save": "페이지 저장",
+      "status": "게시 상태",
+      "preview": "미리보기",
+      "previewLocale": "미리보기 언어",
+      "pageTitle": "제목"
+    },
+    "kind": {
+      "blog": "블로그",
+      "news": "뉴스",
+      "landing": "랜딩"
+    },
+    "err": {
+      "name": "캠페인 이름을 입력하세요 (최대 120자)",
+      "owner": "소유자 ID를 입력하세요",
+      "budget": "예산은 1원 이상이어야 합니다",
+      "bid": "최대 입찰가는 1원 이상이어야 합니다",
+      "partner": "파트너 ID가 필요합니다",
+      "cpaCap": "CPA 상한은 1원 이상이어야 합니다",
+      "schedule": "종료는 시작 이후여야 합니다",
+      "variant": "변형: 영문, 숫자, _ 또는 - (최대 16자)",
+      "headline": "제목은 필수입니다 (최대 60자)",
+      "cta": "버튼 문구는 최대 20자입니다",
+      "imageUrl": "이미지 URL은 https여야 합니다",
+      "ctaUrl": "버튼 URL은 https여야 합니다",
+      "htmlScript": "스크립트와 javascript: 링크는 허용되지 않습니다",
+      "htmlFrame": "iframe 및 내장 객체는 허용되지 않습니다",
+      "htmlHandler": "인라인 이벤트 핸들러(on*)는 허용되지 않습니다",
+      "htmlSize": "HTML은 200KB 이하여야 합니다",
+      "slug": "슬러그: 소문자, 숫자, 하이픈 (최대 96자)",
+      "titleRequired": {
+        "en": "영문 제목이 필요합니다",
+        "ko": "한국어 제목이 필요합니다"
+      },
+      "titleLength": "제목은 최대 200자입니다",
+      "seoTitle": "SEO 제목은 최대 70자입니다",
+      "seoDescription": "SEO 설명은 최대 160자입니다",
+      "publishAt": "게시 시각이 올바른 날짜가 아닙니다",
+      "bodyBlocks": "본문은 최대 100개 블록입니다"
+    },
+    "nav": {
+      "ads": "광고",
+      "cms": "콘텐츠"
+    }
+  },
+  "ops": {
+    "reports": {
+      "title": "리뷰 신고 검토",
+      "empty": "대기 중인 신고가 없습니다.",
+      "uphold": "신고 인정 (리뷰 숨김)",
+      "dismiss": "신고 기각",
+      "hide": "리뷰 숨기기",
+      "restore": "리뷰 복구",
+      "hideReason": "숨김 사유 (필수)"
+    },
+    "reason": {
+      "SPAM": "스팸",
+      "ABUSE": "욕설·비방",
+      "FAKE": "허위 리뷰",
+      "PERSONAL_INFO": "개인정보 노출",
+      "OTHER": "기타"
+    },
+    "reportStatus": {
+      "OPEN": "대기",
+      "UPHELD": "인정",
+      "DISMISSED": "기각"
+    },
+    "reviewStatus": {
+      "PUBLISHED": "공개",
+      "HIDDEN": "숨김"
+    },
+    "apps": {
+      "title": "판매자 신청 심사",
+      "empty": "심사 대기 중인 신청이 없습니다.",
+      "approve": "승인",
+      "reject": "반려",
+      "rejectReason": "반려 사유 (필수)"
+    },
+    "appStatus": {
+      "REQUESTED": "신청됨",
+      "VERIFYING": "검증 중",
+      "APPROVED": "승인됨",
+      "REJECTED": "반려됨"
+    }
+  },
+  "notify": {
+    "title": "알림 설정",
+    "back": "뒤로",
+    "refresh": "새로고침",
+    "channel": {
+      "push": "푸시",
+      "sms": "문자(SMS)",
+      "email": "이메일"
+    },
+    "service": {
+      "title": "서비스 알림",
+      "explain": "주문, 결제, 배송 안내입니다. 광고성 정보 수신 동의 여부와 관계없이 발송됩니다."
+    },
+    "marketing": {
+      "title": "광고성 정보 수신 동의",
+      "explain": "프로모션과 혜택 알림을 받습니다. 서비스 알림과 별도이며 언제든지 변경할 수 있습니다.",
+      "grantedAt": "{at}에 동의함",
+      "withdrawnAt": "{at}에 철회함",
+      "never": "아직 광고성 정보 수신 동의 기록이 없습니다",
+      "grant": "광고성 정보 수신에 동의",
+      "withdraw": "광고성 정보 수신 동의 철회",
+      "channelsTitle": "광고 수신 채널",
+      "smsHint": "광고 문자는 선택 동의 항목이며, 직접 켜기 전까지 꺼져 있습니다.",
+      "needsConsent": "광고 채널을 켜려면 광고성 정보 수신에 먼저 동의해 주세요."
+    },
+    "quiet": {
+      "note": "밤 {start}부터 아침 {end}까지는 광고성 메시지를 보내지 않습니다."
+    },
+    "error": {
+      "load": "알림 설정을 불러오지 못했습니다.",
+      "save": "저장하지 못했습니다. 다시 시도해 주세요."
+    },
+    "tracking": {
+      "title": "배송 추적",
+      "loading": "배송 상태를 불러오는 중…",
+      "error": "배송 상태를 불러오지 못했습니다.",
+      "notShipped": "아직 발송 전입니다",
+      "waybill": "{carrier} · {trackingNo}",
+      "exception": "배송 문제가 발생했습니다. 택배사에 문의해 주세요",
+      "status": {
+        "REGISTERED": "송장 등록",
+        "IN_TRANSIT": "배송 중",
+        "OUT_FOR_DELIVERY": "배달 출발",
+        "DELIVERED": "배송 완료"
+      },
+      "state": {
+        "done": "완료",
+        "current": "현재",
+        "todo": "대기"
+      }
+    }
+  },
+  "returns": {
+    "title": "반품·교환",
+    "start": "반품 또는 교환 신청",
+    "empty": "아직 반품 또는 교환 신청이 없습니다.",
+    "errorGeneric": "불러올 수 없습니다. 다시 시도해 주세요.",
+    "openDetail": "{kind} 신청 열기",
+    "requestTitle": "반품 또는 교환 신청",
+    "windowClosed": "반품은 배송 완료 후 7일 이내에만 접수됩니다. 이 주문은 기간이 지났습니다.",
+    "line": "상품",
+    "kindLabel": "신청 유형",
+    "reasonLabel": "사유",
+    "qty": "수량",
+    "exchangeSize": "교환 사이즈 및 색상",
+    "exchangeUnavailable": "이 상품은 아직 교환 사이즈를 선택할 수 없습니다.",
+    "photos": "사진 첨부 (준비 중)",
+    "submit": "신청하기",
+    "kind": {
+      "RETURN": "반품 (환불)",
+      "EXCHANGE": "교환"
+    },
+    "reason": {
+      "SIZE_MISMATCH": "사이즈가 맞지 않음",
+      "DEFECTIVE": "불량",
+      "WRONG_ITEM": "다른 상품 배송",
+      "NOT_AS_DESCRIBED": "상품 설명과 다름",
+      "CHANGED_MIND": "단순 변심"
+    },
+    "status": {
+      "REQUESTED": "신청 접수",
+      "REJECTED": "거절됨",
+      "APPROVED": "승인됨",
+      "PICKUP_SCHEDULED": "수거 예정",
+      "RECEIVED": "판매자 수령",
+      "COMPLETED": "완료",
+      "INSPECTION_FAILED": "검수 불합격"
+    },
+    "detail": {
+      "reason": "사유",
+      "requested": "신청일",
+      "pickup": "수거",
+      "pickupNone": "아직 수거 일정이 없습니다",
+      "refund": "환불 금액"
+    },
+    "error": {
+      "RETURN_WINDOW_CLOSED": "이 배송의 7일 반품 기간이 지났습니다.",
+      "RETURN_NOT_ELIGIBLE": "이 상품은 반품할 수 없습니다.",
+      "RETURN_ALREADY_OPEN": "이 상품에 대한 신청이 이미 진행 중입니다.",
+      "generic": "신청을 보낼 수 없습니다. 다시 시도해 주세요."
+    }
+  },
+  "reviews": {
+    "title": "리뷰",
+    "none": "아직 리뷰가 없습니다.",
+    "count": "리뷰 {count}개",
+    "stars": "5점 만점에 {rating}점",
+    "fitTitle": "사이즈",
+    "fit": {
+      "SMALL": "작게 나와요",
+      "TRUE_TO_SIZE": "정사이즈",
+      "LARGE": "크게 나와요"
+    },
+    "bodyInfo": "키 {height}cm · 몸무게 {weight}kg",
+    "photo": "리뷰 사진",
+    "sellerReply": "판매자 답변",
+    "helpful": "도움이 돼요 ({count})",
+    "report": "신고",
+    "reportTitle": "이 리뷰를 신고하는 이유는 무엇인가요?",
+    "reportSubmit": "신고 보내기",
+    "reason": {
+      "SPAM": "스팸",
+      "ABUSE": "욕설 또는 부적절한 내용",
+      "FAKE": "허위 리뷰 또는 실제 구매가 아님",
+      "PERSONAL_INFO": "개인정보 노출",
+      "OTHER": "기타"
+    },
+    "more": "더 보기",
+    "write": "리뷰 작성",
+    "writeTitle": "리뷰 작성",
+    "editTitle": "리뷰 수정",
+    "ratingLabel": "별점",
+    "fitQuestion": "사이즈는 어땠나요?",
+    "titleLabel": "제목 (선택)",
+    "bodyLabel": "리뷰 (선택)",
+    "bodyOptIn": "키와 몸무게 공유하기",
+    "bodyOptInHelp": "선택 사항입니다. 리뷰와 함께 표시되어 다른 분들의 사이즈 선택에 도움이 됩니다.",
+    "heightLabel": "키 (cm)",
+    "weightLabel": "몸무게 (kg)",
+    "submit": "리뷰 등록",
+    "delete": "리뷰 삭제",
+    "loadError": "리뷰를 불러오지 못했습니다.",
+    "retry": "다시 시도",
+    "err": {
+      "rating": "1점에서 5점 사이로 선택해 주세요.",
+      "title": "제목이 너무 깁니다.",
+      "body": "리뷰가 너무 깁니다.",
+      "bodyRange": "키는 100~250cm, 몸무게는 25~300kg 사이여야 합니다.",
+      "notEligible": "배송 완료된 주문의 인증된 구매자만 리뷰를 작성할 수 있습니다.",
+      "alreadyReviewed": "이미 이 상품에 리뷰를 작성했습니다.",
+      "alreadyReported": "이미 신고한 리뷰입니다.",
+      "rateLimited": "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.",
+      "generic": "문제가 발생했습니다. 다시 시도해 주세요."
+    }
+  },
+  "sellerMoney": {
+    "title": "정산",
+    "loadFailed": "정산 정보를 불러오지 못했습니다.",
+    "retry": "다시 시도",
+    "openAccount": "정산 계좌",
+    "openStatus": "입점 상태",
+    "balance": {
+      "available": "출금 가능 잔액",
+      "reservedKrw": "보류",
+      "pendingKrw": "정산 대기",
+      "paidOutKrw": "지급 완료"
+    },
+    "payouts": {
+      "title": "지급 내역",
+      "empty": "아직 지급 내역이 없습니다."
+    },
+    "payoutStatus": {
+      "PROPOSED": "지급 제안",
+      "APPROVED": "승인됨",
+      "SENT": "송금 완료",
+      "FAILED": "송금 실패",
+      "REJECTED": "반려됨"
+    },
+    "account": {
+      "title": "정산 계좌",
+      "current": "등록된 계좌",
+      "none": "등록된 정산 계좌가 없습니다.",
+      "holdEnds": "{date} 이후 지급됩니다 (24시간 보류).",
+      "bank": "은행 코드 (3자리)",
+      "number": "계좌번호",
+      "hint": "새 계좌를 저장하면 24시간 보류가 다시 시작됩니다. 저장 후에는 전체 계좌번호가 다시 표시되지 않습니다.",
+      "save": "계좌 저장",
+      "error": {
+        "bankCodeInvalid": "은행 코드 3자리를 입력하세요.",
+        "accountInvalid": "숫자 6~20자리를 입력하세요.",
+        "saveFailed": "계좌를 저장하지 못했습니다. 다시 시도하세요."
+      }
+    },
+    "status": {
+      "title": "입점 상태",
+      "application": "입점 신청",
+      "applicationStatus": {
+        "REQUESTED": "신청 접수",
+        "VERIFYING": "심사 중",
+        "APPROVED": "승인됨",
+        "REJECTED": "반려됨"
+      },
+      "none": "입점 신청 내역이 없습니다.",
+      "submitted": "{date} 신청",
+      "businessNo": "사업자등록번호",
+      "salesRegNo": "통신판매업 신고번호",
+      "notIssued": "아직 발급되지 않음",
+      "kyc": "KYC 등급",
+      "tier": "판매자 등급"
+    },
+    "kyc": {
+      "NONE": "미인증",
+      "L1": "L1 인증 완료",
+      "PENDING_L2": "L2 심사 중",
+      "L2_APPROVED": "L2 승인",
+      "L2_REJECTED": "L2 반려"
+    }
+  },
+  "sellerOps": {
+    "returns": {
+      "title": "반품 요청",
+      "empty": "아직 반품 요청이 없습니다",
+      "kind": {
+        "RETURN": "반품",
+        "EXCHANGE": "교환"
+      },
+      "reason": {
+        "SIZE_MISMATCH": "사이즈 불일치",
+        "DEFECTIVE": "불량",
+        "WRONG_ITEM": "잘못된 상품",
+        "NOT_AS_DESCRIBED": "상품 설명과 다름",
+        "CHANGED_MIND": "단순 변심"
+      },
+      "status": {
+        "REQUESTED": "요청됨",
+        "REJECTED": "거절됨",
+        "APPROVED": "승인됨",
+        "PICKUP_SCHEDULED": "수거 예정",
+        "RECEIVED": "수령 완료",
+        "COMPLETED": "완료",
+        "INSPECTION_FAILED": "검수 불합격"
+      },
+      "refund": "환불 {amount}원",
+      "approve": "승인",
+      "reject": "거절",
+      "rejectReason": "거절 사유",
+      "inspectionNote": "검수 메모 (선택)",
+      "inspectPassed": "검수 합격",
+      "inspectFailed": "검수 불합격"
+    },
+    "reviews": {
+      "title": "리뷰",
+      "empty": "공개된 리뷰가 아직 없습니다",
+      "rating": "{rating} / 5",
+      "replyLabel": "판매자 답글",
+      "reply": "답글 달기",
+      "editReply": "답글 수정"
+    },
+    "errors": {
+      "reasonRequired": "거절 사유를 입력하세요",
+      "reasonTooLong": "거절 사유는 500자 이하여야 합니다",
+      "noteTooLong": "메모는 500자 이하여야 합니다",
+      "replyRequired": "답글을 입력하세요",
+      "replyTooLong": "답글은 1000자 이하여야 합니다",
+      "actionFailed": "저장하지 못했습니다. 다시 시도하세요."
+    }
   }
 }

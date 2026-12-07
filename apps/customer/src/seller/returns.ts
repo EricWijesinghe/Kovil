@@ -1,0 +1,24 @@
+import type { ReturnStatus, ReturnView } from "../api/sellerOps";
+
+export const REASON_MAX = 500;
+export const NOTE_MAX = 500;
+
+/** Approve and reject are only valid while the return awaits a decision (openapi 409 otherwise). */
+export const canDecide = (r: Pick<ReturnView, "status">): boolean => r.status === "REQUESTED";
+/** Inspection runs once the seller has received the goods back. */
+export const canInspect = (r: Pick<ReturnView, "status">): boolean => r.status === "RECEIVED";
+
+/** Returns an i18n key when the reject reason is unusable; null when valid. */
+export function validateRejectReason(reason: string): string | null {
+  const v = reason.trim();
+  if (v.length === 0) return "sellerOps.errors.reasonRequired";
+  if (v.length > REASON_MAX) return "sellerOps.errors.reasonTooLong";
+  return null;
+}
+
+/** Inspection note is optional; only the length cap applies. */
+export function validateInspectionNote(note: string): string | null {
+  return note.trim().length > NOTE_MAX ? "sellerOps.errors.noteTooLong" : null;
+}
+
+export const statusKey = (s: ReturnStatus): string => `sellerOps.returns.status.${s}`;

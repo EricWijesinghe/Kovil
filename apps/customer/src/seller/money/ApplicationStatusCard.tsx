@@ -1,0 +1,51 @@
+import { Badge, GlassCard, Txt, color, space } from "@kovil/ui";
+import { StyleSheet, View } from "react-native";
+import type { SellerApplication, SellerProfile } from "../../api/sellerMoney";
+import { useT } from "../../i18n";
+import { isoDate, kycKey } from "./logic";
+
+/** Onboarding status: application state, masked registration identifiers, KYC level and tier. */
+export function ApplicationStatusCard({ application, profile }: {
+  application: SellerApplication | null; profile: SellerProfile | null;
+}) {
+  const { t } = useT();
+  return (
+    <View style={styles.stack}>
+      <GlassCard strong>
+        <Txt variant="bodyLg" style={styles.heading}>{t("sellerMoney.status.application")}</Txt>
+        {application ? (
+          <>
+            <Badge label={t(`sellerMoney.status.applicationStatus.${application.status}`)} />
+            <Txt variant="caption" dim>{t("sellerMoney.status.submitted", { date: isoDate(application.submittedAt) })}</Txt>
+            {application.reviewNote ? <Txt variant="caption" dim>{application.reviewNote}</Txt> : null}
+          </>
+        ) : (
+          <Txt dim>{t("sellerMoney.status.none")}</Txt>
+        )}
+      </GlassCard>
+      {profile ? (
+        <GlassCard>
+          <Row label={t("sellerMoney.status.businessNo")} value={profile.businessNoMasked} />
+          <Row label={t("sellerMoney.status.salesRegNo")} value={profile.salesRegNoMasked ?? t("sellerMoney.status.notIssued")} />
+          <Row label={t("sellerMoney.status.kyc")} value={t(kycKey(profile.kycStatus))} />
+          <Row label={t("sellerMoney.status.tier")} value={profile.tier} />
+        </GlassCard>
+      ) : null}
+    </View>
+  );
+}
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={styles.row} accessibilityLabel={`${label} ${value}`}>
+      <Txt variant="caption" dim>{label}</Txt>
+      <Txt>{value}</Txt>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  stack: { gap: space.lg },
+  heading: { fontWeight: "700", marginBottom: space.sm },
+  row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: space.xs, gap: space.md, borderBottomColor: color.textFaint, borderBottomWidth: StyleSheet.hairlineWidth },
+});

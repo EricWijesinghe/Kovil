@@ -9,9 +9,12 @@ import { Button } from "./primitives";
 const NAV = [
   { key: "dashboard", to: "/", label: "o.dashboard" },
   { key: "review", to: "/review", label: "o.reviewQueue" },
+  { key: "reviewReports", to: "/review-reports", label: "ops.reports.title" },
   { key: "sellers", to: "/sellers", label: "o.sellers" },
+  { key: "sellerApplications", to: "/seller-applications", label: "ops.apps.title" },
   { key: "orders", to: "/orders", label: "o.orders" },
-  { key: "campaigns", to: "/campaigns", label: "o.marketing" },
+  { key: "ads", to: "/ads/campaigns", label: "gr.nav.ads" },
+  { key: "cms", to: "/cms/pages", label: "gr.nav.cms" },
   { key: "payouts", to: "/payouts", label: "pay.title" },
   { key: "users", to: "/users", label: "o.users" },
   { key: "audit", to: "/audit", label: "o.audit" },

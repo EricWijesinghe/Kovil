@@ -1,0 +1,43 @@
+/** Mirrors packages/api/openapi.yaml ReviewView / ReviewRequest / ReviewSummary / ReportRequest. */
+export type FitSize = "SMALL" | "TRUE_TO_SIZE" | "LARGE";
+export type ReportReason = "SPAM" | "ABUSE" | "FAKE" | "PERSONAL_INFO" | "OTHER";
+
+export interface ReviewView {
+  id: string;
+  productId: string;
+  rating: number;
+  fit: FitSize | null;
+  heightCm: number | null;
+  weightKg: number | null;
+  title: string | null;
+  body: string;
+  mediaKeys: string[];
+  status: "PUBLISHED" | "HIDDEN";
+  helpfulCount: number;
+  sellerReply: string | null;
+  sellerReplyAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ReviewRequest {
+  rating: number;
+  fit?: FitSize | undefined;
+  heightCm?: number | undefined;
+  weightKg?: number | undefined;
+  bodyOptIn?: boolean | undefined;
+  title?: string | undefined;
+  body?: string | undefined;
+  mediaKeys?: string[] | undefined;
+}
+
+export interface ReviewSummary {
+  averageRating: number | null;
+  count: number;
+  fit: { small: number; trueToSize: number; large: number };
+}
+
+export interface ReportRequest {
+  reason: ReportReason;
+  detail?: string | undefined;
+}

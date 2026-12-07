@@ -180,3 +180,39 @@ Scope: review and fixes only. Nothing committed or pushed. P1-owned paths not to
 - F11-02/F11-03 partial (OrderPlaced notify only; OTP sender not routed through notify).
 - F12-03 partial (public review routes shipped, events and photo presign not built).
 - `docs/ci-js-errors.md` absent; JS CI failed at install.
+
+## Apps wave 3 (8 UI slices merged)
+
+**Merged**
+- i18n: 8 `pending/*.{en,ko}.json` deep-merged into `en.json` and `ko.json`. Pure additions, 0 conflicts. CRLF kept. `pending/` removed. `check-i18n` ok, 7/7 tests.
+- Removed unused `seller.settlementSoon` (replaced by seller dashboard links).
+
+**Wired**
+- console `router.tsx`: `/review-reports`, `/seller-applications`, `/ads/campaigns[/$id]`, `/cms/pages[/$id]`. `/campaigns` retired.
+- console `ui/Shell.tsx` nav and `auth/policy.ts` `SCREEN_MIN_ROLE` (new keys STAFF; required for the `satisfies` typing).
+- Retired mock campaign code: `screens/Campaigns.tsx`, `screens/PreviewFrame.tsx` (only user), `api/admin.ts` campaign methods, `CampaignItem`/`CampaignDraft` types.
+- customer `orders/[id]`: `OrderTimeline` card, `ReturnEntryButton` when PAID.
+- customer `profile`: notification settings and returns links (inside signed-in branch).
+- customer `product/[id]`: `ReviewsSection`.
+- customer `(seller)/index`: money, status, returns, reviews links.
+- `docs/wiring/*` applied and removed.
+
+**Not wired (blocked)**
+- Review write button in `orders/[id]`: `OrderItem` has no `productId`.
+- `(seller)/_layout` redirects non-SELLER users, so applicants cannot reach `money/status`.
+- Optional Stack entries (`settings/notifications`, `review/[productId]`) skipped; expo-router auto-registers them.
+- Web CSP `img-src` allows only the media origin; CMS https images from other hosts are blocked. `frame-src` covers the ads origin only; srcdoc frames need a browser check.
+
+**CI (main, ci.yml)**
+- Run 47821612083 `js` failed at `@kovil/i18n:lint`: `no-undef` for `process`/`console` in `scripts/check-i18n.mjs`. Fixed: `packages/i18n/eslint.config.mjs` adds node globals for `**/*.mjs`.
+- Run 47822100930 (newest) `js` skipped (no JS change); not re-run.
+- Turbo stops at first failure (no `--continue`), so CI never reached typecheck/test for other packages. Unknown state.
+- `packages/ui/package.json`: peerDependencies `react >=19.0.0`, `react-native >=0.88.0`. No lockfile change.
+
+**Verified**
+- Bare-import scan over `apps/*` and `packages/*`: every import declared.
+- Literal `t("...")` keys in customer and console all exist in `en.json`.
+
+**Open**
+- Nothing run locally (no install): tsc, eslint and vitest for wave-3 code unverified.
+- Campaign edit, returns oversight, KYC detail and review eligibility endpoints absent from openapi.

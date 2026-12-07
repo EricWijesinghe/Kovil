@@ -5,7 +5,7 @@ export type Block =
   | { type: "paragraph"; text: string }
   | { type: "image"; src: string; alt: string };
 
-export type PostKind = "blog" | "news";
+export type PostKind = "blog" | "news" | "landing";
 
 export type Post = {
   kind: PostKind;

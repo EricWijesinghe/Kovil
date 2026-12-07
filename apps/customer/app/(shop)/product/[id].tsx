@@ -10,6 +10,7 @@ import { useCart } from "../../../src/cart/CartProvider";
 import { findVariant, firstInStock, sizesOf } from "../../../src/catalog/variants";
 import { SizeChart } from "../../../src/components/SizeChart";
 import { VariantPicker } from "../../../src/components/VariantPicker";
+import { ReviewsSection } from "../../../src/components/reviews/ReviewsSection";
 import { useT } from "../../../src/i18n";
 import { useLoadedProduct } from "../../../src/catalog/useLoadedProduct";
 
@@ -71,6 +72,7 @@ export default function ProductScreen() {
           </Txt>
         </GlassCard>
         <SizeChart rows={p.sizeChart} />
+        <ReviewsSection productId={p.id} />
         <Txt variant="caption" dim>{t("shop.fitLabel")}: {t(`shop.fit.${p.fit}`)}</Txt>
       </Screen>
       <View style={[styles.dock, { paddingBottom: Math.max(insets.bottom, space.md) }]} pointerEvents="box-none">

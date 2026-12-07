@@ -1,0 +1,63 @@
+import { Badge, Button, Txt, color } from "@kovil/ui";
+import { StyleSheet, View } from "react-native";
+import type { ShipmentView } from "../api/shipping";
+import { useT } from "../i18n";
+import { buildTimeline, type StepState, type TimelineStep } from "./timeline";
+import { useShipments } from "./useShipments";
+
+/** Tracking timeline for every waybill of one order. Renders nothing without a session token. */
+export function OrderTimeline({ token, orderId }: { token: string | undefined; orderId: string }) {
+  const { t } = useT();
+  const { state, reload } = useShipments(token, orderId);
+  if (!token) return null;
+  if (state.status === "loading") return <Txt variant="caption" dim>{t("notify.tracking.loading")}</Txt>;
+  if (state.status === "error") {
+    return (
+      <View style={styles.col}>
+        <Txt variant="caption" dim>{t("notify.tracking.error")}</Txt>
+        <Button label={t("c.retry")} kind="glass" onPress={reload} />
+      </View>
+    );
+  }
+  if (state.shipments.length === 0) return <Txt variant="caption" dim>{t("notify.tracking.notShipped")}</Txt>;
+  return (
+    <View style={styles.col}>
+      {state.shipments.map((s) => <ShipmentTrack key={s.id} shipment={s} />)}
+    </View>
+  );
+}
+
+function ShipmentTrack({ shipment }: { shipment: ShipmentView }) {
+  const { t } = useT();
+  const { steps, exception } = buildTimeline(shipment.status);
+  return (
+    <View style={styles.col}>
+      <Txt variant="caption" dim>{t("notify.tracking.waybill", { carrier: shipment.carrier, trackingNo: shipment.trackingNo })}</Txt>
+      {exception ? <Badge label={t("notify.tracking.exception")} tone={color.danger} /> : null}
+      {steps.map((step) => <StepRow key={step.status} step={step} />)}
+    </View>
+  );
+}
+
+function StepRow({ step }: { step: TimelineStep }) {
+  const { t } = useT();
+  const label = t(`notify.tracking.status.${step.status}`);
+  const stateLabel = t(`notify.tracking.state.${step.state}`);
+  return (
+    <View accessible accessibilityLabel={`${label}, ${stateLabel}`} style={styles.row}>
+      <View style={[styles.dot, dotStyle(step.state)]} />
+      <Txt variant="body" faint={step.state === "todo"}>{label}</Txt>
+    </View>
+  );
+}
+
+const dotStyle = (state: StepState) => (state === "todo" ? styles.dotTodo : state === "current" ? styles.dotCurrent : styles.dotDone);
+
+const styles = StyleSheet.create({
+  col: { gap: 6 },
+  row: { flexDirection: "row", alignItems: "center", gap: 10 },
+  dot: { width: 10, height: 10, borderRadius: 5 },
+  dotDone: { backgroundColor: color.saffron },
+  dotCurrent: { backgroundColor: color.saffron, borderWidth: 2, borderColor: color.text },
+  dotTodo: { backgroundColor: color.textFaint },
+});

@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { findCampaign } from "@/content/campaigns";
+import { serveCampaignLanding } from "@/lib/ads";
 import { localeOrNotFound } from "@/lib/route";
 import { t } from "@/lib/messages";
 import { pageMetadata } from "@/lib/metadata";
+import { CampaignBlock } from "@/components/CampaignBlock";
 import { CampaignFrame } from "@/components/CampaignFrame";
 
-export const dynamic = "force-static";
+// Served creatives differ per request; the static creative below is the fallback.
+export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -24,18 +27,21 @@ export default async function CampaignPage({ params }: Props) {
   const { locale: raw, slug } = await params;
   const locale = localeOrNotFound(raw);
   const campaign = findCampaign(slug);
-  // Fail closed: without the ads origin there is no sandbox host to load (ADR-035).
-  if (!campaign || !ADS_ORIGIN) notFound();
-  const src = `${ADS_ORIGIN}/creatives/${campaign.creativeId}/v${campaign.creativeVersion}`;
+  if (!campaign) notFound();
+  const served = await serveCampaignLanding(locale);
+  // Fail closed: with no served creative and no ads origin there is no sandbox host to load (ADR-035).
+  const staticSrc = ADS_ORIGIN ? `${ADS_ORIGIN}/creatives/${campaign.creativeId}/v${campaign.creativeVersion}` : null;
+  if (!served && !staticSrc) notFound();
+  const frameTitle = t(locale, "w.campaign.frameTitle", { title: campaign.title });
   return (
     <article>
       <h1>{campaign.title}</h1>
       <p className="k-glass k-panel">{t(locale, "w.campaign.sponsored")}</p>
-      <CampaignFrame
-        src={src}
-        title={t(locale, "w.campaign.frameTitle", { title: campaign.title })}
-        height={campaign.frameHeight}
-      />
+      {served?.kind === "HTML" && (
+        <CampaignFrame srcDoc={served.html} title={frameTitle} height={campaign.frameHeight} />
+      )}
+      {served?.kind === "BLOCK" && <CampaignBlock block={served} />}
+      {!served && staticSrc && <CampaignFrame src={staticSrc} title={frameTitle} height={campaign.frameHeight} />}
     </article>
   );
 }

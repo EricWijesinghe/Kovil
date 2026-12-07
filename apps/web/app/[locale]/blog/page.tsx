@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { postsFor } from "@/content/posts";
+import { loadPosts } from "@/lib/content";
 import { localeOrNotFound } from "@/lib/route";
 import { t } from "@/lib/messages";
 import { pageMetadata } from "@/lib/metadata";
+
+export const revalidate = 300;
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -14,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function BlogIndex({ params }: Props) {
   const locale = localeOrNotFound((await params).locale);
-  const posts = postsFor("blog", locale);
+  const posts = await loadPosts("blog", locale);
   return (
     <>
       <h1>{t(locale, "w.blog.title")}</h1>

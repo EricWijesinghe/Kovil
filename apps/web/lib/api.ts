@@ -45,13 +45,15 @@ export type Page<T> = { items: T[]; nextCursor: string | null };
 /** A product is sellable when any variant has stock. */
 export const inStock = (product: Pick<Product, "variants">): boolean => product.variants.some((v) => v.stock > 0);
 
-const apiBase = (): string => {
+export const apiBase = (): string => {
   const base = process.env.NEXT_PUBLIC_API_BASE_URL;
   if (!base) throw new Error("NEXT_PUBLIC_API_BASE_URL is not set");
   return base.replace(/\/$/, "");
 };
 
-async function getJson<T>(path: string): Promise<T | null> {
+export const isApiConfigured = (): boolean => Boolean(process.env.NEXT_PUBLIC_API_BASE_URL);
+
+export async function getJson<T>(path: string): Promise<T | null> {
   const res = await fetch(`${apiBase()}${path}`, { next: { revalidate: REVALIDATE_SECONDS } });
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`GET ${path} failed: HTTP ${res.status}`);

@@ -1,0 +1,52 @@
+import { createApiClient, type ApiClient } from "./client";
+import { env } from "./instance";
+import type { Page } from "./types";
+
+// Contract: packages/api/openapi.yaml (review-reports, moderation, seller-applications). No admin returns endpoint exists yet.
+export type ReportReason = "SPAM" | "ABUSE" | "FAKE" | "PERSONAL_INFO" | "OTHER";
+export type ReportStatus = "OPEN" | "UPHELD" | "DISMISSED";
+export type ReviewVisibility = "PUBLISHED" | "HIDDEN";
+export type ApplicationStatus = "REQUESTED" | "VERIFYING" | "APPROVED" | "REJECTED";
+
+export interface ReportedReview {
+  id: string;
+  productId: string;
+  rating: number;
+  title: string | null;
+  body: string;
+  status: ReviewVisibility;
+}
+
+export interface ReportView {
+  id: string;
+  review: ReportedReview;
+  reason: ReportReason;
+  detail: string | null;
+  status: ReportStatus;
+  createdAt: string;
+}
+
+export interface SellerApplication {
+  id: string;
+  status: ApplicationStatus;
+  reviewNote: string | null;
+  submittedAt: string;
+  updatedAt: string;
+}
+
+export const createOpsApi = (client: ApiClient) => ({
+  reports: (cursor?: string) => client.get<Page<ReportView>>("/v1/admin/review-reports", { cursor }),
+  /** Hiding requires a reason (server returns 400 without one). */
+  moderateReview: (reviewId: string, status: ReviewVisibility, reason?: string) =>
+    client.send<ReportedReview>("PUT", `/v1/admin/reviews/${reviewId}/moderation`, { status, reason }),
+  /** UPHOLD hides the reported review; DISMISS keeps it. */
+  resolveReport: (reportId: string, action: "UPHOLD" | "DISMISS") =>
+    client.send<void>("POST", `/v1/admin/review-reports/${reportId}/resolve`, { action }),
+
+  sellerApplications: (cursor?: string) => client.get<Page<SellerApplication>>("/v1/admin/seller-applications", { cursor }),
+  approveApplication: (id: string) => client.send<SellerApplication>("POST", `/v1/admin/seller-applications/${id}/approve`),
+  rejectApplication: (id: string, reason: string) =>
+    client.send<SellerApplication>("POST", `/v1/admin/seller-applications/${id}/reject`, { reason }),
+});
+
+export const opsApi = createOpsApi(createApiClient(env, navigator.language));

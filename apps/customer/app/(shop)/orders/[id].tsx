@@ -5,6 +5,8 @@ import { cancelMyOrder, getMyOrder } from "../../../src/api/commerce";
 import type { Order } from "../../../src/api/commerceTypes";
 import { useT } from "../../../src/i18n";
 import { useSession } from "../../../src/session/SessionProvider";
+import { OrderTimeline } from "../../../src/shipping/OrderTimeline";
+import { ReturnEntryButton } from "../../../src/returns/ReturnEntryButton";
 import { canCancel, shipmentLabel } from "../../../src/orders/status";
 
 type State = { status: "loading" } | { status: "error" } | { status: "ready"; order: Order };
@@ -60,6 +62,11 @@ export default function OrderDetailScreen() {
       {canCancel(order) ? (
         <Button label={t("order.cancel")} kind="danger" busy={busy} onPress={() => void cancel(order)} />
       ) : null}
+      {order.status === "PAID" ? <ReturnEntryButton orderId={order.id} /> : null}
+      <GlassCard>
+        <Txt variant="bodyLg">{t("notify.tracking.title")}</Txt>
+        <OrderTimeline token={token} orderId={order.id} />
+      </GlassCard>
     </Screen>
   );
 }
