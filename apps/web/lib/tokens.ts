@@ -24,7 +24,7 @@ function leaves(node: TokenNode, path: string[], out: Map<string, Leaf>): Map<st
 function resolve(value: string | number, byPath: Map<string, Leaf>, depth = 0): string | number {
   const ref = typeof value === "string" ? ALIAS.exec(value) : null;
   if (!ref) return value;
-  const target = byPath.get(ref[1]);
+  const target = byPath.get(ref[1] ?? "");
   if (!target || depth >= MAX_ALIAS_DEPTH) throw new Error(`unresolvable token reference ${value}`);
   return resolve(target.value, byPath, depth + 1);
 }
