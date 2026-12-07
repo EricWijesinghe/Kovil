@@ -55,6 +55,8 @@ export const SCREEN_MIN_ROLE = {
   flags: "DEVELOPER",
   deals: "ADMIN",
   support: "STAFF",
+  fraud: "STAFF",
+  opsBrief: "ADMIN",
 } as const satisfies Record<string, Role>;
 
 export type ScreenKey = keyof typeof SCREEN_MIN_ROLE;

@@ -27,6 +27,8 @@ import { FunnelScreen } from "./screens/analytics/FunnelScreen";
 import { ReconBreaksScreen } from "./screens/ReconBreaks";
 import { FlagsScreen } from "./screens/Flags";
 import { CouponAdminScreen } from "./promo/CouponAdminScreen";
+import { FraudReviewScreen } from "./screens/FraudReview";
+import { OpsBriefScreen } from "./screens/OpsBrief";
 
 function Root() {
   const me = useSession();
@@ -61,6 +63,8 @@ const routeTree = rootRoute.addChildren([
   route("/flags", FlagsScreen),
   route("/deals", DealManagerScreen),
   route("/support", SupportQueueScreen),
+  route("/fraud", FraudReviewScreen),
+  route("/ops/brief", OpsBriefScreen),
   route("/settings", SettingsScreen),
 ]);
 

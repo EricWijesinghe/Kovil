@@ -25,6 +25,8 @@ const NAV = [
   { key: "flags", to: "/flags", label: "flags.nav" },
   { key: "deals", to: "/deals", label: "dealAdmin.title" },
   { key: "support", to: "/support", label: "support.queue.title" },
+  { key: "fraud", to: "/fraud", label: "fraud.title" },
+  { key: "opsBrief", to: "/ops/brief", label: "ops.brief" },
   { key: "settings", to: "/settings", label: "o.settings" },
 ] as const satisfies readonly { key: ScreenKey; to: string; label: string }[];
 
@@ -53,7 +55,7 @@ export function Shell({ me }: { me: Me }) {
           ))}
         </nav>
         <div className="mt-auto flex items-center justify-between gap-2 pt-3 text-sm text-white/[0.74]">
-          <span>{me.displayName} · {me.role}</span>
+          <span>{me.displayName} · {me.role}{__DEMO__ ? " · demo data" : ""}</span>
           <Button variant="ghost" onClick={() => void signOut()}>{t("cn.signOut")}</Button>
         </div>
       </aside>

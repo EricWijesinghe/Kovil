@@ -1,0 +1,79 @@
+import { isConsoleRole, type Role } from "../auth/policy";
+import * as F from "./fixtures";
+
+// Demo transport: answers console API calls from fixtures. Only compiled into VITE_DEMO builds (see transport.ts).
+const SESSION_KEY = "kovil-demo-role";
+
+/** `?demo=ADMIN` starts a demo session; it persists in sessionStorage across in-app navigation. */
+export function demoRole(): Role | null {
+  const fromUrl = new URLSearchParams(window.location.search).get("demo");
+  if (fromUrl !== null && isConsoleRole(fromUrl as Role)) sessionStorage.setItem(SESSION_KEY, fromUrl);
+  const stored = sessionStorage.getItem(SESSION_KEY);
+  return stored !== null && isConsoleRole(stored as Role) ? (stored as Role) : null;
+}
+
+type Result = { status: number; body?: unknown };
+/** `captured` is the first path group of the matching route (an id), or "". */
+type Handler = (role: Role, captured: string) => Result;
+
+const ok = (body: unknown): Result => ({ status: 200, body });
+const none: Result = { status: 204 };
+const denied: Result = { status: 401, body: { code: "UNAUTHENTICATED" } };
+
+/** Unknown GETs get an empty page so no demo screen crashes on a route not yet modelled. */
+const fallback: Handler = () => ok({ items: [], nextCursor: null });
+
+const reviewDetail = (id: string): Result => ok(id === F.REVIEW_DETAIL.id ? F.REVIEW_DETAIL : { ...F.REVIEW_DETAIL, id });
+
+const adminRoutes: Array<[RegExp, Handler]> = [
+  [/^\/v1\/admin\/me$/, (role) => ok(F.DEMO_ME[role as "STAFF" | "ADMIN" | "DEVELOPER"])],
+  [/^\/v1\/me\/permissions$/, (role) => ok({ roles: [role], permissions: F.GRANTED_PERMISSIONS[role as "STAFF"] })],
+  [/^\/v1\/admin\/kpis$/, () => ok(F.KPIS)],
+  [/^\/v1\/admin\/products\/review$/, () => ok(F.REVIEW_PAGE)],
+  [/^\/v1\/admin\/products\/([^/]+)$/, (_role, id) => reviewDetail(decodeURIComponent(id))],
+  [/^\/v1\/admin\/sellers$/, () => ok(F.DEMO_SELLERS_PAGE)],
+  [/^\/v1\/admin\/sellers\/[^/]+\/kyc$/, () => ok(F.SELLER_KYC)],
+  [/^\/v1\/admin\/orders$/, () => ok(F.DEMO_ORDERS_PAGE)],
+  [/^\/v1\/admin\/users$/, () => ok(F.DEMO_USERS_PAGE)],
+  [/^\/v1\/admin\/audit-logs$/, () => ok(F.DEMO_AUDIT_PAGE)],
+  [/^\/v1\/admin\/settings$/, () => ok(F.SETTINGS)],
+  [/^\/v1\/admin\/payouts$/, () => ok(F.PAYOUTS)],
+  [/^\/v1\/admin\/settlement\/reconciliation$/, () => ok(F.RECON)],
+  [/^\/v1\/admin\/settlement\/recon-breaks$/, () => ok(F.RECON_BREAKS)],
+  [/^\/v1\/admin\/returns$/, () => ok(F.RETURNS)],
+  [/^\/v1\/admin\/analytics\/funnel$/, () => ok(F.FUNNEL)],
+  [/^\/v1\/admin\/ads\/campaigns$/, () => ok(F.DEMO_CAMPAIGNS_PAGE)],
+  [/^\/v1\/admin\/ads\/campaigns\/[^/]+\/creatives$/, () => ok(F.CREATIVES)],
+  [/^\/v1\/admin\/ads\/campaigns\/[^/]+\/ab-results$/, () => ok(F.VARIANTS)],
+  [/^\/v1\/admin\/content\/pages$/, () => ok(F.PAGES)],
+  [/^\/v1\/admin\/content\/pages\/([^/]+)$/, (_role, id) => ok(F.PAGES.find((p) => p.id === id) ?? F.PAGES[0])],
+  [/^\/v1\/admin\/feature-flags$/, () => ok(F.FLAGS)],
+  [/^\/v1\/admin\/coupons$/, () => ok(F.COUPONS)],
+  [/^\/v1\/admin\/review-reports$/, () => ok(F.DEMO_REPORTS_PAGE)],
+  [/^\/v1\/admin\/seller-applications$/, () => ok(F.DEMO_APPLICATIONS_PAGE)],
+  [/^\/v1\/admin\/auth\/logout$/, () => none],
+];
+
+function dispatch(path: string, role: Role): Result {
+  for (const [re, handler] of adminRoutes) {
+    const match = re.exec(path);
+    if (match) return handler(role, match[1] ?? "");
+  }
+  return fallback(role, "");
+}
+
+const json = (result: Result): Response =>
+  result.status === 204
+    ? new Response(null, { status: 204 })
+    : new Response(JSON.stringify(result.body ?? {}), { status: result.status, headers: { "Content-Type": "application/json" } });
+
+/** Returns a fetch-compatible function. Unauthenticated (no demo role) requests get 401 so the login page renders. */
+export function createDemoFetch(): typeof fetch {
+  return async (input) => {
+    const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url, window.location.origin);
+    if (url.pathname === "/v1/admin/auth/logout") sessionStorage.removeItem(SESSION_KEY);
+    const role = demoRole();
+    if (role === null) return json(denied);
+    return json(dispatch(url.pathname, role));
+  };
+}

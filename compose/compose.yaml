@@ -12,7 +12,7 @@ x-restart: &restart
 services:
   postgres:
     <<: *restart
-    image: postgres:17-alpine
+    image: pgvector/pgvector:pg17  # pgvector for semantic search (V58)
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-kovil}
       POSTGRES_USER: ${POSTGRES_USER:-kovil}

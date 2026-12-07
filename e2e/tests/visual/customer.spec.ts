@@ -1,0 +1,77 @@
+import { mkdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { expect, test, type Browser, type Page } from "@playwright/test";
+
+// Customer app visual QA. Runs against the demo export (EXPO_PUBLIC_DEMO=1, mock data, no API).
+// Opt-in via VISUAL_QA=1 (playwright.config.ts). Uploaded with the other screenshots by e2e.yml.
+
+const OUT_DIR = fileURLToPath(new URL("../../screenshots/", import.meta.url));
+const BASE = process.env.CUSTOMER_BASE_URL ?? "http://127.0.0.1:8081";
+
+const VIEWPORTS = {
+  mobile: { width: 390, height: 844 },
+  desktop: { width: 1440, height: 900 },
+} as const;
+
+const LOCALES = [
+  { code: "ko", browser: "ko-KR", rtl: false },
+  { code: "en", browser: "en-US", rtl: false },
+  { code: "ar", browser: "ar", rtl: true },
+] as const;
+
+/** Route paths use the expo-router URL form (route groups are not part of the URL). */
+const SCREENS = [
+  { slug: "home", path: "/" },
+  { slug: "browse", path: "/browse" },
+  { slug: "search", path: "/search" },
+  { slug: "product", path: "/product/p-linen-shirt" },
+  { slug: "product-sizechart", path: "/product/p-linen-shirt", action: "sizeChart" },
+  { slug: "cart", path: "/cart" },
+  { slug: "checkout", path: "/checkout" },
+  { slug: "orders", path: "/orders" },
+  { slug: "order-detail", path: "/orders/o-2612001" },
+  { slug: "seller", path: "/products" },
+] as const;
+
+mkdirSync(OUT_DIR, { recursive: true });
+
+async function openContext(browser: Browser, viewport: keyof typeof VIEWPORTS, locale: (typeof LOCALES)[number]) {
+  const context = await browser.newContext({
+    viewport: VIEWPORTS[viewport],
+    locale: locale.browser,
+    reducedMotion: "reduce",
+    colorScheme: "dark",
+  });
+  return { context, page: await context.newPage() };
+}
+
+/** Tolerant interaction: opens the size chart sheet when the detail screen offers one. */
+async function openSizeChart(page: Page): Promise<void> {
+  const trigger = page.getByRole("button", { name: /size chart|사이즈|المقاس/i }).first();
+  if (await trigger.count()) await trigger.click();
+  await page.waitForTimeout(600);
+}
+
+for (const viewport of Object.keys(VIEWPORTS) as (keyof typeof VIEWPORTS)[]) {
+  for (const locale of LOCALES) {
+    for (const screen of SCREENS) {
+      test(`customer ${locale.code} ${viewport} ${screen.slug}`, async ({ browser }) => {
+        const { context, page } = await openContext(browser, viewport, locale);
+        try {
+          const response = await page.goto(`${BASE}${screen.path}`);
+          expect(response?.status(), "demo export must not 5xx").toBeLessThan(500);
+          await expect(page.locator("html")).toHaveAttribute("dir", locale.rtl ? "rtl" : "ltr");
+          await page.waitForLoadState("networkidle");
+          if (screen.slug === "product" || screen.slug === "product-sizechart") {
+            await page.getByRole("button", { name: "M", exact: true }).first().click().catch(() => undefined);
+          }
+          if ("action" in screen && screen.action === "sizeChart") await openSizeChart(page);
+          await page.waitForTimeout(400);
+          await page.screenshot({ path: `${OUT_DIR}customer-${locale.code}-${viewport}-${screen.slug}.png`, fullPage: true });
+        } finally {
+          await context.close();
+        }
+      });
+    }
+  }
+}

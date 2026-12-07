@@ -39,10 +39,7 @@ jobs:
         run: pnpm install --frozen-lockfile
       - if: steps.lock.outputs.present == 'true'
         run: pnpm --filter @kovil/console --filter @kovil/web build
-        env:
-          KOVIL_WELL_KNOWN_SKIP: "1"
-          VITE_API_BASE_URL: http://127.0.0.1:8080
-          VITE_ADS_ORIGIN: http://127.0.0.1:4174
+        env: { KOVIL_WELL_KNOWN_SKIP: "1" }
       - if: steps.lock.outputs.present == 'true'
         run: pnpm --filter @kovil/e2e install-browsers
       - if: steps.lock.outputs.present == 'true'
@@ -87,6 +84,11 @@ jobs:
         if: steps.lock.outputs.present == 'true'
         continue-on-error: true
         run: pnpm install --frozen-lockfile
+      - id: ui-build
+        if: steps.deps.outcome == 'success'
+        continue-on-error: true
+        name: Build shared UI tokens
+        run: pnpm --filter @kovil/ui build
       - id: build-console
         if: steps.deps.outcome == 'success'
         continue-on-error: true
@@ -95,10 +97,12 @@ jobs:
       - id: build-web
         if: steps.deps.outcome == 'success'
         continue-on-error: true
-        env: { NEXT_PUBLIC_API_BASE_URL: "${{ env.API_BASE }}" }
+        # No API base: prerender must not fetch a mock that is not running. Pages render empty states.
+        # Well-known files need Apple/Android ids; the visual build only needs to compile.
+        env: { KOVIL_WELL_KNOWN_SKIP: "1" }
         run: pnpm --filter @kovil/web build
       - id: browsers
-        if: steps.build-console.outcome == 'success' && steps.build-web.outcome == 'success'
+        if: steps.deps.outcome == 'success'
         continue-on-error: true
         run: pnpm --filter @kovil/e2e install-browsers
       - id: serve
@@ -120,12 +124,30 @@ jobs:
           API_MOCK_ORIGIN: ${{ env.API_BASE }}
           CONSOLE_BASE_URL: http://127.0.0.1:4173
           WEB_BASE_URL: http://127.0.0.1:3000
-        run: pnpm --filter @kovil/e2e exec playwright test --project=visual
-      - id: customer
+        run: pnpm --filter @kovil/e2e exec playwright test --project=visual ui-screenshots
+      # Customer demo: fabricated catalog and session (EXPO_PUBLIC_DEMO=1 is refused by app.config.ts in release builds).
+      - id: customer-build
         if: steps.deps.outcome == 'success'
         continue-on-error: true
-        name: Customer web export (build check only)
-        run: pnpm --filter @kovil/customer exec expo export --platform web
+        name: Customer demo web export (mock data, no API)
+        env: { EXPO_PUBLIC_DEMO: "1" }
+        run: pnpm --filter @kovil/customer exec expo export --platform web --output-dir dist --clear
+      - id: customer-serve
+        if: steps.customer-build.outcome == 'success' && steps.browsers.outcome == 'success'
+        continue-on-error: true
+        name: Serve customer demo
+        run: |
+          pnpm --filter @kovil/customer exec node scripts/serve-demo.mjs 8081 > "$RUNNER_TEMP/customer-demo.log" 2>&1 &
+          curl --retry 30 --retry-delay 2 --retry-connrefused -fsS http://127.0.0.1:8081/ -o /dev/null
+      - id: customer-shots
+        if: steps.customer-serve.outcome == 'success'
+        continue-on-error: true
+        name: Capture customer screenshots
+        env:
+          CI: "true"
+          VISUAL_QA: "1"
+          CUSTOMER_BASE_URL: http://127.0.0.1:8081
+        run: pnpm --filter @kovil/e2e exec playwright test --project=visual customer
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

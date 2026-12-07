@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { DEMO } from "../api/config";
 import type { Me, Role, Session } from "../api/types";
+import { DEMO_SESSION } from "../mock/demo";
 
 interface SessionApi {
   me: Me | null;
@@ -13,7 +15,7 @@ const SessionCtx = createContext<SessionApi | null>(null);
 
 /** Holds the signed-in user in memory. Secure token storage is a follow-up (expo-secure-store). */
 export function SessionProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session | null>(null);
+  const [session, setSession] = useState<Session | null>(() => (DEMO ? DEMO_SESSION : null));
   const start = useCallback((s: Session) => setSession(s), []);
   const end = useCallback(() => setSession(null), []);
   const value = useMemo<SessionApi>(() => ({

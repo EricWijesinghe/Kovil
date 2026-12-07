@@ -378,3 +378,23 @@ Scope: review and fixes only. Nothing committed or pushed. P1-owned paths not to
 - Docker ITs unverified: V46-V53 Flyway, TimeDealReservationIT, FitRepositoryTest, RecentRepositoryIT, InboxServiceIntegrationTest, PurchaseConfirmationRepositoryIntegrationTest.
 - Fit similar-buyer counts read plaintext `review.height_cm`/`weight_kg`. Counts can be probed with narrow ranges; add a minimum sample threshold.
 - Merged `origin/main` (CI fixes) into wave/w9 without conflicts.
+
+## Wave 10 (AI platform slices: categorize, search-rerank, support-assistant, seller-assistant, fraud-ops)
+
+**Merged this wave**
+- F17-03 categorization: `CategoryRules`/`CategoryKeywords`, `PiiRedactor`, `ProductCategorizer`, V57, `PUT /v1/admin/products/{id}/category`, `ReviewDetail.categorySuggestion`, console `CategorySuggestion` panel.
+- search-rerank: `QueryEmbedder` port (noop default), `SemanticRerank`, `QueryEmbeddingCache`, V58, `GET /v1/products` hybrid ranking behind `search.semantic`, offline eval script `backend/scripts/search-eval/`.
+- support-assistant: `com.kovil.supportassist` (consent + messages), V59. Tool data scoped to caller `buyer_id`.
+- seller-assistant F17-06: `POST /v1/seller/assist/listing-drafts` behind `ai.seller_assist` (off), V60, customer `ListingAssistPanel` mounted in product wizard basics step (category mapping not wired).
+- fraud-ops: `com.kovil.fraud` assess/review/decision/ops brief, V61, console `/fraud` and `/ops/brief`.
+- OpenAPI fragments folded into `packages/api/openapi.yaml` (`categorySuggestion` on ReviewDetail). i18n folded into `en`/`ko`; `check-i18n` passes.
+- `system.api` exposed as `@NamedInterface("api")` (ModulithTest green).
+- Security fix: seller-assist resident-number pattern now covers foreign-resident 5-8 prefixes.
+
+**Not done / open**
+- ai-core: `com.kovil.ai` module (AiGateway, Bedrock Titan embeddings + Converse, one PiiRedactor, `ai_usage` V56 monthly cap). Off by default (`kovil.ai.enabled`); slices fall back to rules/templates when disabled or over budget.
+- Four PII redactors (catalog, query, fraud, seller) have divergent patterns. Consolidate into the ai module redactor.
+- Docker ITs not run (29 Testcontainers failures, all `PostgresIntegrationTest` init). Includes FraudFlowIT, SupportAssistSqlIT, ProductCategorySuggestionIT, V57-V61 migrations unverified.
+- Jacoco gate: `com.kovil.shared.events` 0.74 vs 0.80.
+- Console and customer TS unverified (no `npm install`). Redocly lint not run.
+- Seller category codes not mapped to catalog ids.

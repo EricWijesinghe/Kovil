@@ -1,4 +1,5 @@
-import { API_BASE_URL } from "./config";
+import { demoResponse } from "../mock/demo";
+import { API_BASE_URL, DEMO } from "./config";
 
 /** RFC 9457 problem: the UI maps `code` to a localized message, never shows raw internals. */
 export class ApiError extends Error {
@@ -17,6 +18,7 @@ export interface RequestOptions {
 }
 
 export async function apiRequest<T>(path: string, opts: RequestOptions = {}): Promise<T> {
+  if (DEMO) return demoResponse(path, opts.method ?? "GET") as T;
   if (!API_BASE_URL) throw new Error("EXPO_PUBLIC_API_URL is not set");
   const headers: Record<string, string> = { Accept: "application/json" };
   if (opts.body !== undefined) headers["Content-Type"] = "application/json";

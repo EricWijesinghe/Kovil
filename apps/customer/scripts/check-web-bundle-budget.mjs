@@ -1,0 +1,29 @@
+// Run after `expo export --platform web --output-dir dist` (static output).
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+import { budgetProblems, initialScripts, sumSizes } from "./web-bundle-budget.mjs";
+
+// Budget for the JS the home route loads eagerly (dist/index.html scripts). Measured 2026-12-08:
+// __common ~1.4MB + entry ~1.1MB + metro runtime (sizes as Expo prints them, rounded to 0.1MB), rounded up,
+// plus 10%. The seller UI ships in the shared chunk by design (ADR-012 rev): raise the budget only with
+// a perf reason, and move seller code behind a split (tracked in the perf issue) to lower it.
+const BUDGET_BYTES = 3_000_000;
+
+const app = join(dirname(fileURLToPath(import.meta.url)), "..");
+const dist = join(app, "dist");
+const indexHtml = join(dist, "index.html");
+if (!existsSync(indexHtml)) {
+  console.error("dist/index.html missing; run build first");
+  process.exit(1);
+}
+const entries = initialScripts(readFileSync(indexHtml, "utf8")).map((src) => ({
+  src,
+  bytes: statSync(join(dist, src.replace(/^\//, ""))).size,
+}));
+const { total, files } = sumSizes(entries);
+for (const f of files) console.log(`${String(f.bytes).padStart(10)}  ${f.src}`);
+console.log(`${String(total).padStart(10)}  total (budget ${BUDGET_BYTES})`);
+const problems = budgetProblems(total, BUDGET_BYTES);
+for (const p of problems) console.error(p);
+if (problems.length > 0) process.exit(1);

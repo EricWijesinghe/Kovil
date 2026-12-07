@@ -1,9 +1,11 @@
 package com.kovil.catalog.api;
 
 import com.kovil.catalog.api.CatalogDtos.ApproveRequest;
+import com.kovil.catalog.api.CatalogDtos.CategoryOverrideRequest;
 import com.kovil.catalog.api.CatalogDtos.RejectRequest;
 import com.kovil.catalog.api.CatalogDtos.ReviewDetail;
 import com.kovil.catalog.api.CatalogDtos.ReviewItem;
+import com.kovil.catalog.internal.ProductCategoryReviewService;
 import com.kovil.catalog.internal.ProductReviewService;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.web.CursorPage;
@@ -14,6 +16,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -27,9 +30,12 @@ public class AdminProductController {
   private static final String REVIEW = "hasAuthority('" + CatalogPermissions.PRODUCT_REVIEW + "')";
 
   private final ProductReviewService service;
+  private final ProductCategoryReviewService categoryService;
 
-  public AdminProductController(ProductReviewService service) {
+  public AdminProductController(
+      ProductReviewService service, ProductCategoryReviewService categoryService) {
     this.service = service;
+    this.categoryService = categoryService;
   }
 
   @GetMapping("/review")
@@ -53,6 +59,16 @@ public class AdminProductController {
       @RequestBody(required = false) ApproveRequest body,
       Authentication authentication) {
     return service.approve(id, Actor.from(authentication).userId(), body);
+  }
+
+  @PutMapping("/{id}/category")
+  @PreAuthorize(REVIEW)
+  public ReviewDetail overrideCategory(
+      @PathVariable UUID id,
+      @RequestBody(required = false) CategoryOverrideRequest body,
+      Authentication authentication) {
+    UUID categoryId = body == null ? null : body.categoryId();
+    return categoryService.overrideCategory(id, Actor.from(authentication).userId(), categoryId);
   }
 
   @PostMapping("/{id}/reject")

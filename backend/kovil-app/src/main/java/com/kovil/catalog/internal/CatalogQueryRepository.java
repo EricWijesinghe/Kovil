@@ -67,13 +67,18 @@ class CatalogQueryRepository {
 
   /** LIVE products: filtered, sorted by a per-row sort value, keyset on (sort value, id). */
   List<SummaryRow> listLive(ProductQuery q, CatalogCursor cursor, int limit) {
-    ProductSearchSql.Filter filter = ProductSearchSql.filter(q);
+    return listLive(q, cursor, limit, null);
+  }
+
+  /** vector: pgvector literal for hybrid ranking, or null for FTS only. */
+  List<SummaryRow> listLive(ProductQuery q, CatalogCursor cursor, int limit, String vector) {
+    ProductSearchSql.Filter filter = ProductSearchSql.filter(q, vector);
     String dir = q.sort().direction();
     StringBuilder sql =
         new StringBuilder("SELECT r.* FROM (SELECT ")
             .append(SUMMARY_COLUMNS)
             .append(", ")
-            .append(ProductSearchSql.sortValue(q))
+            .append(ProductSearchSql.sortValue(q, vector))
             .append(" AS sort_val FROM products p")
             .append(filter.where())
             .append(") r");

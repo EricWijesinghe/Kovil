@@ -38,6 +38,7 @@ bucket4j-core = { module = "com.bucket4j:bucket4j-core", version.ref = "bucket4j
 aws-sdk-bom = { module = "software.amazon.awssdk:bom", version.ref = "awsSdk" }
 aws-sdk-sesv2 = { module = "software.amazon.awssdk:sesv2" }
 aws-sdk-sqs = { module = "software.amazon.awssdk:sqs" }
+aws-sdk-bedrockruntime = { module = "software.amazon.awssdk:bedrockruntime", version.ref = "awsSdk" }
 openfeature-sdk = { module = "dev.openfeature:sdk", version.ref = "openfeature" }
 spotbugs-annotations = { module = "com.github.spotbugs:spotbugs-annotations", version.ref = "spotbugsAnnotations" }
 

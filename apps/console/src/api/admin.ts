@@ -29,6 +29,8 @@ export const createAdminApi = (api: ApiClient) => ({
   /** `version` is the optimistic-lock token from the review row (updatedAt-based); stale = 409 VERSION_CONFLICT. */
   approve: (id: string, version: string) => api.send<void>("POST", `/v1/admin/products/${id}/approve`, { version }),
   reject: (id: string, reason: string) => api.send<void>("POST", `/v1/admin/products/${id}/reject`, { reason }),
+  overrideCategory: (id: string, categoryId: string) =>
+    api.send<ReviewDetail>("PUT", `/v1/admin/products/${id}/category`, { categoryId }),
 
   sellers: (cursor?: string) => api.get<Page<SellerItem>>("/v1/admin/sellers", { cursor }),
   orders: (cursor?: string) => api.get<Page<AdminOrderItem>>("/v1/admin/orders", { cursor }),

@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "check:bundle": "node scripts/check-seller-bundle.mjs"
+    "check:bundle": "node scripts/check-web-bundle-budget.mjs"
   },
   "dependencies": {
     "@expo/metro-runtime": "~58.0.18",

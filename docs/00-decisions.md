@@ -150,6 +150,7 @@ pnpm workspaces + Turborepo remote cache (Vercel-hosted cache is a third-party s
 ### ADR-012 · RBAC and role hierarchy
 **Decision.** Role hierarchy `DEVELOPER > ADMIN > STAFF > SELLER > CUSTOMER` (prior art). Multi-role: `SELLER` is a grant on a `CUSTOMER` user. STAFF/ADMIN/DEVELOPER are separate accounts (email-domain not enforced). Permission table: `role_permission(role, permission)`; examples: `product:review` (STAFF), `payout:approve` (ADMIN ≤ ₩5M, Assumption threshold), `setting:critical:write` (DEVELOPER only), `role:grant:admin` (DEVELOPER only), `audit:read` (ADMIN read, DEVELOPER full).
 **Rules.** Nobody edits own role. ADMIN cannot grant ADMIN/DEVELOPER. Every privileged write → `audit_log` (actor, action, target, before, after, ip, ua, requestId). Deny-by-default in Spring Security.
+**Rev (2026-12-08, seller UI in web bundle).** Seller UI may ship in the shared customer web chunk; server-side authz is the boundary (seller APIs answer 403 to non-sellers). Code-splitting is tracked as a perf issue, and the home-route JS budget (`apps/customer/scripts/check-web-bundle-budget.mjs`) guards the cost.
 
 ### ADR-019 · Critical changes and solo founder
 **Context.** Owner is solo; four-eyes impossible with one human. Prior rule: ADMIN cannot change critical settings.
