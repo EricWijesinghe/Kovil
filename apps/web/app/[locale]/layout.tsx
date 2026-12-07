@@ -34,9 +34,9 @@ export default async function LocaleLayout({
           {t(locale, "w.skip")}
         </a>
         <SiteHeader locale={locale} />
+        <ConsentBanner locale={locale} />
         <main id="main">{children}</main>
         <footer>KOVIL</footer>
-        <ConsentBanner locale={locale} />
       </body>
     </html>
   );

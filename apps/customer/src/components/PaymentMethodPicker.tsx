@@ -1,4 +1,5 @@
-import { Chip, Txt } from "@kovil/ui";
+import { Chip, Txt, color } from "@kovil/ui";
+import { Ionicons } from "@expo/vector-icons";
 import { View } from "react-native";
 import { useT } from "../i18n";
 import { PAY_SELECTIONS, sameSelection, type PaySelection } from "../payment/methods";
@@ -16,7 +17,10 @@ export function PaymentMethodPicker({ value, onChange }: { value: PaySelection; 
   const { t } = useT();
   return (
     <View style={{ gap: 8 }} accessibilityRole="radiogroup">
-      <Txt variant="bodyLg">{t("payment.methodTitle")}</Txt>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+        <Ionicons name="shield-checkmark" size={16} color={color.trust.text} />
+        <Txt variant="bodyLg">{t("payment.methodTitle")}</Txt>
+      </View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         {PAY_SELECTIONS.map((s) => (
           <Chip

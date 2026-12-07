@@ -790,17 +790,18 @@ a {
 
 /* Consent: compact bottom bar, clear of content and the iOS home indicator */
 
+/* Consent sits in normal flow between header and content: it pushes content down, never overlays it. */
 .k-consent {
-  position: fixed;
-  inset-inline-end: 1.25rem;
-  inset-block-end: 1.25rem;
-  inline-size: min(26rem, calc(100vw - 2.5rem));
-  z-index: 20;
-  padding: 1rem 1.125rem;
+  position: relative;
+  max-inline-size: 76rem;
+  margin: 0.5rem auto 0;
+  margin-inline: clamp(1rem, 3vw, 2rem);
+  padding: 0.875rem 1.125rem;
+  z-index: 1;
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.625rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
   border-radius: var(--k-radius-lg);
   background: var(--k-color-solidGlass);
   border-color: var(--k-color-solidGlassBorder);
@@ -812,7 +813,7 @@ a {
 }
 
 .k-consent p {
-  flex: none;
+  flex: 1 1 14rem;
   margin: 0;
   font-size: 0.875rem;
   color: var(--k-color-textDim);
@@ -821,7 +822,7 @@ a {
 .k-consent-actions {
   display: flex;
   gap: 0.5rem;
-  justify-content: flex-end;
+  margin-inline-start: auto;
 }
 
 .k-consent button {
@@ -852,16 +853,6 @@ a {
 }
 
 @media (max-width: 560px) {
-  body:has(.k-consent) {
-    padding-block-end: 7rem;
-  }
-
-  .k-consent {
-    inset-inline: 0.75rem;
-    inset-block-end: max(0.75rem, env(safe-area-inset-bottom));
-    inline-size: auto;
-  }
-
   .k-consent-actions {
     width: 100%;
     margin-inline-start: 0;

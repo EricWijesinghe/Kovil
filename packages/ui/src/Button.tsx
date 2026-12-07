@@ -11,12 +11,14 @@ export function Button({ label, onPress, kind = "primary", icon, busy, disabled,
   busy?: boolean; disabled?: boolean; style?: StyleProp<ViewStyle>;
 }) {
   const off = disabled || busy;
+  // Filled CTAs (action, danger) carry ink labels: AA on saffron and on the danger fill.
+  const onFill = kind === "glass" ? color.text : color.action.onBg;
   const content = (
     <View style={styles.row}>
-      {busy ? <ActivityIndicator color={kind === "primary" ? color.ink : color.text} /> : icon ? (
-        <Ionicons name={icon} size={18} color={kind === "primary" ? color.ink : color.text} />
+      {busy ? <ActivityIndicator color={onFill} /> : icon ? (
+        <Ionicons name={icon} size={18} color={onFill} />
       ) : null}
-      <Txt variant="bodyLg" tone={kind === "primary" ? color.ink : color.text}>{label}</Txt>
+      <Txt variant="bodyLg" tone={onFill}>{label}</Txt>
     </View>
   );
   return (
@@ -25,7 +27,7 @@ export function Button({ label, onPress, kind = "primary", icon, busy, disabled,
       {kind === "glass" ? (
         <Glass radius={radius.pill} strong style={styles.pad}>{content}</Glass>
       ) : (
-        <LinearGradient colors={kind === "danger" ? [color.danger, "#C2304A"] : gradient.cta} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.pad, styles.pill]}>
+        <LinearGradient colors={kind === "danger" ? [color.danger, color.danger] : gradient.cta} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.pad, styles.pill]}>
           {content}
         </LinearGradient>
       )}

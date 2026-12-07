@@ -227,6 +227,29 @@ OpenFeature SDK; provider reads `feature_flag` table (30 s cache). Flags: `key`,
 ### ADR-030 · Design system (Kovil Glass)
 Tokens: deep aurora base (indigo `#1B1446` → teal `#0FB5AE`), saffron `#FFB547` for price/CTA (dark-indigo surfaces only, rev.1: ~1.8:1 on white glass), teal for success (prior art palette; Assumption: contrast validated per token pair). Glass: translucent 12–22 % white + 24–40 px blur + 1 px inner highlight. Motion: spring (damping 18, stiffness 180) via Reanimated 4 on native and CSS `linear()` on web. Fallback chain: `expo-glass-effect` (iOS) → `expo-blur` → solid tinted surface when reduce-transparency or low-RAM (<3 GB, Assumption). Perf budget: ≤2 blur layers on screen, 60 fps floor on mid Android (Galaxy A-series, Assumption target device).
 
+**Rev.2 (2026-12-08): colour strategy.** Each colour has one job. Tokens: `packages/ui/tokens.json` (`color.action|urgency|savings|trust|brand|warning|surface.calm`, `color.light.*`), generated to CSS vars and the RN theme. Every text/background pair is declared in `packages/ui/test/contrast.test.mjs`; CI fails below WCAG 2.2 AA (4.5:1 text, 3:1 UI). Audience: budget-conscious shoppers in Korea (Koreans and foreign residents), fashion first.
+
+| Role | Dark (default) | Light | Job | Why (psychology, Korea) |
+|---|---|---|---|---|
+| brand | fill `#8B70FF`, text `#B6A6FF` | `#5B3FD6` | identity, selection, focus | indigo-violet = trust and premium without the cold of pure blue |
+| action | fill `#FFB547`, ink label | fill `#FFB547`, text `#9A5200` | primary CTA | warm amber = optimism and appetite to act; strongest click-through on dark glass |
+| urgency | fill `#FF7A59`, ink label; text `#FF8A6E` | fill `#F25C3B`; text `#B8381C` | time deals, countdown, low stock | coral-orange reads as deal (red = sale and luck in Korea) but is not alarm red; max one per card |
+| savings | fill `#3DDC97`, ink label; text `#5CE6A8` | fill `#0E7A4B`, white label | "you save", discounted price, price drop, free shipping | green = gain; the reward moment |
+| trust | fill `#6CA8FF`, ink label; text `#8FBDFF` | fill `#1F5FBF`, white label | payment, seller verified, Toss, security | blue = calm, safe, banking convention |
+| warning | `#FFD166` | text `#8A5A00` | delays, caution | never CTA amber; always icon + label |
+| danger | fill `#FF5A6E`, ink label; text `#FF5A6E` | text `#C0152F` | form errors, failed actions | errors never use price colour; red-on-price reads as sale, so errors use icon + text away from prices |
+| calm surface | solid `#1C1A40`, no aurora, 14 % white border | `#EEF1F4` | checkout, payment | low saturation and one accent (action) plus trust icon lowers payment anxiety |
+| base | ink `#07061A`, night `#14103A`, solidGlass `#221B52` | `#FFFFFF`, paper `#F3F2F8` | backgrounds | reduce-transparency uses solidGlass / paper; roles unchanged |
+
+Rules:
+- Semantic use only: urgency for time or scarcity facts, savings for money-back facts, trust for payment or identity facts. No decorative use.
+- Colour is never the only signal: pair with icon and label (action and warning are both amber; urgency and danger are both warm).
+- Saffron stays off white (rev.1). Light-theme text uses the darkened `text` tokens.
+- Category wayfinding reuses `gradient.tiles` (5 hues); not semantic, not contrast-gated as text.
+- Checkout uses `Screen calm` (no aurora); one primary CTA; trust icon on the payment title.
+- Shortcut: light-theme tokens are tested but no app renders light yet (apps are dark-only); web and console not migrated. Upgrade when light theme ships.
+
+
 ### ADR-031 · Payments
 Sequence (order `CREATED` → `PAID`):
 1. `POST /v1/orders` (Idempotency-Key) → server computes totals, reserves stock (TTL 15 min), returns `orderId`, `amount`.

@@ -2,17 +2,18 @@ import type { ReactNode } from "react";
 import { ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Aurora } from "./Aurora";
-import { space } from "./tokens";
+import { color, space } from "./tokens";
 
 /** Aurora background + safe area. scroll=false for screens that bring their own list. */
 /** maxWidth keeps desktop web readable: content centres instead of stretching edge to edge. */
-export function Screen({ children, scroll = true, style, edges = ["top"], maxWidth = 1100 }: {
-  children: ReactNode; scroll?: boolean; style?: StyleProp<ViewStyle>; edges?: ("top" | "bottom")[]; maxWidth?: number;
+/** calm: solid low-saturation surface, no aurora (checkout and payment, ADR-030 rev.2). */
+export function Screen({ children, scroll = true, style, edges = ["top"], maxWidth = 1100, calm = false }: {
+  children: ReactNode; scroll?: boolean; style?: StyleProp<ViewStyle>; edges?: ("top" | "bottom")[]; maxWidth?: number; calm?: boolean;
 }) {
   const insets = useSafeAreaInsets();
   return (
-    <View style={styles.root}>
-      <Aurora />
+    <View style={[styles.root, calm && { backgroundColor: color.surface.calm.bg }]}>
+      {calm ? null : <Aurora />}
       <SafeAreaView edges={edges} style={styles.root}>
         {scroll ? (
           <ScrollView contentContainerStyle={[styles.pad, { width: "100%", maxWidth, alignSelf: "center", paddingBottom: 120 + insets.bottom }, style]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
