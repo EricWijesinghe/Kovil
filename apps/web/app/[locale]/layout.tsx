@@ -9,6 +9,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { ConsentBanner } from "@/components/ConsentBanner";
 import { BusinessFooter } from "@/components/BusinessFooter";
 import { Motion } from "@/components/Motion";
+import { AquaBackdrop, WaterFilter } from "@/components/AquaBackdrop";
 import "../globals.css";
 
 // Search-engine verification tokens (Google, Naver, Daum) come from env; absent tokens render nothing.
@@ -37,6 +38,8 @@ export default async function LocaleLayout({
         <a href="#main" className="k-skip">
           {t(locale, "w.skip")}
         </a>
+        <AquaBackdrop />
+        <WaterFilter />
         <SiteHeader locale={locale} />
         <ConsentBanner locale={locale} />
         <main id="main">{children}</main>

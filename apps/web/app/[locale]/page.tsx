@@ -12,6 +12,7 @@ import { organizationLd, webSiteLd } from "@/lib/jsonld";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { JsonLd } from "@/components/JsonLd";
 import { ProductCard } from "@/components/ProductCard";
+import { HeroArt } from "@/components/HeroArt";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -46,7 +47,7 @@ export default async function HomePage({ params }: Props) {
 
       <section className="k-glass k-hero" aria-labelledby="home-title">
         <div className="k-hero-copy">
-          <span className="k-eyebrow">{copy(locale, "heroEyebrow")}</span>
+          <span className="k-eyebrow k-sparkle">{copy(locale, "heroEyebrow")}</span>
           <h1 id="home-title">{copy(locale, "heroTitle")}</h1>
           <p className="k-lead">{copy(locale, "heroBody")}</p>
           <div className="k-hero-actions">
@@ -58,13 +59,14 @@ export default async function HomePage({ params }: Props) {
             </Link>
           </div>
         </div>
-        {collage.length === 3 ? (
-          <div className="k-hero-collage" aria-hidden="true" data-parallax="0.12">
-            {collage.map((p, i) => (
-              <Image key={p.id} src={p.thumbnailUrl} alt="" width={400} height={500} sizes="(max-width: 860px) 46vw, 260px" priority={i === 0} />
-            ))}
-          </div>
-        ) : null}
+        <div className="k-hero-collage" aria-hidden="true" data-parallax="0.12">
+          <HeroArt />
+          {collage.length === 3
+            ? collage.map((p, i) => (
+                <Image key={p.id} src={p.thumbnailUrl} alt="" width={400} height={500} sizes="(max-width: 860px) 46vw, 260px" priority={i === 0} />
+              ))
+            : null}
+        </div>
       </section>
 
       <section className="k-section" aria-labelledby="home-categories" data-reveal>
