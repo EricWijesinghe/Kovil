@@ -139,6 +139,9 @@ importers:
       '@kovil/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@types/react':
+        specifier: ^19.3.3
+        version: 19.3.3
       typescript:
         specifier: ^5.9.0
         version: 5.9.3
@@ -270,6 +273,9 @@ importers:
       '@kovil/config':
         specifier: workspace:*
         version: link:../config
+      '@types/react':
+        specifier: ^19.3.3
+        version: 19.3.3
       style-dictionary:
         specifier: ^4.3.0
         version: 4.4.0
