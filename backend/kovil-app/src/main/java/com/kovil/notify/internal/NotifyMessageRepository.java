@@ -75,6 +75,27 @@ class NotifyMessageRepository {
         .update();
   }
 
+  /** Records an attempt before the provider call. False means an earlier attempt already exists. */
+  boolean claimAttempt(UUID id, NotifyChannel channel) {
+    return jdbc.sql(
+                "INSERT INTO notify_attempt (message_id, channel) VALUES (:id, :c)"
+                    + " ON CONFLICT DO NOTHING")
+            .param("id", id)
+            .param("c", channel.name())
+            .update()
+        == 1;
+  }
+
+  /**
+   * Frees the attempt after a definite provider rejection, so the next channel or retry can send.
+   */
+  void releaseAttempt(UUID id, NotifyChannel channel) {
+    jdbc.sql("DELETE FROM notify_attempt WHERE message_id = :id AND channel = :c")
+        .param("id", id)
+        .param("c", channel.name())
+        .update();
+  }
+
   void markSent(UUID id, NotifyChannel channel, String providerId, Instant at) {
     jdbc.sql(
             """

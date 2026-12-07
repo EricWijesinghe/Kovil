@@ -44,6 +44,9 @@ class NotifyDispatcher {
     this.clock = clock;
   }
 
+  /** Provider id recorded when a crash hid the real one. Delivery is at-most-once for that case. */
+  static final String UNCONFIRMED_PROVIDER_ID = "UNCONFIRMED";
+
   @Scheduled(fixedDelayString = "${kovil.notify.poll-ms:10000}")
   void poll() {
     Instant now = clock.instant();
@@ -75,12 +78,23 @@ class NotifyDispatcher {
         ChannelRouter.chain(message.category(), preferences.get(message.userId()));
     String lastError = "no channel enabled";
     for (NotifyChannel channel : chain) {
+      if (!messages.claimAttempt(message.id(), channel)) {
+        // An earlier node sent on this channel and died before recording it. Resending would
+        // duplicate
+        // the message, so the row is closed as sent with the provider id unknown.
+        messages.markSent(message.id(), channel, UNCONFIRMED_PROVIDER_ID, now);
+        return;
+      }
       try {
         String providerId = channels.send(channel, message, to, text);
         messages.markSent(message.id(), channel, providerId, now);
         return;
       } catch (DeliveryException e) {
+        messages.releaseAttempt(message.id(), channel);
         lastError = channel + ": " + e.getMessage();
+      } catch (RuntimeException e) {
+        messages.releaseAttempt(message.id(), channel);
+        throw e;
       }
     }
     recordFailure(message, lastError, now);
