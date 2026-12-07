@@ -26,11 +26,14 @@ const SCREENS = [
   { slug: "search", path: "/search" },
   { slug: "product", path: "/product/p-linen-shirt" },
   { slug: "product-sizechart", path: "/product/p-linen-shirt", action: "sizeChart" },
+  { slug: "deals", path: "/deals" },
+  { slug: "likes", path: "/likes" },
   { slug: "cart", path: "/cart" },
   { slug: "checkout", path: "/checkout" },
   { slug: "orders", path: "/orders" },
   { slug: "order-detail", path: "/orders/o-2612001" },
-  { slug: "seller", path: "/products" },
+  { slug: "seller", path: "/dashboard" },
+  { slug: "seller-products", path: "/products" },
 ] as const;
 
 mkdirSync(OUT_DIR, { recursive: true });
