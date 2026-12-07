@@ -1,5 +1,5 @@
-import { createLiveClient } from "@kovil/config/live";
-import type { EventSourceLike, LiveClient } from "@kovil/config/live";
+import { createLiveClient } from "@kovil/config/live-client";
+import type { EventSourceLike, LiveClient } from "@kovil/config/live-client";
 import { API_BASE_URL } from "../api/config";
 
 /**
