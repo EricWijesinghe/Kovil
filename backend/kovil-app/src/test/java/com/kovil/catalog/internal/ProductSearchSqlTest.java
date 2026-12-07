@@ -39,7 +39,7 @@ class ProductSearchSqlTest {
     assertThat(f.where()).contains("v.color = :color").contains("p.price_krw >= :freeShipMin");
     assertThat(f.params())
         .containsEntry("color", "navy")
-        .containsEntry("freeShipMin", ProductSearchSql.FREE_SHIPPING_MIN_KRW);
+        .containsEntry("freeShipMin", ProductQuery.DEFAULT_FREE_SHIP_MIN_KRW);
   }
 
   @Test

@@ -13,7 +13,7 @@ public class ConfigEpoch {
 
   private final EpochStore store;
 
-  ConfigEpoch(EpochStore store) {
+  public ConfigEpoch(EpochStore store) {
     this.store = store;
   }
 

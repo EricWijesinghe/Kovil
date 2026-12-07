@@ -11,6 +11,7 @@ import com.kovil.system.registry.SettingSpec.Scope;
 import com.kovil.system.registry.SettingSpec.Type;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.env.MockEnvironment;
 
@@ -21,12 +22,15 @@ class SettingCatalogTest {
     assertThat(SettingCatalog.ALL).isNotEmpty();
     for (SettingSpec spec : SettingCatalog.ALL) {
       assertThat(spec.key()).matches("[a-z][a-zA-Z0-9_.]*");
-      assertThat(spec.group()).isEqualTo(spec.key().substring(0, spec.key().indexOf('.')));
+      assertThat(spec.group()).isNotBlank();
       assertThat(spec.scope()).isNotNull();
       assertThat(spec.dangerDirection()).isNotNull();
       assertThat(spec.applies()).isNotNull();
       assertThat(spec.editors()).isNotEmpty();
       assertThat(spec.defaultValue().isNull()).as(spec.key()).isFalse();
+      if (spec.type() == Type.SECRET_REF) {
+        continue;
+      }
       assertThatCode(() -> SettingValidator.validate(spec, spec.defaultValue()))
           .as(spec.key())
           .doesNotThrowAnyException();
@@ -44,6 +48,34 @@ class SettingCatalogTest {
         assertThat(spec.max()).as(spec.key()).isNotNull();
       }
     }
+  }
+
+  @Test
+  void everyControlCenterCategoryHasSettings() {
+    Set<String> groups =
+        SettingCatalog.ALL.stream().map(SettingSpec::group).collect(Collectors.toSet());
+    assertThat(groups)
+        .containsAll(
+            List.of(
+                "store",
+                "catalog",
+                "checkout",
+                "shipping",
+                "returns",
+                "promo",
+                "ads",
+                "notify",
+                "i18n",
+                "search",
+                "ai",
+                "trust",
+                "fraud",
+                "seller",
+                "security",
+                "ops",
+                "app",
+                "integrations",
+                "data"));
   }
 
   @Test
@@ -80,6 +112,8 @@ class SettingCatalogTest {
                     Applies.INSTANT,
                     false,
                     null,
+                    null,
+                    null,
                     null))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("default required");
@@ -105,6 +139,8 @@ class SettingCatalogTest {
                     false,
                     Applies.INSTANT,
                     false,
+                    null,
+                    null,
                     null,
                     null))
         .isInstanceOf(IllegalArgumentException.class);

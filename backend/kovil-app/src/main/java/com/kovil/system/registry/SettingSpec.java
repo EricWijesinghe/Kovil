@@ -27,7 +27,9 @@ public record SettingSpec(
     Applies applies,
     boolean readOnly,
     String requires,
-    OrderRule order) {
+    OrderRule order,
+    String pattern,
+    Widget widget) {
 
   /** Value shape. SECRET_REF is presence-only and never stored in setting values. */
   public enum Type {
@@ -40,7 +42,15 @@ public record SettingSpec(
     MONEY_KRW,
     PERCENT,
     DURATION,
-    SECRET_REF
+    SECRET_REF,
+    SEMVER
+  }
+
+  /** Custom editor for a field. Anything without one renders with the default control. */
+  public enum Widget {
+    COLOR,
+    CIDR_LIST,
+    TEMPLATE
   }
 
   public enum Scope {
@@ -83,6 +93,9 @@ public record SettingSpec(
     }
     if (min != null && max != null && min.compareTo(max) > 0) {
       throw new IllegalArgumentException(key + ": min > max");
+    }
+    if (pattern != null) {
+      java.util.regex.Pattern.compile(pattern);
     }
     choices = choices == null ? null : List.copyOf(choices);
     editors = Set.copyOf(editors);

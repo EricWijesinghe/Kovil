@@ -2,6 +2,7 @@ package com.kovil.system;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
 
 import com.kovil.audit.AuditRepository;
 import com.kovil.audit.AuditWriter;
@@ -9,6 +10,7 @@ import com.kovil.shared.error.ProblemException;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.security.Role;
 import com.kovil.shared.security.StepUpVerifier;
+import com.kovil.system.live.ConfigEpoch;
 import com.kovil.system.registry.SettingRegistry;
 import com.kovil.testing.PostgresIntegrationTest;
 import java.time.Clock;
@@ -82,7 +84,10 @@ class CriticalWriteStepUpIT extends PostgresIntegrationTest {
             new ChangeRequestRepository(jdbc),
             new SettingsRepository(jdbc),
             new SettingWriter(
-                new SettingsRepository(jdbc), new SettingHistoryRepository(jdbc), writer),
+                new SettingsRepository(jdbc),
+                new SettingHistoryRepository(jdbc),
+                writer,
+                mock(ConfigEpoch.class)),
             new SettingRegistry(new MockEnvironment()),
             writer,
             stepUp);

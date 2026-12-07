@@ -1,12 +1,15 @@
 package com.kovil.system.registry;
 
 import java.math.BigDecimal;
+import java.util.regex.Pattern;
 import tools.jackson.databind.JsonNode;
 
 /**
  * Type, bounds and choice checks for one value against its spec. Throws IllegalArgumentException.
  */
 public final class SettingValidator {
+
+  private static final Pattern SEMVER = Pattern.compile("\\d+\\.\\d+\\.\\d+");
 
   private SettingValidator() {}
 
@@ -24,7 +27,8 @@ public final class SettingValidator {
               spec,
               value.isString() && spec.choices().contains(value.asString()),
               "one of " + spec.choices());
-      case JSON -> {}
+      case SEMVER -> checkMatch(spec, value, SEMVER, "x.y.z expected");
+      case JSON -> checkJson(spec, value);
       case SECRET_REF -> throw fail(spec, "secret refs are not writable as settings");
     }
   }
@@ -44,6 +48,24 @@ public final class SettingValidator {
     if (spec.maxChars() != null && value.asString().length() > spec.maxChars()) {
       throw fail(spec, "longer than " + spec.maxChars() + " characters");
     }
+    if (spec.pattern() != null) {
+      checkMatch(spec, value, Pattern.compile(spec.pattern()), "format " + spec.pattern());
+    }
+  }
+
+  /** JSON values are shape-free except arrays whose string items must match the pattern. */
+  private static void checkJson(SettingSpec spec, JsonNode value) {
+    if (spec.pattern() == null || !value.isArray()) {
+      return;
+    }
+    Pattern item = Pattern.compile(spec.pattern());
+    for (JsonNode element : value) {
+      checkMatch(spec, element, item, "items must match " + spec.pattern());
+    }
+  }
+
+  private static void checkMatch(SettingSpec spec, JsonNode value, Pattern re, String expected) {
+    requireThat(spec, value.isString() && re.matcher(value.asString()).matches(), expected);
   }
 
   private static void checkRange(SettingSpec spec, BigDecimal number) {

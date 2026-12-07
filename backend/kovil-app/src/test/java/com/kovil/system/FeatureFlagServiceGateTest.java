@@ -14,6 +14,7 @@ import com.kovil.audit.AuditWriter;
 import com.kovil.shared.error.ProblemException;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.security.Role;
+import com.kovil.system.live.ConfigEpoch;
 import com.kovil.system.ops.FeatureCheckService;
 import java.time.Instant;
 import java.util.List;
@@ -30,7 +31,9 @@ class FeatureFlagServiceGateTest {
   private final FeatureFlagRepository repository = mock(FeatureFlagRepository.class);
   private final AuditWriter audit = mock(AuditWriter.class);
   private final FeatureCheckService checks = mock(FeatureCheckService.class);
-  private final FeatureFlagService service = new FeatureFlagService(repository, audit, checks);
+  private final ConfigEpoch epoch = mock(ConfigEpoch.class);
+  private final FeatureFlagService service =
+      new FeatureFlagService(repository, audit, checks, epoch);
 
   @Test
   void enablingIsRefusedWithoutSelfTest() {

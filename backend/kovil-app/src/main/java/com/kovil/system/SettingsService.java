@@ -70,6 +70,12 @@ public class SettingsService {
     return registry.resolve(key, stored);
   }
 
+  /** Integral effective value for other slices, so they never touch registry types. */
+  @Transactional(readOnly = true)
+  public long resolveLong(String key) {
+    return resolve(key).value().asLong();
+  }
+
   /** Every spec with its effective value, version and whether this actor may edit it. */
   @Transactional(readOnly = true)
   public List<SettingView> views(Actor actor) {

@@ -3,6 +3,7 @@ package com.kovil.system;
 import com.kovil.audit.AuditEvent;
 import com.kovil.audit.AuditWriter;
 import com.kovil.shared.security.Role;
+import com.kovil.system.live.ConfigEpoch;
 import com.kovil.system.registry.SettingJson;
 import java.util.Map;
 import org.springframework.stereotype.Component;
@@ -20,11 +21,17 @@ class SettingWriter {
   private final SettingsRepository settings;
   private final SettingHistoryRepository history;
   private final AuditWriter audit;
+  private final ConfigEpoch epoch;
 
-  SettingWriter(SettingsRepository settings, SettingHistoryRepository history, AuditWriter audit) {
+  SettingWriter(
+      SettingsRepository settings,
+      SettingHistoryRepository history,
+      AuditWriter audit,
+      ConfigEpoch epoch) {
     this.settings = settings;
     this.history = history;
     this.audit = audit;
+    this.epoch = epoch;
   }
 
   /** Returns the new version number. */
@@ -40,6 +47,7 @@ class SettingWriter {
             write.reason(),
             write.changeRequestId());
     settings.update(write.key(), write.newStored().toString(), actorId);
+    epoch.bump(write.key());
     Map<String, Object> after =
         Map.of(
             "group", write.group(),

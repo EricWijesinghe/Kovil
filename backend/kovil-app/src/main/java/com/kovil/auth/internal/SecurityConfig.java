@@ -59,6 +59,8 @@ class SecurityConfig {
     "/v1/products/*/reviews",
     "/v1/products/*/review-summary",
     "/v1/products/*/questions",
+    "/v1/config/public",
+    "/v1/config/stream",
     "/v1/payments/fail",
     "/v1/recently-viewed/products",
     "/v1/me/privacy/documents/current",

@@ -16,7 +16,11 @@ public enum LiveAudience {
           "signup.enabled",
           "payments.enabled",
           "shipping.feeKrw",
-          "shipping.freeOverKrw"),
+          "shipping.freeOverKrw",
+          "store.name",
+          "brand.primary_color",
+          "brand.action_color",
+          "shipping.free_threshold_krw"),
       Set.of()),
   CONSOLE(
       Set.of(
@@ -27,7 +31,11 @@ public enum LiveAudience {
           "shipping.freeOverKrw",
           "notify.quiet_start",
           "notify.quiet_end",
-          "refund.staffLimitKrw"),
+          "refund.staffLimitKrw",
+          "store.name",
+          "brand.primary_color",
+          "brand.action_color",
+          "shipping.free_threshold_krw"),
       Set.of());
 
   private final Set<String> settingKeys;

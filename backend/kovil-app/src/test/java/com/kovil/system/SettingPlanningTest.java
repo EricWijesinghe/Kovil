@@ -193,6 +193,8 @@ class SettingPlanningTest {
         Applies.INSTANT,
         false,
         requires,
-        order);
+        order,
+        null,
+        null);
   }
 }
