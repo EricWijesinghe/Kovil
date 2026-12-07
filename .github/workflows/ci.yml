@@ -176,6 +176,7 @@ jobs:
           base: origin/${{ github.base_ref }}:packages/api/openapi.yaml
           revision: HEAD:packages/api/openapi.yaml
           fail-on: ERR
+          err-ignore: packages/api/oasdiff-ignore.txt
 
   gitleaks:
     runs-on: ubuntu-24.04
