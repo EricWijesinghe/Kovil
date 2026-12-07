@@ -73,9 +73,12 @@ class TimeDealReservationIT extends PostgresIntegrationTest {
     long buyer = user();
     deals.reserve(Ids.newUuidV7(), buyer, Map.of(sku, 1));
 
-    // Past the limit the buyer gets no deal price and reserves nothing: regular price applies.
+    // Past the limit the buyer gets no deal price, and a direct reserve is refused with no change.
     assertThat(deals.activeDealPrices(buyer, List.of(sku))).isEmpty();
-    deals.reserve(Ids.newUuidV7(), buyer, Map.of(sku, 1));
+    assertThatThrownBy(() -> deals.reserve(Ids.newUuidV7(), buyer, Map.of(sku, 1)))
+        .isInstanceOfSatisfying(
+            ApiException.class,
+            e -> assertThat(e.code()).isEqualTo(ErrorCode.TIME_DEAL_UNAVAILABLE));
     assertThat(soldAndReserved(sku)).containsExactly(0, 1);
   }
 

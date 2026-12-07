@@ -42,7 +42,7 @@ CREATE INDEX support_message_ticket_idx ON support_message (ticket_id, created_a
 CREATE TABLE support_attachment (
     id          UUID        PRIMARY KEY,
     message_id  UUID        NOT NULL REFERENCES support_message(id) ON DELETE CASCADE,
-    object_key  TEXT        NOT NULL CHECK (object_key ~ '^support/[A-Za-z0-9._/-]{1,300}$'),
+    object_key  TEXT        NOT NULL CHECK (object_key ~ '^support/[A-Za-z0-9._/-]+$' AND char_length(object_key) <= 300),
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX support_attachment_message_idx ON support_attachment (message_id);

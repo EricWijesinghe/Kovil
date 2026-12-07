@@ -14,8 +14,9 @@ public interface TimeDealApi {
   Map<Long, Long> activeDealPrices(long buyerId, Collection<Long> skuIds);
 
   /**
-   * Reserves the deal quota for the SKUs in {@code qtyBySku} that have an active deal. Throws 422
-   * when a deal is sold out or the buyer would exceed the per-user limit.
+   * Reserves the deal quota for every SKU in {@code qtyBySku}, all of which must have an active
+   * deal for this buyer. Throws 422 when one does not (ended, sold out, or limit reached), or when
+   * the per-user limit is exceeded.
    */
   void reserve(UUID orderId, long buyerId, Map<Long, Integer> qtyBySku);
 
