@@ -1,5 +1,6 @@
 package com.kovil.notify.internal;
 
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -87,7 +88,7 @@ class DeviceTokenRepository {
             SELECT ticket_id, device_token_id FROM push_ticket
             WHERE created_at <= :before ORDER BY created_at LIMIT :limit
             """)
-        .param("before", createdBefore)
+        .param("before", Timestamp.from(createdBefore))
         .param("limit", limit)
         .query(
             (rs, row) ->
@@ -100,6 +101,8 @@ class DeviceTokenRepository {
   }
 
   void deleteTicketsOlderThan(Instant cutoff) {
-    jdbc.sql("DELETE FROM push_ticket WHERE created_at < :cutoff").param("cutoff", cutoff).update();
+    jdbc.sql("DELETE FROM push_ticket WHERE created_at < :cutoff")
+        .param("cutoff", Timestamp.from(cutoff))
+        .update();
   }
 }

@@ -1,5 +1,6 @@
 package com.kovil.shared.events;
 
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -44,8 +45,8 @@ class EventOutboxRepository {
 
   List<OutboxRow> claimDue(Instant now, Instant leaseUntil, int limit) {
     return jdbc.sql(CLAIM_SQL)
-        .param("now", now)
-        .param("leaseUntil", leaseUntil)
+        .param("now", Timestamp.from(now))
+        .param("leaseUntil", Timestamp.from(leaseUntil))
         .param("limit", limit)
         .query(
             (rs, row) ->
@@ -59,7 +60,7 @@ class EventOutboxRepository {
 
   void markSent(UUID id, Instant at) {
     jdbc.sql("UPDATE event_outbox SET status = 'SENT', sent_at = :at WHERE id = :id")
-        .param("at", at)
+        .param("at", Timestamp.from(at))
         .param("id", id)
         .update();
   }
@@ -71,7 +72,7 @@ class EventOutboxRepository {
             WHERE id = :id
             """)
         .param("attempts", attempts)
-        .param("at", at)
+        .param("at", Timestamp.from(at))
         .param("error", error)
         .param("id", id)
         .update();

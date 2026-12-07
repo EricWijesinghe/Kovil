@@ -5,6 +5,7 @@ import com.kovil.notify.api.NotifyChannel;
 import com.kovil.notify.api.TemplateKey;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -60,8 +61,8 @@ class NotifyMessageRepository {
 
   List<QueuedMessage> claimDue(Instant now, Instant leaseUntil, int limit) {
     return jdbc.sql(CLAIM_SQL)
-        .param("now", now)
-        .param("leaseUntil", leaseUntil)
+        .param("now", Timestamp.from(now))
+        .param("leaseUntil", Timestamp.from(leaseUntil))
         .param("limit", limit)
         .query((rs, row) -> toMessage(rs))
         .list();
@@ -69,7 +70,7 @@ class NotifyMessageRepository {
 
   void reschedule(UUID id, Instant at) {
     jdbc.sql("UPDATE notify_message SET next_attempt_at = :at WHERE id = :id")
-        .param("at", at)
+        .param("at", Timestamp.from(at))
         .param("id", id)
         .update();
   }
@@ -83,7 +84,7 @@ class NotifyMessageRepository {
             """)
         .param("channel", channel.name())
         .param("providerId", providerId)
-        .param("at", at)
+        .param("at", Timestamp.from(at))
         .param("id", id)
         .update();
   }
@@ -96,7 +97,7 @@ class NotifyMessageRepository {
             WHERE id = :id
             """)
         .param("attempts", attempts)
-        .param("at", at)
+        .param("at", Timestamp.from(at))
         .param("error", error)
         .param("id", id)
         .update();

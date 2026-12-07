@@ -1,5 +1,6 @@
 package com.kovil.priceprotect.internal;
 
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -40,7 +41,7 @@ class PriceProtectionRepository {
 
   Optional<ClaimableLine> findClaimable(long buyerId, UUID lineId, Instant since) {
     return jdbc.sql(LINE_SELECT + " AND ol.id = :lineId AND o.buyer_id = :buyer")
-        .param("since", since)
+        .param("since", Timestamp.from(since))
         .param("lineId", lineId)
         .param("buyer", buyerId)
         .query(
@@ -59,7 +60,7 @@ class PriceProtectionRepository {
             "SELECT COALESCE(SUM(credit_krw), 0)::bigint FROM price_protection_claim"
                 + " WHERE buyer_id = :buyer AND created_at >= :monthStart")
         .param("buyer", buyerId)
-        .param("monthStart", monthStart)
+        .param("monthStart", Timestamp.from(monthStart))
         .query(Long.class)
         .single();
   }
@@ -100,7 +101,7 @@ class PriceProtectionRepository {
             """)
         .param("productId", productId)
         .param("newPrice", newPrice)
-        .param("since", since)
+        .param("since", Timestamp.from(since))
         .query(Long.class)
         .list();
   }
