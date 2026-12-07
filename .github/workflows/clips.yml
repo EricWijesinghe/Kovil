@@ -26,6 +26,9 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    # Only the publish step needs to write; it pushes to the `clips` branch with the job token.
+    permissions:
+      contents: write
     env:
       CI: "1"
       EXPO_NO_TELEMETRY: "1"
