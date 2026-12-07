@@ -3,28 +3,37 @@ import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig } from "vitest/config";
 
-// PWA (ADR-012 console is installable). API responses are never cached: only the app shell is.
-export default defineConfig({
-  plugins: [
-    react(),
-    tailwindcss(),
-    VitePWA({
-      registerType: "autoUpdate",
-      manifest: {
-        name: "KOVIL Console",
-        short_name: "KOVIL",
-        start_url: "/",
-        display: "standalone",
-        background_color: "#07061A",
-        theme_color: "#07061A",
-        icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any maskable" }],
-      },
-      workbox: { navigateFallback: "/index.html", globPatterns: ["**/*.{js,css,html,svg}"] },
-    }),
-  ],
-  test: {
-    environment: "jsdom",
-    globals: true,
-    setupFiles: ["./src/test-setup.ts"],
-  },
+// Demo mode (VITE_DEMO=1) serves fixtures with no API. It is allowed only in non-production modes, so
+// `vite build --mode demo` works and a plain production build fails loudly instead of shipping mock data.
+export default defineConfig(({ mode, command }) => {
+  const demo = process.env.VITE_DEMO === "1";
+  if (demo && command === "build" && mode === "production") {
+    throw new Error("VITE_DEMO=1 is not allowed in production builds; use `vite build --mode demo`.");
+  }
+  return {
+    define: { __DEMO__: JSON.stringify(demo) },
+    plugins: [
+      react(),
+      tailwindcss(),
+      // PWA (ADR-012 console is installable). API responses are never cached: only the app shell is.
+      VitePWA({
+        registerType: "autoUpdate",
+        manifest: {
+          name: "KOVIL Console",
+          short_name: "KOVIL",
+          start_url: "/",
+          display: "standalone",
+          background_color: "#07061A",
+          theme_color: "#07061A",
+          icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any maskable" }],
+        },
+        workbox: { navigateFallback: "/index.html", globPatterns: ["**/*.{js,css,html,svg}"] },
+      }),
+    ],
+    test: {
+      environment: "jsdom",
+      globals: true,
+      setupFiles: ["./src/test-setup.ts"],
+    },
+  };
 });

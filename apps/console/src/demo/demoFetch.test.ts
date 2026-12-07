@@ -1,0 +1,27 @@
+import { createDemoFetch, demoRole } from "./demoFetch";
+
+describe("demo transport", () => {
+  beforeEach(() => sessionStorage.clear());
+
+  it("answers 401 without a demo role so the login screen renders", async () => {
+    const res = await createDemoFetch()("https://api.example.test/v1/admin/me");
+    expect(res.status).toBe(401);
+  });
+
+  it("serves the signed-in staff user for the chosen role", async () => {
+    sessionStorage.setItem("kovil-demo-role", "ADMIN");
+    const res = await createDemoFetch()("https://api.example.test/v1/admin/me");
+    await expect(res.json()).resolves.toMatchObject({ roles: ["ADMIN"] });
+  });
+
+  it("ignores roles that are not console roles", () => {
+    sessionStorage.setItem("kovil-demo-role", "CUSTOMER");
+    expect(demoRole()).toBeNull();
+  });
+
+  it("returns an empty page for unmodelled GET routes", async () => {
+    sessionStorage.setItem("kovil-demo-role", "STAFF");
+    const res = await createDemoFetch()("https://api.example.test/v1/admin/unknown");
+    await expect(res.json()).resolves.toEqual({ items: [], nextCursor: null });
+  });
+});

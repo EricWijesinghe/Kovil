@@ -53,7 +53,7 @@ export function Shell({ me }: { me: Me }) {
           ))}
         </nav>
         <div className="mt-auto flex items-center justify-between gap-2 pt-3 text-sm text-white/[0.74]">
-          <span>{me.displayName} · {me.role}</span>
+          <span>{me.displayName} · {me.role}{__DEMO__ ? " · demo data" : ""}</span>
           <Button variant="ghost" onClick={() => void signOut()}>{t("cn.signOut")}</Button>
         </div>
       </aside>

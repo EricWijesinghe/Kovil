@@ -1,4 +1,5 @@
 import type { ConsoleEnv } from "../config/env";
+import { transport } from "./transport";
 
 /** RFC 9457 problem details. `code` is the stable machine identifier. */
 export class ApiError extends Error {
@@ -30,7 +31,7 @@ const withQuery = (path: string, query?: Record<string, string | undefined>): st
 };
 
 /** Cookie session (credentials: include); idempotency keys are added by the caller for money routes. */
-export function createApiClient(env: Pick<ConsoleEnv, "apiBase">, lang: string, fetchFn: typeof fetch = fetch): ApiClient {
+export function createApiClient(env: Pick<ConsoleEnv, "apiBase">, lang: string, fetchFn: typeof fetch = transport): ApiClient {
   const call = async <T>(method: string, path: string, body?: unknown, extra?: Record<string, string>): Promise<T> => {
     const res = await fetchFn(`${env.apiBase}${path}`, {
       method,
