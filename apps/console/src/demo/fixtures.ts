@@ -68,7 +68,7 @@ export const SELLERS: SellerItem[] = [
 
 export const ORDERS: AdminOrderItem[] = [
   { id: "o-88210", orderNo: "KV-251208-8210", status: "PAID", totalKrw: 84000, buyerId: "b-3381", sellerCount: 2, createdAt: at(8, "09:02") },
-  { id: "o-88209", orderNo: "KV-251208-8209", status: "PLACED", totalKrw: 18500, buyerId: "b-1102", sellerCount: 1, createdAt: at(8, "08:57") },
+  { id: "o-88209", orderNo: "KV-251208-8209", status: "PENDING_PAYMENT", totalKrw: 18500, buyerId: "b-1102", sellerCount: 1, createdAt: at(8, "08:57") },
   { id: "o-88204", orderNo: "KV-251208-8204", status: "SHIPPED", totalKrw: 126000, buyerId: "b-9921", sellerCount: 3, createdAt: at(8, "08:31") },
   { id: "o-88197", orderNo: "KV-251207-8197", status: "CANCELLED", totalKrw: 56000, buyerId: "b-4450", sellerCount: 1, createdAt: at(7, "23:14") },
 ];
