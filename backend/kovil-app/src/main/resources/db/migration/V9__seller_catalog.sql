@@ -1,4 +1,3 @@
--- flyway:executeInTransaction=false
 -- V9 seller + catalog (expand phase, ADR-003 / ADR-039). Baseline V1-V6 untouched.
 -- Expand/contract: new columns are nullable or defaulted so old rows stay valid. Plaintext
 -- seller_profiles.biz_reg_no and products.stock are dropped in a later contract release.
@@ -116,10 +115,10 @@ CREATE TABLE size_chart (
 );
 
 -- Search: FTS on generated tsvector, trigram for Korean substrings and typos.
-CREATE INDEX CONCURRENTLY products_search_fts ON products USING GIN (search_doc);
-CREATE INDEX CONCURRENTLY products_title_trgm ON products USING GIN (title gin_trgm_ops);
-CREATE INDEX CONCURRENTLY products_brand_trgm ON products USING GIN (brand gin_trgm_ops);
+CREATE INDEX products_search_fts ON products USING GIN (search_doc);
+CREATE INDEX products_title_trgm ON products USING GIN (title gin_trgm_ops);
+CREATE INDEX products_brand_trgm ON products USING GIN (brand gin_trgm_ops);
 -- Public listing: LIVE rows only, keyset on (created_at, id).
-CREATE INDEX CONCURRENTLY products_live_newest ON products (created_at DESC, id DESC) WHERE status = 'LIVE';
-CREATE INDEX CONCURRENTLY products_live_category ON products (category_id, created_at DESC, id DESC) WHERE status = 'LIVE';
-CREATE INDEX CONCURRENTLY products_live_price ON products (price_krw, id) WHERE status = 'LIVE';
+CREATE INDEX products_live_newest ON products (created_at DESC, id DESC) WHERE status = 'LIVE';
+CREATE INDEX products_live_category ON products (category_id, created_at DESC, id DESC) WHERE status = 'LIVE';
+CREATE INDEX products_live_price ON products (price_krw, id) WHERE status = 'LIVE';

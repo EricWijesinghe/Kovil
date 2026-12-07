@@ -8,7 +8,7 @@
   "type": "module",
   "scripts": {
     "lint": "eslint .",
-    "build": "style-dictionary build --config style-dictionary.config.mjs",
+    "build": "node style-dictionary.config.mjs",
     "test": "node --test test/tokens.test.mjs && vitest run"
   },
   "dependencies": {

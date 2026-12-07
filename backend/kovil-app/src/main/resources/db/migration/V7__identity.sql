@@ -1,13 +1,11 @@
--- flyway:executeInTransaction=false
 -- Identity expand (ADR-003, ADR-039). Expand only: plaintext users.phone stays until the backfill job
--- encrypts it. CONCURRENTLY indexes must run outside a transaction, so the transactional part is
--- wrapped in explicit BEGIN/COMMIT blocks.
+-- encrypts it. Runs in one transaction: tables are empty before launch, so plain CREATE INDEX is safe;
+-- use CONCURRENTLY in a separate migration (with .conf executeInTransaction=false) once tables hold data.
 -- Key decision: BIGINT internal keys stay; users.public_id carries the UUIDv7 exposed by the API (see
 -- docs/P1-allocation.md section 1, blocker 1).
 
 SET lock_timeout = '3s';
 
-BEGIN;
 
 -- Users: public id, encrypted PII with blind indexes, country, lockout state.
 ALTER TABLE users
@@ -95,9 +93,8 @@ CREATE TABLE login_events (
 );
 CREATE INDEX login_events_user ON login_events (user_id, created_at DESC);
 
-COMMIT;
 
--- Indexes on the existing users table: built without locking writes.
-CREATE UNIQUE INDEX CONCURRENTLY users_public_id_uq ON users (public_id);
-CREATE UNIQUE INDEX CONCURRENTLY users_email_bidx_uq ON users (email_bidx) WHERE email_bidx IS NOT NULL;
-CREATE UNIQUE INDEX CONCURRENTLY users_phone_bidx_uq ON users (phone_bidx) WHERE phone_bidx IS NOT NULL;
+-- Indexes on the existing users table.
+CREATE UNIQUE INDEX users_public_id_uq ON users (public_id);
+CREATE UNIQUE INDEX users_email_bidx_uq ON users (email_bidx) WHERE email_bidx IS NOT NULL;
+CREATE UNIQUE INDEX users_phone_bidx_uq ON users (phone_bidx) WHERE phone_bidx IS NOT NULL;
