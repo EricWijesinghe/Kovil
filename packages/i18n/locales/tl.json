@@ -249,7 +249,8 @@
       "outOfStock": "Ubos na",
       "sizeChart": "Size chart",
       "fit": "Fit",
-      "getApp": "Bumili sa KOVIL app"
+      "getApp": "Bumili sa KOVIL app",
+      "gallery": "Mga larawan ng produkt"
     },
     "category": {
       "empty": "Wala pang produkto.",
@@ -1890,6 +1891,101 @@
       "reauthCode": "6-digit na code",
       "reauthSubmit": "I-verify at burahin ang account",
       "reauthFailed": "Mali o expired na ang code. Suriin ito at subukan muli."
+    }
+  },
+  "cc": {
+    "badge": {
+      "critical": "Kritikal",
+      "dangerDown": "Mapanganib: pagbaba",
+      "dangerUp": "Mapanganib: pagtaas"
+    },
+    "verb": {
+      "raise": "Itaas",
+      "lower": "Ibaba"
+    },
+    "diff": {
+      "title": "Suriin ang mga pagbabago",
+      "confirm": "Kumpirmahin ang mga pagbabago",
+      "cancel": "Kanselahin",
+      "typeKey": "I-type ang {key} para kumpirmahin",
+      "scheduledAt": "Ilalapat sa {at}"
+    },
+    "save": {
+      "region": "Mga hindi pa na-save na setting",
+      "count": "{count} hindi pa na-save na pagbabago",
+      "discard": "Itapon",
+      "review": "Suriin",
+      "reviewSchedule": "Suriin ang iskedyul"
+    },
+    "schedule": {
+      "applyAt": "Ilapat sa",
+      "clear": "I-clear",
+      "none": "Walang nakabinbing iskedyul",
+      "at": "Ilalapat sa {at}",
+      "cancel": "Kanselahin",
+      "cancelFor": "Kanselahin ang naka-iskedyul na pagbabago para sa {key}"
+    },
+    "history": {
+      "close": "Isara",
+      "empty": "Wala pang kasaysayan",
+      "version": "Bersyon {version}",
+      "current": "kasalukuyan",
+      "by": "{actor} noong {at}",
+      "rollback": "Ibalik sa bersyon {version}"
+    },
+    "palette": {
+      "label": "Maghanap ng mga setting",
+      "placeholder": "Maghanap ng mga setting ayon sa key, pangalan, o paglalarawan"
+    },
+    "secret": {
+      "set": "Naka-set (nakatago ang value)",
+      "notSet": "Hindi naka-set"
+    },
+    "err": {
+      "readOnly": "Read-only ang setting na ito",
+      "type": "Maling uri ng value",
+      "choice": "Pumili ng isa sa mga nakalistang opsyon",
+      "number": "Maglagay ng numero",
+      "integer": "Maglagay ng buong numero",
+      "min": "Mas mababa sa minimum",
+      "max": "Mas mataas sa maximum",
+      "maxChars": "Masyadong mahaba",
+      "hex": "Gumamit ng hex na kulay gaya ng #8B70FF",
+      "cidr": "Isang CIDR bawat linya, halimbawa 10.0.0.0/8",
+      "secret": "Itinatakda ang mga secret sa labas ng console",
+      "semver": "Gumamit ng bersyon gaya ng 1.2.3",
+      "schedule": {
+        "invalid": "Pumili ng tamang petsa at oras",
+        "tooSoon": "Mag-iskedyul nang hindi bababa sa 5 minuto mula ngayon",
+        "tooFar": "Mag-iskedyul nang hindi lalampas sa 30 araw mula ngayon"
+      }
+    }
+  },
+  "dash": {
+    "ordersToday": "Mga order ngayon",
+    "payoutsDue": "Mga nakatakdang bayad",
+    "aiBudget": "Badyet sa AI",
+    "fraudQueue": "Pila ng panloloko",
+    "appVersions": "Mga bersyon ng app",
+    "systemHealth": "Kalusugan ng sistema"
+  },
+  "health": {
+    "db": "Database",
+    "queueDepth": "Lalim ng pila",
+    "outboxLag": "Pagkaantala ng outbox",
+    "webhookLag": "Pagkaantala ng payment webhook",
+    "deliveryRate": "Rate ng paghahatid ng push at SMS",
+    "aiBudgetBurn": "Bilis ng paggastos sa badyet ng AI",
+    "appVersions": "Distribusyon ng bersyon ng app",
+    "lastBackup": "Huling backup",
+    "integrations": "Mga integration"
+  },
+  "console": {
+    "security": {
+      "stepUpRequired": "Kumpirmahin sa bagong sign-in para i-save ang pagbabagong ito.",
+      "forbidden": "Hindi pinapayagan ng iyong role na baguhin ang setting na ito.",
+      "lockoutGuard": "Maaari ka nitong i-lock out sa console. Panatilihin ang kasalukuyan mong IP o i-enroll muna ang TOTP.",
+      "allowlistInvalid": "Hindi valid na CIDR ang isa o higit pang IP range."
     }
   }
 }

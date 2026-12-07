@@ -6325,6 +6325,308 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/TelecomCommissionSummary'
+  /v1/admin/settings/registry:
+    get:
+      operationId: listSettingRegistry
+      summary: All specs with effective value, source (DB|ENV|DEFAULT), version and editable flag for the caller
+      responses:
+        '200':
+          description: Registry entries
+        '403':
+          $ref: '#/components/responses/Problem'
+      x-permission: setting:read
+  /v1/admin/settings/groups/{group}:
+    put:
+      operationId: saveSettingGroup
+      summary: All-or-nothing group save; dryRun true returns the diff without writing
+      parameters:
+      - $ref: '#/components/parameters/StepUpToken'
+      - name: group
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Applied or preview result
+        '202':
+          description: At least one critical change queued as change request
+        '400':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+      x-permission: setting:write
+  /v1/admin/settings/{key}/history:
+    get:
+      operationId: listSettingHistory
+      summary: Append-only version history for one key, newest first
+      parameters:
+      - name: key
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+      responses:
+        '200':
+          description: History rows
+        '404':
+          $ref: '#/components/responses/Problem'
+      x-permission: setting:read
+  /v1/admin/settings/{key}/rollback:
+    post:
+      operationId: rollbackSetting
+      summary: Write a new version carrying the value of an older version; history is never deleted
+      parameters:
+      - $ref: '#/components/parameters/StepUpToken'
+      - name: key
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: to
+        in: query
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      responses:
+        '200':
+          description: Applied result
+        '202':
+          description: Queued change request
+        '404':
+          $ref: '#/components/responses/Problem'
+      x-permission: setting:write
+  /v1/admin/settings/schedule:
+    get:
+      operationId: listSettingSchedules
+      summary: Scheduled changes, soonest first
+      responses:
+        '200':
+          description: Schedule rows
+      x-permission: setting:read
+    post:
+      operationId: createSettingSchedule
+      summary: Schedule a change; applyAt must be 5 minutes to 30 days ahead
+      responses:
+        '201':
+          description: Created schedule
+        '400':
+          $ref: '#/components/responses/Problem'
+      x-permission: setting:write
+  /v1/admin/settings/schedule/{id}:
+    delete:
+      operationId: cancelSettingSchedule
+      summary: Cancel a pending schedule
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Cancelled schedule
+        '409':
+          $ref: '#/components/responses/Problem'
+      x-permission: setting:write
+  /v1/config/public:
+    get:
+      operationId: getPublicConfig
+      summary: Public settings and flags for an audience, with ETag and 30 s cache.
+      parameters:
+      - name: audience
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - customer
+          - console
+          default: customer
+      - name: If-None-Match
+        in: header
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Public config document.
+          headers:
+            ETag:
+              schema:
+                type: string
+            Cache-Control:
+              schema:
+                type: string
+                example: public, max-age=30
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicConfigDoc'
+        '304':
+          description: Not modified since If-None-Match.
+        '400':
+          $ref: '#/components/responses/Problem'
+        '403':
+          description: console audience without setting:read.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security: []
+  /v1/config/stream:
+    get:
+      operationId: streamConfigEvents
+      summary: SSE stream of {key, version} epoch changes, filtered to the audience.
+      parameters:
+      - name: audience
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - customer
+          - console
+          default: customer
+      - name: Last-Event-ID
+        in: header
+        required: false
+        description: Last seen version; a newer version is replayed on connect.
+        schema:
+          type: string
+      responses:
+        '200':
+          description: text/event-stream with event "config", id = version, data = LiveEvent.
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        '403':
+          description: console audience without setting:read.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security: []
+  /v1/config/ops:
+    get:
+      operationId: getOpsPublicConfig
+      summary: Public maintenance banner, read-only flag, disabled features and version floors
+      security: []
+      responses:
+        '200':
+          description: Ops public view
+  /v1/config/app-version:
+    get:
+      operationId: checkAppVersion
+      summary: Version verdict for a client platform and version
+      security: []
+      parameters:
+      - name: platform
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - customer_ios
+          - customer_android
+          - customer_web
+      - name: version
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Verdict OK, SOFT_UPDATE or HARD_UPDATE
+        '400':
+          description: Unknown platform
+  /v1/admin/ops/preview:
+    post:
+      operationId: previewOpsChange
+      summary: Server-computed confirm data for a proposed ops change
+      responses:
+        '200':
+          description: Confirm data with dangerDirection and step-up requirements
+        '409':
+          description: Not an ops key
+      x-permission: flag:read
+  /v1/admin/ops/settings/{key}:
+    post:
+      operationId: writeOpsSetting
+      summary: Apply, request, or turn off a kill switch
+      parameters:
+      - name: key
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Applied, or kill_switch_off
+        '202':
+          description: Change request created for a critical key
+        '409':
+          description: CONFIRM_REQUIRED for a dangerous change without confirm
+      x-permission: flag:write
+  /v1/admin/ops/feature-checks/{key}:
+    post:
+      operationId: runFeatureCheck
+      summary: Run the registered self-test and record the outcome
+      parameters:
+      - name: key
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Recorded result with ok and ranAt
+        '404':
+          description: No self-test registered for key
+      x-permission: flag:write
+  /v1/me/capabilities:
+    get:
+      summary: Per-key capability cells for the caller (read, write, step_up, change_request)
+      operationId: getMyCapabilities
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Map of setting key to capability cell
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: object
+                  required:
+                  - read
+                  - write
+                  - step_up
+                  - change_request
+                  properties:
+                    read:
+                      type: boolean
+                    write:
+                      type: boolean
+                    step_up:
+                      type: boolean
+                    change_request:
+                      type: boolean
+        '401':
+          $ref: '#/components/responses/Problem'
+      x-permission: self (authenticated)
 components:
   securitySchemes:
     bearerAuth:
@@ -10868,6 +11170,34 @@ components:
           type: integer
         payableOpenKrw:
           type: integer
+    PublicConfigDoc:
+      type: object
+      required:
+      - version
+      - settings
+      - flags
+      properties:
+        version:
+          type: integer
+          format: int64
+        settings:
+          type: object
+          additionalProperties: true
+        flags:
+          type: object
+          additionalProperties:
+            type: boolean
+    LiveEvent:
+      type: object
+      required:
+      - key
+      - version
+      properties:
+        key:
+          type: string
+        version:
+          type: integer
+          format: int64
   parameters:
     Cursor:
       name: cursor
@@ -10920,6 +11250,12 @@ components:
         type: string
         minLength: 1
         maxLength: 255
+    StepUpToken:
+      name: X-Step-Up-Token
+      in: header
+      required: false
+      schema:
+        type: string
   responses:
     Problem:
       description: Error (application/problem+json)

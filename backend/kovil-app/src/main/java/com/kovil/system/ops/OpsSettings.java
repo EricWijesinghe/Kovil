@@ -22,6 +22,9 @@ public record OpsSettings(
     Map<String, String> minVersions,
     boolean hardUpdate) {
 
+  /** Maintenance can be bypassed by staff only; customers and sellers never bypass it. */
+  static final Set<Role> STAFF_BYPASS_ROLES = EnumSet.of(Role.DEVELOPER, Role.ADMIN, Role.STAFF);
+
   static final String DEFAULT_FLOOR = "1.0.0";
   private static final int MESSAGE_MAX = 200;
 
@@ -47,7 +50,7 @@ public record OpsSettings(
   }
 
   private static Set<Role> roleOrNone(String name) {
-    for (Role role : Role.values()) {
+    for (Role role : STAFF_BYPASS_ROLES) {
       if (role.name().equals(name)) {
         return EnumSet.of(role);
       }

@@ -249,7 +249,8 @@
       "outOfStock": "Habis terjual",
       "sizeChart": "Tabel ukuran",
       "fit": "Potongan",
-      "getApp": "Beli di aplikasi KOVIL"
+      "getApp": "Beli di aplikasi KOVIL",
+      "gallery": "Foto produk"
     },
     "category": {
       "empty": "Belum ada produk.",
@@ -1890,6 +1891,101 @@
       "reauthCode": "Kode 6 digit",
       "reauthSubmit": "Verifikasi dan hapus akun",
       "reauthFailed": "Kode salah atau sudah kedaluwarsa. Periksa dan coba lagi."
+    }
+  },
+  "cc": {
+    "badge": {
+      "critical": "Kritis",
+      "dangerDown": "Berbahaya: menurunkan",
+      "dangerUp": "Berbahaya: menaikkan"
+    },
+    "verb": {
+      "raise": "Naikkan",
+      "lower": "Turunkan"
+    },
+    "diff": {
+      "title": "Tinjau perubahan",
+      "confirm": "Konfirmasi perubahan",
+      "cancel": "Batal",
+      "typeKey": "Ketik {key} untuk mengonfirmasi",
+      "scheduledAt": "Berlaku pada {at}"
+    },
+    "save": {
+      "region": "Pengaturan belum disimpan",
+      "count": "{count} perubahan belum disimpan",
+      "discard": "Buang",
+      "review": "Tinjau",
+      "reviewSchedule": "Tinjau jadwal"
+    },
+    "schedule": {
+      "applyAt": "Terapkan pada",
+      "clear": "Hapus",
+      "none": "Tidak ada jadwal tertunda",
+      "at": "Berlaku pada {at}",
+      "cancel": "Batal",
+      "cancelFor": "Batalkan perubahan terjadwal untuk {key}"
+    },
+    "history": {
+      "close": "Tutup",
+      "empty": "Belum ada riwayat",
+      "version": "Versi {version}",
+      "current": "saat ini",
+      "by": "{actor} pada {at}",
+      "rollback": "Kembalikan ke versi {version}"
+    },
+    "palette": {
+      "label": "Cari pengaturan",
+      "placeholder": "Cari pengaturan berdasarkan kunci, nama, atau deskripsi"
+    },
+    "secret": {
+      "set": "Sudah diatur (nilai disembunyikan)",
+      "notSet": "Belum diatur"
+    },
+    "err": {
+      "readOnly": "Pengaturan ini hanya dapat dibaca",
+      "type": "Tipe nilai salah",
+      "choice": "Pilih salah satu opsi yang tersedia",
+      "number": "Masukkan angka",
+      "integer": "Masukkan bilangan bulat",
+      "min": "Di bawah minimum",
+      "max": "Di atas maksimum",
+      "maxChars": "Terlalu panjang",
+      "hex": "Gunakan warna hex seperti #8B70FF",
+      "cidr": "Satu CIDR per baris, misalnya 10.0.0.0/8",
+      "secret": "Rahasia diatur di luar konsol",
+      "semver": "Gunakan versi seperti 1.2.3",
+      "schedule": {
+        "invalid": "Pilih tanggal dan waktu yang valid",
+        "tooSoon": "Jadwalkan minimal 5 menit ke depan",
+        "tooFar": "Jadwalkan paling lama 30 hari ke depan"
+      }
+    }
+  },
+  "dash": {
+    "ordersToday": "Pesanan hari ini",
+    "payoutsDue": "Pencairan jatuh tempo",
+    "aiBudget": "Anggaran AI",
+    "fraudQueue": "Antrean penipuan",
+    "appVersions": "Versi aplikasi",
+    "systemHealth": "Kesehatan sistem"
+  },
+  "health": {
+    "db": "Basis data",
+    "queueDepth": "Kedalaman antrean",
+    "outboxLag": "Keterlambatan outbox",
+    "webhookLag": "Keterlambatan webhook pembayaran",
+    "deliveryRate": "Tingkat pengiriman push dan SMS",
+    "aiBudgetBurn": "Laju pemakaian anggaran AI",
+    "appVersions": "Distribusi versi aplikasi",
+    "lastBackup": "Cadangan terakhir",
+    "integrations": "Integrasi"
+  },
+  "console": {
+    "security": {
+      "stepUpRequired": "Konfirmasi dengan masuk ulang untuk menyimpan perubahan ini.",
+      "forbidden": "Peran Anda tidak dapat mengubah pengaturan ini.",
+      "lockoutGuard": "Ini akan mengunci Anda dari konsol. Pertahankan IP saat ini atau daftarkan TOTP terlebih dahulu.",
+      "allowlistInvalid": "Satu atau beberapa rentang IP bukan CIDR yang valid."
     }
   }
 }

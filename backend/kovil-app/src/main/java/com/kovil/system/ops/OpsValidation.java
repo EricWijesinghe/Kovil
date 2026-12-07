@@ -1,8 +1,6 @@
 package com.kovil.system.ops;
 
 import com.kovil.shared.error.ProblemException;
-import com.kovil.shared.security.Role;
-import java.util.Arrays;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
@@ -14,7 +12,7 @@ final class OpsValidation {
   private static final int MESSAGE_MAX = 200;
   private static final String FEATURE_KEY_PATTERN = "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$";
   private static final Set<String> ROLE_NAMES =
-      Arrays.stream(Role.values()).map(Enum::name).collect(Collectors.toSet());
+      OpsSettings.STAFF_BYPASS_ROLES.stream().map(Enum::name).collect(Collectors.toSet());
 
   private OpsValidation() {}
 

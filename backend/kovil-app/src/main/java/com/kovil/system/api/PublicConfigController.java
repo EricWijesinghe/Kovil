@@ -1,13 +1,9 @@
 package com.kovil.system.api;
 
-import com.kovil.shared.error.ProblemException;
-import com.kovil.shared.security.Permissions;
 import com.kovil.system.live.ConfigStreamHub;
 import com.kovil.system.live.LiveAudience;
-import com.kovil.system.live.LiveEvent;
 import com.kovil.system.live.PublicConfigDoc;
 import com.kovil.system.live.PublicConfigService;
-import java.io.IOException;
 import java.time.Duration;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
@@ -46,7 +42,7 @@ class PublicConfigController {
       @RequestHeader(value = "If-None-Match", required = false) String ifNoneMatch,
       Authentication authentication) {
     LiveAudience target = LiveAudience.parse(audience);
-    requireAuthIfNeeded(target, authentication);
+    PublicConfigSupport.requireAuthIfNeeded(target, authentication);
     PublicConfigService.Snapshot snapshot = config.snapshot(target);
     if (snapshot.etag().equals(ifNoneMatch)) {
       return ResponseEntity.status(HttpStatus.NOT_MODIFIED)
@@ -65,45 +61,15 @@ class PublicConfigController {
       @RequestHeader(value = "Last-Event-ID", required = false) String lastEventId,
       Authentication authentication) {
     LiveAudience target = LiveAudience.parse(audience);
-    requireAuthIfNeeded(target, authentication);
+    PublicConfigSupport.requireAuthIfNeeded(target, authentication);
     SseEmitter emitter = new SseEmitter(STREAM_TIMEOUT.toMillis());
     Runnable unsubscribe =
-        hub.subscribe(target, parseLastEventId(lastEventId), event -> send(emitter, event));
+        hub.subscribe(
+            target,
+            PublicConfigSupport.parseLastEventId(lastEventId),
+            event -> PublicConfigSupport.send(emitter, event));
     emitter.onCompletion(unsubscribe::run);
     emitter.onError(error -> unsubscribe.run());
     return emitter;
-  }
-
-  private static void requireAuthIfNeeded(LiveAudience audience, Authentication authentication) {
-    if (!audience.requiresAuth()) {
-      return;
-    }
-    boolean canRead =
-        authentication != null
-            && authentication.getAuthorities().stream()
-                .anyMatch(authority -> Permissions.SETTING_READ.equals(authority.getAuthority()));
-    if (!canRead) {
-      throw ProblemException.forbidden("setting:read required for this audience");
-    }
-  }
-
-  private static long parseLastEventId(String raw) {
-    if (raw == null || raw.isBlank()) {
-      return ConfigStreamHub.NO_REPLAY;
-    }
-    try {
-      return Long.parseLong(raw.trim());
-    } catch (NumberFormatException malformed) {
-      return ConfigStreamHub.NO_REPLAY;
-    }
-  }
-
-  private static void send(SseEmitter emitter, LiveEvent event) {
-    try {
-      emitter.send(
-          SseEmitter.event().id(String.valueOf(event.version())).name("config").data(event));
-    } catch (IOException broken) {
-      emitter.completeWithError(broken);
-    }
   }
 }

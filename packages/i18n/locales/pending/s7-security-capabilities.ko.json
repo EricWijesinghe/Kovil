@@ -1,6 +1,0 @@
-{
-  "console.security.stepUpRequired": "이 변경을 저장하려면 다시 로그인해 확인하세요.",
-  "console.security.forbidden": "현재 역할로는 이 설정을 변경할 수 없습니다.",
-  "console.security.lockoutGuard": "이 변경은 콘솔 접근을 잠글 수 있습니다. 현재 IP를 포함하거나 TOTP를 먼저 등록하세요.",
-  "console.security.allowlistInvalid": "일부 IP 범위가 올바른 CIDR 형식이 아닙니다."
-}

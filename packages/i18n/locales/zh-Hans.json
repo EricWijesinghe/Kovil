@@ -249,7 +249,8 @@
       "outOfStock": "已售罄",
       "sizeChart": "尺码表",
       "fit": "版型",
-      "getApp": "在KOVIL应用内购买"
+      "getApp": "在KOVIL应用内购买",
+      "gallery": "商品图片"
     },
     "category": {
       "empty": "暂无商品。",
@@ -1890,6 +1891,101 @@
       "reauthCode": "6 位验证码",
       "reauthSubmit": "验证并删除账户",
       "reauthFailed": "验证码错误或已过期，请检查后重试。"
+    }
+  },
+  "cc": {
+    "badge": {
+      "critical": "关键",
+      "dangerDown": "危险：降低",
+      "dangerUp": "危险：提高"
+    },
+    "verb": {
+      "raise": "提高",
+      "lower": "降低"
+    },
+    "diff": {
+      "title": "审阅更改",
+      "confirm": "确认更改",
+      "cancel": "取消",
+      "typeKey": "输入 {key} 以确认",
+      "scheduledAt": "将于 {at} 生效"
+    },
+    "save": {
+      "region": "未保存的设置",
+      "count": "{count} 项未保存的更改",
+      "discard": "放弃",
+      "review": "审阅",
+      "reviewSchedule": "审阅计划"
+    },
+    "schedule": {
+      "applyAt": "生效时间",
+      "clear": "清除",
+      "none": "没有待执行的计划",
+      "at": "将于 {at} 生效",
+      "cancel": "取消",
+      "cancelFor": "取消 {key} 的计划更改"
+    },
+    "history": {
+      "close": "关闭",
+      "empty": "暂无历史记录",
+      "version": "版本 {version}",
+      "current": "当前",
+      "by": "{actor}，{at}",
+      "rollback": "回滚到版本 {version}"
+    },
+    "palette": {
+      "label": "搜索设置",
+      "placeholder": "按键名、名称或说明搜索设置"
+    },
+    "secret": {
+      "set": "已设置（值已隐藏）",
+      "notSet": "未设置"
+    },
+    "err": {
+      "readOnly": "此设置为只读",
+      "type": "值类型不正确",
+      "choice": "请从列出的选项中选择一个",
+      "number": "请输入数字",
+      "integer": "请输入整数",
+      "min": "低于最小值",
+      "max": "高于最大值",
+      "maxChars": "过长",
+      "hex": "请使用十六进制颜色，例如 #8B70FF",
+      "cidr": "每行一个 CIDR，例如 10.0.0.0/8",
+      "secret": "密钥需在控制台之外设置",
+      "semver": "请使用类似 1.2.3 的版本号",
+      "schedule": {
+        "invalid": "请选择有效的日期和时间",
+        "tooSoon": "请至少提前 5 分钟安排",
+        "tooFar": "请最多提前 30 天安排"
+      }
+    }
+  },
+  "dash": {
+    "ordersToday": "今日订单",
+    "payoutsDue": "待付款项",
+    "aiBudget": "AI 预算",
+    "fraudQueue": "风控队列",
+    "appVersions": "应用版本",
+    "systemHealth": "系统健康"
+  },
+  "health": {
+    "db": "数据库",
+    "queueDepth": "队列深度",
+    "outboxLag": "Outbox 延迟",
+    "webhookLag": "支付 Webhook 延迟",
+    "deliveryRate": "推送与短信送达率",
+    "aiBudgetBurn": "AI 预算消耗",
+    "appVersions": "应用版本分布",
+    "lastBackup": "最近备份",
+    "integrations": "集成"
+  },
+  "console": {
+    "security": {
+      "stepUpRequired": "请重新登录以确认后保存此更改。",
+      "forbidden": "您的角色无法更改此设置。",
+      "lockoutGuard": "这可能会将您锁在控制台之外。请保留当前 IP 或先绑定 TOTP。",
+      "allowlistInvalid": "一个或多个 IP 范围不是有效的 CIDR。"
     }
   }
 }
