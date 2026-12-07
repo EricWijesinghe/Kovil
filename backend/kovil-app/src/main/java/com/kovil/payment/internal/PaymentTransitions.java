@@ -6,11 +6,14 @@ import com.kovil.payment.api.GatewayPayment;
 import com.kovil.payment.api.PaymentEvents.PaymentConfirmed;
 import com.kovil.payment.api.PaymentEvents.PaymentFailed;
 import com.kovil.payment.api.PaymentEvents.VirtualAccountIssued;
+import com.kovil.payment.api.PaymentGateway;
+import com.kovil.payment.api.PaymentRejectedException;
 import com.kovil.payment.api.VirtualAccount;
 import com.kovil.payment.internal.PaymentRepository.Intent;
 import com.kovil.payment.internal.PaymentRepository.Payment;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.security.Role;
+import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -26,12 +29,17 @@ class PaymentTransitions {
   private final PaymentRepository repository;
   private final AuditWriter audit;
   private final ApplicationEventPublisher events;
+  private final PaymentGateway gateway;
 
   PaymentTransitions(
-      PaymentRepository repository, AuditWriter audit, ApplicationEventPublisher events) {
+      PaymentRepository repository,
+      AuditWriter audit,
+      ApplicationEventPublisher events,
+      PaymentGateway gateway) {
     this.repository = repository;
     this.audit = audit;
     this.events = events;
+    this.gateway = gateway;
   }
 
   @Transactional
@@ -85,10 +93,11 @@ class PaymentTransitions {
   private PaymentOutcome recordApproved(Intent intent, GatewayPayment payment) {
     if (payment.totalAmountKrw() != intent.amountKrw()) {
       recordPgMismatch(intent, payment.totalAmountKrw());
+      cancelUnhonored(intent, payment, "AMOUNT_MISMATCH");
       return PaymentOutcome.AMOUNT_MISMATCH;
     }
     if (!repository.markIntentConfirmed(intent.id(), payment.paymentKey())) {
-      return intentAlreadyClosed(intent);
+      return intentAlreadyClosed(intent, payment);
     }
     UUID paymentId = Ids.newUuidV7();
     repository.insertPayment(
@@ -112,8 +121,11 @@ class PaymentTransitions {
     return PaymentOutcome.CONFIRMED;
   }
 
-  /** Approved at Toss after the intent failed or expired: money moved, so flag for staff. */
-  private PaymentOutcome intentAlreadyClosed(Intent intent) {
+  /**
+   * Approved at Toss after the intent failed or expired. There is no order left to pay, so the full
+   * approved amount goes back to the buyer and staff can see it in the audit trail.
+   */
+  private PaymentOutcome intentAlreadyClosed(Intent intent, GatewayPayment payment) {
     String state = repository.stateOf(intent.id()).orElse("UNKNOWN");
     if ("CONFIRMED".equals(state)) {
       return PaymentOutcome.CONFIRMED;
@@ -128,7 +140,34 @@ class PaymentTransitions {
             null,
             "{\"state\":\"" + state + "\"}",
             null));
+    cancelUnhonored(intent, payment, "LATE_APPROVAL");
     return PaymentOutcome.NEEDS_REVIEW;
+  }
+
+  /**
+   * Cancels a Toss approval this system will not honor. Keyed by the payment key, so a webhook
+   * replay sends the same cancel. A rejection means Toss will not refund it (already canceled or
+   * too late), so it is left for staff; a gateway outage throws so the webhook or confirm is
+   * retried.
+   */
+  private void cancelUnhonored(Intent intent, GatewayPayment payment, String reason) {
+    UUID key =
+        UUID.nameUUIDFromBytes(
+            ("unhonored:" + payment.paymentKey()).getBytes(StandardCharsets.UTF_8));
+    try {
+      gateway.cancel(payment.paymentKey(), reason, payment.totalAmountKrw(), key);
+    } catch (PaymentRejectedException e) {
+      audit.append(
+          new AuditEvent(
+              intent.buyerId(),
+              Role.CUSTOMER,
+              "payment.unhonored_cancel_rejected",
+              TARGET_TYPE,
+              intent.id().toString(),
+              null,
+              "{\"reason\":\"" + reason + "\"}",
+              null));
+    }
   }
 
   private void recordPgMismatch(Intent intent, long pgAmountKrw) {

@@ -13,6 +13,7 @@ import com.kovil.payment.api.GatewayPayment;
 import com.kovil.payment.api.PaymentEvents.PaymentConfirmed;
 import com.kovil.payment.api.PaymentEvents.PaymentFailed;
 import com.kovil.payment.api.PaymentEvents.VirtualAccountIssued;
+import com.kovil.payment.api.PaymentGateway;
 import com.kovil.payment.api.VirtualAccount;
 import com.kovil.payment.internal.PaymentRepository.Intent;
 import java.time.Instant;
@@ -39,7 +40,9 @@ class DepositStateMachineTest {
   void setUp() {
     repository = mock(PaymentRepository.class);
     events = mock(ApplicationEventPublisher.class);
-    transitions = new PaymentTransitions(repository, mock(AuditWriter.class), events);
+    transitions =
+        new PaymentTransitions(
+            repository, mock(AuditWriter.class), events, mock(PaymentGateway.class));
   }
 
   @Test

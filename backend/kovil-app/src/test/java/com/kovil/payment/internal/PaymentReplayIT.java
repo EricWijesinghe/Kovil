@@ -61,8 +61,8 @@ class PaymentReplayIT extends PostgresIntegrationTest {
     jdbc = JdbcClient.create(dataSource);
     repository = new PaymentRepository(jdbc);
     events = mock(ApplicationEventPublisher.class);
-    var transitions = new PaymentTransitions(repository, mock(AuditWriter.class), events);
     PaymentGateway gateway = new FixedGateway();
+    var transitions = new PaymentTransitions(repository, mock(AuditWriter.class), events, gateway);
     var reconciler = new PaymentReconciler(repository, transitions, gateway);
     webhooks =
         new TossWebhookService(
