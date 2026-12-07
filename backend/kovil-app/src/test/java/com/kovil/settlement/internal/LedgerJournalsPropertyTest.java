@@ -31,8 +31,16 @@ class LedgerJournalsPropertyTest {
       FeeSplit split = FeeCalculator.split(gross, policy);
 
       assertThat(sum(LedgerJournals.paymentConfirmed(amount, gross))).isZero();
-      assertThat(sum(LedgerJournals.orderReleased(sellerId, split))).isZero();
-      assertThat(sum(LedgerJournals.releaseReversed(sellerId, split))).isZero();
+      assertThat(
+              sum(
+                  LedgerJournals.orderReleased(
+                      sellerId, split.grossKrw(), split.payableKrw(), split.feeKrw())))
+          .isZero();
+      assertThat(
+              sum(
+                  LedgerJournals.releaseReversed(
+                      sellerId, split.grossKrw(), split.payableKrw(), split.feeKrw())))
+          .isZero();
       assertThat(sum(LedgerJournals.refundIssued(gross))).isZero();
       assertThat(sum(LedgerJournals.payoutRequested(sellerId, payoutKrw))).isZero();
       assertThat(sum(LedgerJournals.payoutReversed(sellerId, payoutKrw))).isZero();

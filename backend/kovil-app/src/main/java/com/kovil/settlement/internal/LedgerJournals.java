@@ -25,11 +25,12 @@ final class LedgerJournals {
   }
 
   /** 구매확정 or D+N: buyer obligation moves to the seller payable and the platform fee. */
-  static List<JournalLine> orderReleased(long sellerId, FeeSplit split) {
+  static List<JournalLine> orderReleased(
+      long sellerId, long grossKrw, long payableKrw, long feeKrw) {
     return List.of(
-        new JournalLine(BUYER_RECEIVABLE, split.grossKrw()),
-        new JournalLine(sellerPayable(sellerId), -split.payableKrw()),
-        new JournalLine(PLATFORM_FEE_REVENUE, -split.feeKrw()));
+        new JournalLine(BUYER_RECEIVABLE, grossKrw),
+        new JournalLine(sellerPayable(sellerId), -payableKrw),
+        new JournalLine(PLATFORM_FEE_REVENUE, -feeKrw));
   }
 
   /** Cash back to the buyer. Pairs with {@link #releaseReversed} when the order was released. */
@@ -38,11 +39,13 @@ final class LedgerJournals {
         new JournalLine(BUYER_RECEIVABLE, grossKrw), new JournalLine(PG_CLEARING, -grossKrw));
   }
 
-  static List<JournalLine> releaseReversed(long sellerId, FeeSplit split) {
+  /** Claws back the seller share of a refund of grossKrw; payable and fee portions sum to it. */
+  static List<JournalLine> releaseReversed(
+      long sellerId, long grossKrw, long payableKrw, long feeKrw) {
     return List.of(
-        new JournalLine(sellerPayable(sellerId), split.payableKrw()),
-        new JournalLine(PLATFORM_FEE_REVENUE, split.feeKrw()),
-        new JournalLine(BUYER_RECEIVABLE, -split.grossKrw()));
+        new JournalLine(sellerPayable(sellerId), payableKrw),
+        new JournalLine(PLATFORM_FEE_REVENUE, feeKrw),
+        new JournalLine(BUYER_RECEIVABLE, -grossKrw));
   }
 
   /** Holds funds for a proposed payout. */

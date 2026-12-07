@@ -5,7 +5,8 @@ import java.util.UUID;
 
 /**
  * Settlement-side events. P3 order and refund publishers that lack these records must publish them
- * (or a bridge must). Refund amount must equal the seller order gross (partial refunds: P5).
+ * (or a bridge must). A refund may be partial: amountKrw is at most the line's unrefunded gross,
+ * and repeated refunds for one seller order are reversed pro rata (H4).
  */
 public final class SettlementInbound {
 

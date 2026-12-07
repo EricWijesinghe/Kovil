@@ -14,10 +14,35 @@ class SettlementRepository {
 
   record SellerOrderLine(UUID sellerOrderId, long sellerId, long subtotalKrw) {}
 
-  record SettlementRow(UUID sellerOrderId, long sellerId, String status, FeeSplit split) {}
+  /** Original split plus cumulative refunded amounts; remaining* is what is still owed. */
+  record SettlementRow(
+      UUID sellerOrderId,
+      long sellerId,
+      String status,
+      FeeSplit split,
+      long refundedPayableKrw,
+      long refundedFeeKrw) {
+
+    long refundedKrw() {
+      return refundedPayableKrw + refundedFeeKrw;
+    }
+
+    long remainingGrossKrw() {
+      return split.grossKrw() - refundedKrw();
+    }
+
+    long remainingPayableKrw() {
+      return split.payableKrw() - refundedPayableKrw;
+    }
+
+    long remainingFeeKrw() {
+      return split.feeKrw() - refundedFeeKrw;
+    }
+  }
 
   private static final String ROW_COLUMNS =
-      "seller_order_id, seller_id, status, gross_krw, commission_krw, pg_fee_krw, payable_krw";
+      "seller_order_id, seller_id, status, gross_krw, commission_krw, pg_fee_krw, payable_krw,"
+          + " refunded_payable_krw, refunded_fee_krw";
 
   private final JdbcClient jdbc;
 
@@ -77,8 +102,15 @@ class SettlementRepository {
         .update();
   }
 
-  void markReversed(UUID sellerOrderId) {
-    jdbc.sql("UPDATE seller_settlement SET status = 'REVERSED' WHERE seller_order_id = :id")
+  void applyRefund(UUID sellerOrderId, long payableKrw, long feeKrw, String status) {
+    jdbc.sql(
+            "UPDATE seller_settlement SET status = :st,"
+                + " refunded_payable_krw = refunded_payable_krw + :p,"
+                + " refunded_fee_krw = refunded_fee_krw + :f"
+                + " WHERE seller_order_id = :id")
+        .param("st", status)
+        .param("p", payableKrw)
+        .param("f", feeKrw)
         .param("id", sellerOrderId)
         .update();
   }
@@ -107,7 +139,7 @@ class SettlementRepository {
 
   long pendingPayableKrw(long sellerId) {
     return jdbc.sql(
-            "SELECT COALESCE(SUM(payable_krw), 0) FROM seller_settlement"
+            "SELECT COALESCE(SUM(payable_krw - refunded_payable_krw), 0) FROM seller_settlement"
                 + " WHERE seller_id = :s AND status = 'PENDING'")
         .param("s", sellerId)
         .query(Long.class)
@@ -125,6 +157,8 @@ class SettlementRepository {
         rs.getObject("seller_order_id", UUID.class),
         rs.getLong("seller_id"),
         rs.getString("status"),
-        split);
+        split,
+        rs.getLong("refunded_payable_krw"),
+        rs.getLong("refunded_fee_krw"));
   }
 }

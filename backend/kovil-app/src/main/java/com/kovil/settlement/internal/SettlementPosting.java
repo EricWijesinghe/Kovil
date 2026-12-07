@@ -34,14 +34,24 @@ class SettlementPosting {
     if (row == null || !"PENDING".equals(row.status())) {
       return false;
     }
-    poster.postOnce("order_confirmed", sellerOrderId, orderReleased(row.sellerId(), row.split()));
+    poster.postOnce(
+        "order_confirmed",
+        sellerOrderId,
+        orderReleased(
+            row.sellerId(),
+            row.remainingGrossKrw(),
+            row.remainingPayableKrw(),
+            row.remainingFeeKrw()));
     repository.markReleased(sellerOrderId, clock.instant());
     return true;
   }
 
   /**
-   * Full refund of one seller order. If already released, the release is reversed first so the
-   * seller payable is clawed back. Partial refunds are not modelled yet (P5 E07).
+   * Refund of amountKrw against one seller order line, keyed by refundId so a replay is a no-op.
+   * The seller payable and platform fee give back their pro-rata share of the refund: the fee share
+   * is cumulative-rounded (round(fee * refunded / gross)), so repeated partial refunds sum exactly
+   * and never exceed the original split. A PENDING line is reduced so the later release pays the
+   * remainder; a RELEASED line is clawed back now. The line is REVERSED when fully refunded.
    */
   @Transactional
   public boolean reverse(UUID refundId, UUID sellerOrderId, long amountKrw) {
@@ -52,15 +62,33 @@ class SettlementPosting {
     if ("REVERSED".equals(row.status())) {
       return false;
     }
-    if (row.split().grossKrw() != amountKrw) {
-      throw new IllegalArgumentException("partial refund not supported for " + sellerOrderId);
+    if (amountKrw <= 0 || amountKrw > row.remainingGrossKrw()) {
+      throw new IllegalArgumentException("refund exceeds unrefunded amount for " + sellerOrderId);
     }
+    if (poster.postOnce("refund_issued", refundId, refundIssued(amountKrw)).isEmpty()) {
+      return false;
+    }
+    long refundedAfter = row.refundedKrw() + amountKrw;
+    long feeAfter = cumulativeFeeShare(row.split(), refundedAfter);
+    long feePart = feeAfter - row.refundedFeeKrw();
+    long payablePart = amountKrw - feePart;
     if ("RELEASED".equals(row.status())) {
       poster.postOnce(
-          "refund_reversal", sellerOrderId, releaseReversed(row.sellerId(), row.split()));
+          "refund_reversal",
+          refundId,
+          releaseReversed(row.sellerId(), amountKrw, payablePart, feePart));
     }
-    poster.postOnce("refund_issued", refundId, refundIssued(amountKrw));
-    repository.markReversed(sellerOrderId);
+    String status = refundedAfter == row.split().grossKrw() ? "REVERSED" : row.status();
+    repository.applyRefund(sellerOrderId, payablePart, feePart, status);
     return true;
+  }
+
+  /**
+   * round(fee * refundedKrw / gross), HALF_UP, exact in long arithmetic. Gross is never zero here.
+   */
+  static long cumulativeFeeShare(FeeSplit split, long refundedKrw) {
+    long gross = split.grossKrw();
+    long doubledFeeShare = Math.multiplyExact(Math.multiplyExact(split.feeKrw(), refundedKrw), 2L);
+    return Math.addExact(doubledFeeShare, gross) / Math.multiplyExact(gross, 2L);
   }
 }
