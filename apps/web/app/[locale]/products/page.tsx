@@ -4,7 +4,6 @@ import { getCategoryProducts, getProductList, type ProductSummary } from "@/lib/
 import { CATEGORY_LABEL, CATEGORY_SLUGS, isCategorySlug, type CategorySlug } from "@/lib/categories";
 import { copy, type CopyKey } from "@/lib/copy";
 import type { Locale } from "@/lib/locales";
-import { t } from "@/lib/messages";
 import { localeOrNotFound } from "@/lib/route";
 import { pageMetadata } from "@/lib/metadata";
 import { ProductCard } from "@/components/ProductCard";
@@ -126,7 +125,7 @@ export default async function ProductsPage({ params, searchParams }: Props) {
           textFor={(max) => copy(locale, PRICE_LABEL[max])}
         />
         <FilterChips
-          label={t(locale, "w.search.sortLabel")}
+          label={copy(locale, "filterSort")}
           options={SORTS}
           active={filters.sort}
           hrefFor={(sort) => filtersHref(locale, { ...filters, sort })}

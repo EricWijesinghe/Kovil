@@ -857,6 +857,15 @@ a {
 }
 
 @media (max-width: 560px) {
+  .k-consent-actions {
+    width: 100%;
+    margin-inline-start: 0;
+  }
+
+  .k-consent-actions button {
+    flex: 1 1 0;
+  }
+
   .k-header {
     border-radius: var(--k-radius-lg);
   }
