@@ -89,11 +89,12 @@ jobs:
         continue-on-error: true
         name: Build shared UI tokens
         run: pnpm --filter @kovil/ui build
+      # Each app builds, serves and captures on its own: one failed build never skips another app's shots.
       - id: build-console
         if: steps.deps.outcome == 'success'
         continue-on-error: true
-        env: { VITE_API_BASE_URL: "${{ env.API_BASE }}" }
-        run: pnpm --filter @kovil/console build
+        name: Console demo build (mock data, no API)
+        run: pnpm --filter @kovil/console build:demo
       - id: build-web
         if: steps.deps.outcome == 'success'
         continue-on-error: true
@@ -101,23 +102,42 @@ jobs:
         # Well-known files need Apple/Android ids; the visual build only needs to compile.
         env: { KOVIL_WELL_KNOWN_SKIP: "1" }
         run: pnpm --filter @kovil/web build
+      - id: customer-build
+        if: steps.ui-build.outcome == 'success'
+        continue-on-error: true
+        name: Customer demo web export (mock data, no API)
+        env: { EXPO_PUBLIC_DEMO: "1" }
+        run: pnpm --filter @kovil/customer exec expo export --platform web --output-dir dist --clear
       - id: browsers
         if: steps.deps.outcome == 'success'
         continue-on-error: true
         run: pnpm --filter @kovil/e2e install-browsers
-      - id: serve
-        if: steps.browsers.outcome == 'success'
+      - id: serve-console
+        if: steps.build-console.outcome == 'success' && steps.browsers.outcome == 'success'
         continue-on-error: true
-        name: Serve built apps
+        name: Serve console demo
         run: |
           pnpm --filter @kovil/console exec vite preview --host 127.0.0.1 --port 4173 --strictPort > "$RUNNER_TEMP/console.log" 2>&1 &
-          pnpm --filter @kovil/web exec next start --hostname 127.0.0.1 --port 3000 > "$RUNNER_TEMP/web.log" 2>&1 &
           curl --retry 30 --retry-delay 2 --retry-connrefused -fsS http://127.0.0.1:4173/ -o /dev/null
-          curl --retry 30 --retry-delay 2 --retry-connrefused -fsS http://127.0.0.1:3000/en -o /dev/null
-      - id: shots
-        if: steps.serve.outcome == 'success'
+      - id: serve-web
+        if: steps.build-web.outcome == 'success' && steps.browsers.outcome == 'success'
         continue-on-error: true
-        name: Capture screenshots and axe
+        name: Serve web
+        run: |
+          pnpm --filter @kovil/web exec next start --hostname 127.0.0.1 --port 3000 > "$RUNNER_TEMP/web.log" 2>&1 &
+          curl --retry 30 --retry-delay 2 --retry-connrefused -fsS http://127.0.0.1:3000/en -o /dev/null
+      - id: serve-customer
+        if: steps.customer-build.outcome == 'success' && steps.browsers.outcome == 'success'
+        continue-on-error: true
+        name: Serve customer demo
+        run: |
+          pnpm --filter @kovil/customer exec node scripts/serve-demo.mjs 8081 > "$RUNNER_TEMP/customer-demo.log" 2>&1 &
+          curl --retry 30 --retry-delay 2 --retry-connrefused -fsS http://127.0.0.1:8081/ -o /dev/null
+      # ui-screenshots: console-* and web-* PNGs (per-test failures do not block the other apps' shots).
+      - id: shots
+        if: steps.browsers.outcome == 'success' && (steps.serve-console.outcome == 'success' || steps.serve-web.outcome == 'success')
+        continue-on-error: true
+        name: Capture console and web screenshots and axe
         env:
           CI: "true"
           VISUAL_QA: "1"
@@ -125,22 +145,8 @@ jobs:
           CONSOLE_BASE_URL: http://127.0.0.1:4173
           WEB_BASE_URL: http://127.0.0.1:3000
         run: pnpm --filter @kovil/e2e exec playwright test --project=visual ui-screenshots
-      # Customer demo: fabricated catalog and session (EXPO_PUBLIC_DEMO=1 is refused by app.config.ts in release builds).
-      - id: customer-build
-        if: steps.deps.outcome == 'success'
-        continue-on-error: true
-        name: Customer demo web export (mock data, no API)
-        env: { EXPO_PUBLIC_DEMO: "1" }
-        run: pnpm --filter @kovil/customer exec expo export --platform web --output-dir dist --clear
-      - id: customer-serve
-        if: steps.customer-build.outcome == 'success' && steps.browsers.outcome == 'success'
-        continue-on-error: true
-        name: Serve customer demo
-        run: |
-          pnpm --filter @kovil/customer exec node scripts/serve-demo.mjs 8081 > "$RUNNER_TEMP/customer-demo.log" 2>&1 &
-          curl --retry 30 --retry-delay 2 --retry-connrefused -fsS http://127.0.0.1:8081/ -o /dev/null
       - id: customer-shots
-        if: steps.customer-serve.outcome == 'success'
+        if: steps.serve-customer.outcome == 'success'
         continue-on-error: true
         name: Capture customer screenshots
         env:
