@@ -37,7 +37,7 @@ export function FitSummary({ productId, locale }: { productId: string; locale: s
           <View style={{ flex: 1, height: 6, borderRadius: 3, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.12)" }}>
             <View style={{ width: `${r.pct}%`, height: 6, backgroundColor: "rgba(255,255,255,0.7)" }} />
           </View>
-          <Txt variant="caption" faint style={{ width: 40, textAlign: "right" }}>{`${r.pct}%`}</Txt>
+          <Txt variant="caption" faint style={{ width: 40, textAlign: "center" }}>{`${r.pct}%`}</Txt>
         </View>
       ))}
     </View>

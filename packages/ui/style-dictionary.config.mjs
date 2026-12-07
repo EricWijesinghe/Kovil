@@ -5,6 +5,8 @@ import { themeDts, themeJs } from "./scripts/rn-theme.mjs";
 
 const sd = new StyleDictionary({
   source: ["tokens.json"],
+  // tokens.json is W3C DTCG ($value); without this SD reads `value`, emits undefined and the d.ts says number.
+  usesDtcg: true,
   platforms: {
     css: {
       transformGroup: "css",

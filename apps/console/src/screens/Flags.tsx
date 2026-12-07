@@ -1,13 +1,13 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { createFlagsApi, type FeatureFlag, type FlagUpdate } from "../api/flags";
-import { api } from "../api/instance";
+import { client } from "../api/instance";
 import { errorMessage } from "../api/errors";
 import { Gate } from "../ui/Gate";
 import { Button, Failed, Field, Loading, Muted, Panel, PageTitle } from "../ui/primitives";
 import { t } from "../i18n/useT";
 
-const flags = createFlagsApi(api);
+const flags = createFlagsApi(client);
 
 /** DEVELOPER-only. Kill switch forces a feature off regardless of rollout or targeting. */
 export function FlagsScreen() {

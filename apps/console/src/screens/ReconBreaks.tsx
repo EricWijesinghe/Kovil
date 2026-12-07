@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { api } from "../api/instance";
+import { client } from "../api/instance";
 import { formatKrw } from "../i18n/format";
 import { t } from "../i18n/useT";
 import { Gate } from "../ui/Gate";
@@ -29,7 +29,7 @@ function ReconBreaksView() {
   const [status, setStatus] = useState<BreakStatus>("OPEN");
   const q = useQuery({
     queryKey: ["recon-breaks", status],
-    queryFn: () => api.get<ReconBreak[]>("/v1/admin/settlement/recon-breaks", { status }),
+    queryFn: () => client.get<ReconBreak[]>("/v1/admin/settlement/recon-breaks", { status }),
   });
 
   return (
