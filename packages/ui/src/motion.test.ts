@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  AQUA_PERIOD_S, aquaDrift, aquaPeriodS, jellyScale, liquidLevel, rippleMaxRadius, rippleRadius, shimmerOffset,
   DISMISS_FRACTION, DURATION, HIGHLIGHT_OPACITY, LARGE_TITLE_DISTANCE, PRESS_SCALE, SPRING, SPRING_PRESETS,
   highlightOpacity, largeTitleProgress, largeTitleSize, shouldDismissSheet, sheetDragOffset, staggerDelay, transitionFor,
 } from "./motion";
@@ -90,5 +91,57 @@ describe("sheet drag-to-dismiss", () => {
     expect(shouldDismissSheet(40, 0.9, h)).toBe(true);
     expect(shouldDismissSheet(40, 0.1, h)).toBe(false);
     expect(shouldDismissSheet(400, 0, 0)).toBe(false);
+  });
+});
+
+
+describe("watery motion presets", () => {
+  it("squashes on press and rests still under reduced motion", () => {
+    expect(jellyScale(true, false)).toEqual({ x: 1.02, y: 0.96 });
+    expect(jellyScale(true, true)).toEqual({ x: 1, y: 1 });
+    expect(jellyScale(false, false)).toEqual({ x: 1, y: 1 });
+  });
+
+  it("ripple grows monotonically from 0 to the full radius and clamps progress", () => {
+    expect(rippleRadius(0, 100)).toBe(0);
+    expect(rippleRadius(1, 100)).toBeCloseTo(100, 10);
+    expect(rippleRadius(0.3, 100)).toBeLessThan(rippleRadius(0.6, 100));
+    expect(rippleRadius(2, 100)).toBeCloseTo(100, 10);
+    expect(() => rippleRadius(0.5, -1)).toThrow(RangeError);
+  });
+
+  it("ripple covers the farthest corner from the touch point", () => {
+    expect(rippleMaxRadius(0, 0, 30, 40)).toBeCloseTo(50, 10);
+    expect(rippleMaxRadius(15, 20, 30, 40)).toBeCloseTo(Math.hypot(15, 20), 10);
+  });
+
+  it("liquid level wobbles around the fill and stays in 0..1", () => {
+    expect(liquidLevel(0.5, 0)).toBeCloseTo(0.5, 10);
+    expect(liquidLevel(0.5, 0.25)).toBeCloseTo(0.54, 10);
+    expect(liquidLevel(1, 0.25)).toBe(1);
+    expect(liquidLevel(0, 0.75)).toBe(0);
+  });
+
+  it("shimmer sweeps from -width to +width", () => {
+    expect(shimmerOffset(0, 120)).toBe(-120);
+    expect(shimmerOffset(0.5, 120)).toBe(0);
+    expect(shimmerOffset(1, 120)).toBe(120);
+    expect(() => shimmerOffset(0.5, 0)).toThrow(RangeError);
+  });
+});
+
+describe("aurora drift", () => {
+  it("keeps every blob period within the 20-40 s band", () => {
+    for (let i = 0; i < 12; i += 1) {
+      const p = aquaPeriodS(i);
+      expect(p).toBeGreaterThanOrEqual(AQUA_PERIOD_S.min);
+      expect(p).toBeLessThanOrEqual(AQUA_PERIOD_S.max);
+    }
+  });
+
+  it("drifts within its amplitude and holds still under reduced motion", () => {
+    for (let t = 0; t < 40; t += 0.7) expect(Math.abs(aquaDrift(t, 30, 24))).toBeLessThanOrEqual(24 + 1e-9);
+    expect(aquaDrift(7, 30, 24, true)).toBe(0);
+    expect(() => aquaDrift(1, 0, 24)).toThrow(RangeError);
   });
 });

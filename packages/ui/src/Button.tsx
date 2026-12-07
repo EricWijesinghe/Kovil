@@ -10,7 +10,7 @@ export function Button({ label, onPress, kind = "primary", icon, busy, disabled,
   busy?: boolean; disabled?: boolean; style?: StyleProp<ViewStyle>;
 }) {
   const off = disabled || busy;
-  // Saffron CTA: ink label. Danger fill: white label. Both clear AA (contrast.test.mjs).
+  // Blue CTA (rev.4): white label. Danger fill: white label. Both clear AA (contrast.test.mjs).
   const onFill = kind === "danger" ? color.onDanger : kind === "glass" ? color.text : color.action.onBg;
   const content = (
     <View style={styles.row}>
@@ -26,7 +26,7 @@ export function Button({ label, onPress, kind = "primary", icon, busy, disabled,
       {kind === "glass" ? (
         <Glass radius={radius.pill} strong style={styles.pad}>{content}</Glass>
       ) : (
-        <View style={[styles.pad, styles.pill, { backgroundColor: kind === "danger" ? color.danger : color.saffron }]}>
+        <View style={[styles.pad, styles.pill, { backgroundColor: kind === "danger" ? color.danger : color.action.bg }]}>
           {content}
         </View>
       )}

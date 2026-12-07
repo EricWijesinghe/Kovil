@@ -17,5 +17,17 @@ test("saffron is a fill only, never text (ADR-030 rev.3)", () => {
 test("light is the default: white page, near-white aurora end", () => {
   assert.equal(tokens.color.light.bg.$value, "#FFFFFF");
   assert.equal(tokens.color.aurora.start.$value, "#FFFFFF");
-  assert.equal(tokens.color.text.$value, "#1D1D1F");
+  assert.equal(tokens.color.text.$value, "#1B2B44");
+});
+
+test("rev.4 primary action is vivid blue with a white label, not saffron (HireVisa-inspired)", () => {
+  assert.equal(tokens.color.action.bg.$value, "#2563EB");
+  assert.equal(tokens.color.action.onBg.$value, "#FFFFFF");
+  assert.notEqual(tokens.color.action.bg.$value, "{color.saffron}");
+});
+
+test("rev.4 deals accent is saffron with ink label; sparkle highlights use the sunny yellow", () => {
+  assert.equal(tokens.color.saffron.$value, "#F5A524");
+  assert.equal(tokens.color.sparkle.bg.$value, "#FFC93C");
+  assert.equal(tokens.color.sparkle.onBg.$value, "{color.ink}");
 });
