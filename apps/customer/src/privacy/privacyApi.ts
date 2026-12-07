@@ -38,8 +38,27 @@ export const getConsentStatus = (token: string) =>
 export const acceptDocuments = (token: string, documentIds: string[]) =>
   apiRequest<ConsentStatus>("/v1/me/privacy/acceptances", { method: "POST", token, body: { documentIds } });
 
-export const requestAccountDeletion = (token: string) =>
-  apiRequest<DeletionView>("/v1/me/privacy/deletion", { method: "POST", token, body: { confirm: true } });
+export type StepUpChannel = "EMAIL" | "PHONE";
+
+/** OTP to the caller's own email or phone. Refused (400) when TOTP is enrolled or the channel has no contact. */
+export const requestStepUpOtp = (token: string, channel: StepUpChannel) =>
+  apiRequest<void>("/v1/auth/step-up/otp", { method: "POST", token, body: { channel } });
+
+/** TOTP code when enrolled, else the OTP for `channel`. Returns the 5 min single-use step-up token. */
+export const issueStepUpToken = (token: string, code: string, channel?: StepUpChannel) =>
+  apiRequest<{ stepUpToken: string; expiresAt: string }>("/v1/auth/step-up", {
+    method: "POST",
+    token,
+    body: { code, channel },
+  });
+
+export const requestAccountDeletion = (token: string, stepUpToken: string) =>
+  apiRequest<DeletionView>("/v1/me/privacy/deletion", {
+    method: "POST",
+    token,
+    stepUpToken,
+    body: { confirm: true },
+  });
 
 export const requestDataExport = (token: string) =>
   apiRequest<ExportView>("/v1/me/privacy/exports", { method: "POST", token });

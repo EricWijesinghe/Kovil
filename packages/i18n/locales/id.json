@@ -1,75 +1,1894 @@
 {
- "c": {
-  "tagline": "Semua yang Anda butuhkan, harga desa.",
-  "search": "Cari pakaian, makanan, USIM…",
-  "categories": "Kategori",
-  "seeAll": "Lihat semua",
-  "addToCart": "Tambah ke keranjang",
-  "buyNow": "Beli sekarang",
-  "cart": "Keranjang",
-  "home": "Beranda",
-  "explore": "Jelajahi",
-  "account": "Akun",
-  "emptyCart": "Keranjang Anda kosong",
-  "checkout": "Checkout",
-  "total": "Total",
-  "language": "Bahasa",
-  "signIn": "Masuk",
-  "signOut": "Keluar",
-  "phone": "Nomor telepon",
-  "sendCode": "Kirim kode",
-  "code": "Kode 6 digit",
-  "verify": "Verifikasi",
-  "inStock": "Stok {count}",
-  "soldOut": "Habis",
-  "save": "Hemat {pct}%",
-  "origin": "Asal",
-  "soldBy": "Dijual oleh {name}",
-  "newcomerKit": "Paket Pendatang Baru",
-  "newcomerKitSub": "Semua untuk minggu pertama di Korea",
-  "usimTitle": "Dapatkan SIM Korea",
-  "usimSub": "Aktifkan dalam bahasa Anda",
-  "tasteOfHome": "Rasa Kampung Halaman",
-  "tasteOfHomeSub": "Makanan dari negara Anda",
-  "retry": "Coba lagi",
-  "errorGeneric": "Terjadi kesalahan",
-  "loading": "Memuat…",
-  "remove": "Hapus",
-  "trending": "Sedang tren",
-  "deals": "Promo desa",
-  "noResults": "Tidak ada hasil",
-  "added": "Ditambahkan ke keranjang"
- },
- "k": {
-  "checkout": "Checkout",
-  "shipTo": "Kirim ke",
-  "addAddress": "Tambah alamat",
-  "searchAddress": "Cari nama jalan atau gedung",
-  "useLocation": "Gunakan lokasi saya",
-  "recipient": "Penerima",
-  "detail": "Unit/kamar (mis. 101-1203)",
-  "saveAddress": "Simpan alamat",
-  "shipping": "Ongkir",
-  "free": "Gratis",
-  "pay": "Bayar {amount}",
-  "paid": "Pembayaran berhasil",
-  "payFailed": "Pembayaran belum selesai",
-  "orders": "Pesanan saya",
-  "cancelOrder": "Batalkan pesanan",
-  "received": "Sudah saya terima",
-  "track": "Nomor resi",
-  "itemsTotal": "Harga barang",
-  "noOrders": "Belum ada pesanan",
-  "signInToCheckout": "Masuk untuk checkout"
- },
- "st": {
-  "CREATED": "Menunggu pembayaran",
-  "PAID": "Dibayar",
-  "CANCELLED": "Dibatalkan",
-  "EXPIRED": "Kedaluwarsa",
-  "COMPLETED": "Selesai",
-  "PREPARING": "Disiapkan",
-  "SHIPPED": "Dikirim",
-  "DELIVERED": "Terkirim"
- }
+  "c": {
+    "tagline": "Semua yang Anda butuhkan, dengan harga kampung.",
+    "search": "Cari baju, makanan, USIM…",
+    "categories": "Kategori",
+    "seeAll": "Lihat semua",
+    "addToCart": "Tambah ke keranjang",
+    "buyNow": "Beli sekarang",
+    "cart": "Keranjang",
+    "home": "Beranda",
+    "explore": "Jelajahi",
+    "account": "Akun",
+    "emptyCart": "Keranjang Anda kosong",
+    "checkout": "Checkout",
+    "total": "Total",
+    "language": "Bahasa",
+    "signIn": "Masuk",
+    "signOut": "Keluar",
+    "phone": "Nomor telepon",
+    "sendCode": "Kirim kode",
+    "code": "Kode 6 digit",
+    "verify": "Verifikasi",
+    "inStock": "Stok {count}",
+    "soldOut": "Habis terjual",
+    "save": "Hemat {pct}%",
+    "origin": "Asal",
+    "soldBy": "Dijual oleh {name}",
+    "newcomerKit": "Paket Pendatang Baru",
+    "newcomerKitSub": "Semua kebutuhan untuk minggu pertama Anda di Korea",
+    "usimTitle": "Dapatkan kartu SIM Korea",
+    "usimSub": "Aktifkan dalam bahasa Anda",
+    "tasteOfHome": "Rasa Kampung Halaman",
+    "tasteOfHomeSub": "Makanan dari negara Anda",
+    "retry": "Coba lagi",
+    "errorGeneric": "Terjadi kesalahan",
+    "loading": "Memuat…",
+    "remove": "Hapus",
+    "trending": "Sedang tren",
+    "deals": "Promo kampung",
+    "noResults": "Tidak ada hasil",
+    "added": "Ditambahkan ke keranjang"
+  },
+  "s": {
+    "myProducts": "Produk saya",
+    "newProduct": "Produk baru",
+    "applyTitle": "Buka toko Anda di KOVIL",
+    "shopName": "Nama toko",
+    "bizRegNo": "Nomor pendaftaran usaha (opsional)",
+    "contactEmail": "Email kontak",
+    "submitApplication": "Kirim pendaftaran",
+    "applicationPending": "Pendaftaran Anda sedang ditinjau",
+    "applicationRejected": "Pendaftaran ditolak",
+    "title": "Nama produk",
+    "description": "Deskripsi",
+    "price": "Harga (KRW)",
+    "compareAt": "Harga normal (opsional)",
+    "stock": "Stok",
+    "unit": "Satuan (mis. 1kg, 1 paket)",
+    "origin": "Kode negara asal (mis. KR)",
+    "category": "Kategori",
+    "images": "Foto (maks. 10)",
+    "saveDraft": "Simpan draf",
+    "submitReview": "Kirim untuk ditinjau",
+    "pause": "Jeda",
+    "resume": "Lanjutkan",
+    "delist": "Hapus dari daftar",
+    "reviewNote": "Catatan peninjau",
+    "updateStock": "Perbarui stok",
+    "empty": "Belum ada produk — tambahkan produk pertama Anda",
+    "saved": "Tersimpan",
+    "orders": "Pesanan untuk dikirim",
+    "ship": "Tandai sudah dikirim",
+    "carrier": "Kurir (mis. CJ대한통운)",
+    "trackingNo": "Nomor resi",
+    "noOrders": "Tidak ada pesanan untuk dikirim"
+  },
+  "o": {
+    "dashboard": "Dasbor",
+    "orders": "Pesanan",
+    "reviewQueue": "Antrean tinjauan",
+    "sellers": "Penjual",
+    "users": "Pengguna",
+    "settings": "Pengaturan",
+    "audit": "Log audit",
+    "approve": "Setujui",
+    "reject": "Tolak",
+    "rejectReason": "Alasan (wajib saat menolak)",
+    "takedown": "Turunkan",
+    "pendingProducts": "Produk menunggu",
+    "liveProducts": "Produk aktif",
+    "pendingSellers": "Penjual menunggu",
+    "totalUsers": "Pengguna aktif",
+    "critical": "Kritis — khusus pengembang",
+    "role": "Peran",
+    "suspend": "Tangguhkan",
+    "activate": "Aktifkan",
+    "queueEmpty": "Antrean kosong",
+    "noAccess": "Akun ini tidak memiliki akses operasional",
+    "searchUsers": "Cari nomor telepon atau nama",
+    "marketing": "Pemasaran · kartu iklan",
+    "newTile": "Kartu baru",
+    "tileTitle": "Judul",
+    "tileSubtitle": "Subjudul",
+    "allLanguages": "Semua bahasa",
+    "link": "Membuka",
+    "publish": "Terbitkan",
+    "retire": "Nonaktifkan",
+    "linkValue": "Slug kategori / kata pencarian / ID produk"
+  },
+  "st": {
+    "DRAFT": "Draf",
+    "PENDING_REVIEW": "Sedang ditinjau",
+    "REJECTED": "Ditolak",
+    "LIVE": "Aktif",
+    "PAUSED": "Dijeda",
+    "DELISTED": "Dihapus dari daftar",
+    "PENDING": "Menunggu",
+    "APPROVED": "Disetujui",
+    "SUSPENDED": "Ditangguhkan",
+    "CREATED": "Menunggu pembayaran",
+    "PAID": "Sudah dibayar",
+    "CANCELLED": "Dibatalkan",
+    "EXPIRED": "Kedaluwarsa",
+    "COMPLETED": "Selesai",
+    "PREPARING": "Sedang disiapkan",
+    "SHIPPED": "Sudah dikirim",
+    "DELIVERED": "Sudah diterima"
+  },
+  "k": {
+    "checkout": "Checkout",
+    "shipTo": "Kirim ke",
+    "addAddress": "Tambah alamat",
+    "searchAddress": "Cari nama jalan atau gedung",
+    "useLocation": "Gunakan lokasi saya",
+    "recipient": "Penerima",
+    "detail": "Apartemen / unit (mis. 101-1203)",
+    "saveAddress": "Simpan alamat",
+    "shipping": "Ongkos kirim",
+    "free": "Gratis",
+    "pay": "Bayar {amount}",
+    "paid": "Pembayaran selesai",
+    "payFailed": "Pembayaran belum selesai",
+    "orders": "Pesanan saya",
+    "cancelOrder": "Batalkan pesanan",
+    "received": "Saya sudah menerimanya",
+    "track": "Lacak",
+    "itemsTotal": "Barang",
+    "noOrders": "Belum ada pesanan",
+    "signInToCheckout": "Masuk untuk checkout"
+  },
+  "cn": {
+    "signIn": "Masuk ke konsol",
+    "email": "Email staf",
+    "emailPlaceholder": "name@kovil.example",
+    "next": "Lanjut",
+    "passkey": "Gunakan passkey",
+    "passkeyFailed": "Passkey tidak diterima. Coba lagi atau gunakan kode.",
+    "useTotp": "Gunakan kode autentikator",
+    "totp": "Kode 6 digit",
+    "verify": "Verifikasi",
+    "backToEmail": "Gunakan email lain",
+    "mfaHint": "Masuk dengan multi-faktor wajib untuk staf.",
+    "invalidCode": "Kode itu tidak valid.",
+    "noAccess": "Akun ini tidak memiliki akses ke konsol",
+    "stepUp": "Konfirmasi dengan passkey Anda untuk melanjutkan",
+    "stepUpRequired": "Perlu konfirmasi tambahan: konfirmasi dengan passkey Anda",
+    "forbidden": "Anda tidak memiliki izin untuk tindakan ini",
+    "signOut": "Keluar",
+    "nav": "Navigasi konsol",
+    "skip": "Lewati ke konten",
+    "reviewChecklist": "Daftar periksa QC (manual sampai pemeriksaan kualitas AI tersedia)",
+    "rejectRequired": "Masukkan alasan untuk menolak",
+    "kpiTitle": "Hari ini",
+    "kycTitle": "Status KYC",
+    "kyc": {
+      "NONE": "Belum dimulai",
+      "L1": "L1 terverifikasi",
+      "PENDING_L2": "L2 menunggu",
+      "L2_APPROVED": "L2 disetujui",
+      "L2_REJECTED": "L2 ditolak"
+    },
+    "orderBuyer": "Pembeli",
+    "orderTotal": "Total",
+    "orderPlaced": "Dipesan",
+    "campaignNew": "Kampanye baru",
+    "campaignBudget": "Anggaran (KRW)",
+    "campaignStart": "Mulai",
+    "campaignEnd": "Berakhir",
+    "campaignHtml": "HTML pemasaran (hanya HTML + CSS)",
+    "campaignHtmlHint": "Skrip, iframe, dan atribut event akan dihapus saat diterbitkan.",
+    "campaignPreview": "Pratinjau (sandbox, origin terpisah)",
+    "campaignSave": "Simpan draf",
+    "campaignActive": "Aktif",
+    "campaignEnded": "Berakhir",
+    "auditActor": "ID pelaku",
+    "auditAction": "Tindakan",
+    "auditFrom": "Dari",
+    "auditTo": "Sampai",
+    "auditFilter": "Filter",
+    "auditAppendOnly": "Log hanya-tambah",
+    "settingsHint": "Nilai berupa JSON: true, 5, \"teks\". Pengaturan kritis hanya untuk pengembang.",
+    "save": "Simpan",
+    "saved": "Tersimpan",
+    "roleAssign": "Tetapkan peran",
+    "statusActive": "Aktif",
+    "statusSuspended": "Ditangguhkan",
+    "userSearch": "Cari nama atau telepon",
+    "campaignTitle": "Judul",
+    "more": "Muat lebih banyak"
+  },
+  "w": {
+    "skip": "Lewati ke konten",
+    "nav": {
+      "home": "Beranda",
+      "sell": "Jual di KOVIL",
+      "blog": "Blog",
+      "news": "Berita",
+      "clothing": "Pakaian"
+    },
+    "home": {
+      "title": "Harga kampung, diantar ke Anda",
+      "tagline": "Semua yang Anda butuhkan, dengan harga kampung.",
+      "shopClothing": "Belanja pakaian",
+      "sellCta": "Mulai berjualan",
+      "customerTitle": "Untuk pembeli",
+      "customerBody": "Telusuri per kategori, cek tabel ukuran dan penjualnya sebelum membeli.",
+      "sellerTitle": "Untuk penjual",
+      "sellerBody": "Pasang produk dalam hitungan menit. Lihat setiap biaya di setiap pesanan."
+    },
+    "sell": {
+      "title": "Jual di KOVIL",
+      "body": "Daftarkan usaha Anda, pasang produk dengan varian dan tabel ukuran, dan terima pembayaran sesuai jadwal yang dipublikasikan.",
+      "feeTitle": "Biaya",
+      "feeBody": "Rincian biaya untuk setiap pesanan dan setiap versi kebijakan. Tanpa biaya tersembunyi.",
+      "payoutTitle": "Pencairan",
+      "payoutBody": "Waktu pencairan ditampilkan sebelum Anda bergabung. Verifikasi wajib untuk penjual berbadan usaha.",
+      "applyCta": "Daftar untuk menjual"
+    },
+    "product": {
+      "sellerIdentity": "Penjual",
+      "businessName": "Nama usaha",
+      "representative": "Perwakilan",
+      "mailOrderNumber": "Nomor pendaftaran penjualan online (mail-order)",
+      "businessRegNumber": "Nomor pendaftaran usaha",
+      "contact": "Kontak",
+      "variants": "Pilihan",
+      "inStock": "Tersedia",
+      "outOfStock": "Habis terjual",
+      "sizeChart": "Tabel ukuran",
+      "fit": "Potongan",
+      "getApp": "Beli di aplikasi KOVIL"
+    },
+    "category": {
+      "empty": "Belum ada produk.",
+      "heading": "{name}"
+    },
+    "post": {
+      "empty": "Belum ada yang diterbitkan.",
+      "publishedOn": "Diterbitkan {date}"
+    },
+    "blog": {
+      "title": "Blog"
+    },
+    "news": {
+      "title": "Berita"
+    },
+    "campaign": {
+      "sponsored": "Bersponsor",
+      "frameTitle": "{title}"
+    },
+    "consent": {
+      "title": "Cookie dan analitik",
+      "body": "Kami menggunakan cookie analitik hanya dengan persetujuan Anda. Penyimpanan yang diperlukan selalu aktif.",
+      "accept": "Terima",
+      "reject": "Tolak"
+    },
+    "reviews": {
+      "title": "Ulasan",
+      "none": "Belum ada ulasan.",
+      "average": "Rata-rata rating {rating} dari {count} ulasan",
+      "fitSmall": "Ukurannya kecil",
+      "fitTrueToSize": "Sesuai ukuran",
+      "fitLarge": "Ukurannya besar"
+    },
+    "seo": {
+      "home": "Beranda"
+    },
+    "search": {
+      "heading": "Hasil pencarian untuk “{query}”",
+      "label": "Cari produk",
+      "placeholder": "Cari produk",
+      "submit": "Cari",
+      "empty": "Tidak ada produk yang cocok dengan “{query}”.",
+      "idle": "Ketik kata kunci untuk mencari.",
+      "sortLabel": "Urutkan",
+      "sort": {
+        "relevance": "Relevansi",
+        "newest": "Terbaru",
+        "priceAsc": "Harga: terendah ke tertinggi",
+        "priceDesc": "Harga: tertinggi ke terendah",
+        "popular": "Populer"
+      },
+      "filter": {
+        "size": "Ukuran",
+        "color": "Warna",
+        "fit": "Potongan",
+        "freeShipping": "Gratis ongkir",
+        "minPrice": "Harga minimum (KRW)",
+        "maxPrice": "Harga maksimum (KRW)",
+        "apply": "Terapkan filter",
+        "reset": "Atur ulang"
+      },
+      "loadMore": "Muat lebih banyak"
+    }
+  },
+  "shop": {
+    "home": "Beranda",
+    "browse": "Telusuri",
+    "cart": "Keranjang",
+    "account": "Akun",
+    "search": "Cari",
+    "searchPlaceholder": "Cari pakaian, merek",
+    "close": "Tutup",
+    "back": "Kembali",
+    "categories": "Kategori",
+    "curated": "Pilihan untuk Anda",
+    "tagline": "Gaya segar, harga adil",
+    "seeNew": "Lihat produk baru",
+    "bannerSlot": "Banner kampanye",
+    "sponsoredLabel": "Bersponsor",
+    "empty": "Belum ada apa-apa di sini",
+    "loadError": "Tidak dapat memuat. Periksa koneksi Anda.",
+    "retry": "Coba lagi",
+    "noResults": "Tidak ada hasil untuk {query}",
+    "all": "Semua",
+    "saveBadge": "Hemat {pct}%",
+    "soldOut": "Habis terjual",
+    "inStock": "Sisa {count}",
+    "size": "Ukuran",
+    "color": "Warna",
+    "chest": "Dada",
+    "waist": "Pinggang",
+    "length": "Panjang",
+    "sizeChartNote": "Ukuran dalam cm, pakaian diukur dalam keadaan rata.",
+    "fitLabel": "Potongan",
+    "fit": {
+      "slim": "Slim",
+      "regular": "Reguler",
+      "relaxed": "Longgar",
+      "oversized": "Oversized"
+    },
+    "cat": {
+      "tops": "Atasan",
+      "bottoms": "Bawahan",
+      "outer": "Outerwear",
+      "knit": "Rajutan"
+    },
+    "addToCart": "Tambah ke keranjang",
+    "added": "Ditambahkan",
+    "emptyCart": "Keranjang Anda kosong",
+    "subtotal": "Subtotal",
+    "shipping": "Ongkos kirim",
+    "freeShipping": "Gratis",
+    "total": "Total",
+    "freeShippingNote": "Gratis ongkir untuk pembelian di atas {amount}",
+    "checkoutSoon": "Checkout dibuka bersama pembayaran",
+    "signInToCheckout": "Masuk untuk checkout",
+    "decrease": "Kurangi jumlah",
+    "increase": "Tambah jumlah",
+    "qty": "Jumlah {count}",
+    "signIn": "Masuk",
+    "signOut": "Keluar",
+    "signInPrompt": "Masuk untuk menyimpan pesanan dan daftar keinginan Anda.",
+    "language": "Bahasa",
+    "sellerMode": "Mode penjual",
+    "soldBy": "Dijual oleh {name}",
+    "sellerIdentity": "Informasi penjual",
+    "representative": "Perwakilan",
+    "businessNo": "Nomor pendaftaran usaha",
+    "mailOrderNo": "Nomor penjualan online (mail-order)",
+    "localeName": {
+      "en": "English",
+      "ko": "한국어",
+      "ne": "नेपाली",
+      "bn": "বাংলা",
+      "si": "සිංහල",
+      "ru": "Русский",
+      "uz": "O‘zbekcha",
+      "ur": "اردو",
+      "hi": "हिन्दी",
+      "zh-Hans": "简体中文",
+      "vi": "Tiếng Việt",
+      "th": "ไทย",
+      "id": "Bahasa Indonesia",
+      "tl": "Tagalog",
+      "km": "ភាសាខ្មែរ",
+      "my": "မြန်မာ",
+      "mn": "Монгол",
+      "ja": "日本語",
+      "kk": "Қазақша",
+      "ky": "Кыргызча",
+      "ar": "العربية"
+    },
+    "rail": {
+      "newArrivals": "Produk baru",
+      "under": "Di bawah {amount}",
+      "trending": "Promo sedang tren"
+    },
+    "hero": {
+      "brand": "Unggulan",
+      "clothingFirst": "Pakaian utama, harga adil"
+    },
+    "sizeChart": "Tabel ukuran",
+    "done": "Selesai",
+    "share": "Bagikan",
+    "imageOf": "gambar {index} dari {total}",
+    "zoomHint": "Cubit dengan dua jari untuk memperbesar",
+    "fitSmall": "Ukurannya kecil",
+    "fitTrue": "Sesuai ukuran",
+    "fitLarge": "Ukurannya besar",
+    "fitFromReviews": "Potongan, dari {count} ulasan",
+    "shipFree": "Gratis ongkir",
+    "shipFee": "Ongkir {amount}",
+    "shipDays": "Dikirim dalam {min}–{max} hari kerja",
+    "lowStock": "Tinggal {count}",
+    "searchFilter": {
+      "sort": {
+        "RELEVANCE": "Relevansi",
+        "NEWEST": "Terbaru",
+        "PRICE_ASC": "Harga: terendah ke tertinggi",
+        "PRICE_DESC": "Harga: tertinggi ke terendah",
+        "POPULAR": "Populer"
+      },
+      "freeShipping": "Gratis ongkir",
+      "size": "Ukuran",
+      "color": "Warna",
+      "fit": "Potongan",
+      "reset": "Atur ulang",
+      "loadMore": "Muat lebih banyak"
+    },
+    "address": "Alamat",
+    "contact": "Kontak"
+  },
+  "auth": {
+    "signIn": "Masuk",
+    "signUp": "Buat akun",
+    "name": "Nama (sesuai paspor)",
+    "email": "Email",
+    "password": "Kata sandi (minimal 8 karakter)",
+    "phone": "Nomor ponsel Korea",
+    "code": "Kode 6 digit",
+    "sendCode": "Kirim kode",
+    "verify": "Verifikasi",
+    "noAccount": "Baru di sini? Buat akun",
+    "haveAccount": "Sudah punya akun? Masuk",
+    "method": {
+      "password": "Kata sandi",
+      "emailOtp": "Kode email",
+      "phoneOtp": "Kode telepon"
+    },
+    "error": {
+      "GENERIC": "Terjadi kesalahan. Coba lagi.",
+      "UNKNOWN": "Terjadi kesalahan. Coba lagi.",
+      "CREDENTIALS_INVALID": "Periksa email dan kata sandi Anda.",
+      "CODE_INVALID": "Masukkan kode 6 digit.",
+      "EMAIL_INVALID": "Masukkan email yang valid.",
+      "PHONE_INVALID": "Masukkan nomor ponsel Korea yang valid."
+    }
+  },
+  "seller": {
+    "dashboard": "Dasbor penjual",
+    "products": "Produk",
+    "newProduct": "Produk baru",
+    "title": "Nama produk",
+    "brand": "Merek",
+    "price": "Harga (KRW)",
+    "category": "Kategori",
+    "fit": "Potongan",
+    "variants": "Varian",
+    "colorName": "Nama warna",
+    "stock": "Stok",
+    "removeVariant": "Hapus varian",
+    "save": "Simpan produk",
+    "noProducts": "Belum ada produk.",
+    "variantCount": "{count} varian",
+    "error": {
+      "titleRequired": "Masukkan nama produk.",
+      "titleTooLong": "Nama produk terlalu panjang.",
+      "brandRequired": "Masukkan merek.",
+      "categoryRequired": "Pilih kategori.",
+      "priceInvalid": "Harga harus berupa bilangan bulat KRW minimal 100.",
+      "variantsRequired": "Tambahkan minimal satu varian (maks. 50).",
+      "variantDuplicate": "Dua varian memiliki ukuran dan warna yang sama.",
+      "stockInvalid": "Stok tidak boleh negatif.",
+      "saveFailed": "Tidak dapat menyimpan. Coba lagi."
+    },
+    "onboarding": {
+      "title": "Jadi penjual",
+      "stepOf": "Langkah {step} dari {total}",
+      "type": {
+        "INDIVIDUAL": "Perorangan",
+        "CORP": "Badan usaha"
+      },
+      "displayName": "Nama toko",
+      "regNo": "Nomor pendaftaran usaha (10 digit)",
+      "salesRegNo": "Nomor pendaftaran penjualan online (mail-order) (opsional sampai diterbitkan)",
+      "representative": "Nama perwakilan",
+      "contact": "Email kontak",
+      "postalCode": "Kode pos",
+      "road": "Alamat jalan",
+      "detail": "Detail alamat (opsional)",
+      "doc": {
+        "BUSINESS_REG": "Sertifikat pendaftaran usaha",
+        "SALES_REG": "Sertifikat pendaftaran penjualan online (mail-order)",
+        "EKYC_L2": "Verifikasi identitas (L2, opsional)",
+        "uploadPending": "Unggahan dibuka nanti"
+      },
+      "reviewBody": "Kami meninjau pendaftaran sebelum Anda dapat berjualan.",
+      "openStatus": "Status pembukaan",
+      "status": {
+        "NONE": "Belum ada pendaftaran",
+        "REQUESTED": "Pendaftaran diterima",
+        "VERIFYING": "Sedang diverifikasi",
+        "APPROVED": "Disetujui",
+        "REJECTED": "Ditolak"
+      },
+      "error": {
+        "displayNameRequired": "Masukkan nama toko (maks. 100 karakter).",
+        "regNoInvalid": "Periksa nomor pendaftaran usaha. Digit kontrol tidak cocok.",
+        "salesRegNoInvalid": "Gunakan format 2024-지역-00123, maks. 40 karakter.",
+        "representativeRequired": "Masukkan nama perwakilan.",
+        "contactRequired": "Masukkan kontak.",
+        "roadRequired": "Masukkan alamat jalan.",
+        "postalCodeInvalid": "Masukkan kode pos 5 digit.",
+        "applyFailed": "Tidak dapat mengirim pendaftaran. Coba lagi."
+      }
+    },
+    "product": {
+      "error": {
+        "photosRequired": "Tambahkan minimal satu foto.",
+        "photoInvalid": "Foto harus berupa tautan https, maksimal 20.",
+        "titleKoInvalid": "Masukkan judul bahasa Korea (maks. 200 karakter).",
+        "titleEnTooLong": "Judul bahasa Inggris maksimal 200 karakter.",
+        "brandInvalid": "Masukkan merek.",
+        "categoryRequired": "Pilih kategori.",
+        "priceInvalid": "Harga harus berupa bilangan bulat KRW minimal 100.",
+        "descriptionTooLong": "Deskripsi maksimal 10.000 karakter.",
+        "variantsRequired": "Tambahkan minimal satu ukuran dan satu warna.",
+        "duplicateAxis": "Ukuran dan warna harus unik.",
+        "axisLabelInvalid": "Label harus 1 sampai 16 karakter untuk ukuran dan 1 sampai 32 untuk warna.",
+        "variantsTooMany": "Satu produk dapat memiliki hingga 200 varian.",
+        "stockInvalid": "Stok harus bilangan bulat dari 0 sampai 1.000.000.",
+        "sizeChartTooLong": "Tabel ukuran dapat memiliki hingga 50 baris.",
+        "sizeChartInvalid": "Setiap baris tabel ukuran memerlukan label ukuran dan ukuran yang tidak negatif.",
+        "sizeChartDuplicate": "Setiap ukuran hanya boleh muncul sekali dalam tabel ukuran.",
+        "originCountryInvalid": "Gunakan kode negara 2 huruf, misalnya KR.",
+        "submitFailed": "Tidak dapat mengirim untuk ditinjau. Draf Anda sudah disimpan; coba lagi."
+      },
+      "rejected": "Ditolak saat peninjauan",
+      "noReason": "Tidak ada alasan yang diberikan.",
+      "resubmit": "Kirim ulang untuk ditinjau",
+      "notRejected": "Hanya produk yang ditolak yang dapat dikirim ulang di sini."
+    },
+    "wizard": {
+      "stepOf": "Langkah {step} dari {total}",
+      "back": "Kembali",
+      "next": "Lanjut",
+      "submitForReview": "Kirim untuk ditinjau",
+      "photosHint": "Tempel tautan gambar https. Fitur unggah akan segera tersedia.",
+      "photoUrl": "URL foto",
+      "addPhoto": "Tambah foto",
+      "removePhoto": "Hapus foto",
+      "photoCount": "Foto: {count}",
+      "titleKo": "Judul (bahasa Korea)",
+      "titleEn": "Judul (bahasa Inggris, opsional)",
+      "description": "Deskripsi",
+      "shippingGap": "Template ongkos kirim belum tersedia di versi ini. Atur negara asal di bawah.",
+      "originCountry": "Negara asal (2 huruf)",
+      "sizeAxis": "Label ukuran, misalnya S",
+      "colorAxis": "Nama warna, misalnya Black",
+      "addSize": "Tambah ukuran",
+      "addColor": "Tambah warna",
+      "removeAxis": "Hapus",
+      "variantCount": "Varian: {count}",
+      "addRow": "Tambah baris ukuran",
+      "sizeLabel": "Ukuran",
+      "chestCm": "Dada (cm)",
+      "waistCm": "Pinggang (cm)",
+      "lengthCm": "Panjang (cm)",
+      "removeRow": "Hapus baris",
+      "sizeChartCount": "Baris tabel ukuran: {count}"
+    },
+    "assist": {
+      "hint": "Buat draf teks produk dari detail produk Anda. Tinjau sebelum menerapkan.",
+      "generate": "Buat draf",
+      "apply": "Terapkan draf",
+      "policyFlag": "Pemeriksaan kebijakan",
+      "error": "Tidak dapat membuat draf. Coba lagi."
+    }
+  },
+  "address": {
+    "book": "Buku alamat",
+    "add": "Tambah alamat baru",
+    "query": "Cari alamat jalan (mis. Teheran-ro 1)",
+    "search": "Cari",
+    "searchUnavailable": "Pencarian alamat tidak tersedia. Masukkan alamat secara manual.",
+    "recipient": "Penerima",
+    "phone": "Telepon",
+    "postalCode": "Kode pos",
+    "road": "Alamat jalan",
+    "detail": "Detail alamat",
+    "save": "Simpan alamat",
+    "required": "Periksa kolom ini",
+    "loadError": "Tidak dapat memuat alamat. Coba lagi.",
+    "saveError": "Tidak dapat menyimpan alamat. Coba lagi.",
+    "limit": "Anda dapat menyimpan hingga 20 alamat."
+  },
+  "order": {
+    "checkout": "Checkout",
+    "address": "Alamat pengiriman",
+    "addressPlaceholder": "Pemilih buku alamat hadir bersama fitur alamat. Checkout tetap tertutup sampai alamat dipilih.",
+    "selectAddress": "Pilih alamat (segera hadir)",
+    "paying": "Membuka pembayaran…",
+    "payNow": "Bayar sekarang",
+    "checkoutError": "Checkout tidak dapat dimulai. Periksa keranjang Anda dan coba lagi.",
+    "nativePaymentPending": "Pembayaran dalam aplikasi belum tersedia. Silakan bayar lewat web untuk sekarang.",
+    "confirming": "Mengonfirmasi pembayaran Anda…",
+    "paymentFailed": "Pembayaran belum selesai",
+    "paymentFailedHint": "Tidak ada tagihan yang dibuat. Anda dapat mencoba lagi dari keranjang.",
+    "backToCart": "Kembali ke keranjang",
+    "errorGeneric": "Terjadi kesalahan. Silakan coba lagi.",
+    "list": "Pesanan saya",
+    "empty": "Belum ada pesanan.",
+    "openDetail": "Buka pesanan {orderNo}",
+    "status": {
+      "CREATED": "Menunggu pembayaran",
+      "PAID": "Sudah dibayar",
+      "PARTIAL": "Sebagian sudah dikirim",
+      "CANCELLED": "Dibatalkan",
+      "FAILED": "Pembayaran gagal"
+    },
+    "sellerStatus": {
+      "PENDING": "Menunggu",
+      "PAID": "Sudah dibayar",
+      "PREPARING": "Sedang disiapkan",
+      "SHIPPED": "Sudah dikirim",
+      "DELIVERED": "Sudah diterima",
+      "CONFIRMED": "Dikonfirmasi",
+      "RETURNED": "Dikembalikan",
+      "SETTLED": "Sudah dicairkan",
+      "CANCELLED": "Dibatalkan"
+    },
+    "total": "Total",
+    "cancel": "Batalkan pesanan",
+    "tracking": "{carrier} · {trackingNo}",
+    "notShipped": "Belum dikirim",
+    "sellerOrders": "Pesanan untuk dikirim",
+    "sellerEmpty": "Tidak ada pesanan yang perlu diproses saat ini.",
+    "markPreparing": "Tandai sedang disiapkan",
+    "markShipped": "Tandai sudah dikirim",
+    "carrier": "Kode kurir (mis. cj_logistics)",
+    "trackingNo": "Nomor resi",
+    "errorCarrier": "Gunakan 2–32 huruf kecil, angka, atau garis bawah.",
+    "errorTracking": "Gunakan 4–40 huruf, angka, atau tanda hubung.",
+    "sellerCount": "{count} penjual"
+  },
+  "pay": {
+    "title": "Pencairan",
+    "empty": "Tidak ada pencairan dalam status ini",
+    "stepUpHint": "Diperlukan passkey konfirmasi tambahan",
+    "reconciliation": "Rekonsiliasi",
+    "reportDate": "Tanggal laporan (kosong = hari ini)",
+    "runReport": "Jalankan laporan",
+    "paymentsKrw": "Pembayaran",
+    "pgClearingKrw": "Kliring PG tercatat",
+    "unbalanced": "Jurnal tidak seimbang (harus 0)"
+  },
+  "gr": {
+    "ads": {
+      "title": "Kampanye iklan",
+      "empty": "Belum ada kampanye."
+    },
+    "campaign": {
+      "new": "Kampanye baru",
+      "detail": "Kampanye",
+      "status": "Status",
+      "name": "Nama kampanye",
+      "owner": "Jenis pemilik",
+      "ownerId": "ID pemilik",
+      "partnerId": "ID mitra (wajib untuk mitra dan CPA)",
+      "pricing": "Model harga",
+      "bid": "Tawaran CPC maksimum (KRW)",
+      "cpaCap": "Batas CPA (KRW)",
+      "budget": "Anggaran (KRW)",
+      "pacing": "Pengaturan tayang",
+      "start": "Mulai",
+      "end": "Berakhir",
+      "save": "Buat kampanye"
+    },
+    "owner": {
+      "STAFF": "Staf",
+      "SELLER": "Penjual",
+      "PARTNER": "Mitra"
+    },
+    "pricing": {
+      "CPC": "Biaya per klik (CPC)",
+      "FIXED": "Tetap (per tayangan)",
+      "CPA": "Biaya per akuisisi (CPA)"
+    },
+    "pacing": {
+      "EVEN": "Merata",
+      "ASAP": "Secepatnya"
+    },
+    "status": {
+      "ACTIVE": "Aktif",
+      "PAUSED": "Dijeda",
+      "ENDED": "Berakhir",
+      "DRAFT": "Draf",
+      "PUBLISHED": "Diterbitkan",
+      "ARCHIVED": "Diarsipkan"
+    },
+    "flight": {
+      "title": "Penempatan",
+      "hint": "Setiap penayangan menempatkan kampanye ini di satu penempatan.",
+      "placement": "Penempatan",
+      "locales": "Bahasa",
+      "localesHint": "Dipisah koma, kosong berarti semua bahasa",
+      "weight": "Bobot (1-1000)",
+      "add": "Tambah penempatan",
+      "added": "{count} penempatan ditambahkan pada sesi ini"
+    },
+    "placement": {
+      "HOME_BANNER": "Banner beranda",
+      "CATEGORY_BANNER": "Banner kategori",
+      "SEARCH_BANNER": "Banner pencarian",
+      "CAMPAIGN_LANDING": "Halaman kampanye",
+      "SELLER_PROMOTION": "Promosi penjual",
+      "SPONSORED_PRODUCT": "Produk bersponsor",
+      "SPONSORED_CATEGORY": "Kategori bersponsor"
+    },
+    "creative": {
+      "title": "Materi iklan",
+      "new": "Materi baru",
+      "empty": "Belum ada materi iklan.",
+      "kind": "Jenis materi",
+      "block": "Blok",
+      "html": "HTML",
+      "variant": "Varian (label A/B)",
+      "locale": "Bahasa",
+      "headline": "Judul utama (maks. 60)",
+      "cta": "Label CTA (maks. 20)",
+      "imageUrl": "URL gambar (https)",
+      "ctaUrl": "URL CTA (https)",
+      "save": "Kirim untuk ditinjau",
+      "previewTitle": "Pratinjau materi (sandbox, tanpa skrip)"
+    },
+    "review": {
+      "REVIEW": "Sedang ditinjau",
+      "APPROVED": "Disetujui",
+      "REJECTED": "Ditolak",
+      "approve": "Setujui",
+      "reject": "Tolak"
+    },
+    "ab": {
+      "title": "Hasil A/B",
+      "empty": "Belum ada hasil varian.",
+      "caption": "Hasil varian A/B",
+      "variant": "Varian",
+      "impressions": "Tayangan",
+      "clicks": "Klik",
+      "ctr": "CTR",
+      "cvr": "CVR",
+      "cpa": "CPA"
+    },
+    "cms": {
+      "title": "Judul",
+      "new": "Halaman baru",
+      "empty": "Tidak ada halaman yang cocok dengan filter ini.",
+      "statusFilter": "Status",
+      "kindFilter": "Jenis",
+      "allKinds": "Semua jenis",
+      "kind": "Jenis",
+      "slug": "Slug",
+      "slugHint": "Huruf kecil, angka, dan tanda hubung",
+      "locale": "Bahasa {locale}",
+      "body": "Isi",
+      "bodyHint": "# judul, ![teks alternatif](https://gambar), [label](https://tautan), baris lain menjadi paragraf",
+      "addLocale": "Tambah bahasa",
+      "pickLocale": "Pilih bahasa",
+      "seoTitle": "Judul SEO (maks. 70)",
+      "seoDescription": "Deskripsi SEO (maks. 160)",
+      "publishAt": "Terbitkan pada",
+      "publishAtHint": "Kosong berarti diterbitkan saat status berubah",
+      "save": "Simpan halaman",
+      "status": "Status terbit",
+      "preview": "Pratinjau",
+      "previewLocale": "Bahasa pratinjau",
+      "pageTitle": "Judul"
+    },
+    "kind": {
+      "blog": "Blog",
+      "news": "Berita",
+      "landing": "Halaman arahan"
+    },
+    "err": {
+      "name": "Masukkan nama kampanye (maks. 120)",
+      "owner": "Masukkan ID pemilik",
+      "budget": "Anggaran minimal 1 KRW",
+      "bid": "Tawaran maksimum minimal 1 KRW",
+      "partner": "ID mitra wajib diisi",
+      "cpaCap": "Batas CPA minimal 1 KRW",
+      "schedule": "Waktu berakhir harus setelah waktu mulai",
+      "variant": "Varian: huruf, angka, _ atau - (maks. 16)",
+      "headline": "Judul utama wajib diisi (maks. 60)",
+      "cta": "Label CTA maksimal 20 karakter",
+      "imageUrl": "URL gambar harus https",
+      "ctaUrl": "URL CTA harus https",
+      "htmlScript": "Skrip dan tautan javascript: tidak diizinkan",
+      "htmlFrame": "Iframe dan objek tertanam tidak diizinkan",
+      "htmlHandler": "Event handler inline (on*) tidak diizinkan",
+      "htmlSize": "HTML maksimal 200 KB",
+      "slug": "Slug: huruf kecil, angka, tanda hubung (maks. 96)",
+      "titleRequired": {
+        "en": "Judul bahasa Inggris wajib diisi",
+        "ko": "Judul bahasa Korea wajib diisi"
+      },
+      "titleLength": "Judul maksimal 200 karakter",
+      "seoTitle": "Judul SEO maksimal 70 karakter",
+      "seoDescription": "Deskripsi SEO maksimal 160 karakter",
+      "publishAt": "Waktu terbit bukan tanggal yang valid",
+      "bodyBlocks": "Isi maksimal 100 blok"
+    },
+    "nav": {
+      "ads": "Iklan",
+      "cms": "Konten"
+    }
+  },
+  "ops": {
+    "reports": {
+      "title": "Laporan ulasan",
+      "empty": "Tidak ada laporan terbuka.",
+      "uphold": "Pertahankan (sembunyikan ulasan)",
+      "dismiss": "Abaikan laporan",
+      "hide": "Sembunyikan ulasan",
+      "restore": "Pulihkan ulasan",
+      "hideReason": "Alasan penyembunyian (wajib)"
+    },
+    "reason": {
+      "SPAM": "Spam",
+      "ABUSE": "Pelecehan",
+      "FAKE": "Ulasan palsu",
+      "PERSONAL_INFO": "Informasi pribadi",
+      "OTHER": "Lainnya"
+    },
+    "reportStatus": {
+      "OPEN": "Terbuka",
+      "UPHELD": "Dipertahankan",
+      "DISMISSED": "Diabaikan"
+    },
+    "reviewStatus": {
+      "PUBLISHED": "Diterbitkan",
+      "HIDDEN": "Disembunyikan"
+    },
+    "apps": {
+      "title": "Pendaftaran penjual",
+      "empty": "Tidak ada pendaftaran yang menunggu peninjauan.",
+      "approve": "Setujui",
+      "reject": "Tolak",
+      "rejectReason": "Alasan penolakan (wajib)",
+      "kyc": {
+        "level": "Tingkat",
+        "bizReg": "No. pendaftaran usaha",
+        "salesReg": "No. penjualan online (mail-order)",
+        "salesRegNone": "Tidak diberikan",
+        "docs": "Dokumen",
+        "docType": {
+          "BUSINESS_REG": "Pendaftaran usaha",
+          "SALES_REG": "Pendaftaran penjualan online (mail-order)",
+          "EKYC_L2": "eKYC L2"
+        },
+        "docStatus": {
+          "PENDING_REVIEW": "Menunggu peninjauan",
+          "VERIFIED": "Terverifikasi",
+          "REJECTED": "Ditolak",
+          "SUBMITTED": "Dikirim",
+          "NOT_PROVIDED": "Tidak diberikan",
+          "NOT_STARTED": "Belum dimulai",
+          "PENDING": "Menunggu",
+          "APPROVED": "Disetujui"
+        }
+      }
+    },
+    "appStatus": {
+      "REQUESTED": "Diajukan",
+      "VERIFYING": "Memverifikasi",
+      "APPROVED": "Disetujui",
+      "REJECTED": "Ditolak"
+    },
+    "title": "Ringkasan harian",
+    "day": "Hari",
+    "source": "Sumber: {source}",
+    "brief": "Ringkasan harian"
+  },
+  "notify": {
+    "title": "Notifikasi",
+    "back": "Kembali",
+    "refresh": "Muat ulang",
+    "channel": {
+      "push": "Push",
+      "sms": "SMS",
+      "email": "Email"
+    },
+    "service": {
+      "title": "Pemberitahuan layanan",
+      "explain": "Pembaruan pesanan, pembayaran, dan pengiriman. Ini tetap dikirim terlepas dari persetujuan pemasaran Anda."
+    },
+    "marketing": {
+      "title": "Persetujuan pesan pemasaran",
+      "explain": "Terima promosi dan penawaran (광고성 정보 수신 동의: persetujuan menerima informasi iklan). Ini terpisah dari pemberitahuan layanan dan dapat diubah kapan saja.",
+      "grantedAt": "Disetujui pada {at}",
+      "withdrawnAt": "Ditarik pada {at}",
+      "never": "Belum ada catatan persetujuan pemasaran",
+      "grant": "Setujui pesan pemasaran",
+      "withdraw": "Tarik persetujuan pemasaran",
+      "channelsTitle": "Saluran pemasaran",
+      "smsHint": "SMS untuk pemasaran hanya dengan persetujuan (opt-in) dan tetap nonaktif sampai Anda mengaktifkannya.",
+      "needsConsent": "Berikan persetujuan pemasaran untuk mengaktifkan saluran pemasaran."
+    },
+    "quiet": {
+      "note": "Pesan pemasaran tidak dikirim antara {start} dan {end}."
+    },
+    "error": {
+      "load": "Tidak dapat memuat pengaturan notifikasi.",
+      "save": "Tidak dapat menyimpan. Silakan coba lagi."
+    },
+    "tracking": {
+      "title": "Lacak pengiriman",
+      "loading": "Memuat pelacakan…",
+      "error": "Tidak dapat memuat pelacakan.",
+      "notShipped": "Belum dikirim",
+      "waybill": "{carrier} · {trackingNo}",
+      "exception": "Ada masalah pengiriman, hubungi kurir",
+      "status": {
+        "REGISTERED": "Pengiriman terdaftar",
+        "IN_TRANSIT": "Dalam perjalanan",
+        "OUT_FOR_DELIVERY": "Sedang diantar",
+        "DELIVERED": "Sudah diterima"
+      },
+      "state": {
+        "done": "selesai",
+        "current": "saat ini",
+        "todo": "menunggu"
+      }
+    }
+  },
+  "returns": {
+    "title": "Pengembalian & penukaran",
+    "start": "Ajukan pengembalian atau penukaran",
+    "empty": "Belum ada permintaan pengembalian atau penukaran.",
+    "errorGeneric": "Tidak dapat memuat. Coba lagi.",
+    "openDetail": "Buka permintaan {kind}",
+    "requestTitle": "Ajukan pengembalian atau penukaran",
+    "windowClosed": "Pengembalian diterima dalam 7 hari sejak pengiriman. Pesanan ini sudah melewati batas tersebut.",
+    "line": "Barang",
+    "kindLabel": "Jenis permintaan",
+    "reasonLabel": "Alasan",
+    "qty": "Jumlah",
+    "exchangeSize": "Ukuran dan warna pengganti",
+    "exchangeUnavailable": "Ukuran pengganti belum tersedia untuk barang ini.",
+    "photos": "Lampirkan foto (segera hadir)",
+    "submit": "Kirim permintaan",
+    "kind": {
+      "RETURN": "Pengembalian (refund)",
+      "EXCHANGE": "Penukaran"
+    },
+    "reason": {
+      "SIZE_MISMATCH": "Ukuran tidak pas",
+      "DEFECTIVE": "Cacat",
+      "WRONG_ITEM": "Barang salah",
+      "NOT_AS_DESCRIBED": "Tidak sesuai deskripsi",
+      "CHANGED_MIND": "Berubah pikiran"
+    },
+    "status": {
+      "REQUESTED": "Diajukan",
+      "REJECTED": "Ditolak",
+      "APPROVED": "Disetujui",
+      "PICKUP_SCHEDULED": "Penjemputan dijadwalkan",
+      "RECEIVED": "Diterima penjual",
+      "COMPLETED": "Selesai",
+      "INSPECTION_FAILED": "Pemeriksaan gagal"
+    },
+    "detail": {
+      "reason": "Alasan",
+      "requested": "Diajukan pada",
+      "pickup": "Penjemputan",
+      "pickupNone": "Penjemputan belum dijadwalkan",
+      "refund": "Jumlah pengembalian dana"
+    },
+    "error": {
+      "RETURN_WINDOW_CLOSED": "Batas 7 hari pengembalian untuk pengiriman ini sudah lewat.",
+      "RETURN_NOT_ELIGIBLE": "Barang ini tidak dapat dikembalikan.",
+      "RETURN_ALREADY_OPEN": "Permintaan untuk barang ini sudah terbuka.",
+      "generic": "Permintaan tidak dapat dikirim. Coba lagi."
+    }
+  },
+  "reviews": {
+    "title": "Ulasan",
+    "none": "Belum ada ulasan.",
+    "count": "{count} ulasan",
+    "stars": "{rating} dari 5 bintang",
+    "fitTitle": "Potongan",
+    "fit": {
+      "SMALL": "Ukurannya kecil",
+      "TRUE_TO_SIZE": "Sesuai ukuran",
+      "LARGE": "Ukurannya besar"
+    },
+    "bodyInfo": "Tinggi {height} cm · Berat {weight} kg",
+    "photo": "Foto ulasan",
+    "sellerReply": "Balasan penjual",
+    "helpful": "Membantu ({count})",
+    "report": "Laporkan",
+    "reportTitle": "Mengapa Anda melaporkan ulasan ini?",
+    "reportSubmit": "Kirim laporan",
+    "reason": {
+      "SPAM": "Spam",
+      "ABUSE": "Kasar",
+      "FAKE": "Palsu atau bukan pembelian asli",
+      "PERSONAL_INFO": "Menampilkan informasi pribadi",
+      "OTHER": "Lainnya"
+    },
+    "more": "Muat lebih banyak",
+    "write": "Tulis ulasan",
+    "writeTitle": "Tulis ulasan",
+    "editTitle": "Ubah ulasan Anda",
+    "ratingLabel": "Rating Anda",
+    "fitQuestion": "Bagaimana potongannya?",
+    "titleLabel": "Judul (opsional)",
+    "bodyLabel": "Ulasan (opsional)",
+    "bodyOptIn": "Bagikan tinggi dan berat badan saya",
+    "bodyOptInHelp": "Opsional. Ditampilkan bersama ulasan Anda untuk membantu orang lain memilih ukuran.",
+    "heightLabel": "Tinggi (cm)",
+    "weightLabel": "Berat (kg)",
+    "submit": "Kirim ulasan",
+    "delete": "Hapus ulasan",
+    "loadError": "Tidak dapat memuat ulasan.",
+    "retry": "Coba lagi",
+    "err": {
+      "rating": "Pilih rating dari 1 sampai 5.",
+      "title": "Judul terlalu panjang.",
+      "body": "Ulasan terlalu panjang.",
+      "bodyRange": "Tinggi harus 100 sampai 250 cm dan berat 25 sampai 300 kg.",
+      "notEligible": "Hanya pembeli terverifikasi dari pesanan yang sudah diterima yang dapat mengulas produk ini.",
+      "alreadyReviewed": "Anda sudah mengulas produk ini.",
+      "alreadyReported": "Anda sudah melaporkan ulasan ini.",
+      "rateLimited": "Terlalu banyak percobaan. Coba lagi nanti.",
+      "generic": "Terjadi kesalahan. Silakan coba lagi."
+    }
+  },
+  "sellerMoney": {
+    "title": "Penyelesaian",
+    "loadFailed": "Tidak dapat memuat data penyelesaian.",
+    "retry": "Coba lagi",
+    "openAccount": "Rekening pencairan",
+    "openStatus": "Status pendaftaran",
+    "balance": {
+      "available": "Saldo tersedia",
+      "reservedKrw": "Ditahan",
+      "pendingKrw": "Tertunda",
+      "paidOutKrw": "Sudah dicairkan"
+    },
+    "payouts": {
+      "title": "Riwayat pencairan",
+      "empty": "Belum ada pencairan."
+    },
+    "payoutStatus": {
+      "PROPOSED": "Diajukan",
+      "APPROVED": "Disetujui",
+      "SENT": "Terkirim",
+      "FAILED": "Gagal",
+      "REJECTED": "Ditolak"
+    },
+    "account": {
+      "title": "Rekening pencairan",
+      "current": "Rekening tersimpan",
+      "none": "Belum ada rekening pencairan.",
+      "holdEnds": "Pencairan dimulai setelah {date} (masa tahan 24 jam).",
+      "bank": "Kode bank (3 digit)",
+      "number": "Nomor rekening",
+      "hint": "Menyimpan rekening baru akan memulai ulang masa tahan 24 jam. Nomor lengkap tidak ditampilkan lagi setelah disimpan.",
+      "save": "Simpan rekening",
+      "error": {
+        "bankCodeInvalid": "Masukkan kode bank 3 digit.",
+        "accountInvalid": "Masukkan 6 sampai 20 digit.",
+        "saveFailed": "Tidak dapat menyimpan rekening. Coba lagi."
+      }
+    },
+    "status": {
+      "title": "Status pendaftaran",
+      "application": "Pendaftaran",
+      "applicationStatus": {
+        "REQUESTED": "Diajukan",
+        "VERIFYING": "Memverifikasi",
+        "APPROVED": "Disetujui",
+        "REJECTED": "Ditolak"
+      },
+      "none": "Belum ada pendaftaran penjual.",
+      "submitted": "Dikirim {date}",
+      "businessNo": "No. pendaftaran usaha",
+      "salesRegNo": "No. penjualan online (mail-order)",
+      "notIssued": "Belum diterbitkan",
+      "kyc": "Tingkat KYC",
+      "tier": "Tingkat penjual"
+    },
+    "kyc": {
+      "NONE": "Belum diverifikasi",
+      "L1": "L1 terverifikasi",
+      "PENDING_L2": "Tinjauan L2 menunggu",
+      "L2_APPROVED": "L2 disetujui",
+      "L2_REJECTED": "L2 ditolak"
+    }
+  },
+  "sellerOps": {
+    "returns": {
+      "title": "Permintaan pengembalian",
+      "empty": "Belum ada permintaan pengembalian",
+      "kind": {
+        "RETURN": "Pengembalian",
+        "EXCHANGE": "Penukaran"
+      },
+      "reason": {
+        "SIZE_MISMATCH": "Ukuran tidak sesuai",
+        "DEFECTIVE": "Cacat",
+        "WRONG_ITEM": "Barang salah",
+        "NOT_AS_DESCRIBED": "Tidak sesuai deskripsi",
+        "CHANGED_MIND": "Berubah pikiran"
+      },
+      "status": {
+        "REQUESTED": "Diajukan",
+        "REJECTED": "Ditolak",
+        "APPROVED": "Disetujui",
+        "PICKUP_SCHEDULED": "Penjemputan dijadwalkan",
+        "RECEIVED": "Diterima",
+        "COMPLETED": "Selesai",
+        "INSPECTION_FAILED": "Pemeriksaan gagal"
+      },
+      "refund": "Kembalikan {amount} KRW",
+      "approve": "Setujui",
+      "reject": "Tolak",
+      "rejectReason": "Alasan penolakan",
+      "inspectionNote": "Catatan pemeriksaan (opsional)",
+      "inspectPassed": "Pemeriksaan lolos",
+      "inspectFailed": "Pemeriksaan gagal"
+    },
+    "reviews": {
+      "title": "Ulasan",
+      "empty": "Belum ada ulasan yang diterbitkan",
+      "rating": "{rating} / 5",
+      "replyLabel": "Balasan penjual",
+      "reply": "Balas",
+      "editReply": "Ubah balasan"
+    },
+    "errors": {
+      "reasonRequired": "Masukkan alasan",
+      "reasonTooLong": "Alasan maksimal 500 karakter",
+      "noteTooLong": "Catatan maksimal 500 karakter",
+      "replyRequired": "Masukkan balasan",
+      "replyTooLong": "Balasan maksimal 1000 karakter",
+      "actionFailed": "Tidak dapat menyimpan. Coba lagi."
+    }
+  },
+  "ret": {
+    "title": "Pengembalian",
+    "filterStatus": "Status",
+    "filterKind": "Jenis",
+    "all": "Semua",
+    "empty": "Tidak ada permintaan pengembalian yang cocok dengan filter ini",
+    "pickOne": "Pilih pengembalian untuk melihat detail",
+    "detail": "Detail pengembalian",
+    "requestedAt": "Diajukan",
+    "items": "Barang",
+    "lineQty": "Baris {line} × {qty}",
+    "reasonLabel": "Alasan",
+    "refund": "Pengembalian dana",
+    "noRefund": "Belum dikembalikan",
+    "pickup": "Penjemputan",
+    "timeline": "Linimasa status",
+    "now": "sekarang",
+    "status": {
+      "REQUESTED": "Diajukan",
+      "REJECTED": "Ditolak",
+      "APPROVED": "Disetujui",
+      "PICKUP_SCHEDULED": "Penjemputan dijadwalkan",
+      "RECEIVED": "Diterima",
+      "COMPLETED": "Selesai",
+      "INSPECTION_FAILED": "Pemeriksaan gagal"
+    },
+    "kind": {
+      "RETURN": "Pengembalian",
+      "EXCHANGE": "Penukaran"
+    },
+    "reason": {
+      "SIZE_MISMATCH": "Ukuran tidak sesuai",
+      "DEFECTIVE": "Cacat",
+      "WRONG_ITEM": "Barang salah",
+      "NOT_AS_DESCRIBED": "Tidak sesuai deskripsi",
+      "CHANGED_MIND": "Berubah pikiran"
+    }
+  },
+  "su": {
+    "title": "Konfirmasi bahwa ini Anda",
+    "body": "Masukkan kode 6 digit dari aplikasi autentikator Anda untuk melanjutkan. Berlaku 5 menit.",
+    "code": "Kode autentikator",
+    "invalid": "Kode itu tidak valid. Coba kode terbaru.",
+    "submit": "Konfirmasi",
+    "cancel": "Batal"
+  },
+  "an": {
+    "title": "Corong",
+    "from": "Dari",
+    "to": "Sampai",
+    "sessionsByStep": "Sesi per langkah",
+    "step": "Langkah",
+    "events": "Peristiwa",
+    "sessions": "Sesi",
+    "rate": "Rasio langkah",
+    "ops": "Pesanan per hari (tanggal pemesanan)",
+    "empty": "Tidak ada data dalam rentang ini.",
+    "stepName": {
+      "PRODUCT_VIEW": "Lihat produk",
+      "ADD_TO_CART": "Tambah ke keranjang",
+      "CHECKOUT_START": "Mulai checkout",
+      "PURCHASE": "Pembelian"
+    }
+  },
+  "payment": {
+    "methodTitle": "Metode pembayaran",
+    "method": {
+      "card": "Kartu (dalam atau luar negeri)",
+      "virtualAccount": "Virtual account",
+      "tossPay": "Toss Pay",
+      "kakaoPay": "KakaoPay",
+      "naverPay": "Naver Pay"
+    },
+    "va": {
+      "title": "Transfer untuk menyelesaikan pesanan Anda",
+      "hint": "Kirim jumlah yang tepat ke rekening di bawah ini dari aplikasi bank atau internet banking Anda.",
+      "bank": "Kode bank",
+      "account": "Nomor rekening",
+      "amount": "Jumlah",
+      "due": "Setor sebelum",
+      "expiryNote": "Jika tidak ada setoran sampai batas waktu, pesanan dibatalkan dan barang dilepas kembali.",
+      "viewOrder": "Lihat pesanan"
+    },
+    "trust": {
+      "line": "Pembayaran diproses dengan aman oleh Toss Payments."
+    }
+  },
+  "points": {
+    "title": "Poin",
+    "errorGeneric": "Tidak dapat memuat poin Anda.",
+    "balanceLabel": "Poin tersedia",
+    "amount": "{points} P",
+    "tier.BRONZE": "Perunggu",
+    "tier.SILVER": "Perak",
+    "tier.GOLD": "Emas",
+    "earnRate": "Dapatkan {percent}% dari pembelian",
+    "spendCap": "Gunakan hingga {percent}% dari pesanan",
+    "checkIn": "Check-in untuk poin hari ini",
+    "checkedIn": "Sudah check-in hari ini",
+    "historyTitle": "Aktivitas terbaru",
+    "empty": "Belum ada aktivitas poin.",
+    "kind.EARN_PURCHASE": "Hadiah pembelian",
+    "kind.EARN_CHECKIN": "Check-in harian",
+    "kind.SPEND_CHECKOUT": "Digunakan saat checkout",
+    "kind.EXPIRE": "Kedaluwarsa"
+  },
+  "promo": {
+    "wallet": {
+      "title": "Kupon saya",
+      "empty": "Belum ada kupon.",
+      "claimLabel": "Kode kupon",
+      "claimButton": "Tambah kupon",
+      "claimed": "Kupon ditambahkan ke dompet Anda.",
+      "minSpend": "Min. belanja {{amount}}",
+      "expires": "Berakhir {{date}}",
+      "off": "Diskon {{amount}}",
+      "percentOff": "Diskon {{percent}}%",
+      "sellerFunded": "Kupon penjual",
+      "platformFunded": "Kupon platform"
+    },
+    "checkout": {
+      "applyTitle": "Kupon",
+      "platformSlot": "Kupon platform",
+      "sellerSlot": "Kupon penjual",
+      "none": "Tanpa kupon",
+      "discount": "Diskon kupon",
+      "total": "Total",
+      "invalid": "Kupon ini tidak dapat digunakan untuk pesanan ini."
+    },
+    "errors": {
+      "COUPON_INVALID": "Kupon ini tidak tersedia.",
+      "COUPON_NOT_APPLICABLE": "Kupon ini tidak berlaku untuk barang-barang ini."
+    },
+    "admin": {
+      "title": "Kupon",
+      "create": "Kupon baru",
+      "name": "Nama",
+      "code": "Kode (kosongkan untuk dibuat otomatis)",
+      "funding": "Pendanaan",
+      "kind": "Jenis",
+      "value": "Jumlah (KRW)",
+      "percent": "Persen",
+      "cap": "Batas (KRW)",
+      "minSpend": "Min. belanja (KRW)",
+      "startsAt": "Mulai",
+      "endsAt": "Berakhir",
+      "perUserLimit": "Batas per pengguna",
+      "totalQuota": "Total kuota (kosong = tanpa batas)",
+      "sellerUserId": "ID pengguna penjual",
+      "generatedCode": "Kode kupon (ditampilkan sekali): {{code}}",
+      "pause": "Jeda",
+      "resume": "Lanjutkan",
+      "issue": "Berikan ke pengguna",
+      "userIds": "ID pengguna (dipisah koma)",
+      "issued": "Diberikan ke {{count}} pengguna",
+      "redeemed": "Digunakan {{used}} / {{quota}}"
+    }
+  },
+  "recs": {
+    "youMayAlsoLike": "Anda mungkin juga suka"
+  },
+  "referral": {
+    "title": "Undang teman",
+    "back": "Kembali",
+    "codeLabel": "Kode undangan Anda",
+    "explain": "Teman Anda mendapat paket selamat datang. Anda berdua mendapat poin setelah pembelian pertama yang memenuhi syarat dikonfirmasi.",
+    "invite": "Bagikan tautan undangan",
+    "shareMessage": "Belanja di Kovil bareng aku: {link}",
+    "earned": "{count} teman mendapat hadiah · {points} poin diperoleh",
+    "error.load": "Tidak dapat memuat kode undangan Anda."
+  },
+  "flags": {
+    "nav": "Fitur flag",
+    "hint": "Perubahan berlaku dalam 30 detik. Kill switch mematikan fitur untuk semua orang.",
+    "enabled": "Aktif",
+    "rollout": "Persentase rilis %",
+    "roles": "Peran target",
+    "locales": "Bahasa target",
+    "listHint": "Dipisah koma; kosong berarti semua orang",
+    "killSwitch": "Kill switch",
+    "killEngaged": "KILL SWITCH AKTIF",
+    "save": "Simpan"
+  },
+  "recon": {
+    "title": "Selisih rekonsiliasi",
+    "loading": "Memuat selisih",
+    "failed": "Tidak dapat memuat selisih",
+    "retry": "Coba lagi",
+    "empty": "Tidak ada selisih dalam status ini",
+    "status": {
+      "OPEN": "Terbuka",
+      "RESOLVED": "Selesai"
+    },
+    "col": {
+      "day": "Hari penjualan",
+      "kind": "Jenis",
+      "ledger": "Buku besar KRW",
+      "provider": "Toss KRW",
+      "delta": "Selisih KRW",
+      "status": "Status"
+    }
+  },
+  "purchase": {
+    "confirm": "Konfirmasi pembelian",
+    "confirmTitle": "Konfirmasi pembelian?",
+    "confirmBody": "Konfirmasi bahwa Anda sudah menerima pesanan ini. Pembayaran ke penjual akan dicairkan setelah konfirmasi.",
+    "confirmError": "Tidak dapat mengonfirmasi pembelian. Coba lagi.",
+    "cardSlip": "Struk kartu",
+    "cashReceipt": "Kwitansi tunai",
+    "statement": "Rincian transaksi"
+  },
+  "fit.optIn.label": "Bagikan tinggi dan berat badan saya untuk tips ukuran",
+  "fit.optIn.on": "Aktif",
+  "fit.optIn.off": "Nonaktif",
+  "fit.optIn.help": "Hanya digunakan untuk mencari ulasan ukuran dari pembeli dengan postur serupa. Disimpan terenkripsi; hapus kapan saja.",
+  "fit.height": "Tinggi (cm)",
+  "fit.weight": "Berat (kg)",
+  "fit.error.height": "Masukkan tinggi antara 100 dan 250 cm",
+  "fit.error.weight": "Masukkan berat antara 25 dan 300 kg",
+  "fit.error.usualSizes": "Isi kategori dan ukuran untuk setiap baris",
+  "fit.bodyShape": "Bentuk tubuh",
+  "fit.shape.SLIM": "Kurus",
+  "fit.shape.AVERAGE": "Rata-rata",
+  "fit.shape.ATHLETIC": "Atletis",
+  "fit.shape.CURVY": "Berlekuk",
+  "fit.shape.PLUS": "Plus size",
+  "fit.usualSizes": "Ukuran yang biasa dipakai",
+  "fit.category": "Kategori (mis. atasan)",
+  "fit.size": "Ukuran",
+  "fit.addSize": "Tambah ukuran",
+  "fit.removeSize": "Hapus",
+  "fit.saved": "Profil ukuran disimpan",
+  "fit.failed": "Tidak dapat memperbarui profil ukuran Anda. Coba lagi.",
+  "fit.save": "Simpan profil ukuran",
+  "fit.delete": "Hapus data ukuran",
+  "fit.recommend.none": "Belum ada rekomendasi ukuran",
+  "fit.recommend.sizeOnly": "Direkomendasikan: {size}",
+  "fit.recommend.withConfidence": "Direkomendasikan: {size}, {pct}% pembeli serupa memakainya",
+  "likes": {
+    "title": "Daftar keinginan",
+    "empty": "Belum ada produk yang disukai. Ketuk ikon hati pada produk untuk menyimpannya.",
+    "error": "Tidak dapat memuat. Periksa koneksi Anda.",
+    "retry": "Coba lagi",
+    "more": "Muat lebih banyak",
+    "unavailable": "Tidak tersedia",
+    "heart": {
+      "add": "Tambah ke daftar keinginan",
+      "remove": "Hapus dari daftar keinginan"
+    },
+    "followTitle": "Toko yang Anda ikuti",
+    "followEmpty": "Anda belum mengikuti toko mana pun.",
+    "followers": "{count} pengikut",
+    "unfollow": "Berhenti mengikuti",
+    "feedTitle": "Baru dari toko yang Anda ikuti",
+    "feedEmpty": "Belum ada produk baru dari toko yang Anda ikuti."
+  },
+  "inbox.title": "Notifikasi",
+  "inbox.back": "Kembali",
+  "inbox.empty": "Belum ada apa-apa di sini. Pembaruan pesanan dan Tanya Jawab akan muncul.",
+  "inbox.error": "Tidak dapat memuat notifikasi.",
+  "inbox.read": "Dibaca",
+  "inbox.unread": "Belum dibaca",
+  "inbox.markAll": "Tandai semua sudah dibaca",
+  "inbox.bell": "Notifikasi",
+  "inbox.bell.withCount": "Notifikasi, {count} belum dibaca",
+  "qna.title": "Tanya jawab",
+  "qna.empty": "Belum ada pertanyaan. Tanyakan apa saja kepada penjual tentang produk ini.",
+  "qna.loadError": "Tidak dapat memuat pertanyaan",
+  "qna.retry": "Coba lagi",
+  "qna.more": "Tampilkan pertanyaan lainnya",
+  "qna.ask": "Ajukan pertanyaan",
+  "qna.answered": "Sudah dijawab",
+  "qna.waiting": "Menunggu jawaban",
+  "qna.secret": "Rahasia",
+  "qna.secretBody": "Ini pertanyaan rahasia. Hanya pembeli dan penjual yang dapat membacanya.",
+  "qna.answerLabel": "Jawaban penjual",
+  "qna.answerPrefix": "Penjual:",
+  "qna.askTitle": "Tanya penjual",
+  "qna.askLabel": "Pertanyaan Anda",
+  "qna.secretToggle": "Jadikan pertanyaan rahasia",
+  "qna.secretHelp": "Pertanyaan rahasia hanya terlihat oleh Anda dan penjual.",
+  "qna.submit": "Kirim pertanyaan",
+  "qna.submitAnswer": "Kirim jawaban",
+  "qna.err.empty": "Masukkan pertanyaan",
+  "qna.err.tooLong": "Pertanyaan maksimal 1000 karakter",
+  "qna.err.generic": "Tidak dapat menyimpan. Silakan coba lagi.",
+  "qna.seller.title": "Pertanyaan produk",
+  "qna.seller.unanswered": "Belum dijawab",
+  "qna.seller.all": "Semua",
+  "qna.seller.empty": "Tidak ada pertanyaan untuk ditampilkan",
+  "recent": {
+    "keepShopping": "Lanjut belanja",
+    "title": "Baru dilihat",
+    "empty": "Produk yang Anda lihat akan muncul di sini",
+    "loadError": "Tidak dapat memuat produk yang baru dilihat",
+    "clear": "Hapus",
+    "clearLabel": "Hapus produk yang baru dilihat"
+  },
+  "support": {
+    "helpTitle": "Pusat bantuan",
+    "faq": {
+      "shipping": {
+        "q": "Di mana pesanan saya?",
+        "a": "Buka Pesanan saya dan ketuk pesanan untuk melihat nomor resi dan status kurir."
+      },
+      "returns": {
+        "q": "Bagaimana cara mengembalikan atau menukar barang?",
+        "a": "Permintaan pengembalian dapat diajukan dalam 7 hari sejak pengiriman. Pilih barang di Pesanan saya lalu pilih alasannya."
+      },
+      "payment": {
+        "q": "Mengapa pembayaran saya ditolak?",
+        "a": "Periksa limit kartu Anda atau coba metode lain. Buka tiket jika tagihan terlihat keliru."
+      },
+      "account": {
+        "q": "Bagaimana cara mengubah nomor telepon atau notifikasi?",
+        "a": "Buka Pengaturan untuk memperbarui profil, telepon, dan preferensi notifikasi Anda."
+      }
+    },
+    "openNew": "Hubungi dukungan",
+    "myTickets": "Tiket saya",
+    "errorGeneric": "Terjadi kesalahan. Silakan coba lagi.",
+    "empty": "Belum ada tiket dukungan",
+    "openTicket": "Buka tiket: {subject}",
+    "category": {
+      "ORDER": "Pesanan",
+      "DELIVERY": "Pengiriman",
+      "RETURN_EXCHANGE": "Pengembalian atau penukaran",
+      "PAYMENT": "Pembayaran",
+      "PRODUCT": "Produk",
+      "ACCOUNT": "Akun",
+      "OTHER": "Lainnya"
+    },
+    "status": {
+      "OPEN": "Diterima",
+      "IN_PROGRESS": "Sedang diproses",
+      "WAITING_CUSTOMER": "Perlu balasan Anda",
+      "RESOLVED": "Terselesaikan",
+      "CLOSED": "Ditutup"
+    },
+    "newTitle": "Tiket baru",
+    "categoryLabel": "Kategori",
+    "subjectLabel": "Subjek",
+    "subjectHint": "Ringkasan singkat masalah",
+    "bodyLabel": "Jelaskan masalahnya",
+    "submit": "Kirim tiket",
+    "error": {
+      "subjectRequired": "Masukkan subjek.",
+      "subjectTooLong": "Subjek terlalu panjang.",
+      "bodyRequired": "Jelaskan masalahnya.",
+      "bodyTooLong": "Deskripsi terlalu panjang.",
+      "orderRequired": "Pilih pesanan terlebih dahulu.",
+      "productRequired": "Pilih produk terlebih dahulu.",
+      "notFound": "Pesanan atau produk itu tidak ada di akun Anda."
+    },
+    "replyLabel": "Balasan Anda",
+    "reply": "Kirim balasan",
+    "replySent": "Balasan terkirim",
+    "dueBy": "Target penyelesaian pada {date}",
+    "author": {
+      "CUSTOMER": "Anda",
+      "STAFF": "Tim dukungan"
+    },
+    "closedNotice": "Tiket ini sudah ditutup. Buka tiket baru jika Anda masih memerlukan bantuan.",
+    "queue": {
+      "title": "Antrean dukungan",
+      "filterStatus": "Status",
+      "all": "Semua",
+      "mineOnly": "Ditugaskan kepada saya",
+      "empty": "Tidak ada tiket yang cocok dengan filter ini",
+      "pick": "Pilih tiket untuk membalas",
+      "sla": {
+        "ok": "Tepat waktu",
+        "atRisk": "Segera jatuh tempo",
+        "breached": "Terlambat",
+        "done": "Selesai"
+      },
+      "resolutionDue": "Target penyelesaian {date}",
+      "replyLabel": "Balas pelanggan",
+      "reply": "Kirim balasan",
+      "setStatus": "Atur status",
+      "applyStatus": "Terapkan status",
+      "assigneeLabel": "Penanggung jawab (ID staf)",
+      "assigneeHint": "Kosongkan untuk melepas penugasan",
+      "assign": "Tugaskan"
+    }
+  },
+  "timeDeal": {
+    "title": "Promo waktu terbatas",
+    "empty": "Belum ada promo saat ini. Cek lagi sebentar lagi.",
+    "ended": "Promo berakhir",
+    "timeLeft": "Sisa {{hours}} jam {{minutes}} menit {{seconds}} detik",
+    "left": "Sisa {{count}}",
+    "soldOut": "Habis terjual",
+    "loadFailed": "Tidak dapat memuat promo.",
+    "retry": "Coba lagi"
+  },
+  "dealAdmin": {
+    "title": "Pengelola promo waktu terbatas",
+    "newDeal": "Promo baru",
+    "dealTitle": "Judul",
+    "startsAt": "Mulai pada",
+    "endsAt": "Berakhir pada",
+    "create": "Buat promo",
+    "cancel": "Batalkan promo",
+    "addItem": "Tambah SKU",
+    "skuId": "ID publik SKU",
+    "dealPrice": "Harga promo (KRW)",
+    "stockCap": "Batas stok",
+    "perUserLimit": "Batas per pengguna",
+    "remaining": "Sisa {{remaining}} dari {{cap}}",
+    "perUser": "batas {{limit}} per pengguna",
+    "errors": {
+      "title": "Judul wajib diisi (maks. 120)",
+      "window": "Waktu berakhir harus setelah waktu mulai",
+      "pastEnd": "Waktu berakhir harus di masa depan",
+      "sku": "ID SKU harus berupa UUID",
+      "dealPrice": "Harga promo harus bilangan bulat positif",
+      "stockCap": "Batas stok harus bilangan bulat positif",
+      "perUserLimit": "Batas per pengguna harus bilangan bulat positif"
+    }
+  },
+  "fit.title": "Profil ukuran",
+  "cat": {
+    "suggestion": "Kategori yang disarankan",
+    "none": "Tidak ada saran kategori",
+    "confidence": "Tingkat keyakinan {value}",
+    "source": {
+      "RULES": "aturan kata kunci",
+      "EMBEDDING": "kecocokan kemiripan"
+    },
+    "lowConfidence": "Tingkat keyakinan rendah. Periksa kategori sebelum menerima.",
+    "accept": "Gunakan kategori yang disarankan"
+  },
+  "fraud": {
+    "title": "Tinjauan penipuan",
+    "filterStatus": "Status",
+    "status": {
+      "OPEN": "Terbuka",
+      "APPROVED": "Disetujui",
+      "BLOCKED": "Diblokir"
+    },
+    "action": {
+      "ALLOW": "Izinkan",
+      "REVIEW": "Tinjau",
+      "BLOCK": "Blokir"
+    },
+    "band": {
+      "low": "Risiko rendah",
+      "medium": "Risiko sedang",
+      "high": "Risiko tinggi"
+    },
+    "score": "Skor {score}",
+    "approve": "Setujui",
+    "block": "Blokir",
+    "empty": "Tidak ada item dalam antrean ini."
+  },
+  "legal": {
+    "title": "Informasi hukum dan usaha",
+    "terms": "Ketentuan Layanan",
+    "privacy": "Kebijakan Privasi",
+    "refund": "Penarikan dan pengembalian dana",
+    "youth": "Kebijakan Perlindungan Remaja",
+    "business": "Informasi usaha"
+  },
+  "newcomer": {
+    "hub": {
+      "title": "Paket pendatang baru",
+      "subtitle": "Mulai dari sini. Belanja sesuai kebutuhan Anda minggu ini."
+    },
+    "need": {
+      "first-week": "Bahan makanan, kebersihan, dan makanan instan untuk hari-hari pertama",
+      "kitchen": "Wajan, bahan dapur, dan peralatan masak",
+      "bathroom": "Mandi, kebersihan, dan cucian",
+      "sim-bank": "Pengaturan SIM seluler dan rekening bank",
+      "categories": "Kategori",
+      "kits": "Paket pendatang baru",
+      "noKits": "Belum ada paket untuk kebutuhan ini.",
+      "simBankPending": "Mitra USIM dan eSIM segera hadir."
+    },
+    "bundle": {
+      "inStock": "Siap dipesan",
+      "soldOut": "Habis terjual",
+      "contents": "Isi paket"
+    }
+  },
+  "sellerDash": {
+    "title": "Dasbor",
+    "range": "{days} hari terakhir",
+    "loadFailed": "Tidak dapat memuat dasbor.",
+    "retry": "Coba lagi",
+    "openMoney": "Penyelesaian",
+    "openQna": "Pertanyaan produk",
+    "kpi": {
+      "gmv": "GMV",
+      "orders": "Pesanan",
+      "conversion": "Konversi",
+      "payoutPending": "Pencairan tertunda",
+      "payoutSent": "Terkirim",
+      "adSpend": "Belanja iklan",
+      "adSpendSoon": "Tersedia bersama platform iklan",
+      "questions": "Pertanyaan yang perlu dijawab"
+    },
+    "ship": {
+      "title": "Siap dikirim",
+      "empty": "Tidak ada pesanan yang menunggu dikirim.",
+      "order": "Pesanan",
+      "prepare": "Mulai menyiapkan",
+      "carrier": "Kode kurir",
+      "tracking": "Nomor resi",
+      "ship": "Tandai sudah dikirim",
+      "failed": "Tidak dapat memperbarui pesanan. Coba lagi."
+    },
+    "stock": {
+      "title": "Stok menipis",
+      "none": "Semua varian memiliki stok yang cukup."
+    }
+  },
+  "telecom": {
+    "back": "Kembali",
+    "title": "USIM dan eSIM",
+    "intro": "Bandingkan paket mitra sesuai visa dan masa tinggal Anda. Mitra yang mengaktifkan nomor Anda.",
+    "visa": "Jenis visa",
+    "arc": "Kartu tanda tinggal (ARC)",
+    "arc.HOLDER": "Saya punya ARC",
+    "arc.APPLYING": "Sedang mengajukan",
+    "arc.NONE": "Tidak punya ARC",
+    "stay": "Rencana lama tinggal di Korea (hari)",
+    "stayHint": "Masukkan jumlah hari bulat, 0 sampai 3650.",
+    "compare": "Bandingkan paket",
+    "retry": "Coba lagi",
+    "loadFailed": "Tidak dapat memuat paket.",
+    "empty": "Belum ada paket yang sesuai dengan jawaban Anda.",
+    "partner": "Mitra: {name}",
+    "validity": "{days} hari",
+    "data.unlimited": "Data tanpa batas",
+    "data.gb": "{gb} GB",
+    "activation.INSTANT": "Aktif seketika",
+    "activation.UNDER_HOUR": "Aktif dalam satu jam",
+    "activation.UNDER_DAY": "Aktif dalam sehari",
+    "activation.DAYS": "Aktivasi memerlukan beberapa hari",
+    "notEligible": "Tidak memenuhi syarat: {reasons}",
+    "reason.VISA_TYPE": "jenis visa tidak diterima",
+    "reason.STAY_TOO_SHORT": "masa tinggal terlalu singkat",
+    "reason.ARC_REQUIRED": "ARC diperlukan",
+    "choose": "Pilih paket ini",
+    "disclaimer": "Layanan dioperasikan oleh mitra. KOVIL tidak menjual atau menjual kembali nomor dan tidak menjamin aktivasi. Ketentuan mitra berlaku.",
+    "order": {
+      "title": "Konfirmasi paket",
+      "loadFailed": "Tidak dapat memuat paket ini.",
+      "place": "Kirim ke mitra",
+      "notice": "Pesanan Anda dikirim ke mitra, yang memeriksa dokumen Anda dan mengaktifkan nomor. KOVIL tidak menjamin aktivasi. Ketentuan mitra berlaku.",
+      "status": {
+        "PENDING": "Pesanan diterima. Kami sedang mengirimkannya ke mitra.",
+        "HANDED_OFF": "Terkirim ke mitra. Pembaruan aktivasi akan muncul di sini.",
+        "ACTIVATED": "Nomor Anda sudah aktif.",
+        "FAILED": "Mitra tidak dapat mengaktifkan nomor ini.",
+        "CANCELLED": "Pesanan ini dibatalkan."
+      }
+    }
+  },
+  "trust": {
+    "title": "Kepercayaan & keamanan",
+    "filterStatus": "Status",
+    "empty": "Tidak ada laporan terbuka.",
+    "note": "Catatan keputusan (wajib)",
+    "dismiss": "Abaikan",
+    "sanction": "Sanksi",
+    "lift": "Cabut sanksi",
+    "uphold": "Pertahankan",
+    "reverse": "Batalkan",
+    "appealNote": "Catatan banding: {note}",
+    "appealNoteLabel": "Catatan keputusan banding (wajib)",
+    "permanent": "Permanen",
+    "days": "{days} hari",
+    "expiry": "Berakhir",
+    "userId": "ID pengguna",
+    "reason": "Alasan (wajib)",
+    "sanctionTypeLabel": "Jenis sanksi",
+    "reportStatus": {
+      "OPEN": "Terbuka",
+      "ACTIONED": "Sudah ditindak",
+      "DISMISSED": "Diabaikan"
+    },
+    "target": {
+      "LISTING": "Daftar produk",
+      "REVIEW": "Ulasan",
+      "USER": "Pengguna"
+    },
+    "sanctionType": {
+      "WARNING": "Peringatan",
+      "SUSPEND": "Tangguhkan",
+      "BAN": "Blokir"
+    },
+    "sanctionStatus": {
+      "ACTIVE": "Aktif",
+      "EXPIRED": "Kedaluwarsa",
+      "APPEALED": "Dibanding",
+      "REVERSED": "Dibatalkan"
+    },
+    "sanctions": {
+      "title": "Sanksi",
+      "empty": "Tidak ada sanksi untuk filter ini.",
+      "issue": "Berikan sanksi",
+      "submit": "Berikan sanksi"
+    },
+    "err": {
+      "userRequired": "ID pengguna wajib diisi.",
+      "reasonRequired": "Alasan wajib diisi.",
+      "dateInvalid": "Tanggal berakhir tidak valid.",
+      "dateInPast": "Tanggal berakhir harus di masa depan."
+    },
+    "takedownStatus": {
+      "RECEIVED": "Diterima",
+      "REMOVED": "Dihapus",
+      "COUNTER_NOTICED": "Ada sanggahan",
+      "RESTORED": "Dipulihkan",
+      "REJECTED": "Ditolak"
+    },
+    "takedowns": {
+      "title": "Pemberitahuan penurunan",
+      "empty": "Tidak ada pemberitahuan penurunan untuk status ini.",
+      "listing": "Daftar produk {id}",
+      "action": {
+        "reject": "Tolak pemberitahuan",
+        "remove": "Hapus daftar produk",
+        "restore": "Pulihkan daftar produk"
+      }
+    }
+  },
+  "media": {
+    "title": "Moderasi media",
+    "filterStatus": "Status",
+    "empty": "Tidak ada gambar dalam status ini.",
+    "listing": "Daftar produk {id}",
+    "detail": "Unggahan {id}",
+    "variantAlt": "Varian {name}",
+    "exifPresent": "EXIF ada",
+    "noVariants": "Tidak ada varian yang disajikan.",
+    "reason": "Alasan keputusan (wajib saat menolak)",
+    "approve": "Setujui",
+    "reject": "Tolak",
+    "status": {
+      "PENDING": "Menunggu",
+      "APPROVED": "Disetujui",
+      "REJECTED": "Ditolak"
+    }
+  },
+  "lookup": {
+    "title": "Pencarian pengguna",
+    "query": "Nama, ID pengguna, atau telepon",
+    "hint": "Minimal 2 karakter",
+    "search": "Cari",
+    "empty": "Tidak ada pengguna yang cocok.",
+    "noPhone": "Tidak ada telepon",
+    "phone": "Telepon",
+    "email": "Email",
+    "status": "Status",
+    "orders": "Pesanan",
+    "tickets": "Tiket",
+    "sanctions": "Sanksi",
+    "consents": "Persetujuan",
+    "granted": "Disetujui",
+    "withdrawn": "Ditarik",
+    "none": "Tidak ada",
+    "reveal": "Tampilkan kontak",
+    "revealReason": "Alasan penampilan (wajib, dicatat audit)",
+    "revealNoPermission": "Hanya admin yang dapat menampilkan data kontak.",
+    "hide": "Sembunyikan"
+  },
+  "privacy": {
+    "title": "Pusat privasi",
+    "errorGeneric": "Terjadi kesalahan. Silakan coba lagi.",
+    "doc": {
+      "terms": "Ketentuan Layanan",
+      "privacy": "Kebijakan Privasi",
+      "marketing": "Pemberitahuan pemasaran",
+      "other": "Kebijakan"
+    },
+    "reconsent": {
+      "title": "Kami telah memperbarui kebijakan kami",
+      "body": "Silakan tinjau dan setujui versi terbaru untuk terus menggunakan akun Anda.",
+      "accept": "Tinjau dan setujui"
+    },
+    "documents": {
+      "title": "Versi saat ini",
+      "open": "Buka {name}",
+      "accepted": "Disetujui",
+      "notAccepted": "Belum disetujui"
+    },
+    "marketing": {
+      "title": "Pesan pemasaran",
+      "explain": "Iklan dan penawaran hanya dikirim selama Anda menyetujuinya. Pemberitahuan layanan terpisah dan tidak terpengaruh.",
+      "grantedAt": "Disetujui pada {date}",
+      "withdrawnAt": "Ditarik pada {date}",
+      "grant": "Setujui pemasaran",
+      "withdraw": "Tarik persetujuan pemasaran"
+    },
+    "export": {
+      "title": "Unduh data saya",
+      "explain": "Kami menyiapkan salinan JSON dari data pribadi Anda. Tautan unduhan kedaluwarsa dalam waktu singkat.",
+      "request": "Minta ekspor",
+      "refresh": "Periksa status",
+      "download": "Unduh JSON",
+      "status": "Status: {status}",
+      "inProgress": "Ekspor sudah berjalan. Harap tunggu sampai selesai."
+    },
+    "delete": {
+      "title": "Hapus akun",
+      "explain": "Akun Anda ditutup sekarang dan data pribadi Anda dihapus setelah masa retensi berakhir.",
+      "retention": "Sebagian catatan disimpan selama yang diwajibkan hukum, seperti catatan pembayaran dan pajak. Masa retensi tercantum dalam Kebijakan Privasi. Data lainnya dihapus pada tanggal penghapusan yang ditampilkan setelah Anda mengonfirmasi.",
+      "start": "Hapus akun saya",
+      "typeLabel": "Ketik {phrase} untuk mengonfirmasi",
+      "confirm": "Hapus akun secara permanen",
+      "cancel": "Batal",
+      "done": "Penghapusan diminta. Data pribadi akan dihapus pada {date}.",
+      "alreadyDeleted": "Akun ini sudah dihapus.",
+      "reauthOtpSent": "Masukkan kode 6 digit yang kami kirim ke email atau telepon Anda.",
+      "reauthTotp": "Masukkan kode 6 digit dari aplikasi autentikator Anda.",
+      "reauthCode": "Kode 6 digit",
+      "reauthSubmit": "Verifikasi dan hapus akun",
+      "reauthFailed": "Kode salah atau sudah kedaluwarsa. Periksa dan coba lagi."
+    }
+  }
 }

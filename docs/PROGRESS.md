@@ -475,3 +475,19 @@ Scope: review and fixes only. Nothing committed or pushed. P1-owned paths not to
 - Deletion has no server re-auth. No export list endpoint.
 - SNS replay guard is per instance.
 - Takedown and sanction response shapes need backend owner sign-off.
+
+## Wave 14 (21-locale translations, deletion re-auth, contract fix, quality audit fixes)
+
+**Merged this wave**
+- i18n: 19 locales promoted from `pending/` to `packages/i18n/locales/` (ar, bn, hi, id, ja, kk, km, ky, mn, my, ne, ru, si, th, tl, ur, uz, vi, zh-Hans). All 21 locales (en, ko included) now carry 1508/1508 keys. `check-i18n` reports every locale at 100%. Added the five `privacy.delete.reauth*` keys to ko, zh-Hans, vi. Other locales were translated with them. Glosses kept for 광고성 정보 수신 동의 and 통신판매업 신고. Brands (CJ대한통운, Toss Payments) kept as-is. `{arg}` placeholders unchanged.
+- deletion re-auth: `PrivacyController` returns 412 `STEP_UP_REQUIRED` without a step-up token. OTP fallback `POST /v1/auth/step-up/otp` for accounts without TOTP. openapi `required: true` on both bodies.
+- audit (`docs/audit/2026-12-08.md`): fixed C1 (paid orders marked PAID via `markPaid`), C2 (cancel refunds via `cancelForOrder`), H1 (approved sellers get SELLER role), H2 (CONFIRMING intents swept on expiry), H3 (settlement release sweep isolates bad rows), M1 (hold-expiry sweep isolates bad rows). Open: H4, M2, M3, N1.
+
+**Test notes**
+- `check-i18n` ok, 21/21 at 100%. `icu.test.mjs` still needs `intl-messageformat` installed; ICU validation here was structural only.
+- Docker ITs not run locally. The SQL change for H2 needs the Docker IT.
+
+**Not done / open**
+- Audit H4 (return refunds do not reverse seller payable), M2 (client IP behind ALB and Cloudflare), M3 (idempotency claim stuck IN_PROGRESS), N1 (approval after expiry or cancel). Each needs a design decision.
+- Frontend deletion flow (`DeleteAccountSection.tsx`) not run: no `node_modules`.
+- No oasdiff exception for the new 412 response.

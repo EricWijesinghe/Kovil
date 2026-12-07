@@ -1,75 +1,1894 @@
 {
- "c": {
-  "tagline": "Kerakli hamma narsa — qishloq narxida.",
-  "search": "Kiyim, oziq-ovqat, USIM qidiring…",
-  "categories": "Toifalar",
-  "seeAll": "Hammasi",
-  "addToCart": "Savatga qo‘shish",
-  "buyNow": "Hozir sotib olish",
-  "cart": "Savat",
-  "home": "Bosh sahifa",
-  "explore": "Ko‘rib chiqish",
-  "account": "Hisob",
-  "emptyCart": "Savatingiz bo‘sh",
-  "checkout": "Rasmiylashtirish",
-  "total": "Jami",
-  "language": "Til",
-  "signIn": "Kirish",
-  "signOut": "Chiqish",
-  "phone": "Telefon raqami",
-  "sendCode": "Kod yuborish",
-  "code": "6 xonali kod",
-  "verify": "Tasdiqlash",
-  "inStock": "Omborda {count} ta",
-  "soldOut": "Tugagan",
-  "save": "{pct}% tejang",
-  "origin": "Kelib chiqishi",
-  "soldBy": "Sotuvchi: {name}",
-  "newcomerKit": "Yangi kelganlar to‘plami",
-  "newcomerKitSub": "Koreyadagi birinchi hafta uchun hammasi",
-  "usimTitle": "Koreya SIM kartasi",
-  "usimSub": "O‘z tilingizda faollashtiring",
-  "tasteOfHome": "Uy ta’mi",
-  "tasteOfHomeSub": "O‘z yurtingiz taomlari",
-  "retry": "Qayta urinish",
-  "errorGeneric": "Xatolik yuz berdi",
-  "loading": "Yuklanmoqda…",
-  "remove": "O‘chirish",
-  "trending": "Hozir mashhur",
-  "deals": "Qishloq chegirmalari",
-  "noResults": "Natija topilmadi",
-  "added": "Savatga qo‘shildi"
- },
- "k": {
-  "checkout": "Rasmiylashtirish",
-  "shipTo": "Yetkazish manzili",
-  "addAddress": "Manzil qo‘shish",
-  "searchAddress": "Ko‘cha yoki bino nomini qidiring",
-  "useLocation": "Joylashuvimni ishlatish",
-  "recipient": "Qabul qiluvchi",
-  "detail": "Xonadon (masalan 101-1203)",
-  "saveAddress": "Manzilni saqlash",
-  "shipping": "Yetkazish",
-  "free": "Bepul",
-  "pay": "{amount} to‘lash",
-  "paid": "To‘lov amalga oshdi",
-  "payFailed": "To‘lov yakunlanmadi",
-  "orders": "Buyurtmalarim",
-  "cancelOrder": "Buyurtmani bekor qilish",
-  "received": "Qabul qildim",
-  "track": "Trek raqami",
-  "itemsTotal": "Mahsulotlar",
-  "noOrders": "Hali buyurtma yo‘q",
-  "signInToCheckout": "To‘lash uchun kiring"
- },
- "st": {
-  "CREATED": "To‘lov kutilmoqda",
-  "PAID": "To‘langan",
-  "CANCELLED": "Bekor qilingan",
-  "EXPIRED": "Muddati o‘tgan",
-  "COMPLETED": "Yakunlangan",
-  "PREPARING": "Tayyorlanmoqda",
-  "SHIPPED": "Yo‘lda",
-  "DELIVERED": "Yetkazildi"
- }
+  "c": {
+    "tagline": "Kerakli hamma narsa — qishloq narxlarida.",
+    "search": "Kiyim, oziq-ovqat, USIM qidirish…",
+    "categories": "Kategoriyalar",
+    "seeAll": "Hammasini ko‘rish",
+    "addToCart": "Savatga qo‘shish",
+    "buyNow": "Hozir sotib olish",
+    "cart": "Savat",
+    "home": "Bosh sahifa",
+    "explore": "Ko‘rish",
+    "account": "Hisob",
+    "emptyCart": "Savatingiz bo‘sh",
+    "checkout": "Buyurtmani rasmiylashtirish",
+    "total": "Jami",
+    "language": "Til",
+    "signIn": "Kirish",
+    "signOut": "Chiqish",
+    "phone": "Telefon raqami",
+    "sendCode": "Kod yuborish",
+    "code": "6 xonali kod",
+    "verify": "Tasdiqlash",
+    "inStock": "Omborda: {count}",
+    "soldOut": "Sotib bo‘lingan",
+    "save": "{pct}% chegirma",
+    "origin": "Kelib chiqishi",
+    "soldBy": "Sotuvchi: {name}",
+    "newcomerKit": "Yangi kelganlar to‘plami",
+    "newcomerKitSub": "Koreyadagi birinchi hafta uchun hammasi",
+    "usimTitle": "Koreys SIM-karta oling",
+    "usimSub": "O‘z tilingizda faollashtiring",
+    "tasteOfHome": "Uy ta’mi",
+    "tasteOfHomeSub": "Vataningizdan oziq-ovqat",
+    "retry": "Qayta urinib ko‘ring",
+    "errorGeneric": "Xatolik yuz berdi",
+    "loading": "Yuklanmoqda…",
+    "remove": "O‘chirish",
+    "trending": "Hozir mashhur",
+    "deals": "Qishloq chegirmalari",
+    "noResults": "Natija topilmadi",
+    "added": "Savatga qo‘shildi"
+  },
+  "s": {
+    "myProducts": "Mahsulotlarim",
+    "newProduct": "Yangi mahsulot",
+    "applyTitle": "KOVIL’da do‘koningizni oching",
+    "shopName": "Do‘kon nomi",
+    "bizRegNo": "Biznesni ro‘yxatdan o‘tkazish raqami (ixtiyoriy, 사업자등록번호)",
+    "contactEmail": "Aloqa uchun elektron pochta",
+    "submitApplication": "Arizani yuborish",
+    "applicationPending": "Arizangiz ko‘rib chiqilmoqda",
+    "applicationRejected": "Ariza rad etildi",
+    "title": "Mahsulot nomi",
+    "description": "Tavsif",
+    "price": "Narx (KRW)",
+    "compareAt": "Odatiy narx (ixtiyoriy)",
+    "stock": "Qoldiq",
+    "unit": "Birlik (masalan, 1 kg, 1 qadoq)",
+    "origin": "Kelib chiqqan mamlakat kodi (masalan, KR)",
+    "category": "Kategoriya",
+    "images": "Rasmlar (10 tagacha)",
+    "saveDraft": "Qoralamani saqlash",
+    "submitReview": "Tekshiruvga yuborish",
+    "pause": "To‘xtatish",
+    "resume": "Davom ettirish",
+    "delist": "Sotuvdan olib tashlash",
+    "reviewNote": "Tekshiruvchi izohi",
+    "updateStock": "Qoldiqni yangilash",
+    "empty": "Hali mahsulot yo‘q — birinchisini qo‘shing",
+    "saved": "Saqlandi",
+    "orders": "Jo‘natiladigan buyurtmalar",
+    "ship": "Jo‘natildi deb belgilash",
+    "carrier": "Yetkazib beruvchi (masalan, CJ대한통운)",
+    "trackingNo": "Kuzatuv raqami",
+    "noOrders": "Jo‘natadigan buyurtma yo‘q"
+  },
+  "o": {
+    "dashboard": "Boshqaruv paneli",
+    "orders": "Buyurtmalar",
+    "reviewQueue": "Tekshiruv navbati",
+    "sellers": "Sotuvchilar",
+    "users": "Foydalanuvchilar",
+    "settings": "Sozlamalar",
+    "audit": "Audit jurnali",
+    "approve": "Tasdiqlash",
+    "reject": "Rad etish",
+    "rejectReason": "Sabab (rad etish uchun majburiy)",
+    "takedown": "Olib tashlash",
+    "pendingProducts": "Kutilayotgan mahsulotlar",
+    "liveProducts": "Faol mahsulotlar",
+    "pendingSellers": "Kutilayotgan sotuvchilar",
+    "totalUsers": "Faol foydalanuvchilar",
+    "critical": "Muhim — faqat dasturchi uchun",
+    "role": "Rol",
+    "suspend": "To‘xtatish",
+    "activate": "Faollashtirish",
+    "queueEmpty": "Navbat bo‘sh",
+    "noAccess": "Bu hisobda operatsiyalarga kirish yo‘q",
+    "searchUsers": "Telefon yoki ism bo‘yicha qidirish",
+    "marketing": "Marketing · reklama bloklari",
+    "newTile": "Yangi blok",
+    "tileTitle": "Sarlavha",
+    "tileSubtitle": "Kichik sarlavha",
+    "allLanguages": "Barcha tillar",
+    "link": "Ochiladi",
+    "publish": "Nashr qilish",
+    "retire": "Olib tashlash",
+    "linkValue": "Kategoriya slugi / qidiruv so‘zlari / mahsulot ID"
+  },
+  "st": {
+    "DRAFT": "Qoralama",
+    "PENDING_REVIEW": "Tekshiruvda",
+    "REJECTED": "Rad etilgan",
+    "LIVE": "Sotuvda",
+    "PAUSED": "To‘xtatilgan",
+    "DELISTED": "Sotuvdan olingan",
+    "PENDING": "Kutilmoqda",
+    "APPROVED": "Tasdiqlangan",
+    "SUSPENDED": "To‘xtatilgan",
+    "CREATED": "To‘lov kutilmoqda",
+    "PAID": "To‘langan",
+    "CANCELLED": "Bekor qilingan",
+    "EXPIRED": "Muddati o‘tgan",
+    "COMPLETED": "Yakunlangan",
+    "PREPARING": "Tayyorlanmoqda",
+    "SHIPPED": "Jo‘natilgan",
+    "DELIVERED": "Yetkazilgan"
+  },
+  "k": {
+    "checkout": "Buyurtmani rasmiylashtirish",
+    "shipTo": "Yetkazib berish manzili",
+    "addAddress": "Manzil qo‘shish",
+    "searchAddress": "Ko‘cha yoki bino nomini qidiring",
+    "useLocation": "Joylashuvimdan foydalanish",
+    "recipient": "Oluvchi",
+    "detail": "Xonadon / ofis (masalan, 101-1203)",
+    "saveAddress": "Manzilni saqlash",
+    "shipping": "Yetkazib berish",
+    "free": "Bepul",
+    "pay": "{amount} to‘lash",
+    "paid": "To‘lov amalga oshirildi",
+    "payFailed": "To‘lov yakunlanmadi",
+    "orders": "Buyurtmalarim",
+    "cancelOrder": "Buyurtmani bekor qilish",
+    "received": "Oldim",
+    "track": "Kuzatuv",
+    "itemsTotal": "Mahsulotlar",
+    "noOrders": "Hali buyurtma yo‘q",
+    "signInToCheckout": "Buyurtmani rasmiylashtirish uchun kiring"
+  },
+  "cn": {
+    "signIn": "Konsolga kirish",
+    "email": "Xodim elektron pochtasi",
+    "emailPlaceholder": "name@kovil.example",
+    "next": "Davom etish",
+    "passkey": "Passkey orqali kirish",
+    "passkeyFailed": "Passkey qabul qilinmadi. Qayta urinib ko‘ring yoki kod ishlating.",
+    "useTotp": "Autentifikator kodidan foydalanish",
+    "totp": "6 xonali kod",
+    "verify": "Tasdiqlash",
+    "backToEmail": "Boshqa elektron pochtadan foydalanish",
+    "mfaHint": "Xodimlar uchun ko‘p omilli kirish talab etiladi.",
+    "invalidCode": "Bu kod yaroqsiz.",
+    "noAccess": "Bu hisobda konsolga kirish yo‘q",
+    "stepUp": "Davom etish uchun passkey bilan tasdiqlang",
+    "stepUpRequired": "Qo‘shimcha tasdiq kerak: passkey bilan tasdiqlang",
+    "forbidden": "Bu amal uchun ruxsatingiz yo‘q",
+    "signOut": "Chiqish",
+    "nav": "Konsol navigatsiyasi",
+    "skip": "Asosiy qismga o‘tish",
+    "reviewChecklist": "Sifat nazorati ro‘yxati (AI tekshiruvi ishga tushguncha qo‘lda)",
+    "rejectRequired": "Rad etish sababini kiriting",
+    "kpiTitle": "Bugun",
+    "kycTitle": "KYC holati",
+    "kyc": {
+      "NONE": "Boshlanmagan",
+      "L1": "L1 tasdiqlangan",
+      "PENDING_L2": "L2 kutilmoqda",
+      "L2_APPROVED": "L2 tasdiqlangan",
+      "L2_REJECTED": "L2 rad etilgan"
+    },
+    "orderBuyer": "Xaridor",
+    "orderTotal": "Jami",
+    "orderPlaced": "Joylangan",
+    "campaignNew": "Yangi kampaniya",
+    "campaignBudget": "Byudjet (KRW)",
+    "campaignStart": "Boshlanadi",
+    "campaignEnd": "Tugaydi",
+    "campaignHtml": "Marketing HTML (faqat HTML + CSS)",
+    "campaignHtmlHint": "Nashr qilishda skriptlar, iframe va hodisa atributlari olib tashlanadi.",
+    "campaignPreview": "Oldindan ko‘rish (xavfsiz qutida, alohida domen)",
+    "campaignSave": "Qoralamani saqlash",
+    "campaignActive": "Faol",
+    "campaignEnded": "Tugagan",
+    "auditActor": "Bajaruvchi ID",
+    "auditAction": "Harakat",
+    "auditFrom": "Dan",
+    "auditTo": "Gacha",
+    "auditFilter": "Filtr",
+    "auditAppendOnly": "Faqat qo‘shish mumkin bo‘lgan jurnal",
+    "settingsHint": "Qiymatlar JSON formatida: true, 5, \"matn\". Muhim sozlamalar faqat dasturchi uchun.",
+    "save": "Saqlash",
+    "saved": "Saqlandi",
+    "roleAssign": "Rol tayinlash",
+    "statusActive": "Faol",
+    "statusSuspended": "To‘xtatilgan",
+    "userSearch": "Ism yoki telefon bo‘yicha qidirish",
+    "campaignTitle": "Sarlavha",
+    "more": "Yana yuklash"
+  },
+  "w": {
+    "skip": "Asosiy qismga o‘tish",
+    "nav": {
+      "home": "Bosh sahifa",
+      "sell": "KOVIL’da soting",
+      "blog": "Blog",
+      "news": "Yangiliklar",
+      "clothing": "Kiyim"
+    },
+    "home": {
+      "title": "Qishloq narxlari, yetkazib berish bilan",
+      "tagline": "Kerakli hamma narsa — qishloq narxlarida.",
+      "shopClothing": "Kiyim xarid qilish",
+      "sellCta": "Sotishni boshlash",
+      "customerTitle": "Xaridorlar uchun",
+      "customerBody": "Kategoriya bo‘yicha ko‘ring, sotib olishdan oldin o‘lchamlar jadvali va sotuvchini tekshiring.",
+      "sellerTitle": "Sotuvchilar uchun",
+      "sellerBody": "Mahsulotlarni bir necha daqiqada joylang. Har bir buyurtmadagi barcha to‘lovlarni ko‘ring."
+    },
+    "sell": {
+      "title": "KOVIL’da soting",
+      "body": "Biznesingizni ro‘yxatdan o‘tkazing, mahsulotlarni variantlar va o‘lchamlar jadvali bilan joylang va e’lon qilingan jadval bo‘yicha to‘lov oling.",
+      "feeTitle": "To‘lovlar",
+      "feeBody": "Har bir buyurtma va siyosat versiyasi bo‘yicha to‘lovlar tafsiloti. Yashirin to‘lovlar yo‘q.",
+      "payoutTitle": "To‘lovlar (payout)",
+      "payoutBody": "Qo‘shilishdan oldin to‘lov muddatlari ko‘rsatiladi. Biznes sotuvchilar uchun tasdiqlash majburiy.",
+      "applyCta": "Sotish uchun ariza berish"
+    },
+    "product": {
+      "sellerIdentity": "Sotuvchi",
+      "businessName": "Biznes nomi",
+      "representative": "Vakil",
+      "mailOrderNumber": "Masofaviy savdo ro‘yxati raqami (통신판매업)",
+      "businessRegNumber": "Biznesni ro‘yxatdan o‘tkazish raqami (사업자등록번호)",
+      "contact": "Aloqa",
+      "variants": "Variantlar",
+      "inStock": "Omborda bor",
+      "outOfStock": "Sotib bo‘lingan",
+      "sizeChart": "O‘lchamlar jadvali",
+      "fit": "Mosligi",
+      "getApp": "KOVIL ilovasida xarid qiling"
+    },
+    "category": {
+      "empty": "Hali mahsulot yo‘q.",
+      "heading": "{name}"
+    },
+    "post": {
+      "empty": "Hali hech narsa nashr qilinmagan.",
+      "publishedOn": "{date} da nashr etilgan"
+    },
+    "blog": {
+      "title": "Blog"
+    },
+    "news": {
+      "title": "Yangiliklar"
+    },
+    "campaign": {
+      "sponsored": "Homiylik",
+      "frameTitle": "{title}"
+    },
+    "consent": {
+      "title": "Cookie va tahlil",
+      "body": "Biz tahlil cookie’larini faqat sizning roziligingiz bilan ishlatamiz. Zarur saqlash doim yoqilgan.",
+      "accept": "Qabul qilish",
+      "reject": "Rad etish"
+    },
+    "reviews": {
+      "title": "Sharhlar",
+      "none": "Hali sharh yo‘q.",
+      "average": "{count} sharh bo‘yicha o‘rtacha baho {rating}",
+      "fitSmall": "Kichkina keladi",
+      "fitTrueToSize": "O‘lchamiga mos",
+      "fitLarge": "Katta keladi"
+    },
+    "seo": {
+      "home": "Bosh sahifa"
+    },
+    "search": {
+      "heading": "“{query}” bo‘yicha qidiruv natijalari",
+      "label": "Mahsulotlarni qidirish",
+      "placeholder": "Mahsulotlarni qidirish",
+      "submit": "Qidirish",
+      "empty": "“{query}” bo‘yicha mahsulot topilmadi.",
+      "idle": "Qidirish uchun kalit so‘z kiriting.",
+      "sortLabel": "Saralash",
+      "sort": {
+        "relevance": "Mosligi bo‘yicha",
+        "newest": "Yangilari",
+        "priceAsc": "Narx: arzondan qimmatga",
+        "priceDesc": "Narx: qimmatdan arzonga",
+        "popular": "Mashhurlari"
+      },
+      "filter": {
+        "size": "O‘lcham",
+        "color": "Rang",
+        "fit": "Mosligi",
+        "freeShipping": "Bepul yetkazib berish",
+        "minPrice": "Minimal narx (KRW)",
+        "maxPrice": "Maksimal narx (KRW)",
+        "apply": "Filtrlarni qo‘llash",
+        "reset": "Tozalash"
+      },
+      "loadMore": "Yana yuklash"
+    }
+  },
+  "shop": {
+    "home": "Bosh sahifa",
+    "browse": "Katalog",
+    "cart": "Savat",
+    "account": "Hisob",
+    "search": "Qidirish",
+    "searchPlaceholder": "Kiyim va brendlarni qidirish",
+    "close": "Yopish",
+    "back": "Orqaga",
+    "categories": "Kategoriyalar",
+    "curated": "Siz uchun tanlangan",
+    "tagline": "Yangi uslublar, adolatli narxlar",
+    "seeNew": "Yangi kelganlarni ko‘rish",
+    "bannerSlot": "Kampaniya banneri",
+    "sponsoredLabel": "Homiylik",
+    "empty": "Bu yerda hali hech narsa yo‘q",
+    "loadError": "Yuklab bo‘lmadi. Internet aloqasini tekshiring.",
+    "retry": "Qayta urinib ko‘ring",
+    "noResults": "{query} bo‘yicha natija yo‘q",
+    "all": "Barchasi",
+    "saveBadge": "{pct}% chegirma",
+    "soldOut": "Sotib bo‘lingan",
+    "inStock": "{count} ta qoldi",
+    "size": "O‘lcham",
+    "color": "Rang",
+    "chest": "Ko‘krak",
+    "waist": "Bel",
+    "length": "Uzunlik",
+    "sizeChartNote": "O‘lchamlar sm da, buyum tekis holatda o‘lchangan.",
+    "fitLabel": "Mosligi",
+    "fit": {
+      "slim": "Ingichka",
+      "regular": "Odatiy",
+      "relaxed": "Erkin",
+      "oversized": "Katta o‘lcham"
+    },
+    "cat": {
+      "tops": "Ustki kiyim",
+      "bottoms": "Pastki kiyim",
+      "outer": "Tashqi kiyim",
+      "knit": "Trikotaj"
+    },
+    "addToCart": "Savatga qo‘shish",
+    "added": "Qo‘shildi",
+    "emptyCart": "Savatingiz bo‘sh",
+    "subtotal": "Oraliq jami",
+    "shipping": "Yetkazib berish",
+    "freeShipping": "Bepul",
+    "total": "Jami",
+    "freeShippingNote": "{amount} dan yuqori buyurtmalarga bepul yetkazib berish",
+    "checkoutSoon": "To‘lov bilan rasmiylashtirish tez orada ochiladi",
+    "signInToCheckout": "Buyurtmani rasmiylashtirish uchun kiring",
+    "decrease": "Miqdorni kamaytirish",
+    "increase": "Miqdorni oshirish",
+    "qty": "Miqdor {count}",
+    "signIn": "Kirish",
+    "signOut": "Chiqish",
+    "signInPrompt": "Buyurtmalar va sevimlilar ro‘yxatini saqlash uchun kiring.",
+    "language": "Til",
+    "sellerMode": "Sotuvchi rejimi",
+    "soldBy": "Sotuvchi: {name}",
+    "sellerIdentity": "Sotuvchi haqida ma’lumot",
+    "representative": "Vakil",
+    "businessNo": "Biznesni ro‘yxatdan o‘tkazish raqami (사업자등록번호)",
+    "mailOrderNo": "Masofaviy savdo raqami (통신판매업)",
+    "localeName": {
+      "en": "English",
+      "ko": "한국어",
+      "ne": "नेपाली",
+      "bn": "বাংলা",
+      "si": "සිංහල",
+      "ru": "Русский",
+      "uz": "O‘zbekcha",
+      "ur": "اردو",
+      "hi": "हिन्दी",
+      "zh-Hans": "简体中文",
+      "vi": "Tiếng Việt",
+      "th": "ไทย",
+      "id": "Bahasa Indonesia",
+      "tl": "Tagalog",
+      "km": "ភាសាខ្មែរ",
+      "my": "မြန်မာ",
+      "mn": "Монгол",
+      "ja": "日本語",
+      "kk": "Қазақша",
+      "ky": "Кыргызча",
+      "ar": "العربية"
+    },
+    "rail": {
+      "newArrivals": "Yangi kelganlar",
+      "under": "{amount} gacha",
+      "trending": "Mashhur chegirmalar"
+    },
+    "hero": {
+      "brand": "Tanlangan",
+      "clothingFirst": "Avval kiyim, adolatli narxlar"
+    },
+    "sizeChart": "O‘lchamlar jadvali",
+    "done": "Tayyor",
+    "share": "Ulashish",
+    "imageOf": "{total} tadan {index}-rasm",
+    "zoomHint": "Kattalashtirish uchun ikki barmoq bilan torting",
+    "fitSmall": "Kichik keladi",
+    "fitTrue": "O‘lchamiga mos",
+    "fitLarge": "Katta keladi",
+    "fitFromReviews": "Mosligi: {count} ta sharh asosida",
+    "shipFree": "Bepul yetkazib berish",
+    "shipFee": "Yetkazib berish {amount}",
+    "shipDays": "{min}–{max} ish kunida jo‘natiladi",
+    "lowStock": "Atigi {count} ta qoldi",
+    "searchFilter": {
+      "sort": {
+        "RELEVANCE": "Mosligi bo‘yicha",
+        "NEWEST": "Yangilari",
+        "PRICE_ASC": "Narx: arzondan qimmatga",
+        "PRICE_DESC": "Narx: qimmatdan arzonga",
+        "POPULAR": "Mashhurlari"
+      },
+      "freeShipping": "Bepul yetkazib berish",
+      "size": "O‘lcham",
+      "color": "Rang",
+      "fit": "Mosligi",
+      "reset": "Tozalash",
+      "loadMore": "Yana yuklash"
+    },
+    "address": "Manzil",
+    "contact": "Aloqa"
+  },
+  "auth": {
+    "signIn": "Kirish",
+    "signUp": "Hisob yaratish",
+    "name": "Ism (pasportdagidek)",
+    "email": "Elektron pochta",
+    "password": "Parol (8 belgidan ko‘p)",
+    "phone": "Koreyscha mobil raqam",
+    "code": "6 xonali kod",
+    "sendCode": "Kod yuborish",
+    "verify": "Tasdiqlash",
+    "noAccount": "Yangimisiz? Hisob yarating",
+    "haveAccount": "Hisobingiz bormi? Kirish",
+    "method": {
+      "password": "Parol",
+      "emailOtp": "Elektron pochta kodi",
+      "phoneOtp": "Telefon kodi"
+    },
+    "error": {
+      "GENERIC": "Xatolik yuz berdi. Qayta urinib ko‘ring.",
+      "UNKNOWN": "Xatolik yuz berdi. Qayta urinib ko‘ring.",
+      "CREDENTIALS_INVALID": "Elektron pochta yoki parolni tekshiring.",
+      "CODE_INVALID": "6 xonali kodni kiriting.",
+      "EMAIL_INVALID": "To‘g‘ri elektron pochta kiriting.",
+      "PHONE_INVALID": "To‘g‘ri koreyscha mobil raqam kiriting."
+    }
+  },
+  "seller": {
+    "dashboard": "Sotuvchi paneli",
+    "products": "Mahsulotlar",
+    "newProduct": "Yangi mahsulot",
+    "title": "Mahsulot nomi",
+    "brand": "Brend",
+    "price": "Narx (KRW)",
+    "category": "Kategoriya",
+    "fit": "Mosligi",
+    "variants": "Variantlar",
+    "colorName": "Rang nomi",
+    "stock": "Qoldiq",
+    "removeVariant": "Variantni o‘chirish",
+    "save": "Mahsulotni saqlash",
+    "noProducts": "Hali mahsulot yo‘q.",
+    "variantCount": "{count} ta variant",
+    "error": {
+      "titleRequired": "Mahsulot nomini kiriting.",
+      "titleTooLong": "Mahsulot nomi juda uzun.",
+      "brandRequired": "Brendni kiriting.",
+      "categoryRequired": "Kategoriyani tanlang.",
+      "priceInvalid": "Narx kamida 100 KRW bo‘lgan butun son bo‘lishi kerak.",
+      "variantsRequired": "Kamida bitta variant qo‘shing (50 tagacha).",
+      "variantDuplicate": "Ikki variantda bir xil o‘lcham va rang bor.",
+      "stockInvalid": "Qoldiq manfiy bo‘lishi mumkin emas.",
+      "saveFailed": "Saqlab bo‘lmadi. Qayta urinib ko‘ring."
+    },
+    "onboarding": {
+      "title": "Sotuvchi bo‘ling",
+      "stepOf": "{total} dan {step}-qadam",
+      "type": {
+        "INDIVIDUAL": "Jismoniy shaxs",
+        "CORP": "Yuridik shaxs"
+      },
+      "displayName": "Do‘kon nomi",
+      "regNo": "Biznesni ro‘yxatdan o‘tkazish raqami (10 xonali, 사업자등록번호)",
+      "salesRegNo": "Masofaviy savdo ro‘yxati raqami (통신판매업, berilgunga qadar ixtiyoriy)",
+      "representative": "Vakil ismi",
+      "contact": "Aloqa elektron pochtasi",
+      "postalCode": "Pochta indeksi",
+      "road": "Ko‘cha manzili (도로명 주소)",
+      "detail": "Manzil tafsiloti (ixtiyoriy)",
+      "doc": {
+        "BUSINESS_REG": "Biznesni ro‘yxatdan o‘tkazish guvohnomasi",
+        "SALES_REG": "Masofaviy savdo ro‘yxati guvohnomasi",
+        "EKYC_L2": "Shaxsni tasdiqlash (L2, ixtiyoriy)",
+        "uploadPending": "Yuklash keyinroq ochiladi"
+      },
+      "reviewBody": "Sotish imkoni berilishidan oldin arizalarni ko‘rib chiqamiz.",
+      "openStatus": "Ochilish holati",
+      "status": {
+        "NONE": "Hali ariza yo‘q",
+        "REQUESTED": "Ariza qabul qilindi",
+        "VERIFYING": "Tekshirilmoqda",
+        "APPROVED": "Tasdiqlangan",
+        "REJECTED": "Rad etilgan"
+      },
+      "error": {
+        "displayNameRequired": "Do‘kon nomini kiriting (100 belgigacha).",
+        "regNoInvalid": "Biznesni ro‘yxatdan o‘tkazish raqamini tekshiring. Nazorat raqami mos kelmadi.",
+        "salesRegNoInvalid": "2024-지역-00123 shaklidan foydalaning, 40 belgigacha.",
+        "representativeRequired": "Vakil ismini kiriting.",
+        "contactRequired": "Aloqa ma’lumotini kiriting.",
+        "roadRequired": "Ko‘cha manzilini kiriting.",
+        "postalCodeInvalid": "5 xonali pochta indeksini kiriting.",
+        "applyFailed": "Arizani yuborib bo‘lmadi. Qayta urinib ko‘ring."
+      }
+    },
+    "product": {
+      "error": {
+        "photosRequired": "Kamida bitta rasm qo‘shing.",
+        "photoInvalid": "Rasmlar https havolalari bo‘lishi kerak, 20 tagacha.",
+        "titleKoInvalid": "Koreyscha nom kiriting (200 belgigacha).",
+        "titleEnTooLong": "Inglizcha nom 200 belgigacha bo‘lishi mumkin.",
+        "brandInvalid": "Brendni kiriting.",
+        "categoryRequired": "Kategoriyani tanlang.",
+        "priceInvalid": "Narx kamida 100 KRW bo‘lgan butun son bo‘lishi kerak.",
+        "descriptionTooLong": "Tavsif 10 000 belgigacha bo‘lishi mumkin.",
+        "variantsRequired": "Kamida bitta o‘lcham va bitta rang qo‘shing.",
+        "duplicateAxis": "O‘lchamlar va ranglar noyob bo‘lishi kerak.",
+        "axisLabelInvalid": "Yorliqlar: o‘lchamlar uchun 1–16, ranglar uchun 1–32 belgi.",
+        "variantsTooMany": "Mahsulotda 200 tagacha variant bo‘lishi mumkin.",
+        "stockInvalid": "Qoldiq 0 dan 1 000 000 gacha butun son bo‘lishi kerak.",
+        "sizeChartTooLong": "O‘lchamlar jadvalida 50 tagacha qator bo‘lishi mumkin.",
+        "sizeChartInvalid": "O‘lchamlar jadvali qatorlarida o‘lcham yorlig‘i va manfiy bo‘lmagan o‘lchamlar bo‘lishi kerak.",
+        "sizeChartDuplicate": "Har bir o‘lcham jadvalda bir marta uchrashi kerak.",
+        "originCountryInvalid": "2 harfli mamlakat kodidan foydalaning, masalan KR.",
+        "submitFailed": "Tekshiruvga yuborib bo‘lmadi. Qoralama saqlandi; qayta urinib ko‘ring."
+      },
+      "rejected": "Tekshiruvda rad etilgan",
+      "noReason": "Sabab ko‘rsatilmagan.",
+      "resubmit": "Tekshiruvga qayta yuborish",
+      "notRejected": "Bu yerda faqat rad etilgan mahsulotlarni qayta yuborish mumkin."
+    },
+    "wizard": {
+      "stepOf": "{total} dan {step}-qadam",
+      "back": "Orqaga",
+      "next": "Keyingi",
+      "submitForReview": "Tekshiruvga yuborish",
+      "photosHint": "https rasm havolalarini joylang. Fayl yuklash keyinroq qo‘shiladi.",
+      "photoUrl": "Rasm havolasi",
+      "addPhoto": "Rasm qo‘shish",
+      "removePhoto": "Rasmni o‘chirish",
+      "photoCount": "Rasmlar: {count}",
+      "titleKo": "Nomi (koreyscha)",
+      "titleEn": "Nomi (inglizcha, ixtiyoriy)",
+      "description": "Tavsif",
+      "shippingGap": "Bu versiyada yetkazib berish shablonlari yo‘q. Quyida kelib chiqqan mamlakatni ko‘rsating.",
+      "originCountry": "Kelib chiqqan mamlakat (2 harf)",
+      "sizeAxis": "O‘lcham yorlig‘i, masalan S",
+      "colorAxis": "Rang nomi, masalan Black",
+      "addSize": "O‘lcham qo‘shish",
+      "addColor": "Rang qo‘shish",
+      "removeAxis": "O‘chirish",
+      "variantCount": "Variantlar: {count}",
+      "addRow": "O‘lcham qatori qo‘shish",
+      "sizeLabel": "O‘lcham",
+      "chestCm": "Ko‘krak (sm)",
+      "waistCm": "Bel (sm)",
+      "lengthCm": "Uzunlik (sm)",
+      "removeRow": "Qatorni o‘chirish",
+      "sizeChartCount": "O‘lchamlar jadvali qatorlari: {count}"
+    },
+    "assist": {
+      "hint": "Mahsulot ma’lumotlari asosida e’lon matni qoralamasi. Qo‘llashdan oldin tekshiring.",
+      "generate": "Qoralama yaratish",
+      "apply": "Qoralamani qo‘llash",
+      "policyFlag": "Siyosatni tekshirish",
+      "error": "Qoralama yaratib bo‘lmadi. Qayta urinib ko‘ring."
+    }
+  },
+  "address": {
+    "book": "Manzillar daftari",
+    "add": "Yangi manzil qo‘shish",
+    "query": "Ko‘cha manzilini qidirish (masalan, Teheran-ro 1)",
+    "search": "Qidirish",
+    "searchUnavailable": "Manzil qidiruvi ishlamayapti. Manzilni qo‘lda kiriting.",
+    "recipient": "Oluvchi",
+    "phone": "Telefon",
+    "postalCode": "Pochta indeksi",
+    "road": "Ko‘cha manzili",
+    "detail": "Manzil tafsiloti",
+    "save": "Manzilni saqlash",
+    "required": "Bu maydonni tekshiring",
+    "loadError": "Manzillarni yuklab bo‘lmadi. Qayta urinib ko‘ring.",
+    "saveError": "Manzilni saqlab bo‘lmadi. Qayta urinib ko‘ring.",
+    "limit": "20 tagacha manzil saqlash mumkin."
+  },
+  "order": {
+    "checkout": "Buyurtmani rasmiylashtirish",
+    "address": "Yetkazib berish manzili",
+    "addressPlaceholder": "Manzillar daftaridan tanlash manzil funksiyasi bilan birga keladi. Manzil tanlanmaguncha buyurtmani rasmiylashtirish yopiq turadi.",
+    "selectAddress": "Manzilni tanlash (tez orada)",
+    "paying": "To‘lov ochilmoqda…",
+    "payNow": "Hozir to‘lash",
+    "checkoutError": "Buyurtmani rasmiylashtirib bo‘lmadi. Savatni tekshirib, qayta urinib ko‘ring.",
+    "nativePaymentPending": "Ilova ichida to‘lov hozircha mavjud emas. Iltimos, hozircha veb-saytdan to‘lang.",
+    "confirming": "To‘lovingiz tasdiqlanmoqda…",
+    "paymentFailed": "To‘lov yakunlanmadi",
+    "paymentFailedHint": "Hech qanday to‘lov olinmadi. Savatdan qayta urinib ko‘rishingiz mumkin.",
+    "backToCart": "Savatga qaytish",
+    "errorGeneric": "Xatolik yuz berdi. Qayta urinib ko‘ring.",
+    "list": "Buyurtmalarim",
+    "empty": "Hali buyurtma yo‘q.",
+    "openDetail": "{orderNo} buyurtmasini ochish",
+    "status": {
+      "CREATED": "To‘lov kutilmoqda",
+      "PAID": "To‘langan",
+      "PARTIAL": "Qisman jo‘natilgan",
+      "CANCELLED": "Bekor qilingan",
+      "FAILED": "To‘lov amalga oshmadi"
+    },
+    "sellerStatus": {
+      "PENDING": "Kutilmoqda",
+      "PAID": "To‘langan",
+      "PREPARING": "Tayyorlanmoqda",
+      "SHIPPED": "Jo‘natilgan",
+      "DELIVERED": "Yetkazilgan",
+      "CONFIRMED": "Tasdiqlangan",
+      "RETURNED": "Qaytarilgan",
+      "SETTLED": "Hisob-kitob qilingan",
+      "CANCELLED": "Bekor qilingan"
+    },
+    "total": "Jami",
+    "cancel": "Buyurtmani bekor qilish",
+    "tracking": "{carrier} · {trackingNo}",
+    "notShipped": "Hali jo‘natilmagan",
+    "sellerOrders": "Jo‘natiladigan buyurtmalar",
+    "sellerEmpty": "Hozircha bajarish kerak bo‘lgan buyurtma yo‘q.",
+    "markPreparing": "Tayyorlanmoqda deb belgilash",
+    "markShipped": "Jo‘natildi deb belgilash",
+    "carrier": "Yetkazib beruvchi kodi (masalan, cj_logistics)",
+    "trackingNo": "Kuzatuv raqami",
+    "errorCarrier": "2–32 ta kichik harf, raqam yoki pastki chiziqdan foydalaning.",
+    "errorTracking": "4–40 ta harf, raqam yoki defisdan foydalaning.",
+    "sellerCount": "Sotuvchilar: {count}"
+  },
+  "pay": {
+    "title": "To‘lovlar (payout)",
+    "empty": "Bu holatda to‘lovlar yo‘q",
+    "stepUpHint": "Passkey bilan qo‘shimcha tasdiq kerak",
+    "reconciliation": "Solishtirish",
+    "reportDate": "Hisobot sanasi (bo‘sh = bugun)",
+    "runReport": "Hisobotni ishga tushirish",
+    "paymentsKrw": "To‘lovlar",
+    "pgClearingKrw": "PG kliring orqali o‘tkazilgan",
+    "unbalanced": "Balanssiz yozuvlar (0 bo‘lishi kerak)"
+  },
+  "gr": {
+    "ads": {
+      "title": "Reklama kampaniyalari",
+      "empty": "Hali kampaniyalar yo‘q."
+    },
+    "campaign": {
+      "new": "Yangi kampaniya",
+      "detail": "Kampaniya",
+      "status": "Holat",
+      "name": "Kampaniya nomi",
+      "owner": "Egasi turi",
+      "ownerId": "Egasi ID",
+      "partnerId": "Hamkor ID (hamkor va CPA uchun majburiy)",
+      "pricing": "Narx modeli",
+      "bid": "Bosish uchun maksimal stavka (KRW)",
+      "cpaCap": "CPA chegarasi (KRW)",
+      "budget": "Byudjet (KRW)",
+      "pacing": "Sarflash tezligi",
+      "start": "Boshlanadi",
+      "end": "Tugaydi",
+      "save": "Kampaniya yaratish"
+    },
+    "owner": {
+      "STAFF": "Xodim",
+      "SELLER": "Sotuvchi",
+      "PARTNER": "Hamkor"
+    },
+    "pricing": {
+      "CPC": "Bosish uchun to‘lov",
+      "FIXED": "Qat’iy (ko‘rish uchun)",
+      "CPA": "Xarid uchun to‘lov (CPA)"
+    },
+    "pacing": {
+      "EVEN": "Teng taqsimlash",
+      "ASAP": "Imkon qadar tezroq"
+    },
+    "status": {
+      "ACTIVE": "Faol",
+      "PAUSED": "To‘xtatilgan",
+      "ENDED": "Tugagan",
+      "DRAFT": "Qoralama",
+      "PUBLISHED": "Nashr qilingan",
+      "ARCHIVED": "Arxivlangan"
+    },
+    "flight": {
+      "title": "Joylashuvlar",
+      "hint": "Har bir reys kampaniyani bitta joylashuvga qo‘yadi.",
+      "placement": "Joylashuv",
+      "locales": "Tillar",
+      "localesHint": "Vergul bilan ajrating; bo‘sh bo‘lsa, barcha tillarda",
+      "weight": "Og‘irlik (1–1000)",
+      "add": "Joylashuv qo‘shish",
+      "added": "Ushbu sessiyada qo‘shilgan joylashuvlar: {count}"
+    },
+    "placement": {
+      "HOME_BANNER": "Bosh sahifa banneri",
+      "CATEGORY_BANNER": "Kategoriya banneri",
+      "SEARCH_BANNER": "Qidiruv banneri",
+      "CAMPAIGN_LANDING": "Kampaniya sahifasi",
+      "SELLER_PROMOTION": "Sotuvchi reklamasi",
+      "SPONSORED_PRODUCT": "Homiylik mahsuloti",
+      "SPONSORED_CATEGORY": "Homiylik kategoriyasi"
+    },
+    "creative": {
+      "title": "Kreativlar",
+      "new": "Yangi kreativ",
+      "empty": "Hali kreativlar yo‘q.",
+      "kind": "Kreativ turi",
+      "block": "Blok",
+      "html": "HTML",
+      "variant": "Variant (A/B belgisi)",
+      "locale": "Til",
+      "headline": "Sarlavha (60 gacha)",
+      "cta": "Tugma matni (20 gacha)",
+      "imageUrl": "Rasm havolasi (https)",
+      "ctaUrl": "Tugma havolasi (https)",
+      "save": "Tekshiruvga yuborish",
+      "previewTitle": "Kreativ oldindan ko‘rish (xavfsiz qutida, skriptsiz)"
+    },
+    "review": {
+      "REVIEW": "Tekshiruvda",
+      "APPROVED": "Tasdiqlangan",
+      "REJECTED": "Rad etilgan",
+      "approve": "Tasdiqlash",
+      "reject": "Rad etish"
+    },
+    "ab": {
+      "title": "A/B natijalari",
+      "empty": "Hali variant natijalari yo‘q.",
+      "caption": "A/B variant natijalari",
+      "variant": "Variant",
+      "impressions": "Ko‘rishlar",
+      "clicks": "Bosishlar",
+      "ctr": "CTR",
+      "cvr": "CVR",
+      "cpa": "CPA"
+    },
+    "cms": {
+      "title": "Sarlavha",
+      "new": "Yangi sahifa",
+      "empty": "Bu filtrlarga mos sahifa yo‘q.",
+      "statusFilter": "Holat",
+      "kindFilter": "Tur",
+      "allKinds": "Barcha turlar",
+      "kind": "Tur",
+      "slug": "Slug",
+      "slugHint": "Kichik lotin harflari, raqamlar va defislar",
+      "locale": "Til {locale}",
+      "body": "Matn",
+      "bodyHint": "# sarlavha, ![alt](https://image), [matn](https://link), qolgan satrlar — xatboshilar",
+      "addLocale": "Til qo‘shish",
+      "pickLocale": "Tilni tanlang",
+      "seoTitle": "SEO sarlavha (70 gacha)",
+      "seoDescription": "SEO tavsif (160 gacha)",
+      "publishAt": "Nashr vaqti",
+      "publishAtHint": "Bo‘sh bo‘lsa, holat o‘zgarganda nashr etiladi",
+      "save": "Sahifani saqlash",
+      "status": "Nashr holati",
+      "preview": "Oldindan ko‘rish",
+      "previewLocale": "Oldindan ko‘rish tili",
+      "pageTitle": "Sarlavha"
+    },
+    "kind": {
+      "blog": "Blog",
+      "news": "Yangiliklar",
+      "landing": "Landing"
+    },
+    "err": {
+      "name": "Kampaniya nomini kiriting (120 gacha)",
+      "owner": "Egasi ID ni kiriting",
+      "budget": "Byudjet kamida 1 KRW bo‘lishi kerak",
+      "bid": "Maksimal stavka kamida 1 KRW bo‘lishi kerak",
+      "partner": "Hamkor ID kerak",
+      "cpaCap": "CPA chegarasi kamida 1 KRW bo‘lishi kerak",
+      "schedule": "Tugash vaqti boshlanish vaqtidan keyin bo‘lishi kerak",
+      "variant": "Variant: lotin harflari, raqamlar, _ yoki - (16 gacha)",
+      "headline": "Sarlavha majburiy (60 gacha)",
+      "cta": "Tugma matni 20 belgidan oshmasin",
+      "imageUrl": "Rasm havolasi https bo‘lishi kerak",
+      "ctaUrl": "Tugma havolasi https bo‘lishi kerak",
+      "htmlScript": "Skriptlar va javascript: havolalari ruxsat etilmaydi",
+      "htmlFrame": "Iframe va o‘rnatilgan obyektlar ruxsat etilmaydi",
+      "htmlHandler": "Satr ichidagi hodisa ishlovchilari (on*) ruxsat etilmaydi",
+      "htmlSize": "HTML 200 KB dan oshmasligi kerak",
+      "slug": "Slug: kichik lotin harflari, raqamlar, defislar (96 gacha)",
+      "titleRequired": {
+        "en": "Inglizcha sarlavha majburiy",
+        "ko": "Koreyscha sarlavha majburiy"
+      },
+      "titleLength": "Sarlavhalar 200 belgigacha",
+      "seoTitle": "SEO sarlavha 70 belgidan oshmasin",
+      "seoDescription": "SEO tavsif 160 belgidan oshmasin",
+      "publishAt": "Nashr vaqti noto‘g‘ri sana",
+      "bodyBlocks": "Matnda 100 tagacha blok bo‘lishi mumkin"
+    },
+    "nav": {
+      "ads": "Reklama",
+      "cms": "Kontent"
+    }
+  },
+  "ops": {
+    "reports": {
+      "title": "Sharhlar bo‘yicha shikoyatlar",
+      "empty": "Ochiq shikoyatlar yo‘q.",
+      "uphold": "Tasdiqlash (sharhni yashirish)",
+      "dismiss": "Shikoyatni rad etish",
+      "hide": "Sharhni yashirish",
+      "restore": "Sharhni tiklash",
+      "hideReason": "Yashirish sababi (majburiy)"
+    },
+    "reason": {
+      "SPAM": "Spam",
+      "ABUSE": "Haqorat",
+      "FAKE": "Soxta sharh",
+      "PERSONAL_INFO": "Shaxsiy ma’lumot",
+      "OTHER": "Boshqa"
+    },
+    "reportStatus": {
+      "OPEN": "Ochiq",
+      "UPHELD": "Tasdiqlangan",
+      "DISMISSED": "Rad etilgan"
+    },
+    "reviewStatus": {
+      "PUBLISHED": "Nashr qilingan",
+      "HIDDEN": "Yashirilgan"
+    },
+    "apps": {
+      "title": "Sotuvchi arizalari",
+      "empty": "Ko‘rib chiqilayotgan arizalar yo‘q.",
+      "approve": "Tasdiqlash",
+      "reject": "Rad etish",
+      "rejectReason": "Rad etish sababi (majburiy)",
+      "kyc": {
+        "level": "Daraja",
+        "bizReg": "Biznes ro‘yxat raqami",
+        "salesReg": "Masofaviy savdo raqami",
+        "salesRegNone": "Taqdim etilmagan",
+        "docs": "Hujjatlar",
+        "docType": {
+          "BUSINESS_REG": "Biznes ro‘yxatdan o‘tishi",
+          "SALES_REG": "Masofaviy savdo ro‘yxatdan o‘tishi",
+          "EKYC_L2": "L2 eKYC"
+        },
+        "docStatus": {
+          "PENDING_REVIEW": "Tekshiruvda",
+          "VERIFIED": "Tasdiqlangan",
+          "REJECTED": "Rad etilgan",
+          "SUBMITTED": "Yuborilgan",
+          "NOT_PROVIDED": "Taqdim etilmagan",
+          "NOT_STARTED": "Boshlanmagan",
+          "PENDING": "Kutilmoqda",
+          "APPROVED": "Tasdiqlangan"
+        }
+      }
+    },
+    "appStatus": {
+      "REQUESTED": "So‘ralgan",
+      "VERIFYING": "Tekshirilmoqda",
+      "APPROVED": "Tasdiqlangan",
+      "REJECTED": "Rad etilgan"
+    },
+    "title": "Kunlik xulosa",
+    "day": "Kun",
+    "source": "Manba: {source}",
+    "brief": "Kunlik xulosa"
+  },
+  "notify": {
+    "title": "Bildirishnomalar",
+    "back": "Orqaga",
+    "refresh": "Yangilash",
+    "channel": {
+      "push": "Push",
+      "sms": "SMS",
+      "email": "Elektron pochta"
+    },
+    "service": {
+      "title": "Xizmat xabarnomalari",
+      "explain": "Buyurtma, to‘lov va yetkazib berish yangilanishlari. Ular marketing roziligidan qat’i nazar yuboriladi."
+    },
+    "marketing": {
+      "title": "Marketing xabarlariga rozilik",
+      "explain": "Aksiya va takliflarni olish (광고성 정보 수신 동의). Bu xizmat xabarnomalaridan alohida va istalgan vaqtda o‘zgartirilishi mumkin.",
+      "grantedAt": "{at} da rozilik berilgan",
+      "withdrawnAt": "{at} da rozilik bekor qilingan",
+      "never": "Hali marketing roziligi qayd etilmagan",
+      "grant": "Marketing xabarlariga rozilik berish",
+      "withdraw": "Marketing roziligini bekor qilish",
+      "channelsTitle": "Marketing kanallari",
+      "smsHint": "Marketing uchun SMS faqat roziligingiz bilan yuboriladi va siz yoqmaguningizcha o‘chiq turadi.",
+      "needsConsent": "Marketing kanallarini yoqish uchun marketing roziligini bering."
+    },
+    "quiet": {
+      "note": "{start} dan {end} gacha marketing xabarlari yuborilmaydi."
+    },
+    "error": {
+      "load": "Bildirishnoma sozlamalarini yuklab bo‘lmadi.",
+      "save": "Saqlab bo‘lmadi. Qayta urinib ko‘ring."
+    },
+    "tracking": {
+      "title": "Yetkazib berishni kuzatish",
+      "loading": "Kuzatuv yuklanmoqda…",
+      "error": "Kuzatuvni yuklab bo‘lmadi.",
+      "notShipped": "Hali jo‘natilmagan",
+      "waybill": "{carrier} · {trackingNo}",
+      "exception": "Yetkazib berishda muammo, tashuvchi bilan bog‘laning",
+      "status": {
+        "REGISTERED": "Jo‘natma ro‘yxatga olingan",
+        "IN_TRANSIT": "Yo‘lda",
+        "OUT_FOR_DELIVERY": "Yetkazish uchun chiqarilgan",
+        "DELIVERED": "Yetkazilgan"
+      },
+      "state": {
+        "done": "bajarildi",
+        "current": "joriy",
+        "todo": "kutilmoqda"
+      }
+    }
+  },
+  "returns": {
+    "title": "Qaytarish va almashtirish",
+    "start": "Qaytarish yoki almashtirish so‘rovi",
+    "empty": "Hali qaytarish yoki almashtirish so‘rovlari yo‘q.",
+    "errorGeneric": "Yuklab bo‘lmadi. Qayta urinib ko‘ring.",
+    "openDetail": "{kind} so‘rovini ochish",
+    "requestTitle": "Qaytarish yoki almashtirish so‘rovi",
+    "windowClosed": "Qaytarish yetkazilgandan keyin 7 kun ichida qabul qilinadi. Bu buyurtma muddatdan o‘tgan.",
+    "line": "Mahsulot",
+    "kindLabel": "So‘rov turi",
+    "reasonLabel": "Sabab",
+    "qty": "Miqdor",
+    "exchangeSize": "Almashtirish uchun o‘lcham va rang",
+    "exchangeUnavailable": "Bu mahsulot uchun almashtirish o‘lchamlari hozircha mavjud emas.",
+    "photos": "Rasm biriktirish (tez orada)",
+    "submit": "So‘rovni yuborish",
+    "kind": {
+      "RETURN": "Qaytarish (pul qaytarish)",
+      "EXCHANGE": "Almashtirish"
+    },
+    "reason": {
+      "SIZE_MISMATCH": "O‘lcham mos emas",
+      "DEFECTIVE": "Nuqsonli",
+      "WRONG_ITEM": "Noto‘g‘ri mahsulot",
+      "NOT_AS_DESCRIBED": "Tavsifga mos emas",
+      "CHANGED_MIND": "Fikrim o‘zgardi"
+    },
+    "status": {
+      "REQUESTED": "So‘ralgan",
+      "REJECTED": "Rad etilgan",
+      "APPROVED": "Tasdiqlangan",
+      "PICKUP_SCHEDULED": "Olib ketish rejalashtirilgan",
+      "RECEIVED": "Sotuvchi tomonidan qabul qilingan",
+      "COMPLETED": "Yakunlangan",
+      "INSPECTION_FAILED": "Tekshiruvdan o‘tmadi"
+    },
+    "detail": {
+      "reason": "Sabab",
+      "requested": "So‘ralgan sana",
+      "pickup": "Olib ketish",
+      "pickupNone": "Olib ketish hali rejalashtirilmagan",
+      "refund": "Qaytariladigan summa"
+    },
+    "error": {
+      "RETURN_WINDOW_CLOSED": "Ushbu yetkazib berish uchun 7 kunlik qaytarish muddati o‘tgan.",
+      "RETURN_NOT_ELIGIBLE": "Bu mahsulotni qaytarib bo‘lmaydi.",
+      "RETURN_ALREADY_OPEN": "Bu mahsulot uchun so‘rov allaqachon ochiq.",
+      "generic": "So‘rovni yuborib bo‘lmadi. Qayta urinib ko‘ring."
+    }
+  },
+  "reviews": {
+    "title": "Sharhlar",
+    "none": "Hali sharh yo‘q.",
+    "count": "{count} ta sharh",
+    "stars": "5 dan {rating} yulduz",
+    "fitTitle": "Mosligi",
+    "fit": {
+      "SMALL": "Kichik keladi",
+      "TRUE_TO_SIZE": "O‘lchamiga mos",
+      "LARGE": "Katta keladi"
+    },
+    "bodyInfo": "Bo‘y {height} sm · Vazn {weight} kg",
+    "photo": "Sharh rasmi",
+    "sellerReply": "Sotuvchi javobi",
+    "helpful": "Foydali ({count})",
+    "report": "Shikoyat",
+    "reportTitle": "Ushbu sharhdan nega shikoyat qilyapsiz?",
+    "reportSubmit": "Shikoyatni yuborish",
+    "reason": {
+      "SPAM": "Spam",
+      "ABUSE": "Haqorat",
+      "FAKE": "Soxta yoki haqiqiy xarid emas",
+      "PERSONAL_INFO": "Shaxsiy ma’lumot ko‘rsatilgan",
+      "OTHER": "Boshqa"
+    },
+    "more": "Yana yuklash",
+    "write": "Sharh yozish",
+    "writeTitle": "Sharh yozish",
+    "editTitle": "Sharhni tahrirlash",
+    "ratingLabel": "Sizning bahoyingiz",
+    "fitQuestion": "Mahsulot qanday keldi?",
+    "titleLabel": "Sarlavha (ixtiyoriy)",
+    "bodyLabel": "Sharh (ixtiyoriy)",
+    "bodyOptIn": "Bo‘y va vaznimni ulashish",
+    "bodyOptInHelp": "Ixtiyoriy. Boshqalarga o‘lcham tanlashda yordam berish uchun sharhingiz bilan ko‘rsatiladi.",
+    "heightLabel": "Bo‘y (sm)",
+    "weightLabel": "Vazn (kg)",
+    "submit": "Sharhni yuborish",
+    "delete": "Sharhni o‘chirish",
+    "loadError": "Sharhlarni yuklab bo‘lmadi.",
+    "retry": "Qayta urinib ko‘ring",
+    "err": {
+      "rating": "1 dan 5 gacha baho tanlang.",
+      "title": "Sarlavha juda uzun.",
+      "body": "Sharh juda uzun.",
+      "bodyRange": "Bo‘y 100 dan 250 sm gacha, vazn esa 25 dan 300 kg gacha bo‘lishi kerak.",
+      "notEligible": "Bu mahsulotga faqat yetkazilgan buyurtmaning tasdiqlangan xaridorlari sharh qoldira oladi.",
+      "alreadyReviewed": "Siz bu mahsulotga allaqachon sharh qoldirgansiz.",
+      "alreadyReported": "Siz bu sharhdan allaqachon shikoyat qilgansiz.",
+      "rateLimited": "Juda ko‘p urinish. Keyinroq qayta urinib ko‘ring.",
+      "generic": "Xatolik yuz berdi. Qayta urinib ko‘ring."
+    }
+  },
+  "sellerMoney": {
+    "title": "Hisob-kitob",
+    "loadFailed": "Hisob-kitob ma’lumotlarini yuklab bo‘lmadi.",
+    "retry": "Qayta urinib ko‘ring",
+    "openAccount": "To‘lov hisobi",
+    "openStatus": "Ulanish holati",
+    "balance": {
+      "available": "Mavjud balans",
+      "reservedKrw": "Zaxiralangan",
+      "pendingKrw": "Kutilmoqda",
+      "paidOutKrw": "To‘langan"
+    },
+    "payouts": {
+      "title": "To‘lovlar tarixi",
+      "empty": "Hali to‘lovlar yo‘q."
+    },
+    "payoutStatus": {
+      "PROPOSED": "Taklif qilingan",
+      "APPROVED": "Tasdiqlangan",
+      "SENT": "Yuborilgan",
+      "FAILED": "Muvaffaqiyatsiz",
+      "REJECTED": "Rad etilgan"
+    },
+    "account": {
+      "title": "To‘lov hisobi",
+      "current": "Saqlangan hisob",
+      "none": "To‘lov hisobi hali kiritilmagan.",
+      "holdEnds": "To‘lovlar {date} dan keyin boshlanadi (24 soatlik ushlab turish).",
+      "bank": "Bank kodi (3 raqam)",
+      "number": "Hisob raqami",
+      "hint": "Yangi hisobni saqlash 24 soatlik ushlab turishni qayta boshlaydi. Saqlangandan keyin to‘liq raqam ko‘rsatilmaydi.",
+      "save": "Hisobni saqlash",
+      "error": {
+        "bankCodeInvalid": "3 xonali bank kodini kiriting.",
+        "accountInvalid": "6 dan 20 gacha raqam kiriting.",
+        "saveFailed": "Hisobni saqlab bo‘lmadi. Qayta urinib ko‘ring."
+      }
+    },
+    "status": {
+      "title": "Ulanish holati",
+      "application": "Ariza",
+      "applicationStatus": {
+        "REQUESTED": "So‘ralgan",
+        "VERIFYING": "Tekshirilmoqda",
+        "APPROVED": "Tasdiqlangan",
+        "REJECTED": "Rad etilgan"
+      },
+      "none": "Hali sotuvchi arizasi yo‘q.",
+      "submitted": "{date} da yuborilgan",
+      "businessNo": "Biznes ro‘yxat raqami",
+      "salesRegNo": "Masofaviy savdo ro‘yxati raqami",
+      "notIssued": "Hali berilmagan",
+      "kyc": "KYC darajasi",
+      "tier": "Sotuvchi darajasi"
+    },
+    "kyc": {
+      "NONE": "Tasdiqlanmagan",
+      "L1": "L1 tasdiqlangan",
+      "PENDING_L2": "L2 tekshiruvi kutilmoqda",
+      "L2_APPROVED": "L2 tasdiqlangan",
+      "L2_REJECTED": "L2 rad etilgan"
+    }
+  },
+  "sellerOps": {
+    "returns": {
+      "title": "Qaytarish so‘rovlari",
+      "empty": "Hali qaytarish so‘rovlari yo‘q",
+      "kind": {
+        "RETURN": "Qaytarish",
+        "EXCHANGE": "Almashtirish"
+      },
+      "reason": {
+        "SIZE_MISMATCH": "O‘lcham mos emas",
+        "DEFECTIVE": "Nuqsonli",
+        "WRONG_ITEM": "Noto‘g‘ri mahsulot",
+        "NOT_AS_DESCRIBED": "Tavsifga mos emas",
+        "CHANGED_MIND": "Fikr o‘zgardi"
+      },
+      "status": {
+        "REQUESTED": "So‘ralgan",
+        "REJECTED": "Rad etilgan",
+        "APPROVED": "Tasdiqlangan",
+        "PICKUP_SCHEDULED": "Olib ketish rejalashtirilgan",
+        "RECEIVED": "Qabul qilingan",
+        "COMPLETED": "Yakunlangan",
+        "INSPECTION_FAILED": "Tekshiruvdan o‘tmadi"
+      },
+      "refund": "{amount} KRW qaytariladi",
+      "approve": "Tasdiqlash",
+      "reject": "Rad etish",
+      "rejectReason": "Rad etish sababi",
+      "inspectionNote": "Tekshiruv izohi (ixtiyoriy)",
+      "inspectPassed": "Tekshiruvdan o‘tdi",
+      "inspectFailed": "Tekshiruvdan o‘tmadi"
+    },
+    "reviews": {
+      "title": "Sharhlar",
+      "empty": "Hali nashr etilgan sharhlar yo‘q",
+      "rating": "{rating} / 5",
+      "replyLabel": "Sotuvchi javobi",
+      "reply": "Javob berish",
+      "editReply": "Javobni tahrirlash"
+    },
+    "errors": {
+      "reasonRequired": "Sababni kiriting",
+      "reasonTooLong": "Sabab 500 belgidan oshmasin",
+      "noteTooLong": "Izoh 500 belgidan oshmasin",
+      "replyRequired": "Javobni kiriting",
+      "replyTooLong": "Javob 1000 belgidan oshmasin",
+      "actionFailed": "Saqlab bo‘lmadi. Qayta urinib ko‘ring."
+    }
+  },
+  "ret": {
+    "title": "Qaytarishlar",
+    "filterStatus": "Holat",
+    "filterKind": "Tur",
+    "all": "Barchasi",
+    "empty": "Bu filtrlarga mos qaytarish so‘rovi yo‘q",
+    "pickOne": "Tafsilotlarni ko‘rish uchun qaytarishni tanlang",
+    "detail": "Qaytarish tafsiloti",
+    "requestedAt": "So‘ralgan",
+    "items": "Mahsulot",
+    "lineQty": "Qator {line} × {qty}",
+    "reasonLabel": "Sabab",
+    "refund": "Pul qaytarish",
+    "noRefund": "Hali pul qaytarilmagan",
+    "pickup": "Olib ketish",
+    "timeline": "Holat tarixi",
+    "now": "hozir",
+    "status": {
+      "REQUESTED": "So‘ralgan",
+      "REJECTED": "Rad etilgan",
+      "APPROVED": "Tasdiqlangan",
+      "PICKUP_SCHEDULED": "Olib ketish rejalashtirilgan",
+      "RECEIVED": "Qabul qilingan",
+      "COMPLETED": "Yakunlangan",
+      "INSPECTION_FAILED": "Tekshiruvdan o‘tmadi"
+    },
+    "kind": {
+      "RETURN": "Qaytarish",
+      "EXCHANGE": "Almashtirish"
+    },
+    "reason": {
+      "SIZE_MISMATCH": "O‘lcham mos emas",
+      "DEFECTIVE": "Nuqsonli",
+      "WRONG_ITEM": "Noto‘g‘ri mahsulot",
+      "NOT_AS_DESCRIBED": "Tavsifga mos emas",
+      "CHANGED_MIND": "Fikr o‘zgardi"
+    }
+  },
+  "su": {
+    "title": "Bu siz ekanligini tasdiqlang",
+    "body": "Davom etish uchun autentifikator ilovasidagi 6 xonali kodni kiriting. 5 daqiqa amal qiladi.",
+    "code": "Autentifikator kodi",
+    "invalid": "Bu kod yaroqsiz. Joriy kodni kiriting.",
+    "submit": "Tasdiqlash",
+    "cancel": "Bekor qilish"
+  },
+  "an": {
+    "title": "Voronka",
+    "from": "Dan",
+    "to": "Gacha",
+    "sessionsByStep": "Bosqichlar bo‘yicha sessiyalar",
+    "step": "Bosqich",
+    "events": "Hodisalar",
+    "sessions": "Sessiyalar",
+    "rate": "Bosqich darajasi",
+    "ops": "Kunlar bo‘yicha buyurtmalar (joylangan sana)",
+    "empty": "Oraliqda ma’lumot yo‘q.",
+    "stepName": {
+      "PRODUCT_VIEW": "Mahsulotni ko‘rish",
+      "ADD_TO_CART": "Savatga qo‘shish",
+      "CHECKOUT_START": "Rasmiylashtirishni boshlash",
+      "PURCHASE": "Xarid"
+    }
+  },
+  "payment": {
+    "methodTitle": "To‘lov usuli",
+    "method": {
+      "card": "Karta (mahalliy yoki xorijiy)",
+      "virtualAccount": "Virtual hisob",
+      "tossPay": "Toss Pay",
+      "kakaoPay": "KakaoPay",
+      "naverPay": "Naver Pay"
+    },
+    "va": {
+      "title": "Buyurtmani yakunlash uchun o‘tkazma qiling",
+      "hint": "Quyidagi hisobga aniq summani bank ilovangiz yoki onlayn bank orqali yuboring.",
+      "bank": "Bank kodi",
+      "account": "Hisob raqami",
+      "amount": "Summa",
+      "due": "Shu muddatgacha to‘lang",
+      "expiryNote": "Muddatgacha to‘lov kelib tushmasa, buyurtma bekor qilinadi va mahsulotlar bo‘shatiladi.",
+      "viewOrder": "Buyurtmani ko‘rish"
+    },
+    "trust": {
+      "line": "To‘lovlar Toss Payments tomonidan xavfsiz qayta ishlanadi."
+    }
+  },
+  "points": {
+    "title": "Ballar",
+    "errorGeneric": "Ballaringizni yuklab bo‘lmadi.",
+    "balanceLabel": "Mavjud ballar",
+    "amount": "{points} P",
+    "tier.BRONZE": "Bronza",
+    "tier.SILVER": "Kumush",
+    "tier.GOLD": "Oltin",
+    "earnRate": "Xaridlardan {percent}% ball oling",
+    "spendCap": "Buyurtmaning {percent}% gacha ballardan foydalaning",
+    "checkIn": "Bugungi ballar uchun ro‘yxatdan o‘ting",
+    "checkedIn": "Bugun ro‘yxatdan o‘tdingiz",
+    "historyTitle": "So‘nggi faoliyat",
+    "empty": "Hali ball bo‘yicha faoliyat yo‘q.",
+    "kind.EARN_PURCHASE": "Xarid mukofoti",
+    "kind.EARN_CHECKIN": "Kunlik ro‘yxatdan o‘tish",
+    "kind.SPEND_CHECKOUT": "Rasmiylashtirishda ishlatildi",
+    "kind.EXPIRE": "Muddati o‘tgan"
+  },
+  "promo": {
+    "wallet": {
+      "title": "Kuponlarim",
+      "empty": "Hali kuponlar yo‘q.",
+      "claimLabel": "Kupon kodi",
+      "claimButton": "Kupon qo‘shish",
+      "claimed": "Kupon hamyoningizga qo‘shildi.",
+      "minSpend": "Minimal xarid {{amount}}",
+      "expires": "{{date}} gacha amal qiladi",
+      "off": "{{amount}} chegirma",
+      "percentOff": "{{percent}}% chegirma",
+      "sellerFunded": "Sotuvchi kuponi",
+      "platformFunded": "Platforma kuponi"
+    },
+    "checkout": {
+      "applyTitle": "Kuponlar",
+      "platformSlot": "Platforma kuponi",
+      "sellerSlot": "Sotuvchi kuponi",
+      "none": "Kuponsiz",
+      "discount": "Kupon chegirmasi",
+      "total": "Jami",
+      "invalid": "Bu kupon ushbu buyurtma bilan ishlatilmaydi."
+    },
+    "errors": {
+      "COUPON_INVALID": "Bu kupon mavjud emas.",
+      "COUPON_NOT_APPLICABLE": "Bu kupon ushbu mahsulotlarga taalluqli emas."
+    },
+    "admin": {
+      "title": "Kuponlar",
+      "create": "Yangi kupon",
+      "name": "Nomi",
+      "code": "Kod (bo‘sh qoldirsangiz yaratiladi)",
+      "funding": "Moliyalashtirish",
+      "kind": "Turi",
+      "value": "Summa (KRW)",
+      "percent": "Foiz",
+      "cap": "Chegirma limiti (KRW)",
+      "minSpend": "Minimal xarid (KRW)",
+      "startsAt": "Boshlanadi",
+      "endsAt": "Tugaydi",
+      "perUserLimit": "Har bir foydalanuvchi uchun limit",
+      "totalQuota": "Umumiy kvota (bo‘sh = cheksiz)",
+      "sellerUserId": "Sotuvchi foydalanuvchi ID",
+      "generatedCode": "Kupon kodi (bir marta ko‘rsatiladi): {{code}}",
+      "pause": "To‘xtatish",
+      "resume": "Davom ettirish",
+      "issue": "Foydalanuvchilarga berish",
+      "userIds": "Foydalanuvchi ID lari (vergul bilan)",
+      "issued": "{{count}} foydalanuvchiga berildi",
+      "redeemed": "{{quota}} dan {{used}} ishlatilgan"
+    }
+  },
+  "recs": {
+    "youMayAlsoLike": "Bu ham yoqishi mumkin"
+  },
+  "referral": {
+    "title": "Do‘stlarni taklif qilish",
+    "back": "Orqaga",
+    "codeLabel": "Sizning taklif kodingiz",
+    "explain": "Do‘stingiz xush kelibsiz to‘plamini oladi. Uning birinchi mos xaridi tasdiqlangach, ikkovingiz ham ball olasiz.",
+    "invite": "Taklif havolasini ulashish",
+    "shareMessage": "Men bilan KOVIL’dan xarid qiling: {link}",
+    "earned": "{count} do‘st mukofotlandi · {points} ball olindi",
+    "error.load": "Taklif kodingizni yuklab bo‘lmadi."
+  },
+  "flags": {
+    "nav": "Funksiya bayroqlari",
+    "hint": "O‘zgarishlar 30 soniya ichida qo‘llanadi. Avariya o‘chirgichi funksiyani hamma uchun o‘chiradi.",
+    "enabled": "Yoqilgan",
+    "rollout": "Qamrov %",
+    "roles": "Maqsadli rollar",
+    "locales": "Maqsadli tillar",
+    "listHint": "Vergul bilan ajrating; bo‘sh bo‘lsa, hammaga",
+    "killSwitch": "Avariya o‘chirgichi",
+    "killEngaged": "AVARIYA O‘CHIRGICHI YOQILGAN",
+    "save": "Saqlash"
+  },
+  "recon": {
+    "title": "Solishtirish nomuvofiqliklari",
+    "loading": "Nomuvofiqliklar yuklanmoqda",
+    "failed": "Nomuvofiqliklarni yuklab bo‘lmadi",
+    "retry": "Qayta urinish",
+    "empty": "Bu holatda nomuvofiqlik yo‘q",
+    "status": {
+      "OPEN": "Ochiq",
+      "RESOLVED": "Hal qilingan"
+    },
+    "col": {
+      "day": "Sotuv kuni",
+      "kind": "Turi",
+      "ledger": "Buxgalteriya, KRW",
+      "provider": "Toss, KRW",
+      "delta": "Farq, KRW",
+      "status": "Holat"
+    }
+  },
+  "purchase": {
+    "confirm": "Xaridni tasdiqlash",
+    "confirmTitle": "Xaridni tasdiqlaysizmi?",
+    "confirmBody": "Buyurtmani olganingizni tasdiqlang. Sotuvchiga to‘lov tasdiqlangandan keyin o‘tkaziladi.",
+    "confirmError": "Xaridni tasdiqlab bo‘lmadi. Qayta urinib ko‘ring.",
+    "cardSlip": "Karta cheki",
+    "cashReceipt": "Naqd pul cheki",
+    "statement": "Tranzaksiya bayonnomasi"
+  },
+  "fit.optIn.label": "Mos kelish bo‘yicha maslahatlar uchun bo‘yim va vaznimni ulashish",
+  "fit.optIn.on": "Yoqilgan",
+  "fit.optIn.off": "O‘chirilgan",
+  "fit.optIn.help": "Faqat o‘xshash xaridorlarning mosligi haqidagi sharhlarni topish uchun ishlatiladi. Shifrlangan holda saqlanadi; istalgan vaqtda o‘chirishingiz mumkin.",
+  "fit.height": "Bo‘y (sm)",
+  "fit.weight": "Vazn (kg)",
+  "fit.error.height": "100 dan 250 sm gacha bo‘y kiriting",
+  "fit.error.weight": "25 dan 300 kg gacha vazn kiriting",
+  "fit.error.usualSizes": "Har bir qatorda kategoriya va o‘lchamni to‘ldiring",
+  "fit.bodyShape": "Tana tuzilishi",
+  "fit.shape.SLIM": "Ingichka",
+  "fit.shape.AVERAGE": "O‘rtacha",
+  "fit.shape.ATHLETIC": "Sportiv",
+  "fit.shape.CURVY": "To‘la",
+  "fit.shape.PLUS": "Katta o‘lcham",
+  "fit.usualSizes": "Odatiy o‘lchamlar",
+  "fit.category": "Kategoriya (masalan, ustki kiyim)",
+  "fit.size": "O‘lcham",
+  "fit.addSize": "O‘lcham qo‘shish",
+  "fit.removeSize": "O‘chirish",
+  "fit.saved": "Mos kelish profili saqlandi",
+  "fit.failed": "Mos kelish profilini yangilab bo‘lmadi. Qayta urinib ko‘ring.",
+  "fit.save": "Mos kelish profilini saqlash",
+  "fit.delete": "Mos kelish ma’lumotlarini o‘chirish",
+  "fit.recommend.none": "Hali o‘lcham tavsiyasi yo‘q",
+  "fit.recommend.sizeOnly": "Tavsiya: {size}",
+  "fit.recommend.withConfidence": "Tavsiya: {size}, o‘xshash xaridorlarning {pct}% i shu o‘lchamni tanlagan",
+  "likes": {
+    "title": "Sevimlilar",
+    "empty": "Hali yoqqan mahsulotlar yo‘q. Saqlash uchun mahsulotdagi yurak belgisini bosing.",
+    "error": "Yuklab bo‘lmadi. Internet aloqasini tekshiring.",
+    "retry": "Qayta urinib ko‘ring",
+    "more": "Yana yuklash",
+    "unavailable": "Mavjud emas",
+    "heart": {
+      "add": "Sevimlilarga qo‘shish",
+      "remove": "Sevimlilardan olib tashlash"
+    },
+    "followTitle": "Obuna bo‘lgan do‘konlar",
+    "followEmpty": "Hali hech qanday do‘konga obuna bo‘lmagansiz.",
+    "followers": "{count} obunachi",
+    "unfollow": "Obunani bekor qilish",
+    "feedTitle": "Obuna bo‘lgan do‘konlardan yangilik",
+    "feedEmpty": "Obuna bo‘lgan do‘konlardan hali yangi mahsulot yo‘q."
+  },
+  "inbox.title": "Bildirishnomalar",
+  "inbox.back": "Orqaga",
+  "inbox.empty": "Hozircha bo‘sh. Buyurtma va savol-javob yangilanishlari shu yerda chiqadi.",
+  "inbox.error": "Bildirishnomalarni yuklab bo‘lmadi.",
+  "inbox.read": "O‘qilgan",
+  "inbox.unread": "O‘qilmagan",
+  "inbox.markAll": "Hammasini o‘qilgan deb belgilash",
+  "inbox.bell": "Bildirishnomalar",
+  "inbox.bell.withCount": "Bildirishnomalar, o‘qilmagan: {count}",
+  "qna.title": "Savol va javoblar",
+  "qna.empty": "Hali savollar yo‘q. Mahsulot haqida sotuvchiga istalgan savolni bering.",
+  "qna.loadError": "Savollarni yuklab bo‘lmadi",
+  "qna.retry": "Qayta urinib ko‘ring",
+  "qna.more": "Yana savollarni ko‘rsatish",
+  "qna.ask": "Savol berish",
+  "qna.answered": "Javob berilgan",
+  "qna.waiting": "Javob kutilmoqda",
+  "qna.secret": "Yopiq",
+  "qna.secretBody": "Bu yopiq savol. Uni faqat xaridor va sotuvchi o‘qiy oladi.",
+  "qna.answerLabel": "Sotuvchi javobi",
+  "qna.answerPrefix": "Sotuvchi:",
+  "qna.askTitle": "Sotuvchidan so‘rang",
+  "qna.askLabel": "Savolingiz",
+  "qna.secretToggle": "Bu savolni yopiq qilish",
+  "qna.secretHelp": "Yopiq savollarni faqat siz va sotuvchi ko‘radi.",
+  "qna.submit": "Savolni yuborish",
+  "qna.submitAnswer": "Javobni yuborish",
+  "qna.err.empty": "Savolni kiriting",
+  "qna.err.tooLong": "Savol 1000 belgidan oshmasin",
+  "qna.err.generic": "Saqlab bo‘lmadi. Qayta urinib ko‘ring.",
+  "qna.seller.title": "Mahsulot savollari",
+  "qna.seller.unanswered": "Javobsiz",
+  "qna.seller.all": "Barchasi",
+  "qna.seller.empty": "Ko‘rsatish uchun savol yo‘q",
+  "recent": {
+    "keepShopping": "Xaridni davom ettirish",
+    "title": "Yaqinda ko‘rilganlar",
+    "empty": "Ko‘rgan mahsulotlaringiz shu yerda chiqadi",
+    "loadError": "Yaqinda ko‘rilgan mahsulotlarni yuklab bo‘lmadi",
+    "clear": "Tozalash",
+    "clearLabel": "Yaqinda ko‘rilgan mahsulotlarni tozalash"
+  },
+  "support": {
+    "helpTitle": "Yordam markazi",
+    "faq": {
+      "shipping": {
+        "q": "Buyurtmam qayerda?",
+        "a": "“Buyurtmalarim”ni oching va buyurtmani bosing: kuzatuv raqami va yetkazib beruvchi holatini ko‘rasiz."
+      },
+      "returns": {
+        "q": "Mahsulotni qanday qaytarish yoki almashtirish mumkin?",
+        "a": "Qaytarish so‘rovlari yetkazilgandan keyin 7 kun davomida ochiladi. “Buyurtmalarim”dan mahsulotni tanlang va sababni ko‘rsating."
+      },
+      "payment": {
+        "q": "Nega to‘lovim rad etildi?",
+        "a": "Karta limitini tekshiring yoki boshqa usulni sinab ko‘ring. Yechib olish noto‘g‘ri ko‘rinsa, murojaat oching."
+      },
+      "account": {
+        "q": "Telefon raqamimni yoki bildirishnomalarni qanday o‘zgartiraman?",
+        "a": "Profil, telefon va bildirishnoma sozlamalarini yangilash uchun Sozlamalarga o‘ting."
+      }
+    },
+    "openNew": "Qo‘llab-quvvatlash xizmatiga murojaat",
+    "myTickets": "Mening murojaatlarim",
+    "errorGeneric": "Xatolik yuz berdi. Qayta urinib ko‘ring.",
+    "empty": "Hali qo‘llab-quvvatlash murojaatlari yo‘q",
+    "openTicket": "Murojaat: {subject}",
+    "category": {
+      "ORDER": "Buyurtma",
+      "DELIVERY": "Yetkazib berish",
+      "RETURN_EXCHANGE": "Qaytarish yoki almashtirish",
+      "PAYMENT": "To‘lov",
+      "PRODUCT": "Mahsulot",
+      "ACCOUNT": "Hisob",
+      "OTHER": "Boshqa"
+    },
+    "status": {
+      "OPEN": "Qabul qilindi",
+      "IN_PROGRESS": "Jarayonda",
+      "WAITING_CUSTOMER": "Javob kerak",
+      "RESOLVED": "Hal qilindi",
+      "CLOSED": "Yopildi"
+    },
+    "newTitle": "Yangi murojaat",
+    "categoryLabel": "Kategoriya",
+    "subjectLabel": "Mavzu",
+    "subjectHint": "Muammoning qisqacha mazmuni",
+    "bodyLabel": "Muammoni tasvirlang",
+    "submit": "Murojaatni yuborish",
+    "error": {
+      "subjectRequired": "Mavzuni kiriting.",
+      "subjectTooLong": "Mavzu juda uzun.",
+      "bodyRequired": "Muammoni tasvirlang.",
+      "bodyTooLong": "Tavsif juda uzun.",
+      "orderRequired": "Avval buyurtmani tanlang.",
+      "productRequired": "Avval mahsulotni tanlang.",
+      "notFound": "Bu buyurtma yoki mahsulot hisobingizda yo‘q."
+    },
+    "replyLabel": "Sizning javobingiz",
+    "reply": "Javob yuborish",
+    "replySent": "Javob yuborildi",
+    "dueBy": "Hal qilish muddati: {date}",
+    "author": {
+      "CUSTOMER": "Siz",
+      "STAFF": "Qo‘llab-quvvatlash jamoasi"
+    },
+    "closedNotice": "Bu murojaat yopilgan. Yordam hali ham kerak bo‘lsa, yangi murojaat oching.",
+    "queue": {
+      "title": "Qo‘llab-quvvatlash navbati",
+      "filterStatus": "Holat",
+      "all": "Barchasi",
+      "mineOnly": "Menga biriktirilgan",
+      "empty": "Bu filtrlarga mos murojaat yo‘q",
+      "pick": "Javob berish uchun murojaatni tanlang",
+      "sla": {
+        "ok": "Muddatida",
+        "atRisk": "Muddati yaqin",
+        "breached": "Muddati o‘tgan",
+        "done": "Bajarildi"
+      },
+      "resolutionDue": "Hal qilish muddati {date}",
+      "replyLabel": "Mijozga javob",
+      "reply": "Javob yuborish",
+      "setStatus": "Holatni belgilash",
+      "applyStatus": "Holatni qo‘llash",
+      "assigneeLabel": "Mas’ul (xodim ID)",
+      "assigneeHint": "Biriktirishni bekor qilish uchun bo‘sh qoldiring",
+      "assign": "Biriktirish"
+    }
+  },
+  "timeDeal": {
+    "title": "Vaqtli chegirmalar",
+    "empty": "Hozir chegirmalar yo‘q. Keyinroq qayting.",
+    "ended": "Chegirma tugadi",
+    "timeLeft": "{{hours}} soat {{minutes}} daqiqa {{seconds}} soniya qoldi",
+    "left": "{{count}} ta qoldi",
+    "soldOut": "Sotib bo‘lingan",
+    "loadFailed": "Chegirmalarni yuklab bo‘lmadi.",
+    "retry": "Qayta urinib ko‘ring"
+  },
+  "dealAdmin": {
+    "title": "Vaqtli chegirmalar boshqaruvi",
+    "newDeal": "Yangi chegirma",
+    "dealTitle": "Sarlavha",
+    "startsAt": "Boshlanish vaqti",
+    "endsAt": "Tugash vaqti",
+    "create": "Chegirma yaratish",
+    "cancel": "Chegirmani bekor qilish",
+    "addItem": "SKU qo‘shish",
+    "skuId": "SKU ommaviy ID",
+    "dealPrice": "Chegirma narxi (KRW)",
+    "stockCap": "Qoldiq chegarasi",
+    "perUserLimit": "Har bir foydalanuvchi uchun limit",
+    "remaining": "{{cap}} tadan {{remaining}} ta qoldi",
+    "perUser": "har bir foydalanuvchi uchun {{limit}} limit",
+    "errors": {
+      "title": "Sarlavha majburiy (120 gacha)",
+      "window": "Tugash vaqti boshlanishdan keyin bo‘lishi kerak",
+      "pastEnd": "Tugash vaqti kelajakda bo‘lishi kerak",
+      "sku": "SKU ID UUID bo‘lishi kerak",
+      "dealPrice": "Chegirma narxi musbat butun son bo‘lishi kerak",
+      "stockCap": "Qoldiq chegarasi musbat butun son bo‘lishi kerak",
+      "perUserLimit": "Har bir foydalanuvchi uchun limit musbat butun son bo‘lishi kerak"
+    }
+  },
+  "fit.title": "Mos kelish profili",
+  "cat": {
+    "suggestion": "Tavsiya etilgan kategoriya",
+    "none": "Kategoriya bo‘yicha tavsiya yo‘q",
+    "confidence": "Ishonch darajasi {value}",
+    "source": {
+      "RULES": "kalit so‘zlar qoidalari",
+      "EMBEDDING": "o‘xshashlik bo‘yicha moslik"
+    },
+    "lowConfidence": "Ishonch past. Qabul qilishdan oldin kategoriyani tekshiring.",
+    "accept": "Tavsiya etilgan kategoriyadan foydalanish"
+  },
+  "fraud": {
+    "title": "Firibgarlikni tekshirish",
+    "filterStatus": "Holat",
+    "status": {
+      "OPEN": "Ochiq",
+      "APPROVED": "Tasdiqlangan",
+      "BLOCKED": "Bloklangan"
+    },
+    "action": {
+      "ALLOW": "Ruxsat berish",
+      "REVIEW": "Tekshirish",
+      "BLOCK": "Bloklash"
+    },
+    "band": {
+      "low": "Past xavf",
+      "medium": "O‘rtacha xavf",
+      "high": "Yuqori xavf"
+    },
+    "score": "Ball {score}",
+    "approve": "Tasdiqlash",
+    "block": "Bloklash",
+    "empty": "Bu navbatda elementlar yo‘q."
+  },
+  "legal": {
+    "title": "Huquqiy va tijorat ma’lumotlari",
+    "terms": "Foydalanish shartlari",
+    "privacy": "Maxfiylik siyosati",
+    "refund": "Rad etish va pul qaytarish",
+    "youth": "Yoshlarni himoya qilish siyosati",
+    "business": "Kompaniya ma’lumotlari"
+  },
+  "newcomer": {
+    "hub": {
+      "title": "Yangi kelganlar to‘plami",
+      "subtitle": "Shu yerdan boshlang. Bu hafta kerak bo‘lganlarni tanlang."
+    },
+    "need": {
+      "first-week": "Birinchi kunlar uchun oziq-ovqat, gigiena va tezkor taomlar",
+      "kitchen": "Tovalar, oziq-ovqat zaxirasi va oshxona buyumlari",
+      "bathroom": "Hammom, gigiena va kir yuvish",
+      "sim-bank": "Mobil SIM va bank hisobini sozlash",
+      "categories": "Kategoriyalar",
+      "kits": "Yangi kelganlar to‘plamlari",
+      "noKits": "Bu ehtiyoj uchun hali to‘plamlar yo‘q.",
+      "simBankPending": "USIM va eSIM hamkorlari tez orada qo‘shiladi."
+    },
+    "bundle": {
+      "inStock": "Buyurtma berishga tayyor",
+      "soldOut": "Sotib bo‘lingan",
+      "contents": "Tarkibi"
+    }
+  },
+  "sellerDash": {
+    "title": "Boshqaruv paneli",
+    "range": "So‘nggi {days} kun",
+    "loadFailed": "Boshqaruv panelini yuklab bo‘lmadi.",
+    "retry": "Qayta urinib ko‘ring",
+    "openMoney": "Hisob-kitob",
+    "openQna": "Mahsulot savollari",
+    "kpi": {
+      "gmv": "GMV",
+      "orders": "Buyurtmalar",
+      "conversion": "Konversiya",
+      "payoutPending": "Kutilayotgan to‘lovlar",
+      "payoutSent": "Yuborilgan",
+      "adSpend": "Reklama xarajati",
+      "adSpendSoon": "Reklama platformasi bilan birga mavjud bo‘ladi",
+      "questions": "Javob berilmagan savollar"
+    },
+    "ship": {
+      "title": "Jo‘natiladi",
+      "empty": "Jo‘natishni kutayotgan buyurtmalar yo‘q.",
+      "order": "Buyurtma",
+      "prepare": "Tayyorlashni boshlash",
+      "carrier": "Yetkazib beruvchi kodi",
+      "tracking": "Kuzatuv raqami",
+      "ship": "Jo‘natildi deb belgilash",
+      "failed": "Buyurtmani yangilab bo‘lmadi. Qayta urinib ko‘ring."
+    },
+    "stock": {
+      "title": "Qoldiq kam",
+      "none": "Barcha variantlar yetarli miqdorda."
+    }
+  },
+  "telecom": {
+    "back": "Orqaga",
+    "title": "USIM va eSIM",
+    "intro": "Vizangiz va turish muddatingiz uchun hamkor tariflarni solishtiring. Liniyani hamkor faollashtiradi.",
+    "visa": "Viza turi",
+    "arc": "Yashash guvohnomasi (ARC)",
+    "arc.HOLDER": "ARC bor",
+    "arc.APPLYING": "Ariza berilgan",
+    "arc.NONE": "ARC yo‘q",
+    "stay": "Koreyada turish kunlari (rejalashtirilgan)",
+    "stayHint": "0 dan 3650 gacha butun kun kiriting.",
+    "compare": "Tariflarni solishtirish",
+    "retry": "Qayta urinib ko‘ring",
+    "loadFailed": "Tariflarni yuklab bo‘lmadi.",
+    "empty": "Javoblaringizga mos tariflar hali yo‘q.",
+    "partner": "Hamkor: {name}",
+    "validity": "{days} kun",
+    "data.unlimited": "Cheksiz internet",
+    "data.gb": "{gb} GB",
+    "activation.INSTANT": "Darhol faollashadi",
+    "activation.UNDER_HOUR": "Bir soat ichida faollashadi",
+    "activation.UNDER_DAY": "Bir kun ichida faollashadi",
+    "activation.DAYS": "Faollashtirish bir necha kun oladi",
+    "notEligible": "Mos emas: {reasons}",
+    "reason.VISA_TYPE": "viza turi qabul qilinmaydi",
+    "reason.STAY_TOO_SHORT": "turish muddati juda qisqa",
+    "reason.ARC_REQUIRED": "ARC kerak",
+    "choose": "Shu tarifni tanlash",
+    "disclaimer": "Xizmatni hamkor ko‘rsatadi. KOVIL liniyalarni sotmaydi va qayta sotmaydi hamda faollashtirishga kafolat bermaydi. Hamkorning shartlari amal qiladi.",
+    "order": {
+      "title": "Tarifni tasdiqlang",
+      "loadFailed": "Bu tarifni yuklab bo‘lmadi.",
+      "place": "Hamkorga yuborish",
+      "notice": "Buyurtmangiz hujjatlaringizni tekshirib, liniyani faollashtiradigan hamkorga yuboriladi. KOVIL faollashtirishga kafolat bermaydi. Hamkorning shartlari amal qiladi.",
+      "status": {
+        "PENDING": "Buyurtma qabul qilindi. Uni hamkorga yuboryapmiz.",
+        "HANDED_OFF": "Hamkorga yuborildi. Faollashtirish yangilanishlari shu yerda chiqadi.",
+        "ACTIVATED": "Liniyangiz faol.",
+        "FAILED": "Hamkor bu liniyani faollashtira olmadi.",
+        "CANCELLED": "Bu buyurtma bekor qilindi."
+      }
+    }
+  },
+  "trust": {
+    "title": "Ishonch va xavfsizlik",
+    "filterStatus": "Holat",
+    "empty": "Ochiq shikoyatlar yo‘q.",
+    "note": "Qaror izohi (majburiy)",
+    "dismiss": "Rad etish",
+    "sanction": "Jazo",
+    "lift": "Jazoni olib tashlash",
+    "uphold": "Tasdiqlash",
+    "reverse": "Bekor qilish",
+    "appealNote": "Apellyatsiya izohi: {note}",
+    "appealNoteLabel": "Apellyatsiya qarori izohi (majburiy)",
+    "permanent": "Doimiy",
+    "days": "{days} kun",
+    "expiry": "Tugaydi",
+    "userId": "Foydalanuvchi ID",
+    "reason": "Sabab (majburiy)",
+    "sanctionTypeLabel": "Jazo turi",
+    "reportStatus": {
+      "OPEN": "Ochiq",
+      "ACTIONED": "Ko‘rib chiqilgan",
+      "DISMISSED": "Rad etilgan"
+    },
+    "target": {
+      "LISTING": "E’lon",
+      "REVIEW": "Sharh",
+      "USER": "Foydalanuvchi"
+    },
+    "sanctionType": {
+      "WARNING": "Ogohlantirish",
+      "SUSPEND": "Vaqtincha to‘xtatish",
+      "BAN": "Bloklash"
+    },
+    "sanctionStatus": {
+      "ACTIVE": "Faol",
+      "EXPIRED": "Muddati o‘tgan",
+      "APPEALED": "Apellyatsiya berilgan",
+      "REVERSED": "Bekor qilingan"
+    },
+    "sanctions": {
+      "title": "Jazolar",
+      "empty": "Bu filtr bo‘yicha jazolar yo‘q.",
+      "issue": "Jazo berish",
+      "submit": "Jazo berish"
+    },
+    "err": {
+      "userRequired": "Foydalanuvchi ID kerak.",
+      "reasonRequired": "Sabab kerak.",
+      "dateInvalid": "Tugash sanasi noto‘g‘ri.",
+      "dateInPast": "Tugash sanasi kelajakda bo‘lishi kerak."
+    },
+    "takedownStatus": {
+      "RECEIVED": "Qabul qilingan",
+      "REMOVED": "Olib tashlangan",
+      "COUNTER_NOTICED": "Qarshi bildirishnoma berilgan",
+      "RESTORED": "Tiklangan",
+      "REJECTED": "Rad etilgan"
+    },
+    "takedowns": {
+      "title": "Olib tashlash bildirishnomalari",
+      "empty": "Bu holat bo‘yicha olib tashlash bildirishnomalari yo‘q.",
+      "listing": "E’lon {id}",
+      "action": {
+        "reject": "Bildirishnomani rad etish",
+        "remove": "E’lonni olib tashlash",
+        "restore": "E’lonni tiklash"
+      }
+    }
+  },
+  "media": {
+    "title": "Media moderatsiyasi",
+    "filterStatus": "Holat",
+    "empty": "Bu holatda rasmlar yo‘q.",
+    "listing": "E’lon {id}",
+    "detail": "Yuklash {id}",
+    "variantAlt": "{name} varianti",
+    "exifPresent": "EXIF mavjud",
+    "noVariants": "Ko‘rsatiladigan variantlar yo‘q.",
+    "reason": "Qaror sababi (rad etish uchun majburiy)",
+    "approve": "Tasdiqlash",
+    "reject": "Rad etish",
+    "status": {
+      "PENDING": "Kutilmoqda",
+      "APPROVED": "Tasdiqlangan",
+      "REJECTED": "Rad etilgan"
+    }
+  },
+  "lookup": {
+    "title": "Foydalanuvchini qidirish",
+    "query": "Ism, foydalanuvchi ID yoki telefon",
+    "hint": "Kamida 2 belgi",
+    "search": "Qidirish",
+    "empty": "Mos foydalanuvchi yo‘q.",
+    "noPhone": "Telefon yo‘q",
+    "phone": "Telefon",
+    "email": "Elektron pochta",
+    "status": "Holat",
+    "orders": "Buyurtmalar",
+    "tickets": "Murojaatlar",
+    "sanctions": "Jazolar",
+    "consents": "Roziliklar",
+    "granted": "Berilgan",
+    "withdrawn": "Bekor qilingan",
+    "none": "Yo‘q",
+    "reveal": "Aloqa ma’lumotini ko‘rsatish",
+    "revealReason": "Ko‘rsatish sababi (majburiy, audit qilinadi)",
+    "revealNoPermission": "Aloqa ma’lumotlarini faqat administratorlar ko‘rsata oladi.",
+    "hide": "Yashirish"
+  },
+  "privacy": {
+    "title": "Maxfiylik markazi",
+    "errorGeneric": "Xatolik yuz berdi. Qayta urinib ko‘ring.",
+    "doc": {
+      "terms": "Foydalanish shartlari",
+      "privacy": "Maxfiylik siyosati",
+      "marketing": "Marketing bildirishnomasi",
+      "other": "Siyosat"
+    },
+    "reconsent": {
+      "title": "Biz siyosatlarni yangiladik",
+      "body": "Hisobingizdan foydalanishni davom ettirish uchun so‘nggi versiyalarni ko‘rib chiqing va qabul qiling.",
+      "accept": "Ko‘rib chiqish va qabul qilish"
+    },
+    "documents": {
+      "title": "Joriy versiyalar",
+      "open": "{name} ni ochish",
+      "accepted": "Qabul qilingan",
+      "notAccepted": "Qabul qilinmagan"
+    },
+    "marketing": {
+      "title": "Marketing xabarlari",
+      "explain": "Reklama va takliflar faqat rozi bo‘lganingizda yuboriladi. Xizmat bildirishnomalari alohida va ularga ta’sir qilmaydi.",
+      "grantedAt": "{date} da rozilik berilgan",
+      "withdrawnAt": "{date} da rozilik bekor qilingan",
+      "grant": "Marketingga rozilik berish",
+      "withdraw": "Marketing roziligini bekor qilish"
+    },
+    "export": {
+      "title": "Ma’lumotlarimni yuklab olish",
+      "explain": "Shaxsiy ma’lumotlaringizning JSON nusxasini tayyorlaymiz. Yuklab olish havolasi qisqa muddatdan keyin muddati o‘tadi.",
+      "request": "Eksport so‘rash",
+      "refresh": "Holatni tekshirish",
+      "download": "JSON yuklab olish",
+      "status": "Holat: {status}",
+      "inProgress": "Eksport allaqachon davom etmoqda. Tugashini kuting."
+    },
+    "delete": {
+      "title": "Hisobni o‘chirish",
+      "explain": "Hisobingiz hozir yopiladi, shaxsiy ma’lumotlaringiz esa saqlash muddati tugagach o‘chiriladi.",
+      "retention": "Ayrim yozuvlar qonun talab qilgan muddat davomida saqlanadi, masalan to‘lov va soliq yozuvlari. Saqlash muddatlari Maxfiylik siyosatida ko‘rsatilgan. Boshqa ma’lumotlar tasdiqlaganingizdan keyin ko‘rsatiladigan tozalash sanasida o‘chiriladi.",
+      "start": "Hisobimni o‘chirish",
+      "typeLabel": "Tasdiqlash uchun {phrase} ni yozing",
+      "confirm": "Hisobni butunlay o‘chirish",
+      "cancel": "Bekor qilish",
+      "done": "O‘chirish so‘rovi qabul qilindi. Shaxsiy ma’lumotlar {date} gacha o‘chiriladi.",
+      "alreadyDeleted": "Bu hisob allaqachon o‘chirilgan.",
+      "reauthOtpSent": "Elektron pochta yoki telefoningizga yuborilgan 6 xonali kodni kiriting.",
+      "reauthTotp": "Autentifikator ilovasidagi 6 xonali kodni kiriting.",
+      "reauthCode": "6 xonali kod",
+      "reauthSubmit": "Tasdiqlash va hisobni o‘chirish",
+      "reauthFailed": "Kod noto‘g‘ri yoki muddati o‘tgan. Tekshirib, qayta urinib ko‘ring."
+    }
+  }
 }

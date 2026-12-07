@@ -13,6 +13,7 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -87,6 +88,21 @@ public class UserAccounts {
     UserAccount current = require(publicId);
     repository.updateName(current.id(), displayName);
     return require(publicId);
+  }
+
+  /** The caller's own email on file, decrypted. Only for step-up OTP to the account's own inbox. */
+  public Optional<String> ownEmail(long userId) {
+    return decryptContact(userId, UserRepository.EncryptedContacts::emailEnc);
+  }
+
+  /** The caller's own phone on file, decrypted. Only for step-up OTP to the account's own phone. */
+  public Optional<String> ownPhone(long userId) {
+    return decryptContact(userId, UserRepository.EncryptedContacts::phoneEnc);
+  }
+
+  private Optional<String> decryptContact(
+      long userId, Function<UserRepository.EncryptedContacts, byte[]> column) {
+    return repository.findEncryptedContactsById(userId).map(column).map(cipher::decrypt);
   }
 
   @Transactional

@@ -1884,7 +1884,12 @@
       "confirm": "계정 영구 삭제",
       "cancel": "취소",
       "done": "탈퇴가 접수됐어요. {date}까지 개인정보가 삭제돼요.",
-      "alreadyDeleted": "이미 탈퇴 처리된 계정이에요."
+      "alreadyDeleted": "이미 탈퇴 처리된 계정이에요.",
+      "reauthOtpSent": "이메일 또는 휴대폰으로 보낸 6자리 인증번호를 입력하세요.",
+      "reauthTotp": "인증 앱에 표시된 6자리 코드를 입력하세요.",
+      "reauthCode": "6자리 코드",
+      "reauthSubmit": "인증 후 계정 삭제",
+      "reauthFailed": "코드가 틀렸거나 만료되었습니다. 확인 후 다시 시도하세요."
     }
   }
 }
