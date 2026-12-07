@@ -1,7 +1,10 @@
-import { GlassIcon, Txt, space, type IconName } from "@kovil/ui";
+import { color, Glass, Icon, Press, Txt, radius, space, type IconName } from "@kovil/ui";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { CATEGORIES, type CategoryId } from "../catalog/categories";
 import { useT } from "../i18n";
+
+/** Full-strength ink glyph, 24 pt, centred in a 56 pt glass tile. */
+const ICON_SIZE = 24;
 
 const CATEGORY_ICON: Record<CategoryId, IconName> = {
   tops: "tops",
@@ -19,7 +22,11 @@ export function CategoryChips({ onSelect }: { onSelect: (id: CategoryId) => void
         const label = t(c.labelKey);
         return (
           <View key={c.id} style={styles.tile}>
-            <GlassIcon name={CATEGORY_ICON[c.id]} tier="tile" size={56} label={label} onPress={() => onSelect(c.id)} />
+            <Press onPress={() => onSelect(c.id)} accessibilityLabel={label} style={styles.press}>
+              <Glass radius={radius.md} style={styles.tileGlass}>
+                <Icon name={CATEGORY_ICON[c.id]} size={ICON_SIZE} color={color.ink} />
+              </Glass>
+            </Press>
             <Txt variant="caption">{label}</Txt>
           </View>
         );
@@ -31,4 +38,6 @@ export function CategoryChips({ onSelect }: { onSelect: (id: CategoryId) => void
 const styles = StyleSheet.create({
   strip: { gap: space.md, paddingVertical: space.xs },
   tile: { alignItems: "center", gap: space.xs, width: 72 },
+  press: { width: 56, height: 56 },
+  tileGlass: { width: 56, height: 56, alignItems: "center", justifyContent: "center" },
 });

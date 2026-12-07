@@ -59,9 +59,11 @@ function Slide({ width, index, eyebrow, title, cta, onCta, imageUrl }: {
       ) : (
         <GradientFill colors={pair ?? [color.night, color.ink]} />
       )}
+      {/* Dark scrim keeps the white copy at AA contrast on any gradient or photo. */}
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: color.night, opacity: 0.28 }]} />
       <View style={styles.copy}>
-        <Txt variant="caption" faint>{eyebrow}</Txt>
-        <Txt variant="title">{title}</Txt>
+        <Txt variant="caption" tone={color.solidGlass}>{eyebrow}</Txt>
+        <Txt variant="headline" tone={color.solidGlass}>{title}</Txt>
         {cta ? <Button label={cta} onPress={onCta} kind="glass" /> : null}
       </View>
     </Glass>

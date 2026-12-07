@@ -22,8 +22,7 @@ export const Icon = memo(function Icon({ name, size = 24, color, filled = false,
       height={size}
       viewBox={`0 0 ${ICON_GRID} ${ICON_GRID}`}
       accessible={label !== undefined}
-      accessibilityLabel={label}
-      accessibilityRole={label === undefined ? undefined : "image"}
+      {...(label === undefined ? {} : { accessibilityLabel: label, accessibilityRole: "image" as const })}
     >
       {geometry.d.map((d) => (
         <Path

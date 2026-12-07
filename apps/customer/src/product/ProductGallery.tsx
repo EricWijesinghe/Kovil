@@ -61,7 +61,7 @@ export function ProductGallery({ images, width, title, heroId }: { images: reado
         getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
         renderItem={({ item, index: i }) => (
           <Animated.View
-            sharedTransitionTag={heroId && i === 0 ? productHeroTag(heroId) : undefined}
+            {...(heroId && i === 0 ? { sharedTransitionTag: productHeroTag(heroId) } : {})}
             sharedTransitionStyle={sharedTransitionStyle}
             style={[styles.media, { width, height: width }]}
             onTouchStart={(e) => onTouchStart(e.nativeEvent.touches)}
