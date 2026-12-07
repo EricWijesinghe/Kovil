@@ -54,7 +54,7 @@ export const DEMO_SPECS: WireSpec[] = [
   { ...base("ai.enabled", "ai", "BOOL", false, true, "DOWN") },
   { ...base("ai.monthly_budget_krw", "ai", "MONEY_KRW", 100000, true, "UP"), min: 0, max: 2000000, requires: "ai.enabled" },
   { ...base("security.session_idle_minutes", "security", "INT", 60, true, "UP"), min: 5, max: 43200 },
-  { ...base("security.ip_allowlist_console", "security", "JSON", [], true, "UP"), pattern: "^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}/\d{1,2}$", widget: "CIDR_LIST" },
+  { ...base("security.ip_allowlist_console", "security", "JSON", [], true, "UP"), pattern: "^\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}/\\d{1,2}$", widget: "CIDR_LIST" },
   { ...base("app.min_version.customer_ios", "app", "SEMVER", "1.0.0", true, "UP") },
   { ...base("app.force_update_mode", "app", "ENUM", "soft", true, "UP"), choices: ["soft", "hard"] },
 ];
