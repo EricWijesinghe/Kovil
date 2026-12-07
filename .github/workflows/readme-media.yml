@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       run_id:
-        description: e2e run id to curate (default: latest successful e2e run on main)
+        description: "e2e run id to curate (default: latest successful e2e run on main)"
         required: false
         type: string
 
