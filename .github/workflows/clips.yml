@@ -27,8 +27,8 @@ jobs:
       CUSTOMER_BASE_URL: http://127.0.0.1:8081
       CONSOLE_BASE_URL: http://127.0.0.1:4173
       WEB_BASE_URL: http://127.0.0.1:3000
-      CLIPS_OUT: ${{ runner.temp }}/clips-out
-      CLIPS_DIR: ${{ runner.temp }}/clips-mp4
+      CLIPS_OUT: ${{ github.workspace }}/.clips/raw
+      CLIPS_DIR: ${{ github.workspace }}/.clips/out
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: true }
