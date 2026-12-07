@@ -33,7 +33,7 @@ Owner slice: s6-ops-kill-switches. Backend only. Console shell and customer `_la
 
 ## Migration
 
-- `V78__feature_check.sql`: `feature_check(id, key, ran_at, ok, actor)` plus a partial index on ok rows. Seeds ops and kill-switch keys into `system_settings` with `ON CONFLICT DO NOTHING`. `V77` belongs to the settings slice.
+- `V82__feature_check.sql`: `feature_check(id, key, ran_at, ok, actor)` plus a partial index on ok rows. Seeds ops and kill-switch keys into `system_settings` with `ON CONFLICT DO NOTHING`. `V81` belongs to the settings slice.
 
 ## Known limits
 

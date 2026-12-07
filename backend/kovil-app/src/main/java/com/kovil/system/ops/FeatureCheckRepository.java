@@ -4,7 +4,7 @@ import java.time.Instant;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-/** feature_check ledger (V78). */
+/** feature_check ledger (V82). */
 @Repository
 class FeatureCheckRepository {
 

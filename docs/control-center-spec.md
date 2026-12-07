@@ -8,7 +8,7 @@ Study basis: pattern study of a sibling product's control panel (patterns only, 
 - ADR-019: critical settings writable only by DEVELOPER, each change is a `change_request` with 24 h cooldown, audit alert.
 - ADR-028: feature flags via OpenFeature, `feature_flag` table, 30 s cache, fields `key, enabled, rollout_pct, audience, critical`.
 - Backend `com.kovil.system`: `Setting`, `SettingsService`, `SettingsRepository`, `CriticalGuard`, `ChangeRequestService`, `FeatureFlagService`, `FlagEvaluator`, `DbFeatureProvider`, controllers `SettingsController`, `ChangeRequestController`, `FeatureFlagController`.
-- Migrations present up to `V76__notify_attempt.sql`. Next free number is V77. (Task text said V74.. but V74-V76 are taken in this worktree.)
+- Migrations present up to `V76__notify_attempt.sql`. Next free number is V81. (Task text said V74.. but V74-V76 are taken in this worktree.)
 - Gaps vs target: no typed spec registry, no group save, no history or rollback, no schedule, no diff preview, no live push, no settings search, no per-role dashboard.
 
 ## 1. Core model
@@ -43,7 +43,7 @@ Null write = reset to env seed or default (server owns the default).
 - `system_settings` (existing) extended, or a new `setting_value` table keyed by `key` with `value jsonb`, `updated_at`, `updated_by`, `version int`.
 - `setting_history` (new): append-only row per changed key per save: `id, key, version, old jsonb, new jsonb, actor_id, actor_role, reason text, change_request_id nullable, created_at`. Same transaction as the write.
 - `setting_schedule` (new): `id, key, value jsonb, apply_at timestamptz, created_by, status (PENDING|APPLIED|CANCELLED|FAILED), applied_at`.
-- Migration: one file, `V77__control_center_settings.sql`, creates `setting_history` and `setting_schedule` and backfills `setting_history` from existing `system_settings` rows as version 1 if needed. Down path: drop the two tables; `system_settings` untouched.
+- Migration: one file, `V81__control_center_settings.sql`, creates `setting_history` and `setting_schedule` and backfills `setting_history` from existing `system_settings` rows as version 1 if needed. Down path: drop the two tables; `system_settings` untouched.
 
 ### 1.3 Save semantics
 
