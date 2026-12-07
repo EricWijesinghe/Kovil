@@ -9,7 +9,8 @@ const HEX = /^#([0-9a-f]{6})$/i;
 export function parseHex(value: string): Rgb {
   const m = HEX.exec(value);
   if (!m) throw new Error(`unsupported colour ${value}`);
-  return [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)) as unknown as Rgb;
+  const hex = m[1] ?? "";
+  return [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16)) as unknown as Rgb;
 }
 
 const channel = (v: number): number => {
@@ -20,7 +21,9 @@ const channel = (v: number): number => {
 export const luminance = ([r, g, b]: Rgb): number => 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
 
 export function contrastRatio(fg: Rgb, bg: Rgb): number {
-  const [hi, lo] = [luminance(fg), luminance(bg)].sort((x, y) => y - x);
+  const sorted = [luminance(fg), luminance(bg)].sort((x, y) => y - x);
+  const hi = sorted[0] ?? 0;
+  const lo = sorted[1] ?? 0;
   return (hi + 0.05) / (lo + 0.05);
 }
 

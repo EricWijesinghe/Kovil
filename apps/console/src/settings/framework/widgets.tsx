@@ -34,7 +34,7 @@ export function CidrListWidget({ id, value, disabled, onChange }: WidgetProps<re
 }
 
 /** Template editor: multi-line text with a live character count against the spec's maxChars. */
-export function TemplateWidget({ id, value, disabled, onChange, maxChars }: WidgetProps<string> & { maxChars?: number }) {
+export function TemplateWidget({ id, value, disabled, onChange, maxChars }: WidgetProps<string> & { maxChars?: number | undefined }) {
   return (
     <div className="flex flex-col gap-1">
       <textarea id={id} rows={5} disabled={disabled} value={value} className={FIELD_CLASS} onChange={(e) => onChange(e.target.value)} />

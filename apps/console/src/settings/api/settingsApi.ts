@@ -3,8 +3,8 @@ import type { Capabilities, SettingSpec } from "../schema/types";
 import type { ChangeSet, DiffEntry, HistoryEntry, SaveResult, ScheduleEntry } from "./types";
 
 export interface SaveOptions {
-  reason?: string;
-  stepUpToken?: string;
+  reason?: string | undefined;
+  stepUpToken?: string | undefined;
 }
 
 /** Wire shapes from the server (SettingsController, CapabilityController). Adapted below. */

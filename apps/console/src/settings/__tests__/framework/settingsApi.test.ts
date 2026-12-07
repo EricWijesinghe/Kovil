@@ -2,13 +2,13 @@ import type { ApiClient } from "../../../api/client";
 import { createSettingsApi } from "../../api/settingsApi";
 
 const fakeApi = () => {
-  const calls: { method: string; path: string; body?: unknown; headers?: Record<string, string> }[] = [];
+  const calls: { method: string; path: string; body?: unknown; headers?: Record<string, string> | undefined }[] = [];
   const api: ApiClient = {
     get: async <T>(path: string) => {
       calls.push({ method: "GET", path });
       return [] as unknown as T;
     },
-    send: async <T>(method: "POST" | "PATCH" | "PUT" | "DELETE", path: string, body?: unknown, headers?: Record<string, string>) => {
+    send: async <T>(method: "POST" | "PATCH" | "PUT" | "DELETE", path: string, body?: unknown, headers?: Record<string, string> | undefined) => {
       calls.push({ method, path, body, headers });
       return {} as T;
     },
