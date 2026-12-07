@@ -1,5 +1,5 @@
 # Unreleased endpoints: wave 11->14 correction, 2026-12-08.
 # Trust admin decision and sanctions bodies became required; the endpoints were never released, so no client breaks.
-# Keep required: true (truthful contract). Patterns are regexes matched against oasdiff's error text.
-in API POST /v1/admin/trust/reports/.+/decision request body became required
-in API POST /v1/admin/trust/sanctions request body became required
+# Keep required: true (truthful contract). Each line: method + path + error text (oasdiff matches literally, case-insensitive).
+POST /v1/admin/trust/reports/{id}/decision request body became required
+POST /v1/admin/trust/sanctions request body became required
