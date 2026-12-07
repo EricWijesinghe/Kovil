@@ -67,7 +67,7 @@ export function GlassIcon({ name, tier = "frosted", size = 56, tint = color.trus
     onPress();
   };
 
-  const glyph = tier === "tile" ? color.solidGlass : tint;
+  const glyph = tier === "frosted" ? tint : color.solidGlass;
   const body = (
     <Animated.View style={[styles.fill, { width: size, height: size, borderRadius: radius }, squashStyle]}>
       {tier === "frosted" ? (
@@ -80,17 +80,17 @@ export function GlassIcon({ name, tier = "frosted", size = 56, tint = color.trus
       ) : null}
       {tier === "tile" ? (
         <LinearGradient
-          colors={["#FBE3F0", "#E4EBFF", "#EFE6FF"]}
+          colors={["#9FB4F5", "#D9A6E0", "#F7B9A3"]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={[StyleSheet.absoluteFill, styles.tile, { borderRadius: radius }]}
         />
       ) : null}
       {tier === "jelly" ? (
-        <LinearGradient colors={[withAlpha(tint, 0.85), withAlpha(tint, 0.45)]} style={[StyleSheet.absoluteFill, styles.jelly, { borderRadius: radius }]} />
+        <LinearGradient colors={[withAlpha(tint, 0.7), withAlpha(tint, 0.3)]} style={[StyleSheet.absoluteFill, styles.jelly, { borderRadius: radius }]} />
       ) : null}
       <View style={styles.glyph} pointerEvents="none">
-        {tier === "tile" ? <View style={styles.emboss}><Icon name={name} size={size * 0.46} color="rgba(60,40,120,0.28)" /></View> : null}
+        {tier === "tile" ? <View style={styles.emboss}><Icon name={name} size={size * 0.46} color="rgba(40,30,90,0.35)" /></View> : null}
         <Icon name={name} size={size * 0.46} color={glyph} />
       </View>
       {onPress && !reduced ? (
