@@ -17,7 +17,7 @@ export function StickyBuyBar({ priceKrw, compareAtKrw, state, onAdd }: { priceKr
       <Glass radius={radius.pill} strong style={styles.bar}>
         <View style={{ flex: 1 }}>
           <Price krw={priceKrw} compareAtKrw={compareAtKrw} />
-          <Txt variant="caption" dim tone={ship.free ? color.savings.text : undefined} style={styles.ship} accessibilityLabel={t("shop.shipEstimateA11y", { min: ship.days.min, max: ship.days.max })}>
+          <Txt variant="caption" dim tone={ship.free ? color.savings.text : undefined} style={styles.ship} numberOfLines={1} accessibilityLabel={t("shop.shipEstimateA11y", { min: ship.days.min, max: ship.days.max })}>
             {ship.free ? t("shop.shipFree") : t("shop.shipFee", { amount: formatKrw(ship.feeKrw) })} · {t("shop.shipDays", { min: ship.days.min, max: ship.days.max })}
           </Txt>
         </View>
@@ -29,6 +29,6 @@ export function StickyBuyBar({ priceKrw, compareAtKrw, state, onAdd }: { priceKr
 
 const styles = StyleSheet.create({
   dock: { position: "absolute", start: space.lg, end: space.lg, bottom: 0, alignItems: "center" },
-  ship: { marginTop: 2 },
-  bar: { flexDirection: "row", alignItems: "center", gap: space.md, paddingStart: space.xl, padding: space.sm, width: "100%", maxWidth: 560 },
+  ship: { marginTop: space.xs / 2 },
+  bar: { flexDirection: "row", alignItems: "center", gap: space.md, paddingStart: space.lg, padding: space.sm, width: "100%", maxWidth: 560 },
 });
