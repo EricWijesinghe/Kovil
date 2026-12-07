@@ -51,7 +51,7 @@ export const approveReturn = (token: string | undefined, id: string) =>
 export const rejectReturn = (token: string | undefined, id: string, reason: string) =>
   apiRequest<ReturnView>(`/v1/seller/returns/${enc(id)}/reject`, { method: "POST", body: { reason }, ...auth(token) });
 
-export const inspectReturn = (token: string | undefined, id: string, input: { passed: boolean; note?: string }) =>
+export const inspectReturn = (token: string | undefined, id: string, input: { passed: boolean; note?: string | undefined }) =>
   apiRequest<ReturnView>(`/v1/seller/returns/${enc(id)}/inspection`, { method: "POST", body: input, ...auth(token) });
 
 /** Published reviews of one product (public endpoint; hidden reviews never appear). */

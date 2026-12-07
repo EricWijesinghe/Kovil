@@ -26,7 +26,7 @@ export async function apiRequest<T>(path: string, opts: RequestOptions = {}): Pr
   const res = await fetch(`${API_BASE_URL}${path}`, {
     method: opts.method ?? "GET",
     headers,
-    body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+    ...(opts.body === undefined ? {} : { body: JSON.stringify(opts.body) }),
   });
   if (!res.ok) {
     const problem = (await res.json().catch(() => ({}))) as { code?: unknown };
