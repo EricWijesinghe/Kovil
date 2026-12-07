@@ -3,7 +3,7 @@ import { tokenCss } from "./tokens";
 
 describe("tokenCss", () => {
   it("emits color tokens as custom properties", () => {
-    expect(tokenCss).toContain("--k-color-ink: #07061A;");
+    expect(tokenCss).toContain("--k-color-page: #FFFFFF;");
   });
 
   it("resolves alias references to concrete colours", () => {

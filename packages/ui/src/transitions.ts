@@ -38,7 +38,7 @@ export function cardToDetail(reduced: boolean): {
 }
 
 /** Staggered list entrance: item `index` rises and fades in on the smooth spring after its stagger delay. */
-export function listEntering(index: number, reduced: boolean): ILayoutAnimationBuilder {
+export function listEntering(index: number, reduced: boolean) {
   const t = transitionFor("smooth", reduced);
   if (t.kind === "fade") return FadeIn.duration(t.ms);
   const p = SPRING_PRESETS[t.preset];
@@ -46,6 +46,6 @@ export function listEntering(index: number, reduced: boolean): ILayoutAnimationB
 }
 
 /** Tab switch: a cross-fade, never a slide. */
-export function tabCrossFade(reduced: boolean): ILayoutAnimationBuilder {
+export function tabCrossFade(reduced: boolean) {
   return FadeIn.duration(reduced ? DURATION.fast : DURATION.base);
 }
