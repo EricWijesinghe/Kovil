@@ -1,11 +1,9 @@
 package com.kovil.auth.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.kovil.shared.web.ApiException;
-import com.kovil.shared.web.ErrorCode;
 import com.sun.net.httpserver.HttpServer;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
@@ -29,6 +27,7 @@ class HibpBreachedPasswordCheckerTest {
   private HttpServer server;
   private final List<String> paddingHeaders = new ArrayList<>();
   private int status = 200;
+  private final SimpleMeterRegistry meters = new SimpleMeterRegistry();
 
   @BeforeEach
   void start() throws IOException {
@@ -74,15 +73,23 @@ class HibpBreachedPasswordCheckerTest {
   }
 
   @Test
-  void hibpOutageFailsClosedAndIsNotCached() {
+  void hibpOutageAllowsPasswordCountsAndIsNotCached() {
     status = 503;
     HibpBreachedPasswordChecker checker = checker();
 
-    assertThatThrownBy(() -> checker.isBreached("password"))
-        .isInstanceOf(ApiException.class)
-        .hasFieldOrPropertyWithValue("code", ErrorCode.SERVICE_UNAVAILABLE);
+    assertThat(checker.isBreached("password")).isFalse();
+    assertThat(meters.counter(HibpBreachedPasswordChecker.OUTAGE_METRIC).count()).isEqualTo(1.0);
     status = 200;
     assertThat(checker.isBreached("password")).isTrue();
+  }
+
+  @Test
+  void unreachableHibpAllowsPassword() {
+    HibpBreachedPasswordChecker checker =
+        new HibpBreachedPasswordChecker("http://127.0.0.1:1", meters);
+
+    assertThat(checker.isBreached("password")).isFalse();
+    assertThat(meters.counter(HibpBreachedPasswordChecker.OUTAGE_METRIC).count()).isEqualTo(1.0);
   }
 
   @Test
@@ -96,6 +103,7 @@ class HibpBreachedPasswordCheckerTest {
   }
 
   private HibpBreachedPasswordChecker checker() {
-    return new HibpBreachedPasswordChecker("http://127.0.0.1:" + server.getAddress().getPort());
+    return new HibpBreachedPasswordChecker(
+        "http://127.0.0.1:" + server.getAddress().getPort(), meters);
   }
 }

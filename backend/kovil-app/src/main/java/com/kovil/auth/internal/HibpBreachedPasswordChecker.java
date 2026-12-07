@@ -2,8 +2,8 @@ package com.kovil.auth.internal;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
-import com.kovil.shared.web.ApiException;
-import com.kovil.shared.web.ErrorCode;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -21,13 +21,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
 /**
  * HIBP Pwned Passwords range API (k-anonymity). Only the first five SHA-1 hex characters are sent,
  * with Add-Padding so response size does not reveal the match. If HIBP is down or slow the check
- * allows the password and logs a warning: an outage must not block signup.
+ * allows the password, logs a warning and increments {@link #OUTAGE_METRIC}: an outage must not
+ * block signup. A confirmed hit still rejects.
  */
 @Component
 @Profile("!local")
@@ -39,14 +39,18 @@ class HibpBreachedPasswordChecker implements BreachedPasswordChecker {
   private static final int HTTP_OK = 200;
   private static final long CACHE_MAX_PREFIXES = 256;
   private static final Duration CACHE_TTL = Duration.ofHours(1);
+  static final String OUTAGE_METRIC = "kovil.auth.hibp.outage";
 
   private final URI rangeBase;
   private final HttpClient http;
   private final Cache<String, Set<String>> cache;
+  private final Counter outages;
 
   HibpBreachedPasswordChecker(
-      @Value("${kovil.hibp.base-url:https://api.pwnedpasswords.com}") String baseUrl) {
+      @Value("${kovil.hibp.base-url:https://api.pwnedpasswords.com}") String baseUrl,
+      MeterRegistry meters) {
     this.rangeBase = URI.create(baseUrl + "/range/");
+    this.outages = meters.counter(OUTAGE_METRIC);
     this.http = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
     this.cache =
         Caffeine.newBuilder().maximumSize(CACHE_MAX_PREFIXES).expireAfterWrite(CACHE_TTL).build();
@@ -61,11 +65,8 @@ class HibpBreachedPasswordChecker implements BreachedPasswordChecker {
     if (range == null) {
       range = fetchRange(prefix);
       if (range == null) {
-        // Fail closed: an unanswered check must not let a possibly breached password through.
-        throw new ApiException(
-            HttpStatus.SERVICE_UNAVAILABLE,
-            ErrorCode.SERVICE_UNAVAILABLE,
-            "Password check is temporarily unavailable, please retry");
+        // Advisory check: an outage allows the password (never cached, so the next call retries).
+        return false;
       }
       cache.put(prefix, range);
     }
@@ -83,17 +84,21 @@ class HibpBreachedPasswordChecker implements BreachedPasswordChecker {
     try {
       HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
       if (response.statusCode() != HTTP_OK) {
-        LOG.warn("hibp.range status={} allowing password", response.statusCode());
-        return null;
+        return recordOutage("status=" + response.statusCode());
       }
       return parseRange(response.body());
     } catch (IOException e) {
-      LOG.warn("hibp.range unavailable, allowing password");
-      return null;
+      return recordOutage("io=" + e.getClass().getSimpleName());
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
-      return null;
+      return recordOutage("interrupted");
     }
+  }
+
+  private Set<String> recordOutage(String reason) {
+    outages.increment();
+    LOG.warn("hibp.range unavailable ({}), allowing password", reason);
+    return null;
   }
 
   /** Padding entries carry a count of 0 and are not breaches. */
