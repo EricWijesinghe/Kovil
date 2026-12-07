@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getProductIdsInShard } from "./api";
+import { getJson, getProductIdsInShard } from "./api";
 import { shardOf } from "./seo";
 
 const page = (ids: string[], nextCursor: string | null) => ({
@@ -33,5 +33,30 @@ describe("getProductIdsInShard", () => {
     vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", "https://api.example.test");
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(page(["a"], "same")));
     await expect(getProductIdsInShard(0, 1)).rejects.toThrow(/cursor loop/);
+  });
+});
+
+describe("unconfigured API", () => {
+  it("returns empty data without fetching, and warns once", async () => {
+    vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", "");
+    vi.stubEnv("SITE_ENV", "production");
+    vi.stubEnv("NEXT_PHASE", "phase-production-build");
+    const fetchMock = vi.fn();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.stubGlobal("fetch", fetchMock);
+
+    expect(await getJson("/v1/products/x")).toBeNull();
+    expect(await getProductIdsInShard(0, 1)).toEqual([]);
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
+  });
+
+  it("still fails closed for production runtime requests", async () => {
+    vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", "");
+    vi.stubEnv("SITE_ENV", "production");
+    vi.stubEnv("NEXT_PHASE", "");
+    await expect(getJson("/v1/products/x")).rejects.toThrow(/NEXT_PUBLIC_API_BASE_URL/);
   });
 });
