@@ -852,10 +852,11 @@ html[data-scrolled="true"] .k-header {
 /* Consent: compact bottom bar, clear of content and the iOS home indicator */
 
 /* Consent sits in normal flow between header and content: it pushes content down, never overlays it. */
+/* In flow under the header, never fixed over content: the banner takes its own space. */
 .k-consent {
-  position: relative;
+  position: static;
   max-inline-size: 76rem;
-  margin: 0.5rem auto 0;
+  margin: 1rem auto 0;
   margin-inline: clamp(1rem, 3vw, 2rem);
   padding: 0.875rem 1.125rem;
   z-index: 1;
@@ -974,7 +975,7 @@ html[dir="rtl"] .k-tile-arrow {
 .k-footer {
   max-width: none;
   display: block;
-  margin: 4rem 0 0;
+  margin: 0;
   padding: 2.5rem max(clamp(1rem, 3vw, 2rem), calc((100% - 76rem) / 2 + clamp(1rem, 3vw, 2rem))) 3rem;
   color: var(--k-color-text);
   background: var(--k-color-surface-calm-bg);
