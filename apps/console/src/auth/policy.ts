@@ -51,6 +51,7 @@ export const SCREEN_MIN_ROLE = {
   users: "ADMIN",
   audit: "ADMIN",
   settings: "ADMIN",
+  health: "ADMIN",
   recon: "ADMIN",
   flags: "DEVELOPER",
   deals: "ADMIN",

@@ -5,6 +5,8 @@ import com.github.benmanes.caffeine.cache.LoadingCache;
 import com.kovil.audit.AuditEvent;
 import com.kovil.audit.AuditWriter;
 import com.kovil.shared.security.Actor;
+import com.kovil.system.live.ConfigEpoch;
+import com.kovil.system.ops.FeatureCheckService;
 import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
@@ -23,11 +25,19 @@ public class FeatureFlagService {
 
   private final FeatureFlagRepository repository;
   private final AuditWriter audit;
+  private final FeatureCheckService featureChecks;
   private final LoadingCache<String, Optional<FeatureFlag>> cache;
+  private final ConfigEpoch epoch;
 
-  FeatureFlagService(FeatureFlagRepository repository, AuditWriter audit) {
+  FeatureFlagService(
+      FeatureFlagRepository repository,
+      AuditWriter audit,
+      FeatureCheckService featureChecks,
+      ConfigEpoch epoch) {
     this.repository = repository;
     this.audit = audit;
+    this.featureChecks = featureChecks;
+    this.epoch = epoch;
     this.cache = Caffeine.newBuilder().expireAfterWrite(TTL).build(repository::find);
   }
 
@@ -44,7 +54,12 @@ public class FeatureFlagService {
   @Transactional
   public FeatureFlag save(Actor actor, FeatureFlag requested) {
     Optional<FeatureFlag> before = repository.find(requested.key());
+    boolean enabling = requested.enabled() && before.map(f -> !f.enabled()).orElse(true);
+    if (enabling) {
+      featureChecks.requirePassed(requested.key());
+    }
     repository.upsert(requested, actor.userId());
+    epoch.bump(requested.key());
     cache.invalidate(requested.key());
     FeatureFlag saved = repository.find(requested.key()).orElseThrow();
     audit.append(

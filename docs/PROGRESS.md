@@ -491,3 +491,27 @@ Scope: review and fixes only. Nothing committed or pushed. P1-owned paths not to
 - Audit H4 (return refunds do not reverse seller payable), M2 (client IP behind ALB and Cloudflare), M3 (idempotency claim stuck IN_PROGRESS), N1 (approval after expiry or cancel). Each needs a design decision.
 - Frontend deletion flow (`DeleteAccountSection.tsx`) not run: no `node_modules`.
 - No oasdiff exception for the new 412 response.
+
+## Control Center (settings registry, console control center, live config, ops kill switches, capabilities)
+
+**Merged this wave**
+- Settings registry (`system/registry/`, `SettingsService`, `SettingsController`): typed specs with source (DB, ENV, DEFAULT), version history, rollback, group save with `dryRun`, and scheduled changes. Migration `V81__control_center_settings.sql` (`setting_history`, `setting_schedule`).
+- Console control center (`apps/console/src/settings/`, `dashboard/`, `health/`): schema-driven category screens, diff confirm, schedule and history UI. Copy in `packages/i18n/locales/`.
+- Live propagation (`system/live/`, `packages/config/live/`): `GET /v1/config/public` (ETag, 30 s) and `GET /v1/config/stream` (SSE, `Last-Event-ID` replay). Epoch lives in `system_settings` `live.epoch`.
+- Ops kill switches (`system/ops/`): maintenance, read-only, disabled features, semver floors. Migration `V82__feature_check.sql`. Maintenance bypass is limited to DEVELOPER, ADMIN and STAFF.
+- Capabilities (`rbac/Capability*`, `security/`): `GET /v1/me/capabilities`, step-up gate, lockout guard, CIDR allowlist.
+- OpenAPI: four pending fragments folded into `packages/api/openapi.yaml`, `schema.ts` regenerated. Pending i18n folded into all 21 locales.
+
+**Migrations**
+- `V81__control_center_settings.sql` and `V82__feature_check.sql`. Renumbered from V77 and V78 because `main` already used those numbers. Both are additive.
+
+**Test notes**
+- `gradlew spotlessApply compileJava compileTestJava test jacocoTestCoverageVerification`: compile and unit tests green. Docker ITs fail locally with "no valid Docker environment" (expected).
+- `ArchitectureTest.everyControllerMethodIsAuthorized`: fixed by moving SSE helpers out of `PublicConfigController` into `PublicConfigSupport`.
+- `check-i18n` ok. `icu.test.mjs` still needs `intl-messageformat` installed.
+
+**Not done / open**
+- Version floors are not checked against the current store release. A floor above the store build would block clients. Needs a `latest_store_version` source.
+- Critical-write 412 (CriticalGuard) vs spec 403 is still unresolved.
+- Frontend vitest and tsc not run locally (no `node_modules`).
+- `packages/config` gained a react peer dependency. Confirm the lockfile in CI.

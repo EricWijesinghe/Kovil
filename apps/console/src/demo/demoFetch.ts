@@ -1,5 +1,6 @@
 import type { Role } from "../auth/policy";
 import * as F from "./fixtures";
+import { DEMO_HEALTH, demoCapabilities, demoRegistry } from "./settingsFixtures";
 import { clearDemoRole, demoRole } from "./session";
 
 // Demo transport: answers console API calls from fixtures. Only compiled into VITE_DEMO builds (see transport.ts).
@@ -18,6 +19,14 @@ const fallback: Handler = () => ok({ items: [], nextCursor: null });
 const reviewDetail = (id: string): Result => ok(id === F.REVIEW_DETAIL.id ? F.REVIEW_DETAIL : { ...F.REVIEW_DETAIL, id });
 
 const adminRoutes: Array<[RegExp, Handler]> = [
+  [/^\/v1\/me\/capabilities$/, (role) => ok(demoCapabilities(role))],
+  [/^\/v1\/admin\/settings\/registry$/, () => ok(demoRegistry())],
+  [/^\/v1\/admin\/settings\/groups\/[^/]+$/, () => ok({ dryRun: false, changes: [] })],
+  [/^\/v1\/admin\/settings\/schedule$/, () => ok([])],
+  [/^\/v1\/admin\/settings\/[^/]+\/history$/, () => ok([])],
+  [/^\/v1\/admin\/settings\/[^/]+\/rollback$/, () => ok({ dryRun: false, changes: [] })],
+  [/^\/v1\/admin\/system\/health$/, () => ok(DEMO_HEALTH)],
+  [/^\/v1\/me\/dashboard\/layout$/, () => ok({ widgetIds: [] })],
   [/^\/v1\/admin\/me$/, (role) => ok(F.DEMO_ME[role as "STAFF" | "ADMIN" | "DEVELOPER"])],
   [/^\/v1\/me\/permissions$/, (role) => ok({ roles: [role], permissions: F.GRANTED_PERMISSIONS[role as "STAFF"] })],
   [/^\/v1\/admin\/kpis$/, () => ok(F.KPIS)],

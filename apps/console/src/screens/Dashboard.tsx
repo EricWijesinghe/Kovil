@@ -1,24 +1,47 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { api } from "../api/instance";
 import { errorMessage } from "../api/errors";
 import { Gate } from "../ui/Gate";
-import { Failed, Loading, Panel, PageTitle } from "../ui/primitives";
+import { Button, Failed, Loading, Panel, PageTitle } from "../ui/primitives";
 import { t } from "../i18n/useT";
+import { settingsApi } from "../settings/api/instance";
+import { dashboardLayoutApi } from "../dashboard/layoutApi";
+import { resolveLayout, type WidgetSpec } from "../dashboard/widgetRegistry";
 
 export function DashboardScreen() {
   return <Gate min="STAFF">{() => <Dashboard />}</Gate>;
 }
 
 function Dashboard() {
+  const qc = useQueryClient();
   const q = useQuery({ queryKey: ["kpis"], queryFn: () => api.kpis() });
-  if (q.isPending) return <Loading label={t("c.loading")} />;
+  const caps = useQuery({ queryKey: ["settings", "caps"], queryFn: () => settingsApi.capabilities() });
+  const layout = useQuery({ queryKey: ["dashboard", "layout"], queryFn: () => dashboardLayoutApi.get() });
+  const [editing, setEditing] = useState<WidgetSpec[] | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  if (q.isPending || caps.isPending || layout.isPending) return <Loading label={t("c.loading")} />;
   if (q.isError) return <Failed message={errorMessage(q.error)} retryLabel={t("c.retry")} onRetry={() => void q.refetch()} />;
+  const readable = new Set(Object.entries(caps.data ?? {}).filter(([, c]) => c.read).map(([key]) => key));
+  const widgets = resolveLayout(layout.data, readable);
+  const shown = editing ?? widgets;
   const tiles = [
     { label: t("o.pendingProducts"), value: q.data.pendingProducts },
     { label: t("o.liveProducts"), value: q.data.liveProducts, valueClass: "text-success" },
     { label: t("o.pendingSellers"), value: q.data.pendingSellers, valueClass: "text-trust-text" },
     { label: t("o.totalUsers"), value: q.data.activeUsers, valueClass: "text-success" },
   ];
+  const save = async () => {
+    setSaveError(null);
+    try {
+      await dashboardLayoutApi.save(shown.map((w) => w.id));
+      setEditing(null);
+      await qc.invalidateQueries({ queryKey: ["dashboard", "layout"] });
+    } catch (e) {
+      setSaveError(errorMessage(e));
+    }
+  };
   return (
     <>
       <PageTitle>{t("o.dashboard")}</PageTitle>
@@ -31,6 +54,88 @@ function Dashboard() {
           </Panel>
         ))}
       </div>
+      <div className="mb-3 mt-8 flex items-center justify-between gap-3">
+        <h2 className="text-sm font-medium text-dim">{t("dash.widgetsTitle")}</h2>
+        {editing ? (
+          <div className="flex gap-2">
+            <Button variant="ghost" onClick={() => setEditing(null)}>{t("dash.cancel")}</Button>
+            <Button onClick={() => void save()}>{t("dash.save")}</Button>
+          </div>
+        ) : (
+          <Button variant="ghost" onClick={() => setEditing(widgets)}>{t("dash.customize")}</Button>
+        )}
+      </div>
+      {saveError ? <p role="alert" className="mb-2 text-sm text-danger">{saveError}</p> : null}
+      <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        {shown.map((w, index) => (
+          <WidgetCard
+            key={w.id}
+            widget={w}
+            editing={editing !== null}
+            canUp={index > 0}
+            canDown={index < shown.length - 1}
+            onMove={(delta) => setEditing(move(shown, index, delta))}
+          />
+        ))}
+      </ul>
     </>
   );
+}
+
+function WidgetCard({
+  widget,
+  editing,
+  canUp,
+  canDown,
+  onMove,
+}: {
+  widget: WidgetSpec;
+  editing: boolean;
+  canUp: boolean;
+  canDown: boolean;
+  onMove: (delta: -1 | 1) => void;
+}) {
+  const navigate = useNavigate();
+  const open = () => {
+    switch (widget.id) {
+      case "orders.today":
+        return void navigate({ to: "/orders" });
+      case "payouts.due":
+        return void navigate({ to: "/payouts" });
+      case "fraud.queue":
+        return void navigate({ to: "/fraud" });
+      case "system.health":
+        return void navigate({ to: "/health" });
+      case "ai.budget":
+        return void navigate({ to: "/settings/$group", params: { group: "ai" } });
+      default:
+        return void navigate({ to: "/settings/$group", params: { group: "app" } });
+    }
+  };
+  return (
+    <li>
+      <Panel className="flex flex-col gap-3 p-4">
+        <span className="text-[15px] font-semibold text-ink">{t(widget.titleKey)}</span>
+        {editing ? (
+          <div className="flex gap-2">
+            <Button variant="ghost" disabled={!canUp} onClick={() => onMove(-1)} aria-label={`${t("dash.moveUp")} ${t(widget.titleKey)}`}>↑</Button>
+            <Button variant="ghost" disabled={!canDown} onClick={() => onMove(1)} aria-label={`${t("dash.moveDown")} ${t(widget.titleKey)}`}>↓</Button>
+          </div>
+        ) : (
+          <Button variant="ghost" onClick={open}>{t("dash.open")}</Button>
+        )}
+      </Panel>
+    </li>
+  );
+}
+
+function move(list: readonly WidgetSpec[], index: number, delta: -1 | 1): WidgetSpec[] {
+  const next = [...list];
+  const target = index + delta;
+  const current = next[index];
+  const other = next[target];
+  if (!current || !other) return next;
+  next[index] = other;
+  next[target] = current;
+  return next;
 }

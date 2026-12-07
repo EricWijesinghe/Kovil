@@ -33,6 +33,7 @@ const NAV = [
   { key: "media", to: "/media/moderation", label: "media.title" },
   { key: "userLookup", to: "/user-lookup", label: "lookup.title" },
   { key: "settings", to: "/settings", label: "o.settings" },
+  { key: "health", to: "/health", label: "health.title" },
 ] as const satisfies readonly { key: ScreenKey; to: string; label: string }[];
 
 /** Nav items the role may open; hidden items are also blocked by Gate. */
