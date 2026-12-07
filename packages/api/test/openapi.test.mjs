@@ -20,7 +20,7 @@ test("Problem schema requires RFC 9457 fields plus stable code", () => {
 });
 
 test("Idempotency-Key and cursor pagination components exist", () => {
-  assert.ok(spec.components.headers.IdempotencyKey);
+  assert.ok(spec.components.parameters.IdempotencyKey);
   assert.equal(spec.components.parameters.Limit.schema.$ref, "#/components/schemas/Limit");
   assert.equal(spec.components.schemas.Limit.maximum, 100);
 });

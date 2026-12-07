@@ -153,7 +153,7 @@ class PaymentReplayIT extends PostgresIntegrationTest {
     }
 
     @Override
-    public GatewayPayment cancel(String paymentKey, String reason, UUID key) {
+    public GatewayPayment cancel(String paymentKey, String reason, long amountKrw, UUID key) {
       throw new UnsupportedOperationException("not used");
     }
 

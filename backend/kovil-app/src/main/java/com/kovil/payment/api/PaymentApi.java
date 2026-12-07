@@ -10,4 +10,10 @@ public interface PaymentApi {
 
   /** Refunds a confirmed payment in full, or closes an unpaid intent. Retry-safe. */
   void cancelForOrder(UUID orderId, String reason);
+
+  /**
+   * Refunds part of a confirmed payment at the PG. refundKey (the return id) is the cancel
+   * Idempotency-Key, so a retried event never refunds twice.
+   */
+  void refundPartial(UUID orderId, long amountKrw, String reason, UUID refundKey);
 }

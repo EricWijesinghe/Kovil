@@ -1,4 +1,4 @@
-import { Button, Glass, GlassCard, Screen, Txt, color, formatKrw, radius, space } from "@kovil/ui";
+import { Button, Glass, Screen, Txt, color, formatKrw, radius, space } from "@kovil/ui";
 import { router } from "expo-router";
 import { useRef, useState } from "react";
 import { Platform, View } from "react-native";
@@ -7,14 +7,15 @@ import { useCart } from "../../src/cart/CartProvider";
 import { shippingFee } from "../../src/cart/math";
 import { useT } from "../../src/i18n";
 import { requestTossPayment } from "../../src/payment/toss";
+import { AddressPicker } from "../../src/components/AddressPicker";
 import { useSession } from "../../src/session/SessionProvider";
 
-/** Checkout: address pick is a placeholder until the address book screen lands (other workflow). */
+/** Checkout: pays for the server-priced cart shipped to the selected address-book entry. */
 export default function CheckoutScreen() {
   const { t } = useT();
   const { token } = useSession();
   const { lines, total } = useCart();
-  const [addressId] = useState<string | undefined>(undefined);
+  const [addressId, setAddressId] = useState<string | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // One key per checkout attempt: a double tap or retry reuses it, so the server returns the same order.
@@ -38,11 +39,8 @@ export default function CheckoutScreen() {
   return (
     <Screen>
       <Txt variant="title">{t("order.checkout")}</Txt>
-      <GlassCard>
-        <Txt variant="bodyLg">{t("order.address")}</Txt>
-        <Txt variant="caption" faint>{t("order.addressPlaceholder")}</Txt>
-        <Button label={t("order.selectAddress")} kind="glass" disabled />
-      </GlassCard>
+      <Txt variant="bodyLg">{t("order.address")}</Txt>
+      {token ? <AddressPicker token={token} selectedId={addressId} onSelect={(a) => setAddressId(a.id)} /> : null}
       <Glass radius={radius.lg} style={{ padding: space.md, gap: space.sm }} accessibilityRole="summary">
         <Row label={t("shop.subtotal")} value={formatKrw(total)} />
         <Row label={t("shop.shipping")} value={shipping === 0 ? t("shop.freeShipping") : formatKrw(shipping)} />

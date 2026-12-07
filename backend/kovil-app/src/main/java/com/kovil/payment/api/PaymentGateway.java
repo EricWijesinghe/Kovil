@@ -12,7 +12,7 @@ public interface PaymentGateway {
 
   Optional<GatewayPayment> fetchByOrderId(UUID orderId);
 
-  GatewayPayment cancel(String paymentKey, String reason, UUID idempotencyKey);
+  GatewayPayment cancel(String paymentKey, String reason, long amountKrw, UUID idempotencyKey);
 
   boolean verifyWebhookSignature(byte[] rawBody, String signatureHeader);
 }

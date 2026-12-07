@@ -89,6 +89,16 @@ class PaymentRepository {
         == 1;
   }
 
+  /** Expires up to limit CREATED intents past their deadline. Returns rows changed. */
+  int expireStaleIntents(int limit) {
+    return jdbc.sql(
+            "UPDATE payment_intent SET state = 'EXPIRED', updated_at = now()"
+                + " WHERE id IN (SELECT id FROM payment_intent WHERE state = 'CREATED'"
+                + " AND expires_at <= now() ORDER BY expires_at LIMIT :limit)")
+        .param("limit", limit)
+        .update();
+  }
+
   boolean markIntentExpired(UUID id) {
     return update(
             "UPDATE payment_intent SET state = 'EXPIRED', updated_at = now()"

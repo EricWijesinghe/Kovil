@@ -2,7 +2,7 @@ import type { ApiClient } from "./client";
 import { primaryRole, type Role } from "../auth/policy";
 import type {
   AdminMeDto, AdminUser, AdminUserDto, AuditEntry, CampaignDraft, CampaignItem, ChangeRequest, KpiSummary, LoginChallenge,
-  AdminOrderItem, Me, Page, ReviewDetail, ReviewItem, SellerItem, SettingItem,
+  AdminOrderItem, Me, Page, Payout, PayoutStatus, ReconciliationReport, ReviewDetail, ReviewItem, SellerItem, SettingItem,
 } from "./types";
 
 // shortcut: kpis, campaigns are not in the P1 contract (openapi.yaml v0.2.0); they stay on mock paths until P2+. Orders follow v0.3.0.
@@ -54,6 +54,13 @@ export const createAdminApi = (api: ApiClient) => ({
       to: toIso(filter.to),
       cursor,
     }),
+
+  payouts: (status: PayoutStatus) => api.get<Payout[]>("/v1/admin/payouts", { status }),
+  /** Idempotency key is the payout id (server-side); approve/reject are plain POSTs. */
+  approvePayout: (id: string) => api.send<Payout>("POST", `/v1/admin/payouts/${id}/approve`),
+  rejectPayout: (id: string) => api.send<Payout>("POST", `/v1/admin/payouts/${id}/reject`),
+  proposePayoutBatch: () => api.send<{ batchId: string; proposed: number }>("POST", "/v1/admin/payouts/batches"),
+  reconciliation: (date?: string) => api.get<ReconciliationReport>("/v1/admin/settlement/reconciliation", { date }),
 
   settings: () => api.get<SettingItem[]>("/v1/admin/settings"),
   saveSetting: (key: string, value: string) => api.send<SaveSettingResult>("PUT", `/v1/admin/settings/${key}`, { value }),

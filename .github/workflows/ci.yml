@@ -42,7 +42,8 @@ jobs:
             js:
               - 'apps/**'
               - 'packages/**'
-              - 'package.json'
+              - 'e2e/**'
+              - '**/package.json'
               - 'pnpm-lock.yaml'
               - 'pnpm-workspace.yaml'
               - 'turbo.json'

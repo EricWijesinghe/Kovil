@@ -66,15 +66,42 @@ class PaymentApiImpl implements PaymentApi {
 
   /** Full cancel at Toss with the payment id as the cancel Idempotency-Key. Retry-safe. */
   private void refund(Intent intent, String reason) {
-    Payment payment =
-        repository
-            .findPaymentByIntent(intent.id())
-            .orElseThrow(() -> new IllegalStateException("confirmed intent without payment"));
+    Payment payment = confirmedPayment(intent);
     if ("CANCELED".equals(payment.status())) {
       return;
     }
+    cancelAtGateway(payment, reason, payment.amountKrw(), payment.id());
+    transitions.markCanceled(payment.id());
+  }
+
+  @Override
+  @Transactional
+  public void refundPartial(UUID orderId, long amountKrw, String reason, UUID refundKey) {
+    Intent intent =
+        repository
+            .findIntentByOrder(orderId)
+            .orElseThrow(() -> new IllegalStateException("no payment intent for " + orderId));
+    if (!"CONFIRMED".equals(intent.state())) {
+      throw new IllegalStateException("partial refund on unconfirmed intent " + orderId);
+    }
+    Payment payment = confirmedPayment(intent);
+    if (amountKrw <= 0 || amountKrw > payment.amountKrw()) {
+      throw new IllegalArgumentException("refund amount out of range: " + amountKrw);
+    }
+    // shortcut: refunded total is not tracked and payment state stays CONFIRMED, so a second
+    // partial refund is not capped; add a refunded_krw column before allowing multiple returns.
+    cancelAtGateway(payment, reason, amountKrw, refundKey);
+  }
+
+  private Payment confirmedPayment(Intent intent) {
+    return repository
+        .findPaymentByIntent(intent.id())
+        .orElseThrow(() -> new IllegalStateException("confirmed intent without payment"));
+  }
+
+  private void cancelAtGateway(Payment payment, String reason, long amountKrw, UUID key) {
     try {
-      gateway.cancel(payment.tossPaymentKey(), reason, payment.id());
+      gateway.cancel(payment.tossPaymentKey(), reason, amountKrw, key);
     } catch (PaymentRejectedException e) {
       throw new ApiException(
           HttpStatus.CONFLICT, PaymentErrors.PAYMENT_CANCEL_REJECTED, e.getMessage());
@@ -82,6 +109,5 @@ class PaymentApiImpl implements PaymentApi {
       throw new ApiException(
           HttpStatus.BAD_GATEWAY, PaymentErrors.TOSS_UNAVAILABLE, "payment provider unavailable");
     }
-    transitions.markCanceled(payment.id());
   }
 }

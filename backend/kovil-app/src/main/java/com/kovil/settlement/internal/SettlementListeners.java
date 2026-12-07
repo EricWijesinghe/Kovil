@@ -7,8 +7,6 @@ import org.springframework.stereotype.Component;
 
 /**
  * Consumer side of P3 events. Synchronous, so the ledger write joins the publisher's transaction.
- * Wiring note for the integrator: order and refund publishers must emit the
- * settlement.api.SettlementInbound records (or a bridge that does).
  */
 @Component
 class SettlementListeners {

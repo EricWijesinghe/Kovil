@@ -14,6 +14,7 @@ import { CampaignsScreen, CampaignEditorScreen } from "./screens/Campaigns";
 import { UsersScreen } from "./screens/Users";
 import { AuditScreen } from "./screens/Audit";
 import { SettingsScreen } from "./screens/Settings";
+import { PayoutsScreen } from "./screens/Payouts";
 
 function Root() {
   const me = useSession();
@@ -34,6 +35,7 @@ const routeTree = rootRoute.addChildren([
   route("/orders", OrdersScreen),
   route("/campaigns", CampaignsScreen),
   route("/campaigns/$id", CampaignEditorScreen),
+  route("/payouts", PayoutsScreen),
   route("/users", UsersScreen),
   route("/audit", AuditScreen),
   route("/settings", SettingsScreen),

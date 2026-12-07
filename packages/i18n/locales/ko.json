@@ -419,6 +419,23 @@
       "saveFailed": "저장하지 못했습니다. 다시 시도해 주세요."
     }
   },
+  "address": {
+    "book": "배송지 목록",
+    "add": "새 배송지 추가",
+    "query": "도로명 주소 검색 (예: 테헤란로 1)",
+    "search": "검색",
+    "searchUnavailable": "주소 검색을 사용할 수 없습니다. 직접 입력해 주세요.",
+    "recipient": "받는 분",
+    "phone": "연락처",
+    "postalCode": "우편번호",
+    "road": "도로명 주소",
+    "detail": "상세 주소",
+    "save": "배송지 저장",
+    "required": "입력을 확인해 주세요",
+    "loadError": "배송지를 불러오지 못했습니다. 다시 시도해 주세요.",
+    "saveError": "배송지를 저장하지 못했습니다. 다시 시도해 주세요.",
+    "limit": "배송지는 최대 20개까지 저장할 수 있습니다."
+  },
   "order": {
     "checkout": "결제하기",
     "address": "배송지",
@@ -467,5 +484,16 @@
     "errorCarrier": "영소문자, 숫자, 밑줄 2~32자로 입력해 주세요.",
     "errorTracking": "영문, 숫자, 하이픈 4~40자로 입력해 주세요.",
     "sellerCount": "판매자 {count}곳"
+  },
+  "pay": {
+    "title": "정산 지급",
+    "empty": "이 상태의 지급이 없습니다",
+    "stepUpHint": "패스키 재인증 필요",
+    "reconciliation": "정산 대사",
+    "reportDate": "보고일 (비우면 오늘)",
+    "runReport": "보고서 실행",
+    "paymentsKrw": "결제 금액",
+    "pgClearingKrw": "PG 정산 반영액",
+    "unbalanced": "불균형 분개 (0이어야 함)"
   }
 }

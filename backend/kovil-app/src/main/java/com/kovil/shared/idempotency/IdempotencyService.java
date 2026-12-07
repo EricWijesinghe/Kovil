@@ -27,8 +27,16 @@ public class IdempotencyService {
     this.repository = repository;
   }
 
+  /**
+   * Runs {@code action} at most once per (principal, endpoint, key). The endpoint is hashed into
+   * the stored key, so one client key reused on another route is a new request.
+   */
   public IdempotencyOutcome run(
-      long principalId, String key, String requestBody, Supplier<StoredResponse> action) {
+      long principalId,
+      String endpoint,
+      String key,
+      String requestBody,
+      Supplier<StoredResponse> action) {
     if (key == null || key.isBlank() || key.length() > MAX_KEY_LENGTH) {
       throw new ApiException(
           HttpStatus.BAD_REQUEST,
@@ -36,12 +44,13 @@ public class IdempotencyService {
           "Idempotency-Key header required (1-255 characters)");
     }
     String hash = sha256Hex(requestBody);
-    if (repository.tryStart(principalId, key, hash)) {
-      return execute(principalId, key, action);
+    String scoped = scopedKey(endpoint, key);
+    if (repository.tryStart(principalId, scoped, hash)) {
+      return execute(principalId, scoped, action);
     }
     IdempotencyRepository.Row row =
         repository
-            .find(principalId, key)
+            .find(principalId, scoped)
             .orElseThrow(
                 () ->
                     new ApiException(
@@ -75,6 +84,11 @@ public class IdempotencyService {
     }
     return new IdempotencyOutcome(
         new StoredResponse(row.responseStatus(), row.responseBody()), true);
+  }
+
+  /** Fixed-width stored key (the column is capped at 255 characters). */
+  static String scopedKey(String endpoint, String key) {
+    return sha256Hex(endpoint + "\n" + key);
   }
 
   static String sha256Hex(String body) {

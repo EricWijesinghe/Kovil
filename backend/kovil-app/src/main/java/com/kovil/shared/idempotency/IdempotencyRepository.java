@@ -7,6 +7,8 @@ import org.springframework.stereotype.Repository;
 @Repository
 class IdempotencyRepository {
 
+  static final int RETENTION_DAYS = 15;
+
   private final JdbcClient jdbc;
 
   IdempotencyRepository(JdbcClient jdbc) {
@@ -28,15 +30,21 @@ class IdempotencyRepository {
     int inserted =
         jdbc.sql(
                 """
-                INSERT INTO idempotency_key (principal_id, key, request_hash, status)
-                VALUES (:p, :k, :h, 'IN_PROGRESS')
+                INSERT INTO idempotency_key (principal_id, key, request_hash, status, expires_at)
+                VALUES (:p, :k, :h, 'IN_PROGRESS', now() + make_interval(days => :days))
                 ON CONFLICT DO NOTHING
                 """)
             .param("p", principalId)
             .param("k", key)
             .param("h", requestHash)
+            .param("days", RETENTION_DAYS)
             .update();
     return inserted == 1;
+  }
+
+  /** Purges rows past their 15-day retention. Returns the number of rows removed. */
+  int deleteExpired() {
+    return jdbc.sql("DELETE FROM idempotency_key WHERE expires_at < now()").update();
   }
 
   Optional<Row> find(long principalId, String key) {

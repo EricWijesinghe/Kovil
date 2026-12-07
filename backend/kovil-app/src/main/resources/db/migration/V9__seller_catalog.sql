@@ -1,8 +1,8 @@
+-- flyway:executeInTransaction=false
 -- V9 seller + catalog (expand phase, ADR-003 / ADR-039). Baseline V1-V6 untouched.
 -- Expand/contract: new columns are nullable or defaulted so old rows stay valid. Plaintext
 -- seller_profiles.biz_reg_no and products.stock are dropped in a later contract release.
 -- Keys: BIGINT stays internal; every API-facing row gets public_id UUID (allocation doc §1, option a).
--- flyway:executeInTransaction=false  (CREATE INDEX CONCURRENTLY below must run outside a transaction)
 SET lock_timeout = '3s';
 
 CREATE EXTENSION IF NOT EXISTS pg_trgm;

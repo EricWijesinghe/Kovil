@@ -52,6 +52,8 @@ class SecurityConfig {
     "/v1/ads/serve",
     "/v1/content/*",
     "/v1/content/*/*",
+    "/v1/products/*/reviews",
+    "/v1/products/*/review-summary",
     "/v1/payments/fail"
   };
 

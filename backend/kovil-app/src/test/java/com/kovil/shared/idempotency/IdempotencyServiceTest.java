@@ -20,6 +20,8 @@ class IdempotencyServiceTest {
 
   private static final long PRINCIPAL = 7L;
   private static final String KEY = "k-1";
+  private static final String ENDPOINT = "POST /v1/orders";
+  private static final String SCOPED = IdempotencyService.scopedKey(ENDPOINT, KEY);
   private static final String BODY = "{\"amount\":1000}";
   private static final StoredResponse OK = new StoredResponse(200, "{\"ok\":true}");
 
@@ -36,23 +38,23 @@ class IdempotencyServiceTest {
   void freshKeyRunsActionAndStoresResponse() {
     when(repository.tryStart(anyLong(), anyString(), anyString())).thenReturn(true);
 
-    IdempotencyOutcome outcome = service.run(PRINCIPAL, KEY, BODY, () -> OK);
+    IdempotencyOutcome outcome = service.run(PRINCIPAL, ENDPOINT, KEY, BODY, () -> OK);
 
     assertThat(outcome.replayed()).isFalse();
     assertThat(outcome.response()).isEqualTo(OK);
-    verify(repository).complete(PRINCIPAL, KEY, OK);
+    verify(repository).complete(PRINCIPAL, SCOPED, OK);
   }
 
   @Test
   void sameKeyAndBodyReplaysStoredResponseWithoutRunningAction() {
     when(repository.tryStart(anyLong(), anyString(), anyString())).thenReturn(false);
-    when(repository.find(PRINCIPAL, KEY))
+    when(repository.find(PRINCIPAL, SCOPED))
         .thenReturn(
             Optional.of(
                 new IdempotencyRepository.Row(
                     IdempotencyService.sha256Hex(BODY), "DONE", 200, "{\"ok\":true}")));
 
-    IdempotencyOutcome outcome = service.run(PRINCIPAL, KEY, BODY, () -> OK);
+    IdempotencyOutcome outcome = service.run(PRINCIPAL, ENDPOINT, KEY, BODY, () -> OK);
 
     assertThat(outcome.replayed()).isTrue();
     assertThat(outcome.response()).isEqualTo(OK);
@@ -63,13 +65,13 @@ class IdempotencyServiceTest {
   @Test
   void sameKeyDifferentBodyIsRejected() {
     when(repository.tryStart(anyLong(), anyString(), anyString())).thenReturn(false);
-    when(repository.find(PRINCIPAL, KEY))
+    when(repository.find(PRINCIPAL, SCOPED))
         .thenReturn(
             Optional.of(
                 new IdempotencyRepository.Row(
                     IdempotencyService.sha256Hex("{\"amount\":2000}"), "DONE", 200, "{}")));
 
-    assertThatThrownBy(() -> service.run(PRINCIPAL, KEY, BODY, () -> OK))
+    assertThatThrownBy(() -> service.run(PRINCIPAL, ENDPOINT, KEY, BODY, () -> OK))
         .isInstanceOfSatisfying(
             ApiException.class,
             e -> {
@@ -81,13 +83,13 @@ class IdempotencyServiceTest {
   @Test
   void sameKeyWhileInProgressConflicts() {
     when(repository.tryStart(anyLong(), anyString(), anyString())).thenReturn(false);
-    when(repository.find(PRINCIPAL, KEY))
+    when(repository.find(PRINCIPAL, SCOPED))
         .thenReturn(
             Optional.of(
                 new IdempotencyRepository.Row(
                     IdempotencyService.sha256Hex(BODY), "IN_PROGRESS", null, null)));
 
-    assertThatThrownBy(() -> service.run(PRINCIPAL, KEY, BODY, () -> OK))
+    assertThatThrownBy(() -> service.run(PRINCIPAL, ENDPOINT, KEY, BODY, () -> OK))
         .isInstanceOfSatisfying(
             ApiException.class,
             e -> {
@@ -104,6 +106,7 @@ class IdempotencyServiceTest {
             () ->
                 service.run(
                     PRINCIPAL,
+                    ENDPOINT,
                     KEY,
                     BODY,
                     () -> {
@@ -111,16 +114,23 @@ class IdempotencyServiceTest {
                     }))
         .isInstanceOf(IllegalStateException.class);
 
-    verify(repository).release(PRINCIPAL, KEY);
+    verify(repository).release(PRINCIPAL, SCOPED);
     verify(repository, never())
         .complete(anyLong(), anyString(), org.mockito.ArgumentMatchers.any());
   }
 
   @Test
   void blankKeyIsRejectedBeforeAnyStorage() {
-    assertThatThrownBy(() -> service.run(PRINCIPAL, " ", BODY, () -> OK))
+    assertThatThrownBy(() -> service.run(PRINCIPAL, ENDPOINT, " ", BODY, () -> OK))
         .isInstanceOfSatisfying(
             ApiException.class, e -> assertThat(e.status()).isEqualTo(HttpStatus.BAD_REQUEST));
     verify(repository, never()).tryStart(anyLong(), anyString(), anyString());
+  }
+
+  @Test
+  void sameKeyOnAnotherEndpointIsAFreshRequest() {
+    assertThat(IdempotencyService.scopedKey("POST /v1/orders", KEY))
+        .isNotEqualTo(IdempotencyService.scopedKey("POST /v1/payments/confirm", KEY));
+    assertThat(IdempotencyService.scopedKey(ENDPOINT, KEY)).hasSize(64);
   }
 }

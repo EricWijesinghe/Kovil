@@ -419,6 +419,23 @@
       "saveFailed": "Could not save. Try again."
     }
   },
+  "address": {
+    "book": "Address book",
+    "add": "Add new address",
+    "query": "Search road address (e.g. Teheran-ro 1)",
+    "search": "Search",
+    "searchUnavailable": "Address search is unavailable. Enter the address manually.",
+    "recipient": "Recipient",
+    "phone": "Phone",
+    "postalCode": "Postal code",
+    "road": "Road address",
+    "detail": "Detail address",
+    "save": "Save address",
+    "required": "Check this field",
+    "loadError": "Could not load addresses. Try again.",
+    "saveError": "Could not save the address. Try again.",
+    "limit": "You can keep up to 20 addresses."
+  },
   "order": {
     "checkout": "Checkout",
     "address": "Delivery address",
@@ -467,5 +484,16 @@
     "errorCarrier": "Use 2–32 lowercase letters, digits or underscores.",
     "errorTracking": "Use 4–40 letters, digits or hyphens.",
     "sellerCount": "{count} seller(s)"
+  },
+  "pay": {
+    "title": "Payouts",
+    "empty": "No payouts in this status",
+    "stepUpHint": "Step-up passkey required",
+    "reconciliation": "Reconciliation",
+    "reportDate": "Report date (blank = today)",
+    "runReport": "Run report",
+    "paymentsKrw": "Payments",
+    "pgClearingKrw": "PG clearing posted",
+    "unbalanced": "Unbalanced journals (must be 0)"
   }
 }

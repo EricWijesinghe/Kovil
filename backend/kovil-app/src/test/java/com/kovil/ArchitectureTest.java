@@ -30,7 +30,12 @@ class ArchitectureTest {
           "audit",
           "system",
           "rbac",
-          "shared");
+          "shared",
+          "review",
+          "returns",
+          "shipping",
+          "cart",
+          "inventory");
   private static final JavaClasses CLASSES = new ClassFileImporter().importPackages("com.kovil");
 
   @Test

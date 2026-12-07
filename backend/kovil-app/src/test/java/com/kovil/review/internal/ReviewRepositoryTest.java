@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.kovil.review.api.ReviewDtos.FitFeedback;
 import com.kovil.review.api.ReviewDtos.ReviewRequest;
 import com.kovil.review.api.ReviewDtos.ReviewStatus;
-import com.kovil.review.api.ReviewPurchasePort.DeliveredPurchase;
 import com.kovil.testing.PostgresIntegrationTest;
 import java.util.List;
 import java.util.Optional;
@@ -17,14 +16,13 @@ import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
-/** Schema and SQL rules from V18/V19 and the read-only purchase adapter over V11 tables. */
+/** Schema and SQL rules from V18/V19 . */
 class ReviewRepositoryTest extends PostgresIntegrationTest {
 
   private static JdbcClient jdbc;
   private static ReviewRepository reviews;
   private static ReviewStatsRepository stats;
   private static ReviewEngagementRepository engagement;
-  private static JdbcReviewPurchaseAdapter purchases;
 
   @BeforeAll
   static void migrateAndWire() {
@@ -40,7 +38,6 @@ class ReviewRepositoryTest extends PostgresIntegrationTest {
     reviews = new ReviewRepository(jdbc);
     stats = new ReviewStatsRepository(jdbc);
     engagement = new ReviewEngagementRepository(jdbc);
-    purchases = new JdbcReviewPurchaseAdapter(jdbc);
   }
 
   @Test
@@ -86,26 +83,6 @@ class ReviewRepositoryTest extends PostgresIntegrationTest {
     assertThat(engagement.deleteVote(id, voter)).isFalse();
   }
 
-  @Test
-  void purchaseAdapterFindsOnlyDeliveredLinesOfTheBuyer() {
-    long buyer = newUser();
-    long seller = newUser();
-    String productPublic = UUID.randomUUID().toString();
-    long product = newProduct(UUID.fromString(productPublic), seller);
-    long variant = newVariant(product);
-    UUID order = UUID.randomUUID();
-    UUID sellerOrder = UUID.randomUUID();
-    createOrder(order, buyer, sellerOrder, seller, variant);
-
-    Optional<DeliveredPurchase> found =
-        purchases.findDeliveredPurchase(buyer, UUID.fromString(productPublic));
-
-    assertThat(found).isPresent();
-    assertThat(found.get().orderId()).isEqualTo(order);
-    assertThat(purchases.findDeliveredPurchase(newUser(), UUID.fromString(productPublic)))
-        .isEmpty();
-  }
-
   private Optional<Long> insert(long product, long user, UUID order, int rating) {
     ensureOrder(order, user);
     return reviews.insert(
@@ -127,27 +104,6 @@ class ReviewRepositoryTest extends PostgresIntegrationTest {
         .param("no", "KV-T-" + order)
         .param("buyer", buyer)
         .param("addr", UUID.randomUUID())
-        .update();
-  }
-
-  private void createOrder(UUID order, long buyer, UUID sellerOrder, long seller, long variant) {
-    ensureOrder(order, buyer);
-    jdbc.sql(
-            "INSERT INTO seller_orders (id, order_id, seller_id, status, subtotal_krw, payable_krw,"
-                + " delivered_at) VALUES (:id, :order, :seller, 'DELIVERED', 1000, 1000, now())")
-        .param("id", sellerOrder)
-        .param("order", order)
-        .param("seller", seller)
-        .update();
-    jdbc.sql(
-            "INSERT INTO order_lines (id, order_id, seller_order_id, sku_id, sku_public_id,"
-                + " product_title, size, color, qty, unit_price_krw, line_total_krw) VALUES (:id,"
-                + " :order, :sellerOrder, :sku, :skuPid, 'Tee', 'M', 'Black', 1, 1000, 1000)")
-        .param("id", UUID.randomUUID())
-        .param("order", order)
-        .param("sellerOrder", sellerOrder)
-        .param("sku", variant)
-        .param("skuPid", UUID.randomUUID())
         .update();
   }
 

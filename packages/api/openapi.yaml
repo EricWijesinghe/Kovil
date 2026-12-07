@@ -1779,6 +1779,1538 @@ paths:
                 $ref: "#/components/schemas/Consent"
         default:
           $ref: "#/components/responses/Problem"
+  /v1/address/search:
+    get:
+      operationId: searchAddress
+      summary: Search road addresses (juso.go.kr proxy)
+      tags:
+      - address
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: q
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 2
+          maxLength: 100
+      - name: lang
+        in: query
+        schema:
+          type: string
+          enum:
+          - KO
+          - EN
+          default: KO
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 1
+      - name: size
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 20
+          default: 10
+      responses:
+        '200':
+          description: Candidates (may be empty)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AddressCandidate'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          description: juso unavailable or circuit open; client falls back to manual entry (code ADDRESS_SEARCH_UNAVAILABLE)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/me/addresses:
+    get:
+      operationId: listMyAddresses
+      summary: List the caller's addresses (default first)
+      tags:
+      - address
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Addresses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Address'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createMyAddress
+      summary: Add an address (max 20 per account)
+      tags:
+      - address
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+  /v1/me/addresses/{id}:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    get:
+      operationId: getMyAddress
+      summary: Get one of the caller's addresses
+      tags:
+      - address
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Address
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+    put:
+      operationId: updateMyAddress
+      summary: Replace one of the caller's addresses
+      tags:
+      - address
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressRequest'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: deleteMyAddress
+      summary: Delete one of the caller's addresses
+      tags:
+      - address
+      security:
+      - bearerAuth: []
+      responses:
+        '204':
+          description: Deleted
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/ads/serve:
+    get:
+      operationId: adsServe
+      summary: Serve one eligible creative for a placement
+      tags:
+      - ads
+      parameters:
+      - name: placement
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/AdPlacement'
+      - name: locale
+        in: query
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-z]{2}(-[A-Za-z]{2,4})?$
+      - name: anonId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Served creative. Labelled "Sponsored" / "광고" by the client.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServeResponse'
+        '204':
+          description: No eligible creative
+        '400':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+      security: []
+  /v1/ads/events:
+    post:
+      operationId: adsEvent
+      summary: Record an impression or click. Duplicates are accepted and ignored.
+      tags:
+      - ads
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventRequest'
+      responses:
+        '202':
+          description: Accepted (recorded
+          duplicate: null
+          or ignored): null
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          description: Campaign budget cannot cover this charge (code BUDGET_EXHAUSTED)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+      security: []
+  /v1/admin/ads/campaigns:
+    post:
+      operationId: adminAdsCreateCampaign
+      tags:
+      - ads-admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdResponse'
+        '400':
+          $ref: '#/components/responses/Problem'
+  /v1/admin/ads/campaigns/{id}/status:
+    put:
+      operationId: adminAdsSetCampaignStatus
+      tags:
+      - ads-admin
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - status
+              properties:
+                status:
+                  type: string
+                  enum:
+                  - ACTIVE
+                  - PAUSED
+                  - ENDED
+      responses:
+        '204':
+          description: Updated
+        '409':
+          $ref: '#/components/responses/Problem'
+  /v1/admin/ads/campaigns/{id}/flights:
+    post:
+      operationId: adminAdsAddFlight
+      tags:
+      - ads-admin
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FlightRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdResponse'
+        '400':
+          $ref: '#/components/responses/Problem'
+  /v1/admin/ads/campaigns/{id}/creatives:
+    post:
+      operationId: adminAdsCreateCreative
+      tags:
+      - ads-admin
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreativeRequest'
+      responses:
+        '201':
+          description: Created in REVIEW state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdResponse'
+        '400':
+          $ref: '#/components/responses/Problem'
+  /v1/admin/ads/creatives/{id}/review:
+    post:
+      operationId: adminAdsReviewCreative
+      tags:
+      - ads-admin
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - approve
+              properties:
+                approve:
+                  type: boolean
+      responses:
+        '204':
+          description: Decided
+        '409':
+          $ref: '#/components/responses/Problem'
+  /v1/admin/ads/conversions:
+    post:
+      operationId: adminAdsConversion
+      summary: Partner conversion postback. Idempotent on conversionRef.
+      tags:
+      - ads-admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - serveId
+              - conversionRef
+              - amountKrw
+              properties:
+                serveId:
+                  type: string
+                  format: uuid
+                conversionRef:
+                  type: string
+                  minLength: 1
+                  maxLength: 128
+                amountKrw:
+                  type: integer
+                  format: int64
+                  minimum: 0
+      responses:
+        '202':
+          description: Accepted
+        '400':
+          $ref: '#/components/responses/Problem'
+  /v1/content/{kind}:
+    get:
+      operationId: contentList
+      summary: Live pages of a kind (blog, news, landing)
+      tags:
+      - content
+      parameters:
+      - name: kind
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - blog
+          - news
+          - landing
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 20
+      responses:
+        '200':
+          description: Pages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Page'
+      security: []
+  /v1/content/{kind}/{slug}:
+    get:
+      operationId: contentOne
+      tags:
+      - content
+      parameters:
+      - name: kind
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - blog
+          - news
+          - landing
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Live page
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Page'
+        '404':
+          $ref: '#/components/responses/Problem'
+      security: []
+  /v1/admin/content/pages:
+    get:
+      operationId: adminContentList
+      tags:
+      - content-admin
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - DRAFT
+          - PUBLISHED
+          - ARCHIVED
+          default: DRAFT
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+      responses:
+        '200':
+          description: Pages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Page'
+    post:
+      operationId: adminContentCreate
+      tags:
+      - content-admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PageRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdResponse'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+  /v1/admin/content/pages/{id}:
+    get:
+      operationId: adminContentGet
+      tags:
+      - content-admin
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Page
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Page'
+        '404':
+          $ref: '#/components/responses/Problem'
+    put:
+      operationId: adminContentUpdate
+      tags:
+      - content-admin
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PageRequest'
+      responses:
+        '204':
+          description: Updated
+        '400':
+          $ref: '#/components/responses/Problem'
+  /v1/admin/content/pages/{id}/status:
+    put:
+      operationId: adminContentStatus
+      summary: Publish, unpublish or archive (needs content:publish)
+      tags:
+      - content-admin
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - status
+              properties:
+                status:
+                  type: string
+                  enum:
+                  - DRAFT
+                  - PUBLISHED
+                  - ARCHIVED
+      responses:
+        '204':
+          description: Updated
+  /v1/orders/{orderId}/returns:
+    parameters:
+    - name: orderId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    get:
+      operationId: listMyOrderReturns
+      summary: Return and exchange requests of one of my orders
+      tags:
+      - returns
+      x-permission: return:read
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: List (empty for orders that are not mine)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReturnView'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: requestReturn
+      summary: Request a return (청약철회, within 7 days of delivery) or an exchange
+      tags:
+      - returns
+      x-permission: return:request
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReturnRequestCreate'
+      responses:
+        '201':
+          description: Request opened in status REQUESTED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReturnView'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          description: RETURN_WINDOW_CLOSED, RETURN_NOT_ELIGIBLE or RETURN_ALREADY_OPEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/returns/{id}:
+    get:
+      operationId: getMyReturn
+      summary: One of my return requests
+      tags:
+      - returns
+      x-permission: return:read
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Return request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReturnView'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/orders/{orderId}/shipments:
+    get:
+      operationId: listMyOrderShipments
+      summary: Waybills and tracking status of one of my orders
+      tags:
+      - shipping
+      x-permission: shipment:read
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Waybills
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ShipmentView'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/seller/returns:
+    get:
+      operationId: listSellerReturns
+      summary: Return requests on my seller orders (newest first, max 50)
+      tags:
+      - returns
+      x-permission: seller:return:read
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/ReturnStatus'
+      responses:
+        '200':
+          description: List
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReturnView'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+  /v1/seller/returns/{id}/approve:
+    post:
+      operationId: approveReturn
+      summary: Approve a REQUESTED return
+      tags:
+      - returns
+      x-permission: seller:return:write
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReturnView'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+  /v1/seller/returns/{id}/reject:
+    post:
+      operationId: rejectReturn
+      summary: Reject a REQUESTED return with a reason
+      tags:
+      - returns
+      x-permission: seller:return:write
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RejectRequest'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReturnView'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+  /v1/seller/returns/{id}/pickup:
+    post:
+      operationId: scheduleReturnPickup
+      summary: Record the return pickup waybill for an APPROVED return
+      tags:
+      - returns
+      x-permission: seller:return:write
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PickupRequest'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReturnView'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+  /v1/seller/returns/{id}/receive:
+    post:
+      operationId: receiveReturn
+      summary: Mark the returned goods as received at the seller
+      tags:
+      - returns
+      x-permission: seller:return:write
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReturnView'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+  /v1/seller/returns/{id}/inspection:
+    post:
+      operationId: inspectReturn
+      summary: Inspect received goods. Passed RETURN emits ReturnRefundRequested; passed EXCHANGE adds the replacement line
+      tags:
+      - returns
+      x-permission: seller:return:write
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InspectionRequest'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReturnView'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+  /v1/products/{productId}/reviews:
+    parameters:
+    - name: productId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    get:
+      operationId: listProductReviews
+      summary: Published reviews of a product, newest first (keyset cursor)
+      tags:
+      - reviews
+      security: []
+      parameters:
+      - name: cursor
+        in: query
+        schema:
+          type: string
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      responses:
+        '200':
+          description: Page of published reviews (hidden reviews never appear)
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ReviewView'
+                  nextCursor:
+                    type:
+                    - string
+                    - 'null'
+        '404':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createProductReview
+      summary: Review a product. Verified buyers of a delivered order only; one per product.
+      tags:
+      - reviews
+      x-permission: review:write
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewView'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+  /v1/products/{productId}/review-summary:
+    parameters:
+    - name: productId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    get:
+      operationId: getProductReviewSummary
+      summary: Average rating, count and fit distribution over published reviews
+      tags:
+      - reviews
+      security: []
+      responses:
+        '200':
+          description: Summary (averageRating null when there are no reviews)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewSummary'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/me/reviews:
+    get:
+      operationId: listMyReviews
+      summary: My reviews in every status, newest first
+      tags:
+      - reviews
+      x-permission: review:write
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: cursor
+        in: query
+        schema:
+          type: string
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      responses:
+        '200':
+          description: Page of my reviews
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ReviewView'
+                  nextCursor:
+                    type:
+                    - string
+                    - 'null'
+        '401':
+          $ref: '#/components/responses/Problem'
+  /v1/me/reviews/{reviewId}:
+    parameters:
+    - name: reviewId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    put:
+      operationId: updateMyReview
+      summary: Replace my review (full body). Other users' ids answer 404.
+      tags:
+      - reviews
+      x-permission: review:write
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewRequest'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewView'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: deleteMyReview
+      summary: Delete my review
+      tags:
+      - reviews
+      x-permission: review:write
+      security:
+      - bearerAuth: []
+      responses:
+        '204':
+          description: Deleted
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/reviews/{reviewId}/helpful:
+    parameters:
+    - name: reviewId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    put:
+      operationId: markReviewHelpful
+      summary: Helpful vote, one per user (idempotent). Own reviews are refused.
+      tags:
+      - reviews
+      x-permission: review:write
+      security:
+      - bearerAuth: []
+      responses:
+        '204':
+          description: Recorded
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: unmarkReviewHelpful
+      summary: Remove my helpful vote (idempotent)
+      tags:
+      - reviews
+      x-permission: review:write
+      security:
+      - bearerAuth: []
+      responses:
+        '204':
+          description: Removed or not present
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/reviews/{reviewId}/reports:
+    parameters:
+    - name: reviewId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    post:
+      operationId: reportReview
+      summary: Report a published review for abuse. One report per reporter.
+      tags:
+      - reviews
+      x-permission: review:write
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportRequest'
+      responses:
+        '204':
+          description: Reported
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+  /v1/seller/reviews/{reviewId}/reply:
+    parameters:
+    - name: reviewId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    put:
+      operationId: replySellerReview
+      summary: Seller reply to a published review of my own product (replaces the reply)
+      tags:
+      - reviews
+      x-permission: seller:review:reply
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - body
+              properties:
+                body:
+                  type: string
+                  minLength: 1
+                  maxLength: 1000
+      responses:
+        '200':
+          description: Reply saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewView'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/admin/review-reports:
+    get:
+      operationId: listOpenReviewReports
+      summary: Open abuse reports, oldest first, each with its review
+      tags:
+      - reviews
+      x-permission: review:moderate
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: cursor
+        in: query
+        schema:
+          type: string
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      responses:
+        '200':
+          description: Page of open reports
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ReportView'
+                  nextCursor:
+                    type:
+                    - string
+                    - 'null'
+        '403':
+          $ref: '#/components/responses/Problem'
+  /v1/admin/reviews/{reviewId}/moderation:
+    parameters:
+    - name: reviewId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    put:
+      operationId: moderateReview
+      summary: Hide or restore a review. Hiding needs a reason. Audited.
+      tags:
+      - reviews
+      x-permission: review:moderate
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - status
+              properties:
+                status:
+                  type: string
+                  enum:
+                  - PUBLISHED
+                  - HIDDEN
+                reason:
+                  type: string
+                  maxLength: 500
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewView'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/admin/review-reports/{reportId}/resolve:
+    parameters:
+    - name: reportId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    post:
+      operationId: resolveReviewReport
+      summary: UPHOLD hides the reported review; DISMISS keeps it. Audited.
+      tags:
+      - reviews
+      x-permission: review:moderate
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - action
+              properties:
+                action:
+                  type: string
+                  enum:
+                  - UPHOLD
+                  - DISMISS
+      responses:
+        '204':
+          description: Resolved
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+  /v1/seller/balance:
+    get:
+      operationId: getSellerBalance
+      summary: Caller's own balance (KRW)
+      tags:
+      - settlement
+      x-permission: seller:balance:read (SELLER, own rows only)
+      responses:
+        '200':
+          description: Balance
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SellerBalance'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+  /v1/seller/payout-account:
+    get:
+      operationId: getPayoutAccount
+      summary: Masked payout account (empty body when not set)
+      tags:
+      - settlement
+      x-permission: seller:payout:manage (SELLER, own row)
+      responses:
+        '200':
+          description: Masked account or empty
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayoutAccount'
+        '403':
+          $ref: '#/components/responses/Problem'
+    put:
+      operationId: setPayoutAccount
+      summary: Set or replace the payout account; restarts the 24 h hold
+      tags:
+      - settlement
+      x-permission: seller:payout:manage (SELLER, own row)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayoutAccountRequest'
+      responses:
+        '200':
+          description: Saved (masked)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayoutAccount'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+  /v1/seller/payouts:
+    get:
+      operationId: listMyPayouts
+      summary: Caller's own payouts, newest first (max 100)
+      tags:
+      - settlement
+      x-permission: seller:balance:read (SELLER, own rows only)
+      responses:
+        '200':
+          description: Payouts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Payout'
+        '403':
+          $ref: '#/components/responses/Problem'
+  /v1/admin/payouts:
+    get:
+      operationId: listPayoutsByStatus
+      summary: Payout queue by status (default PROPOSED, max 100)
+      tags:
+      - settlement
+      x-permission: payout:propose (STAFF, ADMIN)
+      parameters:
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - PROPOSED
+          - APPROVED
+          - SENT
+          - FAILED
+          - REJECTED
+          default: PROPOSED
+      responses:
+        '200':
+          description: Payouts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Payout'
+        '403':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: proposePayout
+      summary: STAFF proposes a payout; funds are held at proposal
+      tags:
+      - settlement
+      x-permission: payout:propose (STAFF, ADMIN)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayoutProposal'
+      responses:
+        '201':
+          description: Proposed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payout'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '409':
+          description: SELLER_NOT_APPROVED, PAYOUT_ACCOUNT_REQUIRED, PAYOUT_CAP_EXCEEDED or INSUFFICIENT_BALANCE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/admin/payouts/batches:
+    post:
+      operationId: proposePayoutBatch
+      summary: Weekly batch; one proposal per approved seller with an account (max 100)
+      tags:
+      - settlement
+      x-permission: payout:propose (STAFF, ADMIN)
+      responses:
+        '201':
+          description: Batch created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayoutBatch'
+        '403':
+          $ref: '#/components/responses/Problem'
+  /v1/admin/payouts/{id}/approve:
+    post:
+      operationId: approvePayout
+      summary: ADMIN approves; proposer cannot approve. Step-up required above 5M KRW (412 STEP_UP_REQUIRED)
+      tags:
+      - settlement
+      x-permission: payout:approve (ADMIN)
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Approved and dispatched
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payout'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          description: ILLEGAL_TRANSITION
+          COOLDOWN_ACTIVE (24 h hold) or PAYOUT_ACCOUNT_REQUIRED: null
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '412':
+          description: STEP_UP_REQUIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/admin/payouts/{id}/reject:
+    post:
+      operationId: rejectPayout
+      summary: ADMIN rejects a proposed payout; funds are released back to the seller payable
+      tags:
+      - settlement
+      x-permission: payout:approve (ADMIN)
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payout'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+  /v1/admin/settlement/reconciliation:
+    get:
+      operationId: getReconciliationReport
+      summary: Daily ledger integrity and payments-versus-ledger difference (Asia/Seoul day)
+      tags:
+      - settlement
+      x-permission: settlement:reconcile (ADMIN)
+      parameters:
+      - name: date
+        in: query
+        schema:
+          type: string
+          format: date
+      responses:
+        '200':
+          description: Report
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReconciliationReport'
+        '403':
+          $ref: '#/components/responses/Problem'
+
 components:
   securitySchemes:
     bearerAuth:
@@ -2635,8 +4167,8 @@ components:
                 $ref: "#/components/schemas/ChangeRequest"
     OrderStatus:
       type: string
-      description: Buyer order status (03 §9.4)
-      enum: [CREATED, PAID, PARTIAL, CANCELLED, FAILED]
+      description: Buyer order status, mirrors order.internal.OrderState
+      enum: [PENDING_PAYMENT, PAID, PREPARING, SHIPPED, DELIVERED, PURCHASE_CONFIRMED, CANCELLED, REFUNDED]
     SellerOrderStatus:
       type: string
       description: Seller split status. PREPARING and CANCELLED added in P3 (not in 03 §9.4; see docs/P3-allocation.md)
@@ -3069,6 +4601,780 @@ components:
           type: string
           enum: [WEB, APP]
           description: Defaults to WEB when omitted
+    AddressRequest:
+      type: object
+      required:
+      - recipient
+      - phone
+      - countryCode
+      - postalCode
+      - detail
+      properties:
+        recipient:
+          type: string
+          maxLength: 100
+        phone:
+          type: string
+          pattern: ^\+?[0-9]{8,15}$
+        countryCode:
+          type: string
+          pattern: ^[A-Z]{2}$
+          example: KR
+        postalCode:
+          type: string
+          maxLength: 12
+          description: 'KR: 5 digits'
+        roadAddressKo:
+          type: string
+          maxLength: 300
+          description: Required when countryCode is KR
+        roadAddressEn:
+          type: string
+          maxLength: 300
+          description: Required when countryCode is not KR
+        detail:
+          type: string
+          maxLength: 200
+        isDefault:
+          type: boolean
+          default: false
+    Address:
+      allOf:
+      - $ref: '#/components/schemas/AddressRequest'
+      - type: object
+        required:
+        - id
+        properties:
+          id:
+            type: string
+            format: uuid
+    AddressCandidate:
+      type: object
+      properties:
+        roadAddress:
+          type: string
+        jibunAddress:
+          type: string
+        zipCode:
+          type: string
+        admCode:
+          type: string
+    IdResponse:
+      type: object
+      required:
+      - id
+      properties:
+        id:
+          type: string
+          format: uuid
+    AdPlacement:
+      type: string
+      enum:
+      - HOME_BANNER
+      - CATEGORY_BANNER
+      - SEARCH_BANNER
+      - CAMPAIGN_LANDING
+      - SELLER_PROMOTION
+      - SPONSORED_PRODUCT
+      - SPONSORED_CATEGORY
+    CampaignRequest:
+      type: object
+      required:
+      - name
+      - ownerType
+      - ownerId
+      - pricingModel
+      - bidKrw
+      - budgetKrw
+      - startAt
+      - endAt
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        ownerType:
+          type: string
+          enum:
+          - STAFF
+          - SELLER
+          - PARTNER
+        ownerId:
+          type: string
+        partnerId:
+          type: string
+          description: Required for CPA
+        pricingModel:
+          type: string
+          enum:
+          - CPC
+          - FIXED
+          - CPA
+        bidKrw:
+          type: integer
+          format: int64
+          minimum: 1
+          description: CPC max bid
+          FIXED per impression: null
+          CPA per conversion: null
+        cpaCapKrw:
+          type: integer
+          format: int64
+          minimum: 1
+          description: Required for CPA
+        budgetKrw:
+          type: integer
+          format: int64
+          minimum: 1
+        pacing:
+          type: string
+          enum:
+          - EVEN
+          - ASAP
+          default: EVEN
+        startAt:
+          type: string
+          format: date-time
+        endAt:
+          type: string
+          format: date-time
+    FlightRequest:
+      type: object
+      required:
+      - placement
+      properties:
+        placement:
+          $ref: '#/components/schemas/AdPlacement'
+        locales:
+          type: array
+          items:
+            type: string
+          description: Empty means every locale
+        weight:
+          type: integer
+          minimum: 1
+          maximum: 1000
+          default: 1
+    CreativeRequest:
+      type: object
+      required:
+      - kind
+      properties:
+        kind:
+          type: string
+          enum:
+          - BLOCK
+          - HTML
+        variant:
+          type: string
+          pattern: ^[A-Za-z0-9_-]{1,16}$
+          default: A
+        locale:
+          type: string
+        headline:
+          type: string
+          maxLength: 60
+          description: BLOCK only
+        cta:
+          type: string
+          maxLength: 20
+          description: BLOCK only
+        imageUrl:
+          type: string
+          format: uri
+          description: BLOCK only. KOVIL asset host over https
+        ctaUrl:
+          type: string
+          format: uri
+          description: BLOCK only
+        html:
+          type: string
+          maxLength: 204800
+          description: HTML only. Allowlist
+          no script: null
+          no on* handlers: null
+          200 KB cap: null
+    ServeResponse:
+      type: object
+      required:
+      - serveId
+      - kind
+      - variant
+      - payload
+      properties:
+        serveId:
+          type: string
+          format: uuid
+          description: Click id (kcid) for later events
+        kind:
+          type: string
+          enum:
+          - BLOCK
+          - HTML
+        variant:
+          type: string
+        payload:
+          type: object
+          description: BLOCK has headline/cta/imageUrl/ctaUrl. HTML has html
+          render in a sandboxed iframe: null
+    EventRequest:
+      type: object
+      required:
+      - serveId
+      - kind
+      properties:
+        serveId:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - IMPRESSION
+          - CLICK
+    PageRequest:
+      type: object
+      required:
+      - kind
+      - slug
+      - title
+      - body
+      properties:
+        kind:
+          type: string
+          enum:
+          - blog
+          - news
+          - landing
+        slug:
+          type: string
+          maxLength: 96
+          pattern: ^[a-z0-9]+(-[a-z0-9]+)*$
+        title:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 200
+          description: Keyed by locale
+        body:
+          type: object
+          additionalProperties:
+            type: array
+            maxItems: 100
+            items:
+              type: object
+              description: 'Block: type heading|paragraph (text), image (src, alt), link (href, label)'
+        seoMeta:
+          type: object
+          properties:
+            title:
+              type: string
+              maxLength: 70
+            description:
+              type: string
+              maxLength: 160
+        publishAt:
+          type: string
+          format: date-time
+    Page:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        slug:
+          type: string
+        status:
+          type: string
+          enum:
+          - DRAFT
+          - PUBLISHED
+          - ARCHIVED
+        title:
+          type: object
+          additionalProperties:
+            type: string
+        body:
+          type: object
+        seoMeta:
+          type: object
+        publishAt:
+          type: string
+          format: date-time
+    ReturnKind:
+      type: string
+      enum:
+      - RETURN
+      - EXCHANGE
+    ReturnReason:
+      type: string
+      enum:
+      - SIZE_MISMATCH
+      - DEFECTIVE
+      - WRONG_ITEM
+      - NOT_AS_DESCRIBED
+      - CHANGED_MIND
+    ReturnStatus:
+      type: string
+      enum:
+      - REQUESTED
+      - REJECTED
+      - APPROVED
+      - PICKUP_SCHEDULED
+      - RECEIVED
+      - COMPLETED
+      - INSPECTION_FAILED
+    CarrierCode:
+      type: string
+      enum:
+      - CJ_LOGISTICS
+      - HANJIN
+      - LOTTE
+      - EPOST
+      - LOGEN
+    ShipmentStatus:
+      type: string
+      enum:
+      - REGISTERED
+      - IN_TRANSIT
+      - OUT_FOR_DELIVERY
+      - DELIVERED
+      - EXCEPTION
+    ReturnRequestCreate:
+      type: object
+      required:
+      - orderLineId
+      - kind
+      - reasonCode
+      - qty
+      additionalProperties: false
+      properties:
+        orderLineId:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/ReturnKind'
+        reasonCode:
+          $ref: '#/components/schemas/ReturnReason'
+        reasonNote:
+          type: string
+          maxLength: 500
+        qty:
+          type: integer
+          minimum: 1
+          maximum: 99
+        exchangeSkuId:
+          type: string
+          format: uuid
+          description: Variant public id; EXCHANGE only
+          same product: null
+        photoKeys:
+          type: array
+          maxItems: 5
+          description: S3 object keys returned by the upload flow (prefix returns/)
+          items:
+            type: string
+            maxLength: 300
+    ReturnView:
+      type: object
+      required:
+      - id
+      - orderId
+      - sellerOrderId
+      - orderLineId
+      - kind
+      - reasonCode
+      - qty
+      - status
+      - requestedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        orderId:
+          type: string
+          format: uuid
+        sellerOrderId:
+          type: string
+          format: uuid
+        orderLineId:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/ReturnKind'
+        reasonCode:
+          $ref: '#/components/schemas/ReturnReason'
+        qty:
+          type: integer
+        status:
+          $ref: '#/components/schemas/ReturnStatus'
+        refundAmountKrw:
+          type:
+          - integer
+          - 'null'
+          description: Set when COMPLETED RETURN; line price x qty
+        replacementLineId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        pickupCarrier:
+          oneOf:
+          - $ref: '#/components/schemas/CarrierCode'
+          - type: 'null'
+        pickupTrackingNo:
+          type:
+          - string
+          - 'null'
+        requestedAt:
+          type: string
+          format: date-time
+    PickupRequest:
+      type: object
+      required:
+      - carrier
+      - trackingNo
+      properties:
+        carrier:
+          $ref: '#/components/schemas/CarrierCode'
+        trackingNo:
+          type: string
+          pattern: ^[A-Za-z0-9-]{4,40}$
+    InspectionRequest:
+      type: object
+      required:
+      - passed
+      properties:
+        passed:
+          type: boolean
+        note:
+          type: string
+          maxLength: 500
+    ShipmentView:
+      type: object
+      required:
+      - id
+      - carrier
+      - trackingNo
+      - status
+      properties:
+        id:
+          type: string
+          format: uuid
+        carrier:
+          $ref: '#/components/schemas/CarrierCode'
+        trackingNo:
+          type: string
+        status:
+          $ref: '#/components/schemas/ShipmentStatus'
+        deliveredAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+    ReviewRequest:
+      type: object
+      required:
+      - rating
+      properties:
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        fit:
+          type: string
+          enum:
+          - SMALL
+          - TRUE_TO_SIZE
+          - LARGE
+        heightCm:
+          type: integer
+          minimum: 100
+          maximum: 250
+          description: Needs bodyOptIn
+        weightKg:
+          type: integer
+          minimum: 25
+          maximum: 300
+          description: Needs bodyOptIn
+        bodyOptIn:
+          type: boolean
+          default: false
+        title:
+          type: string
+          maxLength: 100
+        body:
+          type: string
+          maxLength: 2000
+        mediaKeys:
+          type: array
+          maxItems: 5
+          items:
+            type: string
+            maxLength: 300
+    ReviewView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        productId:
+          type: string
+          format: uuid
+        rating:
+          type: integer
+        fit:
+          type:
+          - string
+          - 'null'
+          enum:
+          - SMALL
+          - TRUE_TO_SIZE
+          - LARGE
+          - null
+        heightCm:
+          type:
+          - integer
+          - 'null'
+        weightKg:
+          type:
+          - integer
+          - 'null'
+        title:
+          type:
+          - string
+          - 'null'
+        body:
+          type: string
+        mediaKeys:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum:
+          - PUBLISHED
+          - HIDDEN
+        helpfulCount:
+          type: integer
+        sellerReply:
+          type:
+          - string
+          - 'null'
+        sellerReplyAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    ReviewSummary:
+      type: object
+      properties:
+        averageRating:
+          type:
+          - number
+          - 'null'
+          description: One decimal place
+        count:
+          type: integer
+        fit:
+          type: object
+          properties:
+            small:
+              type: integer
+            trueToSize:
+              type: integer
+            large:
+              type: integer
+    ReportRequest:
+      type: object
+      required:
+      - reason
+      properties:
+        reason:
+          type: string
+          enum:
+          - SPAM
+          - ABUSE
+          - FAKE
+          - PERSONAL_INFO
+          - OTHER
+        detail:
+          type: string
+          maxLength: 500
+    ReportView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        review:
+          $ref: '#/components/schemas/ReviewView'
+        reason:
+          type: string
+          enum:
+          - SPAM
+          - ABUSE
+          - FAKE
+          - PERSONAL_INFO
+          - OTHER
+        detail:
+          type:
+          - string
+          - 'null'
+        status:
+          type: string
+          enum:
+          - OPEN
+          - UPHELD
+          - DISMISSED
+        createdAt:
+          type: string
+          format: date-time
+    SellerBalance:
+      type: object
+      required:
+      - availableKrw
+      - reservedKrw
+      - pendingKrw
+      - paidOutKrw
+      properties:
+        availableKrw:
+          type: integer
+          format: int64
+        reservedKrw:
+          type: integer
+          format: int64
+        pendingKrw:
+          type: integer
+          format: int64
+        paidOutKrw:
+          type: integer
+          format: int64
+    PayoutAccountRequest:
+      type: object
+      required:
+      - bankCode
+      - accountNo
+      properties:
+        bankCode:
+          type: string
+          pattern: ^[0-9]{3}$
+        accountNo:
+          type: string
+          pattern: ^[0-9]{6,20}$
+          writeOnly: true
+    PayoutAccount:
+      type: object
+      properties:
+        bankCode:
+          type: string
+        maskedAccount:
+          type: string
+          example: '****1234'
+        setAt:
+          type: string
+          format: date-time
+        holdEndsAt:
+          type: string
+          format: date-time
+    PayoutProposal:
+      type: object
+      required:
+      - sellerId
+      - amountKrw
+      properties:
+        sellerId:
+          type: string
+          format: uuid
+          description: seller public id
+        amountKrw:
+          type: integer
+          format: int64
+          minimum: 1
+    Payout:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        sellerId:
+          type: string
+          format: uuid
+        amountKrw:
+          type: integer
+          format: int64
+        status:
+          type: string
+          enum:
+          - PROPOSED
+          - APPROVED
+          - SENT
+          - FAILED
+          - REJECTED
+        proposedBy:
+          type: integer
+          format: int64
+        approvedBy:
+          type: integer
+          format: int64
+          nullable: true
+        proposedAt:
+          type: string
+          format: date-time
+        decidedAt:
+          type: string
+          format: date-time
+          nullable: true
+    PayoutBatch:
+      type: object
+      properties:
+        batchId:
+          type: string
+          format: uuid
+        proposed:
+          type: integer
+          minimum: 0
+          maximum: 100
+    ReconciliationReport:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        journals:
+          type: array
+          items:
+            type: object
+            properties:
+              eventType:
+                type: string
+              journals:
+                type: integer
+                format: int64
+              pgClearingKrw:
+                type: integer
+                format: int64
+        unbalancedJournals:
+          type: integer
+          format: int64
+          description: must be 0
+        paymentsKrw:
+          type: integer
+          format: int64
+        pgClearingPostedKrw:
+          type: integer
+          format: int64
+        differenceKrw:
+          type: integer
+          format: int64
+
   parameters:
     Cursor:
       name: cursor
@@ -3121,6 +5427,7 @@ components:
         type: string
         minLength: 1
         maxLength: 255
+
   responses:
     Problem:
       description: Error (application/problem+json)

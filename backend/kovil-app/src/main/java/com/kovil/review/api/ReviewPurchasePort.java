@@ -3,11 +3,7 @@ package com.kovil.review.api;
 import java.util.Optional;
 import java.util.UUID;
 
-/**
- * Verified-purchase check. The order module is meant to implement this (read side of its own
- * tables). Until it does, {@code review.internal.JdbcReviewPurchaseAdapter} answers with read-only
- * SQL.
- */
+/** Verified-purchase check. Implemented by the order module over its own tables. */
 public interface ReviewPurchasePort {
 
   /**

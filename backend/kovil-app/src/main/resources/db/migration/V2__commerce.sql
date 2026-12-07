@@ -1,4 +1,4 @@
--- Commerce: address book, orders (server-priced snapshots), per-seller fulfilment, Toss payments, ledger.
+-- Commerce: address book, orders (server-priced snapshots), per-seller fulfilment, Toss payments.
 
 CREATE TABLE addresses (
     id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -66,34 +66,6 @@ CREATE TABLE payments (
     receipt_url  TEXT,
     updated_at   TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-
--- Double-entry ledger (ADR-003). Deliberately NOT partitioned: foreign keys and the balance trigger need one table.
--- Each journal_id must net to zero; the check runs at COMMIT so all legs of a journal can be inserted first.
-CREATE TABLE ledger_entry (
-    id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    journal_id  UUID        NOT NULL,
-    account     TEXT        NOT NULL,
-    direction   TEXT        NOT NULL CHECK (direction IN ('DEBIT','CREDIT')),
-    amount_krw  BIGINT      NOT NULL CHECK (amount_krw > 0),
-    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE INDEX ledger_entry_journal ON ledger_entry (journal_id);
-
-CREATE FUNCTION ledger_entry_balanced() RETURNS trigger LANGUAGE plpgsql AS $$
-BEGIN
-    IF (SELECT COALESCE(SUM(CASE WHEN direction = 'DEBIT' THEN amount_krw ELSE -amount_krw END), 0)
-        FROM ledger_entry WHERE journal_id = NEW.journal_id) <> 0 THEN
-        RAISE EXCEPTION 'ledger journal % does not balance', NEW.journal_id;
-    END IF;
-    RETURN NULL;
-END $$;
-CREATE CONSTRAINT TRIGGER ledger_entry_must_balance AFTER INSERT ON ledger_entry
-    DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION ledger_entry_balanced();
-
-CREATE FUNCTION ledger_entry_immutable() RETURNS trigger LANGUAGE plpgsql AS $$
-BEGIN RAISE EXCEPTION 'ledger_entry is append-only'; END $$;
-CREATE TRIGGER ledger_entry_no_update BEFORE UPDATE OR DELETE ON ledger_entry
-    FOR EACH ROW EXECUTE FUNCTION ledger_entry_immutable();
 
 INSERT INTO system_settings (key, value, critical) VALUES
     ('shipping.feeKrw',          '3000',  FALSE),

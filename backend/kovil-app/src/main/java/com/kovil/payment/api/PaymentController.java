@@ -63,6 +63,7 @@ public class PaymentController {
     IdempotencyOutcome outcome =
         idempotency.run(
             actor.userId(),
+            "POST /v1/payments/confirm",
             key,
             json.writeValueAsString(body),
             () -> confirmService.confirmAsStored(actor.userId(), body));

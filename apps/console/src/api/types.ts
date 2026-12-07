@@ -150,3 +150,24 @@ export interface LoginChallenge {
   passkey: PasskeyRequestJson | null;
   totpAllowed: boolean;
 }
+
+export type PayoutStatus = "PROPOSED" | "APPROVED" | "SENT" | "FAILED" | "REJECTED";
+
+export interface Payout {
+  id: string;
+  sellerId: string;
+  amountKrw: number;
+  status: PayoutStatus;
+  proposedBy: number;
+  approvedBy: number | null;
+  proposedAt: string;
+  decidedAt: string | null;
+}
+
+export interface ReconciliationReport {
+  date: string;
+  journals: { eventType: string; journals: number; pgClearingKrw: number }[];
+  unbalancedJournals: number;
+  paymentsKrw: number;
+  pgClearingPostedKrw: number;
+}

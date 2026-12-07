@@ -12,6 +12,7 @@ const NAV = [
   { key: "sellers", to: "/sellers", label: "o.sellers" },
   { key: "orders", to: "/orders", label: "o.orders" },
   { key: "campaigns", to: "/campaigns", label: "o.marketing" },
+  { key: "payouts", to: "/payouts", label: "pay.title" },
   { key: "users", to: "/users", label: "o.users" },
   { key: "audit", to: "/audit", label: "o.audit" },
   { key: "settings", to: "/settings", label: "o.settings" },

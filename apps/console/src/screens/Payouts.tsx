@@ -1,0 +1,107 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { api } from "../api/instance";
+import { errorMessage } from "../api/errors";
+import { formatKrw } from "../i18n/format";
+import { t } from "../i18n/useT";
+import { Gate } from "../ui/Gate";
+import { Badge, Button, Failed, Field, Loading, Muted, PageTitle, Panel } from "../ui/primitives";
+import { useSession } from "../auth/useSession";
+import { canDecidePayout, needsStepUp, PAYOUT_STATUSES, reportDateParam } from "../payouts/payoutRules";
+import type { Payout, PayoutStatus } from "../api/types";
+
+export function PayoutsScreen() {
+  return (
+    <Gate min="STAFF">{() => <PayoutsView />}</Gate>
+  );
+}
+
+function PayoutsView() {
+  const me = useSession();
+  const qc = useQueryClient();
+  const [status, setStatus] = useState<PayoutStatus>("PROPOSED");
+  const [busyId, setBusyId] = useState<string>();
+  const [error, setError] = useState<string>();
+  const q = useQuery({ queryKey: ["payouts", status], queryFn: () => api.payouts(status) });
+
+  const decide = async (p: Payout, action: "approve" | "reject") => {
+    setBusyId(p.id);
+    setError(undefined);
+    try {
+      if (action === "approve") await api.approvePayout(p.id);
+      else await api.rejectPayout(p.id);
+      await qc.invalidateQueries({ queryKey: ["payouts"] });
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setBusyId(undefined);
+    }
+  };
+
+  return (
+    <>
+      <PageTitle>{t("pay.title")}</PageTitle>
+      <div role="tablist" className="mb-4 flex flex-wrap gap-2">
+        {PAYOUT_STATUSES.map((s) => (
+          <Button key={s} variant={s === status ? "primary" : "ghost"} aria-pressed={s === status} onClick={() => setStatus(s)}>
+            {t(`st.${s}`)}
+          </Button>
+        ))}
+      </div>
+      {error ? <p role="alert" className="mb-3 text-sm text-danger">{error}</p> : null}
+      {q.isPending ? <Loading label={t("c.loading")} /> : null}
+      {q.isError ? <Failed message={errorMessage(q.error)} retryLabel={t("c.retry")} onRetry={() => void q.refetch()} /> : null}
+      {q.data?.length === 0 ? <Muted>{t("pay.empty")}</Muted> : null}
+      <ul className="flex flex-col gap-3">
+        {(q.data ?? []).map((p) => (
+          <li key={p.id}>
+            <Panel className="flex flex-wrap items-center justify-between gap-2">
+              <span>
+                <span className="tabular-nums text-saffron">{formatKrw(p.amountKrw)}</span>{" "}
+                <span className="text-sm text-white/[0.74]">{p.sellerId}</span>
+                {needsStepUp(p.amountKrw) ? <span className="ms-2 text-sm">{t("pay.stepUpHint")}</span> : null}
+              </span>
+              <span className="flex items-center gap-2">
+                <Badge label={t(`st.${p.status}`)} />
+                {me && canDecidePayout(p, me.role) ? (
+                  <>
+                    <Button disabled={busyId === p.id} onClick={() => void decide(p, "approve")}>{t("o.approve")}</Button>
+                    <Button variant="danger" disabled={busyId === p.id} onClick={() => void decide(p, "reject")}>{t("o.reject")}</Button>
+                  </>
+                ) : null}
+              </span>
+            </Panel>
+          </li>
+        ))}
+      </ul>
+      <ReconciliationPanel />
+    </>
+  );
+}
+
+function ReconciliationPanel() {
+  const [date, setDate] = useState("");
+  const [run, setRun] = useState(false);
+  const q = useQuery({
+    queryKey: ["reconciliation", date],
+    queryFn: () => api.reconciliation(reportDateParam(date)),
+    enabled: run,
+  });
+  return (
+    <Panel className="mt-6 flex flex-col gap-3">
+      <h2 className="text-lg font-medium">{t("pay.reconciliation")}</h2>
+      <Field label={t("pay.reportDate")} type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+      <Button onClick={() => setRun(true)}>{t("pay.runReport")}</Button>
+      {q.isError ? <p role="alert" className="text-sm text-danger">{errorMessage(q.error)}</p> : null}
+      {q.data ? (
+        <div className="text-sm tabular-nums">
+          <p>{t("pay.paymentsKrw")}: {formatKrw(q.data.paymentsKrw)}</p>
+          <p>{t("pay.pgClearingKrw")}: {formatKrw(q.data.pgClearingPostedKrw)}</p>
+          <p className={q.data.unbalancedJournals === 0 ? "text-success" : "text-danger"}>
+            {t("pay.unbalanced")}: {q.data.unbalancedJournals}
+          </p>
+        </div>
+      ) : null}
+    </Panel>
+  );
+}

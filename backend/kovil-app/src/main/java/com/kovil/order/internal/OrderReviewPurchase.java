@@ -1,4 +1,4 @@
-package com.kovil.review.internal;
+package com.kovil.order.internal;
 
 import com.kovil.review.api.ReviewPurchasePort;
 import java.util.Optional;
@@ -6,12 +6,9 @@ import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
-/**
- * Stand-in for the order-owned ReviewPurchasePort. Read-only SQL over order tables (V11). Delete
- * this adapter when the order module provides its own bean, or the context has two candidates.
- */
+/** Order-owned verified-purchase lookup. Read-only SQL over the order tables. */
 @Component
-class JdbcReviewPurchaseAdapter implements ReviewPurchasePort {
+class OrderReviewPurchase implements ReviewPurchasePort {
 
   private static final String DELIVERED_LINE =
       """
@@ -31,7 +28,7 @@ class JdbcReviewPurchaseAdapter implements ReviewPurchasePort {
 
   private final JdbcClient jdbc;
 
-  JdbcReviewPurchaseAdapter(JdbcClient jdbc) {
+  OrderReviewPurchase(JdbcClient jdbc) {
     this.jdbc = jdbc;
   }
 

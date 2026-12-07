@@ -93,9 +93,11 @@ class TossPaymentGateway implements PaymentGateway {
   }
 
   @Override
-  public GatewayPayment cancel(String paymentKey, String reason, UUID idempotencyKey) {
+  public GatewayPayment cancel(
+      String paymentKey, String reason, long amountKrw, UUID idempotencyKey) {
     ObjectNode body = json.createObjectNode();
     body.put("cancelReason", reason);
+    body.put("cancelAmount", amountKrw);
     return send(
         client
             .post()

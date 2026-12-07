@@ -60,6 +60,7 @@ public class OrderController {
     IdempotencyOutcome outcome =
         idempotency.run(
             buyer,
+            "POST /v1/orders",
             key,
             body,
             () ->
@@ -96,6 +97,7 @@ public class OrderController {
     IdempotencyOutcome outcome =
         idempotency.run(
             buyer,
+            "POST /v1/orders/{id}/cancel",
             key,
             body,
             () -> IdempotentReplies.stored(json, HttpStatus.OK, orders.cancel(buyer, id, reason)));

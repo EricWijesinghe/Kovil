@@ -27,6 +27,14 @@ class PublicRoutesTest {
   }
 
   @Test
+  void productReviewReadsArePublic() {
+    String[] get = SecurityConfig.PUBLIC_GET_ROUTES;
+    String product = "/v1/products/0191d2c4-7b1e-7000-8000-000000000001";
+    assertThat(matches(get, product + "/reviews")).isTrue();
+    assertThat(matches(get, product + "/review-summary")).isTrue();
+  }
+
+  @Test
   void privateAreasAreNeverAnonymous() {
     for (String path :
         new String[] {

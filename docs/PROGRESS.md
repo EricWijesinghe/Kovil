@@ -155,3 +155,28 @@ Scope: review and fixes only. Nothing committed or pushed. P1-owned paths not to
 - F08-01 Double-entry ledger and journal rules
 - F08-02 fee_policy versioned rows
 - F08-03 Payout create and approve with step-up above 5M KRW
+
+## Wave 3 (wiring, ci-fix, customer/console slices, security pass)
+
+**Verified this pass**
+- `backend: ./gradlew --offline spotlessApply compileJava compileTestJava test -x jacocoTestCoverageVerification`: compiles, 367 tests, 11 failed. All 11 are Docker-only `initializationError` or Flyway/Testcontainers (AddressRepositoryTest, AdsFlowIT, AuditChainIntegrationTest, JdbcAuthStoresTest, CatalogSearchIT, StockLedgerIT, ConsentRegistryIntegrationTest, PaymentReplayIT, ReviewRepositoryTest, LedgerConstraintsIntegrationTest, FlywayMigrationTest). Not run locally: CI is the gate.
+- JS: every bare import in `apps/customer`, `apps/web`, `apps/console` is declared in its package.json. `packages/ui` imports `react` and `react-native` without declaring them (Expo peers); fix needs a lockfile update, so not changed.
+- i18n: `packages/i18n` check passes; every `t("...")` key used in the three apps exists in `en.json`.
+- Web: JSON-LD escapes `<`; `CampaignFrame` and console `PreviewFrame` sandbox omit allow-scripts and allow-same-origin.
+
+**Security review**
+- Partial refund: `PaymentApiImpl.refundPartial` caps each call at the captured amount. Idempotency key is the return id, so a replayed return does not refund twice. Cumulative refunds across returns are not tracked locally; Toss rejects over-cancel (409). Open: add `refunded_krw`.
+- Payout redispatch: dispatch key is the payout id, so re-dispatch cannot double-pay at the gateway. Open: a crash after `SENT` leaves the row `APPROVED`.
+- OTP send: per-destination limit (3 per 10 min) and Turnstile. No per-IP cap. Open.
+- Console step-up: server returns 412 `STEP_UP_REQUIRED`; the UI shows a message only, no passkey re-auth. Open.
+
+**DONE**
+- F06-01 payment_intent and confirm with amount check
+
+**Open**
+- F06-03 partial (refunded-total tracking missing).
+- F08-04 Toss payout adapter still a stub.
+- F10-03 partial (approve/reject shipped, step-up flow missing).
+- F11-02/F11-03 partial (OrderPlaced notify only; OTP sender not routed through notify).
+- F12-03 partial (public review routes shipped, events and photo presign not built).
+- `docs/ci-js-errors.md` absent; JS CI failed at install.

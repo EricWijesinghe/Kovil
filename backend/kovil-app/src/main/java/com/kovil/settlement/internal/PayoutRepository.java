@@ -118,6 +118,20 @@ class PayoutRepository {
         .list();
   }
 
+  /**
+   * APPROVED rows decided before the cutoff: never submitted, or submitted with an ambiguous error.
+   */
+  List<PayoutRow> approvedBefore(Instant cutoff, int limit) {
+    return jdbc.sql(
+            SELECT
+                + " WHERE p.status = 'APPROVED' AND p.decided_at < :cutoff"
+                + " ORDER BY p.decided_at LIMIT :lim")
+        .param("cutoff", Timestamp.from(cutoff))
+        .param("lim", limit)
+        .query(PayoutRepository::map)
+        .list();
+  }
+
   void insertBatch(UUID id, long createdBy) {
     jdbc.sql("INSERT INTO payout_batch (id, created_by, item_count) VALUES (:id, :c, 0)")
         .param("id", id)
