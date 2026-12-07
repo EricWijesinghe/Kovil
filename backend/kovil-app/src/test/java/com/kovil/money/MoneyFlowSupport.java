@@ -1,6 +1,5 @@
 package com.kovil.money;
 
-import com.kovil.cart.internal.CartService;
 import com.kovil.loyalty.internal.LoyaltyLedger;
 import com.kovil.money.MoneyFakesConfig.FakeToss;
 import com.kovil.order.internal.CheckoutService;
@@ -53,7 +52,6 @@ abstract class MoneyFlowSupport extends PostgresIntegrationTest {
   @Autowired protected JdbcClient jdbc;
   @Autowired protected FakeToss toss;
   @Autowired protected LoyaltyLedger loyaltyLedger;
-  @Autowired protected CartService cart;
   @Autowired protected PaymentConfirmService payments;
   @Autowired protected OrderService orders;
   @Autowired protected CheckoutService checkout;
@@ -139,8 +137,21 @@ abstract class MoneyFlowSupport extends PostgresIntegrationTest {
     return new Sku(skuId, publicId, sellerId);
   }
 
+  /** Puts sku in the buyer cart. SQL, not CartService: its view also needs seller identity rows. */
   protected void setCart(long buyerId, Sku sku, int qty) {
-    cart.setQty(buyerId, sku.publicId(), qty);
+    jdbc.sql("INSERT INTO cart (user_id) VALUES (:u) ON CONFLICT (user_id) DO NOTHING")
+        .param("u", buyerId)
+        .update();
+    jdbc.sql(
+            """
+            INSERT INTO cart_item (cart_id, sku_id, qty)
+            SELECT id, :s, :q FROM cart WHERE user_id = :u
+            ON CONFLICT (cart_id, sku_id) DO UPDATE SET qty = EXCLUDED.qty
+            """)
+        .param("s", sku.skuId())
+        .param("q", qty)
+        .param("u", buyerId)
+        .update();
   }
 
   /** FIXED coupon in the buyer's wallet. Returns the coupon id. */
