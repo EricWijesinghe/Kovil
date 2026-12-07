@@ -2,9 +2,12 @@ package com.kovil.system;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import tools.jackson.databind.JsonNode;
@@ -35,6 +38,19 @@ class SettingsRepository {
         .param("k", key)
         .query((rs, n) -> map(rs))
         .optional();
+  }
+
+  /** Row locks for the given keys, taken in key order. Missing keys are absent from the map. */
+  Map<String, Setting> lockForUpdate(Collection<String> keys) {
+    if (keys.isEmpty()) {
+      return Map.of();
+    }
+    List<Setting> rows =
+        jdbc.sql(SELECT + " WHERE s.key IN (:keys) ORDER BY s.key FOR UPDATE OF s")
+            .param("keys", keys)
+            .query((rs, n) -> map(rs))
+            .list();
+    return rows.stream().collect(Collectors.toMap(Setting::key, s -> s));
   }
 
   void update(String key, String valueJson, long editorId) {

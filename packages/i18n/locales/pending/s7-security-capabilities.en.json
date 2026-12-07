@@ -1,0 +1,6 @@
+{
+  "console.security.stepUpRequired": "Confirm with a fresh sign-in to save this change.",
+  "console.security.forbidden": "Your role cannot change this setting.",
+  "console.security.lockoutGuard": "This would lock you out of the console. Keep your current IP or enroll TOTP first.",
+  "console.security.allowlistInvalid": "One or more IP ranges are not valid CIDR."
+}

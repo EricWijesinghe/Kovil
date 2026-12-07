@@ -1,0 +1,127 @@
+openapi: 3.1.0
+info:
+  title: KOVIL live config propagation
+  version: 0.1.0
+  summary: Public config document and SSE change stream for customer and console clients.
+servers:
+  - url: https://api.kovil.example
+paths:
+  /v1/config/public:
+    get:
+      operationId: getPublicConfig
+      summary: Public settings and flags for an audience, with ETag and 30 s cache.
+      parameters:
+        - name: audience
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [customer, console]
+            default: customer
+        - name: If-None-Match
+          in: header
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Public config document.
+          headers:
+            ETag:
+              schema:
+                type: string
+            Cache-Control:
+              schema:
+                type: string
+                example: public, max-age=30
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicConfigDoc"
+        "304":
+          description: Not modified since If-None-Match.
+        "400":
+          $ref: "#/components/responses/Problem"
+        "403":
+          description: console audience without setting:read.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /v1/config/stream:
+    get:
+      operationId: streamConfigEvents
+      summary: SSE stream of {key, version} epoch changes, filtered to the audience.
+      parameters:
+        - name: audience
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [customer, console]
+            default: customer
+        - name: Last-Event-ID
+          in: header
+          required: false
+          description: Last seen version; a newer version is replayed on connect.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: text/event-stream with event "config", id = version, data = LiveEvent.
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        "403":
+          description: console audience without setting:read.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+components:
+  schemas:
+    PublicConfigDoc:
+      type: object
+      required: [version, settings, flags]
+      properties:
+        version:
+          type: integer
+          format: int64
+        settings:
+          type: object
+          additionalProperties: true
+        flags:
+          type: object
+          additionalProperties:
+            type: boolean
+    LiveEvent:
+      type: object
+      required: [key, version]
+      properties:
+        key:
+          type: string
+        version:
+          type: integer
+          format: int64
+    Problem:
+      type: object
+      description: RFC 9457 problem detail.
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        code:
+          type: string
+  responses:
+    Problem:
+      description: RFC 9457 problem detail.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"

@@ -1,0 +1,100 @@
+openapi: 3.1.0
+info:
+  title: KOVIL control center settings registry (slice s1)
+  version: 0.1.0-pending
+paths:
+  /v1/admin/settings:
+    get:
+      operationId: listSettings
+      summary: List stored setting rows (legacy shape, DEVELOPER and ADMIN)
+      responses:
+        "200": { description: Setting rows }
+        "403": { $ref: "#/components/responses/Problem" }
+  /v1/admin/settings/registry:
+    get:
+      operationId: listSettingRegistry
+      summary: All specs with effective value, source (DB|ENV|DEFAULT), version and editable flag for the caller
+      responses:
+        "200": { description: Registry entries }
+        "403": { $ref: "#/components/responses/Problem" }
+  /v1/admin/settings/{key}:
+    put:
+      operationId: updateSetting
+      summary: Write one setting; critical keys return 202 with a change request; JSON null resets
+      parameters:
+        - { $ref: "#/components/parameters/StepUpToken" }
+        - { name: key, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Applied setting }
+        "202": { description: Queued change request }
+        "400": { $ref: "#/components/responses/Problem" }
+        "412": { $ref: "#/components/responses/Problem" }
+  /v1/admin/settings/groups/{group}:
+    put:
+      operationId: saveSettingGroup
+      summary: All-or-nothing group save; dryRun true returns the diff without writing
+      parameters:
+        - { $ref: "#/components/parameters/StepUpToken" }
+        - { name: group, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Applied or preview result }
+        "202": { description: At least one critical change queued as change request }
+        "400": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "412": { $ref: "#/components/responses/Problem" }
+  /v1/admin/settings/{key}/history:
+    get:
+      operationId: listSettingHistory
+      summary: Append-only version history for one key, newest first
+      parameters:
+        - { name: key, in: path, required: true, schema: { type: string } }
+        - { name: limit, in: query, required: false, schema: { type: integer, maximum: 100 } }
+      responses:
+        "200": { description: History rows }
+        "404": { $ref: "#/components/responses/Problem" }
+  /v1/admin/settings/{key}/rollback:
+    post:
+      operationId: rollbackSetting
+      summary: Write a new version carrying the value of an older version; history is never deleted
+      parameters:
+        - { $ref: "#/components/parameters/StepUpToken" }
+        - { name: key, in: path, required: true, schema: { type: string } }
+        - { name: to, in: query, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        "200": { description: Applied result }
+        "202": { description: Queued change request }
+        "404": { $ref: "#/components/responses/Problem" }
+  /v1/admin/settings/schedule:
+    get:
+      operationId: listSettingSchedules
+      summary: Scheduled changes, soonest first
+      responses:
+        "200": { description: Schedule rows }
+    post:
+      operationId: createSettingSchedule
+      summary: Schedule a change; applyAt must be 5 minutes to 30 days ahead
+      responses:
+        "201": { description: Created schedule }
+        "400": { $ref: "#/components/responses/Problem" }
+  /v1/admin/settings/schedule/{id}:
+    delete:
+      operationId: cancelSettingSchedule
+      summary: Cancel a pending schedule
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Cancelled schedule }
+        "409": { $ref: "#/components/responses/Problem" }
+components:
+  parameters:
+    StepUpToken:
+      name: X-Step-Up-Token
+      in: header
+      required: false
+      schema: { type: string }
+  responses:
+    Problem:
+      description: RFC 9457 problem with a stable code property (VALIDATION_FAILED, AUTH_FORBIDDEN, STEP_UP_REQUIRED, ILLEGAL_TRANSITION, NOT_FOUND)
+      content:
+        application/problem+json:
+          schema: { type: object }

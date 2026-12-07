@@ -6,6 +6,7 @@ import com.kovil.shared.error.ProblemException;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.security.StepUpVerifier;
+import com.kovil.system.registry.SettingRegistry;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
@@ -30,6 +31,8 @@ public class ChangeRequestService {
   private final Clock clock;
   private final ChangeRequestRepository changes;
   private final SettingsRepository settings;
+  private final SettingWriter writer;
+  private final SettingRegistry registry;
   private final AuditWriter audit;
   private final StepUpVerifier stepUp;
 
@@ -37,11 +40,15 @@ public class ChangeRequestService {
       Clock clock,
       ChangeRequestRepository changes,
       SettingsRepository settings,
+      SettingWriter writer,
+      SettingRegistry registry,
       AuditWriter audit,
       StepUpVerifier stepUp) {
     this.clock = clock;
     this.changes = changes;
     this.settings = settings;
+    this.writer = writer;
+    this.registry = registry;
     this.audit = audit;
     this.stepUp = stepUp;
   }
@@ -55,6 +62,14 @@ public class ChangeRequestService {
   public ChangeRequest request(
       Actor actor, String key, JsonNode value, String idemKey, String stepUpToken) {
     CriticalGuard.require(actor, stepUp, stepUpToken);
+    return enqueue(actor, key, value, idemKey);
+  }
+
+  /**
+   * Opens a pending change without a guard check; callers enforce authority first. Not
+   * transactional itself so a refusal does not mark an enclosing transaction rollback-only.
+   */
+  ChangeRequest enqueue(Actor actor, String key, JsonNode value, String idemKey) {
     Optional<ChangeRequest> replay =
         idemKey == null ? Optional.empty() : changes.findByIdempotencyKey(idemKey);
     if (replay.isPresent()) {
@@ -85,17 +100,31 @@ public class ChangeRequestService {
       throw ProblemException.conflict(
           ProblemException.COOLDOWN_ACTIVE, "24 h cooldown not elapsed");
     }
-    Setting before =
-        settings
-            .find(cr.settingKey())
-            .orElseThrow(() -> ProblemException.notFound("setting not found"));
+    Setting before = settings.lockForUpdate(List.of(cr.settingKey())).get(cr.settingKey());
+    if (before == null) {
+      throw ProblemException.notFound("setting not found");
+    }
     if (!changes.markApplied(id, now)) {
       throw ProblemException.conflict(ProblemException.ILLEGAL_TRANSITION, "change is not pending");
     }
-    settings.update(cr.settingKey(), cr.proposedValue().toString(), actor.userId());
+    String group = registry.spec(cr.settingKey()).orElseThrow().group();
+    writer.write(
+        actor.userId(),
+        actor.highestRole().orElse(null),
+        new SettingWrite(
+            cr.settingKey(),
+            group,
+            before.value(),
+            cr.proposedValue(),
+            "change_request:" + id,
+            id));
     audit.append(
         event(actor, APPLIED, id, before.value().toString(), cr.proposedValue().toString()));
     return changes.find(id).orElseThrow();
+  }
+
+  boolean hasPending(String key) {
+    return changes.findPending(key).isPresent();
   }
 
   private static AuditEvent event(
