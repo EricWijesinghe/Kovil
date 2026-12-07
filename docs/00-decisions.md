@@ -259,6 +259,7 @@ Rules:
 - Reduced motion: every spring, slide and stagger collapses to a fade or an instant change. Press keeps colour feedback only.
 - Compatibility: exported names are unchanged (`color.*`, `SPRING`, `SPRING_PRESETS`, `Glass`, `GlassSheet`, `Press`, `Aurora` and so on). `color.night` stays dark because the console reduced-transparency panel still reads it.
 - Dark mode is optional later. No dark token set ships in rev.3.
+- **Rev.3 addendum (2026-12-08, lead decision): no gradients anywhere.** Hero, cards, product art, tiles, glass sheen, icon tiers, skeleton band and the Aurora backdrop are flat fills. The hero is white or `#F5F5F7` with product art on soft-shadowed white cards. The single accent is a flat saffron action fill with ink text on primary CTAs only. Secondary buttons are white glass with ink text. Brand indigo is for the logo and identity only. `gradient.cta` and `gradient.tiles` remain exported for compatibility but are no longer rendered.
 - Shortcut: console `apps/console/src/index.css` is synced to the new values only because `check:tokens` gates the names it shares. Its dark body and trust/urgency text need a light console migration to reach AA on the dark body. Upgrade when the console moves to light.
 
 ### ADR-031 · Payments
