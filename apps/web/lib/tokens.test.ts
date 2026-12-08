@@ -13,7 +13,7 @@ describe("tokenCss", () => {
   });
 
   it("adds px units to blur and radius dimensions only", () => {
-    expect(tokenCss).toContain("--k-blur-glass: 28px;");
+    expect(tokenCss).toContain("--k-blur-glass: 20px;");
     expect(tokenCss).toContain("--k-motion-spring-damping: 18;");
   });
 });
