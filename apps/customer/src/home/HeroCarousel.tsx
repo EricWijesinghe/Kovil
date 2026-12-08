@@ -51,14 +51,14 @@ export function HeroCarousel({ banner, onFallbackPress, onAdPress }: HeroCarouse
 function Slide({ width, eyebrow, title, cta, onCta, imageUrl }: {
   width: number; eyebrow: string; title: string; cta?: string | undefined; onCta: () => void; imageUrl?: string | null;
 }) {
-  // Black hero by default (palette rev.6): white copy on black, no aurora. A photo gets a scrim.
-  const tone = color.solidGlass;
+  // White hero by default (ADR-030 rev.7): ink copy on white. A photo keeps white copy over a scrim.
+  const tone = imageUrl ? color.solidGlass : color.text;
   return (
     <Glass radius={radius.lg} strong style={[styles.slide, { width }]}>
       {imageUrl ? (
         <Image source={imageUrl} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} />
       ) : (
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: color.action.bg }]} />
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: color.light.bg }]} />
       )}
       {imageUrl ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: color.night, opacity: 0.28 }]} /> : null}
       <View style={styles.copy}>

@@ -353,6 +353,16 @@ Rules:
 - Shortcut: component port to `packages/ui` (product card, sheet, table, PC shell, icon set) is not complete in this slice; prototype screens are a reference until the follow-up slices land.
 - Shortcut: `tokens.json` descriptions for rev.4/5 roles are stale; values are authoritative.
 
+**Rev.7 (2026-12-09): always light, white surfaces. Owner rule (binding); supersedes any dark surface in rev.1-rev.6.** Dark mode is never shipped: the system dark setting is ignored everywhere.
+
+- Apps: Expo `userInterfaceStyle: "light"`, splash and root background `#FFFFFF`, status bar `dark-content`, stack content `color.light.bg`. Splash shows the header-variant wordmark (pink `kovil`, black `STYLE`) on white.
+- Web and console: `color-scheme: light`, `theme-color` and PWA `theme_color`/`background_color` `#FFFFFF`, no `prefers-color-scheme` rules. Web `viewport` export sets `colorScheme: "light"`.
+- Email: always-light template (no `prefers-color-scheme` override), white page.
+- Console sidebar: white (`--color-console-side`), hairline dividers `rgb(17 17 17 / 0.08)`, black text and icons, hover `rgb(17 17 17 / 0.05)`, active item the pink selection token `#FF3E8A` with ink label.
+- Surfaces: customer hero without a photo is white with ink copy; category placeholder is grey `surface.calm`; web selected chip is pink. Photo heroes keep their scrim for legibility, and the admin chip stays red as a status badge.
+- Unchanged: black primary buttons (`action.bg`), pink accents (rev.6 rules), icon-set glyphs, and the store app icon (`adaptiveIcon.backgroundColor` `#14103A`, console `public/icon.svg`), which is store artwork, not UI.
+- Shortcut: `color.night` (`#111111`) and `surface.dark` stay as legacy token names; `color.night` only scrims photos and `surface.dark` is unused. Upgrade: rename or delete them in the next token migration.
+
 ### ADR-031 · Payments
 Sequence (order `CREATED` → `PAID`):
 1. `POST /v1/orders` (Idempotency-Key) → server computes totals, reserves stock (TTL 15 min), returns `orderId`, `amount`.
