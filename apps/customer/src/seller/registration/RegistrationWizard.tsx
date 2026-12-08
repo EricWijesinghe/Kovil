@@ -78,7 +78,7 @@ export function RegistrationWizard() {
       {failed ? <Txt variant="caption" tone={color.danger}>{t("seller.reg.error.saveFailed")}</Txt> : null}
       <View style={styles.nav}>
         {index > 0 ? <Button label={t("seller.wizard.back")} kind="glass" onPress={() => setIndex(index - 1)} /> : <View />}
-        <View style={styles.right}>
+        <View style={styles.actions}>
           <Button label={t("seller.reg.saveDraft")} kind="glass" onPress={saveDraft} busy={busy} />
           <Button label={isLastStep(index, total) ? t("seller.reg.submit") : t("seller.wizard.next")} onPress={next} busy={busy} />
         </View>
@@ -89,5 +89,5 @@ export function RegistrationWizard() {
 
 const styles = StyleSheet.create({
   nav: { flexDirection: "row", gap: space.sm, justifyContent: "space-between", flexWrap: "wrap" },
-  right: { flexDirection: "row", gap: space.sm },
+  actions: { flexDirection: "row", gap: space.sm },
 });

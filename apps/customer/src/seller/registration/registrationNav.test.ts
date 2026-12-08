@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { advance, canJumpTo, isLastStep } from "./registrationNav";
-import { emptyRegDraft, parseTags } from "./regDraft";
+import { emptyRegDraft } from "./regDraft";
 import type { RegStep } from "./registrationSteps";
 
 const noop = () => null;

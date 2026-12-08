@@ -31,9 +31,6 @@ export const emptyRegDraft: RegDraft = {
 /** Tags are typed comma-separated; blanks dropped. */
 export const parseTags = (raw: string): string[] => raw.split(",").map((s) => s.trim()).filter((s) => s.length > 0);
 
-/** Keeps a wizard index inside the registry bounds. */
-export const clampStep = (index: number, total: number): number => Math.min(Math.max(index, 0), total - 1);
-
 /** A draft exists on the server once the create-required fields are set (title, brand, category, price). */
 export const isCreatable = (d: RegDraft): boolean =>
   d.title.trim() !== "" && d.brand.trim() !== "" && d.categoryId !== "" && d.priceKrw > 0;

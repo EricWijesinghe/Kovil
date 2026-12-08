@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as api from "../wizard/sellerApi";
-import { emptyRegDraft, isCreatable, saveRegDraft, submitRegistration, toAttributes, type RegDraft } from "./regDraft";
+import { emptyRegDraft, isCreatable, parseTags, saveRegDraft, submitRegistration, toAttributes, type RegDraft } from "./regDraft";
 
 vi.mock("../wizard/sellerApi", () => ({
   createSellerDraft: vi.fn(async () => ({ id: "p-1", status: "DRAFT", reviewNote: null, version: "1" })),
@@ -50,6 +50,12 @@ describe("submitRegistration", () => {
   it("refuses to submit a draft that cannot be created", async () => {
     await expect(submitRegistration("tok", null, emptyRegDraft, "k")).rejects.toThrow("draft is not complete");
     expect(api.submitSellerProduct).not.toHaveBeenCalled();
+  });
+});
+
+describe("parseTags", () => {
+  it("splits typed tags on commas and drops blanks", () => {
+    expect(parseTags(" wool, ,boxy,")).toEqual(["wool", "boxy"]);
   });
 });
 

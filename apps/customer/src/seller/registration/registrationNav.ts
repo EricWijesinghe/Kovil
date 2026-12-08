@@ -1,7 +1,10 @@
-import { clampStep, type RegDraft } from "./regDraft";
+import type { RegDraft } from "./regDraft";
 import type { RegStep } from "./registrationSteps";
 
 export type AdvanceResult = { ok: true; next: number } | { ok: false; errors: string[] };
+
+/** Keeps a wizard index inside the registry bounds. */
+export const clampStep = (index: number, total: number): number => Math.min(Math.max(index, 0), total - 1);
 
 /** Validates the current step; on success moves to the next index, clamped to the last step. */
 export function advance(steps: readonly RegStep[], index: number, draft: RegDraft): AdvanceResult {
