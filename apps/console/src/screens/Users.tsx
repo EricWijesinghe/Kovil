@@ -54,7 +54,7 @@ function UserRow({ u, me }: { u: AdminUser; me: Me }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-medium">{u.displayName}</span>
         <span className="flex items-center gap-2">
-          <Badge label={t(`roles.${u.role}`)} tone="teal" />
+          <Badge label={t(`roles.${u.role}`)} />
           <Badge label={t(u.status === "ACTIVE" ? "cn.statusActive" : "cn.statusSuspended")} tone={u.status === "ACTIVE" ? "success" : "danger"} />
         </span>
       </div>
