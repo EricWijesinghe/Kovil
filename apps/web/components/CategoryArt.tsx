@@ -30,7 +30,7 @@ export function CategoryArt({ id, glyph }: { id: string; glyph: CategoryGlyph })
       <ellipse cx="28" cy="50" rx="18" ry="3.5" fill="#111111" fillOpacity="0.18" />
       <rect x="4" y="3" width="48" height="48" rx="16" fill={`url(#${body})`} />
       <ellipse cx="22" cy="14" rx="15" ry="8" fill={`url(#${shine})`} />
-      <path transform="translate(40 12)" d={SPARKLE} fill="#FF3E8A" />
+      <path transform="translate(40 12)" d={SPARKLE} fill="#111111" />
       {/* Glyphs are authored on a 24-unit grid; offset to centre in the 56-unit tile. */}
       <g transform="translate(16 16)" fill="none" stroke="#FFFFFF" strokeWidth="1.6" strokeLinejoin="round">
         {GLYPHS[glyph].map((d) => (

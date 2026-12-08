@@ -1,6 +1,6 @@
 # Placeholder values only (example.com, zero IDs). Real values come from the owner's secure store.
 aws_account_id      = "111111111111"
-vpc_cidr            = "10.30.0.0/16"
+vpc_cidr            = "10.60.0.0/16"
 single_nat_gateway  = true
 db_instance_class   = "db.t4g.small"
 db_multi_az         = false

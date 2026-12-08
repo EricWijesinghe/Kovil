@@ -7,7 +7,7 @@ import { withStepUp } from "../auth/stepUp";
 import { formatKrw } from "../i18n/format";
 import { t } from "../i18n/useT";
 import { Gate } from "../ui/Gate";
-import { Badge, Button, Failed, Field, Loading, Muted, PageTitle, Panel } from "../ui/primitives";
+import { Badge, Button, Failed, Field, Loading, PageTitle, Panel, EmptyState } from "../ui/primitives";
 import { useSession } from "../auth/useSession";
 import { canDecidePayout, needsStepUp, PAYOUT_STATUSES, reportDateParam } from "../payouts/payoutRules";
 import type { Payout, PayoutStatus } from "../api/types";
@@ -55,7 +55,7 @@ function PayoutsView() {
       {error ? <p role="alert" className="mb-3 text-sm text-danger">{error}</p> : null}
       {q.isPending ? <Loading label={t("c.loading")} /> : null}
       {q.isError ? <Failed message={errorMessage(q.error)} retryLabel={t("c.retry")} onRetry={() => void q.refetch()} /> : null}
-      {q.data?.length === 0 ? <Muted>{t("pay.empty")}</Muted> : null}
+      {q.data?.length === 0 ? <EmptyState label={t("pay.empty")} /> : null}
       <ul className="flex flex-col gap-3">
         {(q.data ?? []).map((p) => (
           <li key={p.id}>
@@ -96,7 +96,7 @@ function ReconciliationPanel() {
       <h2 className="text-lg font-medium">{t("pay.reconciliation")}</h2>
       <Field label={t("pay.reportDate")} type="date" value={date} onChange={(e) => setDate(e.target.value)} />
       <Button onClick={() => setRun(true)}>{t("pay.runReport")}</Button>
-      {q.isError ? <p role="alert" className="text-sm text-danger">{errorMessage(q.error)}</p> : null}
+      {q.isError ? <Failed message={errorMessage(q.error)} retryLabel={t("c.retry")} onRetry={() => void q.refetch()} /> : null}
       {q.data ? (
         <div className="text-sm tabular-nums">
           <p>{t("pay.paymentsKrw")}: {formatKrw(q.data.paymentsKrw)}</p>

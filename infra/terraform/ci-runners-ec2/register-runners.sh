@@ -8,6 +8,6 @@ cd /opt/actions-runner
 NAME="kovil-$(hostname)"
 sudo -u gharunner ./config.sh --unattended --url https://github.com/EricWijesinghe/Kovil \
   --token "$TOKEN" --name "$NAME" --labels kovil --work _work
-printf 'ACTIONS_RUNNER_HOOK_JOB_COMPLETED=/opt/kovil-runner/job-completed.sh\n' >> .env
+cat /opt/kovil-runner/runner.env >> .env
 ./svc.sh install gharunner
 ./svc.sh start

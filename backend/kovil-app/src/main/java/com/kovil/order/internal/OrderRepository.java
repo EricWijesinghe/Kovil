@@ -97,6 +97,13 @@ class OrderRepository {
         .update();
   }
 
+  Optional<String> cancelReason(UUID id) {
+    return jdbc.sql("SELECT o.cancel_reason FROM orders o WHERE o.id = :id")
+        .param("id", id)
+        .query(String.class)
+        .optional();
+  }
+
   Optional<OrderRow> findOrder(UUID id) {
     return jdbc.sql("SELECT " + ORDER_COLUMNS + " FROM orders o WHERE o.id = :id")
         .param("id", id)
@@ -156,6 +163,14 @@ class OrderRepository {
         .param("seller", sellerId)
         .query(OrderRepository::sellerRow)
         .optional();
+  }
+
+  void clearShipment(UUID id) {
+    jdbc.sql(
+            "UPDATE seller_orders SET status = 'PREPARING', carrier_code = NULL, tracking_no = NULL,"
+                + " shipped_at = NULL, version = version + 1, updated_at = now() WHERE id = :id")
+        .param("id", id)
+        .update();
   }
 
   void updateSellerOrderStatus(UUID id, OrderState status) {

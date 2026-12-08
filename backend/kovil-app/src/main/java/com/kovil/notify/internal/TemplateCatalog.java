@@ -46,6 +46,8 @@ final class TemplateCatalog {
   private static Map<TemplateKey, Template> korean() {
     EnumMap<TemplateKey, Template> map = new EnumMap<>(TemplateKey.class);
     map.put(TemplateKey.ORDER_PLACED, new Template("주문이 접수되었습니다", "주문번호 {orderNo}"));
+    map.put(
+        TemplateKey.SELLER_NEW_ORDER, new Template("새 주문이 들어왔습니다", "주문 {orderNo} 주문 확인이 필요합니다"));
     map.put(TemplateKey.ORDER_RECEIPT, new Template("결제 영수증", "주문 {orderNo} 결제 영수증입니다"));
     map.put(
         TemplateKey.PAYMENT_CONFIRMED, new Template("결제가 완료되었습니다", "주문 {orderNo} 결제 금액 {amount}원"));
@@ -85,6 +87,9 @@ final class TemplateCatalog {
   private static Map<TemplateKey, Template> english() {
     EnumMap<TemplateKey, Template> map = new EnumMap<>(TemplateKey.class);
     map.put(TemplateKey.ORDER_PLACED, new Template("Order received", "Order {orderNo}"));
+    map.put(
+        TemplateKey.SELLER_NEW_ORDER,
+        new Template("New order", "Order {orderNo} is waiting for your confirmation"));
     map.put(
         TemplateKey.ORDER_RECEIPT, new Template("Payment receipt", "Receipt for order {orderNo}"));
     map.put(
