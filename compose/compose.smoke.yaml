@@ -7,6 +7,8 @@ services:
     build:
       context: ../backend
       dockerfile: Dockerfile
+      args:
+        IMAGE_PREFIX: ${KOVIL_IMAGE_PREFIX:-}
     image: kovil-api:smoke
     restart: "no"
     # Per-run data and JWK keys, written by the CI job (smoke/GenKeys.java). Never committed.

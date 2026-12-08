@@ -44,10 +44,10 @@ export function GlassTabBar({ state, descriptors, navigation, icons }: TabBarLik
 }
 
 const styles = StyleSheet.create({
-  wrap: { position: "absolute", left: space.lg, right: space.lg, alignItems: "center" },
+  wrap: { position: "absolute", start: space.lg, end: space.lg, alignItems: "center" },
   bar: { flexDirection: "row", paddingVertical: space.sm, paddingHorizontal: space.sm, maxWidth: 480, width: "100%" },
   item: { flex: 1, alignItems: "center", gap: 2 },
   pill: { paddingHorizontal: space.lg, paddingVertical: space.xs + 2, borderRadius: radius.pill },
   pillOn: { backgroundColor: color.sky.pill },
-  dot: { position: "absolute", right: 6, top: 0, backgroundColor: color.sparkle.bg, borderRadius: 9, minWidth: 18, height: 18, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
+  dot: { position: "absolute", end: 6, top: 0, backgroundColor: color.sparkle.bg, borderRadius: 9, minWidth: 18, height: 18, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
 });

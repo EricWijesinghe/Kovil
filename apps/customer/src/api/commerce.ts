@@ -1,7 +1,7 @@
 import { apiRequest } from "./client";
 import type {
   Cart, CheckoutOrder, Consent, CursorPage, InboxKind, KindPreference, NotificationPreferences, NotifyChannels, Order,
-  OrderSummary, PaymentConfirmResult, SellerOrder, SellerOrderStatus, Shipment,
+  OrderSummary, PaymentConfirmResult, ResumableCheckout, SellerOrder, SellerOrderStatus, Shipment,
 } from "./commerceTypes";
 
 /** Client-generated Idempotency-Key for money and order POSTs (stored >= 15 days server-side). */
@@ -20,6 +20,14 @@ export const removeCartItem = (token: string, skuId: string) =>
 
 export const createCheckout = (token: string, addressId: string, idempotencyKey: string, couponIds: string[] = [], points = 0) =>
   apiRequest<CheckoutOrder>("/v1/orders", { method: "POST", token, body: { addressId, couponIds, points }, idempotencyKey });
+
+/** Unpaid orders whose payment can still be reopened (resume banner). */
+export const listResumableCheckouts = (token: string) =>
+  apiRequest<ResumableCheckout[]>("/v1/orders/resumable", auth(token));
+
+/** Re-checks stock, coupons and amount before payment reopens. Replays change nothing, so no Idempotency-Key. */
+export const resumeCheckout = (token: string, orderId: string) =>
+  apiRequest<ResumableCheckout>(`/v1/orders/${encodeURIComponent(orderId)}/resume`, { method: "POST", token });
 
 export const listMyOrders = (token: string, cursor?: string) =>
   apiRequest<CursorPage<OrderSummary>>(`/v1/orders?limit=20${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`, auth(token));

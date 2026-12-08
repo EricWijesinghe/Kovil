@@ -1,9 +1,14 @@
 name: infra-apply
 
-# Manual only. Gated twice: the repo variable AWS_ROLE_ARN must exist, and the `infrastructure`
-# environment requires owner approval before any credential is issued or any change is applied.
+# Prod: applies automatically on every push to main that touches infra/terraform (owner decision: no manual gate).
+# Other envs: manual dispatch only. Every apply runs the same guard: the saved plan must not delete or change any
+# resource that is not tagged Project=KOVIL, or the run stops before apply. The account is shared with another project.
+# The prod image digest is taken from the running service, so an infra apply never rolls back the app.
 
 on:
+  push:
+    branches: [main]
+    paths: ["infra/terraform/**", ".github/workflows/infra-apply.yml"]
   workflow_dispatch:
     inputs:
       env:
@@ -16,34 +21,87 @@ permissions:
   contents: read
 
 concurrency:
-  group: infra-apply-${{ inputs.env }}
+  group: infra-apply-${{ inputs.env || 'prod' }}
   cancel-in-progress: false
 
 jobs:
   apply:
-    if: vars.AWS_ROLE_ARN != ''
+    if: vars.AWS_APPLY_ROLE_ARN != ''
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    environment: infrastructure
+    timeout-minutes: 45
     permissions:
       contents: read
       id-token: write
+    env:
+      ENV_NAME: ${{ inputs.env || 'prod' }}
     defaults:
       run:
-        working-directory: infra/terraform/envs/${{ inputs.env }}
+        working-directory: infra/terraform/envs/${{ inputs.env || 'prod' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
       - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
-          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          role-to-assume: ${{ vars.AWS_APPLY_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION || 'ap-northeast-2' }}
-          role-session-name: kovil-apply-${{ inputs.env }}
-      - name: Init, plan and apply
-        env: { CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}" }
+          role-session-name: kovil-apply-${{ env.ENV_NAME }}
+      - name: Owner values for prod (gitignored file in CI)
+        if: env.ENV_NAME == 'prod'
+        env:
+          PROD_LOCAL_TFVARS: ${{ secrets.PROD_LOCAL_TFVARS }}
         run: |
           set -euo pipefail
+          [ -n "$PROD_LOCAL_TFVARS" ] || { echo "::error::secret PROD_LOCAL_TFVARS is empty"; exit 1; }
+          printf '%s\n' "$PROD_LOCAL_TFVARS" > prod.local.tfvars
+      - name: Current prod image (keeps the running digest)
+        id: image
+        if: env.ENV_NAME == 'prod'
+        env:
+          CLUSTER: ${{ vars.ECS_CLUSTER_PROD }}
+          SERVICE: ${{ vars.ECS_SERVICE_PROD || 'kovil-prod-api' }}
+        run: |
+          set -euo pipefail
+          td=$(aws ecs describe-services --cluster "$CLUSTER" --services "$SERVICE" \
+            --query 'services[0].taskDefinition' --output text 2>/dev/null || true)
+          img=""
+          if [ -n "$td" ] && [ "$td" != "None" ]; then
+            img=$(aws ecs describe-task-definition --task-definition "$td" \
+              --query 'taskDefinition.containerDefinitions[?name==`api`].image | [0]' --output text)
+          fi
+          # Empty on the very first apply: prod.local.tfvars supplies api_image then.
+          echo "api_image=${img##*@}" >> "$GITHUB_OUTPUT"
+          echo "running digest: ${img##*@}"
+      - name: Init, plan, guard
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          RUNNING_DIGEST: ${{ steps.image.outputs.api_image }}
+        run: |
+          set -euo pipefail
+          extra=()
+          if [ "$ENV_NAME" = "prod" ] && [[ "$RUNNING_DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]; then
+            extra+=(-var "api_image=${RUNNING_DIGEST}")
+          fi
           terraform init -input=false -no-color -backend-config="bucket=${{ vars.TFSTATE_BUCKET }}"
-          terraform plan -input=false -no-color -var-file="${{ inputs.env }}.tfvars" -out=tfplan
-          terraform apply -input=false -no-color tfplan
+          var_files=(-var-file="${ENV_NAME}.tfvars")
+          [ -f "${ENV_NAME}.local.tfvars" ] && var_files+=(-var-file="${ENV_NAME}.local.tfvars")
+          terraform plan -input=false -no-color "${var_files[@]}" "${extra[@]}" \
+            -var "aws_account_id=${{ vars.AWS_ACCOUNT_ID }}" -out=tfplan
+          terraform show -json tfplan > "$RUNNER_TEMP/plan.json"
+          # Any change to a resource tagged for another project, or any untagged delete, aborts the run.
+          foreign=$(jq -r '.resource_changes[]
+            | select(.change.actions != ["no-op"] and .change.actions != ["read"])
+            | select(((.change.before.tags_all // .change.after.tags_all // {}).Project // "KOVIL") != "KOVIL"
+                     or ((.change.actions | index("delete")) and ((.change.before.tags_all // {}).Project != "KOVIL")))
+            | .address' "$RUNNER_TEMP/plan.json")
+          if [ -n "$foreign" ]; then
+            echo "::error::plan touches resources not owned by KOVIL; apply aborted:"
+            echo "$foreign"
+            exit 1
+          fi
+          echo "guard ok: every changed resource is KOVIL"
+          terraform show -no-color tfplan | grep -E '^Plan:' || true
+      - name: Apply saved plan
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: terraform apply -input=false -no-color tfplan

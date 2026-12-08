@@ -5,3 +5,7 @@ output "asg_name" {
 output "runner_security_group" {
   value = aws_security_group.runner.id
 }
+
+output "ci_mirror_images" {
+  value = var.ci_mirror_images
+}

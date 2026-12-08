@@ -1,16 +1,8 @@
-# Kovil service plan v2 (English translation)
+# KOVIL service plan v2 (English translation)
 
-English translation of the company service plan v2 (Korean original kept privately by the owner).
-
-
-
-Scope: business plan, MVP, second-stage and third-stage models, and step-by-step execution plan. Gap analysis: docs/spec/gap-analysis.md. Decisions resolving conflicts with the existing architecture: docs/00-decisions.md (ADR-046 to ADR-061).
-
-
+English translation of the company service plan v2. Source: company planning document. Maintained in docs/spec; decisions in docs/00-decisions.md (ADR-055 to ADR-086).
 
 ---
-
-
 
 <!-- pages 1-16 -->
 
@@ -19,7 +11,7 @@ Scope: business plan, MVP, second-stage and third-stage models, and step-by-step
 ## Overview and Table of Contents (p.1)
 
 **Kovil (코빌) Service Plan v2**
-Dec 8, 2026
+Dec 8, 2026 · 박주영
 
 Kovil is a consignment-style (입점형) shopping platform that lets foreigners living in Korea choose Korean clothing and cosmetics from Korean online shops in their own language, pay with the payment methods that suit them, and communicate with sellers through translated chat.
 
@@ -377,6 +369,7 @@ Consumer MVP mind map · 7 areas
 | C-26 | Selecting color | Wants to know the color name | Color name in their language + color swatch |
 | C-27 | Wants to check cosmetic ingredients | Wants to verify the ingredients | Translated full ingredient list + Korean original |
 
+---
 
 <!-- pages 17-32 -->
 
@@ -392,7 +385,7 @@ Consumer MVP mind map · 7 areas
 | C-31 | Has a question before buying (구매 전 궁금함) | Wants to ask the seller in their own language | "Ask seller" → chat room with product card attached; message delivered to seller in Korean |
 | C-32 | Seller reply | Read the reply in own language | Translation displayed; tap a speech bubble to see the original text |
 | C-33 | Wants to explain with a photo (사진으로 설명) | Send a photo | Photo attachment |
-| C-34 | Seller does not reply within 24 business hours (영업일 24시간 안에 답하지 않음) | Get an answer | Automatically forwarded to admin CS; buyer sees "Coville is contacting the seller" (코빌이 판매자에게 연락 중) |
+| C-34 | Seller does not reply within 24 business hours (영업일 24시간 안에 답하지 않음) | Get an answer | Automatically forwarded to admin CS; buyer sees "Kovil is contacting the seller" (코빌이 판매자에게 연락 중) |
 | C-35 | Multiple sellers' products (여러 판매자 상품) | Pay once for all | Grouped by seller, shipping fee shown per seller, single payment |
 | C-36 | Entering a delivery address in English (배송지 입력) | Search for an address in English | English and Korean address search; saved in Korean address format |
 | C-37 | Recipient name (받는 사람) | Receive under own name | English name input allowed; Korean mobile phone number required |
@@ -431,7 +424,7 @@ Consumer MVP mind map · 7 areas
 | C-55 | Change of mind return (단순 변심 반품) | Return | Same questionnaire; notice that return shipping fee is borne by the buyer (반품 배송비 구매자 부담) |
 | C-56 | Defective or wrong item (불량·오배송) | Seller bears cost | Photo required; return shipping fee borne by seller |
 | C-57 | Wants to know how to send the return (반품 보내는 방법) | Know the procedure | After seller approval, return address and method displayed in the buyer's language |
-| C-58 | Seller rejects the claim (판매자가 거절) | Request re-evaluation | "Ask Coville for help" (코빌에 도움 요청) → admin participates |
+| C-58 | Seller rejects the claim (판매자가 거절) | Request re-evaluation | "Ask Kovil for help" (코빌에 도움 요청) → admin participates |
 | C-59 | Wants confirmation of refund completion (환불 완료 확인) | Confirmation | Refund completion notification and amount |
 
 ### J. Reviews, Community, and Points (리뷰·커뮤니티·포인트)
@@ -450,7 +443,7 @@ Consumer MVP mind map · 7 areas
 
 2.4 Seller Flows and User Stories
 
-Sellers work only in Korean on the PC Seller Center (판매자 센터). Coville automatically handles translation, size conversion, and chat translation. Order and chat screens can also be used in a mobile browser. New orders, chats, and claims are received via Kakao AlimTalk (알림톡).
+Sellers work only in Korean on the PC Seller Center (판매자 센터). Kovil automatically handles translation, size conversion, and chat translation. Order and chat screens can also be used in a mobile browser. New orders, chats, and claims are received via Kakao AlimTalk (알림톡).
 
 Lifecycle: application for listing (입점 신청) → approval (승인) → store and staff setup (스토어·직원 설정) → product registration (상품 등록, immediately visible) → daily handling of today's tasks (오늘 할 일: order confirmation, tracking, chat, claims) → settlement check (정산 확인) → delisting (탈점).
 
@@ -514,14 +507,14 @@ Left side covers preparation for selling; right side covers daily operations.
 | S-27 | Claim received (클레임 접수) | See everything at a glance | Summary card: order number, product and option, type, reason, photos, requested resolution |
 | S-28 | Claim decision (클레임 판단) | Approve or reject | On approval, return address automatically provided; on rejection, reason required |
 | S-29 | Return arrives (반품이 도착) | Refund or send exchange item | "Confirm return" → execute refund, or enter tracking number for exchange shipment |
-| S-30 | Admin joins chat (관리자가 채팅에 참여) | Know the situation | Chat room shows "Coville Admin" (코빌 관리자); AlimTalk |
+| S-30 | Admin joins chat (관리자가 채팅에 참여) | Know the situation | Chat room shows "Kovil Admin" (코빌 관리자); AlimTalk |
 | S-31 | Response delay or sold-out rate exceeds threshold (응답 지연·품절률 기준 초과) | Check warning | Warning notification. After 3 cumulative warnings, new product exposure is restricted |
 
 ### Sales, Settlement, and Contract (매출·정산·계약)
 
 2.5 Admin Flows and User Stories
 
-Coville has no dedicated CS staff. Admins handle only exceptions outside the automated flows. There are four admin roles: General Manager (총괄), Product Inspection (상품 검수), CS, and Finance (재무).
+Kovil has no dedicated CS staff. Admins handle only exceptions outside the automated flows. There are four admin roles: General Manager (총괄), Product Inspection (상품 검수), CS, and Finance (재무).
 
 Daily flow: check dashboard → inspection staff reviews products registered today and deletes problematic ones → CS handles overdue chats, claims requesting help, and abnormal tracking orders → Finance tracks refunds and settlements → General Manager manages seller listing review, commissions, coupon, and point policies.
 
@@ -601,7 +594,7 @@ The consumer app (iOS, Android) and mobile web (PWA) have the same screens and f
 | Cart (장바구니) | Can add items; grouped by seller; shipping fees; non-member cart merged on login |
 | Order sheet and payment (주문서·결제) | Members only: delivery address (English and Korean address search), automatic coupon selection, points, overseas card / Korean card / bank transfer, overseas card refund notice |
 | Order history and details (주문 내역·상세) | Members only: status, delivery tracking, cancellation, purchase confirmation, "Something's wrong" (claim), refund progress |
-| Chat (채팅) | Members only: conversation per seller, translation and original text, photos, claim questionnaire, ask Coville for help |
+| Chat (채팅) | Members only: conversation per seller, translation and original text, photos, claim questionnaire, ask Kovil for help |
 | Community (커뮤니티) | Browse OOTD, questions, and review feed with automatic translation. Members can write (product tagging), comment, like, save, report, and block |
 | My Page (마이) | Login prompt; orders, points, coupon box, wishlist, addresses, my posts, notification settings, language, style edit, personal information, terms and privacy policy, account deletion |
 | Notification inbox (알림함) | Order and delivery, chat, comments, points, wishlist discounts |
@@ -642,7 +635,7 @@ Admin console menu (page 31):
 |---|---|---|
 | Sales commission (판매수수료) | Rate per category (all initially 3%), effective date, change history, automatic seller notice | General Manager |
 | Payment fee (결제수수료) | Rate per payment method (overseas card, Korean card, bank transfer), effective date, change history, automatic seller notice | General Manager, Finance |
-| Coupons | Target, fixed or percentage, minimum order amount, period, quantity, issuance and usage status (cost borne by Coville) | General Manager |
+| Coupons | Target, fixed or percentage, minimum order amount, period, quantity, issuance and usage status (cost borne by Kovil) | General Manager |
 | Points | Payout per activity, daily limit, validity period; per-member history; manual grant and reclaim; total issued, used, and expired | General Manager |
 | Order and tracking monitoring | Search all orders; overdue missing entries; uncollected shipments; delivery completed without collection; duplicate tracking numbers | CS |
 | Chat and claims | Overdue and help-request lists; join chat; original and translated history; discretionary refund request | CS |
@@ -676,12 +669,12 @@ In words: Settlement amount (정산금) = Sales amount − (Sales amount × sale
 - Payment fee rate: set per payment method (overseas card, Korean card, bank transfer) equal to the PG contract rate. Overseas card fees are always charged separately.
 - Both rates are edited on the Commission page of the admin console with an effective date. Decreases take effect immediately; increases take effect only after a notice 30 days before the effective date.
 - Each order stores the two rates in effect at the time of order; settlement is calculated using the stored rates.
-- Coupon and point discounts are borne by Coville. Therefore, the sales amount is the amount before coupon and point discounts (product price + shipping fee); fees are calculated on this amount, and the discount portion is reimbursed to the seller.
+- Coupon and point discounts are borne by Kovil. Therefore, the sales amount is the amount before coupon and point discounts (product price + shipping fee); fees are calculated on this amount, and the discount portion is reimbursed to the seller.
 - On cancellation or refund, no sales commission is charged. Payment fees are refunded to the extent returned by the PG.
 
 ### Overseas Card Refund Notice
 
-An overseas card refund takes time to reflect in the issuing bank account even when Coville cancels immediately. Because the payment is in KRW, the amount in the buyer's own currency may differ. The notice is therefore shown three times:
+An overseas card refund takes time to reflect in the issuing bank account even when Kovil cancels immediately. Because the payment is in KRW, the amount in the buyer's own currency may differ. The notice is therefore shown three times:
 
 | Timing | Location | Notice content |
 |---|---|---|
@@ -689,6 +682,7 @@ An overseas card refund takes time to reflect in the issuing bank account even w
 
 2.9 continues on the next page (page 33, outside this range).
 
+---
 
 <!-- pages 33-48 -->
 
@@ -1093,6 +1087,7 @@ The purpose of this integration is supplier acquisition, not operational conveni
 
 *End of pages 33–48 (source pages 33–48 of 62).*
 
+---
 
 <!-- pages 49-62 -->
 
@@ -1438,5 +1433,3 @@ Items continued:
 - Review products priced under 5,000,000 KRW (products at or above this amount require additional review, 3–4 business days).
 
 *Sources: Toss Payments, card-company review pass checklist; Toss Payments, payment agency service basic policy; Toss Payments PayPal. Development sizes are estimates based on a service of the same scope; external review periods follow the sources above.*
-
-

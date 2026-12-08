@@ -1,6 +1,7 @@
 package com.kovil.order.api;
 
 import com.kovil.payment.api.RefundAccountBody;
+import com.kovil.payment.api.TossCheckoutParams;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -17,12 +18,27 @@ public final class OrderDtos {
     }
   }
 
-  public record CheckoutPreviewRequest(List<UUID> couponIds) {}
+  /**
+   * Quote request. Null couponIds auto-selects the largest-discount combination; an explicit list
+   * (possibly empty) is used as sent. Null or 0 points spends none.
+   */
+  public record CheckoutPreviewRequest(List<UUID> couponIds, Long points) {}
 
-  public record CheckoutPreview(long itemsKrw, long discountKrw, long totalKrw) {}
+  /** Quote: totalKrw is after coupons and points; couponIds are the ones it was computed with. */
+  public record CheckoutPreview(
+      long itemsKrw, long discountKrw, long totalKrw, long pointsKrw, List<UUID> couponIds) {}
 
+  /** toss is the Toss SDK requestPayment params; the client pays with them, the server confirms. */
   public record CheckoutOrder(
-      UUID orderId, String status, long amountKrw, String orderName, Instant expiresAt) {}
+      UUID orderId,
+      String status,
+      long amountKrw,
+      String orderName,
+      Instant expiresAt,
+      TossCheckoutParams toss) {}
+
+  /** An unpaid order the buyer can pay now; expiresAt is when its stock hold lapses. */
+  public record ResumableCheckout(UUID orderId, long totalKrw, Instant expiresAt) {}
 
   public record OrderItem(
       UUID id,
@@ -50,7 +66,8 @@ public final class OrderDtos {
       long totalKrw,
       Instant createdAt,
       Instant paidAt,
-      List<SellerOrder> sellers) {}
+      List<SellerOrder> sellers,
+      String cancelReason) {}
 
   public record OrderSummary(
       UUID id, String orderNo, String status, long totalKrw, Instant createdAt) {}

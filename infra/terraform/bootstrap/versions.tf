@@ -10,6 +10,6 @@ provider "aws" {
   region              = var.region
   allowed_account_ids = [var.aws_account_id]
   default_tags {
-    tags = { project = "kovil", managed-by = "terraform", stack = "bootstrap" }
+    tags = { Project = "KOVIL", managed-by = "terraform", stack = "bootstrap" }
   }
 }
