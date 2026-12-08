@@ -1,4 +1,5 @@
 import { Button, Chip, color, Field, formatKrw, GlassCard, Screen, Txt } from "@kovil/ui";
+import { SellerBottomActions } from "../../SellerBottomActions";
 import { useState } from "react";
 import { createSellerCoupon, type SellerCouponIssuance } from "../../../api/sellerCoupons";
 import { useT } from "../../../i18n";
@@ -102,7 +103,7 @@ export default function SellerCouponNew() {
           <Txt variant="bodyLg">{code}</Txt>
         </GlassCard>
       ) : (
-        <Button label={t("sellerCoupons.form.save")} kind="primary" busy={busy} disabled={busy} onPress={save} />
+        <SellerBottomActions><Button label={t("sellerCoupons.form.save")} kind="primary" busy={busy} disabled={busy} onPress={save} /></SellerBottomActions>
       )}
     </Screen>
   );
