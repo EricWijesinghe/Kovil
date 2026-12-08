@@ -119,6 +119,9 @@ resource "aws_ecs_service" "this" {
   cluster                            = aws_ecs_cluster.this.id
   task_definition                    = aws_ecs_task_definition.this.arn
   desired_count                      = var.desired_count
+  lifecycle {
+    ignore_changes = [desired_count]
+  }
   launch_type                        = "FARGATE"
   enable_execute_command             = false
   health_check_grace_period_seconds  = 60
