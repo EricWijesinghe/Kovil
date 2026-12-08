@@ -1,8 +1,10 @@
-import { ScrollViewStyleReset } from "expo-router/html";
+import { ScrollViewStyleReset, useServerDocumentContext } from "expo-router/html";
 import type { ReactNode } from "react";
 
 // Web document head (ADR-030 rev.7): always light, white browser chrome, install manifest and icon.
+// headNodes and bodyNodes carry the router's preloads and entry scripts; a custom root must render both or the app never hydrates.
 export default function Root({ children }: { children: ReactNode }) {
+  const { headNodes, bodyNodes } = useServerDocumentContext();
   return (
     <html lang="en">
       <head>
@@ -16,8 +18,12 @@ export default function Root({ children }: { children: ReactNode }) {
         <link rel="apple-touch-icon" href="/icon.svg" />
         <style dangerouslySetInnerHTML={{ __html: ":root{color-scheme:light}" }} />
         <ScrollViewStyleReset />
+        {headNodes}
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        {bodyNodes}
+      </body>
     </html>
   );
 }
