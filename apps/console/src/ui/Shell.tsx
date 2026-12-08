@@ -33,6 +33,7 @@ const NAV = [
   { key: "takedowns", to: "/trust/takedowns", label: "trust.takedowns.title" },
   { key: "media", to: "/media/moderation", label: "media.title" },
   { key: "userLookup", to: "/user-lookup", label: "lookup.title" },
+  { key: "chatEscalations", to: "/chat/escalations", label: "chatDeadline.navLabel" },
   { key: "settings", to: "/settings", label: "o.settings" },
   { key: "health", to: "/health", label: "health.title" },
 ] as const satisfies readonly { key: ScreenKey; to: string; label: string }[];
