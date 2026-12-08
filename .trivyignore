@@ -1,0 +1,4 @@
+# CVE-2026-111497 (libbrotli1 1.0.9-2+b6, CRITICAL). Debian fix is 1.0.9-2+deb12u1, but the pinned
+# gcr.io/distroless/java21-debian12 digest in backend/Dockerfile is still the newest upstream build (checked 2026-12-08),
+# and distroless ships no package manager to patch it in-image. Remove this line once the base digest is rebuilt.
+CVE-2026-111497 exp:2027-01-08

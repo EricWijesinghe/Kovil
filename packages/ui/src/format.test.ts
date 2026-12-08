@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatKrw, savePct } from "./format";
+import { formatCmInch, formatKrw, savePct } from "./format";
 import { PRESS_SCALE, motionDuration, pressScale } from "./motion";
 
 describe("formatKrw", () => {
@@ -35,5 +35,17 @@ describe("motion", () => {
     expect(pressScale(true, false)).toBe(PRESS_SCALE);
     expect(pressScale(true, true)).toBe(1);
     expect(pressScale(false, false)).toBe(1);
+  });
+});
+
+describe("formatCmInch", () => {
+  it("shows cm with the inch conversion to one decimal", () => {
+    expect(formatCmInch(52)).toBe("52 cm / 20.5 in");
+    expect(formatCmInch(0)).toBe("0 cm / 0 in");
+  });
+
+  it("rejects negative or non-finite measurements", () => {
+    expect(() => formatCmInch(-1)).toThrow(RangeError);
+    expect(() => formatCmInch(Number.NaN)).toThrow(RangeError);
   });
 });

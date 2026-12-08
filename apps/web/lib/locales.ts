@@ -6,7 +6,7 @@ export const LOCALES = [
 
 export type Locale = (typeof LOCALES)[number];
 
-export const DEFAULT_LOCALE: Locale = "ko";
+export const DEFAULT_LOCALE: Locale = "en";
 
 // hreflang and sitemap entries only for locales with published content (ADR-007 rev.1).
 export const CONTENT_LOCALES: readonly Locale[] = ["en", "ko"];

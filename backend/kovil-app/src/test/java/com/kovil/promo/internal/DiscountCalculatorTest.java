@@ -82,6 +82,88 @@ class DiscountCalculatorTest {
     assertThat(out.values()).containsExactly(8_000L, 2_000L);
   }
 
+  @Test
+  void targetedSellerCouponCountsOnlyItsProducts() {
+    UUID targeted = UUID.randomUUID();
+    CouponRow coupon = withTargets(seller(SELLER_A, "FIXED", 5_000L, null), List.of(targeted));
+    List<Line> lines =
+        List.of(
+            new Line(SELLER_A, targeted, 10_000L), new Line(SELLER_A, UUID.randomUUID(), 40_000L));
+
+    Map<UUID, Long> out = DiscountCalculator.discounts(List.of(coupon), lines);
+
+    assertThat(out).containsEntry(coupon.id(), 5_000L);
+  }
+
+  @Test
+  void targetedCouponRejectsWhenNoTargetedLineInCart() {
+    CouponRow coupon =
+        withTargets(seller(SELLER_A, "FIXED", 5_000L, null), List.of(UUID.randomUUID()));
+    List<Line> lines = List.of(new Line(SELLER_A, UUID.randomUUID(), 40_000L));
+
+    assertThatThrownBy(() -> DiscountCalculator.discounts(List.of(coupon), lines))
+        .isInstanceOf(ApiException.class)
+        .extracting("code")
+        .isEqualTo(ErrorCode.COUPON_NOT_APPLICABLE);
+  }
+
+  @Test
+  void sellerCouponPercentIsCappedAndIgnoresOtherSellersLines() {
+    CouponRow coupon = seller(SELLER_A, "PERCENT", null, 70);
+    CouponRow capped = withCap(coupon, 3_000L);
+    List<Line> lines = List.of(new Line(SELLER_A, 10_000L), new Line(SELLER_B, 90_000L));
+
+    Map<UUID, Long> out = DiscountCalculator.discounts(List.of(capped), lines);
+
+    assertThat(out.get(capped.id())).isEqualTo(3_000L);
+  }
+
+  private static CouponRow withTargets(CouponRow c, List<UUID> targets) {
+    return new CouponRow(
+        c.id(),
+        c.name(),
+        c.funding(),
+        c.sellerUserId(),
+        c.kind(),
+        c.valueKrw(),
+        c.percent(),
+        c.capKrw(),
+        c.minSpendKrw(),
+        c.startsAt(),
+        c.endsAt(),
+        c.perUserLimit(),
+        c.totalQuota(),
+        c.redeemedCount(),
+        c.status(),
+        c.issuanceMode(),
+        c.issuanceOpen(),
+        c.needsReview(),
+        targets);
+  }
+
+  private static CouponRow withCap(CouponRow c, long cap) {
+    return new CouponRow(
+        c.id(),
+        c.name(),
+        c.funding(),
+        c.sellerUserId(),
+        c.kind(),
+        c.valueKrw(),
+        c.percent(),
+        cap,
+        c.minSpendKrw(),
+        c.startsAt(),
+        c.endsAt(),
+        c.perUserLimit(),
+        c.totalQuota(),
+        c.redeemedCount(),
+        c.status(),
+        c.issuanceMode(),
+        c.issuanceOpen(),
+        c.needsReview(),
+        c.targetProductIds());
+  }
+
   private static CouponRow platform(
       String kind, Long value, Integer percent, Long cap, long minSpend) {
     return row("PLATFORM", null, kind, value, percent, cap, minSpend);
@@ -108,6 +190,10 @@ class DiscountCalculatorTest {
         1,
         null,
         0,
-        "ACTIVE");
+        "ACTIVE",
+        "CLAIM",
+        true,
+        false,
+        List.of());
   }
 }

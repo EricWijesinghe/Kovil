@@ -140,7 +140,10 @@ public class CheckoutService {
         .flatMap(
             group ->
                 group.getValue().stream()
-                    .map(line -> new PromoApi.Line(group.getKey(), line.lineTotalKrw())))
+                    .map(
+                        line ->
+                            new PromoApi.Line(
+                                group.getKey(), line.sku().productPublicId(), line.lineTotalKrw())))
         .toList();
   }
 

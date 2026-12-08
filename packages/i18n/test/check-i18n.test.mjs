@@ -50,3 +50,13 @@ test("shipped locales (21) pass the gate", () => {
   assert.equal(Object.keys(locales).length, 21);
   assert.deepEqual(findProblems(locales), []);
 });
+
+test("c3 community and coupon-expiry keys resolve in en and ko", () => {
+  const locales = loadLocales(join(here, "..", "locales"));
+  const lookup = (o, dotted) => dotted.split(".").reduce((n, p) => n?.[p], o);
+  for (const code of ["en", "ko"]) {
+    for (const key of ["community.tab", "community.tabs.ootd", "community.empty.questions", "promo.wallet.expiringSoon"]) {
+      assert.equal(typeof lookup(locales[code], key), "string", `${code}: ${key}`);
+    }
+  }
+});

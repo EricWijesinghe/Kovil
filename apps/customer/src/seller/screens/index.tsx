@@ -20,6 +20,7 @@ export default function SellerDashboard() {
         <Button label={t("sellerOps.reviews.title")} kind="glass" onPress={() => router.push("/(seller)/reviews")} />
         <Button label={t("qna.title")} kind="glass" onPress={() => router.push("/(seller)/qna")} />
         <Button label={t("sellerStaff.title")} kind="glass" onPress={() => router.push("/(seller)/staff")} />
+        <Button label={t("sellerIntegration.title")} kind="glass" onPress={() => router.push("/(seller)/integration")} />
       </GlassCard>
     </Screen>
   );
