@@ -2263,6 +2263,65 @@
     "ADMIN": "오너",
     "DEVELOPER": "개발자 / 슈퍼 유저"
   },
+  "mypage": {
+    "profile": {
+      "posts": "내 게시물",
+      "account": "계정",
+      "addresses": "배송지",
+      "settings": "설정"
+    },
+    "posts": {
+      "title": "내 게시물",
+      "empty": "아직 작성한 게시물이 없어요.",
+      "more": "더 보기",
+      "error": "게시물을 불러오지 못했어요.",
+      "kind": {
+        "OOTD": "코디",
+        "QUESTION": "질문"
+      },
+      "likes": "좋아요 {count}개",
+      "comments": "댓글 {count}개"
+    },
+    "account": {
+      "title": "계정",
+      "name": "이름",
+      "nameRequired": "이름을 입력해 주세요.",
+      "save": "저장",
+      "saved": "저장했어요.",
+      "error": "저장하지 못했어요. 다시 시도해 주세요.",
+      "privacy": "개인정보·동의·데이터 내려받기",
+      "withdraw": "회원 탈퇴",
+      "addresses": "배송지"
+    },
+    "addresses": {
+      "title": "배송지",
+      "empty": "저장된 배송지가 없어요.",
+      "default": "기본",
+      "delete": "삭제",
+      "error": "배송지를 불러오지 못했어요."
+    },
+    "withdraw": {
+      "title": "회원 탈퇴",
+      "explain": "탈퇴하면 바로 로그아웃되고, 법정 보존 기간이 지난 뒤 개인정보가 삭제됩니다.",
+      "blockedTitle": "아직 탈퇴할 수 없어요",
+      "blockedOrders": "진행 중인 주문 {count}건이 있어요.",
+      "blockedClaims": "처리 중인 반품·교환 신청 {count}건이 있어요.",
+      "blockedHint": "완료된 뒤 다시 와 주세요.",
+      "lossTitle": "탈퇴하면 잃는 혜택",
+      "lossPoints": "포인트 {points}P",
+      "lossCoupons": "미사용 쿠폰 {count}장",
+      "lossNone": "잃을 포인트나 쿠폰이 없어요.",
+      "error": "계정 상태를 확인하지 못했어요. 다시 시도해 주세요."
+    },
+    "settings": {
+      "title": "설정",
+      "currency": "통화",
+      "showUsd": "가격을 USD로도 함께 보기",
+      "sizeSystem": "사이즈 단위",
+      "cm": "cm",
+      "inch": "inch"
+    }
+  },
   "community": {
     "tab": "커뮤니티",
     "title": "커뮤니티",

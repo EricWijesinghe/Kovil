@@ -52,6 +52,22 @@ class CommunityRepository {
         .list();
   }
 
+  /** Every post the viewer wrote, any moderation status. */
+  List<PostRow> listMine(long viewer, long afterId, int limit) {
+    return jdbc.sql(
+            POST_SELECT
+                + """
+                 WHERE p.author_id = :viewer AND p.id < :after
+                 ORDER BY p.id DESC
+                 LIMIT :limit
+                """)
+        .param("viewer", viewer)
+        .param("after", afterId)
+        .param("limit", limit)
+        .query(this::postRow)
+        .list();
+  }
+
   /** Visible posts, plus the author's own hidden ones so they can see moderation on them. */
   Optional<PostRow> findPost(long viewer, UUID publicId) {
     return jdbc.sql(
