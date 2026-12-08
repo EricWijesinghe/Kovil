@@ -1496,6 +1496,11 @@
   "qna.seller.unanswered": "Unanswered",
   "qna.seller.all": "All",
   "qna.seller.empty": "No questions to show",
+  "offline": {
+    "title": "No internet connection",
+    "body": "Connect to the internet and try again.",
+    "retry": "Try again"
+  },
   "recent": {
     "keepShopping": "Keep shopping",
     "title": "Recently viewed",
