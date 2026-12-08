@@ -1,94 +1,69 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
-import { createApiClient } from "../api/client";
-import { env } from "../api/instance";
-import { createSellerCouponAdminApi, type SellerCouponReview as SellerCouponRow } from "../api/promo";
-import { Button, Failed, Loading, Muted, Panel } from "../ui/primitives";
+import { type CouponView } from "../api/promo";
+import { errorMessage } from "../api/errors";
 import { t } from "../i18n/useT";
-import { isHighDiscount } from "./couponRules";
+import { Badge, Button, Failed, Loading, Muted, Panel } from "../ui/primitives";
+import { canStopCoupon } from "./couponRules";
+import { PROMO_QUERY_KEY, promoApi } from "./promoClient";
+import { StackingRuleToggle } from "./StackingRuleToggle";
 
-const sellerApi = createSellerCouponAdminApi(createApiClient(env, navigator.language));
-const SELLER_KEY = ["promo", "seller-coupons"];
-const RULE_KEY = ["promo", "duplicate-rule"];
+const REVIEW_KEY = [...PROMO_QUERY_KEY, "seller-review"];
 
-/** In-progress seller coupons for review (A2-06). Rows above 70% get a red dot; Stop halts new issuance only. */
-export function SellerCouponReview({ canManage }: { canManage: boolean }) {
-  const list = useQuery({ queryKey: SELLER_KEY, queryFn: () => sellerApi.listInProgress() });
+/** Seller coupon review queue: seller-funded coupons, the 70% share highlight, and the stop action. */
+export function SellerCouponReview() {
+  const review = useQuery({ queryKey: REVIEW_KEY, queryFn: () => promoApi.sellerReview() });
   return (
-    <Panel>
-      <p className="font-medium text-ink">{t("promo.review.title")}</p>
-      <Muted>{t("promo.review.subtitle")}</Muted>
-      {list.isPending ? <Loading label={t("cn.loading")} /> : null}
-      {list.isError ? <Failed message={t("promo.review.loadFailed")} retryLabel={t("cn.retry")} onRetry={() => void list.refetch()} /> : null}
-      {list.data?.length === 0 ? <Muted>{t("promo.review.empty")}</Muted> : null}
-      {list.data?.map((c) => <SellerCouponItem key={c.id} coupon={c} canManage={canManage} />)}
-    </Panel>
-  );
-}
-
-function SellerCouponItem({ coupon, canManage }: { coupon: SellerCouponRow; canManage: boolean }) {
-  const qc = useQueryClient();
-  const [confirming, setConfirming] = useState(false);
-  const stop = useMutation({
-    mutationFn: () => sellerApi.stop(coupon.id),
-    onSuccess: () => {
-      setConfirming(false);
-      void qc.invalidateQueries({ queryKey: SELLER_KEY });
-    },
-  });
-  const high = isHighDiscount(coupon.kind, coupon.percent);
-  const rate = coupon.kind === "PERCENT" ? t("promo.review.percentOff", { percent: coupon.percent ?? 0 }) : String(coupon.valueKrw ?? 0);
-  return (
-    <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-      <div className="flex items-center gap-2">
-        {high ? <span role="img" aria-label={t("promo.review.highRate")} className="inline-block h-2 w-2 rounded-full bg-danger" /> : null}
-        <div>
-          <p className="text-ink">{coupon.name} · {coupon.sellerName}</p>
-          <Muted>{rate} · {coupon.status}</Muted>
-        </div>
-      </div>
-      {canManage ? (
-        confirming ? (
-          <div className="flex flex-col gap-1">
-            <Muted>{t("promo.review.stopBody")}</Muted>
-            <Button variant="ghost" onClick={() => stop.mutate()} disabled={stop.isPending}>{t("promo.review.confirmStop")}</Button>
-          </div>
-        ) : (
-          <Button variant="ghost" onClick={() => setConfirming(true)}>{t("promo.review.stop")}</Button>
-        )
+    <div className="flex flex-col gap-4">
+      {review.isPending ? <Loading label={t("cn.loading")} /> : null}
+      {review.isError ? (
+        <Failed message={errorMessage(review.error)} retryLabel={t("cn.retry")} onRetry={() => void review.refetch()} />
       ) : null}
-      {stop.isSuccess ? <Muted>{t("promo.review.stopped")}</Muted> : null}
+      {review.data ? (
+        <Panel>
+          {review.data.highlight ? <Badge label={t("promo.review.alert", { threshold: review.data.thresholdPct })} tone="urgency" /> : null}
+          <Muted>
+            {t("promo.review.share", {
+              seller: review.data.activeSellerCount,
+              active: review.data.activeCount,
+              share: review.data.sellerSharePct,
+            })}
+          </Muted>
+        </Panel>
+      ) : null}
+      {review.data?.coupons.length === 0 ? <Muted>{t("promo.review.empty")}</Muted> : null}
+      {review.data?.coupons.map((c) => <SellerCouponRow key={c.id} coupon={c} />)}
+      <StackingRuleToggle />
     </div>
   );
 }
 
-/** One toggle: whether seller and Kovil coupons may be used together on an order. ADMIN only (A2-06). */
-export function DuplicateRuleToggle({ canManage }: { canManage: boolean }) {
+function SellerCouponRow({ coupon }: { coupon: CouponView }) {
   const qc = useQueryClient();
-  const rule = useQuery({ queryKey: RULE_KEY, queryFn: () => sellerApi.getDuplicateRule() });
-  const save = useMutation({
-    mutationFn: (allow: boolean) => sellerApi.setDuplicateRule(allow),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: RULE_KEY }),
+  const stop = useMutation({
+    mutationFn: () => promoApi.stop(coupon.id),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: PROMO_QUERY_KEY }),
   });
-  const on = rule.data?.allowSellerWithKovil ?? false;
+  const confirmStop = () => {
+    if (window.confirm(t("promo.review.stopConfirm", { name: coupon.name }))) stop.mutate();
+  };
   return (
     <Panel>
-      <p className="font-medium text-ink">{t("promo.duplicate.title")}</p>
-      <div className="mt-3 flex items-center justify-between gap-3">
-        <span className="text-ink">{t("promo.duplicate.label")}</span>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={on}
-          disabled={!canManage || !rule.isSuccess || save.isPending}
-          onClick={() => save.mutate(!on)}
-          className="glass min-h-11 min-w-16 rounded-full px-4 text-ink disabled:opacity-50"
-        >
-          {on ? t("promo.duplicate.on") : t("promo.duplicate.off")}
-        </button>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="font-medium text-ink">{coupon.name} · {t("promo.review.seller", { id: coupon.sellerUserId ?? "-" })}</p>
+          <Muted>
+            {t("promo.admin.redeemed", { used: coupon.redeemedCount, quota: coupon.totalQuota ?? "∞" })} · {coupon.status}
+          </Muted>
+        </div>
+        {canStopCoupon(coupon) ? (
+          <Button variant="danger" onClick={confirmStop} disabled={stop.isPending}>
+            {t("promo.review.stop")}
+          </Button>
+        ) : (
+          <Badge label={t("promo.review.stopped")} />
+        )}
       </div>
-      {save.isSuccess ? <Muted>{t("promo.duplicate.saved")}</Muted> : null}
-      {save.isError ? <Muted>{t("promo.duplicate.saveFailed")}</Muted> : null}
+      {stop.isError ? <Muted>{errorMessage(stop.error)}</Muted> : null}
     </Panel>
   );
 }

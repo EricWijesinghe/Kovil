@@ -46,8 +46,14 @@ export default async function HomePage({ params }: Props) {
     { key: "under", title: copy(locale, "railUnder"), href: `/${locale}/products?max=10000`, list: under10k },
     { key: "trending", title: copy(locale, "railTrending"), href: `/${locale}/products`, list: trending },
   ].filter((r) => r.list.length > 0);
+  // Line check, not a dingbat glyph: UI symbols follow the 1.8 px line-icon spec.
+  const checkMark = (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" focusable="false">
+      <path d="M5 12.5l4.2 4.2L19 7" />
+    </svg>
+  );
   const trust = [
-    { mark: "✓", title: copy(locale, "trustSeller"), body: copy(locale, "trustSellerBody") },
+    { mark: checkMark, title: copy(locale, "trustSeller"), body: copy(locale, "trustSellerBody") },
     { mark: "₩", title: copy(locale, "trustPay"), body: copy(locale, "trustPayBody") },
     { mark: "↺", title: copy(locale, "trustReturns"), body: copy(locale, "trustReturnsBody") },
   ];

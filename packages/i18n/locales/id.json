@@ -638,6 +638,7 @@
     "payNow": "Bayar sekarang",
     "checkoutError": "Checkout tidak dapat dimulai. Periksa keranjang Anda dan coba lagi.",
     "nativePaymentPending": "Pembayaran dalam aplikasi belum tersedia. Silakan bayar lewat web untuk sekarang.",
+    "paymentsSettingUp": "Pembayaran sedang disiapkan. Silakan coba lagi nanti.",
     "confirming": "Mengonfirmasi pembayaran Anda…",
     "paymentFailed": "Pembayaran belum selesai",
     "paymentFailedHint": "Tidak ada tagihan yang dibuat. Anda dapat mencoba lagi dari keranjang.",

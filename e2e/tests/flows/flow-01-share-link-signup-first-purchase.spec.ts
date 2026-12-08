@@ -44,16 +44,14 @@ test.fixme("step 03 · c-email-signup · email, then two password fields with li
   await expect(page.getByText("8+ characters")).toBeVisible();
 });
 
-// fixme: verification-email notice screen (Check your inbox) not on main.
-test.fixme("step 04 · c-email-inbox · verification email notice with resend timer", async ({ page }) => {
+test("step 04 · c-email-inbox · verification email notice with resend timer", async ({ page }) => {
   await openDemo(page, "/verify-email");
   await expect(page.getByRole("heading", { name: "Verify email" })).toBeVisible();
   await expect(page.getByText("Check your inbox")).toBeVisible();
   await expect(page.getByRole("button", { name: /Resend in 0:\d\d/ })).toBeDisabled();
 });
 
-// fixme: terms agreement screen (Agreements) not on main.
-test.fixme("step 05 · c-terms · agree-to-all toggle with required and optional items", async ({ page }) => {
+test("step 05 · c-terms · agree-to-all toggle with required and optional items", async ({ page }) => {
   await openDemo(page, "/terms");
   await expect(page.getByRole("heading", { name: "Agreements" })).toBeVisible();
   const all = page.getByRole("checkbox", { name: "Agree to all" });
@@ -62,39 +60,34 @@ test.fixme("step 05 · c-terms · agree-to-all toggle with required and optional
   await expect(page.getByRole("checkbox", { name: "[Optional] Marketing email" })).toBeChecked();
 });
 
-// fixme: style survey (quiz) screens do not exist on main.
-test.fixme("step 06 · c-quiz-1 · style survey 1 picks styles in a 2-column grid with Skip", async ({ page }) => {
-  await openDemo(page, "/survey?step=1");
+test("step 06 · c-quiz-1 · style survey 1 picks styles in a 2-column grid with Skip", async ({ page }) => {
+  await openDemo(page, "/style-quiz/style");
   await expect(page.getByRole("heading", { name: "Pick styles you like" })).toBeVisible();
   await expect(page.getByText("Choose 2 or more.")).toBeVisible();
-  await page.getByRole("button", { name: "Minimal" }).click();
+  await page.getByRole("checkbox", { name: "Minimal" }).click();
   await expect(page.getByRole("button", { name: "Skip" })).toBeVisible();
 });
 
-// fixme: style survey step 2 (category) not on main.
-test.fixme("step 07 · c-quiz-2 · style survey 2 picks category", async ({ page }) => {
-  await openDemo(page, "/survey?step=2");
-  await expect(page.getByRole("heading", { name: "Category" })).toBeVisible();
+test("step 07 · c-quiz-2 · style survey 2 picks category", async ({ page }) => {
+  await openDemo(page, "/style-quiz/category");
+  await expect(page.getByRole("heading", { name: "What do you shop for?" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Skip" })).toBeVisible();
 });
 
-// fixme: style survey step 3 (usual size) not on main.
-test.fixme("step 08 · c-quiz-3 · style survey 3 picks usual size", async ({ page }) => {
-  await openDemo(page, "/survey?step=3");
-  await expect(page.getByRole("heading", { name: "Usual size" })).toBeVisible();
+test("step 08 · c-quiz-3 · style survey 3 picks usual size", async ({ page }) => {
+  await openDemo(page, "/style-quiz/size");
+  await expect(page.getByRole("heading", { name: "Your usual size" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Skip" })).toBeVisible();
 });
 
-// fixme: style survey step 4 (budget) not on main.
-test.fixme("step 09 · c-quiz-4 · style survey 4 picks budget", async ({ page }) => {
-  await openDemo(page, "/survey?step=4");
-  await expect(page.getByRole("heading", { name: "Budget" })).toBeVisible();
+test("step 09 · c-quiz-4 · style survey 4 picks budget", async ({ page }) => {
+  await openDemo(page, "/style-quiz/budget");
+  await expect(page.getByRole("heading", { name: "Budget per item" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Skip" })).toBeVisible();
 });
 
-// fixme: survey completion screen with first-purchase coupon not on main.
-test.fixme("step 10 · c-quiz-done · survey complete shows first-purchase coupon", async ({ page }) => {
-  await openDemo(page, "/survey/done");
+test("step 10 · c-quiz-done · survey complete shows first-purchase coupon", async ({ page }) => {
+  await openDemo(page, "/style-quiz/done?issued=1");
   await expect(page.getByRole("heading", { name: "Your feed is ready" })).toBeVisible();
   await expect(page.getByText("WELCOME")).toBeVisible();
   await expect(page.getByRole("button", { name: "Start shopping" })).toBeVisible();

@@ -25,24 +25,18 @@ test.describe("Flow 5: instant cancel and overseas card refund notice", () => {
     },
   );
 
-  test.fixme(
-    "step 2 order detail · Paid shows Cancel order before the seller confirms",
-    fixme("demo fixtures have no PAID order with an unconfirmed seller; app also allows immediate cancel for PREPARING (prototype: request only)"),
-    async ({ page }) => {
-      await openDemo(page, "/orders/o-2612001");
-      await expect(page.getByRole("button", { name: "Cancel order", exact: true })).toBeVisible();
-    },
-  );
+  test("step 2 order detail · Paid shows Cancel order before the seller confirms", async ({ page }) => {
+    // o-2612002 is PAID with its seller still PREPARING, so the instant cancel is open (o-2612001 has shipped).
+    await openDemo(page, "/orders/o-2612002");
+    await expect(page.getByRole("button", { name: "Cancel order", exact: true })).toBeVisible();
+  });
 
-  test.fixme(
-    "step 3 instant cancel confirmation sheet with optional reason and refund amount",
-    fixme("app cancels in one tap (CHANGE_OF_MIND), no confirmation sheet or reason picker exists"),
-    async ({ page }) => {
-      await openDemo(page, "/orders/o-2612001");
-      await page.getByRole("button", { name: "Cancel order", exact: true }).click();
-      await expect(page.getByRole("dialog")).toContainText(/refund/i);
-    },
-  );
+  test("step 3 instant cancel confirmation sheet shows the refund amount and reason picker", async ({ page }) => {
+    await openDemo(page, "/orders/o-2612002");
+    await page.getByRole("button", { name: "Cancel order", exact: true }).click();
+    await expect(page.getByText(/Refund to your card/)).toBeVisible();
+    await expect(page.getByText("Changed my mind", { exact: true })).toBeVisible();
+  });
 
   test.fixme(
     "step 4 cancel complete shows overseas card refund notice (3–10 business days, approval number)",

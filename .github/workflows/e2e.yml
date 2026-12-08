@@ -35,7 +35,7 @@ jobs:
       - if: steps.lock.outputs.present == 'true'
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - if: steps.lock.outputs.present == 'true'
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version-file: .node-version, cache: pnpm }
       - if: steps.lock.outputs.present == 'true'
         run: pnpm install --frozen-lockfile
@@ -83,7 +83,7 @@ jobs:
   # on the previous outcome, and the job itself is continue-on-error so ci.yml is never affected.
   visual:
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
-    runs-on: ${{ vars.KOVIL_RUNNER && !github.event.pull_request.head.repo.fork && vars.KOVIL_RUNNER || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04 # Playwright needs OS libs and sudo; self-hosted runners have neither
     timeout-minutes: 45
     continue-on-error: true
     env:
@@ -96,7 +96,7 @@ jobs:
       - if: steps.lock.outputs.present == 'true'
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - if: steps.lock.outputs.present == 'true'
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version-file: .node-version, cache: pnpm }
       - id: deps
         if: steps.lock.outputs.present == 'true'
