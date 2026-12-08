@@ -2,7 +2,7 @@ import { apiRequest } from "../api/client";
 
 export interface LikeState { productId: string; liked: boolean; likeCount: number }
 export interface FollowState { shopId: string; following: boolean; followerCount: number }
-export interface LikedProduct { productId: string; title: string; priceKrw: number; status: string; likeCount: number; likedAt: string }
+export interface LikedProduct { productId: string; title: string; priceKrw: number; status: string; likeCount: number; likedAt: string; compareAtKrw: number | null }
 export interface FollowedShop { shopId: string; shopName: string; followerCount: number; followedAt: string }
 export interface FeedItem { productId: string; title: string; priceKrw: number; shopId: string; shopName: string }
 export interface CursorPage<T> { items: T[]; nextCursor: string | null }
