@@ -15,7 +15,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
-/** Needs Docker (CI). Serves one launch creative, enforces the daily cap, and rejects unknown ads. */
+/**
+ * Needs Docker (CI). Serves one launch creative, enforces the daily cap, and rejects unknown ads.
+ */
 class LaunchAdFlowIT extends PostgresIntegrationTest {
 
   private static JdbcClient jdbc;

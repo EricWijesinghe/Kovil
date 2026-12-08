@@ -83,8 +83,17 @@ class LaunchAdRulesTest {
   void rejectsOutsideFlightWindow() {
     LaunchAd expired =
         new LaunchAd(
-            UUID.randomUUID(), "IMAGE", "https://cdn.example.com/a.png", null,
-            Set.of(), Set.of(), "ALL", 0, null, NOW.minusSeconds(7200), NOW.minusSeconds(1));
+            UUID.randomUUID(),
+            "IMAGE",
+            "https://cdn.example.com/a.png",
+            null,
+            Set.of(),
+            Set.of(),
+            "ALL",
+            0,
+            null,
+            NOW.minusSeconds(7200),
+            NOW.minusSeconds(1));
 
     assertThat(LaunchAdRules.eligible(expired, query("ko", "WEB", OLD_INSTALL), NOW)).isFalse();
   }
