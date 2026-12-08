@@ -6,6 +6,7 @@ public final class SellerPermissions {
   public static final String PROFILE_READ = "seller:profile:read";
   public static final String KYC_READ = "seller:kyc:read";
   public static final String KYC_REVIEW = "seller:kyc:review";
+  public static final String WITHDRAWAL_REQUEST = "seller:withdrawal:request";
 
   private SellerPermissions() {}
 }

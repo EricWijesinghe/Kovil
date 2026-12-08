@@ -21,6 +21,8 @@ public final class ErrorCode {
   public static final String FEATURE_DISABLED = "FEATURE_DISABLED";
   public static final String PASSKEY_INVALID = "PASSKEY_INVALID";
   public static final String ORDER_STATE_CONFLICT = "ORDER_STATE_CONFLICT";
+  public static final String WITHDRAWAL_BLOCKED = "WITHDRAWAL_BLOCKED";
+  public static final String WITHDRAWAL_ALREADY_REQUESTED = "WITHDRAWAL_ALREADY_REQUESTED";
   public static final String SKU_UNAVAILABLE = "SKU_UNAVAILABLE";
   public static final String CART_EMPTY = "CART_EMPTY";
   public static final String COUPON_INVALID = "COUPON_INVALID";
