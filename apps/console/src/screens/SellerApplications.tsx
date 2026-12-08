@@ -58,7 +58,7 @@ function ApplicationRow({ app }: { app: SellerApplication }) {
   );
 }
 
-function KycBlock({ kyc }: { kyc: KycSummary }) {
+export function KycBlock({ kyc }: { kyc: KycSummary }) {
   return (
     <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
       <dt className="text-dim">{t("ops.apps.kyc.level")}</dt>

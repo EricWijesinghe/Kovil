@@ -7,6 +7,7 @@ import type { SearchFilters } from "./searchFilters";
 export interface SearchState {
   items: ProductSummary[];
   facets: SearchFacets | null;
+  didYouMean: string | null;
   loading: boolean;
   loadingMore: boolean;
   error: boolean;
@@ -55,7 +56,7 @@ export function useSearch(filters: SearchFilters, enabled: boolean): SearchState
     searchCatalog(filters, page.nextCursor, locale)
       .then((next) => {
         if (gen !== generation.current) return;
-        setPage((prev) => ({ items: [...prev.items, ...next.items], nextCursor: next.nextCursor, facets: prev.facets }));
+        setPage((prev) => ({ ...prev, items: [...prev.items, ...next.items], nextCursor: next.nextCursor }));
       })
       .catch(() => { if (gen === generation.current) setError(true); })
       .finally(() => { if (gen === generation.current) setLoadingMore(false); });
@@ -66,6 +67,7 @@ export function useSearch(filters: SearchFilters, enabled: boolean): SearchState
   return {
     items: page.items,
     facets: page.facets,
+    didYouMean: page.didYouMean ?? null,
     loading,
     loadingMore,
     error,

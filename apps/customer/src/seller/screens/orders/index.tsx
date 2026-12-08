@@ -1,6 +1,7 @@
-import { Badge, Button, Empty, Failed, Field, GlassCard, Screen, Txt, color, ListSkeleton } from "@kovil/ui";
+import { Badge, Button, Empty, Failed, Field, GlassCard, listEntering, Screen, Txt, color, ListSkeleton } from "@kovil/ui";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
+import Animated, { useReducedMotion } from "react-native-reanimated";
 import { listMySellerOrders, markSellerOrderPreparing, markSellerOrderShipped } from "../../../api/commerce";
 import type { SellerOrder } from "../../../api/commerceTypes";
 import { USE_MOCK } from "../../../api/config";
@@ -14,6 +15,7 @@ type State = { status: "loading" } | { status: "error" } | { status: "ready"; it
 export default function SellerOrdersScreen() {
   const { t } = useT();
   const { token } = useSession();
+  const reduced = useReducedMotion() ?? false;
   const [state, setState] = useState<State>({ status: "loading" });
 
   const load = () => {
@@ -35,8 +37,10 @@ export default function SellerOrdersScreen() {
     <Screen>
       <Txt variant="title">{t("order.sellerOrders")}</Txt>
       {state.items.length === 0 ? <Empty icon="orders" text={t("order.sellerEmpty")} /> : null}
-      {state.items.map((o) => (
-        <SellerOrderCard key={o.id} order={o} onChanged={load} />
+      {state.items.map((o, i) => (
+        <Animated.View key={o.id} entering={listEntering(i, reduced)}>
+          <SellerOrderCard order={o} onChanged={load} />
+        </Animated.View>
       ))}
     </Screen>
   );

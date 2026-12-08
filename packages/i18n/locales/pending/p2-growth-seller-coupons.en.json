@@ -1,0 +1,89 @@
+{
+  "sellerCoupons": {
+    "title": "Coupons",
+    "create": "Create coupon",
+    "createTitle": "Create coupon",
+    "loadFailed": "Could not load coupons.",
+    "retry": "Try again",
+    "empty": "No coupons yet.",
+    "stop": "Stop",
+    "stopTitle": "Stop this coupon?",
+    "stopBody": "Stops new issuance only. Coupons already received can be used until their expiry.",
+    "stopConfirm": "Stop issuance",
+    "stopKeep": "Keep running",
+    "percentOff": "{{percent}}% off",
+    "counts": "Issued {{issued}} · Used {{used}}",
+    "totalDiscount": "Total discount",
+    "couponSales": "Coupon order sales",
+    "status": {
+      "SCHEDULED": "Scheduled",
+      "ACTIVE": "Active",
+      "STOPPED": "Stopped",
+      "ENDED": "Ended"
+    },
+    "issuance": {
+      "CLAIM": "Buyers claim it",
+      "CODE": "Buyers enter a code",
+      "AUTO": "Issued to target buyers"
+    },
+    "section": {
+      "basic": "Basic info",
+      "discount": "Discount",
+      "conditions": "Conditions and period",
+      "issuance": "Issuance method"
+    },
+    "name": "Coupon name",
+    "kind": {
+      "FIXED": "Fixed amount",
+      "PERCENT": "Percentage"
+    },
+    "amount": "Discount amount (KRW)",
+    "percent": "Discount rate (%)",
+    "maxDiscount": "Maximum discount (KRW)",
+    "minOrder": "Minimum order (KRW)",
+    "startsAt": "Starts at (ISO time)",
+    "endsAt": "Ends at (ISO time)",
+    "quantity": "Quantity (blank for unlimited)",
+    "productIds": "Target product IDs (comma-separated, blank for all)",
+    "save": "Create coupon",
+    "saveFailed": "Could not create the coupon. Try again.",
+    "error": {
+      "name": "Enter a name up to 120 characters.",
+      "amount": "Enter a positive amount. Percentage must be 1 to 100.",
+      "maxDiscount": "Percentage coupons need a maximum discount.",
+      "minOrder": "Enter a whole amount of 0 or more.",
+      "period": "Enter a window that ends after it starts and is still in the future.",
+      "quantity": "Enter a positive whole number.",
+      "productIds": "Enter product IDs as numbers.",
+      "issuance": "Choose an issuance method."
+    },
+    "preview": "Consumer preview",
+    "previewName": "Coupon name",
+    "previewSample": "On a {{amount}} order: {{discount}} off",
+    "minOrderNote": "Over {{amount}}",
+    "noMinOrder": "No minimum order",
+    "maxNote": "Up to {{amount}}"
+  },
+  "promo": {
+    "review": {
+      "title": "Seller coupons",
+      "subtitle": "Coupons in progress. Rows above 70% are marked in red.",
+      "empty": "No seller coupons in progress.",
+      "stop": "Stop",
+      "confirmStop": "Confirm stop",
+      "stopBody": "Stops new issuance only. Coupons already received can be used until their expiry.",
+      "stopped": "New issuance stopped.",
+      "loadFailed": "Could not load seller coupons.",
+      "percentOff": "{{percent}}% off",
+      "highRate": "Above 70%"
+    },
+    "duplicate": {
+      "title": "Duplicate rules",
+      "label": "Use seller and Kovil coupons together",
+      "on": "On",
+      "off": "Off",
+      "saved": "Duplicate rule saved.",
+      "saveFailed": "Could not save the rule. Try again."
+    }
+  }
+}

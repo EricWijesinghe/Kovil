@@ -34,6 +34,9 @@ export const mayEditUserRole = (actor: Role, actorId: string, target: { id: stri
 
 export const canReadAudit = (role: Role): boolean => atLeast(role, "ADMIN");
 
+/** Seller coupon review, Stop and the duplicate-rule toggle are ADMIN actions (A2-06); the server re-checks. */
+export const canManageSellerCoupons = (role: Role): boolean => atLeast(role, "ADMIN");
+
 /** Minimum role per console screen. */
 export const SCREEN_MIN_ROLE = {
   dashboard: "STAFF",
@@ -63,6 +66,7 @@ export const SCREEN_MIN_ROLE = {
   takedowns: "STAFF",
   media: "STAFF",
   userLookup: "STAFF",
+  chatEscalations: "STAFF",
 } as const satisfies Record<string, Role>;
 
 export type ScreenKey = keyof typeof SCREEN_MIN_ROLE;
