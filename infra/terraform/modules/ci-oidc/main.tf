@@ -66,6 +66,19 @@ resource "aws_iam_role_policy" "plan_state" {
   policy = data.aws_iam_policy_document.state_access.json
 }
 
+# Plan refreshes the ALB origin secret (aws_secretsmanager_secret_version), which needs GetSecretValue. Only that secret.
+data "aws_iam_policy_document" "plan_origin_secret" {
+  statement {
+    actions   = ["secretsmanager:GetSecretValue"]
+    resources = ["arn:aws:secretsmanager:${var.region}:${local.account_id}:secret:kovil/*/origin-secret*"]
+  }
+}
+
+resource "aws_iam_role_policy" "plan_origin_secret" {
+  role   = aws_iam_role.plan.id
+  policy = data.aws_iam_policy_document.plan_origin_secret.json
+}
+
 # Apply: only the `infrastructure` environment (owner approval). Scoped inline policy, no AdministratorAccess (policies.tf).
 resource "aws_iam_role" "apply" {
   name                 = "kovil-github-infra-apply"
