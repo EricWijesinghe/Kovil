@@ -63,6 +63,9 @@ final class TemplateCatalog {
         TemplateKey.QNA_ANSWERED,
         new Template("문의에 답변이 달렸습니다", "{productTitle} 상품 문의에 판매자가 답변했습니다"));
     map.put(
+        TemplateKey.VIRTUAL_ACCOUNT_REMINDER,
+        new Template("입금 기한이 얼마 남지 않았습니다", "주문 {orderNo} 가상계좌 입금이 아직 확인되지 않았습니다. 금액 {amount}원"));
+    map.put(
         TemplateKey.REFUND_CERTIFICATE,
         new Template("취소 확인서가 재발송되었습니다", "주문 {orderNo} 취소 승인번호 {approvalNo}, 환불 금액 {amount}원"));
     map.put(
@@ -101,6 +104,11 @@ final class TemplateCatalog {
         TemplateKey.QNA_ANSWERED,
         new Template(
             "Your question was answered", "{productTitle}: the seller replied to your question"));
+    map.put(
+        TemplateKey.VIRTUAL_ACCOUNT_REMINDER,
+        new Template(
+            "Deposit still pending",
+            "Order {orderNo}: no deposit yet for your {amount} KRW virtual account"));
     map.put(
         TemplateKey.REFUND_CERTIFICATE,
         new Template(
