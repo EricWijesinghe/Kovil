@@ -1,9 +1,11 @@
 import type { ReactElement } from "react";
-import { createRootRoute, createRoute, createRouter } from "@tanstack/react-router";
+import { createRootRoute, createRoute, createRouter, redirect } from "@tanstack/react-router";
 import { QueryClient } from "@tanstack/react-query";
 import { Shell } from "./ui/Shell";
-import { useSessionQuery } from "./auth/useSession";
-import { isConsoleRole } from "./auth/policy";
+import { sessionQueryOptions, useSessionQuery } from "./auth/useSession";
+import { isConsoleRole, type ScreenKey } from "./auth/policy";
+import { loadPermissions } from "./auth/usePermissions";
+import { SCREEN_PERMISSION, screenAllowed } from "./auth/routeGuard";
 import { errorMessage } from "./api/errors";
 import { Failed } from "./ui/primitives";
 import { LoginPage } from "./auth/LoginPage";
@@ -56,50 +58,60 @@ function Root() {
 }
 
 const rootRoute = createRootRoute({ component: Root });
-const route = <P extends string>(path: P, component: () => ReactElement) =>
-  createRoute({ getParentRoute: () => rootRoute, path, component });
+
+export const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, retry: 1 } } });
+
+/** Route guard from the session and /v1/me/permissions; a denied screen redirects home. Gate stays as a second check. */
+const screenGuard = (key: ScreenKey) => async () => {
+  const me = await queryClient.ensureQueryData(sessionQueryOptions);
+  // Signed out or non-console: Root renders LoginPage, so no redirect (redirecting to "/" would loop).
+  if (!me || !isConsoleRole(me.role)) return;
+  const perms = SCREEN_PERMISSION[key] === undefined ? undefined : await loadPermissions(queryClient);
+  if (!screenAllowed(key, me.role, perms)) throw redirect({ to: "/" });
+};
+
+const route = <P extends string>(path: P, component: () => ReactElement, key: ScreenKey) =>
+  createRoute({ getParentRoute: () => rootRoute, path, component, beforeLoad: screenGuard(key) });
 
 /** Search params carry `?key=` deep links from the health page and the Ctrl+K palette. */
 const keySearch = (search: Record<string, unknown>): { key?: string } =>
   typeof search.key === "string" ? { key: search.key } : {};
 
-const settingsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/settings", component: SettingsScreen, validateSearch: keySearch });
-const settingsCategoryRoute = createRoute({ getParentRoute: () => rootRoute, path: "/settings/$group", component: SettingsCategoryScreen, validateSearch: keySearch });
+const settingsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/settings", component: SettingsScreen, validateSearch: keySearch, beforeLoad: screenGuard("settings") });
+const settingsCategoryRoute = createRoute({ getParentRoute: () => rootRoute, path: "/settings/$group", component: SettingsCategoryScreen, validateSearch: keySearch, beforeLoad: screenGuard("settings") });
 
 const routeTree = rootRoute.addChildren([
-  route("/", DashboardScreen),
-  route("/review", ReviewQueueScreen),
-  route("/review/$id", ReviewDetailScreen),
-  route("/sellers", SellersScreen),
-  route("/orders", OrdersScreen),
-  route("/review-reports", ReviewReportsScreen),
-  route("/seller-applications", SellerApplicationsScreen),
-  route("/returns", ReturnsScreen),
-  route("/ads/campaigns", AdsCampaignsScreen),
-  route("/ads/campaigns/$id", AdsCampaignDetailScreen),
-  route("/cms/pages", CmsPagesScreen),
-  route("/cms/pages/$id", CmsPageEditorScreen),
-  route("/payouts", PayoutsScreen),
-  route("/funnel", FunnelScreen),
-  route("/promo/coupons", CouponAdminScreen),
-  route("/users", UsersScreen),
-  route("/audit", AuditScreen),
-  route("/recon-breaks", ReconBreaksScreen),
-  route("/flags", FlagsScreen),
-  route("/deals", DealManagerScreen),
-  route("/support", SupportQueueScreen),
-  route("/fraud", FraudReviewScreen),
-  route("/ops/brief", OpsBriefScreen),
-  route("/trust", TrustQueueScreen),
-  route("/trust/takedowns", TakedownQueueScreen),
-  route("/media/moderation", MediaModerationScreen),
-  route("/user-lookup", UserLookupScreen),
-  route("/health", HealthScreen),
+  route("/", DashboardScreen, "dashboard"),
+  route("/review", ReviewQueueScreen, "review"),
+  route("/review/$id", ReviewDetailScreen, "review"),
+  route("/sellers", SellersScreen, "sellers"),
+  route("/orders", OrdersScreen, "orders"),
+  route("/review-reports", ReviewReportsScreen, "reviewReports"),
+  route("/seller-applications", SellerApplicationsScreen, "sellerApplications"),
+  route("/returns", ReturnsScreen, "returns"),
+  route("/ads/campaigns", AdsCampaignsScreen, "ads"),
+  route("/ads/campaigns/$id", AdsCampaignDetailScreen, "ads"),
+  route("/cms/pages", CmsPagesScreen, "cms"),
+  route("/cms/pages/$id", CmsPageEditorScreen, "cms"),
+  route("/payouts", PayoutsScreen, "payouts"),
+  route("/funnel", FunnelScreen, "funnel"),
+  route("/promo/coupons", CouponAdminScreen, "coupons"),
+  route("/users", UsersScreen, "users"),
+  route("/audit", AuditScreen, "audit"),
+  route("/recon-breaks", ReconBreaksScreen, "recon"),
+  route("/flags", FlagsScreen, "flags"),
+  route("/deals", DealManagerScreen, "deals"),
+  route("/support", SupportQueueScreen, "support"),
+  route("/fraud", FraudReviewScreen, "fraud"),
+  route("/ops/brief", OpsBriefScreen, "opsBrief"),
+  route("/trust", TrustQueueScreen, "trust"),
+  route("/trust/takedowns", TakedownQueueScreen, "takedowns"),
+  route("/media/moderation", MediaModerationScreen, "media"),
+  route("/user-lookup", UserLookupScreen, "userLookup"),
+  route("/health", HealthScreen, "health"),
   settingsRoute,
   settingsCategoryRoute,
 ]);
-
-export const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, retry: 1 } } });
 
 export const router = createRouter({ routeTree, basepath: import.meta.env.BASE_URL });
 
