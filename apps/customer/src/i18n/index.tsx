@@ -5,7 +5,19 @@ import ko from "@kovil/i18n/locales/ko.json";
 import { readStoredLocale, writeStoredLocale } from "./localeStore";
 import { initialLocale, isRtl, translate, type Dict, type Locale } from "./resolve";
 
-const BUILTIN: Partial<Record<Locale, Dict>> = { en: flatten(en), ko: flatten(ko) };
+import pendingEn from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.en.json";
+import pendingKo from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.ko.json";
+import couponsEn from "@kovil/i18n/locales/pending/p2-growth-coupons.en.json";
+import couponsKo from "@kovil/i18n/locales/pending/p2-growth-coupons.ko.json";
+import wishlistEn from "@kovil/i18n/locales/pending/c1-browse-pdp-06-wishlist-cosmetics.en.json";
+import wishlistKo from "@kovil/i18n/locales/pending/c1-browse-pdp-06-wishlist-cosmetics.ko.json";
+import searchEn from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.en.json";
+import searchKo from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.ko.json";
+
+const BUILTIN: Partial<Record<Locale, Dict>> = {
+  en: flatten({ ...en, ...pendingEn, ...couponsEn, ...wishlistEn, ...searchEn }),
+  ko: flatten({ ...ko, ...pendingKo, ...couponsKo, ...wishlistKo, ...searchKo }),
+};
 // Other locales load on demand; each dynamic import becomes its own chunk.
 // shortcut: 14 of 21 locales have no loader yet and fall back to en, add a line here when each is translated.
 const LOADERS: Partial<Record<Locale, () => Promise<{ default: Record<string, unknown> }>>> = {

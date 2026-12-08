@@ -1,0 +1,47 @@
+{
+  "sellerIntegration": {
+    "title": "Integration",
+    "loadFailed": "Could not load the integration.",
+    "retry": "Try again",
+    "noSolution": "No solution connected",
+    "solutionName": "Solution name",
+    "issueKey": "Issue API key",
+    "rotateKey": "Issue new API key",
+    "disconnect": "Disconnect",
+    "status": {
+      "NOT_CONNECTED": "Not connected",
+      "CONNECTED": "Connected",
+      "DISCONNECTED": "Disconnected"
+    },
+    "lastSync": "Last sync: {time}",
+    "neverSynced": "never",
+    "keyPrefix": "Key starts with {prefix}",
+    "metrics": {
+      "products": "Products synced",
+      "stock": "Stock synced",
+      "tracking": "Tracking synced"
+    },
+    "errors": {
+      "title": "Sync errors",
+      "empty": "No sync errors.",
+      "nameInvalid": "Enter a solution name of 1 to 80 characters.",
+      "issueFailed": "Could not issue the API key. Try again.",
+      "disconnectFailed": "Could not disconnect. Try again.",
+      "copyFailed": "Copy is not available here. Select the key and copy it."
+    },
+    "scope": {
+      "PRODUCT": "Product",
+      "STOCK": "Stock",
+      "ORDER": "Order",
+      "INVOICE": "Invoice",
+      "TRACKING": "Tracking"
+    },
+    "key": {
+      "title": "New API key",
+      "once": "This key is shown once. Copy it now. Issuing a new key stops the previous one.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "done": "Done"
+    }
+  }
+}

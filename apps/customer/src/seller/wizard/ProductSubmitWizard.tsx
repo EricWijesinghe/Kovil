@@ -136,7 +136,7 @@ export function RejectionNotice({ product, onResubmit, busy }: { product: Seller
   const { t } = useT();
   return (
     <GlassCard strong>
-      <Txt tone={color.danger}>{t("seller.product.rejected")}</Txt>
+      <Txt tone={color.danger}>{t(product.status === "TAKEN_DOWN" ? "seller.product.takenDown" : "seller.product.rejected")}</Txt>
       <Txt variant="caption" dim>{product.reviewNote ?? t("seller.product.noReason")}</Txt>
       <Button label={t("seller.product.resubmit")} onPress={onResubmit} busy={busy} />
     </GlassCard>

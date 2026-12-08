@@ -1,0 +1,23 @@
+{
+  "ao": {
+    "tab": {
+      "all": "전체 주문",
+      "MISSING_ENTRY": "송장 미입력",
+      "NOT_COLLECTED_48H": "집하 미확인 (48시간)",
+      "DELIVERED_NO_COLLECTION": "집하 없이 배송 완료",
+      "DUPLICATE_TRACKING": "송장 중복"
+    },
+    "type": {
+      "MISSING_ENTRY": "발송 기한이 지났는데 송장이 없음",
+      "NOT_COLLECTED_48H": "송장 입력 후 48시간 동안 집하 기록 없음",
+      "DELIVERED_NO_COLLECTION": "집하 기록 없이 배송 완료",
+      "DUPLICATE_TRACKING": "같은 송장 번호가 다른 주문에도 사용됨"
+    },
+    "orderNo": "주문번호",
+    "trackingNo": "송장번호",
+    "sellerId": "판매자 ID",
+    "search": "검색",
+    "none": "없음",
+    "anomalyEmpty": "이 항목에 이상 건이 없습니다"
+  }
+}

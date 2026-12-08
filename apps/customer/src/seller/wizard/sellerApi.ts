@@ -54,3 +54,20 @@ export const getSellerProduct = (token: string | undefined, id: string) =>
 /** DRAFT or REJECTED to PENDING_REVIEW. Illegal transitions answer 409 ILLEGAL_TRANSITION. */
 export const submitSellerProduct = (token: string | undefined, id: string) =>
   apiRequest<SellerProductRef>(`/v1/seller/products/${encodeURIComponent(id)}/submit`, { method: "POST", token });
+
+/** Partial edit of a DRAFT or REJECTED product (LIVE edits go through review). */
+export interface SellerProductPatch {
+  title?: string;
+  description?: string;
+  priceKrw?: number;
+  brand?: string;
+  categoryId?: string;
+  fit?: Fit;
+}
+
+export const updateSellerProduct = (token: string | undefined, id: string, body: SellerProductPatch) =>
+  apiRequest<SellerProductRef>(`/v1/seller/products/${encodeURIComponent(id)}`, { method: "PATCH", token, body });
+
+/** Replaces the exposure attributes (style, season, tags...) after server schema validation. */
+export const putSellerProductAttributes = (token: string | undefined, id: string, attributes: Record<string, unknown>) =>
+  apiRequest<unknown>(`/v1/seller/products/${encodeURIComponent(id)}/attributes`, { method: "PUT", token, body: { attributes } });

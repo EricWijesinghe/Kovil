@@ -36,11 +36,30 @@ export async function createProduct(draft: NewProductDraft, token: string | unde
 
 export type SellerProductStatus = "DRAFT" | "PENDING_REVIEW" | "REJECTED" | "LIVE" | "PAUSED" | "DELISTED" | "TAKEN_DOWN";
 
+/** Coded admin takedown reasons (backend TakedownReason). OTHER carries a memo in reviewNote. */
+export type TakedownReasonCode = "FALSE_CLAIM" | "MISSING_LABEL" | "PROHIBITED_ITEM" | "IMAGE_THEFT" | "PRICING_ERROR" | "OTHER";
+
 /** Seller list row: the catalog product plus the review state the seller must see. */
-export type SellerProductListItem = Product & { status: SellerProductStatus; reviewNote: string | null };
+export type SellerProductListItem = Product & {
+  status: SellerProductStatus;
+  reviewNote: string | null;
+  takedownReason: TakedownReasonCode | null;
+  updatedAt?: string;
+};
 
 /** Seller's own products (all statuses). Mock returns the sample catalog as LIVE. */
 export async function listMyProducts(token: string | undefined): Promise<SellerProductListItem[]> {
-  if (USE_MOCK) return MOCK_PRODUCTS.map((p) => ({ ...p, status: "LIVE" as const, reviewNote: null }));
+  if (USE_MOCK) return MOCK_PRODUCTS.map((p) => ({ ...p, status: "LIVE" as const, reviewNote: null, takedownReason: null }));
   return (await apiRequest<Page<SellerProductListItem>>("/v1/seller/products", { token })).items;
+}
+
+/** One of my products, with takedown reason and admin note when taken down. */
+export async function getMyProduct(id: string, token: string | undefined): Promise<SellerProductListItem> {
+  if (USE_MOCK) {
+    // shortcut: mock returns a fixed takedown so the s-deleted screen renders in dev; real data comes from the API.
+    const base = MOCK_PRODUCTS.find((p) => p.id === id) ?? MOCK_PRODUCTS[0];
+    if (!base) throw new Error("mock catalog empty");
+    return { ...base, status: "TAKEN_DOWN", reviewNote: "", takedownReason: "PRICING_ERROR", updatedAt: new Date().toISOString() };
+  }
+  return apiRequest<SellerProductListItem>(`/v1/seller/products/${encodeURIComponent(id)}`, { token });
 }

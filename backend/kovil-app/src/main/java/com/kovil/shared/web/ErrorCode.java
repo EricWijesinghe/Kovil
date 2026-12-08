@@ -34,6 +34,7 @@ public final class ErrorCode {
   public static final String TRACKING_DUPLICATE = "TRACKING_DUPLICATE";
   public static final String TRACKING_LOOKUP_FAILED = "TRACKING_LOOKUP_FAILED";
   public static final String IMPORT_INVALID = "IMPORT_INVALID";
+  public static final String PERIOD_DISCOUNT_OVERLAP = "PERIOD_DISCOUNT_OVERLAP";
   public static final String IDEMPOTENCY_KEY_REUSED = "IDEMPOTENCY_KEY_REUSED";
   public static final String IDEMPOTENCY_IN_PROGRESS = "IDEMPOTENCY_IN_PROGRESS";
 

@@ -1576,6 +1576,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/returns/{id}/help": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask Kovil to step in on a rejected claim (starts the 10-business-day escalation timer) */
+        post: operations["requestReturnHelp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/orders/{orderId}/shipments": {
         parameters: {
             query?: never;
@@ -5632,6 +5649,20 @@ export interface components {
             pickupTrackingNo?: string | null;
             /** Format: date-time */
             requestedAt: string;
+            /**
+             * Format: int64
+             * @description Seller id, used to open the claim chat thread
+             */
+            sellerId?: number;
+            /** @description Seller's rejection reason, set once REJECTED */
+            rejectReason?: string | null;
+            /** Format: date-time */
+            helpRequestedAt?: string | null;
+            /**
+             * Format: date-time
+             * @description Business-day escalation deadline after a help request
+             */
+            helpEscalationDueAt?: string | null;
         };
         PickupRequest: {
             carrier: components["schemas"]["CarrierCode"];
@@ -6549,6 +6580,8 @@ export interface components {
             requesterId?: string;
             /** Format: uuid */
             assigneeId?: string | null;
+            /** @description Open with no staff reply after 24 business hours (Asia/Seoul, Mon-Fri 09:00-18:00) */
+            overdue?: boolean;
         };
         AdminSupportTicketDetail: {
             ticket?: components["schemas"]["AdminSupportTicket"];
@@ -9967,6 +10000,32 @@ export interface operations {
             401: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
+        };
+    };
+    requestReturnHelp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Return request with help state */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReturnView"];
+                };
+            };
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
         };
     };
     listMyOrderShipments: {

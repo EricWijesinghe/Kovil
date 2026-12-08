@@ -42,7 +42,7 @@ final class DiscountCalculator {
   private static long eligibleSubtotal(CouponRow coupon, List<Line> lines) {
     long sum = 0;
     for (Line line : lines) {
-      if (coupon.platformFunded() || line.sellerUserId() == coupon.sellerUserId()) {
+      if (covers(coupon, line)) {
         sum += line.lineTotalKrw();
       }
     }
@@ -52,12 +52,26 @@ final class DiscountCalculator {
     return sum;
   }
 
+  /** A seller coupon covers its own seller's lines, narrowed to its targets when it has any. */
+  private static boolean covers(CouponRow coupon, Line line) {
+    if (!coupon.platformFunded() && line.sellerUserId() != coupon.sellerUserId()) {
+      return false;
+    }
+    return coupon.targetProductIds().isEmpty()
+        || coupon.targetProductIds().contains(line.productPublicId());
+  }
+
   private static long rawDiscount(CouponRow coupon, long eligible) {
     if ("FIXED".equals(coupon.kind())) {
       return Math.min(coupon.valueKrw(), eligible);
     }
-    long percentOff = eligible * coupon.percent() / PERCENT_BASE;
+    long percentOff = percentOff(eligible, coupon.percent());
     return coupon.capKrw() == null ? percentOff : Math.min(percentOff, coupon.capKrw());
+  }
+
+  /** Whole KRW off {@code base} at {@code percent}, rounded down. Shared with period discounts. */
+  static long percentOff(long base, long percent) {
+    return base * percent / PERCENT_BASE;
   }
 
   static ApiException notApplicable(String detail) {

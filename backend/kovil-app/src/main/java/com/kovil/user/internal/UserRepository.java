@@ -106,6 +106,23 @@ public class UserRepository {
         .single();
   }
 
+  /** True when a new row was written; an existing grant is left alone. */
+  public boolean grantRoleIfAbsent(long userId, Role role) {
+    return jdbc.sql(
+                "INSERT INTO user_role (user_id, role) VALUES (:id, :role) ON CONFLICT DO NOTHING")
+            .param("id", userId)
+            .param("role", role.name())
+            .update()
+        > 0;
+  }
+
+  public boolean anyHolds(Role role) {
+    return jdbc.sql("SELECT EXISTS (SELECT 1 FROM user_role WHERE role = :role)")
+        .param("role", role.name())
+        .query(Boolean.class)
+        .single();
+  }
+
   public void grantRole(long userId, Role role) {
     jdbc.sql("INSERT INTO user_role (user_id, role) VALUES (:id, :role)")
         .param("id", userId)

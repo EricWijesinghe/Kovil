@@ -1,12 +1,13 @@
-import { Press, Txt, color } from "@kovil/ui";
+import { Icon, Press, Txt, color } from "@kovil/ui";
 import { StyleSheet, View } from "react-native";
 import { useT } from "../i18n";
-import type { InboxItem } from "./inboxModel";
+import { KIND_ICON, type InboxItem } from "./inboxModel";
 
-/** One inbox row. Unread state is a dot plus a label, never colour alone. */
+/** One inbox row: type icon, one line, body. Unread state is a dot plus a label, never colour alone. */
 export function InboxRow({ item, onOpen }: { item: InboxItem; onOpen: (item: InboxItem) => void }) {
   const { t } = useT();
   const state = item.read ? t("inbox.read") : t("inbox.unread");
+  const isDeal = item.kind === "DEAL";
   return (
     <Press
       onPress={() => onOpen(item)}
@@ -15,9 +16,10 @@ export function InboxRow({ item, onOpen }: { item: InboxItem; onOpen: (item: Inb
       style={styles.row}
     >
       <View style={[styles.dot, item.read && styles.dotRead]} />
+      <Icon name={KIND_ICON[item.kind]} size={20} color={isDeal ? color.savings.text : color.text} />
       <View style={styles.grow}>
         <Txt variant="bodyLg" dim={item.read}>{item.title}</Txt>
-        {item.body ? <Txt variant="caption" dim>{item.body}</Txt> : null}
+        {item.body ? <Txt variant="caption" dim={!isDeal} tone={isDeal ? color.savings.text : undefined}>{item.body}</Txt> : null}
       </View>
     </Press>
   );

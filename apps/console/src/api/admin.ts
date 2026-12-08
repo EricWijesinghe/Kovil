@@ -3,8 +3,16 @@ import { primaryRole, type Role } from "../auth/policy";
 import { stepUpHeaders, type StepUpIssued } from "../auth/stepUp";
 import type {
   AdminMeDto, AdminUser, AdminUserDto, AuditEntry, ChangeRequest, KpiSummary, LoginChallenge,
-  AdminOrderItem, Me, Page, Payout, PayoutStatus, ReconciliationReport, ReviewDetail, ReviewItem, SellerItem, SettingItem,
+  AdminOrderItem, ExceptionRefundBody, Me, Page, PaymentExceptionRow, PaymentRefunds, Payout, VirtualAccountRow, PayoutStatus, ReconciliationReport, WeeklyStatement, ReviewDetail, ReviewItem, SellerItem, SettingItem,
+  TrackingAnomalyItem, TrackingAnomalyType,
 } from "./types";
+
+/** Order search filters; empty values are dropped from the query string. */
+export type OrderSearch = {
+  orderNo?: string;
+  trackingNo?: string;
+  sellerId?: string;
+};
 
 // shortcut: kpis are not in the P1 contract (openapi.yaml v0.2.0); they stay on mock paths until P2+. Orders follow v0.3.0.
 const toMe = (m: AdminMeDto): Me => ({ id: m.id, displayName: m.displayName, role: primaryRole(m.roles ?? []), mfaEnrolled: m.mfaEnrolled });
@@ -33,7 +41,9 @@ export const createAdminApi = (api: ApiClient) => ({
     api.send<ReviewDetail>("PUT", `/v1/admin/products/${id}/category`, { categoryId }),
 
   sellers: (cursor?: string) => api.get<Page<SellerItem>>("/v1/admin/sellers", { cursor }),
-  orders: (cursor?: string) => api.get<Page<AdminOrderItem>>("/v1/admin/orders", { cursor }),
+  orders: (cursor?: string, search: OrderSearch = {}) =>
+    api.get<Page<AdminOrderItem>>("/v1/admin/orders", { cursor, ...search }),
+  anomalies: (type?: TrackingAnomalyType) => api.get<TrackingAnomalyItem[]>("/v1/admin/orders/anomalies", { type }),
 
   users: (q: string, cursor?: string) =>
     api.get<Page<AdminUserDto>>("/v1/admin/users", { q, cursor }).then((p) => ({ ...p, items: p.items.map(toUser) })),
@@ -59,6 +69,15 @@ export const createAdminApi = (api: ApiClient) => ({
   rejectPayout: (id: string) => api.send<Payout>("POST", `/v1/admin/payouts/${id}/reject`),
   proposePayoutBatch: () => api.send<{ batchId: string; proposed: number }>("POST", "/v1/admin/payouts/batches"),
   reconciliation: (date?: string) => api.get<ReconciliationReport>("/v1/admin/settlement/reconciliation", { date }),
+  refundLookup: (orderId: string, overseasOnly: boolean) =>
+    api.get<PaymentRefunds[]>("/v1/admin/refunds", { orderId, overseasOnly: String(overseasOnly) }),
+  resendCertificate: (paymentId: string) =>
+    api.send<void>("POST", `/v1/admin/refunds/${paymentId}/resend-certificate`),
+  virtualAccounts: (status: string) => api.get<VirtualAccountRow[]>("/v1/admin/payments/virtual-accounts", { status }),
+  paymentExceptions: (status: string) => api.get<PaymentExceptionRow[]>("/v1/admin/payments/exceptions", { status }),
+  refundException: (id: string, body: ExceptionRefundBody, stepUpToken?: string) =>
+    api.send<void>("POST", `/v1/admin/payments/exceptions/${id}/refund`, body, stepUpHeaders(stepUpToken)),
+  weeklyStatement: (date?: string) => api.get<WeeklyStatement>("/v1/admin/settlement/weekly", { date }),
 
   settings: () => api.get<SettingItem[]>("/v1/admin/settings"),
   saveSetting: (key: string, value: string, stepUpToken?: string) =>

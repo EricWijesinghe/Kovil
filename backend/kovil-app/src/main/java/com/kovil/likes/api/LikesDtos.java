@@ -20,7 +20,8 @@ public final class LikesDtos {
       long priceKrw,
       String status,
       long likeCount,
-      Instant likedAt) {}
+      Instant likedAt,
+      Long compareAtKrw) {}
 
   public record FollowedShop(
       UUID shopId, String shopName, long followerCount, Instant followedAt) {}

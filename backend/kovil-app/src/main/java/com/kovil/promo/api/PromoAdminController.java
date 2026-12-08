@@ -39,6 +39,13 @@ class PromoAdminController {
     this.admin = admin;
   }
 
+  /** Percent coupons above the review threshold (70%), waiting for staff review. */
+  @GetMapping("/review")
+  @PreAuthorize(READ)
+  List<CouponView> needingReview() {
+    return admin.needingReview();
+  }
+
   @GetMapping
   @PreAuthorize(READ)
   List<CouponView> list() {

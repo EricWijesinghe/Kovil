@@ -3,16 +3,20 @@ import type { ReturnView } from "../api/sellerOps";
 import { useT } from "../i18n";
 import { InspectionActions } from "./InspectionActions";
 import { ReturnDecision } from "./ReturnDecision";
-import { canDecide, canInspect, statusKey } from "./returns";
+import { awaitsReturn, canDecide, canInspect, statusKey } from "./returns";
 
-/** One return request: status, then the action its state allows (approve/reject or inspection). */
+/** Claim summary card (S-27): reason, desired resolution and quantity, then the state's action. */
 export function ReturnCard({ row, onChanged }: { row: ReturnView; onChanged: () => void }) {
   const { t } = useT();
   return (
     <GlassCard>
       <Badge label={t(statusKey(row.status))} />
-      <Txt>{t(`sellerOps.returns.kind.${row.kind}`)} · {t(`sellerOps.returns.reason.${row.reasonCode}`)} × {row.qty}</Txt>
+      <Txt variant="caption">{t("sellerOps.claim.summary")}</Txt>
+      <Txt>{t("sellerOps.claim.reason")}: {t(`sellerOps.returns.reason.${row.reasonCode}`)}</Txt>
+      <Txt>{t("sellerOps.claim.resolution")}: {t(`sellerOps.returns.kind.${row.kind}`)}</Txt>
+      <Txt>{t("sellerOps.claim.quantity")}: {row.qty}</Txt>
       {canDecide(row) ? <ReturnDecision id={row.id} onChanged={onChanged} /> : null}
+      {awaitsReturn(row) ? <Txt accessibilityRole="text">{t("sellerOps.claim.awaitingReturn")}</Txt> : null}
       {canInspect(row) ? <InspectionActions id={row.id} onChanged={onChanged} /> : null}
     </GlassCard>
   );
