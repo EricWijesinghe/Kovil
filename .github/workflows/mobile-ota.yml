@@ -52,4 +52,4 @@ jobs:
       - name: Publish OTA update to channel prod
         if: steps.changed.outputs.run == 'true'
         working-directory: apps/customer
-        run: npx --yes eas-cli@latest update --channel prod --message "${{ github.event.workflow_run.head_sha }}" --non-interactive
+        run: npx --yes eas-cli@latest update --channel prod --message "${{ github.event.workflow_run.head_sha || github.sha }}" --non-interactive
