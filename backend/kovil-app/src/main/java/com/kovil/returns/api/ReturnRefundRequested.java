@@ -1,5 +1,6 @@
 package com.kovil.returns.api;
 
+import com.kovil.payment.api.RefundAccount;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -18,4 +19,6 @@ public record ReturnRefundRequested(
     long recoveryKrw,
     long sellerRecoveryKrw,
     ReturnReason reason,
-    Instant requestedAt) {}
+    Instant requestedAt,
+    /** Null unless the order was paid by virtual account. */
+    RefundAccount refundAccount) {}

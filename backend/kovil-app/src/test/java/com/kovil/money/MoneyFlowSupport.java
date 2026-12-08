@@ -1,12 +1,18 @@
 package com.kovil.money;
 
+import com.kovil.integration.carrier.api.CarrierCode;
 import com.kovil.loyalty.internal.LoyaltyLedger;
 import com.kovil.money.MoneyFakesConfig.FakeToss;
 import com.kovil.order.internal.CheckoutService;
 import com.kovil.order.internal.OrderService;
 import com.kovil.order.internal.SellerOrderService;
 import com.kovil.payment.api.PaymentDtos.ConfirmRequest;
+import com.kovil.payment.api.RefundAccountBody;
 import com.kovil.payment.internal.PaymentConfirmService;
+import com.kovil.returns.api.ReturnDtos.CreateReturnRequest;
+import com.kovil.returns.api.ReturnDtos.InspectionRequest;
+import com.kovil.returns.api.ReturnKind;
+import com.kovil.returns.api.ReturnReason;
 import com.kovil.returns.internal.ReturnQuoteService;
 import com.kovil.returns.internal.ReturnService;
 import com.kovil.returns.internal.SellerReturnService;
@@ -339,6 +345,37 @@ abstract class MoneyFlowSupport extends PostgresIntegrationTest {
   protected void payAndAwaitPaid(long buyerId, UUID orderId, long amountKrw, String paymentKey) {
     payments.confirm(buyerId, new ConfirmRequest(paymentKey, orderId, amountKrw));
     await("order PAID", () -> "PAID".equals(orderStatus(orderId)));
+  }
+
+  /**
+   * Files, approves, picks up, receives and passes one return of the line; returns the refunded
+   * amount. account is the buyer's refund account (virtual-account orders only).
+   */
+  protected long completeReturn(
+      long buyer, long seller, UUID orderId, Sku sku, RefundAccountBody account) {
+    UUID returnId =
+        returns
+            .request(
+                buyer,
+                orderId,
+                new CreateReturnRequest(
+                    orderLineId(orderId, sku),
+                    ReturnKind.RETURN,
+                    ReturnReason.SIZE_MISMATCH,
+                    null,
+                    1,
+                    null,
+                    List.of(),
+                    account))
+            .id();
+    sellerReturns.approve(seller, returnId);
+    sellerReturns.schedulePickup(seller, returnId, CarrierCode.CJ_LOGISTICS, "IT-PICKUP");
+    sellerReturns.receive(seller, returnId);
+    sellerReturns.inspect(seller, returnId, new InspectionRequest(true, null));
+    return jdbc.sql("SELECT amount_krw FROM payment_refund WHERE id = :id")
+        .param("id", returnId)
+        .query(Long.class)
+        .single();
   }
 
   /** Amount of the most recent Toss cancel. */

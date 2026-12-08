@@ -1,4 +1,4 @@
-import type { ReturnKind, ReturnReason, ShipmentView } from "../api/returns";
+import type { RefundAccountDraft, ReturnKind, ReturnReason, ShipmentView } from "../api/returns";
 
 /** 청약철회 window: 7 days from delivery (openapi POST /v1/orders/{orderId}/returns). */
 export const RETURN_WINDOW_DAYS = 7;
@@ -33,6 +33,11 @@ export function returnQtyOptions(lineQty: number): number[] {
 /** Exchange needs a replacement variant; a plain return does not. */
 export function canSubmitReturn(kind: ReturnKind, exchangeSkuId: string | undefined): boolean {
   return kind === "RETURN" || exchangeSkuId !== undefined;
+}
+
+/** Client-side hint only: the server re-validates and answers 422. Same rules as RefundAccount.java. */
+export function isRefundAccountValid(d: RefundAccountDraft): boolean {
+  return /^\d{2,3}$/.test(d.bankCode) && /^\d{4,20}$/.test(d.accountNumber) && /^[\p{L} .'-]{1,20}$/u.test(d.holderName);
 }
 
 /** Maps a server problem code to an i18n key; unknown codes fall back to the generic message. */

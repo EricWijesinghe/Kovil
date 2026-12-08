@@ -1,9 +1,11 @@
 package com.kovil.returns.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 
 import com.kovil.loyalty.api.LoyaltyApi;
 import com.kovil.loyalty.api.LoyaltyApi.PointsReversal;
+import com.kovil.payment.api.PaymentApi;
 import com.kovil.returns.api.ReturnQuoteView;
 import com.kovil.returns.api.ReturnQuoteView.SellerSplit;
 import com.kovil.returns.internal.ReturnQuoteService.RequestedLine;
@@ -56,7 +58,8 @@ class ReturnQuoteIT extends PostgresIntegrationTest {
             return new PointsReversal(0L, 0L);
           }
         };
-    quotes = new ReturnQuoteService(new ReturnQuoteRepository(jdbc), noPoints);
+    quotes =
+        new ReturnQuoteService(new ReturnQuoteRepository(jdbc), noPoints, mock(PaymentApi.class));
   }
 
   @BeforeEach

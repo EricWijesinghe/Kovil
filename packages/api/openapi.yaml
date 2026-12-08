@@ -8914,6 +8914,9 @@ components:
           type: integer
           format: int64
           description: Cash refunded to the buyer for this return
+        refundAccountRequired:
+          type: boolean
+          description: True for a virtual-account order; the return request must carry refundAccount
     ReturnQuoteLine:
       type: object
       required:
@@ -8966,6 +8969,25 @@ components:
         spendRestoreKrw:
           type: integer
           format: int64
+    RefundAccountBody:
+      type: object
+      description: Buyer bank account a virtual-account refund is sent to. Sealed at rest, never logged.
+      required:
+      - bankCode
+      - accountNumber
+      - holderName
+      additionalProperties: false
+      properties:
+        bankCode:
+          type: string
+          pattern: '^[0-9]{2,3}$'
+          description: Toss bank code (2 or 3 digits), not the KFTC code
+        accountNumber:
+          type: string
+          pattern: '^[0-9]{4,20}$'
+        holderName:
+          type: string
+          maxLength: 20
     ReturnRequestCreate:
       type: object
       required:
@@ -8993,6 +9015,9 @@ components:
           type: string
           format: uuid
           description: Variant public id; EXCHANGE only, must be another size of the same product
+        refundAccount:
+          $ref: '#/components/schemas/RefundAccountBody'
+          description: Required when the order is a virtual-account payment (ReturnQuoteView.refundAccountRequired)
         photoKeys:
           type: array
           maxItems: 5

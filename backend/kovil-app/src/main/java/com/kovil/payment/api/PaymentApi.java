@@ -21,9 +21,15 @@ public interface PaymentApi {
   /**
    * Refunds part of a confirmed payment at the PG. retainedKrw is the coupon recovery the buyer
    * keeps on that return. refundKey (the return id) is the cancel Idempotency-Key, so a retried
-   * event never refunds twice.
+   * event never refunds twice. refundAccount is required when the payment is virtual-account.
    */
-  void refundPartial(UUID orderId, long amountKrw, long retainedKrw, String reason, UUID refundKey);
+  void refundPartial(
+      UUID orderId,
+      long amountKrw,
+      long retainedKrw,
+      String reason,
+      UUID refundKey,
+      RefundAccount refundAccount);
 
   /**
    * Receipt links (카드전표, 현금영수증) of the buyer's payments on one order.

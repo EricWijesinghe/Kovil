@@ -1,19 +1,18 @@
-package com.kovil.payment.internal;
+package com.kovil.payment.api;
 
-import com.kovil.payment.api.RefundAccount;
 import com.kovil.shared.crypto.FieldCipher;
 
 /**
- * Seals a virtual-account refund account for payment_refund; the bank and holder never sit in plain
- * text.
+ * Seals a virtual-account refund account for storage (payment_refund, return_request); the bank and
+ * holder never sit in plain text.
  */
-final class RefundAccountCodec {
+public final class RefundAccountCodec {
 
   private static final String SEPARATOR = "|";
 
   private RefundAccountCodec() {}
 
-  static byte[] seal(FieldCipher cipher, RefundAccount account) {
+  public static byte[] seal(FieldCipher cipher, RefundAccount account) {
     if (account == null) {
       return null;
     }
@@ -21,12 +20,12 @@ final class RefundAccountCodec {
         String.join(SEPARATOR, account.bankCode(), account.accountNumber(), account.holderName()));
   }
 
-  static RefundAccount open(FieldCipher cipher, byte[] sealed) {
+  public static RefundAccount open(FieldCipher cipher, byte[] sealed) {
     if (sealed == null) {
       return null;
     }
     // RefundAccount validation forbids the separator inside any field, so the split is exact.
-    String[] parts = cipher.decrypt(sealed).split("\\|", -1);
+    String[] parts = cipher.decrypt(sealed).split(java.util.regex.Pattern.quote(SEPARATOR), -1);
     return new RefundAccount(parts[0], parts[1], parts[2]);
   }
 }

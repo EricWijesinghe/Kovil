@@ -2,13 +2,8 @@ package com.kovil.money;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.kovil.integration.carrier.api.CarrierCode;
 import com.kovil.order.api.OrderDtos.ShipmentRequest;
-import com.kovil.returns.api.ReturnDtos.CreateReturnRequest;
-import com.kovil.returns.api.ReturnDtos.InspectionRequest;
-import com.kovil.returns.api.ReturnKind;
 import com.kovil.returns.api.ReturnQuoteView;
-import com.kovil.returns.api.ReturnReason;
 import com.kovil.returns.internal.ReturnQuoteService.RequestedLine;
 import com.kovil.shipping.api.ShipmentApi;
 import java.util.List;
@@ -45,13 +40,13 @@ class ShipReturnRefundIT extends MoneyFlowSupport {
 
     ReturnQuoteView quoteA = quote(buyer, orderId, lineA);
     assertThat(quoteA.refundKrw()).isEqualTo(16_001L);
-    assertThat(completeReturn(buyer, seller, orderId, lineA)).isEqualTo(quoteA.refundKrw());
+    assertThat(completeReturn(buyer, seller, orderId, lineA, null)).isEqualTo(quoteA.refundKrw());
     assertThat(lastCancelAmount()).isEqualTo(quoteA.refundKrw());
     assertThat(refunded(orderId)).isEqualTo(16_001L);
 
     ReturnQuoteView quoteB = quote(buyer, orderId, lineB);
     assertThat(quoteB.refundKrw()).isEqualTo(11_999L);
-    assertThat(completeReturn(buyer, seller, orderId, lineB)).isEqualTo(quoteB.refundKrw());
+    assertThat(completeReturn(buyer, seller, orderId, lineB, null)).isEqualTo(quoteB.refundKrw());
     assertThat(lastCancelAmount()).isEqualTo(quoteB.refundKrw());
 
     assertThat(refunded(orderId)).isEqualTo(captured(orderId));
@@ -67,31 +62,5 @@ class ShipReturnRefundIT extends MoneyFlowSupport {
 
   private ReturnQuoteView quote(long buyer, UUID orderId, Sku sku) {
     return quotes.quote(buyer, orderId, List.of(new RequestedLine(orderLineId(orderId, sku), 1)));
-  }
-
-  /** Files, approves, picks up, receives and passes one return; returns the refunded amount. */
-  private long completeReturn(long buyer, long seller, UUID orderId, Sku sku) {
-    UUID returnId =
-        returns
-            .request(
-                buyer,
-                orderId,
-                new CreateReturnRequest(
-                    orderLineId(orderId, sku),
-                    ReturnKind.RETURN,
-                    ReturnReason.SIZE_MISMATCH,
-                    null,
-                    1,
-                    null,
-                    List.of()))
-            .id();
-    sellerReturns.approve(seller, returnId);
-    sellerReturns.schedulePickup(seller, returnId, CarrierCode.CJ_LOGISTICS, "IT-PICKUP");
-    sellerReturns.receive(seller, returnId);
-    sellerReturns.inspect(seller, returnId, new InspectionRequest(true, null));
-    return jdbc.sql("SELECT amount_krw FROM payment_refund WHERE id = :id")
-        .param("id", returnId)
-        .query(Long.class)
-        .single();
   }
 }
