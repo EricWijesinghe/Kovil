@@ -19,11 +19,12 @@ class SellerSettlementQueriesTest {
   }
 
   @Test
-  void rejectsPeriodLongerThanAYear() {
+  void rejectsPeriodLongerThan366InclusiveDays() {
+    // 2025-01-01..2026-01-02 is 367 inclusive days.
     assertThatThrownBy(
             () ->
                 queries.statement(
-                    1L, LocalDate.of(2025, 1, 1), LocalDate.of(2026, 1, 1), 10))
+                    1L, LocalDate.of(2025, 1, 1), LocalDate.of(2026, 1, 2), 10))
         .isInstanceOf(IllegalArgumentException.class);
   }
 }
