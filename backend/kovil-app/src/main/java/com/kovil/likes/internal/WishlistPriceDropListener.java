@@ -32,7 +32,8 @@ class WishlistPriceDropListener {
       return;
     }
     String percent = String.valueOf(discountPercent(event.oldPriceKrw(), event.newPriceKrw()));
-    Map<String, String> vars = Map.of("productId", event.productId().toString(), "percent", percent);
+    Map<String, String> vars =
+        Map.of("productId", event.productId().toString(), "percent", percent);
     repo.productId(event.productId())
         .ifPresent(
             id -> {
