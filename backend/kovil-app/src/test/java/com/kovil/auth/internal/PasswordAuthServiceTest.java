@@ -140,9 +140,7 @@ class PasswordAuthServiceTest {
     when(accounts.findByEmail(anyString())).thenReturn(Optional.of(USER));
 
     assertThatThrownBy(
-            () ->
-                service.signUp(
-                    signUpBody(LocalDate.of(1990, 1, 1), true), TestFixtures.INFO))
+            () -> service.signUp(signUpBody(LocalDate.of(1990, 1, 1), true), TestFixtures.INFO))
         .isInstanceOf(ApiException.class)
         .satisfies(e -> assertThat(((ApiException) e).code()).isEqualTo(ErrorCode.EMAIL_TAKEN));
   }
@@ -160,9 +158,7 @@ class PasswordAuthServiceTest {
   @Test
   void missingRequiredConsentIsRejected() {
     assertThatThrownBy(
-            () ->
-                service.signUp(
-                    signUpBody(LocalDate.of(1990, 1, 1), false), TestFixtures.INFO))
+            () -> service.signUp(signUpBody(LocalDate.of(1990, 1, 1), false), TestFixtures.INFO))
         .isInstanceOf(ApiException.class)
         .satisfies(
             e -> assertThat(((ApiException) e).code()).isEqualTo(ErrorCode.CONSENT_REQUIRED));

@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 final class SignUpPolicy {
 
   static final int MIN_AGE = 14;
+
   /** Terms version the server accepts. Clients must agree to this exact version. */
   static final String TERMS_VERSION = "v1";
 
@@ -17,7 +18,8 @@ final class SignUpPolicy {
 
   static void requireAge(LocalDate birthDate, LocalDate today) {
     if (birthDate.isAfter(today) || Period.between(birthDate, today).getYears() < MIN_AGE) {
-      throw new ApiException(HttpStatus.FORBIDDEN, ErrorCode.AGE_RESTRICTED, "Age 14 or older only");
+      throw new ApiException(
+          HttpStatus.FORBIDDEN, ErrorCode.AGE_RESTRICTED, "Age 14 or older only");
     }
   }
 

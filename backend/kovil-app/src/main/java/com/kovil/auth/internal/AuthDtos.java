@@ -32,9 +32,15 @@ public final class AuthDtos {
       @NotNull @Valid Consents consents,
       @Size(max = 2048) String turnstileToken) {}
 
-  /** Required consents (terms, privacy) must be true; marketing is optional. Stored with termsVersion. */
+  /**
+   * Required consents (terms, privacy) must be true; marketing is optional. Stored with
+   * termsVersion.
+   */
   public record Consents(
-      boolean terms, boolean privacy, boolean marketing, @NotBlank @Size(max = 32) String termsVersion) {}
+      boolean terms,
+      boolean privacy,
+      boolean marketing,
+      @NotBlank @Size(max = 32) String termsVersion) {}
 
   public record PasswordSignIn(
       @NotBlank @Email String email,
