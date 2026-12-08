@@ -5,20 +5,14 @@ import { bubbleSide } from "../seller/chat";
 export const SELLER_REPLY_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 /**
- * True when the buyer's latest message has gone a full window with no seller reply after it.
+ * True when the buyer has the last word and it is a full window old. Two parties only, so the
+ * latest message being the buyer's means no seller reply has come since.
  * shortcut: counts calendar hours, not the 24 business hours of the design; add a business-day calendar before launch.
  */
 export function isSellerReplyDelayed(messages: ChatMessageView[], buyerId: string, now: number): boolean {
-  let lastBuyer: ChatMessageView | undefined;
-  for (let i = messages.length - 1; i >= 0; i -= 1) {
-    if (bubbleSide(messages[i], buyerId) === "own") {
-      lastBuyer = messages[i];
-      break;
-    }
-    if (bubbleSide(messages[i], buyerId) === "other") return false;
-  }
-  if (!lastBuyer) return false;
-  return now - Date.parse(lastBuyer.createdAt) >= SELLER_REPLY_WINDOW_MS;
+  const latest = messages[messages.length - 1];
+  if (!latest || bubbleSide(latest, buyerId) !== "own") return false;
+  return now - Date.parse(latest.createdAt) >= SELLER_REPLY_WINDOW_MS;
 }
 
 /** Original text is only offered when the server says the shown text is a translation. */

@@ -12,11 +12,11 @@ export function ChatBubble({ message, own, showOriginal, onToggleOriginal }: {
   onToggleOriginal: () => void;
 }) {
   const { t } = useT();
-  const text = own ? color.aurora.start : color.text;
+  const text = own ? color.action.onBg : color.text;
   const offerOriginal = canShowOriginal(message);
   return (
     <View style={{ alignSelf: own ? "flex-end" : "flex-start", maxWidth: "80%", gap: space.xs }}>
-      <View style={{ backgroundColor: own ? color.ink : color.solidGlass, borderRadius: radius.lg, padding: space.md, gap: space.xs }}>
+      <View style={{ backgroundColor: own ? color.action.bg : color.solidGlass, borderRadius: radius.lg, padding: space.md, gap: space.xs }}>
         <Txt tone={text}>{showOriginal ? message.originalBody : message.body}</Txt>
         {offerOriginal ? (
           <Press onPress={onToggleOriginal} accessibilityRole="button" accessibilityLabel={t(showOriginal ? "chat.room.hideOriginal" : "chat.room.seeOriginal")}>
