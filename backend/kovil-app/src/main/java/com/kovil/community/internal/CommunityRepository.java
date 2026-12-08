@@ -139,7 +139,9 @@ class CommunityRepository {
   Optional<PostRef> postRef(UUID publicId) {
     return jdbc.sql("SELECT id, author_id, status FROM community_post WHERE public_id = :pid")
         .param("pid", publicId)
-        .query((rs, n) -> new PostRef(rs.getLong("id"), rs.getLong("author_id"), rs.getString("status")))
+        .query(
+            (rs, n) ->
+                new PostRef(rs.getLong("id"), rs.getLong("author_id"), rs.getString("status")))
         .optional();
   }
 
@@ -177,8 +179,7 @@ class CommunityRepository {
   }
 
   void bumpLikeCount(long postId, int delta) {
-    jdbc.sql(
-            "UPDATE community_post SET like_count = GREATEST(like_count + :d, 0) WHERE id = :id")
+    jdbc.sql("UPDATE community_post SET like_count = GREATEST(like_count + :d, 0) WHERE id = :id")
         .param("d", delta)
         .param("id", postId)
         .update();

@@ -23,12 +23,7 @@ final class CommunityRows {
       Instant createdAt) {}
 
   record CommentRow(
-      long id,
-      UUID publicId,
-      long authorId,
-      String authorName,
-      String body,
-      Instant createdAt) {}
+      long id, UUID publicId, long authorId, String authorName, String body, Instant createdAt) {}
 
   record PostRef(long id, long authorId, String status) {}
 

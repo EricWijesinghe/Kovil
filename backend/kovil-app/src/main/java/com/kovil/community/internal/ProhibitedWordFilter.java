@@ -17,6 +17,8 @@ final class ProhibitedWordFilter {
   /** The first prohibited term found in {@code text}, lower-cased, or empty when clean. */
   static Optional<String> find(String text) {
     Matcher matcher = PATTERN.matcher(text == null ? "" : text);
-    return matcher.find() ? Optional.of(matcher.group().toLowerCase(Locale.ROOT)) : Optional.empty();
+    return matcher.find()
+        ? Optional.of(matcher.group().toLowerCase(Locale.ROOT))
+        : Optional.empty();
   }
 }

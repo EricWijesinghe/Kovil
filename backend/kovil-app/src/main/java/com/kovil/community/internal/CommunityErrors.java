@@ -24,8 +24,7 @@ final class CommunityErrors {
   }
 
   static ApiException invalid(String detail) {
-    return new ApiException(
-        HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.VALIDATION_FAILED, detail);
+    return new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.VALIDATION_FAILED, detail);
   }
 
   /** Keyset position from an opaque cursor, or {@code fallback} when the cursor is absent. */

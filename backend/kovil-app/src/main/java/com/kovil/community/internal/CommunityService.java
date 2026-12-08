@@ -140,8 +140,7 @@ public class CommunityService implements CommunityApi {
   @Override
   @Transactional
   public void deleteComment(long authorId, UUID commentId) {
-    CommentRef comment =
-        repo.commentRef(commentId).orElseThrow(CommunityErrors::commentNotFound);
+    CommentRef comment = repo.commentRef(commentId).orElseThrow(CommunityErrors::commentNotFound);
     if (comment.authorId() != authorId) {
       throw CommunityErrors.notAuthor();
     }
@@ -179,9 +178,7 @@ public class CommunityService implements CommunityApi {
     repo.deleteSave(actorId, anyPost(postId).id());
   }
 
-  /**
-   * One report per reporter. The post is hidden once it reaches the auto-hide threshold (#224).
-   */
+  /** One report per reporter. The post is hidden once it reaches the auto-hide threshold (#224). */
   @Transactional
   public void report(long actorId, UUID postId, String reason) {
     rateLimiter.consume(String.valueOf(actorId), WRITE_RULE);
@@ -278,7 +275,9 @@ public class CommunityService implements CommunityApi {
     return tags;
   }
 
-  /** Trims, bounds the length and screens for prohibited wording. The error never echoes the term. */
+  /**
+   * Trims, bounds the length and screens for prohibited wording. The error never echoes the term.
+   */
   static String cleanText(String raw, int max) {
     String text = raw == null ? "" : raw.strip();
     if (text.isEmpty() || text.length() > max) {

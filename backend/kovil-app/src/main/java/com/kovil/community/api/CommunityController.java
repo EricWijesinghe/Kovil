@@ -109,7 +109,9 @@ public class CommunityController {
   @PostMapping("/posts/{postId}/reports")
   @PreAuthorize("hasAuthority('" + CommunityPermissions.WRITE + "')")
   public ResponseEntity<Void> report(
-      Authentication authentication, @PathVariable UUID postId, @RequestBody ReportRequest request) {
+      Authentication authentication,
+      @PathVariable UUID postId,
+      @RequestBody ReportRequest request) {
     service.report(Actor.from(authentication).userId(), postId, request.reason());
     return ResponseEntity.noContent().build();
   }
