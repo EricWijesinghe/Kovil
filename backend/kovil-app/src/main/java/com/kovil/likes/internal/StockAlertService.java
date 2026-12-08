@@ -7,8 +7,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Buyer asks for a back-in-stock alert on a LIVE product. The alert is sent by
- * StockAlertListener when the product is approved again with sellable stock.
+ * Buyer asks for a back-in-stock alert on a LIVE product. The alert is sent by StockAlertListener
+ * when the product is approved again with sellable stock.
  */
 @Service
 public class StockAlertService {

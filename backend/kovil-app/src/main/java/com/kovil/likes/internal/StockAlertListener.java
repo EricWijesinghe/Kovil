@@ -10,9 +10,9 @@ import org.springframework.stereotype.Component;
 
 /**
  * When a product is approved with sellable stock, tells the buyers who asked to hear about it.
- * MARKETING category: notify drops the alert for buyers without marketing consent.
- * shortcut: restock via a returned order (StockLedger.release) does not alert yet, only an
- * approved product does; add an inventory event when returns restock matters.
+ * MARKETING category: notify drops the alert for buyers without marketing consent. shortcut:
+ * restock via a returned order (StockLedger.release) does not alert yet, only an approved product
+ * does; add an inventory event when returns restock matters.
  */
 @Component
 class StockAlertListener {

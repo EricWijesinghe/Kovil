@@ -27,14 +27,16 @@ public class StockAlertController {
 
   @PutMapping("/{productId}")
   @PreAuthorize("hasAuthority('" + LikesPermissions.SOCIAL_WRITE + "')")
-  public ResponseEntity<Void> subscribe(Authentication authentication, @PathVariable UUID productId) {
+  public ResponseEntity<Void> subscribe(
+      Authentication authentication, @PathVariable UUID productId) {
     service.subscribe(Actor.from(authentication).userId(), productId);
     return ResponseEntity.noContent().build();
   }
 
   @DeleteMapping("/{productId}")
   @PreAuthorize("hasAuthority('" + LikesPermissions.SOCIAL_WRITE + "')")
-  public ResponseEntity<Void> unsubscribe(Authentication authentication, @PathVariable UUID productId) {
+  public ResponseEntity<Void> unsubscribe(
+      Authentication authentication, @PathVariable UUID productId) {
     service.unsubscribe(Actor.from(authentication).userId(), productId);
     return ResponseEntity.noContent().build();
   }

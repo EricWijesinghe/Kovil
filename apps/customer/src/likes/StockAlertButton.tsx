@@ -1,6 +1,6 @@
 import { Icon, Press, Txt, color, space } from "@kovil/ui";
 import { useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet } from "react-native";
 import { useT } from "../i18n";
 import { getStockAlert, setStockAlert } from "./likesApi";
 
