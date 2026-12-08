@@ -1,6 +1,6 @@
 import { useEffect, useId } from "react";
 import { Platform, type StyleProp, type ViewStyle } from "react-native";
-import Svg, { ClipPath, Defs, G, Path } from "react-native-svg";
+import Svg, { ClipPath, Defs, G, Path, type PathProps } from "react-native-svg";
 import Animated, { cancelAnimation, Easing, useAnimatedProps, useReducedMotion, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
 import { ensureWebStyle } from "./webDefs";
 import { FILL_MS, surfaceY, WAVE_AMPLITUDE, WAVE_PERIOD_MS, wavePath } from "./liquidFillMath";
@@ -88,7 +88,7 @@ function WebLiquid({ level, color, reduced }: { level: number; color: string; re
     animationDuration: `${WAVE_PERIOD_MS}ms`,
     animationTimingFunction: "linear",
     animationIterationCount: "infinite",
-  } as unknown as ViewStyle;
+  } as unknown as PathProps["style"]; // web-only CSS animation; react-native-svg types omit it
   return (
     <G style={{ transform: `translateY(${lift}px)`, transition: reduced ? "none" : `transform ${FILL_MS}ms ease-out` }}>
       <Path d={d} fill={color} style={drift} />
