@@ -25,6 +25,15 @@ class SellerServiceRulesTest {
   }
 
   @Test
+  void rejectWithoutReasonIsInvalid() {
+    assertThat(SellerService.requireReason("  Missing registration  ")).isEqualTo("Missing registration");
+    assertThatThrownBy(() -> SellerService.requireReason(null)).isInstanceOf(ApiException.class);
+    assertThatThrownBy(() -> SellerService.requireReason("   ")).isInstanceOf(ApiException.class);
+    assertThatThrownBy(() -> SellerService.requireReason("x".repeat(501)))
+        .isInstanceOf(ApiException.class);
+  }
+
+  @Test
   void maskKeepsLastFourOnly() {
     assertThat(SellerService.mask("1248100998")).isEqualTo("******0998");
     assertThat(SellerService.mask("12")).isEqualTo("******12");

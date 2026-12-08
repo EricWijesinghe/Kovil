@@ -1,0 +1,21 @@
+{
+  "ops": {
+    "sellers": {
+      "loading": "판매자 불러오는 중",
+      "retry": "다시 시도",
+      "back": "판매자 목록으로",
+      "kindLabel": "조치",
+      "kind": {
+        "WARN": "경고",
+        "SELLING_SUSPENSION": "판매 제한",
+        "ACCOUNT_SUSPENSION": "계정 정지"
+      },
+      "reasonLabel": "사유 (필수)",
+      "sanction": {
+        "title": "판매자 제한 또는 정지",
+        "confirm": "제재 확인",
+        "done": "제재가 기록되었습니다."
+      }
+    }
+  }
+}

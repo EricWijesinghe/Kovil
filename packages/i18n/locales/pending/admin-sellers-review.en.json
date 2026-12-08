@@ -1,0 +1,21 @@
+{
+  "ops": {
+    "sellers": {
+      "loading": "Loading seller",
+      "retry": "Retry",
+      "back": "Back to sellers",
+      "kindLabel": "Action",
+      "kind": {
+        "WARN": "Warn",
+        "SELLING_SUSPENSION": "Restrict selling",
+        "ACCOUNT_SUSPENSION": "Suspend account"
+      },
+      "reasonLabel": "Reason (required)",
+      "sanction": {
+        "title": "Restrict or suspend seller",
+        "confirm": "Confirm sanction",
+        "done": "Sanction recorded."
+      }
+    }
+  }
+}

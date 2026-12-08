@@ -52,7 +52,11 @@ public final class SellerDtos {
       String status, String reviewNote, Instant submittedAt, Instant updatedAt) {}
 
   public record AdminSellerKyc(
-      UUID id, String shopName, KycSummary kyc, List<KycHistoryEntry> history) {}
+      UUID id,
+      String shopName,
+      KycSummary kyc,
+      List<KycHistoryEntry> history,
+      UUID userPublicId) {}
 
   public record AdminApplicationView(
       UUID id,
