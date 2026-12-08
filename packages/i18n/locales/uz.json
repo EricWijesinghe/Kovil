@@ -515,7 +515,10 @@
         "BUSINESS_REG": "Biznesni ro‘yxatdan o‘tkazish guvohnomasi",
         "SALES_REG": "Masofaviy savdo ro‘yxati guvohnomasi",
         "EKYC_L2": "Shaxsni tasdiqlash (L2, ixtiyoriy)",
-        "uploadPending": "Yuklash keyinroq ochiladi"
+        "uploadPending": "Yuklash keyinroq ochiladi",
+        "upload": "Yuklash",
+        "uploaded": "Yuklandi",
+        "uploadFailed": "Yuklash amalga oshmadi. Qayta urining."
       },
       "reviewBody": "Sotish imkoni berilishidan oldin arizalarni ko‘rib chiqamiz.",
       "openStatus": "Ochilish holati",
@@ -561,7 +564,16 @@
       "rejected": "Tekshiruvda rad etilgan",
       "noReason": "Sabab ko‘rsatilmagan.",
       "resubmit": "Tekshiruvga qayta yuborish",
-      "notRejected": "Bu yerda faqat rad etilgan mahsulotlarni qayta yuborish mumkin."
+      "notRejected": "Bu yerda faqat rad etilgan mahsulotlarni qayta yuborish mumkin.",
+      "status": {
+        "DRAFT": "Qoralama",
+        "PENDING_REVIEW": "Ko‘rib chiqilmoqda",
+        "REJECTED": "Rad etilgan",
+        "LIVE": "Faol",
+        "PAUSED": "Vaqtincha to‘xtatilgan",
+        "DELISTED": "Ro‘yxatdan olib tashlangan",
+        "TAKEN_DOWN": "Olib tashlangan"
+      }
     },
     "wizard": {
       "stepOf": "{total} dan {step}-qadam",

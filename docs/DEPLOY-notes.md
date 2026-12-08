@@ -5,6 +5,7 @@ Replaces the former `docs/wiring/*.md`. Env vars are read at startup; fail-close
 ## Backend env
 
 - **SQS events** (`kovil.events.sqs.*`): `NOTIFY_EVENTS_QUEUE_URL` = output `notify_events_queue_url` of `infra/terraform/envs/<env>`. Required when `kovil.events.sqs.enabled=true`; startup fails without it. Worker task uses profiles `worker,<env>` (relay and consumer). Local: set `KOVIL_EVENTS_SQS_ENABLED=true` + worker profile for ElasticMQ (`compose/elasticmq`, queue `kovil-dev-notify-events`); SDK needs dummy AWS credentials.
+- **Seller events queue** (`kovil.events.sqs.queues.seller`): `SELLER_EVENTS_QUEUE_URL` is required in stg/uat/prod when SQS events are on (startup fails without it). Source it from a terraform output before the deploy, same as `NOTIFY_EVENTS_QUEUE_URL`.
 - **IAM**: worker task role needs `sqs:SendMessage` on outbox targets and `sqs:ReceiveMessage`, `sqs:DeleteMessage` on `kovil-<env>-notify-events`. API task role needs nothing (writes `event_outbox` only).
 - **Ops alarms (open)**: `event_outbox.status = 'DLQ'` rows need an alert (no metric yet). SQS DLQ `kovil-<env>-notify-events-dlq` needs a CloudWatch alarm.
 - **Passkeys**: `KOVIL_PASSKEY_ENABLED` (default false), `KOVIL_PASSKEY_RP_ID`, `KOVIL_PASSKEY_ORIGINS` (comma list). Enabled with blank RP ID or origins fails at startup. Staff and customer share one RP ID for now (split when both origins ship).

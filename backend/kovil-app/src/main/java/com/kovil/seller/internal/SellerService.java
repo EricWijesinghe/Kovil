@@ -16,6 +16,7 @@ import com.kovil.seller.api.SellerDtos.KycHistoryEntry;
 import com.kovil.seller.api.SellerDtos.KycSummary;
 import com.kovil.seller.api.SellerDtos.ProfileView;
 import com.kovil.seller.api.SellerIdentityView;
+import com.kovil.seller.api.SellerRequestSubmitted;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.web.CursorCodec;
 import com.kovil.shared.web.CursorPage;
@@ -79,7 +80,10 @@ public class SellerService implements SellerApi {
     } catch (DuplicateKeyException race) {
       throw SellerErrors.conflict(SellerErrors.APPLICATION_OPEN, "Application already open");
     }
-    return repo.findLatestByUser(userId).map(SellerService::applicationView).orElseThrow();
+    ApplicationView view =
+        repo.findLatestByUser(userId).map(SellerService::applicationView).orElseThrow();
+    events.publishEvent(new SellerRequestSubmitted(view.id(), userId));
+    return view;
   }
 
   @Transactional(readOnly = true)

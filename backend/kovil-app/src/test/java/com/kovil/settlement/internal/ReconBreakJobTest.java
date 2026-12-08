@@ -3,6 +3,8 @@ package com.kovil.settlement.internal;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -52,16 +54,36 @@ class ReconBreakJobTest {
     SettlementSource source = sold(10_000L, 4_000L);
     ReconBreakRepository breaks = mock(ReconBreakRepository.class);
 
-    assertThat(job(source, breaks, 15_000L).run(DAY)).isTrue();
+    ReconBreakAlerter alerter = mock(ReconBreakAlerter.class);
+
+    assertThat(job(source, breaks, alerter, 15_000L).run(DAY)).isTrue();
     verify(breaks).upsertOpen(eq(DAY), eq(ReconBreakJob.KIND_PG_TOTAL), eq(15_000L), eq(14_000L));
+    verify(alerter).alert(contains("ledgerKrw=15000 providerKrw=14000"));
+  }
+
+  @Test
+  void matchingTotalsSendNoAlert() {
+    ReconBreakAlerter alerter = mock(ReconBreakAlerter.class);
+
+    job(sold(10_000L, 5_000L), mock(ReconBreakRepository.class), alerter, 15_000L).run(DAY);
+
+    verify(alerter, never()).alert(anyString());
   }
 
   private static ReconBreakJob job(
       SettlementSource source, ReconBreakRepository breaks, long ledger) {
+    return job(source, breaks, mock(ReconBreakAlerter.class), ledger);
+  }
+
+  private static ReconBreakJob job(
+      SettlementSource source,
+      ReconBreakRepository breaks,
+      ReconBreakAlerter alerter,
+      long ledger) {
     ReconciliationService reconciliation = mock(ReconciliationService.class);
     when(reconciliation.report(DAY))
         .thenReturn(new ReconciliationReport(DAY, List.of(), 0, 0, ledger, 0));
-    return new ReconBreakJob(source, reconciliation, breaks, CLOCK);
+    return new ReconBreakJob(source, reconciliation, breaks, alerter, CLOCK);
   }
 
   private static SettlementSource sold(long a, long b) {

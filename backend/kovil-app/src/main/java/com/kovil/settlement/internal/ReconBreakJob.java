@@ -15,8 +15,8 @@ import org.springframework.stereotype.Component;
 
 /**
  * Daily 09:30 KST job: the day before's provider sales total against the ledger's payment_confirmed
- * clearing postings. Mismatch writes an OPEN recon_break row and logs an alert. Skipped when no
- * real provider is configured.
+ * clearing postings. Mismatch writes an OPEN recon_break row and posts an ops alert. Skipped when
+ * no real provider is configured.
  */
 @Component
 class ReconBreakJob {
@@ -29,16 +29,19 @@ class ReconBreakJob {
   private final SettlementSource source;
   private final ReconciliationService reconciliation;
   private final ReconBreakRepository breaks;
+  private final ReconBreakAlerter alerter;
   private final Clock clock;
 
   ReconBreakJob(
       SettlementSource source,
       ReconciliationService reconciliation,
       ReconBreakRepository breaks,
+      ReconBreakAlerter alerter,
       Clock clock) {
     this.source = source;
     this.reconciliation = reconciliation;
     this.breaks = breaks;
+    this.alerter = alerter;
     this.clock = clock;
   }
 
@@ -61,12 +64,11 @@ class ReconBreakJob {
       return false;
     }
     breaks.upsertOpen(day, KIND_PG_TOTAL, ledgerKrw, providerKrw);
-    LOG.warn(
-        "recon break {} kind={} ledgerKrw={} providerKrw={}",
-        day,
-        KIND_PG_TOTAL,
-        ledgerKrw,
-        providerKrw);
+    String message =
+        "recon break %s kind=%s ledgerKrw=%d providerKrw=%d"
+            .formatted(day, KIND_PG_TOTAL, ledgerKrw, providerKrw);
+    LOG.warn(message);
+    alerter.alert(message);
     return true;
   }
 }

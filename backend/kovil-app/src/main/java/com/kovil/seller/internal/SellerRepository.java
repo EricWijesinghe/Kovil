@@ -64,6 +64,21 @@ class SellerRepository {
         .optional();
   }
 
+  /** Replaces the document of this type. One media id per type per applicant. */
+  void upsertDocument(long userId, String docType, UUID mediaId) {
+    jdbc.sql(
+            """
+            INSERT INTO seller_application_document (user_id, doc_type, media_id)
+            VALUES (:uid, :type, :media)
+            ON CONFLICT (user_id, doc_type)
+              DO UPDATE SET media_id = EXCLUDED.media_id, updated_at = now()
+            """)
+        .param("uid", userId)
+        .param("type", docType)
+        .param("media", mediaId)
+        .update();
+  }
+
   Optional<ApplicationRow> findLatestByUser(long userId) {
     return jdbc.sql(
             "SELECT "

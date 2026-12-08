@@ -69,7 +69,11 @@ class TossSettlementSource implements SettlementSource {
             .header(HttpHeaders.AUTHORIZATION, basicAuth())
             .retrieve()
             .body(String.class);
-    return json.readTree(raw);
+    JsonNode items = json.readTree(raw);
+    if (!items.isArray()) {
+      throw new IllegalStateException("toss settlement response is not an array");
+    }
+    return items;
   }
 
   private static SoldLine line(JsonNode item) {

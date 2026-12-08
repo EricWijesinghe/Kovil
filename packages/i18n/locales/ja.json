@@ -515,7 +515,10 @@
         "BUSINESS_REG": "事業者登録証明書",
         "SALES_REG": "通信販売業の届出証明書",
         "EKYC_L2": "本人確認（L2、任意）",
-        "uploadPending": "アップロードは後日開始"
+        "uploadPending": "アップロードは後日開始",
+        "upload": "アップロード",
+        "uploaded": "アップロード済み",
+        "uploadFailed": "アップロードに失敗しました。もう一度お試しください。"
       },
       "reviewBody": "販売を始める前に、申請内容を審査します。",
       "openStatus": "申請状況",
@@ -561,7 +564,16 @@
       "rejected": "審査で却下されました",
       "noReason": "理由は示されていません。",
       "resubmit": "審査に再提出",
-      "notRejected": "却下された商品のみ、ここから再提出できます。"
+      "notRejected": "却下された商品のみ、ここから再提出できます。",
+      "status": {
+        "DRAFT": "下書き",
+        "PENDING_REVIEW": "審査中",
+        "REJECTED": "却下",
+        "LIVE": "公開中",
+        "PAUSED": "一時停止",
+        "DELISTED": "掲載終了",
+        "TAKEN_DOWN": "掲載停止"
+      }
     },
     "wizard": {
       "stepOf": "ステップ {step} / {total}",

@@ -1,6 +1,7 @@
 package com.kovil.settlement.internal;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
@@ -10,7 +11,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.kovil.settlement.api.PayoutGateway;
+import java.time.Clock;
 import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -19,6 +22,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.transaction.support.TransactionTemplate;
 
 class PayoutStatusPollJobTest {
+
+  private static final Clock CLOCK =
+      Clock.fixed(Instant.parse("2026-12-07T00:00:00Z"), ZoneOffset.UTC);
 
   private final PayoutRepository payouts = mock(PayoutRepository.class);
   private final PayoutGateway gateway = mock(PayoutGateway.class);
@@ -29,7 +35,7 @@ class PayoutStatusPollJobTest {
 
   @Test
   void completedMovesRowToCompletedWithoutLedgerMove() throws Exception {
-    when(payouts.listByStatus("SENT", PayoutStatusPollJob.BATCH_SIZE)).thenReturn(List.of(row));
+    when(payouts.claimSentForPoll(any(), any(), anyInt())).thenReturn(List.of(row));
     when(gateway.poll(row.id())).thenReturn(PayoutGateway.Status.COMPLETED);
     runTx();
 
@@ -41,7 +47,7 @@ class PayoutStatusPollJobTest {
 
   @Test
   void failedReversesHoldOnce() throws Exception {
-    when(payouts.listByStatus("SENT", PayoutStatusPollJob.BATCH_SIZE)).thenReturn(List.of(row));
+    when(payouts.claimSentForPoll(any(), any(), anyInt())).thenReturn(List.of(row));
     when(gateway.poll(row.id())).thenReturn(PayoutGateway.Status.FAILED);
     runTx();
     when(poster.postOnce(eq("payout_reversed"), eq(row.id()), any()))
@@ -55,7 +61,7 @@ class PayoutStatusPollJobTest {
 
   @Test
   void pendingLeavesRowAlone() {
-    when(payouts.listByStatus("SENT", PayoutStatusPollJob.BATCH_SIZE)).thenReturn(List.of(row));
+    when(payouts.claimSentForPoll(any(), any(), anyInt())).thenReturn(List.of(row));
     when(gateway.poll(row.id())).thenReturn(PayoutGateway.Status.PENDING);
 
     job().pollSent();
@@ -64,7 +70,7 @@ class PayoutStatusPollJobTest {
   }
 
   private PayoutStatusPollJob job() {
-    return new PayoutStatusPollJob(payouts, gateway, poster, audit, tx);
+    return new PayoutStatusPollJob(payouts, gateway, poster, audit, tx, CLOCK);
   }
 
   @SuppressWarnings("unchecked")

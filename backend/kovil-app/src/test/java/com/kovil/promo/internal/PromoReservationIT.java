@@ -83,6 +83,16 @@ class PromoReservationIT extends PostgresIntegrationTest {
     assertThat(redeemed(coupon)).isZero();
   }
 
+  @Test
+  void walletListIsCappedAtWalletLimit() {
+    long buyer = user();
+    for (int i = 0; i <= PromoService.WALLET_LIMIT; i++) {
+      issue(coupon(1), buyer);
+    }
+
+    assertThat(promo.wallet(buyer)).hasSize(PromoService.WALLET_LIMIT);
+  }
+
   private static long user() {
     return jdbc.sql("INSERT INTO users (phone) VALUES (:p) RETURNING id")
         .param("p", "+8210" + System.nanoTime() % 100_000_000L)

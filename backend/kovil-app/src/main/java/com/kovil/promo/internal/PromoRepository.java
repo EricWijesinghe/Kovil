@@ -19,14 +19,15 @@ class PromoRepository {
     this.jdbc = jdbc;
   }
 
-  List<CouponRow> walletCoupons(long userId) {
+  List<CouponRow> walletCoupons(long userId, int limit) {
     return jdbc.sql(
             "SELECT "
                 + CouponRow.COLUMNS
                 + " FROM promo_coupon c"
                 + " JOIN promo_wallet w ON w.coupon_id = c.id"
-                + " WHERE w.user_id = :user ORDER BY c.ends_at")
+                + " WHERE w.user_id = :user ORDER BY c.ends_at LIMIT :lim")
         .param("user", userId)
+        .param("lim", limit)
         .query((rs, n) -> CouponRow.from(rs))
         .list();
   }

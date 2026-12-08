@@ -2,7 +2,9 @@ package com.kovil.settlement.internal;
 
 import com.kovil.settlement.api.PayoutGateway;
 import com.kovil.shared.scheduling.HeartbeatJob;
-import java.util.List;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.UUID;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -17,31 +19,38 @@ class PayoutStatusPollJob {
 
   static final int BATCH_SIZE = 100;
 
+  /** Longer than a poll cycle's per-row work, shorter than the default poll interval. */
+  static final Duration POLL_LEASE = Duration.ofMinutes(4);
+
   private final PayoutRepository payouts;
   private final PayoutGateway gateway;
   private final LedgerPoster poster;
   private final PayoutAudit audit;
   private final TransactionTemplate tx;
+  private final Clock clock;
 
   PayoutStatusPollJob(
       PayoutRepository payouts,
       PayoutGateway gateway,
       LedgerPoster poster,
       PayoutAudit audit,
-      TransactionTemplate tx) {
+      TransactionTemplate tx,
+      Clock clock) {
     this.payouts = payouts;
     this.gateway = gateway;
     this.poster = poster;
     this.audit = audit;
     this.tx = tx;
+    this.clock = clock;
   }
 
   @HeartbeatJob("settlement-payout-poll")
   @Scheduled(fixedDelayString = "${kovil.settlement.payout-poll-ms:300000}")
   void pollSent() {
-    List<PayoutRow> sent = payouts.listByStatus("SENT", BATCH_SIZE);
-    sent.forEach(this::pollOne);
-    payouts.listUnknown(BATCH_SIZE).forEach(this::resolveUnknown);
+    Instant now = clock.instant();
+    Instant lease = now.plus(POLL_LEASE);
+    payouts.claimSentForPoll(now, lease, BATCH_SIZE).forEach(this::pollOne);
+    payouts.claimUnknownForPoll(now, lease, BATCH_SIZE).forEach(this::resolveUnknown);
   }
 
   /**

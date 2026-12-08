@@ -515,7 +515,10 @@
         "BUSINESS_REG": "Sertipiko ng business registration",
         "SALES_REG": "Sertipiko ng mail-order sales registration",
         "EKYC_L2": "Pag-verify ng pagkakakilanlan (L2, opsyonal)",
-        "uploadPending": "Magbubukas ang upload mamaya"
+        "uploadPending": "Magbubukas ang upload mamaya",
+        "upload": "I-upload",
+        "uploaded": "Na-upload",
+        "uploadFailed": "Nabigo ang pag-upload. Subukan muli."
       },
       "reviewBody": "Sinusuri namin ang mga application bago ka makapagbenta.",
       "openStatus": "Status ng pagbubukas",
@@ -561,7 +564,16 @@
       "rejected": "Tinanggihan sa review",
       "noReason": "Walang dahilang ibinigay.",
       "resubmit": "Isumiteng muli para suriin",
-      "notRejected": "Tanging tinanggihang produkto lang ang maisusumiteng muli dito."
+      "notRejected": "Tanging tinanggihang produkto lang ang maisusumiteng muli dito.",
+      "status": {
+        "DRAFT": "Draft",
+        "PENDING_REVIEW": "Sinusuri",
+        "REJECTED": "Tinanggihan",
+        "LIVE": "Live",
+        "PAUSED": "Naka-pause",
+        "DELISTED": "Tinanggal sa listahan",
+        "TAKEN_DOWN": "Ibinaba"
+      }
     },
     "wizard": {
       "stepOf": "Hakbang {step} ng {total}",

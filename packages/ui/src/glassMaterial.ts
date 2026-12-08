@@ -76,3 +76,11 @@ export function solidFill(tint?: string): string {
   if (!HEX_RGB.test(tint)) throw new TypeError(`Glass tint must be #RRGGBB, got "${tint}"`);
   return tint;
 }
+
+/** Render path for Glass: solid under Reduce Transparency, else liquid glass when the platform has it, else blur. */
+export type GlassTier = "liquid" | "blur" | "solid";
+
+export function glassTier(reduceTransparency: boolean, liquidAvailable: boolean): GlassTier {
+  if (reduceTransparency) return "solid";
+  return liquidAvailable ? "liquid" : "blur";
+}

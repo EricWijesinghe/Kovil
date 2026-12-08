@@ -517,7 +517,10 @@
         "BUSINESS_REG": "Business registration certificate",
         "SALES_REG": "Mail-order sales registration certificate",
         "EKYC_L2": "Identity verification (L2, optional)",
-        "uploadPending": "Upload opens later"
+        "uploadPending": "Upload opens later",
+        "upload": "Upload",
+        "uploaded": "Uploaded",
+        "uploadFailed": "Upload failed. Try again."
       },
       "reviewBody": "We review applications before you can sell.",
       "openStatus": "Open status",
@@ -563,7 +566,16 @@
       "rejected": "Rejected in review",
       "noReason": "No reason was given.",
       "resubmit": "Resubmit for review",
-      "notRejected": "Only rejected products can be resubmitted here."
+      "notRejected": "Only rejected products can be resubmitted here.",
+      "status": {
+        "DRAFT": "Draft",
+        "PENDING_REVIEW": "In review",
+        "REJECTED": "Rejected",
+        "LIVE": "Live",
+        "PAUSED": "Paused",
+        "DELISTED": "Delisted",
+        "TAKEN_DOWN": "Taken down"
+      }
     },
     "wizard": {
       "stepOf": "Step {step} of {total}",

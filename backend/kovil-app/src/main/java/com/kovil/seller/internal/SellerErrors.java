@@ -11,6 +11,7 @@ final class SellerErrors {
   static final String APPLICATION_OPEN = "APPLICATION_OPEN";
   static final String ALREADY_SELLER = "ALREADY_SELLER";
   static final String SELLER_EXISTS = "SELLER_EXISTS";
+  static final String NO_OPEN_APPLICATION = "NO_OPEN_APPLICATION";
 
   private SellerErrors() {}
 

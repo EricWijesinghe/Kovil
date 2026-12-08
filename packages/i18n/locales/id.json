@@ -515,7 +515,10 @@
         "BUSINESS_REG": "Sertifikat pendaftaran usaha",
         "SALES_REG": "Sertifikat pendaftaran penjualan online (mail-order)",
         "EKYC_L2": "Verifikasi identitas (L2, opsional)",
-        "uploadPending": "Unggahan dibuka nanti"
+        "uploadPending": "Unggahan dibuka nanti",
+        "upload": "Unggah",
+        "uploaded": "Terunggah",
+        "uploadFailed": "Gagal mengunggah. Coba lagi."
       },
       "reviewBody": "Kami meninjau pendaftaran sebelum Anda dapat berjualan.",
       "openStatus": "Status pembukaan",
@@ -561,7 +564,16 @@
       "rejected": "Ditolak saat peninjauan",
       "noReason": "Tidak ada alasan yang diberikan.",
       "resubmit": "Kirim ulang untuk ditinjau",
-      "notRejected": "Hanya produk yang ditolak yang dapat dikirim ulang di sini."
+      "notRejected": "Hanya produk yang ditolak yang dapat dikirim ulang di sini.",
+      "status": {
+        "DRAFT": "Draf",
+        "PENDING_REVIEW": "Dalam peninjauan",
+        "REJECTED": "Ditolak",
+        "LIVE": "Aktif",
+        "PAUSED": "Dijeda",
+        "DELISTED": "Dihapus dari daftar",
+        "TAKEN_DOWN": "Diturunkan"
+      }
     },
     "wizard": {
       "stepOf": "Langkah {step} dari {total}",

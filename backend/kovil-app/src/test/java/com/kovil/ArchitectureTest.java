@@ -123,4 +123,45 @@ class ArchitectureTest {
           .check(CLASSES);
     }
   }
+
+  /** ADR-012: only the guarded RoleService (and the system SELLER grant) write role rows. */
+  @Test
+  void roleRowsAreWrittenOnlyOnTheRoleGrantPath() {
+    for (String write : List.of("grant", "revoke")) {
+      noClasses()
+          .that()
+          .doNotHaveSimpleName("RoleService")
+          .and()
+          .doNotHaveSimpleName("SellerGrantListener")
+          .and()
+          .haveNameNotMatching(".*Test")
+          .should()
+          .callMethod(
+              "com.kovil.rbac.RoleRepository",
+              write,
+              "long",
+              "com.kovil.shared.security.Role",
+              "java.lang.Long")
+          .allowEmptyShould(true)
+          .check(CLASSES);
+    }
+  }
+
+  /**
+   * Every grant or revoke in RoleService is checked by RoleGuard before the repository is touched.
+   */
+  @Test
+  void roleServiceChecksRoleGuardBeforeWriting() {
+    classes()
+        .that()
+        .haveFullyQualifiedName("com.kovil.rbac.RoleService")
+        .should()
+        .callMethod(
+            "com.kovil.rbac.RoleGuard",
+            "check",
+            "com.kovil.shared.security.Actor",
+            "long",
+            "com.kovil.shared.security.Role")
+        .check(CLASSES);
+  }
 }

@@ -32,7 +32,7 @@ public class GenKeys {
     System.out.println("KOVIL_DATA_KEY=" + key32());
     System.out.println("KOVIL_BLIND_INDEX_KEY=" + key32());
     System.out.printf(
-        "KOVIL_JWT_JWK={\"kty\":\"EC\",\"crv\":\"P-256\",\"x\":\"%s\",\"y\":\"%s\",\"d\":\"%s\"}%n",
+        "KOVIL_JWT_JWK={\"kty\":\"EC\",\"crv\":\"P-256\",\"kid\":\"smoke-1\",\"x\":\"%s\",\"y\":\"%s\",\"d\":\"%s\"}%n",
         enc(pub.getW().getAffineX()), enc(pub.getW().getAffineY()), enc(priv.getS()));
   }
 }

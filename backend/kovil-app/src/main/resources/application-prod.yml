@@ -22,3 +22,4 @@ kovil:
       enabled: true
       queues:
         notify: ${NOTIFY_EVENTS_QUEUE_URL}
+        seller: ${SELLER_EVENTS_QUEUE_URL}

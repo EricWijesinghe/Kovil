@@ -49,15 +49,25 @@ class ExportRepository {
         .optional();
   }
 
-  List<ExportRow> pending(int limit) {
-    return jdbc.sql(
-            "SELECT "
-                + COLUMNS
-                + " FROM personal_data_export WHERE status = 'PENDING'"
-                + " ORDER BY requested_at LIMIT :limit")
-        .param("limit", limit)
-        .query(ExportRepository::row)
-        .list();
+  /**
+   * Leases up to {@code limit} PENDING exports to this worker. SKIP LOCKED plus the lease keeps two
+   * workers from building the same file; the row lock alone ends at the statement's commit.
+   */
+  List<ExportRow> claimPending(Instant now, Instant leaseUntil, int limit) {
+    List<UUID> ids =
+        jdbc.sql(
+                """
+                UPDATE personal_data_export SET claim_until = :lease
+                 WHERE id IN (SELECT id FROM personal_data_export
+                               WHERE status = 'PENDING' AND (claim_until IS NULL OR claim_until < :now)
+                               ORDER BY requested_at LIMIT :limit FOR UPDATE SKIP LOCKED)
+                RETURNING id""")
+            .param("lease", Timestamp.from(leaseUntil))
+            .param("now", Timestamp.from(now))
+            .param("limit", limit)
+            .query(UUID.class)
+            .list();
+    return ids.stream().map(this::find).flatMap(Optional::stream).toList();
   }
 
   /** Guarded on PENDING, so a repeated worker run cannot flip a finished export back. */

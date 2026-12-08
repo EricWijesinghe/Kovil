@@ -21,6 +21,9 @@ public class PromoService implements PromoApi {
 
   static final int MAX_COUPONS_PER_ORDER = 2;
 
+  /** Wallet list cap; soonest-expiring first, so a capped list still shows what expires next. */
+  static final int WALLET_LIMIT = 200;
+
   private final PromoRepository repo;
   private final ApplicationEventPublisher events;
   private final Clock clock;
@@ -33,7 +36,7 @@ public class PromoService implements PromoApi {
 
   @Transactional(readOnly = true)
   public List<WalletCoupon> wallet(long userId) {
-    return repo.walletCoupons(userId).stream().map(PromoService::toWallet).toList();
+    return repo.walletCoupons(userId, WALLET_LIMIT).stream().map(PromoService::toWallet).toList();
   }
 
   @Transactional

@@ -55,6 +55,31 @@ class AdsRepository {
         .optional();
   }
 
+  /** Seller-scoped lookup. A campaign owned by anyone else is simply not found. */
+  Optional<CampaignRow> findSellerCampaign(String sellerId, UUID id) {
+    return jdbc.sql(
+            "SELECT "
+                + CAMPAIGN_COLUMNS
+                + " FROM ad_campaign WHERE id = :id AND owner_type = 'SELLER' AND owner_id = :owner")
+        .param("id", id)
+        .param("owner", sellerId)
+        .query((rs, n) -> mapCampaign(rs))
+        .optional();
+  }
+
+  /** Newest first. Unpaged: a seller's campaign count is expected to stay small. */
+  List<CampaignRow> listSellerCampaigns(String sellerId, int limit) {
+    return jdbc.sql(
+            "SELECT "
+                + CAMPAIGN_COLUMNS
+                + " FROM ad_campaign WHERE owner_type = 'SELLER' AND owner_id = :owner"
+                + " ORDER BY created_at DESC, id DESC LIMIT :limit")
+        .param("owner", sellerId)
+        .param("limit", limit)
+        .query((rs, n) -> mapCampaign(rs))
+        .list();
+  }
+
   boolean updateStatus(UUID id, String status) {
     return jdbc.sql("UPDATE ad_campaign SET status = :s WHERE id = :id")
             .param("s", status)

@@ -1,47 +1,16 @@
+import type { components } from "@kovil/api/schema";
+
 /** Contract Role enum (openapi.yaml components.schemas.Role). Mobile only ever receives CUSTOMER or SELLER. */
 export type Role = "DEVELOPER" | "ADMIN" | "STAFF" | "SELLER" | "CUSTOMER";
-export type Fit = "slim" | "regular" | "relaxed" | "oversized";
-
-export interface Variant {
-  id: string;
-  size: string;
-  color: string;
-  stock: number;
-}
-
+/** Catalog shapes come from the generated contract (packages/api schema.ts), not hand-written copies. */
+type Schemas = components["schemas"];
+export type Fit = Schemas["Fit"];
+export type Variant = Schemas["Variant"];
 /** Measurements in cm, one row per size (clothing first, ADR-030 scope). */
-export interface SizeRow {
-  size: string;
-  chestCm?: number;
-  waistCm?: number;
-  lengthCm?: number;
-}
-
+export type SizeRow = Schemas["SizeRow"];
 /** Seller identity block shown above the fold (FR-CUS-008, E-Commerce Act art. 20). */
-export interface SellerIdentity {
-  name: string;
-  representative: string;
-  mailOrderNo: string;
-  businessNo: string;
-  contact: string;
-}
-
-export interface Product {
-  id: string;
-  title: string;
-  brand: string;
-  category: string;
-  priceKrw: number;
-  compareAtKrw?: number;
-  fit: Fit;
-  originCountry?: string;
-  images: string[];
-  variants: Variant[];
-  sizeChart: SizeRow[];
-  seller: SellerIdentity;
-  isNew?: boolean | undefined;
-  isBest?: boolean | undefined;
-}
+export type SellerIdentity = Schemas["SellerIdentity"];
+export type Product = Schemas["ProductDetail"];
 
 export interface Me {
   id: string;
@@ -57,31 +26,14 @@ export interface Session {
   me: Me;
 }
 
-export interface Page<T> {
-  items: T[];
-  nextCursor: string | null;
-}
+export type Page<T> = Schemas["CursorPageInfo"] & { items: T[] };
 
 /** Search and list row (openapi ProductSummary). */
-export interface ProductSummary {
-  id: string;
-  title: string;
-  brand: string;
-  priceKrw: number;
-  compareAtKrw?: number | undefined;
-  thumbnailUrl: string;
-  isNew?: boolean | undefined;
-  isBest?: boolean | undefined;
-}
+// shortcut: compareAtKrw widened to accept explicit undefined (exactOptionalPropertyTypes), matching prior callers.
+export type ProductSummary = Omit<Schemas["ProductSummary"], "compareAtKrw"> & { compareAtKrw?: number | undefined };
 
 /** Category tree node; `name` is resolved for the request locale. */
-export interface Category {
-  id: string;
-  slug: string;
-  name: string;
-  icon: string | null;
-  children: Category[];
-}
+export type Category = Schemas["Category"];
 
 export interface NewProductDraft {
   title: string;

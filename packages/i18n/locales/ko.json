@@ -517,7 +517,10 @@
         "BUSINESS_REG": "사업자등록증",
         "SALES_REG": "통신판매업 신고증",
         "EKYC_L2": "본인확인 (L2, 선택)",
-        "uploadPending": "업로드는 추후 제공"
+        "uploadPending": "업로드는 추후 제공",
+        "upload": "업로드",
+        "uploaded": "업로드 완료",
+        "uploadFailed": "업로드에 실패했습니다. 다시 시도해 주세요."
       },
       "reviewBody": "검토가 끝나야 판매를 시작할 수 있어요.",
       "openStatus": "심사 상태 보기",
@@ -563,7 +566,16 @@
       "rejected": "심사에서 반려됨",
       "noReason": "반려 사유가 없어요.",
       "resubmit": "재심사 요청",
-      "notRejected": "반려된 상품만 여기서 재심사할 수 있어요."
+      "notRejected": "반려된 상품만 여기서 재심사할 수 있어요.",
+      "status": {
+        "DRAFT": "임시저장",
+        "PENDING_REVIEW": "심사 중",
+        "REJECTED": "반려됨",
+        "LIVE": "판매 중",
+        "PAUSED": "일시중지",
+        "DELISTED": "판매 종료",
+        "TAKEN_DOWN": "게시 중단"
+      }
     },
     "wizard": {
       "stepOf": "{total}단계 중 {step}단계",

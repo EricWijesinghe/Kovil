@@ -48,6 +48,14 @@ export const getLowStockProducts = (token: string): Promise<Pick<Product, "id" |
 
 export const getPayouts = (token: string): Promise<Payout[]> => listMyPayouts(token);
 
+/** Lifetime ad spend across the seller's own campaigns (GET /v1/seller/ads/campaigns, spentKrw per row). */
+export const getAdSpendKrw = (token: string): Promise<number> =>
+  USE_MOCK
+    ? Promise.resolve(0)
+    : apiRequest<{ spentKrw: number }[]>("/v1/seller/ads/campaigns", { token }).then((rows) =>
+        rows.reduce((sum, c) => sum + c.spentKrw, 0),
+      );
+
 /** Unanswered questions, first page only. Count is a lower bound when `nextCursor` is set. */
 export const getUnansweredQuestions = (token: string): Promise<{ items: QuestionView[]; hasMore: boolean }> =>
   listSellerQuestions(token, true).then((page) => ({ items: page.items, hasMore: page.nextCursor !== null }));
