@@ -1,6 +1,6 @@
 package com.kovil.order.internal;
 
-import com.kovil.order.api.SellerOrderQuery;
+import com.kovil.seller.api.SellerOrderQuery;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 

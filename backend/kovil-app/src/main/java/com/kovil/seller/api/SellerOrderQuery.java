@@ -1,4 +1,4 @@
-package com.kovil.order.api;
+package com.kovil.seller.api;
 
 /** Read port: how many of a seller's order groups are still unfinished. */
 public interface SellerOrderQuery {

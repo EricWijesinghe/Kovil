@@ -4,6 +4,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -51,7 +52,7 @@ class SellerWithdrawalControllerTest {
     when(service.request(any()))
         .thenReturn(WithdrawalView.requested(java.time.Instant.EPOCH, 0, 0, 0));
 
-    mvc.perform(post(PATH))
+    mvc.perform(post(PATH).with(csrf()))
         .andExpect(status().isCreated())
         .andExpect(jsonPath("$.status").value("REQUESTED"));
     verify(service).request(any());
@@ -62,7 +63,7 @@ class SellerWithdrawalControllerTest {
       username = "7",
       authorities = {"ROLE_CUSTOMER"})
   void customerIsForbiddenAndNeverReachesService() throws Exception {
-    mvc.perform(post(PATH)).andExpect(status().isForbidden());
+    mvc.perform(post(PATH).with(csrf())).andExpect(status().isForbidden());
     verifyNoInteractions(service);
   }
 }
