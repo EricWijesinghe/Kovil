@@ -1,0 +1,22 @@
+{
+  "sellerSettlement": {
+    "title": "Settlement statement",
+    "loadFailed": "Could not load the settlement statement.",
+    "retry": "Try again",
+    "open": "Settlement statement",
+    "expected": "Expected",
+    "completed": "Completed",
+    "empty": "No settlement lines in the last 30 days.",
+    "lines": {
+      "title": "Orders",
+      "sale": "Sale",
+      "commission": "Commission",
+      "pgFee": "Payment fee"
+    },
+    "status": {
+      "PENDING": "Pending",
+      "RELEASED": "Released",
+      "REVERSED": "Reversed"
+    }
+  }
+}
