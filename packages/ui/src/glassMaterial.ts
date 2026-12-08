@@ -24,18 +24,18 @@ export function splitGlassStyle<T extends object>(flat: T): { surface: Partial<T
 /** Solid fallback for Reduce Transparency when no tint is given: opaque white. */
 export const SOLID_GLASS = "#FFFFFF";
 
-/** White frost over the watery aurora: 45-70 % white (ADR-030 rev.4). Low enough that the colour behind shows through. */
+/** Max-transparency frost (ADR-030 rev.5): 22-44 % white. Edge highlights and the rim carry the glass, not fill. */
 const FILL: Record<GlassMaterial, string> = {
-  thin: "rgba(255,255,255,0.42)",
-  regular: "rgba(255,255,255,0.54)",
-  thick: "rgba(255,255,255,0.7)",
+  thin: "rgba(255,255,255,0.22)",
+  regular: "rgba(255,255,255,0.32)",
+  thick: "rgba(255,255,255,0.44)",
 };
 
 /** Blur strength multiplier on web / Android backdrop blur. */
 const BLUR_SCALE: Record<GlassMaterial, number> = { thin: 0.6, regular: 1, thick: 1.25 };
 
-/** Alpha byte appended to a #RRGGBB tint (about 15%, 25%, 35% opacity). */
-const TINT_ALPHA: Record<GlassMaterial, string> = { thin: "26", regular: "40", thick: "59" };
+/** Alpha byte appended to a #RRGGBB tint (about 8%, 12%, 18% opacity; rev.5 max transparency). */
+const TINT_ALPHA: Record<GlassMaterial, string> = { thin: "14", regular: "1F", thick: "2E" };
 
 const HEX_RGB = /^#[0-9a-f]{6}$/i;
 

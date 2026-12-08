@@ -19,7 +19,7 @@ export interface LiquidTabBarProps {
 const BAR_HEIGHT = 64;
 const OVERHANG = 10;
 const PAD = 6;
-const SPRING = { stiffness: 290, damping: 24, mass: 0.9 } as const;
+const SPRING = { stiffness: 260, damping: 18, mass: 0.9 } as const; // watery overshoot (rev.5)
 const BLUE = color.trust.bg;
 /** Seconds of fling velocity projected forward before snapping (drag release). */
 const PROJECTION_S = 0.18;
