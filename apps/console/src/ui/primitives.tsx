@@ -70,6 +70,11 @@ export function PageTitle({ children, aside }: { children: ReactNode; aside?: Re
 
 export const Muted = ({ children }: { children: ReactNode }) => <p className="text-sm text-dim">{children}</p>;
 
+/** Shared empty state for lists and panels; use instead of ad-hoc muted text. */
+export function EmptyState({ label }: { label: string }) {
+  return <p className="rounded-xl border border-dashed border-black/10 px-4 py-6 text-center text-sm text-dim">{label}</p>;
+}
+
 /** Skeleton placeholder; the label stays in the DOM for screen readers. */
 export const Loading = ({ label }: { label: string }) => (
   <div role="status" className="flex flex-col gap-3 py-2">

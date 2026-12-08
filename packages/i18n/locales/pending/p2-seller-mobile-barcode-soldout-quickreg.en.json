@@ -1,0 +1,19 @@
+{
+  "barcode": {
+    "title": "Enter tracking",
+    "cameraHint": "Align the barcode inside the frame. Camera scanning is not enabled yet, so type the number below.",
+    "trackingLabel": "Tracking number",
+    "save": "Save tracking",
+    "errorInvalid": "Pick a courier and enter a valid tracking number.",
+    "errorSave": "Could not save tracking. Try again.",
+    "errorUndo": "Could not undo. The 30-minute window may have closed.",
+    "undoToast": "Tracking saved. Undo for {seconds}s",
+    "undo": "Undo"
+  },
+  "soldOut": {
+    "title": "Options",
+    "errorLoad": "Could not load options.",
+    "onSale": "On sale",
+    "soldOut": "Sold out"
+  }
+}

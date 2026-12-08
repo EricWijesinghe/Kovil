@@ -1,0 +1,15 @@
+{
+  "lang": {
+    "title": "언어",
+    "signupShare": "국적별 가입 비중",
+    "hint": "국적을 밝힌 가입자 중 비중입니다. 10%를 넘는 국적은 새 표시 언어 후보로 강조됩니다.",
+    "empty": "이 기간에 국적을 밝힌 가입자가 없습니다.",
+    "shareLabel": "{code} 비중 {pct}퍼센트",
+    "addTarget": "추가 대상",
+    "review": "번역 검수",
+    "locale": "언어 코드",
+    "download": "대기 문구 다운로드 (CSV)",
+    "upload": "검수한 CSV 업로드",
+    "uploaded": "번역 {accepted}건을 반영했고, 빈 행 {skipped}건은 남겨두었습니다."
+  }
+}

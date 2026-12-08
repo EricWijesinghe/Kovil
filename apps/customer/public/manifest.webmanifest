@@ -1,0 +1,12 @@
+{
+  "name": "KOVIL",
+  "short_name": "KOVIL",
+  "description": "Shop Korean fashion from home, with translated product pages and chat.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

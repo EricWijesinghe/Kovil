@@ -1,0 +1,88 @@
+name: mobile-android-cd
+
+# Android native CD for apps/customer: EAS Build (production, AAB) then EAS Submit to the Play internal track.
+# Triggers: push to main touching native-affecting files, a `customer-v*` tag, or manual dispatch.
+# Production rollout is NOT here: see mobile-android-rollout.yml. Halt/rollback: docs/DEPLOY-notes.md.
+
+on:
+  push:
+    branches: [main]
+    tags: ["customer-v*"]
+    paths:
+      - "apps/customer/app.config.ts"
+      - "apps/customer/eas.json"
+      - "apps/customer/package.json"
+      - ".github/workflows/mobile-android-cd.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-android-cd
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      enabled: ${{ steps.check.outputs.enabled }}
+    steps:
+      - id: check
+        env:
+          EXPO: ${{ secrets.EXPO_TOKEN }}
+          PLAY: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          PROJECT: ${{ vars.EAS_PROJECT_ID }}
+        run: |
+          if [ -n "$EXPO" ] && [ -n "$PLAY" ] && [ -n "$PROJECT" ]; then echo "enabled=true" >> "$GITHUB_OUTPUT"; else echo "enabled=false" >> "$GITHUB_OUTPUT"; echo "::notice::Android CD skipped: needs EXPO_TOKEN, GOOGLE_PLAY_SERVICE_ACCOUNT_JSON, EAS_PROJECT_ID"; fi
+
+  build-submit:
+    needs: gate
+    if: needs.gate.outputs.enabled == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    permissions:
+      contents: read
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      PLAY_SA_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+      KOVIL_EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version-file: .node-version, cache: pnpm }
+      - uses: expo/expo-github-action@5273c2136bd09c2a341fe3340d3e767ce5a13015 # 9.0.2
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - run: pnpm install --frozen-lockfile
+      - id: firebase
+        name: Check Firebase files exist in EAS (run eas-secrets-sync first)
+        working-directory: apps/customer
+        run: |
+          names=$(eas env:list --environment production --non-interactive 2>/dev/null || true)
+          if echo "$names" | grep -q GOOGLE_SERVICE_INFO_PLIST && echo "$names" | grep -q GOOGLE_SERVICES_JSON; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Firebase files (GOOGLE_SERVICES_JSON, GOOGLE_SERVICE_INFO_PLIST) are not in EAS. Run the eas-secrets-sync workflow once; skipping this build."
+          fi
+      - name: EAS build (production, AAB)
+        working-directory: apps/customer
+        if: steps.firebase.outputs.ready == 'true'
+        run: eas build --platform android --profile production --non-interactive --wait
+      - name: Write Play key for submit (not committed; removed below)
+        working-directory: apps/customer
+        run: printf '%s' "$PLAY_SA_JSON" > play-service-account.json
+      - name: EAS submit to Play internal track
+        working-directory: apps/customer
+        if: steps.firebase.outputs.ready == 'true'
+        run: eas submit --platform android --profile production --latest --non-interactive
+      - name: Remove Play key
+        if: always()
+        working-directory: apps/customer
+        run: rm -f play-service-account.json

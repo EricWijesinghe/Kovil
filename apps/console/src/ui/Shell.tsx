@@ -26,6 +26,7 @@ const NAV = [
   { key: "languages", icon: "doc", to: "/languages", label: "lang.title" },
   { key: "coupons", icon: "ticket", to: "/promo/coupons", label: "promo.admin.title" },
   { key: "users", icon: "users", to: "/users", label: "o.users" },
+  { key: "adminAccounts", icon: "user", to: "/admins", label: "adminAccounts.title" },
   { key: "audit", icon: "doc", to: "/audit", label: "o.audit" },
   { key: "recon", icon: "swap", to: "/recon-breaks", label: "recon.title" },
   { key: "flags", icon: "flag", to: "/flags", label: "flags.nav" },
