@@ -61,7 +61,9 @@ final class TranslationCsv {
     return entries;
   }
 
-  /** Parses quoted fields, doubled quotes, and LF or CRLF line endings. Rejects unterminated quotes. */
+  /**
+   * Parses quoted fields, doubled quotes, and LF or CRLF line endings. Rejects unterminated quotes.
+   */
   static List<String[]> parse(String csv) {
     List<String[]> rows = new ArrayList<>();
     List<String> fields = new ArrayList<>();

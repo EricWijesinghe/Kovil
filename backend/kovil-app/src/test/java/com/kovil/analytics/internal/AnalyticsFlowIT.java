@@ -34,8 +34,7 @@ class AnalyticsFlowIT extends PostgresIntegrationTest {
     jdbc = JdbcClient.create(ds);
     events = new EventRepository(jdbc);
     analytics =
-        new AnalyticsService(
-            events, new KpiRepository(jdbc), new NationalityRepository(jdbc));
+        new AnalyticsService(events, new KpiRepository(jdbc), new NationalityRepository(jdbc));
   }
 
   @Test

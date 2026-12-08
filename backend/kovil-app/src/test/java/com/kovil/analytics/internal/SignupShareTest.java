@@ -33,7 +33,9 @@ class SignupShareTest {
 
     List<NationalityShare> rows = SignupShare.compute(counts);
 
-    assertThat(rows).filteredOn(r -> r.code().equals("NP")).singleElement()
+    assertThat(rows)
+        .filteredOn(r -> r.code().equals("NP"))
+        .singleElement()
         .satisfies(r -> assertThat(r.highlighted()).isFalse());
   }
 
@@ -45,9 +47,13 @@ class SignupShareTest {
 
     List<NationalityShare> rows = SignupShare.compute(counts);
 
-    assertThat(rows).filteredOn(r -> r.code().equals("MN")).singleElement()
+    assertThat(rows)
+        .filteredOn(r -> r.code().equals("MN"))
+        .singleElement()
         .satisfies(r -> assertThat(r.highlighted()).isTrue());
-    assertThat(rows).filteredOn(r -> r.code().equals("KZ")).singleElement()
+    assertThat(rows)
+        .filteredOn(r -> r.code().equals("KZ"))
+        .singleElement()
         .satisfies(r -> assertThat(r.highlighted()).isTrue());
   }
 

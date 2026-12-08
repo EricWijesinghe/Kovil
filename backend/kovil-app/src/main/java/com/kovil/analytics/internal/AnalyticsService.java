@@ -77,8 +77,7 @@ public class AnalyticsService {
     DateRange range = DateRange.resolve(from, to, today());
     List<NationalityShare> rows =
         SignupShare.compute(nationalities.totalsBetween(range.from(), range.to()));
-    return new NationalityReport(
-        range.from(), range.to(), SignupShare.totalDeclared(rows), rows);
+    return new NationalityReport(range.from(), range.to(), SignupShare.totalDeclared(rows), rows);
   }
 
   private static LocalDate today() {

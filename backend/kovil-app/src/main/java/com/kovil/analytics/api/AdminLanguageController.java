@@ -32,8 +32,7 @@ public class AdminLanguageController {
   private final AnalyticsService analytics;
   private final TranslationReviewService review;
 
-  public AdminLanguageController(
-      AnalyticsService analytics, TranslationReviewService review) {
+  public AdminLanguageController(AnalyticsService analytics, TranslationReviewService review) {
     this.analytics = analytics;
     this.review = review;
   }
@@ -53,14 +52,14 @@ public class AdminLanguageController {
     String csv = review.exportCsv(locale);
     return ResponseEntity.ok()
         .contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))
-        .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"pending-" + locale + ".csv\"")
+        .header(
+            HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"pending-" + locale + ".csv\"")
         .body(csv);
   }
 
   @PostMapping(value = "/translation-review/upload", consumes = "text/csv")
   @PreAuthorize(REVIEW)
-  public ReviewUploadResult uploadReview(
-      @RequestParam String locale, @RequestBody String csv) {
+  public ReviewUploadResult uploadReview(@RequestParam String locale, @RequestBody String csv) {
     return review.upload(locale, csv);
   }
 }

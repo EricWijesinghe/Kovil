@@ -13,8 +13,9 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * English source strings from the pending locale fragments (packages/i18n/locales/pending/*.en.json),
- * flattened to dotted key paths. Missing directory yields no keys.
+ * English source strings from the pending locale fragments
+ * (packages/i18n/locales/pending/*.en.json), flattened to dotted key paths. Missing directory
+ * yields no keys.
  */
 // shortcut: reads the fragment directory from disk, so prod images without the repo export nothing;
 // move the fragments onto the classpath or a bucket before a deployed console needs this.
@@ -51,8 +52,7 @@ class PendingCatalog {
 
   private static void flatten(String prefix, JsonNode node, Map<String, String> out) {
     if (node.isObject()) {
-      node.properties()
-          .forEach(e -> flatten(join(prefix, e.getKey()), e.getValue(), out));
+      node.properties().forEach(e -> flatten(join(prefix, e.getKey()), e.getValue(), out));
       return;
     }
     if (node.isString()) {

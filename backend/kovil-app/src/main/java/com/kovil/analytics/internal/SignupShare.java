@@ -6,7 +6,10 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
-/** Share of declared-nationality sign-ups per nationality. Pure so the threshold rule is unit tested. */
+/**
+ * Share of declared-nationality sign-ups per nationality. Pure so the threshold rule is unit
+ * tested.
+ */
 final class SignupShare {
 
   /** A nationality above this share of declared sign-ups gets a new display language. */

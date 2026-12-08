@@ -6,7 +6,9 @@ import java.util.Map;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-/** Declared-nationality sign-ups per Seoul day. Rows with no declared nationality are never counted. */
+/**
+ * Declared-nationality sign-ups per Seoul day. Rows with no declared nationality are never counted.
+ */
 @Repository
 class NationalityRepository {
 
