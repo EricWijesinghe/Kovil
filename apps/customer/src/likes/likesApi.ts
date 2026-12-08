@@ -29,3 +29,11 @@ export const listFollowed = (token: string, cursor?: string | null) =>
 
 export const listFollowFeed = (token: string, cursor?: string | null) =>
   apiRequest<CursorPage<FeedItem>>(`/v1/me/follows/feed${page(cursor)}`, { token });
+
+export interface StockAlertState { productId: string; subscribed: boolean }
+
+export const getStockAlert = (token: string, productId: string) =>
+  apiRequest<StockAlertState>(`/v1/me/stock-alerts/${productId}`, { token });
+
+export const setStockAlert = (token: string, productId: string, on: boolean) =>
+  apiRequest<void>(`/v1/me/stock-alerts/${productId}`, { method: on ? "PUT" : "DELETE", token });

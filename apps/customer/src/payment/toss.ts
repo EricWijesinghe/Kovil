@@ -1,9 +1,12 @@
 import type { TossClientParams } from "../api/commerceTypes";
+import { appLive } from "../config/live";
+import { pickTossClientKey, TOSS_CLIENT_KEY_SETTING } from "./clientKey";
 import { DEFAULT_PAY_SELECTION, type PaySelection } from "./methods";
 
 // shortcut: web only. Native needs a WebView (react-native-webview is not installed; no installs this phase), so native throws NATIVE_UNSUPPORTED.
 // Toss v2 standard SDK loaded by script tag, no npm dependency. Toss facts UNVERIFIED in repo docs: SDK URL, TossPayments() global, requestPayment shape, method codes (VIRTUAL_ACCOUNT, EASY_PAY + easyPay.provider).
 const SDK_URL = "https://js.tosspayments.com/v2/standard";
+const BUILD_CLIENT_KEY = process.env.EXPO_PUBLIC_TOSS_CLIENT_KEY ?? "";
 
 interface TossPaymentsSdk {
   payment: (opts: { customerKey: string }) => { requestPayment: (req: Record<string, unknown>) => Promise<void> };
@@ -30,6 +33,12 @@ function loadSdk(): Promise<TossFactory> {
   return loading;
 }
 
+/** Refreshes the public config, then reads the key. A fetch failure falls back to the build key. */
+async function runtimeClientKey(): Promise<unknown> {
+  await appLive.refresh().catch(() => undefined);
+  return appLive.getSnapshot()?.settings[TOSS_CLIENT_KEY_SETTING];
+}
+
 /** Opens the Toss card widget for a server-issued checkout. Amount is the server amount, never a client figure. */
 export async function requestTossPayment(
   p: TossClientParams,
@@ -37,8 +46,9 @@ export async function requestTossPayment(
   selection: PaySelection = DEFAULT_PAY_SELECTION,
 ): Promise<void> {
   if (platformOs !== "web") throw new Error("NATIVE_UNSUPPORTED");
+  const clientKey = pickTossClientKey(await runtimeClientKey(), BUILD_CLIENT_KEY, p.clientKey);
   const factory = await loadSdk();
-  await factory(p.clientKey)
+  await factory(clientKey)
     .payment({ customerKey: p.customerKey })
     .requestPayment({
       method: selection.method,

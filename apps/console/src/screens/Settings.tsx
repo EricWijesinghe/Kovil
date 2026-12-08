@@ -44,7 +44,8 @@ function SettingsIndex() {
   if (registry.isError || caps.isError) {
     return <Failed message={errorMessage(registry.error ?? caps.error)} retryLabel={t("c.retry")} onRetry={() => void registry.refetch()} />;
   }
-  const groups = categoriesOf(registry.data.specs, caps.data ?? {});
+  // Integrations has its own screen (vendor cards, write-only secrets), so it is linked once below.
+  const groups = categoriesOf(registry.data.specs, caps.data ?? {}).filter((g) => g.group !== "integrations");
   return (
     <>
       <PageTitle>{t("o.settings")}</PageTitle>
@@ -61,6 +62,13 @@ function SettingsIndex() {
             <span className="text-sm tabular-nums text-dim">{g.count}</span>
           </button>
         ))}
+        <button
+          type="button"
+          onClick={() => void navigate({ to: "/settings/integrations" })}
+          className="flex items-center justify-between rounded-2xl bg-white p-5 text-start shadow-sm hover:brightness-[.99]"
+        >
+          <span className="text-[15px] font-semibold text-ink">{t("cc.group.integrations")}</span>
+        </button>
       </nav>
       <SettingsPalette
         open={paletteOpen}

@@ -27,7 +27,7 @@ export function HeroArt() {
       <path
         d="M420 52 L430 84 L462 94 L430 104 L420 136 L410 104 L378 94 L410 84 Z"
         fill="url(#k-sun)"
-        stroke="#FF3E8A"
+        stroke="#111111"
         strokeWidth="2"
       />
       <circle cx="78" cy="64" r="7" fill="#FFC9DD" />
