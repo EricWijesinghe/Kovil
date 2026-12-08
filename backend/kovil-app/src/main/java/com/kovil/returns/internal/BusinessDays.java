@@ -6,11 +6,13 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Set;
 
-/** Business-day arithmetic for the Kovil help escalation timer. Pure: callers pass the instant in. */
+/**
+ * Business-day arithmetic for the Kovil help escalation timer. Pure: callers pass the instant in.
+ */
 final class BusinessDays {
 
   static final int HELP_ESCALATION_DAYS = 10;
-  // shortcut: holidays are caller-supplied and none are loaded yet, upgrade to a KR holiday calendar before launch
+  // shortcut: no KR holidays loaded, upgrade to a holiday calendar before launch
   static final Set<LocalDate> NO_HOLIDAYS = Set.of();
   static final ZoneId KST = ZoneId.of("Asia/Seoul");
 

@@ -69,7 +69,9 @@ public class ReturnService {
     return repo.findForBuyer(id, buyerId).map(ReturnViews::of).orElseThrow(ReturnErrors::notFound);
   }
 
-  /** Asks Kovil to step in on a rejected claim. Starts the 10-business-day escalation timer once. */
+  /**
+   * Asks Kovil to step in on a rejected claim. Starts the 10-business-day escalation timer once.
+   */
   @Transactional
   public ReturnView requestHelp(long buyerId, UUID id) {
     ReturnRow row = repo.findForBuyer(id, buyerId).orElseThrow(ReturnErrors::notFound);
