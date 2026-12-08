@@ -81,10 +81,6 @@ module "budget" {
 
 module "observability" {
   source = "../../modules/observability"
-  providers = {
-    aws           = aws
-    aws.us_east_1 = aws.us_east_1
-  }
   env                     = "stg"
   alert_emails            = var.alert_emails
   monthly_limit_usd       = var.monthly_budget_usd

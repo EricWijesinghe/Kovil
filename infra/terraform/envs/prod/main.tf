@@ -84,6 +84,7 @@ module "api" {
   assign_public_ip           = false
   database_security_group_id = module.db.security_group_id
   cache_security_group_id    = module.cache.security_group_id
+  cache_enabled              = true
   image                      = var.api_image
   desired_count              = var.api_desired_count
   cpu                        = var.api_cpu
@@ -98,6 +99,7 @@ module "api" {
   environment         = local.app_environment
   secret_arns         = merge(local.db_secret_arns, local.app_secret_arns)
   secret_kms_key_arns = [module.db.kms_key_arn, aws_kms_key.secrets.arn]
+  has_task_policy     = true
   task_policy_json    = data.aws_iam_policy_document.api_task.json
 }
 
@@ -114,6 +116,7 @@ module "worker" {
   assign_public_ip           = false
   database_security_group_id = module.db.security_group_id
   cache_security_group_id    = module.cache.security_group_id
+  cache_enabled              = true
   image                      = var.api_image
   desired_count              = var.worker_desired_count
   cpu                        = var.worker_cpu
@@ -121,6 +124,7 @@ module "worker" {
   environment                = merge(local.app_environment, { SPRING_PROFILES_ACTIVE = "worker,prod" })
   secret_arns                = merge(local.db_secret_arns, local.app_secret_arns)
   secret_kms_key_arns        = [module.db.kms_key_arn, aws_kms_key.secrets.arn]
+  has_task_policy            = true
   task_policy_json           = data.aws_iam_policy_document.worker_task.json
 }
 

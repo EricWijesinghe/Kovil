@@ -110,7 +110,7 @@ resource "aws_vpc_security_group_egress_rule" "task_postgres" {
 }
 
 resource "aws_vpc_security_group_egress_rule" "task_valkey" {
-  count                        = var.cache_security_group_id == null ? 0 : 1
+  count                        = var.cache_enabled ? 1 : 0
   security_group_id            = aws_security_group.task.id
   description                  = "Valkey"
   referenced_security_group_id = var.cache_security_group_id
@@ -129,7 +129,7 @@ resource "aws_vpc_security_group_ingress_rule" "database_from_task" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "cache_from_task" {
-  count                        = var.cache_security_group_id == null ? 0 : 1
+  count                        = var.cache_enabled ? 1 : 0
   security_group_id            = var.cache_security_group_id
   description                  = "Valkey from ${local.name} tasks"
   referenced_security_group_id = aws_security_group.task.id

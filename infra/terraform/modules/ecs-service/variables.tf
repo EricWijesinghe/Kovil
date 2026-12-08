@@ -19,7 +19,13 @@ variable "database_security_group_id" {
 variable "cache_security_group_id" {
   type        = string
   default     = null
-  description = "Valkey security group; when set, the task SG gets 6379 access to it."
+  description = "Valkey security group; the task SG gets 6379 access to it when cache_enabled."
+}
+
+# Explicit flag: a null check on the SG id fails at plan time when the cache is created in the same apply.
+variable "cache_enabled" {
+  type    = bool
+  default = false
 }
 
 variable "public_subnet_ids" {
@@ -128,6 +134,11 @@ variable "secret_kms_key_arns" {
   type        = list(string)
   default     = []
   description = "CMKs that encrypt the injected secrets; the execution role gets kms:Decrypt on them."
+}
+
+variable "has_task_policy" {
+  type    = bool
+  default = false
 }
 
 variable "task_policy_json" {
