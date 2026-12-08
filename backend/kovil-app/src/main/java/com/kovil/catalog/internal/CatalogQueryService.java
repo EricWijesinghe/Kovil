@@ -97,7 +97,7 @@ public class CatalogQueryService {
         chart,
         seller,
         CatalogQueryRepository.isNew(core.createdAt()),
-        CatalogQueryRepository.isBest(publicId));
+        core.best());
   }
 
   private ProductListPage page(Long root, ListRequest req) {
