@@ -17,9 +17,15 @@ public final class OrderDtos {
     }
   }
 
-  public record CheckoutPreviewRequest(List<UUID> couponIds) {}
+  /**
+   * Quote request. Null couponIds auto-selects the largest-discount combination; an explicit list
+   * (possibly empty) is used as sent. Null or 0 points spends none.
+   */
+  public record CheckoutPreviewRequest(List<UUID> couponIds, Long points) {}
 
-  public record CheckoutPreview(long itemsKrw, long discountKrw, long totalKrw) {}
+  /** Quote: totalKrw is after coupons and points; couponIds are the ones it was computed with. */
+  public record CheckoutPreview(
+      long itemsKrw, long discountKrw, long totalKrw, long pointsKrw, List<UUID> couponIds) {}
 
   public record CheckoutOrder(
       UUID orderId, String status, long amountKrw, String orderName, Instant expiresAt) {}

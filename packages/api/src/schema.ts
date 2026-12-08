@@ -6134,8 +6134,11 @@ export interface components {
         CouponClaimRequest: {
             code: string;
         };
+        /** @description Null couponIds picks the largest-discount combination; null or 0 points spends none. */
         CheckoutPreviewRequest: {
-            couponIds?: string[];
+            couponIds?: string[] | null;
+            /** Format: int64 */
+            points?: number | null;
         };
         CheckoutPreview: {
             /** Format: int64 */
@@ -6144,6 +6147,9 @@ export interface components {
             discountKrw: number;
             /** Format: int64 */
             totalKrw: number;
+            /** Format: int64 */
+            pointsKrw?: number;
+            couponIds?: string[];
         };
         CouponView: {
             /** Format: uuid */
