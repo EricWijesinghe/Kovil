@@ -1,0 +1,14 @@
+{
+  "checkout.seller.shipping": "배송비",
+  "resume.banner.title": "주문 이어서 결제하기",
+  "resume.banner.amount": "{amount} · 결제 대기 중",
+  "resume.screen.title": "주문 이어서 결제하기",
+  "resume.checking": "재고, 쿠폰, 금액을 확인하고 있어요…",
+  "resume.ready.title": "모두 구매 가능해요",
+  "resume.ready.hold": "재고는 {time}까지 잡혀 있어요.",
+  "resume.outcome.STOCK_CHANGED": "일부 상품이 품절됐어요. 수량을 바꾸고 다시 주문해 주세요.",
+  "resume.outcome.COUPON_CHANGED": "쿠폰을 더 이상 쓸 수 없어요. 다시 주문해서 다른 쿠폰을 골라 주세요.",
+  "resume.outcome.PRICE_CHANGED": "가격이 바뀌었어요. 다시 주문해서 새 금액을 확인해 주세요.",
+  "resume.outcome.UNAVAILABLE": "이 주문은 더 이상 결제할 수 없어요. 새로 주문해 주세요.",
+  "resume.backToCart": "장바구니로"
+}

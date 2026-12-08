@@ -1,7 +1,7 @@
 name: build
 
 # Main-only image pipeline: build ARM64 natively, Trivy-scan before any push, push by sha tag,
-# SBOM + Cosign keyless. ECR when repo var AWS_ROLE_ARN is set (OIDC); otherwise GHCR so images exist without AWS.
+# SBOM + Cosign keyless. ECR when repo var AWS_BUILD_ROLE_ARN is set (OIDC); otherwise GHCR so images exist without AWS.
 
 on:
   push:
@@ -38,14 +38,14 @@ jobs:
 
       - id: target
         env:
-          ROLE: ${{ vars.AWS_ROLE_ARN }}
+          ROLE: ${{ vars.AWS_BUILD_ROLE_ARN }}
         run: |
           if [ -n "$ROLE" ]; then echo "ecr=true" >> "$GITHUB_OUTPUT"; else echo "ecr=false" >> "$GITHUB_OUTPUT"; fi
 
       - if: steps.target.outputs.ecr == 'true'
         uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
-          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          role-to-assume: ${{ vars.AWS_BUILD_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
       - if: steps.target.outputs.ecr == 'true'
         id: ecr
@@ -121,5 +121,42 @@ jobs:
       contents: read
       id-token: write
     uses: ./.github/workflows/deploy-dev.yml
+    with:
+      image_digest: ${{ needs.image.outputs.digest }}
+
+  # Production ships only a digest whose commit passed ci and codeql on main. Fails closed on timeout or any non-success.
+  ci-gate:
+    needs: image
+    if: needs.image.outputs.digest != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      actions: read
+    steps:
+      - name: Wait for ci and codeql on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -u
+          for wf in ci.yml codeql.yml; do
+            result=""
+            for _ in $(seq 1 90); do
+              result=$(gh run list --workflow "$wf" --commit "$SHA" --json status,conclusion \
+                --jq '[.[] | select(.status=="completed")] | .[0].conclusion // empty' 2>/dev/null || true)
+              [ -n "$result" ] && break
+              sleep 20
+            done
+            [ "$result" = "success" ] || { echo "::error::$wf is '${result:-not finished}' for $SHA; prod deploy blocked"; exit 1; }
+            echo "$wf: success"
+          done
+
+  deploy-prod:
+    needs: [image, ci-gate]
+    if: needs.image.outputs.digest != ''
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/deploy-prod.yml
     with:
       image_digest: ${{ needs.image.outputs.digest }}
