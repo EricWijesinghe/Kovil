@@ -51,7 +51,6 @@ public class LoyaltyService implements LoyaltyApi, PointsRedemptionRule {
   }
 
   @Override
-  @Override
   public void requireRedeemable(long points, long orderTotalKrw) {
     if (points < props.minUsePoints()) {
       throw LoyaltyErrors.belowMinimumUse(props.minUsePoints());
