@@ -904,6 +904,18 @@ Trade-off: a bad change reaches prod without review. Rollback is automatic for f
 **DEVELOPER bootstrap.** Armed only when `KOVIL_BOOTSTRAP_DEVELOPER_TOKEN` is set (Secrets Manager; unset in every environment = disabled). Config: `kovil.bootstrap.developer.email` / `display-name` (blank email disables). DEVELOPER is granted once, only when all hold: the sign-in is an email OTP (inbox proof; password, phone and passkey sign-ins never grant), the `X-Developer-Bootstrap-Token` header matches (constant-time compare), the account is the configured email and ACTIVE, the account has TOTP or a passkey, and no DEVELOPER exists. The granting request is refused with a message to sign in again with MFA, because staff-audience sessions require TOTP or passkey (`SessionService.STAFF_METHODS`). Each grant is audited (`role.bootstrap_granted`) and logged at WARN as a security alarm. No password or secret is stored in the repo.
 **Licence.** Proprietary, Copyright (c) 2026 Eric Wijesinghe <EricWijesinghe@hotmail.com>. Every package.json carries `"license": "SEE LICENSE IN LICENSE"` and the same author. The backend jar manifest and `info.app` carry the same notice. Web footer, console sidebar and customer legal screen show the copyright line.
 **Rejected.** Renaming the enum value to OWNER (breaks DB rows, JWT claims and parallel PRs for a display-only change); a separate developer account type (a role is a grant, ADR-056).
+### ADR-087 · Scale architecture: replicas, edge cache, Postgres search, API/worker split
+
+**Decision.** Scale in place on the existing modular monolith (ADR-001). Full plan and evidence: `docs/architecture/scale-plan.md`.
+1. DB: one read replica with read-only routing (2 s read-your-writes window; money, stock and auth always read the writer); RDS Proxy; Hikari pools sized to proxy budget; trigram GIN indexes; `product_sales_count` replaces the correlated popularity subquery; time partitioning in order (`event_outbox`, `event_publication`, `notify_inbox`, `chat_message`, `ledger_entry`, then `orders`/`order_lines` with a cut-over window).
+2. Cache: `Cache-Control`/`ETag` on public catalog GETs for Cloudflare edge; Valkey read-through for categories and product detail with event-driven eviction; Valkey-backed rate limits with Caffeine fallback.
+3. Search: stay on PostgreSQL FTS + trigram + pgvector to 10M SKUs; OpenSearch only when ADR-005's trigger is met (measured p95 or Korean morphology need).
+4. Compute: `kovil-api` and `kovil-worker` from one image split by `kovil.http.enabled` / `kovil.jobs.enabled`; ECS autoscaling on request count and SQS depth as well as CPU; side-effects to SQS with `consumed_event` idempotency; bounded integration executors with `503 Retry-After`.
+
+**Rejected.** OpenSearch day 1 (bill floor, ops cost, no measured need); Aurora now (ADR-003 trigger not met); partitioning `orders`/`order_lines` in one migration (PK change, needs staging rehearsal); per-request embedding for every search (latency and cost); CDN-only caching without origin read cache (cold keys and personalised paths).
+
+**Consequences.** Read-only routing means replication lag is visible: reads that feed a user's own just-written data use the writer for 2 s. Infra parts depend on PR #169. Every capacity figure is an assumption until `load/` passes at Phase B target.
+
 
 ## Open items (owner-blocked, no purchases)
 
