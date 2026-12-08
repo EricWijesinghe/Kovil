@@ -5,6 +5,7 @@ import com.kovil.catalog.api.CatalogDtos.CategoryOverrideRequest;
 import com.kovil.catalog.api.CatalogDtos.RejectRequest;
 import com.kovil.catalog.api.CatalogDtos.ReviewDetail;
 import com.kovil.catalog.api.CatalogDtos.ReviewItem;
+import com.kovil.catalog.api.CatalogDtos.TakedownRequest;
 import com.kovil.catalog.internal.ProductCategoryReviewService;
 import com.kovil.catalog.internal.ProductReviewService;
 import com.kovil.shared.security.Actor;
@@ -69,6 +70,14 @@ public class AdminProductController {
       Authentication authentication) {
     UUID categoryId = body == null ? null : body.categoryId();
     return categoryService.overrideCategory(id, Actor.from(authentication).userId(), categoryId);
+  }
+
+  /** Takes a live product down with a coded reason; the seller sees it on the deleted-product screen. */
+  @PostMapping("/{id}/takedown")
+  @PreAuthorize(REVIEW)
+  public ReviewDetail takeDown(
+      @PathVariable UUID id, @RequestBody TakedownRequest body, Authentication authentication) {
+    return service.takeDown(id, Actor.from(authentication).userId(), body);
   }
 
   @PostMapping("/{id}/reject")

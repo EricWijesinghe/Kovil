@@ -20,7 +20,7 @@ class ProductRepository {
   static final String ROW_COLUMNS =
       "p.id, p.public_id, p.seller_id, p.category_id, p.status, p.title, p.description, p.brand,"
           + " p.fit, p.origin_country, p.price_krw, p.compare_at_krw, p.version, p.review_note,"
-          + " p.source_locale, p.submitted_at, p.updated_at";
+          + " p.source_locale, p.submitted_at, p.updated_at, p.takedown_reason";
 
   private final JdbcClient jdbc;
 
@@ -85,6 +85,23 @@ class ProductRepository {
         .param("id", id)
         .param("status", to.name())
         .param("note", reviewNote)
+        .param("reviewer", reviewerId)
+        .update();
+  }
+
+  /** Takedown writes status, the coded reason, the memo (review_note) and the takedown time together. */
+  void setTakedown(long id, String reasonCode, String memo, long reviewerId) {
+    jdbc.sql(
+            """
+            UPDATE products SET status = 'TAKEN_DOWN', takedown_reason = :reason,
+              review_note = CAST(:memo AS TEXT), taken_down_at = now(),
+              reviewed_by = :reviewer, reviewed_at = now(),
+              version = version + 1, updated_at = now()
+            WHERE id = :id
+            """)
+        .param("id", id)
+        .param("reason", reasonCode)
+        .param("memo", memo)
         .param("reviewer", reviewerId)
         .update();
   }
@@ -268,7 +285,8 @@ class ProductRepository {
         rs.getString("review_note"),
         rs.getString("source_locale"),
         instantOrNull(rs.getTimestamp("submitted_at")),
-        rs.getTimestamp("updated_at").toInstant());
+        rs.getTimestamp("updated_at").toInstant(),
+        rs.getString("takedown_reason"));
   }
 
   private static java.time.Instant instantOrNull(Timestamp ts) {
