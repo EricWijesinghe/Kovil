@@ -40,6 +40,8 @@ module "db" {
   instance_class      = var.db_instance_class
   multi_az            = var.db_multi_az
   deletion_protection = var.deletion_protection
+  # 30 days: PITR window (point-in-time restore works while retention > 0).
+  backup_retention_days = 30
 }
 
 module "api" {
@@ -95,4 +97,14 @@ module "observability" {
   db_identifier           = module.db.identifier
   # Literal names from the events module naming (kovil-<env>-events-dlq); known at plan time.
   dlq_names = ["kovil-prod-events-dlq", "kovil-prod-seller-events-dlq"]
+  # Literal names (kovil-<env>-<name>) for plan-time for_each.
+  sqs_queue_names    = ["kovil-prod-events", "kovil-prod-notify-events", "kovil-prod-seller-events"]
+  api_log_group_name = "/kovil/prod/api"
+  uptime_targets = {
+    (var.api_hostname)       = "/actuator/health"
+    "kovilstyle.com"         = "/"
+    "www.kovilstyle.com"     = "/"
+    "app.kovilstyle.com"     = "/"
+    "console.kovilstyle.com" = "/"
+  }
 }
