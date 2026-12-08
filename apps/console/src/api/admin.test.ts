@@ -9,4 +9,11 @@ describe("admin.setRole", () => {
     expect(send).toHaveBeenCalledTimes(1);
     expect(send).toHaveBeenCalledWith("PUT", "/v1/admin/users/42/role", { role: "SELLER" });
   });
+
+  it("forwards the reason for a permission change", async () => {
+    const send = vi.fn(async () => undefined);
+    const api = createAdminApi({ send, get: vi.fn() } as unknown as ApiClient);
+    await api.setRole("42", "ADMIN", "Quarterly review");
+    expect(send).toHaveBeenCalledWith("PUT", "/v1/admin/users/42/role", { role: "ADMIN", reason: "Quarterly review" });
+  });
 });

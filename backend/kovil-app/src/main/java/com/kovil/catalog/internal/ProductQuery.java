@@ -20,6 +20,22 @@ record ProductQuery(
   /** Mirrors the shipping.free_threshold_krw default. Live requests carry the resolved value. */
   static final long DEFAULT_FREE_SHIP_MIN_KRW = 50_000L;
 
+  /** Same filters with a different text (typo-corrected retry). */
+  ProductQuery withText(String next) {
+    return new ProductQuery(
+        categoryId,
+        next,
+        fit,
+        size,
+        color,
+        minPrice,
+        maxPrice,
+        freeShipping,
+        freeShipMinKrw,
+        sort,
+        lang);
+  }
+
   ProductQuery(
       Long categoryId,
       String text,

@@ -1,0 +1,9 @@
+{
+  "sellerDash": {
+    "sales": {
+      "title": "Sales",
+      "empty": "No sales in this period yet.",
+      "aria": "Daily sales for the period, total {total}"
+    }
+  }
+}

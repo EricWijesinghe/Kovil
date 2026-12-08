@@ -1,0 +1,10 @@
+{
+  "points.redeem.title": "포인트 사용",
+  "points.redeem.balance": "보유 포인트 {{points}}P",
+  "points.redeem.inputLabel": "사용할 포인트",
+  "points.redeem.useAll": "전부 사용",
+  "points.redeem.applied": "{{points}}P 사용",
+  "points.redeem.minError": "{{min}}P부터 사용할 수 있어요.",
+  "points.redeem.capError": "주문 금액의 절반까지만 포인트를 쓸 수 있어요.",
+  "points.redeem.balanceError": "보유 포인트보다 많아요."
+}

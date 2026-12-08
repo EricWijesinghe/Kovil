@@ -638,6 +638,7 @@
     "payNow": "Bayaran na",
     "checkoutError": "Hindi nagsimula ang checkout. Suriin ang cart mo at subukan muli.",
     "nativePaymentPending": "Hindi pa available ang bayad sa app. Mangyaring magbayad sa web muna.",
+    "paymentsSettingUp": "Inihahanda pa ang mga bayad. Subukan ulit mamaya.",
     "confirming": "Kinukumpirma ang bayad mo…",
     "paymentFailed": "Hindi natapos ang bayad",
     "paymentFailedHint": "Walang siningil. Maaari kang subukan muli mula sa cart mo.",
