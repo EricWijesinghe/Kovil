@@ -5,6 +5,7 @@ import { View } from "react-native";
 import { ProductGrid } from "../../src/components/ProductGrid";
 import { useT } from "../../src/i18n";
 import { SearchFilterBar } from "../../src/search/SearchFilterBar";
+import { SimilarProducts } from "../../src/search/SimilarProducts";
 import { EMPTY_FILTERS, activeFilterCount, type SearchFilters } from "../../src/search/searchFilters";
 import { useSearch } from "../../src/search/useSearch";
 
@@ -35,9 +36,18 @@ export default function SearchScreen() {
       {!active ? null : search.loading ? <Loading /> : search.error ? (
         <Failed text={t("shop.loadError")} retryLabel={t("shop.retry")} onRetry={search.reload} />
       ) : search.items.length === 0 ? (
-        <Empty icon="search" text={t("shop.noResults", { query: filters.q })} />
+        <View style={{ gap: space.lg }}>
+          <Empty icon="search" text={t("shop.noResults", { query: filters.q })} />
+          <SimilarProducts onOpen={(p) => router.replace(`/(shop)/product/${p.id}`)} />
+          <Button label={t("searchEmpty.askCommunity")} kind="glass" onPress={() => router.push("/(shop)/(tabs)/community")} />
+        </View>
       ) : (
         <>
+          {search.didYouMean ? (
+            <Press onPress={() => setInput(search.didYouMean ?? "")} accessibilityRole="button" accessibilityLabel={t("searchResults.didYouMean", { query: search.didYouMean })}>
+              <Txt variant="caption" dim>{t("searchResults.didYouMean", { query: search.didYouMean })}</Txt>
+            </Press>
+          ) : null}
           <ProductGrid items={search.items} onOpen={(p) => router.replace(`/(shop)/product/${p.id}`)} />
           {search.hasMore ? <Button label={t("shop.searchFilter.loadMore")} kind="glass" busy={search.loadingMore} onPress={search.loadMore} /> : null}
         </>
