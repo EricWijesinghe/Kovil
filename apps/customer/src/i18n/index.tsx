@@ -1,19 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { I18nManager, Platform } from "react-native";
-import en from "@kovil/i18n/locales/en.json";
-import ko from "@kovil/i18n/locales/ko.json";
+import { BUILTIN, flatten } from "./builtin";
 import { readStoredLocale, writeStoredLocale } from "./localeStore";
 import { initialLocale, isRtl, translate, type Dict, type Locale } from "./resolve";
 
-import pendingEn from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.en.json";
-import pendingKo from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.ko.json";
-import couponsEn from "@kovil/i18n/locales/pending/p2-growth-coupons.en.json";
-import couponsKo from "@kovil/i18n/locales/pending/p2-growth-coupons.ko.json";
-
-const BUILTIN: Partial<Record<Locale, Dict>> = {
-  en: flatten({ ...en, ...pendingEn, ...couponsEn }),
-  ko: flatten({ ...ko, ...pendingKo, ...couponsKo }),
-};
 // Other locales load on demand; each dynamic import becomes its own chunk.
 // shortcut: 14 of 21 locales have no loader yet and fall back to en, add a line here when each is translated.
 const LOADERS: Partial<Record<Locale, () => Promise<{ default: Record<string, unknown> }>>> = {
@@ -25,16 +15,6 @@ const LOADERS: Partial<Record<Locale, () => Promise<{ default: Record<string, un
   ar: () => import("@kovil/i18n/locales/ar.json"),
   ur: () => import("@kovil/i18n/locales/ur.json"),
 };
-
-export function flatten(obj: Record<string, unknown>, prefix = ""): Dict {
-  const out: Dict = {};
-  for (const [k, v] of Object.entries(obj)) {
-    const key = prefix ? `${prefix}.${k}` : k;
-    if (typeof v === "object" && v !== null) Object.assign(out, flatten(v as Record<string, unknown>, key));
-    else out[key] = String(v);
-  }
-  return out;
-}
 
 type Ctx = { locale: Locale; setLocale: (l: Locale) => void; t: (key: string, args?: Record<string, string | number>) => string };
 const I18nCtx = createContext<Ctx | null>(null);
