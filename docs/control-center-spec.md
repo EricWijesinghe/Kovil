@@ -1,6 +1,7 @@
 # KOVIL Control Center: spec
 
 Status: draft, 2026-12-08. Owner: solo founder (DEVELOPER role).
+Naming: the enum value `ADMIN` is shown as **Owner** (ko: 오너) and `DEVELOPER` as **Developer / Super User** in every user-facing surface; this spec keeps the enum names. See ADR-063.
 Study basis: pattern study of a sibling product's control panel (patterns only, no code, copy or assets taken). KOVIL implements everything below from scratch.
 
 ## 0. Current surface (what exists)

@@ -30,7 +30,7 @@ Replaces the former `docs/wiring/*.md`. Env vars are read at startup; fail-close
 
 ## Web / well-known
 
-- `apps/web/scripts/well-known.mjs` runs on `build`, `preview`, `deploy`. Requires `KOVIL_APPLE_TEAM_ID`, `KOVIL_ANDROID_SHA256` (comma list). Optional: `KOVIL_IOS_BUNDLE_ID`, `KOVIL_ANDROID_PACKAGE` (both default `com.kovil.app`). Escape hatch `KOVIL_WELL_KNOWN_SKIP=1`. CI build must export these.
+- `apps/web/scripts/well-known.mjs` runs on `build`, `preview`, `deploy`. Requires `KOVIL_APPLE_TEAM_ID`, `KOVIL_ANDROID_SHA256` (comma list). Optional: `KOVIL_IOS_BUNDLE_ID`, `KOVIL_ANDROID_PACKAGE` (both default `com.kovilstyle.app`). Escape hatch `KOVIL_WELL_KNOWN_SKIP=1`. CI build must export these.
 
 ## Feature flags
 

@@ -2,6 +2,8 @@
   "name": "@kovil/i18n",
   "version": "0.0.0",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Eric Wijesinghe <EricWijesinghe@hotmail.com>",
   "description": "21 locale JSON files (ADR-029); ICU {args}, plural and select via src/icu.mjs; en and ko complete, other locales keep c./k. keys.",
   "type": "module",
   "scripts": {

@@ -6664,6 +6664,8 @@ export interface components {
             requesterId?: string;
             /** Format: uuid */
             assigneeId?: string | null;
+            /** @description Open with no staff reply after 24 business hours (Asia/Seoul, Mon-Fri 09:00-18:00) */
+            overdue?: boolean;
         };
         AdminSupportTicketDetail: {
             ticket?: components["schemas"]["AdminSupportTicket"];

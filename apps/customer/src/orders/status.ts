@@ -16,3 +16,8 @@ export function paidPhase(order: Pick<Order, "status" | "sellers">): "paid" | "p
 export function shipmentLabel(shipment: Shipment | null, t: (key: string, args?: Record<string, string | number>) => string): string {
   return shipment ? t("order.tracking", { carrier: shipment.carrierCode, trackingNo: shipment.trackingNo }) : t("order.notShipped");
 }
+
+/** Problem-with-order entry: paid orders (pre-ship) and any delivered seller split. Eligibility is re-checked on the return screen. */
+export function canStartClaim(order: Pick<Order, "status" | "sellers">): boolean {
+  return order.status === "PAID" || order.sellers.some((s) => s.status === "DELIVERED");
+}

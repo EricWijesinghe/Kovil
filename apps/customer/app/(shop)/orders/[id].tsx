@@ -9,7 +9,7 @@ import { useSession } from "../../../src/session/SessionProvider";
 import { OrderTimeline } from "../../../src/shipping/OrderTimeline";
 import { ReturnEntryButton } from "../../../src/returns/ReturnEntryButton";
 import { ReviewEntryButton } from "../../../src/reviews/ReviewEntryButton";
-import { canCancel, paidPhase, shipmentLabel } from "../../../src/orders/status";
+import { canCancel, canStartClaim, paidPhase, shipmentLabel } from "../../../src/orders/status";
 import { PurchaseConfirmButton } from "../../../src/purchase/PurchaseConfirmButton";
 import { ReceiptLinks } from "../../../src/purchase/ReceiptLinks";
 
@@ -73,7 +73,7 @@ export default function OrderDetailScreen() {
           onCancelled={(cancelled) => setState({ status: "ready", order: cancelled })}
         />
       ) : null}
-      {order.status === "PAID" ? <ReturnEntryButton orderId={order.id} /> : null}
+      {canStartClaim(order) ? <ReturnEntryButton orderId={order.id} /> : null}
       <Button label={t("support.newTitle")} kind="glass" onPress={() => router.push({ pathname: "/(shop)/support/new", params: { orderId: order.id } })} />
       {order.sellers.some((s) => s.status === "DELIVERED") ? (
         <>

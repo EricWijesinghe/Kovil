@@ -10,8 +10,8 @@ const SHA256 = /^(?:[0-9A-F]{2}:){31}[0-9A-F]{2}$/;
 
 export function buildWellKnown(env) {
   const teamId = (env.KOVIL_APPLE_TEAM_ID ?? "").trim();
-  const iosBundle = (env.KOVIL_IOS_BUNDLE_ID ?? "com.kovil.app").trim();
-  const androidPackage = (env.KOVIL_ANDROID_PACKAGE ?? "com.kovil.app").trim();
+  const iosBundle = (env.KOVIL_IOS_BUNDLE_ID ?? "com.kovilstyle.app").trim();
+  const androidPackage = (env.KOVIL_ANDROID_PACKAGE ?? "com.kovilstyle.app").trim();
   const fingerprints = (env.KOVIL_ANDROID_SHA256 ?? "").split(",").map((f) => f.trim().toUpperCase()).filter(Boolean);
   if (teamId && !TEAM_ID.test(teamId)) throw new Error("KOVIL_APPLE_TEAM_ID must be the 10-character Apple team id");
   if (!PACKAGE.test(iosBundle) || !PACKAGE.test(androidPackage)) throw new Error("bundle id and package name must be reverse-DNS");

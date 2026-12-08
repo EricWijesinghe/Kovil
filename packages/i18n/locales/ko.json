@@ -318,6 +318,11 @@
         "reset": "초기화"
       },
       "loadMore": "더 보기"
+    },
+    "openApp": {
+      "title": "KOVIL 앱에서 보기",
+      "open": "앱에서 열기",
+      "close": "나중에"
     }
   },
   "shop": {
@@ -448,7 +453,8 @@
       "loadMore": "더 보기"
     },
     "address": "주소",
-    "contact": "연락처"
+    "contact": "연락처",
+    "forReference": "인치 값은 참고용입니다."
   },
   "auth": {
     "signIn": "로그인",
@@ -1334,7 +1340,8 @@
       "off": "{{amount}} 할인",
       "percentOff": "{{percent}}% 할인",
       "sellerFunded": "판매자 쿠폰",
-      "platformFunded": "플랫폼 쿠폰"
+      "platformFunded": "플랫폼 쿠폰",
+      "expiringSoon": "{{days}}일 안에 만료되는 쿠폰이 {{count}}장 있습니다. 만료 전에 사용하세요."
     },
     "checkout": {
       "applyTitle": "쿠폰",
@@ -1681,7 +1688,8 @@
     "privacy": "개인정보처리방침",
     "refund": "청약철회·환불 정책",
     "youth": "청소년보호정책",
-    "business": "사업자 정보"
+    "business": "사업자 정보",
+    "copyright": "© 2026 Eric Wijesinghe <EricWijesinghe@hotmail.com>. All rights reserved."
   },
   "newcomer": {
     "hub": {
@@ -2213,6 +2221,38 @@
       "inviteFailed": "초대하지 못했어요. 번호를 확인하고 다시 시도하세요.",
       "roleFailed": "권한을 변경하지 못했어요.",
       "removeFailed": "직원을 삭제하지 못했어요."
+    }
+  },
+  "roles": {
+    "CUSTOMER": "고객",
+    "SELLER": "판매자",
+    "STAFF": "직원",
+    "ADMIN": "오너",
+    "DEVELOPER": "개발자 / 슈퍼 유저"
+  },
+  "community": {
+    "tab": "커뮤니티",
+    "title": "커뮤니티",
+    "tabs": {
+      "ootd": "코디",
+      "questions": "질문"
+    },
+    "guest": {
+      "title": "비회원으로 둘러보는 중",
+      "body": "로그인하면 글쓰기, 댓글, 좋아요를 할 수 있어요.",
+      "signIn": "로그인"
+    },
+    "error": "커뮤니티를 불러오지 못했어요.",
+    "retry": "다시 시도",
+    "more": "더 보기",
+    "empty": {
+      "ootd": "아직 코디가 없어요. 첫 코디를 올려 보세요.",
+      "questions": "아직 질문이 없어요."
+    },
+    "likes": "좋아요 {count}개",
+    "comments": "댓글 {count}개",
+    "author": {
+      "unknown": "회원"
     }
   }
 }
