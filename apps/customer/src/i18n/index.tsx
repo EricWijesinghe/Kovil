@@ -26,6 +26,12 @@ const LOADERS: Partial<Record<Locale, () => Promise<{ default: Record<string, un
   ur: () => import("@kovil/i18n/locales/ur.json"),
 };
 
+/** Device language tags in preference order; feed to pickLocale, which falls back to en. */
+export function deviceLocaleTags(): string[] {
+  const nav = (globalThis as { navigator?: { languages?: readonly string[] } }).navigator;
+  return [...(nav?.languages ?? []), Intl.DateTimeFormat().resolvedOptions().locale];
+}
+
 export function flatten(obj: Record<string, unknown>, prefix = ""): Dict {
   const out: Dict = {};
   for (const [k, v] of Object.entries(obj)) {

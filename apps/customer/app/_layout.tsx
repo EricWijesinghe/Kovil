@@ -24,6 +24,7 @@ export default function RootLayout() {
             <Stack.Screen name="(shop)" />
             <Stack.Screen name="(auth)" options={{ presentation: "modal", animation: "slide_from_bottom" }} />
             <Stack.Screen name="(seller)" />
+            <Stack.Screen name="language" options={{ animation: "fade" }} />
           </Stack>
         </CartProvider>
       </SessionProvider>

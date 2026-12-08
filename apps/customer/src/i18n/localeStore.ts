@@ -21,3 +21,6 @@ function backing(): KeyValue {
 
 export const readStoredLocale = (): string | null => backing().getItem(LOCALE_STORAGE_KEY);
 export const writeStoredLocale = (locale: Locale): void => backing().setItem(LOCALE_STORAGE_KEY, locale);
+
+/** First run = no locale chosen yet. Native storage is memory-only (see shortcut above), so it resets each launch. */
+export const isFirstRun = (): boolean => readStoredLocale() === null;
