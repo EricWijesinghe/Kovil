@@ -37,7 +37,7 @@ class BestSellerRankIT extends PostgresIntegrationTest {
 
   @Test
   void topNPerCategoryByPaidUnitsAndDetailFlagFollows() {
-    long seller = user("CUSTOMER_SELLER");
+    long seller = user("CUSTOMER");
     long category = category();
     long hot = product(seller, category, "hot", "LIVE");
     long warm = product(seller, category, "warm", "LIVE");
@@ -64,7 +64,7 @@ class BestSellerRankIT extends PostgresIntegrationTest {
 
   @Test
   void capsEachCategoryAtTopN() {
-    long seller = user("CUSTOMER_SELLER");
+    long seller = user("CUSTOMER");
     long category = category();
     for (int i = 0; i <= BestSellerRanking.TOP_N; i++) {
       long p = product(seller, category, "cap" + i, "LIVE");
@@ -132,7 +132,7 @@ class BestSellerRankIT extends PostgresIntegrationTest {
   private static void sell(long seller, long skuId, int qty, String status) {
     UUID orderId = UUID.randomUUID();
     UUID sellerOrderId = UUID.randomUUID();
-    long buyer = user("CUSTOMER_BUYER");
+    long buyer = user("CUSTOMER");
     jdbc.sql(
             """
             INSERT INTO orders (id, order_no, buyer_id, address_id, status, items_krw, total_krw,
