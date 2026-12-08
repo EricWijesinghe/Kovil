@@ -30,9 +30,7 @@ public class PaymentReconciler {
     repository.findIntentByOrder(pg.orderId()).ifPresent(i -> transitions.apply(i, pg));
   }
 
-  /**
-   * Deposit sweep for a waiting account. A missing PG payment never fails it; expiry does.
-   */
+  /** Deposit sweep for a waiting account. A missing PG payment never fails it; expiry does. */
   public void syncWaitingDeposit(UUID orderId) {
     Optional<Intent> intent = repository.findIntentByOrder(orderId);
     Optional<GatewayPayment> pg = gateway.fetchByOrderId(orderId);
