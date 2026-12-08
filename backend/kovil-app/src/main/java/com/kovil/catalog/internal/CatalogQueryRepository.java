@@ -124,6 +124,10 @@ class CatalogQueryRepository {
     return jdbc.sql(
             """
             SELECT p.id, p.seller_id, coalesce(p.translations #>> ARRAY[:lang,'title'], p.title) AS title,
+              coalesce(p.translations #>> ARRAY[:lang,'description'], p.description) AS description,
+              p.title AS original_title, p.description AS original_description,
+              (p.translations #>> ARRAY[:lang,'title'] IS NOT NULL
+                OR p.translations #>> ARRAY[:lang,'description'] IS NOT NULL) AS text_translated,
               p.brand, p.price_krw, p.compare_at_krw, p.fit, p.origin_country, p.created_at,
               coalesce(c.names ->> :lang, c.names ->> 'en', c.names ->> 'ko', c.slug) AS category,
               EXISTS (SELECT 1 FROM product_best_seller b WHERE b.product_id = p.id) AS is_best
@@ -203,12 +207,34 @@ class CatalogQueryRepository {
         rs.getString("cover_image_key"));
   }
 
+  /** Original image URL per position, with the translated image for the locale when one exists. */
+  List<ImageView> detailImages(long productId, String lang) {
+    return jdbc.sql(
+            """
+            SELECT i.url, t.translated_url
+            FROM product_images i
+            LEFT JOIN product_image_translation t
+              ON t.image_id = i.id AND t.lang = :lang AND t.status = 'TRANSLATED'
+            WHERE i.product_id = :id ORDER BY i.sort, i.id
+            """)
+        .param("id", productId)
+        .param("lang", lang)
+        .query((rs, n) -> new ImageView(rs.getString("url"), rs.getString("translated_url")))
+        .list();
+  }
+
+  record ImageView(String url, String translatedUrl) {}
+
   private static DetailCore mapDetail(ResultSet rs) throws SQLException {
     Long compare = rs.getObject("compare_at_krw", Long.class);
     return new DetailCore(
         rs.getLong("id"),
         rs.getLong("seller_id"),
         rs.getString("title"),
+        rs.getString("description"),
+        rs.getString("original_title"),
+        rs.getString("original_description"),
+        rs.getBoolean("text_translated"),
         rs.getString("brand"),
         rs.getString("category"),
         rs.getLong("price_krw"),
@@ -244,6 +270,10 @@ class CatalogQueryRepository {
       long id,
       long sellerUserId,
       String title,
+      String description,
+      String originalTitle,
+      String originalDescription,
+      boolean textTranslated,
       String brand,
       String category,
       long priceKrw,

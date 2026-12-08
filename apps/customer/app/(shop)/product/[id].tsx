@@ -24,6 +24,7 @@ import { ProductGallery } from "../../../src/product/ProductGallery";
 import { SellerBlock } from "../../../src/product/SellerBlock";
 import { StickyBuyBar } from "../../../src/product/StickyBuyBar";
 import { ProductBadges } from "../../../src/product/ProductBadges";
+import { ProductDetails } from "../../../src/product/ProductDetails";
 import { ShareSheet } from "../../../src/share/ShareSheet";
 import { WEB_ORIGIN, buildShareUrl } from "../../../src/share/shareUrl";
 
@@ -49,6 +50,7 @@ export default function ProductScreen() {
   const p = q.product;
   const { token } = useSession();
   const [couponsOpen, setCouponsOpen] = useState(false);
+  const [showOriginal, setShowOriginal] = useState(false); // Translated view by default; the Details chip flips it
   // shortcut: ProductDetail has no sellerId in the schema yet (p2-growth-1 adds it); Follow stays hidden until then.
   const storeId = (p as (typeof p & { sellerId?: string }) | undefined)?.sellerId;
 
@@ -105,11 +107,11 @@ export default function ProductScreen() {
           title={p.title}
           priceLabel={formatKrw(p.priceKrw)}
         />
-        <ProductGallery images={p.images} width={imgW} title={p.title} heroId={p.id} />
+        <ProductGallery images={showOriginal ? (p.originalImages ?? p.images) : p.images} width={imgW} title={p.title} heroId={p.id} />
         <GlassCard style={{ padding: space.xl, gap: space.md }}>
           <ProductBadges isNew={!!p.isNew} isBest={!!p.isBest} />
           <Txt variant="caption" faint>{p.brand}</Txt>
-          <Txt variant="title">{p.title}</Txt>
+          <Txt variant="title">{showOriginal ? (p.originalTitle ?? p.title) : p.title}</Txt>
           <Price krw={p.priceKrw} compareAtKrw={p.compareAtKrw} size="display" />
           <Button label={t("coupon.product.button")} kind="glass" icon="ticket-outline" onPress={() => setCouponsOpen(true)} />
           <SellerBlock seller={p.seller} storeId={storeId} token={token ?? null} />
@@ -125,6 +127,7 @@ export default function ProductScreen() {
           {!canBuy ? <StockAlertButton productId={p.id} token={token} /> : null}
           <SizeChartSheet rows={p.sizeChart} />
         </GlassCard>
+        <ProductDetails product={p} showOriginal={showOriginal} onToggleOriginal={() => setShowOriginal((v) => !v)} />
         <ReviewsSection productId={p.id} />
         <QnaSection productId={p.id} />
         <YouMayAlsoLike productId={p.id} locale={locale} onOpen={(pid) => router.push(`/product/${pid}`)} />

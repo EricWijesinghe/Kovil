@@ -118,7 +118,12 @@ public final class CatalogDtos {
       List<SizeRow> sizeChart,
       SellerIdentityView seller,
       boolean isNew,
-      boolean isBest) {}
+      boolean isBest,
+      String description,
+      String originalTitle,
+      String originalDescription,
+      List<String> originalImages,
+      boolean originalAvailable) {}
 
   public record SellerProduct(
       UUID id,
