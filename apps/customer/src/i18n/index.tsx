@@ -2,19 +2,31 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { I18nManager, Platform } from "react-native";
 import en from "@kovil/i18n/locales/en.json";
 import ko from "@kovil/i18n/locales/ko.json";
-import { isRtl, pickLocale, translate, type Dict, type Locale } from "./resolve";
+import { readStoredLocale, storeLocale } from "@kovil/i18n/src/locale.mjs";
+import { defaultLocale, isRtl, translate, type Dict, type Locale } from "./resolve";
 
 const BUILTIN: Partial<Record<Locale, Dict>> = { en: flatten(en), ko: flatten(ko) };
 // Other locales load on demand; each dynamic import becomes its own chunk.
-// shortcut: 14 of 21 locales have no loader yet and fall back to en, add a line here when each is translated.
 const LOADERS: Partial<Record<Locale, () => Promise<{ default: Record<string, unknown> }>>> = {
-  ja: () => import("@kovil/i18n/locales/ja.json"),
-  "zh-Hans": () => import("@kovil/i18n/locales/zh-Hans.json"),
-  vi: () => import("@kovil/i18n/locales/vi.json"),
-  th: () => import("@kovil/i18n/locales/th.json"),
-  ru: () => import("@kovil/i18n/locales/ru.json"),
   ar: () => import("@kovil/i18n/locales/ar.json"),
+  bn: () => import("@kovil/i18n/locales/bn.json"),
+  hi: () => import("@kovil/i18n/locales/hi.json"),
+  id: () => import("@kovil/i18n/locales/id.json"),
+  ja: () => import("@kovil/i18n/locales/ja.json"),
+  kk: () => import("@kovil/i18n/locales/kk.json"),
+  km: () => import("@kovil/i18n/locales/km.json"),
+  ky: () => import("@kovil/i18n/locales/ky.json"),
+  mn: () => import("@kovil/i18n/locales/mn.json"),
+  my: () => import("@kovil/i18n/locales/my.json"),
+  ne: () => import("@kovil/i18n/locales/ne.json"),
+  ru: () => import("@kovil/i18n/locales/ru.json"),
+  si: () => import("@kovil/i18n/locales/si.json"),
+  th: () => import("@kovil/i18n/locales/th.json"),
+  tl: () => import("@kovil/i18n/locales/tl.json"),
   ur: () => import("@kovil/i18n/locales/ur.json"),
+  uz: () => import("@kovil/i18n/locales/uz.json"),
+  vi: () => import("@kovil/i18n/locales/vi.json"),
+  "zh-Hans": () => import("@kovil/i18n/locales/zh-Hans.json"),
 };
 
 export function flatten(obj: Record<string, unknown>, prefix = ""): Dict {
@@ -30,13 +42,8 @@ export function flatten(obj: Record<string, unknown>, prefix = ""): Dict {
 type Ctx = { locale: Locale; setLocale: (l: Locale) => void; t: (key: string, args?: Record<string, string | number>) => string };
 const I18nCtx = createContext<Ctx | null>(null);
 
-function deviceLocales(): string[] {
-  const list = Intl.DateTimeFormat().resolvedOptions().locale;
-  return [list];
-}
-
 export function I18nProvider({ children, initial }: { children: ReactNode; initial?: Locale }) {
-  const [locale, setLocaleState] = useState<Locale>(initial ?? pickLocale(deviceLocales()));
+  const [locale, setLocaleState] = useState<Locale>(initial ?? defaultLocale(readStoredLocale()));
   const [dicts, setDicts] = useState<Partial<Record<Locale, Dict>>>(BUILTIN);
 
   useEffect(() => {
@@ -58,7 +65,10 @@ export function I18nProvider({ children, initial }: { children: ReactNode; initi
     }
   }, [locale]);
 
-  const setLocale = useCallback((l: Locale) => setLocaleState(l), []);
+  const setLocale = useCallback((l: Locale) => {
+    storeLocale(l);
+    setLocaleState(l);
+  }, []);
   const value = useMemo<Ctx>(
     () => ({ locale, setLocale, t: (key, args) => translate(dicts, locale, key, args) }),
     [locale, dicts, setLocale],

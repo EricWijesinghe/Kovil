@@ -1,4 +1,6 @@
-// ADR-029: en and ko are canonical; other locales fall back to en. Keys live in packages/i18n/locales.
+// ADR-063: en is the default; a stored explicit choice wins. Keys live in packages/i18n/locales.
+import { isRtl, resolveDefaultLocale } from "../../../../packages/i18n/src/locale.mjs";
+
 type Dict = Record<string, unknown>;
 
 const modules = import.meta.glob<Dict>("../../../../packages/i18n/locales/*.json", { import: "default", eager: true });
@@ -7,14 +9,9 @@ const DICTS: Record<string, Dict> = Object.fromEntries(
   Object.entries(modules).map(([path, dict]) => [path.split("/").pop()!.replace(".json", ""), dict]),
 );
 
-const RTL = new Set(["ar", "ur"]);
+export const resolveLocale = (stored: string | null | undefined): string => resolveDefaultLocale(stored);
 
-export const resolveLocale = (requested: string | undefined): string => {
-  const base = (requested ?? "en").split("-")[0] ?? "en";
-  return DICTS[requested ?? ""] ? (requested as string) : DICTS[base] ? base : "en";
-};
-
-export const directionFor = (locale: string): "ltr" | "rtl" => (RTL.has(locale.split("-")[0] ?? "") ? "rtl" : "ltr");
+export const directionFor = (locale: string): "ltr" | "rtl" => (isRtl(locale) ? "rtl" : "ltr");
 
 // en/ko store some keys flat ("dash.ordersToday"), other locales nest them ("dash": {...}); try both.
 const lookup = (dict: Dict, key: string): string | undefined => {

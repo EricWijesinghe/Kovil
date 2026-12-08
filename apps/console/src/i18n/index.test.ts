@@ -1,7 +1,9 @@
 import { directionFor, format, resolveLocale, translate } from "./index";
 
 describe("i18n", () => {
-  it("uses en fallback for unknown locales and keeps regional ko-like tags", () => {
+  it("defaults to en without a stored choice and keeps regional ko-like tags", () => {
+    expect(resolveLocale(undefined)).toBe("en");
+    expect(resolveLocale(null)).toBe("en");
     expect(resolveLocale("xx")).toBe("en");
     expect(resolveLocale("ko-KR")).toBe("ko");
     expect(resolveLocale("zh-Hans")).toBe("zh-Hans");
