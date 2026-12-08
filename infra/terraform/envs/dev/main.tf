@@ -80,7 +80,7 @@ module "budget" {
 }
 
 module "observability" {
-  source = "../../modules/observability"
+  source                  = "../../modules/observability"
   env                     = "dev"
   alert_emails            = var.alert_emails
   monthly_limit_usd       = var.monthly_budget_usd
