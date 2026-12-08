@@ -30,7 +30,7 @@ Replaces the former `docs/wiring/*.md`. Env vars are read at startup; fail-close
 
 ## Web / well-known
 
-- `apps/web/scripts/well-known.mjs` runs on `build`, `preview`, `deploy`. Requires `KOVIL_APPLE_TEAM_ID`, `KOVIL_ANDROID_SHA256` (comma list). Optional: `KOVIL_IOS_BUNDLE_ID`, `KOVIL_ANDROID_PACKAGE` (both default `com.kovil.app`). Escape hatch `KOVIL_WELL_KNOWN_SKIP=1`. CI build must export these.
+- `apps/web/scripts/well-known.mjs` runs on `build`, `preview`, `deploy`. Requires `KOVIL_APPLE_TEAM_ID`, `KOVIL_ANDROID_SHA256` (comma list). Optional: `KOVIL_IOS_BUNDLE_ID`, `KOVIL_ANDROID_PACKAGE` (both default `com.kovilstyle.app`). Escape hatch `KOVIL_WELL_KNOWN_SKIP=1`. CI build must export these.
 
 ## Feature flags
 
@@ -72,3 +72,21 @@ Replaces the former `docs/wiring/*.md`. Env vars are read at startup; fail-close
 - Points reversal can leave a buyer's `owed` balance above zero. Spend is blocked until credits repay it; there is no UI yet.
 - Partial-return coupon recovery is applied (ADR-MRP-1 rev.1). Partial returns refund the cumulative formula amount; see `GET /v1/orders/{id}/returns/quote`.
 
+
+## Mobile (apps/customer): OTA, rollback, store gates
+
+- **OTA**: `.github/workflows/mobile-ota.yml` runs after a green `ci` on `main` when `apps/customer` or `packages` changed. Publishes to channel `prod` (matches `eas.json` production profile). Runtime policy `fingerprint`: native changes never reach OTA builds.
+- **Enable**: set repo variable `EAS_PROJECT_ID` (from `eas init`, run once with `EXPO_TOKEN`) and `KOVIL_EAS_PROJECT_ID` in the build env. Until then OTA is off.
+- **Rollback (JS)**: `npx eas-cli channel:edit prod --branch <last-good-branch>` or republish a prior update group (`npx eas-cli update:republish --group <groupId>`). Find the good group with `npx eas-cli update:list --branch <branch>`.
+- **Native release**: `mobile-release.yml` (manual dispatch) builds; store submission and staged rollout are NOT automated yet (needs ASC app record, ASC API key and Play app record in place, and the submit/rollout flags verified against the live EAS CLI). Owner gates stay until then.
+- **Store review cannot be skipped**; OTA covers urgent JS fixes in minutes.
+
+## Integrations: owner sets Toss, SOLAPI, juso from the console
+
+- `docs/DEPLOY.md` does not exist; this note lives here.
+- Toss, SOLAPI, juso and the Kakao Local key are set in Control Center > Integrations by the DEVELOPER account. No env var or redeploy is needed.
+- Each secret write is a change request: DEVELOPER, step-up, 24 h cooldown, then Apply. Plan for the cooldown before go-live.
+- Set `integrations.toss.mode` to `live` only with a `live_` key. A mismatched stored key refuses payments instead of calling Toss.
+- Env vars (`KOVIL_TOSS_SECRET_KEY`, `JUSO_CONFM_KEY`, `KOVIL_INTEGRATION_SOLAPI_API_KEY`, `KOVIL_INTEGRATION_SOLAPI_API_SECRET`, `KOVIL_INTEGRATION_SOLAPI_FROM`) still work as a fallback. The control-center value wins when both exist.
+- Migration `V6000__integration_credentials.sql` seeds the integration settings and creates `integration_secret` and `integration_status`. It is additive.
+- Verify each provider with Test connection before enabling it. A failing test shows `ERROR` on the vendor card.

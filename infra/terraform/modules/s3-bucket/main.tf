@@ -30,7 +30,7 @@ resource "aws_kms_alias" "this" {
 }
 
 resource "aws_s3_bucket" "this" {
-  bucket = "kovil-${var.env}-${var.name}-${data.aws_caller_identity.current.account_id}"
+  bucket = coalesce(var.bucket_name, "kovil-${var.env}-${var.name}-${data.aws_caller_identity.current.account_id}")
 }
 
 resource "aws_s3_bucket_public_access_block" "this" {

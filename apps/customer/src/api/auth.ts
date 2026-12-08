@@ -60,3 +60,9 @@ export async function verifyOtp(target: { email: string } | { phone: string }, c
   if (USE_MOCK) return mockSession("email" in target ? target.email : target.phone);
   return apiRequest<Session>("/v1/auth/otp/verify", { method: "POST", body: { ...target, code } });
 }
+
+/** Reset link for C-11. shortcut: not yet in openapi.yaml (contract gap), add the path + 202 response before launch. */
+export async function requestPasswordReset(email: string): Promise<void> {
+  if (USE_MOCK) return;
+  await apiRequest<void>("/v1/auth/password/reset", { method: "POST", body: { email } });
+}

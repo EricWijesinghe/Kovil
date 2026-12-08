@@ -34,12 +34,12 @@ class EmailRendererTest {
   }
 
   @Test
-  void htmlIsDarkModeAware() {
+  void htmlIsAlwaysLight() {
     EmailRenderer.Rendered mail = renderer.preview(EmailTemplateKey.ORDER_SHIPPED, "ko");
 
     assertThat(mail.html())
-        .contains("name=\"color-scheme\" content=\"light dark\"")
-        .contains("prefers-color-scheme: dark");
+        .contains("name=\"color-scheme\" content=\"light\"")
+        .doesNotContain("prefers-color-scheme: dark");
   }
 
   @Test

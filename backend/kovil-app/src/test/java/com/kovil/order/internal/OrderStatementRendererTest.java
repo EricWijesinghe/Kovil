@@ -38,7 +38,8 @@ class OrderStatementRendererTest {
             33_000L,
             Instant.EPOCH,
             Instant.EPOCH,
-            List.of(seller));
+            List.of(seller),
+            null);
 
     String html = OrderStatementRenderer.render(order);
 

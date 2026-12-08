@@ -83,6 +83,17 @@ public class UserAccounts {
     return require(publicId);
   }
 
+  /** Grants a role unless the account already holds it. True when a grant was written. */
+  @Transactional
+  public boolean grantRoleIfAbsent(long userId, Role role) {
+    return repository.grantRoleIfAbsent(userId, role);
+  }
+
+  /** True when at least one account holds the role. */
+  public boolean anyHolds(Role role) {
+    return repository.anyHolds(role);
+  }
+
   @Transactional
   public UserAccount updateName(UUID publicId, String displayName) {
     UserAccount current = require(publicId);

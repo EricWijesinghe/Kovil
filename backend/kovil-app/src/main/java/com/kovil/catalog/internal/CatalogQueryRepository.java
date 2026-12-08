@@ -22,7 +22,8 @@ class CatalogQueryRepository {
   private static final String SUMMARY_COLUMNS =
       "p.id, p.public_id, coalesce(p.translations #>> ARRAY[:lang,'title'], p.title) AS title, p.brand,"
           + " p.price_krw, p.compare_at_krw, p.created_at,"
-          + " (SELECT i.url FROM product_images i WHERE i.product_id = p.id ORDER BY i.sort, i.id LIMIT 1) AS thumb";
+          + " (SELECT i.url FROM product_images i WHERE i.product_id = p.id ORDER BY i.sort, i.id LIMIT 1) AS thumb,"
+          + " EXISTS (SELECT 1 FROM product_best_seller b WHERE b.product_id = p.id) AS is_best";
 
   private final JdbcClient jdbc;
 
@@ -34,7 +35,7 @@ class CatalogQueryRepository {
   List<CategoryRow> allCategories(String lang) {
     return jdbc.sql(
             """
-            SELECT id, parent_id, public_id, slug, icon,
+            SELECT id, parent_id, public_id, slug, icon, cover_image_key,
               coalesce(names ->> :lang, names ->> 'en', names ->> 'ko', slug) AS name
             FROM categories ORDER BY sort, id
             """)
@@ -123,8 +124,13 @@ class CatalogQueryRepository {
     return jdbc.sql(
             """
             SELECT p.id, p.seller_id, coalesce(p.translations #>> ARRAY[:lang,'title'], p.title) AS title,
+              coalesce(p.translations #>> ARRAY[:lang,'description'], p.description) AS description,
+              p.title AS original_title, p.description AS original_description,
+              (p.translations #>> ARRAY[:lang,'title'] IS NOT NULL
+                OR p.translations #>> ARRAY[:lang,'description'] IS NOT NULL) AS text_translated,
               p.brand, p.price_krw, p.compare_at_krw, p.fit, p.origin_country, p.created_at,
-              coalesce(c.names ->> :lang, c.names ->> 'en', c.names ->> 'ko', c.slug) AS category
+              coalesce(c.names ->> :lang, c.names ->> 'en', c.names ->> 'ko', c.slug) AS category,
+              EXISTS (SELECT 1 FROM product_best_seller b WHERE b.product_id = p.id) AS is_best
             FROM products p JOIN categories c ON c.id = p.category_id
             WHERE p.public_id = :pid AND p.status = 'LIVE'
             """)
@@ -155,7 +161,7 @@ class CatalogQueryRepository {
         r.compareAtKrw(),
         r.thumbnailUrl(),
         isNew(r.createdAt()),
-        isBest(r.publicId()));
+        r.best());
   }
 
   /** NEW badge: listed within the last NEW_WINDOW_DAYS. */
@@ -164,14 +170,6 @@ class CatalogQueryRepository {
   }
 
   static final int NEW_WINDOW_DAYS = 30;
-
-  /**
-   * BEST badge. shortcut: no sales ranking exists yet, always false; upgrade when order counts feed
-   * a bestseller view.
-   */
-  static boolean isBest(UUID publicId) {
-    return false;
-  }
 
   private static SummaryRow mapSummary(ResultSet rs, ProductSort sort) throws SQLException {
     Long compare = rs.getObject("compare_at_krw", Long.class);
@@ -184,6 +182,7 @@ class CatalogQueryRepository {
         compare,
         rs.getString("thumb"),
         rs.getTimestamp("created_at").toInstant(),
+        rs.getBoolean("is_best"),
         sortKeyOf(sort, rs));
   }
 
@@ -204,8 +203,27 @@ class CatalogQueryRepository {
         rs.getObject("public_id", UUID.class),
         rs.getString("slug"),
         rs.getString("name"),
-        rs.getString("icon"));
+        rs.getString("icon"),
+        rs.getString("cover_image_key"));
   }
+
+  /** Original image URL per position, with the translated image for the locale when one exists. */
+  List<ImageView> detailImages(long productId, String lang) {
+    return jdbc.sql(
+            """
+            SELECT i.url, t.translated_url
+            FROM product_images i
+            LEFT JOIN product_image_translation t
+              ON t.image_id = i.id AND t.lang = :lang AND t.status = 'TRANSLATED'
+            WHERE i.product_id = :id ORDER BY i.sort, i.id
+            """)
+        .param("id", productId)
+        .param("lang", lang)
+        .query((rs, n) -> new ImageView(rs.getString("url"), rs.getString("translated_url")))
+        .list();
+  }
+
+  record ImageView(String url, String translatedUrl) {}
 
   private static DetailCore mapDetail(ResultSet rs) throws SQLException {
     Long compare = rs.getObject("compare_at_krw", Long.class);
@@ -213,13 +231,18 @@ class CatalogQueryRepository {
         rs.getLong("id"),
         rs.getLong("seller_id"),
         rs.getString("title"),
+        rs.getString("description"),
+        rs.getString("original_title"),
+        rs.getString("original_description"),
+        rs.getBoolean("text_translated"),
         rs.getString("brand"),
         rs.getString("category"),
         rs.getLong("price_krw"),
         compare,
         rs.getString("fit"),
         rs.getString("origin_country"),
-        rs.getTimestamp("created_at").toInstant());
+        rs.getTimestamp("created_at").toInstant(),
+        rs.getBoolean("is_best"));
   }
 
   record SummaryRow(
@@ -231,20 +254,32 @@ class CatalogQueryRepository {
       Long compareAtKrw,
       String thumbnailUrl,
       Instant createdAt,
+      boolean best,
       String sortKey) {}
 
   record CategoryRow(
-      long id, Long parentId, UUID publicId, String slug, String name, String icon) {}
+      long id,
+      Long parentId,
+      UUID publicId,
+      String slug,
+      String name,
+      String icon,
+      String coverImageKey) {}
 
   record DetailCore(
       long id,
       long sellerUserId,
       String title,
+      String description,
+      String originalTitle,
+      String originalDescription,
+      boolean textTranslated,
       String brand,
       String category,
       long priceKrw,
       Long compareAtKrw,
       String fit,
       String originCountry,
-      Instant createdAt) {}
+      Instant createdAt,
+      boolean best) {}
 }

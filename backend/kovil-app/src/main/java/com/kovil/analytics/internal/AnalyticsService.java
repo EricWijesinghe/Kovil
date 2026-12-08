@@ -3,6 +3,8 @@ package com.kovil.analytics.internal;
 import com.kovil.analytics.api.AnalyticsDtos.FunnelReport;
 import com.kovil.analytics.api.AnalyticsDtos.FunnelStep;
 import com.kovil.analytics.api.AnalyticsDtos.IntakeBatch;
+import com.kovil.analytics.api.AnalyticsDtos.NationalityReport;
+import com.kovil.analytics.api.AnalyticsDtos.NationalityShare;
 import com.kovil.analytics.api.AnalyticsDtos.OpsDay;
 import com.kovil.analytics.api.AnalyticsDtos.SellerDay;
 import com.kovil.analytics.api.AnalyticsDtos.SellerKpis;
@@ -21,10 +23,13 @@ public class AnalyticsService {
 
   private final EventRepository events;
   private final KpiRepository kpis;
+  private final NationalityRepository nationalities;
 
-  public AnalyticsService(EventRepository events, KpiRepository kpis) {
+  public AnalyticsService(
+      EventRepository events, KpiRepository kpis, NationalityRepository nationalities) {
     this.events = events;
     this.kpis = kpis;
+    this.nationalities = nationalities;
   }
 
   @Transactional
@@ -65,6 +70,14 @@ public class AnalyticsService {
     }
     List<OpsDay> ops = kpis.opsDaily(range);
     return new FunnelReport(range.from(), range.to(), steps, ops);
+  }
+
+  /** Declared-nationality sign-up share for the range; highlights shares above 10%. */
+  public NationalityReport nationality(LocalDate from, LocalDate to) {
+    DateRange range = DateRange.resolve(from, to, today());
+    List<NationalityShare> rows =
+        SignupShare.compute(nationalities.totalsBetween(range.from(), range.to()));
+    return new NationalityReport(range.from(), range.to(), SignupShare.totalDeclared(rows), rows);
   }
 
   private static LocalDate today() {
