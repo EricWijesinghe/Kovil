@@ -11,7 +11,7 @@ const flags = createFlagsApi(client);
 
 /** DEVELOPER-only. Kill switch forces a feature off regardless of rollout or targeting. */
 export function FlagsScreen() {
-  return <Gate min="DEVELOPER">{() => <Flags />}</Gate>;
+  return <Gate min="DEVELOPER" perm="flag:read">{() => <Flags />}</Gate>;
 }
 
 function Flags() {
@@ -41,11 +41,20 @@ function FlagRow({ flag }: { flag: FeatureFlag }) {
     killSwitch: flag.killSwitch,
   }));
   const [error, setError] = useState<string>();
+  const [check, setCheck] = useState<string>();
   const save = () =>
     flags.save(flag.key, draft).then(
       () => {
         setError(undefined);
         void qc.invalidateQueries({ queryKey: ["feature-flags"] });
+      },
+      (e: unknown) => setError(errorMessage(e)),
+    );
+  const runCheck = () =>
+    flags.runCheck(flag.key).then(
+      (r) => {
+        setError(undefined);
+        setCheck(r.ok ? t("flags.checkPassed") : t("flags.checkFailed"));
       },
       (e: unknown) => setError(errorMessage(e)),
     );
@@ -73,8 +82,10 @@ function FlagRow({ flag }: { flag: FeatureFlag }) {
         </label>
       </div>
       {error && <p role="alert" className="mt-2 text-danger">{error}</p>}
-      <div className="mt-3">
+      {check && <p role="status" className="mt-2 text-ink">{check}</p>}
+      <div className="mt-3 flex flex-wrap gap-2">
         <Button onClick={() => void save()}>{t("flags.save")}</Button>
+        <Button onClick={() => void runCheck()}>{t("flags.runCheck")}</Button>
       </div>
     </Panel>
   );
