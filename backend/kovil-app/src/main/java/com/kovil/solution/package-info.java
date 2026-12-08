@@ -1,4 +1,6 @@
-/** Module boundary: seller solution (ERP channel) integration. Reaches rbac only through rbac.api. */
+/**
+ * Module boundary: seller solution (ERP channel) integration. Reaches rbac only through rbac.api.
+ */
 @ApplicationModule
 package com.kovil.solution;
 

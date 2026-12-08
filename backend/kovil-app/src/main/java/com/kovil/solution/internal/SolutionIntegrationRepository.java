@@ -10,7 +10,9 @@ import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-/** JdbcClient access to seller_solution_integration and seller_solution_sync_error. Parameterized. */
+/**
+ * JdbcClient access to seller_solution_integration and seller_solution_sync_error. Parameterized.
+ */
 @Repository
 class SolutionIntegrationRepository {
 
@@ -66,13 +68,13 @@ class SolutionIntegrationRepository {
   /** Returns false when no active connection exists. The key hash is cleared so it cannot match. */
   boolean disconnect(long sellerId) {
     return jdbc.sql(
-            """
+                """
             UPDATE seller_solution_integration
             SET status = 'DISCONNECTED', api_key_hash = NULL, api_key_prefix = NULL, updated_at = now()
             WHERE seller_user_id = :s AND status = 'CONNECTED'
             """)
-        .param("s", sellerId)
-        .update()
+            .param("s", sellerId)
+            .update()
         > 0;
   }
 

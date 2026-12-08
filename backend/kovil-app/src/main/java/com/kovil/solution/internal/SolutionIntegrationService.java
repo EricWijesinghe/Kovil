@@ -34,7 +34,9 @@ public class SolutionIntegrationService {
     return repo.find(sellerId).orElse(IntegrationView.NOT_CONNECTED);
   }
 
-  /** Issues the first key or rotates an existing one. The plaintext is never stored or shown again. */
+  /**
+   * Issues the first key or rotates an existing one. The plaintext is never stored or shown again.
+   */
   public IssuedApiKey issueApiKey(long actorId, String solutionName) {
     long sellerId = access.requireSeller(actorId, SELLER_PRODUCTS_WRITE);
     String name = validName(solutionName);

@@ -4,12 +4,12 @@ import static com.kovil.shared.security.Permissions.SELLER_PRODUCTS_WRITE;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.never;
 
 import com.kovil.rbac.api.SellerAccessGuard;
 import com.kovil.shared.error.ProblemException;
@@ -42,7 +42,10 @@ class SolutionIntegrationServiceTest {
 
     verify(repo)
         .upsertConnected(
-            eq(SELLER), eq("ERP Pro"), eq(SolutionKeys.hash(issued.apiKey())), eq(issued.apiKeyPrefix()));
+            eq(SELLER),
+            eq("ERP Pro"),
+            eq(SolutionKeys.hash(issued.apiKey())),
+            eq(issued.apiKeyPrefix()));
     assertThat(issued.apiKey()).startsWith(SolutionKeys.PREFIX);
     assertThat(issued.apiKeyPrefix()).isEqualTo(issued.apiKey().substring(0, 8));
   }

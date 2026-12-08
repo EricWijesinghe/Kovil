@@ -3,7 +3,9 @@ package com.kovil.rbac.api;
 import com.kovil.rbac.SellerAccess;
 import org.springframework.stereotype.Component;
 
-/** Seller permission check for other modules. Resolves through SellerAccess; never trusts JWT roles. */
+/**
+ * Seller permission check for other modules. Resolves through SellerAccess; never trusts JWT roles.
+ */
 @Component
 public class SellerAccessGuard {
 
