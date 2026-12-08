@@ -3,13 +3,14 @@ import { StyleSheet, View } from "react-native";
 import { Badge, cardToDetail, color, Glass, Press, Price, Txt, gradient, radius, savePct, space } from "@kovil/ui";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 import type { ProductSummary } from "../api/types";
+import type { FeedSource } from "../home/feedApi";
 import { useT } from "../i18n";
 
 /** Shared-element tag: the card's image and the detail's first image morph into each other (zoom). */
 export const productHeroTag = (id: string) => `product-hero-${id}`;
 
 /** Catalog card: image (or gradient placeholder), saving badge, KRW price. */
-export function ProductTile({ p, width, onPress }: { p: ProductSummary; width: number; onPress: () => void }) {
+export function ProductTile({ p, width, onPress }: { p: ProductSummary & { source?: FeedSource }; width: number; onPress: () => void }) {
   const { t } = useT();
   const reduced = useReducedMotion() ?? false;
   const { sharedTransitionStyle } = cardToDetail(reduced);
@@ -24,7 +25,11 @@ export function ProductTile({ p, width, onPress }: { p: ProductSummary; width: n
           ) : (
             <View style={[StyleSheet.absoluteFill, { backgroundColor: gradient.tiles[p.id.length % gradient.tiles.length]?.[0] ?? PLACEHOLDER }]} />
           )}
-          {pct > 0 ? <View style={styles.badge}><Badge label={t("shop.saveBadge", { pct })} tone={color.savings.bg} /></View> : null}
+          {p.source === "EXPLORATION" ? (
+            <View style={styles.badge}><Badge label={t("feed.discover")} tone={color.saffron} /></View>
+          ) : pct > 0 ? (
+            <View style={styles.badge}><Badge label={t("shop.saveBadge", { pct })} tone={color.savings.bg} /></View>
+          ) : null}
         </Animated.View>
         <View style={styles.body}>
           <Txt variant="caption" faint numberOfLines={1}>{p.brand}</Txt>
