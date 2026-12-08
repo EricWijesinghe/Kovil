@@ -59,6 +59,30 @@ data "aws_iam_policy_document" "apply" {
     }
   }
 
+  # Adding a rule authorizes against two resource types. The group must carry Project=KOVIL, and the rule ARN (untagged)
+  # is region-locked. IAM needs both to match, so rules can only be added to KOVIL-tagged groups.
+  statement {
+    sid       = "Ec2RuleOnKovilGroup"
+    actions   = ["ec2:AuthorizeSecurityGroupIngress", "ec2:AuthorizeSecurityGroupEgress"]
+    resources = ["arn:aws:ec2:${var.region}:${local.account_id}:security-group/*"]
+    condition {
+      test     = "StringEquals"
+      variable = "aws:ResourceTag/Project"
+      values   = [local.kovil_tag]
+    }
+  }
+
+  statement {
+    sid       = "Ec2RuleRegionLocked"
+    actions   = ["ec2:AuthorizeSecurityGroupIngress", "ec2:AuthorizeSecurityGroupEgress"]
+    resources = ["arn:aws:ec2:${var.region}:${local.account_id}:security-group-rule/*"]
+    condition {
+      test     = "StringEquals"
+      variable = "aws:RequestedRegion"
+      values   = [var.region]
+    }
+  }
+
   # Task definitions have no name-based ARN before registration.
   statement {
     sid       = "EcsTaskDefinitions"
