@@ -64,6 +64,10 @@ class CouponPickerTest {
         1,
         null,
         0,
-        "ACTIVE");
+        "ACTIVE",
+        "CLAIM",
+        true,
+        false,
+        List.of());
   }
 }
