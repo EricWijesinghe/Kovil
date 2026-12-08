@@ -178,6 +178,27 @@ class OrderRepository {
         .update();
   }
 
+  boolean trackingTakenElsewhere(String carrierCode, String trackingNo, UUID sellerOrderId) {
+    return jdbc.sql(
+            "SELECT EXISTS (SELECT 1 FROM seller_orders WHERE carrier_code = :carrier"
+                + " AND tracking_no = :tracking AND id <> :id)")
+        .param("carrier", carrierCode)
+        .param("tracking", trackingNo)
+        .param("id", sellerOrderId)
+        .query(Boolean.class)
+        .single();
+  }
+
+  Optional<UUID> sellerOrderIdByOrderNo(String orderNo, long sellerId) {
+    return jdbc.sql(
+            "SELECT so.id FROM seller_orders so JOIN orders o ON o.id = so.order_id"
+                + " WHERE o.order_no = :no AND so.seller_id = :seller")
+        .param("no", orderNo)
+        .param("seller", sellerId)
+        .query(UUID.class)
+        .optional();
+  }
+
   List<LineRow> lines(UUID orderId) {
     return jdbc.sql(
             "SELECT ol.id, ol.seller_order_id, ol.sku_public_id, p.public_id AS product_public_id,"

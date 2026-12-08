@@ -1,0 +1,28 @@
+{
+  "sellerInvoice": {
+    "title": "Enter tracking numbers",
+    "bulkUpload": "Upload Excel",
+    "downloadTemplate": "Excel template",
+    "saveAll": "Save tracking numbers",
+    "columns": {
+      "orderNo": "Order no.",
+      "carrier": "Carrier",
+      "trackingNo": "Tracking no."
+    },
+    "errors": {
+      "partialSave": "{failed} row(s) were not saved. Fix them and save again. The other {saved} row(s) are now shipping.",
+      "fileInvalid": "This file could not be read. Use the template.",
+      "rowRequired": "Order no., carrier and tracking no. are required.",
+      "trackingFormat": "Tracking no. can use letters, numbers and hyphens only (4–40 characters).",
+      "carrierUnknown": "Pick a carrier from the list.",
+      "trackingNotFound": "The carrier cannot find this tracking no.",
+      "trackingDuplicate": "This tracking no. is already used by another order.",
+      "orderNotFound": "This order is not one of yours.",
+      "stateConflict": "This order is not ready to ship yet."
+    },
+    "status": {
+      "shipped": "Shipping",
+      "failed": "Not saved"
+    }
+  }
+}

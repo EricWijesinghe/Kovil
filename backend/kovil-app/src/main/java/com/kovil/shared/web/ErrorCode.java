@@ -31,6 +31,9 @@ public final class ErrorCode {
   public static final String TIME_DEAL_UNAVAILABLE = "TIME_DEAL_UNAVAILABLE";
   public static final String TIME_DEAL_LIMIT_EXCEEDED = "TIME_DEAL_LIMIT_EXCEEDED";
   public static final String TIME_DEAL_CLOSED = "TIME_DEAL_CLOSED";
+  public static final String TRACKING_DUPLICATE = "TRACKING_DUPLICATE";
+  public static final String TRACKING_LOOKUP_FAILED = "TRACKING_LOOKUP_FAILED";
+  public static final String IMPORT_INVALID = "IMPORT_INVALID";
   public static final String IDEMPOTENCY_KEY_REUSED = "IDEMPOTENCY_KEY_REUSED";
   public static final String IDEMPOTENCY_IN_PROGRESS = "IDEMPOTENCY_IN_PROGRESS";
 

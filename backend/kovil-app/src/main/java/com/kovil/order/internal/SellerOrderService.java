@@ -27,11 +27,14 @@ public class SellerOrderService {
   private final OrderRepository repo;
   private final OrderViews views;
   private final ApplicationEventPublisher events;
+  private final ShipmentGate gate;
 
-  SellerOrderService(OrderRepository repo, OrderViews views, ApplicationEventPublisher events) {
+  SellerOrderService(
+      OrderRepository repo, OrderViews views, ApplicationEventPublisher events, ShipmentGate gate) {
     this.repo = repo;
     this.views = views;
     this.events = events;
+    this.gate = gate;
   }
 
   @Transactional(readOnly = true)
@@ -56,11 +59,12 @@ public class SellerOrderService {
     String carrier = requireText(request == null ? null : request.carrierCode(), "carrierCode");
     String tracking = requireText(request == null ? null : request.trackingNo(), "trackingNo");
     SellerOrderRow group = lock(sellerId, id);
+    String checked = gate.check(id, carrier, tracking);
     group.status().moveTo(SHIPPED);
-    repo.setShipment(id, carrier, tracking);
+    repo.setShipment(id, checked, tracking);
     syncOrder(group.orderId());
     long buyerId = repo.findOrder(group.orderId()).orElseThrow(OrderService::notFound).buyerId();
-    events.publishEvent(new OrderShipped(group.orderId(), id, carrier, tracking, buyerId));
+    events.publishEvent(new OrderShipped(group.orderId(), id, checked, tracking, buyerId));
     return views.sellerView(reload(sellerId, id));
   }
 
