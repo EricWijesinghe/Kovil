@@ -26,7 +26,7 @@ describe("server cart mapping", () => {
     const [line] = toCartLines(cart);
     expect(line).toEqual({
       key: "p1:sku-1", productId: "p1", variantId: "sku-1", title: "Linen shirt",
-      variantLabel: "M / Black", unitKrw: 25000, qty: 2, stock: 5,
+      variantLabel: "M / Black", unitKrw: 25000, qty: 2, stock: 5, sellerId: "s1",
     });
   });
 

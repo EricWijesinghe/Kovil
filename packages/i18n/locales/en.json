@@ -377,6 +377,7 @@
     "freeShipping": "Free",
     "total": "Total",
     "freeShippingNote": "Free shipping over {amount}",
+    "freeShipRemaining": "{amount} more for free shipping",
     "checkoutSoon": "Checkout opens with payments",
     "signInToCheckout": "Sign in to checkout",
     "decrease": "Decrease quantity",

@@ -9,7 +9,7 @@ import { loadRecent, mergeGuestOnLogin } from "./recentSync";
 const openProduct = (p: ProductSummary) => router.push(`/(shop)/product/${p.id}`);
 
 /** "Keep shopping" rail on home. Non-critical: any failure hides the rail rather than the home screen. */
-export function RecentRail() {
+export function RecentRail({ title }: { title?: string }) {
   const { t, locale } = useT();
   const { token } = useSession();
   const [items, setItems] = useState<ProductSummary[]>([]);
@@ -29,5 +29,5 @@ export function RecentRail() {
     };
   }, [token, locale]);
 
-  return <Rail title={t("recent.keepShopping")} items={items} onOpen={openProduct} />;
+  return <Rail title={title ?? t("recent.keepShopping")} items={items} onOpen={openProduct} />;
 }

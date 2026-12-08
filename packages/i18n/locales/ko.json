@@ -377,6 +377,7 @@
     "freeShipping": "무료",
     "total": "총 결제 예정",
     "freeShippingNote": "{amount} 이상 무료배송",
+    "freeShipRemaining": "{amount} 더 담으면 무료배송",
     "checkoutSoon": "결제는 곧 열립니다",
     "signInToCheckout": "로그인하고 주문하기",
     "decrease": "수량 줄이기",

@@ -17,6 +17,8 @@ interface CartApi {
   total: number;
   /** True when the last server sync or mutation failed; the screen shows a retry state. */
   failed: boolean;
+  /** True only while the first server cart fetch (or a reload) is in flight; drives the skeleton. */
+  loading: boolean;
   add: (item: AddItem) => Promise<void>;
   setQuantity: (key: string, qty: number) => Promise<void>;
   reload: () => Promise<void>;
@@ -31,6 +33,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [sellers, setSellers] = useState<CartSeller[]>([]);
   const [failed, setFailed] = useState(false);
   const remote = token !== undefined && !USE_MOCK;
+  const [loading, setLoading] = useState(remote);
 
   const applyServer = useCallback(async (run: () => Promise<Cart>) => {
     try {
@@ -40,11 +43,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
       setFailed(false);
     } catch {
       setFailed(true);
+    } finally {
+      setLoading(false);
     }
   }, []);
 
   const reload = useCallback(async () => {
-    if (remote && token) await applyServer(() => getCart(token));
+    if (!remote || !token) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    await applyServer(() => getCart(token));
   }, [remote, token, applyServer]);
 
   useEffect(() => {
@@ -71,8 +81,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [remote, token, lines, applyServer]);
 
   const value = useMemo<CartApi>(
-    () => ({ lines, sellers, count: cartCount(lines), total: cartTotal(lines), failed, add, setQuantity, reload }),
-    [lines, sellers, failed, add, setQuantity, reload],
+    () => ({ lines, sellers, count: cartCount(lines), total: cartTotal(lines), failed, loading, add, setQuantity, reload }),
+    [lines, sellers, failed, loading, add, setQuantity, reload],
   );
   return <CartCtx.Provider value={value}>{children}</CartCtx.Provider>;
 }

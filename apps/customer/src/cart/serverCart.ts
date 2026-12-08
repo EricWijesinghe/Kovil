@@ -13,6 +13,7 @@ export function toCartLines(cart: Cart): CartLine[] {
       unitKrw: i.unitPriceKrw,
       qty: i.qty,
       stock: i.availableStock,
+      sellerId: s.sellerId,
     })),
   );
 }
