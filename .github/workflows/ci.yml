@@ -168,11 +168,11 @@ jobs:
         working-directory: compose
         run: |
           # The image build resolves Gradle plugins from Maven Central, which rate-limits (HTTP 429) runners.
-          for attempt in 1 2 3; do
+          for attempt in 1 2 3 4; do
             docker compose -f compose.yaml -f compose.smoke.yaml build app && break
-            if [ "$attempt" = 3 ]; then exit 1; fi
+            if [ "$attempt" = 4 ]; then exit 1; fi
             echo "::warning::image build attempt $attempt failed; retrying"
-            sleep $((attempt * 60))
+            sleep $((attempt * 90))
           done
           docker compose -f compose.yaml -f compose.smoke.yaml up -d --wait postgres valkey elasticmq wiremock app
       - name: Wait up to 120 s for health and /v1/categories to return 200
