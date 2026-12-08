@@ -27,7 +27,8 @@
   "submit": {
     "production": {
       "android": {
-        "track": "internal"
+        "track": "internal",
+        "serviceAccountKeyPath": "./play-service-account.json"
       },
       "ios": {
         "ascAppId": "6844697704"
