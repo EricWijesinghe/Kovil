@@ -29,8 +29,10 @@ import org.springframework.transaction.annotation.Transactional;
 public class AdminCommunityService {
 
   static final int REPORT_QUEUE_LIMIT = 100;
+
   /** Posting restriction length. Suspensions have no expiry and last until lifted. */
   static final Duration RESTRICTION_LENGTH = Duration.ofDays(7);
+
   static final String KIND_RESTRICTION = "POSTING_RESTRICTION";
   static final String KIND_SUSPENSION = "SUSPENSION";
 
@@ -82,11 +84,14 @@ public class AdminCommunityService {
     if (!"VISIBLE".equals(next)) {
       loyalty.reclaimPostEarn(post.authorId(), post.id());
     }
-    audit.append(event(actor, "COMMUNITY_POST_" + action.name(), "community_post", postId.toString(), null));
+    audit.append(
+        event(actor, "COMMUNITY_POST_" + action.name(), "community_post", postId.toString(), null));
     return new PostStatus(postId, next);
   }
 
-  /** Staff moderation transitions. Hide and delete reclaim the OOTD earn; restore does not re-earn. */
+  /**
+   * Staff moderation transitions. Hide and delete reclaim the OOTD earn; restore does not re-earn.
+   */
   public enum PostAction {
     HIDE,
     RESTORE,
@@ -114,14 +119,17 @@ public class AdminCommunityService {
   public SanctionView restrict(Actor actor, long userId, SanctionRequest req) {
     Instant now = clock.instant();
     String kind = req.kind();
-    Instant expires = switch (kind) {
-      case KIND_RESTRICTION -> now.plus(RESTRICTION_LENGTH);
-      case KIND_SUSPENSION -> null;
-      default -> throw CommunityErrors.invalid("kind must be POSTING_RESTRICTION or SUSPENSION");
-    };
+    Instant expires =
+        switch (kind) {
+          case KIND_RESTRICTION -> now.plus(RESTRICTION_LENGTH);
+          case KIND_SUSPENSION -> null;
+          default ->
+              throw CommunityErrors.invalid("kind must be POSTING_RESTRICTION or SUSPENSION");
+        };
     UUID id = Ids.newUuidV7();
     admin.insertSanction(id, userId, kind, req.reason().trim(), actor.userId(), expires);
-    audit.append(event(actor, "COMMUNITY_SANCTION_ISSUED", "user", String.valueOf(userId), id.toString()));
+    audit.append(
+        event(actor, "COMMUNITY_SANCTION_ISSUED", "user", String.valueOf(userId), id.toString()));
     return new SanctionView(id, kind, req.reason().trim(), now, expires, null);
   }
 
@@ -130,7 +138,9 @@ public class AdminCommunityService {
     if (!admin.liftSanction(sanctionId, clock.instant())) {
       throw CommunityErrors.invalid("Sanction is not active");
     }
-    audit.append(event(actor, "COMMUNITY_SANCTION_LIFTED", "community_sanction", sanctionId.toString(), null));
+    audit.append(
+        event(
+            actor, "COMMUNITY_SANCTION_LIFTED", "community_sanction", sanctionId.toString(), null));
   }
 
   @Transactional(readOnly = true)
@@ -150,7 +160,8 @@ public class AdminCommunityService {
   public UUID createSeed(Actor actor, SeedPostRequest req) {
     UUID publicId = community.createPost(actor.userId(), req.toNewPost());
     admin.markSeed(publicId, req.pinned());
-    audit.append(event(actor, "COMMUNITY_SEED_CREATED", "community_post", publicId.toString(), null));
+    audit.append(
+        event(actor, "COMMUNITY_SEED_CREATED", "community_post", publicId.toString(), null));
     return publicId;
   }
 
@@ -159,14 +170,22 @@ public class AdminCommunityService {
     if (!admin.setPinned(postId, pinned)) {
       throw CommunityErrors.postNotFound();
     }
-    audit.append(event(actor, pinned ? "COMMUNITY_SEED_PINNED" : "COMMUNITY_SEED_UNPINNED", "community_post", postId.toString(), null));
+    audit.append(
+        event(
+            actor,
+            pinned ? "COMMUNITY_SEED_PINNED" : "COMMUNITY_SEED_UNPINNED",
+            "community_post",
+            postId.toString(),
+            null));
   }
 
   private static SanctionView view(Sanction s) {
-    return new SanctionView(s.id(), s.kind(), s.reason(), s.startsAt(), s.expiresAt(), s.liftedAt());
+    return new SanctionView(
+        s.id(), s.kind(), s.reason(), s.startsAt(), s.expiresAt(), s.liftedAt());
   }
 
-  private static AuditEvent event(Actor actor, String action, String targetType, String targetId, String requestId) {
+  private static AuditEvent event(
+      Actor actor, String action, String targetType, String targetId, String requestId) {
     return new AuditEvent(
         actor.userId(),
         actor.highestRole().orElse(null),

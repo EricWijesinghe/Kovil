@@ -24,7 +24,8 @@ final class CommunityErrors {
   }
 
   static ApiException restricted() {
-    return new ApiException(HttpStatus.FORBIDDEN, "COMMUNITY_RESTRICTED", "Posting is restricted for this account");
+    return new ApiException(
+        HttpStatus.FORBIDDEN, "COMMUNITY_RESTRICTED", "Posting is restricted for this account");
   }
 
   static ApiException invalid(String detail) {

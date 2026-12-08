@@ -39,7 +39,11 @@ public class CommunityService implements CommunityApi {
   static final int MAX_POST_BODY = 2000;
   static final int MAX_COMMENT_BODY = 1000;
   static final int MAX_REASON = 500;
-  /** Pinned seed posts shown above the first feed page. shortcut: hard cap, raise with the launch content plan. */
+
+  /**
+   * Pinned seed posts shown above the first feed page. shortcut: hard cap, raise with the launch
+   * content plan.
+   */
   static final int MAX_PINNED = 10;
 
   private final CommunityRepository repo;
@@ -275,7 +279,10 @@ public class CommunityService implements CommunityApi {
         .toList();
   }
 
-  /** Posting restrictions and suspensions block new posts and comments until they expire or are lifted. */
+  /**
+   * Posting restrictions and suspensions block new posts and comments until they expire or are
+   * lifted.
+   */
   private void requirePostingAllowed(long userId) {
     if (admin.hasActiveRestriction(userId, clock.instant())) {
       throw CommunityErrors.restricted();

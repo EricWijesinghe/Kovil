@@ -21,9 +21,11 @@ class CommunityAdminRepository {
       String reasons,
       Instant createdAt) {}
 
-  record SeedPost(UUID id, String kind, String body, String status, boolean pinned, Instant createdAt) {}
+  record SeedPost(
+      UUID id, String kind, String body, String status, boolean pinned, Instant createdAt) {}
 
-  record Sanction(UUID id, String kind, String reason, Instant startsAt, Instant expiresAt, Instant liftedAt) {}
+  record Sanction(
+      UUID id, String kind, String reason, Instant startsAt, Instant expiresAt, Instant liftedAt) {}
 
   private final JdbcClient jdbc;
 
@@ -76,14 +78,18 @@ class CommunityAdminRepository {
 
   /** Marks a post as an operator seed post. False when the post does not exist. */
   boolean markSeed(UUID publicId, boolean pinned) {
-    return jdbc.sql("UPDATE community_post SET seed = true, pinned = :pinned WHERE public_id = :pid")
+    return jdbc.sql(
+                "UPDATE community_post SET seed = true, pinned = :pinned WHERE public_id = :pid")
             .param("pinned", pinned)
             .param("pid", publicId)
             .update()
         == 1;
   }
 
-  /** Pins or unpins a seed post only; ordinary posts are not pinnable. False when no seed post matched. */
+  /**
+   * Pins or unpins a seed post only; ordinary posts are not pinnable. False when no seed post
+   * matched.
+   */
   boolean setPinned(UUID publicId, boolean pinned) {
     return jdbc.sql("UPDATE community_post SET pinned = :pinned WHERE public_id = :pid AND seed")
             .param("pinned", pinned)
@@ -92,7 +98,8 @@ class CommunityAdminRepository {
         == 1;
   }
 
-  void insertSanction(UUID id, long userId, String kind, String reason, long actorId, Instant expiresAt) {
+  void insertSanction(
+      UUID id, long userId, String kind, String reason, long actorId, Instant expiresAt) {
     jdbc.sql(
             """
             INSERT INTO community_sanction (id, user_id, kind, reason, actor_id, expires_at)
@@ -108,7 +115,7 @@ class CommunityAdminRepository {
 
   boolean liftSanction(UUID id, Instant now) {
     return jdbc.sql(
-            "UPDATE community_sanction SET lifted_at = :now WHERE id = :id AND lifted_at IS NULL")
+                "UPDATE community_sanction SET lifted_at = :now WHERE id = :id AND lifted_at IS NULL")
             .param("now", Timestamp.from(now))
             .param("id", id)
             .update()
@@ -133,7 +140,10 @@ class CommunityAdminRepository {
         .list();
   }
 
-  /** True while a lift-free sanction is in force at now. Expired restrictions stop applying by themselves. */
+  /**
+   * True while a lift-free sanction is in force at now. Expired restrictions stop applying by
+   * themselves.
+   */
   boolean hasActiveRestriction(long userId, Instant now) {
     return jdbc.sql(
             """

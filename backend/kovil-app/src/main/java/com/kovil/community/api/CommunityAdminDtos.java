@@ -24,7 +24,8 @@ public final class CommunityAdminDtos {
 
   public record PostStatus(UUID id, String status) {}
 
-  public record SeedPost(UUID id, String kind, String body, String status, boolean pinned, Instant createdAt) {}
+  public record SeedPost(
+      UUID id, String kind, String body, String status, boolean pinned, Instant createdAt) {}
 
   /** Staff seed post. Written as the operator (calling staff) account. */
   public record SeedPostRequest(
