@@ -60,7 +60,7 @@ abstract class BootSmokeSupport extends PostgresIntegrationTest {
     registry.add("KOVIL_DATA_KEY", BootSmokeSupport::randomKey);
     registry.add("KOVIL_BLIND_INDEX_KEY", BootSmokeSupport::randomKey);
     registry.add("KOVIL_JWT_JWK", BootSmokeSupport::signingJwk);
-    registry.add("JUSO_BASE_URL", () -> "http://127.0.0.1:9");
+    registry.add("JUSO_BASE_URL", () -> "https://juso.invalid");
     registry.add("JUSO_CONFM_KEY", () -> "smoke-key");
     registry.add("NOTIFY_EVENTS_QUEUE_URL", () -> sqs + "/000000000000/" + QUEUE);
     registry.add("kovil.events.sqs.endpoint", () -> sqs);

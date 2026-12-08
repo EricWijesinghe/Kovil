@@ -12,7 +12,6 @@ import java.lang.annotation.Annotation;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
@@ -74,22 +73,12 @@ class BeanNameUniquenessTest {
     return STEREOTYPES.stream().anyMatch(type::isAnnotatedWith);
   }
 
-  /** Spring's default: the short class name (nested as Outer.Inner), or an explicit value. */
+  /**
+   * Spring's default: the short class name (nested as Outer.Inner), decapitalized. No stereotype in
+   * the codebase sets an explicit name, so that case is not modelled here.
+   */
   private static String classBeanName(JavaClass type) {
     String shortName = type.getName().substring(type.getPackageName().length() + 1);
-    String fallback = Introspector.decapitalize(shortName.replace('$', '.'));
-    return STEREOTYPES.stream()
-        .filter(type::isAnnotatedWith)
-        .findFirst()
-        .flatMap(annotation -> explicitName(type, annotation))
-        .orElse(fallback);
-  }
-
-  private static Optional<String> explicitName(
-      JavaClass type, Class<? extends Annotation> annotation) {
-    return type.getAnnotationOfType(annotation)
-        .get("value")
-        .map(String::valueOf)
-        .filter(v -> !v.isBlank());
+    return Introspector.decapitalize(shortName.replace('$', '.'));
   }
 }

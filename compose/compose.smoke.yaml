@@ -17,7 +17,8 @@ services:
       DATABASE_USER: ${POSTGRES_USER:-kovil}
       DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-kovil-local-only}
       SQS_ENDPOINT: http://elasticmq:9324
-      JUSO_BASE_URL: http://wiremock:8080
+      # https is required by the app; no address lookups run in the smoke.
+      JUSO_BASE_URL: https://juso.invalid
       JUSO_CONFM_KEY: smoke-key
     ports: ["127.0.0.1:8080:8080"]
     depends_on:
