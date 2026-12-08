@@ -1,9 +1,13 @@
 package com.kovil.catalog.internal;
 
+import com.kovil.catalog.api.CatalogDtos.PricePatch;
 import com.kovil.catalog.api.CatalogDtos.ProductDraft;
 import com.kovil.catalog.api.CatalogDtos.ProductPatch;
 import com.kovil.catalog.api.CatalogDtos.SellerProduct;
+import com.kovil.catalog.api.CatalogDtos.StockPatch;
+import com.kovil.catalog.api.CatalogDtos.VariantStock;
 import com.kovil.catalog.api.ProductPriceChanged;
+import com.kovil.inventory.api.InventoryApi;
 import com.kovil.seller.api.SellerApi;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.web.CursorPage;
@@ -25,6 +29,7 @@ public class ProductSellerService {
   private final SellerApi sellers;
   private final ApplicationEventPublisher events;
   private final ProductCategorizer categorizer;
+  private final InventoryApi inventory;
 
   ProductSellerService(
       ProductRepository products,
@@ -32,13 +37,15 @@ public class ProductSellerService {
       ProductViews views,
       SellerApi sellers,
       ApplicationEventPublisher events,
-      ProductCategorizer categorizer) {
+      ProductCategorizer categorizer,
+      InventoryApi inventory) {
     this.products = products;
     this.queries = queries;
     this.views = views;
     this.sellers = sellers;
     this.events = events;
     this.categorizer = categorizer;
+    this.inventory = inventory;
   }
 
   @Transactional
@@ -86,6 +93,62 @@ public class ProductSellerService {
       products.replaceVariants(row.id(), patch.variants());
     }
     return views.sellerProduct(reload(publicId));
+  }
+
+  /** Price-only edit that works on LIVE and PAUSED products too. */
+  @Transactional
+  public SellerProduct updatePrice(long sellerUserId, UUID publicId, PricePatch patch) {
+    ProductRow row = stockPriceOwned(sellerUserId, publicId);
+    if (patch == null) {
+      throw CatalogErrors.invalid("body required");
+    }
+    ProductPatch asPatch =
+        new ProductPatch(null, null, patch.priceKrw(), patch.compareAtKrw(), null);
+    ProductDraftValidator.validatePatch(asPatch, row.priceKrw(), row.compareAtKrw());
+    products.updateFields(row.id(), merge(row, asPatch), row.categoryId());
+    publishPriceChange(row, asPatch);
+    return views.sellerProduct(reload(publicId));
+  }
+
+  /** Sets per-option stock on the catalog row and the inventory ledger in one transaction. */
+  @Transactional
+  public SellerProduct updateStock(long sellerUserId, UUID publicId, StockPatch patch) {
+    ProductRow row = stockPriceOwned(sellerUserId, publicId);
+    ProductDraftValidator.validateStockPatch(patch);
+    for (VariantStock v : patch.variants()) {
+      long variantId =
+          products
+              .variantId(row.id(), v.id())
+              .orElseThrow(() -> CatalogErrors.invalid("variant.id"));
+      products.setVariantStock(variantId, v.stock());
+      inventory.setOnHand(variantId, v.stock());
+    }
+    return views.sellerProduct(reload(publicId));
+  }
+
+  /** Stop sale hides the product from buyers (only LIVE is purchasable); stock stays editable. */
+  @Transactional
+  public SellerProduct stopSale(long sellerUserId, UUID publicId) {
+    return moveStatus(sellerUserId, publicId, ProductStatus.PAUSED);
+  }
+
+  @Transactional
+  public SellerProduct resumeSale(long sellerUserId, UUID publicId) {
+    return moveStatus(sellerUserId, publicId, ProductStatus.LIVE);
+  }
+
+  private SellerProduct moveStatus(long sellerUserId, UUID publicId, ProductStatus to) {
+    ProductRow row = owned(publicId, sellerUserId);
+    products.setStatus(row.id(), row.status().moveTo(to), null, null);
+    return views.sellerProduct(reload(publicId));
+  }
+
+  private ProductRow stockPriceOwned(long sellerUserId, UUID publicId) {
+    ProductRow row = owned(publicId, sellerUserId);
+    if (!row.status().isStockPriceEditable()) {
+      throw CatalogErrors.illegalTransition(row.status().name(), "EDIT");
+    }
+    return row;
   }
 
   private void publishPriceChange(ProductRow row, ProductPatch patch) {

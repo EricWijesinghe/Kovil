@@ -125,6 +125,21 @@ class ProductRepository {
     return findByPublicId(publicId, false).filter(r -> r.sellerUserId() == sellerUserId);
   }
 
+  Optional<Long> variantId(long productId, UUID variantPublicId) {
+    return jdbc.sql("SELECT id FROM product_variant WHERE product_id = :id AND public_id = :pid")
+        .param("id", productId)
+        .param("pid", variantPublicId)
+        .query(Long.class)
+        .optional();
+  }
+
+  void setVariantStock(long variantId, int stock) {
+    jdbc.sql("UPDATE product_variant SET stock = :stock WHERE id = :id")
+        .param("id", variantId)
+        .param("stock", stock)
+        .update();
+  }
+
   void replaceVariants(long productId, List<VariantDraft> variants) {
     jdbc.sql("DELETE FROM product_variant WHERE product_id = :id").param("id", productId).update();
     for (VariantDraft v : variants) {

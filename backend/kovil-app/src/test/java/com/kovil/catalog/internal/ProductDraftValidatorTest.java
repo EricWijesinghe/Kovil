@@ -3,9 +3,12 @@ package com.kovil.catalog.internal;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.kovil.catalog.api.CatalogDtos.StockPatch;
 import com.kovil.catalog.api.CatalogDtos.VariantDraft;
+import com.kovil.catalog.api.CatalogDtos.VariantStock;
 import com.kovil.shared.web.ApiException;
 import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 class ProductDraftValidatorTest {
@@ -29,6 +32,18 @@ class ProductDraftValidatorTest {
     List<VariantDraft> dup =
         List.of(new VariantDraft("M", "black", 1), new VariantDraft("M", "black", 2));
     assertThatThrownBy(() -> ProductDraftValidator.validateVariants(dup))
+        .isInstanceOf(ApiException.class);
+  }
+
+  @Test
+  void stockPatchRejectsNegativeAndDuplicateOptionIds() {
+    UUID id = UUID.randomUUID();
+    StockPatch negative = new StockPatch(List.of(new VariantStock(id, -1)));
+    StockPatch duplicate =
+        new StockPatch(List.of(new VariantStock(id, 1), new VariantStock(id, 2)));
+    assertThatThrownBy(() -> ProductDraftValidator.validateStockPatch(negative))
+        .isInstanceOf(ApiException.class);
+    assertThatThrownBy(() -> ProductDraftValidator.validateStockPatch(duplicate))
         .isInstanceOf(ApiException.class);
   }
 
