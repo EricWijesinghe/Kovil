@@ -17,9 +17,20 @@ describe("buildWellKnown", () => {
     expect(JSON.parse(must(files, "assetlinks.json"))[0].target.sha256_cert_fingerprints).toEqual([FINGERPRINT]);
   });
 
-  it("fails when the team id or a fingerprint is missing or malformed", () => {
-    expect(() => buildWellKnown({ ...ENV, KOVIL_APPLE_TEAM_ID: "" })).toThrow(/team id/);
-    expect(() => buildWellKnown({ ...ENV, KOVIL_ANDROID_SHA256: "" })).toThrow(/SHA-256/);
+  it("omits the AASA file when the Apple team id is unset", () => {
+    const files = buildWellKnown({ ...ENV, KOVIL_APPLE_TEAM_ID: "" });
+    expect(files["apple-app-site-association"]).toBeUndefined();
+    expect(files["assetlinks.json"]).toBeDefined();
+  });
+
+  it("omits assetlinks when no Android fingerprint is set", () => {
+    const files = buildWellKnown({ ...ENV, KOVIL_ANDROID_SHA256: "" });
+    expect(files["assetlinks.json"]).toBeUndefined();
+    expect(files["apple-app-site-association"]).toBeDefined();
+  });
+
+  it("fails when the team id or a fingerprint is malformed", () => {
+    expect(() => buildWellKnown({ ...ENV, KOVIL_APPLE_TEAM_ID: "short" })).toThrow(/team id/);
     expect(() => buildWellKnown({ ...ENV, KOVIL_ANDROID_SHA256: "REPLACE_ME" })).toThrow(/SHA-256/);
   });
 });
