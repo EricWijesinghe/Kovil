@@ -487,6 +487,24 @@ html[data-scrolled="true"] .k-header {
   color: var(--k-color-textDim);
 }
 
+/* Sky wash behind the glossy blue category art. */
+.k-tile-visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 4.5rem;
+  block-size: 4.5rem;
+  border-radius: var(--k-radius-lg);
+  background: radial-gradient(circle at 30% 20%, rgb(255 255 255 / 0.95), rgb(186 220 255 / 0.55) 60%, rgb(125 185 255 / 0.25));
+}
+
+.k-tile-art {
+  display: block;
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  filter: drop-shadow(0 6px 10px rgb(37 99 235 / 0.35));
+}
+
 
 /* Product rails and grids */
 

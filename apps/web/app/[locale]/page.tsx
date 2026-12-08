@@ -3,7 +3,18 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { getProductList } from "@/lib/api";
-import { CATEGORY_LABEL, CATEGORY_SLUGS } from "@/lib/categories";
+import { CategoryArt, type CategoryGlyph } from "@/components/CategoryArt";
+import { CATEGORY_LABEL, CATEGORY_SLUGS, type CategorySlug } from "@/lib/categories";
+
+// Glyph per category; knitwear and dresses reuse the tops glyph, sportswear the bottoms glyph.
+const CATEGORY_GLYPH: Record<CategorySlug, CategoryGlyph> = {
+  tops: "tops",
+  bottoms: "bottoms",
+  outerwear: "outer",
+  dresses: "tops",
+  knitwear: "tops",
+  sportswear: "bottoms",
+};
 import { copy } from "@/lib/copy";
 import { localeOrNotFound } from "@/lib/route";
 import { t } from "@/lib/messages";
@@ -77,6 +88,7 @@ export default async function HomePage({ params }: Props) {
           {CATEGORY_SLUGS.map((slug) => (
             <li key={slug} style={{ "--k-i": CATEGORY_SLUGS.indexOf(slug) } as CSSProperties}>
               <Link href={`/${locale}/categories/${slug}`} className="k-glass k-tile">
+                <span className="k-tile-visual"><CategoryArt id={slug} glyph={CATEGORY_GLYPH[slug]} /></span>
                 <span>{copy(locale, CATEGORY_LABEL[slug])}</span>
                 <span aria-hidden="true" className="k-tile-arrow">→</span>
               </Link>

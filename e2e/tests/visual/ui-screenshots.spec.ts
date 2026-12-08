@@ -54,6 +54,13 @@ async function expectConsentAboveContent(page: Page): Promise<void> {
   const main = await page.locator("main").boundingBox();
   expect(main, "main landmark").not.toBeNull();
   expect(consent.y + consent.height, "consent bar bottom must not pass into main").toBeLessThanOrEqual(main!.y + 1);
+  // Hero and headings must never sit under the consent bar.
+  for (const target of await page.locator(".k-hero, main h1, main h2").all()) {
+    const box = await target.boundingBox();
+    if (!box) continue;
+    const overlaps = box.x < consent.x + consent.width && box.x + box.width > consent.x && box.y < consent.y + consent.height && box.y + box.height > consent.y;
+    expect(overlaps, "consent bar must not intersect hero or headings").toBe(false);
+  }
 }
 
 async function expectNoBlockingA11y(page: Page): Promise<void> {

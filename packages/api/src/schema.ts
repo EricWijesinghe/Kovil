@@ -4720,6 +4720,10 @@ export interface components {
             compareAtKrw?: components["schemas"]["Money"];
             /** Format: uri */
             thumbnailUrl: string;
+            /** @description Listed within the last 30 days */
+            isNew?: boolean;
+            /** @description Best-seller badge (false until a sales ranking exists) */
+            isBest?: boolean;
         };
         ProductSummaryPage: components["schemas"]["CursorPageInfo"] & {
             items: components["schemas"]["ProductSummary"][];
@@ -4771,6 +4775,10 @@ export interface components {
             compareAtKrw?: components["schemas"]["Money"];
             fit: components["schemas"]["Fit"];
             originCountry?: string;
+            /** @description Listed within the last 30 days */
+            isNew?: boolean;
+            /** @description Best-seller badge (false until a sales ranking exists) */
+            isBest?: boolean;
             images: string[];
             variants: components["schemas"]["Variant"][];
             sizeChart: components["schemas"]["SizeRow"][];
