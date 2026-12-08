@@ -16,8 +16,8 @@ export function SizeMeasureRegStep({ draft, set }: RegStepProps) {
   const missing = new Set(missingMeasurements(rows).map((m) => `${m.row}.${m.field}`));
   const sizesText = rows.map((r) => r.size).join(", ");
 
-  const setRow = (index: number, patch: Partial<SizeRow>) =>
-    set("sizeChart", rows.map((r, i) => (i === index ? { ...r, ...patch } : r)));
+  const setRow = (index: number, patch: { [K in keyof SizeRow]?: SizeRow[K] | undefined }) =>
+    set("sizeChart", rows.map((r, i) => (i === index ? ({ ...r, ...patch } as SizeRow) : r)));
   const setColour = (name: string) => {
     set("colorName", name);
     set("colorCode", matchColorCode(name) ?? "");

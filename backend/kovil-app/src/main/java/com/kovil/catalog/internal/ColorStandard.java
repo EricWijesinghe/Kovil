@@ -4,7 +4,10 @@ import java.util.Arrays;
 import java.util.Locale;
 import java.util.Optional;
 
-/** Standard colour list. A seller's free colour name maps to one code; the free name is kept as typed. */
+/**
+ * Standard colour list. A seller's free colour name maps to one code; the free name is kept as
+ * typed.
+ */
 enum ColorStandard {
   BLACK("black", "Black", "블랙"),
   WHITE("white", "White", "화이트"),
@@ -41,13 +44,20 @@ enum ColorStandard {
     return nameKo;
   }
 
-  /** Matches a free colour name against the code, English name or Korean name (case and edge spaces ignored). */
+  /**
+   * Matches a free colour name against the code, English name or Korean name (case and edge spaces
+   * ignored).
+   */
   static Optional<ColorStandard> matchFreeName(String freeName) {
     if (freeName == null) return Optional.empty();
     String key = freeName.trim().toLowerCase(Locale.ROOT);
     if (key.isEmpty()) return Optional.empty();
     return Arrays.stream(values())
-        .filter(c -> key.equals(c.code) || key.equals(c.nameEn.toLowerCase(Locale.ROOT)) || key.equals(c.nameKo))
+        .filter(
+            c ->
+                key.equals(c.code)
+                    || key.equals(c.nameEn.toLowerCase(Locale.ROOT))
+                    || key.equals(c.nameKo))
         .findFirst();
   }
 }
