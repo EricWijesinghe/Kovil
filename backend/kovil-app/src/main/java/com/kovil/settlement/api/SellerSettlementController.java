@@ -57,10 +57,10 @@ public class SellerSettlementController {
     SettlementStatementView view =
         query.statement(
             Actor.from(authentication).userId(), period.from(), period.to(), Integer.MAX_VALUE);
-    String filename = "settlement-" + period.from() + "-" + period.to() + ".csv";
     return ResponseEntity.ok()
         .contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))
-        .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
+        // Fixed filename: the period comes from request params and must not reach a header.
+        .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"seller-settlement.csv\"")
         .body(StatementCsv.render(view));
   }
 }
