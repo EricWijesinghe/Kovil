@@ -132,6 +132,41 @@ resource "aws_iam_role_policy" "one_secret" {
   policy = data.aws_iam_policy_document.one_secret.json
 }
 
+# Pull-only mirror of the Docker Hub images CI uses; the runner role gets read access to these repos and nothing else.
+locals {
+  ecr_registry     = "${var.aws_account_id}.dkr.ecr.${var.region}.amazonaws.com"
+  ci_mirror_prefix = "${local.ecr_registry}/kovil-ci-mirror/"
+}
+
+resource "aws_ecr_repository" "ci_mirror" {
+  for_each             = toset([for ref in var.ci_mirror_images : split(":", ref)[0]])
+  name                 = "kovil-ci-mirror/${each.value}"
+  image_tag_mutability = "MUTABLE"
+
+  image_scanning_configuration {
+    scan_on_push = true
+  }
+}
+
+data "aws_iam_policy_document" "ci_mirror_pull" {
+  statement {
+    sid       = "AuthToken"
+    actions   = ["ecr:GetAuthorizationToken"]
+    resources = ["*"]
+  }
+  statement {
+    sid       = "PullMirror"
+    actions   = ["ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer", "ecr:BatchCheckLayerAvailability"]
+    resources = [for repo in aws_ecr_repository.ci_mirror : repo.arn]
+  }
+}
+
+resource "aws_iam_role_policy" "ci_mirror_pull" {
+  name   = "pull-ci-mirror"
+  role   = aws_iam_role.runner.id
+  policy = data.aws_iam_policy_document.ci_mirror_pull.json
+}
+
 resource "aws_iam_instance_profile" "runner" {
   name = "kovil-ci-runner"
   role = aws_iam_role.runner.name
@@ -166,8 +201,11 @@ resource "aws_launch_template" "runner" {
   }
 
   user_data = base64encode(templatefile("${path.module}/bootstrap.sh.tftpl", {
-    runner_version = var.runner_version
-    runner_sha256  = var.runner_sha256
+    runner_version   = var.runner_version
+    runner_sha256    = var.runner_sha256
+    ecr_registry     = local.ecr_registry
+    ci_mirror_prefix = local.ci_mirror_prefix
+    ci_mirror_refs   = join(" ", var.ci_mirror_images)
   }))
 
   tag_specifications {

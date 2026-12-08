@@ -40,15 +40,15 @@ class TossPaymentGateway implements PaymentGateway {
   private static final String HMAC_ALGORITHM = "HmacSHA256";
   private static final String DEFAULT_REJECT_CODE = "TOSS_REJECTED";
 
-  private final RestClient client;
-  private final TossProperties properties;
-  private final ObjectMapper json;
-  private final String authorization;
+  private static final String UNCONFIGURED = "Toss is not configured";
 
-  TossPaymentGateway(TossProperties properties, ObjectMapper json) {
-    this.properties = properties;
+  private final RestClient client;
+  private final TossCredentials toss;
+  private final ObjectMapper json;
+
+  TossPaymentGateway(TossProperties properties, TossCredentials toss, ObjectMapper json) {
+    this.toss = toss;
     this.json = json;
-    this.authorization = basicAuth(properties.secretKey());
     var factory = new SimpleClientHttpRequestFactory();
     factory.setConnectTimeout(properties.connectTimeout());
     factory.setReadTimeout(properties.readTimeout());
@@ -56,8 +56,26 @@ class TossPaymentGateway implements PaymentGateway {
         RestClient.builder()
             .baseUrl(properties.baseUrl())
             .requestFactory(factory)
-            .defaultHeader(HttpHeaders.AUTHORIZATION, authorization)
+            .requestInterceptor(
+                (request, body, execution) -> {
+                  // Resolved per call, so a key saved in the console applies without a redeploy.
+                  request.getHeaders().set(HttpHeaders.AUTHORIZATION, basicAuth(secretKey()));
+                  return execution.execute(request, body);
+                })
             .build();
+  }
+
+  /** Control-center key first, env fallback second. A disabled or unset provider refuses. */
+  private String secretKey() {
+    if (!toss.enabled()) {
+      throw new PaymentGatewayUnavailableException("Toss is disabled", null);
+    }
+    try {
+      return toss.secretKey()
+          .orElseThrow(() -> new PaymentGatewayUnavailableException(UNCONFIGURED, null));
+    } catch (IllegalStateException mismatch) {
+      throw new PaymentGatewayUnavailableException("Toss key does not match mode", null);
+    }
   }
 
   @Override
@@ -130,10 +148,11 @@ class TossPaymentGateway implements PaymentGateway {
    */
   @Override
   public boolean verifyWebhookSignature(byte[] rawBody, String signatureHeader) {
-    if (signatureHeader == null || properties.webhookSecret().isEmpty()) {
+    Optional<String> secret = toss.webhookSecret();
+    if (signatureHeader == null || secret.isEmpty() || !toss.enabled()) {
       return false;
     }
-    String expected = Base64.getEncoder().encodeToString(hmac(rawBody));
+    String expected = Base64.getEncoder().encodeToString(hmac(rawBody, secret.get()));
     return MessageDigest.isEqual(
         expected.getBytes(StandardCharsets.UTF_8),
         signatureHeader.trim().getBytes(StandardCharsets.UTF_8));
@@ -173,12 +192,10 @@ class TossPaymentGateway implements PaymentGateway {
     }
   }
 
-  private byte[] hmac(byte[] rawBody) {
+  private static byte[] hmac(byte[] rawBody, String webhookSecret) {
     try {
       Mac mac = Mac.getInstance(HMAC_ALGORITHM);
-      mac.init(
-          new SecretKeySpec(
-              properties.webhookSecret().getBytes(StandardCharsets.UTF_8), HMAC_ALGORITHM));
+      mac.init(new SecretKeySpec(webhookSecret.getBytes(StandardCharsets.UTF_8), HMAC_ALGORITHM));
       return mac.doFinal(rawBody);
     } catch (GeneralSecurityException e) {
       throw new IllegalStateException("HMAC unavailable", e);

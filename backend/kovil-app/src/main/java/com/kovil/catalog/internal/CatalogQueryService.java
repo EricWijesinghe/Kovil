@@ -37,6 +37,7 @@ public class CatalogQueryService {
   private final SellerApi sellers;
   private final SemanticRerank semantic;
   private final SettingsService settings;
+  private final CatalogCache cache;
 
   public CatalogQueryService(
       CatalogQueryRepository queries,
@@ -44,25 +45,36 @@ public class CatalogQueryService {
       ProductFacets facets,
       SellerApi sellers,
       SemanticRerank semantic,
-      SettingsService settings) {
+      SettingsService settings,
+      CatalogCache cache) {
     this.queries = queries;
     this.products = products;
     this.facets = facets;
     this.sellers = sellers;
     this.semantic = semantic;
     this.settings = settings;
+    this.cache = cache;
   }
 
   @Transactional(readOnly = true)
   public CategoryList categories(String lang) {
-    List<CatalogQueryRepository.CategoryRow> rows = queries.allCategories(lang(lang));
+    String resolved = lang(lang);
+    return cache.categories(resolved, () -> buildCategories(resolved));
+  }
+
+  private CategoryList buildCategories(String lang) {
+    return new CategoryList(tree(queries.allCategories(lang)));
+  }
+
+  /**
+   * Root categories with nested children. Rows arrive ordered by sort, so siblings keep that order.
+   */
+  static List<Category> tree(List<CatalogQueryRepository.CategoryRow> rows) {
     Map<Long, List<CatalogQueryRepository.CategoryRow>> byParent =
         rows.stream()
             .filter(r -> r.parentId() != null)
             .collect(groupingBy(CatalogQueryRepository.CategoryRow::parentId));
-    List<Category> roots =
-        rows.stream().filter(r -> r.parentId() == null).map(r -> node(r, byParent)).toList();
-    return new CategoryList(roots);
+    return rows.stream().filter(r -> r.parentId() == null).map(r -> node(r, byParent)).toList();
   }
 
   @Transactional(readOnly = true)
@@ -79,8 +91,13 @@ public class CatalogQueryService {
 
   @Transactional(readOnly = true)
   public ProductDetail detail(UUID publicId, String lang) {
+    String resolved = lang(lang);
+    return cache.productDetail(publicId, resolved, () -> buildDetail(publicId, resolved));
+  }
+
+  private ProductDetail buildDetail(UUID publicId, String lang) {
     CatalogQueryRepository.DetailCore core =
-        queries.detailCore(publicId, lang(lang)).orElseThrow(CatalogErrors::notFound);
+        queries.detailCore(publicId, lang).orElseThrow(CatalogErrors::notFound);
     SellerIdentityView seller =
         sellers.identityOf(core.sellerUserId()).orElseThrow(CatalogErrors::notFound);
     List<Variant> variants = products.variants(core.id());
@@ -99,7 +116,7 @@ public class CatalogQueryService {
         chart,
         seller,
         CatalogQueryRepository.isNew(core.createdAt()),
-        CatalogQueryRepository.isBest(publicId));
+        core.best());
   }
 
   private ProductListPage page(Long root, ListRequest req) {
@@ -229,7 +246,7 @@ public class CatalogQueryService {
       Map<Long, List<CatalogQueryRepository.CategoryRow>> byParent) {
     List<Category> children =
         byParent.getOrDefault(r.id(), List.of()).stream().map(c -> node(c, byParent)).toList();
-    return new Category(r.publicId(), r.slug(), r.name(), r.icon(), children);
+    return new Category(r.publicId(), r.slug(), r.name(), r.icon(), r.coverImageKey(), children);
   }
 
   private static String lang(String lang) {

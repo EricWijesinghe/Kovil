@@ -1,0 +1,34 @@
+import { apiRequest } from "./client";
+import type { SellerOrder } from "./commerceTypes";
+
+// Mirrors SellerProduct.variants (Variant record) on GET /v1/seller/products/{id}.
+export interface SellerOption {
+  id: string;
+  size: string;
+  color: string;
+  stock: number;
+}
+
+export interface SellerProductOptions {
+  id: string;
+  title: string;
+  status: string;
+  variants: SellerOption[];
+}
+
+const enc = encodeURIComponent;
+
+export const getSellerProductOptions = (token: string, id: string) =>
+  apiRequest<SellerProductOptions>(`/v1/seller/products/${enc(id)}`, { token });
+
+/** Per-option stock write; sold out is stock 0 (see soldOut.ts). */
+export const setSellerOptionStock = (token: string, productId: string, variantId: string, stock: number) =>
+  apiRequest<SellerProductOptions>(`/v1/seller/products/${enc(productId)}/stock`, {
+    method: "PATCH",
+    token,
+    body: { variants: [{ id: variantId, stock }] },
+  });
+
+/** Takes back a tracking entry; the server refuses after the 30-minute window. */
+export const undoSellerShipment = (token: string, orderId: string) =>
+  apiRequest<SellerOrder>(`/v1/seller/orders/${enc(orderId)}/shipment`, { method: "DELETE", token });

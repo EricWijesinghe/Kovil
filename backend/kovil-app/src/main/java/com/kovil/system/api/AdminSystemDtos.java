@@ -2,8 +2,10 @@ package com.kovil.system.api;
 
 import com.kovil.system.ChangeRequest;
 import com.kovil.system.Setting;
+import com.kovil.system.registry.SettingJson;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import tools.jackson.databind.JsonNode;
 
@@ -31,11 +33,23 @@ final class AdminSystemDtos {
       Instant applicableAt,
       Instant appliedAt) {
 
+    /** Secret proposals carry an envelope; only the mask leaves the server. */
+    static JsonNode shownValue(JsonNode proposed) {
+      if (!proposed.has("envelope") && !proposed.has("cleared")) {
+        return proposed;
+      }
+      return SettingJson.of(
+          Map.of(
+              "redacted", true,
+              "cleared", proposed.has("cleared"),
+              "last4", proposed.path("last4").asString("")));
+    }
+
     static ChangeRequestResponse of(ChangeRequest c) {
       return new ChangeRequestResponse(
           c.id(),
           c.settingKey(),
-          c.proposedValue(),
+          shownValue(c.proposedValue()),
           c.status(),
           c.requestedAt(),
           c.applicableAt(),

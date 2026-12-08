@@ -118,20 +118,17 @@ public class EmailRenderer {
 
   private static final String STYLE =
       "body,table,td{font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',"
-          + "'Noto Sans KR','Noto Sans SC','Noto Sans Vietnamese',Roboto,Arial,sans-serif}"
-          + "@media (prefers-color-scheme: dark){"
-          + ".bg{background:#000000 !important}.card{background:#1c1c1e !important}"
-          + ".txt{color:#f2f2f7 !important}.muted{color:#aeaeb2 !important}}";
+          + "'Noto Sans KR','Noto Sans SC','Noto Sans Vietnamese',Roboto,Arial,sans-serif}";
 
   private static final String HTML_HEAD =
       "<!DOCTYPE html><html lang=\"%s\"><head><meta charset=\"utf-8\">"
           + "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
-          + "<meta name=\"color-scheme\" content=\"light dark\">"
-          + "<meta name=\"supported-color-schemes\" content=\"light dark\">"
+          + "<meta name=\"color-scheme\" content=\"light\">"
+          + "<meta name=\"supported-color-schemes\" content=\"light\">"
           + "<title>%s</title><style>%s</style></head>"
-          + "<body style=\"margin:0;padding:0;background:#f2f2f7;\" class=\"bg\">"
+          + "<body style=\"margin:0;padding:0;background:#ffffff;\" class=\"bg\">"
           + "<table role=\"presentation\" width=\"100%%\" cellpadding=\"0\" cellspacing=\"0\""
-          + " style=\"background:#f2f2f7;\" class=\"bg\"><tr><td align=\"center\""
+          + " style=\"background:#ffffff;\" class=\"bg\"><tr><td align=\"center\""
           + " style=\"padding:24px 12px;\"><table role=\"presentation\" width=\"100%%\""
           + " style=\"max-width:560px;background:#ffffff;border-radius:12px;\" class=\"card\">"
           + "<tr><td class=\"txt\" style=\"padding:32px 28px;font-size:16px;line-height:1.6;"
