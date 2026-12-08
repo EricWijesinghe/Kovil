@@ -73,12 +73,24 @@ class BeanNameUniquenessTest {
     return STEREOTYPES.stream().anyMatch(type::isAnnotatedWith);
   }
 
-  /**
-   * Spring's default: the short class name (nested as Outer.Inner), decapitalized. No stereotype in
-   * the codebase sets an explicit name, so that case is not modelled here.
-   */
+  /** Spring's name: an explicit stereotype value wins, else the short class name, decapitalized. */
   private static String classBeanName(JavaClass type) {
+    Class<?> reflected = type.reflect();
+    for (Class<? extends Annotation> stereotype : STEREOTYPES) {
+      Annotation annotation = reflected.getAnnotation(stereotype);
+      if (annotation != null && !explicitValue(annotation).isBlank()) {
+        return explicitValue(annotation);
+      }
+    }
     String shortName = type.getName().substring(type.getPackageName().length() + 1);
     return Introspector.decapitalize(shortName.replace('$', '.'));
+  }
+
+  private static String explicitValue(Annotation annotation) {
+    try {
+      return (String) annotation.annotationType().getMethod("value").invoke(annotation);
+    } catch (ReflectiveOperationException e) {
+      throw new IllegalStateException(e);
+    }
   }
 }

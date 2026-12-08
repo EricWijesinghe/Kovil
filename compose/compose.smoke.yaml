@@ -20,6 +20,7 @@ services:
       # https is required by the app; no address lookups run in the smoke.
       JUSO_BASE_URL: https://juso.invalid
       JUSO_CONFM_KEY: smoke-key
+      TURNSTILE_SECRET_KEY: smoke-turnstile-secret
     ports: ["127.0.0.1:8080:8080"]
     depends_on:
       postgres: { condition: service_healthy }

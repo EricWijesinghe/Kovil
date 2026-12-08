@@ -95,7 +95,7 @@ class VirtualAccountRefundIT extends MoneyFlowSupport {
     UUID sellerOrder = sellerOrderId(orderId, seller);
     sellerOrders.markPreparing(seller, sellerOrder);
     sellerOrders.markShipped(
-        seller, sellerOrder, new ShipmentRequest("CJ_LOGISTICS", "IT-VA-TRACK"));
+        seller, sellerOrder, new ShipmentRequest("CJ_LOGISTICS", "IT-VA-TRACK-D"));
     await(
         "carrier poll marks the seller order DELIVERED",
         DELIVERY_WAIT,
