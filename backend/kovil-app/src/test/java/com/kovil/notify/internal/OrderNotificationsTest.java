@@ -10,6 +10,7 @@ import com.kovil.order.api.OrderDelivered;
 import com.kovil.order.api.OrderEvents.OrderPlaced;
 import com.kovil.order.api.OrderEvents.OrderShipped;
 import com.kovil.payment.api.PaymentEvents.PaymentConfirmed;
+import com.kovil.payment.api.PaymentEvents.RefundCompleted;
 import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
@@ -57,6 +58,19 @@ class OrderNotificationsTest {
             eq(NotifyCategory.SERVICE),
             eq(TemplateKey.ORDER_SHIPPED),
             eq(Map.of("orderNo", ORDER.toString(), "trackingNo", "1234567890")));
+  }
+
+  @Test
+  void refundCompletedQueuesAmountNotice() {
+    listener.onRefundCompleted(
+        new RefundCompleted(UUID.randomUUID(), UUID.randomUUID(), BUYER, 9_000L));
+
+    verify(notify)
+        .enqueue(
+            eq(BUYER),
+            eq(NotifyCategory.SERVICE),
+            eq(TemplateKey.REFUND_COMPLETED),
+            eq(Map.of("amount", "9000")));
   }
 
   @Test
