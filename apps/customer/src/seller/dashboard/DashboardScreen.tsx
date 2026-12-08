@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useT } from "../../i18n";
 import { useSession } from "../../session/SessionProvider";
+import { PenaltyBanner } from "../penalties/PenaltyBanner";
 import { useAsyncData } from "../money/useAsyncData";
 import { KpiGrid } from "./KpiGrid";
 import { ShipQueue } from "./ShipQueue";
@@ -28,6 +29,7 @@ export default function SellerDashboardScreen() {
       </View>
       {state.status === "loading" ? <Loading /> : null}
       {state.status === "error" ? <Failed text={t("sellerDash.loadFailed")} retryLabel={t("sellerDash.retry")} onRetry={reload} /> : null}
+      <PenaltyBanner />
       {state.status === "ready" ? (
         <>
           <KpiGrid totals={state.data.totals} spark={state.data.spark} />

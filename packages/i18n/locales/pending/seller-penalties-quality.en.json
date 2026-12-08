@@ -1,0 +1,6 @@
+{
+  "penalty.warning.title": "Warning {count} of {threshold}",
+  "penalty.warning.body": "Late chat replies or sold-out cancellations add a warning. At {threshold} warnings your products are shown less for 14 days.",
+  "penalty.restricted.title": "Product exposure limited",
+  "penalty.restricted.body": "Your products are shown less until {until} after repeated warnings."
+}

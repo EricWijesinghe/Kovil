@@ -1,0 +1,6 @@
+{
+  "penalty.warning.title": "경고 {count} / {threshold}",
+  "penalty.warning.body": "채팅 답변 지연이나 품절 취소 시 경고가 추가됩니다. 경고 {threshold}회에 도달하면 14일 동안 상품 노출이 제한됩니다.",
+  "penalty.restricted.title": "상품 노출 제한",
+  "penalty.restricted.body": "반복된 경고로 {until}까지 상품 노출이 줄어듭니다."
+}
