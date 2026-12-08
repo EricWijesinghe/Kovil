@@ -628,6 +628,12 @@ Source: company service plan v2, English translation in `docs/spec/service-plan-
 - Ad balance is a ledger account (3-05). Ad charges are deducted from the next payout batch. If ADR-032 caps hold the payout, the balance carries forward; it is never paid out as negative cash.
 - Ad label and "why this ad" line are required in feed and search (3-03). Live and ad charges are separate statement lines (3-06).
 
+### ADR-SEC-1 · Fast security patch path
+
+**Decision.** Known-vulnerable dependencies ship without a human review gate. Dependabot runs daily for npm, gradle, github-actions and docker; security updates open as soon as an advisory lands. `dependabot-auto-merge.yml` enables squash auto-merge on a Dependabot PR when it is a security update (GHSA-linked) or a patch/minor bump, once required checks pass. Non-security major bumps stay open for the owner. If a security PR's lockfile is stale, the workflow regenerates `pnpm-lock.yaml` on the PR branch (`--ignore-pnpmfile --ignore-scripts`) and dispatches `ci.yml`, so `ERR_PNPM_OUTDATED_LOCKFILE` cannot block a fix. `main` requires status checks (`ci`, CodeQL `analyze` jobs) and zero approving reviews; force-push and deletion are blocked; auto-merge, secret scanning with push protection, Dependabot security updates and private vulnerability reporting are on. A nightly `security-scan.yml` (Trivy fs and image, OSV-Scanner) opens or refreshes a `security` issue for fixable HIGH/CRITICAL findings that no Dependabot PR has covered.
+**Rejected.** Required human approval (solo owner: self-approval does not count, so it would block every fix); weekly-only scheduling (a security fix must not wait for a schedule tick); `pull_request_target` checkout with lifecycle scripts enabled (runs PR-supplied code with a write token); auto-merging non-security majors (breaking changes need the owner).
+**Risk.** Auto-merge trusts CI and Dependabot's own verification. A malicious upstream release that passes CI would merge. Mitigations: dependency-review on PRs, gitleaks, CodeQL, and the owner can revert a squash commit. Ruleset `bypass_actors` stays empty.
+
 ## Glossary
 
 | Term | Meaning |
