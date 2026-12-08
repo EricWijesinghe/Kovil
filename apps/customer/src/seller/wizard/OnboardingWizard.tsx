@@ -1,5 +1,5 @@
 import { Button, Chip, Failed, Field, GlassCard, Loading, Txt, color, space } from "@kovil/ui";
-import { lazy, Suspense, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { ApiError } from "../../api/client";
 import { newIdempotencyKey } from "../../api/commerce";
@@ -14,9 +14,6 @@ import {
   validateOnboarding, type BusinessType, type OnboardingDraft, type OnboardingStep,
 } from "./onboarding";
 
-// Lazy so the payout form stays out of the eager web chunk (ADR-012 rev 2, #170).
-const PayoutAccountForm = lazy(() => import("../money/PayoutAccountForm").then((m) => ({ default: m.PayoutAccountForm })));
-
 const DOCUMENTS = ["BUSINESS_REG", "SALES_REG", "EKYC_L2"] as const;
 const UPLOADABLE: readonly string[] = ["BUSINESS_REG", "SALES_REG"];
 
@@ -28,11 +25,17 @@ const TYPES: BusinessType[] = ["INDIVIDUAL", "CORP"];
  * Seller onboarding: business info, bank account, documents, review.
  * Applying is the only write in the business step; a 409 APPLICATION_OPEN means one already exists, so we move on.
  */
-export function OnboardingWizard({ onReview, pickDocument }: { onReview: () => void; pickDocument?: PickDocument | undefined }) {
+export function OnboardingWizard({ onReview, pickDocument, initialStep, onOpenBank }: {
+  onReview: () => void;
+  pickDocument?: PickDocument | undefined;
+  initialStep?: OnboardingStep | undefined;
+  /** Bank step opens the payout-account route (the only importer of PayoutAccountForm, ADR-012 rev 2); returns to nextStep. */
+  onOpenBank: (nextStep: OnboardingStep) => void;
+}) {
   const { t } = useT();
   const { token } = useSession();
   const [draft, setDraft] = useState<OnboardingDraft>(emptyOnboarding);
-  const [step, setStep] = useState<OnboardingStep>("business");
+  const [step, setStep] = useState<OnboardingStep>(initialStep ?? "business");
   const [errors, setErrors] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -62,7 +65,7 @@ export function OnboardingWizard({ onReview, pickDocument }: { onReview: () => v
     <View style={{ gap: space.lg }}>
       <Txt variant="caption" dim>{t("seller.onboarding.stepOf", { step: ONBOARDING_STEPS.indexOf(step) + 1, total: ONBOARDING_STEPS.length })}</Txt>
       {step === "business" ? <BusinessStep draft={draft} set={set} /> : null}
-      {step === "bank" ? <Suspense fallback={<Loading />}><PayoutAccountForm current={undefined} onSaved={advance} /></Suspense> : null}
+      {step === "bank" ? <Button label={t("sellerMoney.openAccount")} kind="glass" onPress={() => onOpenBank(nextOnboardingStep(step))} /> : null}
       {step === "documents" ? <DocumentsStep pickDocument={pickDocument} /> : null}
       {step === "review" ? <ReviewStep onReview={onReview} /> : null}
       {errors.map((e) => <Txt key={e} variant="caption" tone={color.danger}>{t(`seller.onboarding.error.${e}`)}</Txt>)}
