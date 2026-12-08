@@ -82,6 +82,7 @@ export interface SettlementLine {
   refundedPayableKrw: number;
   commissionRateBp: number;
   pgFeeRateBp: number;
+  sellerCouponDiscountKrw: number;
 }
 
 export interface SettlementStatement {

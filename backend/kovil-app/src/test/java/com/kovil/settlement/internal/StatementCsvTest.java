@@ -29,7 +29,8 @@ class StatementCsvTest {
             9_450L,
             1_000L,
             400,
-            150);
+            150,
+            0L);
     SettlementStatementView view =
         new SettlementStatementView(
             LocalDate.of(2026, 12, 1),

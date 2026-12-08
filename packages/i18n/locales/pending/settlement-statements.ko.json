@@ -11,7 +11,8 @@
       "title": "주문별 정산",
       "sale": "판매금액",
       "commission": "판매수수료",
-      "pgFee": "결제수수료"
+      "pgFee": "결제수수료",
+      "couponDiscount": "판매자 쿠폰 할인"
     },
     "status": {
       "PENDING": "정산 대기",

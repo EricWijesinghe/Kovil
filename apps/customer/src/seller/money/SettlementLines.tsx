@@ -26,6 +26,7 @@ export function SettlementLines({ lines }: { lines: SettlementLine[] }) {
             <Txt variant="caption" dim>{`${t("sellerSettlement.lines.sale")} ${formatKrw(l.grossKrw)}`}</Txt>
             <Txt variant="caption" dim>{`${t("sellerSettlement.lines.commission")} −${formatKrw(l.commissionKrw)} (${rateLabel(l.commissionRateBp)})`}</Txt>
             <Txt variant="caption" dim>{`${t("sellerSettlement.lines.pgFee")} −${formatKrw(l.pgFeeKrw)} (${rateLabel(l.pgFeeRateBp)})`}</Txt>
+            <Txt variant="caption" dim>{`${t("sellerSettlement.lines.couponDiscount")} −${formatKrw(l.sellerCouponDiscountKrw)}`}</Txt>
           </View>
           <View style={styles.amount}>
             <Txt>{formatKrw(remainingPayable(l))}</Txt>

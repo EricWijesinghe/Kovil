@@ -11,7 +11,8 @@
       "title": "Orders",
       "sale": "Sale",
       "commission": "Commission",
-      "pgFee": "Payment fee"
+      "pgFee": "Payment fee",
+      "couponDiscount": "Seller coupon discount"
     },
     "status": {
       "PENDING": "Pending",
