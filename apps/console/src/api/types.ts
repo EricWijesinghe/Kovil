@@ -157,6 +157,35 @@ export interface Payout {
   decidedAt: string | null;
 }
 
+export interface RefundLine {
+  refundId: string;
+  amountKrw: number;
+  createdAt: string;
+  approvalNo: string | null;
+}
+
+export interface PaymentRefunds {
+  paymentId: string;
+  orderId: string;
+  status: string;
+  overseasCard: boolean;
+  amountKrw: number;
+  refundedKrw: number;
+  canceledAt: string | null;
+  refunds: RefundLine[];
+}
+
+export interface WeeklyStatement {
+  weekStart: string;
+  weekEnd: string;
+  paymentKrw: number;
+  refundKrw: number;
+  commissionKrw: number;
+  sellerPayableKrw: number;
+  payoutKrw: number;
+  netPayableKrw: number;
+}
+
 export interface ReconciliationReport {
   date: string;
   journals: { eventType: string; journals: number; pgClearingKrw: number }[];
