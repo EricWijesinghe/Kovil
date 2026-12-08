@@ -54,8 +54,7 @@ public class StoreSettingsService implements SellerShippingFees {
             .filter(current -> current.introKo().equals(introKo))
             .map(StoreSettingsView::introEn)
             .orElseGet(() -> translate(introKo));
-    store.upsert(
-        userId,
+    StoreSettingsView saved =
         new StoreSettingsView(
             introKo,
             introEn,
@@ -64,8 +63,9 @@ public class StoreSettingsService implements SellerShippingFees {
             text(draft.returnAddress(), MAX_ADDRESS_CHARS, "returnAddress"),
             amount(draft.returnFeeKrw(), MAX_FEE_KRW, "returnFeeKrw"),
             phone(draft.alimtalkPhone()),
-            null));
-    return store.find(userId).orElseThrow();
+            null);
+    store.upsert(userId, saved);
+    return saved;
   }
 
   /** Buyer shipping fee for one seller sub-total. Seller without settings charges nothing. */
