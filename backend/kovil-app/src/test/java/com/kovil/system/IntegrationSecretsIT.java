@@ -66,7 +66,7 @@ class IntegrationSecretsIT extends PostgresIntegrationTest {
             new IntegrationSecretRepository(jdbc),
             mock(ConfigEpoch.class),
             registry,
-            mock(SettingsService.class),
+            new SettingsRepository(jdbc),
             Clock.systemUTC());
     changes =
         new ChangeRequestService(

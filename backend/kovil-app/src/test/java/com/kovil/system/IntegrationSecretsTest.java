@@ -39,7 +39,7 @@ class IntegrationSecretsTest {
 
   private final FieldCipher cipher = new FieldCipher(() -> new SecretKeySpec(new byte[32], "AES"));
   private final IntegrationSecretRepository rows = mock(IntegrationSecretRepository.class);
-  private final SettingsService settings = mock(SettingsService.class);
+  private final SettingsRepository settings = mock(SettingsRepository.class);
   private final IntegrationSecrets secrets =
       new IntegrationSecrets(
           cipher,
@@ -81,7 +81,7 @@ class IntegrationSecretsTest {
 
   @Test
   void tossKeyMustMatchTheConfiguredMode() {
-    when(settings.resolveText("integrations.toss.mode")).thenReturn("test");
+    when(settings.find("integrations.toss.mode")).thenReturn(Optional.empty());
 
     assertThatThrownBy(() -> secrets.prepare(TOSS, SettingJson.of("live_sk_0000abcd")))
         .isInstanceOf(ProblemException.class);

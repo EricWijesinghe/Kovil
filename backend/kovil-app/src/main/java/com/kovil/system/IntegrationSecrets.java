@@ -49,7 +49,7 @@ public class IntegrationSecrets {
   private final IntegrationSecretRepository rows;
   private final ConfigEpoch epoch;
   private final SettingRegistry registry;
-  private final SettingsService settings;
+  private final SettingsRepository settings;
   private final Clock clock;
   private final Map<String, Cached> cache = new ConcurrentHashMap<>();
 
@@ -60,7 +60,7 @@ public class IntegrationSecrets {
       IntegrationSecretRepository rows,
       ConfigEpoch epoch,
       SettingRegistry registry,
-      SettingsService settings,
+      SettingsRepository settings,
       Clock clock) {
     this.cipher = cipher;
     this.rows = rows;
@@ -128,11 +128,24 @@ public class IntegrationSecrets {
 
   /** Mode check for the Toss secret: a DB-sourced key must match the configured mode. */
   void checkTossMode(String raw) {
-    String mode = settings.resolveText(TOSS_MODE);
+    String mode = mode();
     String want = "live".equals(mode) ? TOSS_LIVE_PREFIX : TOSS_TEST_PREFIX;
     if (!raw.startsWith(want)) {
       throw validation("Toss secret key does not match mode " + mode);
     }
+  }
+
+  /**
+   * Read straight from the repository: SettingsService depends on ChangeRequestService, so no
+   * cycle.
+   */
+  private String mode() {
+    JsonNode stored =
+        settings
+            .find(TOSS_MODE)
+            .map(Setting::value)
+            .orElseGet(() -> registry.spec(TOSS_MODE).orElseThrow().defaultValue());
+    return stored.asString("test");
   }
 
   private void checkShape(String key, String raw) {
