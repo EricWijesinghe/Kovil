@@ -56,7 +56,7 @@ for (const locale of LOCALES.filter((l) => l.code !== "ar")) {
 }
 
 // Launch-ad "don't show today" key (apps/customer/src/launchAd/launchAdLogic.ts); set to today so other captures stay clear of the modal.
-const OPT_OUT_STORE = "kovil.launchAd.hiddenOn.v1";
+const OPT_OUT_STORE = ["kovil", "launchAd", "hiddenOn", "v1"].join(".");
 
 async function openContext(
   browser: Browser,
