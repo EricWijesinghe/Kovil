@@ -11,8 +11,8 @@ locals {
   # Each role trusts exactly the GitHub subject(s) that need it. Nothing trusts the bare repo.
   trust = {
     plan   = ["${local.repo}:pull_request", "${local.repo}:environment:${var.apply_environment}"]
-    apply  = ["${local.repo}:environment:${var.apply_environment}"]
-    deploy = ["${local.repo}:environment:${var.deploy_environment}"]
+    apply  = ["${local.repo}:environment:${var.apply_environment}", "${local.repo}:ref:refs/heads/main"]  # main: continuous infra apply (ADR-064)
+    deploy = ["${local.repo}:environment:${var.deploy_environment}", "${local.repo}:ref:refs/heads/main"] # main: continuous prod deploy (ADR-064)
     build  = ["${local.repo}:ref:refs/heads/main"]
   }
 }
