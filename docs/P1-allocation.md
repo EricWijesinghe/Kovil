@@ -72,7 +72,7 @@ Everything JSON-facing: `Krw` serializes as a bare integer, IDs as UUID strings,
 
 **apps/console (`src/api`)**:
 - Audit: `/v1/admin/audit` → `/v1/admin/audit-logs`. Query `actor` → `actorId`; add `targetType`. `AuditEntry`: `actorId`, `target` → `targetType`/`targetId`, `createdAt` → `occurredAt`, `detail` → `before`/`after`.
-- Users: `setRole` (PATCH `/role`) → `POST /v1/admin/users/{id}/roles` (grant) and `DELETE /v1/admin/users/{id}/roles/{role}` (revoke). `AdminUser.role` → `roles[]`. `setStatus` `SUSPENDED` → `LOCKED`. `phone` → `phoneMasked`.
+- Users: `setRole` → `PUT /v1/admin/users/{id}/role` (atomic swap; replaced the old grant-then-revoke pair). Grant/revoke endpoints `/v1/admin/users/{id}/roles` remain. `AdminUser.role` → `roles[]`. `setStatus` `SUSPENDED` → `LOCKED`. `phone` → `phoneMasked`.
 - Settings: `saveSetting` now may return 202 with a `ChangeRequest` for critical keys. Return type must be a union; the UI shows the cooldown. `SettingItem.value` is any JSON value, not string.
 - `/v1/admin/me`: contract returns `roles[]` (console has `role`). Align.
 - `ListingStatus` (console) ⊂ `ProductStatus`. Acceptable as a subset.
