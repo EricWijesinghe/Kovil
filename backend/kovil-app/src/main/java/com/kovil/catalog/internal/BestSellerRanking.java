@@ -7,7 +7,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Rebuilds product_best_seller: top TOP_N LIVE products per category by paid units in the window. */
+/**
+ * Rebuilds product_best_seller: top TOP_N LIVE products per category by paid units in the window.
+ */
 @Service
 class BestSellerRanking {
 

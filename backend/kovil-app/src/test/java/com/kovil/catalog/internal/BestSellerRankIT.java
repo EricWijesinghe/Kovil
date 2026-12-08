@@ -13,7 +13,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
-/** Needs Docker (CI). BEST ranking over real V1..V103 tables: top-N per category, window, status and LIVE filters. */
+/**
+ * Needs Docker (CI). BEST ranking over real V1..V103 tables: top-N per category, window, status and
+ * LIVE filters.
+ */
 class BestSellerRankIT extends PostgresIntegrationTest {
 
   private static JdbcClient jdbc;
@@ -173,7 +176,8 @@ class BestSellerRankIT extends PostgresIntegrationTest {
 
   private static long user(String role) {
     return jdbc.sql("INSERT INTO users (phone, role) VALUES (:p, :r) RETURNING id")
-        .param("p", "+8210" + String.format("%08d", ThreadLocalRandom.current().nextInt(100_000_000)))
+        .param(
+            "p", "+8210" + String.format("%08d", ThreadLocalRandom.current().nextInt(100_000_000)))
         .param("r", role)
         .query(Long.class)
         .single();
