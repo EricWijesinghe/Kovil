@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { listMyProducts, type SellerProductListItem } from "../../../api/catalog";
 import { useT } from "../../../i18n";
 import { useSession } from "../../../session/SessionProvider";
+import { productStatusView } from "./listView";
 
 export default function SellerProductList() {
   const { t } = useT();
@@ -21,15 +22,18 @@ export default function SellerProductList() {
   return (
     <Screen>
       <Button label={t("seller.newProduct")} kind="glass" onPress={() => router.push("/(seller)/products/wizard")} />
-      {items.length === 0 ? <Empty text={t("seller.noProducts")} /> : items.map((p) => (
-        <GlassCard key={p.id}>
-          <Txt variant="bodyLg">{p.title}</Txt>
-          <Price krw={p.priceKrw} />
-          <Txt variant="caption" dim>{t("seller.variantCount", { count: p.variants.length })}</Txt>
-          <Txt variant="caption" tone={p.status === "REJECTED" ? color.danger : undefined}>{t(`seller.product.status.${p.status}`)}</Txt>
-          {p.status === "REJECTED" ? <Txt variant="caption" dim>{p.reviewNote ?? t("seller.product.noReason")}</Txt> : null}
-        </GlassCard>
-      ))}
+      {items.length === 0 ? <Empty text={t("seller.noProducts")} /> : items.map((p) => {
+        const status = productStatusView(p);
+        return (
+          <GlassCard key={p.id}>
+            <Txt variant="bodyLg">{p.title}</Txt>
+            <Price krw={p.priceKrw} />
+            <Txt variant="caption" dim>{t("seller.variantCount", { count: p.variants.length })}</Txt>
+            <Txt variant="caption" tone={status.danger ? color.danger : undefined}>{t(status.labelKey)}</Txt>
+            {status.note !== null ? <Txt variant="caption" dim>{status.note || t("seller.product.noReason")}</Txt> : null}
+          </GlassCard>
+        );
+      })}
     </Screen>
   );
 }
