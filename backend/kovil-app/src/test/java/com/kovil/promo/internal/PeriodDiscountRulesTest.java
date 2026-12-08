@@ -16,7 +16,8 @@ class PeriodDiscountRulesTest {
 
   @Test
   void discountedPriceRoundsTheDiscountDownAndSharesCouponMath() {
-    // Arrange / Act / Assert: 30 percent of 10,000 KRW is 3,000 off; 33 percent of 1,001 rounds down
+    // Arrange / Act / Assert: 30 percent of 10,000 KRW is 3,000 off; 33 percent of 1,001 rounds
+    // down
     assertThat(PeriodDiscountRules.discountedPrice(10_000, 30)).isEqualTo(7_000);
     assertThat(PeriodDiscountRules.discountedPrice(1_001, 33)).isEqualTo(671);
     assertThat(DiscountCalculator.percentOff(10_000, 30)).isEqualTo(3_000);
@@ -61,7 +62,14 @@ class PeriodDiscountRulesTest {
   void dueChecksClassifyStartAndEndBoundaries() {
     PeriodDiscount discount =
         new PeriodDiscount(
-            UUID.randomUUID(), UUID.randomUUID(), 1L, 10, 1_000, null, NOW, LATER,
+            UUID.randomUUID(),
+            UUID.randomUUID(),
+            1L,
+            10,
+            1_000,
+            null,
+            NOW,
+            LATER,
             PeriodDiscount.SCHEDULED);
     assertThat(PeriodDiscountRules.startsBy(discount, NOW)).isTrue();
     assertThat(PeriodDiscountRules.endsBy(discount, NOW)).isFalse();

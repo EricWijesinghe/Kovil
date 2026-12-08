@@ -10,7 +10,10 @@ public final class PeriodDiscountDtos {
 
   public record CreateRequest(int percent, Instant startsAt, Instant endsAt) {}
 
-  /** {@code prePriceKrw} is the fixed pre-discount price; {@code discountedPriceKrw} applies while ACTIVE. */
+  /**
+   * {@code prePriceKrw} is the fixed pre-discount price; {@code discountedPriceKrw} applies while
+   * ACTIVE.
+   */
   public record View(
       UUID id,
       UUID productId,

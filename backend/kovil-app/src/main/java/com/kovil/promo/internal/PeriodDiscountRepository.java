@@ -50,7 +50,9 @@ class PeriodDiscountRepository {
 
   Optional<PeriodDiscount> findOwned(UUID id, long sellerUserId) {
     return jdbc.sql(
-            "SELECT " + COLUMNS + " FROM seller_period_discount"
+            "SELECT "
+                + COLUMNS
+                + " FROM seller_period_discount"
                 + " WHERE id = :id AND seller_user_id = :seller")
         .param("id", id)
         .param("seller", sellerUserId)
@@ -60,7 +62,9 @@ class PeriodDiscountRepository {
 
   Optional<PeriodDiscount> findOpenForProduct(UUID productPublicId) {
     return jdbc.sql(
-            "SELECT " + COLUMNS + " FROM seller_period_discount"
+            "SELECT "
+                + COLUMNS
+                + " FROM seller_period_discount"
                 + " WHERE product_public_id = :product AND status IN ('SCHEDULED','ACTIVE')")
         .param("product", productPublicId)
         .query((rs, n) -> map(rs))
@@ -69,7 +73,9 @@ class PeriodDiscountRepository {
 
   List<PeriodDiscount> listForProduct(UUID productPublicId, long sellerUserId) {
     return jdbc.sql(
-            "SELECT " + COLUMNS + " FROM seller_period_discount"
+            "SELECT "
+                + COLUMNS
+                + " FROM seller_period_discount"
                 + " WHERE product_public_id = :product AND seller_user_id = :seller"
                 + " ORDER BY created_at DESC, id")
         .param("product", productPublicId)
@@ -78,7 +84,10 @@ class PeriodDiscountRepository {
         .list();
   }
 
-  /** Open discounts that must start or end by {@code now}, row-locked; skips rows another sweep holds. */
+  /**
+   * Open discounts that must start or end by {@code now}, row-locked; skips rows another sweep
+   * holds.
+   */
   List<PeriodDiscount> lockDue(Instant now, int limit) {
     return jdbc.sql(
             "SELECT "

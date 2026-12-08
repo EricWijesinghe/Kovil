@@ -5,7 +5,9 @@ import com.kovil.shared.web.ErrorCode;
 import java.time.Instant;
 import org.springframework.http.HttpStatus;
 
-/** Pure rules for seller period discounts: input window, price math, and which transition is due. */
+/**
+ * Pure rules for seller period discounts: input window, price math, and which transition is due.
+ */
 final class PeriodDiscountRules {
 
   static final int MIN_PERCENT = 1;
@@ -25,7 +27,9 @@ final class PeriodDiscountRules {
     }
   }
 
-  /** Discounted selling price. Reuses the shared percent math; the price never drops below 1 KRW. */
+  /**
+   * Discounted selling price. Reuses the shared percent math; the price never drops below 1 KRW.
+   */
   static long discountedPrice(long prePriceKrw, int percent) {
     return prePriceKrw - DiscountCalculator.percentOff(prePriceKrw, percent);
   }

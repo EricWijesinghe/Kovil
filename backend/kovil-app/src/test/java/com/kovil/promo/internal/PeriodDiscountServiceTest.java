@@ -71,7 +71,8 @@ class PeriodDiscountServiceTest {
   @Test
   void sweepAppliesDueScheduledDiscountWithPreDiscountAsCompareAt() {
     PeriodDiscount scheduled = discount(PeriodDiscount.SCHEDULED, null, NOW, NOW.plusSeconds(60));
-    when(repo.lockDue(NOW, PeriodDiscountService.SWEEP_BATCH)).thenReturn(java.util.List.of(scheduled));
+    when(repo.lockDue(NOW, PeriodDiscountService.SWEEP_BATCH))
+        .thenReturn(java.util.List.of(scheduled));
 
     int touched = service.sweep(NOW);
 
@@ -84,7 +85,8 @@ class PeriodDiscountServiceTest {
   void sweepRevertsActiveDiscountAtEndAndRestoresPriorCompareAt() {
     Instant end = NOW.minusSeconds(1);
     PeriodDiscount active = discount(PeriodDiscount.ACTIVE, 12_000L, NOW.minusSeconds(3600), end);
-    when(repo.lockDue(NOW, PeriodDiscountService.SWEEP_BATCH)).thenReturn(java.util.List.of(active));
+    when(repo.lockDue(NOW, PeriodDiscountService.SWEEP_BATCH))
+        .thenReturn(java.util.List.of(active));
 
     service.sweep(NOW);
 
@@ -96,7 +98,8 @@ class PeriodDiscountServiceTest {
   void sweepEndsMissedScheduledWindowWithoutTouchingPrice() {
     PeriodDiscount missed =
         discount(PeriodDiscount.SCHEDULED, null, NOW.minusSeconds(7200), NOW.minusSeconds(60));
-    when(repo.lockDue(NOW, PeriodDiscountService.SWEEP_BATCH)).thenReturn(java.util.List.of(missed));
+    when(repo.lockDue(NOW, PeriodDiscountService.SWEEP_BATCH))
+        .thenReturn(java.util.List.of(missed));
 
     service.sweep(NOW);
 
@@ -106,7 +109,8 @@ class PeriodDiscountServiceTest {
 
   @Test
   void cancelRestoresActivePriceAndIgnoresClosedDiscount() {
-    PeriodDiscount active = discount(PeriodDiscount.ACTIVE, null, NOW.minusSeconds(60), NOW.plusSeconds(60));
+    PeriodDiscount active =
+        discount(PeriodDiscount.ACTIVE, null, NOW.minusSeconds(60), NOW.plusSeconds(60));
     when(repo.findOwned(active.id(), SELLER)).thenReturn(Optional.of(active));
 
     View view = service.cancel(SELLER, active.id());
@@ -117,7 +121,8 @@ class PeriodDiscountServiceTest {
 
   @Test
   void cancelOfClosedDiscountIsNoOp() {
-    PeriodDiscount ended = discount(PeriodDiscount.ENDED, null, NOW.minusSeconds(60), NOW.minusSeconds(1));
+    PeriodDiscount ended =
+        discount(PeriodDiscount.ENDED, null, NOW.minusSeconds(60), NOW.minusSeconds(1));
     when(repo.findOwned(ended.id(), SELLER)).thenReturn(Optional.of(ended));
 
     View view = service.cancel(SELLER, ended.id());

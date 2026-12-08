@@ -24,8 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/v1/seller/products/{productId}/discounts")
 public class SellerDiscountController {
 
-  private static final String WRITE =
-      "hasAuthority('" + CatalogPermissions.PRODUCT_WRITE + "')";
+  private static final String WRITE = "hasAuthority('" + CatalogPermissions.PRODUCT_WRITE + "')";
 
   private final PeriodDiscountService discounts;
 
