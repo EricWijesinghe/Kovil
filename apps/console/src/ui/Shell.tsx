@@ -21,6 +21,7 @@ const NAV = [
   { key: "finance", to: "/finance", label: "fin.title" },
   { key: "funnel", to: "/funnel", label: "an.title" },
   { key: "coupons", to: "/promo/coupons", label: "promo.admin.title" },
+  { key: "community", to: "/community", label: "community.admin.title" },
   { key: "users", to: "/users", label: "o.users" },
   { key: "audit", to: "/audit", label: "o.audit" },
   { key: "recon", to: "/recon-breaks", label: "recon.title" },

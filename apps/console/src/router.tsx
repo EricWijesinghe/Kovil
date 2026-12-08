@@ -35,6 +35,7 @@ import { FunnelScreen } from "./screens/analytics/FunnelScreen";
 import { ReconBreaksScreen } from "./screens/ReconBreaks";
 import { FlagsScreen } from "./screens/Flags";
 import { CouponAdminScreen } from "./promo/CouponAdminScreen";
+import { CommunityAdminScreen } from "./community/CommunityAdminScreen";
 import { FraudReviewScreen } from "./screens/FraudReview";
 import { OpsBriefScreen } from "./screens/OpsBrief";
 import { TrustQueueScreen } from "./trust/TrustQueueScreen";
@@ -100,6 +101,7 @@ const routeTree = rootRoute.addChildren([
   route("/finance", FinanceScreen, "finance"),
   route("/funnel", FunnelScreen, "funnel"),
   route("/promo/coupons", CouponAdminScreen, "coupons"),
+  route("/community", CommunityAdminScreen, "community"),
   route("/users", UsersScreen, "users"),
   route("/audit", AuditScreen, "audit"),
   route("/recon-breaks", ReconBreaksScreen, "recon"),
