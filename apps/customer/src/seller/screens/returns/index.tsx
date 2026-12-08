@@ -1,7 +1,7 @@
 import { Empty, Failed, Screen, Txt, ListSkeleton } from "@kovil/ui";
 import { useEffect, useState } from "react";
 import { listSellerReturns, type ReturnView } from "../../../api/sellerOps";
-import { USE_MOCK } from "../../../api/config";
+import { DEMO, USE_MOCK } from "../../../api/config";
 import { useT } from "../../../i18n";
 import { ReturnCard } from "../../ReturnCard";
 import { useSession } from "../../../session/SessionProvider";
@@ -16,7 +16,7 @@ export default function SellerReturnsScreen() {
 
   const load = () => {
     if (!token) return;
-    if (USE_MOCK) {
+    if (USE_MOCK && !DEMO) {
       setState({ status: "ready", items: [] });
       return;
     }
