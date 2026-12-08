@@ -1,8 +1,8 @@
-import { Button, Chip, GlassCard, GlassSheet, Press, Screen, Txt, space } from "@kovil/ui";
+import { Button, GlassCard, GlassSheet, Press, Screen, Txt } from "@kovil/ui";
 import { router } from "expo-router";
 import { useState } from "react";
-import { View } from "react-native";
-import { LOCALES, type Locale } from "../../../src/i18n/resolve";
+import { LanguageRows } from "../../../src/i18n/LanguageRows";
+import type { Locale } from "../../../src/i18n/resolve";
 import { useT } from "../../../src/i18n";
 import { useSession } from "../../../src/session/SessionProvider";
 
@@ -53,11 +53,7 @@ export default function ProfileScreen() {
       </Press>
       <GlassSheet visible={picking} onClose={() => setPicking(false)}>
         <Txt variant="title">{t("shop.language")}</Txt>
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
-          {LOCALES.map((l) => (
-            <Chip key={l} label={t(`shop.localeName.${l}`)} selected={l === locale} onPress={() => pick(l)} />
-          ))}
-        </View>
+        <LanguageRows selected={locale} onSelect={pick} />
       </GlassSheet>
     </Screen>
   );
