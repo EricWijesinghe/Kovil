@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Glass, GlassCard, Loading, Failed, Press, Price, Screen, Txt, color, formatKrw, radius, space, tap } from "@kovil/ui";
+import { Button, Glass, GlassCard, Loading, Failed, Press, Price, Screen, Txt, color, formatKrw, radius, space, tap } from "@kovil/ui";
+import { ProductCouponSheet } from "../../../src/coupons/ProductCouponSheet";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Share, StyleSheet, View, useWindowDimensions } from "react-native";
@@ -41,6 +42,9 @@ export default function ProductScreen() {
   const [added, setAdded] = useState(false);
   const p = q.product;
   const { token } = useSession();
+  const [couponsOpen, setCouponsOpen] = useState(false);
+  // shortcut: ProductDetail has no sellerId in the schema yet (p2-growth-1 adds it); Follow stays hidden until then.
+  const storeId = (p as (typeof p & { sellerId?: string }) | undefined)?.sellerId;
 
   useEffect(() => {
     if (!p) return;
@@ -91,7 +95,8 @@ export default function ProductScreen() {
           <Txt variant="caption" faint>{p.brand}</Txt>
           <Txt variant="title">{p.title}</Txt>
           <Price krw={p.priceKrw} compareAtKrw={p.compareAtKrw} size="display" />
-          <SellerBlock seller={p.seller} />
+          <Button label={t("coupon.product.button")} kind="glass" icon="ticket-outline" onPress={() => setCouponsOpen(true)} />
+          <SellerBlock seller={p.seller} storeId={storeId} token={token ?? null} />
           <FitSummary productId={p.id} locale={locale} />
           <SizeRecommendationBadge productId={p.id} locale={locale} />
           <HeartButton productId={p.id} token={token} />
@@ -108,6 +113,7 @@ export default function ProductScreen() {
         <YouMayAlsoLike productId={p.id} locale={locale} onOpen={(pid) => router.push(`/product/${pid}`)} />
         <Txt variant="caption" dim>{t("shop.fitLabel")}: {t(`shop.fit.${p.fit}`)}</Txt>
       </Screen>
+      <ProductCouponSheet visible={couponsOpen} onClose={() => setCouponsOpen(false)} productId={p.id} token={token ?? null} />
       <StickyBuyBar
         priceKrw={p.priceKrw}
         compareAtKrw={p.compareAtKrw}
