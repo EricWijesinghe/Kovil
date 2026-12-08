@@ -984,6 +984,11 @@
     "exchangeSize": "Exchange size and colour",
     "exchangeUnavailable": "Exchange sizes are not available for this item yet.",
     "photos": "Attach photos (coming soon)",
+    "refundAccountTitle": "Refund account (virtual-account payment)",
+    "refundAccountHint": "Your refund is sent to this bank account. Only the buyer's own account.",
+    "refundBank": "Bank code (2-3 digits)",
+    "refundAccountNo": "Account number",
+    "refundHolder": "Account holder name",
     "submit": "Submit request",
     "kind": {
       "RETURN": "Return (refund)",

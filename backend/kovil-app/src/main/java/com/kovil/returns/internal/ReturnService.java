@@ -1,8 +1,12 @@
 package com.kovil.returns.internal;
 
+import com.kovil.payment.api.PaymentApi;
+import com.kovil.payment.api.RefundAccount;
+import com.kovil.payment.api.RefundAccountCodec;
 import com.kovil.returns.api.ReturnDtos.CreateReturnRequest;
 import com.kovil.returns.api.ReturnDtos.ReturnView;
 import com.kovil.returns.api.ReturnKind;
+import com.kovil.shared.crypto.FieldCipher;
 import com.kovil.shared.id.Ids;
 import java.time.Clock;
 import java.util.List;
@@ -16,10 +20,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class ReturnService {
 
   private final ReturnRepository repo;
+  private final PaymentApi payments;
+  private final FieldCipher cipher;
   private final Clock clock;
 
-  ReturnService(ReturnRepository repo, Clock clock) {
+  ReturnService(ReturnRepository repo, PaymentApi payments, FieldCipher cipher, Clock clock) {
     this.repo = repo;
+    this.payments = payments;
+    this.cipher = cipher;
     this.clock = clock;
   }
 
@@ -33,6 +41,7 @@ public class ReturnService {
     }
     Long exchangeVariantId = resolveExchange(req, line);
     List<String> photos = ReturnPolicy.validPhotos(req.photoKeys());
+    byte[] refundAccount = sealRefundAccount(orderId, req);
     UUID id = Ids.newUuidV7();
     insertOrConflict(
         new NewReturn(
@@ -43,7 +52,8 @@ public class ReturnService {
             req.reasonCode(),
             req.reasonNote(),
             req.qty(),
-            exchangeVariantId));
+            exchangeVariantId,
+            refundAccount));
     repo.insertPhotos(id, photos);
     return repo.findForBuyer(id, buyerId).map(ReturnViews::of).orElseThrow(ReturnErrors::notFound);
   }
@@ -56,6 +66,21 @@ public class ReturnService {
   @Transactional(readOnly = true)
   public ReturnView get(long buyerId, UUID id) {
     return repo.findForBuyer(id, buyerId).map(ReturnViews::of).orElseThrow(ReturnErrors::notFound);
+  }
+
+  /**
+   * A virtual-account RETURN must name the account Toss refunds to. Exchanges and card orders
+   * refund nothing to an account, so they store none.
+   */
+  private byte[] sealRefundAccount(UUID orderId, CreateReturnRequest req) {
+    if (req.kind() != ReturnKind.RETURN || !payments.refundAccountRequired(orderId)) {
+      return null;
+    }
+    if (req.refundAccount() == null) {
+      throw ReturnErrors.invalid("refundAccount is required for a virtual-account order");
+    }
+    RefundAccount account = req.refundAccount().toAccount();
+    return RefundAccountCodec.seal(cipher, account);
   }
 
   /** RETURN takes no variant. EXCHANGE needs another size of the same product. */

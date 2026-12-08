@@ -3,6 +3,7 @@ package com.kovil.payment.internal;
 import com.kovil.payment.api.PaymentApi;
 import com.kovil.payment.api.PaymentReceipt;
 import com.kovil.payment.api.RefundAccount;
+import com.kovil.payment.api.RefundAccountCodec;
 import com.kovil.payment.internal.PaymentRepository.Intent;
 import com.kovil.payment.internal.PaymentRepository.Payment;
 import com.kovil.shared.crypto.FieldCipher;
@@ -127,7 +128,12 @@ class PaymentApiImpl implements PaymentApi {
   @Override
   @Transactional
   public void refundPartial(
-      UUID orderId, long amountKrw, long retainedKrw, String reason, UUID refundKey) {
+      UUID orderId,
+      long amountKrw,
+      long retainedKrw,
+      String reason,
+      UUID refundKey,
+      RefundAccount refundAccount) {
     Intent intent =
         repository
             .findIntentByOrder(orderId)
@@ -139,9 +145,16 @@ class PaymentApiImpl implements PaymentApi {
     if (amountKrw <= 0 || amountKrw > payment.amountKrw()) {
       throw new IllegalArgumentException("refund amount out of range: " + amountKrw);
     }
-    // shortcut: partial returns of virtual-account payments send no refund account yet; Toss
-    // rejects them and staff settle by hand. Upgrade: collect the account on the return request.
-    if (!repository.insertPendingRefund(refundKey, payment.id(), amountKrw, reason)) {
+    boolean virtualAccount = "VBANK".equals(payment.method());
+    if (virtualAccount && refundAccount == null) {
+      throw new ApiException(
+          HttpStatus.UNPROCESSABLE_CONTENT,
+          ErrorCode.VALIDATION_FAILED,
+          "refundAccount is required to refund a virtual-account payment");
+    }
+    RefundAccount sent = virtualAccount ? refundAccount : null;
+    if (!repository.insertPendingRefund(
+        refundKey, payment.id(), amountKrw, reason, RefundAccountCodec.seal(cipher, sent))) {
       return; // replayed refund key: already reserved or settled
     }
     if (!repository.addRefunded(payment.id(), amountKrw, retainedKrw)) {

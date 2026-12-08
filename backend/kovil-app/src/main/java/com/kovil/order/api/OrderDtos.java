@@ -1,6 +1,6 @@
 package com.kovil.order.api;
 
-import com.kovil.payment.api.RefundAccount;
+import com.kovil.payment.api.RefundAccountBody;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -54,17 +54,6 @@ public final class OrderDtos {
 
   public record OrderSummary(
       UUID id, String orderNo, String status, long totalKrw, Instant createdAt) {}
-
-  /**
-   * Virtual-account payments only: where Toss sends the refund. Validated by the payment module.
-   */
-  public record RefundAccountBody(String bankCode, String accountNumber, String holderName) {
-
-    /** Validated here, so a malformed account is a 422 before any state changes. */
-    public RefundAccount toAccount() {
-      return new RefundAccount(bankCode, accountNumber, holderName);
-    }
-  }
 
   public record OrderCancelRequest(String reasonCode, RefundAccountBody refundAccount) {}
 

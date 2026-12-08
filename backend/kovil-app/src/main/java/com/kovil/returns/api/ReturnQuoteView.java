@@ -16,7 +16,9 @@ public record ReturnQuoteView(
     long couponBenefitAdjustedKrw,
     PointsQuote points,
     long shippingKrw,
-    long refundKrw) {
+    long refundKrw,
+    /** True for a virtual-account payment: the request must carry a refundAccount. */
+    boolean refundAccountRequired) {
 
   public record LineQuote(UUID orderLineId, int qty, long unitPriceKrw, long grossKrw) {}
 

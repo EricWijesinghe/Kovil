@@ -23,7 +23,8 @@ class ReturnRepository {
       """
       r.id, r.order_id, r.seller_order_id, r.order_line_id, r.buyer_id, r.seller_id, r.kind,
       r.reason_code, r.qty, r.exchange_sku_id, r.status, r.pickup_carrier_code,
-      r.pickup_tracking_no, r.refund_amount_krw, r.replacement_line_id, r.requested_at
+      r.pickup_tracking_no, r.refund_amount_krw, r.replacement_line_id, r.requested_at,
+      r.refund_account_enc
       """;
 
   private final JdbcClient jdbc;
@@ -63,9 +64,10 @@ class ReturnRepository {
     jdbc.sql(
             """
             INSERT INTO return_request (id, order_id, seller_order_id, order_line_id, buyer_id,
-              seller_id, kind, reason_code, reason_note, qty, exchange_sku_id, status)
+              seller_id, kind, reason_code, reason_note, qty, exchange_sku_id, status,
+              refund_account_enc)
             VALUES (:id, :order, :so, :line, :buyer, :seller, :kind, :reason, :note, :qty,
-              :exchange, 'REQUESTED')
+              :exchange, 'REQUESTED', CAST(:acc AS BYTEA))
             """)
         .param("id", n.id())
         .param("order", n.line().orderId())
@@ -78,6 +80,7 @@ class ReturnRepository {
         .param("note", n.note() == null ? "" : n.note())
         .param("qty", n.qty())
         .param("exchange", n.exchangeVariantId())
+        .param("acc", n.refundAccountEnc())
         .update();
   }
 
@@ -257,7 +260,8 @@ class ReturnRepository {
         rs.getString("pickup_tracking_no"),
         rs.getObject("refund_amount_krw", Long.class),
         rs.getObject("replacement_line_id", UUID.class),
-        instant(rs, "requested_at"));
+        instant(rs, "requested_at"),
+        rs.getBytes("refund_account_enc"));
   }
 
   private static Instant instant(ResultSet rs, String column) throws SQLException {

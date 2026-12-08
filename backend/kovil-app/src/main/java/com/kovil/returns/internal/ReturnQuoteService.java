@@ -2,6 +2,7 @@ package com.kovil.returns.internal;
 
 import com.kovil.loyalty.api.LoyaltyApi;
 import com.kovil.loyalty.api.LoyaltyApi.PointsReversal;
+import com.kovil.payment.api.PaymentApi;
 import com.kovil.returns.api.ReturnQuoteView;
 import com.kovil.returns.api.ReturnQuoteView.CouponQuote;
 import com.kovil.returns.api.ReturnQuoteView.LineQuote;
@@ -38,10 +39,12 @@ public class ReturnQuoteService {
 
   private final ReturnQuoteRepository repo;
   private final LoyaltyApi loyalty;
+  private final PaymentApi payments;
 
-  ReturnQuoteService(ReturnQuoteRepository repo, LoyaltyApi loyalty) {
+  ReturnQuoteService(ReturnQuoteRepository repo, LoyaltyApi loyalty, PaymentApi payments) {
     this.repo = repo;
     this.loyalty = loyalty;
+    this.payments = payments;
   }
 
   public record RequestedLine(UUID lineId, int qty) {}
@@ -73,7 +76,8 @@ public class ReturnQuoteService {
         step.absorbedKrw(),
         new PointsQuote(points.earnClawbackKrw(), points.spendRestoreKrw()),
         0L,
-        step.refundKrw());
+        step.refundKrw(),
+        payments.refundAccountRequired(orderId));
   }
 
   /** Completion of one return. The row itself is excluded from the prior returned set. */

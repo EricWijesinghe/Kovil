@@ -1,0 +1,31 @@
+# CI image smoke: runs the real backend image against the local stack (compose.yaml). Fake values only.
+# Usage (from compose/): docker compose -f compose.yaml -f compose.smoke.yaml up -d --build --wait postgres valkey elasticmq wiremock app
+name: kovil-local
+
+services:
+  app:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    image: kovil-api:smoke
+    restart: "no"
+    # Per-run data and JWK keys, written by the CI job (smoke/GenKeys.java). Never committed.
+    env_file: ["./smoke/smoke.env"]
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      # CI-only: lets the failing check name the unhealthy indicator (never set outside this smoke).
+      MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS: always
+      DATABASE_URL: jdbc:postgresql://postgres:5432/kovil
+      DATABASE_USER: ${POSTGRES_USER:-kovil}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-kovil-local-only}
+      SQS_ENDPOINT: http://elasticmq:9324
+      # https is required by the app; no address lookups run in the smoke.
+      JUSO_BASE_URL: https://juso.invalid
+      JUSO_CONFM_KEY: smoke-key
+      TURNSTILE_SECRET_KEY: smoke-turnstile-secret
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      valkey: { condition: service_healthy }
+      elasticmq: { condition: service_started }
+      wiremock: { condition: service_started }

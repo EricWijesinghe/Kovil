@@ -1,6 +1,8 @@
 package com.kovil.returns.api;
 
 import com.kovil.integration.carrier.api.CarrierCode;
+import com.kovil.payment.api.RefundAccountBody;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -24,7 +26,9 @@ public final class ReturnDtos {
       @Size(max = 500) String reasonNote,
       @Min(1) @Max(99) int qty,
       UUID exchangeSkuId,
-      @Size(max = 5) List<@NotBlank String> photoKeys) {}
+      @Size(max = 5) List<@NotBlank String> photoKeys,
+      /** Required when the order was paid by virtual account (see ReturnQuoteView). */
+      @Valid RefundAccountBody refundAccount) {}
 
   public record ReturnView(
       UUID id,

@@ -24,4 +24,5 @@ record ReturnRow(
     String pickupTrackingNo,
     Long refundAmountKrw,
     UUID replacementLineId,
-    Instant requestedAt) {}
+    Instant requestedAt,
+    byte[] refundAccountEnc) {}

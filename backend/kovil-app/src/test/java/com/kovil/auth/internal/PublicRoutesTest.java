@@ -35,6 +35,14 @@ class PublicRoutesTest {
   }
 
   @Test
+  void onlyHealthOfTheActuatorIsAnonymous() {
+    assertThat(matches(SecurityConfig.PUBLIC_ROUTES, "/actuator/health")).isTrue();
+    assertThat(matches(SecurityConfig.PUBLIC_ROUTES, "/actuator/health/readiness")).isTrue();
+    assertThat(matches(SecurityConfig.PUBLIC_ROUTES, "/actuator/env")).isFalse();
+    assertThat(matches(SecurityConfig.PUBLIC_ROUTES, "/actuator/metrics")).isFalse();
+  }
+
+  @Test
   void privateAreasAreNeverAnonymous() {
     for (String path :
         new String[] {

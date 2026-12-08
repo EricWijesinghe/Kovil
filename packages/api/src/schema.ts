@@ -5375,6 +5375,8 @@ export interface components {
              * @description Cash refunded to the buyer for this return
              */
             refundKrw: number;
+            /** @description True for a virtual-account order; the return request must carry refundAccount */
+            refundAccountRequired?: boolean;
         };
         ReturnQuoteLine: {
             /** Format: uuid */
@@ -5400,6 +5402,13 @@ export interface components {
             /** Format: int64 */
             spendRestoreKrw: number;
         };
+        /** @description Buyer bank account a virtual-account refund is sent to. Sealed at rest, never logged. */
+        RefundAccountBody: {
+            /** @description Toss bank code (2 or 3 digits), not the KFTC code */
+            bankCode: string;
+            accountNumber: string;
+            holderName: string;
+        };
         ReturnRequestCreate: {
             /** Format: uuid */
             orderLineId: string;
@@ -5412,6 +5421,8 @@ export interface components {
              * @description Variant public id; EXCHANGE only, must be another size of the same product
              */
             exchangeSkuId?: string;
+            /** @description Required when the order is a virtual-account payment (ReturnQuoteView.refundAccountRequired) */
+            refundAccount?: components["schemas"]["RefundAccountBody"];
             /** @description S3 object keys returned by the upload flow (prefix returns/) */
             photoKeys?: string[];
         };
