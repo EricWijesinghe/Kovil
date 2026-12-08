@@ -43,5 +43,5 @@ export function SalesChart({ state }: { state: SalesChartState }) {
 
 const styles = StyleSheet.create({
   chart: { height: CHART_HEIGHT, flexDirection: "row", alignItems: "flex-end", gap: space.xs },
-  bar: { flex: 1, backgroundColor: color.action.bg, borderTopLeftRadius: 2, borderTopRightRadius: 2 },
+  bar: { flex: 1, backgroundColor: color.action.bg, borderTopStartRadius: 2, borderTopEndRadius: 2 },
 });
