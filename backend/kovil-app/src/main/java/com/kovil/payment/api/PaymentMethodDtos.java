@@ -8,7 +8,10 @@ public final class PaymentMethodDtos {
 
   private PaymentMethodDtos() {}
 
-  /** pgFeeBp is the PG pass-through fee in basis points from the method's fee policy; null when unset. */
+  /**
+   * pgFeeBp is the PG pass-through fee in basis points from the method's fee policy; null when
+   * unset.
+   */
   public record MethodOption(String method, Integer pgFeeBp) {}
 
   /**
