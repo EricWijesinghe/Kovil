@@ -22,12 +22,27 @@ class TrackingAnomalyTest {
       boolean collected,
       int uses) {
     return new TrackingFacts(
-        UUID.randomUUID(), "KV-1", 7L, status, paidAt, shippedAt, tracking, shipment, collected, uses);
+        UUID.randomUUID(),
+        "KV-1",
+        7L,
+        status,
+        paidAt,
+        shippedAt,
+        tracking,
+        shipment,
+        collected,
+        uses);
   }
 
   private static TrackingFacts shipped(Instant shippedAt, String shipment, boolean collected) {
     return facts(
-        OrderState.SHIPPED, NOW.minus(Duration.ofDays(5)), shippedAt, "CJ123456", shipment, collected, 1);
+        OrderState.SHIPPED,
+        NOW.minus(Duration.ofDays(5)),
+        shippedAt,
+        "CJ123456",
+        shipment,
+        collected,
+        1);
   }
 
   @Test
@@ -45,7 +60,8 @@ class TrackingAnomalyTest {
   @Test
   void missingEntryIgnoresOrderWithTrackingNumber() {
     TrackingFacts entered =
-        facts(OrderState.PREPARING, NOW.minus(Duration.ofDays(9)), null, "CJ123456", null, false, 1);
+        facts(
+            OrderState.PREPARING, NOW.minus(Duration.ofDays(9)), null, "CJ123456", null, false, 1);
 
     assertThat(TrackingAnomaly.classify(entered, NOW))
         .doesNotContain(TrackingAnomalyType.MISSING_ENTRY);
@@ -118,6 +134,7 @@ class TrackingAnomalyTest {
     List<TrackingAnomalyType> found = TrackingAnomaly.classify(both, NOW);
 
     assertThat(found)
-        .containsExactly(TrackingAnomalyType.NOT_COLLECTED_48H, TrackingAnomalyType.DUPLICATE_TRACKING);
+        .containsExactly(
+            TrackingAnomalyType.NOT_COLLECTED_48H, TrackingAnomalyType.DUPLICATE_TRACKING);
   }
 }

@@ -9,8 +9,12 @@ import java.util.List;
 /** Pure invoice-monitor rules (spec 2.13 / A-14). Each rule is a separate predicate. */
 final class TrackingAnomaly {
 
-  /** Dispatch deadline after payment. shortcut: calendar days, not the 2 business days of S-05; upgrade with a KR holiday calendar. */
+  /**
+   * Dispatch deadline after payment. shortcut: calendar days, not the 2 business days of S-05;
+   * upgrade with a KR holiday calendar.
+   */
   static final Duration DISPATCH_DEADLINE = Duration.ofDays(2);
+
   static final Duration COLLECTION_DEADLINE = Duration.ofHours(48);
 
   private static final String DELIVERED = "DELIVERED";
@@ -45,7 +49,8 @@ final class TrackingAnomaly {
 
   static boolean missingEntry(TrackingFacts f, Instant now) {
     boolean unpaidEntry =
-        f.trackingNo() == null && (f.status() == OrderState.PAID || f.status() == OrderState.PREPARING);
+        f.trackingNo() == null
+            && (f.status() == OrderState.PAID || f.status() == OrderState.PREPARING);
     return unpaidEntry && f.paidAt() != null && !now.isBefore(f.paidAt().plus(DISPATCH_DEADLINE));
   }
 

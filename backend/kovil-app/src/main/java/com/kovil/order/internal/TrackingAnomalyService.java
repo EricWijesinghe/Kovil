@@ -8,7 +8,9 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Staff invoice monitor: classifies every seller order and flattens one row per matched category. */
+/**
+ * Staff invoice monitor: classifies every seller order and flattens one row per matched category.
+ */
 @Service
 public class TrackingAnomalyService {
 
@@ -25,9 +27,11 @@ public class TrackingAnomalyService {
   public List<TrackingAnomalyItem> list(TrackingAnomalyType filter) {
     Instant now = clock.instant();
     return repo.facts().stream()
-        .flatMap(f -> TrackingAnomaly.classify(f, now).stream()
-            .filter(t -> filter == null || t == filter)
-            .map(t -> item(f, t)))
+        .flatMap(
+            f ->
+                TrackingAnomaly.classify(f, now).stream()
+                    .filter(t -> filter == null || t == filter)
+                    .map(t -> item(f, t)))
         .toList();
   }
 

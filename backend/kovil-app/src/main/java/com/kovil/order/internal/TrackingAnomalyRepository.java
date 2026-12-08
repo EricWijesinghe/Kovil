@@ -13,7 +13,8 @@ import org.springframework.stereotype.Repository;
 @Repository
 class TrackingAnomalyRepository {
 
-  // shortcut: delivered groups older than 90 days drop out of the monitor, upgrade with per-category indexed queries.
+  // shortcut: delivered groups older than 90 days drop out of the monitor, upgrade with
+  // per-category indexed queries.
   private static final String FACTS_SQL =
       "SELECT so.id, o.order_no, so.seller_id, so.status, o.paid_at, so.shipped_at, so.tracking_no,"
           + " sh.status AS shipment_status,"
