@@ -5,6 +5,7 @@ public final class ChatPermissions {
 
   public static final String READ = "chat:read";
   public static final String WRITE = "chat:write";
+  public static final String ESCALATION_READ = "chat:escalation:read";
 
   private ChatPermissions() {}
 }

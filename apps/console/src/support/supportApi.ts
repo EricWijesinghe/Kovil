@@ -25,6 +25,7 @@ export interface AdminSupportTicket {
   ticket: SupportTicket;
   requesterId: string;
   assigneeId: string | null;
+  overdue: boolean;
 }
 
 export interface SupportMessage {

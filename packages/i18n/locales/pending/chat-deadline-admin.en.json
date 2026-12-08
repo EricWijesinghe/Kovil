@@ -1,0 +1,11 @@
+{
+  "chatDeadline.navLabel": "Chat escalations",
+  "chatDeadline.title": "Chat escalations",
+  "chatDeadline.subtitle": "Chats where the seller did not reply within 24 business hours. Kovil support joins these.",
+  "chatDeadline.empty": "No escalated chats right now.",
+  "chatDeadline.badge": "Escalated",
+  "chatDeadline.threadRef": "Thread {id}",
+  "chatDeadline.parties": "Buyer {buyerId} · Seller {sellerId}",
+  "chatDeadline.waiting": "Waiting {hours} h",
+  "chatDeadline.delayedAt": "Breached {time}"
+}
