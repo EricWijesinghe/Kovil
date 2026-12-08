@@ -148,6 +148,11 @@
     "noOrders": "주문 내역이 없어요",
     "signInToCheckout": "로그인 후 결제할 수 있어요"
   },
+  "rm": {
+    "reasonLabel": "사유 (필수)",
+    "reasonRequired": "계속하려면 사유를 입력하세요.",
+    "cancel": "취소"
+  },
   "cn": {
     "signIn": "콘솔 로그인",
     "email": "직원 이메일",
