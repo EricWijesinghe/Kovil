@@ -20,6 +20,7 @@ const NAV = [
   { key: "payouts", to: "/payouts", label: "pay.title" },
   { key: "finance", to: "/finance", label: "fin.title" },
   { key: "funnel", to: "/funnel", label: "an.title" },
+  { key: "languages", to: "/languages", label: "lang.title" },
   { key: "coupons", to: "/promo/coupons", label: "promo.admin.title" },
   { key: "users", to: "/users", label: "o.users" },
   { key: "audit", to: "/audit", label: "o.audit" },

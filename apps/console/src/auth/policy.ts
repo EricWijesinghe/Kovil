@@ -51,6 +51,7 @@ export const SCREEN_MIN_ROLE = {
   payouts: "STAFF",
   finance: "ADMIN",
   funnel: "STAFF",
+  languages: "STAFF",
   coupons: "ADMIN",
   users: "ADMIN",
   audit: "ADMIN",
