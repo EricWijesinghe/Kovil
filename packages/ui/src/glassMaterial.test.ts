@@ -30,11 +30,11 @@ describe("blurIntensity", () => {
 
 describe("glassFill", () => {
   it("returns the neutral material fill without a tint", () => {
-    expect(glassFill("regular")).toBe("rgba(255,255,255,0.54)");
+    expect(glassFill("regular")).toBe("rgba(255,255,255,0.32)");
   });
 
   it("appends an alpha byte to a tint", () => {
-    expect(glassFill("thick", "#FFB547")).toBe("#FFB54759");
+    expect(glassFill("thick", "#FFB547")).toBe("#FFB5472E");
   });
 
   it("rejects malformed tints", () => {

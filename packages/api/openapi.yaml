@@ -1154,6 +1154,32 @@ paths:
                 $ref: '#/components/schemas/Problem'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/admin/users/{id}/role:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    put:
+      operationId: replaceRole
+      summary: Atomically set the user's role. Revokes the primary role (unless CUSTOMER or same as new) and grants the new one in one transaction. Same guard rules as grant and revoke
+      x-permission: role:grant (same rules as grant)
+      tags:
+      - admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoleGrant'
+      responses:
+        '204':
+          description: Replaced (one audit row, action role.replaced, when anything changed)
+        '403':
+          description: Rule violation (code AUTH_FORBIDDEN)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
   /v1/admin/audit-logs:
     get:
       operationId: listAuditLogs

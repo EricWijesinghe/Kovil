@@ -62,7 +62,7 @@ function UserRow({ u, me }: { u: AdminUser; me: Me }) {
       {grantable.length > 0 || canSuspend ? (
         <div className="flex flex-wrap gap-2">
           {grantable.map((r) => (
-            <Button key={r} variant="ghost" onClick={() => void run(() => api.setRole(u.id, u.role, r))}>
+            <Button key={r} variant="ghost" onClick={() => void run(() => api.setRole(u.id, r))}>
               {t("cn.roleAssign")}: {r}
             </Button>
           ))}
