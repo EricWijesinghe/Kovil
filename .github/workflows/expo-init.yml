@@ -1,0 +1,33 @@
+name: expo-init
+
+# One-off: create the EAS project for apps/customer and print its projectId (set repo variable EAS_PROJECT_ID from the log).
+# Run with workflow_dispatch after EXPO_TOKEN exists. Does not change app code.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  init:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version-file: .node-version, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: eas init (non-interactive)
+        working-directory: apps/customer
+        run: npx --yes eas-cli@latest init --non-interactive --force
+      - name: Print projectId
+        working-directory: apps/customer
+        run: |
+          id=$(npx --yes eas-cli@latest project:info --non-interactive 2>&1 | grep -oE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' | head -1)
+          echo "EAS_PROJECT_ID=$id"
+          echo "EAS_PROJECT_ID=$id" >> "$GITHUB_STEP_SUMMARY"
