@@ -10,6 +10,9 @@ final class LoyaltyPolicy {
   /** Checkout cap: points may cover at most 50% of an order total. */
   static final long MAX_SPEND_BP = 5_000L;
 
+  /** Upper bound for one staff grant or reclaim, in points. */
+  static final long MAX_ADJUST_POINTS = 1_000_000L;
+
   static final long CHECKIN_REWARD = 10L;
   static final int EXPIRY_MONTHS = 12;
   static final int TIER_WINDOW_MONTHS = 6;

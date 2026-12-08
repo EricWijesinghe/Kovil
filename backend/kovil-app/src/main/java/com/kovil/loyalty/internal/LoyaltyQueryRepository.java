@@ -1,5 +1,6 @@
 package com.kovil.loyalty.internal;
 
+import com.kovil.loyalty.api.LoyaltyDtos;
 import com.kovil.loyalty.api.LoyaltyDtos.HistoryItem;
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -148,6 +149,35 @@ class LoyaltyQueryRepository {
               (SELECT buyer_id FROM loyalty_order_fact WHERE paid_at >= :since)""")
         .param("since", Timestamp.from(since))
         .update();
+  }
+
+  boolean userExists(long userId) {
+    return jdbc.sql("SELECT EXISTS (SELECT 1 FROM users WHERE id = :uid)")
+        .param("uid", userId)
+        .query(Boolean.class)
+        .single();
+  }
+
+  /**
+   * Lifetime totals over the whole journal. shortcut: full scan, upgrade to a daily rollup when
+   * journal grows.
+   */
+  LoyaltyDtos.PointsSummary summary() {
+    return jdbc.sql(
+            """
+            SELECT COALESCE(SUM(points) FILTER (WHERE kind LIKE 'EARN%' OR kind = 'ADMIN_GRANT'), 0) AS issued,
+                   COALESCE(SUM(points) FILTER (WHERE kind = 'SPEND_CHECKOUT'), 0) AS used,
+                   COALESCE(SUM(points) FILTER (WHERE kind = 'EXPIRE'), 0) AS expired,
+                   COALESCE(SUM(points) FILTER (WHERE kind = 'REVERSE_EARN'), 0) AS reclaimed
+            FROM points_journal""")
+        .query(
+            (rs, n) ->
+                new LoyaltyDtos.PointsSummary(
+                    rs.getLong("issued"),
+                    rs.getLong("used"),
+                    rs.getLong("expired"),
+                    rs.getLong("reclaimed")))
+        .single();
   }
 
   void setTier(long userId, String tier) {

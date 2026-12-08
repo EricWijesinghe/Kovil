@@ -22,6 +22,7 @@ public class LoyaltyLedger {
   static final String EARN_REVIEW = "EARN_REVIEW";
   static final String EARN_OOTD = "EARN_OOTD";
   static final String EARN_COMMENT = "EARN_COMMENT";
+  static final String ADMIN_GRANT = "ADMIN_GRANT";
   static final String SPEND_CHECKOUT = "SPEND_CHECKOUT";
   static final String EXPIRE = "EXPIRE";
   static final String REVERSE_EARN = "REVERSE_EARN";

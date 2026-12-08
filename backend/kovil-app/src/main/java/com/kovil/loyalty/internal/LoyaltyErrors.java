@@ -38,4 +38,8 @@ final class LoyaltyErrors {
     return new ApiException(
         HttpStatus.CONFLICT, ALREADY_CHECKED_IN, "Already checked in today (KST)");
   }
+
+  static ApiException memberNotFound() {
+    return new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Member not found");
+  }
 }
