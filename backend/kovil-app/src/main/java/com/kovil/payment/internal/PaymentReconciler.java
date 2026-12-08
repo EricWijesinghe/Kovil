@@ -31,17 +31,14 @@ public class PaymentReconciler {
   }
 
   /**
-   * Deposit sweep for a waiting virtual account. Unlike reconcileOrder, a missing PG payment never
-   * fails the intent: the account stays open until the expiry job closes it.
+   * Deposit sweep for a waiting account. A missing PG payment never fails it; expiry does.
    */
   public void syncWaitingDeposit(UUID orderId) {
-    gateway
-        .fetchByOrderId(orderId)
-        .ifPresent(
-            pg ->
-                repository
-                    .findIntentByOrder(orderId)
-                    .ifPresent(i -> transitions.apply(i, pg)));
+    Optional<Intent> intent = repository.findIntentByOrder(orderId);
+    Optional<GatewayPayment> pg = gateway.fetchByOrderId(orderId);
+    if (intent.isPresent() && pg.isPresent()) {
+      transitions.apply(intent.get(), pg.get());
+    }
   }
 
   /** Fail redirect: if Toss has no approved payment for the order, the attempt failed. */

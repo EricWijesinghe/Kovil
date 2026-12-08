@@ -58,8 +58,7 @@ class VirtualAccountDepositJobTest {
     job.remindUnpaid();
 
     verify(events)
-        .publishEvent(
-            new VirtualAccountReminderDue(intent.orderId(), 42L, intent.amountKrw()));
+        .publishEvent(new VirtualAccountReminderDue(intent.orderId(), 42L, intent.amountKrw()));
     verify(repository).markVirtualAccountReminded(intent.id());
   }
 
@@ -73,8 +72,7 @@ class VirtualAccountDepositJobTest {
         .thenReturn(List.of(first, second));
     doThrow(new IllegalStateException("queue down"))
         .when(events)
-        .publishEvent(
-            new VirtualAccountReminderDue(first.orderId(), 1L, first.amountKrw()));
+        .publishEvent(new VirtualAccountReminderDue(first.orderId(), 1L, first.amountKrw()));
     VirtualAccountDepositJob job =
         new VirtualAccountDepositJob(repository, mock(PaymentReconciler.class), events, CLOCK);
 
