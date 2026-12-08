@@ -26,7 +26,8 @@ class SellerServiceRulesTest {
 
   @Test
   void rejectWithoutReasonIsInvalid() {
-    assertThat(SellerService.requireReason("  Missing registration  ")).isEqualTo("Missing registration");
+    assertThat(SellerService.requireReason("  Missing registration  "))
+        .isEqualTo("Missing registration");
     assertThatThrownBy(() -> SellerService.requireReason(null)).isInstanceOf(ApiException.class);
     assertThatThrownBy(() -> SellerService.requireReason("   ")).isInstanceOf(ApiException.class);
     assertThatThrownBy(() -> SellerService.requireReason("x".repeat(501)))
