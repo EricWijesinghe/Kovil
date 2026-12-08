@@ -34,7 +34,7 @@ export function SellerSidebar({ segments }: { readonly segments: readonly string
 }
 
 const styles = StyleSheet.create({
-  side: { width: 240, flexGrow: 0, borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: "rgba(255,255,255,0.12)" },
+  side: { width: 240, flexGrow: 0, borderEndWidth: StyleSheet.hairlineWidth, borderEndColor: "rgba(255,255,255,0.12)" },
   content: { paddingVertical: 24, paddingHorizontal: 16, gap: 20 },
   group: { gap: 4 },
   item: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: 10 },
