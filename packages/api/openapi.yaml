@@ -7571,6 +7571,11 @@ components:
           type:
           - string
           - 'null'
+        coverImageKey:
+          description: Storage key of the category photo circle image; null until ops uploads one
+          type:
+          - string
+          - 'null'
         children:
           type: array
           items:

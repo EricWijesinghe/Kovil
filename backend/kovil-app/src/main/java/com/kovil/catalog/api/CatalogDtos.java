@@ -11,7 +11,13 @@ public final class CatalogDtos {
 
   private CatalogDtos() {}
 
-  public record Category(UUID id, String slug, String name, String icon, List<Category> children) {}
+  public record Category(
+      UUID id,
+      String slug,
+      String name,
+      String icon,
+      String coverImageKey,
+      List<Category> children) {}
 
   public record CategoryList(List<Category> items) {}
 
