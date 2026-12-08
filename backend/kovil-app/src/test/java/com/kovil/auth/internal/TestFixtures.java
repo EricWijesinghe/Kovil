@@ -15,7 +15,7 @@ final class TestFixtures {
 
   static AuthProperties authProperties() {
     return new AuthProperties(
-        "{\"unused\":true}", null, null, null, null, Duration.ofMinutes(5), 5);
+        "{\"unused\":true}", "", null, null, null, null, Duration.ofMinutes(5), 5);
   }
 
   static BlindIndex blindIndex() {

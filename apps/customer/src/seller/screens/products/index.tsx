@@ -1,15 +1,14 @@
-import { Button, Empty, Failed, GlassCard, Price, Screen, Txt, ListSkeleton } from "@kovil/ui";
+import { Button, color, Empty, Failed, GlassCard, Price, Screen, Txt, ListSkeleton } from "@kovil/ui";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { listMyProducts } from "../../../api/catalog";
-import type { Product } from "../../../api/types";
+import { listMyProducts, type SellerProductListItem } from "../../../api/catalog";
 import { useT } from "../../../i18n";
 import { useSession } from "../../../session/SessionProvider";
 
 export default function SellerProductList() {
   const { t } = useT();
   const { token } = useSession();
-  const [items, setItems] = useState<Product[] | undefined>(undefined);
+  const [items, setItems] = useState<SellerProductListItem[] | undefined>(undefined);
   const [error, setError] = useState(false);
   const load = () => {
     setError(false);
@@ -27,6 +26,8 @@ export default function SellerProductList() {
           <Txt variant="bodyLg">{p.title}</Txt>
           <Price krw={p.priceKrw} />
           <Txt variant="caption" dim>{t("seller.variantCount", { count: p.variants.length })}</Txt>
+          <Txt variant="caption" tone={p.status === "REJECTED" ? color.danger : undefined}>{t(`seller.product.status.${p.status}`)}</Txt>
+          {p.status === "REJECTED" ? <Txt variant="caption" dim>{p.reviewNote ?? t("seller.product.noReason")}</Txt> : null}
         </GlassCard>
       ))}
     </Screen>

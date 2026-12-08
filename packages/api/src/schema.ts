@@ -2175,7 +2175,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Caller's coupon wallet */
+        /**
+         * Caller's coupon wallet
+         * @description At most 200 wallet coupons, ordered by ends_at ascending, so the list always shows the coupons that expire next. No paging parameters: a buyer holding more than 200 coupons sees only the first 200.
+         */
         get: operations["listMyCoupons"];
         put?: never;
         post?: never;
@@ -4200,6 +4203,93 @@ export interface paths {
         };
         /** Open receivable and payable commission per partner */
         get: operations["getTelecomCommissionSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller-applications/me/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Attach an uploaded registration document to my open seller application */
+        post: operations["attachMySellerDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/ads/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My seller ad campaigns, newest first (max 100) */
+        get: operations["listMySellerCampaigns"];
+        put?: never;
+        /** Create a CPC campaign in the seller promotion slot */
+        post: operations["createMySellerCampaign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/ads/campaigns/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change name, bid, budget cap, or pause/resume my campaign */
+        patch: operations["updateMySellerCampaign"];
+        trace?: never;
+    };
+    "/v1/seller/ads/campaigns/{id}/creatives": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Creatives of my campaign with review status */
+        get: operations["listMySellerCreatives"];
+        put?: never;
+        /** Submit a BLOCK creative; it enters the staff review queue (REVIEW) */
+        post: operations["submitMySellerCreative"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/ads/campaigns/{id}/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Per-variant impressions, clicks, conversions and spend for my campaign */
+        get: operations["getMySellerCampaignStats"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6297,6 +6387,99 @@ export interface components {
             partnerCode: string;
             receivableOpenKrw: number;
             payableOpenKrw: number;
+        };
+        SellerDocumentAttach: {
+            /** @enum {string} */
+            docType: "BUSINESS_REG" | "SALES_REG";
+            /** Format: uuid */
+            mediaId: string;
+        };
+        /** @description Seller-scoped campaign view. spentKrw is the running total charged. */
+        AdCampaign: {
+            /** Format: uuid */
+            id?: string;
+            name?: string;
+            /** @enum {string} */
+            ownerType?: "SELLER";
+            ownerId?: string;
+            /** @enum {string} */
+            pricingModel?: "CPC";
+            /** Format: int64 */
+            bidKrw?: number;
+            /** Format: int64 */
+            budgetKrw?: number;
+            /** Format: int64 */
+            spentKrw?: number;
+            /** @enum {string} */
+            pacing?: "EVEN" | "ASAP";
+            /** Format: date-time */
+            startAt?: string;
+            /** Format: date-time */
+            endAt?: string;
+            /** @enum {string} */
+            status?: "DRAFT" | "ACTIVE" | "PAUSED" | "ENDED";
+        };
+        SellerCampaignCreate: {
+            name: string;
+            /**
+             * Format: int64
+             * @description max price per click
+             */
+            bidKrw: number;
+            /** Format: int64 */
+            budgetKrw: number;
+            /** Format: date-time */
+            startAt: string;
+            /** Format: date-time */
+            endAt: string;
+        };
+        /** @description Null or absent fields keep their stored value. Pricing model and owner are not editable. */
+        SellerCampaignPatch: {
+            name?: string;
+            /** Format: int64 */
+            bidKrw?: number;
+            /** Format: int64 */
+            budgetKrw?: number;
+            /** @enum {string} */
+            status?: "ACTIVE" | "PAUSED";
+        };
+        /** @description Same fields as staff BLOCK creatives. kind must be BLOCK. */
+        SellerCreativeSubmit: {
+            /** @enum {string} */
+            kind: "BLOCK";
+            variant?: string;
+            locale?: string;
+            headline: string;
+            cta: string;
+            imageUrl: string;
+            ctaUrl: string;
+        };
+        AdCreative: {
+            /** Format: uuid */
+            id?: string;
+            kind?: string;
+            variant?: string;
+            locale?: string | null;
+            /** @enum {string} */
+            review?: "REVIEW" | "APPROVED" | "REJECTED";
+            /** Format: int64 */
+            impressions?: number;
+            /** Format: int64 */
+            clicks?: number;
+            payload?: Record<string, never>;
+        };
+        AdVariantStats: {
+            variant?: string;
+            /** Format: int64 */
+            impressions?: number;
+            /** Format: int64 */
+            clicks?: number;
+            /** Format: int64 */
+            conversions?: number;
+            /** Format: int64 */
+            spendKrw?: number;
+            ctr?: number | null;
+            cvr?: number | null;
         };
     };
     responses: {
@@ -10424,7 +10607,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Wallet coupons */
+            /** @description Wallet coupons (at most 200) */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -10433,8 +10616,6 @@ export interface operations {
                     "application/json": components["schemas"]["WalletCoupon"][];
                 };
             };
-            401: components["responses"]["Problem"];
-            403: components["responses"]["Problem"];
         };
     };
     claimCoupon: {
@@ -14074,6 +14255,194 @@ export interface operations {
                     "application/json": components["schemas"]["TelecomCommissionSummary"][];
                 };
             };
+        };
+    };
+    attachMySellerDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SellerDocumentAttach"];
+            };
+        };
+        responses: {
+            /** @description Recorded. Replaces any earlier document of the same type. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            /** @description NO_OPEN_APPLICATION when no REQUESTED or VERIFYING application exists */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listMySellerCampaigns: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Campaigns owned by the caller */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdCampaign"][];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createMySellerCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SellerCampaignCreate"];
+            };
+        };
+        responses: {
+            /** @description Created. Campaign starts in DRAFT with one SELLER_PROMOTION flight. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdResponse"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    updateMySellerCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SellerCampaignPatch"];
+            };
+        };
+        responses: {
+            /** @description Updated campaign */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdCampaign"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listMySellerCreatives: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Creatives */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdCreative"][];
+                };
+            };
+            404: components["responses"]["Problem"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    submitMySellerCreative: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SellerCreativeSubmit"];
+            };
+        };
+        responses: {
+            /** @description Created in REVIEW */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdResponse"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getMySellerCampaignStats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Variant funnel */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdVariantStats"][];
+                };
+            };
+            404: components["responses"]["Problem"];
+            default: components["responses"]["Problem"];
         };
     };
 }

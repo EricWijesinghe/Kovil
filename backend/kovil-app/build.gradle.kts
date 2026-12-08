@@ -22,6 +22,7 @@ dependencies {
     implementation(libs.aws.sdk.sesv2)
     implementation(libs.aws.sdk.sqs)
     implementation(libs.aws.sdk.s3)
+    implementation(libs.aws.sdk.secretsmanager)
     // Pure-Java WebP ImageIO writer for media variants (ADR-009 re-encode). AVIF has no pure-Java encoder.
     implementation(libs.webp.imageio)
     implementation(libs.aws.sdk.bedrockruntime)

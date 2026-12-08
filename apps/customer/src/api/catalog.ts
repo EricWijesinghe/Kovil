@@ -34,8 +34,13 @@ export async function createProduct(draft: NewProductDraft, token: string | unde
   return apiRequest<Product>("/v1/seller/products", { method: "POST", body: draft, token });
 }
 
-/** Seller's own products (all statuses). Mock returns the sample catalog. */
-export async function listMyProducts(token: string | undefined): Promise<Product[]> {
-  if (USE_MOCK) return MOCK_PRODUCTS;
-  return (await apiRequest<Page<Product>>("/v1/seller/products", { token })).items;
+export type SellerProductStatus = "DRAFT" | "PENDING_REVIEW" | "REJECTED" | "LIVE" | "PAUSED" | "DELISTED" | "TAKEN_DOWN";
+
+/** Seller list row: the catalog product plus the review state the seller must see. */
+export type SellerProductListItem = Product & { status: SellerProductStatus; reviewNote: string | null };
+
+/** Seller's own products (all statuses). Mock returns the sample catalog as LIVE. */
+export async function listMyProducts(token: string | undefined): Promise<SellerProductListItem[]> {
+  if (USE_MOCK) return MOCK_PRODUCTS.map((p) => ({ ...p, status: "LIVE" as const, reviewNote: null }));
+  return (await apiRequest<Page<SellerProductListItem>>("/v1/seller/products", { token })).items;
 }

@@ -9,19 +9,24 @@ import { useSession } from "../../session/SessionProvider";
 import { getMySellerApplication } from "../../api/sellerMoney";
 import { useAsyncData } from "../money/useAsyncData";
 import { applyForSeller } from "./sellerApi";
+import { uploadSellerDocument, type PickedDocument, type SellerDocType } from "./sellerDocuments";
 import {
   emptyOnboarding, nextOnboardingStep, ONBOARDING_STEPS, prevOnboardingStep, toApplicationBody,
   validateOnboarding, type BusinessType, type OnboardingDraft, type OnboardingStep,
 } from "./onboarding";
 
 const DOCUMENTS = ["BUSINESS_REG", "SALES_REG", "EKYC_L2"] as const;
+const UPLOADABLE: readonly string[] = ["BUSINESS_REG", "SALES_REG"];
+
+/** Device file picker, supplied by the host screen. Resolves null when the user cancels. */
+export type PickDocument = (docType: SellerDocType) => Promise<PickedDocument | null>;
 const TYPES: BusinessType[] = ["INDIVIDUAL", "CORP"];
 
 /**
  * Seller onboarding: business info, bank account, documents, review.
  * Applying is the only write in the business step; a 409 APPLICATION_OPEN means one already exists, so we move on.
  */
-export function OnboardingWizard({ onReview }: { onReview: () => void }) {
+export function OnboardingWizard({ onReview, pickDocument }: { onReview: () => void; pickDocument?: PickDocument }) {
   const { t } = useT();
   const { token } = useSession();
   const [draft, setDraft] = useState<OnboardingDraft>(emptyOnboarding);
@@ -56,7 +61,7 @@ export function OnboardingWizard({ onReview }: { onReview: () => void }) {
       <Txt variant="caption" dim>{t("seller.onboarding.stepOf", { step: ONBOARDING_STEPS.indexOf(step) + 1, total: ONBOARDING_STEPS.length })}</Txt>
       {step === "business" ? <BusinessStep draft={draft} set={set} /> : null}
       {step === "bank" ? <PayoutAccountForm current={undefined} onSaved={advance} /> : null}
-      {step === "documents" ? <DocumentsStep /> : null}
+      {step === "documents" ? <DocumentsStep pickDocument={pickDocument} /> : null}
       {step === "review" ? <ReviewStep onReview={onReview} /> : null}
       {errors.map((e) => <Txt key={e} variant="caption" tone={color.danger}>{t(`seller.onboarding.error.${e}`)}</Txt>)}
       {failed ? <Txt variant="caption" tone={color.danger}>{t("seller.onboarding.error.applyFailed")}</Txt> : null}
@@ -93,17 +98,50 @@ function BusinessStep({ draft, set }: { draft: OnboardingDraft; set: <K extends 
   );
 }
 
-/** Upload is not in the contract yet, so each document shows its requirement with the upload disabled. */
-function DocumentsStep() {
+/**
+ * Business and sales registration are uploaded through the media module. EKYC_L2 stays pending
+ * until its vendor is chosen. Without a picker the upload buttons are not shown.
+ */
+function DocumentsStep({ pickDocument }: { pickDocument?: PickDocument }) {
   const { t } = useT();
+  const { token } = useSession();
+  const [done, setDone] = useState<Partial<Record<SellerDocType, boolean>>>({});
+  const [busyDoc, setBusyDoc] = useState<SellerDocType | null>(null);
+  const [failedDoc, setFailedDoc] = useState<SellerDocType | null>(null);
+
+  const upload = async (docType: SellerDocType) => {
+    if (!pickDocument) return;
+    const file = await pickDocument(docType);
+    if (!file) return;
+    setBusyDoc(docType);
+    setFailedDoc(null);
+    try {
+      await uploadSellerDocument(token, docType, file);
+      setDone((prev) => ({ ...prev, [docType]: true }));
+    } catch {
+      setFailedDoc(docType);
+    } finally {
+      setBusyDoc(null);
+    }
+  };
+
   return (
     <GlassCard strong>
-      {DOCUMENTS.map((d) => (
-        <View key={d} style={styles.docLine}>
-          <Txt style={{ flex: 1 }}>{t(`seller.onboarding.doc.${d}`)}</Txt>
-          <Txt variant="caption" dim>{t("seller.onboarding.doc.uploadPending")}</Txt>
-        </View>
-      ))}
+      {DOCUMENTS.map((d) => {
+        const canUpload = pickDocument !== undefined && UPLOADABLE.includes(d);
+        const docType = d as SellerDocType;
+        return (
+          <View key={d} style={styles.docLine}>
+            <Txt style={{ flex: 1 }}>{t(`seller.onboarding.doc.${d}`)}</Txt>
+            {done[docType] ? <Txt variant="caption" dim>{t("seller.onboarding.doc.uploaded")}</Txt> : null}
+            {failedDoc === docType ? <Txt variant="caption" tone={color.danger}>{t("seller.onboarding.doc.uploadFailed")}</Txt> : null}
+            {canUpload && !done[docType] ? (
+              <Button label={t("seller.onboarding.doc.upload")} kind="glass" busy={busyDoc === docType} onPress={() => upload(docType)} />
+            ) : null}
+            {!canUpload && !done[docType] ? <Txt variant="caption" dim>{t("seller.onboarding.doc.uploadPending")}</Txt> : null}
+          </View>
+        );
+      })}
     </GlassCard>
   );
 }

@@ -8,6 +8,7 @@ import com.kovil.rbac.RolePermissionService;
 import com.kovil.shared.security.Role;
 import com.nimbusds.jose.jwk.Curve;
 import com.nimbusds.jose.jwk.ECKey;
+import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.gen.ECKeyGenerator;
 import java.time.Duration;
 import java.time.Instant;
@@ -83,9 +84,10 @@ class TokenServiceTest {
   @Test
   void publicOnlyJwkIsRejectedAtStartup() throws Exception {
     ECKey pub = new ECKeyGenerator(Curve.P_256).keyID("k").generate().toPublicJWK();
-    AuthProperties props = new AuthProperties(pub.toJSONString(), null, null, null, null, null, 0);
+    AuthProperties props =
+        new AuthProperties(pub.toJSONString(), "", null, null, null, null, null, 0);
 
-    assertThatThrownBy(() -> new JwtConfig().signingKey(props))
+    assertThatThrownBy(() -> new JwtConfig().signingKeys(props))
         .isInstanceOf(IllegalStateException.class);
   }
 
@@ -98,11 +100,12 @@ class TokenServiceTest {
     Fixture() throws Exception {
       ECKey key = new ECKeyGenerator(Curve.P_256).keyID("test-" + UUID.randomUUID()).generate();
       AuthProperties props =
-          new AuthProperties(key.toJSONString(), null, null, null, null, null, 0);
+          new AuthProperties(key.toJSONString(), "", null, null, null, null, null, 0);
       JwtConfig config = new JwtConfig();
-      ECKey signing = config.signingKey(props);
+      JWKSet keys = config.signingKeys(props);
+      ECKey signing = config.signingKey(keys);
       JwtEncoder encoder = config.jwtEncoder(config.jwkSource(signing));
-      decoder = config.jwtDecoder(signing);
+      decoder = config.jwtDecoder(keys);
       tokens = new TokenService(encoder, signing, new MutableClock(Instant.now()), props);
     }
   }

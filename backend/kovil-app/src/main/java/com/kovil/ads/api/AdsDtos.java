@@ -77,6 +77,15 @@ public final class AdsDtos {
 
   public record StatusRequest(String status) {}
 
+  /**
+   * Seller create: CPC only, served in the seller promotion slot. Owner is taken from the session.
+   */
+  public record SellerCampaignRequest(
+      String name, long bidKrw, long budgetKrw, Instant startAt, Instant endAt) {}
+
+  /** Seller partial update. status is ACTIVE or PAUSED. Null fields keep their stored value. */
+  public record SellerCampaignPatch(String name, Long bidKrw, Long budgetKrw, String status) {}
+
   public record FlightRequest(String placement, List<String> locales, Integer weight) {}
 
   /** kind BLOCK uses headline/cta/imageUrl/ctaUrl; kind HTML uses html. */

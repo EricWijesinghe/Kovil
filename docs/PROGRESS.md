@@ -491,3 +491,18 @@ Scope: review and fixes only. Nothing committed or pushed. P1-owned paths not to
 - Audit H4 (return refunds do not reverse seller payable), M2 (client IP behind ALB and Cloudflare), M3 (idempotency claim stuck IN_PROGRESS), N1 (approval after expiry or cancel). Each needs a design decision.
 - Frontend deletion flow (`DeleteAccountSection.tsx`) not run: no `node_modules`.
 - No oasdiff exception for the new 412 response.
+
+## Wave 16 (close remaining code-gap issues)
+
+**Verified (local)**
+- Backend: `./gradlew --offline spotlessApply compileJava compileTestJava test jacocoTestCoverageVerification`. Unit tests green; 52 failures are Docker-backed ITs (no Docker locally). ArchitectureTest passes; new `roleRowsAreWrittenOnlyOnTheRoleGrantPath` exempts `*Test` classes. JaCoCo verification passes.
+- OpenAPI: `docs/openapi-pending/*` folded into `packages/api/openapi.yaml` (settlement `/v1/me/coupons` replaces the old block; seller-tools paths and schemas added). OAS 3.1 `nullable` converted to type unions. Redocly lint: 0 errors. `src/schema.ts` regenerated with openapi-typescript 7.13.0.
+- i18n: seller-tools pending deep-merged into en/ko; 10 new keys plus 9 pre-existing `w.product.gallery` / `returns.quote*` keys translated into all 19 other locales. `check-i18n` ok, coverage 100%. Non-en/ko drafts need native review.
+- Config: `kovil.events.sqs.queues.seller` added (`SELLER_EVENTS_QUEUE_URL`), required in stg/uat/prod when SQS is on.
+
+**Open / owner-gated**
+- #144 DB restore drill and #145 2x/10x load runs: need a deployed env and AWS.
+- #67/#73/#170 bundle split: needs ADR-012 owner decision.
+- #118 ads-sandbox infra (separate eTLD+1, DNS, Cloudflare route): owner/infra.
+- Seller SQS queue env var must be provisioned before stg/prod deploy.
+- #98 document upload inert until `expo-document-picker` is added.

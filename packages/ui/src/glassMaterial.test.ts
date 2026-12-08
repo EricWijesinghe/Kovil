@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GLASS_LAYER, splitGlassStyle, SOLID_GLASS, blurIntensity, glassFill, liquidStyleFor, materialFor, solidFill } from "./glassMaterial";
+import { GLASS_LAYER, splitGlassStyle, SOLID_GLASS, blurIntensity, glassFill, glassTier, liquidStyleFor, materialFor, solidFill } from "./glassMaterial";
 
 describe("materialFor", () => {
   it("maps legacy strong flag to thick and default to regular", () => {
@@ -68,5 +68,17 @@ describe("splitGlassStyle", () => {
     const { surface, content } = splitGlassStyle({ width: 56, padding: 8, flexDirection: "row", backgroundColor: "#fff" });
     expect(content).toEqual({ padding: 8, flexDirection: "row" });
     expect(surface).toEqual({ width: 56, backgroundColor: "#fff" });
+  });
+});
+
+describe("glassTier", () => {
+  it("falls back to solid under Reduce Transparency, whatever the platform offers", () => {
+    expect(glassTier(true, true)).toBe("solid");
+    expect(glassTier(true, false)).toBe("solid");
+  });
+
+  it("picks liquid glass when available, else expo-blur", () => {
+    expect(glassTier(false, true)).toBe("liquid");
+    expect(glassTier(false, false)).toBe("blur");
   });
 });

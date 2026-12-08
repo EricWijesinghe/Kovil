@@ -2,8 +2,12 @@ package com.kovil.ads;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
 
 import com.kovil.ads.AdEventService.Outcome;
+import com.kovil.ads.api.AdsDtos.CampaignView;
+import com.kovil.ads.api.AdsDtos.SellerCampaignPatch;
+import com.kovil.ads.api.AdsDtos.SellerCampaignRequest;
 import com.kovil.ads.api.AdsDtos.ServeResponse;
 import com.kovil.shared.error.ProblemException;
 import com.kovil.testing.PostgresIntegrationTest;
@@ -62,6 +66,36 @@ class AdsFlowIT extends PostgresIntegrationTest {
             .orElseThrow();
     assertThatThrownBy(() -> events.record(second.serveId(), "IMPRESSION"))
         .isInstanceOf(ProblemException.class);
+  }
+
+  /** Seller A cannot read or edit seller B's campaign; each seller sees only their own list. */
+  @Test
+  void sellerCampaignsAreScopedToTheirOwner() {
+    AdsRepository repository = new AdsRepository(jdbc);
+    AdminAdService admin =
+        new AdminAdService(
+            repository, mock(HtmlCreativeValidator.class), mock(BlockCreativeValidator.class));
+    SellerAdService sellers =
+        new SellerAdService(
+            repository, admin, new AdminAdQueryService(repository, new AdsAdminQueries(jdbc)));
+    Instant now = Instant.now();
+    UUID campaign =
+        sellers.create(
+            7L,
+            new SellerCampaignRequest(
+                "Mine", 500L, 10_000L, now.minusSeconds(3600), now.plusSeconds(3600)));
+
+    assertThat(sellers.list(7L)).extracting(CampaignView::id).containsExactly(campaign);
+    assertThat(sellers.list(8L)).isEmpty();
+    assertThatThrownBy(
+            () -> sellers.update(8L, campaign, new SellerCampaignPatch(null, 900L, null, "PAUSED")))
+        .isInstanceOf(ProblemException.class);
+    assertThatThrownBy(() -> sellers.stats(8L, campaign)).isInstanceOf(ProblemException.class);
+    assertThat(
+            sellers
+                .update(7L, campaign, new SellerCampaignPatch(null, 900L, null, "PAUSED"))
+                .status())
+        .isEqualTo("PAUSED");
   }
 
   private static UUID seedCampaign(long budget) {

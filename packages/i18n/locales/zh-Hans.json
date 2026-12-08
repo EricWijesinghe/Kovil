@@ -249,7 +249,8 @@
       "outOfStock": "已售罄",
       "sizeChart": "尺码表",
       "fit": "版型",
-      "getApp": "在KOVIL应用内购买"
+      "getApp": "在KOVIL应用内购买",
+      "gallery": "商品图片"
     },
     "category": {
       "empty": "暂无商品。",
@@ -514,7 +515,10 @@
         "BUSINESS_REG": "营业执照",
         "SALES_REG": "通信销售备案证明",
         "EKYC_L2": "身份认证（L2，选填）",
-        "uploadPending": "上传功能稍后开放"
+        "uploadPending": "上传功能稍后开放",
+        "upload": "上传",
+        "uploaded": "已上传",
+        "uploadFailed": "上传失败，请重试。"
       },
       "reviewBody": "申请需经审核后才能开始销售。",
       "openStatus": "开店进度",
@@ -560,7 +564,16 @@
       "rejected": "审核未通过",
       "noReason": "未提供原因。",
       "resubmit": "重新提交审核",
-      "notRejected": "此处仅可重新提交未通过审核的商品。"
+      "notRejected": "此处仅可重新提交未通过审核的商品。",
+      "status": {
+        "DRAFT": "草稿",
+        "PENDING_REVIEW": "审核中",
+        "REJECTED": "已拒绝",
+        "LIVE": "上架中",
+        "PAUSED": "已暂停",
+        "DELISTED": "已下架",
+        "TAKEN_DOWN": "已被下架"
+      }
     },
     "wizard": {
       "stepOf": "第 {step} 步，共 {total} 步",
@@ -1008,7 +1021,15 @@
       "RETURN_NOT_ELIGIBLE": "此商品不支持退货。",
       "RETURN_ALREADY_OPEN": "此商品已有进行中的申请。",
       "generic": "申请发送失败，请重试。"
-    }
+    },
+    "quoteTitle": "退款明细",
+    "quoteGross": "退回商品",
+    "quoteRecovery": "优惠券折扣不再适用",
+    "quoteWithdrawn": "该优惠券不再适用于本订单的其余部分。",
+    "quotePointsClawback": "这些商品获得的积分已被收回",
+    "quotePointsRestore": "这些商品使用的积分已恢复",
+    "quoteAdjusted": "优惠券权益已调整",
+    "quoteRefund": "退还给您"
   },
   "reviews": {
     "title": "评价",

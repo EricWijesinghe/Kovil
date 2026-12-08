@@ -17,3 +17,4 @@ kovil:
       endpoint: ${SQS_ENDPOINT:http://localhost:9324}
       queues:
         notify: ${NOTIFY_EVENTS_QUEUE_URL:http://localhost:9324/000000000000/kovil-dev-notify-events}
+        seller: ${SELLER_EVENTS_QUEUE_URL:http://localhost:9324/000000000000/kovil-dev-seller-events}

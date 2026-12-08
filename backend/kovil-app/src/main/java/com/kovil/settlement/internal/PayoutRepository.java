@@ -117,14 +117,39 @@ class PayoutRepository {
         .list();
   }
 
+  /**
+   * SENT rows due for a provider status poll, leased to this poller (see {@link #claimForPoll}).
+   */
+  List<PayoutRow> claimSentForPoll(Instant now, Instant leaseUntil, int limit) {
+    return claimForPoll("p.status = 'SENT'", now, leaseUntil, limit);
+  }
+
   /** APPROVED rows whose provider outcome is unknown. Only the status poll may resolve them. */
-  List<PayoutRow> listUnknown(int limit) {
-    return jdbc.sql(
-            SELECT
-                + " WHERE p.status = 'APPROVED' AND p.dispatch_unknown ORDER BY p.decided_at LIMIT :lim")
-        .param("lim", limit)
-        .query(PayoutRepository::map)
-        .list();
+  List<PayoutRow> claimUnknownForPoll(Instant now, Instant leaseUntil, int limit) {
+    return claimForPoll("p.status = 'APPROVED' AND p.dispatch_unknown", now, leaseUntil, limit);
+  }
+
+  /**
+   * Stamps a lease on up to {@code limit} due rows and returns them. SKIP LOCKED plus the lease
+   * keeps two pollers from taking the same row, even though the row lock ends when the statement
+   * commits.
+   */
+  private List<PayoutRow> claimForPoll(String filter, Instant now, Instant leaseUntil, int limit) {
+    List<UUID> ids =
+        jdbc.sql(
+                """
+                UPDATE payout SET poll_lease_until = :lease
+                 WHERE id IN (SELECT p.id FROM payout p
+                               WHERE %s AND (p.poll_lease_until IS NULL OR p.poll_lease_until < :now)
+                               ORDER BY p.proposed_at LIMIT :lim FOR UPDATE SKIP LOCKED)
+                RETURNING id"""
+                    .formatted(filter))
+            .param("lease", Timestamp.from(leaseUntil))
+            .param("now", Timestamp.from(now))
+            .param("lim", limit)
+            .query(UUID.class)
+            .list();
+    return ids.stream().map(this::find).flatMap(Optional::stream).toList();
   }
 
   void markUnknown(UUID id, String error) {

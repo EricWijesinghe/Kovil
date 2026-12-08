@@ -249,7 +249,8 @@
       "outOfStock": "Hết hàng",
       "sizeChart": "Bảng size",
       "fit": "Form dáng",
-      "getApp": "Mua trong ứng dụng KOVIL"
+      "getApp": "Mua trong ứng dụng KOVIL",
+      "gallery": "Ảnh sản phẩm"
     },
     "category": {
       "empty": "Chưa có sản phẩm nào.",
@@ -514,7 +515,10 @@
         "BUSINESS_REG": "Giấy chứng nhận đăng ký kinh doanh",
         "SALES_REG": "Giấy chứng nhận đăng ký bán hàng từ xa",
         "EKYC_L2": "Xác minh danh tính (L2, không bắt buộc)",
-        "uploadPending": "Tính năng tải lên sẽ mở sau"
+        "uploadPending": "Tính năng tải lên sẽ mở sau",
+        "upload": "Tải lên",
+        "uploaded": "Đã tải lên",
+        "uploadFailed": "Tải lên thất bại. Thử lại."
       },
       "reviewBody": "Chúng tôi xem xét đơn đăng ký trước khi bạn có thể bán hàng.",
       "openStatus": "Trạng thái mở cửa hàng",
@@ -560,7 +564,16 @@
       "rejected": "Bị từ chối khi xét duyệt",
       "noReason": "Không có lý do được cung cấp.",
       "resubmit": "Gửi lại để xét duyệt",
-      "notRejected": "Chỉ có thể gửi lại các sản phẩm bị từ chối tại đây."
+      "notRejected": "Chỉ có thể gửi lại các sản phẩm bị từ chối tại đây.",
+      "status": {
+        "DRAFT": "Bản nháp",
+        "PENDING_REVIEW": "Đang xem xét",
+        "REJECTED": "Bị từ chối",
+        "LIVE": "Đang bán",
+        "PAUSED": "Tạm dừng",
+        "DELISTED": "Đã gỡ khỏi danh sách",
+        "TAKEN_DOWN": "Đã gỡ bỏ"
+      }
     },
     "wizard": {
       "stepOf": "Bước {step} trên {total}",
@@ -1008,7 +1021,15 @@
       "RETURN_NOT_ELIGIBLE": "Sản phẩm này không thể trả lại.",
       "RETURN_ALREADY_OPEN": "Sản phẩm này đã có một yêu cầu đang mở.",
       "generic": "Không thể gửi yêu cầu. Vui lòng thử lại."
-    }
+    },
+    "quoteTitle": "Chi tiết hoàn tiền",
+    "quoteGross": "Sản phẩm trả lại",
+    "quoteRecovery": "Giảm giá phiếu không còn áp dụng",
+    "quoteWithdrawn": "Phiếu giảm giá không còn áp dụng cho phần còn lại của đơn hàng này.",
+    "quotePointsClawback": "Điểm tích lũy từ các sản phẩm này đã bị thu hồi",
+    "quotePointsRestore": "Điểm đã dùng cho các sản phẩm này đã được hoàn lại",
+    "quoteAdjusted": "Đã điều chỉnh ưu đãi phiếu giảm giá",
+    "quoteRefund": "Hoàn tiền cho bạn"
   },
   "reviews": {
     "title": "Đánh giá",

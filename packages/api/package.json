@@ -4,6 +4,9 @@
   "private": true,
   "description": "Generated TypeScript types from openapi.yaml (contract-first, ADR-004).",
   "type": "module",
+  "exports": {
+    "./schema": "./src/schema.ts"
+  },
   "scripts": {
     "lint": "eslint .",
     "gen": "openapi-typescript openapi.yaml -o src/schema.ts",

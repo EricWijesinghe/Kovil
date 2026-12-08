@@ -40,6 +40,7 @@ aws-sdk-bom = { module = "software.amazon.awssdk:bom", version.ref = "awsSdk" }
 aws-sdk-sesv2 = { module = "software.amazon.awssdk:sesv2" }
 aws-sdk-sqs = { module = "software.amazon.awssdk:sqs" }
 aws-sdk-s3 = { module = "software.amazon.awssdk:s3" }
+aws-sdk-secretsmanager = { module = "software.amazon.awssdk:secretsmanager" }
 webp-imageio = { module = "org.sejda.imageio:webp-imageio", version.ref = "webpImageio" }
 aws-sdk-bedrockruntime = { module = "software.amazon.awssdk:bedrockruntime", version.ref = "awsSdk" }
 openfeature-sdk = { module = "dev.openfeature:sdk", version.ref = "openfeature" }

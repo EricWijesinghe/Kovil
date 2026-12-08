@@ -12,9 +12,10 @@ export interface KpiTotals {
   sentPayoutKrw: number;
   unansweredQuestions: number;
   unansweredHasMore: boolean;
+  adSpendKrw: number;
 }
 
-/** Headline totals for the selected range. Ad spend is not served yet (E13), so it shows a stub. */
+/** Headline totals for the selected range. Ad spend is the lifetime total across the seller's campaigns. */
 export function KpiGrid({ totals, spark }: { totals: KpiTotals; spark: { orders: number[]; gmv: number[] } }) {
   const { t } = useT();
   const conversion = totals.conversionRate === null ? "-" : `${(totals.conversionRate * 100).toFixed(1)}%`;
@@ -44,7 +45,9 @@ export function KpiGrid({ totals, spark }: { totals: KpiTotals; spark: { orders:
       </GlassCard>
       <GlassCard style={styles.cell}>
         <Txt variant="caption" dim>{t("sellerDash.kpi.adSpend")}</Txt>
-        <Txt variant="body" faint>{t("sellerDash.kpi.adSpendSoon")}</Txt>
+        <Txt variant="bodyLg" accessibilityLabel={`${t("sellerDash.kpi.adSpend")} ${formatKrw(totals.adSpendKrw)}`}>
+          {formatKrw(totals.adSpendKrw)}
+        </Txt>
       </GlassCard>
       <GlassCard style={styles.cell}>
         <Txt variant="caption" dim>{t("sellerDash.kpi.questions")}</Txt>

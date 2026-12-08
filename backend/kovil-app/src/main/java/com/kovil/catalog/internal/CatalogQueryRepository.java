@@ -65,6 +65,25 @@ class CatalogQueryRepository {
         .optional();
   }
 
+  /** Names from the root down to the category itself, same ko/en fallback as the tree. */
+  List<String> categoryPath(long categoryId, String lang) {
+    return jdbc.sql(
+            """
+            WITH RECURSIVE path AS (
+                SELECT id, parent_id, names, slug, 0 AS depth FROM categories WHERE id = :id
+                UNION ALL
+                SELECT c.id, c.parent_id, c.names, c.slug, p.depth + 1
+                FROM categories c JOIN path p ON c.id = p.parent_id
+            )
+            SELECT coalesce(names ->> :lang, names ->> 'en', names ->> 'ko', slug) AS name
+            FROM path ORDER BY depth DESC
+            """)
+        .param("id", categoryId)
+        .param("lang", lang)
+        .query(String.class)
+        .list();
+  }
+
   /** LIVE products: filtered, sorted by a per-row sort value, keyset on (sort value, id). */
   List<SummaryRow> listLive(ProductQuery q, CatalogCursor cursor, int limit) {
     return listLive(q, cursor, limit, null);

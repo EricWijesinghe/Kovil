@@ -4002,21 +4002,23 @@ paths:
       tags:
       - promo
       summary: Caller's coupon wallet
+      description: >-
+        At most 200 wallet coupons, ordered by ends_at ascending, so the list always shows the
+        coupons that expire next. No paging parameters: a buyer holding more than 200 coupons sees
+        only the first 200.
       security:
       - bearerAuth: []
       responses:
         '200':
-          description: Wallet coupons
+          description: Wallet coupons (at most 200)
           content:
             application/json:
               schema:
                 type: array
+                maxItems: 200
                 items:
                   $ref: '#/components/schemas/WalletCoupon'
-        '401':
-          $ref: '#/components/responses/Problem'
-        '403':
-          $ref: '#/components/responses/Problem'
+
   /v1/me/coupons/claim:
     post:
       operationId: claimCoupon
@@ -6365,6 +6367,196 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/TelecomCommissionSummary'
+  /v1/seller-applications/me/documents:
+    post:
+      operationId: attachMySellerDocument
+      summary: Attach an uploaded registration document to my open seller application
+      x-permission: self (authenticated CUSTOMER); media must be READY, SELLER_DOC, owned by caller
+      tags:
+      - seller
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SellerDocumentAttach'
+      responses:
+        '204':
+          description: Recorded. Replaces any earlier document of the same type.
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          description: NO_OPEN_APPLICATION when no REQUESTED or VERIFYING application exists
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/ads/campaigns:
+    get:
+      operationId: listMySellerCampaigns
+      summary: My seller ad campaigns, newest first (max 100)
+      x-permission: ads:seller-read
+      tags:
+      - seller-ads
+      responses:
+        '200':
+          description: Campaigns owned by the caller
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdCampaign'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createMySellerCampaign
+      summary: Create a CPC campaign in the seller promotion slot
+      x-permission: ads:seller-manage
+      tags:
+      - seller-ads
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SellerCampaignCreate'
+      responses:
+        '201':
+          description: Created. Campaign starts in DRAFT with one SELLER_PROMOTION flight.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdResponse'
+        '400':
+          $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/ads/campaigns/{id}:
+    patch:
+      operationId: updateMySellerCampaign
+      summary: Change name, bid, budget cap, or pause/resume my campaign
+      x-permission: ads:seller-manage (own campaigns only; foreign ids are 404)
+      tags:
+      - seller-ads
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SellerCampaignPatch'
+      responses:
+        '200':
+          description: Updated campaign
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdCampaign'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/ads/campaigns/{id}/creatives:
+    get:
+      operationId: listMySellerCreatives
+      summary: Creatives of my campaign with review status
+      x-permission: ads:seller-read (own campaigns only)
+      tags:
+      - seller-ads
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Creatives
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdCreative'
+        '404':
+          $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: submitMySellerCreative
+      summary: Submit a BLOCK creative; it enters the staff review queue (REVIEW)
+      x-permission: ads:seller-manage (own campaigns only)
+      tags:
+      - seller-ads
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SellerCreativeSubmit'
+      responses:
+        '201':
+          description: Created in REVIEW
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdResponse'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/ads/campaigns/{id}/stats:
+    get:
+      operationId: getMySellerCampaignStats
+      summary: Per-variant impressions, clicks, conversions and spend for my campaign
+      x-permission: ads:seller-read (own campaigns only)
+      tags:
+      - seller-ads
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Variant funnel
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdVariantStats'
+        '404':
+          $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
 components:
   securitySchemes:
     bearerAuth:
@@ -11006,6 +11198,85 @@ components:
           type: integer
         payableOpenKrw:
           type: integer
+    SellerDocumentAttach:
+      type: object
+      additionalProperties: false
+      required: [docType, mediaId]
+      properties:
+        docType:
+          type: string
+          enum: [BUSINESS_REG, SALES_REG]
+        mediaId:
+          type: string
+          format: uuid
+    AdCampaign:
+      type: object
+      description: Seller-scoped campaign view. spentKrw is the running total charged.
+      properties:
+        id: {type: string, format: uuid}
+        name: {type: string}
+        ownerType: {type: string, enum: [SELLER]}
+        ownerId: {type: string}
+        pricingModel: {type: string, enum: [CPC]}
+        bidKrw: {type: integer, format: int64}
+        budgetKrw: {type: integer, format: int64}
+        spentKrw: {type: integer, format: int64}
+        pacing: {type: string, enum: [EVEN, ASAP]}
+        startAt: {type: string, format: date-time}
+        endAt: {type: string, format: date-time}
+        status: {type: string, enum: [DRAFT, ACTIVE, PAUSED, ENDED]}
+    SellerCampaignCreate:
+      type: object
+      additionalProperties: false
+      required: [name, bidKrw, budgetKrw, startAt, endAt]
+      properties:
+        name: {type: string, minLength: 1, maxLength: 120}
+        bidKrw: {type: integer, format: int64, minimum: 1, description: max price per click}
+        budgetKrw: {type: integer, format: int64, minimum: 1}
+        startAt: {type: string, format: date-time}
+        endAt: {type: string, format: date-time}
+    SellerCampaignPatch:
+      type: object
+      additionalProperties: false
+      description: Null or absent fields keep their stored value. Pricing model and owner are not editable.
+      properties:
+        name: {type: string, minLength: 1, maxLength: 120}
+        bidKrw: {type: integer, format: int64, minimum: 1}
+        budgetKrw: {type: integer, format: int64, minimum: 1}
+        status: {type: string, enum: [ACTIVE, PAUSED]}
+    SellerCreativeSubmit:
+      type: object
+      description: Same fields as staff BLOCK creatives. kind must be BLOCK.
+      required: [kind, headline, cta, imageUrl, ctaUrl]
+      properties:
+        kind: {type: string, enum: [BLOCK]}
+        variant: {type: string, pattern: '^[A-Za-z0-9_-]{1,16}$'}
+        locale: {type: string}
+        headline: {type: string}
+        cta: {type: string}
+        imageUrl: {type: string}
+        ctaUrl: {type: string}
+    AdCreative:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        kind: {type: string}
+        variant: {type: string}
+        locale: {type: [string, "null"]}
+        review: {type: string, enum: [REVIEW, APPROVED, REJECTED]}
+        impressions: {type: integer, format: int64}
+        clicks: {type: integer, format: int64}
+        payload: {type: object}
+    AdVariantStats:
+      type: object
+      properties:
+        variant: {type: string}
+        impressions: {type: integer, format: int64}
+        clicks: {type: integer, format: int64}
+        conversions: {type: integer, format: int64}
+        spendKrw: {type: integer, format: int64}
+        ctr: {type: [number, "null"]}
+        cvr: {type: [number, "null"]}
   parameters:
     Cursor:
       name: cursor

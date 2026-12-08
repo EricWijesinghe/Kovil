@@ -249,7 +249,8 @@
       "outOfStock": "Sotib bo‘lingan",
       "sizeChart": "O‘lchamlar jadvali",
       "fit": "Mosligi",
-      "getApp": "KOVIL ilovasida xarid qiling"
+      "getApp": "KOVIL ilovasida xarid qiling",
+      "gallery": "Mahsulot rasmlari"
     },
     "category": {
       "empty": "Hali mahsulot yo‘q.",
@@ -514,7 +515,10 @@
         "BUSINESS_REG": "Biznesni ro‘yxatdan o‘tkazish guvohnomasi",
         "SALES_REG": "Masofaviy savdo ro‘yxati guvohnomasi",
         "EKYC_L2": "Shaxsni tasdiqlash (L2, ixtiyoriy)",
-        "uploadPending": "Yuklash keyinroq ochiladi"
+        "uploadPending": "Yuklash keyinroq ochiladi",
+        "upload": "Yuklash",
+        "uploaded": "Yuklandi",
+        "uploadFailed": "Yuklash amalga oshmadi. Qayta urining."
       },
       "reviewBody": "Sotish imkoni berilishidan oldin arizalarni ko‘rib chiqamiz.",
       "openStatus": "Ochilish holati",
@@ -560,7 +564,16 @@
       "rejected": "Tekshiruvda rad etilgan",
       "noReason": "Sabab ko‘rsatilmagan.",
       "resubmit": "Tekshiruvga qayta yuborish",
-      "notRejected": "Bu yerda faqat rad etilgan mahsulotlarni qayta yuborish mumkin."
+      "notRejected": "Bu yerda faqat rad etilgan mahsulotlarni qayta yuborish mumkin.",
+      "status": {
+        "DRAFT": "Qoralama",
+        "PENDING_REVIEW": "Ko‘rib chiqilmoqda",
+        "REJECTED": "Rad etilgan",
+        "LIVE": "Faol",
+        "PAUSED": "Vaqtincha to‘xtatilgan",
+        "DELISTED": "Ro‘yxatdan olib tashlangan",
+        "TAKEN_DOWN": "Olib tashlangan"
+      }
     },
     "wizard": {
       "stepOf": "{total} dan {step}-qadam",
@@ -1008,7 +1021,15 @@
       "RETURN_NOT_ELIGIBLE": "Bu mahsulotni qaytarib bo‘lmaydi.",
       "RETURN_ALREADY_OPEN": "Bu mahsulot uchun so‘rov allaqachon ochiq.",
       "generic": "So‘rovni yuborib bo‘lmadi. Qayta urinib ko‘ring."
-    }
+    },
+    "quoteTitle": "Qaytarish tafsilotlari",
+    "quoteGross": "Qaytarilgan mahsulotlar",
+    "quoteRecovery": "Kupon chegirmasi endi qo‘llanilmaydi",
+    "quoteWithdrawn": "Kupon ushbu buyurtmaning qolgan qismiga endi qo‘llanilmaydi.",
+    "quotePointsClawback": "Ushbu mahsulotlar uchun berilgan ballar qaytarib olindi",
+    "quotePointsRestore": "Ushbu mahsulotlarda ishlatilgan ballar tiklandi",
+    "quoteAdjusted": "Kupon foydasi moslashtirildi",
+    "quoteRefund": "Sizga qaytariladigan summa"
   },
   "reviews": {
     "title": "Sharhlar",

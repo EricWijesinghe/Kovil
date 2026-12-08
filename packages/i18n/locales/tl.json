@@ -249,7 +249,8 @@
       "outOfStock": "Ubos na",
       "sizeChart": "Size chart",
       "fit": "Fit",
-      "getApp": "Bumili sa KOVIL app"
+      "getApp": "Bumili sa KOVIL app",
+      "gallery": "Mga larawan ng produkto"
     },
     "category": {
       "empty": "Wala pang produkto.",
@@ -514,7 +515,10 @@
         "BUSINESS_REG": "Sertipiko ng business registration",
         "SALES_REG": "Sertipiko ng mail-order sales registration",
         "EKYC_L2": "Pag-verify ng pagkakakilanlan (L2, opsyonal)",
-        "uploadPending": "Magbubukas ang upload mamaya"
+        "uploadPending": "Magbubukas ang upload mamaya",
+        "upload": "I-upload",
+        "uploaded": "Na-upload",
+        "uploadFailed": "Nabigo ang pag-upload. Subukan muli."
       },
       "reviewBody": "Sinusuri namin ang mga application bago ka makapagbenta.",
       "openStatus": "Status ng pagbubukas",
@@ -560,7 +564,16 @@
       "rejected": "Tinanggihan sa review",
       "noReason": "Walang dahilang ibinigay.",
       "resubmit": "Isumiteng muli para suriin",
-      "notRejected": "Tanging tinanggihang produkto lang ang maisusumiteng muli dito."
+      "notRejected": "Tanging tinanggihang produkto lang ang maisusumiteng muli dito.",
+      "status": {
+        "DRAFT": "Draft",
+        "PENDING_REVIEW": "Sinusuri",
+        "REJECTED": "Tinanggihan",
+        "LIVE": "Live",
+        "PAUSED": "Naka-pause",
+        "DELISTED": "Tinanggal sa listahan",
+        "TAKEN_DOWN": "Ibinaba"
+      }
     },
     "wizard": {
       "stepOf": "Hakbang {step} ng {total}",
@@ -1008,7 +1021,15 @@
       "RETURN_NOT_ELIGIBLE": "Hindi maaaring i-return ang item na ito.",
       "RETURN_ALREADY_OPEN": "Bukas na ang request para sa item na ito.",
       "generic": "Hindi maipadala ang request. Subukan muli."
-    }
+    },
+    "quoteTitle": "Detalye ng refund",
+    "quoteGross": "Mga ibinalik na item",
+    "quoteRecovery": "Hindi na nalalapat ang diskwento ng coupon",
+    "quoteWithdrawn": "Hindi na nalalapat ang coupon sa natitirang bahagi ng order na ito.",
+    "quotePointsClawback": "Nabawi ang mga puntos na naipon sa mga item na ito",
+    "quotePointsRestore": "Naibalik ang mga puntos na ginamit sa mga item na ito",
+    "quoteAdjusted": "Naayos ang benepisyo ng coupon",
+    "quoteRefund": "Refund sa iyo"
   },
   "reviews": {
     "title": "Mga review",

@@ -46,7 +46,9 @@ kovil:
     data-key: ${KOVIL_DATA_KEY}
     blind-index-key: ${KOVIL_BLIND_INDEX_KEY}
   auth:
-    jwt-jwk: ${KOVIL_JWT_JWK}
+    # Local: JWK JSON (or JWK Set) from env. Other profiles: set jwt-jwk-secret-id (Secrets Manager).
+    jwt-jwk: ${KOVIL_JWT_JWK:}
+    jwt-jwk-secret-id: ${KOVIL_JWT_JWK_SECRET_ID:}
     # Passkeys (T01-06) are off by default. When enabled, rp-id and origins are required at startup.
     passkey:
       enabled: ${KOVIL_PASSKEY_ENABLED:false}

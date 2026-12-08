@@ -23,6 +23,10 @@ class ExportProcessor {
   private static final Logger LOG = LoggerFactory.getLogger(ExportProcessor.class);
   static final Duration FILE_TTL = Duration.ofDays(7);
   static final int BATCH = 20;
+
+  /** A crashed worker's claim lapses after this, so the export is retried by another worker. */
+  static final Duration CLAIM_LEASE = Duration.ofMinutes(10);
+
   static final String FAILURE_CODE = "EXPORT_BUILD_FAILED";
 
   private final ExportRepository exports;
@@ -50,10 +54,11 @@ class ExportProcessor {
     if (store == null) {
       return;
     }
-    for (ExportRow row : exports.pending(BATCH)) {
+    Instant now = clock.instant();
+    for (ExportRow row : exports.claimPending(now, now.plus(CLAIM_LEASE), BATCH)) {
       process(row, store);
     }
-    exports.expireDue(clock.instant());
+    exports.expireDue(now);
   }
 
   private void process(ExportRow row, ExportStorage store) {

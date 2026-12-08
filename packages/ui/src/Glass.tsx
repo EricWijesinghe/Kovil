@@ -3,7 +3,7 @@ import { GlassView, isLiquidGlassAvailable } from "expo-glass-effect";
 import type { ReactNode } from "react";
 import { Platform, StyleSheet, View, type AccessibilityRole, type StyleProp, type ViewStyle } from "react-native";
 import { useReduceTransparency } from "./a11y";
-import { blurIntensity, GLASS_LAYER, glassFill, liquidStyleFor, materialFor, solidFill, splitGlassStyle, type GlassMaterial } from "./glassMaterial";
+import { blurIntensity, GLASS_LAYER, glassFill, glassTier, liquidStyleFor, materialFor, solidFill, splitGlassStyle, type GlassMaterial } from "./glassMaterial";
 import { color, elevation, gradient, radius as R } from "./tokens";
 
 const LIQUID = Platform.OS === "ios" && isLiquidGlassAvailable();
@@ -35,13 +35,13 @@ export interface GlassProps {
  * Shadows are not clipped: decorative layers clip themselves with the radius instead of `overflow: hidden`.
  */
 export function Glass({ children, style, radius = R.lg, intensity = 40, strong, material, tint, interactive, accessibilityRole }: GlassProps) {
-  const solid = useReduceTransparency();
+  const tier = glassTier(useReduceTransparency(), LIQUID);
   const m = materialFor(material, strong);
   const shape = { borderRadius: radius };
-  if (solid) {
+  if (tier === "solid") {
     return <View accessibilityRole={accessibilityRole} style={[shape, styles.solid, { backgroundColor: solidFill(tint) }, style]}>{children}</View>;
   }
-  if (LIQUID) {
+  if (tier === "liquid") {
     return (
       <GlassView glassEffectStyle={liquidStyleFor(m)} {...(tint === undefined ? {} : { tintColor: tint })} isInteractive={interactive ?? false} {...(accessibilityRole === undefined ? {} : { accessibilityRole })} style={[shape, DEPTH, style]}>
         {children}

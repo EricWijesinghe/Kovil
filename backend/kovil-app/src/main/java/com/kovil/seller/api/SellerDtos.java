@@ -11,6 +11,11 @@ public final class SellerDtos {
 
   public record Address(String road, String detail, String postalCode) {}
 
+  /**
+   * docType is BUSINESS_REG or SALES_REG. mediaId is a READY SELLER_DOC upload owned by the caller.
+   */
+  public record DocumentRequest(String docType, UUID mediaId) {}
+
   public record ApplicationDraft(
       String businessType,
       String displayName,
