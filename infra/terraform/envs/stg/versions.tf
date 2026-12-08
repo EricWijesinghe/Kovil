@@ -18,16 +18,7 @@ provider "aws" {
   region              = var.region
   allowed_account_ids = [var.aws_account_id]
   default_tags {
-    tags = { project = "kovil", env = "stg", managed-by = "terraform" }
-  }
-}
-
-provider "aws" {
-  alias               = "us_east_1"
-  region              = "us-east-1"
-  allowed_account_ids = [var.aws_account_id]
-  default_tags {
-    tags = { project = "kovil", env = "stg", managed-by = "terraform" }
+    tags = { Project = "KOVIL", env = "stg", managed-by = "terraform" }
   }
 }
 

@@ -5,7 +5,7 @@ import { errorMessage } from "../api/errors";
 import type { AdminUser, Me } from "../api/types";
 import { mayEditUserRole, ROLES, type Role } from "../auth/policy";
 import { Gate } from "../ui/Gate";
-import { Badge, Button, Failed, Field, Loading, Muted, Panel, PageTitle } from "../ui/primitives";
+import { Badge, Button, Failed, Field, Loading, Muted, Panel, PageTitle, EmptyState } from "../ui/primitives";
 import { t } from "../i18n/useT";
 
 const DEBOUNCE_MS = 300;
@@ -30,7 +30,7 @@ function Users({ me }: { me: Me }) {
       </div>
       {q.isPending ? <Loading label={t("c.loading")} /> : q.isError ? (
         <Failed message={errorMessage(q.error)} retryLabel={t("c.retry")} onRetry={() => void q.refetch()} />
-      ) : q.data.items.length === 0 ? <Muted>{t("c.noResults")}</Muted> : (
+      ) : q.data.items.length === 0 ? <EmptyState label={t("c.noResults")} /> : (
         <div className="flex flex-col gap-3">
           {q.data.items.map((u) => <UserRow key={u.id} u={u} me={me} />)}
         </div>

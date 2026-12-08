@@ -4,6 +4,7 @@ import com.kovil.address.api.AddressDtos.CandidateView;
 import com.kovil.address.api.AddressLang;
 import com.kovil.address.api.AddressSearchPort;
 import com.kovil.address.api.AddressSearchUnavailableException;
+import com.kovil.system.api.IntegrationCredentials;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
@@ -14,6 +15,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Supplier;
 import org.springframework.stereotype.Component;
 
@@ -30,22 +32,52 @@ class JusoHttpAdapter implements AddressSearchPort {
   private static final int BREAKER_THRESHOLD = 5;
   private static final Duration BREAKER_OPEN_FOR = Duration.ofSeconds(30);
   private static final int HTTP_OK = 200;
+  private static final String VENDOR = "juso";
+  private static final String CONFM_KEY = "integrations.juso.confm_key";
 
   private final JusoProperties props;
+  private final IntegrationCredentials credentials;
   private final HttpClient http;
   private final CircuitBreaker breaker;
 
-  JusoHttpAdapter(JusoProperties props, Clock clock) {
+  JusoHttpAdapter(JusoProperties props, IntegrationCredentials credentials, Clock clock) {
     this.props = props;
+    this.credentials = credentials;
     this.http = HttpClient.newBuilder().connectTimeout(props.connectTimeout()).build();
     this.breaker = new CircuitBreaker(BREAKER_THRESHOLD, BREAKER_OPEN_FOR, clock);
   }
 
   @Override
   public List<CandidateView> search(AddressLang lang, String keyword, int page, int pageSize) {
+    String confmKey = confmKey().orElseThrow(AddressSearchUnavailableException::new);
     List<JusoAddress> hits =
-        breaker.call(() -> withRetry(() -> fetch(lang, keyword, page, pageSize)));
+        breaker.call(() -> withRetry(() -> fetch(confmKey, lang, keyword, page, pageSize)));
     return hits.stream().map(JusoHttpAdapter::toView).toList();
+  }
+
+  /** One unretried lookup for Test connection. Returns false on any failure. */
+  boolean ping(String keyword) {
+    return confmKey()
+        .map(
+            key -> {
+              try {
+                fetch(key, AddressLang.KO, keyword, 1, 1);
+                return true;
+              } catch (AddressSearchUnavailableException e) {
+                return false;
+              }
+            })
+        .orElse(false);
+  }
+
+  /** Control-center key first, env second. Empty when disabled or unset. */
+  Optional<String> confmKey() {
+    if (!credentials.enabled(VENDOR)) {
+      return Optional.empty();
+    }
+    return credentials
+        .secret(CONFM_KEY)
+        .or(() -> Optional.ofNullable(props.confmKey()).filter(k -> !k.isBlank()));
   }
 
   private static CandidateView toView(JusoAddress a) {
@@ -65,9 +97,10 @@ class JusoHttpAdapter implements AddressSearchPort {
     }
   }
 
-  private List<JusoAddress> fetch(AddressLang lang, String keyword, int page, int pageSize) {
+  private List<JusoAddress> fetch(
+      String confmKey, AddressLang lang, String keyword, int page, int pageSize) {
     HttpRequest request =
-        HttpRequest.newBuilder(uri(lang, keyword, page, pageSize))
+        HttpRequest.newBuilder(uri(confmKey, lang, keyword, page, pageSize))
             .timeout(props.readTimeout())
             .header("Accept", "application/json")
             .GET()
@@ -86,11 +119,11 @@ class JusoHttpAdapter implements AddressSearchPort {
     }
   }
 
-  private URI uri(AddressLang lang, String keyword, int page, int pageSize) {
+  private URI uri(String confmKey, AddressLang lang, String keyword, int page, int pageSize) {
     String path = lang == AddressLang.EN ? EN_PATH : KO_PATH;
     String query =
         "confmKey="
-            + encode(props.confmKey())
+            + encode(confmKey)
             + "&currentPage="
             + page
             + "&countPerPage="
