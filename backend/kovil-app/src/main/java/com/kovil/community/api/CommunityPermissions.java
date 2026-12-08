@@ -8,6 +8,9 @@ import org.springframework.security.core.Authentication;
 public final class CommunityPermissions {
 
   public static final String WRITE = "community:write";
+  /** Staff reads and writes for the community admin console; seeded by V7027. */
+  public static final String ADMIN_READ = "community:admin:read";
+  public static final String ADMIN_WRITE = "community:admin:write";
 
   /** Viewer id for guests: real user ids start at 1. */
   public static final long NO_VIEWER = 0L;

@@ -1,5 +1,5 @@
 /** Module boundary: other modules reach community only through its {@code api} package. */
-@ApplicationModule(allowedDependencies = {"shared"})
+@ApplicationModule(allowedDependencies = {"shared", "audit", "loyalty"})
 package com.kovil.community;
 
 import org.springframework.modulith.ApplicationModule;

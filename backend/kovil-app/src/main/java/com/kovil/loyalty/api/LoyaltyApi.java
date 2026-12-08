@@ -17,5 +17,8 @@ public interface LoyaltyApi {
    */
   PointsReversal previewReversal(long buyerId, UUID orderId, long returnedKrw);
 
+  /** Claws back the OOTD earn of a post that was hidden or deleted. False when none was earned. */
+  boolean reclaimPostEarn(long authorId, long postId);
+
   record PointsReversal(long earnClawbackKrw, long spendRestoreKrw) {}
 }

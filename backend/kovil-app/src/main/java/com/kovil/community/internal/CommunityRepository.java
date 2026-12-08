@@ -38,7 +38,7 @@ class CommunityRepository {
     return jdbc.sql(
             POST_SELECT
                 + """
-                 WHERE p.status = 'VISIBLE' AND p.kind = :kind AND p.id < :after
+                 WHERE p.status = 'VISIBLE' AND p.kind = :kind AND p.id < :after AND NOT p.pinned
                    AND NOT EXISTS (SELECT 1 FROM community_block b
                                     WHERE b.blocker_id = :viewer AND b.blocked_id = p.author_id)
                  ORDER BY p.id DESC
@@ -48,6 +48,24 @@ class CommunityRepository {
         .param("kind", kind)
         .param("after", afterId)
         .param("limit", limit)
+        .query(this::postRow)
+        .list();
+  }
+
+  /** Pinned seed posts shown above the first page. Blocked authors stay hidden from the viewer. */
+  List<PostRow> listPinned(long viewer, String kind) {
+    return jdbc.sql(
+            POST_SELECT
+                + """
+                 WHERE p.status = 'VISIBLE' AND p.pinned AND p.kind = :kind
+                   AND NOT EXISTS (SELECT 1 FROM community_block b
+                                    WHERE b.blocker_id = :viewer AND b.blocked_id = p.author_id)
+                 ORDER BY p.id DESC
+                 LIMIT :limit
+                """)
+        .param("viewer", viewer)
+        .param("kind", kind)
+        .param("limit", CommunityService.MAX_PINNED)
         .query(this::postRow)
         .list();
   }

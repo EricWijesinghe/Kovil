@@ -81,6 +81,16 @@ class ActivityPoints {
     return ledger.earn(userId, LoyaltyLedger.EARN_OOTD, "ootd:" + postId, props.ootdPoints());
   }
 
+  /** Reclaims the OOTD earn for a post. Replays and posts without an earn are no-ops. */
+  @Transactional
+  public boolean reclaimOotd(long userId, long postId) {
+    String key = "ootd:" + postId;
+    return queries
+        .earnedJournal(userId, LoyaltyLedger.EARN_OOTD, key)
+        .map(earned -> ledger.reverseEarned(userId, "reclaim:" + key, earned.points()))
+        .orElse(false);
+  }
+
   static String reviewKey(UUID orderId, long productId) {
     return "review:" + orderId + ":" + productId;
   }

@@ -20,6 +20,7 @@ import com.kovil.shared.ratelimit.RateRule;
 import com.kovil.shared.web.CursorPage;
 import com.kovil.shared.web.Limit;
 import com.kovil.shared.web.RequestParams;
+import java.time.Clock;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -38,13 +39,23 @@ public class CommunityService implements CommunityApi {
   static final int MAX_POST_BODY = 2000;
   static final int MAX_COMMENT_BODY = 1000;
   static final int MAX_REASON = 500;
+  /** Pinned seed posts shown above the first feed page. shortcut: hard cap, raise with the launch content plan. */
+  static final int MAX_PINNED = 10;
 
   private final CommunityRepository repo;
   private final RateLimiter rateLimiter;
+  private final CommunityAdminRepository admin;
+  private final Clock clock;
 
-  CommunityService(CommunityRepository repo, RateLimiter rateLimiter) {
+  CommunityService(
+      CommunityRepository repo,
+      RateLimiter rateLimiter,
+      CommunityAdminRepository admin,
+      Clock clock) {
     this.repo = repo;
     this.rateLimiter = rateLimiter;
+    this.admin = admin;
+    this.clock = clock;
   }
 
   @Override
@@ -55,7 +66,12 @@ public class CommunityService implements CommunityApi {
     List<PostRow> rows =
         repo.listPosts(viewerId, k, CommunityErrors.afterId(cursor, Long.MAX_VALUE), size + 1);
     CursorPage<PostRow> page = CursorPage.of(rows, size, r -> String.valueOf(r.id()));
-    return new CursorPage<>(toViews(viewerId, page.items()), page.nextCursor());
+    List<PostRow> items = new ArrayList<>();
+    if (cursor == null || cursor.isBlank()) {
+      items.addAll(repo.listPinned(viewerId, k));
+    }
+    items.addAll(page.items());
+    return new CursorPage<>(toViews(viewerId, items), page.nextCursor());
   }
 
   @Override
@@ -69,6 +85,7 @@ public class CommunityService implements CommunityApi {
   @Transactional
   public UUID createPost(long authorId, NewPost request) {
     rateLimiter.consume(String.valueOf(authorId), WRITE_RULE);
+    requirePostingAllowed(authorId);
     String kind = kindOf(request.kind());
     String body = cleanText(request.body(), MAX_POST_BODY);
     String photo = RequestParams.blankToNull(request.photoKey());
@@ -129,6 +146,7 @@ public class CommunityService implements CommunityApi {
   @Transactional
   public UUID addComment(long authorId, UUID postId, NewComment request) {
     rateLimiter.consume(String.valueOf(authorId), WRITE_RULE);
+    requirePostingAllowed(authorId);
     PostRef post = visiblePost(postId);
     String body = cleanText(request.body(), MAX_COMMENT_BODY);
     UUID publicId = Ids.newUuidV7();
@@ -255,6 +273,13 @@ public class CommunityService implements CommunityApi {
                     r.authorId() == viewerId,
                     r.createdAt()))
         .toList();
+  }
+
+  /** Posting restrictions and suspensions block new posts and comments until they expire or are lifted. */
+  private void requirePostingAllowed(long userId) {
+    if (admin.hasActiveRestriction(userId, clock.instant())) {
+      throw CommunityErrors.restricted();
+    }
   }
 
   private static String kindOf(String kind) {

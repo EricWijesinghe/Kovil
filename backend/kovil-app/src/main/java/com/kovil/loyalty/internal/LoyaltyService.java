@@ -19,13 +19,16 @@ public class LoyaltyService implements LoyaltyApi {
   private final Clock clock;
   private final LoyaltyReversals reversals;
   private final LoyaltyPointsProperties props;
+  private final ActivityPoints activity;
 
   LoyaltyService(
       LoyaltyLedger ledger,
       LoyaltyQueryRepository queries,
       Clock clock,
       LoyaltyReversals reversals,
-      LoyaltyPointsProperties props) {
+      LoyaltyPointsProperties props,
+      ActivityPoints activity) {
+    this.activity = activity;
     this.reversals = reversals;
     this.ledger = ledger;
     this.queries = queries;
@@ -37,6 +40,12 @@ public class LoyaltyService implements LoyaltyApi {
   @Transactional(readOnly = true)
   public PointsReversal previewReversal(long buyerId, UUID orderId, long returnedKrw) {
     return reversals.preview(buyerId, orderId, returnedKrw);
+  }
+
+  @Override
+  @Transactional
+  public boolean reclaimPostEarn(long authorId, long postId) {
+    return activity.reclaimOotd(authorId, postId);
   }
 
   @Override
