@@ -5,12 +5,15 @@ import static com.kovil.order.internal.OrderState.PENDING_PAYMENT;
 
 import com.kovil.inventory.api.InventoryApi;
 import com.kovil.order.api.OrderEvents.OrderPaid;
+import com.kovil.order.api.OrderEvents.SellerOrdersPaid;
 import com.kovil.order.api.OrderPaymentApi;
 import com.kovil.order.internal.OrderRows.OrderRow;
 import com.kovil.order.internal.OrderRows.SellerOrderRow;
 import com.kovil.promo.api.PromoApi;
 import com.kovil.timedeal.api.TimeDealApi;
 import java.time.Clock;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.OptionalLong;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
@@ -79,10 +82,13 @@ class OrderPaymentService implements OrderPaymentApi {
     promo.commit(orderId);
     timeDeals.confirm(orderId);
     repo.updateOrderStatus(orderId, PAID, null);
+    List<Long> sellerIds = new ArrayList<>();
     for (SellerOrderRow group : repo.sellerOrders(orderId)) {
       repo.updateSellerOrderStatus(group.id(), PAID);
+      sellerIds.add(group.sellerId());
     }
     events.publishEvent(new OrderPaid(orderId, order.buyerId(), order.totalKrw()));
+    events.publishEvent(new SellerOrdersPaid(orderId, List.copyOf(sellerIds)));
     return true;
   }
 

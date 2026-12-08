@@ -29,7 +29,8 @@ class PaymentApiCancelTest {
             transitions,
             mock(ApplicationEventPublisher.class),
             mock(FieldCipher.class),
-            Clock.systemUTC())
+            Clock.systemUTC(),
+            mock(TossCheckoutParamsFactory.class))
         .cancelForOrder(orderId, "BUYER_CANCEL");
 
     verify(transitions).markFailed(intent, "ORDER_CANCELED");

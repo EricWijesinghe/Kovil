@@ -8,6 +8,7 @@ import com.kovil.notify.api.NotifyChannel;
 import com.kovil.notify.api.Outbound;
 import com.kovil.notify.internal.DeviceTokenRepository.DeviceToken;
 import com.kovil.notify.internal.email.EmailRenderer;
+import com.kovil.system.api.IntegrationCredentials;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -22,6 +23,7 @@ class ChannelSender {
   private final Map<NotifyChannel, DeliveryGateway> gateways;
   private final DeviceTokenRepository devices;
   private final AlimtalkTemplates alimtalk;
+  private final IntegrationCredentials credentials;
   private final EmailRenderer emails;
   private final EmailSuppressionRepository suppressions;
   private final UnsubscribeTokens unsubscribe;
@@ -30,6 +32,7 @@ class ChannelSender {
       List<DeliveryGateway> gateways,
       DeviceTokenRepository devices,
       AlimtalkTemplates alimtalk,
+      IntegrationCredentials credentials,
       EmailRenderer emails,
       EmailSuppressionRepository suppressions,
       UnsubscribeTokens unsubscribe) {
@@ -37,6 +40,7 @@ class ChannelSender {
         gateways.stream().collect(Collectors.toMap(DeliveryGateway::channel, Function.identity()));
     this.devices = devices;
     this.alimtalk = alimtalk;
+    this.credentials = credentials;
     this.emails = emails;
     this.suppressions = suppressions;
     this.unsubscribe = unsubscribe;
@@ -88,8 +92,10 @@ class ChannelSender {
 
   private String sendAlimtalk(QueuedMessage message, Recipient to, TemplateCatalog.Rendered text) {
     String code =
-        alimtalk
-            .code(message.templateKey(), message.locale())
+        credentials
+            .alimtalkTemplate(
+                TemplateCatalog.language(message.locale()), message.templateKey().name())
+            .or(() -> alimtalk.code(message.templateKey(), message.locale()))
             .orElseThrow(() -> new DeliveryException("no alimtalk template for locale"));
     return deliver(
         new Outbound(

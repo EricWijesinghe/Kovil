@@ -62,6 +62,21 @@ class StockLedger implements InventoryApi {
     new TreeMap<>(qtyBySku).forEach((sku, qty) -> holdLine(orderId, sku, qty, expiry));
   }
 
+  @Override
+  @Transactional
+  public void renewHold(UUID orderId, Map<Long, Integer> qtyBySku, Instant expiresAt) {
+    int renewed =
+        jdbc.sql(
+                "UPDATE stock_reservation SET expires_at = :exp"
+                    + " WHERE order_id = :oid AND state = 'HELD'")
+            .param("exp", Timestamp.from(expiresAt))
+            .param("oid", orderId)
+            .update();
+    if (renewed != qtyBySku.size()) {
+      throw new ApiException(HttpStatus.CONFLICT, OUT_OF_STOCK, OUT_OF_STOCK_DETAIL);
+    }
+  }
+
   private void holdLine(UUID orderId, long skuId, int qty, Timestamp expiry) {
     int updated =
         jdbc.sql(

@@ -45,7 +45,9 @@ class PaymentApiRefundTest {
     events = mock(ApplicationEventPublisher.class);
     PaymentTransitions transitions = mock(PaymentTransitions.class);
     cipher = mock(FieldCipher.class);
-    api = new PaymentApiImpl(repository, transitions, events, cipher, CLOCK);
+    api =
+        new PaymentApiImpl(
+            repository, transitions, events, cipher, CLOCK, mock(TossCheckoutParamsFactory.class));
     Intent intent =
         new Intent(
             UUID.randomUUID(),

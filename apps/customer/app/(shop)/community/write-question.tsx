@@ -1,0 +1,23 @@
+import { LargeTitle, Screen, useScrollOffset } from "@kovil/ui";
+import { useRouter } from "expo-router";
+import { useEffect } from "react";
+import { WritePost } from "../../../src/community/WritePost";
+import { useT } from "../../../src/i18n";
+import { useSession } from "../../../src/session/SessionProvider";
+
+/** Ask a question in the community. Guests are sent to sign-in. */
+export default function WriteRoute() {
+  const { t } = useT();
+  const router = useRouter();
+  const { token } = useSession();
+  const { scrollY, onScroll } = useScrollOffset();
+  useEffect(() => {
+    if (!token) router.replace("/(auth)/sign-in");
+  }, [token, router]);
+  return (
+    <Screen onScroll={onScroll}>
+      <LargeTitle scrollY={scrollY}>{t("community.tab")}</LargeTitle>
+      {token ? <WritePost kind="QUESTION" token={token} /> : null}
+    </Screen>
+  );
+}

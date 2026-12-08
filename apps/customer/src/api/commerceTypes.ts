@@ -9,6 +9,7 @@ export type CartSeller = Schemas["CartSeller"];
 export type Cart = Schemas["Cart"];
 export type TossClientParams = Schemas["TossClientParams"];
 export type CheckoutOrder = Schemas["CheckoutOrder"];
+export type ResumableCheckout = Schemas["ResumableCheckout"];
 export type VirtualAccountInfo = NonNullable<Schemas["PaymentConfirmResult"]["virtualAccount"]>;
 export type PaymentConfirmResult = Schemas["PaymentConfirmResult"];
 export type OrderItem = Schemas["OrderItem"];
@@ -16,7 +17,7 @@ export type Shipment = Schemas["Shipment"];
 export type SellerOrder = Schemas["SellerOrder"];
 
 // shortcut: Order/OrderSummary status unions still hand-written (schema OrderStatus is PENDING_PAYMENT/PURCHASE_CONFIRMED/...; Order.sellers shape differs), migrate when orders UI is updated.
-export type OrderStatus = "CREATED" | "PAID" | "PARTIAL" | "CANCELLED" | "FAILED";
+export type OrderStatus = "CREATED" | "PAID" | "PARTIAL" | "CANCELLED" | "FAILED" | "REFUNDED";
 
 export interface OrderSummary {
   id: string;
@@ -31,6 +32,7 @@ export interface Order extends OrderSummary {
   discountKrw: number;
   shippingKrw: number;
   paidAt?: string | null;
+  cancelReason?: string | null;
   sellers: Array<{ sellerId: string; status: SellerOrderStatus; items: OrderItem[]; shipment: Shipment | null }>;
 }
 
