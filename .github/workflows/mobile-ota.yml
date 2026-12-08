@@ -45,6 +45,9 @@ jobs:
         with: { node-version-file: .node-version, cache: pnpm }
       - if: steps.changed.outputs.run == 'true'
         run: pnpm install --frozen-lockfile
+      - name: Build design tokens (packages/ui)
+        if: steps.changed.outputs.run == 'true'
+        run: pnpm --filter @kovil/ui build
       - name: Publish OTA update to channel prod
         if: steps.changed.outputs.run == 'true'
         working-directory: apps/customer
