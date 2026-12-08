@@ -28,7 +28,7 @@ for (const f of files) console.log(`${String(f.bytes).padStart(10)}  ${f.src}`);
 console.log(`${String(total).padStart(10)}  total (budget ${BUDGET_BYTES})`);
 const problems = budgetProblems(total, BUDGET_BYTES);
 for (const p of problems) console.error(p);
-// Warning only until the post-split bundle is verified in CI (#170): seller marker in eager chunks.
+// Seller UI must not be in any eager chunk (ADR-012 rev 2, #170).
 const leaks = sellerLeaks(entries.map((e) => ({ src: e.src, text: readFileSync(join(dist, e.src.replace(/^\//, "")), "utf8") })));
-for (const l of leaks) console.warn(`warning: ${l}`);
-if (problems.length > 0) process.exit(1);
+for (const l of leaks) console.error(l);
+if (problems.length + leaks.length > 0) process.exit(1);

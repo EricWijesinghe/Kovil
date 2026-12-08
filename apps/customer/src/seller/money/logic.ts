@@ -1,5 +1,3 @@
-import type { KycStatus } from "../../api/sellerMoney";
-
 export type PayoutDraft = { bankCode: string; accountNo: string };
 export type PayoutDraftError = "bankCodeInvalid" | "accountInvalid";
 
@@ -11,7 +9,7 @@ export function normalizePayoutDraft(d: PayoutDraft): PayoutDraft {
   return { bankCode: d.bankCode.replace(/\s/g, ""), accountNo: d.accountNo.replace(/[\s-]/g, "") };
 }
 
-/** Returns i18n-ready error codes (sellerMoney.account.error.<code>); empty array means valid. */
+/** Returns i18n-ready error codes (account error <code>); empty array means valid. */
 export function validatePayoutDraft(d: PayoutDraft): PayoutDraftError[] {
   const n = normalizePayoutDraft(d);
   const errors: PayoutDraftError[] = [];
@@ -23,8 +21,4 @@ export function validatePayoutDraft(d: PayoutDraft): PayoutDraftError[] {
 /** ISO timestamp to calendar date (YYYY-MM-DD); string slicing avoids Intl gaps on Hermes. */
 export function isoDate(iso: string | undefined | null): string {
   return iso ? iso.slice(0, 10) : "";
-}
-
-export function kycKey(kyc: KycStatus): string {
-  return `sellerMoney.kyc.${kyc}`;
 }

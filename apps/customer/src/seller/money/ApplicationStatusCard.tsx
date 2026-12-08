@@ -1,8 +1,13 @@
 import { Badge, GlassCard, Txt, color, space } from "@kovil/ui";
 import { StyleSheet, View } from "react-native";
-import type { SellerApplication, SellerProfile } from "../../api/sellerMoney";
+import type { KycStatus, SellerApplication, SellerProfile } from "../../api/sellerMoney";
 import { useT } from "../../i18n";
-import { isoDate, kycKey } from "./logic";
+import { isoDate } from "./logic";
+
+// Local, not in logic.ts: logic.ts is shared by several lazy routes and must stay free of seller UI keys.
+function kycKey(kyc: KycStatus): string {
+  return `sellerMoney.kyc.${kyc}`;
+}
 
 /** Onboarding status: application state, masked registration identifiers, KYC level and tier. */
 export function ApplicationStatusCard({ application, profile }: {
