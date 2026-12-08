@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Animated, Image, Linking, Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
-import { Glass, color, radius, space } from "@kovil/ui";
+import { Glass, Icon, color, radius, space } from "@kovil/ui";
 import { useT } from "../i18n";
 import { recordLaunchEvent } from "./launchAdApi";
 import { dayKey, secondsRemaining, type LaunchResponse } from "./launchAdLogic";
@@ -64,7 +64,7 @@ export function LaunchAdModal({ ad, onDone }: { ad: LaunchResponse; onDone: () =
             style={styles.toggle}
           >
             <View style={[styles.box, hideToday && styles.boxOn]}>
-              {hideToday ? <Text style={styles.tick}>✓</Text> : null}
+              {hideToday ? <Icon name="check" size={14} color={color.text} /> : null}
             </View>
             <Text style={styles.toggleText}>{t("launchAd.hideToday")}</Text>
           </Pressable>
@@ -119,5 +119,4 @@ const styles = StyleSheet.create({
   skipText: { color: color.action.text, fontWeight: "700", fontSize: 13 },
   box: { width: 20, height: 20, borderRadius: 6, borderWidth: 1.5, borderColor: color.action.text, alignItems: "center", justifyContent: "center" },
   boxOn: { backgroundColor: color.action.text },
-  tick: { color: "#FFFFFF", fontSize: 13, fontWeight: "800" },
 });

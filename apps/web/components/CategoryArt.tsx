@@ -18,19 +18,19 @@ export function CategoryArt({ id, glyph }: { id: string; glyph: CategoryGlyph })
     <svg className="k-tile-art" viewBox="0 0 56 56" width="56" height="56" aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id={body} x1="0" y1="0" x2="0.3" y2="1">
-          <stop offset="0" stopColor="#7CB8FF" />
-          <stop offset="0.45" stopColor="#2F6FEB" />
-          <stop offset="1" stopColor="#1E4FC4" />
+          <stop offset="0" stopColor="#D9D9D9" />
+          <stop offset="0.45" stopColor="#555555" />
+          <stop offset="1" stopColor="#111111" />
         </linearGradient>
         <linearGradient id={shine} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#FFFFFF" stopOpacity="0.85" />
           <stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
         </linearGradient>
       </defs>
-      <ellipse cx="28" cy="50" rx="18" ry="3.5" fill="#2563EB" fillOpacity="0.18" />
+      <ellipse cx="28" cy="50" rx="18" ry="3.5" fill="#111111" fillOpacity="0.18" />
       <rect x="4" y="3" width="48" height="48" rx="16" fill={`url(#${body})`} />
       <ellipse cx="22" cy="14" rx="15" ry="8" fill={`url(#${shine})`} />
-      <path transform="translate(40 12)" d={SPARKLE} fill="#FACC15" />
+      <path transform="translate(40 12)" d={SPARKLE} fill="#FF3E8A" />
       {/* Glyphs are authored on a 24-unit grid; offset to centre in the 56-unit tile. */}
       <g transform="translate(16 16)" fill="none" stroke="#FFFFFF" strokeWidth="1.6" strokeLinejoin="round">
         {GLYPHS[glyph].map((d) => (

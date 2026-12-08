@@ -71,7 +71,7 @@ function DiffRow({ entry, dangerous }: { entry: DiffEntry; dangerous: boolean })
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-mono text-sm text-[#1D1D1F]">{entry.key}</span>
         {entry.dangerDirection !== "NONE" && (
-          <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${dangerous ? "bg-[#FDECEA] text-[#C0152F]" : "text-[#515157]"}`}>
+          <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${dangerous ? "bg-[#FDECEA] text-[#C81E16]" : "text-[#515157]"}`}>
             {t(entry.dangerDirection === "UP" ? "cc.badge.dangerUp" : "cc.badge.dangerDown")}
           </span>
         )}

@@ -91,7 +91,7 @@ jobs:
           if git fetch --depth=1 --no-tags origin clips 2>/dev/null; then git archive FETCH_HEAD docs/clips | tar -x --strip-components=1 -C _site; fi
           (cd _site/shots && ls -1 *.png 2>/dev/null | jq -R -s 'split("\n") | map(select(length > 0))') > _site/shots.json
           # Demo ribbon and noindex on every app page. The placeholder origin is never reached.
-          RIBBON='<div role="note" style="position:fixed;left:12px;bottom:12px;z-index:2147483647;padding:4px 10px;border-radius:999px;background:#f4a62a;color:#1b1300;font:700 11px/1.4 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;pointer-events:none">Demo data</div></body>'
+          RIBBON='<div role="note" style="position:fixed;left:12px;bottom:12px;z-index:2147483647;padding:4px 10px;border-radius:999px;background:#ff3e8a;color:#111111;font:700 11px/1.4 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;pointer-events:none">Demo data</div></body>'
           find _site/app _site/console -name '*.html' -exec sed -i "s|</body>|${RIBBON}|" {} +
           find _site/app _site/console -name '*.html' -exec sed -i 's|<head>|<head><meta name="robots" content="noindex,nofollow">|' {} +
           if grep -rl "demo.invalid" _site/app | head -1 | grep -q .; then echo "::error::placeholder origin leaked into customer build"; exit 1; fi

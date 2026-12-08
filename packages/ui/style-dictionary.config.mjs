@@ -19,7 +19,7 @@ const CSS_ALIASES = {
   sparkle: "color.sparkle.bg",
 };
 // Same colour as the console literal; check-tokens compares values textually, so keep this syntax.
-const CSS_HAIRLINE = "rgb(30 91 216 / 0.14)";
+const CSS_HAIRLINE = "rgb(17 17 17 / 0.08)";
 
 /** Resolved-value :root block appended to tokens.css; throws on a missing path so the build fails closed. */
 function cssAliasBlock(dictionary) {

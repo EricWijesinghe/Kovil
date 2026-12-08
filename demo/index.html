@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="KOVIL is a clothing-first marketplace for foreigners and newcomers in Korea. 쇼핑, 판매, 관리 콘솔, 광고, 결제 보안. Live demo with demo data.">
+<meta name="description" content="KOVIL is a clothing-first marketplace for foreign residents in Korea: shopping, seller center, admin console, ads and secure payments. Live demo with demo data.">
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="light">
 <meta property="og:type" content="website">
@@ -20,353 +20,217 @@
 <title>KOVIL · Clothing marketplace for foreign residents in Korea</title>
 <style>
 :root {
-  --ink: #1d1d1f;
-  --muted: #55555e;      /* 7:1 on #fff */
-  --line: rgba(20, 30, 60, .08);
-  --blue: #0047d6;       /* white text 6.9:1 */
-  --glass: rgba(255, 255, 255, .28);
-  --rim: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 0 0 1px rgba(120, 150, 255, .18);
-  --shadow: 0 24px 60px -28px rgba(20, 40, 110, .28);
-  --ease: cubic-bezier(.2, .8, .2, 1);
+  --ink: #111111;
+  --dim: #555555;
+  --faint: #6b6b6b;
+  --grey: #f4f4f5;
+  --line: #eeeeee;
+  --pink: #ff3e8a;
+  --pink-text: #c8145e;
+  --pay: #d0185e;
+  --tint: #ffc9dd;
+  --radius: 6px;
+  --space: 16px;
+  color-scheme: light;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; }
 body {
-  margin: 0; background: #fff; color: var(--ink);
-  font: 400 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  margin: 0;
+  background: #fff;
+  color: var(--ink);
+  font: 400 15px/1.5 Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
-img, video, svg { display: block; max-width: 100%; }
-a { color: var(--blue); text-decoration: none; }
-a:focus-visible, button:focus-visible, summary:focus-visible {
-  outline: 3px solid #0047d6; outline-offset: 3px; border-radius: 10px;
-}
+a { color: inherit; }
+img, svg { display: block; max-width: 100%; }
 .skip { position: absolute; left: -9999px; }
-.skip:focus { left: 12px; top: 12px; background: #fff; padding: 8px 12px; z-index: 9; }
-.wrap { width: min(1080px, calc(100% - 48px)); margin: 0 auto; }
+.skip:focus { left: 12px; top: 12px; z-index: 10; background: var(--ink); color: #fff; padding: 8px 12px; border-radius: var(--radius); }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 var(--space); }
 
-/* Top bar */
-.bar {
-  position: sticky; top: 0; z-index: 5; background: rgba(255, 255, 255, .72);
-  -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+/* Chrome only: frosted header (ADR-030 rev.6). Content stays flat. */
+header.top {
+  position: sticky; top: 0; z-index: 5;
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid var(--line);
 }
-.bar .wrap { display: flex; align-items: center; justify-content: space-between; height: 52px; gap: 16px; }
-.brand { font-weight: 700; letter-spacing: .02em; color: var(--ink); display: flex; gap: 8px; align-items: center; }
-.brand i { width: 22px; height: 22px; border-radius: 7px; background: linear-gradient(145deg, #3b82f6, #1e40af); display: inline-block; }
-.bar nav { display: flex; gap: 18px; font-size: 14px; }
-.bar nav a { color: var(--ink); }
-@media (max-width: 640px) { .bar nav a.hide-sm { display: none; } }
+header.top .wrap { display: flex; align-items: center; justify-content: space-between; min-height: 56px; gap: 16px; }
+.brand { display: inline-flex; flex-direction: column; align-items: center; text-decoration: none; line-height: 1; }
+.brand b { font: 800 22px/1 Poppins, system-ui, sans-serif; color: var(--pink); letter-spacing: -0.8px; }
+.brand i { font: 900 6.5px/1 Montserrat, system-ui, sans-serif; letter-spacing: 4px; font-style: normal; margin-top: 2px; padding-left: 4px; }
+nav.main { display: flex; gap: 18px; font-size: 14px; }
+nav.main a { text-decoration: none; color: var(--dim); }
+nav.main a:hover, nav.main a:focus-visible { color: var(--ink); }
 
-/* Hero */
-.hero { padding: 96px 0 64px; text-align: center; }
-.eyebrow { font-size: 14px; color: var(--muted); margin: 0 0 14px; letter-spacing: .02em; }
-h1 { font-size: clamp(40px, 6.4vw, 72px); line-height: 1.05; letter-spacing: -.02em; margin: 0 auto; max-width: 14ch; font-weight: 700; }
-.lede { font-size: 20px; color: var(--muted); max-width: 40ch; margin: 18px auto 30px; }
-.cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.hero { padding: 56px 0 40px; border-bottom: 1px solid var(--line); }
+.hero h1 { font-size: 34px; line-height: 1.15; letter-spacing: -0.6px; margin: 0 0 12px; max-width: 640px; }
+.hero p { color: var(--dim); font-size: 16px; max-width: 560px; margin: 0 0 24px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .btn {
-  display: inline-flex; align-items: center; height: 46px; padding: 0 22px; border-radius: 999px;
-  font-weight: 600; font-size: 16px; transition: transform .4s var(--ease), box-shadow .4s var(--ease);
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 0 20px; border-radius: 12px; font-weight: 700; font-size: 15px;
+  text-decoration: none; border: 1.5px solid var(--ink);
+  transition: transform 380ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 200ms ease;
 }
-.btn-primary { background: var(--blue); color: #fff; box-shadow: 0 10px 24px -12px rgba(0, 71, 214, .6); }
-.btn-ghost { background: rgba(255, 255, 255, .5); color: var(--ink); box-shadow: var(--rim), 0 1px 2px rgba(0, 0, 0, .06); }
-.btn:hover { transform: translateY(-2px) scale(1.02); }
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--ink); color: #fff; }
+.btn-ghost { background: #fff; color: var(--ink); }
+.btn:focus-visible, nav.main a:focus-visible, a.card:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; font-size: 12px; color: var(--dim); }
+.chip { border: 1px solid #ddd; border-radius: 99px; padding: 4px 10px; }
+.chip.pink { border-color: var(--tint); background: #fff0f5; color: var(--pink-text); font-weight: 700; }
 
-/* Device with transparent glass */
-.device {
-  position: relative; width: min(300px, 74vw); margin: 56px auto 0; aspect-ratio: 9 / 19.5;
-  border-radius: 44px; padding: 10px;
-  background: linear-gradient(160deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, .08) 55%, rgba(200, 220, 255, .35));
-  -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6);
-  box-shadow: var(--rim), var(--shadow);
-  border: 1px solid rgba(255, 255, 255, .8);
+section.block { padding: 40px 0; border-bottom: 1px solid var(--line); }
+section.block h2 { font-size: 20px; line-height: 1.3; margin: 0 0 6px; }
+section.block > .wrap > p.lead { color: var(--dim); margin: 0 0 20px; max-width: 640px; }
+.grid { display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.card { display: block; background: var(--grey); border-radius: var(--radius); padding: 16px; text-decoration: none; }
+.card b { display: block; font-size: 15px; margin-bottom: 4px; }
+.card span { color: var(--dim); font-size: 13px; }
+.card:hover { background: #ececee; }
+.langs { display: flex; flex-wrap: wrap; gap: 6px; }
+.langs span { border: 1px solid #ddd; border-radius: 99px; padding: 5px 11px; font-size: 13px; background: #fff; }
+.langs span:first-child { border-color: var(--ink); font-weight: 700; }
+.note { color: var(--faint); font-size: 13px; margin-top: 14px; }
+
+.shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 8px; }
+.shots img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--radius); background: var(--grey); }
+footer { padding: 28px 0 40px; color: var(--dim); font-size: 13px; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+
+@media (max-width: 760px) {
+  .grid, .shots { grid-template-columns: 1fr; }
+  nav.main a.hide-sm { display: none; }
+  .hero h1 { font-size: 28px; }
 }
-.device::after { /* specular sweep */
-  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .7) 48%, transparent 60%);
-  mix-blend-mode: overlay; opacity: .6;
-}
-.device img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 34px; }
-
-/* Icon row */
-.icons { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; padding: 72px 0 24px; }
-.tile { display: flex; flex-direction: column; align-items: center; gap: 10px; color: var(--ink); font-size: 14px; text-align: center; }
-.tile svg { width: 76px; height: 76px; transition: transform .6s var(--ease); }
-.tile:hover svg { animation: wobble .9s var(--ease); }
-.tile span small { display: block; color: var(--muted); font-size: 12px; }
-@keyframes wobble {
-  0% { transform: scale(1); }
-  30% { transform: scale(1.06, .94) skewX(-2deg); }
-  60% { transform: scale(.97, 1.04) skewX(1.5deg); }
-  100% { transform: scale(1); }
-}
-@media (max-width: 760px) { .icons { grid-template-columns: repeat(3, 1fr); } }
-
-/* Sections */
-.sec { padding: 110px 0; border-top: 1px solid var(--line); }
-.sec h2 { font-size: clamp(30px, 4vw, 48px); line-height: 1.1; letter-spacing: -.015em; margin: 0 0 14px; font-weight: 700; }
-.sec h2 small { display: block; font-size: 17px; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-top: 8px; }
-.sec p { color: var(--muted); max-width: 52ch; margin: 0; }
-.split { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
-.split.flip > :first-child { order: 2; }
-@media (max-width: 760px) { .split { grid-template-columns: 1fr; gap: 32px; } .split.flip > :first-child { order: 0; } }
-.glass {
-  border-radius: 28px; background: var(--glass); padding: 20px;
-  -webkit-backdrop-filter: blur(10px) saturate(1.5); backdrop-filter: blur(10px) saturate(1.5);
-  box-shadow: var(--rim), var(--shadow); border: 1px solid rgba(255, 255, 255, .7);
-  position: relative; overflow: hidden;
-}
-.glass img, .glass video { width: 100%; height: auto; border-radius: 18px; }
-.list { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 10px; color: var(--ink); }
-.list li::before { content: "\2022"; color: var(--blue); font-weight: 700; margin-right: 10px; }
-
-/* Ads */
-.ad-card { display: grid; gap: 12px; }
-.ad-pill { display: inline-block; font-size: 13px; font-weight: 600; color: #0b3a9e; background: rgba(0, 71, 214, .08); padding: 4px 10px; border-radius: 999px; width: max-content; }
-
-/* Demo links */
-.links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 40px; }
-.link-card {
-  display: block; padding: 26px; border-radius: 24px; color: var(--ink);
-  background: rgba(255, 255, 255, .4); box-shadow: var(--rim), 0 16px 40px -28px rgba(20, 40, 110, .3);
-  border: 1px solid rgba(255, 255, 255, .8); transition: transform .5s var(--ease);
-}
-.link-card:hover { transform: translateY(-4px); }
-.link-card b { display: block; font-size: 19px; margin-bottom: 6px; }
-.link-card span { color: var(--muted); font-size: 15px; }
-@media (max-width: 760px) { .links { grid-template-columns: 1fr; } }
-
-.shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 40px; }
-.shots img, .shots video { border-radius: 20px; background: #f2f5fb; aspect-ratio: 16 / 10; object-fit: cover; width: 100%; height: auto; }
-@media (max-width: 760px) { .shots { grid-template-columns: 1fr; } }
-
-.foot { padding: 48px 0 64px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
-.foot .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; }
-.foot a { color: var(--ink); }
-
-/* Scroll reveal and watery press */
-.reveal { opacity: 0; transform: translateY(24px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
-.reveal.in { opacity: 1; transform: none; }
-.press { position: relative; overflow: hidden; }
-.press::after {
-  content: ""; position: absolute; left: var(--x, 50%); top: var(--y, 50%); width: 10px; height: 10px; border-radius: 50%;
-  transform: translate(-50%, -50%) scale(0); background: rgba(120, 170, 255, .35);
-  pointer-events: none;
-}
-.press.rip::after { animation: ripple .7s var(--ease); }
-@keyframes ripple { to { transform: translate(-50%, -50%) scale(28); opacity: 0; } }
-
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-  .reveal { opacity: 1; transform: none; }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .device, .glass, .link-card, .bar, .btn-ghost { -webkit-backdrop-filter: none; backdrop-filter: none; background: #fff; }
+  .btn { transition: none; }
 }
 </style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content · 본문으로</a>
-
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <defs>
-    <linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset=".5" stop-color="#1d6bff"/><stop offset="1" stop-color="#0034b8"/></linearGradient>
-    <linearGradient id="gSky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9f1ff"/><stop offset=".55" stop-color="#37c3ff"/><stop offset="1" stop-color="#0a79c9"/></linearGradient>
-    <linearGradient id="gSaffron" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a3"/><stop offset=".55" stop-color="#ffb11f"/><stop offset="1" stop-color="#e07a00"/></linearGradient>
-    <linearGradient id="gCoral" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd0c4"/><stop offset=".55" stop-color="#ff6b57"/><stop offset="1" stop-color="#d02e3f"/></linearGradient>
-    <linearGradient id="gMint" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d4ffe9"/><stop offset=".55" stop-color="#2fd39a"/><stop offset="1" stop-color="#0d8d68"/></linearGradient>
-    <linearGradient id="gViolet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eadcff"/><stop offset=".55" stop-color="#9a5bff"/><stop offset="1" stop-color="#5418c4"/></linearGradient>
-    <radialGradient id="gSpec" cx=".35" cy=".25" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-  </defs>
-  <symbol id="i-shop" viewBox="0 0 76 76"><rect x="4" y="4" width="68" height="68" rx="22" fill="url(#gBlue)"/><path d="M24 30h28l-3 22H27z" fill="#fff" fill-opacity=".92"/><path d="M31 30c0-6 14-6 14 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="4" y="4" width="68" height="34" rx="22" fill="url(#gSpec)"/></symbol>
-  <symbol id="i-seller" viewBox="0 0 76 76"><rect x="4" y="4" width="68" height="68" rx="22" fill="url(#gSky)"/><path d="M22 36l16-14 16 14v18H22z" fill="#fff" fill-opacity=".92"/><rect x="34" y="42" width="8" height="12" fill="#0a79c9" fill-opacity=".6"/><rect x="4" y="4" width="68" height="34" rx="22" fill="url(#gSpec)"/></symbol>
-  <symbol id="i-console" viewBox="0 0 76 76"><rect x="4" y="4" width="68" height="68" rx="22" fill="url(#gSaffron)"/><rect x="22" y="24" width="32" height="22" rx="5" fill="#fff" fill-opacity=".92"/><path d="M28 52h20" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="4" y="4" width="68" height="34" rx="22" fill="url(#gSpec)"/></symbol>
-  <symbol id="i-ads" viewBox="0 0 76 76"><rect x="4" y="4" width="68" height="68" rx="22" fill="url(#gCoral)"/><path d="M22 40V32l26-10v30l-26-10z" fill="#fff" fill-opacity=".92"/><rect x="50" y="34" width="5" height="8" rx="2" fill="#fff" fill-opacity=".92"/><rect x="4" y="4" width="68" height="34" rx="22" fill="url(#gSpec)"/></symbol>
-  <symbol id="i-secure" viewBox="0 0 76 76"><rect x="4" y="4" width="68" height="68" rx="22" fill="url(#gMint)"/><path d="M38 20l16 6v10c0 10-7 17-16 20-9-3-16-10-16-20V26z" fill="#fff" fill-opacity=".92"/><path d="M31 38l5 5 9-10" fill="none" stroke="#0d8d68" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="4" y="4" width="68" height="34" rx="22" fill="url(#gSpec)"/></symbol>
-  <symbol id="i-lang" viewBox="0 0 76 76"><rect x="4" y="4" width="68" height="68" rx="22" fill="url(#gViolet)"/><circle cx="38" cy="38" r="15" fill="none" stroke="#fff" stroke-width="3" stroke-opacity=".95"/><path d="M23 38h30M38 23c-6 8-6 22 0 30M38 23c6 8 6 22 0 30" fill="none" stroke="#fff" stroke-width="2.4" stroke-opacity=".9"/><rect x="4" y="4" width="68" height="34" rx="22" fill="url(#gSpec)"/></symbol>
-</svg>
-
-<header class="bar">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
   <div class="wrap">
-    <a class="brand" href="#top"><i aria-hidden="true"></i>KOVIL</a>
-    <nav aria-label="Primary">
-      <a class="hide-sm" href="#product">Shop 쇼핑</a>
-      <a class="hide-sm" href="#seller">Seller 판매</a>
-      <a href="#console">Console 콘솔</a>
-      <a href="#demo">Demo 데모</a>
-      <a class="hide-sm" href="#security">Security 보안</a>
+    <a class="brand" href="#top" aria-label="KOVIL home"><b>kovil</b><i>STYLE</i></a>
+    <nav class="main" aria-label="Sections">
+      <a class="hide-sm" href="#shop">Shop</a>
+      <a class="hide-sm" href="#seller">Seller</a>
+      <a href="#console">Console</a>
+      <a href="#languages">Languages</a>
+      <a class="hide-sm" href="#security">Security</a>
     </nav>
   </div>
 </header>
 
 <main id="main">
-  <section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="hero" id="top">
     <div class="wrap">
-      <p class="eyebrow">Clothing first · 한국 생활을 위한 쇼핑</p>
-      <h1 id="hero-title">Shop Korea, in your language.</h1>
-      <p class="lede">Prices in won and dollars, Korean, English and Arabic. Built for newcomers in Korea.</p>
-      <div class="cta">
-        <a class="btn btn-primary press" href="app/">Try the customer app</a>
-        <a class="btn btn-ghost press" href="console/">Open the console</a>
+      <h1>Clothing marketplace for foreign residents in Korea.</h1>
+      <p>Shop, sell and manage orders in your own language. Built clothing-first, with secure payments and a control center for the operators. Everything here runs on demo data.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="app/">Open the customer app</a>
+        <a class="btn btn-ghost" href="console/">Open the console</a>
       </div>
-      <div class="device reveal" role="img" aria-label="KOVIL customer app home screen, demo data">
-        <img src="shots/customer-ko-desktop-home.png" alt="" width="280" height="600" onerror="this.remove()">
-      </div>
-      <nav class="icons reveal" aria-label="Features" style="max-width:820px;margin-left:auto;margin-right:auto">
-        <a class="tile press" href="#product"><svg aria-hidden="true"><use href="#i-shop"/></svg><span>Shop<small>쇼핑</small></span></a>
-        <a class="tile press" href="#seller"><svg aria-hidden="true"><use href="#i-seller"/></svg><span>Seller<small>판매</small></span></a>
-        <a class="tile press" href="#console"><svg aria-hidden="true"><use href="#i-console"/></svg><span>Console<small>콘솔</small></span></a>
-        <a class="tile press" href="#ads"><svg aria-hidden="true"><use href="#i-ads"/></svg><span>Ads<small>광고</small></span></a>
-        <a class="tile press" href="#security"><svg aria-hidden="true"><use href="#i-secure"/></svg><span>Security<small>보안</small></span></a>
-        <a class="tile press" href="#demo"><svg aria-hidden="true"><use href="#i-lang"/></svg><span>Languages<small>언어</small></span></a>
-      </nav>
-    </div>
-  </section>
-
-  <section class="sec" id="product" aria-labelledby="t-shop">
-    <div class="wrap split">
-      <div class="reveal">
-        <h2 id="t-shop">Shop the app<small>쇼핑 앱</small></h2>
-        <p>Browse clothing by size, season and fit. Size charts open in a sheet you can drag away.</p>
-        <ul class="list">
-          <li>Search and filters with tabs</li>
-          <li>Size chart and add to cart in one sheet</li>
-          <li>Demo data only, no orders are placed</li>
-        </ul>
-      </div>
-      <figure class="glass reveal" style="margin:0">
-        <video muted loop playsinline preload="none" data-src="clips/customer-shop-sheet-desktop.mp4" aria-label="Product to size chart, drag to dismiss, add to cart"></video>
-        <figcaption style="position:absolute;width:1px;height:1px;overflow:hidden">Shop sheet demo clip</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section class="sec" id="seller" aria-labelledby="t-seller">
-    <div class="wrap split flip">
-      <div class="reveal">
-        <h2 id="t-seller">Seller mode<small>판매자 모드</small></h2>
-        <p>Sellers list items, manage stock and see review status in the same app, with a seller-only area.</p>
-        <ul class="list">
-          <li>Seller tools are kept out of the shopper bundle</li>
-          <li>Review queue with approve and reject</li>
-        </ul>
-      </div>
-      <figure class="glass reveal" style="margin:0">
-        <video muted loop playsinline preload="none" data-src="clips/customer-tabs-search-desktop.mp4" aria-label="Tab switching and search with filters"></video>
-        <figcaption style="position:absolute;width:1px;height:1px;overflow:hidden">Seller and tabs demo clip</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section class="sec" id="console" aria-labelledby="t-console">
-    <div class="wrap split">
-      <div class="reveal">
-        <h2 id="t-console">Control Center<small>관리 콘솔</small></h2>
-        <p>One console for operators: dashboards, review queues and approvals with clear audit trails.</p>
-        <ul class="list">
-          <li>Route guards driven by session and permissions</li>
-          <li>Approve with a confirmation toast</li>
-        </ul>
-      </div>
-      <figure class="glass reveal" style="margin:0">
-        <video muted loop playsinline preload="none" data-src="clips/console-review-approve-desktop.mp4" aria-label="Dashboard, review queue, approve with toast"></video>
-        <figcaption style="position:absolute;width:1px;height:1px;overflow:hidden">Console review demo clip</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section class="sec" id="ads" aria-labelledby="t-ads">
-    <div class="wrap split flip">
-      <div class="ad-card reveal">
-        <span class="ad-pill">Sponsored · 광고</span>
-        <h2 id="t-ads">Ads and app-open launch<small>광고 · 앱 실행 광고</small></h2>
-        <p>Sellers can run product ads and an app-open launch ad shown when the app starts.</p>
-      </div>
-      <figure class="glass reveal" style="margin:0">
-        <img src="shots/web-ko-desktop-home.png" alt="Website home page with a sponsored product placement, demo data" width="1280" height="800" loading="lazy" onerror="this.remove()">
-      </figure>
-    </div>
-  </section>
-
-  <section class="sec" id="security" aria-labelledby="t-security">
-    <div class="wrap reveal">
-      <h2 id="t-security">Security and payments<small>보안 · 결제</small></h2>
-      <p>Payments stay in test mode for this demo. Secrets never ship in the client, and every endpoint requires a session.</p>
-      <div class="links" style="grid-template-columns:repeat(3,1fr)">
-        <div class="link-card"><b>No real money</b><span>Demo payments are simulated. No cards or bank data are collected.</span></div>
-        <div class="link-card"><b>Least privilege</b><span>Console access follows server-side permission checks.</span></div>
-        <div class="link-card"><b>Reviewed</b><span>Security policy and disclosure steps are in the repository.</span></div>
+      <div class="meta">
+        <span class="chip pink">Demo data</span>
+        <span class="chip">English default</span>
+        <span class="chip">21 languages</span>
+        <span class="chip">WCAG 2.2 AA</span>
       </div>
     </div>
-  </section>
+  </div>
 
-  <section class="sec" id="demo" aria-labelledby="t-demo">
+  <section class="block" id="shop" aria-labelledby="t-shop">
     <div class="wrap">
-      <h2 id="t-demo">Live demos<small>라이브 데모</small></h2>
-      <p>Open a demo in your browser. Demo data only.</p>
-      <div class="links">
-        <a class="link-card press" href="app/"><b>Customer app · 고객 앱</b><span>Shop, cart and search with demo data.</span></a>
-        <a class="link-card press" href="console/"><b>Console · 관리 콘솔</b><span>Dashboard, review queue and approvals.</span></a>
-        <a class="link-card press" href="https://github.com/EricWijesinghe/Kovil" rel="noopener"><b>Source · 소스</b><span>Code, docs and roadmap on GitHub.</span></a>
+      <h2 id="t-shop">Shop</h2>
+      <p class="lead">Consumer app for phone and PWA: browse by category, product detail with size and options, cart, checkout and order tracking.</p>
+      <div class="grid">
+        <a class="card" href="app/"><b>Browse and search</b><span>Categories, filters and recent items.</span></a>
+        <a class="card" href="app/"><b>Product and cart</b><span>Sizes, options, coupons and a sticky buy bar.</span></a>
+        <a class="card" href="app/"><b>Orders and returns</b><span>Track shipments, request refunds and claims.</span></a>
       </div>
-      <div id="gallery" class="shots" aria-label="Screenshots and clips"></div>
-      <p style="margin-top:28px;font-size:14px">
-        <a href="https://github.com/EricWijesinghe/Kovil/blob/main/docs/03-architecture.md" id="architecture">Architecture</a> ·
-        <a href="https://github.com/EricWijesinghe/Kovil/blob/main/docs/05-roadmap.md">Roadmap</a> ·
-        <a href="https://github.com/EricWijesinghe/Kovil/blob/main/SECURITY.md">Security policy</a>
-      </p>
+    </div>
+  </section>
+
+  <section class="block" id="seller" aria-labelledby="t-seller">
+    <div class="wrap">
+      <h2 id="t-seller">Seller center</h2>
+      <p class="lead">Today's tasks, orders, shipping, invoices and buyer chat in one place. Responsive: a card list on phones, a sidebar layout on desktop.</p>
+    </div>
+  </section>
+
+  <section class="block" id="console" aria-labelledby="t-console">
+    <div class="wrap">
+      <h2 id="t-console">Admin console</h2>
+      <p class="lead">Review queue, seller management, fee and coupon settings, refunds, community moderation and member roles.</p>
+      <div class="actions"><a class="btn btn-ghost" href="console/">Open the console</a></div>
+    </div>
+  </section>
+
+  <section class="block" id="security" aria-labelledby="t-security">
+    <div class="wrap">
+      <h2 id="t-security">Security and payments</h2>
+      <p class="lead">Every money movement is recorded in a ledger. Roles are enforced by permissions, and sensitive actions are audited. Payment providers stay off until they are configured.</p>
+    </div>
+  </section>
+
+  <section class="block" id="languages" aria-labelledby="t-languages">
+    <div class="wrap">
+      <h2 id="t-languages">Languages</h2>
+      <p class="lead">English is the default in every app. Switch to any of the languages below from the language menu.</p>
+      <div class="langs" aria-label="Supported languages">
+        <span>English</span><span>Korean</span><span>Nepali</span><span>Hindi</span><span>Sinhala</span><span>Vietnamese</span><span>Chinese</span><span>Uzbek</span><span>Russian</span><span>Mongolian</span><span>Thai</span><span>Indonesian</span><span>Filipino</span><span>Burmese</span><span>Khmer</span><span>Bengali</span><span>Urdu</span><span>Kazakh</span><span>Kyrgyz</span><span>Japanese</span><span>Arabic</span>
+      </div>
+      <p class="note">Translations of user-facing text are reviewed before release. Machine translation is never shown without a review step.</p>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="t-demo">
+    <div class="wrap">
+      <h2 id="t-demo">Live demos and sources</h2>
+      <p class="lead">Open the apps, read the architecture, or follow the roadmap.</p>
+      <div class="grid">
+        <a class="card" href="app/"><b>Customer app</b><span>Shop, cart and search with demo data.</span></a>
+        <a class="card" href="console/"><b>Admin console</b><span>Dashboard, review queue and approvals.</span></a>
+        <a class="card" href="https://github.com/EricWijesinghe/Kovil" rel="noopener"><b>Source on GitHub</b><span>Code, docs and decisions.</span></a>
+      </div>
+      <div id="gallery" class="shots" aria-label="Screenshots"></div>
     </div>
   </section>
 </main>
 
-<footer class="foot">
+<footer>
   <div class="wrap">
-    <span>KOVIL · Demo data, no real orders or accounts · 데모 데이터</span>
-    <span><a href="https://github.com/EricWijesinghe/Kovil/blob/main/LICENSE">License</a> · <a href="mailto:EricWijesinghe@hotmail.com">Contact</a></span>
+    <span>KOVIL · Demo build with demo data</span>
+    <span>
+      <a href="https://github.com/EricWijesinghe/Kovil/blob/main/docs/03-architecture.md" id="architecture">Architecture</a> ·
+      <a href="https://github.com/EricWijesinghe/Kovil/blob/main/docs/05-roadmap.md">Roadmap</a> ·
+      <a href="https://github.com/EricWijesinghe/Kovil/blob/main/SECURITY.md">Security policy</a> ·
+      <a href="https://github.com/EricWijesinghe/Kovil/blob/main/LICENSE">License</a> ·
+      <a href="https://github.com/EricWijesinghe/Kovil/issues">Issues</a>
+    </span>
   </div>
 </footer>
 
 <script>
-(() => {
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const io = "IntersectionObserver" in window ? new IntersectionObserver((entries) => {
-    for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
-  }, { rootMargin: "0px 0px -8% 0px" }) : null;
-  document.querySelectorAll(".reveal").forEach((el) => (io && !reduce ? io.observe(el) : el.classList.add("in")));
-
-  // Videos load only when near the viewport; they are decorative, so they are not announced.
-  const vio = "IntersectionObserver" in window ? new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      if (!e.isIntersecting) continue;
-      const v = e.target;
-      if (v.dataset.src) { v.src = v.dataset.src; delete v.dataset.src; }
-      if (!reduce) v.play().catch(() => {});
-      vio.unobserve(v);
-    }
-  }) : null;
-  document.querySelectorAll("video[data-src]").forEach((v) => (vio ? vio.observe(v) : (v.src = v.dataset.src)));
-
-  // Watery press: ripple from the pointer position.
-  document.querySelectorAll(".press").forEach((el) => {
-    el.addEventListener("pointerdown", (ev) => {
-      const r = el.getBoundingClientRect();
-      el.style.setProperty("--x", `${ev.clientX - r.left}px`);
-      el.style.setProperty("--y", `${ev.clientY - r.top}px`);
-      el.classList.remove("rip"); void el.offsetWidth; el.classList.add("rip");
-    });
-  });
-
-  // Gallery: built from the latest e2e screenshots; empty if none were published.
-  fetch("shots.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : [])).then((files) => {
-    const gallery = document.getElementById("gallery");
-    for (const f of files.slice(0, 6)) {
-      const img = new Image();
-      img.loading = "lazy"; img.width = 640; img.height = 400;
-      img.src = `shots/${f}`; img.alt = "KOVIL app screenshot, demo data";
-      gallery.append(img);
-    }
-  }).catch(() => {});
-})();
+// Gallery is built from the latest e2e screenshots; empty when none were published.
+fetch("shots.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : [])).then((files) => {
+  const gallery = document.getElementById("gallery");
+  for (const f of files.slice(0, 6)) {
+    const img = document.createElement("img");
+    img.loading = "lazy";
+    img.width = 640;
+    img.height = 400;
+    img.alt = "KOVIL app screenshot, demo data";
+    img.src = `shots/${f}`;
+    img.onerror = () => img.remove();
+    gallery.append(img);
+  }
+}).catch(() => {});
 </script>
 </body>
 </html>

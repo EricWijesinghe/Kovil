@@ -13,9 +13,9 @@ test("unrelated hexes and token references pass", () => {
   assert.deepEqual(findLiterals('tone={color.savings.text} c="#FFFFFF"', guardedHexes(tokens)), []);
 });
 
-test("rev.4 action blue and sparkle roles are guarded", () => {
-  const t = { color: { saffron: { $value: "#F5A524" }, action: { bg: { $value: "#2563EB" }, onBg: { $value: "#FFFFFF" } }, savings: {}, urgency: {}, trust: {}, sparkle: { bg: { $value: "#FFC93C" } } } };
-  assert.deepEqual(guardedHexes(t).sort(), ["#2563EB", "#F5A524", "#FFC93C"]);
+test("rev.6 black action and pink tint roles are guarded; neutrals are not", () => {
+  const t = { color: { saffron: { $value: "#FFC9DD" }, action: { bg: { $value: "#111111" }, onBg: { $value: "#FFFFFF" } }, savings: {}, urgency: {}, trust: {}, sparkle: { bg: { $value: "#FFC9DD" } } } };
+  assert.deepEqual(guardedHexes(t).sort(), ["#111111", "#FFC9DD"]);
 });
 
 test("neutral white/black are never guarded even when a role reuses them", () => {

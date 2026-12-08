@@ -4,10 +4,10 @@ export function HeroArt() {
     <svg className="k-hero-art" viewBox="0 0 500 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
       <defs>
         <radialGradient id="k-orb" cx="36%" cy="30%" r="72%">
-          <stop offset="0" stopColor="#CFE6FF" />
-          <stop offset="0.35" stopColor="#4A8BF5" />
-          <stop offset="0.8" stopColor="#1D4ED8" />
-          <stop offset="1" stopColor="#1E3FA8" />
+          <stop offset="0" stopColor="#F4F4F5" />
+          <stop offset="0.35" stopColor="#777777" />
+          <stop offset="0.8" stopColor="#111111" />
+          <stop offset="1" stopColor="#111111" />
         </radialGradient>
         <radialGradient id="k-sheen" cx="50%" cy="50%" r="50%">
           <stop offset="0" stopColor="#FFFFFF" stopOpacity="0.9" />
@@ -15,7 +15,7 @@ export function HeroArt() {
         </radialGradient>
         <radialGradient id="k-sun" cx="40%" cy="35%" r="70%">
           <stop offset="0" stopColor="#FFF3B8" />
-          <stop offset="1" stopColor="#FFC93C" />
+          <stop offset="1" stopColor="#FFC9DD" />
         </radialGradient>
       </defs>
       <ellipse cx="250" cy="352" rx="190" ry="22" fill="#1B2B44" opacity="0.12" />
@@ -27,10 +27,10 @@ export function HeroArt() {
       <path
         d="M420 52 L430 84 L462 94 L430 104 L420 136 L410 104 L378 94 L410 84 Z"
         fill="url(#k-sun)"
-        stroke="#F5A524"
+        stroke="#FF3E8A"
         strokeWidth="2"
       />
-      <circle cx="78" cy="64" r="7" fill="#FFC93C" />
+      <circle cx="78" cy="64" r="7" fill="#FFC9DD" />
     </svg>
   );
 }

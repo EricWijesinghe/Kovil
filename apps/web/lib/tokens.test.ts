@@ -7,7 +7,7 @@ describe("tokenCss", () => {
   });
 
   it("resolves alias references to concrete colours", () => {
-    expect(tokenCss).toContain("--k-color-action-bg: #2563EB;");
+    expect(tokenCss).toContain("--k-color-action-bg: #111111;");
     // Only the :root block braces may remain; no unresolved "{group.token}" references.
     expect(tokenCss.slice(":root{".length)).not.toContain("{");
   });

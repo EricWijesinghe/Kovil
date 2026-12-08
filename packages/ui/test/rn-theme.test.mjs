@@ -15,20 +15,20 @@ const dictionary = { allTokens: flatten(tokensJson).filter((t) => t.path[0] !== 
 
 test("aurora and blobs are rebuilt as ADR-030 ordered arrays", () => {
   const { color } = themeFrom(dictionary);
-  assert.deepEqual(color.aurora, ["#FFFFFF", "#F4F9FF", "#EEF6FF", "#FFFFFF"]);
-  assert.deepEqual(color.blobs, ["#FBFDFF", "#F7FAFF", "#FCFEFF", "#F4F8FD"]);
+  assert.deepEqual(color.aurora, ["#FFFFFF", "#F4F4F5", "#FAFAFA", "#FFFFFF"]);
+  assert.deepEqual(color.blobs, ["#FFFFFF", "#FAFAFA", "#FFFFFF", "#F4F4F5"]);
 });
 
 test("elevation is exported as numbers for shadows", () => {
   const { elevation } = themeFrom(dictionary);
-  assert.deepEqual(elevation.card, { offsetY: 8, radius: 24, opacity: 0.08 });
+  assert.deepEqual(elevation.card, { offsetY: 2, radius: 8, opacity: 0.06 });
 });
 
 test("gradient tuples keep the shape Kovil components expect", () => {
   const { gradient } = themeFrom(dictionary);
   assert.equal(gradient.cta.length, 2);
   assert.equal(gradient.tiles.length, 5);
-  assert.deepEqual(gradient.tiles[1], ["#22D3EE", "#0EA5E9"]);
+  assert.deepEqual(gradient.tiles[1], ["#D9D9D9", "#EEEEEE"]);
 });
 
 test("declarations type tuples with exact length", () => {

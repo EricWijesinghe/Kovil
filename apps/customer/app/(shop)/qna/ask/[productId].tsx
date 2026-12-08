@@ -1,4 +1,4 @@
-import { Button, Failed, Field, Press, Screen, Txt, space } from "@kovil/ui";
+import { Button, Failed, Field, Icon, Press, Screen, Txt, color, space } from "@kovil/ui";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
@@ -53,7 +53,12 @@ export default function AskQuestionScreen() {
           accessibilityLabel={t("qna.secretToggle")}
           onPress={() => setSecret((s) => !s)}
         >
-          <Txt>{secret ? "☑" : "☐"} {t("qna.secretToggle")}</Txt>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
+            <View style={{ width: 20, height: 20, borderRadius: 6, borderWidth: 1.5, borderColor: color.text, alignItems: "center", justifyContent: "center", backgroundColor: secret ? color.text : color.action.onBg }}>
+              {secret ? <Icon name="check" size={14} color={color.action.onBg} /> : null}
+            </View>
+            <Txt>{t("qna.secretToggle")}</Txt>
+          </View>
         </Press>
       </View>
       <Txt dim>{t("qna.secretHelp")}</Txt>
