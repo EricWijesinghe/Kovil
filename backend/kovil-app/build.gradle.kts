@@ -43,7 +43,16 @@ dependencies {
     testRuntimeOnly(libs.junit.platform.launcher)
 }
 
-tasks.bootJar { archiveFileName = "kovil-app.jar" }
+tasks.bootJar {
+    archiveFileName = "kovil-app.jar"
+    manifest {
+        attributes(
+            "Implementation-Vendor" to "Eric Wijesinghe <EricWijesinghe@hotmail.com>",
+            "Implementation-Title" to "kovil-app",
+            "Application-License" to "Proprietary. Copyright (c) 2026 Eric Wijesinghe. All rights reserved.",
+        )
+    }
+}
 
 tasks.jacocoTestCoverageVerification {
     violationRules {

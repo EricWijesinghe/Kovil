@@ -88,3 +88,14 @@ export function expiryChipDays(endsAt: string, now: Date): number | null {
   const days = daysUntilExpiry(endsAt, now);
   return days >= 1 && days <= EXPIRY_CHIP_MAX_DAYS ? days : null;
 }
+
+/** Window for the wallet "expiring soon" notice. */
+export const EXPIRING_WINDOW_DAYS = 7;
+
+/** Usable coupons that end within the window, soonest first. */
+export function expiringSoon(coupons: WalletCoupon[], now: Date, windowDays = EXPIRING_WINDOW_DAYS): WalletCoupon[] {
+  const horizon = now.getTime() + windowDays * 24 * 60 * 60 * 1000;
+  return usableCoupons(coupons, now)
+    .filter((c) => new Date(c.endsAt).getTime() <= horizon)
+    .sort((a, b) => new Date(a.endsAt).getTime() - new Date(b.endsAt).getTime());
+}
