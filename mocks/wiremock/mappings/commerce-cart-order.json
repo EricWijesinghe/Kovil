@@ -1,0 +1,110 @@
+{
+  "mappings": [
+    {
+      "name": "Cart (GET /v1/cart), one seller, one line, inline body matches Cart schema",
+      "priority": 1,
+      "request": {
+        "method": "GET",
+        "urlPath": "/v1/cart",
+        "headers": { "Authorization": { "matches": "Bearer .+" } }
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": {
+          "sellers": [
+            {
+              "sellerId": "seller-mock-1",
+              "identity": {
+                "name": "Mock Seller",
+                "representative": "Mock Rep",
+                "mailOrderNo": "2026-서울-0000",
+                "businessNo": "000-00-00000",
+                "contact": "02-0000-0000",
+                "address": "Seoul (mock)"
+              },
+              "subtotalKrw": 25000,
+              "items": [
+                {
+                  "skuId": "sku-mock-1",
+                  "productId": "prod-mock-1",
+                  "productTitle": "Linen shirt",
+                  "size": "M",
+                  "color": "Black",
+                  "qty": 1,
+                  "unitPriceKrw": 25000,
+                  "lineTotalKrw": 25000,
+                  "available": true,
+                  "availableStock": 3
+                }
+              ]
+            }
+          ],
+          "itemCount": 1,
+          "totalKrw": 25000,
+          "currency": "KRW"
+        }
+      }
+    },
+    {
+      "name": "Checkout (POST /v1/orders), CREATED with Toss params, inline body matches CheckoutOrder schema",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPath": "/v1/orders",
+        "headers": { "Idempotency-Key": { "matches": ".+" } }
+      },
+      "response": {
+        "status": 201,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": {
+          "orderId": "ord-mock-1",
+          "status": "CREATED",
+          "amountKrw": 25000,
+          "orderName": "Linen shirt",
+          "expiresAt": "2026-12-08T10:15:00+09:00",
+          "toss": {
+            "clientKey": "test_ck_mock",
+            "orderId": "ord-mock-1",
+            "amount": 25000,
+            "orderName": "Linen shirt",
+            "successUrl": "https://localhost/checkout/success",
+            "failUrl": "https://localhost/checkout/fail",
+            "customerKey": "cust-mock-1"
+          }
+        }
+      }
+    },
+    {
+      "name": "Seller marks order preparing (POST /v1/seller/orders/{id}/preparing), SellerOrder body",
+      "priority": 1,
+      "request": {
+        "method": "POST",
+        "urlPath": "/v1/seller/orders/so-mock-1/preparing"
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": {
+          "id": "so-mock-1",
+          "status": "PREPARING",
+          "subtotalKrw": 25000,
+          "items": [
+            {
+              "id": "oi-mock-1",
+              "skuId": "sku-mock-1",
+              "productId": "prod-mock-1",
+              "productTitle": "Linen shirt",
+              "size": "M",
+              "color": "Black",
+              "qty": 1,
+              "unitPriceKrw": 25000,
+              "lineTotalKrw": 25000
+            }
+          ],
+          "shipment": null
+        }
+      }
+    }
+  ]
+}
