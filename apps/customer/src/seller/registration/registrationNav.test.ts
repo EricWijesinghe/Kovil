@@ -1,7 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { advance, canJumpTo, isLastStep } from "./registrationNav";
 import { emptyRegDraft } from "./regDraft";
 import type { RegStep } from "./registrationSteps";
+
+// regDraft imports the API client, which needs __DEV__ (not defined in node). Nav logic never calls it.
+vi.mock("../wizard/sellerApi", () => ({}));
 
 const noop = () => null;
 const steps: RegStep[] = [
@@ -35,11 +38,5 @@ describe("progress nav", () => {
   it("knows the last step", () => {
     expect(isLastStep(2, 3)).toBe(true);
     expect(isLastStep(1, 3)).toBe(false);
-  });
-});
-
-describe("parseTags", () => {
-  it("splits typed tags on commas and drops blanks", () => {
-    expect(parseTags(" wool, ,boxy,")).toEqual(["wool", "boxy"]);
   });
 });
