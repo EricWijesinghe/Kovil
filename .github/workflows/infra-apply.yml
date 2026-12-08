@@ -102,4 +102,6 @@ jobs:
           echo "guard ok: every changed resource is KOVIL"
           terraform show -no-color tfplan | grep -E '^Plan:' || true
       - name: Apply saved plan
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: terraform apply -input=false -no-color tfplan
