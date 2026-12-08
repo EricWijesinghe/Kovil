@@ -17,6 +17,7 @@ import com.kovil.shared.error.ProblemException;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.security.Role;
 import java.util.List;
+import org.springframework.context.ApplicationEventPublisher;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -32,13 +33,15 @@ class RoleServiceReplaceTest {
 
   private RoleRepository roles;
   private AuditWriter audit;
+  private ApplicationEventPublisher events;
   private RoleService service;
 
   @BeforeEach
   void setUp() {
     roles = mock(RoleRepository.class);
     audit = mock(AuditWriter.class);
-    service = new RoleService(roles, audit);
+    events = mock(ApplicationEventPublisher.class);
+    service = new RoleService(roles, audit, events);
     when(roles.userIdFor(TARGET)).thenReturn(Optional.of(TARGET_ID));
   }
 
