@@ -5,6 +5,7 @@ import com.kovil.shared.security.Role;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -18,6 +19,9 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 /**
  * Stateless bearer-token API. Public routes are listed explicitly; everything else requires a valid
@@ -81,11 +85,24 @@ class SecurityConfig {
     "/v1/notify/ses/events"
   };
 
+  /** Console API. Method-level @PreAuthorize adds narrower checks on top. */
+  static final String ADMIN_ROUTES = "/v1/admin/**";
+
+  static final String[] ADMIN_ROLES = {"DEVELOPER", "ADMIN", "FINANCE", "STAFF"};
+
   @Bean
-  SecurityFilterChain apiFilterChain(HttpSecurity http, RolePermissionService perms)
+  SecurityFilterChain apiFilterChain(
+      HttpSecurity http,
+      RolePermissionService perms,
+      @Value(
+              "${kovil.cors.allowed-origins:"
+                  + "https://kovilstyle.com,https://www.kovilstyle.com,"
+                  + "https://app.kovilstyle.com,https://console.kovilstyle.com}")
+          List<String> allowedOrigins)
       throws Exception {
     // CSRF is off: no cookie-based auth on these routes; every call carries a bearer token.
-    http.csrf(csrf -> csrf.disable())
+    http.cors(cors -> cors.configurationSource(corsSource(allowedOrigins)))
+        .csrf(csrf -> csrf.disable())
         .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(
             auth ->
@@ -95,6 +112,10 @@ class SecurityConfig {
                     .permitAll()
                     .requestMatchers(HttpMethod.POST, PUBLIC_POST_ROUTES)
                     .permitAll()
+                    // Console surface: SELLER and CUSTOMER are refused here, before any controller
+                    // runs.
+                    .requestMatchers(ADMIN_ROUTES)
+                    .hasAnyRole(ADMIN_ROLES)
                     .anyRequest()
                     .authenticated())
         .exceptionHandling(
@@ -113,6 +134,18 @@ class SecurityConfig {
         .oauth2ResourceServer(
             oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtConverter(perms))));
     return http.build();
+  }
+
+  /** Browser CORS allowlist: exact origins only, bearer auth, no credentialed cookies. */
+  static CorsConfigurationSource corsSource(List<String> allowedOrigins) {
+    CorsConfiguration config = new CorsConfiguration();
+    config.setAllowedOrigins(allowedOrigins);
+    config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+    config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Idempotency-Key"));
+    config.setMaxAge(600L);
+    UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+    source.registerCorsConfiguration("/**", config);
+    return source;
   }
 
   static JwtAuthenticationConverter jwtConverter(RolePermissionService perms) {

@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { REASON_MAX, canDecide, canInspect, validateInspectionNote, validateRejectReason } from "./returns";
+import { REASON_MAX, awaitsReturn, canDecide, canInspect, validateInspectionNote, validateRejectReason } from "./returns";
 
 describe("return decisions", () => {
   it("allows approve/reject only while REQUESTED", () => {
     expect(canDecide({ status: "REQUESTED" })).toBe(true);
     expect(canDecide({ status: "APPROVED" })).toBe(false);
+  });
+
+  it("shows the awaiting-return state only after approval", () => {
+    expect(awaitsReturn({ status: "APPROVED" })).toBe(true);
+    expect(awaitsReturn({ status: "REQUESTED" })).toBe(false);
   });
 
   it("allows inspection only after RECEIVED", () => {

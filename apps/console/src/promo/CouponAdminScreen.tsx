@@ -7,7 +7,9 @@ import { errorMessage } from "../api/errors";
 import { Gate } from "../ui/Gate";
 import { Button, Failed, Field, Loading, Muted, PageTitle, Panel } from "../ui/primitives";
 import { t } from "../i18n/useT";
+import { canManageSellerCoupons } from "../auth/policy";
 import { type CouponForm, parseUserIds, toCreateRequest, validateCouponForm } from "./couponRules";
+import { DuplicateRuleToggle, SellerCouponReview } from "./SellerCouponReview";
 
 const promoApi = createPromoAdminApi(createApiClient(env, navigator.language));
 const QUERY_KEY = ["promo", "coupons"];
@@ -18,10 +20,10 @@ const EMPTY_FORM: CouponForm = {
 
 /** Coupon administration: define coupons, pause or resume, and auto-issue to users. */
 export function CouponAdminScreen() {
-  return <Gate min="ADMIN">{() => <CouponAdmin />}</Gate>;
+  return <Gate min="ADMIN">{(me) => <CouponAdmin canManage={canManageSellerCoupons(me.role)} />}</Gate>;
 }
 
-function CouponAdmin() {
+function CouponAdmin({ canManage }: { canManage: boolean }) {
   const list = useQuery({ queryKey: QUERY_KEY, queryFn: () => promoApi.list() });
   const [created, setCreated] = useState<CreatedCoupon | null>(null);
   return (
@@ -29,6 +31,8 @@ function CouponAdmin() {
       <PageTitle>{t("promo.admin.title")}</PageTitle>
       <div className="flex flex-col gap-4">
         <CouponCreateForm onCreated={setCreated} />
+        <SellerCouponReview canManage={canManage} />
+        <DuplicateRuleToggle canManage={canManage} />
         {created ? <Muted>{t("promo.admin.generatedCode", { code: created.code })}</Muted> : null}
         {list.isPending ? <Loading label={t("cn.loading")} /> : null}
         {list.isError ? <Failed message={errorMessage(list.error)} retryLabel={t("cn.retry")} onRetry={() => void list.refetch()} /> : null}

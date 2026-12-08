@@ -7,7 +7,7 @@ export function ReturnEntryButton({ orderId }: { orderId: string }) {
   const { t } = useT();
   return (
     <Button
-      label={t("returns.start")}
+      label={t("claim.entryLabel")}
       kind="glass"
       onPress={() => router.push({ pathname: "/(shop)/returns/new", params: { orderId } })}
     />

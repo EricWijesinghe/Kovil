@@ -38,7 +38,57 @@ class CouponSpecTest {
   void endMustBeAfterStart() {
     CreateCouponRequest bad =
         new CreateCouponRequest(
-            "n", null, "PLATFORM", null, "FIXED", 1_000L, null, null, null, END, START, null, null);
+            "n",
+            null,
+            "PLATFORM",
+            null,
+            "FIXED",
+            1_000L,
+            null,
+            null,
+            null,
+            END,
+            START,
+            null,
+            null,
+            null,
+            null);
+    assertInvalid(bad);
+  }
+
+  @Test
+  void percentAboveSeventyIsFlaggedForReview() {
+    CouponSpec spec = CouponSpec.of(request("PLATFORM", null, "PERCENT", null, 71, null, null));
+
+    assertThat(spec.needsReview()).isTrue();
+  }
+
+  @Test
+  void percentAtSeventyIsNotFlagged() {
+    CouponSpec spec = CouponSpec.of(request("PLATFORM", null, "PERCENT", null, 70, null, null));
+
+    assertThat(spec.needsReview()).isFalse();
+  }
+
+  @Test
+  void unknownIssuanceModeIsRejected() {
+    CreateCouponRequest bad =
+        new CreateCouponRequest(
+            "n",
+            null,
+            "PLATFORM",
+            null,
+            "FIXED",
+            1_000L,
+            null,
+            null,
+            null,
+            START,
+            END,
+            null,
+            null,
+            "AUCTION",
+            null);
     assertInvalid(bad);
   }
 
@@ -49,6 +99,7 @@ class CouponSpecTest {
   private static CreateCouponRequest request(
       String funding, Long seller, String kind, Long value, Integer pct, Long cap, Long min) {
     return new CreateCouponRequest(
-        "summer", null, funding, seller, kind, value, pct, cap, min, START, END, null, null);
+        "summer", null, funding, seller, kind, value, pct, cap, min, START, END, null, null, null,
+        null);
   }
 }

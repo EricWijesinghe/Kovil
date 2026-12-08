@@ -2883,6 +2883,37 @@ paths:
           $ref: '#/components/responses/Problem'
         '404':
           $ref: '#/components/responses/Problem'
+  /v1/returns/{id}/help:
+    post:
+      operationId: requestReturnHelp
+      summary: Ask Kovil to step in on a rejected claim (starts the 10-business-day escalation timer)
+      tags:
+      - returns
+      x-permission: return:request
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Return request with help state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReturnView'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
   /v1/orders/{orderId}/shipments:
     get:
       operationId: listMyOrderShipments
@@ -3570,6 +3601,83 @@ paths:
           $ref: '#/components/responses/Problem'
         '403':
           $ref: '#/components/responses/Problem'
+  /v1/seller/settlements:
+    get:
+      operationId: getSettlementStatement
+      summary: Caller's settlement lines for a Seoul-day period (default last 30 days, max 366 days, max 200 lines)
+      tags:
+      - settlement
+      x-permission: seller:balance:read (SELLER, own rows only)
+      parameters:
+      - name: from
+        in: query
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        schema:
+          type: string
+          format: date
+      responses:
+        '200':
+          description: Expected and completed totals with per-order fee split and rate snapshot
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [from, to, expectedKrw, completedKrw, grossKrw, commissionKrw, pgFeeKrw, lines]
+                properties:
+                  from:
+                    type: string
+                    format: date
+                  to:
+                    type: string
+                    format: date
+                  expectedKrw:
+                    type: integer
+                    format: int64
+                  completedKrw:
+                    type: integer
+                    format: int64
+                  grossKrw:
+                    type: integer
+                    format: int64
+                  commissionKrw:
+                    type: integer
+                    format: int64
+                  pgFeeKrw:
+                    type: integer
+                    format: int64
+                  lines:
+                    type: array
+                    items:
+                      type: object
+  /v1/seller/settlements/statement.csv:
+    get:
+      operationId: getSettlementStatementCsv
+      summary: CSV statement for the same period; all lines, no cap
+      tags:
+      - settlement
+      x-permission: seller:balance:read (SELLER, own rows only)
+      parameters:
+      - name: from
+        in: query
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        schema:
+          type: string
+          format: date
+      responses:
+        '200':
+          description: text/csv attachment
+          content:
+            text/csv:
+              schema:
+                type: string
   /v1/seller/payouts:
     get:
       operationId: listMyPayouts
@@ -9407,6 +9515,26 @@ components:
         requestedAt:
           type: string
           format: date-time
+        sellerId:
+          type: integer
+          format: int64
+          description: Seller id, used to open the claim chat thread
+        rejectReason:
+          type:
+          - string
+          - 'null'
+          description: Seller's rejection reason, set once REJECTED
+        helpRequestedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        helpEscalationDueAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: Business-day escalation deadline after a help request
     PickupRequest:
       type: object
       required:
@@ -11170,6 +11298,7 @@ components:
         ticket: {$ref: "#/components/schemas/SupportTicketSummary"}
         requesterId: {type: string, format: uuid}
         assigneeId: {type: [string, "null"], format: uuid}
+        overdue: {type: boolean, description: "Open with no staff reply after 24 business hours (Asia/Seoul, Mon-Fri 09:00-18:00)"}
     AdminSupportTicketDetail:
       type: object
       properties:

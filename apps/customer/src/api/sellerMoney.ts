@@ -69,5 +69,35 @@ export const getPayoutAccount = (token: string) =>
 export const setPayoutAccount = (token: string, body: PayoutAccountRequest) =>
   apiRequest<PayoutAccount>("/v1/seller/payout-account", { method: "PUT", token, body });
 
+/** One seller order: split at order time, with the take rates snapshot stored with it (basis points). */
+export interface SettlementLine {
+  sellerOrderId: string;
+  orderId: string;
+  createdAt: string;
+  status: "PENDING" | "RELEASED" | "REVERSED";
+  grossKrw: number;
+  commissionKrw: number;
+  pgFeeKrw: number;
+  payableKrw: number;
+  refundedPayableKrw: number;
+  commissionRateBp: number;
+  pgFeeRateBp: number;
+}
+
+export interface SettlementStatement {
+  from: string;
+  to: string;
+  expectedKrw: number;
+  completedKrw: number;
+  grossKrw: number;
+  commissionKrw: number;
+  pgFeeKrw: number;
+  lines: SettlementLine[];
+}
+
+/** Default period is the last 30 Seoul days on the server. */
+export const getSettlementStatement = (token: string) =>
+  apiRequest<SettlementStatement>("/v1/seller/settlements", { token });
+
 export const listMyPayouts = (token: string) =>
   apiRequest<Payout[]>("/v1/seller/payouts", { token });

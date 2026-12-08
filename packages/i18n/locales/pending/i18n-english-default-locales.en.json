@@ -1,4 +1,7 @@
 {
+  "cn": {
+    "language": "Language"
+  },
   "languageFirst": {
     "title": "Choose your language",
     "hint": "You can change this anytime in Profile.",

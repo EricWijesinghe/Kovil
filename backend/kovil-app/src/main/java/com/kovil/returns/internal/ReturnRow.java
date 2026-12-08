@@ -25,4 +25,6 @@ record ReturnRow(
     Long refundAmountKrw,
     UUID replacementLineId,
     Instant requestedAt,
-    byte[] refundAccountEnc) {}
+    byte[] refundAccountEnc,
+    String rejectReason,
+    Instant helpRequestedAt) {}

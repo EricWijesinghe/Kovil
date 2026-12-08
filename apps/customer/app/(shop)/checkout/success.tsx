@@ -1,4 +1,4 @@
-import { Button, Screen, Txt } from "@kovil/ui";
+import { Button, Icon, Screen, Txt, color, formatKrw } from "@kovil/ui";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { confirmPayment } from "../../../src/api/commerce";
@@ -7,6 +7,8 @@ import { useT } from "../../../src/i18n";
 import { parseConfirmQuery } from "../../../src/payment/redirect";
 import { useSession } from "../../../src/session/SessionProvider";
 
+type Placed = { orderId: string; amountKrw: number };
+
 /** Toss success redirect. The amount is re-checked server side against the order before approval (P3 exit). */
 export default function CheckoutSuccessScreen() {
   const { t } = useT();
@@ -14,6 +16,7 @@ export default function CheckoutSuccessScreen() {
   const { token } = useSession();
   const { reload } = useCart();
   const [failed, setFailed] = useState(false);
+  const [placed, setPlaced] = useState<Placed | null>(null);
 
   useEffect(() => {
     const query = parseConfirmQuery(params as Record<string, string | string[] | undefined>);
@@ -37,12 +40,24 @@ export default function CheckoutSuccessScreen() {
           });
           return;
         }
-        router.replace({ pathname: "/(shop)/orders/[id]", params: { id: res.orderId } });
+        setPlaced({ orderId: res.orderId, amountKrw: res.amountKrw });
       })
       .catch(() => setFailed(true));
     // Runs once per redirect; params are stable for this screen instance.
   }, []);
 
+  if (placed) {
+    return (
+      <Screen>
+        <Icon name="check" size={56} color={color.success} />
+        <Txt variant="title" accessibilityRole="header">{t("orderDone.title")}</Txt>
+        <Txt variant="bodyLg">{t("orderDone.total", { amount: formatKrw(placed.amountKrw) })}</Txt>
+        <Txt variant="caption" dim>{t("orderDone.receiptSent")}</Txt>
+        <Button label={t("orderDone.viewOrder")} kind="glass" onPress={() => router.replace({ pathname: "/(shop)/orders/[id]", params: { id: placed.orderId } })} />
+        <Button label={t("orderDone.keepShopping")} kind="glass" onPress={() => router.replace("/(shop)/(tabs)")} />
+      </Screen>
+    );
+  }
   if (!failed) return <Screen><Txt variant="bodyLg" accessibilityRole="progressbar">{t("order.confirming")}</Txt></Screen>;
   return (
     <Screen>

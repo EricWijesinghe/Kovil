@@ -3,10 +3,13 @@ package com.kovil.catalog.internal;
 import com.kovil.catalog.api.CatalogDtos.ProductDraft;
 import com.kovil.catalog.api.CatalogDtos.ProductPatch;
 import com.kovil.catalog.api.CatalogDtos.SizeRow;
+import com.kovil.catalog.api.CatalogDtos.StockPatch;
 import com.kovil.catalog.api.CatalogDtos.VariantDraft;
+import com.kovil.catalog.api.CatalogDtos.VariantStock;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 /** Contract limits for product drafts and patches. Throws VALIDATION_FAILED on the first breach. */
 final class ProductDraftValidator {
@@ -55,6 +58,17 @@ final class ProductDraftValidator {
     validatePrice(price, compare);
     if (p.variants() != null) {
       validateVariants(p.variants());
+    }
+  }
+
+  /** Each option id appears once; stock is bounded like a draft variant. */
+  static void validateStockPatch(StockPatch p) {
+    require(p != null && p.variants() != null && !p.variants().isEmpty(), "variants");
+    require(p.variants().size() <= MAX_VARIANTS, "variants");
+    Set<UUID> seen = new HashSet<>();
+    for (VariantStock v : p.variants()) {
+      require(v != null && v.id() != null && seen.add(v.id()), "variant.id");
+      require(v.stock() >= 0 && v.stock() <= MAX_STOCK, "variant.stock");
     }
   }
 

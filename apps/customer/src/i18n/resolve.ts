@@ -14,6 +14,11 @@ export function isRtl(locale: string): boolean {
   return RTL_LOCALES.has(locale);
 }
 
+/** First visit or unknown stored tag: en (ADR-029), never the device locale. */
+export function initialLocale(stored: string | null | undefined): Locale {
+  return LOCALES.find((l) => l === stored) ?? "en";
+}
+
 /** Picks the first supported locale from a device list; falls back to en (ADR-029). */
 export function pickLocale(preferred: readonly string[]): Locale {
   for (const tag of preferred) {
