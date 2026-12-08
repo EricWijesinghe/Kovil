@@ -54,6 +54,7 @@ class ArchitectureTest {
           "telecom",
           "bundle",
           "taxinvoice",
+          "chat",
           "trust");
   private static final JavaClasses CLASSES = new ClassFileImporter().importPackages("com.kovil");
 
