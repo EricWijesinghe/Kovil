@@ -1,5 +1,7 @@
 package com.kovil.community.api;
 
+import static com.kovil.community.api.CommunityPermissions.viewerOf;
+
 import com.kovil.community.api.CommunityDtos.CommentView;
 import com.kovil.community.api.CommunityDtos.CreatedId;
 import com.kovil.community.api.CommunityDtos.EditPost;
@@ -14,7 +16,6 @@ import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -151,15 +152,5 @@ public class CommunityController {
       Authentication authentication, @PathVariable UUID commentId) {
     service.deleteComment(Actor.from(authentication).userId(), commentId);
     return ResponseEntity.noContent().build();
-  }
-
-  /** Guests have no principal to read; they get the NO_VIEWER sentinel. */
-  private static long viewerOf(Authentication authentication) {
-    if (authentication == null
-        || authentication instanceof AnonymousAuthenticationToken
-        || !authentication.isAuthenticated()) {
-      return CommunityPermissions.NO_VIEWER;
-    }
-    return Actor.from(authentication).userId();
   }
 }
