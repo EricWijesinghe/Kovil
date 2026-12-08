@@ -75,7 +75,8 @@ class ProductReviewServiceTest {
   void takedownReasonOtherNeedsAMemo() {
     stubRow(ProductStatus.LIVE, 3L);
 
-    assertThatThrownBy(() -> service.takeDown(PID, 7L, new TakedownRequest(TakedownReason.OTHER, "  ")))
+    assertThatThrownBy(
+            () -> service.takeDown(PID, 7L, new TakedownRequest(TakedownReason.OTHER, "  ")))
         .isInstanceOf(ApiException.class);
     verify(products, never()).setTakedown(anyLong(), any(), any(), anyLong());
   }
@@ -87,7 +88,8 @@ class ProductReviewServiceTest {
     service.takeDown(PID, 7L, new TakedownRequest(TakedownReason.OTHER, " image is not ours "));
 
     verify(products).setTakedown(1L, "OTHER", "image is not ours", 7L);
-    verify(events).publishEvent(new ProductTakenDown(PID, 55L, "Linen shirt", TakedownReason.OTHER));
+    verify(events)
+        .publishEvent(new ProductTakenDown(PID, 55L, "Linen shirt", TakedownReason.OTHER));
   }
 
   @Test
@@ -103,7 +105,8 @@ class ProductReviewServiceTest {
   void takedownOfADraftIsIllegal() {
     stubRow(ProductStatus.DRAFT, 3L);
 
-    assertThatThrownBy(() -> service.takeDown(PID, 7L, new TakedownRequest(TakedownReason.FALSE_CLAIM, null)))
+    assertThatThrownBy(
+            () -> service.takeDown(PID, 7L, new TakedownRequest(TakedownReason.FALSE_CLAIM, null)))
         .isInstanceOf(ApiException.class)
         .hasMessageContaining("DRAFT -> TAKEN_DOWN");
     verifyNoInteractions(events);

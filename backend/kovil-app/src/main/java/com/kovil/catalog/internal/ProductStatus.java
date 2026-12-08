@@ -39,7 +39,9 @@ enum ProductStatus {
     return to;
   }
 
-  /** Sellers may edit (and submit) only DRAFT, REJECTED or TAKEN_DOWN; LIVE edits go through review. */
+  /**
+   * Sellers may edit (and submit) only DRAFT, REJECTED or TAKEN_DOWN; LIVE edits go through review.
+   */
   boolean isSellerEditable() {
     return this == DRAFT || this == REJECTED || this == TAKEN_DOWN;
   }

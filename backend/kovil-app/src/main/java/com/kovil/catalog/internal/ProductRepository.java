@@ -89,7 +89,10 @@ class ProductRepository {
         .update();
   }
 
-  /** Takedown writes status, the coded reason, the memo (review_note) and the takedown time together. */
+  /**
+   * Takedown writes status, the coded reason, the memo (review_note) and the takedown time
+   * together.
+   */
   void setTakedown(long id, String reasonCode, String memo, long reviewerId) {
     jdbc.sql(
             """
@@ -213,7 +216,8 @@ class ProductRepository {
 
   List<Variant> variants(long productId) {
     return jdbc.sql(
-            "SELECT public_id, size, color, stock FROM product_variant WHERE product_id = :id ORDER BY size, color")
+            "SELECT public_id, size, color, stock FROM product_variant WHERE product_id = :id ORDER"
+                + " BY size, color")
         .param("id", productId)
         .query(
             (rs, n) ->
@@ -227,7 +231,8 @@ class ProductRepository {
 
   List<SizeRow> sizeChart(long productId) {
     return jdbc.sql(
-            "SELECT size, chest_cm, waist_cm, length_cm FROM size_chart WHERE product_id = :id ORDER BY sort")
+            "SELECT size, chest_cm, waist_cm, length_cm FROM size_chart WHERE product_id = :id"
+                + " ORDER BY sort")
         .param("id", productId)
         .query(
             (rs, n) ->

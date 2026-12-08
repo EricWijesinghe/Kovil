@@ -19,7 +19,11 @@ class ProhibitedWordRule implements ProductValidationRule {
   @Override
   public Optional<String> violation(ProductCheckInput input) {
     String text =
-        String.join(" ", nullToEmpty(input.title()), nullToEmpty(input.description()), nullToEmpty(input.brand()))
+        String.join(
+                " ",
+                nullToEmpty(input.title()),
+                nullToEmpty(input.description()),
+                nullToEmpty(input.brand()))
             .toLowerCase(Locale.ROOT);
     return PROHIBITED.stream().anyMatch(text::contains) ? Optional.of(CODE) : Optional.empty();
   }

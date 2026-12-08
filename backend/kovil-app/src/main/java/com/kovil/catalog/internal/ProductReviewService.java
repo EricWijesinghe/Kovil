@@ -72,7 +72,10 @@ public class ProductReviewService {
     return views.reviewDetail(find(publicId, false));
   }
 
-  /** Post-hoc takedown of a LIVE or PAUSED product. The coded reason is mandatory; OTHER needs a memo. */
+  /**
+   * Post-hoc takedown of a LIVE or PAUSED product. The coded reason is mandatory; OTHER needs a
+   * memo.
+   */
   @Transactional
   public ReviewDetail takeDown(UUID publicId, long reviewerId, TakedownRequest body) {
     TakedownReason reason = body == null ? null : body.reason();

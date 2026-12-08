@@ -10,7 +10,8 @@ import org.junit.jupiter.api.Test;
 
 class ProductAutoApprovalTest {
 
-  private static final ProductCheckInput INPUT = new ProductCheckInput("Linen shirt", "Soft", "Kovil");
+  private static final ProductCheckInput INPUT =
+      new ProductCheckInput("Linen shirt", "Soft", "Kovil");
 
   @Test
   void noRulesMeansAutoApproved() {
@@ -34,7 +35,8 @@ class ProductAutoApprovalTest {
           return Optional.empty();
         };
 
-    Optional<String> violation = new ProductAutoApproval(List.of(failing, later)).firstViolation(INPUT);
+    Optional<String> violation =
+        new ProductAutoApproval(List.of(failing, later)).firstViolation(INPUT);
 
     assertThat(violation).contains("LABEL_MISSING");
     assertThat(laterRan[0]).isFalse();

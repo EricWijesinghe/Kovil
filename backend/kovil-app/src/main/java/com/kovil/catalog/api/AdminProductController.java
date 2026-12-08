@@ -72,7 +72,10 @@ public class AdminProductController {
     return categoryService.overrideCategory(id, Actor.from(authentication).userId(), categoryId);
   }
 
-  /** Takes a live product down with a coded reason; the seller sees it on the deleted-product screen. */
+  /**
+   * Takes a live product down with a coded reason; the seller sees it on the deleted-product
+   * screen.
+   */
   @PostMapping("/{id}/takedown")
   @PreAuthorize(REVIEW)
   public ReviewDetail takeDown(
