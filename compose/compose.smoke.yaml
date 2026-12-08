@@ -13,6 +13,8 @@ services:
     env_file: ["./smoke/smoke.env"]
     environment:
       SPRING_PROFILES_ACTIVE: dev
+      # CI-only: lets the failing check name the unhealthy indicator (never set outside this smoke).
+      MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS: always
       DATABASE_URL: jdbc:postgresql://postgres:5432/kovil
       DATABASE_USER: ${POSTGRES_USER:-kovil}
       DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-kovil-local-only}

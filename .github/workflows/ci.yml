@@ -178,9 +178,14 @@ jobs:
       - name: Wait up to 120 s for health and /v1/categories to return 200
         run: |
           deadline=$((SECONDS + 120))
-          until curl -fsS http://127.0.0.1:8080/actuator/health | grep -q '"status":"UP"'             && [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/v1/categories)" = "200" ]; do
+          while :; do
+            health=$(curl -s -o "$RUNNER_TEMP/health.json" -w '%{http_code}' http://127.0.0.1:8080/actuator/health || true)
+            cats=$(curl -s -o "$RUNNER_TEMP/cats.json" -w '%{http_code}' http://127.0.0.1:8080/v1/categories || true)
+            if [ "$health" = 200 ] && [ "$cats" = 200 ]; then break; fi
             if [ "$SECONDS" -ge "$deadline" ]; then
-              echo "::error::app not healthy within 120 s"
+              echo "::error::not healthy within 120 s (health=$health, categories=$cats)"
+              echo "health body: $(head -c 2000 "$RUNNER_TEMP/health.json" 2>/dev/null)"
+              echo "categories body: $(head -c 500 "$RUNNER_TEMP/cats.json" 2>/dev/null)"
               docker compose -f compose/compose.yaml -f compose/compose.smoke.yaml logs --no-color app | tail -n 300
               exit 1
             fi
