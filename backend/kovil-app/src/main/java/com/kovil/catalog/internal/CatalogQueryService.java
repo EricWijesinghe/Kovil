@@ -16,6 +16,7 @@ import com.kovil.shared.web.Limit;
 import com.kovil.system.SettingsService;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -83,6 +84,9 @@ public class CatalogQueryService {
         sellers.identityOf(core.sellerUserId()).orElseThrow(CatalogErrors::notFound);
     List<Variant> variants = products.variants(core.id());
     List<SizeRow> chart = products.sizeChart(core.id());
+    String locale = lang(lang);
+    List<CatalogQueryRepository.ImageView> images = queries.detailImages(core.id(), locale);
+    boolean imagesTranslated = images.stream().anyMatch(i -> i.translatedUrl() != null);
     return new ProductDetail(
         publicId,
         core.title(),
@@ -92,12 +96,17 @@ public class CatalogQueryService {
         core.compareAtKrw(),
         core.fit(),
         core.originCountry(),
-        products.images(core.id()),
+        images.stream().map(i -> Objects.requireNonNullElse(i.translatedUrl(), i.url())).toList(),
         variants,
         chart,
         seller,
         CatalogQueryRepository.isNew(core.createdAt()),
-        CatalogQueryRepository.isBest(publicId));
+        CatalogQueryRepository.isBest(publicId),
+        core.description(),
+        core.originalTitle(),
+        core.originalDescription(),
+        images.stream().map(CatalogQueryRepository.ImageView::url).toList(),
+        core.textTranslated() || imagesTranslated);
   }
 
   private ProductListPage page(Long root, ListRequest req) {
