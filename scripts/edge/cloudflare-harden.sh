@@ -45,17 +45,11 @@ setting security_header '{"strict_transport_security":{"enabled":true,"max_age":
 BOT=$(cf PUT "/zones/$ZONE_ID/bot_management" '{"fight_mode":true,"enable_js":true}')
 if [ "$(jq -r '.success' <<<"$BOT")" = "true" ]; then echo "OK      bot fight mode"; else skip "bot fight mode" "$(jq -c '.errors' <<<"$BOT" | head -c 200)"; fi
 
-# 3. Rate limiting on auth, payments, orders (API host only). Free plan allows one rule.
+# 3. Rate limiting on auth, payments, orders (API host only). Free plan allows ONE rule, so all three paths share it.
 RL_RULES=$(jq -n --arg h "$API_HOST" '[
-  {"description":"kovil auth rate limit","enabled":true,
-   "expression":"(http.host eq \"\($h)\" and starts_with(http.request.uri.path, \"/v1/auth/\"))",
-   "action":"block","ratelimit":{"characteristics":["ip.src","cf.colo.id"],"period":60,"requests_per_period":60,"mitigation_timeout":600}},
-  {"description":"kovil payments rate limit","enabled":true,
-   "expression":"(http.host eq \"\($h)\" and starts_with(http.request.uri.path, \"/v1/payments/\"))",
-   "action":"block","ratelimit":{"characteristics":["ip.src","cf.colo.id"],"period":60,"requests_per_period":30,"mitigation_timeout":600}},
-  {"description":"kovil orders rate limit","enabled":true,
-   "expression":"(http.host eq \"\($h)\" and starts_with(http.request.uri.path, \"/v1/orders/\"))",
-   "action":"block","ratelimit":{"characteristics":["ip.src","cf.colo.id"],"period":60,"requests_per_period":60,"mitigation_timeout":600}}
+  {"description":"kovil auth/payments/orders rate limit","enabled":true,
+   "expression":"(http.host eq \"\($h)\" and (starts_with(http.request.uri.path, \"/v1/auth/\") or starts_with(http.request.uri.path, \"/v1/payments/\") or starts_with(http.request.uri.path, \"/v1/orders/\")))",
+   "action":"block","ratelimit":{"characteristics":["ip.src","cf.colo.id"],"period":60,"requests_per_period":30,"mitigation_timeout":600}}
 ]')
 RL=$(cf PUT "/zones/$ZONE_ID/rulesets/phases/http_ratelimit/entrypoint" "{\"rules\":$RL_RULES}")
 if [ "$(jq -r '.success' <<<"$RL")" = "true" ]; then echo "OK      rate limit rules"; else skip "rate limit rules" "$(jq -c '.errors' <<<"$RL" | head -c 300)"; fi
