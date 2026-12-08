@@ -1,0 +1,7 @@
+{
+  "sellerOps.claim.summary": "클레임 요약",
+  "sellerOps.claim.reason": "사유",
+  "sellerOps.claim.resolution": "요청 처리",
+  "sellerOps.claim.quantity": "수량",
+  "sellerOps.claim.awaitingReturn": "승인되었습니다. 구매자의 반품 발송을 기다리는 중입니다."
+}
