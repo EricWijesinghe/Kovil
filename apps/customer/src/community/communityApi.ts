@@ -26,6 +26,13 @@ export const listPosts = (token: string | null, kind: PostKind, cursor?: string 
   return apiRequest<CursorPage<CommunityPost>>(`/v1/community/posts?${params.toString()}`, { token: token ?? undefined });
 };
 
+/** Posts a buyer question: a QUESTION post with no photo or product tags. Writes need a token. */
+export const createCommunityQuestion = (token: string, body: string) =>
+  apiRequest<{ id: string }>("/v1/community/posts", {
+    method: "POST",
+    token,
+    body: { kind: "QUESTION", body, photoKey: null, productIds: [] },
+  });
 export interface CommentView { id: string; authorName: string; body: string; mine: boolean; createdAt: string }
 export interface NewPost { kind: PostKind; body: string; photoKey: string | null; productIds: string[] }
 export type ReportReason = "SPAM" | "ABUSE" | "FAKE" | "PERSONAL_INFO" | "OTHER";

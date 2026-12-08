@@ -682,6 +682,12 @@ paths:
         schema:
           type: boolean
           default: false
+      - name: exact
+        in: query
+        description: Skip the typo correction and search the text as typed (first page only)
+        schema:
+          type: boolean
+          default: false
       - name: sort
         in: query
         description: RELEVANCE is the default when q is set. The sort is part of the opaque cursor; do not reuse a cursor across sorts.
@@ -7723,6 +7729,16 @@ components:
             nullable: true
             description: Present only when facets=true on the first page
             $ref: '#/components/schemas/SearchFacets'
+          didYouMean:
+            type:
+            - string
+            - 'null'
+            description: Set when a typo fix produced these results on the first page; null otherwise
+          similar:
+            type: array
+            description: Popular items in the same category, filled only when a first-page text search finds nothing
+            items:
+              $ref: '#/components/schemas/ProductSummary'
     SearchFacets:
       type: object
       required:
