@@ -1,4 +1,4 @@
-import { Glass, Press, Txt, color, formatKrw, radius, space } from "@kovil/ui";
+import { Glass, Icon, Press, Txt, color, formatKrw, radius, space } from "@kovil/ui";
 import { View } from "react-native";
 import type { WalletCoupon } from "../api/coupons";
 import { useT } from "../i18n";
@@ -27,7 +27,10 @@ export function CouponApplyPanel({ coupons, selected, onChange }: {
             accessibilityLabel={`${c.name}, ${slot}`}
           >
             <View style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: space.xs }}>
-              <Txt variant="body" style={{ color: on ? color.teal : undefined }}>{`${on ? "✓ " : ""}${c.name}`}</Txt>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: space.xs }}>
+                <Txt variant="body" style={{ color: on ? color.savings.text : undefined }}>{c.name}</Txt>
+                {on ? <Icon name="check" size={14} color={color.savings.text} /> : null}
+              </View>
               <Txt variant="caption" dim>{c.kind === "FIXED" ? formatKrw(c.valueKrw ?? 0) : `${c.percent ?? 0}%`}</Txt>
             </View>
             <Txt variant="caption" dim>{slot}</Txt>

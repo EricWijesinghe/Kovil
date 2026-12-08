@@ -1,4 +1,4 @@
-import { Button, Field, GlassCard, Press, Txt, color, space } from "@kovil/ui";
+import { Button, Field, GlassCard, Icon, Press, Txt, color, space } from "@kovil/ui";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { type Address, type AddressCandidate, type AddressRequest, createMyAddress, listMyAddresses, searchAddress } from "../api/address";
@@ -78,7 +78,10 @@ export function AddressPicker({ token, selectedId, onSelect }: {
           accessibilityLabel={`${a.recipient}, ${a.roadAddressKo ?? a.roadAddressEn ?? ""} ${a.detail}`}
         >
           <GlassCard>
-            <Txt variant="bodyLg">{a.recipient}{a.id === selectedId ? `  ✓` : ""}</Txt>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: space.xs }}>
+              <Txt variant="bodyLg">{a.recipient}</Txt>
+              {a.id === selectedId ? <Icon name="check" size={16} color={color.savings.text} /> : null}
+            </View>
             <Txt variant="caption" dim>{`${a.roadAddressKo ?? a.roadAddressEn ?? ""} ${a.detail}`}</Txt>
           </GlassCard>
         </Press>

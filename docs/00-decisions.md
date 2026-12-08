@@ -323,6 +323,36 @@ Rules:
 - Shortcut: with a white page, glass is only visible through its rim and specular. Verify on device for legibility over busy product images before shipping.
 - Shortcut: no DB or API change; no Flyway migration.
 
+**Rev.6 (2026-12-08): Kovil Pink, black primary, flat grey. Owner final MVP design (binding); supersedes the blue palette and the rev.4/rev.5 aurora, colour-in-icons and glass-fill values.** Source: the client's final click prototype and design guide v1.3 (English copies in `docs/design/company/`).
+
+| Role | Token | Value (rev.6) | Job |
+|---|---|---|---|
+| page | `color.light.bg` | `#FFFFFF` | white base, flat |
+| grey surface | `color.surface.calm.bg`, `light.paper`, `sky.wash` | `#F4F4F5` | grouped blocks, chips, inputs |
+| ink | `color.text` / `light.text` | `#111111` | all primary text and primary buttons |
+| dim / faint | `color.textDim`, `textFaint` | `#555555`, `#6B6B6B` | secondary text; `#6B6B6B` replaces the prototype `#888` because `#888` is 3.5:1 on white and fails AA |
+| primary action | `color.action.bg` | `#111111` fill, white label | black primary buttons |
+| pay | `color.savings.bg` | `#D0185E` fill, white label; text `#C8145E` | pay CTA and discount/coupon, the only pink text |
+| brand | `color.brand.bg` | `#FF3E8A` fill, ink label | Kovil Pink: selection, NEW, focus rim, logo (non-text, AA 3:1 UI) |
+| tint | `color.sparkle.bg` / `saffron` / `warning.bg` | `#FFC9DD` | pink tint fill for NEW and selection wash, ink label |
+| urgency | `color.urgency.bg` | `#C81E16` fill, white label; text `#B42318` | errors, scarcity facts |
+| success | `color.success` | `#027A48` | confirmations |
+| trust | `color.trust.bg` | `#111111` | verified seller, payment icons |
+
+Rules:
+- Pink is used only for discount, coupon, selection, NEW and pay, at most 10 % of any screen. No decorative pink.
+- Black is the primary button colour. Pay is the single pink CTA.
+- No emoji anywhere. Icons are 1.8 px line icons (original SVG paths), never colour-filled.
+- Logo: wordmark `kovil` in Poppins ExtraBold, with `STYLE` in Montserrat Black letter-spaced beneath; inverse variant on black. Supplied as an original SVG component, not a raster.
+- Motion stays Apple-smooth springs (rev.3 timings). Frosted glass only on chrome: header, tab bar, bottom sheets, sticky buy bar. Content cards are flat.
+- Radii are small (6 px cards, 10 px inputs, 12 px CTA, 99 px pills). Shadows are almost none.
+- Type: Pretendard body; dense real-data scale 12 / 14 / 16 / 17 / 20 / 24 / 28 (`tokens.json` `font.*`).
+- The English UI is the default in every app (consumer, seller center, admin console). Korean is a selectable language, not the default. Languages offered by the switcher: English, Korean, Nepali, Hindi, Sinhala, Vietnamese, Chinese, Uzbek, Russian, Mongolian, Thai, Indonesian, Filipino, Burmese, Khmer, Bengali, Urdu, Kazakh, Kyrgyz, Japanese, Arabic.
+- Contrast gate unchanged (`contrast.test.mjs`, WCAG 2.2 AA). The pink label and pay fill are darkened from `#FF3E8A`/`#E5226F` to pass 4.5:1 with white text.
+- Shortcut: the prototype's `#FF3E8A` pink fill with white text is 3.0:1 and is not used for text or labels. Pay uses `#D0185E` instead. Upgrade never; the gate is binding.
+- Shortcut: component port to `packages/ui` (product card, sheet, table, PC shell, icon set) is not complete in this slice; prototype screens are a reference until the follow-up slices land.
+- Shortcut: `tokens.json` descriptions for rev.4/5 roles are stale; values are authoritative.
+
 ### ADR-031 · Payments
 Sequence (order `CREATED` → `PAID`):
 1. `POST /v1/orders` (Idempotency-Key) → server computes totals, reserves stock (TTL 15 min), returns `orderId`, `amount`.

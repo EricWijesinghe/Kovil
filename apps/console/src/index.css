@@ -31,23 +31,23 @@ html {
 
 /* Kovil console tokens, light-first (ADR-030 rev.3). Mirrors packages/ui/tokens.json roles. */
 @theme {
-  --color-ink: #1b2b44;
-  --color-dim: #4a5a72;
-  --color-faint: #5a6a82;
+  --color-ink: #111111;
+  --color-dim: #555555;
+  --color-faint: #6b6b6b;
   --color-canvas: #ffffff;
-  --color-sky: #eef6ff;
-  --color-hairline: rgb(30 91 216 / 0.14);
-  --color-action: #2563eb;
-  --color-action-text: #1d4ed8;
-  --color-saffron: #f5a524;
-  --color-sparkle: #ffc93c;
-  --color-success: #0e7a4b;
-  --color-danger: #c0152f;
-  --color-urgency: #c23e1a;
-  --color-urgency-text: #b8381c;
-  --color-trust: #1e5bd8;
-  --color-trust-text: #1e5bd8;
-  --color-brand: #1d4ed8;
+  --color-sky: #f4f4f5;
+  --color-hairline: rgb(17 17 17 / 0.08);
+  --color-action: #111111;
+  --color-action-text: #111111;
+  --color-saffron: #ffc9dd;
+  --color-sparkle: #ffc9dd;
+  --color-success: #027a48;
+  --color-danger: #c81e16;
+  --color-urgency: #c81e16;
+  --color-urgency-text: #b42318;
+  --color-trust: #111111;
+  --color-trust-text: #111111;
+  --color-brand: #ff3e8a;
   --ease-apple: cubic-bezier(0.32, 0.72, 0, 1);
   /* Slight overshoot for toast pop-in; settles without bounce on reduced motion. */
   --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);

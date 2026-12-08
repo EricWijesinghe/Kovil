@@ -6,28 +6,30 @@ import { dirname, join } from "node:path";
 
 const tokens = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "tokens.json"), "utf8"));
 
-test("saffron is a fill only, never text (ADR-030 rev.3)", () => {
-  assert.equal(tokens.surface.dark.cta.$value, "{color.saffron}");
-  for (const node of [tokens.color.action.text, tokens.color.light.action.text]) {
-    assert.notEqual(node.$value, "{color.saffron}");
-    assert.notEqual(node.$value, "#FFB547");
-  }
+test("ADR-030 rev.6: primary action is black with a white label; pay is pink", () => {
+  assert.equal(tokens.color.action.bg.$value, "#111111");
+  assert.equal(tokens.color.action.onBg.$value, "#FFFFFF");
+  assert.equal(tokens.color.savings.bg.$value, "#D0185E");
+  assert.equal(tokens.color.brand.bg.$value, "#FF3E8A");
 });
 
-test("light is the default: white page, near-white aurora end", () => {
+test("ADR-030 rev.6: white page, Kovil Pink accent, black ink, no blue", () => {
   assert.equal(tokens.color.light.bg.$value, "#FFFFFF");
   assert.equal(tokens.color.aurora.start.$value, "#FFFFFF");
-  assert.equal(tokens.color.text.$value, "#1B2B44");
+  assert.equal(tokens.color.text.$value, "#111111");
+  assert.equal(tokens.color.light.trust.bg.$value, "#111111");
 });
 
-test("rev.4 primary action is vivid blue with a white label, not saffron (HireVisa-inspired)", () => {
-  assert.equal(tokens.color.action.bg.$value, "#2563EB");
-  assert.equal(tokens.color.action.onBg.$value, "#FFFFFF");
-  assert.notEqual(tokens.color.action.bg.$value, "{color.saffron}");
-});
-
-test("rev.4 deals accent is saffron with ink label; sparkle highlights use the sunny yellow", () => {
-  assert.equal(tokens.color.saffron.$value, "#F5A524");
-  assert.equal(tokens.color.sparkle.bg.$value, "#FFC93C");
+test("ADR-030 rev.6: pink tint is the selection/NEW fill, never a text fill", () => {
+  assert.equal(tokens.color.saffron.$value, "#FFC9DD");
+  assert.equal(tokens.color.sparkle.bg.$value, "#FFC9DD");
   assert.equal(tokens.color.sparkle.onBg.$value, "{color.ink}");
+  assert.notEqual(tokens.surface.dark.cta.$value, "{color.saffron}");
+});
+
+test("ADR-030 rev.6: radii are small and type is dense", () => {
+  assert.equal(tokens.radius.sm.$value, 6);
+  assert.equal(tokens.radius.lg.$value, 10);
+  assert.equal(tokens.font.body.$value, 14);
+  assert.equal(tokens.font.price.$value, 24);
 });

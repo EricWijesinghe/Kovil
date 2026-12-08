@@ -1,4 +1,4 @@
-import { Button, Field, GlassCard, Press, Txt, color, space } from "@kovil/ui";
+import { Button, Field, GlassCard, Icon, Press, Txt, color, space } from "@kovil/ui";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useT } from "../../i18n";
@@ -51,7 +51,10 @@ function AxisList({ items, onRemove, label }: { items: string[]; onRemove: (i: n
     <View style={styles.row}>
       {items.map((s, i) => (
         <Press key={`${s}-${i}`} accessibilityLabel={label} onPress={() => onRemove(i)}>
-          <Txt variant="caption" dim>{s} ✕</Txt>
+          <View style={styles.tag}>
+            <Txt variant="caption" dim>{s}</Txt>
+            <Icon name="close" size={12} color={color.textDim} />
+          </View>
         </Press>
       ))}
     </View>
@@ -89,7 +92,7 @@ export function SizeChartStep({ draft, set }: StepProps) {
               style={styles.half} onChangeText={(v) => update(i, { lengthCm: cm(v) })} />
           </View>
           <Press accessibilityLabel={t("seller.wizard.removeRow")} onPress={() => set("sizeChart", rows.filter((_, j) => j !== i))}>
-            <Txt tone={color.danger}>✕</Txt>
+            <Icon name="close" size={16} color={color.danger} />
           </Press>
         </View>
       ))}
@@ -106,6 +109,7 @@ function cm(v: string): number | undefined {
 const styles = StyleSheet.create({
   row: { flexDirection: "row", flexWrap: "wrap", gap: space.sm, alignItems: "center" },
   col: { gap: space.xs },
+  tag: { flexDirection: "row", alignItems: "center", gap: space.xs },
   line: { flexDirection: "row", alignItems: "center", gap: space.sm },
   half: { flex: 1, minWidth: 80 },
 });

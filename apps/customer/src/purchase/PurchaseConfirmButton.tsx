@@ -1,4 +1,4 @@
-import { Button, Txt } from "@kovil/ui";
+import { Button, Txt, color } from "@kovil/ui";
 import { Alert } from "react-native";
 import { useState } from "react";
 import { useT } from "../i18n";
@@ -33,7 +33,7 @@ export function PurchaseConfirmButton({ token, orderId, onConfirmed }: { token: 
   return (
     <>
       <Button label={t("purchase.confirm")} kind="primary" busy={busy} onPress={ask} />
-      {failed ? <Txt variant="caption" tone="#B42318" accessibilityLiveRegion="polite">{t("purchase.confirmError")}</Txt> : null}
+      {failed ? <Txt variant="caption" tone={color.urgency.text} accessibilityLiveRegion="polite">{t("purchase.confirmError")}</Txt> : null}
     </>
   );
 }

@@ -20,6 +20,7 @@ export { GlassCard } from "./GlassCard";
 export { GlassSheet } from "./GlassSheet";
 export { GlassTile } from "./GlassTile";
 export { Price } from "./Price";
+export { KovilLogo, type KovilLogoProps, type KovilLogoVariant } from "./KovilLogo";
 export { Txt } from "./Txt";
 export { Press } from "./Press";
 export { Button } from "./Button";

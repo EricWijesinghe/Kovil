@@ -1,4 +1,4 @@
-import { Button, Chip, Field, GlassCard, Press, Txt, space } from "@kovil/ui";
+import { Button, Chip, Field, GlassCard, Icon, Press, Txt, color, space } from "@kovil/ui";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import type { Category, Fit } from "../../api/types";
@@ -29,7 +29,10 @@ export function PhotosStep({ draft, set }: StepProps) {
       {draft.photos.map((p, i) => (
         <Press key={`${p}-${i}`} accessibilityLabel={t("seller.wizard.removePhoto")}
           onPress={() => set("photos", draft.photos.filter((_, j) => j !== i))}>
-          <Txt variant="caption" dim numberOfLines={1}>✕ {p}</Txt>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: space.xs }}>
+            <Icon name="close" size={12} color={color.textDim} />
+            <Txt variant="caption" dim numberOfLines={1}>{p}</Txt>
+          </View>
         </Press>
       ))}
     </GlassCard>

@@ -7,13 +7,13 @@ describe("tokenCss", () => {
   });
 
   it("resolves alias references to concrete colours", () => {
-    expect(tokenCss).toContain("--k-color-action-bg: #2563EB;");
+    expect(tokenCss).toContain("--k-color-action-bg: #111111;");
     // Only the :root block braces may remain; no unresolved "{group.token}" references.
     expect(tokenCss.slice(":root{".length)).not.toContain("{");
   });
 
   it("adds px units to blur and radius dimensions only", () => {
-    expect(tokenCss).toContain("--k-blur-glass: 28px;");
+    expect(tokenCss).toContain("--k-blur-glass: 20px;");
     expect(tokenCss).toContain("--k-motion-spring-damping: 18;");
   });
 });

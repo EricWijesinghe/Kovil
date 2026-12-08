@@ -32,7 +32,7 @@ export function SchemaForm({ specs, effective, drafts, caps, errors, onChange }:
             <p id={`${id}-help`} className="mb-2 text-sm text-[#515157]">{t(helpKey(spec.key))}</p>
             <FieldRenderer id={id} spec={spec} value={valueOf(spec, effective, drafts)} disabled={disabled}
               onChange={(next) => onChange(spec.key, next)} />
-            {errors[spec.key] && <p role="alert" className="mt-1 text-sm text-[#C0152F]">{t(errors[spec.key] ?? "")}</p>}
+            {errors[spec.key] && <p role="alert" className="mt-1 text-sm text-[#C81E16]">{t(errors[spec.key] ?? "")}</p>}
           </section>
         );
       })}
