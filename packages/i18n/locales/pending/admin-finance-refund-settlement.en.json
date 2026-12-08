@@ -1,8 +1,7 @@
 {
   "fin": {
     "title": "Finance",
-    "resent": "Cancellation certificate resent to the buyer.",
-    "suppressed": "Not sent: the buyer has no active channel for this notice.",
+    "resent": "Cancellation certificate queued for the buyer.",
     "refunds": {
       "title": "Refund lookup",
       "orderId": "Order ID",

@@ -62,7 +62,7 @@ export const createAdminApi = (api: ApiClient) => ({
   refundLookup: (orderId: string, overseasOnly: boolean) =>
     api.get<PaymentRefunds[]>("/v1/admin/refunds", { orderId, overseasOnly: String(overseasOnly) }),
   resendCertificate: (paymentId: string) =>
-    api.send<{ sent: boolean }>("POST", `/v1/admin/refunds/${paymentId}/resend-certificate`),
+    api.send<void>("POST", `/v1/admin/refunds/${paymentId}/resend-certificate`),
   weeklyStatement: (date?: string) => api.get<WeeklyStatement>("/v1/admin/settlement/weekly", { date }),
 
   settings: () => api.get<SettingItem[]>("/v1/admin/settings"),

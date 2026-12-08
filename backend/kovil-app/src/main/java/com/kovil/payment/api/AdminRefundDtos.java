@@ -20,6 +20,4 @@ public final class AdminRefundDtos {
       long refundedKrw,
       Instant canceledAt,
       List<RefundLine> refunds) {}
-
-  public record ResendResult(boolean sent) {}
 }

@@ -37,8 +37,8 @@ function RefundLookupPanel() {
   const resend = async (paymentId: string) => {
     setNotice(undefined);
     try {
-      const result = await api.resendCertificate(paymentId);
-      setNotice(result.sent ? t("fin.resent") : t("fin.suppressed"));
+      await api.resendCertificate(paymentId);
+      setNotice(t("fin.resent"));
       await qc.invalidateQueries({ queryKey: ["refunds"] });
     } catch (e) {
       setNotice(errorMessage(e));

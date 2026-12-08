@@ -48,7 +48,7 @@ class AdminRefundControllerRoleMatrixTest {
       authorities = {"ROLE_ADMIN", "finance:refund:read"})
   void financeResendsCertificate() throws Exception {
     mvc.perform(post(LOOKUP + "/" + PAYMENT + "/resend-certificate").with(csrf()))
-        .andExpect(status().isOk());
+        .andExpect(status().isAccepted());
     verify(service).resendCertificate(any(), eq(UUID.fromString(PAYMENT)));
   }
 
