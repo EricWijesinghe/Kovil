@@ -1,6 +1,6 @@
 import type { ApiClient } from "./client";
 
-// Shapes follow docs/openapi-pending/flags-perms.yaml (FeatureFlag, FlagUpdate, MyPermissions).
+// Shapes follow docs/openapi-pending/flags-perms.yaml (FeatureFlag, FlagUpdate).
 export interface FeatureFlag {
   key: string;
   enabled: boolean;
@@ -20,9 +20,11 @@ export interface FlagUpdate {
   killSwitch: boolean;
 }
 
-export interface MyPermissions {
-  roles: string[];
-  permissions: string[];
+/** Result of POST /v1/admin/ops/feature-checks/{key} (FeatureCheckResult). */
+export interface FeatureCheckResult {
+  key: string;
+  ok: boolean;
+  ranAt: string;
 }
 
 /** DEVELOPER-only flag admin. Server enforces flag:read / flag:write; the screen gate is UX only. */
@@ -30,9 +32,6 @@ export const createFlagsApi = (api: ApiClient) => ({
   list: () => api.get<FeatureFlag[]>("/v1/admin/feature-flags"),
   save: (key: string, body: FlagUpdate) =>
     api.send<FeatureFlag>("POST", `/v1/admin/feature-flags/${encodeURIComponent(key)}`, body),
-  myPermissions: () => api.get<MyPermissions>("/v1/me/permissions"),
+  runCheck: (key: string) =>
+    api.send<FeatureCheckResult>("POST", `/v1/admin/ops/feature-checks/${encodeURIComponent(key)}`),
 });
-
-/** UI gating helper. Hides controls only; every API call is still checked server-side. */
-export const hasPermission = (perms: MyPermissions | undefined, code: string): boolean =>
-  perms?.permissions.includes(code) ?? false;

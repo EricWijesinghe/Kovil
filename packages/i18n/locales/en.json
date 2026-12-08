@@ -1384,7 +1384,10 @@
     "listHint": "Comma-separated; empty means everyone",
     "killSwitch": "Kill switch",
     "killEngaged": "KILL SWITCH ENGAGED",
-    "save": "Save"
+    "save": "Save",
+    "runCheck": "Run self-test",
+    "checkPassed": "Self-test passed",
+    "checkFailed": "Self-test failed"
   },
   "recon": {
     "title": "Reconciliation breaks",
