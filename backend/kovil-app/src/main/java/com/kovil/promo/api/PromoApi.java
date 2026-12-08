@@ -33,6 +33,15 @@ public interface PromoApi {
    */
   long preview(long buyerId, List<UUID> couponIds, List<Line> lines);
 
+  /** Coupons picked for the cart and their total discount. Empty and zero when none applies. */
+  record Best(List<UUID> couponIds, long discountKrw) {}
+
+  /**
+   * Largest-discount wallet combination for the cart: at most one platform and one seller coupon.
+   * Reserves nothing; the chosen ids still go through {@link #preview} or {@link #reserve}.
+   */
+  Best bestCombination(long buyerId, List<Line> lines);
+
   /** Validates as {@link #preview} and reserves the redemptions for the order under row locks. */
   long reserve(UUID orderId, long buyerId, List<UUID> couponIds, List<Line> lines);
 

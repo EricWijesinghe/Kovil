@@ -90,7 +90,8 @@ class CriticalWriteStepUpIT extends PostgresIntegrationTest {
                 mock(ConfigEpoch.class)),
             new SettingRegistry(new MockEnvironment()),
             writer,
-            stepUp);
+            stepUp,
+            mock(IntegrationSecrets.class));
     JsonNode value = json("9");
     tx.executeWithoutResult(s -> service.request(actor, CRITICAL_KEY, value, null, "tok"));
   }

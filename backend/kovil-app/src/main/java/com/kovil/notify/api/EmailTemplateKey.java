@@ -48,7 +48,8 @@ public enum EmailTemplateKey {
           VIRTUAL_ACCOUNT_REMINDER,
           REFUND_COMPLETED,
           SHIPPING_DELAYED,
-          EXCHANGE_SHIPPED ->
+          EXCHANGE_SHIPPED,
+          SELLER_NEW_ORDER ->
           Optional.empty();
     };
   }

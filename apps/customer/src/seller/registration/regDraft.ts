@@ -1,4 +1,5 @@
 import type { Fit } from "../../api/types";
+import type { SizeRow } from "../wizard/sellerApi";
 import {
   createSellerDraft, putSellerProductAttributes, submitSellerProduct, updateSellerProduct,
   type SellerProductDraft, type SellerProductPatch,
@@ -17,6 +18,11 @@ export interface RegDraft {
   fit: Fit;
   exposure: Record<ExposureKey, string[]>;
   tags: string[];
+  /** s-reg-3: Korean sizes with cm measurements. */
+  sizeChart: SizeRow[];
+  /** Standard colour code (empty when the free name matches none) and the seller's free name. */
+  colorCode: string;
+  colorName: string;
 }
 
 export const emptyExposure: Record<ExposureKey, string[]> = {
@@ -25,7 +31,7 @@ export const emptyExposure: Record<ExposureKey, string[]> = {
 
 export const emptyRegDraft: RegDraft = {
   title: "", priceKrw: 0, description: "", categoryId: "", brand: "", fit: "regular",
-  exposure: emptyExposure, tags: [],
+  exposure: emptyExposure, tags: [], sizeChart: [], colorCode: "", colorName: "",
 };
 
 /** Tags are typed comma-separated; blanks dropped. */
@@ -47,7 +53,10 @@ const toPatch = (d: RegDraft): SellerProductPatch => ({
 /** Exposure payload for PUT attributes. Empty groups are dropped so the server keeps its defaults. */
 export const toAttributes = (d: RegDraft): Record<string, unknown> => {
   const groups = Object.fromEntries(EXPOSURE_KEYS.map((k) => [k, d.exposure[k]]).filter(([, v]) => (v as string[]).length > 0));
-  return d.tags.length > 0 ? { ...groups, tags: d.tags } : groups;
+  const tags = d.tags.length > 0 ? { tags: d.tags } : {};
+  const sizes = d.sizeChart.length > 0 ? { sizeChart: d.sizeChart } : {};
+  const colour = d.colorCode !== "" ? { color: { code: d.colorCode, name: d.colorName } } : {};
+  return { ...groups, ...tags, ...sizes, ...colour };
 };
 
 /**

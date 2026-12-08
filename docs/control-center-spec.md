@@ -27,8 +27,7 @@ Not built (open):
 - Legacy keys without spec rows are kept because live code reads them: `payments.enabled`, `sms.enabled`, `shipping.feeKrw`, `shipping.freeOverKrw` (duplicates of `shipping.base_fee_krw` / `free_threshold_krw`).
 - AI gateway enforces `ai.enabled`, `ai.features.<feature>.enabled`, the pinned model, KRW prices per model, and the monthly caps (`ai.monthly_budget_krw` for the environment, `ai.features.<feature>.budget_krw` per feature). Anything off, unpriced or over budget returns empty so callers use their rule or template path. Cost is rounded up per call; `ai.hard_stop_on_budget=false` drops the caps but keeps recording spend.
 - Brand colour gate: the default primary is `#5B3FD6` (ADR-030 rev.3). A save that puts primary-on-white, white-on-primary or ink-on-action below 4.5:1 is rejected (`BrandContrast`, run from `SettingRules`).
-- Integration status/test actions and `dev.*` actions are endpoints, not registry rows.
-- `packages/api/openapi.yaml` and `schema.ts` are not updated for the new admin endpoints (regeneration needs an npm install).
+- `dev.*` actions are endpoints, not registry rows. Integration status and Test connection: section 2.18.
 - Health: measured now are db, outbox lag and queue depth, payment and SMS/email last-success age, heap/disk, AI budget burn in KRW (FAILED at 100% of the environment cap), one row per `@HeartbeatJob` (every `@Scheduled` method must carry it, enforced by `ScheduledJobsAnnotatedTest`), and per-queue SQS depth with DLQ depth when SQS is enabled on the worker. Alerts at `ai.budget_warn_pct` and 100% are logged by the gateway. UNMEASURED: valkey (disabled here), app version distribution (no telemetry), backup record, integration status.
 - Locale keys `cc.key.*`/`cc.help.*` for the ~120 new settings are not yet written; labels fall back to the raw key.
 
@@ -302,13 +301,31 @@ Maintenance and read-only are written to the public config (1.5) so clients show
 Raising `min_version` is the dangerous direction: confirm shows the count of installs below the new floor (from client telemetry, see 2.19). Hard mode blocks the app shell with the update message and stays reachable for the update link only.
 
 ### 2.18 Integrations (`integrations`)
+
+Implemented. Owner (DEVELOPER) sets provider credentials at runtime; no redeploy. ADMIN may view status and run Test connection, nothing else.
+
 | Key | Type | Editor | Crit | Notes |
 |---|---|---|---|---|
-| `integrations.<vendor>.status` | ENUM not_connected / from_env / saved / verified | DEVELOPER | yes | derived, not typed by user |
-| `integrations.<vendor>.secret_ref` | SECRET_REF | DEVELOPER | yes | presence + last rotated only, never the value |
-| `integrations.<vendor>.test` | ACTION | DEVELOPER | yes | runs a live check, records `feature_check` |
+| `integrations.<vendor>.enabled` | BOOL, default true | DEVELOPER | yes | Kill switch. Off = dormant. Turning off is never gated (1.8). |
+| `integrations.toss.mode` | ENUM test/live | DEVELOPER | yes | A DB-sourced Toss key must match the mode (`test_` vs `live_`). |
+| `integrations.toss.client_key` | TEXT | DEVELOPER | yes | Public key, stored as a plain setting. |
+| `integrations.toss.secret_key`, `.webhook_secret` | SECRET_REF | DEVELOPER | yes | Write-only. Change request only. |
+| `integrations.solapi.api_key`, `.api_secret` | SECRET_REF | DEVELOPER | yes | Write-only. |
+| `integrations.solapi.sender`, `.pf_id` | TEXT | DEVELOPER | yes | Sender number and Kakao channel pfId. |
+| `integrations.solapi.template_codes` | JSON | DEVELOPER | yes | `{"ko.ORDER_SHIPPED": "KA01TP..."}`, consulted before the static notify config. |
+| `integrations.juso.confm_key` | SECRET_REF | DEVELOPER | yes | Write-only. |
+| `integrations.maps.kakao_api_key` | SECRET_REF | DEVELOPER | yes | Kakao Local REST key. No runtime consumer yet. |
 
-Vendors: payments, sms, push, email, search, analytics, ai, storage, sign-in providers. Each card shows a status tag and a test button. Secret values are write-only, reveal is never offered.
+Mechanics:
+- Secrets are stored in `integration_secret` as AES-256-GCM envelopes (`FieldCipher`, data key from the configured DataKeyProvider). Plaintext exists only in memory for the request.
+- A secret write is `POST /v1/admin/change-requests` with the plaintext value (empty string clears). The change request stores the envelope, never the plaintext. Apply needs the 24 h cooldown and step-up, as for every critical key.
+- The API returns only `{set, last4, updatedAt, updatedBy}` for a secret. Audit rows and change-request responses carry `{"redacted": true}`.
+- Adapters resolve control-center value first, env fallback second (`IntegrationCredentials` in `system.api`). Secret reads are cached 30 s and dropped on local apply. Other instances converge within the TTL.
+- Status per vendor: `DORMANT` (disabled or unconfigured), `ERROR` (last Test connection failed), `ACTIVE`. An unset provider boots and stays dormant.
+- Test connection: `POST /v1/admin/integrations/{vendor}/test`. One harmless call per provider: Toss looks up a random order id (NOT_FOUND means the key is accepted); SOLAPI reads `/cash/v1/balance`; juso runs one sample address search; Kakao Local runs one address search. The result is stored in `integration_status` with a fixed message. CI uses fakes, never real calls.
+- SMS and AlimTalk use SOLAPI only while credentials exist. Without them, the `kovil.notify.*.provider` behaviour applies (`local` logs, otherwise fail closed).
+
+Not done (follow-up): payout (`kovil.toss-payout`) and cash receipt (`kovil.cash-receipt`) still read env only. Customer app still takes its Toss client key from build config. Kakao Local has no geocoding consumer; Naver Maps is not supported.
 
 ### 2.19 Data retention, privacy, observability (`data`)
 | Key | Type | Range [default] | Editor | Crit | Dir | Applies |

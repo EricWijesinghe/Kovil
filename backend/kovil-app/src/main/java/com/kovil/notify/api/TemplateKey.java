@@ -7,6 +7,7 @@ package com.kovil.notify.api;
 public enum TemplateKey {
   ORDER_PLACED,
   ORDER_RECEIPT,
+  SELLER_NEW_ORDER,
   PAYMENT_CONFIRMED,
   ORDER_SHIPPED,
   ORDER_DELIVERED,

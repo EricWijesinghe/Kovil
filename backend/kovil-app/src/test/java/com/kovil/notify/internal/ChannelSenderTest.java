@@ -7,6 +7,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.kovil.integration.FakeIntegrationCredentials;
 import com.kovil.notify.api.DeliveryException;
 import com.kovil.notify.api.DeliveryGateway;
 import com.kovil.notify.api.NotifyCategory;
@@ -86,6 +87,7 @@ class ChannelSenderTest {
             List.of(push),
             devices,
             new AlimtalkTemplates(Map.of()),
+            new FakeIntegrationCredentials(),
             EMAILS,
             SUPPRESSIONS,
             UNSUBSCRIBE)
@@ -107,6 +109,7 @@ class ChannelSenderTest {
                         List.of(),
                         devices,
                         new AlimtalkTemplates(Map.of()),
+                        new FakeIntegrationCredentials(),
                         EMAILS,
                         SUPPRESSIONS,
                         UNSUBSCRIBE)
@@ -132,6 +135,12 @@ class ChannelSenderTest {
 
   private static ChannelSender sender(List<DeliveryGateway> gateways, AlimtalkTemplates templates) {
     return new ChannelSender(
-        gateways, mock(DeviceTokenRepository.class), templates, EMAILS, SUPPRESSIONS, UNSUBSCRIBE);
+        gateways,
+        mock(DeviceTokenRepository.class),
+        templates,
+        new FakeIntegrationCredentials(),
+        EMAILS,
+        SUPPRESSIONS,
+        UNSUBSCRIBE);
   }
 }
