@@ -96,7 +96,7 @@ export default function ProductScreen() {
           <Txt variant="title">{p.title}</Txt>
           <Price krw={p.priceKrw} compareAtKrw={p.compareAtKrw} size="display" />
           <Button label={t("coupon.product.button")} kind="glass" icon="ticket-outline" onPress={() => setCouponsOpen(true)} />
-          <SellerBlock seller={p.seller} storeId={storeId} token={token} />
+          <SellerBlock seller={p.seller} storeId={storeId} token={token ?? null} />
           <FitSummary productId={p.id} locale={locale} />
           <SizeRecommendationBadge productId={p.id} locale={locale} />
           <HeartButton productId={p.id} token={token} />
@@ -113,7 +113,7 @@ export default function ProductScreen() {
         <YouMayAlsoLike productId={p.id} locale={locale} onOpen={(pid) => router.push(`/product/${pid}`)} />
         <Txt variant="caption" dim>{t("shop.fitLabel")}: {t(`shop.fit.${p.fit}`)}</Txt>
       </Screen>
-      <ProductCouponSheet visible={couponsOpen} onClose={() => setCouponsOpen(false)} productId={p.id} token={token} />
+      <ProductCouponSheet visible={couponsOpen} onClose={() => setCouponsOpen(false)} productId={p.id} token={token ?? null} />
       <StickyBuyBar
         priceKrw={p.priceKrw}
         compareAtKrw={p.compareAtKrw}
