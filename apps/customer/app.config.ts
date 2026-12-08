@@ -1,33 +1,50 @@
+import { existsSync } from "node:fs";
 import type { ExpoConfig } from "expo/config";
 
 // Bundle ids and scheme per ADR-044 (store release). Universal/App Links domain comes from env, never hardcoded.
 const LINK_DOMAIN = process.env.KOVIL_LINK_DOMAIN ?? "";
-const BUNDLE_ID = "com.kovil.app";
+const BUNDLE_ID = "com.kovilstyle.app";
 
 // Demo fixtures (EXPO_PUBLIC_DEMO=1) must never reach a store build: fail the config load instead.
 if (process.env.EXPO_PUBLIC_DEMO === "1" && (process.env.EAS_BUILD_PROFILE === "production" || process.env.KOVIL_RELEASE === "1")) {
   throw new Error("EXPO_PUBLIC_DEMO=1 is not allowed in release builds");
 }
 
+// Local file only if it exists: CI reads this config before EAS injects the file env vars.
+const googleFile = (envName: string, fallback: string): { googleServicesFile?: string } => {
+  const file = process.env[envName] ?? (existsSync(fallback) ? fallback : undefined);
+  return file ? { googleServicesFile: file } : {};
+};
+
 const config: ExpoConfig = {
   name: "KOVIL",
   slug: "kovil",
   scheme: "kovil",
   version: "0.1.0",
+  // Fingerprint runtime: OTA updates only reach builds whose native layer matches (native change = new runtime, no OTA).
+  runtimeVersion: { policy: "fingerprint" },
+  // Set KOVIL_EAS_PROJECT_ID once `eas init` has run (repo variable EAS_PROJECT_ID in CI); unset keeps OTA disabled.
+  ...(process.env.KOVIL_EAS_PROJECT_ID
+    ? {
+        updates: { url: `https://u.expo.dev/${process.env.KOVIL_EAS_PROJECT_ID}` },
+      }
+    : {}),
   orientation: "portrait",
   userInterfaceStyle: "light",
-  backgroundColor: "#07061A",
+  backgroundColor: "#FFFFFF",
   icon: "./assets/icon.png",
   ios: {
     bundleIdentifier: BUNDLE_ID,
+    ...googleFile("GOOGLE_SERVICE_INFO_PLIST", "./GoogleService-Info.plist"), // EAS file env in CI
     supportsTablet: true,
     ...(LINK_DOMAIN ? { associatedDomains: [`applinks:${LINK_DOMAIN}`] } : {}),
     infoPlist: { ITSAppUsesNonExemptEncryption: false },
   },
   android: {
     package: BUNDLE_ID,
+    ...googleFile("GOOGLE_SERVICES_JSON", "./google-services.json"), // EAS file env in CI
     blockedPermissions: ["android.permission.RECORD_AUDIO"],
-    adaptiveIcon: { foregroundImage: "./assets/adaptive-icon.png", backgroundColor: "#14103A" },
+    adaptiveIcon: { foregroundImage: "./assets/adaptive-icon.png", backgroundColor: "#FFFFFF" },
     ...(LINK_DOMAIN
       ? { intentFilters: [{ action: "VIEW", autoVerify: true, data: [{ scheme: "https", host: LINK_DOMAIN }], category: ["BROWSABLE", "DEFAULT"] }] }
       : {}),
@@ -36,11 +53,11 @@ const config: ExpoConfig = {
   web: { bundler: "metro", output: "static", favicon: "./assets/favicon.png" },
   plugins: [
     "expo-router",
-    ["expo-splash-screen", { image: "./assets/icon.png", imageWidth: 180, backgroundColor: "#07061A" }],
+    ["expo-splash-screen", { image: "./assets/splash.png", imageWidth: 220, backgroundColor: "#FFFFFF" }],
   ],
   // KOVIL_DEMO_BASE serves the demo export under a Pages sub-path (e.g. /Kovil/app); unset = root.
   experiments: { typedRoutes: false, ...(process.env.KOVIL_DEMO_BASE ? { baseUrl: process.env.KOVIL_DEMO_BASE } : {}) },
-  extra: { router: {} },
+  extra: { router: {}, eas: { projectId: "5c3837a8-2cc1-419a-a29e-a57308350c69" } },
 };
 
 export default config;

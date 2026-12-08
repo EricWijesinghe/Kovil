@@ -13,7 +13,7 @@ function must(files: Record<string, string>, name: string): string {
 describe("buildWellKnown", () => {
   it("builds AASA and assetlinks from env identifiers", () => {
     const files = buildWellKnown(ENV);
-    expect(JSON.parse(must(files, "apple-app-site-association")).applinks.details[0].appIDs).toEqual(["ABCDE12345.com.kovil.app"]);
+    expect(JSON.parse(must(files, "apple-app-site-association")).applinks.details[0].appIDs).toEqual(["ABCDE12345.com.kovilstyle.app"]);
     expect(JSON.parse(must(files, "assetlinks.json"))[0].target.sha256_cert_fingerprints).toEqual([FINGERPRINT]);
   });
 

@@ -18,7 +18,7 @@ export type PayMethodCode =
 
 export const DEFAULT_PAY_SELECTION: PaySelection = { method: "CARD" };
 
-/** Foreign cards use the standard CARD path; the two card codes differ only in the label. */
+/** Both card codes charge through the standard CARD path; the overseas-card distinction is kept by paymentNotice. */
 export const toSelection = (code: PayMethodCode): PaySelection => {
   switch (code) {
     case "KOREAN_CARD":
@@ -36,6 +36,36 @@ export const toSelection = (code: PayMethodCode): PaySelection => {
       throw new Error("PAYPAL_NOT_AVAILABLE");
   }
 };
+
+/** Pre-payment notice under the picker: overseas cards show the KRW charge and refund box (C-41), Korean cards and bank transfer one line (C-42). */
+export type PayNotice = "OVERSEAS_KRW" | "KOREAN_ID" | "BANK";
+
+export const paymentNotice = (code: PayMethodCode | null): PayNotice | null => {
+  switch (code) {
+    case "OVERSEAS_CARD":
+      return "OVERSEAS_KRW";
+    case "KOREAN_CARD":
+      return "KOREAN_ID";
+    case "BANK_TRANSFER":
+      return "BANK";
+    default:
+      return null;
+  }
+};
+
+/** Checkout order: overseas card first (top-left), then Korean card, bank transfer, easy pays, PayPal. */
+const METHOD_ORDER: readonly PayMethodCode[] = [
+  "OVERSEAS_CARD",
+  "KOREAN_CARD",
+  "BANK_TRANSFER",
+  "KAKAO_PAY",
+  "NAVER_PAY",
+  "TOSS_PAY",
+  "PAYPAL",
+];
+
+export const orderMethods = <T extends { method: PayMethodCode }>(methods: readonly T[]): T[] =>
+  [...methods].sort((a, b) => METHOD_ORDER.indexOf(a.method) - METHOD_ORDER.indexOf(b.method));
 
 /** PG pass-through fee in basis points to a display percent, e.g. 300 -> "3.0%". */
 export const pgFeePercent = (bp: number): string => `${(bp / 100).toFixed(1)}%`;
