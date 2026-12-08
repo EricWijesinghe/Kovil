@@ -76,7 +76,10 @@ export default function OrderDetailScreen() {
       {order.status === "PAID" ? <ReturnEntryButton orderId={order.id} /> : null}
       <Button label={t("support.newTitle")} kind="glass" onPress={() => router.push({ pathname: "/(shop)/support/new", params: { orderId: order.id } })} />
       {order.sellers.some((s) => s.status === "DELIVERED") ? (
-        <PurchaseConfirmButton token={token} orderId={order.id} onConfirmed={load} />
+        <>
+          <Txt variant="caption" dim>{t("purchase.autoConfirmNotice")}</Txt>
+          <PurchaseConfirmButton token={token} orderId={order.id} onConfirmed={load} />
+        </>
       ) : null}
       <ReceiptLinks token={token} orderId={order.id} />
       <GlassCard>
