@@ -1,0 +1,35 @@
+import { grantableConsoleRoles, isAdminAccount } from "./adminAccounts";
+import type { AdminUser, Me } from "../api/types";
+
+const user = (over: Partial<AdminUser>): AdminUser => ({
+  id: "2",
+  displayName: "Kim",
+  phoneMasked: null,
+  role: "CUSTOMER",
+  status: "ACTIVE",
+  ...over,
+});
+const me = (role: Me["role"], id = "1"): Me => ({ id, displayName: "Me", role, mfaEnrolled: true });
+
+describe("isAdminAccount", () => {
+  it("keeps only console roles", () => {
+    expect(isAdminAccount(user({ role: "STAFF" }))).toBe(true);
+    expect(isAdminAccount(user({ role: "ADMIN" }))).toBe(true);
+    expect(isAdminAccount(user({ role: "SELLER" }))).toBe(false);
+    expect(isAdminAccount(user({ role: "CUSTOMER" }))).toBe(false);
+  });
+});
+
+describe("grantableConsoleRoles", () => {
+  it("lets DEVELOPER move a staff account to any other console role", () => {
+    expect(grantableConsoleRoles(me("DEVELOPER"), user({ role: "STAFF" }))).toEqual(["ADMIN", "DEVELOPER"]);
+  });
+
+  it("never lets ADMIN grant ADMIN or DEVELOPER", () => {
+    expect(grantableConsoleRoles(me("ADMIN"), user({ role: "STAFF" }))).toEqual([]);
+  });
+
+  it("never lets anyone change their own role", () => {
+    expect(grantableConsoleRoles(me("DEVELOPER", "2"), user({ id: "2", role: "STAFF" }))).toEqual([]);
+  });
+});

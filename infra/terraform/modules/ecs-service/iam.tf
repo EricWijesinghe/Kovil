@@ -19,21 +19,32 @@ resource "aws_iam_role_policy_attachment" "exec" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
 }
 
+# IAM matches the bare secret ARN. ECS valueFrom may add ":jsonKey::" suffixes, so keep the first 7 ARN fields.
 resource "aws_iam_role_policy" "exec_secrets" {
   count = length(var.secret_arns) > 0 ? 1 : 0
   role  = aws_iam_role.exec.id
   policy = jsonencode({
     Version = "2012-10-17"
-    Statement = [{
+    Statement = concat([{
       Effect   = "Allow"
       Action   = ["secretsmanager:GetSecretValue"]
-      Resource = values(var.secret_arns)
-    }]
+      Resource = [for a in values(var.secret_arns) : join(":", slice(split(":", a), 0, 7))]
+      }], length(var.secret_kms_key_arns) == 0 ? [] : [{
+      Effect   = "Allow"
+      Action   = ["kms:Decrypt"]
+      Resource = var.secret_kms_key_arns
+    }])
   })
 }
 
-# Task role: no AWS permissions; the app uses its own credentials for Toss, SOLAPI and juso.
+# Task role: AWS access only what the caller grants (S3 media, SQS). Toss, SOLAPI and juso use app credentials.
 resource "aws_iam_role" "task" {
   name               = "kovil-${var.env}-${var.container_name}-task"
   assume_role_policy = data.aws_iam_policy_document.ecs_assume.json
+}
+
+resource "aws_iam_role_policy" "task" {
+  count  = var.has_task_policy ? 1 : 0
+  role   = aws_iam_role.task.id
+  policy = var.task_policy_json
 }

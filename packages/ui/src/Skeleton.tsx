@@ -27,5 +27,5 @@ export function Skeleton({ width = "100%", height = 16, borderRadius = R.sm, sty
 }
 
 const styles = StyleSheet.create({
-  sweep: { position: "absolute", top: 0, bottom: 0, left: "30%", right: "30%", backgroundColor: "rgba(255,255,255,0.7)" },
+  sweep: { position: "absolute", top: 0, bottom: 0, start: "30%", end: "30%", backgroundColor: "rgba(255,255,255,0.7)" },
 });
