@@ -3,7 +3,10 @@ package com.kovil.order.internal;
 import java.time.Duration;
 import java.time.Instant;
 
-/** A seller may take back a shipment (tracking entry mistake) only for 30 minutes after it was marked. */
+/**
+ * A seller may take back a shipment (tracking entry mistake) only for 30 minutes after it was
+ * marked.
+ */
 final class ShipmentUndoWindow {
 
   static final Duration WINDOW = Duration.ofMinutes(30);

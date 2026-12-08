@@ -104,10 +104,10 @@ function ScanFrame() {
   const corner = { position: "absolute" as const, width: CORNER, height: CORNER, borderColor: color.saffron };
   return (
     <View style={{ width: 280, height: 96 }}>
-      <View style={[corner, { top: 0, left: 0, borderTopWidth: 2, borderLeftWidth: 2 }]} />
-      <View style={[corner, { top: 0, right: 0, borderTopWidth: 2, borderRightWidth: 2 }]} />
-      <View style={[corner, { bottom: 0, left: 0, borderBottomWidth: 2, borderLeftWidth: 2 }]} />
-      <View style={[corner, { bottom: 0, right: 0, borderBottomWidth: 2, borderRightWidth: 2 }]} />
+      <View style={[corner, { top: 0, start: 0, borderTopWidth: 2, borderStartWidth: 2 }]} />
+      <View style={[corner, { top: 0, end: 0, borderTopWidth: 2, borderEndWidth: 2 }]} />
+      <View style={[corner, { bottom: 0, start: 0, borderBottomWidth: 2, borderStartWidth: 2 }]} />
+      <View style={[corner, { bottom: 0, end: 0, borderBottomWidth: 2, borderEndWidth: 2 }]} />
     </View>
   );
 }

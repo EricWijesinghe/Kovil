@@ -21,7 +21,8 @@ class ShipmentUndoWindowTest {
 
   @Test
   void closesAtExactlyThirtyMinutes() {
-    assertThat(ShipmentUndoWindow.isOpen(SHIPPED, SHIPPED.plus(ShipmentUndoWindow.WINDOW))).isFalse();
+    assertThat(ShipmentUndoWindow.isOpen(SHIPPED, SHIPPED.plus(ShipmentUndoWindow.WINDOW)))
+        .isFalse();
   }
 
   @Test
