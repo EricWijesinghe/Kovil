@@ -1358,3 +1358,73 @@ html[dir="rtl"] .k-tile-arrow {
     backdrop-filter: none;
   }
 }
+
+/* Mobile-web open-in-app banner (C-01): mobile only, pinned under the header. */
+.k-pwa-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 16px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--k-color-glassStrong);
+  color: var(--k-color-text);
+}
+.k-pwa-banner p {
+  flex: 1;
+  display: grid;
+  margin: 0;
+}
+.k-pwa-banner strong {
+  font-weight: 600;
+}
+.k-pwa-banner span {
+  font-size: 13px;
+  opacity: 0.75;
+}
+.k-pwa-banner a,
+.k-pwa-install-btn {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--k-color-text);
+  color: var(--k-color-page);
+  font-weight: 600;
+  text-decoration: none;
+}
+.k-pwa-banner button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.k-pwa-banner button:focus-visible,
+.k-pwa-banner a:focus-visible,
+.k-pwa-install-btn:focus-visible {
+  outline: 2px solid var(--k-color-text);
+  outline-offset: 2px;
+}
+@media (min-width: 900px) {
+  .k-pwa-banner {
+    display: none;
+  }
+}
+
+.k-pwa-install {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 56px 20px;
+  display: grid;
+  gap: 16px;
+}
+.k-pwa-install ol {
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+}
+.k-pwa-install-btn {
+  justify-self: start;
+  border: 0;
+  cursor: pointer;
+}

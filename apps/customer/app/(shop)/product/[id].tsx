@@ -2,7 +2,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { Glass, GlassCard, Loading, Failed, Press, Price, Screen, Txt, color, formatKrw, radius, space, tap } from "@kovil/ui";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { Share, StyleSheet, View, useWindowDimensions } from "react-native";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
+import { getMyReferral } from "../../../src/api/referral";
 import { useCart } from "../../../src/cart/CartProvider";
 import { findVariant, firstInStock, sizesOf } from "../../../src/catalog/variants";
 import { SizeChartSheet } from "../../../src/components/SizeChartSheet";
@@ -21,6 +22,8 @@ import { ProductGallery } from "../../../src/product/ProductGallery";
 import { SellerBlock } from "../../../src/product/SellerBlock";
 import { StickyBuyBar } from "../../../src/product/StickyBuyBar";
 import { ProductBadges } from "../../../src/product/ProductBadges";
+import { ShareSheet } from "../../../src/share/ShareSheet";
+import { WEB_ORIGIN, buildShareUrl } from "../../../src/share/shareUrl";
 
 // Buy bar: 8pt rhythm, one-line shipping copy, ~72px pill plus 16px dock inset and 40px breathing room.
 const BUY_BAR_CLEARANCE = 128;
@@ -39,6 +42,8 @@ export default function ProductScreen() {
   const [size, setSize] = useState("");
   const [colorName, setColorName] = useState("");
   const [added, setAdded] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [referralCode, setReferralCode] = useState<string | undefined>();
   const p = q.product;
   const { token } = useSession();
 
@@ -71,8 +76,11 @@ export default function ProductScreen() {
     setTimeout(() => setAdded(false), ADDED_MS);
   };
 
-  // shortcut: share sends title and price only; add the canonical product URL once the web storefront domain is fixed.
-  const share = () => void Share.share({ message: `${p.title} · ${formatKrw(p.priceKrw)}` }).catch(() => undefined);
+  // The referral code is optional: a failed lookup shares the plain product link.
+  const openShare = () => {
+    setShareOpen(true);
+    if (token) void getMyReferral(token).then((s) => setReferralCode(s.code)).catch(() => undefined);
+  };
 
   return (
     <View style={{ flex: 1 }}>
@@ -81,10 +89,17 @@ export default function ProductScreen() {
           <Press onPress={() => router.back()} accessibilityLabel={t("shop.back")}>
             <Glass radius={radius.pill} strong style={styles.round}><Ionicons name="chevron-back" size={22} color={color.text} /></Glass>
           </Press>
-          <Press onPress={share} accessibilityLabel={t("shop.share")}>
+          <Press onPress={openShare} accessibilityLabel={t("shop.share")}>
             <Glass radius={radius.pill} strong style={styles.round}><Ionicons name="share-outline" size={22} color={color.text} /></Glass>
           </Press>
         </View>
+        <ShareSheet
+          visible={shareOpen}
+          onClose={() => setShareOpen(false)}
+          url={buildShareUrl({ webOrigin: WEB_ORIGIN, locale, productId: p.id, referralCode })}
+          title={p.title}
+          priceLabel={formatKrw(p.priceKrw)}
+        />
         <ProductGallery images={p.images} width={imgW} title={p.title} heroId={p.id} />
         <GlassCard strong style={{ padding: space.xl, gap: space.md }}>
           <ProductBadges isNew={!!p.isNew} isBest={!!p.isBest} />

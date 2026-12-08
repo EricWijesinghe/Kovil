@@ -13,6 +13,8 @@ import { JsonLd } from "@/components/JsonLd";
 import { ProductGallery } from "@/components/ProductGallery";
 import { SizeChart } from "@/components/SizeChart";
 import { ReviewSummary } from "@/components/ReviewSummary";
+import { OpenAppBanner } from "@/components/OpenAppBanner";
+import { ReferralCapture } from "@/components/ReferralCapture";
 
 export const revalidate = 300;
 
@@ -31,10 +33,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-export default async function ProductPage({ params }: Props) {
+type PageProps = Props & { searchParams: Promise<{ ref?: string }> };
+
+export default async function ProductPage({ params, searchParams }: PageProps) {
   const { locale: raw, id } = await params;
   const locale = localeOrNotFound(raw);
-  const [product, reviews] = await Promise.all([getProduct(id), getReviewSummary(id)]);
+  const [product, reviews, { ref }] = await Promise.all([getProduct(id), getReviewSummary(id), searchParams]);
   if (!product) notFound();
   const url = `${SITE_URL}/${locale}/products/${id}`;
   const seller = product.seller;
@@ -50,6 +54,16 @@ export default async function ProductPage({ params }: Props) {
   ];
   return (
     <article className="k-detail">
+      <ReferralCapture code={ref} />
+      <OpenAppBanner
+        productId={id}
+        labels={{
+          title: t(locale, "pwa.openApp.title"),
+          body: t(locale, "pwa.openApp.body"),
+          open: t(locale, "pwa.openApp.open"),
+          close: t(locale, "pwa.openApp.close"),
+        }}
+      />
       <JsonLd data={productLd(product, url, reviews ?? undefined)} />
       <JsonLd data={breadcrumbLd(crumbs)} />
       {image ? <ProductGallery images={product.images} alt={product.title} thumbLabel={t(locale, "w.product.gallery")} productId={product.id} /> : null}
