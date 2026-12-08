@@ -1,0 +1,66 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import * as api from "../wizard/sellerApi";
+import { emptyRegDraft, isCreatable, saveRegDraft, submitRegistration, toAttributes, type RegDraft } from "./regDraft";
+
+vi.mock("../wizard/sellerApi", () => ({
+  createSellerDraft: vi.fn(async () => ({ id: "p-1", status: "DRAFT", reviewNote: null, version: "1" })),
+  updateSellerProduct: vi.fn(async () => ({ id: "p-1", status: "DRAFT", reviewNote: null, version: "2" })),
+  putSellerProductAttributes: vi.fn(async () => ({})),
+  submitSellerProduct: vi.fn(async () => ({ id: "p-1", status: "PENDING_REVIEW", reviewNote: null, version: "3" })),
+}));
+
+const full: RegDraft = {
+  ...emptyRegDraft,
+  title: " (Restock) Boxy jacket ",
+  brand: "KOVIL",
+  categoryId: "0190a1b2-0000-7000-8000-000000000001",
+  priceKrw: 64400,
+  exposure: { ...emptyRegDraft.exposure, style: ["minimal"] },
+  tags: ["boxy"],
+};
+
+beforeEach(() => vi.clearAllMocks());
+
+describe("saveRegDraft", () => {
+  it("keeps the draft local while the create-required fields are missing", async () => {
+    expect(await saveRegDraft("tok", null, { ...full, categoryId: "" }, "k")).toBeNull();
+    expect(api.createSellerDraft).not.toHaveBeenCalled();
+  });
+
+  it("creates the DRAFT once the required fields are set, with trimmed title", async () => {
+    expect(await saveRegDraft("tok", null, full, "k")).toBe("p-1");
+    expect(api.createSellerDraft).toHaveBeenCalledWith("tok", expect.objectContaining({ title: "(Restock) Boxy jacket", brand: "KOVIL", variants: [] }), "k");
+  });
+
+  it("PATCHes the existing draft on later saves and never creates a second one", async () => {
+    expect(await saveRegDraft("tok", "p-1", full, "k")).toBe("p-1");
+    expect(api.updateSellerProduct).toHaveBeenCalledTimes(1);
+    expect(api.createSellerDraft).not.toHaveBeenCalled();
+  });
+});
+
+describe("submitRegistration", () => {
+  it("saves, writes attributes, then submits in that order", async () => {
+    const id = await submitRegistration("tok", "p-1", full, "k");
+    expect(id).toBe("p-1");
+    expect(api.putSellerProductAttributes).toHaveBeenCalledWith("tok", "p-1", { style: ["minimal"], tags: ["boxy"] });
+    expect(api.submitSellerProduct).toHaveBeenCalledWith("tok", "p-1");
+  });
+
+  it("refuses to submit a draft that cannot be created", async () => {
+    await expect(submitRegistration("tok", null, emptyRegDraft, "k")).rejects.toThrow("draft is not complete");
+    expect(api.submitSellerProduct).not.toHaveBeenCalled();
+  });
+});
+
+describe("toAttributes and isCreatable", () => {
+  it("drops empty exposure groups", () => {
+    expect(toAttributes(full)).toEqual({ style: ["minimal"], tags: ["boxy"] });
+  });
+
+  it("needs title, brand, category and a positive price", () => {
+    expect(isCreatable(full)).toBe(true);
+    expect(isCreatable({ ...full, priceKrw: 0 })).toBe(false);
+    expect(isCreatable({ ...full, brand: "  " })).toBe(false);
+  });
+});
