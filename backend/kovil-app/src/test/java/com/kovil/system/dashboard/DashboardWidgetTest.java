@@ -19,6 +19,15 @@ class DashboardWidgetTest {
   }
 
   @Test
+  void financeWidgetIsScopedToFinanceAndAbove() {
+    assertThat(DashboardWidget.FINANCE_REFUNDS.visibleTo(Set.of(Role.FINANCE))).isTrue();
+    assertThat(DashboardWidget.FINANCE_REFUNDS.visibleTo(Set.of(Role.DEVELOPER))).isTrue();
+    assertThat(DashboardWidget.FINANCE_REFUNDS.visibleTo(Set.of(Role.STAFF))).isFalse();
+    assertThat(DashboardWidget.FINANCE_REFUNDS.visibleTo(Set.of(Role.CUSTOMER))).isFalse();
+    assertThat(DashboardWidget.ORDERS_TODAY.visibleTo(Set.of(Role.FINANCE))).isFalse();
+  }
+
+  @Test
   void validatedOrderDropsDuplicatesAndRejectsUnknownIds() {
     assertThat(DashboardWidget.validatedOrder(List.of("ai.budget", "orders.today", "ai.budget")))
         .containsExactly("ai.budget", "orders.today");

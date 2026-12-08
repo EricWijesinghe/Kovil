@@ -1,7 +1,9 @@
 package com.kovil.auth.internal;
 
 import com.kovil.auth.api.OtpChannel;
+import com.kovil.shared.error.ProblemException;
 import com.kovil.shared.ratelimit.RateLimiter;
+import com.kovil.shared.security.Role;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.security.StepUpVerifier;
 import com.kovil.shared.web.ApiException;
@@ -58,6 +60,7 @@ public class StepUpService implements StepUpVerifier {
 
   /** Sends a step-up OTP to the caller's own contact. Only for accounts without TOTP. */
   public void sendOtp(Actor actor, OtpChannel channel, ClientInfo info) {
+    refuseFinanceOtp(actor);
     if (identities.hasTotp(actor.userId())) {
       throw new ApiException(
           HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED, "TOTP is enrolled; use its code");
@@ -68,7 +71,11 @@ public class StepUpService implements StepUpVerifier {
 
   public AuthDtos.StepUpToken issue(Actor actor, String code, OtpChannel channel) {
     limiter.consume("stepup:" + actor.userId(), AuthRateLimits.STEP_UP);
-    if (identities.hasTotp(actor.userId())) {
+    boolean totp = identities.hasTotp(actor.userId());
+    if (!totp) {
+      refuseFinanceOtp(actor);
+    }
+    if (totp) {
       if (!staff.verifyTotp(actor.userId(), code)) {
         throw invalidCredentials();
       }
@@ -76,6 +83,13 @@ public class StepUpService implements StepUpVerifier {
       verifyOtp(actor.userId(), channel, code);
     }
     return mint(actor.userId());
+  }
+
+  /** ADR-056 / M-48: finance step-up is TOTP only. Email and SMS OTP are refused for FINANCE. */
+  private static void refuseFinanceOtp(Actor actor) {
+    if (actor.hasRole(Role.FINANCE)) {
+      throw ProblemException.forbidden("finance step-up requires TOTP");
+    }
   }
 
   private void verifyOtp(long userId, OtpChannel channel, String code) {
