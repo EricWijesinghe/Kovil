@@ -60,7 +60,7 @@ export default function StaffScreen() {
             <Button
               key={role}
               label={t(`sellerStaff.roles.${role}`)}
-              kind={role === inviteRole ? undefined : "glass"}
+              kind={role === inviteRole ? "primary" : "glass"}
               onPress={() => setInviteRole(role)}
             />
           ))}
