@@ -21,3 +21,23 @@ export function shipmentLabel(shipment: Shipment | null, t: (key: string, args?:
 export function canStartClaim(order: Pick<Order, "status" | "sellers">): boolean {
   return order.status === "PAID" || order.sellers.some((s) => s.status === "DELIVERED");
 }
+
+/** Reason the seller sent with a sold-out cancel (backend OrderService.SOLD_OUT_REASON). */
+export const SOLD_OUT_REASON = "SELLER_SOLD_OUT";
+
+export function isSoldOut(order: Pick<Order, "status" | "cancelReason">): boolean {
+  return order.status === "CANCELLED" && order.cancelReason === SOLD_OUT_REASON;
+}
+
+/** Mon–Fri days after `from` up to and including `to` (UTC calendar days). shortcut: public holidays are not modelled, upgrade with a holiday calendar. */
+export function businessDaysBetween(from: Date, to: Date): number {
+  const cursor = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), from.getUTCDate()));
+  const end = Date.UTC(to.getUTCFullYear(), to.getUTCMonth(), to.getUTCDate());
+  let count = 0;
+  while (cursor.getTime() < end) {
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
+    const weekday = cursor.getUTCDay();
+    if (weekday !== 0 && weekday !== 6) count += 1;
+  }
+  return count;
+}

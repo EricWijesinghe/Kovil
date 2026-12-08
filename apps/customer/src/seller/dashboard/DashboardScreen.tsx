@@ -1,14 +1,15 @@
-import { Button, Failed, GlassCard, Loading, Screen, Txt, color, space } from "@kovil/ui";
+import { Button, GlassCard, Screen, Txt, color, space } from "@kovil/ui";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useT } from "../../i18n";
 import { useSession } from "../../session/SessionProvider";
 import { PenaltyBanner } from "../penalties/PenaltyBanner";
-import { useAsyncData } from "../money/useAsyncData";
+import { useAsyncData, type AsyncState } from "../money/useAsyncData";
 import { KpiGrid } from "./KpiGrid";
+import { SalesChart, type SalesChartState } from "./SalesChart";
 import { ShipQueue } from "./ShipQueue";
-import { loadDashboard } from "./loadDashboard";
+import { loadDashboard, type DashboardData } from "./loadDashboard";
 import { RANGE_DAYS, type RangeDays } from "./logic";
 
 /** Seller dashboard: KPI cards with 7/30-day sparklines, ship queue, and low-stock alerts (F09-03). */
@@ -27,8 +28,7 @@ export default function SellerDashboardScreen() {
           <Button key={d} label={t("sellerDash.range", { days: d })} kind={d === days ? "primary" : "glass"} onPress={() => setDays(d)} />
         ))}
       </View>
-      {state.status === "loading" ? <Loading /> : null}
-      {state.status === "error" ? <Failed text={t("sellerDash.loadFailed")} retryLabel={t("sellerDash.retry")} onRetry={reload} /> : null}
+      <SalesChart state={salesState(state, reload)} />
       <PenaltyBanner />
       {state.status === "ready" ? (
         <>
@@ -53,6 +53,13 @@ export default function SellerDashboardScreen() {
       <Button label={t("sellerOps.returns.title")} kind="glass" onPress={() => router.push("/(seller)/returns")} />
     </Screen>
   );
+}
+
+/** Sales chart reads the same daily GMV series as the KPI sparkline; one request set serves both. */
+function salesState(state: AsyncState<DashboardData>, reload: () => void): SalesChartState {
+  if (state.status === "error") return { status: "error", onRetry: reload };
+  if (state.status === "loading") return { status: "loading" };
+  return { status: "ready", values: state.data.spark.gmv, totalKrw: state.data.totals.gmvKrw };
 }
 
 const styles = StyleSheet.create({ range: { flexDirection: "row", gap: space.sm } });
