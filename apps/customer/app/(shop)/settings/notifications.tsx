@@ -7,12 +7,15 @@ import { ChannelRows } from "../../../src/notifications/ChannelRows";
 import { MarketingConsentCard } from "../../../src/notifications/MarketingConsentCard";
 import { latestMarketingConsent, marketingStamp } from "../../../src/notifications/prefs";
 import { useNotificationSettings } from "../../../src/notifications/useNotificationSettings";
+import { KindRows } from "../../../src/notifications/KindRows";
+import { useKindPreferences } from "../../../src/notifications/useKindPreferences";
 
 /** Service notices and marketing consent, kept apart (ADR-034). Marketing channels are inert without consent. */
 export default function NotificationSettingsScreen() {
   const { t } = useT();
   const { token } = useSession();
   const { state, busy, reload, patchChannels, changeMarketing } = useNotificationSettings(token);
+  const kinds = useKindPreferences(token);
 
   return (
     <Screen>
@@ -24,6 +27,15 @@ export default function NotificationSettingsScreen() {
       {state.status === "error" ? <Failed text={t("notify.error.load")} retryLabel={t("c.retry")} onRetry={reload} /> : null}
       {state.status === "ready" ? (
         <>
+          <GlassCard>
+            <Txt variant="bodyLg">{t("notify.kind.title")}</Txt>
+            <Txt variant="caption" dim>{t("notify.kind.explain")}</Txt>
+            {kinds.state.status === "ready" ? (
+              <KindRows items={kinds.state.items} disabled={kinds.busy} onToggle={kinds.toggle} />
+            ) : null}
+            {kinds.state.status === "error" ? <Failed text={t("notify.error.load")} retryLabel={t("c.retry")} onRetry={kinds.reload} /> : null}
+            {kinds.state.status === "ready" && kinds.state.saveFailed ? <Txt variant="caption" tone={color.danger}>{t("notify.error.save")}</Txt> : null}
+          </GlassCard>
           <GlassCard>
             <Txt variant="bodyLg">{t("notify.service.title")}</Txt>
             <Txt variant="caption" dim>{t("notify.service.explain")}</Txt>

@@ -1,7 +1,7 @@
 /** Inbox wire shapes and pure list helpers. Mirrors notify InboxDtos; no I/O here. */
 export type InboxItem = {
   id: string;
-  kind: "ORDER" | "QNA_ANSWER" | "DEAL" | "FOLLOWED_SHOP";
+  kind: "ORDER" | "QNA_ANSWER" | "DEAL" | "FOLLOWED_SHOP" | "CHAT" | "COMMUNITY_COMMENT" | "POINTS_EARNED" | "POINTS_EXPIRING";
   category: "SERVICE" | "MARKETING";
   title: string;
   body: string;

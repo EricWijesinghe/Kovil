@@ -1,7 +1,7 @@
 import { apiRequest } from "./client";
 import type {
-  Cart, CheckoutOrder, Consent, CursorPage, NotificationPreferences, NotifyChannels, Order, OrderSummary,
-  PaymentConfirmResult, SellerOrder, SellerOrderStatus, Shipment,
+  Cart, CheckoutOrder, Consent, CursorPage, InboxKind, KindPreference, NotificationPreferences, NotifyChannels, Order,
+  OrderSummary, PaymentConfirmResult, SellerOrder, SellerOrderStatus, Shipment,
 } from "./commerceTypes";
 
 /** Client-generated Idempotency-Key for money and order POSTs (stored >= 15 days server-side). */
@@ -51,6 +51,12 @@ export const updateNotificationPreferences = (
   token: string,
   patch: { serviceChannels?: NotifyChannels; marketingChannels?: NotifyChannels },
 ) => apiRequest<NotificationPreferences>("/v1/me/notification-preferences", { method: "PATCH", token, body: patch });
+
+export const listNotificationKinds = (token: string) =>
+  apiRequest<{ items: KindPreference[] }>("/v1/me/notification-kinds", auth(token));
+
+export const setNotificationKind = (token: string, kind: InboxKind, enabled: boolean) =>
+  apiRequest<KindPreference>(`/v1/me/notification-kinds/${kind}`, { method: "PUT", token, body: { enabled } });
 
 export const listMyConsents = (token: string) => apiRequest<{ items: Consent[] }>("/v1/me/consents", auth(token));
 
