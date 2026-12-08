@@ -34,7 +34,7 @@ import { GlassCard } from "./GlassCard";
 import { GlassTile } from "./GlassTile";
 import { Price } from "./Price";
 
-interface El { type: unknown; props: Record<string, any> }
+interface El { type: unknown; props: Record<string, unknown> }
 
 /** Depth-first list of every element in a rendered tree. */
 function elements(node: unknown): El[] {
@@ -47,9 +47,9 @@ function elements(node: unknown): El[] {
 const ofType = (tree: unknown, type: string) => elements(tree).filter((e) => e.type === type);
 
 /** Merges a style prop (object or nested array) into one flat object. */
-function flat(style: unknown): Record<string, any> {
+function flat(style: unknown): Record<string, unknown> {
   if (Array.isArray(style)) return Object.assign({}, ...style.map(flat));
-  return style && typeof style === "object" ? (style as Record<string, any>) : {};
+  return style && typeof style === "object" ? (style as Record<string, unknown>) : {};
 }
 
 describe("Button", () => {
