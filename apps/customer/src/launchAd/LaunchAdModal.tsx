@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Animated, Image, Linking, Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { Animated, Image, Linking, Modal, Pressable, StyleSheet, Text } from "react-native";
 import { Glass, color, radius, space } from "@kovil/ui";
 import { useT } from "../i18n";
 import { recordLaunchEvent } from "./launchAdApi";

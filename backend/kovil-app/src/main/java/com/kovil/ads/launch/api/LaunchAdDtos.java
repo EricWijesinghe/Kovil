@@ -15,11 +15,7 @@ final class LaunchAdDtos {
     static LaunchResponse from(LaunchAdService.Decision decision) {
       LaunchAd ad = decision.ad();
       return new LaunchResponse(
-          ad.id(),
-          ad.mediaKind(),
-          ad.mediaUrl(),
-          ad.ctaDeepLink(),
-          decision.countdownSeconds());
+          ad.id(), ad.mediaKind(), ad.mediaUrl(), ad.ctaDeepLink(), decision.countdownSeconds());
     }
   }
 

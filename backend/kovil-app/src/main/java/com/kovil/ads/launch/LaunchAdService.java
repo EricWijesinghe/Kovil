@@ -12,8 +12,11 @@ import org.springframework.stereotype.Service;
 @Service
 public class LaunchAdService {
 
-  /** Active creatives change rarely; a short snapshot keeps the public endpoint off the database. */
+  /**
+   * Active creatives change rarely; a short snapshot keeps the public endpoint off the database.
+   */
   static final Duration CATALOG_TTL = Duration.ofSeconds(60);
+
   static final Duration DAY = Duration.ofHours(24);
 
   private final LaunchAdRepository repository;
@@ -36,10 +39,7 @@ public class LaunchAdService {
     int shown = repository.countImpressionsSince(query.deviceId(), now.minus(DAY));
     int maxPerDay = (int) settings.resolveLong("ads.launch.max_per_day");
     return LaunchAdRules.pick(catalog(now), query, now, shown, maxPerDay)
-        .map(
-            ad ->
-                new Decision(
-                    ad, (int) settings.resolveLong("ads.launch.skip_after_seconds")));
+        .map(ad -> new Decision(ad, (int) settings.resolveLong("ads.launch.skip_after_seconds")));
   }
 
   /** Records skip, close, click or impression. Returns false when the creative is unknown. */

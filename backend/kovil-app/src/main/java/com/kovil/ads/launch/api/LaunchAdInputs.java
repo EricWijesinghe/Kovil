@@ -8,7 +8,10 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 import org.springframework.http.HttpStatus;
 
-/** Request validators for the launch-ad endpoints; kept out of the controller so its methods stay annotated. */
+/**
+ * Request validators for the launch-ad endpoints; kept out of the controller so its methods stay
+ * annotated.
+ */
 final class LaunchAdInputs {
   private LaunchAdInputs() {}
 

@@ -1,6 +1,5 @@
 package com.kovil.ads.launch.api;
 
-import com.kovil.ads.launch.LaunchAd;
 import com.kovil.ads.launch.LaunchAdService;
 import com.kovil.ads.launch.LaunchQuery;
 import com.kovil.shared.error.ProblemException;
@@ -79,5 +78,4 @@ class LaunchAdController {
     }
     return ResponseEntity.accepted().build();
   }
-
 }
