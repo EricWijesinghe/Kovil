@@ -106,12 +106,17 @@ class IntegrationSecretsIT extends PostgresIntegrationTest {
 
   @Test
   void clearRemovesTheEnvelopeButKeepsTheAuditTrail() {
-    UUID id = requestId(MAPS, "");
-    passCooldown(id);
-    tx.executeWithoutResult(s -> changes.apply(DEVELOPER, id, "tok"));
+    UUID set = requestId(MAPS, "maps-key-WXYZ9876");
+    passCooldown(set);
+    tx.executeWithoutResult(s -> changes.apply(DEVELOPER, set, "tok"));
+    assertThat(secrets.secret(MAPS)).contains("maps-key-WXYZ9876");
 
-    assertThat(secrets.row(JUSO).orElseThrow().set()).isFalse();
-    assertThat(secrets.secret(JUSO)).isEmpty();
+    UUID clear = requestId(MAPS, "");
+    passCooldown(clear);
+    tx.executeWithoutResult(s -> changes.apply(DEVELOPER, clear, "tok"));
+
+    assertThat(secrets.row(MAPS).orElseThrow().set()).isFalse();
+    assertThat(secrets.secret(MAPS)).isEmpty();
   }
 
   private static UUID requestId(String key, String value) {
