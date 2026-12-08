@@ -2071,6 +2071,82 @@
         "inkOnAction": "강조색 위의 잉크",
         "whiteOnPrimary": "주조색 위의 흰색"
       }
+    },
+    "integrations": {
+      "title": "외부 연동",
+      "hint": "토스페이먼츠, SOLAPI, 도로명주소(juso.go.kr), 카카오 지도 인증 정보입니다. 비밀 값은 쓰기 전용이며 설정, 교체, 삭제만 가능하고 표시되지 않습니다.",
+      "criticalNote": "변경 요청, 24시간 대기, 재인증이 필요합니다. 개발자만 가능합니다.",
+      "test": "연결 테스트",
+      "testing": "테스트 중…",
+      "testFor": "{vendor} 연결 테스트",
+      "testOk": "연결 정상",
+      "testFail": "연결 실패",
+      "required": "(필수)",
+      "updated": "{at}에 {by}님이 변경",
+      "notSet": "설정 안 됨",
+      "on": "켜짐",
+      "off": "꺼짐",
+      "requestEnable": "사용 요청",
+      "requestDisable": "중지 요청",
+      "request": "변경 요청",
+      "cancel": "취소",
+      "newValue": "{field} 새 값",
+      "status": {
+        "DORMANT": "휴면",
+        "ACTIVE": "활성",
+        "ERROR": "오류"
+      },
+      "field": {
+        "enabled": "사용",
+        "mode": "모드",
+        "client_key": "클라이언트 키",
+        "secret_key": "시크릿 키",
+        "webhook_secret": "웹훅 시크릿",
+        "api_key": "API 키",
+        "api_secret": "API 시크릿",
+        "sender": "발신 번호",
+        "pf_id": "카카오 채널 ID (pfId)",
+        "template_codes": "템플릿 코드 (JSON)",
+        "confm_key": "승인키 (confmKey)",
+        "kakao_api_key": "카카오 REST API 키"
+      },
+      "secret": {
+        "setLabel": "새 비밀 값 입력",
+        "replaceLabel": "교체할 비밀 값 입력",
+        "set": "설정",
+        "replace": "교체",
+        "clear": "삭제",
+        "clearConfirm": "이 비밀 값을 삭제할까요? 적용되면 연동이 중지됩니다.",
+        "clearYes": "삭제 요청"
+      },
+      "live": {
+        "title": "{vendor} 실거래 모드로 전환",
+        "body": "실거래 모드는 실제 결제가 이루어집니다. 변경 요청, 24시간 대기, 재인증이 필요합니다. 개발자만 가능합니다.",
+        "typeWord": "확인하려면 {word} 입력",
+        "confirm": "실거래 모드 요청"
+      },
+      "pending": {
+        "label": "대기 중: {value}.",
+        "ready": "대기 시간이 끝나 적용할 수 있습니다.",
+        "waiting": "{at} 이후 적용됩니다.",
+        "apply": "적용",
+        "cleared": "비밀 값 삭제",
+        "hidden": "새 비밀 값 (숨김)"
+      },
+      "notice": {
+        "requested": "변경을 요청했습니다. 24시간 대기 후 적용하세요.",
+        "applied": "변경을 적용했습니다."
+      },
+      "err": {
+        "empty": "값을 입력하세요",
+        "json": "올바른 JSON을 입력하세요",
+        "jsonObject": "템플릿 이름을 SOLAPI 템플릿 ID에 매핑하는 JSON 객체를 입력하세요",
+        "COOLDOWN_ACTIVE": "24시간 대기 시간이 아직 끝나지 않았습니다.",
+        "AUTH_FORBIDDEN": "개발자만 외부 연동을 변경할 수 있습니다.",
+        "VALIDATION_FAILED": "서버가 이 값을 거부했습니다.",
+        "ILLEGAL_TRANSITION": "이 변경 요청은 더 이상 대기 중이 아닙니다.",
+        "STEP_UP_REQUIRED": "이 변경에는 재인증이 필요합니다."
+      }
     }
   },
   "dash.ordersToday": "오늘 주문",

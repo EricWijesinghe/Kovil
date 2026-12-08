@@ -462,6 +462,21 @@ Launch estimate (Assumption, to verify against AWS pricing calculator):
 | Cloudflare Pro | shared | 25 (≈ ₩35k) |
 | Total | ~$150 | ~$400–550; launch target ≤$500 incl. Valkey (rev.1), alarm $550 |
 
+
+### ADR-046 · Hosting on DODA-provided AWS facilities (first deploy)
+**Context.** The owner's company (DODA) provides AWS facilities: account `007303174696`, ap-northeast-2, already hosting another project (RDS, VPCs, S3, one budget). The KOVIL application IP is licensed to Eric Wijesinghe; hosting on DODA facilities does not transfer it. The owner intends a dedicated member account under DODA's AWS Organization later. No domain yet (owner transferring DNS). Toss live and SOLAPI keys not yet issued.
+**Decision.**
+- First production deploy runs in the shared account. Every KOVIL resource is named `kovil-*` (or `kovil/prod/*` in Secrets Manager) and tagged `Project=KOVIL` through provider `default_tags`. Other projects' resources are never referenced, imported, or changed.
+- Own VPC `10.20.0.0/16` (no overlap with 10.40/16, 10.50/16, 172.31/16). Own KMS CMKs per purpose.
+- AWS Budget filtered on the `Project=KOVIL` cost-allocation tag (50/80/100 % of $650). Account-wide billing alarms (`EstimatedCharges`) are removed because they would count other workloads.
+- Apply-role permissions are scoped by name prefix or by tag. Where AWS has no such scope (CloudFront, AWS Backup, create-only EC2/KMS calls), the gap is listed in docs/DEPLOY.md.
+- Target: dedicated member account under DODA's AWS Organization (ADR-023 `kovil-prod`). Move steps: docs/DEPLOY.md "Moving KOVIL to its own AWS account". Until then, ADR-023 (multi-account) and the per-account budget in ADR-045 are deferred.
+- Account id in the state bucket name `kovil-tfstate-007303174696`: accepted by the owner. It is the only tracked place the id appears (ADR-046 rev.1; the repo rule against committing account ids is waived for this name only).
+- First-deploy deviations from ADR-020/021/045, recorded in docs/DEPLOY.md: ECS tasks in private subnets with one NAT gateway (not one per AZ); CloudFront default-domain edge through a VPC origin to an internal ALB while no domain exists; `db.t4g.small` Multi-AZ; one SQS consumer (`notify`) because the code defines no others.
+- GitHub environment for production deploys is `production` (was `prod` in ADR-025 text). Apply gate stays `infrastructure`.
+**Consequences.** Shared account: quotas and IAM admins are shared; cost is attributed by tag only; a DODA admin can see or change KOVIL resources. Moving later means state rebuild, RDS snapshot share and KMS re-encrypt, S3 copy, and secret re-entry (runbook in docs/DEPLOY.md).
+**Rejected.** Waiting for a member account (blocks the first deploy); a separate AWS account owned by Eric personally (owner chose DODA facilities).
+
 ---
 
 ### Revision rev.1 (2026-12-07): challenges from doc writers, resolved
@@ -634,6 +649,148 @@ Source: company service plan v2, English translation in `docs/spec/service-plan-
 **Rejected.** Required human approval (solo owner: self-approval does not count, so it would block every fix); weekly-only scheduling (a security fix must not wait for a schedule tick); `pull_request_target` checkout with lifecycle scripts enabled (runs PR-supplied code with a write token); auto-merging non-security majors (breaking changes need the owner).
 **Risk.** Auto-merge trusts CI and Dependabot's own verification. A malicious upstream release that passes CI would merge. Mitigations: dependency-review on PRs, gitleaks, CodeQL, and the owner can revert a squash commit. Ruleset `bypass_actors` stays empty.
 
+## Service plan v2 decisions (2026-12-08)
+
+Source: company service plan v2 (docs/spec/service-plan-v2.md) and design guide v1.3 (docs/design/company/). Rule: company spec wins on scope and UX; existing code is reused where it already fits. ADR-055 to ADR-061 (already in this file) resolve commission, admin roles, seller 2FA, shipping fees, chat ownership, solution channel and ads; this block resolves the remaining conflicts from the gap analysis (docs/spec/gap-analysis.md). Items marked Owner gate need the owner's sign-off before the dependent slice merges.
+
+### ADR-064 · Visual system: ADR-030 rev.6 (supersedes ADR-030 rev.2, rev.4, rev.5)
+
+- Brand pink #FF3E8A; small pink text #E5226F; tints #FFC9DD, #FFF0F5. Ink #111111 and greys on white (#FFFFFF page; whitest white).
+- Primary buttons black. Pay screen final button pink.
+- Pink only for discount %, coupons, selection, NEW and the final pay button, at most 10% of screen area. Blue is removed from all tokens.
+- Aurora / AquaBackdrop off on page backgrounds. Migration of packages/ui/tokens.json and apps/console CSS vars: C-MVP-19, ADM-24.
+- Owner gate: none (owner ruling). Contrast tests must cover the new pairs.
+
+### ADR-065 · English default UI language (amends ADR-029)
+
+- UI default is English everywhere (customer app, web, console, seller center). Korean is never the default, including on Korean browsers.
+- Locale is chosen only by explicit user choice stored in localStorage (device language may pre-select, never Korean by default).
+- Switcher lists all 20 languages (en, ne, hi, si, vi, zh, uz, ru, mn, th, id, fil, my, km, bn, ur, kk, ky, ja, ar, ko). Launch order and 'ko canonical' wording in ADR-029 are withdrawn; ko stays a switchable locale with Korean source copy for legal and seller-facing originals.
+- Seller center is English UI (ADR-029 seller Korean-only exception rejected).
+
+### ADR-066 · Google and Apple sign-up in MVP (supersedes ADR-009 E24 for these two providers)
+
+- Google and Apple social sign-up and email sign-up are MVP. Kakao and Naver remain in epic E24.
+- Token verification uses provider JWKS. Dependency rule: check for an installed JWT/JWKS library first; adding spring-boot oauth2-client changes the Gradle lockfile and needs owner approval.
+- Email already registered with another provider returns 409 with provider hint (spec C-10).
+- Owner gate: approve Apple developer account and Google OAuth client creation (owner-blocked, no purchases).
+
+### ADR-067 · MVP payment methods (amends ADR-031)
+
+- Toss stays the PG. MVP methods: overseas card, Korean card, bank transfer (TRANSFER with Toss method param).
+- Virtual account (VIRTUAL_ACCOUNT), Kakao Pay, Naver Pay, Toss Pay simple pay move to phase 2 behind flag payment_method_setting (ADM-14).
+- Owner gate: confirm bank transfer contract with Toss.
+
+### ADR-068 · Points rules (spec 2.14 governs; docs/07-growth.md updated before merge)
+
+- Purchase-proportional accrual (tier rates 100/150/200bp) is switched off behind kovil.loyalty.purchase-accrual=false. Tier code kept.
+- Earn only from review (text 100P, photo 500P), OOTD 1,000P, comment 10P (100P per day cap). One reward per order item / per day, keyed by sourceKey.
+- Minimum use 1,000P enforced. The 50% order spend cap (MAX_SPEND_BP) is kept as an interim rule not stated in spec; documented here.
+- Rates and limits move to versioned loyalty_policy (ADM-12).
+- Owner gate: confirm 50% cap and purchase-accrual removal (points policy).
+
+### ADR-069 · Community and buyer-seller chat in MVP (placement in roadmap)
+
+- Spec puts chat and community in MVP step 2. docs/backlog.yaml items for chat, community, comment points, notifications and translation are added in this PR (gap items).
+- Roadmap milestone placement (P1 vs P7 newcomer) is decided by the owner; this ADR records the spec scope as binding.
+
+### ADR-070 · Translation, PII masking, residency and OCR vendor (amends ADR-029 UGC rule; resolves ADR-037, ADR-038 conflicts)
+
+- Every UGC translation goes through TranslationPort in the ai module (dormant provider; fake in tests).
+- Before any vendor call: phone numbers and addresses are masked (PiiMasker). Numbers, sizes, amounts and dates are replaced with placeholders and restored after the call, so original values survive.
+- Original text is always stored; translations cached by content hash and locale.
+- Vendor must be in-region (ADR-037 Titan rule) or go through the ADR-038 cross-border consent path with privacy-policy disclosure. Image OCR needs an in-region service (Textract ap-northeast-2 is an assumption to verify).
+- Owner gate: choose vendor after the 100-sample cost test (spec 2.11) and approve consent text.
+
+### ADR-071 · Product auto-approval (resolves unread review.autoApprove)
+
+- submit() runs automated checks (ProductDraftValidator, prohibited words, cosmetics labels). If review.autoApprove is on and checks pass, product goes LIVE and ProductApproved is published.
+- Failing checks stay PENDING_REVIEW or REJECTED with reason. Manual ProductReviewService becomes a post-hoc sampling queue.
+- review.autoApprove is a critical setting: change via DEVELOPER change_request (ADR-019).
+
+### ADR-072 · Seller center placement (amends ADR-005 rev2)
+
+- Seller center is a PC-first responsive shell (220px sidebar) inside the existing customer Expo app lazy (seller) route group. Existing seller screens are reused, not rewritten.
+- Phone widths use card lists. Bundle budget guard and lazy boundary stay.
+- Phase 2 seller mobile app is a native wrapper of the same APIs (no new backend).
+- Owner gate: confirm web shell over separate seller web app.
+
+### ADR-073 · Seller staff membership (amends ADR-018)
+
+- seller_staff(seller_user_id, member_user_id, perms, invited_at). Presets: representative (all), products, orders_cs.
+- Settlement and balance are representative-only. Permissions checked in @PreAuthorize with seller context plus perms.
+
+### ADR-074 · Admin sub-roles and finance approval (amends ADR-012, extends ADR-056)
+
+- Four sub-roles (General Manager, Product Inspection, CS, Finance) are grants in admin_role_grant mapped to permission sets; base role stays.
+- Finance owns refunds, settlement statements and discretionary refund approval. Payout approval threshold 5M KRW (ADR-012) stays until owner changes it.
+- Owner gate: confirm threshold and GM access to fee and point settings (critical flags, ADR-019 amended for 30-day notice).
+
+### ADR-075 · Coupon stacking setting (replaces promo.stack_limit)
+
+- coupon.stacking_mode (ONE_SELLER_ONE_PLATFORM default) read by PromoService.requireStacking through SettingsService.
+- promo.stack_limit is deleted (dead setting).
+
+### ADR-076 · Sold-out penalty policy (spec 2.13)
+
+- Sold-out cancellations over 5% of 30-day orders -> WARNING. Third warning -> product exposure blocked for 14 days.
+- Sold-out refund completes within 3 business days (E-Commerce Act art. 15).
+- Owner gate: sign-off before SC-05 ships (fairness impact on sellers).
+
+### ADR-077 · Settlement hold and release rules (amends ADR-032 release rules)
+
+- Delivered without collection: settlement held (ReleaseSweep skip).
+- Return refund auto-executes after 3 business days without seller decision (SC-17).
+- Chat reply deadline is 24 business hours (ADR-059, ADR-086).
+
+### ADR-078 · Referral reward rules (spec 4.5.2 replaces annual cap)
+
+- Monthly cap: 10 referred people or 30,000P per month. Qualifying window 30 days.
+- Device, payment or shipping match leaves reward HELD in suspicious list; admin Recover is audited.
+- Reward reasons: RETURNED, PERIOD_EXCEEDED, MATCHED_FINGERPRINT, CAP_REACHED. Phase 3 placement (backlog E15 moves to phase 3).
+
+### ADR-079 · Notification channel routing (amends ADR-034)
+
+- ALIMTALK and SMS for SERVICE notices are allowed only as ADR-034 defines (OTP, security, push-undeliverable fallback). Code chain changes to match.
+- Per-type toggles: order and delivery, chat, community, marketing (spec C-71).
+- Seller AlimTalk templates use the seller store phone. Sender number: owner gate.
+
+### ADR-080 · Tab bar and cart placement (design v1.3 governs)
+
+- Five tabs: Home, Category, Community, Chat, My. Cart moves to a header icon with count.
+- Guest mode: community read allowed; chat, write and buy show the login sheet.
+
+### ADR-081 · Icons and emoji
+
+- No emoji anywhere in UI, mockups or sample copy. Icons are line-free: category uses product-photo circles; tab bar uses simple filled glyphs from packages/ui only, no emoji.
+- Existing line-icon names in seller code are replaced when the screen is touched (SC-21).
+- Owner gate: confirm tab bar glyph style.
+
+### ADR-082 · Brand name and copy
+
+- Brand is KOVIL (logo: kovil Poppins ExtraBold pink with small STYLE Montserrat Black). Spec and screen-spec typos 'Coville' and 'Coville Admin' are replaced with KOVIL and Kovil Admin.
+- Chat sender label is Kovil Admin.
+
+### ADR-083 · Red and danger colour scope
+
+- Red (design-mvp red family) is used only for destructive confirmation buttons in admin console (ADM-23). It is not a brand colour.
+- LIVE badge (#FF2D55 in design-p3) is outside the brand palette; phase 3 uses pink or black with owner ruling.
+- Owner gate: confirm red for danger buttons.
+
+### ADR-084 · Shadows and frosted glass scope
+
+- Frosted glass only on chrome: header, tab bar, bottom sheets, sticky buy bar. No glass on content cards.
+- Shadows: none in product UI except the phone-frame mockup and brand-board cards.
+
+### ADR-085 · Photo and shape radius
+
+- Product photos radius 0-2px. Banners 6px. Only buttons and chips are rounded. design-screens MVP radius 8 is corrected to 2 where CSS uses 2.
+
+### ADR-086 · Business-day SLA calendar (amends SupportSla)
+
+- Chat deadlines and dispatch deadlines count KST business hours or days, excluding weekends and public holidays from a holiday table.
+- SupportSla (tickets) moves from calendar hours to business hours; spec-en-3 2.10 documents the rule.
+
 ## Glossary
 
 | Term | Meaning |
@@ -732,6 +889,14 @@ Status: accepted 2026-12-08 (lead decision). Applies to every cancel, refund and
 ### ADR-062 · Public hostnames on kovilstyle.com
 **Decision.** Zone `kovilstyle.com` (Cloudflare, Free plan, owner-authorized; no purchases, no paid add-ons). Hostnames: `kovilstyle.com` and `www` → public SEO site (`apps/web`, OpenNext Worker `kovil-web`, custom domains via `routes` in `apps/web/wrangler.jsonc`); `app.kovilstyle.com` → customer PWA (Expo web export, Pages project `kovil-app`, job `app` in `web-deploy.yml`); `console.kovilstyle.com` → admin console (Pages project `kovil-console`); `api.kovilstyle.com` reserved for the AWS backend (no DNS record until the API is live). The ads-usercontent sandbox stays a separate eTLD+1 (ADR-035), never a subdomain of kovilstyle.com. No MX or email records on this zone. Deploy token `kovil-github-deploy` is scoped to the account (Pages Edit, Workers Scripts Edit, Account Settings Read) and to kovilstyle.com only (DNS Edit, Workers Routes Edit, Zone Read).
 **Rejected.** Subdomain for ads sandbox (would share cookies with the main site); a separate Pages project for www (duplicate build).
+
+### ADR-064 · Continuous production deploy (amends DEPLOY.md first-deploy approvals)
+
+Owner decision (financial service, fast patching): production ships without a human gate. Every push to `main` that passes `ci` and `codeql` on the same commit builds the image, verifies its signature and SBOM, and deploys it to ECS prod. Infra changes under `infra/terraform/**` auto-apply to prod on `main` after a guard. The `infrastructure` and `production` GitHub environments have no required reviewers.
+
+Gates that remain: Trivy and gitleaks before push; cosign signature and CycloneDX attestation before any ECS change; ECS deployment circuit breaker with rollback; CloudWatch rollback on the ALB 5xx alarms during rollout; post-deploy readiness plus public catalog smoke test that rolls back on failure; Terraform guard that aborts an apply touching any resource not tagged `Project=KOVIL`.
+
+Trade-off: a bad change reaches prod without review. Rollback is automatic for failed health and alarms, not for logic bugs that pass health checks. Manual rollback: `deploy-prod.yml` dispatch with a prior digest.
 
 ### ADR-063 · Role naming, console access and DEVELOPER bootstrap (amends ADR-010, ADR-012, ADR-019)
 **Decision.** Role hierarchy is DEVELOPER > ADMIN > STAFF > SELLER > CUSTOMER. Stored and transmitted enum values are unchanged (`ADMIN` stays in DB, JWT and API). Role ADMIN is shown as **Owner** (en) and **오너** (ko) everywhere user-facing: console labels, role pickers, audit viewer, docs. DEVELOPER is shown as **Developer / Super User** (ko: 개발자 / 슈퍼 유저). Labels live in i18n `roles.*`. Only DEVELOPER may edit critical settings or mint OWNER or DEVELOPER (`Role.mayAssign`, `RoleGuard`).

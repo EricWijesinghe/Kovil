@@ -2071,6 +2071,82 @@
         "inkOnAction": "Ink on action",
         "whiteOnPrimary": "White on primary"
       }
+    },
+    "integrations": {
+      "title": "Integrations",
+      "hint": "Credentials for Toss Payments, SOLAPI, juso.go.kr and Kakao maps. Secrets are write-only: they can be set, replaced or cleared, never shown.",
+      "criticalNote": "Requires change request, 24 h cooldown, re-authentication. Developers only.",
+      "test": "Test connection",
+      "testing": "Testing…",
+      "testFor": "Test connection for {vendor}",
+      "testOk": "Connection OK",
+      "testFail": "Connection failed",
+      "required": "(required)",
+      "updated": "Updated {at} by {by}",
+      "notSet": "Not set",
+      "on": "On",
+      "off": "Off",
+      "requestEnable": "Request enable",
+      "requestDisable": "Request disable",
+      "request": "Request change",
+      "cancel": "Cancel",
+      "newValue": "New value for {field}",
+      "status": {
+        "DORMANT": "Dormant",
+        "ACTIVE": "Active",
+        "ERROR": "Error"
+      },
+      "field": {
+        "enabled": "Enabled",
+        "mode": "Mode",
+        "client_key": "Client key",
+        "secret_key": "Secret key",
+        "webhook_secret": "Webhook secret",
+        "api_key": "API key",
+        "api_secret": "API secret",
+        "sender": "Sender phone number",
+        "pf_id": "Kakao channel ID (pfId)",
+        "template_codes": "Template codes (JSON)",
+        "confm_key": "Approval key (confmKey)",
+        "kakao_api_key": "Kakao REST API key"
+      },
+      "secret": {
+        "setLabel": "Enter a new secret",
+        "replaceLabel": "Enter a replacement secret",
+        "set": "Set",
+        "replace": "Replace",
+        "clear": "Clear",
+        "clearConfirm": "Clear this secret? The integration stops working once applied.",
+        "clearYes": "Yes, request clear"
+      },
+      "live": {
+        "title": "Switch {vendor} to live mode",
+        "body": "Live mode moves real money. Requires change request, 24 h cooldown, re-authentication. Developers only.",
+        "typeWord": "Type {word} to confirm",
+        "confirm": "Request live mode"
+      },
+      "pending": {
+        "label": "Pending: {value}.",
+        "ready": "Cooldown over, ready to apply.",
+        "waiting": "Applies after {at}.",
+        "apply": "Apply",
+        "cleared": "clear secret",
+        "hidden": "new secret (hidden)"
+      },
+      "notice": {
+        "requested": "Change requested. Apply it after the 24 h cooldown.",
+        "applied": "Change applied."
+      },
+      "err": {
+        "empty": "Enter a value",
+        "json": "Enter valid JSON",
+        "jsonObject": "Enter a JSON object mapping template names to SOLAPI template IDs",
+        "COOLDOWN_ACTIVE": "The 24 h cooldown has not finished yet.",
+        "AUTH_FORBIDDEN": "Only developers can change integrations.",
+        "VALIDATION_FAILED": "The server rejected this value.",
+        "ILLEGAL_TRANSITION": "This change request is no longer pending.",
+        "STEP_UP_REQUIRED": "Re-authentication is required for this change."
+      }
     }
   },
   "dash.ordersToday": "Orders today",

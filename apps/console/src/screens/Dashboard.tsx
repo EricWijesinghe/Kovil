@@ -108,6 +108,14 @@ function WidgetCard({
         return void navigate({ to: "/health" });
       case "ai.budget":
         return void navigate({ to: "/settings/$group", params: { group: "ai" } });
+      case "products.today":
+        return void navigate({ to: "/review" });
+      case "tracking.anomalies":
+        return void navigate({ to: "/orders" });
+      case "chats.overdue":
+        return void navigate({ to: "/chat/escalations" });
+      case "claims.mediation":
+        return void navigate({ to: "/support" });
       default:
         return void navigate({ to: "/settings/$group", params: { group: "app" } });
     }
