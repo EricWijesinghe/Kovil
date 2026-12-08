@@ -7,7 +7,7 @@ import { createFraudApi, REVIEW_STATUSES, type ReviewDecision, type ReviewStatus
 import { canDecide, riskBand } from "../fraud/fraudRules";
 import { t } from "../i18n/useT";
 import { Gate } from "../ui/Gate";
-import { Badge, Failed, Loading, Muted, PageTitle, Panel } from "../ui/primitives";
+import { Badge, Failed, Loading, PageTitle, Panel, EmptyState } from "../ui/primitives";
 
 const fraudApi = createFraudApi(createApiClient(env, navigator.language));
 
@@ -30,7 +30,7 @@ function FraudReviewView() {
       </label>
       {queue.isPending ? <Loading label={t("c.loading")} /> : null}
       {queue.isError ? <Failed message={errorMessage(queue.error)} retryLabel={t("c.retry")} onRetry={() => void queue.refetch()} /> : null}
-      {queue.data?.length === 0 ? <Muted>{t("fraud.empty")}</Muted> : null}
+      {queue.data?.length === 0 ? <EmptyState label={t("fraud.empty")} /> : null}
       <ul className="flex flex-col gap-2">
         {(queue.data ?? []).map((r) => (
           <li key={r.id}>

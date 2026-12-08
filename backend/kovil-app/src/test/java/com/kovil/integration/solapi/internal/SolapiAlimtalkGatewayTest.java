@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withBadRequest;
 
+import com.kovil.integration.FakeIntegrationCredentials;
 import com.kovil.notify.api.DeliveryException;
 import com.kovil.notify.api.NotifyChannel;
 import com.kovil.notify.api.Outbound;
@@ -22,8 +23,18 @@ class SolapiAlimtalkGatewayTest {
       Clock.fixed(Instant.parse("2026-12-07T00:00:00Z"), ZoneOffset.UTC);
 
   private static SolapiAlimtalkGateway gateway(RestClient.Builder builder, String pfId) {
+    FakeIntegrationCredentials credentials =
+        new FakeIntegrationCredentials()
+            .secret(SolapiSettings.API_KEY, "key")
+            .secret(SolapiSettings.API_SECRET, "secret")
+            .text(SolapiSettings.SENDER, "0212345678")
+            .text(SolapiSettings.PF_ID, pfId);
     return new SolapiAlimtalkGateway(
-        builder, "https://api.solapi.com", "key", "secret", "0212345678", pfId, CLOCK);
+        builder,
+        "https://api.solapi.com",
+        "none",
+        new SolapiSettings(credentials, "", "", "", ""),
+        CLOCK);
   }
 
   @Test
@@ -38,7 +49,7 @@ class SolapiAlimtalkGatewayTest {
             "KA01TP-1",
             Map.of("orderNo", "1"));
 
-    Map<String, Object> body = gateway.payload(message);
+    Map<String, Object> body = gateway.payload(message, "0212345678", "PF1");
 
     assertThat(body.toString())
         .contains("kakaoOptions")
@@ -49,9 +60,14 @@ class SolapiAlimtalkGatewayTest {
   }
 
   @Test
-  void blankPfIdFailsFastAtStartup() {
-    assertThatThrownBy(() -> gateway(RestClient.builder(), " "))
-        .isInstanceOf(IllegalStateException.class);
+  void blankPfIdIsDormantNotAStartupFailure() {
+    SolapiAlimtalkGateway gateway = gateway(RestClient.builder(), " ");
+    Outbound message =
+        new Outbound(NotifyChannel.ALIMTALK, "+821012345678", "t", "b", "KA01TP-1", Map.of());
+
+    assertThatThrownBy(() -> gateway.send(message))
+        .isInstanceOf(DeliveryException.class)
+        .hasMessage("provider not configured");
   }
 
   @Test

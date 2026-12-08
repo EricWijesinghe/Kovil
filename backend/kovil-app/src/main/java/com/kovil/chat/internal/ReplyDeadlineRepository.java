@@ -34,7 +34,7 @@ class ReplyDeadlineRepository {
             """)
         .param("threadId", threadId)
         .param("senderId", senderId)
-        .param("dueAt", dueAt)
+        .param("dueAt", Timestamp.from(dueAt))
         .update();
   }
 
@@ -45,7 +45,7 @@ class ReplyDeadlineRepository {
             UPDATE chat_thread SET delayed_at = :now
             WHERE reply_due_at <= :now AND delayed_at IS NULL
             """)
-        .param("now", now)
+        .param("now", Timestamp.from(now))
         .update();
   }
 

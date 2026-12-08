@@ -1,0 +1,14 @@
+{
+  "checkout.seller.shipping": "Shipping",
+  "resume.banner.title": "Finish your order",
+  "resume.banner.amount": "{amount} · waiting for payment",
+  "resume.screen.title": "Finish your order",
+  "resume.checking": "Checking stock, coupons and price…",
+  "resume.ready.title": "Everything is still available",
+  "resume.ready.hold": "Stock is held until {time}.",
+  "resume.outcome.STOCK_CHANGED": "Some items sold out. Change the quantity and check out again.",
+  "resume.outcome.COUPON_CHANGED": "A coupon no longer applies. Check out again to pick another.",
+  "resume.outcome.PRICE_CHANGED": "The price changed. Check out again to see the new total.",
+  "resume.outcome.UNAVAILABLE": "This order can no longer be paid. Start a new checkout.",
+  "resume.backToCart": "Back to cart"
+}

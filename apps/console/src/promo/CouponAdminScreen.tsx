@@ -1,18 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ChangeEvent, useState } from "react";
-import { createPromoAdminApi, type CouponView, type CreatedCoupon } from "../api/promo";
-import { createApiClient } from "../api/client";
-import { env } from "../api/instance";
+import { type CouponView, type CreatedCoupon } from "../api/promo";
 import { errorMessage } from "../api/errors";
 import { Gate } from "../ui/Gate";
 import { Button, Failed, Field, Loading, Muted, PageTitle, Panel } from "../ui/primitives";
 import { t } from "../i18n/useT";
-import { canManageSellerCoupons } from "../auth/policy";
 import { type CouponForm, parseUserIds, toCreateRequest, validateCouponForm } from "./couponRules";
-import { DuplicateRuleToggle, SellerCouponReview } from "./SellerCouponReview";
+import { PROMO_QUERY_KEY as QUERY_KEY, promoApi } from "./promoClient";
+import { SellerCouponReview } from "./SellerCouponReview";
 
-const promoApi = createPromoAdminApi(createApiClient(env, navigator.language));
-const QUERY_KEY = ["promo", "coupons"];
+type CouponTab = "all" | "seller";
 const EMPTY_FORM: CouponForm = {
   name: "", code: "", funding: "PLATFORM", sellerUserId: "", kind: "FIXED", value: "", percent: "", cap: "",
   minSpend: "", startsAt: "", endsAt: "", perUserLimit: "", totalQuota: "",
@@ -20,24 +17,30 @@ const EMPTY_FORM: CouponForm = {
 
 /** Coupon administration: define coupons, pause or resume, and auto-issue to users. */
 export function CouponAdminScreen() {
-  return <Gate min="ADMIN">{(me) => <CouponAdmin canManage={canManageSellerCoupons(me.role)} />}</Gate>;
+  return <Gate min="ADMIN">{() => <CouponAdmin />}</Gate>;
 }
 
-function CouponAdmin({ canManage }: { canManage: boolean }) {
+function CouponAdmin() {
   const list = useQuery({ queryKey: QUERY_KEY, queryFn: () => promoApi.list() });
   const [created, setCreated] = useState<CreatedCoupon | null>(null);
+  const [tab, setTab] = useState<CouponTab>("all");
   return (
     <>
       <PageTitle>{t("promo.admin.title")}</PageTitle>
-      <div className="flex flex-col gap-4">
-        <CouponCreateForm onCreated={setCreated} />
-        <SellerCouponReview canManage={canManage} />
-        <DuplicateRuleToggle canManage={canManage} />
-        {created ? <Muted>{t("promo.admin.generatedCode", { code: created.code })}</Muted> : null}
-        {list.isPending ? <Loading label={t("cn.loading")} /> : null}
-        {list.isError ? <Failed message={errorMessage(list.error)} retryLabel={t("cn.retry")} onRetry={() => void list.refetch()} /> : null}
-        {list.data?.map((c) => <CouponRow key={c.id} coupon={c} />)}
+      <div className="mb-4 flex gap-2">
+        <Button variant={tab === "all" ? "primary" : "ghost"} onClick={() => setTab("all")}>{t("promo.review.tabAll")}</Button>
+        <Button variant={tab === "seller" ? "primary" : "ghost"} onClick={() => setTab("seller")}>{t("promo.review.tabSeller")}</Button>
       </div>
+      {tab === "seller" ? <SellerCouponReview /> : null}
+      {tab === "all" ? (
+        <div className="flex flex-col gap-4">
+          <CouponCreateForm onCreated={setCreated} />
+          {created ? <Muted>{t("promo.admin.generatedCode", { code: created.code })}</Muted> : null}
+          {list.isPending ? <Loading label={t("cn.loading")} /> : null}
+          {list.isError ? <Failed message={errorMessage(list.error)} retryLabel={t("cn.retry")} onRetry={() => void list.refetch()} /> : null}
+          {list.data?.map((c) => <CouponRow key={c.id} coupon={c} />)}
+        </div>
+      ) : null}
     </>
   );
 }
@@ -120,9 +123,11 @@ function CouponRow({ coupon }: { coupon: CouponView }) {
           <p className="font-medium text-ink">{coupon.name} · {coupon.funding} · {coupon.kind}</p>
           <Muted>{t("promo.admin.redeemed", { used: coupon.redeemedCount, quota: coupon.totalQuota ?? "∞" })} · {coupon.status}</Muted>
         </div>
-        <Button variant="ghost" onClick={() => toggle.mutate()} disabled={toggle.isPending}>
-          {coupon.status === "ACTIVE" ? t("promo.admin.pause") : t("promo.admin.resume")}
-        </Button>
+        {coupon.status !== "STOPPED" ? (
+          <Button variant="ghost" onClick={() => toggle.mutate()} disabled={toggle.isPending}>
+            {coupon.status === "ACTIVE" ? t("promo.admin.pause") : t("promo.admin.resume")}
+          </Button>
+        ) : null}
       </div>
       <div className="mt-3 flex flex-wrap items-end gap-3">
         <Field label={t("promo.admin.userIds")} value={userIds} onChange={(e) => setUserIds(e.target.value)} />
