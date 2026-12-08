@@ -59,5 +59,5 @@ export function HeartButton({ productId, token }: { productId: string; token: st
 const styles = StyleSheet.create({
   btn: { flexDirection: "row", alignItems: "center", gap: space.xs, paddingHorizontal: space.md, paddingVertical: space.sm },
   glyph: { width: 20, height: 20 },
-  fill: { position: "absolute", left: 0, top: 0 },
+  fill: { position: "absolute", start: 0, top: 0 },
 });

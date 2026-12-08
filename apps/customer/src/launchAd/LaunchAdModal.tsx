@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
   skip: {
     position: "absolute",
     top: space.xl,
-    right: space.lg,
+    end: space.lg,
     width: 44,
     height: 44,
     borderRadius: 22,

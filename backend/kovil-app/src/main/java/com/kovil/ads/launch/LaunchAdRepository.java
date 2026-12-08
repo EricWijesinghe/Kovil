@@ -72,8 +72,8 @@ class LaunchAdRepository {
         rs.getString("audience"),
         rs.getInt("priority"),
         rs.getString("min_app_version"),
-        rs.getObject("starts_at", Instant.class),
-        rs.getObject("ends_at", Instant.class));
+        rs.getTimestamp("starts_at").toInstant(),
+        rs.getTimestamp("ends_at").toInstant());
   }
 
   private static Set<String> toSet(Array array) throws SQLException {

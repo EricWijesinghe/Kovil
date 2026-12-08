@@ -39,7 +39,7 @@ function BagGlyph({ filled }: { filled: boolean }) {
 
 const styles = StyleSheet.create({
   glyph: { width: 20, height: 20 },
-  fill: { position: "absolute", left: 0, top: 0 },
+  fill: { position: "absolute", start: 0, top: 0 },
   dock: { position: "absolute", start: space.lg, end: space.lg, bottom: 0, alignItems: "center" },
   ship: { marginTop: space.xs / 2 },
   bar: { flexDirection: "row", alignItems: "center", gap: space.md, paddingStart: space.lg, padding: space.sm, width: "100%", maxWidth: 560 },
