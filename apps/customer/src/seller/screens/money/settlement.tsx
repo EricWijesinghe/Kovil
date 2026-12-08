@@ -1,7 +1,9 @@
-import { Failed, GlassCard, Loading, Screen, Txt, formatKrw, space } from "@kovil/ui";
+import { Failed, GlassCard, Screen, Txt, formatKrw, space } from "@kovil/ui";
 import { StyleSheet, View } from "react-native";
 import { getSettlementStatement } from "../../../api/sellerMoney";
 import { useT } from "../../../i18n";
+import { MoneyListSkeleton, SettlementKpiSkeleton } from "../../money/MoneySkeleton";
+import { SellerFadeIn } from "../../money/SellerFadeIn";
 import { SettlementLines } from "../../money/SettlementLines";
 import { useAsyncData } from "../../money/useAsyncData";
 import { useSession } from "../../../session/SessionProvider";
@@ -14,10 +16,15 @@ export default function SellerSettlementScreen() {
   return (
     <Screen>
       <Txt variant="title">{t("sellerSettlement.title")}</Txt>
-      {state.status === "loading" ? <Loading /> : null}
+      {state.status === "loading" ? (
+        <>
+          <SettlementKpiSkeleton />
+          <MoneyListSkeleton />
+        </>
+      ) : null}
       {state.status === "error" ? <Failed text={t("sellerSettlement.loadFailed")} retryLabel={t("sellerSettlement.retry")} onRetry={reload} /> : null}
       {state.status === "ready" ? (
-        <>
+        <SellerFadeIn>
           <View style={styles.kpis}>
             <GlassCard style={styles.kpi}>
               <Txt variant="caption" dim>{t("sellerSettlement.expected")}</Txt>
@@ -29,7 +36,7 @@ export default function SellerSettlementScreen() {
             </GlassCard>
           </View>
           <SettlementLines lines={state.data.lines} />
-        </>
+        </SellerFadeIn>
       ) : null}
     </Screen>
   );

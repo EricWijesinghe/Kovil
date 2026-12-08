@@ -82,6 +82,7 @@ export interface SettlementLine {
   refundedPayableKrw: number;
   commissionRateBp: number;
   pgFeeRateBp: number;
+  /** Read-only: seller coupon discount applied to this order (S2-12). */
   sellerCouponDiscountKrw: number;
 }
 

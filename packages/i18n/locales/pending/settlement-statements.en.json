@@ -11,13 +11,18 @@
       "title": "Orders",
       "sale": "Sale",
       "commission": "Commission",
-      "pgFee": "Payment fee",
-      "couponDiscount": "Seller coupon discount"
+      "pgFee": "Payment fee"
     },
     "status": {
       "PENDING": "Pending",
       "RELEASED": "Released",
       "REVERSED": "Reversed"
+    }
+  },
+  "sellerCoupons": {
+    "settlement": {
+      "column": "Seller coupon discount",
+      "tooltip": "Discount from coupons this seller funded, deducted from their payout."
     }
   }
 }
