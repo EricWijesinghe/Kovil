@@ -3,13 +3,11 @@ package com.kovil.auth.internal;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.kovil.audit.AuditEvent;
 import com.kovil.audit.AuditWriter;
 import com.kovil.shared.security.Role;
 import com.kovil.user.api.UserAccount;
@@ -25,76 +23,135 @@ class DeveloperBootstrapTest {
 
   private static final String EMAIL = "EricWijesinghe@hotmail.com";
   private static final String NAME = "Eric Wijesinghe";
+  private static final String TOKEN = "owner-bootstrap-token-for-tests";
 
   private UserAccounts accounts;
+  private IdentityRepository identities;
+  private PasskeyRepository passkeys;
   private AuditWriter audit;
   private UserAccount owner;
 
   @BeforeEach
   void setUp() {
     accounts = mock(UserAccounts.class);
+    identities = mock(IdentityRepository.class);
+    passkeys = mock(PasskeyRepository.class);
     audit = mock(AuditWriter.class);
-    owner = account(7L, Role.CUSTOMER);
+    owner = account(7L, UserStatus.ACTIVE, Role.CUSTOMER);
     when(accounts.findByEmail(EMAIL)).thenReturn(Optional.of(owner));
-    when(accounts.require(owner.publicId())).thenReturn(account(7L, Role.CUSTOMER, Role.DEVELOPER));
-  }
-
-  @Test
-  void grantsOnFirstLoginWhenNoDeveloperExists() {
-    when(accounts.anyHolds(Role.DEVELOPER)).thenReturn(false);
     when(accounts.grantRoleIfAbsent(7L, Role.DEVELOPER)).thenReturn(true);
-
-    UserAccount after = bootstrap(EMAIL).apply(owner);
-
-    assertThat(after.roles()).contains(Role.DEVELOPER);
-    verify(accounts).updateName(owner.publicId(), NAME);
-    verify(audit).append(any(AuditEvent.class));
+    when(identities.hasTotp(7L)).thenReturn(true);
   }
 
   @Test
-  void noopForAnyOtherAccount() {
-    UserAccount other = account(8L, Role.CUSTOMER);
+  void grantsWhenEmailOtpTokenAndMfaAllMatch() {
+    assertThat(bootstrap(TOKEN).grantIfEligible(owner, LoginEvents.Method.EMAIL_OTP, TOKEN))
+        .isTrue();
 
-    assertThat(bootstrap(EMAIL).apply(other)).isSameAs(other);
+    verify(accounts).updateName(owner.publicId(), NAME);
+    verify(audit).append(any());
+  }
+
+  @Test
+  void unverifiedSignInNeverGrants() {
+    // Password, phone and passkey sign-ins prove no inbox, so they never grant, even with token and
+    // MFA.
+    for (LoginEvents.Method method :
+        new LoginEvents.Method[] {
+          LoginEvents.Method.PASSWORD, LoginEvents.Method.PHONE_OTP, LoginEvents.Method.PASSKEY
+        }) {
+      assertThat(bootstrap(TOKEN).grantIfEligible(owner, method, TOKEN))
+          .as(method.name())
+          .isFalse();
+    }
+    verify(accounts, never()).grantRoleIfAbsent(anyLong(), any());
+    verify(audit, never()).append(any());
+  }
+
+  @Test
+  void missingOrWrongTokenNeverGrants() {
+    assertThat(bootstrap(TOKEN).grantIfEligible(owner, LoginEvents.Method.EMAIL_OTP, null))
+        .isFalse();
+    assertThat(bootstrap(TOKEN).grantIfEligible(owner, LoginEvents.Method.EMAIL_OTP, "guess"))
+        .isFalse();
     verify(accounts, never()).grantRoleIfAbsent(anyLong(), any());
   }
 
   @Test
-  void noopWhenADeveloperAlreadyExists() {
+  void accountWithoutMfaNeverGrants() {
+    when(identities.hasTotp(7L)).thenReturn(false);
+    when(passkeys.hasAnyForUser(7L)).thenReturn(false);
+
+    assertThat(bootstrap(TOKEN).grantIfEligible(owner, LoginEvents.Method.EMAIL_OTP, TOKEN))
+        .isFalse();
+    verify(accounts, never()).grantRoleIfAbsent(anyLong(), any());
+  }
+
+  @Test
+  void passkeyCountsAsMfa() {
+    when(identities.hasTotp(7L)).thenReturn(false);
+    when(passkeys.hasAnyForUser(7L)).thenReturn(true);
+
+    assertThat(bootstrap(TOKEN).grantIfEligible(owner, LoginEvents.Method.EMAIL_OTP, TOKEN))
+        .isTrue();
+  }
+
+  @Test
+  void otherAccountNeverGrants() {
+    UserAccount other = account(8L, UserStatus.ACTIVE, Role.CUSTOMER);
+
+    assertThat(bootstrap(TOKEN).grantIfEligible(other, LoginEvents.Method.EMAIL_OTP, TOKEN))
+        .isFalse();
+    verify(accounts, never()).grantRoleIfAbsent(anyLong(), any());
+  }
+
+  @Test
+  void lockedAccountNeverGrants() {
+    UserAccount locked = account(7L, UserStatus.LOCKED, Role.CUSTOMER);
+
+    assertThat(bootstrap(TOKEN).grantIfEligible(locked, LoginEvents.Method.EMAIL_OTP, TOKEN))
+        .isFalse();
+  }
+
+  @Test
+  void noGrantWhenADeveloperAlreadyExists() {
     when(accounts.anyHolds(Role.DEVELOPER)).thenReturn(true);
 
-    assertThat(bootstrap(EMAIL).apply(owner)).isSameAs(owner);
+    assertThat(bootstrap(TOKEN).grantIfEligible(owner, LoginEvents.Method.EMAIL_OTP, TOKEN))
+        .isFalse();
     verify(accounts, never()).grantRoleIfAbsent(anyLong(), any());
   }
 
   @Test
   void idempotentWhenTheGrantAlreadyExists() {
-    when(accounts.anyHolds(Role.DEVELOPER)).thenReturn(false);
     when(accounts.grantRoleIfAbsent(7L, Role.DEVELOPER)).thenReturn(false);
 
-    assertThat(bootstrap(EMAIL).apply(owner)).isSameAs(owner);
+    assertThat(bootstrap(TOKEN).grantIfEligible(owner, LoginEvents.Method.EMAIL_OTP, TOKEN))
+        .isFalse();
     verify(audit, never()).append(any());
-    verify(accounts, never()).updateName(any(), eq(NAME));
   }
 
   @Test
-  void disabledWhenEmailIsBlank() {
-    assertThat(bootstrap("  ").apply(owner)).isSameAs(owner);
-    assertThat(bootstrap(null).apply(owner)).isSameAs(owner);
+  void disarmedWithoutTokenEvenWhenEverythingElseMatches() {
+    assertThat(bootstrap(null).grantIfEligible(owner, LoginEvents.Method.EMAIL_OTP, null))
+        .isFalse();
+    assertThat(bootstrap("  ").grantIfEligible(owner, LoginEvents.Method.EMAIL_OTP, "  "))
+        .isFalse();
     verify(accounts, never()).findByEmail(any());
+    verify(accounts, never()).grantRoleIfAbsent(anyLong(), any());
   }
 
-  private DeveloperBootstrap bootstrap(String email) {
-    return new DeveloperBootstrap(new DeveloperBootstrapProperties(email, NAME), accounts, audit);
+  private DeveloperBootstrap bootstrap(String token) {
+    return new DeveloperBootstrap(
+        new DeveloperBootstrapProperties(EMAIL, NAME, token),
+        accounts,
+        identities,
+        passkeys,
+        audit);
   }
 
-  private static UserAccount account(long id, Role... roles) {
+  private static UserAccount account(long id, UserStatus status, Role... roles) {
     return new UserAccount(
-        id,
-        UUID.nameUUIDFromBytes(("u" + id).getBytes()),
-        "Eric",
-        "en",
-        UserStatus.ACTIVE,
-        Set.of(roles));
+        id, UUID.nameUUIDFromBytes(("u" + id).getBytes()), "Eric", "en", status, Set.of(roles));
   }
 }

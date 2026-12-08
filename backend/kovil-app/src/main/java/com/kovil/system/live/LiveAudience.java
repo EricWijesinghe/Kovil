@@ -12,6 +12,8 @@ import org.springframework.http.HttpStatus;
 public enum LiveAudience {
   CUSTOMER(
       Set.of(
+          "integrations.toss.client_key",
+          "integrations.toss.mode",
           "home.heroMessage",
           "signup.enabled",
           "payments.enabled",

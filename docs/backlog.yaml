@@ -1853,3 +1853,887 @@ issues:
       Source: spec 4.5.4. Merged gap IDs: area1-30.
       Gap: Depends on 2-05 and analytics events; Bedrock embeddings only in Seoul (ADR-052).
 
+
+# Service plan v2 gap items (docs/spec/gap-analysis.md, ADR-064..084)
+  - key: GAP-C-MVP-01
+    type: feature
+    title: "[C-MVP-01] Style survey and first-purchase coupon"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #282. No survey table, endpoint, route or UI. Customer app auth routes are only sign-in and sign-up. No skip-later card, no coupon grant on completion. Sketch: Flyway V93 style_survey(user_id pk, styles text[], categories text[], usual_size jsonb, budget_min, budget_max, completed_at). fit module: GET/PUT /v1/me/style-survey. On completion publish SurveyCompleted; promo listener grants welcome coupon via PromoAdminService. App: app/(auth)/style-survey.tsx 4 steps; home strip while completed_at is null. Ref: spec-en-1 2.3 B C-12..C-14; design-mvp 5.1 (4 steps, pink progress, Skip on every step), 5.2 strip; design-screens onboarding"
+  - key: GAP-C-MVP-02
+    type: feature
+    title: "[C-MVP-02] Google and Apple social sign-up, email-collision notice"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "L"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #283. Auth is password, email/phone OTP and passkey only. Social deferred to epic E24 in ADR-009. Spec C-06 needs Google/Apple/email; C-10 needs 'registered with Google' notice with a button. Sketch: Backend POST /v1/auth/social/{provider} verifies the ID token (Google/Apple JWKS) and links or creates the user; email unique check returns 409 with provider hint. App: Expo auth session gets the token and posts it. Adding spring-boot oauth2-client changes the Gradle lockfile, so ask before adding it. Needs decision superseding ADR-009 E24 deferral (see ADR-066). Ref: spec-en-1 2.3 B C-06, C-10; design-mvp 5.1 login sheet"
+  - key: GAP-C-MVP-03
+    type: feature
+    title: "[C-MVP-03] Age-14 gate and split consents on sign-up"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "S"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #284. No age or birth field gate (C-08). Required and optional consent split exists in notify ConsentRegistry, but the sign-up flow does not show the required terms set. Translated terms text with Korean original is missing. Sketch: Add birthDate (or age-over-14 checkbox) to CustomerAuthController sign-up request; reject under 14 with a distinct error code; store required consents (terms, personal data, age14) via ConsentRegistry in the same transaction. App: AuthForm shows an agree-all row with View per item. Ref: spec-en-1 2.3 B C-07, C-08; design-mvp 5.1"
+  - key: GAP-C-MVP-04
+    type: feature
+    title: "[C-MVP-04] Language picker covers only part of the 21 locales"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "S"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #285. apps/customer/src/i18n/index.tsx: 14 of 21 locales have no loader and fall back to en. Spec and owner require all 20 languages in the switcher. Auto-set from device works. Top-menu switcher not verified. Sketch: Add dynamic import loaders for the 14 missing locales (packages/i18n/locales/*.json). Add a locale sheet in the top menu. Keep en as the default (never Korean). Run the packages/i18n check script in CI. Ref: spec-en-1 2.3 A C-02; design-mvp 5.1; owner rule English default (ADR-065)"
+  - key: GAP-C-MVP-05
+    type: feature
+    title: "[C-MVP-05] Product translation is read but never written"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "L"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #286. CatalogQueryRepository, RecsRepository and RecentRepository read products.translations via coalesce, but nothing writes it. No translation provider, no OCR for detail images, no 'Translated / original' chip, no original-image toggle, no translated cosmetics ingredients. Sketch: Add port TranslationPort in the ai module (gateway fakes in tests, provider dormant behind kovil.translation.provider=noop). Table product_translation(product_id, lang, field, text, source_hash, status). Job on ProductApproved: translate title and description once per locale (en first). Image table keyed by image sha256 x lang. API ?lang= returns translated text plus originalAvailable. App: globe chip and tap-to-original. Vendor picked with the 100-sample cost test from spec 2.11 (see ADR-070). Ref: spec-en-1 2.11; spec-en-3 2.11; C-23, C-24, C-27; design-mvp 4, 5.4"
+  - key: GAP-C-MVP-06
+    type: feature
+    title: "[C-MVP-06] Size conversion (US/EU/UK/JP) and standard colour list"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #287. size_chart (V9) stores cm columns only. No KR-to-US/EU/UK/JP mapping, no 'For reference' label, no inch values. Colour is free TEXT in sku. No standard colour list, swatches or per-language names. Sketch: Flyway V94 size_conversion(category, kr_size, system, size_label) seeded for tops, bottoms, shoes and underwear; color_standard(code, names jsonb, hex) with sku.color_code FK. ProductDraftValidator requires actual measurements, including FREE-size. Catalog SKU view adds sizeMap and colour name by locale. App: Size tab table with cm/inch and a for-reference note. Ref: spec-en-1 2.11; C-25, C-26; design-mvp 4, 5.4, 5.5"
+  - key: GAP-C-MVP-07
+    type: feature
+    title: "[C-MVP-07] Recommendation home feed is not implemented"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "L"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #288. Home calls GET /v1/products (RELEVANCE, NEWEST, PRICE, POPULAR) with no cursor (hasMore stays false). Recs only exposes /related co-purchase. Missing: score = 0.4 pref + 0.2 season + 0.2 recency + 0.2 popularity, weights in admin settings, 1-of-5 exploration slot, diversity cap (2 consecutive, 4 per 20), 7-day new-product boost, top-5% popularity cap, cold start. Sketch: New feed module: GET /v1/feed?cursor&limit with keyset paging. Pure FeedRanker class (unit-test the caps and exploration slot). Weights in SettingCatalog (General Manager edit). Preference from fit/style survey plus 30-day views, likes and buys. Season from category seasonal attribute. Include cursor in openapi-pending fragment. Ref: spec-en-1 2.12; C-16, C-17; design-mvp 5.2"
+  - key: GAP-C-MVP-08
+    type: feature
+    title: "[C-MVP-08] Community: OOTD, questions, reviews feed with translation and tags"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "L"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #289. No community or OOTD module, tables or endpoints. No Community tab. Missing: product tagging, 3-report auto-hide, auto-translation of posts, seed posts, write permission for members only. Sketch: New community module: post(id, type OOTD|QUESTION|REVIEW, author_id, source_locale, body jsonb translations, status, hidden_at), post_product_tag(post_id, product_id), post_report(post_id, reporter_id unique). Auto-hide at 3 distinct reports via listener. Translation through TranslationPort (C-MVP-05). Tab: Community (OOTD, Questions, Reviews). Ref: spec-en-1 2.14, 2.3 J; C-28, C-61..C-66; design-mvp 5.11"
+  - key: GAP-C-MVP-09
+    type: feature
+    title: "[C-MVP-09] Points: purchase accrual conflicts with spec, review and OOTD earn rules missing"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #290. OrderPointsService.earnForOrder credits tier-rate points on purchase confirmation (BRONZE 100bp, SILVER 150bp, GOLD 200bp). Spec 2.14 says no purchase-proportional accrual. Missing: text review 100P, photo review 500P, OOTD 1,000P, comment 10P (100P/day cap), 'Point-rewarded review' label, recovery on delete or return. Spend cap 50% (MAX_SPEND_BP) not in spec. 1,000P usage floor not enforced. Sketch: Feature-flag the purchase accrual off (kovil.loyalty.purchase-accrual=false) and keep the tier code. Add earn types EARN_REVIEW_TEXT, EARN_REVIEW_PHOTO, EARN_OOTD, EARN_COMMENT with unique keys per order item or per day. Reversal listener on post hide or return. Enforce min 1,000P in spend path. Confirm rule in docs/07-growth.md before merge (ADR-068). Ref: spec-en-1 2.14, 2.1 table; spec-en-2 C-39"
+  - key: GAP-C-MVP-10
+    type: feature
+    title: "[C-MVP-10] Translated buyer-seller chat, inquiry and claim chat, 24-hour escalation"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "L"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #291. No buyer-seller chat module. support module is customer-to-staff only. qna is public product Q&A. No Chat tab. Missing: chat room per product or order, translated messages with original, photos, product card, 24 business-hour escalation to admin, 'Kovil is contacting the seller' strip, masking of phone and address before translation. Sketch: Module chat: chat_room(id, buyer_id, seller_id, order_id?, product_id?), chat_message(id, room_id, sender_side, body_original, source_locale, translations jsonb, photo_keys[], created_at). Post goes through PiiMasker before TranslationPort. Escalation job after 24 business hours creates a staff task (reuse supportassist queue). Realtime via polling first; SSE later. Tab: Chat with unread dot. Ref: spec-en-1 2.10; spec-en-3 2.10; C-31..C-34; design-mvp 5.10"
+  - key: GAP-C-MVP-11
+    type: feature
+    title: "[C-MVP-11] Claim questionnaire: reason set, desired resolution, help request"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #292. ReturnReason lacks SHIPPING_DELAY and misshipment wording. Missing desired-resolution field (exchange or refund), cost bearer rule (buyer pays round trip for change of mind and size; seller for defect), 'Ask Kovil for help' escalation (C-58), exchange flow (C-54). Photos not enforced as required for defect. Sketch: Add SHIPPING_DELAY to ReturnReason and desiredResolution enum (EXCHANGE, REFUND) to ReturnDtos.CreateRequest. ReturnPolicy requires photos for DEFECTIVE and WRONG_ITEM. Set shippingFeeBearer from reason (ADR-058). Add POST /v1/returns/{id}/help (creates support ticket, category RETURN_EXCHANGE). App: returns/new.tsx questionnaire screens. Ref: spec-en-1 2.10; spec-en-2 I C-54..C-58; design-mvp 5.9, 5.10"
+  - key: GAP-C-MVP-12
+    type: feature
+    title: "[C-MVP-12] Sold-out immediate refund, coupon and point restore, sold-out rate"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #293. No sold-out cancellation path. No SOLD_OUT reason. No coupon restore with +7 day extension, no immediate point restore, no sold-out rate or warning counter, no similar-product recommendation. Sketch: POST /v1/seller/orders/{id}/sold-out {reason, lines[]}. Calls PaymentRefund (full or partial), PromoService.restoreCoupon(extendDays=7), LoyaltyReversal for points used, records sold_out_event for seller rate. Warnings at 5% of 30-day orders, restriction after 3 (ADR-076). Notify buyer with similar products from RecsService. Ref: spec-en-1 2.13; spec-en-2 I C-50; SC-04 overlaps"
+  - key: GAP-C-MVP-13
+    type: feature
+    title: "[C-MVP-13] Refund guidance for overseas card and 10-day help escalation"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #294. payment_refunds (V26) exists. No cancellation approval number or certificate endpoint, no three-stage refund guidance, no 'Get help from Kovil' button after 10 business days, no exchange-rate note. Sketch: Store Toss cancel transaction key and cancel time in payment_refunds. GET /v1/orders/{id}/refund-guidance returns stage IMMEDIATE, POSTED_PENDING or HELP_ELIGIBLE, plus amount and approval number. GET /v1/orders/{id}/cancel-certificate. Help creates PAYMENT support ticket. App: order detail refund card. Ref: spec-en-1 2.9; spec-en-3 2.10; spec-en-2 I C-51; design-mvp 5.9"
+  - key: GAP-C-MVP-14
+    type: feature
+    title: "[C-MVP-14] Payment methods: overseas-card UX, bank transfer missing, failure translation"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "S"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #295. apps/customer payment/methods.ts exposes CARD, VIRTUAL_ACCOUNT, EASY_PAY (Toss, Kakao, Naver). No bank transfer option though spec MVP lists it. Overseas-card info box absent. No mapping of PG failure reasons to translated copy. Korean-card English guide before identity step (C-42) absent. Virtual account is 2nd phase per spec but in MVP code. Sketch: Add TRANSFER selection with Toss method param. Overseas-card info box in checkout (design 5.7). Map Toss failure codes to 3 reason i18n keys plus 'Try another card' sheet. Show English guidance screen before the Korean card step. Hide VIRTUAL_ACCOUNT and simple pay behind flag per ADR-067. Ref: spec-en-1 2.1 'Two payment methods'; spec-en-2 2.9, G C-41..C-43; design-mvp 5.7"
+  - key: GAP-C-MVP-15
+    type: feature
+    title: "[C-MVP-15] Wishlist discount notifications"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "S"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #296. Likes and wishlist exist. No listener sends a discount alert when a liked product's price falls. ProductPriceChanged event exists in catalog api but no consumer for likes. Sketch: @EventListener on catalog.api.ProductPriceChanged: for each like where new price < old price, InboxService.post(kind WISHLIST_DISCOUNT, deepLink /product/{id}, thumbnail and rate). Add push on same event if token exists. Ref: spec-en-2 C-21; design-mvp 5.13"
+  - key: GAP-C-MVP-16
+    type: feature
+    title: "[C-MVP-16] Cart: per-seller grouping, free-shipping progress, auto-best coupon"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #297. No free-shipping threshold in backend. Cart grouping and shipping per seller not confirmed in app. PromoService takes explicit couponIds (max 2), no auto-select of largest discount (C-38). Design 5.6 needs 'W8,000 more for free shipping' progress per seller. Sketch: shipping_policy(seller_id, fee_krw, free_threshold_krw) with default (ADR-058). CartView groups lines by seller and returns remainingToFree. Checkout preview endpoint returns best coupon combination for client to confirm. Ref: spec-en-2 F C-35, C-38; design-mvp 5.6, 5.7"
+  - key: GAP-C-MVP-17
+    type: feature
+    title: "[C-MVP-17] Order status: dispatch-deadline notice and invoice-monitoring rules"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #298. Missing: dispatch deadline (2 business days) breach notice (C-49), 'tracking registered' notice (C-48), 4-category invoice monitor (not entered, not collected at 48h, delivered without collection, duplicate invoice), 7-day auto-confirm (C-53) not verified. Sketch: Scheduled DispatchDeadlineJob (business-day calendar) emits ShippingDelayed to notify. Duplicate invoice check: unique(carrier_code, tracking_no) for active orders. Verify AutoConfirmJob exists or add it. Ref: spec-en-1 2.13; spec-en-2 H C-48, C-49, C-53"
+  - key: GAP-C-MVP-18
+    type: feature
+    title: "[C-MVP-18] PWA: no manifest, service worker, install prompt or open-in-app banner"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #299. No web app manifest or service worker in apps/customer or apps/web. No Add to Home Screen guidance, no 'Open in app' banner with 7-day dismissal, no universal-link files. Product pages server rendered; OG tags partial. Sketch: apps/customer app.config.ts web.manifest (name, icons, standalone, theme #FF3E8A), service worker via Expo web PWA support (check for new dependency first). App-open banner with localStorage dismiss timestamp. assetlinks.json and apple-app-site-association under apps/web public. Open Graph tags on product and post pages. Ref: spec-en-1 2.15; spec-en-2 C-01; design-mvp 5.2, 5.8"
+  - key: GAP-C-MVP-19
+    type: feature
+    title: "[C-MVP-19] Visual system still blue and aurora-based; tab bar and categories off-spec"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #300. packages/ui/tokens.json: action #2563EB, brand #1D4ED8, sky washes, AquaBackdrop default on Screen. Spec and design: pink #FF3E8A with #E5226F text, #FFC9DD, #FFF0F5, black primary buttons, white page, pink only for discount, coupon, selection, NEW and pay button. CategoryIllustration.tsx uses glossy 3D blue tiles (no-illustration rule breach). Tab bar is Home, Browse, Cart, Account (spec: Home, Category, Community, Chat, My). Sketch: Change tokens.json roles (action = black, pay = pink, discount, coupon, selected). Update contrast.test.mjs and colour-literal guard. Delete CategoryIllustration, replace with circular photo thumbnails from category cover image. Tab layout: Home, Category, Community, Chat, My (ADR-064, ADR-080). Frosted glass only on header, tab bar, sheets, sticky buy bar (ADR-084); no aurora on page background. Ref: design-mvp 0, 1, 2, 3; design-screens Shared tokens"
+  - key: GAP-C-MVP-20
+    type: feature
+    title: "[C-MVP-20] Fashion category taxonomy and photo-circle navigation"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "S"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #301. Migration seeds cover food, daily goods and home essentials only (V70). No fashion tree (Outer, Knit, Dress, Pants, Bags, Beauty). Category circles use illustrations, not product photos. Sketch: V94 seed fashion categories with names en and ko, plus cover_image_key. Category circles render product photos at 56px. Vertical main-category list and sub-category grid (design 5.3). Ref: design-mvp 2.5, 5.2, 5.3; design-screens Shared component specs"
+  - key: GAP-C-MVP-21
+    type: feature
+    title: "[C-MVP-21] Search: English to Korean term mapping, typo correction, filter set"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #302. ProductSearchSql uses FTS plus trigram and embedding similarity, typos partly covered. No English-to-Korean synonym map (C-18). ProductQuery filters: category, text, fit, size, price. Missing colour and free-shipping filters (C-19). No 'Showing results for' correction line. Sketch: search_synonym(en, ko, kind) table, expanded into tsquery in ProductSearchSql. Add color and freeShipping params to ProductQuery. Return corrected query in response. Ref: spec-en-1 C-18, C-19; design-mvp 5.3"
+  - key: GAP-C-MVP-22
+    type: feature
+    title: "[C-MVP-22] Product detail: missing tabs and guest coupon strip"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #303. Design 5.4 needs Details, Size, Reviews, OOTD, Q&A tabs. OOTD tab missing (C-MVP-08). Ask seller goes to Q&A path, not chat. Pink coupon strip for guests missing. KRW plus approx USD line (fx_display V6 exists) missing in UI. Cosmetics ingredients section missing. Sketch: Product screen tabs in apps/customer/src/product with sticky top. Use existing fx_display table for approx line. Ingredients block from product attribute, required for cosmetics. Ref: spec-en-1 C-27, C-28, C-30; design-mvp 5.4"
+  - key: GAP-C-MVP-23
+    type: feature
+    title: "[C-MVP-23] Account: order-in-progress withdrawal guard and member-only checks not verified"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "S"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #304. Withdrawal blocked while orders in progress (C-74) not verified in code; withdraw path exists only in consent and takedown modules. Address English input with Korean display (C-36) save format not checked. Name rules (English name allowed, Korean phone required, C-37) not checked. Sketch: Guard in withdrawal service: reject if any order is PAID, PREPARING or SHIPPED, or a claim is open. Return guidance code for app. Ref: spec-en-2 K C-70, C-74; spec-en-2 F C-36, C-37"
+  - key: GAP-C-2ND-01
+    type: feature
+    title: "[C-2ND-01] Checkout 7-method list, store page, recommendation reason, Not interested"
+    parent: null
+    milestone: null
+    priority: P2
+    size: "M"
+    labels: [type:feature, prio:P2, phase:2]
+    body: "Issue #305. No store page (no route or endpoint for seller storefront). No Not interested action or recommendation reason label. Checkout lists 4 method groups, not 7-method list. Sketch: Seller store route and StoreController. feed item reason enum (PREFERENCE, SEASON, NEW, POPULAR, EXPLORE). POST /v1/feed/hide per user and product. Add payment methods to PaySelection once PG contracts are set. Ref: design-p2 1.5, 2.1, 2.4, 2.6"
+  - key: GAP-C-2ND-02
+    type: feature
+    title: "[C-2ND-02] Seller coupon sheet and virtual-account instructions UI"
+    parent: null
+    milestone: null
+    priority: P2
+    size: "S"
+    labels: [type:feature, prio:P2, phase:2]
+    body: "Issue #306. Backend VA issuance exists and checkout/virtual-account.tsx exists. Seller coupon sheet partly covered by DiscountCalculator. VA instructions and refund account registration (design p2 1.2, 1.3) not verified. Sketch: Reuse existing VA screen. Add refund account registration in My Page. Show seller coupon list in coupon sheet. Ref: design-p2 1.2, 1.3, 1.4"
+  - key: GAP-C-3RD-01
+    type: feature
+    title: "[C-3RD-01] Live shopping, replays, feed ads with Ad label, share rewards UI"
+    parent: null
+    milestone: null
+    priority: P3
+    size: "L"
+    labels: [type:feature, prio:P3, phase:3]
+    body: "Issue #307. No live or broadcast backend or app code. ads module has launch AdPlacement, not sponsored feed items with 'Why you see this ad'. Referral module exists but no share-reward sheet UI. Sketch: Defer live until seller app is in place. Feed ad slot reuses feed module with ad candidate type and Ad label. Referral share sheet on top of ReferralController. Ref: design-p3 1.2, 1.4, 2.2, 2.3, 2.4"
+  - key: GAP-A2-01
+    type: feature
+    title: "[A2-01] Buyer-seller translated chat backend (no module at all)"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "L"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #308. No chat/conversation/message table, module, endpoint or event (grep: no chat|conversation|message thread). support_case_message (V52) is buyer-to-Kovil staff only, no seller side, no translation. Spec 2.10 needs per-seller threads, product/order card pinned, original + translated text stored together, 24-business-hour reply deadline, admin join. Sketch: New module com.kovil.chat (api/ + internal/, Modulith-clean). Flyway V-next: chat_thread(id uuid, buyer_id, seller_id, product_id, order_id nullable, status, seller_due_at, last_message_at) and chat_message(id, thread_id, sender_side BUYER|SELLER|ADMIN, body_original, source_locale, translations jsonb, created_at). Routes /v1/chat/threads and /v1/chat/threads/{id}/messages (GET cursor, POST). JdbcClient, permissions chat:read/chat:write in rbac, translate-at-send via TranslationPort (fake in tests). Slice as chat-core, then chat-claims. Ref: spec-en-3 2.10; spec-en-2 Chat and Claims, C-31, S-25; design-mvp 5.10"
+  - key: GAP-A2-02
+    type: feature
+    title: "[A2-02] Translation provider port absent (only product ns jsonb exists)"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #309. ai module AiFeature = CATEGORIZATION, SEARCH, SUPPORT, SELLER_ASSIST, OPS_BRIEF. No TRANSLATE feature, no translation adapter. Product name translation stored in p.ns jsonb, not generated by any provider. ADR-029 says UGC translation via ai module with machine fallback. Sketch: Add AiFeature.TRANSLATE and TranslationProvider port next to AiProvider; adapters Noop + fake (test) + dormant config key kovil.translation.provider. Mask numbers, sizes, amounts and dates as placeholders before the call and restore after, so original values survive (spec 2.10). Cache by (content hash, locale). Pick in-region engine or register consent (ADR-070). Ref: spec-en-3 2.11 Translation, 2.10 Translation scope; ADR-029; ADR-037"
+  - key: GAP-A2-03
+    type: feature
+    title: "[A2-03] Ask seller goes to public product Q&A, not a chat room"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "S"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #310. qna module (product_question) is a public thread. Customer app app/(shop)/qna/ask/[productId].tsx reuses that. No private translated chat with product card. Sketch: Keep public Q&A for product questions. Add Ask seller button on product detail that calls POST /v1/chat/threads with productId, which attaches product card as first message. Reuse A2-01. Ref: spec-en-3 2.10 General inquiry; spec-en-2 C-31; design-mvp 5.4 bottom bar Ask"
+  - key: GAP-A2-04
+    type: feature
+    title: "[A2-04] Claim chat start and claim questionnaire partly built, no chat link"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #311. returns module has photos and exchange, but no SHIPPING_DELAY reason, no chat thread opened from claim, no summary card, no Request help, no cost-burden rule in data. Sketch: Add ReturnReason.SHIPPING_DELAY (seller-fault). Require photos for DEFECTIVE and WRONG_ITEM (ReturnDtos validation). On create publish ReturnRequested; chat listener opens claim thread with summary card. POST /v1/returns/{id}/request-help moves thread to admin queue. Ref: spec-en-3 2.10 Inquiry vs claim; spec-en-2 C-54; design-mvp 5.10 claim flow"
+  - key: GAP-A2-05
+    type: feature
+    title: "[A2-05] 24-business-hour seller reply deadline, admin escalation and admin chat join"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #312. No deadline job or admin list for unanswered chats. Trust module covers only PRODUCT and USER subjects. SupportSla is calendar hours for tickets. Admin join with label Kovil Admin (S-30, A-15) missing. Sketch: chat_thread.seller_due_at set on each buyer message as now + 24 business hours (KST, public holidays table, ADR-059/ADR-086). Scheduled job (JobHeartbeat pattern) moves overdue threads to admin list, emits SellerReplyOverdue, notifies seller. GET /v1/admin/chat/overdue; POST /v1/admin/chat/threads/{id}/messages with sender_side ADMIN, display name Kovil Admin. Ref: spec-en-3 2.10 Deadline exceeded; spec-en-2 A-15, S-30, S-31"
+  - key: GAP-A2-06
+    type: feature
+    title: "[A2-06] Seller chat UI and today's-task counters missing"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #313. apps/customer/app/(seller) has dashboard, orders, products, qna, returns, reviews, money. No chat screen. Dashboard counters for chats awaiting reply and claims (S-17) absent. No saved replies. Sketch: (seller)/chat/index.tsx and [id].tsx mirroring the buyer thread API, with translation view and original toggle. Add chats_waiting and claims to dashboard summary. Saved replies as seller-scoped table chat_saved_reply. Console: Chat and claims queue reusing the same endpoints. PC-first layout (ADR-072). Ref: spec-en-2 S-17, S-25, Seller Center Chat and claims; design-mvp 5.x Seller Center chat"
+  - key: GAP-A2-07
+    type: feature
+    title: "[A2-07] Buyer app shell has no Community or Chat tab"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #314. (shop)/(tabs) = index, browse, cart, profile only. Design requires five tabs Home, Categories, Community, Chat, My. Web app/[locale] has no community or chat routes. Members-only gating for chat and posting not wired. Sketch: Rework (shop)/(tabs)/_layout.tsx to five tabs: index (Home), browse (Categories), community/index (new), chat/index (new), profile (My). Cart moves to header icon (ADR-080). Guest mode: community read allowed, chat and write show login sheet. Web: add app/[locale]/community/ read-only route for SEO and PWA parity. Ref: spec-en-2 Consumer app tab bar; design-mvp tab bar and login sheet; spec-en-1 Guest browsing"
+  - key: GAP-A2-08
+    type: feature
+    title: "[A2-08] Community module (OOTD, questions, reviews feed, comments, likes, saves, reports, blocks) absent"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "XL"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #315. No community code, tables or routes. Missing: OOTD (photo + tagged purchase-confirmed product), question, review; comments with daily limit; like; save; report; block; auto translation; prohibited-word check; auto-hide at 3 reports; admin seed posts and pinning. Sketch: Module com.kovil.community. Tables: community_post(id, author_id, type, body_original, source_locale, translations jsonb, status, created_at), community_post_media, community_post_product(post_id, product_id) with purchase check, community_comment, community_like, community_save, community_report(unique reporter), user_block. Guest read: permitAll GET feed (cursor), write needs CUSTOMER with community:write. Ship in three slices: posts-and-feed, comments-and-engagement, moderation-and-autohide. Ref: spec-en-3 2.14 Community; spec-en-2 J C-60..C-66, A-21; design-mvp 5.11"
+  - key: GAP-A2-09
+    type: feature
+    title: "[A2-09] Community and chat screens (feed, post detail, product OOTD tab, write FAB, chat list)"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "L"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #316. No UI for OOTD 2-col 4:5 feed, post detail with tagged product cards, OOTD and Reviews tabs on product detail, floating + write button with Earn 1,000P notice, chat list with unread dot. Sketch: apps/customer: community/ feature folder (FeedGrid, PostCard, PostDetail, WriteSheet). Product detail: OOTD tab calls GET /v1/products/{id}/community-posts. Use ReviewEntryButton pattern. Copy through packages/i18n pending fragments. Ref: design-mvp 5.4, 5.10, 5.11; design-screens OOTD grid"
+  - key: GAP-A2-10
+    type: feature
+    title: "[A2-10] Review points and OOTD or comment points not earned (loyalty earn kinds are purchase, check-in, referral, price-protection only)"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #317. LoyaltyLedger EARN_* = PURCHASE, CHECKIN, REFERRAL, PRICE_PROTECTION. No review, OOTD or comment earn. No daily comment cap. Spec: text review 100P (>=20 chars, once per order item), photo review 500P, OOTD 1,000P, comment 10P (10 per day). Sketch: Add EARN_REVIEW, EARN_OOTD, EARN_COMMENT to LoyaltyLedger and constants in LoyaltyPolicy (REVIEW_TEXT_P=100, REVIEW_PHOTO_P=500, OOTD_P=1000, COMMENT_P=10, COMMENT_DAILY_MAX=10). Review and community modules publish ReviewPublished, PostPublished, CommentPosted. LoyaltyListeners credits with sourceKey review:{id} so replays are no-ops. Comment cap uses KST date in sourceKey. Unit test per rule. Ref: spec-en-3 2.14 Point issuance table; spec-en-2 C-60..C-62"
+  - key: GAP-A2-11
+    type: feature
+    title: "[A2-11] Point reclaim rules (delete within 30 days, admin hide, return) not implemented for review/OOTD/comment points"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "S"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #318. ADR-MRP-1 reverses only PURCHASE earn on return. No reclaim for hide, delete within 30 days, or fraud. Spec A-13 needs manual reclaim. Sketch: Reuse LoyaltyService.reverseEarned with sourceKey of the content. Listeners on ReviewHidden, PostDeleted (within 30 days), PostHidden call reverseEarned. Manual reclaim endpoint for CS (A-13) in loyalty admin API. Ref: spec-en-3 2.14 bullet 3; spec-en-2 A-13; ADR-MRP-1 point 2"
+  - key: GAP-A2-12
+    type: feature
+    title: "[A2-12] Review gaps: point-rewarded label, usual size, one review per order item, text rules, translation, 3-report auto-hide"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #319. ReviewRequest has rating, fit, heightCm, weightKg, title, body, mediaKeys. No usualSize. No min 20-char rule. review has UNIQUE(product_id,user_id) (V18), not per order item. No translation columns for review body. No 'Point-rewarded review' label. report only rate-limits, no auto-hide at 3 reports. Sketch: Migration: review.order_item_id unique, review.usual_size, review.body_translations jsonb, review.point_rewarded bool. Validator min 20 chars when earning points. REPORT_AUTO_HIDE=3 counted per distinct reporter, transitions to HIDDEN with reason AUTO_REPORTS and admin queue. Customer review form: usual size field and label render. Ref: spec-en-3 2.11, 2.14; spec-en-2 C-60; design-mvp 5.4 Reviews"
+  - key: GAP-A2-13
+    type: feature
+    title: "[A2-13] Points policy not configurable and min-use rule missing"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #320. LoyaltyPolicy values are compile-time constants (MAX_SPEND_BP 50%, CHECKIN 10, EXPIRY 12 months). Spec: amounts, limits and validity editable in admin Points menu (A-12). Minimum use 1,000P not enforced. No 30-day expiring list (C-68) found. Sketch: Move rates and limits into settings row via system/registry SettingCatalog, expose in console Points screen. Add MIN_SPEND_KRW=1000 check in spendAtCheckout with loyalty.points.min_use error code. Keep 50% cap but document in spec (ADR-068). Ref: spec-en-3 2.14 Point issuance; spec-en-2 A-12, C-39, C-68"
+  - key: GAP-A2-14
+    type: feature
+    title: "[A2-14] Notification categories and inbox kinds lack chat, community and points"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #321. NotifyCategory = SERVICE, MARKETING only. InboxKind = ORDER, QNA_ANSWER, DEAL, FOLLOWED_SHOP. ChannelRouter gates on two toggles. Spec C-71 needs separate settings for order and delivery, chat, community and marketing. Design 5.13 needs chat, comment and points icons (no emoji). Sketch: Add InboxKind CHAT, COMMENT, POINTS mapped in InboxLinks. Preferences toggles chat and community (default on). ChannelRouter chain gets new toggles. TemplateKey CHAT_MESSAGE, COMMUNITY_COMMENT, POINTS_EARNED with TemplateCatalog templates ko and en. customer settings/notifications rows gain Chat and Community. Ref: spec-en-2 C-71, Notification inbox; design-mvp 5.13"
+  - key: GAP-A2-15
+    type: feature
+    title: "[A2-15] AlimTalk for sellers (new order, chat, claim, shipping deadline, product deletion, approval, commission notice) missing"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #322. TemplateKey buyer-facing only. No seller recipient for ALIMTALK (no seller store phone). Shipping-deadline D-1 job missing. Sketch: Add TemplateKey SELLER_NEW_ORDER, SELLER_CHAT_MESSAGE, SELLER_CLAIM, SELLER_SHIP_DUE, SELLER_PRODUCT_DELETED, SELLER_APPROVED, COMMISSION_CHANGE_NOTICE with Solapi template ids in config. Recipient for seller uses store AlimTalk phone from seller settings. D-1 job via JobHeartbeat. Sender number stays an owner gate (ADR-079). Ref: spec-en-2 S-18, S-22, S-14, S-34, A-06; spec-en-1 seller channels"
+  - key: GAP-A2-16
+    type: feature
+    title: "[A2-16] Admin moderation for community and chat content (report queue, hide, delete, sanctions, prohibited-word check)"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #323. trust SubjectType = PRODUCT, USER only. TrustReason = COUNTERFEIT, PROHIBITED, FRAUD, HARASSMENT, OTHER. No COMMUNITY_POST, COMMENT or CHAT subject. Console has ReviewReports.tsx only. No prohibited-word filter in review or community code. Sketch: Extend SubjectType with POST, COMMENT, CHAT_MESSAGE and TrustPolicy entries. Shared ContentFilter port (dormant word list, fake in tests) applied at write. Console: Community reports queue reusing ReviewReports layout. Operations account posting and pinning (A-21) as admin-only endpoints. Ref: spec-en-3 2.14 Community bullets; spec-en-2 Community, A-21; design-mvp Review checklist"
+  - key: GAP-A2-17
+    type: feature
+    title: "[A2-17] Share button sends title and price only (no product URL, no referral code)"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "S"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #324. apps/customer/app/(shop)/product/[id].tsx Share.share sends title and price only. Canonical URL not added. Spec C-30 share link opens PWA product detail. Referral code not attached. Sketch: Single helper shareUrl(productId, ref?) built from web base URL config; append ?ref= only when referral code exists (phase 3 hook). One-line test on the helper. Ref: spec-en-2 C-30; spec-en-3 PWA"
+  - key: GAP-A2-18
+    type: feature
+    title: "[A2-18] Seller mobile app chat and claim handling"
+    parent: null
+    milestone: null
+    priority: P2
+    size: "M"
+    labels: [type:feature, prio:P2, phase:2]
+    body: "Issue #325. Phase 2 seller app has no chat, claims or reply screens beyond MVP seller routes. Phone-only chat replies are in MVP via responsive web. Sketch: Reuse A2-06 screens inside (seller) tree. Push deep-link to chat thread (ADR-043 Universal Links). No new backend. Ref: spec-en-1 seller app row; spec-en-4 Step 6 seller operations"
+  - key: GAP-A2-19
+    type: feature
+    title: "[A2-19] Chat translation for new display languages"
+    parent: null
+    milestone: null
+    priority: P2
+    size: "S"
+    labels: [type:feature, prio:P2, phase:2]
+    body: "Issue #326. Translation columns exist only as design intent. Spec: new language launched together with chat translation. translations jsonb must accept 21 locales; admin language-share report (nationality over 10%) not built. Sketch: Chat and community translations computed lazily per locale on first read (cache key hash+locale) so new locale needs no backfill. Admin report: daily sign-up share by nationality (spec-en-4 section 3). Ref: spec-en-4 language expansion; ADR-029"
+  - key: GAP-A2-20
+    type: feature
+    title: "[A2-20] Share rewards: referral exists but spec rules differ and UI parts missing"
+    parent: null
+    milestone: null
+    priority: P3
+    size: "M"
+    labels: [type:feature, prio:P3, phase:3]
+    body: "Issue #327. Referral built with annual cap 100,000 KRW, 10 per day, min order 20,000 KRW. Spec 4.5.2: 3,000P to referrer, 10 people / 30,000P per month cap, 30-day window, device/payment/shipping match leaves unpaid to suspicious list, admin Recover, unpaid reason shown to user. Missing invite funnel and cap bar, friend landing strip, product and OOTD share creating referral link. Sketch: Change cap to monthly count and points (ADR-078). Add ReferralRewardStatus reason enum (RETURNED, PERIOD_EXCEEDED, MATCHED_FINGERPRINT, CAP_REACHED). Suspicious list table referral_suspicious plus admin Recover calling reverseEarned with warning. Customer referral.tsx adds cap bar and reason rows. Friend landing reads ?ref= from A2-17 helper. Ref: spec-en-4 4.5.2, A3-06..A3-08, C3-01..C3-08; design-p3 2.4, Invite screen"
+  - key: GAP-A2-21
+    type: feature
+    title: "[A2-21] Live shopping: nothing built (no module, no stream, no captions, no live chat, no admin approval)"
+    parent: null
+    milestone: null
+    priority: P3
+    size: "XL"
+    labels: [type:feature, prio:P3, phase:3]
+    body: "Issue #328. No live module. backend system/live is config SSE stream (name collision). No ADR, vendor or backlog items. Missing: application and approval, booking, LIVE broadcast, subtitles (real-time translation), translated live chat, pinned products, live-only coupons, commission rate, replays, admin monitoring and prohibited-word alerts, forced end, 1-year retention of originals. Sketch: Blocked first by ADR for streaming vendor and captioning, plus 20-seller pilot scope. Then module live with live_application, live_broadcast(status, scheduled_at, stream_key ref), live_product, live_coupon, live_chat_message reusing A2-01. Vendor behind LiveStreamProvider port with fake. Rename system/live package to avoid collision. Ref: spec-en-4 4.1-4.5.3, steps 9; design-p3 2.1-2.3, 3, 6"
+  - key: GAP-A2-22
+    type: feature
+    title: "[A2-22] CPC ads inside feed for community-adjacent surfaces (Ad label, Why this ad)"
+    parent: null
+    milestone: null
+    priority: P3
+    size: "S"
+    labels: [type:feature, prio:P3, phase:3]
+    body: "Issue #329. Ad module exists but no feed Ad label wiring in customer home. design-p3 1.2 puts Ad cards in feed beside OOTD. Sketch: Defer to ads area owner. Keep community feed slot API ready (cursor feed with optional slot injection). Ref: spec-en-4 4.2 Ads; design-p3 1.2"
+  - key: GAP-SC-01
+    type: feature
+    title: "[SC-01] Auto-approval product registration (instant exposure)"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #330. submit() sends DRAFT/REJECTED to PENDING_REVIEW, then manual review (ProductSellerService.java:108-114). ProductStatus has no DRAFT->LIVE edge. review.autoApprove flag exists but is never read (SettingCatalog.java:43, V1__core.sql:133). Sketch: In submit(): run automated checks (ProductDraftValidator, prohibited words, cosmetics labels). If review.autoApprove and checks pass, transition to LIVE and publish ProductApproved; on fail, stay PENDING_REVIEW or REJECTED with reason. Keep ProductReviewService as post-hoc queue. State-machine unit test plus integration test. Critical flag change via DEVELOPER change_request (ADR-071). Ref: spec-en-2 S-13; spec-en-1 risk table"
+  - key: GAP-SC-02
+    type: feature
+    title: "[SC-02] Admin 'products registered today' list + delete with reason"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #331. AdminProductController has only /review, /{id}, approve, category, reject. Console has only Review.tsx queue. No date filter, no delete-with-reason, no seller notice. Sketch: GET /v1/admin/products?registeredOn=YYYY-MM-DD (keyset cursor). POST /v1/admin/products/{id}/delete {reasonCode} -> TAKEN_DOWN (edge LIVE->TAKEN_DOWN exists) + ProductTakenDown event -> notify. Console: card grid with original/translated title and size preview; permission product:review. Ref: spec-en-2 A-05, S-14; design-mvp sec 7"
+  - key: GAP-SC-03
+    type: feature
+    title: "[SC-03] Seller 'Today's tasks' home"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #332. Seller home is a button list of GlassCards. No /v1/seller/tasks, no dispatch-deadline calculation in order or shipping modules. Sketch: GET /v1/seller/tasks returns six counts: newOrders (PAID seller groups), shipDeadlineSoon, missingTracking (PREPARING without tracking), chatAwaitingReply, openClaims, deletedProducts (TAKEN_DOWN not yet seen). Index seller_orders(status, paid_at). Frontend: six tiles, tap opens filtered list (PC table, phone cards). Ref: spec-en-2 S-17, 2.7 Today's tasks; design-mvp sec 6"
+  - key: GAP-SC-04
+    type: feature
+    title: "[SC-04] Sold-out cancellation with instant refund"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "L"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #333. No seller cancel route. SellerOrderController exposes list, preparing, shipment only. OrderState allows CANCELLED only on buyer path. Settlement reverses on SellerOrderCancelled already. Sketch: POST /v1/seller/orders/{id}/sold-out {reasonCode}, allowed from PAID/PREPARING. Reuse OrderPaymentApi refund with idempotency key and publish SellerOrderCancelled so settlement reverses. Restore coupons and points via promo and loyalty listeners. Insert sold_out_event row for rate metric. Refund within 3 business days (E-Commerce Act art. 15). Ref: spec-en-3 2.13 Sold-out refunds; spec-en-2 S-23"
+  - key: GAP-SC-05
+    type: feature
+    title: "[SC-05] Sold-out rate, warnings and exposure restriction (seller penalties)"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "L"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #334. No table, job or metric for sold-out rate, warnings or exposure restriction. Admin seller metrics have no backing data. Sketch: Table seller_penalty(seller_user_id, kind, created_at, expires_at). Daily job: sold-out cancels over 5% of orders in 30 days -> WARNING. Third warning -> products.exposure_blocked_until = +14 days; filter in ProductSearchSql and recs. GET /v1/seller/notices. Metrics table feeds admin seller detail. Needs owner sign-off (ADR-076). Ref: spec-en-3 2.13 (5% / 3 warnings / 14 days); spec-en-2 S-31, A-04"
+  - key: GAP-SC-06
+    type: feature
+    title: "[SC-06] Mandatory invoice gate (tracking-API verify, duplicate block)"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #335. markShipped only checks non-blank carrierCode and trackingNo. CarrierTrackingPort is used only after shipping by TrackingPoller, not as a gate. Carrier code is free text. No duplicate check. Sketch: Before setShipment: carrierTracking.lookup(carrier, tracking); not found -> 422 INVOICE_NOT_FOUND. Unique partial index on (carrier_code, tracking_no) for non-cancelled groups -> 409 INVOICE_DUPLICATE. Carrier code from registry enum. MockCarrierTrackingAdapter in tests. Ref: spec-en-3 2.13 Order status + invoice monitoring; spec-en-2 S-20, S-21"
+  - key: GAP-SC-07
+    type: feature
+    title: "[SC-07] Dispatch deadline, invoice monitoring and collection checks"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #336. No dispatch deadline computation. No 48h collection check, no delivered-without-collection hold, no delay notice to buyer. Sketch: DispatchDeadlineJob daily: PAID + 2 business days (per-product override) without SHIPPED -> buyer delay notice + seller alert, recorded as delay. CollectionWatch: shipped without collection after 48h -> admin monitor list. Delivered without collection -> hold settlement release (ADR-077). Business-day calendar table. Ref: spec-en-3 2.13 invoice monitoring; spec-en-2 S-05, S-22"
+  - key: GAP-SC-08
+    type: feature
+    title: "[SC-08] Bulk invoice entry (Excel)"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #337. No bulk shipment endpoint. Orders UI is single-order forms only. Sketch: POST /v1/seller/orders/shipments:bulk (multipart CSV: orderNo, carrierCode, trackingNo; max 500 rows). Per-row validation (SC-06 rules) and per-row result list; each row runs markShipped in its own transaction. XLSX needs parser: check existing deps first, else CSV and ask owner before any package.json change. Ref: spec-en-2 S-20; spec-en-1 seller tasks"
+  - key: GAP-SC-09
+    type: feature
+    title: "[SC-09] Stock and price edit on LIVE products, stop sales, period discount"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #338. ProductStatus.isSellerEditable is DRAFT or REJECTED only. PATCH blocked for LIVE. LIVE<->PAUSED edges exist but no endpoint. Only compare_at_krw for discounts; no period discount model. Sketch: PATCH /v1/seller/products/{id}/stock (variant stock only, no review). PATCH /v1/seller/products/{id}/status (LIVE<->PAUSED only). Price edit on LIVE: validate and publish ProductPriceChanged without review. product_discount(product_id, rate_pct, starts_at, ends_at); store previous selling price as pre-discount price. Ref: spec-en-2 S-15, S-16, 2.7 Products"
+  - key: GAP-SC-10
+    type: feature
+    title: "[SC-10] Size conversion (US/EU/UK/JP), inches, standard colour list"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #339. SizeRow is cm only (chest, waist, length). VariantDraft colour is free text. No size conversion or standard colour list. Measurement mandatory for FREE size not enforced. Sketch: Tables size_conversion(category_code, ko_size, us, eu, uk, jp) for tops, bottoms, shoes, underwear; color_standard(code, names jsonb, hex). ProductDraftValidator maps colour to standard code and requires measurements for FREE. Response adds converted sizes and inches (cm / 2.54) and 'for reference only' flag. Same scope as C-MVP-06. Ref: spec-en-3 2.11 Size and colour conversion; spec-en-2 S-07, S-08"
+  - key: GAP-SC-11
+    type: feature
+    title: "[SC-11] Cosmetics mandatory fields (full ingredients, expiry, manufacturer)"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "S"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #340. No seed data for these attributes. Generic product_attr_schema and AttributeValidator exist, so gap is data plus UI. Sketch: New Flyway migration seeding COSMETICS category attributes with required=true (ingredients, expiry_period, manufacturer). Wizard step renders them for cosmetics. Registration blocked by existing validator; test per required key. Ref: spec-en-2 S-12; spec-en-3 2.11 mandatory cosmetics labels"
+  - key: GAP-SC-12
+    type: feature
+    title: "[SC-12] Product title and description translation at registration"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #341. products.translations JSONB exists and readers use coalesce, but nothing writes it. Auto-translation not implemented. Sketch: On submit and update, call AI gateway translate per target locale with fashion glossary; merge into products.translations jsonb. Mark manual edits (translations_manual) so they take priority. Cache by text hash. Fake translator in tests. Shares C-MVP-05 translation port (ADR-070). Ref: spec-en-3 2.11 translation table; spec-en-2 S-06, S-09"
+  - key: GAP-SC-13
+    type: feature
+    title: "[SC-13] Image text translation (OCR + translate + overwrite)"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "L"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #342. MediaProcessor only transcodes. AiProvider exposes only embed and converse. No OCR port, no translated image variants, no original/translated compare UI. Sketch: ImageTextPort (OCR) plus translation, run after image upload. Store translated variant per image hash x locale. Seller compare view (original and translated side by side) with re-translate. Behind feature flag; fake adapter in tests. Vendor choice blocked on ADR-070 (in-region OCR to verify). Ref: spec-en-3 2.11 detail images; spec-en-2 S-10"
+  - key: GAP-SC-14
+    type: feature
+    title: "[SC-14] Store settings and delisting request"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #343. SellerProfileController is GET only. No shipping fee, free-shipping threshold, return address, return fee, dispatch days, AlimTalk number, store intro, or delisting. Shipping fee templates are a wiring gap. Sketch: Table store_settings (shipping_fee_krw, free_ship_threshold_krw, return_fee_krw, dispatch_days default 2, alimtalk_phone, intro jsonb). Return address encrypted with SellerCrypto pattern. PUT /v1/seller/store. POST /v1/seller/delisting-requests, rejected while orders, claims or settlements are open. Ref: spec-en-2 2.7 Store settings, S-05, S-35"
+  - key: GAP-SC-15
+    type: feature
+    title: "[SC-15] Seller staff and permission split (representative / products / orders-CS)"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "L"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #344. No seller_staff membership. Role is flat SELLER grant. Permission strings exist but cannot be assigned per staff member. Sketch: Table seller_staff(seller_user_id, member_user_id, perms text[], invited_at). Invite endpoint. Presets: representative (all), products (product:write), orders_cs (order and return write). Settlement and balance restricted to representative. @PreAuthorize checks seller context plus perms. Needs ADR-073. Ref: spec-en-2 S-04, 2.7 permissions column"
+  - key: GAP-SC-16
+    type: feature
+    title: "[SC-16] Seller-side translated chat and claims"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "XL"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #345. Support module is buyer-to-staff only. Product QnA is answer-only. No seller-buyer thread, no translation storage, no saved replies, no 24-business-hour deadline, no admin takeover. Sketch: conversation(order_group_id) and message(author_side BUYER|SELLER|ADMIN, original_text, source_locale, translations jsonb) per ADR-029 UGC rule. Shares A2-01 backend. Deadline job at 24 business hours -> admin list. Saved replies table. Claim summary card from return request. Original always shown; translation shown by default. Ref: spec-en-3 2.10; spec-en-2 S-25..S-30"
+  - key: GAP-SC-17
+    type: feature
+    title: "[SC-17] Return refund auto-execute after 3 business days"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #346. No auto-refund after delivered return. Confirm-return is manual only. Sketch: ReturnRefundSweep job: return delivered and no seller decision in 3 business days -> execute refund through existing refund path. Uses SC-07 business-day calendar. Ref: spec-en-3 2.10 refund deadline; spec-en-1 risk table"
+  - key: GAP-SC-18
+    type: feature
+    title: "[SC-18] Seller settlement detail, sales graph and statement"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #347. Only balance, account and payouts exist. Analytics has KPIs only with no period grouping. Missing per-order commission and payment fee at order-time rate, expected vs completed breakdown, daily/weekly/monthly graph, statement download. Sketch: GET /v1/seller/settlements?period=day|week|month and GET /v1/seller/settlements/lines (per-order fee split from ledger seller_payable postings). GET /v1/seller/settlements/statement (CSV first). Expected amount from purchase-confirmed lines. Ref: spec-en-2 S-32, S-33; design-mvp sec 6 Sales and settlement"
+  - key: GAP-SC-19
+    type: feature
+    title: "[SC-19] Seller notifications (AlimTalk) for operational events"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #348. TemplateKey has only buyer events. No seller templates for new order, chat reply, claim, dispatch D-1 or overdue, product deleted, approval, warning, commission change. Sketch: Add TemplateKey entries (SELLER_NEW_ORDER, SELLER_CHAT_REPLY, SELLER_CLAIM, SELLER_DISPATCH_D1, SELLER_DISPATCH_OVERDUE, SELLER_PRODUCT_DELETED, SELLER_APPROVED, SELLER_WARNING, SELLER_COMMISSION_CHANGE). Register in AlimtalkTemplates. Listeners on order, product and penalty events. Template approval with vendor is an external blocker. Overlaps A2-15. Ref: spec-en-2 2.7 notifications, S-18, S-22, S-34"
+  - key: GAP-SC-20
+    type: feature
+    title: "[SC-20] Commission change notices and seller notices feed"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "S"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #349. No seller notice feed. FeePolicy is versioned but no notice and no check that rate changes take effect at least 30 days out. Sketch: GET /v1/seller/notices (fee_policy changes, warnings, policy text). FeePolicy insert validates effective_from >= now + 30 days (increase), orders before the date keep old rate (ADR-055). Ref: spec-en-2 S-34, 2.7 Notices; design-mvp sec 7 Commission"
+  - key: GAP-SC-21
+    type: feature
+    title: "[SC-21] Seller Center PC-responsive layout"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "L"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #350. Seller area is mobile-first Expo screens with GlassCard everywhere. No desktop breakpoint, no sidebar, no dense 13px table with 48px rows. Sketch: SellerShell web layout (sidebar 220, header, main) selected by useWindowDimensions breakpoint inside lazy (seller) route (ADR-072). Tables for orders, products, settlement at desktop; card lists at phone width for Today's tasks, orders, chat. Keep lazy-load boundary and bundle budget guard. Ref: spec-en-1 seller PC web; design-mvp sec 6"
+  - key: GAP-SC-22
+    type: feature
+    title: "[SC-22] Seller coupons (create, distribute, stop, performance)"
+    parent: null
+    milestone: null
+    priority: P2
+    size: "L"
+    labels: [type:feature, prio:P2, phase:2]
+    body: "Issue #351. promo_coupon has seller_user_id and funding but no /v1/seller/coupons API, no distribution methods, no performance, no stop, no settlement line. Sketch: /v1/seller/coupons CRUD and POST /stop. Distribution via promo_coupon_channel enum. Follow-coupon trigger on follow event. Performance from redemption rows. Settlement line added in SC-18 statement. Ref: spec-en-3 3.5.3, S2-08..S2-12; design-p2 seller coupon sheet"
+  - key: GAP-SC-23
+    type: feature
+    title: "[SC-23] Solution integration and seller Open API (ERP channel)"
+    parent: null
+    milestone: null
+    priority: P2
+    size: "XL"
+    labels: [type:feature, prio:P2, phase:2]
+    body: "Issue #352. No seller API key issuance, no key entity, no seller-facing channel. No solution adapter. No 15-minute inventory and invoice sync, no 1-minute order push, no integration error list. Sketch: api_key table (hashed, scoped, revocable), issued in seller center. Seller Open API fragments under docs/openapi-pending/. Outbox-driven sync jobs. integration_error table feeds seller error list and admin 24-hour escalation. Onboarding KYC gate before key issue. Channel per ADR-060. Ref: spec-en-3 3.3 S2-01..S2-07; spec-en-4 Phase 2 solution channel"
+  - key: GAP-SC-24
+    type: feature
+    title: "[SC-24] Seller mobile features (2FA login, push, barcode invoice, per-option sold-out, quick register)"
+    parent: null
+    milestone: null
+    priority: P2
+    size: "L"
+    labels: [type:feature, prio:P2, phase:2]
+    body: "Issue #353. Seller login has no 2FA (TOTP exists only for staff). No seller push on payment. No camera barcode invoice entry. No per-option sold-out toggle. No 5-field quick register. Sketch: Reuse TotpVerifier for seller login (ADR-057). Expo push on payment-complete event. Barcode scan via camera module (new dependency: owner approval first). Per-option sold-out uses SC-09 stock endpoint. Quick register route with photos, name, price, options, stock; status DRAFT until full details. Ref: spec-en-3 3.3 S2-13..S2-20; spec-en-4 seller app"
+  - key: GAP-SC-25
+    type: feature
+    title: "[SC-25] Seller ad balance, top-up, tax invoice, bid guardrails"
+    parent: null
+    milestone: null
+    priority: P3
+    size: "M"
+    labels: [type:feature, prio:P3, phase:3]
+    body: "Issue #354. SellerAdController campaign CRUD exists. Missing: ad balance, top-up in 50,000 KRW units, tax invoice, settlement deduction toggle, minimum daily budget 10,000 and minimum CPC 100 validation, 7-day category average CPC hint, ad report. Sketch: ad_balance as ledger account; POST /v1/seller/ads/balance/topups (50,000 multiples) via existing payment provider (dormant fake in tests). Validators in SellerAdService. GET /v1/seller/ads/category-cpc?days=7. Tax invoice reuses taxinvoice module (ADR-061). Ref: spec-en-4 S3-01..S3-04; design-p3 ad balance"
+  - key: GAP-SC-26
+    type: feature
+    title: "[SC-26] Seller live shopping application and scheduling"
+    parent: null
+    milestone: null
+    priority: P3
+    size: "XL"
+    labels: [type:feature, prio:P3, phase:3]
+    body: "Issue #355. Nothing seller-side. No live application, approval, scheduling, stream control or live-only coupons. Sketch: live_application (seller, status, approval), live_broadcast (scheduled_at, state), live_product_link. Seller app streaming out of scope until live provider chosen (ADR-070 live vendor). Live-only coupons reuse SC-22. Ref: spec-en-4 3.x live shopping; design-p3 live"
+  - key: GAP-ADM-01
+    type: feature
+    title: "[ADM-01] Commission rates per category with effective date and history"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M (3-4d)"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #356. No admin write path. fee_policy immutable and only read with null category, so category rates never applied. seller.commission_pct default 10 unwired and conflicts with 3%. No 30-day increase rule, no change history, no seller notice. Console has no Commission route. Sketch: POST /v1/admin/fees/commission {categoryId, rateBp, effectiveFrom}: validate effectiveFrom >= now (decrease) or >= now+30d (increase), insert new fee_policy version, emit FeePolicyChanged -> seller notice outbox. Pick rate per order from fee_policy with category match. Route /fees/commission in apps/console with table and effective-date picker. Delete or deprecate seller.commission_pct (ADR-055, ADR-056). Tests: category precedence, 30-day rule, immutability. Ref: spec-en-2 2.9, A-08, A-10; spec-en-1 1.5"
+  - key: GAP-ADM-02
+    type: feature
+    title: "[ADM-02] Payment-fee page per payment method (overseas card, Korean card, bank transfer)"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M (2-3d)"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #357. Single pgPassThroughBp per policy with no method dimension; no payment-method key on fee_policy or seller_settlement; no admin UI. Sketch: Add payment_method column to fee_policy (nullable, default all) and carry through FeePolicy record; FeeCalculator takes policy per method (ADR-055). Console page reuses ADM-01 form with method dropdown. Requires payment method enum shared with payment module (ADR-067). Ref: spec-en-2 A-09, 2.9 Payment Fees"
+  - key: GAP-ADM-03
+    type: feature
+    title: "[ADM-03] Four admin roles (General Manager, Product Inspection, CS, Finance) with per-role permissions and admin-add flow"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "L (1 wk)"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #358. Role enum is DEVELOPER/ADMIN/STAFF/SELLER/CUSTOMER. role_permission keyed by coarse role, so one STAFF account gets all STAFF permissions. Capability matrix has no admin sub-role rows. Sketch: Add admin_role_grant(user_id, sub_role in GM|INSPECTION|CS|FINANCE) with migration mapping sub_role -> permissions (GM: fee/coupon/point/recs/notice; INSPECTION: product:review, product delete; CS: support/order/trust reads and chat; FINANCE: payout:approve, settlement, refund). RolePermissionService checks sub-role grant in addition to base role. Extend CapabilityMatrix/ME capabilities. Admin-add screen under Users (ADR-056). Ref: spec-en-2 2.5, A-01; spec-en-1 p.2 table"
+  - key: GAP-ADM-04
+    type: feature
+    title: "[ADM-04] Finance 2FA enforced and PC-only"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "S (1-2d)"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #359. security.mfa_required_admin is never read (SecuritySettings.mfaRequiredAdmin has no caller). Staff login accepts passkey or TOTP with no role or device check. No PC-only check for Finance; ClientInfo.userAgent not used. Sketch: Wire SecuritySettings.mfaRequiredAdmin() into StaffLoginService and SessionService.start: reject session for FINANCE without passkey or TOTP. In SessionService parse ClientInfo.userAgent and reject mobile UA for FINANCE (ADR-056). Test: FINANCE session from mobile UA -> 403; mfa setting unit test. Ref: spec-en-1 p.2 (Finance PC only, 2FA); spec-en-2 2.8, A-01"
+  - key: GAP-ADM-05
+    type: feature
+    title: "[ADM-05] Products registered today list and delete-live with reason"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M (2-3d)"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #360. AdminProductController list takes only cursor and limit. No admin delete of a live product with reason code, immediate hide, or seller AlimTalk. Product inspection screen missing. Sketch: Add date and status params to GET /v1/admin/products (default today, Asia/Seoul day boundary). POST /v1/admin/products/{id}/delete {reasonCode, note} sets HIDDEN via ProductRepository.setStatus, keeps in-progress orders, enqueues seller AlimTalk with reason. Reuse trust takedown audit pattern. Console route /products/today with date picker, card grid, red Delete with reason modal (ADM-23). Ref: spec-en-2 A-05, A-06, S-14; design-mvp 7"
+  - key: GAP-ADM-06
+    type: feature
+    title: "[ADM-06] Seller quality view and listing/seller actions"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M (3d)"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #361. No seller detail endpoint. No sold-out rate, response time, claim rate, shipping delay, warning history. No warning, exposure-restriction or suspension actions beyond generic sanctions. No seller contact on detail. Sketch: GET /v1/admin/sellers/{id} aggregating from order/claim/support tables (sold-out count, avg first response from SupportSla, claim count, late ship count) via read-only SellerQualityQuery. Reuse trust AdminSanctionController for WARNING/RESTRICT/SUSPEND with reason. Contact fields behind PiiRevealService (reason and step-up). Console /sellers/:id with metric cards and warning timeline. Ref: spec-en-2 A-03, A-04, A-02"
+  - key: GAP-ADM-07
+    type: feature
+    title: "[ADM-07] Order and tracking anomaly monitor (4 categories, 48h rule)"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M (2-3d)"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #362. AdminOrderController list filters only status and orderNo. No missing-entry-past-deadline, not-collected-48h, delivered-without-collection, duplicate-tracking-number queues. Sketch: GET /v1/admin/orders/anomalies?type=MISSING_ENTRY|NOT_COLLECTED_48H|DELIVERED_NO_COLLECTION|DUPLICATE_TRACKING with SQL over shipment and tracking_collection tables; scheduled job flags NOT_COLLECTED after 48h and notifies CS. Console tabs on /orders/anomalies; dashboard tile from same query. Ref: spec-en-3 2.13 table; spec-en-2 A-14"
+  - key: GAP-ADM-08
+    type: feature
+    title: "[ADM-08] Chat and claims CS queue: 24-business-hour overdue, join chat, help-request claims, discretionary refund"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "L (1 wk)"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #363. SupportSla is 24h first response / 120h resolution in calendar hours, no overdue-to-admin list. No discretionary refund flow. No 'Ask Kovil for help' claim state. Join-chat exists via support messages but no Kovil Admin label. Sketch: Change SupportSla to business-day calc (KR holiday calendar); scheduled job moves tickets past due into admin_overdue view. Claim state HELP_REQUESTED and POST /v1/admin/returns/{id}/discretionary-refund {amount, reason} requiring payout:approve and FINANCE sub-role, with approval row. Console Chat and Claims screen: original/translation toggle, call-seller button, refund modal (ADM-23). Ref: spec-en-3 2.10, 2.16; spec-en-2 C-34, C-58, A-15, A-16"
+  - key: GAP-ADM-09
+    type: feature
+    title: "[ADM-09] Finance: order search, overseas-card refund lookup, weekly settlement statement"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M (3d)"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #364. Order search by member, seller, tracking number absent. No cancellation approval number or certificate resend (A-18). Weekly settlement statement with per-order commission and fee breakdown missing. Payout approval fixed at ADMIN up to 5M per ADR-012. Sketch: Extend AdminOrderController query with member, seller, tracking params (indexed). GET /v1/admin/payments/{orderId}/cancellation returns approval no and cancelledAt; POST resend-certificate audit row. Weekly statement view on AdminSettlementController using stored fee_policy_id per seller_settlement. FINANCE sub-role gets payout:approve for statement sign-off (ADR-074). Ref: spec-en-2 A-17, A-18, A-19; spec-en-1 p.2 Finance"
+  - key: GAP-ADM-10
+    type: feature
+    title: "[ADM-10] Admin dashboard counters and graphs"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "S (1-2d)"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #365. dashboard/widgetRegistry.ts has 6 widgets. Missing: products registered today, overdue chats, claims requesting help, tracking anomalies, daily transaction volume and signup graphs. Sketch: Add 4 widget ids with capability keys dashboard.widget.products.today, chats.overdue, claims.help, tracking.anomaly, backed by queries from ADM-05/07/08. Sparkline widget for daily volume and signups using existing analytics admin funnel endpoint. Register capabilities in CapabilityMatrix. Ref: design-mvp 7 Dashboard; spec-en-2 2.5 daily flow"
+  - key: GAP-ADM-11
+    type: feature
+    title: "[ADM-11] Coupons: admin issue, stop with reason, >70% review list, stacking rule setting"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "S-M (2d)"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #366. PromoAdminService statuses are ACTIVE/PAUSED only. No stop reason, no review list for discount above 70%. Stacking hard-coded in PromoService.requireStacking while promo.stack_limit is not read anywhere. Sketch: Add STOPPED status with reason column; GET /v1/admin/coupons/review?minDiscountPct=70; POST /stop {reason} also notifies seller. Make requireStacking read setting coupon.stacking_mode (ONE_SELLER_ONE_PLATFORM default) via SettingsService and delete promo.stack_limit (ADR-075). Console CouponAdminScreen review tab and Stop modal. Ref: spec-en-3 2.16, A2-06, A2-07; design-p2 5"
+  - key: GAP-ADM-12
+    type: feature
+    title: "[ADM-12] Points policy admin: per-activity payout, daily limit, validity, manual grant and reclaim, totals"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M (3d)"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #367. PointsController exposes balance, history, check-ins only. No admin write for per-activity amounts, daily limit, validity, manual grant or reclaim, or totals. Settings have points.earn_pct and max_redeem only. Sketch: Add loyalty_policy table (activity_code, points, daily_limit, validity_days, effective_from) versioned like fee_policy; admin CRUD under /v1/admin/points/policy; OrderPointsService and checkin read active row. POST /v1/admin/points/grant and /reclaim with reason and audit. GET /v1/admin/points/summary aggregates ledger. Console Points page per spec 2.14 (ADR-068). Ref: spec-en-3 2.14; spec-en-2 A-12, A-13"
+  - key: GAP-ADM-13
+    type: feature
+    title: "[ADM-13] Community reports and sanctions, member search with PII reveal log, notices, seed posts"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "M (3d)"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #368. Review moderation endpoints exist. No admin sanction endpoint for community posts and comments. Notices (consumer auto-translated, seller notices) and seed-post pinning with ops account not located. Sketch: Reuse trust/AdminSanctionController with subject type COMMUNITY_USER and WRITE_RESTRICT/SUSPEND. Ops-account posting and pin flag on content tables. Notices: ContentAdminController page type NOTICE with translation job enqueue for consumer locale. Keep PII reveal as-is. Ref: spec-en-2 A-20, A-21, A-22, A-23"
+  - key: GAP-ADM-14
+    type: feature
+    title: "[ADM-14] Virtual account admin: deposit status, overpayment, refund-account errors, payment-method toggles"
+    parent: null
+    milestone: null
+    priority: P2
+    size: "L (1 wk)"
+    labels: [type:feature, prio:P2, phase:2]
+    body: "Issue #369. VA expiry and cancel logic exists in payment module but no admin list, no overpayment or refund-account error queue, no per-method on/off toggle (only global payments.enabled). Sketch: GET /v1/admin/payments/virtual-accounts?status and GET /v1/admin/payments/exceptions (overpayment, amount mismatch, refund account error), POST /exceptions/{id}/refund {reason} with FINANCE permission. payment_method_setting(method, enabled, fee_policy_id) read by checkout; toggle off hides method immediately (cache-bust event). Console Payments screens per design-p2 5. Ref: spec-en-3 2.9-2.10 Phase 2 flows, A2-01..A2-05; design-p2 5"
+  - key: GAP-ADM-15
+    type: feature
+    title: "[ADM-15] Seller coupon review and duplicate-coupon rule toggle"
+    parent: null
+    milestone: null
+    priority: P2
+    size: "S (1d)"
+    labels: [type:feature, prio:P2, phase:2]
+    body: "Issue #370. No seller-coupon review queue, no stop action for seller coupons, no toggle to allow seller plus Kovil coupon together (promo.stack_limit unwired). Sketch: Reuse ADM-11 stop endpoint scoped to SELLER_FUNDED; toggle sets coupon.stacking_mode; requireStacking reads it. Seller coupon count above 70% highlighted. Ref: spec-en-3 A2-06, A2-07; design-p2 5"
+  - key: GAP-ADM-16
+    type: feature
+    title: "[ADM-16] Solution integration status and error escalation"
+    parent: null
+    milestone: null
+    priority: P2
+    size: "M (3d)"
+    labels: [type:feature, prio:P2, phase:2]
+    body: "Issue #371. No admin screen or endpoint for integrated-seller count, sync success rate, error count, or >24h error list with assignee. Sketch: integration_sync_status table written by solution sync worker; GET /v1/admin/integrations/summary and /errors?olderThanHours=24; POST /errors/{id}/assign. Console Sellers > Solution integration cards plus table. Channel per ADR-060. Ref: spec-en-3 A2-08, A2-09; design-p2 5"
+  - key: GAP-ADM-17
+    type: feature
+    title: "[ADM-17] Recommendation weights, diversity settings and A/B experiment console"
+    parent: null
+    milestone: null
+    priority: P2
+    size: "L (1 wk)"
+    labels: [type:feature, prio:P2, phase:2]
+    body: "Issue #372. recs RelatedRanker hard-codes weights. Four-score home-feed weights (0.4, 0.2, 0.2, 0.2) not present. Only ads AbAssigner has experiments. No 50:50 2-week experiment, no 5% apply gate, no diversity values. Sketch: Store weights in settings recs.weight.{preference,season,recency,popularity} (sum-to-1 validation in SettingValidator); home feed ranker reads them. Experiment table recs_experiment with arm, conversions, sessions; AbAssigner reuse for 50:50 split; apply endpoint refuses when lift < 5% (server guard). Console Recommendations > Experiments per design-p2 5. Ref: spec-en-3 2.12, A2-10..A2-12; spec-en-4 4.4 Recommendation metrics"
+  - key: GAP-ADM-18
+    type: feature
+    title: "[ADM-18] Language expansion dashboard (signup share by nationality)"
+    parent: null
+    milestone: null
+    priority: P2
+    size: "M (2-3d)"
+    labels: [type:feature, prio:P2, phase:2]
+    body: "Issue #373. No nationality or signup-country aggregation in backend. No highlight over 10%, no translation-review upload/download workflow. Sketch: Daily job counting users by declared nationality into daily_signup_nationality; GET /v1/admin/analytics/nationality; text export returns locale pending keys as CSV; upload endpoint stores review result and merges into packages/i18n pending fragment flow. Ref: spec-en-4 3.5.7; spec-en-3 A2-13, A2-14; design-p2 5"
+  - key: GAP-ADM-19
+    type: feature
+    title: "[ADM-19] Ads admin: min bid per category, feed cap 1-in-10, search slots, suspension with reason, revenue, invalid-click filter"
+    parent: null
+    milestone: null
+    priority: P3
+    size: "M-L (1 wk)"
+    labels: [type:feature, prio:P3, phase:3]
+    body: "Issue #374. AdminAdService handles CPC bid and ACTIVE/PAUSED/ENDED with no reason and no seller notice. No per-category minimum bid (100 KRW), no feed cap (1 in 10) or search slots (top 2). No invalid-click exclusion count. Sketch: ads_min_bid table by category with next-day effective date; settings ads.feed.cap_ratio=10, ads.search.top_slots=2. Campaign PAUSED takes reason and writes seller notice. Invalid click detection: repeat click per device hash excluded in AdsAdminQueries with excluded count column. Console Ads > Settings, Ad list, Revenue per design-p3 5. Ref: spec-en-4 4.3-4.5.1 A3-01..A3-05; design-p3 5"
+  - key: GAP-ADM-20
+    type: feature
+    title: "[ADM-20] Shared reward admin: settings, suspicious list, automatic hold and clawback with warning"
+    parent: null
+    milestone: null
+    priority: P3
+    size: "M-L (1 wk)"
+    labels: [type:feature, prio:P3, phase:3]
+    body: "Issue #375. ReferralRules and LoyaltyReversals have no reward-condition settings in admin, no device/payment/shipping-address match check, no suspicious list, no Recover action. Monthly cap absent. Sketch: Settings referral.reward_krw, referral.friend_coupon_id, referral.link_valid_days, referral.monthly_cap (ADR-078). ReferralRewardListener checks device hash, payment fingerprint, shipping address hash; match sets reward HELD and inserts suspicious_reward row. POST /v1/admin/rewards/{id}/recover deducts points via LoyaltyReversals and warns user. Console Rewards tabs per design-p3 5. Ref: spec-en-4 4.5.2, A3-06..A3-08; design-p3 5"
+  - key: GAP-ADM-21
+    type: feature
+    title: "[ADM-21] Live shopping admin: approvals, prohibited-word alert, force end, live commission"
+    parent: null
+    milestone: null
+    priority: P3
+    size: "L (2 wk)"
+    labels: [type:feature, prio:P3, phase:3]
+    body: "Issue #376. No live module in backend. No live seller application list, approval, monitoring grid, prohibited-word alert, force-end, or live commission rate. Admin pilot cap of 20 sellers not present. Sketch: New module live with live_application, live_broadcast, live_term_alert tables; approval endpoints; POST /broadcasts/{id}/force-end {reason} writes audit and notifies seller. Commission reuse ADM-01 fee_policy with kind LIVE. Feature flag live.enabled default off until Step 9. Console Live tabs per design-p3 5. Ref: spec-en-4 4.5.3, A3-09..A3-12; design-p3 5"
+  - key: GAP-ADM-22
+    type: feature
+    title: "[ADM-22] Prediction model metrics on admin (CTR, purchase conversion, ROAS)"
+    parent: null
+    milestone: null
+    priority: P3
+    size: "S (1d)"
+    labels: [type:feature, prio:P3, phase:3]
+    body: "Issue #377. No referral prediction-model metrics endpoint or screen; ads funnel covers CTR and spend only. Sketch: Read-only GET /v1/admin/analytics/model-metrics computed from ads funnel and orders; reuse Phase 2 experiment card component. Ref: spec-en-4 4.4 Admin Recommendation row; design-p3 5 Referrals"
+  - key: GAP-ADM-23
+    type: feature
+    title: "[ADM-23] Dangerous-action reason modal and red confirmation pattern (console-wide)"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "S (1d)"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #378. No shared reason-required confirm component in apps/console/src/ui. Per-screen forms only. Design requires red button plus confirm modal with reason for delete, suspend, ex officio refund, force end, stop. Sketch: Create ui/ReasonConfirmModal.tsx (props: title, reasonCodes, minLength, tone danger) and use in every destructive screen; server still requires reason (422 if missing). Test keyboard focus trap and disabled submit until reason set. Red use per ADR-083. Ref: design-mvp 7; spec-en-2 2.8 audit"
+  - key: GAP-ADM-24
+    type: feature
+    title: "[ADM-24] Admin console brand, palette and language defaults (design conflict fix)"
+    parent: null
+    milestone: null
+    priority: P1
+    size: "S-M (2d)"
+    labels: [type:feature, prio:P1, phase:mvp]
+    body: "Issue #379. apps/console/src/index.css:40 uses --color-action #2563eb (blue). Sidebar uses bg-action. Design requires Kovil palette, black primary, sidebar #1F1F1F with ADMIN chip (design-mvp 7). i18n/useT.ts:3 derives locale from navigator.language, so Korean browsers default to ko. Sketch: Replace tokens in packages/ui/tokens.json and console CSS vars to Kovil palette (ADR-064). Console sidebar token #1F1F1F with ADMIN chip (non-red per ADR-083). Locale default en, switch only on explicit user choice stored in localStorage (ADR-065). Add contrast test entries. Ref: design-screens palette; design-mvp 7; owner rule English default"

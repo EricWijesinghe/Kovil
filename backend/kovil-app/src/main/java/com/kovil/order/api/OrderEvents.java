@@ -1,6 +1,7 @@
 package com.kovil.order.api;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 /** Domain events, published through Modulith's outbox in the same transaction as the change. */
@@ -12,6 +13,9 @@ public final class OrderEvents {
       UUID orderId, long buyerId, long totalKrw, Instant reservationExpiresAt) {}
 
   public record OrderPaid(UUID orderId, long buyerId, long totalKrw) {}
+
+  /** One per paid order, listing each seller with a group in it (new-order push). */
+  public record SellerOrdersPaid(UUID orderId, List<Long> sellerIds) {}
 
   /**
    * Checkout spend of loyalty points. Synchronous: a refused spend rolls the checkout back.

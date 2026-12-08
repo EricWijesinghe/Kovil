@@ -5,6 +5,7 @@ import type { LoginChallenge } from "../api/types";
 import { errorMessage } from "../api/errors";
 import { LOCALES } from "../i18n";
 import { LOCALE, setConsoleLocale, t } from "../i18n/useT";
+import { AdminChip } from "../ui/AdminChip";
 import { Button, Field, Muted, Panel } from "../ui/primitives";
 import { getPasskeyAssertion } from "./webauthn";
 
@@ -60,6 +61,7 @@ export function LoginPage() {
         <div className="mb-6 flex items-center gap-3">
           <span aria-hidden="true" className="grid size-10 place-items-center rounded-2xl bg-action text-base font-bold text-white">K</span>
           <h1 className="text-xl font-semibold tracking-tight">KOVIL</h1>
+          <AdminChip />
         </div>
         <label className="mb-6 flex flex-col gap-1.5 text-sm">
           <span className="font-medium text-ink">{t("cn.language")}</span>

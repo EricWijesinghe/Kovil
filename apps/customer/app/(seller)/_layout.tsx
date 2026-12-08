@@ -12,5 +12,5 @@ export default function SellerLayout() {
   const segments = useSegments();
   const applicantStatus = segments[segments.length - 1] === "status" || segments.includes("onboarding") || segments.includes("payout-account");
   if (!hasRole("SELLER") && !applicantStatus) return <Redirect href="/(shop)/(tabs)/profile" />;
-  return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.ink } }} />;
+  return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.light.bg } }} />;
 }

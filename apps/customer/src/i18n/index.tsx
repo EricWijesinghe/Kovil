@@ -3,7 +3,6 @@ import { I18nManager, Platform } from "react-native";
 import { BUILTIN, flatten } from "./builtin";
 import { readStoredLocale, writeStoredLocale } from "./localeStore";
 import { initialLocale, isRtl, translate, type Dict, type Locale } from "./resolve";
-
 // Other locales load on demand; each dynamic import becomes its own chunk.
 // shortcut: 14 of 21 locales have no loader yet and fall back to en, add a line here when each is translated.
 const LOADERS: Partial<Record<Locale, () => Promise<{ default: Record<string, unknown> }>>> = {
