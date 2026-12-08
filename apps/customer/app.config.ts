@@ -2,7 +2,7 @@ import type { ExpoConfig } from "expo/config";
 
 // Bundle ids and scheme per ADR-044 (store release). Universal/App Links domain comes from env, never hardcoded.
 const LINK_DOMAIN = process.env.KOVIL_LINK_DOMAIN ?? "";
-const BUNDLE_ID = "com.kovil.app";
+const BUNDLE_ID = "com.kovilstyle.app";
 
 // Demo fixtures (EXPO_PUBLIC_DEMO=1) must never reach a store build: fail the config load instead.
 if (process.env.EXPO_PUBLIC_DEMO === "1" && (process.env.EAS_BUILD_PROFILE === "production" || process.env.KOVIL_RELEASE === "1")) {
@@ -20,12 +20,14 @@ const config: ExpoConfig = {
   icon: "./assets/icon.png",
   ios: {
     bundleIdentifier: BUNDLE_ID,
+    googleServicesFile: process.env.GOOGLE_SERVICE_INFO_PLIST ?? "./GoogleService-Info.plist", // EAS file env in CI
     supportsTablet: true,
     ...(LINK_DOMAIN ? { associatedDomains: [`applinks:${LINK_DOMAIN}`] } : {}),
     infoPlist: { ITSAppUsesNonExemptEncryption: false },
   },
   android: {
     package: BUNDLE_ID,
+    googleServicesFile: process.env.GOOGLE_SERVICES_JSON ?? "./google-services.json", // EAS file env in CI
     blockedPermissions: ["android.permission.RECORD_AUDIO"],
     adaptiveIcon: { foregroundImage: "./assets/adaptive-icon.png", backgroundColor: "#14103A" },
     ...(LINK_DOMAIN
