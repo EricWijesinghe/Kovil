@@ -89,29 +89,25 @@ class IntegrationSecretsIT extends PostgresIntegrationTest {
     UUID id = requestId(JUSO, PLAIN);
 
     assertThat(column("proposed_value", id)).doesNotContain(PLAIN).contains("last4");
-    assertThat(count("audit_log", "after", PLAIN)).isZero();
+    assertThat(count("audit_log", "after_state", PLAIN)).isZero();
     assertThatThrownBy(() -> tx.executeWithoutResult(s -> changes.apply(DEVELOPER, id, "tok")))
         .hasMessageContaining("cooldown");
 
-    jdbc.sql("UPDATE change_request SET applicable_at = now() - interval '1 minute' WHERE id = :id")
-        .param("id", id)
-        .update();
+    passCooldown(id);
     tx.executeWithoutResult(s -> changes.apply(DEVELOPER, id, "tok"));
 
     IntegrationSecretRepository.Row row = secrets.row(JUSO).orElseThrow();
     assertThat(row.set()).isTrue();
     assertThat(row.last4()).isEqualTo("1234");
     assertThat(secrets.secret(JUSO)).contains(PLAIN);
-    assertThat(count("audit_log", "after", PLAIN)).isZero();
-    assertThat(count("audit_log", "before", PLAIN)).isZero();
+    assertThat(count("audit_log", "after_state", PLAIN)).isZero();
+    assertThat(count("audit_log", "before_state", PLAIN)).isZero();
   }
 
   @Test
   void clearRemovesTheEnvelopeButKeepsTheAuditTrail() {
     UUID id = requestId(MAPS, "");
-    jdbc.sql("UPDATE change_request SET applicable_at = now() - interval '1 minute' WHERE id = :id")
-        .param("id", id)
-        .update();
+    passCooldown(id);
     tx.executeWithoutResult(s -> changes.apply(DEVELOPER, id, "tok"));
 
     assertThat(secrets.row(JUSO).orElseThrow().set()).isFalse();
@@ -128,6 +124,15 @@ class IntegrationSecretsIT extends PostgresIntegrationTest {
         .param("key", key)
         .query(UUID.class)
         .single();
+  }
+
+  /** Moves the request back 25 h so the 24 h cooldown has elapsed; keeps the table's CHECK true. */
+  private static void passCooldown(UUID id) {
+    jdbc.sql(
+            "UPDATE change_request SET requested_at = now() - interval '25 hours',"
+                + " applicable_at = now() - interval '1 hour' WHERE id = :id")
+        .param("id", id)
+        .update();
   }
 
   private static String column(String name, UUID id) {
