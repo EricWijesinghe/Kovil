@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { claimCoupon, listMyCoupons, type WalletCoupon } from "../api/coupons";
 import { useT } from "../i18n";
-import { expiryChipDays, filterWallet, type WalletTab } from "./couponMath";
+import { EXPIRING_WINDOW_DAYS, expiringSoon, expiryChipDays, filterWallet, type WalletTab } from "./couponMath";
 
 const TABS: WalletTab[] = ["ALL", "KOVIL", "STORE"];
 
@@ -49,6 +49,7 @@ export function CouponWallet({ token }: { token: string }) {
   };
 
   const now = new Date();
+  const expiring = expiringSoon(coupons, now);
   const shown = filterWallet(coupons, tab);
 
   return (
@@ -62,6 +63,7 @@ export function CouponWallet({ token }: { token: string }) {
       <Field label={t("promo.wallet.claimLabel")} value={code} onChangeText={setCode} autoCapitalize="characters" />
       <Button label={t("promo.wallet.claimButton")} kind="glass" busy={busy} disabled={code.trim().length < 4} onPress={() => void claim()} />
       {message ? <Txt accessibilityRole="alert">{message}</Txt> : null}
+      {expiring.length > 0 ? <Txt accessibilityRole="alert">{t("promo.wallet.expiringSoon", { days: EXPIRING_WINDOW_DAYS, count: expiring.length })}</Txt> : null}
       {shown.length === 0 ? <Txt dim>{t("promo.wallet.empty")}</Txt> : null}
       {shown.map((c) => {
         const days = expiryChipDays(c.endsAt, now);
