@@ -80,7 +80,7 @@ export function Shell({ me }: { me: Me }) {
         </div>
       </aside>
       <main id="main" className="min-w-0 flex-1 px-4 pb-10 pt-2 md:px-10 md:py-8">
-        <div className="mx-auto max-w-6xl">
+        <div className="mx-auto max-w-7xl">
           <div key={pathname} className="route-enter stagger">
             <Outlet />
           </div>
