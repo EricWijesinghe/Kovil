@@ -43,6 +43,6 @@
     "@kovil/config": "workspace:*",
     "@types/react": "^19.3.3",
     "typescript": "^5.9.0",
-    "vitest": "^3.2.4"
+    "vitest": "^4.1.12"
   }
 }
