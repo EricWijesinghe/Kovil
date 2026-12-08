@@ -6,6 +6,9 @@ export const PROFILES = {
   smoke: { executor: 'constant-vus', vus: 5, duration: '2m' },
   baseline: { executor: 'constant-arrival-rate', rate: 200, timeUnit: '1s', duration: '30m', preAllocatedVUs: 100, maxVUs: 300 },
   launch: { executor: 'constant-arrival-rate', rate: 1000, timeUnit: '1s', duration: '15m', preAllocatedVUs: 400, maxVUs: 1500 },
+  // Multiples of the launch (expected) rate. Read-only browse/search scenarios only; no payments.
+  launch2x: { executor: 'constant-arrival-rate', rate: 2000, timeUnit: '1s', duration: '15m', preAllocatedVUs: 800, maxVUs: 3000 },
+  launch10x: { executor: 'constant-arrival-rate', rate: 10000, timeUnit: '1s', duration: '15m', preAllocatedVUs: 4000, maxVUs: 12000 },
 };
 
 export const PROFILE = __ENV.PROFILE || 'smoke';

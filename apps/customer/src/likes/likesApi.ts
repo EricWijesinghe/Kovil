@@ -2,7 +2,7 @@ import { apiRequest } from "../api/client";
 
 export interface LikeState { productId: string; liked: boolean; likeCount: number }
 export interface FollowState { shopId: string; following: boolean; followerCount: number }
-export interface LikedProduct { productId: string; title: string; priceKrw: number; status: string; likeCount: number; likedAt: string }
+export interface LikedProduct { productId: string; title: string; priceKrw: number; status: string; likeCount: number; likedAt: string; compareAtKrw: number | null }
 export interface FollowedShop { shopId: string; shopName: string; followerCount: number; followedAt: string }
 export interface FeedItem { productId: string; title: string; priceKrw: number; shopId: string; shopName: string }
 export interface CursorPage<T> { items: T[]; nextCursor: string | null }
@@ -29,3 +29,11 @@ export const listFollowed = (token: string, cursor?: string | null) =>
 
 export const listFollowFeed = (token: string, cursor?: string | null) =>
   apiRequest<CursorPage<FeedItem>>(`/v1/me/follows/feed${page(cursor)}`, { token });
+
+export interface StockAlertState { productId: string; subscribed: boolean }
+
+export const getStockAlert = (token: string, productId: string) =>
+  apiRequest<StockAlertState>(`/v1/me/stock-alerts/${productId}`, { token });
+
+export const setStockAlert = (token: string, productId: string, on: boolean) =>
+  apiRequest<void>(`/v1/me/stock-alerts/${productId}`, { method: on ? "PUT" : "DELETE", token });

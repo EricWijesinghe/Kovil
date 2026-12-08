@@ -20,6 +20,12 @@ test("ADR-030 rev.6: white page, Kovil Pink accent, black ink, no blue", () => {
   assert.equal(tokens.color.light.trust.bg.$value, "#111111");
 });
 
+test("ADR-030 rev.6: pink is the selection/NEW/pay accent with a 10% wash and large-text-only text", () => {
+  assert.equal(tokens.color.brand.wash.$value, "#FFF0F5");
+  assert.equal(tokens.color.brand.textLarge.$value, "#E5226F");
+  assert.equal(tokens.color.brand.text.$value, "#C8145E");
+});
+
 test("ADR-030 rev.6: pink tint is the selection/NEW fill, never a text fill", () => {
   assert.equal(tokens.color.saffron.$value, "#FFC9DD");
   assert.equal(tokens.color.sparkle.bg.$value, "#FFC9DD");

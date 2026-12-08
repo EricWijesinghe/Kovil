@@ -35,6 +35,7 @@ public class ChangeRequestService {
   private final SettingRegistry registry;
   private final AuditWriter audit;
   private final StepUpVerifier stepUp;
+  private final IntegrationSecrets secrets;
 
   ChangeRequestService(
       Clock clock,
@@ -43,7 +44,8 @@ public class ChangeRequestService {
       SettingWriter writer,
       SettingRegistry registry,
       AuditWriter audit,
-      StepUpVerifier stepUp) {
+      StepUpVerifier stepUp,
+      IntegrationSecrets secrets) {
     this.clock = clock;
     this.changes = changes;
     this.settings = settings;
@@ -51,6 +53,7 @@ public class ChangeRequestService {
     this.registry = registry;
     this.audit = audit;
     this.stepUp = stepUp;
+    this.secrets = secrets;
   }
 
   @Transactional(readOnly = true)
@@ -62,7 +65,8 @@ public class ChangeRequestService {
   public ChangeRequest request(
       Actor actor, String key, JsonNode value, String idemKey, String stepUpToken) {
     CriticalGuard.require(actor, stepUp, stepUpToken);
-    return enqueue(actor, key, value, idemKey);
+    JsonNode proposed = secrets.isSecret(key) ? secrets.prepare(key, value) : value;
+    return enqueue(actor, key, proposed, idemKey);
   }
 
   /**
@@ -82,7 +86,8 @@ public class ChangeRequestService {
     }
     UUID id = Ids.newUuidV7();
     changes.insert(id, key, value.toString(), actor.userId(), Instant.now(clock), idemKey);
-    String after = "{\"settingKey\":\"" + key + "\",\"alert\":true,\"value\":" + value + "}";
+    String shown = secrets.isSecret(key) ? IntegrationSecrets.REDACTED : value.toString();
+    String after = "{\"settingKey\":\"" + key + "\",\"alert\":true,\"value\":" + shown + "}";
     audit.append(event(actor, REQUESTED, id, null, after));
     return changes.find(id).orElseThrow();
   }
@@ -106,6 +111,12 @@ public class ChangeRequestService {
     }
     if (!changes.markApplied(id, now)) {
       throw ProblemException.conflict(ProblemException.ILLEGAL_TRANSITION, "change is not pending");
+    }
+    if (secrets.isSecret(cr.settingKey())) {
+      secrets.apply(actor, cr.settingKey(), cr.proposedValue(), id);
+      audit.append(
+          event(actor, APPLIED, id, IntegrationSecrets.REDACTED, IntegrationSecrets.REDACTED));
+      return changes.find(id).orElseThrow();
     }
     String group = registry.spec(cr.settingKey()).orElseThrow().group();
     writer.write(

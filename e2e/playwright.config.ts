@@ -3,6 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 // Base URLs come from env so CI can point at built, locally served apps (see e2e.yml).
 const CONSOLE_URL = process.env.CONSOLE_BASE_URL ?? "http://localhost:4173";
 const WEB_URL = process.env.WEB_BASE_URL ?? "http://localhost:3000";
+const CUSTOMER_URL = process.env.CUSTOMER_BASE_URL ?? "http://127.0.0.1:8081";
 
 export default defineConfig({
   testDir: "./tests",
@@ -38,6 +39,11 @@ export default defineConfig({
       testDir: "./tests/sandbox",
       use: { ...devices["Desktop Chrome"], baseURL: WEB_URL },
     },
+    // Representative flows 1-14 (docs/design/company/flows.md): opt-in until e2e.yml serves the customer demo export.
+    // Flow 13 step 1 overrides baseURL to CONSOLE_BASE_URL inside its spec.
+    ...(process.env.FLOWS_E2E
+      ? [{ name: "flows", testDir: "./tests/flows", use: { ...devices["Desktop Chrome"], baseURL: CUSTOMER_URL } }]
+      : []),
     // Visual QA screenshots: opt-in so PR and nightly runs stay unchanged (see e2e.yml `visual` job).
     ...(process.env.VISUAL_QA
       ? [{ name: "visual", testDir: "./tests/visual", use: { ...devices["Desktop Chrome"] } }]

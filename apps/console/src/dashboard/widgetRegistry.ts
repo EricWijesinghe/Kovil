@@ -14,6 +14,11 @@ export const WIDGET_REGISTRY: readonly WidgetSpec[] = [
   { id: "fraud.queue", titleKey: "dash.fraudQueue", capability: "dashboard.widget.fraud.queue", defaultOrder: 3 },
   { id: "app.versions", titleKey: "dash.appVersions", capability: "dashboard.widget.app.versions", defaultOrder: 4 },
   { id: "system.health", titleKey: "dash.systemHealth", capability: "dashboard.widget.system.health", defaultOrder: 5 },
+  { id: "finance.refunds", titleKey: "dash.financeRefunds", capability: "dashboard.widget.finance.refunds", defaultOrder: 6 },
+  { id: "products.today", titleKey: "dash.productsToday", capability: "dashboard.widget.products.today", defaultOrder: 7 },
+  { id: "tracking.anomalies", titleKey: "dash.trackingAnomalies", capability: "dashboard.widget.tracking.anomalies", defaultOrder: 8 },
+  { id: "chats.overdue", titleKey: "dash.chatsOverdue", capability: "dashboard.widget.chats.overdue", defaultOrder: 9 },
+  { id: "claims.mediation", titleKey: "dash.claimMediation", capability: "dashboard.widget.claims.mediation", defaultOrder: 10 },
 ];
 
 /** Widgets the caller may see, in registry default order. */

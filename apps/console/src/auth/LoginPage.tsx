@@ -3,7 +3,9 @@ import { useState, type FormEvent } from "react";
 import { api } from "../api/instance";
 import type { LoginChallenge } from "../api/types";
 import { errorMessage } from "../api/errors";
-import { t } from "../i18n/useT";
+import { LOCALES } from "../i18n";
+import { LOCALE, setConsoleLocale, t } from "../i18n/useT";
+import { AdminChip } from "../ui/AdminChip";
 import { Button, Field, Muted, Panel } from "../ui/primitives";
 import { getPasskeyAssertion } from "./webauthn";
 
@@ -16,6 +18,11 @@ export function LoginPage() {
   const [code, setCode] = useState("");
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
+  const [locale, setLocale] = useState(LOCALE);
+  const pickLocale = (next: string) => {
+    setConsoleLocale(next);
+    setLocale(next);
+  };
 
   const run = async (fn: () => Promise<unknown>, failText?: string) => {
     setBusy(true);
@@ -54,7 +61,16 @@ export function LoginPage() {
         <div className="mb-6 flex items-center gap-3">
           <span aria-hidden="true" className="grid size-10 place-items-center rounded-2xl bg-action text-base font-bold text-white">K</span>
           <h1 className="text-xl font-semibold tracking-tight">KOVIL</h1>
+          <AdminChip />
         </div>
+        <label className="mb-6 flex flex-col gap-1.5 text-sm">
+          <span className="font-medium text-ink">{t("cn.language")}</span>
+          <select className="glass min-h-11 px-3 text-ink" value={locale} onChange={(e) => pickLocale(e.target.value)}>
+            {LOCALES.map((code) => (
+              <option key={code} value={code}>{new Intl.DisplayNames([code], { type: "language" }).of(code) ?? code}</option>
+            ))}
+          </select>
+        </label>
         <Panel strong>
           <h2 className="mb-5 text-lg font-semibold">{t("cn.signIn")}</h2>
           {step.kind === "email" ? (

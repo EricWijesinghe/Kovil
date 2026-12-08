@@ -851,6 +851,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/integrations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Third-party integrations (Toss, SOLAPI, juso, Kakao maps) with status and field metadata. Secret values are never returned */
+        get: operations["listIntegrations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/integrations/{vendor}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vendor: components["schemas"]["IntegrationVendor"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run a live connection test for one vendor and record the result. No body */
+        post: operations["testIntegration"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cart": {
         parameters: {
             query?: never;
@@ -1576,6 +1612,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/returns/{id}/help": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask Kovil to step in on a rejected claim (starts the 10-business-day escalation timer) */
+        post: operations["requestReturnHelp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/orders/{orderId}/shipments": {
         parameters: {
             query?: never;
@@ -1912,6 +1965,40 @@ export interface paths {
         get: operations["getPayoutAccount"];
         /** Set or replace the payout account; restarts the 24 h hold */
         put: operations["setPayoutAccount"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/settlements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Caller's settlement lines for a Seoul-day period (default last 30 days, max 366 days, max 200 lines) */
+        get: operations["getSettlementStatement"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/settlements/statement.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** CSV statement for the same period; all lines, no cap */
+        get: operations["getSettlementStatementCsv"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -5084,10 +5171,58 @@ export interface components {
         };
         ChangeRequestCreate: {
             settingKey: string;
+            /** @description Proposed value. For a SECRET integration key (integrations.<vendor>.<field>) this is the plaintext string; empty string clears it. The server stores it encrypted and returns proposedValue redacted as {"redacted": true, "last4": "..."} or {"redacted": true, "cleared": true}. */
             value: unknown;
         };
         ChangeRequestPage: components["schemas"]["CursorPageInfo"] & {
             items: components["schemas"]["ChangeRequest"][];
+        };
+        /** @enum {string} */
+        IntegrationVendor: "toss" | "solapi" | "juso" | "maps";
+        /**
+         * @description DORMANT = not configured or disabled; ERROR = last connection test failed
+         * @enum {string}
+         */
+        IntegrationStatus: "DORMANT" | "ACTIVE" | "ERROR";
+        IntegrationTestResult: {
+            ok: boolean;
+            status: components["schemas"]["IntegrationStatus"];
+            message: string;
+            /** Format: date-time */
+            checkedAt: string;
+        };
+        IntegrationLastTest: {
+            ok: boolean;
+            message: string;
+            /** Format: date-time */
+            checkedAt: string;
+        };
+        IntegrationField: {
+            /** @description Registry key, integrations.<vendor>.<field> */
+            key: string;
+            name: string;
+            /** @enum {string} */
+            kind: "SECRET" | "VALUE" | "BOOL" | "ENUM";
+            required: boolean;
+            set: boolean;
+            /** @description Last 4 characters of a SECRET; null otherwise */
+            last4?: string | null;
+            /** @description Effective value for VALUE, BOOL and ENUM; always null for SECRET (write-only) */
+            value?: unknown;
+            choices?: string[] | null;
+            /** Format: date-time */
+            updatedAt?: string | null;
+            updatedBy?: string | null;
+        };
+        Integration: {
+            vendor: components["schemas"]["IntegrationVendor"];
+            label: string;
+            status: components["schemas"]["IntegrationStatus"];
+            lastTest?: components["schemas"]["IntegrationLastTest"] | null;
+            fields: components["schemas"]["IntegrationField"][];
+        };
+        IntegrationList: {
+            vendors: components["schemas"]["Integration"][];
         };
         /**
          * @description Buyer order status, mirrors order.internal.OrderState
@@ -5598,6 +5733,20 @@ export interface components {
             pickupTrackingNo?: string | null;
             /** Format: date-time */
             requestedAt: string;
+            /**
+             * Format: int64
+             * @description Seller id, used to open the claim chat thread
+             */
+            sellerId?: number;
+            /** @description Seller's rejection reason, set once REJECTED */
+            rejectReason?: string | null;
+            /** Format: date-time */
+            helpRequestedAt?: string | null;
+            /**
+             * Format: date-time
+             * @description Business-day escalation deadline after a help request
+             */
+            helpEscalationDueAt?: string | null;
         };
         PickupRequest: {
             carrier: components["schemas"]["CarrierCode"];
@@ -6515,6 +6664,8 @@ export interface components {
             requesterId?: string;
             /** Format: uuid */
             assigneeId?: string | null;
+            /** @description Open with no staff reply after 24 business hours (Asia/Seoul, Mon-Fri 09:00-18:00) */
+            overdue?: boolean;
         };
         AdminSupportTicketDetail: {
             ticket?: components["schemas"]["AdminSupportTicket"];
@@ -8498,6 +8649,68 @@ export interface operations {
             default: components["responses"]["Problem"];
         };
     };
+    listIntegrations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Integrations */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegrationList"];
+                };
+            };
+            /** @description Not ADMIN or DEVELOPER (code AUTH_FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    testIntegration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vendor: components["schemas"]["IntegrationVendor"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Test result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegrationTestResult"];
+                };
+            };
+            /** @description Not ADMIN or DEVELOPER (code AUTH_FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
     getCart: {
         parameters: {
             query?: never;
@@ -9935,6 +10148,32 @@ export interface operations {
             404: components["responses"]["Problem"];
         };
     };
+    requestReturnHelp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Return request with help state */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReturnView"];
+                };
+            };
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+        };
+    };
     listMyOrderShipments: {
         parameters: {
             query?: never;
@@ -10531,6 +10770,68 @@ export interface operations {
             };
             400: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
+        };
+    };
+    getSettlementStatement: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Expected and completed totals with per-order fee split and rate snapshot */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date */
+                        from: string;
+                        /** Format: date */
+                        to: string;
+                        /** Format: int64 */
+                        expectedKrw: number;
+                        /** Format: int64 */
+                        completedKrw: number;
+                        /** Format: int64 */
+                        grossKrw: number;
+                        /** Format: int64 */
+                        commissionKrw: number;
+                        /** Format: int64 */
+                        pgFeeKrw: number;
+                        lines: Record<string, never>[];
+                    };
+                };
+            };
+        };
+    };
+    getSettlementStatementCsv: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description text/csv attachment */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
         };
     };
     listMyPayouts: {

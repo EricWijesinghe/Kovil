@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   changes:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.KOVIL_RUNNER && !github.event.pull_request.head.repo.fork && vars.KOVIL_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions:
       contents: read
@@ -57,7 +57,7 @@ jobs:
   backend:
     needs: changes
     if: needs.changes.outputs.backend == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.KOVIL_RUNNER && !github.event.pull_request.head.repo.fork && vars.KOVIL_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 30
     defaults: { run: { working-directory: backend } }
     steps:
@@ -86,7 +86,7 @@ jobs:
   js:
     needs: changes
     if: needs.changes.outputs.js == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.KOVIL_RUNNER && !github.event.pull_request.head.repo.fork && vars.KOVIL_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -98,7 +98,7 @@ jobs:
       - if: steps.lock.outputs.present == 'true'
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - if: steps.lock.outputs.present == 'true'
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version-file: .node-version, cache: pnpm }
       - if: steps.lock.outputs.present == 'true'
         run: pnpm install --frozen-lockfile
@@ -121,7 +121,7 @@ jobs:
   terraform:
     needs: changes
     if: needs.changes.outputs.infra == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.KOVIL_RUNNER && !github.event.pull_request.head.repo.fork && vars.KOVIL_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -142,7 +142,7 @@ jobs:
   dockerfile:
     needs: changes
     if: needs.changes.outputs.backend == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.KOVIL_RUNNER && !github.event.pull_request.head.repo.fork && vars.KOVIL_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -154,7 +154,7 @@ jobs:
     # Real backend image, run under compose with the local stack; /actuator/health and a public read must return 200.
     needs: changes
     if: needs.changes.outputs.backend == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.KOVIL_RUNNER && !github.event.pull_request.head.repo.fork && vars.KOVIL_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -204,7 +204,7 @@ jobs:
   openapi-diff:
     needs: changes
     if: needs.changes.outputs.api == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.KOVIL_RUNNER && !github.event.pull_request.head.repo.fork && vars.KOVIL_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 10
     permissions:
       contents: read
@@ -232,6 +232,8 @@ jobs:
           err-ignore: packages/api/oasdiff-ignore.txt
 
   gitleaks:
+    # Pinned to GitHub-hosted: gitleaks-action's SARIF artifact upload resolves rootDirectory from the runner HOME,
+    # which fails on self-hosted runners whose _work dir is outside HOME.
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions: { contents: read, pull-requests: read } # gitleaks lists the PR's commits
@@ -243,7 +245,7 @@ jobs:
 
   dependency-review:
     if: github.event_name == 'pull_request'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.KOVIL_RUNNER && !github.event.pull_request.head.repo.fork && vars.KOVIL_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 10
     permissions: { contents: read, pull-requests: write }
     steps:
@@ -255,7 +257,7 @@ jobs:
   ci:
     if: always()
     needs: [changes, backend, image-smoke, js, terraform, dockerfile, openapi-diff, gitleaks, dependency-review]
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.KOVIL_RUNNER && !github.event.pull_request.head.repo.fork && vars.KOVIL_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions: {}
     steps:

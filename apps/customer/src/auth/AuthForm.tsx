@@ -20,6 +20,10 @@ export function AuthForm({ intent }: { intent: Intent }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [birthDate, setBirthDate] = useState("");
+  const [terms, setTerms] = useState(false);
+  const [privacy, setPrivacy] = useState(false);
+  const [marketing, setMarketing] = useState(false);
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [sent, setSent] = useState(false);
@@ -60,7 +64,20 @@ export function AuthForm({ intent }: { intent: Intent }) {
         setError(t("auth.error.CREDENTIALS_INVALID"));
         return;
       }
-      return signIn(() => (intent === "up" ? signUpWithPassword({ email, password, name: name.trim() }) : signInWithPassword(email, password)));
+      if (intent === "up") {
+        if (!isBirthDate(birthDate)) return setError(t("auth.error.AGE_RESTRICTED"));
+        if (!terms || !privacy) return setError(t("auth.error.CONSENT_REQUIRED"));
+        return signIn(() =>
+          signUpWithPassword({
+            email,
+            password,
+            name: name.trim(),
+            birthDate,
+            consents: { terms, privacy, marketing, termsVersion: TERMS_VERSION },
+          }),
+        );
+      }
+      return signIn(() => signInWithPassword(email, password));
     }
     if (!isOtpCode(code)) {
       setError(t("auth.error.CODE_INVALID"));
@@ -81,6 +98,13 @@ export function AuthForm({ intent }: { intent: Intent }) {
       {intent === "up" && method === "password" ? <Field label={t("auth.name")} value={name} onChangeText={setName} autoComplete="name" /> : null}
       {method !== "phoneOtp" ? <Field label={t("auth.email")} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" /> : null}
       {method === "password" ? <Field label={t("auth.password")} value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" /> : null}
+      {intent === "up" && method === "password" ? <Field label={t("auth.birthDate")} value={birthDate} onChangeText={setBirthDate} placeholder="YYYY-MM-DD" keyboardType="numbers-and-punctuation" /> : null}
+      {intent === "up" && method === "password" ? (
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
+          <Chip label={t("auth.consent.required")} selected={terms && privacy} onPress={() => { const next = !(terms && privacy); setTerms(next); setPrivacy(next); }} />
+          <Chip label={t("auth.consent.marketing")} selected={marketing} onPress={() => setMarketing(!marketing)} />
+        </View>
+      ) : null}
       {method === "phoneOtp" ? <Field label={t("auth.phone")} value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoComplete="tel" /> : null}
       {method !== "password" && sent ? <Field label={t("auth.code")} value={code} onChangeText={setCode} keyboardType="number-pad" maxLength={6} /> : null}
       {error ? <Txt variant="caption" tone={color.danger}>{error}</Txt> : null}
@@ -93,6 +117,13 @@ export function AuthForm({ intent }: { intent: Intent }) {
       )}
     </GlassCard>
   );
+}
+
+/** Must match SignUpPolicy.TERMS_VERSION on the server. */
+const TERMS_VERSION = "v1";
+
+function isBirthDate(value: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
 }
 
 function errorKey(e: unknown): string {

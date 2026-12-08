@@ -1,0 +1,37 @@
+{
+  "seller": {
+    "reg": {
+      "step": {
+        "sizeMeasure": "Sizes & measurements"
+      },
+      "size": {
+        "sizes": "Korean sizes (comma separated, e.g. 55, 66, 77)",
+        "chest": "Chest (cm)",
+        "length": "Length (cm)",
+        "previewTitle": "Size conversion preview",
+        "noReference": "no reference size",
+        "referenceOnly": "Converted sizes are for reference only."
+      },
+      "color": {
+        "label": "Colour (standard list)",
+        "freeName": "Colour name",
+        "black": "Black",
+        "white": "White",
+        "grey": "Grey",
+        "navy": "Navy",
+        "beige": "Beige",
+        "brown": "Brown",
+        "red": "Red",
+        "pink": "Pink",
+        "blue": "Blue",
+        "green": "Green",
+        "yellow": "Yellow",
+        "ivory": "Ivory"
+      },
+      "error": {
+        "sizeRequired": "Enter at least one size.",
+        "measurementRequired": "Enter chest and length for every size."
+      }
+    }
+  }
+}

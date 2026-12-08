@@ -20,6 +20,7 @@ import com.kovil.user.api.UserAccounts;
 import com.kovil.user.api.UserStatus;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -139,11 +140,34 @@ class PasswordAuthServiceTest {
     when(accounts.findByEmail(anyString())).thenReturn(Optional.of(USER));
 
     assertThatThrownBy(
-            () ->
-                service.signUp(
-                    new AuthDtos.PasswordSignUp(EMAIL, PASSWORD, "Kim", null), TestFixtures.INFO))
+            () -> service.signUp(signUpBody(LocalDate.of(1990, 1, 1), true), TestFixtures.INFO))
         .isInstanceOf(ApiException.class)
         .satisfies(e -> assertThat(((ApiException) e).code()).isEqualTo(ErrorCode.EMAIL_TAKEN));
+  }
+
+  @Test
+  void under14IsBlockedBeforeCollisionCheck() {
+    assertThatThrownBy(
+            () ->
+                service.signUp(
+                    signUpBody(LocalDate.of(2026, 1, 1).minusYears(13), true), TestFixtures.INFO))
+        .isInstanceOf(ApiException.class)
+        .satisfies(e -> assertThat(((ApiException) e).code()).isEqualTo(ErrorCode.AGE_RESTRICTED));
+  }
+
+  @Test
+  void missingRequiredConsentIsRejected() {
+    assertThatThrownBy(
+            () -> service.signUp(signUpBody(LocalDate.of(1990, 1, 1), false), TestFixtures.INFO))
+        .isInstanceOf(ApiException.class)
+        .satisfies(
+            e -> assertThat(((ApiException) e).code()).isEqualTo(ErrorCode.CONSENT_REQUIRED));
+  }
+
+  private static AuthDtos.PasswordSignUp signUpBody(LocalDate birth, boolean terms) {
+    AuthDtos.Consents consents =
+        new AuthDtos.Consents(terms, true, false, SignUpPolicy.TERMS_VERSION);
+    return new AuthDtos.PasswordSignUp(EMAIL, PASSWORD, "Kim", birth, consents, null);
   }
 
   private void stubUser(IdentityRepository.PasswordIdentity identity) {

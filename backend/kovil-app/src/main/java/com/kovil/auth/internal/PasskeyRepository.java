@@ -38,6 +38,13 @@ class PasskeyRepository {
         .update();
   }
 
+  boolean hasAnyForUser(long userId) {
+    return jdbc.sql("SELECT EXISTS (SELECT 1 FROM passkey_credential WHERE user_id = :userId)")
+        .param("userId", userId)
+        .query(Boolean.class)
+        .single();
+  }
+
   Optional<Stored> findByCredentialId(byte[] credentialId) {
     return jdbc.sql(
             """

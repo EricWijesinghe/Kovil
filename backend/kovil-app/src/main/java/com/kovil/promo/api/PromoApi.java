@@ -9,8 +9,23 @@ import java.util.UUID;
  */
 public interface PromoApi {
 
+  /** Seeded by V1002__style_survey.sql: the style-survey welcome coupon. */
+  UUID STYLE_SURVEY_COUPON_ID = UUID.fromString("0196f000-0000-7000-8000-00000000c013");
+
+  /** Adds the style-survey welcome coupon to the wallet. A holder is not re-issued. */
+  void issueStyleSurveyCoupon(long userId);
+
   /** One checkout line as promo sees it: the seller it belongs to and its pre-discount total. */
-  record Line(long sellerUserId, long lineTotalKrw) {}
+  record Line(long sellerUserId, UUID productPublicId, long lineTotalKrw) {
+
+    /** A line with no product id: only matches coupons that do not target products. */
+    public Line(long sellerUserId, long lineTotalKrw) {
+      this(sellerUserId, null, lineTotalKrw);
+    }
+  }
+
+  /** Adds the seller's live FOLLOW-mode coupons to the buyer's wallet, e.g. on shop follow. */
+  void issueFollowCoupons(long userId, long sellerUserId);
 
   /**
    * Discount in whole KRW for the given wallet coupons, without reserving anything. Throws 422 when

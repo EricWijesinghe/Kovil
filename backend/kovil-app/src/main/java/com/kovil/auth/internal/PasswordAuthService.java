@@ -9,6 +9,7 @@ import com.kovil.user.api.UserStatus;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.dao.DuplicateKeyException;
@@ -68,6 +69,8 @@ public class PasswordAuthService {
       throw new ApiException(
           HttpStatus.BAD_REQUEST, ErrorCode.PASSWORD_BREACHED, "Password is too common");
     }
+    SignUpPolicy.requireAge(req.birthDate(), LocalDate.now(clock));
+    SignUpPolicy.requireConsents(req.consents());
     String email = UserAccounts.normalizeEmail(req.email());
     if (accounts.findByEmail(email).isPresent()) {
       throw emailTaken();
@@ -81,6 +84,7 @@ public class PasswordAuthService {
                 UserAccount created =
                     accounts.createCustomer(email, null, req.name(), info.locale());
                 identities.insertPassword(created.id(), hash);
+                identities.insertConsents(created.id(), req.consents(), clock.instant());
                 return created;
               });
     } catch (DuplicateKeyException e) {

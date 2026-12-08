@@ -15,8 +15,13 @@ public enum DashboardWidget {
   PAYOUTS_DUE("payouts.due", Role.ADMIN),
   AI_BUDGET("ai.budget", Role.DEVELOPER),
   FRAUD_QUEUE("fraud.queue", Role.ADMIN),
+  FINANCE_REFUNDS("finance.refunds", Role.FINANCE),
   APP_VERSIONS("app.versions", Role.DEVELOPER),
-  SYSTEM_HEALTH("system.health", Role.DEVELOPER);
+  SYSTEM_HEALTH("system.health", Role.DEVELOPER),
+  PRODUCTS_TODAY("products.today", Role.ADMIN),
+  TRACKING_ANOMALIES("tracking.anomalies", Role.ADMIN),
+  CHATS_OVERDUE("chats.overdue", Role.ADMIN),
+  CLAIMS_MEDIATION("claims.mediation", Role.ADMIN);
 
   private final String id;
   private final Role minRole;

@@ -50,7 +50,8 @@ public final class OrderDtos {
       long totalKrw,
       Instant createdAt,
       Instant paidAt,
-      List<SellerOrder> sellers) {}
+      List<SellerOrder> sellers,
+      String cancelReason) {}
 
   public record OrderSummary(
       UUID id, String orderNo, String status, long totalKrw, Instant createdAt) {}
@@ -67,4 +68,14 @@ public final class OrderDtos {
       UUID buyerId,
       int sellerCount,
       Instant createdAt) {}
+
+  /** One invoice-monitor row: a seller order matching one anomaly category. */
+  public record TrackingAnomalyItem(
+      UUID sellerOrderId,
+      String orderNo,
+      long sellerId,
+      String status,
+      String trackingNo,
+      TrackingAnomalyType type,
+      Instant since) {}
 }

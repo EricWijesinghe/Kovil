@@ -11,6 +11,9 @@ public final class LikesDtos {
   /** Product like state for the heart button. likeCount is the denormalized product counter. */
   public record LikeState(UUID productId, boolean liked, long likeCount) {}
 
+  /** Back-in-stock alert state for one product. */
+  public record StockAlertState(UUID productId, boolean subscribed) {}
+
   /** Shop follow state. followerCount is the denormalized shop counter. */
   public record FollowState(UUID shopId, boolean following, long followerCount) {}
 
@@ -20,7 +23,8 @@ public final class LikesDtos {
       long priceKrw,
       String status,
       long likeCount,
-      Instant likedAt) {}
+      Instant likedAt,
+      Long compareAtKrw) {}
 
   public record FollowedShop(
       UUID shopId, String shopName, long followerCount, Instant followedAt) {}

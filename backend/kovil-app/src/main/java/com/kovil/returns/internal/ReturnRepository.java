@@ -24,7 +24,7 @@ class ReturnRepository {
       r.id, r.order_id, r.seller_order_id, r.order_line_id, r.buyer_id, r.seller_id, r.kind,
       r.reason_code, r.qty, r.exchange_sku_id, r.status, r.pickup_carrier_code,
       r.pickup_tracking_no, r.refund_amount_krw, r.replacement_line_id, r.requested_at,
-      r.refund_account_enc
+      r.refund_account_enc, r.reject_reason, r.help_requested_at
       """;
 
   private final JdbcClient jdbc;
@@ -261,7 +261,21 @@ class ReturnRepository {
         rs.getObject("refund_amount_krw", Long.class),
         rs.getObject("replacement_line_id", UUID.class),
         instant(rs, "requested_at"),
-        rs.getBytes("refund_account_enc"));
+        rs.getBytes("refund_account_enc"),
+        rs.getString("reject_reason"),
+        instant(rs, "help_requested_at"));
+  }
+
+  /** Sets the help request once; a repeated request keeps the first timestamp. */
+  void markHelpRequested(UUID id, Instant at) {
+    jdbc.sql(
+            """
+            UPDATE return_request SET help_requested_at = :at, updated_at = now(), version = version + 1
+            WHERE id = :id AND help_requested_at IS NULL
+            """)
+        .param("id", id)
+        .param("at", Timestamp.from(at))
+        .update();
   }
 
   private static Instant instant(ResultSet rs, String column) throws SQLException {

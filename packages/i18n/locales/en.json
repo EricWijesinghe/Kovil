@@ -148,6 +148,11 @@
     "noOrders": "No orders yet",
     "signInToCheckout": "Sign in to check out"
   },
+  "rm": {
+    "reasonLabel": "Reason (required)",
+    "reasonRequired": "Enter a reason to continue.",
+    "cancel": "Cancel"
+  },
   "cn": {
     "signIn": "Sign in to the console",
     "email": "Staff email",
@@ -313,6 +318,11 @@
         "reset": "Reset"
       },
       "loadMore": "Load more"
+    },
+    "openApp": {
+      "title": "Shop this in the KOVIL app",
+      "open": "Open in app",
+      "close": "Not now"
     }
   },
   "shop": {
@@ -443,7 +453,8 @@
       "loadMore": "Load more"
     },
     "address": "Address",
-    "contact": "Contact"
+    "contact": "Contact",
+    "forReference": "Inch values are for reference."
   },
   "auth": {
     "signIn": "Sign in",
@@ -457,6 +468,11 @@
     "verify": "Verify",
     "noAccount": "New here? Create an account",
     "haveAccount": "Already have an account? Sign in",
+    "birthDate": "Date of birth",
+    "consent": {
+      "required": "I agree to the terms and privacy policy (required)",
+      "marketing": "Marketing messages (optional)"
+    },
     "method": {
       "password": "Password",
       "emailOtp": "Email code",
@@ -468,7 +484,10 @@
       "CREDENTIALS_INVALID": "Check your email and password.",
       "CODE_INVALID": "Enter the 6-digit code.",
       "EMAIL_INVALID": "Enter a valid email.",
-      "PHONE_INVALID": "Enter a valid Korean mobile number."
+      "PHONE_INVALID": "Enter a valid Korean mobile number.",
+      "EMAIL_TAKEN": "This email is already registered. Sign in instead.",
+      "AGE_RESTRICTED": "Sign-up is available from age 14. Enter a valid date of birth (YYYY-MM-DD).",
+      "CONSENT_REQUIRED": "Agree to the required terms to continue."
     }
   },
   "seller": {
@@ -1321,7 +1340,8 @@
       "off": "{{amount}} off",
       "percentOff": "{{percent}}% off",
       "sellerFunded": "Seller coupon",
-      "platformFunded": "Platform coupon"
+      "platformFunded": "Platform coupon",
+      "expiringSoon": "{{count}} coupon(s) expire within {{days}} days. Use them before they lapse."
     },
     "checkout": {
       "applyTitle": "Coupons",
@@ -1454,6 +1474,11 @@
     "heart": {
       "add": "Add to wishlist",
       "remove": "Remove from wishlist"
+    },
+    "stockAlert": {
+      "on": "Tell me when it is back",
+      "off": "Stop back-in-stock alert",
+      "done": "We will notify you when it is back"
     },
     "followTitle": "Shops you follow",
     "followEmpty": "You are not following any shop yet.",
@@ -1668,7 +1693,8 @@
     "privacy": "Privacy Policy",
     "refund": "Withdrawal and refunds",
     "youth": "Youth Protection Policy",
-    "business": "Business information"
+    "business": "Business information",
+    "copyright": "© 2026 Eric Wijesinghe <EricWijesinghe@hotmail.com>. All rights reserved."
   },
   "newcomer": {
     "hub": {
@@ -2045,6 +2071,82 @@
         "inkOnAction": "Ink on action",
         "whiteOnPrimary": "White on primary"
       }
+    },
+    "integrations": {
+      "title": "Integrations",
+      "hint": "Credentials for Toss Payments, SOLAPI, juso.go.kr and Kakao maps. Secrets are write-only: they can be set, replaced or cleared, never shown.",
+      "criticalNote": "Requires change request, 24 h cooldown, re-authentication. Developers only.",
+      "test": "Test connection",
+      "testing": "Testing…",
+      "testFor": "Test connection for {vendor}",
+      "testOk": "Connection OK",
+      "testFail": "Connection failed",
+      "required": "(required)",
+      "updated": "Updated {at} by {by}",
+      "notSet": "Not set",
+      "on": "On",
+      "off": "Off",
+      "requestEnable": "Request enable",
+      "requestDisable": "Request disable",
+      "request": "Request change",
+      "cancel": "Cancel",
+      "newValue": "New value for {field}",
+      "status": {
+        "DORMANT": "Dormant",
+        "ACTIVE": "Active",
+        "ERROR": "Error"
+      },
+      "field": {
+        "enabled": "Enabled",
+        "mode": "Mode",
+        "client_key": "Client key",
+        "secret_key": "Secret key",
+        "webhook_secret": "Webhook secret",
+        "api_key": "API key",
+        "api_secret": "API secret",
+        "sender": "Sender phone number",
+        "pf_id": "Kakao channel ID (pfId)",
+        "template_codes": "Template codes (JSON)",
+        "confm_key": "Approval key (confmKey)",
+        "kakao_api_key": "Kakao REST API key"
+      },
+      "secret": {
+        "setLabel": "Enter a new secret",
+        "replaceLabel": "Enter a replacement secret",
+        "set": "Set",
+        "replace": "Replace",
+        "clear": "Clear",
+        "clearConfirm": "Clear this secret? The integration stops working once applied.",
+        "clearYes": "Yes, request clear"
+      },
+      "live": {
+        "title": "Switch {vendor} to live mode",
+        "body": "Live mode moves real money. Requires change request, 24 h cooldown, re-authentication. Developers only.",
+        "typeWord": "Type {word} to confirm",
+        "confirm": "Request live mode"
+      },
+      "pending": {
+        "label": "Pending: {value}.",
+        "ready": "Cooldown over, ready to apply.",
+        "waiting": "Applies after {at}.",
+        "apply": "Apply",
+        "cleared": "clear secret",
+        "hidden": "new secret (hidden)"
+      },
+      "notice": {
+        "requested": "Change requested. Apply it after the 24 h cooldown.",
+        "applied": "Change applied."
+      },
+      "err": {
+        "empty": "Enter a value",
+        "json": "Enter valid JSON",
+        "jsonObject": "Enter a JSON object mapping template names to SOLAPI template IDs",
+        "COOLDOWN_ACTIVE": "The 24 h cooldown has not finished yet.",
+        "AUTH_FORBIDDEN": "Only developers can change integrations.",
+        "VALIDATION_FAILED": "The server rejected this value.",
+        "ILLEGAL_TRANSITION": "This change request is no longer pending.",
+        "STEP_UP_REQUIRED": "Re-authentication is required for this change."
+      }
     }
   },
   "dash.ordersToday": "Orders today",
@@ -2095,5 +2197,67 @@
     "hideToday": "Don't show today",
     "skip": "Skip",
     "skipIn": "Skip in {seconds} seconds"
+  },
+  "sellerStaff": {
+    "title": "Staff and permissions",
+    "loadFailed": "Could not load staff.",
+    "retry": "Try again",
+    "remove": "Remove",
+    "changeTo": "Change to {role}",
+    "invite": {
+      "phone": "Staff phone number",
+      "hint": "Enter the phone number of an existing KOVIL account. Settlement account and sales are visible to the representative only.",
+      "submit": "Invite staff"
+    },
+    "roles": {
+      "REPRESENTATIVE": "Representative",
+      "PRODUCTS": "Products",
+      "ORDERS_CS": "Orders and CS"
+    },
+    "permissions": {
+      "products": "Products",
+      "orders": "Orders",
+      "cs": "CS",
+      "settlement": "Settlement and sales",
+      "staff": "Staff"
+    },
+    "errors": {
+      "phoneInvalid": "Enter a phone number with country code, for example +82 10 1234 5678.",
+      "inviteFailed": "Could not invite. Check the number and try again.",
+      "roleFailed": "Could not change the role.",
+      "removeFailed": "Could not remove this staff member."
+    }
+  },
+  "roles": {
+    "CUSTOMER": "Customer",
+    "SELLER": "Seller",
+    "STAFF": "Staff",
+    "ADMIN": "Owner",
+    "DEVELOPER": "Developer / Super User"
+  },
+  "community": {
+    "tab": "Community",
+    "title": "Community",
+    "tabs": {
+      "ootd": "Outfits",
+      "questions": "Questions"
+    },
+    "guest": {
+      "title": "Browsing as a guest",
+      "body": "Sign in to post, comment and like.",
+      "signIn": "Sign in"
+    },
+    "error": "Could not load the community.",
+    "retry": "Try again",
+    "more": "Load more",
+    "empty": {
+      "ootd": "No outfits yet. Be the first to share one.",
+      "questions": "No questions yet."
+    },
+    "likes": "{count} likes",
+    "comments": "{count} comments",
+    "author": {
+      "unknown": "Member"
+    }
   }
 }

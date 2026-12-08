@@ -116,6 +116,14 @@ export function rippleRadius(progress: number, maxRadius: number): number {
   return maxRadius * (1 - (1 - p) ** 3);
 }
 
+/** Add-to-cart bump: the button swells this much, then a bouncy spring settles it back to 1 (celebratory, once). */
+export const ADD_BUMP_SCALE = 1.06;
+
+/** Scale for the add button while the bump plays. Reduced motion stays still; the filled state carries the feedback. */
+export function addBumpScale(bumping: boolean, reduced: boolean): number {
+  return bumping && !reduced ? ADD_BUMP_SCALE : 1;
+}
+
 /** Distance from a touch point (x, y) to the farthest corner of a w x h box: the ripple must cover it. */
 export function rippleMaxRadius(x: number, y: number, w: number, h: number): number {
   return Math.hypot(Math.max(x, w - x), Math.max(y, h - y));
@@ -145,4 +153,15 @@ export function aquaPeriodS(index: number): number {
 export function aquaDrift(t: number, periodS: number, amplitude: number, reduced: boolean = false, phase: number = 0): number {
   if (!(periodS > 0)) throw new RangeError(`aqua period must be positive, got ${periodS}`);
   return reduced ? 0 : amplitude * Math.sin(2 * Math.PI * (t / periodS) + phase);
+}
+
+export type StackAnimation = "slide_from_right" | "slide_from_bottom" | "fade";
+
+/**
+ * Native stack push/modal animation. Native stacks take no custom spring curve, so the platform's spring-like
+ * slide is used; reduced motion swaps it for a fade.
+ */
+export function stackAnimation(kind: "push" | "modal", reduced: boolean): StackAnimation {
+  if (reduced) return "fade";
+  return kind === "modal" ? "slide_from_bottom" : "slide_from_right";
 }
