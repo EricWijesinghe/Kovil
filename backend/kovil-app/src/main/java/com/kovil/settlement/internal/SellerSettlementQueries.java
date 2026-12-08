@@ -15,9 +15,9 @@ class SellerSettlementQueries implements SellerSettlementQuery {
   static final ZoneId SEOUL = ZoneId.of("Asia/Seoul");
   static final long MAX_PERIOD_DAYS = 366L;
 
-  private final StatementRepository statements;
+  private final SettlementStatementRepository statements;
 
-  SellerSettlementQueries(StatementRepository statements) {
+  SellerSettlementQueries(SettlementStatementRepository statements) {
     this.statements = statements;
   }
 

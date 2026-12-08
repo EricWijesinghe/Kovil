@@ -11,14 +11,14 @@ import org.springframework.stereotype.Repository;
 
 /** Read-only seller_settlement queries for statements. Writes stay in SettlementRepository. */
 @Repository
-class StatementRepository {
+class SettlementStatementRepository {
 
   record Totals(
       long expectedKrw, long completedKrw, long grossKrw, long commissionKrw, long pgFeeKrw) {}
 
   private final JdbcClient jdbc;
 
-  StatementRepository(JdbcClient jdbc) {
+  SettlementStatementRepository(JdbcClient jdbc) {
     this.jdbc = jdbc;
   }
 
@@ -61,7 +61,7 @@ class StatementRepository {
         .param("from", Timestamp.from(from))
         .param("to", Timestamp.from(to))
         .param("lim", limit)
-        .query(StatementRepository::mapLine)
+        .query(SettlementStatementRepository::mapLine)
         .list();
   }
 
