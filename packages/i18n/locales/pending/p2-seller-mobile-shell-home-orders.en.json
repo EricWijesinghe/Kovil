@@ -1,0 +1,57 @@
+{
+  "seller": {
+    "chip": "Seller",
+    "tabs": {
+      "home": "Home",
+      "orders": "Orders",
+      "chat": "Chat",
+      "products": "Products",
+      "more": "More"
+    },
+    "home": {
+      "title": "Today",
+      "settlement": "Expected settlement {amount}",
+      "cardsAria": "Today's tasks",
+      "recent": "Recent orders",
+      "viewAll": "View all orders",
+      "empty": "No orders yet",
+      "unavailable": "Not available yet"
+    },
+    "cards": {
+      "newOrders": "New orders",
+      "shipDeadline": "Shipping deadline soon",
+      "trackingMissing": "Tracking number missing",
+      "chats": "Chats awaiting reply",
+      "claims": "Claims",
+      "cancelRequests": "Cancellation requests"
+    },
+    "orders": {
+      "title": "Orders",
+      "tabs": {
+        "all": "All",
+        "new": "New",
+        "preparing": "Preparing",
+        "shipped": "Shipped"
+      },
+      "confirm": "Confirm order",
+      "confirming": "Confirming...",
+      "selected": "{count} selected",
+      "select": "Select order {id}",
+      "failed": "Could not confirm the order. Try again.",
+      "empty": "No orders in this tab",
+      "qty": "Qty {qty}",
+      "status": {
+        "PAID": "New",
+        "PREPARING": "Preparing",
+        "SHIPPED": "Shipped",
+        "DELIVERED": "Delivered",
+        "CANCELLED": "Cancelled",
+        "PENDING_PAYMENT": "Awaiting payment"
+      }
+    },
+    "load": {
+      "failed": "Could not load. Check your connection.",
+      "retry": "Retry"
+    }
+  }
+}

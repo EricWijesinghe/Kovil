@@ -1,15 +1,12 @@
 package com.kovil.system.live;
 
+import com.kovil.shared.web.StrongEtag;
 import com.kovil.system.FeatureFlagService;
 import com.kovil.system.Setting;
 import com.kovil.system.SettingsService;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.HexFormat;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
@@ -75,12 +72,6 @@ public class PublicConfigService {
   }
 
   private static String etagOf(String json) {
-    try {
-      byte[] digest =
-          MessageDigest.getInstance("SHA-256").digest(json.getBytes(StandardCharsets.UTF_8));
-      return "\"" + HexFormat.of().formatHex(digest, 0, 12) + "\"";
-    } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException("SHA-256 unavailable", e);
-    }
+    return StrongEtag.ofJson(json);
   }
 }

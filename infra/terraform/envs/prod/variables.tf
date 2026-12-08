@@ -69,6 +69,11 @@ variable "worker_desired_count" {
   default = 1
 }
 
+variable "worker_max_count" {
+  type    = number
+  default = 4
+}
+
 variable "worker_cpu" {
   type    = number
   default = 512

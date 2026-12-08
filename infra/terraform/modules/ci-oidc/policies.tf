@@ -26,6 +26,18 @@ data "aws_iam_policy_document" "apply" {
     resources = ["*"]
   }
 
+  # ECS service autoscaling (API). Application Auto Scaling has no name-based ARN for scalable targets: region-locked.
+  statement {
+    sid       = "AppAutoScalingRegion"
+    actions   = ["application-autoscaling:*"]
+    resources = ["*"]
+    condition {
+      test     = "StringEquals"
+      variable = "aws:RequestedRegion"
+      values   = [var.region]
+    }
+  }
+
   # EC2 create calls cannot be tag-conditioned for every resource type, so they are region-locked only.
   statement {
     sid       = "Ec2Create"
@@ -52,6 +64,30 @@ data "aws_iam_policy_document" "apply" {
       variable = "aws:ResourceTag/Project"
       values   = [local.kovil_tag]
     }
+    condition {
+      test     = "StringEquals"
+      variable = "aws:RequestedRegion"
+      values   = [var.region]
+    }
+  }
+
+  # Adding a rule authorizes against two resource types. The group must carry Project=KOVIL, and the rule ARN (untagged)
+  # is region-locked. IAM needs both to match, so rules can only be added to KOVIL-tagged groups.
+  statement {
+    sid       = "Ec2RuleOnKovilGroup"
+    actions   = ["ec2:AuthorizeSecurityGroupIngress", "ec2:AuthorizeSecurityGroupEgress"]
+    resources = ["arn:aws:ec2:${var.region}:${local.account_id}:security-group/*"]
+    condition {
+      test     = "StringEquals"
+      variable = "aws:ResourceTag/Project"
+      values   = [local.kovil_tag]
+    }
+  }
+
+  statement {
+    sid       = "Ec2RuleRegionLocked"
+    actions   = ["ec2:AuthorizeSecurityGroupIngress", "ec2:AuthorizeSecurityGroupEgress"]
+    resources = ["arn:aws:ec2:${var.region}:${local.account_id}:security-group-rule/*"]
     condition {
       test     = "StringEquals"
       variable = "aws:RequestedRegion"

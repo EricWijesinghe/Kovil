@@ -10569,13 +10569,17 @@ components:
           maxLength: 32
     CheckoutPreviewRequest:
       type: object
+      description: Null couponIds picks the largest-discount combination; null or 0 points spends none.
       properties:
         couponIds:
-          type: array
+          type: [array, "null"]
           maxItems: 2
           items:
             type: string
             format: uuid
+        points:
+          type: [integer, "null"]
+          format: int64
     CheckoutPreview:
       type: object
       required:
@@ -10592,6 +10596,14 @@ components:
         totalKrw:
           type: integer
           format: int64
+        pointsKrw:
+          type: integer
+          format: int64
+        couponIds:
+          type: array
+          items:
+            type: string
+            format: uuid
     CouponView:
       type: object
       properties:

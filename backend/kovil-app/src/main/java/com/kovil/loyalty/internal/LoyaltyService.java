@@ -4,6 +4,7 @@ import com.kovil.loyalty.api.LoyaltyApi;
 import com.kovil.loyalty.api.LoyaltyApi.PointsReversal;
 import com.kovil.loyalty.api.LoyaltyDtos.BalanceView;
 import com.kovil.loyalty.api.LoyaltyDtos.HistoryItem;
+import com.kovil.order.api.PointsRedemptionRule;
 import java.time.Clock;
 import java.util.List;
 import java.util.UUID;
@@ -12,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /** Balance, history and the checkout spend port. Reads run after due expiry is applied. */
 @Service
-public class LoyaltyService implements LoyaltyApi {
+public class LoyaltyService implements LoyaltyApi, PointsRedemptionRule {
 
   private final LoyaltyLedger ledger;
   private final LoyaltyQueryRepository queries;
@@ -45,6 +46,12 @@ public class LoyaltyService implements LoyaltyApi {
     if (points <= 0) {
       throw LoyaltyErrors.invalid("points must be positive");
     }
+    requireRedeemable(points, orderTotalKrw);
+    ledger.spend(buyerId, "order:" + orderId, points);
+  }
+
+  @Override
+  public void requireRedeemable(long points, long orderTotalKrw) {
     if (points < props.minUsePoints()) {
       throw LoyaltyErrors.belowMinimumUse(props.minUsePoints());
     }
@@ -52,7 +59,6 @@ public class LoyaltyService implements LoyaltyApi {
     if (points > cap) {
       throw LoyaltyErrors.capExceeded(cap);
     }
-    ledger.spend(buyerId, "order:" + orderId, points);
   }
 
   @Transactional

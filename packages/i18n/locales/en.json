@@ -1475,6 +1475,11 @@
       "add": "Add to wishlist",
       "remove": "Remove from wishlist"
     },
+    "stockAlert": {
+      "on": "Tell me when it is back",
+      "off": "Stop back-in-stock alert",
+      "done": "We will notify you when it is back"
+    },
     "followTitle": "Shops you follow",
     "followEmpty": "You are not following any shop yet.",
     "followers": "{count} followers",
@@ -2234,7 +2239,7 @@
     "tab": "Community",
     "title": "Community",
     "tabs": {
-      "ootd": "Outfits",
+      "ootd": "OOTD",
       "questions": "Questions"
     },
     "guest": {
@@ -2253,6 +2258,41 @@
     "comments": "{count} comments",
     "author": {
       "unknown": "Member"
+    },
+    "write": {
+      "ootd": "Write OOTD",
+      "question": "Ask a question",
+      "ootdTitle": "New OOTD",
+      "questionTitle": "New question",
+      "ootdReward": "Earn 1,000P when your post is published.",
+      "placeholder": "Share your look, fit or question",
+      "submit": "Post"
+    },
+    "post": {
+      "title": "Post"
+    },
+    "like": "Like · {count}",
+    "unlike": "Liked · {count}",
+    "save": "Save",
+    "unsave": "Saved",
+    "comment": {
+      "placeholder": "Add a comment",
+      "send": "Comment"
+    },
+    "report": {
+      "open": "Report",
+      "done": "Report sent. Thank you."
+    },
+    "block": {
+      "open": "Block author",
+      "done": "Author blocked."
+    },
+    "err": {
+      "empty": "Enter some text.",
+      "tooLong": "Text is too long.",
+      "action": "Something went wrong. Try again.",
+      "rate": "Too many comments right now. Try later.",
+      "banned": "This text cannot be posted."
     }
   }
 }

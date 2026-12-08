@@ -129,6 +129,11 @@ public final class SettingCatalog {
           integer("points.max_redeem_pct_of_order", 30, 0, 100).in("promo").dir(UP),
           integer("points.adjust_max", 100_000, 1, 1_000_000).in("promo").crit().dir(UP).tighten(),
           integer("coupon.default_expiry_days", 30, 1, 365).in("promo"),
+          // Read by PromoService: ONE_PER_FUNDING allows one platform and one seller coupon per
+          // order.
+          choice("coupon.stacking_mode", "ONE_PER_FUNDING", "ONE_PER_FUNDING", "ALLOW_DUPLICATES")
+              .in("promo")
+              .dir(DOWN),
 
           // 2.7 ads
           bool("ads.enabled", false).crit().dir(DOWN),
@@ -245,6 +250,8 @@ public final class SettingCatalog {
           text("integrations.toss.client_key", "", 120).crit(),
           secret("integrations.toss.secret_key").crit(),
           secret("integrations.toss.webhook_secret").crit(),
+          secret("integrations.toss.payout_secret_key").crit(),
+          secret("integrations.toss.payout_security_key").crit(),
           bool("integrations.solapi.enabled", true).crit(),
           secret("integrations.solapi.api_key").crit(),
           secret("integrations.solapi.api_secret").crit(),

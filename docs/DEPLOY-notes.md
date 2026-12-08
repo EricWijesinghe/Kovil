@@ -73,6 +73,14 @@ Replaces the former `docs/wiring/*.md`. Env vars are read at startup; fail-close
 - Partial-return coupon recovery is applied (ADR-MRP-1 rev.1). Partial returns refund the cumulative formula amount; see `GET /v1/orders/{id}/returns/quote`.
 
 
+## Mobile (apps/customer): OTA, rollback, store gates
+
+- **OTA**: `.github/workflows/mobile-ota.yml` runs after a green `ci` on `main` when `apps/customer` or `packages` changed. Publishes to channel `prod` (matches `eas.json` production profile). Runtime policy `fingerprint`: native changes never reach OTA builds.
+- **Enable**: set repo variable `EAS_PROJECT_ID` (from `eas init`, run once with `EXPO_TOKEN`) and `KOVIL_EAS_PROJECT_ID` in the build env. Until then OTA is off.
+- **Rollback (JS)**: `npx eas-cli channel:edit prod --branch <last-good-branch>` or republish a prior update group (`npx eas-cli update:republish --group <groupId>`). Find the good group with `npx eas-cli update:list --branch <branch>`.
+- **Native release**: `mobile-release.yml` (manual dispatch) builds; store submission and staged rollout are NOT automated yet (needs ASC app record, ASC API key and Play app record in place, and the submit/rollout flags verified against the live EAS CLI). Owner gates stay until then.
+- **Store review cannot be skipped**; OTA covers urgent JS fixes in minutes.
+
 ## Integrations: owner sets Toss, SOLAPI, juso from the console
 
 - `docs/DEPLOY.md` does not exist; this note lives here.
