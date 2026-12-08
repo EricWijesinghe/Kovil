@@ -1,0 +1,32 @@
+{
+  "sellerStaff": {
+    "title": "직원 및 권한",
+    "loadFailed": "직원 목록을 불러오지 못했어요.",
+    "retry": "다시 시도",
+    "remove": "삭제",
+    "changeTo": "{role}(으)로 변경",
+    "invite": {
+      "phone": "직원 전화번호",
+      "hint": "기존 KOVIL 계정의 전화번호를 입력하세요. 정산 계좌와 매출은 대표만 볼 수 있어요.",
+      "submit": "직원 초대"
+    },
+    "roles": {
+      "REPRESENTATIVE": "대표",
+      "PRODUCTS": "상품",
+      "ORDERS_CS": "주문·CS"
+    },
+    "permissions": {
+      "products": "상품",
+      "orders": "주문",
+      "cs": "CS",
+      "settlement": "정산·매출",
+      "staff": "직원"
+    },
+    "errors": {
+      "phoneInvalid": "국가번호를 포함한 전화번호를 입력하세요. 예: +82 10 1234 5678",
+      "inviteFailed": "초대하지 못했어요. 번호를 확인하고 다시 시도하세요.",
+      "roleFailed": "권한을 변경하지 못했어요.",
+      "removeFailed": "직원을 삭제하지 못했어요."
+    }
+  }
+}

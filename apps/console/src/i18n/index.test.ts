@@ -1,4 +1,4 @@
-import { directionFor, format, resolveLocale, translate } from "./index";
+import { LOCALES, directionFor, format, initialLocale, resolveLocale, translate } from "./index";
 
 describe("i18n", () => {
   it("defaults to en without a stored choice and keeps regional ko-like tags", () => {
@@ -7,6 +7,19 @@ describe("i18n", () => {
     expect(resolveLocale("xx")).toBe("en");
     expect(resolveLocale("ko-KR")).toBe("ko");
     expect(resolveLocale("zh-Hans")).toBe("zh-Hans");
+  });
+
+  it("defaults first visit to en and ignores unknown stored tags", () => {
+    expect(initialLocale(null)).toBe("en");
+    expect(initialLocale(undefined)).toBe("en");
+    expect(initialLocale("xx")).toBe("en");
+    expect(initialLocale("ko")).toBe("ko");
+  });
+
+  it("exposes all 21 locales for the switcher", () => {
+    expect(LOCALES).toHaveLength(21);
+    expect(LOCALES).toContain("en");
+    expect(LOCALES).toContain("ar");
   });
 
   it("marks Arabic and Urdu right-to-left", () => {

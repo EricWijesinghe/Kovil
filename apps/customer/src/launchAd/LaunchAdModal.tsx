@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Animated, Image, Linking, Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { Animated, Image, Linking, Modal, StyleSheet, Text, View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
-import { Glass, Icon, color, radius, space } from "@kovil/ui";
+import { useReducedMotion } from "react-native-reanimated";
+import { Glass, Icon, Press, color, motionDuration, radius, space } from "@kovil/ui";
 import { useT } from "../i18n";
 import { recordLaunchEvent } from "./launchAdApi";
 import { dayKey, secondsRemaining, type LaunchResponse } from "./launchAdLogic";
@@ -21,15 +22,19 @@ export function LaunchAdModal({ ad, onDone }: { ad: LaunchResponse; onDone: () =
   const [now, setNow] = useState(shownAt);
   const [hideToday, setHideToday] = useState(false);
   const enter = useRef(new Animated.Value(0)).current;
+  const reduced = useReducedMotion() ?? false;
   const { deviceId } = launchIdentity(new Date());
   const left = secondsRemaining(shownAt, now, ad.countdownSeconds);
 
   useEffect(() => {
     recordLaunchEvent(ad.adId, deviceId, "IMPRESSION");
-    Animated.timing(enter, { toValue: 1, duration: ENTER_MS, useNativeDriver: true }).start();
     const timer = setInterval(() => setNow(Date.now()), TICK_MS);
     return () => clearInterval(timer);
-  }, [ad.adId, deviceId, enter]);
+  }, [ad.adId, deviceId]);
+
+  useEffect(() => {
+    Animated.timing(enter, { toValue: 1, duration: motionDuration(reduced, ENTER_MS), useNativeDriver: true }).start();
+  }, [enter, reduced]);
 
   const finish = (kind: "SKIP" | "CLOSE") => {
     recordLaunchEvent(ad.adId, deviceId, kind);
@@ -53,11 +58,11 @@ export function LaunchAdModal({ ad, onDone }: { ad: LaunchResponse; onDone: () =
     <Modal transparent animationType="none" statusBarTranslucent onRequestClose={() => finish("CLOSE")}>
       <Animated.View style={[styles.scrim, style]}>
         <Glass radius={radius.lg} style={styles.card}>
-          <Pressable accessibilityRole="button" onPress={tapCta} style={styles.media}>
+          <Press onPress={tapCta} style={styles.media}>
             <Image source={{ uri: ad.mediaUrl }} style={styles.image} resizeMode="cover" accessibilityLabel={t("launchAd.label")} />
-          </Pressable>
+          </Press>
           <Text style={styles.badge}>{t("launchAd.label")}</Text>
-          <Pressable
+          <Press
             accessibilityRole="checkbox"
             accessibilityState={{ checked: hideToday }}
             onPress={() => setHideToday((v) => !v)}
@@ -67,10 +72,9 @@ export function LaunchAdModal({ ad, onDone }: { ad: LaunchResponse; onDone: () =
               {hideToday ? <Icon name="check" size={14} color={color.text} /> : null}
             </View>
             <Text style={styles.toggleText}>{t("launchAd.hideToday")}</Text>
-          </Pressable>
+          </Press>
         </Glass>
-        <Pressable
-          accessibilityRole="button"
+        <Press
           accessibilityLabel={left > 0 ? t("launchAd.skipIn", { seconds: left }) : t("launchAd.skip")}
           disabled={left > 0}
           onPress={() => finish("SKIP")}
@@ -92,7 +96,7 @@ export function LaunchAdModal({ ad, onDone }: { ad: LaunchResponse; onDone: () =
             />
           </Svg>
           <Text style={styles.skipText}>{left > 0 ? left : t("launchAd.skip")}</Text>
-        </Pressable>
+        </Press>
       </Animated.View>
     </Modal>
   );

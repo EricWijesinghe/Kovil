@@ -1,0 +1,22 @@
+{
+  "promo.wallet.tabs.all": "전체",
+  "promo.wallet.tabs.kovil": "코빌",
+  "promo.wallet.tabs.store": "스토어",
+  "promo.wallet.issuerKovil": "코빌 발급",
+  "promo.wallet.issuerStore": "스토어 쿠폰",
+  "promo.wallet.dDay": "D-{{days}}",
+  "promo.checkout.storeCoupon": "스토어 쿠폰",
+  "promo.checkout.kovilCoupon": "코빌 쿠폰",
+  "promo.checkout.points": "포인트",
+  "promo.checkout.bestCombo": "최적 조합 적용",
+  "coupon.product.button": "쿠폰",
+  "coupon.product.title": "이 상품 쿠폰",
+  "coupon.product.empty": "지금 받을 수 있는 쿠폰이 없어요.",
+  "coupon.product.off": "{{value}} 할인",
+  "coupon.product.noMinimum": "최소 주문 금액 없음",
+  "coupon.product.get": "받기",
+  "coupon.product.received": "받음",
+  "coupon.follow.follow": "팔로우",
+  "coupon.follow.following": "팔로잉",
+  "coupon.follow.line": "팔로우하고 {{amount}} 할인 받기"
+}

@@ -4,6 +4,7 @@ import static com.kovil.notify.api.EmailTemplateKey.ACCOUNT_DELETION;
 import static com.kovil.notify.api.EmailTemplateKey.MARKETING_NOTICE;
 import static com.kovil.notify.api.EmailTemplateKey.ORDER_DELIVERED;
 import static com.kovil.notify.api.EmailTemplateKey.ORDER_PLACED;
+import static com.kovil.notify.api.EmailTemplateKey.ORDER_RECEIPT;
 import static com.kovil.notify.api.EmailTemplateKey.ORDER_SHIPPED;
 import static com.kovil.notify.api.EmailTemplateKey.PAYMENT_CONFIRMED;
 import static com.kovil.notify.api.EmailTemplateKey.PAYOUT_SENT;
@@ -30,6 +31,8 @@ final class EmailCopyZhHans {
             Map.entry(
                 PAYMENT_CONFIRMED,
                 EmailCopy.of("付款已完成", "付款已完成", "我们已收到订单 {orderNo} 的 {amount} 韩元付款。")),
+            Map.entry(
+                ORDER_RECEIPT, EmailCopy.of("付款收据", "付款收据", "订单 {orderNo} 的收据，已支付 {amount} 韩元。")),
             Map.entry(
                 VIRTUAL_ACCOUNT_ISSUED,
                 EmailCopy.of(

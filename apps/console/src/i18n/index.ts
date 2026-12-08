@@ -11,6 +11,11 @@ const DICTS: Record<string, Dict> = Object.fromEntries(
 
 export const resolveLocale = (stored: string | null | undefined): string => resolveDefaultLocale(stored);
 
+export const LOCALE_STORAGE_KEY = "kovil.locale.v1";
+/** All 21 shipped locales (ADR-029), sorted for a stable switcher order. */
+export const LOCALES: readonly string[] = Object.keys(DICTS).sort();
+export const initialLocale = (stored: string | null | undefined): string => resolveLocale(stored);
+
 export const directionFor = (locale: string): "ltr" | "rtl" => (isRtl(locale) ? "rtl" : "ltr");
 
 // en/ko store some keys flat ("dash.ordersToday"), other locales nest them ("dash": {...}); try both.

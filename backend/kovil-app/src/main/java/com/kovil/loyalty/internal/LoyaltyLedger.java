@@ -19,6 +19,9 @@ public class LoyaltyLedger {
   static final String EARN_CHECKIN = "EARN_CHECKIN";
   static final String EARN_REFERRAL = "EARN_REFERRAL";
   static final String EARN_PRICE_PROTECTION = "EARN_PRICE_PROTECTION";
+  static final String EARN_REVIEW = "EARN_REVIEW";
+  static final String EARN_OOTD = "EARN_OOTD";
+  static final String EARN_COMMENT = "EARN_COMMENT";
   static final String SPEND_CHECKOUT = "SPEND_CHECKOUT";
   static final String EXPIRE = "EXPIRE";
   static final String REVERSE_EARN = "REVERSE_EARN";

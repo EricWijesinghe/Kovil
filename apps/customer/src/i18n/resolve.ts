@@ -24,3 +24,20 @@ export function translate(dicts: Partial<Record<Locale, Dict>>, locale: Locale, 
     return name in args ? String(args[name]) : match;
   });
 }
+
+}
+
+/** Picks the first supported locale from a device list; falls back to en (ADR-029). */
+export function pickLocale(preferred: readonly string[]): Locale {
+  for (const tag of preferred) {
+    const exact = LOCALES.find((l) => l.toLowerCase() === tag.toLowerCase());
+    if (exact) return exact;
+    const base = tag.split("-")[0]?.toLowerCase();
+    const byBase = LOCALES.find((l) => l.toLowerCase() === base);
+    if (byBase) return byBase;
+  }
+  return "en";
+}
+
+/** Looks up key in locale, then en, then ko, then the key itself; replaces {arg} and {{arg}} placeholders (locale files use both forms). */
+export function translate(dicts: Partial<Record<Locale, Dict>>, locale: Locale, key: string, args?: Record<string, string | number>): string {

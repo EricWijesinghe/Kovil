@@ -20,7 +20,7 @@ class ProductRepository {
   static final String ROW_COLUMNS =
       "p.id, p.public_id, p.seller_id, p.category_id, p.status, p.title, p.description, p.brand,"
           + " p.fit, p.origin_country, p.price_krw, p.compare_at_krw, p.version, p.review_note,"
-          + " p.source_locale, p.submitted_at, p.updated_at";
+          + " p.source_locale, p.submitted_at, p.updated_at, p.takedown_reason";
 
   private final JdbcClient jdbc;
 
@@ -89,10 +89,40 @@ class ProductRepository {
         .update();
   }
 
+  /**
+   * Takedown writes status, the coded reason, the memo (review_note) and the takedown time
+   * together.
+   */
+  void setTakedown(long id, String reasonCode, String memo, long reviewerId) {
+    jdbc.sql(
+            """
+            UPDATE products SET status = 'TAKEN_DOWN', takedown_reason = :reason,
+              review_note = CAST(:memo AS TEXT), taken_down_at = now(),
+              reviewed_by = :reviewer, reviewed_at = now(),
+              version = version + 1, updated_at = now()
+            WHERE id = :id
+            """)
+        .param("id", id)
+        .param("reason", reasonCode)
+        .param("memo", memo)
+        .param("reviewer", reviewerId)
+        .update();
+  }
+
   void setCategory(long id, long categoryId) {
     jdbc.sql("UPDATE products SET category_id = :cat, updated_at = now() WHERE id = :id")
         .param("id", id)
         .param("cat", categoryId)
+        .update();
+  }
+
+  void updatePrice(long id, long priceKrw, Long compareAtKrw) {
+    jdbc.sql(
+            "UPDATE products SET price_krw = :price, compare_at_krw = :compare,"
+                + " version = version + 1, updated_at = now() WHERE id = :id")
+        .param("id", id)
+        .param("price", priceKrw)
+        .param("compare", compareAtKrw, java.sql.Types.BIGINT)
         .update();
   }
 
@@ -123,6 +153,21 @@ class ProductRepository {
 
   Optional<ProductRow> findOwned(UUID publicId, long sellerUserId) {
     return findByPublicId(publicId, false).filter(r -> r.sellerUserId() == sellerUserId);
+  }
+
+  Optional<Long> variantId(long productId, UUID variantPublicId) {
+    return jdbc.sql("SELECT id FROM product_variant WHERE product_id = :id AND public_id = :pid")
+        .param("id", productId)
+        .param("pid", variantPublicId)
+        .query(Long.class)
+        .optional();
+  }
+
+  void setVariantStock(long variantId, int stock) {
+    jdbc.sql("UPDATE product_variant SET stock = :stock WHERE id = :id")
+        .param("id", variantId)
+        .param("stock", stock)
+        .update();
   }
 
   void replaceVariants(long productId, List<VariantDraft> variants) {
@@ -171,7 +216,8 @@ class ProductRepository {
 
   List<Variant> variants(long productId) {
     return jdbc.sql(
-            "SELECT public_id, size, color, stock FROM product_variant WHERE product_id = :id ORDER BY size, color")
+            "SELECT public_id, size, color, stock FROM product_variant WHERE product_id = :id ORDER"
+                + " BY size, color")
         .param("id", productId)
         .query(
             (rs, n) ->
@@ -185,7 +231,8 @@ class ProductRepository {
 
   List<SizeRow> sizeChart(long productId) {
     return jdbc.sql(
-            "SELECT size, chest_cm, waist_cm, length_cm FROM size_chart WHERE product_id = :id ORDER BY sort")
+            "SELECT size, chest_cm, waist_cm, length_cm FROM size_chart WHERE product_id = :id"
+                + " ORDER BY sort")
         .param("id", productId)
         .query(
             (rs, n) ->
@@ -243,7 +290,8 @@ class ProductRepository {
         rs.getString("review_note"),
         rs.getString("source_locale"),
         instantOrNull(rs.getTimestamp("submitted_at")),
-        rs.getTimestamp("updated_at").toInstant());
+        rs.getTimestamp("updated_at").toInstant(),
+        rs.getString("takedown_reason"));
   }
 
   private static java.time.Instant instantOrNull(Timestamp ts) {

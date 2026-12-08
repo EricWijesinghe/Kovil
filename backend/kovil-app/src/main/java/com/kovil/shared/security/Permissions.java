@@ -11,6 +11,11 @@ public final class Permissions {
   public static final String FLAG_READ = "flag:read";
   public static final String FLAG_WRITE = "flag:write";
   public static final String PII_REVEAL = "support:pii:reveal";
+  public static final String SELLER_PRODUCTS_WRITE = "seller:products:write";
+  public static final String SELLER_ORDERS_WRITE = "seller:orders:write";
+  public static final String SELLER_CS_WRITE = "seller:cs:write";
+  public static final String SELLER_SETTLEMENT_READ = "seller:settlement:read";
+  public static final String SELLER_STAFF_MANAGE = "seller:staff:manage";
 
   private Permissions() {}
 }

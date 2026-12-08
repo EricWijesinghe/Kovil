@@ -9,6 +9,7 @@ final class LoyaltyErrors {
 
   static final String INSUFFICIENT = "POINTS_INSUFFICIENT";
   static final String CAP_EXCEEDED = "POINTS_CAP_EXCEEDED";
+  static final String MIN_USE = "loyalty.points.min_use";
   static final String ALREADY_CHECKED_IN = "CHECKIN_ALREADY_DONE";
 
   private static final HttpStatus UNPROCESSABLE = HttpStatus.valueOf(422);
@@ -21,6 +22,11 @@ final class LoyaltyErrors {
 
   static ApiException insufficient() {
     return new ApiException(UNPROCESSABLE, INSUFFICIENT, "Not enough points for this spend");
+  }
+
+  static ApiException belowMinimumUse(long minPoints) {
+    return new ApiException(
+        UNPROCESSABLE, MIN_USE, "Points can be used from " + minPoints + " at a time");
   }
 
   static ApiException capExceeded(long maxPoints) {

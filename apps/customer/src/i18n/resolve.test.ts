@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultLocale, isRtl, translate, type Dict } from "./resolve";
+import { defaultLocale, initialLocale, isRtl, pickLocale, translate, type Dict } from "./resolve";
 
 const dicts: Partial<Record<"en" | "ko" | "ja", Dict>> = {
   en: { "shop.count": "{count} items", "shop.only_en": "English" },
@@ -29,6 +29,23 @@ describe("defaultLocale and isRtl", () => {
     expect(defaultLocale(undefined)).toBe("en");
     expect(defaultLocale("ko-KR")).toBe("ko");
     expect(defaultLocale("fr-FR")).toBe("en");
+  });
+
+  it("flags Arabic and Urdu as RTL", () => {
+    expect(isRtl("ar")).toBe(true);
+    expect(isRtl("ur")).toBe(true);
+    expect(isRtl("ko")).toBe(false);
+  });
+});
+
+});
+
+describe("pickLocale and isRtl", () => {
+  it("matches device tags by region then base language", () => {
+    expect(pickLocale(["ko-KR", "en-US"])).toBe("ko");
+    expect(pickLocale(["zh-Hans-CN"])).toBe("en");
+    expect(pickLocale(["zh-Hans"])).toBe("zh-Hans");
+    expect(pickLocale(["fr-FR"])).toBe("en");
   });
 
   it("flags Arabic and Urdu as RTL", () => {

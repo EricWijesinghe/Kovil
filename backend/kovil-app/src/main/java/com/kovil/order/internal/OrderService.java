@@ -78,11 +78,21 @@ public class OrderService {
 
   @Transactional(readOnly = true)
   public CursorPage<AdminOrderItem> listForStaff(
-      String status, String orderNo, String cursor, Integer limit) {
+      String status,
+      String orderNo,
+      String trackingNo,
+      Long sellerId,
+      String cursor,
+      Integer limit) {
     int size = Limit.clamp(limit);
     List<AdminOrderItem> rows =
         repo.adminPage(
-            blankToNull(status), blankToNull(orderNo), OrderViews.afterId(cursor), size + 1);
+            blankToNull(status),
+            blankToNull(orderNo),
+            blankToNull(trackingNo),
+            sellerId,
+            OrderViews.afterId(cursor),
+            size + 1);
     return CursorPage.of(rows, size, a -> a.id().toString());
   }
 

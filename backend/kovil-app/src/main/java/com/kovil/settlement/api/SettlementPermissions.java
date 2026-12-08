@@ -8,6 +8,7 @@ public final class SettlementPermissions {
   public static final String PAYOUT_PROPOSE = "payout:propose";
   public static final String PAYOUT_APPROVE = "payout:approve";
   public static final String RECONCILE = "settlement:reconcile";
+  public static final String FINANCE_SETTLEMENT_READ = "finance:settlement:read";
 
   private SettlementPermissions() {}
 }

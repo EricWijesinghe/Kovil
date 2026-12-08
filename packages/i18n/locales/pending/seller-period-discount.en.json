@@ -1,0 +1,22 @@
+{
+  "sellerDiscount": {
+    "open": "Discount",
+    "title": "Time-limited discount",
+    "preDiscountNote": "The pre-discount price is fixed to your last selling price.",
+    "percent": "Discount rate (%)",
+    "startsAt": "Starts at (ISO time)",
+    "endsAt": "Ends at (ISO time)",
+    "discountedPrice": "Discounted price",
+    "start": "Start discount",
+    "endNow": "End now",
+    "invalid": "Enter a rate from 1 to 90 and a window that ends after it starts and is still in the future.",
+    "saveFailed": "Could not save the discount. Try again.",
+    "rate": "{{percent}}% off",
+    "status": {
+      "SCHEDULED": "Scheduled",
+      "ACTIVE": "Active",
+      "ENDED": "Ended",
+      "CANCELLED": "Cancelled"
+    }
+  }
+}

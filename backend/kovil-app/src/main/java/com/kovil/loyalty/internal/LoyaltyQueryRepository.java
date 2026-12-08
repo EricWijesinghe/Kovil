@@ -32,6 +32,32 @@ class LoyaltyQueryRepository {
         .optional();
   }
 
+  record EarnedJournal(long points, Instant createdAt) {}
+
+  Optional<EarnedJournal> earnedJournal(long userId, String kind, String sourceKey) {
+    return jdbc.sql(
+            "SELECT points, created_at FROM points_journal"
+                + " WHERE user_id = :uid AND kind = :k AND source_key = :s")
+        .param("uid", userId)
+        .param("k", kind)
+        .param("s", sourceKey)
+        .query(
+            (rs, n) ->
+                new EarnedJournal(rs.getLong("points"), rs.getTimestamp("created_at").toInstant()))
+        .optional();
+  }
+
+  long journalCountSince(long userId, String kind, Instant since) {
+    return jdbc.sql(
+            "SELECT COUNT(*) FROM points_journal"
+                + " WHERE user_id = :uid AND kind = :k AND created_at >= :since")
+        .param("uid", userId)
+        .param("k", kind)
+        .param("since", Timestamp.from(since))
+        .query(Long.class)
+        .single();
+  }
+
   boolean hasJournal(long userId, String kind, String sourceKey) {
     return jdbc.sql(
             "SELECT EXISTS (SELECT 1 FROM points_journal"

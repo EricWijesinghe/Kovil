@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# KOVIL CI runner bootstrap (cloud-init user-data, runs once per instance as root).
+set -euo pipefail
+exec > >(tee -a /var/log/kovil-bootstrap.log) 2>&1
+
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -y
+apt-get install -y ca-certificates curl gnupg git jq unzip build-essential docker.io docker-compose-v2
+
+# Temurin 21
+install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://packages.adoptium.net/artifactory/api/gpg/key/public -o /etc/apt/keyrings/adoptium.asc
+echo "deb [signed-by=/etc/apt/keyrings/adoptium.asc] https://packages.adoptium.net/artifactory/deb noble main" > /etc/apt/sources.list.d/adoptium.list
+apt-get update -y
+apt-get install -y temurin-21-jdk
+
+# Node 22 + corepack (pnpm)
+curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+apt-get install -y nodejs
+corepack enable
+
+# Dedicated runner user, docker group (root-equivalent: dedicated host only, no other workloads)
+id gharunner >/dev/null 2>&1 || useradd -m -s /bin/bash gharunner
+usermod -aG docker gharunner
+systemctl enable --now docker
+
+# GitHub Actions runner, checksum-verified
+mkdir -p /opt/actions-runner && cd /opt/actions-runner
+curl -fsSL -o runner.tar.gz "https://github.com/actions/runner/releases/download/v${runner_version}/actions-runner-linux-x64-${runner_version}.tar.gz"
+echo "${runner_sha256}  runner.tar.gz" | sha256sum -c -
+tar xzf runner.tar.gz && rm -f runner.tar.gz
+./bin/installdependencies.sh
+chown -R gharunner:gharunner /opt/actions-runner
+
+# Job-completed hook: wipe workspaces and docker state after every job (keeps tool cache)
+install -d -m 0755 /opt/kovil-runner
+cat > /opt/kovil-runner/job-completed.sh <<'HOOK'
+#!/usr/bin/env bash
+docker system prune -af --volumes >/dev/null 2>&1 || true
+find /opt/actions-runner/_work -mindepth 1 -maxdepth 1 ! -name _tool -exec rm -rf {} + 2>/dev/null || true
+HOOK
+chmod 0755 /opt/kovil-runner/job-completed.sh
+
+install -d -m 0755 /var/lib/kovil
+touch /var/lib/kovil/bootstrap.done

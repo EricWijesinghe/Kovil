@@ -14,6 +14,7 @@ export const WIDGET_REGISTRY: readonly WidgetSpec[] = [
   { id: "fraud.queue", titleKey: "dash.fraudQueue", capability: "dashboard.widget.fraud.queue", defaultOrder: 3 },
   { id: "app.versions", titleKey: "dash.appVersions", capability: "dashboard.widget.app.versions", defaultOrder: 4 },
   { id: "system.health", titleKey: "dash.systemHealth", capability: "dashboard.widget.system.health", defaultOrder: 5 },
+  { id: "finance.refunds", titleKey: "dash.financeRefunds", capability: "dashboard.widget.finance.refunds", defaultOrder: 6 },
 ];
 
 /** Widgets the caller may see, in registry default order. */

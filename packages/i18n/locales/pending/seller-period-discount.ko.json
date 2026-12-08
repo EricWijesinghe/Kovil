@@ -1,0 +1,22 @@
+{
+  "sellerDiscount": {
+    "open": "할인",
+    "title": "기간 할인",
+    "preDiscountNote": "할인 전 가격은 직전 판매가로 고정돼요.",
+    "percent": "할인율 (%)",
+    "startsAt": "시작 시각 (ISO)",
+    "endsAt": "종료 시각 (ISO)",
+    "discountedPrice": "할인가",
+    "start": "할인 시작",
+    "endNow": "지금 종료",
+    "invalid": "할인율은 1~90, 종료는 시작 이후이고 아직 지나지 않은 시각이어야 해요.",
+    "saveFailed": "할인을 저장하지 못했어요. 다시 시도해 주세요.",
+    "rate": "{{percent}}% 할인",
+    "status": {
+      "SCHEDULED": "예약됨",
+      "ACTIVE": "진행 중",
+      "ENDED": "종료됨",
+      "CANCELLED": "취소됨"
+    }
+  }
+}

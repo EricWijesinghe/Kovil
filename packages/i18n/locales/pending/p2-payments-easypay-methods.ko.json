@@ -1,0 +1,13 @@
+{
+  "payment": {
+    "pgFee": "PG 수수료 {percent}",
+    "lastUsed": "최근 사용",
+    "refundSameMethod": "환불은 결제하신 수단으로 돌아갑니다.",
+    "method": {
+      "koreanCard": "국내 카드",
+      "overseasCard": "해외 카드",
+      "bankTransfer": "계좌이체",
+      "paypal": "PayPal"
+    }
+  }
+}
