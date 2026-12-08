@@ -1,0 +1,21 @@
+{
+  "signupFlow": {
+    "terms": {
+      "title": "Agreements",
+      "all": "Agree to all",
+      "terms": "[Required] Terms of use",
+      "privacy": "[Required] Privacy policy",
+      "marketing": "[Optional] Marketing email",
+      "hint": "Agree to the required items to continue.",
+      "next": "Continue"
+    },
+    "verify": {
+      "title": "Verify email",
+      "heading": "Check your inbox",
+      "body": "We sent a verification link to your inbox.",
+      "resendIn": "Resend in {time}",
+      "resend": "Resend email",
+      "done": "I verified my email"
+    }
+  }
+}

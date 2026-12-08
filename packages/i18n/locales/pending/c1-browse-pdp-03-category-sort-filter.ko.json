@@ -1,0 +1,23 @@
+{
+  "category": {
+    "title": "카테고리",
+    "all": "{name} 전체",
+    "empty": "아직 이 카테고리에 상품이 없어요.",
+    "count": "{count}개 상품",
+    "sort": {
+      "title": "정렬",
+      "recommended": "추천순",
+      "newest": "신상품순",
+      "popular": "인기순",
+      "priceAsc": "가격 낮은순",
+      "priceDesc": "가격 높은순"
+    },
+    "filter": {
+      "title": "필터",
+      "size": "사이즈",
+      "color": "색상",
+      "reset": "초기화",
+      "done": "완료"
+    }
+  }
+}

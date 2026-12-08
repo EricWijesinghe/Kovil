@@ -1,4 +1,5 @@
 import { Badge, Button, Empty, Failed, Field, GlassCard, listEntering, Screen, Txt, color, ListSkeleton } from "@kovil/ui";
+import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 import { listMySellerOrders, markSellerOrderPreparing, markSellerOrderShipped } from "../../../api/commerce";
@@ -82,6 +83,7 @@ function SellerOrderCard({ order, onChanged }: { order: SellerOrder; onChanged: 
       ) : null}
       {canMarkShipped(order) ? (
         <>
+          <Button label={t("barcode.title")} kind="glass" onPress={() => router.push({ pathname: "/(seller)/orders/scan", params: { orderId: order.id } })} />
           <Field label={t("order.carrier")} value={draft.carrierCode} autoCapitalize="none"
             error={errors.carrierCode ? t(errors.carrierCode) : undefined}
             onChangeText={(carrierCode) => setDraft({ ...draft, carrierCode })} />

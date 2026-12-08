@@ -58,6 +58,18 @@ class PaymentRepository {
         .optional();
   }
 
+  /** Only a live CREATED intent moves; a later expiry never shortens it. */
+  void extendIntent(UUID orderId, Instant until) {
+    jdbc.sql(
+            """
+            UPDATE payment_intent SET expires_at = :until, updated_at = now()
+            WHERE order_id = :o AND state = 'CREATED' AND expires_at < :until
+            """)
+        .param("o", orderId)
+        .param("until", Timestamp.from(until))
+        .update();
+  }
+
   void insertIntent(UUID id, UUID orderId, long buyerId, long amountKrw, Instant expiresAt) {
     jdbc.sql(
             """
