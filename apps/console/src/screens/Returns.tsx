@@ -8,7 +8,7 @@ import { formatKrw } from "../i18n/format";
 import { t } from "../i18n/useT";
 import { pickupLabel, refundKrw, timelineFor, toReturnFilter } from "../returns/returnRules";
 import { Gate } from "../ui/Gate";
-import { Badge, Failed, Loading, Muted, PageTitle, Panel } from "../ui/primitives";
+import { Badge, Failed, Loading, Muted, PageTitle, Panel, EmptyState } from "../ui/primitives";
 
 const returnsApi = createReturnsApi(createApiClient(env, navigator.language));
 
@@ -44,7 +44,7 @@ function ReturnsView() {
       </div>
       {list.isPending ? <Loading label={t("c.loading")} /> : null}
       {list.isError ? <Failed message={errorMessage(list.error)} retryLabel={t("c.retry")} onRetry={() => void list.refetch()} /> : null}
-      {list.data?.length === 0 ? <Muted>{t("ret.empty")}</Muted> : null}
+      {list.data?.length === 0 ? <EmptyState label={t("ret.empty")} /> : null}
       <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <ul className="flex flex-col gap-2">
           {(list.data ?? []).map((r) => (

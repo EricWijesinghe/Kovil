@@ -58,6 +58,25 @@ final class DefaultTranslationApi implements TranslationApi {
     return new TranslationResult(restored.get(), Outcome.TRANSLATED);
   }
 
+  @Override
+  public Optional<String> translateImage(String imageUrl, String targetLocale) {
+    if (imageUrl == null || imageUrl.isBlank()) {
+      throw new TranslationInputException("image url is required");
+    }
+    if (!SUPPORTED_LOCALES.contains(targetLocale)) {
+      throw new TranslationInputException("unsupported target locale: " + targetLocale);
+    }
+    if (!provider.enabled()) {
+      return Optional.empty();
+    }
+    try {
+      return provider.translateImage(imageUrl, targetLocale);
+    } catch (TranslationProviderException e) {
+      LOG.warn("image translation failed; keeping original image", e);
+      return Optional.empty();
+    }
+  }
+
   private static void validate(String text, String targetLocale) {
     if (text == null) {
       throw new TranslationInputException("text is required");

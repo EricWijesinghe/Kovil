@@ -3,7 +3,8 @@ import { Button, Glass, GlassCard, Loading, Failed, Press, Price, Screen, Txt, c
 import { ProductCouponSheet } from "../../../src/coupons/ProductCouponSheet";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { Share, StyleSheet, View, useWindowDimensions } from "react-native";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
+import { getMyReferral } from "../../../src/api/referral";
 import { useCart } from "../../../src/cart/CartProvider";
 import { findVariant, firstInStock, sizesOf } from "../../../src/catalog/variants";
 import { SizeChartSheet } from "../../../src/components/SizeChartSheet";
@@ -19,17 +20,20 @@ import { useLoadedProduct } from "../../../src/catalog/useLoadedProduct";
 import { FitSummary } from "../../../src/product/FitSummary";
 import { SizeRecommendationBadge } from "../../../src/fit/SizeRecommendationBadge";
 import { HeartButton } from "../../../src/likes/HeartButton";
+import { StockAlertButton } from "../../../src/likes/StockAlertButton";
 import { ProductGallery } from "../../../src/product/ProductGallery";
 import { SellerBlock } from "../../../src/product/SellerBlock";
 import { StickyBuyBar } from "../../../src/product/StickyBuyBar";
 import { ProductBadges } from "../../../src/product/ProductBadges";
+import { ProductDetails } from "../../../src/product/ProductDetails";
+import { ShareSheet } from "../../../src/share/ShareSheet";
+import { WEB_ORIGIN, buildShareUrl } from "../../../src/share/shareUrl";
 
 // Buy bar: 8pt rhythm, one-line shipping copy, ~72px pill plus 16px dock inset and 40px breathing room.
 const BUY_BAR_CLEARANCE = 128;
 import { stockState } from "../../../src/product/stock";
 
 const MAX_IMG = 640;
-const WEB_ORIGIN = (process.env.EXPO_PUBLIC_WEB_ORIGIN ?? "").replace(/\/+$/, "");
 const ADDED_MS = 1600;
 
 /** Product detail: gallery, KRW price, seller identity above the fold (FR-CUS-008), variant and size picker, sticky buy bar. */
@@ -42,11 +46,14 @@ export default function ProductScreen() {
   const [size, setSize] = useState("");
   const [colorName, setColorName] = useState("");
   const [added, setAdded] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [referralCode, setReferralCode] = useState<string | undefined>();
   const p = q.product;
   const { token } = useSession();
   const [couponsOpen, setCouponsOpen] = useState(false);
   const [asking, setAsking] = useState(false);
   const [askError, setAskError] = useState<string | null>(null);
+  const [showOriginal, setShowOriginal] = useState(false); // Translated view by default; the Details chip flips it
   // shortcut: ProductDetail has no sellerId in the schema yet (p2-growth-1 adds it); Follow stays hidden until then.
   const storeId = (p as (typeof p & { sellerId?: string }) | undefined)?.sellerId;
 
@@ -93,9 +100,11 @@ export default function ProductScreen() {
     setTimeout(() => setAdded(false), ADDED_MS);
   };
 
-  // Share links the web product page so messengers unfurl it; without a web origin (dev/mock) it shares text only.
-  const productUrl = WEB_ORIGIN ? `${WEB_ORIGIN}/${locale}/products/${p.id}` : undefined;
-  const share = () => void Share.share({ message: `${p.title} · ${formatKrw(p.priceKrw)}`, url: productUrl }).catch(() => undefined);
+  // The referral code is optional: a failed lookup shares the plain product link.
+  const openShare = () => {
+    setShareOpen(true);
+    if (token) void getMyReferral(token).then((s) => setReferralCode(s.code)).catch(() => undefined);
+  };
 
   return (
     <View style={{ flex: 1 }}>
@@ -104,15 +113,22 @@ export default function ProductScreen() {
           <Press onPress={() => router.back()} accessibilityLabel={t("shop.back")}>
             <Glass radius={radius.pill} strong style={styles.round}><Ionicons name="chevron-back" size={22} color={color.text} /></Glass>
           </Press>
-          <Press onPress={share} accessibilityLabel={t("shop.share")}>
+          <Press onPress={openShare} accessibilityLabel={t("shop.share")}>
             <Glass radius={radius.pill} strong style={styles.round}><Ionicons name="share-outline" size={22} color={color.text} /></Glass>
           </Press>
         </View>
-        <ProductGallery images={p.images} width={imgW} title={p.title} heroId={p.id} />
+        <ShareSheet
+          visible={shareOpen}
+          onClose={() => setShareOpen(false)}
+          url={buildShareUrl({ webOrigin: WEB_ORIGIN, locale, productId: p.id, referralCode })}
+          title={p.title}
+          priceLabel={formatKrw(p.priceKrw)}
+        />
+        <ProductGallery images={showOriginal ? (p.originalImages ?? p.images) : p.images} width={imgW} title={p.title} heroId={p.id} />
         <GlassCard style={{ padding: space.xl, gap: space.md }}>
           <ProductBadges isNew={!!p.isNew} isBest={!!p.isBest} />
           <Txt variant="caption" faint>{p.brand}</Txt>
-          <Txt variant="title">{p.title}</Txt>
+          <Txt variant="title">{showOriginal ? (p.originalTitle ?? p.title) : p.title}</Txt>
           <Price krw={p.priceKrw} compareAtKrw={p.compareAtKrw} size="display" />
           <Button label={t("coupon.product.button")} kind="glass" icon="ticket-outline" onPress={() => setCouponsOpen(true)} />
           <SellerBlock seller={p.seller} storeId={storeId} token={token ?? null} />
@@ -125,8 +141,10 @@ export default function ProductScreen() {
           <Txt variant="caption" tone={!canBuy ? color.danger : low ? color.urgency.text : color.success}>
             {!canBuy ? t("shop.soldOut") : low ? t("shop.lowStock", { count: stock }) : t("shop.inStock", { count: stock })}
           </Txt>
+          {!canBuy ? <StockAlertButton productId={p.id} token={token} /> : null}
           <SizeChartSheet rows={p.sizeChart} />
         </GlassCard>
+        <ProductDetails product={p} showOriginal={showOriginal} onToggleOriginal={() => setShowOriginal((v) => !v)} />
         <ReviewsSection productId={p.id} />
         <Button label={t("chat.product.ask")} kind="glass" busy={asking} onPress={() => askSeller(p.id)} />
         {askError ? <Txt variant="caption" accessibilityRole="alert" tone={color.danger}>{askError}</Txt> : null}
