@@ -40,7 +40,10 @@ final class EmailCopyEn {
                     "We received {amount} KRW for order {orderNo}.")),
             Map.entry(
                 ORDER_RECEIPT,
-                EmailCopy.of("Payment receipt", "Payment receipt", "Receipt for order {orderNo}: {amount} KRW paid.")),
+                EmailCopy.of(
+                    "Payment receipt",
+                    "Payment receipt",
+                    "Receipt for order {orderNo}: {amount} KRW paid.")),
             Map.entry(
                 VIRTUAL_ACCOUNT_ISSUED,
                 EmailCopy.of(

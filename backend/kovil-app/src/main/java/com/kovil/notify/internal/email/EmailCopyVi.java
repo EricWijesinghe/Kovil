@@ -41,7 +41,10 @@ final class EmailCopyVi {
                     "Chúng tôi đã nhận {amount} KRW cho đơn {orderNo}.")),
             Map.entry(
                 ORDER_RECEIPT,
-                EmailCopy.of("Biên lai thanh toán", "Biên lai thanh toán", "Biên lai đơn {orderNo}: đã thanh toán {amount} KRW.")),
+                EmailCopy.of(
+                    "Biên lai thanh toán",
+                    "Biên lai thanh toán",
+                    "Biên lai đơn {orderNo}: đã thanh toán {amount} KRW.")),
             Map.entry(
                 VIRTUAL_ACCOUNT_ISSUED,
                 EmailCopy.of(

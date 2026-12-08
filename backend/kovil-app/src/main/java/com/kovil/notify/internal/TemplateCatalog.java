@@ -65,7 +65,8 @@ final class TemplateCatalog {
   private static Map<TemplateKey, Template> english() {
     EnumMap<TemplateKey, Template> map = new EnumMap<>(TemplateKey.class);
     map.put(TemplateKey.ORDER_PLACED, new Template("Order received", "Order {orderNo}"));
-    map.put(TemplateKey.ORDER_RECEIPT, new Template("Payment receipt", "Receipt for order {orderNo}"));
+    map.put(
+        TemplateKey.ORDER_RECEIPT, new Template("Payment receipt", "Receipt for order {orderNo}"));
     map.put(
         TemplateKey.PAYMENT_CONFIRMED,
         new Template("Payment confirmed", "Order {orderNo}: {amount} KRW paid"));
