@@ -19,7 +19,10 @@ public final class AdminPaymentDtos {
       Instant dueAt,
       Instant createdAt) {}
 
-  /** A payment exception awaiting finance action. kind is OVERPAYMENT, AMOUNT_MISMATCH or REFUND_ACCOUNT_ERROR. */
+  /**
+   * A payment exception awaiting finance action. kind is OVERPAYMENT, AMOUNT_MISMATCH or
+   * REFUND_ACCOUNT_ERROR.
+   */
   public record PaymentExceptionRow(
       UUID id,
       String kind,

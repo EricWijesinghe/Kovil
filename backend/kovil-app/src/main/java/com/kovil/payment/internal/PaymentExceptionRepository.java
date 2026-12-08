@@ -78,13 +78,13 @@ class PaymentExceptionRepository {
   /** Marks an OPEN exception refunded. False when it was already resolved (lost a race). */
   boolean markRefunded(UUID id, long actorId, String reason) {
     return jdbc.sql(
-            "UPDATE payment_exception SET status = 'REFUNDED', resolved_reason = :r,"
-                + " resolved_by = :u, resolved_at = now()"
-                + " WHERE id = :id AND status = 'OPEN'")
-        .param("r", reason)
-        .param("u", actorId)
-        .param("id", id)
-        .update()
+                "UPDATE payment_exception SET status = 'REFUNDED', resolved_reason = :r,"
+                    + " resolved_by = :u, resolved_at = now()"
+                    + " WHERE id = :id AND status = 'OPEN'")
+            .param("r", reason)
+            .param("u", actorId)
+            .param("id", id)
+            .update()
         == 1;
   }
 

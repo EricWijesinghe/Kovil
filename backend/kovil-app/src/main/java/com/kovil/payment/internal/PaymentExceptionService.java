@@ -77,7 +77,12 @@ public class PaymentExceptionService {
       throw ProblemException.conflict("payment_exception.resolved", "exception already resolved");
     }
     payments.refundPartial(
-        exception.orderId(), exception.amountKrw(), 0, reason, exception.id(), body.refundAccount());
+        exception.orderId(),
+        exception.amountKrw(),
+        0,
+        reason,
+        exception.id(),
+        body.refundAccount());
     audit.append(
         new AuditEvent(
             actor.userId(),

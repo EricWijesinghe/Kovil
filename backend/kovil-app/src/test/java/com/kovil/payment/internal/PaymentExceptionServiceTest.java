@@ -98,8 +98,7 @@ class PaymentExceptionServiceTest {
 
   @Test
   void unknownStatusFilterIsRejected() {
-    assertThatThrownBy(() -> service.exceptions("DELETED"))
-        .isInstanceOf(ApiException.class);
+    assertThatThrownBy(() -> service.exceptions("DELETED")).isInstanceOf(ApiException.class);
     verifyNoInteractions(repository);
   }
 }
