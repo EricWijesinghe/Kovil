@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { api } from "../api/instance";
 import { Gate } from "../ui/Gate";
 import { CursorList } from "../ui/CursorList";
@@ -19,12 +20,14 @@ export function SellersScreen() {
           fetchPage={(cursor) => api.sellers(cursor)}
           emptyLabel={t("o.queueEmpty")}
           renderItem={(s) => (
-            <Panel className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-medium">{s.shopName}</span>
-              <span className="flex items-center gap-2 text-sm text-ink">
-                {t("cn.kycTitle")}: <Badge label={t(`cn.kyc.${s.kyc}`)} tone={KYC_TONE[s.kyc]} />
-              </span>
-            </Panel>
+            <Link to="/sellers/$id" params={{ id: s.id }} className="block">
+              <Panel className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-medium">{s.shopName}</span>
+                <span className="flex items-center gap-2 text-sm text-ink">
+                  {t("cn.kycTitle")}: <Badge label={t(`cn.kyc.${s.kyc}`)} tone={KYC_TONE[s.kyc]} />
+                </span>
+              </Panel>
+            </Link>
           )}
         />
       </>

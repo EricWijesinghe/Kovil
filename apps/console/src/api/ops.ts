@@ -63,6 +63,18 @@ export interface SellerKycDetail {
   shopName: string;
   kyc: KycSummary;
   history: KycHistoryEntry[];
+  /** Seller's user account id: sanctions target users. */
+  userPublicId: string;
+}
+
+export type SellerSanctionKind = "WARN" | "SELLING_SUSPENSION" | "ACCOUNT_SUSPENSION";
+
+/** Mirrors TrustDtos.SanctionRequest; reason is required (max 500). */
+export interface SellerSanctionBody {
+  subjectType: "USER";
+  targetPublicId: string;
+  kind: SellerSanctionKind;
+  reason: string;
 }
 
 export const createOpsApi = (client: ApiClient) => ({
@@ -77,6 +89,8 @@ export const createOpsApi = (client: ApiClient) => ({
   sellerApplications: (cursor?: string) => client.get<Page<SellerApplication>>("/v1/admin/seller-applications", { cursor }),
   /** Seller KYC detail by seller public id (STAFF+). */
   sellerKyc: (sellerId: string) => client.get<SellerKycDetail>(`/v1/admin/sellers/${sellerId}/kyc`),
+  /** Warn, restrict selling, or suspend the account. Permission trust:sanction:write. */
+  issueSellerSanction: (body: SellerSanctionBody) => client.send<unknown>("POST", "/v1/admin/trust/sanctions", body),
   approveApplication: (id: string) => client.send<SellerApplication>("POST", `/v1/admin/seller-applications/${id}/approve`),
   rejectApplication: (id: string, reason: string) =>
     client.send<SellerApplication>("POST", `/v1/admin/seller-applications/${id}/reject`, { reason }),

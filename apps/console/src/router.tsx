@@ -14,6 +14,7 @@ import { t } from "./i18n/useT";
 import { DashboardScreen } from "./screens/Dashboard";
 import { ReviewQueueScreen, ReviewDetailScreen } from "./screens/Review";
 import { SellersScreen } from "./screens/Sellers";
+import { SellerDetailScreen } from "./screens/SellerDetail";
 import { OrdersScreen } from "./screens/Orders";
 import { UsersScreen } from "./screens/Users";
 import { AuditScreen } from "./screens/Audit";
@@ -86,6 +87,7 @@ const routeTree = rootRoute.addChildren([
   route("/review", ReviewQueueScreen, "review"),
   route("/review/$id", ReviewDetailScreen, "review"),
   route("/sellers", SellersScreen, "sellers"),
+  route("/sellers/$id", SellerDetailScreen, "sellers"),
   route("/orders", OrdersScreen, "orders"),
   route("/review-reports", ReviewReportsScreen, "reviewReports"),
   route("/seller-applications", SellerApplicationsScreen, "sellerApplications"),

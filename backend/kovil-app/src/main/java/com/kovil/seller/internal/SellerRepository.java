@@ -193,6 +193,14 @@ class SellerRepository {
         .list();
   }
 
+  /** Public id of the seller's user account; staff sanctions target users, not sellers. */
+  Optional<UUID> userPublicId(long userId) {
+    return jdbc.sql("SELECT public_id FROM users WHERE id = :uid")
+        .param("uid", userId)
+        .query((rs, n) -> rs.getObject("public_id", UUID.class))
+        .optional();
+  }
+
   List<ProfileRow> pageProfiles(long afterUserId, int limit) {
     return jdbc.sql(PROFILE_SELECT + " WHERE user_id > :after ORDER BY user_id LIMIT :limit")
         .param("after", afterUserId)
