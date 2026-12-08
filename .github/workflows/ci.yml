@@ -233,6 +233,23 @@ jobs:
           fail-on: ERR
           err-ignore: packages/api/oasdiff-ignore.txt
 
+  migration-order:
+    if: github.event_name == 'pull_request'
+    runs-on: ${{ vars.KOVIL_RUNNER && !github.event.pull_request.head.repo.fork && vars.KOVIL_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - name: Unit test the version guard
+        run: node --test scripts/check-migration-versions.test.mjs
+      - name: New migrations must sit above the base branch max version (outOfOrder is off)
+        env: { BASE_REF: "${{ github.base_ref }}" }
+        run: |
+          git fetch --depth=1 origin "$BASE_REF"
+          node scripts/check-migration-versions.mjs "origin/$BASE_REF"
+
   gitleaks:
     # Pinned to GitHub-hosted: gitleaks-action's SARIF artifact upload resolves rootDirectory from the runner HOME,
     # which fails on self-hosted runners whose _work dir is outside HOME.
@@ -258,7 +275,7 @@ jobs:
 
   ci:
     if: always()
-    needs: [changes, backend, image-smoke, js, terraform, dockerfile, openapi-diff, gitleaks, dependency-review]
+    needs: [changes, backend, image-smoke, js, terraform, dockerfile, openapi-diff, migration-order, gitleaks, dependency-review]
     runs-on: ${{ vars.KOVIL_RUNNER && !github.event.pull_request.head.repo.fork && vars.KOVIL_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions: {}
