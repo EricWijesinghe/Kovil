@@ -16,8 +16,8 @@ import org.springframework.stereotype.Service;
 
 /**
  * Weekly settlement statement, Monday to Monday in Asia/Seoul. Totals are summed from the ledger;
- * nothing is written. shortcut: the payment-time coupon and point coverage is not split out yet,
- * so the discount remainder posted to fee revenue at payment is left out of commission.
+ * nothing is written. shortcut: the payment-time coupon and point coverage is not split out yet, so
+ * the discount remainder posted to fee revenue at payment is left out of commission.
  */
 @Service
 public class WeeklyStatementService {

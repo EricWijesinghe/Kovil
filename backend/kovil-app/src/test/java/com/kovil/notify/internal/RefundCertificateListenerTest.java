@@ -23,10 +23,6 @@ class RefundCertificateListenerTest {
         .on(new RefundCertificateRequested(42L, order, 20_000, "AP-123"));
 
     verify(notify)
-        .enqueue(
-            eq(42L),
-            eq(NotifyCategory.SERVICE),
-            eq(TemplateKey.REFUND_CERTIFICATE),
-            anyMap());
+        .enqueue(eq(42L), eq(NotifyCategory.SERVICE), eq(TemplateKey.REFUND_CERTIFICATE), anyMap());
   }
 }

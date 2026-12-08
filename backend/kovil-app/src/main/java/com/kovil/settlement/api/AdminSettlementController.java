@@ -44,8 +44,7 @@ public class AdminSettlementController {
   /** Weekly statement (Monday to Monday, Asia/Seoul) containing {@code date}; default this week. */
   @GetMapping("/weekly")
   @PreAuthorize("hasAuthority('" + FINANCE_SETTLEMENT_READ + "')")
-  public WeeklyStatement weekly(
-      @RequestParam(value = "date", required = false) LocalDate date) {
+  public WeeklyStatement weekly(@RequestParam(value = "date", required = false) LocalDate date) {
     return weekly.weekOf(date == null ? LocalDate.now(clock.withZone(KST)) : date);
   }
 }

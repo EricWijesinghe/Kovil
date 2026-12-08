@@ -29,8 +29,7 @@ class PaymentRefundAdminServiceTest {
   private static final UUID ORDER = UUID.fromString("0190a000-0000-7000-8000-000000000002");
   private static final Actor FINANCE = new Actor(9L, EnumSet.of(Role.ADMIN));
 
-  private final PaymentRefundAdminRepository repository =
-      mock(PaymentRefundAdminRepository.class);
+  private final PaymentRefundAdminRepository repository = mock(PaymentRefundAdminRepository.class);
   private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
   private final AuditWriter audit = mock(AuditWriter.class);
   private final PaymentRefundAdminService service =
@@ -48,8 +47,7 @@ class PaymentRefundAdminServiceTest {
 
     service.resendCertificate(FINANCE, PAYMENT);
 
-    verify(events)
-        .publishEvent(new RefundCertificateRequested(42L, ORDER, 20_000, "AP-123"));
+    verify(events).publishEvent(new RefundCertificateRequested(42L, ORDER, 20_000, "AP-123"));
     verify(audit).append(any(AuditEvent.class));
   }
 

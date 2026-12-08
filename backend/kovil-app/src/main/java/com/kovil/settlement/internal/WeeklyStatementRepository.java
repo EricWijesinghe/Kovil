@@ -31,9 +31,7 @@ class WeeklyStatementRepository {
         .query(
             (rs, n) ->
                 new LedgerSum(
-                    rs.getString("event_type"),
-                    rs.getString("account_code"),
-                    rs.getLong("amount")))
+                    rs.getString("event_type"), rs.getString("account_code"), rs.getLong("amount")))
         .list();
   }
 }

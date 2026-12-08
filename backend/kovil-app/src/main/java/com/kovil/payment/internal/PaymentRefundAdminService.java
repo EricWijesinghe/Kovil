@@ -15,8 +15,8 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 /**
- * Finance refund lookup and cancellation certificate resend. Reads only; no money moves. The
- * resend is published as an event; the notify module sends it.
+ * Finance refund lookup and cancellation certificate resend. Reads only; no money moves. The resend
+ * is published as an event; the notify module sends it.
  */
 @Service
 public class PaymentRefundAdminService {
