@@ -2,6 +2,8 @@
   "name": "@kovil/web",
   "version": "0.0.0",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Eric Wijesinghe <EricWijesinghe@hotmail.com>",
   "description": "Public website (Next.js App Router, OpenNext on Cloudflare Workers, ADR-007).",
   "type": "module",
   "scripts": {

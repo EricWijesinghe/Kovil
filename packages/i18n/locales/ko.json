@@ -1681,7 +1681,8 @@
     "privacy": "개인정보처리방침",
     "refund": "청약철회·환불 정책",
     "youth": "청소년보호정책",
-    "business": "사업자 정보"
+    "business": "사업자 정보",
+    "copyright": "© 2026 Eric Wijesinghe <EricWijesinghe@hotmail.com>. All rights reserved."
   },
   "newcomer": {
     "hub": {
@@ -2138,5 +2139,12 @@
       "roleFailed": "권한을 변경하지 못했어요.",
       "removeFailed": "직원을 삭제하지 못했어요."
     }
+  },
+  "roles": {
+    "CUSTOMER": "고객",
+    "SELLER": "판매자",
+    "STAFF": "직원",
+    "ADMIN": "오너",
+    "DEVELOPER": "개발자 / 슈퍼 유저"
   }
 }

@@ -81,6 +81,11 @@ class SecurityConfig {
     "/v1/notify/ses/events"
   };
 
+  /** Console API. Method-level @PreAuthorize adds narrower checks on top. */
+  static final String ADMIN_ROUTES = "/v1/admin/**";
+
+  static final String[] ADMIN_ROLES = {"DEVELOPER", "ADMIN", "FINANCE", "STAFF"};
+
   @Bean
   SecurityFilterChain apiFilterChain(HttpSecurity http, RolePermissionService perms)
       throws Exception {
@@ -95,6 +100,10 @@ class SecurityConfig {
                     .permitAll()
                     .requestMatchers(HttpMethod.POST, PUBLIC_POST_ROUTES)
                     .permitAll()
+                    // Console surface: SELLER and CUSTOMER are refused here, before any controller
+                    // runs.
+                    .requestMatchers(ADMIN_ROUTES)
+                    .hasAnyRole(ADMIN_ROLES)
                     .anyRequest()
                     .authenticated())
         .exceptionHandling(

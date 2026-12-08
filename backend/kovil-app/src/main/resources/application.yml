@@ -29,6 +29,11 @@ server:
     include-stacktrace: never
     include-message: never
 
+info:
+  app:
+    author: "Eric Wijesinghe <EricWijesinghe@hotmail.com>"
+    license: "Proprietary. Copyright (c) 2026 Eric Wijesinghe. All rights reserved."
+
 management:
   endpoints:
     web:
@@ -42,6 +47,11 @@ management:
 # Auth and PII keys: required at startup, no defaults (fail fast). Local dev sets them from a
 # gitignored env file. Generate the JWK with ECKeyGenerator(Curve.P_256); keys are never logged.
 kovil:
+  # First-run DEVELOPER grant (DeveloperBootstrap): applies once, while no DEVELOPER exists. Blank email disables it.
+  bootstrap:
+    developer:
+      email: ${KOVIL_BOOTSTRAP_DEVELOPER_EMAIL:EricWijesinghe@hotmail.com}
+      display-name: ${KOVIL_BOOTSTRAP_DEVELOPER_NAME:Eric Wijesinghe}
   crypto:
     data-key: ${KOVIL_DATA_KEY}
     blind-index-key: ${KOVIL_BLIND_INDEX_KEY}
