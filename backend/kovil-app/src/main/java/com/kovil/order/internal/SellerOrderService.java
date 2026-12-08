@@ -27,11 +27,17 @@ public class SellerOrderService {
   private final OrderRepository repo;
   private final OrderViews views;
   private final ApplicationEventPublisher events;
+  private final OrderService orders;
 
-  SellerOrderService(OrderRepository repo, OrderViews views, ApplicationEventPublisher events) {
+  SellerOrderService(
+      OrderRepository repo,
+      OrderViews views,
+      ApplicationEventPublisher events,
+      OrderService orders) {
     this.repo = repo;
     this.views = views;
     this.events = events;
+    this.orders = orders;
   }
 
   @Transactional(readOnly = true)
@@ -48,6 +54,14 @@ public class SellerOrderService {
     SellerOrderRow group = lock(sellerId, id);
     repo.updateSellerOrderStatus(id, group.status().moveTo(PREPARING));
     syncOrder(group.orderId());
+    return views.sellerView(reload(sellerId, id));
+  }
+
+  /** Sold out: the shared cancel path refunds in full and restores coupon and points. */
+  @Transactional
+  public SellerOrder markSoldOut(long sellerId, UUID id) {
+    SellerOrderRow group = lock(sellerId, id);
+    orders.cancelSoldOut(group.orderId());
     return views.sellerView(reload(sellerId, id));
   }
 
