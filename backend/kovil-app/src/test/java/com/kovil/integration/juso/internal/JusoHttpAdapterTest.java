@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.kovil.address.api.AddressDtos.CandidateView;
 import com.kovil.address.api.AddressLang;
 import com.kovil.address.api.AddressSearchUnavailableException;
+import com.kovil.integration.FakeIntegrationCredentials;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -92,6 +93,6 @@ class JusoHttpAdapterTest {
             Duration.ofSeconds(5),
             maxAttempts,
             Duration.ofMillis(1));
-    return new JusoHttpAdapter(props, Clock.systemUTC());
+    return new JusoHttpAdapter(props, new FakeIntegrationCredentials(), Clock.systemUTC());
   }
 }

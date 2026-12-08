@@ -48,6 +48,13 @@ html {
   --color-trust: #111111;
   --color-trust-text: #111111;
   --color-brand: #ff3e8a;
+  /* Admin sidebar: dark grey + red ADMIN chip (prototype a-login), so it reads apart from the seller center. */
+  --color-console-side: #1f1f1f;
+  --color-console-side-text: #bbbbbb;
+  --color-console-side-muted: #888888;
+  --color-console-side-hover: rgb(255 255 255 / 0.07);
+  --color-console-side-active: rgb(255 255 255 / 0.12);
+  --color-admin-chip: #f04438;
   --ease-apple: cubic-bezier(0.32, 0.72, 0, 1);
   /* Slight overshoot for toast pop-in; settles without bounce on reduced motion. */
   --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
@@ -93,6 +100,8 @@ html {
       radial-gradient(44rem 40rem at 20% 110%, rgb(110 231 193 / 0.16), transparent 60%),
       linear-gradient(180deg, #ffffff 0%, var(--color-sky) 100%);
     background-attachment: fixed;
+    /* Notch and home-indicator insets (viewport-fit=cover); border-box keeps min-h-dvh from overflowing. */
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
   /* Glass over the aurora: frosted fill, lit top edge, blue-tinted hairline, soft depth. */
   .glass {

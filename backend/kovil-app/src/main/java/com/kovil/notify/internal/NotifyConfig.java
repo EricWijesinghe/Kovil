@@ -25,15 +25,6 @@ class NotifyConfig {
 
   @Bean
   @ConditionalOnProperty(
-      name = "kovil.notify.sms.provider",
-      havingValue = "local",
-      matchIfMissing = true)
-  DeliveryGateway localSmsGateway() {
-    return new LoggingGateway(NotifyChannel.SMS);
-  }
-
-  @Bean
-  @ConditionalOnProperty(
       name = "kovil.notify.email.provider",
       havingValue = "local",
       matchIfMissing = true)
@@ -41,7 +32,10 @@ class NotifyConfig {
     return new LoggingGateway(NotifyChannel.EMAIL);
   }
 
-  /** Push and AlimTalk default to fail-closed: an unset provider never reports a fake send. */
+  /**
+   * Push defaults to fail-closed: an unset provider never reports a fake send. SMS and AlimTalk are
+   * SOLAPI adapters that fall back to local or fail-closed themselves (integration.solapi).
+   */
   @Bean
   @ConditionalOnProperty(name = "kovil.notify.push.provider", havingValue = "local")
   DeliveryGateway localPushGateway() {
@@ -55,21 +49,6 @@ class NotifyConfig {
       matchIfMissing = true)
   DeliveryGateway unconfiguredPushGateway() {
     return new UnconfiguredGateway(NotifyChannel.PUSH);
-  }
-
-  @Bean
-  @ConditionalOnProperty(name = "kovil.notify.alimtalk.provider", havingValue = "local")
-  DeliveryGateway localAlimtalkGateway() {
-    return new LoggingGateway(NotifyChannel.ALIMTALK);
-  }
-
-  @Bean
-  @ConditionalOnProperty(
-      name = "kovil.notify.alimtalk.provider",
-      havingValue = "none",
-      matchIfMissing = true)
-  DeliveryGateway unconfiguredAlimtalkGateway() {
-    return new UnconfiguredGateway(NotifyChannel.ALIMTALK);
   }
 
   @Bean

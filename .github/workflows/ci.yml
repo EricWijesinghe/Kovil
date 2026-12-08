@@ -98,7 +98,7 @@ jobs:
       - if: steps.lock.outputs.present == 'true'
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - if: steps.lock.outputs.present == 'true'
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version-file: .node-version, cache: pnpm }
       - if: steps.lock.outputs.present == 'true'
         run: pnpm install --frozen-lockfile
@@ -232,7 +232,9 @@ jobs:
           err-ignore: packages/api/oasdiff-ignore.txt
 
   gitleaks:
-    runs-on: ${{ vars.KOVIL_RUNNER && !github.event.pull_request.head.repo.fork && vars.KOVIL_RUNNER || 'ubuntu-24.04' }}
+    # Pinned to GitHub-hosted: gitleaks-action's SARIF artifact upload resolves rootDirectory from the runner HOME,
+    # which fails on self-hosted runners whose _work dir is outside HOME.
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions: { contents: read, pull-requests: read } # gitleaks lists the PR's commits
     steps:
