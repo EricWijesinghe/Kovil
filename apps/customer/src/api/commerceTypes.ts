@@ -16,7 +16,7 @@ export type Shipment = Schemas["Shipment"];
 export type SellerOrder = Schemas["SellerOrder"];
 
 // shortcut: Order/OrderSummary status unions still hand-written (schema OrderStatus is PENDING_PAYMENT/PURCHASE_CONFIRMED/...; Order.sellers shape differs), migrate when orders UI is updated.
-export type OrderStatus = "CREATED" | "PAID" | "PARTIAL" | "CANCELLED" | "FAILED";
+export type OrderStatus = "CREATED" | "PAID" | "PARTIAL" | "CANCELLED" | "FAILED" | "REFUNDED";
 
 export interface OrderSummary {
   id: string;

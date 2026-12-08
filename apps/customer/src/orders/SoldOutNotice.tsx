@@ -1,4 +1,4 @@
-import { Button, GlassCard, Icon, Txt, formatKrw } from "@kovil/ui";
+import { Button, GlassCard, Icon, Txt, color, formatKrw } from "@kovil/ui";
 import { StyleSheet, View } from "react-native";
 import type { Order } from "../api/commerceTypes";
 import { useT } from "../i18n";
@@ -9,7 +9,7 @@ export function SoldOutNotice({ order, onRefundHelp }: { order: Order; onRefundH
   return (
     <GlassCard strong>
       <View style={styles.head}>
-        <Icon name="bag" size={24} />
+        <Icon name="bag" size={24} color={color.text} />
         <View style={styles.headText}>
           <Txt variant="bodyLg">{t("order.soldOut.title")}</Txt>
           <Txt variant="caption" dim>{t("order.soldOut.body")}</Txt>
