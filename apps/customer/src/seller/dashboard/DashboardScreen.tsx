@@ -48,6 +48,7 @@ export default function SellerDashboardScreen() {
       ) : null}
       <Button label={t("sellerDash.openMoney")} kind="glass" onPress={() => router.push("/(seller)/money")} />
       <Button label={t("sellerDash.openQna")} kind="glass" onPress={() => router.push("/(seller)/qna")} />
+      <Button label={t("sellerOps.returns.title")} kind="glass" onPress={() => router.push("/(seller)/returns")} />
     </Screen>
   );
 }
