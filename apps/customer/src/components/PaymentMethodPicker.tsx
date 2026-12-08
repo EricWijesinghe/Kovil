@@ -3,7 +3,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Pressable, View } from "react-native";
 import { useT } from "../i18n";
 import type { CheckoutMethodOption } from "../api/paymentMethods";
-import { pgFeePercent, type PayMethodCode } from "../payment/methods";
+import { orderMethods, pgFeePercent, type PayMethodCode } from "../payment/methods";
 
 const LABEL_KEY: Record<PayMethodCode, string> = {
   KOREAN_CARD: "payment.method.koreanCard",
@@ -44,7 +44,7 @@ export function PaymentMethodPicker({
         <Ionicons name="shield-checkmark" size={16} color={color.trust.text} />
         <Txt variant="bodyLg">{t("payment.methodTitle")}</Txt>
       </View>
-      {methods.map((m) => {
+      {orderMethods(methods).map((m) => {
         const selected = value === m.method;
         return (
           <Pressable

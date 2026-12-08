@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pgFeePercent, toSelection } from "./methods";
+import { orderMethods, paymentNotice, pgFeePercent, toSelection, type PayMethodCode } from "./methods";
 
 describe("toSelection", () => {
   it("maps both card codes to the standard CARD path", () => {
@@ -16,6 +16,33 @@ describe("toSelection", () => {
 
   it("rejects PayPal, which stays hidden until P2-03", () => {
     expect(() => toSelection("PAYPAL")).toThrow("PAYPAL_NOT_AVAILABLE");
+  });
+});
+
+describe("paymentNotice", () => {
+  it("returns the KRW box for overseas cards, the Korean ID line for Korean cards, the bank line for transfer", () => {
+    expect(paymentNotice("OVERSEAS_CARD")).toBe("OVERSEAS_KRW");
+    expect(paymentNotice("KOREAN_CARD")).toBe("KOREAN_ID");
+    expect(paymentNotice("BANK_TRANSFER")).toBe("BANK");
+  });
+
+  it("shows no notice for easy pays or no selection", () => {
+    expect(paymentNotice("KAKAO_PAY")).toBeNull();
+    expect(paymentNotice(null)).toBeNull();
+  });
+});
+
+describe("orderMethods", () => {
+  it("puts the overseas card first and keeps the rest in prototype order", () => {
+    const codes: PayMethodCode[] = ["TOSS_PAY", "BANK_TRANSFER", "KOREAN_CARD", "OVERSEAS_CARD"];
+    const ordered = orderMethods(codes.map((method) => ({ method, pgFeeBp: null })));
+    expect(ordered.map((m) => m.method)).toEqual(["OVERSEAS_CARD", "KOREAN_CARD", "BANK_TRANSFER", "TOSS_PAY"]);
+  });
+
+  it("does not mutate its input", () => {
+    const input = [{ method: "KOREAN_CARD" as const }, { method: "OVERSEAS_CARD" as const }];
+    orderMethods(input);
+    expect(input[0].method).toBe("KOREAN_CARD");
   });
 });
 
