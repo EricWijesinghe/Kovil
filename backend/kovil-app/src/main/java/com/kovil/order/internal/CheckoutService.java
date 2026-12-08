@@ -5,11 +5,11 @@ import com.kovil.cart.api.CartLine;
 import com.kovil.catalog.api.CatalogSkuApi;
 import com.kovil.catalog.api.SkuSnapshot;
 import com.kovil.inventory.api.InventoryApi;
-import com.kovil.loyalty.api.LoyaltyApi;
 import com.kovil.order.api.OrderDtos.CheckoutOrder;
 import com.kovil.order.api.OrderDtos.CheckoutPreview;
 import com.kovil.order.api.OrderEvents.OrderPlaced;
 import com.kovil.order.api.OrderEvents.PointsSpendRequested;
+import com.kovil.order.api.PointsRedemptionRule;
 import com.kovil.order.internal.CheckoutPricing.PricedCart;
 import com.kovil.order.internal.CheckoutPricing.PricedLine;
 import com.kovil.order.internal.OrderRows.NewLine;
@@ -50,7 +50,7 @@ public class CheckoutService {
   private final PromoApi promo;
   private final TimeDealApi timeDeals;
   private final PaymentApi payments;
-  private final LoyaltyApi loyalty;
+  private final PointsRedemptionRule loyalty;
   private final Clock clock;
 
   CheckoutService(
@@ -62,7 +62,7 @@ public class CheckoutService {
       PromoApi promo,
       TimeDealApi timeDeals,
       PaymentApi payments,
-      LoyaltyApi loyalty,
+      PointsRedemptionRule loyalty,
       Clock clock) {
     this.loyalty = loyalty;
     this.payments = payments;

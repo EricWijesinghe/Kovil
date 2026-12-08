@@ -12,12 +12,6 @@ public interface LoyaltyApi {
   void spendAtCheckout(long buyerId, UUID orderId, long points, long orderTotalKrw);
 
   /**
-   * Checks a redemption against the minimum use and the checkout cap that spend enforces, without
-   * debiting anything. Checkout quotes call it so the buyer sees the same rule up front.
-   */
-  void requireRedeemable(long points, long orderTotalKrw);
-
-  /**
    * Points a return of returnedKrw would claw back (earned) and restore (spent), with the same math
    * the reversal listener applies. Read-only: used by the return quote.
    */
