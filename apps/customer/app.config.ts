@@ -14,6 +14,14 @@ const config: ExpoConfig = {
   slug: "kovil",
   scheme: "kovil",
   version: "0.1.0",
+  // Fingerprint runtime: OTA updates only reach builds whose native layer matches (native change = new runtime, no OTA).
+  runtimeVersion: { policy: "fingerprint" },
+  // Set KOVIL_EAS_PROJECT_ID once `eas init` has run (repo variable EAS_PROJECT_ID in CI); unset keeps OTA disabled.
+  ...(process.env.KOVIL_EAS_PROJECT_ID
+    ? {
+        updates: { url: `https://u.expo.dev/${process.env.KOVIL_EAS_PROJECT_ID}` },
+      }
+    : {}),
   orientation: "portrait",
   userInterfaceStyle: "light",
   backgroundColor: "#07061A",
