@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+html {
+  color-scheme: light;
+}
+
 /* Pretendard Variable, self-hosted (SIL OFL, see public/fonts/PRETENDARD-OFL.txt). Same subsets as apps/web. */
 @font-face {
   font-family: "Pretendard Variable";
