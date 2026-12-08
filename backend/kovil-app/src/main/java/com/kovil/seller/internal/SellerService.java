@@ -159,8 +159,7 @@ public class SellerService implements SellerApi {
                     new KycHistoryEntry(
                         r.status().name(), r.reviewNote(), r.submittedAt(), r.updatedAt()))
             .toList();
-    UUID userPublicId =
-        repo.userPublicId(p.userId()).orElseThrow(SellerErrors::notFound);
+    UUID userPublicId = repo.userPublicId(p.userId()).orElseThrow(SellerErrors::notFound);
     return new AdminSellerKyc(p.publicId(), p.shopName(), kyc, history, userPublicId);
   }
 
