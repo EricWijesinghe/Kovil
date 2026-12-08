@@ -61,3 +61,24 @@ resource "aws_db_instance" "this" {
   performance_insights_enabled    = true
   performance_insights_kms_key_id = aws_kms_key.this.arn
 }
+
+# Off by default (count 0). Enabling it needs the app side too: KOVIL_DB_REPLICA_ENABLED=true and
+# KOVIL_DB_REPLICA_URL set to replica_addresses[0] (backend shared/db).
+resource "aws_db_instance" "replica" {
+  count                           = var.read_replica_count
+  identifier                      = "kovil-${var.env}-replica-${count.index + 1}"
+  replicate_source_db             = aws_db_instance.this.identifier
+  instance_class                  = coalesce(var.read_replica_instance_class, var.instance_class)
+  storage_encrypted               = true
+  kms_key_id                      = aws_kms_key.this.arn
+  db_subnet_group_name            = aws_db_subnet_group.this.name
+  vpc_security_group_ids          = [aws_security_group.db.id]
+  parameter_group_name            = aws_db_parameter_group.this.name
+  publicly_accessible             = false
+  deletion_protection             = var.deletion_protection
+  skip_final_snapshot             = true
+  auto_minor_version_upgrade      = true
+  copy_tags_to_snapshot           = true
+  performance_insights_enabled    = true
+  performance_insights_kms_key_id = aws_kms_key.this.arn
+}
