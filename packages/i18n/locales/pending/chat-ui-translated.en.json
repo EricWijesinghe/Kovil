@@ -1,0 +1,22 @@
+{
+  "chat.title": "Chat",
+  "chat.list.aria": "Chat list",
+  "chat.filter.all": "All",
+  "chat.filter.questions": "Questions",
+  "chat.filter.orderIssues": "Order issues",
+  "chat.tag.exchange": "Exchange",
+  "chat.unread": "Unread message",
+  "chat.empty.title": "No chats yet",
+  "chat.empty.body": "Ask sellers anything in your language. We translate both ways.",
+  "chat.room.aria": "Conversation",
+  "chat.room.back": "Back to chats",
+  "chat.room.system": "Messages are translated automatically. Phone numbers and addresses are hidden from translation.",
+  "chat.room.seen": "Seen",
+  "chat.room.translated": "Translated",
+  "chat.room.seeOriginal": "See original",
+  "chat.room.hideOriginal": "Hide original",
+  "chat.room.originalLabel": "Original",
+  "chat.room.composeLabel": "Message",
+  "chat.room.composePlaceholder": "Type a message",
+  "chat.room.send": "Send"
+}

@@ -114,9 +114,23 @@ export function demoOrder(id: string): Order {
  * Response for a demo API call. Only the paths the customer screens reach in demo mode are mapped;
  * anything else throws so a missing fixture shows up as an error state, not as fake data.
  */
+// Demo claim for the seller claim review flow (S-27/S-28): approve or reject flips the shared status.
+let demoClaimStatus: "REQUESTED" | "APPROVED" | "REJECTED" = "REQUESTED";
+const demoClaim = () => ({
+  id: "r-demo-claim-1", orderId: "o-2612002", sellerOrderId: "so-2612002", orderLineId: "ol-2612002-1",
+  kind: "RETURN", reasonCode: "SIZE_MISMATCH", qty: 1, status: demoClaimStatus, refundAmountKrw: null,
+  replacementLineId: null, pickupCarrier: null, pickupTrackingNo: null, requestedAt: "2026-12-07T09:30:00+09:00",
+});
+
 export function demoResponse(path: string, method: string): unknown {
   const pathname = path.split("?")[0] ?? path;
   if (method === "GET" && pathname === "/v1/me/addresses") return [ADDRESS];
+  if (method === "GET" && pathname === "/v1/seller/returns") return [demoClaim()];
+  const decision = /^\/v1\/seller\/returns\/[^/]+\/(approve|reject)$/.exec(pathname);
+  if (method === "POST" && decision?.[1]) {
+    demoClaimStatus = decision[1] === "approve" ? "APPROVED" : "REJECTED";
+    return demoClaim();
+  }
   if (method === "GET" && pathname === "/v1/deals") return DEMO_DEALS;
   if (method === "GET" && pathname === "/v1/me/likes") return { items: DEMO_LIKES, nextCursor: null };
   if (method === "GET" && pathname === "/v1/me/coupons") return [];

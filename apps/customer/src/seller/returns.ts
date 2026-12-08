@@ -5,6 +5,8 @@ export const NOTE_MAX = 500;
 
 /** Approve and reject are only valid while the return awaits a decision (openapi 409 otherwise). */
 export const canDecide = (r: Pick<ReturnView, "status">): boolean => r.status === "REQUESTED";
+/** Approved claims wait for the buyer to ship the item back. */
+export const awaitsReturn = (r: Pick<ReturnView, "status">): boolean => r.status === "APPROVED";
 /** Inspection runs once the seller has received the goods back. */
 export const canInspect = (r: Pick<ReturnView, "status">): boolean => r.status === "RECEIVED";
 

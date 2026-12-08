@@ -68,8 +68,9 @@ class SettlementRepository {
     jdbc.sql(
             """
             INSERT INTO seller_settlement (seller_order_id, order_id, seller_id, fee_policy_id,
-                gross_krw, commission_krw, pg_fee_krw, payable_krw)
-            VALUES (:so, :o, :s, :p, :g, :c, :f, :pay)
+                gross_krw, commission_krw, pg_fee_krw, payable_krw,
+                commission_rate_bp, pg_fee_rate_bp)
+            VALUES (:so, :o, :s, :p, :g, :c, :f, :pay, :cr, :fr)
             ON CONFLICT (seller_order_id) DO NOTHING""")
         .param("so", sellerOrderId)
         .param("o", orderId)
@@ -79,6 +80,8 @@ class SettlementRepository {
         .param("c", s.commissionKrw())
         .param("f", s.pgFeeKrw())
         .param("pay", s.payableKrw())
+        .param("cr", policy.rateBp())
+        .param("fr", policy.pgPassThroughBp())
         .update();
   }
 

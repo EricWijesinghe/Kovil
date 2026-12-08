@@ -1,0 +1,22 @@
+{
+  "chat.title": "채팅",
+  "chat.list.aria": "채팅 목록",
+  "chat.filter.all": "전체",
+  "chat.filter.questions": "문의",
+  "chat.filter.orderIssues": "주문 문제",
+  "chat.tag.exchange": "교환",
+  "chat.unread": "읽지 않은 메시지",
+  "chat.empty.title": "아직 채팅이 없어요",
+  "chat.empty.body": "판매자에게 원하는 언어로 편하게 물어보세요. 양방향으로 번역해요.",
+  "chat.room.aria": "대화",
+  "chat.room.back": "채팅 목록으로",
+  "chat.room.system": "메시지는 자동으로 번역돼요. 전화번호와 주소는 번역에서 가려져요.",
+  "chat.room.seen": "읽음",
+  "chat.room.translated": "번역됨",
+  "chat.room.seeOriginal": "원문 보기",
+  "chat.room.hideOriginal": "원문 숨기기",
+  "chat.room.originalLabel": "원문",
+  "chat.room.composeLabel": "메시지",
+  "chat.room.composePlaceholder": "메시지를 입력하세요",
+  "chat.room.send": "보내기"
+}

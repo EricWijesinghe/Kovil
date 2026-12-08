@@ -1,4 +1,4 @@
-import { atLeast, canSeeSetting, isConsoleRole, mayAssignRole, mayEditUserRole } from "./policy";
+import { atLeast, canManageSellerCoupons, canSeeSetting, isConsoleRole, mayAssignRole, mayEditUserRole } from "./policy";
 
 describe("role hierarchy", () => {
   it("orders DEVELOPER > ADMIN > STAFF", () => {
@@ -47,5 +47,13 @@ describe("role grants", () => {
     const self = { id: "7", role: "STAFF" as const };
     expect(mayEditUserRole("DEVELOPER", "7", self, "ADMIN")).toBe(false);
     expect(mayEditUserRole("DEVELOPER", "8", self, "ADMIN")).toBe(true);
+  });
+});
+
+describe("seller coupon review gate", () => {
+  it("allows ADMIN and DEVELOPER only", () => {
+    expect(canManageSellerCoupons("ADMIN")).toBe(true);
+    expect(canManageSellerCoupons("DEVELOPER")).toBe(true);
+    expect(canManageSellerCoupons("STAFF")).toBe(false);
   });
 });

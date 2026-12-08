@@ -58,6 +58,12 @@ public class ReturnsController {
         Actor.from(authentication).userId(), orderId, ReturnQuoteService.parseLines(lines));
   }
 
+  @PostMapping("/v1/returns/{id}/help")
+  @PreAuthorize("hasAuthority('" + ReturnPermissions.REQUEST + "')")
+  public ReturnView requestHelp(Authentication authentication, @PathVariable("id") UUID id) {
+    return service.requestHelp(Actor.from(authentication).userId(), id);
+  }
+
   @GetMapping("/v1/returns/{id}")
   @PreAuthorize("hasAuthority('" + ReturnPermissions.READ + "')")
   public ReturnView get(Authentication authentication, @PathVariable("id") UUID id) {

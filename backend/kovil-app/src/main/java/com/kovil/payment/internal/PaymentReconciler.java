@@ -30,6 +30,15 @@ public class PaymentReconciler {
     repository.findIntentByOrder(pg.orderId()).ifPresent(i -> transitions.apply(i, pg));
   }
 
+  /** Deposit sweep for a waiting account. A missing PG payment never fails it; expiry does. */
+  public void syncWaitingDeposit(UUID orderId) {
+    Optional<Intent> intent = repository.findIntentByOrder(orderId);
+    Optional<GatewayPayment> pg = gateway.fetchByOrderId(orderId);
+    if (intent.isPresent() && pg.isPresent()) {
+      transitions.apply(intent.get(), pg.get());
+    }
+  }
+
   /** Fail redirect: if Toss has no approved payment for the order, the attempt failed. */
   public void reconcileOrder(UUID orderId, String redirectCode) {
     Optional<Intent> intent = repository.findIntentByOrder(orderId);

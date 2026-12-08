@@ -1,23 +1,22 @@
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, View } from "react-native";
-import { Glass } from "./Glass";
 import { Press } from "./Press";
 import { Txt } from "./Txt";
 import { color, radius, space } from "./tokens";
 
+/** Filter chip. Selected is the pink selection wash (ADR-030 rev.6); unselected is flat, not glass. */
 export function Chip({ label, icon, selected, onPress }: {
   label: string; icon?: keyof typeof Ionicons.glyphMap; selected?: boolean; onPress?: (() => void) | undefined;
 }) {
   const fg = selected ? color.brand.onBg : color.text;
-  const inner = (
-    <View style={styles.row}>
-      {icon ? <Ionicons name={icon} size={15} color={fg} /> : null}
-      <Txt variant="caption" tone={fg} style={{ fontWeight: "600" }}>{label}</Txt>
-    </View>
-  );
   return (
     <Press onPress={onPress} accessibilityState={{ selected: !!selected }} accessibilityLabel={label}>
-      {selected ? <View style={[styles.pad, styles.on]}>{inner}</View> : <Glass radius={radius.pill} style={styles.pad}>{inner}</Glass>}
+      <View style={[styles.pad, selected ? styles.on : styles.off]}>
+        <View style={styles.row}>
+          {icon ? <Ionicons name={icon} size={15} color={fg} /> : null}
+          <Txt variant="caption" tone={fg} style={{ fontWeight: "600" }}>{label}</Txt>
+        </View>
+      </View>
     </Press>
   );
 }
@@ -33,7 +32,8 @@ export function Badge({ label, tone = color.sparkle.bg }: { label: string; tone?
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: space.xs + 2 },
-  pad: { paddingVertical: space.sm, paddingHorizontal: space.md + 2 },
-  on: { backgroundColor: color.brand.bg, borderRadius: radius.pill },
+  pad: { paddingVertical: space.sm, paddingHorizontal: space.md + 2, borderRadius: radius.pill },
+  on: { backgroundColor: color.brand.bg },
+  off: { backgroundColor: color.solidGlass, borderWidth: 1, borderColor: color.solidGlassBorder },
   badge: { alignSelf: "flex-start", borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: 2 },
 });

@@ -77,12 +77,20 @@ class LikeRepository {
         .optional();
   }
 
+  /** Buyers who liked a product, for price-drop alerts. */
+  List<Long> likerIds(long productId) {
+    return jdbc.sql("SELECT user_id FROM product_like WHERE product_id = :pid")
+        .param("pid", productId)
+        .query(Long.class)
+        .list();
+  }
+
   /** Newest first, keyset on the like row id. */
   List<LikedRow> listLiked(long userId, long afterId, int limit) {
     return jdbc.sql(
             """
             SELECT pl.id AS like_id, pl.created_at, p.public_id, p.title, p.price_krw,
-                   p.status, p.like_count
+                   p.status, p.like_count, p.compare_at_krw
               FROM product_like pl
               JOIN products p ON p.id = pl.product_id
              WHERE pl.user_id = :uid AND pl.id < :after
@@ -101,7 +109,8 @@ class LikeRepository {
                     rs.getLong("price_krw"),
                     rs.getString("status"),
                     rs.getLong("like_count"),
-                    rs.getTimestamp("created_at").toInstant()))
+                    rs.getTimestamp("created_at").toInstant(),
+                    rs.getObject("compare_at_krw", Long.class)))
         .list();
   }
 }

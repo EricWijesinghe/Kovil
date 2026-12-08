@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Glass, GlassCard, Loading, Failed, Press, Price, Screen, Txt, color, formatKrw, radius, space, tap } from "@kovil/ui";
+import { Button, Glass, GlassCard, Loading, Failed, Press, Price, Screen, Txt, color, formatKrw, radius, space, tap } from "@kovil/ui";
+import { ProductCouponSheet } from "../../../src/coupons/ProductCouponSheet";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Share, StyleSheet, View, useWindowDimensions } from "react-native";
@@ -27,6 +28,7 @@ const BUY_BAR_CLEARANCE = 128;
 import { stockState } from "../../../src/product/stock";
 
 const MAX_IMG = 640;
+const WEB_ORIGIN = (process.env.EXPO_PUBLIC_WEB_ORIGIN ?? "").replace(/\/+$/, "");
 const ADDED_MS = 1600;
 
 /** Product detail: gallery, KRW price, seller identity above the fold (FR-CUS-008), variant and size picker, sticky buy bar. */
@@ -41,6 +43,9 @@ export default function ProductScreen() {
   const [added, setAdded] = useState(false);
   const p = q.product;
   const { token } = useSession();
+  const [couponsOpen, setCouponsOpen] = useState(false);
+  // shortcut: ProductDetail has no sellerId in the schema yet (p2-growth-1 adds it); Follow stays hidden until then.
+  const storeId = (p as (typeof p & { sellerId?: string }) | undefined)?.sellerId;
 
   useEffect(() => {
     if (!p) return;
@@ -71,8 +76,9 @@ export default function ProductScreen() {
     setTimeout(() => setAdded(false), ADDED_MS);
   };
 
-  // shortcut: share sends title and price only; add the canonical product URL once the web storefront domain is fixed.
-  const share = () => void Share.share({ message: `${p.title} · ${formatKrw(p.priceKrw)}` }).catch(() => undefined);
+  // Share links the web product page so messengers unfurl it; without a web origin (dev/mock) it shares text only.
+  const productUrl = WEB_ORIGIN ? `${WEB_ORIGIN}/${locale}/products/${p.id}` : undefined;
+  const share = () => void Share.share({ message: `${p.title} · ${formatKrw(p.priceKrw)}`, url: productUrl }).catch(() => undefined);
 
   return (
     <View style={{ flex: 1 }}>
@@ -86,12 +92,13 @@ export default function ProductScreen() {
           </Press>
         </View>
         <ProductGallery images={p.images} width={imgW} title={p.title} heroId={p.id} />
-        <GlassCard strong style={{ padding: space.xl, gap: space.md }}>
+        <GlassCard style={{ padding: space.xl, gap: space.md }}>
           <ProductBadges isNew={!!p.isNew} isBest={!!p.isBest} />
           <Txt variant="caption" faint>{p.brand}</Txt>
           <Txt variant="title">{p.title}</Txt>
           <Price krw={p.priceKrw} compareAtKrw={p.compareAtKrw} size="display" />
-          <SellerBlock seller={p.seller} />
+          <Button label={t("coupon.product.button")} kind="glass" icon="ticket-outline" onPress={() => setCouponsOpen(true)} />
+          <SellerBlock seller={p.seller} storeId={storeId} token={token ?? null} />
           <FitSummary productId={p.id} locale={locale} />
           <SizeRecommendationBadge productId={p.id} locale={locale} />
           <HeartButton productId={p.id} token={token} />
@@ -108,6 +115,7 @@ export default function ProductScreen() {
         <YouMayAlsoLike productId={p.id} locale={locale} onOpen={(pid) => router.push(`/product/${pid}`)} />
         <Txt variant="caption" dim>{t("shop.fitLabel")}: {t(`shop.fit.${p.fit}`)}</Txt>
       </Screen>
+      <ProductCouponSheet visible={couponsOpen} onClose={() => setCouponsOpen(false)} productId={p.id} token={token ?? null} />
       <StickyBuyBar
         priceKrw={p.priceKrw}
         compareAtKrw={p.compareAtKrw}

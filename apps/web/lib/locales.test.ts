@@ -17,10 +17,12 @@ describe("locales", () => {
   it("negotiates the first supported language from Accept-Language", () => {
     expect(negotiateLocale("fr-FR,en;q=0.8")).toBe("en");
     expect(negotiateLocale("ja-JP")).toBe("ja");
+    expect(negotiateLocale("ko-KR,ko;q=0.9,en;q=0.8")).toBe("ko");
     expect(negotiateLocale("zh-TW,zh;q=0.9")).toBe("zh-Hans");
   });
 
   it("falls back to the default locale when nothing matches", () => {
+    expect(DEFAULT_LOCALE).toBe("en");
     expect(negotiateLocale(null)).toBe(DEFAULT_LOCALE);
     expect(negotiateLocale("xx-YY")).toBe(DEFAULT_LOCALE);
   });

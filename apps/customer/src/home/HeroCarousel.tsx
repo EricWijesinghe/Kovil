@@ -1,4 +1,4 @@
-import { Button, color, Glass, GradientFill, radius, space, Txt } from "@kovil/ui";
+import { Button, color, Glass, radius, space, Txt } from "@kovil/ui";
 import { Image } from "expo-image";
 import { useState } from "react";
 import { ScrollView, StyleSheet, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
@@ -51,14 +51,14 @@ export function HeroCarousel({ banner, onFallbackPress, onAdPress }: HeroCarouse
 function Slide({ width, eyebrow, title, cta, onCta, imageUrl }: {
   width: number; eyebrow: string; title: string; cta?: string | undefined; onCta: () => void; imageUrl?: string | null;
 }) {
-  // Royal-blue hero by default (palette rev.4): white copy on blue, glass refracts the aurora. A photo gets a scrim.
+  // Black hero by default (palette rev.6): white copy on black, no aurora. A photo gets a scrim.
   const tone = color.solidGlass;
   return (
     <Glass radius={radius.lg} strong style={[styles.slide, { width }]}>
       {imageUrl ? (
         <Image source={imageUrl} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} />
       ) : (
-        <GradientFill colors={[color.brand.bg, color.trust.bg]} />
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: color.action.bg }]} />
       )}
       {imageUrl ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: color.night, opacity: 0.28 }]} /> : null}
       <View style={styles.copy}>

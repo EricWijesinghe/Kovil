@@ -14,12 +14,14 @@ import { t } from "./i18n/useT";
 import { DashboardScreen } from "./screens/Dashboard";
 import { ReviewQueueScreen, ReviewDetailScreen } from "./screens/Review";
 import { SellersScreen } from "./screens/Sellers";
+import { SellerDetailScreen } from "./screens/SellerDetail";
 import { OrdersScreen } from "./screens/Orders";
 import { UsersScreen } from "./screens/Users";
 import { AuditScreen } from "./screens/Audit";
 import { SettingsCategoryScreen, SettingsScreen } from "./screens/Settings";
 import { HealthScreen } from "./screens/Health";
 import { PayoutsScreen } from "./screens/Payouts";
+import { FinanceScreen } from "./screens/Finance";
 import { ReviewReportsScreen } from "./screens/ReviewReports";
 import { SellerApplicationsScreen } from "./screens/SellerApplications";
 import { ReturnsScreen } from "./screens/Returns";
@@ -39,6 +41,7 @@ import { TrustQueueScreen } from "./trust/TrustQueueScreen";
 import { TakedownQueueScreen } from "./trust/TakedownQueueScreen";
 import { MediaModerationScreen } from "./media/MediaModerationScreen";
 import { UserLookupScreen } from "./userLookup/UserLookupScreen";
+import { ChatEscalationScreen } from "./chat/ChatEscalationScreen";
 
 function Root() {
   const session = useSessionQuery();
@@ -85,6 +88,7 @@ const routeTree = rootRoute.addChildren([
   route("/review", ReviewQueueScreen, "review"),
   route("/review/$id", ReviewDetailScreen, "review"),
   route("/sellers", SellersScreen, "sellers"),
+  route("/sellers/$id", SellerDetailScreen, "sellers"),
   route("/orders", OrdersScreen, "orders"),
   route("/review-reports", ReviewReportsScreen, "reviewReports"),
   route("/seller-applications", SellerApplicationsScreen, "sellerApplications"),
@@ -94,6 +98,7 @@ const routeTree = rootRoute.addChildren([
   route("/cms/pages", CmsPagesScreen, "cms"),
   route("/cms/pages/$id", CmsPageEditorScreen, "cms"),
   route("/payouts", PayoutsScreen, "payouts"),
+  route("/finance", FinanceScreen, "finance"),
   route("/funnel", FunnelScreen, "funnel"),
   route("/promo/coupons", CouponAdminScreen, "coupons"),
   route("/users", UsersScreen, "users"),
@@ -108,6 +113,7 @@ const routeTree = rootRoute.addChildren([
   route("/trust/takedowns", TakedownQueueScreen, "takedowns"),
   route("/media/moderation", MediaModerationScreen, "media"),
   route("/user-lookup", UserLookupScreen, "userLookup"),
+  route("/chat/escalations", ChatEscalationScreen, "chatEscalations"),
   route("/health", HealthScreen, "health"),
   settingsRoute,
   settingsCategoryRoute,

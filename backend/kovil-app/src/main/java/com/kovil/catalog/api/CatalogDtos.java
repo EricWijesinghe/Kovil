@@ -115,7 +115,8 @@ public final class CatalogDtos {
       String status,
       String reviewNote,
       String version,
-      Instant updatedAt) {}
+      Instant updatedAt,
+      String takedownReason) {}
 
   public record VariantDraft(String size, String color, int stock) {}
 
@@ -138,6 +139,14 @@ public final class CatalogDtos {
       Long priceKrw,
       Long compareAtKrw,
       List<VariantDraft> variants) {}
+
+  /** Price edit on a live product. Null fields keep the current value. */
+  public record PricePatch(Long priceKrw, Long compareAtKrw) {}
+
+  /** Per-option stock edit; {@code id} is the variant's public id. */
+  public record VariantStock(UUID id, int stock) {}
+
+  public record StockPatch(List<VariantStock> variants) {}
 
   public record ReviewItem(
       UUID id,
@@ -168,6 +177,8 @@ public final class CatalogDtos {
   public record CategoryOverrideRequest(UUID categoryId) {}
 
   public record ApproveRequest(String version) {}
+
+  public record TakedownRequest(TakedownReason reason, String memo) {}
 
   public record RejectRequest(String reason) {}
 }

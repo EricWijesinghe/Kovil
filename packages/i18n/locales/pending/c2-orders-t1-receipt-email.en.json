@@ -1,0 +1,13 @@
+{
+  "orderDone": {
+    "title": "Order placed",
+    "total": "Paid {amount}",
+    "receiptSent": "A receipt is on its way to your email.",
+    "viewOrder": "View order",
+    "keepShopping": "Keep shopping"
+  },
+  "orderState": {
+    "paidHint": "Seller will confirm soon. You can cancel right away until then.",
+    "preparingHint": "The seller is packing your order. Cancelling now needs the seller's approval."
+  }
+}

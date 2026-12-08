@@ -231,17 +231,25 @@ class OrderRepository {
         .list();
   }
 
-  List<AdminOrderItem> adminPage(String status, String orderNo, UUID after, int limit) {
+  List<AdminOrderItem> adminPage(
+      String status, String orderNo, String trackingNo, Long sellerId, UUID after, int limit) {
     return jdbc.sql(
             "SELECT o.id, o.order_no, o.status, o.total_krw, o.created_at, u.public_id AS"
                 + " buyer_public_id, (SELECT count(*) FROM seller_orders s WHERE s.order_id = o.id)"
                 + " AS sellers FROM orders o JOIN users u ON u.id = o.buyer_id"
                 + " WHERE (CAST(:st AS TEXT) IS NULL OR o.status = :st)"
                 + " AND (CAST(:no AS TEXT) IS NULL OR o.order_no = :no)"
+                + " AND (CAST(:tn AS TEXT) IS NULL OR EXISTS (SELECT 1 FROM seller_orders s"
+                + " LEFT JOIN shipment sh ON sh.seller_order_id = s.id WHERE s.order_id = o.id"
+                + " AND (s.tracking_no = :tn OR sh.tracking_no = :tn)))"
+                + " AND (CAST(:seller AS BIGINT) IS NULL OR EXISTS (SELECT 1 FROM seller_orders s"
+                + " WHERE s.order_id = o.id AND s.seller_id = :seller))"
                 + " AND (CAST(:after AS UUID) IS NULL OR (o.created_at, o.id) < (SELECT created_at, id"
                 + " FROM orders WHERE id = :after)) ORDER BY o.created_at DESC, o.id DESC LIMIT :limit")
         .param("st", status)
         .param("no", orderNo)
+        .param("tn", trackingNo)
+        .param("seller", sellerId)
         .param("after", after)
         .param("limit", limit)
         .query(
