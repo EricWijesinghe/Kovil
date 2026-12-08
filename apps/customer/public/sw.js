@@ -1,3 +1,4 @@
+/* global self, caches, fetch, URL */
 // Web shell worker: caches the app shell and hashed static assets. API calls are never cached so prices and stock stay live.
 const CACHE = "kovil-shell-v1";
 const SHELL = "/";

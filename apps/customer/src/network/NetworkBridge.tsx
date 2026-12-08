@@ -34,7 +34,7 @@ export function NetworkBridge() {
 }
 
 const styles = StyleSheet.create({
-  overlay: { ...StyleSheet.absoluteFillObject, justifyContent: "center", padding: space.xl, backgroundColor: color.ink, zIndex: 100 },
+  overlay: { ...StyleSheet.absoluteFill, justifyContent: "center", padding: space.xl, backgroundColor: color.ink, zIndex: 100 },
   card: { padding: space.xl, gap: space.md, alignItems: "center" },
   center: { textAlign: "center" },
 });
