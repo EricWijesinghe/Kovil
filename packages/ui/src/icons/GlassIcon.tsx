@@ -114,6 +114,7 @@ export function GlassIcon({ name, tier = "frosted", size = 56, tint = color.trus
     >
       {body}
       {!reduced ? (
+        // eslint-disable-next-line no-restricted-syntax -- touch-origin coordinates are physical, not reading-direction
         <Animated.View pointerEvents="none" style={[styles.ripple, { left: origin.x - size / 2, top: origin.y - size / 2, width: size, height: size, borderRadius: size / 2, borderColor: tint }, rippleStyle]} />
       ) : null}
     </Pressable>
@@ -123,14 +124,14 @@ export function GlassIcon({ name, tier = "frosted", size = 56, tint = color.trus
 const styles = StyleSheet.create({
   hit: { alignItems: "center", justifyContent: "center" },
   fill: { alignItems: "center", justifyContent: "center", overflow: "hidden" },
-  back: { position: "absolute", left: 4, top: 6, right: -2, bottom: -2, opacity: 0.92, shadowOpacity: 0.3, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } },
-  front: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(255,255,255,0.62)", borderWidth: 1.5, borderColor: "rgba(255,255,255,0.95)", overflow: "hidden" },
+  back: { position: "absolute", start: 4, top: 6, end: -2, bottom: -2, opacity: 0.92, shadowOpacity: 0.3, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } },
+  front: { position: "absolute", top: 0, start: 0, end: 0, bottom: 0, backgroundColor: "rgba(255,255,255,0.62)", borderWidth: 1.5, borderColor: "rgba(255,255,255,0.95)", overflow: "hidden" },
   tile: { borderWidth: 1.5, borderColor: "rgba(255,255,255,0.9)" },
   jelly: { borderWidth: 1.5, borderColor: "rgba(255,255,255,0.95)" },
   glyph: { alignItems: "center", justifyContent: "center" },
-  emboss: { position: "absolute", top: 1.5, left: 1.5 },
-  sheen: { position: "absolute", top: 0, left: 0 },
+  emboss: { position: "absolute", top: 1.5, start: 1.5 },
+  sheen: { position: "absolute", top: 0, start: 0 },
   ripple: { position: "absolute", borderWidth: 1.5 },
-  chromatic: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, margin: 1, borderWidth: 1.5, borderColor: "rgba(255,179,230,0.75)" },
-  spec: { position: "absolute", top: "14%", left: "20%", backgroundColor: "rgba(255,255,255,0.92)", transform: [{ rotate: "-25deg" }] },
+  chromatic: { position: "absolute", top: 0, start: 0, end: 0, bottom: 0, margin: 1, borderWidth: 1.5, borderColor: "rgba(255,179,230,0.75)" },
+  spec: { position: "absolute", top: "14%", start: "20%", backgroundColor: "rgba(255,255,255,0.92)", transform: [{ rotate: "-25deg" }] },
 });
