@@ -295,6 +295,34 @@ Rules:
 - Shortcut: native aurora uses BlurView over four blobs. On low-end Android this is the most expensive surface; measure before adding more.
 - Shortcut: liquid fill (`liquidLevel`) is math only, no component uses it yet.
 
+**Rev.5 (2026-12-08): whitest white, colour in icons, maximum-transparency glass. Owner direction (binding); supersedes the rev.4 aurora and glass-fill values and the rev.4 rule that glass needs coloured content behind it.** Owner feedback: the page looked messy. Target: background pure white, colour lives in the icons, glass is highly transparent with crisp edges.
+
+| Role | Token | Value (rev.5) | Job |
+|---|---|---|---|
+| page | `color.light.bg`, `color.aurora.*` | `#FFFFFF` | pure white, no coloured washes |
+| caustic | `color.blob.*` | `#FBFDFF`, `#F7FAFF`, `#FCFEFF`, `#F4F8FD` | white-on-white shimmer only (decorative, never text) |
+| glass frost | `glassMaterial.ts` `FILL` | 22 / 32 / 44 % white (thin / regular / thick) | veil only; edges carry the glass |
+| glass tokens | `color.glass`, `color.glassStrong` | 40 %, 60 % white | solid-glass fallbacks stay AA (composited over white) |
+| tint alpha | `glassMaterial.ts` `TINT_ALPHA` | 8 / 12 / 18 % | coloured glass stays transparent |
+| tiles | `gradient.tile1..5` | royal blue, sky, saffron, mint, violet (vivid) | icon colour |
+| icon jelly | `GlassIcon` `jelly` | tint at 85 % alpha, white spec, chromatic rim | colourful glossy glyph |
+| icon tile | `GlassIcon` `tile` | tint fill, white glyph | colourful squircle (was pearl grey) |
+
+Components:
+- `AquaBackdrop`: white base; blobs now near-white. Drift kept (invisible on white, so it reads as ultra-subtle shimmer). Reduce motion: static.
+- `LiquidGlass` (web): iridescent 1 px rim (white edge light, faint sky and violet fringe on lower and side edges), stronger specular.
+- `GlassIcon`: `tile` and `jelly` take the brand tint; press ripple and squash unchanged.
+- `LiquidTabBar`: spring damping 24 to 18 for a watery overshoot on the indicator.
+- Reduce motion and Reduce Transparency fallbacks unchanged (opaque white, no drift, no ripple).
+
+Rules:
+- Colour lives in icons and rims. Page and text surfaces stay white or navy-ink only.
+- Text contrast is unchanged: glass composites over white, so AA gates in `contrast.test.mjs` still hold.
+- Gradient and colour-literal guards unchanged: no new literals in apps.
+- Shortcut: coral icon tile not added (5 tile slots; adding one needs `rn-theme.mjs` and `GlassTile` update). Upgrade when a sixth category hue is needed.
+- Shortcut: with a white page, glass is only visible through its rim and specular. Verify on device for legibility over busy product images before shipping.
+- Shortcut: no DB or API change; no Flyway migration.
+
 ### ADR-031 · Payments
 Sequence (order `CREATED` → `PAID`):
 1. `POST /v1/orders` (Idempotency-Key) → server computes totals, reserves stock (TTL 15 min), returns `orderId`, `amount`.

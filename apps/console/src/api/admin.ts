@@ -37,11 +37,8 @@ export const createAdminApi = (api: ApiClient) => ({
 
   users: (q: string, cursor?: string) =>
     api.get<Page<AdminUserDto>>("/v1/admin/users", { q, cursor }).then((p) => ({ ...p, items: p.items.map(toUser) })),
-  /** Grants `next`, then revokes `current` when it differs (grant first so the user never loses access mid-change). */
-  setRole: async (id: string, current: Role, next: Role) => {
-    await api.send<void>("POST", `/v1/admin/users/${id}/roles`, { role: next });
-    if (current !== next && current !== "CUSTOMER") await api.send<void>("DELETE", `/v1/admin/users/${id}/roles/${current}`);
-  },
+  /** One atomic call: the server swaps the primary role in a single transaction (no two-role state on partial failure). */
+  setRole: (id: string, next: Role) => api.send<void>("PUT", `/v1/admin/users/${id}/role`, { role: next }),
   setStatus: (id: string, status: "ACTIVE" | "LOCKED") => api.send<void>("PATCH", `/v1/admin/users/${id}/status`, { status }),
 
   audit: (filter: { actor?: string; action?: string; from?: string; to?: string }, cursor?: string) =>

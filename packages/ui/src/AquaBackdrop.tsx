@@ -6,7 +6,7 @@ import { ensureWebStyle } from "./webDefs";
 import { aquaPeriodS } from "./motion";
 import { color } from "./tokens";
 
-/** Four soft blobs (sky, periwinkle, mint, sun). Position and size are % / px; amp is the drift in px. */
+/** Four near-white caustic layers (rev.5). Position and size are % / px; amp is the drift in px. */
 const BLOBS = [
   { top: "-12%", left: "-12%", size: 560, amp: 46 },
   { top: "8%", left: "38%", size: 480, amp: 60 },
@@ -21,8 +21,8 @@ const WEB_BLUR_PX = 60;
 const NATIVE_BLUR = 70;
 
 /**
- * Ambient watery backdrop (rev.4). Glass needs colourful, moving content behind it to read as glass; this
- * supplies it. Blobs drift on 20-40 s loops: CSS keyframes on web, Reanimated on native. Reduced motion: static.
+ * Ambient backdrop (rev.5): pure white with a white-on-white caustic shimmer, no coloured blobs. Layers drift
+ * on 20-40 s loops: CSS keyframes on web, Reanimated on native. Reduce motion: static.
  */
 export function AquaBackdrop({ style }: { style?: StyleProp<ViewStyle> }) {
   const reduced = useReducedMotion();

@@ -1,0 +1,12 @@
+import { createAdminApi } from "./admin";
+import type { ApiClient } from "./client";
+
+describe("admin.setRole", () => {
+  it("sends one atomic PUT instead of grant-then-revoke", async () => {
+    const send = vi.fn(async () => undefined);
+    const api = createAdminApi({ send, get: vi.fn() } as unknown as ApiClient);
+    await api.setRole("42", "SELLER");
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send).toHaveBeenCalledWith("PUT", "/v1/admin/users/42/role", { role: "SELLER" });
+  });
+});

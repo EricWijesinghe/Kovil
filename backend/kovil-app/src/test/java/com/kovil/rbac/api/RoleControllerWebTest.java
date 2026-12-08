@@ -7,6 +7,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.kovil.rbac.MethodSecurityConfig;
@@ -57,6 +58,34 @@ class RoleControllerWebTest {
                 .content("{\"role\":\"CUSTOMER\"}"))
         .andExpect(status().isNoContent());
     verify(service).grant(any(), eq(TARGET), eq(Role.CUSTOMER));
+  }
+
+  @Test
+  @WithMockUser(
+      username = "2",
+      authorities = {"ROLE_ADMIN", "role:grant"})
+  void adminReplaceReturns204AndDelegates() throws Exception {
+    mvc.perform(
+            put("/v1/admin/users/{id}/role", TARGET)
+                .with(csrf())
+                .contentType(JSON)
+                .content("{\"role\":\"SELLER\"}"))
+        .andExpect(status().isNoContent());
+    verify(service).replace(any(), eq(TARGET), eq(Role.SELLER));
+  }
+
+  @Test
+  @WithMockUser(
+      username = "2",
+      authorities = {"ROLE_STAFF"})
+  void replaceWithoutRoleGrantIsForbidden() throws Exception {
+    mvc.perform(
+            put("/v1/admin/users/{id}/role", TARGET)
+                .with(csrf())
+                .contentType(JSON)
+                .content("{\"role\":\"SELLER\"}"))
+        .andExpect(status().isForbidden());
+    verifyNoInteractions(service);
   }
 
   @Test

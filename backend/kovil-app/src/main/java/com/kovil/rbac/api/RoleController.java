@@ -12,13 +12,14 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/v1/admin/users/{id}/roles")
+@RequestMapping("/v1/admin/users/{id}")
 class RoleController {
 
   private static final String GRANT = "hasAuthority('" + Permissions.ROLE_GRANT + "')";
@@ -29,7 +30,7 @@ class RoleController {
     this.service = service;
   }
 
-  @PostMapping
+  @PostMapping("/roles")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   @PreAuthorize(GRANT)
   void grant(Authentication authentication, @PathVariable UUID id, @RequestBody RoleGrant body) {
@@ -37,7 +38,16 @@ class RoleController {
         Actor.from(authentication), id, RequestParams.required(body.role(), "role required"));
   }
 
-  @DeleteMapping("/{role}")
+  /** Atomic swap of the user's role (one transaction, one audit row). */
+  @PutMapping("/role")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  @PreAuthorize(GRANT)
+  void replace(Authentication authentication, @PathVariable UUID id, @RequestBody RoleGrant body) {
+    service.replace(
+        Actor.from(authentication), id, RequestParams.required(body.role(), "role required"));
+  }
+
+  @DeleteMapping("/roles/{role}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   @PreAuthorize(GRANT)
   void revoke(Authentication authentication, @PathVariable UUID id, @PathVariable Role role) {
