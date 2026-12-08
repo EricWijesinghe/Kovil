@@ -43,7 +43,8 @@ class CouponSpecTest {
 
   @Test
   void issuanceDefaultsToCodeAndRejectsUnknownMethods() {
-    assertThat(CouponSpec.of(request("PLATFORM", null, "FIXED", 3_000L, null, null, null)).issuance())
+    assertThat(
+            CouponSpec.of(request("PLATFORM", null, "FIXED", 3_000L, null, null, null)).issuance())
         .isEqualTo("CODE");
     assertInvalid(withIssuance("MAIL"));
   }
@@ -52,14 +53,38 @@ class CouponSpecTest {
   void endMustBeAfterStart() {
     CreateCouponRequest bad =
         new CreateCouponRequest(
-            "n", null, "PLATFORM", null, "FIXED", 1_000L, null, null, null, END, START, null, null,
+            "n",
+            null,
+            "PLATFORM",
+            null,
+            "FIXED",
+            1_000L,
+            null,
+            null,
+            null,
+            END,
+            START,
+            null,
+            null,
             null);
     assertInvalid(bad);
   }
 
   private static CreateCouponRequest withIssuance(String issuance) {
     return new CreateCouponRequest(
-        "summer", null, "PLATFORM", null, "FIXED", 3_000L, null, null, null, START, END, null, null,
+        "summer",
+        null,
+        "PLATFORM",
+        null,
+        "FIXED",
+        3_000L,
+        null,
+        null,
+        null,
+        START,
+        END,
+        null,
+        null,
         issuance);
   }
 

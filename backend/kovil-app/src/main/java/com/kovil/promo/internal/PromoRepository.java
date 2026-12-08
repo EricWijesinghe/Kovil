@@ -98,10 +98,11 @@ class PromoRepository {
 
   void insertCoupon(UUID id, String codeHash, CouponSpec s, Instant createdAt) {
     jdbc.sql(
-            "INSERT INTO promo_coupon (id, code_hash, name, funding, seller_user_id, kind, value_krw,"
-                + " percent, cap_krw, min_spend_krw, starts_at, ends_at, per_user_limit, total_quota,"
-                + " issuance, created_at) VALUES (:id, :hash, :name, :funding, :seller, :kind, :value,"
-                + " :pct, :cap, :min, :starts, :ends, :perUser, :quota, :issuance, :created)")
+            "INSERT INTO promo_coupon (id, code_hash, name, funding, seller_user_id, kind,"
+                + " value_krw, percent, cap_krw, min_spend_krw, starts_at, ends_at, per_user_limit,"
+                + " total_quota, issuance, created_at) VALUES (:id, :hash, :name, :funding,"
+                + " :seller, :kind, :value, :pct, :cap, :min, :starts, :ends, :perUser, :quota,"
+                + " :issuance, :created)")
         .param("id", id)
         .param("hash", codeHash)
         .param("name", s.name())
@@ -159,7 +160,8 @@ class PromoRepository {
                      WHERE r.coupon_id = c.id AND r.state = 'COMMITTED') AS order_sales
               FROM promo_coupon c
              WHERE c.seller_user_id = :seller AND c.funding = 'SELLER'
-             ORDER BY c.created_at DESC LIMIT :lim""")
+             ORDER BY c.created_at DESC LIMIT :lim\
+            """)
         .param("seller", sellerId)
         .param("lim", limit)
         .query(
@@ -195,7 +197,8 @@ class PromoRepository {
 
   void commitRedemptions(UUID orderId) {
     jdbc.sql(
-            "UPDATE promo_redemption SET state = 'COMMITTED' WHERE order_id = :order AND state = 'RESERVED'")
+            "UPDATE promo_redemption SET state = 'COMMITTED' WHERE order_id = :order AND state ="
+                + " 'RESERVED'")
         .param("order", orderId)
         .update();
   }

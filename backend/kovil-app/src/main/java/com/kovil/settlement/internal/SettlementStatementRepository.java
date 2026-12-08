@@ -33,7 +33,8 @@ class SettlementStatementRepository {
                    COALESCE(SUM(CASE WHEN status <> 'REVERSED' THEN commission_krw END), 0) AS commission,
                    COALESCE(SUM(CASE WHEN status <> 'REVERSED' THEN pg_fee_krw END), 0) AS pg
               FROM seller_settlement
-             WHERE seller_id = :s AND created_at >= :from AND created_at < :to""")
+             WHERE seller_id = :s AND created_at >= :from AND created_at < :to\
+            """)
         .param("s", sellerId)
         .param("from", Timestamp.from(from))
         .param("to", Timestamp.from(to))
@@ -62,7 +63,8 @@ class SettlementStatementRepository {
               FROM seller_settlement
              WHERE seller_id = :s AND created_at >= :from AND created_at < :to
              ORDER BY created_at DESC, seller_order_id
-             LIMIT :lim""")
+             LIMIT :lim\
+            """)
         .param("s", sellerId)
         .param("from", Timestamp.from(from))
         .param("to", Timestamp.from(to))

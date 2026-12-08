@@ -88,7 +88,11 @@ public class PromoService implements PromoApi {
     for (CouponRow coupon : coupons) {
       long discount = amounts.get(coupon.id());
       repo.insertRedemption(
-          coupon.id(), buyerId, orderId, discount, DiscountCalculator.eligibleSubtotal(coupon, lines));
+          coupon.id(),
+          buyerId,
+          orderId,
+          discount,
+          DiscountCalculator.eligibleSubtotal(coupon, lines));
       repo.incrementRedeemed(coupon.id());
       total += discount;
     }
