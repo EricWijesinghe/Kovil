@@ -1,5 +1,5 @@
 // Shapes Style Dictionary tokens into the RN theme the components import (ADR-030).
-// Arrays (aurora, blobs, gradient stops) are rebuilt from named tokens so tokens.json stays flat (rev.4 watery aurora).
+// Gradient stops are rebuilt from named tokens so tokens.json stays flat (rev.4 watery aurora).
 
 /**
  * Flattens the DTCG source to {path, value} with `{a.b}` references resolved. The RN theme reads the
@@ -38,14 +38,10 @@ function tree(dictionary) {
 /** Pure: nested theme object keyed by export name. */
 export function themeFrom(dictionary) {
   const t = tree(dictionary);
-  const { blob, aurora, ...color } = t.color;
+  const { blob: _blob, aurora: _aurora, ...color } = t.color; // web-only aurora/blob tokens: RN draws a plain white page (rev.6)
   const { sheen, tile1, tile2, tile3, tile4, tile5 } = t.gradient;
   return {
-    color: {
-      ...color,
-      aurora: [aurora.start, aurora.mid1, aurora.mid2, aurora.end],
-      blobs: [blob.sky, blob.periwinkle, blob.mint, blob.sun],
-    },
+    color,
     gradient: {
       cta: [color.saffron, color.saffronDeep],
       sheen: [sheen.top, sheen.mid, sheen.end],

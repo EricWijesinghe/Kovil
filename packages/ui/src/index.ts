@@ -9,8 +9,6 @@ export { tap, useHaptics, type HapticKind } from "./haptics";
 export { sheetEntering, sheetExiting, cardToDetail, listEntering, tabCrossFade } from "./transitions";
 export { glassFill, solidFill, materialFor, type GlassMaterial } from "./glassMaterial";
 export { useReduceTransparency } from "./a11y";
-export { Aurora } from "./Aurora";
-export { AquaBackdrop } from "./AquaBackdrop";
 export { LiquidGlass, type LiquidGlassProps } from "./LiquidGlass";
 export { LiquidFill, type LiquidFillProps } from "./LiquidFill";
 export { Skeleton } from "./Skeleton";
