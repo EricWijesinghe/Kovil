@@ -1,4 +1,26 @@
 {
+  "pwa": {
+    "openApp": {
+      "title": "Open the KOVIL app",
+      "body": "Faster checkout and order alerts",
+      "open": "Open in app",
+      "close": "Close"
+    },
+    "install": {
+      "title": "Add KOVIL to your home screen",
+      "body": "Get shipping alerts like an app. No store download needed.",
+      "step1": "Tap Share in your browser",
+      "step2": "Choose Add to Home Screen",
+      "step3": "Tap Add",
+      "button": "Install KOVIL"
+    }
+  },
+  "shareSheet": {
+    "title": "Share",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "more": "More"
+  },
   "onboarding": {
     "quiz": {
       "back": "Back",

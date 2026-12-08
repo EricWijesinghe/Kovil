@@ -5,16 +5,17 @@ import { createCheckout, newIdempotencyKey } from "../../src/api/commerce";
 import { listMyCoupons, previewCheckout, type CheckoutPreview, type WalletCoupon } from "../../src/api/coupons";
 import { getPointsBalance, type PointsBalance } from "../../src/api/points";
 import { useCart } from "../../src/cart/CartProvider";
-import { shippingFee } from "../../src/cart/math";
 import { CouponApplyPanel } from "../../src/coupons/CouponApplyPanel";
 import { discountLines, pickBestCombo, usableCoupons } from "../../src/coupons/couponMath";
 import { useT } from "../../src/i18n";
 import { requestTossPayment } from "../../src/payment/toss";
+import { checkoutErrorKey } from "../../src/payment/checkoutError";
 import { paymentNotice, toSelection, type PayMethodCode } from "../../src/payment/methods";
 import { PaymentMethodPicker } from "../../src/components/PaymentMethodPicker";
 import { PaymentNotice } from "../../src/components/PaymentNotice";
 import { listPaymentMethods, rememberPaymentMethod, type CheckoutMethodList } from "../../src/api/paymentMethods";
-import { SellerIdentityBlocks } from "../../src/checkout/SellerIdentityBlocks";
+import { checkoutShipping } from "../../src/checkout/checkoutMath";
+import { SellerCheckoutBlock } from "../../src/checkout/SellerCheckoutBlock";
 import { PointsInputBlock } from "../../src/checkout/PointsInputBlock";
 import { redeemError } from "../../src/checkout/pointsMath";
 import { AddressPicker } from "../../src/components/AddressPicker";
@@ -37,7 +38,7 @@ export default function CheckoutScreen() {
   const [points, setPoints] = useState(0);
   // One key per checkout attempt: a double tap or retry reuses it. Changing coupons starts a new attempt.
   const idemKey = useRef(newIdempotencyKey());
-  const shipping = shippingFee(total);
+  const shipping = checkoutShipping(sellers);
   const notice = paymentNotice(selection);
   const discount = preview?.discountKrw ?? 0;
   const pointsApplied = preview?.pointsKrw ?? 0;
@@ -101,7 +102,7 @@ export default function CheckoutScreen() {
       await rememberPaymentMethod(token, selection);
       await requestTossPayment(checkout.toss, Platform.OS, toSelection(selection));
     } catch (e) {
-      setError(e instanceof Error && e.message === "NATIVE_UNSUPPORTED" ? t("order.nativePaymentPending") : t("order.checkoutError"));
+      setError(t(checkoutErrorKey(e)));
     } finally {
       setBusy(false);
     }
@@ -112,7 +113,9 @@ export default function CheckoutScreen() {
       <Txt variant="title">{t("order.checkout")}</Txt>
       <Txt variant="bodyLg">{t("order.address")}</Txt>
       {token ? <AddressPicker token={token} selectedId={addressId} onSelect={(a) => setAddressId(a.id)} /> : null}
-      <SellerIdentityBlocks sellers={sellers} />
+      {sellers.map((seller) => (
+        <SellerCheckoutBlock key={seller.sellerId} seller={seller} />
+      ))}
       <CouponApplyPanel coupons={usable} selected={couponIds} onChange={changeCoupons} />
       {balance && balance.balance > 0 ? (
         <PointsInputBlock balance={balance.balance} itemsKrw={total} value={points} onChange={changePoints} />

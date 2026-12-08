@@ -13,3 +13,9 @@ variable "single_nat_gateway" {
   default     = true
   description = "One NAT gateway shared by both AZs (nonprod). False = one per AZ (prod, ADR-020)."
 }
+
+variable "enable_nat" {
+  type        = bool
+  default     = true
+  description = "False = no NAT gateway at all (prod launch, docs/DEPLOY.md). Tasks then need public subnets and public IPs."
+}

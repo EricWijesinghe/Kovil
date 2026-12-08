@@ -59,8 +59,7 @@ test("step 07 · c-search · search before typing shows recent chips and popular
   await expect(page.getByText("Popular in Kovil")).toBeVisible();
 });
 
-// fixme: typo-correction notice ("Showing results for ...") not on main.
-test.fixme("step 08 · c-search-results · misspelled search shows one-line typo correction", async ({ page }) => {
+test("step 08 · c-search-results · misspelled search shows one-line typo correction", async ({ page }) => {
   await openDemo(page, SEARCH_PATH);
   await page.getByRole("searchbox").fill("cardigen");
   await page.keyboard.press("Enter");

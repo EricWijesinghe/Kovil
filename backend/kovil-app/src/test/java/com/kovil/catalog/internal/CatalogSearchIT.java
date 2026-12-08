@@ -31,13 +31,13 @@ class CatalogSearchIT extends PostgresIntegrationTest {
   }
 
   @Test
-  void clothingTreeHasSevenChildren() {
+  void clothingTreeHasTenChildren() {
     Integer children =
         jdbc.sql(
                 "SELECT count(*) FROM categories c JOIN categories p ON p.id = c.parent_id WHERE p.slug = 'clothes'")
             .query(Integer.class)
             .single();
-    assertThat(children).isEqualTo(7);
+    assertThat(children).isEqualTo(10);
   }
 
   @Test

@@ -98,6 +98,18 @@ abstract class MoneyFlowSupport extends PostgresIntegrationTest {
   @BeforeEach
   void resetFakes() {
     toss.clear();
+    setTossClientKey("test_ck_money_it");
+  }
+
+  /**
+   * Toss is live for checkout unless a test clears it; the stored value is JSON, as in
+   * system_settings.
+   */
+  protected void setTossClientKey(String key) {
+    jdbc.sql(
+            "UPDATE system_settings SET value = CAST(:v AS jsonb) WHERE key = 'integrations.toss.client_key'")
+        .param("v", "\"" + key + "\"")
+        .update();
   }
 
   protected long newUser() {
