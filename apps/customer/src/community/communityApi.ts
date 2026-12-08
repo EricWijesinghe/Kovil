@@ -25,3 +25,11 @@ export const listPosts = (token: string | null, kind: PostKind, cursor?: string 
   if (cursor) params.set("cursor", cursor);
   return apiRequest<CursorPage<CommunityPost>>(`/v1/community/posts?${params.toString()}`, { token: token ?? undefined });
 };
+
+/** The caller's own posts, including hidden ones so moderation is visible. */
+export const listMyPosts = (token: string, cursor?: string | null) => {
+  const params = new URLSearchParams();
+  if (cursor) params.set("cursor", cursor);
+  const qs = params.toString();
+  return apiRequest<CursorPage<CommunityPost>>(`/v1/community/posts/mine${qs ? `?${qs}` : ""}`, { token });
+};
