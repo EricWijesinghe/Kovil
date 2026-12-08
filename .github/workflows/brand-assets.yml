@@ -1,0 +1,47 @@
+name: brand-assets
+
+# Re-renders apps/customer/assets from the KOVIL wordmark with Poppins ExtraBold and Montserrat Black (SIL OFL).
+# Fonts are fetched in the job from google/fonts at a pinned commit, never committed. Manual only.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GOOGLE_FONTS_SHA: 26975696d3c3e450ebae6be2da3f2b86ad65500e
+      POPPINS_SHA: fed5da597e27464f90d03bc888ebfd428998aa36
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { ref: "${{ github.ref_name }}" }
+      - name: Fetch OFL fonts at pinned commits
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/fonts"
+          raw=https://raw.githubusercontent.com/google/fonts
+          curl -fsSL "$raw/$POPPINS_SHA/ofl/poppins/Poppins-ExtraBold.ttf" -o "$RUNNER_TEMP/fonts/Poppins-ExtraBold.ttf"
+          curl -fsSL "$raw/$GOOGLE_FONTS_SHA/ofl/montserrat/Montserrat%5Bwght%5D.ttf" -o "$RUNNER_TEMP/fonts/Montserrat[wght].ttf"
+          curl -fsSL "$raw/$POPPINS_SHA/ofl/poppins/OFL.txt" -o "$RUNNER_TEMP/fonts/OFL-Poppins.txt"
+          curl -fsSL "$raw/$GOOGLE_FONTS_SHA/ofl/montserrat/OFL.txt" -o "$RUNNER_TEMP/fonts/OFL-Montserrat.txt"
+          sha256sum "$RUNNER_TEMP/fonts"/*
+      - name: Render assets
+        run: |
+          set -eu
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet pillow==12.3.0
+          "$RUNNER_TEMP/venv/bin/python" scripts/brand-assets/render.py \
+            "$RUNNER_TEMP/fonts/Poppins-ExtraBold.ttf" "$RUNNER_TEMP/fonts/Montserrat[wght].ttf" apps/customer/assets
+      - name: Commit rendered assets
+        run: |
+          set -eu
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/customer/assets
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -m "chore(brand): re-render app assets with Poppins ExtraBold and Montserrat Black (OFL)"
+          git push origin "HEAD:${{ github.ref_name }}"

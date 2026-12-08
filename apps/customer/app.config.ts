@@ -37,7 +37,7 @@ const config: ExpoConfig = {
     package: BUNDLE_ID,
     googleServicesFile: process.env.GOOGLE_SERVICES_JSON ?? "./google-services.json", // EAS file env in CI
     blockedPermissions: ["android.permission.RECORD_AUDIO"],
-    adaptiveIcon: { foregroundImage: "./assets/adaptive-icon.png", backgroundColor: "#14103A" },
+    adaptiveIcon: { foregroundImage: "./assets/adaptive-icon.png", backgroundColor: "#FFFFFF" },
     ...(LINK_DOMAIN
       ? { intentFilters: [{ action: "VIEW", autoVerify: true, data: [{ scheme: "https", host: LINK_DOMAIN }], category: ["BROWSABLE", "DEFAULT"] }] }
       : {}),
@@ -46,7 +46,7 @@ const config: ExpoConfig = {
   web: { bundler: "metro", output: "static", favicon: "./assets/favicon.png" },
   plugins: [
     "expo-router",
-    ["expo-splash-screen", { image: "./assets/icon.png", imageWidth: 180, backgroundColor: "#FFFFFF" }],
+    ["expo-splash-screen", { image: "./assets/splash.png", imageWidth: 220, backgroundColor: "#FFFFFF" }],
   ],
   // KOVIL_DEMO_BASE serves the demo export under a Pages sub-path (e.g. /Kovil/app); unset = root.
   experiments: { typedRoutes: false, ...(process.env.KOVIL_DEMO_BASE ? { baseUrl: process.env.KOVIL_DEMO_BASE } : {}) },
