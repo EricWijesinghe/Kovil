@@ -3,7 +3,7 @@ import { formatKrw } from "./format";
 import { Txt } from "./Txt";
 import { color, space } from "./tokens";
 
-/** KRW price: ink at full price (saffron is never text on white), savings green when discounted (ADR-030 rev.3). Optional struck-through compare-at price. */
+/** KRW price: ink at full price, discount pink when on sale (ADR-030 rev.6: pink is for discounts). Optional struck-through compare-at price. */
 export function Price({ krw, compareAtKrw, style, size = "price" }: {
   krw: number; compareAtKrw?: number | undefined; style?: StyleProp<ViewStyle>; size?: "price" | "display";
 }) {
