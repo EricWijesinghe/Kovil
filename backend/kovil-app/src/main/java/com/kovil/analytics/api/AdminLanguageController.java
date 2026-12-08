@@ -48,12 +48,13 @@ public class AdminLanguageController {
   @GetMapping("/translation-review/export")
   @PreAuthorize(REVIEW)
   public ResponseEntity<String> exportReview(@RequestParam String locale) {
-    // exportCsv validates the locale before it is echoed into the filename header below.
+    // Fixed filename: the locale is never echoed into a response header (CodeQL java/xss).
     String csv = review.exportCsv(locale);
     return ResponseEntity.ok()
         .contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))
         .header(
-            HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"pending-" + locale + ".csv\"")
+            HttpHeaders.CONTENT_DISPOSITION,
+            "attachment; filename=\"pending-translation-review.csv\"")
         .body(csv);
   }
 
