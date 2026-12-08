@@ -18,8 +18,8 @@ export const setCartQty = (token: string, skuId: string, qty: number) =>
 export const removeCartItem = (token: string, skuId: string) =>
   apiRequest<Cart>(`/v1/cart/items/${encodeURIComponent(skuId)}`, { method: "DELETE", token });
 
-export const createCheckout = (token: string, addressId: string, idempotencyKey: string, couponIds: string[] = []) =>
-  apiRequest<CheckoutOrder>("/v1/orders", { method: "POST", token, body: { addressId, couponIds }, idempotencyKey });
+export const createCheckout = (token: string, addressId: string, idempotencyKey: string, couponIds: string[] = [], points = 0) =>
+  apiRequest<CheckoutOrder>("/v1/orders", { method: "POST", token, body: { addressId, couponIds, points }, idempotencyKey });
 
 export const listMyOrders = (token: string, cursor?: string) =>
   apiRequest<CursorPage<OrderSummary>>(`/v1/orders?limit=20${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`, auth(token));

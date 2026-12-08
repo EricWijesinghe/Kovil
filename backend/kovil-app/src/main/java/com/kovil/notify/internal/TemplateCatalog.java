@@ -59,6 +59,13 @@ final class TemplateCatalog {
         TemplateKey.WISHLIST_PRICE_DROP,
         new Template("찜한 상품의 가격이 내려갔습니다", "찜한 상품이 {percent}% 할인되었습니다"));
     map.put(TemplateKey.MARKETING_NOTICE, new Template("[광고] {headline}", "{body}\n수신거부: 설정 > 알림"));
+    map.put(TemplateKey.REFUND_COMPLETED, new Template("환불이 완료되었습니다", "환불 금액 {amount}원이 처리되었습니다"));
+    map.put(
+        TemplateKey.SHIPPING_DELAYED,
+        new Template("배송이 지연되고 있습니다", "주문 {orderNo}의 발송이 지연되고 있습니다. 채팅으로 판매자에게 문의할 수 있습니다"));
+    map.put(
+        TemplateKey.EXCHANGE_SHIPPED,
+        new Template("교환 상품이 발송되었습니다", "교환 주문 {orderNo} 운송장 {trackingNo}"));
     map.put(
         TemplateKey.QNA_ANSWERED,
         new Template("문의에 답변이 달렸습니다", "{productTitle} 상품 문의에 판매자가 답변했습니다"));
@@ -100,6 +107,18 @@ final class TemplateCatalog {
     map.put(
         TemplateKey.MARKETING_NOTICE,
         new Template("[Ad] {headline}", "{body}\nUnsubscribe: Settings > Notifications"));
+    map.put(
+        TemplateKey.REFUND_COMPLETED,
+        new Template("Your refund is complete", "{amount} KRW has been refunded"));
+    map.put(
+        TemplateKey.SHIPPING_DELAYED,
+        new Template(
+            "Your order shipment is delayed",
+            "Order {orderNo} has not shipped yet. You can message the seller in chat"));
+    map.put(
+        TemplateKey.EXCHANGE_SHIPPED,
+        new Template(
+            "Your exchange item has shipped", "Exchange order {orderNo}, tracking {trackingNo}"));
     map.put(
         TemplateKey.QNA_ANSWERED,
         new Template(

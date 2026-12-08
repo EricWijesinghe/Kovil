@@ -1,5 +1,6 @@
-import { Empty, Failed, Screen, Txt, ListSkeleton } from "@kovil/ui";
+import { Empty, Failed, listEntering, Screen, Txt, ListSkeleton } from "@kovil/ui";
 import { useEffect, useState } from "react";
+import Animated, { useReducedMotion } from "react-native-reanimated";
 import { USE_MOCK } from "../../../api/config";
 import type { ReviewView } from "../../../api/sellerOps";
 import { useT } from "../../../i18n";
@@ -13,6 +14,7 @@ type State = { status: "loading" } | { status: "error" } | { status: "ready"; it
 export default function SellerReviewsScreen() {
   const { t } = useT();
   const { token } = useSession();
+  const reduced = useReducedMotion() ?? false;
   const [state, setState] = useState<State>({ status: "loading" });
 
   const load = () => {
@@ -34,8 +36,10 @@ export default function SellerReviewsScreen() {
     <Screen>
       <Txt variant="title">{t("sellerOps.reviews.title")}</Txt>
       {state.items.length === 0 ? <Empty text={t("sellerOps.reviews.empty")} /> : null}
-      {state.items.map((r) => (
-        <ReviewCard key={r.id} review={r} onChanged={load} />
+      {state.items.map((r, i) => (
+        <Animated.View key={r.id} entering={listEntering(i, reduced)}>
+          <ReviewCard review={r} onChanged={load} />
+        </Animated.View>
       ))}
     </Screen>
   );

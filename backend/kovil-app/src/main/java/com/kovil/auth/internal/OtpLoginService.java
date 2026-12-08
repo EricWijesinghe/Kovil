@@ -17,13 +17,19 @@ public class OtpLoginService {
   private final UserAccounts accounts;
   private final SessionService sessions;
   private final TurnstileVerifier turnstile;
+  private final DeveloperBootstrap bootstrap;
 
   OtpLoginService(
-      OtpService otp, UserAccounts accounts, SessionService sessions, TurnstileVerifier turnstile) {
+      OtpService otp,
+      UserAccounts accounts,
+      SessionService sessions,
+      TurnstileVerifier turnstile,
+      DeveloperBootstrap bootstrap) {
     this.otp = otp;
     this.accounts = accounts;
     this.sessions = sessions;
     this.turnstile = turnstile;
+    this.bootstrap = bootstrap;
   }
 
   /** Returns the device id to hand back to the client (see {@link OtpService#send}). */
@@ -38,6 +44,14 @@ public class OtpLoginService {
   }
 
   public AuthDtos.Session verify(AuthDtos.OtpVerify req, ClientInfo info) {
+    return verify(req, info, null);
+  }
+
+  /**
+   * {@code bootstrapToken} is the optional one-time DEVELOPER bootstrap token (header, never
+   * logged).
+   */
+  public AuthDtos.Session verify(AuthDtos.OtpVerify req, ClientInfo info, String bootstrapToken) {
     if ((req.email() == null) == (req.phone() == null)) {
       throw new ApiException(
           HttpStatus.BAD_REQUEST,
@@ -51,6 +65,14 @@ public class OtpLoginService {
           accounts
               .findByEmail(email)
               .orElseGet(() -> accounts.createCustomer(email, null, null, info.locale()));
+      // The email OTP proves the inbox. A grant here means the session is staff-only: sign in again
+      // with MFA.
+      if (bootstrap.grantIfEligible(user, LoginEvents.Method.EMAIL_OTP, bootstrapToken)) {
+        throw new ApiException(
+            HttpStatus.FORBIDDEN,
+            ErrorCode.AUTH_FORBIDDEN,
+            "DEVELOPER granted. Sign in again with your passkey or TOTP.");
+      }
       return start(user, LoginEvents.Method.EMAIL_OTP, info);
     }
     otp.verify(OtpChannel.PHONE, req.phone(), req.code());

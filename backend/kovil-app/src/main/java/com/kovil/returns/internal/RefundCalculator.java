@@ -1,5 +1,6 @@
 package com.kovil.returns.internal;
 
+import com.kovil.returns.api.ReturnReason;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -83,6 +84,14 @@ final class RefundCalculator {
         recovery - sellerRecovery,
         absorbed,
         List.copyOf(steps));
+  }
+
+  /**
+   * Shipping the buyer bears for a return. Change of mind (청약철회) is the buyer's choice, so the
+   * buyer pays the outbound fee; seller-fault reasons bear none.
+   */
+  static long buyerShippingKrw(ReturnReason reason, long shippingFeeKrw) {
+    return reason == ReturnReason.CHANGED_MIND ? shippingFeeKrw : 0L;
   }
 
   /** Cumulative cash the buyer keeps back for the given returned set, never below zero. */

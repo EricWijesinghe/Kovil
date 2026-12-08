@@ -1,5 +1,6 @@
-import { Empty, Failed, Screen, Txt, ListSkeleton } from "@kovil/ui";
+import { Empty, Failed, listEntering, Screen, Txt, ListSkeleton } from "@kovil/ui";
 import { useEffect, useState } from "react";
+import Animated, { useReducedMotion } from "react-native-reanimated";
 import { listSellerReturns, type ReturnView } from "../../../api/sellerOps";
 import { DEMO, USE_MOCK } from "../../../api/config";
 import { useT } from "../../../i18n";
@@ -12,6 +13,7 @@ type State = { status: "loading" } | { status: "error" } | { status: "ready"; it
 export default function SellerReturnsScreen() {
   const { t } = useT();
   const { token } = useSession();
+  const reduced = useReducedMotion() ?? false;
   const [state, setState] = useState<State>({ status: "loading" });
 
   const load = () => {
@@ -33,8 +35,10 @@ export default function SellerReturnsScreen() {
     <Screen>
       <Txt variant="title">{t("sellerOps.returns.title")}</Txt>
       {state.items.length === 0 ? <Empty text={t("sellerOps.returns.empty")} /> : null}
-      {state.items.map((r) => (
-        <ReturnCard key={r.id} row={r} onChanged={load} />
+      {state.items.map((r, i) => (
+        <Animated.View key={r.id} entering={listEntering(i, reduced)}>
+          <ReturnCard row={r} onChanged={load} />
+        </Animated.View>
       ))}
     </Screen>
   );
