@@ -76,8 +76,7 @@ class ActivityPointsTest {
     when(queries.earnedJournal(USER, LoyaltyLedger.EARN_REVIEW, key()))
         .thenReturn(Optional.of(new LoyaltyQueryRepository.EarnedJournal(500L, EARNED_AT)));
 
-    boolean reclaimed =
-        activity(Clock.systemUTC()).reclaimReview(USER, ORDER, PRODUCT, deletedAt);
+    boolean reclaimed = activity(Clock.systemUTC()).reclaimReview(USER, ORDER, PRODUCT, deletedAt);
 
     assertThat(reclaimed).isFalse();
     verify(ledger, never()).reverseEarned(anyLong(), any(), anyLong());
@@ -106,8 +105,7 @@ class ActivityPointsTest {
   @Test
   void commentUnderTheCapEarnsTenPoints() {
     Clock clock = Clock.fixed(Instant.parse("2026-01-01T03:00:00Z"), java.time.ZoneOffset.UTC);
-    when(queries.journalCountSince(eq(USER), eq(LoyaltyLedger.EARN_COMMENT), any()))
-        .thenReturn(9L);
+    when(queries.journalCountSince(eq(USER), eq(LoyaltyLedger.EARN_COMMENT), any())).thenReturn(9L);
     when(ledger.earn(eq(USER), eq(LoyaltyLedger.EARN_COMMENT), eq("comment:55"), eq(10L)))
         .thenReturn(true);
 

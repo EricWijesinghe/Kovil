@@ -26,9 +26,7 @@ final class LoyaltyErrors {
 
   static ApiException belowMinimumUse(long minPoints) {
     return new ApiException(
-        UNPROCESSABLE,
-        MIN_USE,
-        "Points can be used from " + minPoints + " at a time");
+        UNPROCESSABLE, MIN_USE, "Points can be used from " + minPoints + " at a time");
   }
 
   static ApiException capExceeded(long maxPoints) {

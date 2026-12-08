@@ -43,8 +43,7 @@ class LoyaltyQueryRepository {
         .param("s", sourceKey)
         .query(
             (rs, n) ->
-                new EarnedJournal(
-                    rs.getLong("points"), rs.getTimestamp("created_at").toInstant()))
+                new EarnedJournal(rs.getLong("points"), rs.getTimestamp("created_at").toInstant()))
         .optional();
   }
 

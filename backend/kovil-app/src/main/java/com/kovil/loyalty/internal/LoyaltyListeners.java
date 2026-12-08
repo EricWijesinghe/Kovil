@@ -38,17 +38,12 @@ class LoyaltyListeners {
   @EventListener
   void onReviewPublished(ReviewEvents.ReviewPublished event) {
     activity.earnReview(
-        event.userId(),
-        event.orderId(),
-        event.productId(),
-        event.withPhoto(),
-        event.bodyLength());
+        event.userId(), event.orderId(), event.productId(), event.withPhoto(), event.bodyLength());
   }
 
   @EventListener
   void onReviewDeleted(ReviewEvents.ReviewDeleted event) {
-    activity.reclaimReview(
-        event.userId(), event.orderId(), event.productId(), clock.instant());
+    activity.reclaimReview(event.userId(), event.orderId(), event.productId(), clock.instant());
   }
 
   @EventListener
