@@ -14,8 +14,7 @@ class StyleSurveyRulesTest {
   private static final List<String> TWO_STYLES = List.of("minimal", "lovely");
 
   private static StyleSurveyRequest full() {
-    return new StyleSurveyRequest(
-        TWO_STYLES, List.of("outer"), "US", "4-6", 30_000L, 90_000L);
+    return new StyleSurveyRequest(TWO_STYLES, List.of("outer"), "US", "4-6", 30_000L, 90_000L);
   }
 
   private static StyleSurveyRequest styles(List<String> styles) {
@@ -64,7 +63,8 @@ class StyleSurveyRulesTest {
     assertInvalid(styles(Arrays.asList("minimal", null)));
     assertInvalid(styles(List.of("minimal", "grunge")));
     assertInvalid(
-        new StyleSurveyRequest(List.of("minimal", "street"), List.of("boats"), null, null, null, null));
+        new StyleSurveyRequest(
+            List.of("minimal", "street"), List.of("boats"), null, null, null, null));
   }
 
   @Test

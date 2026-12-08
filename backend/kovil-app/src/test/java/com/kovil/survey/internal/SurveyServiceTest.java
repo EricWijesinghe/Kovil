@@ -74,7 +74,8 @@ class SurveyServiceTest {
   @Test
   void statusReturnsStoredAnswers() {
     SurveyRepository repo = mock(SurveyRepository.class);
-    var stored = new StyleSurveyView(List.of("street", "casual"), List.of(), null, null, null, null);
+    var stored =
+        new StyleSurveyView(List.of("street", "casual"), List.of(), null, null, null, null);
     when(repo.find(7L)).thenReturn(Optional.of(stored));
 
     var status = new SurveyService(repo, mock(PromoApi.class)).status(7L);

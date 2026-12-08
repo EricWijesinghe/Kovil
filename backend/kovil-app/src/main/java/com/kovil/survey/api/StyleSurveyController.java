@@ -41,8 +41,7 @@ public class StyleSurveyController {
 
   @PostMapping
   @PreAuthorize(USE_AUTHORITY)
-  public SubmitResult submit(
-      Authentication authentication, @RequestBody StyleSurveyRequest body) {
+  public SubmitResult submit(Authentication authentication, @RequestBody StyleSurveyRequest body) {
     long userId = Actor.from(authentication).userId();
     limiter.consume("survey.submit:" + userId, SUBMIT_RULE);
     return surveys.submit(userId, body);

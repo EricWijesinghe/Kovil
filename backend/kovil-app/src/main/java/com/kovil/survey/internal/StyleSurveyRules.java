@@ -20,14 +20,25 @@ final class StyleSurveyRules {
   static final Set<String> STYLES =
       Set.of("minimal", "street", "lovely", "casual", "office", "vintage");
   static final Set<String> CATEGORIES =
-      Set.of("outer", "knit", "dress", "pants", "skirts", "shoes", "bags", "skincare", "makeup", "hair");
+      Set.of(
+          "outer",
+          "knit",
+          "dress",
+          "pants",
+          "skirts",
+          "shoes",
+          "bags",
+          "skincare",
+          "makeup",
+          "hair");
   static final Set<String> SIZE_SYSTEMS = Set.of("US", "EU", "UK", "JP");
 
   private StyleSurveyRules() {}
 
   static StyleSurveyView validate(StyleSurveyRequest r) {
     List<String> styles = distinctCodes(r.styles(), STYLES, MIN_STYLES, MAX_STYLES, "styles");
-    List<String> categories = distinctCodes(r.categories(), CATEGORIES, 0, MAX_CATEGORIES, "categories");
+    List<String> categories =
+        distinctCodes(r.categories(), CATEGORIES, 0, MAX_CATEGORIES, "categories");
     String sizeSystem = sizeSystem(r.sizeSystem(), r.size());
     String size = size(r.size(), sizeSystem);
     budget(r.budgetMinKrw(), r.budgetMaxKrw());
@@ -85,7 +96,6 @@ final class StyleSurveyRules {
   }
 
   private static ApiException invalid(String detail) {
-    return new ApiException(
-        HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.VALIDATION_FAILED, detail);
+    return new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.VALIDATION_FAILED, detail);
   }
 }

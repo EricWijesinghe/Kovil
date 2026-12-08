@@ -35,7 +35,7 @@ export function QuizStep({ step, title, subtitle, children, nextLabel, canNext =
       <Txt variant="headline">{title}</Txt>
       <Txt variant="body" dim>{subtitle}</Txt>
       <View style={styles.body}>{children}</View>
-      <Button label={nextLabel ?? t("onboarding.quiz.next")} onPress={onNext} disabled={!canNext} busy={busy} />
+      <Button label={nextLabel ?? t("onboarding.quiz.next")} onPress={onNext} disabled={!canNext} busy={busy ?? false} />
     </Screen>
   );
 }
