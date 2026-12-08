@@ -31,6 +31,11 @@ export default function SellerProductList() {
             <Txt variant="caption" dim>{t("seller.variantCount", { count: p.variants.length })}</Txt>
             <Txt variant="caption" tone={status.danger ? color.danger : undefined}>{t(status.labelKey)}</Txt>
             {status.note !== null ? <Txt variant="caption" dim>{status.note || t("seller.product.noReason")}</Txt> : null}
+            <Button
+              label={t("sellerDiscount.open")}
+              kind="glass"
+              onPress={() => router.push({ pathname: "/(seller)/products/discount", params: { id: p.id, price: String(p.priceKrw) } })}
+            />
           </GlassCard>
         );
       })}

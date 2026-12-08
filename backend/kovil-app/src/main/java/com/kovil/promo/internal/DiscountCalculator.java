@@ -56,8 +56,13 @@ final class DiscountCalculator {
     if ("FIXED".equals(coupon.kind())) {
       return Math.min(coupon.valueKrw(), eligible);
     }
-    long percentOff = eligible * coupon.percent() / PERCENT_BASE;
+    long percentOff = percentOff(eligible, coupon.percent());
     return coupon.capKrw() == null ? percentOff : Math.min(percentOff, coupon.capKrw());
+  }
+
+  /** Whole KRW off {@code base} at {@code percent}, rounded down. Shared with period discounts. */
+  static long percentOff(long base, long percent) {
+    return base * percent / PERCENT_BASE;
   }
 
   static ApiException notApplicable(String detail) {
