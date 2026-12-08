@@ -2095,5 +2095,35 @@
     "hideToday": "Don't show today",
     "skip": "Skip",
     "skipIn": "Skip in {seconds} seconds"
+  },
+  "sellerStaff": {
+    "title": "Staff and permissions",
+    "loadFailed": "Could not load staff.",
+    "retry": "Try again",
+    "remove": "Remove",
+    "changeTo": "Change to {role}",
+    "invite": {
+      "phone": "Staff phone number",
+      "hint": "Enter the phone number of an existing KOVIL account. Settlement account and sales are visible to the representative only.",
+      "submit": "Invite staff"
+    },
+    "roles": {
+      "REPRESENTATIVE": "Representative",
+      "PRODUCTS": "Products",
+      "ORDERS_CS": "Orders and CS"
+    },
+    "permissions": {
+      "products": "Products",
+      "orders": "Orders",
+      "cs": "CS",
+      "settlement": "Settlement and sales",
+      "staff": "Staff"
+    },
+    "errors": {
+      "phoneInvalid": "Enter a phone number with country code, for example +82 10 1234 5678.",
+      "inviteFailed": "Could not invite. Check the number and try again.",
+      "roleFailed": "Could not change the role.",
+      "removeFailed": "Could not remove this staff member."
+    }
   }
 }
