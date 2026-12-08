@@ -10,6 +10,7 @@ import { ConsentBanner } from "@/components/ConsentBanner";
 import { BusinessFooter } from "@/components/BusinessFooter";
 import { Motion } from "@/components/Motion";
 import { AquaBackdrop, WaterFilter } from "@/components/AquaBackdrop";
+import { PwaRegister } from "@/components/PwaRegister";
 import "../globals.css";
 
 // Search-engine verification tokens (Google, Naver, Daum) come from env; absent tokens render nothing.
@@ -47,6 +48,7 @@ export default async function LocaleLayout({
         <main id="main">{children}</main>
         <BusinessFooter locale={locale} />
         <Motion />
+        <PwaRegister />
       </body>
     </html>
   );
