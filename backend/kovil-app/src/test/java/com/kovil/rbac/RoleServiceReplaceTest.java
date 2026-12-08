@@ -23,6 +23,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.context.ApplicationEventPublisher;
 
 class RoleServiceReplaceTest {
 
@@ -32,13 +33,15 @@ class RoleServiceReplaceTest {
 
   private RoleRepository roles;
   private AuditWriter audit;
+  private ApplicationEventPublisher events;
   private RoleService service;
 
   @BeforeEach
   void setUp() {
     roles = mock(RoleRepository.class);
     audit = mock(AuditWriter.class);
-    service = new RoleService(roles, audit);
+    events = mock(ApplicationEventPublisher.class);
+    service = new RoleService(roles, audit, events);
     when(roles.userIdFor(TARGET)).thenReturn(Optional.of(TARGET_ID));
   }
 

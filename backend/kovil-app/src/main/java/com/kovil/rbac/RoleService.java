@@ -9,6 +9,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,10 +21,12 @@ public class RoleService {
 
   private final RoleRepository roles;
   private final AuditWriter audit;
+  private final ApplicationEventPublisher events;
 
-  RoleService(RoleRepository roles, AuditWriter audit) {
+  RoleService(RoleRepository roles, AuditWriter audit, ApplicationEventPublisher events) {
     this.roles = roles;
     this.audit = audit;
+    this.events = events;
   }
 
   @Transactional
@@ -41,6 +44,8 @@ public class RoleService {
     RoleGuard.check(actor, target, role);
     if (roles.revoke(target, role)) {
       record(actor, "role.revoked", targetPublicId, roleJson(role), null);
+      // Sessions end in the same transaction: a demoted user cannot refresh into the old roles.
+      events.publishEvent(new UserRoleRemoved(target));
     }
   }
 
@@ -60,6 +65,9 @@ public class RoleService {
     }
     boolean granted = roles.grant(target, next, actor.userId());
     boolean revoked = strip.isPresent() && roles.revoke(target, strip.get());
+    if (revoked) {
+      events.publishEvent(new UserRoleRemoved(target));
+    }
     if (granted || revoked) {
       record(
           actor,

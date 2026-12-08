@@ -2,6 +2,7 @@ package com.kovil.rbac;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
 
 import com.kovil.audit.AuditRepository;
 import com.kovil.audit.AuditWriter;
@@ -17,6 +18,7 @@ import javax.sql.DataSource;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
@@ -44,7 +46,11 @@ class RoleGuardRulesIT extends PostgresIntegrationTest {
     jdbc = JdbcClient.create(ds);
     tx = new TransactionTemplate(new DataSourceTransactionManager(ds));
     RoleRepository roles = new RoleRepository(jdbc);
-    service = new RoleService(roles, new AuditWriter(new AuditRepository(jdbc), Clock.systemUTC()));
+    service =
+        new RoleService(
+            roles,
+            new AuditWriter(new AuditRepository(jdbc), Clock.systemUTC()),
+            mock(ApplicationEventPublisher.class));
   }
 
   @Test
