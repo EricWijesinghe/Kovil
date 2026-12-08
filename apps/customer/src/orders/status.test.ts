@@ -27,7 +27,7 @@ describe("cancelRequestPending", () => {
     const base = order("PAID", "PREPARING");
     expect(cancelRequestPending({ ...base, cancelRequest: { status: "PENDING", requestedAt: "2026-01-01T00:00:00Z" } })).toBe(true);
     expect(cancelRequestPending({ ...base, cancelRequest: { status: "REJECTED", requestedAt: "2026-01-01T00:00:00Z" } })).toBe(false);
-    expect(cancelRequestPending(base)).toBe(false);
+    expect(cancelRequestPending({ ...base, cancelRequest: null })).toBe(false);
   });
 });
 
