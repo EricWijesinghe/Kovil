@@ -63,6 +63,11 @@ kovil:
   scale:
     valkey:
       enabled: ${KOVIL_SCALE_VALKEY_ENABLED:false}
+  db:
+    replica:
+      # Read-only transactions go to the replica when enabled (shared/db). Off: single DataSource.
+      enabled: ${KOVIL_DB_REPLICA_ENABLED:false}
+      url: ${KOVIL_DB_REPLICA_URL:}
   # First-run DEVELOPER grant (DeveloperBootstrap). Armed only when KOVIL_BOOTSTRAP_DEVELOPER_TOKEN is set
   # (Secrets Manager). Unset token = disabled, in every environment.
   bootstrap:
