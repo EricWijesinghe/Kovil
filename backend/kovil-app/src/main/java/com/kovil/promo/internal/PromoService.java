@@ -77,6 +77,19 @@ public class PromoService implements PromoApi {
   }
 
   @Override
+  @Transactional(readOnly = true)
+  public Best bestCombination(long buyerId, List<Line> lines) {
+    Instant now = clock.instant();
+    // shortcut: one usage-count query per live coupon (wallet capped), batch it if the cap grows.
+    List<CouponRow> usable =
+        repo.walletCoupons(buyerId, WALLET_LIMIT).stream()
+            .filter(c -> isLive(c, now) && !quotaExhausted(c))
+            .filter(c -> repo.usageCount(c.id(), buyerId) < c.perUserLimit())
+            .toList();
+    return CouponPicker.best(usable, lines);
+  }
+
+  @Override
   @Transactional
   public long reserve(UUID orderId, long buyerId, List<UUID> couponIds, List<Line> lines) {
     if (couponIds == null || couponIds.isEmpty()) {

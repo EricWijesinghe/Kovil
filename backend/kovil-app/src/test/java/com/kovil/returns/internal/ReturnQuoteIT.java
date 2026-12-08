@@ -54,6 +54,8 @@ class ReturnQuoteIT extends PostgresIntegrationTest {
 
           public void spendAtCheckout(long b, UUID o, long p, long t) {}
 
+          public void requireRedeemable(long p, long t) {}
+
           public PointsReversal previewReversal(long b, UUID o, long r) {
             return new PointsReversal(0L, 0L);
           }

@@ -5,6 +5,7 @@ import com.kovil.cart.api.CartLine;
 import com.kovil.catalog.api.CatalogSkuApi;
 import com.kovil.catalog.api.SkuSnapshot;
 import com.kovil.inventory.api.InventoryApi;
+import com.kovil.loyalty.api.LoyaltyApi;
 import com.kovil.order.api.OrderDtos.CheckoutOrder;
 import com.kovil.order.api.OrderDtos.CheckoutPreview;
 import com.kovil.order.api.OrderEvents.OrderPlaced;
@@ -49,6 +50,7 @@ public class CheckoutService {
   private final PromoApi promo;
   private final TimeDealApi timeDeals;
   private final PaymentApi payments;
+  private final LoyaltyApi loyalty;
   private final Clock clock;
 
   CheckoutService(
@@ -60,7 +62,9 @@ public class CheckoutService {
       PromoApi promo,
       TimeDealApi timeDeals,
       PaymentApi payments,
+      LoyaltyApi loyalty,
       Clock clock) {
+    this.loyalty = loyalty;
     this.payments = payments;
     this.promo = promo;
     this.timeDeals = timeDeals;
@@ -117,13 +121,27 @@ public class CheckoutService {
     return new CheckoutOrder(orderId, "PENDING_PAYMENT", total, orderName(priced), expires);
   }
 
-  /** Totals the cart with the given wallet coupons applied, without reserving them. */
+  /**
+   * Totals the cart with coupons and points applied, reserving nothing. Null couponIds picks the
+   * largest-discount combination; the chosen ids come back so checkout can send the same ones.
+   */
   @Transactional(readOnly = true)
-  public CheckoutPreview preview(long buyerId, List<UUID> couponIds) {
+  public CheckoutPreview preview(long buyerId, List<UUID> couponIds, long points) {
+    if (points < 0) {
+      throw new ApiException(
+          HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.VALIDATION_FAILED, "points must be >= 0");
+    }
     List<CartLine> lines = checkoutLines(buyerId);
     PricedCart priced = CheckoutPricing.price(lines, pricedSkus(buyerId, lines));
-    long discount = promo.preview(buyerId, couponIds, promoLines(priced));
-    return new CheckoutPreview(priced.itemsKrw(), discount, priced.itemsKrw() - discount);
+    List<PromoApi.Line> promoCart = promoLines(priced);
+    List<UUID> chosen =
+        couponIds == null ? promo.bestCombination(buyerId, promoCart).couponIds() : couponIds;
+    long discount = promo.preview(buyerId, chosen, promoCart);
+    long beforePoints = priced.itemsKrw() - discount;
+    if (points > 0) {
+      loyalty.requireRedeemable(points, beforePoints);
+    }
+    return new CheckoutPreview(priced.itemsKrw(), discount, beforePoints - points, points, chosen);
   }
 
   private List<CartLine> checkoutLines(long buyerId) {

@@ -45,6 +45,12 @@ public class LoyaltyService implements LoyaltyApi {
     if (points <= 0) {
       throw LoyaltyErrors.invalid("points must be positive");
     }
+    requireRedeemable(points, orderTotalKrw);
+    ledger.spend(buyerId, "order:" + orderId, points);
+  }
+
+  @Override
+  public void requireRedeemable(long points, long orderTotalKrw) {
     if (points < props.minUsePoints()) {
       throw LoyaltyErrors.belowMinimumUse(props.minUsePoints());
     }
@@ -52,7 +58,6 @@ public class LoyaltyService implements LoyaltyApi {
     if (points > cap) {
       throw LoyaltyErrors.capExceeded(cap);
     }
-    ledger.spend(buyerId, "order:" + orderId, points);
   }
 
   @Transactional
