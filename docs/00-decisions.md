@@ -353,6 +353,16 @@ Rules:
 - Shortcut: component port to `packages/ui` (product card, sheet, table, PC shell, icon set) is not complete in this slice; prototype screens are a reference until the follow-up slices land.
 - Shortcut: `tokens.json` descriptions for rev.4/5 roles are stale; values are authoritative.
 
+**Rev.7 (2026-12-09): always light, white surfaces. Owner rule (binding); supersedes any dark surface in rev.1-rev.6.** Dark mode is never shipped: the system dark setting is ignored everywhere.
+
+- Apps: Expo `userInterfaceStyle: "light"`, splash and root background `#FFFFFF`, status bar `dark-content`, stack content `color.light.bg`. Splash shows the header-variant wordmark (pink `kovil`, black `STYLE`) on white.
+- Web and console: `color-scheme: light`, `theme-color` and PWA `theme_color`/`background_color` `#FFFFFF`, no `prefers-color-scheme` rules. Web `viewport` export sets `colorScheme: "light"`.
+- Email: always-light template (no `prefers-color-scheme` override), white page.
+- Console sidebar: white (`--color-console-side`), hairline dividers `rgb(17 17 17 / 0.08)`, black text and icons, hover `rgb(17 17 17 / 0.05)`, active item the pink selection token `#FF3E8A` with ink label.
+- Surfaces: customer hero without a photo is white with ink copy; category placeholder is grey `surface.calm`; web selected chip is pink. Photo heroes keep their scrim for legibility, and the admin chip stays red as a status badge.
+- Unchanged: black primary buttons (`action.bg`), pink accents (rev.6 rules), icon-set glyphs, and the store app icon (`adaptiveIcon.backgroundColor` `#14103A`, console `public/icon.svg`), which is store artwork, not UI.
+- Shortcut: `color.night` (`#111111`) and `surface.dark` stay as legacy token names; `color.night` only scrims photos and `surface.dark` is unused. Upgrade: rename or delete them in the next token migration.
+
 ### ADR-031 · Payments
 Sequence (order `CREATED` → `PAID`):
 1. `POST /v1/orders` (Idempotency-Key) → server computes totals, reserves stock (TTL 15 min), returns `orderId`, `amount`.
@@ -904,6 +914,18 @@ Trade-off: a bad change reaches prod without review. Rollback is automatic for f
 **DEVELOPER bootstrap.** Armed only when `KOVIL_BOOTSTRAP_DEVELOPER_TOKEN` is set (Secrets Manager; unset in every environment = disabled). Config: `kovil.bootstrap.developer.email` / `display-name` (blank email disables). DEVELOPER is granted once, only when all hold: the sign-in is an email OTP (inbox proof; password, phone and passkey sign-ins never grant), the `X-Developer-Bootstrap-Token` header matches (constant-time compare), the account is the configured email and ACTIVE, the account has TOTP or a passkey, and no DEVELOPER exists. The granting request is refused with a message to sign in again with MFA, because staff-audience sessions require TOTP or passkey (`SessionService.STAFF_METHODS`). Each grant is audited (`role.bootstrap_granted`) and logged at WARN as a security alarm. No password or secret is stored in the repo.
 **Licence.** Proprietary, Copyright (c) 2026 Eric Wijesinghe <EricWijesinghe@hotmail.com>. Every package.json carries `"license": "SEE LICENSE IN LICENSE"` and the same author. The backend jar manifest and `info.app` carry the same notice. Web footer, console sidebar and customer legal screen show the copyright line.
 **Rejected.** Renaming the enum value to OWNER (breaks DB rows, JWT claims and parallel PRs for a display-only change); a separate developer account type (a role is a grant, ADR-056).
+### ADR-087 · Scale architecture: replicas, edge cache, Postgres search, API/worker split
+
+**Decision.** Scale in place on the existing modular monolith (ADR-001). Full plan and evidence: `docs/architecture/scale-plan.md`.
+1. DB: one read replica with read-only routing (2 s read-your-writes window; money, stock and auth always read the writer); RDS Proxy; Hikari pools sized to proxy budget; trigram GIN indexes; `product_sales_count` replaces the correlated popularity subquery; time partitioning in order (`event_outbox`, `event_publication`, `notify_inbox`, `chat_message`, `ledger_entry`, then `orders`/`order_lines` with a cut-over window).
+2. Cache: `Cache-Control`/`ETag` on public catalog GETs for Cloudflare edge; Valkey read-through for categories and product detail with event-driven eviction; Valkey-backed rate limits with Caffeine fallback.
+3. Search: stay on PostgreSQL FTS + trigram + pgvector to 10M SKUs; OpenSearch only when ADR-005's trigger is met (measured p95 or Korean morphology need).
+4. Compute: `kovil-api` and `kovil-worker` from one image split by `kovil.http.enabled` / `kovil.jobs.enabled`; ECS autoscaling on request count and SQS depth as well as CPU; side-effects to SQS with `consumed_event` idempotency; bounded integration executors with `503 Retry-After`.
+
+**Rejected.** OpenSearch day 1 (bill floor, ops cost, no measured need); Aurora now (ADR-003 trigger not met); partitioning `orders`/`order_lines` in one migration (PK change, needs staging rehearsal); per-request embedding for every search (latency and cost); CDN-only caching without origin read cache (cold keys and personalised paths).
+
+**Consequences.** Read-only routing means replication lag is visible: reads that feed a user's own just-written data use the writer for 2 s. Infra parts depend on PR #169. Every capacity figure is an assumption until `load/` passes at Phase B target.
+
 
 ## Open items (owner-blocked, no purchases)
 

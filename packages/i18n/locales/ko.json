@@ -654,6 +654,7 @@
     "payNow": "결제하기",
     "checkoutError": "결제를 시작하지 못했습니다. 장바구니를 확인하고 다시 시도해 주세요.",
     "nativePaymentPending": "앱 내 결제는 아직 지원되지 않습니다. 웹에서 결제해 주세요.",
+    "paymentsSettingUp": "결제 준비 중입니다. 잠시 후 다시 시도해 주세요.",
     "confirming": "결제를 확인하는 중…",
     "paymentFailed": "결제가 완료되지 않았습니다",
     "paymentFailedHint": "결제 금액은 청구되지 않았습니다. 장바구니에서 다시 시도할 수 있습니다.",
@@ -2280,6 +2281,41 @@
     "comments": "댓글 {count}개",
     "author": {
       "unknown": "회원"
+    },
+    "write": {
+      "ootd": "OOTD 작성",
+      "question": "질문하기",
+      "ootdTitle": "새 OOTD",
+      "questionTitle": "새 질문",
+      "ootdReward": "게시물이 등록되면 1,000P를 받아요.",
+      "placeholder": "착장, 핏 또는 질문을 공유해 주세요",
+      "submit": "게시"
+    },
+    "post": {
+      "title": "게시글"
+    },
+    "like": "좋아요 · {count}",
+    "unlike": "좋아요 취소 · {count}",
+    "save": "저장",
+    "unsave": "저장됨",
+    "comment": {
+      "placeholder": "댓글 달기",
+      "send": "댓글"
+    },
+    "report": {
+      "open": "신고",
+      "done": "신고가 접수됐어요. 감사합니다."
+    },
+    "block": {
+      "open": "작성자 차단",
+      "done": "작성자를 차단했어요."
+    },
+    "err": {
+      "empty": "내용을 입력해 주세요.",
+      "tooLong": "내용이 너무 길어요.",
+      "action": "문제가 생겼어요. 다시 시도해 주세요.",
+      "rate": "지금은 댓글이 너무 많아요. 나중에 다시 시도해 주세요.",
+      "banned": "이 내용은 게시할 수 없어요."
     }
   }
 }

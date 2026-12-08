@@ -48,12 +48,12 @@ html {
   --color-trust: #111111;
   --color-trust-text: #111111;
   --color-brand: #ff3e8a;
-  /* Admin sidebar: dark grey + red ADMIN chip (prototype a-login), so it reads apart from the seller center. */
-  --color-console-side: #1f1f1f;
-  --color-console-side-text: #bbbbbb;
-  --color-console-side-muted: #888888;
-  --color-console-side-hover: rgb(255 255 255 / 0.07);
-  --color-console-side-active: rgb(255 255 255 / 0.12);
+  /* Admin sidebar: white with black text; active item uses the Kovil Pink selection token (ADR-030 rev.7). */
+  --color-console-side: #ffffff;
+  --color-console-side-text: #111111;
+  --color-console-side-muted: #555555;
+  --color-console-side-hover: rgb(17 17 17 / 0.05);
+  --color-console-side-active: #ff3e8a;
   --color-admin-chip: #f04438;
   --ease-apple: cubic-bezier(0.32, 0.72, 0, 1);
   /* Slight overshoot for toast pop-in; settles without bounce on reduced motion. */
