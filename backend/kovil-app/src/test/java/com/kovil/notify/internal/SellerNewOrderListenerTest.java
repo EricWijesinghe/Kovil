@@ -36,6 +36,7 @@ class SellerNewOrderListenerTest {
 
     new SellerNewOrderListener(notify).on(new SellerOrdersPaid(ORDER, List.of()));
 
-    verify(notify, never()).enqueue(eq(7L), eq(NotifyCategory.SERVICE), eq(TemplateKey.SELLER_NEW_ORDER), anyMap());
+    verify(notify, never())
+        .enqueue(eq(7L), eq(NotifyCategory.SERVICE), eq(TemplateKey.SELLER_NEW_ORDER), anyMap());
   }
 }
