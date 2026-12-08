@@ -975,3 +975,881 @@ issues:
   - {key: F18-04, type: feature, title: "F18-04 PIPA register and 국외이전 disclosure", parent: E18, milestone: M9-scale-hardening, priority: P0, size: M, labels: [type:feature, prio:P0, area:legal, risk:residency, legal-gate], body: "Covers Toss, SOLAPI, juso, SES, Expo Push, Sentry, Grafana, Cloudflare (ADR-038)."}
   - {key: F18-05, type: feature, title: "F18-05 ISMS-P readiness check", parent: E18, milestone: M9-scale-hardening, priority: P2, size: S, labels: [type:feature, prio:P2, area:legal], body: "Re-check at 1M DAU or 10B KRW revenue (ADR-033)."}
   - {key: F18-06, type: feature, title: "F18-06 SBOM and Cosign verify at deploy", parent: E18, milestone: M5-launch-clothing, priority: P1, size: S, labels: [type:feature, prio:P1, area:security], body: "CycloneDX; verify signature in deploy workflow."}
+
+  # ---- Service plan v2 gaps (docs/spec/gap-analysis.md). Phase labels: phase-mvp, phase-2, phase-3.
+  - key: V2-M-01
+    type: feature
+    title: "M-01 Social sign-up: Google and Apple (Kakao/Naver later)"
+    parent: null
+    priority: P0
+    size: M
+    github_issue: 207
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec 2.3 C-06, 2.6. Merged gap IDs: area1-01.
+      Gap: No OIDC login. Add OIDC client issuing existing ES256 token pair; account linking; C-10 notice. ADR-048.
+
+  - key: V2-M-02
+    type: feature
+    title: "M-02 Style survey and first-purchase coupon on completion"
+    parent: null
+    priority: P0
+    size: M
+    github_issue: 208
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec 2.1, 2.3 C-12..C-14, 2.6. Merged gap IDs: area1-02.
+      Gap: No style/category/budget fields or survey; no auto-issued coupon. Skip-and-resume card; idempotent coupon grant.
+
+  - key: V2-M-03
+    type: feature
+    title: "M-03 Home recommendation feed: 4-score ranking, exploration, diversity caps, cold start"
+    parent: null
+    priority: P0
+    size: L
+    github_issue: 209
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec 2.1, 2.12, 2.3 C-16/C-17. Merged gap IDs: area1-03.
+      Gap: Only product_related exists. Need GET /v1/feed/home (cursor), weights 0.4/0.2/0.2/0.2, 1-in-5 exploration, seller caps, 7-day new boost, top-5% popularity cap, guest path, admin weights.
+
+  - key: V2-M-04
+    type: feature
+    title: "M-04 Automatic product translation at submit (title, description, image OCR), seller override, Korean original toggle"
+    parent: null
+    priority: P0
+    size: L
+    github_issue: 210
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec 2.11, 2.3 C-23. Merged gap IDs: area1-04, area3-03.
+      Gap: Reads products.translations but no writer; ai has no TRANSLATE. Need translation table per product x locale, seller edit, image hash cache. ADR-053, ADR-052.
+
+  - key: V2-M-05
+    type: feature
+    title: "M-05 Size conversion (KR to US/EU/UK/JP) and standard colour names/swatches"
+    parent: null
+    priority: P0
+    size: L
+    github_issue: 211
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec 2.11, 2.3 C-25/C-26, 2.16. Merged gap IDs: area1-05, area1-06, area3-04.
+      Gap: No conversion tables, no colour master, free-text colour, no mandatory measurements (cm and inch), no reference-only label.
+
+  - key: V2-M-06
+    type: feature
+    title: "M-06 Cosmetics rules: ingredient list, expiry, manufacturer, mandatory label block, ingredient translation"
+    parent: null
+    priority: P0
+    size: M
+    github_issue: 212
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec overview, 2.11, S-12, C-27. Merged gap IDs: area1-19, area3-05.
+      Gap: No cosmetics attributes or submit gate. ADR-054 includes cosmetics in MVP.
+
+  - key: V2-M-07
+    type: feature
+    title: "M-07 Buyer-seller translated chat: thread, product/order card, send/read, photos, seller reply"
+    parent: null
+    priority: P0
+    size: L
+    github_issue: 213
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec 2.10, 2.6, 2.3 C-31..C-34. Merged gap IDs: area1-07, area2-01.
+      Gap: No chat module; support is KOVIL-staff only. New module chat with translated message store. ADR-059.
+
+  - key: V2-M-08
+    type: feature
+    title: "M-08 Translation pipeline for chat and UGC: PII masking, number/size protection, cache, fallback to original"
+    parent: null
+    priority: P0
+    size: L
+    github_issue: 214
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec 2.10, 2.14, 2.16. Merged gap IDs: area2-02.
+      Gap: No TranslationPort or PII masker. In-region adapter only (ADR-052); owner-gated vendor approval (ADR-045).
+
+  - key: V2-M-09
+    type: feature
+    title: "M-09 Seller 24-business-hour reply deadline, admin overdue queue, admin join with label, call task"
+    parent: null
+    priority: P0
+    size: M
+    github_issue: 215
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec 2.10, S-22, S-30, 2.16. Merged gap IDs: area2-03, area4-12.
+      Gap: SupportSla is clock-hour. Need KST business-hour calculator with holidays, chat overdue job, admin queue. ADR-059.
+
+  - key: V2-M-10
+    type: feature
+    title: "M-10 Claim flow through chat: problem > order item > type > reason > photos > desired resolution; Request help"
+    parent: null
+    priority: P0
+    size: M
+    github_issue: 216
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec 2.10, 2.3 C-54..C-59. Merged gap IDs: area1-08, area2-04.
+      Gap: returns exists without chat link or help state. Photo rule for defect/misshipment; return shipping by fault (ADR-058).
+
+  - key: V2-M-11
+    type: feature
+    title: "M-11 Refund guidance: approval number, cancellation certificate, Request help after 10 business days, auto refund 3 business days after return delivery, overseas refund notice"
+    parent: null
+    priority: P0
+    size: M
+    github_issue: 217
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec 2.9, 2.10, 2.3 C-51/C-59, 2.16. Merged gap IDs: area1-10, area2-05, area4-15.
+      Gap: Refund tables exist; auto-refund timer, guidance card, certificate PDF, finance PG-record check unverified or missing.
+
+  - key: V2-M-12
+    type: feature
+    title: "M-12 Overseas card first in payment screen; translated PG failure reasons with alternatives"
+    parent: null
+    priority: P0
+    size: S
+    github_issue: 218
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec 2.9, 2.3 C-41/C-43, 2.16. Merged gap IDs: area1-09.
+      Gap: CARD exists in methods.ts. Need ordering, PG code map to i18n keys.
+
+  - key: V2-M-13
+    type: feature
+    title: "M-13 Bank transfer (계좌이체) payment method with English guidance"
+    parent: null
+    priority: P0
+    size: S
+    github_issue: 219
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec 2.9, 2.3 C-42. Merged gap IDs: area1-11.
+      Gap: Not in PAY_SELECTIONS. Add ACCOUNT_TRANSFER mapping and allow-list. ADR-051.
+
+  - key: V2-M-14
+    type: feature
+    title: "M-14 Per-seller grouping, per-seller shipping fee, single payment"
+    parent: null
+    priority: P0
+    size: M
+    github_issue: 220
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec 2.3 C-35, 2.9. Merged gap IDs: area1-12.
+      Gap: Global shippingFee(subtotal) in cart/math.ts. Need seller-level policy and split. ADR-058.
+
+  - key: V2-M-15
+    type: feature
+    title: "M-15 Auto-select largest coupon combination at checkout"
+    parent: null
+    priority: P0
+    size: S
+    github_issue: 221
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec 2.3 C-38, 2.12. Merged gap IDs: area1-13.
+      Gap: PromoService enforces one seller and one platform coupon; no best-combo selector.
+
+  - key: V2-M-16
+    type: feature
+    title: "M-16 English address search, Korean address stored"
+    parent: null
+    priority: P0
+    size: S
+    github_issue: 222
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec 2.3 C-36, 2.6. Merged gap IDs: area1-14.
+      Gap: juso KR only. Add English query path behind port (verify endpoint).
+
+  - key: V2-M-17
+    type: feature
+    title: "M-17 Community feed: OOTD with photo and product tag, questions, reviews, Community tab, guest read"
+    parent: null
+    priority: P0
+    size: L
+    github_issue: 223
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec 2.14, 2.6, 2.3 C-61..C-66. Merged gap IDs: area1-15, area2-06.
+      Gap: No community module; tabs are Home, Browse, Cart, Profile. ADR-047 (tab bar per spec C10).
+
+  - key: V2-M-18
+    type: feature
+    title: "M-18 Community interactions and safety: comments, likes, saves, report, block, edit/delete, prohibited words, auto-hide at 3 reports"
+    parent: null
+    priority: P0
+    size: L
+    github_issue: 224
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec 2.14, C-62/63/65/66. Merged gap IDs: area2-07.
+      Gap: Reuse review engagement and trust report pipeline. Need block list, prohibited-word filter.
+
+  - key: V2-M-19
+    type: feature
+    title: "M-19 Activity points: review 100P (20+ chars), photo review 500P, OOTD 1,000P, comment 10P (10/day), once per order item; point-rewarded label"
+    parent: null
+    priority: P0
+    size: M
+    github_issue: 225
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec 2.14 table, C-60..C-62. Merged gap IDs: area1-16, area2-08, area2-10.
+      Gap: No review/OOTD/comment earn kinds. Add earn kinds, events, daily cap, rewardLabel flag.
+
+  - key: V2-M-20
+    type: feature
+    title: "M-20 Point reclaim on delete within 30 days, admin hide, or return; admin manual reclaim"
+    parent: null
+    priority: P0
+    size: S
+    github_issue: 226
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec 2.14 bullet 3, A-13. Merged gap IDs: area2-09, area4-10.
+      Gap: reverseEarned exists; add triggers for activity sourceKeys and admin reclaim endpoint with audit.
+
+  - key: V2-M-21
+    type: feature
+    title: "M-21 Point usage rules (1,000P minimum, 1P units), expiring-30-day view, admin points policy (per-activity amounts, limits, validity)"
+    parent: null
+    priority: P0
+    size: M
+    github_issue: 227
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec 2.14, A-12, C-68. Merged gap IDs: area2-12, area2-14, area4-09.
+      Gap: Balance/history exist. Add min spend, expiring figure, points_policy table, admin endpoints; 50% cap is C4, owner decision (ADR-049).
+
+  - key: V2-M-22
+    type: feature
+    title: "M-22 Turn off purchase-proportional earn and daily check-in reward (spec forbids)"
+    parent: null
+    priority: P0
+    size: S
+    github_issue: 228
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec 2.14 last paragraph, C-39. Merged gap IDs: area2-13.
+      Gap: OrderPointsService.earnForOrder and CheckinService built. Feature-flag off, keep ledger. ADR-049.
+
+  - key: V2-M-23
+    type: feature
+    title: "M-23 Installable PWA: manifest, service worker, install rules, app links, OG tags per product, open-in-app banner, offline screen"
+    parent: null
+    priority: P0
+    size: L
+    github_issue: 229
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec 2.15, 2.1, C-01. Merged gap IDs: area1-17.
+      Gap: No manifest or service worker in apps/customer. Per-product OG needs apps/web SSR.
+
+  - key: V2-M-24
+    type: feature
+    title: "M-24 Language loaders for all 20 spec languages; key-parity CI; Tagalog and Burmese in switcher"
+    parent: null
+    priority: P0
+    size: S
+    github_issue: 230
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec owner rule, 2.2, 2.3 C-02, 3.5.7. Merged gap IDs: area1-18.
+      Gap: 7 loaders only; 14 fall back to en. ADR-053 (English default).
+
+  - key: V2-M-25
+    type: feature
+    title: "M-25 Automatic product approval after automated checks (validator, prohibited-word scan, cosmetics label check) and post-hoc takedown"
+    parent: null
+    priority: P0
+    size: M
+    github_issue: 231
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec 1, 2.2, S-13, 2.11. Merged gap IDs: area3-01.
+      Gap: Pre-moderation PENDING_REVIEW to admin approve. ADR-054.
+
+  - key: V2-M-26
+    type: feature
+    title: "M-26 Daily product inspection (registered or changed today), reason-coded takedown that hides immediately, seller notice"
+    parent: null
+    priority: P0
+    size: M
+    github_issue: 232
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec 2.11 Registration 2-4, A-05, A-06, S-14. Merged gap IDs: area1-20, area3-02, area4-03, area4-04.
+      Gap: No day filter, no reason enum (6 reasons), no takedown of ACTIVE products or seller notice.
+
+  - key: V2-M-27
+    type: feature
+    title: "M-27 Consumer-reported product queue: report, then delete or keep"
+    parent: null
+    priority: P0
+    size: S
+    github_issue: 233
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec A-07. Merged gap IDs: area4-05.
+      Gap: Verify trust module accepts PRODUCT reports end to end.
+
+  - key: V2-M-28
+    type: feature
+    title: "M-28 Stock per option, bulk inline stock and price edit, stop-sale (PAUSED)"
+    parent: null
+    priority: P0
+    size: S
+    github_issue: 234
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec S-15, seller products. Merged gap IDs: area3-06.
+      Gap: Variant.stock and StockLedger exist. Add bulk PATCH and PAUSED toggle.
+
+  - key: V2-M-29
+    type: feature
+    title: "M-29 Period discount with pre-discount price fixed to previous selling price, auto revert"
+    parent: null
+    priority: P0
+    size: M
+    github_issue: 235
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec S-16, 1.1. Merged gap IDs: area3-07.
+      Gap: No seller discount; compareAt not auto-set.
+
+  - key: V2-M-30
+    type: feature
+    title: "M-30 Exposure attributes: season, target, body type, material, tags"
+    parent: null
+    priority: P0
+    size: S
+    github_issue: 236
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec S-11, 2.12. Merged gap IDs: area3-08.
+      Gap: brand, fit, origin exist. Add fields to attribute schema.
+
+  - key: V2-M-31
+    type: feature
+    title: "M-31 Seller today's-tasks home: new orders, dispatch deadline, missing tracking, chats awaiting reply, claims, admin-deleted products"
+    parent: null
+    priority: P0
+    size: M
+    github_issue: 237
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec S-17, 2.7. Merged gap IDs: area3-09.
+      Gap: SellerAnalytics is a sales graph. Need aggregate /v1/seller/todos, first screen.
+
+  - key: V2-M-32
+    type: feature
+    title: "M-32 Dispatch deadline (2 business days, per-product extension), D-1 and overdue notices"
+    parent: null
+    priority: P0
+    size: M
+    github_issue: 238
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec 2.13, S-05, S-22. Merged gap IDs: area3-10.
+      Gap: No deadline field or calendar. Add shipBy on order group with business-day util.
+
+  - key: V2-M-33
+    type: feature
+    title: "M-33 Invoice checks: carrier lookup before SHIPPED, duplicate tracking rejection, bulk XLSX entry, admin invoice monitor (missing, late, duplicate)"
+    parent: null
+    priority: P0
+    size: M
+    github_issue: 239
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec 2.13, S-20, S-21, A-14. Merged gap IDs: area3-11, area4-11.
+      Gap: markShipped requires carrier and number but no lookup, no uniqueness, no bulk, no monitor.
+
+  - key: V2-M-34
+    type: feature
+    title: "M-34 Seller sold-out cancel with reason and full refund; seller approve or reject buyer cancel after preparing"
+    parent: null
+    priority: P0
+    size: M
+    github_issue: 240
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec 2.13 sold-out, S-23, S-24. Merged gap IDs: area3-12, area3-13.
+      Gap: Buyer cancel exists in PAID only. Add seller cancel endpoints, sold-out rate and warning.
+
+  - key: V2-M-35
+    type: feature
+    title: "M-35 Seller penalties: response-delay and sold-out warnings, 3-strike 14-day exposure restriction, seller quality metrics and sanction ladder"
+    parent: null
+    priority: P0
+    size: M
+    github_issue: 241
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec 2.13 (5), S-31, A-04. Merged gap IDs: area3-14, area4-17.
+      Gap: No seller warning ledger or exposure flag. Trust module is for users and products only.
+
+  - key: V2-M-36
+    type: feature
+    title: "M-36 Seller claims summary, saved replies, translated seller chat screens"
+    parent: null
+    priority: P0
+    size: L
+    github_issue: 242
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec S-25..S-30, 2.10. Merged gap IDs: area3-15.
+      Gap: Support has no translation and no saved replies. Depends on M-07, M-08.
+
+  - key: V2-M-37
+    type: feature
+    title: "M-37 Seller settlement view: expected vs completed, per-order commission and PG fee breakdown, rate snapshot, statement download"
+    parent: null
+    priority: P0
+    size: M
+    github_issue: 243
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec S-33, S-34, 1.5. Merged gap IDs: area3-16, area4-16.
+      Gap: FeeCalculator exists. Add per-order breakdown, fee_bp snapshot, statement PDF. ADR-055.
+
+  - key: V2-M-38
+    type: feature
+    title: "M-38 Seller staff accounts and permission split (representative, products, orders, CS; settlement for representative only)"
+    parent: null
+    priority: P0
+    size: L
+    github_issue: 244
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec S-04, seller roles. Merged gap IDs: area3-17.
+      Gap: Only seller:profile and kyc permissions. Add seller_member table and permission strings. ADR-047.
+
+  - key: V2-M-39
+    type: feature
+    title: "M-39 Store settings: introduction (translated), shipping fee and free threshold, return address and fee, AlimTalk number, delisting request"
+    parent: null
+    priority: P0
+    size: M
+    github_issue: 245
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec S-05, S-35. Merged gap IDs: area3-18.
+      Gap: Read-only seller profile. Add PUT store settings and delist request.
+
+  - key: V2-M-40
+    type: feature
+    title: "M-40 Seller onboarding: solution-in-use field, terms agreement record, approval notice, resubmission"
+    parent: null
+    priority: P0
+    size: S
+    github_issue: 246
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec S-01..S-03. Merged gap IDs: area3-19.
+      Gap: SellerApplication exists. Add missing fields and notice. ADR-057.
+
+  - key: V2-M-41
+    type: feature
+    title: "M-41 PC seller center: responsive desktop layout for seller mode of the Expo app on web"
+    parent: null
+    priority: P0
+    size: L
+    github_issue: 247
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec 1 table, 2.7. Merged gap IDs: area3-20.
+      Gap: No PC layout. ADR-047 chooses existing app on web with desktop layout.
+
+  - key: V2-M-42
+    type: feature
+    title: "M-42 Seller sales report: daily, weekly, monthly, net split, export"
+    parent: null
+    priority: P0
+    size: S
+    github_issue: 248
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec S-32. Merged gap IDs: area3-21.
+      Gap: SellerKpis daily only. Add groupBy and CSV.
+
+  - key: V2-M-43
+    type: feature
+    title: "M-43 Ask-seller entry on product detail with product card; Ask-the-community CTA on empty search"
+    parent: null
+    priority: P0
+    size: S
+    github_issue: 249
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec C-31, C-20, 2.10. Merged gap IDs: area2-18.
+      Gap: Public Q&A exists, no private thread. Depends on M-07, M-23 for community link.
+
+  - key: V2-M-44
+    type: feature
+    title: "M-44 Community seed content: operator posts, pinned flag, admin pin endpoint"
+    parent: null
+    priority: P0
+    size: S
+    github_issue: 250
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec 2.14, A-21, 2.16. Merged gap IDs: area2-17.
+      Gap: Needs community module (M-17).
+
+  - key: V2-M-45
+    type: feature
+    title: "M-45 Notification kinds and categories: chat, community comment, points earned and expiring; per-kind toggles"
+    parent: null
+    priority: P0
+    size: S
+    github_issue: 251
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec C-71, notification inbox. Merged gap IDs: area2-15.
+      Gap: InboxKind has ORDER, QNA_ANSWER, DEAL, FOLLOWED_SHOP only.
+
+  - key: V2-M-46
+    type: feature
+    title: "M-46 AlimTalk templates for chat deadline, admin joined chat, seller new order, product deleted, claim update"
+    parent: null
+    priority: P0
+    size: S
+    github_issue: 252
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec S-14, S-18, S-22, S-30. Merged gap IDs: area2-16.
+      Gap: TemplateKey has 7 keys. Kakao template approval is owner-gated (ADR-045).
+
+  - key: V2-M-47
+    type: feature
+    title: "M-47 Admin role bundles for Finance and CS (4 roles as permission bundles)"
+    parent: null
+    priority: P0
+    size: M
+    github_issue: 253
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec 2.5, A-01. Merged gap IDs: area4-01.
+      Gap: ADMIN/STAFF/DEVELOPER only. ADR-056.
+
+  - key: V2-M-48
+    type: feature
+    title: "M-48 Finance screens PC-only; step-up for finance without email/SMS OTP fallback"
+    parent: null
+    priority: P0
+    size: S
+    github_issue: 254
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec 1 table (Finance), A-01. Merged gap IDs: area4-02.
+      Gap: StepUpService.sendOtp weakens 2FA. ADR-056.
+
+  - key: V2-M-49
+    type: feature
+    title: "M-49 Admin coupon target matrix: all, new users, survey completed, category, seller; gate seller funding until phase 2"
+    parent: null
+    priority: P0
+    size: S
+    github_issue: 255
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec A-11. Merged gap IDs: area4-08.
+      Gap: Targets unverified; funding=SELLER already exposed. ADR-046.
+
+  - key: V2-M-50
+    type: feature
+    title: "M-50 Commission editor per category with effective date rules, and PG fee per payment method page"
+    parent: null
+    priority: P0
+    size: M
+    github_issue: 256
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec 1.5, A-08, A-09, S-34. Merged gap IDs: area4-06, area4-07.
+      Gap: fee_policy append-only but no write path; seed 4% not 3%; single pg pass-through. ADR-055.
+
+  - key: V2-M-51
+    type: feature
+    title: "M-51 Order search by tracking number and seller"
+    parent: null
+    priority: P0
+    size: S
+    github_issue: 257
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec A-17. Merged gap IDs: area4-14.
+      Gap: Confirm and extend Orders.tsx filters.
+
+  - key: V2-M-52
+    type: feature
+    title: "M-52 Discretionary refund request by CS, approval by Finance with step-up"
+    parent: null
+    priority: P0
+    size: M
+    github_issue: 258
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec A-16, 2.10. Merged gap IDs: area4-13.
+      Gap: No path. ADR-056 notes four-eyes conflict with solo owner (ADR-019).
+
+  - key: V2-M-53
+    type: feature
+    title: "M-53 Urgent seller contact details and application review fields"
+    parent: null
+    priority: P0
+    size: S
+    github_issue: 259
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec A-02, A-03. Merged gap IDs: area4-18.
+      Gap: Verify SellerDtos and Sellers.tsx show contact block.
+
+  - key: V2-M-54
+    type: feature
+    title: "M-54 Community sanctions, reason-gated PII reveal log, notice translation, recommendation weights admin"
+    parent: null
+    priority: P0
+    size: S
+    github_issue: 260
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec A-20..A-24. Merged gap IDs: area4-19.
+      Gap: support:pii:reveal exists; weights not in SettingCatalog.
+
+  - key: V2-M-55
+    type: feature
+    title: "M-55 Admin net-revenue KPI widget (revenue formula)"
+    parent: null
+    priority: P0
+    size: S
+    github_issue: 261
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec section 0, 5. Merged gap IDs: area4-20.
+      Gap: Verify analytics; add widget.
+
+  - key: V2-M-56
+    type: feature
+    title: "M-56 Review form: usual size, 20-char minimum for points, photo-review flag"
+    parent: null
+    priority: P0
+    size: S
+    github_issue: 262
+    labels: [type:feature, phase-mvp, spec-v2-gap]
+    body: |
+      Source: spec 2.14 table, C-60. Merged gap IDs: area2-11.
+      Gap: ReviewRequest has height, weight, media. Add usualSize and rule for points path only.
+
+  - key: V2-2-01
+    type: feature
+    title: "2-01 Bank-transfer and simple pay: KakaoPay, Naver Pay, Toss Pay per-method fee display, last-used default, refund to same method"
+    parent: null
+    priority: P1
+    size: S
+    github_issue: 263
+    labels: [type:feature, phase-2, spec-v2-gap]
+    body: |
+      Source: spec 3.1, 3.3 C2-01..C2-06. Merged gap IDs: area1-22.
+      Gap: EASY_PAY exists; fee and memory missing.
+
+  - key: V2-2-02
+    type: feature
+    title: "2-02 Virtual account: copy button, 3-hour reminder, wrong-amount reject, account-holder check, 10-minute reconcile job, refund within 1 business day"
+    parent: null
+    priority: P1
+    size: M
+    github_issue: 264
+    labels: [type:feature, phase-2, spec-v2-gap]
+    body: |
+      Source: spec 3.2, 3.3 C2-07..C2-14, 3.6. Merged gap IDs: area1-21, area4-21.
+      Gap: VBANK path exists; reminders, reconcile, verification missing. ADR-051.
+
+  - key: V2-2-03
+    type: feature
+    title: "2-03 PayPal for overseas consumers"
+    parent: null
+    priority: P1
+    size: M
+    github_issue: 265
+    labels: [type:feature, phase-2, spec-v2-gap]
+    body: |
+      Source: spec 3.1, C2-02. Merged gap IDs: area1-23.
+      Gap: Not in any ADR. Needs PG contract (owner-gated) and ADR-051 amendment.
+
+  - key: V2-2-04
+    type: feature
+    title: "2-04 Seller coupons: claim, follow, distribution modes, coupon box, expiry push, 70% admin review"
+    parent: null
+    priority: P1
+    size: M
+    github_issue: 266
+    labels: [type:feature, phase-2, spec-v2-gap]
+    body: |
+      Source: spec 3.1, 3.2, 3.3 C2-15..C2-19, S2-08..S2-12. Merged gap IDs: area1-24, area3-22.
+      Gap: promo has seller funding; no seller routes or distribution. Follow in likes module.
+
+  - key: V2-2-05
+    type: feature
+    title: "2-05 Learning-based recommendations: weekly model, reason line, not-interested for 7 days, 50:50 A/B gate with 5% conversion gate"
+    parent: null
+    priority: P1
+    size: L
+    github_issue: 267
+    labels: [type:feature, phase-2, spec-v2-gap]
+    body: |
+      Source: spec 3.5.5, 3.3 C2-20..C2-22, 5 Step 7. Merged gap IDs: area1-25, area4-23.
+      Gap: Depends on M-03. Metrics view in console.
+
+  - key: V2-2-06
+    type: feature
+    title: "2-06 Additional display languages driven by sign-up share above 10%: nationality aggregate, alert, launch checklist"
+    parent: null
+    priority: P1
+    size: S
+    github_issue: 268
+    labels: [type:feature, phase-2, spec-v2-gap]
+    body: |
+      Source: spec 3.5.7, A2-13, A2-14. Merged gap IDs: area1-26, area2-20.
+      Gap: Locale plumbing in place (ADR-053). Add aggregate and chat/UGC translation per language.
+
+  - key: V2-2-07
+    type: feature
+    title: "2-07 Seller chat on phone and seller mobile features: photo-only registration, barcode invoice, per-option sold-out toggle, new-order push"
+    parent: null
+    priority: P1
+    size: M
+    github_issue: 269
+    labels: [type:feature, phase-2, spec-v2-gap]
+    body: |
+      Source: spec 3.3 S2-14..S2-20, S-17. Merged gap IDs: area3-24, area2-19.
+      Gap: Seller area in Expo app; no chat screens yet (needs M-07). ADR-047.
+
+  - key: V2-2-08
+    type: feature
+    title: "2-08 Seller two-factor login (passkey or TOTP step-up on SELLER session)"
+    parent: null
+    priority: P1
+    size: S
+    github_issue: 270
+    labels: [type:feature, phase-2, spec-v2-gap]
+    body: |
+      Source: spec 3.3 S2-13, 3.5.6. Merged gap IDs: area3-25.
+      Gap: No MFA for seller. ADR-057.
+
+  - key: V2-2-09
+    type: feature
+    title: "2-09 Integrated management solution channel: seller API keys, product, inventory, order and invoice sync, error list"
+    parent: null
+    priority: P1
+    size: L
+    github_issue: 271
+    labels: [type:feature, phase-2, spec-v2-gap]
+    body: |
+      Source: spec 3.5.4, S2-01..S2-07. Merged gap IDs: area3-23, area4-22.
+      Gap: Nothing built. Needs ADR-060 and owner gate for partner contracts.
+
+  - key: V2-2-10
+    type: feature
+    title: "2-10 Virtual-account finance panel: unmatched deposits and pending refunds"
+    parent: null
+    priority: P1
+    size: M
+    github_issue: 272
+    labels: [type:feature, phase-2, spec-v2-gap]
+    body: |
+      Source: spec 3.4, 4. Merged gap IDs: area4-21.
+      Gap: Part of 2-02 when built. Separate panel in console.
+
+  - key: V2-3-01
+    type: feature
+    title: "3-01 Shared reward: product and OOTD share links, 30-day code, 3,000P payout on purchase confirm, 10 per month cap, suspicion list, admin settings and recovery"
+    parent: null
+    priority: P2
+    size: M
+    github_issue: 273
+    labels: [type:feature, phase-3, spec-v2-gap]
+    body: |
+      Source: spec 4.5.2, 4.3 C3-01..C3-08, A3-06..A3-08. Merged gap IDs: area1-27, area2-21, area4-25.
+      Gap: Referral exists with different economics. ADR-050; keep existing code behind flag.
+
+  - key: V2-3-02
+    type: feature
+    title: "3-02 Live shopping: broadcast schedule and approval, streaming, real-time subtitles, translated live chat, live coupons, 90-day replay, term alert with forced end, live commission"
+    parent: null
+    priority: P2
+    size: L
+    github_issue: 274
+    labels: [type:feature, phase-3, spec-v2-gap]
+    body: |
+      Source: spec 4.5.3, 4.3 C3-09..C3-15, S3-08..S3-14. Merged gap IDs: area1-28, area2-22, area2-23, area3-27, area4-26.
+      Gap: Nothing built. Owner-gated vendor selection; residency ADR-052.
+
+  - key: V2-3-03
+    type: feature
+    title: "3-03 Ad label, why-this-ad line, personalized-ads opt-out in feed and search"
+    parent: null
+    priority: P2
+    size: S
+    github_issue: 275
+    labels: [type:feature, phase-3, spec-v2-gap]
+    body: |
+      Source: spec 4.5.1, 4.3 C3-16..C3-18. Merged gap IDs: area1-29.
+      Gap: Depends on M-03. ADR-061.
+
+  - key: V2-3-04
+    type: feature
+    title: "3-04 Ad policy admin: ratio, minimum bid, budget minimum, 3 impressions per day, 24-hour invalid-click rule, no pre-review"
+    parent: null
+    priority: P2
+    size: M
+    github_issue: 276
+    labels: [type:feature, phase-3, spec-v2-gap]
+    body: |
+      Source: spec 4.5.1, A3 Step 8. Merged gap IDs: area4-24.
+      Gap: ads module exists; ad:review permission conflicts with spec. ADR-061.
+
+  - key: V2-3-05
+    type: feature
+    title: "3-05 Seller advertising CPC: top-up with tax invoice, daily budget, 7-day average CPC hint, 24-hour click dedupe, settlement deduction"
+    parent: null
+    priority: P2
+    size: L
+    github_issue: 277
+    labels: [type:feature, phase-3, spec-v2-gap]
+    body: |
+      Source: spec 4.3 S3-01..S3-07, 4.5.1. Merged gap IDs: area3-26.
+      Gap: No ad balance ledger. ADR-061 netting rule.
+
+  - key: V2-3-06
+    type: feature
+    title: "3-06 Ad and live charges as separate lines on seller statement"
+    parent: null
+    priority: P2
+    size: M
+    github_issue: 278
+    labels: [type:feature, phase-3, spec-v2-gap]
+    body: |
+      Source: spec 4.3 S3-14. Merged gap IDs: area3-28.
+      Gap: Depends on 3-05 and 3-02.
+
+  - key: V2-3-07
+    type: feature
+    title: "3-07 Per-user click and purchase probability model shared by feed and ads"
+    parent: null
+    priority: P2
+    size: L
+    github_issue: 279
+    labels: [type:feature, phase-3, spec-v2-gap]
+    body: |
+      Source: spec 4.5.4. Merged gap IDs: area1-30.
+      Gap: Depends on 2-05 and analytics events; Bedrock embeddings only in Seoul (ADR-052).
+
