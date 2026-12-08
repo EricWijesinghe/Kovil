@@ -15,4 +15,7 @@ public final class PaymentEvents {
 
   /** Order module extends its stock hold to dueAt; a deposit window outlives the 15-min hold. */
   public record VirtualAccountIssued(UUID orderId, Instant dueAt) {}
+
+  /** Account open three hours without a deposit; notify sends the buyer a reminder. */
+  public record VirtualAccountReminderDue(UUID orderId, long buyerId, long amountKrw) {}
 }
