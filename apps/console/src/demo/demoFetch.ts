@@ -55,6 +55,10 @@ const adminRoutes: Array<[RegExp, Handler]> = [
   // List screens call `.map` on these, so they must return arrays, not the generic page fallback.
   [/^\/v1\/admin\/deals$/, () => ok([])],
   [/^\/v1\/admin\/support\/tickets$/, () => ok([])],
+  [/^\/v1\/admin\/seller-coupons$/, () => ok([])],
+  [/^\/v1\/admin\/orders\/anomalies$/, () => ok([])],
+  [/^\/v1\/admin\/payments\/(exceptions|virtual-accounts)$/, () => ok([])],
+  [/^\/v1\/admin\/refunds$/, () => ok([])],
   [/^\/v1\/admin\/review-reports$/, () => ok(F.DEMO_REPORTS_PAGE)],
   [/^\/v1\/admin\/seller-applications$/, () => ok(F.DEMO_APPLICATIONS_PAGE)],
   [/^\/v1\/admin\/trust\/reports$/, () => ok(F.TRUST_REPORTS)],
