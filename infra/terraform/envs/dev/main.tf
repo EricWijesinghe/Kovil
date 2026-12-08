@@ -94,5 +94,8 @@ module "observability" {
   ecs_service_name        = module.api.service_name
   db_identifier           = module.db.identifier
   # Literal names from the events module naming (kovil-<env>-events-dlq); known at plan time.
-  dlq_names = ["kovil-dev-events-dlq", "kovil-dev-seller-events-dlq"]
+  dlq_names          = ["kovil-dev-events-dlq", "kovil-dev-seller-events-dlq"]
+  sqs_queue_names    = ["kovil-dev-events", "kovil-dev-notify-events", "kovil-dev-seller-events"]
+  api_log_group_name = "/kovil/dev/api"
+  uptime_targets     = {} # no public uptime probes outside prod
 }
