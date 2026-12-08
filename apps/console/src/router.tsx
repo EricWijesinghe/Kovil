@@ -42,6 +42,7 @@ import { TrustQueueScreen } from "./trust/TrustQueueScreen";
 import { TakedownQueueScreen } from "./trust/TakedownQueueScreen";
 import { MediaModerationScreen } from "./media/MediaModerationScreen";
 import { UserLookupScreen } from "./userLookup/UserLookupScreen";
+import { ChatEscalationScreen } from "./chat/ChatEscalationScreen";
 
 function Root() {
   const session = useSessionQuery();
@@ -114,6 +115,7 @@ const routeTree = rootRoute.addChildren([
   route("/trust/takedowns", TakedownQueueScreen, "takedowns"),
   route("/media/moderation", MediaModerationScreen, "media"),
   route("/user-lookup", UserLookupScreen, "userLookup"),
+  route("/chat/escalations", ChatEscalationScreen, "chatEscalations"),
   route("/health", HealthScreen, "health"),
   settingsRoute,
   settingsCategoryRoute,
