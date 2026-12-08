@@ -28,6 +28,8 @@ export interface CheckoutPreview {
   itemsKrw: number;
   discountKrw: number;
   totalKrw: number;
+  /** Points applied to the order; totalKrw is already after them. */
+  pointsKrw?: number;
   /** Per-funding split of discountKrw; absent until the server returns it. */
   sellerDiscountKrw?: number;
   platformDiscountKrw?: number;

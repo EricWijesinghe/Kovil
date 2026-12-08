@@ -16,7 +16,16 @@ public interface PromoApi {
   void issueStyleSurveyCoupon(long userId);
 
   /** One checkout line as promo sees it: the seller it belongs to and its pre-discount total. */
-  record Line(long sellerUserId, long lineTotalKrw) {}
+  record Line(long sellerUserId, UUID productPublicId, long lineTotalKrw) {
+
+    /** A line with no product id: only matches coupons that do not target products. */
+    public Line(long sellerUserId, long lineTotalKrw) {
+      this(sellerUserId, null, lineTotalKrw);
+    }
+  }
+
+  /** Adds the seller's live FOLLOW-mode coupons to the buyer's wallet, e.g. on shop follow. */
+  void issueFollowCoupons(long userId, long sellerUserId);
 
   /**
    * Discount in whole KRW for the given wallet coupons, without reserving anything. Throws 422 when

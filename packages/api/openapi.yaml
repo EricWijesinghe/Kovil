@@ -11312,6 +11312,7 @@ components:
         ticket: {$ref: "#/components/schemas/SupportTicketSummary"}
         requesterId: {type: string, format: uuid}
         assigneeId: {type: [string, "null"], format: uuid}
+        overdue: {type: boolean, description: "Open with no staff reply after 24 business hours (Asia/Seoul, Mon-Fri 09:00-18:00)"}
     AdminSupportTicketDetail:
       type: object
       properties:

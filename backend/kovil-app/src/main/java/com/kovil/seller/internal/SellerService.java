@@ -115,12 +115,18 @@ public class SellerService implements SellerApi {
         app.publicId(), decided.name(), null, app.submittedAt(), Instant.now());
   }
 
-  @Transactional
-  public ApplicationView reject(UUID publicId, long reviewerId, String rawReason) {
+  /** Rejection needs a non-blank reason of at most MAX_REASON characters (400 otherwise). */
+  static String requireReason(String rawReason) {
     String reason = rawReason == null ? "" : rawReason.strip();
     if (reason.isEmpty() || reason.length() > MAX_REASON) {
       throw SellerErrors.invalid("reason");
     }
+    return reason;
+  }
+
+  @Transactional
+  public ApplicationView reject(UUID publicId, long reviewerId, String rawReason) {
+    String reason = requireReason(rawReason);
     ApplicationRow app = lock(publicId);
     SellerApplicationStatus decided = decide(app.status(), REJECTED);
     repo.updateApplicationStatus(app.id(), decided, reviewerId, reason);
@@ -153,7 +159,8 @@ public class SellerService implements SellerApi {
                     new KycHistoryEntry(
                         r.status().name(), r.reviewNote(), r.submittedAt(), r.updatedAt()))
             .toList();
-    return new AdminSellerKyc(p.publicId(), p.shopName(), kyc, history);
+    UUID userPublicId = repo.userPublicId(p.userId()).orElseThrow(SellerErrors::notFound);
+    return new AdminSellerKyc(p.publicId(), p.shopName(), kyc, history, userPublicId);
   }
 
   private AdminApplicationView adminApplicationView(ApplicationRow r) {

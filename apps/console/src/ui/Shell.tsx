@@ -33,6 +33,7 @@ const NAV = [
   { key: "takedowns", to: "/trust/takedowns", label: "trust.takedowns.title" },
   { key: "media", to: "/media/moderation", label: "media.title" },
   { key: "userLookup", to: "/user-lookup", label: "lookup.title" },
+  { key: "chatEscalations", to: "/chat/escalations", label: "chatDeadline.navLabel" },
   { key: "settings", to: "/settings", label: "o.settings" },
   { key: "health", to: "/health", label: "health.title" },
 ] as const satisfies readonly { key: ScreenKey; to: string; label: string }[];
@@ -72,7 +73,8 @@ export function Shell({ me }: { me: Me }) {
         <div className="flex items-center justify-between gap-2 border-t border-hairline pt-3">
           <div className="min-w-0">
             <p className="truncate text-sm font-medium">{me.displayName}</p>
-            <p className="text-xs text-dim">{me.role}</p>
+            <p className="text-xs text-dim">{t(`roles.${me.role}`)}</p>
+            <p className="text-[11px] text-dim">{t("legal.copyright")}</p>
           </div>
           <Button variant="ghost" className="min-h-9 px-3 text-sm" onClick={() => void signOut()}>{t("cn.signOut")}</Button>
         </div>
