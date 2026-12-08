@@ -85,3 +85,18 @@ variable "container_name" {
   type    = string
   default = "api"
 }
+
+variable "autoscaling_min" {
+  type    = number
+  default = 2
+}
+
+variable "autoscaling_max" {
+  type    = number
+  default = 10
+}
+
+variable "autoscaling_cpu_target" {
+  type    = number
+  default = 60
+}

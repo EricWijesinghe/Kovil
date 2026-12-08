@@ -238,16 +238,23 @@ public final class SettingCatalog {
           semver("app.latest_version.customer_web", "1.0.0").in("app"),
           choice("app.force_update_mode", "soft", "soft", "hard").in("app").crit().dir(UP),
 
-          // 2.18 integrations: presence only, values never stored here
-          secret("integrations.payments.secret_ref").in("integrations").crit(),
-          secret("integrations.sms.secret_ref").in("integrations").crit(),
-          secret("integrations.push.secret_ref").in("integrations").crit(),
-          secret("integrations.email.secret_ref").in("integrations").crit(),
-          secret("integrations.search.secret_ref").in("integrations").crit(),
-          secret("integrations.analytics.secret_ref").in("integrations").crit(),
-          secret("integrations.ai.secret_ref").in("integrations").crit(),
-          secret("integrations.storage.secret_ref").in("integrations").crit(),
-          secret("integrations.signin.secret_ref").in("integrations").crit(),
+          // 2.18 integrations: every write is critical. Secret kinds take a change request
+          // (IntegrationSecrets); their values never reach system_settings.
+          bool("integrations.toss.enabled", true).crit(),
+          choice("integrations.toss.mode", "test", "test", "live").crit(),
+          text("integrations.toss.client_key", "", 120).crit(),
+          secret("integrations.toss.secret_key").crit(),
+          secret("integrations.toss.webhook_secret").crit(),
+          bool("integrations.solapi.enabled", true).crit(),
+          secret("integrations.solapi.api_key").crit(),
+          secret("integrations.solapi.api_secret").crit(),
+          text("integrations.solapi.sender", "", 20).pattern(PHONE_OR_EMPTY).crit(),
+          text("integrations.solapi.pf_id", "", 64).crit(),
+          json("integrations.solapi.template_codes", "{}").crit(),
+          bool("integrations.juso.enabled", true).crit(),
+          secret("integrations.juso.confm_key").crit(),
+          bool("integrations.maps.enabled", true).crit(),
+          secret("integrations.maps.kakao_api_key").crit(),
 
           // 2.19 retention, privacy, observability
           integer("data.retention.logs_days", 90, 7, 730).crit().dir(UP),

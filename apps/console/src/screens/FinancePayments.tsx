@@ -7,7 +7,7 @@ import { useStepUp } from "../auth/StepUpModal";
 import { withStepUp } from "../auth/stepUp";
 import { formatKrw } from "../i18n/format";
 import { t } from "../i18n/useT";
-import { Badge, Button, Field, Muted, Panel } from "../ui/primitives";
+import { Badge, Button, EmptyState, Failed, Field, Loading, Panel } from "../ui/primitives";
 
 const VA_STATES = ["WAITING_FOR_DEPOSIT", "CONFIRMED", "EXPIRED", "FAILED"] as const;
 
@@ -32,8 +32,9 @@ export function VirtualAccountPanel() {
           ))}
         </select>
       </label>
-      {q.isError ? <p role="alert" className="text-sm text-danger">{errorMessage(q.error)}</p> : null}
-      {q.data?.length === 0 ? <Muted>{t("finPay.va.empty")}</Muted> : null}
+      {q.isPending ? <Loading label={t("c.loading")} /> : null}
+      {q.isError ? <Failed message={errorMessage(q.error)} retryLabel={t("c.retry")} onRetry={() => void q.refetch()} /> : null}
+      {q.data?.length === 0 ? <EmptyState label={t("finPay.va.empty")} /> : null}
       <ul className="flex flex-col gap-2">
         {(q.data ?? []).map((va) => (
           <li key={va.intentId} className="flex flex-wrap items-center gap-2 text-sm tabular-nums">
@@ -87,8 +88,9 @@ export function ExceptionQueuePanel() {
     <Panel className="mt-6 flex flex-col gap-3">
       <h2 className="text-lg font-medium">{t("finPay.exceptions.title")}</h2>
       {notice ? <p role="status" className="text-sm">{notice}</p> : null}
-      {q.isError ? <p role="alert" className="text-sm text-danger">{errorMessage(q.error)}</p> : null}
-      {q.data?.length === 0 ? <Muted>{t("finPay.exceptions.empty")}</Muted> : null}
+      {q.isPending ? <Loading label={t("c.loading")} /> : null}
+      {q.isError ? <Failed message={errorMessage(q.error)} retryLabel={t("c.retry")} onRetry={() => void q.refetch()} /> : null}
+      {q.data?.length === 0 ? <EmptyState label={t("finPay.exceptions.empty")} /> : null}
       <ul className="flex flex-col gap-3">
         {(q.data ?? []).map((row) => (
           <li key={row.id}>

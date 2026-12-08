@@ -48,6 +48,12 @@ public class SellerOrderController {
     return service.markPreparing(Actor.from(authentication).userId(), id);
   }
 
+  @PostMapping("/{id}/sold-out")
+  @PreAuthorize(WRITE)
+  public SellerOrder soldOut(Authentication authentication, @PathVariable UUID id) {
+    return service.markSoldOut(Actor.from(authentication).userId(), id);
+  }
+
   @PostMapping("/{id}/shipment")
   @PreAuthorize(WRITE)
   public SellerOrder shipped(
