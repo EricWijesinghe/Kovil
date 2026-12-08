@@ -145,7 +145,7 @@ public class OrderService {
       throw new ApiException(
           HttpStatus.CONFLICT, ErrorCode.ORDER_STATE_CONFLICT, "Order has already shipped");
     }
-    // shortcut: no buyer refund account on sold-out, VA orders blocked, upgrade with account capture
+    // shortcut: no buyer refund account on sold-out, VA blocked, upgrade with account capture
     if (payments.refundAccountRequired(orderId)) {
       throw new ApiException(
           HttpStatus.UNPROCESSABLE_CONTENT,
