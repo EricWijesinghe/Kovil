@@ -54,7 +54,7 @@ describe("groupBySeller", () => {
     ]);
     expect(groups.map((g) => g.sellerId)).toEqual(["a", "b"]);
     expect(groups[0]).toMatchObject({ subtotal: 60_000, shipping: 0, remainingForFree: 0, progressPct: 100 });
-    expect(groups[1]).toMatchObject({ subtotal: 40_950, shipping: 0, remainingForFree: 9_050, progressPct: 82 });
+    expect(groups[1]).toMatchObject({ subtotal: 40_950, shipping: 3_000, remainingForFree: 9_050, progressPct: 82 });
   });
 
   it("charges shipping per group under the threshold", () => {
