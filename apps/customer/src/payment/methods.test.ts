@@ -42,7 +42,7 @@ describe("orderMethods", () => {
   it("does not mutate its input", () => {
     const input = [{ method: "KOREAN_CARD" as const }, { method: "OVERSEAS_CARD" as const }];
     orderMethods(input);
-    expect(input[0].method).toBe("KOREAN_CARD");
+    expect(input[0]?.method).toBe("KOREAN_CARD");
   });
 });
 
