@@ -10,7 +10,8 @@ class RoleTest {
   @Test
   void hierarchyIsDeveloperDownToCustomer() {
     assertThat(Arrays.asList(Role.values()))
-        .containsExactly(Role.DEVELOPER, Role.ADMIN, Role.FINANCE, Role.STAFF, Role.SELLER, Role.CUSTOMER);
+        .containsExactly(
+            Role.DEVELOPER, Role.ADMIN, Role.FINANCE, Role.STAFF, Role.SELLER, Role.CUSTOMER);
   }
 
   @Test

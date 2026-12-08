@@ -41,7 +41,8 @@ public class StepUpController {
       @AuthenticationPrincipal Jwt jwt,
       Authentication authentication,
       @Valid @RequestBody AuthDtos.StepUpRequest body) {
-    Actor caller = new Actor(accounts.require(Principals.publicId(jwt)).id(), Actor.rolesOf(authentication));
+    Actor caller =
+        new Actor(accounts.require(Principals.publicId(jwt)).id(), Actor.rolesOf(authentication));
     return stepUp.issue(caller, body.code(), body.channel());
   }
 
@@ -54,7 +55,8 @@ public class StepUpController {
       Authentication authentication,
       @Valid @RequestBody AuthDtos.StepUpOtpRequest body,
       HttpServletRequest request) {
-    Actor caller = new Actor(accounts.require(Principals.publicId(jwt)).id(), Actor.rolesOf(authentication));
+    Actor caller =
+        new Actor(accounts.require(Principals.publicId(jwt)).id(), Actor.rolesOf(authentication));
     stepUp.sendOtp(caller, body.channel(), ClientInfo.from(request));
   }
 }
