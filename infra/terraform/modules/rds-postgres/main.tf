@@ -22,6 +22,15 @@ resource "aws_db_parameter_group" "this" {
     name  = "rds.force_ssl"
     value = "1"
   }
+  # docs/04-platform.md 12.5
+  parameter {
+    name  = "log_min_duration_statement"
+    value = "500"
+  }
+  parameter {
+    name  = "idle_in_transaction_session_timeout"
+    value = "30000"
+  }
 }
 
 resource "aws_db_instance" "this" {

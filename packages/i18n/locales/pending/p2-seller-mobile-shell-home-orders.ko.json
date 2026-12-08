@@ -1,0 +1,57 @@
+{
+  "seller": {
+    "chip": "판매자",
+    "tabs": {
+      "home": "홈",
+      "orders": "주문",
+      "chat": "채팅",
+      "products": "상품",
+      "more": "더보기"
+    },
+    "home": {
+      "title": "오늘",
+      "settlement": "정산 예정 {amount}",
+      "cardsAria": "오늘 할 일",
+      "recent": "최근 주문",
+      "viewAll": "전체 주문 보기",
+      "empty": "아직 주문이 없어요",
+      "unavailable": "아직 준비 중이에요"
+    },
+    "cards": {
+      "newOrders": "신규 주문",
+      "shipDeadline": "발송 기한 임박",
+      "trackingMissing": "송장 미입력",
+      "chats": "답장 대기 채팅",
+      "claims": "클레임",
+      "cancelRequests": "취소 요청"
+    },
+    "orders": {
+      "title": "주문",
+      "tabs": {
+        "all": "전체",
+        "new": "신규",
+        "preparing": "준비 중",
+        "shipped": "발송 완료"
+      },
+      "confirm": "주문 확인",
+      "confirming": "확인 중...",
+      "selected": "{count}건 선택",
+      "select": "주문 {id} 선택",
+      "failed": "주문을 확인하지 못했어요. 다시 시도해 주세요.",
+      "empty": "이 탭에 주문이 없어요",
+      "qty": "{qty}개",
+      "status": {
+        "PAID": "신규",
+        "PREPARING": "준비 중",
+        "SHIPPED": "발송 완료",
+        "DELIVERED": "배송 완료",
+        "CANCELLED": "취소",
+        "PENDING_PAYMENT": "입금 대기"
+      }
+    },
+    "load": {
+      "failed": "불러오지 못했어요. 연결을 확인해 주세요.",
+      "retry": "다시 시도"
+    }
+  }
+}

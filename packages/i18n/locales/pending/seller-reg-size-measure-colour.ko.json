@@ -1,0 +1,37 @@
+{
+  "seller": {
+    "reg": {
+      "step": {
+        "sizeMeasure": "사이즈·실측"
+      },
+      "size": {
+        "sizes": "한국 사이즈 (쉼표로 구분, 예: 55, 66, 77)",
+        "chest": "가슴단면 (cm)",
+        "length": "총장 (cm)",
+        "previewTitle": "사이즈 환산 미리보기",
+        "noReference": "환산 기준 없음",
+        "referenceOnly": "환산 사이즈는 참고용이에요."
+      },
+      "color": {
+        "label": "색상 (표준 목록)",
+        "freeName": "색상 이름",
+        "black": "블랙",
+        "white": "화이트",
+        "grey": "그레이",
+        "navy": "네이비",
+        "beige": "베이지",
+        "brown": "브라운",
+        "red": "레드",
+        "pink": "핑크",
+        "blue": "블루",
+        "green": "그린",
+        "yellow": "옐로우",
+        "ivory": "아이보리"
+      },
+      "error": {
+        "sizeRequired": "사이즈를 한 개 이상 입력해 주세요.",
+        "measurementRequired": "모든 사이즈의 가슴단면과 총장을 입력해 주세요."
+      }
+    }
+  }
+}

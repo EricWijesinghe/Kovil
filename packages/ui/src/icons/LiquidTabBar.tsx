@@ -92,6 +92,7 @@ export function LiquidTabBar({ state, descriptors, navigation, icons }: LiquidTa
       <GestureDetector gesture={pan}>
         <View style={styles.bar} onLayout={(e: LayoutChangeEvent) => setBarWidth(e.nativeEvent.layout.width)}>
           {tabW > 0 ? (
+            // eslint-disable-next-line no-restricted-syntax -- measured physical x offset of the indicator
             <Animated.View pointerEvents="none" style={[styles.capsule, { left: PAD }, indicator]}>
               <View style={styles.capsuleHighlight} />
             </Animated.View>
@@ -132,7 +133,7 @@ function Badge({ value }: { value: number | string }) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { position: "absolute", left: 16, right: 16, bottom: 24, alignItems: "center" },
+  wrap: { position: "absolute", start: 16, end: 16, bottom: 24, alignItems: "center" },
   bar: {
     flexDirection: "row",
     height: BAR_HEIGHT,
@@ -162,10 +163,10 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 6 },
     overflow: "hidden",
   },
-  capsuleHighlight: { position: "absolute", top: 0, left: 8, right: 8, height: 10, borderRadius: 8, backgroundColor: "rgba(255,255,255,0.7)" },
+  capsuleHighlight: { position: "absolute", top: 0, start: 8, end: 8, height: 10, borderRadius: 8, backgroundColor: "rgba(255,255,255,0.7)" },
   item: { flex: 1, alignItems: "center", justifyContent: "center", minHeight: 44, gap: 1 },
   lift: { transform: [{ translateY: -1.5 }] },
   label: { fontSize: 11, fontWeight: "600" },
-  badge: { position: "absolute", top: 2, right: "28%", minWidth: 18, height: 18, borderRadius: 9, backgroundColor: color.teal, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
+  badge: { position: "absolute", top: 2, end: "28%", minWidth: 18, height: 18, borderRadius: 9, backgroundColor: color.teal, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
   badgeText: { fontSize: 10, fontWeight: "800", color: color.ink },
 });
