@@ -160,9 +160,9 @@ public class CheckoutService {
     List<CartLine> lines = orderLines(orderId);
     PricedCart priced = CheckoutPricing.price(lines, pricedSkus(buyerId, lines));
     Instant until = clock.instant().plus(HOLD_TTL);
-    // Release then hold: a line that lost its stock throws OUT_OF_STOCK and rolls the release back.
-    inventory.release(orderId);
-    inventory.hold(orderId, qtyBySku(lines), until);
+    // Renews the live hold: a lapsed or released hold throws OUT_OF_STOCK and rolls the re-check
+    // back.
+    inventory.renewHold(orderId, qtyBySku(lines), until);
     // shortcut: time-deal quota stays reserved for the order; a lapsed deal shows up as
     // PRICE_CHANGED.
     List<UUID> coupons = promo.reservedCouponIds(orderId);
