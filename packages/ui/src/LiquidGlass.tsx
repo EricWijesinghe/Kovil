@@ -26,8 +26,9 @@ export interface LiquidGlassProps {
 
 /** Web: rim + specular + liquid refraction layer + slow sheen sweep. Stacked CSS layers, no gradients on native. */
 const GLASS_CSS = "@keyframes kovil-shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }";
-const WEB_RIM = "inset 0 1px 0 rgba(255,255,255,0.75), inset 0 0 0 1px rgba(255,255,255,0.45)";
-const WEB_SPECULAR = "radial-gradient(120% 90% at 12% 0%, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 55%)";
+// Iridescent rim (rev.5): white edge light with a faint sky-to-violet fringe on the lower and side edges.
+const WEB_RIM = "inset 0 1px 0 rgba(255,255,255,0.95), inset 0 0 0 1px rgba(255,255,255,0.6), inset 0 -1px 0 rgba(124,196,255,0.5), inset 1px 0 0 rgba(196,181,253,0.4)";
+const WEB_SPECULAR = "radial-gradient(120% 90% at 12% 0%, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0) 50%)";
 const WEB_SHEEN = "linear-gradient(105deg, rgba(255,255,255,0) 35%, rgba(255,255,255,0.55) 50%, rgba(255,255,255,0) 65%)";
 
 /**

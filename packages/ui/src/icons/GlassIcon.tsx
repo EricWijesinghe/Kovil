@@ -78,10 +78,10 @@ export function GlassIcon({ name, tier = "frosted", size = 56, tint = color.trus
         </>
       ) : null}
       {tier === "tile" ? (
-        <View style={[StyleSheet.absoluteFill, styles.tile, { borderRadius: radius, backgroundColor: "#D9DEEE" }]} />
+        <View style={[StyleSheet.absoluteFill, styles.tile, { borderRadius: radius, backgroundColor: tint }]} />
       ) : null}
       {tier === "jelly" ? (
-        <View style={[StyleSheet.absoluteFill, styles.jelly, { borderRadius: radius, backgroundColor: withAlpha(tint, 0.5) }]} />
+        <View style={[StyleSheet.absoluteFill, styles.jelly, { borderRadius: radius, backgroundColor: withAlpha(tint, 0.85) }]} />
       ) : null}
       {tier === "jelly" ? (
         <>
@@ -90,7 +90,7 @@ export function GlassIcon({ name, tier = "frosted", size = 56, tint = color.trus
         </>
       ) : null}
       <View style={styles.glyph} pointerEvents="none">
-        {tier === "tile" ? <View style={styles.emboss}><Icon name={name} size={size * 0.46} color="rgba(40,30,90,0.35)" /></View> : null}
+        {tier === "tile" ? <View style={styles.emboss}><Icon name={name} size={size * 0.46} color="rgba(0,0,0,0.18)" /></View> : null}
         <Icon name={name} size={size * 0.46} color={glyph} />
       </View>
       {onPress && !reduced ? (
