@@ -98,6 +98,20 @@ class SecurityWebTest {
   }
 
   @Test
+  void sellerIsRefusedOnConsoleRoute() throws Exception {
+    mvc.perform(
+            patch("/v1/admin/users/{id}/status", UUID.randomUUID())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"LOCKED\"}")
+                .with(
+                    jwt()
+                        .jwt(j -> j.subject(UUID.randomUUID().toString()))
+                        .authorities(new SimpleGrantedAuthority("ROLE_SELLER"))))
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.code").value("AUTH_FORBIDDEN"));
+  }
+
+  @Test
   void invalidStatusValueIsValidationFailure() throws Exception {
     mvc.perform(
             patch("/v1/admin/users/{id}/status", UUID.randomUUID())

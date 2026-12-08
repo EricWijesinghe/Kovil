@@ -27,6 +27,7 @@ export default function LegalSettingsScreen() {
           />
         ))}
       </GlassCard>
+      <Txt variant="caption">{t("legal.copyright")}</Txt>
     </Screen>
   );
 }
