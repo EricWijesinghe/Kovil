@@ -169,6 +169,7 @@ resource "aws_ecs_service" "this" {
 
   # Image deploys run through .github/actions/ecs-deploy (digest-pinned, circuit breaker). Terraform must not revert them.
   lifecycle {
-    ignore_changes = [task_definition]
+    # Autoscaling owns the count (API only); deploys own the image.
+    ignore_changes = [task_definition, desired_count]
   }
 }
