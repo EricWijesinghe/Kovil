@@ -98,3 +98,51 @@ export function sheetDragOffset(dy: number): number {
 export function shouldDismissSheet(dy: number, vy: number, height: number): boolean {
   return height > 0 && (dy > height * DISMISS_FRACTION || vy > DISMISS_VELOCITY);
 }
+
+/** Jelly press squash (rev.4): wider and shorter under the finger. Reduced motion stays still (colour only). */
+export const JELLY_SQUASH = { x: 1.02, y: 0.96 } as const;
+
+export function jellyScale(pressed: boolean, reduced: boolean): { x: number; y: number } {
+  return pressed && !reduced ? { x: JELLY_SQUASH.x, y: JELLY_SQUASH.y } : { x: 1, y: 1 };
+}
+
+/** Ripple from the touch point: duration and the easing curve (ease-out cubic). */
+export const RIPPLE_MS = 480;
+
+/** Ripple radius at `progress` (0..1, clamped) out to `maxRadius`. */
+export function rippleRadius(progress: number, maxRadius: number): number {
+  if (!(maxRadius >= 0)) throw new RangeError(`ripple max radius must be >= 0, got ${maxRadius}`);
+  const p = Math.min(1, Math.max(0, progress));
+  return maxRadius * (1 - (1 - p) ** 3);
+}
+
+/** Distance from a touch point (x, y) to the farthest corner of a w x h box: the ripple must cover it. */
+export function rippleMaxRadius(x: number, y: number, w: number, h: number): number {
+  return Math.hypot(Math.max(x, w - x), Math.max(y, h - y));
+}
+
+/** Liquid fill level (0..1) with a sine wobble; `t` is in cycles, so the surface never jumps. */
+export function liquidLevel(fill: number, t: number, amplitude: number = 0.04): number {
+  const base = Math.min(1, Math.max(0, fill));
+  return Math.min(1, Math.max(0, base + amplitude * Math.sin(2 * Math.PI * t)));
+}
+
+/** X offset of a shimmer band that sweeps from -width to +width across a box as progress goes 0 -> 1. */
+export function shimmerOffset(progress: number, width: number): number {
+  if (!(width > 0)) throw new RangeError(`shimmer width must be positive, got ${width}`);
+  return -width + 2 * width * Math.min(1, Math.max(0, progress));
+}
+
+/** Slow drift for the aurora blobs: periods stay in the 20-40 s band so motion reads as watery, not busy. */
+export const AQUA_PERIOD_S = { min: 20, max: 40 } as const;
+
+export function aquaPeriodS(index: number): number {
+  if (!Number.isInteger(index) || index < 0) throw new RangeError(`aqua index must be a non-negative integer, got ${index}`);
+  return AQUA_PERIOD_S.min + ((index * 7) % 5) * 5;
+}
+
+/** Offset (px) of a blob at time `t` seconds: a sine of amplitude `amplitude` over `periodS`. Reduced motion holds still. */
+export function aquaDrift(t: number, periodS: number, amplitude: number, reduced: boolean = false, phase: number = 0): number {
+  if (!(periodS > 0)) throw new RangeError(`aqua period must be positive, got ${periodS}`);
+  return reduced ? 0 : amplitude * Math.sin(2 * Math.PI * (t / periodS) + phase);
+}

@@ -1009,7 +1009,15 @@
       "RETURN_NOT_ELIGIBLE": "Hindi maaaring i-return ang item na ito.",
       "RETURN_ALREADY_OPEN": "Bukas na ang request para sa item na ito.",
       "generic": "Hindi maipadala ang request. Subukan muli."
-    }
+    },
+    "quoteTitle": "Detalye ng refund",
+    "quoteGross": "Mga ibinalik na item",
+    "quoteRecovery": "Hindi na nalalapat ang diskwento ng coupon",
+    "quoteWithdrawn": "Hindi na nalalapat ang coupon na ito sa natitirang bahagi ng order na ito.",
+    "quotePointsClawback": "Binawi ang mga puntos na nakuha sa mga item na ito",
+    "quotePointsRestore": "Ibinalik ang mga puntos na ginamit sa mga item na ito",
+    "quoteAdjusted": "Inayos ang benepisyo ng coupon",
+    "quoteRefund": "Refund na ibabalik sa iyo"
   },
   "reviews": {
     "title": "Mga review",
@@ -1937,7 +1945,8 @@
       "version": "Bersyon {version}",
       "current": "kasalukuyan",
       "by": "{actor} noong {at}",
-      "rollback": "Ibalik sa bersyon {version}"
+      "rollback": "Ibalik sa bersyon {version}",
+      "open": "Kasaysayan para sa"
     },
     "palette": {
       "label": "Maghanap ng mga setting",
@@ -1965,6 +1974,55 @@
         "tooSoon": "Mag-iskedyul nang hindi bababa sa 5 minuto mula ngayon",
         "tooFar": "Mag-iskedyul nang hindi lalampas sa 30 araw mula ngayon"
       }
+    },
+    "group": {
+      "store": "Tindahan at branding",
+      "catalog": "Katalogo",
+      "checkout": "Checkout at bayad",
+      "shipping": "Shipping at mga courier",
+      "returns": "Mga return",
+      "promo": "Promo, coupon, at puntos",
+      "ads": "Mga ad",
+      "notify": "Mga notification",
+      "i18n": "Mga wika",
+      "search": "Paghahanap at mga rekomendasyon",
+      "ai": "Mga feature ng AI at badyet",
+      "trust": "Tiwala at kaligtasan",
+      "fraud": "Mga panuntunan sa panloloko",
+      "seller": "Mga seller, bayarin, at payout",
+      "security": "Seguridad",
+      "ops": "Maintenance at mga kill switch",
+      "app": "Mga bersyon ng app",
+      "integrations": "Mga integrasyon",
+      "data": "Data, privacy, at observability"
+    },
+    "index": {
+      "nav": "Mga kategorya ng setting"
+    },
+    "screen": {
+      "hint": "Sinusuri ang mga pagbabago, nirereview bilang diff, at sabay na sine-save o itinatakda sa iskedyul.",
+      "history": "Kasaysayan ng bersyon"
+    },
+    "notice": {
+      "saved": "Na-save ang {applied} na setting. {queued} na kahilingan sa pagbabago ang naghihintay sa cooldown.",
+      "scheduled": "Naka-iskedyul ang {count} na pagbabago.",
+      "rolledBack": "Ibinalik ang {key} sa bersyon {version} bilang bagong bersyon."
+    },
+    "theme": {
+      "title": "Preview ng tema",
+      "hint": "Mga iminungkahing kulay lang ang gamit ng preview. Haharangin ang save kapag may pares ng teksto na bigong pumasa sa WCAG AA.",
+      "sampleHeading": "Heading ng iyong tindahan",
+      "sampleBody": "Body text sa background ng pahina.",
+      "sampleBanner": "Banner ng promo",
+      "sampleButton": "Mamili na",
+      "contrastLabel": "Mga pagsusuri sa contrast",
+      "invalidColour": "Dapat nasa #RRGGBB ang kulay",
+      "blocked": "Bigong pumasa sa contrast check ang isang pares ng kulay. Ayusin bago i-save.",
+      "pair": {
+        "primaryOnWhite": "Primary sa puti",
+        "inkOnAction": "Tinta sa action",
+        "whiteOnPrimary": "Puti sa primary"
+      }
     }
   },
   "dash": {
@@ -1973,7 +2031,14 @@
     "aiBudget": "Badyet sa AI",
     "fraudQueue": "Pila ng panloloko",
     "appVersions": "Mga bersyon ng app",
-    "systemHealth": "Kalusugan ng sistema"
+    "systemHealth": "Kalusugan ng sistema",
+    "widgetsTitle": "Mga widget",
+    "customize": "I-customize",
+    "save": "I-save ang layout",
+    "cancel": "Kanselahin",
+    "open": "Buksan",
+    "moveUp": "Ilipat pataas",
+    "moveDown": "Ilipat pababa"
   },
   "health": {
     "db": "Database",
@@ -1985,7 +2050,19 @@
     "appVersions": "Distribusyon ng bersyon ng app",
     "lastBackup": "Huling backup",
     "integrations": "Mga integration",
-    "sqsDepth": "Lalim ng pila ng SQS"
+    "sqsDepth": "Lalim ng pila ng SQS",
+    "title": "Kalusugan ng sistema",
+    "hint": "Ipinapakita ng bawat check ang status nito at ang setting na kumokontrol dito.",
+    "status": {
+      "OK": "OK",
+      "FAILED": "Bigo",
+      "UNMEASURED": "Hindi nasukat"
+    },
+    "control": "Buksan ang setting",
+    "infra": "Pinamamahalaan ng infrastructure",
+    "jobLag": "Pagkahuli ng naka-iskedyul na job",
+    "host": "Heap at disk",
+    "valkey": "Valkey cache"
   },
   "console": {
     "security": {
@@ -1994,5 +2071,11 @@
       "lockoutGuard": "Maaari ka nitong i-lock out sa console. Panatilihin ang kasalukuyan mong IP o i-enroll muna ang TOTP.",
       "allowlistInvalid": "Hindi valid na CIDR ang isa o higit pang IP range."
     }
+  },
+  "launchAd": {
+    "label": "Ad",
+    "hideToday": "Huwag ipakita ngayong araw",
+    "skip": "Laktawan",
+    "skipIn": "Laktawan sa {seconds} segundo"
   }
 }

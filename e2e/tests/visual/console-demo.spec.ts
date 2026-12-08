@@ -78,7 +78,7 @@ for (const shot of SHOTS) {
       viewport: VIEWPORTS[shot.viewport],
       locale: shot.locale === "ko" ? "ko-KR" : "en-US",
       reducedMotion: "reduce",
-      colorScheme: "dark",
+      colorScheme: "light",
     });
     const page = await context.newPage();
     try {

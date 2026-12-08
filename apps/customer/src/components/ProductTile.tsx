@@ -36,8 +36,8 @@ export function ProductTile({ p, width, onPress }: { p: ProductSummary; width: n
   );
 }
 
-/** Paper grey behind images that have not loaded (white system, ADR-030 rev.3). */
-const PLACEHOLDER = "#F5F5F7";
+/** Sky wash behind images that have not loaded (palette rev.4). */
+const PLACEHOLDER = color.sky.wash2;
 
 const styles = StyleSheet.create({
   card: { padding: space.sm },

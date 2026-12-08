@@ -8,7 +8,7 @@ import { color, radius, space } from "./tokens";
 export function Chip({ label, icon, selected, onPress }: {
   label: string; icon?: keyof typeof Ionicons.glyphMap; selected?: boolean; onPress?: (() => void) | undefined;
 }) {
-  const fg = selected ? color.ink : color.text;
+  const fg = selected ? color.brand.onBg : color.text;
   const inner = (
     <View style={styles.row}>
       {icon ? <Ionicons name={icon} size={15} color={fg} /> : null}
@@ -23,10 +23,10 @@ export function Chip({ label, icon, selected, onPress }: {
 }
 
 /** Small status/price badge. */
-export function Badge({ label, tone = color.saffron }: { label: string; tone?: string }) {
+export function Badge({ label, tone = color.sparkle.bg }: { label: string; tone?: string }) {
   return (
     <View style={[styles.badge, { backgroundColor: tone }]}>
-      <Txt variant="caption" tone={color.ink} style={{ fontWeight: "700" }}>{label}</Txt>
+      <Txt variant="caption" tone={color.sparkle.onBg} style={{ fontWeight: "700" }}>{label}</Txt>
     </View>
   );
 }
@@ -34,6 +34,6 @@ export function Badge({ label, tone = color.saffron }: { label: string; tone?: s
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: space.xs + 2 },
   pad: { paddingVertical: space.sm, paddingHorizontal: space.md + 2 },
-  on: { backgroundColor: color.saffron, borderRadius: radius.pill },
+  on: { backgroundColor: color.brand.bg, borderRadius: radius.pill },
   badge: { alignSelf: "flex-start", borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: 2 },
 });

@@ -51,14 +51,14 @@ export function HeroCarousel({ banner, onFallbackPress, onAdPress }: HeroCarouse
 function Slide({ width, eyebrow, title, cta, onCta, imageUrl }: {
   width: number; eyebrow: string; title: string; cta?: string | undefined; onCta: () => void; imageUrl?: string | null;
 }) {
-  // Flat white card by default (ADR-030 rev.3: no gradients). A photo gets a scrim and white copy.
-  const tone = imageUrl ? color.solidGlass : color.ink;
+  // Royal-blue hero by default (palette rev.4): white copy on blue, glass refracts the aurora. A photo gets a scrim.
+  const tone = color.solidGlass;
   return (
     <Glass radius={radius.lg} strong style={[styles.slide, { width }]}>
       {imageUrl ? (
         <Image source={imageUrl} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} />
       ) : (
-        <GradientFill colors={[color.aurora[3], color.aurora[3]]} />
+        <GradientFill colors={[color.brand.bg, color.trust.bg]} />
       )}
       {imageUrl ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: color.night, opacity: 0.28 }]} /> : null}
       <View style={styles.copy}>
@@ -76,5 +76,5 @@ const styles = StyleSheet.create({
   copy: { padding: space.lg, gap: space.sm },
   dots: { flexDirection: "row", justifyContent: "center", gap: space.xs },
   dot: { width: DOT_SIZE, height: DOT_SIZE, borderRadius: DOT_SIZE / 2, backgroundColor: color.glassBorder },
-  dotOn: { backgroundColor: color.saffron },
+  dotOn: { backgroundColor: color.action.bg },
 });

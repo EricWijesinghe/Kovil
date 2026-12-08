@@ -85,7 +85,7 @@ jobs:
           cp -r apps/console/dist/. _site/console/
           # GitHub Pages has no SPA rewrites: Pages serves only the site-root 404.html for unknown paths, so the console shell goes there (deep links under /Kovil/console/ render the app).
           cp _site/console/index.html _site/404.html
-          cp demo/index.html _site/index.html
+          cp demo/index.html demo/og.png demo/favicon.svg _site/
           if [ -d shots ]; then find shots -maxdepth 1 -name '*.png' -exec cp {} _site/shots/ \; ; fi
           # Transition clips are published to the `clips` branch by clips.yml (absent until its first run).
           if git fetch --depth=1 --no-tags origin clips 2>/dev/null; then git archive FETCH_HEAD docs/clips | tar -x --strip-components=1 -C _site; fi
@@ -93,8 +93,16 @@ jobs:
           # Demo ribbon and noindex on every app page. The placeholder origin is never reached.
           RIBBON='<div role="note" style="position:fixed;left:12px;bottom:12px;z-index:2147483647;padding:4px 10px;border-radius:999px;background:#f4a62a;color:#1b1300;font:700 11px/1.4 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;pointer-events:none">Demo data</div></body>'
           find _site/app _site/console -name '*.html' -exec sed -i "s|</body>|${RIBBON}|" {} +
+          find _site/app _site/console -name '*.html' -exec sed -i 's|<head>|<head><meta name="robots" content="noindex,nofollow">|' {} +
           if grep -rl "demo.invalid" _site/app | head -1 | grep -q .; then echo "::error::placeholder origin leaked into customer build"; exit 1; fi
           echo "Screenshots: $(ls _site/shots | wc -l) files, artifact run: ${{ steps.run.outputs.id || 'none' }}"
+      - name: Lighthouse CI (performance, accessibility, SEO, best practices >= 0.95)
+        timeout-minutes: 15
+        run: npx --yes @lhci/cli@0.15.1 autorun --config=demo/lighthouserc.json
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: lighthouse, path: lhci-reports, if-no-files-found: ignore, retention-days: 7 }
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with: { path: _site }
 
@@ -112,3 +120,30 @@ jobs:
       - id: deployment
         timeout-minutes: 10
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  verify:
+    # Post-deploy smoke: every page answers, and the landing page renders in headless Chromium.
+    needs: deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Check deployed pages respond
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          for p in "" app/ console/ og.png; do
+            curl -fsS --retry 6 --retry-delay 10 -o /dev/null -w "%{http_code} /Kovil/$p\n" "https://ericwijesinghe.github.io/Kovil/$p"
+          done
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: 22 }
+      - name: Render deployed landing page
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          npx --yes playwright@1.55.0 install --with-deps chromium
+          npx --yes playwright@1.55.0 screenshot --viewport-size=1280,900 --full-page --wait-for-timeout=3000 https://ericwijesinghe.github.io/Kovil/ landing.png
+          npx --yes playwright@1.55.0 screenshot --viewport-size=390,844 --full-page --wait-for-timeout=3000 https://ericwijesinghe.github.io/Kovil/ landing-mobile.png
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: pages-verify, path: "landing*.png", if-no-files-found: error, retention-days: 7 }

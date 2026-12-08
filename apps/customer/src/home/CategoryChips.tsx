@@ -1,10 +1,8 @@
-import { color, Glass, Icon, Press, Txt, radius, space, type IconName } from "@kovil/ui";
+import { Press, Txt, space, type IconName } from "@kovil/ui";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { CATEGORIES, type CategoryId } from "../catalog/categories";
 import { useT } from "../i18n";
-
-/** Full-strength ink glyph, 24 pt, centred in a 56 pt glass tile. */
-const ICON_SIZE = 24;
+import { CategoryIllustration } from "./CategoryIllustration";
 
 const CATEGORY_ICON: Record<CategoryId, IconName> = {
   tops: "tops",
@@ -13,7 +11,7 @@ const CATEGORY_ICON: Record<CategoryId, IconName> = {
   knit: "tops",
 };
 
-/** Clothing category tiles in launch order (ADR-030). Each tile is a glass icon with its label below. */
+/** Clothing category tiles in launch order (ADR-030). Each tile is a glossy blue illustration with its label below. */
 export function CategoryChips({ onSelect }: { onSelect: (id: CategoryId) => void }) {
   const { t } = useT();
   return (
@@ -23,11 +21,7 @@ export function CategoryChips({ onSelect }: { onSelect: (id: CategoryId) => void
         return (
           <View key={c.id} style={styles.tile}>
             <Press onPress={() => onSelect(c.id)} accessibilityLabel={label} style={styles.press}>
-              <Glass radius={radius.md} style={styles.tileGlass}>
-                <View style={styles.center}>
-                  <Icon name={CATEGORY_ICON[c.id]} size={ICON_SIZE} color={color.ink} />
-                </View>
-              </Glass>
+              <CategoryIllustration id={c.id} name={CATEGORY_ICON[c.id]} />
             </Press>
             <Txt variant="caption">{label}</Txt>
           </View>
@@ -41,6 +35,4 @@ const styles = StyleSheet.create({
   strip: { gap: space.md, paddingVertical: space.xs },
   tile: { alignItems: "center", gap: space.xs, width: 72 },
   press: { width: 56, height: 56 },
-  tileGlass: { width: 56, height: 56 },
-  center: { flex: 1, alignItems: "center", justifyContent: "center" },
 });

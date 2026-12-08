@@ -31,8 +31,8 @@ export function GlassTabBar({ state, descriptors, navigation, icons }: TabBarLik
           return (
             <Press key={r.key} onPress={press} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={title ?? r.name} style={styles.item}>
               <View style={[styles.pill, on && styles.pillOn]}>
-                <Ionicons name={icons[r.name] ?? "ellipse"} size={22} color={on ? color.ink : color.textDim} />
-                {tabBarBadge ? <View style={styles.dot}><Txt variant="caption" tone={color.ink} style={{ fontSize: 10, fontWeight: "800" }}>{tabBarBadge}</Txt></View> : null}
+                <Ionicons name={icons[r.name] ?? "ellipse"} size={22} color={on ? color.brand.text : color.textDim} />
+                {tabBarBadge ? <View style={styles.dot}><Txt variant="caption" tone={color.sparkle.onBg} style={{ fontSize: 10, fontWeight: "800" }}>{tabBarBadge}</Txt></View> : null}
               </View>
               <Txt variant="caption" tone={on ? color.text : color.textFaint} style={{ fontSize: 11 }}>{title ?? r.name}</Txt>
             </Press>
@@ -48,6 +48,6 @@ const styles = StyleSheet.create({
   bar: { flexDirection: "row", paddingVertical: space.sm, paddingHorizontal: space.sm, maxWidth: 480, width: "100%" },
   item: { flex: 1, alignItems: "center", gap: 2 },
   pill: { paddingHorizontal: space.lg, paddingVertical: space.xs + 2, borderRadius: radius.pill },
-  pillOn: { backgroundColor: color.saffron },
-  dot: { position: "absolute", right: 6, top: 0, backgroundColor: color.teal, borderRadius: 9, minWidth: 18, height: 18, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
+  pillOn: { backgroundColor: color.sky.pill },
+  dot: { position: "absolute", right: 6, top: 0, backgroundColor: color.sparkle.bg, borderRadius: 9, minWidth: 18, height: 18, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
 });

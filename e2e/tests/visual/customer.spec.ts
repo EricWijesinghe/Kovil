@@ -44,7 +44,7 @@ async function openContext(browser: Browser, viewport: keyof typeof VIEWPORTS, l
     viewport: VIEWPORTS[viewport],
     locale: locale.browser,
     reducedMotion: "reduce",
-    colorScheme: "dark",
+    colorScheme: "light",
   });
   return { context, page: await context.newPage() };
 }

@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+html {
+  color-scheme: light;
+}
+
 /* Pretendard Variable, self-hosted (SIL OFL, see public/fonts/PRETENDARD-OFL.txt). Same subsets as apps/web. */
 @font-face {
   font-family: "Pretendard Variable";
@@ -27,20 +31,23 @@
 
 /* Kovil console tokens, light-first (ADR-030 rev.3). Mirrors packages/ui/tokens.json roles. */
 @theme {
-  --color-ink: #1d1d1f;
-  --color-dim: #515157;
-  --color-faint: #6e6e73;
+  --color-ink: #1b2b44;
+  --color-dim: #4a5a72;
+  --color-faint: #5a6a82;
   --color-canvas: #ffffff;
-  --color-hairline: rgb(60 60 67 / 0.16);
-  --color-action: #ffb547;
-  --color-action-text: #9a5200;
+  --color-sky: #eef6ff;
+  --color-hairline: rgb(30 91 216 / 0.14);
+  --color-action: #2563eb;
+  --color-action-text: #1d4ed8;
+  --color-saffron: #f5a524;
+  --color-sparkle: #ffc93c;
   --color-success: #0e7a4b;
   --color-danger: #c0152f;
   --color-urgency: #c23e1a;
   --color-urgency-text: #b8381c;
-  --color-trust: #1f5fbf;
-  --color-trust-text: #1f5fbf;
-  --color-brand: #5b3fd6;
+  --color-trust: #1e5bd8;
+  --color-trust-text: #1e5bd8;
+  --color-brand: #1d4ed8;
   --ease-apple: cubic-bezier(0.32, 0.72, 0, 1);
   /* Slight overshoot for toast pop-in; settles without bounce on reduced motion. */
   --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
@@ -55,7 +62,7 @@
     min-height: 100dvh;
   }
   :focus-visible {
-    outline: 2px solid var(--color-trust);
+    outline: 2px solid var(--color-brand);
     outline-offset: 2px;
   }
   /* Hairline tables: no zebra, quiet headers, 1px rules. */
@@ -77,13 +84,19 @@
 }
 
 @layer components {
-  /* Page canvas: flat near-white, no decorative gradients. */
+  /* Page canvas: white base with a static sky wash and faint blue/mint/sun blobs. Static on purpose: data stays readable. */
   .console-canvas {
-    background: var(--color-canvas);
+    background-color: var(--color-canvas);
+    background-image:
+      radial-gradient(60rem 40rem at -10% -10%, rgb(124 196 255 / 0.28), transparent 60%),
+      radial-gradient(48rem 36rem at 105% 20%, rgb(154 168 255 / 0.20), transparent 60%),
+      radial-gradient(44rem 40rem at 20% 110%, rgb(110 231 193 / 0.16), transparent 60%),
+      linear-gradient(180deg, #ffffff 0%, var(--color-sky) 100%);
+    background-attachment: fixed;
   }
-  /* Liquid glass over white: frosted fill, lit top edge, hairline, soft depth. */
+  /* Glass over the aurora: frosted fill, lit top edge, blue-tinted hairline, soft depth. */
   .glass {
-    background: rgb(255 255 255 / 0.78);
+    background: rgb(255 255 255 / 0.54);
     border: 1px solid var(--color-hairline);
     border-radius: 1.25rem;
     backdrop-filter: blur(24px) saturate(180%);
@@ -94,7 +107,7 @@
       0 8px 24px -12px rgb(0 0 0 / 0.12);
   }
   .glass-strong {
-    background: rgb(255 255 255 / 0.86);
+    background: rgb(255 255 255 / 0.70);
   }
   .glass-transition {
     transition:

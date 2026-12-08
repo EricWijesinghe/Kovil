@@ -136,6 +136,13 @@ public final class SettingCatalog {
           integer("ads.freq_cap_per_week", 2, 1, 7).dir(UP),
           choice("ads.brand_safety_level", "strict", "strict", "standard").dir(DOWN),
 
+          // 2.7b app launch ad (full-screen creative on cold start)
+          bool("ads.launch.enabled", false).crit().dir(DOWN),
+          integer("ads.launch.max_per_day", 1, 0, 5).dir(UP),
+          integer("ads.launch.skip_after_seconds", 3, 0, 30).dir(UP),
+          bool("ads.launch.show_on_cold_start_only", true).dir(DOWN),
+          integer("ads.launch.quiet_period_hours", 24, 0, 720).dir(UP),
+
           // 2.8 notifications
           bool("notify.channel.push", true).dir(DOWN),
           bool("notify.channel.sms", false).crit(),

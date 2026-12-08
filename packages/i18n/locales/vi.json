@@ -1009,7 +1009,15 @@
       "RETURN_NOT_ELIGIBLE": "Sản phẩm này không thể trả lại.",
       "RETURN_ALREADY_OPEN": "Sản phẩm này đã có một yêu cầu đang mở.",
       "generic": "Không thể gửi yêu cầu. Vui lòng thử lại."
-    }
+    },
+    "quoteTitle": "Chi tiết hoàn tiền",
+    "quoteGross": "Sản phẩm đã trả lại",
+    "quoteRecovery": "Giảm giá phiếu không còn áp dụng",
+    "quoteWithdrawn": "Phiếu này không còn áp dụng cho phần còn lại của đơn hàng này.",
+    "quotePointsClawback": "Đã thu hồi điểm nhận được từ các sản phẩm này",
+    "quotePointsRestore": "Đã khôi phục điểm đã dùng cho các sản phẩm này",
+    "quoteAdjusted": "Đã điều chỉnh ưu đãi phiếu",
+    "quoteRefund": "Số tiền hoàn lại cho bạn"
   },
   "reviews": {
     "title": "Đánh giá",
@@ -1937,7 +1945,8 @@
       "version": "Phiên bản {version}",
       "current": "hiện tại",
       "by": "{actor} lúc {at}",
-      "rollback": "Khôi phục phiên bản {version}"
+      "rollback": "Khôi phục phiên bản {version}",
+      "open": "Lịch sử của"
     },
     "palette": {
       "label": "Tìm cài đặt",
@@ -1965,6 +1974,55 @@
         "tooSoon": "Lên lịch ít nhất 5 phút tới",
         "tooFar": "Lên lịch tối đa 30 ngày tới"
       }
+    },
+    "group": {
+      "store": "Cửa hàng và thương hiệu",
+      "catalog": "Danh mục sản phẩm",
+      "checkout": "Thanh toán và đặt hàng",
+      "shipping": "Vận chuyển và đơn vị giao",
+      "returns": "Trả hàng",
+      "promo": "Khuyến mãi, phiếu và điểm",
+      "ads": "Quảng cáo",
+      "notify": "Thông báo",
+      "i18n": "Ngôn ngữ",
+      "search": "Tìm kiếm và đề xuất",
+      "ai": "Tính năng AI và ngân sách",
+      "trust": "Tin cậy và an toàn",
+      "fraud": "Quy tắc chống gian lận",
+      "seller": "Người bán, phí và thanh toán",
+      "security": "Bảo mật",
+      "ops": "Bảo trì và công tắc dừng",
+      "app": "Phiên bản ứng dụng",
+      "integrations": "Tích hợp",
+      "data": "Dữ liệu, quyền riêng tư và giám sát"
+    },
+    "index": {
+      "nav": "Danh mục cài đặt"
+    },
+    "screen": {
+      "hint": "Thay đổi được kiểm tra, xem xét dưới dạng diff, rồi lưu cùng lúc hoặc lên lịch.",
+      "history": "Lịch sử phiên bản"
+    },
+    "notice": {
+      "saved": "Đã lưu {applied} cài đặt. {queued} yêu cầu thay đổi đang chờ hết thời gian chờ.",
+      "scheduled": "Đã lên lịch {count} thay đổi.",
+      "rolledBack": "Đã khôi phục {key} về phiên bản {version} dưới dạng phiên bản mới."
+    },
+    "theme": {
+      "title": "Xem trước giao diện",
+      "hint": "Xem trước chỉ dùng màu đề xuất. Lưu sẽ bị chặn nếu có cặp chữ nào không đạt WCAG AA.",
+      "sampleHeading": "Tiêu đề cửa hàng của bạn",
+      "sampleBody": "Nội dung chữ trên nền trang.",
+      "sampleBanner": "Biểu ngữ khuyến mãi",
+      "sampleButton": "Mua ngay",
+      "contrastLabel": "Kiểm tra độ tương phản",
+      "invalidColour": "Màu phải có dạng #RRGGBB",
+      "blocked": "Một cặp màu không đạt kiểm tra tương phản. Hãy sửa trước khi lưu.",
+      "pair": {
+        "primaryOnWhite": "Màu chính trên nền trắng",
+        "inkOnAction": "Màu chữ trên nút hành động",
+        "whiteOnPrimary": "Trắng trên màu chính"
+      }
     }
   },
   "dash": {
@@ -1973,7 +2031,14 @@
     "aiBudget": "Ngân sách AI",
     "fraudQueue": "Hàng đợi gian lận",
     "appVersions": "Phiên bản ứng dụng",
-    "systemHealth": "Tình trạng hệ thống"
+    "systemHealth": "Tình trạng hệ thống",
+    "widgetsTitle": "Tiện ích",
+    "customize": "Tùy chỉnh",
+    "save": "Lưu bố cục",
+    "cancel": "Hủy",
+    "open": "Mở",
+    "moveUp": "Di chuyển lên",
+    "moveDown": "Di chuyển xuống"
   },
   "health": {
     "db": "Cơ sở dữ liệu",
@@ -1985,7 +2050,19 @@
     "appVersions": "Phân bố phiên bản ứng dụng",
     "lastBackup": "Bản sao lưu gần nhất",
     "integrations": "Tích hợp",
-    "sqsDepth": "Độ sâu hàng đợi SQS"
+    "sqsDepth": "Độ sâu hàng đợi SQS",
+    "title": "Tình trạng hệ thống",
+    "hint": "Mỗi kiểm tra hiển thị trạng thái và cài đặt đang kiểm soát nó.",
+    "status": {
+      "OK": "OK",
+      "FAILED": "Thất bại",
+      "UNMEASURED": "Chưa đo"
+    },
+    "control": "Mở cài đặt",
+    "infra": "Hạ tầng quản lý",
+    "jobLag": "Trễ tác vụ đã lên lịch",
+    "host": "Heap và đĩa",
+    "valkey": "Bộ nhớ đệm Valkey"
   },
   "console": {
     "security": {
@@ -1994,5 +2071,11 @@
       "lockoutGuard": "Việc này có thể khóa bạn khỏi bảng điều khiển. Giữ IP hiện tại hoặc đăng ký TOTP trước.",
       "allowlistInvalid": "Một hoặc nhiều dải IP không phải CIDR hợp lệ."
     }
+  },
+  "launchAd": {
+    "label": "Quảng cáo",
+    "hideToday": "Không hiển thị hôm nay",
+    "skip": "Bỏ qua",
+    "skipIn": "Bỏ qua sau {seconds} giây"
   }
 }

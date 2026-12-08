@@ -1009,7 +1009,15 @@
       "RETURN_NOT_ELIGIBLE": "この商品は返品できません。",
       "RETURN_ALREADY_OPEN": "この商品にはすでに未処理の申請があります。",
       "generic": "申請を送信できませんでした。もう一度お試しください。"
-    }
+    },
+    "quoteTitle": "返金の内訳",
+    "quoteGross": "返品された商品",
+    "quoteRecovery": "クーポン割引は適用されなくなりました",
+    "quoteWithdrawn": "このクーポンは、この注文の残りの部分にはもう適用されません。",
+    "quotePointsClawback": "これらの商品で獲得したポイントを取り消しました",
+    "quotePointsRestore": "これらの商品で使ったポイントを復元しました",
+    "quoteAdjusted": "クーポン特典を調整しました",
+    "quoteRefund": "返金額"
   },
   "reviews": {
     "title": "レビュー",
@@ -1937,7 +1945,8 @@
       "version": "バージョン {version}",
       "current": "現在",
       "by": "{actor}、{at}",
-      "rollback": "バージョン {version} に戻す"
+      "rollback": "バージョン {version} に戻す",
+      "open": "の履歴"
     },
     "palette": {
       "label": "設定を検索",
@@ -1965,6 +1974,55 @@
         "tooSoon": "5分以上先を指定してください",
         "tooFar": "30日以内の日時を指定してください"
       }
+    },
+    "group": {
+      "store": "ストアとブランディング",
+      "catalog": "カタログ",
+      "checkout": "チェックアウトと決済",
+      "shipping": "配送と配送業者",
+      "returns": "返品",
+      "promo": "プロモーション、クーポン、ポイント",
+      "ads": "広告",
+      "notify": "通知",
+      "i18n": "言語",
+      "search": "検索とおすすめ",
+      "ai": "AI機能と予算",
+      "trust": "信頼と安全",
+      "fraud": "不正防止ルール",
+      "seller": "販売者、手数料、支払い",
+      "security": "セキュリティ",
+      "ops": "メンテナンスと緊急停止",
+      "app": "アプリのバージョン",
+      "integrations": "連携",
+      "data": "データ、プライバシー、監視"
+    },
+    "index": {
+      "nav": "設定カテゴリ"
+    },
+    "screen": {
+      "hint": "変更は検証され、差分として確認された後、まとめて保存またはスケジュール設定されます。",
+      "history": "バージョン履歴"
+    },
+    "notice": {
+      "saved": "{applied}件の設定を保存しました。{queued}件の変更リクエストがクールダウン待ちです。",
+      "scheduled": "{count}件の変更をスケジュールしました。",
+      "rolledBack": "{key} をバージョン {version} に戻し、新しいバージョンとして保存しました。"
+    },
+    "theme": {
+      "title": "テーマのプレビュー",
+      "hint": "プレビューには候補の色のみを使います。いずれかのテキストの組み合わせがWCAG AAに失敗すると保存できません。",
+      "sampleHeading": "ストアの見出し",
+      "sampleBody": "ページ背景の本文テキスト。",
+      "sampleBanner": "プロモーションバナー",
+      "sampleButton": "今すぐ購入",
+      "contrastLabel": "コントラストチェック",
+      "invalidColour": "色は #RRGGBB の形式で指定してください",
+      "blocked": "色の組み合わせがコントラストチェックに失敗しました。保存前に修正してください。",
+      "pair": {
+        "primaryOnWhite": "白の上のプライマリ",
+        "inkOnAction": "アクション上のインク",
+        "whiteOnPrimary": "プライマリ上の白"
+      }
     }
   },
   "dash": {
@@ -1973,7 +2031,14 @@
     "aiBudget": "AI 予算",
     "fraudQueue": "不正検知キュー",
     "appVersions": "アプリバージョン",
-    "systemHealth": "システム状態"
+    "systemHealth": "システム状態",
+    "widgetsTitle": "ウィジェット",
+    "customize": "カスタマイズ",
+    "save": "レイアウトを保存",
+    "cancel": "キャンセル",
+    "open": "開く",
+    "moveUp": "上へ移動",
+    "moveDown": "下へ移動"
   },
   "health": {
     "db": "データベース",
@@ -1985,7 +2050,19 @@
     "appVersions": "アプリバージョンの内訳",
     "lastBackup": "最新のバックアップ",
     "integrations": "連携",
-    "sqsDepth": "SQSキューの深さ"
+    "sqsDepth": "SQSキューの深さ",
+    "title": "システムの状態",
+    "hint": "各チェックには状態と、それを制御する設定が表示されます。",
+    "status": {
+      "OK": "OK",
+      "FAILED": "失敗",
+      "UNMEASURED": "未計測"
+    },
+    "control": "設定を開く",
+    "infra": "インフラで管理",
+    "jobLag": "定期ジョブの遅延",
+    "host": "ヒープとディスク",
+    "valkey": "Valkey キャッシュ"
   },
   "console": {
     "security": {
@@ -1994,5 +2071,11 @@
       "lockoutGuard": "コンソールからロックアウトされる可能性があります。現在の IP を維持するか、先に TOTP を登録してください。",
       "allowlistInvalid": "一部の IP 範囲が有効な CIDR ではありません。"
     }
+  },
+  "launchAd": {
+    "label": "広告",
+    "hideToday": "今日は表示しない",
+    "skip": "スキップ",
+    "skipIn": "{seconds}秒後にスキップ"
   }
 }

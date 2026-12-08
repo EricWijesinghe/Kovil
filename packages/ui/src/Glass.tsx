@@ -1,10 +1,10 @@
-import { BlurView } from "expo-blur";
 import { GlassView, isLiquidGlassAvailable } from "expo-glass-effect";
 import type { ReactNode } from "react";
 import { Platform, StyleSheet, View, type AccessibilityRole, type StyleProp, type ViewStyle } from "react-native";
 import { useReduceTransparency } from "./a11y";
-import { blurIntensity, GLASS_LAYER, glassFill, liquidStyleFor, materialFor, solidFill, splitGlassStyle, type GlassMaterial } from "./glassMaterial";
-import { color, elevation, gradient, radius as R } from "./tokens";
+import { blurIntensity, glassFill, liquidStyleFor, materialFor, solidFill, splitGlassStyle, type GlassMaterial } from "./glassMaterial";
+import { LiquidGlass } from "./LiquidGlass";
+import { color, elevation, radius as R } from "./tokens";
 
 const LIQUID = Platform.OS === "ios" && isLiquidGlassAvailable();
 
@@ -30,8 +30,7 @@ export interface GlassProps {
 }
 
 /**
- * Frosted white surface: iOS 26 liquid glass where available, else a light backdrop blur with a white sheen,
- * a 1px hairline rim and soft depth. Reduce Transparency -> opaque white (tint kept opaque).
+ * Frosted surface: iOS 26 liquid glass where available, else LiquidGlass (refracting blur, specular, rim, soft depth). Reduce Transparency -> opaque white (tint kept opaque).
  * Shadows are not clipped: decorative layers clip themselves with the radius instead of `overflow: hidden`.
  */
 export function Glass({ children, style, radius = R.lg, intensity = 40, strong, material, tint, interactive, accessibilityRole }: GlassProps) {
@@ -50,19 +49,12 @@ export function Glass({ children, style, radius = R.lg, intensity = 40, strong, 
   }
   const { surface, content } = splitGlassStyle(StyleSheet.flatten(style) ?? {});
   return (
-    <View accessibilityRole={accessibilityRole} style={[shape, DEPTH, styles.rim, { backgroundColor: glassFill(m, tint) }, surface]}>
-      {/* Decorative layers: never take touches, clip to the radius, and sit at the back layer. */}
-      <BlurView intensity={blurIntensity(intensity, m)} tint="light" style={[StyleSheet.absoluteFill, shape, styles.back]} blurMethod="dimezisBlurViewSdk31Plus" pointerEvents="none" />
-      <View style={[StyleSheet.absoluteFill, shape, styles.back, { backgroundColor: gradient.sheen[1] }]} pointerEvents="none" />
-      {/* Content layer: positioned above the blur so text and icons stay crisp on web. */}
-      <View style={[styles.content, content]}>{children}</View>
-    </View>
+    <LiquidGlass radius={radius} fill={glassFill(m, tint)} blur={blurIntensity(intensity, m)} depth={DEPTH} surface={surface} content={content} accessibilityRole={accessibilityRole}>
+      {children}
+    </LiquidGlass>
   );
 }
 
 const styles = StyleSheet.create({
-  rim: { borderWidth: StyleSheet.hairlineWidth, borderColor: color.glassBorder },
   solid: { borderWidth: StyleSheet.hairlineWidth, borderColor: color.solidGlassBorder },
-  back: { zIndex: GLASS_LAYER.back },
-  content: { position: "relative", zIndex: GLASS_LAYER.content, flexGrow: 1, alignSelf: "stretch" },
 });

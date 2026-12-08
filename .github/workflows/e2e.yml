@@ -67,7 +67,7 @@ jobs:
   # Visual QA: screenshots + axe on push to main. Non-blocking: every build/serve/test step is gated
   # on the previous outcome, and the job itself is continue-on-error so ci.yml is never affected.
   visual:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     continue-on-error: true

@@ -1240,6 +1240,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/ads/launch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Serve at most one full-screen app launch creative for this device (cold start) */
+        get: operations["adsLaunchServe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ads/launch/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record a launch-ad impression, click, skip or close */
+        post: operations["adsLaunchEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/ads/serve": {
         parameters: {
             query?: never;
@@ -9007,6 +9041,82 @@ export interface operations {
             401: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
+        };
+    };
+    adsLaunchServe: {
+        parameters: {
+            query: {
+                locale: string;
+                platform: "IOS" | "ANDROID" | "WEB";
+                appVersion?: string;
+                deviceId: string;
+                installedAt: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One eligible creative. Labelled "광고" / "Ad" by the client. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        adId: string;
+                        /** @enum {string} */
+                        mediaKind: "IMAGE" | "VIDEO";
+                        mediaUrl: string;
+                        ctaDeepLink?: string | null;
+                        /** @description Seconds before the skip control enables. */
+                        countdownSeconds: number;
+                    };
+                };
+            };
+            /** @description No eligible creative (disabled, quiet period, daily cap, or no match) */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["Problem"];
+            429: components["responses"]["Problem"];
+        };
+    };
+    adsLaunchEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    adId: string;
+                    /** Format: uuid */
+                    deviceId: string;
+                    /** @enum {string} */
+                    kind: "IMPRESSION" | "CLICK" | "SKIP" | "CLOSE";
+                };
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            429: components["responses"]["Problem"];
         };
     };
     adsServe: {
