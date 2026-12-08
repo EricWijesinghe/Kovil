@@ -10,6 +10,7 @@ on:
     workflows: [ci]
     types: [completed]
     branches: [main]
+  workflow_dispatch: # manual publish to prod, runs even when no customer files changed
 
 permissions:
   contents: read
@@ -20,7 +21,7 @@ concurrency:
 
 jobs:
   ota:
-    if: github.event.workflow_run.conclusion == 'success' && vars.EAS_PROJECT_ID != ''
+    if: (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success') && vars.EAS_PROJECT_ID != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -32,12 +33,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           fetch-depth: 2
       - name: Skip unless customer JS/packages changed
         id: changed
         run: |
-          if git diff --quiet HEAD~1 HEAD -- apps/customer packages; then echo "run=false" >> "$GITHUB_OUTPUT"; else echo "run=true" >> "$GITHUB_OUTPUT"; fi
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; elif git diff --quiet HEAD~1 HEAD -- apps/customer packages; then echo "run=false" >> "$GITHUB_OUTPUT"; else echo "run=true" >> "$GITHUB_OUTPUT"; fi
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         if: steps.changed.outputs.run == 'true'
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
