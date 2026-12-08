@@ -1,0 +1,52 @@
+import { describe, expect, it } from "vitest";
+import { bpToPercent, currentBpOf, dateIsValid, earliestIncreaseDate, percentToBp } from "./feeRules";
+
+const NOW = new Date("2027-01-01T03:00:00Z");
+
+describe("percentToBp", () => {
+  it("converts typed percents to basis points", () => {
+    expect(percentToBp("4", 3000)).toBe(400);
+    expect(percentToBp("2.5", 3000)).toBe(250);
+  });
+
+  it("rejects blank, non-numeric and out-of-range input", () => {
+    expect(percentToBp("", 3000)).toBeNull();
+    expect(percentToBp("abc", 3000)).toBeNull();
+    expect(percentToBp("-1", 3000)).toBeNull();
+    expect(percentToBp("31", 3000)).toBeNull();
+  });
+});
+
+describe("currentBpOf", () => {
+  it("uses the newest effective row and skips pending ones", () => {
+    const rows = [
+      { categoryId: 7, rateBp: 400, effectiveFrom: "2027-02-01", pending: true },
+      { categoryId: 7, rateBp: 300, effectiveFrom: "2026-01-01", pending: false },
+    ];
+    expect(currentBpOf(rows, 250)).toBe(300);
+  });
+
+  it("falls back to the default rate when only pending rows exist", () => {
+    const rows = [{ categoryId: 7, rateBp: 400, effectiveFrom: "2027-02-01", pending: true }];
+    expect(currentBpOf(rows, 250)).toBe(250);
+  });
+});
+
+describe("dateIsValid", () => {
+  it("lets cuts apply without a date", () => {
+    expect(dateIsValid(400, 300, "", NOW)).toBe(true);
+  });
+
+  it("requires an increase date at or after the 30-day notice window", () => {
+    expect(earliestIncreaseDate(NOW)).toBe("2027-01-31");
+    expect(dateIsValid(300, 400, "2027-01-30", NOW)).toBe(false);
+    expect(dateIsValid(300, 400, "2027-01-31", NOW)).toBe(true);
+    expect(dateIsValid(300, 400, "", NOW)).toBe(false);
+  });
+});
+
+describe("bpToPercent", () => {
+  it("renders bp as a percent string", () => {
+    expect(bpToPercent(250)).toBe("2.5");
+  });
+});
