@@ -3,20 +3,14 @@ import { useEffect, useState } from "react";
 import { api } from "../api/instance";
 import { errorMessage } from "../api/errors";
 import type { AdminUser, Me } from "../api/types";
-import { CONSOLE_ROLES, isConsoleRole, mayEditUserRole, type Role } from "../auth/policy";
+import { grantableConsoleRoles, isAdminAccount } from "../auth/adminAccounts";
+import type { Role } from "../auth/policy";
 import { Gate } from "../ui/Gate";
 import { ReasonModal } from "../ui/ReasonModal";
 import { Badge, Button, Failed, Field, Loading, Muted, Panel, PageTitle } from "../ui/primitives";
 import { t } from "../i18n/useT";
 
 const DEBOUNCE_MS = 300;
-
-/** Admin accounts are the users holding a console role (STAFF, ADMIN, DEVELOPER). */
-export const isAdminAccount = (u: AdminUser): boolean => isConsoleRole(u.role);
-
-/** Console roles `me` may move `u` to. The server re-checks every grant. */
-export const grantableConsoleRoles = (me: Me, u: AdminUser): Role[] =>
-  CONSOLE_ROLES.filter((r) => r !== u.role && mayEditUserRole(me.role, me.id, u, r));
 
 export function AdminAccountsScreen() {
   return <Gate min="ADMIN">{(me) => <AdminAccounts me={me} />}</Gate>;

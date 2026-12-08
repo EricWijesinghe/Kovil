@@ -1,4 +1,4 @@
-import { grantableConsoleRoles, isAdminAccount } from "./AdminAccounts";
+import { grantableConsoleRoles, isAdminAccount } from "./adminAccounts";
 import type { AdminUser, Me } from "../api/types";
 
 const user = (over: Partial<AdminUser>): AdminUser => ({
