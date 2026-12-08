@@ -851,6 +851,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/integrations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Third-party integrations (Toss, SOLAPI, juso, Kakao maps) with status and field metadata. Secret values are never returned */
+        get: operations["listIntegrations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/integrations/{vendor}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vendor: components["schemas"]["IntegrationVendor"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run a live connection test for one vendor and record the result. No body */
+        post: operations["testIntegration"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cart": {
         parameters: {
             query?: never;
@@ -5171,10 +5207,58 @@ export interface components {
         };
         ChangeRequestCreate: {
             settingKey: string;
+            /** @description Proposed value. For a SECRET integration key (integrations.<vendor>.<field>) this is the plaintext string; empty string clears it. The server stores it encrypted and returns proposedValue redacted as {"redacted": true, "last4": "..."} or {"redacted": true, "cleared": true}. */
             value: unknown;
         };
         ChangeRequestPage: components["schemas"]["CursorPageInfo"] & {
             items: components["schemas"]["ChangeRequest"][];
+        };
+        /** @enum {string} */
+        IntegrationVendor: "toss" | "solapi" | "juso" | "maps";
+        /**
+         * @description DORMANT = not configured or disabled; ERROR = last connection test failed
+         * @enum {string}
+         */
+        IntegrationStatus: "DORMANT" | "ACTIVE" | "ERROR";
+        IntegrationTestResult: {
+            ok: boolean;
+            status: components["schemas"]["IntegrationStatus"];
+            message: string;
+            /** Format: date-time */
+            checkedAt: string;
+        };
+        IntegrationLastTest: {
+            ok: boolean;
+            message: string;
+            /** Format: date-time */
+            checkedAt: string;
+        };
+        IntegrationField: {
+            /** @description Registry key, integrations.<vendor>.<field> */
+            key: string;
+            name: string;
+            /** @enum {string} */
+            kind: "SECRET" | "VALUE" | "BOOL" | "ENUM";
+            required: boolean;
+            set: boolean;
+            /** @description Last 4 characters of a SECRET; null otherwise */
+            last4?: string | null;
+            /** @description Effective value for VALUE, BOOL and ENUM; always null for SECRET (write-only) */
+            value?: unknown;
+            choices?: string[] | null;
+            /** Format: date-time */
+            updatedAt?: string | null;
+            updatedBy?: string | null;
+        };
+        Integration: {
+            vendor: components["schemas"]["IntegrationVendor"];
+            label: string;
+            status: components["schemas"]["IntegrationStatus"];
+            lastTest?: components["schemas"]["IntegrationLastTest"] | null;
+            fields: components["schemas"]["IntegrationField"][];
+        };
+        IntegrationList: {
+            vendors: components["schemas"]["Integration"][];
         };
         /**
          * @description Buyer order status, mirrors order.internal.OrderState
@@ -6095,8 +6179,11 @@ export interface components {
         CouponClaimRequest: {
             code: string;
         };
+        /** @description Null couponIds picks the largest-discount combination; null or 0 points spends none. */
         CheckoutPreviewRequest: {
-            couponIds?: string[];
+            couponIds?: string[] | null;
+            /** Format: int64 */
+            points?: number | null;
         };
         CheckoutPreview: {
             /** Format: int64 */
@@ -6105,6 +6192,9 @@ export interface components {
             discountKrw: number;
             /** Format: int64 */
             totalKrw: number;
+            /** Format: int64 */
+            pointsKrw?: number;
+            couponIds?: string[];
         };
         CouponView: {
             /** Format: uuid */
@@ -8600,6 +8690,68 @@ export interface operations {
             };
             /** @description STEP_UP_REQUIRED without a valid token */
             412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listIntegrations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Integrations */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegrationList"];
+                };
+            };
+            /** @description Not ADMIN or DEVELOPER (code AUTH_FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    testIntegration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vendor: components["schemas"]["IntegrationVendor"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Test result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegrationTestResult"];
+                };
+            };
+            /** @description Not ADMIN or DEVELOPER (code AUTH_FORBIDDEN) */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

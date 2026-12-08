@@ -1,0 +1,152 @@
+package com.kovil.system;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import com.kovil.shared.crypto.FieldCipher;
+import com.kovil.shared.error.ProblemException;
+import com.kovil.shared.security.Actor;
+import com.kovil.shared.security.Role;
+import com.kovil.system.live.ConfigEpoch;
+import com.kovil.system.live.ConfigStreamHub;
+import com.kovil.system.live.Epoch;
+import com.kovil.system.registry.SettingJson;
+import com.kovil.system.registry.SettingRegistry;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.Base64;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import javax.crypto.spec.SecretKeySpec;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.mock.env.MockEnvironment;
+import tools.jackson.databind.JsonNode;
+
+class IntegrationSecretsTest {
+
+  private static final String JUSO = "integrations.juso.confm_key";
+  private static final String TOSS = "integrations.toss.secret_key";
+  private static final Clock CLOCK =
+      Clock.fixed(Instant.parse("2026-12-08T00:00:00Z"), ZoneOffset.UTC);
+
+  private final FieldCipher cipher = new FieldCipher(() -> new SecretKeySpec(new byte[32], "AES"));
+  private final IntegrationSecretRepository rows = mock(IntegrationSecretRepository.class);
+  private final SettingsRepository settings = mock(SettingsRepository.class);
+  private final IntegrationSecrets secrets =
+      new IntegrationSecrets(
+          cipher,
+          rows,
+          mock(ConfigEpoch.class),
+          new SettingRegistry(new MockEnvironment()),
+          settings,
+          CLOCK,
+          new ConfigStreamHub());
+
+  @Test
+  void prepareEncryptsAndKeepsOnlyTheLastFourInTheClear() {
+    JsonNode proposed = secrets.prepare(JUSO, SettingJson.of("  devkey-ABCD1234  "));
+
+    assertThat(proposed.path("last4").asString()).isEqualTo("1234");
+    assertThat(proposed.toString()).doesNotContain("devkey");
+    byte[] envelope = Base64.getDecoder().decode(proposed.path("envelope").asString());
+    assertThat(cipher.decrypt(envelope)).isEqualTo("devkey-ABCD1234");
+  }
+
+  @Test
+  void emptyValueIsAClearRequest() {
+    JsonNode proposed = secrets.prepare(JUSO, SettingJson.of("   "));
+
+    assertThat(proposed.path("cleared").asBoolean()).isTrue();
+    assertThat(proposed.has("envelope")).isFalse();
+  }
+
+  @Test
+  void rejectsWhitespaceInsideTheToken() {
+    assertThatThrownBy(() -> secrets.prepare(JUSO, SettingJson.of("two words")))
+        .isInstanceOf(ProblemException.class);
+  }
+
+  @Test
+  void rejectsNonStringValues() {
+    assertThatThrownBy(() -> secrets.prepare(JUSO, SettingJson.of(42)))
+        .isInstanceOf(ProblemException.class);
+  }
+
+  @Test
+  void tossKeyMustMatchTheConfiguredMode() {
+    when(settings.find("integrations.toss.mode")).thenReturn(Optional.empty());
+
+    assertThatThrownBy(() -> secrets.prepare(TOSS, SettingJson.of("live_sk_0000abcd")))
+        .isInstanceOf(ProblemException.class);
+    assertThat(secrets.prepare(TOSS, SettingJson.of("test_sk_0000abcd")).path("last4").asString())
+        .isEqualTo("abcd");
+  }
+
+  @Test
+  void applyStoresTheEnvelopeAndReadsBackDecrypted() {
+    JsonNode proposed = secrets.prepare(JUSO, SettingJson.of("devkey-ABCD1234"));
+    Actor actor = new Actor(7L, Set.of(Role.DEVELOPER));
+
+    secrets.apply(actor, JUSO, proposed, UUID.randomUUID());
+
+    ArgumentCaptor<byte[]> envelope = ArgumentCaptor.forClass(byte[].class);
+    verify(rows).upsert(eq(JUSO), envelope.capture(), eq("1234"), eq(7L));
+    when(rows.find(JUSO))
+        .thenReturn(
+            Optional.of(
+                new IntegrationSecretRepository.Row(
+                    JUSO, envelope.getValue(), "1234", CLOCK.instant(), null)));
+    assertThat(secrets.secret(JUSO)).contains("devkey-ABCD1234");
+  }
+
+  @Test
+  void clearRemovesTheEnvelope() {
+    Actor actor = new Actor(7L, Set.of(Role.DEVELOPER));
+
+    secrets.apply(actor, JUSO, secrets.prepare(JUSO, SettingJson.of("")), UUID.randomUUID());
+
+    verify(rows).upsert(eq(JUSO), isNull(), isNull(), anyLong());
+  }
+
+  @Test
+  void unsetSecretReadsAsEmpty() {
+    when(rows.find(any())).thenReturn(Optional.empty());
+
+    assertThat(secrets.secret(JUSO)).isEmpty();
+  }
+
+  @Test
+  void epochChangeDropsTheCachedSecret() {
+    ConfigStreamHub hub = new ConfigStreamHub();
+    IntegrationSecrets cached =
+        new IntegrationSecrets(
+            cipher,
+            rows,
+            mock(ConfigEpoch.class),
+            new SettingRegistry(new MockEnvironment()),
+            settings,
+            CLOCK,
+            hub);
+    when(rows.find(JUSO)).thenReturn(Optional.of(row(cipher.encrypt("old-ABCD1234"), "1234")));
+    assertThat(cached.secret(JUSO)).contains("old-ABCD1234");
+
+    when(rows.find(JUSO)).thenReturn(Optional.of(row(cipher.encrypt("new-WXYZ9876"), "9876")));
+    hub.publish(new Epoch(2L, JUSO));
+
+    assertThat(cached.secret(JUSO)).contains("new-WXYZ9876");
+  }
+
+  private static IntegrationSecretRepository.Row row(byte[] envelope, String last4) {
+    return new IntegrationSecretRepository.Row(JUSO, envelope, last4, CLOCK.instant(), null);
+  }
+}

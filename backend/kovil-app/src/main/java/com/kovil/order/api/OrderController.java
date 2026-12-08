@@ -85,7 +85,8 @@ public class OrderController {
       Authentication authentication, @RequestBody CheckoutPreviewRequest request) {
     return checkout.preview(
         Actor.from(authentication).userId(),
-        Objects.requireNonNullElse(request.couponIds(), List.of()));
+        request.couponIds(),
+        Objects.requireNonNullElse(request.points(), 0L));
   }
 
   @GetMapping

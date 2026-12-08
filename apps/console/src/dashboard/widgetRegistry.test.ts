@@ -18,7 +18,7 @@ describe("visibleWidgets", () => {
 describe("resolveLayout", () => {
   it("keeps the saved order for visible widgets", () => {
     const saved = { widgetIds: ["fraud.queue", "orders.today"] };
-    expect(ids(resolveLayout(saved, ALL))).toEqual(["fraud.queue", "orders.today", "payouts.due", "ai.budget", "app.versions", "system.health", "finance.refunds"]);
+    expect(ids(resolveLayout(saved, ALL))).toEqual(["fraud.queue", "orders.today", "payouts.due", "ai.budget", "app.versions", "system.health", "finance.refunds", "products.today", "tracking.anomalies", "chats.overdue", "claims.mediation"]);
   });
 
   it("drops saved widgets the caller can no longer see", () => {

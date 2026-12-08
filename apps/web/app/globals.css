@@ -664,7 +664,7 @@ html[data-scrolled="true"] .k-header {
 }
 
 .k-chip[aria-current="page"] {
-  background: var(--k-color-text);
+  background: var(--k-color-brand-bg);
   color: var(--k-color-ink);
   border-color: transparent;
   font-weight: 650;

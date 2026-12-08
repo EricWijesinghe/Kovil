@@ -8,6 +8,7 @@ import com.kovil.promo.api.PromoDtos.CreateCouponRequest;
 import com.kovil.promo.api.PromoDtos.CreatedCoupon;
 import com.kovil.promo.api.PromoDtos.IssueRequest;
 import com.kovil.promo.api.PromoDtos.IssueResult;
+import com.kovil.promo.api.PromoDtos.SellerReview;
 import com.kovil.promo.api.PromoDtos.StatusRequest;
 import com.kovil.promo.internal.PromoAdminService;
 import com.kovil.shared.security.Actor;
@@ -64,6 +65,19 @@ class PromoAdminController {
   CouponView setStatus(
       Authentication authentication, @PathVariable UUID id, @RequestBody StatusRequest request) {
     return admin.setStatus(Actor.from(authentication), id, request.status());
+  }
+
+  @GetMapping("/seller-review")
+  @PreAuthorize(READ)
+  SellerReview sellerReview() {
+    return admin.sellerReview();
+  }
+
+  /** Stops a seller-funded coupon (ADM-15; ADM-11 reuses it for platform-wide stops). */
+  @PostMapping("/{id}/stop")
+  @PreAuthorize(MANAGE)
+  CouponView stop(Authentication authentication, @PathVariable UUID id) {
+    return admin.stop(Actor.from(authentication), id);
   }
 
   @PostMapping("/{id}/issue")

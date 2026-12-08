@@ -1395,6 +1395,56 @@ paths:
         required: false
         schema:
           type: string
+  /v1/admin/integrations:
+    get:
+      operationId: listIntegrations
+      summary: Third-party integrations (Toss, SOLAPI, juso, Kakao maps) with status and field metadata. Secret values are never returned
+      x-permission: setting:read (ADMIN, DEVELOPER)
+      tags:
+      - admin
+      responses:
+        '200':
+          description: Integrations
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegrationList'
+        '403':
+          description: Not ADMIN or DEVELOPER (code AUTH_FORBIDDEN)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/admin/integrations/{vendor}/test:
+    parameters:
+    - name: vendor
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/IntegrationVendor'
+    post:
+      operationId: testIntegration
+      summary: Run a live connection test for one vendor and record the result. No body
+      x-permission: setting:read (ADMIN, DEVELOPER)
+      tags:
+      - admin
+      responses:
+        '200':
+          description: Test result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegrationTestResult'
+        '403':
+          description: Not ADMIN or DEVELOPER (code AUTH_FORBIDDEN)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
   /v1/cart:
     get:
       operationId: getCart
@@ -8366,7 +8416,8 @@ components:
         settingKey:
           type: string
           pattern: ^[a-z][a-z0-9_.]{0,63}$
-        value: {}
+        value:
+          description: 'Proposed value. For a SECRET integration key (integrations.<vendor>.<field>) this is the plaintext string; empty string clears it. The server stores it encrypted and returns proposedValue redacted as {"redacted": true, "last4": "..."} or {"redacted": true, "cleared": true}.'
     ChangeRequestPage:
       allOf:
       - $ref: '#/components/schemas/CursorPageInfo'
@@ -8378,6 +8429,129 @@ components:
             type: array
             items:
               $ref: '#/components/schemas/ChangeRequest'
+    IntegrationVendor:
+      type: string
+      enum:
+      - toss
+      - solapi
+      - juso
+      - maps
+    IntegrationStatus:
+      type: string
+      description: DORMANT = not configured or disabled; ERROR = last connection test failed
+      enum:
+      - DORMANT
+      - ACTIVE
+      - ERROR
+    IntegrationTestResult:
+      type: object
+      required:
+      - ok
+      - status
+      - message
+      - checkedAt
+      properties:
+        ok:
+          type: boolean
+        status:
+          $ref: '#/components/schemas/IntegrationStatus'
+        message:
+          type: string
+        checkedAt:
+          type: string
+          format: date-time
+    IntegrationLastTest:
+      type: object
+      required:
+      - ok
+      - message
+      - checkedAt
+      properties:
+        ok:
+          type: boolean
+        message:
+          type: string
+        checkedAt:
+          type: string
+          format: date-time
+    IntegrationField:
+      type: object
+      required:
+      - key
+      - name
+      - kind
+      - required
+      - set
+      properties:
+        key:
+          type: string
+          description: Registry key, integrations.<vendor>.<field>
+        name:
+          type: string
+        kind:
+          type: string
+          enum:
+          - SECRET
+          - VALUE
+          - BOOL
+          - ENUM
+        required:
+          type: boolean
+        set:
+          type: boolean
+        last4:
+          type:
+          - string
+          - 'null'
+          description: Last 4 characters of a SECRET; null otherwise
+        value:
+          description: Effective value for VALUE, BOOL and ENUM; always null for SECRET (write-only)
+        choices:
+          type:
+          - array
+          - 'null'
+          items:
+            type: string
+        updatedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        updatedBy:
+          type:
+          - string
+          - 'null'
+    Integration:
+      type: object
+      required:
+      - vendor
+      - label
+      - status
+      - fields
+      properties:
+        vendor:
+          $ref: '#/components/schemas/IntegrationVendor'
+        label:
+          type: string
+        status:
+          $ref: '#/components/schemas/IntegrationStatus'
+        lastTest:
+          oneOf:
+          - $ref: '#/components/schemas/IntegrationLastTest'
+          - type: 'null'
+        fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/IntegrationField'
+    IntegrationList:
+      type: object
+      required:
+      - vendors
+      properties:
+        vendors:
+          type: array
+          items:
+            $ref: '#/components/schemas/Integration'
     OrderStatus:
       type: string
       description: Buyer order status, mirrors order.internal.OrderState
@@ -10454,13 +10628,17 @@ components:
           maxLength: 32
     CheckoutPreviewRequest:
       type: object
+      description: Null couponIds picks the largest-discount combination; null or 0 points spends none.
       properties:
         couponIds:
-          type: array
+          type: [array, "null"]
           maxItems: 2
           items:
             type: string
             format: uuid
+        points:
+          type: [integer, "null"]
+          format: int64
     CheckoutPreview:
       type: object
       required:
@@ -10477,6 +10655,14 @@ components:
         totalKrw:
           type: integer
           format: int64
+        pointsKrw:
+          type: integer
+          format: int64
+        couponIds:
+          type: array
+          items:
+            type: string
+            format: uuid
     CouponView:
       type: object
       properties:
