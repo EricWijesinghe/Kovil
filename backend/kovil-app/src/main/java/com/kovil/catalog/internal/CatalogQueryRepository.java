@@ -146,7 +146,10 @@ class CatalogQueryRepository {
 
   static final int NEW_WINDOW_DAYS = 30;
 
-  /** BEST badge. shortcut: no sales ranking exists yet, always false; upgrade when order counts feed a bestseller view. */
+  /**
+   * BEST badge. shortcut: no sales ranking exists yet, always false; upgrade when order counts feed
+   * a bestseller view.
+   */
   static boolean isBest(UUID publicId) {
     return false;
   }
