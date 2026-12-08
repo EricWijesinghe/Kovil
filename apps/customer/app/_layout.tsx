@@ -1,6 +1,7 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { color } from "@kovil/ui";
+import { color, stackAnimation } from "@kovil/ui";
+import { useReducedMotion } from "react-native-reanimated";
 import { CartProvider } from "../src/cart/CartProvider";
 import { I18nProvider } from "../src/i18n";
 import { SessionProvider } from "../src/session/SessionProvider";
@@ -13,6 +14,7 @@ function PushBridge() {
 }
 
 export default function RootLayout() {
+  const reduced = !!useReducedMotion();
   return (
     <I18nProvider>
       <SessionProvider>
@@ -20,9 +22,9 @@ export default function RootLayout() {
           <PushBridge />
           <LaunchAdBridge />
           <StatusBar style="light" />
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.ink }, animation: "fade" }}>
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.ink }, animation: stackAnimation("push", reduced) }}>
             <Stack.Screen name="(shop)" />
-            <Stack.Screen name="(auth)" options={{ presentation: "modal", animation: "slide_from_bottom" }} />
+            <Stack.Screen name="(auth)" options={{ presentation: "modal", animation: stackAnimation("modal", reduced) }} />
             <Stack.Screen name="(seller)" />
             <Stack.Screen name="language" options={{ animation: "fade" }} />
           </Stack>

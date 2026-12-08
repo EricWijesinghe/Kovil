@@ -28,6 +28,8 @@ export interface CheckoutPreview {
   itemsKrw: number;
   discountKrw: number;
   totalKrw: number;
+  /** Points applied to the order; totalKrw is already after them. */
+  pointsKrw?: number;
   /** Per-funding split of discountKrw; absent until the server returns it. */
   sellerDiscountKrw?: number;
   platformDiscountKrw?: number;
@@ -46,8 +48,8 @@ export const claimCoupon = (token: string, code: string) =>
   apiRequest<WalletCoupon>("/v1/me/coupons/claim", { method: "POST", token, body: { code } });
 
 /** Read-only totals for the cart with the chosen wallet coupons (at most one platform, one seller). */
-export const previewCheckout = (token: string, couponIds: string[]) =>
-  apiRequest<CheckoutPreview>("/v1/orders/preview", { method: "POST", token, body: { couponIds } });
+export const previewCheckout = (token: string, couponIds: string[], points = 0) =>
+  apiRequest<CheckoutPreview>("/v1/orders/preview", { method: "POST", token, body: { couponIds, points } });
 
 // shortcut: p2-growth-1 endpoints (product coupons, claim by id, store follow) are not merged yet; stubs return empty
 // results so the UI shows its empty states. Replace the bodies with apiRequest calls when the endpoints land.

@@ -1,5 +1,6 @@
 package com.kovil.returns.internal;
 
+import com.kovil.returns.api.ReturnReason;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -28,6 +29,14 @@ final class ReturnPolicy {
     }
     if (now.isAfter(windowEnd(line.deliveredAt()))) {
       throw ReturnErrors.conflict(ReturnErrors.WINDOW_CLOSED, "Return window has closed");
+    }
+  }
+
+  /** Seller-fault claims (defect, wrong item) need at least one photo as evidence. */
+  static void requirePhotosFor(ReturnReason reason, List<String> photos) {
+    boolean sellerFault = reason == ReturnReason.DEFECTIVE || reason == ReturnReason.WRONG_ITEM;
+    if (sellerFault && (photos == null || photos.isEmpty())) {
+      throw ReturnErrors.invalid("photo required for defective or wrong item");
     }
   }
 
