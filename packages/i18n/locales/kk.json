@@ -336,8 +336,6 @@
     "noResults": "{query} бойынша нәтиже жоқ",
     "all": "Барлығы",
     "saveBadge": "{pct}% жеңілдік",
-    "badgeNew": "Жаңа",
-    "badgeBest": "Үздік",
     "soldOut": "Сатылып бітті",
     "inStock": "{count} қалды",
     "size": "Өлшем",

@@ -336,8 +336,6 @@
     "noResults": "Không có kết quả cho {query}",
     "all": "Tất cả",
     "saveBadge": "Tiết kiệm {pct}%",
-    "badgeNew": "Mới",
-    "badgeBest": "Bán chạy",
     "soldOut": "Hết hàng",
     "inStock": "Còn {count}",
     "size": "Size",

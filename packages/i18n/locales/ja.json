@@ -336,8 +336,6 @@
     "noResults": "「{query}」の検索結果はありません",
     "all": "すべて",
     "saveBadge": "{pct}% お得",
-    "badgeNew": "新着",
-    "badgeBest": "人気",
     "soldOut": "売り切れ",
     "inStock": "残り {count} 点",
     "size": "サイズ",

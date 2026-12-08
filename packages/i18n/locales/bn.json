@@ -336,8 +336,6 @@
     "noResults": "{query}-এর জন্য কোনো ফল নেই",
     "all": "সব",
     "saveBadge": "{pct}% সাশ্রয়",
-    "badgeNew": "নতুন",
-    "badgeBest": "সেরা",
     "soldOut": "বিক্রি শেষ",
     "inStock": "{count} টি বাকি",
     "size": "সাইজ",

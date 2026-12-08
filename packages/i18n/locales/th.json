@@ -336,8 +336,6 @@
     "noResults": "ไม่พบผลลัพธ์สำหรับ {query}",
     "all": "ทั้งหมด",
     "saveBadge": "ประหยัด {pct}%",
-    "badgeNew": "ใหม่",
-    "badgeBest": "ขายดี",
     "soldOut": "สินค้าหมด",
     "inStock": "เหลือ {count} ชิ้น",
     "size": "ขนาด",

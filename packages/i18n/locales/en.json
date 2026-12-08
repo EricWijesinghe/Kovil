@@ -336,8 +336,6 @@
     "noResults": "No results for {query}",
     "all": "All",
     "saveBadge": "Save {pct}%",
-    "badgeNew": "New",
-    "badgeBest": "Best",
     "soldOut": "Sold out",
     "inStock": "{count} left",
     "size": "Size",

@@ -12,6 +12,7 @@ export { useReduceTransparency } from "./a11y";
 export { Aurora } from "./Aurora";
 export { AquaBackdrop } from "./AquaBackdrop";
 export { LiquidGlass, type LiquidGlassProps } from "./LiquidGlass";
+export { LiquidFill, type LiquidFillProps } from "./LiquidFill";
 export { Skeleton } from "./Skeleton";
 export { LargeTitle, useLargeTitleStyle, useScrollOffset } from "./LargeTitle";
 export { Glass, type GlassProps } from "./Glass";

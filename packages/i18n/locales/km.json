@@ -336,8 +336,6 @@
     "noResults": "គ្មានលទ្ធផលសម្រាប់ {query}",
     "all": "ទាំងអស់",
     "saveBadge": "សន្សំ {pct}%",
-    "badgeNew": "ថ្មី",
-    "badgeBest": "ល្អបំផុត",
     "soldOut": "លក់អស់ហើយ",
     "inStock": "នៅសល់ {count}",
     "size": "ទំហំ",

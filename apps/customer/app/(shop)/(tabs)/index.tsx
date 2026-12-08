@@ -40,7 +40,7 @@ export default function HomeScreen() {
         <BellBadge token={token} />
       </View>
       <Press onPress={() => router.push("/(shop)/search")} accessibilityLabel={t("shop.search")} style={styles.full}>
-        <Glass radius={radius.pill} style={styles.search}>
+        <Glass radius={radius.pill} strong style={styles.search}>
           <Txt dim>{t("shop.searchPlaceholder")}</Txt>
         </Glass>
       </Press>
@@ -49,9 +49,9 @@ export default function HomeScreen() {
       <HeroCarousel banner={banner} onFallbackPress={openBrowse} onAdPress={openAd} />
       <Txt variant="bodyLg" style={styles.heading}>{t("shop.categories")}</Txt>
       <CategoryChips onSelect={(id) => router.push({ pathname: "/(shop)/(tabs)/browse", params: { category: id } })} />
-      <Rail title={t("shop.rail.newArrivals")} items={newArrivals(feed.items)} onOpen={openProduct} badge="new" />
+      <Rail title={t("shop.rail.newArrivals")} items={newArrivals(feed.items)} onOpen={openProduct} />
       <Rail title={t("shop.rail.under", { amount: formatKrw(UNDER_KRW) })} items={underPrice(feed.items)} onOpen={openProduct} />
-      <Rail title={t("shop.rail.trending")} items={trending(feed.items)} onOpen={openProduct} badge="best" />
+      <Rail title={t("shop.rail.trending")} items={trending(feed.items)} onOpen={openProduct} />
       <RecentRail />
       <Txt variant="bodyLg" style={styles.heading}>{t("shop.curated")}</Txt>
     </View>

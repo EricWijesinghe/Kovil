@@ -336,8 +336,6 @@
     "noResults": "{query} 검색 결과가 없습니다",
     "all": "전체",
     "saveBadge": "{pct}% 할인",
-    "badgeNew": "신상",
-    "badgeBest": "베스트",
     "soldOut": "품절",
     "inStock": "{count}개 남음",
     "size": "사이즈",

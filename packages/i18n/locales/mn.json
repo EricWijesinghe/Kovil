@@ -336,8 +336,6 @@
     "noResults": "{query}-д илэрц алга",
     "all": "Бүгд",
     "saveBadge": "{pct}% хэмнэнэ",
-    "badgeNew": "Шинэ",
-    "badgeBest": "Шилдэг",
     "soldOut": "Дууссан",
     "inStock": "{count} үлдсэн",
     "size": "Хэмжээ",
