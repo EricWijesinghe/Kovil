@@ -47,7 +47,8 @@ jobs:
       - name: Owner values for prod (gitignored file, from secret)
         if: steps.present.outputs.present == 'true' && matrix.env == 'prod'
         env: { PROD_LOCAL_TFVARS: "${{ secrets.PROD_LOCAL_TFVARS }}" }
-        run: printf '%s
+        run: |
+          printf '%s
 ' "$PROD_LOCAL_TFVARS" > prod.local.tfvars
       - name: Init and plan
         if: steps.present.outputs.present == 'true'
