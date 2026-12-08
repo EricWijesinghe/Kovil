@@ -1,10 +1,15 @@
 name: brand-assets
 
 # Re-renders apps/customer/assets from the KOVIL wordmark with Poppins ExtraBold and Montserrat Black (SIL OFL).
-# Fonts are fetched in the job from google/fonts at a pinned commit, never committed. Manual only.
+# Fonts are fetched in the job from google/fonts at a pinned commit, never committed. Manual only: pushes to the target_branch input.
 
 on:
   workflow_dispatch:
+    inputs:
+      target_branch:
+        description: "Branch to push the rendered assets to (created from main; open a PR for it)"
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -18,7 +23,7 @@ jobs:
       POPPINS_SHA: fed5da597e27464f90d03bc888ebfd428998aa36
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { ref: "${{ github.ref_name }}" }
+        with: { persist-credentials: true }
       - name: Fetch OFL fonts at pinned commits
         run: |
           set -eu
@@ -37,11 +42,14 @@ jobs:
           "$RUNNER_TEMP/venv/bin/python" scripts/brand-assets/render.py \
             "$RUNNER_TEMP/fonts/Poppins-ExtraBold.ttf" "$RUNNER_TEMP/fonts/Montserrat[wght].ttf" apps/customer/assets
       - name: Commit rendered assets
+        env:
+          TARGET_BRANCH: ${{ inputs.target_branch }}
         run: |
           set -eu
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add apps/customer/assets
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git checkout -B "$TARGET_BRANCH"
           git commit -m "chore(brand): re-render app assets with Poppins ExtraBold and Montserrat Black (OFL)"
-          git push origin "HEAD:${{ github.ref_name }}"
+          git push --force origin "HEAD:refs/heads/$TARGET_BRANCH"
