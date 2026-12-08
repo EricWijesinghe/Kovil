@@ -21,6 +21,8 @@ export { GlassSheet } from "./GlassSheet";
 export { GlassTile } from "./GlassTile";
 export { Price } from "./Price";
 export { KovilLogo, type KovilLogoProps, type KovilLogoVariant } from "./KovilLogo";
+export { fontFamily, KOVIL_WORDMARK } from "./fontFamily";
+export { CategoryTile, CATEGORY_TILE_SIZE, type CategoryTileProps } from "./CategoryTile";
 export { Txt } from "./Txt";
 export { Press } from "./Press";
 export { Button } from "./Button";

@@ -1,10 +1,10 @@
 /**
- * Original icon geometry on a 24 x 24 grid, drawn for a 2 px rounded stroke. Hand-drawn for Kovil;
+ * Original icon geometry on a 24 x 24 grid, drawn for a 1.8 px rounded stroke. Hand-drawn for Kovil;
  * not derived from SF Symbols or any licensed set. `fillable` icons get a solid variant by filling
  * their closed shapes; line-only icons thicken their stroke instead.
  */
 export const ICON_GRID = 24;
-export const ICON_STROKE = 2;
+export const ICON_STROKE = 1.8;
 
 export const ICON_NAMES = [
   "home", "grid", "search", "heart", "bag", "user", "bell", "chat", "truck", "return",
