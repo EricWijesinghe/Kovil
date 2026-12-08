@@ -638,6 +638,7 @@
     "payNow": "今すぐ支払う",
     "checkoutError": "注文手続きを開始できませんでした。カートを確認してもう一度お試しください。",
     "nativePaymentPending": "アプリ内決済はまだご利用いただけません。現在はWebからお支払いください。",
+    "paymentsSettingUp": "決済は準備中です。しばらくしてから再度お試しください。",
     "confirming": "お支払いを確認しています…",
     "paymentFailed": "お支払いが完了しませんでした",
     "paymentFailedHint": "請求は発生していません。カートからもう一度お試しいただけます。",

@@ -16,8 +16,4 @@ public record TossPayoutProperties(String baseUrl, String secretKey, String secu
     secretKey = secretKey == null ? "" : secretKey;
     securityKey = securityKey == null ? "" : securityKey;
   }
-
-  public boolean configured() {
-    return !secretKey.isBlank() && !securityKey.isBlank();
-  }
 }

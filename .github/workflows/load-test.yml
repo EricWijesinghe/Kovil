@@ -15,7 +15,7 @@ on:
       profile:
         description: "k6 profile from load/lib/config.js"
         type: choice
-        options: [smoke, baseline, launch]
+        options: [smoke, baseline, launch, launch2x, launch10x, launch100x, ramp100x]
         default: smoke
 
 permissions:
