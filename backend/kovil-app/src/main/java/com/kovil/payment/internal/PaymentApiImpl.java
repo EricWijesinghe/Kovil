@@ -4,6 +4,7 @@ import com.kovil.payment.api.PaymentApi;
 import com.kovil.payment.api.PaymentReceipt;
 import com.kovil.payment.api.RefundAccount;
 import com.kovil.payment.api.RefundAccountCodec;
+import com.kovil.payment.api.TossCheckoutParams;
 import com.kovil.payment.internal.PaymentRepository.Intent;
 import com.kovil.payment.internal.PaymentRepository.Payment;
 import com.kovil.shared.crypto.FieldCipher;
@@ -32,25 +33,31 @@ class PaymentApiImpl implements PaymentApi {
   private final ApplicationEventPublisher events;
   private final FieldCipher cipher;
   private final Clock clock;
+  private final TossCheckoutParamsFactory checkoutParams;
 
   PaymentApiImpl(
       PaymentRepository repository,
       PaymentTransitions transitions,
       ApplicationEventPublisher events,
       FieldCipher cipher,
-      Clock clock) {
+      Clock clock,
+      TossCheckoutParamsFactory checkoutParams) {
     this.repository = repository;
     this.transitions = transitions;
     this.events = events;
     this.cipher = cipher;
     this.clock = clock;
+    this.checkoutParams = checkoutParams;
   }
 
   @Override
   @Transactional
-  public void openIntent(UUID orderId, long buyerId, long amountKrw) {
+  public TossCheckoutParams openIntent(
+      UUID orderId, long buyerId, long amountKrw, String orderName) {
+    TossCheckoutParams params = checkoutParams.build(orderId, buyerId, amountKrw, orderName);
     repository.insertIntent(
         Ids.newUuidV7(), orderId, buyerId, amountKrw, Instant.now(clock).plus(INTENT_TTL));
+    return params;
   }
 
   @Override

@@ -14,6 +14,7 @@ import com.kovil.order.internal.CheckoutPricing.PricedCart;
 import com.kovil.order.internal.CheckoutPricing.PricedLine;
 import com.kovil.order.internal.OrderRows.NewLine;
 import com.kovil.payment.api.PaymentApi;
+import com.kovil.payment.api.TossCheckoutParams;
 import com.kovil.promo.api.PromoApi;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.web.ApiException;
@@ -116,9 +117,12 @@ public class CheckoutService {
         expires);
     writeGroups(orderId, priced);
     cart.clear(buyerId);
-    payments.openIntent(orderId, buyerId, total);
+    String name = orderName(priced);
+    // Throws when Toss is dormant, so the transaction rolls back: stock, coupons and cart stay as
+    // they were.
+    TossCheckoutParams toss = payments.openIntent(orderId, buyerId, total, name);
     events.publishEvent(new OrderPlaced(orderId, buyerId, total, expires));
-    return new CheckoutOrder(orderId, "PENDING_PAYMENT", total, orderName(priced), expires);
+    return new CheckoutOrder(orderId, "CREATED", total, name, expires, toss);
   }
 
   /**

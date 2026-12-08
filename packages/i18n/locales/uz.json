@@ -638,6 +638,7 @@
     "payNow": "Hozir to‘lash",
     "checkoutError": "Buyurtmani rasmiylashtirib bo‘lmadi. Savatni tekshirib, qayta urinib ko‘ring.",
     "nativePaymentPending": "Ilova ichida to‘lov hozircha mavjud emas. Iltimos, hozircha veb-saytdan to‘lang.",
+    "paymentsSettingUp": "To‘lov tizimi sozlanmoqda. Iltimos, keyinroq qayta urinib ko‘ring.",
     "confirming": "To‘lovingiz tasdiqlanmoqda…",
     "paymentFailed": "To‘lov yakunlanmadi",
     "paymentFailedHint": "Hech qanday to‘lov olinmadi. Savatdan qayta urinib ko‘rishingiz mumkin.",

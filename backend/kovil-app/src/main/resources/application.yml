@@ -70,6 +70,11 @@ kovil:
       email: ${KOVIL_BOOTSTRAP_DEVELOPER_EMAIL:EricWijesinghe@hotmail.com}
       display-name: ${KOVIL_BOOTSTRAP_DEVELOPER_NAME:Eric Wijesinghe}
       token: ${KOVIL_BOOTSTRAP_DEVELOPER_TOKEN:}
+  # Toss redirect targets. successUrl = app-base-url/checkout/success, failUrl = api-base-url/v1/payments/fail.
+  checkout:
+    app-base-url: ${KOVIL_CHECKOUT_APP_BASE_URL:https://app.kovilstyle.com}
+    api-base-url: ${KOVIL_CHECKOUT_API_BASE_URL:https://api.kovilstyle.com}
+    fail-redirect: ${KOVIL_CHECKOUT_APP_BASE_URL:https://app.kovilstyle.com}/checkout/fail
   crypto:
     data-key: ${KOVIL_DATA_KEY}
     blind-index-key: ${KOVIL_BLIND_INDEX_KEY}
