@@ -20,6 +20,15 @@ const CSS_ALIASES = {
 };
 // Same colour as the console literal; check-tokens compares values textually, so keep this syntax.
 const CSS_HAIRLINE = "rgb(17 17 17 / 0.08)";
+// Console-only admin sidebar and chip (prototype a-login). Literals like the hairline: check-tokens compares textually.
+const CSS_CONSOLE = {
+  "console-side": "#1f1f1f",
+  "console-side-text": "#bbbbbb",
+  "console-side-muted": "#888888",
+  "console-side-hover": "rgb(255 255 255 / 0.07)",
+  "console-side-active": "rgb(255 255 255 / 0.12)",
+  "admin-chip": "#f04438",
+};
 
 /** Resolved-value :root block appended to tokens.css; throws on a missing path so the build fails closed. */
 function cssAliasBlock(dictionary) {
@@ -28,7 +37,8 @@ function cssAliasBlock(dictionary) {
     if (!byPath.has(path)) throw new Error(`css alias --color-${name} targets missing token ${path}`);
     return `  --color-${name}: ${byPath.get(path)};`;
   });
-  return `:root {\n  --color-hairline: ${CSS_HAIRLINE};\n${lines.join("\n")}\n}\n`;
+  const consoleLines = Object.entries(CSS_CONSOLE).map(([name, value]) => `  --color-${name}: ${value};`);
+  return `:root {\n  --color-hairline: ${CSS_HAIRLINE};\n${[...lines, ...consoleLines].join("\n")}\n}\n`;
 }
 
 const sd = new StyleDictionary({

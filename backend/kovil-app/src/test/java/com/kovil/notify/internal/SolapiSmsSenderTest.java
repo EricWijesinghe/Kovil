@@ -9,6 +9,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.kovil.integration.FakeIntegrationCredentials;
 import com.kovil.notify.api.DeliveryException;
 import java.io.IOException;
 import java.net.http.HttpClient;
@@ -27,7 +28,7 @@ class SolapiSmsSenderTest {
 
   private final HttpClient http = mock(HttpClient.class);
   private final SolapiSmsSender sender =
-      new SolapiSmsSender(http, CLOCK, "key", "secret", "0212345678");
+      new SolapiSmsSender(http, CLOCK, new FakeIntegrationCredentials(), "key", "secret");
 
   @Test
   void postsSignedDomesticMessageToSolapi() throws Exception {

@@ -80,8 +80,8 @@ kovil:
     web-origin: ${KOVIL_ADS_WEB_ORIGIN:}
     media-origin: ${KOVIL_ADS_MEDIA_ORIGIN:}
   juso:
-    base-url: ${JUSO_BASE_URL}
-    confm-key: ${JUSO_CONFM_KEY}
+    base-url: ${JUSO_BASE_URL:https://business.juso.go.kr}
+    confm-key: ${JUSO_CONFM_KEY:}
     connect-timeout: 2s
     read-timeout: 5s
     max-attempts: 3
