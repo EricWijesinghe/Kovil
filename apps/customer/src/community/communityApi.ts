@@ -25,3 +25,11 @@ export const listPosts = (token: string | null, kind: PostKind, cursor?: string 
   if (cursor) params.set("cursor", cursor);
   return apiRequest<CursorPage<CommunityPost>>(`/v1/community/posts?${params.toString()}`, { token: token ?? undefined });
 };
+
+/** Posts a buyer question: a QUESTION post with no photo or product tags. Writes need a token. */
+export const createCommunityQuestion = (token: string, body: string) =>
+  apiRequest<{ id: string }>("/v1/community/posts", {
+    method: "POST",
+    token,
+    body: { kind: "QUESTION", body, photoKey: null, productIds: [] },
+  });

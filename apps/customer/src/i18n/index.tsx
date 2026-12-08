@@ -11,12 +11,14 @@ import couponsEn from "@kovil/i18n/locales/pending/p2-growth-coupons.en.json";
 import couponsKo from "@kovil/i18n/locales/pending/p2-growth-coupons.ko.json";
 import wishlistEn from "@kovil/i18n/locales/pending/c1-browse-pdp-06-wishlist-cosmetics.en.json";
 import wishlistKo from "@kovil/i18n/locales/pending/c1-browse-pdp-06-wishlist-cosmetics.ko.json";
-import searchEn from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.en.json";
-import searchKo from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.ko.json";
+import searchEmptyEn from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.en.json";
+import searchEmptyKo from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.ko.json";
+import browseSearchEn from "@kovil/i18n/locales/pending/c1-browse-pdp-02-search.en.json";
+import browseSearchKo from "@kovil/i18n/locales/pending/c1-browse-pdp-02-search.ko.json";
 
 const BUILTIN: Partial<Record<Locale, Dict>> = {
-  en: flatten({ ...en, ...pendingEn, ...couponsEn, ...wishlistEn, ...searchEn }),
-  ko: flatten({ ...ko, ...pendingKo, ...couponsKo, ...wishlistKo, ...searchKo }),
+  en: flatten({ ...en, ...pendingEn, ...couponsEn, ...wishlistEn, ...searchEmptyEn, ...browseSearchEn }),
+  ko: flatten({ ...ko, ...pendingKo, ...couponsKo, ...wishlistKo, ...searchEmptyKo, ...browseSearchKo }),
 };
 // Other locales load on demand; each dynamic import becomes its own chunk.
 // shortcut: 14 of 21 locales have no loader yet and fall back to en, add a line here when each is translated.

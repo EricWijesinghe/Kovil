@@ -42,6 +42,7 @@ public class CatalogController {
       @RequestParam(required = false) Long maxPriceKrw,
       @RequestParam(defaultValue = "false") boolean freeShipping,
       @RequestParam(defaultValue = "false") boolean facets,
+      @RequestParam(defaultValue = "false") boolean exact,
       @RequestParam(required = false) String sort,
       @RequestParam(required = false) String cursor,
       @RequestParam(required = false) Integer limit,
@@ -60,7 +61,8 @@ public class CatalogController {
             lang,
             color,
             freeShipping,
-            facets));
+            facets,
+            exact));
   }
 
   @GetMapping("/categories/{slug}/products")

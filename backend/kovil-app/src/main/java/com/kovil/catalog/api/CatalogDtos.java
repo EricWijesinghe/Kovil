@@ -28,7 +28,8 @@ public final class CatalogDtos {
       String lang,
       String color,
       boolean freeShipping,
-      boolean facets) {
+      boolean facets,
+      boolean exact) {
 
     public ListRequest(
         UUID categoryId,
@@ -54,12 +55,26 @@ public final class CatalogDtos {
           lang,
           null,
           false,
+          false,
           false);
     }
   }
 
-  /** Listing page. facets is null unless requested on the first page. */
-  public record ProductListPage(List<ProductSummary> items, String nextCursor, Facets facets) {}
+  /**
+   * Listing page. facets is null unless requested on the first page. didYouMean is set when a
+   * typo fix produced the results; similar lists popular items when a search found nothing.
+   */
+  public record ProductListPage(
+      List<ProductSummary> items,
+      String nextCursor,
+      Facets facets,
+      String didYouMean,
+      List<ProductSummary> similar) {
+
+    public ProductListPage(List<ProductSummary> items, String nextCursor, Facets facets) {
+      this(items, nextCursor, facets, null, List.of());
+    }
+  }
 
   public record Facets(
       List<FacetCount> sizes,
