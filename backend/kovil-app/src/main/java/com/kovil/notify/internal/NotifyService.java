@@ -40,7 +40,9 @@ class NotifyService implements NotifyApi {
     }
     String locale = recipients.find(userId).locale();
     Map<String, String> vars = Map.copyOf(variables);
-    messages.insert(new QueuedMessage(Ids.newUuidV7(), userId, category, key, locale, vars, 0));
+    if (!messages.insert(new QueuedMessage(Ids.newUuidV7(), userId, category, key, locale, vars, 0))) {
+      return false;
+    }
     inbox.postFromTemplate(userId, key, locale, vars);
     return true;
   }

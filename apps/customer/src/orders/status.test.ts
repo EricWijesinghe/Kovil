@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canCancel, shipmentLabel } from "./status";
+import { canCancel, paidPhase, shipmentLabel } from "./status";
 import type { Order, Shipment } from "../api/commerceTypes";
 
 const order = (status: Order["status"], sellerStatus: Order["sellers"][number]["status"]): Pick<Order, "status" | "sellers"> => ({
@@ -13,6 +13,15 @@ describe("canCancel", () => {
     expect(canCancel(order("PAID", "PREPARING"))).toBe(true);
     expect(canCancel(order("PAID", "SHIPPED"))).toBe(false);
     expect(canCancel(order("CREATED", "PENDING"))).toBe(false);
+  });
+});
+
+describe("paidPhase", () => {
+  it("splits paid orders into awaiting-confirm and preparing", () => {
+    expect(paidPhase(order("PAID", "PAID"))).toBe("paid");
+    expect(paidPhase(order("PAID", "PREPARING"))).toBe("preparing");
+    expect(paidPhase(order("PAID", "SHIPPED"))).toBeNull();
+    expect(paidPhase(order("CREATED", "PENDING"))).toBeNull();
   });
 });
 

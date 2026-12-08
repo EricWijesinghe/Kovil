@@ -44,11 +44,13 @@ class NotifyMessageRepository {
     this.json = json;
   }
 
-  void insert(QueuedMessage message) {
-    jdbc.sql(
+  // shortcut: a replayed payment event hits the ORDER_RECEIPT unique index and is dropped here.
+  boolean insert(QueuedMessage message) {
+    return jdbc.sql(
             """
             INSERT INTO notify_message (id, user_id, category, template_key, locale, variables)
             VALUES (:id, :userId, :category, :templateKey, :locale, CAST(:variables AS jsonb))
+            ON CONFLICT DO NOTHING
             """)
         .param("id", message.id())
         .param("userId", message.userId())
@@ -56,7 +58,8 @@ class NotifyMessageRepository {
         .param("templateKey", message.templateKey().name())
         .param("locale", message.locale())
         .param("variables", toJson(message.variables()))
-        .update();
+        .update()
+        == 1;
   }
 
   List<QueuedMessage> claimDue(Instant now, Instant leaseUntil, int limit) {
