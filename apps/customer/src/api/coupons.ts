@@ -33,8 +33,6 @@ export interface CheckoutPreview {
   /** Per-funding split of discountKrw; absent until the server returns it. */
   sellerDiscountKrw?: number;
   platformDiscountKrw?: number;
-  /** Points applied to the order; totalKrw is already after them. */
-  pointsKrw?: number;
   /** Coupons the quote was computed with, including the auto-picked best combination. */
   couponIds?: string[];
 }
