@@ -1,5 +1,6 @@
 package com.kovil.media.internal;
 
+import com.kovil.shared.scheduling.HeartbeatJob;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -15,6 +16,7 @@ class MediaProcessingJob {
     this.processor = processor;
   }
 
+  @HeartbeatJob("media-processing")
   @Scheduled(fixedDelay = SCAN_INTERVAL_MS)
   void processQueue() {
     processor.processBatch();

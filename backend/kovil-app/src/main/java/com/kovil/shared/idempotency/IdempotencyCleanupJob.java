@@ -1,5 +1,6 @@
 package com.kovil.shared.idempotency;
 
+import com.kovil.shared.scheduling.HeartbeatJob;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -15,6 +16,7 @@ class IdempotencyCleanupJob {
     this.repository = repository;
   }
 
+  @HeartbeatJob(value = "idempotency-cleanup", maxLagMinutes = 1560)
   @Scheduled(cron = DAILY_AT_0330)
   void purgeExpired() {
     repository.deleteExpired();

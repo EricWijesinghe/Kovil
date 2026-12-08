@@ -2070,6 +2070,7 @@
     "infra": "Managed by infrastructure",
     "jobLag": "Scheduled job lag",
     "host": "Heap and disk",
-    "valkey": "Valkey cache"
+    "valkey": "Valkey cache",
+    "sqsDepth": "SQS queue depth"
   }
 }

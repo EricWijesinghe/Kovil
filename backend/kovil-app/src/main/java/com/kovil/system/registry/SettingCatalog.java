@@ -168,6 +168,15 @@ public final class SettingCatalog {
           integer("ai.per_user_daily_calls", 20, 0, 200).dir(UP),
           integer("ai.budget_warn_pct", 80, 50, 100),
           bool("ai.hard_stop_on_budget", true).crit().dir(DOWN),
+          // KRW per 1M tokens per priced model slug (see AI_MODEL_CHOICES). Placeholder defaults:
+          // DEVELOPER must confirm against the vendor price list before enabling features.
+          integer("ai.price.claude_opus.input_krw_per_mtok", 22_000, 0, 10_000_000).crit().dir(UP),
+          integer("ai.price.claude_opus.output_krw_per_mtok", 110_000, 0, 10_000_000)
+              .crit()
+              .dir(UP),
+          integer("ai.price.claude_haiku.input_krw_per_mtok", 1_100, 0, 10_000_000).crit().dir(UP),
+          integer("ai.price.claude_haiku.output_krw_per_mtok", 5_500, 0, 10_000_000).crit().dir(UP),
+          integer("ai.price.titan_embed.input_krw_per_mtok", 30, 0, 10_000_000).crit().dir(UP),
 
           // 2.12 trust and safety
           integer("trust.review_report_threshold", 3, 1, 50).dir(UP).tighten(),
@@ -179,6 +188,11 @@ public final class SettingCatalog {
           integer("fraud.velocity_orders_per_hour", 10, 1, 100).crit().dir(UP),
           integer("fraud.new_account_hold_hours", 24, 0, 168).crit().dir(DOWN),
           choice("fraud.block_mode", "review", "observe", "review", "block").crit().dir(DOWN),
+          integer("fraud.review_score", 50, 1, 100).crit().dir(UP),
+          integer("fraud.block_score", 80, 1, 100)
+              .crit()
+              .dir(UP)
+              .order("fraud.review_score", OrderRule.Relation.GT),
 
           // 2.14 seller policies and payouts
           decimal("seller.commission_pct", "10", "0", "50").crit().dir(UP).scope(Scope.SELLER),
@@ -255,6 +269,12 @@ public final class SettingCatalog {
   private static final List<String> AI_FEATURES =
       List.of("categorization", "search", "support", "seller_assist", "ops_brief");
 
+  /**
+   * Model slugs a feature may pin ("default" = configured chat model). Price keys use the same
+   * slugs.
+   */
+  private static final String[] AI_MODEL_CHOICES = {"default", "claude_opus", "claude_haiku"};
+
   /** Fraud signal codes from RiskRules. Thresholds exist only for the count-based signals. */
   private static final List<String> FRAUD_SIGNALS =
       List.of(
@@ -304,7 +324,11 @@ public final class SettingCatalog {
       out.add(bool(prefix + ".enabled", false).in("ai").dir(DOWN).requires("ai.enabled"));
       out.add(
           money(prefix + ".budget_krw", 0, 0, 2_000_000).in("ai").dir(UP).requires("ai.enabled"));
-      out.add(text(prefix + ".model", "", 64).in("ai").crit().pattern("^[a-z0-9.\\-]{0,64}$"));
+      out.add(choice(prefix + ".model", "default", AI_MODEL_CHOICES).in("ai").crit());
+    }
+    for (String signal : FRAUD_SIGNALS) {
+      out.add(
+          decimal("fraud.rule." + signal + ".weight", "1.0", "0", "10").in("fraud").crit().dir(UP));
     }
     return out;
   }
@@ -330,6 +354,7 @@ public final class SettingCatalog {
     private boolean critical;
     private boolean tighten;
     private boolean readOnly;
+    private OrderRule order;
 
     private Def(String key, Type type, JsonNode def) {
       this.key = key;
@@ -388,11 +413,16 @@ public final class SettingCatalog {
       return this;
     }
 
+    Def order(String other, OrderRule.Relation relation) {
+      order = new OrderRule(other, relation);
+      return this;
+    }
+
     SettingSpec build() {
       Set<Role> editors = critical ? Set.of(Role.DEVELOPER) : Set.of(Role.ADMIN, Role.DEVELOPER);
       return new SettingSpec(
           key, group, type, min, max, maxChars, choices, def, scope, editors, critical, dir,
-          tighten, applies, readOnly, requires, null, pattern, widget);
+          tighten, applies, readOnly, requires, order, pattern, widget);
     }
   }
 

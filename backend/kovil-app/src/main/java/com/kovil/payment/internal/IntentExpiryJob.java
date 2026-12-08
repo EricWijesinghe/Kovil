@@ -1,6 +1,7 @@
 package com.kovil.payment.internal;
 
 import com.kovil.payment.internal.PaymentRepository.Intent;
+import com.kovil.shared.scheduling.HeartbeatJob;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,6 +29,7 @@ class IntentExpiryJob {
     this.transitions = transitions;
   }
 
+  @HeartbeatJob("payment-intent-expiry")
   @Scheduled(fixedDelay = SCAN_INTERVAL_MS)
   void expireStaleIntents() {
     repository.expireStaleIntents(BATCH_SIZE);

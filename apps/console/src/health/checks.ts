@@ -10,9 +10,10 @@ export type CheckId =
   | "app.version_distribution"
   | "backup.last"
   | "integration.status"
-  | "job.lag"
   | "host.resources"
-  | "valkey";
+  | "valkey"
+  | `job.${string}`
+  | `sqs.${string}`;
 
 export interface HealthCheckSpec {
   readonly id: CheckId;
@@ -30,10 +31,19 @@ export const HEALTH_CHECKS: readonly HealthCheckSpec[] = [
   { id: "app.version_distribution", labelKey: "health.appVersions", controlKey: "app.min_version.customer_ios" },
   { id: "backup.last", labelKey: "health.lastBackup", controlKey: null },
   { id: "integration.status", labelKey: "health.integrations", controlKey: "integrations.payments.secret_ref" },
-  { id: "job.lag", labelKey: "health.jobLag", controlKey: null },
   { id: "host.resources", labelKey: "health.host", controlKey: null },
   { id: "valkey", labelKey: "health.valkey", controlKey: null },
 ];
+
+/**
+ * Rows the server emits per job and per SQS queue (`job.<name>`, `sqs.<consumer>`, `sqs.<consumer>.dlq`).
+ * They are not in HEALTH_CHECKS because their set depends on what the worker registered.
+ */
+export const dynamicCheckGroup = (id: string): { labelKey: string; name: string } | null => {
+  if (id.startsWith("job.")) return { labelKey: "health.jobLag", name: id.slice("job.".length) };
+  if (id.startsWith("sqs.")) return { labelKey: "health.sqsDepth", name: id.slice("sqs.".length) };
+  return null;
+};
 
 /** Settings route target for a check, or null when infra-managed. */
 export const controlLink = (check: HealthCheckSpec): string | null =>

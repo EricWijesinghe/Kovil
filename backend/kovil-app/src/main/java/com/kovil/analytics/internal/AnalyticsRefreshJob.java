@@ -1,5 +1,6 @@
 package com.kovil.analytics.internal;
 
+import com.kovil.shared.scheduling.HeartbeatJob;
 import java.util.List;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -23,6 +24,7 @@ class AnalyticsRefreshJob {
     this.jdbc = jdbc;
   }
 
+  @HeartbeatJob("analytics-refresh")
   @Scheduled(fixedDelayString = "${kovil.analytics.refresh-interval:PT15M}")
   void refreshViews() {
     for (String view : VIEWS) {
@@ -30,6 +32,7 @@ class AnalyticsRefreshJob {
     }
   }
 
+  @HeartbeatJob(value = "analytics-partition", maxLagMinutes = 1560)
   @Scheduled(cron = "${kovil.analytics.partition-cron:0 30 3 * * *}")
   void ensurePartitions() {
     jdbc.sql("SELECT analytics_ensure_partitions(:ahead)")

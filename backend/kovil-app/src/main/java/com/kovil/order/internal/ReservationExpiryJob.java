@@ -1,5 +1,6 @@
 package com.kovil.order.internal;
 
+import com.kovil.shared.scheduling.HeartbeatJob;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,6 +27,7 @@ class ReservationExpiryJob {
     this.orders = orders;
   }
 
+  @HeartbeatJob("reservation-expiry")
   @Scheduled(fixedDelay = SCAN_INTERVAL_MS)
   void expireHolds() {
     for (UUID orderId : repo.expiredPending(BATCH_SIZE)) {

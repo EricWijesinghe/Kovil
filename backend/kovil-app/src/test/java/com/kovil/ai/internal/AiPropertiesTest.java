@@ -9,7 +9,7 @@ class AiPropertiesTest {
 
   @Test
   void defaultsAreInRegionAndCrossRegionOff() {
-    AiProperties p = new AiProperties(false, null, null, null, false, null, 0);
+    AiProperties p = new AiProperties(false, null, null, null, false, null);
 
     assertThat(p.region()).isEqualTo("ap-northeast-2");
     assertThat(p.embeddingModel()).isEqualTo("amazon.titan-embed-text-v2:0");
@@ -18,8 +18,8 @@ class AiPropertiesTest {
 
   @Test
   void crossRegionPrefixAppliesOnlyWhenAllowed() {
-    AiProperties allowed = new AiProperties(true, null, null, null, true, "global", 1);
-    AiProperties denied = new AiProperties(true, null, null, null, false, "global", 1);
+    AiProperties allowed = new AiProperties(true, null, null, null, true, "global");
+    AiProperties denied = new AiProperties(true, null, null, null, false, "global");
 
     assertThat(allowed.effectiveChatModel()).isEqualTo("global.anthropic.claude-opus-5-5");
     assertThat(denied.effectiveChatModel()).isEqualTo("anthropic.claude-opus-5-5");
@@ -28,21 +28,14 @@ class AiPropertiesTest {
   @Test
   void prefixedModelWithoutConsentFailsAtStartup() {
     assertThatThrownBy(
-            () ->
-                new AiProperties(true, null, null, "us.anthropic.claude-opus-5-5", false, null, 1))
+            () -> new AiProperties(true, null, null, "us.anthropic.claude-opus-5-5", false, null))
         .isInstanceOf(IllegalStateException.class)
         .hasMessageContaining("allow-cross-region");
   }
 
   @Test
   void unknownPrefixFailsAtStartup() {
-    assertThatThrownBy(() -> new AiProperties(true, null, null, null, true, "eu", 1))
-        .isInstanceOf(IllegalStateException.class);
-  }
-
-  @Test
-  void negativeBudgetRejected() {
-    assertThatThrownBy(() -> new AiProperties(false, null, null, null, false, null, -1))
+    assertThatThrownBy(() -> new AiProperties(true, null, null, null, true, "eu"))
         .isInstanceOf(IllegalStateException.class);
   }
 }

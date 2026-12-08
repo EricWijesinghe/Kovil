@@ -1984,7 +1984,8 @@
     "aiBudgetBurn": "AI අයවැය භාවිත අනුපාතය",
     "appVersions": "යෙදුම් අනුවාද බෙදාහැරීම",
     "lastBackup": "අවසන් උපස්ථය",
-    "integrations": "ඒකාබද්ධ කිරීම්"
+    "integrations": "ඒකාබද්ධ කිරීම්",
+    "sqsDepth": "SQS පෝලිමේ ගැඹුර"
   },
   "console": {
     "security": {

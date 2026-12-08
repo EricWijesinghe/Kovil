@@ -24,12 +24,10 @@ final class BedrockAiProvider implements AiProvider {
   static final int MAX_OUTPUT_TOKENS = 512;
 
   private final BedrockRuntimeClient client;
-  private final AiProperties props;
   private final JsonMapper json;
 
-  BedrockAiProvider(BedrockRuntimeClient client, AiProperties props, JsonMapper json) {
+  BedrockAiProvider(BedrockRuntimeClient client, JsonMapper json) {
     this.client = client;
-    this.props = props;
     this.json = json;
   }
 
@@ -39,14 +37,14 @@ final class BedrockAiProvider implements AiProvider {
   }
 
   @Override
-  public Embedding embed(String text) {
+  public Embedding embed(String modelId, String text) {
     String body =
         json.writeValueAsString(
             Map.of("inputText", text, "dimensions", EMBEDDING_DIM, "normalize", true));
     InvokeModelResponse response =
         client.invokeModel(
             InvokeModelRequest.builder()
-                .modelId(props.embeddingModel())
+                .modelId(modelId)
                 .contentType("application/json")
                 .accept("application/json")
                 .body(SdkBytes.fromUtf8String(body))
@@ -58,10 +56,10 @@ final class BedrockAiProvider implements AiProvider {
   }
 
   @Override
-  public Completion converse(String system, List<ChatMessage> messages) {
+  public Completion converse(String modelId, String system, List<ChatMessage> messages) {
     ConverseRequest request =
         ConverseRequest.builder()
-            .modelId(props.effectiveChatModel())
+            .modelId(modelId)
             .system(SystemContentBlock.builder().text(system).build())
             .messages(messages.stream().map(BedrockAiProvider::toMessage).toList())
             .inferenceConfig(

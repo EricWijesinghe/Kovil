@@ -1,5 +1,6 @@
 package com.kovil.settlement.internal;
 
+import com.kovil.shared.scheduling.HeartbeatJob;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -31,6 +32,7 @@ class PayoutRedispatchJob {
     this.clock = clock;
   }
 
+  @HeartbeatJob("settlement-payout-redispatch")
   @Scheduled(fixedDelayString = "${kovil.settlement.payout-redispatch-ms:300000}")
   void redispatchStale() {
     Instant now = clock.instant();

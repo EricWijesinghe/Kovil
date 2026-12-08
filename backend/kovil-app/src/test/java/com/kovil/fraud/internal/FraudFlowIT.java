@@ -48,8 +48,12 @@ class FraudFlowIT extends PostgresIntegrationTest {
                         "fraud.rule.velocity_elevated.threshold", 3L,
                         "fraud.rule.device_reuse_high.threshold", 3L,
                         "fraud.rule.device_reuse_elevated.threshold", 2L,
-                        "fraud.rule.ip_reuse_high.threshold", 5L)
+                        "fraud.rule.ip_reuse_high.threshold", 5L,
+                        "fraud.review_score", 50L,
+                        "fraud.block_score", 80L)
                     .get(inv.<String>getArgument(0)));
+    org.mockito.Mockito.when(settings.resolveDecimal(org.mockito.ArgumentMatchers.anyString()))
+        .thenReturn(1.0);
     fraud = new FraudService(repo, settings);
     reviews = new ReviewService(repo);
   }

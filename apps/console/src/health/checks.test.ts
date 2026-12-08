@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HEALTH_CHECKS, controlLink } from "./checks";
+import { HEALTH_CHECKS, controlLink, dynamicCheckGroup } from "./checks";
 
 describe("health checks", () => {
   it("covers every check the spec requires once", () => {
@@ -21,7 +21,13 @@ describe("health checks", () => {
 
   it("lists the probes the server now measures", () => {
     const ids = HEALTH_CHECKS.map((c) => c.id);
-    expect(ids).toEqual(expect.arrayContaining(["job.lag", "host.resources", "valkey"]));
+    expect(ids).toEqual(expect.arrayContaining(["host.resources", "valkey"]));
+  });
+
+  it("labels server-emitted job and SQS rows by group, keeping the name", () => {
+    expect(dynamicCheckGroup("job.setting-schedule")).toEqual({ labelKey: "health.jobLag", name: "setting-schedule" });
+    expect(dynamicCheckGroup("sqs.events-sqs-consume.dlq")).toEqual({ labelKey: "health.sqsDepth", name: "events-sqs-consume.dlq" });
+    expect(dynamicCheckGroup("db")).toBeNull();
   });
 
   it("encodes the controlling key in the link", () => {

@@ -1984,7 +1984,8 @@
     "aiBudgetBurn": "AI төсвийн зарцуулалт",
     "appVersions": "Аппын хувилбарын тархалт",
     "lastBackup": "Сүүлийн нөөц хуулбар",
-    "integrations": "Интеграци"
+    "integrations": "Интеграци",
+    "sqsDepth": "SQS дарааллын гүн"
   },
   "console": {
     "security": {
