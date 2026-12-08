@@ -7625,9 +7625,10 @@ components:
             description: Present only when facets=true on the first page
             $ref: '#/components/schemas/SearchFacets'
           didYouMean:
-            nullable: true
-            type: string
-            description: Set when a typo fix produced these results on the first page
+            type:
+            - string
+            - 'null'
+            description: Set when a typo fix produced these results on the first page; null otherwise
           similar:
             type: array
             description: Popular items in the same category, filled only when a first-page text search finds nothing
