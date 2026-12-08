@@ -65,6 +65,10 @@ final class TemplateCatalog {
     map.put(
         TemplateKey.REFUND_CERTIFICATE,
         new Template("취소 확인서가 재발송되었습니다", "주문 {orderNo} 취소 승인번호 {approvalNo}, 환불 금액 {amount}원"));
+    map.put(
+        TemplateKey.PRODUCT_TAKEN_DOWN,
+        new Template(
+            "[코빌] 상품 삭제 안내", "「{productTitle}」 상품이 삭제되었습니다. 사유는 판매자 센터에서 확인하고 다시 등록할 수 있어요"));
     return Map.copyOf(map);
   }
 
@@ -102,6 +106,12 @@ final class TemplateCatalog {
         new Template(
             "Your cancellation certificate was resent",
             "Order {orderNo}: cancel approval no. {approvalNo}, refunded {amount} KRW"));
+    map.put(
+        TemplateKey.PRODUCT_TAKEN_DOWN,
+        new Template(
+            "[Kovil] Product removed",
+            "\"{productTitle}\" was removed. See the reason in the seller center; you can fix it"
+                + " and register again"));
     return Map.copyOf(map);
   }
 }

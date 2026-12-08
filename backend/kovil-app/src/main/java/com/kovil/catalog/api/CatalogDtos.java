@@ -115,7 +115,8 @@ public final class CatalogDtos {
       String status,
       String reviewNote,
       String version,
-      Instant updatedAt) {}
+      Instant updatedAt,
+      String takedownReason) {}
 
   public record VariantDraft(String size, String color, int stock) {}
 
@@ -176,6 +177,8 @@ public final class CatalogDtos {
   public record CategoryOverrideRequest(UUID categoryId) {}
 
   public record ApproveRequest(String version) {}
+
+  public record TakedownRequest(TakedownReason reason, String memo) {}
 
   public record RejectRequest(String reason) {}
 }

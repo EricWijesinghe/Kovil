@@ -48,7 +48,7 @@ function RejectedProduct({ id }: { id: string }) {
 
 function ProductState({ product, busy, failed, onResubmit }: { product: SellerProductRef; busy: boolean; failed: boolean; onResubmit: () => void }) {
   const { t } = useT();
-  if (product.status !== "REJECTED") return <Txt dim>{t("seller.product.notRejected")}</Txt>;
+  if (product.status !== "REJECTED" && product.status !== "TAKEN_DOWN") return <Txt dim>{t("seller.product.notRejected")}</Txt>;
   return (
     <>
       <RejectionNotice product={product} busy={busy} onResubmit={onResubmit} />

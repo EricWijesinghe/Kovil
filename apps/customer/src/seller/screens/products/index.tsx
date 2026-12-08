@@ -36,6 +36,7 @@ export default function SellerProductList() {
               kind="glass"
               onPress={() => router.push({ pathname: "/(seller)/products/discount", params: { id: p.id, price: String(p.priceKrw) } })}
             />
+            {p.status === "TAKEN_DOWN" ? <Button label={t("sellerDeleted.viewReason")} kind="glass" onPress={() => router.push(`/(seller)/products/deleted/${encodeURIComponent(p.id)}`)} /> : null}
           </GlassCard>
         );
       })}
