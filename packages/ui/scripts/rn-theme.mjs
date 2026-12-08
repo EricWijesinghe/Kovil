@@ -38,7 +38,8 @@ function tree(dictionary) {
 /** Pure: nested theme object keyed by export name. */
 export function themeFrom(dictionary) {
   const t = tree(dictionary);
-  const { blob: _blob, aurora: _aurora, ...color } = t.color; // web-only aurora/blob tokens: RN draws a plain white page (rev.6)
+  // web-only aurora/blob tokens are dropped: RN draws a plain white page (rev.6)
+  const color = Object.fromEntries(Object.entries(t.color).filter(([k]) => k !== "aurora" && k !== "blob"));
   const { sheen, tile1, tile2, tile3, tile4, tile5 } = t.gradient;
   return {
     color,
