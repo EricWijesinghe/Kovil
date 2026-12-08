@@ -1,0 +1,101 @@
+name: dependabot-auto-merge
+
+# Security fixes and patch/minor bumps merge on their own once required checks pass (no human approval).
+# Non-security majors are left open for the owner. pull_request_target is needed for write access on
+# Dependabot PRs; the PR head is checked out only to regenerate the lockfile, with pnpmfile and lifecycle
+# scripts disabled so no PR-supplied code runs with the write token.
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, labeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write # dispatch ci.yml after a bot lockfile push (GITHUB_TOKEN pushes do not trigger workflows)
+
+concurrency:
+  group: dependabot-auto-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  merge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR_URL: ${{ github.event.pull_request.html_url }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      HEAD_REF: ${{ github.event.pull_request.head.ref }}
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+        with:
+          alert-lookup: true
+
+      - name: Decide merge eligibility
+        id: policy
+        env:
+          UPDATE_TYPE: ${{ steps.meta.outputs.update-type }}
+          GHSA_ID: ${{ steps.meta.outputs.ghsa-id }}
+        run: |
+          set -euo pipefail
+          if [ -n "$GHSA_ID" ] || [ "$UPDATE_TYPE" != "version-update:semver-major" ]; then
+            echo "auto=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "auto=false" >> "$GITHUB_OUTPUT"
+            gh pr comment "$PR_NUMBER" --body "Major version bump, not a security fix: left open for manual review (owner policy)."
+          fi
+
+      - name: Check whether package.json changed
+        id: files
+        if: steps.policy.outputs.auto == 'true'
+        run: |
+          set -euo pipefail
+          if gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" --paginate --jq '.[].filename' | grep -qE '(^|/)package\.json$|^pnpm-workspace\.yaml$'; then
+            echo "manifest=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "manifest=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout PR head (lockfile regen only)
+        if: steps.policy.outputs.auto == 'true' && steps.files.outputs.manifest == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: true
+          fetch-depth: 1
+
+      - name: Install pnpm
+        if: steps.policy.outputs.auto == 'true' && steps.files.outputs.manifest == 'true'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node
+        if: steps.policy.outputs.auto == 'true' && steps.files.outputs.manifest == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version-file: .node-version }
+
+      - name: Regenerate pnpm-lock.yaml when stale
+        id: lock
+        if: steps.policy.outputs.auto == 'true' && steps.files.outputs.manifest == 'true'
+        run: |
+          set -euo pipefail
+          pnpm install --lockfile-only --ignore-scripts --ignore-pnpmfile
+          if git diff --quiet -- pnpm-lock.yaml; then
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "kovil-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "chore(deps): regenerate pnpm-lock.yaml"
+          git push origin "HEAD:refs/heads/$HEAD_REF"
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Re-run CI on the regenerated lockfile
+        if: steps.lock.outputs.pushed == 'true'
+        run: gh workflow run ci.yml --ref "$HEAD_REF" || echo "::warning::ci dispatch failed; push a commit or close/reopen the PR to trigger CI"
+
+      - name: Enable auto-merge (squash)
+        if: steps.policy.outputs.auto == 'true'
+        run: gh pr merge "$PR_URL" --auto --squash
