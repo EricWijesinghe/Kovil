@@ -4,7 +4,15 @@ import { stepUpHeaders, type StepUpIssued } from "../auth/stepUp";
 import type {
   AdminMeDto, AdminUser, AdminUserDto, AuditEntry, ChangeRequest, KpiSummary, LoginChallenge,
   AdminOrderItem, Me, Page, PaymentRefunds, Payout, PayoutStatus, ReconciliationReport, WeeklyStatement, ReviewDetail, ReviewItem, SellerItem, SettingItem,
+  TrackingAnomalyItem, TrackingAnomalyType,
 } from "./types";
+
+/** Order search filters; empty values are dropped from the query string. */
+export type OrderSearch = {
+  orderNo?: string;
+  trackingNo?: string;
+  sellerId?: string;
+};
 
 // shortcut: kpis are not in the P1 contract (openapi.yaml v0.2.0); they stay on mock paths until P2+. Orders follow v0.3.0.
 const toMe = (m: AdminMeDto): Me => ({ id: m.id, displayName: m.displayName, role: primaryRole(m.roles ?? []), mfaEnrolled: m.mfaEnrolled });
@@ -33,7 +41,9 @@ export const createAdminApi = (api: ApiClient) => ({
     api.send<ReviewDetail>("PUT", `/v1/admin/products/${id}/category`, { categoryId }),
 
   sellers: (cursor?: string) => api.get<Page<SellerItem>>("/v1/admin/sellers", { cursor }),
-  orders: (cursor?: string) => api.get<Page<AdminOrderItem>>("/v1/admin/orders", { cursor }),
+  orders: (cursor?: string, search: OrderSearch = {}) =>
+    api.get<Page<AdminOrderItem>>("/v1/admin/orders", { cursor, ...search }),
+  anomalies: (type?: TrackingAnomalyType) => api.get<TrackingAnomalyItem[]>("/v1/admin/orders/anomalies", { type }),
 
   users: (q: string, cursor?: string) =>
     api.get<Page<AdminUserDto>>("/v1/admin/users", { q, cursor }).then((p) => ({ ...p, items: p.items.map(toUser) })),

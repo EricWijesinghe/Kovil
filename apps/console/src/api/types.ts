@@ -54,6 +54,20 @@ export interface AdminOrderItem {
   createdAt: string;
 }
 
+/** Invoice monitor categories (spec 2.13, A-14). */
+export type TrackingAnomalyType = "MISSING_ENTRY" | "NOT_COLLECTED_48H" | "DELIVERED_NO_COLLECTION" | "DUPLICATE_TRACKING";
+
+/** One monitor row: a seller order matching one category. `since` is the instant the rule measured from. */
+export interface TrackingAnomalyItem {
+  sellerOrderId: string;
+  orderNo: string;
+  sellerId: number;
+  status: string;
+  trackingNo: string | null;
+  type: TrackingAnomalyType;
+  since: string | null;
+}
+
 
 
 /** Contract AdminMe (openapi components.schemas.AdminMe). */
