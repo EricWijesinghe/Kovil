@@ -32,8 +32,14 @@ class StatementCsvTest {
             150);
     SettlementStatementView view =
         new SettlementStatementView(
-            LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 8), 8_450L, 8_450L, 10_000L, 400L,
-            150L, List.of(line));
+            LocalDate.of(2026, 12, 1),
+            LocalDate.of(2026, 12, 8),
+            8_450L,
+            8_450L,
+            10_000L,
+            400L,
+            150L,
+            List.of(line));
 
     String csv = StatementCsv.render(view);
 

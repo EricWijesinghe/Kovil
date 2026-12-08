@@ -19,7 +19,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Seller's settlement statement. Period defaults to the last 30 Seoul days, both ends inclusive. */
+/**
+ * Seller's settlement statement. Period defaults to the last 30 Seoul days, both ends inclusive.
+ */
 @RestController
 @RequestMapping("/v1/seller/settlements")
 public class SellerSettlementController {
