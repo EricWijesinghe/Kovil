@@ -20,6 +20,7 @@ import { HeartButton } from "../../../src/likes/HeartButton";
 import { ProductGallery } from "../../../src/product/ProductGallery";
 import { SellerBlock } from "../../../src/product/SellerBlock";
 import { StickyBuyBar } from "../../../src/product/StickyBuyBar";
+import { ProductBadges } from "../../../src/product/ProductBadges";
 
 // Buy bar: 8pt rhythm, one-line shipping copy, ~72px pill plus 16px dock inset and 40px breathing room.
 const BUY_BAR_CLEARANCE = 128;
@@ -86,6 +87,7 @@ export default function ProductScreen() {
         </View>
         <ProductGallery images={p.images} width={imgW} title={p.title} heroId={p.id} />
         <GlassCard strong style={{ padding: space.xl, gap: space.md }}>
+          <ProductBadges isNew={!!p.isNew} isBest={!!p.isBest} />
           <Txt variant="caption" faint>{p.brand}</Txt>
           <Txt variant="title">{p.title}</Txt>
           <Price krw={p.priceKrw} compareAtKrw={p.compareAtKrw} size="display" />

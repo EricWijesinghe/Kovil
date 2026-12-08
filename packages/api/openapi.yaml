@@ -7272,6 +7272,12 @@ components:
         thumbnailUrl:
           type: string
           format: uri
+        isNew:
+          type: boolean
+          description: Listed within the last 30 days
+        isBest:
+          type: boolean
+          description: Best-seller badge (false until a sales ranking exists)
     ProductSummaryPage:
       allOf:
       - $ref: '#/components/schemas/CursorPageInfo'
@@ -7412,6 +7418,12 @@ components:
         originCountry:
           type: string
           maxLength: 2
+        isNew:
+          type: boolean
+          description: Listed within the last 30 days
+        isBest:
+          type: boolean
+          description: Best-seller badge (false until a sales ranking exists)
         images:
           type: array
           items:

@@ -16,7 +16,9 @@ export const resolveLocale = (requested: string | undefined): string => {
 
 export const directionFor = (locale: string): "ltr" | "rtl" => (RTL.has(locale.split("-")[0] ?? "") ? "rtl" : "ltr");
 
+// en/ko store some keys flat ("dash.ordersToday"), other locales nest them ("dash": {...}); try both.
 const lookup = (dict: Dict, key: string): string | undefined => {
+  if (typeof dict[key] === "string") return dict[key] as string;
   const value = key.split(".").reduce<unknown>((node, part) => (node && typeof node === "object" ? (node as Dict)[part] : undefined), dict);
   return typeof value === "string" ? value : undefined;
 };

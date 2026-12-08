@@ -39,6 +39,8 @@ export interface Product {
   variants: Variant[];
   sizeChart: SizeRow[];
   seller: SellerIdentity;
+  isNew?: boolean | undefined;
+  isBest?: boolean | undefined;
 }
 
 export interface Me {
@@ -68,6 +70,8 @@ export interface ProductSummary {
   priceKrw: number;
   compareAtKrw?: number | undefined;
   thumbnailUrl: string;
+  isNew?: boolean | undefined;
+  isBest?: boolean | undefined;
 }
 
 /** Category tree node; `name` is resolved for the request locale. */

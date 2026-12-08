@@ -358,6 +358,8 @@
       "knit": "Knitwear"
     },
     "addToCart": "Add to cart",
+    "badgeNew": "NEW",
+    "badgeBest": "BEST",
     "added": "Added",
     "emptyCart": "Your cart is empty",
     "subtotal": "Subtotal",

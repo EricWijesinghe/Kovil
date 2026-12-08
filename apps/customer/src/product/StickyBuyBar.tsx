@@ -14,7 +14,7 @@ export function StickyBuyBar({ priceKrw, compareAtKrw, state, onAdd }: { priceKr
   const label = state.added ? t("shop.added") : state.soldOut ? t("shop.soldOut") : t("shop.addToCart");
   return (
     <View style={[styles.dock, { paddingBottom: Math.max(insets.bottom, space.md) }]} pointerEvents="box-none">
-      <Glass radius={radius.pill} strong style={styles.bar}>
+      <Glass radius={radius.pill} style={styles.bar}>
         <View style={{ flex: 1 }}>
           <Price krw={priceKrw} compareAtKrw={compareAtKrw} />
           <Txt variant="caption" dim tone={ship.free ? color.savings.text : undefined} style={styles.ship} numberOfLines={1} accessibilityLabel={t("shop.shipEstimateA11y", { min: ship.days.min, max: ship.days.max })}>

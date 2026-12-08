@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Animated, Image, Linking, Modal, Pressable, StyleSheet, Text } from "react-native";
+import { Animated, Image, Linking, Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import Svg, { Circle } from "react-native-svg";
 import { Glass, color, radius, space } from "@kovil/ui";
 import { useT } from "../i18n";
 import { recordLaunchEvent } from "./launchAdApi";
@@ -8,6 +9,10 @@ import { launchIdentity, writeHiddenKey } from "./launchAdStore";
 
 const ENTER_MS = 320;
 const TICK_MS = 250;
+const RING_SIZE = 52;
+const RING_STROKE = 4;
+const RING_RADIUS = (RING_SIZE - RING_STROKE) / 2;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
 /** Full-screen creative. Skip enables after the countdown; close and skip both record an event. */
 export function LaunchAdModal({ ad, onDone }: { ad: LaunchResponse; onDone: () => void }) {
@@ -47,18 +52,21 @@ export function LaunchAdModal({ ad, onDone }: { ad: LaunchResponse; onDone: () =
   return (
     <Modal transparent animationType="none" statusBarTranslucent onRequestClose={() => finish("CLOSE")}>
       <Animated.View style={[styles.scrim, style]}>
-        <Glass radius={radius.lg} strong style={styles.card}>
+        <Glass radius={radius.lg} style={styles.card}>
           <Pressable accessibilityRole="button" onPress={tapCta} style={styles.media}>
             <Image source={{ uri: ad.mediaUrl }} style={styles.image} resizeMode="cover" accessibilityLabel={t("launchAd.label")} />
           </Pressable>
           <Text style={styles.badge}>{t("launchAd.label")}</Text>
           <Pressable
-            accessibilityRole="button"
+            accessibilityRole="checkbox"
             accessibilityState={{ checked: hideToday }}
             onPress={() => setHideToday((v) => !v)}
             style={styles.toggle}
           >
-            <Text style={styles.toggleText}>{hideToday ? "☑" : "☐"} {t("launchAd.hideToday")}</Text>
+            <View style={[styles.box, hideToday && styles.boxOn]}>
+              {hideToday ? <Text style={styles.tick}>✓</Text> : null}
+            </View>
+            <Text style={styles.toggleText}>{t("launchAd.hideToday")}</Text>
           </Pressable>
         </Glass>
         <Pressable
@@ -68,6 +76,21 @@ export function LaunchAdModal({ ad, onDone }: { ad: LaunchResponse; onDone: () =
           onPress={() => finish("SKIP")}
           style={styles.skip}
         >
+          <Svg width={RING_SIZE} height={RING_SIZE} style={StyleSheet.absoluteFill}>
+            <Circle cx={RING_SIZE / 2} cy={RING_SIZE / 2} r={RING_RADIUS} stroke="rgba(37,99,235,0.18)" strokeWidth={RING_STROKE} fill="rgba(255,255,255,0.85)" />
+            <Circle
+              cx={RING_SIZE / 2}
+              cy={RING_SIZE / 2}
+              r={RING_RADIUS}
+              stroke="#2563EB"
+              strokeWidth={RING_STROKE}
+              fill="none"
+              strokeLinecap="round"
+              strokeDasharray={`${RING_CIRCUMFERENCE} ${RING_CIRCUMFERENCE}`}
+              strokeDashoffset={RING_CIRCUMFERENCE * (1 - left / Math.max(1, ad.countdownSeconds))}
+              transform={`rotate(-90 ${RING_SIZE / 2} ${RING_SIZE / 2})`}
+            />
+          </Svg>
           <Text style={styles.skipText}>{left > 0 ? left : t("launchAd.skip")}</Text>
         </Pressable>
       </Animated.View>
@@ -81,18 +104,20 @@ const styles = StyleSheet.create({
   media: { borderRadius: radius.md, overflow: "hidden" },
   image: { width: "100%", aspectRatio: 3 / 4 },
   badge: { color: color.textDim, fontSize: 12, alignSelf: "flex-end" },
-  toggle: { paddingVertical: space.sm },
+  toggle: { flexDirection: "row", alignItems: "center", gap: space.sm, paddingVertical: space.sm },
   toggleText: { color: color.text, fontSize: 15 },
   skip: {
     position: "absolute",
     top: space.xl,
     end: space.lg,
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: RING_SIZE,
+    height: RING_SIZE,
+    borderRadius: RING_SIZE / 2,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.85)",
   },
-  skipText: { color: color.text, fontWeight: "700" },
+  skipText: { color: color.action.text, fontWeight: "700", fontSize: 13 },
+  box: { width: 20, height: 20, borderRadius: 6, borderWidth: 1.5, borderColor: color.action.text, alignItems: "center", justifyContent: "center" },
+  boxOn: { backgroundColor: color.action.text },
+  tick: { color: "#FFFFFF", fontSize: 13, fontWeight: "800" },
 });

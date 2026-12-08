@@ -70,7 +70,14 @@ public final class CatalogDtos {
   public record FacetCount(String value, long count) {}
 
   public record ProductSummary(
-      UUID id, String title, String brand, long priceKrw, Long compareAtKrw, String thumbnailUrl) {}
+      UUID id,
+      String title,
+      String brand,
+      long priceKrw,
+      Long compareAtKrw,
+      String thumbnailUrl,
+      boolean isNew,
+      boolean isBest) {}
 
   public record Variant(UUID id, String size, String color, int stock) {}
 
@@ -88,7 +95,9 @@ public final class CatalogDtos {
       List<String> images,
       List<Variant> variants,
       List<SizeRow> sizeChart,
-      SellerIdentityView seller) {}
+      SellerIdentityView seller,
+      boolean isNew,
+      boolean isBest) {}
 
   public record SellerProduct(
       UUID id,
