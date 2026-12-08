@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  AQUA_PERIOD_S, aquaDrift, aquaPeriodS, jellyScale, liquidLevel, rippleMaxRadius, rippleRadius, shimmerOffset,
+  ADD_BUMP_SCALE, addBumpScale, AQUA_PERIOD_S, aquaDrift, aquaPeriodS, jellyScale, liquidLevel, rippleMaxRadius, rippleRadius, shimmerOffset,
   DISMISS_FRACTION, DURATION, HIGHLIGHT_OPACITY, LARGE_TITLE_DISTANCE, PRESS_SCALE, SPRING, SPRING_PRESETS,
   highlightOpacity, largeTitleProgress, largeTitleSize, shouldDismissSheet, sheetDragOffset, staggerDelay, transitionFor,
 } from "./motion";
@@ -94,6 +94,17 @@ describe("sheet drag-to-dismiss", () => {
   });
 });
 
+
+describe("add-to-cart bump", () => {
+  it("swells the add button while bumping and rests it at 1", () => {
+    expect(addBumpScale(true, false)).toBe(ADD_BUMP_SCALE);
+    expect(addBumpScale(false, false)).toBe(1);
+  });
+
+  it("holds still under reduced motion", () => {
+    expect(addBumpScale(true, true)).toBe(1);
+  });
+});
 
 describe("watery motion presets", () => {
   it("squashes on press and rests still under reduced motion", () => {

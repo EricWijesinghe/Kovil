@@ -57,6 +57,11 @@ export function blurIntensity(base: number, material: GlassMaterial): number {
   return Math.round(base * BLUR_SCALE[material]);
 }
 
+/** Reduce Transparency removes the blur entirely: the solid tier paints opaque, so no backdrop is sampled. */
+export function effectiveBlur(base: number, material: GlassMaterial, reduceTransparency: boolean): number {
+  return reduceTransparency ? 0 : blurIntensity(base, material);
+}
+
 /**
  * Background for the translucent path. A tint is a #RRGGBB hue laid under the material at a
  * material-dependent alpha. Throws on malformed tints: they are developer input, fail loudly.

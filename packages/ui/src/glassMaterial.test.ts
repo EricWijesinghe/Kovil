@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { GLASS_LAYER, splitGlassStyle, SOLID_GLASS, blurIntensity, glassFill, glassTier, liquidStyleFor, materialFor, solidFill } from "./glassMaterial";
+import { GLASS_LAYER, splitGlassStyle, SOLID_GLASS, blurIntensity, effectiveBlur, glassFill, glassTier, liquidStyleFor, materialFor, solidFill } from "./glassMaterial";
+
+describe("effectiveBlur", () => {
+  it("keeps the per-material blur when transparency is allowed", () => {
+    expect(effectiveBlur(40, "thick", false)).toBe(blurIntensity(40, "thick"));
+  });
+
+  it("removes blur entirely under Reduce Transparency", () => {
+    expect(effectiveBlur(40, "thick", true)).toBe(0);
+    expect(effectiveBlur(40, "thin", true)).toBe(0);
+  });
+});
 
 describe("materialFor", () => {
   it("maps legacy strong flag to thick and default to regular", () => {

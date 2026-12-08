@@ -116,6 +116,14 @@ export function rippleRadius(progress: number, maxRadius: number): number {
   return maxRadius * (1 - (1 - p) ** 3);
 }
 
+/** Add-to-cart bump: the button swells this much, then a bouncy spring settles it back to 1 (celebratory, once). */
+export const ADD_BUMP_SCALE = 1.06;
+
+/** Scale for the add button while the bump plays. Reduced motion stays still; the filled state carries the feedback. */
+export function addBumpScale(bumping: boolean, reduced: boolean): number {
+  return bumping && !reduced ? ADD_BUMP_SCALE : 1;
+}
+
 /** Distance from a touch point (x, y) to the farthest corner of a w x h box: the ripple must cover it. */
 export function rippleMaxRadius(x: number, y: number, w: number, h: number): number {
   return Math.hypot(Math.max(x, w - x), Math.max(y, h - y));
