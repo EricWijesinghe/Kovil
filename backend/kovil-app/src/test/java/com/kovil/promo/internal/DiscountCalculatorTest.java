@@ -39,13 +39,24 @@ class DiscountCalculatorTest {
   }
 
   @Test
-  void percentCouponRoundsDownWithoutCap() {
-    CouponRow coupon = platform("PERCENT", null, 15, null, 0L);
+  void percentCouponRoundsDownBelowCap() {
+    CouponRow coupon = platform("PERCENT", null, 15, 5_000L, 0L);
     List<Line> lines = List.of(new Line(SELLER_A, 1_001L));
 
     Map<UUID, Long> out = DiscountCalculator.discounts(List.of(coupon), lines);
 
     assertThat(out.get(coupon.id())).isEqualTo(150L);
+  }
+
+  @Test
+  void sellerPercentCouponCapsOnlySellerLines() {
+    CouponRow coupon = seller(SELLER_A, "PERCENT", null, 50);
+    List<Line> lines = List.of(new Line(SELLER_A, 40_000L), new Line(SELLER_B, 90_000L));
+
+    Map<UUID, Long> out = DiscountCalculator.discounts(List.of(coupon), lines);
+
+    assertThat(out.get(coupon.id())).isEqualTo(10_000L);
+    assertThat(DiscountCalculator.eligibleSubtotal(coupon, lines)).isEqualTo(40_000L);
   }
 
   @Test
@@ -88,7 +99,7 @@ class DiscountCalculatorTest {
   }
 
   private static CouponRow seller(long sellerId, String kind, Long value, Integer percent) {
-    return row("SELLER", sellerId, kind, value, percent, null, 0L);
+    return row("SELLER", sellerId, kind, value, percent, percent == null ? null : 10_000L, 0L);
   }
 
   private static CouponRow row(
@@ -108,6 +119,7 @@ class DiscountCalculatorTest {
         1,
         null,
         0,
-        "ACTIVE");
+        "ACTIVE",
+        "CODE");
   }
 }

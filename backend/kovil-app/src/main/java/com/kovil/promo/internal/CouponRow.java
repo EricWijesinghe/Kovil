@@ -21,12 +21,13 @@ record CouponRow(
     int perUserLimit,
     Integer totalQuota,
     int redeemedCount,
-    String status) {
+    String status,
+    String issuance) {
 
   static final String COLUMNS =
       "c.id, c.name, c.funding, c.seller_user_id, c.kind, c.value_krw, c.percent, c.cap_krw,"
           + " c.min_spend_krw, c.starts_at, c.ends_at, c.per_user_limit, c.total_quota,"
-          + " c.redeemed_count, c.status";
+          + " c.redeemed_count, c.status, c.issuance";
 
   static CouponRow from(ResultSet rs) throws SQLException {
     return new CouponRow(
@@ -44,10 +45,25 @@ record CouponRow(
         rs.getInt("per_user_limit"),
         rs.getObject("total_quota", Integer.class),
         rs.getInt("redeemed_count"),
-        rs.getString("status"));
+        rs.getString("status"),
+        rs.getString("issuance"));
   }
 
   boolean platformFunded() {
     return "PLATFORM".equals(funding);
+  }
+
+  private boolean inWindow(Instant now) {
+    return !now.isBefore(startsAt) && now.isBefore(endsAt);
+  }
+
+  /** New issuance (claim, grant) stops at stop, pause, or expiry. */
+  boolean issuable(Instant now) {
+    return "ACTIVE".equals(status) && inWindow(now);
+  }
+
+  /** Coupons already held keep working after a seller stop; only a pause or expiry blocks them. */
+  boolean redeemable(Instant now) {
+    return !"PAUSED".equals(status) && inWindow(now);
   }
 }

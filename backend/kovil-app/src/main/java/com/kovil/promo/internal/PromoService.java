@@ -55,7 +55,7 @@ public class PromoService implements PromoApi {
     }
     CouponRow coupon =
         repo.findByCodeHash(CouponCodes.hash(code)).orElseThrow(PromoService::invalid);
-    if (!isLive(coupon, clock.instant())) {
+    if (!coupon.issuable(clock.instant())) {
       throw invalid();
     }
     if (repo.insertWallet(coupon.id(), userId)) {
@@ -85,10 +85,12 @@ public class PromoService implements PromoApi {
     List<CouponRow> coupons = validated(buyerId, couponIds, true);
     Map<UUID, Long> amounts = DiscountCalculator.discounts(coupons, lines);
     long total = 0L;
-    for (Map.Entry<UUID, Long> entry : amounts.entrySet()) {
-      repo.insertRedemption(entry.getKey(), buyerId, orderId, entry.getValue());
-      repo.incrementRedeemed(entry.getKey());
-      total += entry.getValue();
+    for (CouponRow coupon : coupons) {
+      long discount = amounts.get(coupon.id());
+      repo.insertRedemption(
+          coupon.id(), buyerId, orderId, discount, DiscountCalculator.eligibleSubtotal(coupon, lines));
+      repo.incrementRedeemed(coupon.id());
+      total += discount;
     }
     return total;
   }
@@ -120,7 +122,7 @@ public class PromoService implements PromoApi {
     }
     Instant now = clock.instant();
     for (CouponRow coupon : rows) {
-      if (!isLive(coupon, now) || quotaExhausted(coupon)) {
+      if (!coupon.redeemable(now) || quotaExhausted(coupon)) {
         throw invalid();
       }
       if (repo.usageCount(coupon.id(), buyerId) >= coupon.perUserLimit()) {
@@ -139,12 +141,6 @@ public class PromoService implements PromoApi {
           ErrorCode.COUPON_NOT_APPLICABLE,
           "Only one platform coupon and one seller coupon can apply to an order");
     }
-  }
-
-  private static boolean isLive(CouponRow coupon, Instant now) {
-    return "ACTIVE".equals(coupon.status())
-        && !now.isBefore(coupon.startsAt())
-        && now.isBefore(coupon.endsAt());
   }
 
   private static boolean quotaExhausted(CouponRow coupon) {

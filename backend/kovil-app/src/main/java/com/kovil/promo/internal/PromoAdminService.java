@@ -148,6 +148,7 @@ public class PromoAdminService {
         c.perUserLimit(),
         c.totalQuota(),
         c.redeemedCount(),
-        c.status());
+        c.status(),
+        c.issuance());
   }
 }

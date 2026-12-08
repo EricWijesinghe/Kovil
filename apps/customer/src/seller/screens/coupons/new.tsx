@@ -1,123 +1,109 @@
-import { Button, Chip, color, Field, formatKrw, GlassCard, Screen, Txt, space } from "@kovil/ui";
-import { router } from "expo-router";
+import { Button, Chip, color, Field, formatKrw, GlassCard, Screen, Txt } from "@kovil/ui";
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
-import { createSellerCoupon, type SellerIssuanceMethod } from "../../../api/sellerCoupons";
+import { createSellerCoupon, type SellerCouponIssuance } from "../../../api/sellerCoupons";
 import { useT } from "../../../i18n";
 import { useSession } from "../../../session/SessionProvider";
-import {
-  discountForOrderKrw,
-  ISSUANCE_METHODS,
-  PREVIEW_ORDER_KRW,
-  type SellerCouponForm,
-  toCreateRequest,
-  validateSellerCoupon,
-} from "./couponRules";
+import { buildCreateRequest, ISSUANCE_METHODS, parseKrw, type CouponFormError, type CouponFormInput } from "../../coupons/logic";
 
-const EMPTY: SellerCouponForm = {
-  name: "", kind: "FIXED", amount: "", maxDiscount: "", minOrder: "", startsAt: "", endsAt: "",
-  quantity: "", productIds: "", issuance: null,
+const INITIAL: CouponFormInput = {
+  name: "",
+  kind: "FIXED",
+  amount: "",
+  percent: "",
+  maxDiscount: "",
+  minSpend: "",
+  startsOn: "",
+  endsOn: "",
+  quantity: "",
+  issuance: "CODE",
 };
 
-/** Create a seller coupon: section cards on the left, a fixed consumer preview on the right (S2-11 create). */
-export default function SellerCouponNewScreen() {
+/** Create a seller coupon: section cards (discount, minimum order, period, quantity, issuance). */
+export default function SellerCouponNew() {
   const { t } = useT();
   const { token } = useSession();
-  const [form, setForm] = useState<SellerCouponForm>(EMPTY);
-  const [errors, setErrors] = useState<string[]>([]);
+  const [form, setForm] = useState<CouponFormInput>(INITIAL);
+  const [formError, setFormError] = useState<CouponFormError | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [code, setCode] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
 
-  const patch = (change: Partial<SellerCouponForm>) => setForm((prev) => ({ ...prev, ...change }));
+  const set = (patch: Partial<CouponFormInput>) => setForm((f) => ({ ...f, ...patch }));
+  const errorText = (key: CouponFormError | null, field: CouponFormError) =>
+    key === field ? t(`sellerCoupons.error.${field}`) : undefined;
+  const isPercent = form.kind === "PERCENT";
+  const previewAmount = parseKrw(form.amount);
 
   const save = async () => {
-    const problems = validateSellerCoupon(form, new Date());
-    setErrors(problems);
-    if (problems.length > 0) return;
+    const built = buildCreateRequest(form);
+    if (!built.ok) {
+      setFormError(built.error);
+      return;
+    }
+    setFormError(null);
+    setSaveError(null);
     setBusy(true);
-    setFailed(false);
     try {
-      await createSellerCoupon(token, toCreateRequest(form));
-      router.back();
+      const created = await createSellerCoupon(token, built.body);
+      setCode(created.code);
     } catch {
-      setFailed(true);
+      setSaveError(t("sellerCoupons.saveFailed"));
     } finally {
       setBusy(false);
     }
   };
 
-  const err = (key: string) => (errors.includes(key) ? t("sellerCoupons.error." + key) : undefined);
-  const percent = form.kind === "PERCENT";
-  const discountKrw = discountForOrderKrw(form, PREVIEW_ORDER_KRW);
-
   return (
     <Screen>
-      <Txt variant="title">{t("sellerCoupons.createTitle")}</Txt>
-      <View style={styles.layout}>
-        <View style={styles.form}>
-          <GlassCard>
-            <Txt variant="bodyLg">{t("sellerCoupons.section.basic")}</Txt>
-            <Field label={t("sellerCoupons.name")} value={form.name} onChangeText={(v) => patch({ name: v })} error={err("name")} />
-          </GlassCard>
-          <GlassCard>
-            <Txt variant="bodyLg">{t("sellerCoupons.section.discount")}</Txt>
-            <View style={styles.chips}>
-              <Chip label={t("sellerCoupons.kind.FIXED")} selected={!percent} onPress={() => patch({ kind: "FIXED" })} />
-              <Chip label={t("sellerCoupons.kind.PERCENT")} selected={percent} onPress={() => patch({ kind: "PERCENT" })} />
-            </View>
-            <Field
-              label={percent ? t("sellerCoupons.percent") : t("sellerCoupons.amount")}
-              value={form.amount}
-              onChangeText={(v) => patch({ amount: v })}
-              keyboardType="number-pad"
-              error={err("amount")}
-            />
-            {percent ? (
-              <Field label={t("sellerCoupons.maxDiscount")} value={form.maxDiscount} onChangeText={(v) => patch({ maxDiscount: v })} keyboardType="number-pad" error={err("maxDiscount")} />
-            ) : null}
-          </GlassCard>
-          <GlassCard>
-            <Txt variant="bodyLg">{t("sellerCoupons.section.conditions")}</Txt>
-            <Field label={t("sellerCoupons.minOrder")} value={form.minOrder} onChangeText={(v) => patch({ minOrder: v })} keyboardType="number-pad" error={err("minOrder")} />
-            <Field label={t("sellerCoupons.startsAt")} value={form.startsAt} onChangeText={(v) => patch({ startsAt: v })} placeholder="2026-12-09T00:00:00Z" error={err("period")} />
-            <Field label={t("sellerCoupons.endsAt")} value={form.endsAt} onChangeText={(v) => patch({ endsAt: v })} placeholder="2026-12-31T23:59:00Z" />
-            <Field label={t("sellerCoupons.quantity")} value={form.quantity} onChangeText={(v) => patch({ quantity: v })} keyboardType="number-pad" error={err("quantity")} />
-            <Field label={t("sellerCoupons.productIds")} value={form.productIds} onChangeText={(v) => patch({ productIds: v })} error={err("productIds")} />
-          </GlassCard>
-          <GlassCard>
-            <Txt variant="bodyLg">{t("sellerCoupons.section.issuance")}</Txt>
-            <View style={styles.chips}>
-              {ISSUANCE_METHODS.map((m: SellerIssuanceMethod) => (
-                <Chip key={m} label={t(`sellerCoupons.issuance.${m}`)} selected={form.issuance === m} onPress={() => patch({ issuance: m })} />
-              ))}
-            </View>
-            {err("issuance") ? <Txt variant="caption" tone={color.danger}>{err("issuance")}</Txt> : null}
-          </GlassCard>
-          {failed ? <Txt variant="caption" tone={color.danger}>{t("sellerCoupons.saveFailed")}</Txt> : null}
-          <Button label={t("sellerCoupons.save")} kind="primary" busy={busy} disabled={busy} onPress={save} />
-        </View>
-        <View style={styles.preview}>
-          <GlassCard>
-            <Txt variant="caption" dim>{t("sellerCoupons.preview")}</Txt>
-            <Txt variant="bodyLg">{form.name || t("sellerCoupons.previewName")}</Txt>
-            <Txt variant="title">
-              {percent ? t("sellerCoupons.percentOff", { percent: form.amount || 0 }) : formatKrw(Number(form.amount) || 0)}
-            </Txt>
-            <Txt variant="caption" dim>
-              {form.minOrder ? t("sellerCoupons.minOrderNote", { amount: formatKrw(Number(form.minOrder)) }) : t("sellerCoupons.noMinOrder")}
-            </Txt>
-            {percent && form.maxDiscount ? <Txt variant="caption" dim>{t("sellerCoupons.maxNote", { amount: formatKrw(Number(form.maxDiscount)) })}</Txt> : null}
-            <Txt variant="caption" dim>{t("sellerCoupons.previewSample", { amount: formatKrw(PREVIEW_ORDER_KRW), discount: formatKrw(discountKrw) })}</Txt>
-          </GlassCard>
-        </View>
-      </View>
+      <Txt variant="title">{t("sellerCoupons.form.title")}</Txt>
+      <GlassCard>
+        <Txt variant="bodyLg">{t("sellerCoupons.form.discountType")}</Txt>
+        <Chip label={t("sellerCoupons.kind.FIXED")} selected={form.kind === "FIXED"} onPress={() => set({ kind: "FIXED" })} />
+        <Chip label={t("sellerCoupons.kind.PERCENT")} selected={isPercent} onPress={() => set({ kind: "PERCENT" })} />
+        <Field label={t("sellerCoupons.form.name")} value={form.name} onChangeText={(name) => set({ name })} error={errorText(formError, "name")} />
+        {isPercent ? (
+          <Field label={t("sellerCoupons.form.percent")} value={form.percent} onChangeText={(percent) => set({ percent })} keyboardType="number-pad" error={errorText(formError, "percent")} />
+        ) : (
+          <Field label={t("sellerCoupons.form.amount")} value={form.amount} onChangeText={(amount) => set({ amount })} keyboardType="number-pad" error={errorText(formError, "amount")} />
+        )}
+        {isPercent ? (
+          <Field label={t("sellerCoupons.form.maxDiscount")} value={form.maxDiscount} onChangeText={(maxDiscount) => set({ maxDiscount })} keyboardType="number-pad" error={errorText(formError, "maxDiscount")} />
+        ) : null}
+      </GlassCard>
+      <GlassCard>
+        <Txt variant="bodyLg">{t("sellerCoupons.form.minSpend")}</Txt>
+        <Field label={t("sellerCoupons.form.minSpend")} value={form.minSpend} onChangeText={(minSpend) => set({ minSpend })} keyboardType="number-pad" />
+      </GlassCard>
+      <GlassCard>
+        <Txt variant="bodyLg">{t("sellerCoupons.form.period")}</Txt>
+        <Field label={t("sellerCoupons.form.startsOn")} value={form.startsOn} onChangeText={(startsOn) => set({ startsOn })} placeholder="2026-12-10" error={errorText(formError, "period")} />
+        <Field label={t("sellerCoupons.form.endsOn")} value={form.endsOn} onChangeText={(endsOn) => set({ endsOn })} placeholder="2026-12-20" />
+      </GlassCard>
+      <GlassCard>
+        <Txt variant="bodyLg">{t("sellerCoupons.form.quantity")}</Txt>
+        <Field label={t("sellerCoupons.form.quantity")} value={form.quantity} onChangeText={(quantity) => set({ quantity })} keyboardType="number-pad" error={errorText(formError, "quantity")} />
+      </GlassCard>
+      <GlassCard>
+        <Txt variant="bodyLg">{t("sellerCoupons.form.issuance")}</Txt>
+        {ISSUANCE_METHODS.map((method: SellerCouponIssuance) => (
+          <Chip key={method} label={t(`sellerCoupons.issuance.${method}`)} selected={form.issuance === method} onPress={() => set({ issuance: method })} />
+        ))}
+      </GlassCard>
+      <GlassCard>
+        <Txt variant="bodyLg">{t("sellerCoupons.form.preview")}</Txt>
+        <Txt variant="caption" dim>{t("sellerCoupons.form.previewNote")}</Txt>
+        <Txt>{form.name.trim() || "—"}</Txt>
+        {previewAmount > 0 && !isPercent ? <Txt variant="bodyLg">{`${formatKrw(previewAmount)} off`}</Txt> : null}
+      </GlassCard>
+      {saveError ? <Txt variant="caption" tone={color.danger}>{saveError}</Txt> : null}
+      {code ? (
+        <GlassCard>
+          <Txt variant="caption" dim>{t("sellerCoupons.form.codeOnce")}</Txt>
+          <Txt variant="bodyLg">{code}</Txt>
+        </GlassCard>
+      ) : (
+        <Button label={t("sellerCoupons.form.save")} kind="primary" busy={busy} disabled={busy} onPress={save} />
+      )}
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  layout: { flexDirection: "row", flexWrap: "wrap", gap: space.lg, alignItems: "flex-start" },
-  form: { flexGrow: 2, flexBasis: 360, gap: space.md },
-  preview: { flexGrow: 1, flexBasis: 260 },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
-});

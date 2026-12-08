@@ -4,6 +4,7 @@ import com.kovil.promo.api.PromoDtos.CreateCouponRequest;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
 import java.time.Instant;
+import java.util.Set;
 import org.springframework.http.HttpStatus;
 
 /** A validated coupon definition with defaults applied. Built only through {@link #of}. */
@@ -19,11 +20,13 @@ record CouponSpec(
     Instant startsAt,
     Instant endsAt,
     int perUserLimit,
-    Integer totalQuota) {
+    Integer totalQuota,
+    String issuance) {
 
   private static final int MAX_NAME = 120;
   private static final int MAX_PERCENT = 100;
   private static final int DEFAULT_PER_USER = 1;
+  private static final String DEFAULT_ISSUANCE = "CODE";
 
   static CouponSpec of(CreateCouponRequest r) {
     require(
@@ -44,9 +47,13 @@ record CouponSpec(
             r.startsAt(),
             r.endsAt(),
             r.perUserLimit() == null ? DEFAULT_PER_USER : r.perUserLimit(),
-            r.totalQuota());
+            r.totalQuota(),
+            r.issuance() == null ? DEFAULT_ISSUANCE : r.issuance());
     spec.checkFunding();
     spec.checkDiscount();
+    require(
+        Set.of("DOWNLOAD", "FOLLOW", "CODE").contains(spec.issuance),
+        "issuance must be DOWNLOAD, FOLLOW or CODE");
     require(spec.minSpendKrw >= 0, "minSpendKrw must be >= 0");
     require(spec.perUserLimit > 0, "perUserLimit must be >= 1");
     require(spec.totalQuota == null || spec.totalQuota > 0, "totalQuota must be >= 1");
@@ -69,7 +76,7 @@ record CouponSpec(
       require(
           percent != null && percent >= 1 && percent <= MAX_PERCENT && valueKrw == null,
           "PERCENT needs percent 1..100");
-      require(capKrw == null || capKrw > 0, "capKrw must be > 0");
+      require(capKrw != null && capKrw > 0, "PERCENT needs a maximum discount amount (capKrw > 0)");
     } else {
       require(false, "kind must be FIXED or PERCENT");
     }

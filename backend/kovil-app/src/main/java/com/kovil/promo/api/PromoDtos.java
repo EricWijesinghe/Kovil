@@ -38,7 +38,25 @@ public final class PromoDtos {
       int perUserLimit,
       Integer totalQuota,
       int redeemedCount,
-      String status) {}
+      String status,
+      String issuance) {}
+
+  /** Seller center list row: the coupon plus its issuance and usage counters. */
+  public record SellerCouponView(
+      CouponView coupon, long issued, long used, long totalDiscountKrw, long orderSalesKrw) {}
+
+  /** Seller-facing create body. Funding and seller come from the signed-in seller. */
+  public record SellerCouponRequest(
+      String name,
+      String kind,
+      Long valueKrw,
+      Integer percent,
+      Long capKrw,
+      Long minSpendKrw,
+      Instant startsAt,
+      Instant endsAt,
+      Integer totalQuota,
+      String issuance) {}
 
   /** Returned once on create: the plain code is never stored, only its hash. */
   public record CreatedCoupon(CouponView coupon, String code) {}
@@ -56,7 +74,8 @@ public final class PromoDtos {
       Instant startsAt,
       Instant endsAt,
       Integer perUserLimit,
-      Integer totalQuota) {}
+      Integer totalQuota,
+      String issuance) {}
 
   public record ClaimRequest(String code) {}
 

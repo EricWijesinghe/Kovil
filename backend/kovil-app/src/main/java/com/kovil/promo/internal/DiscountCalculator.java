@@ -39,7 +39,8 @@ final class DiscountCalculator {
     return out;
   }
 
-  private static long eligibleSubtotal(CouponRow coupon, List<Line> lines) {
+  /** Items total the coupon may apply to: all lines for platform, the seller's lines for seller. */
+  static long eligibleSubtotal(CouponRow coupon, List<Line> lines) {
     long sum = 0;
     for (Line line : lines) {
       if (coupon.platformFunded() || line.sellerUserId() == coupon.sellerUserId()) {

@@ -35,11 +35,32 @@ class CouponSpecTest {
   }
 
   @Test
+  void percentWithoutMaximumDiscountIsRejected() {
+    assertInvalid(request("PLATFORM", null, "PERCENT", null, 10, null, null));
+    assertThat(CouponSpec.of(request("PLATFORM", null, "PERCENT", null, 10, 5_000L, null)).capKrw())
+        .isEqualTo(5_000L);
+  }
+
+  @Test
+  void issuanceDefaultsToCodeAndRejectsUnknownMethods() {
+    assertThat(CouponSpec.of(request("PLATFORM", null, "FIXED", 3_000L, null, null, null)).issuance())
+        .isEqualTo("CODE");
+    assertInvalid(withIssuance("MAIL"));
+  }
+
+  @Test
   void endMustBeAfterStart() {
     CreateCouponRequest bad =
         new CreateCouponRequest(
-            "n", null, "PLATFORM", null, "FIXED", 1_000L, null, null, null, END, START, null, null);
+            "n", null, "PLATFORM", null, "FIXED", 1_000L, null, null, null, END, START, null, null,
+            null);
     assertInvalid(bad);
+  }
+
+  private static CreateCouponRequest withIssuance(String issuance) {
+    return new CreateCouponRequest(
+        "summer", null, "PLATFORM", null, "FIXED", 3_000L, null, null, null, START, END, null, null,
+        issuance);
   }
 
   private static void assertInvalid(CreateCouponRequest r) {
@@ -49,6 +70,6 @@ class CouponSpecTest {
   private static CreateCouponRequest request(
       String funding, Long seller, String kind, Long value, Integer pct, Long cap, Long min) {
     return new CreateCouponRequest(
-        "summer", null, funding, seller, kind, value, pct, cap, min, START, END, null, null);
+        "summer", null, funding, seller, kind, value, pct, cap, min, START, END, null, null, null);
   }
 }
