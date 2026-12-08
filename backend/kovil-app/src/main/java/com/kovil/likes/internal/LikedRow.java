@@ -11,4 +11,5 @@ record LikedRow(
     long priceKrw,
     String status,
     long likeCount,
-    Instant likedAt) {}
+    Instant likedAt,
+    Long compareAtKrw) {}

@@ -1,0 +1,8 @@
+{
+  "wishlist": {
+    "empty": "Tap the heart on items you like. We'll tell you when they go on sale.",
+    "browse": "Browse items",
+    "count": "{count} items",
+    "onSale": "{count} on sale now"
+  }
+}

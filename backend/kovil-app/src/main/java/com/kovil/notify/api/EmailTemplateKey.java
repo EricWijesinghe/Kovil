@@ -40,7 +40,8 @@ public enum EmailTemplateKey {
       case ORDER_SHIPPED -> Optional.of(ORDER_SHIPPED);
       case ORDER_DELIVERED -> Optional.of(ORDER_DELIVERED);
       case MARKETING_NOTICE -> Optional.of(MARKETING_NOTICE);
-      case PRICE_PROTECTION_AVAILABLE, QNA_ANSWERED, REFUND_CERTIFICATE -> Optional.empty();
+      case PRICE_PROTECTION_AVAILABLE, WISHLIST_PRICE_DROP, QNA_ANSWERED, REFUND_CERTIFICATE ->
+          Optional.empty();
     };
   }
 
