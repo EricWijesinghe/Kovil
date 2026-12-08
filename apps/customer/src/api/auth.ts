@@ -14,7 +14,21 @@ export async function signInWithPassword(email: string, password: string): Promi
   return apiRequest<Session>("/v1/auth/password/sign-in", { method: "POST", body: { email, password } });
 }
 
-export async function signUpWithPassword(input: { email: string; password: string; name: string }): Promise<Session> {
+/** Consents: terms and privacy are required; marketing is optional. termsVersion must match the server. */
+export interface SignUpConsents {
+  terms: boolean;
+  privacy: boolean;
+  marketing: boolean;
+  termsVersion: string;
+}
+
+export async function signUpWithPassword(input: {
+  email: string;
+  password: string;
+  name: string;
+  birthDate: string;
+  consents: SignUpConsents;
+}): Promise<Session> {
   if (USE_MOCK) return mockSession(input.email);
   return apiRequest<Session>("/v1/auth/password/sign-up", { method: "POST", body: input });
 }

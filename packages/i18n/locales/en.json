@@ -462,6 +462,11 @@
     "verify": "Verify",
     "noAccount": "New here? Create an account",
     "haveAccount": "Already have an account? Sign in",
+    "birthDate": "Date of birth",
+    "consent": {
+      "required": "I agree to the terms and privacy policy (required)",
+      "marketing": "Marketing messages (optional)"
+    },
     "method": {
       "password": "Password",
       "emailOtp": "Email code",
@@ -473,7 +478,10 @@
       "CREDENTIALS_INVALID": "Check your email and password.",
       "CODE_INVALID": "Enter the 6-digit code.",
       "EMAIL_INVALID": "Enter a valid email.",
-      "PHONE_INVALID": "Enter a valid Korean mobile number."
+      "PHONE_INVALID": "Enter a valid Korean mobile number.",
+      "EMAIL_TAKEN": "This email is already registered. Sign in instead.",
+      "AGE_RESTRICTED": "Sign-up is available from age 14. Enter a valid date of birth (YYYY-MM-DD).",
+      "CONSENT_REQUIRED": "Agree to the required terms to continue."
     }
   },
   "seller": {

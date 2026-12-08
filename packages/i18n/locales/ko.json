@@ -462,6 +462,11 @@
     "verify": "확인",
     "noAccount": "처음이신가요? 회원가입",
     "haveAccount": "이미 계정이 있나요? 로그인",
+    "birthDate": "생년월일",
+    "consent": {
+      "required": "이용약관 및 개인정보 처리방침에 동의합니다 (필수)",
+      "marketing": "마케팅 정보 수신 (선택)"
+    },
     "method": {
       "password": "비밀번호",
       "emailOtp": "이메일 인증",
@@ -473,7 +478,10 @@
       "CREDENTIALS_INVALID": "이메일과 비밀번호를 확인해 주세요.",
       "CODE_INVALID": "6자리 인증번호를 입력해 주세요.",
       "EMAIL_INVALID": "올바른 이메일을 입력해 주세요.",
-      "PHONE_INVALID": "올바른 휴대폰 번호를 입력해 주세요."
+      "PHONE_INVALID": "올바른 휴대폰 번호를 입력해 주세요.",
+      "EMAIL_TAKEN": "이미 가입된 이메일입니다. 로그인해 주세요.",
+      "AGE_RESTRICTED": "만 14세 이상만 가입할 수 있습니다. 생년월일(YYYY-MM-DD)을 확인해 주세요.",
+      "CONSENT_REQUIRED": "필수 약관에 동의해야 가입할 수 있습니다."
     }
   },
   "seller": {
