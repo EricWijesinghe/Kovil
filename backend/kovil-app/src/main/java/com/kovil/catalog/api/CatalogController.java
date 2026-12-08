@@ -6,12 +6,15 @@ import com.kovil.catalog.api.CatalogDtos.ProductDetail;
 import com.kovil.catalog.api.CatalogDtos.ProductListPage;
 import com.kovil.catalog.internal.CatalogQueryService;
 import java.util.UUID;
+import org.springframework.http.CacheControl;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.context.request.WebRequest;
 
 /** Public catalog (openapi security: []). LIVE products only. */
 @RestController
@@ -26,13 +29,15 @@ public class CatalogController {
 
   @GetMapping("/categories")
   @PreAuthorize("permitAll()")
-  public CategoryList categories(@RequestParam(required = false) String lang) {
-    return service.categories(lang);
+  public ResponseEntity<CategoryList> categories(
+      WebRequest request, @RequestParam(required = false) String lang) {
+    return CatalogHttpCache.respond(request, CatalogHttpCache.CATEGORIES, service.categories(lang));
   }
 
   @GetMapping("/products")
   @PreAuthorize("permitAll()")
-  public ProductListPage products(
+  public ResponseEntity<ProductListPage> products(
+      WebRequest request,
       @RequestParam(required = false) UUID categoryId,
       @RequestParam(required = false) String q,
       @RequestParam(required = false) String fit,
@@ -46,37 +51,44 @@ public class CatalogController {
       @RequestParam(required = false) String cursor,
       @RequestParam(required = false) Integer limit,
       @RequestParam(required = false) String lang) {
-    return service.list(
-        new ListRequest(
-            categoryId,
-            q,
-            fit,
-            size,
-            minPriceKrw,
-            maxPriceKrw,
-            sort,
-            cursor,
-            limit,
-            lang,
-            color,
-            freeShipping,
-            facets));
+    CacheControl cacheControl = CatalogHttpCache.listing(q, cursor, facets);
+    ProductListPage page =
+        service.list(
+            new ListRequest(
+                categoryId,
+                q,
+                fit,
+                size,
+                minPriceKrw,
+                maxPriceKrw,
+                sort,
+                cursor,
+                limit,
+                lang,
+                color,
+                freeShipping,
+                facets));
+    return CatalogHttpCache.respond(request, cacheControl, page);
   }
 
   @GetMapping("/categories/{slug}/products")
   @PreAuthorize("permitAll()")
-  public ProductListPage byCategory(
+  public ResponseEntity<ProductListPage> byCategory(
+      WebRequest request,
       @PathVariable String slug,
       @RequestParam(required = false) String cursor,
       @RequestParam(required = false) Integer limit,
       @RequestParam(required = false) String lang) {
-    return service.byCategory(
-        slug, new ListRequest(null, null, null, null, null, null, null, cursor, limit, lang));
+    ProductListPage page =
+        service.byCategory(
+            slug, new ListRequest(null, null, null, null, null, null, null, cursor, limit, lang));
+    return CatalogHttpCache.respond(request, CatalogHttpCache.listing(null, cursor, false), page);
   }
 
   @GetMapping("/products/{id}")
   @PreAuthorize("permitAll()")
-  public ProductDetail product(@PathVariable UUID id, @RequestParam(required = false) String lang) {
-    return service.detail(id, lang);
+  public ResponseEntity<ProductDetail> product(
+      WebRequest request, @PathVariable UUID id, @RequestParam(required = false) String lang) {
+    return CatalogHttpCache.respond(request, CatalogHttpCache.DETAIL, service.detail(id, lang));
   }
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { SellerOrder } from "../../api/commerceTypes";
 import type { Payout } from "../../api/sellerMoney";
 import type { SellerDay } from "./dashboardApi";
-import { dailySeries, dayWindow, lowStockRows, payoutTotals, shipQueue, sparklineSvg } from "./logic";
+import { barPercents, dailySeries, dayWindow, hasSales, lowStockRows, payoutTotals, shipQueue, sparklineSvg } from "./logic";
 
 const day = (d: string, orders: number, gmvKrw: number): SellerDay => ({ day: d, orders, gmvKrw, productViews: 0, addToCarts: 0 });
 
@@ -60,5 +60,26 @@ describe("sparklineSvg", () => {
 
   it("maps the maximum to the top padding", () => {
     expect(sparklineSvg([0, 10], "#fff")).toContain('d="M0.0,60.0 L240.0,4.0"');
+  });
+});
+
+describe("barPercents", () => {
+  it("scales each value against the window maximum", () => {
+    expect(barPercents([0, 50, 100, 25])).toEqual([0, 50, 100, 25]);
+  });
+
+  it("returns zeros when every value is zero", () => {
+    expect(barPercents([0, 0, 0])).toEqual([0, 0, 0]);
+  });
+
+  it("returns an empty list for an empty window", () => {
+    expect(barPercents([])).toEqual([]);
+  });
+});
+
+describe("hasSales", () => {
+  it("is false for an all-zero window and true once any day has sales", () => {
+    expect(hasSales([0, 0])).toBe(false);
+    expect(hasSales([0, 1])).toBe(true);
   });
 });
