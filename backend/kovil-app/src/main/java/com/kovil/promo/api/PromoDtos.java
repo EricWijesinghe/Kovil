@@ -40,6 +40,18 @@ public final class PromoDtos {
       int redeemedCount,
       String status) {}
 
+  /**
+   * Seller coupon review queue. {@code highlight} is set when seller-funded coupons exceed
+   * {@code thresholdPct} of active coupons.
+   */
+  public record SellerReview(
+      List<CouponView> coupons,
+      long activeCount,
+      long activeSellerCount,
+      int sellerSharePct,
+      int thresholdPct,
+      boolean highlight) {}
+
   /** Returned once on create: the plain code is never stored, only its hash. */
   public record CreatedCoupon(CouponView coupon, String code) {}
 

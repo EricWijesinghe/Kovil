@@ -73,6 +73,27 @@ class PromoRepository {
         .list();
   }
 
+  List<CouponRow> listSellerFunded(int limit) {
+    return jdbc.sql(
+            "SELECT "
+                + CouponRow.COLUMNS
+                + " FROM promo_coupon c WHERE c.funding = 'SELLER'"
+                + " ORDER BY c.created_at DESC LIMIT :lim")
+        .param("lim", limit)
+        .query((rs, n) -> CouponRow.from(rs))
+        .list();
+  }
+
+  /** Active coupon counts: {@code [0]} all funding, {@code [1]} seller-funded. */
+  long[] activeCounts() {
+    return jdbc.sql(
+            "SELECT count(*) AS total,"
+                + " count(*) FILTER (WHERE c.funding = 'SELLER') AS seller"
+                + " FROM promo_coupon c WHERE c.status = 'ACTIVE'")
+        .query((rs, n) -> new long[] {rs.getLong("total"), rs.getLong("seller")})
+        .single();
+  }
+
   /** Inserts a wallet row. Returns true when it was new, false when the user already held it. */
   boolean insertWallet(UUID couponId, long userId) {
     return jdbc.sql(

@@ -129,6 +129,10 @@ public final class SettingCatalog {
           integer("points.max_redeem_pct_of_order", 30, 0, 100).in("promo").dir(UP),
           integer("points.adjust_max", 100_000, 1, 1_000_000).in("promo").crit().dir(UP).tighten(),
           integer("coupon.default_expiry_days", 30, 1, 365).in("promo"),
+          // Read by PromoService: ONE_PER_FUNDING allows one platform and one seller coupon per order.
+          choice("coupon.stacking_mode", "ONE_PER_FUNDING", "ONE_PER_FUNDING", "ALLOW_DUPLICATES")
+              .in("promo")
+              .dir(DOWN),
 
           // 2.7 ads
           bool("ads.enabled", false).crit().dir(DOWN),
