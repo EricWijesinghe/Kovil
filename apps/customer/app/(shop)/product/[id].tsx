@@ -10,6 +10,7 @@ import { SizeChartSheet } from "../../../src/components/SizeChartSheet";
 import { VariantPicker } from "../../../src/components/VariantPicker";
 import { ReviewsSection } from "../../../src/components/reviews/ReviewsSection";
 import { QnaSection } from "../../../src/qna/QnaSection";
+import { openChatThread } from "../../../src/api/buyerChat";
 import { YouMayAlsoLike } from "../../../src/components/YouMayAlsoLike";
 import { useT } from "../../../src/i18n";
 import { recordView } from "../../../src/recent/recentSync";
@@ -44,8 +45,24 @@ export default function ProductScreen() {
   const p = q.product;
   const { token } = useSession();
   const [couponsOpen, setCouponsOpen] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const [askError, setAskError] = useState<string | null>(null);
   // shortcut: ProductDetail has no sellerId in the schema yet (p2-growth-1 adds it); Follow stays hidden until then.
   const storeId = (p as (typeof p & { sellerId?: string }) | undefined)?.sellerId;
+
+  // Opens the product's seller thread (C-31 Ask entry); guests are sent to sign-in first.
+  const askSeller = (productId: string) => {
+    if (!token) {
+      router.push("/(auth)/sign-in");
+      return;
+    }
+    setAsking(true);
+    setAskError(null);
+    openChatThread(token, productId)
+      .then((thread) => router.push(`/chat/thread/${thread.id}`))
+      .catch(() => setAskError(t("chat.product.askError")))
+      .finally(() => setAsking(false));
+  };
 
   useEffect(() => {
     if (!p) return;
@@ -111,6 +128,8 @@ export default function ProductScreen() {
           <SizeChartSheet rows={p.sizeChart} />
         </GlassCard>
         <ReviewsSection productId={p.id} />
+        <Button label={t("chat.product.ask")} kind="glass" busy={asking} onPress={() => askSeller(p.id)} />
+        {askError ? <Txt variant="caption" accessibilityRole="alert" tone={color.danger}>{askError}</Txt> : null}
         <QnaSection productId={p.id} />
         <YouMayAlsoLike productId={p.id} locale={locale} onOpen={(pid) => router.push(`/product/${pid}`)} />
         <Txt variant="caption" dim>{t("shop.fitLabel")}: {t(`shop.fit.${p.fit}`)}</Txt>

@@ -18,5 +18,13 @@
   "chat.room.originalLabel": "Original",
   "chat.room.composeLabel": "Message",
   "chat.room.composePlaceholder": "Type a message",
-  "chat.room.send": "Send"
+  "chat.room.send": "Send",
+  "chat.list.sellerThread": "Seller chat",
+  "chat.list.error": "Could not load chats.",
+  "chat.room.delayed": "No reply in 24 hours. Kovil is contacting the seller.",
+  "chat.room.loadError": "Could not load messages.",
+  "chat.room.sendError": "Message not sent. Try again.",
+  "chat.product.ask": "Ask seller",
+  "chat.product.askError": "Could not start the chat. Try again.",
+  "chat.empty.browse": "Browse items"
 }

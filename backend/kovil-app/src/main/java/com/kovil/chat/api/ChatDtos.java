@@ -14,9 +14,10 @@ public final class ChatDtos {
   private ChatDtos() {}
 
   /**
-   * Buyer opens (or re-opens) the thread with a seller; product and order are optional card refs.
+   * Buyer opens (or re-opens) the thread with a seller. Product app passes only {@code productId};
+   * the seller is then the product's seller. Product and order are optional card refs.
    */
-  public record OpenThreadRequest(@NotNull Long sellerId, Long productId, UUID orderId) {}
+  public record OpenThreadRequest(Long sellerId, UUID productId, UUID orderId) {}
 
   public record SendMessageRequest(@NotNull @Size(max = MAX_BODY_LENGTH) String body) {}
 
@@ -29,6 +30,17 @@ public final class ChatDtos {
       Instant lastMessageAt,
       int unreadCount) {}
 
+  /**
+   * {@code body} is the text the caller should read: the other party's messages are translated to
+   * the requested locale. {@code originalBody} is always the text as written; {@code translated} is
+   * true when {@code body} differs from it.
+   */
   public record MessageView(
-      UUID id, UUID threadId, long senderId, String body, Instant createdAt) {}
+      UUID id,
+      UUID threadId,
+      long senderId,
+      String body,
+      String originalBody,
+      boolean translated,
+      Instant createdAt) {}
 }

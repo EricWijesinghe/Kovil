@@ -109,15 +109,20 @@ class ChatRepository {
             """)
         .param("threadId", threadId)
         .param("limit", limit)
-        .query(
-            (rs, row) ->
-                new MessageView(
-                    rs.getObject("id", UUID.class),
-                    rs.getObject("thread_id", UUID.class),
-                    rs.getLong("sender_id"),
-                    rs.getString("body"),
-                    toInstant(rs.getTimestamp("created_at"))))
+        .query((rs, row) -> messageRow(rs))
         .list();
+  }
+
+  private static MessageView messageRow(ResultSet rs) throws SQLException {
+    String body = rs.getString("body");
+    return new MessageView(
+        rs.getObject("id", UUID.class),
+        rs.getObject("thread_id", UUID.class),
+        rs.getLong("sender_id"),
+        body,
+        body,
+        false,
+        toInstant(rs.getTimestamp("created_at")));
   }
 
   /** Inserts the message and bumps the thread's last_message_at in the same statement set. */
@@ -167,12 +172,14 @@ class ChatRepository {
         .single();
   }
 
-  boolean productOwnedBy(long productId, long sellerId) {
-    return jdbc.sql("SELECT EXISTS (SELECT 1 FROM products WHERE id = :p AND seller_id = :s)")
-        .param("p", productId)
-        .param("s", sellerId)
-        .query(Boolean.class)
-        .single();
+  /** Internal product id and its seller, looked up by the public id the storefront uses. */
+  record ProductRef(long id, long sellerId) {}
+
+  Optional<ProductRef> productByPublicId(UUID publicId) {
+    return jdbc.sql("SELECT id, seller_id FROM products WHERE public_id = :p")
+        .param("p", publicId)
+        .query((rs, row) -> new ProductRef(rs.getLong("id"), rs.getLong("seller_id")))
+        .optional();
   }
 
   boolean orderOwnedBy(UUID orderId, long buyerId) {

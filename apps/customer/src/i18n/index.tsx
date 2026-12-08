@@ -13,10 +13,12 @@ import wishlistEn from "@kovil/i18n/locales/pending/c1-browse-pdp-06-wishlist-co
 import wishlistKo from "@kovil/i18n/locales/pending/c1-browse-pdp-06-wishlist-cosmetics.ko.json";
 import searchEn from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.en.json";
 import searchKo from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.ko.json";
+import chatEn from "@kovil/i18n/locales/pending/chat-ui-translated.en.json";
+import chatKo from "@kovil/i18n/locales/pending/chat-ui-translated.ko.json";
 
 const BUILTIN: Partial<Record<Locale, Dict>> = {
-  en: flatten({ ...en, ...pendingEn, ...couponsEn, ...wishlistEn, ...searchEn }),
-  ko: flatten({ ...ko, ...pendingKo, ...couponsKo, ...wishlistKo, ...searchKo }),
+  en: flatten({ ...en, ...pendingEn, ...couponsEn, ...wishlistEn, ...searchEn, ...chatEn }),
+  ko: flatten({ ...ko, ...pendingKo, ...couponsKo, ...wishlistKo, ...searchKo, ...chatKo }),
 };
 // Other locales load on demand; each dynamic import becomes its own chunk.
 // shortcut: 14 of 21 locales have no loader yet and fall back to en, add a line here when each is translated.

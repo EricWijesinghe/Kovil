@@ -18,5 +18,13 @@
   "chat.room.originalLabel": "원문",
   "chat.room.composeLabel": "메시지",
   "chat.room.composePlaceholder": "메시지를 입력하세요",
-  "chat.room.send": "보내기"
+  "chat.room.send": "보내기",
+  "chat.list.sellerThread": "판매자 채팅",
+  "chat.list.error": "채팅 목록을 불러오지 못했어요.",
+  "chat.room.delayed": "24시간 동안 답이 없어요. Kovil이 판매자에게 연락하고 있어요.",
+  "chat.room.loadError": "메시지를 불러오지 못했어요.",
+  "chat.room.sendError": "메시지를 보내지 못했어요. 다시 시도해 주세요.",
+  "chat.product.ask": "판매자에게 문의",
+  "chat.product.askError": "채팅을 열지 못했어요. 다시 시도해 주세요.",
+  "chat.empty.browse": "상품 둘러보기"
 }

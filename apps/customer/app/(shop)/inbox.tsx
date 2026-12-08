@@ -26,6 +26,7 @@ export default function InboxScreen() {
         <Ionicons name="chevron-back" size={24} color={color.text} />
       </Press>
       <Txt variant="title">{t("inbox.title")}</Txt>
+      <Button label={t("chat.title")} kind="glass" onPress={() => router.push("/chat")} />
       {state.status === "loading" ? <ListSkeleton /> : null}
       {state.status === "error" ? <Failed text={t("inbox.error")} retryLabel={t("c.retry")} onRetry={reload} /> : null}
       {state.status === "ready" && state.items.length === 0 ? <Empty text={t("inbox.empty")} /> : null}
