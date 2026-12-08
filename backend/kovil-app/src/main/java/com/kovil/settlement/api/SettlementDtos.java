@@ -40,7 +40,8 @@ public final class SettlementDtos {
       long payableKrw,
       long refundedPayableKrw,
       int commissionRateBp,
-      int pgFeeRateBp) {}
+      int pgFeeRateBp,
+      long sellerCouponDiscountKrw) {}
 
   /**
    * expectedKrw: remaining payable of non-reversed lines (purchase-confirmed, not yet released plus
