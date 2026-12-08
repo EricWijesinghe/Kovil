@@ -50,6 +50,9 @@ jobs:
       - if: steps.lock.outputs.present == 'true' && runner.environment == 'github-hosted'
         run: pnpm --filter @kovil/e2e exec playwright install-deps chromium
       - if: steps.lock.outputs.present == 'true'
+        name: Build shared UI tokens
+        run: pnpm --filter @kovil/ui build
+      - if: steps.lock.outputs.present == 'true'
         name: Customer demo web export (mock data, no API)
         # Flows project (FLOWS_E2E) runs against this static export; same build as the visual job.
         timeout-minutes: 15
