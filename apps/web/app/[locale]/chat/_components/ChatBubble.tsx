@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { bubbleText, isTranslated } from "@/lib/chat/bubble";
+import { isTranslated } from "@/lib/chat/bubble";
 import type { ChatMessage } from "@/lib/chat/types";
 
 export type ChatBubbleLabels = {
@@ -17,7 +17,7 @@ export function ChatBubble({ message, labels }: { message: ChatMessage; labels: 
   const translated = isTranslated(message);
   return (
     <div className="k-chat-bubble">
-      <p>{bubbleText(message, showOriginal)}</p>
+      <p>{message.text}</p>
       {translated && message.original ? (
         <>
           {showOriginal ? (
