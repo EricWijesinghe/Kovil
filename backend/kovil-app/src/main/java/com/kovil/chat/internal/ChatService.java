@@ -16,7 +16,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Buyer-seller threads. Every lookup is scoped to the caller's own threads; foreign ids are NOT_FOUND. */
+/**
+ * Buyer-seller threads. Every lookup is scoped to the caller's own threads; foreign ids are
+ * NOT_FOUND.
+ */
 @Service
 public class ChatService {
 
@@ -48,8 +51,7 @@ public class ChatService {
       throw notFound();
     }
     ChatRepository.OpenResult result =
-        repo.openThread(
-            Ids.newUuidV7(), buyerId, sellerId, request.productId(), request.orderId());
+        repo.openThread(Ids.newUuidV7(), buyerId, sellerId, request.productId(), request.orderId());
     if (result.inserted()) {
       events.publishEvent(new ThreadOpened(result.threadId(), buyerId, sellerId));
     }

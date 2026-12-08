@@ -36,8 +36,7 @@ class ChatRepository {
    * Upsert on the buyer+seller pair. {@code (xmax = 0)} is true only for a fresh insert, so the
    * caller publishes ThreadOpened once. Card refs of an existing thread are left untouched.
    */
-  OpenResult openThread(
-      UUID id, long buyerId, long sellerId, Long productId, UUID orderId) {
+  OpenResult openThread(UUID id, long buyerId, long sellerId, Long productId, UUID orderId) {
     return jdbc.sql(
             """
             INSERT INTO chat_thread (id, buyer_id, seller_id, product_id, order_id)
@@ -50,24 +49,30 @@ class ChatRepository {
         .param("sellerId", sellerId)
         .param("productId", productId)
         .param("orderId", orderId)
-        .query((rs, row) -> new OpenResult(rs.getObject("id", UUID.class), rs.getBoolean("inserted")))
+        .query(
+            (rs, row) -> new OpenResult(rs.getObject("id", UUID.class), rs.getBoolean("inserted")))
         .single();
   }
 
   record OpenResult(UUID threadId, boolean inserted) {}
 
   Optional<ChatThread> findThread(UUID threadId) {
-    return jdbc.sql(
-            "SELECT id, buyer_id, seller_id FROM chat_thread WHERE id = :id")
+    return jdbc.sql("SELECT id, buyer_id, seller_id FROM chat_thread WHERE id = :id")
         .param("id", threadId)
-        .query((rs, row) -> new ChatThread(
-            rs.getObject("id", UUID.class), rs.getLong("buyer_id"), rs.getLong("seller_id")))
+        .query(
+            (rs, row) ->
+                new ChatThread(
+                    rs.getObject("id", UUID.class),
+                    rs.getLong("buyer_id"),
+                    rs.getLong("seller_id")))
         .optional();
   }
 
   /** Threads where the caller is buyer or seller, unread counted from the caller's read mark. */
   List<ThreadView> listThreads(long userId, int limit) {
-    return jdbc.sql(THREADS_SQL + " ORDER BY t.last_message_at DESC NULLS LAST, t.created_at DESC LIMIT :limit")
+    return jdbc.sql(
+            THREADS_SQL
+                + " ORDER BY t.last_message_at DESC NULLS LAST, t.created_at DESC LIMIT :limit")
         .param("userId", userId)
         .param("limit", limit)
         .query((rs, row) -> threadView(rs))
@@ -104,12 +109,14 @@ class ChatRepository {
             """)
         .param("threadId", threadId)
         .param("limit", limit)
-        .query((rs, row) -> new MessageView(
-            rs.getObject("id", UUID.class),
-            rs.getObject("thread_id", UUID.class),
-            rs.getLong("sender_id"),
-            rs.getString("body"),
-            toInstant(rs.getTimestamp("created_at"))))
+        .query(
+            (rs, row) ->
+                new MessageView(
+                    rs.getObject("id", UUID.class),
+                    rs.getObject("thread_id", UUID.class),
+                    rs.getLong("sender_id"),
+                    rs.getString("body"),
+                    toInstant(rs.getTimestamp("created_at"))))
         .list();
   }
 
@@ -153,7 +160,8 @@ class ChatRepository {
   }
 
   boolean isSeller(long userId) {
-    return jdbc.sql("SELECT EXISTS (SELECT 1 FROM user_role WHERE user_id = :id AND role = 'SELLER')")
+    return jdbc.sql(
+            "SELECT EXISTS (SELECT 1 FROM user_role WHERE user_id = :id AND role = 'SELLER')")
         .param("id", userId)
         .query(Boolean.class)
         .single();

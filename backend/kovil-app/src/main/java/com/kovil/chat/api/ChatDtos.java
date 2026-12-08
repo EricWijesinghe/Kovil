@@ -13,7 +13,9 @@ public final class ChatDtos {
 
   private ChatDtos() {}
 
-  /** Buyer opens (or re-opens) the thread with a seller; product and order are optional card refs. */
+  /**
+   * Buyer opens (or re-opens) the thread with a seller; product and order are optional card refs.
+   */
   public record OpenThreadRequest(@NotNull Long sellerId, Long productId, UUID orderId) {}
 
   public record SendMessageRequest(@NotNull @Size(max = MAX_BODY_LENGTH) String body) {}

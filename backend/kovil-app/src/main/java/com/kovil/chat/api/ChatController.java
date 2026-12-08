@@ -63,8 +63,7 @@ public class ChatController {
   @PostMapping("/v1/chat/threads/{threadId}/read")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   @PreAuthorize("hasAuthority('" + ChatPermissions.READ + "')")
-  public void markRead(
-      Authentication authentication, @PathVariable("threadId") UUID threadId) {
+  public void markRead(Authentication authentication, @PathVariable("threadId") UUID threadId) {
     service.markRead(Actor.from(authentication).userId(), threadId);
   }
 }
