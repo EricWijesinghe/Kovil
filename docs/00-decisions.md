@@ -476,6 +476,128 @@ ID rule (rev.1): the ADR heading number is the ID. At-a-glance row numbers are a
 | R34 | 03 / 04 / 07 / 08 | Same number used for at-a-glance row and ADR heading (e.g. row 6 Cache vs ADR-006 console) | Accepted | ID rule above; mapping applied in review, writer text not rewritten |
 | R35 | 00 | ADR-045 prod $450 vs table $400–550 (internal) | Accepted | R5 |
 
+## Spec v2 decisions (2026-12-08)
+
+Source: company service plan v2, English translation in `docs/spec/service-plan-v2.md`. Gap table: `docs/spec/gap-analysis.md`. Default rule for every conflict below: the company spec wins on product scope; existing code is reused where it works; security, RBAC and ledger rules are kept. Each ADR lists owner gates (billable or legal steps that need the owner, ADR-045).
+
+### ADR-046 · Spec v2 adoption: scope, phases, reuse
+
+- Decision: the spec is the system requirement for product scope. Inclusion rule: a feature ships in MVP only if it moves transaction volume or net revenue per the spec's revenue formula.
+- Phases follow spec §5: MVP, 2nd, 3rd. Code built ahead of its phase (referral, deals, time deals, newcomer, bundle, launch ads, check-in) stays behind a feature flag, default off. Nothing is deleted.
+- Telecom (USIM and eSIM listings, CPA commission) is out of spec: frozen, hidden from consumer navigation, no new work, legal review first (ADR-033). Its `telecom_commission` is never reused for seller commission.
+- Seller coupon funding is phase 2. Admin UI option `funding=SELLER` stays behind a flag until then (M-49).
+- Gaps that appeared in two areas of the analysis are merged into one issue each. The mapping is in `docs/spec/gap-analysis.md`.
+- Owner gate: none for the decision itself.
+
+### ADR-047 · Seller surface: one app, PC responsive web
+
+- Context: spec §1 puts the seller center on PC web (responsive) and a seller mobile app in phase 2. ADR-005 and ADR-011 merged seller into the Expo customer app under the `(seller)` route group. ADR-006 keeps the console admin-only.
+- Decision: keep ADR-005. The seller center is the `(seller)` route group served on web with a desktop responsive layout (M-41). That meets "PC web" with no second codebase. Phase-2 seller mobile features (2-07) ship in the same Expo app.
+- Rejected: separate seller binary for MVP (second store listing, review and auth cost); seller routes in `apps/console` (breaks ADR-006).
+- Customers never see seller routes; the SELLER role gate is unchanged.
+- Consumer tab bar changes to Home, Categories, Community, Chat, My Page (spec §2.2). Tracked in M-07 and M-17.
+- Revisit only if store review or measured usage forces a separate binary (ADR-044).
+
+### ADR-048 · Social sign-in (amends ADR-009)
+
+- Decision: Google and Apple OIDC in MVP (M-01). Kakao and Naver follow later.
+- The server verifies the id_token against the provider JWKS and maps it to an existing user. It issues the existing ES256 token pair; no new token type.
+- Account linking only on a verified email. Otherwise show the C-10 notice "registered via another method".
+- Email and passkey stay primary (ADR-009 unchanged for security).
+- Owner gate: Google and Apple developer client registration (no recurring cost).
+
+### ADR-049 · Points model (amends ADR-019 scope only for policy values; resolves C3, C4)
+
+- Purchase-proportional earn is removed from the spec. Flag `loyalty.purchase_earn` is OFF (M-22). `Tier` earn rates are not applied. Daily check-in reward is OFF.
+- The ledger stays. Existing `EARN_PURCHASE` lots expire normally, and their reversal path stays.
+- Activity earn follows the spec table (M-19): review 100P, photo review 500P, OOTD 1,000P, comment 10P (max 10 per day), once per order item.
+- Use rules: 1,000P minimum, 1P units, expiring-30-day indicator (M-21).
+- The 50% checkout cap (`MAX_SPEND_BP` 5000) is not in the spec. It stays as the default safety cap until the owner decides.
+- Owner gate: decide the 50% cap.
+
+### ADR-050 · Referral economics (resolves C5)
+
+- Spec wins: referrer gets 3,000P when the friend's first purchase is confirmed. The friend gets a first-purchase coupon of KRW 3,000 (minimum order KRW 30,000). Cap is 10 people per month. A 30-day code cookie is set on the PWA landing.
+- Code change: `ReferralRules` values (3,000P both sides, KRW 100,000 annual cap, KRW 20,000 minimum) move to system settings. Defaults equal the spec values. Abuse checks in `referral` are kept.
+- Phase 3 (3-01). `referral.enabled` stays OFF until then.
+
+### ADR-051 · Payment methods (amends ADR-031; resolves C11 and payment method conflicts)
+
+- MVP: card through Toss, both domestic and overseas (Visa, Mastercard, JCB, UnionPay, 3DS). Overseas card is listed first for overseas-locale users (M-12). Bank transfer (`ACCOUNT_TRANSFER`) through Toss (M-13).
+- 2nd: virtual account and KakaoPay, Naver Pay, Toss Pay (2-01, 2-02).
+- PayPal (2-03) needs a second PG contract. Owner gate, then an ADR amendment before build. Not in MVP.
+- All providers stay behind the `PaymentGateway` port.
+
+### ADR-052 · Data residency for translation, chat and live (resolves C2, C7; amends ADR-037 scope)
+
+- Personal data stays in ap-northeast-2 (ADR-038).
+- Chat and UGC text goes to a translation model only after PII masking (phone, address, email, account number). The model must be in-region (Bedrock Seoul) and pass the 100-sample quality test.
+- Bedrock Claude Global cross-region stays disabled for chat and UGC (ADR-037).
+- If no in-region model passes, chat shows the original text with a "see original" path. No overseas vendor until the owner approves an ADR-038 amendment with PIPA art. 28-8 disclosure.
+- Product text (no personal data) may use an approved provider after its quality test (M-04).
+- Live shopping (3-02) and its subtitle vendor are blocked by this gate.
+- Owner gate: residency and vendor approval.
+
+### ADR-053 · Language scope and default (amends ADR-029; resolves C6 and the default-language conflict)
+
+- Default language is English for every new visitor and for unresolved locale. Korean is shown only when the user selects it. This supersedes ADR-029's "ko canonical, launch order ko then en" for UI defaults. Korean stays the original text of seller-written content.
+- MVP: all 20 spec languages are selectable in the switcher (ne, hi, si, vi, zh-Hans, uz, ru, mn, th, id, tl, km, my, bn, ur, kk, ky, ja, ar, ko, en). Missing keys fall back to en per key (M-24). Native review before each language launches (spec 3.5.7).
+- Chat and UGC translation in MVP targets en and ko. Other languages are added when their sign-up share exceeds 10% (2-06).
+
+### ADR-054 · Product approval, product translation and cosmetics (resolves auto-approval, translation scope and cosmetics conflicts)
+
+- Auto-approval: spec wins. Submit runs `ProductDraftValidator`, the prohibited-word scan and the cosmetics label check (M-25). On pass the product goes LIVE immediately. Admin reviews the same-day list and takes down with a reason (M-26). In-flight orders are kept.
+- PENDING_REVIEW is used only when an automated check flags the item. The REJECTED path stays.
+- Product translation in MVP: title and description to en at submit (M-04). Other locales in phase 2 (2-06).
+- Cosmetics are in MVP scope (ingredients, expiry, manufacturer, label block). This supersedes "clothing first" for the label gate and ingredient fields only. Clothing still launches first.
+- Owner gate: confirm cosmetics scope timing.
+
+### ADR-055 · Commission and PG fee (amends ADR-032; resolves commission rate and payment fee structure)
+
+- Commission: 3% per category at launch (spec 1.5, A-08). `fee_policy` gets a new version row at 300 bp. The seeded 400 bp row stays as history (append-only).
+- Increase needs 30 days' notice. Decrease applies immediately.
+- PG fee is separate per payment method (overseas card, Korean card, bank transfer; VA and simple pay later). `fee_policy` gains a `payment_method` dimension (M-50). Commission and PG fee are separate lines on the seller statement (M-37). Rate snapshot is stored on the order line.
+- ADR-032 all-in target of 5 to 6% is superseded by the spec. Its 1.5% pass-through is the per-method PG fee until the Toss contract confirms it.
+- Owner gate: confirm the all-in rate shown to sellers.
+
+### ADR-056 · Admin roles, 2FA and critical flags (amends ADR-010, ADR-019; resolves roles, finance and critical-flag conflicts)
+
+- The four spec roles are permission bundles on the ADR-012 hierarchy. General Manager = ADMIN. Inspection = STAFF with product permissions. CS = STAFF with support permissions. Finance = new FINANCE bundle (M-47). No new top-level role.
+- Finance screens are PC-only. Finance step-up accepts TOTP or passkey only; email and SMS OTP fallback is refused for finance (M-48).
+- `points.enabled` and `coupons.enabled` stay DEVELOPER-only program switches. Policy values (rates, limits, validity) become admin-editable (M-21, M-49).
+- Four-eyes: solo owner (ADR-019). Discretionary refund (M-52) is requested by CS and approved by a Finance-role user with step-up. If the owner is the only finance user, the owner approves and the audit log records the reason. This is a known control gap.
+- Owner gate: decide before the first discretionary refund.
+
+### ADR-057 · Seller 2FA and onboarding settlement account (amends ADR-016 scope and ADR-017 timing)
+
+- SELLER sessions require passkey or TOTP step-up (2-08). Customer login is unchanged.
+- Settlement account is collected and verified at onboarding (M-40). Payouts stay gated by ADR-017 L2 eKYC and the ADR-032 caps. Onboarding and first payout are decoupled.
+
+### ADR-058 · Shipping fees and return shipping by fault (amends ADR-MRP-1)
+
+- Shipping fee is set per seller (base fee and free threshold in store settings, M-39, M-14). The global KRW 3,000 under KRW 50,000 rule is the default only.
+- Return shipping follows fault. Change of mind and size: buyer pays the round trip. Defect and misshipment: seller pays. ADR-MRP-1's "shipping = 0 on refund" is amended to follow this rule.
+- Refund auto-issues 3 business days after return delivery when unconfirmed (M-11). Claims open a chat thread with the returns request (M-10).
+
+### ADR-059 · Chat ownership and reply deadline (resolves C9 and chat ownership)
+
+- Translated buyer-seller chat (M-07) replaces the buyer-facing ticket path for orders, claims and product questions. The `support` module keeps internal KOVIL-staff tickets.
+- KOVIL has no CS agents in the buyer path (spec 2.10). Admin joins only at deadline or on Request help.
+- Reply deadline is 24 business hours in KST with a public-holiday table (new `BusinessHours` util). `SupportSla` (clock hours) is not reused for chat (M-09).
+- AI support (ADR-037 roadmap) stays off in MVP.
+
+### ADR-060 · Seller solution channel (amends decisions row 10)
+
+- Inbound webhooks remain from Toss and Solapi only.
+- Seller Open API (2-09) uses hashed, scoped API keys and rate limits. Contract-first per ADR-004. No partner inbound webhook until partner review passes.
+- Phase 2. Owner gate for partner contracts.
+
+### ADR-061 · Advertising review and settlement netting (amends ADR-036 and ADR-032)
+
+- Ads run without prior review (spec 4.5.1). `ad:review` becomes post-hoc: admins suspend on report or automated check (3-04). ADR-036 pricing (first-price, seller-set bids) is unchanged.
+- Ad balance is a ledger account (3-05). Ad charges are deducted from the next payout batch. If ADR-032 caps hold the payout, the balance carries forward; it is never paid out as negative cash.
+- Ad label and "why this ad" line are required in feed and search (3-03). Live and ad charges are separate statement lines (3-06).
+
 ## Glossary
 
 | Term | Meaning |
