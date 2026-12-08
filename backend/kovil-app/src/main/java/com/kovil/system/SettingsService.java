@@ -76,6 +76,13 @@ public class SettingsService {
     return resolve(key).value().asBoolean();
   }
 
+  /** Text effective value for other slices; empty when the stored value is not a string. */
+  @Transactional(readOnly = true)
+  public String resolveText(String key) {
+    JsonNode value = resolve(key).value();
+    return value.isString() ? value.asString() : "";
+  }
+
   /** Integral effective value for other slices, so they never touch registry types. */
   @Transactional(readOnly = true)
   /** Text value for a setting, or empty when the stored value is not a string. */

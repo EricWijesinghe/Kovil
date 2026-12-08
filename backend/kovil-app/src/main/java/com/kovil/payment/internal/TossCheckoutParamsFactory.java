@@ -8,7 +8,6 @@ import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
-import tools.jackson.databind.JsonNode;
 
 /**
  * Toss SDK params for a placed order. The client key is the same public setting /v1/config/public
@@ -56,8 +55,7 @@ class TossCheckoutParamsFactory {
   }
 
   private String clientKey() {
-    JsonNode value = settings.resolve(CLIENT_KEY_SETTING).value();
-    return value.isString() ? value.asString().strip() : "";
+    return settings.resolveText(CLIENT_KEY_SETTING).strip();
   }
 
   /** Stable per buyer, derived from the internal id only: no personal data leaves the server. */

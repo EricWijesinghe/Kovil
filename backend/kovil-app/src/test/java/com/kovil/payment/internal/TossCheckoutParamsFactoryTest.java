@@ -8,15 +8,12 @@ import static org.mockito.Mockito.when;
 import com.kovil.payment.api.TossCheckoutParams;
 import com.kovil.shared.web.ApiException;
 import com.kovil.system.SettingsService;
-import com.kovil.system.registry.ResolvedSetting;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
-import tools.jackson.databind.ObjectMapper;
 
 class TossCheckoutParamsFactoryTest {
 
-  private static final ObjectMapper JSON = new ObjectMapper();
   private static final UUID ORDER = UUID.fromString("0190a6e0-0000-7000-8000-000000000001");
   private static final String APP = "https://app.kovilstyle.com";
   private static final String API = "https://api.kovilstyle.com";
@@ -24,18 +21,15 @@ class TossCheckoutParamsFactoryTest {
 
   private final SettingsService settings = mock(SettingsService.class);
 
-  private TossCheckoutParamsFactory factoryWithKey(String clientKeyJson) throws Exception {
-    when(settings.resolve(KEY_SETTING))
-        .thenReturn(
-            new ResolvedSetting(
-                KEY_SETTING, JSON.readTree(clientKeyJson), ResolvedSetting.Source.DB));
+  private TossCheckoutParamsFactory factoryWithKey(String clientKey) {
+    when(settings.resolveText(KEY_SETTING)).thenReturn(clientKey);
     return new TossCheckoutParamsFactory(settings, APP, API);
   }
 
   @Test
-  void buildsParamsWithServerAmountAndRedirectTargets() throws Exception {
+  void buildsParamsWithServerAmountAndRedirectTargets() {
     TossCheckoutParams params =
-        factoryWithKey("\"test_ck_1\"").build(ORDER, 42L, 33_000L, "Linen shirt");
+        factoryWithKey("test_ck_1").build(ORDER, 42L, 33_000L, "Linen shirt");
 
     assertThat(params)
         .isEqualTo(
@@ -58,17 +52,17 @@ class TossCheckoutParamsFactoryTest {
   }
 
   @Test
-  void truncatesOrderNameToTossLimitByCodePoint() throws Exception {
+  void truncatesOrderNameToTossLimitByCodePoint() {
     String name = "가".repeat(120);
 
-    TossCheckoutParams params = factoryWithKey("\"test_ck_1\"").build(ORDER, 1L, 1_000L, name);
+    TossCheckoutParams params = factoryWithKey("test_ck_1").build(ORDER, 1L, 1_000L, name);
 
     assertThat(params.orderName()).hasSize(TossCheckoutParamsFactory.ORDER_NAME_MAX);
   }
 
   @Test
-  void blankClientKeyIsDormantAndWritesNothing() throws Exception {
-    TossCheckoutParamsFactory factory = factoryWithKey("\"   \"");
+  void blankClientKeyIsDormantAndWritesNothing() {
+    TossCheckoutParamsFactory factory = factoryWithKey("   ");
 
     assertThatThrownBy(() -> factory.build(ORDER, 1L, 1_000L, "x"))
         .isInstanceOfSatisfying(
@@ -80,19 +74,16 @@ class TossCheckoutParamsFactoryTest {
   }
 
   @Test
-  void nullClientKeyIsDormant() throws Exception {
-    TossCheckoutParamsFactory factory = factoryWithKey("null");
+  void nullClientKeyIsDormant() {
+    TossCheckoutParamsFactory factory = factoryWithKey(null);
 
     assertThatThrownBy(() -> factory.build(ORDER, 1L, 1_000L, "x"))
         .isInstanceOf(ApiException.class);
   }
 
   @Test
-  void missingBaseUrlIsDormant() throws Exception {
-    when(settings.resolve(KEY_SETTING))
-        .thenReturn(
-            new ResolvedSetting(
-                KEY_SETTING, JSON.readTree("\"test_ck_1\""), ResolvedSetting.Source.DB));
+  void missingBaseUrlIsDormant() {
+    when(settings.resolveText(KEY_SETTING)).thenReturn("test_ck_1");
     TossCheckoutParamsFactory factory = new TossCheckoutParamsFactory(settings, APP, " ");
 
     assertThatThrownBy(() -> factory.build(ORDER, 1L, 1_000L, "x"))
