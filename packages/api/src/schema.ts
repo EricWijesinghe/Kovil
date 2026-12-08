@@ -1919,6 +1919,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/seller/settlements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Caller's settlement lines for a Seoul-day period (default last 30 days, max 366 days, max 200 lines) */
+        get: operations["getSettlementStatement"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/settlements/statement.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** CSV statement for the same period; all lines, no cap */
+        get: operations["getSettlementStatementCsv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/seller/payouts": {
         parameters: {
             query?: never;
@@ -10531,6 +10565,68 @@ export interface operations {
             };
             400: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
+        };
+    };
+    getSettlementStatement: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Expected and completed totals with per-order fee split and rate snapshot */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date */
+                        from: string;
+                        /** Format: date */
+                        to: string;
+                        /** Format: int64 */
+                        expectedKrw: number;
+                        /** Format: int64 */
+                        completedKrw: number;
+                        /** Format: int64 */
+                        grossKrw: number;
+                        /** Format: int64 */
+                        commissionKrw: number;
+                        /** Format: int64 */
+                        pgFeeKrw: number;
+                        lines: Record<string, never>[];
+                    };
+                };
+            };
+        };
+    };
+    getSettlementStatementCsv: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description text/csv attachment */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
         };
     };
     listMyPayouts: {
