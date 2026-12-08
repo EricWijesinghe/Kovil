@@ -16,6 +16,18 @@ variable "database_security_group_id" {
   description = "RDS security group; the task SG gets 5432 access to it."
 }
 
+variable "cache_security_group_id" {
+  type        = string
+  default     = null
+  description = "Valkey security group; the task SG gets 6379 access to it when cache_enabled."
+}
+
+# Explicit flag: a null check on the SG id fails at plan time when the cache is created in the same apply.
+variable "cache_enabled" {
+  type    = bool
+  default = false
+}
+
 variable "public_subnet_ids" {
   type = list(string)
 }
@@ -24,9 +36,20 @@ variable "private_subnet_ids" {
   type = list(string)
 }
 
+variable "assign_public_ip" {
+  type        = bool
+  default     = false
+  description = "True = tasks run in public subnets with a public IP and no NAT (prod launch). Inbound is still only from the ALB."
+}
+
 variable "image" {
   type        = string
   description = "Digest-pinned image reference (ADR-025); never a mutable tag."
+}
+
+variable "container_name" {
+  type    = string
+  default = "api"
 }
 
 variable "container_port" {
@@ -49,6 +72,23 @@ variable "desired_count" {
   description = "1 in dev/stg/uat, 2+ across AZs in prod (ADR-024)."
 }
 
+variable "load_balanced" {
+  type        = bool
+  default     = true
+  description = "False = no ALB, target group or listener (worker service)."
+}
+
+variable "create_cluster" {
+  type        = bool
+  default     = true
+  description = "Only one service per env creates the cluster; others pass existing_cluster_name."
+}
+
+variable "existing_cluster_name" {
+  type    = string
+  default = null
+}
+
 variable "health_check_path" {
   type    = string
   default = "/actuator/health/readiness"
@@ -56,12 +96,26 @@ variable "health_check_path" {
 
 variable "certificate_arn" {
   type        = string
-  description = "ACM certificate ARN for the ALB HTTPS listener."
+  default     = null
+  description = "ACM cert ARN. Null = HTTP-only ALB behind CloudFront (no-domain launch, docs/DEPLOY.md). Set = HTTPS listener."
 }
 
 variable "ingress_cidr_blocks" {
   type        = list(string)
-  description = "Cloudflare edge IPv4 ranges allowed to reach the ALB (ADR-021)."
+  default     = []
+  description = "Source CIDRs allowed to reach the ALB: Cloudflare ranges (domain mode) or the VPC CIDR (VPC origin)."
+}
+
+variable "alb_internal" {
+  type        = bool
+  default     = false
+  description = "True = internal ALB (CloudFront VPC origin, no-domain mode). False = internet-facing (Cloudflare mode)."
+}
+
+variable "alb_subnet_ids" {
+  type        = list(string)
+  default     = null
+  description = "ALB subnets. Null = public_subnet_ids."
 }
 
 variable "environment" {
@@ -73,17 +127,29 @@ variable "environment" {
 variable "secret_arns" {
   type        = map(string)
   default     = {}
-  description = "Env var name -> Secrets Manager ARN injected at task start."
+  description = "Env var name -> Secrets Manager ARN (optionally with :key:: suffix) injected at task start."
+}
+
+variable "secret_kms_key_arns" {
+  type        = list(string)
+  default     = []
+  description = "CMKs that encrypt the injected secrets; the execution role gets kms:Decrypt on them."
+}
+
+variable "has_task_policy" {
+  type    = bool
+  default = false
+}
+
+variable "task_policy_json" {
+  type        = string
+  default     = null
+  description = "Inline policy for the task role (S3, SQS, KMS). Null = no AWS permissions."
 }
 
 variable "deletion_protection" {
   type    = bool
   default = true
-}
-
-variable "container_name" {
-  type    = string
-  default = "api"
 }
 
 variable "autoscaling_min" {

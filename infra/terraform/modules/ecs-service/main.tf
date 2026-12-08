@@ -1,5 +1,7 @@
 locals {
-  name = "kovil-${var.env}-${var.container_name}"
+  name         = "kovil-${var.env}-${var.container_name}"
+  cluster_name = coalesce(var.existing_cluster_name, one(aws_ecs_cluster.this[*].name))
+  task_subnets = var.assign_public_ip ? var.public_subnet_ids : var.private_subnet_ids
 }
 
 resource "aws_kms_key" "logs" {
@@ -39,7 +41,8 @@ resource "aws_cloudwatch_log_group" "api" {
 }
 
 resource "aws_ecs_cluster" "this" {
-  name = "kovil-${var.env}"
+  count = var.create_cluster ? 1 : 0
+  name  = "kovil-${var.env}"
 }
 
 resource "aws_ecs_task_definition" "this" {
@@ -75,13 +78,14 @@ resource "aws_ecs_task_definition" "this" {
 
 resource "aws_security_group" "task" {
   name        = "${local.name}-task"
-  description = "API tasks: ingress from ALB only"
+  description = "ECS tasks: ingress from ALB only; egress to HTTPS and data stores"
   vpc_id      = var.vpc_id
 }
 
 resource "aws_vpc_security_group_ingress_rule" "task_from_alb" {
+  count                        = var.load_balanced ? 1 : 0
   security_group_id            = aws_security_group.task.id
-  referenced_security_group_id = aws_security_group.alb.id
+  referenced_security_group_id = aws_security_group.alb[0].id
   from_port                    = var.container_port
   to_port                      = var.container_port
   ip_protocol                  = "tcp"
@@ -89,7 +93,7 @@ resource "aws_vpc_security_group_ingress_rule" "task_from_alb" {
 
 resource "aws_vpc_security_group_egress_rule" "task_https" {
   security_group_id = aws_security_group.task.id
-  description       = "Toss, SOLAPI, juso, ECR, Secrets Manager via NAT"
+  description       = "Toss, SOLAPI, juso, Turnstile, Expo, ECR, Secrets Manager, S3 (via gateway endpoint)"
   cidr_ipv4         = "0.0.0.0/0"
   from_port         = 443
   to_port           = 443
@@ -105,26 +109,43 @@ resource "aws_vpc_security_group_egress_rule" "task_postgres" {
   ip_protocol                  = "tcp"
 }
 
+resource "aws_vpc_security_group_egress_rule" "task_valkey" {
+  count                        = var.cache_enabled ? 1 : 0
+  security_group_id            = aws_security_group.task.id
+  description                  = "Valkey"
+  referenced_security_group_id = var.cache_security_group_id
+  from_port                    = 6379
+  to_port                      = 6379
+  ip_protocol                  = "tcp"
+}
+
 resource "aws_vpc_security_group_ingress_rule" "database_from_task" {
   security_group_id            = var.database_security_group_id
-  description                  = "PostgreSQL from API tasks"
+  description                  = "PostgreSQL from ${local.name} tasks"
   referenced_security_group_id = aws_security_group.task.id
   from_port                    = 5432
   to_port                      = 5432
   ip_protocol                  = "tcp"
 }
 
+resource "aws_vpc_security_group_ingress_rule" "cache_from_task" {
+  count                        = var.cache_enabled ? 1 : 0
+  security_group_id            = var.cache_security_group_id
+  description                  = "Valkey from ${local.name} tasks"
+  referenced_security_group_id = aws_security_group.task.id
+  from_port                    = 6379
+  to_port                      = 6379
+  ip_protocol                  = "tcp"
+}
+
 resource "aws_ecs_service" "this" {
-  name            = local.name
-  cluster         = aws_ecs_cluster.this.id
-  task_definition = aws_ecs_task_definition.this.arn
-  desired_count   = var.desired_count
-  lifecycle {
-    ignore_changes = [desired_count]
-  }
+  name                               = local.name
+  cluster                            = local.cluster_name
+  task_definition                    = aws_ecs_task_definition.this.arn
+  desired_count                      = var.desired_count
   launch_type                        = "FARGATE"
   enable_execute_command             = false
-  health_check_grace_period_seconds  = 60
+  health_check_grace_period_seconds  = var.load_balanced ? 60 : null
   deployment_minimum_healthy_percent = 100
   deployment_maximum_percent         = 200
   deployment_circuit_breaker {
@@ -132,14 +153,23 @@ resource "aws_ecs_service" "this" {
     rollback = true
   }
   network_configuration {
-    subnets          = var.private_subnet_ids
+    subnets          = local.task_subnets
     security_groups  = [aws_security_group.task.id]
-    assign_public_ip = false
+    assign_public_ip = var.assign_public_ip
   }
-  load_balancer {
-    target_group_arn = aws_lb_target_group.api.arn
-    container_name   = var.container_name
-    container_port   = var.container_port
+  dynamic "load_balancer" {
+    for_each = var.load_balanced ? [1] : []
+    content {
+      target_group_arn = aws_lb_target_group.api[0].arn
+      container_name   = var.container_name
+      container_port   = var.container_port
+    }
   }
-  depends_on = [aws_lb_listener.https]
+  depends_on = [aws_lb_listener.this]
+
+  # Image deploys run through .github/actions/ecs-deploy (digest-pinned, circuit breaker). Terraform must not revert them.
+  lifecycle {
+    # Autoscaling owns the count (API only); deploys own the image.
+    ignore_changes = [task_definition, desired_count]
+  }
 }
