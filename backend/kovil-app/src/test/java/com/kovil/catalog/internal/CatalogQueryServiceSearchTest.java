@@ -40,7 +40,8 @@ class CatalogQueryServiceSearchTest {
             facets,
             mock(SellerApi.class),
             semantic,
-            mock(SettingsService.class));
+            mock(SettingsService.class),
+            mock(CatalogCache.class));
   }
 
   @Test
