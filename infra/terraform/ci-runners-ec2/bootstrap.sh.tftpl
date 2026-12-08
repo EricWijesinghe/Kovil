@@ -5,7 +5,7 @@ exec > >(tee -a /var/log/kovil-bootstrap.log) 2>&1
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -y
-apt-get install -y ca-certificates curl gnupg git jq unzip build-essential docker.io docker-compose-v2 amazon-ecr-credential-helper
+apt-get install -y ca-certificates curl gnupg git jq unzip build-essential docker.io docker-buildx docker-compose-v2 amazon-ecr-credential-helper
 
 # Temurin 21
 install -d -m 0755 /etc/apt/keyrings
@@ -61,6 +61,7 @@ cat > /opt/kovil-runner/runner.env <<ENV
 ACTIONS_RUNNER_HOOK_JOB_COMPLETED=/opt/kovil-runner/job-completed.sh
 TESTCONTAINERS_HUB_IMAGE_NAME_PREFIX=${ci_mirror_prefix}
 KOVIL_IMAGE_PREFIX=${ci_mirror_prefix}
+DOCKER_BUILDKIT=1
 ENV
 
 install -d -m 0755 /var/lib/kovil
