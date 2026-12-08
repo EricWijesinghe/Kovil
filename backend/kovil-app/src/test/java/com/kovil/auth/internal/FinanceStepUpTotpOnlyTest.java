@@ -42,7 +42,7 @@ class FinanceStepUpTotpOnlyTest {
   @Test
   void financeCannotRequestOtpEvenWithTotpEnrolled() {
     when(identities.hasTotp(7L)).thenReturn(true);
-    assertThatThrownBy(() -> service.sendOtp(FINANCE, OtpChannel.SMS, null))
+    assertThatThrownBy(() -> service.sendOtp(FINANCE, OtpChannel.PHONE, null))
         .isInstanceOf(ProblemException.class)
         .hasMessageContaining("requires TOTP");
   }
