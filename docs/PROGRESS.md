@@ -529,3 +529,26 @@ Scope: review and fixes only. Nothing committed or pushed. P1-owned paths not to
 - Critical-write 412 (CriticalGuard) vs spec 403 is still unresolved.
 - Frontend vitest and tsc not run locally (no `node_modules`).
 - `packages/config` gained a react peer dependency. Confirm the lockfile in CI.
+
+## Wave 17 (auth-rbac, seller chunk, customer contract, seller tools tests, deploy config, console guard)
+
+**Merged**
+- #196 auth-rbac: kid rotation test (`TokenServiceTest.rotatedOutKeyVerifiesUntilDroppedFromSet`), spotless fix. Wiring in `docs/wiring/auth-rbac.md`.
+- #191 seller-chunk: `PayoutAccountForm` lazy-loaded, `sellerLeaks()` bundle helper (warn only). Wiring in `docs/wiring/seller-chunk.md`, ADR-012 Rev 2.
+- #192 customer-contract: cart/checkout/order types alias `components["schemas"]`, WireMock mapping for commerce cart/order. `Order` family kept hand-written.
+- #194 seller-tools-tests: `productStatusView` helper and tests. Closes #99.
+- #195 deploy-config: seller events queue module, DLQ and output in dev/stg/uat/prod.
+- #193 console: `Gate` takes `perm`, Flags screen requires `flag:read`, feature self-test action.
+
+**Open after wave 17 (owner or CI)**
+- #30 kid rotation: real secret and AWS apply pending (owner).
+- #43 RoleGuard: code complete. Reopened after #196 squash commit auto-closed it. Owner to confirm.
+- #170, #67, #73 seller chunk: bundle split unverified. `expo export` in CI. Payout-account route may still pull the form into `__common`.
+- #68, #74 customer contract: remaining parts unverified.
+- #100 ad spend (needs #183), #98 document picker (owner-later), #102 and #105 console (other screens and rollout still open).
+- #130 newcomer, #131 telecom (owner legal memo ADR-033), #109, #96, #94 (owner-gated).
+- #125, #141 web-ai (owner inputs and legal text).
+
+**Not done**
+- PR #169 (`wave/infra-prod`) still conflicting. Not merged.
+- Terraform not planned or applied.
