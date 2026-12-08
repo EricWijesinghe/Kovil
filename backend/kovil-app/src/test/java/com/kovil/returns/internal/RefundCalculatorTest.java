@@ -2,6 +2,7 @@ package com.kovil.returns.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.kovil.returns.api.ReturnReason;
 import com.kovil.returns.internal.RefundCalculator.Coupon;
 import com.kovil.returns.internal.RefundCalculator.Returned;
 import com.kovil.returns.internal.RefundCalculator.Step;
@@ -183,5 +184,13 @@ class RefundCalculatorTest {
 
     // Assert: clawback 60,000 equals the recovery, so nothing is absorbed.
     assertThat(step.absorbedKrw()).isZero();
+  }
+
+  @Test
+  void buyerPaysShippingOnlyForChangeOfMind() {
+    assertThat(RefundCalculator.buyerShippingKrw(ReturnReason.CHANGED_MIND, 3000L))
+        .isEqualTo(3000L);
+    assertThat(RefundCalculator.buyerShippingKrw(ReturnReason.DEFECTIVE, 3000L)).isZero();
+    assertThat(RefundCalculator.buyerShippingKrw(ReturnReason.WRONG_ITEM, 3000L)).isZero();
   }
 }

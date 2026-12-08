@@ -28,7 +28,16 @@ describe("demo transport", () => {
     await expect(res.json()).resolves.toEqual({ items: [], nextCursor: null });
   });
 
-  it.each(["/v1/admin/deals", "/v1/admin/support/tickets", "/v1/admin/coupons"])("returns an array for list screen %s", async (path) => {
+  it.each([
+    "/v1/admin/deals",
+    "/v1/admin/support/tickets",
+    "/v1/admin/coupons",
+    "/v1/admin/seller-coupons",
+    "/v1/admin/orders/anomalies",
+    "/v1/admin/payments/exceptions",
+    "/v1/admin/payments/virtual-accounts",
+    "/v1/admin/refunds",
+  ])("returns an array for list screen %s", async (path) => {
     sessionStorage.setItem("kovil-demo-role", "ADMIN");
     const res = await createDemoFetch()(`https://api.example.test${path}`);
     await expect(res.json()).resolves.toEqual(expect.any(Array));

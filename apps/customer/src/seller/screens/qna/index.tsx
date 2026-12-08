@@ -1,6 +1,7 @@
-import { Button, Chip, Empty, Failed, Loading, Screen, Txt, space } from "@kovil/ui";
+import { Button, Chip, Empty, Failed, listEntering, ListSkeleton, Screen, Txt, space } from "@kovil/ui";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
+import Animated, { useReducedMotion } from "react-native-reanimated";
 import type { QuestionView } from "../../../api/qna";
 import { useT } from "../../../i18n";
 import { SellerQuestionCard } from "../../qna/SellerQuestionCard";
@@ -13,6 +14,7 @@ type State = { status: "loading" } | { status: "error" } | { status: "ready"; it
 export default function SellerQnaScreen() {
   const { t } = useT();
   const { token } = useSession();
+  const reduced = useReducedMotion() ?? false;
   const [unansweredOnly, setUnansweredOnly] = useState(true);
   const [state, setState] = useState<State>({ status: "loading" });
 
@@ -45,11 +47,15 @@ export default function SellerQnaScreen() {
         <Chip label={t("qna.seller.unanswered")} selected={unansweredOnly} onPress={() => setUnansweredOnly(true)} />
         <Chip label={t("qna.seller.all")} selected={!unansweredOnly} onPress={() => setUnansweredOnly(false)} />
       </View>
-      {state.status === "loading" ? <Loading /> : null}
+      {state.status === "loading" ? <ListSkeleton rows={3} /> : null}
       {state.status === "error" ? <Failed text={t("order.errorGeneric")} retryLabel={t("c.retry")} onRetry={load} /> : null}
       {state.status === "ready" && state.items.length === 0 ? <Empty text={t("qna.seller.empty")} /> : null}
       {state.status === "ready"
-        ? state.items.map((q) => <SellerQuestionCard key={q.id} question={q} onAnswer={(body) => answer(q.id, body)} />)
+        ? state.items.map((q, i) => (
+          <Animated.View key={q.id} entering={listEntering(i, reduced)}>
+            <SellerQuestionCard question={q} onAnswer={(body) => answer(q.id, body)} />
+          </Animated.View>
+        ))
         : null}
       {state.status === "ready" && state.cursor ? <Button kind="glass" label={t("qna.more")} onPress={loadMore} /> : null}
     </Screen>

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   ADD_BUMP_SCALE, addBumpScale, AQUA_PERIOD_S, aquaDrift, aquaPeriodS, jellyScale, liquidLevel, rippleMaxRadius, rippleRadius, shimmerOffset,
   DISMISS_FRACTION, DURATION, HIGHLIGHT_OPACITY, LARGE_TITLE_DISTANCE, PRESS_SCALE, SPRING, SPRING_PRESETS,
-  highlightOpacity, largeTitleProgress, largeTitleSize, shouldDismissSheet, sheetDragOffset, staggerDelay, transitionFor,
+  highlightOpacity, largeTitleProgress, largeTitleSize, shouldDismissSheet, sheetDragOffset, stackAnimation, staggerDelay, transitionFor,
 } from "./motion";
 
 describe("spring presets", () => {
@@ -154,5 +154,17 @@ describe("aurora drift", () => {
     for (let t = 0; t < 40; t += 0.7) expect(Math.abs(aquaDrift(t, 30, 24))).toBeLessThanOrEqual(24 + 1e-9);
     expect(aquaDrift(7, 30, 24, true)).toBe(0);
     expect(() => aquaDrift(1, 0, 24)).toThrow(RangeError);
+  });
+});
+
+describe("stack transitions", () => {
+  it("slides pushes from the right and modals from the bottom", () => {
+    expect(stackAnimation("push", false)).toBe("slide_from_right");
+    expect(stackAnimation("modal", false)).toBe("slide_from_bottom");
+  });
+
+  it("falls back to a fade under reduced motion", () => {
+    expect(stackAnimation("push", true)).toBe("fade");
+    expect(stackAnimation("modal", true)).toBe("fade");
   });
 });

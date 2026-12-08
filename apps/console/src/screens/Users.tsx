@@ -54,7 +54,7 @@ function UserRow({ u, me }: { u: AdminUser; me: Me }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-medium">{u.displayName}</span>
         <span className="flex items-center gap-2">
-          <Badge label={u.role} tone="teal" />
+          <Badge label={t(`roles.${u.role}`)} tone="teal" />
           <Badge label={t(u.status === "ACTIVE" ? "cn.statusActive" : "cn.statusSuspended")} tone={u.status === "ACTIVE" ? "success" : "danger"} />
         </span>
       </div>
@@ -63,7 +63,7 @@ function UserRow({ u, me }: { u: AdminUser; me: Me }) {
         <div className="flex flex-wrap gap-2">
           {grantable.map((r) => (
             <Button key={r} variant="ghost" onClick={() => void run(() => api.setRole(u.id, r))}>
-              {t("cn.roleAssign")}: {r}
+              {t("cn.roleAssign")}: {t(`roles.${r}`)}
             </Button>
           ))}
           {canSuspend ? (

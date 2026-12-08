@@ -1,0 +1,9 @@
+{
+  "searchResults": {
+    "didYouMean": "혹시 {query}을(를) 찾으셨나요?"
+  },
+  "searchEmpty": {
+    "similar": "비슷한 상품",
+    "askCommunity": "커뮤니티에 질문하기"
+  }
+}

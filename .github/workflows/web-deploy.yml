@@ -103,9 +103,13 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version-file: .node-version, cache: pnpm }
       - run: pnpm install --frozen-lockfile
+      # Writes apple-app-site-association / assetlinks.json (ADR-043). Emits AASA only when KOVIL_APPLE_TEAM_ID is set.
+      - run: node apps/web/scripts/well-known.mjs
+        env:
+          KOVIL_APPLE_TEAM_ID: ${{ vars.KOVIL_APPLE_TEAM_ID }}
+          KOVIL_ANDROID_SHA256: ${{ vars.KOVIL_ANDROID_SHA256 }}
       - run: pnpm -C apps/web exec opennextjs-cloudflare build
         env:
-          KOVIL_WELL_KNOWN_SKIP: "1"
           NEXT_PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL || 'https://kovilstyle.com' }}
       - run: pnpm -C apps/web exec wrangler deploy
         env:
