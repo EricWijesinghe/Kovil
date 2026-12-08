@@ -6,6 +6,7 @@ import com.kovil.payment.api.RefundAccountCodec;
 import com.kovil.returns.api.ReturnDtos.CreateReturnRequest;
 import com.kovil.returns.api.ReturnDtos.ReturnView;
 import com.kovil.returns.api.ReturnKind;
+import com.kovil.returns.api.ReturnStatus;
 import com.kovil.shared.crypto.FieldCipher;
 import com.kovil.shared.id.Ids;
 import java.time.Clock;
@@ -65,6 +66,18 @@ public class ReturnService {
 
   @Transactional(readOnly = true)
   public ReturnView get(long buyerId, UUID id) {
+    return repo.findForBuyer(id, buyerId).map(ReturnViews::of).orElseThrow(ReturnErrors::notFound);
+  }
+
+  /** Asks Kovil to step in on a rejected claim. Starts the 10-business-day escalation timer once. */
+  @Transactional
+  public ReturnView requestHelp(long buyerId, UUID id) {
+    ReturnRow row = repo.findForBuyer(id, buyerId).orElseThrow(ReturnErrors::notFound);
+    if (row.status() != ReturnStatus.REJECTED) {
+      throw ReturnErrors.conflict(
+          ReturnErrors.ILLEGAL_TRANSITION, "Kovil help is available only for a rejected return");
+    }
+    repo.markHelpRequested(id, clock.instant());
     return repo.findForBuyer(id, buyerId).map(ReturnViews::of).orElseThrow(ReturnErrors::notFound);
   }
 

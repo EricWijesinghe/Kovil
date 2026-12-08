@@ -5632,6 +5632,20 @@ export interface components {
             pickupTrackingNo?: string | null;
             /** Format: date-time */
             requestedAt: string;
+            /**
+             * Format: int64
+             * @description Seller id, used to open the claim chat thread
+             */
+            sellerId: number;
+            /** @description Seller's rejection reason, set once REJECTED */
+            rejectReason?: string | null;
+            /** Format: date-time */
+            helpRequestedAt?: string | null;
+            /**
+             * Format: date-time
+             * @description Business-day escalation deadline after a help request
+             */
+            helpEscalationDueAt?: string | null;
         };
         PickupRequest: {
             carrier: components["schemas"]["CarrierCode"];
