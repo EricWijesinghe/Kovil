@@ -21,6 +21,9 @@ import org.springframework.transaction.annotation.Transactional;
 class StockLedger implements InventoryApi {
 
   private static final String OUT_OF_STOCK_DETAIL = "Not enough stock for one or more items";
+  private static final String STOCK_BELOW_HELD = "STOCK_BELOW_HELD";
+  private static final String STOCK_BELOW_HELD_DETAIL =
+      "Stock cannot be below units held at checkout";
 
   private final JdbcClient jdbc;
 
@@ -35,6 +38,21 @@ class StockLedger implements InventoryApi {
         .query(Integer.class)
         .optional()
         .orElse(0);
+  }
+
+  @Override
+  @Transactional
+  public void setOnHand(long skuId, int onHand) {
+    int updated =
+        jdbc.sql(
+                "UPDATE inventory_level SET on_hand = :qty"
+                    + " WHERE sku_id = :sku AND reserved <= :qty")
+            .param("sku", skuId)
+            .param("qty", onHand)
+            .update();
+    if (updated == 0) {
+      throw new ApiException(HttpStatus.CONFLICT, STOCK_BELOW_HELD, STOCK_BELOW_HELD_DETAIL);
+    }
   }
 
   @Override

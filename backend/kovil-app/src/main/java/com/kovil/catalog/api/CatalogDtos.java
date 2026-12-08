@@ -139,6 +139,14 @@ public final class CatalogDtos {
       Long compareAtKrw,
       List<VariantDraft> variants) {}
 
+  /** Price edit on a live product. Null fields keep the current value. */
+  public record PricePatch(Long priceKrw, Long compareAtKrw) {}
+
+  /** Per-option stock edit; {@code id} is the variant's public id. */
+  public record VariantStock(UUID id, int stock) {}
+
+  public record StockPatch(List<VariantStock> variants) {}
+
   public record ReviewItem(
       UUID id,
       String title,

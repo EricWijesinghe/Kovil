@@ -43,4 +43,9 @@ enum ProductStatus {
   boolean isSellerEditable() {
     return this == DRAFT || this == REJECTED;
   }
+
+  /** Price and stock stay editable on a live or stopped (PAUSED) product. */
+  boolean isStockPriceEditable() {
+    return isSellerEditable() || this == LIVE || this == PAUSED;
+  }
 }
