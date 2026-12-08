@@ -148,6 +148,11 @@
     "noOrders": "No orders yet",
     "signInToCheckout": "Sign in to check out"
   },
+  "rm": {
+    "reasonLabel": "Reason (required)",
+    "reasonRequired": "Enter a reason to continue.",
+    "cancel": "Cancel"
+  },
   "cn": {
     "signIn": "Sign in to the console",
     "email": "Staff email",

@@ -1,0 +1,7 @@
+{
+  "rm": {
+    "reasonLabel": "Reason (required)",
+    "reasonRequired": "Enter a reason to continue.",
+    "cancel": "Cancel"
+  }
+}
