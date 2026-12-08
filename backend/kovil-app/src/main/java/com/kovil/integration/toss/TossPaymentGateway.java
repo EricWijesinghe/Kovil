@@ -5,7 +5,6 @@ import com.kovil.payment.api.PaymentGateway;
 import com.kovil.payment.api.PaymentGatewayUnavailableException;
 import com.kovil.payment.api.PaymentRejectedException;
 import com.kovil.payment.api.RefundAccount;
-import com.kovil.system.api.IntegrationCredentials;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
@@ -41,22 +40,14 @@ class TossPaymentGateway implements PaymentGateway {
   private static final String HMAC_ALGORITHM = "HmacSHA256";
   private static final String DEFAULT_REJECT_CODE = "TOSS_REJECTED";
 
-  private static final String SECRET_KEY = "integrations.toss.secret_key";
-  private static final String WEBHOOK_SECRET = "integrations.toss.webhook_secret";
-  private static final String MODE = "integrations.toss.mode";
-  private static final String VENDOR = "toss";
-  private static final String LIVE_PREFIX = "live_";
   private static final String UNCONFIGURED = "Toss is not configured";
 
   private final RestClient client;
-  private final TossProperties properties;
-  private final IntegrationCredentials credentials;
+  private final TossCredentials toss;
   private final ObjectMapper json;
 
-  TossPaymentGateway(
-      TossProperties properties, IntegrationCredentials credentials, ObjectMapper json) {
-    this.properties = properties;
-    this.credentials = credentials;
+  TossPaymentGateway(TossProperties properties, TossCredentials toss, ObjectMapper json) {
+    this.toss = toss;
     this.json = json;
     var factory = new SimpleClientHttpRequestFactory();
     factory.setConnectTimeout(properties.connectTimeout());
@@ -74,29 +65,17 @@ class TossPaymentGateway implements PaymentGateway {
             .build();
   }
 
-  /**
-   * Control-center key first, env fallback second. A disabled or unset provider refuses, and a DB
-   * key must match the configured mode (env keys are checked at startup by TossConfig).
-   */
+  /** Control-center key first, env fallback second. A disabled or unset provider refuses. */
   private String secretKey() {
-    if (!credentials.enabled(VENDOR)) {
+    if (!toss.enabled()) {
       throw new PaymentGatewayUnavailableException("Toss is disabled", null);
     }
-    Optional<String> stored = credentials.secret(SECRET_KEY);
-    if (stored.isPresent()) {
-      String mode = credentials.text(MODE).orElse("test");
-      boolean live = stored.get().startsWith(LIVE_PREFIX);
-      if (live != "live".equals(mode)) {
-        throw new PaymentGatewayUnavailableException("Toss key does not match mode", null);
-      }
-      return stored.get();
+    try {
+      return toss.secretKey()
+          .orElseThrow(() -> new PaymentGatewayUnavailableException(UNCONFIGURED, null));
+    } catch (IllegalStateException mismatch) {
+      throw new PaymentGatewayUnavailableException("Toss key does not match mode", null);
     }
-    return nonEmpty(properties.secretKey())
-        .orElseThrow(() -> new PaymentGatewayUnavailableException(UNCONFIGURED, null));
-  }
-
-  private static Optional<String> nonEmpty(String value) {
-    return value == null || value.isEmpty() ? Optional.empty() : Optional.of(value);
   }
 
   @Override
@@ -169,8 +148,8 @@ class TossPaymentGateway implements PaymentGateway {
    */
   @Override
   public boolean verifyWebhookSignature(byte[] rawBody, String signatureHeader) {
-    Optional<String> secret = webhookSecret();
-    if (signatureHeader == null || secret.isEmpty() || !credentials.enabled(VENDOR)) {
+    Optional<String> secret = toss.webhookSecret();
+    if (signatureHeader == null || secret.isEmpty() || !toss.enabled()) {
       return false;
     }
     String expected = Base64.getEncoder().encodeToString(hmac(rawBody, secret.get()));
@@ -211,11 +190,6 @@ class TossPaymentGateway implements PaymentGateway {
     } catch (RuntimeException e) {
       return json.createObjectNode();
     }
-  }
-
-  private Optional<String> webhookSecret() {
-    Optional<String> stored = credentials.secret(WEBHOOK_SECRET);
-    return stored.isPresent() ? stored : nonEmpty(properties.webhookSecret());
   }
 
   private static byte[] hmac(byte[] rawBody, String webhookSecret) {

@@ -1,5 +1,6 @@
 package com.kovil.integration.tosscashreceipt.internal;
 
+import com.kovil.integration.toss.TossCredentials;
 import com.kovil.integration.toss.TossProperties;
 import com.kovil.taxinvoice.api.CashReceiptProvider;
 import java.nio.charset.StandardCharsets;
@@ -15,7 +16,8 @@ import org.springframework.web.client.RestClient;
 /**
  * Toss cash receipt adapter: POST /v1/cash-receipts (endpoint and field names from the public
  * reference, UNVERIFIED against a live key). Env-gated by kovil.cash-receipt.provider=toss.
- * Idempotency-Key is our row id, so a retry cannot issue a second receipt for the same row.
+ * Idempotency-Key is our row id, so a retry cannot issue a second receipt for the same row. Key
+ * resolves per call from the control center, so an unset key is dormant rather than fatal.
  */
 @Component
 @ConditionalOnProperty(name = "kovil.cash-receipt.provider", havingValue = "toss")
@@ -28,20 +30,15 @@ class TossCashReceiptGateway implements CashReceiptProvider {
           "EXPENSE_PROOF", "지출증빙");
 
   private final RestClient client;
-  private final String authorization;
+  private final TossCredentials credentials;
 
-  TossCashReceiptGateway(TossProperties properties) {
-    if (properties.secretKey().isBlank()) {
-      throw new IllegalStateException("kovil.toss.secret-key is required for cash receipts");
-    }
+  TossCashReceiptGateway(TossProperties properties, TossCredentials credentials) {
+    this.credentials = credentials;
     var factory = new SimpleClientHttpRequestFactory();
     factory.setConnectTimeout(3_000);
     factory.setReadTimeout(10_000);
     this.client =
         RestClient.builder().baseUrl(properties.baseUrl()).requestFactory(factory).build();
-    String raw = properties.secretKey() + ":";
-    this.authorization =
-        "Basic " + Base64.getEncoder().encodeToString(raw.getBytes(StandardCharsets.UTF_8));
   }
 
   @Override
@@ -50,6 +47,7 @@ class TossCashReceiptGateway implements CashReceiptProvider {
     if (type == null) {
       throw new IllegalArgumentException("unknown purpose " + command.purpose());
     }
+    String authorization = authorization();
     Map<String, Object> body =
         Map.of(
             "orderId", command.orderId(),
@@ -73,5 +71,17 @@ class TossCashReceiptGateway implements CashReceiptProvider {
     return new IssueResult(
         String.valueOf(response.get("receiptKey")),
         response.get("receiptUrl") == null ? null : String.valueOf(response.get("receiptUrl")));
+  }
+
+  private String authorization() {
+    if (!credentials.enabled()) {
+      throw new IllegalStateException("Toss is disabled");
+    }
+    String key =
+        credentials
+            .secretKey()
+            .orElseThrow(() -> new IllegalStateException("Toss is not configured"));
+    String raw = key + ":";
+    return "Basic " + Base64.getEncoder().encodeToString(raw.getBytes(StandardCharsets.UTF_8));
   }
 }
