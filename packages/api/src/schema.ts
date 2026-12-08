@@ -6050,6 +6050,7 @@ export interface components {
         CouponClaimRequest: {
             code: string;
         };
+        /** @description Null couponIds picks the largest-discount combination; null or 0 points spends none. */
         CheckoutPreviewRequest: {
             couponIds?: string[] | null;
             /** Format: int64 */
