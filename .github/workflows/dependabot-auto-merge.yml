@@ -56,11 +56,11 @@ jobs:
       - name: Hold non-security major
         if: steps.pr.outputs.number != '' && steps.pr.outputs.major == 'true'
         run: |
-          gh pr comment "${{ steps.pr.outputs.number }}" --body "Major version bump, not a security fix: left open for manual review (owner policy)."
+          gh pr comment "${{ steps.pr.outputs.number }}" --repo "$GITHUB_REPOSITORY" --body "Major version bump, not a security fix: left open for manual review (owner policy)."
 
       - name: Enable squash auto-merge
         if: steps.pr.outputs.number != '' && steps.pr.outputs.major == 'false'
-        run: gh pr merge "${{ steps.pr.outputs.number }}" --auto --squash
+        run: gh pr merge "${{ steps.pr.outputs.number }}" --repo "$GITHUB_REPOSITORY" --auto --squash
 
   lockfile:
     if: >-
