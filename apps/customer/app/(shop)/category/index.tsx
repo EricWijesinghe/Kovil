@@ -23,10 +23,10 @@ export default function CategoryScreen() {
     <Screen scroll={false}>
       <Txt variant="headline">{t("category.title")}</Txt>
       <View style={styles.body}>
-        <ScrollView style={styles.left} showsVerticalScrollIndicator={false}>
+        <ScrollView style={styles.sidebar} showsVerticalScrollIndicator={false}>
           {tree.map((n) => <MainRow key={n.id} node={n} selected={n.id === main.id} onPress={() => setMainId(n.id)} />)}
         </ScrollView>
-        <ScrollView style={styles.right} contentContainerStyle={styles.grid} showsVerticalScrollIndicator={false}>
+        <ScrollView style={styles.content} contentContainerStyle={styles.grid} showsVerticalScrollIndicator={false}>
           <Press onPress={() => openCategory(main.id, main.name)} accessibilityLabel={t("category.all", { name: main.name })} style={styles.all}>
             <Txt variant="bodyLg" tone={color.brand.bg}>{t("category.all", { name: main.name })}</Txt>
           </Press>
@@ -49,8 +49,8 @@ function MainRow({ node, selected, onPress }: { node: CategoryNode; selected: bo
 
 const styles = StyleSheet.create({
   body: { flex: 1, flexDirection: "row", gap: space.md, marginTop: space.lg },
-  left: { width: 104 },
-  right: { flex: 1 },
+  sidebar: { width: 104 },
+  content: { flex: 1 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: space.md, paddingBottom: space.xl },
   all: { width: "100%", paddingVertical: space.sm },
   mainRow: { paddingVertical: space.md, paddingHorizontal: space.sm, borderRadius: radius.lg },
