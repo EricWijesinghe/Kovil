@@ -10,9 +10,6 @@ import org.springframework.jdbc.core.simple.JdbcClient;
  */
 final class ProductSearchSql {
 
-  // shortcut: assumed free-shipping threshold, no shipping fee policy exists yet; confirm with ops
-  // before launch
-  static final long FREE_SHIPPING_MIN_KRW = 50_000L;
   // shortcut: uncalibrated cosine floor and hybrid weight; re-tune with scripts/search-eval
   static final double SEMANTIC_MIN_SIM = 0.55d;
   static final double SEMANTIC_WEIGHT = 1.0d;
@@ -99,7 +96,7 @@ final class ProductSearchSql {
     }
     if (q.freeShipping()) {
       sql.append(" AND p.price_krw >= :freeShipMin");
-      params.put("freeShipMin", FREE_SHIPPING_MIN_KRW);
+      params.put("freeShipMin", q.freeShipMinKrw());
     }
   }
 

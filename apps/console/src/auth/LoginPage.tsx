@@ -52,7 +52,7 @@ export function LoginPage() {
     <main className="console-canvas flex min-h-dvh items-center justify-center p-6">
       <div className="w-full max-w-sm">
         <div className="mb-6 flex items-center gap-3">
-          <span aria-hidden="true" className="grid size-10 place-items-center rounded-2xl bg-action text-base font-bold text-ink">K</span>
+          <span aria-hidden="true" className="grid size-10 place-items-center rounded-2xl bg-action text-base font-bold text-white">K</span>
           <h1 className="text-xl font-semibold tracking-tight">KOVIL</h1>
         </div>
         <Panel strong>

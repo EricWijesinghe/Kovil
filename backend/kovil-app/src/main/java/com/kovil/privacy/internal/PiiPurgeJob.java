@@ -1,5 +1,6 @@
 package com.kovil.privacy.internal;
 
+import com.kovil.shared.scheduling.HeartbeatJob;
 import java.time.Clock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,6 +23,7 @@ class PiiPurgeJob {
     this.clock = clock;
   }
 
+  @HeartbeatJob(value = "privacy-pii-purge", maxLagMinutes = 1560)
   @Scheduled(cron = "${kovil.privacy.purge-cron:0 40 3 * * *}", zone = "Asia/Seoul")
   void run() {
     int total = 0;

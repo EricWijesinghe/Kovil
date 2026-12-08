@@ -30,6 +30,15 @@ export interface ReturnRequestCreate {
   qty: number;
   /** Variant public id; EXCHANGE only. */
   exchangeSkuId?: string | undefined;
+  /** Required for a RETURN of a virtual-account order (ReturnQuote.refundAccountRequired). */
+  refundAccount?: RefundAccountDraft | undefined;
+}
+
+/** Buyer bank account a virtual-account refund is sent to. Mirrors RefundAccountBody in openapi. */
+export interface RefundAccountDraft {
+  bankCode: string;
+  accountNumber: string;
+  holderName: string;
 }
 
 export interface ShipmentView {
@@ -66,6 +75,7 @@ export interface ReturnQuote {
   points: { earnClawbackKrw: number; spendRestoreKrw: number };
   shippingKrw: number;
   refundKrw: number;
+  refundAccountRequired: boolean;
 }
 
 /** Read-only quote; the refund completion uses the same computation, so these numbers are the refund. */

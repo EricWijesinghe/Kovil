@@ -2,8 +2,11 @@ package com.kovil.payment.internal;
 
 import com.kovil.payment.api.PaymentApi;
 import com.kovil.payment.api.PaymentReceipt;
+import com.kovil.payment.api.RefundAccount;
+import com.kovil.payment.api.RefundAccountCodec;
 import com.kovil.payment.internal.PaymentRepository.Intent;
 import com.kovil.payment.internal.PaymentRepository.Payment;
+import com.kovil.shared.crypto.FieldCipher;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
@@ -27,16 +30,19 @@ class PaymentApiImpl implements PaymentApi {
   private final PaymentRepository repository;
   private final PaymentTransitions transitions;
   private final ApplicationEventPublisher events;
+  private final FieldCipher cipher;
   private final Clock clock;
 
   PaymentApiImpl(
       PaymentRepository repository,
       PaymentTransitions transitions,
       ApplicationEventPublisher events,
+      FieldCipher cipher,
       Clock clock) {
     this.repository = repository;
     this.transitions = transitions;
     this.events = events;
+    this.cipher = cipher;
     this.clock = clock;
   }
 
@@ -59,13 +65,27 @@ class PaymentApiImpl implements PaymentApi {
   @Override
   @Transactional
   public void cancelForOrder(UUID orderId, String reason) {
-    repository.findIntentByOrder(orderId).ifPresent(intent -> closeOrRefund(intent, reason));
+    cancelForOrder(orderId, reason, null);
   }
 
-  private void closeOrRefund(Intent intent, String reason) {
+  @Override
+  @Transactional
+  public void cancelForOrder(UUID orderId, String reason, RefundAccount refundAccount) {
+    repository
+        .findIntentByOrder(orderId)
+        .ifPresent(intent -> closeOrRefund(intent, reason, refundAccount));
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public boolean refundAccountRequired(UUID orderId) {
+    return repository.openVirtualAccountPayment(orderId);
+  }
+
+  private void closeOrRefund(Intent intent, String reason, RefundAccount refundAccount) {
     switch (intent.state()) {
       case "CREATED" -> transitions.markExpired(intent);
-      case "CONFIRMED" -> refund(intent, reason);
+      case "CONFIRMED" -> refund(intent, reason, refundAccount);
       case "WAITING_FOR_DEPOSIT" -> transitions.markFailed(intent, "ORDER_CANCELED");
       case "CONFIRMING" ->
           throw new ApiException(
@@ -80,31 +100,40 @@ class PaymentApiImpl implements PaymentApi {
    * Cancels only the unrefunded remainder at Toss, with the payment id as the cancel
    * Idempotency-Key. The row lock serializes against partial refunds; no-op when nothing remains.
    */
-  private void refund(Intent intent, String reason) {
+  private void refund(Intent intent, String reason, RefundAccount refundAccount) {
     Payment payment = confirmedPayment(intent);
     long remaining = repository.lockRemainingKrw(payment.id()).orElse(0L);
     if (remaining <= 0) {
       return; // already canceled or fully refunded
     }
-    reserve(payment, Ids.newUuidV7(), remaining, reason);
+    // Only a virtual-account payment is refunded to an account; card cancels never send one.
+    RefundAccount sent = "VBANK".equals(payment.method()) ? refundAccount : null;
+    reserve(payment, Ids.newUuidV7(), remaining, reason, sent);
   }
 
   /** Reserves the refund in this transaction; the PG call runs after commit (see settler). */
-  private void reserve(Payment payment, UUID refundId, long amountKrw, String reason) {
+  private void reserve(
+      Payment payment, UUID refundId, long amountKrw, String reason, RefundAccount account) {
     if (!repository.addRefunded(payment.id(), amountKrw, 0L)) {
       throw new ApiException(
           HttpStatus.CONFLICT,
           PaymentErrors.REFUND_EXCEEDS_CAPTURED,
           "refund exceeds captured amount");
     }
-    repository.insertPendingRefund(refundId, payment.id(), amountKrw, reason);
+    repository.insertPendingRefund(
+        refundId, payment.id(), amountKrw, reason, RefundAccountCodec.seal(cipher, account));
     events.publishEvent(new RefundReserved(refundId));
   }
 
   @Override
   @Transactional
   public void refundPartial(
-      UUID orderId, long amountKrw, long retainedKrw, String reason, UUID refundKey) {
+      UUID orderId,
+      long amountKrw,
+      long retainedKrw,
+      String reason,
+      UUID refundKey,
+      RefundAccount refundAccount) {
     Intent intent =
         repository
             .findIntentByOrder(orderId)
@@ -116,7 +145,16 @@ class PaymentApiImpl implements PaymentApi {
     if (amountKrw <= 0 || amountKrw > payment.amountKrw()) {
       throw new IllegalArgumentException("refund amount out of range: " + amountKrw);
     }
-    if (!repository.insertPendingRefund(refundKey, payment.id(), amountKrw, reason)) {
+    boolean virtualAccount = "VBANK".equals(payment.method());
+    if (virtualAccount && refundAccount == null) {
+      throw new ApiException(
+          HttpStatus.UNPROCESSABLE_CONTENT,
+          ErrorCode.VALIDATION_FAILED,
+          "refundAccount is required to refund a virtual-account payment");
+    }
+    RefundAccount sent = virtualAccount ? refundAccount : null;
+    if (!repository.insertPendingRefund(
+        refundKey, payment.id(), amountKrw, reason, RefundAccountCodec.seal(cipher, sent))) {
       return; // replayed refund key: already reserved or settled
     }
     if (!repository.addRefunded(payment.id(), amountKrw, retainedKrw)) {

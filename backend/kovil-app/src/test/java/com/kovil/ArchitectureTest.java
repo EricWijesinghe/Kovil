@@ -64,6 +64,9 @@ class ArchitectureTest {
           noClasses()
               .that()
               .resideOutsideOfPackage("com.kovil." + module + "..")
+              // End-to-end money ITs drive several modules on purpose; they are test code only.
+              .and()
+              .resideOutsideOfPackage("com.kovil.money..")
               .should()
               .dependOnClassesThat()
               .resideInAPackage("com.kovil." + module + ".internal..");

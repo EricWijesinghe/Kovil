@@ -1,6 +1,7 @@
 package com.kovil.settlement.internal;
 
 import com.kovil.settlement.api.PayoutGateway;
+import com.kovil.shared.scheduling.HeartbeatJob;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -43,6 +44,7 @@ class PayoutStatusPollJob {
     this.clock = clock;
   }
 
+  @HeartbeatJob("settlement-payout-poll")
   @Scheduled(fixedDelayString = "${kovil.settlement.payout-poll-ms:300000}")
   void pollSent() {
     Instant now = clock.instant();

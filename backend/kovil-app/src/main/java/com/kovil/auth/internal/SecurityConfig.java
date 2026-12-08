@@ -30,6 +30,9 @@ class SecurityConfig {
 
   static final String[] PUBLIC_ROUTES = {
     "/v1/health",
+    // Health for the load balancer and CI smoke; show-details stays never.
+    "/actuator/health",
+    "/actuator/health/**",
     "/.well-known/jwks.json",
     "/v1/auth/password/sign-up",
     "/v1/auth/password/sign-in",
@@ -59,6 +62,8 @@ class SecurityConfig {
     "/v1/products/*/reviews",
     "/v1/products/*/review-summary",
     "/v1/products/*/questions",
+    "/v1/config/public",
+    "/v1/config/stream",
     "/v1/payments/fail",
     "/v1/recently-viewed/products",
     "/v1/me/privacy/documents/current",

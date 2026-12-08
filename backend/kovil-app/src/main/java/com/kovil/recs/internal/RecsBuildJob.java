@@ -1,5 +1,6 @@
 package com.kovil.recs.internal;
 
+import com.kovil.shared.scheduling.HeartbeatJob;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -17,6 +18,7 @@ class RecsBuildJob {
     this.service = service;
   }
 
+  @HeartbeatJob(value = "recs-build", maxLagMinutes = 1560)
   @Scheduled(cron = "${kovil.recs.cron:0 30 3 * * *}")
   void run() {
     int products = service.rebuild();

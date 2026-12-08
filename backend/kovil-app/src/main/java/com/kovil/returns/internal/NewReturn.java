@@ -13,4 +13,5 @@ record NewReturn(
     ReturnReason reason,
     String note,
     int qty,
-    Long exchangeVariantId) {}
+    Long exchangeVariantId,
+    byte[] refundAccountEnc) {}

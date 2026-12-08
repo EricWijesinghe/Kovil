@@ -26,8 +26,8 @@ class AiConfig {
 
   @Bean
   @ConditionalOnProperty(prefix = "kovil.ai", name = "enabled", havingValue = "true")
-  AiProvider bedrockAiProvider(BedrockRuntimeClient client, AiProperties props) {
-    return new BedrockAiProvider(client, props, JsonMapper.builder().build());
+  AiProvider bedrockAiProvider(BedrockRuntimeClient client) {
+    return new BedrockAiProvider(client, JsonMapper.builder().build());
   }
 
   @Bean

@@ -11,6 +11,7 @@ import com.kovil.order.api.OrderEvents.OrderCancelled;
 import com.kovil.order.internal.OrderRows.OrderRow;
 import com.kovil.order.internal.OrderRows.SellerOrderRow;
 import com.kovil.payment.api.PaymentApi;
+import com.kovil.payment.api.RefundAccount;
 import com.kovil.promo.api.PromoApi;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.CursorPage;
@@ -88,6 +89,15 @@ public class OrderService {
   /** Buyer cancel: allowed only while no seller group has shipped. */
   @Transactional
   public Order cancel(long buyerId, UUID orderId, String reasonCode) {
+    return cancel(buyerId, orderId, reasonCode, null);
+  }
+
+  /**
+   * Buyer cancel with the refund account a paid virtual-account order needs. The account is checked
+   * before any state changes, so a missing one rejects the whole cancel.
+   */
+  @Transactional
+  public Order cancel(long buyerId, UUID orderId, String reasonCode, RefundAccount refundAccount) {
     OrderRow order = lockedOwnedBy(buyerId, orderId);
     boolean shipped =
         repo.sellerOrders(orderId).stream().anyMatch(s -> !s.status().beforeShipment());
@@ -95,7 +105,13 @@ public class OrderService {
       throw new ApiException(
           HttpStatus.CONFLICT, ErrorCode.ORDER_STATE_CONFLICT, "Order has already shipped");
     }
-    cancelOrder(order, reasonOrDefault(reasonCode));
+    if (refundAccount == null && payments.refundAccountRequired(orderId)) {
+      throw new ApiException(
+          HttpStatus.UNPROCESSABLE_CONTENT,
+          ErrorCode.VALIDATION_FAILED,
+          "refundAccount is required to cancel a virtual-account payment");
+    }
+    cancelOrder(order, reasonOrDefault(reasonCode), refundAccount);
     return views.detail(repo.findOrder(orderId).orElseThrow());
   }
 
@@ -109,6 +125,10 @@ public class OrderService {
 
   /** Shared by buyer cancel, timeout and payment failure. Caller holds the order row lock. */
   void cancelOrder(OrderRow order, String reason) {
+    cancelOrder(order, reason, null);
+  }
+
+  private void cancelOrder(OrderRow order, String reason, RefundAccount refundAccount) {
     order.status().moveTo(CANCELLED);
     repo.updateOrderStatus(order.id(), CANCELLED, reason);
     for (SellerOrderRow group : repo.sellerOrders(order.id())) {
@@ -117,7 +137,7 @@ public class OrderService {
     inventory.release(order.id());
     promo.release(order.id());
     timeDeals.release(order.id());
-    payments.cancelForOrder(order.id(), reason); // refunds a captured payment; retry-safe
+    payments.cancelForOrder(order.id(), reason, refundAccount); // retry-safe
     events.publishEvent(new OrderCancelled(order.id(), order.buyerId(), reason));
   }
 

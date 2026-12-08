@@ -17,6 +17,12 @@ describe("i18n", () => {
     expect(format("{n} items, {x}", { n: 3 })).toBe("3 items, {x}");
   });
 
+  it("resolves flat dotted keys (en/ko) and nested keys (other locales)", () => {
+    expect(translate("en", "dash.ordersToday")).toBe("Orders today");
+    expect(translate("ko", "dash.ordersToday")).toBe("오늘 주문");
+    expect(translate("ar", "dash.ordersToday")).toBe("طلبات اليوم");
+  });
+
   it("returns the key itself when no dictionary defines it", () => {
     expect(translate("en", "cn.does.not.exist")).toBe("cn.does.not.exist");
   });

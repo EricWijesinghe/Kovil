@@ -1,6 +1,7 @@
 package com.kovil.privacy.internal;
 
 import com.kovil.privacy.internal.ExportRepository.ExportRow;
+import com.kovil.shared.scheduling.HeartbeatJob;
 import com.kovil.user.api.UserAccount;
 import com.kovil.user.api.UserAccounts;
 import java.time.Clock;
@@ -48,6 +49,7 @@ class ExportProcessor {
     this.clock = clock;
   }
 
+  @HeartbeatJob("privacy-export")
   @Scheduled(fixedDelayString = "${kovil.privacy.export.poll-interval:PT1M}")
   void run() {
     ExportStorage store = storage.getIfAvailable();

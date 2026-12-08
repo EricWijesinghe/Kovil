@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canSubmitReturn, isWithinReturnWindow, lastDeliveredAt, returnErrorKey, returnQtyOptions } from "./policy";
+import { canSubmitReturn, isRefundAccountValid, isWithinReturnWindow, lastDeliveredAt, returnErrorKey, returnQtyOptions } from "./policy";
 
 const DAY = 24 * 60 * 60 * 1000;
 const DELIVERED = Date.parse("2026-12-01T00:00:00Z");
@@ -12,6 +12,21 @@ describe("isWithinReturnWindow", () => {
   it("rejects when not delivered or clock is before delivery", () => {
     expect(isWithinReturnWindow(null, DELIVERED)).toBe(false);
     expect(isWithinReturnWindow(DELIVERED, DELIVERED - 1)).toBe(false);
+  });
+});
+
+describe("isRefundAccountValid", () => {
+  const ok = { bankCode: "088", accountNumber: "1101234567890", holderName: "Kim Minsu" };
+  it("accepts a well-formed account", () => {
+    expect(isRefundAccountValid(ok)).toBe(true);
+    expect(isRefundAccountValid({ ...ok, bankCode: "02" })).toBe(true);
+  });
+  it("rejects bad bank codes, account numbers and holder names", () => {
+    expect(isRefundAccountValid({ ...ok, bankCode: "0088" })).toBe(false);
+    expect(isRefundAccountValid({ ...ok, accountNumber: "12" })).toBe(false);
+    expect(isRefundAccountValid({ ...ok, accountNumber: "1101-2345" })).toBe(false);
+    expect(isRefundAccountValid({ ...ok, holderName: "Kim 9" })).toBe(false);
+    expect(isRefundAccountValid({ ...ok, holderName: "" })).toBe(false);
   });
 });
 

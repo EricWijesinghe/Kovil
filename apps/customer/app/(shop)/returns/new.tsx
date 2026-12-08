@@ -1,4 +1,4 @@
-import { Button, Empty, Failed, GlassCard, Loading, Screen, Txt, color, formatKrw } from "@kovil/ui";
+import { Button, Empty, Failed, Field, GlassCard, Loading, Screen, Txt, color, formatKrw } from "@kovil/ui";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { getMyOrder } from "../../../src/api/commerce";
@@ -6,17 +6,18 @@ import type { Order, OrderItem } from "../../../src/api/commerceTypes";
 import { getProduct } from "../../../src/api/catalog";
 import type { Product } from "../../../src/api/types";
 import { ApiError } from "../../../src/api/client";
-import { getReturnQuote, listMyOrderShipments, requestReturn, type ReturnQuote, type ShipmentView } from "../../../src/api/returns";
+import { getReturnQuote, listMyOrderShipments, requestReturn, type RefundAccountDraft, type ReturnQuote, type ShipmentView } from "../../../src/api/returns";
 import { ExchangeSizePicker } from "../../../src/components/ExchangeSizePicker";
 import { useT } from "../../../src/i18n";
 import { useSession } from "../../../src/session/SessionProvider";
-import { canSubmitReturn, isWithinReturnWindow, lastDeliveredAt, returnErrorKey } from "../../../src/returns/policy";
+import { canSubmitReturn, isRefundAccountValid, isWithinReturnWindow, lastDeliveredAt, returnErrorKey } from "../../../src/returns/policy";
 import { ReturnOptions, type ReturnDraft } from "../../../src/returns/ReturnOptions";
 
 type Loaded = { order: Order; shipments: ShipmentView[] };
 type State = { status: "loading" } | { status: "error" } | { status: "ready"; data: Loaded };
 
 const INITIAL: ReturnDraft = { lineId: undefined, kind: "RETURN", reason: "CHANGED_MIND", qty: 1, exchangeSkuId: undefined };
+const NO_ACCOUNT: RefundAccountDraft = { bankCode: "", accountNumber: "", holderName: "" };
 
 /** Return or exchange request for one order line; gated to the 7-day window after delivery. */
 export default function NewReturnScreen() {
@@ -27,6 +28,7 @@ export default function NewReturnScreen() {
   const [draft, setDraft] = useState<ReturnDraft>(INITIAL);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [account, setAccount] = useState<RefundAccountDraft>(NO_ACCOUNT);
 
   const load = () => {
     if (!token || !orderId) return;
@@ -75,6 +77,13 @@ export default function NewReturnScreen() {
   const change = (patch: Partial<ReturnDraft>) =>
     setDraft((d) => ({ ...d, ...patch, exchangeSkuId: patch.kind ? undefined : d.exchangeSkuId }));
 
+  const refundAccountNeeded = quote?.refundAccountRequired === true;
+  const trimmedAccount: RefundAccountDraft = {
+    bankCode: account.bankCode.trim(),
+    accountNumber: account.accountNumber.trim(),
+    holderName: account.holderName.trim(),
+  };
+
   const submit = async () => {
     if (!token || !orderId) return;
     setBusy(true);
@@ -86,6 +95,7 @@ export default function NewReturnScreen() {
         reasonCode: draft.reason,
         qty: Math.min(draft.qty, line.qty),
         exchangeSkuId: draft.kind === "EXCHANGE" ? draft.exchangeSkuId : undefined,
+        refundAccount: refundAccountNeeded ? trimmedAccount : undefined,
       });
       router.replace({ pathname: "/(shop)/returns/[id]", params: { id: created.id } });
     } catch (e) {
@@ -113,6 +123,18 @@ export default function NewReturnScreen() {
           <Txt variant="title">{t("returns.quoteRefund")} · {formatKrw(quote.refundKrw)}</Txt>
         </GlassCard>
       ) : null}
+      {refundAccountNeeded ? (
+        <GlassCard>
+          <Txt variant="caption" dim>{t("returns.refundAccountTitle")}</Txt>
+          <Txt variant="caption" dim>{t("returns.refundAccountHint")}</Txt>
+          <Field label={t("returns.refundBank")} value={account.bankCode} keyboardType="number-pad" maxLength={3}
+            onChangeText={(v) => setAccount((a) => ({ ...a, bankCode: v }))} />
+          <Field label={t("returns.refundAccountNo")} value={account.accountNumber} keyboardType="number-pad" maxLength={20}
+            onChangeText={(v) => setAccount((a) => ({ ...a, accountNumber: v }))} />
+          <Field label={t("returns.refundHolder")} value={account.holderName} maxLength={20}
+            onChangeText={(v) => setAccount((a) => ({ ...a, holderName: v }))} />
+        </GlassCard>
+      ) : null}
       {draft.kind === "EXCHANGE" ? (
         <GlassCard>
           <Txt variant="caption" dim>{t("returns.exchangeSize")}</Txt>
@@ -125,7 +147,7 @@ export default function NewReturnScreen() {
       <Button
         label={t("returns.submit")}
         busy={busy}
-        disabled={!canSubmitReturn(draft.kind, draft.exchangeSkuId)}
+        disabled={!canSubmitReturn(draft.kind, draft.exchangeSkuId) || (refundAccountNeeded && !isRefundAccountValid(trimmedAccount))}
         onPress={() => void submit()}
       />
     </Screen>

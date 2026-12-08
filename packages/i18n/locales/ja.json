@@ -1022,14 +1022,14 @@
       "RETURN_ALREADY_OPEN": "この商品にはすでに未処理の申請があります。",
       "generic": "申請を送信できませんでした。もう一度お試しください。"
     },
-    "quoteTitle": "返金内訳",
-    "quoteGross": "返品商品",
+    "quoteTitle": "返金の内訳",
+    "quoteGross": "返品された商品",
     "quoteRecovery": "クーポン割引は適用されなくなりました",
-    "quoteWithdrawn": "このクーポンは、この注文の残りの部分には適用されなくなりました。",
-    "quotePointsClawback": "これらの商品で獲得したポイントを取り消し",
-    "quotePointsRestore": "これらの商品で使用したポイントを返却",
+    "quoteWithdrawn": "このクーポンは、この注文の残りの部分にはもう適用されません。",
+    "quotePointsClawback": "これらの商品で獲得したポイントを取り消しました",
+    "quotePointsRestore": "これらの商品で使ったポイントを復元しました",
     "quoteAdjusted": "クーポン特典を調整しました",
-    "quoteRefund": "お客様への返金"
+    "quoteRefund": "返金額"
   },
   "reviews": {
     "title": "レビュー",
@@ -1918,5 +1918,176 @@
       "reauthSubmit": "確認してアカウントを削除",
       "reauthFailed": "コードが間違っているか、期限切れです。確認して、もう一度お試しください。"
     }
+  },
+  "cc": {
+    "badge": {
+      "critical": "重大",
+      "dangerDown": "危険: 下げる",
+      "dangerUp": "危険: 上げる"
+    },
+    "verb": {
+      "raise": "上げる",
+      "lower": "下げる"
+    },
+    "diff": {
+      "title": "変更を確認",
+      "confirm": "変更を確定",
+      "cancel": "キャンセル",
+      "typeKey": "確定するには {key} と入力",
+      "scheduledAt": "{at} に適用"
+    },
+    "save": {
+      "region": "未保存の設定",
+      "count": "未保存の変更 {count} 件",
+      "discard": "破棄",
+      "review": "確認",
+      "reviewSchedule": "スケジュールを確認"
+    },
+    "schedule": {
+      "applyAt": "適用日時",
+      "clear": "クリア",
+      "none": "保留中のスケジュールはありません",
+      "at": "{at} に適用",
+      "cancel": "キャンセル",
+      "cancelFor": "{key} の予約済み変更を取り消す"
+    },
+    "history": {
+      "close": "閉じる",
+      "empty": "履歴はまだありません",
+      "version": "バージョン {version}",
+      "current": "現在",
+      "by": "{actor}、{at}",
+      "rollback": "バージョン {version} に戻す",
+      "open": "の履歴"
+    },
+    "palette": {
+      "label": "設定を検索",
+      "placeholder": "キー、名前、説明で設定を検索"
+    },
+    "secret": {
+      "set": "設定済み（値は非表示）",
+      "notSet": "未設定"
+    },
+    "err": {
+      "readOnly": "この設定は読み取り専用です",
+      "type": "値の型が正しくありません",
+      "choice": "一覧から選択してください",
+      "number": "数値を入力してください",
+      "integer": "整数を入力してください",
+      "min": "最小値を下回っています",
+      "max": "最大値を超えています",
+      "maxChars": "長すぎます",
+      "hex": "#8B70FF のような16進数の色を使用してください",
+      "cidr": "1行に1つの CIDR（例: 10.0.0.0/8）",
+      "secret": "シークレットはコンソール外で設定します",
+      "semver": "1.2.3 のようなバージョンを入力してください",
+      "schedule": {
+        "invalid": "有効な日時を選んでください",
+        "tooSoon": "5分以上先を指定してください",
+        "tooFar": "30日以内の日時を指定してください"
+      }
+    },
+    "group": {
+      "store": "ストアとブランディング",
+      "catalog": "カタログ",
+      "checkout": "チェックアウトと決済",
+      "shipping": "配送と配送業者",
+      "returns": "返品",
+      "promo": "プロモーション、クーポン、ポイント",
+      "ads": "広告",
+      "notify": "通知",
+      "i18n": "言語",
+      "search": "検索とおすすめ",
+      "ai": "AI機能と予算",
+      "trust": "信頼と安全",
+      "fraud": "不正防止ルール",
+      "seller": "販売者、手数料、支払い",
+      "security": "セキュリティ",
+      "ops": "メンテナンスと緊急停止",
+      "app": "アプリのバージョン",
+      "integrations": "連携",
+      "data": "データ、プライバシー、監視"
+    },
+    "index": {
+      "nav": "設定カテゴリ"
+    },
+    "screen": {
+      "hint": "変更は検証され、差分として確認された後、まとめて保存またはスケジュール設定されます。",
+      "history": "バージョン履歴"
+    },
+    "notice": {
+      "saved": "{applied}件の設定を保存しました。{queued}件の変更リクエストがクールダウン待ちです。",
+      "scheduled": "{count}件の変更をスケジュールしました。",
+      "rolledBack": "{key} をバージョン {version} に戻し、新しいバージョンとして保存しました。"
+    },
+    "theme": {
+      "title": "テーマのプレビュー",
+      "hint": "プレビューには候補の色のみを使います。いずれかのテキストの組み合わせがWCAG AAに失敗すると保存できません。",
+      "sampleHeading": "ストアの見出し",
+      "sampleBody": "ページ背景の本文テキスト。",
+      "sampleBanner": "プロモーションバナー",
+      "sampleButton": "今すぐ購入",
+      "contrastLabel": "コントラストチェック",
+      "invalidColour": "色は #RRGGBB の形式で指定してください",
+      "blocked": "色の組み合わせがコントラストチェックに失敗しました。保存前に修正してください。",
+      "pair": {
+        "primaryOnWhite": "白の上のプライマリ",
+        "inkOnAction": "アクション上のインク",
+        "whiteOnPrimary": "プライマリ上の白"
+      }
+    }
+  },
+  "dash": {
+    "ordersToday": "本日の注文",
+    "payoutsDue": "支払い予定",
+    "aiBudget": "AI 予算",
+    "fraudQueue": "不正検知キュー",
+    "appVersions": "アプリバージョン",
+    "systemHealth": "システム状態",
+    "widgetsTitle": "ウィジェット",
+    "customize": "カスタマイズ",
+    "save": "レイアウトを保存",
+    "cancel": "キャンセル",
+    "open": "開く",
+    "moveUp": "上へ移動",
+    "moveDown": "下へ移動"
+  },
+  "health": {
+    "db": "データベース",
+    "queueDepth": "キューの深さ",
+    "outboxLag": "アウトボックスの遅延",
+    "webhookLag": "決済 Webhook の遅延",
+    "deliveryRate": "プッシュ・SMS の配信率",
+    "aiBudgetBurn": "AI 予算の消費率",
+    "appVersions": "アプリバージョンの内訳",
+    "lastBackup": "最新のバックアップ",
+    "integrations": "連携",
+    "sqsDepth": "SQSキューの深さ",
+    "title": "システムの状態",
+    "hint": "各チェックには状態と、それを制御する設定が表示されます。",
+    "status": {
+      "OK": "OK",
+      "FAILED": "失敗",
+      "UNMEASURED": "未計測"
+    },
+    "control": "設定を開く",
+    "infra": "インフラで管理",
+    "jobLag": "定期ジョブの遅延",
+    "host": "ヒープとディスク",
+    "valkey": "Valkey キャッシュ"
+  },
+  "console": {
+    "security": {
+      "stepUpRequired": "この変更を保存するには、再度サインインして確認してください。",
+      "forbidden": "あなたのロールではこの設定を変更できません。",
+      "lockoutGuard": "コンソールからロックアウトされる可能性があります。現在の IP を維持するか、先に TOTP を登録してください。",
+      "allowlistInvalid": "一部の IP 範囲が有効な CIDR ではありません。"
+    }
+  },
+  "launchAd": {
+    "label": "広告",
+    "hideToday": "今日は表示しない",
+    "skip": "スキップ",
+    "skipIn": "{seconds}秒後にスキップ"
   }
 }

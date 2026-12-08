@@ -13,8 +13,7 @@ public record AiProperties(
     String embeddingModel,
     String chatModel,
     boolean allowCrossRegion,
-    String crossRegionPrefix,
-    long monthlyTokenBudget) {
+    String crossRegionPrefix) {
 
   static final String DEFAULT_REGION = "ap-northeast-2";
   static final String DEFAULT_EMBEDDING_MODEL = "amazon.titan-embed-text-v2:0";
@@ -26,20 +25,24 @@ public record AiProperties(
     embeddingModel = blankToDefault(embeddingModel, DEFAULT_EMBEDDING_MODEL);
     chatModel = blankToDefault(chatModel, DEFAULT_CHAT_MODEL);
     crossRegionPrefix = blankToDefault(crossRegionPrefix, DEFAULT_PREFIX);
-    if (monthlyTokenBudget < 0) {
-      throw new IllegalStateException("kovil.ai.monthly-token-budget must be >= 0");
-    }
     if (enabled) {
       validateResidency(allowCrossRegion, chatModel, crossRegionPrefix);
     }
   }
 
-  /** Model id sent to Bedrock: prefixed only when cross-region routing is explicitly allowed. */
+  /** Configured default chat model id as sent to Bedrock. */
   String effectiveChatModel() {
-    if (!allowCrossRegion || isPrefixed(chatModel)) {
-      return chatModel;
+    return routedChatModel(chatModel);
+  }
+
+  /**
+   * Chat model id sent to Bedrock: prefixed only when cross-region routing is explicitly allowed.
+   */
+  String routedChatModel(String modelId) {
+    if (!allowCrossRegion || isPrefixed(modelId)) {
+      return modelId;
     }
-    return crossRegionPrefix + "." + chatModel;
+    return crossRegionPrefix + "." + modelId;
   }
 
   private static void validateResidency(

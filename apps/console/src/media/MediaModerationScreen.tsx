@@ -35,9 +35,9 @@ function MediaModerationView() {
       <ul className="flex flex-col gap-2">
         {(queue.data ?? []).map((m) => (
           <li key={m.id}>
-            <Button variant="ghost" className="flex w-full justify-between" aria-pressed={selected === m.id} onClick={() => setSelected(m.id)}>
+            <Button variant="ghost" className="flex w-full items-center justify-between gap-3" aria-pressed={selected === m.id} onClick={() => setSelected(m.id)}>
               <span className="tabular-nums">{m.id.slice(0, 8)} · {t("media.listing", { id: m.listingId.slice(0, 8) })}</span>
-              <Badge label={t(`media.status.${m.status}`)} />
+              <span className="shrink-0 leading-none"><Badge label={t(`media.status.${m.status}`)} /></span>
             </Button>
           </li>
         ))}

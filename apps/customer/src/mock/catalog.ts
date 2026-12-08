@@ -74,6 +74,10 @@ function variantsFor(spec: Spec): Variant[] {
   return SIZES.map((size, i) => ({ id: `${size}-${color}`.toLowerCase(), size, color, stock: spec.stock[i] ?? 0 }));
 }
 
+/** Demo badges: NEW for fresh arrivals, BEST for top sellers. */
+const NEW_IDS = new Set(["p-zip-hoodie", "p-wool-coat", "p-knit-cardigan", "p-ribbed-mock"]);
+const BEST_IDS = new Set(["p-linen-shirt", "p-cotton-tee", "p-wool-coat", "p-merino-crew"]);
+
 function toProduct(spec: Spec): Product {
   const palette = PALETTES[spec.palette];
   if (!palette) throw new Error(`unknown palette ${spec.palette}`);
@@ -91,6 +95,8 @@ function toProduct(spec: Spec): Product {
     variants: variantsFor(spec),
     sizeChart: CHART,
     seller,
+    isNew: NEW_IDS.has(spec.id),
+    isBest: BEST_IDS.has(spec.id),
   };
 }
 

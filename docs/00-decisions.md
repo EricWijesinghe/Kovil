@@ -262,6 +262,38 @@ Rules:
 - **Rev.3 addendum (2026-12-08, lead decision): no gradients anywhere.** Hero, cards, product art, tiles, glass sheen, icon tiers, skeleton band and the Aurora backdrop are flat fills. The hero is white or `#F5F5F7` with product art on soft-shadowed white cards. The single accent is a flat saffron action fill with ink text on primary CTAs only. Secondary buttons are white glass with ink text. Brand indigo is for the logo and identity only. `gradient.cta` and `gradient.tiles` remain exported for compatibility but are no longer rendered.
 - Shortcut: console `apps/console/src/index.css` is synced to the new values only because `check:tokens` gates the names it shares. Its dark body and trust/urgency text need a light console migration to reach AA on the dark body. Upgrade when the console moves to light.
 
+**Rev.4 (2026-12-08): HireVisa-inspired colour and real liquid glass. Supersedes the saffron CTA, the flat-only Aurora and the "no gradients" rule in rev.3 for glass and motion.** Owner feedback: glass does not read as Apple-level glass or watery motion, and the palette is not attractive enough for foreign residents. Reference studied for mood only (airy sky-blue washes, vivid royal-blue brand, glossy blue illustrations, sunny yellow sparkle, navy text). No art, logo or exact copy.
+
+| Role | Token | Value | Job |
+|---|---|---|---|
+| page | `color.light.bg` | `#FFFFFF` | white base |
+| sky wash | `color.sky.wash`, `wash2`, `pill` | `#EEF6FF`, `#E6F3FF`, `#D6EBFF` | bands, selected tab wash (non-text) |
+| primary action | `color.action.bg` | `#2563EB` fill, white label (5.2:1); text links `#1D4ED8` | main CTA (replaces saffron) |
+| brand | `color.brand.bg` / `text` | `#1D4ED8` / `#1D4ED8` | identity, selection, focus, icons |
+| trust | `color.trust.bg` / `text` | `#1E5BD8` | payment, verified seller |
+| deals | `color.saffron` | `#F5A524` fill, ink label | deals and warm urgency accent only, never text |
+| sparkle | `color.sparkle.bg` / `onBg` | `#FFC93C`, ink `#1B2B44` | highlights and badges |
+| savings | `color.savings.*` | `#0E7A4B` | you save |
+| urgency | `color.urgency.*` | `#C23E1A` coral-red | time or scarcity facts |
+| ink | `color.text`, `textDim`, `textFaint` | `#1B2B44`, `#4A5A72`, `#5A6A82` | navy text, all AA on white and sky wash |
+| aurora | `color.blob.sky`, `periwinkle`, `mint`, `sun` | `#7CC4FF`, `#9AA8FF`, `#6EE7C1`, `#FFE27A` | watery backdrop only |
+
+Components:
+- `AquaBackdrop` (= `Aurora`): four soft blobs drifting on 20-40 s loops (CSS keyframes on web, Reanimated on native, BlurView over them). `Screen` renders it by default; `calm` surfaces opt out. Reduce motion: static.
+- `LiquidGlass` (used by `Glass` off iOS 26): web = `backdrop-filter: blur(px) saturate(180%)`, specular radial highlight, inner rim, slow sheen sweep, and a refraction layer `url(#kovil-liquid)` (SVG turbulence + displacement, baseFrequency animated by SMIL). Native = BlurView + top-left specular LinearGradient. iOS 26 keeps `GlassView`.
+- Glass fill lowered to 42 / 54 / 70 % white (thin / regular / thick, `glassMaterial.ts`) so the aurora refracts through; was 70-86 % in rev.3.
+- `Press`: jelly squash (snappy down, bouncy spring back), ripple from the touch point (`RIPPLE_MS` 480), ink highlight. Reduced motion: colour only.
+- Motion math in `motion.ts` (`jellyScale`, `rippleRadius`, `rippleMaxRadius`, `liquidLevel`, `shimmerOffset`, `aquaDrift`, `aquaPeriodS`), unit tested.
+
+Rules:
+- Glass on plain white is invisible. Every glass surface needs coloured, softly moving content behind it (`AquaBackdrop` via `Screen`).
+- Text on any surface passes WCAG 2.2 AA (`packages/ui/test/contrast.test.mjs`). Ink label on fills; white label only on blue, savings, urgency, trust, danger.
+- Colour-literal guard covers `action`, `sparkle` and `saffron` roles, as well as savings, urgency and trust.
+- Glass highlights and the aurora are the only gradients. Data, price and status colour stay flat.
+- Shortcut: Liquid edge refraction is a Chrome/Chromium effect (`url()` in backdrop-filter). Safari shows the blur and specular layers only. Upgrade when Safari supports SVG backdrop filters.
+- Shortcut: native aurora uses BlurView over four blobs. On low-end Android this is the most expensive surface; measure before adding more.
+- Shortcut: liquid fill (`liquidLevel`) is math only, no component uses it yet.
+
 ### ADR-031 · Payments
 Sequence (order `CREATED` → `PAID`):
 1. `POST /v1/orders` (Idempotency-Key) → server computes totals, reserves stock (TTL 15 min), returns `orderId`, `amount`.

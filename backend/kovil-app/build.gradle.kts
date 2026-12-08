@@ -5,6 +5,8 @@ plugins {
 dependencies {
     implementation(platform("org.springframework.boot:spring-boot-dependencies:${libs.versions.springBoot.get()}"))
     implementation(libs.spring.boot.starter.webmvc)
+    // RestClient.Builder auto-configuration (spring.http.clients.* timeouts) lives here in Boot 4.
+    implementation("org.springframework.boot:spring-boot-restclient")
     implementation(libs.spring.boot.starter.jdbc)
     implementation(libs.spring.boot.starter.flyway)
     implementation(libs.spring.boot.starter.actuator)

@@ -2,6 +2,7 @@ package com.kovil.settlement.internal;
 
 import com.kovil.settlement.api.SettlementSource;
 import com.kovil.settlement.api.SettlementSource.SoldLine;
+import com.kovil.shared.scheduling.HeartbeatJob;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -44,6 +45,7 @@ class ReconBreakJob {
     this.clock = clock;
   }
 
+  @HeartbeatJob(value = "settlement-recon-break", maxLagMinutes = 1560)
   @Scheduled(cron = "0 30 9 * * *", zone = "Asia/Seoul")
   void runDaily() {
     run(LocalDate.now(clock.withZone(KST)).minusDays(1));

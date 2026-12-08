@@ -1,6 +1,7 @@
 package com.kovil.notify.internal;
 
 import com.kovil.notify.internal.DeviceTokenRepository.PendingTicket;
+import com.kovil.shared.scheduling.HeartbeatJob;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -34,6 +35,7 @@ class PushReceiptChecker {
     this.clock = clock;
   }
 
+  @HeartbeatJob("push-receipt-check")
   @Scheduled(fixedDelayString = "${kovil.notify.push.receipt-poll-ms:900000}")
   void check() {
     ExpoPushGateway gateway = expo.getIfAvailable();

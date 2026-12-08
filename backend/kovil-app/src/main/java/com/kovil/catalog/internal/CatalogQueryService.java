@@ -13,6 +13,7 @@ import com.kovil.seller.api.SellerApi;
 import com.kovil.seller.api.SellerIdentityView;
 import com.kovil.shared.web.CursorPage;
 import com.kovil.shared.web.Limit;
+import com.kovil.system.SettingsService;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -33,18 +34,21 @@ public class CatalogQueryService {
   private final ProductFacets facets;
   private final SellerApi sellers;
   private final SemanticRerank semantic;
+  private final SettingsService settings;
 
   public CatalogQueryService(
       CatalogQueryRepository queries,
       ProductRepository products,
       ProductFacets facets,
       SellerApi sellers,
-      SemanticRerank semantic) {
+      SemanticRerank semantic,
+      SettingsService settings) {
     this.queries = queries;
     this.products = products;
     this.facets = facets;
     this.sellers = sellers;
     this.semantic = semantic;
+    this.settings = settings;
   }
 
   @Transactional(readOnly = true)
@@ -91,11 +95,13 @@ public class CatalogQueryService {
         products.images(core.id()),
         variants,
         chart,
-        seller);
+        seller,
+        CatalogQueryRepository.isNew(core.createdAt()),
+        CatalogQueryRepository.isBest(publicId));
   }
 
   private ProductListPage page(Long root, ListRequest req) {
-    ProductQuery q = toQuery(root, req);
+    ProductQuery q = toQuery(root, req, freeShipMin());
     int size = Limit.clamp(req.limit());
     CatalogCursor cursor = CatalogCursor.decode(req.cursor());
     String vector = semantic.vectorFor(q).orElse(null);
@@ -113,7 +119,12 @@ public class CatalogQueryService {
     return queries.categoryIdByPublicId(publicId).orElseThrow(CatalogErrors::notFound);
   }
 
-  private static ProductQuery toQuery(Long root, ListRequest req) {
+  /** shipping.free_threshold_krw, resolved per request so an admin change lands without restart. */
+  private long freeShipMin() {
+    return settings.resolveLong("shipping.free_threshold_krw");
+  }
+
+  private static ProductQuery toQuery(Long root, ListRequest req, long freeShipMin) {
     if (req.fit() != null && !FITS.contains(req.fit())) {
       throw CatalogErrors.invalid("fit");
     }
@@ -136,6 +147,7 @@ public class CatalogQueryService {
         req.minPriceKrw(),
         req.maxPriceKrw(),
         req.freeShipping(),
+        freeShipMin,
         sort,
         lang(req.lang()));
   }

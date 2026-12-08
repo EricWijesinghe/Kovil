@@ -1,5 +1,6 @@
 package com.kovil.order.api;
 
+import com.kovil.payment.api.RefundAccountBody;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -9,9 +10,10 @@ public final class OrderDtos {
 
   private OrderDtos() {}
 
-  public record CheckoutRequest(UUID addressId, List<UUID> couponIds) {
+  /** points is whole KRW of loyalty points to spend; null or 0 spends none. */
+  public record CheckoutRequest(UUID addressId, List<UUID> couponIds, Long points) {
     public CheckoutRequest(UUID addressId) {
-      this(addressId, List.of());
+      this(addressId, List.of(), 0L);
     }
   }
 
@@ -53,7 +55,7 @@ public final class OrderDtos {
   public record OrderSummary(
       UUID id, String orderNo, String status, long totalKrw, Instant createdAt) {}
 
-  public record OrderCancelRequest(String reasonCode) {}
+  public record OrderCancelRequest(String reasonCode, RefundAccountBody refundAccount) {}
 
   public record ShipmentRequest(String carrierCode, String trackingNo) {}
 

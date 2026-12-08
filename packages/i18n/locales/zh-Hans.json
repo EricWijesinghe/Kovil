@@ -1023,13 +1023,13 @@
       "generic": "申请发送失败，请重试。"
     },
     "quoteTitle": "退款明细",
-    "quoteGross": "退回商品",
-    "quoteRecovery": "优惠券折扣不再适用",
+    "quoteGross": "退回的商品",
+    "quoteRecovery": "优惠券折扣已不再适用",
     "quoteWithdrawn": "该优惠券不再适用于本订单的其余部分。",
-    "quotePointsClawback": "这些商品获得的积分已被收回",
-    "quotePointsRestore": "这些商品使用的积分已恢复",
+    "quotePointsClawback": "已收回这些商品获得的积分",
+    "quotePointsRestore": "已恢复这些商品使用的积分",
     "quoteAdjusted": "优惠券权益已调整",
-    "quoteRefund": "退还给您"
+    "quoteRefund": "退还给您的金额"
   },
   "reviews": {
     "title": "评价",
@@ -1918,5 +1918,176 @@
       "reauthSubmit": "验证并删除账户",
       "reauthFailed": "验证码错误或已过期，请检查后重试。"
     }
+  },
+  "cc": {
+    "badge": {
+      "critical": "关键",
+      "dangerDown": "危险：降低",
+      "dangerUp": "危险：提高"
+    },
+    "verb": {
+      "raise": "提高",
+      "lower": "降低"
+    },
+    "diff": {
+      "title": "审阅更改",
+      "confirm": "确认更改",
+      "cancel": "取消",
+      "typeKey": "输入 {key} 以确认",
+      "scheduledAt": "将于 {at} 生效"
+    },
+    "save": {
+      "region": "未保存的设置",
+      "count": "{count} 项未保存的更改",
+      "discard": "放弃",
+      "review": "审阅",
+      "reviewSchedule": "审阅计划"
+    },
+    "schedule": {
+      "applyAt": "生效时间",
+      "clear": "清除",
+      "none": "没有待执行的计划",
+      "at": "将于 {at} 生效",
+      "cancel": "取消",
+      "cancelFor": "取消 {key} 的计划更改"
+    },
+    "history": {
+      "close": "关闭",
+      "empty": "暂无历史记录",
+      "version": "版本 {version}",
+      "current": "当前",
+      "by": "{actor}，{at}",
+      "rollback": "回滚到版本 {version}",
+      "open": "的历史记录"
+    },
+    "palette": {
+      "label": "搜索设置",
+      "placeholder": "按键名、名称或说明搜索设置"
+    },
+    "secret": {
+      "set": "已设置（值已隐藏）",
+      "notSet": "未设置"
+    },
+    "err": {
+      "readOnly": "此设置为只读",
+      "type": "值类型不正确",
+      "choice": "请从列出的选项中选择一个",
+      "number": "请输入数字",
+      "integer": "请输入整数",
+      "min": "低于最小值",
+      "max": "高于最大值",
+      "maxChars": "过长",
+      "hex": "请使用十六进制颜色，例如 #8B70FF",
+      "cidr": "每行一个 CIDR，例如 10.0.0.0/8",
+      "secret": "密钥需在控制台之外设置",
+      "semver": "请使用类似 1.2.3 的版本号",
+      "schedule": {
+        "invalid": "请选择有效的日期和时间",
+        "tooSoon": "请至少提前 5 分钟安排",
+        "tooFar": "请最多提前 30 天安排"
+      }
+    },
+    "group": {
+      "store": "店铺与品牌",
+      "catalog": "商品目录",
+      "checkout": "结账与支付",
+      "shipping": "配送与快递",
+      "returns": "退货",
+      "promo": "促销、优惠券与积分",
+      "ads": "广告",
+      "notify": "通知",
+      "i18n": "语言",
+      "search": "搜索与推荐",
+      "ai": "AI 功能与预算",
+      "trust": "信任与安全",
+      "fraud": "欺诈规则",
+      "seller": "卖家、费用与提现",
+      "security": "安全",
+      "ops": "维护与紧急开关",
+      "app": "应用版本",
+      "integrations": "集成",
+      "data": "数据、隐私与监控"
+    },
+    "index": {
+      "nav": "设置分类"
+    },
+    "screen": {
+      "hint": "变更会先经过检查，以差异形式审阅，然后一并保存或定时执行。",
+      "history": "版本历史"
+    },
+    "notice": {
+      "saved": "已保存 {applied} 项设置。{queued} 项变更请求正在等待冷却期结束。",
+      "scheduled": "已安排 {count} 项变更。",
+      "rolledBack": "{key} 已以新版本的形式回滚到版本 {version}。"
+    },
+    "theme": {
+      "title": "主题预览",
+      "hint": "预览仅使用候选颜色。若任一文字组合未通过 WCAG AA，将阻止保存。",
+      "sampleHeading": "您的店铺标题",
+      "sampleBody": "页面背景上的正文文字。",
+      "sampleBanner": "促销横幅",
+      "sampleButton": "立即购买",
+      "contrastLabel": "对比度检查",
+      "invalidColour": "颜色必须为 #RRGGBB 格式",
+      "blocked": "有一组颜色未通过对比度检查，请先修正再保存。",
+      "pair": {
+        "primaryOnWhite": "白底上的主色",
+        "inkOnAction": "操作按钮上的文字色",
+        "whiteOnPrimary": "主色上的白色"
+      }
+    }
+  },
+  "dash": {
+    "ordersToday": "今日订单",
+    "payoutsDue": "待付款项",
+    "aiBudget": "AI 预算",
+    "fraudQueue": "风控队列",
+    "appVersions": "应用版本",
+    "systemHealth": "系统健康",
+    "widgetsTitle": "小组件",
+    "customize": "自定义",
+    "save": "保存布局",
+    "cancel": "取消",
+    "open": "打开",
+    "moveUp": "上移",
+    "moveDown": "下移"
+  },
+  "health": {
+    "db": "数据库",
+    "queueDepth": "队列深度",
+    "outboxLag": "Outbox 延迟",
+    "webhookLag": "支付 Webhook 延迟",
+    "deliveryRate": "推送与短信送达率",
+    "aiBudgetBurn": "AI 预算消耗",
+    "appVersions": "应用版本分布",
+    "lastBackup": "最近备份",
+    "integrations": "集成",
+    "sqsDepth": "SQS 队列深度",
+    "title": "系统健康",
+    "hint": "每项检查都会显示其状态以及控制它的设置。",
+    "status": {
+      "OK": "正常",
+      "FAILED": "失败",
+      "UNMEASURED": "未测量"
+    },
+    "control": "打开设置",
+    "infra": "由基础设施管理",
+    "jobLag": "定时任务延迟",
+    "host": "堆内存与磁盘",
+    "valkey": "Valkey 缓存"
+  },
+  "console": {
+    "security": {
+      "stepUpRequired": "请重新登录以确认后保存此更改。",
+      "forbidden": "您的角色无法更改此设置。",
+      "lockoutGuard": "这可能会将您锁在控制台之外。请保留当前 IP 或先绑定 TOTP。",
+      "allowlistInvalid": "一个或多个 IP 范围不是有效的 CIDR。"
+    }
+  },
+  "launchAd": {
+    "label": "广告",
+    "hideToday": "今天不再显示",
+    "skip": "跳过",
+    "skipIn": "{seconds} 秒后跳过"
   }
 }

@@ -44,7 +44,7 @@ export function contrast(fgRgb, bgRgb) {
 const TEXT = (fg, bgs) => bgs.map((bg) => ({ fg, bg, min: AA_TEXT }));
 const UI = (fg, bgs) => bgs.map((bg) => ({ fg, bg, min: AA_UI }));
 // Light-first (ADR-030 rev.3): text sits on white, grouped grey, the calm surface, solid glass and frosted glass.
-const SURFACES = ["color.light.bg", "color.light.paper", "color.surface.calm.bg", "color.solidGlass"];
+const SURFACES = ["color.light.bg", "color.light.paper", "color.surface.calm.bg", "color.solidGlass", "color.sky.wash", "color.sky.wash2"];
 const GLASS = ["color.glass", "color.glassStrong"];
 
 export const PAIRS = [
@@ -58,6 +58,11 @@ export const PAIRS = [
   { fg: "color.trust.onBg", bg: "color.trust.bg", min: AA_TEXT },
   { fg: "color.brand.onBg", bg: "color.brand.bg", min: AA_TEXT },
   { fg: "color.warning.onBg", bg: "color.warning.bg", min: AA_TEXT },
+  // Rev.4 sunny sparkle badges: ink label on yellow.
+  { fg: "color.sparkle.onBg", bg: "color.sparkle.bg", min: AA_TEXT },
+  { fg: "color.sparkle.text", bg: "color.sparkle.bg", min: AA_TEXT },
+  // Deal amber fill (rev.4): ink label, never text.
+  { fg: "color.ink", bg: "color.saffron", min: AA_TEXT },
   { fg: "color.onDanger", bg: "color.danger", min: AA_TEXT },
   // Coloured text on light surfaces.
   ...TEXT("color.action.text", SURFACES),
@@ -66,6 +71,7 @@ export const PAIRS = [
   ...TEXT("color.trust.text", SURFACES),
   ...TEXT("color.brand.text", SURFACES),
   ...TEXT("color.warning.text", SURFACES),
+  ...TEXT("color.sparkle.text", SURFACES),
   ...TEXT("color.success", SURFACES),
   ...TEXT("color.danger", SURFACES),
   // Light aliases stay gated for apps that still read color.light.*.

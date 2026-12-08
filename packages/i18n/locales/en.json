@@ -358,6 +358,8 @@
       "knit": "Knitwear"
     },
     "addToCart": "Add to cart",
+    "badgeNew": "NEW",
+    "badgeBest": "BEST",
     "added": "Added",
     "emptyCart": "Your cart is empty",
     "subtotal": "Subtotal",
@@ -996,6 +998,11 @@
     "exchangeSize": "Exchange size and colour",
     "exchangeUnavailable": "Exchange sizes are not available for this item yet.",
     "photos": "Attach photos (coming soon)",
+    "refundAccountTitle": "Refund account (virtual-account payment)",
+    "refundAccountHint": "Your refund is sent to this bank account. Only the buyer's own account.",
+    "refundBank": "Bank code (2-3 digits)",
+    "refundAccountNo": "Account number",
+    "refundHolder": "Account holder name",
     "submit": "Submit request",
     "kind": {
       "RETURN": "Return (refund)",
@@ -1918,5 +1925,172 @@
       "reauthSubmit": "Verify and delete account",
       "reauthFailed": "The code is wrong or expired. Check it and try again."
     }
+  },
+  "cc": {
+    "badge": {
+      "critical": "Critical",
+      "dangerDown": "Dangerous: lowering",
+      "dangerUp": "Dangerous: raising"
+    },
+    "verb": {
+      "raise": "Raise",
+      "lower": "Lower"
+    },
+    "diff": {
+      "title": "Review changes",
+      "confirm": "Confirm changes",
+      "cancel": "Cancel",
+      "typeKey": "Type {key} to confirm",
+      "scheduledAt": "Applies at {at}"
+    },
+    "save": {
+      "region": "Unsaved settings",
+      "count": "{count} unsaved change(s)",
+      "discard": "Discard",
+      "review": "Review",
+      "reviewSchedule": "Review schedule"
+    },
+    "schedule": {
+      "applyAt": "Apply at",
+      "clear": "Clear",
+      "none": "No pending schedules",
+      "at": "Applies at {at}",
+      "cancel": "Cancel",
+      "cancelFor": "Cancel scheduled change for {key}"
+    },
+    "history": {
+      "close": "Close",
+      "empty": "No history yet",
+      "version": "Version {version}",
+      "current": "current",
+      "by": "{actor} at {at}",
+      "rollback": "Roll back to version {version}",
+      "open": "History for"
+    },
+    "palette": {
+      "label": "Search settings",
+      "placeholder": "Search settings by key, name or description"
+    },
+    "secret": {
+      "set": "Set (value hidden)",
+      "notSet": "Not set"
+    },
+    "err": {
+      "readOnly": "This setting is read-only",
+      "type": "Wrong value type",
+      "choice": "Pick one of the listed options",
+      "number": "Enter a number",
+      "integer": "Enter a whole number",
+      "min": "Below the minimum",
+      "max": "Above the maximum",
+      "maxChars": "Too long",
+      "hex": "Use a hex colour like #8B70FF",
+      "cidr": "One CIDR per line, for example 10.0.0.0/8",
+      "secret": "Secrets are set outside the console",
+      "semver": "Use a version like 1.2.3",
+      "schedule": {
+        "invalid": "Pick a valid date and time",
+        "tooSoon": "Schedule at least 5 minutes ahead",
+        "tooFar": "Schedule at most 30 days ahead"
+      }
+    },
+    "group": {
+      "store": "Store and branding",
+      "catalog": "Catalog",
+      "checkout": "Checkout and payments",
+      "shipping": "Shipping and carriers",
+      "returns": "Returns",
+      "promo": "Promotions, coupons and points",
+      "ads": "Ads",
+      "notify": "Notifications",
+      "i18n": "Languages",
+      "search": "Search and recommendations",
+      "ai": "AI features and budget",
+      "trust": "Trust and safety",
+      "fraud": "Fraud rules",
+      "seller": "Sellers, fees and payouts",
+      "security": "Security",
+      "ops": "Maintenance and kill switches",
+      "app": "App versions",
+      "integrations": "Integrations",
+      "data": "Data, privacy and observability"
+    },
+    "index": {
+      "nav": "Setting categories"
+    },
+    "screen": {
+      "hint": "Changes are checked, reviewed as a diff, then saved together or scheduled.",
+      "history": "Version history"
+    },
+    "notice": {
+      "saved": "Saved {applied} setting(s). {queued} change request(s) waiting for the cooldown.",
+      "scheduled": "Scheduled {count} change(s).",
+      "rolledBack": "{key} rolled back to version {version} as a new version."
+    },
+    "theme": {
+      "title": "Theme preview",
+      "hint": "Preview uses the candidate colours only. Save is blocked if any text pair fails WCAG AA.",
+      "sampleHeading": "Your store heading",
+      "sampleBody": "Body text on the page background.",
+      "sampleBanner": "Promotion banner",
+      "sampleButton": "Shop now",
+      "contrastLabel": "Contrast checks",
+      "invalidColour": "Colour must be #RRGGBB",
+      "blocked": "A colour pair fails the contrast check. Fix it before saving.",
+      "pair": {
+        "primaryOnWhite": "Primary on white",
+        "inkOnAction": "Ink on action",
+        "whiteOnPrimary": "White on primary"
+      }
+    }
+  },
+  "dash.ordersToday": "Orders today",
+  "dash.payoutsDue": "Payouts due",
+  "dash.aiBudget": "AI budget",
+  "dash.fraudQueue": "Fraud queue",
+  "dash.appVersions": "App versions",
+  "dash.systemHealth": "System health",
+  "health.db": "Database",
+  "health.queueDepth": "Queue depth",
+  "health.outboxLag": "Outbox lag",
+  "health.webhookLag": "Payment webhook lag",
+  "health.deliveryRate": "Push and SMS delivery rate",
+  "health.aiBudgetBurn": "AI budget burn",
+  "health.appVersions": "App version distribution",
+  "health.lastBackup": "Last backup",
+  "health.integrations": "Integrations",
+  "console.security.stepUpRequired": "Confirm with a fresh sign-in to save this change.",
+  "console.security.forbidden": "Your role cannot change this setting.",
+  "console.security.lockoutGuard": "This would lock you out of the console. Keep your current IP or enroll TOTP first.",
+  "console.security.allowlistInvalid": "One or more IP ranges are not valid CIDR.",
+  "dash": {
+    "widgetsTitle": "Widgets",
+    "customize": "Customize",
+    "save": "Save layout",
+    "cancel": "Cancel",
+    "open": "Open",
+    "moveUp": "Move up",
+    "moveDown": "Move down"
+  },
+  "health": {
+    "title": "System health",
+    "hint": "Each check shows its status and the setting that controls it.",
+    "status": {
+      "OK": "OK",
+      "FAILED": "Failed",
+      "UNMEASURED": "Not measured"
+    },
+    "control": "Open setting",
+    "infra": "Managed by infrastructure",
+    "jobLag": "Scheduled job lag",
+    "host": "Heap and disk",
+    "valkey": "Valkey cache",
+    "sqsDepth": "SQS queue depth"
+  },
+  "launchAd": {
+    "label": "Ad",
+    "hideToday": "Don't show today",
+    "skip": "Skip",
+    "skipIn": "Skip in {seconds} seconds"
   }
 }

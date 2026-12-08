@@ -358,6 +358,8 @@
       "knit": "니트"
     },
     "addToCart": "장바구니 담기",
+    "badgeNew": "신상",
+    "badgeBest": "베스트",
     "added": "담았습니다",
     "emptyCart": "장바구니가 비어 있습니다",
     "subtotal": "상품 금액",
@@ -996,6 +998,11 @@
     "exchangeSize": "교환 사이즈 및 색상",
     "exchangeUnavailable": "이 상품은 아직 교환 사이즈를 선택할 수 없습니다.",
     "photos": "사진 첨부 (준비 중)",
+    "refundAccountTitle": "환불 계좌 (가상계좌 결제)",
+    "refundAccountHint": "환불금은 본인 명의 이 계좌로 입금됩니다.",
+    "refundBank": "은행 코드 (2~3자리)",
+    "refundAccountNo": "계좌번호",
+    "refundHolder": "예금주명",
     "submit": "신청하기",
     "kind": {
       "RETURN": "반품 (환불)",
@@ -1918,5 +1925,172 @@
       "reauthSubmit": "인증 후 계정 삭제",
       "reauthFailed": "코드가 틀렸거나 만료되었습니다. 확인 후 다시 시도하세요."
     }
+  },
+  "cc": {
+    "badge": {
+      "critical": "중요",
+      "dangerDown": "위험: 낮추기",
+      "dangerUp": "위험: 높이기"
+    },
+    "verb": {
+      "raise": "올리기",
+      "lower": "낮추기"
+    },
+    "diff": {
+      "title": "변경 사항 검토",
+      "confirm": "변경 확인",
+      "cancel": "취소",
+      "typeKey": "확인하려면 {key} 입력",
+      "scheduledAt": "{at}에 적용"
+    },
+    "save": {
+      "region": "저장되지 않은 설정",
+      "count": "저장되지 않은 변경 {count}건",
+      "discard": "변경 취소",
+      "review": "검토",
+      "reviewSchedule": "예약 검토"
+    },
+    "schedule": {
+      "applyAt": "적용 시각",
+      "clear": "지우기",
+      "none": "예약된 변경이 없습니다",
+      "at": "{at}에 적용",
+      "cancel": "예약 취소",
+      "cancelFor": "{key} 예약 변경 취소"
+    },
+    "history": {
+      "close": "닫기",
+      "empty": "변경 이력이 없습니다",
+      "version": "버전 {version}",
+      "current": "현재",
+      "by": "{actor} · {at}",
+      "rollback": "버전 {version}으로 되돌리기",
+      "open": "기록:"
+    },
+    "palette": {
+      "label": "설정 검색",
+      "placeholder": "키, 이름, 설명으로 설정 검색"
+    },
+    "secret": {
+      "set": "설정됨 (값 숨김)",
+      "notSet": "설정되지 않음"
+    },
+    "err": {
+      "readOnly": "읽기 전용 설정입니다",
+      "type": "값 형식이 맞지 않습니다",
+      "choice": "목록에서 선택하세요",
+      "number": "숫자를 입력하세요",
+      "integer": "정수를 입력하세요",
+      "min": "최솟값보다 작습니다",
+      "max": "최댓값보다 큽니다",
+      "maxChars": "글자 수를 초과했습니다",
+      "hex": "#8B70FF 형식의 색상을 입력하세요",
+      "cidr": "한 줄에 CIDR 하나, 예: 10.0.0.0/8",
+      "secret": "비밀값은 콘솔 밖에서 설정합니다",
+      "semver": "1.2.3 형식의 버전을 입력하세요",
+      "schedule": {
+        "invalid": "올바른 날짜와 시각을 선택하세요",
+        "tooSoon": "최소 5분 뒤로 예약하세요",
+        "tooFar": "최대 30일 뒤까지 예약할 수 있습니다"
+      }
+    },
+    "group": {
+      "store": "스토어 및 브랜딩",
+      "catalog": "카탈로그",
+      "checkout": "결제 및 결제 수단",
+      "shipping": "배송 및 택배사",
+      "returns": "반품",
+      "promo": "프로모션, 쿠폰, 포인트",
+      "ads": "광고",
+      "notify": "알림",
+      "i18n": "언어",
+      "search": "검색 및 추천",
+      "ai": "AI 기능 및 예산",
+      "trust": "신뢰 및 안전",
+      "fraud": "사기 탐지 규칙",
+      "seller": "판매자, 수수료, 정산",
+      "security": "보안",
+      "ops": "점검 및 기능 차단",
+      "app": "앱 버전",
+      "integrations": "연동",
+      "data": "데이터, 개인정보, 관측"
+    },
+    "index": {
+      "nav": "설정 카테고리"
+    },
+    "screen": {
+      "hint": "변경 사항은 검사 후 차이를 확인하고, 함께 저장하거나 예약합니다.",
+      "history": "버전 기록"
+    },
+    "notice": {
+      "saved": "설정 {applied}개를 저장했습니다. 변경 요청 {queued}건이 쿨다운 대기 중입니다.",
+      "scheduled": "변경 {count}건을 예약했습니다.",
+      "rolledBack": "{key}을(를) 버전 {version} 값으로 되돌렸습니다(새 버전으로 기록)."
+    },
+    "theme": {
+      "title": "테마 미리보기",
+      "hint": "미리보기는 입력한 색상만 사용합니다. 텍스트 쌍이 WCAG AA를 통과하지 못하면 저장할 수 없습니다.",
+      "sampleHeading": "스토어 제목",
+      "sampleBody": "페이지 배경 위의 본문 텍스트.",
+      "sampleBanner": "프로모션 배너",
+      "sampleButton": "지금 쇼핑",
+      "contrastLabel": "대비 검사",
+      "invalidColour": "색상은 #RRGGBB 형식이어야 합니다",
+      "blocked": "색상 쌍이 대비 검사에 실패합니다. 저장 전에 수정하세요.",
+      "pair": {
+        "primaryOnWhite": "흰 배경의 주조색",
+        "inkOnAction": "강조색 위의 잉크",
+        "whiteOnPrimary": "주조색 위의 흰색"
+      }
+    }
+  },
+  "dash.ordersToday": "오늘 주문",
+  "dash.payoutsDue": "정산 예정",
+  "dash.aiBudget": "AI 예산",
+  "dash.fraudQueue": "부정 거래 대기열",
+  "dash.appVersions": "앱 버전",
+  "dash.systemHealth": "시스템 상태",
+  "health.db": "데이터베이스",
+  "health.queueDepth": "큐 적체",
+  "health.outboxLag": "아웃박스 지연",
+  "health.webhookLag": "결제 웹훅 지연",
+  "health.deliveryRate": "푸시·SMS 전달률",
+  "health.aiBudgetBurn": "AI 예산 소진",
+  "health.appVersions": "앱 버전 분포",
+  "health.lastBackup": "마지막 백업",
+  "health.integrations": "연동 상태",
+  "console.security.stepUpRequired": "이 변경을 저장하려면 다시 로그인해 확인하세요.",
+  "console.security.forbidden": "현재 역할로는 이 설정을 변경할 수 없습니다.",
+  "console.security.lockoutGuard": "이 변경은 콘솔 접근을 잠글 수 있습니다. 현재 IP를 포함하거나 TOTP를 먼저 등록하세요.",
+  "console.security.allowlistInvalid": "일부 IP 범위가 올바른 CIDR 형식이 아닙니다.",
+  "dash": {
+    "widgetsTitle": "위젯",
+    "customize": "맞춤 설정",
+    "save": "레이아웃 저장",
+    "cancel": "취소",
+    "open": "열기",
+    "moveUp": "위로",
+    "moveDown": "아래로"
+  },
+  "health": {
+    "title": "시스템 상태",
+    "hint": "각 점검의 상태와 이를 제어하는 설정을 보여줍니다.",
+    "status": {
+      "OK": "정상",
+      "FAILED": "실패",
+      "UNMEASURED": "측정 안 됨"
+    },
+    "control": "설정 열기",
+    "infra": "인프라에서 관리",
+    "jobLag": "예약 작업 지연",
+    "host": "힙 및 디스크",
+    "valkey": "Valkey 캐시",
+    "sqsDepth": "SQS 큐 적체"
+  },
+  "launchAd": {
+    "label": "광고",
+    "hideToday": "오늘 하루 보지 않기",
+    "skip": "건너뛰기",
+    "skipIn": "{seconds}초 후 건너뛰기"
   }
 }

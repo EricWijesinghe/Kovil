@@ -2153,6 +2153,105 @@ paths:
           $ref: '#/components/responses/Problem'
         '404':
           $ref: '#/components/responses/Problem'
+  /v1/ads/launch:
+    get:
+      operationId: adsLaunchServe
+      summary: Serve at most one full-screen app launch creative for this device (cold start)
+      tags:
+      - ads
+      parameters:
+      - name: locale
+        in: query
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-z]{2}(-[A-Za-z]{2,4})?$
+      - name: platform
+        in: query
+        required: true
+        schema:
+          type: string
+          enum: [IOS, ANDROID, WEB]
+      - name: appVersion
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: ^[0-9]{1,6}(\.[0-9]{1,6}){0,3}$
+      - name: deviceId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: installedAt
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date-time
+      responses:
+        '200':
+          description: One eligible creative. Labelled "광고" / "Ad" by the client.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [adId, mediaKind, mediaUrl, countdownSeconds]
+                properties:
+                  adId:
+                    type: string
+                    format: uuid
+                  mediaKind:
+                    type: string
+                    enum: [IMAGE, VIDEO]
+                  mediaUrl:
+                    type: string
+                  ctaDeepLink:
+                    type: [string, "null"]
+                  countdownSeconds:
+                    type: integer
+                    description: Seconds before the skip control enables.
+        '204':
+          description: No eligible creative (disabled, quiet period, daily cap, or no match)
+        '400':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+      security: []
+  /v1/ads/launch/events:
+    post:
+      operationId: adsLaunchEvent
+      summary: Record a launch-ad impression, click, skip or close
+      tags:
+      - ads
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [adId, deviceId, kind]
+              properties:
+                adId:
+                  type: string
+                  format: uuid
+                deviceId:
+                  type: string
+                  format: uuid
+                kind:
+                  type: string
+                  enum: [IMPRESSION, CLICK, SKIP, CLOSE]
+      responses:
+        '202':
+          description: Accepted
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+      security: []
   /v1/ads/serve:
     get:
       operationId: adsServe
@@ -4018,7 +4117,6 @@ paths:
                 maxItems: 200
                 items:
                   $ref: '#/components/schemas/WalletCoupon'
-
   /v1/me/coupons/claim:
     post:
       operationId: claimCoupon
@@ -6367,6 +6465,358 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/TelecomCommissionSummary'
+  /v1/admin/settings/registry:
+    get:
+      operationId: listSettingRegistry
+      summary: All specs with effective value, source (DB|ENV|DEFAULT), version and editable flag for the caller
+      responses:
+        '200':
+          description: Registry entries
+        '403':
+          $ref: '#/components/responses/Problem'
+      x-permission: setting:read
+  /v1/admin/settings/groups/{group}:
+    put:
+      operationId: saveSettingGroup
+      summary: All-or-nothing group save; dryRun true returns the diff without writing
+      parameters:
+      - $ref: '#/components/parameters/StepUpToken'
+      - name: group
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Applied or preview result
+        '202':
+          description: At least one critical change queued as change request
+        '400':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+      x-permission: setting:write
+  /v1/admin/settings/{key}/history:
+    get:
+      operationId: listSettingHistory
+      summary: Append-only version history for one key, newest first
+      parameters:
+      - name: key
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+      responses:
+        '200':
+          description: History rows
+        '404':
+          $ref: '#/components/responses/Problem'
+      x-permission: setting:read
+  /v1/admin/settings/{key}/rollback:
+    post:
+      operationId: rollbackSetting
+      summary: Write a new version carrying the value of an older version; history is never deleted
+      parameters:
+      - $ref: '#/components/parameters/StepUpToken'
+      - name: key
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: to
+        in: query
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      responses:
+        '200':
+          description: Applied result
+        '202':
+          description: Queued change request
+        '404':
+          $ref: '#/components/responses/Problem'
+      x-permission: setting:write
+  /v1/admin/settings/schedule:
+    get:
+      operationId: listSettingSchedules
+      summary: Scheduled changes, soonest first
+      responses:
+        '200':
+          description: Schedule rows
+      x-permission: setting:read
+    post:
+      operationId: createSettingSchedule
+      summary: Schedule a change; applyAt must be 5 minutes to 30 days ahead
+      responses:
+        '201':
+          description: Created schedule
+        '400':
+          $ref: '#/components/responses/Problem'
+      x-permission: setting:write
+  /v1/admin/settings/schedule/{id}:
+    delete:
+      operationId: cancelSettingSchedule
+      summary: Cancel a pending schedule
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Cancelled schedule
+        '409':
+          $ref: '#/components/responses/Problem'
+      x-permission: setting:write
+  /v1/config/public:
+    get:
+      operationId: getPublicConfig
+      summary: Public settings and flags for an audience, with ETag and 30 s cache.
+      parameters:
+      - name: audience
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - customer
+          - console
+          default: customer
+      - name: If-None-Match
+        in: header
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Public config document.
+          headers:
+            ETag:
+              schema:
+                type: string
+            Cache-Control:
+              schema:
+                type: string
+                example: public, max-age=30
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicConfigDoc'
+        '304':
+          description: Not modified since If-None-Match.
+        '400':
+          $ref: '#/components/responses/Problem'
+        '403':
+          description: console audience without setting:read.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security: []
+  /v1/config/stream:
+    get:
+      operationId: streamConfigEvents
+      summary: SSE stream of {key, version} epoch changes, filtered to the audience.
+      parameters:
+      - name: audience
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - customer
+          - console
+          default: customer
+      - name: Last-Event-ID
+        in: header
+        required: false
+        description: Last seen version; a newer version is replayed on connect.
+        schema:
+          type: string
+      responses:
+        '200':
+          description: text/event-stream with event "config", id = version, data = LiveEvent.
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        '403':
+          description: console audience without setting:read.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security: []
+  /v1/config/ops:
+    get:
+      operationId: getOpsPublicConfig
+      summary: Public maintenance banner, read-only flag, disabled features and version floors
+      security: []
+      responses:
+        '200':
+          description: Ops public view
+  /v1/config/app-version:
+    get:
+      operationId: checkAppVersion
+      summary: Version verdict for a client platform and version
+      security: []
+      parameters:
+      - name: platform
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - customer_ios
+          - customer_android
+          - customer_web
+      - name: version
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Verdict OK, SOFT_UPDATE or HARD_UPDATE
+        '400':
+          description: Unknown platform
+  /v1/admin/ops/preview:
+    post:
+      operationId: previewOpsChange
+      summary: Server-computed confirm data for a proposed ops change
+      responses:
+        '200':
+          description: Confirm data with dangerDirection and step-up requirements
+        '409':
+          description: Not an ops key
+      x-permission: flag:read
+  /v1/admin/ops/settings/{key}:
+    post:
+      operationId: writeOpsSetting
+      summary: Apply, request, or turn off a kill switch
+      parameters:
+      - name: key
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Applied, or kill_switch_off
+        '202':
+          description: Change request created for a critical key
+        '409':
+          description: CONFIRM_REQUIRED for a dangerous change without confirm
+      x-permission: flag:write
+  /v1/admin/ops/feature-checks/{key}:
+    post:
+      operationId: runFeatureCheck
+      summary: Run the registered self-test and record the outcome
+      parameters:
+      - name: key
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Recorded result with ok and ranAt
+        '404':
+          description: No self-test registered for key
+      x-permission: flag:write
+  /v1/me/capabilities:
+    get:
+      summary: Per-key capability cells for the caller (read, write, step_up, change_request)
+      operationId: getMyCapabilities
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Map of setting key to capability cell
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: object
+                  required:
+                  - read
+                  - write
+                  - step_up
+                  - change_request
+                  properties:
+                    read:
+                      type: boolean
+                    write:
+                      type: boolean
+                    step_up:
+                      type: boolean
+                    change_request:
+                      type: boolean
+        '401':
+          $ref: '#/components/responses/Problem'
+      x-permission: self (authenticated)
+  /v1/me/dashboard/layout:
+    get:
+      summary: The caller's dashboard widget order (spec 4.8)
+      operationId: getDashboardLayout
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Saved widget order, empty when the caller has none
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardLayout'
+    put:
+      summary: Save the caller's dashboard widget order
+      operationId: saveDashboardLayout
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DashboardLayout'
+      responses:
+        '200':
+          description: Saved order, unknown or duplicate ids removed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardLayout'
+        '400':
+          description: Unknown widget id or missing widgetIds
+  /v1/admin/system/health:
+    get:
+      summary: System health checks for the console (spec 4.9)
+      operationId: getSystemHealth
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: One row per check. UNMEASURED means disabled here or not yet measured.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SystemHealthCheck'
+        '403':
+          description: Caller lacks setting:read
   /v1/seller-applications/me/documents:
     post:
       operationId: attachMySellerDocument
@@ -6565,6 +7015,38 @@ components:
       bearerFormat: JWT
       description: ES256 access JWT (15 min). Staff tokens carry aud kovil-console and expire in 5 min.
   schemas:
+    DashboardLayout:
+      type: object
+      required:
+      - widgetIds
+      properties:
+        widgetIds:
+          type: array
+          items:
+            type: string
+            enum:
+            - orders.today
+            - payouts.due
+            - ai.budget
+            - fraud.queue
+            - app.versions
+            - system.health
+    SystemHealthCheck:
+      type: object
+      required:
+      - id
+      - status
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+          enum:
+          - OK
+          - FAILED
+          - UNMEASURED
+        detail:
+          type: [string, 'null']
     TrustReportView:
       type: object
       required: [id, targetType, targetId, reason, status, createdAt, decidedAt]
@@ -6981,6 +7463,12 @@ components:
         thumbnailUrl:
           type: string
           format: uri
+        isNew:
+          type: boolean
+          description: Listed within the last 30 days
+        isBest:
+          type: boolean
+          description: Best-seller badge (false until a sales ranking exists)
     ProductSummaryPage:
       allOf:
       - $ref: '#/components/schemas/CursorPageInfo'
@@ -7121,6 +7609,12 @@ components:
         originCountry:
           type: string
           maxLength: 2
+        isNew:
+          type: boolean
+          description: Listed within the last 30 days
+        isBest:
+          type: boolean
+          description: Best-seller badge (false until a sales ranking exists)
         images:
           type: array
           items:
@@ -8722,6 +9216,9 @@ components:
           type: integer
           format: int64
           description: Cash refunded to the buyer for this return
+        refundAccountRequired:
+          type: boolean
+          description: True for a virtual-account order; the return request must carry refundAccount
     ReturnQuoteLine:
       type: object
       required:
@@ -8774,6 +9271,25 @@ components:
         spendRestoreKrw:
           type: integer
           format: int64
+    RefundAccountBody:
+      type: object
+      description: Buyer bank account a virtual-account refund is sent to. Sealed at rest, never logged.
+      required:
+      - bankCode
+      - accountNumber
+      - holderName
+      additionalProperties: false
+      properties:
+        bankCode:
+          type: string
+          pattern: '^[0-9]{2,3}$'
+          description: Toss bank code (2 or 3 digits), not the KFTC code
+        accountNumber:
+          type: string
+          pattern: '^[0-9]{4,20}$'
+        holderName:
+          type: string
+          maxLength: 20
     ReturnRequestCreate:
       type: object
       required:
@@ -8801,6 +9317,9 @@ components:
           type: string
           format: uuid
           description: Variant public id; EXCHANGE only, must be another size of the same product
+        refundAccount:
+          $ref: '#/components/schemas/RefundAccountBody'
+          description: Required when the order is a virtual-account payment (ReturnQuoteView.refundAccountRequired)
         photoKeys:
           type: array
           maxItems: 5
@@ -11198,6 +11717,34 @@ components:
           type: integer
         payableOpenKrw:
           type: integer
+    PublicConfigDoc:
+      type: object
+      required:
+      - version
+      - settings
+      - flags
+      properties:
+        version:
+          type: integer
+          format: int64
+        settings:
+          type: object
+          additionalProperties: true
+        flags:
+          type: object
+          additionalProperties:
+            type: boolean
+    LiveEvent:
+      type: object
+      required:
+      - key
+      - version
+      properties:
+        key:
+          type: string
+        version:
+          type: integer
+          format: int64
     SellerDocumentAttach:
       type: object
       additionalProperties: false
@@ -11329,6 +11876,12 @@ components:
         type: string
         minLength: 1
         maxLength: 255
+    StepUpToken:
+      name: X-Step-Up-Token
+      in: header
+      required: false
+      schema:
+        type: string
   responses:
     Problem:
       description: Error (application/problem+json)

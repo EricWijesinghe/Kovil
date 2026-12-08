@@ -1,12 +1,12 @@
 // Colour-literal guard: apps must read semantic colour tokens, never paste their hex values.
-// Scope: prices, savings, urgency and trust roles plus the saffron CTA/price colour (ADR-030 rev.2).
+// Scope: prices, savings, urgency, trust roles plus the blue CTA (action), sunny sparkle and deal saffron fills (ADR-030 rev.4).
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..", "..");
-const GUARDED_ROLES = ["savings", "urgency", "trust"];
+const GUARDED_ROLES = ["savings", "urgency", "trust", "action", "sparkle"];
 const SCAN_ROOTS = ["apps/customer/app", "apps/customer/src", "packages/ui/src"];
 const NEUTRALS = new Set(["#FFFFFF", "#FFF", "#000000", "#000"]);
 const SKIP = /\.(test|spec)\.[tj]sx?$|\/mock\//;
@@ -15,7 +15,7 @@ const SKIP = /\.(test|spec)\.[tj]sx?$|\/mock\//;
 export function guardedHexes(tokens) {
   const hexes = new Set([tokens.color.saffron.$value]);
   for (const role of GUARDED_ROLES) {
-    for (const node of Object.values(tokens.color[role])) {
+    for (const node of Object.values(tokens.color[role] ?? {})) {
       if (node && typeof node === "object" && typeof node.$value === "string" && node.$value.startsWith("#")) hexes.add(node.$value);
     }
   }

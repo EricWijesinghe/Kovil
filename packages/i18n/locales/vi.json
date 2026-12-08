@@ -1023,13 +1023,13 @@
       "generic": "Không thể gửi yêu cầu. Vui lòng thử lại."
     },
     "quoteTitle": "Chi tiết hoàn tiền",
-    "quoteGross": "Sản phẩm trả lại",
+    "quoteGross": "Sản phẩm đã trả lại",
     "quoteRecovery": "Giảm giá phiếu không còn áp dụng",
-    "quoteWithdrawn": "Phiếu giảm giá không còn áp dụng cho phần còn lại của đơn hàng này.",
-    "quotePointsClawback": "Điểm tích lũy từ các sản phẩm này đã bị thu hồi",
-    "quotePointsRestore": "Điểm đã dùng cho các sản phẩm này đã được hoàn lại",
-    "quoteAdjusted": "Đã điều chỉnh ưu đãi phiếu giảm giá",
-    "quoteRefund": "Hoàn tiền cho bạn"
+    "quoteWithdrawn": "Phiếu này không còn áp dụng cho phần còn lại của đơn hàng này.",
+    "quotePointsClawback": "Đã thu hồi điểm nhận được từ các sản phẩm này",
+    "quotePointsRestore": "Đã khôi phục điểm đã dùng cho các sản phẩm này",
+    "quoteAdjusted": "Đã điều chỉnh ưu đãi phiếu",
+    "quoteRefund": "Số tiền hoàn lại cho bạn"
   },
   "reviews": {
     "title": "Đánh giá",
@@ -1918,5 +1918,176 @@
       "reauthSubmit": "Xác minh và xóa tài khoản",
       "reauthFailed": "Mã không đúng hoặc đã hết hạn. Hãy kiểm tra và thử lại."
     }
+  },
+  "cc": {
+    "badge": {
+      "critical": "Quan trọng",
+      "dangerDown": "Nguy hiểm: hạ thấp",
+      "dangerUp": "Nguy hiểm: tăng lên"
+    },
+    "verb": {
+      "raise": "Tăng",
+      "lower": "Giảm"
+    },
+    "diff": {
+      "title": "Xem lại thay đổi",
+      "confirm": "Xác nhận thay đổi",
+      "cancel": "Hủy",
+      "typeKey": "Nhập {key} để xác nhận",
+      "scheduledAt": "Áp dụng lúc {at}"
+    },
+    "save": {
+      "region": "Cài đặt chưa lưu",
+      "count": "{count} thay đổi chưa lưu",
+      "discard": "Bỏ",
+      "review": "Xem lại",
+      "reviewSchedule": "Xem lại lịch"
+    },
+    "schedule": {
+      "applyAt": "Áp dụng lúc",
+      "clear": "Xóa",
+      "none": "Không có lịch đang chờ",
+      "at": "Áp dụng lúc {at}",
+      "cancel": "Hủy",
+      "cancelFor": "Hủy thay đổi đã lên lịch cho {key}"
+    },
+    "history": {
+      "close": "Đóng",
+      "empty": "Chưa có lịch sử",
+      "version": "Phiên bản {version}",
+      "current": "hiện tại",
+      "by": "{actor} lúc {at}",
+      "rollback": "Khôi phục phiên bản {version}",
+      "open": "Lịch sử của"
+    },
+    "palette": {
+      "label": "Tìm cài đặt",
+      "placeholder": "Tìm cài đặt theo khóa, tên hoặc mô tả"
+    },
+    "secret": {
+      "set": "Đã đặt (giá trị đã ẩn)",
+      "notSet": "Chưa đặt"
+    },
+    "err": {
+      "readOnly": "Cài đặt này chỉ đọc",
+      "type": "Sai kiểu giá trị",
+      "choice": "Chọn một trong các tùy chọn đã liệt kê",
+      "number": "Nhập một số",
+      "integer": "Nhập số nguyên",
+      "min": "Thấp hơn mức tối thiểu",
+      "max": "Cao hơn mức tối đa",
+      "maxChars": "Quá dài",
+      "hex": "Dùng màu hex như #8B70FF",
+      "cidr": "Mỗi dòng một CIDR, ví dụ 10.0.0.0/8",
+      "secret": "Bí mật được đặt bên ngoài bảng điều khiển",
+      "semver": "Dùng phiên bản dạng 1.2.3",
+      "schedule": {
+        "invalid": "Chọn ngày và giờ hợp lệ",
+        "tooSoon": "Lên lịch ít nhất 5 phút tới",
+        "tooFar": "Lên lịch tối đa 30 ngày tới"
+      }
+    },
+    "group": {
+      "store": "Cửa hàng và thương hiệu",
+      "catalog": "Danh mục sản phẩm",
+      "checkout": "Thanh toán và đặt hàng",
+      "shipping": "Vận chuyển và đơn vị giao",
+      "returns": "Trả hàng",
+      "promo": "Khuyến mãi, phiếu và điểm",
+      "ads": "Quảng cáo",
+      "notify": "Thông báo",
+      "i18n": "Ngôn ngữ",
+      "search": "Tìm kiếm và đề xuất",
+      "ai": "Tính năng AI và ngân sách",
+      "trust": "Tin cậy và an toàn",
+      "fraud": "Quy tắc chống gian lận",
+      "seller": "Người bán, phí và thanh toán",
+      "security": "Bảo mật",
+      "ops": "Bảo trì và công tắc dừng",
+      "app": "Phiên bản ứng dụng",
+      "integrations": "Tích hợp",
+      "data": "Dữ liệu, quyền riêng tư và giám sát"
+    },
+    "index": {
+      "nav": "Danh mục cài đặt"
+    },
+    "screen": {
+      "hint": "Thay đổi được kiểm tra, xem xét dưới dạng diff, rồi lưu cùng lúc hoặc lên lịch.",
+      "history": "Lịch sử phiên bản"
+    },
+    "notice": {
+      "saved": "Đã lưu {applied} cài đặt. {queued} yêu cầu thay đổi đang chờ hết thời gian chờ.",
+      "scheduled": "Đã lên lịch {count} thay đổi.",
+      "rolledBack": "Đã khôi phục {key} về phiên bản {version} dưới dạng phiên bản mới."
+    },
+    "theme": {
+      "title": "Xem trước giao diện",
+      "hint": "Xem trước chỉ dùng màu đề xuất. Lưu sẽ bị chặn nếu có cặp chữ nào không đạt WCAG AA.",
+      "sampleHeading": "Tiêu đề cửa hàng của bạn",
+      "sampleBody": "Nội dung chữ trên nền trang.",
+      "sampleBanner": "Biểu ngữ khuyến mãi",
+      "sampleButton": "Mua ngay",
+      "contrastLabel": "Kiểm tra độ tương phản",
+      "invalidColour": "Màu phải có dạng #RRGGBB",
+      "blocked": "Một cặp màu không đạt kiểm tra tương phản. Hãy sửa trước khi lưu.",
+      "pair": {
+        "primaryOnWhite": "Màu chính trên nền trắng",
+        "inkOnAction": "Màu chữ trên nút hành động",
+        "whiteOnPrimary": "Trắng trên màu chính"
+      }
+    }
+  },
+  "dash": {
+    "ordersToday": "Đơn hàng hôm nay",
+    "payoutsDue": "Khoản thanh toán đến hạn",
+    "aiBudget": "Ngân sách AI",
+    "fraudQueue": "Hàng đợi gian lận",
+    "appVersions": "Phiên bản ứng dụng",
+    "systemHealth": "Tình trạng hệ thống",
+    "widgetsTitle": "Tiện ích",
+    "customize": "Tùy chỉnh",
+    "save": "Lưu bố cục",
+    "cancel": "Hủy",
+    "open": "Mở",
+    "moveUp": "Di chuyển lên",
+    "moveDown": "Di chuyển xuống"
+  },
+  "health": {
+    "db": "Cơ sở dữ liệu",
+    "queueDepth": "Độ sâu hàng đợi",
+    "outboxLag": "Độ trễ outbox",
+    "webhookLag": "Độ trễ webhook thanh toán",
+    "deliveryRate": "Tỷ lệ gửi push và SMS",
+    "aiBudgetBurn": "Tốc độ dùng ngân sách AI",
+    "appVersions": "Phân bố phiên bản ứng dụng",
+    "lastBackup": "Bản sao lưu gần nhất",
+    "integrations": "Tích hợp",
+    "sqsDepth": "Độ sâu hàng đợi SQS",
+    "title": "Tình trạng hệ thống",
+    "hint": "Mỗi kiểm tra hiển thị trạng thái và cài đặt đang kiểm soát nó.",
+    "status": {
+      "OK": "OK",
+      "FAILED": "Thất bại",
+      "UNMEASURED": "Chưa đo"
+    },
+    "control": "Mở cài đặt",
+    "infra": "Hạ tầng quản lý",
+    "jobLag": "Trễ tác vụ đã lên lịch",
+    "host": "Heap và đĩa",
+    "valkey": "Bộ nhớ đệm Valkey"
+  },
+  "console": {
+    "security": {
+      "stepUpRequired": "Xác nhận bằng đăng nhập lại để lưu thay đổi này.",
+      "forbidden": "Vai trò của bạn không thể thay đổi cài đặt này.",
+      "lockoutGuard": "Việc này có thể khóa bạn khỏi bảng điều khiển. Giữ IP hiện tại hoặc đăng ký TOTP trước.",
+      "allowlistInvalid": "Một hoặc nhiều dải IP không phải CIDR hợp lệ."
+    }
+  },
+  "launchAd": {
+    "label": "Quảng cáo",
+    "hideToday": "Không hiển thị hôm nay",
+    "skip": "Bỏ qua",
+    "skipIn": "Bỏ qua sau {seconds} giây"
   }
 }

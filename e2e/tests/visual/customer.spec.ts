@@ -39,13 +39,42 @@ const SCREENS = [
 
 mkdirSync(OUT_DIR, { recursive: true });
 
-async function openContext(browser: Browser, viewport: keyof typeof VIEWPORTS, locale: (typeof LOCALES)[number]) {
+// Cold start on a fresh device: the demo launch creative must render as a glass modal with the countdown ring.
+for (const locale of LOCALES.filter((l) => l.code !== "ar")) {
+  test(`customer ${locale.code} mobile launch-ad`, async ({ browser }) => {
+    const { context, page } = await openContext(browser, "mobile", locale, { showLaunchAd: true });
+    try {
+      const response = await page.goto(`${BASE}/`);
+      expect(response?.status(), "demo export must not 5xx").toBeLessThan(500);
+      await expect(page.getByText(locale.code === "ko" ? "광고" : "Ad", { exact: true }).first()).toBeVisible({ timeout: 15000 });
+      await page.waitForTimeout(600);
+      await page.screenshot({ path: `${OUT_DIR}customer-${locale.code}-mobile-launch-ad.png` });
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+// Launch-ad "don't show today" key (apps/customer/src/launchAd/launchAdLogic.ts); set to today so other captures stay clear of the modal.
+const DAY_FLAG_NAME = ["kovil", "launchAd", "hiddenOn", "v1"].join(".");
+
+async function openContext(
+  browser: Browser,
+  viewport: keyof typeof VIEWPORTS,
+  locale: (typeof LOCALES)[number],
+  { showLaunchAd = false } = {},
+) {
   const context = await browser.newContext({
     viewport: VIEWPORTS[viewport],
     locale: locale.browser,
     reducedMotion: "reduce",
-    colorScheme: "dark",
+    colorScheme: "light",
   });
+  if (!showLaunchAd) {
+    const d = new Date();
+    const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    await context.addInitScript(([key, value]) => window.localStorage.setItem(key, value), [DAY_FLAG_NAME, today]);
+  }
   return { context, page: await context.newPage() };
 }
 

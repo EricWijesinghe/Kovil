@@ -2,6 +2,7 @@ package com.kovil.system;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
 
 import com.kovil.audit.AuditRepository;
 import com.kovil.audit.AuditWriter;
@@ -9,6 +10,8 @@ import com.kovil.shared.error.ProblemException;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.security.Role;
 import com.kovil.shared.security.StepUpVerifier;
+import com.kovil.system.live.ConfigEpoch;
+import com.kovil.system.registry.SettingRegistry;
 import com.kovil.testing.PostgresIntegrationTest;
 import java.time.Clock;
 import java.util.Set;
@@ -20,6 +23,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.mock.env.MockEnvironment;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -79,6 +83,12 @@ class CriticalWriteStepUpIT extends PostgresIntegrationTest {
             Clock.systemUTC(),
             new ChangeRequestRepository(jdbc),
             new SettingsRepository(jdbc),
+            new SettingWriter(
+                new SettingsRepository(jdbc),
+                new SettingHistoryRepository(jdbc),
+                writer,
+                mock(ConfigEpoch.class)),
+            new SettingRegistry(new MockEnvironment()),
             writer,
             stepUp);
     JsonNode value = json("9");

@@ -15,7 +15,7 @@ const config: ExpoConfig = {
   scheme: "kovil",
   version: "0.1.0",
   orientation: "portrait",
-  userInterfaceStyle: "dark",
+  userInterfaceStyle: "light",
   backgroundColor: "#07061A",
   icon: "./assets/icon.png",
   ios: {

@@ -12,12 +12,12 @@ final class NoopAiProvider implements AiProvider {
   }
 
   @Override
-  public Embedding embed(String text) {
+  public Embedding embed(String modelId, String text) {
     throw new IllegalStateException("AI provider not configured");
   }
 
   @Override
-  public Completion converse(String system, List<ChatMessage> messages) {
+  public Completion converse(String modelId, String system, List<ChatMessage> messages) {
     throw new IllegalStateException("AI provider not configured");
   }
 }

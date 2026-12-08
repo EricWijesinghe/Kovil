@@ -8,11 +8,13 @@ import static com.kovil.returns.api.ReturnStatus.RECEIVED;
 import static com.kovil.returns.api.ReturnStatus.REJECTED;
 
 import com.kovil.integration.carrier.api.CarrierCode;
+import com.kovil.payment.api.RefundAccountCodec;
 import com.kovil.returns.api.ReturnDtos.InspectionRequest;
 import com.kovil.returns.api.ReturnDtos.ReturnView;
 import com.kovil.returns.api.ReturnKind;
 import com.kovil.returns.api.ReturnRefundRequested;
 import com.kovil.returns.api.ReturnStatus;
+import com.kovil.shared.crypto.FieldCipher;
 import java.time.Clock;
 import java.util.List;
 import java.util.UUID;
@@ -30,6 +32,7 @@ public class SellerReturnService {
   private final ApplicationEventPublisher events;
   private final com.kovil.timedeal.api.TimeDealApi timeDeals;
   private final ReturnQuoteService quotes;
+  private final FieldCipher cipher;
   private final Clock clock;
 
   SellerReturnService(
@@ -37,7 +40,9 @@ public class SellerReturnService {
       ApplicationEventPublisher events,
       com.kovil.timedeal.api.TimeDealApi timeDeals,
       ReturnQuoteService quotes,
+      FieldCipher cipher,
       Clock clock) {
+    this.cipher = cipher;
     this.repo = repo;
     this.events = events;
     this.timeDeals = timeDeals;
@@ -118,7 +123,8 @@ public class SellerReturnService {
             step.recoveryKrw(),
             step.sellerRecoveryKrw(),
             row.reason(),
-            clock.instant()));
+            clock.instant(),
+            RefundAccountCodec.open(cipher, row.refundAccountEnc())));
     return new ReturnUpdate(COMPLETED, null, null, null, note, step.refundKrw(), null);
   }
 

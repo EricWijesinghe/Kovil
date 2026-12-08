@@ -12,12 +12,24 @@ public interface PaymentApi {
   /** Refunds a confirmed payment in full, or closes an unpaid intent. Retry-safe. */
   void cancelForOrder(UUID orderId, String reason);
 
+  /** Cancels a payment, sending the refund account to the PG when the method needs one. */
+  void cancelForOrder(UUID orderId, String reason, RefundAccount refundAccount);
+
+  /** True when a cancel of this order would refund a virtual-account payment (needs an account). */
+  boolean refundAccountRequired(UUID orderId);
+
   /**
    * Refunds part of a confirmed payment at the PG. retainedKrw is the coupon recovery the buyer
    * keeps on that return. refundKey (the return id) is the cancel Idempotency-Key, so a retried
-   * event never refunds twice.
+   * event never refunds twice. refundAccount is required when the payment is virtual-account.
    */
-  void refundPartial(UUID orderId, long amountKrw, long retainedKrw, String reason, UUID refundKey);
+  void refundPartial(
+      UUID orderId,
+      long amountKrw,
+      long retainedKrw,
+      String reason,
+      UUID refundKey,
+      RefundAccount refundAccount);
 
   /**
    * Receipt links (카드전표, 현금영수증) of the buyer's payments on one order.

@@ -250,7 +250,7 @@
       "sizeChart": "O‘lchamlar jadvali",
       "fit": "Mosligi",
       "getApp": "KOVIL ilovasida xarid qiling",
-      "gallery": "Mahsulot rasmlari"
+      "gallery": "Mahsulot suratlari"
     },
     "category": {
       "empty": "Hali mahsulot yo‘q.",
@@ -1022,13 +1022,13 @@
       "RETURN_ALREADY_OPEN": "Bu mahsulot uchun so‘rov allaqachon ochiq.",
       "generic": "So‘rovni yuborib bo‘lmadi. Qayta urinib ko‘ring."
     },
-    "quoteTitle": "Qaytarish tafsilotlari",
+    "quoteTitle": "Qaytarish hisobi",
     "quoteGross": "Qaytarilgan mahsulotlar",
-    "quoteRecovery": "Kupon chegirmasi endi qo‘llanilmaydi",
-    "quoteWithdrawn": "Kupon ushbu buyurtmaning qolgan qismiga endi qo‘llanilmaydi.",
-    "quotePointsClawback": "Ushbu mahsulotlar uchun berilgan ballar qaytarib olindi",
+    "quoteRecovery": "Kupon chegirmasi endi qo‘llanmaydi",
+    "quoteWithdrawn": "Bu kupon ushbu buyurtmaning qolgan qismiga endi qo‘llanmaydi.",
+    "quotePointsClawback": "Ushbu mahsulotlardan olingan ballar qaytarib olindi",
     "quotePointsRestore": "Ushbu mahsulotlarda ishlatilgan ballar tiklandi",
-    "quoteAdjusted": "Kupon foydasi moslashtirildi",
+    "quoteAdjusted": "Kupon imtiyozi moslashtirildi",
     "quoteRefund": "Sizga qaytariladigan summa"
   },
   "reviews": {
@@ -1918,5 +1918,176 @@
       "reauthSubmit": "Tasdiqlash va hisobni o‘chirish",
       "reauthFailed": "Kod noto‘g‘ri yoki muddati o‘tgan. Tekshirib, qayta urinib ko‘ring."
     }
+  },
+  "cc": {
+    "badge": {
+      "critical": "Muhim",
+      "dangerDown": "Xavfli: pasaytirish",
+      "dangerUp": "Xavfli: oshirish"
+    },
+    "verb": {
+      "raise": "Oshirish",
+      "lower": "Pasaytirish"
+    },
+    "diff": {
+      "title": "O‘zgarishlarni ko‘rib chiqish",
+      "confirm": "O‘zgarishlarni tasdiqlash",
+      "cancel": "Bekor qilish",
+      "typeKey": "Tasdiqlash uchun {key} ni yozing",
+      "scheduledAt": "{at} da qo‘llanadi"
+    },
+    "save": {
+      "region": "Saqlanmagan sozlamalar",
+      "count": "Saqlanmagan o‘zgarishlar: {count}",
+      "discard": "Bekor qilish",
+      "review": "Ko‘rib chiqish",
+      "reviewSchedule": "Jadvalni ko‘rib chiqish"
+    },
+    "schedule": {
+      "applyAt": "Qo‘llash vaqti",
+      "clear": "Tozalash",
+      "none": "Kutilayotgan jadval yo‘q",
+      "at": "{at} da qo‘llanadi",
+      "cancel": "Bekor qilish",
+      "cancelFor": "{key} uchun rejalashtirilgan o‘zgarishni bekor qilish"
+    },
+    "history": {
+      "close": "Yopish",
+      "empty": "Hozircha tarix yo‘q",
+      "version": "Versiya {version}",
+      "current": "joriy",
+      "by": "{actor}, {at}",
+      "rollback": "{version}-versiyaga qaytarish",
+      "open": "uchun tarix"
+    },
+    "palette": {
+      "label": "Sozlamalarni qidirish",
+      "placeholder": "Sozlamalarni kalit, nom yoki tavsif bo‘yicha qidiring"
+    },
+    "secret": {
+      "set": "O‘rnatilgan (qiymat yashirilgan)",
+      "notSet": "O‘rnatilmagan"
+    },
+    "err": {
+      "readOnly": "Bu sozlama faqat o‘qish uchun",
+      "type": "Qiymat turi noto‘g‘ri",
+      "choice": "Ro‘yxatdagi variantlardan birini tanlang",
+      "number": "Raqam kiriting",
+      "integer": "Butun son kiriting",
+      "min": "Minimaldan past",
+      "max": "Maksimaldan yuqori",
+      "maxChars": "Juda uzun",
+      "hex": "#8B70FF kabi hex rangdan foydalaning",
+      "cidr": "Har qatorda bitta CIDR, masalan 10.0.0.0/8",
+      "secret": "Maxfiy qiymatlar konsoldan tashqarida o‘rnatiladi",
+      "semver": "1.2.3 kabi versiyadan foydalaning",
+      "schedule": {
+        "invalid": "To‘g‘ri sana va vaqtni tanlang",
+        "tooSoon": "Kamida 5 daqiqa oldinga rejalashtiring",
+        "tooFar": "Ko‘pi bilan 30 kun oldinga rejalashtiring"
+      }
+    },
+    "group": {
+      "store": "Do‘kon va brending",
+      "catalog": "Katalog",
+      "checkout": "To‘lov va buyurtma",
+      "shipping": "Yetkazib berish va kuryerlar",
+      "returns": "Qaytarishlar",
+      "promo": "Aksiyalar, kuponlar va ballar",
+      "ads": "Reklama",
+      "notify": "Bildirishnomalar",
+      "i18n": "Tillar",
+      "search": "Qidiruv va tavsiyalar",
+      "ai": "AI funksiyalari va byudjet",
+      "trust": "Ishonch va xavfsizlik",
+      "fraud": "Firibgarlik qoidalari",
+      "seller": "Sotuvchilar, komissiyalar va to‘lovlar",
+      "security": "Xavfsizlik",
+      "ops": "Texnik xizmat va to‘xtatish tugmalari",
+      "app": "Ilova versiyalari",
+      "integrations": "Integratsiyalar",
+      "data": "Ma’lumotlar, maxfiylik va kuzatuv"
+    },
+    "index": {
+      "nav": "Sozlamalar toifalari"
+    },
+    "screen": {
+      "hint": "O‘zgarishlar tekshiriladi, farq sifatida ko‘rib chiqiladi, so‘ng birga saqlanadi yoki rejalashtiriladi.",
+      "history": "Versiyalar tarixi"
+    },
+    "notice": {
+      "saved": "{applied} ta sozlama saqlandi. {queued} ta o‘zgarish so‘rovi sovutish davrini kutmoqda.",
+      "scheduled": "{count} ta o‘zgarish rejalashtirildi.",
+      "rolledBack": "{key} {version}-versiyaga yangi versiya sifatida qaytarildi."
+    },
+    "theme": {
+      "title": "Mavzu ko‘rinishi",
+      "hint": "Ko‘rinish faqat taklif etilgan ranglarni ishlatadi. Matn juftliklaridan biri WCAG AA talabiga javob bermasa, saqlash bloklanadi.",
+      "sampleHeading": "Do‘koningiz sarlavhasi",
+      "sampleBody": "Sahifa fonidagi asosiy matn.",
+      "sampleBanner": "Aksiya banneri",
+      "sampleButton": "Hozir xarid qiling",
+      "contrastLabel": "Kontrast tekshiruvlari",
+      "invalidColour": "Rang #RRGGBB shaklida bo‘lishi kerak",
+      "blocked": "Rang juftligi kontrast tekshiruvidan o‘tmadi. Saqlashdan oldin tuzating.",
+      "pair": {
+        "primaryOnWhite": "Oq fonda asosiy rang",
+        "inkOnAction": "Amaldagi tugmada siyoh",
+        "whiteOnPrimary": "Asosiy rangdagi oq"
+      }
+    }
+  },
+  "dash": {
+    "ordersToday": "Bugungi buyurtmalar",
+    "payoutsDue": "To‘lanishi kerak bo‘lgan to‘lovlar",
+    "aiBudget": "AI byudjeti",
+    "fraudQueue": "Firibgarlik navbati",
+    "appVersions": "Ilova versiyalari",
+    "systemHealth": "Tizim holati",
+    "widgetsTitle": "Vidjetlar",
+    "customize": "Sozlash",
+    "save": "Joylashuvni saqlash",
+    "cancel": "Bekor qilish",
+    "open": "Ochish",
+    "moveUp": "Yuqoriga",
+    "moveDown": "Pastga"
+  },
+  "health": {
+    "db": "Ma’lumotlar bazasi",
+    "queueDepth": "Navbat chuqurligi",
+    "outboxLag": "Outbox kechikishi",
+    "webhookLag": "To‘lov webhook kechikishi",
+    "deliveryRate": "Push va SMS yetkazib berish darajasi",
+    "aiBudgetBurn": "AI byudjetidan sarflanish tezligi",
+    "appVersions": "Ilova versiyalari taqsimoti",
+    "lastBackup": "Oxirgi zaxira nusxa",
+    "integrations": "Integratsiyalar",
+    "sqsDepth": "SQS navbat chuqurligi",
+    "title": "Tizim holati",
+    "hint": "Har bir tekshiruv holatini va uni boshqaruvchi sozlamani ko‘rsatadi.",
+    "status": {
+      "OK": "OK",
+      "FAILED": "Muvaffaqiyatsiz",
+      "UNMEASURED": "O‘lchanmagan"
+    },
+    "control": "Sozlamani ochish",
+    "infra": "Infratuzilma tomonidan boshqariladi",
+    "jobLag": "Rejalashtirilgan vazifa kechikishi",
+    "host": "Xotira va disk",
+    "valkey": "Valkey keshi"
+  },
+  "console": {
+    "security": {
+      "stepUpRequired": "Bu o‘zgarishni saqlash uchun qayta kirib tasdiqlang.",
+      "forbidden": "Sizning rolingiz bu sozlamani o‘zgartira olmaydi.",
+      "lockoutGuard": "Bu sizni konsoldan qulflab qo‘yishi mumkin. Joriy IP ni saqlang yoki avval TOTP ulang.",
+      "allowlistInvalid": "Bir yoki bir nechta IP diapazoni to‘g‘ri CIDR emas."
+    }
+  },
+  "launchAd": {
+    "label": "Reklama",
+    "hideToday": "Bugun ko‘rsatilmasin",
+    "skip": "O‘tkazib yuborish",
+    "skipIn": "{seconds} soniyadan keyin o‘tkazish"
   }
 }

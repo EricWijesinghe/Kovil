@@ -26,7 +26,7 @@ export function Button({
   ...rest
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "danger" | "ghost" | "trust" }) {
   const look = {
-    primary: "bg-action text-ink hover:brightness-105",
+    primary: "bg-action text-white hover:brightness-105",
     danger: "bg-danger text-white hover:brightness-110",
     trust: "bg-trust text-white hover:brightness-110",
     ghost: "glass text-ink hover:bg-white",

@@ -5,6 +5,7 @@ import { CartProvider } from "../src/cart/CartProvider";
 import { I18nProvider } from "../src/i18n";
 import { SessionProvider } from "../src/session/SessionProvider";
 import { usePushRegistration } from "../src/notifications/pushRegistration";
+import { LaunchAdBridge } from "../src/launchAd/LaunchAdBridge";
 
 function PushBridge() {
   usePushRegistration();
@@ -17,6 +18,7 @@ export default function RootLayout() {
       <SessionProvider>
         <CartProvider>
           <PushBridge />
+          <LaunchAdBridge />
           <StatusBar style="light" />
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.ink }, animation: "fade" }}>
             <Stack.Screen name="(shop)" />

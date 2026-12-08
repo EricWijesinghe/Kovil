@@ -1240,6 +1240,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/ads/launch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Serve at most one full-screen app launch creative for this device (cold start) */
+        get: operations["adsLaunchServe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ads/launch/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record a launch-ad impression, click, skip or close */
+        post: operations["adsLaunchEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/ads/serve": {
         parameters: {
             query?: never;
@@ -4211,6 +4245,280 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/settings/registry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** All specs with effective value, source (DB|ENV|DEFAULT), version and editable flag for the caller */
+        get: operations["listSettingRegistry"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/settings/groups/{group}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** All-or-nothing group save; dryRun true returns the diff without writing */
+        put: operations["saveSettingGroup"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/settings/{key}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Append-only version history for one key, newest first */
+        get: operations["listSettingHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/settings/{key}/rollback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Write a new version carrying the value of an older version; history is never deleted */
+        post: operations["rollbackSetting"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/settings/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Scheduled changes, soonest first */
+        get: operations["listSettingSchedules"];
+        put?: never;
+        /** Schedule a change; applyAt must be 5 minutes to 30 days ahead */
+        post: operations["createSettingSchedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/settings/schedule/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cancel a pending schedule */
+        delete: operations["cancelSettingSchedule"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/config/public": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Public settings and flags for an audience, with ETag and 30 s cache. */
+        get: operations["getPublicConfig"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/config/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** SSE stream of {key, version} epoch changes, filtered to the audience. */
+        get: operations["streamConfigEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/config/ops": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Public maintenance banner, read-only flag, disabled features and version floors */
+        get: operations["getOpsPublicConfig"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/config/app-version": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Version verdict for a client platform and version */
+        get: operations["checkAppVersion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/ops/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Server-computed confirm data for a proposed ops change */
+        post: operations["previewOpsChange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/ops/settings/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Apply, request, or turn off a kill switch */
+        post: operations["writeOpsSetting"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/ops/feature-checks/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run the registered self-test and record the outcome */
+        post: operations["runFeatureCheck"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/capabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Per-key capability cells for the caller (read, write, step_up, change_request) */
+        get: operations["getMyCapabilities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/dashboard/layout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's dashboard widget order (spec 4.8) */
+        get: operations["getDashboardLayout"];
+        /** Save the caller's dashboard widget order */
+        put: operations["saveDashboardLayout"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/system/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** System health checks for the console (spec 4.9) */
+        get: operations["getSystemHealth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/seller-applications/me/documents": {
         parameters: {
             query?: never;
@@ -4302,6 +4610,15 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        DashboardLayout: {
+            widgetIds: ("orders.today" | "payouts.due" | "ai.budget" | "fraud.queue" | "app.versions" | "system.health")[];
+        };
+        SystemHealthCheck: {
+            id: string;
+            /** @enum {string} */
+            status: "OK" | "FAILED" | "UNMEASURED";
+            detail?: string | null;
+        };
         TrustReportView: {
             /** Format: uuid */
             id: string;
@@ -4493,6 +4810,10 @@ export interface components {
             compareAtKrw?: components["schemas"]["Money"];
             /** Format: uri */
             thumbnailUrl: string;
+            /** @description Listed within the last 30 days */
+            isNew?: boolean;
+            /** @description Best-seller badge (false until a sales ranking exists) */
+            isBest?: boolean;
         };
         ProductSummaryPage: components["schemas"]["CursorPageInfo"] & {
             items: components["schemas"]["ProductSummary"][];
@@ -4544,6 +4865,10 @@ export interface components {
             compareAtKrw?: components["schemas"]["Money"];
             fit: components["schemas"]["Fit"];
             originCountry?: string;
+            /** @description Listed within the last 30 days */
+            isNew?: boolean;
+            /** @description Best-seller badge (false until a sales ranking exists) */
+            isBest?: boolean;
             images: string[];
             variants: components["schemas"]["Variant"][];
             sizeChart: components["schemas"]["SizeRow"][];
@@ -5182,6 +5507,8 @@ export interface components {
              * @description Cash refunded to the buyer for this return
              */
             refundKrw: number;
+            /** @description True for a virtual-account order; the return request must carry refundAccount */
+            refundAccountRequired?: boolean;
         };
         ReturnQuoteLine: {
             /** Format: uuid */
@@ -5207,6 +5534,13 @@ export interface components {
             /** Format: int64 */
             spendRestoreKrw: number;
         };
+        /** @description Buyer bank account a virtual-account refund is sent to. Sealed at rest, never logged. */
+        RefundAccountBody: {
+            /** @description Toss bank code (2 or 3 digits), not the KFTC code */
+            bankCode: string;
+            accountNumber: string;
+            holderName: string;
+        };
         ReturnRequestCreate: {
             /** Format: uuid */
             orderLineId: string;
@@ -5219,6 +5553,8 @@ export interface components {
              * @description Variant public id; EXCHANGE only, must be another size of the same product
              */
             exchangeSkuId?: string;
+            /** @description Required when the order is a virtual-account payment (ReturnQuoteView.refundAccountRequired) */
+            refundAccount?: components["schemas"]["RefundAccountBody"];
             /** @description S3 object keys returned by the upload flow (prefix returns/) */
             photoKeys?: string[];
         };
@@ -6388,6 +6724,21 @@ export interface components {
             receivableOpenKrw: number;
             payableOpenKrw: number;
         };
+        PublicConfigDoc: {
+            /** Format: int64 */
+            version: number;
+            settings: {
+                [key: string]: unknown;
+            };
+            flags: {
+                [key: string]: boolean;
+            };
+        };
+        LiveEvent: {
+            key: string;
+            /** Format: int64 */
+            version: number;
+        };
         SellerDocumentAttach: {
             /** @enum {string} */
             docType: "BUSINESS_REG" | "SALES_REG";
@@ -6514,6 +6865,7 @@ export interface components {
         SkuId: components["schemas"]["Id"];
         /** @description Required on money and order POSTs (ADR-004, 10.6). Stored at least 15 days per principal. Same key + same body replays the stored response; different body gives 422 IDEMPOTENCY_KEY_REUSED. */
         IdempotencyKeyRequired: string;
+        StepUpToken: string;
     };
     requestBodies: never;
     headers: never;
@@ -8880,6 +9232,82 @@ export interface operations {
             401: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
+        };
+    };
+    adsLaunchServe: {
+        parameters: {
+            query: {
+                locale: string;
+                platform: "IOS" | "ANDROID" | "WEB";
+                appVersion?: string;
+                deviceId: string;
+                installedAt: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One eligible creative. Labelled "광고" / "Ad" by the client. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        adId: string;
+                        /** @enum {string} */
+                        mediaKind: "IMAGE" | "VIDEO";
+                        mediaUrl: string;
+                        ctaDeepLink?: string | null;
+                        /** @description Seconds before the skip control enables. */
+                        countdownSeconds: number;
+                    };
+                };
+            };
+            /** @description No eligible creative (disabled, quiet period, daily cap, or no match) */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["Problem"];
+            429: components["responses"]["Problem"];
+        };
+    };
+    adsLaunchEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    adId: string;
+                    /** Format: uuid */
+                    deviceId: string;
+                    /** @enum {string} */
+                    kind: "IMPRESSION" | "CLICK" | "SKIP" | "CLOSE";
+                };
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            429: components["responses"]["Problem"];
         };
     };
     adsServe: {
@@ -14254,6 +14682,485 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TelecomCommissionSummary"][];
                 };
+            };
+        };
+    };
+    listSettingRegistry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Registry entries */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: components["responses"]["Problem"];
+        };
+    };
+    saveSettingGroup: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Step-Up-Token"?: components["parameters"]["StepUpToken"];
+            };
+            path: {
+                group: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Applied or preview result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description At least one critical change queued as change request */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
+        };
+    };
+    listSettingHistory: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description History rows */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["Problem"];
+        };
+    };
+    rollbackSetting: {
+        parameters: {
+            query: {
+                to: number;
+            };
+            header?: {
+                "X-Step-Up-Token"?: components["parameters"]["StepUpToken"];
+            };
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Applied result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Queued change request */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["Problem"];
+        };
+    };
+    listSettingSchedules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Schedule rows */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    createSettingSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created schedule */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["Problem"];
+        };
+    };
+    cancelSettingSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cancelled schedule */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: components["responses"]["Problem"];
+        };
+    };
+    getPublicConfig: {
+        parameters: {
+            query?: {
+                audience?: "customer" | "console";
+            };
+            header?: {
+                "If-None-Match"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Public config document. */
+            200: {
+                headers: {
+                    ETag?: string;
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicConfigDoc"];
+                };
+            };
+            /** @description Not modified since If-None-Match. */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["Problem"];
+            /** @description console audience without setting:read. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    streamConfigEvents: {
+        parameters: {
+            query?: {
+                audience?: "customer" | "console";
+            };
+            header?: {
+                /** @description Last seen version; a newer version is replayed on connect. */
+                "Last-Event-ID"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description text/event-stream with event "config", id = version, data = LiveEvent. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": string;
+                };
+            };
+            /** @description console audience without setting:read. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getOpsPublicConfig: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ops public view */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    checkAppVersion: {
+        parameters: {
+            query: {
+                platform: "customer_ios" | "customer_android" | "customer_web";
+                version?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Verdict OK, SOFT_UPDATE or HARD_UPDATE */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown platform */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    previewOpsChange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Confirm data with dangerDirection and step-up requirements */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an ops key */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    writeOpsSetting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Applied, or kill_switch_off */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Change request created for a critical key */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CONFIRM_REQUIRED for a dangerous change without confirm */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    runFeatureCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Recorded result with ok and ranAt */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No self-test registered for key */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getMyCapabilities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Map of setting key to capability cell */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: {
+                            read: boolean;
+                            write: boolean;
+                            step_up: boolean;
+                            change_request: boolean;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Problem"];
+        };
+    };
+    getDashboardLayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Saved widget order, empty when the caller has none */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardLayout"];
+                };
+            };
+        };
+    };
+    saveDashboardLayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DashboardLayout"];
+            };
+        };
+        responses: {
+            /** @description Saved order, unknown or duplicate ids removed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardLayout"];
+                };
+            };
+            /** @description Unknown widget id or missing widgetIds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getSystemHealth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One row per check. UNMEASURED means disabled here or not yet measured. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SystemHealthCheck"][];
+                };
+            };
+            /** @description Caller lacks setting:read */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -1,5 +1,6 @@
 package com.kovil.shared.events;
 
+import com.kovil.shared.scheduling.HeartbeatJob;
 import java.time.Duration;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.modulith.events.IncompleteEventPublications;
@@ -31,6 +32,7 @@ public class EventRepublishJob {
     this.jdbc = jdbc;
   }
 
+  @HeartbeatJob("events-republish")
   @Scheduled(fixedDelayString = "${kovil.events.republish-interval:PT1M}")
   @Transactional
   public void resubmitIncomplete() {

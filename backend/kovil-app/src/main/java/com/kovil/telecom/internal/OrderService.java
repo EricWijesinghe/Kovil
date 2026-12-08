@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 /**
  * Lead creation and handoff. Order stays PENDING when the partner is unreachable; no stock is held.
  */
-@Service
+@Service("telecomOrderService") // "orderService" is the order module bean
 public class OrderService {
 
   static final int ERROR_MAX = 500;

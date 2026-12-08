@@ -5,7 +5,13 @@ import com.kovil.fraud.api.FraudDtos.AssessRequest;
 import com.kovil.fraud.api.FraudDtos.AssessmentView;
 import com.kovil.shared.error.ProblemException;
 import com.kovil.shared.web.ApiException;
+import com.kovil.system.SettingsService;
 import java.time.Instant;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import org.springframework.http.HttpStatus;
@@ -18,13 +24,52 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class FraudService {
 
+  /** Signal codes behind the fraud.rule.<signal>.* settings (enabled, threshold, weight). */
+  private static final List<String> SIGNALS =
+      List.of(
+          "velocity_high",
+          "velocity_elevated",
+          "device_reuse_high",
+          "device_reuse_elevated",
+          "ip_reuse_high",
+          "new_account_high_value",
+          "geo_mismatch",
+          "coupon_abuse");
+
   private static final Pattern HASH = Pattern.compile("[0-9a-f]{64}");
   private static final Pattern COUNTRY = Pattern.compile("[A-Z]{2}");
 
   private final FraudRepository repo;
 
-  public FraudService(FraudRepository repo) {
+  private final SettingsService settings;
+
+  public FraudService(FraudRepository repo, SettingsService settings) {
     this.repo = repo;
+    this.settings = settings;
+  }
+
+  /** fraud.rule.* settings, resolved per assessment so an admin change applies without restart. */
+  private RiskRules.Thresholds thresholds() {
+    Set<String> disabled = new HashSet<>();
+    for (String signal : SIGNALS) {
+      if (!settings.resolveBool("fraud.rule." + signal + ".enabled")) {
+        disabled.add(signal);
+      }
+    }
+    Map<String, Double> weights = new HashMap<>();
+    for (String signal : SIGNALS) {
+      weights.put(signal, settings.resolveDecimal("fraud.rule." + signal + ".weight"));
+    }
+    return new RiskRules.Thresholds(
+        (int) settings.resolveLong("fraud.rule.velocity_high.threshold"),
+        (int) settings.resolveLong("fraud.rule.velocity_elevated.threshold"),
+        (int) settings.resolveLong("fraud.rule.device_reuse_high.threshold"),
+        (int) settings.resolveLong("fraud.rule.device_reuse_elevated.threshold"),
+        (int) settings.resolveLong("fraud.rule.ip_reuse_high.threshold"),
+        Set.copyOf(disabled),
+        weights,
+        (int) settings.resolveLong("fraud.review_score"),
+        (int) settings.resolveLong("fraud.block_score"));
   }
 
   @Transactional
@@ -37,7 +82,7 @@ public class FraudService {
     if (existing.isPresent()) {
       return existing.get();
     }
-    RiskResult result = RiskRules.score(facts(order, req));
+    RiskResult result = RiskRules.score(facts(order, req), thresholds());
     repo.insertSignal(
         req.orderId(),
         order.buyerId(),

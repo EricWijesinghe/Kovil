@@ -14,7 +14,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /** Staff review queue: list open or decided items and record APPROVE or BLOCK. */
-@Service
+@Service(
+    "fraudReviewService") // bean name: com.kovil.review.internal.ReviewService owns "reviewService"
 public class ReviewService {
 
   private static final int LIMIT = 100;

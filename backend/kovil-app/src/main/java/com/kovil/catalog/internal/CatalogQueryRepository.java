@@ -6,6 +6,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -122,7 +123,7 @@ class CatalogQueryRepository {
     return jdbc.sql(
             """
             SELECT p.id, p.seller_id, coalesce(p.translations #>> ARRAY[:lang,'title'], p.title) AS title,
-              p.brand, p.price_krw, p.compare_at_krw, p.fit, p.origin_country,
+              p.brand, p.price_krw, p.compare_at_krw, p.fit, p.origin_country, p.created_at,
               coalesce(c.names ->> :lang, c.names ->> 'en', c.names ->> 'ko', c.slug) AS category
             FROM products p JOIN categories c ON c.id = p.category_id
             WHERE p.public_id = :pid AND p.status = 'LIVE'
@@ -147,7 +148,29 @@ class CatalogQueryRepository {
 
   static ProductSummary toSummary(SummaryRow r) {
     return new ProductSummary(
-        r.publicId(), r.title(), r.brand(), r.priceKrw(), r.compareAtKrw(), r.thumbnailUrl());
+        r.publicId(),
+        r.title(),
+        r.brand(),
+        r.priceKrw(),
+        r.compareAtKrw(),
+        r.thumbnailUrl(),
+        isNew(r.createdAt()),
+        isBest(r.publicId()));
+  }
+
+  /** NEW badge: listed within the last NEW_WINDOW_DAYS. */
+  static boolean isNew(Instant createdAt) {
+    return createdAt.isAfter(Instant.now().minus(NEW_WINDOW_DAYS, ChronoUnit.DAYS));
+  }
+
+  static final int NEW_WINDOW_DAYS = 30;
+
+  /**
+   * BEST badge. shortcut: no sales ranking exists yet, always false; upgrade when order counts feed
+   * a bestseller view.
+   */
+  static boolean isBest(UUID publicId) {
+    return false;
   }
 
   private static SummaryRow mapSummary(ResultSet rs, ProductSort sort) throws SQLException {
@@ -195,7 +218,8 @@ class CatalogQueryRepository {
         rs.getLong("price_krw"),
         compare,
         rs.getString("fit"),
-        rs.getString("origin_country"));
+        rs.getString("origin_country"),
+        rs.getTimestamp("created_at").toInstant());
   }
 
   record SummaryRow(
@@ -221,5 +245,6 @@ class CatalogQueryRepository {
       long priceKrw,
       Long compareAtKrw,
       String fit,
-      String originCountry) {}
+      String originCountry,
+      Instant createdAt) {}
 }

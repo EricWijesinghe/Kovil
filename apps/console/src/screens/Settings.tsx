@@ -1,65 +1,79 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
-import { isChangeRequest } from "../api/admin";
-import { api } from "../api/instance";
-import { errorMessage } from "../api/errors";
-import type { Me, SettingItem } from "../api/types";
-import { useStepUp } from "../auth/StepUpModal";
-import { withStepUp } from "../auth/stepUp";
-import { visibleSettings } from "../auth/settingsPolicy";
+import { useQuery } from "@tanstack/react-query";
+import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { Gate } from "../ui/Gate";
-import { Badge, Button, Failed, Field, Loading, Muted, Panel, PageTitle } from "../ui/primitives";
+import { Failed, Loading, Muted, PageTitle } from "../ui/primitives";
+import { errorMessage } from "../api/errors";
 import { t } from "../i18n/useT";
+import { settingsApi } from "../settings/api/instance";
+import { CategoryScreen } from "../settings/screens/CategoryScreen";
+import { SettingsPalette, useCtrlK } from "../settings/framework";
+import { helpKey, labelKey } from "../settings/schema/types";
+import { categoriesOf } from "../settings/schema/categories";
 
+const registryKey = ["settings", "registry"] as const;
+const capsKey = ["settings", "caps"] as const;
+
+/** Entry for `/settings`: category index, Ctrl+K search, and `?key=` deep links. */
 export function SettingsScreen() {
-  return <Gate min="ADMIN">{(me) => <Settings me={me} />}</Gate>;
+  return <Gate min="ADMIN">{() => <SettingsIndex />}</Gate>;
 }
 
-function Settings({ me }: { me: Me }) {
-  const q = useQuery({ queryKey: ["settings"], queryFn: () => api.settings() });
+/** Entry for `/settings/:group`. */
+export function SettingsCategoryScreen() {
+  const { group = "" } = useParams({ strict: false });
+  return <Gate min="ADMIN">{() => <CategoryScreen group={group} />}</Gate>;
+}
+
+function SettingsIndex() {
+  const navigate = useNavigate();
+  const focusKey = (useSearch({ strict: false }) as { key?: string }).key;
+  const registry = useQuery({ queryKey: registryKey, queryFn: () => settingsApi.registry() });
+  const caps = useQuery({ queryKey: capsKey, queryFn: () => settingsApi.capabilities() });
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  useCtrlK(() => setPaletteOpen((open) => !open));
+
+  const specs = registry.data?.specs;
+  useEffect(() => {
+    if (!focusKey || !specs) return;
+    const group = specs.find((s) => s.key === focusKey)?.group;
+    if (group) void navigate({ to: "/settings/$group", params: { group }, search: { key: focusKey } });
+  }, [focusKey, specs, navigate]);
+
+  if (registry.isPending || caps.isPending) return <Loading label={t("c.loading")} />;
+  if (registry.isError || caps.isError) {
+    return <Failed message={errorMessage(registry.error ?? caps.error)} retryLabel={t("c.retry")} onRetry={() => void registry.refetch()} />;
+  }
+  const groups = categoriesOf(registry.data.specs, caps.data ?? {});
   return (
     <>
       <PageTitle>{t("o.settings")}</PageTitle>
       <Muted>{t("cn.settingsHint")}</Muted>
-      <div className="mt-4 flex flex-col gap-3">
-        {q.isPending ? <Loading label={t("c.loading")} /> : q.isError ? (
-          <Failed message={errorMessage(q.error)} retryLabel={t("c.retry")} onRetry={() => void q.refetch()} />
-        ) : visibleSettings(me.role, q.data).map((s) => <SettingRow key={`${s.key}:${display(s.value)}`} s={s} />)}
-      </div>
+      <nav aria-label={t("cc.index.nav")} className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        {groups.map((g) => (
+          <button
+            key={g.group}
+            type="button"
+            onClick={() => void navigate({ to: "/settings/$group", params: { group: g.group } })}
+            className="flex items-center justify-between rounded-2xl bg-white p-5 text-start shadow-sm hover:brightness-[.99]"
+          >
+            <span className="text-[15px] font-semibold text-ink">{t(`cc.group.${g.group}`)}</span>
+            <span className="text-sm tabular-nums text-dim">{g.count}</span>
+          </button>
+        ))}
+      </nav>
+      <SettingsPalette
+        open={paletteOpen}
+        specs={registry.data.specs}
+        caps={caps.data ?? {}}
+        copyOf={(key) => ({ label: t(labelKey(key)), help: t(helpKey(key)) })}
+        onOpenKey={(key) => {
+          setPaletteOpen(false);
+          const group = registry.data.specs.find((s) => s.key === key)?.group;
+          if (group) void navigate({ to: "/settings/$group", params: { group }, search: { key } });
+        }}
+        onClose={() => setPaletteOpen(false)}
+      />
     </>
-  );
-}
-
-const display = (v: unknown): string => (typeof v === "string" ? v : JSON.stringify(v));
-
-function SettingRow({ s }: { s: SettingItem }) {
-  const qc = useQueryClient();
-  const current = display(s.value);
-  const [value, setValue] = useState(current);
-  const [error, setError] = useState<string>();
-  const [pendingAt, setPendingAt] = useState<string>();
-  const { prompt, modal } = useStepUp();
-  const save = () =>
-    withStepUp((token) => api.saveSetting(s.key, value, token), prompt, api.stepUp).then(
-      (res) => {
-        setError(undefined);
-        // 202: critical change queued behind the 24 h cooldown (applicableAt).
-        setPendingAt(isChangeRequest(res) ? res.applicableAt : undefined);
-        void qc.invalidateQueries({ queryKey: ["settings"] });
-      },
-      (e: unknown) => setError(errorMessage(e)),
-    );
-  return (
-    <Panel strong className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="font-mono text-sm">{s.key}</span>
-        {s.critical ? <Badge label={t("o.critical")} tone="danger" /> : null}
-      </div>
-      <Field label={s.key} value={value} onChange={(e) => setValue(e.target.value)} autoCapitalize="none" autoCorrect="off" />
-      {pendingAt ? <p role="status" className="text-sm">{pendingAt.slice(0, 19).replace("T", " ")}</p> : null}
-      {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
-      {modal}
-      {value !== current ? <Button onClick={() => void save()}>{t("cn.save")}</Button> : null}
-    </Panel>
   );
 }
