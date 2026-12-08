@@ -44,7 +44,11 @@ public enum EmailTemplateKey {
           WISHLIST_PRICE_DROP,
           QNA_ANSWERED,
           REFUND_CERTIFICATE,
-          PRODUCT_TAKEN_DOWN ->
+          PRODUCT_TAKEN_DOWN,
+          VIRTUAL_ACCOUNT_REMINDER,
+          REFUND_COMPLETED,
+          SHIPPING_DELAYED,
+          EXCHANGE_SHIPPED ->
           Optional.empty();
     };
   }

@@ -154,3 +154,14 @@ export function aquaDrift(t: number, periodS: number, amplitude: number, reduced
   if (!(periodS > 0)) throw new RangeError(`aqua period must be positive, got ${periodS}`);
   return reduced ? 0 : amplitude * Math.sin(2 * Math.PI * (t / periodS) + phase);
 }
+
+export type StackAnimation = "slide_from_right" | "slide_from_bottom" | "fade";
+
+/**
+ * Native stack push/modal animation. Native stacks take no custom spring curve, so the platform's spring-like
+ * slide is used; reduced motion swaps it for a fade.
+ */
+export function stackAnimation(kind: "push" | "modal", reduced: boolean): StackAnimation {
+  if (reduced) return "fade";
+  return kind === "modal" ? "slide_from_bottom" : "slide_from_right";
+}

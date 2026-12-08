@@ -4,6 +4,7 @@ import com.kovil.support.api.SupportAuthorSide;
 import com.kovil.support.api.SupportDtos.AdminTicketSummary;
 import com.kovil.support.api.SupportDtos.MessageView;
 import com.kovil.support.api.SupportDtos.TicketSummary;
+import com.kovil.support.api.SupportStatus;
 import com.kovil.support.internal.SupportRows.AttachmentRow;
 import com.kovil.support.internal.SupportRows.MessageRow;
 import com.kovil.support.internal.SupportRows.TicketRow;
@@ -36,8 +37,14 @@ final class SupportViews {
         r.updatedAt());
   }
 
-  static AdminTicketSummary admin(TicketRow r) {
-    return new AdminTicketSummary(summary(r), r.requesterPublicId(), r.assigneePublicId());
+  static AdminTicketSummary admin(TicketRow r, Instant now) {
+    TicketSummary summary = summary(r);
+    boolean open =
+        summary.firstRespondedAt() == null
+            && r.status() != SupportStatus.RESOLVED
+            && r.status() != SupportStatus.CLOSED;
+    boolean overdue = open && SupportBusinessHours.overdue(summary.createdAt(), now);
+    return new AdminTicketSummary(summary, r.requesterPublicId(), r.assigneePublicId(), overdue);
   }
 
   static List<MessageView> messages(List<MessageRow> rows, List<AttachmentRow> attachments) {

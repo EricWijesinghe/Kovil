@@ -14,6 +14,7 @@ import com.kovil.user.api.UserAccount;
 import com.kovil.user.api.UserAccounts;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
@@ -44,8 +45,11 @@ public class AdminSupportService {
   public List<AdminTicketSummary> queue(
       long staffId, SupportStatus status, boolean mine, Integer limit) {
     Long assignee = mine ? staffId : null;
+    Instant now = clock.instant();
+    // shortcut: overdue sort applies to the fetched page only, move into SQL with the SLA clock.
     return repo.queue(status, assignee, Limit.clamp(limit)).stream()
-        .map(SupportViews::admin)
+        .map(r -> SupportViews.admin(r, now))
+        .sorted(Comparator.comparing(AdminTicketSummary::overdue).reversed())
         .toList();
   }
 
@@ -53,7 +57,8 @@ public class AdminSupportService {
   public AdminTicketDetail get(UUID id) {
     TicketRow ticket = find(id);
     return new AdminTicketDetail(
-        SupportViews.admin(ticket), SupportViews.messages(repo.messages(id), repo.attachments(id)));
+        SupportViews.admin(ticket, clock.instant()),
+        SupportViews.messages(repo.messages(id), repo.attachments(id)));
   }
 
   @Transactional
@@ -77,7 +82,7 @@ public class AdminSupportService {
     Instant now = clock.instant();
     repo.updateState(
         id, target, null, SupportPolicy.resolvedAt(target, ticket.resolvedAt(), now), now);
-    return SupportViews.admin(find(id));
+    return SupportViews.admin(find(id), now);
   }
 
   /** Null assigneeId unassigns. Only staff or admin accounts can hold a ticket. */
@@ -86,7 +91,7 @@ public class AdminSupportService {
     find(id);
     Long assigneeId = assigneePublicId == null ? null : staffAccountId(assigneePublicId);
     repo.updateAssignee(id, assigneeId, clock.instant());
-    return SupportViews.admin(find(id));
+    return SupportViews.admin(find(id), clock.instant());
   }
 
   private TicketRow find(UUID id) {

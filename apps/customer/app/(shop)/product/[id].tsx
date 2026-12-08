@@ -29,6 +29,7 @@ const BUY_BAR_CLEARANCE = 128;
 import { stockState } from "../../../src/product/stock";
 
 const MAX_IMG = 640;
+const WEB_ORIGIN = (process.env.EXPO_PUBLIC_WEB_ORIGIN ?? "").replace(/\/+$/, "");
 const ADDED_MS = 1600;
 
 /** Product detail: gallery, KRW price, seller identity above the fold (FR-CUS-008), variant and size picker, sticky buy bar. */
@@ -77,8 +78,9 @@ export default function ProductScreen() {
     setTimeout(() => setAdded(false), ADDED_MS);
   };
 
-  // shortcut: share sends title and price only; add the canonical product URL once the web storefront domain is fixed.
-  const share = () => void Share.share({ message: `${p.title} · ${formatKrw(p.priceKrw)}` }).catch(() => undefined);
+  // Share links the web product page so messengers unfurl it; without a web origin (dev/mock) it shares text only.
+  const productUrl = WEB_ORIGIN ? `${WEB_ORIGIN}/${locale}/products/${p.id}` : undefined;
+  const share = () => void Share.share({ message: `${p.title} · ${formatKrw(p.priceKrw)}`, url: productUrl }).catch(() => undefined);
 
   return (
     <View style={{ flex: 1 }}>
