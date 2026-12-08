@@ -10,8 +10,9 @@ import { CouponApplyPanel } from "../../src/coupons/CouponApplyPanel";
 import { discountLines, pickBestCombo, usableCoupons } from "../../src/coupons/couponMath";
 import { useT } from "../../src/i18n";
 import { requestTossPayment } from "../../src/payment/toss";
-import { toSelection, type PayMethodCode } from "../../src/payment/methods";
+import { paymentNotice, toSelection, type PayMethodCode } from "../../src/payment/methods";
 import { PaymentMethodPicker } from "../../src/components/PaymentMethodPicker";
+import { PaymentNotice } from "../../src/components/PaymentNotice";
 import { listPaymentMethods, rememberPaymentMethod, type CheckoutMethodList } from "../../src/api/paymentMethods";
 import { SellerIdentityBlocks } from "../../src/checkout/SellerIdentityBlocks";
 import { PointsInputBlock } from "../../src/checkout/PointsInputBlock";
@@ -37,6 +38,7 @@ export default function CheckoutScreen() {
   // One key per checkout attempt: a double tap or retry reuses it. Changing coupons starts a new attempt.
   const idemKey = useRef(newIdempotencyKey());
   const shipping = shippingFee(total);
+  const notice = paymentNotice(selection);
   const discount = preview?.discountKrw ?? 0;
   const pointsApplied = preview?.pointsKrw ?? 0;
   // Invalid typed amounts (under 1,000P, over balance or cap) are never sent to the server.
@@ -132,6 +134,7 @@ export default function CheckoutScreen() {
           onChange={setSelection}
         />
       ) : null}
+      {notice ? <PaymentNotice kind={notice} /> : null}
       {error ? <Txt tone={color.danger} accessibilityRole="alert">{error}</Txt> : null}
       <Button
         label={busy ? t("order.paying") : t("order.payNow")}

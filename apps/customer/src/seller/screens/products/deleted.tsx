@@ -1,11 +1,13 @@
-import { Button, color, Failed, GlassCard, Loading, Screen, space, Txt } from "@kovil/ui";
+import { Button, color, Failed, GlassCard, Screen, Skeleton, space, Txt } from "@kovil/ui";
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
+import Animated, { FadeIn, useReducedMotion } from "react-native-reanimated";
 import { getMyProduct, type SellerProductListItem } from "../../../api/catalog";
 import { useT } from "../../../i18n";
 import { useSession } from "../../../session/SessionProvider";
 import { useAsyncData } from "../../money/useAsyncData";
+import { sellerFadeMs } from "../../motion";
 
 /** Two columns from this width up (PC), one stacked column below it (phone browser). */
 const WIDE_BREAKPOINT = 900;
@@ -18,13 +20,34 @@ export default function SellerDeletedProductScreen() {
   const { width } = useWindowDimensions();
   const fetcher = useCallback((tok: string) => getMyProduct(id, tok), [id]);
   const { state, reload } = useAsyncData(fetcher, token);
+  const reduced = useReducedMotion() ?? false;
   return (
     <Screen>
       <Txt variant="title">{t("sellerDeleted.title")}</Txt>
-      {state.status === "loading" ? <Loading /> : null}
+      {state.status === "loading" ? <DetailSkeleton /> : null}
       {state.status === "error" ? <Failed text={t("shop.loadError")} retryLabel={t("shop.retry")} onRetry={reload} /> : null}
-      {state.status === "ready" ? <DeletedDetail product={state.data} wide={width >= WIDE_BREAKPOINT} /> : null}
+      {state.status === "ready" ? (
+        <Animated.View entering={FadeIn.duration(sellerFadeMs(reduced))}>
+          <DeletedDetail product={state.data} wide={width >= WIDE_BREAKPOINT} />
+        </Animated.View>
+      ) : null}
     </Screen>
+  );
+}
+
+/** Shape of the takedown detail while it loads: two cards, title and body lines. */
+function DetailSkeleton() {
+  return (
+    <View style={{ gap: space.sm }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <GlassCard style={{ gap: space.sm }}>
+        <Skeleton width="60%" height={18} />
+        <Skeleton width="40%" height={12} />
+        <Skeleton width="80%" height={14} />
+      </GlassCard>
+      <GlassCard>
+        <Skeleton width="100%" height={44} />
+      </GlassCard>
+    </View>
   );
 }
 
