@@ -336,6 +336,8 @@
     "noResults": "{query} боюнча натыйжа жок",
     "all": "Баары",
     "saveBadge": "{pct}% үнөмдөө",
+    "badgeNew": "Жаңы",
+    "badgeBest": "Эң мыкты",
     "soldOut": "Сатылып бүттү",
     "inStock": "{count} калды",
     "size": "Өлчөм",

@@ -336,6 +336,8 @@
     "noResults": "{query} အတွက် ရလဒ် မရှိပါ",
     "all": "အားလုံး",
     "saveBadge": "{pct}% စျေးလျှော့",
+    "badgeNew": "အသစ်",
+    "badgeBest": "အရောင်းရဆုံး",
     "soldOut": "ရောင်းကုန်ပြီ",
     "inStock": "{count} ခု ကျန်",
     "size": "အရွယ်အစား",

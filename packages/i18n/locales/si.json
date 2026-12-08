@@ -336,6 +336,8 @@
     "noResults": "{query} සඳහා ප්‍රතිඵල නැත",
     "all": "සියල්ල",
     "saveBadge": "{pct}% ඉතිරි කරන්න",
+    "badgeNew": "නව",
+    "badgeBest": "ජනප්‍රිය",
     "soldOut": "අලෙවි විය",
     "inStock": "{count} ඉතිරියි",
     "size": "ප්‍රමාණය",

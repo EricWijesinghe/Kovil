@@ -336,6 +336,8 @@
     "noResults": "{query} bo‘yicha natija yo‘q",
     "all": "Barchasi",
     "saveBadge": "{pct}% chegirma",
+    "badgeNew": "Yangi",
+    "badgeBest": "Eng yaxshi",
     "soldOut": "Sotib bo‘lingan",
     "inStock": "{count} ta qoldi",
     "size": "O‘lcham",

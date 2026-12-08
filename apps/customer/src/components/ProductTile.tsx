@@ -9,7 +9,7 @@ import { useT } from "../i18n";
 export const productHeroTag = (id: string) => `product-hero-${id}`;
 
 /** Catalog card: image (or gradient placeholder), saving badge, KRW price. */
-export function ProductTile({ p, width, onPress }: { p: ProductSummary; width: number; onPress: () => void }) {
+export function ProductTile({ p, width, onPress, badge }: { p: ProductSummary; width: number; onPress: () => void; badge?: "new" | "best" | undefined }) {
   const { t } = useT();
   const reduced = useReducedMotion() ?? false;
   const { sharedTransitionStyle } = cardToDetail(reduced);
@@ -25,6 +25,7 @@ export function ProductTile({ p, width, onPress }: { p: ProductSummary; width: n
             <View style={[StyleSheet.absoluteFill, { backgroundColor: gradient.tiles[p.id.length % gradient.tiles.length]?.[0] ?? PLACEHOLDER }]} />
           )}
           {pct > 0 ? <View style={styles.badge}><Badge label={t("shop.saveBadge", { pct })} tone={color.savings.bg} /></View> : null}
+          {badge ? <View style={styles.tag}><Badge label={t(badge === "new" ? "shop.badgeNew" : "shop.badgeBest")} /></View> : null}
         </Animated.View>
         <View style={styles.body}>
           <Txt variant="caption" faint numberOfLines={1}>{p.brand}</Txt>
@@ -43,5 +44,6 @@ const styles = StyleSheet.create({
   card: { padding: space.sm },
   media: { borderRadius: radius.md, overflow: "hidden", backgroundColor: PLACEHOLDER },
   badge: { position: "absolute", start: space.sm, top: space.sm },
+  tag: { position: "absolute", end: space.sm, top: space.sm },
   body: { padding: space.sm, gap: space.xs },
 });

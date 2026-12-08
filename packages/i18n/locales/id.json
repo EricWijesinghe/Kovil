@@ -336,6 +336,8 @@
     "noResults": "Tidak ada hasil untuk {query}",
     "all": "Semua",
     "saveBadge": "Hemat {pct}%",
+    "badgeNew": "Baru",
+    "badgeBest": "Terlaris",
     "soldOut": "Habis terjual",
     "inStock": "Sisa {count}",
     "size": "Ukuran",

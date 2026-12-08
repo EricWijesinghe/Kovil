@@ -336,6 +336,8 @@
     "noResults": "{query} کے لیے کوئی نتیجہ نہیں",
     "all": "سب",
     "saveBadge": "{pct}% بچائیں",
+    "badgeNew": "نیا",
+    "badgeBest": "بہترین",
     "soldOut": "فروخت ہو چکا",
     "inStock": "{count} باقی",
     "size": "سائز",

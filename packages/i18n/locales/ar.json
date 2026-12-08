@@ -336,6 +336,8 @@
     "noResults": "لا توجد نتائج لـ {query}",
     "all": "الكل",
     "saveBadge": "وفّر {pct}%",
+    "badgeNew": "جديد",
+    "badgeBest": "الأفضل",
     "soldOut": "نفد",
     "inStock": "متبقي {count}",
     "size": "المقاس",

@@ -78,14 +78,14 @@ export default function ProductScreen() {
       <Screen maxWidth={720} bottomInset={BUY_BAR_CLEARANCE}>
         <View style={styles.header}>
           <Press onPress={() => router.back()} accessibilityLabel={t("shop.back")}>
-            <Glass radius={radius.pill} strong style={styles.round}><Ionicons name="chevron-back" size={22} color={color.text} /></Glass>
+            <Glass radius={radius.pill} style={styles.round}><Ionicons name="chevron-back" size={22} color={color.text} /></Glass>
           </Press>
           <Press onPress={share} accessibilityLabel={t("shop.share")}>
-            <Glass radius={radius.pill} strong style={styles.round}><Ionicons name="share-outline" size={22} color={color.text} /></Glass>
+            <Glass radius={radius.pill} style={styles.round}><Ionicons name="share-outline" size={22} color={color.text} /></Glass>
           </Press>
         </View>
         <ProductGallery images={p.images} width={imgW} title={p.title} heroId={p.id} />
-        <GlassCard strong style={{ padding: space.xl, gap: space.md }}>
+        <GlassCard style={{ padding: space.xl, gap: space.md }}>
           <Txt variant="caption" faint>{p.brand}</Txt>
           <Txt variant="title">{p.title}</Txt>
           <Price krw={p.priceKrw} compareAtKrw={p.compareAtKrw} size="display" />

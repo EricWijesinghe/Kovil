@@ -336,6 +336,8 @@
     "noResults": "Нет результатов по запросу {query}",
     "all": "Все",
     "saveBadge": "Скидка {pct}%",
+    "badgeNew": "Новинка",
+    "badgeBest": "Хит",
     "soldOut": "Распродано",
     "inStock": "Осталось {count}",
     "size": "Размер",

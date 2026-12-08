@@ -336,6 +336,8 @@
     "noResults": "没有与 {query} 相关的结果",
     "all": "全部",
     "saveBadge": "省 {pct}%",
+    "badgeNew": "新品",
+    "badgeBest": "热销",
     "soldOut": "已售罄",
     "inStock": "剩余 {count} 件",
     "size": "尺码",

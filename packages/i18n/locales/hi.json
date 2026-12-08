@@ -336,6 +336,8 @@
     "noResults": "{query} के लिए कोई परिणाम नहीं",
     "all": "सभी",
     "saveBadge": "{pct}% बचाएँ",
+    "badgeNew": "नया",
+    "badgeBest": "बेस्ट",
     "soldOut": "बिक गया",
     "inStock": "{count} बचे हैं",
     "size": "साइज़",
