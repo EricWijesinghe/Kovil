@@ -14,6 +14,14 @@ const config: ExpoConfig = {
   slug: "kovil",
   scheme: "kovil",
   version: "0.1.0",
+  // Fingerprint runtime: OTA updates only reach builds whose native layer matches (native change = new runtime, no OTA).
+  runtimeVersion: { policy: "fingerprint" },
+  // Set KOVIL_EAS_PROJECT_ID once `eas init` has run (repo variable EAS_PROJECT_ID in CI); unset keeps OTA disabled.
+  ...(process.env.KOVIL_EAS_PROJECT_ID
+    ? {
+        updates: { url: `https://u.expo.dev/${process.env.KOVIL_EAS_PROJECT_ID}` },
+      }
+    : {}),
   orientation: "portrait",
   userInterfaceStyle: "light",
   backgroundColor: "#07061A",
@@ -40,7 +48,7 @@ const config: ExpoConfig = {
   ],
   // KOVIL_DEMO_BASE serves the demo export under a Pages sub-path (e.g. /Kovil/app); unset = root.
   experiments: { typedRoutes: false, ...(process.env.KOVIL_DEMO_BASE ? { baseUrl: process.env.KOVIL_DEMO_BASE } : {}) },
-  extra: { router: {} },
+  extra: { router: {}, ...(process.env.KOVIL_EAS_PROJECT_ID ? { eas: { projectId: process.env.KOVIL_EAS_PROJECT_ID } } : {}) },
 };
 
 export default config;
