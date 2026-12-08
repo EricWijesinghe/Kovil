@@ -2,9 +2,9 @@ package com.kovil.loyalty.internal;
 
 import com.kovil.loyalty.api.LoyaltyApi;
 import com.kovil.loyalty.api.LoyaltyApi.PointsReversal;
-import com.kovil.order.api.PointsRedemptionRule;
 import com.kovil.loyalty.api.LoyaltyDtos.BalanceView;
 import com.kovil.loyalty.api.LoyaltyDtos.HistoryItem;
+import com.kovil.order.api.PointsRedemptionRule;
 import java.time.Clock;
 import java.util.List;
 import java.util.UUID;
