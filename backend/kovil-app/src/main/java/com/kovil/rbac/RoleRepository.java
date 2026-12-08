@@ -25,7 +25,8 @@ class RoleRepository {
   }
 
   List<Role> rolesOf(long userId) {
-    return jdbc.sql("SELECT role FROM user_role WHERE user_id = :u")
+    return jdbc
+        .sql("SELECT role FROM user_role WHERE user_id = :u")
         .param("u", userId)
         .query(String.class)
         .list()
