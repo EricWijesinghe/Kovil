@@ -34,7 +34,11 @@ class InboxServiceIntegrationTest extends PostgresIntegrationTest {
             new DriverManagerDataSource(
                 POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword()));
     consents = new ConsentRegistry(jdbc);
-    inbox = new InboxService(new InboxRepository(jdbc), consents);
+    inbox =
+        new InboxService(
+            new InboxRepository(jdbc),
+            consents,
+            new KindPreferenceService(new KindPreferenceRepository(jdbc)));
   }
 
   private long newUser() {
