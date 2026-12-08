@@ -162,7 +162,7 @@ module "observability" {
   sqs_queue_names    = ["kovil-prod-events", "kovil-prod-notify-events", "kovil-prod-seller-events"]
   api_log_group_name = "/kovil/prod/api"
   uptime_targets = {
-    (var.api_hostname)       = "/actuator/health"
+    "api.${var.domain_name}" = "/actuator/health"
     "kovilstyle.com"         = "/"
     "www.kovilstyle.com"     = "/"
     "app.kovilstyle.com"     = "/"
