@@ -4,7 +4,7 @@ export interface ShareUrlInput {
   webOrigin: string;
   locale: string;
   productId: string;
-  referralCode?: string;
+  referralCode?: string | undefined;
 }
 
 /** Canonical web product URL (carries the per-product OG tags), with ?ref= only when the sharer has a referral code. */
