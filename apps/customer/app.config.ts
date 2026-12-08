@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import type { ExpoConfig } from "expo/config";
 
 // Bundle ids and scheme per ADR-044 (store release). Universal/App Links domain comes from env, never hardcoded.
@@ -8,6 +9,12 @@ const BUNDLE_ID = "com.kovilstyle.app";
 if (process.env.EXPO_PUBLIC_DEMO === "1" && (process.env.EAS_BUILD_PROFILE === "production" || process.env.KOVIL_RELEASE === "1")) {
   throw new Error("EXPO_PUBLIC_DEMO=1 is not allowed in release builds");
 }
+
+// Local file only if it exists: CI reads this config before EAS injects the file env vars.
+const googleFile = (envName: string, fallback: string): { googleServicesFile?: string } => {
+  const file = process.env[envName] ?? (existsSync(fallback) ? fallback : undefined);
+  return file ? { googleServicesFile: file } : {};
+};
 
 const config: ExpoConfig = {
   name: "KOVIL",
@@ -28,14 +35,14 @@ const config: ExpoConfig = {
   icon: "./assets/icon.png",
   ios: {
     bundleIdentifier: BUNDLE_ID,
-    googleServicesFile: process.env.GOOGLE_SERVICE_INFO_PLIST ?? "./GoogleService-Info.plist", // EAS file env in CI
+    ...googleFile("GOOGLE_SERVICE_INFO_PLIST", "./GoogleService-Info.plist"), // EAS file env in CI
     supportsTablet: true,
     ...(LINK_DOMAIN ? { associatedDomains: [`applinks:${LINK_DOMAIN}`] } : {}),
     infoPlist: { ITSAppUsesNonExemptEncryption: false },
   },
   android: {
     package: BUNDLE_ID,
-    googleServicesFile: process.env.GOOGLE_SERVICES_JSON ?? "./google-services.json", // EAS file env in CI
+    ...googleFile("GOOGLE_SERVICES_JSON", "./google-services.json"), // EAS file env in CI
     blockedPermissions: ["android.permission.RECORD_AUDIO"],
     adaptiveIcon: { foregroundImage: "./assets/adaptive-icon.png", backgroundColor: "#FFFFFF" },
     ...(LINK_DOMAIN
