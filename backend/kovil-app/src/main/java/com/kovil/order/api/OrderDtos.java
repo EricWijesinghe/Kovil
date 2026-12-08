@@ -50,7 +50,8 @@ public final class OrderDtos {
       long totalKrw,
       Instant createdAt,
       Instant paidAt,
-      List<SellerOrder> sellers) {}
+      List<SellerOrder> sellers,
+      String cancelReason) {}
 
   public record OrderSummary(
       UUID id, String orderNo, String status, long totalKrw, Instant createdAt) {}

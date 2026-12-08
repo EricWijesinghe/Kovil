@@ -25,6 +25,7 @@ export function ProductTile({ p, width, onPress }: { p: ProductSummary; width: n
             <View style={[StyleSheet.absoluteFill, { backgroundColor: gradient.tiles[p.id.length % gradient.tiles.length]?.[0] ?? PLACEHOLDER }]} />
           )}
           {pct > 0 ? <View style={styles.badge}><Badge label={t("shop.saveBadge", { pct })} tone={color.savings.bg} /></View> : null}
+          {p.isBest ? <View style={styles.bestBadge}><Badge label={t("shop.badgeBest")} tone={color.action.text} /></View> : null}
         </Animated.View>
         <View style={styles.body}>
           <Txt variant="caption" faint numberOfLines={1}>{p.brand}</Txt>
@@ -43,5 +44,6 @@ const styles = StyleSheet.create({
   card: { padding: space.sm },
   media: { borderRadius: radius.md, overflow: "hidden", backgroundColor: PLACEHOLDER },
   badge: { position: "absolute", start: space.sm, top: space.sm },
+  bestBadge: { position: "absolute", end: space.sm, top: space.sm },
   body: { padding: space.sm, gap: space.xs },
 });

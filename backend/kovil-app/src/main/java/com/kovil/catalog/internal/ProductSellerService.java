@@ -6,6 +6,8 @@ import com.kovil.catalog.api.CatalogDtos.ProductPatch;
 import com.kovil.catalog.api.CatalogDtos.SellerProduct;
 import com.kovil.catalog.api.CatalogDtos.StockPatch;
 import com.kovil.catalog.api.CatalogDtos.VariantStock;
+import com.kovil.catalog.api.ProductApproved;
+import com.kovil.catalog.api.ProductCheckInput;
 import com.kovil.catalog.api.ProductPriceChanged;
 import com.kovil.inventory.api.InventoryApi;
 import com.kovil.seller.api.SellerApi;
@@ -30,6 +32,7 @@ public class ProductSellerService {
   private final ApplicationEventPublisher events;
   private final ProductCategorizer categorizer;
   private final InventoryApi inventory;
+  private final ProductAutoApproval autoApproval;
 
   ProductSellerService(
       ProductRepository products,
@@ -38,7 +41,8 @@ public class ProductSellerService {
       SellerApi sellers,
       ApplicationEventPublisher events,
       ProductCategorizer categorizer,
-      InventoryApi inventory) {
+      InventoryApi inventory,
+      ProductAutoApproval autoApproval) {
     this.products = products;
     this.queries = queries;
     this.views = views;
@@ -46,6 +50,7 @@ public class ProductSellerService {
     this.events = events;
     this.categorizer = categorizer;
     this.inventory = inventory;
+    this.autoApproval = autoApproval;
   }
 
   @Transactional
@@ -171,7 +176,14 @@ public class ProductSellerService {
   public SellerProduct submit(long sellerUserId, UUID publicId) {
     ProductRow row = owned(publicId, sellerUserId);
     ProductStatus next = row.status().moveTo(ProductStatus.PENDING_REVIEW);
-    products.setStatus(row.id(), next, null, null);
+    boolean autoApproved =
+        autoApproval
+            .firstViolation(new ProductCheckInput(row.title(), row.description(), row.brand()))
+            .isEmpty();
+    products.setStatus(row.id(), autoApproved ? next.moveTo(ProductStatus.LIVE) : next, null, null);
+    if (autoApproved) {
+      events.publishEvent(new ProductApproved(publicId, sellerUserId));
+    }
     categorizer.suggest(row.id(), row.title(), row.description());
     return views.sellerProduct(reload(publicId));
   }

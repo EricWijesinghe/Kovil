@@ -1,0 +1,29 @@
+{
+  "finPay": {
+    "va": {
+      "title": "Virtual accounts",
+      "status": "Deposit status",
+      "states": {
+        "WAITING_FOR_DEPOSIT": "Waiting for deposit",
+        "CONFIRMED": "Deposit confirmed",
+        "EXPIRED": "Expired",
+        "FAILED": "Failed"
+      },
+      "empty": "No virtual accounts in this status.",
+      "dueAt": "Deposit due"
+    },
+    "exceptions": {
+      "title": "Payment exceptions",
+      "empty": "No open payment exceptions.",
+      "kinds": {
+        "OVERPAYMENT": "Overpayment",
+        "AMOUNT_MISMATCH": "Amount mismatch",
+        "REFUND_ACCOUNT_ERROR": "Refund account error"
+      },
+      "reason": "Reason for refund",
+      "reasonRequired": "Enter a reason before refunding.",
+      "refund": "Refund exception",
+      "refunded": "Refund requested. It settles at the PG."
+    }
+  }
+}

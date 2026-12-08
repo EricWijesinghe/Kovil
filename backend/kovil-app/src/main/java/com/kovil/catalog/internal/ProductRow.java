@@ -21,4 +21,5 @@ record ProductRow(
     String reviewNote,
     String sourceLocale,
     Instant submittedAt,
-    Instant updatedAt) {}
+    Instant updatedAt,
+    String takedownReason) {}

@@ -1,0 +1,29 @@
+{
+  "finPay": {
+    "va": {
+      "title": "가상계좌",
+      "status": "입금 상태",
+      "states": {
+        "WAITING_FOR_DEPOSIT": "입금 대기",
+        "CONFIRMED": "입금 확인",
+        "EXPIRED": "만료",
+        "FAILED": "실패"
+      },
+      "empty": "이 상태의 가상계좌가 없습니다.",
+      "dueAt": "입금 기한"
+    },
+    "exceptions": {
+      "title": "결제 예외",
+      "empty": "미처리 결제 예외가 없습니다.",
+      "kinds": {
+        "OVERPAYMENT": "과입금",
+        "AMOUNT_MISMATCH": "금액 불일치",
+        "REFUND_ACCOUNT_ERROR": "환불 계좌 오류"
+      },
+      "reason": "환불 사유",
+      "reasonRequired": "환불 전에 사유를 입력하세요.",
+      "refund": "예외 환불",
+      "refunded": "환불을 요청했습니다. PG에서 정산됩니다."
+    }
+  }
+}

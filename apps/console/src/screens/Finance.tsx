@@ -6,7 +6,8 @@ import { formatKrw } from "../i18n/format";
 import { t } from "../i18n/useT";
 import { reportDateParam } from "../payouts/payoutRules";
 import { Gate } from "../ui/Gate";
-import { Badge, Button, Field, Muted, PageTitle, Panel } from "../ui/primitives";
+import { Badge, Button, EmptyState, Failed, Field, Loading, PageTitle, Panel } from "../ui/primitives";
+import { ExceptionQueuePanel, VirtualAccountPanel } from "./FinancePayments";
 
 export function FinanceScreen() {
   return <Gate min="ADMIN">{() => <FinanceView />}</Gate>;
@@ -16,6 +17,8 @@ function FinanceView() {
   return (
     <>
       <PageTitle>{t("fin.title")}</PageTitle>
+      <VirtualAccountPanel />
+      <ExceptionQueuePanel />
       <RefundLookupPanel />
       <WeeklyStatementPanel />
     </>
@@ -55,8 +58,9 @@ function RefundLookupPanel() {
       </label>
       <Button onClick={() => setSubmitted(orderId)} disabled={orderId === ""}>{t("fin.refunds.search")}</Button>
       {notice ? <p role="status" className="text-sm">{notice}</p> : null}
-      {q.isError ? <p role="alert" className="text-sm text-danger">{errorMessage(q.error)}</p> : null}
-      {q.data?.length === 0 ? <Muted>{t("fin.refunds.empty")}</Muted> : null}
+      {q.isFetching ? <Loading label={t("c.loading")} /> : null}
+      {q.isError ? <Failed message={errorMessage(q.error)} retryLabel={t("c.retry")} onRetry={() => void q.refetch()} /> : null}
+      {q.data?.length === 0 ? <EmptyState label={t("fin.refunds.empty")} /> : null}
       <ul className="flex flex-col gap-3">
         {(q.data ?? []).map((p) => (
           <li key={p.paymentId}>
@@ -107,7 +111,8 @@ function WeeklyStatementPanel() {
       <h2 className="text-lg font-medium">{t("fin.statement.title")}</h2>
       <Field label={t("fin.statement.date")} type="date" value={date} onChange={(e) => setDate(e.target.value)} />
       <Button onClick={() => setRun(true)}>{t("fin.statement.run")}</Button>
-      {q.isError ? <p role="alert" className="text-sm text-danger">{errorMessage(q.error)}</p> : null}
+      {q.isFetching ? <Loading label={t("c.loading")} /> : null}
+      {q.isError ? <Failed message={errorMessage(q.error)} retryLabel={t("c.retry")} onRetry={() => void q.refetch()} /> : null}
       {q.data ? (
         <div className="text-sm tabular-nums">
           <p className="text-dim">

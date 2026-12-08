@@ -6,6 +6,7 @@ import com.kovil.promo.api.PromoDtos.CouponView;
 import com.kovil.promo.api.PromoDtos.CreateCouponRequest;
 import com.kovil.promo.api.PromoDtos.CreatedCoupon;
 import com.kovil.promo.api.PromoDtos.IssueResult;
+import com.kovil.promo.api.PromoDtos.SellerReview;
 import com.kovil.promo.api.PromoEvents.CouponIssued;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.security.Actor;
@@ -28,6 +29,9 @@ public class PromoAdminService {
   static final int MAX_ISSUE_BATCH = 1000;
   private static final String STATUS_ACTIVE = "ACTIVE";
   private static final String STATUS_PAUSED = "PAUSED";
+  private static final String STATUS_STOPPED = "STOPPED";
+  private static final String SELLER_FUNDED = "SELLER";
+  static final int SELLER_SHARE_ALERT_PCT = 70;
 
   private final PromoRepository repo;
   private final ApplicationEventPublisher events;
@@ -70,9 +74,48 @@ public class PromoAdminService {
           ErrorCode.VALIDATION_FAILED,
           "A coupon with this code already exists");
     }
+    repo.insertTargets(id, spec.targetProductIds());
     audit(actor, "COUPON_CREATED", id, null, "{\"funding\":\"" + spec.funding() + "\"}");
     CouponView view = toView(repo.findById(id).orElseThrow());
     return new CreatedCoupon(view, code);
+  }
+
+  /** Seller-funded coupons, plus the share of active coupons they hold for the review highlight. */
+  @Transactional(readOnly = true)
+  public SellerReview sellerReview() {
+    long[] counts = repo.activeCounts();
+    long total = counts[0];
+    long seller = counts[1];
+    int share = total == 0 ? 0 : (int) (seller * 100 / total);
+    boolean highlight = total > 0 && seller * 100 > (long) SELLER_SHARE_ALERT_PCT * total;
+    List<CouponView> coupons =
+        repo.listSellerFunded(LIST_LIMIT).stream().map(PromoAdminService::toView).toList();
+    return new SellerReview(coupons, total, seller, share, SELLER_SHARE_ALERT_PCT, highlight);
+  }
+
+  /**
+   * Stops a seller-funded coupon. Terminal: the coupon fails liveness at claim and checkout.
+   * Platform coupons are refused here.
+   */
+  @Transactional
+  public CouponView stop(Actor actor, UUID id) {
+    CouponRow before = repo.findById(id).orElseThrow(PromoAdminService::notFound);
+    if (!SELLER_FUNDED.equals(before.funding())) {
+      throw new ApiException(
+          HttpStatus.UNPROCESSABLE_CONTENT,
+          ErrorCode.VALIDATION_FAILED,
+          "Only seller-funded coupons can be stopped");
+    }
+    if (!STATUS_STOPPED.equals(before.status())) {
+      repo.setStatus(id, STATUS_STOPPED);
+      audit(
+          actor,
+          "COUPON_STOPPED",
+          id,
+          "{\"status\":\"" + before.status() + "\"}",
+          "{\"status\":\"" + STATUS_STOPPED + "\"}");
+    }
+    return toView(repo.findById(id).orElseThrow());
   }
 
   @Transactional
@@ -84,6 +127,10 @@ public class PromoAdminService {
           "status must be ACTIVE or PAUSED");
     }
     CouponRow before = repo.findById(id).orElseThrow(PromoAdminService::notFound);
+    if (STATUS_STOPPED.equals(before.status())) {
+      throw new ApiException(
+          HttpStatus.CONFLICT, ErrorCode.VALIDATION_FAILED, "A stopped coupon cannot be resumed");
+    }
     repo.setStatus(id, status);
     audit(
         actor,
@@ -132,6 +179,11 @@ public class PromoAdminService {
     return new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Coupon not found");
   }
 
+  @Transactional(readOnly = true)
+  public List<CouponView> needingReview() {
+    return repo.listNeedingReview(LIST_LIMIT).stream().map(PromoAdminService::toView).toList();
+  }
+
   static CouponView toView(CouponRow c) {
     return new CouponView(
         c.id(),
@@ -148,6 +200,10 @@ public class PromoAdminService {
         c.perUserLimit(),
         c.totalQuota(),
         c.redeemedCount(),
-        c.status());
+        c.status(),
+        c.issuanceMode(),
+        c.issuanceOpen(),
+        c.needsReview(),
+        c.targetProductIds());
   }
 }

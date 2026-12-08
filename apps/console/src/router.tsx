@@ -14,6 +14,7 @@ import { t } from "./i18n/useT";
 import { DashboardScreen } from "./screens/Dashboard";
 import { ReviewQueueScreen, ReviewDetailScreen } from "./screens/Review";
 import { SellersScreen } from "./screens/Sellers";
+import { SellerDetailScreen } from "./screens/SellerDetail";
 import { OrdersScreen } from "./screens/Orders";
 import { UsersScreen } from "./screens/Users";
 import { AuditScreen } from "./screens/Audit";
@@ -40,6 +41,8 @@ import { TrustQueueScreen } from "./trust/TrustQueueScreen";
 import { TakedownQueueScreen } from "./trust/TakedownQueueScreen";
 import { MediaModerationScreen } from "./media/MediaModerationScreen";
 import { UserLookupScreen } from "./userLookup/UserLookupScreen";
+import { IntegrationsScreen } from "./settings/integrations/IntegrationsScreen";
+import { ChatEscalationScreen } from "./chat/ChatEscalationScreen";
 
 function Root() {
   const session = useSessionQuery();
@@ -79,6 +82,8 @@ const keySearch = (search: Record<string, unknown>): { key?: string } =>
   typeof search.key === "string" ? { key: search.key } : {};
 
 const settingsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/settings", component: SettingsScreen, validateSearch: keySearch, beforeLoad: screenGuard("settings") });
+// Static path, listed before the dynamic `/settings/$group` so it wins.
+const settingsIntegrationsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/settings/integrations", component: IntegrationsScreen, beforeLoad: screenGuard("settings") });
 const settingsCategoryRoute = createRoute({ getParentRoute: () => rootRoute, path: "/settings/$group", component: SettingsCategoryScreen, validateSearch: keySearch, beforeLoad: screenGuard("settings") });
 
 const routeTree = rootRoute.addChildren([
@@ -86,6 +91,7 @@ const routeTree = rootRoute.addChildren([
   route("/review", ReviewQueueScreen, "review"),
   route("/review/$id", ReviewDetailScreen, "review"),
   route("/sellers", SellersScreen, "sellers"),
+  route("/sellers/$id", SellerDetailScreen, "sellers"),
   route("/orders", OrdersScreen, "orders"),
   route("/review-reports", ReviewReportsScreen, "reviewReports"),
   route("/seller-applications", SellerApplicationsScreen, "sellerApplications"),
@@ -110,8 +116,10 @@ const routeTree = rootRoute.addChildren([
   route("/trust/takedowns", TakedownQueueScreen, "takedowns"),
   route("/media/moderation", MediaModerationScreen, "media"),
   route("/user-lookup", UserLookupScreen, "userLookup"),
+  route("/chat/escalations", ChatEscalationScreen, "chatEscalations"),
   route("/health", HealthScreen, "health"),
   settingsRoute,
+  settingsIntegrationsRoute,
   settingsCategoryRoute,
 ]);
 

@@ -6,7 +6,7 @@ import type { TrackingAnomalyItem, TrackingAnomalyType } from "../api/types";
 import { errorMessage } from "../api/errors";
 import { Gate } from "../ui/Gate";
 import { CursorList } from "../ui/CursorList";
-import { Badge, Button, Failed, Field, Loading, Muted, PageTitle, Panel } from "../ui/primitives";
+import { Badge, Button, Failed, Field, Loading, PageTitle, Panel, EmptyState } from "../ui/primitives";
 import { t } from "../i18n/useT";
 import { formatKrw } from "../i18n/format";
 
@@ -79,7 +79,7 @@ function AnomalyList({ type }: { type: TrackingAnomalyType }) {
   const q = useQuery({ queryKey: ["order-anomalies", type], queryFn: () => api.anomalies(type) });
   if (q.isPending) return <Loading label={t("c.loading")} />;
   if (q.isError) return <Failed message={errorMessage(q.error)} retryLabel={t("c.retry")} onRetry={() => void q.refetch()} />;
-  if (q.data.length === 0) return <Muted>{t("ao.anomalyEmpty")}</Muted>;
+  if (q.data.length === 0) return <EmptyState label={t("ao.anomalyEmpty")} />;
   return (
     <div className="flex flex-col gap-3">
       {q.data.map((row: TrackingAnomalyItem) => (

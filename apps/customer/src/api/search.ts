@@ -20,6 +20,8 @@ export interface SearchPageView {
   items: ProductSummary[];
   nextCursor: string | null;
   facets: SearchFacets | null;
+  /** Server-side typo correction for the query; absent or null when the query is fine. */
+  didYouMean?: string | null;
 }
 
 /** Filtered, sorted, cursor-paged listing. Facets come back on the first page only. */

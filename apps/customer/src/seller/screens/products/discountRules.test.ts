@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { discountedPriceKrw, parsePercent, parseWindow } from "./discountRules";
+import { discountedPriceKrw, parsePercent, parsePrePrice, parseWindow } from "./discountRules";
 
 const NOW = new Date("2026-12-08T00:00:00Z");
 
@@ -7,6 +7,15 @@ describe("discountedPriceKrw", () => {
   it("takes the percent off the pre-discount price, rounding the discount down", () => {
     expect(discountedPriceKrw(64_400, 18)).toBe(52_808);
     expect(discountedPriceKrw(1_001, 33)).toBe(671);
+  });
+});
+
+describe("parsePrePrice", () => {
+  it("accepts a whole KRW amount and returns null for a missing or non-integer price", () => {
+    expect(parsePrePrice("64400")).toBe(64_400);
+    expect(parsePrePrice(undefined)).toBeNull();
+    expect(parsePrePrice("12.5")).toBeNull();
+    expect(parsePrePrice("abc")).toBeNull();
   });
 });
 

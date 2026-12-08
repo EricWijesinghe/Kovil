@@ -25,7 +25,7 @@ enum ProductStatus {
     NEXT.put(LIVE, EnumSet.of(PAUSED, DELISTED, TAKEN_DOWN));
     NEXT.put(PAUSED, EnumSet.of(LIVE, DELISTED, TAKEN_DOWN));
     NEXT.put(DELISTED, EnumSet.noneOf(ProductStatus.class));
-    NEXT.put(TAKEN_DOWN, EnumSet.noneOf(ProductStatus.class));
+    NEXT.put(TAKEN_DOWN, EnumSet.of(PENDING_REVIEW)); // seller fixes and re-registers
   }
 
   boolean canMoveTo(ProductStatus to) {
@@ -39,9 +39,11 @@ enum ProductStatus {
     return to;
   }
 
-  /** Sellers may edit (and submit) only DRAFT or REJECTED; LIVE edits go through review. */
+  /**
+   * Sellers may edit (and submit) only DRAFT, REJECTED or TAKEN_DOWN; LIVE edits go through review.
+   */
   boolean isSellerEditable() {
-    return this == DRAFT || this == REJECTED;
+    return this == DRAFT || this == REJECTED || this == TAKEN_DOWN;
   }
 
   /** Price and stock stay editable on a live or stopped (PAUSED) product. */
