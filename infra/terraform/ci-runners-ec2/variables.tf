@@ -16,7 +16,20 @@ variable "vpc_name" {
 
 variable "runner_count" {
   type    = number
-  default = 10
+  default = 16 # matches the deployed ASG; a lower default scales the fleet down on the next apply
+}
+
+# Docker Hub images the CI jobs pull, copied into kovil-ci-mirror/<path> by scripts/mirror-ci-images.sh.
+variable "ci_mirror_images" {
+  type = list(string)
+  default = [
+    "pgvector/pgvector:pg17",
+    "valkey/valkey:8-alpine",
+    "softwaremill/elasticmq-native:1.6.12",
+    "wiremock/wiremock:3.13.1",
+    "testcontainers/ryuk:0.14.0", # Testcontainers 2.0.5 default
+    "eclipse-temurin:21-jdk",     # backend/Dockerfile base, pinned by digest there
+  ]
 }
 
 variable "instance_types" {
