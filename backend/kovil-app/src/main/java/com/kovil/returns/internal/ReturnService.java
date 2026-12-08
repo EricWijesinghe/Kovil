@@ -42,6 +42,7 @@ public class ReturnService {
     }
     Long exchangeVariantId = resolveExchange(req, line);
     List<String> photos = ReturnPolicy.validPhotos(req.photoKeys());
+    ReturnPolicy.requirePhotosFor(req.reasonCode(), photos);
     byte[] refundAccount = sealRefundAccount(orderId, req);
     UUID id = Ids.newUuidV7();
     insertOrConflict(
