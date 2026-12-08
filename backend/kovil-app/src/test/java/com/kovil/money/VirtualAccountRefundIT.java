@@ -15,6 +15,7 @@ import com.kovil.returns.api.ReturnKind;
 import com.kovil.returns.api.ReturnReason;
 import com.kovil.returns.internal.ReturnQuoteService.RequestedLine;
 import com.kovil.shared.web.ApiException;
+import com.kovil.shipping.api.ShipmentApi;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
@@ -25,6 +26,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 /** Virtual account: issue, deposit webhook, PAID, cancel with a refund account. */
 class VirtualAccountRefundIT extends MoneyFlowSupport {
+
+  @Autowired private ShipmentApi shipments;
 
   private static final String PAYMENT_KEY = "pk_money_va_1";
   private static final long AMOUNT = 40_000L;
@@ -129,6 +132,8 @@ class VirtualAccountRefundIT extends MoneyFlowSupport {
               assertThat(c.account()).isEqualTo(body.toAccount());
             });
     assertThat(returnAccountSealed(orderId)).doesNotContain("1101234567890");
+    // Close the order: the purchase-confirm sweep in the shared test DB must not find our rows.
+    shipments.confirmPurchase(buyer, orderId);
     assertThat(unbalancedJournals()).isZero();
   }
 
