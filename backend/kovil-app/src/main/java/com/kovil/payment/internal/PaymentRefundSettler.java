@@ -2,6 +2,7 @@ package com.kovil.payment.internal;
 
 import com.kovil.audit.AuditEvent;
 import com.kovil.audit.AuditWriter;
+import com.kovil.payment.api.PaymentEvents.RefundCompleted;
 import com.kovil.payment.api.PaymentGateway;
 import com.kovil.payment.api.PaymentGatewayUnavailableException;
 import com.kovil.payment.api.PaymentRejectedException;
@@ -17,6 +18,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
@@ -46,6 +48,7 @@ class PaymentRefundSettler {
   private final AuditWriter audit;
   private final FieldCipher cipher;
   private final Clock clock;
+  private final ApplicationEventPublisher events;
 
   PaymentRefundSettler(
       PaymentRepository repository,
@@ -53,13 +56,15 @@ class PaymentRefundSettler {
       TransactionTemplate tx,
       AuditWriter audit,
       FieldCipher cipher,
-      Clock clock) {
+      Clock clock,
+      ApplicationEventPublisher events) {
     this.repository = repository;
     this.gateway = gateway;
     this.tx = tx;
     this.audit = audit;
     this.cipher = cipher;
     this.clock = clock;
+    this.events = events;
   }
 
   @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
@@ -102,6 +107,8 @@ class PaymentRefundSettler {
   private void finish(PendingRefund refund) {
     repository.markRefundDone(refund.id());
     repository.markFullyCanceled(refund.paymentId());
+    events.publishEvent(
+        new RefundCompleted(refund.id(), refund.paymentId(), refund.buyerId(), refund.amountKrw()));
   }
 
   private void giveUp(PendingRefund refund, String error) {

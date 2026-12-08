@@ -73,6 +73,27 @@ class PromoRepository {
         .list();
   }
 
+  List<CouponRow> listSellerFunded(int limit) {
+    return jdbc.sql(
+            "SELECT "
+                + CouponRow.COLUMNS
+                + " FROM promo_coupon c WHERE c.funding = 'SELLER'"
+                + " ORDER BY c.created_at DESC LIMIT :lim")
+        .param("lim", limit)
+        .query((rs, n) -> CouponRow.from(rs))
+        .list();
+  }
+
+  /** Active coupon counts: {@code [0]} all funding, {@code [1]} seller-funded. */
+  long[] activeCounts() {
+    return jdbc.sql(
+            "SELECT count(*) AS total,"
+                + " count(*) FILTER (WHERE c.funding = 'SELLER') AS seller"
+                + " FROM promo_coupon c WHERE c.status = 'ACTIVE'")
+        .query((rs, n) -> new long[] {rs.getLong("total"), rs.getLong("seller")})
+        .single();
+  }
+
   /** Inserts a wallet row. Returns true when it was new, false when the user already held it. */
   boolean insertWallet(UUID couponId, long userId) {
     return jdbc.sql(
@@ -235,6 +256,15 @@ class PromoRepository {
    * Releases the order's redemptions and gives back the quota they held. A committed redemption is
    * restored only while its coupon is still live (ADR-MRP-1 item 3); an expired one stays consumed.
    */
+  /** Coupons still reserved (not released) for an order, distinct. */
+  List<UUID> reservedCouponIds(UUID orderId) {
+    return jdbc.sql(
+            "SELECT DISTINCT coupon_id FROM promo_redemption WHERE order_id = :order AND state <> 'RELEASED'")
+        .param("order", orderId)
+        .query(UUID.class)
+        .list();
+  }
+
   void releaseRedemptions(UUID orderId, Instant now) {
     jdbc.sql(
             "WITH released AS (UPDATE promo_redemption r SET state = 'RELEASED'"

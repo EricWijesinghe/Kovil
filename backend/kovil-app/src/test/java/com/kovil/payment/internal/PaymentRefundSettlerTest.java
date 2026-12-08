@@ -21,6 +21,7 @@ import java.time.ZoneOffset;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -41,7 +42,8 @@ class PaymentRefundSettlerTest {
           new TransactionTemplate(mock(PlatformTransactionManager.class)),
           mock(AuditWriter.class),
           mock(FieldCipher.class),
-          CLOCK);
+          CLOCK,
+          mock(ApplicationEventPublisher.class));
 
   private void pendingRefund() {
     when(repository.findRefund(REFUND))

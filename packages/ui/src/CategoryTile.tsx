@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
   },
   selected: { borderColor: color.brand.bg },
   image: { width: "100%", height: "100%" },
-  placeholder: { flex: 1, backgroundColor: color.trust.bg },
+  placeholder: { flex: 1, backgroundColor: color.surface.calm.bg },
   label: { textAlign: "center" },
   labelOn: { fontWeight: "700" },
 });
