@@ -47,11 +47,13 @@ management:
 # Auth and PII keys: required at startup, no defaults (fail fast). Local dev sets them from a
 # gitignored env file. Generate the JWK with ECKeyGenerator(Curve.P_256); keys are never logged.
 kovil:
-  # First-run DEVELOPER grant (DeveloperBootstrap): applies once, while no DEVELOPER exists. Blank email disables it.
+  # First-run DEVELOPER grant (DeveloperBootstrap). Armed only when KOVIL_BOOTSTRAP_DEVELOPER_TOKEN is set
+  # (Secrets Manager). Unset token = disabled, in every environment.
   bootstrap:
     developer:
       email: ${KOVIL_BOOTSTRAP_DEVELOPER_EMAIL:EricWijesinghe@hotmail.com}
       display-name: ${KOVIL_BOOTSTRAP_DEVELOPER_NAME:Eric Wijesinghe}
+      token: ${KOVIL_BOOTSTRAP_DEVELOPER_TOKEN:}
   crypto:
     data-key: ${KOVIL_DATA_KEY}
     blind-index-key: ${KOVIL_BLIND_INDEX_KEY}
