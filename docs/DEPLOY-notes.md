@@ -72,3 +72,13 @@ Replaces the former `docs/wiring/*.md`. Env vars are read at startup; fail-close
 - Points reversal can leave a buyer's `owed` balance above zero. Spend is blocked until credits repay it; there is no UI yet.
 - Partial-return coupon recovery is applied (ADR-MRP-1 rev.1). Partial returns refund the cumulative formula amount; see `GET /v1/orders/{id}/returns/quote`.
 
+
+## Integrations: owner sets Toss, SOLAPI, juso from the console
+
+- `docs/DEPLOY.md` does not exist; this note lives here.
+- Toss, SOLAPI, juso and the Kakao Local key are set in Control Center > Integrations by the DEVELOPER account. No env var or redeploy is needed.
+- Each secret write is a change request: DEVELOPER, step-up, 24 h cooldown, then Apply. Plan for the cooldown before go-live.
+- Set `integrations.toss.mode` to `live` only with a `live_` key. A mismatched stored key refuses payments instead of calling Toss.
+- Env vars (`KOVIL_TOSS_SECRET_KEY`, `JUSO_CONFM_KEY`, `KOVIL_INTEGRATION_SOLAPI_API_KEY`, `KOVIL_INTEGRATION_SOLAPI_API_SECRET`, `KOVIL_INTEGRATION_SOLAPI_FROM`) still work as a fallback. The control-center value wins when both exist.
+- Migration `V6000__integration_credentials.sql` seeds the integration settings and creates `integration_secret` and `integration_status`. It is additive.
+- Verify each provider with Test connection before enabling it. A failing test shows `ERROR` on the vendor card.

@@ -4,8 +4,8 @@ import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * juso settings. confmKey comes from the environment only and is masked in toString so records
- * printed by a debugger or logger never expose it.
+ * juso settings. confmKey is the env fallback; the control center key takes precedence. Masked in
+ * toString so records printed by a debugger or logger never expose it.
  */
 @ConfigurationProperties("kovil.juso")
 public record JusoProperties(
@@ -27,9 +27,7 @@ public record JusoProperties(
       throw new IllegalStateException(
           "kovil.juso.base-url must be https (confmKey is sent in the query)");
     }
-    if (confmKey == null || confmKey.isBlank()) {
-      throw new IllegalStateException("kovil.juso.confm-key is required");
-    }
+    // confmKey may be blank: the adapter is dormant until the control center or env supplies one.
     if (maxAttempts < 1 || maxAttempts > 5) {
       throw new IllegalStateException("kovil.juso.max-attempts must be 1..5");
     }

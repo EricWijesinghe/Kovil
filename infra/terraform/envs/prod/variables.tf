@@ -1,6 +1,6 @@
 variable "aws_account_id" {
   type        = string
-  description = "Account for this environment (nonprod or prod). No default (T19-03)."
+  description = "Account for this stack. Passed by scripts/deploy-first-time.sh from sts (checked against KOVIL_AWS_ACCOUNT_ID). No default (T19-03)."
 }
 
 variable "region" {
@@ -9,51 +9,105 @@ variable "region" {
 }
 
 variable "vpc_cidr" {
-  type = string
+  type        = string
+  description = "Must not overlap other VPCs in the shared account (currently 10.40/16, 10.50/16, 172.31/16)."
 }
 
-variable "single_nat_gateway" {
-  type = bool
+variable "enable_nat" {
+  type        = bool
+  default     = true
+  description = "Single managed NAT gateway (AZ a). Needed for vendor egress: Toss, SOLAPI, Expo, juso."
 }
 
 variable "db_instance_class" {
-  type = string
+  type    = string
+  default = "db.t4g.small"
 }
 
 variable "db_multi_az" {
-  type = bool
+  type    = bool
+  default = true
+}
+
+variable "backup_retention_days" {
+  type    = number
+  default = 35
 }
 
 variable "deletion_protection" {
-  type = bool
+  type    = bool
+  default = true
+}
+
+variable "cache_node_type" {
+  type    = string
+  default = "cache.t4g.micro"
 }
 
 variable "api_image" {
   type        = string
-  description = "Digest-pinned API image reference."
+  description = "Digest-pinned API image (sha256 from the build workflow ECR push). Never a tag."
 }
 
 variable "api_desired_count" {
-  type = number
+  type    = number
+  default = 2
 }
 
-variable "certificate_arn" {
+variable "api_cpu" {
+  type    = number
+  default = 1024
+}
+
+variable "api_memory" {
+  type    = number
+  default = 2048
+}
+
+variable "worker_desired_count" {
+  type    = number
+  default = 1
+}
+
+variable "worker_cpu" {
+  type    = number
+  default = 512
+}
+
+variable "worker_memory" {
+  type    = number
+  default = 1024
+}
+
+variable "juso_base_url" {
   type        = string
-  description = "ACM certificate ARN in the region for the API host."
+  description = "juso (도로명주소) API endpoint. Confirm against the juso contract."
+}
+
+variable "app_secrets_ready" {
+  type        = bool
+  default     = false
+  description = "Set true only after every kovil/prod/* secret has a value. Until then, tasks start without them."
+}
+
+variable "domain_name" {
+  type        = string
+  default     = null
+  description = "Null = no domain: CloudFront default name. Set = Cloudflare + ACM mode (ADR-021)."
 }
 
 variable "cloudflare_zone_id" {
-  type = string
-}
-
-variable "api_hostname" {
-  type = string
+  type        = string
+  default     = null
+  description = "Required with domain_name."
 }
 
 variable "monthly_budget_usd" {
-  type = number
+  type    = number
+  default = 650
 }
 
 variable "alert_emails" {
-  type = list(string)
+  type        = list(string)
+  description = "Budget and alarm recipients. Set in prod.local.tfvars (gitignored)."
 }

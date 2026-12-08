@@ -62,7 +62,7 @@ class SpecFormatValidationTest {
     assertThatThrownBy(
             () ->
                 SettingValidator.validate(
-                    BY_KEY.get("payments.webhook_secret_ref"), SettingJson.of("x")))
+                    BY_KEY.get("integrations.toss.webhook_secret"), SettingJson.of("x")))
         .hasMessageContaining("secret refs");
   }
 

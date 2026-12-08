@@ -4,7 +4,7 @@ import { client } from "../api/instance";
 import { formatKrw } from "../i18n/format";
 import { t } from "../i18n/useT";
 import { Gate } from "../ui/Gate";
-import { Badge, Failed, Loading, Muted, PageTitle, Panel } from "../ui/primitives";
+import { Badge, Failed, Loading, PageTitle, Panel, EmptyState } from "../ui/primitives";
 
 /** Ledger vs Toss settlement mismatches (F08-05). Read-only; resolution is not in this slice. */
 export type ReconBreak = {
@@ -51,7 +51,7 @@ function ReconBreaksView() {
         </div>
         {q.isPending && <Loading label={t("recon.loading")} />}
         {q.isError && <Failed message={t("recon.failed")} retryLabel={t("recon.retry")} onRetry={() => q.refetch()} />}
-        {q.data && q.data.length === 0 && <Muted>{t("recon.empty")}</Muted>}
+        {q.data && q.data.length === 0 && <EmptyState label={t("recon.empty")} />}
         {q.data && q.data.length > 0 && <BreakTable rows={q.data} />}
       </Panel>
     </>
