@@ -49,7 +49,7 @@ if [ "$(jq -r '.success' <<<"$BOT")" = "true" ]; then echo "OK      bot fight mo
 RL_RULES=$(jq -n --arg h "$API_HOST" '[
   {"description":"kovil auth/payments/orders rate limit","enabled":true,
    "expression":"(http.host eq \"\($h)\" and (starts_with(http.request.uri.path, \"/v1/auth/\") or starts_with(http.request.uri.path, \"/v1/payments/\") or starts_with(http.request.uri.path, \"/v1/orders/\")))",
-   "action":"block","ratelimit":{"characteristics":["ip.src","cf.colo.id"],"period":10,"requests_per_period":10,"mitigation_timeout":10}}
+   "action":"block","ratelimit":{"characteristics":["ip.src","cf.colo.id"],"period":10,"requests_per_period":100,"mitigation_timeout":10}}
 ]')
 RL=$(cf PUT "/zones/$ZONE_ID/rulesets/phases/http_ratelimit/entrypoint" "{\"rules\":$RL_RULES}")
 if [ "$(jq -r '.success' <<<"$RL")" = "true" ]; then echo "OK      rate limit rules"; else skip "rate limit rules" "$(jq -c '.errors' <<<"$RL" | head -c 300)"; fi
