@@ -7,7 +7,10 @@ import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import org.junit.jupiter.api.Test;
 
-/** Server-side guard for the seller reject reason: the controller's @Valid relies on these constraints. */
+/**
+ * Server-side guard for the seller reject reason: the controller's @Valid relies on these
+ * constraints.
+ */
 class RejectRequestValidationTest {
 
   private static final Validator VALIDATOR;
