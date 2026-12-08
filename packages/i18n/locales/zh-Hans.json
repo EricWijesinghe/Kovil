@@ -1009,7 +1009,15 @@
       "RETURN_NOT_ELIGIBLE": "此商品不支持退货。",
       "RETURN_ALREADY_OPEN": "此商品已有进行中的申请。",
       "generic": "申请发送失败，请重试。"
-    }
+    },
+    "quoteTitle": "退款明细",
+    "quoteGross": "退回的商品",
+    "quoteRecovery": "优惠券折扣已不再适用",
+    "quoteWithdrawn": "该优惠券不再适用于本订单的其余部分。",
+    "quotePointsClawback": "已收回这些商品获得的积分",
+    "quotePointsRestore": "已恢复这些商品使用的积分",
+    "quoteAdjusted": "优惠券权益已调整",
+    "quoteRefund": "退还给您的金额"
   },
   "reviews": {
     "title": "评价",
@@ -1937,7 +1945,8 @@
       "version": "版本 {version}",
       "current": "当前",
       "by": "{actor}，{at}",
-      "rollback": "回滚到版本 {version}"
+      "rollback": "回滚到版本 {version}",
+      "open": "的历史记录"
     },
     "palette": {
       "label": "搜索设置",
@@ -1965,6 +1974,55 @@
         "tooSoon": "请至少提前 5 分钟安排",
         "tooFar": "请最多提前 30 天安排"
       }
+    },
+    "group": {
+      "store": "店铺与品牌",
+      "catalog": "商品目录",
+      "checkout": "结账与支付",
+      "shipping": "配送与快递",
+      "returns": "退货",
+      "promo": "促销、优惠券与积分",
+      "ads": "广告",
+      "notify": "通知",
+      "i18n": "语言",
+      "search": "搜索与推荐",
+      "ai": "AI 功能与预算",
+      "trust": "信任与安全",
+      "fraud": "欺诈规则",
+      "seller": "卖家、费用与提现",
+      "security": "安全",
+      "ops": "维护与紧急开关",
+      "app": "应用版本",
+      "integrations": "集成",
+      "data": "数据、隐私与监控"
+    },
+    "index": {
+      "nav": "设置分类"
+    },
+    "screen": {
+      "hint": "变更会先经过检查，以差异形式审阅，然后一并保存或定时执行。",
+      "history": "版本历史"
+    },
+    "notice": {
+      "saved": "已保存 {applied} 项设置。{queued} 项变更请求正在等待冷却期结束。",
+      "scheduled": "已安排 {count} 项变更。",
+      "rolledBack": "{key} 已以新版本的形式回滚到版本 {version}。"
+    },
+    "theme": {
+      "title": "主题预览",
+      "hint": "预览仅使用候选颜色。若任一文字组合未通过 WCAG AA，将阻止保存。",
+      "sampleHeading": "您的店铺标题",
+      "sampleBody": "页面背景上的正文文字。",
+      "sampleBanner": "促销横幅",
+      "sampleButton": "立即购买",
+      "contrastLabel": "对比度检查",
+      "invalidColour": "颜色必须为 #RRGGBB 格式",
+      "blocked": "有一组颜色未通过对比度检查，请先修正再保存。",
+      "pair": {
+        "primaryOnWhite": "白底上的主色",
+        "inkOnAction": "操作按钮上的文字色",
+        "whiteOnPrimary": "主色上的白色"
+      }
     }
   },
   "dash": {
@@ -1973,7 +2031,14 @@
     "aiBudget": "AI 预算",
     "fraudQueue": "风控队列",
     "appVersions": "应用版本",
-    "systemHealth": "系统健康"
+    "systemHealth": "系统健康",
+    "widgetsTitle": "小组件",
+    "customize": "自定义",
+    "save": "保存布局",
+    "cancel": "取消",
+    "open": "打开",
+    "moveUp": "上移",
+    "moveDown": "下移"
   },
   "health": {
     "db": "数据库",
@@ -1985,7 +2050,19 @@
     "appVersions": "应用版本分布",
     "lastBackup": "最近备份",
     "integrations": "集成",
-    "sqsDepth": "SQS 队列深度"
+    "sqsDepth": "SQS 队列深度",
+    "title": "系统健康",
+    "hint": "每项检查都会显示其状态以及控制它的设置。",
+    "status": {
+      "OK": "正常",
+      "FAILED": "失败",
+      "UNMEASURED": "未测量"
+    },
+    "control": "打开设置",
+    "infra": "由基础设施管理",
+    "jobLag": "定时任务延迟",
+    "host": "堆内存与磁盘",
+    "valkey": "Valkey 缓存"
   },
   "console": {
     "security": {
