@@ -26,6 +26,18 @@ data "aws_iam_policy_document" "apply" {
     resources = ["*"]
   }
 
+  # ECS service autoscaling (API). Application Auto Scaling has no name-based ARN for scalable targets: region-locked.
+  statement {
+    sid       = "AppAutoScalingRegion"
+    actions   = ["application-autoscaling:*"]
+    resources = ["*"]
+    condition {
+      test     = "StringEquals"
+      variable = "aws:RequestedRegion"
+      values   = [var.region]
+    }
+  }
+
   # EC2 create calls cannot be tag-conditioned for every resource type, so they are region-locked only.
   statement {
     sid       = "Ec2Create"
