@@ -23,6 +23,7 @@ export function CommunityFeed({ token }: { token: string | null }) {
           <Button label={t("community.guest.signIn")} kind="glass" onPress={() => router.push("/(auth)/sign-in")} />
         </GlassCard>
       )}
+      <Button label={t(kind === "OOTD" ? "community.write.ootd" : "community.write.question")} kind="glass" onPress={() => router.push(kind === "OOTD" ? "/(shop)/community/write" : "/(shop)/community/write-question")} />
       <View style={{ flexDirection: "row", gap: space.sm }}>
         <Chip label={t("community.tabs.ootd")} selected={kind === "OOTD"} onPress={() => setKind("OOTD")} />
         <Chip label={t("community.tabs.questions")} selected={kind === "QUESTION"} onPress={() => setKind("QUESTION")} />
@@ -43,10 +44,11 @@ export function CommunityFeed({ token }: { token: string | null }) {
 /** Two columns of 4:5 photo cards. Posts without a usable photo show a neutral tile. */
 function OotdGrid({ posts }: { posts: CommunityPost[] }) {
   const { t } = useT();
+  const router = useRouter();
   return (
     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
       {posts.map((p) => (
-        <Press key={p.id} accessibilityLabel={`${p.authorName}, ${t("community.likes", { count: p.likeCount })}`} style={{ width: "48%" }}>
+        <Press key={p.id} accessibilityLabel={`${p.authorName}, ${t("community.likes", { count: p.likeCount })}`} style={{ width: "48%" }} onPress={() => router.push(`/(shop)/community/post/${p.id}`)}>
           <GlassCard>
             <View style={{ aspectRatio: 4 / 5, borderRadius: 12, overflow: "hidden" }}>
               {p.photoKey?.startsWith("https://") ? <Image source={{ uri: p.photoKey }} style={{ flex: 1 }} contentFit="cover" /> : null}
@@ -62,14 +64,17 @@ function OotdGrid({ posts }: { posts: CommunityPost[] }) {
 
 function QuestionList({ posts }: { posts: CommunityPost[] }) {
   const { t } = useT();
+  const router = useRouter();
   return (
     <View style={{ gap: space.md }}>
       {posts.map((p) => (
-        <GlassCard key={p.id}>
+        <Press key={p.id} onPress={() => router.push(`/(shop)/community/post/${p.id}`)}>
+        <GlassCard>
           <Txt variant="caption" dim>{p.authorName || t("community.author.unknown")}</Txt>
           <Txt variant="bodyLg" numberOfLines={3}>{p.body}</Txt>
           <Txt variant="caption" dim>{t("community.comments", { count: p.commentCount })}</Txt>
         </GlassCard>
+        </Press>
       ))}
     </View>
   );

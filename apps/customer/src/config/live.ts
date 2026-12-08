@@ -16,3 +16,6 @@ export function createAppLiveClient(): LiveClient {
       : null,
   });
 }
+
+/** Shared instance for one-off reads (checkout). Not started: callers refresh() before reading. */
+export const appLive: LiveClient = createAppLiveClient();

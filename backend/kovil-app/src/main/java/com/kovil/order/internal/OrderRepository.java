@@ -97,6 +97,13 @@ class OrderRepository {
         .update();
   }
 
+  Optional<String> cancelReason(UUID id) {
+    return jdbc.sql("SELECT o.cancel_reason FROM orders o WHERE o.id = :id")
+        .param("id", id)
+        .query(String.class)
+        .optional();
+  }
+
   Optional<OrderRow> findOrder(UUID id) {
     return jdbc.sql("SELECT " + ORDER_COLUMNS + " FROM orders o WHERE o.id = :id")
         .param("id", id)
@@ -156,6 +163,14 @@ class OrderRepository {
         .param("seller", sellerId)
         .query(OrderRepository::sellerRow)
         .optional();
+  }
+
+  void clearShipment(UUID id) {
+    jdbc.sql(
+            "UPDATE seller_orders SET status = 'PREPARING', carrier_code = NULL, tracking_no = NULL,"
+                + " shipped_at = NULL, version = version + 1, updated_at = now() WHERE id = :id")
+        .param("id", id)
+        .update();
   }
 
   void updateSellerOrderStatus(UUID id, OrderState status) {
@@ -220,6 +235,20 @@ class OrderRepository {
                     rs.getInt("qty"),
                     rs.getLong("unit_price_krw"),
                     rs.getLong("line_total_krw")))
+        .list();
+  }
+
+  /** Unpaid orders whose reservation is still live: candidates for resuming payment. */
+  List<OrderRow> pendingForBuyer(long buyerId, Instant now, int limit) {
+    return jdbc.sql(
+            "SELECT "
+                + ORDER_COLUMNS
+                + " FROM orders o WHERE o.buyer_id = :buyer AND o.status = 'PENDING_PAYMENT'"
+                + " AND o.reservation_expires_at > :now ORDER BY o.created_at DESC, o.id DESC LIMIT :limit")
+        .param("buyer", buyerId)
+        .param("now", Timestamp.from(now))
+        .param("limit", limit)
+        .query(OrderRepository::orderRow)
         .list();
   }
 

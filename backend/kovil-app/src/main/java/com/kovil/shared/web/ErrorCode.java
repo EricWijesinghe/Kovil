@@ -24,6 +24,13 @@ public final class ErrorCode {
   public static final String PASSKEY_INVALID = "PASSKEY_INVALID";
   public static final String ORDER_STATE_CONFLICT = "ORDER_STATE_CONFLICT";
   public static final String SKU_UNAVAILABLE = "SKU_UNAVAILABLE";
+
+  /**
+   * Resume re-check: the amount no longer matches the unpaid order, so it must be checked out
+   * again.
+   */
+  public static final String PRICE_CHANGED = "PRICE_CHANGED";
+
   public static final String CART_EMPTY = "CART_EMPTY";
   public static final String COUPON_INVALID = "COUPON_INVALID";
   public static final String COUPON_NOT_APPLICABLE = "COUPON_NOT_APPLICABLE";

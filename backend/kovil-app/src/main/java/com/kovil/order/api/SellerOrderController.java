@@ -13,11 +13,13 @@ import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.CursorPage;
 import com.kovil.shared.web.ErrorCode;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -58,6 +60,12 @@ public class SellerOrderController {
     return service.markPreparing(Actor.from(authentication).userId(), id);
   }
 
+  @PostMapping("/{id}/sold-out")
+  @PreAuthorize(WRITE)
+  public SellerOrder soldOut(Authentication authentication, @PathVariable UUID id) {
+    return service.markSoldOut(Actor.from(authentication).userId(), id);
+  }
+
   @PostMapping("/{id}/shipment")
   @PreAuthorize(WRITE)
   public SellerOrder shipped(
@@ -80,5 +88,12 @@ public class SellerOrderController {
       throw new ApiException(
           HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.IMPORT_INVALID, "file could not be read");
     }
+  }
+
+  /** Undo a tracking entry; the service rejects it once the 30-minute window has closed. */
+  @DeleteMapping("/{id}/shipment")
+  @PreAuthorize(WRITE)
+  public SellerOrder undoShipped(Authentication authentication, @PathVariable UUID id) {
+    return service.undoShipment(Actor.from(authentication).userId(), id, Instant.now());
   }
 }

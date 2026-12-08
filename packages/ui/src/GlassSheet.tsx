@@ -58,8 +58,8 @@ export function GlassSheet({ visible, onClose, children }: {
 }
 
 const styles = StyleSheet.create({
-  scrim: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: color.scrim },
+  scrim: { position: "absolute", top: 0, end: 0, bottom: 0, start: 0, backgroundColor: color.scrim },
   anchor: { flex: 1, justifyContent: "flex-end" },
-  sheet: { padding: space.lg, paddingBottom: space.xxl, gap: space.md, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
+  sheet: { padding: space.lg, paddingBottom: space.xxl, gap: space.md, borderBottomStartRadius: 0, borderBottomEndRadius: 0 },
   grab: { alignSelf: "center", width: 36, height: 5, borderRadius: 3, backgroundColor: "rgba(60,60,67,0.3)" },
 });

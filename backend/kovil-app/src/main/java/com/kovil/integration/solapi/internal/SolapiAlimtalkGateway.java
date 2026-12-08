@@ -9,7 +9,6 @@ import java.time.temporal.ChronoUnit;
 import java.util.Map;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -21,35 +20,26 @@ import org.springframework.web.client.RestClientException;
  * notify chain, not by SOLAPI ({@code disableSms}), so every fallback is recorded once.
  */
 @Component
-@ConditionalOnProperty(name = "kovil.notify.alimtalk.provider", havingValue = "solapi")
 public class SolapiAlimtalkGateway implements DeliveryGateway {
 
   static final String ALIMTALK_TYPE = "ATA";
 
-  private final RestClient http;
-  private final String apiKey;
-  private final String apiSecret;
-  private final String from;
-  private final String pfId;
+  private final RestClient.Builder builder;
+  private final String baseUrl;
+  private final String provider;
+  private final SolapiSettings settings;
   private final Clock clock;
 
   SolapiAlimtalkGateway(
       RestClient.Builder builder,
       @Value("${kovil.integration.solapi.base-url:https://api.solapi.com}") String baseUrl,
-      @Value("${kovil.integration.solapi.api-key:}") String apiKey,
-      @Value("${kovil.integration.solapi.api-secret:}") String apiSecret,
-      @Value("${kovil.integration.solapi.from:}") String from,
-      @Value("${kovil.integration.solapi.alimtalk.pf-id:}") String pfId,
+      @Value("${kovil.notify.alimtalk.provider:none}") String provider,
+      SolapiSettings settings,
       Clock clock) {
-    if (apiKey.isBlank() || apiSecret.isBlank() || from.isBlank() || pfId.isBlank()) {
-      throw new IllegalStateException(
-          "solapi alimtalk: api-key, api-secret, from and pf-id required");
-    }
-    this.http = builder.baseUrl(baseUrl).build();
-    this.apiKey = apiKey;
-    this.apiSecret = apiSecret;
-    this.from = from;
-    this.pfId = pfId;
+    this.builder = builder;
+    this.baseUrl = baseUrl;
+    this.provider = provider;
+    this.settings = settings;
     this.clock = clock;
   }
 
@@ -63,16 +53,24 @@ public class SolapiAlimtalkGateway implements DeliveryGateway {
     if (message.templateCode() == null || message.templateCode().isBlank()) {
       throw new DeliveryException("solapi: alimtalk template code missing");
     }
+    SolapiSettings.Keys keys = settings.keys().orElse(null);
+    String pfId = settings.pfId().orElse(null);
+    if (keys == null || pfId == null) {
+      return SolapiSmsGateway.DormantChannel.send(provider, NotifyChannel.ALIMTALK);
+    }
     String date = clock.instant().truncatedTo(ChronoUnit.SECONDS).toString();
     try {
       SolapiSmsGateway.SendResponse response =
-          http.post()
+          builder
+              .baseUrl(baseUrl)
+              .build()
+              .post()
               .uri(SolapiSmsGateway.SEND_PATH)
               .header(
                   HttpHeaders.AUTHORIZATION,
-                  SolapiAuth.header(apiKey, apiSecret, date, SolapiAuth.newSalt()))
+                  SolapiAuth.header(keys.apiKey(), keys.apiSecret(), date, SolapiAuth.newSalt()))
               .contentType(MediaType.APPLICATION_JSON)
-              .body(payload(message))
+              .body(payload(message, keys.sender(), pfId))
               .retrieve()
               .body(SolapiSmsGateway.SendResponse.class);
       return response == null ? "" : String.valueOf(response.messageId());
@@ -81,7 +79,7 @@ public class SolapiAlimtalkGateway implements DeliveryGateway {
     }
   }
 
-  Map<String, Object> payload(Outbound message) {
+  Map<String, Object> payload(Outbound message, String from, String pfId) {
     Map<String, Object> kakao =
         Map.of(
             "pfId",
