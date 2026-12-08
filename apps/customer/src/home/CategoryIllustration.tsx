@@ -24,7 +24,7 @@ export function CategoryIllustration({ id, name }: { id: string; name: IconName 
             <Stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
           </LinearGradient>
         </Defs>
-        <Ellipse cx="28" cy="50" rx="18" ry="3.5" fill="#1D4ED8" fillOpacity="0.18" />
+        <Ellipse cx="28" cy="50" rx="18" ry="3.5" fill={color.action.text} fillOpacity="0.18" />
         <Rect x="4" y="3" width="48" height="48" rx="16" fill={`url(#${grad})`} />
         <Ellipse cx="22" cy="14" rx="15" ry="8" fill={`url(#${shine})`} />
         <Path transform="translate(45 10)" d={SPARKLE} fill={color.sparkle.bg} />
