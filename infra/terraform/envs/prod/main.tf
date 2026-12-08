@@ -126,6 +126,9 @@ module "worker" {
   secret_kms_key_arns        = [module.db.kms_key_arn, aws_kms_key.secrets.arn]
   has_task_policy            = true
   task_policy_json           = data.aws_iam_policy_document.worker_task.json
+  autoscaling_min            = var.worker_desired_count
+  autoscaling_max            = var.worker_max_count
+  queue_name                 = module.notify_events.queue_name
 }
 
 module "budget" {

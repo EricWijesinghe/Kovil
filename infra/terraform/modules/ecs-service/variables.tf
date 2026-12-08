@@ -166,3 +166,21 @@ variable "autoscaling_cpu_target" {
   type    = number
   default = 60
 }
+
+variable "autoscaling_request_target" {
+  type        = number
+  default     = 1000
+  description = "ALBRequestCountPerTarget target (requests per task per minute). Load-balanced services only."
+}
+
+variable "queue_name" {
+  type        = string
+  default     = null
+  description = "SQS queue name for worker step scaling on ApproximateNumberOfMessagesVisible. Null = no queue scaling."
+}
+
+variable "queue_scale_out_threshold" {
+  type        = number
+  default     = 100
+  description = "Visible messages above which the worker scales out."
+}
