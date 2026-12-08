@@ -57,11 +57,17 @@ resource "aws_ecs_task_definition" "this" {
     cpu_architecture        = "ARM64"
     operating_system_family = "LINUX"
   }
+  # Read-only root filesystem: Tomcat and the JVM need a writable tmp dir, so /tmp is a task-local volume.
+  volume {
+    name = "tmp"
+  }
+
   container_definitions = jsonencode([{
     name                   = var.container_name
     image                  = var.image
     essential              = true
     readonlyRootFilesystem = true
+    mountPoints            = [{ sourceVolume = "tmp", containerPath = "/tmp", readOnly = false }]
     portMappings           = [{ containerPort = var.container_port, protocol = "tcp" }]
     environment            = [for k, v in var.environment : { name = k, value = v }]
     secrets                = [for k, v in var.secret_arns : { name = k, valueFrom = v }]
