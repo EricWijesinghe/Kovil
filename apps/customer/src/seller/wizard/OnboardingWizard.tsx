@@ -26,7 +26,7 @@ const TYPES: BusinessType[] = ["INDIVIDUAL", "CORP"];
  * Seller onboarding: business info, bank account, documents, review.
  * Applying is the only write in the business step; a 409 APPLICATION_OPEN means one already exists, so we move on.
  */
-export function OnboardingWizard({ onReview, pickDocument }: { onReview: () => void; pickDocument?: PickDocument }) {
+export function OnboardingWizard({ onReview, pickDocument }: { onReview: () => void; pickDocument?: PickDocument | undefined }) {
   const { t } = useT();
   const { token } = useSession();
   const [draft, setDraft] = useState<OnboardingDraft>(emptyOnboarding);
@@ -102,7 +102,7 @@ function BusinessStep({ draft, set }: { draft: OnboardingDraft; set: <K extends 
  * Business and sales registration are uploaded through the media module. EKYC_L2 stays pending
  * until its vendor is chosen. Without a picker the upload buttons are not shown.
  */
-function DocumentsStep({ pickDocument }: { pickDocument?: PickDocument }) {
+function DocumentsStep({ pickDocument }: { pickDocument?: PickDocument | undefined }) {
   const { t } = useT();
   const { token } = useSession();
   const [done, setDone] = useState<Partial<Record<SellerDocType, boolean>>>({});
