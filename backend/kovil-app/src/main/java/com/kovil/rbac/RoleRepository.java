@@ -1,6 +1,7 @@
 package com.kovil.rbac;
 
 import com.kovil.shared.security.Role;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -15,11 +16,22 @@ class RoleRepository {
     this.jdbc = jdbc;
   }
 
+  /** Row lock on the user: concurrent role changes for one user serialize (no two-role race). */
   Optional<Long> userIdFor(UUID publicId) {
-    return jdbc.sql("SELECT id FROM users WHERE public_id = :p")
+    return jdbc.sql("SELECT id FROM users WHERE public_id = :p FOR UPDATE")
         .param("p", publicId)
         .query(Long.class)
         .optional();
+  }
+
+  List<Role> rolesOf(long userId) {
+    return jdbc.sql("SELECT role FROM user_role WHERE user_id = :u")
+        .param("u", userId)
+        .query(String.class)
+        .list()
+        .stream()
+        .map(Role::valueOf)
+        .toList();
   }
 
   /** Returns true when a new grant row was written. */
