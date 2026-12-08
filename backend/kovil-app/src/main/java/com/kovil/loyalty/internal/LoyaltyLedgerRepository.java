@@ -164,6 +164,14 @@ class LoyaltyLedgerRepository {
         .update();
   }
 
+  /** Per-user transaction lock that serialises the activity daily cap check. */
+  void lockActivity(long userId) {
+    jdbc.sql("SELECT COUNT(*) FROM (SELECT n_xact_lock(hashtext('activity_points:' || :uid))) x")
+        .param("uid", userId)
+        .query(Long.class)
+        .single();
+  }
+
   /** Points of one journal row, 0 when none. */
   long journalPoints(long userId, String kind, String sourceKey) {
     return jdbc.sql(
