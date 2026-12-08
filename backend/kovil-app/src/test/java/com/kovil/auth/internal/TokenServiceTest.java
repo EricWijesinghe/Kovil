@@ -66,7 +66,9 @@ class TokenServiceTest {
     assertThatThrownBy(() -> f.decoder.decode(foreign)).isInstanceOf(Exception.class);
   }
 
-  /** Kid rotation: a rotated-out key still verifies while it is in the set, and not once dropped. */
+  /**
+   * Kid rotation: a rotated-out key still verifies while it is in the set, and not once dropped.
+   */
   @Test
   void rotatedOutKeyVerifiesUntilDroppedFromSet() throws Exception {
     ECKey oldKey = new ECKeyGenerator(Curve.P_256).keyID("old").generate();
