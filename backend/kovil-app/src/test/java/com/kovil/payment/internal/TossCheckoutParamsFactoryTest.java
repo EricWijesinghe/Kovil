@@ -74,8 +74,8 @@ class TossCheckoutParamsFactoryTest {
   }
 
   @Test
-  void nullClientKeyIsDormant() {
-    TossCheckoutParamsFactory factory = factoryWithKey(null);
+  void nonStringClientKeyIsDormant() {
+    TossCheckoutParamsFactory factory = factoryWithKey("");
 
     assertThatThrownBy(() -> factory.build(ORDER, 1L, 1_000L, "x"))
         .isInstanceOf(ApiException.class);
