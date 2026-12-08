@@ -78,6 +78,9 @@ function variantsFor(spec: Spec): Variant[] {
 const NEW_IDS = new Set(["p-zip-hoodie", "p-wool-coat", "p-knit-cardigan", "p-ribbed-mock"]);
 const BEST_IDS = new Set(["p-linen-shirt", "p-cotton-tee", "p-wool-coat", "p-merino-crew"]);
 
+const DEMO_DESCRIPTION = "An easy-fit piece in soft fabric.";
+const DEMO_ORIGINAL_DESCRIPTION = "부드러운 소재의 편한 핏 상품입니다.";
+
 function toProduct(spec: Spec): Product {
   const palette = PALETTES[spec.palette];
   if (!palette) throw new Error(`unknown palette ${spec.palette}`);
@@ -97,6 +100,12 @@ function toProduct(spec: Spec): Product {
     seller,
     isNew: NEW_IDS.has(spec.id),
     isBest: BEST_IDS.has(spec.id),
+    // Demo translation: English text with the Korean original kept for the Details toggle.
+    description: DEMO_DESCRIPTION,
+    originalTitle: spec.title,
+    originalDescription: DEMO_ORIGINAL_DESCRIPTION,
+    originalImages: [garmentArt(spec.garment, palette), garmentArt(spec.garment, palette, true)],
+    originalAvailable: true,
   };
 }
 

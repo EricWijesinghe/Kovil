@@ -7,6 +7,7 @@ import com.kovil.catalog.api.CatalogDtos.CategoryList;
 import com.kovil.catalog.api.CatalogDtos.ListRequest;
 import com.kovil.catalog.api.CatalogDtos.ProductDetail;
 import com.kovil.catalog.api.CatalogDtos.ProductListPage;
+import com.kovil.catalog.api.CatalogDtos.ProductSummary;
 import com.kovil.catalog.api.CatalogDtos.SizeRow;
 import com.kovil.catalog.api.CatalogDtos.Variant;
 import com.kovil.seller.api.SellerApi;
@@ -16,6 +17,7 @@ import com.kovil.shared.web.Limit;
 import com.kovil.system.SettingsService;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -28,6 +30,7 @@ public class CatalogQueryService {
   private static final String DEFAULT_LANG = "ko";
   private static final int MAX_TEXT = 100;
   private static final Set<String> FITS = Set.of("slim", "regular", "relaxed", "oversized");
+  private static final int SIMILAR_LIMIT = 8;
 
   private final CatalogQueryRepository queries;
   private final ProductRepository products;
@@ -61,14 +64,18 @@ public class CatalogQueryService {
   }
 
   private CategoryList buildCategories(String lang) {
-    List<CatalogQueryRepository.CategoryRow> rows = queries.allCategories(lang);
+    return new CategoryList(tree(queries.allCategories(lang)));
+  }
+
+  /**
+   * Root categories with nested children. Rows arrive ordered by sort, so siblings keep that order.
+   */
+  static List<Category> tree(List<CatalogQueryRepository.CategoryRow> rows) {
     Map<Long, List<CatalogQueryRepository.CategoryRow>> byParent =
         rows.stream()
             .filter(r -> r.parentId() != null)
             .collect(groupingBy(CatalogQueryRepository.CategoryRow::parentId));
-    List<Category> roots =
-        rows.stream().filter(r -> r.parentId() == null).map(r -> node(r, byParent)).toList();
-    return new CategoryList(roots);
+    return rows.stream().filter(r -> r.parentId() == null).map(r -> node(r, byParent)).toList();
   }
 
   @Transactional(readOnly = true)
@@ -96,6 +103,9 @@ public class CatalogQueryService {
         sellers.identityOf(core.sellerUserId()).orElseThrow(CatalogErrors::notFound);
     List<Variant> variants = products.variants(core.id());
     List<SizeRow> chart = products.sizeChart(core.id());
+    String locale = lang(lang);
+    List<CatalogQueryRepository.ImageView> images = queries.detailImages(core.id(), locale);
+    boolean imagesTranslated = images.stream().anyMatch(i -> i.translatedUrl() != null);
     return new ProductDetail(
         publicId,
         core.title(),
@@ -105,12 +115,17 @@ public class CatalogQueryService {
         core.compareAtKrw(),
         core.fit(),
         core.originCountry(),
-        products.images(core.id()),
+        images.stream().map(i -> Objects.requireNonNullElse(i.translatedUrl(), i.url())).toList(),
         variants,
         chart,
         seller,
         CatalogQueryRepository.isNew(core.createdAt()),
-        core.best());
+        core.best(),
+        core.description(),
+        core.originalTitle(),
+        core.originalDescription(),
+        images.stream().map(CatalogQueryRepository.ImageView::url).toList(),
+        core.textTranslated() || imagesTranslated);
   }
 
   private ProductListPage page(Long root, ListRequest req) {
@@ -119,13 +134,70 @@ public class CatalogQueryService {
     CatalogCursor cursor = CatalogCursor.decode(req.cursor());
     String vector = semantic.vectorFor(q).orElse(null);
     List<CatalogQueryRepository.SummaryRow> rows = queries.listLive(q, cursor, size + 1, vector);
+    boolean firstPage = cursor == null;
+    boolean wantFacets = req.facets() && firstPage;
+    if (rows.isEmpty() && firstPage && q.text() != null && !req.exact()) {
+      return noResultRecovery(q, size, wantFacets);
+    }
+    return toPage(rows, size, q, vector, wantFacets, null, List.of());
+  }
+
+  /**
+   * First-page miss: retry once with a typo fix, else show popular items in the same category as
+   * similar.
+   */
+  private ProductListPage noResultRecovery(ProductQuery q, int size, boolean wantFacets) {
+    String fixed = SearchTypoCorrector.correct(q.text());
+    if (fixed != null) {
+      ProductQuery retry = q.withText(fixed);
+      String vector = semantic.vectorFor(retry).orElse(null);
+      List<CatalogQueryRepository.SummaryRow> rows =
+          queries.listLive(retry, null, size + 1, vector);
+      if (!rows.isEmpty()) {
+        return toPage(rows, size, retry, vector, wantFacets, fixed, List.of());
+      }
+    }
+    List<ProductSummary> similar =
+        queries.listLive(similarQuery(q), null, SIMILAR_LIMIT, null).stream()
+            .map(CatalogQueryRepository::toSummary)
+            .toList();
+    return toPage(List.of(), size, q, null, wantFacets, null, similar);
+  }
+
+  private ProductListPage toPage(
+      List<CatalogQueryRepository.SummaryRow> rows,
+      int size,
+      ProductQuery q,
+      String vector,
+      boolean wantFacets,
+      String didYouMean,
+      List<ProductSummary> similar) {
     CursorPage<CatalogQueryRepository.SummaryRow> page =
         CursorPage.of(rows, size, r -> new CatalogCursor(r.sortKey(), r.id()).position());
-    boolean wantFacets = req.facets() && cursor == null;
     return new ProductListPage(
         page.items().stream().map(CatalogQueryRepository::toSummary).toList(),
         page.nextCursor(),
-        wantFacets ? facets.of(q, vector) : null);
+        wantFacets ? facets.of(q, vector) : null,
+        didYouMean,
+        similar);
+  }
+
+  /**
+   * Unfiltered popular listing in the query's category subtree (the failed text match is dropped).
+   */
+  private static ProductQuery similarQuery(ProductQuery q) {
+    return new ProductQuery(
+        q.categoryId(),
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        false,
+        q.freeShipMinKrw(),
+        ProductSort.POPULAR,
+        q.lang());
   }
 
   private long categoryId(UUID publicId) {
@@ -183,7 +255,7 @@ public class CatalogQueryService {
       Map<Long, List<CatalogQueryRepository.CategoryRow>> byParent) {
     List<Category> children =
         byParent.getOrDefault(r.id(), List.of()).stream().map(c -> node(c, byParent)).toList();
-    return new Category(r.publicId(), r.slug(), r.name(), r.icon(), children);
+    return new Category(r.publicId(), r.slug(), r.name(), r.icon(), r.coverImageKey(), children);
   }
 
   private static String lang(String lang) {

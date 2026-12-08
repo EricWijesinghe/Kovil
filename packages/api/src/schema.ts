@@ -4942,6 +4942,8 @@ export interface components {
             /** @description Resolved for the request locale (ko/en fallback) */
             name: string;
             icon?: string | null;
+            /** @description Storage key of the category photo circle image; null until ops uploads one */
+            coverImageKey?: string | null;
             children: components["schemas"]["Category"][];
         };
         ProductSummary: {
@@ -4961,6 +4963,10 @@ export interface components {
             items: components["schemas"]["ProductSummary"][];
             /** @description Present only when facets=true on the first page */
             facets?: components["schemas"]["SearchFacets"];
+            /** @description Set when a typo fix produced these results on the first page; null otherwise */
+            didYouMean?: string | null;
+            /** @description Popular items in the same category, filled only when a first-page text search finds nothing */
+            similar?: components["schemas"]["ProductSummary"][];
         };
         SearchFacets: {
             sizes: components["schemas"]["FacetCount"][];
@@ -7849,6 +7855,8 @@ export interface operations {
                 freeShipping?: boolean;
                 /** @description Return facet counts; honoured on the first page only (no cursor) */
                 facets?: boolean;
+                /** @description Skip the typo correction and search the text as typed (first page only) */
+                exact?: boolean;
                 /** @description RELEVANCE is the default when q is set. The sort is part of the opaque cursor; do not reuse a cursor across sorts. */
                 sort?: "RELEVANCE" | "NEWEST" | "PRICE_ASC" | "PRICE_DESC" | "POPULAR";
             };
