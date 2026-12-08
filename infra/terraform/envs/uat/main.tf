@@ -26,6 +26,12 @@ module "events" {
   name   = "events"
 }
 
+module "seller_events" {
+  source = "../../modules/sqs-queue"
+  env    = "uat"
+  name   = "seller-events"
+}
+
 module "db" {
   source              = "../../modules/rds-postgres"
   env                 = "uat"

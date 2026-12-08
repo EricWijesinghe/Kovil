@@ -26,6 +26,12 @@ module "events" {
   name   = "events"
 }
 
+module "seller_events" {
+  source = "../../modules/sqs-queue"
+  env    = "dev"
+  name   = "seller-events"
+}
+
 module "db" {
   source              = "../../modules/rds-postgres"
   env                 = "dev"
@@ -88,5 +94,5 @@ module "observability" {
   ecs_service_name        = module.api.service_name
   db_identifier           = module.db.identifier
   # Literal names from the events module naming (kovil-<env>-events-dlq); known at plan time.
-  dlq_names = ["kovil-dev-events-dlq"]
+  dlq_names = ["kovil-dev-events-dlq", "kovil-dev-seller-events-dlq"]
 }
