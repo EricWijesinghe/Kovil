@@ -31,11 +31,15 @@ class OrderNotifications {
         Map.of("orderNo", event.orderId().toString()));
   }
 
+  /**
+   * The payment-complete receipt. One per order: the unique index on notify_message dedupes
+   * replays.
+   */
   void onPaymentConfirmed(PaymentConfirmed event) {
     notify.enqueue(
         event.buyerId(),
         NotifyCategory.SERVICE,
-        TemplateKey.PAYMENT_CONFIRMED,
+        TemplateKey.ORDER_RECEIPT,
         Map.of(
             "orderNo", event.orderId().toString(),
             "amount", String.valueOf(event.amountKrw())));

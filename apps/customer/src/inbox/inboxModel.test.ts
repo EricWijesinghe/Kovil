@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { appendPage, badgeLabel, markAllItemsRead, markItemRead, safeRoute, type InboxItem } from "./inboxModel";
+import { KIND_ICON, appendPage, badgeLabel, markAllItemsRead, markItemRead, safeRoute, type InboxItem } from "./inboxModel";
+
+describe("KIND_ICON", () => {
+  it("gives every inbox family a line icon", () => {
+    expect(KIND_ICON.DEAL).toBe("heart");
+    expect(Object.keys(KIND_ICON)).toHaveLength(4);
+  });
+});
 
 const item = (id: string, read = false): InboxItem => ({
   id, kind: "ORDER", category: "SERVICE", title: id, body: "", deepLink: null, createdAt: "2026-12-07T00:00:00Z", read,

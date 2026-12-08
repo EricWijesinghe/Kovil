@@ -1576,6 +1576,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/returns/{id}/help": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask Kovil to step in on a rejected claim (starts the 10-business-day escalation timer) */
+        post: operations["requestReturnHelp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/orders/{orderId}/shipments": {
         parameters: {
             query?: never;
@@ -1912,6 +1929,40 @@ export interface paths {
         get: operations["getPayoutAccount"];
         /** Set or replace the payout account; restarts the 24 h hold */
         put: operations["setPayoutAccount"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/settlements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Caller's settlement lines for a Seoul-day period (default last 30 days, max 366 days, max 200 lines) */
+        get: operations["getSettlementStatement"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/settlements/statement.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** CSV statement for the same period; all lines, no cap */
+        get: operations["getSettlementStatementCsv"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -5598,6 +5649,20 @@ export interface components {
             pickupTrackingNo?: string | null;
             /** Format: date-time */
             requestedAt: string;
+            /**
+             * Format: int64
+             * @description Seller id, used to open the claim chat thread
+             */
+            sellerId?: number;
+            /** @description Seller's rejection reason, set once REJECTED */
+            rejectReason?: string | null;
+            /** Format: date-time */
+            helpRequestedAt?: string | null;
+            /**
+             * Format: date-time
+             * @description Business-day escalation deadline after a help request
+             */
+            helpEscalationDueAt?: string | null;
         };
         PickupRequest: {
             carrier: components["schemas"]["CarrierCode"];
@@ -9935,6 +10000,32 @@ export interface operations {
             404: components["responses"]["Problem"];
         };
     };
+    requestReturnHelp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Return request with help state */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReturnView"];
+                };
+            };
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+        };
+    };
     listMyOrderShipments: {
         parameters: {
             query?: never;
@@ -10531,6 +10622,68 @@ export interface operations {
             };
             400: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
+        };
+    };
+    getSettlementStatement: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Expected and completed totals with per-order fee split and rate snapshot */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date */
+                        from: string;
+                        /** Format: date */
+                        to: string;
+                        /** Format: int64 */
+                        expectedKrw: number;
+                        /** Format: int64 */
+                        completedKrw: number;
+                        /** Format: int64 */
+                        grossKrw: number;
+                        /** Format: int64 */
+                        commissionKrw: number;
+                        /** Format: int64 */
+                        pgFeeKrw: number;
+                        lines: Record<string, never>[];
+                    };
+                };
+            };
+        };
+    };
+    getSettlementStatementCsv: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description text/csv attachment */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
         };
     };
     listMyPayouts: {

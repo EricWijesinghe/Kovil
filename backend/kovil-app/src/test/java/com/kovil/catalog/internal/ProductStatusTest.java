@@ -36,12 +36,14 @@ class ProductStatusTest {
     assertThat(LIVE.canMoveTo(TAKEN_DOWN)).isTrue();
     assertThat(DELISTED.canMoveTo(LIVE)).isFalse();
     assertThat(TAKEN_DOWN.canMoveTo(LIVE)).isFalse();
+    assertThat(TAKEN_DOWN.canMoveTo(PENDING_REVIEW)).isTrue();
   }
 
   @Test
-  void onlyDraftAndRejectedAreSellerEditable() {
+  void onlyDraftRejectedAndTakenDownAreSellerEditable() {
     assertThat(DRAFT.isSellerEditable()).isTrue();
     assertThat(REJECTED.isSellerEditable()).isTrue();
+    assertThat(TAKEN_DOWN.isSellerEditable()).isTrue();
     assertThat(PENDING_REVIEW.isSellerEditable()).isFalse();
     assertThat(LIVE.isSellerEditable()).isFalse();
   }

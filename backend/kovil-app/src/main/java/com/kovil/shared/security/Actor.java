@@ -15,6 +15,11 @@ public record Actor(long userId, Set<Role> roles) {
   private static final String ROLE_PREFIX = "ROLE_";
 
   public static Actor from(Authentication authentication) {
+    return new Actor(Long.parseLong(authentication.getName()), rolesOf(authentication));
+  }
+
+  /** Roles carried as ROLE_* authorities on the authentication. */
+  public static Set<Role> rolesOf(Authentication authentication) {
     Set<Role> roles = EnumSet.noneOf(Role.class);
     for (GrantedAuthority a : authentication.getAuthorities()) {
       String name = a.getAuthority();
@@ -22,7 +27,7 @@ public record Actor(long userId, Set<Role> roles) {
         roles.add(Role.valueOf(name.substring(ROLE_PREFIX.length())));
       }
     }
-    return new Actor(Long.parseLong(authentication.getName()), roles);
+    return roles;
   }
 
   public Optional<Role> highestRole() {

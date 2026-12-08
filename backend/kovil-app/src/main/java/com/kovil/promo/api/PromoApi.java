@@ -9,6 +9,12 @@ import java.util.UUID;
  */
 public interface PromoApi {
 
+  /** Seeded by V1002__style_survey.sql: the style-survey welcome coupon. */
+  UUID STYLE_SURVEY_COUPON_ID = UUID.fromString("0196f000-0000-7000-8000-00000000c013");
+
+  /** Adds the style-survey welcome coupon to the wallet. A holder is not re-issued. */
+  void issueStyleSurveyCoupon(long userId);
+
   /** One checkout line as promo sees it: the seller it belongs to and its pre-discount total. */
   record Line(long sellerUserId, long lineTotalKrw) {}
 

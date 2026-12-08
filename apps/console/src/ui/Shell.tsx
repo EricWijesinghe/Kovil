@@ -18,6 +18,7 @@ const NAV = [
   { key: "ads", to: "/ads/campaigns", label: "gr.nav.ads" },
   { key: "cms", to: "/cms/pages", label: "gr.nav.cms" },
   { key: "payouts", to: "/payouts", label: "pay.title" },
+  { key: "finance", to: "/finance", label: "fin.title" },
   { key: "funnel", to: "/funnel", label: "an.title" },
   { key: "coupons", to: "/promo/coupons", label: "promo.admin.title" },
   { key: "users", to: "/users", label: "o.users" },

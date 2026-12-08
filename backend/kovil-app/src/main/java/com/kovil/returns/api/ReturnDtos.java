@@ -43,7 +43,14 @@ public final class ReturnDtos {
       UUID replacementLineId,
       CarrierCode pickupCarrier,
       String pickupTrackingNo,
-      Instant requestedAt) {}
+      Instant requestedAt,
+      /** Seller id, used to open the claim chat thread. */
+      long sellerId,
+      /** Seller's rejection reason, set once status is REJECTED. */
+      String rejectReason,
+      Instant helpRequestedAt,
+      /** Business-day escalation deadline once help is requested (BusinessDays, 10 days). */
+      Instant helpEscalationDueAt) {}
 
   public record RejectRequest(@NotBlank @Size(max = 500) String reason) {}
 

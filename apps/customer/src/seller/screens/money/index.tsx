@@ -26,6 +26,7 @@ export default function SellerMoneyScreen() {
           <PayoutList payouts={state.data.payouts} />
         </>
       ) : null}
+      <Button label={t("sellerSettlement.open")} kind="glass" icon="receipt-outline" onPress={() => router.push("/(seller)/money/settlement")} />
       <Button label={t("sellerMoney.openAccount")} kind="glass" icon="card-outline" onPress={() => router.push("/(seller)/money/payout-account")} />
       <Button label={t("sellerMoney.openStatus")} kind="glass" icon="shield-checkmark-outline" onPress={() => router.push("/(seller)/money/status")} />
     </Screen>

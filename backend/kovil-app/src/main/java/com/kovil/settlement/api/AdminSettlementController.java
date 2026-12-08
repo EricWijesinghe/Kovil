@@ -1,9 +1,12 @@
 package com.kovil.settlement.api;
 
+import static com.kovil.settlement.api.SettlementPermissions.FINANCE_SETTLEMENT_READ;
 import static com.kovil.settlement.api.SettlementPermissions.RECONCILE;
 
 import com.kovil.settlement.api.SettlementDtos.ReconciliationReport;
+import com.kovil.settlement.api.SettlementDtos.WeeklyStatement;
 import com.kovil.settlement.internal.ReconciliationService;
+import com.kovil.settlement.internal.WeeklyStatementService;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -20,10 +23,13 @@ public class AdminSettlementController {
   private static final ZoneId KST = ZoneId.of("Asia/Seoul");
 
   private final ReconciliationService reconciliation;
+  private final WeeklyStatementService weekly;
   private final Clock clock;
 
-  AdminSettlementController(ReconciliationService reconciliation, Clock clock) {
+  AdminSettlementController(
+      ReconciliationService reconciliation, WeeklyStatementService weekly, Clock clock) {
     this.reconciliation = reconciliation;
+    this.weekly = weekly;
     this.clock = clock;
   }
 
@@ -33,5 +39,12 @@ public class AdminSettlementController {
   public ReconciliationReport reconciliation(
       @RequestParam(value = "date", required = false) LocalDate date) {
     return reconciliation.report(date == null ? LocalDate.now(clock.withZone(KST)) : date);
+  }
+
+  /** Weekly statement (Monday to Monday, Asia/Seoul) containing {@code date}; default this week. */
+  @GetMapping("/weekly")
+  @PreAuthorize("hasAuthority('" + FINANCE_SETTLEMENT_READ + "')")
+  public WeeklyStatement weekly(@RequestParam(value = "date", required = false) LocalDate date) {
+    return weekly.weekOf(date == null ? LocalDate.now(clock.withZone(KST)) : date);
   }
 }

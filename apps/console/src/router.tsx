@@ -20,6 +20,7 @@ import { AuditScreen } from "./screens/Audit";
 import { SettingsCategoryScreen, SettingsScreen } from "./screens/Settings";
 import { HealthScreen } from "./screens/Health";
 import { PayoutsScreen } from "./screens/Payouts";
+import { FinanceScreen } from "./screens/Finance";
 import { ReviewReportsScreen } from "./screens/ReviewReports";
 import { SellerApplicationsScreen } from "./screens/SellerApplications";
 import { ReturnsScreen } from "./screens/Returns";
@@ -94,6 +95,7 @@ const routeTree = rootRoute.addChildren([
   route("/cms/pages", CmsPagesScreen, "cms"),
   route("/cms/pages/$id", CmsPageEditorScreen, "cms"),
   route("/payouts", PayoutsScreen, "payouts"),
+  route("/finance", FinanceScreen, "finance"),
   route("/funnel", FunnelScreen, "funnel"),
   route("/promo/coupons", CouponAdminScreen, "coupons"),
   route("/users", UsersScreen, "users"),

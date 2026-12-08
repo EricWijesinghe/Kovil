@@ -15,6 +15,7 @@ public enum DashboardWidget {
   PAYOUTS_DUE("payouts.due", Role.ADMIN),
   AI_BUDGET("ai.budget", Role.DEVELOPER),
   FRAUD_QUEUE("fraud.queue", Role.ADMIN),
+  FINANCE_REFUNDS("finance.refunds", Role.FINANCE),
   APP_VERSIONS("app.versions", Role.DEVELOPER),
   SYSTEM_HEALTH("system.health", Role.DEVELOPER);
 

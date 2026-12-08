@@ -25,6 +25,38 @@ public final class SettlementDtos {
   public record BalanceView(
       long availableKrw, long reservedKrw, long pendingKrw, long paidOutKrw) {}
 
+  /**
+   * One seller order line. Fee amounts are the split at order time; rates are the snapshot stored
+   * with it. refundedPayableKrw is the seller share already clawed back.
+   */
+  public record SettlementLineView(
+      UUID sellerOrderId,
+      UUID orderId,
+      Instant createdAt,
+      String status,
+      long grossKrw,
+      long commissionKrw,
+      long pgFeeKrw,
+      long payableKrw,
+      long refundedPayableKrw,
+      int commissionRateBp,
+      int pgFeeRateBp) {}
+
+  /**
+   * expectedKrw: remaining payable of non-reversed lines (purchase-confirmed, not yet released plus
+   * released). completedKrw: remaining payable of released lines. Totals cover the whole period;
+   * lines may be capped.
+   */
+  public record SettlementStatementView(
+      LocalDate from,
+      LocalDate to,
+      long expectedKrw,
+      long completedKrw,
+      long grossKrw,
+      long commissionKrw,
+      long pgFeeKrw,
+      List<SettlementLineView> lines) {}
+
   public record ProposeRequest(@NotNull UUID sellerId, @Positive long amountKrw) {}
 
   public record PayoutView(
@@ -48,4 +80,18 @@ public final class SettlementDtos {
       long paymentsKrw,
       long pgClearingPostedKrw,
       long differenceKrw) {}
+
+  /**
+   * Weekly statement, Monday to Monday (Asia/Seoul), summed from the ledger. netPayableKrw is the
+   * seller payable still owed after proposed payouts.
+   */
+  public record WeeklyStatement(
+      LocalDate weekStart,
+      LocalDate weekEnd,
+      long paymentKrw,
+      long refundKrw,
+      long commissionKrw,
+      long sellerPayableKrw,
+      long payoutKrw,
+      long netPayableKrw) {}
 }

@@ -723,6 +723,10 @@ Status: accepted 2026-12-08 (lead decision). Applies to every cancel, refund and
 - **ADR-A-N1 Module-listener publications are resubmitted.** A leader-elected job (`pg_try_advisory_xact_lock`) resubmits publications older than two minutes. Listeners must be idempotent. Modulith's `IncompleteEventPublications` is deprecated in 2.2; migrate when upgrading.
 - **ADR-A-Stale payouts are leased.** Redispatch claims rows with `FOR UPDATE SKIP LOCKED` plus a 10-minute lease (V75).
 
+### ADR-062 · Public hostnames on kovilstyle.com
+**Decision.** Zone `kovilstyle.com` (Cloudflare, Free plan, owner-authorized; no purchases, no paid add-ons). Hostnames: `kovilstyle.com` and `www` → public SEO site (`apps/web`, OpenNext Worker `kovil-web`, custom domains via `routes` in `apps/web/wrangler.jsonc`); `app.kovilstyle.com` → customer PWA (Expo web export, Pages project `kovil-app`, job `app` in `web-deploy.yml`); `console.kovilstyle.com` → admin console (Pages project `kovil-console`); `api.kovilstyle.com` reserved for the AWS backend (no DNS record until the API is live). The ads-usercontent sandbox stays a separate eTLD+1 (ADR-035), never a subdomain of kovilstyle.com. No MX or email records on this zone. Deploy token `kovil-github-deploy` is scoped to the account (Pages Edit, Workers Scripts Edit, Account Settings Read) and to kovilstyle.com only (DNS Edit, Workers Routes Edit, Zone Read).
+**Rejected.** Subdomain for ads sandbox (would share cookies with the main site); a separate Pages project for www (duplicate build).
+
 ## Open items (owner-blocked, no purchases)
 
 | Item | Blocks |

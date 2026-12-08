@@ -1,3 +1,5 @@
+import type { IconName } from "@kovil/ui";
+
 /** Inbox wire shapes and pure list helpers. Mirrors notify InboxDtos; no I/O here. */
 export type InboxItem = {
   id: string;
@@ -13,6 +15,14 @@ export type InboxItem = {
 export type InboxPage = { items: InboxItem[]; unreadCount: number; nextCursor: string | null };
 
 export const BADGE_CAP = 99;
+
+/** Line icon per inbox family, so each row reads by type. */
+export const KIND_ICON: Record<InboxItem["kind"], IconName> = {
+  ORDER: "truck",
+  QNA_ANSWER: "chat",
+  DEAL: "heart",
+  FOLLOWED_SHOP: "star",
+};
 
 /** Bell badge text: null hides the badge, values above the cap read "99+". */
 export function badgeLabel(count: number): string | null {
