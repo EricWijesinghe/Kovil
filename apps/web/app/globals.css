@@ -951,6 +951,30 @@ html[data-scrolled="true"] .k-header {
   border-color: var(--k-color-solidGlassBorder);
 }
 
+/* Shared-link bar for mobile web only; desktop visitors never see it. */
+.k-open-app {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin: 0.75rem clamp(1rem, 3vw, 2rem) 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--k-radius-lg);
+  background: var(--k-color-solidGlass);
+  border-color: var(--k-color-solidGlassBorder);
+}
+
+@media (max-width: 860px) {
+  .k-open-app {
+    display: flex;
+  }
+}
+
+.k-open-app p {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
 .k-consent h2 {
   font-size: 0.9375rem;
   margin: 0;

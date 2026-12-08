@@ -318,6 +318,11 @@
         "reset": "초기화"
       },
       "loadMore": "더 보기"
+    },
+    "openApp": {
+      "title": "KOVIL 앱에서 보기",
+      "open": "앱에서 열기",
+      "close": "나중에"
     }
   },
   "shop": {
@@ -448,7 +453,8 @@
       "loadMore": "더 보기"
     },
     "address": "주소",
-    "contact": "연락처"
+    "contact": "연락처",
+    "forReference": "인치 값은 참고용입니다."
   },
   "auth": {
     "signIn": "로그인",
