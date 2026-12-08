@@ -22,7 +22,8 @@ class CatalogQueryRepository {
   private static final String SUMMARY_COLUMNS =
       "p.id, p.public_id, coalesce(p.translations #>> ARRAY[:lang,'title'], p.title) AS title, p.brand,"
           + " p.price_krw, p.compare_at_krw, p.created_at,"
-          + " (SELECT i.url FROM product_images i WHERE i.product_id = p.id ORDER BY i.sort, i.id LIMIT 1) AS thumb";
+          + " (SELECT i.url FROM product_images i WHERE i.product_id = p.id ORDER BY i.sort, i.id LIMIT 1) AS thumb,"
+          + " EXISTS (SELECT 1 FROM product_best_seller b WHERE b.product_id = p.id) AS is_best";
 
   private final JdbcClient jdbc;
 
@@ -124,7 +125,8 @@ class CatalogQueryRepository {
             """
             SELECT p.id, p.seller_id, coalesce(p.translations #>> ARRAY[:lang,'title'], p.title) AS title,
               p.brand, p.price_krw, p.compare_at_krw, p.fit, p.origin_country, p.created_at,
-              coalesce(c.names ->> :lang, c.names ->> 'en', c.names ->> 'ko', c.slug) AS category
+              coalesce(c.names ->> :lang, c.names ->> 'en', c.names ->> 'ko', c.slug) AS category,
+              EXISTS (SELECT 1 FROM product_best_seller b WHERE b.product_id = p.id) AS is_best
             FROM products p JOIN categories c ON c.id = p.category_id
             WHERE p.public_id = :pid AND p.status = 'LIVE'
             """)
@@ -155,7 +157,7 @@ class CatalogQueryRepository {
         r.compareAtKrw(),
         r.thumbnailUrl(),
         isNew(r.createdAt()),
-        isBest(r.publicId()));
+        r.best());
   }
 
   /** NEW badge: listed within the last NEW_WINDOW_DAYS. */
@@ -164,14 +166,6 @@ class CatalogQueryRepository {
   }
 
   static final int NEW_WINDOW_DAYS = 30;
-
-  /**
-   * BEST badge. shortcut: no sales ranking exists yet, always false; upgrade when order counts feed
-   * a bestseller view.
-   */
-  static boolean isBest(UUID publicId) {
-    return false;
-  }
 
   private static SummaryRow mapSummary(ResultSet rs, ProductSort sort) throws SQLException {
     Long compare = rs.getObject("compare_at_krw", Long.class);
@@ -184,6 +178,7 @@ class CatalogQueryRepository {
         compare,
         rs.getString("thumb"),
         rs.getTimestamp("created_at").toInstant(),
+        rs.getBoolean("is_best"),
         sortKeyOf(sort, rs));
   }
 
@@ -220,7 +215,8 @@ class CatalogQueryRepository {
         compare,
         rs.getString("fit"),
         rs.getString("origin_country"),
-        rs.getTimestamp("created_at").toInstant());
+        rs.getTimestamp("created_at").toInstant(),
+        rs.getBoolean("is_best"));
   }
 
   record SummaryRow(
@@ -232,6 +228,7 @@ class CatalogQueryRepository {
       Long compareAtKrw,
       String thumbnailUrl,
       Instant createdAt,
+      boolean best,
       String sortKey) {}
 
   record CategoryRow(
@@ -253,5 +250,6 @@ class CatalogQueryRepository {
       Long compareAtKrw,
       String fit,
       String originCountry,
-      Instant createdAt) {}
+      Instant createdAt,
+      boolean best) {}
 }

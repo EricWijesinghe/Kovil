@@ -15,6 +15,15 @@ spring:
     url: ${DATABASE_URL}
     username: ${DATABASE_USER}
     password: ${DATABASE_PASSWORD}
+  data:
+    redis:
+      # Valkey (ADR-006). Nothing connects unless kovil.scale.valkey.enabled=true. TLS on by default (ElastiCache transit encryption).
+      host: ${VALKEY_HOST:localhost}
+      port: ${VALKEY_PORT:6379}
+      ssl:
+        enabled: ${VALKEY_TLS:true}
+      connect-timeout: 200ms
+      timeout: 200ms
 
 server:
   port: ${PORT:8080}
@@ -29,6 +38,11 @@ server:
     include-stacktrace: never
     include-message: never
 
+info:
+  app:
+    author: "Eric Wijesinghe <EricWijesinghe@hotmail.com>"
+    license: "Proprietary. Copyright (c) 2026 Eric Wijesinghe. All rights reserved."
+
 management:
   endpoints:
     web:
@@ -38,10 +52,24 @@ management:
     health:
       probes:
         enabled: true
+  health:
+    # Valkey is optional (read-through cache and rate limits fall back locally); never fail readiness on it.
+    redis:
+      enabled: false
 
 # Auth and PII keys: required at startup, no defaults (fail fast). Local dev sets them from a
 # gitignored env file. Generate the JWK with ECKeyGenerator(Curve.P_256); keys are never logged.
 kovil:
+  scale:
+    valkey:
+      enabled: ${KOVIL_SCALE_VALKEY_ENABLED:false}
+  # First-run DEVELOPER grant (DeveloperBootstrap). Armed only when KOVIL_BOOTSTRAP_DEVELOPER_TOKEN is set
+  # (Secrets Manager). Unset token = disabled, in every environment.
+  bootstrap:
+    developer:
+      email: ${KOVIL_BOOTSTRAP_DEVELOPER_EMAIL:EricWijesinghe@hotmail.com}
+      display-name: ${KOVIL_BOOTSTRAP_DEVELOPER_NAME:Eric Wijesinghe}
+      token: ${KOVIL_BOOTSTRAP_DEVELOPER_TOKEN:}
   crypto:
     data-key: ${KOVIL_DATA_KEY}
     blind-index-key: ${KOVIL_BLIND_INDEX_KEY}
@@ -68,8 +96,8 @@ kovil:
     web-origin: ${KOVIL_ADS_WEB_ORIGIN:}
     media-origin: ${KOVIL_ADS_MEDIA_ORIGIN:}
   juso:
-    base-url: ${JUSO_BASE_URL}
-    confm-key: ${JUSO_CONFM_KEY}
+    base-url: ${JUSO_BASE_URL:https://business.juso.go.kr}
+    confm-key: ${JUSO_CONFM_KEY:}
     connect-timeout: 2s
     read-timeout: 5s
     max-attempts: 3

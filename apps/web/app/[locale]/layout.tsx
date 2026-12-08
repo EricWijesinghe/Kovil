@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { LOCALES, textDirection } from "@/lib/locales";
 import { localeOrNotFound } from "@/lib/route";
 import { tokenCss } from "@/lib/tokens";
@@ -14,6 +14,8 @@ import "../globals.css";
 
 // Search-engine verification tokens (Google, Naver, Daum) come from env; absent tokens render nothing.
 export const metadata: Metadata = { verification: verificationMeta() };
+// Always light (ADR-030 rev.7): white browser chrome and colour-scheme, no dark variant.
+export const viewport: Viewport = { themeColor: "#FFFFFF", colorScheme: "light" };
 
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));

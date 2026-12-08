@@ -189,6 +189,37 @@ export interface PaymentRefunds {
   refunds: RefundLine[];
 }
 
+/** Virtual account and its deposit status (state = payment intent state). */
+export interface VirtualAccountRow {
+  intentId: string;
+  orderId: string;
+  amountKrw: number;
+  state: string;
+  bankCode: string;
+  accountNumber: string;
+  dueAt: string | null;
+  createdAt: string | null;
+}
+
+export type PaymentExceptionKind = "OVERPAYMENT" | "AMOUNT_MISMATCH" | "REFUND_ACCOUNT_ERROR";
+
+export interface PaymentExceptionRow {
+  id: string;
+  kind: PaymentExceptionKind;
+  orderId: string;
+  paymentId: string | null;
+  amountKrw: number;
+  status: string;
+  detail: string | null;
+  createdAt: string;
+}
+
+/** Body of POST /v1/admin/payments/exceptions/{id}/refund. */
+export interface ExceptionRefundBody {
+  reason: string;
+  refundAccount?: { bankCode: string; accountNumber: string; holderName: string };
+}
+
 export interface WeeklyStatement {
   weekStart: string;
   weekEnd: string;

@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ProductSummary } from "../api/types";
-import { fetchFeedPage } from "./feedApi";
+import { fetchFeedPage, type FeedProduct } from "./feedApi";
 import { mergeUnique } from "./rails";
 
 export interface FeedState {
-  items: ProductSummary[];
+  items: FeedProduct[];
   loading: boolean;
   error: boolean;
   refreshing: boolean;
@@ -15,7 +14,7 @@ export interface FeedState {
 }
 
 interface FeedData {
-  items: ProductSummary[];
+  items: FeedProduct[];
   cursor: string | null;
   hasMore: boolean;
   status: "loading" | "ready" | "error";

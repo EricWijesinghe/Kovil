@@ -1,0 +1,9 @@
+{
+  "searchResults": {
+    "didYouMean": "Did you mean {query}?"
+  },
+  "searchEmpty": {
+    "similar": "Similar products",
+    "askCommunity": "Ask the community"
+  }
+}

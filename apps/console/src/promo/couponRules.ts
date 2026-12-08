@@ -1,4 +1,4 @@
-import type { CreateCouponRequest, CouponFunding, CouponKind } from "../api/promo";
+import type { CouponFunding, CouponKind, CouponView, CreateCouponRequest } from "../api/promo";
 
 /** Raw form state: every field is a string as typed, parsed by {@link toCreateRequest}. */
 export interface CouponForm {
@@ -69,4 +69,16 @@ function isPositiveInt(s: string): boolean {
 
 function isNonNegativeInt(s: string): boolean {
   return /^\d+$/.test(s.trim());
+}
+
+/** Stop is offered only for seller-funded coupons that are not already stopped (ADM-15). */
+export const canStopCoupon = (coupon: Pick<CouponView, "funding" | "status">): boolean =>
+  coupon.funding === "SELLER" && coupon.status !== "STOPPED";
+
+/** Seller coupons above this percentage get a red marker and are reviewed first (A2-06). */
+export const HIGH_DISCOUNT_PERCENT = 70;
+
+/** True when a percentage coupon discounts strictly more than the review threshold. Fixed amounts have no rate. */
+export function isHighDiscount(kind: CouponKind, percent: number | null): boolean {
+  return kind === "PERCENT" && percent !== null && percent > HIGH_DISCOUNT_PERCENT;
 }

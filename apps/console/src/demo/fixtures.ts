@@ -186,6 +186,7 @@ export const SELLER_KYC: SellerKycDetail = {
   shopName: "Haneul Textile",
   kyc: { level: "L1", bizRegNoMasked: "***-**-**482", salesRegNo: null, documents: [{ type: "BUSINESS_REG", status: "UPLOADED" }] },
   history: [{ status: "REQUESTED", reviewNote: null, submittedAt: at(7, "11:20"), updatedAt: at(7, "11:20") }],
+  userPublicId: "00000000-0000-4000-8000-000000000061",
 };
 
 export const GRANTED_PERMISSIONS: Record<"STAFF" | "ADMIN" | "DEVELOPER", string[]> = {

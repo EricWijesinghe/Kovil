@@ -76,8 +76,13 @@ public class CustomerAuthController {
   @PreAuthorize("permitAll()")
   public AuthDtos.Session verifyOtp(
       @Valid @RequestBody AuthDtos.OtpVerify body, HttpServletRequest request) {
-    return otp.verify(body, ClientInfo.from(request));
+    return otp.verify(body, ClientInfo.from(request), request.getHeader(BOOTSTRAP_TOKEN_HEADER));
   }
+
+  /**
+   * Sent once, by the owner, to arm the DEVELOPER bootstrap. Ignored unless the server has it set.
+   */
+  static final String BOOTSTRAP_TOKEN_HEADER = "X-Developer-Bootstrap-Token";
 
   /** Body is optional so a future web cookie flow can omit it; mobile always sends the token. */
   @PostMapping("/refresh")

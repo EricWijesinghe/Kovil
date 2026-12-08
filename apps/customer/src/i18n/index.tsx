@@ -9,10 +9,20 @@ import pendingEn from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.en
 import pendingKo from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.ko.json";
 import categoryEn from "@kovil/i18n/locales/pending/c1-browse-pdp-03-category-sort-filter.en.json";
 import categoryKo from "@kovil/i18n/locales/pending/c1-browse-pdp-03-category-sort-filter.ko.json";
+import couponsEn from "@kovil/i18n/locales/pending/p2-growth-coupons.en.json";
+import couponsKo from "@kovil/i18n/locales/pending/p2-growth-coupons.ko.json";
+import wishlistEn from "@kovil/i18n/locales/pending/c1-browse-pdp-06-wishlist-cosmetics.en.json";
+import wishlistKo from "@kovil/i18n/locales/pending/c1-browse-pdp-06-wishlist-cosmetics.ko.json";
+import searchEn from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.en.json";
+import searchKo from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.ko.json";
+import quizEn from "@kovil/i18n/locales/pending/onboarding.en.json";
+import quizKo from "@kovil/i18n/locales/pending/onboarding.ko.json";
+import signupEn from "@kovil/i18n/locales/pending/c1-signup-terms-verify.en.json";
+import signupKo from "@kovil/i18n/locales/pending/c1-signup-terms-verify.ko.json";
 
 const BUILTIN: Partial<Record<Locale, Dict>> = {
-  en: flatten({ ...en, ...pendingEn, ...categoryEn }),
-  ko: flatten({ ...ko, ...pendingKo, ...categoryKo }),
+  en: flatten({ ...en, ...pendingEn, ...categoryEn, ...couponsEn, ...wishlistEn, ...searchEn, ...quizEn, ...signupEn }),
+  ko: flatten({ ...ko, ...pendingKo, ...categoryKo, ...couponsKo, ...wishlistKo, ...searchKo, ...quizKo, ...signupKo }),
 };
 // Other locales load on demand; each dynamic import becomes its own chunk.
 // shortcut: 14 of 21 locales have no loader yet and fall back to en, add a line here when each is translated.

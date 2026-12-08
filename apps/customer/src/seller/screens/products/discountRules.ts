@@ -6,6 +6,12 @@ export function discountedPriceKrw(prePriceKrw: number, percent: number): number
   return prePriceKrw - Math.floor((prePriceKrw * percent) / 100);
 }
 
+/** Pre-discount price as a whole KRW amount, or null (route params are absent during static export). */
+export function parsePrePrice(input: string | undefined): number | null {
+  const n = Number(input);
+  return Number.isInteger(n) ? n : null;
+}
+
 /** Whole percent in 1..90, or null when the input is not one. */
 export function parsePercent(input: string): number | null {
   const n = Number(input.trim());

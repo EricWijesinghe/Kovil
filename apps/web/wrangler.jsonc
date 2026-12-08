@@ -5,5 +5,9 @@
   "compatibility_date": "2025-05-05",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
-  "images": { "binding": "IMAGES" }
+  "images": { "binding": "IMAGES" },
+  "routes": [
+    { "pattern": "kovilstyle.com", "custom_domain": true },
+    { "pattern": "www.kovilstyle.com", "custom_domain": true }
+  ]
 }

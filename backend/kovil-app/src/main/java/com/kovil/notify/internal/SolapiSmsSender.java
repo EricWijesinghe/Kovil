@@ -1,6 +1,7 @@
 package com.kovil.notify.internal;
 
 import com.kovil.notify.api.DeliveryException;
+import com.kovil.system.api.IntegrationCredentials;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -35,21 +36,34 @@ class SolapiSmsSender {
 
   private final HttpClient http;
   private final Clock clock;
-  private final String apiKey;
-  private final String apiSecret;
-  private final String from;
+  private static final String API_KEY = "integrations.solapi.api_key";
+  private static final String API_SECRET = "integrations.solapi.api_secret";
+
+  private final IntegrationCredentials credentials;
+  private final String envApiKey;
+  private final String envApiSecret;
 
   SolapiSmsSender(
       HttpClient http,
       Clock clock,
-      @Value("${kovil.notify.sms.solapi.api-key:}") String apiKey,
-      @Value("${kovil.notify.sms.solapi.api-secret:}") String apiSecret,
-      @Value("${kovil.notify.sms.solapi.from:}") String from) {
+      IntegrationCredentials credentials,
+      @Value("${kovil.notify.sms.solapi.api-key:}") String envApiKey,
+      @Value("${kovil.notify.sms.solapi.api-secret:}") String envApiSecret) {
     this.http = http;
     this.clock = clock;
-    this.apiKey = apiKey;
-    this.apiSecret = apiSecret;
-    this.from = from;
+    this.credentials = credentials;
+    this.envApiKey = envApiKey;
+    this.envApiSecret = envApiSecret;
+  }
+
+  /** Control-center keys first, env second. Throws when SOLAPI is disabled or incomplete. */
+  private String[] keys() {
+    String apiKey = credentials.secret(API_KEY).orElse(envApiKey);
+    String apiSecret = credentials.secret(API_SECRET).orElse(envApiSecret);
+    if (!credentials.enabled("solapi") || apiKey.isBlank() || apiSecret.isBlank()) {
+      throw new DeliveryException("provider not configured");
+    }
+    return new String[] {apiKey, apiSecret};
   }
 
   /** Destination is E.164 (+82...). Throws {@link DeliveryException} on any failure. */
@@ -59,7 +73,7 @@ class SolapiSmsSender {
         HttpRequest.newBuilder(ENDPOINT)
             .timeout(TIMEOUT)
             .header("Content-Type", "application/json")
-            .header("Authorization", authorization())
+            .header("Authorization", authorization(keys()))
             .POST(BodyPublishers.ofString(body))
             .build();
     try {
@@ -91,25 +105,25 @@ class SolapiSmsSender {
     return "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
   }
 
-  private String authorization() {
+  private String authorization(String[] keys) {
     String date = Instant.now(clock).truncatedTo(ChronoUnit.SECONDS).toString();
     byte[] saltBytes = new byte[SALT_BYTES];
     RANDOM.nextBytes(saltBytes);
     String salt = HexFormat.of().formatHex(saltBytes);
     return "HMAC-SHA256 apiKey="
-        + apiKey
+        + keys[0]
         + ", date="
         + date
         + ", salt="
         + salt
         + ", signature="
-        + hmacHex(date + salt);
+        + hmacHex(keys[1], date + salt);
   }
 
-  private String hmacHex(String message) {
+  private static String hmacHex(String secret, String message) {
     try {
       Mac mac = Mac.getInstance("HmacSHA256");
-      mac.init(new SecretKeySpec(apiSecret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+      mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
       return HexFormat.of().formatHex(mac.doFinal(message.getBytes(StandardCharsets.UTF_8)));
     } catch (GeneralSecurityException e) {
       throw new IllegalStateException("hmac unavailable", e);
