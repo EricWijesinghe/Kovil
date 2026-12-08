@@ -32,6 +32,7 @@ import { AdsCampaignDetailScreen } from "./screens/ads/AdsCampaignDetailScreen";
 import { CmsPagesScreen } from "./screens/cms/CmsPagesScreen";
 import { CmsPageEditorScreen } from "./screens/cms/CmsPageEditorScreen";
 import { FunnelScreen } from "./screens/analytics/FunnelScreen";
+import { LanguagesScreen } from "./screens/analytics/LanguagesScreen";
 import { ReconBreaksScreen } from "./screens/ReconBreaks";
 import { FlagsScreen } from "./screens/Flags";
 import { CouponAdminScreen } from "./promo/CouponAdminScreen";
@@ -103,6 +104,7 @@ const routeTree = rootRoute.addChildren([
   route("/payouts", PayoutsScreen, "payouts"),
   route("/finance", FinanceScreen, "finance"),
   route("/funnel", FunnelScreen, "funnel"),
+  route("/languages", LanguagesScreen, "languages"),
   route("/promo/coupons", CouponAdminScreen, "coupons"),
   route("/users", UsersScreen, "users"),
   route("/audit", AuditScreen, "audit"),

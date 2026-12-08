@@ -8,6 +8,7 @@ import com.kovil.promo.api.PromoEvents.CouponIssued;
 import com.kovil.promo.internal.PromoRepository.ExpiredWallet;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
+import com.kovil.system.SettingsService;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
@@ -23,6 +24,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class PromoService implements PromoApi {
 
   static final int MAX_COUPONS_PER_ORDER = 2;
+  static final String STACKING_SETTING = "coupon.stacking_mode";
+  static final String ALLOW_DUPLICATES = "ALLOW_DUPLICATES";
 
   /** Wallet list cap; soonest-expiring first, so a capped list still shows what expires next. */
   static final int WALLET_LIMIT = 200;
@@ -33,11 +36,17 @@ public class PromoService implements PromoApi {
   private final PromoRepository repo;
   private final ApplicationEventPublisher events;
   private final Clock clock;
+  private final SettingsService settings;
 
-  PromoService(PromoRepository repo, ApplicationEventPublisher events, Clock clock) {
+  PromoService(
+      PromoRepository repo,
+      ApplicationEventPublisher events,
+      Clock clock,
+      SettingsService settings) {
     this.repo = repo;
     this.events = events;
     this.clock = clock;
+    this.settings = settings;
   }
 
   @Transactional(readOnly = true)
@@ -185,11 +194,15 @@ public class PromoService implements PromoApi {
         throw invalid();
       }
     }
-    requireStacking(rows);
+    requireStacking(rows, ALLOW_DUPLICATES.equals(settings.resolveText(STACKING_SETTING)));
     return rows;
   }
 
-  private static void requireStacking(List<CouponRow> rows) {
+  /** One platform and one seller coupon per order, unless staff allowed duplicates by setting. */
+  static void requireStacking(List<CouponRow> rows, boolean allowDuplicates) {
+    if (allowDuplicates) {
+      return;
+    }
     long platform = rows.stream().filter(CouponRow::platformFunded).count();
     if (platform > 1 || rows.size() - platform > 1) {
       throw new ApiException(

@@ -4,6 +4,7 @@ import com.kovil.shared.crypto.FieldCipher;
 import com.kovil.shared.error.ProblemException;
 import com.kovil.shared.security.Actor;
 import com.kovil.system.live.ConfigEpoch;
+import com.kovil.system.live.ConfigStreamHub;
 import com.kovil.system.registry.SettingJson;
 import com.kovil.system.registry.SettingRegistry;
 import com.kovil.system.registry.SettingSpec;
@@ -38,8 +39,7 @@ public class IntegrationSecrets {
   static final String TOSS_LIVE_PREFIX = "live_";
   static final String TOSS_TEST_PREFIX = "test_";
 
-  // shortcut: cache entries expire after 30 s and are dropped on local apply; other instances
-  // converge within the TTL, not on the epoch push. Upgrade: evict from the SSE epoch listener.
+  // Backstop only: the epoch watcher clears the cache on every change, on every instance.
   static final Duration CACHE_TTL = Duration.ofSeconds(30);
 
   private static final int MAX_LENGTH = 512;
@@ -61,13 +61,15 @@ public class IntegrationSecrets {
       ConfigEpoch epoch,
       SettingRegistry registry,
       SettingsRepository settings,
-      Clock clock) {
+      Clock clock,
+      ConfigStreamHub hub) {
     this.cipher = cipher;
     this.rows = rows;
     this.epoch = epoch;
     this.registry = registry;
     this.settings = settings;
     this.clock = clock;
+    hub.onChange(cache::clear);
   }
 
   public boolean isSecret(String key) {

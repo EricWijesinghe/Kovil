@@ -1,0 +1,15 @@
+{
+  "lang": {
+    "title": "Languages",
+    "signupShare": "Sign-up share by nationality",
+    "hint": "Share of declared sign-ups. Nationalities above 10% are highlighted as candidates for a new display language.",
+    "empty": "No declared nationalities in this range.",
+    "shareLabel": "{code} share {pct} percent",
+    "addTarget": "Add target",
+    "review": "Translation review",
+    "locale": "Locale",
+    "download": "Download pending text (CSV)",
+    "upload": "Upload reviewed CSV",
+    "uploaded": "Uploaded {accepted} translations, {skipped} rows left blank."
+  }
+}

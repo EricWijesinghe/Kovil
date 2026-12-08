@@ -15,6 +15,8 @@ import com.kovil.shared.error.ProblemException;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.security.Role;
 import com.kovil.system.live.ConfigEpoch;
+import com.kovil.system.live.ConfigStreamHub;
+import com.kovil.system.live.Epoch;
 import com.kovil.system.registry.SettingJson;
 import com.kovil.system.registry.SettingRegistry;
 import java.time.Clock;
@@ -47,7 +49,8 @@ class IntegrationSecretsTest {
           mock(ConfigEpoch.class),
           new SettingRegistry(new MockEnvironment()),
           settings,
-          CLOCK);
+          CLOCK,
+          new ConfigStreamHub());
 
   @Test
   void prepareEncryptsAndKeepsOnlyTheLastFourInTheClear() {
@@ -120,5 +123,30 @@ class IntegrationSecretsTest {
     when(rows.find(any())).thenReturn(Optional.empty());
 
     assertThat(secrets.secret(JUSO)).isEmpty();
+  }
+
+  @Test
+  void epochChangeDropsTheCachedSecret() {
+    ConfigStreamHub hub = new ConfigStreamHub();
+    IntegrationSecrets cached =
+        new IntegrationSecrets(
+            cipher,
+            rows,
+            mock(ConfigEpoch.class),
+            new SettingRegistry(new MockEnvironment()),
+            settings,
+            CLOCK,
+            hub);
+    when(rows.find(JUSO)).thenReturn(Optional.of(row(cipher.encrypt("old-ABCD1234"), "1234")));
+    assertThat(cached.secret(JUSO)).contains("old-ABCD1234");
+
+    when(rows.find(JUSO)).thenReturn(Optional.of(row(cipher.encrypt("new-WXYZ9876"), "9876")));
+    hub.publish(new Epoch(2L, JUSO));
+
+    assertThat(cached.secret(JUSO)).contains("new-WXYZ9876");
+  }
+
+  private static IntegrationSecretRepository.Row row(byte[] envelope, String last4) {
+    return new IntegrationSecretRepository.Row(JUSO, envelope, last4, CLOCK.instant(), null);
   }
 }
