@@ -6,8 +6,12 @@ import java.util.UUID;
 /** Entry point for the order module. Other modules never import payment internals. */
 public interface PaymentApi {
 
-  /** Creates the payment intent for a placed order. Idempotent per order. */
-  void openIntent(UUID orderId, long buyerId, long amountKrw);
+  /**
+   * Creates the payment intent for a placed order and returns the Toss SDK params for it.
+   * Idempotent per order. Throws 503 PAYMENTS_NOT_CONFIGURED (writes nothing) while Toss is
+   * dormant.
+   */
+  TossCheckoutParams openIntent(UUID orderId, long buyerId, long amountKrw, String orderName);
 
   /** Refunds a confirmed payment in full, or closes an unpaid intent. Retry-safe. */
   void cancelForOrder(UUID orderId, String reason);

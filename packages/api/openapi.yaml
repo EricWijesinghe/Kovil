@@ -1568,6 +1568,12 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '503':
+          description: Toss checkout not configured (PAYMENTS_NOT_CONFIGURED). No order is created and the cart is kept.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         default:
           $ref: '#/components/responses/Problem'
   /v1/orders/{id}:

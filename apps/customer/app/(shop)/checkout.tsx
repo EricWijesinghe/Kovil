@@ -10,6 +10,7 @@ import { CouponApplyPanel } from "../../src/coupons/CouponApplyPanel";
 import { discountLines, pickBestCombo, usableCoupons } from "../../src/coupons/couponMath";
 import { useT } from "../../src/i18n";
 import { requestTossPayment } from "../../src/payment/toss";
+import { checkoutErrorKey } from "../../src/payment/checkoutError";
 import { paymentNotice, toSelection, type PayMethodCode } from "../../src/payment/methods";
 import { PaymentMethodPicker } from "../../src/components/PaymentMethodPicker";
 import { PaymentNotice } from "../../src/components/PaymentNotice";
@@ -101,7 +102,7 @@ export default function CheckoutScreen() {
       await rememberPaymentMethod(token, selection);
       await requestTossPayment(checkout.toss, Platform.OS, toSelection(selection));
     } catch (e) {
-      setError(e instanceof Error && e.message === "NATIVE_UNSUPPORTED" ? t("order.nativePaymentPending") : t("order.checkoutError"));
+      setError(t(checkoutErrorKey(e)));
     } finally {
       setBusy(false);
     }

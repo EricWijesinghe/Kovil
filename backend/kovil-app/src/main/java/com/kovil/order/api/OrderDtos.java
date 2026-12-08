@@ -1,6 +1,7 @@
 package com.kovil.order.api;
 
 import com.kovil.payment.api.RefundAccountBody;
+import com.kovil.payment.api.TossCheckoutParams;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -21,8 +22,14 @@ public final class OrderDtos {
 
   public record CheckoutPreview(long itemsKrw, long discountKrw, long totalKrw) {}
 
+  /** toss is the Toss SDK requestPayment params; the client pays with them, the server confirms. */
   public record CheckoutOrder(
-      UUID orderId, String status, long amountKrw, String orderName, Instant expiresAt) {}
+      UUID orderId,
+      String status,
+      long amountKrw,
+      String orderName,
+      Instant expiresAt,
+      TossCheckoutParams toss) {}
 
   public record OrderItem(
       UUID id,
