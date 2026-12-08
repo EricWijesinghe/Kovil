@@ -5,7 +5,13 @@ import ko from "@kovil/i18n/locales/ko.json";
 import { readStoredLocale, writeStoredLocale } from "./localeStore";
 import { initialLocale, isRtl, translate, type Dict, type Locale } from "./resolve";
 
-const BUILTIN: Partial<Record<Locale, Dict>> = { en: flatten(en), ko: flatten(ko) };
+import pendingEn from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.en.json";
+import pendingKo from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.ko.json";
+
+const BUILTIN: Partial<Record<Locale, Dict>> = {
+  en: flatten({ ...en, ...pendingEn }),
+  ko: flatten({ ...ko, ...pendingKo }),
+};
 // Other locales load on demand; each dynamic import becomes its own chunk.
 // shortcut: 14 of 21 locales have no loader yet and fall back to en, add a line here when each is translated.
 const LOADERS: Partial<Record<Locale, () => Promise<{ default: Record<string, unknown> }>>> = {

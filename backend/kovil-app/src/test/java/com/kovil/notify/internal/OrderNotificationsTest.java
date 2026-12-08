@@ -35,7 +35,7 @@ class OrderNotificationsTest {
   }
 
   @Test
-  void paymentConfirmedQueuesAmountNotice() {
+  void paymentConfirmedQueuesReceipt() {
     listener.onPaymentConfirmed(
         new PaymentConfirmed(ORDER, UUID.randomUUID(), 15_000L, "CARD", BUYER));
 
@@ -43,7 +43,7 @@ class OrderNotificationsTest {
         .enqueue(
             eq(BUYER),
             eq(NotifyCategory.SERVICE),
-            eq(TemplateKey.PAYMENT_CONFIRMED),
+            eq(TemplateKey.ORDER_RECEIPT),
             eq(Map.of("orderNo", ORDER.toString(), "amount", "15000")));
   }
 

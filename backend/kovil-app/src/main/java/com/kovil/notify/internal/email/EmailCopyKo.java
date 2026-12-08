@@ -4,6 +4,7 @@ import static com.kovil.notify.api.EmailTemplateKey.ACCOUNT_DELETION;
 import static com.kovil.notify.api.EmailTemplateKey.MARKETING_NOTICE;
 import static com.kovil.notify.api.EmailTemplateKey.ORDER_DELIVERED;
 import static com.kovil.notify.api.EmailTemplateKey.ORDER_PLACED;
+import static com.kovil.notify.api.EmailTemplateKey.ORDER_RECEIPT;
 import static com.kovil.notify.api.EmailTemplateKey.ORDER_SHIPPED;
 import static com.kovil.notify.api.EmailTemplateKey.PAYMENT_CONFIRMED;
 import static com.kovil.notify.api.EmailTemplateKey.PAYOUT_SENT;
@@ -34,6 +35,9 @@ final class EmailCopyKo {
                 PAYMENT_CONFIRMED,
                 EmailCopy.of(
                     "결제가 완료되었습니다", "결제가 완료되었습니다", "주문 {orderNo}의 결제 금액 {amount}원이 확인되었습니다.")),
+            Map.entry(
+                ORDER_RECEIPT,
+                EmailCopy.of("결제 영수증", "결제 영수증", "주문 {orderNo} 결제 영수증입니다. 결제 금액 {amount}원.")),
             Map.entry(
                 VIRTUAL_ACCOUNT_ISSUED,
                 EmailCopy.of(

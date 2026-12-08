@@ -9,7 +9,7 @@ import { useSession } from "../../../src/session/SessionProvider";
 import { OrderTimeline } from "../../../src/shipping/OrderTimeline";
 import { ReturnEntryButton } from "../../../src/returns/ReturnEntryButton";
 import { ReviewEntryButton } from "../../../src/reviews/ReviewEntryButton";
-import { canCancel, shipmentLabel } from "../../../src/orders/status";
+import { canCancel, paidPhase, shipmentLabel } from "../../../src/orders/status";
 import { PurchaseConfirmButton } from "../../../src/purchase/PurchaseConfirmButton";
 import { ReceiptLinks } from "../../../src/purchase/ReceiptLinks";
 
@@ -35,10 +35,16 @@ export default function OrderDetailScreen() {
   if (state.status === "loading") return <Screen><Loading /></Screen>;
   if (state.status === "error") return <Screen><Failed text={t("order.errorGeneric")} retryLabel={t("c.retry")} onRetry={load} /></Screen>;
   const { order } = state;
+  const phase = paidPhase(order);
   return (
     <Screen>
       <Txt variant="title">{order.orderNo}</Txt>
       <Badge label={t(`order.status.${order.status}`)} />
+      {phase ? (
+        <GlassCard>
+          <Txt variant="caption" dim>{t(phase === "paid" ? "orderState.paidHint" : "orderState.preparingHint")}</Txt>
+        </GlassCard>
+      ) : null}
       {order.sellers.map((s) => (
         <GlassCard key={s.sellerId}>
           <Txt variant="caption" dim>{t(`order.sellerStatus.${s.status}`)}</Txt>
