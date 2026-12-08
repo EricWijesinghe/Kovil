@@ -16,7 +16,7 @@ const config: ExpoConfig = {
   version: "0.1.0",
   orientation: "portrait",
   userInterfaceStyle: "light",
-  backgroundColor: "#07061A",
+  backgroundColor: "#FFFFFF",
   icon: "./assets/icon.png",
   ios: {
     bundleIdentifier: BUNDLE_ID,
@@ -36,7 +36,7 @@ const config: ExpoConfig = {
   web: { bundler: "metro", output: "static", favicon: "./assets/favicon.png" },
   plugins: [
     "expo-router",
-    ["expo-splash-screen", { image: "./assets/icon.png", imageWidth: 180, backgroundColor: "#07061A" }],
+    ["expo-splash-screen", { image: "./assets/icon.png", imageWidth: 180, backgroundColor: "#FFFFFF" }],
   ],
   // KOVIL_DEMO_BASE serves the demo export under a Pages sub-path (e.g. /Kovil/app); unset = root.
   experiments: { typedRoutes: false, ...(process.env.KOVIL_DEMO_BASE ? { baseUrl: process.env.KOVIL_DEMO_BASE } : {}) },
