@@ -16,6 +16,12 @@ Report privately through GitHub: the repository's **Security** tab, then **Repor
 
 Response is best-effort: KOVIL is run by a solo maintainer. Confirmed issues are fixed before feature work.
 
+If GitHub reporting is unavailable, email EricWijesinghe@hotmail.com with the subject `KOVIL security`.
+
+## Patch path
+
+Known-vulnerable dependencies are patched without waiting on a review: Dependabot security PRs (and patch/minor bumps) auto-merge once required checks pass. A nightly Trivy and OSV scan opens a `security` issue for fixable HIGH/CRITICAL findings. Decision record: `docs/00-decisions.md` (fast security patch path).
+
 ## Scope and rules
 
 - Testing only against your own accounts and the local stack. No load, no spam, no access to other users' data.

@@ -1,4 +1,4 @@
-import { Glass, Txt, color, radius, space } from "@kovil/ui";
+import { Glass, Txt, color, formatCmInch, radius, space } from "@kovil/ui";
 import { StyleSheet, View } from "react-native";
 import type { SizeRow } from "../api/types";
 import { useT } from "../i18n";
@@ -8,7 +8,9 @@ const LABEL_KEY: Record<(typeof COLS)[number], string> = {
   chestCm: "shop.chest", waistCm: "shop.waist", lengthCm: "shop.length",
 };
 
-/** Size chart in cm. Real table semantics for screen readers; columns with no data are hidden. */
+const cellText = (cm: number | undefined) => (cm === undefined ? "–" : formatCmInch(cm));
+
+/** Size chart in cm with inch alongside (For reference). Real table semantics for screen readers; columns with no data are hidden. */
 export function SizeChart({ rows }: { rows: readonly SizeRow[] }) {
   const { t } = useT();
   const cols = COLS.filter((c) => rows.some((r) => r[c] !== undefined));
@@ -24,12 +26,12 @@ export function SizeChart({ rows }: { rows: readonly SizeRow[] }) {
           <View key={r.size} style={styles.line} accessibilityRole="row">
             <Txt variant="caption" style={styles.head}>{r.size}</Txt>
             {cols.map((c) => (
-              <Txt key={c} variant="caption" style={styles.cell}>{r[c] !== undefined ? `${r[c]} cm` : "–"}</Txt>
+              <Txt key={c} variant="caption" style={styles.cell}>{cellText(r[c])}</Txt>
             ))}
           </View>
         ))}
       </View>
-      <Txt variant="caption" faint>{t("shop.sizeChartNote")}</Txt>
+      <Txt variant="caption" faint>{t("shop.sizeChartNote")} {t("shop.forReference")}</Txt>
     </Glass>
   );
 }

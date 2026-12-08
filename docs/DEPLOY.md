@@ -1,6 +1,6 @@
 # First production deploy (KOVIL)
 
-Scope: production only, one AWS account (DODA-provided, ADR-046), domain `api.kovilstyle.com` (Cloudflare, ACM). Prod deploys and prod infra applies are automatic on `main` with guards (ADR-063); the first apply is run by the owner.
+Scope: production only, one AWS account (DODA-provided, ADR-046), domain `api.kovilstyle.com` (Cloudflare, ACM). Prod deploys and prod infra applies are automatic on `main` with guards (ADR-064); the first apply is run by the owner.
 
 ## Decisions for this deploy
 
@@ -25,7 +25,7 @@ Scope: production only, one AWS account (DODA-provided, ADR-046), domain `api.ko
 2. Billing console > Cost allocation tags > activate **Project** (takes up to 24 h to show). Until then the budget reads $0.
 3. Confirm the SNS and budget email subscriptions when they arrive.
 4. Vendor accounts (owner gates, not code): Toss (test keys now, live later), SOLAPI (sender number, API key), Expo access token, juso confirm key, Turnstile (only with a domain or when enabled), Kakao AlimTalk templates.
-5. A GitHub account with admin on this repo. The script sets variables and environments with `gh`. No reviewers are required on the `infrastructure` or `production` environments (ADR-063).
+5. A GitHub account with admin on this repo. The script sets variables and environments with `gh`. No reviewers are required on the `infrastructure` or `production` environments (ADR-064).
 
 ## Run order
 
@@ -51,7 +51,7 @@ aws ecr describe-images --repository-name kovil-api \
 # 4. prod plan and summary. Nothing is applied.
 scripts/deploy-first-time.sh --repo <owner>/<repo>
 
-# 5. apply the saved plan. From here on, infra-apply.yml auto-applies prod on main (ADR-063); no manual step.
+# 5. apply the saved plan. From here on, infra-apply.yml auto-applies prod on main (ADR-064); no manual step.
 scripts/deploy-first-time.sh --repo <owner>/<repo> --apply
 ```
 
@@ -59,7 +59,7 @@ Then fill the secrets (next section), set `app_secrets_ready = true` in `prod.lo
 
 Smoke test: `curl -sS "$(terraform -chdir infra/terraform/envs/prod output -raw api_public_url)/actuator/health/readiness"` should return `UP` once tasks are healthy. Ops checks: [06-operations.md](06-operations.md).
 
-Release path (ADR-063): push to `main` runs ci and codeql, then build.yml builds, signs and attests the image, waits for ci and codeql on that commit, then `deploy-prod.yml` rolls it out with the circuit breaker, alarm rollback and a readiness plus catalog smoke test. Rollback to an older digest: run `deploy-prod.yml` by dispatch with that digest.
+Release path (ADR-064): push to `main` runs ci and codeql, then build.yml builds, signs and attests the image, waits for ci and codeql on that commit, then `deploy-prod.yml` rolls it out with the circuit breaker, alarm rollback and a readiness plus catalog smoke test. Rollback to an older digest: run `deploy-prod.yml` by dispatch with that digest.
 
 Prod `terraform.tfvars` for CI: the repo secret `PROD_LOCAL_TFVARS` holds the content of `prod.local.tfvars`. Update it when owner values change (`gh secret set PROD_LOCAL_TFVARS < prod.local.tfvars`).
 
