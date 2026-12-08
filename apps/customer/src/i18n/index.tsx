@@ -13,16 +13,31 @@ import sellerCouponsEn from "@kovil/i18n/locales/pending/p2-growth-seller-coupon
 import sellerCouponsKo from "@kovil/i18n/locales/pending/p2-growth-seller-coupons.ko.json";
 import sellerIntegrationEn from "@kovil/i18n/locales/pending/p2-seller-solution-integration.en.json";
 import sellerIntegrationKo from "@kovil/i18n/locales/pending/p2-seller-solution-integration.ko.json";
+import categoryEn from "@kovil/i18n/locales/pending/c1-browse-pdp-03-category-sort-filter.en.json";
+import categoryKo from "@kovil/i18n/locales/pending/c1-browse-pdp-03-category-sort-filter.ko.json";
 import couponsEn from "@kovil/i18n/locales/pending/p2-growth-coupons.en.json";
 import couponsKo from "@kovil/i18n/locales/pending/p2-growth-coupons.ko.json";
 import wishlistEn from "@kovil/i18n/locales/pending/c1-browse-pdp-06-wishlist-cosmetics.en.json";
 import wishlistKo from "@kovil/i18n/locales/pending/c1-browse-pdp-06-wishlist-cosmetics.ko.json";
+import browseSearchEn from "@kovil/i18n/locales/pending/c1-browse-pdp-02-search.en.json";
+import browseSearchKo from "@kovil/i18n/locales/pending/c1-browse-pdp-02-search.ko.json";
 import searchEn from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.en.json";
 import searchKo from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.ko.json";
+import authEn from "@kovil/i18n/locales/pending/fx1.en.json";
+import authKo from "@kovil/i18n/locales/pending/fx1.ko.json";
+import quizEn from "@kovil/i18n/locales/pending/onboarding.en.json";
+import quizKo from "@kovil/i18n/locales/pending/onboarding.ko.json";
+import signupEn from "@kovil/i18n/locales/pending/c1-signup-terms-verify.en.json";
+import signupKo from "@kovil/i18n/locales/pending/c1-signup-terms-verify.ko.json";
+
+/** Deep-merges locale files so a pending file can add keys under a shared namespace (e.g. `auth`). */
+function flattenAll(parts: Record<string, unknown>[]): Dict {
+  return Object.assign({}, ...parts.map((p) => flatten(p)));
+}
 
 const BUILTIN: Partial<Record<Locale, Dict>> = {
-  en: flatten({ ...en, ...pendingEn, ...sellerShellEn, ...sellerCouponsEn, ...sellerIntegrationEn, ...couponsEn, ...wishlistEn, ...searchEn }),
-  ko: flatten({ ...ko, ...pendingKo, ...sellerShellKo, ...sellerCouponsKo, ...sellerIntegrationKo, ...couponsKo, ...wishlistKo, ...searchKo }),
+  en: flattenAll([en, pendingEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, quizEn, signupEn, authEn, sellerShellEn, sellerCouponsEn, sellerIntegrationEn]),
+  ko: flattenAll([ko, pendingKo, categoryKo, couponsKo, wishlistKo, searchKo, browseSearchKo, quizKo, signupKo, authKo, sellerShellKo, sellerCouponsKo, sellerIntegrationKo]),
 };
 // Other locales load on demand; each dynamic import becomes its own chunk.
 // shortcut: 14 of 21 locales have no loader yet and fall back to en, add a line here when each is translated.

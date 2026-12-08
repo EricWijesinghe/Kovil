@@ -1,0 +1,23 @@
+{
+  "category": {
+    "title": "Category",
+    "all": "All {name}",
+    "empty": "No items in this category yet.",
+    "count": "{count} items",
+    "sort": {
+      "title": "Sort by",
+      "recommended": "Recommended",
+      "newest": "New arrivals",
+      "popular": "Most popular",
+      "priceAsc": "Price: low to high",
+      "priceDesc": "Price: high to low"
+    },
+    "filter": {
+      "title": "Filter",
+      "size": "Size",
+      "color": "Color",
+      "reset": "Reset",
+      "done": "Done"
+    }
+  }
+}

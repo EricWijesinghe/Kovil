@@ -15,7 +15,7 @@ export default function SellerLayout() {
   if (!hasRole("SELLER") && !applicantStatus) return <Redirect href="/(shop)/(tabs)/profile" />;
   return (
     <SellerShell segments={segments}>
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.ink } }} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.light.bg } }} />
     </SellerShell>
   );
 }

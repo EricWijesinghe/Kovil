@@ -148,11 +148,6 @@
     "noOrders": "No orders yet",
     "signInToCheckout": "Sign in to check out"
   },
-  "rm": {
-    "reasonLabel": "Reason (required)",
-    "reasonRequired": "Enter a reason to continue.",
-    "cancel": "Cancel"
-  },
   "cn": {
     "signIn": "Sign in to the console",
     "email": "Staff email",
@@ -468,11 +463,6 @@
     "verify": "Verify",
     "noAccount": "New here? Create an account",
     "haveAccount": "Already have an account? Sign in",
-    "birthDate": "Date of birth",
-    "consent": {
-      "required": "I agree to the terms and privacy policy (required)",
-      "marketing": "Marketing messages (optional)"
-    },
     "method": {
       "password": "Password",
       "emailOtp": "Email code",
@@ -488,6 +478,11 @@
       "EMAIL_TAKEN": "This email is already registered. Sign in instead.",
       "AGE_RESTRICTED": "Sign-up is available from age 14. Enter a valid date of birth (YYYY-MM-DD).",
       "CONSENT_REQUIRED": "Agree to the required terms to continue."
+    },
+    "birthDate": "Date of birth",
+    "consent": {
+      "required": "I agree to the terms and privacy policy (required)",
+      "marketing": "Marketing messages (optional)"
     }
   },
   "seller": {
@@ -659,6 +654,7 @@
     "payNow": "Pay now",
     "checkoutError": "Checkout could not start. Check your cart and try again.",
     "nativePaymentPending": "In-app payment is not available yet. Please pay from the web for now.",
+    "paymentsSettingUp": "Payments are being set up. Please try again later.",
     "confirming": "Confirming your payment…",
     "paymentFailed": "Payment did not complete",
     "paymentFailedHint": "No charge was made. You can try again from your cart.",
@@ -1480,7 +1476,12 @@
     "followers": "{count} followers",
     "unfollow": "Unfollow",
     "feedTitle": "New from shops you follow",
-    "feedEmpty": "No new products from followed shops yet."
+    "feedEmpty": "No new products from followed shops yet.",
+    "stockAlert": {
+      "on": "Tell me when it is back",
+      "off": "Stop back-in-stock alert",
+      "done": "We will notify you when it is back"
+    }
   },
   "inbox.title": "Notifications",
   "inbox.back": "Back",
@@ -1516,6 +1517,11 @@
   "qna.seller.unanswered": "Unanswered",
   "qna.seller.all": "All",
   "qna.seller.empty": "No questions to show",
+  "offline": {
+    "title": "No internet connection",
+    "body": "Connect to the internet and try again.",
+    "retry": "Try again"
+  },
   "recent": {
     "keepShopping": "Keep shopping",
     "title": "Recently viewed",
@@ -2066,6 +2072,82 @@
         "inkOnAction": "Ink on action",
         "whiteOnPrimary": "White on primary"
       }
+    },
+    "integrations": {
+      "title": "Integrations",
+      "hint": "Credentials for Toss Payments, SOLAPI, juso.go.kr and Kakao maps. Secrets are write-only: they can be set, replaced or cleared, never shown.",
+      "criticalNote": "Requires change request, 24 h cooldown, re-authentication. Developers only.",
+      "test": "Test connection",
+      "testing": "Testing…",
+      "testFor": "Test connection for {vendor}",
+      "testOk": "Connection OK",
+      "testFail": "Connection failed",
+      "required": "(required)",
+      "updated": "Updated {at} by {by}",
+      "notSet": "Not set",
+      "on": "On",
+      "off": "Off",
+      "requestEnable": "Request enable",
+      "requestDisable": "Request disable",
+      "request": "Request change",
+      "cancel": "Cancel",
+      "newValue": "New value for {field}",
+      "status": {
+        "DORMANT": "Dormant",
+        "ACTIVE": "Active",
+        "ERROR": "Error"
+      },
+      "field": {
+        "enabled": "Enabled",
+        "mode": "Mode",
+        "client_key": "Client key",
+        "secret_key": "Secret key",
+        "webhook_secret": "Webhook secret",
+        "api_key": "API key",
+        "api_secret": "API secret",
+        "sender": "Sender phone number",
+        "pf_id": "Kakao channel ID (pfId)",
+        "template_codes": "Template codes (JSON)",
+        "confm_key": "Approval key (confmKey)",
+        "kakao_api_key": "Kakao REST API key"
+      },
+      "secret": {
+        "setLabel": "Enter a new secret",
+        "replaceLabel": "Enter a replacement secret",
+        "set": "Set",
+        "replace": "Replace",
+        "clear": "Clear",
+        "clearConfirm": "Clear this secret? The integration stops working once applied.",
+        "clearYes": "Yes, request clear"
+      },
+      "live": {
+        "title": "Switch {vendor} to live mode",
+        "body": "Live mode moves real money. Requires change request, 24 h cooldown, re-authentication. Developers only.",
+        "typeWord": "Type {word} to confirm",
+        "confirm": "Request live mode"
+      },
+      "pending": {
+        "label": "Pending: {value}.",
+        "ready": "Cooldown over, ready to apply.",
+        "waiting": "Applies after {at}.",
+        "apply": "Apply",
+        "cleared": "clear secret",
+        "hidden": "new secret (hidden)"
+      },
+      "notice": {
+        "requested": "Change requested. Apply it after the 24 h cooldown.",
+        "applied": "Change applied."
+      },
+      "err": {
+        "empty": "Enter a value",
+        "json": "Enter valid JSON",
+        "jsonObject": "Enter a JSON object mapping template names to SOLAPI template IDs",
+        "COOLDOWN_ACTIVE": "The 24 h cooldown has not finished yet.",
+        "AUTH_FORBIDDEN": "Only developers can change integrations.",
+        "VALIDATION_FAILED": "The server rejected this value.",
+        "ILLEGAL_TRANSITION": "This change request is no longer pending.",
+        "STEP_UP_REQUIRED": "Re-authentication is required for this change."
+      }
     }
   },
   "dash.ordersToday": "Orders today",
@@ -2117,6 +2199,33 @@
     "skip": "Skip",
     "skipIn": "Skip in {seconds} seconds"
   },
+  "pwa": {
+    "openApp": {
+      "title": "Open the KOVIL app",
+      "body": "Faster checkout and order alerts",
+      "open": "Open in app",
+      "close": "Close"
+    },
+    "install": {
+      "title": "Add KOVIL to your home screen",
+      "body": "Get shipping alerts like an app. No store download needed.",
+      "step1": "Tap Share in your browser",
+      "step2": "Choose Add to Home Screen",
+      "step3": "Tap Add",
+      "button": "Install KOVIL"
+    }
+  },
+  "shareSheet": {
+    "title": "Share",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "more": "More"
+  },
+  "rm": {
+    "reasonLabel": "Reason (required)",
+    "reasonRequired": "Enter a reason to continue.",
+    "cancel": "Cancel"
+  },
   "sellerStaff": {
     "title": "Staff and permissions",
     "loadFailed": "Could not load staff.",
@@ -2158,7 +2267,7 @@
     "tab": "Community",
     "title": "Community",
     "tabs": {
-      "ootd": "Outfits",
+      "ootd": "OOTD",
       "questions": "Questions"
     },
     "guest": {
@@ -2177,6 +2286,50 @@
     "comments": "{count} comments",
     "author": {
       "unknown": "Member"
+    },
+    "write": {
+      "ootd": "Write OOTD",
+      "question": "Ask a question",
+      "ootdTitle": "New OOTD",
+      "questionTitle": "New question",
+      "ootdReward": "Earn 1,000P when your post is published.",
+      "placeholder": "Share your look, fit or question",
+      "submit": "Post"
+    },
+    "post": {
+      "title": "Post"
+    },
+    "like": "Like · {count}",
+    "unlike": "Liked · {count}",
+    "save": "Save",
+    "unsave": "Saved",
+    "comment": {
+      "placeholder": "Add a comment",
+      "send": "Comment"
+    },
+    "report": {
+      "open": "Report",
+      "done": "Report sent. Thank you."
+    },
+    "block": {
+      "open": "Block author",
+      "done": "Author blocked."
+    },
+    "err": {
+      "empty": "Enter some text.",
+      "tooLong": "Text is too long.",
+      "action": "Something went wrong. Try again.",
+      "rate": "Too many comments right now. Try later.",
+      "banned": "This text cannot be posted."
     }
+  },
+  "adminAccounts": {
+    "title": "Admin accounts",
+    "hint": "Owner, staff and developer accounts. Every role change needs a reason.",
+    "empty": "No admin accounts found.",
+    "changeRole": "Change to {role}",
+    "reasonTitle": "Change role to {role}?",
+    "reasonBody": "{name} gets {role} permissions right away. Enter the reason for this change.",
+    "confirm": "Change role"
   }
 }

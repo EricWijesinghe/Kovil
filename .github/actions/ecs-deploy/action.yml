@@ -25,7 +25,10 @@ inputs:
     description: "true runs a one-shot migrate task (KOVIL_RUN_MODE=migrate) before the service update"
     default: "false"
   health-url:
-    description: Base URL for the readiness smoke test; empty skips it
+    description: Base URL for the readiness and public catalog smoke test; empty skips it
+    default: ""
+  deployment-alarms:
+    description: Comma-separated CloudWatch alarm names; any in ALARM during the rollout rolls the service back. Empty = circuit breaker only
     default: ""
 
 runs:
@@ -128,10 +131,15 @@ runs:
         CLUSTER: ${{ inputs.cluster }}
         SERVICE: ${{ inputs.service }}
         TD: ${{ steps.register.outputs.arn }}
+        ALARMS: ${{ inputs.deployment-alarms }}
       run: |
         set -euo pipefail
+        alarms=""
+        if [ -n "$ALARMS" ]; then
+          alarms=",alarms={alarmNames=[$(sed -E 's/([^,]+)/"\1"/g' <<< "$ALARMS")],enable=true,rollback=true}"
+        fi
         aws ecs update-service --cluster "$CLUSTER" --service "$SERVICE" --task-definition "$TD" \
-          --deployment-configuration "deploymentCircuitBreaker={enable=true,rollback=true}" >/dev/null
+          --deployment-configuration "deploymentCircuitBreaker={enable=true,rollback=true}$alarms" >/dev/null
         aws ecs wait services-stable --cluster "$CLUSTER" --services "$SERVICE"
 
     - name: Smoke test readiness (rollback on failure)
@@ -144,8 +152,9 @@ runs:
         ENV_NAME: ${{ inputs.environment-name }}
       run: |
         for _ in 1 2 3 4 5 6; do
-          if curl -fsS --max-time 10 "$HEALTH_URL/actuator/health/readiness" >/dev/null; then
-            echo "readiness ok ($ENV_NAME)"
+          if curl -fsS --max-time 10 "$HEALTH_URL/actuator/health/readiness" >/dev/null \
+            && curl -fsS --max-time 10 "$HEALTH_URL/v1/categories" >/dev/null; then
+            echo "readiness and public catalog ok ($ENV_NAME)"
             exit 0
           fi
           sleep 10
