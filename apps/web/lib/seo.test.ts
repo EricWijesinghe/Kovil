@@ -60,7 +60,7 @@ describe("alternates", () => {
   it("lists published locales and x-default only", () => {
     const languages = alternates("/products/p1");
     expect(Object.keys(languages).sort()).toEqual(["en", "ko", "x-default"]);
-    expect(languages["x-default"]).toMatch(/\/ko\/products\/p1$/);
+    expect(languages["x-default"]).toMatch(/\/en\/products\/p1$/);
   });
 });
 

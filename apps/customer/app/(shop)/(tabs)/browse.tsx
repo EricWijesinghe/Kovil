@@ -26,6 +26,7 @@ export default function BrowseScreen() {
         {CATEGORIES.map((c) => (
           <Chip key={c.id} label={t(c.labelKey)} selected={category === c.id} onPress={() => setCategory(c.id)} />
         ))}
+        <Chip label={t("category.title")} onPress={() => router.push("/(shop)/category")} />
       </ScrollView>
     </View>
   );

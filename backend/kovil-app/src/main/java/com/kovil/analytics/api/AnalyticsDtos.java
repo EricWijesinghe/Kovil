@@ -35,4 +35,15 @@ public final class AnalyticsDtos {
 
   public record FunnelReport(
       LocalDate from, LocalDate to, List<FunnelStep> steps, List<OpsDay> ops) {}
+
+  /** {@code share} is 0..1 of declared sign-ups; {@code highlighted} when above 10%. */
+  public record NationalityShare(String code, long signups, double share, boolean highlighted) {}
+
+  public record NationalityReport(
+      LocalDate from, LocalDate to, long totalDeclared, List<NationalityShare> nationalities) {}
+
+  /** One translated key from a review CSV upload. */
+  public record ReviewEntry(String key, String translation) {}
+
+  public record ReviewUploadResult(String locale, int accepted, int skipped) {}
 }

@@ -1,8 +1,11 @@
 package com.kovil.promo.internal;
 
+import java.sql.Array;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
+import java.util.Arrays;
+import java.util.List;
 import java.util.UUID;
 
 /** One promo_coupon row. Column list is {@link #COLUMNS}; keep the two in step. */
@@ -22,12 +25,17 @@ record CouponRow(
     Integer totalQuota,
     int redeemedCount,
     String status,
-    String issuance) {
+    String issuanceMode,
+    boolean issuanceOpen,
+    boolean needsReview,
+    List<UUID> targetProductIds) {
 
   static final String COLUMNS =
       "c.id, c.name, c.funding, c.seller_user_id, c.kind, c.value_krw, c.percent, c.cap_krw,"
           + " c.min_spend_krw, c.starts_at, c.ends_at, c.per_user_limit, c.total_quota,"
-          + " c.redeemed_count, c.status, c.issuance";
+          + " c.redeemed_count, c.status, c.issuance_mode, c.issuance_open, c.needs_review,"
+          + " ARRAY(SELECT t.product_public_id FROM promo_coupon_product t"
+          + " WHERE t.coupon_id = c.id) AS target_products";
 
   static CouponRow from(ResultSet rs) throws SQLException {
     return new CouponRow(
@@ -46,24 +54,18 @@ record CouponRow(
         rs.getObject("total_quota", Integer.class),
         rs.getInt("redeemed_count"),
         rs.getString("status"),
-        rs.getString("issuance"));
+        rs.getString("issuance_mode"),
+        rs.getBoolean("issuance_open"),
+        rs.getBoolean("needs_review"),
+        targets(rs.getArray("target_products")));
+  }
+
+  private static List<UUID> targets(Array array) throws SQLException {
+    Object[] ids = (Object[]) array.getArray();
+    return Arrays.stream(ids).map(id -> UUID.fromString(id.toString())).toList();
   }
 
   boolean platformFunded() {
     return "PLATFORM".equals(funding);
-  }
-
-  private boolean inWindow(Instant now) {
-    return !now.isBefore(startsAt) && now.isBefore(endsAt);
-  }
-
-  /** New issuance (claim, grant) stops at stop, pause, or expiry. */
-  boolean issuable(Instant now) {
-    return "ACTIVE".equals(status) && inWindow(now);
-  }
-
-  /** Coupons already held keep working after a seller stop; only a pause or expiry blocks them. */
-  boolean redeemable(Instant now) {
-    return !"PAUSED".equals(status) && inWindow(now);
   }
 }

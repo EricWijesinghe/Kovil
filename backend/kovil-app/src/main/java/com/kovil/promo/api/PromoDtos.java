@@ -39,24 +39,34 @@ public final class PromoDtos {
       Integer totalQuota,
       int redeemedCount,
       String status,
-      String issuance) {}
+      String issuanceMode,
+      boolean issuanceOpen,
+      boolean needsReview,
+      List<UUID> targetProductIds) {}
 
-  /** Seller center list row: the coupon plus its issuance and usage counters. */
-  public record SellerCouponView(
-      CouponView coupon, long issued, long used, long totalDiscountKrw, long orderSalesKrw) {}
-
-  /** Seller-facing create body. Funding and seller come from the signed-in seller. */
-  public record SellerCouponRequest(
+  /** A seller coupon shown on the store page: what a buyer can claim, follow or receive. */
+  public record StoreCoupon(
+      UUID id,
       String name,
       String kind,
       Long valueKrw,
       Integer percent,
       Long capKrw,
-      Long minSpendKrw,
-      Instant startsAt,
+      long minSpendKrw,
       Instant endsAt,
-      Integer totalQuota,
-      String issuance) {}
+      String issuanceMode) {}
+
+  /**
+   * Seller coupon review queue. {@code highlight} is set when seller-funded coupons exceed {@code
+   * thresholdPct} of active coupons.
+   */
+  public record SellerReview(
+      List<CouponView> coupons,
+      long activeCount,
+      long activeSellerCount,
+      int sellerSharePct,
+      int thresholdPct,
+      boolean highlight) {}
 
   /** Returned once on create: the plain code is never stored, only its hash. */
   public record CreatedCoupon(CouponView coupon, String code) {}
@@ -75,7 +85,8 @@ public final class PromoDtos {
       Instant endsAt,
       Integer perUserLimit,
       Integer totalQuota,
-      String issuance) {}
+      String issuanceMode,
+      List<UUID> targetProductIds) {}
 
   public record ClaimRequest(String code) {}
 

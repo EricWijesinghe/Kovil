@@ -17,6 +17,7 @@ public class ConfigStreamHub {
   public static final long NO_REPLAY = Long.MAX_VALUE;
 
   private final List<Subscriber> subscribers = new CopyOnWriteArrayList<>();
+  private final List<Runnable> changeListeners = new CopyOnWriteArrayList<>();
   private volatile Epoch latest = Epoch.ZERO;
 
   /**
@@ -34,8 +35,14 @@ public class ConfigStreamHub {
     return () -> subscribers.remove(subscriber);
   }
 
+  /** In-process hook for caches that must drop on any epoch change, not only on SSE clients. */
+  public void onChange(Runnable listener) {
+    changeListeners.add(listener);
+  }
+
   public void publish(Epoch epoch) {
     latest = epoch;
+    changeListeners.forEach(Runnable::run);
     for (Subscriber subscriber : subscribers) {
       deliver(subscriber, epoch);
     }

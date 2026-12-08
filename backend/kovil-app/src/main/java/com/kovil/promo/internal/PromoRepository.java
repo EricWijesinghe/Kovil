@@ -73,6 +73,27 @@ class PromoRepository {
         .list();
   }
 
+  List<CouponRow> listSellerFunded(int limit) {
+    return jdbc.sql(
+            "SELECT "
+                + CouponRow.COLUMNS
+                + " FROM promo_coupon c WHERE c.funding = 'SELLER'"
+                + " ORDER BY c.created_at DESC LIMIT :lim")
+        .param("lim", limit)
+        .query((rs, n) -> CouponRow.from(rs))
+        .list();
+  }
+
+  /** Active coupon counts: {@code [0]} all funding, {@code [1]} seller-funded. */
+  long[] activeCounts() {
+    return jdbc.sql(
+            "SELECT count(*) AS total,"
+                + " count(*) FILTER (WHERE c.funding = 'SELLER') AS seller"
+                + " FROM promo_coupon c WHERE c.status = 'ACTIVE'")
+        .query((rs, n) -> new long[] {rs.getLong("total"), rs.getLong("seller")})
+        .single();
+  }
+
   /** Inserts a wallet row. Returns true when it was new, false when the user already held it. */
   boolean insertWallet(UUID couponId, long userId) {
     return jdbc.sql(
@@ -98,11 +119,11 @@ class PromoRepository {
 
   void insertCoupon(UUID id, String codeHash, CouponSpec s, Instant createdAt) {
     jdbc.sql(
-            "INSERT INTO promo_coupon (id, code_hash, name, funding, seller_user_id, kind,"
-                + " value_krw, percent, cap_krw, min_spend_krw, starts_at, ends_at, per_user_limit,"
-                + " total_quota, issuance, created_at) VALUES (:id, :hash, :name, :funding,"
+            "INSERT INTO promo_coupon (id, code_hash, name, funding, seller_user_id, kind, value_krw,"
+                + " percent, cap_krw, min_spend_krw, starts_at, ends_at, per_user_limit, total_quota,"
+                + " created_at, issuance_mode, needs_review) VALUES (:id, :hash, :name, :funding,"
                 + " :seller, :kind, :value, :pct, :cap, :min, :starts, :ends, :perUser, :quota,"
-                + " :issuance, :created)")
+                + " :created, :mode, :review)")
         .param("id", id)
         .param("hash", codeHash)
         .param("name", s.name())
@@ -117,9 +138,21 @@ class PromoRepository {
         .param("ends", Timestamp.from(s.endsAt()))
         .param("perUser", s.perUserLimit())
         .param("quota", s.totalQuota())
-        .param("issuance", s.issuance())
         .param("created", Timestamp.from(createdAt))
+        .param("mode", s.issuanceMode())
+        .param("review", s.needsReview())
         .update();
+  }
+
+  void insertTargets(UUID couponId, List<UUID> productPublicIds) {
+    for (UUID product : productPublicIds) {
+      jdbc.sql(
+              "INSERT INTO promo_coupon_product (coupon_id, product_public_id)"
+                  + " VALUES (:coupon, :p)")
+          .param("coupon", couponId)
+          .param("p", product)
+          .update();
+    }
   }
 
   int setStatus(UUID id, String status) {
@@ -129,65 +162,82 @@ class PromoRepository {
         .update();
   }
 
-  void insertRedemption(
-      UUID couponId, long userId, UUID orderId, long discountKrw, long eligibleKrw) {
+  /** Stops or resumes new issuance. Wallet coupons already held are not touched. */
+  int setIssuanceOpen(UUID id, boolean open) {
+    return jdbc.sql("UPDATE promo_coupon SET issuance_open = :open WHERE id = :id")
+        .param("open", open)
+        .param("id", id)
+        .update();
+  }
+
+  List<CouponRow> listBySeller(long sellerUserId, int limit) {
+    return jdbc.sql(
+            "SELECT "
+                + CouponRow.COLUMNS
+                + " FROM promo_coupon c WHERE c.seller_user_id = :seller"
+                + " ORDER BY c.created_at DESC LIMIT :lim")
+        .param("seller", sellerUserId)
+        .param("lim", limit)
+        .query((rs, n) -> CouponRow.from(rs))
+        .list();
+  }
+
+  /** Seller coupons still inside their window and status, any mode. Callers filter the mode. */
+  List<CouponRow> liveForSeller(long sellerUserId, Instant now) {
+    return jdbc.sql(
+            "SELECT "
+                + CouponRow.COLUMNS
+                + " FROM promo_coupon c WHERE c.seller_user_id = :seller AND c.status = 'ACTIVE'"
+                + " AND c.starts_at <= :now AND c.ends_at > :now ORDER BY c.ends_at")
+        .param("seller", sellerUserId)
+        .param("now", Timestamp.from(now))
+        .query((rs, n) -> CouponRow.from(rs))
+        .list();
+  }
+
+  List<CouponRow> listNeedingReview(int limit) {
+    return jdbc.sql(
+            "SELECT "
+                + CouponRow.COLUMNS
+                + " FROM promo_coupon c WHERE c.needs_review ORDER BY c.created_at DESC LIMIT :lim")
+        .param("lim", limit)
+        .query((rs, n) -> CouponRow.from(rs))
+        .list();
+  }
+
+  /** A wallet row whose coupon has ended and was not used, marked as notified in the same step. */
+  record ExpiredWallet(UUID couponId, long userId) {}
+
+  /** Claims up to {@code limit} unnotified expired wallets. Concurrent sweeps skip locked rows. */
+  List<ExpiredWallet> claimExpiredWallets(Instant now, int limit) {
+    return jdbc.sql(
+            "UPDATE promo_wallet w SET expiry_notified_at = :now WHERE w.id IN ("
+                + " SELECT w2.id FROM promo_wallet w2 JOIN promo_coupon c ON c.id = w2.coupon_id"
+                + " WHERE c.ends_at <= :now AND w2.expiry_notified_at IS NULL"
+                + " AND NOT EXISTS (SELECT 1 FROM promo_redemption r"
+                + "   WHERE r.coupon_id = w2.coupon_id AND r.user_id = w2.user_id"
+                + "   AND r.state = 'COMMITTED')"
+                + " ORDER BY c.ends_at LIMIT :lim FOR UPDATE OF w2 SKIP LOCKED)"
+                + " RETURNING w.coupon_id, w.user_id")
+        .param("now", Timestamp.from(now))
+        .param("lim", limit)
+        .query(
+            (rs, n) ->
+                new ExpiredWallet(rs.getObject("coupon_id", UUID.class), rs.getLong("user_id")))
+        .list();
+  }
+
+  void insertRedemption(UUID couponId, long userId, UUID orderId, long discountKrw) {
     jdbc.sql(
-            "INSERT INTO promo_redemption (id, coupon_id, user_id, order_id, discount_krw, state,"
-                + " eligible_krw) VALUES (:id, :coupon, :user, :order, :discount, 'RESERVED',"
-                + " :eligible)")
+            "INSERT INTO promo_redemption (id, coupon_id, user_id, order_id, discount_krw, state)"
+                + " VALUES (:id, :coupon, :user, :order, :discount, 'RESERVED')")
         .param("id", Ids.newUuidV7())
         .param("coupon", couponId)
         .param("user", userId)
         .param("order", orderId)
         .param("discount", discountKrw)
-        .param("eligible", eligibleKrw)
         .update();
   }
-
-  /** Seller center list: each seller coupon with issued, used, discount and order-sales totals. */
-  List<SellerCouponStats> sellerCoupons(long sellerId, int limit) {
-    return jdbc.sql(
-            """
-            SELECT c.id, c.name, c.funding, c.seller_user_id, c.kind, c.value_krw, c.percent,
-                   c.cap_krw, c.min_spend_krw, c.starts_at, c.ends_at, c.per_user_limit,
-                   c.total_quota, c.redeemed_count, c.status, c.issuance,
-                   (SELECT count(*) FROM promo_wallet w WHERE w.coupon_id = c.id) AS issued,
-                   (SELECT count(*) FROM promo_redemption r
-                     WHERE r.coupon_id = c.id AND r.state = 'COMMITTED') AS used,
-                   (SELECT COALESCE(sum(r.discount_krw), 0) FROM promo_redemption r
-                     WHERE r.coupon_id = c.id AND r.state = 'COMMITTED') AS total_discount,
-                   (SELECT COALESCE(sum(r.eligible_krw), 0) FROM promo_redemption r
-                     WHERE r.coupon_id = c.id AND r.state = 'COMMITTED') AS order_sales
-              FROM promo_coupon c
-             WHERE c.seller_user_id = :seller AND c.funding = 'SELLER'
-             ORDER BY c.created_at DESC LIMIT :lim\
-            """)
-        .param("seller", sellerId)
-        .param("lim", limit)
-        .query(
-            (rs, n) ->
-                new SellerCouponStats(
-                    CouponRow.from(rs),
-                    rs.getLong("issued"),
-                    rs.getLong("used"),
-                    rs.getLong("total_discount"),
-                    rs.getLong("order_sales")))
-        .list();
-  }
-
-  /** Stops a seller's own active coupon. New issuance only; issued coupons keep working. */
-  int stopSellerCoupon(UUID id, long sellerId) {
-    return jdbc.sql(
-            "UPDATE promo_coupon SET status = 'STOPPED'"
-                + " WHERE id = :id AND seller_user_id = :seller AND funding = 'SELLER'"
-                + " AND status = 'ACTIVE'")
-        .param("id", id)
-        .param("seller", sellerId)
-        .update();
-  }
-
-  record SellerCouponStats(
-      CouponRow coupon, long issued, long used, long totalDiscountKrw, long orderSalesKrw) {}
 
   void incrementRedeemed(UUID couponId) {
     jdbc.sql("UPDATE promo_coupon SET redeemed_count = redeemed_count + 1 WHERE id = :id")
@@ -197,8 +247,7 @@ class PromoRepository {
 
   void commitRedemptions(UUID orderId) {
     jdbc.sql(
-            "UPDATE promo_redemption SET state = 'COMMITTED' WHERE order_id = :order AND state ="
-                + " 'RESERVED'")
+            "UPDATE promo_redemption SET state = 'COMMITTED' WHERE order_id = :order AND state = 'RESERVED'")
         .param("order", orderId)
         .update();
   }
@@ -207,12 +256,21 @@ class PromoRepository {
    * Releases the order's redemptions and gives back the quota they held. A committed redemption is
    * restored only while its coupon is still live (ADR-MRP-1 item 3); an expired one stays consumed.
    */
+  /** Coupons still reserved (not released) for an order, distinct. */
+  List<UUID> reservedCouponIds(UUID orderId) {
+    return jdbc.sql(
+            "SELECT DISTINCT coupon_id FROM promo_redemption WHERE order_id = :order AND state <> 'RELEASED'")
+        .param("order", orderId)
+        .query(UUID.class)
+        .list();
+  }
+
   void releaseRedemptions(UUID orderId, Instant now) {
     jdbc.sql(
             "WITH released AS (UPDATE promo_redemption r SET state = 'RELEASED'"
                 + " FROM promo_coupon c"
                 + " WHERE c.id = r.coupon_id AND r.order_id = :order AND r.state <> 'RELEASED'"
-                + "   AND (r.state = 'RESERVED' OR (c.ends_at > :now AND c.status <> 'PAUSED'))"
+                + "   AND (r.state = 'RESERVED' OR (c.ends_at > :now AND c.status = 'ACTIVE'))"
                 + " RETURNING r.coupon_id)"
                 + " UPDATE promo_coupon c SET redeemed_count = c.redeemed_count - r.n"
                 + " FROM (SELECT coupon_id, count(*) AS n FROM released GROUP BY coupon_id) r"

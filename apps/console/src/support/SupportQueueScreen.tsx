@@ -45,7 +45,7 @@ function SupportQueueView() {
       {queue.data?.length === 0 ? <Muted>{t("support.queue.empty")}</Muted> : null}
       <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
         <ul className="flex flex-col gap-2">
-          {(queue.data ?? []).map(({ ticket }) => {
+          {(queue.data ?? []).map(({ ticket, overdue }) => {
             const sla = slaState(ticket.firstResponseDueAt, ticket.firstRespondedAt, ticket.status, Date.now());
             return (
               <li key={ticket.id}>
@@ -53,6 +53,7 @@ function SupportQueueView() {
                   <Panel className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-sm">{ticket.subject}</span>
                     <span className="flex gap-2">
+                      {overdue && <Badge label={t("support.queue.overdue")} tone={slaTone("breached")} />}
                       <Badge label={t(`support.queue.sla.${sla}`)} tone={slaTone(sla)} />
                       <Badge label={t(`support.status.${ticket.status}`)} />
                     </span>

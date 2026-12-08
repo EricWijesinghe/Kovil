@@ -4,7 +4,8 @@ import com.kovil.promo.api.PromoDtos.CreateCouponRequest;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
 import java.time.Instant;
-import java.util.Set;
+import java.util.List;
+import java.util.UUID;
 import org.springframework.http.HttpStatus;
 
 /** A validated coupon definition with defaults applied. Built only through {@link #of}. */
@@ -21,12 +22,18 @@ record CouponSpec(
     Instant endsAt,
     int perUserLimit,
     Integer totalQuota,
-    String issuance) {
+    String issuanceMode,
+    List<UUID> targetProductIds,
+    boolean needsReview) {
 
   private static final int MAX_NAME = 120;
   private static final int MAX_PERCENT = 100;
   private static final int DEFAULT_PER_USER = 1;
-  private static final String DEFAULT_ISSUANCE = "CODE";
+
+  /** Percent coupons above this rate are flagged for admin review. */
+  static final int REVIEW_PERCENT = 70;
+
+  private static final String DEFAULT_MODE = "CLAIM";
 
   static CouponSpec of(CreateCouponRequest r) {
     require(
@@ -48,12 +55,14 @@ record CouponSpec(
             r.endsAt(),
             r.perUserLimit() == null ? DEFAULT_PER_USER : r.perUserLimit(),
             r.totalQuota(),
-            r.issuance() == null ? DEFAULT_ISSUANCE : r.issuance());
+            r.issuanceMode() == null ? DEFAULT_MODE : r.issuanceMode(),
+            r.targetProductIds() == null ? List.of() : List.copyOf(r.targetProductIds()),
+            "PERCENT".equals(r.kind()) && r.percent() != null && r.percent() > REVIEW_PERCENT);
     spec.checkFunding();
     spec.checkDiscount();
     require(
-        Set.of("DOWNLOAD", "FOLLOW", "CODE").contains(spec.issuance),
-        "issuance must be DOWNLOAD, FOLLOW or CODE");
+        List.of("CLAIM", "FOLLOW", "DISTRIBUTION").contains(spec.issuanceMode),
+        "issuanceMode must be CLAIM, FOLLOW or DISTRIBUTION");
     require(spec.minSpendKrw >= 0, "minSpendKrw must be >= 0");
     require(spec.perUserLimit > 0, "perUserLimit must be >= 1");
     require(spec.totalQuota == null || spec.totalQuota > 0, "totalQuota must be >= 1");
@@ -76,7 +85,7 @@ record CouponSpec(
       require(
           percent != null && percent >= 1 && percent <= MAX_PERCENT && valueKrw == null,
           "PERCENT needs percent 1..100");
-      require(capKrw != null && capKrw > 0, "PERCENT needs a maximum discount amount (capKrw > 0)");
+      require(capKrw == null || capKrw > 0, "capKrw must be > 0");
     } else {
       require(false, "kind must be FIXED or PERCENT");
     }

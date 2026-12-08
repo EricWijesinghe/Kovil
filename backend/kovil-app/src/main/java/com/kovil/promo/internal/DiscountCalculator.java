@@ -39,11 +39,10 @@ final class DiscountCalculator {
     return out;
   }
 
-  /** Items total the coupon may apply to: all lines for platform, the seller's lines for seller. */
-  static long eligibleSubtotal(CouponRow coupon, List<Line> lines) {
+  private static long eligibleSubtotal(CouponRow coupon, List<Line> lines) {
     long sum = 0;
     for (Line line : lines) {
-      if (coupon.platformFunded() || line.sellerUserId() == coupon.sellerUserId()) {
+      if (covers(coupon, line)) {
         sum += line.lineTotalKrw();
       }
     }
@@ -51,6 +50,15 @@ final class DiscountCalculator {
       throw notApplicable("Minimum spend for this coupon is not met");
     }
     return sum;
+  }
+
+  /** A seller coupon covers its own seller's lines, narrowed to its targets when it has any. */
+  private static boolean covers(CouponRow coupon, Line line) {
+    if (!coupon.platformFunded() && line.sellerUserId() != coupon.sellerUserId()) {
+      return false;
+    }
+    return coupon.targetProductIds().isEmpty()
+        || coupon.targetProductIds().contains(line.productPublicId());
   }
 
   private static long rawDiscount(CouponRow coupon, long eligible) {

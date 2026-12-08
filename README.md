@@ -63,4 +63,4 @@ Contributing: [`CONTRIBUTING.md`](CONTRIBUTING.md). Security reports: [`SECURITY
 
 ## License
 
-Copyright (c) 2026 Eric Wijesinghe. All rights reserved. Proprietary; see [`LICENSE`](LICENSE).
+Copyright (c) 2026 Eric Wijesinghe <EricWijesinghe@hotmail.com>. All rights reserved. Proprietary; see [`LICENSE`](LICENSE).

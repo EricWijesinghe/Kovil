@@ -1,10 +1,14 @@
 package com.kovil.promo.internal;
 
 import com.kovil.promo.api.PromoApi;
+import com.kovil.promo.api.PromoDtos.StoreCoupon;
 import com.kovil.promo.api.PromoDtos.WalletCoupon;
+import com.kovil.promo.api.PromoEvents.CouponExpired;
 import com.kovil.promo.api.PromoEvents.CouponIssued;
+import com.kovil.promo.internal.PromoRepository.ExpiredWallet;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
+import com.kovil.system.SettingsService;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
@@ -20,18 +24,29 @@ import org.springframework.transaction.annotation.Transactional;
 public class PromoService implements PromoApi {
 
   static final int MAX_COUPONS_PER_ORDER = 2;
+  static final String STACKING_SETTING = "coupon.stacking_mode";
+  static final String ALLOW_DUPLICATES = "ALLOW_DUPLICATES";
 
   /** Wallet list cap; soonest-expiring first, so a capped list still shows what expires next. */
   static final int WALLET_LIMIT = 200;
 
+  /** Expired wallets notified per sweep; the rest wait for the next tick. */
+  static final int EXPIRY_BATCH = 500;
+
   private final PromoRepository repo;
   private final ApplicationEventPublisher events;
   private final Clock clock;
+  private final SettingsService settings;
 
-  PromoService(PromoRepository repo, ApplicationEventPublisher events, Clock clock) {
+  PromoService(
+      PromoRepository repo,
+      ApplicationEventPublisher events,
+      Clock clock,
+      SettingsService settings) {
     this.repo = repo;
     this.events = events;
     this.clock = clock;
+    this.settings = settings;
   }
 
   @Transactional(readOnly = true)
@@ -55,13 +70,65 @@ public class PromoService implements PromoApi {
     }
     CouponRow coupon =
         repo.findByCodeHash(CouponCodes.hash(code)).orElseThrow(PromoService::invalid);
-    if (!coupon.issuable(clock.instant())) {
+    if (!claimable(coupon, clock.instant())) {
       throw invalid();
     }
+    return grant(coupon, userId);
+  }
+
+  /**
+   * Claims a CLAIM-mode seller coupon from the store page. Idempotent: a coupon the user already
+   * holds is returned as-is, and the per-user limit is enforced when the coupon is applied.
+   */
+  @Transactional
+  public WalletCoupon claimById(long userId, UUID couponId) {
+    CouponRow coupon = repo.findById(couponId).orElseThrow(PromoService::invalid);
+    if (!claimable(coupon, clock.instant())) {
+      throw invalid();
+    }
+    return grant(coupon, userId);
+  }
+
+  /** Puts every live FOLLOW-mode seller coupon into the wallet. Held ones are kept. */
+  @Override
+  @Transactional
+  public void issueFollowCoupons(long userId, long sellerUserId) {
+    Instant now = clock.instant();
+    repo.liveForSeller(sellerUserId, now).stream()
+        .filter(c -> "FOLLOW".equals(c.issuanceMode()) && c.issuanceOpen())
+        .forEach(c -> grant(c, userId));
+  }
+
+  /** Store page: seller coupons a buyer can still claim or receive by following. */
+  @Transactional(readOnly = true)
+  public List<StoreCoupon> storeCoupons(long sellerUserId) {
+    return repo.liveForSeller(sellerUserId, clock.instant()).stream()
+        .filter(c -> c.issuanceOpen() && !"DISTRIBUTION".equals(c.issuanceMode()))
+        .map(PromoService::toStore)
+        .toList();
+  }
+
+  /**
+   * Emits {@link CouponExpired} once per unused wallet coupon whose window has ended. Returns the
+   * number of events published. Does not send anything itself.
+   */
+  @Transactional
+  public int sweepExpired(Instant now) {
+    List<ExpiredWallet> expired = repo.claimExpiredWallets(now, EXPIRY_BATCH);
+    expired.forEach(e -> events.publishEvent(new CouponExpired(e.couponId(), e.userId())));
+    return expired.size();
+  }
+
+  private WalletCoupon grant(CouponRow coupon, long userId) {
     if (repo.insertWallet(coupon.id(), userId)) {
       events.publishEvent(new CouponIssued(coupon.id(), userId));
     }
     return toWallet(coupon);
+  }
+
+  /** A CLAIM-mode coupon that is open for new issuance and inside its window. */
+  private static boolean claimable(CouponRow coupon, Instant now) {
+    return "CLAIM".equals(coupon.issuanceMode()) && coupon.issuanceOpen() && isLive(coupon, now);
   }
 
   @Override
@@ -77,6 +144,19 @@ public class PromoService implements PromoApi {
   }
 
   @Override
+  @Transactional(readOnly = true)
+  public Best bestCombination(long buyerId, List<Line> lines) {
+    Instant now = clock.instant();
+    // shortcut: one usage-count query per live coupon (wallet capped), batch it if the cap grows.
+    List<CouponRow> usable =
+        repo.walletCoupons(buyerId, WALLET_LIMIT).stream()
+            .filter(c -> isLive(c, now) && !quotaExhausted(c))
+            .filter(c -> repo.usageCount(c.id(), buyerId) < c.perUserLimit())
+            .toList();
+    return CouponPicker.best(usable, lines);
+  }
+
+  @Override
   @Transactional
   public long reserve(UUID orderId, long buyerId, List<UUID> couponIds, List<Line> lines) {
     if (couponIds == null || couponIds.isEmpty()) {
@@ -85,18 +165,18 @@ public class PromoService implements PromoApi {
     List<CouponRow> coupons = validated(buyerId, couponIds, true);
     Map<UUID, Long> amounts = DiscountCalculator.discounts(coupons, lines);
     long total = 0L;
-    for (CouponRow coupon : coupons) {
-      long discount = amounts.get(coupon.id());
-      repo.insertRedemption(
-          coupon.id(),
-          buyerId,
-          orderId,
-          discount,
-          DiscountCalculator.eligibleSubtotal(coupon, lines));
-      repo.incrementRedeemed(coupon.id());
-      total += discount;
+    for (Map.Entry<UUID, Long> entry : amounts.entrySet()) {
+      repo.insertRedemption(entry.getKey(), buyerId, orderId, entry.getValue());
+      repo.incrementRedeemed(entry.getKey());
+      total += entry.getValue();
     }
     return total;
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public List<UUID> reservedCouponIds(UUID orderId) {
+    return repo.reservedCouponIds(orderId);
   }
 
   @Override
@@ -126,18 +206,22 @@ public class PromoService implements PromoApi {
     }
     Instant now = clock.instant();
     for (CouponRow coupon : rows) {
-      if (!coupon.redeemable(now) || quotaExhausted(coupon)) {
+      if (!isLive(coupon, now) || quotaExhausted(coupon)) {
         throw invalid();
       }
       if (repo.usageCount(coupon.id(), buyerId) >= coupon.perUserLimit()) {
         throw invalid();
       }
     }
-    requireStacking(rows);
+    requireStacking(rows, ALLOW_DUPLICATES.equals(settings.resolveText(STACKING_SETTING)));
     return rows;
   }
 
-  private static void requireStacking(List<CouponRow> rows) {
+  /** One platform and one seller coupon per order, unless staff allowed duplicates by setting. */
+  static void requireStacking(List<CouponRow> rows, boolean allowDuplicates) {
+    if (allowDuplicates) {
+      return;
+    }
     long platform = rows.stream().filter(CouponRow::platformFunded).count();
     if (platform > 1 || rows.size() - platform > 1) {
       throw new ApiException(
@@ -147,6 +231,12 @@ public class PromoService implements PromoApi {
     }
   }
 
+  private static boolean isLive(CouponRow coupon, Instant now) {
+    return "ACTIVE".equals(coupon.status())
+        && !now.isBefore(coupon.startsAt())
+        && now.isBefore(coupon.endsAt());
+  }
+
   private static boolean quotaExhausted(CouponRow coupon) {
     return coupon.totalQuota() != null && coupon.redeemedCount() >= coupon.totalQuota();
   }
@@ -154,6 +244,19 @@ public class PromoService implements PromoApi {
   static ApiException invalid() {
     return new ApiException(
         HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.COUPON_INVALID, "Coupon is not available");
+  }
+
+  static StoreCoupon toStore(CouponRow c) {
+    return new StoreCoupon(
+        c.id(),
+        c.name(),
+        c.kind(),
+        c.valueKrw(),
+        c.percent(),
+        c.capKrw(),
+        c.minSpendKrw(),
+        c.endsAt(),
+        c.issuanceMode());
   }
 
   static WalletCoupon toWallet(CouponRow c) {

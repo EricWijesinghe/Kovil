@@ -3,6 +3,8 @@ import { BasicsRegStep } from "./BasicsRegStep";
 import { CategoryBrandRegStep } from "./CategoryBrandRegStep";
 import { ExposureRegStep } from "./ExposureRegStep";
 import type { RegDraft } from "./regDraft";
+import { sizeMeasureErrors } from "./sizeMeasure";
+import { SizeMeasureRegStep } from "./SizeMeasureRegStep";
 import type { RegStepProps } from "./stepProps";
 
 export interface RegStep {
@@ -36,6 +38,12 @@ export const REG_STEPS: RegStep[] = [
       ...(d.categoryId === "" ? ["categoryRequired"] : []),
       ...(d.brand.trim() === "" ? ["brandRequired"] : []),
     ],
+  },
+  {
+    id: "sizeMeasure",
+    labelKey: "seller.reg.step.sizeMeasure",
+    Component: SizeMeasureRegStep,
+    validate: (d) => sizeMeasureErrors(d.sizeChart),
   },
   {
     id: "exposure",

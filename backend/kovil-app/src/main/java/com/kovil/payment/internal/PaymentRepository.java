@@ -58,6 +58,18 @@ class PaymentRepository {
         .optional();
   }
 
+  /** Only a live CREATED intent moves; a later expiry never shortens it. */
+  void extendIntent(UUID orderId, Instant until) {
+    jdbc.sql(
+            """
+            UPDATE payment_intent SET expires_at = :until, updated_at = now()
+            WHERE order_id = :o AND state = 'CREATED' AND expires_at < :until
+            """)
+        .param("o", orderId)
+        .param("until", Timestamp.from(until))
+        .update();
+  }
+
   void insertIntent(UUID id, UUID orderId, long buyerId, long amountKrw, Instant expiresAt) {
     jdbc.sql(
             """
@@ -87,7 +99,8 @@ class PaymentRepository {
     return jdbc.sql(
                 """
             UPDATE payment_intent SET state = 'WAITING_FOR_DEPOSIT', toss_payment_key = :k,
-                   va_bank_code = :b, va_account_number = :n, va_due_at = :d, updated_at = now()
+                   va_bank_code = :b, va_account_number = :n, va_due_at = :d,
+                   va_issued_at = now(), updated_at = now()
              WHERE id = :id AND state IN ('CREATED', 'CONFIRMING')
             """)
             .param("k", paymentKey)
@@ -114,6 +127,38 @@ class PaymentRepository {
                     rs.getString("va_account_number"),
                     rs.getTimestamp("va_due_at").toInstant()))
         .optional();
+  }
+
+  /** Waiting virtual accounts issued at or before cutoff and not yet reminded, up to limit. */
+  List<Intent> findVirtualAccountsDueReminder(Instant cutoff, int limit) {
+    return jdbc.sql(
+            "SELECT "
+                + INTENT_COLUMNS
+                + " FROM payment_intent WHERE state = 'WAITING_FOR_DEPOSIT'"
+                + " AND va_reminded_at IS NULL AND va_issued_at <= :cutoff"
+                + " ORDER BY va_issued_at LIMIT :limit")
+        .param("cutoff", Timestamp.from(cutoff))
+        .param("limit", limit)
+        .query((rs, n) -> toIntent(rs))
+        .list();
+  }
+
+  void markVirtualAccountReminded(UUID intentId) {
+    jdbc.sql("UPDATE payment_intent SET va_reminded_at = now() WHERE id = :id")
+        .param("id", intentId)
+        .update();
+  }
+
+  /** Waiting virtual-account intents, oldest first, for the deposit reconcile sweep. */
+  List<Intent> findWaitingVirtualAccounts(int limit) {
+    return jdbc.sql(
+            "SELECT "
+                + INTENT_COLUMNS
+                + " FROM payment_intent WHERE state = 'WAITING_FOR_DEPOSIT'"
+                + " ORDER BY updated_at LIMIT :limit")
+        .param("limit", limit)
+        .query((rs, n) -> toIntent(rs))
+        .list();
   }
 
   /** Waiting intents whose deposit window has passed, oldest first, up to limit. */
