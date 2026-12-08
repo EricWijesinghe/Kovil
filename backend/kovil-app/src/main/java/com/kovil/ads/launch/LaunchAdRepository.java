@@ -40,7 +40,7 @@ class LaunchAdRepository {
              WHERE device_id = CAST(:device AS uuid) AND kind = 'IMPRESSION' AND occurred_at >= :since
             """)
         .param("device", deviceId)
-        .param("since", since)
+        .param("since", java.sql.Timestamp.from(since))
         .query(Integer.class)
         .single();
   }

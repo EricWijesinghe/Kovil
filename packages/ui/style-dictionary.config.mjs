@@ -15,9 +15,11 @@ const CSS_ALIASES = {
   urgency: "color.light.urgency.bg",
   trust: "color.light.trust.bg",
   brand: "color.light.brand.bg",
+  sky: "color.sky.wash",
+  sparkle: "color.sparkle.bg",
 };
 // Same colour as the console literal; check-tokens compares values textually, so keep this syntax.
-const CSS_HAIRLINE = "rgb(60 60 67 / 0.16)";
+const CSS_HAIRLINE = "rgb(30 91 216 / 0.14)";
 
 /** Resolved-value :root block appended to tokens.css; throws on a missing path so the build fails closed. */
 function cssAliasBlock(dictionary) {

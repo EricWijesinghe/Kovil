@@ -1,7 +1,7 @@
 // Pure launch-ad rules: no React Native imports, so vitest covers them in node.
 
 export const LAUNCH_TIMEOUT_MS = 800;
-export const LAUNCH_OPT_OUT_KEY = "kovil.launchAd.hiddenOn.v1";
+export const LAUNCH_OPT_OUT_STORE = "kovil.launchAd.hiddenOn.v1";
 const CHECKOUT_ROUTE = /^\/checkout(\/|$)/;
 
 export interface LaunchResponse {

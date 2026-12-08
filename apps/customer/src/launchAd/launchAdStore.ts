@@ -1,5 +1,5 @@
 // Per-install identity and the "don't show today" flag. Web uses localStorage; native keeps it in memory for one run.
-import { LAUNCH_OPT_OUT_KEY } from "./launchAdLogic";
+import { LAUNCH_OPT_OUT_STORE } from "./launchAdLogic";
 
 const DEVICE_KEY = "kovil.launchAd.deviceId.v1";
 const INSTALLED_KEY = "kovil.launchAd.installedAt.v1";
@@ -33,5 +33,5 @@ export function launchIdentity(now: Date): { deviceId: string; installedAt: stri
   };
 }
 
-export const readHiddenKey = (): string | null => backing().getItem(LAUNCH_OPT_OUT_KEY);
-export const writeHiddenKey = (key: string): void => backing().setItem(LAUNCH_OPT_OUT_KEY, key);
+export const readHiddenKey = (): string | null => backing().getItem(LAUNCH_OPT_OUT_STORE);
+export const writeHiddenKey = (key: string): void => backing().setItem(LAUNCH_OPT_OUT_STORE, key);
