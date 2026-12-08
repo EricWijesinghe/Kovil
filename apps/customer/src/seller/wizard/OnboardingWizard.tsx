@@ -1,10 +1,9 @@
 import { Button, Chip, Failed, Field, GlassCard, Loading, Txt, color, space } from "@kovil/ui";
-import { useRef, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { ApiError } from "../../api/client";
 import { newIdempotencyKey } from "../../api/commerce";
 import { useT } from "../../i18n";
-import { PayoutAccountForm } from "../money/PayoutAccountForm";
 import { useSession } from "../../session/SessionProvider";
 import { getMySellerApplication } from "../../api/sellerMoney";
 import { useAsyncData } from "../money/useAsyncData";
@@ -14,6 +13,9 @@ import {
   emptyOnboarding, nextOnboardingStep, ONBOARDING_STEPS, prevOnboardingStep, toApplicationBody,
   validateOnboarding, type BusinessType, type OnboardingDraft, type OnboardingStep,
 } from "./onboarding";
+
+// Lazy so the payout form stays out of the eager web chunk (ADR-012 rev 2, #170).
+const PayoutAccountForm = lazy(() => import("../money/PayoutAccountForm").then((m) => ({ default: m.PayoutAccountForm })));
 
 const DOCUMENTS = ["BUSINESS_REG", "SALES_REG", "EKYC_L2"] as const;
 const UPLOADABLE: readonly string[] = ["BUSINESS_REG", "SALES_REG"];
@@ -60,7 +62,7 @@ export function OnboardingWizard({ onReview, pickDocument }: { onReview: () => v
     <View style={{ gap: space.lg }}>
       <Txt variant="caption" dim>{t("seller.onboarding.stepOf", { step: ONBOARDING_STEPS.indexOf(step) + 1, total: ONBOARDING_STEPS.length })}</Txt>
       {step === "business" ? <BusinessStep draft={draft} set={set} /> : null}
-      {step === "bank" ? <PayoutAccountForm current={undefined} onSaved={advance} /> : null}
+      {step === "bank" ? <Suspense fallback={<Loading />}><PayoutAccountForm current={undefined} onSaved={advance} /></Suspense> : null}
       {step === "documents" ? <DocumentsStep pickDocument={pickDocument} /> : null}
       {step === "review" ? <ReviewStep onReview={onReview} /> : null}
       {errors.map((e) => <Txt key={e} variant="caption" tone={color.danger}>{t(`seller.onboarding.error.${e}`)}</Txt>)}

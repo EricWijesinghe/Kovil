@@ -2,7 +2,7 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { budgetProblems, initialScripts, sumSizes } from "./web-bundle-budget.mjs";
+import { budgetProblems, initialScripts, sellerLeaks, sumSizes } from "./web-bundle-budget.mjs";
 
 // Budget for the JS the home route loads eagerly (dist/index.html scripts). Measured 2026-12-08:
 // __common ~1.4MB + entry ~1.1MB + metro runtime (sizes as Expo prints them, rounded to 0.1MB), rounded up,
@@ -28,4 +28,7 @@ for (const f of files) console.log(`${String(f.bytes).padStart(10)}  ${f.src}`);
 console.log(`${String(total).padStart(10)}  total (budget ${BUDGET_BYTES})`);
 const problems = budgetProblems(total, BUDGET_BYTES);
 for (const p of problems) console.error(p);
+// Warning only until the post-split bundle is verified in CI (#170): seller marker in eager chunks.
+const leaks = sellerLeaks(entries.map((e) => ({ src: e.src, text: readFileSync(join(dist, e.src.replace(/^\//, "")), "utf8") })));
+for (const l of leaks) console.warn(`warning: ${l}`);
 if (problems.length > 0) process.exit(1);

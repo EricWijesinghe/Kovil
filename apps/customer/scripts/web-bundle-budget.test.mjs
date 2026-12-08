@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { budgetProblems, initialScripts, sumSizes } from "./web-bundle-budget.mjs";
+import { budgetProblems, initialScripts, sellerLeaks, sumSizes } from "./web-bundle-budget.mjs";
 
 describe("home-route JS budget", () => {
   it("reads only the script tags the home HTML loads", () => {
@@ -12,5 +12,14 @@ describe("home-route JS budget", () => {
     expect(total).toBe(100);
     expect(budgetProblems(100, 100)).toEqual([]);
     expect(budgetProblems(101, 100)).toHaveLength(1);
+  });
+
+  it("flags only eager files that contain the seller marker", () => {
+    const problems = sellerLeaks([
+      { src: "/entry.js", text: "const a = 1;" },
+      { src: "/__common.js", text: 't("sellerMoney.account.bank")' },
+    ]);
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("/__common.js");
   });
 });
