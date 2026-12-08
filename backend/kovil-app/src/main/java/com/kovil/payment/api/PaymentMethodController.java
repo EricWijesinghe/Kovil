@@ -32,7 +32,8 @@ public class PaymentMethodController {
 
   @PutMapping("/last-used")
   @PreAuthorize("hasAuthority('" + PaymentPermissions.CONFIRM + "')")
-  public void rememberLastUsed(Authentication authentication, @Valid @RequestBody LastUsedRequest body) {
+  public void rememberLastUsed(
+      Authentication authentication, @Valid @RequestBody LastUsedRequest body) {
     methods.rememberLastUsed(Actor.from(authentication).userId(), body.method());
   }
 }

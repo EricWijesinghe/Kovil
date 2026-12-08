@@ -32,7 +32,8 @@ public class PaymentMethodService {
   /** Stores the method the buyer chose. Disabled or unknown methods are rejected. */
   public void rememberLastUsed(long buyerId, String method) {
     if (!methods.isEnabled(method)) {
-      throw new ApiException(HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED, "payment method is not available");
+      throw new ApiException(
+          HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED, "payment method is not available");
     }
     methods.saveLastUsed(buyerId, method);
   }
