@@ -124,27 +124,42 @@ class ArchitectureTest {
     }
   }
 
-  /** ADR-012: only the guarded RoleService (and the system SELLER grant) write role rows. */
+  /**
+   * ADR-012: only the guarded RoleService (and the system SELLER grant) write role rows. The signup
+   * CUSTOMER grant in UserAccounts is the default role, not an elevation, so it is exempt.
+   */
   @Test
   void roleRowsAreWrittenOnlyOnTheRoleGrantPath() {
-    for (String write : List.of("grant", "revoke")) {
-      noClasses()
-          .that()
-          .doNotHaveSimpleName("RoleService")
-          .and()
-          .doNotHaveSimpleName("SellerGrantListener")
-          .and()
-          .haveNameNotMatching(".*Test")
-          .should()
-          .callMethod(
-              "com.kovil.rbac.RoleRepository",
-              write,
-              "long",
-              "com.kovil.shared.security.Role",
-              "java.lang.Long")
-          .allowEmptyShould(true)
-          .check(CLASSES);
-    }
+    onlyRoleGrantPathCalls(
+            "com.kovil.rbac.RoleRepository",
+            "grant",
+            "long",
+            "com.kovil.shared.security.Role",
+            "java.lang.Long")
+        .check(CLASSES);
+    onlyRoleGrantPathCalls(
+            "com.kovil.rbac.RoleRepository", "revoke", "long", "com.kovil.shared.security.Role")
+        .check(CLASSES);
+    onlyRoleGrantPathCalls(
+            "com.kovil.user.internal.UserRepository",
+            "grantRole",
+            "long",
+            "com.kovil.shared.security.Role")
+        .check(CLASSES);
+  }
+
+  private static ArchRule onlyRoleGrantPathCalls(String owner, String method, String... params) {
+    return noClasses()
+        .that()
+        .doNotHaveFullyQualifiedName("com.kovil.rbac.RoleService")
+        .and()
+        .doNotHaveFullyQualifiedName("com.kovil.rbac.SellerGrantListener")
+        .and()
+        .doNotHaveFullyQualifiedName("com.kovil.user.api.UserAccounts")
+        .and()
+        .haveNameNotMatching(".*Test")
+        .should()
+        .callMethod(owner, method, params);
   }
 
   /**
