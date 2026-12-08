@@ -6,7 +6,9 @@ import static com.kovil.shared.security.Permissions.SELLER_PRODUCTS_WRITE;
 import static com.kovil.shared.security.Permissions.SELLER_SETTLEMENT_READ;
 import static com.kovil.shared.security.Permissions.SELLER_STAFF_MANAGE;
 
+import com.kovil.shared.error.ProblemException;
 import java.util.Set;
+import org.springframework.http.HttpStatus;
 
 /**
  * Seller staff roles and their permission grants (S-04). The seller owner acts as REPRESENTATIVE.
@@ -31,5 +33,14 @@ public enum SellerStaffRole {
 
   public Set<String> permissions() {
     return permissions;
+  }
+
+  /** Request parsing: an unknown or missing role is a 400, not a 500. */
+  public static SellerStaffRole parse(String role) {
+    try {
+      return valueOf(role);
+    } catch (IllegalArgumentException | NullPointerException e) {
+      throw new ProblemException(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "unknown staff role");
+    }
   }
 }
