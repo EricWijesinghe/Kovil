@@ -1,4 +1,4 @@
-import { Txt, color } from "@kovil/ui";
+import { Icon, Txt, color, type IconName } from "@kovil/ui";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, View } from "react-native";
 import { useT } from "../i18n";
@@ -15,14 +15,18 @@ const LABEL_KEY: Record<PayMethodCode, string> = {
   PAYPAL: "payment.method.paypal",
 };
 
-const ICON: Record<PayMethodCode, keyof typeof Ionicons.glyphMap> = {
+/** Methods drawn with the 1.8 px line-icon set. Others keep their Ionicons glyph until the set has a card/bank path. */
+const LINE_ICON: Partial<Record<PayMethodCode, IconName>> = {
+  OVERSEAS_CARD: "globe",
+  KAKAO_PAY: "wallet",
+  NAVER_PAY: "wallet",
+  TOSS_PAY: "wallet",
+  PAYPAL: "wallet",
+};
+
+const ICON: Partial<Record<PayMethodCode, keyof typeof Ionicons.glyphMap>> = {
   KOREAN_CARD: "card-outline",
-  OVERSEAS_CARD: "globe-outline",
   BANK_TRANSFER: "business-outline",
-  KAKAO_PAY: "wallet-outline",
-  NAVER_PAY: "wallet-outline",
-  TOSS_PAY: "wallet-outline",
-  PAYPAL: "wallet-outline",
 };
 
 /** Radio list of enabled checkout methods, each with its PG fee. Server decides what is enabled. */
@@ -46,6 +50,8 @@ export function PaymentMethodPicker({
       </View>
       {methods.map((m) => {
         const selected = value === m.method;
+        const lineIcon = LINE_ICON[m.method];
+        const ionIcon = ICON[m.method];
         return (
           <Pressable
             key={m.method}
@@ -55,7 +61,7 @@ export function PaymentMethodPicker({
             style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10 }}
           >
             <Ionicons name={selected ? "radio-button-on" : "radio-button-off"} size={20} color={selected ? color.brand.onBg : color.text} />
-            <Ionicons name={ICON[m.method]} size={18} color={color.text} />
+            {lineIcon ? <Icon name={lineIcon} size={18} color={color.text} /> : ionIcon ? <Ionicons name={ionIcon} size={18} color={color.text} /> : null}
             <Txt variant="body" style={{ flex: 1 }}>{t(LABEL_KEY[m.method])}</Txt>
             {m.pgFeeBp !== null ? <Txt dim variant="caption">{t("payment.pgFee", { percent: pgFeePercent(m.pgFeeBp) })}</Txt> : null}
             {lastUsed === m.method ? <Txt dim variant="caption">{t("payment.lastUsed")}</Txt> : null}
