@@ -6,6 +6,7 @@ import com.kovil.order.api.OrderDtos.CheckoutRequest;
 import com.kovil.order.api.OrderDtos.Order;
 import com.kovil.order.api.OrderDtos.OrderCancelRequest;
 import com.kovil.order.api.OrderDtos.OrderSummary;
+import com.kovil.order.api.OrderDtos.ResumableCheckout;
 import com.kovil.order.internal.CheckoutService;
 import com.kovil.order.internal.OrderService;
 import com.kovil.payment.api.RefundAccount;
@@ -95,6 +96,20 @@ public class OrderController {
       @RequestParam(required = false) String cursor,
       @RequestParam(required = false) Integer limit) {
     return orders.list(Actor.from(authentication).userId(), cursor, limit);
+  }
+
+  /** Unpaid orders the buyer can pay now (resume banner). */
+  @GetMapping("/resumable")
+  @PreAuthorize(PLACE)
+  public List<ResumableCheckout> resumable(Authentication authentication) {
+    return checkout.resumable(Actor.from(authentication).userId());
+  }
+
+  /** Re-checks an unpaid order (stock, coupons, amount) before its payment reopens. */
+  @PostMapping("/{id}/resume")
+  @PreAuthorize(PLACE)
+  public ResumableCheckout resume(Authentication authentication, @PathVariable UUID id) {
+    return checkout.resume(Actor.from(authentication).userId(), id);
   }
 
   @GetMapping("/{id}")

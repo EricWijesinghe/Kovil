@@ -45,6 +45,9 @@ public interface PromoApi {
   /** Validates as {@link #preview} and reserves the redemptions for the order under row locks. */
   long reserve(UUID orderId, long buyerId, List<UUID> couponIds, List<Line> lines);
 
+  /** Coupons the order still holds a reservation for; a resumed checkout re-validates these. */
+  List<UUID> reservedCouponIds(UUID orderId);
+
   /** Marks the order's reserved redemptions as used. Idempotent. */
   void commit(UUID orderId);
 
