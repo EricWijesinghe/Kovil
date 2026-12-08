@@ -5,7 +5,10 @@ import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Staff notice payloads. Consumer notices carry an English translation; seller notices stay in Korean. */
+/**
+ * Staff notice payloads. Consumer notices carry an English translation; seller notices stay in
+ * Korean.
+ */
 public final class NoticeDtos {
 
   private NoticeDtos() {}

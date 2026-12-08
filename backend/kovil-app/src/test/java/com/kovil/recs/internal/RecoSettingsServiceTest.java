@@ -37,19 +37,48 @@ class RecoSettingsServiceTest {
   @Test
   void rejectsWeightsOutsideUnitRange() {
     Settings negative = withPreference("-0.100");
-    assertThatThrownBy(() -> RecoSettingsService.validate(negative)).isInstanceOf(ApiException.class);
+    assertThatThrownBy(() -> RecoSettingsService.validate(negative))
+        .isInstanceOf(ApiException.class);
   }
 
   @Test
   void enforcesDayAndRunLimits() {
-    Settings tooLong = new Settings(base().wPreference(), base().wSeason(), base().wNewest(), base().wPopularity(), base().exploreRatio(), 31, 2, base().popularityCapPct());
-    assertThatThrownBy(() -> RecoSettingsService.validate(tooLong)).isInstanceOf(ApiException.class);
-    Settings tooLong2 = new Settings(base().wPreference(), base().wSeason(), base().wNewest(), base().wPopularity(), base().exploreRatio(), 7, 6, base().popularityCapPct());
-    assertThatThrownBy(() -> RecoSettingsService.validate(tooLong2)).isInstanceOf(ApiException.class);
+    Settings tooLong =
+        new Settings(
+            base().wPreference(),
+            base().wSeason(),
+            base().wNewest(),
+            base().wPopularity(),
+            base().exploreRatio(),
+            31,
+            2,
+            base().popularityCapPct());
+    assertThatThrownBy(() -> RecoSettingsService.validate(tooLong))
+        .isInstanceOf(ApiException.class);
+    Settings tooLong2 =
+        new Settings(
+            base().wPreference(),
+            base().wSeason(),
+            base().wNewest(),
+            base().wPopularity(),
+            base().exploreRatio(),
+            7,
+            6,
+            base().popularityCapPct());
+    assertThatThrownBy(() -> RecoSettingsService.validate(tooLong2))
+        .isInstanceOf(ApiException.class);
   }
 
   private static Settings withPreference(String w) {
     Settings b = base();
-    return new Settings(new BigDecimal(w), b.wSeason(), b.wNewest(), b.wPopularity(), b.exploreRatio(), b.newProductDays(), b.sameSellerConsecutive(), b.popularityCapPct());
+    return new Settings(
+        new BigDecimal(w),
+        b.wSeason(),
+        b.wNewest(),
+        b.wPopularity(),
+        b.exploreRatio(),
+        b.newProductDays(),
+        b.sameSellerConsecutive(),
+        b.popularityCapPct());
   }
 }

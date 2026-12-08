@@ -50,7 +50,10 @@ public class NoticeService {
   public NoticeView publish(Actor actor, NoticeRequest req) {
     String audience = req.audience();
     if (!CONSUMER.equals(audience) && !SELLER.equals(audience)) {
-      throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.VALIDATION_FAILED, "audience must be CONSUMER or SELLER");
+      throw new ApiException(
+          HttpStatus.UNPROCESSABLE_CONTENT,
+          ErrorCode.VALIDATION_FAILED,
+          "audience must be CONSUMER or SELLER");
     }
     String titleKo = req.titleKo().trim();
     String bodyKo = req.bodyKo().trim();

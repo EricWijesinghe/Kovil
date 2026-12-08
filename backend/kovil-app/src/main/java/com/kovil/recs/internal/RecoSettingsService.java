@@ -66,8 +66,7 @@ public class RecoSettingsService {
             s.newProductDays(),
             s.sameSellerConsecutive(),
             unit(s.popularityCapPct()));
-    BigDecimal sum =
-        r.wPreference().add(r.wSeason()).add(r.wNewest()).add(r.wPopularity());
+    BigDecimal sum = r.wPreference().add(r.wSeason()).add(r.wNewest()).add(r.wPopularity());
     if (sum.compareTo(BigDecimal.ONE) != 0) {
       throw invalid("Weights must sum to 1.000");
     }
