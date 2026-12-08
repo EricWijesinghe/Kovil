@@ -166,7 +166,15 @@ jobs:
         run: java GenKeys.java > smoke.env
       - name: Build image and start the stack
         working-directory: compose
-        run: docker compose -f compose.yaml -f compose.smoke.yaml up -d --build --wait postgres valkey elasticmq wiremock app
+        run: |
+          # The image build resolves Gradle plugins from Maven Central, which rate-limits (HTTP 429) runners.
+          for attempt in 1 2 3; do
+            docker compose -f compose.yaml -f compose.smoke.yaml build app && break
+            if [ "$attempt" = 3 ]; then exit 1; fi
+            echo "::warning::image build attempt $attempt failed; retrying"
+            sleep $((attempt * 60))
+          done
+          docker compose -f compose.yaml -f compose.smoke.yaml up -d --wait postgres valkey elasticmq wiremock app
       - name: Wait up to 120 s for health and /v1/categories to return 200
         run: |
           deadline=$((SECONDS + 120))
