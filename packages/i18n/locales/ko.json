@@ -2067,5 +2067,11 @@
     "host": "힙 및 디스크",
     "valkey": "Valkey 캐시",
     "sqsDepth": "SQS 큐 적체"
+  },
+  "launchAd": {
+    "label": "광고",
+    "hideToday": "오늘 하루 보지 않기",
+    "skip": "건너뛰기",
+    "skipIn": "{seconds}초 후 건너뛰기"
   }
 }

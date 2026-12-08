@@ -1994,5 +1994,11 @@
       "lockoutGuard": "这可能会将您锁在控制台之外。请保留当前 IP 或先绑定 TOTP。",
       "allowlistInvalid": "一个或多个 IP 范围不是有效的 CIDR。"
     }
+  },
+  "launchAd": {
+    "label": "广告",
+    "hideToday": "今天不再显示",
+    "skip": "跳过",
+    "skipIn": "{seconds} 秒后跳过"
   }
 }

@@ -1994,5 +1994,11 @@
       "lockoutGuard": "コンソールからロックアウトされる可能性があります。現在の IP を維持するか、先に TOTP を登録してください。",
       "allowlistInvalid": "一部の IP 範囲が有効な CIDR ではありません。"
     }
+  },
+  "launchAd": {
+    "label": "広告",
+    "hideToday": "今日は表示しない",
+    "skip": "スキップ",
+    "skipIn": "{seconds}秒後にスキップ"
   }
 }

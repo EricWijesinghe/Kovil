@@ -1994,5 +1994,11 @@
       "lockoutGuard": "Maaari ka nitong i-lock out sa console. Panatilihin ang kasalukuyan mong IP o i-enroll muna ang TOTP.",
       "allowlistInvalid": "Hindi valid na CIDR ang isa o higit pang IP range."
     }
+  },
+  "launchAd": {
+    "label": "Ad",
+    "hideToday": "Huwag ipakita ngayong araw",
+    "skip": "Laktawan",
+    "skipIn": "Laktawan sa {seconds} segundo"
   }
 }

@@ -1994,5 +1994,11 @@
       "lockoutGuard": "Bu sizni konsoldan qulflab qo‘yishi mumkin. Joriy IP ni saqlang yoki avval TOTP ulang.",
       "allowlistInvalid": "Bir yoki bir nechta IP diapazoni to‘g‘ri CIDR emas."
     }
+  },
+  "launchAd": {
+    "label": "Reklama",
+    "hideToday": "Bugun ko‘rsatilmasin",
+    "skip": "O‘tkazib yuborish",
+    "skipIn": "{seconds} soniyadan keyin o‘tkazish"
   }
 }

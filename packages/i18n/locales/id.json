@@ -1994,5 +1994,11 @@
       "lockoutGuard": "Ini akan mengunci Anda dari konsol. Pertahankan IP saat ini atau daftarkan TOTP terlebih dahulu.",
       "allowlistInvalid": "Satu atau beberapa rentang IP bukan CIDR yang valid."
     }
+  },
+  "launchAd": {
+    "label": "Iklan",
+    "hideToday": "Jangan tampilkan hari ini",
+    "skip": "Lewati",
+    "skipIn": "Lewati dalam {seconds} detik"
   }
 }

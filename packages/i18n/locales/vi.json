@@ -1994,5 +1994,11 @@
       "lockoutGuard": "Việc này có thể khóa bạn khỏi bảng điều khiển. Giữ IP hiện tại hoặc đăng ký TOTP trước.",
       "allowlistInvalid": "Một hoặc nhiều dải IP không phải CIDR hợp lệ."
     }
+  },
+  "launchAd": {
+    "label": "Quảng cáo",
+    "hideToday": "Không hiển thị hôm nay",
+    "skip": "Bỏ qua",
+    "skipIn": "Bỏ qua sau {seconds} giây"
   }
 }

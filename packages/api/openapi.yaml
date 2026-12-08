@@ -2153,6 +2153,105 @@ paths:
           $ref: '#/components/responses/Problem'
         '404':
           $ref: '#/components/responses/Problem'
+  /v1/ads/launch:
+    get:
+      operationId: adsLaunchServe
+      summary: Serve at most one full-screen app launch creative for this device (cold start)
+      tags:
+      - ads
+      parameters:
+      - name: locale
+        in: query
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-z]{2}(-[A-Za-z]{2,4})?$
+      - name: platform
+        in: query
+        required: true
+        schema:
+          type: string
+          enum: [IOS, ANDROID, WEB]
+      - name: appVersion
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: ^[0-9]{1,6}(\.[0-9]{1,6}){0,3}$
+      - name: deviceId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: installedAt
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date-time
+      responses:
+        '200':
+          description: One eligible creative. Labelled "광고" / "Ad" by the client.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [adId, mediaKind, mediaUrl, countdownSeconds]
+                properties:
+                  adId:
+                    type: string
+                    format: uuid
+                  mediaKind:
+                    type: string
+                    enum: [IMAGE, VIDEO]
+                  mediaUrl:
+                    type: string
+                  ctaDeepLink:
+                    type: [string, "null"]
+                  countdownSeconds:
+                    type: integer
+                    description: Seconds before the skip control enables.
+        '204':
+          description: No eligible creative (disabled, quiet period, daily cap, or no match)
+        '400':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+      security: []
+  /v1/ads/launch/events:
+    post:
+      operationId: adsLaunchEvent
+      summary: Record a launch-ad impression, click, skip or close
+      tags:
+      - ads
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [adId, deviceId, kind]
+              properties:
+                adId:
+                  type: string
+                  format: uuid
+                deviceId:
+                  type: string
+                  format: uuid
+                kind:
+                  type: string
+                  enum: [IMPRESSION, CLICK, SKIP, CLOSE]
+      responses:
+        '202':
+          description: Accepted
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+      security: []
   /v1/ads/serve:
     get:
       operationId: adsServe

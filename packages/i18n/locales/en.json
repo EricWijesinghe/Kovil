@@ -2067,5 +2067,11 @@
     "host": "Heap and disk",
     "valkey": "Valkey cache",
     "sqsDepth": "SQS queue depth"
+  },
+  "launchAd": {
+    "label": "Ad",
+    "hideToday": "Don't show today",
+    "skip": "Skip",
+    "skipIn": "Skip in {seconds} seconds"
   }
 }
