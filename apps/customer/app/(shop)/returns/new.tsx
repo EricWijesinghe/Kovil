@@ -10,22 +10,24 @@ import { getReturnQuote, listMyOrderShipments, requestReturn, type RefundAccount
 import { ExchangeSizePicker } from "../../../src/components/ExchangeSizePicker";
 import { useT } from "../../../src/i18n";
 import { useSession } from "../../../src/session/SessionProvider";
-import { canSubmitReturn, isRefundAccountValid, isWithinReturnWindow, lastDeliveredAt, returnErrorKey } from "../../../src/returns/policy";
-import { ReturnOptions, type ReturnDraft } from "../../../src/returns/ReturnOptions";
+import { canSubmitReturn, isRefundAccountValid, isWithinReturnWindow, lastDeliveredAt, returnErrorKey, returnQtyOptions } from "../../../src/returns/policy";
+import { INITIAL_CLAIM_DRAFT, claimSteps, type ReturnDraft } from "../../../src/returns/claimSteps";
+import { ClaimQuestionnaire, ClaimSummary } from "../../../src/returns/ClaimQuestionnaire";
+import { ChipGroup } from "../../../src/returns/ReturnOptions";
 
 type Loaded = { order: Order; shipments: ShipmentView[] };
 type State = { status: "loading" } | { status: "error" } | { status: "ready"; data: Loaded };
 
-const INITIAL: ReturnDraft = { lineId: undefined, kind: "RETURN", reason: "CHANGED_MIND", qty: 1, exchangeSkuId: undefined };
 const NO_ACCOUNT: RefundAccountDraft = { bankCode: "", accountNumber: "", holderName: "" };
 
-/** Return or exchange request for one order line; gated to the 7-day window after delivery. */
+/** Claim questionnaire for one order line: product, type, reason, photos (defect/wrong item), then the outcome and submit. */
 export default function NewReturnScreen() {
   const { t } = useT();
   const { orderId } = useLocalSearchParams<{ orderId: string }>();
   const { token } = useSession();
   const [state, setState] = useState<State>({ status: "loading" });
-  const [draft, setDraft] = useState<ReturnDraft>(INITIAL);
+  const [draft, setDraft] = useState<ReturnDraft>(INITIAL_CLAIM_DRAFT);
+  const [stepIndex, setStepIndex] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [account, setAccount] = useState<RefundAccountDraft>(NO_ACCOUNT);
@@ -74,6 +76,11 @@ export default function NewReturnScreen() {
     return <Screen><Empty text={t("returns.windowClosed")} /></Screen>;
   }
 
+  const steps = claimSteps(draft.reason);
+  const index = Math.min(stepIndex, steps.length - 1);
+  const step = steps[index] ?? "product";
+  const reason = draft.reason;
+
   const change = (patch: Partial<ReturnDraft>) =>
     setDraft((d) => ({ ...d, ...patch, exchangeSkuId: patch.kind ? undefined : d.exchangeSkuId }));
 
@@ -85,14 +92,14 @@ export default function NewReturnScreen() {
   };
 
   const submit = async () => {
-    if (!token || !orderId) return;
+    if (!token || !orderId || !reason) return;
     setBusy(true);
     setError(null);
     try {
       const created = await requestReturn(token, orderId, {
         orderLineId: line.id,
         kind: draft.kind,
-        reasonCode: draft.reason,
+        reasonCode: reason,
         qty: Math.min(draft.qty, line.qty),
         exchangeSkuId: draft.kind === "EXCHANGE" ? draft.exchangeSkuId : undefined,
         refundAccount: refundAccountNeeded ? trimmedAccount : undefined,
@@ -105,12 +112,13 @@ export default function NewReturnScreen() {
     }
   };
 
-  return (
-    <Screen>
-      <Txt variant="title">{t("returns.requestTitle")}</Txt>
+  const outcome = (
+    <>
       <GlassCard>
-        <ReturnOptions items={items} line={line} draft={draft} onChange={change} />
+        <ChipGroup label={t("returns.qty")} options={returnQtyOptions(line.qty)} value={draft.qty}
+          text={(q) => String(q)} onPick={(qty) => change({ qty })} />
       </GlassCard>
+      {reason ? <ClaimSummary line={line} draft={draft} reason={reason} /> : null}
       {quote ? (
         <GlassCard>
           <Txt variant="caption" dim>{t("returns.quoteTitle")}</Txt>
@@ -141,15 +149,22 @@ export default function NewReturnScreen() {
           <ExchangeSizePicker product={product} onPick={(skuId) => change({ exchangeSkuId: skuId })} />
         </GlassCard>
       ) : null}
-      {/* shortcut: openapi v0.2.0 has no upload presign, so photoKeys are not sent; enable when the upload flow lands. */}
-      <Button label={t("returns.photos")} kind="glass" disabled />
       {error ? <Txt variant="caption" tone={color.danger}>{error}</Txt> : null}
       <Button
         label={t("returns.submit")}
         busy={busy}
-        disabled={!canSubmitReturn(draft.kind, draft.exchangeSkuId) || (refundAccountNeeded && !isRefundAccountValid(trimmedAccount))}
+        disabled={!reason || !canSubmitReturn(draft.kind, draft.exchangeSkuId) || (refundAccountNeeded && !isRefundAccountValid(trimmedAccount))}
         onPress={() => void submit()}
       />
+    </>
+  );
+
+  return (
+    <Screen>
+      <Txt variant="title">{t("returns.requestTitle")}</Txt>
+      <ClaimQuestionnaire items={items} line={line} draft={draft} step={step} index={index}
+        onChange={change} onBack={() => setStepIndex(Math.max(0, index - 1))}
+        onNext={() => setStepIndex(index + 1)} outcome={outcome} />
     </Screen>
   );
 }
