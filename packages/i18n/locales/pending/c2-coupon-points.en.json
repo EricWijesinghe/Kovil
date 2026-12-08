@@ -1,0 +1,10 @@
+{
+  "points.redeem.title": "Use points",
+  "points.redeem.balance": "You have {{points}}P",
+  "points.redeem.inputLabel": "Points to use",
+  "points.redeem.useAll": "Use all",
+  "points.redeem.applied": "{{points}}P will be used",
+  "points.redeem.minError": "Points are used from {{min}}P.",
+  "points.redeem.capError": "Points can cover up to half of this order.",
+  "points.redeem.balanceError": "You do not have that many points."
+}

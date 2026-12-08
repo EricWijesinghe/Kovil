@@ -3,6 +3,7 @@ package com.kovil.integration.tosspayout.internal;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.kovil.integration.FakeIntegrationCredentials;
 import com.kovil.settlement.api.PayoutGateway.Command;
 import java.time.Clock;
 import java.util.List;
@@ -31,8 +32,27 @@ class TossPayoutGatewayTest {
     assertThat(gateway.submitAll(List.of())).isEmpty();
   }
 
+  @Test
+  void disabledTossRefusesPayoutsEvenWithKeys() {
+    var creds = new FakeIntegrationCredentials().disable("toss");
+    TossPayoutGateway gateway =
+        new TossPayoutGateway(
+            new TossPayoutProperties(null, "test_sk_x", "0".repeat(64)),
+            creds,
+            JsonMapper.builder().build(),
+            Clock.systemUTC());
+
+    assertThatThrownBy(() -> gateway.submit(command()))
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("disabled");
+  }
+
   private static TossPayoutGateway gateway(TossPayoutProperties properties) {
-    return new TossPayoutGateway(properties, JsonMapper.builder().build(), Clock.systemUTC());
+    return new TossPayoutGateway(
+        properties,
+        new FakeIntegrationCredentials(),
+        JsonMapper.builder().build(),
+        Clock.systemUTC());
   }
 
   private static Command command() {

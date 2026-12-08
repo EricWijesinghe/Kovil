@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { isEmail, isKrMobile, isOtpCode, isPassword } from "./validate";
+import { fullAge, isBirthDate, isEmail, isKrMobile, isOtpCode, isPassword, isSignupAgeAllowed, passwordRules, safeReturnTo } from "./validate";
+
+const TODAY = new Date(2026, 11, 8); // 2026-12-08
 
 describe("auth validators", () => {
   it("accepts Korean mobile numbers with or without separators", () => {
@@ -13,7 +15,32 @@ describe("auth validators", () => {
     expect(isEmail("nope")).toBe(false);
     expect(isOtpCode("123456")).toBe(true);
     expect(isOtpCode("12345")).toBe(false);
-    expect(isPassword("abcdefgh")).toBe(true);
-    expect(isPassword("short")).toBe(false);
+    expect(isPassword("abcdefghij")).toBe(true);
+    expect(isPassword("abcdefghi")).toBe(false);
+    expect(passwordRules("short")).toEqual({ minLength: false });
+  });
+
+  it("requires a real calendar date", () => {
+    expect(isBirthDate("2000-02-29")).toBe(true);
+    expect(isBirthDate("2001-02-29")).toBe(false);
+    expect(isBirthDate("2000-1-01")).toBe(false);
+  });
+
+  it("counts full years so the birthday must have passed", () => {
+    expect(fullAge("2012-12-08", TODAY)).toBe(14);
+    expect(fullAge("2012-12-09", TODAY)).toBe(13);
+  });
+
+  it("blocks sign-up under 14 and rejects malformed dates", () => {
+    expect(isSignupAgeAllowed("2012-12-08", TODAY)).toBe(true);
+    expect(isSignupAgeAllowed("2012-12-09", TODAY)).toBe(false);
+    expect(isSignupAgeAllowed("2012-13-01", TODAY)).toBe(false);
+  });
+
+  it("only follows in-app absolute return paths", () => {
+    expect(safeReturnTo("/(shop)/product/1")).toBe("/(shop)/product/1");
+    expect(safeReturnTo("//evil.example")).toBe("/(shop)/(tabs)/profile");
+    expect(safeReturnTo("https://evil.example")).toBe("/(shop)/(tabs)/profile");
+    expect(safeReturnTo(undefined)).toBe("/(shop)/(tabs)/profile");
   });
 });

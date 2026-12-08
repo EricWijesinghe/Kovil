@@ -56,11 +56,11 @@ jobs:
       - name: Hold non-security major
         if: steps.pr.outputs.number != '' && steps.pr.outputs.major == 'true'
         run: |
-          gh pr comment "${{ steps.pr.outputs.number }}" --body "Major version bump, not a security fix: left open for manual review (owner policy)."
+          gh pr comment "${{ steps.pr.outputs.number }}" --repo "$GITHUB_REPOSITORY" --body "Major version bump, not a security fix: left open for manual review (owner policy)."
 
       - name: Enable squash auto-merge
         if: steps.pr.outputs.number != '' && steps.pr.outputs.major == 'false'
-        run: gh pr merge "${{ steps.pr.outputs.number }}" --auto --squash
+        run: gh pr merge "${{ steps.pr.outputs.number }}" --repo "$GITHUB_REPOSITORY" --auto --squash
 
   lockfile:
     if: >-
@@ -79,7 +79,7 @@ jobs:
           persist-credentials: true
           fetch-depth: 1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version-file: .node-version }
       - name: Regenerate pnpm-lock.yaml when stale
         id: lock
