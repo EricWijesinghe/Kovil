@@ -55,8 +55,12 @@ class ArchitectureTest {
           "telecom",
           "bundle",
           "taxinvoice",
+<<<<<<< HEAD
           "chat",
           "translation",
+=======
+          "community",
+>>>>>>> 5a4dd20 (feat: community module OOTD, questions, comments, likes, saves, reports (c3-community-points-my-1))
           "trust");
   private static final JavaClasses CLASSES = new ClassFileImporter().importPackages("com.kovil");
 
