@@ -1,12 +1,14 @@
-import { Button, Chip, Empty, Failed, Field, GlassCard, ListSkeleton, Screen, Txt, color } from "@kovil/ui";
+import { Button, Chip, Empty, Failed, Field, GlassCard, ListSkeleton, Screen, space, Txt, color } from "@kovil/ui";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { listChatMessages, sendChatMessage, type ChatMessageView } from "../../../api/sellerChat";
 import { DEMO, USE_MOCK } from "../../../api/config";
 import { useT } from "../../../i18n";
 import { useSession } from "../../../session/SessionProvider";
 import { FREQUENT_REPLY_KEYS, bubbleSide, validateReplyBody } from "../../chat";
+import { actionBarPaddingBottom } from "../../motion";
 import { useSellerAction } from "../../useSellerAction";
 
 type State = { status: "loading" } | { status: "error" } | { status: "ready"; items: ChatMessageView[] };
@@ -20,6 +22,7 @@ export default function SellerChatScreen() {
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
   const { busy, failed, run } = useSellerAction(() => undefined);
+  const insets = useSafeAreaInsets();
 
   const load = () => {
     if (!token) return;
@@ -65,8 +68,10 @@ export default function SellerChatScreen() {
       </View>
       <Field label={t("sellerChat.composeLabel")} value={draft} multiline maxLength={2000}
         error={error ? t(error) : undefined} onChangeText={setDraft} />
-      <Button label={t("sellerChat.send")} busy={busy} onPress={send} />
-      {failed ? <Txt variant="caption" accessibilityRole="alert" tone={color.danger}>{t("sellerOps.errors.actionFailed")}</Txt> : null}
+      <View style={{ gap: space.sm, paddingBottom: actionBarPaddingBottom(0, insets.bottom) }}>
+        <Button label={t("sellerChat.send")} busy={busy} onPress={send} />
+        {failed ? <Txt variant="caption" accessibilityRole="alert" tone={color.danger}>{t("sellerOps.errors.actionFailed")}</Txt> : null}
+      </View>
     </Screen>
   );
 }
