@@ -121,7 +121,9 @@ class BestSellerRankIT extends PostgresIntegrationTest {
     return jdbc.sql(
             """
             INSERT INTO product_variant (product_id, size, color)
-            VALUES (:p, 'M', 'BLK') RETURNING id
+            VALUES (:p, 'M', 'BLK')
+            ON CONFLICT (product_id, size, color) DO UPDATE SET size = EXCLUDED.size
+            RETURNING id
             """)
         .param("p", productId)
         .query(Long.class)
