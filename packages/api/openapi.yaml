@@ -1576,6 +1576,24 @@ paths:
                 $ref: '#/components/schemas/Problem'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/orders/resumable:
+    get:
+      operationId: listResumableCheckouts
+      summary: Unpaid orders whose payment can still be reopened (resume banner)
+      x-permission: self (CUSTOMER)
+      tags:
+      - checkout
+      responses:
+        '200':
+          description: Resumable checkouts, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ResumableCheckout'
+        default:
+          $ref: '#/components/responses/Problem'
   /v1/orders/{id}:
     parameters:
     - $ref: '#/components/parameters/Id'
@@ -1594,6 +1612,32 @@ paths:
                 $ref: '#/components/schemas/Order'
         '404':
           $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/orders/{id}/resume:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    post:
+      operationId: resumeCheckout
+      summary: Re-check an unpaid order (stock re-held, coupons re-reserved, amount compared) before its payment reopens
+      x-permission: self (CUSTOMER, own rows only)
+      tags:
+      - checkout
+      responses:
+        '200':
+          description: Re-check passed; stock hold and payment intent extended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResumableCheckout'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          description: 'Stock short (OUT_OF_STOCK), price changed (PRICE_CHANGED) or payment no longer resumable (ORDER_STATE_CONFLICT). Nothing changes on failure.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         default:
           $ref: '#/components/responses/Problem'
   /v1/orders/{id}/cancel:
@@ -8671,6 +8715,21 @@ components:
           type: string
           maxLength: 300
           description: Stable per-user key for Toss (UNVERIFIED format; spike in P3)
+    ResumableCheckout:
+      type: object
+      required:
+      - orderId
+      - totalKrw
+      - expiresAt
+      properties:
+        orderId:
+          $ref: '#/components/schemas/Id'
+        totalKrw:
+          $ref: '#/components/schemas/Money'
+        expiresAt:
+          type: string
+          format: date-time
+          description: Stock reservation expiry (15 min from the last re-check)
     CheckoutOrder:
       type: object
       required:

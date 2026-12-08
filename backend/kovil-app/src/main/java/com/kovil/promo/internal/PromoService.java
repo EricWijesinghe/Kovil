@@ -174,6 +174,12 @@ public class PromoService implements PromoApi {
   }
 
   @Override
+  @Transactional(readOnly = true)
+  public List<UUID> reservedCouponIds(UUID orderId) {
+    return repo.reservedCouponIds(orderId);
+  }
+
+  @Override
   @Transactional
   public void commit(UUID orderId) {
     repo.commitRedemptions(orderId);

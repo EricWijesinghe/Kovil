@@ -1,5 +1,7 @@
 package com.kovil.order.internal;
 
+import static com.kovil.order.internal.OrderState.PENDING_PAYMENT;
+
 import com.kovil.cart.api.CartApi;
 import com.kovil.cart.api.CartLine;
 import com.kovil.catalog.api.CatalogSkuApi;
@@ -7,12 +9,14 @@ import com.kovil.catalog.api.SkuSnapshot;
 import com.kovil.inventory.api.InventoryApi;
 import com.kovil.order.api.OrderDtos.CheckoutOrder;
 import com.kovil.order.api.OrderDtos.CheckoutPreview;
+import com.kovil.order.api.OrderDtos.ResumableCheckout;
 import com.kovil.order.api.OrderEvents.OrderPlaced;
 import com.kovil.order.api.OrderEvents.PointsSpendRequested;
 import com.kovil.order.api.PointsRedemptionRule;
 import com.kovil.order.internal.CheckoutPricing.PricedCart;
 import com.kovil.order.internal.CheckoutPricing.PricedLine;
 import com.kovil.order.internal.OrderRows.NewLine;
+import com.kovil.order.internal.OrderRows.OrderRow;
 import com.kovil.payment.api.PaymentApi;
 import com.kovil.payment.api.TossCheckoutParams;
 import com.kovil.promo.api.PromoApi;
@@ -41,6 +45,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class CheckoutService {
 
   static final Duration HOLD_TTL = Duration.ofMinutes(15);
+  static final int RESUME_LIMIT = 10;
   private static final String ORDER_NAME_SEPARATOR = " 외 ";
 
   private final CartApi cart;
@@ -146,6 +151,71 @@ public class CheckoutService {
       loyalty.requireRedeemable(points, beforePoints);
     }
     return new CheckoutPreview(priced.itemsKrw(), discount, beforePoints - points, points, chosen);
+  }
+
+  /** Unpaid orders whose payment can still be reopened, for the resume banner. */
+  @Transactional(readOnly = true)
+  public List<ResumableCheckout> resumable(long buyerId) {
+    return repo.pendingForBuyer(buyerId, clock.instant(), RESUME_LIMIT).stream()
+        .filter(o -> payments.resumable(o.id()))
+        .map(o -> new ResumableCheckout(o.id(), o.totalKrw(), o.reservationExpiresAt()))
+        .toList();
+  }
+
+  /**
+   * Re-checks an unpaid order before its payment reopens: stock is held again, coupons are reserved
+   * again, and the amount must match what the buyer was shown. Any failure throws, which rolls the
+   * whole re-check back, so the old hold and reservations stay as they were.
+   */
+  @Transactional
+  public ResumableCheckout resume(long buyerId, UUID orderId) {
+    OrderRow order =
+        repo.lockOrder(orderId)
+            .filter(o -> o.buyerId() == buyerId && o.status() == PENDING_PAYMENT)
+            .filter(o -> o.reservationExpiresAt().isAfter(clock.instant()))
+            .orElseThrow(
+                () -> new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Not found"));
+    if (!payments.resumable(orderId)) {
+      throw new ApiException(
+          HttpStatus.CONFLICT, ErrorCode.ORDER_STATE_CONFLICT, "Payment can no longer be resumed");
+    }
+    List<CartLine> lines = orderLines(orderId);
+    PricedCart priced = CheckoutPricing.price(lines, pricedSkus(buyerId, lines));
+    Instant until = clock.instant().plus(HOLD_TTL);
+    // Renews the live hold: a lapsed or released hold throws OUT_OF_STOCK and rolls the re-check
+    // back.
+    inventory.renewHold(orderId, qtyBySku(lines), until);
+    // shortcut: time-deal quota stays reserved for the order; a lapsed deal shows up as
+    // PRICE_CHANGED.
+    List<UUID> coupons = promo.reservedCouponIds(orderId);
+    promo.release(orderId);
+    long discount = promo.reserve(orderId, buyerId, coupons, promoLines(priced));
+    if (!ResumeRecheck.amountUnchanged(order, priced.itemsKrw(), discount)) {
+      throw new ApiException(
+          HttpStatus.CONFLICT, ErrorCode.PRICE_CHANGED, "Price changed, check out again");
+    }
+    repo.extendReservation(orderId, until);
+    payments.extendIntent(orderId, until);
+    return new ResumableCheckout(orderId, order.totalKrw(), until);
+  }
+
+  /** The order's lines as cart lines, so checkout pricing and stock hold run on the same shape. */
+  private List<CartLine> orderLines(UUID orderId) {
+    return repo.lines(orderId).stream()
+        .map(
+            line ->
+                new CartLine(
+                    catalog
+                        .findByPublicId(line.skuPublicId())
+                        .map(SkuSnapshot::skuId)
+                        .orElseThrow(
+                            () ->
+                                new ApiException(
+                                    HttpStatus.CONFLICT,
+                                    ErrorCode.SKU_UNAVAILABLE,
+                                    "Item is no longer sold")),
+                    line.qty()))
+        .toList();
   }
 
   private List<CartLine> checkoutLines(long buyerId) {

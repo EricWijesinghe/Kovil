@@ -1,5 +1,6 @@
 package com.kovil.payment.api;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -12,6 +13,12 @@ public interface PaymentApi {
    * dormant.
    */
   TossCheckoutParams openIntent(UUID orderId, long buyerId, long amountKrw, String orderName);
+
+  /** True while the order's intent is still CREATED and unexpired, so the buyer can pay it. */
+  boolean resumable(UUID orderId);
+
+  /** Moves a resumable intent's expiry to the order's renewed reservation. */
+  void extendIntent(UUID orderId, Instant until);
 
   /** Refunds a confirmed payment in full, or closes an unpaid intent. Retry-safe. */
   void cancelForOrder(UUID orderId, String reason);
