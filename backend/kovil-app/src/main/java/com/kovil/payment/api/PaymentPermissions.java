@@ -5,6 +5,7 @@ public final class PaymentPermissions {
 
   public static final String CONFIRM = "payment:confirm";
   public static final String RECEIPT_READ = "payment:receipt:read";
+  public static final String FINANCE_REFUND_READ = "finance:refund:read";
 
   private PaymentPermissions() {}
 }

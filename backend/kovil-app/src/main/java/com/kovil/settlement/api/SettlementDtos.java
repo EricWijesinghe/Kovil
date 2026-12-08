@@ -48,4 +48,18 @@ public final class SettlementDtos {
       long paymentsKrw,
       long pgClearingPostedKrw,
       long differenceKrw) {}
+
+  /**
+   * Weekly statement, Monday to Monday (Asia/Seoul), summed from the ledger. netPayableKrw is the
+   * seller payable still owed after proposed payouts.
+   */
+  public record WeeklyStatement(
+      LocalDate weekStart,
+      LocalDate weekEnd,
+      long paymentKrw,
+      long refundKrw,
+      long commissionKrw,
+      long sellerPayableKrw,
+      long payoutKrw,
+      long netPayableKrw) {}
 }

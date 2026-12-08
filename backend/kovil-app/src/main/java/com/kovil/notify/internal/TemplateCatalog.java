@@ -58,6 +58,9 @@ final class TemplateCatalog {
     map.put(
         TemplateKey.QNA_ANSWERED,
         new Template("문의에 답변이 달렸습니다", "{productTitle} 상품 문의에 판매자가 답변했습니다"));
+    map.put(
+        TemplateKey.REFUND_CERTIFICATE,
+        new Template("취소 확인서가 재발송되었습니다", "주문 {orderNo} 취소 승인번호 {approvalNo}, 환불 금액 {amount}원"));
     return Map.copyOf(map);
   }
 
@@ -85,6 +88,11 @@ final class TemplateCatalog {
         TemplateKey.QNA_ANSWERED,
         new Template(
             "Your question was answered", "{productTitle}: the seller replied to your question"));
+    map.put(
+        TemplateKey.REFUND_CERTIFICATE,
+        new Template(
+            "Your cancellation certificate was resent",
+            "Order {orderNo}: cancel approval no. {approvalNo}, refunded {amount} KRW"));
     return Map.copyOf(map);
   }
 }

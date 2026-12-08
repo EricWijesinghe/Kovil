@@ -3,7 +3,7 @@ import { primaryRole, type Role } from "../auth/policy";
 import { stepUpHeaders, type StepUpIssued } from "../auth/stepUp";
 import type {
   AdminMeDto, AdminUser, AdminUserDto, AuditEntry, ChangeRequest, KpiSummary, LoginChallenge,
-  AdminOrderItem, Me, Page, Payout, PayoutStatus, ReconciliationReport, ReviewDetail, ReviewItem, SellerItem, SettingItem,
+  AdminOrderItem, Me, Page, PaymentRefunds, Payout, PayoutStatus, ReconciliationReport, WeeklyStatement, ReviewDetail, ReviewItem, SellerItem, SettingItem,
 } from "./types";
 
 // shortcut: kpis are not in the P1 contract (openapi.yaml v0.2.0); they stay on mock paths until P2+. Orders follow v0.3.0.
@@ -59,6 +59,11 @@ export const createAdminApi = (api: ApiClient) => ({
   rejectPayout: (id: string) => api.send<Payout>("POST", `/v1/admin/payouts/${id}/reject`),
   proposePayoutBatch: () => api.send<{ batchId: string; proposed: number }>("POST", "/v1/admin/payouts/batches"),
   reconciliation: (date?: string) => api.get<ReconciliationReport>("/v1/admin/settlement/reconciliation", { date }),
+  refundLookup: (orderId: string, overseasOnly: boolean) =>
+    api.get<PaymentRefunds[]>("/v1/admin/refunds", { orderId, overseasOnly: String(overseasOnly) }),
+  resendCertificate: (paymentId: string) =>
+    api.send<{ sent: boolean }>("POST", `/v1/admin/refunds/${paymentId}/resend-certificate`),
+  weeklyStatement: (date?: string) => api.get<WeeklyStatement>("/v1/admin/settlement/weekly", { date }),
 
   settings: () => api.get<SettingItem[]>("/v1/admin/settings"),
   saveSetting: (key: string, value: string, stepUpToken?: string) =>
