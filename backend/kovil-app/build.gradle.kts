@@ -20,6 +20,7 @@ dependencies {
     implementation(libs.caffeine)
     implementation(libs.webauthn4j.core)
     implementation(libs.bucket4j.core)
+    implementation(libs.spring.boot.starter.data.redis)
     implementation(platform(libs.aws.sdk.bom))
     implementation(libs.aws.sdk.sesv2)
     implementation(libs.aws.sdk.sqs)

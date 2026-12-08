@@ -17,6 +17,7 @@ import { SellersScreen } from "./screens/Sellers";
 import { SellerDetailScreen } from "./screens/SellerDetail";
 import { OrdersScreen } from "./screens/Orders";
 import { UsersScreen } from "./screens/Users";
+import { AdminAccountsScreen } from "./screens/AdminAccounts";
 import { AuditScreen } from "./screens/Audit";
 import { SettingsCategoryScreen, SettingsScreen } from "./screens/Settings";
 import { HealthScreen } from "./screens/Health";
@@ -32,6 +33,7 @@ import { AdsCampaignDetailScreen } from "./screens/ads/AdsCampaignDetailScreen";
 import { CmsPagesScreen } from "./screens/cms/CmsPagesScreen";
 import { CmsPageEditorScreen } from "./screens/cms/CmsPageEditorScreen";
 import { FunnelScreen } from "./screens/analytics/FunnelScreen";
+import { LanguagesScreen } from "./screens/analytics/LanguagesScreen";
 import { ReconBreaksScreen } from "./screens/ReconBreaks";
 import { FlagsScreen } from "./screens/Flags";
 import { CouponAdminScreen } from "./promo/CouponAdminScreen";
@@ -42,6 +44,7 @@ import { TrustQueueScreen } from "./trust/TrustQueueScreen";
 import { TakedownQueueScreen } from "./trust/TakedownQueueScreen";
 import { MediaModerationScreen } from "./media/MediaModerationScreen";
 import { UserLookupScreen } from "./userLookup/UserLookupScreen";
+import { IntegrationsScreen } from "./settings/integrations/IntegrationsScreen";
 import { ChatEscalationScreen } from "./chat/ChatEscalationScreen";
 
 function Root() {
@@ -82,6 +85,8 @@ const keySearch = (search: Record<string, unknown>): { key?: string } =>
   typeof search.key === "string" ? { key: search.key } : {};
 
 const settingsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/settings", component: SettingsScreen, validateSearch: keySearch, beforeLoad: screenGuard("settings") });
+// Static path, listed before the dynamic `/settings/$group` so it wins.
+const settingsIntegrationsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/settings/integrations", component: IntegrationsScreen, beforeLoad: screenGuard("settings") });
 const settingsCategoryRoute = createRoute({ getParentRoute: () => rootRoute, path: "/settings/$group", component: SettingsCategoryScreen, validateSearch: keySearch, beforeLoad: screenGuard("settings") });
 
 const routeTree = rootRoute.addChildren([
@@ -101,9 +106,11 @@ const routeTree = rootRoute.addChildren([
   route("/payouts", PayoutsScreen, "payouts"),
   route("/finance", FinanceScreen, "finance"),
   route("/funnel", FunnelScreen, "funnel"),
+  route("/languages", LanguagesScreen, "languages"),
   route("/promo/coupons", CouponAdminScreen, "coupons"),
   route("/community", CommunityAdminScreen, "community"),
   route("/users", UsersScreen, "users"),
+  route("/admins", AdminAccountsScreen, "adminAccounts"),
   route("/audit", AuditScreen, "audit"),
   route("/recon-breaks", ReconBreaksScreen, "recon"),
   route("/flags", FlagsScreen, "flags"),
@@ -118,6 +125,7 @@ const routeTree = rootRoute.addChildren([
   route("/chat/escalations", ChatEscalationScreen, "chatEscalations"),
   route("/health", HealthScreen, "health"),
   settingsRoute,
+  settingsIntegrationsRoute,
   settingsCategoryRoute,
 ]);
 
