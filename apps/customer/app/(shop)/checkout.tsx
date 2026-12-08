@@ -9,8 +9,9 @@ import { CouponApplyPanel } from "../../src/coupons/CouponApplyPanel";
 import { discountLines, pickBestCombo, usableCoupons } from "../../src/coupons/couponMath";
 import { useT } from "../../src/i18n";
 import { requestTossPayment } from "../../src/payment/toss";
-import { DEFAULT_PAY_SELECTION, type PaySelection } from "../../src/payment/methods";
+import { toSelection, type PayMethodCode } from "../../src/payment/methods";
 import { PaymentMethodPicker } from "../../src/components/PaymentMethodPicker";
+import { listPaymentMethods, rememberPaymentMethod, type CheckoutMethodList } from "../../src/api/paymentMethods";
 import { SellerIdentityBlocks } from "../../src/checkout/SellerIdentityBlocks";
 import { AddressPicker } from "../../src/components/AddressPicker";
 import { useSession } from "../../src/session/SessionProvider";
@@ -22,7 +23,8 @@ export default function CheckoutScreen() {
   const { lines, sellers, total } = useCart();
   const [addressId, setAddressId] = useState<string | undefined>(undefined);
   const [busy, setBusy] = useState(false);
-  const [selection, setSelection] = useState<PaySelection>(DEFAULT_PAY_SELECTION);
+  const [methodList, setMethodList] = useState<CheckoutMethodList | null>(null);
+  const [selection, setSelection] = useState<PayMethodCode | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [wallet, setWallet] = useState<WalletCoupon[]>([]);
   const [couponIds, setCouponIds] = useState<string[]>([]);
@@ -34,6 +36,13 @@ export default function CheckoutScreen() {
 
   useEffect(() => {
     if (token) void listMyCoupons(token).then(setWallet).catch(() => setWallet([]));
+    if (token)
+      void listPaymentMethods(token)
+        .then((list) => {
+          setMethodList(list);
+          setSelection(list.preselected);
+        })
+        .catch(() => setMethodList(null));
   }, [token]);
 
   // Best combo is applied once when the wallet loads; the buyer can change the selection afterwards.
@@ -65,12 +74,13 @@ export default function CheckoutScreen() {
   };
 
   const pay = async () => {
-    if (!token || !addressId || lines.length === 0) return;
+    if (!token || !addressId || lines.length === 0 || !selection) return;
     setBusy(true);
     setError(null);
     try {
       const checkout = await createCheckout(token, addressId, idemKey.current, couponIds);
-      await requestTossPayment(checkout.toss, Platform.OS, selection);
+      await rememberPaymentMethod(token, selection);
+      await requestTossPayment(checkout.toss, Platform.OS, toSelection(selection));
     } catch (e) {
       setError(e instanceof Error && e.message === "NATIVE_UNSUPPORTED" ? t("order.nativePaymentPending") : t("order.checkoutError"));
     } finally {
@@ -94,13 +104,20 @@ export default function CheckoutScreen() {
         {bestApplied ? <Txt variant="caption" dim>{t("promo.checkout.bestCombo")}</Txt> : null}
         <Row label={t("shop.total")} value={formatKrw(total + shipping - discount)} strong />
       </Glass>
-      <PaymentMethodPicker value={selection} onChange={setSelection} />
+      {methodList ? (
+        <PaymentMethodPicker
+          methods={methodList.methods}
+          value={selection}
+          lastUsed={methodList.lastUsed}
+          onChange={setSelection}
+        />
+      ) : null}
       {error ? <Txt tone={color.danger} accessibilityRole="alert">{error}</Txt> : null}
       <Button
         label={busy ? t("order.paying") : t("order.payNow")}
         kind="pay"
         busy={busy}
-        disabled={!addressId || lines.length === 0}
+        disabled={!addressId || lines.length === 0 || !selection}
         onPress={() => void pay()}
       />
     </Screen>
