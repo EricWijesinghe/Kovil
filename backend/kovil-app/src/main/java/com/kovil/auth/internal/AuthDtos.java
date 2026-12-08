@@ -10,6 +10,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -27,7 +28,13 @@ public final class AuthDtos {
       @NotBlank @Email @Size(max = 255) String email,
       @NotBlank @Size(min = 10, max = 128) String password,
       @NotBlank @Size(max = 100) String name,
+      @NotNull LocalDate birthDate,
+      @NotNull @Valid Consents consents,
       @Size(max = 2048) String turnstileToken) {}
+
+  /** Required consents (terms, privacy) must be true; marketing is optional. Stored with termsVersion. */
+  public record Consents(
+      boolean terms, boolean privacy, boolean marketing, @NotBlank @Size(max = 32) String termsVersion) {}
 
   public record PasswordSignIn(
       @NotBlank @Email String email,
