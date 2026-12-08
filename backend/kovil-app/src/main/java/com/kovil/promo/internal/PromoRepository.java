@@ -235,6 +235,15 @@ class PromoRepository {
    * Releases the order's redemptions and gives back the quota they held. A committed redemption is
    * restored only while its coupon is still live (ADR-MRP-1 item 3); an expired one stays consumed.
    */
+  /** Coupons still reserved (not released) for an order, distinct. */
+  List<UUID> reservedCouponIds(UUID orderId) {
+    return jdbc.sql(
+            "SELECT DISTINCT coupon_id FROM promo_redemption WHERE order_id = :order AND state <> 'RELEASED'")
+        .param("order", orderId)
+        .query(UUID.class)
+        .list();
+  }
+
   void releaseRedemptions(UUID orderId, Instant now) {
     jdbc.sql(
             "WITH released AS (UPDATE promo_redemption r SET state = 'RELEASED'"

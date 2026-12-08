@@ -9,6 +9,7 @@ export type CartSeller = Schemas["CartSeller"];
 export type Cart = Schemas["Cart"];
 export type TossClientParams = Schemas["TossClientParams"];
 export type CheckoutOrder = Schemas["CheckoutOrder"];
+export type ResumableCheckout = Schemas["ResumableCheckout"];
 export type VirtualAccountInfo = NonNullable<Schemas["PaymentConfirmResult"]["virtualAccount"]>;
 export type PaymentConfirmResult = Schemas["PaymentConfirmResult"];
 export type OrderItem = Schemas["OrderItem"];

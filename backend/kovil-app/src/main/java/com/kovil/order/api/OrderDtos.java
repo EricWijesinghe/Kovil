@@ -24,6 +24,9 @@ public final class OrderDtos {
   public record CheckoutOrder(
       UUID orderId, String status, long amountKrw, String orderName, Instant expiresAt) {}
 
+  /** An unpaid order the buyer can pay now; expiresAt is when its stock hold lapses. */
+  public record ResumableCheckout(UUID orderId, long totalKrw, Instant expiresAt) {}
+
   public record OrderItem(
       UUID id,
       UUID skuId,

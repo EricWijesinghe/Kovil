@@ -55,6 +55,22 @@ class PaymentApiImpl implements PaymentApi {
 
   @Override
   @Transactional(readOnly = true)
+  public boolean resumable(UUID orderId) {
+    return repository
+        .findIntentByOrder(orderId)
+        .filter(intent -> "CREATED".equals(intent.state()))
+        .filter(intent -> intent.expiresAt().isAfter(Instant.now(clock)))
+        .isPresent();
+  }
+
+  @Override
+  @Transactional
+  public void extendIntent(UUID orderId, Instant until) {
+    repository.extendIntent(orderId, until);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
   public List<PaymentReceipt> receiptsForOrder(long buyerId, UUID orderId) {
     if (!repository.intentOwnedBy(orderId, buyerId)) {
       throw new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Not found");
