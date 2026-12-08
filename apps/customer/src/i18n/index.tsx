@@ -2,7 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { I18nManager, Platform } from "react-native";
 import en from "@kovil/i18n/locales/en.json";
 import ko from "@kovil/i18n/locales/ko.json";
-import { isRtl, pickLocale, translate, type Dict, type Locale } from "./resolve";
+import { readStoredLocale, writeStoredLocale } from "./localeStore";
+import { initialLocale, isRtl, translate, type Dict, type Locale } from "./resolve";
 
 const BUILTIN: Partial<Record<Locale, Dict>> = { en: flatten(en), ko: flatten(ko) };
 // Other locales load on demand; each dynamic import becomes its own chunk.
@@ -30,13 +31,8 @@ export function flatten(obj: Record<string, unknown>, prefix = ""): Dict {
 type Ctx = { locale: Locale; setLocale: (l: Locale) => void; t: (key: string, args?: Record<string, string | number>) => string };
 const I18nCtx = createContext<Ctx | null>(null);
 
-function deviceLocales(): string[] {
-  const list = Intl.DateTimeFormat().resolvedOptions().locale;
-  return [list];
-}
-
 export function I18nProvider({ children, initial }: { children: ReactNode; initial?: Locale }) {
-  const [locale, setLocaleState] = useState<Locale>(initial ?? pickLocale(deviceLocales()));
+  const [locale, setLocaleState] = useState<Locale>(initial ?? initialLocale(readStoredLocale()));
   const [dicts, setDicts] = useState<Partial<Record<Locale, Dict>>>(BUILTIN);
 
   useEffect(() => {
@@ -58,7 +54,10 @@ export function I18nProvider({ children, initial }: { children: ReactNode; initi
     }
   }, [locale]);
 
-  const setLocale = useCallback((l: Locale) => setLocaleState(l), []);
+  const setLocale = useCallback((l: Locale) => {
+    writeStoredLocale(l);
+    setLocaleState(l);
+  }, []);
   const value = useMemo<Ctx>(
     () => ({ locale, setLocale, t: (key, args) => translate(dicts, locale, key, args) }),
     [locale, dicts, setLocale],

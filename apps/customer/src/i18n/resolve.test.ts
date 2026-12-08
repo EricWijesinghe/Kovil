@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isRtl, pickLocale, translate, type Dict } from "./resolve";
+import { initialLocale, isRtl, pickLocale, translate, type Dict } from "./resolve";
 
 const dicts: Partial<Record<"en" | "ko" | "ja", Dict>> = {
   en: { "shop.count": "{count} items", "shop.only_en": "English" },
@@ -20,6 +20,19 @@ describe("translate", () => {
     expect(translate(dicts, "ja", "shop.only_en")).toBe("English");
     expect(translate(dicts, "ja", "shop.only_ko")).toBe("한국어");
     expect(translate(dicts, "ja", "missing.key")).toBe("missing.key");
+  });
+});
+
+describe("initialLocale", () => {
+  it("defaults to en on first visit and for unknown stored tags", () => {
+    expect(initialLocale(null)).toBe("en");
+    expect(initialLocale(undefined)).toBe("en");
+    expect(initialLocale("xx")).toBe("en");
+  });
+
+  it("restores a stored supported locale", () => {
+    expect(initialLocale("ko")).toBe("ko");
+    expect(initialLocale("zh-Hans")).toBe("zh-Hans");
   });
 });
 
