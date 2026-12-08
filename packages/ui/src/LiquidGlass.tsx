@@ -47,7 +47,7 @@ export function LiquidGlass({ children, radius, fill, blur, surface, content, de
       WebkitBackdropFilter: `blur(${blur}px) saturate(180%)`,
       boxShadow: `${WEB_RIM}, ${(depth as { boxShadow?: string } | undefined)?.boxShadow ?? "none"}`,
     });
-    const layer: ViewStyle = { ...StyleSheet.absoluteFillObject, ...shape };
+    const layer: ViewStyle = { position: "absolute", start: 0, end: 0, top: 0, bottom: 0, ...shape };
     const sweep = reduced ? null : (
       <View pointerEvents="none" style={[layer, { overflow: "hidden" }]}>
         <View style={[StyleSheet.absoluteFill, webCss({ backgroundImage: WEB_SHEEN, animationName: "kovil-shimmer", animationDuration: "7s", animationTimingFunction: "ease-in-out", animationIterationCount: "infinite" })]} />

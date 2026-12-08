@@ -66,6 +66,6 @@ function NativeBlob({ index, blob, reduced }: { index: number; blob: (typeof BLO
 const pos = (b: (typeof BLOBS)[number]) => ({ top: b.top, left: b.left, width: b.size, height: b.size, borderRadius: b.size / 2 }) as ViewStyle;
 
 const styles = StyleSheet.create({
-  root: { ...StyleSheet.absoluteFillObject, overflow: "hidden", backgroundColor: color.light.bg },
+  root: { position: "absolute", start: 0, end: 0, top: 0, bottom: 0, overflow: "hidden", backgroundColor: color.light.bg },
   blob: { position: "absolute", opacity: BLOB_ALPHA },
 });

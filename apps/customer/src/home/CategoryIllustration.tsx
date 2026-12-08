@@ -38,5 +38,5 @@ export function CategoryIllustration({ id, name }: { id: string; name: IconName 
 
 const styles = StyleSheet.create({
   wrap: { width: SIZE, height: SIZE },
-  glyph: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center" },
+  glyph: { position: "absolute", start: 0, end: 0, top: 0, bottom: 0, alignItems: "center", justifyContent: "center" },
 });

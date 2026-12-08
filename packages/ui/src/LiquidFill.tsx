@@ -88,7 +88,7 @@ function WebLiquid({ level, color, reduced }: { level: number; color: string; re
     animationDuration: `${WAVE_PERIOD_MS}ms`,
     animationTimingFunction: "linear",
     animationIterationCount: "infinite",
-  };
+  } as unknown as ViewStyle;
   return (
     <G style={{ transform: `translateY(${lift}px)`, transition: reduced ? "none" : `transform ${FILL_MS}ms ease-out` }}>
       <Path d={d} fill={color} style={drift} />
