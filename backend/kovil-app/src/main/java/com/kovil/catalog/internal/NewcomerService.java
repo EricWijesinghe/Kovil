@@ -46,7 +46,7 @@ public class NewcomerService {
 
   private static Category category(CategoryRow row, String lang) {
     return new Category(
-        row.id(), row.slug(), pick(lang, row.nameEn(), row.nameKo()), row.icon(), List.of());
+        row.id(), row.slug(), pick(lang, row.nameEn(), row.nameKo()), row.icon(), null, List.of());
   }
 
   static String pick(String lang, String en, String ko) {

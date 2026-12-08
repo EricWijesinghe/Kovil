@@ -949,6 +949,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/orders/resumable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Unpaid orders whose payment can still be reopened (resume banner) */
+        get: operations["listResumableCheckouts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/orders/{id}": {
         parameters: {
             query?: never;
@@ -962,6 +979,25 @@ export interface paths {
         get: operations["getMyOrder"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orders/{id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Re-check an unpaid order (stock re-held, coupons re-reserved, amount compared) before its payment reopens */
+        post: operations["resumeCheckout"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4906,6 +4942,8 @@ export interface components {
             /** @description Resolved for the request locale (ko/en fallback) */
             name: string;
             icon?: string | null;
+            /** @description Storage key of the category photo circle image; null until ops uploads one */
+            coverImageKey?: string | null;
             children: components["schemas"]["Category"][];
         };
         ProductSummary: {
@@ -4925,6 +4963,10 @@ export interface components {
             items: components["schemas"]["ProductSummary"][];
             /** @description Present only when facets=true on the first page */
             facets?: components["schemas"]["SearchFacets"];
+            /** @description Set when a typo fix produced these results on the first page; null otherwise */
+            didYouMean?: string | null;
+            /** @description Popular items in the same category, filled only when a first-page text search finds nothing */
+            similar?: components["schemas"]["ProductSummary"][];
         };
         SearchFacets: {
             sizes: components["schemas"]["FacetCount"][];
@@ -5282,6 +5324,15 @@ export interface components {
             failUrl: string;
             /** @description Stable per-user key for Toss (UNVERIFIED format; spike in P3) */
             customerKey: string;
+        };
+        ResumableCheckout: {
+            orderId: components["schemas"]["Id"];
+            totalKrw: components["schemas"]["Money"];
+            /**
+             * Format: date-time
+             * @description Stock reservation expiry (15 min from the last re-check)
+             */
+            expiresAt: string;
         };
         CheckoutOrder: {
             orderId: components["schemas"]["Id"];
@@ -6134,8 +6185,11 @@ export interface components {
         CouponClaimRequest: {
             code: string;
         };
+        /** @description Null couponIds picks the largest-discount combination; null or 0 points spends none. */
         CheckoutPreviewRequest: {
-            couponIds?: string[];
+            couponIds?: string[] | null;
+            /** Format: int64 */
+            points?: number | null;
         };
         CheckoutPreview: {
             /** Format: int64 */
@@ -6144,6 +6198,9 @@ export interface components {
             discountKrw: number;
             /** Format: int64 */
             totalKrw: number;
+            /** Format: int64 */
+            pointsKrw?: number;
+            couponIds?: string[];
         };
         CouponView: {
             /** Format: uuid */
@@ -7798,6 +7855,8 @@ export interface operations {
                 freeShipping?: boolean;
                 /** @description Return facet counts; honoured on the first page only (no cursor) */
                 facets?: boolean;
+                /** @description Skip the typo correction and search the text as typed (first page only) */
+                exact?: boolean;
                 /** @description RELEVANCE is the default when q is set. The sort is part of the opaque cursor; do not reuse a cursor across sorts. */
                 sort?: "RELEVANCE" | "NEWEST" | "PRICE_ASC" | "PRICE_DESC" | "POPULAR";
             };
@@ -8861,6 +8920,36 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+            /** @description Toss checkout not configured (PAYMENTS_NOT_CONFIGURED). No order is created and the cart is kept. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listResumableCheckouts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resumable checkouts, newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumableCheckout"][];
+                };
+            };
             default: components["responses"]["Problem"];
         };
     };
@@ -8885,6 +8974,39 @@ export interface operations {
                 };
             };
             404: components["responses"]["Problem"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    resumeCheckout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Re-check passed; stock hold and payment intent extended */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumableCheckout"];
+                };
+            };
+            404: components["responses"]["Problem"];
+            /** @description Stock short (OUT_OF_STOCK), price changed (PRICE_CHANGED) or payment no longer resumable (ORDER_STATE_CONFLICT). Nothing changes on failure. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
             default: components["responses"]["Problem"];
         };
     };

@@ -2,6 +2,7 @@ import { Button, formatKrw, Glass, LargeTitle, Press, Screen, Txt, radius, space
 import { router } from "expo-router";
 import { Linking, StyleSheet, View } from "react-native";
 import type { ProductSummary } from "../../../src/api/types";
+import { ResumeBanner } from "../../../src/checkout/ResumeBanner";
 import { CategoryChips } from "../../../src/home/CategoryChips";
 import { DiscoveryList } from "../../../src/home/DiscoveryList";
 import { HeroCarousel } from "../../../src/home/HeroCarousel";
@@ -44,6 +45,7 @@ export default function HomeScreen() {
           <Txt dim>{t("shop.searchPlaceholder")}</Txt>
         </Glass>
       </Press>
+      <ResumeBanner />
       <Button label={t("newcomer.hub.title")} kind="glass" onPress={() => router.push("/newcomer")} />
       <Button label={t("telecom.title")} kind="glass" onPress={() => router.push("/telecom")} />
       <HeroCarousel banner={banner} onFallbackPress={openBrowse} onAdPress={openAd} />

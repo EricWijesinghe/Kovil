@@ -26,6 +26,13 @@ public final class ErrorCode {
   public static final String WITHDRAWAL_BLOCKED = "WITHDRAWAL_BLOCKED";
   public static final String WITHDRAWAL_ALREADY_REQUESTED = "WITHDRAWAL_ALREADY_REQUESTED";
   public static final String SKU_UNAVAILABLE = "SKU_UNAVAILABLE";
+
+  /**
+   * Resume re-check: the amount no longer matches the unpaid order, so it must be checked out
+   * again.
+   */
+  public static final String PRICE_CHANGED = "PRICE_CHANGED";
+
   public static final String CART_EMPTY = "CART_EMPTY";
   public static final String COUPON_INVALID = "COUPON_INVALID";
   public static final String COUPON_NOT_APPLICABLE = "COUPON_NOT_APPLICABLE";

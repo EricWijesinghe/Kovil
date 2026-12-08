@@ -58,10 +58,11 @@ resource "aws_ecs_task_definition" "this" {
     operating_system_family = "LINUX"
   }
   container_definitions = jsonencode([{
-    name                   = var.container_name
-    image                  = var.image
-    essential              = true
-    readonlyRootFilesystem = true
+    name      = var.container_name
+    image     = var.image
+    essential = true
+    # shortcut: root filesystem writable so Tomcat can use the image /tmp (task volumes are root-owned, app runs as 65532). Upgrade: readonlyRootFilesystem plus a volume owned by 65532, or an EFS access point.
+    readonlyRootFilesystem = false
     portMappings           = [{ containerPort = var.container_port, protocol = "tcp" }]
     environment            = [for k, v in var.environment : { name = k, value = v }]
     secrets                = [for k, v in var.secret_arns : { name = k, valueFrom = v }]
@@ -170,6 +171,7 @@ resource "aws_ecs_service" "this" {
   # Image deploys run through .github/actions/ecs-deploy (digest-pinned, circuit breaker). Terraform must not revert them.
   lifecycle {
     # Autoscaling owns the count (API only); deploys own the image.
-    ignore_changes = [task_definition, desired_count]
+    # alarms: the deploy action sets the ALB rollback alarms; Terraform must not send an empty block.
+    ignore_changes = [task_definition, desired_count, alarms]
   }
 }

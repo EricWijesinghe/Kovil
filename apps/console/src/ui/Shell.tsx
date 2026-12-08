@@ -25,6 +25,7 @@ const NAV = [
   { key: "languages", icon: "doc", to: "/languages", label: "lang.title" },
   { key: "coupons", icon: "ticket", to: "/promo/coupons", label: "promo.admin.title" },
   { key: "users", icon: "users", to: "/users", label: "o.users" },
+  { key: "adminAccounts", icon: "user", to: "/admins", label: "adminAccounts.title" },
   { key: "audit", icon: "doc", to: "/audit", label: "o.audit" },
   { key: "recon", icon: "swap", to: "/recon-breaks", label: "recon.title" },
   { key: "flags", icon: "flag", to: "/flags", label: "flags.nav" },
@@ -59,9 +60,9 @@ export function Shell({ me }: { me: Me }) {
         {t("cn.skip")}
       </a>
       <aside className="m-3 flex flex-col gap-3 rounded-2xl bg-console-side p-3 text-console-side-text shadow-lg md:sticky md:top-3 md:h-[calc(100dvh-1.5rem)] md:w-60 md:shrink-0">
-        <div className="flex items-center gap-2.5 border-b border-white/10 px-2 pb-3 pt-1">
-          <span aria-hidden="true" className="grid size-8 place-items-center rounded-xl bg-white text-sm font-bold text-console-side">K</span>
-          <span className="text-base font-semibold tracking-tight text-white">KOVIL</span>
+        <div className="flex items-center gap-2.5 border-b border-hairline px-2 pb-3 pt-1">
+          <span aria-hidden="true" className="grid size-8 place-items-center rounded-xl bg-action text-sm font-bold text-white">K</span>
+          <span className="text-base font-semibold tracking-tight text-ink">KOVIL</span>
           <AdminChip />
           {__DEMO__ ? <Badge label="Demo" tone="saffron" /> : null}
         </div>
@@ -69,15 +70,15 @@ export function Shell({ me }: { me: Me }) {
         <nav aria-label={t("cn.nav")} className="-mx-1 flex gap-1 overflow-x-auto px-1 md:mx-0 md:flex-1 md:flex-col md:overflow-y-auto md:px-0">
           {visibleNav(me.role).map((n) => (
             <Link key={n.key} to={n.to} className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-xl px-3 text-sm transition-colors hover:bg-console-side-hover"
-              activeProps={{ className: "bg-console-side-active font-semibold text-white" }} activeOptions={{ exact: n.to === "/" }}>
+              activeProps={{ className: "bg-console-side-active font-semibold text-ink" }} activeOptions={{ exact: n.to === "/" }}>
               <Icon name={n.icon} className="shrink-0" />
               {t(n.label)}
             </Link>
           ))}
         </nav>
-        <div className="flex items-center justify-between gap-2 border-t border-white/10 pt-3">
+        <div className="flex items-center justify-between gap-2 border-t border-hairline pt-3">
           <div className="min-w-0">
-            <p className="truncate text-sm font-medium text-white">{me.displayName}</p>
+            <p className="truncate text-sm font-medium text-ink">{me.displayName}</p>
             <p className="text-xs">{t(`roles.${me.role}`)}</p>
             <p className="text-[11px] text-console-side-muted">{t("legal.copyright")}</p>
           </div>

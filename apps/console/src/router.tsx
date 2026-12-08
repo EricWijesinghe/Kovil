@@ -17,6 +17,7 @@ import { SellersScreen } from "./screens/Sellers";
 import { SellerDetailScreen } from "./screens/SellerDetail";
 import { OrdersScreen } from "./screens/Orders";
 import { UsersScreen } from "./screens/Users";
+import { AdminAccountsScreen } from "./screens/AdminAccounts";
 import { AuditScreen } from "./screens/Audit";
 import { SettingsCategoryScreen, SettingsScreen } from "./screens/Settings";
 import { HealthScreen } from "./screens/Health";
@@ -107,6 +108,7 @@ const routeTree = rootRoute.addChildren([
   route("/languages", LanguagesScreen, "languages"),
   route("/promo/coupons", CouponAdminScreen, "coupons"),
   route("/users", UsersScreen, "users"),
+  route("/admins", AdminAccountsScreen, "adminAccounts"),
   route("/audit", AuditScreen, "audit"),
   route("/recon-breaks", ReconBreaksScreen, "recon"),
   route("/flags", FlagsScreen, "flags"),
