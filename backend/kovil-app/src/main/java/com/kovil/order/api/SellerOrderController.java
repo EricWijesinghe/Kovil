@@ -8,9 +8,11 @@ import com.kovil.order.api.OrderDtos.ShipmentRequest;
 import com.kovil.order.internal.SellerOrderService;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.web.CursorPage;
+import java.time.Instant;
 import java.util.UUID;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -53,5 +55,12 @@ public class SellerOrderController {
   public SellerOrder shipped(
       Authentication authentication, @PathVariable UUID id, @RequestBody ShipmentRequest request) {
     return service.markShipped(Actor.from(authentication).userId(), id, request);
+  }
+
+  /** Undo a tracking entry; the service rejects it once the 30-minute window has closed. */
+  @DeleteMapping("/{id}/shipment")
+  @PreAuthorize(WRITE)
+  public SellerOrder undoShipped(Authentication authentication, @PathVariable UUID id) {
+    return service.undoShipment(Actor.from(authentication).userId(), id, Instant.now());
   }
 }

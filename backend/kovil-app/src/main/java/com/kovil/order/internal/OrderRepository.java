@@ -158,6 +158,14 @@ class OrderRepository {
         .optional();
   }
 
+  void clearShipment(UUID id) {
+    jdbc.sql(
+            "UPDATE seller_orders SET status = 'PREPARING', carrier_code = NULL, tracking_no = NULL,"
+                + " shipped_at = NULL, version = version + 1, updated_at = now() WHERE id = :id")
+        .param("id", id)
+        .update();
+  }
+
   void updateSellerOrderStatus(UUID id, OrderState status) {
     jdbc.sql(
             "UPDATE seller_orders SET status = :st, version = version + 1, updated_at = now()"

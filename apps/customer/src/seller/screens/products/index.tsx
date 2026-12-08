@@ -36,6 +36,7 @@ export default function SellerProductList() {
               kind="glass"
               onPress={() => router.push({ pathname: "/(seller)/products/discount", params: { id: p.id, price: String(p.priceKrw) } })}
             />
+            <Button label={t("soldOut.title")} kind="glass" onPress={() => router.push({ pathname: "/(seller)/products/options", params: { id: p.id } })} />
           </GlassCard>
         );
       })}

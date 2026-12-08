@@ -11,6 +11,7 @@ import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.CursorPage;
 import com.kovil.shared.web.ErrorCode;
 import com.kovil.shared.web.Limit;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
@@ -61,6 +62,21 @@ public class SellerOrderService {
     syncOrder(group.orderId());
     long buyerId = repo.findOrder(group.orderId()).orElseThrow(OrderService::notFound).buyerId();
     events.publishEvent(new OrderShipped(group.orderId(), id, carrier, tracking, buyerId));
+    return views.sellerView(reload(sellerId, id));
+  }
+
+  /** Takes back a mistaken tracking entry; allowed only inside the 30-minute undo window. */
+  @Transactional
+  public SellerOrder undoShipment(long sellerId, UUID id, Instant now) {
+    SellerOrderRow group = lock(sellerId, id);
+    if (group.status() != SHIPPED || !ShipmentUndoWindow.isOpen(group.shippedAt(), now)) {
+      throw new ApiException(
+          HttpStatus.CONFLICT,
+          ErrorCode.ORDER_STATE_CONFLICT,
+          "Shipment can only be undone within 30 minutes of marking it shipped");
+    }
+    repo.clearShipment(id);
+    syncOrder(group.orderId());
     return views.sellerView(reload(sellerId, id));
   }
 
