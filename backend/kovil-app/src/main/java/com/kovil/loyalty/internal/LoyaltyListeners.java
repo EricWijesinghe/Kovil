@@ -3,7 +3,9 @@ package com.kovil.loyalty.internal;
 import com.kovil.order.api.OrderEvents;
 import com.kovil.payment.api.PaymentEvents;
 import com.kovil.referral.api.ReferralEvents;
+import com.kovil.review.api.ReviewEvents;
 import com.kovil.shipping.api.PurchaseConfirmed;
+import java.time.Clock;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
@@ -14,11 +16,39 @@ class LoyaltyListeners {
   private final OrderPointsService orderPoints;
   private final LoyaltyLedger ledger;
   private final LoyaltyService loyalty;
+  private final ActivityPoints activity;
+  private final LoyaltyPointsProperties props;
+  private final Clock clock;
 
-  LoyaltyListeners(OrderPointsService orderPoints, LoyaltyLedger ledger, LoyaltyService loyalty) {
+  LoyaltyListeners(
+      OrderPointsService orderPoints,
+      LoyaltyLedger ledger,
+      LoyaltyService loyalty,
+      ActivityPoints activity,
+      LoyaltyPointsProperties props,
+      Clock clock) {
     this.orderPoints = orderPoints;
     this.ledger = ledger;
     this.loyalty = loyalty;
+    this.activity = activity;
+    this.props = props;
+    this.clock = clock;
+  }
+
+  @EventListener
+  void onReviewPublished(ReviewEvents.ReviewPublished event) {
+    activity.earnReview(
+        event.userId(),
+        event.orderId(),
+        event.productId(),
+        event.withPhoto(),
+        event.bodyLength());
+  }
+
+  @EventListener
+  void onReviewDeleted(ReviewEvents.ReviewDeleted event) {
+    activity.reclaimReview(
+        event.userId(), event.orderId(), event.productId(), clock.instant());
   }
 
   @EventListener
@@ -34,7 +64,9 @@ class LoyaltyListeners {
 
   @EventListener
   void onPurchaseConfirmed(PurchaseConfirmed event) {
-    orderPoints.earnForOrder(event.orderId());
+    if (props.purchaseAccrualEnabled()) {
+      orderPoints.earnForOrder(event.orderId());
+    }
   }
 
   /** Referral bonus per side; the ledger's (user, kind, source) key makes a replay a no-op. */

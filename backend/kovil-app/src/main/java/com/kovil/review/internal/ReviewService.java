@@ -3,6 +3,7 @@ package com.kovil.review.internal;
 import static com.kovil.review.api.ReviewDtos.ReviewStatus.PUBLISHED;
 
 import com.kovil.review.api.ReviewDtos.ReviewRequest;
+import com.kovil.review.api.ReviewEvents;
 import com.kovil.review.api.ReviewDtos.ReviewView;
 import com.kovil.review.api.ReviewPurchasePort;
 import com.kovil.review.api.ReviewPurchasePort.DeliveredPurchase;
@@ -17,6 +18,7 @@ import com.kovil.shared.web.RequestParams;
 import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,18 +33,21 @@ public class ReviewService {
   private final ReviewProductRepository products;
   private final ReviewPurchasePort purchases;
   private final RateLimiter rateLimiter;
+  private final ApplicationEventPublisher events;
 
   ReviewService(
       ReviewRepository reviews,
       ReviewStatsRepository stats,
       ReviewProductRepository products,
       ReviewPurchasePort purchases,
-      RateLimiter rateLimiter) {
+      RateLimiter rateLimiter,
+      ApplicationEventPublisher events) {
     this.reviews = reviews;
     this.stats = stats;
     this.products = products;
     this.purchases = purchases;
     this.rateLimiter = rateLimiter;
+    this.events = events;
   }
 
   /** Only a verified buyer of a delivered order may review; one review per user per product. */
@@ -65,6 +70,13 @@ public class ReviewService {
         product.id(),
         ReviewStats.NONE,
         ReviewStats.contribution(PUBLISHED, request.rating(), request.fit()));
+    events.publishEvent(
+        new ReviewEvents.ReviewPublished(
+            userId,
+            purchase.orderId(),
+            product.id(),
+            !request.mediaKeys().isEmpty(),
+            request.body() == null ? 0 : request.body().strip().length()));
     return reviews.view(reviews.findById(reviewId).orElseThrow());
   }
 
@@ -86,6 +98,8 @@ public class ReviewService {
         reviews.lockOwned(reviewPublicId, userId).orElseThrow(ReviewErrors::notFound);
     reviews.delete(before.id());
     stats.move(before.productId(), ReviewStats.of(before), ReviewStats.NONE);
+    events.publishEvent(
+        new ReviewEvents.ReviewDeleted(userId, before.orderId(), before.productId()));
   }
 
   /** The caller's reviews in every status, newest first. */

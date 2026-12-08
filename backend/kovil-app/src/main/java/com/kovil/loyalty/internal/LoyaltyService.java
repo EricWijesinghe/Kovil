@@ -18,16 +18,19 @@ public class LoyaltyService implements LoyaltyApi {
   private final LoyaltyQueryRepository queries;
   private final Clock clock;
   private final LoyaltyReversals reversals;
+  private final LoyaltyPointsProperties props;
 
   LoyaltyService(
       LoyaltyLedger ledger,
       LoyaltyQueryRepository queries,
       Clock clock,
-      LoyaltyReversals reversals) {
+      LoyaltyReversals reversals,
+      LoyaltyPointsProperties props) {
     this.reversals = reversals;
     this.ledger = ledger;
     this.queries = queries;
     this.clock = clock;
+    this.props = props;
   }
 
   @Override
@@ -41,6 +44,9 @@ public class LoyaltyService implements LoyaltyApi {
   public void spendAtCheckout(long buyerId, UUID orderId, long points, long orderTotalKrw) {
     if (points <= 0) {
       throw LoyaltyErrors.invalid("points must be positive");
+    }
+    if (points < props.minUsePoints()) {
+      throw LoyaltyErrors.belowMinimumUse(props.minUsePoints());
     }
     long cap = LoyaltyPolicy.maxSpendFor(orderTotalKrw);
     if (points > cap) {

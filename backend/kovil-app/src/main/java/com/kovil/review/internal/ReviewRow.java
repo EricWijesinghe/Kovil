@@ -17,6 +17,7 @@ record ReviewRow(
     UUID publicId,
     UUID productPublicId,
     long productId,
+    UUID orderId,
     long userId,
     int rating,
     FitFeedback fit,
@@ -33,7 +34,7 @@ record ReviewRow(
 
   static final String COLUMNS =
       "r.id, r.public_id, p.public_id AS product_public_id, r.product_id, r.user_id, r.rating,"
-          + " r.fit, r.height_enc, r.weight_enc, r.title, r.body, r.status, r.helpful_count,"
+          + " r.order_id, r.fit, r.height_enc, r.weight_enc, r.title, r.body, r.status, r.helpful_count,"
           + " r.seller_reply, r.seller_reply_at, r.created_at, r.updated_at";
 
   static final String FROM = " FROM review r JOIN products p ON p.id = r.product_id";
@@ -45,6 +46,7 @@ record ReviewRow(
         rs.getObject("public_id", UUID.class),
         rs.getObject("product_public_id", UUID.class),
         rs.getLong("product_id"),
+        rs.getObject("order_id", UUID.class),
         rs.getLong("user_id"),
         rs.getInt("rating"),
         fit == null ? null : FitFeedback.valueOf(fit),
