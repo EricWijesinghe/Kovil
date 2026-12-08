@@ -6849,7 +6849,7 @@ paths:
     get:
       operationId: listMySellerCampaigns
       summary: My seller ad campaigns, newest first (max 100)
-      x-permission: ads:seller-read
+      x-permission: ads:seller:read
       tags:
       - seller-ads
       responses:
@@ -6866,7 +6866,7 @@ paths:
     post:
       operationId: createMySellerCampaign
       summary: Create a CPC campaign in the seller promotion slot
-      x-permission: ads:seller-manage
+      x-permission: ads:seller:manage
       tags:
       - seller-ads
       requestBody:
@@ -6890,7 +6890,7 @@ paths:
     patch:
       operationId: updateMySellerCampaign
       summary: Change name, bid, budget cap, or pause/resume my campaign
-      x-permission: ads:seller-manage (own campaigns only; foreign ids are 404)
+      x-permission: ads:seller:manage (own campaigns only; foreign ids are 404)
       tags:
       - seller-ads
       parameters:
@@ -6925,7 +6925,7 @@ paths:
     get:
       operationId: listMySellerCreatives
       summary: Creatives of my campaign with review status
-      x-permission: ads:seller-read (own campaigns only)
+      x-permission: ads:seller:read (own campaigns only)
       tags:
       - seller-ads
       parameters:
@@ -6951,7 +6951,7 @@ paths:
     post:
       operationId: submitMySellerCreative
       summary: Submit a BLOCK creative; it enters the staff review queue (REVIEW)
-      x-permission: ads:seller-manage (own campaigns only)
+      x-permission: ads:seller:manage (own campaigns only)
       tags:
       - seller-ads
       parameters:
@@ -6984,7 +6984,7 @@ paths:
     get:
       operationId: getMySellerCampaignStats
       summary: Per-variant impressions, clicks, conversions and spend for my campaign
-      x-permission: ads:seller-read (own campaigns only)
+      x-permission: ads:seller:read (own campaigns only)
       tags:
       - seller-ads
       parameters:

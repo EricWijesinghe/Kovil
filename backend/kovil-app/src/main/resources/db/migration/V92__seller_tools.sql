@@ -9,11 +9,11 @@ CREATE TABLE seller_application_document (
 );
 
 INSERT INTO permission (code, description) VALUES
-    ('ads:seller-manage', 'Seller: create, edit, pause and submit own ad campaigns and creatives'),
-    ('ads:seller-read', 'Seller: read own ad campaigns, creatives and spend stats')
+    ('ads:seller:manage', 'Seller: create, edit, pause and submit own ad campaigns and creatives'),
+    ('ads:seller:read', 'Seller: read own ad campaigns, creatives and spend stats')
 ON CONFLICT (code) DO NOTHING;
 
 INSERT INTO role_permission (role, permission) VALUES
-    ('SELLER', 'ads:seller-manage'),
-    ('SELLER', 'ads:seller-read')
+    ('SELLER', 'ads:seller:manage'),
+    ('SELLER', 'ads:seller:read')
 ON CONFLICT DO NOTHING;

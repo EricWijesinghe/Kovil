@@ -28,8 +28,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/v1/seller/ads")
 class SellerAdController {
 
-  private static final String READ = "hasAuthority('ads:seller-read')";
-  private static final String MANAGE = "hasAuthority('ads:seller-manage')";
+  private static final String READ = "hasAuthority('ads:seller:read')";
+  private static final String MANAGE = "hasAuthority('ads:seller:manage')";
 
   private final SellerAdService service;
 
