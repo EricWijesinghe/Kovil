@@ -8,6 +8,7 @@ export const LOCALES = [
 export type Locale = (typeof LOCALES)[number];
 export const RTL_LOCALES: ReadonlySet<string> = new Set(["ar", "ur"]);
 export const CANONICAL: Locale[] = ["en", "ko"];
+export const DEFAULT_LOCALE: Locale = "en";
 
 export function isRtl(locale: string): boolean {
   return RTL_LOCALES.has(locale);
