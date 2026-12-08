@@ -1,0 +1,10 @@
+{
+  "payment": {
+    "notice": {
+      "krwCharge": "Charged in KRW. Your card company may add an exchange rate and overseas fee.",
+      "krwRefund": "Refunds also go back in KRW, so the amount in your currency may differ.",
+      "koreanId": "The next screen is in Korean. We'll show you what to tap first.",
+      "bank": "You'll confirm in your bank app. Refunds go back to the same account."
+    }
+  }
+}

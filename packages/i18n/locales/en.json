@@ -318,6 +318,11 @@
         "reset": "Reset"
       },
       "loadMore": "Load more"
+    },
+    "openApp": {
+      "title": "Shop this in the KOVIL app",
+      "open": "Open in app",
+      "close": "Not now"
     }
   },
   "shop": {
@@ -448,7 +453,8 @@
       "loadMore": "Load more"
     },
     "address": "Address",
-    "contact": "Contact"
+    "contact": "Contact",
+    "forReference": "Inch values are for reference."
   },
   "auth": {
     "signIn": "Sign in",
@@ -1334,7 +1340,8 @@
       "off": "{{amount}} off",
       "percentOff": "{{percent}}% off",
       "sellerFunded": "Seller coupon",
-      "platformFunded": "Platform coupon"
+      "platformFunded": "Platform coupon",
+      "expiringSoon": "{{count}} coupon(s) expire within {{days}} days. Use them before they lapse."
     },
     "checkout": {
       "applyTitle": "Coupons",
@@ -2146,5 +2153,30 @@
     "STAFF": "Staff",
     "ADMIN": "Owner",
     "DEVELOPER": "Developer / Super User"
+  },
+  "community": {
+    "tab": "Community",
+    "title": "Community",
+    "tabs": {
+      "ootd": "Outfits",
+      "questions": "Questions"
+    },
+    "guest": {
+      "title": "Browsing as a guest",
+      "body": "Sign in to post, comment and like.",
+      "signIn": "Sign in"
+    },
+    "error": "Could not load the community.",
+    "retry": "Try again",
+    "more": "Load more",
+    "empty": {
+      "ootd": "No outfits yet. Be the first to share one.",
+      "questions": "No questions yet."
+    },
+    "likes": "{count} likes",
+    "comments": "{count} comments",
+    "author": {
+      "unknown": "Member"
+    }
   }
 }
