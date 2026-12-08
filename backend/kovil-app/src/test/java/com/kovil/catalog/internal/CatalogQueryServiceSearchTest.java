@@ -50,7 +50,7 @@ class CatalogQueryServiceSearchTest {
 
     ProductListPage page = service.list(search("cardigen", false));
 
-    assertThat(page.correctedQuery()).isEqualTo("cardigan");
+    assertThat(page.didYouMean()).isEqualTo("cardigan");
     assertThat(page.items()).hasSize(1);
     assertThat(page.similar()).isEmpty();
   }
@@ -68,7 +68,7 @@ class CatalogQueryServiceSearchTest {
     ProductListPage page = service.list(search("hanbok jacket wool", false));
 
     assertThat(page.items()).isEmpty();
-    assertThat(page.correctedQuery()).isNull();
+    assertThat(page.didYouMean()).isNull();
     assertThat(page.similar()).hasSize(1);
     assertThat(page.similar().get(0).title()).isEqualTo("Popular coat");
   }
@@ -79,7 +79,7 @@ class CatalogQueryServiceSearchTest {
 
     ProductListPage page = service.list(search("cardigen", true));
 
-    assertThat(page.correctedQuery()).isNull();
+    assertThat(page.didYouMean()).isNull();
     assertThat(page.similar()).isEmpty();
   }
 

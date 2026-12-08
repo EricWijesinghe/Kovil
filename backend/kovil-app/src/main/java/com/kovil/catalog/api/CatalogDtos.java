@@ -61,8 +61,8 @@ public final class CatalogDtos {
   }
 
   /**
-   * Listing page. facets is null unless requested on the first page. didYouMean is set when a
-   * typo fix produced the results; similar lists popular items when a search found nothing.
+   * Listing page. facets is null unless requested on the first page. didYouMean is set when a typo
+   * fix produced the results; similar lists popular items when a search found nothing.
    */
   public record ProductListPage(
       List<ProductSummary> items,
