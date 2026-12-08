@@ -1,11 +1,24 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Route } from "@playwright/test";
+
+// The console calls the API on its own origin (ADR-035), so mocked responses echo CORS headers.
+const cors = (route: Route, status: number, json: unknown) =>
+  route.fulfill({
+    status,
+    json,
+    headers: {
+      "access-control-allow-origin": route.request().headers().origin ?? "*",
+      "access-control-allow-credentials": "true",
+      "access-control-allow-headers": "content-type",
+      "access-control-allow-methods": "GET, POST, OPTIONS",
+    },
+  });
 
 // Staff login: email, then the second-factor prompt. Backend calls are mocked so the spec runs without the API.
 test.describe("admin login", () => {
   test("signed-out staff reach the email step, then the 2FA prompt", async ({ page }) => {
-    await page.route("**/v1/admin/me", (route) => route.fulfill({ status: 401, json: { code: "UNAUTHENTICATED" } }));
+    await page.route("**/v1/admin/me", (route) => cors(route, 401, { code: "UNAUTHENTICATED" }));
     await page.route("**/v1/admin/auth/challenge", (route) =>
-      route.fulfill({ status: 200, json: { challengeId: "challenge-1", passkey: null, totpAllowed: true } }),
+      cors(route, 200, { challengeId: "challenge-1", passkey: null, totpAllowed: true }),
     );
 
     await page.goto("/");
