@@ -9,8 +9,8 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 
 /**
- * Business-hours clock for the staff queue overdue flag. Asia/Seoul, Mon-Fri 09:00-18:00.
- * shortcut: no public holidays, add a holiday calendar before launch.
+ * Business-hours clock for the staff queue overdue flag. Asia/Seoul, Mon-Fri 09:00-18:00. shortcut:
+ * no public holidays, add a holiday calendar before launch.
  */
 final class SupportBusinessHours {
 

@@ -8,12 +8,13 @@ import org.junit.jupiter.api.Test;
 class SupportBusinessHoursTest {
 
   // 2027-03-01 is a Monday. Seoul is UTC+9, so 09:00 KST is 00:00Z.
+  // Mon + Tue = 18 business hours; 6 more on Wed reaches 24 at 15:00 KST = 06:00Z.
   @Test
-  void twentyFourBusinessHoursSpanThreeFullWorkdaysAndAFewHours() {
+  void twentyFourBusinessHoursSpanTwoFullWorkdaysAndSixHours() {
     Instant created = Instant.parse("2027-03-01T00:00:00Z");
-    assertThat(SupportBusinessHours.overdue(created, Instant.parse("2027-03-03T23:59:00Z")))
+    assertThat(SupportBusinessHours.overdue(created, Instant.parse("2027-03-03T05:59:00Z")))
         .isFalse();
-    assertThat(SupportBusinessHours.overdue(created, Instant.parse("2027-03-04T00:00:00Z")))
+    assertThat(SupportBusinessHours.overdue(created, Instant.parse("2027-03-03T06:00:00Z")))
         .isTrue();
   }
 
