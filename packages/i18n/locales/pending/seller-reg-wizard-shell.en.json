@@ -1,0 +1,89 @@
+{
+  "seller": {
+    "reg": {
+      "title": "Add product",
+      "saveDraft": "Save draft",
+      "submit": "Submit for review",
+      "step": {
+        "basics": "Basics",
+        "categoryBrand": "Category & brand",
+        "exposure": "Display & attributes"
+      },
+      "basics": {
+        "title": "Product name",
+        "price": "Price (KRW)",
+        "description": "Description",
+        "translateHint": "Saved in Korean. The name and description are translated automatically."
+      },
+      "category": {
+        "label": "Category"
+      },
+      "brand": {
+        "label": "Brand"
+      },
+      "exposure": {
+        "label": {
+          "style": "Style",
+          "season": "Season",
+          "gender": "Target gender",
+          "ageGroup": "Target age group",
+          "bodyType": "Body type",
+          "material": "Material"
+        },
+        "option": {
+          "style": {
+            "minimal": "Minimal",
+            "casual": "Casual",
+            "lovely": "Lovely",
+            "street": "Street",
+            "office": "Office"
+          },
+          "season": {
+            "spring": "Spring",
+            "summer": "Summer",
+            "autumn": "Autumn",
+            "winter": "Winter"
+          },
+          "gender": {
+            "female": "Women",
+            "male": "Men",
+            "unisex": "Unisex"
+          },
+          "ageGroup": {
+            "teens": "Teens",
+            "twenties": "20s",
+            "thirties": "30s",
+            "forties": "40s+"
+          },
+          "bodyType": {
+            "slim": "Slim",
+            "regular": "Regular",
+            "curvy": "Curvy",
+            "tall": "Tall",
+            "petite": "Petite"
+          },
+          "material": {
+            "wool": "Wool",
+            "cotton": "Cotton",
+            "poly": "Polyester",
+            "leather": "Leather",
+            "knit": "Knit"
+          }
+        },
+        "tags": "Tags (comma separated)"
+      },
+      "done": {
+        "title": "Submitted",
+        "body": "Your product is in review. It appears to shoppers once it is approved.",
+        "toProducts": "Go to products"
+      },
+      "error": {
+        "titleRequired": "Enter a product name.",
+        "priceRequired": "Enter a price.",
+        "categoryRequired": "Choose a category.",
+        "brandRequired": "Enter a brand.",
+        "saveFailed": "Could not save. Check your connection and try again."
+      }
+    }
+  }
+}

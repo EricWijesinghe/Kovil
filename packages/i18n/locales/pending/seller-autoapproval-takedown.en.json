@@ -1,0 +1,26 @@
+{
+  "sellerDeleted": {
+    "title": "Product removed by admin",
+    "notDeleted": "This product is not removed.",
+    "removedOn": "Removed {date}",
+    "reasonLabel": "Reason",
+    "memoLabel": "Admin note",
+    "noMemo": "No admin note",
+    "ordersNote": "Orders already received are processed as usual. Fix the product and register it again to resume selling.",
+    "reregister": "Fix and re-register",
+    "viewReason": "View reason",
+    "reasons": {
+      "FALSE_CLAIM": "False or exaggerated claims",
+      "MISSING_LABEL": "Missing mandatory labels",
+      "PROHIBITED_ITEM": "Prohibited item for sale",
+      "IMAGE_THEFT": "Image taken from someone else",
+      "PRICING_ERROR": "Pricing error",
+      "OTHER": "Other"
+    }
+  },
+  "seller": {
+    "product": {
+      "takenDown": "Removed by admin"
+    }
+  }
+}

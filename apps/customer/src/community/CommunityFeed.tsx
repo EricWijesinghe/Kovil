@@ -1,0 +1,76 @@
+import { Button, Chip, Empty, Failed, GlassCard, ListSkeleton, Press, Txt, space } from "@kovil/ui";
+import { Image } from "expo-image";
+import { useRouter } from "expo-router";
+import { useState } from "react";
+import { View } from "react-native";
+import { useT } from "../i18n";
+import { listPosts, type CommunityPost, type PostKind } from "./communityApi";
+import { useCursorList } from "../likes/useCursorList";
+
+/** Buyer community: OOTD grid and questions. Guests browse; signing in unlocks writes. */
+export function CommunityFeed({ token }: { token: string | null }) {
+  const { t } = useT();
+  const router = useRouter();
+  const [kind, setKind] = useState<PostKind>("OOTD");
+  const list = useCursorList((cursor) => listPosts(token, kind, cursor), [token, kind]);
+
+  return (
+    <View style={{ gap: space.md }}>
+      {token ? null : (
+        <GlassCard>
+          <Txt variant="bodyLg">{t("community.guest.title")}</Txt>
+          <Txt variant="caption" dim>{t("community.guest.body")}</Txt>
+          <Button label={t("community.guest.signIn")} kind="glass" onPress={() => router.push("/(auth)/sign-in")} />
+        </GlassCard>
+      )}
+      <View style={{ flexDirection: "row", gap: space.sm }}>
+        <Chip label={t("community.tabs.ootd")} selected={kind === "OOTD"} onPress={() => setKind("OOTD")} />
+        <Chip label={t("community.tabs.questions")} selected={kind === "QUESTION"} onPress={() => setKind("QUESTION")} />
+      </View>
+      {list.loading ? <ListSkeleton /> : null}
+      {!list.loading && list.failed ? <Failed text={t("community.error")} retryLabel={t("community.retry")} onRetry={list.retry} /> : null}
+      {!list.loading && !list.failed && list.items.length === 0 ? (
+        <Empty icon="chat" text={kind === "OOTD" ? t("community.empty.ootd") : t("community.empty.questions")} />
+      ) : null}
+      {!list.loading && !list.failed && list.items.length > 0 ? (
+        kind === "OOTD" ? <OotdGrid posts={list.items} /> : <QuestionList posts={list.items} />
+      ) : null}
+      {list.hasMore ? <Button label={t("community.more")} kind="glass" onPress={list.more} /> : null}
+    </View>
+  );
+}
+
+/** Two columns of 4:5 photo cards. Posts without a usable photo show a neutral tile. */
+function OotdGrid({ posts }: { posts: CommunityPost[] }) {
+  const { t } = useT();
+  return (
+    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
+      {posts.map((p) => (
+        <Press key={p.id} accessibilityLabel={`${p.authorName}, ${t("community.likes", { count: p.likeCount })}`} style={{ width: "48%" }}>
+          <GlassCard>
+            <View style={{ aspectRatio: 4 / 5, borderRadius: 12, overflow: "hidden" }}>
+              {p.photoKey?.startsWith("https://") ? <Image source={{ uri: p.photoKey }} style={{ flex: 1 }} contentFit="cover" /> : null}
+            </View>
+            <Txt variant="caption">{p.authorName || t("community.author.unknown")}</Txt>
+            <Txt variant="caption" dim>{t("community.likes", { count: p.likeCount })}</Txt>
+          </GlassCard>
+        </Press>
+      ))}
+    </View>
+  );
+}
+
+function QuestionList({ posts }: { posts: CommunityPost[] }) {
+  const { t } = useT();
+  return (
+    <View style={{ gap: space.md }}>
+      {posts.map((p) => (
+        <GlassCard key={p.id}>
+          <Txt variant="caption" dim>{p.authorName || t("community.author.unknown")}</Txt>
+          <Txt variant="bodyLg" numberOfLines={3}>{p.body}</Txt>
+          <Txt variant="caption" dim>{t("community.comments", { count: p.commentCount })}</Txt>
+        </GlassCard>
+      ))}
+    </View>
+  );
+}

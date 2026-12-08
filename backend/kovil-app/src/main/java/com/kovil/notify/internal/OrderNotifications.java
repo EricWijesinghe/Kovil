@@ -6,6 +6,7 @@ import com.kovil.order.api.OrderDelivered;
 import com.kovil.order.api.OrderEvents.OrderPlaced;
 import com.kovil.order.api.OrderEvents.OrderShipped;
 import com.kovil.payment.api.PaymentEvents.PaymentConfirmed;
+import com.kovil.payment.api.PaymentEvents.RefundCompleted;
 import java.util.Map;
 import org.springframework.stereotype.Component;
 
@@ -31,11 +32,15 @@ class OrderNotifications {
         Map.of("orderNo", event.orderId().toString()));
   }
 
+  /**
+   * The payment-complete receipt. One per order: the unique index on notify_message dedupes
+   * replays.
+   */
   void onPaymentConfirmed(PaymentConfirmed event) {
     notify.enqueue(
         event.buyerId(),
         NotifyCategory.SERVICE,
-        TemplateKey.PAYMENT_CONFIRMED,
+        TemplateKey.ORDER_RECEIPT,
         Map.of(
             "orderNo", event.orderId().toString(),
             "amount", String.valueOf(event.amountKrw())));
@@ -49,6 +54,14 @@ class OrderNotifications {
         Map.of(
             "orderNo", event.orderId().toString(),
             "trackingNo", event.trackingNo()));
+  }
+
+  void onRefundCompleted(RefundCompleted event) {
+    notify.enqueue(
+        event.buyerId(),
+        NotifyCategory.SERVICE,
+        TemplateKey.REFUND_COMPLETED,
+        Map.of("amount", String.valueOf(event.amountKrw())));
   }
 
   void onOrderDelivered(OrderDelivered event) {

@@ -1,0 +1,49 @@
+{
+  "onboarding": {
+    "quiz": {
+      "back": "Back",
+      "skip": "Skip",
+      "next": "Next",
+      "finish": "Finish",
+      "progress": "Step {step} of {total}",
+      "styleTitle": "Pick styles you like",
+      "styleSubtitle": "Choose {min} or more.",
+      "style": {
+        "minimal": "Minimal",
+        "street": "Street",
+        "lovely": "Lovely",
+        "casual": "Casual",
+        "office": "Office",
+        "vintage": "Vintage"
+      },
+      "categoryTitle": "What do you shop for?",
+      "categorySubtitle": "We'll show these first.",
+      "category": {
+        "outer": "Outer",
+        "knit": "Knit",
+        "dress": "Dress",
+        "pants": "Pants",
+        "skirts": "Skirts",
+        "shoes": "Shoes",
+        "bags": "Bags",
+        "skincare": "Skincare",
+        "makeup": "Makeup",
+        "hair": "Hair"
+      },
+      "sizeTitle": "Your usual size",
+      "sizeSubtitle": "Pick your country's size. We convert it.",
+      "sizeSystem": "Size system",
+      "sizeTops": "Tops",
+      "budgetTitle": "Budget per item",
+      "budgetSubtitle": "Pick the range you usually spend.",
+      "error": "We couldn't save your answers. Try again.",
+      "doneTitle": "Your feed is ready",
+      "doneSubtitle": "Here's a welcome gift.",
+      "doneSaved": "Your style answers are saved.",
+      "couponKicker": "WELCOME",
+      "couponValue": "20% off",
+      "couponTerms": "First order · up to {cap} off",
+      "startShopping": "Start shopping"
+    }
+  }
+}

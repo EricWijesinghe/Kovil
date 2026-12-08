@@ -1,0 +1,36 @@
+name: zap-edge
+
+# OWASP ZAP baseline against the public production hosts. Manual only; reports uploaded as artifacts.
+# Passive scan only (no attacks), so it is safe to run against prod.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zap-edge
+  cancel-in-progress: false
+
+jobs:
+  baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [https://kovilstyle.com, https://app.kovilstyle.com, https://console.kovilstyle.com, https://api.kovilstyle.com]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: ZAP baseline
+        uses: zaproxy/action-baseline@de8ad967d3548d44ef623df22cf95c3b0baf8b25 # v0.15.0
+        with:
+          target: ${{ matrix.target }}
+          cmd_options: "-a -m 5 -T 20"
+          rules_file_name: .zap/rules.tsv
+          fail_action: false
+          allow_issue_writing: false
+          artifact_name: zap-${{ strategy.job-index }}

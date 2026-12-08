@@ -318,6 +318,11 @@
         "reset": "Reset"
       },
       "loadMore": "Load more"
+    },
+    "openApp": {
+      "title": "Shop this in the KOVIL app",
+      "open": "Open in app",
+      "close": "Not now"
     }
   },
   "shop": {
@@ -448,7 +453,8 @@
       "loadMore": "Load more"
     },
     "address": "Address",
-    "contact": "Contact"
+    "contact": "Contact",
+    "forReference": "Inch values are for reference."
   },
   "auth": {
     "signIn": "Sign in",
@@ -462,6 +468,11 @@
     "verify": "Verify",
     "noAccount": "New here? Create an account",
     "haveAccount": "Already have an account? Sign in",
+    "birthDate": "Date of birth",
+    "consent": {
+      "required": "I agree to the terms and privacy policy (required)",
+      "marketing": "Marketing messages (optional)"
+    },
     "method": {
       "password": "Password",
       "emailOtp": "Email code",
@@ -473,7 +484,10 @@
       "CREDENTIALS_INVALID": "Check your email and password.",
       "CODE_INVALID": "Enter the 6-digit code.",
       "EMAIL_INVALID": "Enter a valid email.",
-      "PHONE_INVALID": "Enter a valid Korean mobile number."
+      "PHONE_INVALID": "Enter a valid Korean mobile number.",
+      "EMAIL_TAKEN": "This email is already registered. Sign in instead.",
+      "AGE_RESTRICTED": "Sign-up is available from age 14. Enter a valid date of birth (YYYY-MM-DD).",
+      "CONSENT_REQUIRED": "Agree to the required terms to continue."
     }
   },
   "seller": {
@@ -1326,7 +1340,8 @@
       "off": "{{amount}} off",
       "percentOff": "{{percent}}% off",
       "sellerFunded": "Seller coupon",
-      "platformFunded": "Platform coupon"
+      "platformFunded": "Platform coupon",
+      "expiringSoon": "{{count}} coupon(s) expire within {{days}} days. Use them before they lapse."
     },
     "checkout": {
       "applyTitle": "Coupons",
@@ -1673,7 +1688,8 @@
     "privacy": "Privacy Policy",
     "refund": "Withdrawal and refunds",
     "youth": "Youth Protection Policy",
-    "business": "Business information"
+    "business": "Business information",
+    "copyright": "© 2026 Eric Wijesinghe <EricWijesinghe@hotmail.com>. All rights reserved."
   },
   "newcomer": {
     "hub": {
@@ -2100,5 +2116,67 @@
     "hideToday": "Don't show today",
     "skip": "Skip",
     "skipIn": "Skip in {seconds} seconds"
+  },
+  "sellerStaff": {
+    "title": "Staff and permissions",
+    "loadFailed": "Could not load staff.",
+    "retry": "Try again",
+    "remove": "Remove",
+    "changeTo": "Change to {role}",
+    "invite": {
+      "phone": "Staff phone number",
+      "hint": "Enter the phone number of an existing KOVIL account. Settlement account and sales are visible to the representative only.",
+      "submit": "Invite staff"
+    },
+    "roles": {
+      "REPRESENTATIVE": "Representative",
+      "PRODUCTS": "Products",
+      "ORDERS_CS": "Orders and CS"
+    },
+    "permissions": {
+      "products": "Products",
+      "orders": "Orders",
+      "cs": "CS",
+      "settlement": "Settlement and sales",
+      "staff": "Staff"
+    },
+    "errors": {
+      "phoneInvalid": "Enter a phone number with country code, for example +82 10 1234 5678.",
+      "inviteFailed": "Could not invite. Check the number and try again.",
+      "roleFailed": "Could not change the role.",
+      "removeFailed": "Could not remove this staff member."
+    }
+  },
+  "roles": {
+    "CUSTOMER": "Customer",
+    "SELLER": "Seller",
+    "STAFF": "Staff",
+    "ADMIN": "Owner",
+    "DEVELOPER": "Developer / Super User"
+  },
+  "community": {
+    "tab": "Community",
+    "title": "Community",
+    "tabs": {
+      "ootd": "Outfits",
+      "questions": "Questions"
+    },
+    "guest": {
+      "title": "Browsing as a guest",
+      "body": "Sign in to post, comment and like.",
+      "signIn": "Sign in"
+    },
+    "error": "Could not load the community.",
+    "retry": "Try again",
+    "more": "Load more",
+    "empty": {
+      "ootd": "No outfits yet. Be the first to share one.",
+      "questions": "No questions yet."
+    },
+    "likes": "{count} likes",
+    "comments": "{count} comments",
+    "author": {
+      "unknown": "Member"
+    }
   }
 }

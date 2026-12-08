@@ -8,9 +8,9 @@ import com.kovil.shared.security.Principals;
 import com.kovil.user.api.UserAccounts;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
-import java.util.Set;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -38,8 +38,11 @@ public class StepUpController {
   @PostMapping("/step-up")
   @PreAuthorize("isAuthenticated()")
   public AuthDtos.StepUpToken issue(
-      @AuthenticationPrincipal Jwt jwt, @Valid @RequestBody AuthDtos.StepUpRequest body) {
-    Actor caller = new Actor(accounts.require(Principals.publicId(jwt)).id(), Set.of());
+      @AuthenticationPrincipal Jwt jwt,
+      Authentication authentication,
+      @Valid @RequestBody AuthDtos.StepUpRequest body) {
+    Actor caller =
+        new Actor(accounts.require(Principals.publicId(jwt)).id(), Actor.rolesOf(authentication));
     return stepUp.issue(caller, body.code(), body.channel());
   }
 
@@ -49,9 +52,11 @@ public class StepUpController {
   @PreAuthorize("isAuthenticated()")
   public void sendOtp(
       @AuthenticationPrincipal Jwt jwt,
+      Authentication authentication,
       @Valid @RequestBody AuthDtos.StepUpOtpRequest body,
       HttpServletRequest request) {
-    Actor caller = new Actor(accounts.require(Principals.publicId(jwt)).id(), Set.of());
+    Actor caller =
+        new Actor(accounts.require(Principals.publicId(jwt)).id(), Actor.rolesOf(authentication));
     stepUp.sendOtp(caller, body.channel(), ClientInfo.from(request));
   }
 }

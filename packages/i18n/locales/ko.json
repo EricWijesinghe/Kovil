@@ -318,6 +318,11 @@
         "reset": "초기화"
       },
       "loadMore": "더 보기"
+    },
+    "openApp": {
+      "title": "KOVIL 앱에서 보기",
+      "open": "앱에서 열기",
+      "close": "나중에"
     }
   },
   "shop": {
@@ -448,7 +453,8 @@
       "loadMore": "더 보기"
     },
     "address": "주소",
-    "contact": "연락처"
+    "contact": "연락처",
+    "forReference": "인치 값은 참고용입니다."
   },
   "auth": {
     "signIn": "로그인",
@@ -462,6 +468,11 @@
     "verify": "확인",
     "noAccount": "처음이신가요? 회원가입",
     "haveAccount": "이미 계정이 있나요? 로그인",
+    "birthDate": "생년월일",
+    "consent": {
+      "required": "이용약관 및 개인정보 처리방침에 동의합니다 (필수)",
+      "marketing": "마케팅 정보 수신 (선택)"
+    },
     "method": {
       "password": "비밀번호",
       "emailOtp": "이메일 인증",
@@ -473,7 +484,10 @@
       "CREDENTIALS_INVALID": "이메일과 비밀번호를 확인해 주세요.",
       "CODE_INVALID": "6자리 인증번호를 입력해 주세요.",
       "EMAIL_INVALID": "올바른 이메일을 입력해 주세요.",
-      "PHONE_INVALID": "올바른 휴대폰 번호를 입력해 주세요."
+      "PHONE_INVALID": "올바른 휴대폰 번호를 입력해 주세요.",
+      "EMAIL_TAKEN": "이미 가입된 이메일입니다. 로그인해 주세요.",
+      "AGE_RESTRICTED": "만 14세 이상만 가입할 수 있습니다. 생년월일(YYYY-MM-DD)을 확인해 주세요.",
+      "CONSENT_REQUIRED": "필수 약관에 동의해야 가입할 수 있습니다."
     }
   },
   "seller": {
@@ -1326,7 +1340,8 @@
       "off": "{{amount}} 할인",
       "percentOff": "{{percent}}% 할인",
       "sellerFunded": "판매자 쿠폰",
-      "platformFunded": "플랫폼 쿠폰"
+      "platformFunded": "플랫폼 쿠폰",
+      "expiringSoon": "{{days}}일 안에 만료되는 쿠폰이 {{count}}장 있습니다. 만료 전에 사용하세요."
     },
     "checkout": {
       "applyTitle": "쿠폰",
@@ -1673,7 +1688,8 @@
     "privacy": "개인정보처리방침",
     "refund": "청약철회·환불 정책",
     "youth": "청소년보호정책",
-    "business": "사업자 정보"
+    "business": "사업자 정보",
+    "copyright": "© 2026 Eric Wijesinghe <EricWijesinghe@hotmail.com>. All rights reserved."
   },
   "newcomer": {
     "hub": {
@@ -2100,5 +2116,67 @@
     "hideToday": "오늘 하루 보지 않기",
     "skip": "건너뛰기",
     "skipIn": "{seconds}초 후 건너뛰기"
+  },
+  "sellerStaff": {
+    "title": "직원 및 권한",
+    "loadFailed": "직원 목록을 불러오지 못했어요.",
+    "retry": "다시 시도",
+    "remove": "삭제",
+    "changeTo": "{role}(으)로 변경",
+    "invite": {
+      "phone": "직원 전화번호",
+      "hint": "기존 KOVIL 계정의 전화번호를 입력하세요. 정산 계좌와 매출은 대표만 볼 수 있어요.",
+      "submit": "직원 초대"
+    },
+    "roles": {
+      "REPRESENTATIVE": "대표",
+      "PRODUCTS": "상품",
+      "ORDERS_CS": "주문·CS"
+    },
+    "permissions": {
+      "products": "상품",
+      "orders": "주문",
+      "cs": "CS",
+      "settlement": "정산·매출",
+      "staff": "직원"
+    },
+    "errors": {
+      "phoneInvalid": "국가번호를 포함한 전화번호를 입력하세요. 예: +82 10 1234 5678",
+      "inviteFailed": "초대하지 못했어요. 번호를 확인하고 다시 시도하세요.",
+      "roleFailed": "권한을 변경하지 못했어요.",
+      "removeFailed": "직원을 삭제하지 못했어요."
+    }
+  },
+  "roles": {
+    "CUSTOMER": "고객",
+    "SELLER": "판매자",
+    "STAFF": "직원",
+    "ADMIN": "오너",
+    "DEVELOPER": "개발자 / 슈퍼 유저"
+  },
+  "community": {
+    "tab": "커뮤니티",
+    "title": "커뮤니티",
+    "tabs": {
+      "ootd": "코디",
+      "questions": "질문"
+    },
+    "guest": {
+      "title": "비회원으로 둘러보는 중",
+      "body": "로그인하면 글쓰기, 댓글, 좋아요를 할 수 있어요.",
+      "signIn": "로그인"
+    },
+    "error": "커뮤니티를 불러오지 못했어요.",
+    "retry": "다시 시도",
+    "more": "더 보기",
+    "empty": {
+      "ootd": "아직 코디가 없어요. 첫 코디를 올려 보세요.",
+      "questions": "아직 질문이 없어요."
+    },
+    "likes": "좋아요 {count}개",
+    "comments": "댓글 {count}개",
+    "author": {
+      "unknown": "회원"
+    }
   }
 }
