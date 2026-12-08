@@ -39,6 +39,14 @@ public class PromoService implements PromoApi {
     return repo.walletCoupons(userId, WALLET_LIMIT).stream().map(PromoService::toWallet).toList();
   }
 
+  @Override
+  @Transactional
+  public void issueStyleSurveyCoupon(long userId) {
+    if (repo.insertWallet(STYLE_SURVEY_COUPON_ID, userId)) {
+      events.publishEvent(new CouponIssued(STYLE_SURVEY_COUPON_ID, userId));
+    }
+  }
+
   @Transactional
   public WalletCoupon claim(long userId, String rawCode) {
     String code = CouponCodes.normalize(rawCode);

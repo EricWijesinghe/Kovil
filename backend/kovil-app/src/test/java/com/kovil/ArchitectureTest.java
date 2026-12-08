@@ -45,6 +45,7 @@ class ArchitectureTest {
           "priceprotect",
           "analytics",
           "referral",
+          "survey",
           "promo",
           "recent",
           "fit",
