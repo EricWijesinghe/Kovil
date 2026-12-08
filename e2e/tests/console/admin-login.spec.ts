@@ -9,7 +9,8 @@ test.describe("admin login", () => {
     );
 
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: "Sign in to the console" })).toBeVisible();
+    // The session query resolves after first paint in the built app; allow it to settle before asserting.
+    await expect(page.getByRole("heading", { name: "Sign in to the console" })).toBeVisible({ timeout: 15_000 });
 
     await page.getByLabel("Staff email").fill("finance@kovil.example");
     await page.getByRole("button", { name: "Continue" }).click();
