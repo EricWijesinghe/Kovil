@@ -16,6 +16,7 @@ import com.kovil.shared.web.ApiException;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import com.kovil.system.SettingsService;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -31,7 +32,7 @@ class PromoServiceTest {
   private final PromoRepository repo = mock(PromoRepository.class);
   private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
   private final PromoService service =
-      new PromoService(repo, events, Clock.fixed(NOW, ZoneOffset.UTC));
+      new PromoService(repo, events, Clock.fixed(NOW, ZoneOffset.UTC), mock(SettingsService.class));
 
   @Test
   void stoppingIssuanceDoesNotRevokeHeldCoupon() {

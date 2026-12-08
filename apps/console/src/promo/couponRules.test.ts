@@ -49,6 +49,8 @@ describe("canStopCoupon", () => {
     expect(canStopCoupon({ funding: "SELLER", status: "PAUSED" })).toBe(true);
     expect(canStopCoupon({ funding: "PLATFORM", status: "ACTIVE" })).toBe(false);
     expect(canStopCoupon({ funding: "SELLER", status: "STOPPED" })).toBe(false);
+  });
+});
 
 describe("isHighDiscount", () => {
   it("flags percentage coupons strictly above the threshold only", () => {

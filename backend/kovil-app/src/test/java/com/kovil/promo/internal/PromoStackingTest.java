@@ -95,6 +95,10 @@ class PromoStackingTest {
         1,
         null,
         0,
-        "ACTIVE");
+        "ACTIVE",
+        "DOWNLOAD",
+        true,
+        false,
+        List.of());
   }
 }

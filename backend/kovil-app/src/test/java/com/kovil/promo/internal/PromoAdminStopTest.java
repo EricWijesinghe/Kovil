@@ -117,6 +117,10 @@ class PromoAdminStopTest {
         1,
         null,
         0,
-        status);
+        status,
+        "DOWNLOAD",
+        true,
+        false,
+        List.of());
   }
 }

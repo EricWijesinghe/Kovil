@@ -5,7 +5,6 @@ import { errorMessage } from "../api/errors";
 import { Gate } from "../ui/Gate";
 import { Button, Failed, Field, Loading, Muted, PageTitle, Panel } from "../ui/primitives";
 import { t } from "../i18n/useT";
-import { canManageSellerCoupons } from "../auth/policy";
 import { type CouponForm, parseUserIds, toCreateRequest, validateCouponForm } from "./couponRules";
 import { PROMO_QUERY_KEY as QUERY_KEY, promoApi } from "./promoClient";
 import { SellerCouponReview } from "./SellerCouponReview";
@@ -18,10 +17,10 @@ const EMPTY_FORM: CouponForm = {
 
 /** Coupon administration: define coupons, pause or resume, and auto-issue to users. */
 export function CouponAdminScreen() {
-  return <Gate min="ADMIN">{(me) => <CouponAdmin canManage={canManageSellerCoupons(me.role)} />}</Gate>;
+  return <Gate min="ADMIN">{() => <CouponAdmin />}</Gate>;
 }
 
-function CouponAdmin({ canManage }: { canManage: boolean }) {
+function CouponAdmin() {
   const list = useQuery({ queryKey: QUERY_KEY, queryFn: () => promoApi.list() });
   const [created, setCreated] = useState<CreatedCoupon | null>(null);
   const [tab, setTab] = useState<CouponTab>("all");
