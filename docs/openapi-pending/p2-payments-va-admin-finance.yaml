@@ -1,0 +1,80 @@
+# Pending contract fragment for ADM-14 / 2-10 (virtual-account finance and payment exceptions).
+# Fold into packages/api/openapi.yaml, then regenerate packages/api/src/schema.ts.
+paths:
+  /v1/admin/payments/virtual-accounts:
+    get:
+      summary: List virtual accounts by deposit status (finance:payment:read)
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [WAITING_FOR_DEPOSIT, CONFIRMED, EXPIRED, FAILED]
+            default: WAITING_FOR_DEPOSIT
+      responses:
+        "200":
+          description: Virtual accounts
+        "403":
+          description: Missing finance:payment:read
+  /v1/admin/payments/exceptions:
+    get:
+      summary: List payment exceptions by status (finance:payment:read)
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [OPEN, REFUNDED]
+            default: OPEN
+      responses:
+        "200":
+          description: Payment exceptions (overpayment, amount mismatch, refund-account error)
+        "403":
+          description: Missing finance:payment:read
+  /v1/admin/payments/exceptions/{id}/refund:
+    post:
+      summary: Refund an open payment exception (finance:payment:refund, step-up 2FA, reason required)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: X-Step-Up-Token
+          in: header
+          required: false
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason:
+                  type: string
+                refundAccount:
+                  type: object
+                  description: Required for virtual-account payments.
+                  required: [bankCode, accountNumber, holderName]
+                  properties:
+                    bankCode:
+                      type: string
+                    accountNumber:
+                      type: string
+                    holderName:
+                      type: string
+      responses:
+        "202":
+          description: Refund accepted; settles asynchronously at the PG
+        "412":
+          description: STEP_UP_REQUIRED
+        "409":
+          description: Exception already resolved
+        "422":
+          description: Reason missing or refund account invalid

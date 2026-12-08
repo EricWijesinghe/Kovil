@@ -3,7 +3,7 @@ import { primaryRole, type Role } from "../auth/policy";
 import { stepUpHeaders, type StepUpIssued } from "../auth/stepUp";
 import type {
   AdminMeDto, AdminUser, AdminUserDto, AuditEntry, ChangeRequest, KpiSummary, LoginChallenge,
-  AdminOrderItem, Me, Page, PaymentRefunds, Payout, PayoutStatus, ReconciliationReport, WeeklyStatement, ReviewDetail, ReviewItem, SellerItem, SettingItem,
+  AdminOrderItem, ExceptionRefundBody, Me, Page, PaymentExceptionRow, PaymentRefunds, Payout, VirtualAccountRow, PayoutStatus, ReconciliationReport, WeeklyStatement, ReviewDetail, ReviewItem, SellerItem, SettingItem,
   TrackingAnomalyItem, TrackingAnomalyType,
 } from "./types";
 
@@ -73,6 +73,10 @@ export const createAdminApi = (api: ApiClient) => ({
     api.get<PaymentRefunds[]>("/v1/admin/refunds", { orderId, overseasOnly: String(overseasOnly) }),
   resendCertificate: (paymentId: string) =>
     api.send<void>("POST", `/v1/admin/refunds/${paymentId}/resend-certificate`),
+  virtualAccounts: (status: string) => api.get<VirtualAccountRow[]>("/v1/admin/payments/virtual-accounts", { status }),
+  paymentExceptions: (status: string) => api.get<PaymentExceptionRow[]>("/v1/admin/payments/exceptions", { status }),
+  refundException: (id: string, body: ExceptionRefundBody, stepUpToken?: string) =>
+    api.send<void>("POST", `/v1/admin/payments/exceptions/${id}/refund`, body, stepUpHeaders(stepUpToken)),
   weeklyStatement: (date?: string) => api.get<WeeklyStatement>("/v1/admin/settlement/weekly", { date }),
 
   settings: () => api.get<SettingItem[]>("/v1/admin/settings"),
