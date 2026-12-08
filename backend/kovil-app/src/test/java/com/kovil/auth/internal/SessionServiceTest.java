@@ -25,7 +25,16 @@ class SessionServiceTest {
   private final UserAccounts accounts = mock(UserAccounts.class);
   private final RateLimiter limiter = (key, rule) -> {};
   private final SessionService sessions =
-      new SessionService(tokens, refreshTokens, events, accounts, limiter);
+      new SessionService(
+          tokens,
+          refreshTokens,
+          events,
+          accounts,
+          limiter,
+          new DeveloperBootstrap(
+              new DeveloperBootstrapProperties(null, null),
+              accounts,
+              mock(com.kovil.audit.AuditWriter.class)));
 
   @Test
   void staffAccountCannotSignInWithPassword() {

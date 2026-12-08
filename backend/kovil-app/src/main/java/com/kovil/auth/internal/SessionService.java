@@ -28,21 +28,26 @@ public class SessionService {
   private final LoginEvents events;
   private final UserAccounts accounts;
   private final RateLimiter limiter;
+  private final DeveloperBootstrap bootstrap;
 
   SessionService(
       TokenService tokens,
       RefreshTokenService refreshTokens,
       LoginEvents events,
       UserAccounts accounts,
-      RateLimiter limiter) {
+      RateLimiter limiter,
+      DeveloperBootstrap bootstrap) {
     this.tokens = tokens;
     this.refreshTokens = refreshTokens;
     this.events = events;
     this.accounts = accounts;
     this.limiter = limiter;
+    this.bootstrap = bootstrap;
   }
 
-  AuthDtos.Session start(UserAccount user, LoginEvents.Method method, ClientInfo info) {
+  AuthDtos.Session start(UserAccount login, LoginEvents.Method method, ClientInfo info) {
+    // Every sign-in path lands here, so the first login of the configured account gets DEVELOPER.
+    UserAccount user = bootstrap.apply(login);
     Audience audience = audienceOf(user);
     if (audience == Audience.STAFF && !STAFF_METHODS.contains(method)) {
       // Staff must pass TOTP or a passkey; password and OTP sign-in cannot mint a staff session.

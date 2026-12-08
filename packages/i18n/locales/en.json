@@ -1681,7 +1681,8 @@
     "privacy": "Privacy Policy",
     "refund": "Withdrawal and refunds",
     "youth": "Youth Protection Policy",
-    "business": "Business information"
+    "business": "Business information",
+    "copyright": "© 2026 Eric Wijesinghe <EricWijesinghe@hotmail.com>. All rights reserved."
   },
   "newcomer": {
     "hub": {
@@ -2138,5 +2139,12 @@
       "roleFailed": "Could not change the role.",
       "removeFailed": "Could not remove this staff member."
     }
+  },
+  "roles": {
+    "CUSTOMER": "Customer",
+    "SELLER": "Seller",
+    "STAFF": "Staff",
+    "ADMIN": "Owner",
+    "DEVELOPER": "Developer / Super User"
   }
 }
