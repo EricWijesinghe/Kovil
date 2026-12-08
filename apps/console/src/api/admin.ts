@@ -69,10 +69,10 @@ export const createAdminApi = (api: ApiClient) => ({
   stepUp: (code: string) => api.send<StepUpIssued>("POST", "/v1/auth/step-up", { code }),
   rejectPayout: (id: string) => api.send<Payout>("POST", `/v1/admin/payouts/${id}/reject`),
   feeCommission: () => api.get<FeeVersion[]>("/v1/admin/fee-policies/commission"),
-  changeCommissionFee: (body: { categoryId: number | null; rateBp: number; effectiveFrom?: string }) =>
+  changeCommissionFee: (body: { categoryId: number | null; rateBp: number; effectiveFrom?: string | undefined }) =>
     api.send<FeeChangeResult>("POST", "/v1/admin/fee-policies/commission", body),
   feePaymentMethods: () => api.get<PaymentFee[]>("/v1/admin/fee-policies/payment-methods"),
-  changePaymentFee: (body: { method: PaymentFeeMethod; rateBp: number; effectiveFrom?: string }) =>
+  changePaymentFee: (body: { method: PaymentFeeMethod; rateBp: number; effectiveFrom?: string | undefined }) =>
     api.send<FeeChangeResult>("POST", "/v1/admin/fee-policies/payment-methods", body),
   proposePayoutBatch: () => api.send<{ batchId: string; proposed: number }>("POST", "/v1/admin/payouts/batches"),
   reconciliation: (date?: string) => api.get<ReconciliationReport>("/v1/admin/settlement/reconciliation", { date }),
