@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canCancel, paidPhase, shipmentLabel } from "./status";
+import { cancelMode, cancelRequestPending, paidPhase, shipmentLabel } from "./status";
 import type { Order, Shipment } from "../api/commerceTypes";
 
 const order = (status: Order["status"], sellerStatus: Order["sellers"][number]["status"]): Pick<Order, "status" | "sellers"> => ({
@@ -7,12 +7,27 @@ const order = (status: Order["status"], sellerStatus: Order["sellers"][number]["
   sellers: [{ sellerId: "s", status: sellerStatus, items: [], shipment: null }],
 });
 
-describe("canCancel", () => {
-  it("allows cancel only when paid and not yet shipped", () => {
-    expect(canCancel(order("PAID", "PAID"))).toBe(true);
-    expect(canCancel(order("PAID", "PREPARING"))).toBe(true);
-    expect(canCancel(order("PAID", "SHIPPED"))).toBe(false);
-    expect(canCancel(order("CREATED", "PENDING"))).toBe(false);
+describe("cancelMode", () => {
+  it("is instant before the seller confirms", () => {
+    expect(cancelMode(order("PAID", "PAID"))).toBe("instant");
+  });
+  it("becomes a request once the seller is preparing", () => {
+    expect(cancelMode(order("PAID", "PREPARING"))).toBe("request");
+  });
+  it("is closed after shipment or when not paid", () => {
+    expect(cancelMode(order("PAID", "SHIPPED"))).toBeNull();
+    expect(cancelMode(order("PAID", "DELIVERED"))).toBeNull();
+    expect(cancelMode(order("CREATED", "PENDING"))).toBeNull();
+    expect(cancelMode(order("CANCELLED", "CANCELLED"))).toBeNull();
+  });
+});
+
+describe("cancelRequestPending", () => {
+  it("is true only while the seller has not responded", () => {
+    const base = order("PAID", "PREPARING");
+    expect(cancelRequestPending({ ...base, cancelRequest: { status: "PENDING", requestedAt: "2026-01-01T00:00:00Z" } })).toBe(true);
+    expect(cancelRequestPending({ ...base, cancelRequest: { status: "REJECTED", requestedAt: "2026-01-01T00:00:00Z" } })).toBe(false);
+    expect(cancelRequestPending(base)).toBe(false);
   });
 });
 

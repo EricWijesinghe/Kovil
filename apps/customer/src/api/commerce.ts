@@ -31,6 +31,12 @@ export const cancelMyOrder = (token: string, id: string, reasonCode: string) =>
     method: "POST", token, body: { reasonCode }, idempotencyKey: newIdempotencyKey(),
   });
 
+/** Seller-approved cancel after preparation starts (C-47). Refund runs only if the seller approves. */
+export const requestMyOrderCancel = (token: string, id: string, reasonCode: string) =>
+  apiRequest<Order>(`/v1/orders/${encodeURIComponent(id)}/cancel-request`, {
+    method: "POST", token, body: { reasonCode }, idempotencyKey: newIdempotencyKey(),
+  });
+
 /** Called from the Toss success redirect. The server re-checks the amount against the order before approval. */
 export const confirmPayment = (token: string, input: { paymentKey: string; orderId: string; amount: number }) =>
   apiRequest<PaymentConfirmResult>("/v1/payments/confirm", { method: "POST", token, body: input, idempotencyKey: newIdempotencyKey() });

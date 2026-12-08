@@ -9,7 +9,7 @@ import { useSession } from "../../../src/session/SessionProvider";
 import { OrderTimeline } from "../../../src/shipping/OrderTimeline";
 import { ReturnEntryButton } from "../../../src/returns/ReturnEntryButton";
 import { ReviewEntryButton } from "../../../src/reviews/ReviewEntryButton";
-import { canCancel, paidPhase, shipmentLabel } from "../../../src/orders/status";
+import { cancelMode, cancelRequestPending, paidPhase, shipmentLabel } from "../../../src/orders/status";
 import { PurchaseConfirmButton } from "../../../src/purchase/PurchaseConfirmButton";
 import { ReceiptLinks } from "../../../src/purchase/ReceiptLinks";
 
@@ -36,6 +36,8 @@ export default function OrderDetailScreen() {
   if (state.status === "error") return <Screen><Failed text={t("order.errorGeneric")} retryLabel={t("c.retry")} onRetry={load} /></Screen>;
   const { order } = state;
   const phase = paidPhase(order);
+  const mode = cancelMode(order);
+  const requestPending = cancelRequestPending(order);
   return (
     <Screen>
       <Txt variant="title">{order.orderNo}</Txt>
@@ -60,17 +62,23 @@ export default function OrderDetailScreen() {
       <GlassCard strong>
         <Txt>{t("order.total")}: {formatKrw(order.totalKrw)}</Txt>
       </GlassCard>
-      {canCancel(order) ? (
-        <Button label={t("order.cancel")} kind="danger" onPress={() => setCancelOpen(true)} />
+      {requestPending ? (
+        <GlassCard>
+          <Txt variant="caption" dim>{t("c2.cancel.pendingHint")}</Txt>
+        </GlassCard>
       ) : null}
-      {token && (canCancel(order) || cancelOpen) ? (
-        // Stays mounted after cancelling so the refund notice can show; order is already CANCELLED by then.
+      {mode && !requestPending ? (
+        <Button label={t(mode === "request" ? "c2.cancel.requestEntry" : "order.cancel")} kind="danger" onPress={() => setCancelOpen(true)} />
+      ) : null}
+      {token && (mode || cancelOpen) ? (
+        // Stays mounted after cancelling so the done or requested notice can show; mode is null once cancelled instantly.
         <CancelSheet
           visible={cancelOpen}
+          mode={mode}
           order={order}
           token={token}
           onClose={() => setCancelOpen(false)}
-          onCancelled={(cancelled) => setState({ status: "ready", order: cancelled })}
+          onChanged={(updated) => setState({ status: "ready", order: updated })}
         />
       ) : null}
       {order.status === "PAID" ? <ReturnEntryButton orderId={order.id} /> : null}
