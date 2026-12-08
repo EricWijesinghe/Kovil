@@ -12,19 +12,19 @@ test.describe("flow 10: inquiry chat, 24h no reply, admin escalation", () => {
   });
 
   test("step 2 · Inquiry chat room (translated), product card pinned", async ({ page }) => {
-    test.fixme(true, "Buyer chat room is Expo-only (apps/customer qna/inbox); no Playwright target");
+    test.fixme(true, "Buyer chat room is in apps/customer ( qna/inbox); not in demo export yet");
     await page.getByRole("region", { name: "Product" }).waitFor();
     await page.getByRole("button", { name: "Show original" }).first().waitFor();
   });
 
   test("step 3 · View original message", async ({ page }) => {
-    test.fixme(true, "Buyer chat original-message toggle is Expo-only; no Playwright target");
+    test.fixme(true, "Buyer chat original-message toggle is in apps/customer; not in demo export yet");
     await page.getByRole("button", { name: "Show original" }).first().click();
     await page.getByText("Original").first().waitFor();
   });
 
   test("step 4 · Seller inquiry chat (reply in Korean, buyer text translated)", async ({ page }) => {
-    test.fixme(true, "Seller center chat is Expo-only (apps/customer seller tabs); no Playwright target");
+    test.fixme(true, "Seller center chat is in apps/customer ( seller tabs); not in demo export yet");
     await page.getByRole("textbox", { name: "Reply" }).fill("Thank you for your question");
     await page.getByRole("button", { name: "Send" }).click();
   });

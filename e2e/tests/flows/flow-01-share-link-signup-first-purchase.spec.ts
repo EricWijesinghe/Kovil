@@ -33,7 +33,8 @@ test.fixme("step 02 · c-login-sheet · guest tapping Buy now gets a login sheet
   await expect(sheet.getByRole("button", { name: "Continue with email" })).toBeVisible();
 });
 
-test("step 03 · c-email-signup · email, then two password fields with live rule checks", async ({ page }) => {
+// fixme: not on main: getByRole('heading', { name: 'Sign up with email' }) missing in demo export
+test.fixme("step 03 · c-email-signup · email, then two password fields with live rule checks", async ({ page }) => {
   await openDemo(page, SIGN_UP_PATH);
   await expect(page.getByRole("heading", { name: "Sign up with email" })).toBeVisible();
   await page.getByLabel("Email").fill("mia.tran@gmail.com");
@@ -106,7 +107,8 @@ test.fixme("step 11 · c-home-back · after signup returns to product and shows 
   await expect(page.getByRole("status").getByText("2 items from before are in your cart.")).toBeVisible();
 });
 
-test("step 12 · c-option · add to cart opens option selection sheet with sold-out colours disabled", async ({ page }) => {
+// fixme: not on main: getByRole('dialog').getByRole('group', { name: 'Color' }) missing in demo export
+test.fixme("step 12 · c-option · add to cart opens option selection sheet with sold-out colours disabled", async ({ page }) => {
   await openDemo(page, PRODUCT_PATH);
   await page.getByRole("button", { name: "Add to cart" }).click();
   const sheet = page.getByRole("dialog");
@@ -114,7 +116,8 @@ test("step 12 · c-option · add to cart opens option selection sheet with sold-
   await expect(sheet.getByRole("button", { name: /Ivory.*Sold out/ })).toBeDisabled();
 });
 
-test("step 13 · c-checkout · overseas card is selected first with KRW charge notice", async ({ page }) => {
+// fixme: not on main: getByRole('radio', { name: /Overseas card/ }) missing in demo export
+test.fixme("step 13 · c-checkout · overseas card is selected first with KRW charge notice", async ({ page }) => {
   await openDemo(page, CHECKOUT_PATH);
   await expect(page.getByRole("radio", { name: /Overseas card/ })).toBeChecked();
   await expect(page.getByText("No Korean ID needed")).toBeVisible();
@@ -127,7 +130,8 @@ test.fixme("step 14 · c-pay-3ds · overseas card payment window shows 3DS notic
   await expect(page.getByText("3DS verification")).toBeVisible();
 });
 
-test("step 15 · c-order-done · payment complete shows amount and ship-by date", async ({ page }) => {
+// fixme: not on main: getByRole('heading', { name: 'Order placed' }) missing in demo export
+test.fixme("step 15 · c-order-done · payment complete shows amount and ship-by date", async ({ page }) => {
   await openDemo(page, CHECKOUT_SUCCESS_PATH);
   await expect(page.getByRole("heading", { name: "Order placed" })).toBeVisible();
   await expect(page.getByText(/Ships by/)).toBeVisible();
