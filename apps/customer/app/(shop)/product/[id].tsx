@@ -86,7 +86,7 @@ export default function ProductScreen() {
           </Press>
         </View>
         <ProductGallery images={p.images} width={imgW} title={p.title} heroId={p.id} />
-        <GlassCard strong style={{ padding: space.xl, gap: space.md }}>
+        <GlassCard style={{ padding: space.xl, gap: space.md }}>
           <ProductBadges isNew={!!p.isNew} isBest={!!p.isBest} />
           <Txt variant="caption" faint>{p.brand}</Txt>
           <Txt variant="title">{p.title}</Txt>

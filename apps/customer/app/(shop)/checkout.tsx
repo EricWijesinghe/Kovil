@@ -79,6 +79,7 @@ export default function CheckoutScreen() {
       {error ? <Txt tone={color.danger} accessibilityRole="alert">{error}</Txt> : null}
       <Button
         label={busy ? t("order.paying") : t("order.payNow")}
+        kind="pay"
         busy={busy}
         disabled={!addressId || lines.length === 0}
         onPress={() => void pay()}
