@@ -3,6 +3,12 @@ variable "github_repo" {
   description = "owner/name allowed to assume the roles."
 }
 
+# Set when the repo uses immutable OIDC subjects (repo:<owner>@<owner_id>/<name>@<repo_id>). Empty = classic subject.
+variable "github_sub_prefix" {
+  type    = string
+  default = ""
+}
+
 variable "state_bucket_arn" {
   type        = string
   description = "Terraform state bucket the plan and apply roles must read and lock."

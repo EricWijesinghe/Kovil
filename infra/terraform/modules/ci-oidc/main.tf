@@ -7,7 +7,7 @@ data "aws_iam_openid_connect_provider" "github" {
 
 locals {
   account_id = data.aws_caller_identity.current.account_id
-  repo       = "repo:${var.github_repo}"
+  repo       = var.github_sub_prefix != "" ? var.github_sub_prefix : "repo:${var.github_repo}"
   # Each role trusts exactly the GitHub subject(s) that need it. Nothing trusts the bare repo.
   trust = {
     plan   = ["${local.repo}:pull_request", "${local.repo}:environment:${var.apply_environment}"]

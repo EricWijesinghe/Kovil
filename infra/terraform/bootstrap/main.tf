@@ -13,6 +13,7 @@ module "state" {
 module "ci" {
   source              = "../modules/ci-oidc"
   github_repo         = var.github_repo
+  github_sub_prefix   = "repo:EricWijesinghe@48539716/Kovil@1486934383"
   state_bucket_arn    = module.state.bucket_arn
   state_kms_key_arn   = module.state.kms_key_arn
   region              = var.region
