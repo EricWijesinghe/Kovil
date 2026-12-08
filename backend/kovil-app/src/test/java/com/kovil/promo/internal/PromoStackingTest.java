@@ -47,7 +47,8 @@ class PromoStackingTest {
     givenTwoPlatformCoupons("ONE_PER_FUNDING");
 
     assertThatThrownBy(() -> service.preview(5L, ids(), LINES))
-        .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.code()).isEqualTo("COUPON_NOT_APPLICABLE"));
+        .isInstanceOfSatisfying(
+            ApiException.class, e -> assertThat(e.code()).isEqualTo("COUPON_NOT_APPLICABLE"));
   }
 
   @Test

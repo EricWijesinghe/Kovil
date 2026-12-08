@@ -13,10 +13,10 @@ import static org.mockito.Mockito.when;
 
 import com.kovil.promo.api.PromoApi.Line;
 import com.kovil.shared.web.ApiException;
+import com.kovil.system.SettingsService;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
-import com.kovil.system.SettingsService;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;

@@ -57,8 +57,8 @@ public final class PromoDtos {
       String issuanceMode) {}
 
   /**
-   * Seller coupon review queue. {@code highlight} is set when seller-funded coupons exceed
-   * {@code thresholdPct} of active coupons.
+   * Seller coupon review queue. {@code highlight} is set when seller-funded coupons exceed {@code
+   * thresholdPct} of active coupons.
    */
   public record SellerReview(
       List<CouponView> coupons,

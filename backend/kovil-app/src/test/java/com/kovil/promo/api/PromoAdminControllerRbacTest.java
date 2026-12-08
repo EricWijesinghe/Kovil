@@ -13,11 +13,14 @@ class PromoAdminControllerRbacTest {
 
   @Test
   void stopRequiresManageAuthority() throws NoSuchMethodException {
-    Method stop = PromoAdminController.class.getDeclaredMethod("stop", Authentication.class, UUID.class);
+    Method stop =
+        PromoAdminController.class.getDeclaredMethod("stop", Authentication.class, UUID.class);
 
     String expression = stop.getAnnotation(PreAuthorize.class).value();
 
-    assertThat(expression).contains(PromoPermissions.PROMO_MANAGE).doesNotContain(PromoPermissions.PROMO_READ);
+    assertThat(expression)
+        .contains(PromoPermissions.PROMO_MANAGE)
+        .doesNotContain(PromoPermissions.PROMO_READ);
   }
 
   @Test
@@ -26,6 +29,8 @@ class PromoAdminControllerRbacTest {
 
     String expression = review.getAnnotation(PreAuthorize.class).value();
 
-    assertThat(expression).contains(PromoPermissions.PROMO_READ).contains(PromoPermissions.PROMO_MANAGE);
+    assertThat(expression)
+        .contains(PromoPermissions.PROMO_READ)
+        .contains(PromoPermissions.PROMO_MANAGE);
   }
 }

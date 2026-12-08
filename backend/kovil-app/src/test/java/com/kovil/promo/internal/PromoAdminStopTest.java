@@ -40,10 +40,7 @@ class PromoAdminStopTest {
     audit = mock(AuditWriter.class);
     service =
         new PromoAdminService(
-            repo,
-            mock(ApplicationEventPublisher.class),
-            audit,
-            Clock.fixed(NOW, ZoneOffset.UTC));
+            repo, mock(ApplicationEventPublisher.class), audit, Clock.fixed(NOW, ZoneOffset.UTC));
   }
 
   @Test
@@ -67,7 +64,8 @@ class PromoAdminStopTest {
 
     assertThatThrownBy(() -> service.stop(STAFF, id))
         .isInstanceOfSatisfying(
-            ApiException.class, e -> assertThat(e.status()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT));
+            ApiException.class,
+            e -> assertThat(e.status()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT));
     verify(repo, never()).setStatus(any(), anyString());
   }
 
@@ -77,7 +75,8 @@ class PromoAdminStopTest {
     when(repo.findById(id)).thenReturn(Optional.of(coupon(id, "SELLER", "STOPPED")));
 
     assertThatThrownBy(() -> service.setStatus(STAFF, id, "ACTIVE"))
-        .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.status()).isEqualTo(HttpStatus.CONFLICT));
+        .isInstanceOfSatisfying(
+            ApiException.class, e -> assertThat(e.status()).isEqualTo(HttpStatus.CONFLICT));
     verify(repo, never()).setStatus(eq(id), anyString());
   }
 
