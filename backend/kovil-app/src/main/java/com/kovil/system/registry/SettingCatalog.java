@@ -245,6 +245,8 @@ public final class SettingCatalog {
           text("integrations.toss.client_key", "", 120).crit(),
           secret("integrations.toss.secret_key").crit(),
           secret("integrations.toss.webhook_secret").crit(),
+          secret("integrations.toss.payout_secret_key").crit(),
+          secret("integrations.toss.payout_security_key").crit(),
           bool("integrations.solapi.enabled", true).crit(),
           secret("integrations.solapi.api_key").crit(),
           secret("integrations.solapi.api_secret").crit(),

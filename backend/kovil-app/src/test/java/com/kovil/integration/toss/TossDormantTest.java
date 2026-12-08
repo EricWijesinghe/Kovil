@@ -50,7 +50,7 @@ class TossDormantTest {
   private static TossPaymentGateway tossGateway(FakeIntegrationCredentials creds, String envKey) {
     TossProperties props =
         new TossProperties("https://api.tosspayments.com", envKey, "", null, null);
-    return new TossPaymentGateway(props, creds, new ObjectMapper());
+    return new TossPaymentGateway(props, new TossCredentials(creds, props), new ObjectMapper());
   }
 
   private static String hmacBase64(String secret, byte[] body) throws Exception {

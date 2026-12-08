@@ -11,6 +11,7 @@ import com.kovil.shared.security.Actor;
 import com.kovil.shared.security.Role;
 import com.kovil.shared.security.StepUpVerifier;
 import com.kovil.system.live.ConfigEpoch;
+import com.kovil.system.live.ConfigStreamHub;
 import com.kovil.system.registry.SettingJson;
 import com.kovil.system.registry.SettingRegistry;
 import com.kovil.testing.PostgresIntegrationTest;
@@ -67,7 +68,8 @@ class IntegrationSecretsIT extends PostgresIntegrationTest {
             mock(ConfigEpoch.class),
             registry,
             new SettingsRepository(jdbc),
-            Clock.systemUTC());
+            Clock.systemUTC(),
+            new ConfigStreamHub());
     changes =
         new ChangeRequestService(
             Clock.systemUTC(),
