@@ -48,7 +48,12 @@ class PrivacySqlIT extends PostgresIntegrationTest {
     policies = new PolicyService(docs, accs, clock, "https://runbook.example/breach");
     acceptances = new AcceptanceService(docs, accs, clock);
     subjects = new SubjectRepository(jdbc);
-    deletion = new DeletionService(subjects, new RetentionRuleRepository(jdbc), clock);
+    deletion =
+        new DeletionService(
+            subjects,
+            new RetentionRuleRepository(jdbc),
+            new DeletionBlockerRepository(jdbc),
+            clock);
     transfers = new TransferRegister(jdbc, clock);
   }
 
