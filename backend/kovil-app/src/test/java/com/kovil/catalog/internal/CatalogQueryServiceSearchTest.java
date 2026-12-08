@@ -20,10 +20,28 @@ class CatalogQueryServiceSearchTest {
 
   private static final CatalogQueryRepository.SummaryRow POPULAR_ROW =
       new CatalogQueryRepository.SummaryRow(
-          1L, UUID.randomUUID(), "Popular coat", "brand", 39_000L, null, "", Instant.now(), true, "1");
+          1L,
+          UUID.randomUUID(),
+          "Popular coat",
+          "brand",
+          39_000L,
+          null,
+          "",
+          Instant.now(),
+          true,
+          "1");
   private static final CatalogQueryRepository.SummaryRow CARDIGAN_ROW =
       new CatalogQueryRepository.SummaryRow(
-          2L, UUID.randomUUID(), "Wool cardigan", "brand", 42_000L, null, "", Instant.now(), false, "2");
+          2L,
+          UUID.randomUUID(),
+          "Wool cardigan",
+          "brand",
+          42_000L,
+          null,
+          "",
+          Instant.now(),
+          false,
+          "2");
 
   private CatalogQueryRepository queries;
   private CatalogQueryService service;
