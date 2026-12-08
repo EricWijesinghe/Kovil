@@ -65,4 +65,24 @@ export const createPromoAdminApi = (api: ApiClient) => ({
     api.send<{ issued: number }>("POST", `/v1/admin/coupons/${encodeURIComponent(id)}/issue`, { userIds }),
 });
 
+/** In-progress seller coupon for admin review (A2-06). Stop halts new issuance only. */
+export interface SellerCouponReview {
+  id: string;
+  name: string;
+  sellerName: string;
+  kind: CouponKind;
+  percent: number | null;
+  valueKrw: number | null;
+  status: "SCHEDULED" | "ACTIVE";
+}
+
+// shortcut: p2-growth-1 seller coupon admin API not merged; paths assumed, upgrade to openapi when it lands.
+export const createSellerCouponAdminApi = (api: ApiClient) => ({
+  listInProgress: () => api.get<SellerCouponReview[]>("/v1/admin/seller-coupons?status=IN_PROGRESS"),
+  stop: (id: string) => api.send<SellerCouponReview>("POST", `/v1/admin/seller-coupons/${encodeURIComponent(id)}/stop`, {}),
+  getDuplicateRule: () => api.get<{ allowSellerWithKovil: boolean }>("/v1/admin/coupon-rules/duplicate"),
+  setDuplicateRule: (allowSellerWithKovil: boolean) =>
+    api.send<{ allowSellerWithKovil: boolean }>("PUT", "/v1/admin/coupon-rules/duplicate", { allowSellerWithKovil }),
+});
+
 export type PromoAdminApi = ReturnType<typeof createPromoAdminApi>;

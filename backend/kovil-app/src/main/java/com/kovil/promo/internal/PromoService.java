@@ -1,8 +1,11 @@
 package com.kovil.promo.internal;
 
 import com.kovil.promo.api.PromoApi;
+import com.kovil.promo.api.PromoDtos.StoreCoupon;
 import com.kovil.promo.api.PromoDtos.WalletCoupon;
+import com.kovil.promo.api.PromoEvents.CouponExpired;
 import com.kovil.promo.api.PromoEvents.CouponIssued;
+import com.kovil.promo.internal.PromoRepository.ExpiredWallet;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
 import com.kovil.system.SettingsService;
@@ -26,6 +29,9 @@ public class PromoService implements PromoApi {
 
   /** Wallet list cap; soonest-expiring first, so a capped list still shows what expires next. */
   static final int WALLET_LIMIT = 200;
+
+  /** Expired wallets notified per sweep; the rest wait for the next tick. */
+  static final int EXPIRY_BATCH = 500;
 
   private final PromoRepository repo;
   private final ApplicationEventPublisher events;
@@ -64,13 +70,65 @@ public class PromoService implements PromoApi {
     }
     CouponRow coupon =
         repo.findByCodeHash(CouponCodes.hash(code)).orElseThrow(PromoService::invalid);
-    if (!isLive(coupon, clock.instant())) {
+    if (!claimable(coupon, clock.instant())) {
       throw invalid();
     }
+    return grant(coupon, userId);
+  }
+
+  /**
+   * Claims a CLAIM-mode seller coupon from the store page. Idempotent: a coupon the user already
+   * holds is returned as-is, and the per-user limit is enforced when the coupon is applied.
+   */
+  @Transactional
+  public WalletCoupon claimById(long userId, UUID couponId) {
+    CouponRow coupon = repo.findById(couponId).orElseThrow(PromoService::invalid);
+    if (!claimable(coupon, clock.instant())) {
+      throw invalid();
+    }
+    return grant(coupon, userId);
+  }
+
+  /** Puts every live FOLLOW-mode seller coupon into the wallet. Held ones are kept. */
+  @Override
+  @Transactional
+  public void issueFollowCoupons(long userId, long sellerUserId) {
+    Instant now = clock.instant();
+    repo.liveForSeller(sellerUserId, now).stream()
+        .filter(c -> "FOLLOW".equals(c.issuanceMode()) && c.issuanceOpen())
+        .forEach(c -> grant(c, userId));
+  }
+
+  /** Store page: seller coupons a buyer can still claim or receive by following. */
+  @Transactional(readOnly = true)
+  public List<StoreCoupon> storeCoupons(long sellerUserId) {
+    return repo.liveForSeller(sellerUserId, clock.instant()).stream()
+        .filter(c -> c.issuanceOpen() && !"DISTRIBUTION".equals(c.issuanceMode()))
+        .map(PromoService::toStore)
+        .toList();
+  }
+
+  /**
+   * Emits {@link CouponExpired} once per unused wallet coupon whose window has ended. Returns the
+   * number of events published. Does not send anything itself.
+   */
+  @Transactional
+  public int sweepExpired(Instant now) {
+    List<ExpiredWallet> expired = repo.claimExpiredWallets(now, EXPIRY_BATCH);
+    expired.forEach(e -> events.publishEvent(new CouponExpired(e.couponId(), e.userId())));
+    return expired.size();
+  }
+
+  private WalletCoupon grant(CouponRow coupon, long userId) {
     if (repo.insertWallet(coupon.id(), userId)) {
       events.publishEvent(new CouponIssued(coupon.id(), userId));
     }
     return toWallet(coupon);
+  }
+
+  /** A CLAIM-mode coupon that is open for new issuance and inside its window. */
+  private static boolean claimable(CouponRow coupon, Instant now) {
+    return "CLAIM".equals(coupon.issuanceMode()) && coupon.issuanceOpen() && isLive(coupon, now);
   }
 
   @Override
@@ -167,6 +225,19 @@ public class PromoService implements PromoApi {
   static ApiException invalid() {
     return new ApiException(
         HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.COUPON_INVALID, "Coupon is not available");
+  }
+
+  static StoreCoupon toStore(CouponRow c) {
+    return new StoreCoupon(
+        c.id(),
+        c.name(),
+        c.kind(),
+        c.valueKrw(),
+        c.percent(),
+        c.capKrw(),
+        c.minSpendKrw(),
+        c.endsAt(),
+        c.issuanceMode());
   }
 
   static WalletCoupon toWallet(CouponRow c) {

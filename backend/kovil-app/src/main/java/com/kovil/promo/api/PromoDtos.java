@@ -38,7 +38,23 @@ public final class PromoDtos {
       int perUserLimit,
       Integer totalQuota,
       int redeemedCount,
-      String status) {}
+      String status,
+      String issuanceMode,
+      boolean issuanceOpen,
+      boolean needsReview,
+      List<UUID> targetProductIds) {}
+
+  /** A seller coupon shown on the store page: what a buyer can claim, follow or receive. */
+  public record StoreCoupon(
+      UUID id,
+      String name,
+      String kind,
+      Long valueKrw,
+      Integer percent,
+      Long capKrw,
+      long minSpendKrw,
+      Instant endsAt,
+      String issuanceMode) {}
 
   /**
    * Seller coupon review queue. {@code highlight} is set when seller-funded coupons exceed
@@ -68,7 +84,9 @@ public final class PromoDtos {
       Instant startsAt,
       Instant endsAt,
       Integer perUserLimit,
-      Integer totalQuota) {}
+      Integer totalQuota,
+      String issuanceMode,
+      List<UUID> targetProductIds) {}
 
   public record ClaimRequest(String code) {}
 

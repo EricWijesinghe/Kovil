@@ -74,3 +74,11 @@ function isNonNegativeInt(s: string): boolean {
 /** Stop is offered only for seller-funded coupons that are not already stopped (ADM-15). */
 export const canStopCoupon = (coupon: Pick<CouponView, "funding" | "status">): boolean =>
   coupon.funding === "SELLER" && coupon.status !== "STOPPED";
+
+/** Seller coupons above this percentage get a red marker and are reviewed first (A2-06). */
+export const HIGH_DISCOUNT_PERCENT = 70;
+
+/** True when a percentage coupon discounts strictly more than the review threshold. Fixed amounts have no rate. */
+export function isHighDiscount(kind: CouponKind, percent: number | null): boolean {
+  return kind === "PERCENT" && percent !== null && percent > HIGH_DISCOUNT_PERCENT;
+}

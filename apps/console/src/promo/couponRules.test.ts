@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type CouponForm, canStopCoupon, parseUserIds, toCreateRequest, validateCouponForm } from "./couponRules";
+import { type CouponForm, canStopCoupon, HIGH_DISCOUNT_PERCENT, isHighDiscount, parseUserIds, toCreateRequest, validateCouponForm } from "./couponRules";
 
 const valid: CouponForm = {
   name: "Spring", code: "", funding: "PLATFORM", sellerUserId: "", kind: "FIXED", value: "3000",
@@ -49,5 +49,16 @@ describe("canStopCoupon", () => {
     expect(canStopCoupon({ funding: "SELLER", status: "PAUSED" })).toBe(true);
     expect(canStopCoupon({ funding: "PLATFORM", status: "ACTIVE" })).toBe(false);
     expect(canStopCoupon({ funding: "SELLER", status: "STOPPED" })).toBe(false);
+
+describe("isHighDiscount", () => {
+  it("flags percentage coupons strictly above the threshold only", () => {
+    expect(HIGH_DISCOUNT_PERCENT).toBe(70);
+    expect(isHighDiscount("PERCENT", 71)).toBe(true);
+    expect(isHighDiscount("PERCENT", 70)).toBe(false);
+  });
+
+  it("never flags fixed amounts or missing rates", () => {
+    expect(isHighDiscount("FIXED", 90)).toBe(false);
+    expect(isHighDiscount("PERCENT", null)).toBe(false);
   });
 });

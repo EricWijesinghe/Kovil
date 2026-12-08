@@ -57,6 +57,8 @@ export const PAIRS = [
   { fg: "color.savings.onBg", bg: "color.savings.bg", min: AA_TEXT },
   { fg: "color.trust.onBg", bg: "color.trust.bg", min: AA_TEXT },
   { fg: "color.brand.onBg", bg: "color.brand.bg", min: AA_TEXT },
+  // Rev.6 pink (#FF3E8A) carries black labels only: black on pink 5.7:1, white on pink 3.3:1 fails.
+  { fg: "color.text", bg: "color.brand.bg", min: AA_TEXT },
   { fg: "color.warning.onBg", bg: "color.warning.bg", min: AA_TEXT },
   // Rev.4 sunny sparkle badges: ink label on yellow.
   { fg: "color.sparkle.onBg", bg: "color.sparkle.bg", min: AA_TEXT },

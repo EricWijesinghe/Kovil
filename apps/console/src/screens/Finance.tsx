@@ -7,6 +7,7 @@ import { t } from "../i18n/useT";
 import { reportDateParam } from "../payouts/payoutRules";
 import { Gate } from "../ui/Gate";
 import { Badge, Button, Field, Muted, PageTitle, Panel } from "../ui/primitives";
+import { ExceptionQueuePanel, VirtualAccountPanel } from "./FinancePayments";
 
 export function FinanceScreen() {
   return <Gate min="ADMIN">{() => <FinanceView />}</Gate>;
@@ -16,6 +17,8 @@ function FinanceView() {
   return (
     <>
       <PageTitle>{t("fin.title")}</PageTitle>
+      <VirtualAccountPanel />
+      <ExceptionQueuePanel />
       <RefundLookupPanel />
       <WeeklyStatementPanel />
     </>

@@ -121,8 +121,9 @@ class PromoRepository {
     jdbc.sql(
             "INSERT INTO promo_coupon (id, code_hash, name, funding, seller_user_id, kind, value_krw,"
                 + " percent, cap_krw, min_spend_krw, starts_at, ends_at, per_user_limit, total_quota,"
-                + " created_at) VALUES (:id, :hash, :name, :funding, :seller, :kind, :value, :pct,"
-                + " :cap, :min, :starts, :ends, :perUser, :quota, :created)")
+                + " created_at, issuance_mode, needs_review) VALUES (:id, :hash, :name, :funding,"
+                + " :seller, :kind, :value, :pct, :cap, :min, :starts, :ends, :perUser, :quota,"
+                + " :created, :mode, :review)")
         .param("id", id)
         .param("hash", codeHash)
         .param("name", s.name())
@@ -138,7 +139,20 @@ class PromoRepository {
         .param("perUser", s.perUserLimit())
         .param("quota", s.totalQuota())
         .param("created", Timestamp.from(createdAt))
+        .param("mode", s.issuanceMode())
+        .param("review", s.needsReview())
         .update();
+  }
+
+  void insertTargets(UUID couponId, List<UUID> productPublicIds) {
+    for (UUID product : productPublicIds) {
+      jdbc.sql(
+              "INSERT INTO promo_coupon_product (coupon_id, product_public_id)"
+                  + " VALUES (:coupon, :p)")
+          .param("coupon", couponId)
+          .param("p", product)
+          .update();
+    }
   }
 
   int setStatus(UUID id, String status) {
@@ -146,6 +160,71 @@ class PromoRepository {
         .param("status", status)
         .param("id", id)
         .update();
+  }
+
+  /** Stops or resumes new issuance. Wallet coupons already held are not touched. */
+  int setIssuanceOpen(UUID id, boolean open) {
+    return jdbc.sql("UPDATE promo_coupon SET issuance_open = :open WHERE id = :id")
+        .param("open", open)
+        .param("id", id)
+        .update();
+  }
+
+  List<CouponRow> listBySeller(long sellerUserId, int limit) {
+    return jdbc.sql(
+            "SELECT "
+                + CouponRow.COLUMNS
+                + " FROM promo_coupon c WHERE c.seller_user_id = :seller"
+                + " ORDER BY c.created_at DESC LIMIT :lim")
+        .param("seller", sellerUserId)
+        .param("lim", limit)
+        .query((rs, n) -> CouponRow.from(rs))
+        .list();
+  }
+
+  /** Seller coupons still inside their window and status, any mode. Callers filter the mode. */
+  List<CouponRow> liveForSeller(long sellerUserId, Instant now) {
+    return jdbc.sql(
+            "SELECT "
+                + CouponRow.COLUMNS
+                + " FROM promo_coupon c WHERE c.seller_user_id = :seller AND c.status = 'ACTIVE'"
+                + " AND c.starts_at <= :now AND c.ends_at > :now ORDER BY c.ends_at")
+        .param("seller", sellerUserId)
+        .param("now", Timestamp.from(now))
+        .query((rs, n) -> CouponRow.from(rs))
+        .list();
+  }
+
+  List<CouponRow> listNeedingReview(int limit) {
+    return jdbc.sql(
+            "SELECT "
+                + CouponRow.COLUMNS
+                + " FROM promo_coupon c WHERE c.needs_review ORDER BY c.created_at DESC LIMIT :lim")
+        .param("lim", limit)
+        .query((rs, n) -> CouponRow.from(rs))
+        .list();
+  }
+
+  /** A wallet row whose coupon has ended and was not used, marked as notified in the same step. */
+  record ExpiredWallet(UUID couponId, long userId) {}
+
+  /** Claims up to {@code limit} unnotified expired wallets. Concurrent sweeps skip locked rows. */
+  List<ExpiredWallet> claimExpiredWallets(Instant now, int limit) {
+    return jdbc.sql(
+            "UPDATE promo_wallet w SET expiry_notified_at = :now WHERE w.id IN ("
+                + " SELECT w2.id FROM promo_wallet w2 JOIN promo_coupon c ON c.id = w2.coupon_id"
+                + " WHERE c.ends_at <= :now AND w2.expiry_notified_at IS NULL"
+                + " AND NOT EXISTS (SELECT 1 FROM promo_redemption r"
+                + "   WHERE r.coupon_id = w2.coupon_id AND r.user_id = w2.user_id"
+                + "   AND r.state = 'COMMITTED')"
+                + " ORDER BY c.ends_at LIMIT :lim FOR UPDATE OF w2 SKIP LOCKED)"
+                + " RETURNING w.coupon_id, w.user_id")
+        .param("now", Timestamp.from(now))
+        .param("lim", limit)
+        .query(
+            (rs, n) ->
+                new ExpiredWallet(rs.getObject("coupon_id", UUID.class), rs.getLong("user_id")))
+        .list();
   }
 
   void insertRedemption(UUID couponId, long userId, UUID orderId, long discountKrw) {

@@ -27,6 +27,7 @@ export function BusinessFooter({ locale }: { locale: Locale }) {
       </nav>
       <BusinessDetails info={businessInfo()} copy={copy} />
       <p className="k-footer-notice">{copy.intermediary}</p>
+      <p className="k-footer-notice">© 2026 Eric Wijesinghe. All rights reserved.</p>
     </footer>
   );
 }

@@ -74,6 +74,7 @@ public class PromoAdminService {
           ErrorCode.VALIDATION_FAILED,
           "A coupon with this code already exists");
     }
+    repo.insertTargets(id, spec.targetProductIds());
     audit(actor, "COUPON_CREATED", id, null, "{\"funding\":\"" + spec.funding() + "\"}");
     CouponView view = toView(repo.findById(id).orElseThrow());
     return new CreatedCoupon(view, code);
@@ -178,6 +179,11 @@ public class PromoAdminService {
     return new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Coupon not found");
   }
 
+  @Transactional(readOnly = true)
+  public List<CouponView> needingReview() {
+    return repo.listNeedingReview(LIST_LIMIT).stream().map(PromoAdminService::toView).toList();
+  }
+
   static CouponView toView(CouponRow c) {
     return new CouponView(
         c.id(),
@@ -194,6 +200,10 @@ public class PromoAdminService {
         c.perUserLimit(),
         c.totalQuota(),
         c.redeemedCount(),
-        c.status());
+        c.status(),
+        c.issuanceMode(),
+        c.issuanceOpen(),
+        c.needsReview(),
+        c.targetProductIds());
   }
 }
