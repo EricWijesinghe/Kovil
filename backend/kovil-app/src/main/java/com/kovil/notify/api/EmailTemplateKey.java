@@ -11,6 +11,7 @@ import java.util.Optional;
 public enum EmailTemplateKey {
   SIGNUP_OTP(1),
   ORDER_PLACED(1),
+  ORDER_RECEIPT(1),
   PAYMENT_CONFIRMED(1),
   VIRTUAL_ACCOUNT_ISSUED(1),
   ORDER_SHIPPED(1),
@@ -34,11 +35,22 @@ public enum EmailTemplateKey {
   public static Optional<EmailTemplateKey> from(TemplateKey key) {
     return switch (key) {
       case ORDER_PLACED -> Optional.of(ORDER_PLACED);
+      case ORDER_RECEIPT -> Optional.of(ORDER_RECEIPT);
       case PAYMENT_CONFIRMED -> Optional.of(PAYMENT_CONFIRMED);
       case ORDER_SHIPPED -> Optional.of(ORDER_SHIPPED);
       case ORDER_DELIVERED -> Optional.of(ORDER_DELIVERED);
       case MARKETING_NOTICE -> Optional.of(MARKETING_NOTICE);
-      case PRICE_PROTECTION_AVAILABLE, QNA_ANSWERED -> Optional.empty();
+      case PRICE_PROTECTION_AVAILABLE,
+          WISHLIST_PRICE_DROP,
+          QNA_ANSWERED,
+          REFUND_CERTIFICATE,
+          PRODUCT_TAKEN_DOWN,
+          VIRTUAL_ACCOUNT_REMINDER,
+          REFUND_COMPLETED,
+          SHIPPING_DELAYED,
+          EXCHANGE_SHIPPED,
+          SELLER_NEW_ORDER ->
+          Optional.empty();
     };
   }
 

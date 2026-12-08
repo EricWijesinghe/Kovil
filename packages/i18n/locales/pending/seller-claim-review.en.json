@@ -1,0 +1,7 @@
+{
+  "sellerOps.claim.summary": "Claim summary",
+  "sellerOps.claim.reason": "Reason",
+  "sellerOps.claim.resolution": "Requested resolution",
+  "sellerOps.claim.quantity": "Quantity",
+  "sellerOps.claim.awaitingReturn": "Approved. Waiting for the buyer to ship the item back."
+}

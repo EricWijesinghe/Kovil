@@ -2,9 +2,26 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { I18nManager, Platform } from "react-native";
 import en from "@kovil/i18n/locales/en.json";
 import ko from "@kovil/i18n/locales/ko.json";
-import { isRtl, pickLocale, translate, type Dict, type Locale } from "./resolve";
+import { readStoredLocale, writeStoredLocale } from "./localeStore";
+import { initialLocale, isRtl, translate, type Dict, type Locale } from "./resolve";
 
-const BUILTIN: Partial<Record<Locale, Dict>> = { en: flatten(en), ko: flatten(ko) };
+import pendingEn from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.en.json";
+import pendingKo from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.ko.json";
+import couponsEn from "@kovil/i18n/locales/pending/p2-growth-coupons.en.json";
+import couponsKo from "@kovil/i18n/locales/pending/p2-growth-coupons.ko.json";
+import wishlistEn from "@kovil/i18n/locales/pending/c1-browse-pdp-06-wishlist-cosmetics.en.json";
+import wishlistKo from "@kovil/i18n/locales/pending/c1-browse-pdp-06-wishlist-cosmetics.ko.json";
+import searchEn from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.en.json";
+import searchKo from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.ko.json";
+import quizEn from "@kovil/i18n/locales/pending/onboarding.en.json";
+import quizKo from "@kovil/i18n/locales/pending/onboarding.ko.json";
+import signupEn from "@kovil/i18n/locales/pending/c1-signup-terms-verify.en.json";
+import signupKo from "@kovil/i18n/locales/pending/c1-signup-terms-verify.ko.json";
+
+const BUILTIN: Partial<Record<Locale, Dict>> = {
+  en: flatten({ ...en, ...pendingEn, ...couponsEn, ...wishlistEn, ...searchEn, ...quizEn, ...signupEn }),
+  ko: flatten({ ...ko, ...pendingKo, ...couponsKo, ...wishlistKo, ...searchKo, ...quizKo, ...signupKo }),
+};
 // Other locales load on demand; each dynamic import becomes its own chunk.
 // shortcut: 14 of 21 locales have no loader yet and fall back to en, add a line here when each is translated.
 const LOADERS: Partial<Record<Locale, () => Promise<{ default: Record<string, unknown> }>>> = {
@@ -30,13 +47,8 @@ export function flatten(obj: Record<string, unknown>, prefix = ""): Dict {
 type Ctx = { locale: Locale; setLocale: (l: Locale) => void; t: (key: string, args?: Record<string, string | number>) => string };
 const I18nCtx = createContext<Ctx | null>(null);
 
-function deviceLocales(): string[] {
-  const list = Intl.DateTimeFormat().resolvedOptions().locale;
-  return [list];
-}
-
 export function I18nProvider({ children, initial }: { children: ReactNode; initial?: Locale }) {
-  const [locale, setLocaleState] = useState<Locale>(initial ?? pickLocale(deviceLocales()));
+  const [locale, setLocaleState] = useState<Locale>(initial ?? initialLocale(readStoredLocale()));
   const [dicts, setDicts] = useState<Partial<Record<Locale, Dict>>>(BUILTIN);
 
   useEffect(() => {
@@ -58,7 +70,10 @@ export function I18nProvider({ children, initial }: { children: ReactNode; initi
     }
   }, [locale]);
 
-  const setLocale = useCallback((l: Locale) => setLocaleState(l), []);
+  const setLocale = useCallback((l: Locale) => {
+    writeStoredLocale(l);
+    setLocaleState(l);
+  }, []);
   const value = useMemo<Ctx>(
     () => ({ locale, setLocale, t: (key, args) => translate(dicts, locale, key, args) }),
     [locale, dicts, setLocale],

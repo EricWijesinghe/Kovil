@@ -27,7 +27,7 @@ export function StickyBuyBar({ priceKrw, compareAtKrw, state, onAdd }: { priceKr
       <Glass radius={radius.pill} style={styles.bar}>
         <View style={{ flex: 1 }}>
           <Price krw={priceKrw} compareAtKrw={compareAtKrw} />
-          <Txt variant="caption" dim tone={ship.free ? color.savings.text : undefined} style={styles.ship} numberOfLines={1} accessibilityLabel={t("shop.shipEstimateA11y", { min: ship.days.min, max: ship.days.max })}>
+          <Txt variant="caption" dim style={styles.ship} numberOfLines={1} accessibilityLabel={t("shop.shipEstimateA11y", { min: ship.days.min, max: ship.days.max })}>
             {ship.free ? t("shop.shipFree") : t("shop.shipFee", { amount: formatKrw(ship.feeKrw) })} · {t("shop.shipDays", { min: ship.days.min, max: ship.days.max })}
           </Txt>
         </View>

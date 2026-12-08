@@ -21,9 +21,16 @@ Replaces the former `docs/wiring/*.md`. Env vars are read at startup; fail-close
 - **Web ISR purge**: `KOVIL_WEB_REVALIDATE_URL`, `KOVIL_WEB_REVALIDATE_SECRET` (must match web `REVALIDATE_SECRET`; unset = skip with log).
 - **Audit partitions**: `kovil.audit.partition-cron` (default `0 15 3 * * *`).
 
+## Public hosts (ADR-062)
+
+- Workflow `.github/workflows/web-deploy.yml` (main push or `workflow_dispatch`) deploys: `web` (Worker `kovil-web`, custom domains `kovilstyle.com`, `www.kovilstyle.com`), `console` (Pages `kovil-console`), `app` (Pages `kovil-app`, Expo web export).
+- Repo secret: `CLOUDFLARE_API_TOKEN`. Repo variable: `CLOUDFLARE_ACCOUNT_ID`. Optional vars: `CLOUDFLARE_PAGES_PROJECT`, `CLOUDFLARE_APP_PAGES_PROJECT`, `PUBLIC_SITE_URL` (default `https://kovilstyle.com`), `CONSOLE_API_BASE_URL` and `APP_API_BASE_URL` (default `https://api.kovilstyle.com`, placeholder until the API is live).
+- Pages custom domains (`console.kovilstyle.com`, `app.kovilstyle.com`) are attached in the Cloudflare dashboard, not by the workflow.
+- Do not add MX or email records to kovilstyle.com.
+
 ## Web / well-known
 
-- `apps/web/scripts/well-known.mjs` runs on `build`, `preview`, `deploy`. Requires `KOVIL_APPLE_TEAM_ID`, `KOVIL_ANDROID_SHA256` (comma list). Optional: `KOVIL_IOS_BUNDLE_ID`, `KOVIL_ANDROID_PACKAGE` (both default `com.kovil.app`). Escape hatch `KOVIL_WELL_KNOWN_SKIP=1`. CI build must export these.
+- `apps/web/scripts/well-known.mjs` runs on `build`, `preview`, `deploy`. Requires `KOVIL_APPLE_TEAM_ID`, `KOVIL_ANDROID_SHA256` (comma list). Optional: `KOVIL_IOS_BUNDLE_ID`, `KOVIL_ANDROID_PACKAGE` (both default `com.kovilstyle.app`). Escape hatch `KOVIL_WELL_KNOWN_SKIP=1`. CI build must export these.
 
 ## Feature flags
 
@@ -65,3 +72,13 @@ Replaces the former `docs/wiring/*.md`. Env vars are read at startup; fail-close
 - Points reversal can leave a buyer's `owed` balance above zero. Spend is blocked until credits repay it; there is no UI yet.
 - Partial-return coupon recovery is applied (ADR-MRP-1 rev.1). Partial returns refund the cumulative formula amount; see `GET /v1/orders/{id}/returns/quote`.
 
+
+## Integrations: owner sets Toss, SOLAPI, juso from the console
+
+- `docs/DEPLOY.md` does not exist; this note lives here.
+- Toss, SOLAPI, juso and the Kakao Local key are set in Control Center > Integrations by the DEVELOPER account. No env var or redeploy is needed.
+- Each secret write is a change request: DEVELOPER, step-up, 24 h cooldown, then Apply. Plan for the cooldown before go-live.
+- Set `integrations.toss.mode` to `live` only with a `live_` key. A mismatched stored key refuses payments instead of calling Toss.
+- Env vars (`KOVIL_TOSS_SECRET_KEY`, `JUSO_CONFM_KEY`, `KOVIL_INTEGRATION_SOLAPI_API_KEY`, `KOVIL_INTEGRATION_SOLAPI_API_SECRET`, `KOVIL_INTEGRATION_SOLAPI_FROM`) still work as a fallback. The control-center value wins when both exist.
+- Migration `V6000__integration_credentials.sql` seeds the integration settings and creates `integration_secret` and `integration_status`. It is additive.
+- Verify each provider with Test connection before enabling it. A failing test shows `ERROR` on the vendor card.

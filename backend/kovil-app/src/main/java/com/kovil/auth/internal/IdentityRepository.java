@@ -55,6 +55,26 @@ class IdentityRepository {
         .update();
   }
 
+  /** One consent row per kind, stamped with the terms version the user saw. */
+  void insertConsents(long userId, AuthDtos.Consents consents, Instant at) {
+    insertConsent(userId, "TERMS", consents.termsVersion(), at);
+    insertConsent(userId, "PRIVACY", consents.termsVersion(), at);
+    if (consents.marketing()) {
+      insertConsent(userId, "MARKETING", consents.termsVersion(), at);
+    }
+  }
+
+  private void insertConsent(long userId, String kind, String version, Instant at) {
+    jdbc.sql(
+            "INSERT INTO consent (user_id, kind, version, granted_at) VALUES (:userId, :kind,"
+                + " :version, :at)")
+        .param("userId", userId)
+        .param("kind", kind)
+        .param("version", version)
+        .param("at", Timestamp.from(at))
+        .update();
+  }
+
   void setFailures(long id, int failedAttempts, Instant lockedUntil) {
     jdbc.sql("UPDATE identity SET failed_attempts = :n, locked_until = :until WHERE id = :id")
         .param("n", failedAttempts)

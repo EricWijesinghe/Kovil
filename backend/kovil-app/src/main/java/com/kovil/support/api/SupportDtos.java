@@ -52,8 +52,9 @@ public final class SupportDtos {
       Instant createdAt,
       Instant updatedAt) {}
 
-  /** Staff view adds the requester and assignee public ids. */
-  public record AdminTicketSummary(TicketSummary ticket, UUID requesterId, UUID assigneeId) {}
+  /** Staff view adds the requester and assignee public ids and the 24-business-hour flag. */
+  public record AdminTicketSummary(
+      TicketSummary ticket, UUID requesterId, UUID assigneeId, boolean overdue) {}
 
   public record MessageView(
       UUID id,

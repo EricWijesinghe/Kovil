@@ -9,10 +9,18 @@ const DICTS: Record<string, Dict> = Object.fromEntries(
 
 const RTL = new Set(["ar", "ur"]);
 
+export const LOCALE_STORAGE_KEY = "kovil.locale.v1";
+/** All 21 shipped locales (ADR-029), sorted for a stable switcher order. */
+export const LOCALES: readonly string[] = Object.keys(DICTS).sort();
+
 export const resolveLocale = (requested: string | undefined): string => {
   const base = (requested ?? "en").split("-")[0] ?? "en";
   return DICTS[requested ?? ""] ? (requested as string) : DICTS[base] ? base : "en";
 };
+
+/** First visit or unknown stored tag: en (ADR-029 default), never the browser language. */
+export const initialLocale = (stored: string | null | undefined): string =>
+  stored !== null && stored !== undefined && DICTS[stored] ? stored : "en";
 
 export const directionFor = (locale: string): "ltr" | "rtl" => (RTL.has(locale.split("-")[0] ?? "") ? "rtl" : "ltr");
 

@@ -2,7 +2,7 @@ import type { ExpoConfig } from "expo/config";
 
 // Bundle ids and scheme per ADR-044 (store release). Universal/App Links domain comes from env, never hardcoded.
 const LINK_DOMAIN = process.env.KOVIL_LINK_DOMAIN ?? "";
-const BUNDLE_ID = "com.kovil.app";
+const BUNDLE_ID = "com.kovilstyle.app";
 
 // Demo fixtures (EXPO_PUBLIC_DEMO=1) must never reach a store build: fail the config load instead.
 if (process.env.EXPO_PUBLIC_DEMO === "1" && (process.env.EAS_BUILD_PROFILE === "production" || process.env.KOVIL_RELEASE === "1")) {
@@ -40,7 +40,7 @@ const config: ExpoConfig = {
   ],
   // KOVIL_DEMO_BASE serves the demo export under a Pages sub-path (e.g. /Kovil/app); unset = root.
   experiments: { typedRoutes: false, ...(process.env.KOVIL_DEMO_BASE ? { baseUrl: process.env.KOVIL_DEMO_BASE } : {}) },
-  extra: { router: {} },
+  extra: { router: {}, eas: { projectId: "5c3837a8-2cc1-419a-a29e-a57308350c69" } },
 };
 
 export default config;

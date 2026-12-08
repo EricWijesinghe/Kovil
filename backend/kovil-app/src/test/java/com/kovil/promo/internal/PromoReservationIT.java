@@ -7,6 +7,7 @@ import static org.mockito.Mockito.mock;
 import com.kovil.promo.api.PromoApi.Line;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.web.ApiException;
+import com.kovil.system.SettingsService;
 import com.kovil.testing.PostgresIntegrationTest;
 import java.time.Clock;
 import java.time.Instant;
@@ -46,7 +47,10 @@ class PromoReservationIT extends PostgresIntegrationTest {
     repo = new PromoRepository(jdbc);
     promo =
         new PromoService(
-            repo, mock(ApplicationEventPublisher.class), Clock.fixed(NOW, ZoneOffset.UTC));
+            repo,
+            mock(ApplicationEventPublisher.class),
+            Clock.fixed(NOW, ZoneOffset.UTC),
+            mock(SettingsService.class));
   }
 
   @Test
@@ -115,7 +119,10 @@ class PromoReservationIT extends PostgresIntegrationTest {
             NOW.minusSeconds(3600),
             NOW.plusSeconds(3600),
             1,
-            quota);
+            quota,
+            "CLAIM",
+            List.of(),
+            false);
     repo.insertCoupon(id, CouponCodes.hash(id.toString()), spec, NOW);
     return id;
   }

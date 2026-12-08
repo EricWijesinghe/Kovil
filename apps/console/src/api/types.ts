@@ -54,6 +54,20 @@ export interface AdminOrderItem {
   createdAt: string;
 }
 
+/** Invoice monitor categories (spec 2.13, A-14). */
+export type TrackingAnomalyType = "MISSING_ENTRY" | "NOT_COLLECTED_48H" | "DELIVERED_NO_COLLECTION" | "DUPLICATE_TRACKING";
+
+/** One monitor row: a seller order matching one category. `since` is the instant the rule measured from. */
+export interface TrackingAnomalyItem {
+  sellerOrderId: string;
+  orderNo: string;
+  sellerId: number;
+  status: string;
+  trackingNo: string | null;
+  type: TrackingAnomalyType;
+  since: string | null;
+}
+
 
 
 /** Contract AdminMe (openapi components.schemas.AdminMe). */
@@ -155,6 +169,66 @@ export interface Payout {
   approvedBy: number | null;
   proposedAt: string;
   decidedAt: string | null;
+}
+
+export interface RefundLine {
+  refundId: string;
+  amountKrw: number;
+  createdAt: string;
+  approvalNo: string | null;
+}
+
+export interface PaymentRefunds {
+  paymentId: string;
+  orderId: string;
+  status: string;
+  overseasCard: boolean;
+  amountKrw: number;
+  refundedKrw: number;
+  canceledAt: string | null;
+  refunds: RefundLine[];
+}
+
+/** Virtual account and its deposit status (state = payment intent state). */
+export interface VirtualAccountRow {
+  intentId: string;
+  orderId: string;
+  amountKrw: number;
+  state: string;
+  bankCode: string;
+  accountNumber: string;
+  dueAt: string | null;
+  createdAt: string | null;
+}
+
+export type PaymentExceptionKind = "OVERPAYMENT" | "AMOUNT_MISMATCH" | "REFUND_ACCOUNT_ERROR";
+
+export interface PaymentExceptionRow {
+  id: string;
+  kind: PaymentExceptionKind;
+  orderId: string;
+  paymentId: string | null;
+  amountKrw: number;
+  status: string;
+  detail: string | null;
+  createdAt: string;
+}
+
+/** Body of POST /v1/admin/payments/exceptions/{id}/refund. */
+export interface ExceptionRefundBody {
+  reason: string;
+  refundAccount?: { bankCode: string; accountNumber: string; holderName: string };
+}
+
+export interface WeeklyStatement {
+  weekStart: string;
+  weekEnd: string;
+  paymentKrw: number;
+  refundKrw: number;
+  commissionKrw: number;
+  sellerPayableKrw: number;
+  payoutKrw: number;
+  netPayableKrw: number;
 }
 
 export interface ReconciliationReport {

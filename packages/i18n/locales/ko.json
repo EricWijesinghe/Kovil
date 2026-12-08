@@ -313,6 +313,11 @@
         "reset": "초기화"
       },
       "loadMore": "더 보기"
+    },
+    "openApp": {
+      "title": "KOVIL 앱에서 보기",
+      "open": "앱에서 열기",
+      "close": "나중에"
     }
   },
   "shop": {
@@ -443,7 +448,8 @@
       "loadMore": "더 보기"
     },
     "address": "주소",
-    "contact": "연락처"
+    "contact": "연락처",
+    "forReference": "인치 값은 참고용입니다."
   },
   "auth": {
     "signIn": "로그인",
@@ -468,7 +474,15 @@
       "CREDENTIALS_INVALID": "이메일과 비밀번호를 확인해 주세요.",
       "CODE_INVALID": "6자리 인증번호를 입력해 주세요.",
       "EMAIL_INVALID": "올바른 이메일을 입력해 주세요.",
-      "PHONE_INVALID": "올바른 휴대폰 번호를 입력해 주세요."
+      "PHONE_INVALID": "올바른 휴대폰 번호를 입력해 주세요.",
+      "EMAIL_TAKEN": "이미 가입된 이메일입니다. 로그인해 주세요.",
+      "AGE_RESTRICTED": "만 14세 이상만 가입할 수 있습니다. 생년월일(YYYY-MM-DD)을 확인해 주세요.",
+      "CONSENT_REQUIRED": "필수 약관에 동의해야 가입할 수 있습니다."
+    },
+    "birthDate": "생년월일",
+    "consent": {
+      "required": "이용약관 및 개인정보 처리방침에 동의합니다 (필수)",
+      "marketing": "마케팅 정보 수신 (선택)"
     }
   },
   "seller": {
@@ -1321,7 +1335,8 @@
       "off": "{{amount}} 할인",
       "percentOff": "{{percent}}% 할인",
       "sellerFunded": "판매자 쿠폰",
-      "platformFunded": "플랫폼 쿠폰"
+      "platformFunded": "플랫폼 쿠폰",
+      "expiringSoon": "{{days}}일 안에 만료되는 쿠폰이 {{count}}장 있습니다. 만료 전에 사용하세요."
     },
     "checkout": {
       "applyTitle": "쿠폰",
@@ -1460,7 +1475,12 @@
     "followers": "팔로워 {count}명",
     "unfollow": "팔로우 취소",
     "feedTitle": "팔로우한 샵의 신상품",
-    "feedEmpty": "팔로우한 샵의 새 상품이 아직 없어요."
+    "feedEmpty": "팔로우한 샵의 새 상품이 아직 없어요.",
+    "stockAlert": {
+      "on": "재입고 알림 받기",
+      "off": "재입고 알림 끄기",
+      "done": "재입고되면 알려 드릴게요"
+    }
   },
   "inbox.title": "알림",
   "inbox.back": "뒤로",
@@ -1668,7 +1688,8 @@
     "privacy": "개인정보처리방침",
     "refund": "청약철회·환불 정책",
     "youth": "청소년보호정책",
-    "business": "사업자 정보"
+    "business": "사업자 정보",
+    "copyright": "© 2026 Eric Wijesinghe <EricWijesinghe@hotmail.com>. All rights reserved."
   },
   "newcomer": {
     "hub": {
@@ -2045,6 +2066,82 @@
         "inkOnAction": "강조색 위의 잉크",
         "whiteOnPrimary": "주조색 위의 흰색"
       }
+    },
+    "integrations": {
+      "title": "외부 연동",
+      "hint": "토스페이먼츠, SOLAPI, 도로명주소(juso.go.kr), 카카오 지도 인증 정보입니다. 비밀 값은 쓰기 전용이며 설정, 교체, 삭제만 가능하고 표시되지 않습니다.",
+      "criticalNote": "변경 요청, 24시간 대기, 재인증이 필요합니다. 개발자만 가능합니다.",
+      "test": "연결 테스트",
+      "testing": "테스트 중…",
+      "testFor": "{vendor} 연결 테스트",
+      "testOk": "연결 정상",
+      "testFail": "연결 실패",
+      "required": "(필수)",
+      "updated": "{at}에 {by}님이 변경",
+      "notSet": "설정 안 됨",
+      "on": "켜짐",
+      "off": "꺼짐",
+      "requestEnable": "사용 요청",
+      "requestDisable": "중지 요청",
+      "request": "변경 요청",
+      "cancel": "취소",
+      "newValue": "{field} 새 값",
+      "status": {
+        "DORMANT": "휴면",
+        "ACTIVE": "활성",
+        "ERROR": "오류"
+      },
+      "field": {
+        "enabled": "사용",
+        "mode": "모드",
+        "client_key": "클라이언트 키",
+        "secret_key": "시크릿 키",
+        "webhook_secret": "웹훅 시크릿",
+        "api_key": "API 키",
+        "api_secret": "API 시크릿",
+        "sender": "발신 번호",
+        "pf_id": "카카오 채널 ID (pfId)",
+        "template_codes": "템플릿 코드 (JSON)",
+        "confm_key": "승인키 (confmKey)",
+        "kakao_api_key": "카카오 REST API 키"
+      },
+      "secret": {
+        "setLabel": "새 비밀 값 입력",
+        "replaceLabel": "교체할 비밀 값 입력",
+        "set": "설정",
+        "replace": "교체",
+        "clear": "삭제",
+        "clearConfirm": "이 비밀 값을 삭제할까요? 적용되면 연동이 중지됩니다.",
+        "clearYes": "삭제 요청"
+      },
+      "live": {
+        "title": "{vendor} 실거래 모드로 전환",
+        "body": "실거래 모드는 실제 결제가 이루어집니다. 변경 요청, 24시간 대기, 재인증이 필요합니다. 개발자만 가능합니다.",
+        "typeWord": "확인하려면 {word} 입력",
+        "confirm": "실거래 모드 요청"
+      },
+      "pending": {
+        "label": "대기 중: {value}.",
+        "ready": "대기 시간이 끝나 적용할 수 있습니다.",
+        "waiting": "{at} 이후 적용됩니다.",
+        "apply": "적용",
+        "cleared": "비밀 값 삭제",
+        "hidden": "새 비밀 값 (숨김)"
+      },
+      "notice": {
+        "requested": "변경을 요청했습니다. 24시간 대기 후 적용하세요.",
+        "applied": "변경을 적용했습니다."
+      },
+      "err": {
+        "empty": "값을 입력하세요",
+        "json": "올바른 JSON을 입력하세요",
+        "jsonObject": "템플릿 이름을 SOLAPI 템플릿 ID에 매핑하는 JSON 객체를 입력하세요",
+        "COOLDOWN_ACTIVE": "24시간 대기 시간이 아직 끝나지 않았습니다.",
+        "AUTH_FORBIDDEN": "개발자만 외부 연동을 변경할 수 있습니다.",
+        "VALIDATION_FAILED": "서버가 이 값을 거부했습니다.",
+        "ILLEGAL_TRANSITION": "이 변경 요청은 더 이상 대기 중이 아닙니다.",
+        "STEP_UP_REQUIRED": "이 변경에는 재인증이 필요합니다."
+      }
     }
   },
   "dash.ordersToday": "오늘 주문",
@@ -2117,5 +2214,72 @@
     "copy": "링크 복사",
     "copied": "링크가 복사됨",
     "more": "더보기"
+  },
+  "rm": {
+    "reasonLabel": "사유 (필수)",
+    "reasonRequired": "계속하려면 사유를 입력하세요.",
+    "cancel": "취소"
+  },
+  "sellerStaff": {
+    "title": "직원 및 권한",
+    "loadFailed": "직원 목록을 불러오지 못했어요.",
+    "retry": "다시 시도",
+    "remove": "삭제",
+    "changeTo": "{role}(으)로 변경",
+    "invite": {
+      "phone": "직원 전화번호",
+      "hint": "기존 KOVIL 계정의 전화번호를 입력하세요. 정산 계좌와 매출은 대표만 볼 수 있어요.",
+      "submit": "직원 초대"
+    },
+    "roles": {
+      "REPRESENTATIVE": "대표",
+      "PRODUCTS": "상품",
+      "ORDERS_CS": "주문·CS"
+    },
+    "permissions": {
+      "products": "상품",
+      "orders": "주문",
+      "cs": "CS",
+      "settlement": "정산·매출",
+      "staff": "직원"
+    },
+    "errors": {
+      "phoneInvalid": "국가번호를 포함한 전화번호를 입력하세요. 예: +82 10 1234 5678",
+      "inviteFailed": "초대하지 못했어요. 번호를 확인하고 다시 시도하세요.",
+      "roleFailed": "권한을 변경하지 못했어요.",
+      "removeFailed": "직원을 삭제하지 못했어요."
+    }
+  },
+  "roles": {
+    "CUSTOMER": "고객",
+    "SELLER": "판매자",
+    "STAFF": "직원",
+    "ADMIN": "오너",
+    "DEVELOPER": "개발자 / 슈퍼 유저"
+  },
+  "community": {
+    "tab": "커뮤니티",
+    "title": "커뮤니티",
+    "tabs": {
+      "ootd": "코디",
+      "questions": "질문"
+    },
+    "guest": {
+      "title": "비회원으로 둘러보는 중",
+      "body": "로그인하면 글쓰기, 댓글, 좋아요를 할 수 있어요.",
+      "signIn": "로그인"
+    },
+    "error": "커뮤니티를 불러오지 못했어요.",
+    "retry": "다시 시도",
+    "more": "더 보기",
+    "empty": {
+      "ootd": "아직 코디가 없어요. 첫 코디를 올려 보세요.",
+      "questions": "아직 질문이 없어요."
+    },
+    "likes": "좋아요 {count}개",
+    "comments": "댓글 {count}개",
+    "author": {
+      "unknown": "회원"
+    }
   }
 }

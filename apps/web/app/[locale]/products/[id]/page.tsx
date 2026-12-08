@@ -15,6 +15,7 @@ import { SizeChart } from "@/components/SizeChart";
 import { ReviewSummary } from "@/components/ReviewSummary";
 import { OpenAppBanner } from "@/components/OpenAppBanner";
 import { ReferralCapture } from "@/components/ReferralCapture";
+import { OpenInAppBanner } from "@/components/OpenInAppBanner";
 
 export const revalidate = 300;
 
@@ -66,6 +67,7 @@ export default async function ProductPage({ params, searchParams }: PageProps) {
       />
       <JsonLd data={productLd(product, url, reviews ?? undefined)} />
       <JsonLd data={breadcrumbLd(crumbs)} />
+      <OpenInAppBanner locale={locale} productId={product.id} />
       {image ? <ProductGallery images={product.images} alt={product.title} thumbLabel={t(locale, "w.product.gallery")} productId={product.id} /> : null}
       <div className="k-detail-info">
         <span className="k-card-brand">{product.brand}</span>

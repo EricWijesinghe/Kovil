@@ -1,0 +1,103 @@
+name: security-scan
+
+# Nightly dependency and image scan. Findings with a fix available open or refresh one `security` issue;
+# the fix itself arrives as a Dependabot security PR that dependabot-auto-merge.yml merges once CI passes.
+# Not a PR gate: PR-time blocking is dependency-review (ci.yml) plus CodeQL.
+
+on:
+  schedule:
+    - cron: "30 17 * * *" # daily 02:30 KST, after ci.yml nightly
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ${{ vars.KOVIL_RUNNER && !github.event.pull_request.head.repo.fork && vars.KOVIL_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+
+      - name: Trivy filesystem scan (repo and lockfiles)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          format: json
+          output: trivy-fs.json
+          exit-code: "0"
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build backend image for scanning
+        env: { DOCKER_BUILDKIT: "1" }
+        run: docker build -t kovil-scan:nightly -f backend/Dockerfile backend
+
+      - name: Trivy image scan (backend runtime image)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: kovil-scan:nightly
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          format: json
+          output: trivy-image.json
+          exit-code: "0"
+
+      - name: OSV-Scanner (informational, lockfiles)
+        continue-on-error: true # exit 1 on any finding; the issue step below is the signal, not this step
+        uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+        with:
+          scan-args: |-
+            --recursive
+            ./
+          fail-on-vuln: false
+
+      - name: Open or refresh the security issue for fixable findings
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          title="Security: fixable HIGH/CRITICAL findings (nightly scan)"
+          # shellcheck disable=SC2016 # $t and (...) are jq syntax, not shell
+          jq_list='[.[].Results[]? | .Target as $t | (.Vulnerabilities // [])[]
+            | select((.Severity == "HIGH" or .Severity == "CRITICAL") and ((.FixedVersion // "") != ""))
+            | "- **\(.Severity)** \(.VulnerabilityID) `\(.PkgName)` \(.InstalledVersion) -> \(.FixedVersion) (\($t))"] | unique'
+          count=$(jq -s "$jq_list | length" trivy-fs.json trivy-image.json)
+          gh label create security --color B60205 --description "Security finding or advisory" 2>/dev/null || true
+          existing=$(gh issue list --label security --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if [ "$count" -eq 0 ]; then
+            if [ -n "$existing" ]; then
+              gh issue close "$existing" --comment "Run $RUN_URL: no fixable HIGH/CRITICAL findings."
+            fi
+            exit 0
+          fi
+          {
+            echo "Run $RUN_URL found $count fixable HIGH/CRITICAL findings (trivy fs + trivy image, ignore-unfixed)."
+            echo "Fixes normally arrive as Dependabot security PRs, auto-merged once CI passes. Anything left needs a manual change."
+            echo
+            jq -rs "$jq_list | .[]" trivy-fs.json trivy-image.json
+          } > body.md
+          if [ -n "$existing" ]; then
+            gh issue edit "$existing" --body-file body.md
+          else
+            gh issue create --title "$title" --label security --body-file body.md
+          fi
+
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: security-scan-reports, path: "trivy-*.json", retention-days: 30, if-no-files-found: ignore }

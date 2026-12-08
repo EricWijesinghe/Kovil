@@ -1,0 +1,47 @@
+{
+  "sellerIntegration": {
+    "title": "연동",
+    "loadFailed": "연동 정보를 불러오지 못했어요.",
+    "retry": "다시 시도",
+    "noSolution": "연결된 솔루션이 없어요",
+    "solutionName": "솔루션 이름",
+    "issueKey": "API 키 발급",
+    "rotateKey": "새 API 키 발급",
+    "disconnect": "연동 해제",
+    "status": {
+      "NOT_CONNECTED": "연결 안 됨",
+      "CONNECTED": "연결됨",
+      "DISCONNECTED": "연동 해제됨"
+    },
+    "lastSync": "마지막 동기화: {time}",
+    "neverSynced": "없음",
+    "keyPrefix": "키 시작 부분 {prefix}",
+    "metrics": {
+      "products": "동기화된 상품",
+      "stock": "동기화된 재고",
+      "tracking": "동기화된 송장"
+    },
+    "errors": {
+      "title": "동기화 오류",
+      "empty": "동기화 오류가 없어요.",
+      "nameInvalid": "솔루션 이름을 1~80자로 입력해 주세요.",
+      "issueFailed": "API 키를 발급하지 못했어요. 다시 시도해 주세요.",
+      "disconnectFailed": "연동을 해제하지 못했어요. 다시 시도해 주세요.",
+      "copyFailed": "이 화면에서는 복사할 수 없어요. 키를 선택해서 복사해 주세요."
+    },
+    "scope": {
+      "PRODUCT": "상품",
+      "STOCK": "재고",
+      "ORDER": "주문",
+      "INVOICE": "송장",
+      "TRACKING": "배송 조회"
+    },
+    "key": {
+      "title": "새 API 키",
+      "once": "이 키는 한 번만 보여요. 지금 복사해 주세요. 새 키를 발급하면 이전 키는 동작하지 않아요.",
+      "copy": "복사",
+      "copied": "복사됨",
+      "done": "완료"
+    }
+  }
+}

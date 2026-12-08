@@ -47,6 +47,9 @@ final class TemplateCatalog {
     EnumMap<TemplateKey, Template> map = new EnumMap<>(TemplateKey.class);
     map.put(TemplateKey.ORDER_PLACED, new Template("주문이 접수되었습니다", "주문번호 {orderNo}"));
     map.put(
+        TemplateKey.SELLER_NEW_ORDER, new Template("새 주문이 들어왔습니다", "주문 {orderNo} 주문 확인이 필요합니다"));
+    map.put(TemplateKey.ORDER_RECEIPT, new Template("결제 영수증", "주문 {orderNo} 결제 영수증입니다"));
+    map.put(
         TemplateKey.PAYMENT_CONFIRMED, new Template("결제가 완료되었습니다", "주문 {orderNo} 결제 금액 {amount}원"));
     map.put(
         TemplateKey.ORDER_SHIPPED, new Template("상품이 발송되었습니다", "주문 {orderNo} 운송장 {trackingNo}"));
@@ -54,16 +57,41 @@ final class TemplateCatalog {
     map.put(
         TemplateKey.PRICE_PROTECTION_AVAILABLE,
         new Template("가격이 내려갔습니다", "구매하신 상품 {productId}의 가격이 내려갔습니다. 차액을 적립금으로 받으실 수 있습니다"));
+    map.put(
+        TemplateKey.WISHLIST_PRICE_DROP,
+        new Template("찜한 상품의 가격이 내려갔습니다", "찜한 상품이 {percent}% 할인되었습니다"));
     map.put(TemplateKey.MARKETING_NOTICE, new Template("[광고] {headline}", "{body}\n수신거부: 설정 > 알림"));
+    map.put(TemplateKey.REFUND_COMPLETED, new Template("환불이 완료되었습니다", "환불 금액 {amount}원이 처리되었습니다"));
+    map.put(
+        TemplateKey.SHIPPING_DELAYED,
+        new Template("배송이 지연되고 있습니다", "주문 {orderNo}의 발송이 지연되고 있습니다. 채팅으로 판매자에게 문의할 수 있습니다"));
+    map.put(
+        TemplateKey.EXCHANGE_SHIPPED,
+        new Template("교환 상품이 발송되었습니다", "교환 주문 {orderNo} 운송장 {trackingNo}"));
     map.put(
         TemplateKey.QNA_ANSWERED,
         new Template("문의에 답변이 달렸습니다", "{productTitle} 상품 문의에 판매자가 답변했습니다"));
+    map.put(
+        TemplateKey.VIRTUAL_ACCOUNT_REMINDER,
+        new Template("입금 기한이 얼마 남지 않았습니다", "주문 {orderNo} 가상계좌 입금이 아직 확인되지 않았습니다. 금액 {amount}원"));
+    map.put(
+        TemplateKey.REFUND_CERTIFICATE,
+        new Template("취소 확인서가 재발송되었습니다", "주문 {orderNo} 취소 승인번호 {approvalNo}, 환불 금액 {amount}원"));
+    map.put(
+        TemplateKey.PRODUCT_TAKEN_DOWN,
+        new Template(
+            "[코빌] 상품 삭제 안내", "「{productTitle}」 상품이 삭제되었습니다. 사유는 판매자 센터에서 확인하고 다시 등록할 수 있어요"));
     return Map.copyOf(map);
   }
 
   private static Map<TemplateKey, Template> english() {
     EnumMap<TemplateKey, Template> map = new EnumMap<>(TemplateKey.class);
     map.put(TemplateKey.ORDER_PLACED, new Template("Order received", "Order {orderNo}"));
+    map.put(
+        TemplateKey.SELLER_NEW_ORDER,
+        new Template("New order", "Order {orderNo} is waiting for your confirmation"));
+    map.put(
+        TemplateKey.ORDER_RECEIPT, new Template("Payment receipt", "Receipt for order {orderNo}"));
     map.put(
         TemplateKey.PAYMENT_CONFIRMED,
         new Template("Payment confirmed", "Order {orderNo}: {amount} KRW paid"));
@@ -79,12 +107,43 @@ final class TemplateCatalog {
             "A price you paid has dropped",
             "Product {productId} is cheaper now. Claim the difference as credit within 7 days"));
     map.put(
+        TemplateKey.WISHLIST_PRICE_DROP,
+        new Template("A wishlisted item is on sale", "It is now {percent}% off"));
+    map.put(
         TemplateKey.MARKETING_NOTICE,
         new Template("[Ad] {headline}", "{body}\nUnsubscribe: Settings > Notifications"));
+    map.put(
+        TemplateKey.REFUND_COMPLETED,
+        new Template("Your refund is complete", "{amount} KRW has been refunded"));
+    map.put(
+        TemplateKey.SHIPPING_DELAYED,
+        new Template(
+            "Your order shipment is delayed",
+            "Order {orderNo} has not shipped yet. You can message the seller in chat"));
+    map.put(
+        TemplateKey.EXCHANGE_SHIPPED,
+        new Template(
+            "Your exchange item has shipped", "Exchange order {orderNo}, tracking {trackingNo}"));
     map.put(
         TemplateKey.QNA_ANSWERED,
         new Template(
             "Your question was answered", "{productTitle}: the seller replied to your question"));
+    map.put(
+        TemplateKey.VIRTUAL_ACCOUNT_REMINDER,
+        new Template(
+            "Deposit still pending",
+            "Order {orderNo}: no deposit yet for your {amount} KRW virtual account"));
+    map.put(
+        TemplateKey.REFUND_CERTIFICATE,
+        new Template(
+            "Your cancellation certificate was resent",
+            "Order {orderNo}: cancel approval no. {approvalNo}, refunded {amount} KRW"));
+    map.put(
+        TemplateKey.PRODUCT_TAKEN_DOWN,
+        new Template(
+            "[Kovil] Product removed",
+            "\"{productTitle}\" was removed. See the reason in the seller center; you can fix it"
+                + " and register again"));
     return Map.copyOf(map);
   }
 }

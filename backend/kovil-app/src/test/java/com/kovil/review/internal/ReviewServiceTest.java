@@ -40,7 +40,14 @@ class ReviewServiceTest {
     stats = mock(ReviewStatsRepository.class);
     products = mock(ReviewProductRepository.class);
     purchases = mock(ReviewPurchasePort.class);
-    service = new ReviewService(reviews, stats, products, purchases, mock(RateLimiter.class));
+    service =
+        new ReviewService(
+            reviews,
+            stats,
+            products,
+            purchases,
+            mock(RateLimiter.class),
+            mock(org.springframework.context.ApplicationEventPublisher.class));
     when(products.findByPublicId(PRODUCT)).thenReturn(Optional.of(new ProductRef(7L, PRODUCT, 9L)));
   }
 

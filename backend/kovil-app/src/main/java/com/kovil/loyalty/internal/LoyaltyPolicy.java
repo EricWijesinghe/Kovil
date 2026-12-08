@@ -23,6 +23,11 @@ final class LoyaltyPolicy {
     return now.atZone(CHECKIN_ZONE).toLocalDate().toString();
   }
 
+  /** Start of the KST calendar day containing now; daily caps count from here. */
+  static java.time.Instant kstDayStart(java.time.Instant now) {
+    return now.atZone(CHECKIN_ZONE).toLocalDate().atStartOfDay(CHECKIN_ZONE).toInstant();
+  }
+
   static long maxSpendFor(long orderTotalKrw) {
     return orderTotalKrw * MAX_SPEND_BP / BASIS_POINTS;
   }

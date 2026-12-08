@@ -1,9 +1,11 @@
 package com.kovil.integration.tosspayout.internal;
 
 import com.kovil.settlement.api.PayoutGateway;
+import com.kovil.system.api.IntegrationCredentials;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.util.Base64;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -19,8 +21,9 @@ import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Toss 지급대행 v2 adapter. POST /v2/payouts carries up to 100 items in one JWE body; GET
- * /v2/payouts/{id} is the status poll. Refuses every call unless both keys are configured. Field
- * names of the item and response are UNVERIFIED (docs give field names only in prose).
+ * /v2/payouts/{id} is the status poll. Keys resolve per call from the control center, env fallback
+ * second; refuses every call unless both are set. Field names of the item and response are
+ * UNVERIFIED (docs give field names only in prose).
  */
 @Component
 @ConditionalOnProperty(name = "kovil.payout.provider", havingValue = "toss")
@@ -28,18 +31,27 @@ class TossPayoutGateway implements PayoutGateway {
 
   private static final String SECURITY_MODE_HEADER = "TossPayments-api-security-mode";
   private static final String IDEMPOTENCY_HEADER = "Idempotency-Key";
+  private static final String VENDOR = "toss";
+  private static final String PAYOUT_SECRET_KEY = "integrations.toss.payout_secret_key";
+  private static final String PAYOUT_SECURITY_KEY = "integrations.toss.payout_security_key";
   private static final Set<String> SENT_STATUSES =
       Set.of("REQUESTED", "APPROVAL_PENDING", "IN_PROGRESS", "COMPLETED");
   private static final Set<String> FAILED_STATUSES =
       Set.of("FAILED", "REJECTED", "APPROVAL_REJECTED", "APPROVAL_EXPIRED", "CANCELED", "DELETED");
 
   private final TossPayoutProperties properties;
+  private final IntegrationCredentials credentials;
   private final ObjectMapper json;
   private final Clock clock;
   private final RestClient client;
 
-  TossPayoutGateway(TossPayoutProperties properties, ObjectMapper json, Clock clock) {
+  TossPayoutGateway(
+      TossPayoutProperties properties,
+      IntegrationCredentials credentials,
+      ObjectMapper json,
+      Clock clock) {
     this.properties = properties;
+    this.credentials = credentials;
     this.json = json;
     this.clock = clock;
     var factory = new SimpleClientHttpRequestFactory();
@@ -133,19 +145,22 @@ class TossPayoutGateway implements PayoutGateway {
   }
 
   private TossJwe jwe() {
-    requireConfigured();
-    return new TossJwe(properties.securityKey(), clock);
+    return new TossJwe(resolve(PAYOUT_SECURITY_KEY, properties.securityKey()), clock);
   }
 
   private String basicAuth() {
-    requireConfigured();
-    String token = properties.secretKey() + ":";
+    String token = resolve(PAYOUT_SECRET_KEY, properties.secretKey()) + ":";
     return "Basic " + Base64.getEncoder().encodeToString(token.getBytes(StandardCharsets.UTF_8));
   }
 
-  private void requireConfigured() {
-    if (!properties.configured()) {
-      throw new IllegalStateException("toss payout keys not configured");
+  /** Control-center value first, env fallback second. Refuses when disabled or unset. */
+  private String resolve(String storedKey, String envValue) {
+    if (!credentials.enabled(VENDOR)) {
+      throw new IllegalStateException("toss payout is disabled");
     }
+    return credentials
+        .secret(storedKey)
+        .or(() -> Optional.ofNullable(envValue).filter(v -> !v.isBlank()))
+        .orElseThrow(() -> new IllegalStateException("toss payout keys not configured"));
   }
 }

@@ -21,6 +21,12 @@ public interface InventoryApi {
   /** Payment captured: HELD becomes COMMITTED and on hand drops. False when no hold is live. */
   boolean commit(UUID orderId);
 
+  /**
+   * Seller stock edit. Throws {@code ApiException} (409) when the new on-hand count would fall
+   * below units already held by live checkouts.
+   */
+  void setOnHand(long skuId, int onHand);
+
   /** Releases HELD lines, or returns COMMITTED lines to on-hand stock. Idempotent. */
   void release(UUID orderId);
 }

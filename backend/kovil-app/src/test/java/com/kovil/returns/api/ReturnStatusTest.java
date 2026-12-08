@@ -22,6 +22,13 @@ class ReturnStatusTest {
   }
 
   @Test
+  void sellerRejectIsOnlyAllowedBeforeApproval() {
+    assertThat(ReturnStatus.REQUESTED.canMoveTo(ReturnStatus.REJECTED)).isTrue();
+    assertThat(ReturnStatus.APPROVED.canMoveTo(ReturnStatus.REJECTED)).isFalse();
+    assertThat(ReturnStatus.PICKUP_SCHEDULED.canMoveTo(ReturnStatus.REJECTED)).isFalse();
+  }
+
+  @Test
   void terminalStatesNeverMove() {
     for (ReturnStatus terminal :
         new ReturnStatus[] {

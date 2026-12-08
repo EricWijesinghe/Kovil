@@ -32,6 +32,15 @@ export function dailySeries(
   return values;
 }
 
+/** Bar heights as a percent of the window maximum (0-100). An all-zero window gives all zeros. */
+export function barPercents(values: number[]): number[] {
+  const max = Math.max(0, ...values);
+  return values.map((v) => (max === 0 ? 0 : Math.round((v / max) * 100)));
+}
+
+/** False when the window has no sales at all, so the chart shows its empty state. */
+export const hasSales = (values: number[]): boolean => values.some((v) => v > 0);
+
 /** Pending = proposed or approved but not yet sent; sent = already paid out. */
 export function payoutTotals(payouts: Payout[]): { pendingKrw: number; sentKrw: number } {
   let pendingKrw = 0;

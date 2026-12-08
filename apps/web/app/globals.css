@@ -951,6 +951,30 @@ html[data-scrolled="true"] .k-header {
   border-color: var(--k-color-solidGlassBorder);
 }
 
+/* Shared-link bar for mobile web only; desktop visitors never see it. */
+.k-open-app {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin: 0.75rem clamp(1rem, 3vw, 2rem) 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--k-radius-lg);
+  background: var(--k-color-solidGlass);
+  border-color: var(--k-color-solidGlassBorder);
+}
+
+@media (max-width: 860px) {
+  .k-open-app {
+    display: flex;
+  }
+}
+
+.k-open-app p {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
 .k-consent h2 {
   font-size: 0.9375rem;
   margin: 0;
@@ -1427,4 +1451,188 @@ html[dir="rtl"] .k-tile-arrow {
   justify-self: start;
   border: 0;
   cursor: pointer;
+}
+/* Chat (C-31..C-32). Content stays flat; only the chrome-level header and compose bar are glass. */
+.k-chat {
+  display: grid;
+  gap: 1rem;
+  max-inline-size: 44rem;
+  margin-inline: auto;
+}
+
+.k-chat-title {
+  font-size: 1.75rem;
+  margin: 0;
+}
+
+.k-chat-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.k-chat-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-radius: var(--k-radius-lg);
+  color: var(--k-color-text);
+  text-decoration: none;
+}
+
+.k-chat-avatar {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: var(--k-radius-pill);
+  background: var(--k-color-action-bg);
+  color: var(--k-color-action-onBg);
+  font-weight: 700;
+}
+
+.k-chat-row-body {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+  gap: 0.125rem;
+}
+
+.k-chat-row-body span {
+  color: var(--k-color-textDim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.k-chat-row-meta {
+  display: grid;
+  justify-items: end;
+  gap: 0.375rem;
+  color: var(--k-color-textFaint);
+}
+
+.k-chat-dot {
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: var(--k-radius-pill);
+  background: var(--k-color-brand-bg);
+}
+
+.k-chat-tag {
+  margin-inline-start: 0.5rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--k-radius-pill);
+  background: var(--k-color-sparkle-bg);
+  color: var(--k-color-sparkle-onBg);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.k-chat-empty {
+  text-align: center;
+}
+
+.k-chat-head,
+.k-chat-product,
+.k-chat-compose {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--k-radius-lg);
+}
+
+.k-chat-product {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.125rem;
+}
+
+.k-chat-back {
+  color: var(--k-color-textDim);
+  text-decoration: none;
+}
+
+.k-chat-msgs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.k-chat-sys {
+  justify-self: center;
+  color: var(--k-color-textFaint);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.k-chat-msg {
+  display: flex;
+  max-inline-size: 85%;
+}
+
+.k-chat-buyer {
+  margin-inline-start: auto;
+}
+
+.k-chat-bubble {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--k-radius-lg);
+  background: var(--k-color-solidGlass);
+  color: var(--k-color-text);
+}
+
+.k-chat-buyer .k-chat-bubble {
+  background: var(--k-color-action-bg);
+  color: var(--k-color-action-onBg);
+}
+
+.k-chat-bubble p {
+  margin: 0;
+}
+
+.k-chat-bubble small {
+  color: var(--k-color-textFaint);
+  font-size: 0.75rem;
+}
+
+.k-chat-buyer .k-chat-bubble small {
+  color: inherit;
+  opacity: 0.7;
+}
+
+.k-chat-original {
+  display: grid;
+  gap: 0.125rem;
+  padding-block-start: 0.5rem;
+  border-block-start: 1px solid var(--k-color-glassBorder);
+}
+
+.k-chat-toggle {
+  min-block-size: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.k-chat-compose input {
+  flex: 1;
+  min-block-size: 44px;
+  padding-inline: 0.75rem;
+  border: 0;
+  background: transparent;
+  color: var(--k-color-text);
+  font: inherit;
 }

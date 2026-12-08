@@ -21,6 +21,10 @@ export interface ReturnView {
   pickupCarrier: string | null;
   pickupTrackingNo: string | null;
   requestedAt: string;
+  sellerId: number;
+  rejectReason: string | null;
+  helpRequestedAt: string | null;
+  helpEscalationDueAt: string | null;
 }
 
 export interface ReturnRequestCreate {
@@ -61,7 +65,13 @@ export const requestReturn = (token: string, orderId: string, input: ReturnReque
 export const getMyReturn = (token: string, id: string) =>
   apiRequest<ReturnView>(`/v1/returns/${encodeURIComponent(id)}`, { token });
 
-export const listMyOrderShipments = (token: string, orderId: string) =>
+/** Asks Kovil to join a rejected claim. Idempotent on the server; the first request starts the timer. */
+export const requestReturnHelp = (token: string, id: string) =>
+  apiRequest<ReturnView>(`/v1/returns/${encodeURIComponent(id)}/help`, {
+    method: "POST", token, idempotencyKey: newIdempotencyKey(),
+  });
+
+export const listMyOrderShipments =(token: string, orderId: string) =>
   apiRequest<ShipmentView[]>(`/v1/orders/${encodeURIComponent(orderId)}/shipments`, { token });
 
 /** Breakdown of a return refund (ADR-MRP-1 rev.1). Mirrors ReturnQuoteView in packages/api/openapi.yaml. */

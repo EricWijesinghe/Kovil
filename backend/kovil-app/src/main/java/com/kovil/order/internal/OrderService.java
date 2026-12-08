@@ -34,6 +34,7 @@ public class OrderService {
 
   static final String DEFAULT_REASON = "BUYER_CANCELLED";
   static final String TIMEOUT_REASON = "PAYMENT_TIMEOUT";
+  static final String SOLD_OUT_REASON = "SELLER_SOLD_OUT";
   private static final Pattern REASON_CODE = Pattern.compile("^[A-Z_]{1,40}$");
 
   private final OrderRepository repo;
@@ -78,11 +79,21 @@ public class OrderService {
 
   @Transactional(readOnly = true)
   public CursorPage<AdminOrderItem> listForStaff(
-      String status, String orderNo, String cursor, Integer limit) {
+      String status,
+      String orderNo,
+      String trackingNo,
+      Long sellerId,
+      String cursor,
+      Integer limit) {
     int size = Limit.clamp(limit);
     List<AdminOrderItem> rows =
         repo.adminPage(
-            blankToNull(status), blankToNull(orderNo), OrderViews.afterId(cursor), size + 1);
+            blankToNull(status),
+            blankToNull(orderNo),
+            blankToNull(trackingNo),
+            sellerId,
+            OrderViews.afterId(cursor),
+            size + 1);
     return CursorPage.of(rows, size, a -> a.id().toString());
   }
 
@@ -113,6 +124,35 @@ public class OrderService {
     }
     cancelOrder(order, reasonOrDefault(reasonCode), refundAccount);
     return views.detail(repo.findOrder(orderId).orElseThrow());
+  }
+
+  /**
+   * Seller sold-out: full refund now, coupon and points restored by the shared cancel path. Caller
+   * holds the seller group's row lock.
+   */
+  @Transactional
+  public void cancelSoldOut(UUID orderId) {
+    OrderRow order = repo.lockOrder(orderId).orElseThrow(OrderService::notFound);
+    List<SellerOrderRow> groups = repo.sellerOrders(orderId);
+    // shortcut: whole-order cancel only, multi-seller needs per-group refundPartial, upgrade then
+    if (groups.size() != 1) {
+      throw new ApiException(
+          HttpStatus.CONFLICT,
+          ErrorCode.ORDER_STATE_CONFLICT,
+          "Sold-out cancel supports single-seller orders only");
+    }
+    if (!order.status().beforeShipment() || !groups.get(0).status().beforeShipment()) {
+      throw new ApiException(
+          HttpStatus.CONFLICT, ErrorCode.ORDER_STATE_CONFLICT, "Order has already shipped");
+    }
+    // shortcut: no buyer refund account on sold-out, VA blocked, upgrade with account capture
+    if (payments.refundAccountRequired(orderId)) {
+      throw new ApiException(
+          HttpStatus.UNPROCESSABLE_CONTENT,
+          ErrorCode.VALIDATION_FAILED,
+          "Sold-out cancel is unavailable for virtual-account payments");
+    }
+    cancelOrder(order, SOLD_OUT_REASON);
   }
 
   /** Hold TTL passed while still unpaid: cancel and release. No-op for any other state. */

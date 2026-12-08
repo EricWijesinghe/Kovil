@@ -21,6 +21,12 @@ final class ReturnViews {
         r.replacementLineId(),
         r.pickupCarrier(),
         r.pickupTrackingNo(),
-        r.requestedAt());
+        r.requestedAt(),
+        r.sellerId(),
+        r.rejectReason(),
+        r.helpRequestedAt(),
+        r.helpRequestedAt() == null
+            ? null
+            : BusinessDays.helpEscalationDue(r.helpRequestedAt(), BusinessDays.NO_HOLIDAYS));
   }
 }

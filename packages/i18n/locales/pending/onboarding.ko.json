@@ -20,5 +20,52 @@
     "copy": "링크 복사",
     "copied": "링크가 복사됨",
     "more": "더보기"
+  },
+  "onboarding": {
+    "quiz": {
+      "back": "뒤로",
+      "skip": "건너뛰기",
+      "next": "다음",
+      "finish": "완료",
+      "progress": "{total}단계 중 {step}단계",
+      "styleTitle": "좋아하는 스타일을 골라 주세요",
+      "styleSubtitle": "{min}개 이상 골라 주세요.",
+      "style": {
+        "minimal": "미니멀",
+        "street": "스트리트",
+        "lovely": "러블리",
+        "casual": "캐주얼",
+        "office": "오피스",
+        "vintage": "빈티지"
+      },
+      "categoryTitle": "어떤 제품을 찾으세요?",
+      "categorySubtitle": "먼저 보여 드릴게요.",
+      "category": {
+        "outer": "아우터",
+        "knit": "니트",
+        "dress": "원피스",
+        "pants": "팬츠",
+        "skirts": "스커트",
+        "shoes": "신발",
+        "bags": "가방",
+        "skincare": "스킨케어",
+        "makeup": "메이크업",
+        "hair": "헤어"
+      },
+      "sizeTitle": "평소 사이즈",
+      "sizeSubtitle": "사용하는 나라의 사이즈를 골라 주세요. 변환해 드릴게요.",
+      "sizeSystem": "사이즈 체계",
+      "sizeTops": "상의",
+      "budgetTitle": "한 벌당 예산",
+      "budgetSubtitle": "보통 쓰는 금액대를 골라 주세요.",
+      "error": "답변을 저장하지 못했어요. 다시 시도해 주세요.",
+      "doneTitle": "피드가 준비됐어요",
+      "doneSubtitle": "환영 선물을 드릴게요.",
+      "doneSaved": "스타일 답변이 저장됐어요.",
+      "couponKicker": "WELCOME",
+      "couponValue": "20% 할인",
+      "couponTerms": "첫 주문 · 최대 {cap} 할인",
+      "startShopping": "쇼핑 시작하기"
+    }
   }
 }
