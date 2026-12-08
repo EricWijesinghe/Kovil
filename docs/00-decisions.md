@@ -742,6 +742,14 @@ Status: accepted 2026-12-08 (lead decision). Applies to every cancel, refund and
 **Decision.** Zone `kovilstyle.com` (Cloudflare, Free plan, owner-authorized; no purchases, no paid add-ons). Hostnames: `kovilstyle.com` and `www` → public SEO site (`apps/web`, OpenNext Worker `kovil-web`, custom domains via `routes` in `apps/web/wrangler.jsonc`); `app.kovilstyle.com` → customer PWA (Expo web export, Pages project `kovil-app`, job `app` in `web-deploy.yml`); `console.kovilstyle.com` → admin console (Pages project `kovil-console`); `api.kovilstyle.com` reserved for the AWS backend (no DNS record until the API is live). The ads-usercontent sandbox stays a separate eTLD+1 (ADR-035), never a subdomain of kovilstyle.com. No MX or email records on this zone. Deploy token `kovil-github-deploy` is scoped to the account (Pages Edit, Workers Scripts Edit, Account Settings Read) and to kovilstyle.com only (DNS Edit, Workers Routes Edit, Zone Read).
 **Rejected.** Subdomain for ads sandbox (would share cookies with the main site); a separate Pages project for www (duplicate build).
 
+### ADR-063 · Continuous production deploy (amends DEPLOY.md first-deploy approvals)
+
+Owner decision (financial service, fast patching): production ships without a human gate. Every push to `main` that passes `ci` and `codeql` on the same commit builds the image, verifies its signature and SBOM, and deploys it to ECS prod. Infra changes under `infra/terraform/**` auto-apply to prod on `main` after a guard. The `infrastructure` and `production` GitHub environments have no required reviewers.
+
+Gates that remain: Trivy and gitleaks before push; cosign signature and CycloneDX attestation before any ECS change; ECS deployment circuit breaker with rollback; CloudWatch rollback on the ALB 5xx alarms during rollout; post-deploy readiness plus public catalog smoke test that rolls back on failure; Terraform guard that aborts an apply touching any resource not tagged `Project=KOVIL`.
+
+Trade-off: a bad change reaches prod without review. Rollback is automatic for failed health and alarms, not for logic bugs that pass health checks. Manual rollback: `deploy-prod.yml` dispatch with a prior digest.
+
 ## Open items (owner-blocked, no purchases)
 
 | Item | Blocks |

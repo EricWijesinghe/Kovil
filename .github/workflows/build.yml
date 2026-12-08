@@ -123,3 +123,40 @@ jobs:
     uses: ./.github/workflows/deploy-dev.yml
     with:
       image_digest: ${{ needs.image.outputs.digest }}
+
+  # Production ships only a digest whose commit passed ci and codeql on main. Fails closed on timeout or any non-success.
+  ci-gate:
+    needs: image
+    if: needs.image.outputs.digest != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      actions: read
+    steps:
+      - name: Wait for ci and codeql on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -u
+          for wf in ci.yml codeql.yml; do
+            result=""
+            for _ in $(seq 1 90); do
+              result=$(gh run list --workflow "$wf" --commit "$SHA" --json status,conclusion \
+                --jq '[.[] | select(.status=="completed")] | .[0].conclusion // empty' 2>/dev/null || true)
+              [ -n "$result" ] && break
+              sleep 20
+            done
+            [ "$result" = "success" ] || { echo "::error::$wf is '${result:-not finished}' for $SHA; prod deploy blocked"; exit 1; }
+            echo "$wf: success"
+          done
+
+  deploy-prod:
+    needs: [image, ci-gate]
+    if: needs.image.outputs.digest != ''
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/deploy-prod.yml
+    with:
+      image_digest: ${{ needs.image.outputs.digest }}

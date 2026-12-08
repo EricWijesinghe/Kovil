@@ -166,4 +166,9 @@ resource "aws_ecs_service" "this" {
     }
   }
   depends_on = [aws_lb_listener.this]
+
+  # Image deploys run through .github/actions/ecs-deploy (digest-pinned, circuit breaker). Terraform must not revert them.
+  lifecycle {
+    ignore_changes = [task_definition]
+  }
 }

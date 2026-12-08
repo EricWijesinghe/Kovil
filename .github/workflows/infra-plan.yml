@@ -1,7 +1,6 @@
 name: infra-plan
 
-# Plan only, never apply. Runs when the repo variable AWS_PLAN_ROLE_ARN is set (until then the job is skipped)
-# and each plan waits for approval in the `infrastructure` environment. OIDC, no static keys.
+# Plan only, never apply (apply is infra-apply.yml, which runs its own guard). Runs when AWS_PLAN_ROLE_ARN is set. OIDC, no static keys.
 
 on:
   pull_request:
@@ -22,7 +21,6 @@ jobs:
     if: vars.AWS_PLAN_ROLE_ARN != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    environment: infrastructure
     strategy:
       fail-fast: false
       matrix:
