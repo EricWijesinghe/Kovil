@@ -22,10 +22,10 @@ CREATE TABLE translation_review (
 );
 
 INSERT INTO permission (code, description) VALUES
-    ('translation:review:write', 'Console: upload translation review CSV for pending locale keys')
+    ('i18n:review:write', 'Console: upload translation review CSV for pending locale keys')
 ON CONFLICT (code) DO NOTHING;
 
 INSERT INTO role_permission (role, permission) VALUES
-    ('ADMIN',     'translation:review:write'),
-    ('DEVELOPER', 'translation:review:write')
+    ('ADMIN',     'i18n:review:write'),
+    ('DEVELOPER', 'i18n:review:write')
 ON CONFLICT (role, permission) DO NOTHING;
