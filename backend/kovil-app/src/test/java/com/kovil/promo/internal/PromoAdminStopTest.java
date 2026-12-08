@@ -51,7 +51,7 @@ class PromoAdminStopTest {
     UUID id = UUID.randomUUID();
     CouponRow seller = coupon(id, "SELLER", "ACTIVE");
     CouponRow stopped = coupon(id, "SELLER", "STOPPED");
-    when(repo.findById(id)).thenReturn(Optional.of(seller), Optional.of(stopped));
+    when(repo.findById(id)).thenReturn(Optional.of(seller)).thenReturn(Optional.of(stopped));
 
     var view = service.stop(STAFF, id);
 
