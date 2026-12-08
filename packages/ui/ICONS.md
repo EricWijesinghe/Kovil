@@ -1,6 +1,6 @@
 # Kovil icons
 
-- `src/icons/paths.ts`: 32 original icons on a 24 grid, 2 px rounded stroke. Outline + filled (`fillable`).
+- `src/icons/paths.ts`: 32 original icons on a 24 grid, 1.8 px rounded stroke (`ICON_STROKE`). Outline + filled (`fillable`).
 - `src/icons/Icon.tsx`: static glyph renderer (react-native-svg). Label optional; omit for decorative icons.
 - `src/icons/GlassIcon.tsx`: glass container, tiers `frosted | tile | jelly` (jelly: iridescence drift, chromatic rim, specular dot), water ripple, jelly squash, sheen sweep. 44 pt minimum target.
 - `src/icons/LiquidTabBar.tsx`: liquid-glass tab bar (spring capsule, velocity stretch, drag with fling projection and rubber-band via `tab-drag.ts`, filled-icon lift, springing badge). Used by the customer app.
