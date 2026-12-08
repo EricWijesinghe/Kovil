@@ -96,6 +96,16 @@ class ProductRepository {
         .update();
   }
 
+  void updatePrice(long id, long priceKrw, Long compareAtKrw) {
+    jdbc.sql(
+            "UPDATE products SET price_krw = :price, compare_at_krw = :compare,"
+                + " version = version + 1, updated_at = now() WHERE id = :id")
+        .param("id", id)
+        .param("price", priceKrw)
+        .param("compare", compareAtKrw, java.sql.Types.BIGINT)
+        .update();
+  }
+
   void delete(long id) {
     jdbc.sql("DELETE FROM products WHERE id = :id").param("id", id).update();
   }
