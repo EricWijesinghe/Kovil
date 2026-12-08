@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
-  AQUA_PERIOD_S, aquaDrift, aquaPeriodS, jellyScale, liquidLevel, rippleMaxRadius, rippleRadius, shimmerOffset,
+  ADD_BUMP_SCALE, addBumpScale, AQUA_PERIOD_S, aquaDrift, aquaPeriodS, jellyScale, liquidLevel, rippleMaxRadius, rippleRadius, shimmerOffset,
   DISMISS_FRACTION, DURATION, HIGHLIGHT_OPACITY, LARGE_TITLE_DISTANCE, PRESS_SCALE, SPRING, SPRING_PRESETS,
-  highlightOpacity, largeTitleProgress, largeTitleSize, shouldDismissSheet, sheetDragOffset, staggerDelay, transitionFor,
+  highlightOpacity, largeTitleProgress, largeTitleSize, shouldDismissSheet, sheetDragOffset, stackAnimation, staggerDelay, transitionFor,
 } from "./motion";
 
 describe("spring presets", () => {
@@ -95,6 +95,17 @@ describe("sheet drag-to-dismiss", () => {
 });
 
 
+describe("add-to-cart bump", () => {
+  it("swells the add button while bumping and rests it at 1", () => {
+    expect(addBumpScale(true, false)).toBe(ADD_BUMP_SCALE);
+    expect(addBumpScale(false, false)).toBe(1);
+  });
+
+  it("holds still under reduced motion", () => {
+    expect(addBumpScale(true, true)).toBe(1);
+  });
+});
+
 describe("watery motion presets", () => {
   it("squashes on press and rests still under reduced motion", () => {
     expect(jellyScale(true, false)).toEqual({ x: 1.02, y: 0.96 });
@@ -143,5 +154,17 @@ describe("aurora drift", () => {
     for (let t = 0; t < 40; t += 0.7) expect(Math.abs(aquaDrift(t, 30, 24))).toBeLessThanOrEqual(24 + 1e-9);
     expect(aquaDrift(7, 30, 24, true)).toBe(0);
     expect(() => aquaDrift(1, 0, 24)).toThrow(RangeError);
+  });
+});
+
+describe("stack transitions", () => {
+  it("slides pushes from the right and modals from the bottom", () => {
+    expect(stackAnimation("push", false)).toBe("slide_from_right");
+    expect(stackAnimation("modal", false)).toBe("slide_from_bottom");
+  });
+
+  it("falls back to a fade under reduced motion", () => {
+    expect(stackAnimation("push", true)).toBe("fade");
+    expect(stackAnimation("modal", true)).toBe("fade");
   });
 });

@@ -67,4 +67,14 @@ public final class OrderDtos {
       UUID buyerId,
       int sellerCount,
       Instant createdAt) {}
+
+  /** One invoice-monitor row: a seller order matching one anomaly category. */
+  public record TrackingAnomalyItem(
+      UUID sellerOrderId,
+      String orderNo,
+      long sellerId,
+      String status,
+      String trackingNo,
+      TrackingAnomalyType type,
+      Instant since) {}
 }

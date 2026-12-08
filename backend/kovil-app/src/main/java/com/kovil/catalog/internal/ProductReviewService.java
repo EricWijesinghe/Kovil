@@ -3,7 +3,10 @@ package com.kovil.catalog.internal;
 import com.kovil.catalog.api.CatalogDtos.ApproveRequest;
 import com.kovil.catalog.api.CatalogDtos.ReviewDetail;
 import com.kovil.catalog.api.CatalogDtos.ReviewItem;
+import com.kovil.catalog.api.CatalogDtos.TakedownRequest;
 import com.kovil.catalog.api.ProductApproved;
+import com.kovil.catalog.api.ProductTakenDown;
+import com.kovil.catalog.api.TakedownReason;
 import com.kovil.shared.web.CursorPage;
 import java.util.List;
 import java.util.UUID;
@@ -66,6 +69,26 @@ public class ProductReviewService {
     ProductRow row = find(publicId, true);
     ProductStatus next = row.status().moveTo(ProductStatus.REJECTED);
     products.setStatus(row.id(), next, reason, reviewerId);
+    return views.reviewDetail(find(publicId, false));
+  }
+
+  /**
+   * Post-hoc takedown of a LIVE or PAUSED product. The coded reason is mandatory; OTHER needs a
+   * memo.
+   */
+  @Transactional
+  public ReviewDetail takeDown(UUID publicId, long reviewerId, TakedownRequest body) {
+    TakedownReason reason = body == null ? null : body.reason();
+    String memo = body == null || body.memo() == null ? "" : body.memo().strip();
+    if (reason == null
+        || memo.length() > MAX_REASON
+        || (reason == TakedownReason.OTHER && memo.isEmpty())) {
+      throw CatalogErrors.invalid("reason");
+    }
+    ProductRow row = find(publicId, true);
+    row.status().moveTo(ProductStatus.TAKEN_DOWN);
+    products.setTakedown(row.id(), reason.name(), memo.isEmpty() ? null : memo, reviewerId);
+    events.publishEvent(new ProductTakenDown(publicId, row.sellerUserId(), row.title(), reason));
     return views.reviewDetail(find(publicId, false));
   }
 

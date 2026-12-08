@@ -1,8 +1,10 @@
 package com.kovil.catalog.api;
 
+import com.kovil.catalog.api.CatalogDtos.PricePatch;
 import com.kovil.catalog.api.CatalogDtos.ProductDraft;
 import com.kovil.catalog.api.CatalogDtos.ProductPatch;
 import com.kovil.catalog.api.CatalogDtos.SellerProduct;
+import com.kovil.catalog.api.CatalogDtos.StockPatch;
 import com.kovil.catalog.internal.ProductSellerService;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.web.CursorPage;
@@ -74,6 +76,36 @@ public class SellerProductController {
   public ResponseEntity<Void> delete(Authentication authentication, @PathVariable UUID id) {
     service.delete(Actor.from(authentication).userId(), id);
     return ResponseEntity.noContent().build();
+  }
+
+  /** Price and compare-at on DRAFT, REJECTED, LIVE or PAUSED products. */
+  @PatchMapping("/{id}/price")
+  @PreAuthorize(WRITE)
+  public SellerProduct updatePrice(
+      Authentication authentication, @PathVariable UUID id, @RequestBody PricePatch patch) {
+    return service.updatePrice(Actor.from(authentication).userId(), id, patch);
+  }
+
+  /** Per-option stock on DRAFT, REJECTED, LIVE or PAUSED products. */
+  @PatchMapping("/{id}/stock")
+  @PreAuthorize(WRITE)
+  public SellerProduct updateStock(
+      Authentication authentication, @PathVariable UUID id, @RequestBody StockPatch patch) {
+    return service.updateStock(Actor.from(authentication).userId(), id, patch);
+  }
+
+  /** LIVE to PAUSED: hides the product from buyers without touching stock. */
+  @PostMapping("/{id}/stop-sale")
+  @PreAuthorize(WRITE)
+  public SellerProduct stopSale(Authentication authentication, @PathVariable UUID id) {
+    return service.stopSale(Actor.from(authentication).userId(), id);
+  }
+
+  /** PAUSED to LIVE. */
+  @PostMapping("/{id}/resume-sale")
+  @PreAuthorize(WRITE)
+  public SellerProduct resumeSale(Authentication authentication, @PathVariable UUID id) {
+    return service.resumeSale(Actor.from(authentication).userId(), id);
   }
 
   /** DRAFT or REJECTED to PENDING_REVIEW. */

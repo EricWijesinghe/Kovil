@@ -57,6 +57,8 @@ export const PAIRS = [
   { fg: "color.savings.onBg", bg: "color.savings.bg", min: AA_TEXT },
   { fg: "color.trust.onBg", bg: "color.trust.bg", min: AA_TEXT },
   { fg: "color.brand.onBg", bg: "color.brand.bg", min: AA_TEXT },
+  // Rev.6 pink (#FF3E8A) carries black labels only: black on pink 5.7:1, white on pink 3.3:1 fails.
+  { fg: "color.text", bg: "color.brand.bg", min: AA_TEXT },
   { fg: "color.warning.onBg", bg: "color.warning.bg", min: AA_TEXT },
   // Rev.4 sunny sparkle badges: ink label on yellow.
   { fg: "color.sparkle.onBg", bg: "color.sparkle.bg", min: AA_TEXT },
@@ -89,6 +91,10 @@ export const PAIRS = [
   ...TEXT("color.light.brand.text", ["color.light.bg", "color.light.paper"]),
   ...TEXT("color.light.danger.text", ["color.light.bg", "color.light.paper"]),
   ...TEXT("color.light.warning.text", ["color.light.bg", "color.light.paper"]),
+  // ADR-030 rev.6 pink and black: black text on the pink wash, pink large text (3:1 only), pink focus ring on white.
+  ...TEXT("color.text", ["color.brand.wash", "color.light.bg"]),
+  ...UI("color.brand.textLarge", ["color.light.bg"]),
+  ...UI("color.brand.bg", ["color.light.bg"]),
   // Non-text: brand focus on the calm surface needs 3:1. Glass hairlines are decorative (not gated).
   ...UI("color.brand.text", ["color.surface.calm.bg"]),
 ];

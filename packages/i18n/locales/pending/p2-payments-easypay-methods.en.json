@@ -1,0 +1,13 @@
+{
+  "payment": {
+    "pgFee": "PG fee {percent}",
+    "lastUsed": "Last used",
+    "refundSameMethod": "Refunds go back to the method you paid with.",
+    "method": {
+      "koreanCard": "Korean card",
+      "overseasCard": "Overseas card",
+      "bankTransfer": "Bank transfer",
+      "paypal": "PayPal"
+    }
+  }
+}

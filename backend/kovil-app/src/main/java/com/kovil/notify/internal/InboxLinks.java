@@ -9,17 +9,24 @@ final class InboxLinks {
 
   private static final String ORDERS = "/orders";
   private static final String HOME = "/";
+  private static final String PRODUCT = "/product/";
 
   private InboxLinks() {}
 
   static InboxKind kindFor(TemplateKey key) {
-    return key == TemplateKey.MARKETING_NOTICE ? InboxKind.DEAL : InboxKind.ORDER;
+    return switch (key) {
+      case MARKETING_NOTICE, WISHLIST_PRICE_DROP -> InboxKind.DEAL;
+      default -> InboxKind.ORDER;
+    };
   }
 
   static String deepLink(TemplateKey key, Map<String, String> variables) {
     String orderNo = variables.get("orderNo");
     if (key == TemplateKey.MARKETING_NOTICE) {
       return HOME;
+    }
+    if (key == TemplateKey.WISHLIST_PRICE_DROP) {
+      return PRODUCT + variables.get("productId");
     }
     return orderNo == null ? ORDERS : ORDERS + "/" + orderNo;
   }

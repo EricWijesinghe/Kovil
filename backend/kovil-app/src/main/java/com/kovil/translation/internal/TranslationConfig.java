@@ -1,0 +1,27 @@
+package com.kovil.translation.internal;
+
+import com.kovil.translation.api.TranslationApi;
+import com.kovil.translation.api.TranslationProvider;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+@EnableConfigurationProperties(TranslationProperties.class)
+class TranslationConfig {
+
+  /** shortcut: no vendor adapter yet (owner-gated, ADR-045); add a case per vendor here. */
+  @Bean
+  TranslationProvider translationProvider(TranslationProperties props) {
+    return switch (props.provider()) {
+      case "fake" -> new FakeTranslationProvider();
+      case "none" -> new NoTranslationProvider();
+      default -> throw new IllegalStateException("kovil.translation.provider must be fake or none");
+    };
+  }
+
+  @Bean
+  TranslationApi translationApi(TranslationProvider provider) {
+    return new DefaultTranslationApi(provider, new TranslationCache());
+  }
+}

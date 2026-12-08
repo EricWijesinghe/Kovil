@@ -1,5 +1,5 @@
 // Colour-literal guard: apps must read semantic colour tokens, never paste their hex values.
-// Scope: prices, savings, urgency, trust roles plus the blue CTA (action), sunny sparkle and deal saffron fills (ADR-030 rev.4).
+// Scope: prices, savings, urgency, trust roles plus the black CTA (action), sunny sparkle and deal saffron fills (ADR-030 rev.4).
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";

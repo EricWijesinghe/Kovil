@@ -1,0 +1,26 @@
+{
+  "sellerDeleted": {
+    "title": "관리자가 삭제한 상품",
+    "notDeleted": "삭제되지 않은 상품이에요.",
+    "removedOn": "{date} 삭제",
+    "reasonLabel": "사유",
+    "memoLabel": "관리자 메모",
+    "noMemo": "관리자 메모가 없어요",
+    "ordersNote": "이미 들어온 주문은 그대로 처리돼요. 상품을 고쳐서 다시 등록하면 판매를 이어갈 수 있어요.",
+    "reregister": "고쳐서 다시 등록",
+    "viewReason": "사유 보기",
+    "reasons": {
+      "FALSE_CLAIM": "허위·과장 표시",
+      "MISSING_LABEL": "필수 표시사항 누락",
+      "PROHIBITED_ITEM": "판매 금지 상품",
+      "IMAGE_THEFT": "타인의 이미지 도용",
+      "PRICING_ERROR": "가격 오류",
+      "OTHER": "기타"
+    }
+  },
+  "seller": {
+    "product": {
+      "takenDown": "관리자가 삭제한 상품"
+    }
+  }
+}

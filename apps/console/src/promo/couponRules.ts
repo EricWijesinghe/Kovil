@@ -70,3 +70,11 @@ function isPositiveInt(s: string): boolean {
 function isNonNegativeInt(s: string): boolean {
   return /^\d+$/.test(s.trim());
 }
+
+/** Seller coupons above this percentage get a red marker and are reviewed first (A2-06). */
+export const HIGH_DISCOUNT_PERCENT = 70;
+
+/** True when a percentage coupon discounts strictly more than the review threshold. Fixed amounts have no rate. */
+export function isHighDiscount(kind: CouponKind, percent: number | null): boolean {
+  return kind === "PERCENT" && percent !== null && percent > HIGH_DISCOUNT_PERCENT;
+}

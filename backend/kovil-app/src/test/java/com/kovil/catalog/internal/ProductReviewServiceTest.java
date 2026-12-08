@@ -10,7 +10,10 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.kovil.catalog.api.CatalogDtos.ApproveRequest;
+import com.kovil.catalog.api.CatalogDtos.TakedownRequest;
 import com.kovil.catalog.api.ProductApproved;
+import com.kovil.catalog.api.ProductTakenDown;
+import com.kovil.catalog.api.TakedownReason;
 import com.kovil.shared.web.ApiException;
 import java.time.Instant;
 import java.util.Optional;
@@ -58,6 +61,57 @@ class ProductReviewServiceTest {
     verifyNoInteractions(events);
   }
 
+  @Test
+  void takedownWithoutCodedReasonIsRejectedBeforeAnyWrite() {
+    stubRow(ProductStatus.LIVE, 3L);
+
+    assertThatThrownBy(() -> service.takeDown(PID, 7L, new TakedownRequest(null, "x")))
+        .isInstanceOf(ApiException.class);
+    verify(products, never()).setTakedown(anyLong(), any(), any(), anyLong());
+    verifyNoInteractions(events);
+  }
+
+  @Test
+  void takedownReasonOtherNeedsAMemo() {
+    stubRow(ProductStatus.LIVE, 3L);
+
+    assertThatThrownBy(
+            () -> service.takeDown(PID, 7L, new TakedownRequest(TakedownReason.OTHER, "  ")))
+        .isInstanceOf(ApiException.class);
+    verify(products, never()).setTakedown(anyLong(), any(), any(), anyLong());
+  }
+
+  @Test
+  void takedownStoresCodedReasonAndMemoAndPublishesEvent() {
+    stubRow(ProductStatus.LIVE, 3L);
+
+    service.takeDown(PID, 7L, new TakedownRequest(TakedownReason.OTHER, " image is not ours "));
+
+    verify(products).setTakedown(1L, "OTHER", "image is not ours", 7L);
+    verify(events)
+        .publishEvent(new ProductTakenDown(PID, 55L, "Linen shirt", TakedownReason.OTHER));
+  }
+
+  @Test
+  void takedownWithoutMemoStoresNullMemo() {
+    stubRow(ProductStatus.PAUSED, 3L);
+
+    service.takeDown(PID, 7L, new TakedownRequest(TakedownReason.PRICING_ERROR, null));
+
+    verify(products).setTakedown(1L, "PRICING_ERROR", null, 7L);
+  }
+
+  @Test
+  void takedownOfADraftIsIllegal() {
+    stubRow(ProductStatus.DRAFT, 3L);
+
+    assertThatThrownBy(
+            () -> service.takeDown(PID, 7L, new TakedownRequest(TakedownReason.FALSE_CLAIM, null)))
+        .isInstanceOf(ApiException.class)
+        .hasMessageContaining("DRAFT -> TAKEN_DOWN");
+    verifyNoInteractions(events);
+  }
+
   private void stubRow(ProductStatus status, long version) {
     ProductRow row =
         new ProductRow(
@@ -77,7 +131,8 @@ class ProductReviewServiceTest {
             null,
             "ko",
             Instant.now(),
-            Instant.now());
+            Instant.now(),
+            null);
     when(products.findByPublicId(PID, true)).thenReturn(Optional.of(row));
     when(products.findByPublicId(PID, false)).thenReturn(Optional.of(row));
   }

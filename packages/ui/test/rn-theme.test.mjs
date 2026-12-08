@@ -13,10 +13,12 @@ function flatten(node, path = []) {
 }
 const dictionary = { allTokens: flatten(tokensJson).filter((t) => t.path[0] !== "surface") };
 
-test("aurora and blobs are rebuilt as ADR-030 ordered arrays", () => {
+test("rev.6: RN theme drops the web-only aurora and blob tokens", () => {
   const { color } = themeFrom(dictionary);
-  assert.deepEqual(color.aurora, ["#FFFFFF", "#F4F4F5", "#FAFAFA", "#FFFFFF"]);
-  assert.deepEqual(color.blobs, ["#FFFFFF", "#FAFAFA", "#FFFFFF", "#F4F4F5"]);
+  assert.equal("aurora" in color, false);
+  assert.equal("blobs" in color, false);
+  assert.equal(color.brand.bg, "#FF3E8A");
+  assert.equal(color.brand.textLarge, "#E5226F");
 });
 
 test("elevation is exported as numbers for shadows", () => {

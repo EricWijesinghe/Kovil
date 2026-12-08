@@ -60,6 +60,12 @@ public class LikeService {
 
   private static LikedProduct view(LikedRow r) {
     return new LikedProduct(
-        r.productId(), r.title(), r.priceKrw(), r.status(), r.likeCount(), r.likedAt());
+        r.productId(),
+        r.title(),
+        r.priceKrw(),
+        r.status(),
+        r.likeCount(),
+        r.likedAt(),
+        r.compareAtKrw());
   }
 }

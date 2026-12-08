@@ -1,0 +1,22 @@
+{
+  "sellerSettlement": {
+    "title": "정산 명세서",
+    "loadFailed": "정산 명세서를 불러오지 못했습니다.",
+    "retry": "다시 시도",
+    "open": "정산 명세서",
+    "expected": "정산 예정",
+    "completed": "정산 완료",
+    "empty": "최근 30일 동안 정산 내역이 없습니다.",
+    "lines": {
+      "title": "주문별 정산",
+      "sale": "판매금액",
+      "commission": "판매수수료",
+      "pgFee": "결제수수료"
+    },
+    "status": {
+      "PENDING": "정산 대기",
+      "RELEASED": "정산 완료",
+      "REVERSED": "취소됨"
+    }
+  }
+}

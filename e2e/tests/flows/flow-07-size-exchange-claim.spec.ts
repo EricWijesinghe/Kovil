@@ -1,0 +1,84 @@
+import { expect, test } from "@playwright/test";
+import { FLOW_USE, fixme, openDemo } from "./flow-helpers";
+
+// Flow 7 (flows.csv, "Size exchange claim (questionnaire → approval → exchange item)"). Prototype screens c-order-delivered,
+// c-claim-1..5, c-claim-chat, c-claim-approved, c-exchange-shipped. The app uses a single request form (returns/new), not a
+// five-step questionnaire with chat, so steps 2-5 map onto that form and the chat steps are fixme.
+
+test.use(FLOW_USE);
+
+test.describe("Flow 7: size exchange claim", () => {
+  test("step 1 delivered order offers Request return or exchange", async ({ page }) => {
+    await openDemo(page, "/orders/o-2611003");
+    await expect(page.getByRole("button", { name: "Request return or exchange", exact: true })).toBeVisible();
+  });
+
+  test.fixme(
+    "step 1 order detail offers Problem with order",
+    fixme("prototype entry point 'Problem with order' is not on the app order detail; the entry is 'Request return or exchange'"),
+    async ({ page }) => {
+      await openDemo(page, "/orders/o-2611003");
+      await expect(page.getByRole("button", { name: "Problem with order" })).toBeVisible();
+    },
+  );
+
+  test("step 2 request form asks for the request type: return or exchange", async ({ page }) => {
+    await openDemo(page, "/orders/o-2611003");
+    await page.getByRole("button", { name: "Request return or exchange", exact: true }).click();
+    await expect(page).toHaveURL(/\/returns\/new/);
+    await expect(page.getByText("Request return or exchange", { exact: true }).first()).toBeVisible();
+    await expect(page.getByText("Request type", { exact: true })).toBeVisible();
+    await expect(page.getByText("Return (refund)", { exact: true })).toBeVisible();
+    await expect(page.getByText("Exchange", { exact: true }).first()).toBeVisible();
+  });
+
+  test("step 3 request form asks for the reason", async ({ page }) => {
+    await openDemo(page, "/orders/o-2611003");
+    await page.getByRole("button", { name: "Request return or exchange", exact: true }).click();
+    await expect(page.getByText("Reason", { exact: true }).first()).toBeVisible();
+  });
+
+  test.fixme(
+    "step 4 defect or wrong item requires photos before continuing, red line explains why",
+    fixme("photo attachment is disabled ('Attach photos (coming soon)'); required-photo gate not built"),
+    async ({ page }) => {
+      await openDemo(page, "/orders/o-2611003");
+      await page.getByRole("button", { name: "Request return or exchange", exact: true }).click();
+      await page.getByText("Defective", { exact: true }).click();
+      await expect(page.getByRole("button", { name: "Submit request", exact: true })).toBeDisabled();
+    },
+  );
+
+  test("step 5 request form has Submit request for the desired resolution", async ({ page }) => {
+    await openDemo(page, "/orders/o-2611003");
+    await page.getByRole("button", { name: "Request return or exchange", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Submit request", exact: true })).toBeVisible();
+  });
+
+  test.fixme(
+    "step 6 submitting opens a claim chat with a questionnaire summary card",
+    fixme("returns are a form, not a seller chat; no claim chat or summary card exists"),
+    async ({ page }) => {
+      await openDemo(page, "/returns");
+      await expect(page.getByText("Claim summary", { exact: true })).toBeVisible();
+    },
+  );
+
+  test.fixme(
+    "step 7 seller approved: return address shown in English on a card",
+    fixme("no seller approval state or return-address card in the app"),
+    async ({ page }) => {
+      await openDemo(page, "/returns");
+      await expect(page.getByText("Return address", { exact: true })).toBeVisible();
+    },
+  );
+
+  test.fixme(
+    "step 8 exchange item shipped: shipping card with exchange tracking number",
+    fixme("no exchange shipment card; depends on seller-side returns flow not present in demo fixtures"),
+    async ({ page }) => {
+      await openDemo(page, "/returns");
+      await expect(page.getByText("Exchange shipped", { exact: true })).toBeVisible();
+    },
+  );
+});

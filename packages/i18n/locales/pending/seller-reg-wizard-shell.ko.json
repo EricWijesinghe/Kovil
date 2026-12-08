@@ -1,0 +1,89 @@
+{
+  "seller": {
+    "reg": {
+      "title": "상품 등록",
+      "saveDraft": "임시 저장",
+      "submit": "검수 요청",
+      "step": {
+        "basics": "기본 정보",
+        "categoryBrand": "카테고리·브랜드",
+        "exposure": "노출 정보"
+      },
+      "basics": {
+        "title": "상품명",
+        "price": "판매가 (원)",
+        "description": "상품 설명",
+        "translateHint": "한국어로 저장돼요. 상품명과 설명은 자동으로 번역돼요."
+      },
+      "category": {
+        "label": "카테고리"
+      },
+      "brand": {
+        "label": "브랜드"
+      },
+      "exposure": {
+        "label": {
+          "style": "스타일",
+          "season": "계절",
+          "gender": "대상 성별",
+          "ageGroup": "대상 연령대",
+          "bodyType": "체형",
+          "material": "소재"
+        },
+        "option": {
+          "style": {
+            "minimal": "미니멀",
+            "casual": "캐주얼",
+            "lovely": "러블리",
+            "street": "스트릿",
+            "office": "오피스"
+          },
+          "season": {
+            "spring": "봄",
+            "summer": "여름",
+            "autumn": "가을",
+            "winter": "겨울"
+          },
+          "gender": {
+            "female": "여성",
+            "male": "남성",
+            "unisex": "공용"
+          },
+          "ageGroup": {
+            "teens": "10대",
+            "twenties": "20대",
+            "thirties": "30대",
+            "forties": "40대+"
+          },
+          "bodyType": {
+            "slim": "마른",
+            "regular": "보통",
+            "curvy": "통통",
+            "tall": "키 큰",
+            "petite": "키 작은"
+          },
+          "material": {
+            "wool": "울",
+            "cotton": "코튼",
+            "poly": "폴리",
+            "leather": "레더",
+            "knit": "니트"
+          }
+        },
+        "tags": "태그 (쉼표로 구분)"
+      },
+      "done": {
+        "title": "검수를 요청했어요",
+        "body": "상품이 검수 중이에요. 승인되면 소비자 화면에 노출돼요.",
+        "toProducts": "상품 목록으로"
+      },
+      "error": {
+        "titleRequired": "상품명을 입력해 주세요.",
+        "priceRequired": "판매가를 입력해 주세요.",
+        "categoryRequired": "카테고리를 선택해 주세요.",
+        "brandRequired": "브랜드를 입력해 주세요.",
+        "saveFailed": "저장하지 못했어요. 연결을 확인하고 다시 시도해 주세요."
+      }
+    }
+  }
+}

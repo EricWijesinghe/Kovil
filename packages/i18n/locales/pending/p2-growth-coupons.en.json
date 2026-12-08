@@ -1,0 +1,22 @@
+{
+  "promo.wallet.tabs.all": "All",
+  "promo.wallet.tabs.kovil": "Kovil",
+  "promo.wallet.tabs.store": "Store",
+  "promo.wallet.issuerKovil": "Issued by Kovil",
+  "promo.wallet.issuerStore": "Store coupon",
+  "promo.wallet.dDay": "D-{{days}}",
+  "promo.checkout.storeCoupon": "Store coupon",
+  "promo.checkout.kovilCoupon": "Kovil coupon",
+  "promo.checkout.points": "Points",
+  "promo.checkout.bestCombo": "Best combo applied",
+  "coupon.product.button": "Coupon",
+  "coupon.product.title": "Coupons for this item",
+  "coupon.product.empty": "No coupons for this item right now.",
+  "coupon.product.off": "{{value}} off",
+  "coupon.product.noMinimum": "No minimum spend",
+  "coupon.product.get": "Get",
+  "coupon.product.received": "Received",
+  "coupon.follow.follow": "Follow",
+  "coupon.follow.following": "Following",
+  "coupon.follow.line": "Follow and get {{amount}} off"
+}

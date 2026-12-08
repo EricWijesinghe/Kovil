@@ -9,6 +9,8 @@ public final class ErrorCode {
   public static final String INVALID_CREDENTIALS = "INVALID_CREDENTIALS";
   public static final String ACCOUNT_LOCKED = "ACCOUNT_LOCKED";
   public static final String EMAIL_TAKEN = "EMAIL_TAKEN";
+  public static final String AGE_RESTRICTED = "AGE_RESTRICTED";
+  public static final String CONSENT_REQUIRED = "CONSENT_REQUIRED";
   public static final String OTP_INVALID = "OTP_INVALID";
   public static final String OTP_LOCKED = "OTP_LOCKED";
   public static final String REFRESH_INVALID = "REFRESH_INVALID";
@@ -31,6 +33,7 @@ public final class ErrorCode {
   public static final String TIME_DEAL_UNAVAILABLE = "TIME_DEAL_UNAVAILABLE";
   public static final String TIME_DEAL_LIMIT_EXCEEDED = "TIME_DEAL_LIMIT_EXCEEDED";
   public static final String TIME_DEAL_CLOSED = "TIME_DEAL_CLOSED";
+  public static final String PERIOD_DISCOUNT_OVERLAP = "PERIOD_DISCOUNT_OVERLAP";
   public static final String IDEMPOTENCY_KEY_REUSED = "IDEMPOTENCY_KEY_REUSED";
   public static final String IDEMPOTENCY_IN_PROGRESS = "IDEMPOTENCY_IN_PROGRESS";
 

@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { View } from "react-native";
 import { useCart } from "../../../src/cart/CartProvider";
 import { shippingFee, type CartLine } from "../../../src/cart/math";
+import { RecentRail } from "../../../src/recent/RecentRail";
 import { useSession } from "../../../src/session/SessionProvider";
 import { useT } from "../../../src/i18n";
 
@@ -17,12 +18,12 @@ export default function CartScreen() {
     else router.push("/(shop)/checkout");
   };
   if (failed) return <Screen><Failed text={t("order.errorGeneric")} retryLabel={t("c.retry")} onRetry={() => void reload()} /></Screen>;
-  if (lines.length === 0) return <Screen><Empty icon="bag" text={t("shop.emptyCart")} /></Screen>;
+  if (lines.length === 0) return <Screen><Empty icon="bag" text={t("shop.emptyCart")} /><RecentRail /></Screen>;
   return (
     <Screen>
       <Txt variant="title">{t("shop.cart")}</Txt>
       {lines.map((l) => <LineRow key={l.key} line={l} onQty={(q) => void setQuantity(l.key, q)} />)}
-      <GlassCard strong>
+      <GlassCard>
         <Row label={t("shop.subtotal")} value={formatKrw(total)} />
         <Row label={t("shop.shipping")} value={shipping === 0 ? t("shop.freeShipping") : formatKrw(shipping)} tone={shipping === 0 ? color.savings.text : undefined} />
         <Row label={t("shop.total")} value={formatKrw(total + shipping)} strong />

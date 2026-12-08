@@ -1,0 +1,32 @@
+package com.kovil.community.api;
+
+import com.kovil.community.api.CommunityDtos.CommentView;
+import com.kovil.community.api.CommunityDtos.NewComment;
+import com.kovil.community.api.CommunityDtos.NewPost;
+import com.kovil.community.api.CommunityDtos.PostView;
+import com.kovil.shared.web.CursorPage;
+import java.util.UUID;
+
+/**
+ * Service API for posts and comments. Other modules (points, chat, onboarding) consume this
+ * surface; change its shape only with a coordinated release. Pass {@link
+ * CommunityPermissions#NO_VIEWER} for guests.
+ */
+public interface CommunityApi {
+
+  CursorPage<PostView> listPosts(long viewerId, String kind, String cursor, Integer limit);
+
+  PostView findPost(long viewerId, UUID postId);
+
+  UUID createPost(long authorId, NewPost request);
+
+  void editPost(long authorId, UUID postId, String body);
+
+  void deletePost(long authorId, UUID postId);
+
+  CursorPage<CommentView> listComments(long viewerId, UUID postId, String cursor, Integer limit);
+
+  UUID addComment(long authorId, UUID postId, NewComment request);
+
+  void deleteComment(long authorId, UUID commentId);
+}
