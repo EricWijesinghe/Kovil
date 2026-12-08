@@ -1,6 +1,6 @@
 name: deploy-prod
 
-# Production is manual only. The `prod` environment requires owner approval (environment protection rule).
+# Production is manual only. The `production` environment requires owner approval (environment protection rule).
 # Deploys the same digest that passed staging; no tag or `latest` input is accepted.
 # Skipped unless AWS_DEPLOY_ROLE_ARN_PROD and ECS_CLUSTER_PROD are set.
 
@@ -24,7 +24,7 @@ jobs:
     if: vars.AWS_DEPLOY_ROLE_ARN_PROD != '' && vars.ECS_CLUSTER_PROD != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    environment: prod
+    environment: production
     permissions:
       contents: read
       id-token: write

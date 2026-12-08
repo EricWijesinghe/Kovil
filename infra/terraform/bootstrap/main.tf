@@ -1,13 +1,49 @@
-# Terraform state bucket: KMS-encrypted, versioned, private. envs/* use it via -backend-config bucket=<output>.
+# Run once per AWS account by the owner with admin credentials (scripts/deploy-first-time.sh).
+# Single-account first deploy (docs/DEPLOY.md). Organizations split is a later ADR step.
+
+# Terraform state bucket: KMS-encrypted, versioned, public access blocked. envs/* use it via -backend-config bucket=<output>.
 module "state" {
   source = "../modules/s3-bucket"
   env    = "shared"
   name   = "tfstate"
+  # Owner-specified name; the account id is part of it.
+  bucket_name = "kovil-tfstate-${var.aws_account_id}"
 }
 
 module "ci" {
-  source            = "../modules/ci-oidc"
-  github_repo       = var.github_repo
-  state_bucket_arn  = module.state.bucket_arn
-  state_kms_key_arn = module.state.kms_key_arn
+  source              = "../modules/ci-oidc"
+  github_repo         = var.github_repo
+  state_bucket_arn    = module.state.bucket_arn
+  state_kms_key_arn   = module.state.kms_key_arn
+  region              = var.region
+  ecr_repository_name = var.ecr_repository_name
+}
+
+# Image registry for kovil-api. Tags are immutable: build pushes sha-tagged images only (build.yml).
+resource "aws_ecr_repository" "api" {
+  name                 = var.ecr_repository_name
+  image_tag_mutability = "IMMUTABLE"
+  force_delete         = false
+  image_scanning_configuration {
+    scan_on_push = true
+  }
+  encryption_configuration {
+    encryption_type = "AES256"
+  }
+}
+
+resource "aws_ecr_lifecycle_policy" "api" {
+  repository = aws_ecr_repository.api.name
+  policy = jsonencode({
+    rules = [{
+      rulePriority = 1
+      description  = "Keep the most recent 100 images (rollback targets)"
+      selection = {
+        tagStatus   = "any"
+        countType   = "imageCountMoreThan"
+        countNumber = 100
+      }
+      action = { type = "expire" }
+    }]
+  })
 }

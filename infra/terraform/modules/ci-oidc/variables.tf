@@ -5,10 +5,50 @@ variable "github_repo" {
 
 variable "state_bucket_arn" {
   type        = string
-  description = "Terraform state bucket the plan role must read and lock."
+  description = "Terraform state bucket the plan and apply roles must read and lock."
 }
 
 variable "state_kms_key_arn" {
   type        = string
   description = "KMS key that encrypts the state bucket."
+}
+
+variable "region" {
+  type    = string
+  default = "ap-northeast-2"
+}
+
+variable "stack_prefix" {
+  type        = string
+  default     = "kovil-prod"
+  description = "Name prefix of the stack's resources (roles, queues, buckets, ECS names). Apply role is limited to it."
+}
+
+variable "secrets_prefix" {
+  type        = string
+  default     = "kovil/prod"
+  description = "Secrets Manager name prefix the stack manages."
+}
+
+variable "ecr_repository_name" {
+  type    = string
+  default = "kovil-api"
+}
+
+variable "ecs_service_names" {
+  type        = list(string)
+  default     = ["kovil-prod-api"]
+  description = "ECS services the deploy role may update (release workflow)."
+}
+
+variable "apply_environment" {
+  type        = string
+  default     = "infrastructure"
+  description = "GitHub environment (owner approval) whose jobs may assume the plan and apply roles."
+}
+
+variable "deploy_environment" {
+  type        = string
+  default     = "production"
+  description = "GitHub environment whose jobs may assume the deploy role."
 }

@@ -1,7 +1,7 @@
 name: build
 
 # Main-only image pipeline: build ARM64 natively, Trivy-scan before any push, push by sha tag,
-# SBOM + Cosign keyless. ECR when repo var AWS_ROLE_ARN is set (OIDC); otherwise GHCR so images exist without AWS.
+# SBOM + Cosign keyless. ECR when repo var AWS_BUILD_ROLE_ARN is set (OIDC); otherwise GHCR so images exist without AWS.
 
 on:
   push:
@@ -38,14 +38,14 @@ jobs:
 
       - id: target
         env:
-          ROLE: ${{ vars.AWS_ROLE_ARN }}
+          ROLE: ${{ vars.AWS_BUILD_ROLE_ARN }}
         run: |
           if [ -n "$ROLE" ]; then echo "ecr=true" >> "$GITHUB_OUTPUT"; else echo "ecr=false" >> "$GITHUB_OUTPUT"; fi
 
       - if: steps.target.outputs.ecr == 'true'
         uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
-          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          role-to-assume: ${{ vars.AWS_BUILD_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
       - if: steps.target.outputs.ecr == 'true'
         id: ecr

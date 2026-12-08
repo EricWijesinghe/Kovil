@@ -1,6 +1,6 @@
 name: infra-plan
 
-# Plan only, never apply. Runs when the repo variable AWS_ROLE_ARN is set (until then the job is skipped)
+# Plan only, never apply. Runs when the repo variable AWS_PLAN_ROLE_ARN is set (until then the job is skipped)
 # and each plan waits for approval in the `infrastructure` environment. OIDC, no static keys.
 
 on:
@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   plan:
-    if: vars.AWS_ROLE_ARN != ''
+    if: vars.AWS_PLAN_ROLE_ARN != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment: infrastructure
@@ -43,7 +43,7 @@ jobs:
       - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         if: steps.present.outputs.present == 'true'
         with:
-          role-to-assume: ${{ vars.AWS_ROLE_ARN }} # read-only plan role
+          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }} # read-only plan role
           aws-region: ${{ vars.AWS_REGION || 'ap-northeast-2' }}
           role-session-name: kovil-plan-${{ matrix.env }}
       - name: Init and plan
@@ -51,7 +51,7 @@ jobs:
         run: |
           set -euo pipefail
           terraform init -input=false -no-color -backend-config="bucket=${{ vars.TFSTATE_BUCKET }}"
-          terraform plan -input=false -no-color -var-file="${{ matrix.env }}.tfvars" 2>&1 | tee "$RUNNER_TEMP/plan.txt"
+          terraform plan -input=false -no-color -var-file="${{ matrix.env }}.tfvars" -var "aws_account_id=${{ vars.AWS_ACCOUNT_ID }}" 2>&1 | tee "$RUNNER_TEMP/plan.txt"
         env: { CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}" }
       - name: Post plan as PR comment
         if: steps.present.outputs.present == 'true' && github.event_name == 'pull_request'

@@ -462,6 +462,21 @@ Launch estimate (Assumption, to verify against AWS pricing calculator):
 | Cloudflare Pro | shared | 25 (≈ ₩35k) |
 | Total | ~$150 | ~$400–550; launch target ≤$500 incl. Valkey (rev.1), alarm $550 |
 
+
+### ADR-046 · Hosting on DODA-provided AWS facilities (first deploy)
+**Context.** The owner's company (DODA) provides AWS facilities: account `007303174696`, ap-northeast-2, already hosting another project (RDS, VPCs, S3, one budget). The KOVIL application IP is licensed to Eric Wijesinghe; hosting on DODA facilities does not transfer it. The owner intends a dedicated member account under DODA's AWS Organization later. No domain yet (owner transferring DNS). Toss live and SOLAPI keys not yet issued.
+**Decision.**
+- First production deploy runs in the shared account. Every KOVIL resource is named `kovil-*` (or `kovil/prod/*` in Secrets Manager) and tagged `Project=KOVIL` through provider `default_tags`. Other projects' resources are never referenced, imported, or changed.
+- Own VPC `10.20.0.0/16` (no overlap with 10.40/16, 10.50/16, 172.31/16). Own KMS CMKs per purpose.
+- AWS Budget filtered on the `Project=KOVIL` cost-allocation tag (50/80/100 % of $650). Account-wide billing alarms (`EstimatedCharges`) are removed because they would count other workloads.
+- Apply-role permissions are scoped by name prefix or by tag. Where AWS has no such scope (CloudFront, AWS Backup, create-only EC2/KMS calls), the gap is listed in docs/DEPLOY.md.
+- Target: dedicated member account under DODA's AWS Organization (ADR-023 `kovil-prod`). Move steps: docs/DEPLOY.md "Moving KOVIL to its own AWS account". Until then, ADR-023 (multi-account) and the per-account budget in ADR-045 are deferred.
+- Account id in the state bucket name `kovil-tfstate-007303174696`: accepted by the owner. It is the only tracked place the id appears (ADR-046 rev.1; the repo rule against committing account ids is waived for this name only).
+- First-deploy deviations from ADR-020/021/045, recorded in docs/DEPLOY.md: ECS tasks in private subnets with one NAT gateway (not one per AZ); CloudFront default-domain edge through a VPC origin to an internal ALB while no domain exists; `db.t4g.small` Multi-AZ; one SQS consumer (`notify`) because the code defines no others.
+- GitHub environment for production deploys is `production` (was `prod` in ADR-025 text). Apply gate stays `infrastructure`.
+**Consequences.** Shared account: quotas and IAM admins are shared; cost is attributed by tag only; a DODA admin can see or change KOVIL resources. Moving later means state rebuild, RDS snapshot share and KMS re-encrypt, S3 copy, and secret re-entry (runbook in docs/DEPLOY.md).
+**Rejected.** Waiting for a member account (blocks the first deploy); a separate AWS account owned by Eric personally (owner chose DODA facilities).
+
 ---
 
 ### Revision rev.1 (2026-12-07): challenges from doc writers, resolved

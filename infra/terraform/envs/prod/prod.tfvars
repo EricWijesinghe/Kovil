@@ -1,14 +1,18 @@
-# Placeholder values only (example.com, zero IDs). Real values come from the owner's secure store.
-aws_account_id      = "333333333333"
-vpc_cidr            = "10.40.0.0/16"
-single_nat_gateway  = false
-db_instance_class   = "db.t4g.medium"
-db_multi_az         = true
-deletion_protection = true
-api_image           = "000000000000.dkr.ecr.ap-northeast-2.amazonaws.com/kovil-api@sha256:0000000000000000000000000000000000000000000000000000000000000000"
-api_desired_count   = 2
-certificate_arn     = "arn:aws:acm:ap-northeast-2:333333333333:certificate/00000000-0000-0000-0000-000000000000"
-cloudflare_zone_id  = "00000000000000000000000000000000"
-api_hostname        = "api.example.com"
-monthly_budget_usd  = 600
-alert_emails        = ["ops@example.com"]
+# Placeholders only (example.com, zero digest). Real values go in prod.local.tfvars (gitignored).
+# scripts/deploy-first-time.sh refuses to apply while placeholders are in effect.
+vpc_cidr              = "10.20.0.0/16"
+db_instance_class     = "db.t4g.small"
+db_multi_az           = true
+backup_retention_days = 35
+deletion_protection   = true
+cache_node_type       = "cache.t4g.micro"
+api_image             = "000000000000.dkr.ecr.ap-northeast-2.amazonaws.com/kovil-api@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+api_desired_count     = 2
+api_cpu               = 1024
+api_memory            = 2048
+worker_desired_count  = 1
+worker_cpu            = 512
+worker_memory         = 1024
+juso_base_url         = "https://business.juso.go.kr/addrlink/addrLinkApi.do"
+monthly_budget_usd    = 650
+alert_emails          = ["ops@example.com"]

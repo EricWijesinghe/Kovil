@@ -1,17 +1,21 @@
 output "alb_dns_name" {
-  value = aws_lb.this.dns_name
+  value = one(aws_lb.this[*].dns_name)
+}
+
+output "alb_arn" {
+  value = one(aws_lb.this[*].arn)
 }
 
 output "alb_arn_suffix" {
-  value = aws_lb.this.arn_suffix
+  value = one(aws_lb.this[*].arn_suffix)
 }
 
 output "target_group_arn_suffix" {
-  value = aws_lb_target_group.api.arn_suffix
+  value = one(aws_lb_target_group.api[*].arn_suffix)
 }
 
 output "cluster_name" {
-  value = aws_ecs_cluster.this.name
+  value = local.cluster_name
 }
 
 output "service_name" {
@@ -23,10 +27,18 @@ output "task_security_group_id" {
 }
 
 output "origin_secret_arn" {
-  value = aws_secretsmanager_secret.origin.arn
+  value = one(aws_secretsmanager_secret.origin[*].arn)
 }
 
 output "origin_secret" {
-  value     = random_password.origin.result
+  value     = one(random_password.origin[*].result)
   sensitive = true
+}
+
+output "exec_role_arn" {
+  value = aws_iam_role.exec.arn
+}
+
+output "task_role_arn" {
+  value = aws_iam_role.task.arn
 }
