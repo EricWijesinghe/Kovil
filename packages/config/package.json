@@ -4,6 +4,9 @@
   "private": true,
   "description": "Shared ESLint (flat), Prettier and TypeScript presets for every workspace.",
   "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
   "exports": {
     "./eslint": "./eslint.config.mjs",
     "./prettier": "./prettier.config.mjs",
