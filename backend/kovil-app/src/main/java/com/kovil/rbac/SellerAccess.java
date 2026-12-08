@@ -14,7 +14,9 @@ public class SellerAccess {
 
   public static final String OWNER = "OWNER";
 
-  /** The seller the caller acts for, the caller's role there, and the permission strings it grants. */
+  /**
+   * The seller the caller acts for, the caller's role there, and the permission strings it grants.
+   */
   public record Access(long sellerUserId, String role, Set<String> permissions) {}
 
   private final SellerStaffRepository repo;
@@ -25,8 +27,7 @@ public class SellerAccess {
 
   public Optional<Access> resolve(long userId) {
     if (repo.isOwner(userId)) {
-      return Optional.of(
-          new Access(userId, OWNER, SellerStaffRole.REPRESENTATIVE.permissions()));
+      return Optional.of(new Access(userId, OWNER, SellerStaffRole.REPRESENTATIVE.permissions()));
     }
     return repo.membershipOf(userId)
         .map(m -> new Access(m.sellerUserId(), m.role().name(), m.role().permissions()));

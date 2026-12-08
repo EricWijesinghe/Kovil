@@ -39,9 +39,7 @@ class SellerStaffRoleTest {
             role ->
                 ACTIONS.stream()
                     .map(
-                        action ->
-                            Arguments.of(
-                                role, action, EXPECTED.get(role).contains(action))));
+                        action -> Arguments.of(role, action, EXPECTED.get(role).contains(action))));
   }
 
   @ParameterizedTest(name = "{0} may {1}: {2}")

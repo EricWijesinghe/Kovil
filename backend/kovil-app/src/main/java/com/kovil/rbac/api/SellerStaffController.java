@@ -65,9 +65,7 @@ class SellerStaffController {
   InviteResponse invite(Authentication authentication, @RequestBody InviteRequest body) {
     UUID id =
         staff.invite(
-            Actor.from(authentication).userId(),
-            body.phone(),
-            SellerStaffRole.parse(body.role()));
+            Actor.from(authentication).userId(), body.phone(), SellerStaffRole.parse(body.role()));
     return new InviteResponse(id);
   }
 
@@ -76,8 +74,7 @@ class SellerStaffController {
   @PreAuthorize(AUTHENTICATED)
   void changeRole(
       Authentication authentication, @PathVariable UUID id, @RequestBody RoleRequest body) {
-    staff.changeRole(
-        Actor.from(authentication).userId(), id, SellerStaffRole.parse(body.role()));
+    staff.changeRole(Actor.from(authentication).userId(), id, SellerStaffRole.parse(body.role()));
   }
 
   @DeleteMapping("/{id}")

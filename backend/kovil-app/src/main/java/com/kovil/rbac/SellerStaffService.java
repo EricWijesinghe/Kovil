@@ -31,7 +31,8 @@ public class SellerStaffService {
   public UUID invite(long actorId, String phone, SellerStaffRole role) {
     long sellerId = access.requireSeller(actorId, SELLER_STAFF_MANAGE);
     if (phone == null || !E164.matcher(phone).matches()) {
-      throw new ProblemException(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "phone must be E.164");
+      throw new ProblemException(
+          HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "phone must be E.164");
     }
     long target =
         repo.activeUserIdByPhone(phone)

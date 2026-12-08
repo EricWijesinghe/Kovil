@@ -18,7 +18,10 @@ class SellerStaffRepository {
     this.jdbc = jdbc;
   }
 
-  /** The approved-seller entity: approval creates seller_profiles; only APPROVED sellers hold staff rights. */
+  /**
+   * The approved-seller entity: approval creates seller_profiles; only APPROVED sellers hold staff
+   * rights.
+   */
   boolean isOwner(long userId) {
     return jdbc.sql(
             "SELECT EXISTS (SELECT 1 FROM seller_profiles WHERE user_id = :u AND status = 'APPROVED')")
@@ -76,19 +79,19 @@ class SellerStaffRepository {
   /** Scoped to the seller, so one seller can never touch another seller's staff row. */
   boolean updateRole(UUID publicId, long sellerUserId, SellerStaffRole role) {
     return jdbc.sql(
-            "UPDATE seller_staff SET staff_role = :r WHERE public_id = :p AND seller_user_id = :s")
-        .param("r", role.name())
-        .param("p", publicId)
-        .param("s", sellerUserId)
-        .update()
+                "UPDATE seller_staff SET staff_role = :r WHERE public_id = :p AND seller_user_id = :s")
+            .param("r", role.name())
+            .param("p", publicId)
+            .param("s", sellerUserId)
+            .update()
         > 0;
   }
 
   boolean delete(UUID publicId, long sellerUserId) {
     return jdbc.sql("DELETE FROM seller_staff WHERE public_id = :p AND seller_user_id = :s")
-        .param("p", publicId)
-        .param("s", sellerUserId)
-        .update()
+            .param("p", publicId)
+            .param("s", sellerUserId)
+            .update()
         > 0;
   }
 

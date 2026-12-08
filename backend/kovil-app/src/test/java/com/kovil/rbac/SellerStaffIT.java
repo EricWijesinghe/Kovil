@@ -13,7 +13,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
-/** Needs Docker (CI). Staff invite, re-role and remove against real seller_profiles and users rows. */
+/**
+ * Needs Docker (CI). Staff invite, re-role and remove against real seller_profiles and users rows.
+ */
 class SellerStaffIT extends PostgresIntegrationTest {
 
   private static final AtomicLong SEQ = new AtomicLong();
@@ -62,7 +64,8 @@ class SellerStaffIT extends PostgresIntegrationTest {
     TestUser productsStaff = newUser();
     staff.invite(owner, productsStaff.phone(), SellerStaffRole.PRODUCTS);
 
-    assertThatThrownBy(() -> staff.invite(productsStaff.id(), newUser().phone(), SellerStaffRole.PRODUCTS))
+    assertThatThrownBy(
+            () -> staff.invite(productsStaff.id(), newUser().phone(), SellerStaffRole.PRODUCTS))
         .isInstanceOf(ProblemException.class);
     assertThatThrownBy(() -> staff.list(productsStaff.id())).isInstanceOf(ProblemException.class);
   }
