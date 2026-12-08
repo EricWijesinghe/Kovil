@@ -61,14 +61,18 @@ public class CatalogQueryService {
   }
 
   private CategoryList buildCategories(String lang) {
-    List<CatalogQueryRepository.CategoryRow> rows = queries.allCategories(lang);
+    return new CategoryList(tree(queries.allCategories(lang)));
+  }
+
+  /**
+   * Root categories with nested children. Rows arrive ordered by sort, so siblings keep that order.
+   */
+  static List<Category> tree(List<CatalogQueryRepository.CategoryRow> rows) {
     Map<Long, List<CatalogQueryRepository.CategoryRow>> byParent =
         rows.stream()
             .filter(r -> r.parentId() != null)
             .collect(groupingBy(CatalogQueryRepository.CategoryRow::parentId));
-    List<Category> roots =
-        rows.stream().filter(r -> r.parentId() == null).map(r -> node(r, byParent)).toList();
-    return new CategoryList(roots);
+    return rows.stream().filter(r -> r.parentId() == null).map(r -> node(r, byParent)).toList();
   }
 
   @Transactional(readOnly = true)
@@ -183,7 +187,7 @@ public class CatalogQueryService {
       Map<Long, List<CatalogQueryRepository.CategoryRow>> byParent) {
     List<Category> children =
         byParent.getOrDefault(r.id(), List.of()).stream().map(c -> node(c, byParent)).toList();
-    return new Category(r.publicId(), r.slug(), r.name(), r.icon(), children);
+    return new Category(r.publicId(), r.slug(), r.name(), r.icon(), r.coverImageKey(), children);
   }
 
   private static String lang(String lang) {

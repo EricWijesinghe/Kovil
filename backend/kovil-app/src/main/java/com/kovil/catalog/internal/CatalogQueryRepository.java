@@ -35,7 +35,7 @@ class CatalogQueryRepository {
   List<CategoryRow> allCategories(String lang) {
     return jdbc.sql(
             """
-            SELECT id, parent_id, public_id, slug, icon,
+            SELECT id, parent_id, public_id, slug, icon, cover_image_key,
               coalesce(names ->> :lang, names ->> 'en', names ->> 'ko', slug) AS name
             FROM categories ORDER BY sort, id
             """)
@@ -199,7 +199,8 @@ class CatalogQueryRepository {
         rs.getObject("public_id", UUID.class),
         rs.getString("slug"),
         rs.getString("name"),
-        rs.getString("icon"));
+        rs.getString("icon"),
+        rs.getString("cover_image_key"));
   }
 
   private static DetailCore mapDetail(ResultSet rs) throws SQLException {
@@ -231,7 +232,13 @@ class CatalogQueryRepository {
       String sortKey) {}
 
   record CategoryRow(
-      long id, Long parentId, UUID publicId, String slug, String name, String icon) {}
+      long id,
+      Long parentId,
+      UUID publicId,
+      String slug,
+      String name,
+      String icon,
+      String coverImageKey) {}
 
   record DetailCore(
       long id,

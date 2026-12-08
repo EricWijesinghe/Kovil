@@ -4942,6 +4942,8 @@ export interface components {
             /** @description Resolved for the request locale (ko/en fallback) */
             name: string;
             icon?: string | null;
+            /** @description Storage key of the category photo circle image; null until ops uploads one */
+            coverImageKey?: string | null;
             children: components["schemas"]["Category"][];
         };
         ProductSummary: {
