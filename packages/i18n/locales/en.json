@@ -1468,6 +1468,11 @@
       "add": "Add to wishlist",
       "remove": "Remove from wishlist"
     },
+    "stockAlert": {
+      "on": "Tell me when it is back",
+      "off": "Stop back-in-stock alert",
+      "done": "We will notify you when it is back"
+    },
     "followTitle": "Shops you follow",
     "followEmpty": "You are not following any shop yet.",
     "followers": "{count} followers",

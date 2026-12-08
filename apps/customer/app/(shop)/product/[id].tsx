@@ -18,6 +18,7 @@ import { useLoadedProduct } from "../../../src/catalog/useLoadedProduct";
 import { FitSummary } from "../../../src/product/FitSummary";
 import { SizeRecommendationBadge } from "../../../src/fit/SizeRecommendationBadge";
 import { HeartButton } from "../../../src/likes/HeartButton";
+import { StockAlertButton } from "../../../src/likes/StockAlertButton";
 import { ProductGallery } from "../../../src/product/ProductGallery";
 import { SellerBlock } from "../../../src/product/SellerBlock";
 import { StickyBuyBar } from "../../../src/product/StickyBuyBar";
@@ -106,6 +107,7 @@ export default function ProductScreen() {
           <Txt variant="caption" tone={!canBuy ? color.danger : low ? color.urgency.text : color.success}>
             {!canBuy ? t("shop.soldOut") : low ? t("shop.lowStock", { count: stock }) : t("shop.inStock", { count: stock })}
           </Txt>
+          {!canBuy ? <StockAlertButton productId={p.id} token={token} /> : null}
           <SizeChartSheet rows={p.sizeChart} />
         </GlassCard>
         <ReviewsSection productId={p.id} />
