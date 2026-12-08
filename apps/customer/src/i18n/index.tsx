@@ -7,10 +7,12 @@ import { initialLocale, isRtl, translate, type Dict, type Locale } from "./resol
 
 import pendingEn from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.en.json";
 import pendingKo from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.ko.json";
+import couponsEn from "@kovil/i18n/locales/pending/p2-growth-coupons.en.json";
+import couponsKo from "@kovil/i18n/locales/pending/p2-growth-coupons.ko.json";
 
 const BUILTIN: Partial<Record<Locale, Dict>> = {
-  en: flatten({ ...en, ...pendingEn }),
-  ko: flatten({ ...ko, ...pendingKo }),
+  en: flatten({ ...en, ...pendingEn, ...couponsEn }),
+  ko: flatten({ ...ko, ...pendingKo, ...couponsKo }),
 };
 // Other locales load on demand; each dynamic import becomes its own chunk.
 // shortcut: 14 of 21 locales have no loader yet and fall back to en, add a line here when each is translated.

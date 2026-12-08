@@ -6,7 +6,7 @@ import { listMyCoupons, previewCheckout, type CheckoutPreview, type WalletCoupon
 import { useCart } from "../../src/cart/CartProvider";
 import { shippingFee } from "../../src/cart/math";
 import { CouponApplyPanel } from "../../src/coupons/CouponApplyPanel";
-import { usableCoupons } from "../../src/coupons/couponMath";
+import { discountLines, pickBestCombo, usableCoupons } from "../../src/coupons/couponMath";
 import { useT } from "../../src/i18n";
 import { requestTossPayment } from "../../src/payment/toss";
 import { DEFAULT_PAY_SELECTION, type PaySelection } from "../../src/payment/methods";
@@ -35,6 +35,22 @@ export default function CheckoutScreen() {
   useEffect(() => {
     if (token) void listMyCoupons(token).then(setWallet).catch(() => setWallet([]));
   }, [token]);
+
+  // Best combo is applied once when the wallet loads; the buyer can change the selection afterwards.
+  const autoApplied = useRef(false);
+  useEffect(() => {
+    if (autoApplied.current || wallet.length === 0) return;
+    autoApplied.current = true;
+    setCouponIds(pickBestCombo(usableCoupons(wallet, new Date()), total));
+  }, [wallet, total]);
+
+  const usable = usableCoupons(wallet, new Date());
+  const bestIds = pickBestCombo(usable, total);
+  const bestApplied = bestIds.length > 0 && bestIds.length === couponIds.length && bestIds.every((id) => couponIds.includes(id));
+  // Split rows need the server split; without it, show one unsplit coupon discount row.
+  const rows: { key: keyof typeof DISCOUNT_LABEL; krw: number }[] = preview && preview.sellerDiscountKrw !== undefined && preview.platformDiscountKrw !== undefined
+    ? discountLines({ sellerKrw: preview.sellerDiscountKrw, platformKrw: preview.platformDiscountKrw, pointsKrw: 0 })
+    : discount > 0 ? [{ key: "total", krw: discount }] : [];
 
   useEffect(() => {
     if (!token || lines.length === 0) return;
@@ -68,11 +84,14 @@ export default function CheckoutScreen() {
       <Txt variant="bodyLg">{t("order.address")}</Txt>
       {token ? <AddressPicker token={token} selectedId={addressId} onSelect={(a) => setAddressId(a.id)} /> : null}
       <SellerIdentityBlocks sellers={sellers} />
-      <CouponApplyPanel coupons={usableCoupons(wallet, new Date())} selected={couponIds} onChange={changeCoupons} />
+      <CouponApplyPanel coupons={usable} selected={couponIds} onChange={changeCoupons} />
       <Glass radius={radius.lg} style={{ padding: space.md, gap: space.sm }} accessibilityRole="summary">
         <Row label={t("shop.subtotal")} value={formatKrw(total)} />
         <Row label={t("shop.shipping")} value={shipping === 0 ? t("shop.freeShipping") : formatKrw(shipping)} tone={shipping === 0 ? color.savings.text : undefined} />
-        {discount > 0 ? <Row label={t("promo.checkout.discount")} value={`-${formatKrw(discount)}`} tone={color.savings.text} /> : null}
+        {rows.map((r) => (
+          <Row key={r.key} label={t(DISCOUNT_LABEL[r.key])} value={`-${formatKrw(r.krw)}`} tone={color.savings.text} />
+        ))}
+        {bestApplied ? <Txt variant="caption" dim>{t("promo.checkout.bestCombo")}</Txt> : null}
         <Row label={t("shop.total")} value={formatKrw(total + shipping - discount)} strong />
       </Glass>
       <PaymentMethodPicker value={selection} onChange={setSelection} />
@@ -87,6 +106,14 @@ export default function CheckoutScreen() {
     </Screen>
   );
 }
+
+/** Discount row labels in fixed order: store coupon, Kovil coupon, points; `total` is the unsplit fallback. */
+const DISCOUNT_LABEL = {
+  seller: "promo.checkout.storeCoupon",
+  platform: "promo.checkout.kovilCoupon",
+  points: "promo.checkout.points",
+  total: "promo.checkout.discount",
+} as const;
 
 function Row({ label, value, strong, tone }: { label: string; value: string; strong?: boolean; tone?: string | undefined }) {
   return (
