@@ -44,8 +44,11 @@ jobs:
         timeout-minutes: 15
         # Console fails fast without an API origin (config/env.ts); specs mock the API via page.route.
         env: { KOVIL_WELL_KNOWN_SKIP: "1", VITE_API_BASE_URL: "https://api.kovil.invalid" }
+      # Self-hosted runner (KOVIL_RUNNER) has no sudo, so --with-deps fails there; OS libs come from the image.
       - if: steps.lock.outputs.present == 'true'
-        run: pnpm --filter @kovil/e2e install-browsers
+        run: pnpm --filter @kovil/e2e exec playwright install chromium
+      - if: steps.lock.outputs.present == 'true' && runner.environment == 'github-hosted'
+        run: pnpm --filter @kovil/e2e exec playwright install-deps chromium
       - if: steps.lock.outputs.present == 'true'
         name: Customer demo web export (mock data, no API)
         # Flows project (FLOWS_E2E) runs against this static export; same build as the visual job.
