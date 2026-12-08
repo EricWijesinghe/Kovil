@@ -22,8 +22,7 @@ public final class SellerWithdrawalDtos {
     public static WithdrawalView active(
         long openOrders, long openClaims, long openSettlementHolds) {
       boolean clear = openOrders == 0 && openClaims == 0 && openSettlementHolds == 0;
-      return new WithdrawalView(
-          "ACTIVE", null, openOrders, openClaims, openSettlementHolds, clear);
+      return new WithdrawalView("ACTIVE", null, openOrders, openClaims, openSettlementHolds, clear);
     }
 
     public static WithdrawalView requested(

@@ -10,14 +10,7 @@ class OpenItemsTest {
 
   @ParameterizedTest(name = "orders={0} claims={1} holds={2}")
   @CsvSource({
-    "0, 0, 0",
-    "1, 0, 0",
-    "0, 1, 0",
-    "0, 0, 1",
-    "1, 1, 0",
-    "1, 0, 1",
-    "0, 1, 1",
-    "1, 1, 1"
+    "0, 0, 0", "1, 0, 0", "0, 1, 0", "0, 0, 1", "1, 1, 0", "1, 0, 1", "0, 1, 1", "1, 1, 1"
   })
   void withdrawalIsBlockedWheneverAnyKindIsOpen(long orders, long claims, long holds) {
     OpenItems open = new OpenItems(orders, claims, holds);

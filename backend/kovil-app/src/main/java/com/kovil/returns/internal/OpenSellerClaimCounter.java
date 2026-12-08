@@ -1,7 +1,7 @@
 package com.kovil.returns.internal;
 
 import com.kovil.returns.api.ReturnStatus;
-import com.kovil.returns.api.SellerClaimQuery;
+import com.kovil.seller.api.SellerClaimQuery;
 import java.util.Arrays;
 import java.util.List;
 import org.springframework.jdbc.core.simple.JdbcClient;
