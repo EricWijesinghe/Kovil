@@ -8,7 +8,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-/** Refreshes product_facet_counts every 60 s without blocking readers. Off unless the flag is on. */
+/**
+ * Refreshes product_facet_counts every 60 s without blocking readers. Off unless the flag is on.
+ */
 @Component
 @ConditionalOnProperty(name = "kovil.scale.facet-mv.enabled", havingValue = "true")
 class FacetViewRefresh {

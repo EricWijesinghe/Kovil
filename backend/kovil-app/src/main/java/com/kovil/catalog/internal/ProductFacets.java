@@ -52,9 +52,7 @@ class ProductFacets {
 
   private Facets ofView(ProductQuery q) {
     String scope =
-        q.categoryId() == null
-            ? ""
-            : " AND category_id IN (" + ProductSearchSql.SUBTREE + ")";
+        q.categoryId() == null ? "" : " AND category_id IN (" + ProductSearchSql.SUBTREE + ")";
     return new Facets(
         viewCounts("SIZE", q, scope),
         viewCounts("COLOR", q, scope),

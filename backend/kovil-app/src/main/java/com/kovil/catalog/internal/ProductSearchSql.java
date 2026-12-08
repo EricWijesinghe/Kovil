@@ -22,7 +22,8 @@ final class ProductSearchSql {
           + " OR p.title ILIKE :like OR p.brand ILIKE :like";
   private static final String SEMANTIC_MATCH =
       " OR (p.embedding IS NOT NULL AND 1 - (p.embedding <=> CAST(:qvec AS vector)) >= :minSim)";
-  // legacy: correlated count over order_lines per candidate row; used until product_sales_count exists
+  // legacy: correlated count over order_lines per candidate row; used until product_sales_count
+  // exists
   private static final String POPULAR_EXPR =
       "(SELECT count(*) FROM order_lines ol JOIN product_variant v ON v.id = ol.sku_id"
           + " WHERE v.product_id = p.id)";

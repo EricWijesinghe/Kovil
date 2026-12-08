@@ -32,8 +32,7 @@ class CatalogQueryRepository {
 
   @Autowired
   CatalogQueryRepository(
-      JdbcClient jdbc,
-      @Value("${kovil.scale.sales-count.enabled:false}") boolean salesCount) {
+      JdbcClient jdbc, @Value("${kovil.scale.sales-count.enabled:false}") boolean salesCount) {
     this.jdbc = jdbc;
     this.salesCount = salesCount;
   }
