@@ -1475,6 +1475,11 @@
       "add": "찜 목록에 추가",
       "remove": "찜 목록에서 제거"
     },
+    "stockAlert": {
+      "on": "재입고 알림 받기",
+      "off": "재입고 알림 끄기",
+      "done": "재입고되면 알려 드릴게요"
+    },
     "followTitle": "팔로우한 샵",
     "followEmpty": "아직 팔로우한 샵이 없어요.",
     "followers": "팔로워 {count}명",
