@@ -10,8 +10,10 @@ import com.nimbusds.jose.jwk.Curve;
 import com.nimbusds.jose.jwk.ECKey;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.gen.ECKeyGenerator;
+import com.nimbusds.jwt.SignedJWT;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -62,6 +64,36 @@ class TokenServiceTest {
             UUID.randomUUID(), List.of(Role.CUSTOMER), UUID.randomUUID(), Audience.CUSTOMER);
 
     assertThatThrownBy(() -> f.decoder.decode(foreign)).isInstanceOf(Exception.class);
+  }
+
+  /** Kid rotation: a rotated-out key still verifies while it is in the set, and not once dropped. */
+  @Test
+  void rotatedOutKeyVerifiesUntilDroppedFromSet() throws Exception {
+    ECKey oldKey = new ECKeyGenerator(Curve.P_256).keyID("old").generate();
+    ECKey newKey = new ECKeyGenerator(Curve.P_256).keyID("new").generate();
+    String oldToken = issueWith(oldKey);
+    String newToken = issueWith(newKey);
+
+    assertThat(SignedJWT.parse(newToken).getHeader().getKeyID()).isEqualTo("new");
+    assertThat(decoderFor(newKey, oldKey).decode(oldToken).getSubject()).isNotNull();
+    assertThatThrownBy(() -> decoderFor(newKey).decode(oldToken)).isInstanceOf(Exception.class);
+  }
+
+  private static String issueWith(ECKey signing) {
+    AuthProperties props =
+        new AuthProperties(signing.toJSONString(), "", null, null, null, null, null, 0);
+    JwtConfig config = new JwtConfig();
+    JwtEncoder encoder = config.jwtEncoder(config.jwkSource(signing));
+    return new TokenService(encoder, signing, new MutableClock(Instant.now()), props)
+        .issueAccess(
+            UUID.randomUUID(), List.of(Role.CUSTOMER), UUID.randomUUID(), Audience.CUSTOMER);
+  }
+
+  /** Decoder over a key set; the first key is the signing key. */
+  private static JwtDecoder decoderFor(ECKey... keys) throws Exception {
+    List<String> jwks = Arrays.stream(keys).map(ECKey::toJSONString).toList();
+    String json = "{\"keys\":[" + String.join(",", jwks) + "]}";
+    return new JwtConfig().jwtDecoder(JwtConfig.parseKeys(json));
   }
 
   @Test
