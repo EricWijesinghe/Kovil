@@ -13,7 +13,7 @@ export function Button({ label, onPress, kind = "primary", icon, busy, disabled,
   leading?: ReactNode;
 }) {
   const off = disabled || busy;
-  // Blue CTA (rev.4): white label. Danger fill: white label. Both clear AA (contrast.test.mjs).
+  // Black CTA (rev.6): white label. Danger fill: white label. Both clear AA (contrast.test.mjs).
   const onFill = kind === "danger" ? color.onDanger : kind === "glass" ? color.text : color.action.onBg;
   const content = (
     <View style={styles.row}>
