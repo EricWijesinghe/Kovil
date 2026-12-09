@@ -42,16 +42,20 @@ class ProductTakedownNotificationsTest {
 
     assertThat(fake.recipients).containsExactly(55L);
     assertThat(fake.keys).containsExactly(TemplateKey.PRODUCT_TAKEN_DOWN);
-    assertThat(fake.variables.get(0)).containsEntry("productTitle", "Linen shirt");
+    assertThat(fake.variables.get(0))
+        .containsEntry("productTitle", "Linen shirt")
+        .containsEntry("reason", "IMAGE_THEFT");
   }
 
   @Test
   void takedownTemplateRendersInEnglishAndKorean() {
-    Map<String, String> vars = Map.of("productTitle", "Linen shirt");
+    Map<String, String> vars = Map.of("productTitle", "Linen shirt", "reason", "PRICING_ERROR");
 
     assertThat(TemplateCatalog.render(TemplateKey.PRODUCT_TAKEN_DOWN, "en-US", vars).body())
-        .contains("\"Linen shirt\"");
+        .contains("\"Linen shirt\"")
+        .contains("PRICING_ERROR");
     assertThat(TemplateCatalog.render(TemplateKey.PRODUCT_TAKEN_DOWN, "ko-KR", vars).body())
-        .contains("「Linen shirt」");
+        .contains("「Linen shirt」")
+        .contains("사유: PRICING_ERROR");
   }
 }

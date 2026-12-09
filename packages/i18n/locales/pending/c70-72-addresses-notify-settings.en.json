@@ -1,0 +1,42 @@
+{
+  "mypage": {
+    "addresses": {
+      "add": "Add address",
+      "edit": "Edit",
+      "setDefault": "Set as default",
+      "setDefaultError": "Could not set the default address. Try again.",
+      "deleteError": "Could not delete the address. It is still in your list.",
+      "deleteConfirm": "Delete this address?",
+      "confirmDelete": "Yes, delete",
+      "cancel": "Cancel"
+    },
+    "settings": {
+      "appLanguage": "App language",
+      "showPricesIn": "Show prices in",
+      "styleQuiz": "Style survey",
+      "budget": "Budget"
+    }
+  },
+  "address": {
+    "empty": "No saved addresses yet. Add a delivery address."
+  },
+  "notify": {
+    "topics": {
+      "title": "Notice topics"
+    },
+    "topic": {
+      "chat": "Chat",
+      "community": "Community"
+    },
+    "footnote": {
+      "emailFallback": "If the app is not added to your home screen, notices are also sent by email."
+    }
+  },
+  "prefs": {
+    "currency": {
+      "title": "Show prices in",
+      "krw": "KRW only",
+      "apply": "Apply"
+    }
+  }
+}

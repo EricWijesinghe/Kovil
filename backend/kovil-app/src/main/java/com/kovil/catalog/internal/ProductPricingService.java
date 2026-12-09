@@ -35,4 +35,10 @@ class ProductPricingService implements ProductPricingApi {
       events.publishEvent(new ProductPriceChanged(productPublicId, row.priceKrw(), priceKrw));
     }
   }
+
+  @Override
+  @Transactional
+  public void setPriceLocked(UUID productPublicId, boolean locked) {
+    products.setPriceLocked(productPublicId, locked);
+  }
 }
