@@ -1458,7 +1458,17 @@
         "a": "Go to Settings to update your profile, phone and notification preferences."
       }
     },
-    "openNew": "Contact support",
+    "openNew": "Chat with Kovil",
+    "sellerSilent": {
+      "q": "The seller isn't responding",
+      "a": "Open the order and tap \"The seller isn't responding\". Available until you confirm the purchase. After that, message the seller in the order chat.",
+      "action": "The seller isn't responding"
+    },
+    "contact": {
+      "title": "Customer center",
+      "email": "Email: {value}",
+      "phone": "Phone: {value}"
+    },
     "myTickets": "My tickets",
     "errorGeneric": "Something went wrong. Please try again.",
     "empty": "No support tickets yet",
@@ -1470,7 +1480,8 @@
       "PAYMENT": "Payment",
       "PRODUCT": "Product",
       "ACCOUNT": "Account",
-      "OTHER": "Other"
+      "OTHER": "Other",
+      "SELLER_NO_RESPONSE": "Seller not responding"
     },
     "status": {
       "OPEN": "Received",
