@@ -2312,20 +2312,24 @@
       "question": "질문하기",
       "ootdTitle": "새 OOTD",
       "questionTitle": "새 질문",
-      "ootdReward": "게시물이 등록되면 1,000P를 받아요.",
+      "ootdReward": "코빌에서 산 상품을 태그하면 1,000P를 받아요.",
       "placeholder": "착장, 핏 또는 질문을 공유해 주세요",
       "submit": "게시",
       "photo": "사진",
-      "photoUnavailable": "이 빌드에서는 사진 올리기를 아직 지원하지 않아요.",
       "photoRequired": "OOTD를 올리려면 사진을 추가해 주세요.",
       "tags": "태그한 상품",
-      "addTag": "상품 추가",
-      "tagCount": "상품 {count}/5개 태그"
+      "addTag": "+ 추가",
+      "tagCount": "상품 {count}/5개 태그",
+      "photoAdd": "사진 추가",
+      "photoChange": "사진 바꾸기",
+      "photoAdded": "사진을 추가했어요.",
+      "photoFailed": "사진을 올리지 못했어요. 다시 시도해 주세요."
     },
     "post": {
       "title": "게시글",
-      "earned": "{points}가 포인트에 적립됐어요",
-      "tagged": "태그한 상품"
+      "earned": "게시했어요! {points}가 포인트에 적립됐어요",
+      "tagged": "태그한 상품",
+      "shop": "상품 보기"
     },
     "like": "좋아요 · {count}",
     "unlike": "좋아요 취소 · {count}",
@@ -2333,9 +2337,12 @@
     "unsave": "저장됨",
     "comment": {
       "placeholder": "댓글 달기",
+      "placeholderPoints": "댓글 달기 · +{points}",
       "send": "댓글",
-      "earned": "댓글을 달았어요. +{points} 적립.",
-      "noPoints": "댓글을 달았어요. 오늘 댓글 포인트 한도에 도달해 이 댓글은 포인트가 없어요."
+      "earned": "+{points} · 오늘 {today} / {cap}",
+      "capped": "댓글을 달았어요. 오늘 {cap} 한도에 도달해 오늘 이후 댓글은 포인트가 없어요.",
+      "posted": "댓글을 달았어요.",
+      "placeholderAnswer": "답변 달기 · +{points}"
     },
     "report": {
       "open": "신고",
@@ -2386,7 +2393,8 @@
       "add": "태그",
       "remove": "태그 해제",
       "max": "상품은 최대 {count}개까지 태그할 수 있어요."
-    }
+    },
+    "pick": "PICK"
   },
   "adminAccounts": {
     "title": "관리자 계정",

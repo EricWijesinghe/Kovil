@@ -1,5 +1,6 @@
 package com.kovil.loyalty.internal;
 
+import com.kovil.community.api.CommunityRewards.CommentReward;
 import com.kovil.loyalty.api.LoyaltyApi;
 import com.kovil.loyalty.api.LoyaltyApi.PointsReversal;
 import com.kovil.loyalty.api.LoyaltyDtos.BalanceView;
@@ -89,7 +90,9 @@ public class LoyaltyService implements LoyaltyApi, PointsRedemptionRule {
   }
 
   @Transactional
-  public long earnComment(long userId, long commentId) {
-    return activity.earnComment(userId, commentId) ? props.commentPoints() : 0L;
+  public CommentReward earnComment(long userId, long commentId) {
+    long granted = activity.earnComment(userId, commentId) ? props.commentPoints() : 0L;
+    long today = activity.commentsEarnedToday(userId) * props.commentPoints();
+    return new CommentReward(granted, today, props.commentDailyMax() * props.commentPoints());
   }
 }

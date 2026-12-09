@@ -11,6 +11,12 @@ public interface CommunityRewards {
   /** Credits the OOTD reward for a post tagging a verified purchase. Returns points granted. */
   long ootdReward(long authorId, UUID postId);
 
-  /** Credits a comment under the daily cap. Returns points granted, 0 when capped. */
-  long commentReward(long authorId, long commentId);
+  /** Credits a comment under the daily cap. Returns what was granted and today's running total. */
+  CommentReward commentReward(long authorId, long commentId);
+
+  /**
+   * pointsEarned is 0 when capped; pointsToday and dailyCapPoints let the client show "N of 100P
+   * today".
+   */
+  record CommentReward(long pointsEarned, long pointsToday, long dailyCapPoints) {}
 }

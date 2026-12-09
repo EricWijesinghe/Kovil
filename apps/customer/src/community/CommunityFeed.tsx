@@ -1,4 +1,4 @@
-import { Button, Chip, Empty, Failed, GlassCard, ListSkeleton, Press, Txt, space } from "@kovil/ui";
+import { Button, Chip, Empty, Failed, GlassCard, Icon, ListSkeleton, Press, Txt, space } from "@kovil/ui";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -51,6 +51,8 @@ export function CommunityFeed({ token }: { token: string | null }) {
   );
 }
 
+const INK = "#111111";
+
 /** Two columns of 4:5 photo cards. Posts without a usable photo show a neutral tile. */
 function OotdGrid({ posts }: { posts: CommunityPost[] }) {
   const { t } = useT();
@@ -62,9 +64,13 @@ function OotdGrid({ posts }: { posts: CommunityPost[] }) {
           <GlassCard>
             <View style={{ aspectRatio: 4 / 5, borderRadius: 12, overflow: "hidden" }}>
               {p.photoUrl ? <Image source={{ uri: p.photoUrl }} style={{ flex: 1 }} contentFit="cover" /> : null}
+              {p.picked ? <Txt variant="caption" style={{ position: "absolute", top: space.sm, start: space.sm }}>{t("community.pick")}</Txt> : null}
             </View>
-            <Txt variant="caption">{p.authorName || t("community.author.unknown")}</Txt>
-            <Txt variant="caption" dim>{t("community.likes", { count: p.likeCount })}</Txt>
+            <Txt variant="caption">{p.authorCountry ? `${p.authorCountry} · ` : ""}{p.authorName || t("community.author.unknown")}</Txt>
+            <View style={{ flexDirection: "row", gap: space.xs, alignItems: "center" }}>
+              <Icon name="heart" size={14} color={INK} />
+              <Txt variant="caption" dim>{String(p.likeCount)}</Txt>
+            </View>
           </GlassCard>
         </Press>
       ))}

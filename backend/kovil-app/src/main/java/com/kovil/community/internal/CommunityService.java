@@ -16,6 +16,7 @@ import com.kovil.community.api.CommunityDtos.ProductTag;
 import com.kovil.community.api.CommunityDtos.PurchasedProduct;
 import com.kovil.community.api.CommunityEvents;
 import com.kovil.community.api.CommunityRewards;
+import com.kovil.community.api.CommunityRewards.CommentReward;
 import com.kovil.community.internal.CommunityRows.CommentRef;
 import com.kovil.community.internal.CommunityRows.CommentRow;
 import com.kovil.community.internal.CommunityRows.PostRef;
@@ -213,8 +214,12 @@ public class CommunityService implements CommunityApi {
     long commentId =
         repo.insertComment(post.id(), authorId, localeOf(request.lang()), body, publicId);
     repo.bumpCommentCount(post.id(), 1);
-    long points = post.authorId() == authorId ? 0L : rewards.commentReward(authorId, commentId);
-    return new CreatedComment(publicId, points);
+    CommentReward reward =
+        post.authorId() == authorId
+            ? new CommentReward(0L, 0L, 0L)
+            : rewards.commentReward(authorId, commentId);
+    return new CreatedComment(
+        publicId, reward.pointsEarned(), reward.pointsToday(), reward.dailyCapPoints());
   }
 
   @Override
@@ -338,7 +343,9 @@ public class CommunityService implements CommunityApi {
                   r.saved(),
                   r.authorId() == viewerId,
                   r.createdAt(),
-                  text.translatedFrom());
+                  text.translatedFrom(),
+                  r.authorCountry(),
+                  r.picked());
             })
         .toList();
   }

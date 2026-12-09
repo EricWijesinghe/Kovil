@@ -87,6 +87,12 @@ class ActivityPoints {
         userId, LoyaltyLedger.EARN_COMMENT, "comment:" + commentId, props.commentPoints());
   }
 
+  /** Comments that earned points today in KST, for the daily limit notice. */
+  long commentsEarnedToday(long userId) {
+    return queries.journalCountSince(
+        userId, LoyaltyLedger.EARN_COMMENT, LoyaltyPolicy.kstDayStart(clock.instant()));
+  }
+
   @Transactional
   public boolean earnOotd(long userId, UUID postId) {
     return ledger.earn(userId, LoyaltyLedger.EARN_OOTD, ootdKey(postId), props.ootdPoints());

@@ -2312,20 +2312,24 @@
       "question": "Ask a question",
       "ootdTitle": "New OOTD",
       "questionTitle": "New question",
-      "ootdReward": "Earn 1,000P when your post is published.",
+      "ootdReward": "Tag a Kovil item you bought to earn 1,000P.",
       "placeholder": "Share your look, fit or question",
       "submit": "Post",
       "photo": "Photo",
-      "photoUnavailable": "Photo upload is not available in this build yet.",
       "photoRequired": "Add a photo to post an OOTD.",
       "tags": "Tagged items",
-      "addTag": "Add item",
-      "tagCount": "{count} of 5 items tagged"
+      "addTag": "+ Add",
+      "tagCount": "{count} of 5 items tagged",
+      "photoAdd": "Add photo",
+      "photoChange": "Change photo",
+      "photoAdded": "Photo added.",
+      "photoFailed": "The photo did not upload. Try again."
     },
     "post": {
       "title": "Post",
-      "earned": "{points} added to your points",
-      "tagged": "Tagged items"
+      "earned": "Posted! {points} added to your points",
+      "tagged": "Tagged items",
+      "shop": "Shop"
     },
     "like": "Like · {count}",
     "unlike": "Liked · {count}",
@@ -2333,9 +2337,12 @@
     "unsave": "Saved",
     "comment": {
       "placeholder": "Add a comment",
+      "placeholderPoints": "Add a comment · +{points}",
       "send": "Comment",
-      "earned": "Posted. +{points} added.",
-      "noPoints": "Posted. Today's comment points limit is reached, so this one earns no points."
+      "earned": "+{points} · Today {today} of {cap}.",
+      "capped": "Comment posted. You've reached today's {cap} limit, so more comments today won't earn points.",
+      "posted": "Comment posted.",
+      "placeholderAnswer": "Answer · +{points}"
     },
     "report": {
       "open": "Report",
@@ -2386,7 +2393,8 @@
       "add": "Tag",
       "remove": "Remove tag",
       "max": "You can tag up to {count} items."
-    }
+    },
+    "pick": "PICK"
   },
   "adminAccounts": {
     "title": "Admin accounts",

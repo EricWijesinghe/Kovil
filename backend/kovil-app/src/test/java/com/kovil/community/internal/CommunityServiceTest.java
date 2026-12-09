@@ -3,10 +3,12 @@ package com.kovil.community.internal;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -16,6 +18,7 @@ import com.kovil.community.api.CommunityDtos.NewComment;
 import com.kovil.community.api.CommunityDtos.NewPost;
 import com.kovil.community.api.CommunityDtos.PurchasedProduct;
 import com.kovil.community.api.CommunityRewards;
+import com.kovil.community.api.CommunityRewards.CommentReward;
 import com.kovil.community.internal.CommunityRows.PostRef;
 import com.kovil.media.api.MediaApi;
 import com.kovil.media.api.MediaPurpose;
@@ -109,11 +112,80 @@ class CommunityServiceTest {
   void commentOnAnotherMembersPostEarnsTheCommentReward() {
     when(repo.postRef(POST)).thenReturn(Optional.of(new PostRef(POST_ID, AUTHOR, "VISIBLE")));
     when(repo.insertComment(eq(POST_ID), eq(OTHER), any(), any(), any())).thenReturn(21L);
-    when(loyalty.commentReward(OTHER, 21L)).thenReturn(10L);
+    when(loyalty.commentReward(OTHER, 21L)).thenReturn(new CommentReward(10L, 30L, 100L));
 
     CreatedComment created = service.addComment(OTHER, POST, new NewComment("Love it", "en"));
 
     assertThat(created.pointsEarned()).isEqualTo(10L);
+    assertThat(created.pointsToday()).isEqualTo(30L);
+    assertThat(created.dailyCapPoints()).isEqualTo(100L);
+    verify(repo).bumpCommentCount(POST_ID, 1);
+  }
+
+  @Test
+  void commentAtTheDailyCapReturnsTodaysTotalWithoutPoints() {
+    when(repo.postRef(POST)).thenReturn(Optional.of(new PostRef(POST_ID, AUTHOR, "VISIBLE")));
+    when(repo.insertComment(eq(POST_ID), eq(OTHER), any(), any(), any())).thenReturn(23L);
+    when(loyalty.commentReward(OTHER, 23L)).thenReturn(new CommentReward(0L, 100L, 100L));
+
+    CreatedComment created = service.addComment(OTHER, POST, new NewComment("Again", "en"));
+
+    assertThat(created.pointsEarned()).isZero();
+    assertThat(created.pointsToday()).isEqualTo(100L);
+  }
+
+  @Test
+  void unverifiedTagIsStoredButEarnsNothing() {
+    NewPost request = new NewPost("OOTD", null, "Thrifted", PHOTO, List.of(BOUGHT), "en");
+    when(repo.insertPost(anyLong(), any(), any(), any(), any(), any(), any())).thenReturn(POST_ID);
+    when(repo.liveProductIds(List.of(BOUGHT))).thenReturn(List.of(11L));
+    when(purchases.findDeliveredPurchase(AUTHOR, BOUGHT)).thenReturn(Optional.empty());
+
+    assertThat(service.createPost(AUTHOR, request).pointsEarned()).isZero();
+    verify(repo).insertPostProduct(POST_ID, 11L);
+    verify(loyalty, never()).ootdReward(anyLong(), any());
+  }
+
+  @Test
+  void tagOfAProductThatIsNotLiveIsRejected() {
+    NewPost request = new NewPost("OOTD", null, "Winter look", PHOTO, List.of(BOUGHT), "en");
+    when(repo.liveProductIds(List.of(BOUGHT))).thenReturn(List.of());
+
+    assertThatThrownBy(() -> service.createPost(AUTHOR, request)).hasMessageContaining("live");
+    verify(repo, never()).insertPost(anyLong(), any(), any(), any(), any(), any(), any());
+  }
+
+  @Test
+  void likeCountMovesOnlyWhenTheLikeIsNew() {
+    when(repo.postRef(POST)).thenReturn(Optional.of(new PostRef(POST_ID, AUTHOR, "VISIBLE")));
+    when(repo.insertLike(OTHER, POST_ID)).thenReturn(true, false);
+
+    service.like(OTHER, POST);
+    service.like(OTHER, POST);
+
+    verify(repo, times(1)).bumpLikeCount(POST_ID, 1);
+  }
+
+  @Test
+  void unlikeOfANotLikedPostLeavesTheCounterAlone() {
+    when(repo.postRef(POST)).thenReturn(Optional.of(new PostRef(POST_ID, AUTHOR, "VISIBLE")));
+    when(repo.deleteLike(OTHER, POST_ID)).thenReturn(false);
+
+    service.unlike(OTHER, POST);
+
+    verify(repo, never()).bumpLikeCount(anyLong(), anyInt());
+  }
+
+  @Test
+  void saveAndUnsaveReachTheRepository() {
+    when(repo.postRef(POST)).thenReturn(Optional.of(new PostRef(POST_ID, AUTHOR, "VISIBLE")));
+    when(repo.postRef(POST)).thenReturn(Optional.of(new PostRef(POST_ID, AUTHOR, "VISIBLE")));
+
+    service.save(OTHER, POST);
+    service.unsave(OTHER, POST);
+
+    verify(repo).upsertSave(OTHER, POST_ID);
+    verify(repo).deleteSave(OTHER, POST_ID);
   }
 
   @Test

@@ -20,7 +20,7 @@ class CommunityRepository {
   private static final String POST_SELECT =
       """
       SELECT p.id, p.public_id, p.author_id, p.kind, p.topic, p.author_locale,
-             u.display_name AS author_name, p.body,
+             u.display_name AS author_name, u.country_code AS author_country, p.picked, p.body,
              p.photo_media_id, p.like_count, p.comment_count, p.created_at,
              EXISTS (SELECT 1 FROM community_like l WHERE l.post_id = p.id AND l.user_id = :viewer) AS liked,
              EXISTS (SELECT 1 FROM community_save s WHERE s.post_id = p.id AND s.user_id = :viewer) AS saved
@@ -97,6 +97,8 @@ class CommunityRepository {
         rs.getString("topic"),
         rs.getString("author_locale"),
         rs.getString("author_name"),
+        rs.getString("author_country"),
+        rs.getBoolean("picked"),
         rs.getString("body"),
         rs.getObject("photo_media_id", UUID.class),
         rs.getLong("like_count"),

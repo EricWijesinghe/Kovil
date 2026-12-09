@@ -1,6 +1,7 @@
 package com.kovil.loyalty.internal;
 
 import com.kovil.community.api.CommunityRewards;
+import com.kovil.community.api.CommunityRewards.CommentReward;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
@@ -20,7 +21,7 @@ class CommunityRewardAdapter implements CommunityRewards {
   }
 
   @Override
-  public long commentReward(long authorId, long commentId) {
+  public CommentReward commentReward(long authorId, long commentId) {
     return loyalty.earnComment(authorId, commentId);
   }
 }

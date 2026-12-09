@@ -21,6 +21,10 @@ export interface CommunityPost {
   likedByMe: boolean;
   savedByMe: boolean;
   mine: boolean;
+  /** ISO 3166 code of the author, shown before the name; null when unknown. */
+  authorCountry: string | null;
+  /** Operator-picked post, shown with the PICK tag. */
+  picked: boolean;
   createdAt: string;
 }
 export interface CommentView { id: string; authorName: string; body: string; mine: boolean; createdAt: string; translatedFrom: string | null }
@@ -28,7 +32,7 @@ export interface CursorPage<T> { items: T[]; nextCursor: string | null }
 /** A confirmed purchase the member can tag; tagging one earns the OOTD reward. */
 export interface PurchasedProduct { productId: string; title: string; priceKrw: number; deliveredAt: string }
 export interface CreatedPost { id: string; pointsEarned: number }
-export interface CreatedComment { id: string; pointsEarned: number }
+export interface CreatedComment { id: string; pointsEarned: number; pointsToday: number; dailyCapPoints: number }
 export interface NewPost { kind: PostKind; topic?: QuestionTopic | null; body: string; photoMediaId: string | null; productIds: string[]; lang?: string }
 
 const auth = (token: string) => ({ token });

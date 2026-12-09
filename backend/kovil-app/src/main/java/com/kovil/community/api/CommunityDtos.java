@@ -41,7 +41,9 @@ public final class CommunityDtos {
       boolean savedByMe,
       boolean mine,
       Instant createdAt,
-      String translatedFrom) {}
+      String translatedFrom,
+      String authorCountry,
+      boolean picked) {}
 
   public record CommentView(
       UUID id,
@@ -73,6 +75,9 @@ public final class CommunityDtos {
   /** pointsEarned is what the verified purchase tags were credited with; 0 when none qualified. */
   public record CreatedPost(UUID id, long pointsEarned) {}
 
-  /** pointsEarned is 0 when the daily comment cap was reached or the post is the author's own. */
-  public record CreatedComment(UUID id, long pointsEarned) {}
+  /**
+   * pointsEarned is 0 when the daily comment cap was reached or the post is the author's own.
+   * pointsToday and dailyCapPoints are the author's comment points today, for the limit notice.
+   */
+  public record CreatedComment(UUID id, long pointsEarned, long pointsToday, long dailyCapPoints) {}
 }
