@@ -1,4 +1,4 @@
-import { Button, GlassCard, Txt, color, space } from "@kovil/ui";
+import { Button, GlassCard, Txt, space } from "@kovil/ui";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import type { OrderItem } from "../api/commerceTypes";
@@ -11,16 +11,20 @@ import { RETURN_REASONS } from "./policy";
 const KINDS: readonly ReturnKind[] = ["RETURN", "EXCHANGE"];
 
 /** One claim questionnaire step; the outcome step renders the host's `outcome` content (qty, size, refund, submit). */
-export function ClaimQuestionnaire({ items, line, draft, step, index, onChange, onBack, onNext, outcome }: {
+export function ClaimQuestionnaire({ items, line, draft, step, index, onChange, onBack, onNext, photos, outcome }: {
   items: OrderItem[]; line: OrderItem; draft: ReturnDraft; step: ClaimStep; index: number;
-  onChange: (patch: Partial<ReturnDraft>) => void; onBack: () => void; onNext: () => void; outcome: ReactNode;
+  onChange: (patch: Partial<ReturnDraft>) => void; onBack: () => void; onNext: () => void;
+  /** Host-rendered photo step (uploads live in the screen). */
+  photos: ReactNode; outcome: ReactNode;
 }) {
   const { t } = useT();
   const total = claimSteps(draft.reason).length;
   return (
     <>
       <Txt variant="caption" dim>{t("returns.claim.step", { n: index + 1, total })}</Txt>
-      {step === "outcome" ? outcome : (
+      {step === "outcome" ? outcome : step === "photos" ? (
+        <GlassCard>{photos}</GlassCard>
+      ) : (
         <GlassCard>
           {step === "product" ? (
             <ChipGroup label={t("returns.claim.product")} options={items} value={line}
@@ -31,7 +35,6 @@ export function ClaimQuestionnaire({ items, line, draft, step, index, onChange, 
               text={(k) => t(`returns.kind.${k}`)} onPick={(kind) => onChange({ kind })} />
           ) : null}
           {step === "reason" ? <ReasonStep draft={draft} onChange={onChange} /> : null}
-          {step === "photos" ? <PhotosStep /> : null}
         </GlassCard>
       )}
       {step === "outcome" ? null : (
@@ -53,18 +56,6 @@ function ReasonStep({ draft, onChange }: { draft: ReturnDraft; onChange: (patch:
       <ChipGroup label={t("returns.reasonLabel")} options={RETURN_REASONS} value={draft.reason}
         text={(r) => `${t(`returns.reason.${r}`)} · ${payerOf(r)}`} onPick={(reason) => onChange({ reason })} />
       {draft.reason ? <Txt variant="caption" dim>{t("returns.claim.payerLabel")} · {payerOf(draft.reason)}</Txt> : null}
-    </>
-  );
-}
-
-/** Defect and wrong item cannot continue without photos (C-33); the upload path is not wired yet. */
-function PhotosStep() {
-  const { t } = useT();
-  return (
-    <>
-      <Txt variant="title">{t("returns.claim.photosTitle")}</Txt>
-      <Txt tone={color.danger}>{t("returns.claim.photosRequired")}</Txt>
-      <Button label={t("returns.photos")} kind="glass" disabled />
     </>
   );
 }

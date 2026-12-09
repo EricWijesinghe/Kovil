@@ -1060,6 +1060,36 @@
       "RETURN_NOT_ELIGIBLE": "이 상품은 반품할 수 없습니다.",
       "RETURN_ALREADY_OPEN": "이 상품에 대한 신청이 이미 진행 중입니다.",
       "generic": "신청을 보낼 수 없습니다. 다시 시도해 주세요."
+    },
+    "claim": {
+      "step": "{total}단계 중 {n}단계",
+      "product": "어떤 상품인가요?",
+      "type": "무엇을 원하시나요?",
+      "back": "이전",
+      "next": "다음",
+      "payer": {
+        "BUYER": "반품 배송비는 구매자 부담",
+        "SELLER": "반품 배송비는 판매자 부담"
+      },
+      "payerLabel": "반품 배송비",
+      "photosTitle": "사진 첨부",
+      "photosRequired": "불량 또는 오배송 상품은 사진이 있어야 다음으로 넘어갈 수 있어요.",
+      "summary": "클레임 요약",
+      "qtyOf": "수량 {qty}",
+      "photoAdd": "사진 추가",
+      "photoCount": "{n} / 5",
+      "photoRemove": "사진 삭제",
+      "photoFailed": "사진을 추가하지 못했어요. 다시 시도해 주세요.",
+      "photoType": "JPG, PNG 또는 WEBP 사진만 올릴 수 있어요.",
+      "photoSize": "사진은 한 장당 10MB 이하여야 해요.",
+      "note": "자세한 내용 (선택)",
+      "chatOpened": "클레임 채팅이 열렸어요. 판매자가 여기로 답장해요.",
+      "chatTitle": "클레임 채팅",
+      "chatEmpty": "아직 메시지가 없어요.",
+      "chatCompose": "판매자에게 메시지 보내기",
+      "chatSend": "보내기",
+      "chatFailed": "메시지를 보내지 못했어요. 다시 시도해 주세요.",
+      "sendToSeller": "판매자에게 보내기"
     }
   },
   "reviews": {

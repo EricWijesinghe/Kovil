@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { INITIAL_CLAIM_DRAFT, canContinue, claimSteps, photosRequired, shippingPayer } from "./claimSteps";
+import { INITIAL_CLAIM_DRAFT, canContinue, claimSteps, photoIdsForRequest, photosRequired, shippingPayer } from "./claimSteps";
 
 describe("shippingPayer", () => {
   it("charges the buyer for size fit and change of mind", () => {
@@ -35,7 +35,17 @@ describe("canContinue", () => {
     expect(canContinue("reason", INITIAL_CLAIM_DRAFT)).toBe(false);
     expect(canContinue("reason", { ...INITIAL_CLAIM_DRAFT, reason: "DEFECTIVE" })).toBe(true);
   });
-  it("keeps the photo step closed until the upload contract exists", () => {
-    expect(canContinue("photos", { ...INITIAL_CLAIM_DRAFT, reason: "DEFECTIVE" })).toBe(false);
+  it("keeps the photo step closed until at least one READY photo is attached (C-56)", () => {
+    const defect = { ...INITIAL_CLAIM_DRAFT, reason: "DEFECTIVE" as const };
+    expect(canContinue("photos", defect)).toBe(false);
+    expect(canContinue("photos", { ...defect, photoIds: ["m1"] })).toBe(true);
+  });
+});
+
+describe("photoIdsForRequest", () => {
+  it("sends photos only for evidence-bearing reasons", () => {
+    const draft = { ...INITIAL_CLAIM_DRAFT, photoIds: ["m1"] };
+    expect(photoIdsForRequest({ ...draft, reason: "WRONG_ITEM" })).toEqual(["m1"]);
+    expect(photoIdsForRequest({ ...draft, reason: "CHANGED_MIND" })).toEqual([]);
   });
 });

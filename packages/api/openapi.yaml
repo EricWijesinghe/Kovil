@@ -9762,13 +9762,13 @@ components:
         refundAccount:
           $ref: '#/components/schemas/RefundAccountBody'
           description: Required when the order is a virtual-account payment (ReturnQuoteView.refundAccountRequired)
-        photoKeys:
+        photoMediaIds:
           type: array
           maxItems: 5
-          description: S3 object keys returned by the upload flow (prefix returns/)
+          description: READY RETURN media upload ids owned by the buyer (POST /v1/media/uploads, purpose RETURN). Required for DEFECTIVE and WRONG_ITEM.
           items:
             type: string
-            maxLength: 300
+            format: uuid
     ReturnView:
       type: object
       required:

@@ -8,6 +8,7 @@ import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -38,23 +39,26 @@ class ReturnPolicyTest {
   }
 
   @Test
-  void photoKeysAreCappedAndShapeChecked() {
+  void photoIdsAreCappedDistinctAndNeverNull() {
+    UUID one = UUID.randomUUID();
     assertThat(ReturnPolicy.validPhotos(null)).isEmpty();
-    assertThat(ReturnPolicy.validPhotos(List.of("returns/a/1.jpg"))).hasSize(1);
-    assertThatThrownBy(
-            () ->
-                ReturnPolicy.validPhotos(
-                    List.of(
-                        "returns/a/1.jpg",
-                        "returns/a/2.jpg",
-                        "returns/a/3.jpg",
-                        "returns/a/4.jpg",
-                        "returns/a/5.jpg",
-                        "returns/a/6.jpg")))
+    assertThat(ReturnPolicy.validPhotos(List.of(one))).containsExactly(one);
+    assertThatThrownBy(() -> ReturnPolicy.validPhotos(List.of(one, one)))
         .isInstanceOfSatisfying(
             ApiException.class, ex -> assertThat(ex.code()).isEqualTo(ErrorCode.VALIDATION_FAILED));
-    assertThatThrownBy(() -> ReturnPolicy.validPhotos(List.of("../etc/passwd")))
+    assertThatThrownBy(() -> ReturnPolicy.validPhotos(Arrays.asList(one, null)))
         .isInstanceOf(ApiException.class);
+    List<UUID> six =
+        List.of(
+            UUID.randomUUID(),
+            UUID.randomUUID(),
+            UUID.randomUUID(),
+            UUID.randomUUID(),
+            UUID.randomUUID(),
+            UUID.randomUUID());
+    assertThatThrownBy(() -> ReturnPolicy.validPhotos(six))
+        .isInstanceOfSatisfying(
+            ApiException.class, ex -> assertThat(ex.code()).isEqualTo(ErrorCode.VALIDATION_FAILED));
   }
 
   private static ReturnLine line(String sellerStatus, Instant deliveredAt) {
@@ -84,6 +88,6 @@ class ReturnPolicyTest {
   void changeOfMindAndSizeReasonsDoNotNeedAPhoto() {
     ReturnPolicy.requirePhotosFor(ReturnReason.CHANGED_MIND, List.of());
     ReturnPolicy.requirePhotosFor(ReturnReason.SIZE_MISMATCH, List.of());
-    ReturnPolicy.requirePhotosFor(ReturnReason.DEFECTIVE, List.of("returns/a/1.jpg"));
+    ReturnPolicy.requirePhotosFor(ReturnReason.DEFECTIVE, List.of(UUID.randomUUID()));
   }
 }

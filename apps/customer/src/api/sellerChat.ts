@@ -17,3 +17,11 @@ export const listChatMessages = (token: string | undefined, threadId: string) =>
 
 export const sendChatMessage = (token: string | undefined, threadId: string, body: string) =>
   apiRequest<ChatMessageView>(`/v1/chat/threads/${enc(threadId)}/messages`, { method: "POST", body: { body }, ...auth(token) });
+
+export interface ChatThreadView {
+  id: string;
+}
+
+/** Opens the buyer-seller thread for an order, or returns the existing one (the server dedupes per pair). */
+export const openChatThread = (token: string | undefined, sellerId: number, orderId: string) =>
+  apiRequest<ChatThreadView>("/v1/chat/threads", { method: "POST", body: { sellerId, orderId }, ...auth(token) });

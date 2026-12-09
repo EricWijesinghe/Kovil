@@ -84,12 +84,13 @@ class ReturnRepository {
         .update();
   }
 
-  void insertPhotos(UUID returnId, List<String> keys) {
-    for (int i = 0; i < keys.size(); i++) {
-      jdbc.sql("INSERT INTO return_photo (return_id, position, s3_key) VALUES (:id, :pos, :key)")
+  void insertPhotos(UUID returnId, List<UUID> mediaIds) {
+    for (int i = 0; i < mediaIds.size(); i++) {
+      jdbc.sql(
+              "INSERT INTO return_photo (return_id, position, media_id) VALUES (:id, :pos, :media)")
           .param("id", returnId)
           .param("pos", i + 1)
-          .param("key", keys.get(i))
+          .param("media", mediaIds.get(i).toString())
           .update();
     }
   }

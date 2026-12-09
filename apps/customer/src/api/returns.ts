@@ -36,6 +36,10 @@ export interface ReturnRequestCreate {
   exchangeSkuId?: string | undefined;
   /** Required for a RETURN of a virtual-account order (ReturnQuote.refundAccountRequired). */
   refundAccount?: RefundAccountDraft | undefined;
+  /** READY RETURN media ids (POST /v1/media/uploads, purpose RETURN). Required for DEFECTIVE and WRONG_ITEM. */
+  photoMediaIds?: string[] | undefined;
+  /** Buyer's own words, up to 500 characters. */
+  reasonNote?: string | undefined;
 }
 
 /** Buyer bank account a virtual-account refund is sent to. Mirrors RefundAccountBody in openapi. */

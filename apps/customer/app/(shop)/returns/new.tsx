@@ -11,9 +11,13 @@ import { ExchangeSizePicker } from "../../../src/components/ExchangeSizePicker";
 import { useT } from "../../../src/i18n";
 import { useSession } from "../../../src/session/SessionProvider";
 import { canSubmitReturn, isRefundAccountValid, isWithinReturnWindow, lastDeliveredAt, returnErrorKey, returnQtyOptions } from "../../../src/returns/policy";
-import { INITIAL_CLAIM_DRAFT, claimSteps, type ReturnDraft } from "../../../src/returns/claimSteps";
+import { INITIAL_CLAIM_DRAFT, PHOTO_LIMIT, claimSteps, photoIdsForRequest, type ReturnDraft } from "../../../src/returns/claimSteps";
 import { ClaimQuestionnaire, ClaimSummary } from "../../../src/returns/ClaimQuestionnaire";
 import { ChipGroup } from "../../../src/returns/ReturnOptions";
+import { PhotosStep } from "../../../src/returns/PhotosStep";
+import { pickReturnPhoto } from "../../../src/returns/pickReturnPhoto";
+import { uploadReturnPhoto, type PhotoProblem } from "../../../src/returns/claimPhotos";
+import { claimSummaryText, openClaimChat } from "../../../src/returns/claimChat";
 
 type Loaded = { order: Order; shipments: ShipmentView[] };
 type State = { status: "loading" } | { status: "error" } | { status: "ready"; data: Loaded };
@@ -31,6 +35,8 @@ export default function NewReturnScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [account, setAccount] = useState<RefundAccountDraft>(NO_ACCOUNT);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
 
   const load = () => {
     if (!token || !orderId) return;
@@ -91,6 +97,18 @@ export default function NewReturnScreen() {
     holderName: account.holderName.trim(),
   };
 
+  const addPhoto = async () => {
+    if (!token || draft.photoIds.length >= PHOTO_LIMIT) return;
+    const picked = await pickReturnPhoto();
+    if (!picked) return;
+    setPhotoBusy(true);
+    setPhotoError(null);
+    const result = await uploadReturnPhoto(token, picked.uri, picked.mimeType);
+    setPhotoBusy(false);
+    if (result.ok) change({ photoIds: [...draft.photoIds, result.id] });
+    else setPhotoError(t(photoErrorKey(result.problem)));
+  };
+
   const submit = async () => {
     if (!token || !orderId || !reason) return;
     setBusy(true);
@@ -103,8 +121,15 @@ export default function NewReturnScreen() {
         qty: Math.min(draft.qty, line.qty),
         exchangeSkuId: draft.kind === "EXCHANGE" ? draft.exchangeSkuId : undefined,
         refundAccount: refundAccountNeeded ? trimmedAccount : undefined,
+        photoMediaIds: photoIdsForRequest(draft),
+        reasonNote: draft.note.trim() || undefined,
       });
-      router.replace({ pathname: "/(shop)/returns/[id]", params: { id: created.id } });
+      const summary = claimSummaryText(line, draft, reason, created.id, t);
+      // The return is already filed, so a failed chat hand-off falls back to the return detail instead of an error.
+      const threadId = await openClaimChat(token, created, summary).catch(() => null);
+      router.replace(threadId
+        ? { pathname: "/(shop)/chat-thread/[threadId]", params: { threadId } }
+        : { pathname: "/(shop)/returns/[id]", params: { id: created.id } });
     } catch (e) {
       setError(t(returnErrorKey(e instanceof ApiError ? e.code : "UNKNOWN")));
     } finally {
@@ -164,7 +189,17 @@ export default function NewReturnScreen() {
       <Txt variant="title">{t("returns.requestTitle")}</Txt>
       <ClaimQuestionnaire items={items} line={line} draft={draft} step={step} index={index}
         onChange={change} onBack={() => setStepIndex(Math.max(0, index - 1))}
-        onNext={() => setStepIndex(index + 1)} outcome={outcome} />
+        onNext={() => setStepIndex(index + 1)} outcome={outcome} photos={
+          <PhotosStep draft={draft} busy={photoBusy} error={photoError} onAdd={() => void addPhoto()}
+            onRemove={(id) => change({ photoIds: draft.photoIds.filter((p) => p !== id) })}
+            onNote={(note) => change({ note })} />
+        } />
     </Screen>
   );
 }
+
+const photoErrorKey = (problem: PhotoProblem): string => {
+  if (problem === "type") return "returns.claim.photoType";
+  if (problem === "size") return "returns.claim.photoSize";
+  return "returns.claim.photoFailed";
+};

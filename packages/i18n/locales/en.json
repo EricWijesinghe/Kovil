@@ -1021,7 +1021,7 @@
     "qty": "Quantity",
     "exchangeSize": "Exchange size and colour",
     "exchangeUnavailable": "Exchange sizes are not available for this item yet.",
-    "photos": "Attach photos (coming soon)",
+    "photos": "Attach photos",
     "refundAccountTitle": "Refund account (virtual-account payment)",
     "refundAccountHint": "Your refund is sent to this bank account. Only the buyer's own account.",
     "refundBank": "Bank code (2-3 digits)",
@@ -1060,6 +1060,36 @@
       "RETURN_NOT_ELIGIBLE": "This item cannot be returned.",
       "RETURN_ALREADY_OPEN": "A request for this item is already open.",
       "generic": "The request could not be sent. Try again."
+    },
+    "claim": {
+      "step": "Step {n} of {total}",
+      "product": "Which item?",
+      "type": "What do you want?",
+      "back": "Back",
+      "next": "Next",
+      "payer": {
+        "BUYER": "You pay return shipping",
+        "SELLER": "Seller pays return shipping"
+      },
+      "payerLabel": "Return shipping",
+      "photosTitle": "Add photos",
+      "photosRequired": "Photos are required for a defective or wrong item. You cannot continue without them.",
+      "summary": "Claim summary",
+      "qtyOf": "Quantity {qty}",
+      "photoAdd": "Add photo",
+      "photoCount": "{n} / 5",
+      "photoRemove": "Remove photo",
+      "photoFailed": "Could not add this photo. Try again.",
+      "photoType": "Use a JPG, PNG or WEBP photo.",
+      "photoSize": "Each photo must be 10 MB or smaller.",
+      "note": "Tell us more (optional)",
+      "chatOpened": "Claim chat opened. The seller will reply here.",
+      "chatTitle": "Claim chat",
+      "chatEmpty": "No messages yet.",
+      "chatCompose": "Message the seller",
+      "chatSend": "Send",
+      "chatFailed": "Message could not be sent. Try again.",
+      "sendToSeller": "Send to seller"
     }
   },
   "reviews": {
