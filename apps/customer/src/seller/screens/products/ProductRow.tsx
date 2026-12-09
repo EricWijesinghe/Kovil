@@ -109,6 +109,6 @@ const styles = StyleSheet.create({
   cell: { minWidth: 120, flexGrow: 1, gap: space.xs },
   product: { flexDirection: "row", alignItems: "center", minWidth: 220, gap: space.sm },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: space.xs, minWidth: 260 },
-  thumb: { width: 44, height: 44, borderRadius: 4, backgroundColor: color.line },
+  thumb: { width: 44, height: 44, borderRadius: 4, backgroundColor: color.light.bg },
   grow: { flex: 1, gap: space.xs },
 });
