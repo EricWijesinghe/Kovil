@@ -91,7 +91,10 @@ jobs:
         run: eas build --platform ios --profile production-ci --non-interactive --wait
       - name: EAS submit to TestFlight
         working-directory: apps/customer
-        run: eas submit --platform ios --profile production --latest --non-interactive
+        # submit ignores EXPO_ASC_* env in --non-interactive; pass the ASC key via the submit profile (runner copy only)
+        run: |
+          jq --arg p "$EXPO_ASC_API_KEY_PATH" --arg k "$EXPO_ASC_KEY_ID" --arg i "$EXPO_ASC_ISSUER_ID"             '.submit.production.ios += {ascApiKeyPath:$p, ascApiKeyId:$k, ascApiKeyIssuerId:$i}' eas.json > eas.json.tmp && mv eas.json.tmp eas.json
+          eas submit --platform ios --profile production --latest --non-interactive
       - name: Remove App Store Connect key and signing files
         if: always()
         run: rm -rf "$RUNNER_TEMP/asc-api-key.p8" "$RUNNER_TEMP/ios" apps/customer/credentials.json
