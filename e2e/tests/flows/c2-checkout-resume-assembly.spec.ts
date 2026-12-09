@@ -9,7 +9,7 @@ test("c-checkout-multi · each seller group shows its identity and its own shipp
   await openDemo(page, CHECKOUT_PATH);
   await expect(page.getByText(/Sold by/).first()).toBeVisible();
   await expect(page.getByText("Shipping").first()).toBeVisible();
-  await expect(page.getByRole("button", { name: "Pay now" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Pay ₩[0-9,]+$/ })).toBeVisible();
 });
 
 test("c-checkout · single seller review keeps one block and the summary total", async ({ page }) => {

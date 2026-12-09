@@ -119,7 +119,7 @@ test.fixme("step 13 · c-checkout · overseas card is selected first with KRW ch
 // fixme: overseas card 3DS payment window is rendered by the PG (cross-origin); no in-app screen to assert.
 test.fixme("step 14 · c-pay-3ds · overseas card payment window shows 3DS notice above the PG form", async ({ page }) => {
   await openDemo(page, CHECKOUT_PATH);
-  await page.getByRole("button", { name: "Pay now" }).click();
+  await page.getByRole("button", { name: /^Pay ₩[0-9,]+$/ }).click();
   await expect(page.getByText("3DS verification")).toBeVisible();
 });
 
