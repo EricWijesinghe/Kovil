@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Product } from "../api/types";
-import { firstInStock, isSizeSoldOut, sizesOf } from "./variants";
+import { firstInStock, isSizeSoldOut, optionChip, sizesOf } from "./variants";
 
 const product = {
   sizeChart: [{ size: "S" }, { size: "M" }, { size: "L" }],
@@ -24,5 +24,13 @@ describe("variant helpers", () => {
   it("picks the first in-stock variant for a size", () => {
     expect(firstInStock(product, "M")).toBeUndefined();
     expect(firstInStock(product, "L")?.id).toBe("L-black");
+  });
+
+  it("strikes and disables a sold-out option chip", () => {
+    expect(optionChip("M", true, "Sold out")).toEqual({ label: "M · Sold out", strike: true, selectable: false });
+  });
+
+  it("leaves an in-stock option chip plain and selectable", () => {
+    expect(optionChip("L", false, "Sold out")).toEqual({ label: "L", strike: false, selectable: true });
   });
 });
