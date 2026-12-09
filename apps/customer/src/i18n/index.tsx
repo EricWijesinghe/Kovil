@@ -72,30 +72,6 @@ const loadDeferred = (locale: "en") =>
   Promise.all(DEFERRED[locale].map((load) => load())).then(
     (mods) => Object.assign({}, ...mods.map((m) => flatten(m.default))) as Dict,
   );
-// Other locales load on demand; each dynamic import becomes its own chunk.
-export const LOADERS: Partial<Record<Locale, Part>> = {
-  ko: bundle(KO_PARTS),
-  ja: () => import("@kovil/i18n/locales/ja.json"),
-  "zh-Hans": () => import("@kovil/i18n/locales/zh-Hans.json"),
-  vi: () => import("@kovil/i18n/locales/vi.json"),
-  th: () => import("@kovil/i18n/locales/th.json"),
-  ru: () => import("@kovil/i18n/locales/ru.json"),
-  ar: () => import("@kovil/i18n/locales/ar.json"),
-  ur: () => import("@kovil/i18n/locales/ur.json"),
-  ne: () => import("@kovil/i18n/locales/ne.json"),
-  bn: () => import("@kovil/i18n/locales/bn.json"),
-  si: () => import("@kovil/i18n/locales/si.json"),
-  uz: () => import("@kovil/i18n/locales/uz.json"),
-  hi: () => import("@kovil/i18n/locales/hi.json"),
-  id: () => import("@kovil/i18n/locales/id.json"),
-  tl: () => import("@kovil/i18n/locales/tl.json"),
-  km: () => import("@kovil/i18n/locales/km.json"),
-  my: () => import("@kovil/i18n/locales/my.json"),
-  mn: () => import("@kovil/i18n/locales/mn.json"),
-  kk: () => import("@kovil/i18n/locales/kk.json"),
-  ky: () => import("@kovil/i18n/locales/ky.json"),
-};
-
 type Part = () => Promise<LocaleModule>;
 /** One lazy chunk per locale: every file (main plus pending fragments) merged into one dictionary. */
 const bundle = (parts: Part[]): Part => async () => ({
@@ -129,6 +105,30 @@ const KO_PARTS: Part[] = [
   () => import("@kovil/i18n/locales/pending/p2-growth-seller-coupons.ko.json"),
   () => import("@kovil/i18n/locales/pending/p2-seller-solution-integration.ko.json"),
 ];
+
+// Other locales load on demand; each dynamic import becomes its own chunk.
+export const LOADERS: Partial<Record<Locale, Part>> = {
+  ko: bundle(KO_PARTS),
+  ja: () => import("@kovil/i18n/locales/ja.json"),
+  "zh-Hans": () => import("@kovil/i18n/locales/zh-Hans.json"),
+  vi: () => import("@kovil/i18n/locales/vi.json"),
+  th: () => import("@kovil/i18n/locales/th.json"),
+  ru: () => import("@kovil/i18n/locales/ru.json"),
+  ar: () => import("@kovil/i18n/locales/ar.json"),
+  ur: () => import("@kovil/i18n/locales/ur.json"),
+  ne: () => import("@kovil/i18n/locales/ne.json"),
+  bn: () => import("@kovil/i18n/locales/bn.json"),
+  si: () => import("@kovil/i18n/locales/si.json"),
+  uz: () => import("@kovil/i18n/locales/uz.json"),
+  hi: () => import("@kovil/i18n/locales/hi.json"),
+  id: () => import("@kovil/i18n/locales/id.json"),
+  tl: () => import("@kovil/i18n/locales/tl.json"),
+  km: () => import("@kovil/i18n/locales/km.json"),
+  my: () => import("@kovil/i18n/locales/my.json"),
+  mn: () => import("@kovil/i18n/locales/mn.json"),
+  kk: () => import("@kovil/i18n/locales/kk.json"),
+  ky: () => import("@kovil/i18n/locales/ky.json"),
+};
 
 export function flatten(obj: Record<string, unknown>, prefix = ""): Dict {
   const out: Dict = {};
