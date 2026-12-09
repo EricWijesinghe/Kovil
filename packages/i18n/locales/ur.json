@@ -97,7 +97,6 @@
     "queueEmpty": "قطار خالی ہے",
     "noAccess": "اس اکاؤنٹ کو آپریشنز تک رسائی نہیں",
     "searchUsers": "فون یا نام تلاش کریں",
-    "marketing": "مارکیٹنگ · اشتہاری ٹائلیں",
     "newTile": "نئی ٹائل",
     "tileTitle": "عنوان",
     "tileSubtitle": "ذیلی عنوان",
@@ -183,16 +182,6 @@
     "orderBuyer": "خریدار",
     "orderTotal": "کل",
     "orderPlaced": "درج کیا گیا",
-    "campaignNew": "نئی مہم",
-    "campaignBudget": "بجٹ (KRW)",
-    "campaignStart": "شروع",
-    "campaignEnd": "ختم",
-    "campaignHtml": "مارکیٹنگ HTML (صرف HTML + CSS)",
-    "campaignHtmlHint": "شائع کرتے وقت اسکرپٹس، iframes اور ایونٹ ایٹری بیوٹس ہٹا دیے جاتے ہیں۔",
-    "campaignPreview": "پیش نظارہ (سینڈباکس شدہ، الگ اصل)",
-    "campaignSave": "مسودہ محفوظ کریں",
-    "campaignActive": "فعال",
-    "campaignEnded": "ختم ہو گئی",
     "auditActor": "عمل کنندہ ID",
     "auditAction": "عمل",
     "auditFrom": "از",
@@ -206,7 +195,6 @@
     "statusActive": "فعال",
     "statusSuspended": "معطل",
     "userSearch": "نام یا فون تلاش کریں",
-    "campaignTitle": "عنوان",
     "more": "مزید لوڈ کریں"
   },
   "w": {
@@ -265,10 +253,6 @@
     },
     "news": {
       "title": "خبریں"
-    },
-    "campaign": {
-      "sponsored": "اسپانسرڈ",
-      "frameTitle": "{title}"
     },
     "consent": {
       "title": "کوکیز اور تجزیات",
@@ -329,7 +313,6 @@
     "tagline": "تازہ انداز، منصفانہ قیمتیں",
     "seeNew": "نئی آمد دیکھیں",
     "bannerSlot": "مہم کا بینر",
-    "sponsoredLabel": "اسپانسرڈ",
     "empty": "یہاں ابھی کچھ نہیں",
     "loadError": "لوڈ نہیں ہو سکا۔ اپنا کنکشن چیک کریں۔",
     "retry": "دوبارہ کوشش کریں",
@@ -697,101 +680,10 @@
     "unbalanced": "غیر متوازن جرنلز (0 ہونا چاہیے)"
   },
   "gr": {
-    "ads": {
-      "title": "اشتہاری مہمات",
-      "empty": "ابھی کوئی مہم نہیں۔"
-    },
-    "campaign": {
-      "new": "نئی مہم",
-      "detail": "مہم",
-      "status": "اسٹیٹس",
-      "name": "مہم کا نام",
-      "owner": "مالک کی قسم",
-      "ownerId": "مالک کی ID",
-      "partnerId": "پارٹنر ID (پارٹنر اور CPA کے لیے ضروری)",
-      "pricing": "قیمت کا ماڈل",
-      "bid": "زیادہ سے زیادہ CPC بولی (KRW)",
-      "cpaCap": "CPA حد (KRW)",
-      "budget": "بجٹ (KRW)",
-      "pacing": "رفتار",
-      "start": "شروع",
-      "end": "ختم",
-      "save": "مہم بنائیں"
-    },
-    "owner": {
-      "STAFF": "اسٹاف",
-      "SELLER": "فروخت کنندہ",
-      "PARTNER": "پارٹنر"
-    },
-    "pricing": {
-      "CPC": "فی کلک قیمت",
-      "FIXED": "مقررہ (فی امپریشن)",
-      "CPA": "فی حصول قیمت"
-    },
-    "pacing": {
-      "EVEN": "یکساں تقسیم",
-      "ASAP": "جلد از جلد"
-    },
     "status": {
-      "ACTIVE": "فعال",
-      "PAUSED": "روکی گئی",
-      "ENDED": "ختم",
       "DRAFT": "مسودہ",
       "PUBLISHED": "شائع شدہ",
       "ARCHIVED": "محفوظ شدہ (آرکائیو)"
-    },
-    "flight": {
-      "title": "پلیسمنٹس",
-      "hint": "ہر فلائٹ اس مہم کو ایک پلیسمنٹ میں رکھتی ہے۔",
-      "placement": "پلیسمنٹ",
-      "locales": "زبانیں",
-      "localesHint": "کامے سے الگ کریں، خالی ہو تو ہر زبان",
-      "weight": "وزن (1-1000)",
-      "add": "پلیسمنٹ شامل کریں",
-      "added": "اس سیشن میں {count} پلیسمنٹ شامل ہوئی"
-    },
-    "placement": {
-      "HOME_BANNER": "ہوم بینر",
-      "CATEGORY_BANNER": "زمرے کا بینر",
-      "SEARCH_BANNER": "تلاش کا بینر",
-      "CAMPAIGN_LANDING": "مہم کا لینڈنگ پیج",
-      "SELLER_PROMOTION": "فروخت کنندہ کی پروموشن",
-      "SPONSORED_PRODUCT": "اسپانسرڈ مصنوعہ",
-      "SPONSORED_CATEGORY": "اسپانسرڈ زمرہ"
-    },
-    "creative": {
-      "title": "تخلیقات (Creatives)",
-      "new": "نئی تخلیق",
-      "empty": "ابھی کوئی تخلیق نہیں۔",
-      "kind": "تخلیق کی قسم",
-      "block": "بلاک",
-      "html": "HTML",
-      "variant": "ویریئنٹ (A/B لیبل)",
-      "locale": "زبان",
-      "headline": "سرخی (زیادہ سے زیادہ 60)",
-      "cta": "CTA لیبل (زیادہ سے زیادہ 20)",
-      "imageUrl": "تصویر کا URL (https)",
-      "ctaUrl": "CTA URL (https)",
-      "save": "جائزے کے لیے جمع کریں",
-      "previewTitle": "تخلیق کا پیش نظارہ (سینڈباکس شدہ، اسکرپٹس کے بغیر)"
-    },
-    "review": {
-      "REVIEW": "جائزے میں",
-      "APPROVED": "منظور شدہ",
-      "REJECTED": "مسترد",
-      "approve": "منظور کریں",
-      "reject": "مسترد کریں"
-    },
-    "ab": {
-      "title": "A/B نتائج",
-      "empty": "ابھی کوئی ویریئنٹ نتیجہ نہیں۔",
-      "caption": "A/B ویریئنٹ نتائج",
-      "variant": "ویریئنٹ",
-      "impressions": "امپریشنز",
-      "clicks": "کلکس",
-      "ctr": "CTR",
-      "cvr": "CVR",
-      "cpa": "CPA"
     },
     "cms": {
       "title": "عنوان",
@@ -824,22 +716,6 @@
       "landing": "لینڈنگ"
     },
     "err": {
-      "name": "مہم کا نام لکھیں (120 حروف تک)",
-      "owner": "مالک کی ID لکھیں",
-      "budget": "بجٹ کم از کم 1 KRW ہونا چاہیے",
-      "bid": "زیادہ سے زیادہ بولی کم از کم 1 KRW ہونی چاہیے",
-      "partner": "پارٹنر ID ضروری ہے",
-      "cpaCap": "CPA حد کم از کم 1 KRW ہونی چاہیے",
-      "schedule": "ختم کا وقت شروع کے بعد ہونا چاہیے",
-      "variant": "ویریئنٹ: حروف، ہندسے، _ یا - (زیادہ سے زیادہ 16)",
-      "headline": "سرخی ضروری ہے (زیادہ سے زیادہ 60)",
-      "cta": "CTA لیبل زیادہ سے زیادہ 20 حروف",
-      "imageUrl": "تصویر کا URL https ہونا چاہیے",
-      "ctaUrl": "CTA URL https ہونا چاہیے",
-      "htmlScript": "اسکرپٹس اور javascript: لنکس کی اجازت نہیں",
-      "htmlFrame": "Iframes اور ایمبیڈڈ آبجیکٹس کی اجازت نہیں",
-      "htmlHandler": "ان لائن ایونٹ ہینڈلرز (on*) کی اجازت نہیں",
-      "htmlSize": "HTML 200 KB یا اس سے کم ہونا چاہیے",
       "slug": "Slug: چھوٹے انگریزی حروف، ہندسے، ہائفن (زیادہ سے زیادہ 96)",
       "titleRequired": {
         "en": "انگریزی عنوان ضروری ہے",
@@ -852,7 +728,6 @@
       "bodyBlocks": "متن میں زیادہ سے زیادہ 100 بلاکس ہو سکتے ہیں"
     },
     "nav": {
-      "ads": "اشتہارات",
       "cms": "مواد"
     }
   },
@@ -1695,8 +1570,6 @@
       "conversion": "تبدیلی کی شرح",
       "payoutPending": "زیرِ انتظار ادائیگیاں",
       "payoutSent": "بھیج دی گئیں",
-      "adSpend": "اشتہاری اخراجات",
-      "adSpendSoon": "اشتہاری پلیٹ فارم کے ساتھ دستیاب",
       "questions": "جواب طلب سوالات"
     },
     "ship": {
@@ -1995,7 +1868,6 @@
       "shipping": "شپنگ اور کوریئر",
       "returns": "واپسیاں",
       "promo": "پروموشن، کوپن اور پوائنٹس",
-      "ads": "اشتہارات",
       "notify": "اطلاعات",
       "i18n": "زبانیں",
       "search": "تلاش اور سفارشات",
@@ -2084,11 +1956,5 @@
       "lockoutGuard": "اس سے آپ کنسول سے باہر لاک ہو سکتے ہیں۔ پہلے موجودہ IP رکھیں یا TOTP رجسٹر کریں۔",
       "allowlistInvalid": "ایک یا زیادہ IP رینجز درست CIDR نہیں ہیں۔"
     }
-  },
-  "launchAd": {
-    "label": "اشتہار",
-    "hideToday": "آج نہ دکھائیں",
-    "skip": "چھوڑیں",
-    "skipIn": "{seconds} سیکنڈ میں چھوڑیں"
   }
 }
