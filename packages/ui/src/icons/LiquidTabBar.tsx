@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
     borderTopColor: color.line,
   },
   item: { flex: 1, alignItems: "center", justifyContent: "center", minHeight: 44, gap: 2 },
-  label: { fontSize: 11 },
+  label: { fontSize: 10 },
   dot: { position: "absolute", top: 0, end: "30%", minWidth: 16, height: 16, borderRadius: 8, backgroundColor: color.brand.bg, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
   count: { fontSize: 10, fontWeight: "700", color: color.brand.onBg },
 });

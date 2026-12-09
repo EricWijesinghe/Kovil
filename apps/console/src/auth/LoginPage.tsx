@@ -7,6 +7,7 @@ import { LOCALES } from "../i18n";
 import { LOCALE, setConsoleLocale, t } from "../i18n/useT";
 import { AdminChip } from "../ui/AdminChip";
 import { Button, Field, Muted, Panel } from "../ui/primitives";
+import { KovilWordmark } from "../ui/KovilWordmark";
 import { getPasskeyAssertion } from "./webauthn";
 import { COPYRIGHT_NOTICE } from "@kovil/config/copyright";
 
@@ -59,9 +60,9 @@ export function LoginPage() {
   return (
     <main className="console-canvas flex min-h-dvh items-center justify-center p-6">
       <div className="w-full max-w-sm">
-        <div className="mb-6 flex items-center gap-3">
-          <span aria-hidden="true" className="grid size-10 place-items-center rounded-2xl bg-action text-base font-bold text-white">K</span>
-          <h1 className="text-xl font-semibold tracking-tight">KOVIL</h1>
+        <div className="mb-6 flex flex-col items-center gap-3 text-center">
+          <h1 className="sr-only">KOVIL</h1>
+          <KovilWordmark />
           <AdminChip />
         </div>
         <label className="mb-6 flex flex-col gap-1.5 text-sm">
