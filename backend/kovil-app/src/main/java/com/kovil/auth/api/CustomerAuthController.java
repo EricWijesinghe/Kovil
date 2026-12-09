@@ -3,6 +3,7 @@ package com.kovil.auth.api;
 import com.kovil.auth.internal.AppleLoginService;
 import com.kovil.auth.internal.AuthDtos;
 import com.kovil.auth.internal.ClientInfo;
+import com.kovil.auth.internal.EmailLinkService;
 import com.kovil.auth.internal.GoogleLoginService;
 import com.kovil.auth.internal.KakaoLoginService;
 import com.kovil.auth.internal.OtpLoginService;
@@ -38,6 +39,7 @@ public class CustomerAuthController {
   private final KakaoLoginService kakao;
   private final GoogleLoginService google;
   private final AppleLoginService apple;
+  private final EmailLinkService links;
 
   public CustomerAuthController(
       PasswordAuthService passwords,
@@ -45,13 +47,15 @@ public class CustomerAuthController {
       SessionService sessions,
       KakaoLoginService kakao,
       GoogleLoginService google,
-      AppleLoginService apple) {
+      AppleLoginService apple,
+      EmailLinkService links) {
     this.passwords = passwords;
     this.otp = otp;
     this.sessions = sessions;
     this.kakao = kakao;
     this.google = google;
     this.apple = apple;
+    this.links = links;
   }
 
   @GetMapping("/sign-in-options")
@@ -90,6 +94,38 @@ public class CustomerAuthController {
       @Valid @RequestBody AuthDtos.PasswordSignUp body, HttpServletRequest request) {
     return ResponseEntity.status(HttpStatus.CREATED)
         .body(passwords.signUp(body, ClientInfo.from(request)));
+  }
+
+  @PostMapping("/password/verify-email/resend")
+  @PreAuthorize("isAuthenticated()")
+  public ResponseEntity<Void> resendVerification(@AuthenticationPrincipal Jwt jwt) {
+    links.resendVerification(UUID.fromString(jwt.getSubject()));
+    return ResponseEntity.accepted().build();
+  }
+
+  @PostMapping("/password/verify-email/confirm")
+  @PreAuthorize("permitAll()")
+  public ResponseEntity<Void> confirmVerification(
+      @Valid @RequestBody AuthDtos.EmailLinkToken body) {
+    links.verifyEmail(body.token());
+    return ResponseEntity.noContent().build();
+  }
+
+  /** Always 202, whether or not the email has an account. */
+  @PostMapping("/password/reset")
+  @PreAuthorize("permitAll()")
+  public ResponseEntity<Void> requestPasswordReset(
+      @Valid @RequestBody AuthDtos.PasswordResetRequest body, HttpServletRequest request) {
+    links.requestPasswordReset(body.email(), ClientInfo.from(request));
+    return ResponseEntity.accepted().build();
+  }
+
+  @PostMapping("/password/reset/confirm")
+  @PreAuthorize("permitAll()")
+  public ResponseEntity<Void> confirmPasswordReset(
+      @Valid @RequestBody AuthDtos.PasswordReset body) {
+    links.resetPassword(body.token(), body.password());
+    return ResponseEntity.noContent().build();
   }
 
   @PostMapping("/password/sign-in")
