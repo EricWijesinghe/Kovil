@@ -11,9 +11,8 @@ import { budgetProblems, initialScripts, sellerLeaks, sumSizes } from "./web-bun
 // 2026-12-08: +react-native-svg +react-native-gesture-handler for glass icons / LiquidTabBar (owner-requested
 // interaction quality); reduce via #170 seller split + icon tree-shaking.
 // 2026-12-09: +1 KB for seller shell group labels and wired seller pending keys in the eager i18n dictionary (+704 B, PR #500).
-// 2026-12-09: +~6 KB local (3214497 B) for OOTD purchase reward, tag picker, comment reward copy, tag search (C-61..C-63); main was 550 B over at 9cb2903. Dead upload code trimmed first; photo picker not bundled.
 // 2026-12-09: +~1.7 KB over the CI-measured 3201327 (margin for next slice) for guest-cart sign-in merge (C-05) and KR mobile address validation (C-37, PR #586).
-const BUDGET_BYTES = 3_216_000;
+const BUDGET_BYTES = 3_203_000;
 
 const app = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(app, "dist");
