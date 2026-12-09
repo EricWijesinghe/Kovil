@@ -64,7 +64,7 @@ public class OrderController {
     long buyer = Actor.from(authentication).userId();
     List<UUID> coupons = Objects.requireNonNullElse(request.couponIds(), List.of());
     long points = Objects.requireNonNullElse(request.points(), 0L);
-    String body = request.addressId() + "|" + coupons + "|" + points;
+    String body = request.addressId() + "|" + coupons + "|" + points + "|" + request.deliveryNote();
     IdempotencyOutcome outcome =
         idempotency.run(
             buyer,
@@ -75,7 +75,8 @@ public class OrderController {
                 IdempotentReplies.stored(
                     json,
                     HttpStatus.CREATED,
-                    checkout.create(buyer, request.addressId(), coupons, points)));
+                    checkout.create(
+                        buyer, request.addressId(), coupons, points, request.deliveryNote())));
     return IdempotentReplies.replay(outcome.response());
   }
 

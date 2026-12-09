@@ -33,6 +33,7 @@
     "active": "Active",
     "sellerNotice": "On save, sellers in this scope get a notice and AlimTalk."
   },
+  "dash.asOf": "As of {time}",
   "chatDeadline.navLabel": "Chat escalations",
   "chatDeadline.title": "Chat escalations",
   "chatDeadline.subtitle": "Chats where the seller did not reply within 24 business hours. Kovil support joins these.",
