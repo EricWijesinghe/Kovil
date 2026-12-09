@@ -67,6 +67,6 @@ Copyright (c) 2026 Eric Wijesinghe <EricWijesinghe@hotmail.com>. All rights rese
 
 ## Copyright
 
-© 2026 Eric Wijesinghe. All rights reserved. Developed for DODA.
+© 2026 Eric Wijesinghe <EricWijesinghe@hotmail.com>. All rights reserved. Developed for DODA.
 
 The same notice is shown in the web footer, the console login and sidebar, and the customer app legal screen (shared constant `COPYRIGHT_NOTICE` in `packages/config/copyright.ts`).

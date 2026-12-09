@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
-  "author": "Eric Wijesinghe",
+  "author": "Eric Wijesinghe <EricWijesinghe@hotmail.com>",
   "description": "Generated TypeScript types from openapi.yaml (contract-first, ADR-004).",
   "type": "module",
   "exports": {

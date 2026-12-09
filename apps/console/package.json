@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
-  "author": "Eric Wijesinghe",
+  "author": "Eric Wijesinghe <EricWijesinghe@hotmail.com>",
   "description": "Staff, admin and developer console (Vite + React 19 SPA, PWA, ADR-006).",
   "type": "module",
   "scripts": {
