@@ -35,6 +35,8 @@ import authKo from "@kovil/i18n/locales/pending/fx1.ko.json";
 import quizEn from "@kovil/i18n/locales/pending/onboarding.en.json";
 import quizKo from "@kovil/i18n/locales/pending/onboarding.ko.json";
 import signupEn from "@kovil/i18n/locales/pending/c1-signup-terms-verify.en.json";
+import optionsShareChatEn from "@kovil/i18n/locales/pending/c29-31-options-share-chat.en.json";
+import optionsShareChatKo from "@kovil/i18n/locales/pending/c29-31-options-share-chat.ko.json";
 import signupKo from "@kovil/i18n/locales/pending/c1-signup-terms-verify.ko.json";
 
 /** Deep-merges locale files so a pending file can add keys under a shared namespace (e.g. `auth`). */
@@ -43,8 +45,13 @@ function flattenAll(parts: Record<string, unknown>[]): Dict {
 }
 
 const BUILTIN: Partial<Record<Locale, Dict>> = {
-  en: flattenAll([en, pendingEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, quizEn, signupEn, authEn, sellerShellEn, sellerCouponsEn, sellerIntegrationEn, pointsModelEn, chatUiEn, buyerChatEn]),
-  ko: flattenAll([ko, pendingKo, categoryKo, couponsKo, wishlistKo, searchKo, browseSearchKo, quizKo, signupKo, authKo, sellerShellKo, sellerCouponsKo, sellerIntegrationKo, pointsModelKo, chatUiKo, buyerChatKo]),
+  en: flattenAll([en, pendingEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, quizEn, signupEn, authEn, sellerShellEn, sellerCouponsEn, sellerIntegrationEn, pointsModelEn, chatUiEn, buyerChatEn, optionsShareChatEn]),
+  ko: flattenAll([ko, pendingKo, categoryKo, couponsKo, wishlistKo, searchKo, browseSearchKo, quizKo, signupKo, authKo, sellerShellKo, sellerCouponsKo, sellerIntegrationKo, pointsModelKo, chatUiKo, buyerChatKo, optionsShareChatKo]),
+};
+// Cart, coupon and address strings load after mount, not in the eager dictionary (web bundle budget).
+const DEFERRED: Record<"en" | "ko", () => Promise<{ default: Record<string, unknown> }>> = {
+  en: () => import("@kovil/i18n/locales/pending/c35-c36-c38-cart-address-coupon.en.json"),
+  ko: () => import("@kovil/i18n/locales/pending/c35-c36-c38-cart-address-coupon.ko.json"),
 };
 // Other locales load on demand; each dynamic import becomes its own chunk.
 // shortcut: 14 of 21 locales have no loader yet and fall back to en, add a line here when each is translated.
@@ -79,6 +86,14 @@ function deviceLocales(): string[] {
 export function I18nProvider({ children, initial }: { children: ReactNode; initial?: Locale }) {
   const [locale, setLocaleState] = useState<Locale>(initial ?? readStoredLocale() ?? pickLocale(deviceLocales()));
   const [dicts, setDicts] = useState<Partial<Record<Locale, Dict>>>(BUILTIN);
+
+  useEffect(() => {
+    let live = true;
+    void Promise.all([DEFERRED.en(), DEFERRED.ko()]).then(([en, ko]) => {
+      if (live) setDicts((d) => ({ ...d, en: { ...d.en, ...flatten(en.default) }, ko: { ...d.ko, ...flatten(ko.default) } }));
+    });
+    return () => { live = false; };
+  }, []);
 
   useEffect(() => {
     const loader = LOADERS[locale];

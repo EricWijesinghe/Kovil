@@ -124,12 +124,12 @@ class SupportRepository {
         .optional();
   }
 
-  /** Order public id if the order belongs to the buyer. Empty for anything else. */
-  Optional<UUID> ownedOrderId(long buyerId, UUID orderId) {
-    return jdbc.sql("SELECT id FROM orders WHERE id = :id AND buyer_id = :buyer")
+  /** Order status if the order belongs to the buyer. Empty for anything else. */
+  Optional<String> ownedOrderStatus(long buyerId, UUID orderId) {
+    return jdbc.sql("SELECT status FROM orders WHERE id = :id AND buyer_id = :buyer")
         .param("id", orderId)
         .param("buyer", buyerId)
-        .query((rs, n) -> rs.getObject("id", UUID.class))
+        .query((rs, n) -> rs.getString("status"))
         .optional();
   }
 

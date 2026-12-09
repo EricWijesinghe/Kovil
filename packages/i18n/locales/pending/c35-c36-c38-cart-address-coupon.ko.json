@@ -1,0 +1,34 @@
+{
+  "cart": {
+    "title": "장바구니 ({count})",
+    "selectAll": "전체 선택 ({selected}/{total})",
+    "deleteSelected": "선택 삭제",
+    "moreForFree": "무료배송까지 {amount} 남음",
+    "soldOutRemove": "품절 · 삭제해 주세요",
+    "remove": "삭제",
+    "select": "{name} 선택",
+    "itemsCount": "상품 ({count})",
+    "estimatedTotal": "예상 결제 금액",
+    "checkoutCount": "결제하기 ({count})",
+    "removeSoldOutFirst": "품절 상품을 삭제해야 결제할 수 있어요."
+  },
+  "promo": {
+    "checkout": {
+      "bestPicked": "가장 할인이 큰 쿠폰을 자동으로 골라 두었어요.",
+      "belowMin": "{amount} 더 구매하면 사용 가능",
+      "apply": "{amount} 할인 적용",
+      "open": "쿠폰 · {count}개 사용 가능",
+      "storeCoupon": "판매자 쿠폰",
+      "kovilCoupon": "Kovil 쿠폰",
+      "points": "포인트",
+      "bestCombo": "가장 큰 쿠폰 조합을 적용했어요"
+    }
+  },
+  "address": {
+    "langEn": "영어",
+    "langKo": "한국어",
+    "searchHint": "영어 또는 한국어로 입력하세요: 도로명, 건물, 지역.",
+    "setDefault": "기본 배송지로 설정",
+    "koRoadHint": "한국 배송에는 한글 도로명 주소가 필요해요. 한국어로 검색해 주세요."
+  }
+}
