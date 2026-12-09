@@ -11,6 +11,7 @@ import { BusinessFooter } from "@/components/BusinessFooter";
 import { Motion } from "@/components/Motion";
 import { AquaBackdrop, WaterFilter } from "@/components/AquaBackdrop";
 import { PwaRegister } from "@/components/PwaRegister";
+import { AddToHomePrompt } from "@/components/AddToHomePrompt";
 import "../globals.css";
 
 // Search-engine verification tokens (Google, Naver, Daum) come from env; absent tokens render nothing.
@@ -49,6 +50,15 @@ export default async function LocaleLayout({
         <BusinessFooter locale={locale} />
         <Motion />
         <PwaRegister />
+        <AddToHomePrompt
+          labels={{
+            title: t(locale, "pwa.install.title"),
+            body: t(locale, "pwa.install.body"),
+            close: t(locale, "pwa.openApp.close"),
+            install: t(locale, "pwa.install.button"),
+            steps: [t(locale, "pwa.install.step1"), t(locale, "pwa.install.step2"), t(locale, "pwa.install.step3")],
+          }}
+        />
       </body>
     </html>
   );

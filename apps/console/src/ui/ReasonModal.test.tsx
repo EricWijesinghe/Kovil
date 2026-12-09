@@ -52,6 +52,22 @@ describe("ReasonModal", () => {
 
   const confirmButton = () => [...host.querySelectorAll("button")].find((b) => b.textContent === "Suspend") as HTMLButtonElement;
 
+  it("fills the reason from a preset and confirms with it", () => {
+    const onConfirm = vi.fn();
+    act(() => root.render(
+      <ReasonModal
+        title="Reject" body="Shown to the seller." confirmLabel="Reject" onConfirm={onConfirm} onCancel={vi.fn()}
+        presets={[{ label: "Missing documents", text: "Upload the bank copy." }]}
+      />,
+    ));
+    const preset = [...host.querySelectorAll("button")].find((b) => b.textContent === "Missing documents") as HTMLButtonElement;
+    act(() => preset.click());
+    const confirm = [...host.querySelectorAll("button")].find((b) => b.textContent === "Reject") as HTMLButtonElement;
+    expect(confirm.disabled).toBe(false);
+    act(() => confirm.click());
+    expect(onConfirm).toHaveBeenCalledWith("Upload the bank copy.");
+  });
+
   it("keeps confirm disabled while the reason is empty", () => {
     render();
     expect(confirmButton().disabled).toBe(true);

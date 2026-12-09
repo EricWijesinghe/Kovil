@@ -116,4 +116,31 @@ class ActivityPointsTest {
   private String key() {
     return "review:" + ORDER + ":" + PRODUCT;
   }
+
+  @Test
+  void deletedOotdWithinThirtyDaysGivesItsPointsBack() {
+    UUID post = UUID.randomUUID();
+    when(queries.earnedJournal(USER, LoyaltyLedger.EARN_OOTD, "ootd:" + post))
+        .thenReturn(Optional.of(new LoyaltyQueryRepository.EarnedJournal(1_000L, EARNED_AT)));
+    when(ledger.reverseEarned(anyLong(), any(), anyLong())).thenReturn(true);
+
+    boolean reclaimed =
+        activity(Clock.systemUTC()).reclaimOotd(USER, post, EARNED_AT.plus(Duration.ofDays(12)));
+
+    assertThat(reclaimed).isTrue();
+    verify(ledger).reverseEarned(USER, "reclaim:ootd:" + post, 1_000L);
+  }
+
+  @Test
+  void deletedOotdAfterThirtyDaysKeepsThePoints() {
+    UUID post = UUID.randomUUID();
+    when(queries.earnedJournal(USER, LoyaltyLedger.EARN_OOTD, "ootd:" + post))
+        .thenReturn(Optional.of(new LoyaltyQueryRepository.EarnedJournal(1_000L, EARNED_AT)));
+
+    boolean reclaimed =
+        activity(Clock.systemUTC()).reclaimOotd(USER, post, EARNED_AT.plus(Duration.ofDays(31)));
+
+    assertThat(reclaimed).isFalse();
+    verify(ledger, never()).reverseEarned(anyLong(), any(), anyLong());
+  }
 }

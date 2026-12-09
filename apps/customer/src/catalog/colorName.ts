@@ -1,8 +1,9 @@
+import { color } from "@kovil/ui";
 import type { Variant } from "../api/types";
 
 /** Dot colour per standard colour code (ColorStandard on the backend). Free names have no dot. */
 export const COLOR_DOT: Record<string, string> = {
-  black: "#111111",
+  black: color.ink,
   white: "#FFFFFF",
   grey: "#9E9E9E",
   navy: "#1F2A44",

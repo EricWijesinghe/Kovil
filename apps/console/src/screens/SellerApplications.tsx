@@ -4,9 +4,10 @@ import { opsApi, type KycSummary, type SellerApplication } from "../api/ops";
 import { errorMessage } from "../api/errors";
 import { Gate } from "../ui/Gate";
 import { CursorList } from "../ui/CursorList";
-import { Badge, Button, Muted, Panel, PageTitle, TextArea } from "../ui/primitives";
+import { ReasonModal, type ReasonPreset } from "../ui/ReasonModal";
+import { Badge, Button, Muted, Panel, PageTitle } from "../ui/primitives";
 import { t } from "../i18n/useT";
-import { canSubmitReason } from "../ops/opsRules";
+import { REJECT_REASON_PRESET_KEYS } from "../ops/opsRules";
 
 const APPLICATIONS_KEY = ["ops-seller-applications"];
 
@@ -26,9 +27,16 @@ export function SellerApplicationsScreen() {
   );
 }
 
+function rejectPresets(): ReasonPreset[] {
+  return REJECT_REASON_PRESET_KEYS.map((key) => ({
+    label: t(`ops.apps.reasonPreset.${key}.label`),
+    text: t(`ops.apps.reasonPreset.${key}.text`),
+  }));
+}
+
 function ApplicationRow({ app }: { app: SellerApplication }) {
   const qc = useQueryClient();
-  const [reason, setReason] = useState("");
+  const [rejecting, setRejecting] = useState(false);
   const m = useMutation({
     mutationFn: (job: () => Promise<unknown>) => job(),
     onSuccess: () => qc.invalidateQueries({ queryKey: APPLICATIONS_KEY }),
@@ -45,15 +53,23 @@ function ApplicationRow({ app }: { app: SellerApplication }) {
       {app.reviewNote ? <Muted>{app.reviewNote}</Muted> : null}
       <KycBlock kyc={app.kyc} />
       {m.isError ? <p role="alert" className="text-sm text-danger">{errorMessage(m.error)}</p> : null}
-      <div className="flex flex-col gap-2">
-        <TextArea label={t("ops.apps.rejectReason")} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} />
-        <div className="flex flex-wrap gap-2">
-          <Button disabled={busy} onClick={() => m.mutate(() => opsApi.approveApplication(app.id))}>{t("ops.apps.approve")}</Button>
-          <Button variant="danger" disabled={busy || !canSubmitReason(reason)} onClick={() => m.mutate(() => opsApi.rejectApplication(app.id, reason.trim()))}>
-            {t("ops.apps.reject")}
-          </Button>
-        </div>
+      <div className="flex flex-wrap gap-2">
+        <Button disabled={busy} onClick={() => m.mutate(() => opsApi.approveApplication(app.id))}>{t("ops.apps.approve")}</Button>
+        <Button variant="danger" disabled={busy} onClick={() => setRejecting(true)}>{t("ops.apps.reject")}</Button>
       </div>
+      {rejecting ? (
+        <ReasonModal
+          title={t("ops.apps.rejectTitle")}
+          body={t("ops.apps.rejectBody")}
+          confirmLabel={t("ops.apps.reject")}
+          presets={rejectPresets()}
+          onConfirm={(reason) => {
+            setRejecting(false);
+            m.mutate(() => opsApi.rejectApplication(app.id, reason));
+          }}
+          onCancel={() => setRejecting(false)}
+        />
+      ) : null}
     </Panel>
   );
 }
