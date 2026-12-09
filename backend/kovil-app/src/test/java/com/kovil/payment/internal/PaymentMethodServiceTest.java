@@ -30,6 +30,16 @@ class PaymentMethodServiceTest {
   }
 
   @Test
+  void defaultsToOverseasCardWhenEnabledAndNoLastUsed() {
+    List<MethodOption> withOverseas =
+        List.of(new MethodOption("KOREAN_CARD", 300), new MethodOption("OVERSEAS_CARD", 300));
+    assertThat(PaymentMethodService.preselect(withOverseas, null)).isEqualTo("OVERSEAS_CARD");
+    assertThat(PaymentMethodService.preselect(withOverseas, "PAYPAL")).isEqualTo("OVERSEAS_CARD");
+    assertThat(PaymentMethodService.preselect(withOverseas, "KOREAN_CARD"))
+        .isEqualTo("KOREAN_CARD");
+  }
+
+  @Test
   void preselectIsNullWhenNothingEnabled() {
     assertThat(PaymentMethodService.preselect(List.of(), "KAKAO_PAY")).isNull();
   }

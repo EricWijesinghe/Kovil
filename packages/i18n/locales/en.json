@@ -721,7 +721,8 @@
     "trackingNo": "Tracking number",
     "errorCarrier": "Use 2–32 lowercase letters, digits or underscores.",
     "errorTracking": "Use 4–40 letters, digits or hyphens.",
-    "sellerCount": "{count} seller(s)"
+    "sellerCount": "{count} seller(s)",
+    "payAmount": "Pay {{amount}}"
   },
   "pay": {
     "title": "Payouts",
@@ -1223,7 +1224,11 @@
       "virtualAccount": "Virtual account",
       "tossPay": "Toss Pay",
       "kakaoPay": "KakaoPay",
-      "naverPay": "Naver Pay"
+      "naverPay": "Naver Pay",
+      "koreanCard": "Korean card",
+      "overseasCard": "Overseas card (charged in KRW)",
+      "bankTransfer": "Bank transfer",
+      "paypal": "PayPal"
     },
     "va": {
       "title": "Transfer to complete your order",
@@ -1237,7 +1242,23 @@
     },
     "trust": {
       "line": "Payments are processed securely by TossPayments."
-    }
+    },
+    "notice": {
+      "krwCharge": "Charged in KRW. Your card company may add an exchange rate and overseas fee.",
+      "krwRefund": "Refunds are also returned in KRW, so the amount in your currency may vary with the exchange rate.",
+      "threeDs": "Your bank may ask you to verify the payment (3-D Secure) in its app or by SMS code.",
+      "more": "More",
+      "less": "Less",
+      "productKrw": "Charged in KRW",
+      "koreanId": "The next screen is in Korean. We'll show you what to tap first.",
+      "bank": "You'll confirm in your bank app. Refunds go back to the same account.",
+      "refundDays": "Refunds take 3–10 business days to reach your card."
+    },
+    "pgFee": "PG fee {{percent}}",
+    "lastUsed": "Last used",
+    "refundSameMethod": "Refunds go back to the method you paid with.",
+    "productLabel": "Payment",
+    "productRow": "Visa, Master, JCB, UnionPay OK"
   },
   "points": {
     "title": "Points",
@@ -1256,7 +1277,19 @@
     "kind.EARN_PURCHASE": "Purchase reward",
     "kind.EARN_CHECKIN": "Daily check-in",
     "kind.SPEND_CHECKOUT": "Used at checkout",
-    "kind.EXPIRE": "Expired"
+    "kind.EXPIRE": "Expired",
+    "redeem": {
+      "title": "Use points",
+      "balance": "{{points}}P available",
+      "inputLabel": "Points to use",
+      "useAll": "Use all",
+      "usedAll": "Used all",
+      "applied": "{{points}}P will be used · {{left}}P left",
+      "minError": "Use {{min}}P or more. You have {{balance}}P.",
+      "capError": "Points can cover up to half of this order.",
+      "balanceError": "You do not have that many points.",
+      "apply": "Apply"
+    }
   },
   "promo": {
     "wallet": {
@@ -1280,7 +1313,16 @@
       "none": "No coupon",
       "discount": "Coupon discount",
       "total": "Total",
-      "invalid": "This coupon can't be used with this order."
+      "invalid": "This coupon can't be used with this order.",
+      "apply": "Apply -{amount}",
+      "belowMin": "Spend {amount} more to use",
+      "bestCombo": "Best coupon combination applied",
+      "bestPicked": "Best discount is picked for you.",
+      "open": "Coupons · {count} available",
+      "points": "Points",
+      "kovilCoupon": "Kovil coupon",
+      "storeCoupon": "Store coupon",
+      "couponLine": "Coupon"
     },
     "errors": {
       "COUPON_INVALID": "This coupon is not available.",
@@ -2502,6 +2544,11 @@
       "sum": "weights must sum to 1.00",
       "exploreEvery": "exploration ratio must be a whole number from 2 to 20",
       "newExposureDays": "exposure days must be a whole number from 1 to 30"
+    }
+  },
+  "checkout": {
+    "seller": {
+      "shipping": "Shipping"
     }
   }
 }

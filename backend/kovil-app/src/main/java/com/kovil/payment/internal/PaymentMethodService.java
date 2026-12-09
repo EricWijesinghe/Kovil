@@ -13,6 +13,8 @@ import org.springframework.stereotype.Service;
 @Service
 public class PaymentMethodService {
 
+  private static final String OVERSEAS_CARD = "OVERSEAS_CARD";
+
   private final PaymentMethodRepository methods;
 
   PaymentMethodService(PaymentMethodRepository methods) {
@@ -38,11 +40,18 @@ public class PaymentMethodService {
     methods.saveLastUsed(buyerId, method);
   }
 
-  /** Last-used method when it is still enabled, else the first enabled method, else null. */
+  /**
+   * Last-used method when it is still enabled, else the overseas card (C-41 default), else the
+   * first enabled method, else null.
+   */
   static String preselect(List<MethodOption> options, String lastUsed) {
     if (lastUsed != null && options.stream().anyMatch(o -> o.method().equals(lastUsed))) {
       return lastUsed;
     }
-    return options.isEmpty() ? null : options.get(0).method();
+    return options.stream()
+        .map(MethodOption::method)
+        .filter(OVERSEAS_CARD::equals)
+        .findFirst()
+        .orElse(options.isEmpty() ? null : options.get(0).method());
   }
 }

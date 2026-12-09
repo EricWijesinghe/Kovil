@@ -100,18 +100,16 @@ const BUILTIN: Partial<Record<Locale, Dict>> = {
     wired5Ko,
   ]),
 };
-// Cart, coupon, address, checkout-payment and seller-only strings load after mount, not in the eager dictionary (web bundle budget).
+// Cart, coupon, address and seller-only strings load after mount, not in the eager dictionary (web bundle budget).
 type LocaleModule = { default: Record<string, unknown> };
 const DEFERRED: Record<"en" | "ko", (() => Promise<LocaleModule>)[]> = {
   en: [
     () => import("@kovil/i18n/locales/pending/c35-c36-c38-cart-address-coupon.en.json"),
-    () => import("@kovil/i18n/locales/pending/c39-41-checkout-payment.en.json"),
     () => import("@kovil/i18n/locales/pending/p2-growth-seller-coupons.en.json"),
     () => import("@kovil/i18n/locales/pending/p2-seller-solution-integration.en.json"),
   ],
   ko: [
     () => import("@kovil/i18n/locales/pending/c35-c36-c38-cart-address-coupon.ko.json"),
-    () => import("@kovil/i18n/locales/pending/c39-41-checkout-payment.ko.json"),
     () => import("@kovil/i18n/locales/pending/p2-growth-seller-coupons.ko.json"),
     () => import("@kovil/i18n/locales/pending/p2-seller-solution-integration.ko.json"),
   ],

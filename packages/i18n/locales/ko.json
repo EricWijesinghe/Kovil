@@ -721,7 +721,8 @@
     "trackingNo": "운송장 번호",
     "errorCarrier": "영소문자, 숫자, 밑줄 2~32자로 입력해 주세요.",
     "errorTracking": "영문, 숫자, 하이픈 4~40자로 입력해 주세요.",
-    "sellerCount": "판매자 {count}곳"
+    "sellerCount": "판매자 {count}곳",
+    "payAmount": "{{amount}} 결제하기"
   },
   "pay": {
     "title": "정산 지급",
@@ -1223,7 +1224,11 @@
       "virtualAccount": "가상계좌",
       "tossPay": "토스페이",
       "kakaoPay": "카카오페이",
-      "naverPay": "네이버페이"
+      "naverPay": "네이버페이",
+      "koreanCard": "국내 카드",
+      "overseasCard": "해외 카드 (원화 결제)",
+      "bankTransfer": "계좌이체",
+      "paypal": "PayPal"
     },
     "va": {
       "title": "입금하면 주문이 완료됩니다",
@@ -1237,7 +1242,23 @@
     },
     "trust": {
       "line": "결제는 토스페이먼츠로 안전하게 처리돼요"
-    }
+    },
+    "notice": {
+      "krwCharge": "원화(KRW)로 결제돼요. 카드사에서 환율 및 해외 수수료가 추가될 수 있어요.",
+      "krwRefund": "환불도 원화로 돌아와서, 내 통화 기준 금액은 환율에 따라 달라질 수 있어요.",
+      "threeDs": "카드사 앱이나 SMS 인증번호로 본인 확인(3-D Secure)을 요청할 수 있어요.",
+      "more": "자세히",
+      "less": "접기",
+      "productKrw": "원화(KRW)로 결제",
+      "koreanId": "다음 화면은 한국어예요. 먼저 누를 곳을 안내해 드릴게요.",
+      "bank": "은행 앱에서 확인해요. 환불은 같은 계좌로 돌아와요.",
+      "refundDays": "환불은 영업일 기준 3~10일 후 카드로 돌아와요."
+    },
+    "pgFee": "PG 수수료 {{percent}}",
+    "lastUsed": "최근 사용",
+    "refundSameMethod": "환불은 결제하신 수단으로 돌아갑니다.",
+    "productLabel": "결제수단",
+    "productRow": "Visa, Master, JCB, UnionPay 해외카드 결제 가능"
   },
   "points": {
     "title": "적립금",
@@ -1256,7 +1277,19 @@
     "kind.EARN_PURCHASE": "구매 적립",
     "kind.EARN_CHECKIN": "출석 적립",
     "kind.SPEND_CHECKOUT": "주문 사용",
-    "kind.EXPIRE": "기간 만료"
+    "kind.EXPIRE": "기간 만료",
+    "redeem": {
+      "title": "포인트 사용",
+      "balance": "보유 포인트 {{points}}P",
+      "inputLabel": "사용할 포인트",
+      "useAll": "전부 사용",
+      "usedAll": "전부 사용됨",
+      "applied": "{{points}}P 사용 · 잔여 {{left}}P",
+      "minError": "{{min}}P 이상 사용할 수 있어요. 보유 {{balance}}P예요.",
+      "capError": "주문 금액의 절반까지만 포인트를 쓸 수 있어요.",
+      "balanceError": "보유 포인트보다 많아요.",
+      "apply": "적용"
+    }
   },
   "promo": {
     "wallet": {
@@ -1280,7 +1313,16 @@
       "none": "쿠폰 사용 안 함",
       "discount": "쿠폰 할인",
       "total": "결제 금액",
-      "invalid": "이 주문에는 사용할 수 없는 쿠폰입니다."
+      "invalid": "이 주문에는 사용할 수 없는 쿠폰입니다.",
+      "apply": "{amount} 할인 적용",
+      "belowMin": "{amount} 더 구매하면 사용 가능",
+      "bestCombo": "가장 큰 쿠폰 조합을 적용했어요",
+      "bestPicked": "가장 할인이 큰 쿠폰을 자동으로 골라 두었어요.",
+      "open": "쿠폰 · {count}개 사용 가능",
+      "points": "포인트",
+      "kovilCoupon": "Kovil 쿠폰",
+      "storeCoupon": "판매자 쿠폰",
+      "couponLine": "쿠폰"
     },
     "errors": {
       "COUPON_INVALID": "사용할 수 없는 쿠폰입니다.",
@@ -2502,6 +2544,11 @@
       "sum": "가중치 합은 1.00이어야 함",
       "exploreEvery": "탐험 비율은 2~20 사이의 정수여야 함",
       "newExposureDays": "노출 기간은 1~30 사이의 정수여야 함"
+    }
+  },
+  "checkout": {
+    "seller": {
+      "shipping": "배송비"
     }
   }
 }
