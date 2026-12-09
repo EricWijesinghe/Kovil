@@ -25,6 +25,7 @@ export interface CommunityPost {
 }
 export interface CommentView { id: string; authorName: string; body: string; mine: boolean; createdAt: string; translatedFrom: string | null }
 export interface CursorPage<T> { items: T[]; nextCursor: string | null }
+/** photoKey is a media id from uploadMediaAsset(..., "COMMUNITY"); the server checks it belongs to the author and is READY. */
 export interface NewPost { kind: PostKind; topic?: QuestionTopic | null; body: string; photoKey: string | null; productIds: string[]; lang?: string }
 
 const auth = (token: string) => ({ token });
@@ -46,8 +47,8 @@ export const listPosts = (token: string | null, kind: PostKind, cursor?: string 
   );
 
 /** The caller's own posts, including hidden ones so moderation is visible. */
-export const listMyPosts = (token: string, cursor?: string | null) =>
-  apiRequest<CursorPage<CommunityPost>>(`/v1/community/posts/mine${query({ cursor })}`, { token });
+export const listMyPosts = (token: string, cursor?: string | null, kind?: PostKind | null) =>
+  apiRequest<CursorPage<CommunityPost>>(`/v1/community/posts/mine${query({ kind, cursor })}`, { token });
 
 /** Posts a buyer question: a QUESTION post with no photo or product tags. Writes need a token. */
 export const createCommunityQuestion = (token: string, body: string) =>

@@ -2221,7 +2221,14 @@
       "deleteTitle": "Delete this post?",
       "deleteBody": "Deleting a post within 30 days of earning points takes those points back.",
       "deleteConfirm": "Delete",
-      "failed": "Something went wrong. Try again."
+      "failed": "Something went wrong. Try again.",
+      "filter": {
+        "all": "All",
+        "ootd": "OOTD",
+        "questions": "Questions"
+      },
+      "earned": "{points}P earned",
+      "deleteBodyPoints": "You earned {points}P for this post {days} days ago. Deleting it within {window} days takes the {points}P back."
     },
     "account": {
       "title": "Account",
@@ -2294,7 +2301,10 @@
       "questionTitle": "New question",
       "ootdReward": "Earn 1,000P when your post is published.",
       "placeholder": "Share your look, fit or question",
-      "submit": "Post"
+      "submit": "Post",
+      "submitQuestion": "Post question",
+      "addPhoto": "Add photo",
+      "photoRequired": "Add a photo to post an OOTD."
     },
     "post": {
       "title": "Post"
@@ -2321,7 +2331,8 @@
       "blockAuthor": "Also block this author. You won't see their posts or comments.",
       "submit": "Report",
       "cancel": "Cancel",
-      "needReason": "Choose a reason first."
+      "needReason": "Choose a reason first.",
+      "more": "More"
     },
     "block": {
       "open": "Block author",
@@ -2332,7 +2343,8 @@
       "tooLong": "Text is too long.",
       "action": "Something went wrong. Try again.",
       "rate": "Too many comments right now. Try later.",
-      "banned": "This text cannot be posted."
+      "banned": "This text cannot be posted.",
+      "photo": "The photo could not be uploaded. Try again."
     },
     "topics": {
       "all": "All",
@@ -2345,7 +2357,12 @@
     "questionNote": "Shown to everyone in their language. Answers are translated too.",
     "answers": "{count} answers",
     "translated": "Translated",
-    "translatedFrom": "Translated from {lang}"
+    "translatedFrom": "Translated from {lang}",
+    "answer": {
+      "placeholder": "Write an answer",
+      "send": "Post answer",
+      "reward": "Answer · +{points}P"
+    }
   },
   "adminAccounts": {
     "title": "Admin accounts",

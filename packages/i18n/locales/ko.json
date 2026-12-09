@@ -2221,7 +2221,14 @@
       "deleteTitle": "이 글을 삭제할까요?",
       "deleteBody": "포인트를 받은 글을 30일 안에 지우면 그 포인트가 회수돼요.",
       "deleteConfirm": "삭제",
-      "failed": "문제가 생겼어요. 다시 시도해 주세요."
+      "failed": "문제가 생겼어요. 다시 시도해 주세요.",
+      "filter": {
+        "all": "전체",
+        "ootd": "코디",
+        "questions": "질문"
+      },
+      "earned": "{points}P 적립",
+      "deleteBodyPoints": "이 글로 {days}일 전에 {points}P를 받았어요. {window}일 안에 지우면 {points}P를 회수해요."
     },
     "account": {
       "title": "계정",
@@ -2294,7 +2301,10 @@
       "questionTitle": "새 질문",
       "ootdReward": "게시물이 등록되면 1,000P를 받아요.",
       "placeholder": "착장, 핏 또는 질문을 공유해 주세요",
-      "submit": "게시"
+      "submit": "게시",
+      "submitQuestion": "질문 올리기",
+      "addPhoto": "사진 추가",
+      "photoRequired": "OOTD는 사진을 첨부해야 해요."
     },
     "post": {
       "title": "게시글"
@@ -2321,7 +2331,8 @@
       "blockAuthor": "이 작성자도 차단해요. 이 사람의 글과 댓글이 더 이상 보이지 않아요.",
       "submit": "신고",
       "cancel": "취소",
-      "needReason": "사유를 먼저 골라 주세요."
+      "needReason": "사유를 먼저 골라 주세요.",
+      "more": "더보기"
     },
     "block": {
       "open": "작성자 차단",
@@ -2332,7 +2343,8 @@
       "tooLong": "내용이 너무 길어요.",
       "action": "문제가 생겼어요. 다시 시도해 주세요.",
       "rate": "지금은 댓글이 너무 많아요. 나중에 다시 시도해 주세요.",
-      "banned": "이 내용은 게시할 수 없어요."
+      "banned": "이 내용은 게시할 수 없어요.",
+      "photo": "사진을 올리지 못했어요. 다시 시도해 주세요."
     },
     "topics": {
       "all": "전체",
@@ -2345,7 +2357,12 @@
     "questionNote": "모든 사람에게 자기 언어로 보여요. 답변도 번역돼요.",
     "answers": "답변 {count}개",
     "translated": "번역됨",
-    "translatedFrom": "{lang}에서 번역됨"
+    "translatedFrom": "{lang}에서 번역됨",
+    "answer": {
+      "placeholder": "답변을 써 주세요",
+      "send": "답변 올리기",
+      "reward": "답변 · +{points}P"
+    }
   },
   "adminAccounts": {
     "title": "관리자 계정",

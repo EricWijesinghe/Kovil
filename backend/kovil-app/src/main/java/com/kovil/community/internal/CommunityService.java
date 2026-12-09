@@ -17,6 +17,9 @@ import com.kovil.community.internal.CommunityRows.CommentRow;
 import com.kovil.community.internal.CommunityRows.PostRef;
 import com.kovil.community.internal.CommunityRows.PostRow;
 import com.kovil.community.internal.CommunityRows.ProductTagRow;
+import com.kovil.media.api.MediaApi;
+import com.kovil.media.api.MediaPurpose;
+import com.kovil.media.api.MediaView;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.ratelimit.RateLimiter;
 import com.kovil.shared.ratelimit.RateRule;
@@ -31,7 +34,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,16 +54,19 @@ public class CommunityService implements CommunityApi {
   private final RateLimiter rateLimiter;
   private final TranslationApi translation;
   private final ApplicationEventPublisher events;
+  private final MediaApi media;
 
   CommunityService(
       CommunityRepository repo,
       RateLimiter rateLimiter,
       TranslationApi translation,
-      ApplicationEventPublisher events) {
+      ApplicationEventPublisher events,
+      MediaApi media) {
     this.repo = repo;
     this.rateLimiter = rateLimiter;
     this.translation = translation;
     this.events = events;
+    this.media = media;
   }
 
   @Override
@@ -76,10 +84,11 @@ public class CommunityService implements CommunityApi {
 
   /** The caller's own posts, hidden ones included, so moderation on them is visible. */
   @Transactional(readOnly = true)
-  public CursorPage<PostView> listMine(long viewerId, String cursor, Integer limit) {
+  public CursorPage<PostView> listMine(long viewerId, String kind, String cursor, Integer limit) {
     int size = Limit.clamp(limit);
+    String k = RequestParams.blankToNull(kind) == null ? null : kindOf(kind);
     List<PostRow> rows =
-        repo.listMine(viewerId, CommunityErrors.afterId(cursor, Long.MAX_VALUE), size + 1);
+        repo.listMine(viewerId, k, CommunityErrors.afterId(cursor, Long.MAX_VALUE), size + 1);
     CursorPage<PostRow> page = CursorPage.of(rows, size, r -> String.valueOf(r.id()));
     return new CursorPage<>(toViews(viewerId, page.items(), null), page.nextCursor());
   }
@@ -97,9 +106,12 @@ public class CommunityService implements CommunityApi {
     rateLimiter.consume(String.valueOf(authorId), WRITE_RULE);
     String kind = kindOf(request.kind());
     String body = cleanText(request.body(), MAX_POST_BODY);
-    String photo = RequestParams.blankToNull(request.photoKey());
+    UUID photo = photoIdOf(request.photoKey());
     if (KIND_OOTD.equals(kind) && photo == null) {
       throw CommunityErrors.invalid("An OOTD post needs a photo");
+    }
+    if (photo != null) {
+      media.requireReadyOwned(authorId, MediaPurpose.COMMUNITY, List.of(photo));
     }
     String topic = KIND_QUESTION.equals(kind) ? topicOf(request.topic()) : null;
     if (!KIND_QUESTION.equals(kind) && RequestParams.blankToNull(request.topic()) != null) {
@@ -112,7 +124,14 @@ public class CommunityService implements CommunityApi {
     }
     UUID publicId = Ids.newUuidV7();
     long postId =
-        repo.insertPost(authorId, kind, topic, localeOf(request.lang()), body, photo, publicId);
+        repo.insertPost(
+            authorId,
+            kind,
+            topic,
+            localeOf(request.lang()),
+            body,
+            photo == null ? null : photo.toString(),
+            publicId);
     for (long productId : liveIds) {
       repo.insertPostProduct(postId, productId);
     }
@@ -269,6 +288,7 @@ public class CommunityService implements CommunityApi {
   }
 
   private List<PostView> toViews(long viewerId, List<PostRow> rows, String viewerLang) {
+    Map<UUID, String> photos = photoUrls(rows);
     List<Long> ids = rows.stream().map(PostRow::id).toList();
     Map<Long, List<ProductTag>> tags = new HashMap<>();
     for (ProductTagRow t : repo.productTags(ids)) {
@@ -285,7 +305,7 @@ public class CommunityService implements CommunityApi {
                   r.topic(),
                   nameOf(r.authorName()),
                   text.body(),
-                  r.photoKey(),
+                  parsePhoto(r.photoKey()).map(photos::get).orElse(null),
                   tags.getOrDefault(r.id(), List.of()),
                   r.likeCount(),
                   r.commentCount(),
@@ -296,6 +316,44 @@ public class CommunityService implements CommunityApi {
                   text.translatedFrom());
             })
         .toList();
+  }
+
+  /**
+   * CDN medium URLs for the posts' photos, keyed by media id. Unknown or unready photos are absent.
+   */
+  private Map<UUID, String> photoUrls(List<PostRow> rows) {
+    List<UUID> ids =
+        rows.stream()
+            .map(r -> parsePhoto(r.photoKey()))
+            .flatMap(Optional::stream)
+            .distinct()
+            .toList();
+    if (ids.isEmpty()) {
+      return Map.of();
+    }
+    return media.publicViews(ids).stream()
+        .collect(Collectors.toMap(MediaView::id, MediaView::mediumUrl, (a, b) -> a));
+  }
+
+  /** A stored photo key is a media id; anything else (legacy or malformed) has no photo. */
+  static Optional<UUID> parsePhoto(String key) {
+    if (key == null) {
+      return Optional.empty();
+    }
+    try {
+      return Optional.of(UUID.fromString(key));
+    } catch (IllegalArgumentException e) {
+      return Optional.empty();
+    }
+  }
+
+  /** A client-sent photo must be a media id; the owner and READY checks happen in createPost. */
+  static UUID photoIdOf(String raw) {
+    String key = RequestParams.blankToNull(raw);
+    if (key == null) {
+      return null;
+    }
+    return parsePhoto(key).orElseThrow(() -> CommunityErrors.invalid("Unknown photo"));
   }
 
   /** A body as the viewer should read it: translated when the author wrote in another language. */

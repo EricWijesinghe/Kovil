@@ -4,6 +4,7 @@ import com.kovil.loyalty.api.LoyaltyApi;
 import com.kovil.loyalty.api.LoyaltyApi.PointsReversal;
 import com.kovil.loyalty.api.LoyaltyDtos.BalanceView;
 import com.kovil.loyalty.api.LoyaltyDtos.HistoryItem;
+import com.kovil.loyalty.api.LoyaltyDtos.PointsPolicy;
 import com.kovil.order.api.PointsRedemptionRule;
 import java.time.Clock;
 import java.util.List;
@@ -59,6 +60,10 @@ public class LoyaltyService implements LoyaltyApi, PointsRedemptionRule {
     if (points > cap) {
       throw LoyaltyErrors.capExceeded(cap);
     }
+  }
+
+  public PointsPolicy policy() {
+    return new PointsPolicy(props.ootdPoints(), props.commentPoints(), props.reclaimWindowDays());
   }
 
   @Transactional

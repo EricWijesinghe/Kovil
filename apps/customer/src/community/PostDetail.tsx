@@ -1,16 +1,18 @@
-import { Button, Field, GlassCard, Press, Txt, space } from "@kovil/ui";
+import { Ionicons } from "@expo/vector-icons";
+import { Button, Failed, Field, GlassCard, Loading, Press, Txt, color, space } from "@kovil/ui";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { ApiError } from "../api/client";
+import { getPointsPolicy, type PointsPolicy } from "../api/points";
 import { useT } from "../i18n";
 import { addComment, getPost, listComments, reportPost, setAuthorBlocked, setLiked, setSaved, type CommentView, type CommunityPost, type ReportReason } from "./communityApi";
 import { PostReportSheet } from "./PostReportSheet";
 import { languageName } from "./communityOptions";
 import { MAX_COMMENT_CHARS, validateBody } from "./postDraft";
 
-/** Post detail: photo, body, tagged products, comments. Guests read; like, save and comment route to sign-in. */
+/** Post detail: photo, body, tagged products, comments. Guests read; like, save, report and comment route to sign-in. */
 export function PostDetail({ id, token }: { id: string; token: string | null }) {
   const { t, locale } = useT();
   const router = useRouter();
@@ -19,7 +21,9 @@ export function PostDetail({ id, token }: { id: string; token: string | null }) 
   const [comments, setComments] = useState<CommentView[]>([]);
   const [draft, setDraft] = useState("");
   const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [reportOpen, setReportOpen] = useState(false);
+  const [policy, setPolicy] = useState<PointsPolicy | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -27,7 +31,15 @@ export function PostDetail({ id, token }: { id: string; token: string | null }) 
       .then(([p, c]) => { if (live) { setPost(p); setComments(c.items); } })
       .catch(() => { if (live) setFailed(true); });
     return () => { live = false; };
-  }, [id, token, locale]);
+  }, [id, token, locale, attempt]);
+
+  useEffect(() => {
+    if (!token) return;
+    let live = true;
+    // The reward hint is optional; without it the composer still works, so a failed lookup is not an error.
+    getPointsPolicy(token).then((p) => { if (live) setPolicy(p); }).catch(() => undefined);
+    return () => { live = false; };
+  }, [token]);
 
   const requireSignIn = () => router.push("/(auth)/sign-in");
   const toggle = async (key: "likedByMe" | "savedByMe") => {
@@ -57,23 +69,35 @@ export function PostDetail({ id, token }: { id: string; token: string | null }) 
     }
   };
 
-  /** Reports one reason and, when asked, blocks the author. Failures show a notice; the sheet closes either way. */
+  /** Reports one reason and, when asked, blocks the author. Success returns to the community list; failure shows a notice. */
   const report = async (reason: ReportReason, block: boolean) => {
     if (!token) return requireSignIn();
     try {
       await reportPost(token, id, reason);
       if (block) await setAuthorBlocked(token, id, true);
-      setNotice(t(block ? "community.block.done" : "community.report.done"));
-      if (block) router.back();
+      router.back();
     } catch {
       setNotice(t("community.err.action"));
     }
   };
 
-  if (failed) return <Txt variant="bodyLg">{t("community.error")}</Txt>;
-  if (!post) return null;
+  const retry = () => {
+    setFailed(false);
+    setPost(null);
+    setAttempt((n) => n + 1);
+  };
+  if (failed) return <Failed text={t("community.error")} retryLabel={t("community.retry")} onRetry={retry} />;
+  if (!post) return <Loading />;
+  const isQuestion = post.kind === "QUESTION";
   return (
     <View style={{ gap: space.md }}>
+      {post.mine ? null : (
+        <View style={{ flexDirection: "row", justifyContent: "flex-end" }}>
+          <Press accessibilityRole="button" accessibilityLabel={t("community.report.more")} onPress={() => (token ? setReportOpen(true) : requireSignIn())}>
+            <Ionicons name="ellipsis-horizontal" size={24} color={color.text} />
+          </Press>
+        </View>
+      )}
       <GlassCard>
         {post.photoKey?.startsWith("https://") ? <Image source={{ uri: post.photoKey }} style={{ width: "100%", aspectRatio: 4 / 5, borderRadius: 12 }} contentFit="cover" /> : null}
         <Txt variant="caption" dim>{post.authorName || t("community.author.unknown")}</Txt>
@@ -99,11 +123,9 @@ export function PostDetail({ id, token }: { id: string; token: string | null }) 
           <Txt variant="body">{c.body}</Txt>
         </GlassCard>
       ))}
-      <Field placeholder={t("community.comment.placeholder")} value={draft} onChangeText={setDraft} maxLength={MAX_COMMENT_CHARS} />
-      <Button label={t("community.comment.send")} onPress={send} />
-      {token && !post.mine ? (
-        <Button label={t("community.report.open")} kind="glass" onPress={() => setReportOpen(true)} />
-      ) : null}
+      {isQuestion && policy ? <Txt variant="caption" dim>{t("community.answer.reward", { points: policy.commentPoints })}</Txt> : null}
+      <Field placeholder={t(isQuestion ? "community.answer.placeholder" : "community.comment.placeholder")} value={draft} onChangeText={setDraft} maxLength={MAX_COMMENT_CHARS} />
+      <Button label={t(isQuestion ? "community.answer.send" : "community.comment.send")} onPress={send} />
       <PostReportSheet visible={reportOpen} onClose={() => setReportOpen(false)} onSubmit={report} />
     </View>
   );
