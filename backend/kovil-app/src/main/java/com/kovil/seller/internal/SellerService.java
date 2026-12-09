@@ -203,7 +203,13 @@ public class SellerService implements SellerApi {
             crypto.open(f.regNoEnc()),
             f.salesRegNoEnc() == null ? null : crypto.open(f.salesRegNoEnc()));
     return new AdminApplicationView(
-        r.publicId(), r.status().name(), r.reviewNote(), r.submittedAt(), r.updatedAt(), kyc);
+        r.publicId(),
+        f.displayName(),
+        r.status().name(),
+        r.reviewNote(),
+        r.submittedAt(),
+        r.updatedAt(),
+        kyc);
   }
 
   @Transactional(readOnly = true)

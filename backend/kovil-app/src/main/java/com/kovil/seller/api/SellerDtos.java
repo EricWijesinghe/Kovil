@@ -79,8 +79,10 @@ public final class SellerDtos {
       Instant exposureBlockedUntil,
       List<WarningEntry> warnings) {}
 
+  /** shopName is the applicant's display name (the shop name on the application). */
   public record AdminApplicationView(
       UUID id,
+      String shopName,
       String status,
       String reviewNote,
       Instant submittedAt,
