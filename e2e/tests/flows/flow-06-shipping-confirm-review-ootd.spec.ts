@@ -9,7 +9,8 @@ test.use(FLOW_USE);
 test.describe("Flow 6: shipping, purchase confirmation, review and OOTD points", () => {
   test("step 1 shipped order shows the carrier tracking number", async ({ page }) => {
     await openSignedIn(page, ORDER_PATH);
-    await expect(page.getByText("6100-0000-0000")).toBeVisible();
+    // The order shipment and the shipments list may both show it.
+    await expect(page.getByText("6100-0000-0000").first()).toBeVisible();
   });
 
   test("step 2 shipment tracking section opens from the shipped order", async ({ page }) => {
