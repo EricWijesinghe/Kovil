@@ -116,6 +116,7 @@ public final class CatalogDtos {
       List<String> images,
       List<Variant> variants,
       List<SizeRow> sizeChart,
+      List<SizeReference> sizeReference,
       SellerIdentityView seller,
       boolean isNew,
       boolean isBest,
@@ -124,6 +125,9 @@ public final class CatalogDtos {
       String originalDescription,
       List<String> originalImages,
       boolean originalAvailable) {}
+
+  /** Reference size per Korean size (US/EU/UK/JP). For reference only; a null means no standard. */
+  public record SizeReference(String size, String us, String eu, String uk, String jp) {}
 
   public record SellerProduct(
       UUID id,

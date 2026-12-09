@@ -7834,6 +7834,22 @@ components:
         lengthCm:
           type: number
           minimum: 0
+    SizeReference:
+      type: object
+      required:
+      - size
+      description: Reference size per Korean size, for reference only
+      properties:
+        size:
+          type: string
+        us:
+          type: string
+        eu:
+          type: string
+        uk:
+          type: string
+        jp:
+          type: string
     SellerIdentity:
       type: object
       required:
@@ -7908,6 +7924,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/SizeRow'
+        sizeReference:
+          type: array
+          description: US/EU/UK/JP reference sizes for chart rows with a known Korean size. For reference only.
+          items:
+            $ref: '#/components/schemas/SizeReference'
+        description:
+          type: string
+          description: Translated description for the request locale (the seller text when no translation exists)
+        originalTitle:
+          type: string
+          description: Korean original title
+        originalDescription:
+          type: string
+          description: Korean original description
+        originalImages:
+          type: array
+          description: Korean original image URLs, in gallery order
+          items:
+            type: string
+            format: uri
+        originalAvailable:
+          type: boolean
+          description: True when a translated title, description or image exists, so the original can be shown
         seller:
           $ref: '#/components/schemas/SellerIdentity'
     SellerProductDraft:

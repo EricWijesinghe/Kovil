@@ -1,0 +1,7 @@
+{
+  "shop": {
+    "sizeSystem": "사이즈 기준",
+    "krSize": "한국 {size}",
+    "sizeConvertedNote": "국가별 사이즈는 한국 사이즈에서 환산한 값으로, 참고용입니다."
+  }
+}

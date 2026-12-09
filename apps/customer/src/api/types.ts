@@ -8,17 +8,12 @@ export type Fit = Schemas["Fit"];
 export type Variant = Schemas["Variant"];
 /** Measurements in cm, one row per size (clothing first, ADR-030 scope). */
 export type SizeRow = Schemas["SizeRow"];
+/** US/EU/UK/JP reference size for a chart row (For reference only). */
+export type SizeReference = Schemas["SizeReference"];
 /** Seller identity block shown above the fold (FR-CUS-008, E-Commerce Act art. 20). */
 export type SellerIdentity = Schemas["SellerIdentity"];
-/** Translation fields of ProductDetail (docs/openapi-pending/c1-browse-pdp-04-product-translation.yaml); fold into the generated schema. */
-export interface ProductTranslationFields {
-  description?: string;
-  originalTitle?: string;
-  originalDescription?: string;
-  originalImages?: string[];
-  originalAvailable?: boolean;
-}
-export type Product = Schemas["ProductDetail"] & ProductTranslationFields;
+/** Product detail, including the translation fields (description, originalTitle, originalImages, originalAvailable). */
+export type Product = Schemas["ProductDetail"];
 
 export interface Me {
   id: string;

@@ -8,6 +8,7 @@ import com.kovil.catalog.api.CatalogDtos.ListRequest;
 import com.kovil.catalog.api.CatalogDtos.ProductDetail;
 import com.kovil.catalog.api.CatalogDtos.ProductListPage;
 import com.kovil.catalog.api.CatalogDtos.ProductSummary;
+import com.kovil.catalog.api.CatalogDtos.SizeReference;
 import com.kovil.catalog.api.CatalogDtos.SizeRow;
 import com.kovil.catalog.api.CatalogDtos.Variant;
 import com.kovil.seller.api.SellerApi;
@@ -118,6 +119,7 @@ public class CatalogQueryService {
         images.stream().map(i -> Objects.requireNonNullElse(i.translatedUrl(), i.url())).toList(),
         variants,
         chart,
+        sizeReference(chart),
         seller,
         CatalogQueryRepository.isNew(core.createdAt()),
         core.best(),
@@ -126,6 +128,21 @@ public class CatalogQueryService {
         core.originalDescription(),
         images.stream().map(CatalogQueryRepository.ImageView::url).toList(),
         core.textTranslated() || imagesTranslated);
+  }
+
+  /**
+   * Reference sizes for the chart rows whose Korean size is in the table; unknown sizes are left
+   * out.
+   */
+  static List<SizeReference> sizeReference(List<SizeRow> chart) {
+    return chart.stream()
+        .flatMap(
+            row ->
+                SizeConversion.lookupTop(row.size()).stream()
+                    .map(
+                        ref ->
+                            new SizeReference(row.size(), ref.us(), ref.eu(), ref.uk(), ref.jp())))
+        .toList();
   }
 
   private ProductListPage page(Long root, ListRequest req) {

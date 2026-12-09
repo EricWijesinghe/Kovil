@@ -5013,6 +5013,13 @@ export interface components {
             waistCm?: number;
             lengthCm?: number;
         };
+        SizeReference: {
+            size: string;
+            us?: string;
+            eu?: string;
+            uk?: string;
+            jp?: string;
+        };
         /** @description Shown above the fold (FR-CUS-008, E-Commerce Act art. 20). businessNo is masked */
         SellerIdentity: {
             name: string;
@@ -5040,6 +5047,18 @@ export interface components {
             images: string[];
             variants: components["schemas"]["Variant"][];
             sizeChart: components["schemas"]["SizeRow"][];
+            /** @description US/EU/UK/JP reference sizes for chart rows with a known Korean size. For reference only. */
+            sizeReference?: components["schemas"]["SizeReference"][];
+            /** @description Translated description for the request locale (the seller text when no translation exists) */
+            description?: string;
+            /** @description Korean original title */
+            originalTitle?: string;
+            /** @description Korean original description */
+            originalDescription?: string;
+            /** @description Korean original image URLs, in gallery order */
+            originalImages?: string[];
+            /** @description True when a translated title, description or image exists, so the original can be shown */
+            originalAvailable?: boolean;
             seller: components["schemas"]["SellerIdentity"];
         };
         SellerProductDraft: {

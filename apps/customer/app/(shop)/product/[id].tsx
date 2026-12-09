@@ -25,6 +25,8 @@ import { SellerBlock } from "../../../src/product/SellerBlock";
 import { StickyBuyBar } from "../../../src/product/StickyBuyBar";
 import { ProductBadges } from "../../../src/product/ProductBadges";
 import { ProductDetails } from "../../../src/product/ProductDetails";
+import { TranslationChip } from "../../../src/product/TranslationChip";
+import { productTextView } from "../../../src/product/translationView";
 import { ShareSheet } from "../../../src/share/ShareSheet";
 import { WEB_ORIGIN, buildShareUrl } from "../../../src/share/shareUrl";
 
@@ -89,6 +91,7 @@ export default function ProductScreen() {
     if (token) void getMyReferral(token).then((s) => setReferralCode(s.code)).catch(() => undefined);
   };
 
+  const text = productTextView(p, showOriginal);
   return (
     <View style={{ flex: 1 }}>
       <Screen maxWidth={720} bottomInset={BUY_BAR_CLEARANCE}>
@@ -107,11 +110,12 @@ export default function ProductScreen() {
           title={p.title}
           priceLabel={formatKrw(p.priceKrw)}
         />
-        <ProductGallery images={showOriginal ? (p.originalImages ?? p.images) : p.images} width={imgW} title={p.title} heroId={p.id} />
+        <ProductGallery images={text.images} width={imgW} title={text.title} heroId={p.id} />
         <GlassCard style={{ padding: space.xl, gap: space.md }}>
           <ProductBadges isNew={!!p.isNew} isBest={!!p.isBest} />
+          {p.originalAvailable ? <TranslationChip showOriginal={showOriginal} onToggle={() => setShowOriginal((v) => !v)} /> : null}
           <Txt variant="caption" faint>{p.brand}</Txt>
-          <Txt variant="title">{showOriginal ? (p.originalTitle ?? p.title) : p.title}</Txt>
+          <Txt variant="title">{text.title}</Txt>
           <Price krw={p.priceKrw} compareAtKrw={p.compareAtKrw} size="display" />
           <Button label={t("coupon.product.button")} kind="glass" icon="ticket-outline" onPress={() => setCouponsOpen(true)} />
           <SellerBlock seller={p.seller} storeId={storeId} token={token ?? null} />
@@ -125,9 +129,9 @@ export default function ProductScreen() {
             {!canBuy ? t("shop.soldOut") : low ? t("shop.lowStock", { count: stock }) : t("shop.inStock", { count: stock })}
           </Txt>
           {!canBuy ? <StockAlertButton productId={p.id} token={token} /> : null}
-          <SizeChartSheet rows={p.sizeChart} />
+          <SizeChartSheet rows={p.sizeChart} references={p.sizeReference ?? []} />
         </GlassCard>
-        <ProductDetails product={p} showOriginal={showOriginal} onToggleOriginal={() => setShowOriginal((v) => !v)} />
+        <ProductDetails text={text.description} />
         <ReviewsSection productId={p.id} />
         <QnaSection productId={p.id} />
         <YouMayAlsoLike productId={p.id} locale={locale} onOpen={(pid) => router.push(`/product/${pid}`)} />

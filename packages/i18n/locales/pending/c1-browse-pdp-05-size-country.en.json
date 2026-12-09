@@ -1,0 +1,7 @@
+{
+  "shop": {
+    "sizeSystem": "Size system",
+    "krSize": "KR {size}",
+    "sizeConvertedNote": "Country sizes are converted from Korean sizes, for reference only."
+  }
+}
