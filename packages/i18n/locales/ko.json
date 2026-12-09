@@ -1366,8 +1366,11 @@
       "refundStep1": "1. 취소·환불이 승인되면 즉시 취소 처리돼요.",
       "refundStep2": "2. 카드사에서 3–10영업일 안에 환불이 반영돼요.",
       "refundStep3": "3. 10영업일이 지나도 안 보이면 취소 영수증과 함께 문의해 주세요.",
-      "receipt": "승인번호가 담긴 취소 영수증을 보내 드려요."
-    }
+      "receipt": "승인번호가 담긴 취소 영수증을 보내 드려요.",
+      "refundDays": "환불은 영업일 기준 3~10일 후 카드로 돌아와요."
+    },
+    "productLabel": "결제수단",
+    "productRow": "Visa, Master, JCB, UnionPay 해외카드 결제 가능"
   },
   "points": {
     "title": "적립금",
@@ -1386,7 +1389,10 @@
     "kind.EARN_PURCHASE": "구매 적립",
     "kind.EARN_CHECKIN": "출석 적립",
     "kind.SPEND_CHECKOUT": "주문 사용",
-    "kind.EXPIRE": "기간 만료"
+    "kind.EXPIRE": "기간 만료",
+    "redeem": {
+      "apply": "적용"
+    }
   },
   "promo": {
     "wallet": {
@@ -1410,7 +1416,8 @@
       "none": "쿠폰 사용 안 함",
       "discount": "쿠폰 할인",
       "total": "결제 금액",
-      "invalid": "이 주문에는 사용할 수 없는 쿠폰입니다."
+      "invalid": "이 주문에는 사용할 수 없는 쿠폰입니다.",
+      "couponLine": "쿠폰"
     },
     "errors": {
       "COUPON_INVALID": "사용할 수 없는 쿠폰입니다.",
