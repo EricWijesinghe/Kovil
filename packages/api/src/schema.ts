@@ -339,6 +339,40 @@ export interface paths {
         patch: operations["updateSellerProduct"];
         trace?: never;
     };
+    "/v1/seller/products/bulk/template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Excel template (.xlsx) for bulk product registration */
+        get: operations["downloadSellerProductTemplate"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/products/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bulk-create DRAFT products from a filled template; all-or-nothing */
+        post: operations["uploadSellerProductBulk"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/seller/products/{id}/submit": {
         parameters: {
             query?: never;
@@ -5058,6 +5092,19 @@ export interface components {
             }[];
             sizeChart?: components["schemas"]["SizeRow"][];
             images?: string[];
+            /** @description Cosmetics only. Minimum remaining shelf life at sale, in months. */
+            shelfLifeMonths?: number;
+            /** @description Cosmetics only. Responsible seller (책임판매업자). */
+            responsibleSeller?: string;
+        };
+        BulkUploadResult: {
+            created: components["schemas"]["Id"][];
+            errors: {
+                /** @description 1-based spreadsheet row */
+                row: number;
+                field: string;
+                message: string;
+            }[];
         };
         SellerProductPatch: {
             title?: string;
@@ -7799,6 +7846,67 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    downloadSellerProductTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Workbook with the product sheet and a guide sheet */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    uploadSellerProductBulk: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description .xlsx workbook, max 1 MB
+                     */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description All rows valid; DRAFT products created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkUploadResult"];
+                };
+            };
+            /** @description One or more rows invalid; nothing created (errors listed) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkUploadResult"];
                 };
             };
             default: components["responses"]["Problem"];

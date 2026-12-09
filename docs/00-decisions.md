@@ -743,7 +743,7 @@ Source: company service plan v2 (docs/spec/service-plan-v2.md) and design guide 
 
 ### ADR-076 · Sold-out penalty policy (spec 2.13)
 
-- Sold-out cancellations over 5% of 30-day orders -> WARNING. Third warning -> product exposure blocked for 14 days.
+- Sold-out cancellations over 10% of 30-day orders -> WARNING (was 5%). Third warning -> product exposure blocked for 14 days.
 - Sold-out refund completes within 3 business days (E-Commerce Act art. 15).
 - Owner gate: sign-off before SC-05 ships (fairness impact on sellers).
 

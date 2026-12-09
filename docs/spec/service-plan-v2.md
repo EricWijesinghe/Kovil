@@ -800,7 +800,7 @@ The shipment-tracking API automatically collects four categories onto the admini
 2. Full payment is cancelled immediately (partial cancellation if only some items are affected). For overseas cards, the refund guidance in section 2.9 is sent.
 3. Any coupon used is returned with its validity extended by 7 days; any points used are restored immediately.
 4. The buyer receives a sold-out notification and recommendations for similar products.
-5. The sold-out event is recorded in the seller's sold-out rate. If sold-out cancellations exceed 5% of orders in the last 30 days, a warning is issued. After 3 accumulated warnings, the seller's new product exposure is restricted for 14 days.
+5. The sold-out event is recorded in the seller's sold-out rate. If sold-out cancellations exceed 10% of orders in the last 30 days, a warning is issued. After 3 accumulated warnings, the seller's new product exposure is restricted for 14 days.
 
 Immediate refunds for sold-out items satisfy the legal obligation to refund within 3 business days when goods cannot be supplied (E-Commerce Act Article 15).
 

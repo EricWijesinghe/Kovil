@@ -1962,7 +1962,7 @@ issues:
     priority: P1
     size: "M"
     labels: [type:feature, prio:P1, phase:mvp]
-    body: "Issue #293. No sold-out cancellation path. No SOLD_OUT reason. No coupon restore with +7 day extension, no immediate point restore, no sold-out rate or warning counter, no similar-product recommendation. Sketch: POST /v1/seller/orders/{id}/sold-out {reason, lines[]}. Calls PaymentRefund (full or partial), PromoService.restoreCoupon(extendDays=7), LoyaltyReversal for points used, records sold_out_event for seller rate. Warnings at 5% of 30-day orders, restriction after 3 (ADR-076). Notify buyer with similar products from RecsService. Ref: spec-en-1 2.13; spec-en-2 I C-50; SC-04 overlaps"
+    body: "Issue #293. No sold-out cancellation path. No SOLD_OUT reason. No coupon restore with +7 day extension, no immediate point restore, no sold-out rate or warning counter, no similar-product recommendation. Sketch: POST /v1/seller/orders/{id}/sold-out {reason, lines[]}. Calls PaymentRefund (full or partial), PromoService.restoreCoupon(extendDays=7), LoyaltyReversal for points used, records sold_out_event for seller rate. Warnings at 10% of 30-day orders (was 5%), restriction after 3 (ADR-076). Notify buyer with similar products from RecsService. Ref: spec-en-1 2.13; spec-en-2 I C-50; SC-04 overlaps"
   - key: GAP-C-MVP-13
     type: feature
     title: "[C-MVP-13] Refund guidance for overseas card and 10-day help escalation"

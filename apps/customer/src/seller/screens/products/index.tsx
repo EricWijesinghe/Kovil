@@ -27,6 +27,7 @@ export default function SellerProductList() {
   return (
     <Screen>
       <Button label={t("seller.newProduct")} kind="glass" onPress={() => router.push("/(seller)/products/wizard")} />
+      <Button label={t("seller.bulk.title")} kind="glass" onPress={() => router.push("/(seller)/products/bulk")} />
       {items.length === 0 ? <Empty text={t("seller.noProducts")} /> : items.map((p, i) => {
         const status = productStatusView(p);
         return (

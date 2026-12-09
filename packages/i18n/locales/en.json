@@ -626,6 +626,25 @@
       "apply": "Apply draft",
       "policyFlag": "Policy check",
       "error": "Could not create a draft. Try again."
+    },
+    "bulk": {
+      "title": "Bulk upload (Excel)",
+      "intro": "Register many products at once from the template. Every row is checked; if any row fails, nothing is created.",
+      "rules": "Required per product: product key, title, brand, category ID, fit, price, at least one option row (size, color, stock) and a main photo URL. Measurements are optional.",
+      "download": "Download template",
+      "upload": "Upload filled sheet",
+      "webOnly": "Excel upload is available in the web seller center.",
+      "uploading": "Checking the sheet...",
+      "created": "{count} products created as drafts. Review and submit them from the product list.",
+      "failed": "{count} problems found. Fix the rows below and upload again. Nothing was created.",
+      "rowError": "Row {row} · {field}: {message}",
+      "error": "Upload failed. Try again."
+    },
+    "reg": {
+      "basics": {
+        "titleRule": "Title: 5-100 characters, starts with the brand name, then the product name. No hashtags or emoji.",
+        "titleExample": "Example: KOVIL Wool Blend Long Coat"
+      }
     }
   },
   "address": {

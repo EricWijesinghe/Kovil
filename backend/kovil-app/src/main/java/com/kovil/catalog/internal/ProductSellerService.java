@@ -66,6 +66,7 @@ public class ProductSellerService {
     products.replaceVariants(id, draft.variants());
     products.replaceSizeChart(id, orEmpty(draft.sizeChart()));
     products.replaceImages(id, orEmpty(draft.images()));
+    products.setCosmetics(id, draft.shelfLifeMonths(), draft.responsibleSeller());
     return views.sellerProduct(reload(publicId));
   }
 

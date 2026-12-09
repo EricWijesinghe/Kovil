@@ -28,6 +28,7 @@ dependencies {
     implementation(libs.aws.sdk.secretsmanager)
     // Pure-Java WebP ImageIO writer for media variants (ADR-009 re-encode). AVIF has no pure-Java encoder.
     implementation(libs.webp.imageio)
+    implementation(libs.poi.ooxml)
     implementation(libs.aws.sdk.bedrockruntime)
     implementation(libs.openfeature.sdk)
     // OpenFeature marks spotbugs annotations optional; -Werror needs them to resolve.

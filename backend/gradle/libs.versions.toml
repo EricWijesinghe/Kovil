@@ -12,6 +12,7 @@ webauthn4j = "0.32.1.RELEASE"
 openfeature = "1.23.0"
 webpImageio = "0.1.6"
 spotbugsAnnotations = "4.10.5"
+poi = "5.4.1"
 
 [libraries]
 spring-boot-starter-webmvc = { module = "org.springframework.boot:spring-boot-starter-webmvc" }
@@ -43,6 +44,7 @@ aws-sdk-sqs = { module = "software.amazon.awssdk:sqs" }
 aws-sdk-s3 = { module = "software.amazon.awssdk:s3" }
 aws-sdk-secretsmanager = { module = "software.amazon.awssdk:secretsmanager" }
 webp-imageio = { module = "org.sejda.imageio:webp-imageio", version.ref = "webpImageio" }
+poi-ooxml = { module = "org.apache.poi:poi-ooxml", version.ref = "poi" }
 aws-sdk-bedrockruntime = { module = "software.amazon.awssdk:bedrockruntime", version.ref = "awsSdk" }
 openfeature-sdk = { module = "dev.openfeature:sdk", version.ref = "openfeature" }
 spotbugs-annotations = { module = "com.github.spotbugs:spotbugs-annotations", version.ref = "spotbugsAnnotations" }
