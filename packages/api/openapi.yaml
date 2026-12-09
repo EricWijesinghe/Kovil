@@ -2195,6 +2195,22 @@ paths:
                 $ref: '#/components/schemas/Problem'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/seller/dashboard/summary:
+    get:
+      operationId: getSellerDashboardSummary
+      summary: "Own seller to-do counts (new orders, ship due, invoice missing, cancel requests, open claims, chats awaiting reply). No due-soon list: the ship deadline is not stored."
+      x-permission: seller:order:read (own rows only)
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Seller to-do counts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SellerDashboardSummary'
+        default:
+          $ref: '#/components/responses/Problem'
   /v1/admin/returns:
     get:
       operationId: listAdminReturns
@@ -8743,6 +8759,40 @@ components:
             type: array
             items:
               $ref: '#/components/schemas/SellerOrder'
+    SellerDashboardSummary:
+      type: object
+      required:
+      - newOrders
+      - shipDue
+      - invoiceMissing
+      - cancelRequests
+      - claims
+      - chatAwaitingReply
+      properties:
+        newOrders:
+          type: integer
+          format: int64
+          description: Paid groups not yet prepared (no tracking number)
+        shipDue:
+          type: integer
+          format: int64
+          description: PAID or PREPARING groups without a tracking number
+        invoiceMissing:
+          type: integer
+          format: int64
+          description: PREPARING groups without a tracking number
+        cancelRequests:
+          type: integer
+          format: int64
+          description: Pending buyer cancel requests on own groups
+        claims:
+          type: integer
+          format: int64
+          description: Open return or refund claims
+        chatAwaitingReply:
+          type: integer
+          format: int64
+          description: Chat threads whose latest buyer message has no seller reply yet
     ShipmentRequest:
       type: object
       required:
