@@ -61,6 +61,7 @@ export const SCREEN_MIN_ROLE = {
   recon: "ADMIN",
   flags: "DEVELOPER",
   deals: "ADMIN",
+  reco: "ADMIN",
   support: "STAFF",
   fraud: "STAFF",
   opsBrief: "ADMIN",

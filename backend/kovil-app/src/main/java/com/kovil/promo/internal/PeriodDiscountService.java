@@ -61,6 +61,7 @@ public class PeriodDiscountService {
             request.endsAt(),
             SCHEDULED);
     repo.insert(discount);
+    pricing.setPriceLocked(productId, true);
     if (PeriodDiscountRules.startsBy(discount, now)) {
       discount = apply(discount);
     }
@@ -110,10 +111,10 @@ public class PeriodDiscountService {
 
   private PeriodDiscount close(PeriodDiscount discount, String terminal) {
     if (ACTIVE.equals(discount.status())) {
-      // shortcut: a seller price edit during the window is overwritten here, block edits while open
       pricing.applyPrice(
           discount.productPublicId(), discount.prePriceKrw(), discount.priorCompareAtKrw());
     }
+    pricing.setPriceLocked(discount.productPublicId(), false);
     PeriodDiscount next = discount.withStatus(terminal);
     repo.setStatus(next.id(), terminal);
     return next;

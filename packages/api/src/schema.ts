@@ -6243,7 +6243,7 @@ export interface components {
         /** @enum {string} */
         SupportSource: "ORDER" | "PRODUCT" | "GENERAL";
         /** @enum {string} */
-        SupportCategory: "ORDER" | "DELIVERY" | "RETURN_EXCHANGE" | "PAYMENT" | "PRODUCT" | "ACCOUNT" | "OTHER";
+        SupportCategory: "ORDER" | "DELIVERY" | "RETURN_EXCHANGE" | "PAYMENT" | "PRODUCT" | "ACCOUNT" | "OTHER" | "SELLER_NO_RESPONSE";
         /** @enum {string} */
         SupportStatus: "OPEN" | "IN_PROGRESS" | "WAITING_CUSTOMER" | "RESOLVED" | "CLOSED";
         SupportTicketCreate: {

@@ -91,4 +91,34 @@ class FeedRankerTest {
   void emptyPoolRanksToEmptyFeed() {
     assertThat(FeedRanker.rank(List.of())).isEmpty();
   }
+
+  @Test
+  void adminExploreRatioChangesEveryNthSlot() {
+    List<Candidate> pool = new java.util.ArrayList<>();
+    for (long i = 1; i <= 10; i++) pool.add(item(i, i, 10, 1, i <= 5 ? 1 : 0));
+    RecoWeights everyThird = new RecoWeights(0.4, 0.2, 0.2, 0.2, 3, 7);
+
+    List<Pick> ranked = FeedRanker.rank(pool, everyThird);
+
+    assertThat(ranked.get(2).exploration()).isTrue();
+    assertThat(ranked.get(5).exploration()).isTrue();
+    assertThat(ranked.get(4).exploration()).isFalse();
+  }
+
+  @Test
+  void newExposureWindowControlsWhenRecencyStartsDecaying() {
+    assertThat(FeedRanker.recency(10, 14)).isEqualTo(1.0);
+    assertThat(FeedRanker.recency(10, 7)).isLessThan(1.0);
+  }
+
+  @Test
+  void zeroPreferenceWeightIgnoresAffinityInScore() {
+    Candidate loved = item(1, 10, 0, 90, 4);
+    Candidate popular = item(2, 11, 100, 90, 0);
+    RecoWeights noPreference = new RecoWeights(0, 0.5, 0.0, 0.5, 5, 7);
+
+    List<Pick> ranked = FeedRanker.rank(List.of(loved, popular), noPreference);
+
+    assertThat(ranked.get(0).candidate().id()).isEqualTo(2);
+  }
 }

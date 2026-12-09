@@ -601,6 +601,15 @@
         "PAUSED": "Paused",
         "DELISTED": "Delisted",
         "TAKEN_DOWN": "Taken down"
+      },
+      "priceLocked": "Price is locked during a discount.",
+      "quickEdit": {
+        "save": "Save",
+        "cancel": "Cancel",
+        "invalid": "Enter a valid whole number.",
+        "failed": "Could not save. Try again.",
+        "stopSale": "Stop sale",
+        "resumeSale": "Resume sale"
       }
     },
     "wizard": {
@@ -812,10 +821,22 @@
       "rejectTitle": "Reject application",
       "rejectBody": "The seller sees this reason on their application. Pick a preset or write your own.",
       "reasonPreset": {
-        "missingDocs": { "label": "Missing documents", "text": "A required document is missing. Please upload it again." },
-        "nameMismatch": { "label": "Name mismatch", "text": "The business name does not match the registration document." },
-        "bannedCategory": { "label": "Banned category", "text": "The products you listed are in a category that cannot be sold here." },
-        "other": { "label": "Other", "text": "" }
+        "missingDocs": {
+          "label": "Missing documents",
+          "text": "A required document is missing. Please upload it again."
+        },
+        "nameMismatch": {
+          "label": "Name mismatch",
+          "text": "The business name does not match the registration document."
+        },
+        "bannedCategory": {
+          "label": "Banned category",
+          "text": "The products you listed are in a category that cannot be sold here."
+        },
+        "other": {
+          "label": "Other",
+          "text": ""
+        }
       },
       "kyc": {
         "level": "Tier",
@@ -1463,7 +1484,17 @@
         "a": "Go to Settings to update your profile, phone and notification preferences."
       }
     },
-    "openNew": "Contact support",
+    "openNew": "Chat with Kovil",
+    "sellerSilent": {
+      "q": "The seller isn't responding",
+      "a": "Open the order and tap \"The seller isn't responding\". Available until you confirm the purchase. After that, message the seller in the order chat.",
+      "action": "The seller isn't responding"
+    },
+    "contact": {
+      "title": "Customer center",
+      "email": "Email: {value}",
+      "phone": "Phone: {value}"
+    },
     "myTickets": "My tickets",
     "errorGeneric": "Something went wrong. Please try again.",
     "empty": "No support tickets yet",
@@ -1475,7 +1506,8 @@
       "PAYMENT": "Payment",
       "PRODUCT": "Product",
       "ACCOUNT": "Account",
-      "OTHER": "Other"
+      "OTHER": "Other",
+      "SELLER_NO_RESPONSE": "Seller not responding"
     },
     "status": {
       "OPEN": "Received",
@@ -2444,5 +2476,31 @@
   },
   "inbox": {
     "discountRate": "{pct}% off"
+  },
+  "recoAdmin": {
+    "title": "Recommendation settings",
+    "weights": "Weights (sum 1.0)",
+    "preference": "Preference match w₁",
+    "season": "Season fit w₂",
+    "recency": "Newness w₃",
+    "popularity": "Popularity w₄",
+    "sum": "Sum: {sum} (must be 1.00)",
+    "exploreRatio": "Exploration tile",
+    "exploreHint": "1 in every {min}–{max} feed tiles",
+    "exposureDays": "New product exposure",
+    "exposureHint": "Days after listing ({min}–{max})",
+    "fixedRules": "Fixed rules: same seller at most 2 in a row and 4 of 20; popularity capped at the 95th percentile.",
+    "revert": "Revert",
+    "save": "Save",
+    "saved": "Saved",
+    "preview": "Preview (member who completed the survey)",
+    "discover": "Discover",
+    "previewNote": "1 of every {every} tiles is an exploration tile.",
+    "errors": {
+      "weight": "each weight must be 0 to 1",
+      "sum": "weights must sum to 1.00",
+      "exploreEvery": "exploration ratio must be a whole number from 2 to 20",
+      "newExposureDays": "exposure days must be a whole number from 1 to 30"
+    }
   }
 }

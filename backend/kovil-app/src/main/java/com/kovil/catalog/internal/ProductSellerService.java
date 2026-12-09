@@ -107,6 +107,9 @@ public class ProductSellerService {
     if (patch == null) {
       throw CatalogErrors.invalid("body required");
     }
+    if (products.isPriceLocked(row.id())) {
+      throw CatalogErrors.conflict("PRICE_LOCKED", "Price is locked by an open period discount");
+    }
     ProductPatch asPatch =
         new ProductPatch(null, null, patch.priceKrw(), patch.compareAtKrw(), null);
     ProductDraftValidator.validatePatch(asPatch, row.priceKrw(), row.compareAtKrw());
