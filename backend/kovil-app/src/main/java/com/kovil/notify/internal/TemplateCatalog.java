@@ -107,7 +107,7 @@ final class TemplateCatalog {
     map.put(
         TemplateKey.PRODUCT_TAKEN_DOWN,
         new Template(
-            "[코빌] 상품 삭제 안내", "「{productTitle}」 상품이 삭제되었습니다. 사유: {reason}. 판매자 센터에서 확인할 수 있어요"));
+            "[코빌] 상품 삭제 안내", "「{productTitle}」 상품이 삭제되었습니다. 사유: {reason}. 고쳐서 다시 등록할 수 있어요"));
     return Map.copyOf(map);
   }
 
@@ -176,7 +176,7 @@ final class TemplateCatalog {
         TemplateKey.PRODUCT_TAKEN_DOWN,
         new Template(
             "[Kovil] Product removed",
-            "\"{productTitle}\" was removed. Reason: {reason}. Details are in the seller center"));
+            "\"{productTitle}\" was removed. Reason: {reason}. You can fix it and register again"));
     return Map.copyOf(map);
   }
 }
