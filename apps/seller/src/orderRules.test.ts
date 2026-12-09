@@ -68,7 +68,7 @@ describe("shipment input", () => {
 
 describe("shortId", () => {
   it("uses the distinct tail of UUIDv7 ids, which share a timestamp head", () => {
-    expect(shortId("019b0000-0000-7000-8000-00000000abcd")).toBe("000abcd".slice(-8));
+    expect(shortId("019b0000-0000-7000-8000-00000000abcd")).toBe("0000abcd");
     expect(shortId("019b0000-0000-7000-8000-00000000abcd")).not.toBe(shortId("019b0000-0000-7000-8000-00000000ef01"));
   });
 });
