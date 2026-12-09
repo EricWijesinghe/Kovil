@@ -34,6 +34,8 @@ export interface ReturnRequestCreate {
   qty: number;
   /** Variant public id; EXCHANGE only. */
   exchangeSkuId?: string | undefined;
+  /** Evidence photos: RETURN media uploads, READY before use (C-33). */
+  photoMediaIds?: string[] | undefined;
   /** Required for a RETURN of a virtual-account order (ReturnQuote.refundAccountRequired). */
   refundAccount?: RefundAccountDraft | undefined;
 }

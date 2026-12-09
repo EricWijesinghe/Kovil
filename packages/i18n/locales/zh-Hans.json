@@ -97,7 +97,6 @@
     "queueEmpty": "队列已清空",
     "noAccess": "该账户没有运营后台权限",
     "searchUsers": "搜索手机号或姓名",
-    "marketing": "营销 · 广告位",
     "newTile": "新建广告位",
     "tileTitle": "标题",
     "tileSubtitle": "副标题",
@@ -183,16 +182,6 @@
     "orderBuyer": "买家",
     "orderTotal": "合计",
     "orderPlaced": "下单时间",
-    "campaignNew": "新建活动",
-    "campaignBudget": "预算（韩元）",
-    "campaignStart": "开始时间",
-    "campaignEnd": "结束时间",
-    "campaignHtml": "营销 HTML（仅限 HTML + CSS）",
-    "campaignHtmlHint": "发布时会移除脚本、iframe 和事件属性。",
-    "campaignPreview": "预览（沙盒隔离，独立域名）",
-    "campaignSave": "保存草稿",
-    "campaignActive": "进行中",
-    "campaignEnded": "已结束",
     "auditActor": "操作人ID",
     "auditAction": "操作",
     "auditFrom": "开始",
@@ -206,7 +195,6 @@
     "statusActive": "正常",
     "statusSuspended": "已暂停",
     "userSearch": "搜索姓名或手机号",
-    "campaignTitle": "标题",
     "more": "加载更多"
   },
   "w": {
@@ -265,10 +253,6 @@
     },
     "news": {
       "title": "新闻"
-    },
-    "campaign": {
-      "sponsored": "广告",
-      "frameTitle": "{title}"
     },
     "consent": {
       "title": "Cookie 与数据分析",
@@ -329,7 +313,6 @@
     "tagline": "新鲜穿搭，公道价格",
     "seeNew": "查看新品",
     "bannerSlot": "活动横幅",
-    "sponsoredLabel": "广告",
     "empty": "这里还没有内容",
     "loadError": "无法加载，请检查网络连接。",
     "retry": "重试",
@@ -697,101 +680,10 @@
     "unbalanced": "不平衡的日记账（必须为 0）"
   },
   "gr": {
-    "ads": {
-      "title": "广告活动",
-      "empty": "暂无广告活动。"
-    },
-    "campaign": {
-      "new": "新建活动",
-      "detail": "活动",
-      "status": "状态",
-      "name": "活动名称",
-      "owner": "归属类型",
-      "ownerId": "归属ID",
-      "partnerId": "合作方ID（合作方和 CPA 必填）",
-      "pricing": "计费模式",
-      "bid": "最高 CPC 出价（韩元）",
-      "cpaCap": "CPA 上限（韩元）",
-      "budget": "预算（韩元）",
-      "pacing": "投放节奏",
-      "start": "开始时间",
-      "end": "结束时间",
-      "save": "创建活动"
-    },
-    "owner": {
-      "STAFF": "平台",
-      "SELLER": "卖家",
-      "PARTNER": "合作方"
-    },
-    "pricing": {
-      "CPC": "按点击付费",
-      "FIXED": "固定价（按展示计费）",
-      "CPA": "按获客付费"
-    },
-    "pacing": {
-      "EVEN": "匀速投放",
-      "ASAP": "尽快投放"
-    },
     "status": {
-      "ACTIVE": "进行中",
-      "PAUSED": "已暂停",
-      "ENDED": "已结束",
       "DRAFT": "草稿",
       "PUBLISHED": "已发布",
       "ARCHIVED": "已归档"
-    },
-    "flight": {
-      "title": "广告位投放",
-      "hint": "每个投放批次会将此活动放到一个广告位。",
-      "placement": "广告位",
-      "locales": "语言",
-      "localesHint": "用逗号分隔，留空表示所有语言",
-      "weight": "权重（1-1000）",
-      "add": "添加投放",
-      "added": "本次已添加 {count} 个投放"
-    },
-    "placement": {
-      "HOME_BANNER": "首页横幅",
-      "CATEGORY_BANNER": "分类横幅",
-      "SEARCH_BANNER": "搜索横幅",
-      "CAMPAIGN_LANDING": "活动落地页",
-      "SELLER_PROMOTION": "卖家推广",
-      "SPONSORED_PRODUCT": "推广商品",
-      "SPONSORED_CATEGORY": "推广分类"
-    },
-    "creative": {
-      "title": "广告素材",
-      "new": "新建素材",
-      "empty": "暂无广告素材。",
-      "kind": "素材类型",
-      "block": "模块",
-      "html": "HTML",
-      "variant": "版本（A/B 标签）",
-      "locale": "语言",
-      "headline": "标题（最多60字符）",
-      "cta": "按钮文字（最多20字符）",
-      "imageUrl": "图片链接（https）",
-      "ctaUrl": "按钮链接（https）",
-      "save": "提交审核",
-      "previewTitle": "素材预览（沙盒隔离，不运行脚本）"
-    },
-    "review": {
-      "REVIEW": "审核中",
-      "APPROVED": "已通过",
-      "REJECTED": "已驳回",
-      "approve": "通过",
-      "reject": "驳回"
-    },
-    "ab": {
-      "title": "A/B 测试结果",
-      "empty": "暂无版本测试数据。",
-      "caption": "A/B 版本测试结果",
-      "variant": "版本",
-      "impressions": "展示量",
-      "clicks": "点击量",
-      "ctr": "点击率",
-      "cvr": "转化率",
-      "cpa": "获客成本"
     },
     "cms": {
       "title": "标题",
@@ -824,22 +716,6 @@
       "landing": "落地页"
     },
     "err": {
-      "name": "请输入活动名称（最多120字符）",
-      "owner": "请输入归属ID",
-      "budget": "预算至少为 1 韩元",
-      "bid": "最高出价至少为 1 韩元",
-      "partner": "必须填写合作方ID",
-      "cpaCap": "CPA 上限至少为 1 韩元",
-      "schedule": "结束时间必须晚于开始时间",
-      "variant": "版本：仅限字母、数字、_ 或 -（最多16个字符）",
-      "headline": "必须填写标题（最多60字符）",
-      "cta": "按钮文字最多20个字符",
-      "imageUrl": "图片链接必须为 https",
-      "ctaUrl": "按钮链接必须为 https",
-      "htmlScript": "不允许使用脚本和 javascript: 链接",
-      "htmlFrame": "不允许使用 iframe 和嵌入对象",
-      "htmlHandler": "不允许使用内联事件处理（on*）",
-      "htmlSize": "HTML 大小不得超过 200 KB",
       "slug": "网址标识：小写字母、数字、连字符（最多96字符）",
       "titleRequired": {
         "en": "必须填写英文标题",
@@ -852,7 +728,6 @@
       "bodyBlocks": "正文最多包含100个模块"
     },
     "nav": {
-      "ads": "广告",
       "cms": "内容"
     }
   },
@@ -1695,8 +1570,6 @@
       "conversion": "转化率",
       "payoutPending": "待打款",
       "payoutSent": "已发送",
-      "adSpend": "广告花费",
-      "adSpendSoon": "广告平台上线后可用",
       "questions": "待回复问题"
     },
     "ship": {
@@ -1995,7 +1868,6 @@
       "shipping": "配送与快递",
       "returns": "退货",
       "promo": "促销、优惠券与积分",
-      "ads": "广告",
       "notify": "通知",
       "i18n": "语言",
       "search": "搜索与推荐",
@@ -2084,11 +1956,5 @@
       "lockoutGuard": "这可能会将您锁在控制台之外。请保留当前 IP 或先绑定 TOTP。",
       "allowlistInvalid": "一个或多个 IP 范围不是有效的 CIDR。"
     }
-  },
-  "launchAd": {
-    "label": "广告",
-    "hideToday": "今天不再显示",
-    "skip": "跳过",
-    "skipIn": "{seconds} 秒后跳过"
   }
 }

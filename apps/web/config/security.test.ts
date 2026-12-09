@@ -1,17 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { contentSecurityPolicy } from "./security";
 
-const env = { api: "https://api.example.test", ads: "https://ads-usercontent.example.test", media: "https://media.example.test" };
+const env = { api: "https://api.example.test", media: "https://media.example.test" };
 
 describe("contentSecurityPolicy", () => {
-  it("allows frames only from the ads-usercontent origin", () => {
+  it("disables framing entirely (no third-party frames, ads removed)", () => {
     const csp = contentSecurityPolicy(env, false);
-    expect(csp).toContain("frame-src https://ads-usercontent.example.test");
+    expect(csp).toContain("frame-src 'none'");
     expect(csp).toContain("frame-ancestors 'none'");
-  });
-
-  it("disables framing entirely when no ads origin is configured", () => {
-    expect(contentSecurityPolicy({ ...env, ads: "" }, false)).toContain("frame-src 'none'");
   });
 
   it("omits unsafe-eval outside development", () => {
