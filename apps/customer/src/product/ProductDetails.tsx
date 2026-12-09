@@ -36,6 +36,6 @@ const styles = StyleSheet.create({
   chip: {
     flexDirection: "row", alignItems: "center", gap: space.xs + 2,
     paddingVertical: space.xs, paddingHorizontal: space.sm, borderRadius: radius.pill,
-    borderWidth: 1, borderColor: color.solidGlassBorder, backgroundColor: color.solidGlass,
+    borderWidth: 1, borderColor: color.line, backgroundColor: color.light.bg,
   },
 });

@@ -43,7 +43,7 @@ export function LikesList({ token }: { token: string }) {
         items={list.items.map(toWishTile)}
         phoneColumns={3}
         onOpen={(p) => router.push(`/product/${p.id}`)}
-        renderTrailing={() => <Icon name="heart" size={18} color={color.rose} filled />}
+        renderTrailing={() => <Icon name="heart" size={18} color={color.brand.bg} filled />}
       />
       {list.hasMore ? <Button label={t("likes.more")} kind="glass" onPress={list.more} /> : null}
     </View>

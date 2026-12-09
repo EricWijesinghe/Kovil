@@ -1,5 +1,6 @@
 import { Platform, Text, type TextProps, type TextStyle } from "react-native";
 import { color, font } from "./tokens";
+import { fontFamily } from "./fontFamily";
 
 type Variant = "display" | "headline" | "title" | "bodyLg" | "body" | "caption" | "price";
 
@@ -18,7 +19,7 @@ export function Txt({ variant = "body", dim, faint, tone, style, ...rest }: Text
     <Text
       {...rest}
       maxFontSizeMultiplier={1.6}
-      style={[{ color: c, fontSize: font[variant], fontWeight: weight[variant], letterSpacing: variant === "display" ? -0.6 : 0, writingDirection: "auto" }, KO_BREAK, style]}
+      style={[{ color: c, fontFamily: fontFamily.body[weight[variant]], fontSize: font[variant], fontWeight: weight[variant], letterSpacing: variant === "display" ? -0.6 : 0, writingDirection: "auto" }, KO_BREAK, style]}
     />
   );
 }
