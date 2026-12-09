@@ -24,7 +24,3 @@ SELECT 'CATEGORY', p.category_id, c.slug, count(*)
 WITH DATA;
 
 CREATE UNIQUE INDEX product_facet_counts_key ON product_facet_counts (kind, category_id, value);
-
--- V9501 builds CONCURRENTLY, which must stay alone in a non-transactional file, so raise the
--- session lock_timeout here (transactional file, plain SET persists for the connection).
-SET lock_timeout = '60s';
