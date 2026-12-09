@@ -5,6 +5,7 @@ import com.kovil.seller.api.SellerDtos.AdminSellerItem;
 import com.kovil.seller.api.SellerDtos.AdminSellerKyc;
 import com.kovil.seller.api.SellerDtos.ApplicationView;
 import com.kovil.seller.api.SellerDtos.RejectRequest;
+import com.kovil.seller.api.SellerDtos.SellerQualityMetrics;
 import com.kovil.seller.internal.SellerService;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.web.CursorPage;
@@ -51,6 +52,12 @@ public class AdminSellerController {
   @PreAuthorize(STAFF_PLUS)
   public AdminSellerKyc sellerKyc(@PathVariable UUID id) {
     return service.sellerKyc(id);
+  }
+
+  @GetMapping("/sellers/{id}/metrics")
+  @PreAuthorize(STAFF_PLUS)
+  public SellerQualityMetrics sellerMetrics(@PathVariable UUID id) {
+    return service.qualityMetrics(id);
   }
 
   @GetMapping("/seller-applications")

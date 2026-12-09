@@ -1,6 +1,3 @@
 57a6ea715b50d691a14959c29a8c8ebe6ae3cfc3:backend/kovil-app/src/test/java/com/kovil/telecom/internal/PartnerSignerTest.java:generic-api-key:10
 61b242b82da2d170cbba135fa25d23bc24df58e6:backend/kovil-app/src/test/java/com/kovil/money/MoneyFlowSupport.java:generic-api-key:35
 61b242b82da2d170cbba135fa25d23bc24df58e6:backend/kovil-app/src/test/java/com/kovil/money/MoneyFlowSupport.java:generic-api-key:37
-77d41bf4773518229ebe39d7d3413953b4940f5b:apps/customer/src/launchAd/launchAdLogic.ts:generic-api-key:4
-# False positive: localStorage key name for the launch-ad day flag (e2e visual test), not a credential.
-224545decda67dc1b173985591d254627b42adde:e2e/tests/visual/customer.spec.ts:generic-api-key:59

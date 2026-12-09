@@ -50,6 +50,16 @@ public class AdminProductController {
     return service.queue(cursor, Limit.clamp(limit), day, edited);
   }
 
+  /** Products registered on a Seoul day (default today). Any review state except drafts. */
+  @GetMapping("/registered")
+  @PreAuthorize(REVIEW)
+  public CursorPage<ReviewItem> registered(
+      @RequestParam(required = false) LocalDate date,
+      @RequestParam(required = false) String cursor,
+      @RequestParam(required = false) Integer limit) {
+    return service.registeredOn(date, cursor, Limit.clamp(limit));
+  }
+
   @GetMapping("/{id}")
   @PreAuthorize(REVIEW)
   public ReviewDetail detail(@PathVariable UUID id) {

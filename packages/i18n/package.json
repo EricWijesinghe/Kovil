@@ -8,7 +8,7 @@
   "type": "module",
   "scripts": {
     "lint": "eslint .",
-    "check": "node scripts/check-i18n.mjs",
+    "check": "node scripts/check-i18n.mjs && node scripts/check-used-keys.mjs",
     "test": "node --test"
   },
   "devDependencies": {

@@ -63,8 +63,24 @@ public class SessionService {
   }
 
   public AuthDtos.Session refresh(String raw, ClientInfo info) {
+    return rotate(raw, info, null);
+  }
+
+  /**
+   * Console refresh: only STAFF-audience families may renew here, so a customer token cannot mint
+   * one.
+   */
+  public AuthDtos.Session refreshStaff(String raw, ClientInfo info) {
+    return rotate(raw, info, Audience.STAFF);
+  }
+
+  private AuthDtos.Session rotate(String raw, ClientInfo info, Audience required) {
     limiter.consume(info.ip(), AuthRateLimits.REFRESH);
     RefreshTokenService.Rotated rotated = refreshTokens.rotate(raw, info);
+    if (required != null && rotated.audience() != required) {
+      refreshTokens.revokeFamily(rotated.family());
+      throw invalid();
+    }
     UserAccount user = accounts.findById(rotated.userId()).orElseThrow(() -> invalid());
     if (user.status() != UserStatus.ACTIVE) {
       refreshTokens.revokeFamily(rotated.family());

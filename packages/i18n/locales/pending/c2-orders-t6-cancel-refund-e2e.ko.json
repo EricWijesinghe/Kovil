@@ -10,5 +10,9 @@
   "c2.cancel.doneTitle": "주문이 취소됐어요. 환불을 요청했어요.",
   "c2.cancel.cancelNo": "취소 번호 {orderNo}",
   "c2.cancel.refundNotice": "보통 영업일 기준 3–10일 안에 카드 명세서에 표시돼요. 은행에 따라 더 걸릴 수 있어요. 원화로 환불되므로 결제 통화 금액과 차이가 있을 수 있어요.",
-  "c2.cancel.done": "완료"
+  "c2.cancel.done": "완료",
+  "order.refund.doneTitle": "환불이 요청되었습니다",
+  "order.refund.doneAmount": "{amount}이 카드로 환불됩니다.",
+  "order.refund.doneNote": "보통 영업일 기준 3~10일 걸립니다. 은행에 따라 더 걸릴 수 있습니다.",
+  "order.refund.missingLink": "환불이 보이지 않나요?"
 }

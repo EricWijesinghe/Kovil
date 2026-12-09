@@ -10,16 +10,15 @@ export const CHROME_CLEARANCE = 120;
 
 /** White background + safe area. scroll=false for screens that bring their own list. */
 /** maxWidth keeps desktop web readable: content centres instead of stretching edge to edge. */
-/** calm: flat grouped surface (checkout, ADR-030 rev.2). Plain white otherwise: no aurora (rev.6). */
 /** onScroll: from useScrollOffset(), drives the large-title collapse. */
 /** bottomInset: px kept clear under a floating bar (tab bar, sticky buy bar), above the safe area. */
-export function Screen({ children, scroll = true, style, edges = ["top"], maxWidth = 1100, calm = false, bottomInset = CHROME_CLEARANCE, onScroll }: {
-  children: ReactNode; scroll?: boolean; style?: StyleProp<ViewStyle>; edges?: ("top" | "bottom")[]; maxWidth?: number; calm?: boolean; bottomInset?: number;
+export function Screen({ children, scroll = true, style, edges = ["top"], maxWidth = 1100, bottomInset = CHROME_CLEARANCE, onScroll }: {
+  children: ReactNode; scroll?: boolean; style?: StyleProp<ViewStyle>; edges?: ("top" | "bottom")[]; maxWidth?: number; bottomInset?: number;
   onScroll?: ReturnType<typeof useScrollOffset>["onScroll"];
 }) {
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.root, { backgroundColor: calm ? color.surface.calm.bg : color.light.bg }]}>
+    <View style={[styles.root, { backgroundColor: color.light.bg }]}>
       <SafeAreaView edges={edges} style={styles.root}>
         {scroll ? (
           <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={[styles.pad, { width: "100%", maxWidth, alignSelf: "center", paddingBottom: bottomInset + insets.bottom }, style]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
