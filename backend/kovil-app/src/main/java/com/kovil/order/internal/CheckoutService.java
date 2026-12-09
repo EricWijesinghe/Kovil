@@ -25,6 +25,7 @@ import com.kovil.seller.api.SellerShippingFees;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
+import com.kovil.system.api.SettingValues;
 import com.kovil.timedeal.api.TimeDealApi;
 import java.time.Clock;
 import java.time.Duration;
@@ -62,6 +63,7 @@ public class CheckoutService {
   private final PointsRedemptionRule loyalty;
   private final SellerShippingFees sellerShipping;
   private final Clock clock;
+  private final SettingValues settings;
 
   CheckoutService(
       CartApi cart,
@@ -74,7 +76,9 @@ public class CheckoutService {
       PaymentApi payments,
       PointsRedemptionRule loyalty,
       SellerShippingFees sellerShipping,
-      Clock clock) {
+      Clock clock,
+      SettingValues settings) {
+    this.settings = settings;
     this.loyalty = loyalty;
     this.sellerShipping = sellerShipping;
     this.payments = payments;
@@ -91,6 +95,7 @@ public class CheckoutService {
   @Transactional
   public CheckoutOrder create(long buyerId, UUID addressId, List<UUID> couponIds, long points) {
     requireAddressAndPoints(addressId, points);
+    requireOpenOrderRoom(buyerId);
     return place(buyerId, addressId, couponIds, points, checkoutLines(buyerId), true);
   }
 
@@ -102,6 +107,7 @@ public class CheckoutService {
   public CheckoutOrder createBuyNow(
       long buyerId, UUID addressId, List<UUID> couponIds, long points, List<BuyNowLine> items) {
     requireAddressAndPoints(addressId, points);
+    requireOpenOrderRoom(buyerId);
     return place(buyerId, addressId, couponIds, points, buyNowLines(items), false);
   }
 
@@ -259,6 +265,24 @@ public class CheckoutService {
           HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.VALIDATION_FAILED, "addressId is required");
     }
     requirePoints(points);
+  }
+
+  static final String MAX_OPEN_PER_USER_KEY = "orders.maxOpenPerUser";
+
+  /**
+   * Caps unpaid orders per buyer (setting orders.maxOpenPerUser). The per-buyer advisory lock is
+   * held until commit, so concurrent checkouts count one at a time. Lapsed holds do not count: the
+   * expiry job releases their stock and moves them to CANCELLED.
+   */
+  private void requireOpenOrderRoom(long buyerId) {
+    repo.lockBuyerCheckout(buyerId);
+    long max = settings.resolveLong(MAX_OPEN_PER_USER_KEY);
+    if (repo.countOpenPending(buyerId, clock.instant()) >= max) {
+      throw new ApiException(
+          HttpStatus.CONFLICT,
+          ErrorCode.UNPAID_ORDER_LIMIT,
+          "You have " + max + " unpaid orders. Pay for one or wait for its hold to expire.");
+    }
   }
 
   private static void requirePoints(long points) {

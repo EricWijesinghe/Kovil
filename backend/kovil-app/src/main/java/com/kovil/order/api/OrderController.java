@@ -13,6 +13,7 @@ import com.kovil.payment.api.RefundAccount;
 import com.kovil.shared.idempotency.IdempotencyOutcome;
 import com.kovil.shared.idempotency.IdempotencyService;
 import com.kovil.shared.idempotency.IdempotentReplies;
+import com.kovil.shared.ratelimit.RateLimiter;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.CursorPage;
@@ -45,16 +46,19 @@ public class OrderController {
   private final OrderService orders;
   private final IdempotencyService idempotency;
   private final ObjectMapper json;
+  private final RateLimiter limiter;
 
   public OrderController(
       CheckoutService checkout,
       OrderService orders,
       IdempotencyService idempotency,
-      ObjectMapper json) {
+      ObjectMapper json,
+      RateLimiter limiter) {
     this.checkout = checkout;
     this.orders = orders;
     this.idempotency = idempotency;
     this.json = json;
+    this.limiter = limiter;
   }
 
   /**
@@ -83,6 +87,7 @@ public class OrderController {
     long buyer = Actor.from(authentication).userId();
     List<UUID> coupons = Objects.requireNonNullElse(request.couponIds(), List.of());
     long points = Objects.requireNonNullElse(request.points(), 0L);
+    limiter.consume(String.valueOf(buyer), OrderRateLimits.PLACE);
     List<OrderDtos.BuyNowLine> items = buyNowItems(request.items());
     String body = request.addressId() + "|" + coupons + "|" + points + "|" + items;
     IdempotencyOutcome outcome =
@@ -107,6 +112,7 @@ public class OrderController {
   public CheckoutPreview preview(
       Authentication authentication, @RequestBody CheckoutPreviewRequest request) {
     long buyer = Actor.from(authentication).userId();
+    limiter.consume(String.valueOf(buyer), OrderRateLimits.PREVIEW);
     long points = Objects.requireNonNullElse(request.points(), 0L);
     List<OrderDtos.BuyNowLine> items = buyNowItems(request.items());
     return items.isEmpty()
