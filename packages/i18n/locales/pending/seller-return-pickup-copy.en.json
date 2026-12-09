@@ -1,0 +1,6 @@
+{
+  "sellerOps.pickup.copy": "Copy pickup info",
+  "sellerOps.pickup.copied": "Pickup info copied. Paste it into your courier's collection form.",
+  "sellerOps.pickup.copyFailed": "Could not copy. Try again.",
+  "sellerOps.pickup.deduction": "Return shipping deducted from the refund: {amount}"
+}
