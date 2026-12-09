@@ -110,6 +110,11 @@
     "today": "Today"
   },
   "st": {
+    "PROPOSED": "Proposed",
+    "SENT": "Sent",
+    "FAILED": "Failed",
+    "OPEN": "Open",
+    "BLOCKED": "Blocked",
     "DRAFT": "Draft",
     "PENDING_REVIEW": "In review",
     "REJECTED": "Rejected",
@@ -150,7 +155,16 @@
     "noOrders": "No orders yet",
     "signInToCheckout": "Sign in to check out"
   },
+  "fin.title": "Finance",
+  "lang.title": "Languages",
+  "chatDeadline.navLabel": "Chat escalations",
+  "chatDeadline.title": "Chat escalations",
+  "chatDeadline.badge": "Escalated",
+  "cn.adminChip": "ADMIN",
+  "cn.switchLanguage": "Switch language",
   "cn": {
+    "loading": "Loading…",
+    "retry": "Try again",
     "signIn": "Sign in to the console",
     "email": "Staff email",
     "emailPlaceholder": "name@kovil.example",
@@ -325,6 +339,7 @@
       "askSubmit": "Post question",
       "askError": "Could not post your question. Try again."
     },
+    "shipEstimateA11y": "Ships in {min}–{max} business days",
     "home": "Home",
     "browse": "Browse",
     "cart": "Cart",
@@ -1359,6 +1374,7 @@
     }
   },
   "purchase": {
+    "cancel": "Cancel",
     "confirm": "Confirm purchase",
     "confirmTitle": "Confirm purchase?",
     "confirmBody": "Confirm that you received this order. The seller payment is released after confirmation.",

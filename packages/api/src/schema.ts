@@ -1613,6 +1613,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/seller/returns/{id}/pickup-info": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Copy block for the return pickup (waybill, address, contact, memo, item) and the return shipping deducted from the refund */
+        get: operations["getReturnPickupInfo"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/seller/returns/{id}/approve": {
         parameters: {
             query?: never;
@@ -5558,6 +5575,12 @@ export interface components {
              * @description Business-day escalation deadline after a help request
              */
             helpEscalationDueAt?: string | null;
+        };
+        ReturnPickupInfo: {
+            /** @description Korean text to paste into the courier collection form */
+            copyText: string;
+            /** @description Return shipping the buyer bears, deducted from the refund (CHANGED_MIND only) */
+            returnShippingDeductionKrw: number;
         };
         PickupRequest: {
             carrier: components["schemas"]["CarrierCode"];
@@ -9828,6 +9851,30 @@ export interface operations {
             };
             401: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
+        };
+    };
+    getReturnPickupInfo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Pickup info */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReturnPickupInfo"];
+                };
+            };
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
         };
     };
     approveReturn: {

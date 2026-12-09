@@ -4,7 +4,12 @@
     "total": "Paid {amount}",
     "receiptSent": "A receipt is on its way to your email.",
     "viewOrder": "View order",
-    "keepShopping": "Keep shopping"
+    "keepShopping": "Keep shopping",
+    "shipBy": "Ships by {date}",
+    "pushTitle": "Turn on order alerts",
+    "pushBody": "Get a push when your order ships and when it is delivered.",
+    "pushAllow": "Turn on",
+    "pushLater": "Not now"
   },
   "orderState": {
     "paidHint": "Seller will confirm soon. You can cancel right away until then.",

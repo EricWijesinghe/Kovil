@@ -19,6 +19,7 @@ public class EmailRenderer {
           Map.entry("code", "123456"),
           Map.entry("minutes", "5"),
           Map.entry("orderNo", "KV-20261208-0001"),
+          Map.entry("method", "Visa"),
           Map.entry("amount", "1,250,000"),
           Map.entry("bank", "NH"),
           Map.entry("account", "301-0000-0000-00"),
