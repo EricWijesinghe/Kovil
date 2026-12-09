@@ -1,9 +1,11 @@
-/** Prototype wordmark: pink "kovil" over tracked "STYLE" (prototype .logo). Sans text, no serif fallback (P0-3). */
-export function KovilWordmark() {
+/** Logo (prototype v1.3 .logo): Poppins 800 "kovil" in brand pink over tracked Montserrat 900 "STYLE", centred. `onDark` makes STYLE white (.logo.w). */
+export function KovilWordmark({ onDark = false }: { onDark?: boolean }) {
   return (
-    <span role="img" aria-label="kovil STYLE" className="inline-flex flex-col leading-none">
-      <span className="text-[22px] font-extrabold tracking-tight text-brand">kovil</span>
-      <span aria-hidden="true" className="mt-0.5 ps-1 text-[7px] font-black tracking-[0.3em] text-console-side-text">STYLE</span>
+    <span role="img" aria-label="kovil STYLE" className="inline-flex flex-col items-center text-center leading-none">
+      <span className="font-logo text-[22px] font-extrabold tracking-[-0.8px] text-brand">kovil</span>
+      <span aria-hidden="true" className={`mt-0.5 pl-1 font-logo-sub text-[6.5px] font-black tracking-[4px] ${onDark ? "text-white" : "text-ink"}`}>
+        STYLE
+      </span>
     </span>
   );
 }

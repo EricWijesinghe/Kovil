@@ -17,7 +17,7 @@ export default function Index() {
   }, [router, next]);
   return (
     <View style={{ flex: 1, backgroundColor: color.ink, alignItems: "center", justifyContent: "center" }}>
-      <KovilLogo variant="inverse" width={180} />
+      <KovilLogo variant="inverse" width={232} />
     </View>
   );
 }

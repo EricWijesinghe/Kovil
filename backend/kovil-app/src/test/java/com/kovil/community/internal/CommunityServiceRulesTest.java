@@ -3,6 +3,7 @@ package com.kovil.community.internal;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -49,7 +50,8 @@ class CommunityServiceRulesTest {
     assertThatThrownBy(() -> restricted.createPost(7L, null)).isInstanceOf(ApiException.class);
     assertThatThrownBy(() -> restricted.addComment(7L, UUID.randomUUID(), null))
         .isInstanceOf(ApiException.class);
-    verify(repo, never()).insertPost(anyLong(), any(), any(), any(), any(), any(), any(), any(), any());
+    verify(repo, never())
+        .insertPost(anyLong(), any(), any(), any(), any(), any(), any(), any(), anyBoolean());
   }
 
   @Test
