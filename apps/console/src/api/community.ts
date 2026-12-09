@@ -1,5 +1,4 @@
 import type { ApiClient } from "./client";
-<<<<<<< HEAD
 import type { Page } from "./types";
 
 /** Product tagged on an operator post. */
@@ -36,7 +35,6 @@ export const createCommunityOpsApi = (client: ApiClient) => ({
 });
 
 export type CommunityOpsApi = ReturnType<typeof createCommunityOpsApi>;
-=======
 
 // Contract: backend AdminCommunityController (/v1/admin/community).
 export type CommunityRestrictionKind = "POSTING_RESTRICTED" | "SUSPENDED";
@@ -65,4 +63,3 @@ export const createCommunityApi = (api: ApiClient) => ({
     api.send<RestrictionView>("POST", `/v1/admin/community/members/${encodeURIComponent(memberId)}/restrictions`, { kind, reason }),
   lift: (memberId: string) => api.send<void>("POST", `/v1/admin/community/members/${encodeURIComponent(memberId)}/restrictions/lift`),
 });
->>>>>>> origin/main
