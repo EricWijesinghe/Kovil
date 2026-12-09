@@ -30,7 +30,8 @@ class VirtualAccountRefundIT extends MoneyFlowSupport {
   @Autowired private ShipmentApi shipments;
 
   private static final String PAYMENT_KEY = "pk_money_va_1";
-  // 40,000 of items plus 3,000 shipping: the single seller group is under the free-shipping threshold.
+  // 40,000 of items plus 3,000 shipping: the single seller group is under the free-shipping
+  // threshold.
   private static final long AMOUNT = 43_000L;
 
   @Autowired private TossWebhookService webhooks;
