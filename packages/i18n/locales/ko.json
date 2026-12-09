@@ -3039,6 +3039,59 @@
         "exchange": "교환품이 주문에 추가됐어요.",
         "refund": "환불 {amount}원 처리를 요청했어요."
       }
+    },
+    "settlement": {
+      "title": "매출·정산",
+      "tabSales": "매출",
+      "tabSettle": "정산"
+    },
+    "sales": {
+      "granularity": "집계 단위",
+      "window": "{from} ~ {to}",
+      "loadError": "매출 데이터를 불러오지 못했어요.",
+      "retry": "다시 시도",
+      "loading": "불러오는 중이에요.",
+      "empty": "이 기간에 결제된 주문이 없어요.",
+      "chartTitle": "일별 결제금액",
+      "footnote": "결제금액은 쿠폰·포인트 할인 전 금액이에요. 조회수·전환율은 상품 상세 조회 기준이에요.",
+      "kpi": {
+        "gmv": "결제금액",
+        "orders": "주문",
+        "aov": "객단가 {value}",
+        "views": "상품 조회",
+        "conversion": "전환율 {value}%"
+      }
+    },
+    "settle": {
+      "period": "조회 기간",
+      "period30": "최근 30일",
+      "period90": "최근 90일",
+      "downloadCsv": "정산서 다운로드",
+      "csvError": "정산서를 내려받지 못했어요.",
+      "loadError": "정산 데이터를 불러오지 못했어요.",
+      "retry": "다시 시도",
+      "loading": "불러오는 중이에요.",
+      "linesTitle": "주문별 수수료",
+      "linesEmpty": "이 기간에 정산된 주문이 없어요.",
+      "footnote": "정산액 = 판매금액 − 판매수수료 − 결제수수료 − 환불 차감. 수수료율은 주문 시점 요율이에요. 쿠폰·포인트 할인분은 코빌이 보전해요.",
+      "payoutsTitle": "지급 내역",
+      "payoutsEmpty": "아직 지급 내역이 없어요.",
+      "payoutPaid": "지급 완료",
+      "payoutPending": "지급 예정",
+      "kpi": {
+        "scheduled": "정산 예정",
+        "scheduledNote": "구매확정 후 정산 대기",
+        "completed": "정산 완료",
+        "completedNote": "기간 내 정산 확정",
+        "paidOut": "지급 완료 누적"
+      },
+      "colOrder": "주문번호",
+      "colDate": "주문일",
+      "colStatus": "상태",
+      "colGross": "판매금액",
+      "colCommission": "판매수수료",
+      "colPgFee": "결제수수료",
+      "colNet": "정산액"
     }
   }
 }
