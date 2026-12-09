@@ -1,6 +1,6 @@
 import type { Address } from "../api/address";
 import type { Order, OrderItem, OrderStatus, OrderSummary, SellerOrderStatus } from "../api/commerceTypes";
-import { cartTotal, type CartLine } from "../cart/math";
+import { cartTotal } from "../cart/math";
 import { demoCartLines, product } from "./demoCart";
 
 // Demo fixtures for EXPO_PUBLIC_DEMO=1 (local and CI visual QA only; api/config.ts fails closed otherwise).

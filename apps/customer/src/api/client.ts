@@ -2,7 +2,10 @@ import { API_BASE_URL, DEMO } from "./config";
 
 /** RFC 9457 problem: the UI maps `code` to a localized message, never shows raw internals. */
 export class ApiError extends Error {
-  constructor(readonly status: number, readonly code: string) {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+  ) {
     super(code);
     this.name = "ApiError";
   }
