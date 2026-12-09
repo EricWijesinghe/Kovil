@@ -7,9 +7,11 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.kovil.order.api.OrderStatusApi;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shipping.api.PurchaseConfirmation;
 import com.kovil.shipping.api.PurchaseConfirmed;
@@ -32,8 +34,10 @@ class PurchaseConfirmationTest {
   private final ShipmentRepository repo = mock(ShipmentRepository.class);
   private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
   private final Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
-  private final PurchaseConfirmer confirmer = new PurchaseConfirmer(repo, events);
-  private final ShipmentService service = new ShipmentService(repo, events, clock, confirmer);
+  private final OrderStatusApi orders = mock(OrderStatusApi.class);
+  private final PurchaseConfirmer confirmer = new PurchaseConfirmer(repo, events, orders);
+  private final ShipmentService service =
+      new ShipmentService(repo, events, clock, confirmer, orders);
   private final UUID order = UUID.randomUUID();
 
   @Test
@@ -52,6 +56,7 @@ class PurchaseConfirmationTest {
     assertThat(result).isEqualTo(new PurchaseConfirmation(order, 2));
     verify(events).publishEvent(new PurchaseConfirmed(order, first, NOW));
     verify(events).publishEvent(new PurchaseConfirmed(order, second, NOW));
+    verify(orders, times(2)).syncAggregate(order);
   }
 
   @Test

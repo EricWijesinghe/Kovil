@@ -6,7 +6,7 @@ import { isoDate } from "./logic";
 
 const TONE: Record<PayoutStatus, string> = {
   PROPOSED: color.text,
-  APPROVED: color.saffron,
+  APPROVED: color.warning.bg,
   SENT: color.success,
   FAILED: color.danger,
   REJECTED: color.danger,

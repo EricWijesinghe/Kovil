@@ -4,8 +4,8 @@
     "title": "기간 할인",
     "preDiscountNote": "할인 전 가격은 직전 판매가로 고정돼요.",
     "percent": "할인율 (%)",
-    "startsAt": "시작 시각 (ISO)",
-    "endsAt": "종료 시각 (ISO)",
+    "startsAt": "시작 (YYYY-MM-DD HH:mm)",
+    "endsAt": "종료 (YYYY-MM-DD HH:mm)",
     "discountedPrice": "할인가",
     "start": "할인 시작",
     "endNow": "지금 종료",
@@ -17,6 +17,11 @@
       "ACTIVE": "진행 중",
       "ENDED": "종료됨",
       "CANCELLED": "취소됨"
-    }
+    },
+    "timeHint": "예: 2026-12-08 00:00, 내 기기 시간",
+    "overlap": "이 상품에는 이미 진행 중이거나 예약된 기간 할인이 있어요. 먼저 종료해 주세요.",
+    "cancel": "취소",
+    "borneNote": "쿠폰·포인트 할인은 코빌 부담이에요. 기간 할인은 판매자 부담이에요.",
+    "activeUntil": "{date}까지"
   }
 }

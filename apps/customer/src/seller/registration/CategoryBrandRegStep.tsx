@@ -18,7 +18,7 @@ export function CategoryBrandRegStep({ draft, set }: RegStepProps) {
       <Txt variant="caption" dim>{t("seller.reg.category.label")}</Txt>
       <View style={styles.row}>
         {categories.map((c) => (
-          <Chip key={c.id} label={c.name} selected={draft.categoryId === c.id} onPress={() => set("categoryId", c.id)} />
+          <Chip key={c.id} label={c.name} selected={draft.categoryId === c.id} onPress={() => { set("categoryId", c.id); set("categorySlug", c.slug); }} />
         ))}
       </View>
       <Field label={t("seller.reg.brand.label")} value={draft.brand} onChangeText={(v) => set("brand", v)} />

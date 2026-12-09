@@ -24,7 +24,9 @@ final class SellerDraftValidator {
     if (draft == null) {
       throw SellerErrors.invalid("body required");
     }
-    require(BUSINESS_TYPES.contains(draft.businessType()), "businessType");
+    require(
+        draft.businessType() != null && BUSINESS_TYPES.contains(draft.businessType()),
+        "businessType");
     requireText(draft.displayName(), MAX_NAME, "displayName");
     require(RegNoValidator.isValid(draft.regNo()), "regNo");
     // Mail-order report number is required: the KB card review cannot start without it (service

@@ -9,9 +9,12 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.kovil.likes.api.LikesDtos.LikedProduct;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.ratelimit.RateLimiter;
 import com.kovil.shared.web.ApiException;
+import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -75,6 +78,36 @@ class LikeServiceTest {
     service.unlike(BUYER, PRODUCT);
 
     verify(repo).bumpLikeCount(PRODUCT_ROW, -1);
+  }
+
+  @Test
+  void listCarriesThumbnailAndSoldOutFlag() {
+    LikedRow row =
+        new LikedRow(
+            9L,
+            PRODUCT,
+            "Half coat",
+            40_000L,
+            "LIVE",
+            3L,
+            Instant.parse("2026-12-01T00:00:00Z"),
+            50_000L,
+            "https://img.example.com/coat.jpg",
+            true);
+    when(repo.listLiked(anyLong(), anyLong(), anyInt())).thenReturn(List.of(row));
+
+    LikedProduct item = service.list(BUYER, null, null).items().get(0);
+
+    assertThat(item.thumbnailUrl()).isEqualTo("https://img.example.com/coat.jpg");
+    assertThat(item.soldOut()).isTrue();
+    assertThat(item.compareAtKrw()).isEqualTo(50_000L);
+  }
+
+  @Test
+  void countIsTheWishlistSizeForProfile() {
+    when(repo.countLiked(BUYER)).thenReturn(4L);
+
+    assertThat(service.count(BUYER).count()).isEqualTo(4L);
   }
 
   @Test

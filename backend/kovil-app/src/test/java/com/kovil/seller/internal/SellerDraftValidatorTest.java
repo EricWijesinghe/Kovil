@@ -49,6 +49,14 @@ class SellerDraftValidatorTest {
   class Rejects {
 
     @Test
+    void emptyDraftIsRejectedAsValidationNotNullPointer() {
+      ApplicationDraft empty =
+          new ApplicationDraft(null, null, null, null, null, null, null, null, null);
+      assertThatThrownBy(() -> SellerDraftValidator.validate(empty))
+          .isInstanceOf(ApiException.class);
+    }
+
+    @Test
     void missingMailOrderReportNumber() {
       assertThatThrownBy(() -> SellerDraftValidator.validate(draft(null, "010-1234-5678", null)))
           .isInstanceOf(ApiException.class);

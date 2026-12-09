@@ -33,4 +33,14 @@ class CatalogCursorTest {
     assertThat(ProductSort.parse("PRICE_ASC")).isEqualTo(ProductSort.PRICE_ASC);
     assertThatThrownBy(() -> ProductSort.parse("RANDOM")).isInstanceOf(ApiException.class);
   }
+
+  @Test
+  void reviewsSortParsesAndRanksByReviewCount() {
+    assertThat(ProductSort.parse("REVIEWS")).isEqualTo(ProductSort.REVIEWS);
+    ProductQuery q =
+        new ProductQuery(null, null, null, null, null, null, ProductSort.REVIEWS, "en");
+    assertThat(ProductSearchSql.sortValue(q))
+        .contains("product_review_stats")
+        .contains("review_count");
+  }
 }

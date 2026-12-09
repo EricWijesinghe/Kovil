@@ -1,6 +1,6 @@
 variable "aws_account_id" {
   type        = string
-  description = "Account for this environment (nonprod or prod). No default (T19-03)."
+  description = "Account for this environment. Passed by the workflow from AWS_ACCOUNT_ID; no default (T19-03)."
 }
 
 variable "region" {
@@ -12,8 +12,9 @@ variable "vpc_cidr" {
   type = string
 }
 
-variable "single_nat_gateway" {
-  type = bool
+variable "enable_nat" {
+  type        = bool
+  description = "false = no NAT gateway (staging cost). Tasks then run in public subnets with public IPs."
 }
 
 variable "db_instance_class" {
@@ -33,13 +34,12 @@ variable "api_image" {
   description = "Digest-pinned API image reference."
 }
 
-variable "api_desired_count" {
+variable "api_cpu" {
   type = number
 }
 
-variable "certificate_arn" {
-  type        = string
-  description = "ACM certificate ARN in the region for the API host."
+variable "api_memory" {
+  type = number
 }
 
 variable "cloudflare_zone_id" {
@@ -48,6 +48,11 @@ variable "cloudflare_zone_id" {
 
 variable "api_hostname" {
   type = string
+}
+
+variable "web_hostnames" {
+  type        = map(string)
+  description = "Hostnames of the staging web apps (app, console, seller). Used for CORS and checkout redirects."
 }
 
 variable "monthly_budget_usd" {

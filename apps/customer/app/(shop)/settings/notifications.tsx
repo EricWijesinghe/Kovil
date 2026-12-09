@@ -5,14 +5,15 @@ import { useT } from "../../../src/i18n";
 import { useSession } from "../../../src/session/SessionProvider";
 import { ChannelRows } from "../../../src/notifications/ChannelRows";
 import { MarketingConsentCard } from "../../../src/notifications/MarketingConsentCard";
-import { latestMarketingConsent, marketingStamp } from "../../../src/notifications/prefs";
+import { TopicSwitch } from "../../../src/notifications/TopicSwitch";
+import { latestMarketingConsent, marketingStamp, topicPatch } from "../../../src/notifications/prefs";
 import { useNotificationSettings } from "../../../src/notifications/useNotificationSettings";
 
-/** Service notices and marketing consent, kept apart (ADR-034). Marketing channels are inert without consent. */
+/** Orders, Chat, Community and marketing notices, kept apart (ADR-034). Marketing channels are inert without consent. */
 export default function NotificationSettingsScreen() {
   const { t } = useT();
   const { token } = useSession();
-  const { state, busy, reload, patchChannels, changeMarketing } = useNotificationSettings(token);
+  const { state, busy, reload, patchPrefs, changeMarketing } = useNotificationSettings(token);
 
   return (
     <Screen>
@@ -27,7 +28,22 @@ export default function NotificationSettingsScreen() {
           <GlassCard>
             <Txt variant="bodyLg">{t("notify.service.title")}</Txt>
             <Txt variant="caption" dim>{t("notify.service.explain")}</Txt>
-            <ChannelRows channels={state.prefs.serviceChannels} disabled={busy} onChange={(serviceChannels) => patchChannels({ serviceChannels })} />
+            <ChannelRows channels={state.prefs.serviceChannels} disabled={busy} onChange={(serviceChannels) => patchPrefs({ serviceChannels })} />
+          </GlassCard>
+          <GlassCard>
+            <Txt variant="bodyLg">{t("notify.topics.title")}</Txt>
+            <TopicSwitch
+              label={t("notify.topic.chat")}
+              value={state.prefs.chatEnabled}
+              disabled={busy}
+              onChange={(on) => patchPrefs(topicPatch("chat", on))}
+            />
+            <TopicSwitch
+              label={t("notify.topic.community")}
+              value={state.prefs.communityEnabled}
+              disabled={busy}
+              onChange={(on) => patchPrefs(topicPatch("community", on))}
+            />
           </GlassCard>
           <GlassCard strong>
             <MarketingConsentCard
@@ -43,13 +59,14 @@ export default function NotificationSettingsScreen() {
             <ChannelRows
               channels={state.prefs.marketingChannels}
               disabled={busy || !state.prefs.marketingConsented}
-              onChange={(marketingChannels) => patchChannels({ marketingChannels })}
+              onChange={(marketingChannels) => patchPrefs({ marketingChannels })}
             />
             {!state.prefs.marketingConsented ? <Txt variant="caption" dim>{t("notify.marketing.needsConsent")}</Txt> : null}
             <Txt variant="caption" dim>
               {t("notify.quiet.note", { start: state.prefs.quietHours.start, end: state.prefs.quietHours.end })}
             </Txt>
           </GlassCard>
+          <Txt variant="caption" dim>{t("notify.footnote.emailFallback")}</Txt>
           {state.saveFailed ? <Txt variant="caption" tone={color.danger}>{t("notify.error.save")}</Txt> : null}
           <Button label={t("notify.refresh")} kind="glass" disabled={busy} onPress={reload} />
         </>
