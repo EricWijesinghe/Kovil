@@ -20,3 +20,6 @@ export function validateShipment(d: ShipmentDraft): Partial<Record<keyof Shipmen
 /** Seller actions are allowed only before shipment (PAID to PREPARING to SHIPPED). */
 export const canMarkPreparing = (o: Pick<SellerOrder, "status">): boolean => o.status === "PAID";
 export const canMarkShipped = (o: Pick<SellerOrder, "status">): boolean => o.status === "PAID" || o.status === "PREPARING";
+
+/** Sold out is possible until the item ships (the server refuses a shipped split). */
+export const canMarkSoldOut = (o: Pick<SellerOrder, "status">): boolean => canMarkShipped(o);

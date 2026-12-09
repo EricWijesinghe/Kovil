@@ -53,6 +53,10 @@ export const listMySellerOrders = (token: string, status?: SellerOrderStatus) =>
 export const markSellerOrderPreparing = (token: string, id: string) =>
   apiRequest<SellerOrder>(`/v1/seller/orders/${encodeURIComponent(id)}/preparing`, { method: "POST", token });
 
+/** Seller sold-out cancel: the order is refunded in full right away (single-seller orders). */
+export const markSellerOrderSoldOut = (token: string, id: string) =>
+  apiRequest<SellerOrder>(`/v1/seller/orders/${encodeURIComponent(id)}/sold-out`, { method: "POST", token });
+
 export const markSellerOrderShipped = (token: string, id: string, shipment: Pick<Shipment, "carrierCode" | "trackingNo">) =>
   apiRequest<SellerOrder>(`/v1/seller/orders/${encodeURIComponent(id)}/shipment`, { method: "POST", token, body: shipment });
 

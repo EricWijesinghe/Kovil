@@ -2,11 +2,12 @@ import { Badge, Button, Empty, Failed, Field, GlassCard, listEntering, Screen, T
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import Animated, { useReducedMotion } from "react-native-reanimated";
-import { listMySellerOrders, markSellerOrderPreparing, markSellerOrderShipped } from "../../../api/commerce";
+import { listMySellerOrders, markSellerOrderPreparing, markSellerOrderShipped, markSellerOrderSoldOut } from "../../../api/commerce";
 import type { SellerOrder } from "../../../api/commerceTypes";
 import { USE_MOCK } from "../../../api/config";
 import { useT } from "../../../i18n";
-import { canMarkPreparing, canMarkShipped, validateShipment, type ShipmentDraft } from "../../shipment";
+import { useSellerAction } from "../../useSellerAction";
+import { canMarkPreparing, canMarkShipped, canMarkSoldOut, validateShipment, type ShipmentDraft } from "../../shipment";
 import { useSession } from "../../../session/SessionProvider";
 
 type State = { status: "loading" } | { status: "error" } | { status: "ready"; items: SellerOrder[] };
@@ -53,6 +54,8 @@ function SellerOrderCard({ order, onChanged }: { order: SellerOrder; onChanged: 
   const [errors, setErrors] = useState<Partial<Record<keyof ShipmentDraft, string>>>({});
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [confirmingSoldOut, setConfirmingSoldOut] = useState(false);
+  const soldOut = useSellerAction(onChanged);
 
   const run = async (action: () => Promise<unknown>) => {
     setBusy(true);
@@ -80,6 +83,18 @@ function SellerOrderCard({ order, onChanged }: { order: SellerOrder; onChanged: 
       {order.items.map((i) => <Txt key={i.id}>{i.productTitle} · {i.size} / {i.color} × {i.qty}</Txt>)}
       {canMarkPreparing(order) ? (
         <Button label={t("order.markPreparing")} kind="glass" busy={busy} onPress={() => token && void run(() => markSellerOrderPreparing(token, order.id))} />
+      ) : null}
+      {canMarkSoldOut(order) ? (
+        confirmingSoldOut ? (
+          <>
+            <Txt variant="bodyLg">{t("seller.soldOut.confirmTitle")}</Txt>
+            <Txt variant="caption" dim>{t("seller.soldOut.confirmBody")}</Txt>
+            <Button label={t("seller.soldOut.confirm")} kind="danger" busy={soldOut.busy} onPress={() => token && void soldOut.run(() => markSellerOrderSoldOut(token, order.id))} />
+            {soldOut.failed ? <Txt variant="caption" accessibilityRole="alert" tone={color.danger}>{t("seller.soldOut.singleSellerOnly")}</Txt> : null}
+          </>
+        ) : (
+          <Button label={t("seller.soldOut.action")} kind="danger" onPress={() => setConfirmingSoldOut(true)} />
+        )
       ) : null}
       {canMarkShipped(order) ? (
         <>

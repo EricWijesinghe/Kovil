@@ -20,6 +20,9 @@ export interface ReturnView {
   replacementLineId: string | null;
   pickupCarrier: string | null;
   pickupTrackingNo: string | null;
+  /** Replacement item's waybill, set once an EXCHANGE passes inspection. */
+  exchangeCarrier?: string | null;
+  exchangeTrackingNo?: string | null;
   requestedAt: string;
   sellerId: number;
   rejectReason: string | null;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canMarkPreparing, canMarkShipped, validateShipment } from "./shipment";
+import { canMarkPreparing, canMarkShipped, canMarkSoldOut, validateShipment } from "./shipment";
 
 describe("validateShipment", () => {
   it("accepts a registry carrier code and alphanumeric tracking", () => {
@@ -18,5 +18,13 @@ describe("validateShipment", () => {
     expect(canMarkPreparing({ status: "PREPARING" })).toBe(false);
     expect(canMarkShipped({ status: "PREPARING" })).toBe(true);
     expect(canMarkShipped({ status: "SHIPPED" })).toBe(false);
+  });
+});
+
+describe("sold-out eligibility", () => {
+  it("allows a sold-out cancel only before the item ships", () => {
+    expect(canMarkSoldOut({ status: "PAID" })).toBe(true);
+    expect(canMarkSoldOut({ status: "PREPARING" })).toBe(true);
+    expect(canMarkSoldOut({ status: "SHIPPED" })).toBe(false);
   });
 });

@@ -5094,6 +5094,8 @@ export interface components {
             subtotalKrw: components["schemas"]["Money"];
             items: components["schemas"]["OrderItem"][];
             shipment: components["schemas"]["Shipment"] | null;
+            /** @description The dispatch deadline passed with no tracking number; the buyer was told. */
+            shipDelayed?: boolean;
         };
         SellerOrderPage: components["schemas"]["CursorPageInfo"] & {
             items: components["schemas"]["SellerOrder"][];
@@ -5439,6 +5441,15 @@ export interface components {
             status: components["schemas"]["ShipmentStatus"];
             /** Format: date-time */
             deliveredAt?: string | null;
+            /** @description Tracking steps, oldest first. */
+            events?: components["schemas"]["ShipmentEvent"][];
+        };
+        ShipmentEvent: {
+            status: components["schemas"]["ShipmentStatus"];
+            /** Format: date-time */
+            occurredAt: string;
+            /** @description Scan place as the carrier reports it, null when unknown. */
+            location?: string | null;
         };
         ReviewRequest: {
             rating: number;

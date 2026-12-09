@@ -481,6 +481,14 @@
     }
   },
   "seller": {
+    "soldOut": {
+      "action": "Sold out: cancel and refund",
+      "confirmTitle": "Cancel this order as sold out?",
+      "confirmBody": "The buyer is refunded in full right away. Their coupons are extended 7 days and points are restored.",
+      "confirm": "Yes, cancel and refund",
+      "done": "Cancelled and refunded.",
+      "singleSellerOnly": "Sold-out cancel works for single-seller orders only."
+    },
     "dashboard": "Seller dashboard",
     "products": "Products",
     "newProduct": "New product",
@@ -642,6 +650,38 @@
     "limit": "You can keep up to 20 addresses."
   },
   "order": {
+    "track": "Track",
+    "askSeller": "Ask seller",
+    "askSellerFailed": "Could not reach the seller. Try again.",
+    "delay": {
+      "title": "Shipping is late",
+      "body": "It passed the dispatch deadline. We've told the seller and recorded the delay.",
+      "requestCancel": "Request cancel"
+    },
+    "soldOut": {
+      "title": "Sorry, this item sold out",
+      "body": "The seller cancelled this order. You've been fully refunded.",
+      "refunded": "Refunded {amount} to your original payment method",
+      "cancelNo": "Cancel no. {orderNo}",
+      "restored": "Coupons used on this order are returned with 7 more days, and points are restored.",
+      "eta": "Usually 3–10 business days to show on your card statement.",
+      "similar": "Similar items in stock"
+    },
+    "refund": {
+      "missingLink": "Don't see the refund?",
+      "missingTitle": "Don't see the refund?",
+      "missingSub": "Kovil cancelled order {orderNo}. Your bank is processing the refund.",
+      "stepWait": "Wait 3–10 business days",
+      "stepWaitDays": "Business day {days} of {total}.",
+      "stepBank": "Ask your bank with these details",
+      "stepBankDetail": "Order {orderNo} · {amount}",
+      "stepHelp": "Still nothing after 10 business days?",
+      "getHelp": "Get help from Kovil",
+      "helpLocked": "Available after {days} business days.",
+      "doneTitle": "Refund complete",
+      "doneAmount": "{amount} refunded",
+      "doneNote": "Usually 3–10 business days to show on your card statement."
+    },
     "checkout": "Checkout",
     "address": "Delivery address",
     "addressPlaceholder": "Address book picker arrives with the address feature. Checkout stays closed until an address is selected.",
@@ -867,6 +907,16 @@
       "save": "Could not save. Please try again."
     },
     "tracking": {
+      "carrier": {
+        "CJ_LOGISTICS": "CJ Logistics",
+        "HANJIN": "Hanjin",
+        "LOTTE": "Lotte Global Logistics",
+        "EPOST": "Korea Post",
+        "LOGEN": "Logen",
+        "KDEXP": "Kyungdong Express",
+        "DAESIN": "Daesin Express",
+        "ILYANG": "Ilyang Logistics"
+      },
       "title": "Delivery tracking",
       "loading": "Loading tracking…",
       "error": "Could not load tracking.",
@@ -887,6 +937,11 @@
     }
   },
   "returns": {
+    "exchange": {
+      "shippedTitle": "Exchange item shipped",
+      "shippedBody": "Your replacement is on its way.",
+      "track": "Track"
+    },
     "title": "Returns & exchanges",
     "start": "Request return or exchange",
     "empty": "No return or exchange requests yet.",
@@ -1067,6 +1122,9 @@
   },
   "sellerOps": {
     "returns": {
+      "exchangeCarrier": "Replacement carrier",
+      "exchangeTracking": "Replacement tracking number",
+      "exchangeWaybillRequired": "Enter the replacement carrier and tracking number.",
       "title": "Return requests",
       "empty": "No return requests yet",
       "kind": {
