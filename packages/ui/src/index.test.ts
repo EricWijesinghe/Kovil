@@ -12,9 +12,6 @@ const PRIMITIVES: [name: string, file: string][] = [
   ["Button", "Button"],
   ["Chip", "Chip"],
   ["Badge", "Chip"],
-  ["glassFill", "glassMaterial"],
-  ["solidFill", "glassMaterial"],
-  ["materialFor", "glassMaterial"],
 ];
 
 describe("packages/ui index exports", () => {

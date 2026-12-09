@@ -90,7 +90,29 @@ class NewcomerRepositoryTest extends PostgresIntegrationTest {
 
     assertThat(repository.schemaFor(laundry))
         .extracting(AttributeSpec::key)
-        .containsExactlyInAnyOrder("manufacturer", "origin_country", "net_weight", "material");
+        .containsExactlyInAnyOrder(
+            "manufacturer",
+            "origin_country",
+            "net_weight",
+            "material",
+            "style",
+            "season",
+            "gender",
+            "age_group",
+            "body_type",
+            "materials",
+            "tags");
+  }
+
+  @Test
+  void cosmeticsSchemaRequiresMandatoryLabels() {
+    long beauty = repository.categoryIdBySlug("beauty").orElseThrow();
+
+    assertThat(repository.schemaFor(beauty))
+        .filteredOn(AttributeSpec::required)
+        .extracting(AttributeSpec::key)
+        .containsExactlyInAnyOrder(
+            "ingredients", "expiry_period", "manufacturer", "distributor", "volume");
   }
 
   @Test

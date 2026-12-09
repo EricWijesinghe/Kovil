@@ -116,3 +116,4 @@ export function expiringSoon(coupons: WalletCoupon[], now: Date, windowDays = EX
     .filter((c) => new Date(c.endsAt).getTime() <= horizon)
     .sort((a, b) => new Date(a.endsAt).getTime() - new Date(b.endsAt).getTime());
 }
+

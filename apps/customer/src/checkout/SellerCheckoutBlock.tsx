@@ -2,13 +2,12 @@ import { Glass, Txt, color, formatKrw, radius, space } from "@kovil/ui";
 import { View } from "react-native";
 import type { CartSeller } from "../api/commerceTypes";
 import { useT } from "../i18n";
-import { checkoutShipping } from "./checkoutMath";
 import { SellerIdentityBlocks } from "./SellerIdentityBlocks";
 
 /** One checkout block per seller group: identity, its lines, and the fee that seller's group pays. */
 export function SellerCheckoutBlock({ seller }: { seller: CartSeller }) {
   const { t } = useT();
-  const fee = checkoutShipping([seller]);
+  const fee = seller.shippingKrw;
   return (
     <Glass radius={radius.lg} style={{ padding: space.md, gap: space.sm }}>
       <SellerIdentityBlocks sellers={[seller]} />

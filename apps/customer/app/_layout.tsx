@@ -1,3 +1,5 @@
+import { Platform } from "react-native";
+import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { color, stackAnimation } from "@kovil/ui";
@@ -7,6 +9,7 @@ import { I18nProvider } from "../src/i18n";
 import { SessionProvider } from "../src/session/SessionProvider";
 import { usePushRegistration } from "../src/notifications/pushRegistration";
 import { NetworkBridge } from "../src/network/NetworkBridge";
+import { KOVIL_FONT_ASSETS } from "../src/fonts";
 
 function PushBridge() {
   usePushRegistration();
@@ -15,6 +18,9 @@ function PushBridge() {
 
 export default function RootLayout() {
   const reduced = !!useReducedMotion();
+  // Web registers its faces in +html.tsx; loading them here too would fetch every weight up front.
+  const [fontsLoaded] = useFonts(Platform.OS === "web" ? {} : KOVIL_FONT_ASSETS);
+  if (!fontsLoaded) return null;
   return (
     <I18nProvider>
       <SessionProvider>

@@ -1,6 +1,8 @@
 package com.kovil.support.internal;
 
+import com.kovil.support.api.SupportCategory;
 import com.kovil.support.api.SupportDtos;
+import com.kovil.support.api.SupportSource;
 import com.kovil.support.api.SupportStatus;
 import java.time.Instant;
 import java.util.EnumSet;
@@ -12,6 +14,7 @@ import java.util.regex.Pattern;
 final class SupportPolicy {
 
   static final String KEY_PREFIX = "support/";
+  private static final String PURCHASE_CONFIRMED = "PURCHASE_CONFIRMED";
   private static final Pattern KEY_BODY = Pattern.compile("^support/[A-Za-z0-9._/-]{1,300}$");
   private static final Set<SupportStatus> STAFF_TARGETS =
       EnumSet.of(
@@ -68,6 +71,22 @@ final class SupportPolicy {
       }
     }
     return keys;
+  }
+
+  /**
+   * Seller silence is only a ticket before purchase confirmation; later defects stay in seller
+   * chat. The status literal mirrors orders.status, which this module does not import.
+   */
+  static void checkSellerNoResponse(SupportCategory category, SupportSource source, String status) {
+    if (category != SupportCategory.SELLER_NO_RESPONSE) {
+      return;
+    }
+    if (source != SupportSource.ORDER) {
+      throw SupportErrors.invalid("seller-no-response needs an order");
+    }
+    if (PURCHASE_CONFIRMED.equals(status)) {
+      throw SupportErrors.invalid("purchase confirmed, use the seller chat");
+    }
   }
 
   static String customerPrefix(long userId) {
