@@ -2,8 +2,8 @@ import { Button, Icon, Loading, Press, Txt, color, space } from "@kovil/ui";
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { type Address, listMyAddresses } from "../api/address";
-import { AddressForm } from "../address/AddressForm";
 import { preferredAddress } from "../address/addressModel";
+import { AddressForm } from "../address/AddressForm";
 import { useT } from "../i18n";
 
 /** Checkout address book: pick a saved address (default preselected), or add a new one inline. */
