@@ -3,6 +3,7 @@ import type { DiffEntry } from "../api/types";
 import type { SettingSpec } from "../schema/types";
 import { confirmSatisfied, confirmVerb, dangerousKeys } from "./danger";
 import { t } from "../../i18n/useT";
+import { Button } from "../../ui/primitives";
 
 export interface DiffPreviewProps {
   entries: readonly DiffEntry[];
@@ -51,14 +52,14 @@ export function DiffPreview({ entries, specOf, busy, scheduledAt, onConfirm, onC
               className="rounded-xl border border-[rgba(60,60,67,0.16)] px-3 py-2 font-mono text-[#1D1D1F]" />
           </label>
         ))}
-        {scheduledAt && <p className="text-sm text-[#515157]">{t("cc.diff.scheduledAt", { at: scheduledAt })}</p>}
+        {scheduledAt && <p className="text-sm text-dim">{t("cc.diff.scheduledAt", { at: scheduledAt })}</p>}
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onCancel} className="rounded-full px-4 py-2 text-[#1D1D1F] ring-1 ring-[rgba(60,60,67,0.16)]">
+          <Button variant="ghost" onClick={onCancel}>
             {t("cc.diff.cancel")}
-          </button>
-          <button type="submit" disabled={!ready} className="rounded-full bg-[#FFB547] px-4 py-2 font-semibold text-[#1D1D1F] disabled:opacity-40">
+          </Button>
+          <Button type="submit" disabled={!ready}>
             {confirmLabel}
-          </button>
+          </Button>
         </div>
       </form>
     </div>

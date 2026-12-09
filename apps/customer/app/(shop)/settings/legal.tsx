@@ -2,6 +2,7 @@ import { Button, GlassCard, Press, Screen, Txt, color } from "@kovil/ui";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Linking } from "react-native";
+import { COPYRIGHT_NOTICE } from "@kovil/config/copyright";
 import { useT } from "../../../src/i18n";
 
 // Legal text is served by the web app (single source, versioned there); the app only links to it.
@@ -27,7 +28,7 @@ export default function LegalSettingsScreen() {
           />
         ))}
       </GlassCard>
-      <Txt variant="caption">{t("legal.copyright")}</Txt>
+      <Txt variant="caption">{COPYRIGHT_NOTICE}</Txt>
     </Screen>
   );
 }
