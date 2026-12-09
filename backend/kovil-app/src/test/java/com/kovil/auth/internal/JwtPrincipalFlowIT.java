@@ -11,6 +11,9 @@ import com.kovil.shared.security.Role;
 import com.kovil.testing.PostgresIntegrationTest;
 import com.kovil.user.api.UserAccount;
 import com.kovil.user.api.UserAccounts;
+import com.nimbusds.jose.JOSEException;
+import com.nimbusds.jose.jwk.Curve;
+import com.nimbusds.jose.jwk.gen.ECKeyGenerator;
 import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.List;
@@ -45,6 +48,7 @@ class JwtPrincipalFlowIT extends PostgresIntegrationTest {
     registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
     registry.add("spring.datasource.username", POSTGRES::getUsername);
     registry.add("spring.datasource.password", POSTGRES::getPassword);
+    registry.add("kovil.auth.jwt-jwk", JwtPrincipalFlowIT::jwk);
     registry.add("kovil.crypto.data-key", JwtPrincipalFlowIT::randomKey);
     registry.add("kovil.crypto.blind-index-key", JwtPrincipalFlowIT::randomKey);
   }
@@ -81,6 +85,14 @@ class JwtPrincipalFlowIT extends PostgresIntegrationTest {
 
   private static void assertNotServerError(MvcResult result) {
     assertThat(result.getResponse().getStatus()).isLessThan(500).isNotEqualTo(401);
+  }
+
+  private static String jwk() {
+    try {
+      return new ECKeyGenerator(Curve.P_256).keyID("test-key").generate().toJSONString();
+    } catch (JOSEException e) {
+      throw new IllegalStateException(e);
+    }
   }
 
   private static String randomKey() {
