@@ -63,7 +63,7 @@ export default function ProfileScreen() {
           <Txt variant="bodyLg">{t(`shop.localeName.${locale}`)}</Txt>
         </GlassCard>
       </Press>
-      <LanguageSheet visible={picking} onClose={() => setPicking(false)} />
+      {picking ? <LanguageSheet visible onClose={() => setPicking(false)} /> : null}
     </Screen>
   );
 }
