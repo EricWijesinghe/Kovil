@@ -1,9 +1,10 @@
-import { Button, Field, GlassCard, Icon, Press, Txt, color, space } from "@kovil/ui";
+import { Button, Chip, Field, GlassCard, Icon, Press, Txt, color, space } from "@kovil/ui";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { type Address, type AddressCandidate, type AddressRequest, createMyAddress, listMyAddresses, searchAddress } from "../api/address";
 import { ApiError } from "../api/client";
-import { firstAddressError, toAddressRequest, type AddressField } from "../address/validate";
+import { firstAddressError, hasLatin, toAddressRequest, type AddressField } from "../address/validate";
+import { DIAL_CODES, isForeignPhone, toE164 } from "../address/phone";
 import { useT } from "../i18n";
 
 const EMPTY: AddressRequest = { recipient: "", phone: "", countryCode: "KR", postalCode: "", roadAddressKo: "", detail: "" };
@@ -22,6 +23,7 @@ export function AddressPicker({ token, selectedId, onSelect }: {
   const [message, setMessage] = useState<string | null>(null);
   const [field, setField] = useState<AddressField | null>(null);
   const [adding, setAdding] = useState(false);
+  const [dial, setDial] = useState<string>("+82");
 
   useEffect(() => {
     listMyAddresses(token)
@@ -51,11 +53,12 @@ export function AddressPicker({ token, selectedId, onSelect }: {
   };
 
   const save = async () => {
-    const bad = firstAddressError(draft);
+    const full = { ...draft, phone: toE164(dial, draft.phone) };
+    const bad = firstAddressError(full);
     setField(bad);
     if (bad) return;
     try {
-      const saved = await createMyAddress(token, toAddressRequest(draft));
+      const saved = await createMyAddress(token, toAddressRequest(full));
       setAddresses([...addresses, saved]);
       setDraft(EMPTY);
       setAdding(false);
@@ -65,7 +68,12 @@ export function AddressPicker({ token, selectedId, onSelect }: {
     }
   };
 
-  const err = (f: AddressField) => (field === f ? t(f === "phone" ? "address.phoneKrMobile" : "address.required") : undefined);
+  const err = (f: AddressField) => {
+    if (field !== f) return undefined;
+    if (f === "detail" && hasLatin(draft.detail)) return t("address.detailNumbersOnly");
+    return t(f === "phone" ? "address.phoneKrMobile" : "address.required");
+  };
+  const foreign = isForeignPhone(toE164(dial, draft.phone));
 
   return (
     <View style={{ gap: space.sm }} accessibilityLabel={t("address.book")}>
@@ -99,13 +107,19 @@ export function AddressPicker({ token, selectedId, onSelect }: {
           ))}
           <Field label={t("address.recipient")} value={draft.recipient} error={err("recipient")}
             onChangeText={(v) => setDraft({ ...draft, recipient: v })} />
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.xs }} accessibilityLabel={t("address.countryCode")}>
+            {DIAL_CODES.map((code) => (
+              <Chip key={code} label={code} selected={dial === code} onPress={() => setDial(code)} />
+            ))}
+          </View>
           <Field label={t("address.phone")} value={draft.phone} keyboardType="phone-pad" error={err("phone")}
             onChangeText={(v) => setDraft({ ...draft, phone: v })} />
+          {foreign ? <Txt variant="caption" tone={color.danger}>{t("address.phoneForeign")}</Txt> : null}
           <Field label={t("address.postalCode")} value={draft.postalCode} keyboardType="number-pad" error={err("postalCode")}
             onChangeText={(v) => setDraft({ ...draft, postalCode: v })} />
           <Field label={t("address.road")} value={draft.roadAddressKo ?? ""} error={err("roadAddressKo")}
             onChangeText={(v) => setDraft({ ...draft, roadAddressKo: v })} />
-          <Field label={t("address.detail")} value={draft.detail} error={err("detail")}
+          <Field label={t("address.detail")} value={draft.detail} keyboardType="numbers-and-punctuation" error={err("detail")}
             onChangeText={(v) => setDraft({ ...draft, detail: v })} />
           <Button label={t("address.save")} onPress={() => void save()} />
         </GlassCard>

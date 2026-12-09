@@ -19,6 +19,9 @@ import { SellerCheckoutBlock } from "../../src/checkout/SellerCheckoutBlock";
 import { PointsInputBlock } from "../../src/checkout/PointsInputBlock";
 import { redeemError } from "../../src/checkout/pointsMath";
 import { AddressPicker } from "../../src/components/AddressPicker";
+import { DeliveryMemoBlock } from "../../src/checkout/DeliveryMemoBlock";
+import { toDeliveryNote, type MemoChip } from "../../src/checkout/deliveryMemo";
+import { hasLatin } from "../../src/address/validate";
 import { useSession } from "../../src/session/SessionProvider";
 
 /** Checkout: pays for the server-priced cart shipped to the selected address-book entry. */
@@ -27,6 +30,8 @@ export default function CheckoutScreen() {
   const { token } = useSession();
   const { lines, sellers, total } = useCart();
   const [addressId, setAddressId] = useState<string | undefined>(undefined);
+  const [detailHasLetters, setDetailHasLetters] = useState(false);
+  const [memo, setMemo] = useState<{ codes: MemoChip[]; entrance: string }>({ codes: [], entrance: "" });
   const [busy, setBusy] = useState(false);
   const [methodList, setMethodList] = useState<CheckoutMethodList | null>(null);
   const [selection, setSelection] = useState<PayMethodCode | null>(null);
@@ -94,11 +99,12 @@ export default function CheckoutScreen() {
   };
 
   const pay = async () => {
-    if (!token || !addressId || lines.length === 0 || !selection) return;
+    if (!token || !addressId || lines.length === 0 || !selection || detailHasLetters) return;
     setBusy(true);
     setError(null);
     try {
-      const checkout = await createCheckout(token, addressId, idemKey.current, couponIds, validPoints);
+      const note = toDeliveryNote(memo.codes, memo.entrance);
+      const checkout = await createCheckout(token, addressId, idemKey.current, couponIds, validPoints, note);
       await rememberPaymentMethod(token, selection);
       await requestTossPayment(checkout.toss, Platform.OS, toSelection(selection));
     } catch (e) {
@@ -112,10 +118,12 @@ export default function CheckoutScreen() {
     <Screen calm>
       <Txt variant="title">{t("order.checkout")}</Txt>
       <Txt variant="bodyLg">{t("order.address")}</Txt>
-      {token ? <AddressPicker token={token} selectedId={addressId} onSelect={(a) => setAddressId(a.id)} /> : null}
+      {token ? <AddressPicker token={token} selectedId={addressId} onSelect={(a) => { setAddressId(a.id); setDetailHasLetters(hasLatin(a.detail)); }} /> : null}
+      {detailHasLetters ? <Txt tone={color.danger} accessibilityRole="alert">{t("order.memo.detailWarning")}</Txt> : null}
       {sellers.map((seller) => (
         <SellerCheckoutBlock key={seller.sellerId} seller={seller} />
       ))}
+      <DeliveryMemoBlock codes={memo.codes} entrance={memo.entrance} onChange={(next) => { idemKey.current = newIdempotencyKey(); setMemo(next); }} />
       <CouponApplyPanel coupons={usable} selected={couponIds} onChange={changeCoupons} />
       {balance && balance.balance > 0 ? (
         <PointsInputBlock balance={balance.balance} itemsKrw={total} value={points} onChange={changePoints} />
@@ -143,7 +151,7 @@ export default function CheckoutScreen() {
         label={busy ? t("order.paying") : t("order.payNow")}
         kind="pay"
         busy={busy}
-        disabled={!addressId || lines.length === 0 || !selection || validPoints !== points}
+        disabled={!addressId || lines.length === 0 || !selection || validPoints !== points || detailHasLetters}
         onPress={() => void pay()}
       />
     </Screen>
