@@ -11,6 +11,18 @@ public final class AdminRefundDtos {
 
   public record RefundLine(UUID refundId, long amountKrw, Instant createdAt, String approvalNo) {}
 
+  /**
+   * Result of the PG cancel-record check for an overseas card help request. pgStatus is the PG's
+   * raw status and is null unless the check ran (overseas card, refunded, 10 business days or
+   * more).
+   */
+  public record PgCancelCheck(
+      UUID paymentId,
+      int businessDaysElapsed,
+      boolean eligible,
+      String pgStatus,
+      long refundedKrw) {}
+
   public record PaymentRefunds(
       UUID paymentId,
       UUID orderId,

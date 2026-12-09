@@ -125,7 +125,11 @@ public final class OrderDtos {
       Instant createdAt,
       Instant paidAt,
       List<AdminSellerOrderItem> sellers,
-      List<com.kovil.payment.api.PaymentReceipt> payments) {}
+      List<com.kovil.payment.api.PaymentReceipt> payments,
+      List<StatusMoment> history) {}
+
+  /** One status moment of an order, from the order and seller-order timestamps. */
+  public record StatusMoment(String status, Instant at) {}
 
   public record AdminSellerOrderItem(
       UUID id,

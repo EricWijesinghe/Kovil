@@ -27,9 +27,9 @@ describe("i18n", () => {
     expect(format("Missing {{nope}}", {})).toBe("Missing {{nope}}");
   });
 
-  it("defaults the console to en on first visit", () => {
-    expect(CONSOLE_DEFAULT_LOCALE).toBe("en");
-    expect(initialLocale(null, CONSOLE_DEFAULT_LOCALE)).toBe("en");
+  it("defaults the console to ko on first visit", () => {
+    expect(CONSOLE_DEFAULT_LOCALE).toBe("ko");
+    expect(initialLocale(null, CONSOLE_DEFAULT_LOCALE)).toBe("ko");
   });
 
   it("uses the given fallback for first visit when one is given", () => {
