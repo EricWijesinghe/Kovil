@@ -2,9 +2,15 @@
 type Dict = Record<string, unknown>;
 
 const modules = import.meta.glob<Dict>("../../../../packages/i18n/locales/*.json", { import: "default", eager: true });
+// Console-only keys (admin screens) live apart from the customer locales so the customer bundle stays within budget.
+// Only en and ko overlays exist; other locales inherit them through the en fallback.
+const overlays = import.meta.glob<Dict>("../../../../packages/i18n/console/*.json", { import: "default", eager: true });
+
+const localeOf = (path: string): string => path.split("/").pop()!.replace(".json", "");
+const OVERLAYS: Record<string, Dict> = Object.fromEntries(Object.entries(overlays).map(([path, dict]) => [localeOf(path), dict]));
 
 const DICTS: Record<string, Dict> = Object.fromEntries(
-  Object.entries(modules).map(([path, dict]) => [path.split("/").pop()!.replace(".json", ""), dict]),
+  Object.entries(modules).map(([path, dict]) => [localeOf(path), { ...dict, ...OVERLAYS[localeOf(path)] }]),
 );
 
 const RTL = new Set(["ar", "ur"]);

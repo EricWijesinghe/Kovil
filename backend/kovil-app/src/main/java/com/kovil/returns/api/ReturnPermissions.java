@@ -9,7 +9,9 @@ public final class ReturnPermissions {
   public static final String SELLER_WRITE = "seller:return:write";
   public static final String ADMIN_READ = "admin:return:read";
   public static final String MEDIATE = "admin:return:mediate";
-  public static final String DISCRETIONARY_APPROVE = "finance:discretionary:approve";
+
+  /** Finance approval of discretionary refunds; the finance bundle (V93) is exactly this grant. */
+  public static final String DISCRETIONARY_APPROVE = "finance:access";
 
   private ReturnPermissions() {}
 }

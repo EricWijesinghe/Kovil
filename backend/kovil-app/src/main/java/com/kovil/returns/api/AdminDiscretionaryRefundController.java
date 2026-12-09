@@ -60,7 +60,8 @@ public class AdminDiscretionaryRefundController {
       Authentication authentication,
       @PathVariable("id") UUID id,
       @Valid @RequestBody(required = false) DiscretionaryDecision body) {
-    return service.approve(Actor.from(authentication).userId(), id, note(body));
+    return service.approve(
+        Actor.from(authentication).userId(), id, body == null ? null : body.cleanNote());
   }
 
   @PostMapping("/discretionary-refunds/{id}/reject")
@@ -69,10 +70,7 @@ public class AdminDiscretionaryRefundController {
       Authentication authentication,
       @PathVariable("id") UUID id,
       @Valid @RequestBody(required = false) DiscretionaryDecision body) {
-    return service.reject(Actor.from(authentication).userId(), id, note(body));
-  }
-
-  private static String note(DiscretionaryDecision body) {
-    return body == null || body.note() == null ? null : body.note().trim();
+    return service.reject(
+        Actor.from(authentication).userId(), id, body == null ? null : body.cleanNote());
   }
 }

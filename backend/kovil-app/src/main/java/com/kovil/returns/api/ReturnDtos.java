@@ -73,7 +73,12 @@ public final class ReturnDtos {
   public record DiscretionaryRefundRequest(
       @Positive long amountKrw, @NotBlank @Size(max = 500) String reason) {}
 
-  public record DiscretionaryDecision(@Size(max = 500) String note) {}
+  public record DiscretionaryDecision(@Size(max = 500) String note) {
+    /** Trimmed note, or null when none was sent. */
+    public String cleanNote() {
+      return note == null ? null : note.trim();
+    }
+  }
 
   public record RejectRequest(@NotBlank @Size(max = 500) String reason) {}
 

@@ -17,14 +17,12 @@ CREATE TABLE discretionary_refund (
 CREATE UNIQUE INDEX discretionary_refund_open_per_return ON discretionary_refund (return_id) WHERE status = 'PENDING';
 CREATE INDEX discretionary_refund_status_idx ON discretionary_refund (status, requested_at);
 
+-- Approval reuses finance:access (V93): the finance bundle holds only that grant, so no new grant.
 INSERT INTO permission (code, description) VALUES
-    ('admin:return:mediate', 'Staff: request a discretionary refund on a help-requested claim'),
-    ('finance:discretionary:approve', 'Finance: approve or reject a discretionary refund request')
+    ('admin:return:mediate', 'Staff: request a discretionary refund on a help-requested claim')
 ON CONFLICT (code) DO NOTHING;
 INSERT INTO role_permission (role, permission) VALUES
     ('ADMIN', 'admin:return:mediate'),
     ('STAFF', 'admin:return:mediate'),
-    ('DEVELOPER', 'admin:return:mediate'),
-    ('FINANCE', 'finance:discretionary:approve'),
-    ('ADMIN', 'finance:discretionary:approve')
+    ('DEVELOPER', 'admin:return:mediate')
 ON CONFLICT (role, permission) DO NOTHING;
