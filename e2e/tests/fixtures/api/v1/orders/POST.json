@@ -1,0 +1,19 @@
+{
+  "status": 201,
+  "body": {
+    "orderId": "01938a00-0000-7000-8000-0000000000f1",
+    "status": "CREATED",
+    "amountKrw": 100900,
+    "orderName": "Washed Linen Shirt and 1 more",
+    "expiresAt": "2026-12-31T00:00:00Z",
+    "toss": {
+      "clientKey": "test_ck_e2e",
+      "orderId": "KV-E2E-0001",
+      "amount": 100900,
+      "orderName": "Washed Linen Shirt and 1 more",
+      "successUrl": "http://127.0.0.1:8081/checkout/success",
+      "failUrl": "http://127.0.0.1:8081/checkout/fail",
+      "customerKey": "e2e-customer"
+    }
+  }
+}
