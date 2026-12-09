@@ -1432,13 +1432,58 @@
       "perUserLimit": "Per-user limit",
       "totalQuota": "Total quota (blank = unlimited)",
       "sellerUserId": "Seller user ID",
-      "generatedCode": "Coupon code (shown once): {{code}}",
+      "generatedCode": "Coupon code (shown once): {code}",
       "pause": "Pause",
       "resume": "Resume",
       "issue": "Issue to users",
       "userIds": "User IDs (comma separated)",
-      "issued": "Issued to {{count}} users",
-      "redeemed": "Used {{used}} / {{quota}}"
+      "issued": "Issued to {count} users",
+      "redeemed": "Used {used} / {quota}",
+      "fundingPlatform": "Kovil (admin-issued)",
+      "kindFixed": "Fixed amount",
+      "kindPercent": "Percent",
+      "fundingLabel": {
+        "PLATFORM": "Kovil-funded",
+        "SELLER": "Seller-funded"
+      },
+      "kindLabel": {
+        "FIXED": "Fixed amount",
+        "PERCENT": "Percent"
+      },
+      "relativeValidity": "Period",
+      "relativeHint": "{days} days from start (instead of an end date)",
+      "empty": "No coupons yet.",
+      "error": {
+        "name": "Enter a name (up to 120 characters)",
+        "code": "Code: 4-32 letters or digits",
+        "sellerUserId": "Enter a seller user ID",
+        "value": "Enter an amount above 0",
+        "percent": "Percent must be 1 to 100",
+        "cap": "Enter a cap above 0",
+        "minSpend": "Min. spend must be 0 or more",
+        "dates": "End must be after start",
+        "perUserLimit": "Per-user limit must be above 0",
+        "totalQuota": "Total quota must be above 0"
+      }
+    },
+    "review": {
+      "tabAll": "All coupons",
+      "tabSeller": "Seller review",
+      "alert": "Seller coupons are over {threshold}% of active coupons. Review before approving more.",
+      "share": "{seller} of {active} active coupons are seller-funded ({share}%).",
+      "empty": "No seller coupons yet.",
+      "seller": "Seller {id}",
+      "stop": "Stop coupon",
+      "stopped": "Stopped",
+      "stopConfirm": "Stop \"{name}\"? A stopped coupon cannot be claimed, applied or resumed."
+    },
+    "stacking": {
+      "title": "Duplicate coupon rule",
+      "onePerFunding": "One platform + one seller coupon",
+      "allowDuplicates": "Allow duplicate coupons",
+      "save": "Save rule",
+      "hint": "Applies to checkout previews and new reservations.",
+      "saved": "Duplicate coupon rule saved."
     }
   },
   "recs": {
@@ -1951,7 +1996,14 @@
     },
     "deleteProduct": "Delete product",
     "suspendUser": "Suspend account",
-    "keepReport": "Keep (dismiss report)"
+    "keepReport": "Keep (dismiss report)",
+    "sanctionKind": {
+      "WARN": "Warning",
+      "LISTING_REMOVAL": "Listing removal",
+      "SELLING_SUSPENSION": "Selling suspension",
+      "ACCOUNT_SUSPENSION": "Account suspension",
+      "POSTING_RESTRICTION": "Posting restriction"
+    }
   },
   "media": {
     "title": "Media moderation",
@@ -2625,7 +2677,17 @@
     "confirm": "Save and send notice",
     "history": "Rate history",
     "historyEmpty": "No rate versions yet.",
-    "scheduled": "(scheduled)"
+    "scheduled": "(scheduled)",
+    "col": {
+      "item": "Item",
+      "change": "Change",
+      "effective": "Effective"
+    },
+    "previewTitle": "Seller notice preview (sent automatically)",
+    "changedBy": "by admin #{id}",
+    "changedOn": "changed {date}",
+    "payNote": "Buyers pay no extra amount. Overseas card is always charged separately.",
+    "payDeduct": "Deducted from seller settlement by payment method."
   },
   "productDelete": {
     "open": "Delete",
@@ -2776,7 +2838,17 @@
     "none": "None",
     "anomalyEmpty": "No anomalies in this category",
     "elapsed": "{hours} h",
-    "sellerDetail": "Seller detail"
+    "sellerDetail": "Seller detail",
+    "buyerId": "Member ID",
+    "detail": {
+      "open": "Details",
+      "title": "Order detail",
+      "close": "Close",
+      "history": "Status history",
+      "noHistory": "No status changes yet.",
+      "payments": "Payments and refunds",
+      "noPayments": "No payments for this order."
+    }
   },
   "pts": {
     "title": "Points",
@@ -3061,6 +3133,7 @@
       }
     }
   },
+<<<<<<< HEAD
   "seed": {
     "title": "Community seed posts",
     "kind": "Kind",
@@ -3091,5 +3164,72 @@
     "empty": "No notices published yet.",
     "inAppOn": "In-app inbox",
     "inAppOff": "No inbox message"
+=======
+  "communityMod": {
+    "title": "Community moderation",
+    "empty": "No reported posts.",
+    "reports": "{count} reports",
+    "kind": {
+      "OOTD": "OOTD",
+      "QUESTION": "Question"
+    },
+    "status": {
+      "VISIBLE": "Visible",
+      "HIDDEN": "Hidden",
+      "DELETED": "Deleted"
+    },
+    "hide": "Hide post",
+    "delete": "Delete post",
+    "sanction": {
+      "title": "Sanction the author",
+      "kind": "Sanction",
+      "reason": "Reason (required)",
+      "submit": "Apply sanction"
+    }
+  },
+  "fin": {
+    "title": "Finance",
+    "resent": "Cancellation certificate queued for the buyer.",
+    "refunds": {
+      "title": "Refund lookup",
+      "orderId": "Order ID",
+      "overseasOnly": "Overseas card only",
+      "search": "Search",
+      "empty": "No payments found for this order.",
+      "overseas": "Overseas card",
+      "domestic": "Domestic card",
+      "approvalNo": "Cancel approval no.",
+      "resend": "Resend cancellation certificate",
+      "noApprovalNo": "Not reported by the PG yet",
+      "canceledAt": "Cancel approved at",
+      "notCanceled": "Not cancelled",
+      "pgCheck": {
+        "run": "Check PG cancel record",
+        "result": "PG status: {status}",
+        "tooEarly": "{days} of {required} business days have passed. The PG check opens at {required}."
+      }
+    },
+    "statement": {
+      "title": "Weekly settlement statement",
+      "date": "Any day in the week (Mon to Sun, KST)",
+      "run": "Create statement",
+      "payment": "Payment amount",
+      "refund": "Refunds",
+      "payable": "Seller payable",
+      "payout": "Payouts proposed",
+      "net": "Net payable",
+      "salesCommission": "Sales commission",
+      "paymentCommission": "Payment commission",
+      "couponPoint": "Coupon and point coverage",
+      "statement": "Statement amount",
+      "saved": "Saved",
+      "notSaved": "Live figures, not saved",
+      "empty": "No confirmed orders this week.",
+      "save": "Save statement",
+      "proposePayout": "Propose payout batch",
+      "proposed": "{count} payouts proposed.",
+      "payoutLinked": "Payout batch {batch} is linked to this week."
+    }
+>>>>>>> origin/main
   }
 }

@@ -11,6 +11,10 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authorization.AuthenticatedAuthorizationManager;
+import org.springframework.security.authorization.AuthorityAuthorizationManager;
+import org.springframework.security.authorization.AuthorizationManager;
+import org.springframework.security.authorization.AuthorizationManagers;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -19,6 +23,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -105,6 +110,17 @@ class SecurityConfig {
 
   static final String[] ADMIN_ROLES = {"DEVELOPER", "ADMIN", "FINANCE", "STAFF"};
 
+  /** Sole authority of an enrollment-only token (ADR-063 bootstrap); it carries no role. */
+  static final String ENROLL_AUTHORITY = "SCOPE_" + TokenService.ENROLL_SCOPE;
+
+  /** The only routes an enrollment-only token may call, besides logout. */
+  static final String[] ENROLL_ROUTES = {"/v1/admin/mfa/totp/setup", "/v1/admin/mfa/totp/confirm"};
+
+  static final String LOGOUT_ROUTE = "/v1/auth/logout";
+
+  private static final AuthorizationManager<RequestAuthorizationContext> NOT_ENROLLMENT =
+      AuthorizationManagers.not(AuthorityAuthorizationManager.hasAuthority(ENROLL_AUTHORITY));
+
   @Bean
   SecurityFilterChain apiFilterChain(
       HttpSecurity http,
@@ -119,18 +135,29 @@ class SecurityConfig {
         .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(
             auth ->
-                auth.requestMatchers(PUBLIC_ROUTES)
-                    .permitAll()
+                // Enrollment-only tokens reach TOTP setup/confirm and logout; every other
+                // matcher refuses them.
+                auth.requestMatchers(HttpMethod.POST, ENROLL_ROUTES)
+                    .access(
+                        AuthorizationManagers.anyOf(
+                            AuthorityAuthorizationManager.hasAnyRole(ADMIN_ROLES),
+                            AuthorityAuthorizationManager.hasAuthority(ENROLL_AUTHORITY)))
+                    .requestMatchers(HttpMethod.POST, LOGOUT_ROUTE)
+                    .authenticated()
+                    .requestMatchers(PUBLIC_ROUTES)
+                    .access(NOT_ENROLLMENT)
                     .requestMatchers(HttpMethod.GET, PUBLIC_GET_ROUTES)
-                    .permitAll()
+                    .access(NOT_ENROLLMENT)
                     .requestMatchers(HttpMethod.POST, PUBLIC_POST_ROUTES)
-                    .permitAll()
+                    .access(NOT_ENROLLMENT)
                     // Console surface: SELLER and CUSTOMER are refused here, before any controller
                     // runs.
                     .requestMatchers(ADMIN_ROUTES)
                     .hasAnyRole(ADMIN_ROLES)
                     .anyRequest()
-                    .authenticated())
+                    .access(
+                        AuthorizationManagers.allOf(
+                            AuthenticatedAuthorizationManager.authenticated(), NOT_ENROLLMENT)))
         .exceptionHandling(
             ex ->
                 ex.authenticationEntryPoint(
@@ -158,7 +185,13 @@ class SecurityConfig {
     CorsConfiguration config = new CorsConfiguration();
     config.setAllowedOrigins(allowedOrigins);
     config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-    config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Idempotency-Key"));
+    config.setAllowedHeaders(
+        List.of(
+            "Authorization",
+            "Content-Type",
+            "Idempotency-Key",
+            // ADR-063 owner setup code, sent once by the console on email-code verify.
+            "X-Developer-Bootstrap-Token"));
     config.setAllowCredentials(true);
     config.setMaxAge(600L);
     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
@@ -171,8 +204,14 @@ class SecurityConfig {
     return new SubjectPrincipalConverter(accounts, perms);
   }
 
-  /** ROLE_* per role claim, plus every permission those roles hold (ADR-018). */
+  /**
+   * ROLE_* per role claim, plus every permission those roles hold (ADR-018). An enrollment-only
+   * token gets {@link #ENROLL_AUTHORITY} and nothing else.
+   */
   static Collection<GrantedAuthority> authorities(Jwt jwt, RolePermissionService perms) {
+    if (TokenService.ENROLL_SCOPE.equals(jwt.getClaimAsString(TokenService.SCOPE_CLAIM))) {
+      return List.of(new SimpleGrantedAuthority(ENROLL_AUTHORITY));
+    }
     List<String> claim = jwt.getClaimAsStringList("roles");
     if (claim == null) {
       return List.of();

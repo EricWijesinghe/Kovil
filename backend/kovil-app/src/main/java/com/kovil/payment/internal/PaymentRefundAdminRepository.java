@@ -54,6 +54,13 @@ class PaymentRefundAdminRepository {
         .optional();
   }
 
+  Optional<String> paymentKeyOf(UUID paymentId) {
+    return jdbc.sql("SELECT toss_payment_key FROM payment WHERE id = :p")
+        .param("p", paymentId)
+        .query(String.class)
+        .optional();
+  }
+
   List<RefundRow> refundsOf(UUID paymentId) {
     return jdbc.sql(
             "SELECT id, amount_krw, created_at, cancel_approval_no FROM payment_refund"

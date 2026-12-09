@@ -29,7 +29,7 @@ class FeePolicyAdminRepository {
     return jdbc.sql(
             """
             SELECT p.id, p.category_id, c.slug, p.version, p.rate_bp, p.pg_pass_through_bp,
-                   p.effective_from, p.effective_from > now() AS pending
+                   p.effective_from, p.effective_from > now() AS pending, p.changed_by, p.changed_at
               FROM fee_policy p
               LEFT JOIN categories c ON c.id = p.category_id
              ORDER BY p.category_id NULLS FIRST, p.effective_from DESC, p.version DESC""")
@@ -43,7 +43,9 @@ class FeePolicyAdminRepository {
                     rs.getInt("rate_bp"),
                     rs.getInt("pg_pass_through_bp"),
                     rs.getTimestamp("effective_from").toInstant(),
-                    rs.getBoolean("pending")))
+                    rs.getBoolean("pending"),
+                    rs.getObject("changed_by", Long.class),
+                    toInstant(rs.getTimestamp("changed_at"))))
         .list();
   }
 
@@ -78,24 +80,34 @@ class FeePolicyAdminRepository {
       Long categoryId,
       int rateBp,
       int pgPassThroughBp,
-      Instant effectiveFrom) {
+      Instant effectiveFrom,
+      long changedBy,
+      Instant changedAt) {
     jdbc.sql(
             """
-            INSERT INTO fee_policy (id, version, category_id, rate_bp, pg_pass_through_bp, effective_from)
-            VALUES (:id, :version, :cat, :rate, :pg, :at)""")
+            INSERT INTO fee_policy (id, version, category_id, rate_bp, pg_pass_through_bp,
+                                    effective_from, changed_by, changed_at)
+            VALUES (:id, :version, :cat, :rate, :pg, :at, :by, :changedAt)""")
         .param("id", id)
         .param("version", version)
         .param("cat", categoryId, Types.BIGINT)
         .param("rate", rateBp)
         .param("pg", pgPassThroughBp)
         .param("at", Timestamp.from(effectiveFrom))
+        .param("by", changedBy)
+        .param("changedAt", Timestamp.from(changedAt))
         .update();
+  }
+
+  private static Instant toInstant(Timestamp ts) {
+    return ts == null ? null : ts.toInstant();
   }
 
   List<PaymentFeeView> paymentHistory() {
     return jdbc.sql(
             """
-            SELECT id, method, version, rate_bp, effective_from, effective_from > now() AS pending
+            SELECT id, method, version, rate_bp, effective_from, effective_from > now() AS pending,
+                   changed_by, changed_at
               FROM payment_method_fee_policy
              ORDER BY method, effective_from DESC, version DESC""")
         .query(
@@ -106,7 +118,9 @@ class FeePolicyAdminRepository {
                     rs.getInt("version"),
                     rs.getInt("rate_bp"),
                     rs.getTimestamp("effective_from").toInstant(),
-                    rs.getBoolean("pending")))
+                    rs.getBoolean("pending"),
+                    rs.getObject("changed_by", Long.class),
+                    toInstant(rs.getTimestamp("changed_at"))))
         .list();
   }
 
@@ -141,16 +155,26 @@ class FeePolicyAdminRepository {
         .single();
   }
 
-  void insertPayment(UUID id, int version, String method, int rateBp, Instant effectiveFrom) {
+  void insertPayment(
+      UUID id,
+      int version,
+      String method,
+      int rateBp,
+      Instant effectiveFrom,
+      long changedBy,
+      Instant changedAt) {
     jdbc.sql(
             """
-            INSERT INTO payment_method_fee_policy (id, version, method, rate_bp, effective_from)
-            VALUES (:id, :version, :m, :rate, :at)""")
+            INSERT INTO payment_method_fee_policy (id, version, method, rate_bp, effective_from,
+                                                   changed_by, changed_at)
+            VALUES (:id, :version, :m, :rate, :at, :by, :changedAt)""")
         .param("id", id)
         .param("version", version)
         .param("m", method)
         .param("rate", rateBp)
         .param("at", Timestamp.from(effectiveFrom))
+        .param("by", changedBy)
+        .param("changedAt", Timestamp.from(changedAt))
         .update();
   }
 }

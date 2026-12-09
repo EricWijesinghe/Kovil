@@ -7,10 +7,10 @@ describe("console locale default", () => {
     vi.resetModules();
   });
 
-  it("opens in English on a first visit (owner rule: English default UI)", async () => {
+  it("opens in Korean on a first visit (planner design fix: console defaults to ko)", async () => {
     vi.stubGlobal("localStorage", memoryStorage());
     const { LOCALE } = await import("./useT");
-    expect(LOCALE).toBe("en");
+    expect(LOCALE).toBe("ko");
   });
 
   it("keeps a Korean choice a visitor stored", async () => {
