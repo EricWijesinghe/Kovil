@@ -3,6 +3,7 @@ package com.kovil.notify.internal;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.kovil.notify.api.InboxKind;
+import com.kovil.notify.api.NotifyCategory;
 import com.kovil.notify.api.TemplateKey;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -19,6 +20,14 @@ class InboxLinksTest {
   @Test
   void missingOrderNoFallsBackToOrderList() {
     assertThat(InboxLinks.deepLink(TemplateKey.ORDER_PLACED, Map.of())).isEqualTo("/orders");
+  }
+
+  @Test
+  void refundCompletedIsRefundKindLinkingToOrders() {
+    assertThat(InboxLinks.kindFor(TemplateKey.REFUND_COMPLETED)).isEqualTo(InboxKind.REFUND);
+    assertThat(InboxLinks.kindFor(TemplateKey.REFUND_COMPLETED).category())
+        .isEqualTo(NotifyCategory.SERVICE);
+    assertThat(InboxLinks.deepLink(TemplateKey.REFUND_COMPLETED, Map.of())).isEqualTo("/orders");
   }
 
   @Test

@@ -16,6 +16,7 @@ final class InboxLinks {
   static InboxKind kindFor(TemplateKey key) {
     return switch (key) {
       case MARKETING_NOTICE, WISHLIST_PRICE_DROP -> InboxKind.DEAL;
+      case REFUND_COMPLETED -> InboxKind.REFUND;
       default -> InboxKind.ORDER;
     };
   }

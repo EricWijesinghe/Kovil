@@ -57,7 +57,7 @@ Paths: `C:` = `apps/customer/app/(shop)/`, `CA` = `apps/customer/app/(auth)/`, `
 | C-47 | Partial | cancel after preparation |
 | C-48 | Partial | `C:orders/[id].tsx`; tracking partial |
 | C-49 | Partial | `B/notify/api/TemplateKey.java` delay template key |
-| C-50 | Missing | no sold-out auto-refund flow found |
+| C-50 | Partial | sold-out refund + coupon/points restore exist (`OrderService.cancelSoldOut`, `SoldOutRefundIT`); coupon +7 day extension missing |
 | C-51 | Missing | overseas refund certificate absent (`C:orders/refund-missing.tsx` is a separate flow) |
 | C-52 | Partial | purchase confirm; review-points guidance missing |
 | C-53 | Partial | auto-confirm timer (#87) |
@@ -66,7 +66,7 @@ Paths: `C:` = `apps/customer/app/(shop)/`, `CA` = `apps/customer/app/(auth)/`, `
 | C-56 | Partial | defect claim flow; photo rule unverified |
 | C-57 | Missing | not found |
 | C-58 | Partial | `B/chat/api/ChatEscalationController.java` (admin side); buyer-side help request missing |
-| C-59 | Missing | notification kinds lack refund |
+| C-59 | Done | `InboxKind.REFUND` (V9502), `InboxLinks`, `customer/src/inbox` wallet icon; refund template in `TemplateCatalog` |
 | C-60 | Partial | `C:review/[productId].tsx`; points not wired |
 | C-61 | Partial | `B/community/`, `V2056__community.sql` OOTD; tagged-product points unverified |
 | C-62 | Partial | `B/community/internal/CommunityService.java` daily limit |

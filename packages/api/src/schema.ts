@@ -6563,7 +6563,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            kind: "ORDER" | "QNA_ANSWER" | "DEAL" | "FOLLOWED_SHOP";
+            kind: "ORDER" | "QNA_ANSWER" | "DEAL" | "FOLLOWED_SHOP" | "REFUND";
             /** @enum {string} */
             category: "SERVICE" | "MARKETING";
             title: string;
