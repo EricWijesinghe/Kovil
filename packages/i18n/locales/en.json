@@ -584,6 +584,15 @@
         "PAUSED": "Paused",
         "DELISTED": "Delisted",
         "TAKEN_DOWN": "Taken down"
+      },
+      "priceLocked": "Price is locked during a discount.",
+      "quickEdit": {
+        "save": "Save",
+        "cancel": "Cancel",
+        "invalid": "Enter a valid whole number.",
+        "failed": "Could not save. Try again.",
+        "stopSale": "Stop sale",
+        "resumeSale": "Resume sale"
       }
     },
     "wizard": {
