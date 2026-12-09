@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { businessDaysBetween, canCancel, canStartClaim, isSoldOut, paidPhase, shipmentLabel } from "./status";
+import { addBusinessDays, businessDaysBetween, canCancel, canStartClaim, DISPATCH_BUSINESS_DAYS, isSoldOut, paidPhase, shipmentLabel } from "./status";
 import type { Order, Shipment } from "../api/commerceTypes";
 
 const order = (status: Order["status"], sellerStatus: Order["sellers"][number]["status"]): Pick<Order, "status" | "sellers"> => ({
@@ -61,5 +61,14 @@ describe("businessDaysBetween", () => {
   it("is zero for the same day and for a backwards range", () => {
     expect(businessDaysBetween(new Date("2026-12-08T00:00:00Z"), new Date("2026-12-08T23:00:00Z"))).toBe(0);
     expect(businessDaysBetween(new Date("2026-12-10T00:00:00Z"), new Date("2026-12-08T00:00:00Z"))).toBe(0);
+  });
+});
+
+describe("addBusinessDays", () => {
+  it("skips the weekend when counting the dispatch deadline", () => {
+    // 2026-12-09 is a Wednesday; +2 business days is Friday 2026-12-11.
+    expect(addBusinessDays(new Date("2026-12-09T10:00:00Z"), DISPATCH_BUSINESS_DAYS).toISOString().slice(0, 10)).toBe("2026-12-11");
+    // Friday +2 lands on Tuesday.
+    expect(addBusinessDays(new Date("2026-12-11T10:00:00Z"), 2).toISOString().slice(0, 10)).toBe("2026-12-15");
   });
 });
