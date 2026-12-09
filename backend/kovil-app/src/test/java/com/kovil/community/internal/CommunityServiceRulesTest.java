@@ -28,7 +28,29 @@ class CommunityServiceRulesTest {
   private final CommunityRepository repo = mock(CommunityRepository.class);
   private final CommunityService service =
       new CommunityService(
-          repo, mock(RateLimiter.class), translation, mock(ApplicationEventPublisher.class));
+          repo,
+          mock(CommunityModerationRepository.class),
+          mock(RateLimiter.class),
+          translation,
+          mock(ApplicationEventPublisher.class));
+
+  @Test
+  void memberUnderPostingSanctionCannotPostOrComment() {
+    CommunityModerationRepository moderation = mock(CommunityModerationRepository.class);
+    when(moderation.postingBlocked(7L)).thenReturn(true);
+    CommunityService restricted =
+        new CommunityService(
+            repo,
+            moderation,
+            mock(RateLimiter.class),
+            translation,
+            mock(ApplicationEventPublisher.class));
+
+    assertThatThrownBy(() -> restricted.createPost(7L, null)).isInstanceOf(ApiException.class);
+    assertThatThrownBy(() -> restricted.addComment(7L, UUID.randomUUID(), null))
+        .isInstanceOf(ApiException.class);
+    verify(repo, never()).insertPost(anyLong(), any(), any(), any(), any(), any(), any());
+  }
 
   @Test
   void sameOrUnknownLanguageIsShownAsWritten() {

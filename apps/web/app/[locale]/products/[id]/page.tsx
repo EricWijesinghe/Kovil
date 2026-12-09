@@ -15,6 +15,7 @@ import { SizeChart } from "@/components/SizeChart";
 import { ReviewSummary } from "@/components/ReviewSummary";
 import { OpenAppBanner } from "@/components/OpenAppBanner";
 import { ReferralCapture } from "@/components/ReferralCapture";
+import { productView } from "@/lib/productView";
 
 export const revalidate = 300;
 
@@ -33,16 +34,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-type PageProps = Props & { searchParams: Promise<{ ref?: string }> };
+type PageProps = Props & { searchParams: Promise<{ ref?: string; view?: string }> };
 
 export default async function ProductPage({ params, searchParams }: PageProps) {
   const { locale: raw, id } = await params;
   const locale = localeOrNotFound(raw);
-  const [product, reviews, { ref }] = await Promise.all([getProduct(id), getReviewSummary(id), searchParams]);
+  const [product, reviews, { ref, view }] = await Promise.all([getProduct(id), getReviewSummary(id), searchParams]);
   if (!product) notFound();
+  const shown = productView(product, view);
+  const toggleHref = `?${new URLSearchParams({ ...(ref ? { ref } : {}), ...(shown.showOriginal ? {} : { view: "original" }) })}`;
   const url = `${SITE_URL}/${locale}/products/${id}`;
   const seller = product.seller;
-  const image = product.images[0];
+  const image = shown.images[0];
   const available = inStock(product);
   const off = product.compareAtKrw && product.compareAtKrw > product.priceKrw
     ? Math.round((1 - product.priceKrw / product.compareAtKrw) * 100)
@@ -66,10 +69,15 @@ export default async function ProductPage({ params, searchParams }: PageProps) {
       />
       <JsonLd data={productLd(product, url, reviews ?? undefined)} />
       <JsonLd data={breadcrumbLd(crumbs)} />
-      {image ? <ProductGallery images={product.images} alt={product.title} thumbLabel={t(locale, "w.product.gallery")} productId={product.id} /> : null}
+      {image ? <ProductGallery images={shown.images} alt={shown.title} thumbLabel={t(locale, "w.product.gallery")} productId={product.id} /> : null}
       <div className="k-detail-info">
         <span className="k-card-brand">{product.brand}</span>
-        <h1>{product.title}</h1>
+        <h1>{shown.title}</h1>
+        {shown.showChip ? (
+          <a className="k-chip" href={toggleHref}>
+            {t(locale, shown.showOriginal ? "pdp.chip.original" : "pdp.chip.translated")}
+          </a>
+        ) : null}
         <div className="k-buy">
           <p className="k-detail-price">
             <span className="k-price">{formatKrw(product.priceKrw, locale)}</span>
