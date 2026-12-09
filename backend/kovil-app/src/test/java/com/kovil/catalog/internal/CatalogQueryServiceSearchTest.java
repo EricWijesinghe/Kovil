@@ -9,6 +9,7 @@ import static org.mockito.Mockito.when;
 import com.kovil.catalog.api.CatalogDtos.ListRequest;
 import com.kovil.catalog.api.CatalogDtos.ProductListPage;
 import com.kovil.seller.api.SellerApi;
+import com.kovil.seller.api.SellerShippingFees;
 import com.kovil.system.SettingsService;
 import java.time.Instant;
 import java.util.List;
@@ -57,6 +58,7 @@ class CatalogQueryServiceSearchTest {
             mock(ProductRepository.class),
             facets,
             mock(SellerApi.class),
+            mock(SellerShippingFees.class),
             semantic,
             mock(SettingsService.class),
             mock(CatalogCache.class));

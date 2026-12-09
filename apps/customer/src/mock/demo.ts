@@ -137,7 +137,7 @@ export function demoResponse(path: string, method: string): unknown {
   if (method === "GET" && pathname === "/v1/orders") return { items: demoOrderSummaries(), nextCursor: null };
   if (method === "POST" && pathname === "/v1/orders/preview") {
     const total = cartTotal(demoCartLines());
-    return { itemsKrw: total, discountKrw: 0, totalKrw: total };
+    return { itemsKrw: total, discountKrw: 0, shippingKrw: 0, totalKrw: total };
   }
   const order = /^\/v1\/orders\/([^/]+)$/.exec(pathname);
   if (method === "GET" && order?.[1]) return demoOrder(decodeURIComponent(order[1]));

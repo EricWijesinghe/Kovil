@@ -7185,6 +7185,7 @@ components:
       - variants
       - sizeChart
       - seller
+      - shippingKrw
       properties:
         id:
           $ref: '#/components/schemas/Id'
@@ -7225,6 +7226,14 @@ components:
             $ref: '#/components/schemas/SizeRow'
         seller:
           $ref: '#/components/schemas/SellerIdentity'
+        shippingKrw:
+          description: Buyer shipping fee to this seller at the product price (server quote)
+          $ref: '#/components/schemas/Money'
+        freeShippingMinKrw:
+          description: Price at which the fee becomes free; null when the seller offers none
+          type: integer
+          format: int64
+          nullable: true
     SellerProductDraft:
       type: object
       required:
@@ -7993,6 +8002,7 @@ components:
       - sellerId
       - identity
       - subtotalKrw
+      - shippingKrw
       - items
       properties:
         sellerId:
@@ -8001,6 +8011,14 @@ components:
           $ref: '#/components/schemas/SellerIdentity'
         subtotalKrw:
           $ref: '#/components/schemas/Money'
+        shippingKrw:
+          description: Buyer shipping fee to this seller for subtotalKrw (server quote)
+          $ref: '#/components/schemas/Money'
+        freeShippingMinKrw:
+          description: Sub-total at which the fee becomes free; null when the seller offers none
+          type: integer
+          format: int64
+          nullable: true
         items:
           type: array
           items:
@@ -9730,12 +9748,16 @@ components:
       required:
       - itemsKrw
       - discountKrw
+      - shippingKrw
       - totalKrw
       properties:
         itemsKrw:
           type: integer
           format: int64
         discountKrw:
+          type: integer
+          format: int64
+        shippingKrw:
           type: integer
           format: int64
         totalKrw:

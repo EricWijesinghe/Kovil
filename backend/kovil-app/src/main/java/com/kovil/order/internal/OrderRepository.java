@@ -49,33 +49,37 @@ class OrderRepository {
       UUID addressId,
       long items,
       long discount,
+      long shipping,
       long points,
       long total,
       Instant expires) {
     jdbc.sql(
             "INSERT INTO orders (id, order_no, buyer_id, address_id, status, items_krw, discount_krw,"
-                + " points_krw, total_krw, reservation_expires_at) VALUES (:id, :no, :buyer, :addr,"
-                + " 'PENDING_PAYMENT', :items, :discount, :points, :total, :exp)")
+                + " shipping_krw, points_krw, total_krw, reservation_expires_at) VALUES (:id, :no,"
+                + " :buyer, :addr, 'PENDING_PAYMENT', :items, :discount, :shipping, :points, :total,"
+                + " :exp)")
         .param("id", id)
         .param("no", orderNo)
         .param("buyer", buyerId)
         .param("addr", addressId)
         .param("items", items)
         .param("discount", discount)
+        .param("shipping", shipping)
         .param("points", points)
         .param("total", total)
         .param("exp", Timestamp.from(expires))
         .update();
   }
 
-  void insertSellerOrder(UUID id, UUID orderId, long sellerId, long subtotal) {
+  void insertSellerOrder(UUID id, UUID orderId, long sellerId, long subtotal, long shipping) {
     jdbc.sql(
-            "INSERT INTO seller_orders (id, order_id, seller_id, status, subtotal_krw, payable_krw)"
-                + " VALUES (:id, :oid, :seller, 'PENDING_PAYMENT', :sub, :sub)")
+            "INSERT INTO seller_orders (id, order_id, seller_id, status, subtotal_krw, payable_krw,"
+                + " shipping_krw) VALUES (:id, :oid, :seller, 'PENDING_PAYMENT', :sub, :sub, :ship)")
         .param("id", id)
         .param("oid", orderId)
         .param("seller", sellerId)
         .param("sub", subtotal)
+        .param("ship", shipping)
         .update();
   }
 

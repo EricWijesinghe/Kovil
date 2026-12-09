@@ -2,13 +2,15 @@ import { Glass, Press, Price, Txt, color, formatKrw, radius, space } from "@kovi
 import { Ionicons } from "@expo/vector-icons";
 import { View } from "react-native";
 import { useT } from "../i18n";
-import { FREE_SHIP_KRW, shippingFee, type CartLine } from "./math";
-import { freeShipProgress } from "./selection";
+import { type CartLine } from "./math";
+import { shippingDisplay } from "./selection";
 
-/** One seller's lines with its own shipping fee and free-shipping progress (each seller ships separately). */
-export function CartSellerGroup({ name, subtotalKrw, lines, selected, onToggle, onQty, onRemove, onOption }: {
+/** One seller's lines with the server's shipping fee and free-shipping progress (each seller ships separately). */
+export function CartSellerGroup({ name, subtotalKrw, shippingKrw, freeShippingMinKrw, lines, selected, onToggle, onQty, onRemove, onOption }: {
   name?: string | undefined;
   subtotalKrw: number;
+  shippingKrw?: number | undefined;
+  freeShippingMinKrw?: number | null | undefined;
   lines: readonly CartLine[];
   selected: readonly string[];
   onToggle: (key: string) => void;
@@ -17,23 +19,30 @@ export function CartSellerGroup({ name, subtotalKrw, lines, selected, onToggle, 
   onOption: (line: CartLine) => void;
 }) {
   const { t } = useT();
-  const fee = shippingFee(subtotalKrw);
+  const shipping = shippingKrw === undefined ? null : shippingDisplay(subtotalKrw, shippingKrw, freeShippingMinKrw);
   return (
     <Glass radius={radius.lg} style={{ padding: space.md, gap: space.sm }}>
       {name ? <Txt variant="bodyLg">{name}</Txt> : null}
       {lines.map((l) => (
         <LineRow key={l.key} line={l} on={selected.includes(l.key)} onToggle={() => onToggle(l.key)} onQty={(q) => onQty(l.key, q)} onRemove={() => onRemove(l.key)} onOption={() => onOption(l)} />
       ))}
-      <View style={{ gap: space.xs }}>
-        {fee === 0 ? (
-          <Txt variant="caption" tone={color.savings.text}>{t("shop.freeShipping")}</Txt>
-        ) : (
-          <Txt variant="caption" dim>{t("cart.moreForFree", { amount: formatKrw(FREE_SHIP_KRW - subtotalKrw) })}</Txt>
-        )}
-        <View style={{ height: 4, borderRadius: 2, backgroundColor: color.glassBorder, overflow: "hidden" }}>
-          <View style={{ width: `${freeShipProgress(subtotalKrw, FREE_SHIP_KRW)}%`, height: 4, backgroundColor: color.savings.text }} />
+      {shipping === null ? null : (
+        <View style={{ gap: space.xs }}>
+          {shipping.kind === "free" ? (
+            <Txt variant="caption" tone={color.savings.text}>{t("shop.freeShipping")}</Txt>
+          ) : (
+            <Txt variant="caption" dim>{t("cart.shippingFee", { amount: formatKrw(shipping.feeKrw) })}</Txt>
+          )}
+          {shipping.kind === "fee" && shipping.moreForFreeKrw !== undefined ? (
+            <>
+              <Txt variant="caption" dim>{t("cart.moreForFree", { amount: formatKrw(shipping.moreForFreeKrw) })}</Txt>
+              <View style={{ height: 4, borderRadius: 2, backgroundColor: color.glassBorder, overflow: "hidden" }}>
+                <View style={{ width: `${shipping.progress ?? 0}%`, height: 4, backgroundColor: color.savings.text }} />
+              </View>
+            </>
+          ) : null}
         </View>
-      </View>
+      )}
     </Glass>
   );
 }
