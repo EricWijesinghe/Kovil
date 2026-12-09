@@ -7,5 +7,7 @@ public enum SupportCategory {
   PAYMENT,
   PRODUCT,
   ACCOUNT,
-  OTHER
+  OTHER,
+  /** Seller silent on an order before purchase confirmation. Needs an ORDER source. */
+  SELLER_NO_RESPONSE
 }

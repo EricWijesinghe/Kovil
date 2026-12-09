@@ -55,5 +55,6 @@ export const sendChatMessage = (token: string | undefined, threadId: string, bod
     ...auth(token),
   });
 
-export const openChatThread = (token: string | undefined, sellerId: number, productId?: number) =>
-  apiRequest<ChatThreadView>("/v1/chat/threads", { method: "POST", body: { sellerId, productId }, ...auth(token) });
+/** Opens (or re-opens) the buyer-seller thread; an order id ties the thread to that order (claim chat, C-31). */
+export const openChatThread = (token: string | undefined, sellerId: number, productId?: number, orderId?: string) =>
+  apiRequest<ChatThreadView>("/v1/chat/threads", { method: "POST", body: { sellerId, productId, orderId }, ...auth(token) });

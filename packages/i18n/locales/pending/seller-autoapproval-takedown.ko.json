@@ -16,7 +16,8 @@
       "IMAGE_THEFT": "타인의 이미지 도용",
       "PRICING_ERROR": "가격 오류",
       "OTHER": "기타"
-    }
+    },
+    "openOrders": "진행 중 주문 {count}건"
   },
   "seller": {
     "product": {

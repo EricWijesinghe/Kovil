@@ -17,5 +17,11 @@ public interface ProductPricingApi {
    */
   void applyPrice(UUID productPublicId, long priceKrw, Long compareAtKrw);
 
+  /**
+   * Locks or unlocks seller price edits while a period discount is open. A locked product rejects
+   * seller price PATCHes (409 PRICE_LOCKED) so the discount's restore cannot drop them.
+   */
+  void setPriceLocked(UUID productPublicId, boolean locked);
+
   record ProductPrice(long priceKrw, Long compareAtKrw) {}
 }
