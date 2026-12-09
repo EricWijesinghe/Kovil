@@ -5,6 +5,7 @@ import com.kovil.audit.AuditWriter;
 import com.kovil.seller.api.SellerClaimQuery;
 import com.kovil.seller.api.SellerOrderQuery;
 import com.kovil.seller.api.SellerWithdrawalDtos.WithdrawalView;
+import com.kovil.seller.api.SellerWithdrawalRequested;
 import com.kovil.seller.api.SettlementHoldQuery;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.security.Actor;
@@ -12,6 +13,7 @@ import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
 import java.time.Instant;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -26,18 +28,21 @@ public class SellerWithdrawalService {
   private final SellerClaimQuery claims;
   private final SettlementHoldQuery holds;
   private final AuditWriter audit;
+  private final ApplicationEventPublisher events;
 
   public SellerWithdrawalService(
       SellerWithdrawalRepository repo,
       SellerOrderQuery orders,
       SellerClaimQuery claims,
       SettlementHoldQuery holds,
-      AuditWriter audit) {
+      AuditWriter audit,
+      ApplicationEventPublisher events) {
     this.repo = repo;
     this.orders = orders;
     this.claims = claims;
     this.holds = holds;
     this.audit = audit;
+    this.events = events;
   }
 
   @Transactional(readOnly = true)
@@ -60,6 +65,7 @@ public class SellerWithdrawalService {
     }
     UUID id = Ids.newUuidV7();
     Instant since = insert(id, sellerId);
+    events.publishEvent(new SellerWithdrawalRequested(sellerId));
     audit.append(
         new AuditEvent(
             sellerId,

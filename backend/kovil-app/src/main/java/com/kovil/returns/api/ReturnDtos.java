@@ -26,7 +26,8 @@ public final class ReturnDtos {
       @Size(max = 500) String reasonNote,
       @Min(1) @Max(99) int qty,
       UUID exchangeSkuId,
-      @Size(max = 5) List<@NotBlank String> photoKeys,
+      /** C-33 claim evidence: RETURN media uploads owned by the buyer, READY before use. */
+      @Size(max = 5) List<@NotNull UUID> photoMediaIds,
       /** Required when the order was paid by virtual account (see ReturnQuoteView). */
       @Valid RefundAccountBody refundAccount) {}
 

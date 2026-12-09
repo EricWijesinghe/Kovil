@@ -15,12 +15,12 @@ describe("waitForReady", () => {
 
   it("fails fast when moderation rejects the document", async () => {
     mocked.mockResolvedValueOnce({ status: "REJECTED" });
-    await expect(waitForReady("t", "m1", noSleep)).rejects.toThrow("document rejected");
+    await expect(waitForReady("t", "m1", noSleep)).rejects.toThrow("media rejected");
   });
 
   it("gives up after the poll budget", async () => {
     mocked.mockResolvedValue({ status: "UPLOADED" });
-    await expect(waitForReady("t", "m1", noSleep)).rejects.toThrow("document not ready");
+    await expect(waitForReady("t", "m1", noSleep)).rejects.toThrow("media not ready");
     mocked.mockReset();
   });
 });
