@@ -97,7 +97,6 @@
     "queueEmpty": "Hàng đợi đã trống",
     "noAccess": "Tài khoản này không có quyền truy cập vận hành",
     "searchUsers": "Tìm theo số điện thoại hoặc tên",
-    "marketing": "Tiếp thị · ô quảng cáo",
     "newTile": "Ô mới",
     "tileTitle": "Tiêu đề",
     "tileSubtitle": "Phụ đề",
@@ -183,16 +182,6 @@
     "orderBuyer": "Người mua",
     "orderTotal": "Tổng cộng",
     "orderPlaced": "Đặt lúc",
-    "campaignNew": "Chiến dịch mới",
-    "campaignBudget": "Ngân sách (KRW)",
-    "campaignStart": "Bắt đầu",
-    "campaignEnd": "Kết thúc",
-    "campaignHtml": "HTML quảng cáo (chỉ HTML + CSS)",
-    "campaignHtmlHint": "Script, iframe và thuộc tính sự kiện sẽ bị xóa khi xuất bản.",
-    "campaignPreview": "Xem trước (hộp cát, nguồn riêng)",
-    "campaignSave": "Lưu bản nháp",
-    "campaignActive": "Đang chạy",
-    "campaignEnded": "Đã kết thúc",
     "auditActor": "Mã người thực hiện",
     "auditAction": "Hành động",
     "auditFrom": "Từ",
@@ -206,7 +195,6 @@
     "statusActive": "Đang hoạt động",
     "statusSuspended": "Đã đình chỉ",
     "userSearch": "Tìm theo tên hoặc số điện thoại",
-    "campaignTitle": "Tiêu đề",
     "more": "Tải thêm"
   },
   "w": {
@@ -266,10 +254,6 @@
     "news": {
       "title": "Tin tức"
     },
-    "campaign": {
-      "sponsored": "Được tài trợ",
-      "frameTitle": "{title}"
-    },
     "consent": {
       "title": "Cookie và phân tích",
       "body": "Chúng tôi chỉ dùng cookie phân tích khi bạn đồng ý. Lưu trữ cần thiết luôn được bật.",
@@ -320,7 +304,7 @@
     "browse": "Khám phá",
     "cart": "Giỏ hàng",
     "account": "Tài khoản",
-    "search": "Tìm kiếm",
+    "searchLabel": "Tìm kiếm",
     "searchPlaceholder": "Tìm quần áo, thương hiệu",
     "close": "Đóng",
     "back": "Quay lại",
@@ -329,7 +313,6 @@
     "tagline": "Phong cách tươi mới, giá công bằng",
     "seeNew": "Xem hàng mới về",
     "bannerSlot": "Banner chiến dịch",
-    "sponsoredLabel": "Được tài trợ",
     "empty": "Chưa có gì ở đây",
     "loadError": "Không thể tải. Hãy kiểm tra kết nối của bạn.",
     "retry": "Thử lại",
@@ -697,101 +680,10 @@
     "unbalanced": "Bút toán không cân đối (phải bằng 0)"
   },
   "gr": {
-    "ads": {
-      "title": "Chiến dịch quảng cáo",
-      "empty": "Chưa có chiến dịch nào."
-    },
-    "campaign": {
-      "new": "Chiến dịch mới",
-      "detail": "Chiến dịch",
-      "status": "Trạng thái",
-      "name": "Tên chiến dịch",
-      "owner": "Loại chủ sở hữu",
-      "ownerId": "Mã chủ sở hữu",
-      "partnerId": "Mã đối tác (bắt buộc với đối tác và CPA)",
-      "pricing": "Mô hình giá",
-      "bid": "Giá thầu CPC tối đa (KRW)",
-      "cpaCap": "Giới hạn CPA (KRW)",
-      "budget": "Ngân sách (KRW)",
-      "pacing": "Nhịp phân phối",
-      "start": "Bắt đầu",
-      "end": "Kết thúc",
-      "save": "Tạo chiến dịch"
-    },
-    "owner": {
-      "STAFF": "Nhân viên",
-      "SELLER": "Người bán",
-      "PARTNER": "Đối tác"
-    },
-    "pricing": {
-      "CPC": "Trả theo lượt nhấp",
-      "FIXED": "Giá cố định (theo lượt hiển thị)",
-      "CPA": "Trả theo lượt chuyển đổi"
-    },
-    "pacing": {
-      "EVEN": "Phân phối đều",
-      "ASAP": "Càng sớm càng tốt"
-    },
     "status": {
-      "ACTIVE": "Đang chạy",
-      "PAUSED": "Tạm dừng",
-      "ENDED": "Đã kết thúc",
       "DRAFT": "Bản nháp",
       "PUBLISHED": "Đã xuất bản",
       "ARCHIVED": "Đã lưu trữ"
-    },
-    "flight": {
-      "title": "Vị trí hiển thị",
-      "hint": "Mỗi đợt chạy đặt chiến dịch này vào một vị trí hiển thị.",
-      "placement": "Vị trí hiển thị",
-      "locales": "Ngôn ngữ",
-      "localesHint": "Phân cách bằng dấu phẩy, để trống nghĩa là mọi ngôn ngữ",
-      "weight": "Trọng số (1–1000)",
-      "add": "Thêm vị trí hiển thị",
-      "added": "Đã thêm {count} vị trí hiển thị trong phiên này"
-    },
-    "placement": {
-      "HOME_BANNER": "Banner trang chủ",
-      "CATEGORY_BANNER": "Banner danh mục",
-      "SEARCH_BANNER": "Banner tìm kiếm",
-      "CAMPAIGN_LANDING": "Trang đích chiến dịch",
-      "SELLER_PROMOTION": "Khuyến mãi người bán",
-      "SPONSORED_PRODUCT": "Sản phẩm được tài trợ",
-      "SPONSORED_CATEGORY": "Danh mục được tài trợ"
-    },
-    "creative": {
-      "title": "Nội dung quảng cáo",
-      "new": "Nội dung mới",
-      "empty": "Chưa có nội dung quảng cáo nào.",
-      "kind": "Loại nội dung",
-      "block": "Khối",
-      "html": "HTML",
-      "variant": "Biến thể (nhãn A/B)",
-      "locale": "Ngôn ngữ",
-      "headline": "Tiêu đề chính (tối đa 60)",
-      "cta": "Nhãn nút kêu gọi (tối đa 20)",
-      "imageUrl": "Liên kết ảnh (https)",
-      "ctaUrl": "Liên kết nút (https)",
-      "save": "Gửi xét duyệt",
-      "previewTitle": "Xem trước nội dung (hộp cát, không chạy script)"
-    },
-    "review": {
-      "REVIEW": "Đang xét duyệt",
-      "APPROVED": "Đã duyệt",
-      "REJECTED": "Bị từ chối",
-      "approve": "Duyệt",
-      "reject": "Từ chối"
-    },
-    "ab": {
-      "title": "Kết quả A/B",
-      "empty": "Chưa có kết quả biến thể nào.",
-      "caption": "Kết quả biến thể A/B",
-      "variant": "Biến thể",
-      "impressions": "Lượt hiển thị",
-      "clicks": "Lượt nhấp",
-      "ctr": "CTR",
-      "cvr": "CVR",
-      "cpa": "CPA"
     },
     "cms": {
       "title": "Tiêu đề",
@@ -824,22 +716,6 @@
       "landing": "Trang đích"
     },
     "err": {
-      "name": "Nhập tên chiến dịch (tối đa 120)",
-      "owner": "Nhập mã chủ sở hữu",
-      "budget": "Ngân sách tối thiểu là 1 KRW",
-      "bid": "Giá thầu tối đa tối thiểu là 1 KRW",
-      "partner": "Bắt buộc nhập mã đối tác",
-      "cpaCap": "Giới hạn CPA tối thiểu là 1 KRW",
-      "schedule": "Thời gian kết thúc phải sau thời gian bắt đầu",
-      "variant": "Biến thể: chữ cái, chữ số, _ hoặc - (tối đa 16)",
-      "headline": "Bắt buộc nhập tiêu đề chính (tối đa 60)",
-      "cta": "Nhãn nút kêu gọi tối đa 20 ký tự",
-      "imageUrl": "Liên kết ảnh phải là https",
-      "ctaUrl": "Liên kết nút phải là https",
-      "htmlScript": "Không cho phép script và liên kết javascript:",
-      "htmlFrame": "Không cho phép iframe và đối tượng nhúng",
-      "htmlHandler": "Không cho phép trình xử lý sự kiện nội tuyến (on*)",
-      "htmlSize": "HTML không được vượt quá 200 KB",
       "slug": "Slug: chữ cái thường, chữ số, dấu gạch ngang (tối đa 96)",
       "titleRequired": {
         "en": "Bắt buộc nhập tiêu đề tiếng Anh",
@@ -852,7 +728,6 @@
       "bodyBlocks": "Nội dung tối đa 100 khối"
     },
     "nav": {
-      "ads": "Quảng cáo",
       "cms": "Nội dung"
     }
   },
@@ -1695,8 +1570,6 @@
       "conversion": "Tỷ lệ chuyển đổi",
       "payoutPending": "Thanh toán đang chờ",
       "payoutSent": "Đã gửi",
-      "adSpend": "Chi phí quảng cáo",
-      "adSpendSoon": "Sẽ có khi nền tảng quảng cáo ra mắt",
       "questions": "Câu hỏi cần trả lời"
     },
     "ship": {
@@ -1995,7 +1868,6 @@
       "shipping": "Vận chuyển và đơn vị giao",
       "returns": "Trả hàng",
       "promo": "Khuyến mãi, phiếu và điểm",
-      "ads": "Quảng cáo",
       "notify": "Thông báo",
       "i18n": "Ngôn ngữ",
       "search": "Tìm kiếm và đề xuất",
@@ -2084,11 +1956,5 @@
       "lockoutGuard": "Việc này có thể khóa bạn khỏi bảng điều khiển. Giữ IP hiện tại hoặc đăng ký TOTP trước.",
       "allowlistInvalid": "Một hoặc nhiều dải IP không phải CIDR hợp lệ."
     }
-  },
-  "launchAd": {
-    "label": "Quảng cáo",
-    "hideToday": "Không hiển thị hôm nay",
-    "skip": "Bỏ qua",
-    "skipIn": "Bỏ qua sau {seconds} giây"
   }
 }

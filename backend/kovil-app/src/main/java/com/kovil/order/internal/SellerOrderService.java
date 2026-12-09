@@ -5,6 +5,7 @@ import static com.kovil.order.internal.OrderState.SHIPPED;
 
 import com.kovil.address.api.CourierAddressPort;
 import com.kovil.address.api.CourierAddressPort.CourierAddress;
+import com.kovil.order.api.OrderDtos.CancelRequest;
 import com.kovil.order.api.OrderDtos.SellerOrder;
 import com.kovil.order.api.OrderDtos.ShipmentRequest;
 import com.kovil.order.api.OrderEvents.OrderShipped;
@@ -83,7 +84,7 @@ public class SellerOrderService {
   public SellerOrder markShipped(long sellerId, UUID id, ShipmentRequest request) {
     String carrier =
         requireText(request == null ? null : request.carrierCode(), "carrierCode")
-            .toUpperCase(Locale.ROOT);
+            .toUpperCase(java.util.Locale.ROOT);
     String trackingNo = requireText(request == null ? null : request.trackingNo(), "trackingNo");
     requireKnownTracking(carrier, trackingNo);
     SellerOrderRow group = lock(sellerId, id);
@@ -158,9 +159,22 @@ public class SellerOrderService {
 
   /** The order's aggregate state is the earliest state among its seller groups. */
   private void syncOrder(UUID orderId) {
-    List<OrderState> states =
-        repo.sellerOrders(orderId).stream().map(SellerOrderRow::status).toList();
-    repo.updateOrderStatus(orderId, OrderState.aggregate(states), null);
+    repo.syncAggregate(orderId);
+  }
+
+  @Transactional
+  public void approveCancelRequest(long sellerId, UUID requestId) {
+    orders.approveCancelRequest(sellerId, requestId);
+  }
+
+  @Transactional
+  public void rejectCancelRequest(long sellerId, UUID requestId) {
+    orders.rejectCancelRequest(sellerId, requestId);
+  }
+
+  @Transactional(readOnly = true)
+  public List<CancelRequest> pendingCancelRequests(long sellerId) {
+    return orders.pendingCancelRequests(sellerId);
   }
 
   private static String requireText(String value, String field) {

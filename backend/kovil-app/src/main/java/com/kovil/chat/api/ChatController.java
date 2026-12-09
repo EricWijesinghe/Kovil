@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -31,8 +32,9 @@ public class ChatController {
 
   @GetMapping("/v1/chat/threads")
   @PreAuthorize("hasAuthority('" + ChatPermissions.READ + "')")
-  public List<ThreadView> listThreads(Authentication authentication) {
-    return service.listThreads(Actor.from(authentication).userId());
+  public List<ThreadView> listThreads(
+      Authentication authentication, @RequestParam(name = "lang", required = false) String lang) {
+    return service.listThreads(Actor.from(authentication).userId(), lang);
   }
 
   @PostMapping("/v1/chat/threads")
@@ -46,8 +48,10 @@ public class ChatController {
   @GetMapping("/v1/chat/threads/{threadId}/messages")
   @PreAuthorize("hasAuthority('" + ChatPermissions.READ + "')")
   public List<MessageView> listMessages(
-      Authentication authentication, @PathVariable("threadId") UUID threadId) {
-    return service.listMessages(Actor.from(authentication).userId(), threadId);
+      Authentication authentication,
+      @PathVariable("threadId") UUID threadId,
+      @RequestParam(name = "lang", required = false) String lang) {
+    return service.listMessages(Actor.from(authentication).userId(), threadId, lang);
   }
 
   @PostMapping("/v1/chat/threads/{threadId}/messages")
@@ -57,7 +61,8 @@ public class ChatController {
       Authentication authentication,
       @PathVariable("threadId") UUID threadId,
       @Valid @RequestBody SendMessageRequest request) {
-    return service.send(Actor.from(authentication).userId(), threadId, request.body());
+    return service.send(
+        Actor.from(authentication).userId(), threadId, request.body(), request.photoIds());
   }
 
   @PostMapping("/v1/chat/threads/{threadId}/read")

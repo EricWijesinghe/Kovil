@@ -11,6 +11,11 @@ spring:
   threads:
     virtual:
       enabled: true
+  task:
+    scheduling:
+      # Scheduled jobs (payment, tracking, settlement, republish) share this pool; 1 thread let one stuck job starve the rest.
+      pool:
+        size: 4
   datasource:
     url: ${DATABASE_URL}
     username: ${DATABASE_USER}
@@ -100,11 +105,6 @@ kovil:
       # Web ISR purge on product change (F14-02). Empty = skipped, pages expire by revalidate=300.
       url: ${KOVIL_WEB_REVALIDATE_URL:}
       secret: ${KOVIL_WEB_REVALIDATE_SECRET:}
-  ads:
-    # Sandboxed creative origin (ADR-035). Empty = creative frames 404 (fail closed).
-    usercontent-origin: ${KOVIL_ADS_USERCONTENT_ORIGIN:}
-    web-origin: ${KOVIL_ADS_WEB_ORIGIN:}
-    media-origin: ${KOVIL_ADS_MEDIA_ORIGIN:}
   juso:
     base-url: ${JUSO_BASE_URL:https://business.juso.go.kr}
     confm-key: ${JUSO_CONFM_KEY:}

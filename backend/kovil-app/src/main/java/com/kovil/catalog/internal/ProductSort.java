@@ -9,7 +9,8 @@ enum ProductSort {
   NEWEST("DESC", "<"),
   PRICE_ASC("ASC", ">"),
   PRICE_DESC("DESC", "<"),
-  POPULAR("DESC", "<");
+  POPULAR("DESC", "<"),
+  REVIEWS("DESC", "<");
 
   private final String direction;
   private final String keysetOp;
