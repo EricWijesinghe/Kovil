@@ -29,7 +29,7 @@ class ShipmentRepository {
                 """
             INSERT INTO shipment (id, seller_order_id, carrier_code, tracking_no)
             VALUES (:id, :so, :carrier, :tracking)
-            ON CONFLICT (carrier_code, tracking_no) DO NOTHING
+            ON CONFLICT (seller_order_id, carrier_code, tracking_no) DO NOTHING
             """)
             .param("id", id)
             .param("so", sellerOrderId)
