@@ -2,11 +2,10 @@ package com.kovil.system.fx;
 
 import java.util.List;
 
-/** Currencies a customer can pick for the second price line. Mirrors apps/customer fxMath. */
+/** Foreign currencies with a display rate. Mirrors DISPLAY_CURRENCIES (minus KRW) in apps/customer prefs. */
 public final class FxCurrencies {
 
-  public static final List<String> SUPPORTED =
-      List.of("USD", "JPY", "CNY", "EUR", "GBP", "THB", "VND");
+  public static final List<String> SUPPORTED = List.of("USD", "JPY", "CNY", "VND", "MXN");
 
   private FxCurrencies() {}
 }

@@ -7,11 +7,16 @@ describe("parseDisplayPrefs", () => {
   });
 
   it("keeps valid stored values", () => {
-    expect(parseDisplayPrefs('{"currency":"JPY","sizeSystem":"IN"}')).toEqual({ currency: "JPY", sizeSystem: "IN" });
+    expect(parseDisplayPrefs('{"currency":"VND","sizeSystem":"IN"}')).toEqual({ currency: "VND", sizeSystem: "IN" });
   });
 
   it("falls back per field on bad values and corrupt JSON", () => {
-    expect(parseDisplayPrefs('{"currency":"KRW","sizeSystem":"EU"}')).toEqual(DEFAULT_DISPLAY_PREFS);
+    expect(parseDisplayPrefs('{"currency":"EUR","sizeSystem":"EU"}')).toEqual(DEFAULT_DISPLAY_PREFS);
     expect(parseDisplayPrefs("{not json")).toEqual(DEFAULT_DISPLAY_PREFS);
+  });
+
+  it("maps the legacy USD flag to the USD currency", () => {
+    expect(parseDisplayPrefs('{"showUsd":true,"sizeSystem":"CM"}').currency).toBe("USD");
+    expect(parseDisplayPrefs('{"showUsd":false}').currency).toBe("KRW");
   });
 });
