@@ -16,6 +16,7 @@ import com.kovil.catalog.api.ProductTakenDown;
 import com.kovil.catalog.api.TakedownReason;
 import com.kovil.shared.web.ApiException;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -112,6 +113,49 @@ class ProductReviewServiceTest {
     verifyNoInteractions(events);
   }
 
+  @Test
+  void dayQueueBoundsTheSeoulDayWindowInTheDatabase() {
+    service.queue(null, 20, LocalDate.of(2026, 12, 9), false);
+
+    verify(products)
+        .pageReview(
+            null,
+            21,
+            Instant.parse("2026-12-08T15:00:00Z"),
+            Instant.parse("2026-12-09T15:00:00Z"),
+            false);
+  }
+
+  @Test
+  void editedDayQueueUsesTheSameWindow() {
+    service.queue(null, 20, LocalDate.of(2026, 12, 9), true);
+
+    verify(products)
+        .pageReview(
+            null,
+            21,
+            Instant.parse("2026-12-08T15:00:00Z"),
+            Instant.parse("2026-12-09T15:00:00Z"),
+            true);
+  }
+
+  @Test
+  void queueWithoutDayStaysPendingOnly() {
+    service.queue(null, 20, null, false);
+
+    verify(products).pageReview(null, 21, null, null, false);
+  }
+
+  @Test
+  void reportTakedownOfAnAlreadyRemovedProductIsANoOp() {
+    stubRow(ProductStatus.TAKEN_DOWN, 3L);
+
+    service.takeDownFromReport(PID, 7L, new TakedownRequest(TakedownReason.IMAGE_THEFT, null));
+
+    verify(products, never()).setTakedown(anyLong(), any(), any(), anyLong());
+    verifyNoInteractions(events);
+  }
+
   private void stubRow(ProductStatus status, long version) {
     ProductRow row =
         new ProductRow(
@@ -133,6 +177,8 @@ class ProductReviewServiceTest {
             Instant.now(),
             Instant.now(),
             null,
+            null,
+            Instant.EPOCH,
             null);
     when(products.findByPublicId(PID, true)).thenReturn(Optional.of(row));
     when(products.findByPublicId(PID, false)).thenReturn(Optional.of(row));

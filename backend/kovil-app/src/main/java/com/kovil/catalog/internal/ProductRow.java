@@ -23,4 +23,6 @@ record ProductRow(
     Instant submittedAt,
     Instant updatedAt,
     String takedownReason,
-    String modelInfo) {}
+    String modelInfo,
+    Instant createdAt,
+    Instant takenDownAt) {}
