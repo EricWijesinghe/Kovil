@@ -31,28 +31,45 @@ test.describe("Flow 5: instant cancel and overseas card refund notice", () => {
     await expect(page.getByRole("button", { name: "Cancel order", exact: true })).toBeVisible();
   });
 
-  test("step 3 instant cancel confirmation sheet shows the refund amount and reason picker", async ({ page }) => {
+  test("step 3 instant cancel confirmation sheet shows the refund amount and reason picker", async ({
+    page,
+  }) => {
     await openDemo(page, "/orders/o-2612002");
     await page.getByRole("button", { name: "Cancel order", exact: true }).click();
     await expect(page.getByText(/Refund to your card/)).toBeVisible();
     await expect(page.getByText("Changed my mind", { exact: true })).toBeVisible();
   });
 
-  test.fixme(
-    "step 4 cancel complete shows overseas card refund notice (3–10 business days, approval number)",
-    fixme("no post-cancel refund notice screen; cancel API is not served by the demo export"),
-    async ({ page }) => {
-      await openDemo(page, "/orders/o-2612001");
-      await expect(page.getByText(/3.{1,2}10 business days/)).toBeVisible();
-    },
-  );
+  test("step 4 cancel complete shows the refund notice with cancel no., approval status and refund-missing link", async ({
+    page,
+  }) => {
+    await openDemo(page, "/orders/o-2612002");
+    await page.getByRole("button", { name: "Cancel order", exact: true }).click();
+    await page.getByRole("button", { name: "Cancel order", exact: true }).last().click();
+    await expect(page.getByText("Order cancelled. Refund requested.", { exact: true })).toBeVisible();
+    await expect(page.getByText(/3.{1,2}10 business days/)).toBeVisible();
+    await expect(
+      page.getByText("The approval number appears here once your card company reports the cancel."),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Cancellation certificate (PDF)", exact: true }),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Don't see the refund?", exact: true })).toBeVisible();
+  });
 
-  test.fixme(
-    "step 5 refund not showing: approval number and cancellation certificate, Request help from Kovil after 10 business days",
-    fixme("third-stage refund notice and Request help from Kovil button are not built"),
-    async ({ page }) => {
-      await openDemo(page, "/orders/o-2612001");
-      await expect(page.getByRole("button", { name: "Request help from Kovil" })).toBeVisible();
-    },
-  );
+  test("step 5 refund not showing: approval number, certificate and Request help from Kovil after 10 business days", async ({
+    page,
+  }) => {
+    await openDemo(page, "/orders/o-2612002");
+    await page.getByRole("button", { name: "Cancel order", exact: true }).click();
+    await page.getByRole("button", { name: "Cancel order", exact: true }).last().click();
+    await page.getByRole("button", { name: "Don't see the refund?", exact: true }).click();
+    await expect(page.getByText("Don't see the refund?", { exact: true }).first()).toBeVisible();
+    await expect(page.getByText("Approval no. Pending", { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Cancellation certificate (PDF)", exact: true }),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Request help from Kovil" })).toBeVisible();
+    await expect(page.getByText("Available after 10 business days.")).toBeVisible();
+  });
 });

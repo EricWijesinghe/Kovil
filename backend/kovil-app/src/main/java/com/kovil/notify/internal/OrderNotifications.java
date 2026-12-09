@@ -5,6 +5,7 @@ import com.kovil.notify.api.TemplateKey;
 import com.kovil.order.api.OrderDelivered;
 import com.kovil.order.api.OrderEvents.OrderPlaced;
 import com.kovil.order.api.OrderEvents.OrderShipped;
+import com.kovil.order.api.PurchaseAutoConfirmed;
 import com.kovil.payment.api.PaymentEvents.PaymentConfirmed;
 import com.kovil.payment.api.PaymentEvents.RefundCompleted;
 import java.util.Map;
@@ -62,6 +63,14 @@ class OrderNotifications {
         NotifyCategory.SERVICE,
         TemplateKey.REFUND_COMPLETED,
         Map.of("amount", String.valueOf(event.amountKrw())));
+  }
+
+  void onPurchaseAutoConfirmed(PurchaseAutoConfirmed event) {
+    notify.enqueue(
+        event.buyerId(),
+        NotifyCategory.SERVICE,
+        TemplateKey.PURCHASE_AUTO_CONFIRMED,
+        Map.of("orderNo", event.orderId().toString()));
   }
 
   void onOrderDelivered(OrderDelivered event) {

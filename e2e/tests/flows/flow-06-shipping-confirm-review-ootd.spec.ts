@@ -20,10 +20,12 @@ test.describe("Flow 6: shipping, purchase confirmation, review and OOTD points",
   test("step 3 delivered order offers Confirm purchase", async ({ page }) => {
     await openDemo(page, "/orders/o-2611003");
     await expect(page.getByRole("button", { name: "Confirm purchase", exact: true })).toBeVisible();
+    await expect(page.getByText(/Auto-confirms on /)).toBeVisible();
   });
 
-  // fixme: not on main: getByText('Confirm purchase?', { exact: true }) missing in demo export
-  test.fixme("step 4 confirm sheet warns that exchange and returns become hard after confirming", async ({ page }) => {
+  test("step 4 confirm sheet warns that exchange and returns become hard after confirming", async ({
+    page,
+  }) => {
     await openDemo(page, "/orders/o-2611003");
     await page.getByRole("button", { name: "Confirm purchase", exact: true }).click();
     await expect(page.getByText("Confirm purchase?", { exact: true })).toBeVisible();

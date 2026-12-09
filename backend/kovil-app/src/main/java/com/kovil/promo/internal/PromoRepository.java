@@ -265,6 +265,19 @@ class PromoRepository {
         .list();
   }
 
+  /** Sold-out: an ended coupon of this order gets a fresh window ending at until. */
+  void extendEndedForSoldOut(UUID orderId, Instant now, Instant until) {
+    jdbc.sql(
+            "UPDATE promo_coupon c SET ends_at = :until"
+                + " FROM promo_redemption r"
+                + " WHERE c.id = r.coupon_id AND r.order_id = :order AND r.state <> 'RELEASED'"
+                + "   AND c.ends_at <= :now")
+        .param("order", orderId)
+        .param("now", Timestamp.from(now))
+        .param("until", Timestamp.from(until))
+        .update();
+  }
+
   void releaseRedemptions(UUID orderId, Instant now) {
     jdbc.sql(
             "WITH released AS (UPDATE promo_redemption r SET state = 'RELEASED'"

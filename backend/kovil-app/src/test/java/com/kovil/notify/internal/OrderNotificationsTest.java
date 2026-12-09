@@ -9,6 +9,7 @@ import com.kovil.notify.api.TemplateKey;
 import com.kovil.order.api.OrderDelivered;
 import com.kovil.order.api.OrderEvents.OrderPlaced;
 import com.kovil.order.api.OrderEvents.OrderShipped;
+import com.kovil.order.api.PurchaseAutoConfirmed;
 import com.kovil.payment.api.PaymentEvents.PaymentConfirmed;
 import com.kovil.payment.api.PaymentEvents.RefundCompleted;
 import java.time.Instant;
@@ -46,6 +47,18 @@ class OrderNotificationsTest {
             eq(NotifyCategory.SERVICE),
             eq(TemplateKey.ORDER_RECEIPT),
             eq(Map.of("orderNo", ORDER.toString(), "amount", "15000")));
+  }
+
+  @Test
+  void autoConfirmedPurchaseTellsBuyerOnce() {
+    listener.onPurchaseAutoConfirmed(new PurchaseAutoConfirmed(ORDER, UUID.randomUUID(), BUYER));
+
+    verify(notify)
+        .enqueue(
+            eq(BUYER),
+            eq(NotifyCategory.SERVICE),
+            eq(TemplateKey.PURCHASE_AUTO_CONFIRMED),
+            eq(Map.of("orderNo", ORDER.toString())));
   }
 
   @Test

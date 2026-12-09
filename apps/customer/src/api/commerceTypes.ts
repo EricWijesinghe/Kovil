@@ -33,7 +33,16 @@ export interface Order extends OrderSummary {
   shippingKrw: number;
   paidAt?: string | null;
   cancelReason?: string | null;
-  sellers: Array<{ sellerId: string; status: SellerOrderStatus; items: OrderItem[]; shipment: Shipment | null }>;
+  /** Set once the order is cancelled; the refund-day count starts here, not at order time. */
+  cancelledAt?: string | null;
+  /** Card company cancel approval number; null until the PG reports it. */
+  refundApprovalNo?: string | null;
+  sellers: Array<{
+    sellerId: string;
+    status: SellerOrderStatus;
+    items: OrderItem[];
+    shipment: Shipment | null;
+  }>;
 }
 
 export interface NotifyChannels {

@@ -51,7 +51,7 @@ class OrderSoldOutTest {
     service.cancelSoldOut(orderId);
 
     verify(payments).cancelForOrder(orderId, OrderService.SOLD_OUT_REASON, null);
-    verify(promo).release(orderId);
+    verify(promo).releaseAfterSoldOut(orderId);
     verify(inventory).release(orderId);
     verify(timeDeals).release(orderId);
   }
@@ -103,6 +103,7 @@ class OrderSoldOutTest {
   }
 
   private SellerOrderRow group(OrderState status) {
-    return new SellerOrderRow(UUID.randomUUID(), orderId, 3L, status, 10_000L, null, null, null);
+    return new SellerOrderRow(
+        UUID.randomUUID(), orderId, 3L, status, 10_000L, null, null, null, null);
   }
 }

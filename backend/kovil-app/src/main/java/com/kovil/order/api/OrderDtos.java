@@ -51,7 +51,8 @@ public final class OrderDtos {
       long unitPriceKrw,
       long lineTotalKrw) {}
 
-  public record Shipment(String carrierCode, String trackingNo, Instant shippedAt) {}
+  public record Shipment(
+      String carrierCode, String trackingNo, Instant shippedAt, Instant deliveredAt) {}
 
   public record SellerOrder(
       UUID id, String status, long subtotalKrw, List<OrderItem> items, Shipment shipment) {}
@@ -67,7 +68,9 @@ public final class OrderDtos {
       Instant createdAt,
       Instant paidAt,
       List<SellerOrder> sellers,
-      String cancelReason) {}
+      String cancelReason,
+      Instant cancelledAt,
+      String refundApprovalNo) {}
 
   public record OrderSummary(
       UUID id, String orderNo, String status, long totalKrw, Instant createdAt) {}

@@ -10,6 +10,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.kovil.order.api.PurchaseAutoConfirmed;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shipping.api.PurchaseConfirmation;
 import com.kovil.shipping.api.PurchaseConfirmed;
@@ -44,8 +45,8 @@ class PurchaseConfirmationTest {
     when(repo.confirmDelivered(eq(order), isNull(), eq(NOW), eq(ShippingPolicy.BATCH_SIZE)))
         .thenReturn(
             List.of(
-                new ShipmentRepository.ConfirmedRef(first, order),
-                new ShipmentRepository.ConfirmedRef(second, order)));
+                new ShipmentRepository.ConfirmedRef(first, order, 1L),
+                new ShipmentRepository.ConfirmedRef(second, order, 1L)));
 
     PurchaseConfirmation result = service.confirmPurchase(BUYER, order);
 
@@ -87,13 +88,14 @@ class PurchaseConfirmationTest {
 
   @Test
   void autoRunUsesWindowCutoffAndSameEventPath() {
-    PurchaseConfirmationJob job = new PurchaseConfirmationJob(confirmer, clock, DAYS);
+    PurchaseConfirmationJob job = new PurchaseConfirmationJob(confirmer, events, clock, DAYS);
     UUID sellerOrder = UUID.randomUUID();
     Instant cutoff = NOW.minus(Duration.ofDays(DAYS));
     when(repo.confirmDelivered(isNull(), eq(cutoff), eq(NOW), eq(ShippingPolicy.BATCH_SIZE)))
-        .thenReturn(List.of(new ShipmentRepository.ConfirmedRef(sellerOrder, order)));
+        .thenReturn(List.of(new ShipmentRepository.ConfirmedRef(sellerOrder, order, 1L)));
 
     assertThat(job.confirmDue()).isEqualTo(1);
     verify(events).publishEvent(new PurchaseConfirmed(order, sellerOrder, NOW));
+    verify(events).publishEvent(new PurchaseAutoConfirmed(order, sellerOrder, 1L));
   }
 }

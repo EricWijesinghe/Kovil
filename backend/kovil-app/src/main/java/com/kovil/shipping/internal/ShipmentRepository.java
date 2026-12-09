@@ -200,7 +200,8 @@ class ShipmentRepository {
                 updated_at = now(), version = so.version + 1
             FROM due
             WHERE so.id = due.id
-            RETURNING so.id, so.order_id
+            RETURNING so.id, so.order_id,
+                (SELECT o.buyer_id FROM orders o WHERE o.id = so.order_id) AS buyer_id
             """)
         .param("order", orderId)
         .param("cutoff", cutoff == null ? null : Timestamp.from(cutoff))
@@ -209,11 +210,13 @@ class ShipmentRepository {
         .query(
             (rs, n) ->
                 new ConfirmedRef(
-                    rs.getObject("id", UUID.class), rs.getObject("order_id", UUID.class)))
+                    rs.getObject("id", UUID.class),
+                    rs.getObject("order_id", UUID.class),
+                    rs.getLong("buyer_id")))
         .list();
   }
 
   record SellerOrderRef(UUID orderId, String status) {}
 
-  record ConfirmedRef(UUID sellerOrderId, UUID orderId) {}
+  record ConfirmedRef(UUID sellerOrderId, UUID orderId, long buyerId) {}
 }

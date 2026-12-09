@@ -2,6 +2,7 @@ package com.kovil.payment.api;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /** Entry point for the order module. Other modules never import payment internals. */
@@ -48,4 +49,12 @@ public interface PaymentApi {
    * @throws com.kovil.shared.web.ApiException 404 when the order is not the buyer's
    */
   List<PaymentReceipt> receiptsForOrder(long buyerId, UUID orderId);
+
+  /**
+   * The latest completed refund of the buyer's order (approval number, amount, time), or empty
+   * while nothing has been refunded.
+   *
+   * @throws com.kovil.shared.web.ApiException 404 when the order is not the buyer's
+   */
+  Optional<CancellationCertificate> cancellationCertificate(long buyerId, UUID orderId);
 }

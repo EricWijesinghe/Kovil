@@ -175,7 +175,11 @@ public class OrderService {
       repo.updateSellerOrderStatus(group.id(), CANCELLED);
     }
     inventory.release(order.id());
-    promo.release(order.id());
+    if (SOLD_OUT_REASON.equals(reason)) {
+      promo.releaseAfterSoldOut(order.id());
+    } else {
+      promo.release(order.id());
+    }
     timeDeals.release(order.id());
     payments.cancelForOrder(order.id(), reason, refundAccount); // retry-safe
     events.publishEvent(new OrderCancelled(order.id(), order.buyerId(), reason));

@@ -55,4 +55,10 @@ public interface PromoApi {
    * Returns the order's redemptions to the coupon quota, for failure, timeout, cancel or refund.
    */
   void release(UUID orderId);
+
+  /**
+   * Sold-out return: like {@link #release}, but a coupon that already ended is given a fresh window
+   * so the buyer can use the returned coupon (c-order-soldout).
+   */
+  void releaseAfterSoldOut(UUID orderId);
 }
