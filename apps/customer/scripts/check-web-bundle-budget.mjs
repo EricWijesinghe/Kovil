@@ -12,7 +12,10 @@ import { budgetProblems, initialScripts, sellerLeaks, sumSizes } from "./web-bun
 // interaction quality); reduce via #170 seller split + icon tree-shaking.
 // 2026-12-09: +1 KB for seller shell group labels and wired seller pending keys in the eager i18n dictionary (+704 B, PR #500).
 // 2026-12-09: +~1.7 KB over the CI-measured 3201327 (margin for next slice) for guest-cart sign-in merge (C-05) and KR mobile address validation (C-37, PR #586).
-const BUDGET_BYTES = 3_203_000;
+// 2026-12-09: main already measured 3203550 (over by 550 B) after PR #589. C-45..C-47 payment-complete, instant-cancel and cancel-request
+// copy adds ~8 KB of eager en+ko locale text (Korean is escaped in the bundle), no cheap trim fits. CI measured 3211433 on PR #613;
+// move the c2-orders locale dictionaries behind a lazy loader to lower it again.
+const BUDGET_BYTES = 3_212_000;
 
 const app = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(app, "dist");
