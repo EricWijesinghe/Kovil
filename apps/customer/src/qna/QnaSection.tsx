@@ -5,6 +5,7 @@ import type { QuestionView } from "../api/qna";
 import { useT } from "../i18n";
 import { useSession } from "../session/SessionProvider";
 import { useProductQuestions } from "./useProductQuestions";
+import { signInHref } from "../auth/signInHref";
 
 /** Product page Q&A: paged public questions, secret ones masked, and an ask entry for signed-in users. */
 export function QnaSection({ productId }: { productId: string }) {
@@ -12,7 +13,7 @@ export function QnaSection({ productId }: { productId: string }) {
   const { token } = useSession();
   const qna = useProductQuestions(productId, locale);
 
-  const ask = () => (token ? router.push(`/qna/ask/${productId}`) : router.push("/sign-in"));
+  const ask = () => (token ? router.push(`/qna/ask/${productId}`) : router.push(signInHref(`/(shop)/qna/ask/${productId}`)));
 
   return (
     <View style={{ gap: space.md }} accessibilityLabel={t("qna.title")}>

@@ -1,7 +1,10 @@
 // ADR-029: en and ko are canonical; other locales fall back to en. Keys live in packages/i18n/locales.
 type Dict = Record<string, unknown>;
 
-const modules = import.meta.glob<Dict>("../../../../packages/i18n/locales/*.json", { import: "default", eager: true });
+const modules = import.meta.glob<Dict>(
+  ["../../../../packages/i18n/locales/*.json", "../../../../packages/i18n/locales/pending/*.{en,ko}.json"],
+  { import: "default", eager: true },
+);
 
 // Console-only keys (review, delete, fee table) live in packages/i18n/console so the customer bundle does not ship them.
 const overlays = import.meta.glob<Dict>("../../../../packages/i18n/console/*.json", { import: "default", eager: true });
@@ -22,11 +25,17 @@ const mergeDict = (base: Dict, overlay: Dict): Dict =>
 
 const OVERLAYS: Record<string, Dict> = Object.fromEntries(Object.entries(overlays).map(([path, dict]) => [fileName(path), dict]));
 
+// Pending en/ko batches (feature keys) merge into their locale; otherwise those keys would show raw (P0-1).
+const BASES: Record<string, Dict> = {};
+for (const [path, dict] of Object.entries(modules)) {
+  const file = fileName(path);
+  const name = path.includes("/pending/") ? file.split(".").pop()! : file;
+  if (path.includes("/pending/") && name !== "en" && name !== "ko") continue;
+  BASES[name] = mergeDict(BASES[name] ?? {}, dict);
+}
+
 const DICTS: Record<string, Dict> = Object.fromEntries(
-  Object.entries(modules).map(([path, dict]) => {
-    const name = fileName(path);
-    return [name, OVERLAYS[name] ? mergeDict(dict, OVERLAYS[name]) : dict];
-  }),
+  Object.entries(BASES).map(([name, dict]) => [name, OVERLAYS[name] ? mergeDict(dict, OVERLAYS[name]) : dict]),
 );
 
 const RTL = new Set(["ar", "ur"]);
