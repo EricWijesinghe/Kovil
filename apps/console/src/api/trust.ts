@@ -8,9 +8,7 @@ export const REPORT_DECISIONS = ["DISMISS", "ACTION"] as const;
 export type ReportDecision = (typeof REPORT_DECISIONS)[number];
 
 /** Mirrors TrustDtos.SanctionKind. */
-export const SANCTION_KINDS = ["WARN", "LISTING_REMOVAL", "SELLING_SUSPENSION", "ACCOUNT_SUSPENSION", "POSTING_RESTRICTION"] as const;
-/** Kinds that target a user (PRODUCT subjects take WARN or LISTING_REMOVAL). */
-export const USER_SANCTION_KINDS = ["WARN", "SELLING_SUSPENSION", "ACCOUNT_SUSPENSION", "POSTING_RESTRICTION"] as const satisfies readonly SanctionKind[];
+export const SANCTION_KINDS = ["WARN", "LISTING_REMOVAL", "SELLING_SUSPENSION", "ACCOUNT_SUSPENSION"] as const;
 export type SanctionKind = (typeof SANCTION_KINDS)[number];
 
 export const TRUST_REASONS = ["COUNTERFEIT", "PROHIBITED", "FRAUD", "HARASSMENT", "OTHER"] as const;
@@ -62,13 +60,13 @@ export interface ReportDecisionBody {
   decision: ReportDecision;
   kind?: SanctionKind;
   reason?: string;
+  /** Coded catalog takedown reason; required when a product report is actioned. */
+  takedownReason?: string;
 }
 
-/** Mirrors TrustDtos.SanctionRequest. The server rejects `type`; a USER subject takes a user kind. */
 export interface CreateSanctionBody {
-  subjectType: "USER";
-  targetPublicId: string;
-  kind: (typeof USER_SANCTION_KINDS)[number];
+  userId: string;
+  type: SanctionType;
   reason: string;
   expiresAt: string | null;
 }

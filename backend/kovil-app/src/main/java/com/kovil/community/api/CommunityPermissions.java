@@ -8,12 +8,8 @@ import org.springframework.security.core.Authentication;
 public final class CommunityPermissions {
 
   public static final String WRITE = "community:write";
-
-  /**
-   * Staff moderation of reported posts. Mirrors the {@code community:moderate} row seeded by
-   * V10206.
-   */
   public static final String MODERATE = "community:moderate";
+  public static final String SANCTION = "community:sanction";
 
   /** Viewer id for guests: real user ids start at 1. */
   public static final long NO_VIEWER = 0L;

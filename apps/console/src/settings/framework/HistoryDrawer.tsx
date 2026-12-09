@@ -21,7 +21,7 @@ export function HistoryDrawer(props: HistoryDrawerProps) {
     if (e.key === "Escape") onClose();
   };
   return (
-    <aside role="dialog" aria-modal="true" aria-labelledby="history-title" onKeyDown={escape} className="flex max-h-[80vh] w-full flex-col gap-3 overflow-y-auto rounded-3xl bg-white p-5 shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
+    <aside role="dialog" aria-modal="true" aria-labelledby="history-title" onKeyDown={escape} className="flex max-h-[80vh] w-full flex-col gap-3 overflow-y-auto rounded-3xl bg-white p-5 ">
       <header className="flex items-center justify-between gap-2">
         <h2 id="history-title" className="font-mono text-base font-semibold text-[#1D1D1F]">{settingKey}</h2>
         <button type="button" onClick={onClose} className="rounded-full px-3 py-1 text-sm text-[#1D1D1F] ring-1 ring-[rgba(60,60,67,0.16)]">{t("cc.history.close")}</button>

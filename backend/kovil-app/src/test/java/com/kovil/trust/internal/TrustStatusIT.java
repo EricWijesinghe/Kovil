@@ -80,21 +80,6 @@ class TrustStatusIT extends PostgresIntegrationTest {
   }
 
   @Test
-  void postingRestrictionBlocksPostingOnly() {
-    long user = insertUser();
-    Instant now = CLOCK.instant();
-    sanctions.insert(
-        UUID.randomUUID(),
-        sanction(SubjectType.USER, user, null, SanctionKind.POSTING_RESTRICTION, null),
-        user,
-        now);
-
-    assertThat(status.postingRestricted(user)).isTrue();
-    assertThat(status.sellingSuspended(user)).isFalse();
-    assertThat(status.accountSuspended(user)).isFalse();
-  }
-
-  @Test
   void listingRemovalAppliesToProductOnly() {
     long seller = insertUser();
     long product = insertProduct(seller);

@@ -1,26 +1,29 @@
 import type { ApiClient } from "./client";
-import type { Page } from "./types";
 
-/** Mirrors CommunityDtos.ModerationAction. HIDE and DELETE both reclaim the author's points. */
-export const MODERATION_ACTIONS = ["HIDE", "DELETE"] as const;
-export type ModerationAction = (typeof MODERATION_ACTIONS)[number];
+// Contract: backend AdminCommunityController (/v1/admin/community).
+export type CommunityRestrictionKind = "POSTING_RESTRICTED" | "SUSPENDED";
 
-/** Mirrors CommunityDtos.ReportedPost. `authorId` is the author's public id, never the internal id. */
 export interface ReportedPost {
-  id: string;
-  kind: "OOTD" | "QUESTION";
-  body: string;
-  authorId: string;
+  postId: string;
+  kind: string;
   status: "VISIBLE" | "HIDDEN" | "DELETED";
   reportCount: number;
+  bodyPreview: string;
+  authorId: string;
   createdAt: string;
 }
 
-export const createCommunityApi = (client: ApiClient) => ({
-  /** Posts with at least one report, newest first. Permission community:moderate. */
-  reports: (cursor?: string) => client.get<Page<ReportedPost>>("/v1/admin/community/reports", { cursor }),
-  moderate: (postId: string, action: ModerationAction) =>
-    client.send<void>("POST", `/v1/admin/community/posts/${postId}/moderation`, { action }),
-});
+export interface RestrictionView {
+  kind: CommunityRestrictionKind;
+  endsAt: string | null;
+}
 
-export type CommunityApi = ReturnType<typeof createCommunityApi>;
+export const createCommunityApi = (api: ApiClient) => ({
+  reports: (limit?: number) => api.get<ReportedPost[]>("/v1/admin/community/reports", { limit: limit === undefined ? undefined : String(limit) }),
+  hide: (postId: string) => api.send<void>("POST", `/v1/admin/community/posts/${encodeURIComponent(postId)}/hide`),
+  restore: (postId: string) => api.send<void>("POST", `/v1/admin/community/posts/${encodeURIComponent(postId)}/restore`),
+  remove: (postId: string) => api.send<void>("POST", `/v1/admin/community/posts/${encodeURIComponent(postId)}/delete`),
+  restrict: (memberId: string, kind: CommunityRestrictionKind, reason: string) =>
+    api.send<RestrictionView>("POST", `/v1/admin/community/members/${encodeURIComponent(memberId)}/restrictions`, { kind, reason }),
+  lift: (memberId: string) => api.send<void>("POST", `/v1/admin/community/members/${encodeURIComponent(memberId)}/restrictions/lift`),
+});

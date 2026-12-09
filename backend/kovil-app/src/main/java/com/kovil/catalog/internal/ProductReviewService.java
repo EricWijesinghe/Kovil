@@ -8,6 +8,9 @@ import com.kovil.catalog.api.ProductApproved;
 import com.kovil.catalog.api.ProductTakenDown;
 import com.kovil.catalog.api.TakedownReason;
 import com.kovil.shared.web.CursorPage;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
@@ -19,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ProductReviewService {
 
   private static final int MAX_REASON = 500;
+  private static final ZoneId SEOUL = ZoneId.of("Asia/Seoul");
 
   private final ProductRepository products;
   private final ProductViews views;
@@ -31,9 +35,31 @@ public class ProductReviewService {
     this.events = events;
   }
 
+  /**
+   * Pending queue, or with {@code day} (Asia/Seoul) the registered or, if {@code edited}, the
+   * edited-that-day list.
+   */
   @Transactional(readOnly = true)
-  public CursorPage<ReviewItem> queue(String cursor, int size) {
-    List<ProductRow> rows = products.pageReview(CatalogCursor.decode(cursor), size + 1);
+  public CursorPage<ReviewItem> queue(String cursor, int size, LocalDate day, boolean edited) {
+    Instant from = day == null ? null : day.atStartOfDay(SEOUL).toInstant();
+    Instant to = day == null ? null : day.plusDays(1).atStartOfDay(SEOUL).toInstant();
+    List<ProductRow> rows =
+        products.pageReview(CatalogCursor.decode(cursor), size + 1, from, to, edited);
+    CursorPage<ProductRow> page =
+        CursorPage.of(
+            rows, size, r -> new CatalogCursor(r.submittedAt().toString(), r.id()).position());
+    return new CursorPage<>(
+        page.items().stream().map(views::reviewItem).toList(), page.nextCursor());
+  }
+
+  /** Products submitted on one Seoul day (default today), any review state except drafts. */
+  @Transactional(readOnly = true)
+  public CursorPage<ReviewItem> registeredOn(LocalDate day, String cursor, int size) {
+    LocalDate seoulDay = day == null ? LocalDate.now(SEOUL) : day;
+    Instant from = seoulDay.atStartOfDay(SEOUL).toInstant();
+    Instant to = seoulDay.plusDays(1).atStartOfDay(SEOUL).toInstant();
+    List<ProductRow> rows =
+        products.pageReview(CatalogCursor.decode(cursor), size + 1, from, to, false);
     CursorPage<ProductRow> page =
         CursorPage.of(
             rows, size, r -> new CatalogCursor(r.submittedAt().toString(), r.id()).position());
@@ -90,6 +116,15 @@ public class ProductReviewService {
     products.setTakedown(row.id(), reason.name(), memo.isEmpty() ? null : memo, reviewerId);
     events.publishEvent(new ProductTakenDown(publicId, row.sellerUserId(), row.title(), reason));
     return views.reviewDetail(find(publicId, false));
+  }
+
+  /** Trust-upheld takedown. A product already taken down by an earlier report is left as is. */
+  @Transactional
+  public void takeDownFromReport(UUID publicId, long reviewerId, TakedownRequest body) {
+    if (find(publicId, true).status() == ProductStatus.TAKEN_DOWN) {
+      return;
+    }
+    takeDown(publicId, reviewerId, body);
   }
 
   private ProductRow find(UUID publicId, boolean lock) {

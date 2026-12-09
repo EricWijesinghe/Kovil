@@ -52,12 +52,12 @@ class OrderAdminQueryIT extends PostgresIntegrationTest {
   }
 
   @Test
-  void adminOrderIsFoundByIdAndAbsentForUnknownId() {
+  void orderIsFoundByIdAndAbsentForUnknownId() {
     Map<String, Object> buyer = insertUser();
     UUID order = insertOrder((Long) buyer.get("id"), "PAID", Instant.now(), null);
 
-    assertThat(repo.adminOrder(order)).isPresent();
-    assertThat(repo.adminOrder(UUID.randomUUID())).isEmpty();
+    assertThat(repo.findOrder(order)).isPresent();
+    assertThat(repo.findOrder(UUID.randomUUID())).isEmpty();
   }
 
   @Test

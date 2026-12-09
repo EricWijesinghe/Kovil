@@ -9,7 +9,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.kovil.audit.AuditWriter;
 import com.kovil.community.api.CommunityDtos;
 import com.kovil.shared.ratelimit.RateLimiter;
 import com.kovil.shared.web.ApiException;
@@ -17,7 +16,6 @@ import com.kovil.translation.api.TranslationApi;
 import com.kovil.translation.api.TranslationInputException;
 import com.kovil.translation.api.TranslationResult;
 import com.kovil.translation.api.TranslationResult.Outcome;
-import com.kovil.trust.api.TrustStatus;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -31,11 +29,28 @@ class CommunityServiceRulesTest {
   private final CommunityService service =
       new CommunityService(
           repo,
+          mock(CommunityModerationRepository.class),
           mock(RateLimiter.class),
           translation,
-          mock(ApplicationEventPublisher.class),
-          mock(TrustStatus.class),
-          mock(AuditWriter.class));
+          mock(ApplicationEventPublisher.class));
+
+  @Test
+  void memberUnderPostingSanctionCannotPostOrComment() {
+    CommunityModerationRepository moderation = mock(CommunityModerationRepository.class);
+    when(moderation.postingBlocked(7L)).thenReturn(true);
+    CommunityService restricted =
+        new CommunityService(
+            repo,
+            moderation,
+            mock(RateLimiter.class),
+            translation,
+            mock(ApplicationEventPublisher.class));
+
+    assertThatThrownBy(() -> restricted.createPost(7L, null)).isInstanceOf(ApiException.class);
+    assertThatThrownBy(() -> restricted.addComment(7L, UUID.randomUUID(), null))
+        .isInstanceOf(ApiException.class);
+    verify(repo, never()).insertPost(anyLong(), any(), any(), any(), any(), any(), any());
+  }
 
   @Test
   void sameOrUnknownLanguageIsShownAsWritten() {

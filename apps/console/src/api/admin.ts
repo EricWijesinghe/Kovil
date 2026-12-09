@@ -1,10 +1,12 @@
 import type { ApiClient } from "./client";
+import { setAccessToken } from "../auth/staffToken";
 import { primaryRole, type Role } from "../auth/policy";
 import type { ProductTakedownReason } from "../ops/productDeleteRules";
 import { stepUpHeaders, type StepUpIssued } from "../auth/stepUp";
 import type {
-  AdminMeDto, AdminUser, AdminUserDto, AuditEntry, ChangeRequest, KpiSummary, LoginChallenge,
+  AdminDashboard, AdminMeDto, AdminUser, AdminUserDto, AuditEntry, ChangeRequest, LoginChallenge,
   AdminOrderDetail, AdminOrderItem, ExceptionRefundBody, Me, PgCancelCheck, Page, PaymentExceptionRow, PaymentRefunds, Payout, VirtualAccountRow, PayoutStatus, ReconciliationReport, WeeklyStatement, ReviewDetail, ReviewItem, SellerItem, SettingItem,
+  PasskeyRegistrationOptions, RecoveryCodes, StaffSession, TotpSetup,
   TrackingAnomalyItem, TrackingAnomalyType,
   FeeChangeResult, FeeVersion, PaymentFee, PaymentFeeMethod,
 } from "./types";
@@ -18,7 +20,6 @@ export type OrderSearch = {
   buyerId?: string;
 };
 
-// shortcut: kpis are not in the P1 contract (openapi.yaml v0.2.0); they stay on mock paths until P2+. Orders follow v0.3.0.
 const toMe = (m: AdminMeDto): Me => ({ id: m.id, displayName: m.displayName, role: primaryRole(m.roles ?? []), mfaEnrolled: m.mfaEnrolled });
 const toUser = (u: AdminUserDto): AdminUser => ({ id: u.id, displayName: u.displayName, phoneMasked: u.phoneMasked, role: primaryRole(u.roles ?? []), status: u.status });
 const toIso = (date: string | undefined): string | undefined => (date ? new Date(date).toISOString() : undefined);
@@ -27,16 +28,32 @@ const toIso = (date: string | undefined): string | undefined => (date ? new Date
 export type SaveSettingResult = SettingItem | ChangeRequest;
 export const isChangeRequest = (r: SaveSettingResult): r is ChangeRequest => "applicableAt" in r;
 
+/** Keeps the access token in memory; the refresh token already sits in the HttpOnly cookie. */
+const adopt = (session: StaffSession): StaffSession => {
+  setAccessToken(session.accessToken);
+  return session;
+};
+
 export const createAdminApi = (api: ApiClient) => ({
   me: () => api.get<AdminMeDto>("/v1/admin/me").then(toMe),
   challenge: (email: string) => api.send<LoginChallenge>("POST", "/v1/admin/auth/challenge", { email }),
   passkeyVerify: (challengeId: string, credential: unknown) =>
-    api.send<void>("POST", "/v1/admin/auth/passkey", { challengeId, credential }),
-  totpVerify: (challengeId: string, code: string) => api.send<void>("POST", "/v1/admin/auth/totp", { challengeId, code }),
-  logout: () => api.send<void>("POST", "/v1/admin/auth/logout"),
-  kpis: () => api.get<KpiSummary>("/v1/admin/kpis"),
+    api.send<StaffSession>("POST", "/v1/admin/auth/passkey", { challengeId, credential }).then(adopt),
+  totpVerify: (challengeId: string, code: string) =>
+    api.send<StaffSession>("POST", "/v1/admin/auth/totp", { challengeId, code }).then(adopt),
+  logout: () => api.send<void>("POST", "/v1/admin/auth/logout").finally(() => setAccessToken(null)),
+  dashboard: () => api.get<AdminDashboard>("/v1/admin/dashboard"),
 
-  reviewQueue: (cursor?: string) => api.get<Page<ReviewItem>>("/v1/admin/products/review", { cursor }),
+  /** Authenticator enrollment: setup returns the QR URI; confirm activates it and returns recovery codes once. */
+  totpSetup: () => api.send<TotpSetup>("POST", "/v1/admin/mfa/totp/setup"),
+  totpConfirm: (code: string) => api.send<RecoveryCodes>("POST", "/v1/admin/mfa/totp/confirm", { code }),
+  passkeyOptions: () => api.send<PasskeyRegistrationOptions>("POST", "/v1/auth/passkeys/options"),
+  passkeyRegister: (challengeId: string, credential: unknown) =>
+    api.send<void>("POST", "/v1/auth/passkeys", { challengeId, credential }),
+
+  /** `day` (YYYY-MM-DD, Asia/Seoul) switches to the registered-that-day list; `edited` to the edited-that-day list. */
+  reviewQueue: (cursor?: string, day?: string, edited?: boolean) =>
+    api.get<Page<ReviewItem>>("/v1/admin/products/review", { cursor, day, edited: edited ? "true" : undefined }),
   reviewDetail: (id: string) => api.get<ReviewDetail>(`/v1/admin/products/${id}`),
   /** `version` is the optimistic-lock token from the review row (updatedAt-based); stale = 409 VERSION_CONFLICT. */
   approve: (id: string, version: string) => api.send<void>("POST", `/v1/admin/products/${id}/approve`, { version }),
@@ -50,8 +67,9 @@ export const createAdminApi = (api: ApiClient) => ({
   sellers: (cursor?: string) => api.get<Page<SellerItem>>("/v1/admin/sellers", { cursor }),
   orders: (cursor?: string, search: OrderSearch = {}) =>
     api.get<Page<AdminOrderItem>>("/v1/admin/orders", { cursor, ...search }),
+  orderDetail: (id: string) => api.get<AdminOrderDetail>(`/v1/admin/orders/${id}`),
   anomalies: (type?: TrackingAnomalyType) => api.get<TrackingAnomalyItem[]>("/v1/admin/orders/anomalies", { type }),
-  orderDetail: (orderId: string) => api.get<AdminOrderDetail>(`/v1/admin/orders/${orderId}`),
+  anomalyCounts: () => api.get<Record<TrackingAnomalyType, number>>("/v1/admin/orders/anomalies/counts"),
   orderPayments: (orderId: string) => api.get<PaymentRefunds[]>(`/v1/admin/orders/${orderId}/payments`),
 
   users: (q: string, cursor?: string) =>
@@ -78,11 +96,11 @@ export const createAdminApi = (api: ApiClient) => ({
   stepUp: (code: string) => api.send<StepUpIssued>("POST", "/v1/auth/step-up", { code }),
   rejectPayout: (id: string) => api.send<Payout>("POST", `/v1/admin/payouts/${id}/reject`),
   feeCommission: () => api.get<FeeVersion[]>("/v1/admin/fee-policies/commission"),
-  changeCommissionFee: (body: { categoryId: number | null; rateBp: number; effectiveFrom?: string | undefined }) =>
-    api.send<FeeChangeResult>("POST", "/v1/admin/fee-policies/commission", body),
+  changeCommissionFee: (body: { categoryId: number | null; rateBp: number; effectiveFrom?: string | undefined }, stepUpToken?: string) =>
+    api.send<FeeChangeResult>("POST", "/v1/admin/fee-policies/commission", body, stepUpHeaders(stepUpToken)),
   feePaymentMethods: () => api.get<PaymentFee[]>("/v1/admin/fee-policies/payment-methods"),
-  changePaymentFee: (body: { method: PaymentFeeMethod; rateBp: number; effectiveFrom?: string | undefined }) =>
-    api.send<FeeChangeResult>("POST", "/v1/admin/fee-policies/payment-methods", body),
+  changePaymentFee: (body: { method: PaymentFeeMethod; rateBp: number; effectiveFrom?: string | undefined }, stepUpToken?: string) =>
+    api.send<FeeChangeResult>("POST", "/v1/admin/fee-policies/payment-methods", body, stepUpHeaders(stepUpToken)),
   proposePayoutBatch: () => api.send<{ batchId: string; proposed: number }>("POST", "/v1/admin/payouts/batches"),
   reconciliation: (date?: string) => api.get<ReconciliationReport>("/v1/admin/settlement/reconciliation", { date }),
   refundLookup: (orderId: string, overseasOnly: boolean) =>

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { api } from "../api/instance";
+import { api, env } from "../api/instance";
 import { errorMessage } from "../api/errors";
 import type { PaymentRefunds, PgCancelCheck, WeeklyStatement } from "../api/types";
 import { formatDateTime, formatKrw } from "../i18n/format";
@@ -10,6 +10,9 @@ import { Gate } from "../ui/Gate";
 import { Badge, Button, EmptyState, Failed, Field, Loading, PageTitle, Panel } from "../ui/primitives";
 import { ExceptionQueuePanel, VirtualAccountPanel } from "./FinancePayments";
 import { canProposeWeeklyPayout, canRunPgCheck, pgCheckMessage, statementIsEmpty } from "./financeRules";
+import { DiscretionaryApprovals } from "../claims/DiscretionaryApprovals";
+import { createClaimApi } from "../claims/claimApi";
+import { createApiClient } from "../api/client";
 
 export function FinanceScreen() {
   return <Gate min="ADMIN">{() => <FinanceView />}</Gate>;
@@ -22,8 +25,21 @@ function FinanceView() {
       <VirtualAccountPanel />
       <ExceptionQueuePanel />
       <RefundLookupPanel />
+      <DiscretionaryPanel />
       <WeeklyStatementPanel />
     </>
+  );
+}
+
+const claimApi = createClaimApi(createApiClient(env, navigator.language));
+
+/** A-16 approvals: discretionary refunds CS requested on help-requested claims. */
+function DiscretionaryPanel() {
+  return (
+    <Panel className="flex flex-col gap-3">
+      <h2 className="font-medium">{t("finance.discretionary.title")}</h2>
+      <DiscretionaryApprovals api={claimApi} />
+    </Panel>
   );
 }
 

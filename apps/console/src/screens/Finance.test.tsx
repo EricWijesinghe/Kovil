@@ -14,7 +14,10 @@ const mockApi = vi.hoisted(() => ({
   proposeWeeklyPayout: vi.fn(),
 }));
 
-vi.mock("../api/instance", () => ({ api: mockApi, client: {} }));
+vi.mock("../api/instance", () => ({ api: mockApi, client: {}, env: {} }));
+vi.mock("../api/client", () => ({ createApiClient: () => ({}) }));
+vi.mock("../claims/claimApi", () => ({ createClaimApi: () => ({}) }));
+vi.mock("../claims/DiscretionaryApprovals", () => ({ DiscretionaryApprovals: () => null }));
 vi.mock("./FinancePayments", () => ({ VirtualAccountPanel: () => null, ExceptionQueuePanel: () => null }));
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

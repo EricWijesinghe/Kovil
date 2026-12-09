@@ -43,6 +43,8 @@ export const SCREEN_MIN_ROLE = {
   review: "STAFF",
   sellers: "STAFF",
   orders: "STAFF",
+  points: "STAFF",
+  community: "STAFF",
   cms: "STAFF",
   reviewReports: "STAFF",
   sellerApplications: "STAFF",
@@ -70,7 +72,9 @@ export const SCREEN_MIN_ROLE = {
   media: "STAFF",
   userLookup: "STAFF",
   chatEscalations: "STAFF",
-  community: "STAFF",
+  security: "STAFF",
+  chatJoin: "STAFF",
+  claims: "STAFF",
 } as const satisfies Record<string, Role>;
 
 export type ScreenKey = keyof typeof SCREEN_MIN_ROLE;

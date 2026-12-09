@@ -7,6 +7,7 @@ import com.kovil.order.internal.OrderService;
 import com.kovil.order.internal.TrackingAnomalyService;
 import com.kovil.shared.web.CursorPage;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,8 +17,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Staff order list, order search, order detail and invoice anomaly monitor. Buyers appear as public
- * ids only. The payment and refund part of the detail is served by the payment module.
+ * Staff order list, order search, order detail and invoice anomaly monitor. Buyers are public ids
+ * only.
  */
 @RestController
 @RequestMapping("/v1/admin/orders")
@@ -46,11 +47,18 @@ public class AdminOrderController {
     return orders.listForStaff(status, orderNo, trackingNo, sellerId, buyerId, cursor, limit);
   }
 
-  /** Order with its status history; 404 for an unknown order id. */
-  @GetMapping("/{orderId}")
+  /** Order detail for the search panel: payment receipts, seller groups and shipment. */
+  @GetMapping("/{id}")
   @PreAuthorize(READ)
-  public AdminOrderDetail detail(@PathVariable UUID orderId) {
-    return orders.adminDetail(orderId);
+  public AdminOrderDetail detail(@PathVariable("id") UUID id) {
+    return orders.adminDetail(id);
+  }
+
+  /** Open count per invoice category (every key present, zero when clear). */
+  @GetMapping("/anomalies/counts")
+  @PreAuthorize(READ)
+  public Map<TrackingAnomalyType, Long> anomalyCounts() {
+    return anomalies.counts();
   }
 
   /** Invoice monitor rows; {@code type} narrows to one category. */

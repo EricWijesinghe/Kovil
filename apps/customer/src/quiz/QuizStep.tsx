@@ -42,7 +42,7 @@ export function QuizStep({ step, title, subtitle, children, nextLabel, canNext =
 
 const styles = StyleSheet.create({
   bar: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: space.md },
-  track: { height: 4, borderRadius: radius.pill, backgroundColor: color.glass, overflow: "hidden", marginBottom: space.sm },
+  track: { height: 4, borderRadius: radius.pill, backgroundColor: color.light.bg, overflow: "hidden", marginBottom: space.sm },
   fill: { height: 4, borderRadius: radius.pill, backgroundColor: color.action.bg },
   body: { gap: space.md, marginVertical: space.lg },
 });
