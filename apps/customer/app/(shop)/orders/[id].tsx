@@ -9,9 +9,10 @@ import { useSession } from "../../../src/session/SessionProvider";
 import { OrderTimeline } from "../../../src/shipping/OrderTimeline";
 import { ReturnEntryButton } from "../../../src/returns/ReturnEntryButton";
 import { ReviewEntryButton } from "../../../src/reviews/ReviewEntryButton";
-import { canCancel, canStartClaim, isSoldOut, paidPhase, shipmentLabel } from "../../../src/orders/status";
+import { canCancel, canStartClaim, isShippingDelayed, isSoldOut, paidPhase, shipmentLabel } from "../../../src/orders/status";
 import { RefundDoneNotice } from "../../../src/orders/RefundDoneNotice";
 import { SoldOutNotice } from "../../../src/orders/SoldOutNotice";
+import { DelayNotice } from "../../../src/orders/DelayNotice";
 import { PurchaseConfirmButton } from "../../../src/purchase/PurchaseConfirmButton";
 import { ReceiptLinks } from "../../../src/purchase/ReceiptLinks";
 
@@ -57,6 +58,10 @@ export default function OrderDetailScreen() {
             </Fragment>
           ))}
           <Txt variant="caption" dim>{shipmentLabel(s.shipment, t)}</Txt>
+          {isShippingDelayed(s) ? <DelayNotice orderId={order.id} /> : null}
+          {s.shipment ? (
+            <Button label={t("order.track")} kind="glass" onPress={() => router.push({ pathname: "/(shop)/orders/tracking", params: { id: order.id } })} />
+          ) : null}
         </GlassCard>
       ))}
       <GlassCard strong>

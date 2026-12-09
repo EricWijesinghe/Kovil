@@ -708,7 +708,37 @@
     "trackingNo": "Tracking number",
     "errorCarrier": "Use 2–32 lowercase letters, digits or underscores.",
     "errorTracking": "Use 4–40 letters, digits or hyphens.",
-    "sellerCount": "{count} seller(s)"
+    "sellerCount": "{count} seller(s)",
+    "soldOut": {
+      "title": "Sorry, this item sold out",
+      "body": "The seller cancelled this order. You've been fully refunded.",
+      "refunded": "Refunded {amount} to your original payment method",
+      "cancelNo": "Cancel no. {orderNo}",
+      "restored": "Coupons used on this order are returned, and points are restored.",
+      "eta": "Usually 3–10 business days to show on your card statement.",
+      "similar": "Similar items in stock"
+    },
+    "refund": {
+      "missingLink": "Don't see the refund?",
+      "missingTitle": "Don't see the refund?",
+      "missingSub": "Kovil cancelled order {orderNo}. Your bank is processing the refund.",
+      "stepWait": "Wait 3–10 business days",
+      "stepWaitDays": "Business day {days} of {total}.",
+      "stepBank": "Ask your bank with these details",
+      "stepBankDetail": "Order {orderNo} · {amount}",
+      "stepHelp": "Still nothing after 10 business days?",
+      "getHelp": "Get help from Kovil",
+      "helpLocked": "Available after {days} business days.",
+      "doneTitle": "Refund complete",
+      "doneAmount": "{amount} refunded",
+      "doneNote": "Usually 3–10 business days to show on your card statement."
+    },
+    "delay": {
+      "title": "Shipping is late",
+      "body": "The seller has not shipped by the due date. We have told the seller and recorded the delay.",
+      "askSeller": "Ask seller"
+    },
+    "track": "Track"
   },
   "pay": {
     "title": "Payouts",

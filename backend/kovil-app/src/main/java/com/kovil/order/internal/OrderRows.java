@@ -29,7 +29,11 @@ final class OrderRows {
       long subtotalKrw,
       String carrierCode,
       String trackingNo,
-      Instant shippedAt) {}
+      Instant shippedAt,
+      Instant delayNoticedAt) {}
+
+  /** A seller split past its dispatch deadline, with what the delay notice needs. */
+  record OverdueSplit(UUID sellerOrderId, UUID orderId, long buyerId) {}
 
   record LineRow(
       UUID id,

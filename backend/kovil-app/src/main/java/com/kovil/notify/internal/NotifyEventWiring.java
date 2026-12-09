@@ -3,6 +3,7 @@ package com.kovil.notify.internal;
 import com.kovil.order.api.OrderDelivered;
 import com.kovil.order.api.OrderEvents.OrderPlaced;
 import com.kovil.order.api.OrderEvents.OrderShipped;
+import com.kovil.order.api.OrderEvents.ShippingDelayed;
 import com.kovil.payment.api.PaymentEvents.PaymentConfirmed;
 import com.kovil.shared.events.ExternalConsumer;
 import org.springframework.context.annotation.Bean;
@@ -22,6 +23,7 @@ class NotifyEventWiring {
         .on(PaymentConfirmed.class, notices::onPaymentConfirmed)
         .on(OrderShipped.class, notices::onOrderShipped)
         .on(OrderDelivered.class, notices::onOrderDelivered)
+        .on(ShippingDelayed.class, notices::onShippingDelayed)
         .build();
   }
 }

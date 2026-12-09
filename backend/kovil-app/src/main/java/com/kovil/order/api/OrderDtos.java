@@ -53,8 +53,14 @@ public final class OrderDtos {
 
   public record Shipment(String carrierCode, String trackingNo, Instant shippedAt) {}
 
+  /** delayNoticedAt is set once the dispatch deadline passed without an invoice (C-49). */
   public record SellerOrder(
-      UUID id, String status, long subtotalKrw, List<OrderItem> items, Shipment shipment) {}
+      UUID id,
+      String status,
+      long subtotalKrw,
+      List<OrderItem> items,
+      Shipment shipment,
+      Instant delayNoticedAt) {}
 
   public record Order(
       UUID id,

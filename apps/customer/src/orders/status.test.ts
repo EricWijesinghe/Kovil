@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { businessDaysBetween, canCancel, canStartClaim, isSoldOut, paidPhase, shipmentLabel } from "./status";
+import { businessDaysBetween, canCancel, canStartClaim, isShippingDelayed, isSoldOut, paidPhase, shipmentLabel } from "./status";
 import type { Order, Shipment } from "../api/commerceTypes";
 
 const order = (status: Order["status"], sellerStatus: Order["sellers"][number]["status"]): Pick<Order, "status" | "sellers"> => ({
@@ -61,5 +61,14 @@ describe("businessDaysBetween", () => {
   it("is zero for the same day and for a backwards range", () => {
     expect(businessDaysBetween(new Date("2026-12-08T00:00:00Z"), new Date("2026-12-08T23:00:00Z"))).toBe(0);
     expect(businessDaysBetween(new Date("2026-12-10T00:00:00Z"), new Date("2026-12-08T00:00:00Z"))).toBe(0);
+  });
+});
+
+describe("isShippingDelayed", () => {
+  it("is true only for an unshipped split whose delay was noticed", () => {
+    expect(isShippingDelayed({ status: "PAID", delayNoticedAt: "2026-12-09T00:00:00Z" })).toBe(true);
+    expect(isShippingDelayed({ status: "PREPARING", delayNoticedAt: "2026-12-09T00:00:00Z" })).toBe(true);
+    expect(isShippingDelayed({ status: "PAID", delayNoticedAt: null })).toBe(false);
+    expect(isShippingDelayed({ status: "SHIPPED", delayNoticedAt: "2026-12-09T00:00:00Z" })).toBe(false);
   });
 });

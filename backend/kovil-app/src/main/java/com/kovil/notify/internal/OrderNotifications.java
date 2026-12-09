@@ -5,6 +5,7 @@ import com.kovil.notify.api.TemplateKey;
 import com.kovil.order.api.OrderDelivered;
 import com.kovil.order.api.OrderEvents.OrderPlaced;
 import com.kovil.order.api.OrderEvents.OrderShipped;
+import com.kovil.order.api.OrderEvents.ShippingDelayed;
 import com.kovil.payment.api.PaymentEvents.PaymentConfirmed;
 import com.kovil.payment.api.PaymentEvents.RefundCompleted;
 import java.util.Map;
@@ -62,6 +63,15 @@ class OrderNotifications {
         NotifyCategory.SERVICE,
         TemplateKey.REFUND_COMPLETED,
         Map.of("amount", String.valueOf(event.amountKrw())));
+  }
+
+  /** Buyer notice that dispatch is late, one per seller split (C-49). */
+  void onShippingDelayed(ShippingDelayed event) {
+    notify.enqueue(
+        event.buyerId(),
+        NotifyCategory.SERVICE,
+        TemplateKey.SHIPPING_DELAYED,
+        Map.of("orderNo", event.orderId().toString()));
   }
 
   void onOrderDelivered(OrderDelivered event) {

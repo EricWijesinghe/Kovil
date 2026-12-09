@@ -22,6 +22,11 @@ export function canStartClaim(order: Pick<Order, "status" | "sellers">): boolean
   return order.status === "PAID" || order.sellers.some((s) => s.status === "DELIVERED");
 }
 
+/** Seller split past its dispatch deadline with no invoice; the backend records the notice once (C-49). */
+export function isShippingDelayed(seller: { status: string; delayNoticedAt?: string | null }): boolean {
+  return !!seller.delayNoticedAt && (seller.status === "PAID" || seller.status === "PREPARING");
+}
+
 /** Reason the seller sent with a sold-out cancel (backend OrderService.SOLD_OUT_REASON). */
 export const SOLD_OUT_REASON = "SELLER_SOLD_OUT";
 

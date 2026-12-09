@@ -29,6 +29,11 @@ public final class OrderEvents {
    */
   public record OrderCancelled(UUID orderId, long buyerId, String reason) {}
 
+  /**
+   * Dispatch deadline passed with no invoice; buyer gets the delay notice once per seller split.
+   */
+  public record ShippingDelayed(UUID orderId, UUID sellerOrderId, long buyerId) {}
+
   public record OrderShipped(
       UUID orderId, UUID sellerOrderId, String carrierCode, String trackingNo, long buyerId) {}
 }

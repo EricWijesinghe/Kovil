@@ -4,6 +4,7 @@ import com.kovil.order.api.OrderDtos.AdminOrderItem;
 import com.kovil.order.internal.OrderRows.LineRow;
 import com.kovil.order.internal.OrderRows.NewLine;
 import com.kovil.order.internal.OrderRows.OrderRow;
+import com.kovil.order.internal.OrderRows.OverdueSplit;
 import com.kovil.order.internal.OrderRows.SellerOrderRow;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -24,7 +25,7 @@ class OrderRepository {
           + " o.total_krw, o.reservation_expires_at, o.created_at, o.paid_at";
   private static final String SELLER_COLUMNS =
       "so.id, so.order_id, so.seller_id, so.status, so.subtotal_krw, so.carrier_code,"
-          + " so.tracking_no, so.shipped_at";
+          + " so.tracking_no, so.shipped_at, so.delay_noticed_at";
 
   private final JdbcClient jdbc;
 
@@ -163,6 +164,40 @@ class OrderRepository {
         .param("seller", sellerId)
         .query(OrderRepository::sellerRow)
         .optional();
+  }
+
+  /**
+   * Seller splits still without an invoice whose dispatch deadline passed, not yet noticed (C-49).
+   */
+  List<OverdueSplit> dispatchOverdue(Instant paidBefore, int limit) {
+    return jdbc.sql(
+            "SELECT so.id, so.order_id, o.buyer_id FROM seller_orders so JOIN orders o ON o.id = so.order_id"
+                + " WHERE so.status IN ('PAID','PREPARING') AND so.tracking_no IS NULL"
+                + " AND so.delay_noticed_at IS NULL AND o.paid_at <= :before"
+                + " ORDER BY o.paid_at, so.id LIMIT :limit")
+        .param("before", Timestamp.from(paidBefore))
+        .param("limit", limit)
+        .query(
+            (rs, n) ->
+                new OverdueSplit(
+                    rs.getObject("id", UUID.class),
+                    rs.getObject("order_id", UUID.class),
+                    rs.getLong("buyer_id")))
+        .list();
+  }
+
+  /** Sets delay_noticed_at once; false when already noticed or the split no longer qualifies. */
+  boolean markDelayNoticed(UUID sellerOrderId, Instant now, Instant paidBefore) {
+    return jdbc.sql(
+                "UPDATE seller_orders so SET delay_noticed_at = :now FROM orders o"
+                    + " WHERE o.id = so.order_id AND so.id = :id AND so.delay_noticed_at IS NULL"
+                    + " AND so.status IN ('PAID','PREPARING') AND so.tracking_no IS NULL"
+                    + " AND o.paid_at <= :before")
+            .param("id", sellerOrderId)
+            .param("now", Timestamp.from(now))
+            .param("before", Timestamp.from(paidBefore))
+            .update()
+        > 0;
   }
 
   void clearShipment(UUID id) {
@@ -328,7 +363,8 @@ class OrderRepository {
         rs.getLong("subtotal_krw"),
         rs.getString("carrier_code"),
         rs.getString("tracking_no"),
-        instant(rs, "shipped_at"));
+        instant(rs, "shipped_at"),
+        instant(rs, "delay_noticed_at"));
   }
 
   private static Instant instant(ResultSet rs, String column) throws SQLException {
