@@ -1,5 +1,6 @@
 package com.kovil.shipping.internal;
 
+import com.kovil.order.api.OrderStatusApi;
 import com.kovil.shipping.api.PurchaseConfirmed;
 import java.time.Instant;
 import java.util.List;
@@ -17,17 +18,23 @@ class PurchaseConfirmer {
 
   private final ShipmentRepository repo;
   private final ApplicationEventPublisher events;
+  private final OrderStatusApi orders;
 
-  PurchaseConfirmer(ShipmentRepository repo, ApplicationEventPublisher events) {
+  PurchaseConfirmer(
+      ShipmentRepository repo, ApplicationEventPublisher events, OrderStatusApi orders) {
     this.repo = repo;
     this.events = events;
+    this.orders = orders;
   }
 
   List<ShipmentRepository.ConfirmedRef> confirm(UUID orderId, Instant cutoff, Instant now) {
     List<ShipmentRepository.ConfirmedRef> confirmed =
         repo.confirmDelivered(orderId, cutoff, now, ShippingPolicy.BATCH_SIZE);
     confirmed.forEach(
-        c -> events.publishEvent(new PurchaseConfirmed(c.orderId(), c.sellerOrderId(), now)));
+        c -> {
+          events.publishEvent(new PurchaseConfirmed(c.orderId(), c.sellerOrderId(), now));
+          orders.syncAggregate(c.orderId());
+        });
     return confirmed;
   }
 }

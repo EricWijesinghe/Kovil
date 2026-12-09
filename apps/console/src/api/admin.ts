@@ -4,8 +4,8 @@ import { primaryRole, type Role } from "../auth/policy";
 import type { ProductTakedownReason } from "../ops/productDeleteRules";
 import { stepUpHeaders, type StepUpIssued } from "../auth/stepUp";
 import type {
-  AdminDashboard, AdminMeDto, AdminUser, AdminUserDto, AuditEntry, ChangeRequest, LoginChallenge,
-  AdminOrderItem, ExceptionRefundBody, Me, Page, PaymentExceptionRow, PaymentRefunds, Payout, VirtualAccountRow, PayoutStatus, ReconciliationReport, WeeklyStatement, ReviewDetail, ReviewItem, SellerItem, SettingItem,
+  AdminDashboard, AdminMeDto, AdminUser, AdminUserDto, AuditEntry, ChangeRequest, KpiSummary, LoginChallenge,
+  AdminOrderDetail, AdminOrderItem, ExceptionRefundBody, Me, Page, PaymentExceptionRow, PaymentRefunds, Payout, VirtualAccountRow, PayoutStatus, ReconciliationReport, WeeklyStatement, ReviewDetail, ReviewItem, SellerItem, SettingItem,
   PasskeyRegistrationOptions, RecoveryCodes, StaffSession, TotpSetup,
   TrackingAnomalyItem, TrackingAnomalyType,
   FeeChangeResult, FeeVersion, PaymentFee, PaymentFeeMethod,
@@ -16,6 +16,7 @@ export type OrderSearch = {
   orderNo?: string;
   trackingNo?: string;
   sellerId?: string;
+  buyerId?: string;
 };
 
 const toMe = (m: AdminMeDto): Me => ({ id: m.id, displayName: m.displayName, role: primaryRole(m.roles ?? []), mfaEnrolled: m.mfaEnrolled });
@@ -49,7 +50,9 @@ export const createAdminApi = (api: ApiClient) => ({
   passkeyRegister: (challengeId: string, credential: unknown) =>
     api.send<void>("POST", "/v1/auth/passkeys", { challengeId, credential }),
 
-  reviewQueue: (cursor?: string) => api.get<Page<ReviewItem>>("/v1/admin/products/review", { cursor }),
+  /** `day` (YYYY-MM-DD, Asia/Seoul) switches to the registered-that-day list; `edited` to the edited-that-day list. */
+  reviewQueue: (cursor?: string, day?: string, edited?: boolean) =>
+    api.get<Page<ReviewItem>>("/v1/admin/products/review", { cursor, day, edited: edited ? "true" : undefined }),
   reviewDetail: (id: string) => api.get<ReviewDetail>(`/v1/admin/products/${id}`),
   /** `version` is the optimistic-lock token from the review row (updatedAt-based); stale = 409 VERSION_CONFLICT. */
   approve: (id: string, version: string) => api.send<void>("POST", `/v1/admin/products/${id}/approve`, { version }),
@@ -63,6 +66,7 @@ export const createAdminApi = (api: ApiClient) => ({
   sellers: (cursor?: string) => api.get<Page<SellerItem>>("/v1/admin/sellers", { cursor }),
   orders: (cursor?: string, search: OrderSearch = {}) =>
     api.get<Page<AdminOrderItem>>("/v1/admin/orders", { cursor, ...search }),
+  orderDetail: (id: string) => api.get<AdminOrderDetail>(`/v1/admin/orders/${id}`),
   anomalies: (type?: TrackingAnomalyType) => api.get<TrackingAnomalyItem[]>("/v1/admin/orders/anomalies", { type }),
 
   users: (q: string, cursor?: string) =>

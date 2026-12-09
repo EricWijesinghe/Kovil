@@ -56,7 +56,7 @@ function SettingsIndex() {
             key={g.group}
             type="button"
             onClick={() => void navigate({ to: "/settings/$group", params: { group: g.group } })}
-            className="flex items-center justify-between rounded-2xl bg-white p-5 text-start shadow-sm hover:brightness-[.99]"
+            className="flex items-center justify-between rounded-2xl bg-white p-5 text-start  hover:brightness-[.99]"
           >
             <span className="text-[15px] font-semibold text-ink">{t(`cc.group.${g.group}`)}</span>
             <span className="text-sm tabular-nums text-dim">{g.count}</span>
@@ -65,7 +65,7 @@ function SettingsIndex() {
         <button
           type="button"
           onClick={() => void navigate({ to: "/settings/integrations" })}
-          className="flex items-center justify-between rounded-2xl bg-white p-5 text-start shadow-sm hover:brightness-[.99]"
+          className="flex items-center justify-between rounded-2xl bg-white p-5 text-start  hover:brightness-[.99]"
         >
           <span className="text-[15px] font-semibold text-ink">{t("cc.group.integrations")}</span>
         </button>

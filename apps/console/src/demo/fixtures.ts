@@ -45,10 +45,10 @@ export const DASHBOARD: AdminDashboard = {
 };
 
 const REVIEW_ITEMS: ReviewItem[] = [
-  { id: "p-1041", title: "Hanji lantern, natural mulberry paper", shopName: "Sarang Studio", priceKrw: 42000, status: "PENDING_REVIEW", submittedAt: at(8, "08:12"), updatedAt: at(8, "08:12") },
-  { id: "p-1040", title: "Linen tea towel set (3 pcs)", shopName: "Haneul Textile", priceKrw: 18500, status: "PENDING_REVIEW", submittedAt: at(8, "07:48"), updatedAt: at(8, "07:48") },
-  { id: "p-1038", title: "Celadon bud vase, hand-thrown", shopName: "Gangjin Clay", priceKrw: 56000, status: "PENDING_REVIEW", submittedAt: at(7, "22:40"), updatedAt: at(8, "06:02") },
-  { id: "p-1036", title: "Brass chopsticks in cotton pouch", shopName: "Mori Metal", priceKrw: 24000, status: "PENDING_REVIEW", submittedAt: at(7, "19:05"), updatedAt: at(7, "19:05") },
+  { id: "p-1041", title: "Hanji lantern, natural mulberry paper", shopName: "Sarang Studio", priceKrw: 42000, status: "PENDING_REVIEW", submittedAt: at(8, "08:12"), updatedAt: at(8, "08:12"), thumbnailUrl: null, categoryName: null, sourceLocale: "ko" },
+  { id: "p-1040", title: "Linen tea towel set (3 pcs)", shopName: "Haneul Textile", priceKrw: 18500, status: "PENDING_REVIEW", submittedAt: at(8, "07:48"), updatedAt: at(8, "07:48"), thumbnailUrl: null, categoryName: null, sourceLocale: "ko" },
+  { id: "p-1038", title: "Celadon bud vase, hand-thrown", shopName: "Gangjin Clay", priceKrw: 56000, status: "PENDING_REVIEW", submittedAt: at(7, "22:40"), updatedAt: at(8, "06:02"), thumbnailUrl: null, categoryName: null, sourceLocale: "ko" },
+  { id: "p-1036", title: "Brass chopsticks in cotton pouch", shopName: "Mori Metal", priceKrw: 24000, status: "PENDING_REVIEW", submittedAt: at(7, "19:05"), updatedAt: at(7, "19:05"), thumbnailUrl: null, categoryName: null, sourceLocale: "ko" },
 ];
 
 export const REVIEW_PAGE = page(REVIEW_ITEMS);

@@ -9,8 +9,8 @@ import { t } from "../i18n/useT";
 import { settingsApi } from "../settings/api/instance";
 import { dashboardLayoutApi } from "../dashboard/layoutApi";
 import { resolveLayout, type WidgetSpec } from "../dashboard/widgetRegistry";
+import { AlertTiles } from "../dashboard/AlertTiles";
 import { TrendChart } from "../dashboard/TrendChart";
-import type { AdminDashboard } from "../api/types";
 
 export function DashboardScreen() {
   return <Gate min="STAFF">{() => <Dashboard />}</Gate>;
@@ -28,6 +28,7 @@ function Dashboard() {
   const readable = new Set(Object.entries(caps.data ?? {}).filter(([, c]) => c.read).map(([key]) => key));
   const widgets = resolveLayout(layout.data, readable);
   const shown = editing ?? widgets;
+  const visibleIds = new Set(widgets.map((w) => w.id));
   const save = async () => {
     setSaveError(null);
     try {
@@ -42,7 +43,12 @@ function Dashboard() {
     <>
       <PageTitle>{t("o.dashboard")}</PageTitle>
       <h2 className="mb-3 text-sm font-medium text-dim">{t("cn.kpiTitle")}</h2>
-      <KpiCards data={q.data} />
+      <AlertTiles
+        kpis={q.data.kpis}
+        chats={visibleIds.has("chats.overdue")}
+        claims={visibleIds.has("claims.mediation")}
+        invoices={visibleIds.has("tracking.anomalies")}
+      />
       <Panel className="mt-4 flex flex-col gap-3 p-5">
         <h2 className="text-sm font-medium text-dim">{t("dash.trend.title")}</h2>
         <TrendChart trend={q.data.trend} />
@@ -72,27 +78,6 @@ function Dashboard() {
         ))}
       </ul>
     </>
-  );
-}
-
-function KpiCards({ data }: { data: AdminDashboard }) {
-  const k = data.kpis;
-  const tiles = [
-    { label: t("dash.kpi.delayedReplyChats"), value: k.delayedReplyChats, valueClass: "text-danger" },
-    { label: t("dash.kpi.helpRequests"), value: k.helpRequests, valueClass: "" },
-    { label: t("dash.kpi.trackingAnomalies"), value: k.trackingAnomalies, valueClass: "" },
-    { label: t("dash.kpi.reportedPosts"), value: k.reportedPosts, valueClass: "" },
-    { label: t("dash.kpi.sellerApplications"), value: k.sellerApplications, valueClass: "text-trust-text" },
-  ];
-  return (
-    <div className="grid grid-cols-2 gap-3 xl:grid-cols-5">
-      {tiles.map((tile) => (
-        <Panel key={tile.label} className="flex flex-col gap-4 p-5">
-          <p className="min-h-10 text-balance text-sm font-medium text-dim">{tile.label}</p>
-          <p className={`text-4xl font-semibold tabular-nums tracking-tight ${tile.valueClass}`}>{tile.value.toLocaleString()}</p>
-        </Panel>
-      ))}
-    </div>
   );
 }
 
@@ -129,7 +114,7 @@ function WidgetCard({
       case "chats.overdue":
         return void navigate({ to: "/chat/escalations" });
       case "claims.mediation":
-        return void navigate({ to: "/support" });
+        return void navigate({ to: "/chat/escalations" });
       default:
         return void navigate({ to: "/settings/$group", params: { group: "app" } });
     }
