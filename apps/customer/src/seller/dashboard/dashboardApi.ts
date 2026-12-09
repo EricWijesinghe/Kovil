@@ -1,7 +1,6 @@
 import { apiRequest } from "../../api/client";
 import { listMySellerOrders } from "../../api/commerce";
 import type { CursorPage, SellerOrder } from "../../api/commerceTypes";
-import { USE_MOCK } from "../../api/config";
 import { listMyProducts } from "../../api/catalog";
 import type { Product } from "../../api/types";
 import { listMyPayouts, type Payout } from "../../api/sellerMoney";
@@ -28,20 +27,11 @@ export interface SellerKpis {
   daily: SellerDay[];
 }
 
-const EMPTY_KPIS = (from: string, to: string): SellerKpis => ({
-  from, to, orders: 0, gmvKrw: 0, productViews: 0, addToCarts: 0, conversionRate: null, daily: [],
-});
-
-/** shortcut: mock mode returns zeroed KPIs and empty queues, mirroring the other seller screens. */
 export const getSellerKpis = (token: string, from: string, to: string): Promise<SellerKpis> =>
-  USE_MOCK
-    ? Promise.resolve(EMPTY_KPIS(from, to))
-    : apiRequest<SellerKpis>(`/v1/seller/analytics/kpis?from=${from}&to=${to}`, { token });
+  apiRequest<SellerKpis>(`/v1/seller/analytics/kpis?from=${from}&to=${to}`, { token });
 
 export const getShipQueueOrders = (token: string): Promise<SellerOrder[]> =>
-  USE_MOCK
-    ? Promise.resolve([])
-    : listMySellerOrders(token).then((page: CursorPage<SellerOrder>) => page.items);
+  listMySellerOrders(token).then((page: CursorPage<SellerOrder>) => page.items);
 
 export const getLowStockProducts = (token: string): Promise<Pick<Product, "id" | "title" | "variants">[]> =>
   listMyProducts(token);

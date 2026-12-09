@@ -3,7 +3,6 @@ import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import type { ReturnView } from "../../../src/api/returns";
-import { USE_MOCK } from "../../../src/api/config";
 import { loadMyReturns } from "../../../src/returns/loadMyReturns";
 import { useT } from "../../../src/i18n";
 import { useSession } from "../../../src/session/SessionProvider";
@@ -18,10 +17,6 @@ export default function MyReturnsScreen() {
 
   const load = () => {
     if (!token) return;
-    if (USE_MOCK) {
-      setState({ status: "ready", items: [] });
-      return;
-    }
     setState({ status: "loading" });
     loadMyReturns(token)
       .then((items) => setState({ status: "ready", items }))
