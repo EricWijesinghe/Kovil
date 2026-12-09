@@ -12,6 +12,15 @@ export type Lang = string;
 export type ListingStatus = "PENDING_REVIEW" | "LIVE" | "REJECTED" | "TAKEN_DOWN";
 export type KycStatus = "NONE" | "L1" | "PENDING_L2" | "L2_APPROVED" | "L2_REJECTED";
 
+/** KR top size with its reference US/EU/UK/JP sizes (reference only). */
+export interface SizeReference {
+  kr: string;
+  us: string;
+  eu: string;
+  uk: string;
+  jp: string;
+}
+
 export interface ReviewItem {
   id: string;
   title: string;
@@ -24,6 +33,7 @@ export interface ReviewItem {
   categoryName: string | null;
   /** Seller's language code; the title is shown in the admin's language. */
   sourceLocale: string;
+  sizeConversions: SizeReference[];
 }
 
 export interface CategorySuggestion {
