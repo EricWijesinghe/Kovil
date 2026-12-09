@@ -14,7 +14,7 @@ import { paymentNotice, toSelection, type PayMethodCode } from "../../src/paymen
 import { PaymentMethodPicker } from "../../src/components/PaymentMethodPicker";
 import { PaymentNotice } from "../../src/components/PaymentNotice";
 import { listPaymentMethods, rememberPaymentMethod, type CheckoutMethodList } from "../../src/api/paymentMethods";
-import { checkoutShipping } from "../../src/checkout/checkoutMath";
+import { checkoutShipping, payableBeforePoints, summaryTotal } from "../../src/checkout/checkoutMath";
 import { SellerCheckoutBlock } from "../../src/checkout/SellerCheckoutBlock";
 import { PointsInputBlock } from "../../src/checkout/PointsInputBlock";
 import { redeemError } from "../../src/checkout/pointsMath";
@@ -45,8 +45,11 @@ export default function CheckoutScreen() {
   const notice = paymentNotice(selection);
   const discount = preview?.discountKrw ?? 0;
   const pointsApplied = preview?.pointsKrw ?? 0;
+  // Points cover the order after coupons and shipping, the same base the server caps against.
+  const beforePoints = payableBeforePoints(total, discount, shipping);
+  const finalTotal = summaryTotal(preview, beforePoints - pointsApplied);
   // Invalid typed amounts (under 1,000P, over balance or cap) are never sent to the server.
-  const validPoints = balance && redeemError(points, balance.balance, total) === null ? points : 0;
+  const validPoints = balance && redeemError(points, balance.balance, beforePoints) === null ? points : 0;
 
   useEffect(() => {
     if (token) void listMyCoupons(token).then(setWallet).catch(() => setWallet([]));
@@ -107,8 +110,8 @@ export default function CheckoutScreen() {
   };
 
   return (
-    <Screen calm>
-      <Txt variant="title">{t("order.checkout")}</Txt>
+    <Screen>
+      <Txt variant="title" accessibilityRole="header">{t("order.checkout")}</Txt>
       <Txt variant="bodyLg">{t("order.address")}</Txt>
       {token ? <AddressPicker token={token} selectedId={addressId} onSelect={(a) => setAddressId(a.id)} /> : null}
       {sellers.map((seller) => (
@@ -132,7 +135,7 @@ export default function CheckoutScreen() {
         onChange={changeCoupons}
       />
       {balance && balance.balance > 0 ? (
-        <PointsInputBlock balance={balance.balance} itemsKrw={total} value={points} onChange={changePoints} />
+        <PointsInputBlock balance={balance.balance} payableKrw={beforePoints} value={points} onChange={changePoints} />
       ) : null}
       <Glass radius={radius.lg} style={{ padding: space.md, gap: space.sm }} accessibilityRole="summary">
         <Row label={t("shop.subtotal")} value={formatKrw(total)} />
@@ -141,7 +144,7 @@ export default function CheckoutScreen() {
           <Row key={r.key} label={t(DISCOUNT_LABEL[r.key])} value={`-${formatKrw(r.krw)}`} tone={color.savings.text} />
         ))}
         {bestApplied ? <Txt variant="caption" dim>{t("promo.checkout.bestCombo")}</Txt> : null}
-        <Row label={t("shop.total")} value={formatKrw(total + shipping - discount - pointsApplied)} strong />
+        <Row label={t("shop.total")} value={formatKrw(finalTotal)} strong />
       </Glass>
       {methodList ? (
         <PaymentMethodPicker
@@ -153,7 +156,8 @@ export default function CheckoutScreen() {
       ) : null}
       {notice ? <PaymentNotice kind={notice} /> : null}
       {error ? <Txt tone={color.danger} accessibilityRole="alert">{error}</Txt> : null}
-      {notice === "KOREAN_ID" || notice === "BANK" ? <Txt variant="caption" dim>{t("payment.guidance.bankApp")}</Txt> : null}
+      <Txt variant="caption" dim>{t("order.mailOrderIntermediary")}</Txt>
+      <Txt variant="caption" dim>{t("order.bankAppNotice")}</Txt>
       <Button
         label={busy ? t("order.paying") : t("order.payNow")}
         kind="pay"

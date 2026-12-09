@@ -143,6 +143,10 @@ module "budget" {
 }
 
 module "observability" {
+  providers = {
+    aws           = aws
+    aws.us_east_1 = aws.us_east_1
+  }
   source                  = "../../modules/observability"
   env                     = "prod"
   alert_emails            = var.alert_emails
@@ -154,6 +158,16 @@ module "observability" {
   db_identifier           = module.db.identifier
   # Literal names (known at plan time). The notify DLQ pages the owner (docs/DEPLOY-notes.md ops alarms).
   dlq_names = ["kovil-prod-notify-events-dlq", "kovil-prod-seller-events-dlq"]
+  # Literal names (kovil-<env>-<name>) for plan-time for_each.
+  sqs_queue_names    = ["kovil-prod-events", "kovil-prod-notify-events", "kovil-prod-seller-events"]
+  api_log_group_name = "/kovil/prod/api"
+  uptime_targets = {
+    "api.${var.domain_name}" = "/actuator/health"
+    "kovilstyle.com"         = "/"
+    "www.kovilstyle.com"     = "/"
+    "app.kovilstyle.com"     = "/"
+    "console.kovilstyle.com" = "/"
+  }
 }
 
 module "backup" {

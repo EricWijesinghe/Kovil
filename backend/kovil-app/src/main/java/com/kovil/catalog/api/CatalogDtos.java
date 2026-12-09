@@ -105,6 +105,9 @@ public final class CatalogDtos {
 
   public record SizeRow(String size, BigDecimal chestCm, BigDecimal waistCm, BigDecimal lengthCm) {}
 
+  /** Reference size in the other systems for a Korean size; shown as "for reference". */
+  public record SizeReference(String size, String us, String eu, String uk, String jp) {}
+
   public record ProductDetail(
       UUID id,
       String title,
@@ -117,6 +120,7 @@ public final class CatalogDtos {
       List<String> images,
       List<Variant> variants,
       List<SizeRow> sizeChart,
+      List<SizeReference> sizeReference,
       SellerIdentityView seller,
       long shippingKrw,
       Long freeShippingMinKrw,
@@ -199,7 +203,8 @@ public final class CatalogDtos {
       Instant updatedAt,
       String thumbnailUrl,
       String categoryName,
-      String sourceLocale) {}
+      String sourceLocale,
+      List<SizeReference> sizeConversions) {}
 
   public record ReviewDetail(
       UUID id,

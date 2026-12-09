@@ -6,6 +6,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -44,6 +46,7 @@ class PasswordAuthServiceTest {
   private final SessionService sessions = mock(SessionService.class);
   private final LoginEvents events = mock(LoginEvents.class);
   private final PasswordEncoder encoder = new PasswordConfig().passwordEncoder();
+  private final EmailLinkService links = mock(EmailLinkService.class);
   private PasswordAuthService service;
 
   @BeforeEach
@@ -62,6 +65,7 @@ class PasswordAuthServiceTest {
             events,
             noLimit,
             tx,
+            links,
             clock);
   }
 
@@ -136,13 +140,59 @@ class PasswordAuthServiceTest {
   }
 
   @Test
-  void duplicateEmailOnSignUpIsConflict() {
-    when(accounts.findByEmail(anyString())).thenReturn(Optional.of(USER));
+  void duplicateEmailWithPasswordLoginIsEmailTaken() {
+    stubUser(new IdentityRepository.PasswordIdentity(7L, encoder.encode(PASSWORD), 0, null));
 
+    assertThatSignUpFailsWith(ErrorCode.EMAIL_TAKEN);
+  }
+
+  @Test
+  void duplicateEmailWithKakaoOnlyNamesKakao() {
+    when(accounts.findByEmail(EMAIL)).thenReturn(Optional.of(USER));
+    when(identities.hasSocialLink(USER.id(), "KAKAO")).thenReturn(true);
+
+    assertThatSignUpFailsWith(ErrorCode.EMAIL_TAKEN_KAKAO);
+  }
+
+  @Test
+  void duplicateEmailWithOtpOnlyNamesEmailCode() {
+    when(accounts.findByEmail(EMAIL)).thenReturn(Optional.of(USER));
+
+    assertThatSignUpFailsWith(ErrorCode.EMAIL_TAKEN_EMAIL_CODE);
+  }
+
+  @Test
+  void newSignUpSendsVerificationLink() {
+    when(accounts.findByEmail(EMAIL)).thenReturn(Optional.empty());
+    when(accounts.createCustomer(eq(EMAIL), isNull(), eq("Kim"), any())).thenReturn(USER);
+    when(sessions.start(eq(USER), eq(LoginEvents.Method.PASSWORD), any()))
+        .thenReturn(new AuthDtos.Session("a", "r", null));
+
+    service.signUp(signUpBody(LocalDate.of(1990, 1, 1), true), TestFixtures.INFO);
+
+    verify(links).sendVerification(USER.id(), EMAIL);
+  }
+
+  @Test
+  void failedVerificationMailDoesNotFailSignUp() {
+    when(accounts.findByEmail(EMAIL)).thenReturn(Optional.empty());
+    when(accounts.createCustomer(eq(EMAIL), isNull(), eq("Kim"), any())).thenReturn(USER);
+    when(sessions.start(eq(USER), eq(LoginEvents.Method.PASSWORD), any()))
+        .thenReturn(new AuthDtos.Session("a", "r", null));
+    doThrow(new IllegalStateException("ses down")).when(links).sendVerification(USER.id(), EMAIL);
+
+    AuthDtos.Session result =
+        service.signUp(signUpBody(LocalDate.of(1990, 1, 1), true), TestFixtures.INFO);
+
+    assertThat(result).isEqualTo(new AuthDtos.Session("a", "r", null));
+  }
+
+  private void assertThatSignUpFailsWith(String code) {
     assertThatThrownBy(
             () -> service.signUp(signUpBody(LocalDate.of(1990, 1, 1), true), TestFixtures.INFO))
         .isInstanceOf(ApiException.class)
-        .satisfies(e -> assertThat(((ApiException) e).code()).isEqualTo(ErrorCode.EMAIL_TAKEN));
+        .extracting(e -> ((ApiException) e).code())
+        .isEqualTo(code);
   }
 
   @Test

@@ -1,9 +1,4 @@
 {
-  "payment": {
-    "guidance": {
-      "bankApp": "은행 앱에서 결제 승인을 요청할 수 있습니다. 결제가 끝날 때까지 앱을 열어 두세요."
-    }
-  },
   "order": {
     "failReason": {
       "title": "실패한 이유일 수 있어요",
