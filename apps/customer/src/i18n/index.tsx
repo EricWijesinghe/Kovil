@@ -6,6 +6,8 @@ import { isRtl, pickLocale, translate, type Dict, type Locale } from "./resolve"
 import { readStoredLocale, writeStoredLocale } from "./localeChoice";
 
 import pendingEn from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.en.json";
+import cancelRefundEn from "@kovil/i18n/locales/pending/c2-orders-t6-cancel-refund-e2e.en.json";
+import cancelRefundKo from "@kovil/i18n/locales/pending/c2-orders-t6-cancel-refund-e2e.ko.json";
 import pendingKo from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.ko.json";
 import sellerShellEn from "@kovil/i18n/locales/pending/seller-pc-shell.en.json";
 import sellerShellKo from "@kovil/i18n/locales/pending/seller-pc-shell.ko.json";
@@ -44,9 +46,9 @@ function flattenAll(parts: Record<string, unknown>[]): Dict {
   return Object.assign({}, ...parts.map((p) => flatten(p)));
 }
 
-const BUILTIN: Partial<Record<Locale, Dict>> = {
-  en: flattenAll([en, pendingEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, quizEn, signupEn, authEn, sellerShellEn, sellerCouponsEn, sellerIntegrationEn, pointsModelEn, chatUiEn, buyerChatEn, optionsShareChatEn]),
-  ko: flattenAll([ko, pendingKo, categoryKo, couponsKo, wishlistKo, searchKo, browseSearchKo, quizKo, signupKo, authKo, sellerShellKo, sellerCouponsKo, sellerIntegrationKo, pointsModelKo, chatUiKo, buyerChatKo, optionsShareChatKo]),
+export const BUILTIN: Partial<Record<Locale, Dict>> = {
+  en: flattenAll([en, pendingEn, cancelRefundEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, quizEn, signupEn, authEn, sellerShellEn, sellerCouponsEn, sellerIntegrationEn, pointsModelEn, chatUiEn, buyerChatEn, optionsShareChatEn]),
+  ko: flattenAll([ko, pendingKo, cancelRefundKo, categoryKo, couponsKo, wishlistKo, searchKo, browseSearchKo, quizKo, signupKo, authKo, sellerShellKo, sellerCouponsKo, sellerIntegrationKo, pointsModelKo, chatUiKo, buyerChatKo, optionsShareChatKo]),
 };
 // Cart, coupon and address strings load after mount, not in the eager dictionary (web bundle budget).
 const DEFERRED: Record<"en" | "ko", () => Promise<{ default: Record<string, unknown> }>> = {

@@ -2,21 +2,24 @@ import { Button, Icon, Screen, Txt, color, formatKrw } from "@kovil/ui";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { confirmPayment } from "../../../src/api/commerce";
+import { addBusinessDays, DISPATCH_BUSINESS_DAYS } from "../../../src/orders/status";
+import { registerPushDevice } from "../../../src/notifications/pushRegistration";
 import { useCart } from "../../../src/cart/CartProvider";
 import { useT } from "../../../src/i18n";
 import { parseConfirmQuery } from "../../../src/payment/redirect";
 import { useSession } from "../../../src/session/SessionProvider";
 
-type Placed = { orderId: string; amountKrw: number };
+type Placed = { orderId: string; amountKrw: number; shipBy: Date };
 
 /** Toss success redirect. The amount is re-checked server side against the order before approval (P3 exit). */
 export default function CheckoutSuccessScreen() {
-  const { t } = useT();
+  const { t, locale } = useT();
   const params = useLocalSearchParams();
   const { token } = useSession();
   const { reload } = useCart();
   const [failed, setFailed] = useState(false);
   const [placed, setPlaced] = useState<Placed | null>(null);
+  const [pushAsked, setPushAsked] = useState(false);
 
   useEffect(() => {
     const query = parseConfirmQuery(params as Record<string, string | string[] | undefined>);
@@ -40,19 +43,36 @@ export default function CheckoutSuccessScreen() {
           });
           return;
         }
-        setPlaced({ orderId: res.orderId, amountKrw: res.amountKrw });
+        setPlaced({ orderId: res.orderId, amountKrw: res.amountKrw, shipBy: addBusinessDays(new Date(), DISPATCH_BUSINESS_DAYS) });
       })
       .catch(() => setFailed(true));
     // Runs once per redirect; params are stable for this screen instance.
   }, []);
 
   if (placed) {
+    const shipBy = placed.shipBy.toLocaleDateString(locale, { month: "short", day: "numeric", timeZone: "UTC" });
+    // Permission is asked here, after the first order, not at app start.
+    const allowPush = () => {
+      if (!token) return;
+      registerPushDevice(token, locale, { prompt: true })
+        .catch((e: unknown) => console.warn("push registration failed", e))
+        .finally(() => setPushAsked(true));
+    };
     return (
       <Screen>
         <Icon name="check" size={56} color={color.success} />
         <Txt variant="title" accessibilityRole="header">{t("orderDone.title")}</Txt>
         <Txt variant="bodyLg">{t("orderDone.total", { amount: formatKrw(placed.amountKrw) })}</Txt>
+        <Txt variant="bodyLg">{t("orderDone.shipBy", { date: shipBy })}</Txt>
         <Txt variant="caption" dim>{t("orderDone.receiptSent")}</Txt>
+        {pushAsked ? null : (
+          <>
+            <Txt variant="headline">{t("orderDone.pushTitle")}</Txt>
+            <Txt variant="caption" dim>{t("orderDone.pushBody")}</Txt>
+            <Button label={t("orderDone.pushAllow")} onPress={allowPush} />
+            <Button label={t("orderDone.pushLater")} kind="glass" onPress={() => setPushAsked(true)} />
+          </>
+        )}
         <Button label={t("orderDone.viewOrder")} kind="glass" onPress={() => router.replace({ pathname: "/(shop)/orders/[id]", params: { id: placed.orderId } })} />
         <Button label={t("orderDone.keepShopping")} kind="glass" onPress={() => router.replace("/(shop)/(tabs)")} />
       </Screen>
