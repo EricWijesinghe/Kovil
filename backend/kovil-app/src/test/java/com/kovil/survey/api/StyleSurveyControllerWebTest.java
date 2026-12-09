@@ -2,6 +2,7 @@ package com.kovil.survey.api;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -77,11 +78,30 @@ class StyleSurveyControllerWebTest {
       username = "7",
       authorities = {"survey:use"})
   void statusReturnsCompletedFalseBeforeSubmit() throws Exception {
-    when(surveys.status(7L)).thenReturn(new StyleSurveyStatus(false, null));
+    when(surveys.status(7L)).thenReturn(new StyleSurveyStatus(false, null, false));
 
     mvc.perform(get("/v1/me/style-survey"))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.completed").value(false));
+        .andExpect(jsonPath("$.completed").value(false))
+        .andExpect(jsonPath("$.skipped").value(false));
+  }
+
+  @Test
+  @WithMockUser(
+      username = "7",
+      authorities = {"survey:use"})
+  void skipReturnsNoContentAndRecordsSkip() throws Exception {
+    mvc.perform(post("/v1/me/style-survey/skip").with(csrf())).andExpect(status().isNoContent());
+    verify(surveys).skip(7L);
+  }
+
+  @Test
+  @WithMockUser(
+      username = "7",
+      authorities = {"referral:use"})
+  void skipWithoutSurveyAuthorityIsForbidden() throws Exception {
+    mvc.perform(post("/v1/me/style-survey/skip").with(csrf())).andExpect(status().isForbidden());
+    verifyNoInteractions(surveys);
   }
 
   @Test

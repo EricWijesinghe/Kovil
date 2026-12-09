@@ -4,12 +4,14 @@ import { useState } from "react";
 import { View } from "react-native";
 import { useT } from "../../../src/i18n";
 import { QuizStep } from "../../../src/quiz/QuizStep";
+import { useQuizSkip } from "../../../src/quiz/useQuizSkip";
 import { getStyleQuizDraft, updateStyleQuizDraft } from "../../../src/quiz/styleQuizDraft";
 
 const CATEGORIES = ["outer", "knit", "dress", "pants", "skirts", "shoes", "bags", "skincare", "makeup", "hair"] as const;
 
 /** Quiz 2 of 4: categories the member shops for. Optional. */
 export default function StyleQuizCategoryScreen() {
+  const skipQuiz = useQuizSkip();
   const { t } = useT();
   const [categories, setCategories] = useState<string[]>(getStyleQuizDraft().categories);
   const toggle = (code: string) =>
@@ -24,7 +26,7 @@ export default function StyleQuizCategoryScreen() {
         updateStyleQuizDraft({ categories });
         router.push("/(shop)/style-quiz/size");
       }}
-      onSkip={() => router.replace("/(shop)/(tabs)")}
+      onSkip={skipQuiz}
     >
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
         {CATEGORIES.map((code) => (

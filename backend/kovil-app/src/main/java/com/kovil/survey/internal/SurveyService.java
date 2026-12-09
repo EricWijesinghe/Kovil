@@ -32,11 +32,18 @@ public class SurveyService {
     return new SubmitResult(first);
   }
 
+  /** Records a skip. Idempotent; a later submit still completes the survey normally. */
+  @Transactional
+  public void skip(long userId) {
+    repository.recordSkip(userId);
+  }
+
   @Transactional(readOnly = true)
   public StyleSurveyStatus status(long userId) {
+    boolean skipped = repository.isSkipped(userId);
     return repository
         .find(userId)
-        .map(answers -> new StyleSurveyStatus(true, answers))
-        .orElseGet(() -> new StyleSurveyStatus(false, null));
+        .map(answers -> new StyleSurveyStatus(true, answers, skipped))
+        .orElseGet(() -> new StyleSurveyStatus(false, null, skipped));
   }
 }

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { GuestSignupBand } from "../../../src/auth/GuestSignupBand";
 import { LanguageSheet } from "../../../src/i18n/LanguageSheet";
 import { useT } from "../../../src/i18n";
+import { SurveyCard } from "../../../src/quiz/SurveyCard";
 import { useSession } from "../../../src/session/SessionProvider";
 
 /** Account hub: language picker (21 locales, ADR-029), sign-in state, seller entry only for SELLER role. Guests see sign-up, language and terms only (C-03). */
@@ -18,6 +19,7 @@ export default function ProfileScreen() {
         {me ? (
           <>
             <Txt variant="bodyLg">{me.name}</Txt>
+            <SurveyCard />
             <Button label={t("mypage.profile.account")} kind="glass" onPress={() => router.push("/(shop)/account")} />
             <Button label={t("mypage.profile.addresses")} kind="glass" onPress={() => router.push("/(shop)/account/addresses")} />
             <Button label={t("mypage.profile.posts")} kind="glass" onPress={() => router.push("/(shop)/my-posts")} />

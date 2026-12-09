@@ -6,6 +6,7 @@ import { useT } from "../../../src/i18n";
 import { useSession } from "../../../src/session/SessionProvider";
 import { submitStyleSurvey } from "../../../src/api/styleSurvey";
 import { QuizStep } from "../../../src/quiz/QuizStep";
+import { useQuizSkip } from "../../../src/quiz/useQuizSkip";
 import {
   getStyleQuizDraft,
   resetStyleQuizDraft,
@@ -23,6 +24,7 @@ const BUDGETS = [
 
 /** Quiz 4 of 4: per-item budget. Submitting here saves all four answers and issues the welcome coupon once. */
 export default function StyleQuizBudgetScreen() {
+  const skipQuiz = useQuizSkip();
   const { t } = useT();
   const { token } = useSession();
   const saved = getStyleQuizDraft().budget;
@@ -54,7 +56,7 @@ export default function StyleQuizBudgetScreen() {
       nextLabel={t("onboarding.quiz.finish")}
       busy={busy}
       onNext={finish}
-      onSkip={() => router.replace("/(shop)/(tabs)")}
+      onSkip={skipQuiz}
     >
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
         {BUDGETS.map((b) => (

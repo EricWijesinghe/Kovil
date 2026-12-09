@@ -1,0 +1,25 @@
+{
+  "survey": {
+    "card": {
+      "title": "Pick your style",
+      "resumeTitle": "Pick your style for 20% off",
+      "body": "Takes under a minute. Finish to get a 20% welcome coupon."
+    }
+  },
+  "push": {
+    "permission": {
+      "title": "Turn on order alerts",
+      "body": "We will tell you when your order ships and arrives. You can change this any time in your device settings.",
+      "allow": "Allow notifications",
+      "later": "Not now",
+      "denied": "Notifications are off. You can turn them on later in your device settings."
+    }
+  },
+  "orderDone": {
+    "alerts": {
+      "title": "Turn on order alerts",
+      "body": "Get a notice when your order ships and arrives.",
+      "button": "Turn on alerts"
+    }
+  }
+}

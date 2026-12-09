@@ -72,6 +72,41 @@ class SurveyServiceTest {
   }
 
   @Test
+  void skipRecordsSkipAndStatusReportsSkipped() {
+    SurveyRepository repo = mock(SurveyRepository.class);
+    when(repo.isSkipped(7L)).thenReturn(true);
+    when(repo.find(7L)).thenReturn(Optional.empty());
+    var service = new SurveyService(repo, mock(PromoApi.class));
+
+    service.skip(7L);
+    var status = service.status(7L);
+
+    verify(repo).recordSkip(7L);
+    assertThat(status.completed()).isFalse();
+    assertThat(status.skipped()).isTrue();
+  }
+
+  @Test
+  void skipDoesNotBlockLaterCompletion() {
+    SurveyRepository repo = mock(SurveyRepository.class);
+    PromoApi promo = mock(PromoApi.class);
+    when(repo.isSkipped(7L)).thenReturn(true);
+    when(repo.find(7L))
+        .thenReturn(
+            Optional.of(
+                new StyleSurveyView(
+                    List.of("minimal", "lovely"), List.of(), null, null, null, null)));
+    when(repo.upsert(eq(7L), any())).thenReturn(true);
+    var service = new SurveyService(repo, promo);
+
+    service.submit(7L, REQUEST);
+    var status = service.status(7L);
+
+    assertThat(status.completed()).isTrue();
+    verify(promo, times(1)).issueStyleSurveyCoupon(7L);
+  }
+
+  @Test
   void statusReturnsStoredAnswers() {
     SurveyRepository repo = mock(SurveyRepository.class);
     var stored =

@@ -11,6 +11,7 @@ import { RecentRail } from "../../../src/recent/RecentRail";
 import { newArrivals, trending, UNDER_KRW, underPrice } from "../../../src/home/rails";
 import { useFeed } from "../../../src/home/useFeed";
 import { GuestSignupBand } from "../../../src/auth/GuestSignupBand";
+import { SurveyCard } from "../../../src/quiz/SurveyCard";
 import { useT } from "../../../src/i18n";
 import { LanguageChip } from "../../../src/i18n/LanguageChip";
 import { BellBadge } from "../../../src/inbox/BellBadge";
@@ -40,7 +41,7 @@ export default function HomeScreen() {
         </Glass>
       </Press>
       <ResumeBanner />
-      {token ? null : <GuestSignupBand />}
+      {token ? <SurveyCard /> : <GuestSignupBand />}
       <Button label={t("newcomer.hub.title")} kind="glass" onPress={() => router.push("/newcomer")} />
       <Button label={t("telecom.title")} kind="glass" onPress={() => router.push("/telecom")} />
       <HeroCarousel onFallbackPress={openBrowse} />
