@@ -46,7 +46,11 @@ class ProductViews {
         r.reviewNote(),
         String.valueOf(r.version()),
         r.updatedAt(),
-        r.takedownReason());
+        r.takedownReason(),
+        r.createdAt(),
+        r.takenDownAt(),
+        r.status() == ProductStatus.TAKEN_DOWN ? products.openSellerOrderCount(r.id()) : 0L,
+        products.openDiscount(r.publicId()).orElse(null));
   }
 
   ReviewItem reviewItem(ProductRow r) {
