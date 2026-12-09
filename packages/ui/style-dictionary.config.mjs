@@ -15,18 +15,18 @@ const CSS_ALIASES = {
   urgency: "color.light.urgency.bg",
   trust: "color.light.trust.bg",
   brand: "color.light.brand.bg",
-  sky: "color.sky.wash",
-  sparkle: "color.sparkle.bg",
 };
 // Same colour as the console literal; check-tokens compares values textually, so keep this syntax.
-const CSS_HAIRLINE = "rgb(17 17 17 / 0.08)";
-// Console-only admin sidebar (white, ADR-030 rev.7) and chip. Literals like the hairline: check-tokens compares textually.
+const CSS_HAIRLINE = "#eeeeee";
+// Console-only sidebar (prototype v1.3 .a .side: #1F1F1F, items #bbb, active #ffffff1f) and ADMIN chip (.adm #F04438).
+// Literals like the hairline: check-tokens compares textually.
 const CSS_CONSOLE = {
-  "console-side": "#ffffff",
-  "console-side-text": "#111111",
-  "console-side-muted": "#555555",
-  "console-side-hover": "rgb(17 17 17 / 0.05)",
-  "console-side-active": "#ff3e8a",
+  "console-side": "#1f1f1f",
+  "console-side-text": "#bbbbbb",
+  "console-side-muted": "#888888",
+  "console-side-line": "#333333",
+  "console-side-hover": "#ffffff12",
+  "console-side-active": "#ffffff1f",
   "admin-chip": "#f04438",
 };
 

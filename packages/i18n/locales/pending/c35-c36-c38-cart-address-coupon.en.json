@@ -1,0 +1,39 @@
+{
+  "cart": {
+    "title": "Cart ({count})",
+    "selectAll": "Select all ({selected}/{total})",
+    "deleteSelected": "Delete selected",
+    "moreForFree": "{amount} more for free shipping",
+    "soldOutRemove": "Sold out · remove",
+    "remove": "Remove",
+    "select": "Select {name}",
+    "itemsCount": "Items ({count})",
+    "estimatedTotal": "Estimated total",
+    "checkoutCount": "Checkout ({count})",
+    "removeSoldOutFirst": "Remove sold-out items to check out.",
+    "shippingFee": "Shipping {amount}"
+  },
+  "promo": {
+    "checkout": {
+      "bestPicked": "Best discount is picked for you.",
+      "belowMin": "Spend {amount} more to use",
+      "apply": "Apply -{amount}",
+      "open": "Coupons · {count} available",
+      "storeCoupon": "Store coupon",
+      "kovilCoupon": "Kovil coupon",
+      "points": "Points",
+      "bestCombo": "Best coupon combination applied"
+    }
+  },
+  "address": {
+    "langEn": "English",
+    "langKo": "Korean",
+    "searchHint": "Type in English or Korean: street, building or area.",
+    "setDefault": "Set as default",
+    "koRoadHint": "Korean road address is needed for delivery in Korea. Search it in Korean.",
+    "noResults": "No address found. Try another word."
+  },
+  "shop": {
+    "viewCart": "View cart"
+  }
+}

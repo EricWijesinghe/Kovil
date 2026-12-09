@@ -26,8 +26,7 @@ export function firstInStock(product: Product, size: string): Variant | undefine
   return product.variants.find((v) => v.size === size && v.stock > 0);
 }
 
-/** Buyer-facing size: the converted US size is the label, the Korean size sits small beside it (c-option). */
-export function sizeLabelOf(product: Product, size: string): { label: string; kr: string | null } {
-  const us = product.variants.find((v) => v.size === size && v.usSize)?.usSize ?? null;
-  return us ? { label: us, kr: size } : { label: size, kr: null };
+/** Picker chip for one option. Sold-out options get the "Sold out" suffix, a strike and no selection (C-29). */
+export function optionChip(value: string, soldOut: boolean, soldOutText: string): { label: string; strike: boolean; selectable: boolean } {
+  return { label: soldOut ? `${value} · ${soldOutText}` : value, strike: soldOut, selectable: !soldOut };
 }

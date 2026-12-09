@@ -29,7 +29,7 @@ export default function CheckoutResumeScreen() {
   }, [token, orderId]);
 
   return (
-    <Screen calm>
+    <Screen>
       <Txt variant="title">{t("resume.screen.title")}</Txt>
       {check.phase === "checking" ? (
         <Txt variant="body" dim accessibilityRole="progressbar">{t("resume.checking")}</Txt>

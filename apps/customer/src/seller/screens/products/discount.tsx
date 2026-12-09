@@ -1,6 +1,6 @@
 import { Button, color, Failed, Field, GlassCard, listEntering, ListSkeleton, Price, Screen, Txt } from "@kovil/ui";
 import { useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 import {
   cancelPeriodDiscount,
@@ -8,9 +8,16 @@ import {
   listPeriodDiscounts,
   type PeriodDiscount,
 } from "../../../api/periodDiscount";
+import { ApiError } from "../../../api/client";
 import { useT } from "../../../i18n";
 import { useSession } from "../../../session/SessionProvider";
-import { discountedPriceKrw, parsePercent, parsePrePrice, parseWindow } from "./discountRules";
+import { discountedPriceKrw, formatWhen, parsePercent, parsePrePrice, parseWindow } from "./discountRules";
+import { useProductStrings } from "./productStrings";
+
+
+/** Save failure text: an overlapping discount gets its own message, everything else the generic one. */
+const saveFailure = (e: unknown, t: (key: string) => string): string =>
+  e instanceof ApiError && e.code === "PERIOD_DISCOUNT_OVERLAP" ? t("sellerDiscount.overlap") : t("sellerDiscount.saveFailed");
 
 /** Seller time-limited discount: rate and window. The pre-discount price is the current selling price. */
 export default function SellerDiscount() {
@@ -27,11 +34,12 @@ export default function SellerDiscount() {
   const [busy, setBusy] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
+  const strings = useProductStrings();
 
   const percent = parsePercent(percentText);
   const preview = percent === null || prePrice === null ? null : discountedPriceKrw(prePrice, percent);
 
-  const reload = () => {
+  const reload = useCallback(() => {
     setLoadFailed(false);
     return listPeriodDiscounts(token, id).then(
       (list) => {
@@ -40,10 +48,10 @@ export default function SellerDiscount() {
       },
       () => setLoadFailed(true),
     );
-  };
+  }, [token, id]);
   useEffect(() => {
     void reload();
-  }, [token, id]);
+  }, [reload]);
 
   const start = async () => {
     const range = parseWindow(startsAt, endsAt, new Date());
@@ -56,8 +64,8 @@ export default function SellerDiscount() {
     try {
       await createPeriodDiscount(token, id, { percent, ...range });
       await reload();
-    } catch {
-      setError(t("sellerDiscount.saveFailed"));
+    } catch (e) {
+      setError(saveFailure(e, t));
     } finally {
       setBusy(false);
     }
@@ -68,20 +76,29 @@ export default function SellerDiscount() {
     try {
       await cancelPeriodDiscount(token, id, discountId);
       await reload();
-    } catch {
-      setError(t("sellerDiscount.saveFailed"));
+    } catch (e) {
+      setError(saveFailure(e, t));
     }
   };
 
+  const clearForm = () => {
+    setPercentText("");
+    setStartsAt("");
+    setEndsAt("");
+    setError(null);
+  };
+
+  if (!strings) return <Screen><ListSkeleton rows={2} /></Screen>;
   return (
     <Screen>
       <GlassCard>
         <Txt variant="bodyLg">{t("sellerDiscount.title")}</Txt>
         <Txt variant="caption" dim>{t("sellerDiscount.preDiscountNote")}</Txt>
+        <Txt variant="caption" dim>{t("sellerDiscount.borneNote")}</Txt>
         {prePrice !== null ? <Price krw={prePrice} /> : null}
         <Field label={t("sellerDiscount.percent")} value={percentText} onChangeText={setPercentText} keyboardType="number-pad" />
-        <Field label={t("sellerDiscount.startsAt")} value={startsAt} onChangeText={setStartsAt} placeholder="2026-12-09T00:00:00Z" />
-        <Field label={t("sellerDiscount.endsAt")} value={endsAt} onChangeText={setEndsAt} placeholder="2026-12-14T23:59:00Z" />
+        <Field label={t("sellerDiscount.startsAt")} value={startsAt} onChangeText={setStartsAt} placeholder={t("sellerDiscount.timeHint")} />
+        <Field label={t("sellerDiscount.endsAt")} value={endsAt} onChangeText={setEndsAt} placeholder={t("sellerDiscount.timeHint")} />
         {preview !== null ? (
           <>
             <Txt variant="caption" dim>{t("sellerDiscount.discountedPrice")}</Txt>
@@ -90,6 +107,7 @@ export default function SellerDiscount() {
         ) : null}
         {error ? <Txt variant="caption" tone={color.danger}>{error}</Txt> : null}
         <Button label={t("sellerDiscount.start")} kind="primary" busy={busy} disabled={busy} onPress={start} />
+        <Button label={t("sellerDiscount.cancel")} kind="glass" disabled={busy} onPress={clearForm} />
       </GlassCard>
       {loadFailed ? <Failed text={t("shop.loadError")} retryLabel={t("shop.retry")} onRetry={() => void reload()} /> : null}
       {!loaded && !loadFailed ? <ListSkeleton rows={2} /> : null}
@@ -97,7 +115,7 @@ export default function SellerDiscount() {
         <Animated.View key={d.id} entering={listEntering(i, reduced)}>
           <GlassCard>
             <Txt variant="bodyLg">{t("sellerDiscount.rate", { percent: d.percent })}</Txt>
-            <Txt variant="caption" dim>{t(`sellerDiscount.status.${d.status}`)} · {d.startsAt} – {d.endsAt}</Txt>
+            <Txt variant="caption" dim>{t(`sellerDiscount.status.${d.status}`)} · {formatWhen(d.startsAt)} – {formatWhen(d.endsAt)}</Txt>
             {d.status === "SCHEDULED" || d.status === "ACTIVE" ? (
               <Button label={t("sellerDiscount.endNow")} kind="glass" onPress={() => end(d.id)} />
             ) : null}

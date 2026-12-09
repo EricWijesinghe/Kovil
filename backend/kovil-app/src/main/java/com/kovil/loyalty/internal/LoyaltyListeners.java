@@ -58,10 +58,17 @@ class LoyaltyListeners {
     activity.reclaimReview(event.userId(), event.orderId(), event.productId(), clock.instant());
   }
 
-  /** Deleted or auto-hidden posts give back what they earned inside the window (C-66, A-13). */
+  /**
+   * Deleted or auto-hidden posts give back what they earned inside the window (C-66, A-13). A staff
+   * hide reclaims without the window (spec 2.14).
+   */
   @EventListener
   void onPostRemoved(CommunityEvents.PostRemoved event) {
-    activity.reclaimOotd(event.authorId(), event.postId(), clock.instant());
+    if ("ADMIN_HIDDEN".equals(event.cause())) {
+      activity.reclaimOotdHiddenByAdmin(event.authorId(), event.postId());
+    } else {
+      activity.reclaimOotd(event.authorId(), event.postId(), clock.instant());
+    }
   }
 
   @EventListener

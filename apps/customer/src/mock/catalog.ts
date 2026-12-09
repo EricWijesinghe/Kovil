@@ -81,6 +81,13 @@ const BEST_IDS = new Set(["p-linen-shirt", "p-cotton-tee", "p-wool-coat", "p-mer
 const DEMO_DESCRIPTION = "An easy-fit piece in soft fabric.";
 const DEMO_ORIGINAL_DESCRIPTION = "부드러운 소재의 편한 핏 상품입니다.";
 
+/** Seller identity block for a demo product (checkout shows it per seller group). */
+export function demoSellerOf(productId: string): (typeof SELLERS)[SellerKey] {
+  const spec = SPECS.find((s) => s.id === productId);
+  if (!spec) throw new Error(`demo product missing: ${productId}`);
+  return SELLERS[spec.seller];
+}
+
 function toProduct(spec: Spec): Product {
   const palette = PALETTES[spec.palette];
   if (!palette) throw new Error(`unknown palette ${spec.palette}`);
@@ -91,6 +98,8 @@ function toProduct(spec: Spec): Product {
     brand: seller.name,
     category: spec.category,
     priceKrw: spec.priceKrw,
+    shippingKrw: spec.priceKrw >= 50_000 ? 0 : 3_000,
+    freeShippingMinKrw: 50_000,
     ...(spec.compareAtKrw === undefined ? {} : { compareAtKrw: spec.compareAtKrw }),
     fit: spec.fit,
     originCountry: "KR",

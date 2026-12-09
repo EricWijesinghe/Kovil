@@ -12,10 +12,14 @@ import { LoginPage } from "./auth/LoginPage";
 import { Loading } from "./ui/primitives";
 import { t } from "./i18n/useT";
 import { DashboardScreen } from "./screens/Dashboard";
+import { SecurityScreen } from "./screens/Security";
 import { ReviewQueueScreen, ReviewDetailScreen } from "./screens/Review";
+import { TodayProductsScreen } from "./screens/TodayProducts";
 import { SellersScreen } from "./screens/Sellers";
 import { SellerDetailScreen } from "./screens/SellerDetail";
 import { OrdersScreen } from "./screens/Orders";
+import { PointsScreen } from "./screens/Points";
+import { CommunityScreen } from "./screens/Community";
 import { UsersScreen } from "./screens/Users";
 import { AdminAccountsScreen } from "./screens/AdminAccounts";
 import { AuditScreen } from "./screens/Audit";
@@ -28,6 +32,7 @@ import { ReviewReportsScreen } from "./screens/ReviewReports";
 import { SellerApplicationsScreen } from "./screens/SellerApplications";
 import { ReturnsScreen } from "./screens/Returns";
 import { DealManagerScreen } from "./deals/DealManagerScreen";
+import { RecoSettingsScreen } from "./reco/RecoSettingsScreen";
 import { SupportQueueScreen } from "./support/SupportQueueScreen";
 import { CmsPagesScreen } from "./screens/cms/CmsPagesScreen";
 import { CmsPageEditorScreen } from "./screens/cms/CmsPageEditorScreen";
@@ -44,6 +49,8 @@ import { MediaModerationScreen } from "./media/MediaModerationScreen";
 import { UserLookupScreen } from "./userLookup/UserLookupScreen";
 import { IntegrationsScreen } from "./settings/integrations/IntegrationsScreen";
 import { ChatEscalationScreen } from "./chat/ChatEscalationScreen";
+import { ChatThreadScreen } from "./chat/ChatThreadScreen";
+import { ClaimScreen } from "./claims/ClaimScreen";
 
 function Root() {
   const session = useSessionQuery();
@@ -90,10 +97,14 @@ const settingsCategoryRoute = createRoute({ getParentRoute: () => rootRoute, pat
 const routeTree = rootRoute.addChildren([
   route("/", DashboardScreen, "dashboard"),
   route("/review", ReviewQueueScreen, "review"),
+  route("/products/today", TodayProductsScreen, "review"),
+  route("/security", SecurityScreen, "security"),
   route("/review/$id", ReviewDetailScreen, "review"),
   route("/sellers", SellersScreen, "sellers"),
   route("/sellers/$id", SellerDetailScreen, "sellers"),
   route("/orders", OrdersScreen, "orders"),
+  route("/points", PointsScreen, "points"),
+  route("/community", CommunityScreen, "community"),
   route("/review-reports", ReviewReportsScreen, "reviewReports"),
   route("/seller-applications", SellerApplicationsScreen, "sellerApplications"),
   route("/returns", ReturnsScreen, "returns"),
@@ -111,6 +122,7 @@ const routeTree = rootRoute.addChildren([
   route("/recon-breaks", ReconBreaksScreen, "recon"),
   route("/flags", FlagsScreen, "flags"),
   route("/deals", DealManagerScreen, "deals"),
+  route("/reco", RecoSettingsScreen, "reco"),
   route("/support", SupportQueueScreen, "support"),
   route("/fraud", FraudReviewScreen, "fraud"),
   route("/ops/brief", OpsBriefScreen, "opsBrief"),
@@ -119,6 +131,8 @@ const routeTree = rootRoute.addChildren([
   route("/media/moderation", MediaModerationScreen, "media"),
   route("/user-lookup", UserLookupScreen, "userLookup"),
   route("/chat/escalations", ChatEscalationScreen, "chatEscalations"),
+  route("/chat/escalations/$threadId", ChatThreadScreen, "chatJoin"),
+  route("/claims/$id", ClaimScreen, "claims"),
   route("/health", HealthScreen, "health"),
   settingsRoute,
   settingsIntegrationsRoute,

@@ -4,7 +4,6 @@ import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { ApiError } from "../api/client";
-import { LoginSheet } from "../auth/LoginSheet";
 import { TranslationChip } from "../components/TranslationChip";
 import { useT } from "../i18n";
 import { addComment, getPost, listComments, reportPost, setAuthorBlocked, setLiked, setSaved, type CommentView, type CommunityPost, type ReportReason } from "./communityApi";
@@ -12,8 +11,9 @@ import { PostReportSheet } from "./PostReportSheet";
 import { languageName } from "./communityOptions";
 import { postBodyOf } from "./communityView";
 import { MAX_COMMENT_CHARS, validateBody } from "./postDraft";
+import { signInHref } from "../auth/signInHref";
 
-/** Post detail: photo, body (translated, original on toggle), tagged products, comments. Guests read; like, save and comment open the login sheet. */
+/** Post detail: photo, body (translated, original on toggle), tagged products, comments. Guests read; like, save and comment route to sign-in. */
 export function PostDetail({ id, token }: { id: string; token: string | null }) {
   const { t, locale } = useT();
   const router = useRouter();
@@ -23,7 +23,6 @@ export function PostDetail({ id, token }: { id: string; token: string | null }) 
   const [draft, setDraft] = useState("");
   const [failed, setFailed] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
-  const [loginOpen, setLoginOpen] = useState(false);
   const [showOriginal, setShowOriginal] = useState(false);
 
   useEffect(() => {
@@ -34,7 +33,7 @@ export function PostDetail({ id, token }: { id: string; token: string | null }) 
     return () => { live = false; };
   }, [id, token, locale]);
 
-  const requireSignIn = () => setLoginOpen(true);
+  const requireSignIn = () => router.push(signInHref(`/(shop)/community/post/${id}`));
   const toggle = async (key: "likedByMe" | "savedByMe") => {
     if (!token) return requireSignIn();
     if (!post) return;
@@ -111,7 +110,6 @@ export function PostDetail({ id, token }: { id: string; token: string | null }) 
         <Button label={t("community.report.open")} kind="glass" onPress={() => setReportOpen(true)} />
       ) : null}
       <PostReportSheet visible={reportOpen} onClose={() => setReportOpen(false)} onSubmit={report} />
-      <LoginSheet visible={loginOpen} onClose={() => setLoginOpen(false)} />
     </View>
   );
 }

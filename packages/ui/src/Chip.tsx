@@ -4,13 +4,9 @@ import { Press } from "./Press";
 import { Txt } from "./Txt";
 import { color, radius, space } from "./tokens";
 
-/**
- * Filter chip. Selected is the pink selection wash (ADR-030 rev.6); unselected is flat, not glass.
- * sub is a small secondary text (e.g. the Korean size beside a US size); strike marks a sold-out option.
- */
-export function Chip({ label, icon, dot, sub, selected, strike, onPress }: {
-  label: string; icon?: keyof typeof Ionicons.glyphMap; dot?: string | undefined; sub?: string | undefined;
-  selected?: boolean; strike?: boolean | undefined; onPress?: (() => void) | undefined;
+/** Filter chip. Selected is the pink selection wash (ADR-030 rev.6); unselected is a flat white outline. `strike` marks sold-out options; `dot` is a colour swatch. */
+export function Chip({ label, icon, dot, selected, onPress, strike }: {
+  label: string; icon?: keyof typeof Ionicons.glyphMap; dot?: string | undefined; selected?: boolean; onPress?: (() => void) | undefined; strike?: boolean;
 }) {
   const fg = selected ? color.brand.onBg : color.text;
   return (
@@ -20,7 +16,6 @@ export function Chip({ label, icon, dot, sub, selected, strike, onPress }: {
           {icon ? <Ionicons name={icon} size={15} color={fg} /> : null}
           {dot ? <View style={[styles.dot, { backgroundColor: dot }]} /> : null}
           <Txt variant="caption" tone={fg} style={[{ fontWeight: "600" }, strike ? styles.strike : null]}>{label}</Txt>
-          {sub ? <Txt variant="caption" dim>{sub}</Txt> : null}
         </View>
       </View>
     </Press>
@@ -28,10 +23,10 @@ export function Chip({ label, icon, dot, sub, selected, strike, onPress }: {
 }
 
 /** Small status/price badge. */
-export function Badge({ label, tone = color.sparkle.bg }: { label: string; tone?: string }) {
+export function Badge({ label, tone = color.brand.bg }: { label: string; tone?: string }) {
   return (
     <View style={[styles.badge, { backgroundColor: tone }]}>
-      <Txt variant="caption" tone={color.sparkle.onBg} style={{ fontWeight: "700" }}>{label}</Txt>
+      <Txt variant="caption" tone={color.brand.onBg} style={{ fontWeight: "700" }}>{label}</Txt>
     </View>
   );
 }
@@ -40,8 +35,8 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: space.xs + 2 },
   pad: { paddingVertical: space.sm, paddingHorizontal: space.md + 2, borderRadius: radius.pill },
   on: { backgroundColor: color.brand.bg },
-  off: { backgroundColor: color.solidGlass, borderWidth: 1, borderColor: color.solidGlassBorder },
+  off: { backgroundColor: color.light.bg, borderWidth: 1, borderColor: color.lineStrong },
   strike: { textDecorationLine: "line-through" },
-  dot: { width: 14, height: 14, borderRadius: 7, borderWidth: StyleSheet.hairlineWidth, borderColor: color.solidGlassBorder },
+  dot: { width: 14, height: 14, borderRadius: 7, borderWidth: StyleSheet.hairlineWidth, borderColor: color.lineStrong },
   badge: { alignSelf: "flex-start", borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: 2 },
 });

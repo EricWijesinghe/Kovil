@@ -31,7 +31,8 @@ class TrackingAnomalyTest {
         tracking,
         shipment,
         collected,
-        uses);
+        uses,
+        UUID.randomUUID());
   }
 
   private static TrackingFacts shipped(Instant shippedAt, String shipment, boolean collected) {
@@ -46,15 +47,22 @@ class TrackingAnomalyTest {
   }
 
   @Test
-  void missingEntryFlagsPaidOrderAtTwoDayBoundary() {
-    Instant deadline = NOW.minus(Duration.ofDays(2));
-    TrackingFacts atDeadline = facts(OrderState.PAID, deadline, null, null, null, false, 0);
-    TrackingFacts beforeDeadline =
-        facts(OrderState.PAID, deadline.plusSeconds(1), null, null, null, false, 0);
+  void missingEntryDeadlineIsTwoBusinessDaysAtTheSameKstTime() {
+    Instant thursdayTenKst = Instant.parse("2026-12-03T01:00:00Z");
+    Instant mondayTenKst = Instant.parse("2026-12-07T01:00:00Z");
 
-    assertThat(TrackingAnomaly.classify(atDeadline, NOW))
+    assertThat(TrackingAnomaly.dispatchDeadline(thursdayTenKst)).isEqualTo(mondayTenKst);
+  }
+
+  @Test
+  void missingEntryFlagsPaidOrderAtBusinessDeadlineBoundary() {
+    Instant paid = Instant.parse("2026-12-03T01:00:00Z");
+    Instant deadline = Instant.parse("2026-12-07T01:00:00Z");
+    TrackingFacts unentered = facts(OrderState.PAID, paid, null, null, null, false, 0);
+
+    assertThat(TrackingAnomaly.classify(unentered, deadline))
         .containsExactly(TrackingAnomalyType.MISSING_ENTRY);
-    assertThat(TrackingAnomaly.classify(beforeDeadline, NOW)).isEmpty();
+    assertThat(TrackingAnomaly.classify(unentered, deadline.minusSeconds(1))).isEmpty();
   }
 
   @Test

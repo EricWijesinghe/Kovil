@@ -150,7 +150,7 @@ class CatalogQueryRepository {
                       SELECT 1 FROM anc WHERE slug = 'beauty') AS is_cosmetics,
               coalesce(p.translations #>> ARRAY[:lang,'ingredients'], p.attrs ->> 'ingredients') AS ingredients,
               p.attrs ->> 'ingredients' AS original_ingredients,
-              p.attrs ->> 'expiry_date' AS expiry_date,
+              p.attrs ->> 'expiry_period' AS expiry_period,
               p.attrs ->> 'manufacturer' AS manufacturer
             FROM products p JOIN categories c ON c.id = p.category_id
             WHERE p.public_id = :pid AND p.status = 'LIVE'
@@ -275,7 +275,7 @@ class CatalogQueryRepository {
     return new CatalogDtos.Cosmetics(
         rs.getString("ingredients"),
         rs.getString("original_ingredients"),
-        rs.getString("expiry_date"),
+        rs.getString("expiry_period"),
         rs.getString("manufacturer"));
   }
 

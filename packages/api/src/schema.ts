@@ -38,6 +38,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/auth/password/verify-email/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark the address verified from the sign-up email link (single use, 24 h) */
+        post: operations["confirmEmailVerification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/password/verify-email/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a fresh verification link to the signed-in user (no-op when already verified) */
+        post: operations["resendVerificationEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/password/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Email a single-use reset link (30 min). Always 202, whether or not the email has an account */
+        post: operations["requestPasswordReset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/password/reset/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set a new password from a reset link. Ends all sessions for the account */
+        post: operations["confirmPasswordReset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/auth/password/sign-in": {
         parameters: {
             query?: never;
@@ -123,6 +191,74 @@ export interface paths {
          * @description Web sends the HttpOnly SameSite=Strict cookie and no body; mobile sends `refreshToken` in the body.
          */
         post: operations["refreshSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/sign-in-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Client ids for the social sign-in buttons; null means the provider is dormant */
+        get: operations["getSignInOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/kakao/sign-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign in with a Kakao authorization code */
+        post: operations["signInWithKakao"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/google/sign-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign in with a Google id_token from the native SDK */
+        post: operations["signInWithGoogle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/apple/sign-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign in with an Apple identity token from the native SDK */
+        post: operations["signInWithApple"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1545,6 +1681,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/seller/returns/{id}/pickup-info": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Copy block for the return pickup (waybill, address, contact, memo, item) and the return shipping deducted from the refund */
+        get: operations["getReturnPickupInfo"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/seller/returns/{id}/approve": {
         parameters: {
             query?: never;
@@ -2627,6 +2780,23 @@ export interface paths {
         post?: never;
         /** Remove a product from the wishlist (idempotent) */
         delete: operations["unlikeProduct"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/likes/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Wishlist size for the profile counter */
+        get: operations["countLikedProducts"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -4564,6 +4734,17 @@ export interface components {
         LocaleUpdate: {
             locale: components["schemas"]["Lang"];
         };
+        EmailLinkToken: {
+            token: string;
+        };
+        PasswordResetRequest: {
+            /** Format: email */
+            email: string;
+        };
+        PasswordReset: {
+            token: string;
+            password: string;
+        };
         PasswordSignUp: {
             /** Format: email */
             email: string;
@@ -4571,6 +4752,21 @@ export interface components {
             password: string;
             name: string;
             turnstileToken?: string;
+        };
+        KakaoSignIn: {
+            code: string;
+            redirectUri: string;
+        };
+        IdTokenSignIn: {
+            idToken: string;
+        };
+        SignInOptions: {
+            /** @description Null while Kakao is dormant */
+            kakaoClientId: string | null;
+            /** @description Null while Google is dormant */
+            googleClientId: string | null;
+            /** @description Null while Apple is dormant */
+            appleClientId: string | null;
         };
         PasswordSignIn: {
             /** Format: email */
@@ -4642,6 +4838,8 @@ export interface components {
             icon?: string | null;
             /** @description Storage key of the category photo circle image; null until ops uploads one */
             coverImageKey?: string | null;
+            /** @description Resized photo circle URL when the cover is an absolute or same-zone source; null otherwise */
+            coverImageUrl?: string | null;
             children: components["schemas"]["Category"][];
         };
         ProductSummary: {
@@ -4684,9 +4882,15 @@ export interface components {
             color: string;
             /** @description Standard colour list code (black, navy, ...) when the free colour name maps to one; null otherwise */
             colorCode?: string | null;
-            /** @description US size converted from the Korean size by the category table; null when no table covers it */
-            usSize?: string | null;
             stock: number;
+        };
+        SizeReference: {
+            /** @description Korean size, as the seller enters it */
+            size: string;
+            us: string;
+            eu: string;
+            uk: string;
+            jp: string;
         };
         /** @description Measurements in cm, one row per size (clothing first, ADR-030 scope) */
         SizeRow: {
@@ -4719,10 +4923,29 @@ export interface components {
             isNew?: boolean;
             /** @description Best-seller badge (false until a sales ranking exists) */
             isBest?: boolean;
+            /** @description Translated for the request lang when available, else the Korean original */
+            description?: string;
+            /** @description Korean original title */
+            originalTitle?: string;
+            /** @description Korean original description */
+            originalDescription?: string;
+            /** @description Original image URLs in display order */
+            originalImages?: string[];
+            /** @description True when a translated text or image exists, so the client can show the original */
+            originalAvailable?: boolean;
             images: string[];
             variants: components["schemas"]["Variant"][];
             sizeChart: components["schemas"]["SizeRow"][];
+            /** @description Reference sizes in US/EU/UK/JP for the Korean sizes this product sells (for reference only) */
+            sizeReference?: components["schemas"]["SizeReference"][];
             seller: components["schemas"]["SellerIdentity"];
+            /** @description Buyer shipping fee to this seller at the product price (server quote) */
+            shippingKrw: components["schemas"]["Money"];
+            /**
+             * Format: int64
+             * @description Price at which the fee becomes free; null when the seller offers none
+             */
+            freeShippingMinKrw?: number | null;
             cosmetics?: components["schemas"]["Cosmetics"];
         };
         /** @description Cosmetics labelling (beauty tree products with labelling attributes only) */
@@ -4731,8 +4954,8 @@ export interface components {
             ingredients?: string;
             /** @description Korean original full ingredient list */
             originalIngredients: string;
-            /** Format: date */
-            expiryDate?: string;
+            /** @description Expiry after opening as the seller labelled it (expiry_period attribute) */
+            expiryPeriod?: string | null;
             manufacturer?: string | null;
         };
         SellerProductDraft: {
@@ -4770,6 +4993,20 @@ export interface components {
             version: string;
             /** Format: date-time */
             updatedAt: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** @description Coded admin takedown reason (TAKEN_DOWN only) */
+            takedownReason?: string | null;
+            /** Format: date-time */
+            takenDownAt?: string | null;
+            /** @description Seller orders still open for a taken-down product */
+            openOrderCount?: number;
+            /** @description Scheduled or active period discount, if any */
+            activeDiscount?: {
+                percent: number;
+                /** Format: date-time */
+                endsAt: string;
+            } | null;
         };
         SellerProductPage: components["schemas"]["CursorPageInfo"] & {
             items: components["schemas"]["SellerProduct"][];
@@ -5009,6 +5246,13 @@ export interface components {
             sellerId: components["schemas"]["Id"];
             identity: components["schemas"]["SellerIdentity"];
             subtotalKrw: components["schemas"]["Money"];
+            /** @description Buyer shipping fee to this seller for subtotalKrw (server quote) */
+            shippingKrw: components["schemas"]["Money"];
+            /**
+             * Format: int64
+             * @description Sub-total at which the fee becomes free; null when the seller offers none
+             */
+            freeShippingMinKrw?: number | null;
             items: components["schemas"]["CartItem"][];
         };
         Cart: {
@@ -5207,6 +5451,10 @@ export interface components {
             marketingChannels: components["schemas"]["NotifyChannels"];
             /** @description Mirrors latest MARKETING consent; marketing channels are inert while false */
             marketingConsented: boolean;
+            /** @description Chat notices on or off (Chat topic switch) */
+            chatEnabled: boolean;
+            /** @description Community notices on or off (Community topic switch) */
+            communityEnabled: boolean;
             /** @description Read-only policy for ad-type messages (ADR-034; Assumption window, verify) */
             quietHours: {
                 /** @enum {string} */
@@ -5220,6 +5468,8 @@ export interface components {
         NotificationPreferencesPatch: {
             serviceChannels?: components["schemas"]["NotifyChannels"];
             marketingChannels?: components["schemas"]["NotifyChannels"];
+            chatEnabled?: boolean;
+            communityEnabled?: boolean;
         };
         Consent: {
             /** @enum {string} */
@@ -5313,7 +5563,7 @@ export interface components {
         /** @enum {string} */
         ReturnKind: "RETURN" | "EXCHANGE";
         /** @enum {string} */
-        ReturnReason: "SIZE_MISMATCH" | "DEFECTIVE" | "WRONG_ITEM" | "NOT_AS_DESCRIBED" | "CHANGED_MIND";
+        ReturnReason: "SIZE_MISMATCH" | "DEFECTIVE" | "WRONG_ITEM" | "NOT_AS_DESCRIBED" | "CHANGED_MIND" | "ARRIVED_LATE";
         /** @enum {string} */
         ReturnStatus: "REQUESTED" | "REJECTED" | "APPROVED" | "PICKUP_SCHEDULED" | "RECEIVED" | "COMPLETED" | "INSPECTION_FAILED";
         /** @enum {string} */
@@ -5437,6 +5687,12 @@ export interface components {
              * @description Business-day escalation deadline after a help request
              */
             helpEscalationDueAt?: string | null;
+        };
+        ReturnPickupInfo: {
+            /** @description Korean text to paste into the courier collection form */
+            copyText: string;
+            /** @description Return shipping the buyer bears, deducted from the refund (CHANGED_MIND only) */
+            returnShippingDeductionKrw: number;
         };
         PickupRequest: {
             carrier: components["schemas"]["CarrierCode"];
@@ -5780,6 +6036,8 @@ export interface components {
             /** Format: int64 */
             discountKrw: number;
             /** Format: int64 */
+            shippingKrw: number;
+            /** Format: int64 */
             totalKrw: number;
             /** Format: int64 */
             pointsKrw?: number;
@@ -6110,6 +6368,19 @@ export interface components {
             likeCount: number;
             /** Format: date-time */
             likedAt: string;
+            /** Format: int64 */
+            compareAtKrw?: number | null;
+            /** @description First product photo; null when the product has none */
+            thumbnailUrl?: string | null;
+            /** @description True when no variant has sellable stock */
+            soldOut: boolean;
+        };
+        LikeCount: {
+            /**
+             * Format: int64
+             * @description Number of products on the caller's wishlist
+             */
+            count: number;
         };
         LikedProductPage: {
             items: components["schemas"]["LikedProduct"][];
@@ -6153,6 +6424,10 @@ export interface components {
             body: string;
             /** @description In-app path only */
             deepLink?: string | null;
+            /** @description Https product photo on wishlist deal rows; null otherwise */
+            imageUrl?: string | null;
+            /** @description Discount rate shown in pink on wishlist deal rows */
+            discountPercent?: number | null;
             /** Format: date-time */
             createdAt: string;
             read: boolean;
@@ -6227,7 +6502,7 @@ export interface components {
         /** @enum {string} */
         SupportSource: "ORDER" | "PRODUCT" | "GENERAL";
         /** @enum {string} */
-        SupportCategory: "ORDER" | "DELIVERY" | "RETURN_EXCHANGE" | "PAYMENT" | "PRODUCT" | "ACCOUNT" | "OTHER";
+        SupportCategory: "ORDER" | "DELIVERY" | "RETURN_EXCHANGE" | "PAYMENT" | "PRODUCT" | "ACCOUNT" | "OTHER" | "SELLER_NO_RESPONSE";
         /** @enum {string} */
         SupportStatus: "OPEN" | "IN_PROGRESS" | "WAITING_CUSTOMER" | "RESOLVED" | "CLOSED";
         SupportTicketCreate: {
@@ -6648,6 +6923,118 @@ export interface operations {
             default: components["responses"]["Problem"];
         };
     };
+    confirmEmailVerification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailLinkToken"];
+            };
+        };
+        responses: {
+            /** @description Verified */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Link invalid or expired (code EMAIL_LINK_INVALID) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: components["responses"]["Problem"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    resendVerificationEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted; the email is sent when the account has one */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Problem"];
+            429: components["responses"]["Problem"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    requestPasswordReset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordResetRequest"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["Problem"];
+            429: components["responses"]["Problem"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    confirmPasswordReset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordReset"];
+            };
+        };
+        responses: {
+            /** @description Password replaced */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Link invalid or expired (EMAIL_LINK_INVALID), or password too common (PASSWORD_BREACHED) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: components["responses"]["Problem"];
+            default: components["responses"]["Problem"];
+        };
+    };
     signInWithPassword: {
         parameters: {
             query?: never;
@@ -6837,6 +7224,206 @@ export interface operations {
                 };
             };
             default: components["responses"]["Problem"];
+        };
+    };
+    getSignInOptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sign-in options */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInOptions"];
+                };
+            };
+        };
+    };
+    signInWithKakao: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KakaoSignIn"];
+            };
+        };
+        responses: {
+            /** @description Session issued */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Session"];
+                };
+            };
+            /** @description Token rejected (code INVALID_CREDENTIALS) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Email already has an account; sign in with email first (code EMAIL_TAKEN) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Per-IP social sign-in limit reached */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Kakao sign-in not configured (code SERVICE_UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    signInWithGoogle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IdTokenSignIn"];
+            };
+        };
+        responses: {
+            /** @description Session issued */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Session"];
+                };
+            };
+            /** @description Token rejected (code INVALID_CREDENTIALS) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Email already has an account; sign in with email first (code EMAIL_TAKEN) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Per-IP social sign-in limit reached */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Google sign-in not configured (code SERVICE_UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    signInWithApple: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IdTokenSignIn"];
+            };
+        };
+        responses: {
+            /** @description Session issued */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Session"];
+                };
+            };
+            /** @description Token rejected (code INVALID_CREDENTIALS) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Email already has an account; sign in with email first (code EMAIL_TAKEN) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Per-IP social sign-in limit reached */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Apple sign-in not configured (code SERVICE_UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
         };
     };
     logout: {
@@ -7340,7 +7927,7 @@ export interface operations {
                 /** @description Skip the typo correction and search the text as typed (first page only) */
                 exact?: boolean;
                 /** @description RELEVANCE is the default when q is set. The sort is part of the opaque cursor; do not reuse a cursor across sorts. */
-                sort?: "RELEVANCE" | "NEWEST" | "PRICE_ASC" | "PRICE_DESC" | "POPULAR";
+                sort?: "RELEVANCE" | "NEWEST" | "PRICE_ASC" | "PRICE_DESC" | "POPULAR" | "REVIEWS";
             };
             header?: never;
             path?: never;
@@ -9370,6 +9957,8 @@ export interface operations {
             query: {
                 /** @description Comma-separated lineId:qty pairs */
                 lines: string;
+                /** @description Claim reason. Size fit and change of mind charge the buyer round-trip return shipping (shippingKrw) and deduct it from the refund. */
+                reason?: components["schemas"]["ReturnReason"];
             };
             header?: never;
             path: {
@@ -9493,6 +10082,30 @@ export interface operations {
             };
             401: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
+        };
+    };
+    getReturnPickupInfo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Pickup info */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReturnPickupInfo"];
+                };
+            };
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
         };
     };
     approveReturn: {
@@ -11469,6 +12082,26 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    countLikedProducts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Wishlist count */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LikeCount"];
+                };
             };
         };
     };

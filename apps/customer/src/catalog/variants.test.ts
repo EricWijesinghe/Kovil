@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Product } from "../api/types";
-import { firstInStock, isSizeSoldOut, sizeLabelOf, sizesOf } from "./variants";
+import { firstInStock, isSizeSoldOut, optionChip, sizesOf } from "./variants";
 
 const product = {
   sizeChart: [{ size: "S" }, { size: "M" }, { size: "L" }],
@@ -26,9 +26,11 @@ describe("variant helpers", () => {
     expect(firstInStock(product, "L")?.id).toBe("L-black");
   });
 
-  it("labels a size with its US conversion and keeps the Korean size small", () => {
-    const top = { variants: [{ size: "66", usSize: "8" }, { size: "77", usSize: null }] } as unknown as Product;
-    expect(sizeLabelOf(top, "66")).toEqual({ label: "8", kr: "66" });
-    expect(sizeLabelOf(top, "77")).toEqual({ label: "77", kr: null });
+  it("strikes and disables a sold-out option chip", () => {
+    expect(optionChip("M", true, "Sold out")).toEqual({ label: "M · Sold out", strike: true, selectable: false });
+  });
+
+  it("leaves an in-stock option chip plain and selectable", () => {
+    expect(optionChip("L", false, "Sold out")).toEqual({ label: "L", strike: false, selectable: true });
   });
 });

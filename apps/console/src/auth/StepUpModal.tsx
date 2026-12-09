@@ -46,7 +46,7 @@ export function StepUpModal({
   };
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4 backdrop-blur-sm fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4  fade-in"
       onKeyDown={(e) => {
         if (e.key === "Escape") onCancel();
       }}

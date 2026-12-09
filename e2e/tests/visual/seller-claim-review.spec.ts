@@ -14,7 +14,7 @@ test.describe("seller claim review", () => {
     await openSellerReturns(page);
     await expect(page.getByRole("heading", { name: "Return requests" })).toBeVisible();
     await page.getByRole("button", { name: "Reject" }).click();
-    await expect(page.getByText("Enter a reason to continue.")).toBeVisible();
+    await expect(page.getByText("Enter a reason", { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Approve" })).toBeVisible();
   });
 

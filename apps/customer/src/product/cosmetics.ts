@@ -7,7 +7,7 @@ export interface CosmeticsView {
   ingredients: string;
   /** Korean original, only when it differs from the translated text. */
   original: string | null;
-  expiryDate: string | null;
+  expiryPeriod: string | null;
   manufacturer: string | null;
 }
 
@@ -16,7 +16,7 @@ export function cosmeticsView(block: CosmeticsBlock): CosmeticsView {
   return {
     ingredients,
     original: ingredients === block.originalIngredients ? null : block.originalIngredients,
-    expiryDate: block.expiryDate ?? null,
+    expiryPeriod: block.expiryPeriod ?? null,
     manufacturer: block.manufacturer ?? null,
   };
 }

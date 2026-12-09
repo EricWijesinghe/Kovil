@@ -1,5 +1,6 @@
 package com.kovil.catalog.internal;
 
+import com.kovil.catalog.api.CatalogDtos.DiscountSummary;
 import com.kovil.catalog.api.CatalogDtos.SizeRow;
 import com.kovil.catalog.api.CatalogDtos.Variant;
 import com.kovil.catalog.api.CatalogDtos.VariantDraft;
@@ -7,6 +8,7 @@ import com.kovil.shared.id.Ids;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -20,7 +22,8 @@ class ProductRepository {
   static final String ROW_COLUMNS =
       "p.id, p.public_id, p.seller_id, p.category_id, p.status, p.title, p.description, p.brand,"
           + " p.fit, p.origin_country, p.price_krw, p.compare_at_krw, p.version, p.review_note,"
-          + " p.source_locale, p.submitted_at, p.updated_at, p.takedown_reason";
+          + " p.source_locale, p.submitted_at, p.updated_at, p.takedown_reason,"
+          + " p.created_at, p.taken_down_at";
 
   private final JdbcClient jdbc;
 
@@ -109,6 +112,37 @@ class ProductRepository {
         .update();
   }
 
+  /** The scheduled or active period discount on this product, if any. */
+  Optional<DiscountSummary> openDiscount(UUID publicId) {
+    return jdbc.sql(
+            """
+            SELECT percent, ends_at FROM seller_period_discount
+            WHERE product_public_id = :id AND status IN ('SCHEDULED', 'ACTIVE')
+            ORDER BY starts_at LIMIT 1
+            """)
+        .param("id", publicId)
+        .query(
+            (rs, n) ->
+                new DiscountSummary(rs.getInt("percent"), rs.getTimestamp("ends_at").toInstant()))
+        .optional();
+  }
+
+  /**
+   * Seller orders still open for this product (paid, preparing, shipped or awaiting confirmation).
+   */
+  long openSellerOrderCount(long productId) {
+    return jdbc.sql(
+            """
+            SELECT COUNT(DISTINCT so.id) FROM order_lines ol
+              JOIN seller_orders so ON so.id = ol.seller_order_id
+              JOIN product_variant v ON v.id = ol.sku_id
+            WHERE v.product_id = :id AND so.status IN ('PAID', 'PREPARING', 'SHIPPED', 'DELIVERED')
+            """)
+        .param("id", productId)
+        .query(Long.class)
+        .single();
+  }
+
   void setCategory(long id, long categoryId) {
     jdbc.sql("UPDATE products SET category_id = :cat, updated_at = now() WHERE id = :id")
         .param("id", id)
@@ -161,6 +195,24 @@ class ProductRepository {
         .param("pid", variantPublicId)
         .query(Long.class)
         .optional();
+  }
+
+  boolean isPriceLocked(long productId) {
+    return jdbc.sql("SELECT price_locked FROM products WHERE id = :id")
+        .param("id", productId)
+        .query(Boolean.class)
+        .single();
+  }
+
+  void setPriceLocked(UUID publicId, boolean locked) {
+    int rows =
+        jdbc.sql("UPDATE products SET price_locked = :locked WHERE public_id = :pid")
+            .param("locked", locked)
+            .param("pid", publicId)
+            .update();
+    if (rows != 1) {
+      throw new IllegalStateException("no product for public id " + publicId);
+    }
   }
 
   void setVariantStock(long variantId, int stock) {
@@ -226,9 +278,6 @@ class ProductRepository {
                     rs.getString("size"),
                     rs.getString("color"),
                     ColorStandard.codeOf(rs.getString("color")),
-                    SizeConversion.lookupTop(rs.getString("size"))
-                        .map(SizeConversion.Reference::us)
-                        .orElse(null),
                     rs.getInt("stock")))
         .list();
   }
@@ -255,20 +304,38 @@ class ProductRepository {
         .list();
   }
 
-  /** Review queue: PENDING_REVIEW, oldest submission first, keyset on (submitted_at, id). */
-  List<ProductRow> pageReview(CatalogCursor cursor, int limit) {
+  /**
+   * Review queue, oldest submission first, keyset on (submitted_at, id). Without a day window it
+   * lists PENDING_REVIEW only. With [from, to): "registered" lists products submitted in the window
+   * (including ones auto-published that day); "edited" lists live products edited in the window
+   * that were submitted earlier. Both keep the staff take-down path reachable.
+   */
+  List<ProductRow> pageReview(
+      CatalogCursor cursor, int limit, Instant from, Instant to, boolean edited) {
+    String status =
+        from == null
+            ? "p.status = 'PENDING_REVIEW'"
+            : edited
+                ? "p.status IN ('LIVE', 'PAUSED') AND p.updated_at >= :from AND p.updated_at < :to"
+                    + " AND p.submitted_at < :from"
+                : "p.status IN ('PENDING_REVIEW', 'LIVE', 'PAUSED')"
+                    + " AND p.submitted_at >= :from AND p.submitted_at < :to";
     String where = cursor == null ? "" : " AND (p.submitted_at, p.id) > (:ts, :id)";
     var spec =
         jdbc.sql(
                 "SELECT "
                     + ROW_COLUMNS
-                    + " FROM products p WHERE p.status = 'PENDING_REVIEW'"
+                    + " FROM products p WHERE "
+                    + status
                     + where
                     + " ORDER BY p.submitted_at, p.id LIMIT :limit")
             .param("limit", limit);
+    if (from != null) {
+      spec = spec.param("from", Timestamp.from(from)).param("to", Timestamp.from(to));
+    }
     if (cursor != null) {
       spec =
-          spec.param("ts", Timestamp.from(java.time.Instant.parse(cursor.sortKey())))
+          spec.param("ts", Timestamp.from(Instant.parse(cursor.sortKey())))
               .param("id", cursor.id());
     }
     return spec.query((rs, n) -> mapRow(rs)).list();
@@ -295,7 +362,9 @@ class ProductRepository {
         rs.getString("source_locale"),
         instantOrNull(rs.getTimestamp("submitted_at")),
         rs.getTimestamp("updated_at").toInstant(),
-        rs.getString("takedown_reason"));
+        rs.getString("takedown_reason"),
+        rs.getTimestamp("created_at").toInstant(),
+        instantOrNull(rs.getTimestamp("taken_down_at")));
   }
 
   private static java.time.Instant instantOrNull(Timestamp ts) {

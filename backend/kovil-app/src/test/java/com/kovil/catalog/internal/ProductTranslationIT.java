@@ -84,6 +84,22 @@ class ProductTranslationIT extends PostgresIntegrationTest {
   }
 
   @Test
+  void translatesIntoEveryTargetLocale() {
+    UUID pid = UUID.randomUUID();
+    long product = insertProduct(pid, "울 코트", "따뜻한 코트");
+
+    service(TranslationStub.fake())
+        .translateProduct(
+            new ProductTranslationService.Source(product, "울 코트", "따뜻한 코트", "ko", null));
+
+    for (String lang : ProductTranslationService.TARGET_LOCALES) {
+      assertThat(repo().detailCore(pid, lang).orElseThrow().title())
+          .as(lang)
+          .isEqualTo("[" + lang + "] 울 코트");
+    }
+  }
+
+  @Test
   void dormantProviderLeavesImageOriginal() {
     UUID pid = UUID.randomUUID();
     long product = insertProduct(pid, "울 코트", "따뜻한 코트");
@@ -104,7 +120,7 @@ class ProductTranslationIT extends PostgresIntegrationTest {
         .param("c", beauty)
         .param(
             "a",
-            "{\"ingredients\":\"정제수, 글리세린\",\"expiry_date\":\"2028-01-31\",\"manufacturer\":\"코빌\"}")
+            "{\"ingredients\":\"정제수, 글리세린\",\"expiry_period\":\"12M\",\"manufacturer\":\"코빌\"}")
         .param("id", product)
         .update();
     assertThat(
@@ -116,7 +132,7 @@ class ProductTranslationIT extends PostgresIntegrationTest {
 
     assertThat(cosmetics.ingredients()).isEqualTo("[en] 정제수, 글리세린");
     assertThat(cosmetics.originalIngredients()).isEqualTo("정제수, 글리세린");
-    assertThat(cosmetics.expiryDate()).isEqualTo("2028-01-31");
+    assertThat(cosmetics.expiryPeriod()).isEqualTo("12M");
     assertThat(cosmetics.manufacturer()).isEqualTo("코빌");
   }
 
