@@ -19,6 +19,10 @@ final class AuthRateLimits {
   static final RateRule OTP_SEND_UNVERIFIED_DEVICE =
       new RateRule("auth.otpSendUnverifiedDevice", 5, Duration.ofHours(1));
 
+  static final RateRule PASSWORD_RESET = new RateRule("auth.passwordReset", 5, Duration.ofHours(1));
+  static final RateRule EMAIL_LINK_RESEND =
+      new RateRule("auth.emailLinkResend", 5, Duration.ofHours(1));
+
   static final RateRule REFRESH = new RateRule("auth.refresh", 30, Duration.ofMinutes(1));
   static final RateRule STAFF_CHALLENGE =
       new RateRule("auth.staffChallenge", 5, Duration.ofMinutes(1));

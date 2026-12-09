@@ -47,6 +47,14 @@ public final class AuthDtos {
       @NotBlank @Size(max = 128) String password,
       @Size(max = 2048) String turnstileToken) {}
 
+  public record EmailLinkToken(@NotBlank @Size(max = 128) String token) {}
+
+  public record PasswordResetRequest(@NotBlank @Email @Size(max = 255) String email) {}
+
+  public record PasswordReset(
+      @NotBlank @Size(max = 128) String token,
+      @NotBlank @Size(min = 10, max = 128) String password) {}
+
   public record EmailOtpRequest(
       @NotBlank @Email @Size(max = 255) String email, @Size(max = 2048) String turnstileToken) {}
 
