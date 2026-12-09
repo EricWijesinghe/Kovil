@@ -22,7 +22,8 @@ concurrency:
 jobs:
   playwright:
     if: github.event_name != 'push'
-    runs-on: ubuntu-24.04 # Playwright needs OS libs and sudo; self-hosted runners have neither
+    # Hosted: the self-hosted runner lacks Chromium system libs and sudo to install them (browserType.launch fails).
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -47,18 +48,31 @@ jobs:
       - if: steps.lock.outputs.present == 'true'
         run: pnpm --filter @kovil/e2e install-browsers
       - if: steps.lock.outputs.present == 'true'
+        name: Build shared UI tokens
+        run: pnpm --filter @kovil/ui build
+      - if: steps.lock.outputs.present == 'true'
+        name: Customer demo web export (mock data, no API)
+        # Flows project (FLOWS_E2E) runs against this static export; same build as the visual job.
+        timeout-minutes: 15
+        env: { CI: "1", EXPO_NO_TELEMETRY: "1", EXPO_PUBLIC_DEMO: "1" }
+        run: pnpm --filter @kovil/customer exec expo export --platform web --output-dir dist --clear
+      - if: steps.lock.outputs.present == 'true'
         name: Serve built apps
         run: |
           pnpm --filter @kovil/console exec vite preview --host 127.0.0.1 --port 4173 --strictPort > "$RUNNER_TEMP/console.log" 2>&1 &
           pnpm --filter @kovil/web exec next start --hostname 127.0.0.1 --port 3000 > "$RUNNER_TEMP/web.log" 2>&1 &
+          pnpm --filter @kovil/customer exec node scripts/serve-demo.mjs 8081 > "$RUNNER_TEMP/customer-demo.log" 2>&1 &
           curl --retry 30 --retry-delay 2 --retry-connrefused -fsS http://127.0.0.1:4173/ -o /dev/null
           curl --retry 30 --retry-delay 2 --retry-connrefused -fsS http://127.0.0.1:3000/en -o /dev/null
+          curl --retry 30 --retry-delay 2 --retry-connrefused -fsS http://127.0.0.1:8081/ -o /dev/null
       - if: steps.lock.outputs.present == 'true'
         name: Playwright
         env:
           CI: "true"
           CONSOLE_BASE_URL: http://127.0.0.1:4173
           WEB_BASE_URL: http://127.0.0.1:3000
+          CUSTOMER_BASE_URL: http://127.0.0.1:8081
+          FLOWS_E2E: "1"
           ADS_SANDBOX_CREATIVE_URL: ${{ vars.ADS_SANDBOX_CREATIVE_URL }}
         run: pnpm --filter @kovil/e2e e2e
       - if: failure() && steps.lock.outputs.present == 'true'

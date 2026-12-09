@@ -1,13 +1,13 @@
 import { test } from "@playwright/test";
 
 // Flow 9 · Sold-out cancel → immediate refund (seller → buyer). Source: proto-flows.en.md, steps 1-4.
-// Steps are fixme where no Playwright target exists on origin/main (seller center and the consumer
+// Steps are fixme where not in demo export on main (seller center and the consumer
 // order screens live in the Expo app apps/customer, which only Maestro drives).
 // Route paths and copy inside fixme bodies are placeholders: confirm them when the screen lands.
 
 test.describe("flow 9: sold-out cancel and immediate refund", () => {
   test("step 1 · Seller center order list · Order confirmation", async ({ page }) => {
-    test.fixme(true, "Seller center is in Expo apps/customer (seller tabs); no Playwright target");
+    test.fixme(true, "Seller center is in Expo apps/customer (seller tabs); not in demo export yet");
     await page.goto("/seller/orders");
     await page.getByRole("heading", { name: "Orders" }).waitFor();
     await page.getByRole("row").filter({ hasText: "Confirm order" }).first().getByRole("button", { name: "Confirm order" }).click();
