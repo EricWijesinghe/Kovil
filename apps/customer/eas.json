@@ -22,10 +22,25 @@
       "android": {
         "buildType": "app-bundle"
       }
+    },
+    "production-ci": {
+      "extends": "production",
+      "ios": {
+        "credentialsSource": "local"
+      }
     }
   },
   "submit": {
     "production": {
+      "android": {
+        "track": "internal",
+        "serviceAccountKeyPath": "./play-service-account.json"
+      },
+      "ios": {
+        "ascAppId": "6844697704"
+      }
+    },
+    "production-ci": {
       "android": {
         "track": "internal",
         "serviceAccountKeyPath": "./play-service-account.json"
