@@ -1,6 +1,7 @@
 package com.kovil.cart.api;
 
 import com.kovil.cart.api.CartDtos.CartItemUpdate;
+import com.kovil.cart.api.CartDtos.CartMerge;
 import com.kovil.cart.api.CartDtos.CartView;
 import com.kovil.cart.internal.CartService;
 import com.kovil.shared.security.Actor;
@@ -10,6 +11,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -32,6 +34,16 @@ public class CartController {
   @PreAuthorize(WRITE)
   public CartView get(Authentication authentication) {
     return service.get(Actor.from(authentication).userId());
+  }
+
+  /**
+   * Sign-in merge of the guest cart. Idempotent: replaying the same lines leaves the cart
+   * unchanged.
+   */
+  @PostMapping("/merge")
+  @PreAuthorize(WRITE)
+  public CartView merge(Authentication authentication, @RequestBody CartMerge merge) {
+    return service.merge(Actor.from(authentication).userId(), merge.items());
   }
 
   @PutMapping("/items/{skuId}")

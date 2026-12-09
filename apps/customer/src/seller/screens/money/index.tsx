@@ -1,9 +1,11 @@
-import { Button, Failed, Loading, Screen, Txt } from "@kovil/ui";
+import { Button, Failed, Screen, Txt } from "@kovil/ui";
 import { router } from "expo-router";
 import { getSellerBalance, listMyPayouts } from "../../../api/sellerMoney";
 import { useT } from "../../../i18n";
 import { BalanceCard } from "../../money/BalanceCard";
+import { BalanceSkeleton, MoneyListSkeleton } from "../../money/MoneySkeleton";
 import { PayoutList } from "../../money/PayoutList";
+import { SellerFadeIn } from "../../money/SellerFadeIn";
 import { useAsyncData } from "../../money/useAsyncData";
 import { useSession } from "../../../session/SessionProvider";
 
@@ -18,13 +20,18 @@ export default function SellerMoneyScreen() {
   return (
     <Screen>
       <Txt variant="title">{t("sellerMoney.title")}</Txt>
-      {state.status === "loading" ? <Loading /> : null}
+      {state.status === "loading" ? (
+        <>
+          <BalanceSkeleton />
+          <MoneyListSkeleton />
+        </>
+      ) : null}
       {state.status === "error" ? <Failed text={t("sellerMoney.loadFailed")} retryLabel={t("sellerMoney.retry")} onRetry={reload} /> : null}
       {state.status === "ready" ? (
-        <>
+        <SellerFadeIn>
           <BalanceCard balance={state.data.balance} />
           <PayoutList payouts={state.data.payouts} />
-        </>
+        </SellerFadeIn>
       ) : null}
       <Button label={t("sellerSettlement.open")} kind="glass" icon="receipt-outline" onPress={() => router.push("/(seller)/money/settlement")} />
       <Button label={t("sellerMoney.openAccount")} kind="glass" icon="card-outline" onPress={() => router.push("/(seller)/money/payout-account")} />

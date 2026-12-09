@@ -19,7 +19,8 @@ class CommunityRepository {
 
   private static final String POST_SELECT =
       """
-      SELECT p.id, p.public_id, p.author_id, p.kind, u.display_name AS author_name, p.body,
+      SELECT p.id, p.public_id, p.author_id, p.kind, p.topic, p.author_locale,
+             u.display_name AS author_name, p.body,
              p.photo_key, p.like_count, p.comment_count, p.created_at,
              EXISTS (SELECT 1 FROM community_like l WHERE l.post_id = p.id AND l.user_id = :viewer) AS liked,
              EXISTS (SELECT 1 FROM community_save s WHERE s.post_id = p.id AND s.user_id = :viewer) AS saved
@@ -33,12 +34,16 @@ class CommunityRepository {
     this.jdbc = jdbc;
   }
 
-  /** Newest first, keyset on the post id. Blocked authors are hidden from the viewer. */
-  List<PostRow> listPosts(long viewer, String kind, long afterId, int limit) {
+  /**
+   * Newest first, keyset on the post id. Blocked authors are hidden from the viewer. A null topic
+   * means no topic filter.
+   */
+  List<PostRow> listPosts(long viewer, String kind, String topic, long afterId, int limit) {
     return jdbc.sql(
             POST_SELECT
                 + """
                  WHERE p.status = 'VISIBLE' AND p.kind = :kind AND p.id < :after
+                   AND (CAST(:topic AS TEXT) IS NULL OR p.topic = :topic)
                    AND NOT EXISTS (SELECT 1 FROM community_block b
                                     WHERE b.blocker_id = :viewer AND b.blocked_id = p.author_id)
                  ORDER BY p.id DESC
@@ -46,6 +51,23 @@ class CommunityRepository {
                 """)
         .param("viewer", viewer)
         .param("kind", kind)
+        .param("topic", topic)
+        .param("after", afterId)
+        .param("limit", limit)
+        .query(this::postRow)
+        .list();
+  }
+
+  /** Every post the viewer wrote, any moderation status. */
+  List<PostRow> listMine(long viewer, long afterId, int limit) {
+    return jdbc.sql(
+            POST_SELECT
+                + """
+                 WHERE p.author_id = :viewer AND p.id < :after
+                 ORDER BY p.id DESC
+                 LIMIT :limit
+                """)
+        .param("viewer", viewer)
         .param("after", afterId)
         .param("limit", limit)
         .query(this::postRow)
@@ -72,6 +94,8 @@ class CommunityRepository {
         rs.getObject("public_id", UUID.class),
         rs.getLong("author_id"),
         rs.getString("kind"),
+        rs.getString("topic"),
+        rs.getString("author_locale"),
         rs.getString("author_name"),
         rs.getString("body"),
         rs.getString("photo_key"),
@@ -113,16 +137,25 @@ class CommunityRepository {
         .list();
   }
 
-  long insertPost(long authorId, String kind, String body, String photoKey, UUID publicId) {
+  long insertPost(
+      long authorId,
+      String kind,
+      String topic,
+      String authorLocale,
+      String body,
+      String photoKey,
+      UUID publicId) {
     return jdbc.sql(
             """
-            INSERT INTO community_post (public_id, author_id, kind, body, photo_key)
-            VALUES (:pid, :author, :kind, :body, :photo)
+            INSERT INTO community_post (public_id, author_id, kind, topic, author_locale, body, photo_key)
+            VALUES (:pid, :author, :kind, :topic, :locale, :body, :photo)
             RETURNING id
             """)
         .param("pid", publicId)
         .param("author", authorId)
         .param("kind", kind)
+        .param("topic", topic)
+        .param("locale", authorLocale)
         .param("body", body)
         .param("photo", photoKey)
         .query(Long.class)
@@ -204,7 +237,8 @@ class CommunityRepository {
   List<CommentRow> listComments(long viewer, long postId, long afterId, int limit) {
     return jdbc.sql(
             """
-            SELECT c.id, c.public_id, c.author_id, u.display_name AS author_name, c.body, c.created_at
+            SELECT c.id, c.public_id, c.author_id, c.author_locale, u.display_name AS author_name,
+                   c.body, c.created_at
               FROM community_comment c
               JOIN users u ON u.id = c.author_id
              WHERE c.post_id = :post AND c.id > :after AND c.status = 'VISIBLE'
@@ -225,20 +259,22 @@ class CommunityRepository {
                     rs.getLong("author_id"),
                     rs.getString("author_name"),
                     rs.getString("body"),
-                    rs.getTimestamp("created_at").toInstant()))
+                    rs.getTimestamp("created_at").toInstant(),
+                    rs.getString("author_locale")))
         .list();
   }
 
-  long insertComment(long postId, long authorId, String body, UUID publicId) {
+  long insertComment(long postId, long authorId, String authorLocale, String body, UUID publicId) {
     return jdbc.sql(
             """
-            INSERT INTO community_comment (public_id, post_id, author_id, body)
-            VALUES (:pid, :post, :author, :body)
+            INSERT INTO community_comment (public_id, post_id, author_id, author_locale, body)
+            VALUES (:pid, :post, :author, :locale, :body)
             RETURNING id
             """)
         .param("pid", publicId)
         .param("post", postId)
         .param("author", authorId)
+        .param("locale", authorLocale)
         .param("body", body)
         .query(Long.class)
         .single();

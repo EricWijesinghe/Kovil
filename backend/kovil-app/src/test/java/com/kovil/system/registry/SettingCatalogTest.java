@@ -63,7 +63,6 @@ class SettingCatalogTest {
                 "shipping",
                 "returns",
                 "promo",
-                "ads",
                 "notify",
                 "i18n",
                 "search",

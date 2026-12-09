@@ -20,6 +20,10 @@ export interface ReviewItem {
   status: ListingStatus;
   submittedAt: string;
   updatedAt: string;
+  thumbnailUrl: string | null;
+  categoryName: string | null;
+  /** Seller's language code; the title is shown in the admin's language. */
+  sourceLocale: string;
 }
 
 export interface CategorySuggestion {
@@ -62,10 +66,28 @@ export interface TrackingAnomalyItem {
   sellerOrderId: string;
   orderNo: string;
   sellerId: number;
+  /** Seller profile public id: opens the seller detail where the phone reveal lives. */
+  sellerPublicId: string | null;
   status: string;
   trackingNo: string | null;
   type: TrackingAnomalyType;
   since: string | null;
+}
+
+/** Staff order detail (A-17): totals, seller groups and payment receipts. Buyer is a public id. */
+export interface AdminOrderDetail {
+  id: string;
+  orderNo: string;
+  status: string;
+  itemsKrw: number;
+  discountKrw: number;
+  shippingKrw: number;
+  totalKrw: number;
+  buyerId: string | null;
+  createdAt: string;
+  paidAt: string | null;
+  sellers: { id: string; sellerId: number; status: string; carrierCode: string | null; trackingNo: string | null; shippedAt: string | null }[];
+  payments: { paymentId: string; method: string; amountKrw: number; approvedAt: string | null; status: string; cardReceiptUrl: string | null; cashReceiptUrl: string | null }[];
 }
 
 
@@ -238,3 +260,29 @@ export interface ReconciliationReport {
   paymentsKrw: number;
   pgClearingPostedKrw: number;
 }
+
+/** Sales commission version; categoryId null is the default rate (A-08, A-10). */
+export type FeeVersion = {
+  id: string;
+  categoryId: number | null;
+  categorySlug: string | null;
+  version: number;
+  rateBp: number;
+  pgPassThroughBp: number;
+  effectiveFrom: string;
+  pending: boolean;
+};
+
+export type PaymentFeeMethod = "OVERSEAS_CARD" | "DOMESTIC_CARD" | "BANK_TRANSFER";
+
+/** Payment-method (PG charge) version (A-09). */
+export type PaymentFee = {
+  id: string;
+  method: PaymentFeeMethod;
+  version: number;
+  rateBp: number;
+  effectiveFrom: string;
+  pending: boolean;
+};
+
+export type FeeChangeResult = { id: string; version: number; effectiveFrom: string };

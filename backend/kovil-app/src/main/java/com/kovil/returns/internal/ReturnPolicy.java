@@ -4,8 +4,9 @@ import com.kovil.returns.api.ReturnReason;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
-import java.util.regex.Pattern;
+import java.util.UUID;
 
 /** 청약철회 window and evidence limits. Window is counted from receipt (delivered_at). */
 final class ReturnPolicy {
@@ -14,7 +15,6 @@ final class ReturnPolicy {
   static final int WINDOW_DAYS = 7;
 
   static final int MAX_PHOTOS = 5;
-  static final Pattern PHOTO_KEY = Pattern.compile("^returns/[A-Za-z0-9._/-]{1,300}$");
   static final Set<String> RETURNABLE_SELLER_STATUS = Set.of("DELIVERED", "PURCHASE_CONFIRMED");
 
   private ReturnPolicy() {}
@@ -33,25 +33,27 @@ final class ReturnPolicy {
   }
 
   /** Seller-fault claims (defect, wrong item) need at least one photo as evidence. */
-  static void requirePhotosFor(ReturnReason reason, List<String> photos) {
+  static void requirePhotosFor(ReturnReason reason, List<UUID> photos) {
     boolean sellerFault = reason == ReturnReason.DEFECTIVE || reason == ReturnReason.WRONG_ITEM;
     if (sellerFault && (photos == null || photos.isEmpty())) {
       throw ReturnErrors.invalid("photo required for defective or wrong item");
     }
   }
 
-  static List<String> validPhotos(List<String> keys) {
-    if (keys == null) {
+  /**
+   * C-33 claim evidence: at most five distinct media ids (RETURN uploads, checked by the caller).
+   */
+  static List<UUID> validPhotos(List<UUID> mediaIds) {
+    if (mediaIds == null) {
       return List.of();
     }
-    if (keys.size() > MAX_PHOTOS) {
+    if (mediaIds.size() > MAX_PHOTOS) {
       throw ReturnErrors.invalid("too many photos");
     }
-    for (String key : keys) {
-      if (!PHOTO_KEY.matcher(key).matches()) {
-        throw ReturnErrors.invalid("photo key invalid");
-      }
+    if (mediaIds.stream().anyMatch(Objects::isNull)
+        || mediaIds.stream().distinct().count() != mediaIds.size()) {
+      throw ReturnErrors.invalid("photo id invalid");
     }
-    return keys;
+    return mediaIds;
   }
 }

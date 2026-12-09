@@ -28,7 +28,7 @@ export function validateCouponForm(f: CouponForm): string[] {
   if (f.funding === "SELLER" && !isPositiveInt(f.sellerUserId)) errors.push("sellerUserId");
   if (f.kind === "FIXED" && !isPositiveInt(f.value)) errors.push("value");
   if (f.kind === "PERCENT" && !(isPositiveInt(f.percent) && Number(f.percent) <= MAX_PERCENT)) errors.push("percent");
-  if (f.kind === "PERCENT" && f.cap.trim() !== "" && !isPositiveInt(f.cap)) errors.push("cap");
+  if (f.kind === "PERCENT" && !isPositiveInt(f.cap)) errors.push("cap");
   if (f.minSpend.trim() !== "" && !isNonNegativeInt(f.minSpend)) errors.push("minSpend");
   if (!(f.startsAt && f.endsAt && new Date(f.endsAt) > new Date(f.startsAt))) errors.push("dates");
   if (f.perUserLimit.trim() !== "" && !isPositiveInt(f.perUserLimit)) errors.push("perUserLimit");
@@ -49,7 +49,7 @@ export function toCreateRequest(f: CouponForm): CreateCouponRequest {
   if (f.funding === "SELLER") body.sellerUserId = Number(f.sellerUserId);
   if (f.kind === "FIXED") body.valueKrw = Number(f.value);
   if (f.kind === "PERCENT") body.percent = Number(f.percent);
-  if (f.kind === "PERCENT" && f.cap.trim() !== "") body.capKrw = Number(f.cap);
+  if (f.kind === "PERCENT") body.capKrw = Number(f.cap);
   if (f.minSpend.trim() !== "") body.minSpendKrw = Number(f.minSpend);
   if (f.perUserLimit.trim() !== "") body.perUserLimit = Number(f.perUserLimit);
   if (f.totalQuota.trim() !== "") body.totalQuota = Number(f.totalQuota);

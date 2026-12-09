@@ -1,10 +1,12 @@
 import type { ApiClient } from "./client";
 import { primaryRole, type Role } from "../auth/policy";
+import type { ProductTakedownReason } from "../ops/productDeleteRules";
 import { stepUpHeaders, type StepUpIssued } from "../auth/stepUp";
 import type {
   AdminMeDto, AdminUser, AdminUserDto, AuditEntry, ChangeRequest, KpiSummary, LoginChallenge,
-  AdminOrderItem, ExceptionRefundBody, Me, Page, PaymentExceptionRow, PaymentRefunds, Payout, VirtualAccountRow, PayoutStatus, ReconciliationReport, WeeklyStatement, ReviewDetail, ReviewItem, SellerItem, SettingItem,
+  AdminOrderDetail, AdminOrderItem, ExceptionRefundBody, Me, Page, PaymentExceptionRow, PaymentRefunds, Payout, VirtualAccountRow, PayoutStatus, ReconciliationReport, WeeklyStatement, ReviewDetail, ReviewItem, SellerItem, SettingItem,
   TrackingAnomalyItem, TrackingAnomalyType,
+  FeeChangeResult, FeeVersion, PaymentFee, PaymentFeeMethod,
 } from "./types";
 
 /** Order search filters; empty values are dropped from the query string. */
@@ -12,6 +14,7 @@ export type OrderSearch = {
   orderNo?: string;
   trackingNo?: string;
   sellerId?: string;
+  buyerId?: string;
 };
 
 // shortcut: kpis are not in the P1 contract (openapi.yaml v0.2.0); they stay on mock paths until P2+. Orders follow v0.3.0.
@@ -32,17 +35,23 @@ export const createAdminApi = (api: ApiClient) => ({
   logout: () => api.send<void>("POST", "/v1/admin/auth/logout"),
   kpis: () => api.get<KpiSummary>("/v1/admin/kpis"),
 
-  reviewQueue: (cursor?: string) => api.get<Page<ReviewItem>>("/v1/admin/products/review", { cursor }),
+  /** `day` (YYYY-MM-DD, Asia/Seoul) switches to the registered-that-day list; `edited` to the edited-that-day list. */
+  reviewQueue: (cursor?: string, day?: string, edited?: boolean) =>
+    api.get<Page<ReviewItem>>("/v1/admin/products/review", { cursor, day, edited: edited ? "true" : undefined }),
   reviewDetail: (id: string) => api.get<ReviewDetail>(`/v1/admin/products/${id}`),
   /** `version` is the optimistic-lock token from the review row (updatedAt-based); stale = 409 VERSION_CONFLICT. */
   approve: (id: string, version: string) => api.send<void>("POST", `/v1/admin/products/${id}/approve`, { version }),
   reject: (id: string, reason: string) => api.send<void>("POST", `/v1/admin/products/${id}/reject`, { reason }),
+  /** Removes a product from sale at once with a coded reason; the seller is notified. OTHER needs a memo (server 400 otherwise). */
+  takedownProduct: (id: string, body: { reason: ProductTakedownReason; memo?: string | undefined }) =>
+    api.send<ReviewDetail>("POST", `/v1/admin/products/${id}/takedown`, body),
   overrideCategory: (id: string, categoryId: string) =>
     api.send<ReviewDetail>("PUT", `/v1/admin/products/${id}/category`, { categoryId }),
 
   sellers: (cursor?: string) => api.get<Page<SellerItem>>("/v1/admin/sellers", { cursor }),
   orders: (cursor?: string, search: OrderSearch = {}) =>
     api.get<Page<AdminOrderItem>>("/v1/admin/orders", { cursor, ...search }),
+  orderDetail: (id: string) => api.get<AdminOrderDetail>(`/v1/admin/orders/${id}`),
   anomalies: (type?: TrackingAnomalyType) => api.get<TrackingAnomalyItem[]>("/v1/admin/orders/anomalies", { type }),
 
   users: (q: string, cursor?: string) =>
@@ -68,6 +77,12 @@ export const createAdminApi = (api: ApiClient) => ({
   /** Exchanges a TOTP code for a 5 min step-up token (POST /v1/auth/step-up). */
   stepUp: (code: string) => api.send<StepUpIssued>("POST", "/v1/auth/step-up", { code }),
   rejectPayout: (id: string) => api.send<Payout>("POST", `/v1/admin/payouts/${id}/reject`),
+  feeCommission: () => api.get<FeeVersion[]>("/v1/admin/fee-policies/commission"),
+  changeCommissionFee: (body: { categoryId: number | null; rateBp: number; effectiveFrom?: string | undefined }) =>
+    api.send<FeeChangeResult>("POST", "/v1/admin/fee-policies/commission", body),
+  feePaymentMethods: () => api.get<PaymentFee[]>("/v1/admin/fee-policies/payment-methods"),
+  changePaymentFee: (body: { method: PaymentFeeMethod; rateBp: number; effectiveFrom?: string | undefined }) =>
+    api.send<FeeChangeResult>("POST", "/v1/admin/fee-policies/payment-methods", body),
   proposePayoutBatch: () => api.send<{ batchId: string; proposed: number }>("POST", "/v1/admin/payouts/batches"),
   reconciliation: (date?: string) => api.get<ReconciliationReport>("/v1/admin/settlement/reconciliation", { date }),
   refundLookup: (orderId: string, overseasOnly: boolean) =>
