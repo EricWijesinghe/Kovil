@@ -23,6 +23,8 @@ export type SellerOrder = {
   subtotalKrw: number;
   items: SellerOrderItem[];
   shipment: { carrierCode: string; trackingNo: string; shippedAt: string } | null;
+  /** PENDING while a buyer cancel request waits for the seller. */
+  cancelRequest?: "PENDING" | null;
 };
 
 export type CursorPage<T> = { items: T[]; nextCursor: string | null };
@@ -48,6 +50,26 @@ export const listSellerOrders = (limit = 50): Promise<CursorPage<SellerOrder>> =
 /** Confirm order = move a paid group to PREPARING (seller order state machine). */
 export const confirmSellerOrder = (id: string): Promise<SellerOrder> =>
   sellerFetch(`/v1/seller/orders/${encodeURIComponent(id)}/preparing`, { method: "POST" });
+
+/** Sold-out cancel: full refund now, recorded in the seller's sold-out rate (S-23). */
+export const soldOutSellerOrder = (id: string, reasonCode: string): Promise<SellerOrder> =>
+  sellerFetch(`/v1/seller/orders/${encodeURIComponent(id)}/sold-out`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ reasonCode }),
+  });
+
+/** Approve a buyer cancel request with a full refund (S-24). */
+export const approveSellerCancelRequest = (id: string): Promise<SellerOrder> =>
+  sellerFetch(`/v1/seller/orders/${encodeURIComponent(id)}/cancel-request/approve`, { method: "POST" });
+
+/** Reject a buyer cancel request after shipment, with the tracking number on record (S-24). */
+export const rejectSellerCancelRequest = (id: string, trackingNo: string): Promise<SellerOrder> =>
+  sellerFetch(`/v1/seller/orders/${encodeURIComponent(id)}/cancel-request/reject`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ trackingNo }),
+  });
 
 export const countSellerReturns = async (status: "REQUESTED"): Promise<number> => {
   const rows = await sellerFetch<unknown[]>(`/v1/seller/returns?status=${status}`);

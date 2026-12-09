@@ -21,6 +21,11 @@ describe("countToday", () => {
     expect(counts.claims).toBe(3);
   });
 
+  it("counts pending buyer cancel requests from the order list", () => {
+    const pending = { ...order("f", "PREPARING"), cancelRequest: "PENDING" as const };
+    expect(countToday([pending, order("g", "PREPARING")], 0).cancelRequests).toBe(1);
+  });
+
   it("returns zero counts for an empty seller and leaves unwired cards null, not zero", () => {
     expect(countToday([], 0)).toEqual({
       newOrders: 0,
@@ -28,7 +33,7 @@ describe("countToday", () => {
       claims: 0,
       shipDeadline: null,
       chats: null,
-      cancelRequests: null,
+      cancelRequests: 0,
     });
   });
 });

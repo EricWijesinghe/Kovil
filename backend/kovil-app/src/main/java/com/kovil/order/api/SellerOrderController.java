@@ -3,8 +3,10 @@ package com.kovil.order.api;
 import static com.kovil.order.api.OrderPermissions.SELLER_ORDER_READ;
 import static com.kovil.order.api.OrderPermissions.SELLER_ORDER_WRITE;
 
+import com.kovil.order.api.OrderDtos.CancelRejectRequest;
 import com.kovil.order.api.OrderDtos.SellerOrder;
 import com.kovil.order.api.OrderDtos.ShipmentRequest;
+import com.kovil.order.api.OrderDtos.SoldOutRequest;
 import com.kovil.order.internal.SellerOrderService;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.web.CursorPage;
@@ -66,8 +68,28 @@ public class SellerOrderController {
 
   @PostMapping("/{id}/sold-out")
   @PreAuthorize(WRITE)
-  public SellerOrder soldOut(Authentication authentication, @PathVariable UUID id) {
-    return service.markSoldOut(Actor.from(authentication).userId(), id);
+  public SellerOrder soldOut(
+      Authentication authentication,
+      @PathVariable UUID id,
+      @RequestBody(required = false) SoldOutRequest request) {
+    return service.markSoldOut(Actor.from(authentication).userId(), id, request);
+  }
+
+  /** Approve a buyer cancel request: full refund now. */
+  @PostMapping("/{id}/cancel-request/approve")
+  @PreAuthorize(WRITE)
+  public SellerOrder approveCancel(Authentication authentication, @PathVariable UUID id) {
+    return service.approveCancelRequest(Actor.from(authentication).userId(), id);
+  }
+
+  /** Reject a buyer cancel request; only after shipment, with the tracking number. */
+  @PostMapping("/{id}/cancel-request/reject")
+  @PreAuthorize(WRITE)
+  public SellerOrder rejectCancel(
+      Authentication authentication,
+      @PathVariable UUID id,
+      @RequestBody(required = false) CancelRejectRequest request) {
+    return service.rejectCancelRequest(Actor.from(authentication).userId(), id, request);
   }
 
   @PostMapping("/{id}/shipment")

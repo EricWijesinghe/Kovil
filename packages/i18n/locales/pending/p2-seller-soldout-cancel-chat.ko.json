@@ -1,0 +1,32 @@
+{
+  "sellerSoldOut": {
+    "notice": "구매자에게 즉시 전액 환불되고, 사용한 쿠폰과 포인트도 돌려드려요. 품절률에 기록됩니다.",
+    "confirm": "품절 취소하기",
+    "reason": {
+      "OUT_OF_STOCK": "재고 부족",
+      "RESTOCK_DELAY": "입고 지연",
+      "DEFECT_FOUND": "불량 발견",
+      "OTHER": "기타"
+    }
+  },
+  "sellerCancel": {
+    "title": "취소 요청",
+    "open": "취소 요청",
+    "empty": "취소 요청이 없습니다.",
+    "requested": "취소 요청됨",
+    "approve": "승인하고 환불",
+    "reject": "요청 거절",
+    "rejectHelp": "거절은 발송 후에만 가능해요. 등록된 송장번호를 입력해야 거절할 수 있어요.",
+    "errorTracking": "송장번호가 등록된 번호와 일치해야 해요.",
+    "trackingNo": "송장번호"
+  },
+  "sellerChat": {
+    "threads": "채팅",
+    "threadsEmpty": "구매자 채팅이 아직 없어요.",
+    "threadEmpty": "아직 메시지가 없습니다.",
+    "unknownBuyer": "구매자",
+    "unread": "읽지 않음 {count}",
+    "showOriginal": "원문 보기",
+    "showTranslated": "번역 보기"
+  }
+}

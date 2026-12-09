@@ -5,11 +5,14 @@ import static com.kovil.order.internal.OrderState.SHIPPED;
 
 import com.kovil.address.api.CourierAddressPort;
 import com.kovil.address.api.CourierAddressPort.CourierAddress;
+import com.kovil.order.api.OrderDtos.CancelRejectRequest;
 import com.kovil.order.api.OrderDtos.SellerOrder;
 import com.kovil.order.api.OrderDtos.ShipmentRequest;
+import com.kovil.order.api.OrderDtos.SoldOutRequest;
 import com.kovil.order.api.OrderEvents.OrderShipped;
 import com.kovil.order.internal.OrderRows.LabelRow;
 import com.kovil.order.internal.OrderRows.SellerOrderRow;
+import com.kovil.seller.api.SellerSoldOutRecorder;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.CursorPage;
 import com.kovil.shared.web.ErrorCode;
@@ -34,18 +37,21 @@ public class SellerOrderService {
   private final ApplicationEventPublisher events;
   private final OrderService orders;
   private final CourierAddressPort addresses;
+  private final SellerSoldOutRecorder soldOutRecorder;
 
   SellerOrderService(
       OrderRepository repo,
       OrderViews views,
       ApplicationEventPublisher events,
       OrderService orders,
-      CourierAddressPort addresses) {
+      CourierAddressPort addresses,
+      SellerSoldOutRecorder soldOutRecorder) {
     this.repo = repo;
     this.views = views;
     this.events = events;
     this.orders = orders;
     this.addresses = addresses;
+    this.soldOutRecorder = soldOutRecorder;
   }
 
   @Transactional(readOnly = true)
@@ -67,9 +73,43 @@ public class SellerOrderService {
 
   /** Sold out: the shared cancel path refunds in full and restores coupon and points. */
   @Transactional
-  public SellerOrder markSoldOut(long sellerId, UUID id) {
+  public SellerOrder markSoldOut(long sellerId, UUID id, SoldOutRequest request) {
+    String reason = SoldOutReasons.require(request == null ? null : request.reasonCode());
     SellerOrderRow group = lock(sellerId, id);
     orders.cancelSoldOut(group.orderId());
+    soldOutRecorder.record(sellerId, id, reason);
+    return views.sellerView(reload(sellerId, id));
+  }
+
+  /** Seller approves the buyer's pending cancel request: refund in full now. */
+  @Transactional
+  public SellerOrder approveCancelRequest(long sellerId, UUID id) {
+    SellerOrderRow group = lock(sellerId, id);
+    orders.approveCancelRequest(group.orderId());
+    return views.sellerView(reload(sellerId, id));
+  }
+
+  /**
+   * Seller rejects a pending cancel request. Only after the group shipped, and the tracking number
+   * must match the one on record, so the buyer can return the parcel.
+   */
+  @Transactional
+  public SellerOrder rejectCancelRequest(long sellerId, UUID id, CancelRejectRequest request) {
+    String tracking = requireText(request == null ? null : request.trackingNo(), "trackingNo");
+    SellerOrderRow group = lock(sellerId, id);
+    if (repo.cancelRequestStatus(group.orderId()).filter("PENDING"::equals).isEmpty()) {
+      throw new ApiException(
+          HttpStatus.CONFLICT, ErrorCode.ORDER_STATE_CONFLICT, "No pending cancel request");
+    }
+    if (group.status() != SHIPPED
+        || group.trackingNo() == null
+        || !group.trackingNo().equalsIgnoreCase(tracking)) {
+      throw new ApiException(
+          HttpStatus.CONFLICT,
+          ErrorCode.ORDER_STATE_CONFLICT,
+          "Reject needs a shipped order and its tracking number");
+    }
+    repo.resolveCancelRequest(group.orderId(), "REJECTED");
     return views.sellerView(reload(sellerId, id));
   }
 

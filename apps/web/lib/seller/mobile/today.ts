@@ -18,6 +18,6 @@ export function countToday(orders: readonly SellerOrder[], openClaims: number): 
     claims: openClaims,
     shipDeadline: null,
     chats: null,
-    cancelRequests: null,
+    cancelRequests: orders.filter((o) => o.cancelRequest === "PENDING").length,
   };
 }

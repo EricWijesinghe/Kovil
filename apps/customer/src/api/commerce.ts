@@ -3,6 +3,7 @@ import type {
   Cart, CheckoutOrder, Consent, CursorPage, NotificationPreferences, NotificationPreferencesPatch, Order, OrderSummary,
   PaymentConfirmResult, ResumableCheckout, SellerOrder, SellerOrderStatus, Shipment,
 } from "./commerceTypes";
+import type { SoldOutReason } from "../seller/orderActions";
 
 /** Client-generated Idempotency-Key for money and order POSTs (stored >= 15 days server-side). */
 export const newIdempotencyKey = (): string => globalThis.crypto.randomUUID();
@@ -55,6 +56,15 @@ export const markSellerOrderPreparing = (token: string, id: string) =>
 
 export const markSellerOrderShipped = (token: string, id: string, shipment: Pick<Shipment, "carrierCode" | "trackingNo">) =>
   apiRequest<SellerOrder>(`/v1/seller/orders/${encodeURIComponent(id)}/shipment`, { method: "POST", token, body: shipment });
+
+export const markSellerOrderSoldOut = (token: string, id: string, reasonCode: SoldOutReason) =>
+  apiRequest<SellerOrder>(`/v1/seller/orders/${encodeURIComponent(id)}/sold-out`, { method: "POST", token, body: { reasonCode } });
+
+export const approveSellerOrderCancelRequest = (token: string, id: string) =>
+  apiRequest<SellerOrder>(`/v1/seller/orders/${encodeURIComponent(id)}/cancel-request/approve`, { method: "POST", token });
+
+export const rejectSellerOrderCancelRequest = (token: string, id: string, trackingNo: string) =>
+  apiRequest<SellerOrder>(`/v1/seller/orders/${encodeURIComponent(id)}/cancel-request/reject`, { method: "POST", token, body: { trackingNo } });
 
 export const getNotificationPreferences = (token: string) =>
   apiRequest<NotificationPreferences>("/v1/me/notification-preferences", auth(token));

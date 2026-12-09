@@ -1147,6 +1147,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/seller/orders/{id}/sold-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sold-out cancel of a PAID or PREPARING seller order, full immediate refund
+         * @description Records the sold-out event for the seller's 30-day sold-out rate.
+         */
+        post: operations["markSellerOrderSoldOut"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/orders/{id}/cancel-request/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve a buyer cancel request with a full refund */
+        post: operations["approveSellerOrderCancelRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/orders/{id}/cancel-request/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject a buyer cancel request; only after shipment, with the tracking number */
+        post: operations["rejectSellerOrderCancelRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/seller/orders/{id}/shipment": {
         parameters: {
             query?: never;
@@ -5094,6 +5154,11 @@ export interface components {
             subtotalKrw: components["schemas"]["Money"];
             items: components["schemas"]["OrderItem"][];
             shipment: components["schemas"]["Shipment"] | null;
+            /**
+             * @description PENDING while a buyer cancel request waits for the seller
+             * @enum {string|null}
+             */
+            cancelRequest?: "PENDING" | null;
         };
         SellerOrderPage: components["schemas"]["CursorPageInfo"] & {
             items: components["schemas"]["SellerOrder"][];
@@ -5101,6 +5166,13 @@ export interface components {
         ShipmentRequest: {
             /** @description Carrier registry code (registry open item) */
             carrierCode: string;
+            trackingNo: string;
+        };
+        SoldOutRequest: {
+            /** @enum {string} */
+            reasonCode: "OUT_OF_STOCK" | "RESTOCK_DELAY" | "DEFECT_FOUND" | "OTHER";
+        };
+        CancelRejectRequest: {
             trackingNo: string;
         };
         Order: {
@@ -8705,6 +8777,113 @@ export interface operations {
             };
             404: components["responses"]["Problem"];
             /** @description Invalid transition (SELLER_ORDER_INVALID_TRANSITION) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    markSellerOrderSoldOut: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SoldOutRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated seller order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerOrder"];
+                };
+            };
+            404: components["responses"]["Problem"];
+            /** @description Invalid transition (ORDER_STATE_CONFLICT) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    approveSellerOrderCancelRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Updated seller order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerOrder"];
+                };
+            };
+            404: components["responses"]["Problem"];
+            /** @description No pending request, or already shipped (ORDER_STATE_CONFLICT) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    rejectSellerOrderCancelRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelRejectRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated seller order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerOrder"];
+                };
+            };
+            404: components["responses"]["Problem"];
+            /** @description No pending request, or not shipped with this tracking number (ORDER_STATE_CONFLICT) */
             409: {
                 headers: {
                     [name: string]: unknown;

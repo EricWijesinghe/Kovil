@@ -47,14 +47,19 @@ const todayLabel = (locale: string): string =>
 export function SellerHome({ locale }: { locale: string }) {
   const [state, setState] = useState<HomeState>({ status: "loading" });
 
+  const fetchHome = useCallback(
+    () => loadHome().then(setState, () => setState({ status: "failed" })),
+    [],
+  );
+
   const load = useCallback(() => {
     setState({ status: "loading" });
-    loadHome().then(setState, () => setState({ status: "failed" }));
-  }, []);
+    void fetchHome();
+  }, [fetchHome]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    void fetchHome();
+  }, [fetchHome]);
 
   if (state.status === "failed") {
     return (

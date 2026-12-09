@@ -26,7 +26,9 @@ class OrderRepository {
           + " o.total_krw, o.reservation_expires_at, o.created_at, o.paid_at";
   private static final String SELLER_COLUMNS =
       "so.id, so.order_id, so.seller_id, so.status, so.subtotal_krw, so.carrier_code,"
-          + " so.tracking_no, so.shipped_at";
+          + " so.tracking_no, so.shipped_at,"
+          + " (SELECT ocr.status FROM order_cancel_request ocr"
+          + " WHERE ocr.order_id = so.order_id AND ocr.status = 'PENDING') AS cancel_request";
 
   private final JdbcClient jdbc;
 
@@ -153,6 +155,39 @@ class OrderRepository {
         .param("oid", orderId)
         .query(OrderRepository::sellerRow)
         .list();
+  }
+
+  /** Status of the order's cancel request (PENDING, APPROVED or REJECTED), empty when none. */
+  Optional<String> cancelRequestStatus(UUID orderId) {
+    return jdbc.sql("SELECT status FROM order_cancel_request WHERE order_id = :oid")
+        .param("oid", orderId)
+        .query(String.class)
+        .optional();
+  }
+
+  Optional<String> cancelRequestReason(UUID orderId) {
+    return jdbc.sql("SELECT reason_code FROM order_cancel_request WHERE order_id = :oid")
+        .param("oid", orderId)
+        .query(String.class)
+        .optional();
+  }
+
+  void insertCancelRequest(UUID orderId, String reasonCode) {
+    jdbc.sql(
+            "INSERT INTO order_cancel_request (order_id, reason_code, status)"
+                + " VALUES (:oid, :reason, 'PENDING')")
+        .param("oid", orderId)
+        .param("reason", reasonCode)
+        .update();
+  }
+
+  void resolveCancelRequest(UUID orderId, String status) {
+    jdbc.sql(
+            "UPDATE order_cancel_request SET status = :st, resolved_at = now()"
+                + " WHERE order_id = :oid AND status = 'PENDING'")
+        .param("st", status)
+        .param("oid", orderId)
+        .update();
   }
 
   Optional<SellerOrderRow> lockSellerOrder(UUID id, long sellerId) {
@@ -373,7 +408,8 @@ class OrderRepository {
         rs.getLong("subtotal_krw"),
         rs.getString("carrier_code"),
         rs.getString("tracking_no"),
-        instant(rs, "shipped_at"));
+        instant(rs, "shipped_at"),
+        rs.getString("cancel_request"));
   }
 
   private static Instant instant(ResultSet rs, String column) throws SQLException {

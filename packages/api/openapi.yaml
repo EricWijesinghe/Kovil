@@ -1884,6 +1884,97 @@ paths:
                 $ref: '#/components/schemas/Problem'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/seller/orders/{id}/sold-out:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    post:
+      operationId: markSellerOrderSoldOut
+      summary: Sold-out cancel of a PAID or PREPARING seller order, full immediate refund
+      description: Records the sold-out event for the seller's 30-day sold-out rate.
+      x-permission: seller:order:write (own rows only)
+      tags:
+      - seller
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SoldOutRequest'
+      responses:
+        '200':
+          description: Updated seller order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SellerOrder'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          description: Invalid transition (ORDER_STATE_CONFLICT)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/orders/{id}/cancel-request/approve:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    post:
+      operationId: approveSellerOrderCancelRequest
+      summary: Approve a buyer cancel request with a full refund
+      x-permission: seller:order:write (own rows only)
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Updated seller order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SellerOrder'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          description: No pending request, or already shipped (ORDER_STATE_CONFLICT)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/orders/{id}/cancel-request/reject:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    post:
+      operationId: rejectSellerOrderCancelRequest
+      summary: Reject a buyer cancel request; only after shipment, with the tracking number
+      x-permission: seller:order:write (own rows only)
+      tags:
+      - seller
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelRejectRequest'
+      responses:
+        '200':
+          description: Updated seller order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SellerOrder'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          description: No pending request, or not shipped with this tracking number (ORDER_STATE_CONFLICT)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
   /v1/seller/orders/{id}/shipment:
     parameters:
     - $ref: '#/components/parameters/Id'
@@ -8238,6 +8329,12 @@ components:
           oneOf:
           - $ref: '#/components/schemas/Shipment'
           - type: 'null'
+        cancelRequest:
+          type: [string, 'null']
+          enum:
+          - PENDING
+          - null
+          description: PENDING while a buyer cancel request waits for the seller
     SellerOrderPage:
       allOf:
       - $ref: '#/components/schemas/CursorPageInfo'
@@ -8260,6 +8357,28 @@ components:
           type: string
           pattern: ^[a-z0-9_]{2,32}$
           description: Carrier registry code (registry open item)
+        trackingNo:
+          type: string
+          pattern: ^[A-Za-z0-9-]{4,40}$
+    SoldOutRequest:
+      type: object
+      required:
+      - reasonCode
+      additionalProperties: false
+      properties:
+        reasonCode:
+          type: string
+          enum:
+          - OUT_OF_STOCK
+          - RESTOCK_DELAY
+          - DEFECT_FOUND
+          - OTHER
+    CancelRejectRequest:
+      type: object
+      required:
+      - trackingNo
+      additionalProperties: false
+      properties:
         trackingNo:
           type: string
           pattern: ^[A-Za-z0-9-]{4,40}$

@@ -104,6 +104,47 @@ public class OrderService {
   }
 
   /**
+   * Once the seller confirmed a single-seller order (PREPARING) the buyer's cancel becomes a
+   * request the seller approves or rejects (spec C-47). shortcut: multi-seller PREPARING orders
+   * still cancel at once, per-group approval needs per-group refund.
+   */
+  private Order requestCancel(OrderRow order, String reasonCode) {
+    if (repo.cancelRequestStatus(order.id()).isPresent()) {
+      throw new ApiException(
+          HttpStatus.CONFLICT, ErrorCode.ORDER_STATE_CONFLICT, "Cancel request already sent");
+    }
+    if (payments.refundAccountRequired(order.id())) {
+      throw new ApiException(
+          HttpStatus.UNPROCESSABLE_CONTENT,
+          ErrorCode.VALIDATION_FAILED,
+          "Cancel requests are unavailable for virtual-account payments");
+    }
+    repo.insertCancelRequest(order.id(), reasonOrDefault(reasonCode));
+    return views.detail(repo.findOrder(order.id()).orElseThrow());
+  }
+
+  /** Seller approves a pending cancel request: full refund through the shared cancel path. */
+  @Transactional
+  public void approveCancelRequest(UUID orderId) {
+    OrderRow order = repo.lockOrder(orderId).orElseThrow(OrderService::notFound);
+    String reason =
+        repo.cancelRequestReason(orderId)
+            .orElseThrow(
+                () ->
+                    new ApiException(
+                        HttpStatus.CONFLICT,
+                        ErrorCode.ORDER_STATE_CONFLICT,
+                        "No pending cancel request"));
+    List<SellerOrderRow> groups = repo.sellerOrders(orderId);
+    if (groups.size() != 1 || !groups.get(0).status().beforeShipment()) {
+      throw new ApiException(
+          HttpStatus.CONFLICT, ErrorCode.ORDER_STATE_CONFLICT, "Order has already shipped");
+    }
+    repo.resolveCancelRequest(orderId, "APPROVED");
+    cancelOrder(order, reason);
+  }
+
+  /**
    * Buyer cancel with the refund account a paid virtual-account order needs. The account is checked
    * before any state changes, so a missing one rejects the whole cancel.
    */
@@ -115,6 +156,11 @@ public class OrderService {
     if (!order.status().beforeShipment() || shipped) {
       throw new ApiException(
           HttpStatus.CONFLICT, ErrorCode.ORDER_STATE_CONFLICT, "Order has already shipped");
+    }
+    if (order.status() == OrderState.PREPARING
+        && refundAccount == null
+        && repo.sellerOrders(orderId).size() == 1) {
+      return requestCancel(order, reasonCode);
     }
     if (refundAccount == null && payments.refundAccountRequired(orderId)) {
       throw new ApiException(

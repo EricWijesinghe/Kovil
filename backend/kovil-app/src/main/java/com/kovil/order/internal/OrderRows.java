@@ -35,7 +35,8 @@ final class OrderRows {
       long subtotalKrw,
       String carrierCode,
       String trackingNo,
-      Instant shippedAt) {}
+      Instant shippedAt,
+      String cancelRequest) {}
 
   record LineRow(
       UUID id,

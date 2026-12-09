@@ -53,8 +53,14 @@ public final class OrderDtos {
 
   public record Shipment(String carrierCode, String trackingNo, Instant shippedAt) {}
 
+  /** cancelRequest is PENDING while a buyer cancel request waits for the seller, else null. */
   public record SellerOrder(
-      UUID id, String status, long subtotalKrw, List<OrderItem> items, Shipment shipment) {}
+      UUID id,
+      String status,
+      long subtotalKrw,
+      List<OrderItem> items,
+      Shipment shipment,
+      String cancelRequest) {}
 
   public record Order(
       UUID id,
@@ -75,6 +81,12 @@ public final class OrderDtos {
   public record OrderCancelRequest(String reasonCode, RefundAccountBody refundAccount) {}
 
   public record ShipmentRequest(String carrierCode, String trackingNo) {}
+
+  /** Sold-out reason picked by the seller; must be one of SoldOutReasons. */
+  public record SoldOutRequest(String reasonCode) {}
+
+  /** Seller rejects a cancel request only after shipping; the tracking number proves it. */
+  public record CancelRejectRequest(String trackingNo) {}
 
   public record AdminOrderItem(
       UUID id,
