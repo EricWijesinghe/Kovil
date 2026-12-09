@@ -5,6 +5,7 @@
       "catalog :: api",
       "order :: api",
       "payment :: api",
+      "settlement :: api",
       "shared",
       "system :: api",
       "user :: api"
