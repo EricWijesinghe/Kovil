@@ -1,6 +1,6 @@
 import { Button, color, Failed, Field, GlassCard, listEntering, ListSkeleton, Price, Screen, Txt } from "@kovil/ui";
 import { useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 import {
   cancelPeriodDiscount,
@@ -31,7 +31,7 @@ export default function SellerDiscount() {
   const percent = parsePercent(percentText);
   const preview = percent === null || prePrice === null ? null : discountedPriceKrw(prePrice, percent);
 
-  const reload = () => {
+  const reload = useCallback(() => {
     setLoadFailed(false);
     return listPeriodDiscounts(token, id).then(
       (list) => {
@@ -40,10 +40,10 @@ export default function SellerDiscount() {
       },
       () => setLoadFailed(true),
     );
-  };
+  }, [token, id]);
   useEffect(() => {
     void reload();
-  }, [token, id]);
+  }, [reload]);
 
   const start = async () => {
     const range = parseWindow(startsAt, endsAt, new Date());
