@@ -1,4 +1,5 @@
 import { Icon, Press, Txt, color } from "@kovil/ui";
+import { Image } from "expo-image";
 import { StyleSheet, View } from "react-native";
 import { useT } from "../i18n";
 import { KIND_ICON, type InboxItem } from "./inboxModel";
@@ -16,10 +17,25 @@ export function InboxRow({ item, onOpen }: { item: InboxItem; onOpen: (item: Inb
       style={styles.row}
     >
       <View style={[styles.dot, item.read && styles.dotRead]} />
-      <Icon name={KIND_ICON[item.kind]} size={20} color={isDeal ? color.savings.text : color.text} />
+      {item.imageUrl ? (
+        <Image source={item.imageUrl} style={styles.thumb} contentFit="cover" accessible={false} />
+      ) : (
+        <Icon name={KIND_ICON[item.kind]} size={20} color={isDeal ? color.savings.text : color.text} />
+      )}
       <View style={styles.grow}>
-        <Txt variant="bodyLg" dim={item.read}>{item.title}</Txt>
-        {item.body ? <Txt variant="caption" dim={!isDeal} tone={isDeal ? color.savings.text : undefined}>{item.body}</Txt> : null}
+        {item.discountPercent ? (
+          <Txt variant="caption" tone={color.savings.text}>
+            {t("inbox.discountRate", { pct: item.discountPercent })}
+          </Txt>
+        ) : null}
+        <Txt variant="bodyLg" dim={item.read}>
+          {item.title}
+        </Txt>
+        {item.body ? (
+          <Txt variant="caption" dim={!isDeal} tone={isDeal ? color.savings.text : undefined}>
+            {item.body}
+          </Txt>
+        ) : null}
       </View>
     </Press>
   );
@@ -30,4 +46,5 @@ const styles = StyleSheet.create({
   grow: { flex: 1, gap: 2 },
   dot: { width: 8, height: 8, borderRadius: 4, marginTop: 8, backgroundColor: color.saffron },
   dotRead: { backgroundColor: "transparent" },
+  thumb: { width: 44, height: 44, borderRadius: 8 },
 });

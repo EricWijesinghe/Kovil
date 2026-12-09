@@ -309,11 +309,27 @@
     }
   },
   "shop": {
+    "search": {
+      "recent": "Recent",
+      "noRecent": "No recent searches yet",
+      "clear": "Clear",
+      "popular": "Popular in Kovil",
+      "correctedFor": "Showing results for \"{query}\"",
+      "insteadOf": "Search {query} instead",
+      "noResultsTitle": "No results",
+      "noResultsBody": "Try fewer words, or ask people who know.",
+      "similar": "Similar items",
+      "askCommunity": "Ask the community",
+      "askTitle": "Ask the community",
+      "askPlaceholder": "Ask about size, styling or fit",
+      "askSubmit": "Post question",
+      "askError": "Could not post your question. Try again."
+    },
     "home": "Home",
     "browse": "Browse",
     "cart": "Cart",
     "account": "Account",
-    "search": "Search",
+    "searchLabel": "Search",
     "searchPlaceholder": "Search clothes, brands",
     "close": "Close",
     "back": "Back",
@@ -421,6 +437,7 @@
     "lowStock": "Only {count} left",
     "searchFilter": {
       "sort": {
+        "REVIEWS": "Most reviews",
         "RELEVANCE": "Relevance",
         "NEWEST": "Newest",
         "PRICE_ASC": "Price: low to high",
@@ -2308,6 +2325,7 @@
       "unknown": "Member"
     },
     "write": {
+      "topicLabel": "Topic",
       "ootd": "Write OOTD",
       "question": "Ask a question",
       "ootdTitle": "New OOTD",
@@ -2422,6 +2440,42 @@
       "PRICING_ERROR": "Pricing error",
       "OTHER": "Other"
     }
+  },
+  "category": {
+    "title": "Category",
+    "all": "All {name}",
+    "empty": "No items in this category yet.",
+    "count": "{count} items",
+    "sort": {
+      "title": "Sort by",
+      "recommended": "Recommended",
+      "newest": "New arrivals",
+      "popular": "Most popular",
+      "priceAsc": "Price: low to high",
+      "priceDesc": "Price: high to low",
+      "reviews": "Most reviews"
+    },
+    "filter": {
+      "title": "Filter",
+      "size": "Size",
+      "color": "Color",
+      "reset": "Reset",
+      "done": "Done",
+      "mySize": "My size",
+      "price": "Price",
+      "priceUnder50k": "Under ₩50,000",
+      "price50kTo100k": "₩50,000–₩100,000",
+      "priceOver100k": "Over ₩100,000"
+    }
+  },
+  "wishlist": {
+    "empty": "Tap the heart on items you like. We'll tell you when they go on sale.",
+    "browse": "Browse items",
+    "count": "{count} items",
+    "onSale": "{count} on sale now"
+  },
+  "inbox": {
+    "discountRate": "{pct}% off"
   },
   "recoAdmin": {
     "title": "Recommendation settings",

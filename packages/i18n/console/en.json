@@ -1,0 +1,35 @@
+{
+  "review": {
+    "tabRegistered": "Registered today",
+    "tabEdited": "Edited today",
+    "tabReported": "Reported products",
+    "reportedAt": "Reported",
+    "product": "Product",
+    "seller": "Seller",
+    "reasons": "Reasons",
+    "reportCount": "Reports",
+    "decide": "Decide",
+    "reportedEmpty": "No open product reports.",
+    "editedEmpty": "No products edited on this day.",
+    "takedownReason": "Takedown reason (required)",
+    "note": "Note to seller (required)",
+    "keep": "Keep",
+    "remove": "Delete product",
+    "loadFailed": "Could not load the product."
+  },
+  "productDelete": {
+    "memoExample": "Photos copied from another seller's listing. Please upload your own photos.",
+    "warning": "The product disappears from the storefront at once. Orders in progress are kept."
+  },
+  "fees": {
+    "col": {
+      "category": "Category",
+      "current": "Current rate",
+      "next": "New rate",
+      "date": "Effective",
+      "status": "Status"
+    },
+    "active": "Active",
+    "sellerNotice": "On save, sellers in this scope get a notice and AlimTalk."
+  }
+}
