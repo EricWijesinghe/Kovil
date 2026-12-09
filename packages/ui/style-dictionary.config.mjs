@@ -23,6 +23,7 @@ const CSS_CONSOLE = {
   "console-side": "#1f1f1f",
   "console-side-text": "#ffffff",
   "console-side-muted": "#b3b3b3",
+  "console-side-line": "rgb(255 255 255 / 0.12)",
   "console-side-hover": "rgb(255 255 255 / 0.08)",
   "console-side-active": "#ff3e8a",
   "admin-chip": "#f04438",
