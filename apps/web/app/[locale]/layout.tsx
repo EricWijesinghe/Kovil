@@ -5,6 +5,7 @@ import { localeOrNotFound } from "@/lib/route";
 import { tokenCss } from "@/lib/tokens";
 import { t } from "@/lib/messages";
 import { verificationMeta } from "@/lib/seo";
+import { COPYRIGHT_NOTICE } from "@kovil/config/copyright";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ConsentBanner } from "@/components/ConsentBanner";
 import { BusinessFooter } from "@/components/BusinessFooter";
@@ -15,7 +16,11 @@ import { AddToHomePrompt } from "@/components/AddToHomePrompt";
 import "../globals.css";
 
 // Search-engine verification tokens (Google, Naver, Daum) come from env; absent tokens render nothing.
-export const metadata: Metadata = { verification: verificationMeta() };
+export const metadata: Metadata = {
+  verification: verificationMeta(),
+  authors: [{ name: "Eric Wijesinghe <EricWijesinghe@hotmail.com>" }],
+  other: { copyright: COPYRIGHT_NOTICE },
+};
 // Always light (ADR-030 rev.7): white browser chrome and colour-scheme, no dark variant.
 export const viewport: Viewport = { themeColor: "#FFFFFF", colorScheme: "light" };
 

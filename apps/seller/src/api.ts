@@ -1,16 +1,8 @@
 import { API_BASE } from "./config";
+import { SellerApiError } from "./apiError";
 import type { SellerSession } from "./session";
 
-/** RFC 9457 problem details; `code` is the stable machine identifier. */
-export class SellerApiError extends Error {
-  constructor(
-    readonly status: number,
-    readonly code: string,
-  ) {
-    super(code);
-    this.name = "SellerApiError";
-  }
-}
+export { SellerApiError };
 
 export interface CursorPage<T> {
   readonly items: readonly T[];
@@ -41,10 +33,15 @@ export async function listSellerOrders(session: SellerSession, cursor?: string):
   return request<CursorPage<SellerOrder>>(`/v1/seller/orders${query}`, { token: session.accessToken });
 }
 
-interface RequestInit {
-  readonly method?: "GET" | "POST";
+export interface RequestInit {
+  readonly method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   readonly body?: unknown;
   readonly token?: string;
+}
+
+/** Authenticated seller call. Every seller screen goes through here so token and error handling stay in one place. */
+export function sellerRequest<T>(session: SellerSession, path: string, init: Omit<RequestInit, "token"> = {}): Promise<T> {
+  return request<T>(path, { ...init, token: session.accessToken });
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -61,5 +58,6 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     const problem = (await res.json().catch(() => ({}))) as { code?: unknown };
     throw new SellerApiError(res.status, typeof problem.code === "string" ? problem.code : `HTTP_${res.status}`);
   }
+  if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
 }

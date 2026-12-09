@@ -3,10 +3,12 @@ package com.kovil.address.internal;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.kovil.address.api.AddressDtos;
 import com.kovil.address.api.AddressDtos.AddressRequest;
 import com.kovil.address.api.AddressLang;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
 class AddressValidatorTest {
@@ -26,6 +28,15 @@ class AddressValidatorTest {
     assertThatThrownBy(() -> AddressValidator.checkAddress(request("US", "10001", null)))
         .isInstanceOf(ApiException.class);
     AddressValidator.checkAddress(request("US", "10001", null, "5 Main St"));
+  }
+
+  @Test
+  void phoneAcceptsKoreanMobileAndForeignE164() {
+    assertThat(Pattern.matches(AddressDtos.PHONE_REGEX, "+821012345678")).isTrue();
+    assertThat(Pattern.matches(AddressDtos.PHONE_REGEX, "01012345678")).isTrue();
+    assertThat(Pattern.matches(AddressDtos.PHONE_REGEX, "+14155550100")).isTrue();
+    assertThat(Pattern.matches(AddressDtos.PHONE_REGEX, "+1 415 555 0100")).isFalse();
+    assertThat(Pattern.matches(AddressDtos.PHONE_REGEX, "02-123-4567")).isFalse();
   }
 
   @Test

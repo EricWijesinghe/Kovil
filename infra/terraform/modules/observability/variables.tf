@@ -80,3 +80,23 @@ variable "rds_free_storage_threshold_bytes" {
   type    = number
   default = 5368709120 # 5 GiB
 }
+
+variable "api_log_group_name" {
+  type        = string
+  description = "API container log group (ECS JSON logs). Literal, e.g. /kovil/prod/api."
+}
+
+variable "sqs_queue_names" {
+  type        = list(string)
+  description = "Main (non-DLQ) queue names for oldest-message-age alarms. Literal list for plan-time for_each."
+}
+
+variable "sqs_oldest_message_seconds" {
+  type    = number
+  default = 900
+}
+
+variable "uptime_targets" {
+  type        = map(string)
+  description = "Public hostname => HTTPS path for Route 53 health checks."
+}
