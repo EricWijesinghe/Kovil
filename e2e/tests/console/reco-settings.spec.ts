@@ -19,6 +19,7 @@ const cors = (route: Route, status: number, json: unknown) =>
 test.describe("recommendation settings", () => {
   test("admin sees the preview, edits the exploration ratio and saves the change", async ({ page }) => {
     let current: unknown = SAVED;
+    await page.addInitScript(() => localStorage.setItem("kovil.locale.v1", "en"));
     await page.route("**/v1/admin/me", (route) => cors(route, 200, ADMIN));
     await page.route("**/v1/feed/home**", (route) => cors(route, 200, { items: [], nextCursor: null }));
     await page.route("**/v1/admin/reco/weights", (route) => {

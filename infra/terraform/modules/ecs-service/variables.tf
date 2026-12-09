@@ -78,6 +78,12 @@ variable "load_balanced" {
   description = "False = no ALB, target group or listener (worker service)."
 }
 
+variable "health_check_grace_period_seconds" {
+  type        = number
+  default     = 300
+  description = "ECS health check grace period for load-balanced services. Spring Boot takes ~65s to start."
+}
+
 variable "create_cluster" {
   type        = bool
   default     = true
