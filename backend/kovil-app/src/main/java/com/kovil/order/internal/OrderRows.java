@@ -47,7 +47,14 @@ final class OrderRows {
       String color,
       int qty,
       long unitPriceKrw,
-      long lineTotalKrw) {}
+      long lineTotalKrw,
+      OrderState status,
+      String carrierCode,
+      String trackingNo,
+      Instant shippedAt) {}
+
+  /** A line's effective fulfilment state: its own once shipped alone, else its seller group's. */
+  record LineStatus(UUID id, OrderState status) {}
 
   /** A line to insert at checkout; prices are already snapshotted. */
   record NewLine(

@@ -2,6 +2,8 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { listSellerOrders, type SellerOrder } from "../api";
 import { useAuth } from "../auth";
 import { useT } from "../i18n";
+import { Button } from "../ui/Button";
+import { PageFrame } from "../ui/PageFrame";
 import { statusKey, summarizeToday } from "../todayRules";
 
 const won = (krw: number): string => `${krw.toLocaleString("ko-KR")}`;
@@ -21,65 +23,67 @@ export function TodayScreen() {
   const summary = summarizeToday(rows);
 
   return (
-    <section className="flex flex-col gap-6">
-      <header>
-        <h1 className="text-2xl font-bold">{t("today.title")}</h1>
-        <p className="text-sm text-neutral-500">{t("today.subtitle", { count: rows.length })}</p>
-      </header>
+    <PageFrame title={t("today.title")}>
+      <p className="mb-3.5 block text-[13px] text-dim">{t("today.subtitle", { count: rows.length })}</p>
 
-      <div className="grid grid-cols-2 gap-4">
-        <Kpi label={t("today.kpi.newOrders")} value={summary.newOrders} highlight />
+      <div className="mb-[18px] grid grid-cols-[repeat(auto-fit,minmax(130px,1fr))] gap-2.5">
+        <Kpi label={t("today.kpi.newOrders")} value={summary.newOrders} tone="pink" />
         <Kpi label={t("today.kpi.shipDue")} value={summary.shipDue} />
       </div>
 
-      <div className="flex flex-col gap-3">
-        <h2 className="text-lg font-bold">{t("today.ordersTitle")}</h2>
+      <div className="rounded-xl border border-rule bg-canvas p-4">
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-[15px] font-bold">{t("today.ordersTitle")}</h2>
+        </div>
         {orders.isError && (
           <div role="alert" className="flex items-center gap-3 text-sm text-red-600">
             {t("today.loadError")}
-            <button type="button" className="underline" onClick={() => void orders.refetch()}>
+            <Button variant="outline" size="sm" onClick={() => void orders.refetch()}>
               {t("today.retry")}
-            </button>
+            </Button>
           </div>
         )}
-        {!orders.isError && rows.length === 0 && !orders.isPending && <p className="text-sm text-neutral-500">{t("today.empty")}</p>}
+        {!orders.isError && rows.length === 0 && !orders.isPending && <p className="text-sm text-dim">{t("today.empty")}</p>}
         {rows.length > 0 && (
-          <table className="w-full border-collapse text-left text-sm">
+          <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="border-b border-neutral-200 text-neutral-500">
-                <th className="py-2 font-medium">{t("today.colOrderNo")}</th>
-                <th className="font-medium">{t("today.colItems")}</th>
-                <th className="font-medium">{t("today.colStatus")}</th>
-                <th className="text-right font-medium">{t("today.colTotal")}</th>
+              <tr>
+                <th className="font-semibold">{t("today.colOrderNo")}</th>
+                <th className="font-semibold">{t("today.colItems")}</th>
+                <th className="font-semibold">{t("today.colStatus")}</th>
+                <th className="text-right font-semibold">{t("today.colTotal")}</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((o) => (
-                <tr key={o.id} className="border-b border-neutral-100">
-                  <td className="py-3 font-mono text-xs">{o.id.slice(0, 8)}</td>
+                <tr key={o.id}>
+                  <td className="whitespace-nowrap tabular-nums">{o.id.slice(0, 8)}</td>
                   <td>{o.items.map((i) => `${i.productTitle} × ${i.qty}`).join(", ")}</td>
-                  <td>{t(`status.${statusKey(o.status)}`)}</td>
-                  <td className="text-right">{won(o.subtotalKrw)}</td>
+                  <td className="whitespace-nowrap">{t(`status.${statusKey(o.status)}`)}</td>
+                  <td className="text-right whitespace-nowrap tabular-nums">{won(o.subtotalKrw)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         )}
         {orders.hasNextPage && (
-          <button type="button" className="self-start text-sm underline" onClick={() => void orders.fetchNextPage()} disabled={orders.isFetchingNextPage}>
-            {t("today.more")}
-          </button>
+          <div className="mt-3">
+            <Button variant="outline" size="sm" onClick={() => void orders.fetchNextPage()} disabled={orders.isFetchingNextPage}>
+              {t("today.more")}
+            </Button>
+          </div>
         )}
       </div>
-    </section>
+    </PageFrame>
   );
 }
 
-function Kpi({ label, value, highlight = false }: { readonly label: string; readonly value: number; readonly highlight?: boolean }) {
+/** Prototype `.kc`: white card, 13px label, 28px number. Pink only for numbers that need action. */
+function Kpi({ label, value, tone }: { readonly label: string; readonly value: number; readonly tone?: "pink" }) {
   return (
-    <div className="rounded-xl border border-neutral-200 p-5">
-      <div className="text-sm text-neutral-500">{label}</div>
-      <div className={`mt-1 text-3xl font-bold ${highlight ? "text-[#E5226F]" : ""}`}>{value}</div>
+    <div className="rounded-xl border border-rule bg-canvas px-4 py-3.5">
+      <div className="text-[13px] text-[#666666]">{label}</div>
+      <div className={`mt-1 text-[28px] leading-[1.2] font-bold tabular-nums ${tone === "pink" ? "text-[#E5226F]" : ""}`}>{value}</div>
     </div>
   );
 }
