@@ -25,6 +25,7 @@ final class ProductDraftValidator {
   private static final int MAX_COLOR = 32;
   private static final int MAX_STOCK = 1_000_000;
   private static final int MAX_URL = 2048;
+  private static final int MAX_MODEL_INFO = 500;
 
   private ProductDraftValidator() {}
 
@@ -35,6 +36,7 @@ final class ProductDraftValidator {
     requireText(d.title(), MAX_TITLE, "title");
     optionalText(d.description(), MAX_DESCRIPTION, "description");
     optionalText(d.brand(), MAX_BRAND, "brand");
+    optionalText(d.modelInfo(), MAX_MODEL_INFO, "modelInfo");
     require(d.categoryId() != null, "categoryId");
     require(d.fit() != null && FITS.contains(d.fit()), "fit");
     require(d.originCountry() == null || d.originCountry().matches("[A-Z]{2}"), "originCountry");
@@ -53,6 +55,7 @@ final class ProductDraftValidator {
       requireText(p.title(), MAX_TITLE, "title");
     }
     optionalText(p.description(), MAX_DESCRIPTION, "description");
+    optionalText(p.modelInfo(), MAX_MODEL_INFO, "modelInfo");
     long price = p.priceKrw() != null ? p.priceKrw() : currentPrice;
     Long compare = p.compareAtKrw() != null ? p.compareAtKrw() : currentCompare;
     validatePrice(price, compare);

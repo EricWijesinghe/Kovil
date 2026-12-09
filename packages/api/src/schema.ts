@@ -5020,6 +5020,8 @@ export interface components {
             mailOrderNo: string;
             businessNo: string;
             contact: string;
+            /** @description Seller phone from store settings; empty when not on file (E-Commerce Act art. 20) */
+            phone?: string;
             /** @description Road address plus detail; empty when not on file (E-Commerce Act art. 13) */
             address?: string;
         };
@@ -5041,6 +5043,8 @@ export interface components {
             variants: components["schemas"]["Variant"][];
             sizeChart: components["schemas"]["SizeRow"][];
             seller: components["schemas"]["SellerIdentity"];
+            /** @description Seller-entered model height and worn size; null or empty when not given */
+            modelInfo?: string;
         };
         SellerProductDraft: {
             title: string;
@@ -5058,12 +5062,14 @@ export interface components {
             }[];
             sizeChart?: components["schemas"]["SizeRow"][];
             images?: string[];
+            modelInfo?: string;
         };
         SellerProductPatch: {
             title?: string;
             description?: string;
             priceKrw?: components["schemas"]["Money"];
             compareAtKrw?: components["schemas"]["Money"];
+            modelInfo?: string;
             variants?: {
                 size: string;
                 color: string;

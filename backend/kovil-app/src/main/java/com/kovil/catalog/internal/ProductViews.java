@@ -46,7 +46,8 @@ class ProductViews {
         r.reviewNote(),
         String.valueOf(r.version()),
         r.updatedAt(),
-        r.takedownReason());
+        r.takedownReason(),
+        r.modelInfo());
   }
 
   ReviewItem reviewItem(ProductRow r) {

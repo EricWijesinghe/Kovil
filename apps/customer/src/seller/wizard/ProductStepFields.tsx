@@ -3,7 +3,7 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import type { Category, Fit } from "../../api/types";
 import { useT } from "../../i18n";
-import type { ProductWizardDraft } from "./productDraft";
+import { LIMITS, type ProductWizardDraft } from "./productDraft";
 
 export type DraftSetter = <K extends keyof ProductWizardDraft>(k: K, v: ProductWizardDraft[K]) => void;
 interface StepProps { draft: ProductWizardDraft; set: DraftSetter }
@@ -60,6 +60,8 @@ export function BasicsStep({ draft, set, categories }: StepProps & { categories:
         {FITS.map((f) => <Chip key={f} label={t(`shop.fit.${f}`)} selected={draft.fit === f} onPress={() => set("fit", f)} />)}
       </View>
       <Field label={t("seller.wizard.description")} value={draft.description} onChangeText={(v) => set("description", v)} />
+      <Field label={t("seller.wizard.modelInfo")} value={draft.modelInfo} maxLength={LIMITS.modelInfo}
+        onChangeText={(v) => set("modelInfo", v)} />
     </GlassCard>
   );
 }

@@ -19,17 +19,19 @@ export interface ProductWizardDraft {
   stock: Record<string, number>;
   sizeChart: SizeRow[];
   originCountry: string;
+  /** Model height and worn size, shown on the product page while there are no reviews. */
+  modelInfo: string;
 }
 
 export const emptyProductDraft: ProductWizardDraft = {
   photos: [], titleKo: "", titleEn: "", brand: "", categoryId: "", priceKrw: 0, fit: "regular",
-  description: "", sizes: [], colors: [], stock: {}, sizeChart: [], originCountry: "",
+  description: "", sizes: [], colors: [], stock: {}, sizeChart: [], originCountry: "", modelInfo: "",
 };
 
 /** Limits from openapi.yaml SellerProductDraft. */
 export const LIMITS = {
   photos: 20, title: 200, brand: 100, description: 10000, sizeLen: 16, colorLen: 32,
-  variants: 200, sizeChart: 50, stock: 1000000, minPrice: 100,
+  variants: 200, sizeChart: 50, stock: 1000000, minPrice: 100, modelInfo: 500,
 } as const;
 
 export type ProductError = string; // i18n code under seller.product.error.<code>
@@ -107,6 +109,7 @@ export function validateStep(step: ProductStep, d: ProductWizardDraft): ProductE
 export function toProductDraft(d: ProductWizardDraft): SellerProductDraft {
   const description = d.description.trim();
   const origin = d.originCountry.trim();
+  const modelInfo = d.modelInfo.trim();
   return {
     title: d.titleKo.trim(),
     brand: d.brand.trim(),
@@ -115,6 +118,7 @@ export function toProductDraft(d: ProductWizardDraft): SellerProductDraft {
     fit: d.fit,
     ...(description ? { description } : {}),
     ...(origin ? { originCountry: origin } : {}),
+    ...(modelInfo ? { modelInfo } : {}),
     variants: buildVariants(d),
     sizeChart: d.sizeChart,
     images: d.photos,

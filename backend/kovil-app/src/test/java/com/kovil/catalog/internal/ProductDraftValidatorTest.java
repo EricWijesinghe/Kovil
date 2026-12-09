@@ -3,6 +3,7 @@ package com.kovil.catalog.internal;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.kovil.catalog.api.CatalogDtos.ProductDraft;
 import com.kovil.catalog.api.CatalogDtos.StockPatch;
 import com.kovil.catalog.api.CatalogDtos.VariantDraft;
 import com.kovil.catalog.api.CatalogDtos.VariantStock;
@@ -19,6 +20,30 @@ class ProductDraftValidatorTest {
         .isInstanceOf(ApiException.class);
     assertThatCode(() -> ProductDraftValidator.validatePrice(1_000L, 1_000L))
         .doesNotThrowAnyException();
+  }
+
+  @Test
+  void modelInfoIsCappedAt500Chars() {
+    assertThatCode(() -> ProductDraftValidator.validateDraft(draft("x".repeat(500))))
+        .doesNotThrowAnyException();
+    assertThatThrownBy(() -> ProductDraftValidator.validateDraft(draft("x".repeat(501))))
+        .isInstanceOf(ApiException.class);
+  }
+
+  private static ProductDraft draft(String modelInfo) {
+    return new ProductDraft(
+        "Linen shirt",
+        "",
+        "Kovil",
+        UUID.randomUUID(),
+        39_000L,
+        null,
+        "regular",
+        "KR",
+        List.of(new VariantDraft("M", "black", 1)),
+        List.of(),
+        List.of("https://cdn.example.com/a.jpg"),
+        modelInfo);
   }
 
   @Test

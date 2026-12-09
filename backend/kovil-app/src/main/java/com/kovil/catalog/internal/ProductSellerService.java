@@ -108,7 +108,7 @@ public class ProductSellerService {
       throw CatalogErrors.invalid("body required");
     }
     ProductPatch asPatch =
-        new ProductPatch(null, null, patch.priceKrw(), patch.compareAtKrw(), null);
+        new ProductPatch(null, null, patch.priceKrw(), patch.compareAtKrw(), null, null);
     ProductDraftValidator.validatePatch(asPatch, row.priceKrw(), row.compareAtKrw());
     products.updateFields(row.id(), merge(row, asPatch), row.categoryId());
     publishPriceChange(row, asPatch);
@@ -210,7 +210,8 @@ public class ProductSellerService {
         d.fit(),
         d.originCountry(),
         d.priceKrw(),
-        d.compareAtKrw());
+        d.compareAtKrw(),
+        d.modelInfo());
   }
 
   private static ProductRepository.ProductRowInput merge(ProductRow row, ProductPatch p) {
@@ -221,7 +222,8 @@ public class ProductSellerService {
         row.fit(),
         row.originCountry(),
         p.priceKrw() != null ? p.priceKrw() : row.priceKrw(),
-        p.compareAtKrw() != null ? p.compareAtKrw() : row.compareAtKrw());
+        p.compareAtKrw() != null ? p.compareAtKrw() : row.compareAtKrw(),
+        p.modelInfo() != null ? p.modelInfo() : row.modelInfo());
   }
 
   private static <T> List<T> orEmpty(List<T> values) {

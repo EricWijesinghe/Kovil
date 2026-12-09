@@ -7854,6 +7854,9 @@ components:
           type: string
         contact:
           type: string
+        phone:
+          type: string
+          description: Seller phone from store settings; empty when not on file (E-Commerce Act art. 20)
         address:
           type: string
           description: Road address plus detail; empty when not on file (E-Commerce Act art. 13)
@@ -7910,6 +7913,10 @@ components:
             $ref: '#/components/schemas/SizeRow'
         seller:
           $ref: '#/components/schemas/SellerIdentity'
+        modelInfo:
+          type: string
+          maxLength: 500
+          description: Seller-entered model height and worn size; null or empty when not given
     SellerProductDraft:
       type: object
       required:
@@ -7975,6 +7982,9 @@ components:
           items:
             type: string
             format: uri
+        modelInfo:
+          type: string
+          maxLength: 500
     SellerProductPatch:
       type: object
       additionalProperties: false
@@ -7991,6 +8001,9 @@ components:
           $ref: '#/components/schemas/Money'
         compareAtKrw:
           $ref: '#/components/schemas/Money'
+        modelInfo:
+          type: string
+          maxLength: 500
         variants:
           type: array
           maxItems: 200

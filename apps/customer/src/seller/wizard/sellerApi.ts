@@ -33,6 +33,7 @@ export interface SellerProductDraft {
   variants: { size: string; color: string; stock: number }[];
   sizeChart?: SizeRow[];
   images?: string[];
+  modelInfo?: string;
 }
 
 export interface SellerProductRef {

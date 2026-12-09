@@ -123,7 +123,8 @@ public final class CatalogDtos {
       String originalTitle,
       String originalDescription,
       List<String> originalImages,
-      boolean originalAvailable) {}
+      boolean originalAvailable,
+      String modelInfo) {}
 
   public record SellerProduct(
       UUID id,
@@ -142,7 +143,8 @@ public final class CatalogDtos {
       String reviewNote,
       String version,
       Instant updatedAt,
-      String takedownReason) {}
+      String takedownReason,
+      String modelInfo) {}
 
   public record VariantDraft(String size, String color, int stock) {}
 
@@ -157,14 +159,16 @@ public final class CatalogDtos {
       String originCountry,
       List<VariantDraft> variants,
       List<SizeRow> sizeChart,
-      List<String> images) {}
+      List<String> images,
+      String modelInfo) {}
 
   public record ProductPatch(
       String title,
       String description,
       Long priceKrw,
       Long compareAtKrw,
-      List<VariantDraft> variants) {}
+      List<VariantDraft> variants,
+      String modelInfo) {}
 
   /** Price edit on a live product. Null fields keep the current value. */
   public record PricePatch(Long priceKrw, Long compareAtKrw) {}

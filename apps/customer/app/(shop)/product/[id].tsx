@@ -22,6 +22,9 @@ import { HeartButton } from "../../../src/likes/HeartButton";
 import { StockAlertButton } from "../../../src/likes/StockAlertButton";
 import { ProductGallery } from "../../../src/product/ProductGallery";
 import { SellerBlock } from "../../../src/product/SellerBlock";
+import { SellerInfoRow } from "../../../src/product/SellerInfoRow";
+import { MeasurementNote } from "../../../src/product/MeasurementNote";
+import { ZeroReviewSpecs } from "../../../src/product/ZeroReviewSpecs";
 import { StickyBuyBar } from "../../../src/product/StickyBuyBar";
 import { ProductBadges } from "../../../src/product/ProductBadges";
 import { ProductDetails } from "../../../src/product/ProductDetails";
@@ -119,6 +122,7 @@ export default function ProductScreen() {
           <SizeRecommendationBadge productId={p.id} locale={locale} />
           <HeartButton productId={p.id} token={token} />
         </GlassCard>
+        <ZeroReviewSpecs productId={p.id} locale={locale} sizeChart={p.sizeChart} modelInfo={p.modelInfo} />
         <GlassCard>
           <VariantPicker product={p} size={size} color={colorName} onSize={(s) => { setSize(s); setColorName(firstInStock(p, s)?.color ?? colorName); }} onColor={setColorName} />
           <Txt variant="caption" tone={!canBuy ? color.danger : low ? color.urgency.text : color.success}>
@@ -126,12 +130,14 @@ export default function ProductScreen() {
           </Txt>
           {!canBuy ? <StockAlertButton productId={p.id} token={token} /> : null}
           <SizeChartSheet rows={p.sizeChart} />
+          <MeasurementNote sizeChart={p.sizeChart} />
         </GlassCard>
         <ProductDetails product={p} showOriginal={showOriginal} onToggleOriginal={() => setShowOriginal((v) => !v)} />
         <ReviewsSection productId={p.id} />
         <QnaSection productId={p.id} />
         <YouMayAlsoLike productId={p.id} locale={locale} onOpen={(pid) => router.push(`/product/${pid}`)} />
         <Txt variant="caption" dim>{t("shop.fitLabel")}: {t(`shop.fit.${p.fit}`)}</Txt>
+        <SellerInfoRow seller={p.seller} />
       </Screen>
       <ProductCouponSheet visible={couponsOpen} onClose={() => setCouponsOpen(false)} productId={p.id} token={token ?? null} />
       <StickyBuyBar

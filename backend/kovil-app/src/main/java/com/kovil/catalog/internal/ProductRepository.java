@@ -20,7 +20,7 @@ class ProductRepository {
   static final String ROW_COLUMNS =
       "p.id, p.public_id, p.seller_id, p.category_id, p.status, p.title, p.description, p.brand,"
           + " p.fit, p.origin_country, p.price_krw, p.compare_at_krw, p.version, p.review_note,"
-          + " p.source_locale, p.submitted_at, p.updated_at, p.takedown_reason";
+          + " p.source_locale, p.submitted_at, p.updated_at, p.takedown_reason, p.model_info";
 
   private final JdbcClient jdbc;
 
@@ -32,9 +32,9 @@ class ProductRepository {
     return jdbc.sql(
             """
             INSERT INTO products (public_id, seller_id, category_id, status, title, description, brand,
-              fit, origin_country, price_krw, compare_at_krw, source_locale)
+              fit, origin_country, price_krw, compare_at_krw, source_locale, model_info)
             VALUES (:pid, :seller, :cat, 'DRAFT', :title, :description, :brand, :fit, :origin,
-              :price, :compare, 'ko')
+              :price, :compare, 'ko', :modelInfo)
             RETURNING id
             """)
         .param("pid", publicId)
@@ -47,6 +47,7 @@ class ProductRepository {
         .param("origin", in.origin())
         .param("price", in.price())
         .param("compare", in.compare())
+        .param("modelInfo", in.modelInfo())
         .query(Long.class)
         .single();
   }
@@ -56,7 +57,7 @@ class ProductRepository {
             """
             UPDATE products SET title = :title, description = :description, brand = :brand,
               fit = :fit, origin_country = :origin, price_krw = :price, compare_at_krw = :compare,
-              category_id = :cat, version = version + 1, updated_at = now()
+              category_id = :cat, model_info = :modelInfo, version = version + 1, updated_at = now()
             WHERE id = :id
             """)
         .param("id", id)
@@ -68,6 +69,7 @@ class ProductRepository {
         .param("origin", in.origin())
         .param("price", in.price())
         .param("compare", in.compare())
+        .param("modelInfo", in.modelInfo())
         .update();
   }
 
@@ -291,7 +293,8 @@ class ProductRepository {
         rs.getString("source_locale"),
         instantOrNull(rs.getTimestamp("submitted_at")),
         rs.getTimestamp("updated_at").toInstant(),
-        rs.getString("takedown_reason"));
+        rs.getString("takedown_reason"),
+        rs.getString("model_info"));
   }
 
   private static java.time.Instant instantOrNull(Timestamp ts) {
@@ -306,5 +309,6 @@ class ProductRepository {
       String fit,
       String origin,
       long price,
-      Long compare) {}
+      Long compare,
+      String modelInfo) {}
 }
