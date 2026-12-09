@@ -1,0 +1,61 @@
+{
+  "body": {
+    "sellers": [
+      {
+        "sellerId": "01938a00-0000-7000-8000-0000000000d1",
+        "identity": {
+          "name": "Hanok Thread",
+          "representative": "Test Representative",
+          "mailOrderNo": "2026-서울강남-0000",
+          "businessNo": "000-00-00000",
+          "contact": "help@example.invalid"
+        },
+        "subtotalKrw": 39900,
+        "items": [
+          {
+            "skuId": "01938a00-0000-7000-8000-0000000000a1",
+            "productId": "01938a00-0000-7000-8000-000000000001",
+            "productTitle": "Washed Linen Shirt",
+            "size": "S",
+            "color": "Oat",
+            "qty": 1,
+            "unitPriceKrw": 39900,
+            "lineTotalKrw": 39900,
+            "available": true,
+            "availableStock": 4
+          }
+        ],
+        "shippingKrw": 3000
+      },
+      {
+        "sellerId": "01938a00-0000-7000-8000-0000000000d2",
+        "identity": {
+          "name": "Namsan Knit",
+          "representative": "Test Representative",
+          "mailOrderNo": "2026-서울중구-0000",
+          "businessNo": "000-00-00000",
+          "contact": "help@example.invalid"
+        },
+        "subtotalKrw": 58000,
+        "shippingKrw": 0,
+        "items": [
+          {
+            "skuId": "01938a00-0000-7000-8000-0000000000a4",
+            "productId": "01938a00-0000-7000-8000-000000000002",
+            "productTitle": "Chunky Knit Cardigan",
+            "size": "M",
+            "color": "Oat",
+            "qty": 1,
+            "unitPriceKrw": 58000,
+            "lineTotalKrw": 58000,
+            "available": true,
+            "availableStock": 3
+          }
+        ]
+      }
+    ],
+    "itemCount": 2,
+    "totalKrw": 97900,
+    "currency": "KRW"
+  }
+}

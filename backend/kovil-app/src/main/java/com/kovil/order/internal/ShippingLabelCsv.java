@@ -15,11 +15,13 @@ final class ShippingLabelCsv {
 
   private ShippingLabelCsv() {}
 
-  static String render(List<CourierAddress> labels) {
+  /** One waybill row: the courier address plus the Korean delivery message stored at checkout. */
+  record Line(CourierAddress address, String deliveryMessage) {}
+
+  static String render(List<Line> lines) {
     var out = new StringBuilder(BOM).append(HEADER).append("\r\n");
-    for (CourierAddress a : labels) {
-      // shortcut: delivery message is blank until checkout stores the buyer's memo and entrance
-      // code.
+    for (Line line : lines) {
+      CourierAddress a = line.address();
       out.append(
               String.join(
                   ",",
@@ -28,7 +30,7 @@ final class ShippingLabelCsv {
                   cell(a.postalCode()),
                   cell(a.roadAddress()),
                   cell(a.detail()),
-                  cell("")))
+                  cell(line.deliveryMessage())))
           .append("\r\n");
     }
     return out.toString();

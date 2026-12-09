@@ -4,8 +4,10 @@ import com.kovil.integration.carrier.api.CarrierCode;
 import com.kovil.integration.carrier.api.CarrierStatus;
 import com.kovil.integration.carrier.api.CarrierTrackingPort;
 import com.kovil.integration.carrier.api.TrackingSnapshot;
+import com.kovil.shared.config.NonProdAdapters;
 import java.time.Clock;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
 /**
@@ -24,7 +26,8 @@ class MockCarrierTrackingAdapter implements CarrierTrackingPort {
 
   private final Clock clock;
 
-  MockCarrierTrackingAdapter(Clock clock) {
+  MockCarrierTrackingAdapter(Clock clock, Environment environment) {
+    NonProdAdapters.refuseInProd(environment, "mock carrier tracking adapter");
     this.clock = clock;
   }
 

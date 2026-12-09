@@ -1,4 +1,4 @@
-import type { SellerOrder } from "../api/commerceTypes";
+import type { OrderItem, SellerOrder } from "../api/commerceTypes";
 
 // Mirrors ShipmentRequest pattern in openapi.yaml (carrier registry code; tracking number).
 const CARRIER = /^[a-z0-9_]{2,32}$/;
@@ -23,3 +23,7 @@ export const canMarkShipped = (o: Pick<SellerOrder, "status">): boolean => o.sta
 
 /** Sold out is possible until the item ships (the server refuses a shipped split). */
 export const canMarkSoldOut = (o: Pick<SellerOrder, "status">): boolean => canMarkShipped(o);
+
+/** An item can ship on its own waybill once the group is PREPARING and the item has no waybill yet. */
+export const canMarkItemShipped = (o: Pick<SellerOrder, "status">, item: Pick<OrderItem, "shipment">): boolean =>
+  o.status === "PREPARING" && item.shipment === null;

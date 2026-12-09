@@ -51,8 +51,8 @@ class OrderSoldOutTest {
     service.cancelSoldOut(orderId);
 
     verify(payments).cancelForOrder(orderId, OrderService.SOLD_OUT_REASON, null);
+    verify(promo).extendForSoldOut(orderId);
     verify(promo).release(orderId);
-    verify(promo, never()).release(orderId);
     verify(inventory).release(orderId);
     verify(timeDeals).release(orderId);
   }

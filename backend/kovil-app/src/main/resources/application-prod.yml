@@ -1,5 +1,12 @@
 # prod: DATABASE_URL, DATABASE_USER, DATABASE_PASSWORD must be injected by the platform. No defaults.
 logging:
+  # ECS JSON lines to CloudWatch; MDC requestId (RequestIdFilter) is included. Metric filters depend on log.logger/log.level.
+  structured:
+    format:
+      console: ecs
+    ecs:
+      service:
+        name: kovil-api
   level:
     com.kovil: INFO
 
