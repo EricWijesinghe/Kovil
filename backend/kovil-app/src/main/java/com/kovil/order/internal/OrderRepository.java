@@ -306,7 +306,13 @@ class OrderRepository {
   }
 
   List<AdminOrderItem> adminPage(
-      String status, String orderNo, String trackingNo, Long sellerId, UUID after, int limit) {
+      String status,
+      String orderNo,
+      String trackingNo,
+      Long sellerId,
+      UUID buyer,
+      UUID after,
+      int limit) {
     return jdbc.sql(
             "SELECT o.id, o.order_no, o.status, o.total_krw, o.created_at, u.public_id AS"
                 + " buyer_public_id, (SELECT count(*) FROM seller_orders s WHERE s.order_id = o.id)"
@@ -318,12 +324,14 @@ class OrderRepository {
                 + " AND (s.tracking_no = :tn OR sh.tracking_no = :tn)))"
                 + " AND (CAST(:seller AS BIGINT) IS NULL OR EXISTS (SELECT 1 FROM seller_orders s"
                 + " WHERE s.order_id = o.id AND s.seller_id = :seller))"
+                + " AND (CAST(:buyer AS UUID) IS NULL OR u.public_id = :buyer)"
                 + " AND (CAST(:after AS UUID) IS NULL OR (o.created_at, o.id) < (SELECT created_at, id"
                 + " FROM orders WHERE id = :after)) ORDER BY o.created_at DESC, o.id DESC LIMIT :limit")
         .param("st", status)
         .param("no", orderNo)
         .param("tn", trackingNo)
         .param("seller", sellerId)
+        .param("buyer", buyer)
         .param("after", after)
         .param("limit", limit)
         .query(
@@ -337,6 +345,13 @@ class OrderRepository {
                     rs.getInt("sellers"),
                     instant(rs, "created_at")))
         .list();
+  }
+
+  UUID buyerPublicId(long userId) {
+    return jdbc.sql("SELECT public_id FROM users WHERE id = :u")
+        .param("u", userId)
+        .query(UUID.class)
+        .single();
   }
 
   /** Pending orders whose 15-minute hold has run out. Locks are taken per order by the caller. */

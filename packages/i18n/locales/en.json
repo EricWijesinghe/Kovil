@@ -1777,7 +1777,13 @@
     },
     "deleteProduct": "Delete product",
     "suspendUser": "Suspend account",
-    "keepReport": "Keep (dismiss report)"
+    "keepReport": "Keep (dismiss report)",
+    "sanctionKind": {
+      "WARN": "Warning",
+      "SELLING_SUSPENSION": "Selling suspension",
+      "ACCOUNT_SUSPENSION": "Account suspension",
+      "POSTING_RESTRICTION": "Posting restriction"
+    }
   },
   "media": {
     "title": "Media moderation",
@@ -2428,5 +2434,104 @@
       "exploreEvery": "exploration ratio must be a whole number from 2 to 20",
       "newExposureDays": "exposure days must be a whole number from 1 to 30"
     }
+  },
+  "fin": {
+    "title": "Finance",
+    "resent": "Cancellation certificate queued for the buyer.",
+    "refunds": {
+      "title": "Refund lookup",
+      "orderId": "Order ID",
+      "overseasOnly": "Overseas card only",
+      "search": "Search",
+      "empty": "No payments found for this order.",
+      "overseas": "Overseas card",
+      "domestic": "Domestic card",
+      "approvalNo": "Cancel approval no.",
+      "resend": "Resend cancellation certificate",
+      "canceledAt": "Cancelled at",
+      "notCanceled": "Not cancelled yet",
+      "approvalPending": "Pending PG",
+      "approvalPendingHelp": "The PG has not returned an approval number yet. It appears once the cancellation is confirmed.",
+      "requestHelp": "Request help from Kovil",
+      "helpNotDue": "Available after 10 business days ({days} more business days).",
+      "helpFound": "The PG shows this cancellation ({status}).",
+      "helpNotFound": "The PG shows no cancellation yet ({status})."
+    },
+    "statement": {
+      "title": "Weekly settlement statement",
+      "date": "Any day in the week (Mon to Sun, KST)",
+      "run": "Create statement",
+      "payment": "Payment amount",
+      "refund": "Refunds",
+      "commission": "Sales commission",
+      "payable": "Seller payable",
+      "payout": "Payouts proposed",
+      "net": "Net payable",
+      "formula": "Payable = payment - sales commission - payment commission + coupon/point cover. Lines count once the purchase is confirmed.",
+      "empty": "No statements for this week yet. Create them to list the sellers.",
+      "pay": "Request payout",
+      "paid": "Payout requested",
+      "pgCommission": "Payment commission",
+      "couponPoint": "Coupon/point cover",
+      "formulaMismatch": "Formula mismatch"
+    }
+  },
+  "ao": {
+    "tab": {
+      "all": "All orders",
+      "MISSING_ENTRY": "Not entered",
+      "NOT_COLLECTED_48H": "Not collected (48h)",
+      "DELIVERED_NO_COLLECTION": "Delivered without collection",
+      "DUPLICATE_TRACKING": "Duplicate tracking"
+    },
+    "type": {
+      "MISSING_ENTRY": "Tracking number missing past dispatch deadline",
+      "NOT_COLLECTED_48H": "No carrier collection 48 hours after invoice entry",
+      "DELIVERED_NO_COLLECTION": "Delivered without a collection record",
+      "DUPLICATE_TRACKING": "Same tracking number used by another order"
+    },
+    "orderNo": "Order number",
+    "trackingNo": "Tracking number",
+    "sellerId": "Seller ID",
+    "search": "Search",
+    "none": "None",
+    "anomalyEmpty": "No anomalies in this category",
+    "buyer": "Member ID",
+    "detail": "Details",
+    "detailTitle": "Order detail",
+    "close": "Close",
+    "items": "Items",
+    "discount": "Discount",
+    "shipping": "Shipping",
+    "total": "Total",
+    "payments": "Payments",
+    "noPayments": "No payment yet.",
+    "refunded": "refunded",
+    "canceledAt": "Cancelled",
+    "refundTotal": "Refunded in total",
+    "history": "Status history"
+  },
+  "cm": {
+    "title": "Community reports",
+    "empty": "No reported posts.",
+    "kind": {
+      "OOTD": "OOTD",
+      "QUESTION": "Question"
+    },
+    "status": {
+      "VISIBLE": "Visible",
+      "HIDDEN": "Hidden",
+      "DELETED": "Deleted"
+    },
+    "reports": "{count} reports",
+    "author": "Author",
+    "hide": "Hide post",
+    "delete": "Delete post",
+    "reason": "Reason (required for sanctions)",
+    "sanction": {
+      "POSTING_RESTRICTION": "Restrict posting",
+      "ACCOUNT_SUSPENSION": "Suspend account"
+    },
+    "reasonRequired": "Enter a reason to sanction the author."
   }
 }

@@ -21,6 +21,7 @@ const NAV = [
   { key: "payouts", icon: "bank", to: "/payouts", label: "pay.title" },
   { key: "fees", icon: "bank", to: "/fees", label: "fees.title" },
   { key: "finance", icon: "chart", to: "/finance", label: "fin.title" },
+  { key: "community", icon: "chat", to: "/community", label: "cm.title" },
   { key: "funnel", icon: "filter", to: "/funnel", label: "an.title" },
   { key: "languages", icon: "doc", to: "/languages", label: "lang.title" },
   { key: "coupons", icon: "ticket", to: "/promo/coupons", label: "promo.admin.title" },

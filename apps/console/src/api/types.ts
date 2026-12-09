@@ -220,6 +220,72 @@ export interface ExceptionRefundBody {
   refundAccount?: { bankCode: string; accountNumber: string; holderName: string };
 }
 
+/** One payment of an order in the staff order detail (OrderPaymentSummary). */
+export interface OrderPaymentSummary {
+  paymentId: string;
+  status: string;
+  amountKrw: number;
+  refundedKrw: number;
+  overseasCard: boolean;
+  canceledAt: string | null;
+}
+
+/** One step of the order timeline. */
+export interface OrderStatusEvent {
+  status: string;
+  at: string;
+}
+
+/** Staff order detail (AdminOrderDetail). Buyer is an id only. */
+export interface AdminOrderDetail {
+  id: string;
+  orderNo: string;
+  status: string;
+  itemsKrw: number;
+  discountKrw: number;
+  shippingKrw: number;
+  totalKrw: number;
+  buyerId: string;
+  createdAt: string;
+  paidAt: string | null;
+  payments: OrderPaymentSummary[];
+  refundedKrw: number;
+  history: OrderStatusEvent[];
+}
+
+/** PG check of an overseas card cancel after 10 business days (PgCancelCheck). */
+export interface PgCancelCheck {
+  paymentId: string;
+  businessDaysElapsed: number;
+  pgStatus: string;
+  pgCanceled: boolean;
+}
+
+/** One seller's weekly statement; payableKrw = payment - sales commission - payment commission + coupon/point cover. */
+export interface SellerWeeklyStatement {
+  id: string;
+  sellerId: string;
+  weekStart: string;
+  weekEnd: string;
+  paymentKrw: number;
+  salesCommissionKrw: number;
+  paymentCommissionKrw: number;
+  couponPointKrw: number;
+  payableKrw: number;
+  payoutId: string | null;
+}
+
+/** Staff queue row for a reported community post (ReportedPost). */
+export interface ReportedPost {
+  postId: string;
+  kind: string;
+  status: "VISIBLE" | "HIDDEN" | "DELETED";
+  reportCount: number;
+  authorId: string;
+  bodyExcerpt: string;
+  createdAt: string;
+}
+
 export interface WeeklyStatement {
   weekStart: string;
   weekEnd: string;

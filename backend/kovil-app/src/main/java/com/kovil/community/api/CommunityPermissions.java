@@ -9,6 +9,9 @@ public final class CommunityPermissions {
 
   public static final String WRITE = "community:write";
 
+  /** Staff review of reported posts (V10221). */
+  public static final String MODERATE = "community:moderate";
+
   /** Viewer id for guests: real user ids start at 1. */
   public static final long NO_VIEWER = 0L;
 

@@ -56,9 +56,16 @@ public class SettlementService {
     FeePolicy policy = policies.current(null, clock.instant());
     long grossSum = 0L;
     for (SellerOrderLine line : lines) {
+      grossSum = Math.addExact(grossSum, line.subtotalKrw());
+    }
+    // The discount remainder posted to fee revenue at payment is the coupon and point cover (A-19).
+    List<Long> grosses = lines.stream().map(SellerOrderLine::subtotalKrw).toList();
+    long[] coverage = CouponPointCoverage.shares(grossSum - amountKrw, grosses);
+    for (int i = 0; i < lines.size(); i++) {
+      SellerOrderLine line = lines.get(i);
       FeeSplit split = FeeCalculator.split(line.subtotalKrw(), policy);
       repository.insertPending(line.sellerOrderId(), orderId, line.sellerId(), policy, split);
-      grossSum = Math.addExact(grossSum, line.subtotalKrw());
+      repository.setCoverage(line.sellerOrderId(), coverage[i]);
     }
     poster.postOnce("payment_confirmed", paymentId, paymentConfirmed(amountKrw, grossSum));
   }

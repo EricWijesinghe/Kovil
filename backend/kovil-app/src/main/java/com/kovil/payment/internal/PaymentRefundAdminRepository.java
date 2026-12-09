@@ -20,13 +20,14 @@ class PaymentRefundAdminRepository {
       long refundedKrw,
       String status,
       boolean overseasCard,
-      Instant canceledAt) {}
+      Instant canceledAt,
+      String tossPaymentKey) {}
 
   record RefundRow(UUID id, long amountKrw, Instant createdAt, String cancelApprovalNo) {}
 
   private static final String PAYMENT_SELECT =
       "SELECT p.id, i.order_id, i.buyer_id, p.amount_krw, p.refunded_krw, p.status,"
-          + " COALESCE(p.is_domestic_card, TRUE) = FALSE AS overseas, p.canceled_at"
+          + " COALESCE(p.is_domestic_card, TRUE) = FALSE AS overseas, p.canceled_at, p.toss_payment_key"
           + " FROM payment p JOIN payment_intent i ON i.id = p.intent_id";
 
   private final JdbcClient jdbc;
@@ -79,6 +80,7 @@ class PaymentRefundAdminRepository {
         rs.getLong("refunded_krw"),
         rs.getString("status"),
         rs.getBoolean("overseas"),
-        canceled == null ? null : canceled.toInstant());
+        canceled == null ? null : canceled.toInstant(),
+        rs.getString("toss_payment_key"));
   }
 }

@@ -1777,7 +1777,13 @@
     },
     "deleteProduct": "상품 삭제",
     "suspendUser": "계정 정지",
-    "keepReport": "유지 (신고 기각)"
+    "keepReport": "유지 (신고 기각)",
+    "sanctionKind": {
+      "WARN": "경고",
+      "SELLING_SUSPENSION": "판매 정지",
+      "ACCOUNT_SUSPENSION": "계정 정지",
+      "POSTING_RESTRICTION": "글쓰기 제한"
+    }
   },
   "media": {
     "title": "이미지 검수",
@@ -2428,5 +2434,104 @@
       "exploreEvery": "탐험 비율은 2~20 사이의 정수여야 함",
       "newExposureDays": "노출 기간은 1~30 사이의 정수여야 함"
     }
+  },
+  "fin": {
+    "title": "재무",
+    "resent": "취소 확인서 재발송을 요청했습니다.",
+    "refunds": {
+      "title": "환불 조회",
+      "orderId": "주문 ID",
+      "overseasOnly": "해외 카드만",
+      "search": "조회",
+      "empty": "이 주문의 결제 내역이 없습니다.",
+      "overseas": "해외 카드",
+      "domestic": "국내 카드",
+      "approvalNo": "취소 승인번호",
+      "resend": "취소 확인서 재발송",
+      "canceledAt": "취소 일시",
+      "notCanceled": "아직 취소되지 않음",
+      "approvalPending": "PG 응답 대기",
+      "approvalPendingHelp": "PG가 아직 취소 승인번호를 돌려주지 않았습니다. 취소가 확정되면 표시됩니다.",
+      "requestHelp": "코빌에 도움 요청",
+      "helpNotDue": "영업일 10일이 지나면 요청할 수 있습니다 (남은 영업일 {days}일).",
+      "helpFound": "PG에 이 취소 내역이 있습니다 ({status}).",
+      "helpNotFound": "PG에 아직 취소 내역이 없습니다 ({status})."
+    },
+    "statement": {
+      "title": "주간 정산명세서",
+      "date": "주 내 임의의 날짜 (월~일, KST)",
+      "run": "명세서 생성",
+      "payment": "결제 금액",
+      "refund": "환불",
+      "commission": "판매 수수료",
+      "payable": "판매자 정산금",
+      "payout": "지급 신청액",
+      "net": "지급 예정 잔액",
+      "formula": "정산액 = 결제금액 - 판매수수료 - 결제수수료 + 쿠폰·포인트 보전. 구매확정된 주문이 집계됩니다.",
+      "empty": "이번 주 정산서가 아직 없습니다. 생성하면 판매자별로 나타납니다.",
+      "pay": "지급 요청",
+      "paid": "지급 요청됨",
+      "pgCommission": "결제수수료",
+      "couponPoint": "쿠폰·포인트 보전",
+      "formulaMismatch": "공식 불일치"
+    }
+  },
+  "ao": {
+    "tab": {
+      "all": "전체 주문",
+      "MISSING_ENTRY": "송장 미입력",
+      "NOT_COLLECTED_48H": "집하 미확인 (48시간)",
+      "DELIVERED_NO_COLLECTION": "집하 없이 배송 완료",
+      "DUPLICATE_TRACKING": "송장 중복"
+    },
+    "type": {
+      "MISSING_ENTRY": "발송 기한이 지났는데 송장이 없음",
+      "NOT_COLLECTED_48H": "송장 입력 후 48시간 동안 집하 기록 없음",
+      "DELIVERED_NO_COLLECTION": "집하 기록 없이 배송 완료",
+      "DUPLICATE_TRACKING": "같은 송장 번호가 다른 주문에도 사용됨"
+    },
+    "orderNo": "주문번호",
+    "trackingNo": "송장번호",
+    "sellerId": "판매자 ID",
+    "search": "검색",
+    "none": "없음",
+    "anomalyEmpty": "이 항목에 이상 건이 없습니다",
+    "buyer": "회원 ID",
+    "detail": "상세",
+    "detailTitle": "주문 상세",
+    "close": "닫기",
+    "items": "상품",
+    "discount": "할인",
+    "shipping": "배송비",
+    "total": "합계",
+    "payments": "결제",
+    "noPayments": "결제 내역이 없습니다.",
+    "refunded": "환불",
+    "canceledAt": "취소",
+    "refundTotal": "환불 합계",
+    "history": "상태 이력"
+  },
+  "cm": {
+    "title": "커뮤니티 신고",
+    "empty": "신고된 게시글이 없습니다.",
+    "kind": {
+      "OOTD": "OOTD",
+      "QUESTION": "질문"
+    },
+    "status": {
+      "VISIBLE": "노출",
+      "HIDDEN": "숨김",
+      "DELETED": "삭제"
+    },
+    "reports": "신고 {count}건",
+    "author": "작성자",
+    "hide": "게시글 숨김",
+    "delete": "게시글 삭제",
+    "reason": "사유 (제재 시 필수)",
+    "sanction": {
+      "POSTING_RESTRICTION": "글쓰기 제한",
+      "ACCOUNT_SUSPENSION": "계정 정지"
+    },
+    "reasonRequired": "작성자를 제재하려면 사유를 입력하세요."
   }
 }

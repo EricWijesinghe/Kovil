@@ -15,6 +15,8 @@ public class TrustStatusService implements TrustStatus {
   private static final List<SanctionKind> ACCOUNT_BLOCK = List.of(SanctionKind.ACCOUNT_SUSPENSION);
   private static final List<SanctionKind> SELL_BLOCK =
       List.of(SanctionKind.SELLING_SUSPENSION, SanctionKind.ACCOUNT_SUSPENSION);
+  private static final List<SanctionKind> POSTING_BLOCK =
+      List.of(SanctionKind.POSTING_RESTRICTION, SanctionKind.ACCOUNT_SUSPENSION);
   private static final List<SanctionKind> LISTING_BLOCK = List.of(SanctionKind.LISTING_REMOVAL);
 
   private final TrustSanctionRepository sanctions;
@@ -37,6 +39,12 @@ public class TrustStatusService implements TrustStatus {
   @Transactional(readOnly = true)
   public boolean sellingSuspended(long sellerId) {
     return sanctions.accountActive(sellerId, SELL_BLOCK, clock.instant());
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public boolean postingRestricted(long userId) {
+    return sanctions.accountActive(userId, POSTING_BLOCK, clock.instant());
   }
 
   @Override

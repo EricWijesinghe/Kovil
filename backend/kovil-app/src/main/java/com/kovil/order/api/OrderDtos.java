@@ -1,5 +1,6 @@
 package com.kovil.order.api;
 
+import com.kovil.payment.api.OrderPaymentSummary;
 import com.kovil.payment.api.RefundAccountBody;
 import com.kovil.payment.api.TossCheckoutParams;
 import java.time.Instant;
@@ -84,6 +85,27 @@ public final class OrderDtos {
       UUID buyerId,
       int sellerCount,
       Instant createdAt) {}
+
+  /**
+   * Staff order detail: totals, buyer as public id, payments with refund totals, and a timeline.
+   */
+  public record AdminOrderDetail(
+      UUID id,
+      String orderNo,
+      String status,
+      long itemsKrw,
+      long discountKrw,
+      long shippingKrw,
+      long totalKrw,
+      UUID buyerId,
+      Instant createdAt,
+      Instant paidAt,
+      List<OrderPaymentSummary> payments,
+      long refundedKrw,
+      List<OrderStatusEvent> history) {}
+
+  /** One step of the order timeline: the status it reached and when. */
+  public record OrderStatusEvent(String status, Instant at) {}
 
   /** One invoice-monitor row: a seller order matching one anomaly category. */
   public record TrackingAnomalyItem(

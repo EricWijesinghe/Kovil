@@ -20,12 +20,15 @@ import com.kovil.community.internal.CommunityRows.ProductTagRow;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.ratelimit.RateLimiter;
 import com.kovil.shared.ratelimit.RateRule;
+import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.CursorPage;
+import com.kovil.shared.web.ErrorCode;
 import com.kovil.shared.web.Limit;
 import com.kovil.shared.web.RequestParams;
 import com.kovil.translation.api.TranslationApi;
 import com.kovil.translation.api.TranslationInputException;
 import com.kovil.translation.api.TranslationResult;
+import com.kovil.trust.api.TrustStatus;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -33,6 +36,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -49,16 +53,19 @@ public class CommunityService implements CommunityApi {
   private final RateLimiter rateLimiter;
   private final TranslationApi translation;
   private final ApplicationEventPublisher events;
+  private final TrustStatus trust;
 
   CommunityService(
       CommunityRepository repo,
       RateLimiter rateLimiter,
       TranslationApi translation,
-      ApplicationEventPublisher events) {
+      ApplicationEventPublisher events,
+      TrustStatus trust) {
     this.repo = repo;
     this.rateLimiter = rateLimiter;
     this.translation = translation;
     this.events = events;
+    this.trust = trust;
   }
 
   @Override
@@ -95,6 +102,7 @@ public class CommunityService implements CommunityApi {
   @Transactional
   public UUID createPost(long authorId, NewPost request) {
     rateLimiter.consume(String.valueOf(authorId), WRITE_RULE);
+    requireCanPost(authorId);
     String kind = kindOf(request.kind());
     String body = cleanText(request.body(), MAX_POST_BODY);
     String photo = RequestParams.blankToNull(request.photoKey());
@@ -165,6 +173,7 @@ public class CommunityService implements CommunityApi {
   @Transactional
   public UUID addComment(long authorId, UUID postId, NewComment request) {
     rateLimiter.consume(String.valueOf(authorId), WRITE_RULE);
+    requireCanPost(authorId);
     PostRef post = visiblePost(postId);
     String body = cleanText(request.body(), MAX_COMMENT_BODY);
     UUID publicId = Ids.newUuidV7();
@@ -212,6 +221,14 @@ public class CommunityService implements CommunityApi {
   @Transactional
   public void unsave(long actorId, UUID postId) {
     repo.deleteSave(actorId, anyPost(postId).id());
+  }
+
+  /** A staff posting restriction or suspension stops new posts and comments (A-20). */
+  private void requireCanPost(long authorId) {
+    if (trust.postingRestricted(authorId)) {
+      throw new ApiException(
+          HttpStatus.FORBIDDEN, ErrorCode.AUTH_FORBIDDEN, "Posting is restricted for this account");
+    }
   }
 
   /** One report per reporter. The post is hidden once it reaches the auto-hide threshold (#224). */

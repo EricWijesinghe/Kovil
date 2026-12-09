@@ -4,7 +4,7 @@ import type { ProductTakedownReason } from "../ops/productDeleteRules";
 import { stepUpHeaders, type StepUpIssued } from "../auth/stepUp";
 import type {
   AdminMeDto, AdminUser, AdminUserDto, AuditEntry, ChangeRequest, KpiSummary, LoginChallenge,
-  AdminOrderItem, ExceptionRefundBody, Me, Page, PaymentExceptionRow, PaymentRefunds, Payout, VirtualAccountRow, PayoutStatus, ReconciliationReport, WeeklyStatement, ReviewDetail, ReviewItem, SellerItem, SettingItem,
+  AdminOrderDetail, AdminOrderItem, ExceptionRefundBody, PgCancelCheck, ReportedPost, SellerWeeklyStatement, Me, Page, PaymentExceptionRow, PaymentRefunds, Payout, VirtualAccountRow, PayoutStatus, ReconciliationReport, WeeklyStatement, ReviewDetail, ReviewItem, SellerItem, SettingItem,
   TrackingAnomalyItem, TrackingAnomalyType,
   FeeChangeResult, FeeVersion, PaymentFee, PaymentFeeMethod,
 } from "./types";
@@ -14,6 +14,8 @@ export type OrderSearch = {
   orderNo?: string;
   trackingNo?: string;
   sellerId?: string;
+  /** Member public id (buyer). */
+  buyer?: string;
 };
 
 // shortcut: kpis are not in the P1 contract (openapi.yaml v0.2.0); they stay on mock paths until P2+. Orders follow v0.3.0.
@@ -22,6 +24,8 @@ const toUser = (u: AdminUserDto): AdminUser => ({ id: u.id, displayName: u.displ
 const toIso = (date: string | undefined): string | undefined => (date ? new Date(date).toISOString() : undefined);
 
 /** Critical keys answer 202 with a ChangeRequest; non-critical answer 200 with a SystemSetting. */
+const dateQuery = (date?: string) => (date ? `?date=${encodeURIComponent(date)}` : "");
+
 export type SaveSettingResult = SettingItem | ChangeRequest;
 export const isChangeRequest = (r: SaveSettingResult): r is ChangeRequest => "applicableAt" in r;
 
@@ -48,6 +52,7 @@ export const createAdminApi = (api: ApiClient) => ({
   sellers: (cursor?: string) => api.get<Page<SellerItem>>("/v1/admin/sellers", { cursor }),
   orders: (cursor?: string, search: OrderSearch = {}) =>
     api.get<Page<AdminOrderItem>>("/v1/admin/orders", { cursor, ...search }),
+  orderDetail: (id: string) => api.get<AdminOrderDetail>(`/v1/admin/orders/${id}`),
   anomalies: (type?: TrackingAnomalyType) => api.get<TrackingAnomalyItem[]>("/v1/admin/orders/anomalies", { type }),
 
   users: (q: string, cursor?: string) =>
@@ -90,6 +95,19 @@ export const createAdminApi = (api: ApiClient) => ({
   refundException: (id: string, body: ExceptionRefundBody, stepUpToken?: string) =>
     api.send<void>("POST", `/v1/admin/payments/exceptions/${id}/refund`, body, stepUpHeaders(stepUpToken)),
   weeklyStatement: (date?: string) => api.get<WeeklyStatement>("/v1/admin/settlement/weekly", { date }),
+  /** Overseas card help request: the PG cancel record is read once 10 business days have passed. */
+  refundHelpCheck: (paymentId: string) =>
+    api.send<PgCancelCheck>("POST", `/v1/admin/refunds/${paymentId}/help-check`),
+  sellerStatements: (date?: string) =>
+    api.get<SellerWeeklyStatement[]>("/v1/admin/settlement/weekly/statements", { date }),
+  /** Creates the statements of the week containing date; idempotent. */
+  issueStatements: (date?: string) =>
+    api.send<SellerWeeklyStatement[]>("POST", `/v1/admin/settlement/weekly/statements${dateQuery(date)}`),
+  requestStatementPayout: (id: string) =>
+    api.send<SellerWeeklyStatement>("POST", `/v1/admin/settlement/weekly/statements/${id}/payout`),
+  communityReports: () => api.get<ReportedPost[]>("/v1/admin/community/reports"),
+  hideCommunityPost: (postId: string) => api.send<void>("POST", `/v1/admin/community/posts/${postId}/hide`),
+  deleteCommunityPost: (postId: string) => api.send<void>("POST", `/v1/admin/community/posts/${postId}/delete`),
 
   settings: () => api.get<SettingItem[]>("/v1/admin/settings"),
   saveSetting: (key: string, value: string, stepUpToken?: string) =>

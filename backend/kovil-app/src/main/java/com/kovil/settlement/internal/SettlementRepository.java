@@ -85,6 +85,14 @@ class SettlementRepository {
         .update();
   }
 
+  /** Coupon and point cover of one line, set right after its insert. */
+  void setCoverage(UUID sellerOrderId, long coverageKrw) {
+    jdbc.sql("UPDATE seller_settlement SET coverage_krw = :c WHERE seller_order_id = :id")
+        .param("c", coverageKrw)
+        .param("id", sellerOrderId)
+        .update();
+  }
+
   Optional<SettlementRow> lockRow(UUID sellerOrderId) {
     return jdbc.sql(
             "SELECT "

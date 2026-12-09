@@ -1,5 +1,6 @@
 package com.kovil.payment.internal;
 
+import com.kovil.payment.api.OrderPaymentSummary;
 import com.kovil.payment.api.PaymentApi;
 import com.kovil.payment.api.PaymentReceipt;
 import com.kovil.payment.api.RefundAccount;
@@ -97,6 +98,12 @@ class PaymentApiImpl implements PaymentApi {
     repository
         .findIntentByOrder(orderId)
         .ifPresent(intent -> closeOrRefund(intent, reason, refundAccount));
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public List<OrderPaymentSummary> paymentsOfOrder(UUID orderId) {
+    return repository.orderPayments(orderId);
   }
 
   @Override

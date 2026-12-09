@@ -26,6 +26,9 @@ public interface PaymentApi {
   /** Cancels a payment, sending the refund account to the PG when the method needs one. */
   void cancelForOrder(UUID orderId, String reason, RefundAccount refundAccount);
 
+  /** The order's payments with their refund totals, oldest first. Staff order detail reads this. */
+  List<OrderPaymentSummary> paymentsOfOrder(UUID orderId);
+
   /** True when a cancel of this order would refund a virtual-account payment (needs an account). */
   boolean refundAccountRequired(UUID orderId);
 

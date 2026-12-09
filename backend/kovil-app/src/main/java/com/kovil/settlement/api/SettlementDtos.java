@@ -60,6 +60,23 @@ public final class SettlementDtos {
 
   public record ProposeRequest(@NotNull UUID sellerId, @Positive long amountKrw) {}
 
+  /**
+   * One seller's weekly statement, Monday to Monday. payableKrw = paymentKrw - salesCommissionKrw -
+   * paymentCommissionKrw + couponPointKrw. sellerId is the seller's public id. payoutId is set once
+   * a payout has been proposed for it.
+   */
+  public record SellerWeeklyStatement(
+      UUID id,
+      UUID sellerId,
+      LocalDate weekStart,
+      LocalDate weekEnd,
+      long paymentKrw,
+      long salesCommissionKrw,
+      long paymentCommissionKrw,
+      long couponPointKrw,
+      long payableKrw,
+      UUID payoutId) {}
+
   public record PayoutView(
       UUID id,
       UUID sellerId,

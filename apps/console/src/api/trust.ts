@@ -62,9 +62,15 @@ export interface ReportDecisionBody {
   reason?: string;
 }
 
+/** Kinds a staff member can issue against a user (SanctionKind minus LISTING_REMOVAL). */
+export const USER_SANCTION_KINDS = ["WARN", "SELLING_SUSPENSION", "ACCOUNT_SUSPENSION", "POSTING_RESTRICTION"] as const;
+export type UserSanctionKind = (typeof USER_SANCTION_KINDS)[number];
+
+/** Mirrors TrustDtos.SanctionRequest: subject addressed by public id, kind (not type). */
 export interface CreateSanctionBody {
-  userId: string;
-  type: SanctionType;
+  subjectType: "USER";
+  targetPublicId: string;
+  kind: UserSanctionKind;
   reason: string;
   expiresAt: string | null;
 }

@@ -3,6 +3,7 @@ package com.kovil.payment.api;
 import static com.kovil.payment.api.PaymentPermissions.FINANCE_REFUND_READ;
 
 import com.kovil.payment.api.AdminRefundDtos.PaymentRefunds;
+import com.kovil.payment.api.AdminRefundDtos.PgCancelCheck;
 import com.kovil.payment.internal.PaymentRefundAdminService;
 import com.kovil.shared.security.Actor;
 import java.util.List;
@@ -36,6 +37,13 @@ public class AdminRefundController {
   public List<PaymentRefunds> lookup(
       @RequestParam UUID orderId, @RequestParam(defaultValue = "false") boolean overseasOnly) {
     return service.lookup(orderId, overseasOnly);
+  }
+
+  /** Help request past 10 business days: reads the PG cancel record for an overseas card refund. */
+  @PostMapping("/{paymentId}/help-check")
+  @PreAuthorize(READ)
+  public PgCancelCheck helpCheck(Authentication authentication, @PathVariable UUID paymentId) {
+    return service.helpCheck(Actor.from(authentication), paymentId);
   }
 
   /** Accepted: the certificate is sent asynchronously by the notify module. */

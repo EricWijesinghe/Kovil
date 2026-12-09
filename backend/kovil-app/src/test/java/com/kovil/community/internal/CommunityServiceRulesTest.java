@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.kovil.community.api.CommunityDtos;
@@ -16,6 +17,7 @@ import com.kovil.translation.api.TranslationApi;
 import com.kovil.translation.api.TranslationInputException;
 import com.kovil.translation.api.TranslationResult;
 import com.kovil.translation.api.TranslationResult.Outcome;
+import com.kovil.trust.api.TrustStatus;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -26,9 +28,22 @@ class CommunityServiceRulesTest {
 
   private final TranslationApi translation = mock(TranslationApi.class);
   private final CommunityRepository repo = mock(CommunityRepository.class);
+  private final TrustStatus trust = mock(TrustStatus.class);
   private final CommunityService service =
       new CommunityService(
-          repo, mock(RateLimiter.class), translation, mock(ApplicationEventPublisher.class));
+          repo, mock(RateLimiter.class), translation, mock(ApplicationEventPublisher.class), trust);
+
+  @Test
+  void restrictedAccountCannotCreatePostOrComment() {
+    when(trust.postingRestricted(5L)).thenReturn(true);
+    CommunityDtos.NewPost post =
+        new CommunityDtos.NewPost("OOTD", "STYLING", "hello", null, List.of(), "en");
+
+    assertThatThrownBy(() -> service.createPost(5L, post))
+        .isInstanceOf(ApiException.class)
+        .hasMessageContaining("restricted");
+    verifyNoInteractions(repo);
+  }
 
   @Test
   void sameOrUnknownLanguageIsShownAsWritten() {

@@ -11,6 +11,12 @@ public final class AdminRefundDtos {
 
   public record RefundLine(UUID refundId, long amountKrw, Instant createdAt, String approvalNo) {}
 
+  /**
+   * PG check of an overseas card cancel past 10 business days. pgCanceled: the PG shows a cancel.
+   */
+  public record PgCancelCheck(
+      UUID paymentId, long businessDaysElapsed, String pgStatus, boolean pgCanceled) {}
+
   public record PaymentRefunds(
       UUID paymentId,
       UUID orderId,

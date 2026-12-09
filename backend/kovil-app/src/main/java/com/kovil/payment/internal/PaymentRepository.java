@@ -1,5 +1,6 @@
 package com.kovil.payment.internal;
 
+import com.kovil.payment.api.OrderPaymentSummary;
 import com.kovil.payment.api.PaymentReceipt;
 import com.kovil.payment.api.VirtualAccount;
 import java.sql.Timestamp;
@@ -266,6 +267,29 @@ class PaymentRepository {
         .param("card", cardReceiptUrl)
         .param("cash", cashReceiptUrl)
         .update();
+  }
+
+  /** Payments of an order with refund totals; the staff order detail reads them. */
+  List<OrderPaymentSummary> orderPayments(UUID orderId) {
+    return jdbc.sql(
+            """
+            SELECT p.id, p.status, p.amount_krw, p.refunded_krw,
+                   COALESCE(p.is_domestic_card, TRUE) = FALSE AS overseas, p.canceled_at
+            FROM payment p JOIN payment_intent i ON i.id = p.intent_id
+            WHERE i.order_id = :o ORDER BY p.created_at""")
+        .param("o", orderId)
+        .query(
+            (rs, n) -> {
+              Timestamp canceled = rs.getTimestamp("canceled_at");
+              return new OrderPaymentSummary(
+                  rs.getObject("id", UUID.class),
+                  rs.getString("status"),
+                  rs.getLong("amount_krw"),
+                  rs.getLong("refunded_krw"),
+                  rs.getBoolean("overseas"),
+                  canceled == null ? null : canceled.toInstant());
+            })
+        .list();
   }
 
   boolean intentOwnedBy(UUID orderId, long buyerId) {

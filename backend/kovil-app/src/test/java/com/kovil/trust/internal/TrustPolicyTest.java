@@ -14,6 +14,15 @@ import org.junit.jupiter.api.Test;
 
 class TrustPolicyTest {
 
+  @Test
+  void postingRestrictionAppliesToUsersOnly() {
+    TrustPolicy.requireKindFits(SubjectType.USER, SanctionKind.POSTING_RESTRICTION);
+    assertThatThrownBy(
+            () ->
+                TrustPolicy.requireKindFits(SubjectType.PRODUCT, SanctionKind.POSTING_RESTRICTION))
+        .isInstanceOf(ApiException.class);
+  }
+
   private static final Instant NOW = Instant.parse("2026-12-08T00:00:00Z");
 
   @Test
