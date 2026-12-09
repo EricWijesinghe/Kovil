@@ -72,6 +72,7 @@ export const SCREEN_MIN_ROLE = {
   chatEscalations: "STAFF",
   communitySeed: "ADMIN",
   notices: "ADMIN",
+  security: "STAFF",
   chatJoin: "STAFF",
   claims: "STAFF",
 } as const satisfies Record<string, Role>;

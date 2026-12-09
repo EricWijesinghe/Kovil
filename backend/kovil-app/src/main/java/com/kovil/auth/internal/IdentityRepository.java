@@ -2,6 +2,7 @@ package com.kovil.auth.internal;
 
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -133,6 +134,69 @@ class IdentityRepository {
                 """)
             .param("step", step)
             .param("id", id)
+            .update();
+    return rows == 1;
+  }
+
+  /** Encrypted secret waiting for its first valid code; not a factor until {@link #insertTotp}. */
+  void upsertPendingTotp(long userId, byte[] secretEnc) {
+    jdbc.sql(
+            """
+            INSERT INTO staff_totp_pending (user_id, secret_enc, created_at)
+            VALUES (:userId, :secret, now())
+            ON CONFLICT (user_id) DO UPDATE SET secret_enc = EXCLUDED.secret_enc, created_at = now()
+            """)
+        .param("userId", userId)
+        .param("secret", secretEnc)
+        .update();
+  }
+
+  Optional<byte[]> findPendingTotp(long userId) {
+    return jdbc.sql("SELECT secret_enc FROM staff_totp_pending WHERE user_id = :userId")
+        .param("userId", userId)
+        .query((rs, n) -> rs.getBytes("secret_enc"))
+        .optional();
+  }
+
+  /** Activates TOTP: the verified step seeds the replay guard so the same code cannot be reused. */
+  void insertTotp(long userId, byte[] secretEnc, long step) {
+    jdbc.sql(
+            """
+            INSERT INTO identity (user_id, provider, secret_enc, last_totp_step)
+            VALUES (:userId, 'TOTP', :secret, :step)
+            """)
+        .param("userId", userId)
+        .param("secret", secretEnc)
+        .param("step", step)
+        .update();
+    jdbc.sql("DELETE FROM staff_totp_pending WHERE user_id = :userId")
+        .param("userId", userId)
+        .update();
+  }
+
+  /** Replaces every recovery code for the user; only SHA-256 hashes are stored. */
+  void replaceRecoveryCodes(long userId, List<String> hashes) {
+    jdbc.sql("DELETE FROM staff_recovery_code WHERE user_id = :userId")
+        .param("userId", userId)
+        .update();
+    for (String hash : hashes) {
+      jdbc.sql("INSERT INTO staff_recovery_code (user_id, code_hash) VALUES (:userId, :hash)")
+          .param("userId", userId)
+          .param("hash", hash)
+          .update();
+    }
+  }
+
+  /** Single use: true only for the first redemption of an unused code. */
+  boolean consumeRecoveryCode(long userId, String hash) {
+    int rows =
+        jdbc.sql(
+                """
+                UPDATE staff_recovery_code SET used_at = now()
+                WHERE user_id = :userId AND code_hash = :hash AND used_at IS NULL
+                """)
+            .param("userId", userId)
+            .param("hash", hash)
             .update();
     return rows == 1;
   }
