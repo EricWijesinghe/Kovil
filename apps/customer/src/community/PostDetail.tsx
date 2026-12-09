@@ -1,4 +1,4 @@
-import { Button, Failed, Field, formatKrw, GlassCard, LikeIcon, ListSkeleton, Press, Txt, space } from "@kovil/ui";
+import { Button, color, Failed, Field, formatKrw, GlassCard, LikeIcon, ListSkeleton, Press, Txt, space } from "@kovil/ui";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
@@ -10,8 +10,6 @@ import { PostReportSheet } from "./PostReportSheet";
 import { languageName } from "./communityOptions";
 import { COMMENT_REWARD_POINTS, commentNotice, formatPoints } from "./ootdRules";
 import { MAX_COMMENT_CHARS, validateBody } from "./postDraft";
-
-const INK = "#111111";
 
 /** Post detail: photo, body, tagged products, comments. Guests read; like, save and comment route to sign-in. */
 export function PostDetail({ id, token, earned }: { id: string; token: string | null; earned?: number | undefined }) {
@@ -98,7 +96,7 @@ export function PostDetail({ id, token, earned }: { id: string; token: string | 
       <View style={{ flexDirection: "row", gap: space.sm, alignItems: "center" }}>
         <Press accessibilityLabel={t(post.likedByMe ? "community.unlike" : "community.like", { count: post.likeCount })} accessibilityState={{ selected: post.likedByMe }} onPress={() => toggle("likedByMe")}>
           <View style={{ flexDirection: "row", gap: space.xs, alignItems: "center" }}>
-            <LikeIcon liked={post.likedByMe} size={24} fill={INK} stroke={INK} />
+            <LikeIcon liked={post.likedByMe} size={24} fill={color.ink} stroke={color.ink} />
             <Txt variant="caption">{String(post.likeCount)}</Txt>
           </View>
         </Press>
