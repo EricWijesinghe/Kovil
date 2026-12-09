@@ -24,6 +24,8 @@
                 "address": "Seoul (mock)"
               },
               "subtotalKrw": 25000,
+              "shippingKrw": 3000,
+              "freeShippingMinKrw": 50000,
               "items": [
                 {
                   "skuId": "sku-mock-1",

@@ -1,4 +1,4 @@
-# Critical shopping path: browse -> product -> size -> add to cart -> cart shows the line.
+# Critical shopping path: category -> product -> size -> add to cart -> cart shows the line.
 # Selectors match accessibilityLabel/text from apps/customer (en locale). Verify on device before RC.
 appId: ${APP_ID}
 env:
@@ -6,7 +6,8 @@ env:
 ---
 - launchApp:
     clearState: true
-- tapOn: "Browse"
+- tapOn: "Category"
+- tapOn: "All .*"
 - extendedWaitUntil:
     visible: ".*,.*"
     timeout: 15000

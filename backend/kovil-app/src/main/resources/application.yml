@@ -11,6 +11,11 @@ spring:
   threads:
     virtual:
       enabled: true
+  task:
+    scheduling:
+      # Scheduled jobs (payment, tracking, settlement, republish) share this pool; 1 thread let one stuck job starve the rest.
+      pool:
+        size: 4
   datasource:
     url: ${DATABASE_URL}
     username: ${DATABASE_USER}

@@ -699,6 +699,7 @@ paths:
           - PRICE_ASC
           - PRICE_DESC
           - POPULAR
+          - REVIEWS
           default: NEWEST
       responses:
         '200':
@@ -4587,6 +4588,12 @@ paths:
       responses:
         "204": {description: Unliked}
         "404": {description: Product not found}
+  /v1/me/likes/count:
+    get:
+      operationId: countLikedProducts
+      summary: Wishlist size for the profile counter
+      responses:
+        "200": {description: Wishlist count, content: {application/json: {schema: {$ref: "#/components/schemas/LikeCount"}}}}
   /v1/me/likes:
     get:
       operationId: listLikedProducts
@@ -7262,6 +7269,11 @@ components:
           type:
           - string
           - 'null'
+        coverImageUrl:
+          description: Resized photo circle URL when the cover is an absolute or same-zone source; null otherwise
+          type:
+          - string
+          - 'null'
         children:
           type: array
           items:
@@ -7425,6 +7437,7 @@ components:
       - variants
       - sizeChart
       - seller
+      - shippingKrw
       properties:
         id:
           $ref: '#/components/schemas/Id'
@@ -7465,6 +7478,13 @@ components:
             $ref: '#/components/schemas/SizeRow'
         seller:
           $ref: '#/components/schemas/SellerIdentity'
+        shippingKrw:
+          description: Buyer shipping fee to this seller at the product price (server quote)
+          $ref: '#/components/schemas/Money'
+        freeShippingMinKrw:
+          description: Price at which the fee becomes free; null when the seller offers none
+          type: [integer, 'null']
+          format: int64
     SellerProductDraft:
       type: object
       required:
@@ -7588,6 +7608,39 @@ components:
           updatedAt:
             type: string
             format: date-time
+          createdAt:
+            type: string
+            format: date-time
+          takedownReason:
+            type:
+            - string
+            - 'null'
+            description: Coded admin takedown reason (TAKEN_DOWN only)
+          takenDownAt:
+            type:
+            - string
+            - 'null'
+            format: date-time
+          openOrderCount:
+            type: integer
+            minimum: 0
+            description: Seller orders still open for a taken-down product
+          activeDiscount:
+            type:
+            - object
+            - 'null'
+            description: Scheduled or active period discount, if any
+            required:
+            - percent
+            - endsAt
+            properties:
+              percent:
+                type: integer
+                minimum: 1
+                maximum: 90
+              endsAt:
+                type: string
+                format: date-time
     SellerProductPage:
       allOf:
       - $ref: '#/components/schemas/CursorPageInfo'
@@ -8233,6 +8286,7 @@ components:
       - sellerId
       - identity
       - subtotalKrw
+      - shippingKrw
       - items
       properties:
         sellerId:
@@ -8241,6 +8295,13 @@ components:
           $ref: '#/components/schemas/SellerIdentity'
         subtotalKrw:
           $ref: '#/components/schemas/Money'
+        shippingKrw:
+          description: Buyer shipping fee to this seller for subtotalKrw (server quote)
+          $ref: '#/components/schemas/Money'
+        freeShippingMinKrw:
+          description: Sub-total at which the fee becomes free; null when the seller offers none
+          type: [integer, 'null']
+          format: int64
         items:
           type: array
           items:
@@ -8737,6 +8798,8 @@ components:
       - serviceChannels
       - marketingChannels
       - marketingConsented
+      - chatEnabled
+      - communityEnabled
       - quietHours
       properties:
         serviceChannels:
@@ -8746,6 +8809,12 @@ components:
         marketingConsented:
           type: boolean
           description: Mirrors latest MARKETING consent; marketing channels are inert while false
+        chatEnabled:
+          type: boolean
+          description: Chat notices on or off (Chat topic switch)
+        communityEnabled:
+          type: boolean
+          description: Community notices on or off (Community topic switch)
         quietHours:
           type: object
           description: Read-only policy for ad-type messages (ADR-034; Assumption window, verify)
@@ -8774,6 +8843,10 @@ components:
           $ref: '#/components/schemas/NotifyChannels'
         marketingChannels:
           $ref: '#/components/schemas/NotifyChannels'
+        chatEnabled:
+          type: boolean
+        communityEnabled:
+          type: boolean
     Consent:
       type: object
       required:
@@ -9970,12 +10043,16 @@ components:
       required:
       - itemsKrw
       - discountKrw
+      - shippingKrw
       - totalKrw
       properties:
         itemsKrw:
           type: integer
           format: int64
         discountKrw:
+          type: integer
+          format: int64
+        shippingKrw:
           type: integer
           format: int64
         totalKrw:
@@ -10675,7 +10752,7 @@ components:
         followerCount: {type: integer, format: int64, minimum: 0}
     LikedProduct:
       type: object
-      required: [productId, title, priceKrw, status, likeCount, likedAt]
+      required: [productId, title, priceKrw, status, likeCount, likedAt, soldOut]
       properties:
         productId: {type: string, format: uuid}
         title: {type: string}
@@ -10683,6 +10760,14 @@ components:
         status: {type: string, enum: [DRAFT, PENDING_REVIEW, REJECTED, LIVE, PAUSED, DELISTED]}
         likeCount: {type: integer, format: int64}
         likedAt: {type: string, format: date-time}
+        compareAtKrw: {type: [integer, "null"], format: int64}
+        thumbnailUrl: {type: [string, "null"], description: First product photo; null when the product has none}
+        soldOut: {type: boolean, description: True when no variant has sellable stock}
+    LikeCount:
+      type: object
+      required: [count]
+      properties:
+        count: {type: integer, format: int64, description: Number of products on the caller's wishlist}
     LikedProductPage:
       type: object
       required: [items]
@@ -10728,6 +10813,8 @@ components:
         title: {type: string}
         body: {type: string}
         deepLink: {type: [string, "null"], description: In-app path only}
+        imageUrl: {type: [string, "null"], description: Https product photo on wishlist deal rows; null otherwise}
+        discountPercent: {type: [integer, "null"], minimum: 1, maximum: 99, description: Discount rate shown in pink on wishlist deal rows}
         createdAt: {type: string, format: date-time}
         read: {type: boolean}
     InboxPage:
@@ -10806,7 +10893,7 @@ components:
       properties:
         items: {type: array, maxItems: 100, items: {$ref: "#/components/schemas/RecentMergeItem"}}
     SupportSource: {type: string, enum: [ORDER, PRODUCT, GENERAL]}
-    SupportCategory: {type: string, enum: [ORDER, DELIVERY, RETURN_EXCHANGE, PAYMENT, PRODUCT, ACCOUNT, OTHER]}
+    SupportCategory: {type: string, enum: [ORDER, DELIVERY, RETURN_EXCHANGE, PAYMENT, PRODUCT, ACCOUNT, OTHER, SELLER_NO_RESPONSE]}
     SupportStatus: {type: string, enum: [OPEN, IN_PROGRESS, WAITING_CUSTOMER, RESOLVED, CLOSED]}
     SupportTicketCreate:
       type: object

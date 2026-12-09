@@ -48,4 +48,9 @@ public interface PaymentApi {
    * @throws com.kovil.shared.web.ApiException 404 when the order is not the buyer's
    */
   List<PaymentReceipt> receiptsForOrder(long buyerId, UUID orderId);
+
+  /**
+   * Staff read of an order's receipts (A-17 detail). No buyer check; callers enforce staff access.
+   */
+  List<PaymentReceipt> receiptsForStaff(UUID orderId);
 }

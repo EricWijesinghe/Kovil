@@ -61,6 +61,7 @@ final class TemplateCatalog {
         TemplateKey.WISHLIST_PRICE_DROP,
         new Template("찜한 상품의 가격이 내려갔습니다", "찜한 상품이 {percent}% 할인되었습니다"));
     map.put(TemplateKey.MARKETING_NOTICE, new Template("[광고] {headline}", "{body}\n수신거부: 설정 > 알림"));
+    map.put(TemplateKey.RESTOCK_ALERT, new Template("재입고 알림", "{body} 상품이 다시 입고되었습니다"));
     map.put(TemplateKey.REFUND_COMPLETED, new Template("환불이 완료되었습니다", "환불 금액 {amount}원이 처리되었습니다"));
     map.put(
         TemplateKey.SHIPPING_DELAYED,
@@ -80,13 +81,16 @@ final class TemplateCatalog {
     map.put(
         TemplateKey.PRODUCT_TAKEN_DOWN,
         new Template(
-            "[코빌] 상품 삭제 안내", "「{productTitle}」 상품이 삭제되었습니다. 사유는 판매자 센터에서 확인하고 다시 등록할 수 있어요"));
+            "[코빌] 상품 삭제 안내", "「{productTitle}」 상품이 삭제되었습니다. 사유: {reasonKo}. 고쳐서 다시 등록할 수 있어요"));
     map.put(
         TemplateKey.SELLER_APPROVED,
         new Template("판매자 입점이 승인되었습니다", "판매자 이용약관과 수수료 안내에 동의한 뒤 판매를 시작할 수 있어요"));
     map.put(
         TemplateKey.SELLER_REJECTED,
         new Template("판매자 입점이 보류되었습니다", "사유는 판매자 센터에서 확인하고 다시 신청할 수 있어요"));
+    map.put(
+        TemplateKey.COMMISSION_CHANGED,
+        new Template("[코빌] 판매 수수료 변경 안내", "판매 수수료가 {rate}%로 변경됩니다. 적용일: {effectiveFrom}"));
     return Map.copyOf(map);
   }
 
@@ -118,6 +122,7 @@ final class TemplateCatalog {
     map.put(
         TemplateKey.MARKETING_NOTICE,
         new Template("[Ad] {headline}", "{body}\nUnsubscribe: Settings > Notifications"));
+    map.put(TemplateKey.RESTOCK_ALERT, new Template("Back in stock", "{body} is back in stock"));
     map.put(
         TemplateKey.REFUND_COMPLETED,
         new Template("Your refund is complete", "{amount} KRW has been refunded"));
@@ -148,8 +153,7 @@ final class TemplateCatalog {
         TemplateKey.PRODUCT_TAKEN_DOWN,
         new Template(
             "[Kovil] Product removed",
-            "\"{productTitle}\" was removed. See the reason in the seller center; you can fix it"
-                + " and register again"));
+            "\"{productTitle}\" was removed. Reason: {reasonEn}. You can fix it and register again"));
     map.put(
         TemplateKey.SELLER_APPROVED,
         new Template(
@@ -160,6 +164,11 @@ final class TemplateCatalog {
         new Template(
             "Seller application not approved",
             "See the reason in the seller center; you can fix it and apply again"));
+    map.put(
+        TemplateKey.COMMISSION_CHANGED,
+        new Template(
+            "[Kovil] Sales commission change",
+            "Your sales commission changes to {rate}%. Effective: {effectiveFrom}"));
     return Map.copyOf(map);
   }
 }
