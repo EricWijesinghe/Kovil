@@ -1,3 +1,5 @@
+type Translate = (key: string, args?: Record<string, string | number>) => string;
+
 /** Korean carrier names, shown in small print under the English name (c-tracking). */
 export const CARRIER_KO: Readonly<Record<string, string>> = {
   CJ_LOGISTICS: "CJ대한통운",
@@ -9,8 +11,6 @@ export const CARRIER_KO: Readonly<Record<string, string>> = {
   DAESIN: "대신택배",
   ILYANG: "일양로지스",
 };
-
-type Translate = (key: string, args?: Record<string, string | number>) => string;
 
 /** English carrier name through notify.tracking.carrier.<CODE>; an unknown code shows as-is. */
 export function carrierName(code: string, t: Translate): string {
