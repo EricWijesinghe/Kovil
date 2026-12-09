@@ -5492,11 +5492,11 @@ export interface components {
             sellerReplyAt?: string | null;
             /** Format: date-time */
             createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
             usualSize?: string | null;
             /** @description True when loyalty granted points for this review. */
             pointsRewarded?: boolean;
-            /** Format: date-time */
-            updatedAt?: string;
         };
         ReviewSummary: {
             /** @description One decimal place */
