@@ -115,7 +115,7 @@ function WidgetCard({
       case "chats.overdue":
         return void navigate({ to: "/chat/escalations" });
       case "claims.mediation":
-        return void navigate({ to: "/support" });
+        return void navigate({ to: "/claims" });
       default:
         return void navigate({ to: "/settings/$group", params: { group: "app" } });
     }

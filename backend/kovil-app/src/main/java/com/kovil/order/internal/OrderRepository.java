@@ -1,5 +1,6 @@
 package com.kovil.order.internal;
 
+import com.kovil.order.api.OrderDtos.AdminOrderDetail;
 import com.kovil.order.api.OrderDtos.AdminOrderItem;
 import com.kovil.order.internal.OrderRows.LabelRow;
 import com.kovil.order.internal.OrderRows.LineRow;
@@ -306,7 +307,13 @@ class OrderRepository {
   }
 
   List<AdminOrderItem> adminPage(
-      String status, String orderNo, String trackingNo, Long sellerId, UUID after, int limit) {
+      String status,
+      String orderNo,
+      String trackingNo,
+      Long sellerId,
+      UUID buyer,
+      UUID after,
+      int limit) {
     return jdbc.sql(
             "SELECT o.id, o.order_no, o.status, o.total_krw, o.created_at, u.public_id AS"
                 + " buyer_public_id, (SELECT count(*) FROM seller_orders s WHERE s.order_id = o.id)"
@@ -318,12 +325,14 @@ class OrderRepository {
                 + " AND (s.tracking_no = :tn OR sh.tracking_no = :tn)))"
                 + " AND (CAST(:seller AS BIGINT) IS NULL OR EXISTS (SELECT 1 FROM seller_orders s"
                 + " WHERE s.order_id = o.id AND s.seller_id = :seller))"
+                + " AND (CAST(:buyer AS UUID) IS NULL OR u.public_id = :buyer)"
                 + " AND (CAST(:after AS UUID) IS NULL OR (o.created_at, o.id) < (SELECT created_at, id"
                 + " FROM orders WHERE id = :after)) ORDER BY o.created_at DESC, o.id DESC LIMIT :limit")
         .param("st", status)
         .param("no", orderNo)
         .param("tn", trackingNo)
         .param("seller", sellerId)
+        .param("buyer", buyer)
         .param("after", after)
         .param("limit", limit)
         .query(
@@ -337,6 +346,39 @@ class OrderRepository {
                     rs.getInt("sellers"),
                     instant(rs, "created_at")))
         .list();
+  }
+
+  Optional<AdminOrderDetail> adminDetail(UUID id) {
+    return jdbc.sql(
+            """
+            SELECT o.id, o.order_no, o.status, o.total_krw, o.created_at, o.cancelled_at,
+                   u.public_id AS buyer_public_id, p.method, p.status AS pay_status,
+                   p.approved_at, p.canceled_at,
+                   COALESCE((SELECT sum(r.amount_krw) FROM payment_refund r
+                             WHERE r.payment_id = p.id), 0) AS refunded_krw
+            FROM orders o
+            JOIN users u ON u.id = o.buyer_id
+            LEFT JOIN payment_intent i ON i.order_id = o.id
+            LEFT JOIN payment p ON p.intent_id = i.id
+            WHERE o.id = :id
+            """)
+        .param("id", id)
+        .query(
+            (rs, n) ->
+                new AdminOrderDetail(
+                    rs.getObject("id", UUID.class),
+                    rs.getString("order_no"),
+                    rs.getString("status"),
+                    rs.getLong("total_krw"),
+                    rs.getObject("buyer_public_id", UUID.class),
+                    instant(rs, "created_at"),
+                    instant(rs, "cancelled_at"),
+                    rs.getString("method"),
+                    rs.getString("pay_status"),
+                    instant(rs, "approved_at"),
+                    instant(rs, "canceled_at"),
+                    rs.getLong("refunded_krw")))
+        .optional();
   }
 
   /** Pending orders whose 15-minute hold has run out. Locks are taken per order by the caller. */

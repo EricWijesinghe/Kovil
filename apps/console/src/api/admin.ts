@@ -1,10 +1,11 @@
 import type { ApiClient } from "./client";
 import { primaryRole, type Role } from "../auth/policy";
 import { stepUpHeaders, type StepUpIssued } from "../auth/stepUp";
+import type { ReturnView } from "./returns";
 import type {
   AdminMeDto, AdminUser, AdminUserDto, AuditEntry, ChangeRequest, KpiSummary, LoginChallenge,
   AdminOrderItem, ExceptionRefundBody, Me, Page, PaymentExceptionRow, PaymentRefunds, Payout, VirtualAccountRow, PayoutStatus, ReconciliationReport, WeeklyStatement, ReviewDetail, ReviewItem, SellerItem, SettingItem,
-  TrackingAnomalyItem, TrackingAnomalyType,
+  TrackingAnomalyItem, TrackingAnomalyType, AdminOrderDetail, ForcedRefund, ForcedRefundStatus,
   FeeChangeResult, FeeVersion, PaymentFee, PaymentFeeMethod,
 } from "./types";
 
@@ -13,6 +14,7 @@ export type OrderSearch = {
   orderNo?: string;
   trackingNo?: string;
   sellerId?: string;
+  buyerId?: string;
 };
 
 // shortcut: kpis are not in the P1 contract (openapi.yaml v0.2.0); they stay on mock paths until P2+. Orders follow v0.3.0.
@@ -44,7 +46,19 @@ export const createAdminApi = (api: ApiClient) => ({
   sellers: (cursor?: string) => api.get<Page<SellerItem>>("/v1/admin/sellers", { cursor }),
   orders: (cursor?: string, search: OrderSearch = {}) =>
     api.get<Page<AdminOrderItem>>("/v1/admin/orders", { cursor, ...search }),
+  orderDetail: (id: string) => api.get<AdminOrderDetail>(`/v1/admin/orders/${id}`),
   anomalies: (type?: TrackingAnomalyType) => api.get<TrackingAnomalyItem[]>("/v1/admin/orders/anomalies", { type }),
+
+  /** Claims mediation (A-16): help-requested returns, discretionary refund request and approval. */
+  helpRequests: () => api.get<ReturnView[]>("/v1/admin/returns/help-requests"),
+  requestForcedRefund: (returnId: string, body: { amountKrw: number; reason: string }) =>
+    api.send<ForcedRefund>("POST", `/v1/admin/returns/${returnId}/forced-refund`, body),
+  forcedRefunds: (status: ForcedRefundStatus = "PENDING") =>
+    api.get<ForcedRefund[]>("/v1/admin/forced-refunds", { status }),
+  approveForcedRefund: (id: string, stepUpToken?: string) =>
+    api.send<void>("POST", `/v1/admin/forced-refunds/${id}/approve`, undefined, stepUpHeaders(stepUpToken)),
+  rejectForcedRefund: (id: string, reason: string) =>
+    api.send<ForcedRefund>("POST", `/v1/admin/forced-refunds/${id}/reject`, { reason }),
 
   users: (q: string, cursor?: string) =>
     api.get<Page<AdminUserDto>>("/v1/admin/users", { q, cursor }).then((p) => ({ ...p, items: p.items.map(toUser) })),

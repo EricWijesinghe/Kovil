@@ -1,0 +1,111 @@
+# Pending contract fragment for A-15, A-16, A-17 (chat escalation staff join, claims mediation,
+# discretionary refund approval, order search detail). Fold into openapi.yaml.
+paths:
+  /v1/admin/chat/escalations/{threadId}/messages:
+    get:
+      summary: Staff join. Messages of one escalated chat thread (chat:escalation:read). 404 if the thread is not escalated.
+      parameters:
+        - name: threadId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Messages, oldest first.
+  /v1/admin/returns/help-requests:
+    get:
+      summary: Claims mediation queue, help-requested returns (admin:return:read).
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100 }
+      responses:
+        "200":
+          description: ReturnView list.
+  /v1/admin/returns/{returnId}/forced-refund:
+    post:
+      summary: CS requests a discretionary refund on a claim (admin:claim:mediate). 409 if one is already pending.
+      parameters:
+        - name: returnId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [amountKrw, reason]
+              properties:
+                amountKrw: { type: integer, format: int64, minimum: 1 }
+                reason: { type: string, maxLength: 500 }
+      responses:
+        "201":
+          description: ForcedRefund (status PENDING).
+  /v1/admin/forced-refunds:
+    get:
+      summary: Refund requests by status (finance:refund:approve).
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema: { type: string, enum: [PENDING, APPROVED, REJECTED], default: PENDING }
+      responses:
+        "200":
+          description: ForcedRefund list.
+  /v1/admin/forced-refunds/{id}/approve:
+    post:
+      summary: Finance approves and runs the full refund. Needs X-Step-Up-Token. The requester cannot approve (403).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: X-Step-Up-Token
+          in: header
+          required: false
+          schema: { type: string }
+      responses:
+        "202":
+          description: Accepted; the refund settles asynchronously at the PG.
+  /v1/admin/forced-refunds/{id}/reject:
+    post:
+      summary: Finance rejects a pending refund request with a reason (finance:refund:approve).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, maxLength: 500 }
+      responses:
+        "200":
+          description: ForcedRefund (status REJECTED).
+  /v1/admin/orders/{id}:
+    get:
+      summary: Order search detail for staff (order:read). Payment, refund total and status timestamps; buyer is a public id.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: AdminOrderDetail.
+  /v1/admin/orders:
+    get:
+      parameters:
+        - name: buyerId
+          in: query
+          required: false
+          description: Filter by buyer public id (added to the existing order search filters).
+          schema: { type: string, format: uuid }

@@ -4,6 +4,7 @@ import static com.kovil.order.internal.OrderState.CANCELLED;
 import static com.kovil.order.internal.OrderState.PENDING_PAYMENT;
 
 import com.kovil.inventory.api.InventoryApi;
+import com.kovil.order.api.OrderDtos.AdminOrderDetail;
 import com.kovil.order.api.OrderDtos.AdminOrderItem;
 import com.kovil.order.api.OrderDtos.Order;
 import com.kovil.order.api.OrderDtos.OrderSummary;
@@ -83,6 +84,7 @@ public class OrderService {
       String orderNo,
       String trackingNo,
       Long sellerId,
+      UUID buyerId,
       String cursor,
       Integer limit) {
     int size = Limit.clamp(limit);
@@ -92,9 +94,15 @@ public class OrderService {
             blankToNull(orderNo),
             blankToNull(trackingNo),
             sellerId,
+            buyerId,
             OrderViews.afterId(cursor),
             size + 1);
     return CursorPage.of(rows, size, a -> a.id().toString());
+  }
+
+  @Transactional(readOnly = true)
+  public AdminOrderDetail detailForStaff(UUID orderId) {
+    return repo.adminDetail(orderId).orElseThrow(OrderService::notFound);
   }
 
   /** Buyer cancel: allowed only while no seller group has shipped. */

@@ -31,6 +31,9 @@ public final class SellerStoreDtos {
       String alimtalkPhone,
       Instant updatedAt) {}
 
+  /** Staff call-out contact of a seller (alimtalk phone). Used during chat escalation. */
+  public record SellerContactView(long userId, String phone) {}
+
   public record DelistingDraft(String reason) {}
 
   public record DelistingRequestView(long id, String status, Instant requestedAt) {}

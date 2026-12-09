@@ -1,17 +1,22 @@
 package com.kovil.chat.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.kovil.chat.api.BusinessCalendar;
 import com.kovil.chat.api.ChatEvents.MessageSent;
+import com.kovil.shared.error.ProblemException;
 import java.time.Instant;
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,12 +32,32 @@ class ReplyDeadlineServiceTest {
           ZoneId.of("Asia/Seoul"), LocalTime.of(9, 0), LocalTime.of(18, 0), Set.of());
 
   private ReplyDeadlineRepository repo;
+  private ChatRepository chat;
   private ReplyDeadlineService service;
 
   @BeforeEach
   void setUp() {
     repo = mock(ReplyDeadlineRepository.class);
-    service = new ReplyDeadlineService(repo, CALENDAR, 24);
+    chat = mock(ChatRepository.class);
+    service = new ReplyDeadlineService(repo, chat, CALENDAR, 24);
+  }
+
+  @Test
+  void staffJoinReadsMessagesOnlyForEscalatedThreads() {
+    when(repo.isEscalated(THREAD)).thenReturn(true);
+    when(chat.listMessages(THREAD, ReplyDeadlineService.ESCALATION_MESSAGE_LIMIT))
+        .thenReturn(List.of());
+
+    assertThat(service.escalationMessages(THREAD)).isEmpty();
+  }
+
+  @Test
+  void staffJoinRefusesThreadThatWasNotEscalated() {
+    when(repo.isEscalated(THREAD)).thenReturn(false);
+
+    assertThatThrownBy(() -> service.escalationMessages(THREAD))
+        .isInstanceOf(ProblemException.class);
+    verify(chat, never()).listMessages(any(), anyInt());
   }
 
   @Test

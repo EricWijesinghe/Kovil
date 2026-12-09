@@ -1,13 +1,16 @@
 package com.kovil.order.api;
 
+import com.kovil.order.api.OrderDtos.AdminOrderDetail;
 import com.kovil.order.api.OrderDtos.AdminOrderItem;
 import com.kovil.order.api.OrderDtos.TrackingAnomalyItem;
 import com.kovil.order.internal.OrderService;
 import com.kovil.order.internal.TrackingAnomalyService;
 import com.kovil.shared.web.CursorPage;
 import java.util.List;
+import java.util.UUID;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -34,9 +37,17 @@ public class AdminOrderController {
       @RequestParam(required = false) String orderNo,
       @RequestParam(required = false) String trackingNo,
       @RequestParam(required = false) Long sellerId,
+      @RequestParam(required = false) UUID buyerId,
       @RequestParam(required = false) String cursor,
       @RequestParam(required = false) Integer limit) {
-    return orders.listForStaff(status, orderNo, trackingNo, sellerId, cursor, limit);
+    return orders.listForStaff(status, orderNo, trackingNo, sellerId, buyerId, cursor, limit);
+  }
+
+  /** Detail panel of the order search: payment, refunds and status timestamps. */
+  @GetMapping("/{id}")
+  @PreAuthorize(READ)
+  public AdminOrderDetail detail(@PathVariable UUID id) {
+    return orders.detailForStaff(id);
   }
 
   /** Invoice monitor rows; {@code type} narrows to one category. */

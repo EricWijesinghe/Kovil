@@ -54,6 +54,38 @@ export interface AdminOrderItem {
   createdAt: string;
 }
 
+/** Order detail panel (A-17): payment summary, refunds and status timestamps. Buyer is an id only. */
+export interface AdminOrderDetail {
+  id: string;
+  orderNo: string;
+  status: string;
+  totalKrw: number;
+  buyerId: string;
+  createdAt: string;
+  cancelledAt: string | null;
+  paymentMethod: string | null;
+  paymentStatus: string | null;
+  paidAt: string | null;
+  paymentCanceledAt: string | null;
+  refundedKrw: number;
+}
+
+/** Discretionary refund request (A-16). Pending until a different finance user decides. */
+export type ForcedRefundStatus = "PENDING" | "APPROVED" | "REJECTED";
+export interface ForcedRefund {
+  id: string;
+  returnId: string;
+  orderId: string;
+  amountKrw: number;
+  reason: string;
+  status: ForcedRefundStatus;
+  requestedBy: number;
+  requestedAt: string;
+  decidedBy: number | null;
+  decidedAt: string | null;
+  decisionReason: string | null;
+}
+
 /** Invoice monitor categories (spec 2.13, A-14). */
 export type TrackingAnomalyType = "MISSING_ENTRY" | "NOT_COLLECTED_48H" | "DELIVERED_NO_COLLECTION" | "DUPLICATE_TRACKING";
 

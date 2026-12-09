@@ -33,6 +33,14 @@ public class AdminReturnsController {
     return service.list(status, kind, limit);
   }
 
+  /** Claims mediation queue: help-requested returns. */
+  @GetMapping("/help-requests")
+  @PreAuthorize(READ)
+  public List<ReturnView> helpRequests(
+      @RequestParam(name = "limit", required = false) Integer limit) {
+    return service.helpRequests(limit);
+  }
+
   @GetMapping("/{id}")
   @PreAuthorize(READ)
   public ReturnView get(@PathVariable("id") UUID id) {

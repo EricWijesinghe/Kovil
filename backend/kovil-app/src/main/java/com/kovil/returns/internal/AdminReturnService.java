@@ -27,6 +27,13 @@ public class AdminReturnService {
     return repo.listForAdmin(status, kind, size).stream().map(ReturnViews::of).toList();
   }
 
+  /** Claims mediation queue: returns where the buyer asked Kovil for help. */
+  @Transactional(readOnly = true)
+  public List<ReturnView> helpRequests(Integer limit) {
+    int size = limit == null ? DEFAULT_LIMIT : Math.clamp(limit, 1, MAX_LIMIT);
+    return repo.listHelpRequests(size).stream().map(ReturnViews::of).toList();
+  }
+
   @Transactional(readOnly = true)
   public ReturnView get(UUID id) {
     return repo.findById(id).map(ReturnViews::of).orElseThrow(ReturnErrors::notFound);

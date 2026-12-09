@@ -172,6 +172,21 @@ class ReturnRepository {
         .list();
   }
 
+  /** Help-request claims (buyer objected to a seller rejection), oldest request first. */
+  List<ReturnRow> listHelpRequests(int limit) {
+    return jdbc.sql(
+            """
+            SELECT %s FROM return_request r
+            WHERE r.help_requested_at IS NOT NULL
+            ORDER BY r.help_requested_at, r.id
+            LIMIT :limit
+            """
+                .formatted(RETURN_COLUMNS))
+        .param("limit", limit)
+        .query(ReturnRepository::map)
+        .list();
+  }
+
   void update(UUID id, ReturnUpdate u) {
     jdbc.sql(
             """

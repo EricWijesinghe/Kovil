@@ -85,6 +85,23 @@ public final class OrderDtos {
       int sellerCount,
       Instant createdAt) {}
 
+  /**
+   * Order detail for staff: payment summary, refunds and status timestamps. Buyer is a public id.
+   */
+  public record AdminOrderDetail(
+      UUID id,
+      String orderNo,
+      String status,
+      long totalKrw,
+      UUID buyerId,
+      Instant createdAt,
+      Instant cancelledAt,
+      String paymentMethod,
+      String paymentStatus,
+      Instant paidAt,
+      Instant paymentCanceledAt,
+      long refundedKrw) {}
+
   /** One invoice-monitor row: a seller order matching one anomaly category. */
   public record TrackingAnomalyItem(
       UUID sellerOrderId,

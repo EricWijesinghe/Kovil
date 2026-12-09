@@ -22,6 +22,9 @@ export interface ReturnView {
   qty: number;
   status: ReturnStatus;
   refundAmountKrw: number | null;
+  rejectReason?: string | null;
+  helpRequestedAt?: string | null;
+  helpEscalationDueAt?: string | null;
   replacementLineId: string | null;
   pickupCarrier: CarrierCode | null;
   pickupTrackingNo: string | null;

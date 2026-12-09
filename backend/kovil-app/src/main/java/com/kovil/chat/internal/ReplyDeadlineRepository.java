@@ -49,6 +49,14 @@ class ReplyDeadlineRepository {
         .update();
   }
 
+  boolean isEscalated(UUID threadId) {
+    return jdbc.sql(
+            "SELECT EXISTS (SELECT 1 FROM chat_thread WHERE id = :id AND delayed_at IS NOT NULL)")
+        .param("id", threadId)
+        .query(Boolean.class)
+        .single();
+  }
+
   List<ChatEscalationView> escalations(int limit) {
     return jdbc.sql(
             """
