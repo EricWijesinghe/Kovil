@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Consent } from "../api/commerceTypes";
-import { FALLBACK_MARKETING_VERSION, latestMarketingConsent, marketingStamp, noticeVersion, toggleChannel, topicPatch } from "./prefs";
+import { FALLBACK_MARKETING_VERSION, latestMarketingConsent, marketingStamp, noticeVersion, toggleChannel } from "./prefs";
 
 const marketing = (grantedAt: string, extra: Partial<Consent> = {}): Consent => ({
   kind: "MARKETING", version: "2.0", grantedAt, ...extra,
@@ -44,12 +44,5 @@ describe("marketingStamp", () => {
   it("shows grant time when active, undefined without a record", () => {
     expect(marketingStamp(marketing("2026-01-01T00:00:00Z"))).toEqual({ kind: "granted", at: "2026-01-01T00:00:00Z" });
     expect(marketingStamp(undefined)).toBeUndefined();
-  });
-});
-
-describe("topicPatch", () => {
-  it("sends only the chosen topic flag", () => {
-    expect(topicPatch("chat", false)).toEqual({ chatEnabled: false });
-    expect(topicPatch("community", true)).toEqual({ communityEnabled: true });
   });
 });

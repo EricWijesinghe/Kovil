@@ -21,7 +21,7 @@ export function ChannelRows({ channels, disabled, onChange }: {
               disabled={disabled}
               onValueChange={(on) => onChange(toggleChannel(channels, ch, on))}
               accessibilityLabel={label}
-              trackColor={{ false: color.glass, true: color.ink }}
+              trackColor={{ false: color.glass, true: color.saffron }}
               thumbColor={color.text}
             />
           </View>

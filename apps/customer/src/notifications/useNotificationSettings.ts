@@ -2,13 +2,15 @@ import { useCallback, useEffect, useState } from "react";
 import {
   getNotificationPreferences, listMyConsents, setMarketingConsent, updateNotificationPreferences,
 } from "../api/commerce";
-import type { Consent, NotificationPreferences, NotificationPreferencesPatch } from "../api/commerceTypes";
+import type { Consent, NotificationPreferences, NotifyChannels } from "../api/commerceTypes";
 import { noticeVersion } from "./prefs";
 
 export type SettingsState =
   | { status: "loading" }
   | { status: "error" }
   | { status: "ready"; prefs: NotificationPreferences; consents: Consent[]; saveFailed: boolean };
+
+type ChannelPatch = { serviceChannels?: NotifyChannels; marketingChannels?: NotifyChannels };
 
 /** Loads preferences and consent history; every change re-syncs from the server response. */
 export function useNotificationSettings(token: string | undefined) {
@@ -39,7 +41,7 @@ export function useNotificationSettings(token: string | undefined) {
     }
   };
 
-  const patchPrefs = (patch: NotificationPreferencesPatch) => {
+  const patchChannels = (patch: ChannelPatch) => {
     if (!token || busy) return;
     void save(async () => {
       const prefs = await updateNotificationPreferences(token, patch);
@@ -56,5 +58,5 @@ export function useNotificationSettings(token: string | undefined) {
     });
   };
 
-  return { state, busy, reload: load, patchPrefs, changeMarketing };
+  return { state, busy, reload: load, patchChannels, changeMarketing };
 }

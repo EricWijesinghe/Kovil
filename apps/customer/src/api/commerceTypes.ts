@@ -46,16 +46,7 @@ export interface NotificationPreferences {
   serviceChannels: NotifyChannels;
   marketingChannels: NotifyChannels;
   marketingConsented: boolean;
-  chatEnabled: boolean;
-  communityEnabled: boolean;
   quietHours: { start: string; end: string; appliesTo: "MARKETING" };
-}
-
-export interface NotificationPreferencesPatch {
-  serviceChannels?: NotifyChannels;
-  marketingChannels?: NotifyChannels;
-  chatEnabled?: boolean;
-  communityEnabled?: boolean;
 }
 
 export interface Consent {

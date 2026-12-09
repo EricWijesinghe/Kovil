@@ -31,8 +31,5 @@ export const listMyAddresses = (token: string) => apiRequest<Address[]>("/v1/me/
 export const createMyAddress = (token: string, body: AddressRequest) =>
   apiRequest<Address>("/v1/me/addresses", { method: "POST", token, body });
 
-export const updateMyAddress = (token: string, id: string, body: AddressRequest) =>
-  apiRequest<Address>(`/v1/me/addresses/${encodeURIComponent(id)}`, { method: "PUT", token, body });
-
 export const deleteMyAddress = (token: string, id: string) =>
   apiRequest<void>(`/v1/me/addresses/${encodeURIComponent(id)}`, { method: "DELETE", token });

@@ -1,4 +1,4 @@
-import type { Consent, NotificationPreferencesPatch, NotifyChannels } from "../api/commerceTypes";
+import type { Consent, NotifyChannels } from "../api/commerceTypes";
 
 export type Channel = "push" | "sms" | "email";
 export const CHANNELS: readonly Channel[] = ["push", "sms", "email"];
@@ -8,13 +8,6 @@ export const CHANNELS: readonly Channel[] = ["push", "sms", "email"];
  * shortcut: no endpoint serves the current 광고성 notice version, replace with the served value when the contract exposes one.
  */
 export const FALLBACK_MARKETING_VERSION = "1.0";
-
-export type Topic = "chat" | "community";
-
-/** Patch body for one topic switch; the other topic and the channel toggles are left unchanged on the server. */
-export function topicPatch(topic: Topic, on: boolean): NotificationPreferencesPatch {
-  return topic === "chat" ? { chatEnabled: on } : { communityEnabled: on };
-}
 
 /** Returns a new channel map with one channel changed; the input is not mutated. */
 export function toggleChannel(channels: NotifyChannels, channel: Channel, on: boolean): NotifyChannels {
