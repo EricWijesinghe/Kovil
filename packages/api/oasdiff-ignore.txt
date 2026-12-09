@@ -3,3 +3,5 @@
 # Keep required: true (truthful contract). Each line: method + path + error text (oasdiff matches literally, case-insensitive).
 POST /v1/admin/trust/reports/{id}/decision request body became required
 POST /v1/admin/trust/sanctions request body became required
+# C-59 refund-complete inbox kind: additive enum value on a released endpoint. Customer app ships the wallet icon in the same release; builds older than that have no icon for REFUND (accepted risk).
+GET /v1/me/inbox added the new `REFUND` enum value to the `items/items/kind` response property for the response status `200`
