@@ -1,0 +1,40 @@
+// Pure fee-rate rules for the admin fee screens. Rates travel as basis points (100 bp = 1 %).
+export const NOTICE_DAYS = 30;
+const DAY_MS = 86_400_000;
+const KST_OFFSET = "+09:00";
+
+export type FeeHistoryRow = {
+  categoryId: number | null;
+  rateBp: number;
+  effectiveFrom: string;
+  pending: boolean;
+};
+
+/** Current rate of a group: the newest effective version, else the default rate. */
+export const currentBpOf = (rows: readonly FeeHistoryRow[], fallbackBp: number): number =>
+  rows.find((r) => !r.pending)?.rateBp ?? fallbackBp;
+
+/** A percent typed by an admin ("2.5") to bp; null when not a number or outside 0..maxBp. */
+export const percentToBp = (input: string, maxBp: number): number | null => {
+  const percent = Number(input.trim());
+  if (input.trim() === "" || !Number.isFinite(percent)) return null;
+  const bp = Math.round(percent * 100);
+  return bp >= 0 && bp <= maxBp ? bp : null;
+};
+
+export const bpToPercent = (bp: number): string => String(bp / 100);
+
+export const isIncrease = (currentBp: number, nextBp: number): boolean => nextBp > currentBp;
+
+/** Earliest date an increase may take effect: today (KST) plus the notice window. */
+export const earliestIncreaseDate = (now: Date): string =>
+  new Date(now.getTime() + NOTICE_DAYS * DAY_MS).toISOString().slice(0, 10);
+
+/** Date-only input value to the instant sent to the API (midnight KST). */
+export const effectiveFromParam = (date: string): string => `${date}T00:00:00${KST_OFFSET}`;
+
+/** Increases need a date at or after the notice window; cuts apply immediately. */
+export const dateIsValid = (currentBp: number, nextBp: number, date: string, now: Date): boolean => {
+  if (!isIncrease(currentBp, nextBp)) return true;
+  return date !== "" && date >= earliestIncreaseDate(now);
+};

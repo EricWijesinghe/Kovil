@@ -1,4 +1,4 @@
-import { Button, Failed, Field, GlassCard, GlassSheet, Loading, Screen, Txt, color, space } from "@kovil/ui";
+import { Button, Failed, Field, GlassCard, GlassSheet, ListSkeleton, Screen, Txt, color, space } from "@kovil/ui";
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import {
@@ -78,7 +78,7 @@ export default function IntegrationScreen() {
   return (
     <Screen>
       <Txt variant="title">{t("sellerIntegration.title")}</Txt>
-      {integration.state.status === "loading" ? <Loading /> : null}
+      {integration.state.status === "loading" ? <ListSkeleton rows={2} /> : null}
       {integration.state.status === "error" ? (
         <Failed text={t("sellerIntegration.loadFailed")} retryLabel={t("sellerIntegration.retry")} onRetry={reloadAll} />
       ) : null}
@@ -163,7 +163,7 @@ function Metrics({ view }: { view: IntegrationView }) {
 
 function ErrorList({ state, onRetry }: { state: { status: string; data?: SyncError[] }; onRetry: () => void }) {
   const { t } = useT();
-  if (state.status === "loading") return <Loading />;
+  if (state.status === "loading") return <ListSkeleton rows={2} />;
   if (state.status === "error") {
     return <Failed text={t("sellerIntegration.loadFailed")} retryLabel={t("sellerIntegration.retry")} onRetry={onRetry} />;
   }

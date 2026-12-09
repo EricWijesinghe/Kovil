@@ -1,0 +1,74 @@
+{
+  "sellerCoupons": {
+    "title": "Coupons",
+    "create": "Create coupon",
+    "empty": "No seller coupons yet.",
+    "loadError": "Could not load coupons.",
+    "saveFailed": "Could not save the coupon. Check the fields and try again.",
+    "columns": {
+      "name": "Coupon",
+      "discount": "Discount",
+      "issuance": "Issuance",
+      "period": "Period",
+      "issued": "Issued",
+      "used": "Used",
+      "totalDiscount": "Total discount",
+      "orderSales": "Coupon order sales",
+      "status": "Status",
+      "actions": ""
+    },
+    "status": {
+      "ACTIVE": "Active",
+      "PAUSED": "Paused",
+      "STOPPED": "Stopped",
+      "ENDED": "Ended"
+    },
+    "kind": {
+      "FIXED": "Fixed amount",
+      "PERCENT": "Percentage"
+    },
+    "issuance": {
+      "DOWNLOAD": "Get coupon",
+      "FOLLOW": "Follow store",
+      "CODE": "Coupon code"
+    },
+    "stop": {
+      "button": "Stop",
+      "title": "Stop this coupon?",
+      "body": "Stops new issuance only. Coupons already received can be used until their expiry.",
+      "confirm": "Stop",
+      "cancel": "Keep running",
+      "failed": "Could not stop the coupon."
+    },
+    "form": {
+      "title": "Create coupon",
+      "name": "Coupon name",
+      "discountType": "Discount type",
+      "amount": "Amount (KRW)",
+      "percent": "Percentage (1-100)",
+      "maxDiscount": "Maximum discount (KRW, required for percentage)",
+      "minSpend": "Minimum order (KRW, 0 for none)",
+      "period": "Period",
+      "startsOn": "Start date (YYYY-MM-DD)",
+      "endsOn": "End date (YYYY-MM-DD)",
+      "quantity": "Quantity (blank for unlimited)",
+      "issuance": "Issuance method",
+      "codeOnce": "Copy this code now. It is shown only once.",
+      "save": "Create coupon",
+      "preview": "Buyer preview",
+      "previewNote": "This is how the coupon appears on the product page."
+    },
+    "error": {
+      "name": "Enter a name up to 120 characters.",
+      "amount": "Enter a whole amount of 1 KRW or more.",
+      "percent": "Enter a whole percentage from 1 to 100.",
+      "maxDiscount": "Percentage coupons need a maximum discount amount.",
+      "period": "End date must be after the start date.",
+      "quantity": "Quantity must be 1 or more."
+    },
+    "settlement": {
+      "column": "Seller coupon discount",
+      "tooltip": "Seller coupon discounts reduce the buyer's price. The sales commission is calculated on the amount after this discount."
+    }
+  }
+}

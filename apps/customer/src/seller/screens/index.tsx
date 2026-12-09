@@ -15,6 +15,7 @@ export default function SellerDashboard() {
         <Button label={t("order.sellerOrders")} kind="glass" onPress={() => router.push("/(seller)/orders")} />
         <Button label={t("sellerCoupons.title")} kind="glass" onPress={() => router.push("/(seller)/coupons")} />
         <Button label={t("sellerMoney.title")} kind="glass" onPress={() => router.push("/(seller)/money")} />
+        <Button label={t("sellerCoupons.title")} kind="glass" onPress={() => router.push("/(seller)/coupons")} />
         <Button label={t("sellerMoney.openStatus")} kind="glass" onPress={() => router.push("/(seller)/money/status")} />
         <Button label={t("sellerOps.returns.title")} kind="glass" onPress={() => router.push("/(seller)/returns")} />
         <Button label={t("sellerOps.reviews.title")} kind="glass" onPress={() => router.push("/(seller)/reviews")} />

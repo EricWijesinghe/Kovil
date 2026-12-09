@@ -65,3 +65,15 @@ export const requestDataExport = (token: string) =>
 
 export const getDataExport = (token: string, id: string) =>
   apiRequest<ExportView>(`/v1/me/privacy/exports/${encodeURIComponent(id)}`, auth(token));
+
+export interface DeletionBlockers {
+  openOrders: number;
+  openClaims: number;
+  pointsBalance: number;
+  couponCount: number;
+  blocked: boolean;
+}
+
+/** Open orders and claims block deletion; points and coupons are what the buyer gives up. */
+export const getDeletionBlockers = (token: string) =>
+  apiRequest<DeletionBlockers>("/v1/me/privacy/deletion/blockers", auth(token));
