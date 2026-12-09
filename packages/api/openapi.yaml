@@ -7231,9 +7231,8 @@ components:
           $ref: '#/components/schemas/Money'
         freeShippingMinKrw:
           description: Price at which the fee becomes free; null when the seller offers none
-          type: integer
+          type: [integer, 'null']
           format: int64
-          nullable: true
     SellerProductDraft:
       type: object
       required:
@@ -8016,9 +8015,8 @@ components:
           $ref: '#/components/schemas/Money'
         freeShippingMinKrw:
           description: Sub-total at which the fee becomes free; null when the seller offers none
-          type: integer
+          type: [integer, 'null']
           format: int64
-          nullable: true
         items:
           type: array
           items:
