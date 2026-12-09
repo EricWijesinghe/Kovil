@@ -1,4 +1,5 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../api/instance";
 import type { ReviewItem, SizeReference } from "../api/types";
@@ -10,8 +11,8 @@ import { t } from "../i18n/useT";
 import { formatKrw } from "../i18n/format";
 import { isIsoDay, seoulToday } from "../ops/todayRules";
 
-type TodayTab = "registered" | "edited";
-const TODAY_TABS: TodayTab[] = ["registered", "edited"];
+type TodayTab = "registered" | "edited" | "reported";
+const TODAY_TABS: TodayTab[] = ["registered", "edited", "reported"];
 
 /** Products registered (or edited) on one Seoul day. Prototype a-today: tabs, date picker, card grid with size conversions and delete. */
 export function TodayProductsScreen() {
@@ -21,14 +22,22 @@ export function TodayProductsScreen() {
 function TodayProducts() {
   const [day, setDay] = useState(() => seoulToday());
   const [tab, setTab] = useState<TodayTab>("registered");
+  const navigate = useNavigate();
+  const counts = useQuery({ queryKey: ["products-review-counts", day], queryFn: () => api.reviewCounts(day) });
+  const countOf = (k: TodayTab): string => (counts.data ? ` ${counts.data[k].toLocaleString()}` : "");
+  const onTab = (next: TodayTab) => {
+    // Prototype: the reported-products tab is its own screen.
+    if (next === "reported") void navigate({ to: "/review-reports" });
+    else setTab(next);
+  };
   return (
     <>
       <PageTitle>{t("today.title")}</PageTitle>
       <TabBar
         label={t("today.title")}
         value={tab}
-        onChange={setTab}
-        items={TODAY_TABS.map((k) => ({ key: k, text: t(`today.tab.${k}`) }))}
+        onChange={onTab}
+        items={TODAY_TABS.map((k) => ({ key: k, text: `${t(`today.tab.${k}`)}${countOf(k)}` }))}
       />
       <div className="mb-4 flex flex-wrap items-center gap-3 text-sm">
         <label className="flex items-center gap-2">
