@@ -9,6 +9,7 @@ import com.kovil.catalog.internal.ProductSellerService;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.web.CursorPage;
 import com.kovil.shared.web.Limit;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -43,9 +44,17 @@ public class SellerProductController {
   @PreAuthorize(WRITE)
   public CursorPage<SellerProduct> list(
       Authentication authentication,
+      @RequestParam(required = false) String status,
       @RequestParam(required = false) String cursor,
       @RequestParam(required = false) Integer limit) {
-    return service.list(Actor.from(authentication).userId(), cursor, Limit.clamp(limit));
+    return service.list(Actor.from(authentication).userId(), status, cursor, Limit.clamp(limit));
+  }
+
+  /** Product count per status for the seller's list tabs. */
+  @GetMapping("/status-counts")
+  @PreAuthorize(WRITE)
+  public Map<String, Long> statusCounts(Authentication authentication) {
+    return service.statusCounts(Actor.from(authentication).userId());
   }
 
   @PostMapping

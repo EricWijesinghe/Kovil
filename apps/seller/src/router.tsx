@@ -13,6 +13,9 @@ import { WithdrawScreen } from "./store/WithdrawScreen";
 import { TodayScreen } from "./screens/Today";
 import { SalesScreen } from "./settlement/SalesScreen";
 import { SettleScreen } from "./settlement/SettleScreen";
+import { DeletedProductsScreen } from "./screens/products/DeletedProductsScreen";
+import { DiscountScreen } from "./screens/products/DiscountScreen";
+import { ProductListScreen } from "./screens/products/ProductListScreen";
 import { SellerShell } from "./ui/SellerShell";
 
 const rootRoute = createRootRoute({ component: Outlet });
@@ -59,6 +62,12 @@ const staffRoute = createRoute({ getParentRoute: () => shellRoute, path: "/staff
 
 const withdrawRoute = createRoute({ getParentRoute: () => shellRoute, path: "/withdraw", component: WithdrawScreen });
 
+const productsRoute = createRoute({ getParentRoute: () => shellRoute, path: "/products", component: ProductListScreen });
+
+const deletedProductsRoute = createRoute({ getParentRoute: () => shellRoute, path: "/products/deleted", component: DeletedProductsScreen });
+
+const discountRoute = createRoute({ getParentRoute: () => shellRoute, path: "/products/$productId/discount", component: DiscountScreen });
+
 /** Chat and claims share one workspace; the claim steps are sub-paths of the thread (prototype s-claim*, s-return-confirm). */
 const chatRoute = createRoute({ getParentRoute: () => shellRoute, path: "/chat", component: ChatScreen });
 const chatThreadRoute = createRoute({ getParentRoute: () => shellRoute, path: "/chat/$threadId", component: ChatScreen });
@@ -85,12 +94,18 @@ const routeTree = rootRoute.addChildren([
   applyStatusRoute,
   shellRoute.addChildren([
     todayRoute,
+    productsRoute,
+    deletedProductsRoute,
+    discountRoute,
     ordersRoute,
     salesRoute,
     settleRoute,
     storeRoute,
     staffRoute,
     withdrawRoute,
+    productsRoute,
+    deletedProductsRoute,
+    discountRoute,
     placeholderRoute,
     chatRoute,
     chatThreadRoute,

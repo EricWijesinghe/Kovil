@@ -15,7 +15,9 @@ import com.kovil.seller.api.SellerApi;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.web.CursorPage;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -74,15 +76,34 @@ public class ProductSellerService {
     return views.sellerProduct(reload(publicId));
   }
 
+  /** {@code status} is a ProductStatus name, or null for every status. */
   @Transactional(readOnly = true)
-  public CursorPage<SellerProduct> list(long sellerUserId, String cursor, int size) {
+  public CursorPage<SellerProduct> list(
+      long sellerUserId, String status, String cursor, int size) {
     CatalogCursor after = CatalogCursor.decode(cursor);
     long afterId = after == null ? 0L : after.id();
-    List<ProductRow> rows = products.pageBySeller(sellerUserId, afterId, size + 1);
+    List<ProductRow> rows =
+        products.pageBySeller(sellerUserId, parseStatus(status), afterId, size + 1);
     CursorPage<ProductRow> page =
         CursorPage.of(rows, size, r -> new CatalogCursor("", r.id()).position());
     return new CursorPage<>(
         page.items().stream().map(views::sellerProduct).toList(), page.nextCursor());
+  }
+
+  /** Product count per status name for the seller's list tabs. */
+  @Transactional(readOnly = true)
+  public Map<String, Long> statusCounts(long sellerUserId) {
+    return products.countBySellerStatus(sellerUserId).entrySet().stream()
+        .collect(Collectors.toMap(e -> e.getKey().name(), Map.Entry::getValue));
+  }
+
+  private static ProductStatus parseStatus(String status) {
+    if (status == null) return null;
+    try {
+      return ProductStatus.valueOf(status);
+    } catch (IllegalArgumentException e) {
+      throw CatalogErrors.invalid("unknown product status: " + status);
+    }
   }
 
   @Transactional(readOnly = true)
