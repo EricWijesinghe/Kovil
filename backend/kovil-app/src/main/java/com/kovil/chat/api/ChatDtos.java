@@ -27,8 +27,16 @@ public final class ChatDtos {
       Long productId,
       UUID orderId,
       Instant lastMessageAt,
-      int unreadCount) {}
+      int unreadCount,
+      /** True once a Kovil admin has joined; the seller UI shows the "Kovil admin" label. */
+      boolean adminJoined) {}
 
   public record MessageView(
-      UUID id, UUID threadId, long senderId, String body, Instant createdAt) {}
+      UUID id,
+      UUID threadId,
+      long senderId,
+      String body,
+      Instant createdAt,
+      /** True when the sender is the Kovil admin that joined this thread. */
+      boolean fromAdmin) {}
 }

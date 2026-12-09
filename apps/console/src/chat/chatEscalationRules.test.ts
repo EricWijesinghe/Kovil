@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { byOldestBreach, hoursSinceDelay } from "./chatEscalationRules";
+import { byOldestBreach, canJoinChat, hoursSinceDelay } from "./chatEscalationRules";
 
 const NOW = Date.parse("2026-12-10T00:00:00Z");
 
@@ -22,5 +22,12 @@ describe("byOldestBreach", () => {
     const sorted = byOldestBreach(rows);
     expect(sorted.map((r) => r.id)).toEqual(["a", "b"]);
     expect(rows[0]?.id).toBe("b");
+  });
+});
+
+describe("canJoinChat", () => {
+  it("offers the join until an admin has joined", () => {
+    expect(canJoinChat({ adminJoined: false })).toBe(true);
+    expect(canJoinChat({ adminJoined: true })).toBe(false);
   });
 });

@@ -4,9 +4,10 @@ import { errorMessage } from "../api/errors";
 import { env } from "../api/instance";
 import { LOCALE, t } from "../i18n/useT";
 import { Gate } from "../ui/Gate";
-import { Badge, Failed, Loading, Muted, PageTitle, Panel } from "../ui/primitives";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Badge, Button, Failed, Loading, Muted, PageTitle, Panel } from "../ui/primitives";
 import { createChatEscalationApi, type ChatEscalation } from "./chatEscalationApi";
-import { byOldestBreach, hoursSinceDelay } from "./chatEscalationRules";
+import { byOldestBreach, canJoinChat, hoursSinceDelay } from "./chatEscalationRules";
 
 const chatEscalationApi = createChatEscalationApi(createApiClient(env, navigator.language));
 const ESCALATION_PERMISSION = "chat:escalation:read";
@@ -17,6 +18,7 @@ export function ChatEscalationScreen() {
 }
 
 function ChatEscalationList() {
+  const queryClient = useQueryClient();
   const queue = useQuery({
     queryKey: ["chat", "escalations"],
     queryFn: () => chatEscalationApi.list(),
@@ -34,7 +36,7 @@ function ChatEscalationList() {
       <ul className="mt-4 flex flex-col gap-2">
         {rows.map((row) => (
           <li key={row.threadId}>
-            <EscalationRow row={row} nowMs={queue.dataUpdatedAt} />
+            <EscalationRow row={row} nowMs={queue.dataUpdatedAt} onJoined={() => void queryClient.invalidateQueries({ queryKey: ["chat", "escalations"] })} />
           </li>
         ))}
       </ul>
@@ -42,7 +44,11 @@ function ChatEscalationList() {
   );
 }
 
-function EscalationRow({ row, nowMs }: { row: ChatEscalation; nowMs: number }) {
+function EscalationRow({ row, nowMs, onJoined }: { row: ChatEscalation; nowMs: number; onJoined: () => void }) {
+  const join = useMutation({
+    mutationFn: () => chatEscalationApi.join(row.threadId),
+    onSuccess: onJoined,
+  });
   return (
     <Panel className="flex flex-wrap items-center justify-between gap-2">
       <span className="flex flex-col gap-0.5 text-sm">
@@ -55,6 +61,10 @@ function EscalationRow({ row, nowMs }: { row: ChatEscalation; nowMs: number }) {
       <span className="flex flex-col items-end gap-0.5 text-xs text-dim">
         <span>{t("chatDeadline.waiting", { hours: hoursSinceDelay(row.delayedAt, nowMs) })}</span>
         <span>{t("chatDeadline.delayedAt", { time: formatTime(row.delayedAt) })}</span>
+        {canJoinChat(row) ? (
+          <Button variant="trust" disabled={join.isPending} onClick={() => join.mutate()}>{t("chatDeadline.join")}</Button>
+        ) : <Badge label={t("chatDeadline.joined")} tone="trust" />}
+        {join.isError ? <Muted>{errorMessage(join.error)}</Muted> : null}
       </span>
     </Panel>
   );

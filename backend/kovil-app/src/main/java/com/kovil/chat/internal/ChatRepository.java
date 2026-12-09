@@ -18,6 +18,7 @@ class ChatRepository {
   private static final String THREADS_SQL =
       """
       SELECT t.id, t.buyer_id, t.seller_id, t.product_id, t.order_id, t.last_message_at,
+             t.admin_user_id IS NOT NULL AS admin_joined,
              (SELECT count(*) FROM chat_message m
                WHERE m.thread_id = t.id AND m.sender_id <> :userId
                  AND m.seq > COALESCE(r.last_read_seq, 0)) AS unread
@@ -95,17 +96,21 @@ class ChatRepository {
         rs.getObject("product_id", Long.class),
         rs.getObject("order_id", UUID.class),
         toInstant(rs.getTimestamp("last_message_at")),
-        rs.getInt("unread"));
+        rs.getInt("unread"),
+        rs.getBoolean("admin_joined"));
   }
 
   /** Newest {@code limit} messages, returned oldest first. */
   List<MessageView> listMessages(UUID threadId, int limit) {
     return jdbc.sql(
             """
-            SELECT id, thread_id, sender_id, body, created_at FROM (
+            SELECT newest.id, newest.thread_id, newest.sender_id, newest.body, newest.created_at,
+                   (newest.sender_id = t.admin_user_id) AS from_admin
+            FROM (
               SELECT id, thread_id, sender_id, body, created_at, seq FROM chat_message
               WHERE thread_id = :threadId ORDER BY seq DESC LIMIT :limit) newest
-            ORDER BY seq
+            JOIN chat_thread t ON t.id = newest.thread_id
+            ORDER BY newest.seq
             """)
         .param("threadId", threadId)
         .param("limit", limit)
@@ -116,8 +121,33 @@ class ChatRepository {
                     rs.getObject("thread_id", UUID.class),
                     rs.getLong("sender_id"),
                     rs.getString("body"),
-                    toInstant(rs.getTimestamp("created_at"))))
+                    toInstant(rs.getTimestamp("created_at")),
+                    rs.getBoolean("from_admin")))
         .list();
+  }
+
+  /** Sets the admin once. True only for the join that changed the row. */
+  boolean joinAdmin(UUID threadId, long adminId) {
+    return jdbc.sql(
+                """
+            UPDATE chat_thread SET admin_user_id = :admin, admin_joined_at = now()
+            WHERE id = :threadId AND admin_user_id IS NULL
+            """)
+            .param("threadId", threadId)
+            .param("admin", adminId)
+            .update()
+        == 1;
+  }
+
+  boolean isJoinedAdmin(UUID threadId, long adminId) {
+    return jdbc.sql(
+            """
+            SELECT EXISTS (SELECT 1 FROM chat_thread WHERE id = :threadId AND admin_user_id = :admin)
+            """)
+        .param("threadId", threadId)
+        .param("admin", adminId)
+        .query(Boolean.class)
+        .single();
   }
 
   /** Inserts the message and bumps the thread's last_message_at in the same statement set. */

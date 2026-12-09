@@ -3076,6 +3076,22 @@ paths:
           $ref: '#/components/responses/Problem'
         '404':
           $ref: '#/components/responses/Problem'
+  /v1/seller/penalties:
+    get:
+      operationId: getSellerPenalties
+      summary: Own warning history, cumulative count and the active new-product exposure limit (S-31)
+      tags:
+      - seller
+      x-permission: seller:penalty:read
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Penalty status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PenaltyView'
   /v1/seller/returns:
     get:
       operationId: listSellerReturns
@@ -9843,6 +9859,21 @@ components:
           - 'null'
           format: date-time
           description: Business-day escalation deadline after a help request
+        exchangeCarrier:
+          oneOf:
+          - $ref: '#/components/schemas/CarrierCode'
+          - type: 'null'
+          description: Exchange shipment carrier, set when a passed EXCHANGE completes
+        exchangeTrackingNo:
+          type:
+          - string
+          - 'null'
+        receivedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: When the seller confirmed the return arrived; auto-refund after 3 business days
     PickupRequest:
       type: object
       required:
@@ -9864,6 +9895,46 @@ components:
         note:
           type: string
           maxLength: 500
+        exchangeCarrier:
+          $ref: '#/components/schemas/CarrierCode'
+        exchangeTrackingNo:
+          type: string
+          pattern: ^[A-Za-z0-9-]{4,40}$
+          description: Required with exchangeCarrier when a passed EXCHANGE completes
+    WarningView:
+      type: object
+      required:
+      - id
+      - kind
+      - createdAt
+      properties:
+        id:
+          type: integer
+          format: int64
+        kind:
+          type: string
+          enum: [SOLD_OUT_WARNING, RESPONSE_DELAY_WARNING]
+        createdAt:
+          type: string
+          format: date-time
+    PenaltyView:
+      type: object
+      required:
+      - warnings
+      - cumulative
+      properties:
+        warnings:
+          type: array
+          items:
+            $ref: '#/components/schemas/WarningView'
+        cumulative:
+          type: integer
+        exposureBlockedUntil:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: Set while new product exposure is limited (3 warnings, 14 days)
     ShipmentView:
       type: object
       required:

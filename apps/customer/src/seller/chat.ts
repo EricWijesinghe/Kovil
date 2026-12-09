@@ -20,3 +20,11 @@ export function validateReplyBody(body: string): string | null {
 /** Speech-bubble side: the seller's own messages sit on the right, buyer messages on the left. */
 export const bubbleSide = (message: Pick<ChatMessageView, "senderId">, sellerId: string): "own" | "other" =>
   String(message.senderId) === sellerId ? "own" : "other";
+
+/** i18n key of the "Kovil admin" label shown above an admin's message (S-30); null otherwise. */
+export const senderLabelKey = (message: Pick<ChatMessageView, "fromAdmin">): string | null =>
+  message.fromAdmin ? "sellerChat.adminLabel" : null;
+
+/** True once a Kovil admin has joined, i.e. any message in the thread came from one. */
+export const hasAdminJoined = (messages: ReadonlyArray<Pick<ChatMessageView, "fromAdmin">>): boolean =>
+  messages.some((m) => m.fromAdmin);

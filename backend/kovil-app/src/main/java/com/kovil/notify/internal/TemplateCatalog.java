@@ -48,6 +48,12 @@ final class TemplateCatalog {
     map.put(TemplateKey.ORDER_PLACED, new Template("주문이 접수되었습니다", "주문번호 {orderNo}"));
     map.put(
         TemplateKey.SELLER_NEW_ORDER, new Template("새 주문이 들어왔습니다", "주문 {orderNo} 주문 확인이 필요합니다"));
+    map.put(
+        TemplateKey.ADMIN_JOINED_CHAT,
+        new Template("코빌 관리자가 채팅에 참여했습니다", "문의 채팅에 코빌 관리자가 참여했습니다. 채팅에서 확인하세요"));
+    map.put(
+        TemplateKey.WARNING_ISSUED,
+        new Template("판매자 경고가 접수되었습니다", "누적 경고 {count}회. 3회부터 신규 상품 노출이 14일간 제한됩니다"));
     map.put(TemplateKey.ORDER_RECEIPT, new Template("결제 영수증", "주문 {orderNo} 결제 영수증입니다"));
     map.put(
         TemplateKey.PAYMENT_CONFIRMED, new Template("결제가 완료되었습니다", "주문 {orderNo} 결제 금액 {amount}원"));
@@ -90,6 +96,16 @@ final class TemplateCatalog {
     map.put(
         TemplateKey.SELLER_NEW_ORDER,
         new Template("New order", "Order {orderNo} is waiting for your confirmation"));
+    map.put(
+        TemplateKey.ADMIN_JOINED_CHAT,
+        new Template(
+            "A Kovil admin joined your chat",
+            "A Kovil admin has joined a buyer chat. Open the chat to see it"));
+    map.put(
+        TemplateKey.WARNING_ISSUED,
+        new Template(
+            "Seller warning issued",
+            "Cumulative warnings: {count}. From 3, new product exposure is limited for 14 days"));
     map.put(
         TemplateKey.ORDER_RECEIPT, new Template("Payment receipt", "Receipt for order {orderNo}"));
     map.put(

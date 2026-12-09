@@ -24,7 +24,8 @@ class ReturnRepository {
       r.id, r.order_id, r.seller_order_id, r.order_line_id, r.buyer_id, r.seller_id, r.kind,
       r.reason_code, r.qty, r.exchange_sku_id, r.status, r.pickup_carrier_code,
       r.pickup_tracking_no, r.refund_amount_krw, r.replacement_line_id, r.requested_at,
-      r.refund_account_enc, r.reject_reason, r.help_requested_at
+      r.refund_account_enc, r.reject_reason, r.help_requested_at,
+      r.exchange_carrier_code, r.exchange_tracking_no, r.received_at
       """;
 
   private final JdbcClient jdbc;
@@ -244,6 +245,7 @@ class ReturnRepository {
 
   static ReturnRow map(ResultSet rs, int rowNum) throws SQLException {
     String carrier = rs.getString("pickup_carrier_code");
+    String exchangeCarrier = rs.getString("exchange_carrier_code");
     return new ReturnRow(
         rs.getObject("id", UUID.class),
         rs.getObject("order_id", UUID.class),
@@ -263,7 +265,45 @@ class ReturnRepository {
         instant(rs, "requested_at"),
         rs.getBytes("refund_account_enc"),
         rs.getString("reject_reason"),
-        instant(rs, "help_requested_at"));
+        instant(rs, "help_requested_at"),
+        exchangeCarrier == null ? null : CarrierCode.valueOf(exchangeCarrier),
+        rs.getString("exchange_tracking_no"),
+        instant(rs, "received_at"));
+  }
+
+  /** Stamps the arrival the seller confirmed. Starts the auto-refund clock. */
+  void markReceived(UUID id, Instant at) {
+    jdbc.sql(
+            "UPDATE return_request SET received_at = :at, updated_at = now(), version = version + 1 WHERE id = :id")
+        .param("id", id)
+        .param("at", Timestamp.from(at))
+        .update();
+  }
+
+  void markExchangeShipment(UUID id, CarrierCode carrier, String trackingNo) {
+    jdbc.sql(
+            """
+            UPDATE return_request SET exchange_carrier_code = :carrier, exchange_tracking_no = :tracking,
+              updated_at = now(), version = version + 1
+            WHERE id = :id
+            """)
+        .param("id", id)
+        .param("carrier", carrier.name())
+        .param("tracking", trackingNo)
+        .update();
+  }
+
+  /** RECEIVED returns that arrived before the cutoff. The caller applies the business-day rule. */
+  List<ReturnRow> receivedBefore(Instant cutoff, int limit) {
+    return jdbc.sql(
+            "SELECT "
+                + RETURN_COLUMNS
+                + " FROM return_request r WHERE r.status = 'RECEIVED' AND r.received_at <= :cutoff"
+                + " ORDER BY r.received_at LIMIT :limit")
+        .param("cutoff", Timestamp.from(cutoff))
+        .param("limit", limit)
+        .query(ReturnRepository::map)
+        .list();
   }
 
   /** Sets the help request once; a repeated request keeps the first timestamp. */

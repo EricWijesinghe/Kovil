@@ -10,4 +10,6 @@ public record ChatEscalationView(
     long sellerId,
     Instant replyDueAt,
     Instant delayedAt,
-    Instant lastMessageAt) {}
+    Instant lastMessageAt,
+    /** True once a Kovil admin joined, so the queue stops offering the join action. */
+    boolean adminJoined) {}

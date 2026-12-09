@@ -383,7 +383,7 @@ abstract class MoneyFlowSupport extends PostgresIntegrationTest {
     sellerReturns.approve(seller, returnId);
     sellerReturns.schedulePickup(seller, returnId, CarrierCode.CJ_LOGISTICS, "IT-PICKUP");
     sellerReturns.receive(seller, returnId);
-    sellerReturns.inspect(seller, returnId, new InspectionRequest(true, null));
+    sellerReturns.inspect(seller, returnId, new InspectionRequest(true, null, null, null));
     return jdbc.sql("SELECT amount_krw FROM payment_refund WHERE id = :id")
         .param("id", returnId)
         .query(Long.class)

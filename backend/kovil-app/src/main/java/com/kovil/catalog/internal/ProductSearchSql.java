@@ -61,7 +61,13 @@ final class ProductSearchSql {
 
   /** vector: pgvector literal for hybrid matching, or null for pure FTS. */
   static Filter filter(ProductQuery q, String vector) {
-    StringBuilder sql = new StringBuilder(" WHERE p.status = 'LIVE'");
+    // S-31: products listed inside an active exposure block (3 warnings, 14 days) stay out of
+    // exposure.
+    StringBuilder sql =
+        new StringBuilder(
+            " WHERE p.status = 'LIVE' AND NOT EXISTS (SELECT 1 FROM seller_penalty sp"
+                + " WHERE sp.seller_user_id = p.seller_id AND sp.kind = 'EXPOSURE_BLOCK'"
+                + " AND sp.expires_at > now() AND p.created_at >= sp.created_at)");
     Map<String, Object> params = new LinkedHashMap<>();
     if (q.categoryId() != null) {
       sql.append(" AND p.category_id IN (").append(SUBTREE).append(")");

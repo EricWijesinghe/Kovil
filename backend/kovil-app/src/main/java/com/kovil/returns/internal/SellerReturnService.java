@@ -11,11 +11,14 @@ import com.kovil.integration.carrier.api.CarrierCode;
 import com.kovil.payment.api.RefundAccountCodec;
 import com.kovil.returns.api.ReturnDtos.InspectionRequest;
 import com.kovil.returns.api.ReturnDtos.ReturnView;
+import com.kovil.returns.api.ReturnExchangeShipped;
 import com.kovil.returns.api.ReturnKind;
 import com.kovil.returns.api.ReturnRefundRequested;
 import com.kovil.returns.api.ReturnStatus;
 import com.kovil.shared.crypto.FieldCipher;
 import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
@@ -27,6 +30,15 @@ import org.springframework.transaction.annotation.Transactional;
 public class SellerReturnService {
 
   private static final int LIST_LIMIT = 50;
+  private static final int LIMIT = 200;
+
+  /**
+   * Calendar days are the cheap cutoff; 3 business days is never shorter, so it is a safe filter.
+   */
+  private static final Duration AUTO_REFUND_CALENDAR_FLOOR = Duration.ofDays(3);
+
+  static final String AUTO_REFUND_NOTE =
+      "Auto refund: not confirmed within 3 business days of arrival";
 
   private final ReturnRepository repo;
   private final ApplicationEventPublisher events;
@@ -77,32 +89,72 @@ public class SellerReturnService {
     return view(sellerId, id);
   }
 
+  /** "Confirm return": the goods arrived. Starts the 3-business-day auto-refund clock (S-29). */
   @Transactional
   public ReturnView receive(long sellerId, UUID id) {
     locked(sellerId, id, RECEIVED);
     repo.update(id, ReturnUpdate.to(RECEIVED));
+    repo.markReceived(id, clock.instant());
     return view(sellerId, id);
   }
 
-  /** Passed RETURN refunds; passed EXCHANGE adds the replacement line; failed closes it. */
+  /**
+   * Passed RETURN refunds; passed EXCHANGE records the exchange shipment and adds the replacement
+   * line; failed closes it.
+   */
   @Transactional
   public ReturnView inspect(long sellerId, UUID id, InspectionRequest req) {
     ReturnStatus next = req.passed() ? COMPLETED : INSPECTION_FAILED;
     ReturnRow row = locked(sellerId, id, next);
     ReturnUpdate update =
         req.passed()
-            ? completion(row, req.note())
+            ? completion(row, req)
             : new ReturnUpdate(INSPECTION_FAILED, null, null, null, req.note(), null, null);
     repo.update(id, update);
     return view(sellerId, id);
   }
 
-  private ReturnUpdate completion(ReturnRow row, String note) {
-    if (row.kind() == ReturnKind.EXCHANGE) {
-      UUID replacement =
-          repo.insertReplacementLine(row.orderLineId(), row.exchangeSkuId(), row.qty());
-      return new ReturnUpdate(COMPLETED, null, null, null, note, null, replacement);
+  /**
+   * Runs once a day-ish: a RECEIVED return the seller did not decide within 3 business days of
+   * arrival is refunded automatically. Returns how many were refunded.
+   */
+  @Transactional
+  public int autoRefundOverdue(Instant now) {
+    int refunded = 0;
+    for (ReturnRow candidate : repo.receivedBefore(now.minus(AUTO_REFUND_CALENDAR_FLOOR), LIMIT)) {
+      if (now.isBefore(
+          BusinessDays.autoRefundDue(candidate.receivedAt(), BusinessDays.NO_HOLIDAYS))) {
+        continue;
+      }
+      ReturnRow row = locked(candidate.sellerId(), candidate.id(), COMPLETED);
+      repo.update(row.id(), refundUpdate(row, AUTO_REFUND_NOTE));
+      refunded++;
     }
+    return refunded;
+  }
+
+  private ReturnUpdate completion(ReturnRow row, InspectionRequest req) {
+    if (row.kind() == ReturnKind.EXCHANGE) {
+      return exchangeCompletion(row, req);
+    }
+    return refundUpdate(row, req.note());
+  }
+
+  private ReturnUpdate exchangeCompletion(ReturnRow row, InspectionRequest req) {
+    if (req.exchangeCarrier() == null || req.exchangeTrackingNo() == null) {
+      throw ReturnErrors.invalid("exchange carrier and tracking number are required");
+    }
+    repo.markExchangeShipment(row.id(), req.exchangeCarrier(), req.exchangeTrackingNo());
+    UUID replacement =
+        repo.insertReplacementLine(row.orderLineId(), row.exchangeSkuId(), row.qty());
+    events.publishEvent(
+        new ReturnExchangeShipped(
+            row.id(), row.buyerId(), row.orderId(), req.exchangeTrackingNo()));
+    return new ReturnUpdate(COMPLETED, null, null, null, req.note(), null, replacement);
+  }
+
+  /** Settles the refund: release the time deal, publish the refund request, COMPLETED. */
+  private ReturnUpdate refundUpdate(ReturnRow row, String note) {
     ReturnQuoteService.Settled settled =
         quotes.settle(row.orderId(), row.id(), row.orderLineId(), row.qty(), row.sellerId());
     RefundCalculator.Step step = settled.step();

@@ -3,6 +3,7 @@ package com.kovil.chat.internal;
 import com.kovil.chat.api.ChatDtos.MessageView;
 import com.kovil.chat.api.ChatDtos.OpenThreadRequest;
 import com.kovil.chat.api.ChatDtos.ThreadView;
+import com.kovil.chat.api.ChatEvents.AdminJoined;
 import com.kovil.chat.api.ChatEvents.MessageSent;
 import com.kovil.chat.api.ChatEvents.ThreadOpened;
 import com.kovil.shared.id.Ids;
@@ -71,7 +72,31 @@ public class ChatService {
     Instant sentAt = repo.insertMessage(messageId, threadId, senderId, body);
     events.publishEvent(
         new MessageSent(threadId, messageId, senderId, thread.counterpartOf(senderId), sentAt));
-    return new MessageView(messageId, threadId, senderId, body, sentAt);
+    return new MessageView(messageId, threadId, senderId, body, sentAt, false);
+  }
+
+  /** Idempotent: the first admin to join emits AdminJoined, later joins change nothing. */
+  @Transactional
+  public void adminJoin(long adminId, UUID threadId) {
+    ChatThread thread = repo.findThread(threadId).orElseThrow(ChatService::notFound);
+    if (repo.joinAdmin(threadId, adminId)) {
+      events.publishEvent(new AdminJoined(threadId, thread.buyerId(), thread.sellerId(), adminId));
+    }
+  }
+
+  /**
+   * Admin reply. Only the admin who joined may post. No MessageSent, so the reply clock is
+   * untouched.
+   */
+  @Transactional
+  public MessageView sendAsAdmin(long adminId, UUID threadId, String rawBody) {
+    if (!repo.isJoinedAdmin(threadId, adminId)) {
+      throw notFound();
+    }
+    String body = ChatMessageBody.normalize(rawBody);
+    UUID messageId = Ids.newUuidV7();
+    Instant sentAt = repo.insertMessage(messageId, threadId, adminId, body);
+    return new MessageView(messageId, threadId, adminId, body, sentAt, true);
   }
 
   @Transactional

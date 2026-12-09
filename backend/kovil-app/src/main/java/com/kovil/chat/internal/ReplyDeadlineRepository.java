@@ -38,21 +38,32 @@ class ReplyDeadlineRepository {
         .update();
   }
 
-  /** Marks every running clock whose due time has passed. Returns how many threads breached. */
-  int markBreached(Instant now) {
+  /** A clock that breached now: the thread, the seller who owes the reply, and the due time. */
+  record Breach(UUID threadId, long sellerId, Instant dueAt) {}
+
+  /** Marks every running clock whose due time has passed and returns the newly breached threads. */
+  List<Breach> markBreached(Instant now) {
     return jdbc.sql(
             """
             UPDATE chat_thread SET delayed_at = :now
             WHERE reply_due_at <= :now AND delayed_at IS NULL
+            RETURNING id, seller_id, reply_due_at
             """)
         .param("now", Timestamp.from(now))
-        .update();
+        .query(
+            (rs, row) ->
+                new Breach(
+                    rs.getObject("id", UUID.class),
+                    rs.getLong("seller_id"),
+                    rs.getTimestamp("reply_due_at").toInstant()))
+        .list();
   }
 
   List<ChatEscalationView> escalations(int limit) {
     return jdbc.sql(
             """
-            SELECT id, buyer_id, seller_id, reply_due_at, delayed_at, last_message_at
+            SELECT id, buyer_id, seller_id, reply_due_at, delayed_at, last_message_at,
+                   admin_user_id IS NOT NULL AS admin_joined
             FROM chat_thread
             WHERE delayed_at IS NOT NULL
             ORDER BY delayed_at, id
@@ -67,7 +78,8 @@ class ReplyDeadlineRepository {
                     rs.getLong("seller_id"),
                     instantOrNull(rs, "reply_due_at"),
                     instantOrNull(rs, "delayed_at"),
-                    instantOrNull(rs, "last_message_at")))
+                    instantOrNull(rs, "last_message_at"),
+                    rs.getBoolean("admin_joined")))
         .list();
   }
 

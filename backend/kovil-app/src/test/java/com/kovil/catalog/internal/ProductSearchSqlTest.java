@@ -12,8 +12,19 @@ class ProductSearchSqlTest {
         ProductSearchSql.filter(
             new ProductQuery(null, null, null, null, null, null, ProductSort.NEWEST, "ko"));
 
-    assertThat(f.where()).isEqualTo(" WHERE p.status = 'LIVE'");
+    assertThat(f.where()).startsWith(" WHERE p.status = 'LIVE'");
     assertThat(f.params()).isEmpty();
+  }
+
+  @Test
+  void listingExcludesProductsInsideAnExposureBlock() {
+    ProductSearchSql.Filter f =
+        ProductSearchSql.filter(
+            new ProductQuery(null, null, null, null, null, null, ProductSort.NEWEST, "ko"));
+
+    assertThat(f.where())
+        .contains("kind = 'EXPOSURE_BLOCK'")
+        .contains("p.created_at >= sp.created_at");
   }
 
   @Test

@@ -50,7 +50,14 @@ public final class ReturnDtos {
       String rejectReason,
       Instant helpRequestedAt,
       /** Business-day escalation deadline once help is requested (BusinessDays, 10 days). */
-      Instant helpEscalationDueAt) {}
+      Instant helpEscalationDueAt,
+      /** Exchange shipment carrier and tracking number, set when an EXCHANGE is completed. */
+      CarrierCode exchangeCarrier,
+      String exchangeTrackingNo,
+      /**
+       * When the seller confirmed the return arrived; starts the 3-business-day auto-refund clock.
+       */
+      Instant receivedAt) {}
 
   public record RejectRequest(@NotBlank @Size(max = 500) String reason) {}
 
@@ -58,5 +65,13 @@ public final class ReturnDtos {
       @NotNull CarrierCode carrier,
       @NotBlank @Pattern(regexp = "^[A-Za-z0-9-]{4,40}$") String trackingNo) {}
 
-  public record InspectionRequest(boolean passed, @Size(max = 500) String note) {}
+  /**
+   * Inspection result. A passed EXCHANGE must carry the exchange shipment's carrier and tracking
+   * number (both or neither); the service enforces that.
+   */
+  public record InspectionRequest(
+      boolean passed,
+      @Size(max = 500) String note,
+      CarrierCode exchangeCarrier,
+      @Pattern(regexp = "^[A-Za-z0-9-]{4,40}$") String exchangeTrackingNo) {}
 }

@@ -20,6 +20,11 @@ export interface ReturnView {
   pickupCarrier: string | null;
   pickupTrackingNo: string | null;
   requestedAt: string;
+  /** Exchange shipment courier and tracking number, set when a passed EXCHANGE completes. */
+  exchangeCarrier: string | null;
+  exchangeTrackingNo: string | null;
+  /** Set when the seller confirmed the return arrived; starts the 3-business-day auto-refund clock. */
+  receivedAt: string | null;
 }
 
 export interface ReviewView {
@@ -39,8 +44,24 @@ export interface ReviewPageView {
   nextCursor: string | null;
 }
 
+// Mirrors openapi.yaml PenaltyView (S-31 warnings and exposure limit).
+export interface WarningView {
+  id: number;
+  kind: "SOLD_OUT_WARNING" | "RESPONSE_DELAY_WARNING";
+  createdAt: string;
+}
+
+export interface PenaltyView {
+  warnings: WarningView[];
+  cumulative: number;
+  exposureBlockedUntil: string | null;
+}
+
 const auth = (token: string | undefined) => ({ token });
 const enc = encodeURIComponent;
+
+export const getSellerPenalties = (token: string | undefined) =>
+  apiRequest<PenaltyView>("/v1/seller/penalties", auth(token));
 
 export const listSellerReturns = (token: string | undefined, status?: ReturnStatus) =>
   apiRequest<ReturnView[]>(`/v1/seller/returns${status ? `?status=${status}` : ""}`, auth(token));
@@ -51,7 +72,22 @@ export const approveReturn = (token: string | undefined, id: string) =>
 export const rejectReturn = (token: string | undefined, id: string, reason: string) =>
   apiRequest<ReturnView>(`/v1/seller/returns/${enc(id)}/reject`, { method: "POST", body: { reason }, ...auth(token) });
 
-export const inspectReturn = (token: string | undefined, id: string, input: { passed: boolean; note?: string | undefined }) =>
+/** Registers the return shipment after approval (openapi PickupRequest). */
+export const schedulePickupReturn = (token: string | undefined, id: string, input: { carrier: string; trackingNo: string }) =>
+  apiRequest<ReturnView>(`/v1/seller/returns/${enc(id)}/pickup`, { method: "POST", body: input, ...auth(token) });
+
+/** "Confirm return": the returned goods arrived at the seller. */
+export const receiveReturn = (token: string | undefined, id: string) =>
+  apiRequest<ReturnView>(`/v1/seller/returns/${enc(id)}/receive`, { method: "POST", ...auth(token) });
+
+export interface InspectionInput {
+  passed: boolean;
+  note?: string | undefined;
+  exchangeCarrier?: string | undefined;
+  exchangeTrackingNo?: string | undefined;
+}
+
+export const inspectReturn = (token: string | undefined, id: string, input: InspectionInput) =>
   apiRequest<ReturnView>(`/v1/seller/returns/${enc(id)}/inspection`, { method: "POST", body: input, ...auth(token) });
 
 /** Published reviews of one product (public endpoint; hidden reviews never appear). */

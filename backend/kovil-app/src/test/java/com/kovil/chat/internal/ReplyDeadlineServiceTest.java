@@ -9,13 +9,16 @@ import static org.mockito.Mockito.when;
 
 import com.kovil.chat.api.BusinessCalendar;
 import com.kovil.chat.api.ChatEvents.MessageSent;
+import com.kovil.chat.api.ChatEvents.ResponseDelayed;
 import java.time.Instant;
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.ApplicationEventPublisher;
 
 class ReplyDeadlineServiceTest {
 
@@ -28,11 +31,13 @@ class ReplyDeadlineServiceTest {
 
   private ReplyDeadlineRepository repo;
   private ReplyDeadlineService service;
+  private ApplicationEventPublisher events;
 
   @BeforeEach
   void setUp() {
     repo = mock(ReplyDeadlineRepository.class);
-    service = new ReplyDeadlineService(repo, CALENDAR, 24);
+    events = mock(ApplicationEventPublisher.class);
+    service = new ReplyDeadlineService(repo, CALENDAR, events, 24);
   }
 
   @Test
@@ -53,7 +58,21 @@ class ReplyDeadlineServiceTest {
   @Test
   void sweepReportsHowManyThreadsBreached() {
     Instant now = Instant.parse("2026-12-10T00:00:00Z");
-    when(repo.markBreached(now)).thenReturn(3);
+    when(repo.markBreached(now))
+        .thenReturn(
+            List.of(
+                new ReplyDeadlineRepository.Breach(THREAD, SELLER, now),
+                new ReplyDeadlineRepository.Breach(UUID.randomUUID(), SELLER, now),
+                new ReplyDeadlineRepository.Breach(UUID.randomUUID(), 30L, now)));
     assertThat(service.escalateBreaches(now)).isEqualTo(3);
+  }
+
+  @Test
+  void eachBreachPublishesResponseDelayedForItsSeller() {
+    Instant now = Instant.parse("2026-12-10T00:00:00Z");
+    when(repo.markBreached(now))
+        .thenReturn(List.of(new ReplyDeadlineRepository.Breach(THREAD, SELLER, now)));
+    service.escalateBreaches(now);
+    verify(events).publishEvent(new ResponseDelayed(THREAD, SELLER, now));
   }
 }

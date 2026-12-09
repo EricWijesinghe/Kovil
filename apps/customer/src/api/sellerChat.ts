@@ -7,6 +7,8 @@ export interface ChatMessageView {
   senderId: number;
   body: string;
   createdAt: string;
+  /** True when the sender is the Kovil admin who joined this thread (S-30). */
+  fromAdmin: boolean;
 }
 
 const auth = (token: string | undefined) => ({ token });

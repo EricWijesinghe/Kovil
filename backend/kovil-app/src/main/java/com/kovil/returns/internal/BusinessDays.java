@@ -12,6 +12,10 @@ import java.util.Set;
 final class BusinessDays {
 
   static final int HELP_ESCALATION_DAYS = 10;
+
+  /** An unconfirmed return refunds automatically after this many business days (S-29). */
+  static final int AUTO_REFUND_DAYS = 3;
+
   // shortcut: no KR holidays loaded, upgrade to a holiday calendar before launch
   static final Set<LocalDate> NO_HOLIDAYS = Set.of();
   static final ZoneId KST = ZoneId.of("Asia/Seoul");
@@ -38,7 +42,16 @@ final class BusinessDays {
 
   /** Start of the KST day that is 10 business days after the help request. */
   static Instant helpEscalationDue(Instant helpRequestedAt, Set<LocalDate> holidays) {
-    LocalDate start = helpRequestedAt.atZone(KST).toLocalDate();
-    return addBusinessDays(start, HELP_ESCALATION_DAYS, holidays).atStartOfDay(KST).toInstant();
+    return dueAfter(helpRequestedAt, HELP_ESCALATION_DAYS, holidays);
+  }
+
+  /** Start of the KST day that is 3 business days after the seller confirmed the arrival. */
+  static Instant autoRefundDue(Instant receivedAt, Set<LocalDate> holidays) {
+    return dueAfter(receivedAt, AUTO_REFUND_DAYS, holidays);
+  }
+
+  private static Instant dueAfter(Instant from, int days, Set<LocalDate> holidays) {
+    LocalDate start = from.atZone(KST).toLocalDate();
+    return addBusinessDays(start, days, holidays).atStartOfDay(KST).toInstant();
   }
 }

@@ -49,6 +49,8 @@ public enum EmailTemplateKey {
           REFUND_COMPLETED,
           SHIPPING_DELAYED,
           EXCHANGE_SHIPPED,
+          ADMIN_JOINED_CHAT,
+          WARNING_ISSUED,
           SELLER_NEW_ORDER ->
           Optional.empty();
     };

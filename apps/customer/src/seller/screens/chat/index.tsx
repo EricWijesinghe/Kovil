@@ -7,7 +7,7 @@ import { listChatMessages, sendChatMessage, type ChatMessageView } from "../../.
 import { DEMO, USE_MOCK } from "../../../api/config";
 import { useT } from "../../../i18n";
 import { useSession } from "../../../session/SessionProvider";
-import { FREQUENT_REPLY_KEYS, bubbleSide, validateReplyBody } from "../../chat";
+import { FREQUENT_REPLY_KEYS, bubbleSide, hasAdminJoined, senderLabelKey, validateReplyBody } from "../../chat";
 import { actionBarPaddingBottom } from "../../motion";
 import { useSellerAction } from "../../useSellerAction";
 
@@ -53,14 +53,19 @@ export default function SellerChatScreen() {
   return (
     <Screen>
       <Txt variant="title">{t("sellerChat.title")}</Txt>
+      {hasAdminJoined(state.items) ? <Txt variant="caption" accessibilityRole="text">{t("sellerChat.adminJoined")}</Txt> : null}
       {state.items.length === 0 ? <Empty text={t("sellerChat.empty")} /> : null}
-      {state.items.map((m) => (
-        <View key={m.id} style={{ alignSelf: bubbleSide(m, me?.id ?? "") === "own" ? "flex-end" : "flex-start" }}>
-          <GlassCard>
-            <Txt>{m.body}</Txt>
-          </GlassCard>
-        </View>
-      ))}
+      {state.items.map((m) => {
+        const label = senderLabelKey(m);
+        return (
+          <View key={m.id} style={{ alignSelf: bubbleSide(m, me?.id ?? "") === "own" ? "flex-end" : "flex-start" }}>
+            <GlassCard>
+              {label ? <Txt variant="caption" tone={color.brand.onBg}>{t(label)}</Txt> : null}
+              <Txt>{m.body}</Txt>
+            </GlassCard>
+          </View>
+        );
+      })}
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         {FREQUENT_REPLY_KEYS.map((key) => (
           <Chip key={key} label={t(key)} onPress={() => setDraft(t(key))} />

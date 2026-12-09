@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHAT_BODY_MAX, bubbleSide, validateReplyBody } from "./chat";
+import { CHAT_BODY_MAX, bubbleSide, hasAdminJoined, senderLabelKey, validateReplyBody } from "./chat";
 
 describe("validateReplyBody", () => {
   it("blocks blank and whitespace-only replies", () => {
@@ -17,5 +17,17 @@ describe("bubbleSide", () => {
   it("puts the seller's own messages on the right and buyer messages on the left", () => {
     expect(bubbleSide({ senderId: 7 }, "7")).toBe("own");
     expect(bubbleSide({ senderId: 3 }, "7")).toBe("other");
+  });
+});
+
+describe("admin join label", () => {
+  it("labels only admin messages", () => {
+    expect(senderLabelKey({ fromAdmin: true })).toBe("sellerChat.adminLabel");
+    expect(senderLabelKey({ fromAdmin: false })).toBeNull();
+  });
+
+  it("reports a joined admin once any message is from one", () => {
+    expect(hasAdminJoined([{ fromAdmin: false }])).toBe(false);
+    expect(hasAdminJoined([{ fromAdmin: false }, { fromAdmin: true }])).toBe(true);
   });
 });

@@ -1702,6 +1702,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/seller/penalties": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Own warning history, cumulative count and the active new-product exposure limit (S-31) */
+        get: operations["getSellerPenalties"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/seller/returns": {
         parameters: {
             query?: never;
@@ -5825,6 +5842,14 @@ export interface components {
              * @description Business-day escalation deadline after a help request
              */
             helpEscalationDueAt?: string | null;
+            /** @description Exchange shipment carrier, set when a passed EXCHANGE completes */
+            exchangeCarrier?: components["schemas"]["CarrierCode"] | null;
+            exchangeTrackingNo?: string | null;
+            /**
+             * Format: date-time
+             * @description When the seller confirmed the return arrived; auto-refund after 3 business days
+             */
+            receivedAt?: string | null;
         };
         PickupRequest: {
             carrier: components["schemas"]["CarrierCode"];
@@ -5833,6 +5858,26 @@ export interface components {
         InspectionRequest: {
             passed: boolean;
             note?: string;
+            exchangeCarrier?: components["schemas"]["CarrierCode"];
+            /** @description Required with exchangeCarrier when a passed EXCHANGE completes */
+            exchangeTrackingNo?: string;
+        };
+        WarningView: {
+            /** Format: int64 */
+            id: number;
+            /** @enum {string} */
+            kind: "SOLD_OUT_WARNING" | "RESPONSE_DELAY_WARNING";
+            /** Format: date-time */
+            createdAt: string;
+        };
+        PenaltyView: {
+            warnings: components["schemas"]["WarningView"][];
+            cumulative: number;
+            /**
+             * Format: date-time
+             * @description Set while new product exposure is limited (3 warnings, 14 days)
+             */
+            exposureBlockedUntil?: string | null;
         };
         ShipmentView: {
             /** Format: uuid */
@@ -10372,6 +10417,26 @@ export interface operations {
             401: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
+        };
+    };
+    getSellerPenalties: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Penalty status */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PenaltyView"];
+                };
+            };
         };
     };
     listSellerReturns: {
