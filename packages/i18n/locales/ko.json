@@ -2155,7 +2155,17 @@
         "QUESTION": "질문"
       },
       "likes": "좋아요 {count}개",
-      "comments": "댓글 {count}개"
+      "comments": "댓글 {count}개",
+      "edit": "수정",
+      "save": "저장",
+      "cancel": "취소",
+      "delete": "삭제",
+      "saved": "글을 수정했어요.",
+      "deleted": "글을 삭제했어요.",
+      "deleteTitle": "이 글을 삭제할까요?",
+      "deleteBody": "포인트를 받은 글을 30일 안에 지우면 그 포인트가 회수돼요.",
+      "deleteConfirm": "삭제",
+      "failed": "문제가 생겼어요. 다시 시도해 주세요."
     },
     "account": {
       "title": "계정",
@@ -2243,7 +2253,19 @@
     },
     "report": {
       "open": "신고",
-      "done": "신고가 접수됐어요. 감사합니다."
+      "done": "신고가 접수됐어요. 감사합니다.",
+      "title": "신고 또는 차단",
+      "reasons": {
+        "SPAM": "스팸 또는 광고",
+        "ABUSE": "무례하거나 혐오 표현",
+        "NUDITY": "노출",
+        "FAKE": "가짜 리뷰",
+        "STOLEN_PHOTO": "다른 사람의 사진"
+      },
+      "blockAuthor": "이 작성자도 차단해요. 이 사람의 글과 댓글이 더 이상 보이지 않아요.",
+      "submit": "신고",
+      "cancel": "취소",
+      "needReason": "사유를 먼저 골라 주세요."
     },
     "block": {
       "open": "작성자 차단",
@@ -2255,7 +2277,19 @@
       "action": "문제가 생겼어요. 다시 시도해 주세요.",
       "rate": "지금은 댓글이 너무 많아요. 나중에 다시 시도해 주세요.",
       "banned": "이 내용은 게시할 수 없어요."
-    }
+    },
+    "topics": {
+      "all": "전체",
+      "SIZE": "사이즈",
+      "STYLING": "코디",
+      "SKIN_TYPE": "피부 타입",
+      "OTHER": "기타"
+    },
+    "topicLabel": "주제",
+    "questionNote": "모든 사람에게 자기 언어로 보여요. 답변도 번역돼요.",
+    "answers": "답변 {count}개",
+    "translated": "번역됨",
+    "translatedFrom": "{lang}에서 번역됨"
   },
   "adminAccounts": {
     "title": "관리자 계정",
