@@ -7,7 +7,7 @@ import { withStepUp } from "../auth/stepUp";
 import type { FeeVersion, PaymentFee, PaymentFeeMethod } from "../api/types";
 import { t } from "../i18n/useT";
 import { Gate } from "../ui/Gate";
-import { Badge, Button, EmptyState, Failed, Field, Loading, Muted, PageTitle, Panel } from "../ui/primitives";
+import { Badge, Button, EmptyState, Failed, Field, Loading, Muted, PageTitle, Panel, TabBar } from "../ui/primitives";
 
 /** Guard: a non-array payload is treated as no rows, never iterated (no `.map`/`.filter` on a non-array). */
 const asRows = <T,>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
@@ -50,14 +50,8 @@ function FeesView() {
   return (
     <>
       <PageTitle>{t("fees.title")}</PageTitle>
-      <div role="tablist" className="mb-4 flex flex-wrap gap-1 border-b border-[#e5e5e5]">
-        {(["commission", "payment", "history"] as const).map((k) => (
-          <button key={k} type="button" role="tab" aria-selected={k === tab} onClick={() => setTab(k)}
-            className={`-mb-px border-b-2 px-3.5 py-2.5 text-sm ${k === tab ? "border-ink font-bold text-ink" : "border-transparent text-[#777777]"}`}>
-            {t(`fees.tab.${k}`)}
-          </button>
-        ))}
-      </div>
+      <TabBar label={t("fees.title")} value={tab} onChange={setTab}
+        items={(["commission", "payment", "history"] as const).map((k) => ({ key: k, text: t(`fees.tab.${k}`) }))} />
       {tab === "commission" ? <CommissionPanel /> : null}
       {tab === "payment" ? <PaymentPanel /> : null}
       {tab === "history" ? <HistoryTab /> : null}
