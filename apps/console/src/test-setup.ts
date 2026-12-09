@@ -1,8 +1,13 @@
 import "@testing-library/jest-dom/vitest";
 import { vi } from "vitest";
 import { LOCALE_STORAGE_KEY } from "./i18n";
-import { memoryStorage } from "./test-storage";
 
-// The console opens in Korean (i18n/useT.ts). Component tests assert English copy, so they start from a
-// stored "en" choice.
-vi.stubGlobal("localStorage", memoryStorage({ [LOCALE_STORAGE_KEY]: "en" }));
+// Console defaults to ko (design P4-2) but component tests assert English copy: stub storage and pin the locale to en.
+const memory = new Map<string, string>();
+vi.stubGlobal("localStorage", {
+  getItem: (key: string) => memory.get(key) ?? null,
+  setItem: (key: string, value: string) => void memory.set(key, String(value)),
+  removeItem: (key: string) => void memory.delete(key),
+  clear: () => memory.clear(),
+});
+localStorage.setItem(LOCALE_STORAGE_KEY, "en");
