@@ -3515,6 +3515,42 @@ paths:
           $ref: '#/components/responses/Problem'
         '429':
           $ref: '#/components/responses/Problem'
+  /v1/reviews/{reviewId}/appeal:
+    parameters:
+    - name: reviewId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    post:
+      operationId: appealReview
+      summary: Author appeal on a review held for a report. Once per review, only while the hold runs.
+      tags:
+      - reviews
+      x-permission: review:write
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - body
+              properties:
+                body:
+                  type: string
+                  minLength: 1
+                  maxLength: 1000
+      responses:
+        '204':
+          description: Appeal recorded
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
   /v1/seller/reviews/{reviewId}/reply:
     parameters:
     - name: reviewId
@@ -10018,6 +10054,7 @@ components:
           - FAKE
           - PERSONAL_INFO
           - OTHER
+          - NOT_OWN_PHOTO
         detail:
           type: string
           maxLength: 500
@@ -10037,6 +10074,7 @@ components:
           - FAKE
           - PERSONAL_INFO
           - OTHER
+          - NOT_OWN_PHOTO
         detail:
           type:
           - string
@@ -10047,6 +10085,17 @@ components:
           - OPEN
           - UPHELD
           - DISMISSED
+        appeal:
+          description: The author's appeal on the held review, or null.
+          type:
+          - object
+          - 'null'
+          properties:
+            body:
+              type: string
+            createdAt:
+              type: string
+              format: date-time
         createdAt:
           type: string
           format: date-time

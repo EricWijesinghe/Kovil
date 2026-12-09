@@ -1,7 +1,7 @@
 import { apiRequest } from "./client";
 import type { CursorPage } from "./commerceTypes";
 import { USE_MOCK } from "./config";
-import type { ReportRequest, ReviewRequest, ReviewSummary, ReviewView } from "./reviewTypes";
+import type { AppealRequest, ReportRequest, ReviewRequest, ReviewSummary, ReviewView } from "./reviewTypes";
 
 const EMPTY_SUMMARY: ReviewSummary = { averageRating: null, count: 0, fit: { small: 0, trueToSize: 0, large: 0 } };
 const pageQuery = (cursor?: string) => `?limit=20${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`;
@@ -42,6 +42,10 @@ export const setReviewHelpful = (token: string, reviewId: string, helpful: boole
 
 export const reportReview = (token: string, reviewId: string, body: ReportRequest) =>
   apiRequest<void>(`${reviewPath(reviewId)}/reports`, { method: "POST", token, body });
+
+/** Author appeal on a review held for a report. Allowed once, and only while the hold runs. */
+export const appealReview = (token: string, reviewId: string, body: AppealRequest) =>
+  apiRequest<void>(`${reviewPath(reviewId)}/appeal`, { method: "POST", token, body });
 
 /** My review for one product, if any. The contract has no product filter, so this walks my pages. */
 export async function findMyReview(token: string, productId: string): Promise<ReviewView | undefined> {

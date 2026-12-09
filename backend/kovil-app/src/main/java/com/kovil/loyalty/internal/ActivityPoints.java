@@ -1,5 +1,6 @@
 package com.kovil.loyalty.internal;
 
+import com.kovil.system.SettingsService;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -14,38 +15,49 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 class ActivityPoints {
 
+  static final String RATE_KEY = "benefits.points.ratePercent";
+  static final String MAX_KEY = "benefits.points.max";
+  static final String FLOOR_KEY = "benefits.points.textOnlyBelowKrw";
+
   private final LoyaltyLedger ledger;
   private final LoyaltyLedgerRepository ledgerRepo;
   private final LoyaltyQueryRepository queries;
   private final LoyaltyPointsProperties props;
   private final Clock clock;
+  private final SettingsService settings;
 
   ActivityPoints(
       LoyaltyLedger ledger,
       LoyaltyLedgerRepository ledgerRepo,
       LoyaltyQueryRepository queries,
       LoyaltyPointsProperties props,
-      Clock clock) {
+      Clock clock,
+      SettingsService settings) {
     this.ledger = ledger;
     this.ledgerRepo = ledgerRepo;
     this.queries = queries;
     this.props = props;
     this.clock = clock;
+    this.settings = settings;
   }
 
-  /** Photo reviews earn the photo rate; text reviews need the minimum length. */
+  /**
+   * Review points are a share of the order's paid amount, read from benefits.points.* on each earn.
+   */
   @Transactional
   public boolean earnReview(long userId, UUID orderId, long productId, boolean withPhoto, int len) {
-    long points = reviewPoints(withPhoto, len);
+    long paid =
+        queries.orderFact(orderId).map(LoyaltyQueryRepository.OrderFact::amountKrw).orElse(0L);
+    long points = reviewRule().points(paid, withPhoto, len >= props.reviewMinChars());
     return points > 0
         && ledger.earn(userId, LoyaltyLedger.EARN_REVIEW, reviewKey(orderId, productId), points);
   }
 
-  long reviewPoints(boolean withPhoto, int bodyLength) {
-    if (withPhoto) {
-      return props.reviewPhotoPoints();
-    }
-    return bodyLength >= props.reviewMinChars() ? props.reviewTextPoints() : 0L;
+  ReviewPointsRule reviewRule() {
+    return new ReviewPointsRule(
+        settings.resolveLong(RATE_KEY),
+        settings.resolveLong(MAX_KEY),
+        settings.resolveLong(FLOOR_KEY));
   }
 
   /** Claws back the review's earn when deleted within the window; later deletes keep the points. */
@@ -59,7 +71,17 @@ class ActivityPoints {
               Instant end = earned.createdAt().plus(Duration.ofDays(props.reclaimWindowDays()));
               return !now.isAfter(end);
             })
-        .map(earned -> ledger.reverseEarned(userId, "reclaim:" + key, earned.points()))
+        .map(earned -> ledger.reverseEarned(userId, reversalKey(key), earned.points()))
+        .orElse(false);
+  }
+
+  /** An upheld report takes the review's earn back, with no window. Same key as a reclaim. */
+  @Transactional
+  public boolean clawbackReview(long userId, UUID orderId, long productId) {
+    String key = reviewKey(orderId, productId);
+    return queries
+        .earnedJournal(userId, LoyaltyLedger.EARN_REVIEW, key)
+        .map(earned -> ledger.reverseEarned(userId, reversalKey(key), earned.points()))
         .orElse(false);
   }
 
@@ -83,5 +105,9 @@ class ActivityPoints {
 
   static String reviewKey(UUID orderId, long productId) {
     return "review:" + orderId + ":" + productId;
+  }
+
+  private static String reversalKey(String key) {
+    return "reclaim:" + key;
   }
 }

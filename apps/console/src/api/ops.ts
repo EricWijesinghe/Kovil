@@ -3,7 +3,7 @@ import { env } from "./instance";
 import type { Page } from "./types";
 
 // Contract: packages/api/openapi.yaml (review-reports, moderation, seller-applications). No admin returns endpoint exists yet.
-export type ReportReason = "SPAM" | "ABUSE" | "FAKE" | "PERSONAL_INFO" | "OTHER";
+export type ReportReason = "SPAM" | "ABUSE" | "FAKE" | "PERSONAL_INFO" | "OTHER" | "NOT_OWN_PHOTO";
 export type ReportStatus = "OPEN" | "UPHELD" | "DISMISSED";
 export type ReviewVisibility = "PUBLISHED" | "HIDDEN";
 export type ApplicationStatus = "REQUESTED" | "VERIFYING" | "APPROVED" | "REJECTED";
@@ -24,6 +24,8 @@ export interface ReportView {
   detail: string | null;
   status: ReportStatus;
   createdAt: string;
+  /** The author's appeal on the held review, or null. */
+  appeal: { body: string; createdAt: string } | null;
 }
 
 export type KycLevel = "L0" | "L1" | "L2";

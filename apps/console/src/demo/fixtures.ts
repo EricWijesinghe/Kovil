@@ -174,7 +174,7 @@ export const COUPONS: CouponView[] = [
 ];
 
 export const REPORTS: ReportView[] = [
-  { id: "rp-88", review: { id: "rv-4410", productId: "p-1002", rating: 1, title: null, body: "Contact me at the shop chat", status: "PUBLISHED" }, reason: "PERSONAL_INFO", detail: "Phone number in review body", status: "OPEN", createdAt: at(8, "06:40") },
+  { id: "rp-88", review: { id: "rv-4410", productId: "p-1002", rating: 1, title: null, body: "Contact me at the shop chat", status: "PUBLISHED" }, reason: "PERSONAL_INFO", detail: "Phone number in review body", status: "OPEN", createdAt: at(8, "06:40"), appeal: null },
 ];
 
 export const APPLICATIONS: SellerApplication[] = [

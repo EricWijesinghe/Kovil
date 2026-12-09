@@ -47,6 +47,11 @@ class LoyaltyListeners {
   }
 
   @EventListener
+  void onReviewClawedBack(ReviewEvents.ReviewClawedBack event) {
+    activity.clawbackReview(event.userId(), event.orderId(), event.productId());
+  }
+
+  @EventListener
   void onPointsSpendRequested(OrderEvents.PointsSpendRequested event) {
     loyalty.spendAtCheckout(
         event.buyerId(), event.orderId(), event.pointsKrw(), event.orderTotalKrw());

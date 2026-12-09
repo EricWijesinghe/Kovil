@@ -9,6 +9,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.kovil.system.SettingsService;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -29,32 +30,58 @@ class ActivityPointsTest {
   private final LoyaltyPointsProperties props =
       new LoyaltyPointsProperties(false, null, null, null, null, null, null, null, null);
 
+  private final SettingsService settings = mock(SettingsService.class);
+
   private ActivityPoints activity(Clock clock) {
-    return new ActivityPoints(ledger, repo, queries, props, clock);
+    when(settings.resolveLong(ActivityPoints.RATE_KEY)).thenReturn(5L);
+    when(settings.resolveLong(ActivityPoints.MAX_KEY)).thenReturn(1_000L);
+    when(settings.resolveLong(ActivityPoints.FLOOR_KEY)).thenReturn(10_000L);
+    return new ActivityPoints(ledger, repo, queries, props, clock, settings);
   }
 
   @Test
-  void photoReviewEarnsPhotoRateAndTextNeedsTwentyChars() {
-    ActivityPoints points = activity(Clock.systemUTC());
-
-    assertThat(points.reviewPoints(true, 0)).isEqualTo(500L);
-    assertThat(points.reviewPoints(false, 20)).isEqualTo(100L);
-    assertThat(points.reviewPoints(false, 19)).isZero();
-  }
-
-  @Test
-  void reviewEarnKeyedByOrderItemSoAReplayPostsNothing() {
-    when(ledger.earn(anyLong(), any(), any(), anyLong())).thenReturn(false);
+  void reviewEarnIsFivePercentOfPaidAmountKeyedByOrderItem() {
+    when(queries.orderFact(ORDER))
+        .thenReturn(Optional.of(new LoyaltyQueryRepository.OrderFact(USER, 12_000L)));
+    when(ledger.earn(anyLong(), any(), any(), anyLong())).thenReturn(true);
 
     boolean granted = activity(Clock.systemUTC()).earnReview(USER, ORDER, PRODUCT, false, 30);
 
-    assertThat(granted).isFalse();
+    assertThat(granted).isTrue();
     verify(ledger)
         .earn(
             eq(USER),
             eq(LoyaltyLedger.EARN_REVIEW),
             eq("review:" + ORDER + ":" + PRODUCT),
-            eq(100L));
+            eq(600L));
+  }
+
+  @Test
+  void replayedReviewEarnPostsNothing() {
+    when(queries.orderFact(ORDER))
+        .thenReturn(Optional.of(new LoyaltyQueryRepository.OrderFact(USER, 12_000L)));
+    when(ledger.earn(anyLong(), any(), any(), anyLong())).thenReturn(false);
+
+    assertThat(activity(Clock.systemUTC()).earnReview(USER, ORDER, PRODUCT, false, 30)).isFalse();
+  }
+
+  @Test
+  void shortTextUnderFloorEarnsNothing() {
+    when(queries.orderFact(ORDER))
+        .thenReturn(Optional.of(new LoyaltyQueryRepository.OrderFact(USER, 9_000L)));
+
+    assertThat(activity(Clock.systemUTC()).earnReview(USER, ORDER, PRODUCT, true, 5)).isFalse();
+    verify(ledger, never()).earn(anyLong(), any(), any(), anyLong());
+  }
+
+  @Test
+  void upheldReportClawsBackWithoutTheWindow() {
+    when(queries.earnedJournal(USER, LoyaltyLedger.EARN_REVIEW, key()))
+        .thenReturn(Optional.of(new LoyaltyQueryRepository.EarnedJournal(600L, EARNED_AT)));
+    when(ledger.reverseEarned(anyLong(), any(), anyLong())).thenReturn(true);
+
+    assertThat(activity(Clock.systemUTC()).clawbackReview(USER, ORDER, PRODUCT)).isTrue();
+    verify(ledger).reverseEarned(USER, "reclaim:" + key(), 600L);
   }
 
   @Test
