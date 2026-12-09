@@ -34,6 +34,9 @@ export const createAdminApi = (api: ApiClient) => ({
   kpis: () => api.get<KpiSummary>("/v1/admin/kpis"),
 
   reviewQueue: (cursor?: string) => api.get<Page<ReviewItem>>("/v1/admin/products/review", { cursor }),
+  /** Products submitted on one Seoul day (YYYY-MM-DD), any review state except drafts. */
+  registeredProducts: (date: string, cursor?: string) =>
+    api.get<Page<ReviewItem>>("/v1/admin/products/registered", { date, cursor }),
   reviewDetail: (id: string) => api.get<ReviewDetail>(`/v1/admin/products/${id}`),
   /** `version` is the optimistic-lock token from the review row (updatedAt-based); stale = 409 VERSION_CONFLICT. */
   approve: (id: string, version: string) => api.send<void>("POST", `/v1/admin/products/${id}/approve`, { version }),

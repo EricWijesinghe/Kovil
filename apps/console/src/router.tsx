@@ -13,6 +13,7 @@ import { Loading } from "./ui/primitives";
 import { t } from "./i18n/useT";
 import { DashboardScreen } from "./screens/Dashboard";
 import { ReviewQueueScreen, ReviewDetailScreen } from "./screens/Review";
+import { TodayProductsScreen } from "./screens/TodayProducts";
 import { SellersScreen } from "./screens/Sellers";
 import { SellerDetailScreen } from "./screens/SellerDetail";
 import { OrdersScreen } from "./screens/Orders";
@@ -92,6 +93,7 @@ const settingsCategoryRoute = createRoute({ getParentRoute: () => rootRoute, pat
 const routeTree = rootRoute.addChildren([
   route("/", DashboardScreen, "dashboard"),
   route("/review", ReviewQueueScreen, "review"),
+  route("/products/today", TodayProductsScreen, "review"),
   route("/review/$id", ReviewDetailScreen, "review"),
   route("/sellers", SellersScreen, "sellers"),
   route("/sellers/$id", SellerDetailScreen, "sellers"),

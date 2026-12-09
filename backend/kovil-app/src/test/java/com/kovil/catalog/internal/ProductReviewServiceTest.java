@@ -2,6 +2,7 @@ package com.kovil.catalog.internal;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -16,6 +17,8 @@ import com.kovil.catalog.api.ProductTakenDown;
 import com.kovil.catalog.api.TakedownReason;
 import com.kovil.shared.web.ApiException;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -135,5 +138,16 @@ class ProductReviewServiceTest {
             null);
     when(products.findByPublicId(PID, true)).thenReturn(Optional.of(row));
     when(products.findByPublicId(PID, false)).thenReturn(Optional.of(row));
+  }
+
+  @Test
+  void registeredOnUsesSeoulDayBoundsAndFetchesOneExtraRow() {
+    when(products.pageRegistered(any(), any(), any(), anyInt())).thenReturn(List.of());
+
+    service.registeredOn(LocalDate.of(2026, 12, 8), null, 20);
+
+    verify(products)
+        .pageRegistered(
+            Instant.parse("2026-12-07T15:00:00Z"), Instant.parse("2026-12-08T15:00:00Z"), null, 21);
   }
 }

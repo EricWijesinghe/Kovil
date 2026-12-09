@@ -109,7 +109,7 @@ function WidgetCard({
       case "ai.budget":
         return void navigate({ to: "/settings/$group", params: { group: "ai" } });
       case "products.today":
-        return void navigate({ to: "/review" });
+        return void navigate({ to: "/products/today" });
       case "tracking.anomalies":
         return void navigate({ to: "/orders" });
       case "chats.overdue":

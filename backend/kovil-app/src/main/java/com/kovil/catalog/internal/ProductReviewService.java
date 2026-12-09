@@ -8,6 +8,9 @@ import com.kovil.catalog.api.ProductApproved;
 import com.kovil.catalog.api.ProductTakenDown;
 import com.kovil.catalog.api.TakedownReason;
 import com.kovil.shared.web.CursorPage;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
@@ -19,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ProductReviewService {
 
   private static final int MAX_REASON = 500;
+  private static final ZoneId SEOUL = ZoneId.of("Asia/Seoul");
 
   private final ProductRepository products;
   private final ProductViews views;
@@ -34,6 +38,21 @@ public class ProductReviewService {
   @Transactional(readOnly = true)
   public CursorPage<ReviewItem> queue(String cursor, int size) {
     List<ProductRow> rows = products.pageReview(CatalogCursor.decode(cursor), size + 1);
+    CursorPage<ProductRow> page =
+        CursorPage.of(
+            rows, size, r -> new CatalogCursor(r.submittedAt().toString(), r.id()).position());
+    return new CursorPage<>(
+        page.items().stream().map(views::reviewItem).toList(), page.nextCursor());
+  }
+
+  /** Products submitted on one Seoul day (default today), any review state except drafts. */
+  @Transactional(readOnly = true)
+  public CursorPage<ReviewItem> registeredOn(LocalDate day, String cursor, int size) {
+    LocalDate seoulDay = day == null ? LocalDate.now(SEOUL) : day;
+    Instant from = seoulDay.atStartOfDay(SEOUL).toInstant();
+    Instant to = seoulDay.plusDays(1).atStartOfDay(SEOUL).toInstant();
+    List<ProductRow> rows =
+        products.pageRegistered(from, to, CatalogCursor.decode(cursor), size + 1);
     CursorPage<ProductRow> page =
         CursorPage.of(
             rows, size, r -> new CatalogCursor(r.submittedAt().toString(), r.id()).position());

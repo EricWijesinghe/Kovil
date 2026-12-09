@@ -11,6 +11,7 @@ import com.kovil.catalog.internal.ProductReviewService;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.web.CursorPage;
 import com.kovil.shared.web.Limit;
+import java.time.LocalDate;
 import java.util.UUID;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -45,6 +46,16 @@ public class AdminProductController {
       @RequestParam(required = false) String cursor,
       @RequestParam(required = false) Integer limit) {
     return service.queue(cursor, Limit.clamp(limit));
+  }
+
+  /** Products registered on a Seoul day (default today). Any review state except drafts. */
+  @GetMapping("/registered")
+  @PreAuthorize(REVIEW)
+  public CursorPage<ReviewItem> registered(
+      @RequestParam(required = false) LocalDate date,
+      @RequestParam(required = false) String cursor,
+      @RequestParam(required = false) Integer limit) {
+    return service.registeredOn(date, cursor, Limit.clamp(limit));
   }
 
   @GetMapping("/{id}")

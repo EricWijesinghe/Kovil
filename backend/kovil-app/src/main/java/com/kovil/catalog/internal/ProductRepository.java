@@ -7,6 +7,7 @@ import com.kovil.shared.id.Ids;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -253,18 +254,37 @@ class ProductRepository {
 
   /** Review queue: PENDING_REVIEW, oldest submission first, keyset on (submitted_at, id). */
   List<ProductRow> pageReview(CatalogCursor cursor, int limit) {
-    String where = cursor == null ? "" : " AND (p.submitted_at, p.id) > (:ts, :id)";
+    return pageSubmitted("p.status = 'PENDING_REVIEW'", null, null, cursor, limit);
+  }
+
+  /** Every submitted product in [from, to) except drafts, any review state (the day's intake). */
+  List<ProductRow> pageRegistered(Instant from, Instant to, CatalogCursor cursor, int limit) {
+    return pageSubmitted("p.status <> 'DRAFT'", from, to, cursor, limit);
+  }
+
+  private List<ProductRow> pageSubmitted(
+      String statusFilter, Instant from, Instant to, CatalogCursor cursor, int limit) {
+    StringBuilder where = new StringBuilder(" WHERE " + statusFilter);
+    if (from != null) {
+      where.append(" AND p.submitted_at >= :from AND p.submitted_at < :to");
+    }
+    if (cursor != null) {
+      where.append(" AND (p.submitted_at, p.id) > (:ts, :id)");
+    }
     var spec =
         jdbc.sql(
                 "SELECT "
                     + ROW_COLUMNS
-                    + " FROM products p WHERE p.status = 'PENDING_REVIEW'"
+                    + " FROM products p"
                     + where
                     + " ORDER BY p.submitted_at, p.id LIMIT :limit")
             .param("limit", limit);
+    if (from != null) {
+      spec = spec.param("from", Timestamp.from(from)).param("to", Timestamp.from(to));
+    }
     if (cursor != null) {
       spec =
-          spec.param("ts", Timestamp.from(java.time.Instant.parse(cursor.sortKey())))
+          spec.param("ts", Timestamp.from(Instant.parse(cursor.sortKey())))
               .param("id", cursor.id());
     }
     return spec.query((rs, n) -> mapRow(rs)).list();

@@ -181,7 +181,11 @@ public final class CatalogDtos {
       long priceKrw,
       String status,
       Instant submittedAt,
-      Instant updatedAt) {}
+      Instant updatedAt,
+      List<SizeReference> sizeConversions) {}
+
+  /** KR top size with its reference US/EU/UK/JP sizes. Reference only. */
+  public record SizeReference(String kr, String us, String eu, String uk, String jp) {}
 
   public record ReviewDetail(
       UUID id,
