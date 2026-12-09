@@ -14,7 +14,7 @@ import com.kovil.audit.AuditEvent;
 import com.kovil.audit.AuditWriter;
 import com.kovil.seller.api.SellerClaimQuery;
 import com.kovil.seller.api.SellerOrderQuery;
-import com.kovil.settlement.api.SettlementHoldQuery;
+import com.kovil.seller.api.SettlementHoldQuery;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.security.Role;
 import com.kovil.shared.web.ApiException;

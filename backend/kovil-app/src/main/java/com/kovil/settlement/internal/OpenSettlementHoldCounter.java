@@ -1,6 +1,6 @@
 package com.kovil.settlement.internal;
 
-import com.kovil.settlement.api.SettlementHoldQuery;
+import com.kovil.seller.api.SettlementHoldQuery;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
