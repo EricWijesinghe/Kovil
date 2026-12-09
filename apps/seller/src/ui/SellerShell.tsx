@@ -2,22 +2,22 @@ import type { ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useAuth } from "../auth";
 import { useT, type SellerLocale } from "../i18n";
+import { Icon, type IconName } from "./Icon";
+import { Logo } from "./Logo";
 
-// Prototype order (s-today ... s-warnings). Items without a screen yet link to the placeholder route.
-const NAV: readonly { readonly key: string; readonly to: string }[] = [
-  { key: "today", to: "/" },
-  { key: "products", to: "/soon/products" },
-  { key: "orders", to: "/soon/orders" },
-  { key: "shipping", to: "/soon/shipping" },
-  { key: "cancels", to: "/soon/cancels" },
-  { key: "returns", to: "/soon/returns" },
-  { key: "settlement", to: "/soon/settlement" },
-  { key: "warnings", to: "/soon/warnings" },
-  { key: "store", to: "/soon/store" },
-  { key: "leave", to: "/soon/leave" },
+// Prototype SNAV order and icons (js/core.js). Items without a screen yet link to the placeholder route.
+const NAV: readonly { readonly key: string; readonly to: string; readonly icon: IconName }[] = [
+  { key: "today", to: "/", icon: "grid" },
+  { key: "products", to: "/soon/products", icon: "tag" },
+  { key: "orders", to: "/soon/orders", icon: "box" },
+  { key: "chat", to: "/soon/chat", icon: "chat" },
+  { key: "settlement", to: "/soon/settlement", icon: "chart" },
+  { key: "store", to: "/soon/store", icon: "store" },
+  { key: "notices", to: "/soon/notices", icon: "mega" },
 ];
 
-const LINK_BASE = "block rounded-lg px-3 py-2.5 text-sm text-neutral-400 hover:bg-white/10 hover:text-white";
+const LINK_BASE = "flex items-center gap-2.5 rounded-lg p-2.5 text-sm text-[#bbbbbb] hover:bg-white/[0.07] hover:text-white";
+const LINK_ACTIVE = "bg-white/[0.12] font-bold text-white";
 
 export function SellerShell({ children }: { readonly children: ReactNode }) {
   const { t, locale, setLocale } = useT();
@@ -31,30 +31,33 @@ export function SellerShell({ children }: { readonly children: ReactNode }) {
   };
 
   return (
-    <div className="grid min-h-screen grid-cols-[220px_1fr] bg-white text-neutral-900">
-      <aside className="flex flex-col bg-[#1F1F1F] px-3 py-5 text-neutral-400">
-        <div className="px-3 pb-6">
-          <div className="text-xl font-extrabold tracking-tight text-white">kovil</div>
-          <div className="mt-1 inline-block rounded bg-white/15 px-1.5 py-0.5 text-[11px] font-bold text-white">{t("brand.badge")}</div>
+    <div className="grid min-h-screen grid-cols-[220px_1fr] bg-page text-ink">
+      <aside className="flex flex-col bg-side px-2.5 py-[18px] text-[#bbbbbb]">
+        <div className="flex items-center gap-2 px-2 pb-[18px]">
+          <Logo onDark />
+          <span className="rounded border border-[#555555] px-1.5 py-px text-[11px] font-bold text-[#dddddd]">Seller</span>
         </div>
         <nav className="flex flex-col gap-0.5" aria-label={t("brand.badge")}>
           {NAV.map((item) => (
-            <Link key={item.key} to={item.to} className={LINK_BASE} activeProps={{ className: `${LINK_BASE} bg-white/15 font-bold text-white` }}>
-              {t(`nav.${item.key}`)}
+            <Link key={item.key} to={item.to} className={LINK_BASE} activeProps={{ className: `${LINK_BASE} ${LINK_ACTIVE}` }}>
+              <Icon name={item.icon} />
+              <span>{t(`nav.${item.key}`)}</span>
             </Link>
           ))}
         </nav>
-        <div className="mt-auto flex flex-col gap-2 px-3 pt-6 text-xs">
-          <span className="truncate text-neutral-500">{session?.me.name}</span>
-          <button type="button" className="text-left underline" onClick={() => setLocale(nextLocale)}>
-            {t("lang.toggle")}
-          </button>
-          <button type="button" className="text-left underline" onClick={onSignOut}>
-            {t("nav.signOut")}
-          </button>
+        <div className="mt-auto flex flex-col gap-1.5 border-t border-[#333333] p-2.5 text-xs text-[#dddddd]">
+          <span className="truncate font-bold">{session?.me.name}</span>
+          <div className="flex gap-3 text-[#888888]">
+            <button type="button" className="underline" onClick={() => setLocale(nextLocale)}>
+              {t("lang.toggle")}
+            </button>
+            <button type="button" className="underline" onClick={onSignOut}>
+              {t("nav.signOut")}
+            </button>
+          </div>
         </div>
       </aside>
-      <main className="min-w-0 p-8">{children}</main>
+      <main className="flex min-w-0 flex-col bg-page">{children}</main>
     </div>
   );
 }
