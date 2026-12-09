@@ -17,7 +17,6 @@ const NAV = [
   { key: "sellerApplications", icon: "user", to: "/seller-applications", label: "ops.apps.title" },
   { key: "orders", icon: "box", to: "/orders", label: "o.orders" },
   { key: "returns", icon: "refund", to: "/returns", label: "ret.title" },
-  { key: "ads", icon: "mega", to: "/ads/campaigns", label: "gr.nav.ads" },
   { key: "cms", icon: "page", to: "/cms/pages", label: "gr.nav.cms" },
   { key: "payouts", icon: "bank", to: "/payouts", label: "pay.title" },
   { key: "fees", icon: "bank", to: "/fees", label: "fees.title" },

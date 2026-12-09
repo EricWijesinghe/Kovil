@@ -3,9 +3,16 @@ import type { ApiClient } from "./client";
 export const REPORT_STATUSES = ["OPEN", "ACTIONED", "DISMISSED"] as const;
 export type ReportStatus = (typeof REPORT_STATUSES)[number];
 
-/** Contract: POST /v1/admin/trust/reports/{id}/decision. Body is pending (see docs/openapi-pending/console-wire.yaml). */
-export const REPORT_DECISIONS = ["DISMISS", "SANCTION"] as const;
+/** Mirrors TrustDtos.ReportDecision. ACTION issues the sanction named by `kind` and closes the report. */
+export const REPORT_DECISIONS = ["DISMISS", "ACTION"] as const;
 export type ReportDecision = (typeof REPORT_DECISIONS)[number];
+
+/** Mirrors TrustDtos.SanctionKind. */
+export const SANCTION_KINDS = ["WARN", "LISTING_REMOVAL", "SELLING_SUSPENSION", "ACCOUNT_SUSPENSION"] as const;
+export type SanctionKind = (typeof SANCTION_KINDS)[number];
+
+export const TRUST_REASONS = ["COUNTERFEIT", "PROHIBITED", "FRAUD", "HARASSMENT", "OTHER"] as const;
+export type TrustReason = (typeof TRUST_REASONS)[number];
 
 export const SANCTION_TYPES = ["WARNING", "SUSPEND", "BAN"] as const;
 export type SanctionType = (typeof SANCTION_TYPES)[number];
@@ -21,12 +28,11 @@ export type AppealDecision = "UPHOLD" | "REVERSE";
 /** Mirrors TrustDtos.ReportView. Reporter identity is never sent to console. */
 export interface ReportView {
   id: string;
-  targetType: "LISTING" | "REVIEW" | "USER";
-  targetId: string;
-  reason: string;
+  subjectType: "PRODUCT" | "USER";
+  targetPublicId: string;
+  reason: TrustReason;
   status: ReportStatus;
   createdAt: string;
-  decidedAt: string | null;
 }
 
 /** Mirrors TrustDtos.SanctionView. `expiresAt` null means permanent. */
@@ -49,6 +55,13 @@ export interface TakedownView {
   receivedAt: string;
 }
 
+/** `kind` and `reason` are required for ACTION; DISMISS sends only the decision. */
+export interface ReportDecisionBody {
+  decision: ReportDecision;
+  kind?: SanctionKind;
+  reason?: string;
+}
+
 export interface CreateSanctionBody {
   userId: string;
   type: SanctionType;
@@ -60,8 +73,8 @@ export interface CreateSanctionBody {
 export const createTrustApi = (client: ApiClient) => ({
   /** Open reports only, oldest first (contract has no status filter). */
   reports: () => client.get<ReportView[]>("/v1/admin/trust/reports"),
-  decideReport: (id: string, decision: ReportDecision, note: string) =>
-    client.send<ReportView>("POST", `/v1/admin/trust/reports/${id}/decision`, { decision, note }),
+  decideReport: (id: string, body: ReportDecisionBody) =>
+    client.send<ReportView>("POST", `/v1/admin/trust/reports/${id}/decision`, body),
   /** Not yet in openapi (pending). */
   sanctions: (status?: SanctionStatus) => client.get<SanctionView[]>("/v1/admin/trust/sanctions", { status }),
   issueSanction: (body: CreateSanctionBody) => client.send<SanctionView>("POST", "/v1/admin/trust/sanctions", body),

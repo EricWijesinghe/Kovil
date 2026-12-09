@@ -17,18 +17,23 @@ final class ChannelRouter {
     Preferences.Toggles toggles =
         category == NotifyCategory.SERVICE ? prefs.service() : prefs.marketing();
     List<NotifyChannel> chain = new ArrayList<>(NotifyChannel.values().length);
+    boolean alimtalk = toggles.sms() && category == NotifyCategory.SERVICE;
     if (toggles.push()) {
       chain.add(NotifyChannel.PUSH);
     }
     // shortcut: AlimTalk rides the service sms toggle; add a service_alimtalk column when the UI
-    // needs it.
-    if (toggles.sms() && category == NotifyCategory.SERVICE) {
+    // needs it. A user without Kakao fails the AlimTalk send and drops to the next channel.
+    if (alimtalk) {
       chain.add(NotifyChannel.ALIMTALK);
+    }
+    // Email comes right after a failed AlimTalk, before SMS (spec 고-20).
+    if (toggles.email() && alimtalk) {
+      chain.add(NotifyChannel.EMAIL);
     }
     if (toggles.sms()) {
       chain.add(NotifyChannel.SMS);
     }
-    if (toggles.email()) {
+    if (toggles.email() && !alimtalk) {
       chain.add(NotifyChannel.EMAIL);
     }
     return List.copyOf(chain);

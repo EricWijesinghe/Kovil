@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next";
 import { notFound } from "next/navigation";
 import { getProductIdsInShard } from "@/lib/api";
-import { CAMPAIGNS } from "@/content/campaigns";
 import { loadPosts } from "@/lib/content";
 import { CONTENT_LOCALES, type Locale } from "@/lib/locales";
 import { SITE_URL } from "@/lib/site";
@@ -22,7 +21,7 @@ export function generateSitemaps() {
 const STATIC_PATHS = ["", "/sell", "/blog", "/news", "/categories/clothing"];
 
 async function pathsFor(type: SitemapType, locale: Locale, shard: number): Promise<string[]> {
-  if (type === "static") return [...STATIC_PATHS, ...CAMPAIGNS.map((c) => `/campaigns/${c.slug}`)];
+  if (type === "static") return STATIC_PATHS;
   if (type === "content") {
     const blog = await loadPosts("blog", locale);
     const news = await loadPosts("news", locale);

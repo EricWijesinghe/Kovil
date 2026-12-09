@@ -4,7 +4,6 @@ import { isProduction } from "./lib/seo";
 
 const env = {
   api: process.env.NEXT_PUBLIC_API_BASE_URL ?? "",
-  ads: process.env.NEXT_PUBLIC_ADS_ORIGIN ?? "",
   media: process.env.NEXT_PUBLIC_MEDIA_ORIGIN ?? "",
 };
 

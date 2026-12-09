@@ -30,7 +30,7 @@ function aasaFor(teamId, iosBundle) {
       details: [
         {
           appIDs: [`${teamId}.${iosBundle}`],
-          components: [{ "/": "/*/products/*" }, { "/": "/*/campaigns/*" }],
+          components: [{ "/": "/*/products/*" }],
         },
       ],
     },
