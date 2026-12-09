@@ -211,10 +211,14 @@ export function demoSellerOrders(): SellerOrder[] {
     const progress = sellerProgress.get(id);
     return {
       id,
+      orderNo: o.id.toUpperCase(),
       status: progress?.status ?? o.sellerStatus,
       subtotalKrw: o.items.reduce((sum, i) => sum + i.lineTotalKrw, 0),
       items: o.items,
       shipment: progress ? progress.shipment : o.shipped ? DEMO_SHIPMENT : null,
+      paidAt: o.createdAt,
+      // demo has no business calendar: no dispatch deadline shown
+      shipDeadlineAt: null,
     };
   });
 }
