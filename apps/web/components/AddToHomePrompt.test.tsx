@@ -9,6 +9,8 @@ const labels: AddToHomeLabels = {
   body: "Get shipping alerts like an app.",
   close: "Not now",
   install: "Install KOVIL",
+  more: "See all steps",
+  moreHref: "/en/add-to-home",
   steps: ["Tap Share", "Choose Add to Home Screen"],
 };
 
@@ -41,5 +43,11 @@ describe("AddToHomePrompt", () => {
     render(<AddToHomePrompt labels={labels} />);
     expect(window.localStorage.getItem(VISITS_KEY)).toBe("1");
     expect(screen.queryByRole("complementary")).toBeNull();
+  });
+
+  it("links to the full add-to-home screen so the page is reachable", () => {
+    window.localStorage.setItem(VISITS_KEY, "1");
+    render(<AddToHomePrompt labels={labels} />);
+    expect(screen.getByRole("link", { name: "See all steps" }).getAttribute("href")).toBe("/en/add-to-home");
   });
 });
