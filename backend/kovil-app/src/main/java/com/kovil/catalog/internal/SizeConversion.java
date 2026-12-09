@@ -1,5 +1,6 @@
 package com.kovil.catalog.internal;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -27,6 +28,18 @@ final class SizeConversion {
   static Optional<Reference> lookupTop(String krSize) {
     String key = krSize == null ? "" : krSize.trim();
     return TOPS.stream().filter(r -> r.kr().equals(key)).findFirst();
+  }
+
+  /**
+   * References for the distinct sizes a product sells, in first-seen order; unknown sizes are
+   * skipped.
+   */
+  static List<Reference> forSizes(Collection<String> sizes) {
+    return sizes.stream()
+        .distinct()
+        .map(SizeConversion::lookupTop)
+        .flatMap(Optional::stream)
+        .toList();
   }
 
   /** Rounds to one decimal place, the precision shown to shoppers. */

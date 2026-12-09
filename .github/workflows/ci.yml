@@ -15,8 +15,9 @@ permissions:
   contents: read
 
 concurrency:
-  # One run per ref: a newer push supersedes older runs (keeps the shared runner queue short).
-  group: ci-${{ github.ref }}
+  # PRs: one run per ref, newer push supersedes. main: one run per commit, never cancelled,
+  # because build.yml's prod ci-gate waits for ci on that exact commit.
+  group: ci-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
   cancel-in-progress: true
 
 jobs:

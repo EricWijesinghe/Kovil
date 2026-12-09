@@ -1,0 +1,37 @@
+{
+  "auth": {
+    "passwordConfirm": "Confirm password",
+    "error": {
+      "PASSWORD_MISMATCH": "The two passwords do not match."
+    },
+    "terms": {
+      "all": "Agree to all",
+      "item": {
+        "terms": "[Required] Terms of use",
+        "privacy": "[Required] Collection and use of personal information",
+        "age14": "[Required] I am 14 or older",
+        "marketing": "[Optional] Marketing email"
+      },
+      "doc": {
+        "terms": {
+          "title": "Terms of use",
+          "translated": "Article 1 (Purpose): These terms set out the rights and duties between Kovil and members in using the Kovil shopping service.\n\nArticle 2 (Definitions): \"Member\" means a person who agreed to these terms and signed up. \"Seller\" means a business that sells goods through Kovil.\n\nArticle 3 (Orders and payment): Only members can place orders. Prices are charged in Korean won (KRW).",
+          "original": "Korean original text is pending legal review and will be published here before launch."
+        },
+        "privacy": {
+          "title": "Collection and use of personal information",
+          "translated": "We collect your email, name, date of birth and phone number to create and run your account and to deliver orders. Translation vendors outside Korea may receive message text; phone numbers and addresses are masked before translation.",
+          "original": "Korean original text is pending legal review and will be published here before launch."
+        },
+        "marketing": {
+          "title": "Deals and new arrivals (optional)",
+          "translated": "With your consent we send deals and new arrivals by email or push. You can withdraw at any time in settings. Declining does not affect your account.",
+          "original": "Korean original text is pending legal review and will be published here before launch."
+        }
+      }
+    }
+  },
+  "cart": {
+    "guestMerged": "Your guest cart was added to your account."
+  }
+}

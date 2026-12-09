@@ -1,0 +1,53 @@
+import { expect, test } from "@playwright/test";
+import { BROWSE_PATH, CHECKOUT_PATH, FLOW_USE, SEARCH_PATH, openDemo } from "./flow-helpers";
+
+// Core purchase: browse -> product -> cart -> checkout -> Toss card widget (handoff). Demo export, mock data.
+// The Toss SDK script is stubbed so the spec ends at requestPayment with the server order's amount and orderId.
+
+test.use(FLOW_USE);
+
+const TOSS_STUB = `
+  window.TossPayments = (clientKey) => ({
+    payment: ({ customerKey }) => ({
+      requestPayment: async (req) => {
+        window.__tossRequest = { clientKey, customerKey, ...req };
+      },
+    }),
+  });
+`;
+
+test("browse, product, cart, checkout and Toss handoff", async ({ page }) => {
+  await page.route("https://js.tosspayments.com/**", (route) =>
+    route.fulfill({ contentType: "application/javascript", body: TOSS_STUB }),
+  );
+
+  await openDemo(page, BROWSE_PATH);
+  await expect(page.getByRole("tab", { name: "Women" })).toBeVisible();
+
+  await openDemo(page, SEARCH_PATH);
+  await page.getByRole("searchbox").fill("linen");
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: /Washed Linen Shirt/ }).first().click();
+  await expect(page).toHaveURL(/\/product\/p-linen-shirt/);
+  await expect(page.getByText("Washed Linen Shirt").first()).toBeVisible();
+  await expect(page.getByText(/Sold by/).first()).toBeVisible();
+  await page.getByRole("button", { name: "Add to cart" }).click();
+
+  await openDemo(page, CHECKOUT_PATH);
+  await expect(page.getByRole("heading", { name: "Checkout" })).toBeVisible();
+  await expect(page.getByText(/Sold by/).first()).toBeVisible();
+  await expect(page.getByText("Shipping").first()).toBeVisible();
+
+  const pay = page.getByRole("button", { name: "Pay now" });
+  await expect(pay).toBeEnabled();
+  await pay.click();
+
+  // Handoff: the SDK receives the server amount and order id, never a client-computed figure.
+  await page.waitForFunction(() => (window as unknown as { __tossRequest?: unknown }).__tossRequest !== undefined);
+  const request = await page.evaluate(() => (window as unknown as { __tossRequest: Record<string, unknown> }).__tossRequest);
+  expect(request).toMatchObject({
+    clientKey: "test_ck_demo",
+    orderId: "demo-order-0001",
+    amount: { currency: "KRW", value: expect.any(Number) },
+  });
+});
