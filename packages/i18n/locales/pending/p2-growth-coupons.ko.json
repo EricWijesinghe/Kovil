@@ -18,5 +18,9 @@
   "coupon.product.received": "받음",
   "coupon.follow.follow": "팔로우",
   "coupon.follow.following": "팔로잉",
-  "coupon.follow.line": "팔로우하고 {{amount}} 할인 받기"
+  "coupon.follow.line": "팔로우하고 {{amount}} 할인 받기",
+  "coupon.product.getAll": "전부 받기 ({count})",
+  "coupon.product.claimError": "일부 쿠폰을 받지 못했어요. 다시 시도해 주세요.",
+  "coupon.product.retry": "다시 시도",
+  "coupon.product.loading": "쿠폰을 불러오는 중이에요…"
 }

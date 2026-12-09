@@ -37,25 +37,40 @@ class ProductTakedownNotificationsTest {
     FakeNotifyApi fake = new FakeNotifyApi();
     ProductTakedownNotifications listener = new ProductTakedownNotifications(fake);
 
+    UUID productId = UUID.randomUUID();
     listener.onProductTakenDown(
-        new ProductTakenDown(UUID.randomUUID(), 55L, "Linen shirt", TakedownReason.IMAGE_THEFT));
+        new ProductTakenDown(productId, 55L, "Linen shirt", TakedownReason.IMAGE_THEFT));
 
     assertThat(fake.recipients).containsExactly(55L);
     assertThat(fake.keys).containsExactly(TemplateKey.PRODUCT_TAKEN_DOWN);
     assertThat(fake.variables.get(0))
+        .containsEntry("productId", productId.toString())
         .containsEntry("productTitle", "Linen shirt")
-        .containsEntry("reason", "IMAGE_THEFT");
+        .containsEntry("reasonKo", "타인 이미지 도용")
+        .containsEntry("reasonEn", "Image taken from someone else");
+  }
+
+  @Test
+  void everyReasonHasAKoreanAndEnglishLabel() {
+    for (TakedownReason reason : TakedownReason.values()) {
+      assertThat(ProductTakedownNotifications.reasonLabel(reason, "ko")).isNotBlank();
+      assertThat(ProductTakedownNotifications.reasonLabel(reason, "en")).isNotBlank();
+    }
+    assertThat(ProductTakedownNotifications.reasonLabel(TakedownReason.PRICING_ERROR, "ko"))
+        .isEqualTo("가격 오류");
   }
 
   @Test
   void takedownTemplateRendersInEnglishAndKorean() {
-    Map<String, String> vars = Map.of("productTitle", "Linen shirt", "reason", "PRICING_ERROR");
+    Map<String, String> vars =
+        Map.of("productTitle", "Linen shirt", "reasonKo", "가격 오류", "reasonEn", "Pricing error");
 
     assertThat(TemplateCatalog.render(TemplateKey.PRODUCT_TAKEN_DOWN, "en-US", vars).body())
         .contains("\"Linen shirt\"")
-        .contains("PRICING_ERROR");
+        .contains("Reason: Pricing error")
+        .doesNotContain("PRICING_ERROR");
     assertThat(TemplateCatalog.render(TemplateKey.PRODUCT_TAKEN_DOWN, "ko-KR", vars).body())
         .contains("「Linen shirt」")
-        .contains("사유: PRICING_ERROR");
+        .contains("사유: 가격 오류");
   }
 }
