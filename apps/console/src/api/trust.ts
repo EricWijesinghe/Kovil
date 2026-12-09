@@ -60,6 +60,8 @@ export interface ReportDecisionBody {
   decision: ReportDecision;
   kind?: SanctionKind;
   reason?: string;
+  /** Coded catalog takedown reason; required when a product report is actioned. */
+  takedownReason?: string;
 }
 
 export interface CreateSanctionBody {

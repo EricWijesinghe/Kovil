@@ -9,14 +9,8 @@ import pendingEn from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.en
 import pendingKo from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.ko.json";
 import sellerShellEn from "@kovil/i18n/locales/pending/seller-pc-shell.en.json";
 import sellerShellKo from "@kovil/i18n/locales/pending/seller-pc-shell.ko.json";
-import categoryEn from "@kovil/i18n/locales/pending/c1-browse-pdp-03-category-sort-filter.en.json";
-import categoryKo from "@kovil/i18n/locales/pending/c1-browse-pdp-03-category-sort-filter.ko.json";
 import couponsEn from "@kovil/i18n/locales/pending/p2-growth-coupons.en.json";
 import couponsKo from "@kovil/i18n/locales/pending/p2-growth-coupons.ko.json";
-import wishlistEn from "@kovil/i18n/locales/pending/c1-browse-pdp-06-wishlist-cosmetics.en.json";
-import wishlistKo from "@kovil/i18n/locales/pending/c1-browse-pdp-06-wishlist-cosmetics.ko.json";
-import browseSearchEn from "@kovil/i18n/locales/pending/c1-browse-pdp-02-search.en.json";
-import browseSearchKo from "@kovil/i18n/locales/pending/c1-browse-pdp-02-search.ko.json";
 import searchEn from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.en.json";
 import searchKo from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.ko.json";
 import pointsModelEn from "@kovil/i18n/locales/pending/c3-points-model-mismatch.en.json";
@@ -45,8 +39,38 @@ function flattenAll(parts: Record<string, unknown>[]): Dict {
 }
 
 const BUILTIN: Partial<Record<Locale, Dict>> = {
-  en: flattenAll([en, pendingEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, quizEn, signupEn, authEn, sellerShellEn, pointsModelEn, chatUiEn, buyerChatEn, optionsShareChatEn, languageFirstEn, addrNotifySettingsEn]),
-  ko: flattenAll([ko, pendingKo, categoryKo, couponsKo, wishlistKo, searchKo, browseSearchKo, quizKo, signupKo, authKo, sellerShellKo, pointsModelKo, chatUiKo, buyerChatKo, optionsShareChatKo, languageFirstKo, addrNotifySettingsKo]),
+  en: flattenAll([
+    en,
+    pendingEn,
+    couponsEn,
+    searchEn,
+    quizEn,
+    signupEn,
+    authEn,
+    sellerShellEn,
+    pointsModelEn,
+    chatUiEn,
+    buyerChatEn,
+    optionsShareChatEn,
+    languageFirstEn,
+    addrNotifySettingsEn,
+  ]),
+  ko: flattenAll([
+    ko,
+    pendingKo,
+    couponsKo,
+    searchKo,
+    quizKo,
+    signupKo,
+    authKo,
+    sellerShellKo,
+    pointsModelKo,
+    chatUiKo,
+    buyerChatKo,
+    optionsShareChatKo,
+    languageFirstKo,
+    addrNotifySettingsKo,
+  ]),
 };
 // Cart, coupon, address, checkout-payment and seller-only strings load after mount, not in the eager dictionary (web bundle budget).
 type LocaleModule = { default: Record<string, unknown> };
@@ -65,10 +89,11 @@ const DEFERRED: Record<"en" | "ko", (() => Promise<LocaleModule>)[]> = {
   ],
 };
 const loadDeferred = (locale: "en" | "ko") =>
-  Promise.all(DEFERRED[locale].map((load) => load())).then((mods) => Object.assign({}, ...mods.map((m) => flatten(m.default))) as Dict);
+  Promise.all(DEFERRED[locale].map((load) => load())).then(
+    (mods) => Object.assign({}, ...mods.map((m) => flatten(m.default))) as Dict,
+  );
 // Other locales load on demand; each dynamic import becomes its own chunk.
-// shortcut: 14 of 21 locales have no loader yet and fall back to en, add a line here when each is translated.
-const LOADERS: Partial<Record<Locale, () => Promise<{ default: Record<string, unknown> }>>> = {
+export const LOADERS: Partial<Record<Locale, () => Promise<{ default: Record<string, unknown> }>>> = {
   ja: () => import("@kovil/i18n/locales/ja.json"),
   "zh-Hans": () => import("@kovil/i18n/locales/zh-Hans.json"),
   vi: () => import("@kovil/i18n/locales/vi.json"),
@@ -76,6 +101,18 @@ const LOADERS: Partial<Record<Locale, () => Promise<{ default: Record<string, un
   ru: () => import("@kovil/i18n/locales/ru.json"),
   ar: () => import("@kovil/i18n/locales/ar.json"),
   ur: () => import("@kovil/i18n/locales/ur.json"),
+  ne: () => import("@kovil/i18n/locales/ne.json"),
+  bn: () => import("@kovil/i18n/locales/bn.json"),
+  si: () => import("@kovil/i18n/locales/si.json"),
+  uz: () => import("@kovil/i18n/locales/uz.json"),
+  hi: () => import("@kovil/i18n/locales/hi.json"),
+  id: () => import("@kovil/i18n/locales/id.json"),
+  tl: () => import("@kovil/i18n/locales/tl.json"),
+  km: () => import("@kovil/i18n/locales/km.json"),
+  my: () => import("@kovil/i18n/locales/my.json"),
+  mn: () => import("@kovil/i18n/locales/mn.json"),
+  kk: () => import("@kovil/i18n/locales/kk.json"),
+  ky: () => import("@kovil/i18n/locales/ky.json"),
 };
 
 export function flatten(obj: Record<string, unknown>, prefix = ""): Dict {
@@ -97,13 +134,16 @@ type Ctx = {
 };
 const I18nCtx = createContext<Ctx | null>(null);
 
+/** Ordered device preferences (navigator.languages first), so the first supported entry wins. */
 function deviceLocales(): string[] {
-  const list = Intl.DateTimeFormat().resolvedOptions().locale;
-  return [list];
+  const prefs = typeof navigator !== "undefined" && Array.isArray(navigator.languages) ? [...navigator.languages] : [];
+  return [...prefs, Intl.DateTimeFormat().resolvedOptions().locale];
 }
 
 export function I18nProvider({ children, initial }: { children: ReactNode; initial?: Locale }) {
-  const [locale, setLocaleState] = useState<Locale>(initial ?? readStoredLocale() ?? pickLocale(deviceLocales()));
+  const [locale, setLocaleState] = useState<Locale>(
+    initial ?? readStoredLocale() ?? pickLocale(deviceLocales()),
+  );
   const [dicts, setDicts] = useState<Partial<Record<Locale, Dict>>>(BUILTIN);
 
   useEffect(() => {
@@ -111,15 +151,21 @@ export function I18nProvider({ children, initial }: { children: ReactNode; initi
     void Promise.all([loadDeferred("en"), loadDeferred("ko")]).then(([en, ko]) => {
       if (live) setDicts((d) => ({ ...d, en: { ...d.en, ...en }, ko: { ...d.ko, ...ko } }));
     });
-    return () => { live = false; };
+    return () => {
+      live = false;
+    };
   }, []);
 
   useEffect(() => {
     const loader = LOADERS[locale];
     if (!loader || dicts[locale]) return;
     let live = true;
-    void loader().then((m) => { if (live) setDicts((d) => ({ ...d, [locale]: flatten(m.default) })); });
-    return () => { live = false; };
+    void loader().then((m) => {
+      if (live) setDicts((d) => ({ ...d, [locale]: flatten(m.default) }));
+    });
+    return () => {
+      live = false;
+    };
   }, [locale, dicts]);
 
   useEffect(() => {

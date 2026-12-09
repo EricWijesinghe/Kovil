@@ -10,6 +10,10 @@ export type InboxItem = {
   deepLink: string | null;
   createdAt: string;
   read: boolean;
+  /** Product photo for wishlist deal rows; null otherwise. */
+  imageUrl?: string | null;
+  /** Discount rate (1 to 99) shown in pink on wishlist deal rows; null otherwise. */
+  discountPercent?: number | null;
 };
 
 export type InboxPage = { items: InboxItem[]; unreadCount: number; nextCursor: string | null };

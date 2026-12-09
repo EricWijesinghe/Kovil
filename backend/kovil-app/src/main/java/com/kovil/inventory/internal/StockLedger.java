@@ -1,12 +1,17 @@
 package com.kovil.inventory.internal;
 
 import com.kovil.inventory.api.InventoryApi;
+import com.kovil.inventory.api.ProductRestocked;
 import com.kovil.shared.web.ApiException;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.stream.Stream;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
@@ -26,9 +31,11 @@ class StockLedger implements InventoryApi {
       "Stock cannot be below units held at checkout";
 
   private final JdbcClient jdbc;
+  private final ApplicationEventPublisher events;
 
-  StockLedger(JdbcClient jdbc) {
+  StockLedger(JdbcClient jdbc, ApplicationEventPublisher events) {
     this.jdbc = jdbc;
+    this.events = events;
   }
 
   @Override
@@ -120,27 +127,39 @@ class StockLedger implements InventoryApi {
   @Override
   @Transactional
   public void release(UUID orderId) {
-    jdbc.sql(
-            """
-            WITH r AS (
-                UPDATE stock_reservation SET state = 'RELEASED'
-                WHERE order_id = :oid AND state = 'HELD'
-                RETURNING sku_id, qty)
-            UPDATE inventory_level i SET reserved = i.reserved - r.qty
-              FROM r WHERE i.sku_id = r.sku_id
-            """)
-        .param("oid", orderId)
-        .update();
-    jdbc.sql(
-            """
-            WITH r AS (
-                UPDATE stock_reservation SET state = 'RELEASED'
-                WHERE order_id = :oid AND state = 'COMMITTED'
-                RETURNING sku_id, qty)
-            UPDATE inventory_level i SET on_hand = i.on_hand + r.qty
-              FROM r WHERE i.sku_id = r.sku_id
-            """)
-        .param("oid", orderId)
-        .update();
+    List<UUID> freed =
+        jdbc.sql(
+                """
+                WITH r AS (
+                    UPDATE stock_reservation SET state = 'RELEASED'
+                    WHERE order_id = :oid AND state = 'HELD'
+                    RETURNING sku_id, qty)
+                UPDATE inventory_level i SET reserved = i.reserved - r.qty
+                  FROM r WHERE i.sku_id = r.sku_id
+                RETURNING (SELECT p.public_id FROM product_variant v
+                             JOIN products p ON p.id = v.product_id WHERE v.id = i.sku_id)
+                """)
+            .param("oid", orderId)
+            .query(UUID.class)
+            .list();
+    List<UUID> returned =
+        jdbc.sql(
+                """
+                WITH r AS (
+                    UPDATE stock_reservation SET state = 'RELEASED'
+                    WHERE order_id = :oid AND state = 'COMMITTED'
+                    RETURNING sku_id, qty)
+                UPDATE inventory_level i SET on_hand = i.on_hand + r.qty
+                  FROM r WHERE i.sku_id = r.sku_id
+                RETURNING (SELECT p.public_id FROM product_variant v
+                             JOIN products p ON p.id = v.product_id WHERE v.id = i.sku_id)
+                """)
+            .param("oid", orderId)
+            .query(UUID.class)
+            .list();
+    Stream.concat(freed.stream(), returned.stream())
+        .filter(Objects::nonNull)
+        .distinct()
+        .forEach(productId -> events.publishEvent(new ProductRestocked(productId)));
   }
 }
