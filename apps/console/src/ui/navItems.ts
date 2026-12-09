@@ -33,6 +33,7 @@ export const NAV = [
   { key: "chatEscalations", icon: "alert", to: "/chat/escalations", label: "chatDeadline.navLabel" },
   { key: "settings", icon: "settings", to: "/settings", label: "o.settings" },
   { key: "health", icon: "health", to: "/health", label: "health.title" },
+  { key: "security", icon: "shield", to: "/security", label: "security.title" },
 ] as const satisfies readonly { key: ScreenKey; to: string; label: string; icon: IconName }[];
 
 /** Nav items the role may open; hidden items are also blocked by Gate. */
