@@ -3,6 +3,7 @@ package com.kovil.catalog.internal;
 import com.kovil.catalog.api.CatalogDtos.ApproveRequest;
 import com.kovil.catalog.api.CatalogDtos.ReviewDetail;
 import com.kovil.catalog.api.CatalogDtos.ReviewItem;
+import com.kovil.catalog.api.CatalogDtos.ReviewTabCounts;
 import com.kovil.catalog.api.CatalogDtos.TakedownRequest;
 import com.kovil.catalog.api.ProductApproved;
 import com.kovil.catalog.api.ProductTakenDown;
@@ -50,6 +51,18 @@ public class ProductReviewService {
             rows, size, r -> new CatalogCursor(r.submittedAt().toString(), r.id()).position());
     return new CursorPage<>(
         page.items().stream().map(views::reviewItem).toList(), page.nextCursor());
+  }
+
+  /** Tab counts for the day: registered, edited, and products with an open report. */
+  @Transactional(readOnly = true)
+  public ReviewTabCounts counts(LocalDate day) {
+    LocalDate target = day == null ? LocalDate.now(SEOUL) : day;
+    Instant from = target.atStartOfDay(SEOUL).toInstant();
+    Instant to = target.plusDays(1).atStartOfDay(SEOUL).toInstant();
+    return new ReviewTabCounts(
+        products.countReviewWindow(from, to, false),
+        products.countReviewWindow(from, to, true),
+        products.countOpenProductReports());
   }
 
   /** Products submitted on one Seoul day (default today), any review state except drafts. */

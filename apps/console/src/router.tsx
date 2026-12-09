@@ -18,7 +18,7 @@ import { TodayProductsScreen } from "./screens/TodayProducts";
 import { SellersScreen } from "./screens/Sellers";
 import { SellerDetailScreen } from "./screens/SellerDetail";
 import { OrdersScreen } from "./screens/Orders";
-import { PointsScreen } from "./screens/Points";
+import { CouponsPointsScreen, COUPONS_POINTS_TABS, type CouponsPointsTab } from "./screens/CouponsPoints";
 import { CommunityScreen } from "./screens/Community";
 import { UsersScreen } from "./screens/Users";
 import { AdminAccountsScreen } from "./screens/AdminAccounts";
@@ -40,7 +40,6 @@ import { FunnelScreen } from "./screens/analytics/FunnelScreen";
 import { LanguagesScreen } from "./screens/analytics/LanguagesScreen";
 import { ReconBreaksScreen } from "./screens/ReconBreaks";
 import { FlagsScreen } from "./screens/Flags";
-import { CouponAdminScreen } from "./promo/CouponAdminScreen";
 import { FraudReviewScreen } from "./screens/FraudReview";
 import { OpsBriefScreen } from "./screens/OpsBrief";
 import { TrustQueueScreen } from "./trust/TrustQueueScreen";
@@ -94,7 +93,33 @@ const settingsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/set
 const settingsIntegrationsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/settings/integrations", component: IntegrationsScreen, beforeLoad: screenGuard("settings") });
 const settingsCategoryRoute = createRoute({ getParentRoute: () => rootRoute, path: "/settings/$group", component: SettingsCategoryScreen, validateSearch: keySearch, beforeLoad: screenGuard("settings") });
 
+/** One 쿠폰·포인트 screen; ?tab= picks the panel. Old coupon and points paths redirect to it. */
+const couponsPointsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/coupons-points",
+  validateSearch: (search: Record<string, unknown>): { tab: CouponsPointsTab } => ({
+    tab: COUPONS_POINTS_TABS.find((k) => k === search.tab) ?? "coupons",
+  }),
+  component: function CouponsPointsRoute() {
+    const { tab } = couponsPointsRoute.useSearch();
+    const navigate = couponsPointsRoute.useNavigate();
+    return <CouponsPointsScreen tab={tab} onTab={(next) => void navigate({ search: { tab: next } })} />;
+  },
+  beforeLoad: screenGuard("coupons"),
+});
+const legacyRedirect = (path: string, tab: CouponsPointsTab) =>
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path,
+    beforeLoad: () => {
+      throw redirect({ to: "/coupons-points", search: { tab } });
+    },
+  });
+
 const routeTree = rootRoute.addChildren([
+  couponsPointsRoute,
+  legacyRedirect("/promo/coupons", "coupons"),
+  legacyRedirect("/points", "points"),
   route("/", DashboardScreen, "dashboard"),
   route("/review", ReviewQueueScreen, "review"),
   route("/products/today", TodayProductsScreen, "review"),
@@ -103,7 +128,6 @@ const routeTree = rootRoute.addChildren([
   route("/sellers", SellersScreen, "sellers"),
   route("/sellers/$id", SellerDetailScreen, "sellers"),
   route("/orders", OrdersScreen, "orders"),
-  route("/points", PointsScreen, "points"),
   route("/community", CommunityScreen, "community"),
   route("/review-reports", ReviewReportsScreen, "reviewReports"),
   route("/seller-applications", SellerApplicationsScreen, "sellerApplications"),
@@ -115,7 +139,6 @@ const routeTree = rootRoute.addChildren([
   route("/fees", FeesScreen, "fees"),
   route("/funnel", FunnelScreen, "funnel"),
   route("/languages", LanguagesScreen, "languages"),
-  route("/promo/coupons", CouponAdminScreen, "coupons"),
   route("/users", UsersScreen, "users"),
   route("/admins", AdminAccountsScreen, "adminAccounts"),
   route("/audit", AuditScreen, "audit"),

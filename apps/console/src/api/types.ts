@@ -50,6 +50,13 @@ export interface ReviewDetail extends ReviewItem {
   categorySuggestion: CategorySuggestion | null;
 }
 
+/** Review-screen tab counts for one Seoul day. */
+export interface ReviewTabCounts {
+  registered: number;
+  edited: number;
+  reported: number;
+}
+
 export interface SellerItem {
   id: string;
   shopName: string;

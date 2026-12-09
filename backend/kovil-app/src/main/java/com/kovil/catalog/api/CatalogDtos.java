@@ -231,4 +231,10 @@ public final class CatalogDtos {
   public record TakedownRequest(TakedownReason reason, String memo) {}
 
   public record RejectRequest(String reason) {}
+
+  /**
+   * Review-screen tab counts: products registered or edited on the day, and products with an open
+   * report.
+   */
+  public record ReviewTabCounts(long registered, long edited, long reported) {}
 }
