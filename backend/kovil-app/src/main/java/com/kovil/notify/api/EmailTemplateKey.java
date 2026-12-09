@@ -45,6 +45,7 @@ public enum EmailTemplateKey {
           QNA_ANSWERED,
           REFUND_CERTIFICATE,
           PRODUCT_TAKEN_DOWN,
+          COMMISSION_CHANGED,
           VIRTUAL_ACCOUNT_REMINDER,
           REFUND_COMPLETED,
           SHIPPING_DELAYED,
