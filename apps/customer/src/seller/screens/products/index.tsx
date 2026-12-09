@@ -48,7 +48,7 @@ export default function SellerProductList() {
   if (!items) return <Screen><ListSkeleton /></Screen>;
   return (
     <Screen>
-      <Button label={t("seller.newProduct")} kind="glass" onPress={() => router.push("/(seller)/products/wizard")} />
+      <Button label={t("seller.newProduct")} kind="glass" onPress={() => router.push("/(seller)/products/new")} />
       {rowError ? <Txt variant="caption" tone={color.danger}>{rowError}</Txt> : null}
       {items.length === 0 ? <Empty text={t("seller.noProducts")} /> : items.map((p, i) => {
         const status = productStatusView(p);

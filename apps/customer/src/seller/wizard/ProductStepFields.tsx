@@ -12,7 +12,7 @@ const FITS: Fit[] = ["slim", "regular", "relaxed", "oversized"];
 const digitsOnly = (s: string) => Number(s.replace(/\D/g, "")) || 0;
 
 /** Photos are https URLs for now: the contract has no upload endpoint. */
-export function PhotosStep({ draft, set }: StepProps) {
+export function PhotosStep({ draft, set }: { draft: Pick<ProductWizardDraft, "photos">; set: (k: "photos", v: string[]) => void }) {
   const { t } = useT();
   const [url, setUrl] = useState("");
   const add = () => {

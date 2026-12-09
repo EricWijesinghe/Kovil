@@ -14,7 +14,6 @@ import com.kovil.seller.api.SellerApi;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.web.CursorPage;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -98,6 +97,12 @@ public class ProductSellerService {
     if (patch.variants() != null) {
       products.replaceVariants(row.id(), patch.variants());
     }
+    if (patch.sizeChart() != null) {
+      products.replaceSizeChart(row.id(), patch.sizeChart());
+    }
+    if (patch.images() != null) {
+      products.replaceImages(row.id(), patch.images());
+    }
     return views.sellerProduct(reload(publicId));
   }
 
@@ -112,7 +117,7 @@ public class ProductSellerService {
       throw CatalogErrors.conflict("PRICE_LOCKED", "Price is locked by an open period discount");
     }
     ProductPatch asPatch =
-        new ProductPatch(null, null, patch.priceKrw(), patch.compareAtKrw(), null);
+        new ProductPatch(null, null, patch.priceKrw(), patch.compareAtKrw(), null, null, null);
     ProductDraftValidator.validatePatch(asPatch, row.priceKrw(), row.compareAtKrw());
     products.updateFields(row.id(), merge(row, asPatch), row.categoryId());
     publishPriceChange(row, asPatch);
@@ -180,12 +185,12 @@ public class ProductSellerService {
   public SellerProduct submit(long sellerUserId, UUID publicId) {
     ProductRow row = owned(publicId, sellerUserId);
     ProductStatus next = row.status().moveTo(ProductStatus.PENDING_REVIEW);
-    Optional<String> violation =
-        autoApproval.firstViolation(
+    List<String> violations =
+        autoApproval.violations(
             new ProductCheckInput(
                 row.title(), row.description(), row.brand(), row.id(), row.categoryId()));
-    if (violation.isPresent()) {
-      throw CatalogErrors.autoCheckFailed(violation.get());
+    if (!violations.isEmpty()) {
+      throw CatalogErrors.autoCheckFailed(String.join(",", violations));
     }
     products.setStatus(row.id(), next.moveTo(ProductStatus.LIVE), null, null);
     events.publishEvent(new ProductApproved(publicId, sellerUserId));

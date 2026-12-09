@@ -37,8 +37,11 @@ export type ProductError = string; // i18n code under seller.product.error.<code
 export const stockKey = (size: string, color: string) => `${size}|${color}`.toLowerCase();
 const uniqueCount = (xs: string[]) => new Set(xs.map((x) => x.toLowerCase())).size;
 
+/** The option axes: sizes, colours and the stock matrix. Shared by the legacy and the registration wizard. */
+export type VariantAxes = Pick<ProductWizardDraft, "sizes" | "colors" | "stock">;
+
 /** Size x colour matrix to contract variants. Missing stock cells default to 0. */
-export function buildVariants(d: ProductWizardDraft): SellerProductDraft["variants"] {
+export function buildVariants(d: VariantAxes): SellerProductDraft["variants"] {
   // Stock keys may arrive in any case; normalise them the way stockKey writes them.
   const stock = Object.fromEntries(Object.entries(d.stock).map(([k, v]): [string, number] => [k.toLowerCase(), v]));
   return d.sizes.flatMap((size) =>
@@ -46,7 +49,7 @@ export function buildVariants(d: ProductWizardDraft): SellerProductDraft["varian
   );
 }
 
-function photoErrors(d: ProductWizardDraft): ProductError[] {
+export function photoErrors(d: Pick<ProductWizardDraft, "photos">): ProductError[] {
   if (d.photos.length === 0) return ["photosRequired"];
   if (d.photos.length > LIMITS.photos || d.photos.some((u) => !/^https:\/\/\S+$/.test(u))) return ["photoInvalid"];
   return [];

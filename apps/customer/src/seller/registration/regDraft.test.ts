@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as api from "../wizard/sellerApi";
-import { cosmeticErrors, emptyRegDraft, isCreatable, parseTags, saveRegDraft, submitRegistration, toAttributes, type RegDraft } from "./regDraft";
+import {
+  cosmeticErrors, cosmeticMissing, emptyRegDraft, isCreatable, optionErrors, parseTags, photoRegErrors, saveRegDraft,
+  submitRegistration, toAttributes, type RegDraft,
+} from "./regDraft";
 
 vi.mock("../wizard/sellerApi", () => ({
   createSellerDraft: vi.fn(async () => ({ id: "p-1", status: "DRAFT", reviewNote: null, version: "1" })),
@@ -123,5 +126,64 @@ describe("display attributes (S-11)", () => {
     const d = { ...full, sizeChart: [{ size: "55", chestCm: 50, lengthCm: 60 }], colorCode: "navy", colorName: "Navy" };
     expect(Object.keys(toAttributes(d))).not.toContain("sizeChart");
     expect(Object.keys(toAttributes(d))).not.toContain("color");
+  });
+});
+
+const withOptions: RegDraft = {
+  ...full,
+  photos: ["https://cdn.example.com/a.jpg"],
+  sizes: ["M", "L"],
+  colors: ["black"],
+  stock: { "m|black": 4 },
+  sizeChart: [{ size: "M", chestCm: 52 }],
+};
+
+describe("registration options and photos", () => {
+  it("creates the draft with options, photos and size chart when they are already set", async () => {
+    await saveRegDraft("tok", null, withOptions, "k");
+    expect(api.createSellerDraft).toHaveBeenCalledWith(
+      "tok",
+      expect.objectContaining({
+        variants: [
+          { size: "M", color: "black", stock: 4 },
+          { size: "L", color: "black", stock: 0 },
+        ],
+        images: ["https://cdn.example.com/a.jpg"],
+        sizeChart: [{ size: "M", chestCm: 52 }],
+      }),
+      "k",
+    );
+  });
+
+  it("PATCH leaves options out until there are some, so an empty list never reaches the server", async () => {
+    await saveRegDraft("tok", "p-1", full, "k");
+    const body = vi.mocked(api.updateSellerProduct).mock.calls[0]?.[2] as Record<string, unknown>;
+    expect(body).not.toHaveProperty("variants");
+    expect(body).toMatchObject({ images: [], sizeChart: [] });
+  });
+
+  it("PATCH sends the options when they exist", async () => {
+    await saveRegDraft("tok", "p-1", withOptions, "k");
+    const body = vi.mocked(api.updateSellerProduct).mock.calls[0]?.[2] as Record<string, unknown>;
+    expect(body).toHaveProperty("variants", expect.arrayContaining([{ size: "M", color: "black", stock: 4 }]));
+  });
+
+  it("option step needs at least one size x colour combination", () => {
+    expect(optionErrors({ sizes: [], colors: [], stock: {} })).toEqual(["optionsRequired"]);
+    expect(optionErrors({ sizes: ["M"], colors: [], stock: {} })).toEqual(["optionsRequired"]);
+    expect(optionErrors({ sizes: ["M"], colors: ["black"], stock: {} })).toEqual([]);
+  });
+
+  it("photo step needs at least one https photo", () => {
+    expect(photoRegErrors({ photos: [] })).toEqual(["photosRequired"]);
+    expect(photoRegErrors({ photos: ["http://insecure.example.com/a.jpg"] })).toEqual(["photoInvalid"]);
+    expect(photoRegErrors({ photos: ["https://cdn.example.com/a.jpg"] })).toEqual([]);
+  });
+
+  it("flags only the empty required cosmetics labels inline", () => {
+    const beauty: RegDraft = { ...full, categorySlug: "beauty", cosmetic: { ...emptyRegDraft.cosmetic, ingredients: "Water" } };
+    expect(cosmeticMissing(beauty, "ingredients")).toBe(false);
+    expect(cosmeticMissing(beauty, "expiryPeriod")).toBe(true);
+    expect(cosmeticMissing(beauty, "manufactureInfo")).toBe(false);
   });
 });

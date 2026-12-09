@@ -2,7 +2,7 @@ import { Button, Field, GlassCard, Icon, Press, Txt, color, space } from "@kovil
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useT } from "../../i18n";
-import { buildVariants, stockKey, type ProductWizardDraft } from "./productDraft";
+import { buildVariants, stockKey, type ProductWizardDraft, type VariantAxes } from "./productDraft";
 import type { DraftSetter } from "./ProductStepFields";
 import type { SizeRow } from "./sellerApi";
 
@@ -12,7 +12,10 @@ const digitsOnly = (s: string) => Number(s.replace(/\D/g, "")) || 0;
 
 
 /** Axis editor: add or remove sizes and colours, then fill the stock cell for every combination. */
-export function VariantsStep({ draft, set }: StepProps) {
+/** Non-generic setter so both the legacy wizard and the registration wizard can pass theirs. */
+export type AxisSetter = (k: keyof VariantAxes, v: VariantAxes[keyof VariantAxes]) => void;
+
+export function VariantsStep({ draft, set }: { draft: VariantAxes; set: AxisSetter }) {
   const { t } = useT();
   const [sizeInput, setSizeInput] = useState("");
   const [colorInput, setColorInput] = useState("");

@@ -3,12 +3,14 @@
     "reg": {
       "title": "상품 등록",
       "saveDraft": "임시 저장",
-      "submit": "검수 요청",
+      "submit": "등록하기",
       "step": {
         "basics": "기본 정보",
         "categoryBrand": "카테고리·브랜드",
         "exposure": "노출 정보",
-        "cosmetic": "화장품 표시"
+        "cosmetic": "화장품 표시",
+        "photos": "사진",
+        "options": "옵션"
       },
       "basics": {
         "title": "상품명",
@@ -71,12 +73,14 @@
             "knit": "니트"
           }
         },
-        "tags": "태그 (쉼표로 구분)"
+        "tags": "태그 (쉼표로 구분)",
+        "tagsHelp": "영어 검색어와도 매칭돼요."
       },
       "done": {
         "title": "등록됐어요. 지금 판매 중이에요",
         "body": "자동 검사를 통과해서 지금 바로 구매자에게 보여요.",
-        "toProducts": "상품 목록으로"
+        "toProducts": "상품 목록으로",
+        "viewConsumer": "소비자 화면 보기"
       },
       "error": {
         "titleRequired": "상품명을 입력해 주세요.",
@@ -90,7 +94,10 @@
           "manufacturer": "제조업자를 입력해 주세요.",
           "distributor": "책임판매업자를 입력해 주세요.",
           "volume": "용량을 입력해 주세요."
-        }
+        },
+        "photosRequired": "대표 이미지를 1장 이상 넣어 주세요.",
+        "photoInvalid": "이미지 주소는 https로 시작해야 해요.",
+        "optionsRequired": "사이즈나 색상 옵션을 1개 이상 넣어 주세요."
       },
       "cosmetic": {
         "field": {
@@ -112,9 +119,11 @@
       "rejected": {
         "title": "등록할 수 없어요",
         "labelMissing": "필수 표시 항목이 비어 있어요: {field}",
-        "prohibited": "상품명이나 설명에 금지된 표현이 있어요.",
+        "prohibited": "\"{word}\" 표현은 허위·과장 표현이라 쓸 수 없어요.",
         "generic": "자동 검사를 통과하지 못했어요. 필수 항목을 확인해 주세요.",
-        "fix": "고치기"
+        "fix": "고치기",
+        "missingVariant": "사이즈나 색상 옵션을 1개 이상 넣어 주세요.",
+        "missingImage": "대표 이미지를 1장 이상 넣어 주세요."
       }
     }
   }
