@@ -4,6 +4,7 @@ import { useState } from "react";
 import { LanguageRows } from "../../../src/i18n/LanguageRows";
 import type { Locale } from "../../../src/i18n/resolve";
 import { useT } from "../../../src/i18n";
+import { SurveyBand } from "../../../src/quiz/SurveyBand";
 import { useSession } from "../../../src/session/SessionProvider";
 
 /** Account hub: language picker (21 locales, ADR-029), sign-in state, seller entry only for SELLER role. */
@@ -18,6 +19,7 @@ export default function ProfileScreen() {
       <GlassCard>
         {me ? (
           <>
+            <SurveyBand />
             <Txt variant="bodyLg">{me.name}</Txt>
             <Button label={t("mypage.profile.account")} kind="glass" onPress={() => router.push("/(shop)/account")} />
             <Button label={t("mypage.profile.addresses")} kind="glass" onPress={() => router.push("/(shop)/account/addresses")} />

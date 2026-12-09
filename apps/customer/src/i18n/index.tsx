@@ -29,6 +29,8 @@ import pointsModelKo from "@kovil/i18n/locales/pending/c3-points-model-mismatch.
 import authEn from "@kovil/i18n/locales/pending/fx1.en.json";
 import authKo from "@kovil/i18n/locales/pending/fx1.ko.json";
 import quizEn from "@kovil/i18n/locales/pending/onboarding.en.json";
+import surveyAlertsEn from "@kovil/i18n/locales/pending/c14-c16-survey-alerts.en.json";
+import surveyAlertsKo from "@kovil/i18n/locales/pending/c14-c16-survey-alerts.ko.json";
 import quizKo from "@kovil/i18n/locales/pending/onboarding.ko.json";
 import signupEn from "@kovil/i18n/locales/pending/c1-signup-terms-verify.en.json";
 import signupKo from "@kovil/i18n/locales/pending/c1-signup-terms-verify.ko.json";
@@ -39,8 +41,8 @@ function flattenAll(parts: Record<string, unknown>[]): Dict {
 }
 
 const BUILTIN: Partial<Record<Locale, Dict>> = {
-  en: flattenAll([en, pendingEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, quizEn, signupEn, authEn, sellerShellEn, sellerCouponsEn, sellerIntegrationEn, pointsModelEn]),
-  ko: flattenAll([ko, pendingKo, categoryKo, couponsKo, wishlistKo, searchKo, browseSearchKo, quizKo, signupKo, authKo, sellerShellKo, sellerCouponsKo, sellerIntegrationKo, pointsModelKo]),
+  en: flattenAll([en, pendingEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, quizEn, surveyAlertsEn, signupEn, authEn, sellerShellEn, sellerCouponsEn, sellerIntegrationEn, pointsModelEn]),
+  ko: flattenAll([ko, pendingKo, categoryKo, couponsKo, wishlistKo, searchKo, browseSearchKo, quizKo, surveyAlertsKo, signupKo, authKo, sellerShellKo, sellerCouponsKo, sellerIntegrationKo, pointsModelKo]),
 };
 // Other locales load on demand; each dynamic import becomes its own chunk.
 // shortcut: 14 of 21 locales have no loader yet and fall back to en, add a line here when each is translated.

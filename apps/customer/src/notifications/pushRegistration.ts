@@ -8,16 +8,18 @@ import { useSession } from "../session/SessionProvider";
 const PROJECT_ID = process.env.EXPO_PUBLIC_EAS_PROJECT_ID;
 
 /**
- * Asks permission, fetches this install's Expo push token and registers it for the signed-in user.
- * Returns the server id (keep it for unregister on logout), or undefined when the user declines.
+ * Fetches this install's Expo push token and registers it for the signed-in user. With prompt false
+ * it only uses permission already granted and never shows the system dialog. Returns the server id
+ * (keep it for unregister on logout), or undefined when permission is not granted.
  */
 export async function registerPushDevice(
   accessToken: string,
   locale: string,
+  { prompt }: { prompt: boolean },
 ): Promise<number | undefined> {
   if (!PROJECT_ID) throw new Error("EXPO_PUBLIC_EAS_PROJECT_ID is not set");
   const current = await Notifications.getPermissionsAsync();
-  const granted = current.granted || (await Notifications.requestPermissionsAsync()).granted;
+  const granted = current.granted || (prompt && (await Notifications.requestPermissionsAsync()).granted);
   if (!granted) return undefined;
   const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId: PROJECT_ID });
   const platform = Platform.OS === "ios" ? "IOS" : "ANDROID";
@@ -34,14 +36,14 @@ export async function unregisterPushDevice(accessToken: string, id: number): Pro
   await apiRequest<void>(`/v1/me/push-tokens/${id}`, { method: "DELETE", token: accessToken });
 }
 
-/** Registers this device while signed in; unregisters when the token goes away (sign-out). */
+/** Registers this device while signed in, only when alerts are already allowed; unregisters on sign-out. */
 export function usePushRegistration(): void {
   const { token, me } = useSession();
   const locale = me?.locale;
   useEffect(() => {
     if (!token || !locale) return undefined;
     let id: number | undefined;
-    registerPushDevice(token, locale).then(
+    registerPushDevice(token, locale, { prompt: false }).then(
       (value) => {
         id = value;
       },

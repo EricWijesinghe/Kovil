@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { confirmPayment } from "../../../src/api/commerce";
 import { useCart } from "../../../src/cart/CartProvider";
 import { useT } from "../../../src/i18n";
+import { needsOrderAlertsPrompt } from "../../../src/notifications/orderAlerts";
+import { OrderAlertsCard } from "../../../src/notifications/OrderAlertsCard";
 import { parseConfirmQuery } from "../../../src/payment/redirect";
 import { useSession } from "../../../src/session/SessionProvider";
 
@@ -17,6 +19,13 @@ export default function CheckoutSuccessScreen() {
   const { reload } = useCart();
   const [failed, setFailed] = useState(false);
   const [placed, setPlaced] = useState<Placed | null>(null);
+  const [askAlerts, setAskAlerts] = useState(false);
+
+  // Alerts are asked only right after the first order (C-15); a failed lookup just skips the card.
+  useEffect(() => {
+    if (!placed || !token) return;
+    needsOrderAlertsPrompt(token).then(setAskAlerts, () => setAskAlerts(false));
+  }, [placed, token]);
 
   useEffect(() => {
     const query = parseConfirmQuery(params as Record<string, string | string[] | undefined>);
@@ -53,6 +62,7 @@ export default function CheckoutSuccessScreen() {
         <Txt variant="title" accessibilityRole="header">{t("orderDone.title")}</Txt>
         <Txt variant="bodyLg">{t("orderDone.total", { amount: formatKrw(placed.amountKrw) })}</Txt>
         <Txt variant="caption" dim>{t("orderDone.receiptSent")}</Txt>
+        {askAlerts ? <OrderAlertsCard onDone={() => setAskAlerts(false)} /> : null}
         <Button label={t("orderDone.viewOrder")} kind="glass" onPress={() => router.replace({ pathname: "/(shop)/orders/[id]", params: { id: placed.orderId } })} />
         <Button label={t("orderDone.keepShopping")} kind="glass" onPress={() => router.replace("/(shop)/(tabs)")} />
       </Screen>

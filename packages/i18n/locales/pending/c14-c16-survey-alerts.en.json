@@ -1,0 +1,14 @@
+{
+  "survey": {
+    "band": {
+      "survey": "Finish style quiz, get 20% off",
+      "guest": "Sign up and get 20% off your first order"
+    }
+  },
+  "orderAlerts": {
+    "title": "Turn on order alerts",
+    "body": "Know when it ships and arrives.",
+    "on": "Turn on",
+    "later": "Later"
+  }
+}
