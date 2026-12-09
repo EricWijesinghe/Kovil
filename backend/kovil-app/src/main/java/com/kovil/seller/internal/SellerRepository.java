@@ -136,6 +136,38 @@ class SellerRepository {
         .single();
   }
 
+  /** Agreed-at instant when the seller agreed to exactly these versions; empty otherwise. */
+  Optional<Instant> findTermsAgreedAt(long userId, String termsVersion, String feeNoticeVersion) {
+    return jdbc.sql(
+            """
+            SELECT agreed_at FROM seller_terms_agreement
+             WHERE user_id = :uid AND terms_version = :terms AND fee_notice_version = :fee
+            """)
+        .param("uid", userId)
+        .param("terms", termsVersion)
+        .param("fee", feeNoticeVersion)
+        .query((rs, n) -> rs.getTimestamp("agreed_at").toInstant())
+        .optional();
+  }
+
+  void upsertTermsAgreement(
+      long userId, String termsVersion, String feeNoticeVersion, boolean marketingOptIn) {
+    jdbc.sql(
+            """
+            INSERT INTO seller_terms_agreement (user_id, terms_version, fee_notice_version,
+              marketing_opt_in, agreed_at)
+            VALUES (:uid, :terms, :fee, :marketing, now())
+            ON CONFLICT (user_id) DO UPDATE SET terms_version = EXCLUDED.terms_version,
+              fee_notice_version = EXCLUDED.fee_notice_version,
+              marketing_opt_in = EXCLUDED.marketing_opt_in, agreed_at = now()
+            """)
+        .param("uid", userId)
+        .param("terms", termsVersion)
+        .param("fee", feeNoticeVersion)
+        .param("marketing", marketingOptIn)
+        .update();
+  }
+
   boolean profileExistsForRegNo(String regNoBidx) {
     return jdbc.sql("SELECT EXISTS (SELECT 1 FROM seller_profiles WHERE reg_no_bidx = :bidx)")
         .param("bidx", regNoBidx)

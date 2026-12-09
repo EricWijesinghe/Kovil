@@ -4698,6 +4698,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/seller/terms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Current seller terms versions and whether I agreed to them (approved sellers) */
+        get: operations["getMySellerTerms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/terms/agreement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Agree to the seller terms, fee notice and personal-data entrustment (S-03) */
+        post: operations["agreeMySellerTerms"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/seller/ads/campaigns": {
         parameters: {
             query?: never;
@@ -5081,6 +5115,24 @@ export interface components {
         SellerProductPage: components["schemas"]["CursorPageInfo"] & {
             items: components["schemas"]["SellerProduct"][];
         };
+        /** @description Required clauses must all be true and versions must be the current ones (400 otherwise). */
+        TermsAgreement: {
+            termsVersion: string;
+            feeNoticeVersion: string;
+            termsAccepted: boolean;
+            feeNoticeAccepted: boolean;
+            privacyEntrustmentAccepted: boolean;
+            /** @description Optional clause; default false. */
+            marketingOptIn?: boolean;
+        };
+        TermsStatus: {
+            termsVersion: string;
+            feeNoticeVersion: string;
+            /** @description True when the seller agreed to these exact versions. */
+            agreed: boolean;
+            /** Format: date-time */
+            agreedAt?: string | null;
+        };
         SellerApplicationDraft: {
             /** @enum {string} */
             businessType: "INDIVIDUAL" | "CORP";
@@ -5102,6 +5154,8 @@ export interface components {
             /** @enum {string} */
             status: "REQUESTED" | "VERIFYING" | "APPROVED" | "REJECTED";
             reviewNote?: string | null;
+            /** @description Set only when REJECTED. The applicant's own submitted details, for correction and resubmission. */
+            draft?: components["schemas"]["SellerApplicationDraft"];
             /** Format: date-time */
             submittedAt: string;
             /** Format: date-time */
@@ -15715,8 +15769,73 @@ export interface operations {
             };
             400: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
-            /** @description NO_OPEN_APPLICATION when no REQUESTED or VERIFYING application exists */
+            /** @description NO_OPEN_APPLICATION when no REQUESTED or VERIFYING application exists and the latest one is not REJECTED */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getMySellerTerms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Terms status */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TermsStatus"];
+                };
+            };
+            /** @description SELLER grant missing (code AUTH_FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    agreeMySellerTerms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TermsAgreement"];
+            };
+        };
+        responses: {
+            /** @description Recorded; returns the terms status */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TermsStatus"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            /** @description SELLER grant missing (code AUTH_FORBIDDEN) */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

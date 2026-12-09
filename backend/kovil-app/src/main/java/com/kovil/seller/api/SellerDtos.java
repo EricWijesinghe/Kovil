@@ -25,8 +25,32 @@ public final class SellerDtos {
       String contact,
       Address address) {}
 
+  /**
+   * Application status for the applicant. draft is set only for REJECTED applications, so the
+   * applicant can correct and resubmit the same details (owner-only; identity fields decrypted).
+   */
   public record ApplicationView(
-      UUID id, String status, String reviewNote, Instant submittedAt, Instant updatedAt) {}
+      UUID id,
+      String status,
+      String reviewNote,
+      Instant submittedAt,
+      Instant updatedAt,
+      ApplicationDraft draft) {}
+
+  /** Required clauses (terms, fee notice, personal-data entrustment) must all be true. */
+  public record TermsAgreement(
+      String termsVersion,
+      String feeNoticeVersion,
+      boolean termsAccepted,
+      boolean feeNoticeAccepted,
+      boolean privacyEntrustmentAccepted,
+      boolean marketingOptIn) {}
+
+  /**
+   * Current terms versions; agreedAt is null until the approved seller agreed to these versions.
+   */
+  public record TermsStatus(
+      String termsVersion, String feeNoticeVersion, boolean agreed, Instant agreedAt) {}
 
   public record ProfileView(
       String displayName,

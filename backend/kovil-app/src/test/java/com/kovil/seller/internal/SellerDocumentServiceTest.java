@@ -14,6 +14,7 @@ import com.kovil.media.api.MediaApi;
 import com.kovil.media.api.MediaPurpose;
 import com.kovil.shared.error.ProblemException;
 import com.kovil.shared.web.ApiException;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -28,7 +29,7 @@ class SellerDocumentServiceTest {
 
   @Test
   void attachesReadyOwnedUploadToOpenApplication() {
-    when(repo.findOpenByUser(7L)).thenReturn(Optional.of(mock(ApplicationRow.class)));
+    when(repo.findLatestByUser(7L)).thenReturn(Optional.of(row(SellerApplicationStatus.REQUESTED)));
 
     service.attach(7L, "BUSINESS_REG", mediaId);
 
@@ -44,8 +45,17 @@ class SellerDocumentServiceTest {
   }
 
   @Test
+  void acceptsCorrectedDocumentsWhileApplicationIsRejected() {
+    when(repo.findLatestByUser(7L)).thenReturn(Optional.of(row(SellerApplicationStatus.REJECTED)));
+
+    service.attach(7L, "SALES_REG", mediaId);
+
+    verify(repo).upsertDocument(7L, "SALES_REG", mediaId);
+  }
+
+  @Test
   void requiresAnOpenApplication() {
-    when(repo.findOpenByUser(7L)).thenReturn(Optional.empty());
+    when(repo.findLatestByUser(7L)).thenReturn(Optional.of(row(SellerApplicationStatus.APPROVED)));
 
     assertThatThrownBy(() -> service.attach(7L, "SALES_REG", mediaId))
         .isInstanceOf(ApiException.class)
@@ -56,7 +66,7 @@ class SellerDocumentServiceTest {
 
   @Test
   void foreignOrUnreadyMediaIsNotRecorded() {
-    when(repo.findOpenByUser(7L)).thenReturn(Optional.of(mock(ApplicationRow.class)));
+    when(repo.findLatestByUser(7L)).thenReturn(Optional.of(row(SellerApplicationStatus.REQUESTED)));
     org.mockito.Mockito.doThrow(
             new ProblemException(org.springframework.http.HttpStatus.NOT_FOUND, "NOT_FOUND", "x"))
         .when(media)
@@ -65,5 +75,10 @@ class SellerDocumentServiceTest {
     assertThatThrownBy(() -> service.attach(7L, "SALES_REG", mediaId))
         .isInstanceOf(ProblemException.class);
     verify(repo, never()).upsertDocument(anyLong(), any(), any());
+  }
+
+  private static ApplicationRow row(SellerApplicationStatus status) {
+    Instant now = Instant.parse("2026-12-08T00:00:00Z");
+    return new ApplicationRow(1L, UUID.randomUUID(), status, null, now, now, null);
   }
 }
