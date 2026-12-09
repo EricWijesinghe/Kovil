@@ -4,7 +4,6 @@ import { useState } from "react";
 import { api } from "../api/instance";
 import type { Me } from "../api/types";
 import { LOCALE, setConsoleLocale, t } from "../i18n/useT";
-import { Badge } from "./primitives";
 import { DemoRoleSwitch } from "../demo/RoleSwitch";
 import { AdminChip } from "./AdminChip";
 import { KovilWordmark } from "./KovilWordmark";
@@ -35,7 +34,7 @@ export function Shell({ me }: { me: Me }) {
         <div className="flex items-center gap-2.5 border-b border-console-side-line px-2 pb-3 pt-1">
           <KovilWordmark />
           <AdminChip />
-          {__DEMO__ ? <Badge label="Demo" tone="saffron" /> : null}
+          {__DEMO__ ? <span className="inline-flex rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-medium text-console-side-text">Demo</span> : null}
         </div>
         {__DEMO__ ? <DemoRoleSwitch current={me.role} /> : null}
         <nav aria-label={t("cn.nav")} className="-mx-1 flex gap-1 overflow-x-auto px-1 md:mx-0 md:flex-1 md:flex-col md:overflow-y-auto md:px-0">
