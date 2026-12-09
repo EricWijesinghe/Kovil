@@ -14,7 +14,7 @@ resource "cloudflare_ruleset" "origin_header" {
   kind        = "zone"
   phase       = "http_request_late_transform"
   description = "Attach X-Origin-Secret for the API origin"
-  rules = [{
+  rules = concat([{
     action      = "rewrite"
     expression  = "(http.host eq \"${var.api_hostname}\")"
     description = "API origin lock"
@@ -27,5 +27,18 @@ resource "cloudflare_ruleset" "origin_header" {
         }
       }
     }
-  }]
+    }], [for host, secret in var.extra_origin_hosts : {
+    action      = "rewrite"
+    expression  = "(http.host eq \"${host}\")"
+    description = "API origin lock (${host})"
+    enabled     = true
+    action_parameters = {
+      headers = {
+        "X-Origin-Secret" = {
+          operation = "set"
+          value     = secret
+        }
+      }
+    }
+  }])
 }
