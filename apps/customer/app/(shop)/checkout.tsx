@@ -1,11 +1,11 @@
-import { Button, Glass, Screen, Txt, color, formatKrw, radius, space } from "@kovil/ui";
+import { Button, Glass, GlassCard, Press, Screen, Txt, color, formatKrw, radius, space } from "@kovil/ui";
 import { useEffect, useRef, useState } from "react";
 import { Platform, View } from "react-native";
 import { createCheckout, newIdempotencyKey } from "../../src/api/commerce";
 import { listMyCoupons, previewCheckout, type CheckoutPreview, type WalletCoupon } from "../../src/api/coupons";
 import { getPointsBalance, type PointsBalance } from "../../src/api/points";
 import { useCart } from "../../src/cart/CartProvider";
-import { CouponApplyPanel } from "../../src/coupons/CouponApplyPanel";
+import { CouponSheet } from "../../src/coupons/CouponSheet";
 import { discountLines, pickBestCombo, usableCoupons } from "../../src/coupons/couponMath";
 import { useT } from "../../src/i18n";
 import { requestTossPayment } from "../../src/payment/toss";
@@ -33,6 +33,7 @@ export default function CheckoutScreen() {
   const [error, setError] = useState<string | null>(null);
   const [wallet, setWallet] = useState<WalletCoupon[]>([]);
   const [couponIds, setCouponIds] = useState<string[]>([]);
+  const [couponSheetOpen, setCouponSheetOpen] = useState(false);
   const [preview, setPreview] = useState<CheckoutPreview | null>(null);
   const [balance, setBalance] = useState<PointsBalance | null>(null);
   const [points, setPoints] = useState(0);
@@ -116,7 +117,23 @@ export default function CheckoutScreen() {
       {sellers.map((seller) => (
         <SellerCheckoutBlock key={seller.sellerId} seller={seller} />
       ))}
-      <CouponApplyPanel coupons={usable} selected={couponIds} onChange={changeCoupons} />
+      <Press onPress={() => setCouponSheetOpen(true)} accessibilityRole="button" accessibilityLabel={t("promo.checkout.applyTitle")}>
+        <GlassCard>
+          <Row
+            label={t("promo.checkout.open", { count: usable.length })}
+            value={couponIds.length > 0 ? `-${formatKrw(discount)}` : t("promo.checkout.none")}
+            tone={couponIds.length > 0 ? color.savings.text : undefined}
+          />
+        </GlassCard>
+      </Press>
+      <CouponSheet
+        visible={couponSheetOpen}
+        onClose={() => setCouponSheetOpen(false)}
+        coupons={usable}
+        selected={couponIds}
+        itemsKrw={total}
+        onChange={changeCoupons}
+      />
       {balance && balance.balance > 0 ? (
         <PointsInputBlock balance={balance.balance} itemsKrw={total} value={points} onChange={changePoints} />
       ) : null}
