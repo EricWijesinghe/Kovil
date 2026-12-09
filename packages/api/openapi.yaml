@@ -682,6 +682,12 @@ paths:
         schema:
           type: boolean
           default: false
+      - name: exact
+        in: query
+        description: Skip the typo correction and search the text as typed (first page only)
+        schema:
+          type: boolean
+          default: false
       - name: sort
         in: query
         description: RELEVANCE is the default when q is set. The sort is part of the opaque cursor; do not reuse a cursor across sorts.
@@ -1568,6 +1574,30 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '503':
+          description: Toss checkout not configured (PAYMENTS_NOT_CONFIGURED). No order is created and the cart is kept.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/orders/resumable:
+    get:
+      operationId: listResumableCheckouts
+      summary: Unpaid orders whose payment can still be reopened (resume banner)
+      x-permission: self (CUSTOMER)
+      tags:
+      - checkout
+      responses:
+        '200':
+          description: Resumable checkouts, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ResumableCheckout'
         default:
           $ref: '#/components/responses/Problem'
   /v1/orders/{id}:
@@ -1588,6 +1618,32 @@ paths:
                 $ref: '#/components/schemas/Order'
         '404':
           $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/orders/{id}/resume:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    post:
+      operationId: resumeCheckout
+      summary: Re-check an unpaid order (stock re-held, coupons re-reserved, amount compared) before its payment reopens
+      x-permission: self (CUSTOMER, own rows only)
+      tags:
+      - checkout
+      responses:
+        '200':
+          description: Re-check passed; stock hold and payment intent extended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResumableCheckout'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          description: 'Stock short (OUT_OF_STOCK), price changed (PRICE_CHANGED) or payment no longer resumable (ORDER_STATE_CONFLICT). Nothing changes on failure.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         default:
           $ref: '#/components/responses/Problem'
   /v1/orders/{id}/cancel:
@@ -7621,6 +7677,11 @@ components:
           type:
           - string
           - 'null'
+        coverImageKey:
+          description: Storage key of the category photo circle image; null until ops uploads one
+          type:
+          - string
+          - 'null'
         children:
           type: array
           items:
@@ -7668,6 +7729,16 @@ components:
             nullable: true
             description: Present only when facets=true on the first page
             $ref: '#/components/schemas/SearchFacets'
+          didYouMean:
+            type:
+            - string
+            - 'null'
+            description: Set when a typo fix produced these results on the first page; null otherwise
+          similar:
+            type: array
+            description: Popular items in the same category, filled only when a first-page text search finds nothing
+            items:
+              $ref: '#/components/schemas/ProductSummary'
     SearchFacets:
       type: object
       required:
@@ -8665,6 +8736,21 @@ components:
           type: string
           maxLength: 300
           description: Stable per-user key for Toss (UNVERIFIED format; spike in P3)
+    ResumableCheckout:
+      type: object
+      required:
+      - orderId
+      - totalKrw
+      - expiresAt
+      properties:
+        orderId:
+          $ref: '#/components/schemas/Id'
+        totalKrw:
+          $ref: '#/components/schemas/Money'
+        expiresAt:
+          type: string
+          format: date-time
+          description: Stock reservation expiry (15 min from the last re-check)
     CheckoutOrder:
       type: object
       required:
@@ -10569,13 +10655,17 @@ components:
           maxLength: 32
     CheckoutPreviewRequest:
       type: object
+      description: Null couponIds picks the largest-discount combination; null or 0 points spends none.
       properties:
         couponIds:
-          type: array
+          type: [array, "null"]
           maxItems: 2
           items:
             type: string
             format: uuid
+        points:
+          type: [integer, "null"]
+          format: int64
     CheckoutPreview:
       type: object
       required:
@@ -10592,6 +10682,14 @@ components:
         totalKrw:
           type: integer
           format: int64
+        pointsKrw:
+          type: integer
+          format: int64
+        couponIds:
+          type: array
+          items:
+            type: string
+            format: uuid
     CouponView:
       type: object
       properties:

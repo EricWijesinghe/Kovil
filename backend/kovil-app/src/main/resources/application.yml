@@ -15,6 +15,15 @@ spring:
     url: ${DATABASE_URL}
     username: ${DATABASE_USER}
     password: ${DATABASE_PASSWORD}
+  data:
+    redis:
+      # Valkey (ADR-006). Nothing connects unless kovil.scale.valkey.enabled=true. TLS on by default (ElastiCache transit encryption).
+      host: ${VALKEY_HOST:localhost}
+      port: ${VALKEY_PORT:6379}
+      ssl:
+        enabled: ${VALKEY_TLS:true}
+      connect-timeout: 200ms
+      timeout: 200ms
 
 server:
   port: ${PORT:8080}
@@ -43,10 +52,22 @@ management:
     health:
       probes:
         enabled: true
+  health:
+    # Valkey is optional (read-through cache and rate limits fall back locally); never fail readiness on it.
+    redis:
+      enabled: false
 
 # Auth and PII keys: required at startup, no defaults (fail fast). Local dev sets them from a
 # gitignored env file. Generate the JWK with ECKeyGenerator(Curve.P_256); keys are never logged.
 kovil:
+  scale:
+    valkey:
+      enabled: ${KOVIL_SCALE_VALKEY_ENABLED:false}
+  db:
+    replica:
+      # Read-only transactions go to the replica when enabled (shared/db). Off: single DataSource.
+      enabled: ${KOVIL_DB_REPLICA_ENABLED:false}
+      url: ${KOVIL_DB_REPLICA_URL:}
   # First-run DEVELOPER grant (DeveloperBootstrap). Armed only when KOVIL_BOOTSTRAP_DEVELOPER_TOKEN is set
   # (Secrets Manager). Unset token = disabled, in every environment.
   bootstrap:
@@ -54,6 +75,11 @@ kovil:
       email: ${KOVIL_BOOTSTRAP_DEVELOPER_EMAIL:EricWijesinghe@hotmail.com}
       display-name: ${KOVIL_BOOTSTRAP_DEVELOPER_NAME:Eric Wijesinghe}
       token: ${KOVIL_BOOTSTRAP_DEVELOPER_TOKEN:}
+  # Toss redirect targets. successUrl = app-base-url/checkout/success, failUrl = api-base-url/v1/payments/fail.
+  checkout:
+    app-base-url: ${KOVIL_CHECKOUT_APP_BASE_URL:https://app.kovilstyle.com}
+    api-base-url: ${KOVIL_CHECKOUT_API_BASE_URL:https://api.kovilstyle.com}
+    fail-redirect: ${KOVIL_CHECKOUT_APP_BASE_URL:https://app.kovilstyle.com}/checkout/fail
   crypto:
     data-key: ${KOVIL_DATA_KEY}
     blind-index-key: ${KOVIL_BLIND_INDEX_KEY}

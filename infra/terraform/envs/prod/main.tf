@@ -9,6 +9,10 @@ locals {
     NOTIFY_EVENTS_QUEUE_URL  = module.notify_events.queue_url
     SELLER_EVENTS_QUEUE_URL  = module.seller_events.queue_url
     JUSO_BASE_URL            = var.juso_base_url
+    # Valkey read-through cache and shared rate limits (kovil.scale.valkey.*). Flag stays false until the
+    # cache-cdn load gate passes on staging; the app falls back to the database and local buckets either way.
+    VALKEY_HOST                = module.cache.primary_endpoint_address
+    KOVIL_SCALE_VALKEY_ENABLED = "false"
   }
   db_secret_arns = {
     DATABASE_PASSWORD = "${module.db.master_user_secret_arn}:password::"
@@ -126,6 +130,9 @@ module "worker" {
   secret_kms_key_arns        = [module.db.kms_key_arn, aws_kms_key.secrets.arn]
   has_task_policy            = true
   task_policy_json           = data.aws_iam_policy_document.worker_task.json
+  autoscaling_min            = var.worker_desired_count
+  autoscaling_max            = var.worker_max_count
+  queue_name                 = module.notify_events.queue_name
 }
 
 module "budget" {

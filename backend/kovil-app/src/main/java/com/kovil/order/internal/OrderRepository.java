@@ -217,6 +217,20 @@ class OrderRepository {
         .list();
   }
 
+  /** Unpaid orders whose reservation is still live: candidates for resuming payment. */
+  List<OrderRow> pendingForBuyer(long buyerId, Instant now, int limit) {
+    return jdbc.sql(
+            "SELECT "
+                + ORDER_COLUMNS
+                + " FROM orders o WHERE o.buyer_id = :buyer AND o.status = 'PENDING_PAYMENT'"
+                + " AND o.reservation_expires_at > :now ORDER BY o.created_at DESC, o.id DESC LIMIT :limit")
+        .param("buyer", buyerId)
+        .param("now", Timestamp.from(now))
+        .param("limit", limit)
+        .query(OrderRepository::orderRow)
+        .list();
+  }
+
   List<OrderRow> buyerOrders(long buyerId, UUID after, int limit) {
     return jdbc.sql(
             "SELECT "

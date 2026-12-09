@@ -638,6 +638,7 @@
     "payNow": "立即付款",
     "checkoutError": "无法开始结算，请检查购物车后重试。",
     "nativePaymentPending": "应用内支付暂未开放，请先通过网页完成付款。",
+    "paymentsSettingUp": "支付功能正在筹备中，请稍后再试。",
     "confirming": "正在确认您的付款…",
     "paymentFailed": "付款未完成",
     "paymentFailedHint": "未产生任何扣款。您可以从购物车重新尝试。",

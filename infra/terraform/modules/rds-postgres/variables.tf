@@ -39,3 +39,15 @@ variable "deletion_protection" {
   type    = bool
   default = true
 }
+
+variable "read_replica_count" {
+  type        = number
+  default     = 0
+  description = "RDS read replicas of the writer. 0 = none (app runs single DataSource)."
+}
+
+variable "read_replica_instance_class" {
+  type        = string
+  default     = null
+  description = "Defaults to instance_class."
+}

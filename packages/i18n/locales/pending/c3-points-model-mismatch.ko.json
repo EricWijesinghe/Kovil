@@ -1,0 +1,19 @@
+{
+  "points.kind.EARN_REVIEW": "리뷰 적립",
+  "points.kind.EARN_OOTD": "OOTD 적립",
+  "points.kind.EARN_COMMENT": "댓글 적립",
+  "points.kind.EARN_REFERRAL": "추천 적립",
+  "points.kind.EARN_PRICE_PROTECTION": "가격 보호 환급",
+  "points.earnTable.title": "포인트 받는 방법",
+  "points.earnTable.review": "리뷰 작성",
+  "points.earnTable.photoReview": "사진 리뷰",
+  "points.earnTable.ootd": "OOTD 등록",
+  "points.earnTable.comment": "댓글 작성",
+  "points.earnTable.amount": "{points}P",
+  "points.filter.all": "전체",
+  "points.filter.earned": "적립",
+  "points.filter.used": "사용",
+  "points.filter.expired": "소멸",
+  "points.valueNote": "1P = 1원",
+  "points.minUseNote": "{points}P부터 사용할 수 있어요"
+}

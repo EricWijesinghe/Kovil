@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class FinanceGate {
 
-  static final String PC_ONLY_CODE = "finance_pc_only";
+  public static final String PC_ONLY_CODE = "finance_pc_only";
 
   private static final Pattern MOBILE =
       Pattern.compile("Android|iPhone|iPad|iPod|Mobile|Windows Phone", Pattern.CASE_INSENSITIVE);
@@ -39,7 +39,7 @@ public class FinanceGate {
     }
   }
 
-  static boolean isMobile(String userAgent) {
+  public static boolean isMobile(String userAgent) {
     return userAgent != null && MOBILE.matcher(userAgent).find();
   }
 }

@@ -5,6 +5,7 @@ import type {
   AdminMeDto, AdminUser, AdminUserDto, AuditEntry, ChangeRequest, KpiSummary, LoginChallenge,
   AdminOrderItem, ExceptionRefundBody, Me, Page, PaymentExceptionRow, PaymentRefunds, Payout, VirtualAccountRow, PayoutStatus, ReconciliationReport, WeeklyStatement, ReviewDetail, ReviewItem, SellerItem, SettingItem,
   TrackingAnomalyItem, TrackingAnomalyType,
+  FeeChangeResult, FeeVersion, PaymentFee, PaymentFeeMethod,
 } from "./types";
 
 /** Order search filters; empty values are dropped from the query string. */
@@ -48,7 +49,8 @@ export const createAdminApi = (api: ApiClient) => ({
   users: (q: string, cursor?: string) =>
     api.get<Page<AdminUserDto>>("/v1/admin/users", { q, cursor }).then((p) => ({ ...p, items: p.items.map(toUser) })),
   /** One atomic call: the server swaps the primary role in a single transaction (no two-role state on partial failure). */
-  setRole: (id: string, next: Role) => api.send<void>("PUT", `/v1/admin/users/${id}/role`, { role: next }),
+  setRole: (id: string, next: Role, reason?: string) =>
+    api.send<void>("PUT", `/v1/admin/users/${id}/role`, reason === undefined ? { role: next } : { role: next, reason }),
   setStatus: (id: string, status: "ACTIVE" | "LOCKED") => api.send<void>("PATCH", `/v1/admin/users/${id}/status`, { status }),
 
   audit: (filter: { actor?: string; action?: string; from?: string; to?: string }, cursor?: string) =>
@@ -67,6 +69,12 @@ export const createAdminApi = (api: ApiClient) => ({
   /** Exchanges a TOTP code for a 5 min step-up token (POST /v1/auth/step-up). */
   stepUp: (code: string) => api.send<StepUpIssued>("POST", "/v1/auth/step-up", { code }),
   rejectPayout: (id: string) => api.send<Payout>("POST", `/v1/admin/payouts/${id}/reject`),
+  feeCommission: () => api.get<FeeVersion[]>("/v1/admin/fee-policies/commission"),
+  changeCommissionFee: (body: { categoryId: number | null; rateBp: number; effectiveFrom?: string | undefined }) =>
+    api.send<FeeChangeResult>("POST", "/v1/admin/fee-policies/commission", body),
+  feePaymentMethods: () => api.get<PaymentFee[]>("/v1/admin/fee-policies/payment-methods"),
+  changePaymentFee: (body: { method: PaymentFeeMethod; rateBp: number; effectiveFrom?: string | undefined }) =>
+    api.send<FeeChangeResult>("POST", "/v1/admin/fee-policies/payment-methods", body),
   proposePayoutBatch: () => api.send<{ batchId: string; proposed: number }>("POST", "/v1/admin/payouts/batches"),
   reconciliation: (date?: string) => api.get<ReconciliationReport>("/v1/admin/settlement/reconciliation", { date }),
   refundLookup: (orderId: string, overseasOnly: boolean) =>

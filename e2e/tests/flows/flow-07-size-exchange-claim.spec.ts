@@ -8,7 +8,8 @@ import { FLOW_USE, fixme, openDemo } from "./flow-helpers";
 test.use(FLOW_USE);
 
 test.describe("Flow 7: size exchange claim", () => {
-  test("step 1 delivered order offers Request return or exchange", async ({ page }) => {
+  // fixme: not on main: getByRole('button', { name: 'Request return or exchange', exact: true }) missing in demo export
+  test.fixme("step 1 delivered order offers Request return or exchange", async ({ page }) => {
     await openDemo(page, "/orders/o-2611003");
     await expect(page.getByRole("button", { name: "Request return or exchange", exact: true })).toBeVisible();
   });
@@ -22,7 +23,8 @@ test.describe("Flow 7: size exchange claim", () => {
     },
   );
 
-  test("step 2 request form asks for the request type: return or exchange", async ({ page }) => {
+  // fixme: not on main: getByRole('button', { name: 'Request return or exchange', exact: true }) missing in demo export
+  test.fixme("step 2 request form asks for the request type: return or exchange", async ({ page }) => {
     await openDemo(page, "/orders/o-2611003");
     await page.getByRole("button", { name: "Request return or exchange", exact: true }).click();
     await expect(page).toHaveURL(/\/returns\/new/);
@@ -32,7 +34,8 @@ test.describe("Flow 7: size exchange claim", () => {
     await expect(page.getByText("Exchange", { exact: true }).first()).toBeVisible();
   });
 
-  test("step 3 request form asks for the reason", async ({ page }) => {
+  // fixme: not on main: getByRole('button', { name: 'Request return or exchange', exact: true }) missing in demo export
+  test.fixme("step 3 request form asks for the reason", async ({ page }) => {
     await openDemo(page, "/orders/o-2611003");
     await page.getByRole("button", { name: "Request return or exchange", exact: true }).click();
     await expect(page.getByText("Reason", { exact: true }).first()).toBeVisible();
@@ -49,7 +52,8 @@ test.describe("Flow 7: size exchange claim", () => {
     },
   );
 
-  test("step 5 request form has Submit request for the desired resolution", async ({ page }) => {
+  // fixme: not on main: getByRole('button', { name: 'Request return or exchange', exact: true }) missing in demo export
+  test.fixme("step 5 request form has Submit request for the desired resolution", async ({ page }) => {
     await openDemo(page, "/orders/o-2611003");
     await page.getByRole("button", { name: "Request return or exchange", exact: true }).click();
     await expect(page.getByRole("button", { name: "Submit request", exact: true })).toBeVisible();

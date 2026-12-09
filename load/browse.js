@@ -1,11 +1,11 @@
 import http from 'k6/http';
 import { sleep } from 'k6';
-import { BASE_URL, scenario, THRESHOLDS } from './lib/config.js';
+import { BASE_URL, isRamp, RAMP_THRESHOLDS, scenario, THRESHOLDS } from './lib/config.js';
 import { okOrThrottled } from './lib/checks.js';
 
 export const options = {
   scenarios: { browse: scenario('browse', 'browse') },
-  thresholds: THRESHOLDS.browse,
+  thresholds: isRamp() ? RAMP_THRESHOLDS.browse : THRESHOLDS.browse,
 };
 
 // Catalog browse: category list, then a category product page, then one product detail.

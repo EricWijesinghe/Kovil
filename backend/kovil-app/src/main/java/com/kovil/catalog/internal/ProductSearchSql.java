@@ -19,7 +19,8 @@ final class ProductSearchSql {
           + " UNION ALL SELECT c.id FROM categories c JOIN tree t ON c.parent_id = t.id) SELECT id FROM tree";
   private static final String TEXT_MATCH =
       " AND (p.search_doc @@ plainto_tsquery('simple', :q) OR p.title % :q OR p.brand % :q"
-          + " OR p.title ILIKE :like OR p.brand ILIKE :like";
+          + " OR p.title ILIKE :like OR p.brand ILIKE :like"
+          + " OR p.title ILIKE :koLike OR p.brand ILIKE :koLike";
   private static final String SEMANTIC_MATCH =
       " OR (p.embedding IS NOT NULL AND 1 - (p.embedding <=> CAST(:qvec AS vector)) >= :minSim)";
   // legacy: correlated count over order_lines per candidate row; used until product_sales_count
@@ -85,6 +86,7 @@ final class ProductSearchSql {
     sql.append(")");
     params.put("q", text);
     params.put("like", "%" + SearchText.escapeLike(text) + "%");
+    params.put("koLike", "%" + SearchText.escapeLike(SearchTermMap.toKorean(text)) + "%");
   }
 
   private static void addAttributes(StringBuilder sql, Map<String, Object> params, ProductQuery q) {

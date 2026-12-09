@@ -9,6 +9,7 @@ interface SessionApi {
   hasRole: (role: Role) => boolean;
   start: (session: Session) => void;
   end: () => void;
+  setName: (name: string) => void;
 }
 
 const SessionCtx = createContext<SessionApi | null>(null);
@@ -18,13 +19,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(() => (DEMO ? DEMO_SESSION : null));
   const start = useCallback((s: Session) => setSession(s), []);
   const end = useCallback(() => setSession(null), []);
+  const setName = useCallback((name: string) => setSession((s) => (s ? { ...s, me: { ...s.me, name } } : s)), []);
   const value = useMemo<SessionApi>(() => ({
     me: session?.me ?? null,
     token: session?.accessToken,
     hasRole: (role) => session?.me.roles.includes(role) ?? false,
     start,
     end,
-  }), [session, start, end]);
+    setName,
+  }), [session, start, end, setName]);
   return <SessionCtx.Provider value={value}>{children}</SessionCtx.Provider>;
 }
 
