@@ -32,7 +32,11 @@ public class UserLookupRepository {
       Instant lastActionAt) {}
 
   /** A name-search hit with its encrypted phone for masking. */
-  public record NameRow(long id, UUID publicId, String displayName, byte[] phoneEnc) {}
+  public record NameRow(
+      long id, UUID publicId, String displayName, byte[] phoneEnc, byte[] emailEnc) {}
+
+  /** Join time and completed-order count of one member. */
+  public record MemberStats(Instant joinedAt, long orderCount) {}
 
   private final JdbcClient jdbc;
 
@@ -92,7 +96,7 @@ public class UserLookupRepository {
   public List<NameRow> searchNames(String pattern, long afterId, int limit) {
     return jdbc.sql(
             """
-            SELECT id, public_id, display_name, phone_enc FROM users
+            SELECT id, public_id, display_name, phone_enc, email_enc FROM users
             WHERE display_name ILIKE :pattern ESCAPE '\\' AND status <> 'DELETED' AND id > :after
             ORDER BY id LIMIT :limit
             """)
@@ -105,8 +109,22 @@ public class UserLookupRepository {
                     rs.getLong("id"),
                     rs.getObject("public_id", UUID.class),
                     rs.getString("display_name"),
-                    rs.getBytes("phone_enc")))
+                    rs.getBytes("phone_enc"),
+                    rs.getBytes("email_enc")))
         .list();
+  }
+
+  public MemberStats memberStats(long userId) {
+    return jdbc.sql(
+            """
+            SELECT created_at, (SELECT count(*) FROM orders o WHERE o.buyer_id = users.id) AS orders
+            FROM users WHERE id = :id
+            """)
+        .param("id", userId)
+        .query(
+            (rs, n) ->
+                new MemberStats(instant(rs.getTimestamp("created_at")), rs.getLong("orders")))
+        .single();
   }
 
   public List<LookupOrder> recentOrders(long userId) {

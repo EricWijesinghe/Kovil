@@ -5225,6 +5225,12 @@ export interface components {
             displayName: string;
             /** @description Last 4 digits only */
             phoneMasked: string | null;
+            /** @description First character and domain only */
+            emailMasked: string | null;
+            /** Format: date-time */
+            joinedAt?: string | null;
+            /** @description Orders placed by this member */
+            orderCount: number;
         };
         UserSearchPage: components["schemas"]["CursorPageInfo"] & {
             items: components["schemas"]["UserSearchHit"][];

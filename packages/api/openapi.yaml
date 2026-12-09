@@ -8311,6 +8311,8 @@ components:
       - id
       - displayName
       - phoneMasked
+      - emailMasked
+      - orderCount
       properties:
         id:
           $ref: '#/components/schemas/Id'
@@ -8322,6 +8324,20 @@ components:
           - string
           - 'null'
           description: Last 4 digits only
+        emailMasked:
+          type:
+          - string
+          - 'null'
+          description: First character and domain only
+        joinedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        orderCount:
+          type: integer
+          minimum: 0
+          description: Orders placed by this member
     UserSearchPage:
       allOf:
       - $ref: '#/components/schemas/CursorPageInfo'

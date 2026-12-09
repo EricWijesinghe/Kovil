@@ -21,6 +21,7 @@ import com.kovil.shared.security.Role;
 import com.kovil.shared.web.ApiException;
 import com.kovil.user.api.UserLookupDtos.AdminUserDto;
 import com.kovil.user.api.UserLookupDtos.SupportUserView;
+import com.kovil.user.api.UserLookupDtos.UserSearchHit;
 import com.kovil.user.internal.UserLookupRepository;
 import com.kovil.user.internal.UserRepository;
 import com.kovil.user.internal.UserRepository.EncryptedContacts;
@@ -78,14 +79,23 @@ class UserLookupServiceTest {
   void nameSearchReturnsMaskedHitsOnly() {
     when(lookup.searchNames(anyString(), any(Long.class), any(Integer.class)))
         .thenReturn(
-            List.of(new UserLookupRepository.NameRow(7L, USER, "Mia Tran", new byte[] {1})));
-    when(cipher.decrypt(any())).thenReturn("+821012345678");
+            List.of(
+                new UserLookupRepository.NameRow(
+                    7L, USER, "Mia Tran", new byte[] {1}, new byte[] {2})));
+    when(lookup.memberStats(7L))
+        .thenReturn(new UserLookupRepository.MemberStats(Instant.parse("2026-12-08T00:00:00Z"), 4));
+    when(cipher.decrypt(any()))
+        .thenAnswer(
+            inv -> ((byte[]) inv.getArgument(0))[0] == 1 ? "+821012345678" : "mia@gmail.com");
 
     var page = service.search(STAFF, "mia", null, 20);
 
     assertThat(page.items()).hasSize(1);
-    assertThat(page.items().get(0).displayName()).isEqualTo("M** T***");
-    assertThat(page.items().get(0).phoneMasked()).isEqualTo("+********5678");
+    UserSearchHit hit = page.items().get(0);
+    assertThat(hit.displayName()).isEqualTo("M** T***");
+    assertThat(hit.phoneMasked()).isEqualTo("+********5678");
+    assertThat(hit.emailMasked()).isEqualTo("m***@g***.com");
+    assertThat(hit.orderCount()).isEqualTo(4);
   }
 
   @Test
