@@ -57,8 +57,8 @@ public interface PromoApi {
   void release(UUID orderId);
 
   /**
-   * Seller sold-out: same as {@link #release}, and each coupon it gives back is extended by the
-   * sold-out grace period (7 days from now, or from its current end when later).
+   * Sold-out cancel: extends each coupon the order used by 7 days from its current end (or from now
+   * when already ended), so the restored coupon stays usable. Call before {@link #release}.
    */
-  void releaseForSoldOut(UUID orderId);
+  void extendForSoldOut(UUID orderId);
 }

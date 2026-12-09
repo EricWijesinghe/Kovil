@@ -36,7 +36,7 @@ class PromoRepository {
   List<CouponRow> walletCouponsFor(long userId, List<UUID> ids, boolean lock) {
     String sql =
         "SELECT "
-            + CouponRow.COLUMNS
+            + CouponRow.columns("GREATEST(c.ends_at, COALESCE(w.valid_until, c.ends_at))")
             + " FROM promo_coupon c"
             + " JOIN promo_wallet w ON w.coupon_id = c.id"
             + " WHERE w.user_id = :user AND c.id IN (:ids) ORDER BY c.id"
@@ -265,16 +265,26 @@ class PromoRepository {
         .list();
   }
 
-  /**
-   * @param extendDays when above zero, each restored coupon also ends {@code extendDays} after the
-   *     later of its end and now (sold-out grace); zero leaves its end date alone
-   */
-  void releaseRedemptions(UUID orderId, Instant now, int extendDays) {
+  /** Sold-out: 7 more days on each wallet the order used, from its effective end or from now. */
+  void extendWalletsForOrder(UUID orderId, Instant now) {
+    jdbc.sql(
+            "UPDATE promo_wallet w"
+                + " SET valid_until = GREATEST(COALESCE(w.valid_until, c.ends_at), :now) + INTERVAL '7 days'"
+                + " FROM promo_redemption r JOIN promo_coupon c ON c.id = r.coupon_id"
+                + " WHERE r.order_id = :order AND w.coupon_id = r.coupon_id AND w.user_id = r.user_id")
+        .param("order", orderId)
+        .param("now", Timestamp.from(now))
+        .update();
+  }
+
+  void releaseRedemptions(UUID orderId, Instant now) {
     jdbc.sql(
             "WITH released AS (UPDATE promo_redemption r SET state = 'RELEASED'"
                 + " FROM promo_coupon c"
                 + " WHERE c.id = r.coupon_id AND r.order_id = :order AND r.state <> 'RELEASED'"
-                + "   AND (r.state = 'RESERVED' OR (c.ends_at > :now AND c.status = 'ACTIVE'))"
+                + "   AND (r.state = 'RESERVED' OR (c.status = 'ACTIVE' AND (c.ends_at > :now"
+                + "     OR EXISTS (SELECT 1 FROM promo_wallet w WHERE w.coupon_id = c.id"
+                + "       AND w.user_id = r.user_id AND w.valid_until > :now))))"
                 + " RETURNING r.coupon_id)"
                 + " UPDATE promo_coupon c SET redeemed_count = c.redeemed_count - r.n,"
                 + "   ends_at = CASE WHEN :extend > 0"

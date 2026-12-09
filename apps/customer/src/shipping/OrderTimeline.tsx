@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
   step: { flex: 1, gap: 2 },
   dot: { width: 10, height: 10, borderRadius: 5, marginTop: 6 },
-  dotDone: { backgroundColor: color.saffron },
-  dotCurrent: { backgroundColor: color.saffron, borderWidth: 2, borderColor: color.text },
+  dotDone: { backgroundColor: color.warning.bg },
+  dotCurrent: { backgroundColor: color.warning.bg, borderWidth: 2, borderColor: color.text },
   dotTodo: { backgroundColor: color.textFaint },
 });

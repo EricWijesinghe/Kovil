@@ -191,13 +191,14 @@ public class PromoService implements PromoApi {
 
   @Override
   @Transactional
-  public void release(UUID orderId) {
-    repo.releaseRedemptions(orderId, clock.instant(), 0);
+  public void extendForSoldOut(UUID orderId) {
+    repo.extendWalletsForOrder(orderId, clock.instant());
   }
 
   @Override
-  public void releaseForSoldOut(UUID orderId) {
-    repo.releaseRedemptions(orderId, clock.instant(), SOLD_OUT_EXTENSION_DAYS);
+  @Transactional
+  public void release(UUID orderId) {
+    repo.releaseRedemptions(orderId, clock.instant(), 0);
   }
 
   /** Wallet ownership, liveness, quota, per-user limit and stacking. Locks rows when asked. */

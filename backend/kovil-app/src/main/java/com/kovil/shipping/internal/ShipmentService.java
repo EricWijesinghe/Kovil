@@ -3,6 +3,7 @@ package com.kovil.shipping.internal;
 import com.kovil.integration.carrier.api.CarrierCode;
 import com.kovil.integration.carrier.api.TrackingSnapshot;
 import com.kovil.order.api.OrderDelivered;
+import com.kovil.order.api.OrderStatusApi;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
@@ -30,16 +31,19 @@ class ShipmentService implements ShipmentApi {
   private final ApplicationEventPublisher events;
   private final Clock clock;
   private final PurchaseConfirmer confirmer;
+  private final OrderStatusApi orders;
 
   ShipmentService(
       ShipmentRepository repo,
       ApplicationEventPublisher events,
       Clock clock,
-      PurchaseConfirmer confirmer) {
+      PurchaseConfirmer confirmer,
+      OrderStatusApi orders) {
     this.repo = repo;
     this.events = events;
     this.clock = clock;
     this.confirmer = confirmer;
+    this.orders = orders;
   }
 
   @Override
@@ -90,10 +94,11 @@ class ShipmentService implements ShipmentApi {
     if (delivered) {
       repo.markSellerOrderDelivered(row.sellerOrderId(), deliveredAt)
           .ifPresent(
-              d ->
-                  events.publishEvent(
-                      new OrderDelivered(
-                          d.orderId(), row.sellerOrderId(), deliveredAt, d.buyerId())));
+              d -> {
+                events.publishEvent(
+                    new OrderDelivered(d.orderId(), row.sellerOrderId(), deliveredAt, d.buyerId()));
+                orders.syncAggregate(d.orderId());
+              });
     }
   }
 
