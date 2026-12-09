@@ -47,7 +47,9 @@ class ShipDelayRepositoryIT extends PostgresIntegrationTest {
     List<OrderRepository.DelayedGroup> second = repo.claimShipDelays(CUTOFF, NOW, 100);
 
     assertThat(first).extracting(OrderRepository.DelayedGroup::sellerOrderId).contains(overdue);
-    assertThat(second).extracting(OrderRepository.DelayedGroup::sellerOrderId).doesNotContain(overdue);
+    assertThat(second)
+        .extracting(OrderRepository.DelayedGroup::sellerOrderId)
+        .doesNotContain(overdue);
     assertThat(flagged(fresh)).isFalse();
     assertThat(flagged(shipped)).isFalse();
     assertThat(flagged(overdue)).isTrue();
@@ -84,8 +86,7 @@ class ShipDelayRepositoryIT extends PostgresIntegrationTest {
   }
 
   private static boolean flagged(UUID sellerOrderId) {
-    return jdbc.sql(
-            "SELECT ship_delay_notified_at IS NOT NULL FROM seller_orders WHERE id = :id")
+    return jdbc.sql("SELECT ship_delay_notified_at IS NOT NULL FROM seller_orders WHERE id = :id")
         .param("id", sellerOrderId)
         .query(Boolean.class)
         .single();
