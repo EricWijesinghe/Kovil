@@ -1,21 +1,24 @@
 package com.kovil.chat.internal;
 
+import com.kovil.chat.api.ChatDtos.ChatPhotoView;
 import com.kovil.chat.api.ChatDtos.MessageView;
 import com.kovil.chat.api.ChatDtos.OpenThreadRequest;
 import com.kovil.chat.api.ChatDtos.ThreadView;
 import com.kovil.chat.api.ChatEvents.MessageSent;
 import com.kovil.chat.api.ChatEvents.ThreadOpened;
+import com.kovil.media.api.MediaApi;
+import com.kovil.media.api.MediaPurpose;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
 import com.kovil.translation.api.TranslationApi;
 import com.kovil.translation.api.TranslationResult;
-import com.kovil.translation.api.TranslationResult.Outcome;
 import java.time.Instant;
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -30,25 +33,31 @@ public class ChatService {
 
   static final int THREAD_LIMIT = 50;
   static final int MESSAGE_LIMIT = 100;
-
-  /** Korean is the seller's reading language (MVP: sellers work in Korean only). */
-  static final String SELLER_LOCALE = "ko";
-
-  static final String FALLBACK_LOCALE = "en";
-  private static final Set<String> TRANSLATABLE = Set.of("en", "ko");
+  static final String DEFAULT_LOCALE = "en";
+  static final Set<String> READER_LOCALES = Set.of("en", "ko");
 
   private final ChatRepository repo;
   private final ApplicationEventPublisher events;
-  private final TranslationApi translation;
+  private final MediaApi media;
+  private final TranslationApi translations;
 
-  ChatService(ChatRepository repo, ApplicationEventPublisher events, TranslationApi translation) {
+  ChatService(
+      ChatRepository repo,
+      ApplicationEventPublisher events,
+      MediaApi media,
+      TranslationApi translations) {
     this.repo = repo;
     this.events = events;
-    this.translation = translation;
+    this.media = media;
+    this.translations = translations;
   }
 
-  public List<ThreadView> listThreads(long userId) {
-    return repo.listThreads(userId, THREAD_LIMIT);
+  /** C-32: the newest-message preview is translated for the reader, like the bubbles. */
+  public List<ThreadView> listThreads(long userId, String lang) {
+    String locale = readerLocale(lang);
+    return repo.listThreads(userId, THREAD_LIMIT).stream()
+        .map(thread -> withPreview(thread, userId, locale))
+        .toList();
   }
 
   @Transactional
@@ -68,56 +77,105 @@ public class ChatService {
     if (result.inserted()) {
       events.publishEvent(new ThreadOpened(result.threadId(), buyerId, sellerId));
     }
-    return repo.findView(result.threadId(), buyerId).orElseThrow(ChatService::notFound);
+    return repo.findView(result.threadId(), buyerId)
+        .map(thread -> withPreview(thread, buyerId, DEFAULT_LOCALE))
+        .orElseThrow(ChatService::notFound);
   }
 
-  public List<MessageView> listMessages(long userId, UUID threadId) {
+  /** C-32: the seller's text comes back translated for {@code lang}, with the original kept. */
+  public List<MessageView> listMessages(long userId, UUID threadId, String lang) {
     requireParticipant(userId, threadId);
-    return repo.listMessages(threadId, MESSAGE_LIMIT);
+    String locale = readerLocale(lang);
+    List<MessageView> rows = repo.listMessages(threadId, MESSAGE_LIMIT);
+    Map<UUID, List<ChatPhotoView>> photos =
+        photosByMessage(rows.stream().map(MessageView::id).toList());
+    return rows.stream().map(row -> readerView(row, userId, locale, photos)).toList();
   }
 
+  /** C-33: text, up to five CHAT photos, or both. Photos must be the sender's READY uploads. */
   @Transactional
-  public MessageView send(long senderId, UUID threadId, String rawBody) {
+  public MessageView send(long senderId, UUID threadId, String rawBody, List<UUID> rawPhotoIds) {
     ChatThread thread = requireParticipant(senderId, threadId);
-    String body = ChatMessageBody.normalize(rawBody);
-    long counterpart = thread.counterpartOf(senderId);
-    Optional<String> target =
-        translationTarget(senderId == thread.buyerId(), repo.locale(counterpart).orElse(null));
-    Translated translated = target.map(t -> translate(body, t)).orElse(Translated.NONE);
-    UUID messageId = Ids.newUuidV7();
-    Instant sentAt =
-        repo.insertMessage(
-            messageId, threadId, senderId, body, translated.text(), translated.locale());
-    events.publishEvent(new MessageSent(threadId, messageId, senderId, counterpart, sentAt));
-    return new MessageView(
-        messageId, threadId, senderId, body, sentAt, translated.text(), translated.locale());
-  }
-
-  /**
-   * Buyer messages go to the seller in Korean. Seller replies go to the buyer in the buyer's own
-   * locale, or English when that locale is not translatable. Empty when no translation is needed.
-   */
-  static Optional<String> translationTarget(boolean senderIsBuyer, String counterpartLocale) {
-    if (senderIsBuyer) {
-      return Optional.of(SELLER_LOCALE);
+    List<UUID> photoIds = rawPhotoIds == null ? List.of() : rawPhotoIds;
+    String body = ChatMessageBody.normalize(rawBody, !photoIds.isEmpty());
+    if (!photoIds.isEmpty()) {
+      media.requireReadyOwned(senderId, MediaPurpose.CHAT, photoIds);
     }
-    return Optional.of(
-        counterpartLocale != null && TRANSLATABLE.contains(counterpartLocale)
-            ? counterpartLocale
-            : FALLBACK_LOCALE);
+    UUID messageId = Ids.newUuidV7();
+    Instant sentAt = repo.insertMessage(messageId, threadId, senderId, body);
+    repo.insertPhotos(messageId, photoIds);
+    events.publishEvent(
+        new MessageSent(threadId, messageId, senderId, thread.counterpartOf(senderId), sentAt));
+    return new MessageView(messageId, threadId, senderId, body, null, photoViews(photoIds), sentAt);
   }
 
-  /**
-   * Translation for the other party. Provider fallback keeps the original, so no text is stored.
-   */
-  private Translated translate(String body, String target) {
-    TranslationResult result = translation.translate(body, target);
-    boolean usable = result.outcome() == Outcome.TRANSLATED || result.outcome() == Outcome.CACHED;
-    return usable ? new Translated(result.text(), target) : Translated.NONE;
+  /** Photos per message with signed URLs; one media lookup for the whole page. */
+  private Map<UUID, List<ChatPhotoView>> photosByMessage(List<UUID> messageIds) {
+    Map<UUID, List<UUID>> mediaIds = repo.photoIds(messageIds);
+    Map<UUID, String> urls =
+        media.signedUrls(
+            MediaPurpose.CHAT, mediaIds.values().stream().flatMap(List::stream).toList());
+    return mediaIds.entrySet().stream()
+        .collect(Collectors.toMap(Map.Entry::getKey, e -> toViews(e.getValue(), urls)));
   }
 
-  private record Translated(String text, String locale) {
-    static final Translated NONE = new Translated(null, null);
+  private List<ChatPhotoView> photoViews(List<UUID> mediaIds) {
+    return toViews(mediaIds, media.signedUrls(MediaPurpose.CHAT, mediaIds));
+  }
+
+  private static List<ChatPhotoView> toViews(List<UUID> mediaIds, Map<UUID, String> urls) {
+    return mediaIds.stream().map(id -> new ChatPhotoView(id, urls.get(id))).toList();
+  }
+
+  private static String readerLocale(String lang) {
+    return READER_LOCALES.contains(lang) ? lang : DEFAULT_LOCALE;
+  }
+
+  /** Translation is best effort: a provider failure or no-op keeps the original text. */
+  private MessageView readerView(
+      MessageView row, long readerId, String locale, Map<UUID, List<ChatPhotoView>> photos) {
+    List<ChatPhotoView> rowPhotos = photos.getOrDefault(row.id(), List.of());
+    if (row.senderId() == readerId || row.body().isEmpty()) {
+      return new MessageView(
+          row.id(), row.threadId(), row.senderId(), row.body(), null, rowPhotos, row.createdAt());
+    }
+    String shown = translatedOrOriginal(row.body(), locale);
+    boolean translated = !shown.equals(row.body());
+    return new MessageView(
+        row.id(),
+        row.threadId(),
+        row.senderId(),
+        translated ? shown : row.body(),
+        translated ? row.body() : null,
+        rowPhotos,
+        row.createdAt());
+  }
+
+  private ThreadView withPreview(ThreadView thread, long readerId, String locale) {
+    String last = thread.lastMessage();
+    if (last == null || last.isEmpty() || thread.lastMessageSenderId() == readerId) {
+      return thread;
+    }
+    return new ThreadView(
+        thread.id(),
+        thread.buyerId(),
+        thread.sellerId(),
+        thread.productId(),
+        thread.orderId(),
+        thread.lastMessageAt(),
+        thread.unreadCount(),
+        thread.delayedAt(),
+        thread.counterpartName(),
+        translatedOrOriginal(last, locale),
+        thread.lastMessageSenderId());
+  }
+
+  private String translatedOrOriginal(String body, String locale) {
+    TranslationResult result = translations.translate(body, locale);
+    boolean translated =
+        result.outcome() == TranslationResult.Outcome.TRANSLATED
+            || result.outcome() == TranslationResult.Outcome.CACHED;
+    return translated ? result.text() : body;
   }
 
   @Transactional

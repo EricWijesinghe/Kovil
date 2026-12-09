@@ -21,14 +21,17 @@ export function validateReplyBody(body: string): string | null {
 export const bubbleSide = (message: Pick<ChatMessageView, "senderId">, sellerId: string): "own" | "other" =>
   String(message.senderId) === sellerId ? "own" : "other";
 
+/** Sellers read the thread in Korean; the server translates buyer text into this language (C-32). */
+export const SELLER_READING_LANG = "ko";
+
 /**
- * Text for one bubble. The seller reads buyer messages in Korean; the original is shown on tap.
- * Own messages always show as typed.
+ * Text for one bubble. The server has translated the text for the seller and keeps the original in
+ * originalBody; own messages are never translated, so they show as typed.
  */
 export const bubbleText = (
-  m: Pick<ChatMessageView, "body" | "senderId" | "translatedBody">,
+  m: Pick<ChatMessageView, "body" | "senderId" | "originalBody">,
   sellerId: string,
-): { text: string; original: string | null } => {
-  if (bubbleSide(m, sellerId) === "own" || !m.translatedBody) return { text: m.body, original: null };
-  return { text: m.translatedBody, original: m.body };
-};
+): { text: string; original: string | null } => ({
+  text: m.body,
+  original: bubbleSide(m, sellerId) === "own" ? null : m.originalBody,
+});

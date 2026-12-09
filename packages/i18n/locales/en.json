@@ -104,7 +104,10 @@
     "link": "Opens",
     "publish": "Publish",
     "retire": "Retire",
-    "linkValue": "Category slug / search words / product id"
+    "linkValue": "Category slug / search words / product id",
+    "registeredOn": "Registered on",
+    "noneOnDate": "No products registered on this date.",
+    "today": "Today"
   },
   "st": {
     "DRAFT": "Draft",
@@ -297,11 +300,12 @@
         "reset": "Reset"
       },
       "loadMore": "Load more"
-    },
-    "openApp": {
-      "title": "Shop this in the KOVIL app",
-      "open": "Open in app",
-      "close": "Not now"
+    }
+  },
+  "guest": {
+    "signup": {
+      "title": "Sign up, get 20% off",
+      "button": "Sign up"
     }
   },
   "shop": {
@@ -788,6 +792,14 @@
       "approve": "Approve",
       "reject": "Reject",
       "rejectReason": "Rejection reason (required)",
+      "rejectTitle": "Reject application",
+      "rejectBody": "The seller sees this reason on their application. Pick a preset or write your own.",
+      "reasonPreset": {
+        "missingDocs": { "label": "Missing documents", "text": "A required document is missing. Please upload it again." },
+        "nameMismatch": { "label": "Name mismatch", "text": "The business name does not match the registration document." },
+        "bannedCategory": { "label": "Banned category", "text": "The products you listed are in a category that cannot be sold here." },
+        "other": { "label": "Other", "text": "" }
+      },
       "kyc": {
         "level": "Tier",
         "bizReg": "Business reg. no.",
@@ -1701,7 +1713,8 @@
     "target": {
       "LISTING": "Listing",
       "REVIEW": "Review",
-      "USER": "User"
+      "USER": "User",
+      "PRODUCT": "Product"
     },
     "sanctionType": {
       "WARNING": "Warning",
@@ -1742,7 +1755,17 @@
         "remove": "Remove listing",
         "restore": "Restore listing"
       }
-    }
+    },
+    "reasonCode": {
+      "COUNTERFEIT": "Counterfeit",
+      "PROHIBITED": "Prohibited item",
+      "FRAUD": "Fraud",
+      "HARASSMENT": "Harassment",
+      "OTHER": "Other"
+    },
+    "deleteProduct": "Delete product",
+    "suspendUser": "Suspend account",
+    "keepReport": "Keep (dismiss report)"
   },
   "media": {
     "title": "Media moderation",
@@ -2101,6 +2124,27 @@
     "reasonRequired": "Enter a reason to continue.",
     "cancel": "Cancel"
   },
+  "sellerWithdraw": {
+    "title": "Leave the platform",
+    "checkTitle": "Check before you leave",
+    "checkHint": "You can request to leave once all of these are finished. Your products become invisible to shoppers as soon as you request.",
+    "clear": "Nothing is open. You can request to leave now.",
+    "blockers": {
+      "orders": "{count} open orders",
+      "claims": "{count} open claims",
+      "settlementHolds": "{count} settlement holds"
+    },
+    "requestedTitle": "Leave request received",
+    "requestedBody": "Requested on {date}. Your products stay hidden until the request is processed.",
+    "submit": "Request to leave",
+    "loadFailed": "Could not load the leave status.",
+    "retry": "Try again",
+    "errors": {
+      "blocked": "Some orders, claims or settlements are still open. Finish them first.",
+      "alreadyRequested": "A leave request is already open.",
+      "failed": "Could not send the request. Try again."
+    }
+  },
   "sellerStaff": {
     "title": "Staff and permissions",
     "loadFailed": "Could not load staff.",
@@ -2155,7 +2199,17 @@
         "QUESTION": "Question"
       },
       "likes": "{count} likes",
-      "comments": "{count} comments"
+      "comments": "{count} comments",
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "saved": "Post updated.",
+      "deleted": "Post deleted.",
+      "deleteTitle": "Delete this post?",
+      "deleteBody": "Deleting a post within 30 days of earning points takes those points back.",
+      "deleteConfirm": "Delete",
+      "failed": "Something went wrong. Try again."
     },
     "account": {
       "title": "Account",
@@ -2243,7 +2297,19 @@
     },
     "report": {
       "open": "Report",
-      "done": "Report sent. Thank you."
+      "done": "Report sent. Thank you.",
+      "title": "Report or block",
+      "reasons": {
+        "SPAM": "Spam or ad",
+        "ABUSE": "Rude or hateful",
+        "NUDITY": "Nudity",
+        "FAKE": "Fake review",
+        "STOLEN_PHOTO": "Someone else's photo"
+      },
+      "blockAuthor": "Also block this author. You won't see their posts or comments.",
+      "submit": "Report",
+      "cancel": "Cancel",
+      "needReason": "Choose a reason first."
     },
     "block": {
       "open": "Block author",
@@ -2255,7 +2321,19 @@
       "action": "Something went wrong. Try again.",
       "rate": "Too many comments right now. Try later.",
       "banned": "This text cannot be posted."
-    }
+    },
+    "topics": {
+      "all": "All",
+      "SIZE": "Size",
+      "STYLING": "Styling",
+      "SKIN_TYPE": "Skin type",
+      "OTHER": "Other"
+    },
+    "topicLabel": "Topic",
+    "questionNote": "Shown to everyone in their language. Answers are translated too.",
+    "answers": "{count} answers",
+    "translated": "Translated",
+    "translatedFrom": "Translated from {lang}"
   },
   "adminAccounts": {
     "title": "Admin accounts",
@@ -2265,5 +2343,52 @@
     "reasonTitle": "Change role to {role}?",
     "reasonBody": "{name} gets {role} permissions right away. Enter the reason for this change.",
     "confirm": "Change role"
+  },
+  "fees": {
+    "title": "Fees",
+    "tab": {
+      "commission": "Sales commission",
+      "payment": "Payment fee"
+    },
+    "defaultRate": "Default (all categories)",
+    "categoryLabel": "Category #{id}",
+    "categoryId": "Category ID",
+    "addCategory": "Add category",
+    "method": {
+      "OVERSEAS_CARD": "Overseas card (Visa, MC, JCB, UP)",
+      "DOMESTIC_CARD": "Domestic card",
+      "BANK_TRANSFER": "Bank transfer"
+    },
+    "current": "Current rate",
+    "pending": "Scheduled: {percent} % from {date}",
+    "newRate": "New rate (%)",
+    "effectiveDate": "Effective date",
+    "noticeHint": "Increases: 30 days notice. Cuts apply now.",
+    "save": "Save and notify sellers",
+    "notice": "{name}: {from} % to {to} % from {date}. Orders placed before that date settle at the current rate. Sellers are notified automatically.",
+    "now": "now",
+    "cancel": "Cancel",
+    "confirm": "Save and send notice",
+    "history": "Rate history",
+    "historyEmpty": "No rate versions yet.",
+    "scheduled": "(scheduled)"
+  },
+  "productDelete": {
+    "open": "Delete",
+    "title": "Delete product",
+    "reason": "Reason (required)",
+    "memo": "Memo",
+    "memoRequired": "Memo (required for Other)",
+    "submit": "Delete product",
+    "cancel": "Cancel",
+    "notice": "The product is hidden right away and the seller is notified by AlimTalk. Orders in progress are kept.",
+    "reasons": {
+      "FALSE_CLAIM": "False claim",
+      "MISSING_LABEL": "Missing label",
+      "PROHIBITED_ITEM": "Prohibited item",
+      "IMAGE_THEFT": "Image theft",
+      "PRICING_ERROR": "Pricing error",
+      "OTHER": "Other"
+    }
   }
 }

@@ -7,7 +7,7 @@ import { listChatMessages, sendChatMessage, type ChatMessageView } from "../../.
 import { DEMO, USE_MOCK } from "../../../api/config";
 import { useT } from "../../../i18n";
 import { useSession } from "../../../session/SessionProvider";
-import { FREQUENT_REPLY_KEYS, bubbleSide, bubbleText, validateReplyBody } from "../../chat";
+import { FREQUENT_REPLY_KEYS, SELLER_READING_LANG, bubbleSide, bubbleText, validateReplyBody } from "../../chat";
 import { actionBarPaddingBottom } from "../../motion";
 import { useSellerAction } from "../../useSellerAction";
 
@@ -32,7 +32,7 @@ export default function SellerChatScreen() {
       return;
     }
     setState({ status: "loading" });
-    listChatMessages(token, threadId)
+    listChatMessages(token, threadId, SELLER_READING_LANG)
       .then((items) => setState({ status: "ready", items }))
       .catch(() => setState({ status: "error" }));
   };
