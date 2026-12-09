@@ -105,10 +105,10 @@ export function ProductRow({ p, describeError, onSavePrice, onSaveStock, onToggl
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", flexWrap: "wrap", gap: space.sm, paddingVertical: space.sm, borderBottomWidth: 1, borderBottomColor: color.solidGlassBorder },
+  row: { flexDirection: "row", flexWrap: "wrap", gap: space.sm, paddingVertical: space.sm, borderBottomWidth: 1, borderBottomColor: color.line },
   cell: { minWidth: 120, flexGrow: 1, gap: space.xs },
   product: { flexDirection: "row", alignItems: "center", minWidth: 220, gap: space.sm },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: space.xs, minWidth: 260 },
-  thumb: { width: 44, height: 44, borderRadius: 4, backgroundColor: color.solidGlass },
+  thumb: { width: 44, height: 44, borderRadius: 4, backgroundColor: color.light.bg },
   grow: { flex: 1, gap: space.xs },
 });
