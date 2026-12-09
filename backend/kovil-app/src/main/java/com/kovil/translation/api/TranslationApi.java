@@ -6,7 +6,7 @@ import java.util.Optional;
 public interface TranslationApi {
 
   /**
-   * Translates text to the target locale ("en" or "ko").
+   * Translates text to the target locale (one of {@link SupportedLocales#CODES}).
    *
    * @throws TranslationInputException for null, oversize or unsupported-locale input
    */
