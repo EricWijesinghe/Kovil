@@ -978,7 +978,6 @@ export interface paths {
          * @description critical=false: 200 SystemSetting, audited.
          *     critical=true: DEVELOPER only (403 otherwise). Requires step-up (passkey within 5 min) else 412 STEP_UP_REQUIRED
          *     until auth.passkey is enabled. Returns 202 with the ChangeRequest; it is applied via /apply after cooldown.
-         *
          */
         put: operations["updateSetting"];
         post?: never;
@@ -1135,7 +1134,6 @@ export interface paths {
          * Checkout. Create CREATED order from cart, reserve stock (TTL 15 min), return Toss client params
          * @description ADR-031 step 1. Totals are computed server-side; client amounts are never trusted. Stock reservation
          *     expires after 15 min (checkout saga S2, 03 §11.7.1). Replay with the same Idempotency-Key returns the stored response.
-         *
          */
         post: operations["createOrderFromCart"];
         delete?: never;
@@ -1234,7 +1232,6 @@ export interface paths {
          * Confirm Toss payment after buyer approval (ADR-031 step 3)
          * @description Server compares `amount` with the DB order total before calling Toss confirm (no DB tx open during the call).
          *     Mismatch returns PAYMENT_AMOUNT_MISMATCH and never calls Toss. Order must be CREATED with unexpired reservation.
-         *
          */
         post: operations["confirmPayment"];
         delete?: never;
@@ -1255,7 +1252,6 @@ export interface paths {
          * @description Toss redirects the buyer here with orderId, code, message on failure or on buyer cancel (PAY_PROCESS_CANCELED).
          *     Query params are untrusted. Server re-fetches the payment by orderId from Toss before any state change
          *     (FAILED and stock release only after confirmation). Responds 302 to the app deep link.
-         *
          */
         get: operations["handleTossFailRedirect"];
         put?: never;
@@ -1280,7 +1276,6 @@ export interface paths {
          * @description Verify `tosspayments-webhook-signature` against the raw body (UNVERIFIED header name, see docs/P3-allocation.md).
          *     Store raw body in webhook_inbox (dedupe), return 200 within 10 s (target 1 s), process async, re-fetch by orderId
          *     before any state change. Toss retries up to 7 times (1, 4, 16 ... 4096 min); handler must be idempotent.
-         *
          */
         post: operations["receiveTossWebhook"];
         delete?: never;
