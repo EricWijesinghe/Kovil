@@ -10,7 +10,7 @@ import { MAX_COMMENT_CHARS, validateBody } from "./postDraft";
 import { commentPointsKey, formatPoints } from "./ootdRules";
 
 /** Post detail: author, photo, like/comment/save counts, tagged products, comments. Guests read; actions route to sign-in. */
-export function PostDetail({ id, token, earned }: { id: string; token: string | null; earned?: number }) {
+export function PostDetail({ id, token, earned }: { id: string; token: string | null; earned?: number | undefined }) {
   const { t } = useT();
   const router = useRouter();
   const [notice, setNotice] = useState<string | null>(

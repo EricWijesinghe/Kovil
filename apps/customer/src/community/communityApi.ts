@@ -1,12 +1,5 @@
 import { apiRequest } from "../api/client";
-import { waitForReady } from "../seller/wizard/sellerDocuments";
 
-/** A photo the user picked on device. The picker supplies uri, mimeType and size. */
-export interface PickedPhoto { uri: string; mimeType: string; size: number }
-
-interface UploadTicket { id: string; uploadUrl: string; method: string; headers: Record<string, string> }
-
-const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 export type PostKind = "OOTD" | "QUESTION";
 
@@ -78,22 +71,3 @@ export const reportPost = (token: string, id: string, reason: ReportReason) =>
   apiRequest<void>(`${postPath(id)}/reports`, { method: "POST", body: { reason }, ...auth(token) });
 export const setAuthorBlocked = (token: string, id: string, blocked: boolean) =>
   apiRequest<void>(`${postPath(id)}/author-block`, { method: blocked ? "PUT" : "DELETE", ...auth(token) });
-
-/** Uploads one OOTD photo through the media module and returns its ready media id. */
-export async function uploadCommunityPhoto(
-  token: string,
-  file: PickedPhoto,
-  sleep: (ms: number) => Promise<void> = delay,
-): Promise<string> {
-  const ticket = await apiRequest<UploadTicket>("/v1/media/uploads", {
-    method: "POST",
-    token,
-    body: { purpose: "COMMUNITY", contentType: file.mimeType, contentLength: file.size },
-  });
-  const bytes = await (await fetch(file.uri)).blob();
-  const put = await fetch(ticket.uploadUrl, { method: ticket.method, headers: ticket.headers, body: bytes });
-  if (!put.ok) throw new Error(`photo PUT ${put.status}`);
-  await apiRequest(`/v1/media/uploads/${encodeURIComponent(ticket.id)}/complete`, { method: "POST", token });
-  await waitForReady(token, ticket.id, sleep);
-  return ticket.id;
-}

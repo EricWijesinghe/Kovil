@@ -1,9 +1,9 @@
 import { Button, Field, GlassCard, Press, Txt, formatKrw, space } from "@kovil/ui";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
-import { searchCatalog } from "../api/search";
+import { apiRequest } from "../api/client";
 import type { ProductSummary } from "../api/types";
-import { EMPTY_FILTERS } from "../search/searchFilters";
+import { EMPTY_FILTERS, toQuery } from "../search/searchFilters";
 import { useT } from "../i18n";
 import { listTagCandidates, type PurchasedProduct } from "./communityApi";
 import { toggleTag, MAX_OOTD_TAGS } from "./ootdRules";
@@ -33,7 +33,7 @@ export function TagPicker({ token, selected, onChange }: { token: string; select
   const search = async () => {
     const q = query.trim();
     if (!q) return setFound([]);
-    const page = await searchCatalog({ ...EMPTY_FILTERS, q }, null);
+    const page = await apiRequest<{ items: ProductSummary[] }>(`/v1/products?${toQuery({ ...EMPTY_FILTERS, q }, null)}`, { token });
     setFound(page.items);
   };
 
