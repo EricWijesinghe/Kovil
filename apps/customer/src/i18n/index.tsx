@@ -44,27 +44,32 @@ const BUILTIN: Partial<Record<Locale, Dict>> = {
   en: flattenAll([en, pendingEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, homeFeedEn, quizEn, signupEn, authEn, sellerShellEn, sellerCouponsEn, sellerIntegrationEn, pointsModelEn]),
   ko: flattenAll([ko, pendingKo, categoryKo, couponsKo, wishlistKo, searchKo, browseSearchKo, homeFeedKo, quizKo, signupKo, authKo, sellerShellKo, sellerCouponsKo, sellerIntegrationKo, pointsModelKo]),
 };
+type Loader = () => Promise<{ default: Record<string, unknown> }>;
+/** Main locale file merged with the shared search and filter copy for that locale. */
+const withPending = (main: Loader, pending: Loader): Loader => async () => ({
+  default: flattenAll([(await main()).default, (await pending()).default]),
+});
 // Other locales load on demand; each dynamic import becomes its own chunk. Keys missing in a locale fall back to en.
-const LOADERS: Partial<Record<Locale, () => Promise<{ default: Record<string, unknown> }>>> = {
-  ja: () => import("@kovil/i18n/locales/ja.json"),
-  "zh-Hans": () => import("@kovil/i18n/locales/zh-Hans.json"),
-  vi: () => import("@kovil/i18n/locales/vi.json"),
-  th: () => import("@kovil/i18n/locales/th.json"),
-  ru: () => import("@kovil/i18n/locales/ru.json"),
-  ar: () => import("@kovil/i18n/locales/ar.json"),
-  ur: () => import("@kovil/i18n/locales/ur.json"),
-  ne: () => import("@kovil/i18n/locales/ne.json"),
-  bn: () => import("@kovil/i18n/locales/bn.json"),
-  si: () => import("@kovil/i18n/locales/si.json"),
-  uz: () => import("@kovil/i18n/locales/uz.json"),
-  hi: () => import("@kovil/i18n/locales/hi.json"),
-  id: () => import("@kovil/i18n/locales/id.json"),
-  tl: () => import("@kovil/i18n/locales/tl.json"),
-  km: () => import("@kovil/i18n/locales/km.json"),
-  my: () => import("@kovil/i18n/locales/my.json"),
-  mn: () => import("@kovil/i18n/locales/mn.json"),
-  kk: () => import("@kovil/i18n/locales/kk.json"),
-  ky: () => import("@kovil/i18n/locales/ky.json"),
+const LOADERS: Partial<Record<Locale, Loader>> = {
+  ja: withPending(() => import("@kovil/i18n/locales/ja.json"), () => import("@kovil/i18n/locales/pending/c17-19-search-filter-copy.ja.json")),
+  "zh-Hans": withPending(() => import("@kovil/i18n/locales/zh-Hans.json"), () => import("@kovil/i18n/locales/pending/c17-19-search-filter-copy.zh-Hans.json")),
+  vi: withPending(() => import("@kovil/i18n/locales/vi.json"), () => import("@kovil/i18n/locales/pending/c17-19-search-filter-copy.vi.json")),
+  th: withPending(() => import("@kovil/i18n/locales/th.json"), () => import("@kovil/i18n/locales/pending/c17-19-search-filter-copy.th.json")),
+  ru: withPending(() => import("@kovil/i18n/locales/ru.json"), () => import("@kovil/i18n/locales/pending/c17-19-search-filter-copy.ru.json")),
+  ar: withPending(() => import("@kovil/i18n/locales/ar.json"), () => import("@kovil/i18n/locales/pending/c17-19-search-filter-copy.ar.json")),
+  ur: withPending(() => import("@kovil/i18n/locales/ur.json"), () => import("@kovil/i18n/locales/pending/c17-19-search-filter-copy.ur.json")),
+  ne: withPending(() => import("@kovil/i18n/locales/ne.json"), () => import("@kovil/i18n/locales/pending/c17-19-search-filter-copy.ne.json")),
+  bn: withPending(() => import("@kovil/i18n/locales/bn.json"), () => import("@kovil/i18n/locales/pending/c17-19-search-filter-copy.bn.json")),
+  si: withPending(() => import("@kovil/i18n/locales/si.json"), () => import("@kovil/i18n/locales/pending/c17-19-search-filter-copy.si.json")),
+  uz: withPending(() => import("@kovil/i18n/locales/uz.json"), () => import("@kovil/i18n/locales/pending/c17-19-search-filter-copy.uz.json")),
+  hi: withPending(() => import("@kovil/i18n/locales/hi.json"), () => import("@kovil/i18n/locales/pending/c17-19-search-filter-copy.hi.json")),
+  id: withPending(() => import("@kovil/i18n/locales/id.json"), () => import("@kovil/i18n/locales/pending/c17-19-search-filter-copy.id.json")),
+  tl: withPending(() => import("@kovil/i18n/locales/tl.json"), () => import("@kovil/i18n/locales/pending/c17-19-search-filter-copy.tl.json")),
+  km: withPending(() => import("@kovil/i18n/locales/km.json"), () => import("@kovil/i18n/locales/pending/c17-19-search-filter-copy.km.json")),
+  my: withPending(() => import("@kovil/i18n/locales/my.json"), () => import("@kovil/i18n/locales/pending/c17-19-search-filter-copy.my.json")),
+  mn: withPending(() => import("@kovil/i18n/locales/mn.json"), () => import("@kovil/i18n/locales/pending/c17-19-search-filter-copy.mn.json")),
+  kk: withPending(() => import("@kovil/i18n/locales/kk.json"), () => import("@kovil/i18n/locales/pending/c17-19-search-filter-copy.kk.json")),
+  ky: withPending(() => import("@kovil/i18n/locales/ky.json"), () => import("@kovil/i18n/locales/pending/c17-19-search-filter-copy.ky.json")),
 };
 
 export function flatten(obj: Record<string, unknown>, prefix = ""): Dict {
