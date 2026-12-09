@@ -15,12 +15,15 @@ import com.kovil.seller.api.SellerDtos.ApplicationView;
 import com.kovil.seller.api.SellerDtos.KycHistoryEntry;
 import com.kovil.seller.api.SellerDtos.KycSummary;
 import com.kovil.seller.api.SellerDtos.ProfileView;
+import com.kovil.seller.api.SellerDtos.SellerQualityMetrics;
+import com.kovil.seller.api.SellerDtos.WarningEntry;
 import com.kovil.seller.api.SellerIdentityView;
 import com.kovil.seller.api.SellerRequestSubmitted;
 import com.kovil.seller.api.SellerReturnTerms;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.web.CursorCodec;
 import com.kovil.shared.web.CursorPage;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
@@ -36,6 +39,9 @@ import org.springframework.transaction.annotation.Transactional;
 /** Seller grant lifecycle and seller identity reads. Publishes SellerApproved through Modulith. */
 @Service
 public class SellerService implements SellerApi {
+
+  private static final Duration QUALITY_WINDOW = Duration.ofDays(30);
+  private static final int WARNING_HISTORY_LIMIT = 20;
 
   private static final String MASK = "******";
   private static final int MAX_REASON = 500;
@@ -171,7 +177,31 @@ public class SellerService implements SellerApi {
                         r.status().name(), r.reviewNote(), r.submittedAt(), r.updatedAt()))
             .toList();
     UUID userPublicId = repo.userPublicId(p.userId()).orElseThrow(SellerErrors::notFound);
-    return new AdminSellerKyc(p.publicId(), p.shopName(), kyc, history, userPublicId);
+    String contact = crypto.open(p.identity().contact());
+    return new AdminSellerKyc(p.publicId(), p.shopName(), kyc, history, userPublicId, contact);
+  }
+
+  /** Quality metrics over the last 30 days plus the penalty ledger (A-04). */
+  @Transactional(readOnly = true)
+  public SellerQualityMetrics qualityMetrics(UUID publicId) {
+    ProfileRow p = repo.findProfileByPublicId(publicId).orElseThrow(SellerErrors::notFound);
+    Instant since = Instant.now().minus(QUALITY_WINDOW);
+    SellerRepository.QualityCounts counts = repo.qualityCounts(p.userId(), since);
+    List<WarningEntry> warnings =
+        repo.recentWarnings(p.userId(), WARNING_HISTORY_LIMIT).stream()
+            .map(w -> new WarningEntry(w.kind(), w.createdAt()))
+            .toList();
+    return new SellerQualityMetrics(
+        SellerPenaltyPolicy.ratePercent(counts.soldOutCancels(), counts.orders()),
+        SellerPenaltyPolicy.SOLD_OUT_PERCENT_LIMIT,
+        counts.soldOutCancels(),
+        counts.orders(),
+        SellerPenaltyPolicy.ratePercent(counts.claims(), counts.orders()),
+        counts.claims(),
+        repo.warningCount(p.userId()),
+        SellerPenaltyPolicy.WARNINGS_BEFORE_EXPOSURE_BLOCK,
+        repo.exposureBlockedUntil(p.userId()).orElse(null),
+        warnings);
   }
 
   private AdminApplicationView adminApplicationView(ApplicationRow r) {

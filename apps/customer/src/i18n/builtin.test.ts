@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { BUILTIN } from "./index";
+import { BUILTIN, LOADERS } from "./index";
+import type { Dict } from "./resolve";
 import { translate } from "./resolve";
 
 describe("bundled claim copy (C-58, C-57)", () => {
@@ -9,9 +10,11 @@ describe("bundled claim copy (C-58, C-57)", () => {
     expect(translate(BUILTIN, "en", "claim.exchangeShipped.title")).toBe("Exchange item shipped");
   });
 
-  it("renders the Korean claim keys with their placeholders", () => {
-    expect(translate(BUILTIN, "ko", "claim.help.requested", { date: "2026-12-20" })).toContain("2026-12-20");
-    expect(translate(BUILTIN, "ko", "claim.approved.fee", { amount: "₩2,500" })).toBe("반송 배송비: ₩2,500");
+  it("renders the Korean claim keys with their placeholders", async () => {
+    // Korean is a lazy chunk (web bundle budget), so it is loaded here rather than read from BUILTIN.
+    const ko = { ko: (await LOADERS.ko!()).default as Dict };
+    expect(translate(ko, "ko", "claim.help.requested", { date: "2026-12-20" })).toContain("2026-12-20");
+    expect(translate(ko, "ko", "claim.approved.fee", { amount: "₩2,500" })).toBe("반송 배송비: ₩2,500");
   });
 
   it("falls back to en for a locale with no bundled claim copy", () => {

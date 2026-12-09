@@ -33,7 +33,7 @@ export function PurchaseConfirmButton({ token, orderId, onConfirmed }: { token: 
     Alert.alert(t("purchase.confirmTitle"), `${t("purchase.confirmBody")}
 
 ${notice}`, [
-      { text: t("c.cancel"), style: "cancel" },
+      { text: t("purchase.cancel"), style: "cancel" },
       { text: t("purchase.confirm"), onPress: () => void run() },
     ]);
 

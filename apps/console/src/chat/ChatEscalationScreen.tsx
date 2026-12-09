@@ -45,7 +45,7 @@ function ChatEscalationList() {
       <Muted>{t("chatDeadline.subtitle")}</Muted>
       <div className="mt-4 flex flex-wrap gap-2" role="tablist">
         {TABS.map((k) => (
-          <Button key={k} variant={tab === k ? "primary" : "ghost"} aria-selected={tab === k} onClick={() => setTab(k)}>
+          <Button key={k} role="tab" variant={tab === k ? "primary" : "ghost"} aria-selected={tab === k} onClick={() => setTab(k)}>
             {t(`chatDeadline.tab.${k}`)}
           </Button>
         ))}

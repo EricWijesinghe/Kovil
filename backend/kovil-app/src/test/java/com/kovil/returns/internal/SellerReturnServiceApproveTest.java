@@ -35,6 +35,7 @@ class SellerReturnServiceApproveTest {
           mock(ApplicationEventPublisher.class),
           mock(com.kovil.timedeal.api.TimeDealApi.class),
           mock(ReturnQuoteService.class),
+          mock(com.kovil.address.api.CourierAddressPort.class),
           mock(com.kovil.shared.crypto.FieldCipher.class),
           java.time.Clock.systemUTC());
 
