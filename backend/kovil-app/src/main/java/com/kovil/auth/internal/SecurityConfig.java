@@ -91,6 +91,14 @@ class SecurityConfig {
   /** Console API. Method-level @PreAuthorize adds narrower checks on top. */
   static final String ADMIN_ROUTES = "/v1/admin/**";
 
+  /**
+   * Exact-origin CORS defaults; seller.kovilstyle.com is the separate PC seller center
+   * (apps/seller).
+   */
+  static final String DEFAULT_ALLOWED_ORIGINS =
+      "https://kovilstyle.com,https://www.kovilstyle.com,https://app.kovilstyle.com,"
+          + "https://console.kovilstyle.com,https://seller.kovilstyle.com";
+
   static final String[] ADMIN_ROLES = {"DEVELOPER", "ADMIN", "FINANCE", "STAFF"};
 
   @Bean
@@ -98,10 +106,7 @@ class SecurityConfig {
       HttpSecurity http,
       UserAccounts accounts,
       RolePermissionService perms,
-      @Value(
-              "${kovil.cors.allowed-origins:"
-                  + "https://kovilstyle.com,https://www.kovilstyle.com,"
-                  + "https://app.kovilstyle.com,https://console.kovilstyle.com}")
+      @Value("${kovil.cors.allowed-origins:" + DEFAULT_ALLOWED_ORIGINS + "}")
           List<String> allowedOrigins)
       throws Exception {
     // CSRF is off: no cookie-based auth on these routes; every call carries a bearer token.
