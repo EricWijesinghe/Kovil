@@ -316,6 +316,8 @@ export type FeeVersion = {
   pgPassThroughBp: number;
   effectiveFrom: string;
   pending: boolean;
+  changedBy: number | null;
+  changedAt: string | null;
 };
 
 export type PaymentFeeMethod = "OVERSEAS_CARD" | "DOMESTIC_CARD" | "BANK_TRANSFER";
@@ -328,6 +330,8 @@ export type PaymentFee = {
   rateBp: number;
   effectiveFrom: string;
   pending: boolean;
+  changedBy: number | null;
+  changedAt: string | null;
 };
 
 export type FeeChangeResult = { id: string; version: number; effectiveFrom: string };
