@@ -1,4 +1,4 @@
-import { color, Icon, LiquidFill, Press, Txt, space } from "@kovil/ui";
+import { color, Icon, Press, Txt, space } from "@kovil/ui";
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useT } from "../i18n";
@@ -7,7 +7,7 @@ import { toggledCount } from "./likeMath";
 
 /**
  * Wishlist heart for a product. Optimistic toggle, reverts on failure. Renders nothing for guests
- * (the wishlist needs an account). Liquid fill rises on like; reduced motion: instant.
+ * (the wishlist needs an account). Filled pink heart on like (guide v1.3 2.5).
  */
 export function HeartButton({ productId, token }: { productId: string; token: string | undefined }) {
   const { t } = useT();
@@ -48,8 +48,7 @@ export function HeartButton({ productId, token }: { productId: string; token: st
       style={styles.btn}
     >
       <View style={styles.glyph}>
-        <LiquidFill level={state.liked ? 1 : 0} shape="heart" size={20} color={color.rose} style={styles.fill} />
-        <Icon name="heart" size={20} color={color.text} />
+        <Icon name="heart" size={20} color={state.liked ? color.brand.bg : color.text} filled={state.liked} />
       </View>
       <Txt variant="caption" dim>{String(state.likeCount)}</Txt>
     </Press>
@@ -59,5 +58,4 @@ export function HeartButton({ productId, token }: { productId: string; token: st
 const styles = StyleSheet.create({
   btn: { flexDirection: "row", alignItems: "center", gap: space.xs, paddingHorizontal: space.md, paddingVertical: space.sm },
   glyph: { width: 20, height: 20 },
-  fill: { position: "absolute", start: 0, top: 0 },
 });

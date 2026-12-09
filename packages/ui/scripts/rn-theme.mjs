@@ -1,5 +1,4 @@
 // Shapes Style Dictionary tokens into the RN theme the components import (ADR-030).
-// Gradient stops are rebuilt from named tokens so tokens.json stays flat (rev.4 watery aurora).
 
 /**
  * Flattens the DTCG source to {path, value} with `{a.b}` references resolved. The RN theme reads the
@@ -35,24 +34,14 @@ function tree(dictionary) {
   return out;
 }
 
-/** Pure: nested theme object keyed by export name. */
+/** Pure: nested theme object keyed by export name. Flat material: no gradients, blur or elevation (guide v1.3 2.4, P3). */
 export function themeFrom(dictionary) {
   const t = tree(dictionary);
-  // web-only aurora/blob tokens are dropped: RN draws a plain white page (rev.6)
-  const color = Object.fromEntries(Object.entries(t.color).filter(([k]) => k !== "aurora" && k !== "blob"));
-  const { sheen, tile1, tile2, tile3, tile4, tile5 } = t.gradient;
   return {
-    color,
-    gradient: {
-      cta: [color.saffron, color.saffronDeep],
-      sheen: [sheen.top, sheen.mid, sheen.end],
-      tiles: [tile1, tile2, tile3, tile4, tile5].map(({ start, end }) => [start, end]),
-    },
+    color: t.color,
     radius: t.radius,
     space: t.space,
     font: t.font,
-    blur: t.blur,
-    elevation: t.elevation,
   };
 }
 

@@ -1,6 +1,6 @@
 import { Image } from "expo-image";
 import { StyleSheet, View } from "react-native";
-import { Badge, cardToDetail, color, Glass, Press, Price, Txt, gradient, radius, savePct, space } from "@kovil/ui";
+import { Badge, cardToDetail, color, Glass, Press, Price, Txt, radius, savePct, space } from "@kovil/ui";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 import type { ProductSummary } from "../api/types";
 import type { FeedSource } from "../home/feedApi";
@@ -9,7 +9,7 @@ import { useT } from "../i18n";
 /** Shared-element tag: the card's image and the detail's first image morph into each other (zoom). */
 export const productHeroTag = (id: string) => `product-hero-${id}`;
 
-/** Catalog card: image (or gradient placeholder), saving badge, KRW price. */
+/** Catalog card: image (or flat grey placeholder), saving badge, KRW price. */
 export function ProductTile({ p, width, onPress }: { p: ProductSummary & { source?: FeedSource }; width: number; onPress: () => void }) {
   const { t } = useT();
   const reduced = useReducedMotion() ?? false;
@@ -23,10 +23,10 @@ export function ProductTile({ p, width, onPress }: { p: ProductSummary & { sourc
           {img ? (
             <Image source={img} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} />
           ) : (
-            <View style={[StyleSheet.absoluteFill, { backgroundColor: gradient.tiles[p.id.length % gradient.tiles.length]?.[0] ?? PLACEHOLDER }]} />
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: color.surface.calm.bg }]} />
           )}
           {p.source === "EXPLORATION" ? (
-            <View style={styles.badge}><Badge label={t("feed.discover")} tone={color.saffron} /></View>
+            <View style={styles.badge}><Badge label={t("feed.discover")} tone={color.warning.bg} /></View>
           ) : pct > 0 ? (
             <View style={styles.badge}><Badge label={t("shop.saveBadge", { pct })} tone={color.savings.bg} /></View>
           ) : null}
@@ -43,11 +43,11 @@ export function ProductTile({ p, width, onPress }: { p: ProductSummary & { sourc
 }
 
 /** Sky wash behind images that have not loaded (palette rev.4). */
-const PLACEHOLDER = color.sky.wash2;
+const PLACEHOLDER = color.surface.calm.bg;
 
 const styles = StyleSheet.create({
   card: { padding: space.sm },
-  media: { borderRadius: radius.md, overflow: "hidden", backgroundColor: PLACEHOLDER },
+  media: { borderRadius: radius.xs, overflow: "hidden", backgroundColor: PLACEHOLDER },
   badge: { position: "absolute", start: space.sm, top: space.sm },
   bestBadge: { position: "absolute", end: space.sm, top: space.sm },
   body: { padding: space.sm, gap: space.xs },

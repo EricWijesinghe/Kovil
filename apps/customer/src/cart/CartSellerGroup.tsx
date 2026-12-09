@@ -30,7 +30,7 @@ export function CartSellerGroup({ name, subtotalKrw, lines, selected, onToggle, 
         ) : (
           <Txt variant="caption" dim>{t("cart.moreForFree", { amount: formatKrw(FREE_SHIP_KRW - subtotalKrw) })}</Txt>
         )}
-        <View style={{ height: 4, borderRadius: 2, backgroundColor: color.glassBorder, overflow: "hidden" }}>
+        <View style={{ height: 4, borderRadius: 2, backgroundColor: color.line, overflow: "hidden" }}>
           <View style={{ width: `${freeShipProgress(subtotalKrw, FREE_SHIP_KRW)}%`, height: 4, backgroundColor: color.savings.text }} />
         </View>
       </View>

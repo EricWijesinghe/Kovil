@@ -28,6 +28,6 @@ export function InboxRow({ item, onOpen }: { item: InboxItem; onOpen: (item: Inb
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "flex-start", gap: 12, minHeight: 44, paddingVertical: 10 },
   grow: { flex: 1, gap: 2 },
-  dot: { width: 8, height: 8, borderRadius: 4, marginTop: 8, backgroundColor: color.saffron },
+  dot: { width: 8, height: 8, borderRadius: 4, marginTop: 8, backgroundColor: color.warning.bg },
   dotRead: { backgroundColor: "transparent" },
 });
