@@ -136,7 +136,8 @@ function PreviewPanel({ every }: { every: number }) {
           </div>
         ))}
       </div>
-      <Muted>{t("recoAdmin.clickRateNoData")}</Muted>
+      {/* shortcut: no feed impression/click events yet, so the stats line shows the shared empty label; upgrade with feed click instrumentation. */}
+      <Muted>{t("shop.empty")}</Muted>
       <Muted>{t("recoAdmin.previewNote", { every })}</Muted>
     </>
   );
