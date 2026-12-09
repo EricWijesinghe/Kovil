@@ -8,6 +8,7 @@ import com.kovil.shared.id.Ids;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -302,20 +303,38 @@ class ProductRepository {
         .list();
   }
 
-  /** Review queue: PENDING_REVIEW, oldest submission first, keyset on (submitted_at, id). */
-  List<ProductRow> pageReview(CatalogCursor cursor, int limit) {
+  /**
+   * Review queue, oldest submission first, keyset on (submitted_at, id). Without a day window it
+   * lists PENDING_REVIEW only. With [from, to): "registered" lists products submitted in the window
+   * (including ones auto-published that day); "edited" lists live products edited in the window
+   * that were submitted earlier. Both keep the staff take-down path reachable.
+   */
+  List<ProductRow> pageReview(
+      CatalogCursor cursor, int limit, Instant from, Instant to, boolean edited) {
+    String status =
+        from == null
+            ? "p.status = 'PENDING_REVIEW'"
+            : edited
+                ? "p.status IN ('LIVE', 'PAUSED') AND p.updated_at >= :from AND p.updated_at < :to"
+                    + " AND p.submitted_at < :from"
+                : "p.status IN ('PENDING_REVIEW', 'LIVE', 'PAUSED')"
+                    + " AND p.submitted_at >= :from AND p.submitted_at < :to";
     String where = cursor == null ? "" : " AND (p.submitted_at, p.id) > (:ts, :id)";
     var spec =
         jdbc.sql(
                 "SELECT "
                     + ROW_COLUMNS
-                    + " FROM products p WHERE p.status = 'PENDING_REVIEW'"
+                    + " FROM products p WHERE "
+                    + status
                     + where
                     + " ORDER BY p.submitted_at, p.id LIMIT :limit")
             .param("limit", limit);
+    if (from != null) {
+      spec = spec.param("from", Timestamp.from(from)).param("to", Timestamp.from(to));
+    }
     if (cursor != null) {
       spec =
-          spec.param("ts", Timestamp.from(java.time.Instant.parse(cursor.sortKey())))
+          spec.param("ts", Timestamp.from(Instant.parse(cursor.sortKey())))
               .param("id", cursor.id());
     }
     return spec.query((rs, n) -> mapRow(rs)).list();

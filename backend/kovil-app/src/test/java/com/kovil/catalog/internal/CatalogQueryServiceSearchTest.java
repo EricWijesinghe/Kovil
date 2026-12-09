@@ -106,6 +106,15 @@ class CatalogQueryServiceSearchTest {
     when(queries.listLive(argText(text), any(), anyInt(), any())).thenReturn(rows);
   }
 
+  @Test
+  void recommendedWithoutTextRanksBySalesNotNewest() {
+    assertThat(CatalogQueryService.resolveSort(ProductSort.RELEVANCE.name(), null))
+        .isEqualTo(ProductSort.POPULAR);
+    assertThat(CatalogQueryService.resolveSort(null, null)).isEqualTo(ProductSort.NEWEST);
+    assertThat(CatalogQueryService.resolveSort(ProductSort.RELEVANCE.name(), "hoodie"))
+        .isEqualTo(ProductSort.RELEVANCE);
+  }
+
   private static ProductQuery argText(String text) {
     return org.mockito.ArgumentMatchers.argThat(q -> q != null && text.equals(q.text()));
   }
