@@ -25,9 +25,6 @@ public class PromoService implements PromoApi {
 
   static final int MAX_COUPONS_PER_ORDER = 2;
 
-  /** Coupon grace a buyer gets back when the seller sold the item out (C-50). */
-  static final int SOLD_OUT_EXTENSION_DAYS = 7;
-
   static final String STACKING_SETTING = "coupon.stacking_mode";
   static final String ALLOW_DUPLICATES = "ALLOW_DUPLICATES";
 
