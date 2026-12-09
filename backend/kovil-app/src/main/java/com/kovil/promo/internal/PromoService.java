@@ -10,7 +10,6 @@ import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
 import com.kovil.system.SettingsService;
 import java.time.Clock;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -27,9 +26,8 @@ public class PromoService implements PromoApi {
   static final int MAX_COUPONS_PER_ORDER = 2;
 
   /** Sold-out returns give an ended coupon this long a fresh window (c-order-soldout). */
-  static final Duration SOLD_OUT_COUPON_EXTENSION = Duration.ofDays(7);
-
   static final String STACKING_SETTING = "coupon.stacking_mode";
+
   static final String ALLOW_DUPLICATES = "ALLOW_DUPLICATES";
 
   /** Wallet list cap; soonest-expiring first, so a capped list still shows what expires next. */
@@ -192,16 +190,14 @@ public class PromoService implements PromoApi {
 
   @Override
   @Transactional
-  public void release(UUID orderId) {
-    repo.releaseRedemptions(orderId, clock.instant());
+  public void extendForSoldOut(UUID orderId) {
+    repo.extendWalletsForOrder(orderId, clock.instant());
   }
 
   @Override
   @Transactional
-  public void releaseAfterSoldOut(UUID orderId) {
-    Instant now = clock.instant();
-    repo.extendEndedForSoldOut(orderId, now, now.plus(SOLD_OUT_COUPON_EXTENSION));
-    repo.releaseRedemptions(orderId, now);
+  public void release(UUID orderId) {
+    repo.releaseRedemptions(orderId, clock.instant());
   }
 
   /** Wallet ownership, liveness, quota, per-user limit and stacking. Locks rows when asked. */

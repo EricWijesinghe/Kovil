@@ -22,4 +22,5 @@ record TrackingFacts(
     String trackingNo,
     String shipmentStatus,
     boolean collected,
-    int trackingUses) {}
+    int trackingUses,
+    java.util.UUID sellerPublicId) {}

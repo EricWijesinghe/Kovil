@@ -57,8 +57,8 @@ public interface PromoApi {
   void release(UUID orderId);
 
   /**
-   * Sold-out return: like {@link #release}, but a coupon that already ended is given a fresh window
-   * so the buyer can use the returned coupon (c-order-soldout).
+   * Sold-out cancel: extends each coupon the order used by 7 days from its current end (or from now
+   * when already ended), so the restored coupon stays usable. Call before {@link #release}.
    */
-  void releaseAfterSoldOut(UUID orderId);
+  void extendForSoldOut(UUID orderId);
 }

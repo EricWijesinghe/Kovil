@@ -79,24 +79,11 @@ class PromoServiceTest {
   }
 
   @Test
-  void soldOutReturnGivesEndedCouponsAWeekAndReleasesThem() {
-    UUID order = UUID.randomUUID();
-
-    service.releaseAfterSoldOut(order);
-
-    var until = NOW.plus(java.time.Duration.ofDays(7));
-    var inOrder = org.mockito.Mockito.inOrder(repo);
-    inOrder.verify(repo).extendEndedForSoldOut(order, NOW, until);
-    inOrder.verify(repo).releaseRedemptions(order, NOW);
-  }
-
-  @Test
-  void ordinaryReleaseDoesNotExtendCoupons() {
+  void ordinaryReleaseReleasesRedemptions() {
     UUID order = UUID.randomUUID();
 
     service.release(order);
 
-    verify(repo, never()).extendEndedForSoldOut(any(), any(), any());
     verify(repo).releaseRedemptions(order, NOW);
   }
 }

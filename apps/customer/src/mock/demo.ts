@@ -1,44 +1,10 @@
 import type { Address } from "../api/address";
 import type { Order, OrderItem, OrderStatus, OrderSummary, SellerOrderStatus } from "../api/commerceTypes";
-import type { Session } from "../api/types";
-import { cartTotal, lineKey, type CartLine } from "../cart/math";
-import { MOCK_PRODUCTS } from "./catalog";
+import { cartTotal } from "../cart/math";
+import { demoCartLines, product } from "./demoCart";
 
 // Demo fixtures for EXPO_PUBLIC_DEMO=1 (local and CI visual QA only; api/config.ts fails closed otherwise).
 // Everything here is fabricated: no real people, orders, or addresses.
-
-export const DEMO_SESSION: Session = {
-  accessToken: "demo-token",
-  refreshToken: "demo-refresh",
-  me: { id: "u-demo", name: "Min-ji", locale: "ko", roles: ["CUSTOMER", "SELLER"] },
-};
-
-const product = (id: string) => {
-  const p = MOCK_PRODUCTS.find((x) => x.id === id);
-  if (!p) throw new Error(`demo product missing: ${id}`);
-  return p;
-};
-
-/** Cart line for a size of a product, in the first colour that has stock in that size. */
-function line(productId: string, size: string, qty: number): CartLine {
-  const p = product(productId);
-  const v = p.variants.find((x) => x.size === size);
-  if (!v) throw new Error(`demo variant missing: ${productId} ${size}`);
-  return {
-    key: lineKey(p.id, v.id),
-    productId: p.id,
-    variantId: v.id,
-    title: p.title,
-    variantLabel: `${v.size} / ${v.color}`,
-    unitKrw: p.priceKrw,
-    qty,
-    stock: v.stock,
-  };
-}
-
-export function demoCartLines(): CartLine[] {
-  return [line("p-linen-shirt", "M", 1), line("p-knit-cardigan", "L", 1), line("p-wide-pants", "M", 2)];
-}
 
 const ADDRESS: Address = {
   id: "a-demo",
@@ -76,8 +42,10 @@ interface DemoOrder {
   shipped: boolean;
 }
 
-const DEMO_LIKES = ["p-linen-shirt", "p-zip-hoodie", "p-wool-coat"].map((id) => {
+// Wishlist fixtures: one on sale (compare-at above price), one sold out (greyed), one plain.
+const DEMO_LIKES = ["p-linen-shirt", "p-zip-hoodie", "p-wool-coat"].map((id, i) => {
   const p = product(id);
+  const onSale = i === 0;
   return {
     productId: p.id,
     title: p.title,
@@ -85,8 +53,27 @@ const DEMO_LIKES = ["p-linen-shirt", "p-zip-hoodie", "p-wool-coat"].map((id) => 
     status: "LIVE",
     likeCount: 12,
     likedAt: "2026-12-01T00:00:00Z",
+    compareAtKrw: onSale ? Math.round(p.priceKrw * 1.25) : null,
+    thumbnailUrl: p.images[0] ?? null,
+    soldOut: i === 2,
   };
 });
+
+// Category tree for the Category tab and category lists (demo only).
+const DEMO_CATEGORIES = [
+  { id: "c-women", slug: "women", name: "Women", icon: null, coverImageUrl: null, children: [] },
+  {
+    id: "c-outer",
+    slug: "outer",
+    name: "Outer",
+    icon: null,
+    coverImageUrl: null,
+    children: [
+      { id: "c-coats", slug: "coats", name: "Coats", icon: null, coverImageUrl: null, children: [] },
+      { id: "c-jackets", slug: "jackets", name: "Jackets", icon: null, coverImageUrl: null, children: [] },
+    ],
+  },
+];
 
 const dealItem = (id: string, remaining: number) => {
   const p = product(id);
@@ -153,14 +140,8 @@ function toOrder(o: DemoOrder): Order {
   const total = o.items.reduce((sum, i) => sum + i.lineTotalKrw, 0);
   const sellerId = product(o.items[0]?.productId ?? "p-linen-shirt").seller.name;
   const shipment = o.shipped
-    ? {
-        carrierCode: "CJ",
-        trackingNo: "6100-0000-0000",
-        shippedAt: "2026-12-04T09:00:00+09:00",
-        deliveredAt: o.sellerStatus === "DELIVERED" ? "2026-11-25T11:00:00+09:00" : null,
-      }
+    ? { carrierCode: "CJ", trackingNo: "6100-0000-0000", shippedAt: "2026-12-04T09:00:00+09:00" }
     : null;
-  const cancelledAt = demoCancelledAt.get(o.id) ?? null;
   return {
     id: o.id,
     orderNo: o.id.toUpperCase(),
@@ -228,10 +209,14 @@ export function demoResponse(path: string, method: string): unknown {
   if (method === "GET" && pathname === "/v1/deals") return DEMO_DEALS;
   if (method === "GET" && pathname === "/v1/me/likes") return { items: DEMO_LIKES, nextCursor: null };
   if (method === "GET" && pathname === "/v1/me/coupons") return [];
+  if (method === "GET" && pathname === "/v1/me/likes/count") return { count: DEMO_LIKES.length };
+  if (method === "GET" && pathname === "/v1/points/balance")
+    return { balance: 2400, tier: "BRONZE", earnRateBp: 100, maxSpendBp: 5000 };
+  if (method === "GET" && pathname === "/v1/categories") return { items: DEMO_CATEGORIES };
   if (method === "GET" && pathname === "/v1/orders") return { items: demoOrderSummaries(), nextCursor: null };
   if (method === "POST" && pathname === "/v1/orders/preview") {
     const total = cartTotal(demoCartLines());
-    return { itemsKrw: total, discountKrw: 0, totalKrw: total };
+    return { itemsKrw: total, discountKrw: 0, shippingKrw: 0, totalKrw: total };
   }
   const order = /^\/v1\/orders\/([^/]+)$/.exec(pathname);
   if (method === "GET" && order?.[1]) return demoOrder(decodeURIComponent(order[1]));

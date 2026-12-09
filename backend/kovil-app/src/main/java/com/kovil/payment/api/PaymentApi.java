@@ -63,4 +63,9 @@ public interface PaymentApi {
    * the order (order detail). Empty while nothing has been refunded.
    */
   Optional<CancellationCertificate> latestCancellation(UUID orderId);
+
+  /**
+   * Staff read of an order's receipts (A-17 detail). No buyer check; callers enforce staff access.
+   */
+  List<PaymentReceipt> receiptsForStaff(UUID orderId);
 }
