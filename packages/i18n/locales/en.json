@@ -2289,7 +2289,17 @@
         "QUESTION": "Question"
       },
       "likes": "{count} likes",
-      "comments": "{count} comments"
+      "comments": "{count} comments",
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "saved": "Post updated.",
+      "deleted": "Post deleted.",
+      "deleteTitle": "Delete this post?",
+      "deleteBody": "Deleting a post within 30 days of earning points takes those points back.",
+      "deleteConfirm": "Delete",
+      "failed": "Something went wrong. Try again."
     },
     "account": {
       "title": "Account",
@@ -2377,7 +2387,19 @@
     },
     "report": {
       "open": "Report",
-      "done": "Report sent. Thank you."
+      "done": "Report sent. Thank you.",
+      "title": "Report or block",
+      "reasons": {
+        "SPAM": "Spam or ad",
+        "ABUSE": "Rude or hateful",
+        "NUDITY": "Nudity",
+        "FAKE": "Fake review",
+        "STOLEN_PHOTO": "Someone else's photo"
+      },
+      "blockAuthor": "Also block this author. You won't see their posts or comments.",
+      "submit": "Report",
+      "cancel": "Cancel",
+      "needReason": "Choose a reason first."
     },
     "block": {
       "open": "Block author",
@@ -2389,7 +2411,19 @@
       "action": "Something went wrong. Try again.",
       "rate": "Too many comments right now. Try later.",
       "banned": "This text cannot be posted."
-    }
+    },
+    "topics": {
+      "all": "All",
+      "SIZE": "Size",
+      "STYLING": "Styling",
+      "SKIN_TYPE": "Skin type",
+      "OTHER": "Other"
+    },
+    "topicLabel": "Topic",
+    "questionNote": "Shown to everyone in their language. Answers are translated too.",
+    "answers": "{count} answers",
+    "translated": "Translated",
+    "translatedFrom": "Translated from {lang}"
   },
   "adminAccounts": {
     "title": "Admin accounts",
