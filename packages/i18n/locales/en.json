@@ -2299,5 +2299,31 @@
     "reasonTitle": "Change role to {role}?",
     "reasonBody": "{name} gets {role} permissions right away. Enter the reason for this change.",
     "confirm": "Change role"
+  },
+  "recoAdmin": {
+    "title": "Recommendation settings",
+    "weights": "Weights (sum 1.0)",
+    "preference": "Preference match w₁",
+    "season": "Season fit w₂",
+    "recency": "Newness w₃",
+    "popularity": "Popularity w₄",
+    "sum": "Sum: {sum} (must be 1.00)",
+    "exploreRatio": "Exploration tile",
+    "exploreHint": "1 in every {min}–{max} feed tiles",
+    "exposureDays": "New product exposure",
+    "exposureHint": "Days after listing ({min}–{max})",
+    "fixedRules": "Fixed rules: same seller at most 2 in a row and 4 of 20; popularity capped at the 95th percentile.",
+    "revert": "Revert",
+    "save": "Save",
+    "saved": "Saved",
+    "preview": "Preview (member who completed the survey)",
+    "discover": "Discover",
+    "previewNote": "1 of every {every} tiles is an exploration tile.",
+    "errors": {
+      "weight": "each weight must be 0 to 1",
+      "sum": "weights must sum to 1.00",
+      "exploreEvery": "exploration ratio must be a whole number from 2 to 20",
+      "newExposureDays": "exposure days must be a whole number from 1 to 30"
+    }
   }
 }
