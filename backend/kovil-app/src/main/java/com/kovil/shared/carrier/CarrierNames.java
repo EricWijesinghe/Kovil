@@ -1,12 +1,13 @@
-package com.kovil.notify.internal;
+package com.kovil.shared.carrier;
 
 import java.util.Map;
 
 /**
- * English carrier names for buyer copy. Kept here rather than read from the carrier enum because
- * notify must not depend on integration (ModulithTest cycle); a test keeps the codes in step.
+ * English carrier names for buyer copy. Kept in shared rather than read from the carrier enum
+ * because notify and returns must not depend on integration (ModulithTest cycle); a test keeps the
+ * codes in step with CarrierCode.
  */
-final class CarrierNames {
+public final class CarrierNames {
 
   private static final Map<String, String> ENGLISH =
       Map.ofEntries(
@@ -22,7 +23,7 @@ final class CarrierNames {
   private CarrierNames() {}
 
   /** English name for a carrier code; the raw code when it is not a known carrier. */
-  static String englishName(String carrierCode) {
+  public static String englishName(String carrierCode) {
     return ENGLISH.getOrDefault(carrierCode, carrierCode);
   }
 }

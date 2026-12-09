@@ -1,4 +1,4 @@
-package com.kovil.notify.internal;
+package com.kovil.shared.carrier;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
