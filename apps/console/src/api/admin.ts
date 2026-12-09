@@ -68,6 +68,7 @@ export const createAdminApi = (api: ApiClient) => ({
     api.get<Page<AdminOrderItem>>("/v1/admin/orders", { cursor, ...search }),
   orderDetail: (id: string) => api.get<AdminOrderDetail>(`/v1/admin/orders/${id}`),
   anomalies: (type?: TrackingAnomalyType) => api.get<TrackingAnomalyItem[]>("/v1/admin/orders/anomalies", { type }),
+  anomalyCounts: () => api.get<Record<TrackingAnomalyType, number>>("/v1/admin/orders/anomalies/counts"),
 
   users: (q: string, cursor?: string) =>
     api.get<Page<AdminUserDto>>("/v1/admin/users", { q, cursor }).then((p) => ({ ...p, items: p.items.map(toUser) })),
@@ -93,11 +94,11 @@ export const createAdminApi = (api: ApiClient) => ({
   stepUp: (code: string) => api.send<StepUpIssued>("POST", "/v1/auth/step-up", { code }),
   rejectPayout: (id: string) => api.send<Payout>("POST", `/v1/admin/payouts/${id}/reject`),
   feeCommission: () => api.get<FeeVersion[]>("/v1/admin/fee-policies/commission"),
-  changeCommissionFee: (body: { categoryId: number | null; rateBp: number; effectiveFrom?: string | undefined }) =>
-    api.send<FeeChangeResult>("POST", "/v1/admin/fee-policies/commission", body),
+  changeCommissionFee: (body: { categoryId: number | null; rateBp: number; effectiveFrom?: string | undefined }, stepUpToken?: string) =>
+    api.send<FeeChangeResult>("POST", "/v1/admin/fee-policies/commission", body, stepUpHeaders(stepUpToken)),
   feePaymentMethods: () => api.get<PaymentFee[]>("/v1/admin/fee-policies/payment-methods"),
-  changePaymentFee: (body: { method: PaymentFeeMethod; rateBp: number; effectiveFrom?: string | undefined }) =>
-    api.send<FeeChangeResult>("POST", "/v1/admin/fee-policies/payment-methods", body),
+  changePaymentFee: (body: { method: PaymentFeeMethod; rateBp: number; effectiveFrom?: string | undefined }, stepUpToken?: string) =>
+    api.send<FeeChangeResult>("POST", "/v1/admin/fee-policies/payment-methods", body, stepUpHeaders(stepUpToken)),
   proposePayoutBatch: () => api.send<{ batchId: string; proposed: number }>("POST", "/v1/admin/payouts/batches"),
   reconciliation: (date?: string) => api.get<ReconciliationReport>("/v1/admin/settlement/reconciliation", { date }),
   refundLookup: (orderId: string, overseasOnly: boolean) =>

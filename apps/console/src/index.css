@@ -51,8 +51,9 @@ html {
   --color-console-side-muted: #b3b3b3;
   --color-console-side-line: rgb(255 255 255 / 0.12);
   --color-console-side-hover: rgb(255 255 255 / 0.08);
-  --color-console-side-active: #ff3e8a;
-  --color-admin-chip: #f04438;
+  /* Darkened for WCAG AA with white text (axe color-contrast on the console root in visual QA). */
+  --color-console-side-active: #c2185b;
+  --color-admin-chip: #b42318;
   --ease-apple: cubic-bezier(0.32, 0.72, 0, 1);
   /* Slight overshoot for toast pop-in; settles without bounce on reduced motion. */
   --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);

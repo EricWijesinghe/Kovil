@@ -111,7 +111,7 @@ export default function CheckoutScreen() {
 
   return (
     <Screen>
-      <Txt variant="title">{t("order.checkout")}</Txt>
+      <Txt variant="title" accessibilityRole="header">{t("order.checkout")}</Txt>
       <Txt variant="bodyLg">{t("order.address")}</Txt>
       {token ? <AddressPicker token={token} selectedId={addressId} onSelect={(a) => setAddressId(a.id)} /> : null}
       {sellers.map((seller) => (

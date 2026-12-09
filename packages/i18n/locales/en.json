@@ -1766,6 +1766,13 @@
     "retry": "Try again",
     "openMoney": "Settlement",
     "openQna": "Product questions",
+    "today": {
+      "title": "To do today",
+      "newOrders": "New orders",
+      "invoiceMissing": "Tracking missing",
+      "questions": "Questions waiting",
+      "lowStock": "Low stock"
+    },
     "kpi": {
       "gmv": "GMV",
       "orders": "Orders",
@@ -2245,7 +2252,14 @@
     "cancel": "Cancel",
     "open": "Open",
     "moveUp": "Move up",
-    "moveDown": "Move down"
+    "moveDown": "Move down",
+    "productsToday": "Products registered today",
+    "trackingAnomalies": "Tracking anomalies",
+    "chatsOverdue": "Overdue seller chats",
+    "claimMediation": "Claim mediation",
+    "anomaly": {
+      "breakdown": "{missing} missing · {uncollected} uncollected · {other} other"
+    }
   },
   "health": {
     "title": "System health",
@@ -2511,6 +2525,44 @@
     "reasonBody": "{name} gets {role} permissions right away. Enter the reason for this change.",
     "confirm": "Change role"
   },
+  "today.title": "Products registered today",
+  "today.dateLabel": "Date",
+  "today.jumpToday": "Today",
+  "today.empty": "No products registered on this day.",
+  "today.sizeLine": "KR {kr} → US {us} · EU {eu} · UK {uk} · JP {jp} (reference)",
+  "dash.productsToday": "Products registered today",
+  "ops.sellers.loading": "Loading seller…",
+  "ops.sellers.retry": "Retry",
+  "ops.sellers.back": "Back to sellers",
+  "ops.sellers.contact.title": "Contact person",
+  "ops.sellers.contact.none": "No contact recorded.",
+  "ops.sellers.metrics.title": "Quality (last 30 days)",
+  "ops.sellers.metrics.soldOut": "Sold-out rate",
+  "ops.sellers.metrics.soldOutSub": "Limit {limit}% · {cancels} of {orders} orders",
+  "ops.sellers.metrics.claims": "Claim rate",
+  "ops.sellers.metrics.claimsSub": "{claims} claims",
+  "ops.sellers.metrics.warnings": "Warnings",
+  "ops.sellers.metrics.warningsSub": "Cumulative. Reaching the limit restricts new listings.",
+  "ops.sellers.metrics.exposure": "Exposure limit",
+  "ops.sellers.metrics.exposureNone": "None",
+  "ops.sellers.metrics.exposureSub": "New product exposure limited until this date",
+  "ops.sellers.metrics.pending": "Response time and shipping delay metrics are not collected yet.",
+  "ops.sellers.metrics.warningHistory": "Warning history",
+  "ops.sellers.metrics.noWarnings": "No warnings.",
+  "ops.sellers.warning.SOLD_OUT_WARNING": "Sold-out warning",
+  "ops.sellers.sanction.heading": "Sanctions",
+  "ops.sellers.sanction.hint": "Sanctions take effect immediately and need a reason.",
+  "ops.sellers.sanction.done": "Sanction issued.",
+  "ops.sellers.sanction.confirm": "Confirm sanction",
+  "ops.sellers.sanction.action.WARN": "Warn",
+  "ops.sellers.sanction.action.SELLING_SUSPENSION": "Suspend selling",
+  "ops.sellers.sanction.action.ACCOUNT_SUSPENSION": "Suspend account",
+  "ops.sellers.sanction.title.WARN": "Warn seller",
+  "ops.sellers.sanction.title.SELLING_SUSPENSION": "Suspend selling",
+  "ops.sellers.sanction.title.ACCOUNT_SUSPENSION": "Suspend account",
+  "ops.sellers.sanction.body.WARN": "The warning is recorded on the seller's history.",
+  "ops.sellers.sanction.body.SELLING_SUSPENSION": "All listings go offline immediately. Orders in progress are still fulfilled.",
+  "ops.sellers.sanction.body.ACCOUNT_SUSPENSION": "The seller account is suspended. Orders in progress are still fulfilled.",
   "fees": {
     "title": "Fees",
     "tab": {
@@ -2668,6 +2720,124 @@
   "security.passkey.intro": "Sign in with this device's fingerprint, face unlock or a security key.",
   "security.passkey.add": "Register a passkey",
   "security.passkey.done": "Passkey registered.",
+  "ao": {
+    "tab": {
+      "all": "All orders",
+      "MISSING_ENTRY": "Not entered",
+      "NOT_COLLECTED_48H": "Not collected (48h)",
+      "DELIVERED_NO_COLLECTION": "Delivered without collection",
+      "DUPLICATE_TRACKING": "Duplicate tracking"
+    },
+    "type": {
+      "MISSING_ENTRY": "Tracking number missing past dispatch deadline",
+      "NOT_COLLECTED_48H": "No carrier collection 48 hours after invoice entry",
+      "DELIVERED_NO_COLLECTION": "Delivered without a collection record",
+      "DUPLICATE_TRACKING": "Same tracking number used by another order"
+    },
+    "orderNo": "Order number",
+    "trackingNo": "Tracking number",
+    "sellerId": "Seller ID",
+    "search": "Search",
+    "none": "None",
+    "anomalyEmpty": "No anomalies in this category",
+    "elapsed": "{hours} h",
+    "sellerDetail": "Seller detail"
+  },
+  "pts": {
+    "title": "Points",
+    "unit": "P",
+    "totals": {
+      "issued": "Issued",
+      "used": "Used",
+      "expired": "Expired",
+      "reclaimed": "Reclaimed"
+    },
+    "policy": {
+      "title": "Points policy",
+      "save": "Save policy",
+      "saved": "Policy saved",
+      "minUsePoints": "Minimum use (P)",
+      "reviewTextPoints": "Text review (P)",
+      "reviewPhotoPoints": "Photo review (P)",
+      "reviewMinChars": "Minimum review characters",
+      "ootdPoints": "OOTD post (P)",
+      "commentPoints": "Comment (P)",
+      "commentDailyMax": "Daily comment cap",
+      "reclaimWindowDays": "Reclaim window (days)",
+      "expiryMonths": "Validity (months)"
+    },
+    "member": {
+      "title": "Member points",
+      "id": "Member public ID",
+      "search": "Look up"
+    },
+    "adjust": {
+      "points": "Points",
+      "reason": "Reason (required)",
+      "grant": "Grant",
+      "reclaim": "Reclaim"
+    },
+    "reclaim": {
+      "title": "Reclaim points",
+      "body": "Reclaim {points} P from this member. The reason is kept in the audit log."
+    },
+    "history": {
+      "title": "Points history",
+      "empty": "No entries yet"
+    },
+    "adjustments": {
+      "title": "Manual adjustments"
+    },
+    "direction": {
+      "GRANT": "Granted",
+      "RECLAIM": "Reclaimed"
+    },
+    "kind": {
+      "EARN_PURCHASE": "Purchase",
+      "EARN_CHECKIN": "Check-in",
+      "EARN_REFERRAL": "Referral",
+      "EARN_PRICE_PROTECTION": "Price protection",
+      "EARN_REVIEW": "Review",
+      "EARN_OOTD": "OOTD post",
+      "EARN_COMMENT": "Comment",
+      "EARN_ADMIN": "Manual grant",
+      "SPEND_CHECKOUT": "Used at checkout",
+      "EXPIRE": "Expired",
+      "REVERSE_EARN": "Reclaimed",
+      "RESTORE_SPEND": "Restored"
+    }
+  },
+  "cmod": {
+    "kind": {
+      "OOTD": "OOTD post",
+      "QUESTION": "Question"
+    },
+    "reports": "{count} reports",
+    "status": {
+      "VISIBLE": "Visible",
+      "HIDDEN": "Hidden",
+      "DELETED": "Deleted"
+    },
+    "hide": "Hide",
+    "restore": "Restore",
+    "delete": "Delete",
+    "restrict7": "Restrict posting 7 days",
+    "suspend": "Suspend posting",
+    "sanction": {
+      "POSTING_RESTRICTED": {
+        "title": "Restrict posting for 7 days",
+        "body": "The author cannot post or comment for 7 days. Give the reason; it is kept in the audit log.",
+        "confirm": "Restrict 7 days"
+      },
+      "SUSPENDED": {
+        "title": "Suspend community posting",
+        "body": "The author cannot post or comment until staff lift the suspension. Give the reason; it is kept in the audit log.",
+        "confirm": "Suspend"
+      }
+    },
+    "title": "Community moderation",
+    "empty": "No reported or hidden posts"
+  },
   "seed": {
     "title": "Community seed posts",
     "kind": "Kind",

@@ -15,6 +15,8 @@ export const NAV = [
   { key: "users", icon: "users", to: "/users", label: "o.users" },
   { key: "reco", icon: "filter", to: "/reco", label: "recoAdmin.title" },
   { key: "adminAccounts", icon: "user", to: "/admins", label: "adminAccounts.title" },
+  { key: "points", icon: "tag", to: "/points", label: "pts.title" },
+  { key: "community", icon: "chat", to: "/community", label: "cmod.title" },
   { key: "sellerApplications", icon: "user", to: "/seller-applications", label: "ops.apps.title" },
   { key: "cms", icon: "page", to: "/cms/pages", label: "gr.nav.cms" },
   { key: "finance", icon: "chart", to: "/finance", label: "fin.title" },

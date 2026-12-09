@@ -1,4 +1,4 @@
-import { LOCALES, directionFor, format, initialLocale, resolveLocale, translate } from "./index";
+import { CONSOLE_DEFAULT_LOCALE, LOCALES, directionFor, format, initialLocale, resolveLocale, translate } from "./index";
 
 describe("i18n", () => {
   it("merges console-only overlay keys without dropping shared ones", () => {
@@ -21,7 +21,12 @@ describe("i18n", () => {
     expect(initialLocale("ko")).toBe("ko");
   });
 
-  it("uses the console fallback for first visit when one is given", () => {
+  it("defaults the console to en on first visit", () => {
+    expect(CONSOLE_DEFAULT_LOCALE).toBe("en");
+    expect(initialLocale(null, CONSOLE_DEFAULT_LOCALE)).toBe("en");
+  });
+
+  it("uses the given fallback for first visit when one is given", () => {
     expect(initialLocale(null, "ko")).toBe("ko");
     expect(initialLocale("en", "ko")).toBe("en");
   });

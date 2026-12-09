@@ -13,6 +13,8 @@ import wired5En from "@kovil/i18n/locales/pending/c1-checkout-overseas-card-firs
 import pendingEn from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.en.json";
 import cancelRefundEn from "@kovil/i18n/locales/pending/c2-orders-t6-cancel-refund-e2e.en.json";
 import sellerShellEn from "@kovil/i18n/locales/pending/seller-pc-shell.en.json";
+import sellerClaimEn from "@kovil/i18n/locales/pending/seller-claim-review.en.json";
+import sellerBarcodeEn from "@kovil/i18n/locales/pending/p2-seller-mobile-barcode-soldout-quickreg.en.json";
 import couponsEn from "@kovil/i18n/locales/pending/p2-growth-coupons.en.json";
 import searchEn from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.en.json";
 import pointsModelEn from "@kovil/i18n/locales/pending/c3-points-model-mismatch.en.json";
@@ -56,6 +58,8 @@ export const BUILTIN: Partial<Record<Locale, Dict>> = {
     wired3En,
     wired4En,
     wired5En,
+    sellerClaimEn,
+    sellerBarcodeEn,
   ]),
 };
 // Cart, coupon, address, checkout-payment and seller-only strings load after mount, not in the eager dictionary (web bundle budget).
@@ -89,6 +93,8 @@ const KO_PARTS: Part[] = [
   () => import("@kovil/i18n/locales/pending/c1-signup-consent-resume.ko.json"),
   () => import("@kovil/i18n/locales/pending/fx1.ko.json"),
   () => import("@kovil/i18n/locales/pending/seller-pc-shell.ko.json"),
+  () => import("@kovil/i18n/locales/pending/seller-claim-review.ko.json"),
+  () => import("@kovil/i18n/locales/pending/p2-seller-mobile-barcode-soldout-quickreg.ko.json"),
   () => import("@kovil/i18n/locales/pending/c3-points-model-mismatch.ko.json"),
   () => import("@kovil/i18n/locales/pending/chat-ui-translated.ko.json"),
   () => import("@kovil/i18n/locales/pending/c32-buyer-chat.ko.json"),

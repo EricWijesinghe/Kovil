@@ -7,6 +7,7 @@ import com.kovil.order.internal.OrderService;
 import com.kovil.order.internal.TrackingAnomalyService;
 import com.kovil.shared.web.CursorPage;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -51,6 +52,13 @@ public class AdminOrderController {
   @PreAuthorize(READ)
   public AdminOrderDetail detail(@PathVariable("id") UUID id) {
     return orders.adminDetail(id);
+  }
+
+  /** Open count per invoice category (every key present, zero when clear). */
+  @GetMapping("/anomalies/counts")
+  @PreAuthorize(READ)
+  public Map<TrackingAnomalyType, Long> anomalyCounts() {
+    return anomalies.counts();
   }
 
   /** Invoice monitor rows; {@code type} narrows to one category. */

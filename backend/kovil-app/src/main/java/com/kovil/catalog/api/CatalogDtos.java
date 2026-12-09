@@ -202,7 +202,8 @@ public final class CatalogDtos {
       Instant updatedAt,
       String thumbnailUrl,
       String categoryName,
-      String sourceLocale) {}
+      String sourceLocale,
+      List<SizeReference> sizeConversions) {}
 
   public record ReviewDetail(
       UUID id,
