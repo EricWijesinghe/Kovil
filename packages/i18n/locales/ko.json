@@ -3133,38 +3133,6 @@
       }
     }
   },
-<<<<<<< HEAD
-  "seed": {
-    "title": "커뮤니티 운영 글",
-    "kind": "종류",
-    "body": "본문 (영어로 작성하면 각 독자 언어로 번역됩니다)",
-    "translateNote": "글은 독자의 언어로 자동 번역됩니다.",
-    "products": "상품 태그",
-    "productsHint": "판매 중인 상품 ID를 쉼표나 공백으로 구분해 입력",
-    "pinOnPublish": "게시하면서 고정",
-    "publish": "게시",
-    "listTitle": "운영 글 목록",
-    "empty": "운영 글이 아직 없습니다.",
-    "productCount": "상품 {count}개 태그",
-    "pinned": "고정됨",
-    "pin": "고정",
-    "unpin": "고정 해제"
-  },
-  "notice": {
-    "title": "공지",
-    "audience": "공지 대상",
-    "consumer": "소비자 공지",
-    "seller": "판매자 공지",
-    "noticeTitle": "제목",
-    "body": "본문",
-    "inApp": "앱 알림함으로 보내기",
-    "translatePreview": "번역 미리보기",
-    "previewUnavailable": "아직 지원하지 않습니다",
-    "publish": "게시",
-    "empty": "게시된 공지가 없습니다.",
-    "inAppOn": "앱 알림함 발송",
-    "inAppOff": "알림함 발송 없음"
-=======
   "communityMod": {
     "title": "커뮤니티 운영",
     "empty": "신고된 게시글이 없습니다.",
@@ -3230,6 +3198,36 @@
       "proposed": "지급 {count}건을 제안했습니다.",
       "payoutLinked": "지급 배치 {batch}가 이 주에 연결되었습니다."
     }
->>>>>>> origin/main
+  },
+  "seed": {
+    "title": "커뮤니티 운영 글",
+    "kind": "종류",
+    "body": "본문 (영어로 작성하면 각 독자 언어로 번역됩니다)",
+    "translateNote": "글은 독자의 언어로 자동 번역됩니다.",
+    "products": "상품 태그",
+    "productsHint": "판매 중인 상품 ID를 쉼표나 공백으로 구분해 입력",
+    "pinOnPublish": "게시하면서 고정",
+    "publish": "게시",
+    "listTitle": "운영 글 목록",
+    "empty": "운영 글이 아직 없습니다.",
+    "productCount": "상품 {count}개 태그",
+    "pinned": "고정됨",
+    "pin": "고정",
+    "unpin": "고정 해제"
+  },
+  "notice": {
+    "title": "공지",
+    "audience": "공지 대상",
+    "consumer": "소비자 공지",
+    "seller": "판매자 공지",
+    "noticeTitle": "제목",
+    "body": "본문",
+    "inApp": "앱 알림함으로 보내기",
+    "translatePreview": "번역 미리보기",
+    "previewUnavailable": "아직 지원하지 않습니다",
+    "publish": "게시",
+    "empty": "게시된 공지가 없습니다.",
+    "inAppOn": "앱 알림함 발송",
+    "inAppOff": "알림함 발송 없음"
   }
 }

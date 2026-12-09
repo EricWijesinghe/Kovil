@@ -3133,38 +3133,6 @@
       }
     }
   },
-<<<<<<< HEAD
-  "seed": {
-    "title": "Community seed posts",
-    "kind": "Kind",
-    "body": "Body (write in English; it is translated for each reader)",
-    "translateNote": "Posts are machine-translated into each reader's language.",
-    "products": "Tag products",
-    "productsHint": "Live product IDs, separated by commas or spaces",
-    "pinOnPublish": "Pin when published",
-    "publish": "Publish",
-    "listTitle": "Operator posts",
-    "empty": "No operator posts yet.",
-    "productCount": "{count} products tagged",
-    "pinned": "Pinned",
-    "pin": "Pin",
-    "unpin": "Unpin"
-  },
-  "notice": {
-    "title": "Notices",
-    "audience": "Notice audience",
-    "consumer": "Consumer notices",
-    "seller": "Seller notices",
-    "noticeTitle": "Title",
-    "body": "Body",
-    "inApp": "Send to in-app inbox",
-    "translatePreview": "Translation preview",
-    "previewUnavailable": "Not available yet",
-    "publish": "Publish",
-    "empty": "No notices published yet.",
-    "inAppOn": "In-app inbox",
-    "inAppOff": "No inbox message"
-=======
   "communityMod": {
     "title": "Community moderation",
     "empty": "No reported posts.",
@@ -3230,6 +3198,36 @@
       "proposed": "{count} payouts proposed.",
       "payoutLinked": "Payout batch {batch} is linked to this week."
     }
->>>>>>> origin/main
+  },
+  "seed": {
+    "title": "Community seed posts",
+    "kind": "Kind",
+    "body": "Body (write in English; it is translated for each reader)",
+    "translateNote": "Posts are machine-translated into each reader's language.",
+    "products": "Tag products",
+    "productsHint": "Live product IDs, separated by commas or spaces",
+    "pinOnPublish": "Pin when published",
+    "publish": "Publish",
+    "listTitle": "Operator posts",
+    "empty": "No operator posts yet.",
+    "productCount": "{count} products tagged",
+    "pinned": "Pinned",
+    "pin": "Pin",
+    "unpin": "Unpin"
+  },
+  "notice": {
+    "title": "Notices",
+    "audience": "Notice audience",
+    "consumer": "Consumer notices",
+    "seller": "Seller notices",
+    "noticeTitle": "Title",
+    "body": "Body",
+    "inApp": "Send to in-app inbox",
+    "translatePreview": "Translation preview",
+    "previewUnavailable": "Not available yet",
+    "publish": "Publish",
+    "empty": "No notices published yet.",
+    "inAppOn": "In-app inbox",
+    "inAppOff": "No inbox message"
   }
 }
