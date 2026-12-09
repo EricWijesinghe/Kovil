@@ -1,6 +1,7 @@
 import { Button, Empty, Failed, Field, GlassCard, Loading, Screen, Txt, color, formatKrw } from "@kovil/ui";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
+import { Alert } from "react-native";
 import { getMyOrder } from "../../../src/api/commerce";
 import type { Order, OrderItem } from "../../../src/api/commerceTypes";
 import { getProduct } from "../../../src/api/catalog";
@@ -16,6 +17,7 @@ import { uploadMediaAsset } from "../../../src/api/mediaUpload";
 import { PICK_PHOTOS } from "../../../src/chat/photoPicker";
 import { ClaimQuestionnaire, ClaimSummary } from "../../../src/returns/ClaimQuestionnaire";
 import { ChipGroup } from "../../../src/returns/ReturnOptions";
+import { sendClaimSummary } from "../../../src/returns/claimChat";
 
 type Loaded = { order: Order; shipments: ShipmentView[] };
 type State = { status: "loading" } | { status: "error" } | { status: "ready"; data: Loaded };
@@ -125,6 +127,9 @@ export default function NewReturnScreen() {
         refundAccount: refundAccountNeeded ? trimmedAccount : undefined,
         photoMediaIds: draft.photoMediaIds,
       });
+      // The claim stands even when the chat step fails; the buyer is told and can message the seller from the chat tab.
+      const summarySent = await sendClaimSummary(token, created.sellerId, orderId, line, draft, reason, t).then(() => true, () => false);
+      if (!summarySent) Alert.alert(t("chat.tab"), t("chat.claimSummaryFailed"));
       router.replace({ pathname: "/(shop)/returns/[id]", params: { id: created.id } });
     } catch (e) {
       setError(t(returnErrorKey(e instanceof ApiError ? e.code : "UNKNOWN")));
