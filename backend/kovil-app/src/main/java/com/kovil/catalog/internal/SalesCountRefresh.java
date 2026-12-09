@@ -29,7 +29,7 @@ class SalesCountRefresh {
         WHERE o.paid_at >= :since
       ),
       totals AS (
-        SELECT a.product_id, coalesce(sum(ol.qty), 0) AS sold_qty
+        SELECT a.product_id, coalesce(sum(ol.qty) FILTER (WHERE o.id IS NOT NULL), 0) AS sold_qty
         FROM affected a
         LEFT JOIN product_variant v ON v.product_id = a.product_id
         LEFT JOIN order_lines ol ON ol.sku_id = v.id

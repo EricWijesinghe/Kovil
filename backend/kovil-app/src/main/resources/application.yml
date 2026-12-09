@@ -15,6 +15,9 @@ spring:
     url: ${DATABASE_URL}
     username: ${DATABASE_USER}
     password: ${DATABASE_PASSWORD}
+  flyway:
+    # V9501 builds CONCURRENTLY and needs longer than the 3s per-migration lock_timeout.
+    init-sqls: "SET lock_timeout = '60s'"
   data:
     redis:
       # Valkey (ADR-006). Nothing connects unless kovil.scale.valkey.enabled=true. TLS on by default (ElastiCache transit encryption).
