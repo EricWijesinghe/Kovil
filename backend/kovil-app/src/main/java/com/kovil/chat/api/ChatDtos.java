@@ -14,21 +14,37 @@ public final class ChatDtos {
   private ChatDtos() {}
 
   /**
-   * Buyer opens (or re-opens) the thread with a seller; product and order are optional card refs.
+   * Buyer opens (or re-opens) the thread with the seller of a product. The product is the card
+   * pinned to the thread; the order is an optional card ref.
    */
-  public record OpenThreadRequest(@NotNull Long sellerId, Long productId, UUID orderId) {}
+  public record OpenThreadRequest(@NotNull UUID productId, UUID orderId) {}
 
   public record SendMessageRequest(@NotNull @Size(max = MAX_BODY_LENGTH) String body) {}
 
+  /** Product card pinned to a thread. {@code imageUrl} is null when the product has no image. */
+  public record ProductCard(UUID id, String title, String imageUrl) {}
+
+  /**
+   * Thread row for the caller. {@code lastMessage} is the caller's view: their own text as written,
+   * the other side's text translated when a translation exists.
+   */
   public record ThreadView(
       UUID id,
       long buyerId,
       long sellerId,
-      Long productId,
+      String sellerName,
+      ProductCard product,
       UUID orderId,
+      String lastMessage,
       Instant lastMessageAt,
       int unreadCount) {}
 
+  /** {@code translatedBody} is the copy in the other party's language, or null when none exists. */
   public record MessageView(
-      UUID id, UUID threadId, long senderId, String body, Instant createdAt) {}
+      UUID id,
+      UUID threadId,
+      long senderId,
+      String body,
+      String translatedBody,
+      Instant createdAt) {}
 }

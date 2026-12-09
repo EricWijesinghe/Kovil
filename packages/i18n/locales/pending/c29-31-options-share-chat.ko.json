@@ -1,0 +1,31 @@
+{
+  "chat": {
+    "tab": "채팅",
+    "title": "채팅",
+    "empty": "아직 채팅이 없어요. 판매자에게 내 언어로 물어보세요. 양방향 번역돼요.",
+    "browse": "상품 둘러보기",
+    "signIn": "로그인하고 판매자와 채팅하기",
+    "sellerFallback": "판매자",
+    "noMessages": "아직 메시지가 없어요",
+    "unread": "안 읽음 {count}개",
+    "loadError": "채팅을 불러오지 못했어요.",
+    "roomUnavailable": "이 채팅은 열 수 없어요.",
+    "retry": "다시 시도",
+    "composeLabel": "판매자에게 메시지",
+    "send": "보내기",
+    "sendFailed": "메시지를 보내지 못했어요. 다시 시도해 주세요.",
+    "seeOriginal": "원문 보기",
+    "showTranslation": "번역 보기",
+    "productOpen": "상품 열기",
+    "ask": "판매자에게 묻기",
+    "askFailed": "채팅을 열지 못했어요. 다시 시도해 주세요."
+  },
+  "shop": {
+    "changeOption": "옵션 변경",
+    "changeOptionTitle": "옵션 변경",
+    "changeOptionSave": "옵션 저장"
+  },
+  "shareSheet": {
+    "toastCopied": "링크를 복사했어요"
+  }
+}

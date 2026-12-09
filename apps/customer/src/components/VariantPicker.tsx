@@ -5,7 +5,7 @@ import type { Product } from "../api/types";
 import { useT } from "../i18n";
 import { stockState } from "../product/stock";
 
-/** Size row then colour row. Sold-out sizes and colours are shown but not selectable; low stock is labelled (FR-CUS-008). */
+/** Size row then colour row. Sold-out sizes and colours are struck through with "Sold out" and not selectable (C-29); low stock is labelled (FR-CUS-008). */
 export function VariantPicker({ product, size, color, onSize, onColor }: {
   product: Product; size: string; color: string; onSize: (s: string) => void; onColor: (c: string) => void;
 }) {
@@ -19,7 +19,7 @@ export function VariantPicker({ product, size, color, onSize, onColor }: {
         {sizes.map((s) => {
           const out = isSizeSoldOut(product, s);
           return (
-            <Chip key={s} label={out ? `${s} · ${t("shop.soldOut")}` : s} selected={s === size} onPress={out ? undefined : () => onSize(s)} />
+            <Chip key={s} label={out ? `${s} · ${t("shop.soldOut")}` : s} strike={out} selected={s === size} onPress={out ? undefined : () => onSize(s)} />
           );
         })}
       </View>
@@ -30,7 +30,7 @@ export function VariantPicker({ product, size, color, onSize, onColor }: {
           const state = stockState(stock);
           const label = state === "out" ? `${c} · ${t("shop.soldOut")}` : c;
           return (
-            <Chip key={c} label={label} selected={c === color} onPress={state === "out" ? undefined : () => onColor(c)} />
+            <Chip key={c} label={label} strike={state === "out"} selected={c === color} onPress={state === "out" ? undefined : () => onColor(c)} />
           );
         })}
       </View>

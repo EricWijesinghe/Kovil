@@ -2,9 +2,11 @@ import { Ionicons } from "@expo/vector-icons";
 import { Button, Glass, GlassCard, Loading, Failed, Press, Price, Screen, Txt, color, formatKrw, radius, space, tap } from "@kovil/ui";
 import { ProductCouponSheet } from "../../../src/coupons/ProductCouponSheet";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
-import { StyleSheet, View, useWindowDimensions } from "react-native";
+import { useCallback, useEffect, useState } from "react";
+import { Alert, StyleSheet, View, useWindowDimensions } from "react-native";
 import { getMyReferral } from "../../../src/api/referral";
+import { openChatThread } from "../../../src/api/sellerChat";
+import { Toast } from "../../../src/components/Toast";
 import { useCart } from "../../../src/cart/CartProvider";
 import { findVariant, firstInStock, sizesOf } from "../../../src/catalog/variants";
 import { SizeChartSheet } from "../../../src/components/SizeChartSheet";
@@ -46,6 +48,8 @@ export default function ProductScreen() {
   const [colorName, setColorName] = useState("");
   const [added, setAdded] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const hideToast = useCallback(() => setToast(null), []);
   const [referralCode, setReferralCode] = useState<string | undefined>();
   const p = q.product;
   const { token } = useSession();
@@ -83,6 +87,17 @@ export default function ProductScreen() {
     setTimeout(() => setAdded(false), ADDED_MS);
   };
 
+  // Ask seller opens a chat room with this product pinned; guests sign in first (C-31).
+  const askSeller = () => {
+    if (!token) {
+      router.push("/(auth)/sign-in");
+      return;
+    }
+    void openChatThread(token, p.id)
+      .then((thread) => router.push(`/(shop)/chat/${thread.id}`))
+      .catch(() => Alert.alert(t("chat.ask"), t("chat.askFailed")));
+  };
+
   // The referral code is optional: a failed lookup shares the plain product link.
   const openShare = () => {
     setShareOpen(true);
@@ -106,6 +121,8 @@ export default function ProductScreen() {
           url={buildShareUrl({ webOrigin: WEB_ORIGIN, locale, productId: p.id, referralCode })}
           title={p.title}
           priceLabel={formatKrw(p.priceKrw)}
+          imageUrl={p.images[0]}
+          onCopied={() => { setShareOpen(false); setToast(t("shareSheet.toastCopied")); }}
         />
         <ProductGallery images={showOriginal ? (p.originalImages ?? p.images) : p.images} width={imgW} title={p.title} heroId={p.id} />
         <GlassCard style={{ padding: space.xl, gap: space.md }}>
@@ -139,7 +156,9 @@ export default function ProductScreen() {
         compareAtKrw={p.compareAtKrw}
         state={{ canBuy, added, soldOut: !canBuy }}
         onAdd={add}
+        onAsk={askSeller}
       />
+      <Toast message={toast} onDone={hideToast} />
     </View>
   );
 }

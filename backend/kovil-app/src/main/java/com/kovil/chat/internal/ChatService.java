@@ -8,6 +8,9 @@ import com.kovil.chat.api.ChatEvents.ThreadOpened;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
+import com.kovil.translation.api.TranslationApi;
+import com.kovil.translation.api.TranslationInputException;
+import com.kovil.translation.api.TranslationResult;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -26,12 +29,22 @@ public class ChatService {
   static final int THREAD_LIMIT = 50;
   static final int MESSAGE_LIMIT = 100;
 
+  /**
+   * Sellers read Korean, buyers read English: each message gets a copy in the other side's
+   * language.
+   */
+  static final String BUYER_TO_SELLER_LOCALE = "ko";
+
+  static final String SELLER_TO_BUYER_LOCALE = "en";
+
   private final ChatRepository repo;
   private final ApplicationEventPublisher events;
+  private final TranslationApi translations;
 
-  ChatService(ChatRepository repo, ApplicationEventPublisher events) {
+  ChatService(ChatRepository repo, ApplicationEventPublisher events, TranslationApi translations) {
     this.repo = repo;
     this.events = events;
+    this.translations = translations;
   }
 
   public List<ThreadView> listThreads(long userId) {
@@ -40,18 +53,17 @@ public class ChatService {
 
   @Transactional
   public ThreadView openThread(long buyerId, OpenThreadRequest request) {
-    long sellerId = request.sellerId();
-    if (sellerId == buyerId || !repo.isSeller(sellerId)) {
-      throw notFound();
-    }
-    if (request.productId() != null && !repo.productOwnedBy(request.productId(), sellerId)) {
+    ChatRepository.ProductRef product =
+        repo.productByPublicId(request.productId()).orElseThrow(ChatService::notFound);
+    long sellerId = product.sellerId();
+    if (sellerId == buyerId) {
       throw notFound();
     }
     if (request.orderId() != null && !repo.orderOwnedBy(request.orderId(), buyerId)) {
       throw notFound();
     }
     ChatRepository.OpenResult result =
-        repo.openThread(Ids.newUuidV7(), buyerId, sellerId, request.productId(), request.orderId());
+        repo.openThread(Ids.newUuidV7(), buyerId, sellerId, product.id(), request.orderId());
     if (result.inserted()) {
       events.publishEvent(new ThreadOpened(result.threadId(), buyerId, sellerId));
     }
@@ -67,11 +79,29 @@ public class ChatService {
   public MessageView send(long senderId, UUID threadId, String rawBody) {
     ChatThread thread = requireParticipant(senderId, threadId);
     String body = ChatMessageBody.normalize(rawBody);
+    String translated = translatedCopy(senderId, thread, body);
     UUID messageId = Ids.newUuidV7();
-    Instant sentAt = repo.insertMessage(messageId, threadId, senderId, body);
+    Instant sentAt = repo.insertMessage(messageId, threadId, senderId, body, translated);
     events.publishEvent(
         new MessageSent(threadId, messageId, senderId, thread.counterpartOf(senderId), sentAt));
-    return new MessageView(messageId, threadId, senderId, body, sentAt);
+    return new MessageView(messageId, threadId, senderId, body, translated, sentAt);
+  }
+
+  /**
+   * Copy in the other party's language, or null when the vendor is off or failed (the reader then
+   * sees the original). Oversize text is never translated, so it is shown as written.
+   */
+  private String translatedCopy(long senderId, ChatThread thread, String body) {
+    String target = senderId == thread.buyerId() ? BUYER_TO_SELLER_LOCALE : SELLER_TO_BUYER_LOCALE;
+    try {
+      TranslationResult result = translations.translate(body, target);
+      boolean usable =
+          result.outcome() == TranslationResult.Outcome.TRANSLATED
+              || result.outcome() == TranslationResult.Outcome.CACHED;
+      return usable && !result.text().equals(body) ? result.text() : null;
+    } catch (TranslationInputException oversize) {
+      return null;
+    }
   }
 
   @Transactional
