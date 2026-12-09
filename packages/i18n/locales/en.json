@@ -344,6 +344,7 @@
     "browse": "Browse",
     "cart": "Cart",
     "account": "Account",
+    "tabMy": "My",
     "searchLabel": "Search",
     "searchPlaceholder": "Search clothes, brands",
     "close": "Close",
@@ -567,6 +568,9 @@
       "save": "Save new password",
       "done": "Password updated. Log in with your new password.",
       "login": "Go to log in"
+    },
+    "gate": {
+      "offer": "Sign up and get 20% off your first order"
     }
   },
   "seller": {
@@ -734,15 +738,29 @@
     "detail": "Detail address",
     "save": "Save address",
     "required": "Check this field",
-    "phoneKrMobile": "Enter a Korean mobile number (010-xxxx-xxxx)",
+    "phoneKrMobile": "Enter a valid phone number, with its country code",
     "loadError": "Could not load addresses. Try again.",
     "saveError": "Could not save the address. Try again.",
-    "limit": "You can keep up to 20 addresses."
+    "limit": "You can keep up to 20 addresses.",
+    "countryCode": "Country code",
+    "phoneForeign": "Foreign number: SMS and calls may not reach you. Check it before ordering.",
+    "detailNumbersOnly": "Please enter numbers only (dong/ho), e.g. 101-1203"
   },
   "order": {
     "checkout": "Checkout",
     "address": "Delivery address",
     "addressPlaceholder": "Address book picker arrives with the address feature. Checkout stays closed until an address is selected.",
+    "memo": {
+      "title": "Note for the courier",
+      "note": "Shown to the courier in Korean on the waybill.",
+      "LEAVE_AT_DOOR": "Leave at door",
+      "LEAVE_WITH_SECURITY": "Leave with security office",
+      "TEXT_INSTEAD_OF_CALL": "Text instead of call",
+      "CALL_BEFORE_DELIVERY": "Call before delivery",
+      "entrance": "Building entrance password (optional)",
+      "entranceInvalid": "Use up to 20 letters, digits, * or #",
+      "detailWarning": "Delivery address detail has letters. Change it to numbers only before ordering."
+    },
     "selectAddress": "Select address (coming soon)",
     "paying": "Opening payment…",
     "payNow": "Pay now",
@@ -796,6 +814,7 @@
     "errorCarrier": "Use 2–32 lowercase letters, digits or underscores.",
     "errorTracking": "Use 4–40 letters, digits or hyphens.",
     "sellerCount": "{count} seller(s)",
+    "payAmount": "Pay {amount}",
     "filter": {
       "ALL": "All",
       "PAID": "Paid",
@@ -1340,7 +1359,9 @@
       "virtualAccount": "Virtual account",
       "tossPay": "Toss Pay",
       "kakaoPay": "KakaoPay",
-      "naverPay": "Naver Pay"
+      "naverPay": "Naver Pay",
+      "overseasCard": "Overseas card",
+      "koreanCard": "Korean card"
     },
     "va": {
       "title": "Transfer to complete your order",
@@ -1354,6 +1375,17 @@
     },
     "trust": {
       "line": "Payments are processed securely by TossPayments."
+    },
+    "notice": {
+      "krwCharge": "Charged in KRW. Your card company may add an exchange rate and overseas fee.",
+      "krwRefund": "Refunds also go back in KRW, so the amount in your currency may differ.",
+      "koreanId": "The next screen is in Korean. We will show you what to tap first.",
+      "bank": "Transfer to the account shown after you order.",
+      "refundTitle": "Refund timing and cancel receipt",
+      "refundStep1": "1. Once the cancel or refund is approved, we cancel right away.",
+      "refundStep2": "2. Your bank posts the refund within 3–10 business days.",
+      "refundStep3": "3. Still not shown after 10 business days? Contact us with the cancel receipt.",
+      "receipt": "We send a cancellation receipt with the approval number."
     }
   },
   "points": {
