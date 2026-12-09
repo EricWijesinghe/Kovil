@@ -37,7 +37,10 @@ final class EmailCopyKo {
                     "결제가 완료되었습니다", "결제가 완료되었습니다", "주문 {orderNo}의 결제 금액 {amount}원이 확인되었습니다.")),
             Map.entry(
                 ORDER_RECEIPT,
-                EmailCopy.of("결제 영수증", "결제 영수증", "주문 {orderNo} 결제 영수증입니다. 결제 금액 {amount}원.")),
+                EmailCopy.of(
+                    "결제 영수증",
+                    "결제 영수증",
+                    "주문 {orderNo} 결제 영수증입니다. 결제 금액 {amount}원 ({method}). 원화로 청구되므로 카드 명세서 금액은 환율에 따라 다를 수 있습니다.")),
             Map.entry(
                 VIRTUAL_ACCOUNT_ISSUED,
                 EmailCopy.of(

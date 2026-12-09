@@ -1,11 +1,13 @@
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
-import { openDemo } from "../flows/flow-helpers";
+import { CUSTOMER_URL, openDemo } from "../flows/flow-helpers";
 
 // Seller center responsive screenshots (s-today, s-orders, s-products) on the customer demo export.
 // Phone (390px) and desktop (1280px) widths. Opt-in via VISUAL_QA=1 (playwright.config.ts).
 // Output goes to e2e/screenshots/ next to customer.spec.ts output.
+
+test.use({ baseURL: CUSTOMER_URL });
 
 const OUT_DIR = fileURLToPath(new URL("../../screenshots/", import.meta.url));
 

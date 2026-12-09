@@ -29,3 +29,9 @@ output "ecs_cluster" {
 output "ecs_api_service" {
   value = module.api.service_name
 }
+
+# Read by prod's edge (remote state) to add this host to the shared origin-lock ruleset.
+output "origin_secret" {
+  value     = module.api.origin_secret
+  sensitive = true
+}
