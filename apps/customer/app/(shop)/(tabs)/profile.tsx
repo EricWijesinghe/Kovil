@@ -6,6 +6,7 @@ import { ProfileCounters } from "../../../src/profile/ProfileCounters";
 import { useT } from "../../../src/i18n";
 import { SurveyCard } from "../../../src/quiz/SurveyCard";
 import { useSession } from "../../../src/session/SessionProvider";
+import { signInHref } from "../../../src/auth/signInHref";
 
 // The sheet and its currency rows load on first tap, keeping the eager home bundle under budget.
 const LanguageSheet = lazy(() =>
@@ -86,7 +87,7 @@ export default function ProfileScreen() {
         ) : (
           <>
             <Txt dim>{t("shop.signInPrompt")}</Txt>
-            <Button label={t("shop.signIn")} onPress={() => router.push("/(auth)/sign-in")} />
+            <Button label={t("shop.signIn")} onPress={() => router.push(signInHref("/(shop)/(tabs)/profile"))} />
           </>
         )}
       </GlassCard>

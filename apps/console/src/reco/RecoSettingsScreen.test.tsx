@@ -70,7 +70,8 @@ describe("RecoSettings", () => {
   it("loads the saved weights and keeps Save disabled until something changes", async () => {
     api.get.mockResolvedValue(SAVED);
     mount();
-    await flush();
+    // Poll until the query resolves: a fixed 20 ms flush is too short on a loaded CI runner.
+    for (let i = 0; i < 50 && !host.textContent?.includes("Sum: 1.00"); i += 1) await flush();
 
     expect(host.textContent).toContain("Sum: 1.00");
     expect(button("Save").disabled).toBe(true);

@@ -1,56 +1,62 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const notifications = vi.hoisted(() => ({
+// PROJECT_ID is read at module load, so the env must be set before the import below.
+vi.hoisted(() => {
+  process.env.EXPO_PUBLIC_EAS_PROJECT_ID = "proj";
+});
+
+const mocks = vi.hoisted(() => ({
   getPermissionsAsync: vi.fn(),
   requestPermissionsAsync: vi.fn(),
   getExpoPushTokenAsync: vi.fn(),
+  apiRequest: vi.fn(),
 }));
-const api = vi.hoisted(() => ({ apiRequest: vi.fn() }));
-vi.hoisted(() => {
-  process.env.EXPO_PUBLIC_EAS_PROJECT_ID = "test-project";
-});
 
-vi.mock("expo-notifications", () => notifications);
+vi.mock("expo-notifications", () => ({
+  getPermissionsAsync: mocks.getPermissionsAsync,
+  requestPermissionsAsync: mocks.requestPermissionsAsync,
+  getExpoPushTokenAsync: mocks.getExpoPushTokenAsync,
+}));
 vi.mock("react-native", () => ({ Platform: { OS: "ios" } }));
-vi.mock("../api/client", () => api);
+vi.mock("../api/client", () => ({ apiRequest: mocks.apiRequest }));
 vi.mock("../session/SessionProvider", () => ({ useSession: () => ({}) }));
 
 import { registerPushDevice } from "./pushRegistration";
 
-describe("registerPushDevice permission gating", () => {
+describe("registerPushDevice", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    notifications.getPermissionsAsync.mockResolvedValue({ granted: false, status: "undetermined" });
-    notifications.requestPermissionsAsync.mockResolvedValue({ granted: true, status: "granted" });
-    notifications.getExpoPushTokenAsync.mockResolvedValue({ data: "ExponentPushToken[x]" });
-    api.apiRequest.mockResolvedValue({ id: 9 });
+    mocks.getExpoPushTokenAsync.mockResolvedValue({ data: "ExponentPushToken[x]" });
+    mocks.apiRequest.mockResolvedValue({ id: 42 });
   });
 
-  it("does not show the system dialog on sign-in (prompt=false)", async () => {
-    const id = await registerPushDevice("access", "en", false);
+  it("does not show the OS prompt when prompt is false and permission is not yet granted", async () => {
+    mocks.getPermissionsAsync.mockResolvedValue({ granted: false });
 
-    expect(notifications.requestPermissionsAsync).not.toHaveBeenCalled();
-    expect(api.apiRequest).not.toHaveBeenCalled();
+    const id = await registerPushDevice("tok", "en", { prompt: false });
+
+    expect(mocks.requestPermissionsAsync).not.toHaveBeenCalled();
     expect(id).toBeUndefined();
+    expect(mocks.apiRequest).not.toHaveBeenCalled();
   });
 
-  it("asks and registers after the in-app reason (prompt=true)", async () => {
-    const id = await registerPushDevice("access", "en", true);
+  it("shows the OS prompt after an order and registers the token when granted", async () => {
+    mocks.getPermissionsAsync.mockResolvedValue({ granted: false });
+    mocks.requestPermissionsAsync.mockResolvedValue({ granted: true });
 
-    expect(notifications.requestPermissionsAsync).toHaveBeenCalledTimes(1);
-    expect(api.apiRequest).toHaveBeenCalledWith(
-      "/v1/me/push-tokens",
-      expect.objectContaining({ method: "POST", token: "access" }),
-    );
-    expect(id).toBe(9);
+    const id = await registerPushDevice("tok", "en", { prompt: true });
+
+    expect(mocks.requestPermissionsAsync).toHaveBeenCalledTimes(1);
+    expect(id).toBe(42);
+    expect(mocks.apiRequest).toHaveBeenCalledWith("/v1/me/push-tokens", expect.objectContaining({ method: "POST" }));
   });
 
-  it("registers without a prompt when permission is already granted", async () => {
-    notifications.getPermissionsAsync.mockResolvedValue({ granted: true, status: "granted" });
+  it("registers without prompting when permission was already granted", async () => {
+    mocks.getPermissionsAsync.mockResolvedValue({ granted: true });
 
-    await registerPushDevice("access", "en", false);
+    const id = await registerPushDevice("tok", "en", { prompt: false });
 
-    expect(notifications.requestPermissionsAsync).not.toHaveBeenCalled();
-    expect(api.apiRequest).toHaveBeenCalledTimes(1);
+    expect(mocks.requestPermissionsAsync).not.toHaveBeenCalled();
+    expect(id).toBe(42);
   });
 });

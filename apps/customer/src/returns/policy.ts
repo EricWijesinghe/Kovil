@@ -5,7 +5,7 @@ export const RETURN_WINDOW_DAYS = 7;
 /** Contract maxItems-style cap on qty per request. */
 export const MAX_RETURN_QTY = 99;
 export const RETURN_REASONS: readonly ReturnReason[] = [
-  "SIZE_MISMATCH", "DEFECTIVE", "WRONG_ITEM", "NOT_AS_DESCRIBED", "CHANGED_MIND",
+  "SIZE_MISMATCH", "DEFECTIVE", "WRONG_ITEM", "NOT_AS_DESCRIBED", "CHANGED_MIND", "ARRIVED_LATE",
 ];
 const DAY_MS = 24 * 60 * 60 * 1000;
 const KNOWN_ERRORS = ["RETURN_WINDOW_CLOSED", "RETURN_NOT_ELIGIBLE", "RETURN_ALREADY_OPEN"] as const;

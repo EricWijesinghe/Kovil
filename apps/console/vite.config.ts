@@ -4,18 +4,10 @@ import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig } from "vitest/config";
 import { SERVICE_WORKER } from "./src/pwa/serviceWorker";
 
-// Demo mode (VITE_DEMO=1) serves fixtures with no API. It is allowed only in non-production modes, so
-// `vite build --mode demo` works and a plain production build fails loudly instead of shipping mock data.
-export default defineConfig(({ mode, command }) => {
-  const demo = process.env.VITE_DEMO === "1";
-  if (demo && command === "build" && mode === "production") {
-    throw new Error("VITE_DEMO=1 is not allowed in production builds; use `vite build --mode demo`.");
-  }
-  // Demo Pages build serves under /Kovil/console/ (KOVIL_DEMO_BASE); unset keeps the root base.
-  const base = process.env.KOVIL_DEMO_BASE ?? "/";
+export default defineConfig(() => {
+  const base = "/";
   return {
     base,
-    define: { __DEMO__: JSON.stringify(demo) },
     plugins: [
       react(),
       tailwindcss(),
@@ -25,7 +17,6 @@ export default defineConfig(({ mode, command }) => {
         manifest: {
           name: "KOVIL Console",
           short_name: "KOVIL",
-          // Relative to base so the installed app and icon resolve under /Kovil/console/ too.
           start_url: base,
           scope: base,
           display: "standalone",

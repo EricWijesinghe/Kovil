@@ -7,18 +7,15 @@ import { useSession } from "../session/SessionProvider";
 /** EAS project id from build env; getExpoPushTokenAsync needs it outside Expo Go. */
 const PROJECT_ID = process.env.EXPO_PUBLIC_EAS_PROJECT_ID;
 
-/** Last device registration this session, so sign-out can unregister it whichever screen registered it. */
-let lastRegistration: { token: string; id: number } | undefined;
-
 /**
  * Fetches this install's Expo push token and registers it for the signed-in user.
- * prompt=false only registers when permission is already granted (sign-in never shows the system dialog).
- * prompt=true is used by the order-alert screen after its in-app reason. Returns the server id, or undefined when not granted.
+ * `prompt` shows the OS permission dialog; without it, registers only when already granted.
+ * Returns the server id (keep it for unregister on logout), or undefined when not granted.
  */
 export async function registerPushDevice(
   accessToken: string,
   locale: string,
-  prompt: boolean,
+  { prompt }: { prompt: boolean },
 ): Promise<number | undefined> {
   if (!PROJECT_ID) throw new Error("EXPO_PUBLIC_EAS_PROJECT_ID is not set");
   const current = await Notifications.getPermissionsAsync();
@@ -31,7 +28,6 @@ export async function registerPushDevice(
     token: accessToken,
     body: { token, platform, locale },
   });
-  lastRegistration = { token: accessToken, id: res.id };
   return res.id;
 }
 
@@ -40,18 +36,23 @@ export async function unregisterPushDevice(accessToken: string, id: number): Pro
   await apiRequest<void>(`/v1/me/push-tokens/${id}`, { method: "DELETE", token: accessToken });
 }
 
-/** Registers this device while already permitted; unregisters on sign-out. Never prompts (C-15). */
+/** Registers this device while signed in; unregisters when the token goes away (sign-out). */
 export function usePushRegistration(): void {
   const { token, me } = useSession();
   const locale = me?.locale;
   useEffect(() => {
     if (!token || !locale) return undefined;
-    registerPushDevice(token, locale, false).catch((e: unknown) => console.warn("push registration failed", e));
+    let id: number | undefined;
+    // No OS prompt at app start: the permission ask happens after the first order (checkout success).
+    registerPushDevice(token, locale, { prompt: false }).then(
+      (value) => {
+        id = value;
+      },
+      (e: unknown) => console.warn("push registration failed", e),
+    );
     return () => {
-      const reg = lastRegistration;
-      if (!reg || reg.token !== token) return;
-      lastRegistration = undefined;
-      unregisterPushDevice(token, reg.id).catch((e: unknown) => console.warn("push unregister failed", e));
+      if (id === undefined) return;
+      unregisterPushDevice(token, id).catch((e: unknown) => console.warn("push unregister failed", e));
     };
   }, [token, locale]);
 }
