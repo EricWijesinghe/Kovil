@@ -23,6 +23,12 @@ import org.junit.jupiter.api.Test;
 /** ADR-MRP-1 points rules: pro-rata clawback, restore of spend, owed when the balance is short. */
 class LoyaltyReversalTest {
 
+  private static PointsPolicyStore policyStore() {
+    PointsPolicyStore store = mock(PointsPolicyStore.class);
+    when(store.current()).thenReturn(PointsPolicyTest.DEFAULTS);
+    return store;
+  }
+
   private static final long BUYER = 7L;
   private static final Clock CLOCK =
       Clock.fixed(Instant.parse("2026-12-08T03:00:00Z"), ZoneOffset.UTC);
@@ -91,7 +97,7 @@ class LoyaltyReversalTest {
     when(repo.lockOpenLots(eq(BUYER), any()))
         .thenReturn(List.of(new LoyaltyLedgerRepository.Lot(lot, BUYER, 100L)));
 
-    new LoyaltyLedger(repo, CLOCK).reverseEarned(BUYER, "k", 250L);
+    new LoyaltyLedger(repo, CLOCK, policyStore()).reverseEarned(BUYER, "k", 250L);
 
     verify(repo).addDebit(BUYER, 100L);
     verify(repo).addOwed(BUYER, 150L);
@@ -104,7 +110,7 @@ class LoyaltyReversalTest {
         .thenReturn(true);
     when(repo.lockOwed(BUYER)).thenReturn(80L);
 
-    new LoyaltyLedger(repo, CLOCK).restoreSpent(BUYER, "k", 200L);
+    new LoyaltyLedger(repo, CLOCK, policyStore()).restoreSpent(BUYER, "k", 200L);
 
     verify(repo).addOwed(BUYER, -80L);
     verify(repo).addCredit(BUYER, 120L);

@@ -1,1 +1,5 @@
 screenshots/
+
+# Playwright run output (local and CI)
+playwright-report/
+test-results/
