@@ -23,7 +23,7 @@ export function CommunityFeed({ token }: { token: string | null }) {
           <Button label={t("community.guest.signIn")} kind="glass" onPress={() => router.push("/(auth)/sign-in")} />
         </GlassCard>
       )}
-      <Button label={t(kind === "OOTD" ? "community.write.ootd" : "community.write.question")} kind="glass" onPress={() => router.push(kind === "OOTD" ? "/(shop)/community/write" : "/(shop)/community/write-question")} />
+      <Button label={t(kind === "OOTD" ? "community.write.ootd" : "community.write.question")} kind="glass" onPress={() => router.push(token ? (kind === "OOTD" ? "/(shop)/community/write" : "/(shop)/community/write-question") : "/(auth)/sign-in")} />
       <View style={{ flexDirection: "row", gap: space.sm }}>
         <Chip label={t("community.tabs.ootd")} selected={kind === "OOTD"} onPress={() => setKind("OOTD")} />
         <Chip label={t("community.tabs.questions")} selected={kind === "QUESTION"} onPress={() => setKind("QUESTION")} />

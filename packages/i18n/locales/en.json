@@ -313,11 +313,13 @@
         "reset": "Reset"
       },
       "loadMore": "Load more"
-    },
-    "openApp": {
-      "title": "Shop this in the KOVIL app",
-      "open": "Open in app",
-      "close": "Not now"
+    }
+  },
+  "guest": {
+    "signup": {
+      "title": "Sign up and get 20% off your first order",
+      "body": "Create an account to buy, save favourites and chat with sellers.",
+      "button": "Sign up"
     }
   },
   "shop": {
@@ -2221,7 +2223,8 @@
       "step1": "Tap Share in your browser",
       "step2": "Choose Add to Home Screen",
       "step3": "Tap Add",
-      "button": "Install KOVIL"
+      "button": "Install KOVIL",
+      "close": "Not now"
     }
   },
   "shareSheet": {

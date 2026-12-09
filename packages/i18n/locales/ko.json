@@ -313,11 +313,13 @@
         "reset": "초기화"
       },
       "loadMore": "더 보기"
-    },
-    "openApp": {
-      "title": "KOVIL 앱에서 보기",
-      "open": "앱에서 열기",
-      "close": "나중에"
+    }
+  },
+  "guest": {
+    "signup": {
+      "title": "가입하고 첫 주문 20% 할인 받기",
+      "body": "계정을 만들면 구매, 찜, 판매자 채팅을 할 수 있어요.",
+      "button": "가입하기"
     }
   },
   "shop": {
@@ -2221,7 +2223,8 @@
       "step1": "브라우저에서 공유를 누르세요",
       "step2": "홈 화면에 추가를 선택하세요",
       "step3": "추가를 누르세요",
-      "button": "KOVIL 설치"
+      "button": "KOVIL 설치",
+      "close": "나중에"
     }
   },
   "shareSheet": {

@@ -1,17 +1,16 @@
-import { Button, GlassCard, GlassSheet, Press, Screen, Txt } from "@kovil/ui";
+import { Button, GlassCard, Press, Screen, Txt } from "@kovil/ui";
 import { router } from "expo-router";
 import { useState } from "react";
-import { LanguageRows } from "../../../src/i18n/LanguageRows";
-import type { Locale } from "../../../src/i18n/resolve";
+import { GuestSignupBand } from "../../../src/auth/GuestSignupBand";
+import { LanguageSheet } from "../../../src/i18n/LanguageSheet";
 import { useT } from "../../../src/i18n";
 import { useSession } from "../../../src/session/SessionProvider";
 
-/** Account hub: language picker (21 locales, ADR-029), sign-in state, seller entry only for SELLER role. */
+/** Account hub: language picker (21 locales, ADR-029), sign-in state, seller entry only for SELLER role. Guests see sign-up, language and terms only (C-03). */
 export default function ProfileScreen() {
-  const { t, locale, setLocale } = useT();
+  const { t, locale } = useT();
   const { me, hasRole, end } = useSession();
   const [picking, setPicking] = useState(false);
-  const pick = (l: Locale) => { setLocale(l); setPicking(false); };
   return (
     <Screen>
       <Txt variant="title">{t("shop.account")}</Txt>
@@ -48,19 +47,23 @@ export default function ProfileScreen() {
           <GlassCard><Txt variant="bodyLg">{t("shop.sellerMode")}</Txt></GlassCard>
         </Press>
       ) : null}
-      <Press onPress={() => router.push("/(shop)/settings")} accessibilityLabel={t("mypage.profile.settings")}>
-        <GlassCard><Txt variant="bodyLg">{t("mypage.profile.settings")}</Txt></GlassCard>
-      </Press>
+      {me ? (
+        <Press onPress={() => router.push("/(shop)/settings")} accessibilityLabel={t("mypage.profile.settings")}>
+          <GlassCard><Txt variant="bodyLg">{t("mypage.profile.settings")}</Txt></GlassCard>
+        </Press>
+      ) : (
+        <>
+          <GuestSignupBand />
+          <Button label={t("legal.title")} kind="glass" onPress={() => router.push("/(shop)/settings/legal")} />
+        </>
+      )}
       <Press onPress={() => setPicking(true)} accessibilityLabel={t("shop.language")}>
         <GlassCard>
           <Txt variant="caption" dim>{t("shop.language")}</Txt>
           <Txt variant="bodyLg">{t(`shop.localeName.${locale}`)}</Txt>
         </GlassCard>
       </Press>
-      <GlassSheet visible={picking} onClose={() => setPicking(false)}>
-        <Txt variant="title">{t("shop.language")}</Txt>
-        <LanguageRows selected={locale} onSelect={pick} />
-      </GlassSheet>
+      <LanguageSheet visible={picking} onClose={() => setPicking(false)} />
     </Screen>
   );
 }
