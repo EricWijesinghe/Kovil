@@ -8,7 +8,6 @@ import type { RegStepProps } from "./stepProps";
 
 const cmValue = (n: number | undefined): string => (n === undefined ? "" : String(n));
 const parseCm = (raw: string): number | undefined => (raw.trim() === "" ? undefined : Number(raw.replace(/[^\d.]/g, "")));
-const parseStock = (raw: string): number => Math.max(0, Math.floor(Number(raw.replace(/[^\d]/g, "")) || 0));
 const cmWithInch = (cm: number | undefined): string => (cm === undefined ? "–" : `${cm}cm / ${toInches(cm)}in`);
 
 /** Loads the server conversion table once. A failed load is reported, never hidden. */
@@ -26,7 +25,7 @@ function useSizeConversions(): { table: SizeConversionRow[]; failed: boolean } {
   return state;
 }
 
-/** s-reg-2 and s-reg-3: Korean sizes, cm measurements, US/EU/UK/JP preview, standard colour link, stock. */
+/** s-reg-2 and s-reg-3: Korean sizes, cm measurements, US/EU/UK/JP preview, standard colour link (stock lives on the options step). */
 export function SizeMeasureRegStep({ draft, set }: RegStepProps) {
   const { t } = useT();
   const { table, failed } = useSizeConversions();
@@ -59,8 +58,6 @@ export function SizeMeasureRegStep({ draft, set }: RegStepProps) {
           <Field label={t("seller.reg.size.length")} keyboardType="decimal-pad" value={cmValue(r.lengthCm)}
             error={missing.has(`${i}.lengthCm`) ? t("seller.reg.error.measurementRequired") : undefined}
             onChangeText={(v) => setRow(i, { lengthCm: parseCm(v) })} />
-          <Field label={t("seller.reg.size.stock")} keyboardType="number-pad" value={String(draft.stock[r.size] ?? "")}
-            onChangeText={(v) => set("stock", { ...draft.stock, [r.size]: parseStock(v) })} />
         </View>
       ))}
       {rows.length > 0 ? (

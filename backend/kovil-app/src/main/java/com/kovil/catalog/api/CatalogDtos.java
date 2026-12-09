@@ -187,7 +187,8 @@ public final class CatalogDtos {
       Long compareAtKrw,
       List<VariantDraft> variants,
       List<SizeRow> sizeChart,
-      ColorChoice color) {}
+      ColorChoice color,
+      List<String> images) {}
 
   /**
    * Seller edit of one language's product text. Null keeps; blank reverts that field to machine
