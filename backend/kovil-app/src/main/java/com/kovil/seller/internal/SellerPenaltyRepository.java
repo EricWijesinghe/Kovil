@@ -58,16 +58,15 @@ class SellerPenaltyRepository {
   }
 
   Optional<Instant> lastBlockAt(long sellerId) {
-    Timestamp last =
-        jdbc.sql(
-                """
-                SELECT max(created_at) FROM seller_penalty
-                WHERE seller_user_id = :seller AND kind = 'EXPOSURE_BLOCK'
-                """)
-            .param("seller", sellerId)
-            .query((rs, n) -> rs.getTimestamp(1))
-            .single();
-    return Optional.ofNullable(last).map(Timestamp::toInstant);
+    return jdbc.sql(
+            """
+            SELECT created_at FROM seller_penalty
+            WHERE seller_user_id = :seller AND kind = 'EXPOSURE_BLOCK'
+            ORDER BY created_at DESC LIMIT 1
+            """)
+        .param("seller", sellerId)
+        .query((rs, n) -> rs.getTimestamp("created_at").toInstant())
+        .optional();
   }
 
   long countWarningsSince(long sellerId, Instant since) {
