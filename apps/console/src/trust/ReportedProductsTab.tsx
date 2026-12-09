@@ -24,7 +24,7 @@ export function ReportedProductsTab() {
             <th scope="col">{t("review.product")}</th>
             <th scope="col">{t("review.seller")}</th>
             <th scope="col">{t("review.reasons")}</th>
-            <th scope="col">{t("review.reportCount")}</th>
+            <th scope="col" className="text-right">{t("review.reportCount")}</th>
             <th scope="col">{t("review.decide")}</th>
           </tr>
         </thead>
@@ -68,7 +68,7 @@ function ReportedProductRow({ group }: { group: ProductReportGroup }) {
       </td>
       <td>{p?.shopName ?? ""}</td>
       <td>{group.reasons.map((r) => t(`trust.reasonCode.${r}`)).join(", ")}</td>
-      <td className="tabular-nums">{group.reportIds.length}</td>
+      <td className="text-right tabular-nums">{group.reportIds.length}</td>
       <td>
         <div className="flex flex-col gap-2">
           <select aria-label={t("review.takedownReason")} value={takedownReason} onChange={(e) => setTakedownReason(e.target.value as ProductTakedownReason | "")} className="rounded bg-black/[0.05] p-2">

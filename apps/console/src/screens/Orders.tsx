@@ -4,7 +4,7 @@ import type { OrderSearch } from "../api/admin";
 import type { TrackingAnomalyType } from "../api/types";
 import { CursorList } from "../ui/CursorList";
 import { Gate } from "../ui/Gate";
-import { Badge, Button, Field, PageTitle, Panel } from "../ui/primitives";
+import { Badge, Button, Field, PageTitle, Panel, TabBar } from "../ui/primitives";
 import { t } from "../i18n/useT";
 import { formatKrw } from "../i18n/format";
 import { AnomalyList } from "../orders/AnomalyList";
@@ -37,13 +37,7 @@ function OrdersView() {
   return (
     <>
       <PageTitle>{t("o.orders")}</PageTitle>
-      <div className="mb-4 flex flex-wrap gap-2" role="tablist">
-        {TABS.map((k) => (
-          <Button key={k} role="tab" variant={tab === k ? "primary" : "ghost"} aria-selected={tab === k} onClick={() => setTab(k)}>
-            {t(`ao.tab.${k}`)}
-          </Button>
-        ))}
-      </div>
+      <TabBar label={t("o.orders")} value={tab} onChange={setTab} items={TABS.map((k) => ({ key: k, text: t(`ao.tab.${k}`) }))} />
       {tab === "all" ? (
         <>
           <form className="mb-4 grid gap-3 sm:grid-cols-5" onSubmit={submit} noValidate>
