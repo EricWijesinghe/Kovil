@@ -97,7 +97,6 @@
     "queueEmpty": "Queue is clear",
     "noAccess": "This account has no ops access",
     "searchUsers": "Search phone or name",
-    "marketing": "Marketing · ad tiles",
     "newTile": "New tile",
     "tileTitle": "Title",
     "tileSubtitle": "Subtitle",
@@ -183,16 +182,6 @@
     "orderBuyer": "Buyer",
     "orderTotal": "Total",
     "orderPlaced": "Placed",
-    "campaignNew": "New campaign",
-    "campaignBudget": "Budget (KRW)",
-    "campaignStart": "Starts",
-    "campaignEnd": "Ends",
-    "campaignHtml": "Marketing HTML (HTML + CSS only)",
-    "campaignHtmlHint": "Scripts, iframes and event attributes are removed on publish.",
-    "campaignPreview": "Preview (sandboxed, separate origin)",
-    "campaignSave": "Save draft",
-    "campaignActive": "Active",
-    "campaignEnded": "Ended",
     "auditActor": "Actor ID",
     "auditAction": "Action",
     "auditFrom": "From",
@@ -206,7 +195,6 @@
     "statusActive": "Active",
     "statusSuspended": "Suspended",
     "userSearch": "Search name or phone",
-    "campaignTitle": "Title",
     "more": "Load more"
   },
   "w": {
@@ -265,10 +253,6 @@
     },
     "news": {
       "title": "News"
-    },
-    "campaign": {
-      "sponsored": "Sponsored",
-      "frameTitle": "{title}"
     },
     "consent": {
       "title": "Cookies and analytics",
@@ -334,7 +318,6 @@
     "tagline": "Fresh fits, fair prices",
     "seeNew": "See new arrivals",
     "bannerSlot": "Campaign banner",
-    "sponsoredLabel": "Sponsored",
     "empty": "Nothing here yet",
     "loadError": "Could not load. Check your connection.",
     "retry": "Try again",
@@ -722,101 +705,10 @@
     "unbalanced": "Unbalanced journals (must be 0)"
   },
   "gr": {
-    "ads": {
-      "title": "Ad campaigns",
-      "empty": "No campaigns yet."
-    },
-    "campaign": {
-      "new": "New campaign",
-      "detail": "Campaign",
-      "status": "Status",
-      "name": "Campaign name",
-      "owner": "Owner type",
-      "ownerId": "Owner ID",
-      "partnerId": "Partner ID (required for partner and CPA)",
-      "pricing": "Pricing model",
-      "bid": "Max CPC bid (KRW)",
-      "cpaCap": "CPA cap (KRW)",
-      "budget": "Budget (KRW)",
-      "pacing": "Pacing",
-      "start": "Starts",
-      "end": "Ends",
-      "save": "Create campaign"
-    },
-    "owner": {
-      "STAFF": "Staff",
-      "SELLER": "Seller",
-      "PARTNER": "Partner"
-    },
-    "pricing": {
-      "CPC": "Cost per click",
-      "FIXED": "Fixed (per impression)",
-      "CPA": "Cost per acquisition"
-    },
-    "pacing": {
-      "EVEN": "Even spread",
-      "ASAP": "As soon as possible"
-    },
     "status": {
-      "ACTIVE": "Active",
-      "PAUSED": "Paused",
-      "ENDED": "Ended",
       "DRAFT": "Draft",
       "PUBLISHED": "Published",
       "ARCHIVED": "Archived"
-    },
-    "flight": {
-      "title": "Placements",
-      "hint": "Each flight puts this campaign in one placement.",
-      "placement": "Placement",
-      "locales": "Locales",
-      "localesHint": "Comma-separated, empty means every locale",
-      "weight": "Weight (1-1000)",
-      "add": "Add placement",
-      "added": "{count} placement(s) added this session"
-    },
-    "placement": {
-      "HOME_BANNER": "Home banner",
-      "CATEGORY_BANNER": "Category banner",
-      "SEARCH_BANNER": "Search banner",
-      "CAMPAIGN_LANDING": "Campaign landing",
-      "SELLER_PROMOTION": "Seller promotion",
-      "SPONSORED_PRODUCT": "Sponsored product",
-      "SPONSORED_CATEGORY": "Sponsored category"
-    },
-    "creative": {
-      "title": "Creatives",
-      "new": "New creative",
-      "empty": "No creatives yet.",
-      "kind": "Creative type",
-      "block": "Block",
-      "html": "HTML",
-      "variant": "Variant (A/B label)",
-      "locale": "Locale",
-      "headline": "Headline (max 60)",
-      "cta": "CTA label (max 20)",
-      "imageUrl": "Image URL (https)",
-      "ctaUrl": "CTA URL (https)",
-      "save": "Submit for review",
-      "previewTitle": "Creative preview (sandboxed, no scripts)"
-    },
-    "review": {
-      "REVIEW": "In review",
-      "APPROVED": "Approved",
-      "REJECTED": "Rejected",
-      "approve": "Approve",
-      "reject": "Reject"
-    },
-    "ab": {
-      "title": "A/B results",
-      "empty": "No variant results yet.",
-      "caption": "A/B variant results",
-      "variant": "Variant",
-      "impressions": "Impressions",
-      "clicks": "Clicks",
-      "ctr": "CTR",
-      "cvr": "CVR",
-      "cpa": "CPA"
     },
     "cms": {
       "title": "Title",
@@ -849,22 +741,6 @@
       "landing": "Landing"
     },
     "err": {
-      "name": "Enter a campaign name (max 120)",
-      "owner": "Enter an owner ID",
-      "budget": "Budget must be at least 1 KRW",
-      "bid": "Max bid must be at least 1 KRW",
-      "partner": "Partner ID is required",
-      "cpaCap": "CPA cap must be at least 1 KRW",
-      "schedule": "End must be after start",
-      "variant": "Variant: letters, digits, _ or - (max 16)",
-      "headline": "Headline is required (max 60)",
-      "cta": "CTA label max 20 characters",
-      "imageUrl": "Image URL must be https",
-      "ctaUrl": "CTA URL must be https",
-      "htmlScript": "Scripts and javascript: links are not allowed",
-      "htmlFrame": "Iframes and embedded objects are not allowed",
-      "htmlHandler": "Inline event handlers (on*) are not allowed",
-      "htmlSize": "HTML must be 200 KB or less",
       "slug": "Slug: lowercase letters, digits, hyphens (max 96)",
       "titleRequired": {
         "en": "English title is required",
@@ -877,7 +753,6 @@
       "bodyBlocks": "A body can have at most 100 blocks"
     },
     "nav": {
-      "ads": "Ads",
       "cms": "Content"
     }
   },
@@ -1740,8 +1615,6 @@
       "conversion": "Conversion",
       "payoutPending": "Payouts pending",
       "payoutSent": "Sent",
-      "adSpend": "Ad spend",
-      "adSpendSoon": "Available with the ad platform",
       "questions": "Questions to answer"
     },
     "ship": {
@@ -2040,7 +1913,6 @@
       "shipping": "Shipping and carriers",
       "returns": "Returns",
       "promo": "Promotions, coupons and points",
-      "ads": "Ads",
       "notify": "Notifications",
       "i18n": "Languages",
       "search": "Search and recommendations",
@@ -2201,12 +2073,6 @@
     "host": "Heap and disk",
     "valkey": "Valkey cache",
     "sqsDepth": "SQS queue depth"
-  },
-  "launchAd": {
-    "label": "Ad",
-    "hideToday": "Don't show today",
-    "skip": "Skip",
-    "skipIn": "Skip in {seconds} seconds"
   },
   "pwa": {
     "openApp": {
