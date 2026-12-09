@@ -103,6 +103,8 @@ type Ctx = {
   locale: Locale;
   setLocale: (l: Locale) => void;
   t: (key: string, args?: Record<string, string | number>) => string;
+  /** Merges locale fragments (en and ko) into the dictionaries; lazily loaded routes use it. */
+  addMessages: (en: Record<string, unknown>[], ko: Record<string, unknown>[]) => void;
 };
 const I18nCtx = createContext<Ctx | null>(null);
 
@@ -152,9 +154,14 @@ export function I18nProvider({ children, initial }: { children: ReactNode; initi
     writeStoredLocale(l);
     setLocaleState(l);
   }, []);
+  const addMessages = useCallback(
+    (en: Record<string, unknown>[], ko: Record<string, unknown>[]) =>
+      setDicts((d) => ({ ...d, en: { ...d.en, ...flattenAll(en) }, ko: { ...d.ko, ...flattenAll(ko) } })),
+    [],
+  );
   const value = useMemo<Ctx>(
-    () => ({ locale, setLocale, t: (key, args) => translate(dicts, locale, key, args) }),
-    [locale, dicts, setLocale],
+    () => ({ locale, setLocale, t: (key, args) => translate(dicts, locale, key, args), addMessages }),
+    [locale, dicts, setLocale, addMessages],
   );
   return <I18nCtx.Provider value={value}>{children}</I18nCtx.Provider>;
 }

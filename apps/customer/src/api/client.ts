@@ -2,10 +2,7 @@ import { API_BASE_URL, DEMO } from "./config";
 
 /** RFC 9457 problem: the UI maps `code` to a localized message, never shows raw internals. */
 export class ApiError extends Error {
-  constructor(
-    readonly status: number,
-    readonly code: string,
-  ) {
+  constructor(readonly status: number, readonly code: string, readonly detail?: string) {
     super(code);
     this.name = "ApiError";
   }
@@ -36,8 +33,12 @@ export async function apiRequest<T>(path: string, opts: RequestOptions = {}): Pr
     ...(opts.body === undefined ? {} : { body: JSON.stringify(opts.body) }),
   });
   if (!res.ok) {
-    const problem = (await res.json().catch(() => ({}))) as { code?: unknown };
-    throw new ApiError(res.status, typeof problem.code === "string" ? problem.code : "UNKNOWN");
+    const problem = (await res.json().catch(() => ({}))) as { code?: unknown; detail?: unknown };
+    throw new ApiError(
+      res.status,
+      typeof problem.code === "string" ? problem.code : "UNKNOWN",
+      typeof problem.detail === "string" ? problem.detail : undefined,
+    );
   }
   // 202 (OTP sent) and 204 (logout) carry no body.
   const text = await res.text();
