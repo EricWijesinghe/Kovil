@@ -119,8 +119,7 @@ public class SellerOrderController {
       Authentication authentication,
       @PathVariable UUID id,
       @RequestBody CancelRejectRequest request) {
-    service.rejectCancelRequest(
-        Actor.from(authentication).userId(), id, request.trackingNo());
+    service.rejectCancelRequest(Actor.from(authentication).userId(), id, request.trackingNo());
   }
 
   /** Undo a tracking entry; the service rejects it once the 30-minute window has closed. */

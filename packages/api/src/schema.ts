@@ -1352,7 +1352,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Reject a buyer cancel request */
+        /**
+         * Reject a buyer cancel request (S-24) - only after shipment, with the tracking number on record
+         * @description The buyer then goes the return route. Before shipment the seller can only approve.
+         */
         post: operations["rejectSellerCancelRequest"];
         delete?: never;
         options?: never;
@@ -5459,6 +5462,11 @@ export interface components {
             reasonCode: string;
             /** Format: date-time */
             requestedAt: string;
+            /** @description The seller already shipped; the request can then only be rejected (S-24), not approved. */
+            shipped: boolean;
+        };
+        CancelRejectRequest: {
+            trackingNo: string;
         };
         Order: {
             id: components["schemas"]["Id"];
@@ -9508,7 +9516,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelRejectRequest"];
+            };
+        };
         responses: {
             /** @description Rejected */
             204: {
@@ -9518,6 +9530,24 @@ export interface operations {
                 content?: never;
             };
             404: components["responses"]["Problem"];
+            /** @description Not shipped yet, approve instead (ORDER_STATE_CONFLICT) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description trackingNo missing or not the one on record (VALIDATION_FAILED) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
             default: components["responses"]["Problem"];
         };
     };

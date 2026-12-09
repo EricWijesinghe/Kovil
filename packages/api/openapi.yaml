@@ -2203,15 +2203,34 @@ paths:
     - $ref: '#/components/parameters/Id'
     post:
       operationId: rejectSellerCancelRequest
-      summary: Reject a buyer cancel request
+      summary: Reject a buyer cancel request (S-24) - only after shipment, with the tracking number on record
+      description: The buyer then goes the return route. Before shipment the seller can only approve.
       x-permission: seller:order:write (own rows only)
       tags:
       - seller
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelRejectRequest'
       responses:
         '204':
           description: Rejected
         '404':
           $ref: '#/components/responses/Problem'
+        '409':
+          description: Not shipped yet, approve instead (ORDER_STATE_CONFLICT)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: trackingNo missing or not the one on record (VALIDATION_FAILED)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         default:
           $ref: '#/components/responses/Problem'
   /v1/seller/orders/{id}/shipment:
@@ -8866,6 +8885,7 @@ components:
       - orderId
       - reasonCode
       - requestedAt
+      - shipped
       properties:
         id:
           $ref: '#/components/schemas/Id'
@@ -8876,6 +8896,17 @@ components:
         requestedAt:
           type: string
           format: date-time
+        shipped:
+          type: boolean
+          description: The seller already shipped; the request can then only be rejected (S-24), not approved.
+    CancelRejectRequest:
+      type: object
+      required:
+      - trackingNo
+      properties:
+        trackingNo:
+          type: string
+          maxLength: 64
     Order:
       type: object
       required:

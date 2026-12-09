@@ -118,8 +118,7 @@ class OrderCancelRequestTest {
 
     assertThatThrownBy(() -> service.rejectCancelRequest(SELLER, requestId, "CJ123456789"))
         .isInstanceOfSatisfying(
-            ApiException.class,
-            e -> assertThat(e.status()).isEqualTo(HttpStatus.CONFLICT));
+            ApiException.class, e -> assertThat(e.status()).isEqualTo(HttpStatus.CONFLICT));
     verify(repo, never()).decideCancelRequest(any(), any());
   }
 

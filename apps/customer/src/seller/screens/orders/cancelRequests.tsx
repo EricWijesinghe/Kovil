@@ -1,4 +1,4 @@
-import { Button, Empty, Failed, GlassCard, ListSkeleton, Screen, Txt, color } from "@kovil/ui";
+import { Button, Empty, Failed, Field, GlassCard, ListSkeleton, Screen, Txt, color } from "@kovil/ui";
 import { useEffect, useState } from "react";
 import { approveSellerCancelRequest, listSellerCancelRequests, rejectSellerCancelRequest } from "../../../api/commerce";
 import type { SellerCancelRequest } from "../../../api/commerceTypes";
@@ -9,7 +9,10 @@ import { useSellerStrings } from "../../sellerStrings";
 
 type State = { status: "loading" } | { status: "error" } | { status: "ready"; items: SellerCancelRequest[] };
 
-/** Buyer cancel requests waiting for a decision (screen s-cancel-req, S-24). */
+/**
+ * Buyer cancel requests waiting for a decision (screen s-cancel-req, S-24): approve with a full refund
+ * before shipment; after shipment only reject, typing the tracking number on record.
+ */
 export default function SellerCancelRequests() {
   const { t } = useT();
   const { token } = useSession();
@@ -45,15 +48,41 @@ export default function SellerCancelRequests() {
   return (
     <Screen>
       <Txt variant="title">{t("sellerCancel.title")}</Txt>
-      {state.items.length === 0 ? <Empty icon="orders" text={t("sellerCancel.empty")} /> : <Txt variant="caption">{t("sellerCancel.approveHelp")}</Txt>}
+      {state.items.length === 0 ? <Empty icon="orders" text={t("sellerCancel.empty")} /> : null}
       {state.items.map((r) => (
         <GlassCard key={r.id}>
           <Txt>{t("sellerCancel.requested")} · {new Date(r.requestedAt).toLocaleString()}</Txt>
-          <Button label={t("sellerCancel.approve")} busy={busy} onPress={() => decide((tk) => approveSellerCancelRequest(tk, r.id))} />
-          <Button label={t("sellerCancel.reject")} kind="glass" busy={busy} onPress={() => decide((tk) => rejectSellerCancelRequest(tk, r.id))} />
+          {r.shipped ? (
+            <RejectPanel busy={busy} onReject={(trackingNo) => decide((tk) => rejectSellerCancelRequest(tk, r.id, trackingNo))} />
+          ) : (
+            <>
+              <Txt variant="caption">{t("sellerCancel.approveHelp")}</Txt>
+              <Button label={t("sellerCancel.approve")} busy={busy} onPress={() => decide((tk) => approveSellerCancelRequest(tk, r.id))} />
+            </>
+          )}
         </GlassCard>
       ))}
       {failed ? <Txt variant="caption" accessibilityRole="alert" tone={color.danger}>{t("order.errorGeneric")}</Txt> : null}
     </Screen>
+  );
+}
+
+/** Reject after shipment: the tracking number is required; the server checks it against the record (S-24). */
+function RejectPanel({ busy, onReject }: { busy: boolean; onReject: (trackingNo: string) => void }) {
+  const { t } = useT();
+  const [typed, setTyped] = useState("");
+  const [missing, setMissing] = useState(false);
+  const reject = () => {
+    const trackingNo = typed.trim();
+    setMissing(trackingNo.length === 0);
+    if (trackingNo.length > 0) onReject(trackingNo);
+  };
+  return (
+    <>
+      <Txt variant="caption">{t("sellerCancel.rejectHelp")}</Txt>
+      <Field label={t("sellerCancel.trackingNo")} value={typed} autoCapitalize="characters"
+        error={missing ? t("sellerCancel.errorTracking") : undefined} onChangeText={setTyped} />
+      <Button label={t("sellerCancel.reject")} kind="glass" busy={busy} onPress={reject} />
+    </>
   );
 }

@@ -73,8 +73,9 @@ export const listSellerCancelRequests = (token: string) =>
 export const approveSellerCancelRequest = (token: string, requestId: string) =>
   apiRequest<void>(`/v1/seller/orders/cancel-requests/${encodeURIComponent(requestId)}/approve`, { method: "POST", token });
 
-export const rejectSellerCancelRequest = (token: string, requestId: string) =>
-  apiRequest<void>(`/v1/seller/orders/cancel-requests/${encodeURIComponent(requestId)}/reject`, { method: "POST", token });
+/** Reject only after shipment, with the tracking number on record (S-24); 409 before shipment, 422 on mismatch. */
+export const rejectSellerCancelRequest = (token: string, requestId: string, trackingNo: string) =>
+  apiRequest<void>(`/v1/seller/orders/cancel-requests/${encodeURIComponent(requestId)}/reject`, { method: "POST", token, body: { trackingNo } });
 
 export const markSellerOrderItemShipped = (token: string, orderId: string, itemId: string, shipment: Pick<Shipment, "carrierCode" | "trackingNo">) =>
   apiRequest<SellerOrder>(`/v1/seller/orders/${encodeURIComponent(orderId)}/items/${encodeURIComponent(itemId)}/shipment`, { method: "POST", token, body: shipment });

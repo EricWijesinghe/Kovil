@@ -26,7 +26,8 @@ export type SellerOrder = {
 };
 
 /** A buyer's pending cancel request on one of the seller's orders (GET /v1/seller/orders/cancel-requests). */
-export type SellerCancelRequest = { id: string; orderId: string; reasonCode: string; requestedAt: string };
+/** shipped: the seller already shipped, so the request can only be rejected (S-24), not approved. */
+export type SellerCancelRequest = { id: string; orderId: string; reasonCode: string; requestedAt: string; shipped: boolean };
 
 export type CursorPage<T> = { items: T[]; nextCursor: string | null };
 
@@ -67,9 +68,13 @@ export const listSellerCancelRequests = (): Promise<SellerCancelRequest[]> =>
 export const approveSellerCancelRequest = (requestId: string): Promise<void> =>
   sellerFetch(`/v1/seller/orders/cancel-requests/${encodeURIComponent(requestId)}/approve`, { method: "POST" });
 
-/** Reject a buyer cancel request (S-24). */
-export const rejectSellerCancelRequest = (requestId: string): Promise<void> =>
-  sellerFetch(`/v1/seller/orders/cancel-requests/${encodeURIComponent(requestId)}/reject`, { method: "POST" });
+/** Reject a buyer cancel request: only after shipment, with the tracking number on record (S-24). */
+export const rejectSellerCancelRequest = (requestId: string, trackingNo: string): Promise<void> =>
+  sellerFetch(`/v1/seller/orders/cancel-requests/${encodeURIComponent(requestId)}/reject`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ trackingNo }),
+  });
 
 export const countSellerReturns = async (status: "REQUESTED"): Promise<number> => {
   const rows = await sellerFetch<unknown[]>(`/v1/seller/returns?status=${status}`);

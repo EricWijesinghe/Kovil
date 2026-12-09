@@ -245,7 +245,9 @@ public class OrderService {
   public List<CancelRequest> pendingCancelRequests(long sellerId) {
     return repo.pendingCancelRequests(sellerId).stream()
         .map(
-            r -> new CancelRequest(r.id(), r.orderId(), r.reasonCode(), r.requestedAt(), r.shipped()))
+            r ->
+                new CancelRequest(
+                    r.id(), r.orderId(), r.reasonCode(), r.requestedAt(), r.shipped()))
         .toList();
   }
 
