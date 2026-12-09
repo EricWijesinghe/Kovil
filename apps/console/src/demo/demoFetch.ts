@@ -65,7 +65,6 @@ const adminRoutes: Array<[RegExp, Handler]> = [
   [/^\/v1\/admin\/media\/([^/]+)$/, (_role, id) => ok(F.MEDIA_QUEUE.find((m) => m.id === id) ?? F.MEDIA_QUEUE[0])],
   [/^\/v1\/admin\/media\/([^/]+)\/decision$/, (_role, id) => ok(F.MEDIA_QUEUE.find((m) => m.id === id) ?? F.MEDIA_QUEUE[0])],
   [/^\/v1\/admin\/users\/search$/, () => ok(F.USER_SEARCH)],
-  [/^\/v1\/admin\/users\/([^/]+)\/support-view$/, (_role, id) => ok({ ...F.SUPPORT_VIEW, id: decodeURIComponent(id) })],
   [/^\/v1\/admin\/users\/[^/]+\/pii-reveal$/, () => ok(F.PII_REVEAL)],
   [/^\/v1\/admin\/auth\/logout$/, () => none],
 ];

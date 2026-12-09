@@ -5500,7 +5500,7 @@ paths:
   /v1/admin/users/search:
     get:
       operationId: searchSupportUsers
-      summary: Search users by id, name or masked phone for support lookup
+      summary: Search members by id, exact email or phone, or name fragment; name, email and phone are masked
       parameters:
       - name: q
         in: query
@@ -5510,7 +5510,21 @@ paths:
           minLength: 2
       responses:
         '200':
-          description: Matching users with masked phone
+          description: Up to 20 masked members (A-22). Unmasked contacts come only from pii-reveal.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [id, name, status, joinedAt]
+                  properties:
+                    id: {type: string, format: uuid}
+                    name: {type: [string, "null"]}
+                    emailMasked: {type: [string, "null"]}
+                    phoneMasked: {type: [string, "null"]}
+                    status: {type: string, enum: [ACTIVE, LOCKED, DELETED]}
+                    joinedAt: {type: string, format: date-time}
   /v1/admin/users/{id}/support-view:
     get:
       operationId: getSupportUserView
@@ -5544,6 +5558,10 @@ paths:
               required:
               - reason
               properties:
+                purpose:
+                  type: string
+                  description: Why the contacts are opened; stored in front of the reason in the audit row
+                  enum: [SHIPPING_INQUIRY, PAYMENT_REFUND, LAW_ENFORCEMENT, OTHER]
                 reason:
                   type: string
                   minLength: 1
@@ -6587,6 +6605,128 @@ paths:
                 $ref: '#/components/schemas/Problem'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/admin/community/seed-posts:
+    get:
+      operationId: listSeedCommunityPosts
+      summary: Operator seed posts, pinned first (A-21)
+      responses:
+        '200':
+          description: Operator posts
+    post:
+      operationId: createSeedCommunityPost
+      summary: Write an operator seed post, optionally pinned (A-21); audited
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [body]
+              properties:
+                kind: {type: string, enum: [OOTD, QUESTION]}
+                body: {type: string, minLength: 1, maxLength: 2000}
+                photoKey: {type: [string, "null"]}
+                productIds:
+                  type: array
+                  maxItems: 5
+                  items: {type: string, format: uuid}
+                pinned: {type: boolean}
+      responses:
+        '201':
+          description: Created post id
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/admin/community/seed-posts/{id}/pin:
+    put:
+      operationId: setSeedCommunityPostPinned
+      summary: Pin or unpin an operator post (A-21); audited
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pinned]
+              properties:
+                pinned: {type: boolean}
+      responses:
+        '204':
+          description: Updated
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/admin/notices:
+    get:
+      operationId: listAdminNotices
+      summary: Published notices, optionally for one audience (A-23)
+      parameters:
+      - name: audience
+        in: query
+        required: false
+        schema: {type: string, enum: [CONSUMER, SELLER]}
+      responses:
+        '200':
+          description: Notices with Korean original and English translation when stored
+    post:
+      operationId: publishNotice
+      summary: Publish a consumer or seller notice; consumer text is translated to English; seller notices send AlimTalk (A-23); audited
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [audience, title, body]
+              properties:
+                audience: {type: string, enum: [CONSUMER, SELLER]}
+                title: {type: string, minLength: 1, maxLength: 200}
+                body: {type: string, minLength: 1, maxLength: 5000}
+      responses:
+        '201':
+          description: Created notice id
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/admin/notices/translation-preview:
+    post:
+      operationId: previewNoticeTranslation
+      summary: English preview of a consumer notice before publishing; nothing is stored
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, body]
+              properties:
+                title: {type: string, minLength: 1, maxLength: 200}
+                body: {type: string, minLength: 1, maxLength: 5000}
+      responses:
+        '200':
+          description: Preview with translated flag
+  /v1/notices:
+    get:
+      operationId: listConsumerNotices
+      summary: Consumer notices in the reader's language (English fallback to Korean)
+      security: []
+      parameters:
+      - name: locale
+        in: query
+        required: false
+        schema: {type: string}
+      responses:
+        '200':
+          description: Published consumer notices
+  /v1/seller/notices:
+    get:
+      operationId: listSellerNotices
+      summary: Seller notices (Korean)
+      responses:
+        '200':
+          description: Published seller notices
 components:
   securitySchemes:
     bearerAuth:

@@ -1782,7 +1782,32 @@
     "reveal": "Reveal contact",
     "revealReason": "Reveal reason (required, audited)",
     "revealNoPermission": "Only admins can reveal contact details.",
-    "hide": "Hide"
+    "hide": "Hide",
+    "colMember": "Member no.",
+    "colName": "Name",
+    "colEmail": "Email",
+    "colPhone": "Phone",
+    "colJoined": "Joined",
+    "colStatus": "Status",
+    "showContacts": "View personal info",
+    "withdraw": "Process withdrawal",
+    "withdrawBody": "The account is closed and can no longer sign in. This is audited.",
+    "purposeTitle": "Reason for viewing (required)",
+    "purpose.SHIPPING_INQUIRY": "Shipping inquiry",
+    "purpose.PAYMENT_REFUND": "Payment or refund check",
+    "purpose.LAW_ENFORCEMENT": "Law enforcement request",
+    "purpose.OTHER": "Other",
+    "revealNote": "The reason and time are kept in the access log.",
+    "revealTitle": "View personal info",
+    "revealConfirm": "View",
+    "revealCancel": "Cancel",
+    "logTitle": "Personal info access log",
+    "logEmpty": "No views yet.",
+    "logWhen": "When",
+    "logAdmin": "Admin",
+    "logMember": "Member",
+    "logReason": "Reason",
+    "nameHint": "Name, email, phone or member ID"
   },
   "privacy": {
     "title": "Privacy center",
@@ -2255,7 +2280,8 @@
       "action": "Something went wrong. Try again.",
       "rate": "Too many comments right now. Try later.",
       "banned": "This text cannot be posted."
-    }
+    },
+    "pick": "PICK"
   },
   "adminAccounts": {
     "title": "Admin accounts",
@@ -2265,5 +2291,42 @@
     "reasonTitle": "Change role to {role}?",
     "reasonBody": "{name} gets {role} permissions right away. Enter the reason for this change.",
     "confirm": "Change role"
+  },
+  "seedPosts": {
+    "title": "Operator seed posts",
+    "newPost": "New post (Kovil account)",
+    "kind": "Kind",
+    "kindOotd": "OOTD",
+    "kindQuestion": "Question",
+    "body": "Body (English is translated for other readers)",
+    "products": "Tagged product IDs (UUID, comma separated)",
+    "pin": "Pin to top",
+    "post": "Publish",
+    "pinned": "Posts",
+    "unpin": "Unpin",
+    "pinAction": "Pin",
+    "empty": "No operator posts yet.",
+    "badge": "PICK",
+    "invalidProducts": "Enter product IDs as UUIDs, separated by commas.",
+    "saved": "Post published.",
+    "pinOnly": "Only operator posts can be pinned."
+  },
+  "notices": {
+    "title": "Notices",
+    "tabConsumer": "Consumer notice",
+    "tabSeller": "Seller notice",
+    "titleField": "Title (Korean)",
+    "bodyField": "Body",
+    "consumerHint": "English is translated automatically at publish. Other languages fall back to English.",
+    "sellerHint": "Korean only. Every seller receives an AlimTalk with the title.",
+    "preview": "Translation preview",
+    "previewEmpty": "Press preview to see the English text.",
+    "previewFailed": "Translation is unavailable. Korean text will be shown.",
+    "publish": "Publish",
+    "published": "Notice published.",
+    "empty": "No notices yet.",
+    "translated": "English ready",
+    "original": "Korean only",
+    "previewTitle": "Preview"
   }
 }

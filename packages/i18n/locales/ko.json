@@ -1782,7 +1782,32 @@
     "reveal": "연락처 보기",
     "revealReason": "열람 사유 (필수, 감사 기록)",
     "revealNoPermission": "연락처 열람은 관리자만 가능합니다.",
-    "hide": "숨기기"
+    "hide": "숨기기",
+    "colMember": "회원번호",
+    "colName": "이름",
+    "colEmail": "이메일",
+    "colPhone": "전화",
+    "colJoined": "가입",
+    "colStatus": "상태",
+    "showContacts": "개인정보 보기",
+    "withdraw": "탈퇴 처리",
+    "withdrawBody": "계정이 닫혀 더 이상 로그인할 수 없어요. 열람과 같이 기록됩니다.",
+    "purposeTitle": "열람 사유 (필수)",
+    "purpose.SHIPPING_INQUIRY": "배송 문의 응대",
+    "purpose.PAYMENT_REFUND": "결제·환불 확인",
+    "purpose.LAW_ENFORCEMENT": "수사기관 요청",
+    "purpose.OTHER": "기타",
+    "revealNote": "사유와 시각이 열람 기록에 남아요.",
+    "revealTitle": "개인정보 열람",
+    "revealConfirm": "열람",
+    "revealCancel": "취소",
+    "logTitle": "개인정보 열람 기록",
+    "logEmpty": "아직 열람 기록이 없어요.",
+    "logWhen": "시각",
+    "logAdmin": "관리자",
+    "logMember": "회원",
+    "logReason": "사유",
+    "nameHint": "이름, 이메일, 전화 또는 회원번호"
   },
   "privacy": {
     "title": "개인정보 센터",
@@ -2255,7 +2280,8 @@
       "action": "문제가 생겼어요. 다시 시도해 주세요.",
       "rate": "지금은 댓글이 너무 많아요. 나중에 다시 시도해 주세요.",
       "banned": "이 내용은 게시할 수 없어요."
-    }
+    },
+    "pick": "PICK"
   },
   "adminAccounts": {
     "title": "관리자 계정",
@@ -2265,5 +2291,42 @@
     "reasonTitle": "{role} 역할로 변경할까요?",
     "reasonBody": "{name}님은 즉시 {role} 권한을 갖습니다. 변경 사유를 입력하세요.",
     "confirm": "역할 변경"
+  },
+  "seedPosts": {
+    "title": "운영 계정 시드 글",
+    "newPost": "새 글 (Kovil 계정)",
+    "kind": "종류",
+    "kindOotd": "OOTD",
+    "kindQuestion": "질문",
+    "body": "본문 (다른 언어 독자에게는 번역돼요)",
+    "products": "태그 상품 ID (UUID, 쉼표로 구분)",
+    "pin": "상단 고정",
+    "post": "게시",
+    "pinned": "글 목록",
+    "unpin": "고정 해제",
+    "pinAction": "고정",
+    "empty": "운영 계정 글이 아직 없어요.",
+    "badge": "PICK",
+    "invalidProducts": "상품 ID는 UUID로 쉼표로 구분해 입력하세요.",
+    "saved": "글을 게시했어요.",
+    "pinOnly": "운영 계정 글만 고정할 수 있어요."
+  },
+  "notices": {
+    "title": "공지",
+    "tabConsumer": "소비자 공지",
+    "tabSeller": "판매자 공지",
+    "titleField": "제목 (한국어)",
+    "bodyField": "본문",
+    "consumerHint": "게시할 때 영어 번역이 자동으로 만들어져요. 다른 언어는 영어로 표시돼요.",
+    "sellerHint": "한국어로만 작성해요. 모든 판매자에게 제목이 알림톡으로 발송돼요.",
+    "preview": "번역 미리보기",
+    "previewEmpty": "미리보기를 누르면 영어 번역을 볼 수 있어요.",
+    "previewFailed": "번역을 사용할 수 없어요. 한국어 원문이 표시됩니다.",
+    "publish": "게시",
+    "published": "공지를 게시했어요.",
+    "empty": "공지가 아직 없어요.",
+    "translated": "영어 번역 완료",
+    "original": "한국어만",
+    "previewTitle": "미리보기"
   }
 }

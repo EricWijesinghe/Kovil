@@ -51,7 +51,9 @@ export const createAdminApi = (api: ApiClient) => ({
   /** One atomic call: the server swaps the primary role in a single transaction (no two-role state on partial failure). */
   setRole: (id: string, next: Role, reason?: string) =>
     api.send<void>("PUT", `/v1/admin/users/${id}/role`, reason === undefined ? { role: next } : { role: next, reason }),
-  setStatus: (id: string, status: "ACTIVE" | "LOCKED") => api.send<void>("PATCH", `/v1/admin/users/${id}/status`, { status }),
+  /** DELETED is the withdrawal processing used from member search (A-22). */
+  setStatus: (id: string, status: "ACTIVE" | "LOCKED" | "DELETED") =>
+    api.send<void>("PATCH", `/v1/admin/users/${id}/status`, { status }),
 
   audit: (filter: { actor?: string; action?: string; from?: string; to?: string }, cursor?: string) =>
     api.get<Page<AuditEntry>>("/v1/admin/audit-logs", {

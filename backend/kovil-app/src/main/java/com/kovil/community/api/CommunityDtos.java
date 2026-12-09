@@ -27,12 +27,20 @@ public final class CommunityDtos {
       boolean likedByMe,
       boolean savedByMe,
       boolean mine,
+      boolean pinned,
+      boolean seed,
       Instant createdAt) {}
 
   public record CommentView(
       UUID id, String authorName, String body, boolean mine, Instant createdAt) {}
 
   public record NewPost(String kind, String body, String photoKey, List<UUID> productIds) {}
+
+  /** Operator post (A-21). Seed posts skip the OOTD photo rule; they are staff-written. */
+  public record NewSeedPost(
+      String kind, String body, String photoKey, List<UUID> productIds, boolean pinned) {}
+
+  public record PinUpdate(boolean pinned) {}
 
   public record EditPost(String body) {}
 

@@ -15,6 +15,9 @@ export interface CommunityPost {
   likedByMe: boolean;
   savedByMe: boolean;
   mine: boolean;
+  /** Operator post; shown with the PICK tag. */
+  seed: boolean;
+  pinned: boolean;
   createdAt: string;
 }
 export interface CursorPage<T> { items: T[]; nextCursor: string | null }

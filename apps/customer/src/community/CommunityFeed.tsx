@@ -53,6 +53,7 @@ function OotdGrid({ posts }: { posts: CommunityPost[] }) {
             <View style={{ aspectRatio: 4 / 5, borderRadius: 12, overflow: "hidden" }}>
               {p.photoKey?.startsWith("https://") ? <Image source={{ uri: p.photoKey }} style={{ flex: 1 }} contentFit="cover" /> : null}
             </View>
+            {p.seed ? <Txt variant="caption">{t("community.pick")}</Txt> : null}
             <Txt variant="caption">{p.authorName || t("community.author.unknown")}</Txt>
             <Txt variant="caption" dim>{t("community.likes", { count: p.likeCount })}</Txt>
           </GlassCard>

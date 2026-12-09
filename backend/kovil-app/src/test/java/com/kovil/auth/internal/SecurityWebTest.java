@@ -42,12 +42,19 @@ class SecurityWebTest {
   @MockitoBean private UserAccounts accounts;
   @MockitoBean private RolePermissionService perms;
   @MockitoBean private com.kovil.user.api.PiiRevealService piiReveal;
+  @MockitoBean private com.kovil.user.api.MemberSearchService memberSearch;
 
   @DynamicPropertySource
   static void properties(DynamicPropertyRegistry registry) {
     registry.add("kovil.auth.jwt-jwk", () -> JWK);
     registry.add("kovil.crypto.data-key", () -> KEY32);
     registry.add("kovil.crypto.blind-index-key", () -> KEY32);
+  }
+
+  @Test
+  void memberSearchWithoutTokenIsRejected() throws Exception {
+    mvc.perform(get("/v1/admin/users/search").param("q", "mia"))
+        .andExpect(status().isUnauthorized());
   }
 
   @Test

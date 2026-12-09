@@ -60,6 +60,7 @@ class SecurityConfig {
     "/v1/products",
     "/v1/products/*",
     "/v1/content/*",
+    "/v1/notices",
     "/v1/content/*/*",
     "/v1/products/*/reviews",
     "/v1/products/*/review-summary",

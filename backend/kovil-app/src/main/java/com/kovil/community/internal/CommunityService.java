@@ -3,12 +3,16 @@ package com.kovil.community.internal;
 import static com.kovil.community.api.CommunityDtos.KIND_OOTD;
 import static com.kovil.community.api.CommunityDtos.KIND_QUESTION;
 
+import com.kovil.audit.AuditEvent;
+import com.kovil.audit.AuditWriter;
 import com.kovil.community.api.CommunityApi;
 import com.kovil.community.api.CommunityDtos.CommentView;
 import com.kovil.community.api.CommunityDtos.NewComment;
 import com.kovil.community.api.CommunityDtos.NewPost;
+import com.kovil.community.api.CommunityDtos.NewSeedPost;
 import com.kovil.community.api.CommunityDtos.PostView;
 import com.kovil.community.api.CommunityDtos.ProductTag;
+import com.kovil.community.api.CommunityPermissions;
 import com.kovil.community.internal.CommunityRows.CommentRef;
 import com.kovil.community.internal.CommunityRows.CommentRow;
 import com.kovil.community.internal.CommunityRows.PostRef;
@@ -17,6 +21,7 @@ import com.kovil.community.internal.CommunityRows.ProductTagRow;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.ratelimit.RateLimiter;
 import com.kovil.shared.ratelimit.RateRule;
+import com.kovil.shared.security.Actor;
 import com.kovil.shared.web.CursorPage;
 import com.kovil.shared.web.Limit;
 import com.kovil.shared.web.RequestParams;
@@ -39,12 +44,17 @@ public class CommunityService implements CommunityApi {
   static final int MAX_COMMENT_BODY = 1000;
   static final int MAX_REASON = 500;
 
+  static final String OPERATOR_NAME = "Kovil";
+  static final int SEED_LIMIT = 50;
+
   private final CommunityRepository repo;
   private final RateLimiter rateLimiter;
+  private final AuditWriter audit;
 
-  CommunityService(CommunityRepository repo, RateLimiter rateLimiter) {
+  CommunityService(CommunityRepository repo, RateLimiter rateLimiter, AuditWriter audit) {
     this.repo = repo;
     this.rateLimiter = rateLimiter;
+    this.audit = audit;
   }
 
   @Override
@@ -52,10 +62,65 @@ public class CommunityService implements CommunityApi {
   public CursorPage<PostView> listPosts(long viewerId, String kind, String cursor, Integer limit) {
     String k = kindOf(kind);
     int size = Limit.clamp(limit);
-    List<PostRow> rows =
-        repo.listPosts(viewerId, k, CommunityErrors.afterId(cursor, Long.MAX_VALUE), size + 1);
+    long after = CommunityErrors.afterId(cursor, Long.MAX_VALUE);
+    List<PostRow> pinned = after == Long.MAX_VALUE ? repo.listPinned(viewerId, k) : List.of();
+    List<PostRow> rows = repo.listPosts(viewerId, k, after, size + 1);
     CursorPage<PostRow> page = CursorPage.of(rows, size, r -> String.valueOf(r.id()));
-    return new CursorPage<>(toViews(viewerId, page.items()), page.nextCursor());
+    List<PostView> views = new ArrayList<>(toViews(viewerId, pinned));
+    views.addAll(toViews(viewerId, page.items()));
+    return new CursorPage<>(views, page.nextCursor());
+  }
+
+  /** Operator posts for the console, pinned first. */
+  @Transactional(readOnly = true)
+  public List<PostView> listSeedPosts() {
+    return toViews(CommunityPermissions.NO_VIEWER, repo.listSeedPosts(SEED_LIMIT));
+  }
+
+  /**
+   * Writes an operator post. The author is the acting operator account; the view shows
+   * OPERATOR_NAME.
+   */
+  @Transactional
+  public UUID createSeedPost(Actor actor, NewSeedPost request) {
+    String kind = kindOf(request.kind());
+    String body = cleanText(request.body(), MAX_POST_BODY);
+    String photo = RequestParams.blankToNull(request.photoKey());
+    List<Long> liveIds = liveTags(request.productIds());
+    UUID publicId = Ids.newUuidV7();
+    long postId =
+        repo.insertPost(actor.userId(), kind, body, photo, publicId, true, request.pinned());
+    for (long productId : liveIds) {
+      repo.insertPostProduct(postId, productId);
+    }
+    audit(actor, "COMMUNITY_SEED_CREATE", publicId, "{\"pinned\":" + request.pinned() + "}");
+    return publicId;
+  }
+
+  /** Pins or unpins an operator post. Only operator posts can be pinned. */
+  @Transactional
+  public void setSeedPinned(Actor actor, UUID postId, boolean pinned) {
+    PostRef post = anyPost(postId);
+    if (!post.seed()) {
+      throw CommunityErrors.invalid("Only operator posts can be pinned");
+    }
+    repo.setPinned(post.id(), pinned);
+    audit(
+        actor, pinned ? "COMMUNITY_PIN" : "COMMUNITY_UNPIN", postId, "{\"pinned\":" + pinned + "}");
+  }
+
+  /** {@code afterJson} must be a JSON object: the audit after-state column is jsonb. */
+  private void audit(Actor actor, String action, UUID postId, String afterJson) {
+    audit.append(
+        new AuditEvent(
+            actor.userId(),
+            actor.highestRole().orElse(null),
+            action,
+            "community_post",
+            postId.toString(),
+            null,
+            null,
+            afterJson));
   }
 
   /** The caller's own posts, hidden ones included, so moderation on them is visible. */
@@ -85,13 +150,9 @@ public class CommunityService implements CommunityApi {
     if (KIND_OOTD.equals(kind) && photo == null) {
       throw CommunityErrors.invalid("An OOTD post needs a photo");
     }
-    List<UUID> tagIds = distinctTags(request.productIds());
-    List<Long> liveIds = tagIds.isEmpty() ? List.of() : repo.liveProductIds(tagIds);
-    if (liveIds.size() != tagIds.size()) {
-      throw CommunityErrors.invalid("Only live products can be tagged");
-    }
+    List<Long> liveIds = liveTags(request.productIds());
     UUID publicId = Ids.newUuidV7();
-    long postId = repo.insertPost(authorId, kind, body, photo, publicId);
+    long postId = repo.insertPost(authorId, kind, body, photo, publicId, false, false);
     for (long productId : liveIds) {
       repo.insertPostProduct(postId, productId);
     }
@@ -254,7 +315,7 @@ public class CommunityService implements CommunityApi {
                 new PostView(
                     r.publicId(),
                     r.kind(),
-                    nameOf(r.authorName()),
+                    r.seed() ? OPERATOR_NAME : nameOf(r.authorName()),
                     r.body(),
                     r.photoKey(),
                     tags.getOrDefault(r.id(), List.of()),
@@ -263,6 +324,8 @@ public class CommunityService implements CommunityApi {
                     r.liked(),
                     r.saved(),
                     r.authorId() == viewerId,
+                    r.pinned(),
+                    r.seed(),
                     r.createdAt()))
         .toList();
   }
@@ -275,6 +338,15 @@ public class CommunityService implements CommunityApi {
       case KIND_OOTD, KIND_QUESTION -> kind;
       default -> throw CommunityErrors.invalid("Unknown post kind");
     };
+  }
+
+  private List<Long> liveTags(List<UUID> requested) {
+    List<UUID> tagIds = distinctTags(requested);
+    List<Long> liveIds = tagIds.isEmpty() ? List.of() : repo.liveProductIds(tagIds);
+    if (liveIds.size() != tagIds.size()) {
+      throw CommunityErrors.invalid("Only live products can be tagged");
+    }
+    return liveIds;
   }
 
   private static List<UUID> distinctTags(List<UUID> requested) {

@@ -1,38 +1,17 @@
 import type { ApiClient } from "./client";
-import type { SanctionView } from "./trust";
 
-export interface LookupOrder {
+/** Why an admin opens personal information. Mirrors the server enum RevealPurpose (A-22). */
+export const REVEAL_PURPOSES = ["SHIPPING_INQUIRY", "PAYMENT_REFUND", "LAW_ENFORCEMENT", "OTHER"] as const;
+export type RevealPurpose = (typeof REVEAL_PURPOSES)[number];
+
+/** Member search row. Name, email and phone arrive masked; the server never sends raw contacts here. */
+export interface MaskedMember {
   id: string;
-  status: string;
-  totalKrw: number;
-  placedAt: string;
-}
-
-export interface LookupTicket {
-  id: string;
-  subject: string;
-  status: string;
-  updatedAt: string;
-}
-
-export interface LookupConsent {
-  purpose: string;
-  granted: boolean;
-  recordedAt: string;
-}
-
-/** Support view. PII fields are masked unless the server returns a revealed view after a reveal call. */
-export interface SupportUserView {
-  id: string;
-  displayName: string;
-  phoneMasked: string | null;
+  name: string | null;
   emailMasked: string | null;
-  roles: string[];
-  status: string;
-  orders: LookupOrder[];
-  tickets: LookupTicket[];
-  sanctions: SanctionView[];
-  consents: LookupConsent[];
+  phoneMasked: string | null;
+  status: "ACTIVE" | "LOCKED" | "DELETED";
+  joinedAt: string;
 }
 
 /** Contract: pii-reveal 200 body is exactly {email, phone}; both nullable. */
@@ -41,18 +20,11 @@ export interface RevealedContact {
   email: string | null;
 }
 
-export interface UserSearchHit {
-  id: string;
-  displayName: string;
-  phoneMasked: string | null;
-}
-
-/** Support lookup. Reveal needs support:pii:reveal on the server; the audit reason is stored with the event. */
+/** Member search and reveal. Reveal needs support:pii:reveal on the server plus a step-up token. */
 export const createUserLookupApi = (client: ApiClient) => ({
-  search: (q: string) => client.get<UserSearchHit[]>("/v1/admin/users/search", { q }),
-  supportView: (id: string) => client.get<SupportUserView>(`/v1/admin/users/${id}/support-view`),
-  reveal: (id: string, reason: string, stepUpHeaders?: Record<string, string>) =>
-    client.send<RevealedContact>("POST", `/v1/admin/users/${id}/pii-reveal`, { reason }, stepUpHeaders),
+  search: (q: string) => client.get<MaskedMember[]>("/v1/admin/users/search", { q }),
+  reveal: (id: string, purpose: RevealPurpose, reason: string, stepUpHeaders?: Record<string, string>) =>
+    client.send<RevealedContact>("POST", `/v1/admin/users/${id}/pii-reveal`, { purpose, reason }, stepUpHeaders),
 });
 
 export type UserLookupApi = ReturnType<typeof createUserLookupApi>;

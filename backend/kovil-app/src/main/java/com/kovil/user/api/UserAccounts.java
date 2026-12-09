@@ -9,6 +9,7 @@ import com.kovil.shared.web.ErrorCode;
 import com.kovil.user.internal.UserRepository;
 import com.kovil.user.internal.UserRow;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
@@ -90,6 +91,11 @@ public class UserAccounts {
   }
 
   /** True when at least one account holds the role. */
+  /** Internal ids of every account holding the role, for broadcasts such as seller notices. */
+  public List<Long> idsHolding(Role role) {
+    return repository.idsHolding(role);
+  }
+
   public boolean anyHolds(Role role) {
     return repository.anyHolds(role);
   }

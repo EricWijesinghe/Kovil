@@ -20,12 +20,14 @@ final class CommunityRows {
       long commentCount,
       boolean liked,
       boolean saved,
+      boolean seed,
+      boolean pinned,
       Instant createdAt) {}
 
   record CommentRow(
       long id, UUID publicId, long authorId, String authorName, String body, Instant createdAt) {}
 
-  record PostRef(long id, long authorId, String status) {}
+  record PostRef(long id, long authorId, String status, boolean seed) {}
 
   record CommentRef(long id, long postId, long authorId) {}
 

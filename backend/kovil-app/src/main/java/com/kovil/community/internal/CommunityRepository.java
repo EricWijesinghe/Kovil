@@ -20,7 +20,7 @@ class CommunityRepository {
   private static final String POST_SELECT =
       """
       SELECT p.id, p.public_id, p.author_id, p.kind, u.display_name AS author_name, p.body,
-             p.photo_key, p.like_count, p.comment_count, p.created_at,
+             p.photo_key, p.like_count, p.comment_count, p.seed, p.pinned, p.created_at,
              EXISTS (SELECT 1 FROM community_like l WHERE l.post_id = p.id AND l.user_id = :viewer) AS liked,
              EXISTS (SELECT 1 FROM community_save s WHERE s.post_id = p.id AND s.user_id = :viewer) AS saved
         FROM community_post p
@@ -38,7 +38,7 @@ class CommunityRepository {
     return jdbc.sql(
             POST_SELECT
                 + """
-                 WHERE p.status = 'VISIBLE' AND p.kind = :kind AND p.id < :after
+                 WHERE p.status = 'VISIBLE' AND p.kind = :kind AND p.id < :after AND NOT p.pinned
                    AND NOT EXISTS (SELECT 1 FROM community_block b
                                     WHERE b.blocker_id = :viewer AND b.blocked_id = p.author_id)
                  ORDER BY p.id DESC
@@ -50,6 +50,44 @@ class CommunityRepository {
         .param("limit", limit)
         .query(this::postRow)
         .list();
+  }
+
+  /** Pinned visible posts of one kind, newest first. Shown above the first feed page only. */
+  List<PostRow> listPinned(long viewer, String kind) {
+    return jdbc.sql(
+            POST_SELECT
+                + """
+                 WHERE p.status = 'VISIBLE' AND p.kind = :kind AND p.pinned
+                   AND NOT EXISTS (SELECT 1 FROM community_block b
+                                    WHERE b.blocker_id = :viewer AND b.blocked_id = p.author_id)
+                 ORDER BY p.id DESC
+                """)
+        .param("viewer", viewer)
+        .param("kind", kind)
+        .query(this::postRow)
+        .list();
+  }
+
+  /** Operator posts in any status, pinned first, for the console. */
+  List<PostRow> listSeedPosts(int limit) {
+    return jdbc.sql(
+            POST_SELECT
+                + """
+                 WHERE p.seed AND p.status = 'VISIBLE'
+                 ORDER BY p.pinned DESC, p.id DESC
+                 LIMIT :limit
+                """)
+        .param("viewer", 0L)
+        .param("limit", limit)
+        .query(this::postRow)
+        .list();
+  }
+
+  void setPinned(long postId, boolean pinned) {
+    jdbc.sql("UPDATE community_post SET pinned = :pinned, updated_at = now() WHERE id = :id")
+        .param("pinned", pinned)
+        .param("id", postId)
+        .update();
   }
 
   /** Every post the viewer wrote, any moderation status. */
@@ -95,6 +133,8 @@ class CommunityRepository {
         rs.getLong("comment_count"),
         rs.getBoolean("liked"),
         rs.getBoolean("saved"),
+        rs.getBoolean("seed"),
+        rs.getBoolean("pinned"),
         rs.getTimestamp("created_at").toInstant());
   }
 
@@ -129,11 +169,18 @@ class CommunityRepository {
         .list();
   }
 
-  long insertPost(long authorId, String kind, String body, String photoKey, UUID publicId) {
+  long insertPost(
+      long authorId,
+      String kind,
+      String body,
+      String photoKey,
+      UUID publicId,
+      boolean seed,
+      boolean pinned) {
     return jdbc.sql(
             """
-            INSERT INTO community_post (public_id, author_id, kind, body, photo_key)
-            VALUES (:pid, :author, :kind, :body, :photo)
+            INSERT INTO community_post (public_id, author_id, kind, body, photo_key, seed, pinned)
+            VALUES (:pid, :author, :kind, :body, :photo, :seed, :pinned)
             RETURNING id
             """)
         .param("pid", publicId)
@@ -141,6 +188,8 @@ class CommunityRepository {
         .param("kind", kind)
         .param("body", body)
         .param("photo", photoKey)
+        .param("seed", seed)
+        .param("pinned", pinned)
         .query(Long.class)
         .single();
   }
@@ -153,11 +202,15 @@ class CommunityRepository {
   }
 
   Optional<PostRef> postRef(UUID publicId) {
-    return jdbc.sql("SELECT id, author_id, status FROM community_post WHERE public_id = :pid")
+    return jdbc.sql("SELECT id, author_id, status, seed FROM community_post WHERE public_id = :pid")
         .param("pid", publicId)
         .query(
             (rs, n) ->
-                new PostRef(rs.getLong("id"), rs.getLong("author_id"), rs.getString("status")))
+                new PostRef(
+                    rs.getLong("id"),
+                    rs.getLong("author_id"),
+                    rs.getString("status"),
+                    rs.getBoolean("seed")))
         .optional();
   }
 

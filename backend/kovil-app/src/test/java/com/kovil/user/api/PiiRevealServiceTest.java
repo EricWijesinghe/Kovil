@@ -45,21 +45,37 @@ class PiiRevealServiceTest {
     when(cipher.decrypt(EMAIL_ENV)).thenReturn("a@example.test");
     when(cipher.decrypt(PHONE_ENV)).thenReturn("+821012345678");
 
-    ContactReveal out = service.reveal(SUPPORT, TARGET, "chargeback query", "token");
+    ContactReveal out =
+        service.reveal(SUPPORT, TARGET, RevealPurpose.PAYMENT_REFUND, "chargeback query", "token");
 
     assertThat(out).isEqualTo(new ContactReveal("a@example.test", "+821012345678"));
     ArgumentCaptor<AuditEvent> captor = ArgumentCaptor.forClass(AuditEvent.class);
     verify(audit).append(captor.capture());
     assertThat(captor.getValue().action()).isEqualTo("PII_REVEAL");
     assertThat(captor.getValue().targetId()).isEqualTo(TARGET.toString());
-    assertThat(captor.getValue().after()).isEqualTo("chargeback query");
+    assertThat(captor.getValue().after())
+        .isEqualTo("{\"purpose\":\"PAYMENT_REFUND\",\"reason\":\"chargeback query\"}");
+  }
+
+  @Test
+  void missingPurposeIsAuditedAsUnspecified() {
+    when(stepUp.consume(SUPPORT, "token")).thenReturn(true);
+    when(users.findEncryptedContacts(TARGET))
+        .thenReturn(Optional.of(new EncryptedContacts(42L, null, null)));
+
+    service.reveal(SUPPORT, TARGET, null, "lost parcel", "token");
+
+    ArgumentCaptor<AuditEvent> captor = ArgumentCaptor.forClass(AuditEvent.class);
+    verify(audit).append(captor.capture());
+    assertThat(captor.getValue().after())
+        .isEqualTo("{\"purpose\":\"UNSPECIFIED\",\"reason\":\"lost parcel\"}");
   }
 
   @Test
   void withoutStepUpNothingIsRevealedOrAudited() {
     when(stepUp.consume(any(), any())).thenReturn(false);
 
-    assertThatThrownBy(() -> service.reveal(SUPPORT, TARGET, "why", null))
+    assertThatThrownBy(() -> service.reveal(SUPPORT, TARGET, null, "why", null))
         .isInstanceOf(ProblemException.class);
     verify(users, never()).findEncryptedContacts(any());
     verify(audit, never()).append(any());

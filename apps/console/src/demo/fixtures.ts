@@ -9,7 +9,7 @@ import type { ReportView, SellerApplication, SellerKycDetail } from "../api/ops"
 import type { ReconBreak } from "../screens/ReconBreaks";
 import type { MediaItem } from "../api/media";
 import type { ReportView as TrustReportView, SanctionView, TakedownView } from "../api/trust";
-import type { RevealedContact, SupportUserView, UserSearchHit } from "../api/userLookup";
+import type { MaskedMember, RevealedContact } from "../api/userLookup";
 
 // Demo fixtures for VITE_DEMO builds only (never shipped to production). Fixed dates keep screenshots stable.
 const at = (day: number, hm: string) => `2026-12-${String(day).padStart(2, "0")}T${hm}:00+09:00`;
@@ -215,22 +215,9 @@ export const MEDIA_QUEUE: MediaItem[] = [
   { id: TRUST_ID(8), listingId: TRUST_ID(63), status: "PENDING", uploadedAt: at(7, "10:02"), decidedAt: null, variants: [{ name: "THUMB", url: swatch(20, "Tote"), width: 320, height: 240, exifStripped: false }] },
 ];
 
-export const USER_SEARCH: UserSearchHit[] = [
-  { id: "u-101", displayName: "Seo-yeon Kim", phoneMasked: "010-****-2291" },
-  { id: "u-118", displayName: "Jae-won Han", phoneMasked: null },
+export const USER_SEARCH: MaskedMember[] = [
+  { id: "0190a000-0000-7000-8000-000000000101", name: "S** K***", emailMasked: "se••••@example.test", phoneMasked: "010-••••-2291", status: "ACTIVE", joinedAt: at(9, "10:00") },
+  { id: "0190a000-0000-7000-8000-000000000118", name: "J*** H**", emailMasked: "ja••••@example.test", phoneMasked: null, status: "ACTIVE", joinedAt: at(2, "08:30") },
 ];
-
-export const SUPPORT_VIEW: SupportUserView = {
-  id: "u-101",
-  displayName: "Seo-yeon Kim",
-  phoneMasked: "010-****-2291",
-  emailMasked: "s***@example.test",
-  roles: ["CUSTOMER"],
-  status: "ACTIVE",
-  orders: [{ id: "o-5530", status: "DELIVERED", totalKrw: 48000, placedAt: at(4, "12:10") }],
-  tickets: [{ id: "t-903", subject: "Size exchange", status: "OPEN", updatedAt: at(7, "09:40") }],
-  sanctions: TRUST_SANCTIONS.slice(0, 1),
-  consents: [{ purpose: "MARKETING_EMAIL", granted: true, recordedAt: at(1, "00:00") }],
-};
 
 export const PII_REVEAL: RevealedContact = { phone: "010-2291-4473", email: "seo.yeon@example.test" };

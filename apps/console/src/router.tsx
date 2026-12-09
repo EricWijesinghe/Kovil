@@ -44,6 +44,8 @@ import { MediaModerationScreen } from "./media/MediaModerationScreen";
 import { UserLookupScreen } from "./userLookup/UserLookupScreen";
 import { IntegrationsScreen } from "./settings/integrations/IntegrationsScreen";
 import { ChatEscalationScreen } from "./chat/ChatEscalationScreen";
+import { SeedPostsScreen } from "./community/SeedPostsScreen";
+import { NoticesScreen } from "./notices/NoticesScreen";
 
 function Root() {
   const session = useSessionQuery();
@@ -119,6 +121,8 @@ const routeTree = rootRoute.addChildren([
   route("/media/moderation", MediaModerationScreen, "media"),
   route("/user-lookup", UserLookupScreen, "userLookup"),
   route("/chat/escalations", ChatEscalationScreen, "chatEscalations"),
+  route("/community/seed", SeedPostsScreen, "seedPosts"),
+  route("/notices", NoticesScreen, "notices"),
   route("/health", HealthScreen, "health"),
   settingsRoute,
   settingsIntegrationsRoute,

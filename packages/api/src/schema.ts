@@ -805,6 +805,7 @@ export interface paths {
          * @description critical=false: 200 SystemSetting, audited.
          *     critical=true: DEVELOPER only (403 otherwise). Requires step-up (passkey within 5 min) else 412 STEP_UP_REQUIRED
          *     until auth.passkey is enabled. Returns 202 with the ChangeRequest; it is applied via /apply after cooldown.
+         *
          */
         put: operations["updateSetting"];
         post?: never;
@@ -961,6 +962,7 @@ export interface paths {
          * Checkout. Create CREATED order from cart, reserve stock (TTL 15 min), return Toss client params
          * @description ADR-031 step 1. Totals are computed server-side; client amounts are never trusted. Stock reservation
          *     expires after 15 min (checkout saga S2, 03 §11.7.1). Replay with the same Idempotency-Key returns the stored response.
+         *
          */
         post: operations["createOrderFromCart"];
         delete?: never;
@@ -1059,6 +1061,7 @@ export interface paths {
          * Confirm Toss payment after buyer approval (ADR-031 step 3)
          * @description Server compares `amount` with the DB order total before calling Toss confirm (no DB tx open during the call).
          *     Mismatch returns PAYMENT_AMOUNT_MISMATCH and never calls Toss. Order must be CREATED with unexpired reservation.
+         *
          */
         post: operations["confirmPayment"];
         delete?: never;
@@ -1079,6 +1082,7 @@ export interface paths {
          * @description Toss redirects the buyer here with orderId, code, message on failure or on buyer cancel (PAY_PROCESS_CANCELED).
          *     Query params are untrusted. Server re-fetches the payment by orderId from Toss before any state change
          *     (FAILED and stock release only after confirmation). Responds 302 to the app deep link.
+         *
          */
         get: operations["handleTossFailRedirect"];
         put?: never;
@@ -1103,6 +1107,7 @@ export interface paths {
          * @description Verify `tosspayments-webhook-signature` against the raw body (UNVERIFIED header name, see docs/P3-allocation.md).
          *     Store raw body in webhook_inbox (dedupe), return 200 within 10 s (target 1 s), process async, re-fetch by orderId
          *     before any state change. Toss retries up to 7 times (1, 4, 16 ... 4096 min); handler must be idempotent.
+         *
          */
         post: operations["receiveTossWebhook"];
         delete?: never;
@@ -3720,7 +3725,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Search users by id, name or masked phone for support lookup */
+        /** Search members by id, exact email or phone, or name fragment; name, email and phone are masked */
         get: operations["searchSupportUsers"];
         put?: never;
         post?: never;
@@ -4440,6 +4445,110 @@ export interface paths {
         put?: never;
         /** Attach an uploaded registration document to my open seller application */
         post: operations["attachMySellerDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/community/seed-posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Operator seed posts, pinned first (A-21) */
+        get: operations["listSeedCommunityPosts"];
+        put?: never;
+        /** Write an operator seed post, optionally pinned (A-21); audited */
+        post: operations["createSeedCommunityPost"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/community/seed-posts/{id}/pin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Pin or unpin an operator post (A-21); audited */
+        put: operations["setSeedCommunityPostPinned"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/notices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Published notices, optionally for one audience (A-23) */
+        get: operations["listAdminNotices"];
+        put?: never;
+        /** Publish a consumer or seller notice; consumer text is translated to English; seller notices send AlimTalk (A-23); audited */
+        post: operations["publishNotice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/notices/translation-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** English preview of a consumer notice before publishing; nothing is stored */
+        post: operations["previewNoticeTranslation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/notices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Consumer notices in the reader's language (English fallback to Korean) */
+        get: operations["listConsumerNotices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/notices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Seller notices (Korean) */
+        get: operations["listSellerNotices"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -13483,12 +13592,24 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Matching users with masked phone */
+            /** @description Up to 20 masked members (A-22). Unmasked contacts come only from pii-reveal. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        name: string | null;
+                        emailMasked?: string | null;
+                        phoneMasked?: string | null;
+                        /** @enum {string} */
+                        status: "ACTIVE" | "LOCKED" | "DELETED";
+                        /** Format: date-time */
+                        joinedAt: string;
+                    }[];
+                };
             };
         };
     };
@@ -13524,6 +13645,11 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /**
+                     * @description Why the contacts are opened; stored in front of the reason in the audit row
+                     * @enum {string}
+                     */
+                    purpose?: "SHIPPING_INQUIRY" | "PAYMENT_REFUND" | "LAW_ENFORCEMENT" | "OTHER";
                     reason: string;
                 };
             };
@@ -14686,6 +14812,192 @@ export interface operations {
                 };
             };
             default: components["responses"]["Problem"];
+        };
+    };
+    listSeedCommunityPosts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Operator posts */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    createSeedCommunityPost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    kind?: "OOTD" | "QUESTION";
+                    body: string;
+                    photoKey?: string | null;
+                    productIds?: string[];
+                    pinned?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Created post id */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: components["responses"]["Problem"];
+        };
+    };
+    setSeedCommunityPostPinned: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    pinned: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Updated */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: components["responses"]["Problem"];
+        };
+    };
+    listAdminNotices: {
+        parameters: {
+            query?: {
+                audience?: "CONSUMER" | "SELLER";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Notices with Korean original and English translation when stored */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    publishNotice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    audience: "CONSUMER" | "SELLER";
+                    title: string;
+                    body: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created notice id */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: components["responses"]["Problem"];
+        };
+    };
+    previewNoticeTranslation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title: string;
+                    body: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Preview with translated flag */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listConsumerNotices: {
+        parameters: {
+            query?: {
+                locale?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Published consumer notices */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listSellerNotices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Published seller notices */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
 }

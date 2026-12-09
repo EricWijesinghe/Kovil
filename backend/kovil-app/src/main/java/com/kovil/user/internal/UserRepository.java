@@ -58,6 +58,39 @@ public class UserRepository {
         .optional();
   }
 
+  private static final String MEMBER_SELECT =
+      "SELECT id, public_id, display_name, email_enc, phone_enc, status, created_at FROM users ";
+  private static final RowMapper<MemberRow> MEMBER =
+      (rs, n) ->
+          new MemberRow(
+              rs.getLong("id"),
+              rs.getObject("public_id", UUID.class),
+              rs.getString("display_name"),
+              rs.getBytes("email_enc"),
+              rs.getBytes("phone_enc"),
+              rs.getString("status"),
+              rs.getTimestamp("created_at").toInstant());
+
+  public Optional<MemberRow> findMember(UUID publicId) {
+    return jdbc.sql(MEMBER_SELECT + "WHERE public_id = :id")
+        .param("id", publicId)
+        .query(MEMBER)
+        .optional();
+  }
+
+  /**
+   * Name match, newest members first. {@code pattern} is an ILIKE pattern with escaped wildcards.
+   */
+  public List<MemberRow> searchMembersByName(String pattern, int limit) {
+    return jdbc.sql(
+            MEMBER_SELECT
+                + "WHERE display_name ILIKE :pattern ESCAPE '\\' ORDER BY id DESC LIMIT :limit")
+        .param("pattern", pattern)
+        .param("limit", limit)
+        .query(MEMBER)
+        .list();
+  }
+
   public Optional<UserRow> findById(long id) {
     return jdbc.sql("SELECT " + COLUMNS + " FROM users WHERE id = :id")
         .param("id", id)
@@ -114,6 +147,13 @@ public class UserRepository {
             .param("role", role.name())
             .update()
         > 0;
+  }
+
+  public List<Long> idsHolding(Role role) {
+    return jdbc.sql("SELECT user_id FROM user_role WHERE role = :role ORDER BY user_id")
+        .param("role", role.name())
+        .query(Long.class)
+        .list();
   }
 
   public boolean anyHolds(Role role) {
