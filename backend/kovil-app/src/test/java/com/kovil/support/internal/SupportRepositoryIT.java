@@ -56,8 +56,8 @@ class SupportRepositoryIT extends PostgresIntegrationTest {
     long buyer = newUser();
     UUID order = newOrder(buyer);
 
-    assertThat(repo.ownedOrderId(buyer, order)).contains(order);
-    assertThat(repo.ownedOrderId(newUser(), order)).isEmpty();
+    assertThat(repo.ownedOrderStatus(buyer, order)).isPresent();
+    assertThat(repo.ownedOrderStatus(newUser(), order)).isEmpty();
   }
 
   @Test

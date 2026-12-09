@@ -54,6 +54,7 @@ class PeriodDiscountServiceTest {
     assertThat(view.prePriceKrw()).isEqualTo(PRE);
     assertThat(view.discountedPriceKrw()).isEqualTo(7_000L);
     verify(repo).insert(any());
+    verify(pricing).setPriceLocked(product, true);
     verify(pricing, never()).applyPrice(any(), anyLong(), any());
   }
 
@@ -91,6 +92,7 @@ class PeriodDiscountServiceTest {
     service.sweep(NOW);
 
     verify(pricing).applyPrice(product, PRE, 12_000L);
+    verify(pricing).setPriceLocked(product, false);
     verify(repo).setStatus(active.id(), PeriodDiscount.ENDED);
   }
 
@@ -104,6 +106,7 @@ class PeriodDiscountServiceTest {
     service.sweep(NOW);
 
     verify(pricing, never()).applyPrice(any(), anyLong(), any());
+    verify(pricing).setPriceLocked(product, false);
     verify(repo).setStatus(missed.id(), PeriodDiscount.ENDED);
   }
 
@@ -117,6 +120,7 @@ class PeriodDiscountServiceTest {
 
     assertThat(view.status()).isEqualTo(PeriodDiscount.CANCELLED);
     verify(pricing).applyPrice(product, PRE, null);
+    verify(pricing).setPriceLocked(product, false);
   }
 
   @Test
