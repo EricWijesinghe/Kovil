@@ -119,6 +119,7 @@ export default function ProductScreen() {
     });
     tap("success");
     setAdded(true);
+    setToast(t("c.added"));
     setTimeout(() => setAdded(false), ADDED_MS);
   };
 
@@ -230,10 +231,11 @@ export default function ProductScreen() {
       <StickyBuyBar
         priceKrw={p.priceKrw}
         compareAtKrw={p.compareAtKrw}
+        shippingKrw={p.shippingKrw}
         state={{ canBuy, added, soldOut: !canBuy }}
         onAdd={add}
       />
-      <Toast message={toast} onDone={hideToast} />
+      <Toast message={toast} onDone={hideToast} action={{ label: t("shop.viewCart"), onPress: () => router.push("/(shop)/(tabs)/cart") }} />
     </View>
   );
 }

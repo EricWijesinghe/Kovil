@@ -33,7 +33,7 @@ export function FollowStoreButton({ storeId, token, initial }: {
   return (
     <View style={{ gap: space.xs, alignItems: "flex-start" }}>
       <Press onPress={() => void toggle()} accessibilityRole="button" accessibilityState={{ selected: state.following, busy }} accessibilityLabel={state.following ? t("coupon.follow.following") : t("coupon.follow.follow")}>
-        <View style={{ borderRadius: radius.pill, borderWidth: 1, borderColor: state.following ? color.solidGlassBorder : color.savings.bg, backgroundColor: state.following ? color.solidGlass : color.savings.bg, paddingHorizontal: space.lg, paddingVertical: space.xs }}>
+        <View style={{ borderRadius: radius.pill, borderWidth: 1, borderColor: state.following ? color.line : color.savings.bg, backgroundColor: state.following ? color.light.bg : color.savings.bg, paddingHorizontal: space.lg, paddingVertical: space.xs }}>
           <Txt variant="caption" tone={state.following ? color.text : color.savings.onBg} style={{ fontWeight: "700" }}>
             {state.following ? t("coupon.follow.following") : t("coupon.follow.follow")}
           </Txt>

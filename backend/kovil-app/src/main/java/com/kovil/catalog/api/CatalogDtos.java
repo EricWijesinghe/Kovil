@@ -122,6 +122,8 @@ public final class CatalogDtos {
       List<SizeRow> sizeChart,
       List<SizeReference> sizeReference,
       SellerIdentityView seller,
+      long shippingKrw,
+      Long freeShippingMinKrw,
       boolean isNew,
       boolean isBest,
       String description,
@@ -129,6 +131,9 @@ public final class CatalogDtos {
       String originalDescription,
       List<String> originalImages,
       boolean originalAvailable) {}
+
+  /** The open period discount on a product (scheduled or active), shown in the seller list. */
+  public record DiscountSummary(int percent, Instant endsAt) {}
 
   public record SellerProduct(
       UUID id,
@@ -147,7 +152,11 @@ public final class CatalogDtos {
       String reviewNote,
       String version,
       Instant updatedAt,
-      String takedownReason) {}
+      String takedownReason,
+      Instant createdAt,
+      Instant takenDownAt,
+      long openOrderCount,
+      DiscountSummary activeDiscount) {}
 
   public record VariantDraft(String size, String color, int stock) {}
 
