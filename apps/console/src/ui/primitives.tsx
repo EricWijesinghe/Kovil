@@ -68,6 +68,20 @@ export function PageTitle({ children, aside }: { children: ReactNode; aside?: Re
   );
 }
 
+/** Prototype .ptb underline tabs: the active tab gets a 2px ink rule; no fills. */
+export function TabBar<K extends string>({ label, items, value, onChange }: { label: string; items: readonly { key: K; text: string }[]; value: K; onChange: (key: K) => void }) {
+  return (
+    <div role="tablist" aria-label={label} className="mb-4 flex flex-wrap gap-1 border-b border-[#e5e5e5]">
+      {items.map((item) => (
+        <button key={item.key} type="button" role="tab" aria-selected={item.key === value} onClick={() => onChange(item.key)}
+          className={`-mb-px border-b-2 px-3.5 py-2.5 text-sm ${item.key === value ? "border-ink font-bold text-ink" : "border-transparent text-[#777777]"}`}>
+          {item.text}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export const Muted = ({ children }: { children: ReactNode }) => <p className="text-sm text-dim">{children}</p>;
 
 /** Shared empty state for lists and panels; use instead of ad-hoc muted text. */

@@ -344,6 +344,7 @@
     "browse": "둘러보기",
     "cart": "장바구니",
     "account": "계정",
+    "tabMy": "마이",
     "searchLabel": "검색",
     "searchPlaceholder": "옷, 브랜드 검색",
     "close": "닫기",
@@ -567,6 +568,9 @@
       "save": "새 비밀번호 저장",
       "done": "비밀번호를 변경했어요. 새 비밀번호로 로그인해 주세요.",
       "login": "로그인으로 이동"
+    },
+    "gate": {
+      "offer": "가입하고 첫 주문 20% 할인 받기"
     }
   },
   "seller": {
@@ -795,7 +799,8 @@
     "trackingNo": "운송장 번호",
     "errorCarrier": "영소문자, 숫자, 밑줄 2~32자로 입력해 주세요.",
     "errorTracking": "영문, 숫자, 하이픈 4~40자로 입력해 주세요.",
-    "sellerCount": "판매자 {count}곳"
+    "sellerCount": "판매자 {count}곳",
+    "payAmount": "{amount} 결제하기"
   },
   "pay": {
     "title": "정산 지급",
@@ -1325,7 +1330,9 @@
       "virtualAccount": "가상계좌",
       "tossPay": "토스페이",
       "kakaoPay": "카카오페이",
-      "naverPay": "네이버페이"
+      "naverPay": "네이버페이",
+      "overseasCard": "해외카드",
+      "koreanCard": "국내 카드"
     },
     "va": {
       "title": "입금하면 주문이 완료됩니다",
@@ -1339,6 +1346,17 @@
     },
     "trust": {
       "line": "결제는 토스페이먼츠로 안전하게 처리돼요"
+    },
+    "notice": {
+      "krwCharge": "원화(KRW)로 청구돼요. 카드사에 따라 환율과 해외 수수료가 붙을 수 있어요.",
+      "krwRefund": "환불도 원화로 돌아와요. 내 통화 기준 금액은 다를 수 있어요.",
+      "koreanId": "다음 화면은 한국어예요. 먼저 누를 곳을 안내해 드릴게요.",
+      "bank": "주문 후 보이는 계좌로 입금해 주세요.",
+      "refundTitle": "환불 시기와 취소 영수증",
+      "refundStep1": "1. 취소·환불이 승인되면 즉시 취소 처리돼요.",
+      "refundStep2": "2. 카드사에서 3–10영업일 안에 환불이 반영돼요.",
+      "refundStep3": "3. 10영업일이 지나도 안 보이면 취소 영수증과 함께 문의해 주세요.",
+      "receipt": "승인번호가 담긴 취소 영수증을 보내 드려요."
     }
   },
   "points": {
