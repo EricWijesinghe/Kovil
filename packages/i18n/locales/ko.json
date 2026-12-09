@@ -598,14 +598,11 @@
         "DELISTED": "판매 종료",
         "TAKEN_DOWN": "게시 중단"
       },
-      "priceLocked": "기간 할인이 진행 중이라 가격을 바꿀 수 없어요. 할인을 종료한 뒤 변경해 주세요.",
+      "priceLocked": "기간 할인 중에는 가격을 바꿀 수 없어요.",
       "quickEdit": {
-        "price": "판매가 (원)",
-        "stock": "재고",
-        "stockValue": "재고 {count}",
         "save": "저장",
         "cancel": "취소",
-        "invalid": "이 칸에 허용되는 정수를 입력해 주세요.",
+        "invalid": "올바른 숫자를 입력해 주세요.",
         "failed": "저장하지 못했어요. 다시 시도해 주세요.",
         "stopSale": "판매 중지",
         "resumeSale": "판매 재개"

@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 import { ApiError } from "../../../api/client";
 import { listMyProducts, type SellerProductListItem } from "../../../api/catalog";
-import { resumeSellerSale, setSellerOptionStock, setSellerPrice, stopSellerSale } from "../../../api/sellerMobile";
+import { setSellerOptionStock } from "../../../api/sellerMobile";
+import { resumeSellerSale, setSellerPrice, stopSellerSale } from "../../../api/sellerProductQuickEdit";
 import { useT } from "../../../i18n";
 import { useSession } from "../../../session/SessionProvider";
 import { InlineEditCell } from "./InlineEditCell";
@@ -61,7 +62,7 @@ export default function SellerProductList() {
                 <Txt variant="bodyLg">{p.title}</Txt>
               </Press>
               <InlineEditCell
-                accessibilityLabel={t("seller.product.quickEdit.price")}
+                accessibilityLabel={t("seller.price")}
                 display={<Price krw={p.priceKrw} />}
                 initial={String(p.priceKrw)}
                 parse={parseKrwInput}
@@ -70,8 +71,8 @@ export default function SellerProductList() {
               />
               {stockVariant ? (
                 <InlineEditCell
-                  accessibilityLabel={t("seller.product.quickEdit.stock")}
-                  display={<Txt variant="caption">{t("seller.product.quickEdit.stockValue", { count: stockVariant.stock })}</Txt>}
+                  accessibilityLabel={t("seller.stock")}
+                  display={<Txt variant="caption">{String(stockVariant.stock)}</Txt>}
                   initial={String(stockVariant.stock)}
                   parse={parseStockInput}
                   describeError={describeError}
@@ -79,7 +80,7 @@ export default function SellerProductList() {
                 />
               ) : (
                 <Press onPress={() => router.push({ pathname: "/(seller)/products/options", params: { id: p.id } })}>
-                  <Txt variant="caption">{t("seller.product.quickEdit.stockValue", { count: stockTotal })}</Txt>
+                  <Txt variant="caption">{String(stockTotal)}</Txt>
                 </Press>
               )}
               <Txt variant="caption" dim>{t("seller.variantCount", { count: p.variants.length })}</Txt>

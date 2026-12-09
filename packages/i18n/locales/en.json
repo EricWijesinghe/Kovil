@@ -598,15 +598,12 @@
         "DELISTED": "Delisted",
         "TAKEN_DOWN": "Taken down"
       },
-      "priceLocked": "The price is locked while a time-limited discount is running. End the discount to change the price.",
+      "priceLocked": "Price is locked during a discount.",
       "quickEdit": {
-        "price": "Price (KRW)",
-        "stock": "Stock",
-        "stockValue": "Stock {count}",
         "save": "Save",
         "cancel": "Cancel",
-        "invalid": "Enter a whole number that is allowed for this field.",
-        "failed": "Could not save the change. Try again.",
+        "invalid": "Enter a valid whole number.",
+        "failed": "Could not save. Try again.",
         "stopSale": "Stop sale",
         "resumeSale": "Resume sale"
       }
