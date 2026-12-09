@@ -1,4 +1,4 @@
-import { grantableConsoleRoles, isAdminAccount } from "./adminAccounts";
+import { auditActionKey, grantableConsoleRoles, isAdminAccount } from "./adminAccounts";
 import type { AdminUser, Me } from "../api/types";
 
 const user = (over: Partial<AdminUser>): AdminUser => ({
@@ -35,5 +35,15 @@ describe("grantableConsoleRoles", () => {
 
   it("never lets anyone change their own role", () => {
     expect(grantableConsoleRoles(me("DEVELOPER", "2"), user({ id: "2", role: "STAFF" }))).toEqual([]);
+  });
+});
+
+describe("auditActionKey", () => {
+  it("maps known action codes to their own label key", () => {
+    expect(auditActionKey("role.replaced")).toBe("audit.action.role.replaced");
+  });
+
+  it("never exposes an unknown raw code", () => {
+    expect(auditActionKey("some.internal.code")).toBe("audit.action.other");
   });
 });

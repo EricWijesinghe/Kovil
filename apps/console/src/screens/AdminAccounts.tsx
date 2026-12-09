@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api/instance";
 import { errorMessage } from "../api/errors";
 import type { AdminUser, AuditEntry, Me } from "../api/types";
-import { grantableConsoleRoles, isAdminAccount } from "../auth/adminAccounts";
+import { auditActionKey, grantableConsoleRoles, isAdminAccount } from "../auth/adminAccounts";
 import type { Role } from "../auth/policy";
 import { Gate } from "../ui/Gate";
 import { ReasonModal } from "../ui/ReasonModal";
@@ -24,6 +24,7 @@ function AdminAccounts({ me }: { me: Me }) {
   const [text, setText] = useState("");
   const [search, setSearch] = useState("");
   const [pending, setPending] = useState<PendingChange>();
+  const [adding, setAdding] = useState(false);
   const [error, setError] = useState<string>();
   useEffect(() => {
     const h = setTimeout(() => setSearch(text.trim()), DEBOUNCE_MS);
@@ -36,6 +37,7 @@ function AdminAccounts({ me }: { me: Me }) {
     if (!pending) return;
     const { user, role } = pending;
     setPending(undefined);
+    setAdding(false);
     api.setRole(user.id, role, reason).then(
       () => { setError(undefined); void qc.invalidateQueries({ queryKey: ["users"] }); },
       (e: unknown) => setError(errorMessage(e)),
@@ -45,8 +47,13 @@ function AdminAccounts({ me }: { me: Me }) {
   const admins = q.data?.items.filter(isAdminAccount) ?? [];
   return (
     <>
-      <PageTitle>{t("adminAccounts.title")}</PageTitle>
+      <PageTitle aside={me.role === "DEVELOPER" ? <Button onClick={() => setAdding((v) => !v)}>{t("adminAccounts.addAdmin")}</Button> : undefined}>
+        {t("adminAccounts.title")}
+      </PageTitle>
       <Muted>{t("adminAccounts.hint")}</Muted>
+      {adding && me.role === "DEVELOPER" ? (
+        <AddAdminPanel me={me} onPick={(user, role) => setPending({ user, role })} />
+      ) : null}
       <div className="my-4">
         <Field label={t("cn.userSearch")} value={text} onChange={(e) => setText(e.target.value)} autoCapitalize="none" />
       </div>
@@ -67,6 +74,70 @@ function AdminAccounts({ me }: { me: Me }) {
         />
       ) : null}
     </>
+  );
+}
+
+/** Developer-only: find a member, pick the console role, then the reason modal confirms (server re-checks). */
+function AddAdminPanel({ me, onPick }: { me: Me; onPick: (user: AdminUser, role: Role) => void }) {
+  const [text, setText] = useState("");
+  const [search, setSearch] = useState("");
+  const [chosen, setChosen] = useState<AdminUser>();
+  const [role, setRole] = useState<Role | "">("");
+  useEffect(() => {
+    const h = setTimeout(() => setSearch(text.trim()), DEBOUNCE_MS);
+    return () => clearTimeout(h);
+  }, [text]);
+  const q = useQuery({ queryKey: ["users", "add", search], queryFn: () => api.users(search), enabled: search.length > 0 });
+  const candidates = q.data?.items.filter((u) => !isAdminAccount(u) && u.status !== "SUSPENDED") ?? [];
+  const roles = chosen ? grantableConsoleRoles(me, chosen) : [];
+
+  return (
+    <Panel className="mt-4">
+      <h2 className="mb-1 text-base font-semibold">{t("adminAccounts.addTitle")}</h2>
+      <Muted>{t("adminAccounts.addHint")}</Muted>
+      <div className="mt-3 grid gap-3">
+        <Field label={t("adminAccounts.addSearch")} value={text} onChange={(e) => { setText(e.target.value); setChosen(undefined); }} autoCapitalize="none" />
+        {search.length > 0 && !chosen ? (
+          candidates.length === 0 ? <Muted>{t("adminAccounts.addNone")}</Muted> : (
+            <ul className="divide-y divide-black/10">
+              {candidates.map((u) => (
+                <li key={u.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+                  <span>{u.displayName} · {u.phoneMasked ?? "—"}</span>
+                  <Button variant="ghost" onClick={() => setChosen(u)}>{t("adminAccounts.addPick")}</Button>
+                </li>
+              ))}
+            </ul>
+          )
+        ) : null}
+        {chosen ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm">{t("adminAccounts.addSelected", { name: chosen.displayName })}</span>
+            <select aria-label={t("adminAccounts.pickRole")} value={role} onChange={(e) => setRole(e.target.value as Role | "")}
+              className="min-h-10 rounded-[10px] border border-[#cccccc] bg-white px-3 text-sm">
+              <option value="">{t("adminAccounts.pickRole")}</option>
+              {roles.map((r) => <option key={r} value={r}>{t(`roles.${r}`)}</option>)}
+            </select>
+            <Button disabled={role === ""} onClick={() => role && onPick(chosen, role)}>{t("adminAccounts.addApply")}</Button>
+          </div>
+        ) : null}
+      </div>
+    </Panel>
+  );
+}
+
+function RoleControl({ me, user, onChangeRole }: { me: Me; user: AdminUser; onChangeRole: (u: AdminUser, r: Role) => void }) {
+  const roles = grantableConsoleRoles(me, user);
+  const [next, setNext] = useState<Role | "">("");
+  if (roles.length === 0) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <select aria-label={t("adminAccounts.pickRole")} value={next} onChange={(e) => setNext(e.target.value as Role | "")}
+        className="min-h-10 rounded-[10px] border border-[#cccccc] bg-white px-3 text-sm">
+        <option value="">{t("adminAccounts.pickRole")}</option>
+        {roles.map((r) => <option key={r} value={r}>{t(`roles.${r}`)}</option>)}
+      </select>
+      <Button variant="ghost" disabled={next === ""} onClick={() => next && onChangeRole(user, next)}>{t("adminAccounts.applyRole")}</Button>
+    </div>
   );
 }
 
@@ -91,18 +162,14 @@ function AccountTable({ admins, me, onChangeRole }: { admins: AdminUser[]; me: M
               <td>
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge label={t(`roles.${u.role}`)} />
-                  {grantableConsoleRoles(me, u).map((r) => (
-                    <Button key={r} variant="ghost" onClick={() => onChangeRole(u, r)}>
-                      {t("adminAccounts.changeRole", { role: t(`roles.${r}`) })}
-                    </Button>
-                  ))}
+                  <RoleControl me={me} user={u} onChangeRole={onChangeRole} />
                 </div>
               </td>
               <td>
                 <Badge label={t(u.twoFactorEnabled ? "adminAccounts.twoFactorOn" : "adminAccounts.twoFactorOff")} tone={u.twoFactorEnabled ? "success" : "saffron"} />
               </td>
               <td>
-                {u.lastAction && u.lastActionAt ? `${u.lastAction} · ${u.lastActionAt.slice(5, 16).replace("T", " ")}` : "—"}
+                {u.lastAction && u.lastActionAt ? `${t(auditActionKey(u.lastAction))} · ${u.lastActionAt.slice(5, 16).replace("T", " ")}` : "—"}
               </td>
             </tr>
           ))}
@@ -133,7 +200,7 @@ function AuditHistory({ entries, names, loading }: { entries: AuditEntry[]; name
                 <tr key={e.id}>
                   <td>{e.occurredAt.slice(5, 16).replace("T", " ")}</td>
                   <td>{nameOf(e.actorId)}</td>
-                  <td>{e.action}</td>
+                  <td>{t(auditActionKey(e.action))}</td>
                   <td>{e.targetId ? `${e.targetType}:${e.targetId}` : e.targetType}</td>
                 </tr>
               ))}
