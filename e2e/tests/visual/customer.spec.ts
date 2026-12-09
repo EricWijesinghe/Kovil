@@ -1,12 +1,12 @@
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Browser, type Page } from "@playwright/test";
+import { CUSTOMER_URL, ORDER_PATH, PRODUCT_PATH, openApp, openSignedIn, sessionAs } from "../flows/flow-helpers";
 
-// Customer app visual QA. Runs against the demo export (EXPO_PUBLIC_DEMO=1, mock data, no API).
+// Customer app visual QA on the real web export; every API call is answered from fixtures/api.
 // Opt-in via VISUAL_QA=1 (playwright.config.ts). Uploaded with the other screenshots by e2e.yml.
 
 const OUT_DIR = fileURLToPath(new URL("../../screenshots/", import.meta.url));
-const BASE = process.env.CUSTOMER_BASE_URL ?? "http://127.0.0.1:8081";
 
 const VIEWPORTS = {
   mobile: { width: 390, height: 844 },
@@ -19,23 +19,24 @@ const LOCALES = [
   { code: "ar", browser: "ar", rtl: true },
 ] as const;
 
-/** Route paths use the expo-router URL form (route groups are not part of the URL). */
-const SCREENS = [
+const SELLER = sessionAs(["CUSTOMER", "SELLER"]);
+
+/** Route paths use the expo-router URL form (route groups are not part of the URL). `auth` signs in first. */
+const SCREENS: readonly { slug: string; path: string; action?: "sizeChart"; auth?: "buyer" | "seller" }[] = [
   { slug: "home", path: "/" },
   { slug: "browse", path: "/browse" },
   { slug: "search", path: "/search" },
-  { slug: "product", path: "/product/p-linen-shirt" },
-  { slug: "product-sizechart", path: "/product/p-linen-shirt", action: "sizeChart" },
+  { slug: "product", path: PRODUCT_PATH },
+  { slug: "product-sizechart", path: PRODUCT_PATH, action: "sizeChart" },
   { slug: "deals", path: "/deals" },
-  { slug: "likes", path: "/likes" },
-  { slug: "icons", path: "/icons" },
-  { slug: "cart", path: "/cart" },
-  { slug: "checkout", path: "/checkout" },
-  { slug: "orders", path: "/orders" },
-  { slug: "order-detail", path: "/orders/o-2612001" },
-  { slug: "seller", path: "/dashboard" },
-  { slug: "seller-products", path: "/products" },
-] as const;
+  { slug: "likes", path: "/likes", auth: "buyer" },
+  { slug: "cart", path: "/cart", auth: "buyer" },
+  { slug: "checkout", path: "/checkout", auth: "buyer" },
+  { slug: "order-detail", path: ORDER_PATH, auth: "buyer" },
+  { slug: "seller", path: "/dashboard", auth: "seller" },
+  { slug: "seller-orders", path: "/orders", auth: "seller" },
+  { slug: "seller-products", path: "/products", auth: "seller" },
+];
 
 mkdirSync(OUT_DIR, { recursive: true });
 
@@ -48,6 +49,7 @@ async function openContext(browser: Browser, viewport: keyof typeof VIEWPORTS, l
     locale: locale.browser,
     reducedMotion: "reduce",
     colorScheme: "light",
+    baseURL: CUSTOMER_URL,
   });
   // The app ignores the device locale (ADR-029), so each capture seeds the stored choice to match its locale.
   await context.addInitScript(([key, value]) => {
@@ -69,15 +71,15 @@ for (const viewport of Object.keys(VIEWPORTS) as (keyof typeof VIEWPORTS)[]) {
       test(`customer ${locale.code} ${viewport} ${screen.slug}`, async ({ browser }) => {
         const { context, page } = await openContext(browser, viewport, locale);
         try {
-          const response = await page.goto(`${BASE}${screen.path}`);
-          expect(response?.status(), "demo export must not 5xx").toBeLessThan(500);
+          if (screen.auth) await openSignedIn(page, screen.path, screen.auth === "seller" ? SELLER : {}, locale.code);
+          else await openApp(page, screen.path);
           await expect(page.locator("html")).toHaveAttribute("dir", locale.rtl ? "rtl" : "ltr");
           await page.waitForLoadState("networkidle");
           if (screen.slug === "product" || screen.slug === "product-sizechart") {
             const size = page.getByRole("button", { name: "M", exact: true }).first();
             if (await size.count()) await size.click({ timeout: 3000 });
           }
-          if ("action" in screen && screen.action === "sizeChart") await openSizeChart(page);
+          if (screen.action === "sizeChart") await openSizeChart(page);
           // Let the route transition (Stack fade) and reduced-motion settles finish before the capture.
           await page.waitForTimeout(1200);
           await page.screenshot({ path: `${OUT_DIR}customer-${locale.code}-${viewport}-${screen.slug}.png`, fullPage: true });

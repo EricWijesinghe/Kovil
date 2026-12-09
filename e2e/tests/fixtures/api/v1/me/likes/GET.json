@@ -1,0 +1,40 @@
+{
+  "body": {
+    "items": [
+      {
+        "productId": "01938a00-0000-7000-8000-000000000001",
+        "title": "Washed Linen Shirt",
+        "priceKrw": 39900,
+        "status": "LIVE",
+        "likeCount": 12,
+        "likedAt": "2026-12-01T00:00:00Z",
+        "compareAtKrw": 52000,
+        "thumbnailUrl": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 4'%3E%3Crect width='3' height='4' fill='%23CDBFA5'/%3E%3C/svg%3E",
+        "soldOut": false
+      },
+      {
+        "productId": "01938a00-0000-7000-8000-000000000002",
+        "title": "Chunky Knit Cardigan",
+        "priceKrw": 58000,
+        "status": "LIVE",
+        "likeCount": 7,
+        "likedAt": "2026-12-01T00:00:00Z",
+        "compareAtKrw": null,
+        "thumbnailUrl": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 4'%3E%3Crect width='3' height='4' fill='%23CDBFA5'/%3E%3C/svg%3E",
+        "soldOut": false
+      },
+      {
+        "productId": "01938a00-0000-7000-8000-000000000003",
+        "title": "Double-Breasted Wool Coat",
+        "priceKrw": 189000,
+        "status": "LIVE",
+        "likeCount": 4,
+        "likedAt": "2026-12-01T00:00:00Z",
+        "compareAtKrw": null,
+        "thumbnailUrl": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 4'%3E%3Crect width='3' height='4' fill='%23CDBFA5'/%3E%3C/svg%3E",
+        "soldOut": true
+      }
+    ],
+    "nextCursor": null
+  }
+}
