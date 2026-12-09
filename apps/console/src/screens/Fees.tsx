@@ -49,7 +49,7 @@ function FeesView() {
       <PageTitle>{t("fees.title")}</PageTitle>
       <div role="tablist" className="mb-4 flex flex-wrap gap-2">
         {(["commission", "payment", "history"] as const).map((k) => (
-          <Button key={k} variant={k === tab ? "primary" : "ghost"} aria-pressed={k === tab} onClick={() => setTab(k)}>
+          <Button key={k} role="tab" variant={k === tab ? "primary" : "ghost"} aria-selected={k === tab} onClick={() => setTab(k)}>
             {t(`fees.tab.${k}`)}
           </Button>
         ))}
