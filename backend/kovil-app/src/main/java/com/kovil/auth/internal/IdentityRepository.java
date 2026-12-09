@@ -35,6 +35,35 @@ class IdentityRepository {
     this.jdbc = jdbc;
   }
 
+  /** Null email_verified_at means the sign-up mail was never confirmed (C-09). */
+  boolean emailVerified(long userId) {
+    return jdbc.sql("SELECT email_verified_at IS NOT NULL FROM users WHERE id = :userId")
+        .param("userId", userId)
+        .query(Boolean.class)
+        .optional()
+        .orElse(false);
+  }
+
+  void markEmailVerified(long userId, Instant at) {
+    jdbc.sql(
+            "UPDATE users SET email_verified_at = COALESCE(email_verified_at, :at) WHERE id = :userId")
+        .param("at", Timestamp.from(at))
+        .param("userId", userId)
+        .update();
+  }
+
+  /** Replaces the password hash and clears any lockout (C-11). */
+  void replacePassword(long userId, String hash) {
+    jdbc.sql(
+            """
+            UPDATE identity SET secret_hash = :hash, failed_attempts = 0, locked_until = NULL
+            WHERE user_id = :userId AND provider = 'PASSWORD'
+            """)
+        .param("hash", hash)
+        .param("userId", userId)
+        .update();
+  }
+
   Optional<PasswordIdentity> findPassword(long userId) {
     return jdbc.sql(
             """

@@ -1,0 +1,29 @@
+{
+  "auth": {
+    "error": {
+      "EMAIL_TAKEN_KAKAO": "This email is already signed up with Kakao.",
+      "EMAIL_NOT_VERIFIED": "Confirm your email first. Tap the link we sent you.",
+      "LINK_INVALID": "This link is invalid or has expired. Request a new one.",
+      "INVALID_CREDENTIALS": "Wrong email or password.",
+      "PASSWORD_BREACHED": "This password is too common. Choose another."
+    },
+    "taken": {
+      "login": "Log in with email"
+    },
+    "inbox": {
+      "verified": "I verified it"
+    },
+    "verified": {
+      "title": "Email confirmed",
+      "body": "You can log in now.",
+      "login": "Log in"
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "body": "Use at least 10 characters.",
+      "save": "Save new password",
+      "done": "Password changed. Log in with your new password.",
+      "login": "Log in"
+    }
+  }
+}

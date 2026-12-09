@@ -35,6 +35,8 @@ public class PasswordAuthService {
   private final RateLimiter limiter;
   private final TransactionTemplate tx;
   private final Clock clock;
+  private final PasswordEmailService emails;
+  private final KakaoIdentityRepository kakao;
   private final String dummyHash;
 
   PasswordAuthService(
@@ -47,7 +49,9 @@ public class PasswordAuthService {
       LoginEvents events,
       RateLimiter limiter,
       TransactionTemplate tx,
-      Clock clock) {
+      Clock clock,
+      PasswordEmailService emails,
+      KakaoIdentityRepository kakao) {
     this.accounts = accounts;
     this.identities = identities;
     this.encoder = encoder;
@@ -58,11 +62,14 @@ public class PasswordAuthService {
     this.limiter = limiter;
     this.tx = tx;
     this.clock = clock;
+    this.emails = emails;
+    this.kakao = kakao;
     // Burns the same Argon2 time for unknown emails, so response timing does not reveal accounts.
     this.dummyHash = encoder.encode(UUID.randomUUID().toString());
   }
 
-  public AuthDtos.Session signUp(AuthDtos.PasswordSignUp req, ClientInfo info) {
+  /** Creates an unverified account and mails the link. No session until the link is used (C-09). */
+  public void signUp(AuthDtos.PasswordSignUp req, ClientInfo info) {
     limiter.consume(info.ip(), AuthRateLimits.SIGN_UP);
     turnstile.verify(req.turnstileToken(), info.ip());
     if (breached.isBreached(req.password())) {
@@ -72,8 +79,9 @@ public class PasswordAuthService {
     SignUpPolicy.requireAge(req.birthDate(), LocalDate.now(clock));
     SignUpPolicy.requireConsents(req.consents());
     String email = UserAccounts.normalizeEmail(req.email());
-    if (accounts.findByEmail(email).isPresent()) {
-      throw emailTaken();
+    Optional<UserAccount> existing = accounts.findByEmail(email);
+    if (existing.isPresent()) {
+      throw takenError(existing.get().id());
     }
     String hash = encoder.encode(req.password());
     UserAccount user;
@@ -90,7 +98,7 @@ public class PasswordAuthService {
     } catch (DuplicateKeyException e) {
       throw emailTaken();
     }
-    return sessions.start(user, LoginEvents.Method.PASSWORD, info);
+    emails.issueVerification(user.id(), email);
   }
 
   public AuthDtos.Session signIn(AuthDtos.PasswordSignIn req, ClientInfo info) {
@@ -125,6 +133,10 @@ public class PasswordAuthService {
     if (user.status() != UserStatus.ACTIVE) {
       throw failure(user.id(), info);
     }
+    if (!identities.emailVerified(user.id())) {
+      throw new ApiException(
+          HttpStatus.FORBIDDEN, ErrorCode.EMAIL_NOT_VERIFIED, "Email not verified");
+    }
     identities.setFailures(identity.id(), 0, null);
     return sessions.start(user, LoginEvents.Method.PASSWORD, info);
   }
@@ -141,6 +153,16 @@ public class PasswordAuthService {
     events.record(userId, LoginEvents.Method.PASSWORD, LoginEvents.Outcome.FAILURE, info);
     return new ApiException(
         HttpStatus.UNAUTHORIZED, ErrorCode.INVALID_CREDENTIALS, "Invalid credentials");
+  }
+
+  /** A Kakao-only account gets its own code so the client can point at Kakao (C-10). */
+  private ApiException takenError(long userId) {
+    boolean passwordLogin = identities.findPassword(userId).isPresent();
+    if (!passwordLogin && kakao.linked(userId)) {
+      return new ApiException(
+          HttpStatus.CONFLICT, ErrorCode.EMAIL_TAKEN_KAKAO, "Email registered with Kakao");
+    }
+    return emailTaken();
   }
 
   private static ApiException emailTaken() {

@@ -22,6 +22,14 @@ class KakaoIdentityRepository {
         .optional();
   }
 
+  boolean linked(long userId) {
+    return jdbc.sql(
+            "SELECT EXISTS (SELECT 1 FROM user_social_identity WHERE user_id = :u AND provider = 'KAKAO')")
+        .param("u", userId)
+        .query(Boolean.class)
+        .single();
+  }
+
   void link(String provider, String subject, long userId) {
     jdbc.sql("INSERT INTO user_social_identity (provider, subject, user_id) VALUES (:p, :s, :u)")
         .param("p", provider)

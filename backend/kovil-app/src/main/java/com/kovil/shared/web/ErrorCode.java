@@ -9,6 +9,12 @@ public final class ErrorCode {
   public static final String INVALID_CREDENTIALS = "INVALID_CREDENTIALS";
   public static final String ACCOUNT_LOCKED = "ACCOUNT_LOCKED";
   public static final String EMAIL_TAKEN = "EMAIL_TAKEN";
+
+  /** The email already belongs to a Kakao-linked account with no password (C-10). */
+  public static final String EMAIL_TAKEN_KAKAO = "EMAIL_TAKEN_KAKAO";
+
+  public static final String EMAIL_NOT_VERIFIED = "EMAIL_NOT_VERIFIED";
+  public static final String LINK_INVALID = "LINK_INVALID";
   public static final String AGE_RESTRICTED = "AGE_RESTRICTED";
   public static final String CONSENT_REQUIRED = "CONSENT_REQUIRED";
   public static final String OTP_INVALID = "OTP_INVALID";

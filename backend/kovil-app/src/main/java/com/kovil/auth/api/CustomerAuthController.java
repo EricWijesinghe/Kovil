@@ -5,6 +5,7 @@ import com.kovil.auth.internal.ClientInfo;
 import com.kovil.auth.internal.KakaoLoginService;
 import com.kovil.auth.internal.OtpLoginService;
 import com.kovil.auth.internal.PasswordAuthService;
+import com.kovil.auth.internal.PasswordEmailService;
 import com.kovil.auth.internal.SessionService;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
@@ -34,16 +35,19 @@ public class CustomerAuthController {
   private final OtpLoginService otp;
   private final SessionService sessions;
   private final KakaoLoginService kakao;
+  private final PasswordEmailService emails;
 
   public CustomerAuthController(
       PasswordAuthService passwords,
       OtpLoginService otp,
       SessionService sessions,
-      KakaoLoginService kakao) {
+      KakaoLoginService kakao,
+      PasswordEmailService emails) {
     this.passwords = passwords;
     this.otp = otp;
     this.sessions = sessions;
     this.kakao = kakao;
+    this.emails = emails;
   }
 
   @GetMapping("/sign-in-options")
@@ -61,10 +65,43 @@ public class CustomerAuthController {
 
   @PostMapping("/password/sign-up")
   @PreAuthorize("permitAll()")
-  public ResponseEntity<AuthDtos.Session> signUp(
+  public ResponseEntity<Void> signUp(
       @Valid @RequestBody AuthDtos.PasswordSignUp body, HttpServletRequest request) {
-    return ResponseEntity.status(HttpStatus.CREATED)
-        .body(passwords.signUp(body, ClientInfo.from(request)));
+    passwords.signUp(body, ClientInfo.from(request));
+    return ResponseEntity.accepted().build();
+  }
+
+  /** Verification mail link (C-09). The account gets its session on the next sign-in. */
+  @PostMapping("/email/verify")
+  @PreAuthorize("permitAll()")
+  public ResponseEntity<Void> verifyEmail(@Valid @RequestBody AuthDtos.LinkToken body) {
+    emails.verifyEmail(body.token());
+    return ResponseEntity.noContent().build();
+  }
+
+  @PostMapping("/email/resend")
+  @PreAuthorize("permitAll()")
+  public ResponseEntity<Void> resendVerification(
+      @Valid @RequestBody AuthDtos.EmailLinkRequest body, HttpServletRequest request) {
+    emails.resendVerification(body.email(), body.turnstileToken(), ClientInfo.from(request));
+    return ResponseEntity.accepted().build();
+  }
+
+  /** Same answer for every address, so the response never reveals an account (C-11). */
+  @PostMapping("/password/reset")
+  @PreAuthorize("permitAll()")
+  public ResponseEntity<Void> requestPasswordReset(
+      @Valid @RequestBody AuthDtos.EmailLinkRequest body, HttpServletRequest request) {
+    emails.requestReset(body.email(), body.turnstileToken(), ClientInfo.from(request));
+    return ResponseEntity.accepted().build();
+  }
+
+  @PostMapping("/password/reset/confirm")
+  @PreAuthorize("permitAll()")
+  public ResponseEntity<Void> confirmPasswordReset(
+      @Valid @RequestBody AuthDtos.PasswordResetConfirm body) {
+    emails.confirmReset(body.token(), body.password());
+    return ResponseEntity.noContent().build();
   }
 
   @PostMapping("/password/sign-in")

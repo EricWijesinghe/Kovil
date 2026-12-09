@@ -1,30 +1,37 @@
-import { Button, Screen, Txt } from "@kovil/ui";
-import { router } from "expo-router";
+import { Button, Screen, Txt, color } from "@kovil/ui";
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
+import { ApiError } from "../../src/api/client";
+import { verifyEmail } from "../../src/api/auth";
 import { useT } from "../../src/i18n";
-import { RESEND_SECONDS, formatCountdown } from "../../src/auth/resendTimer";
 
-/** Email sent after signup. Resend unlocks when the countdown reaches zero. */
+/** Deep link target from the verification mail (C-09): kovil://verify-email?token=... */
 export default function VerifyEmailScreen() {
   const { t } = useT();
-  const [left, setLeft] = useState(RESEND_SECONDS);
+  const { token } = useLocalSearchParams<{ token?: string }>();
+  const [state, setState] = useState<"busy" | "done" | string>("busy");
+
   useEffect(() => {
-    if (left <= 0) return;
-    const id = setTimeout(() => setLeft((s) => s - 1), 1000);
-    return () => clearTimeout(id);
-  }, [left]);
+    const value = typeof token === "string" ? token : "";
+    verifyEmail(value)
+      .then(() => setState("done"))
+      .catch((e: unknown) => setState(e instanceof ApiError ? e.code : "GENERIC"));
+  }, [token]);
+
+  if (state === "busy") return null;
+  if (state === "done") {
+    return (
+      <Screen>
+        <Txt variant="title">{t("auth.verified.title")}</Txt>
+        <Txt dim>{t("auth.verified.body")}</Txt>
+        <Button label={t("auth.verified.login")} onPress={() => router.replace("/(auth)/sign-in")} />
+      </Screen>
+    );
+  }
   return (
     <Screen>
-      <Txt variant="headline" accessibilityRole="header">{t("signupFlow.verify.title")}</Txt>
-      <Txt variant="title">{t("signupFlow.verify.heading")}</Txt>
-      <Txt variant="body" dim>{t("signupFlow.verify.body")}</Txt>
-      <Button
-        label={left > 0 ? t("signupFlow.verify.resendIn", { time: formatCountdown(left) }) : t("signupFlow.verify.resend")}
-        kind="glass"
-        disabled={left > 0}
-        onPress={() => setLeft(RESEND_SECONDS)}
-      />
-      <Button label={t("signupFlow.verify.done")} onPress={() => router.replace("/(shop)/style-quiz/style")} />
+      <Txt variant="title" tone={color.danger}>{t(`auth.error.${state}`)}</Txt>
+      <Button label={t("auth.signIn")} onPress={() => router.replace("/(auth)/sign-in")} />
     </Screen>
   );
 }

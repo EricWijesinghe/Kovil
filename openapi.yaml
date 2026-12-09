@@ -66,12 +66,8 @@ paths:
             schema:
               $ref: '#/components/schemas/PasswordSignUp'
       responses:
-        '201':
-          description: Account created; session issued
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Session'
+        '202':
+          description: Account created unverified; verification link mailed. No session until the link is used (C-09)
         '400':
           $ref: '#/components/responses/Problem'
         '403':
@@ -81,7 +77,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Email already registered (code EMAIL_TAKEN)
+          description: Email already registered (code EMAIL_TAKEN; EMAIL_TAKEN_KAKAO when the account signed up with Kakao only, C-10)
           content:
             application/problem+json:
               schema:
@@ -117,13 +113,113 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Turnstile required after 3 failures (code TURNSTILE_FAILED)
+          description: Turnstile required after 3 failures (code TURNSTILE_FAILED) or email not verified yet (code EMAIL_NOT_VERIFIED, C-09)
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '429':
           $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/auth/email/verify:
+    post:
+      operationId: verifyEmail
+      summary: Confirm the sign-up verification link (C-09); single use, 24 hours
+      tags:
+      - auth
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinkToken'
+      responses:
+        '204':
+          description: Email confirmed
+        '400':
+          description: Link invalid or expired (code LINK_INVALID)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/auth/email/resend:
+    post:
+      operationId: resendVerificationEmail
+      summary: Re-send the verification link; 60-second cooldown; same 202 for unknown or verified addresses
+      tags:
+      - auth
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailLinkRequest'
+      responses:
+        '202':
+          description: Accepted
+        '403':
+          description: Turnstile verification failed (code TURNSTILE_FAILED)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/auth/password/reset:
+    post:
+      operationId: requestPasswordReset
+      summary: Send a password reset link valid for 30 minutes (C-11); same 202 for every address
+      tags:
+      - auth
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailLinkRequest'
+      responses:
+        '202':
+          description: Accepted
+        '403':
+          description: Turnstile verification failed (code TURNSTILE_FAILED)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/auth/password/reset/confirm:
+    post:
+      operationId: confirmPasswordReset
+      summary: Set a new password from the reset link (single use); clears lockout
+      tags:
+      - auth
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirm'
+      responses:
+        '204':
+          description: Password changed
+        '400':
+          description: Link invalid or expired (code LINK_INVALID) or password too common (code PASSWORD_BREACHED)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         default:
           $ref: '#/components/responses/Problem'
   /v1/auth/otp/email:
@@ -7381,6 +7477,42 @@ components:
         turnstileToken:
           type: string
           maxLength: 2048
+    LinkToken:
+      type: object
+      required:
+      - token
+      additionalProperties: false
+      properties:
+        token:
+          type: string
+          maxLength: 256
+    EmailLinkRequest:
+      type: object
+      required:
+      - email
+      additionalProperties: false
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 255
+        turnstileToken:
+          type: string
+          maxLength: 2048
+    PasswordResetConfirm:
+      type: object
+      required:
+      - token
+      - password
+      additionalProperties: false
+      properties:
+        token:
+          type: string
+          maxLength: 256
+        password:
+          type: string
+          minLength: 10
+          maxLength: 128
     PasswordSignIn:
       type: object
       required:

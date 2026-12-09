@@ -42,6 +42,16 @@ public final class AuthDtos {
       boolean marketing,
       @NotBlank @Size(max = 32) String termsVersion) {}
 
+  /** Verification resend and reset request. Turnstile guards both, like the OTP send. */
+  public record EmailLinkRequest(
+      @NotBlank @Email @Size(max = 255) String email, @Size(max = 2048) String turnstileToken) {}
+
+  public record LinkToken(@NotBlank @Size(max = 256) String token) {}
+
+  public record PasswordResetConfirm(
+      @NotBlank @Size(max = 256) String token,
+      @NotBlank @Size(min = 10, max = 128) String password) {}
+
   public record PasswordSignIn(
       @NotBlank @Email String email,
       @NotBlank @Size(max = 128) String password,

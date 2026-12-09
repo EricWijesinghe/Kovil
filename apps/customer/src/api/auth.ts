@@ -22,15 +22,28 @@ export interface SignUpConsents {
   termsVersion: string;
 }
 
+/** Creates the account unverified and mails a link (C-09). No session until the link is confirmed and the user signs in. */
 export async function signUpWithPassword(input: {
   email: string;
   password: string;
   name: string;
   birthDate: string;
   consents: SignUpConsents;
-}): Promise<Session> {
-  if (USE_MOCK) return mockSession(input.email);
-  return apiRequest<Session>("/v1/auth/password/sign-up", { method: "POST", body: input });
+}): Promise<void> {
+  if (USE_MOCK) return;
+  await apiRequest<void>("/v1/auth/password/sign-up", { method: "POST", body: input });
+}
+
+/** Mail link landing (C-09). Single use; throws LINK_INVALID when expired or used. */
+export async function verifyEmail(token: string): Promise<void> {
+  if (USE_MOCK) return;
+  await apiRequest<void>("/v1/auth/email/verify", { method: "POST", body: { token } });
+}
+
+/** Re-sends the verification link; the server answers the same for unknown addresses. */
+export async function resendVerificationEmail(email: string): Promise<void> {
+  if (USE_MOCK) return;
+  await apiRequest<void>("/v1/auth/email/resend", { method: "POST", body: { email } });
 }
 
 /** Foreigners without a KR number (FR-CUS-003, ADR-011). */
@@ -61,10 +74,16 @@ export async function verifyOtp(target: { email: string } | { phone: string }, c
   return apiRequest<Session>("/v1/auth/otp/verify", { method: "POST", body: { ...target, code } });
 }
 
-/** Reset link for C-11. shortcut: not yet in openapi.yaml (contract gap), add the path + 202 response before launch. */
+/** Sends a reset link (C-11). The server answers 202 for every address. */
 export async function requestPasswordReset(email: string): Promise<void> {
   if (USE_MOCK) return;
   await apiRequest<void>("/v1/auth/password/reset", { method: "POST", body: { email } });
+}
+
+/** Sets the new password from the link token (C-11). Throws LINK_INVALID or PASSWORD_BREACHED. */
+export async function confirmPasswordReset(token: string, password: string): Promise<void> {
+  if (USE_MOCK) return;
+  await apiRequest<void>("/v1/auth/password/reset/confirm", { method: "POST", body: { token, password } });
 }
 
 /** Null kakaoClientId while the control center has Kakao login dormant. */

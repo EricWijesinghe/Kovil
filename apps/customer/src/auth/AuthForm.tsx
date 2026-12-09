@@ -4,18 +4,25 @@ import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { ApiError } from "../api/client";
 import type { Session } from "../api/types";
-import { getSignInOptions, requestEmailOtp, requestPhoneOtp, signInWithPassword, signUpWithPassword, verifyOtp } from "../api/auth";
+import { getSignInOptions, requestEmailOtp, requestPhoneOtp, resendVerificationEmail, signInWithPassword, signUpWithPassword, verifyOtp } from "../api/auth";
 import { useT } from "../i18n";
 import { useSession } from "../session/SessionProvider";
 import { AgeBlock } from "./AgeBlock";
-import { SocialSignIn } from "./SocialSignIn";
+import { EmailInbox } from "./EmailInbox";
 import { ForgotPassword } from "./ForgotPassword";
 import { PasswordRules } from "./PasswordRules";
+import { openKakaoLogin, SocialSignIn } from "./SocialSignIn";
 import { TermsDoc } from "./TermsDoc";
+import { takenMethod } from "./signUpConflict";
 import { isBirthDate, isEmail, isKrMobile, isOtpCode, isPassword, isSignupAgeAllowed, safeReturnTo } from "./validate";
 
 type Method = "password" | "emailOtp" | "phoneOtp";
 type Intent = "in" | "up";
+/** Sign-up waits here until the verification link is used (C-09). Kept in memory only. */
+type Pending = { email: string; password: string };
+
+/** Error state holds an API or client error code; the text comes from auth.error.<code>. */
+const PASSWORD_FIELD_ERRORS = new Set(["INVALID_CREDENTIALS", "CREDENTIALS_INVALID"]);
 
 /** One form for sign-in and sign-up. Foreigners use email OTP; KR numbers use phone OTP (ADR-011). */
 export function AuthForm({ intent, returnTo }: { intent: Intent; returnTo?: string | undefined }) {
@@ -36,6 +43,7 @@ export function AuthForm({ intent, returnTo }: { intent: Intent; returnTo?: stri
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | undefined>(undefined);
+  const [pending, setPending] = useState<Pending | null>(null);
   const [kakaoClientId, setKakaoClientId] = useState<string | null>(null);
 
   // Dormant by default: a failed options call leaves Kakao hidden rather than blocking sign-in.
@@ -50,7 +58,7 @@ export function AuthForm({ intent, returnTo }: { intent: Intent; returnTo?: stri
     try {
       await fn();
     } catch (e) {
-      setError(t(errorKey(e)));
+      setError(e instanceof ApiError ? e.code : "GENERIC");
     } finally {
       setBusy(false);
     }
@@ -75,25 +83,26 @@ export function AuthForm({ intent, returnTo }: { intent: Intent; returnTo?: stri
   const submit = () => {
     if (method === "password") {
       if (intent === "up") {
-        if (!isEmail(email) || !isPassword(password)) return setError(t("auth.error.PASSWORD_TOO_SHORT"));
-        if (!isBirthDate(birthDate)) return setError(t("auth.error.AGE_RESTRICTED"));
-        if (!terms || !privacy) return setError(t("auth.error.CONSENT_REQUIRED"));
-        return signIn(() =>
-          signUpWithPassword({
+        if (!isEmail(email) || !isPassword(password)) return setError("PASSWORD_TOO_SHORT");
+        if (!isBirthDate(birthDate)) return setError("AGE_RESTRICTED");
+        if (!terms || !privacy) return setError("CONSENT_REQUIRED");
+        return run(async () => {
+          await signUpWithPassword({
             email,
             password,
             name: name.trim(),
             birthDate,
             consents: { terms, privacy, marketing, termsVersion: TERMS_VERSION },
-          }),
-        );
+          });
+          setPending({ email, password });
+        });
       }
       // Sign-in only checks presence: older accounts must not be locked out by a later length rule.
-      if (!isEmail(email) || password.length === 0) return setError(t("auth.error.CREDENTIALS_INVALID"));
+      if (!isEmail(email) || password.length === 0) return setError("CREDENTIALS_INVALID");
       return signIn(() => signInWithPassword(email, password));
     }
     if (!isOtpCode(code)) {
-      setError(t("auth.error.CODE_INVALID"));
+      setError("CODE_INVALID");
       return;
     }
     return signIn(() => verifyOtp(method === "emailOtp" ? { email } : { phone: phone.replace(/[\s-]/g, "") }, code.trim()));
@@ -102,8 +111,24 @@ export function AuthForm({ intent, returnTo }: { intent: Intent; returnTo?: stri
   if (intent === "up" && isBirthDate(birthDate) && !isSignupAgeAllowed(birthDate)) return <AgeBlock />;
   if (forgot) return <ForgotPassword initialEmail={email} onBack={() => setForgot(false)} />;
 
+  if (pending) {
+    // "I verified it" signs in with the password just used; the server refuses until the link is used.
+    return (
+      <>
+        <EmailInbox
+          email={pending.email}
+          onResend={() => run(() => resendVerificationEmail(pending.email))}
+          onChangeEmail={() => { setPending(null); setError(undefined); }}
+          onVerified={() => void signIn(() => signInWithPassword(pending.email, pending.password))}
+        />
+        {error ? <Txt variant="caption" tone={color.danger}>{t(`auth.error.${error}`)}</Txt> : null}
+      </>
+    );
+  }
+
   const title = intent === "up" ? t("auth.signUp") : t("auth.signIn");
   const isPasswordUp = intent === "up" && method === "password";
+  const taken = takenMethod(error);
   return (
     <GlassCard strong style={{ padding: space.xl }}>
       <Txt variant="title">{title}</Txt>
@@ -116,6 +141,9 @@ export function AuthForm({ intent, returnTo }: { intent: Intent; returnTo?: stri
       {isPasswordUp ? <Field label={t("auth.name")} value={name} onChangeText={setName} autoComplete="name" /> : null}
       {method !== "phoneOtp" ? <Field label={t("auth.email")} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" /> : null}
       {method === "password" ? <Field label={t("auth.password")} value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" /> : null}
+      {method === "password" && error && PASSWORD_FIELD_ERRORS.has(error) ? (
+        <Txt variant="caption" tone={color.danger}>{t(`auth.error.${error}`)}</Txt>
+      ) : null}
       {isPasswordUp ? <PasswordRules password={password} /> : null}
       {method === "password" && intent === "in" ? (
         <Press onPress={() => setForgot(true)} accessibilityRole="link">
@@ -135,7 +163,13 @@ export function AuthForm({ intent, returnTo }: { intent: Intent; returnTo?: stri
       {isPasswordUp && viewTerms ? <TermsDoc title={t("auth.terms.title")} /> : null}
       {method === "phoneOtp" ? <Field label={t("auth.phone")} value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoComplete="tel" /> : null}
       {method !== "password" && sent ? <Field label={t("auth.code")} value={code} onChangeText={setCode} keyboardType="number-pad" maxLength={6} /> : null}
-      {error ? <Txt variant="caption" tone={color.danger}>{error}</Txt> : null}
+      {error && !(method === "password" && PASSWORD_FIELD_ERRORS.has(error)) ? <Txt variant="caption" tone={color.danger}>{t(`auth.error.${error}`)}</Txt> : null}
+      {taken === "kakao" ? (
+        <Button label={t("auth.social.kakao")} kind="glass" disabled={!kakaoClientId} onPress={() => openKakaoLogin(kakaoClientId)} />
+      ) : null}
+      {taken === "password" ? (
+        <Button label={t("auth.taken.login")} kind="glass" onPress={() => router.replace("/(auth)/sign-in")} />
+      ) : null}
       {method === "password" ? (
         <Button label={title} onPress={submit} busy={busy} />
       ) : sent ? (
@@ -149,7 +183,3 @@ export function AuthForm({ intent, returnTo }: { intent: Intent; returnTo?: stri
 
 /** Must match SignUpPolicy.TERMS_VERSION on the server. */
 const TERMS_VERSION = "v1";
-
-function errorKey(e: unknown): string {
-  return e instanceof ApiError ? `auth.error.${e.code}` : "auth.error.GENERIC";
-}

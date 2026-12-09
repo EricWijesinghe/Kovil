@@ -43,6 +43,8 @@ class PasswordAuthServiceTest {
   private final IdentityRepository identities = mock(IdentityRepository.class);
   private final SessionService sessions = mock(SessionService.class);
   private final LoginEvents events = mock(LoginEvents.class);
+  private final PasswordEmailService emails = mock(PasswordEmailService.class);
+  private final KakaoIdentityRepository kakao = mock(KakaoIdentityRepository.class);
   private final PasswordEncoder encoder = new PasswordConfig().passwordEncoder();
   private PasswordAuthService service;
 
@@ -62,7 +64,9 @@ class PasswordAuthServiceTest {
             events,
             noLimit,
             tx,
-            clock);
+            clock,
+            emails,
+            kakao);
   }
 
   @Test
@@ -173,5 +177,54 @@ class PasswordAuthServiceTest {
   private void stubUser(IdentityRepository.PasswordIdentity identity) {
     when(accounts.findByEmail(EMAIL)).thenReturn(Optional.of(USER));
     when(identities.findPassword(USER.id())).thenReturn(Optional.of(identity));
+    when(identities.emailVerified(USER.id())).thenReturn(true);
+  }
+
+  @Test
+  void signUpCreatesUnverifiedAccountAndMailsLinkWithoutSession() {
+    when(accounts.createCustomer(EMAIL, null, "Kim", "ko-KR")).thenReturn(USER);
+
+    service.signUp(signUpBody(LocalDate.of(1990, 1, 1), true), TestFixtures.INFO);
+
+    verify(emails).issueVerification(USER.id(), EMAIL);
+    verify(sessions, never()).start(any(), any(), any());
+  }
+
+  @Test
+  void signUpOnKakaoOnlyEmailReturnsKakaoCode() {
+    when(accounts.findByEmail(EMAIL)).thenReturn(Optional.of(USER));
+    when(identities.findPassword(USER.id())).thenReturn(Optional.empty());
+    when(kakao.linked(USER.id())).thenReturn(true);
+
+    assertThatThrownBy(
+            () -> service.signUp(signUpBody(LocalDate.of(1990, 1, 1), true), TestFixtures.INFO))
+        .isInstanceOfSatisfying(
+            ApiException.class, e -> assertThat(e.code()).isEqualTo(ErrorCode.EMAIL_TAKEN_KAKAO));
+  }
+
+  @Test
+  void signUpOnPasswordEmailReturnsGenericTakenCode() {
+    when(accounts.findByEmail(EMAIL)).thenReturn(Optional.of(USER));
+    when(identities.findPassword(USER.id()))
+        .thenReturn(Optional.of(new IdentityRepository.PasswordIdentity(7L, "h", 0, null)));
+
+    assertThatThrownBy(
+            () -> service.signUp(signUpBody(LocalDate.of(1990, 1, 1), true), TestFixtures.INFO))
+        .isInstanceOfSatisfying(
+            ApiException.class, e -> assertThat(e.code()).isEqualTo(ErrorCode.EMAIL_TAKEN));
+  }
+
+  @Test
+  void unverifiedEmailCannotSignInEvenWithCorrectPassword() {
+    stubUser(new IdentityRepository.PasswordIdentity(7L, encoder.encode(PASSWORD), 0, null));
+    when(identities.emailVerified(USER.id())).thenReturn(false);
+
+    assertThatThrownBy(
+            () ->
+                service.signIn(
+                    new AuthDtos.PasswordSignIn(EMAIL, PASSWORD, null), TestFixtures.INFO))
+        .isInstanceOfSatisfying(
+            ApiException.class, e -> assertThat(e.code()).isEqualTo(ErrorCode.EMAIL_NOT_VERIFIED));
+    verify(sessions, never()).start(any(), any(), any());
   }
 }

@@ -19,6 +19,9 @@ final class AuthRateLimits {
   static final RateRule OTP_SEND_UNVERIFIED_DEVICE =
       new RateRule("auth.otpSendUnverifiedDevice", 5, Duration.ofHours(1));
 
+  /** Shared per-IP bucket for verification and reset mail requests (C-09, C-11). */
+  static final RateRule EMAIL_LINK_IP = new RateRule("auth.emailLinkIp", 10, Duration.ofHours(1));
+
   static final RateRule REFRESH = new RateRule("auth.refresh", 30, Duration.ofMinutes(1));
   static final RateRule STAFF_CHALLENGE =
       new RateRule("auth.staffChallenge", 5, Duration.ofMinutes(1));

@@ -1,0 +1,29 @@
+{
+  "auth": {
+    "error": {
+      "EMAIL_TAKEN_KAKAO": "이미 카카오로 가입된 이메일이에요.",
+      "EMAIL_NOT_VERIFIED": "먼저 이메일 인증을 해 주세요. 보내 드린 링크를 눌러 주세요.",
+      "LINK_INVALID": "링크가 잘못되었거나 만료되었어요. 새 링크를 요청해 주세요.",
+      "INVALID_CREDENTIALS": "이메일 또는 비밀번호가 틀렸어요.",
+      "PASSWORD_BREACHED": "너무 흔한 비밀번호예요. 다른 비밀번호를 골라 주세요."
+    },
+    "taken": {
+      "login": "이메일로 로그인"
+    },
+    "inbox": {
+      "verified": "인증했어요"
+    },
+    "verified": {
+      "title": "이메일 인증 완료",
+      "body": "이제 로그인할 수 있어요.",
+      "login": "로그인"
+    },
+    "reset": {
+      "title": "새 비밀번호 설정",
+      "body": "10자 이상 입력해 주세요.",
+      "save": "새 비밀번호 저장",
+      "done": "비밀번호가 변경됐어요. 새 비밀번호로 로그인해 주세요.",
+      "login": "로그인"
+    }
+  }
+}

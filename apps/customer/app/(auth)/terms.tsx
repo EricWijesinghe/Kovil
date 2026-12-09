@@ -34,7 +34,7 @@ export default function TermsScreen() {
       </View>
       <Txt variant="caption" dim>{t("signupFlow.terms.hint")}</Txt>
       <Button label={t("signupFlow.terms.next")} disabled={!requiredAgreed(agreed)}
-        onPress={() => router.push("/(auth)/verify-email")} />
+        onPress={() => router.push("/(auth)/sign-in")} />
     </Screen>
   );
 }
