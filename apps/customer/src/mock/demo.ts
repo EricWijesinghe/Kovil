@@ -78,7 +78,7 @@ const DEMO_DEALS = [{
 
 const DEMO_ORDERS: readonly DemoOrder[] = [
   { id: "o-2612001", status: "PAID", sellerStatus: "SHIPPED", createdAt: "2026-12-02T10:14:00+09:00", shipped: true, items: [item("o-2612001", "p-zip-hoodie", "M", "Navy", 1), item("o-2612001", "p-garment-tee", "M", "Rose", 1)] },
-  { id: "o-2612002", status: "PAID", sellerStatus: "PREPARING", createdAt: "2026-12-06T19:40:00+09:00", shipped: false, items: [item("o-2612002", "p-wool-coat", "M", "Black", 1)] },
+  { id: "o-2612002", status: "PAID", sellerStatus: "PAID", createdAt: "2026-12-06T19:40:00+09:00", shipped: false, items: [item("o-2612002", "p-wool-coat", "M", "Black", 1)] },
   { id: "o-2611003", status: "PAID", sellerStatus: "DELIVERED", createdAt: "2026-11-21T13:05:00+09:00", shipped: true, items: [item("o-2611003", "p-cable-sweater", "S", "Clay", 1)] },
 ];
 

@@ -26,7 +26,7 @@ test.describe("Flow 5: instant cancel and overseas card refund notice", () => {
   );
 
   test("step 2 order detail · Paid shows Cancel order before the seller confirms", async ({ page }) => {
-    // o-2612002 is PAID with its seller still PREPARING, so the instant cancel is open (o-2612001 has shipped).
+    // o-2612002 is PAID and the seller has not confirmed yet, so the instant cancel is open (C-46; o-2612001 has shipped).
     await openDemo(page, "/orders/o-2612002");
     await expect(page.getByRole("button", { name: "Cancel order", exact: true })).toBeVisible();
   });
