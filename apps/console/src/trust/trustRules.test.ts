@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SanctionView } from "../api/trust";
-import { canApproveMedia, canAppeal, canRevealPii, expiryFromDays, isSanctionExpired, sanctionDraftError, takedownActions } from "./trustRules";
+import { actionKindFor, canApproveMedia, canAppeal, canRevealPii, expiryFromDays, isSanctionExpired, sanctionDraftError, takedownActions } from "./trustRules";
 
 const NOW = Date.parse("2026-12-08T00:00:00Z");
 
@@ -57,5 +57,12 @@ describe("trustRules", () => {
     expect(takedownActions("RECEIVED")).toEqual(["reject", "remove"]);
     expect(takedownActions("REMOVED")).toEqual(["restore"]);
     expect(takedownActions("RESTORED")).toEqual([]);
+  });
+});
+
+describe("actionKindFor", () => {
+  it("removes the listing for product reports and suspends the account for user reports", () => {
+    expect(actionKindFor("PRODUCT")).toBe("LISTING_REMOVAL");
+    expect(actionKindFor("USER")).toBe("ACCOUNT_SUSPENSION");
   });
 });

@@ -33,6 +33,7 @@ export const SELLER_NAV: readonly SellerNavGroup[] = [
       { path: "staff", labelKey: "sellerStaff.title" },
       { path: "integration", labelKey: "sellerIntegration.title" },
       { path: "money/payout-account", labelKey: "sellerMoney.openAccount" },
+      { path: "withdraw", labelKey: "sellerWithdraw.title" },
     ],
   },
   {

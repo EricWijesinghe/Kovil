@@ -17,6 +17,8 @@ import pointsModelEn from "@kovil/i18n/locales/pending/c3-points-model-mismatch.
 import regShellEn from "@kovil/i18n/locales/pending/seller-reg-wizard-shell.en.json";
 import regSizeEn from "@kovil/i18n/locales/pending/seller-reg-size-measure-colour.en.json";
 import storeRegEn from "@kovil/i18n/locales/pending/seller-store-reg-translation.en.json";
+import chatUiEn from "@kovil/i18n/locales/pending/chat-ui-translated.en.json";
+import buyerChatEn from "@kovil/i18n/locales/pending/c32-buyer-chat.en.json";
 
 import authEn from "@kovil/i18n/locales/pending/fx1.en.json";
 import quizEn from "@kovil/i18n/locales/pending/onboarding.en.json";
@@ -44,13 +46,18 @@ const loadKo = () =>
     import("@kovil/i18n/locales/pending/seller-reg-wizard-shell.ko.json"),
     import("@kovil/i18n/locales/pending/seller-reg-size-measure-colour.ko.json"),
     import("@kovil/i18n/locales/pending/seller-store-reg-translation.ko.json"),
+    import("@kovil/i18n/locales/pending/chat-ui-translated.ko.json"),
+    import("@kovil/i18n/locales/pending/c32-buyer-chat.ko.json"),
     import("@kovil/i18n/locales/pending/fx1.ko.json"),
     import("@kovil/i18n/locales/pending/onboarding.ko.json"),
     import("@kovil/i18n/locales/pending/c1-signup-terms-verify.ko.json"),
+    import("@kovil/i18n/locales/pending/seller-reg-wizard-shell.ko.json"),
+    import("@kovil/i18n/locales/pending/seller-reg-size-measure-colour.ko.json"),
+    import("@kovil/i18n/locales/pending/seller-store-reg-translation.ko.json"),
   ]).then((parts) => ({ default: flattenAll(parts.map((m) => m.default)) }));
 
 const BUILTIN: Partial<Record<Locale, Dict>> = {
-  en: flattenAll([en, pendingEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, quizEn, signupEn, authEn, sellerShellEn, sellerCouponsEn, sellerIntegrationEn, pointsModelEn, regShellEn, regSizeEn, storeRegEn]),
+  en: flattenAll([en, pendingEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, quizEn, signupEn, authEn, sellerShellEn, sellerCouponsEn, sellerIntegrationEn, pointsModelEn, chatUiEn, buyerChatEn, regShellEn, regSizeEn, storeRegEn]),
 };
 // Other locales load on demand; each dynamic import becomes its own chunk.
 // shortcut: 14 of 21 locales have no loader yet and fall back to en, add a line here when each is translated.
