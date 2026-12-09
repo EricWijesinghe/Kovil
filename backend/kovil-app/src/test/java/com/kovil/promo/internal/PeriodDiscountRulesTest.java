@@ -15,11 +15,15 @@ class PeriodDiscountRulesTest {
   private static final Instant LATER = NOW.plusSeconds(3600);
 
   @Test
-  void discountedPriceRoundsTheDiscountDownAndSharesCouponMath() {
-    // Arrange / Act / Assert: 30 percent of 10,000 KRW is 3,000 off; 33 percent of 1,001 rounds
-    // down
+  void discountedPriceFloorsTheDiscountAndThenTheResultToTenWon() {
+    // Arrange / Act / Assert: 30 percent of 10,000 KRW is 3,000 off; the result is already a 10 step
     assertThat(PeriodDiscountRules.discountedPrice(10_000, 30)).isEqualTo(7_000);
-    assertThat(PeriodDiscountRules.discountedPrice(1_001, 33)).isEqualTo(671);
+    // 18 percent of 64,400 leaves 52,808, floored to the 52,800 shown in the prototype
+    assertThat(PeriodDiscountRules.discountedPrice(64_400, 18)).isEqualTo(52_800);
+    // 33 percent of 1,001 leaves 671, floored to 670
+    assertThat(PeriodDiscountRules.discountedPrice(1_001, 33)).isEqualTo(670);
+    // 5 percent of 12,345 leaves 11,728, floored to 11,720
+    assertThat(PeriodDiscountRules.discountedPrice(12_345, 5)).isEqualTo(11_720);
     assertThat(DiscountCalculator.percentOff(10_000, 30)).isEqualTo(3_000);
   }
 
@@ -27,6 +31,8 @@ class PeriodDiscountRulesTest {
   void discountedPriceNeverDropsBelowOneWon() {
     assertThat(PeriodDiscountRules.discountedPrice(1, 90)).isEqualTo(1);
     assertThat(PeriodDiscountRules.discountedPrice(2, 90)).isEqualTo(1);
+    // 9 KRW less 10 percent is 8, which floors to 0 and is clamped to 1
+    assertThat(PeriodDiscountRules.discountedPrice(9, 10)).isEqualTo(1);
   }
 
   @Test
