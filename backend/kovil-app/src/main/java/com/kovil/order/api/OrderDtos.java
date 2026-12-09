@@ -76,6 +76,23 @@ public final class OrderDtos {
 
   public record ShipmentRequest(String carrierCode, String trackingNo) {}
 
+  /** One row of a bulk tracking save. */
+  public record BulkShipmentRow(UUID orderId, String carrierCode, String trackingNo) {}
+
+  /** Per-row outcome: saved, or the error code and reason shown on that row. */
+  public record BulkShipmentResult(
+      int index, UUID orderId, boolean saved, String errorCode, String reason) {
+
+    public static BulkShipmentResult saved(int index, UUID orderId) {
+      return new BulkShipmentResult(index, orderId, true, null, null);
+    }
+
+    public static BulkShipmentResult failed(
+        int index, UUID orderId, String errorCode, String reason) {
+      return new BulkShipmentResult(index, orderId, false, errorCode, reason);
+    }
+  }
+
   public record AdminOrderItem(
       UUID id,
       String orderNo,

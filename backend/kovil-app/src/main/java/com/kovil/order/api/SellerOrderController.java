@@ -3,6 +3,8 @@ package com.kovil.order.api;
 import static com.kovil.order.api.OrderPermissions.SELLER_ORDER_READ;
 import static com.kovil.order.api.OrderPermissions.SELLER_ORDER_WRITE;
 
+import com.kovil.order.api.OrderDtos.BulkShipmentResult;
+import com.kovil.order.api.OrderDtos.BulkShipmentRow;
 import com.kovil.order.api.OrderDtos.SellerOrder;
 import com.kovil.order.api.OrderDtos.ShipmentRequest;
 import com.kovil.order.internal.SellerOrderService;
@@ -10,6 +12,7 @@ import com.kovil.shared.security.Actor;
 import com.kovil.shared.web.CursorPage;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -75,6 +78,14 @@ public class SellerOrderController {
   public SellerOrder shipped(
       Authentication authentication, @PathVariable UUID id, @RequestBody ShipmentRequest request) {
     return service.markShipped(Actor.from(authentication).userId(), id, request);
+  }
+
+  /** Bulk tracking save: one result per row, in request order. */
+  @PostMapping("/shipments/bulk")
+  @PreAuthorize(WRITE)
+  public List<BulkShipmentResult> shippedBulk(
+      Authentication authentication, @RequestBody List<BulkShipmentRow> rows) {
+    return service.markShippedBulk(Actor.from(authentication).userId(), rows);
   }
 
   /** Undo a tracking entry; the service rejects it once the 30-minute window has closed. */
