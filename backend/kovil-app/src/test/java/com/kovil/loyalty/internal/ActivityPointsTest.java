@@ -3,16 +3,17 @@ package com.kovil.loyalty.internal;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.kovil.system.SettingsService;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -27,61 +28,35 @@ class ActivityPointsTest {
   private final LoyaltyLedger ledger = mock(LoyaltyLedger.class);
   private final LoyaltyLedgerRepository repo = mock(LoyaltyLedgerRepository.class);
   private final LoyaltyQueryRepository queries = mock(LoyaltyQueryRepository.class);
-  private final LoyaltyPointsProperties props =
-      new LoyaltyPointsProperties(false, null, null, null, null, null, null, null, null);
-
-  private final SettingsService settings = mock(SettingsService.class);
+  private final PointsPolicyStore policy = mock(PointsPolicyStore.class);
 
   private ActivityPoints activity(Clock clock) {
-    when(settings.resolveLong(ActivityPoints.RATE_KEY)).thenReturn(5L);
-    when(settings.resolveLong(ActivityPoints.MAX_KEY)).thenReturn(1_000L);
-    when(settings.resolveLong(ActivityPoints.FLOOR_KEY)).thenReturn(10_000L);
-    return new ActivityPoints(ledger, repo, queries, props, clock, settings);
+    when(policy.current()).thenReturn(PointsPolicyTest.DEFAULTS);
+    return new ActivityPoints(ledger, repo, queries, policy, clock);
   }
 
   @Test
-  void reviewEarnIsFivePercentOfPaidAmountKeyedByOrderItem() {
-    when(queries.orderFact(ORDER))
-        .thenReturn(Optional.of(new LoyaltyQueryRepository.OrderFact(USER, 12_000L)));
-    when(ledger.earn(anyLong(), any(), any(), anyLong())).thenReturn(true);
+  void photoReviewEarnsPhotoRateAndTextNeedsTwentyChars() {
+    ActivityPoints points = activity(Clock.systemUTC());
+
+    assertThat(points.reviewPoints(true, 0)).isEqualTo(500L);
+    assertThat(points.reviewPoints(false, 20)).isEqualTo(100L);
+    assertThat(points.reviewPoints(false, 19)).isZero();
+  }
+
+  @Test
+  void reviewEarnKeyedByOrderItemSoAReplayPostsNothing() {
+    when(ledger.earn(anyLong(), any(), any(), anyLong())).thenReturn(false);
 
     boolean granted = activity(Clock.systemUTC()).earnReview(USER, ORDER, PRODUCT, false, 30);
 
-    assertThat(granted).isTrue();
+    assertThat(granted).isFalse();
     verify(ledger)
         .earn(
             eq(USER),
             eq(LoyaltyLedger.EARN_REVIEW),
             eq("review:" + ORDER + ":" + PRODUCT),
-            eq(600L));
-  }
-
-  @Test
-  void replayedReviewEarnPostsNothing() {
-    when(queries.orderFact(ORDER))
-        .thenReturn(Optional.of(new LoyaltyQueryRepository.OrderFact(USER, 12_000L)));
-    when(ledger.earn(anyLong(), any(), any(), anyLong())).thenReturn(false);
-
-    assertThat(activity(Clock.systemUTC()).earnReview(USER, ORDER, PRODUCT, false, 30)).isFalse();
-  }
-
-  @Test
-  void shortTextUnderFloorEarnsNothing() {
-    when(queries.orderFact(ORDER))
-        .thenReturn(Optional.of(new LoyaltyQueryRepository.OrderFact(USER, 9_000L)));
-
-    assertThat(activity(Clock.systemUTC()).earnReview(USER, ORDER, PRODUCT, true, 5)).isFalse();
-    verify(ledger, never()).earn(anyLong(), any(), any(), anyLong());
-  }
-
-  @Test
-  void upheldReportClawsBackWithoutTheWindow() {
-    when(queries.earnedJournal(USER, LoyaltyLedger.EARN_REVIEW, key()))
-        .thenReturn(Optional.of(new LoyaltyQueryRepository.EarnedJournal(600L, EARNED_AT)));
-    when(ledger.reverseEarned(anyLong(), any(), anyLong())).thenReturn(true);
-
-    assertThat(activity(Clock.systemUTC()).clawbackReview(USER, ORDER, PRODUCT)).isTrue();
-    verify(ledger).reverseEarned(USER, "reclaim:" + key(), 600L);
+            eq(100L));
   }
 
   @Test
@@ -169,5 +144,17 @@ class ActivityPointsTest {
 
     assertThat(reclaimed).isFalse();
     verify(ledger, never()).reverseEarned(anyLong(), any(), anyLong());
+  }
+
+  @Test
+  void adminHideReclaimsOotdEarnedLongerAgoThanTheWindow() {
+    UUID post = UUID.randomUUID();
+    when(queries.earnedJournal(USER, LoyaltyLedger.EARN_OOTD, ActivityPoints.ootdKey(post)))
+        .thenReturn(Optional.of(new LoyaltyQueryRepository.EarnedJournal(1_000L, EARNED_AT)));
+    when(ledger.reverseEarned(eq(USER), anyString(), eq(1_000L))).thenReturn(true);
+    ActivityPoints points =
+        activity(Clock.fixed(EARNED_AT.plus(Duration.ofDays(400)), ZoneOffset.UTC));
+
+    assertThat(points.reclaimOotdHiddenByAdmin(USER, post)).isTrue();
   }
 }

@@ -39,3 +39,16 @@ POST /v1/ads/launch/events API path removed without deprecation
 POST /v1/seller/ads/campaigns API path removed without deprecation
 POST /v1/seller/ads/campaigns/{id}/creatives API path removed without deprecation
 PUT /v1/admin/ads/campaigns/{id}/status API path removed without deprecation
+# C-55/C-56 claim reason ARRIVED_LATE (shipping delay): additive enum value on the released returns endpoints. The customer app ships the reason in the same release; older builds never send it and render unknown reasons as the raw code.
+GET /v1/admin/returns added the new `ARRIVED_LATE` enum value to the `items/reasonCode` response property for the response status `200`
+GET /v1/admin/returns/{id} added the new `ARRIVED_LATE` enum value to the `reasonCode` response property for the response status `200`
+GET /v1/orders/{orderId}/returns added the new `ARRIVED_LATE` enum value to the `items/reasonCode` response property for the response status `200`
+GET /v1/returns/{id} added the new `ARRIVED_LATE` enum value to the `reasonCode` response property for the response status `200`
+GET /v1/seller/returns added the new `ARRIVED_LATE` enum value to the `items/reasonCode` response property for the response status `200`
+POST /v1/orders/{orderId}/returns added the new `ARRIVED_LATE` enum value to the `reasonCode` response property for the response status `201`
+POST /v1/returns/{id}/help added the new `ARRIVED_LATE` enum value to the `reasonCode` response property for the response status `200`
+POST /v1/seller/returns/{id}/approve added the new `ARRIVED_LATE` enum value to the `reasonCode` response property for the response status `200`
+POST /v1/seller/returns/{id}/inspection added the new `ARRIVED_LATE` enum value to the `reasonCode` response property for the response status `200`
+POST /v1/seller/returns/{id}/pickup added the new `ARRIVED_LATE` enum value to the `reasonCode` response property for the response status `200`
+POST /v1/seller/returns/{id}/receive added the new `ARRIVED_LATE` enum value to the `reasonCode` response property for the response status `200`
+POST /v1/seller/returns/{id}/reject added the new `ARRIVED_LATE` enum value to the `reasonCode` response property for the response status `200`

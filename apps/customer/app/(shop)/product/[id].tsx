@@ -3,6 +3,7 @@ import {
   Button,
   Glass,
   GlassCard,
+  GlassSheet,
   Loading,
   Failed,
   Press,
@@ -24,6 +25,7 @@ import { Toast } from "../../../src/components/Toast";
 import { useCart } from "../../../src/cart/CartProvider";
 import { findVariant, firstInStock, sizesOf } from "../../../src/catalog/variants";
 import { SizeChartSheet } from "../../../src/components/SizeChartSheet";
+import { preferredSizeSystem, sizeLabel } from "../../../src/catalog/sizeConversion";
 import { VariantPicker } from "../../../src/components/VariantPicker";
 import { ReviewsSection } from "../../../src/components/reviews/ReviewsSection";
 import { QnaSection } from "../../../src/qna/QnaSection";
@@ -68,6 +70,7 @@ export default function ProductScreen() {
   const p = q.product;
   const { token } = useSession();
   const [couponsOpen, setCouponsOpen] = useState(false);
+  const [optionOpen, setOptionOpen] = useState(false);
   const [showOriginal, setShowOriginal] = useState(false); // Translated view by default; the Details chip flips it
   // shortcut: ProductDetail has no sellerId in the schema yet (p2-growth-1 adds it); Follow stays hidden until then.
   const storeId = (p as (typeof p & { sellerId?: string }) | undefined)?.sellerId;
@@ -166,6 +169,7 @@ export default function ProductScreen() {
           </Txt>
           <Txt variant="title">{showOriginal ? (p.originalTitle ?? p.title) : p.title}</Txt>
           <Price krw={p.priceKrw} compareAtKrw={p.compareAtKrw} size="display" />
+          <Txt variant="caption" dim>{t("payment.notice.productKrw")}</Txt>
           <Button
             label={t("coupon.product.button")}
             kind="glass"
@@ -178,6 +182,23 @@ export default function ProductScreen() {
           <HeartButton productId={p.id} token={token} soldOut={allSoldOut} />
         </GlassCard>
         <GlassCard>
+          <Button
+            kind="glass"
+            icon="options-outline"
+            label={`${sizeLabel(p.sizeReference, size, preferredSizeSystem())} / ${colorName}`}
+            onPress={() => setOptionOpen(true)}
+          />
+          <Txt variant="caption" tone={!canBuy ? color.danger : low ? color.urgency.text : color.success}>
+            {!canBuy
+              ? t("shop.soldOut")
+              : low
+                ? t("shop.lowStock", { count: stock })
+                : t("shop.inStock", { count: stock })}
+          </Txt>
+          {!canBuy ? <StockAlertButton productId={p.id} token={token} /> : null}
+          <SizeChartSheet rows={p.sizeChart} refs={p.sizeReference} />
+        </GlassCard>
+        <GlassSheet visible={optionOpen} onClose={() => setOptionOpen(false)}>
           <VariantPicker
             product={p}
             size={size}
@@ -188,16 +209,8 @@ export default function ProductScreen() {
             }}
             onColor={setColorName}
           />
-          <Txt variant="caption" tone={!canBuy ? color.danger : low ? color.urgency.text : color.success}>
-            {!canBuy
-              ? t("shop.soldOut")
-              : low
-                ? t("shop.lowStock", { count: stock })
-                : t("shop.inStock", { count: stock })}
-          </Txt>
-          {!canBuy ? <StockAlertButton productId={p.id} token={token} /> : null}
-          <SizeChartSheet rows={p.sizeChart} />
-        </GlassCard>
+          <Button kind="glass" label={t("shop.done")} onPress={() => setOptionOpen(false)} />
+        </GlassSheet>
         <ProductDetails
           product={p}
           showOriginal={showOriginal}
