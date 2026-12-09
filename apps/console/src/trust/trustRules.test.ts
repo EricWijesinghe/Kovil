@@ -1,6 +1,17 @@
 import { describe, expect, it } from "vitest";
 import type { SanctionView } from "../api/trust";
-import { actionKindFor, canApproveMedia, canAppeal, canRevealPii, expiryFromDays, isSanctionExpired, sanctionDraftError, takedownActions } from "./trustRules";
+import type { ReportView } from "../api/trust";
+import { actionKindFor, canApproveMedia, canAppeal, canRemoveProduct, canRevealPii, expiryFromDays, groupOpenProductReports, isSanctionExpired, sanctionDraftError, takedownActions } from "./trustRules";
+
+const report = (over: Partial<ReportView>): ReportView => ({
+  id: "r1",
+  subjectType: "PRODUCT",
+  targetPublicId: "p1",
+  reason: "COUNTERFEIT",
+  status: "OPEN",
+  createdAt: "2026-12-08T01:00:00Z",
+  ...over,
+});
 
 const NOW = Date.parse("2026-12-08T00:00:00Z");
 
@@ -64,5 +75,25 @@ describe("actionKindFor", () => {
   it("removes the listing for product reports and suspends the account for user reports", () => {
     expect(actionKindFor("PRODUCT")).toBe("LISTING_REMOVAL");
     expect(actionKindFor("USER")).toBe("ACCOUNT_SUSPENSION");
+  });
+
+  it("removes a product only with a coded reason and a note", () => {
+    expect(canRemoveProduct("", "note")).toBe(false);
+    expect(canRemoveProduct("IMAGE_THEFT", "  ")).toBe(false);
+    expect(canRemoveProduct("IMAGE_THEFT", "copied")).toBe(true);
+  });
+
+  it("groups open product reports per product and skips users and closed reports", () => {
+    const groups = groupOpenProductReports([
+      report({ id: "a", targetPublicId: "p2", createdAt: "2026-12-08T05:00:00Z" }),
+      report({ id: "b", targetPublicId: "p1", createdAt: "2026-12-08T02:00:00Z", reason: "FRAUD" }),
+      report({ id: "c", targetPublicId: "p1", createdAt: "2026-12-08T03:00:00Z", reason: "FRAUD" }),
+      report({ id: "d", targetPublicId: "p3", status: "DISMISSED" }),
+      report({ id: "e", subjectType: "USER", targetPublicId: "u1" }),
+    ]);
+    expect(groups.map((g) => [g.targetPublicId, g.reportIds, g.firstReportedAt, g.reasons])).toEqual([
+      ["p1", ["b", "c"], "2026-12-08T02:00:00Z", ["FRAUD"]],
+      ["p2", ["a"], "2026-12-08T05:00:00Z", ["COUNTERFEIT"]],
+    ]);
   });
 });

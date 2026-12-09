@@ -26,9 +26,7 @@ class OrderRepository {
           + " o.total_krw, o.reservation_expires_at, o.created_at, o.paid_at";
   private static final String SELLER_COLUMNS =
       "so.id, so.order_id, so.seller_id, so.status, so.subtotal_krw, so.carrier_code,"
-          + " so.tracking_no, so.shipped_at,"
-          + " (SELECT ocr.status FROM order_cancel_request ocr"
-          + " WHERE ocr.order_id = so.order_id AND ocr.status = 'PENDING') AS cancel_request";
+          + " so.tracking_no, so.shipped_at";
 
   private final JdbcClient jdbc;
 
@@ -51,19 +49,22 @@ class OrderRepository {
       UUID addressId,
       long items,
       long discount,
+      long shipping,
       long points,
       long total,
       Instant expires) {
     jdbc.sql(
             "INSERT INTO orders (id, order_no, buyer_id, address_id, status, items_krw, discount_krw,"
-                + " points_krw, total_krw, reservation_expires_at) VALUES (:id, :no, :buyer, :addr,"
-                + " 'PENDING_PAYMENT', :items, :discount, :points, :total, :exp)")
+                + " shipping_krw, points_krw, total_krw, reservation_expires_at) VALUES (:id, :no,"
+                + " :buyer, :addr, 'PENDING_PAYMENT', :items, :discount, :shipping, :points, :total,"
+                + " :exp)")
         .param("id", id)
         .param("no", orderNo)
         .param("buyer", buyerId)
         .param("addr", addressId)
         .param("items", items)
         .param("discount", discount)
+        .param("shipping", shipping)
         .param("points", points)
         .param("total", total)
         .param("exp", Timestamp.from(expires))
@@ -133,6 +134,84 @@ class OrderRepository {
         .update();
   }
 
+  /** Buyer cancel request awaiting the seller's decision. */
+  record CancelRequestRow(UUID id, UUID orderId, String reasonCode, Instant requestedAt) {}
+
+  private static final String CANCEL_REQUEST_COLUMNS =
+      "r.id, r.order_id, r.reason_code, r.requested_at";
+
+  private static CancelRequestRow cancelRequestRow(ResultSet rs, int n) throws SQLException {
+    return new CancelRequestRow(
+        rs.getObject("id", UUID.class),
+        rs.getObject("order_id", UUID.class),
+        rs.getString("reason_code"),
+        rs.getTimestamp("requested_at").toInstant());
+  }
+
+  boolean hasPendingCancelRequest(UUID orderId) {
+    return jdbc.sql(
+            "SELECT EXISTS (SELECT 1 FROM order_cancel_request"
+                + " WHERE order_id = :o AND status = 'PENDING')")
+        .param("o", orderId)
+        .query(Boolean.class)
+        .single();
+  }
+
+  void insertCancelRequest(UUID id, UUID orderId, long buyerId, String reasonCode) {
+    jdbc.sql(
+            "INSERT INTO order_cancel_request (id, order_id, buyer_id, reason_code, status)"
+                + " VALUES (:id, :o, :b, :r, 'PENDING')")
+        .param("id", id)
+        .param("o", orderId)
+        .param("b", buyerId)
+        .param("r", reasonCode)
+        .update();
+  }
+
+  /** Pending request on an order the seller has a group in; locked for the decision. */
+  Optional<CancelRequestRow> lockPendingCancelRequest(UUID id, long sellerId) {
+    return jdbc.sql(
+            "SELECT "
+                + CANCEL_REQUEST_COLUMNS
+                + " FROM order_cancel_request r WHERE r.id = :id AND r.status = 'PENDING'"
+                + " AND EXISTS (SELECT 1 FROM seller_orders so"
+                + "   WHERE so.order_id = r.order_id AND so.seller_id = :seller)"
+                + " FOR UPDATE OF r")
+        .param("id", id)
+        .param("seller", sellerId)
+        .query(OrderRepository::cancelRequestRow)
+        .optional();
+  }
+
+  // shortcut: first 100 pending requests, no cursor paging, upgrade when a seller queues more
+  List<CancelRequestRow> pendingCancelRequests(long sellerId) {
+    return jdbc.sql(
+            "SELECT "
+                + CANCEL_REQUEST_COLUMNS
+                + " FROM order_cancel_request r WHERE r.status = 'PENDING'"
+                + " AND EXISTS (SELECT 1 FROM seller_orders so"
+                + "   WHERE so.order_id = r.order_id AND so.seller_id = :seller)"
+                + " ORDER BY r.requested_at, r.id LIMIT 100")
+        .param("seller", sellerId)
+        .query(OrderRepository::cancelRequestRow)
+        .list();
+  }
+
+  void decideCancelRequest(UUID id, String status) {
+    jdbc.sql("UPDATE order_cancel_request SET status = :s, decided_at = now() WHERE id = :id")
+        .param("s", status)
+        .param("id", id)
+        .update();
+  }
+
+  /**
+   * Order aggregate = earliest state among its seller groups (see {@link OrderState#aggregate}).
+   */
+  void syncAggregate(UUID orderId) {
+    List<OrderState> states = sellerOrders(orderId).stream().map(SellerOrderRow::status).toList();
+    updateOrderStatus(orderId, OrderState.aggregate(states), null);
+  }
+
   void updateOrderStatus(UUID id, OrderState status, String reason) {
     jdbc.sql(
             "UPDATE orders SET status = :st, version = version + 1, updated_at = now(),"
@@ -155,39 +234,6 @@ class OrderRepository {
         .param("oid", orderId)
         .query(OrderRepository::sellerRow)
         .list();
-  }
-
-  /** Status of the order's cancel request (PENDING, APPROVED or REJECTED), empty when none. */
-  Optional<String> cancelRequestStatus(UUID orderId) {
-    return jdbc.sql("SELECT status FROM order_cancel_request WHERE order_id = :oid")
-        .param("oid", orderId)
-        .query(String.class)
-        .optional();
-  }
-
-  Optional<String> cancelRequestReason(UUID orderId) {
-    return jdbc.sql("SELECT reason_code FROM order_cancel_request WHERE order_id = :oid")
-        .param("oid", orderId)
-        .query(String.class)
-        .optional();
-  }
-
-  void insertCancelRequest(UUID orderId, String reasonCode) {
-    jdbc.sql(
-            "INSERT INTO order_cancel_request (order_id, reason_code, status)"
-                + " VALUES (:oid, :reason, 'PENDING')")
-        .param("oid", orderId)
-        .param("reason", reasonCode)
-        .update();
-  }
-
-  void resolveCancelRequest(UUID orderId, String status) {
-    jdbc.sql(
-            "UPDATE order_cancel_request SET status = :st, resolved_at = now()"
-                + " WHERE order_id = :oid AND status = 'PENDING'")
-        .param("st", status)
-        .param("oid", orderId)
-        .update();
   }
 
   Optional<SellerOrderRow> lockSellerOrder(UUID id, long sellerId) {
@@ -340,8 +386,24 @@ class OrderRepository {
         .list();
   }
 
+  /** Public id of the buyer on an order, or null when the order does not exist. */
+  UUID buyerPublicId(UUID orderId) {
+    return jdbc.sql(
+            "SELECT u.public_id FROM orders o JOIN users u ON u.id = o.buyer_id WHERE o.id = :id")
+        .param("id", orderId)
+        .query(UUID.class)
+        .optional()
+        .orElse(null);
+  }
+
   List<AdminOrderItem> adminPage(
-      String status, String orderNo, String trackingNo, Long sellerId, UUID after, int limit) {
+      String status,
+      String orderNo,
+      String trackingNo,
+      Long sellerId,
+      UUID buyerPublicId,
+      UUID after,
+      int limit) {
     return jdbc.sql(
             "SELECT o.id, o.order_no, o.status, o.total_krw, o.created_at, u.public_id AS"
                 + " buyer_public_id, (SELECT count(*) FROM seller_orders s WHERE s.order_id = o.id)"
@@ -353,12 +415,14 @@ class OrderRepository {
                 + " AND (s.tracking_no = :tn OR sh.tracking_no = :tn)))"
                 + " AND (CAST(:seller AS BIGINT) IS NULL OR EXISTS (SELECT 1 FROM seller_orders s"
                 + " WHERE s.order_id = o.id AND s.seller_id = :seller))"
+                + " AND (CAST(:buyer AS UUID) IS NULL OR u.public_id = :buyer)"
                 + " AND (CAST(:after AS UUID) IS NULL OR (o.created_at, o.id) < (SELECT created_at, id"
                 + " FROM orders WHERE id = :after)) ORDER BY o.created_at DESC, o.id DESC LIMIT :limit")
         .param("st", status)
         .param("no", orderNo)
         .param("tn", trackingNo)
         .param("seller", sellerId)
+        .param("buyer", buyerPublicId)
         .param("after", after)
         .param("limit", limit)
         .query(
@@ -408,8 +472,7 @@ class OrderRepository {
         rs.getLong("subtotal_krw"),
         rs.getString("carrier_code"),
         rs.getString("tracking_no"),
-        instant(rs, "shipped_at"),
-        rs.getString("cancel_request"));
+        instant(rs, "shipped_at"));
   }
 
   private static Instant instant(ResultSet rs, String column) throws SQLException {

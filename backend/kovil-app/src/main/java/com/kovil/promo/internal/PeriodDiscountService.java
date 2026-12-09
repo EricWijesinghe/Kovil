@@ -74,11 +74,16 @@ public class PeriodDiscountService {
     return repo.listForProduct(productId, sellerUserId).stream().map(this::view).toList();
   }
 
-  /** Ends a discount now: an ACTIVE one restores the price, a SCHEDULED one never applies. */
+  /**
+   * Ends a discount now: an ACTIVE one restores the price, a SCHEDULED one never applies. The
+   * discount must belong to the product in the path, so one product's URL cannot end another's.
+   */
   @Transactional
-  public View cancel(long sellerUserId, UUID discountId) {
+  public View cancel(long sellerUserId, UUID productId, UUID discountId) {
     PeriodDiscount discount =
-        repo.findOwned(discountId, sellerUserId).orElseThrow(PeriodDiscountRules::notFound);
+        repo.findOwned(discountId, sellerUserId)
+            .filter(d -> d.productPublicId().equals(productId))
+            .orElseThrow(PeriodDiscountRules::notFound);
     if (!discount.isOpen()) {
       return view(discount);
     }

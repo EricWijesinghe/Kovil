@@ -101,7 +101,7 @@ export default function ScanTrackingScreen() {
 
 /** Horizontal scan box drawn as four corner markers only. */
 function ScanFrame() {
-  const corner = { position: "absolute" as const, width: CORNER, height: CORNER, borderColor: color.saffron };
+  const corner = { position: "absolute" as const, width: CORNER, height: CORNER, borderColor: color.warning.bg };
   return (
     <View style={{ width: 280, height: 96 }}>
       <View style={[corner, { top: 0, start: 0, borderTopWidth: 2, borderStartWidth: 2 }]} />

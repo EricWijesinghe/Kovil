@@ -3,7 +3,7 @@ package com.kovil.order.api;
 import static com.kovil.order.api.OrderPermissions.SELLER_ORDER_READ;
 import static com.kovil.order.api.OrderPermissions.SELLER_ORDER_WRITE;
 
-import com.kovil.order.api.OrderDtos.CancelRejectRequest;
+import com.kovil.order.api.OrderDtos.CancelRequest;
 import com.kovil.order.api.OrderDtos.SellerOrder;
 import com.kovil.order.api.OrderDtos.ShipmentRequest;
 import com.kovil.order.api.OrderDtos.SoldOutRequest;
@@ -12,8 +12,10 @@ import com.kovil.shared.security.Actor;
 import com.kovil.shared.web.CursorPage;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -25,6 +27,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /** Seller fulfilment. Every call is limited to the caller's own order groups (404 otherwise). */
@@ -75,28 +78,32 @@ public class SellerOrderController {
     return service.markSoldOut(Actor.from(authentication).userId(), id, request);
   }
 
-  /** Approve a buyer cancel request: full refund now. */
-  @PostMapping("/{id}/cancel-request/approve")
-  @PreAuthorize(WRITE)
-  public SellerOrder approveCancel(Authentication authentication, @PathVariable UUID id) {
-    return service.approveCancelRequest(Actor.from(authentication).userId(), id);
-  }
-
-  /** Reject a buyer cancel request; only after shipment, with the tracking number. */
-  @PostMapping("/{id}/cancel-request/reject")
-  @PreAuthorize(WRITE)
-  public SellerOrder rejectCancel(
-      Authentication authentication,
-      @PathVariable UUID id,
-      @RequestBody(required = false) CancelRejectRequest request) {
-    return service.rejectCancelRequest(Actor.from(authentication).userId(), id, request);
-  }
-
   @PostMapping("/{id}/shipment")
   @PreAuthorize(WRITE)
   public SellerOrder shipped(
       Authentication authentication, @PathVariable UUID id, @RequestBody ShipmentRequest request) {
     return service.markShipped(Actor.from(authentication).userId(), id, request);
+  }
+
+  @GetMapping("/cancel-requests")
+  @PreAuthorize(READ)
+  public List<CancelRequest> cancelRequests(Authentication authentication) {
+    return service.pendingCancelRequests(Actor.from(authentication).userId());
+  }
+
+  /** Approve a buyer's post-confirm cancel: full refund, coupon and points restored. */
+  @PostMapping("/cancel-requests/{id}/approve")
+  @PreAuthorize(WRITE)
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void approveCancel(Authentication authentication, @PathVariable UUID id) {
+    service.approveCancelRequest(Actor.from(authentication).userId(), id);
+  }
+
+  @PostMapping("/cancel-requests/{id}/reject")
+  @PreAuthorize(WRITE)
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void rejectCancel(Authentication authentication, @PathVariable UUID id) {
+    service.rejectCancelRequest(Actor.from(authentication).userId(), id);
   }
 
   /** Undo a tracking entry; the service rejects it once the 30-minute window has closed. */
