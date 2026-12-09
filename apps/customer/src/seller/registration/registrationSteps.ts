@@ -2,7 +2,8 @@ import type { ComponentType } from "react";
 import { BasicsRegStep } from "./BasicsRegStep";
 import { CategoryBrandRegStep } from "./CategoryBrandRegStep";
 import { ExposureRegStep } from "./ExposureRegStep";
-import type { RegDraft } from "./regDraft";
+import { cosmeticErrors, isCosmeticCategory, type RegDraft } from "./regDraft";
+import { CosmeticRegStep } from "./CosmeticRegStep";
 import { sizeMeasureErrors } from "./sizeMeasure";
 import { SizeMeasureRegStep } from "./SizeMeasureRegStep";
 import type { RegStepProps } from "./stepProps";
@@ -14,6 +15,8 @@ export interface RegStep {
   Component: ComponentType<RegStepProps>;
   /** Returns i18n error keys under seller.reg.error.*; empty means the step may advance. */
   validate: (d: RegDraft) => string[];
+  /** Shown only for categories that carry cosmetics labels (see isCosmeticCategory). */
+  cosmeticOnly?: boolean;
 }
 
 /**
@@ -46,9 +49,20 @@ export const REG_STEPS: RegStep[] = [
     validate: (d) => sizeMeasureErrors(d.sizeChart),
   },
   {
+    id: "cosmetic",
+    labelKey: "seller.reg.step.cosmetic",
+    Component: CosmeticRegStep,
+    validate: cosmeticErrors,
+    cosmeticOnly: true,
+  },
+  {
     id: "exposure",
     labelKey: "seller.reg.step.exposure",
     Component: ExposureRegStep,
     validate: () => [],
   },
 ];
+
+/** The steps this draft goes through: the cosmetics step is skipped for non-cosmetic categories. */
+export const stepsFor = (d: RegDraft): RegStep[] =>
+  REG_STEPS.filter((step) => !step.cosmeticOnly || isCosmeticCategory(d.categorySlug));

@@ -584,6 +584,15 @@
         "PAUSED": "일시중지",
         "DELISTED": "판매 종료",
         "TAKEN_DOWN": "게시 중단"
+      },
+      "priceLocked": "기간 할인 중에는 가격을 바꿀 수 없어요.",
+      "quickEdit": {
+        "save": "저장",
+        "cancel": "취소",
+        "invalid": "올바른 숫자를 입력해 주세요.",
+        "failed": "저장하지 못했어요. 다시 시도해 주세요.",
+        "stopSale": "판매 중지",
+        "resumeSale": "판매 재개"
       }
     },
     "wizard": {
@@ -1458,7 +1467,17 @@
         "a": "설정에서 프로필, 휴대폰 번호, 알림 설정을 변경할 수 있어요."
       }
     },
-    "openNew": "문의하기",
+    "openNew": "Kovil과 채팅",
+    "sellerSilent": {
+      "q": "판매자가 답하지 않아요",
+      "a": "주문을 열고 \"판매자가 답하지 않아요\"를 누르세요. 구매확정 전까지 쓸 수 있어요. 구매확정 후에는 주문 채팅으로 판매자에게 문의해 주세요.",
+      "action": "판매자가 답하지 않아요"
+    },
+    "contact": {
+      "title": "고객센터",
+      "email": "이메일: {value}",
+      "phone": "전화: {value}"
+    },
     "myTickets": "내 문의",
     "errorGeneric": "문제가 발생했어요. 잠시 후 다시 시도해 주세요.",
     "empty": "아직 문의 내역이 없어요",
@@ -1470,7 +1489,8 @@
       "PAYMENT": "결제",
       "PRODUCT": "상품",
       "ACCOUNT": "계정",
-      "OTHER": "기타"
+      "OTHER": "기타",
+      "SELLER_NO_RESPONSE": "판매자 응답 없음"
     },
     "status": {
       "OPEN": "접수됨",
@@ -2422,6 +2442,32 @@
       "IMAGE_THEFT": "이미지 도용",
       "PRICING_ERROR": "가격 오류",
       "OTHER": "기타"
+    }
+  },
+  "recoAdmin": {
+    "title": "추천 설정",
+    "weights": "가중치 (합 1.0)",
+    "preference": "선호 일치 w₁",
+    "season": "계절 적합 w₂",
+    "recency": "최신성 w₃",
+    "popularity": "인기도 w₄",
+    "sum": "합계: {sum} (1.00이어야 함)",
+    "exploreRatio": "탐험 칸",
+    "exploreHint": "피드 {min}~{max}개 중 1개",
+    "exposureDays": "신규 상품 노출 기간",
+    "exposureHint": "등록 후 일수 ({min}~{max})",
+    "fixedRules": "고정 규칙: 같은 판매자 연속 2개 · 20개 중 4개 이하, 인기도는 상위 5% 값으로 상한.",
+    "revert": "되돌리기",
+    "save": "저장",
+    "saved": "저장됨",
+    "preview": "미리보기 (설문 완료 회원 예시)",
+    "discover": "Discover",
+    "previewNote": "피드 {every}개 중 1개가 탐험 칸입니다.",
+    "errors": {
+      "weight": "각 가중치는 0~1이어야 함",
+      "sum": "가중치 합은 1.00이어야 함",
+      "exploreEvery": "탐험 비율은 2~20 사이의 정수여야 함",
+      "newExposureDays": "노출 기간은 1~30 사이의 정수여야 함"
     }
   }
 }

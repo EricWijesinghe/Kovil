@@ -7,16 +7,19 @@ import { useT } from "../../../src/i18n";
 import { useSession } from "../../../src/session/SessionProvider";
 import { openTicket, type SupportCategory, type SupportSource } from "../../../src/support/supportApi";
 import {
-  BODY_MAX, CATEGORIES, SUBJECT_MAX, draftErrors, toRequest, type TicketDraft,
+  BODY_MAX, CATEGORIES, ORDER_ONLY_CATEGORIES, SUBJECT_MAX, draftErrors, toRequest, type TicketDraft,
 } from "../../../src/support/supportModel";
 
 /** Opens a ticket. Order and product screens pass orderId or productId as route params. */
 export default function NewTicketScreen() {
   const { t } = useT();
   const { token } = useSession();
-  const params = useLocalSearchParams<{ orderId?: string; productId?: string }>();
+  const params = useLocalSearchParams<{ orderId?: string; productId?: string; category?: string }>();
   const source: SupportSource = params.orderId ? "ORDER" : params.productId ? "PRODUCT" : "GENERAL";
-  const [category, setCategory] = useState<SupportCategory>("OTHER");
+  const choices = source === "ORDER" ? [...CATEGORIES, ...ORDER_ONLY_CATEGORIES] : CATEGORIES;
+  const [category, setCategory] = useState<SupportCategory>(
+    params.category === "SELLER_NO_RESPONSE" ? "SELLER_NO_RESPONSE" : "OTHER",
+  );
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [busy, setBusy] = useState(false);
@@ -40,7 +43,7 @@ export default function NewTicketScreen() {
       <Txt variant="title">{t("support.newTitle")}</Txt>
       <Txt variant="caption" dim>{t("support.categoryLabel")}</Txt>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.xs }}>
-        {CATEGORIES.map((c) => (
+        {choices.map((c) => (
           <Chip key={c} label={t(`support.category.${c}`)} selected={category === c} onPress={() => setCategory(c)} />
         ))}
       </View>

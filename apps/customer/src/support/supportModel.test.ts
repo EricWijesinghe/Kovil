@@ -40,3 +40,11 @@ describe("canReply", () => {
     expect(canReply("RESOLVED")).toBe(true);
   });
 });
+
+describe("seller-not-responding tickets", () => {
+  it("need an order source", () => {
+    const seller = { ...base, category: "SELLER_NO_RESPONSE" as const };
+    expect(draftErrors(seller)).toContain("support.error.orderRequired");
+    expect(draftErrors({ ...seller, source: "ORDER", orderId: "o-1" })).toEqual([]);
+  });
+});

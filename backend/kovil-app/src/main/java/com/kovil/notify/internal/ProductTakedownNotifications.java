@@ -27,6 +27,6 @@ class ProductTakedownNotifications {
         event.sellerUserId(),
         NotifyCategory.SERVICE,
         TemplateKey.PRODUCT_TAKEN_DOWN,
-        Map.of("productTitle", event.title()));
+        Map.of("productTitle", event.title(), "reason", event.reason().name()));
   }
 }

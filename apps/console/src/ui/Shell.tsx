@@ -30,6 +30,7 @@ const NAV = [
   { key: "recon", icon: "swap", to: "/recon-breaks", label: "recon.title" },
   { key: "flags", icon: "flag", to: "/flags", label: "flags.nav" },
   { key: "deals", icon: "percent", to: "/deals", label: "dealAdmin.title" },
+  { key: "reco", icon: "filter", to: "/reco", label: "recoAdmin.title" },
   { key: "support", icon: "chat", to: "/support", label: "support.queue.title" },
   { key: "fraud", icon: "warn", to: "/fraud", label: "fraud.title" },
   { key: "opsBrief", icon: "mail", to: "/ops/brief", label: "ops.brief" },

@@ -163,6 +163,24 @@ class ProductRepository {
         .optional();
   }
 
+  boolean isPriceLocked(long productId) {
+    return jdbc.sql("SELECT price_locked FROM products WHERE id = :id")
+        .param("id", productId)
+        .query(Boolean.class)
+        .single();
+  }
+
+  void setPriceLocked(UUID publicId, boolean locked) {
+    int rows =
+        jdbc.sql("UPDATE products SET price_locked = :locked WHERE public_id = :pid")
+            .param("locked", locked)
+            .param("pid", publicId)
+            .update();
+    if (rows != 1) {
+      throw new IllegalStateException("no product for public id " + publicId);
+    }
+  }
+
   void setVariantStock(long variantId, int stock) {
     jdbc.sql("UPDATE product_variant SET stock = :stock WHERE id = :id")
         .param("id", variantId)
