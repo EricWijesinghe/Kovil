@@ -62,6 +62,13 @@ class PaymentApiImpl implements PaymentApi {
 
   @Override
   @Transactional(readOnly = true)
+  public TossCheckoutParams resumeParams(
+      UUID orderId, long buyerId, long amountKrw, String orderName) {
+    return checkoutParams.build(orderId, buyerId, amountKrw, orderName);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
   public boolean resumable(UUID orderId) {
     return repository
         .findIntentByOrder(orderId)

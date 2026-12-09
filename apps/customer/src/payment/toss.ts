@@ -1,7 +1,7 @@
 import type { TossClientParams } from "../api/commerceTypes";
 import { appLive } from "../config/live";
 import { pickTossClientKey, TOSS_CLIENT_KEY_SETTING } from "./clientKey";
-import { DEFAULT_PAY_SELECTION, type PaySelection } from "./methods";
+import { DEFAULT_PAY_SELECTION, selectionRequestFields, type PaySelection } from "./methods";
 
 // shortcut: web only. Native needs a WebView (react-native-webview is not installed; no installs this phase), so native throws NATIVE_UNSUPPORTED.
 // Toss v2 standard SDK loaded by script tag, no npm dependency. Toss facts UNVERIFIED in repo docs: SDK URL, TossPayments() global, requestPayment shape, method codes (VIRTUAL_ACCOUNT, EASY_PAY + easyPay.provider).
@@ -52,7 +52,7 @@ export async function requestTossPayment(
     .payment({ customerKey: p.customerKey })
     .requestPayment({
       method: selection.method,
-      ...(selection.method === "EASY_PAY" ? { easyPay: { provider: selection.provider } } : {}),
+      ...selectionRequestFields(selection),
       amount: { currency: "KRW", value: p.amount },
       orderId: p.orderId,
       orderName: p.orderName,

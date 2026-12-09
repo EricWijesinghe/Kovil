@@ -8114,6 +8114,9 @@ components:
           type: string
           format: date-time
           description: Stock reservation expiry (15 min from the last re-check)
+        toss:
+          $ref: '#/components/schemas/TossClientParams'
+          description: Toss SDK requestPayment params to reopen payment. Set on the resume response only, absent from the resume banner list.
     CheckoutOrder:
       type: object
       required:

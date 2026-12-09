@@ -158,7 +158,7 @@ public class CheckoutService {
   public List<ResumableCheckout> resumable(long buyerId) {
     return repo.pendingForBuyer(buyerId, clock.instant(), RESUME_LIMIT).stream()
         .filter(o -> payments.resumable(o.id()))
-        .map(o -> new ResumableCheckout(o.id(), o.totalKrw(), o.reservationExpiresAt()))
+        .map(o -> new ResumableCheckout(o.id(), o.totalKrw(), o.reservationExpiresAt(), null))
         .toList();
   }
 
@@ -196,7 +196,10 @@ public class CheckoutService {
     }
     repo.extendReservation(orderId, until);
     payments.extendIntent(orderId, until);
-    return new ResumableCheckout(orderId, order.totalKrw(), until);
+    // Throws when Toss is dormant, so the re-check rolls back and the buyer keeps the old hold.
+    TossCheckoutParams toss =
+        payments.resumeParams(orderId, buyerId, order.totalKrw(), orderName(priced));
+    return new ResumableCheckout(orderId, order.totalKrw(), until, toss);
   }
 
   /** The order's lines as cart lines, so checkout pricing and stock hold run on the same shape. */

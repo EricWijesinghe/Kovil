@@ -1,7 +1,9 @@
 import { Button, Glass, Screen, Txt, color, formatKrw, radius, space } from "@kovil/ui";
 import { useEffect, useRef, useState } from "react";
 import { Platform, View } from "react-native";
+import { useLocalSearchParams } from "expo-router";
 import { createCheckout, newIdempotencyKey } from "../../src/api/commerce";
+import type { TossClientParams } from "../../src/api/commerceTypes";
 import { listMyCoupons, previewCheckout, type CheckoutPreview, type WalletCoupon } from "../../src/api/coupons";
 import { getPointsBalance, type PointsBalance } from "../../src/api/points";
 import { useCart } from "../../src/cart/CartProvider";
@@ -13,6 +15,8 @@ import { checkoutErrorKey } from "../../src/payment/checkoutError";
 import { paymentNotice, toSelection, type PayMethodCode } from "../../src/payment/methods";
 import { PaymentMethodPicker } from "../../src/components/PaymentMethodPicker";
 import { PaymentNotice } from "../../src/components/PaymentNotice";
+import { BankPicker } from "../../src/components/BankPicker";
+import { KoreanCardGuide } from "../../src/checkout/KoreanCardGuide";
 import { listPaymentMethods, rememberPaymentMethod, type CheckoutMethodList } from "../../src/api/paymentMethods";
 import { checkoutShipping } from "../../src/checkout/checkoutMath";
 import { SellerCheckoutBlock } from "../../src/checkout/SellerCheckoutBlock";
@@ -36,10 +40,15 @@ export default function CheckoutScreen() {
   const [preview, setPreview] = useState<CheckoutPreview | null>(null);
   const [balance, setBalance] = useState<PointsBalance | null>(null);
   const [points, setPoints] = useState(0);
+  const [bank, setBank] = useState<string | null>(null);
+  // Korean card: the English guide shows before the Toss verification window opens.
+  const [guide, setGuide] = useState<TossClientParams | null>(null);
+  const { method: presetMethod } = useLocalSearchParams<{ method?: string }>();
   // One key per checkout attempt: a double tap or retry reuses it. Changing coupons starts a new attempt.
   const idemKey = useRef(newIdempotencyKey());
   const shipping = checkoutShipping(sellers);
   const notice = paymentNotice(selection);
+  const bankMissing = selection === "BANK_TRANSFER" && !bank;
   const discount = preview?.discountKrw ?? 0;
   const pointsApplied = preview?.pointsKrw ?? 0;
   // Invalid typed amounts (under 1,000P, over balance or cap) are never sent to the server.
@@ -52,10 +61,11 @@ export default function CheckoutScreen() {
       void listPaymentMethods(token)
         .then((list) => {
           setMethodList(list);
-          setSelection(list.preselected);
+          // A failed-payment screen can ask for a method (fail.tsx); otherwise the server preselection.
+          setSelection(list.methods.find((m) => m.method === presetMethod)?.method ?? list.preselected);
         })
         .catch(() => setMethodList(null));
-  }, [token]);
+  }, [token, presetMethod]);
 
   // Best combo is applied once when the wallet loads; the buyer can change the selection afterwards.
   const autoApplied = useRef(false);
@@ -93,6 +103,11 @@ export default function CheckoutScreen() {
     setPoints(next);
   };
 
+  const openToss = async (params: TossClientParams) => {
+    if (!selection) return;
+    await requestTossPayment(params, Platform.OS, toSelection(selection, bank ?? undefined));
+  };
+
   const pay = async () => {
     if (!token || !addressId || lines.length === 0 || !selection) return;
     setBusy(true);
@@ -100,13 +115,39 @@ export default function CheckoutScreen() {
     try {
       const checkout = await createCheckout(token, addressId, idemKey.current, couponIds, validPoints);
       await rememberPaymentMethod(token, selection);
-      await requestTossPayment(checkout.toss, Platform.OS, toSelection(selection));
+      if (selection === "KOREAN_CARD") {
+        setGuide(checkout.toss);
+        return;
+      }
+      await openToss(checkout.toss);
     } catch (e) {
       setError(t(checkoutErrorKey(e)));
     } finally {
       setBusy(false);
     }
   };
+
+  const continueGuide = async () => {
+    if (!guide) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await openToss(guide);
+    } catch (e) {
+      setError(t(checkoutErrorKey(e)));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (guide) {
+    return (
+      <Screen calm>
+        <KoreanCardGuide busy={busy} onContinue={() => void continueGuide()} onBack={() => setGuide(null)} />
+        {error ? <Txt tone={color.danger} accessibilityRole="alert">{error}</Txt> : null}
+      </Screen>
+    );
+  }
 
   return (
     <Screen calm>
@@ -138,12 +179,13 @@ export default function CheckoutScreen() {
         />
       ) : null}
       {notice ? <PaymentNotice kind={notice} /> : null}
+      {selection === "BANK_TRANSFER" ? <BankPicker value={bank} onChange={setBank} /> : null}
       {error ? <Txt tone={color.danger} accessibilityRole="alert">{error}</Txt> : null}
       <Button
         label={busy ? t("order.paying") : t("order.payNow")}
         kind="pay"
         busy={busy}
-        disabled={!addressId || lines.length === 0 || !selection || validPoints !== points}
+        disabled={!addressId || lines.length === 0 || !selection || validPoints !== points || bankMissing}
         onPress={() => void pay()}
       />
     </Screen>

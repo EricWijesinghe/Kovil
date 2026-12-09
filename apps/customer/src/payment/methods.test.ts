@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { orderMethods, paymentNotice, pgFeePercent, toSelection, type PayMethodCode } from "./methods";
+import { orderMethods, paymentNotice, pgFeePercent, resumeSelection, selectionRequestFields, toSelection, type PayMethodCode } from "./methods";
 
 describe("toSelection", () => {
   it("maps both card codes to the standard CARD path", () => {
@@ -7,8 +7,9 @@ describe("toSelection", () => {
     expect(toSelection("OVERSEAS_CARD")).toEqual({ method: "CARD" });
   });
 
-  it("maps bank transfer to virtual account and easy pays to their provider", () => {
-    expect(toSelection("BANK_TRANSFER")).toEqual({ method: "VIRTUAL_ACCOUNT" });
+  it("maps bank transfer to account transfer (ADR-051) and easy pays to their provider", () => {
+    expect(toSelection("BANK_TRANSFER", "004")).toEqual({ method: "ACCOUNT_TRANSFER", bank: "004" });
+    expect(toSelection("BANK_TRANSFER")).toEqual({ method: "ACCOUNT_TRANSFER", bank: undefined });
     expect(toSelection("KAKAO_PAY")).toEqual({ method: "EASY_PAY", provider: "KAKAOPAY" });
     expect(toSelection("NAVER_PAY")).toEqual({ method: "EASY_PAY", provider: "NAVERPAY" });
     expect(toSelection("TOSS_PAY")).toEqual({ method: "EASY_PAY", provider: "TOSSPAY" });
@@ -51,5 +52,21 @@ describe("pgFeePercent", () => {
     expect(pgFeePercent(300)).toBe("3.0%");
     expect(pgFeePercent(250)).toBe("2.5%");
     expect(pgFeePercent(0)).toBe("0.0%");
+  });
+});
+
+describe("selectionRequestFields", () => {
+  it("adds the chosen bank for account transfer and nothing for cards", () => {
+    expect(selectionRequestFields({ method: "ACCOUNT_TRANSFER", bank: "088" })).toEqual({ accountTransfer: { bank: "088" } });
+    expect(selectionRequestFields({ method: "ACCOUNT_TRANSFER" })).toEqual({});
+    expect(selectionRequestFields({ method: "CARD" })).toEqual({});
+  });
+});
+
+describe("resumeSelection", () => {
+  it("reuses the last method and falls back to card when none or PayPal", () => {
+    expect(resumeSelection("KAKAO_PAY")).toEqual({ method: "EASY_PAY", provider: "KAKAOPAY" });
+    expect(resumeSelection("PAYPAL")).toEqual({ method: "CARD" });
+    expect(resumeSelection(null)).toEqual({ method: "CARD" });
   });
 });

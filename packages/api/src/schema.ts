@@ -5038,6 +5038,8 @@ export interface components {
              * @description Stock reservation expiry (15 min from the last re-check)
              */
             expiresAt: string;
+            /** @description Toss SDK requestPayment params to reopen payment. Set on the resume response only, absent from the resume banner list. */
+            toss?: components["schemas"]["TossClientParams"];
         };
         CheckoutOrder: {
             orderId: components["schemas"]["Id"];
