@@ -34,7 +34,7 @@ export function findMissingKeys(sources, enKeys) {
 export function loadEnKeys(localesDir = LOCALES) {
   const files = [join(localesDir, "en.json"), join(localesDir, "..", "console", "en.json")];
   const pending = join(localesDir, "pending");
-  if (existsSync(pending)) for (const f of readdirSync(pending)) if (f.endsWith(".en.json")) files.push(join(pending, f));
+  for (const f of readdirSync(pending)) if (f.endsWith(".en.json")) files.push(join(pending, f));
   return new Set(files.flatMap((f) => [...flattenKeys(JSON.parse(readFileSync(f, "utf8")))]));
 }
 
