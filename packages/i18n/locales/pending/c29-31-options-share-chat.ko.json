@@ -18,7 +18,8 @@
     "showTranslation": "번역 보기",
     "productOpen": "상품 열기",
     "ask": "판매자에게 묻기",
-    "askFailed": "채팅을 열지 못했어요. 다시 시도해 주세요."
+    "askFailed": "채팅을 열지 못했어요. 다시 시도해 주세요.",
+    "claimSummaryFailed": "판매자에게 클레임 요약을 보내지 못했어요. 채팅에서 다시 보내 주세요."
   },
   "shop": {
     "changeOption": "옵션 변경",

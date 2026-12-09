@@ -18,7 +18,8 @@
     "showTranslation": "Show translation",
     "productOpen": "Open product",
     "ask": "Ask seller",
-    "askFailed": "Could not open the chat. Try again."
+    "askFailed": "Could not open the chat. Try again.",
+    "claimSummaryFailed": "Could not send the claim summary to the seller. Open the chat and send it again."
   },
   "shop": {
     "changeOption": "Change option",

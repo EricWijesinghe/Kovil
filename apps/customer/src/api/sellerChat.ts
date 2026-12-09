@@ -36,9 +36,9 @@ const enc = encodeURIComponent;
 export const listChatThreads = (token: string | undefined) =>
   apiRequest<ChatThreadView[]>("/v1/chat/threads", auth(token));
 
-/** Opens (or re-opens) the chat with the seller of a product; the product becomes the pinned card. */
-export const openChatThread = (token: string | undefined, productId: string) =>
-  apiRequest<ChatThreadView>("/v1/chat/threads", { method: "POST", body: { productId }, ...auth(token) });
+/** Opens (or re-opens) the chat with the seller of a product; the product becomes the pinned card. An order id ties the chat to that order (claims). */
+export const openChatThread = (token: string | undefined, productId: string, orderId?: string) =>
+  apiRequest<ChatThreadView>("/v1/chat/threads", { method: "POST", body: { productId, orderId }, ...auth(token) });
 
 export const listChatMessages = (token: string | undefined, threadId: string) =>
   apiRequest<ChatMessageView[]>(`/v1/chat/threads/${enc(threadId)}/messages`, auth(token));
