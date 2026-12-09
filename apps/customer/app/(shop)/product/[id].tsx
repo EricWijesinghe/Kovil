@@ -26,6 +26,7 @@ import { SellerBlock } from "../../../src/product/SellerBlock";
 import { StickyBuyBar } from "../../../src/product/StickyBuyBar";
 import { ProductBadges } from "../../../src/product/ProductBadges";
 import { ProductDetails } from "../../../src/product/ProductDetails";
+import { FxPriceLines } from "../../../src/fx/FxPriceLines";
 import { ShareSheet } from "../../../src/share/ShareSheet";
 import { WEB_ORIGIN, buildShareUrl } from "../../../src/share/shareUrl";
 
@@ -118,6 +119,8 @@ export default function ProductScreen() {
           <Txt variant="caption" faint>{p.brand}</Txt>
           <Txt variant="title">{showOriginal ? (p.originalTitle ?? p.title) : p.title}</Txt>
           <Price krw={p.priceKrw} compareAtKrw={p.compareAtKrw} size="display" />
+          <FxPriceLines krw={p.priceKrw} detail />
+          {p.cosmetic ? <Txt variant="caption" dim>{t("pdp.cosmeticNoReturn")}</Txt> : null}
           <Button label={t("coupon.product.button")} kind="glass" icon="ticket-outline" onPress={() => setCouponsOpen(true)} />
           <SellerBlock seller={p.seller} storeId={storeId} token={token ?? null} />
           <FitSummary productId={p.id} locale={locale} />

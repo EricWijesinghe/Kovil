@@ -123,7 +123,8 @@ public final class CatalogDtos {
       String originalTitle,
       String originalDescription,
       List<String> originalImages,
-      boolean originalAvailable) {}
+      boolean originalAvailable,
+      boolean cosmetic) {}
 
   public record SellerProduct(
       UUID id,

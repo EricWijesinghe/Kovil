@@ -140,6 +140,7 @@ class CatalogQueryRepository {
                 OR p.translations #>> ARRAY[:lang,'description'] IS NOT NULL) AS text_translated,
               p.brand, p.price_krw, p.compare_at_krw, p.fit, p.origin_country, p.created_at,
               coalesce(c.names ->> :lang, c.names ->> 'en', c.names ->> 'ko', c.slug) AS category,
+              c.slug = 'beauty' AS cosmetic,
               EXISTS (SELECT 1 FROM product_best_seller b WHERE b.product_id = p.id) AS is_best
             FROM products p JOIN categories c ON c.id = p.category_id
             WHERE p.public_id = :pid AND p.status = 'LIVE'
@@ -252,7 +253,8 @@ class CatalogQueryRepository {
         rs.getString("fit"),
         rs.getString("origin_country"),
         rs.getTimestamp("created_at").toInstant(),
-        rs.getBoolean("is_best"));
+        rs.getBoolean("is_best"),
+        rs.getBoolean("cosmetic"));
   }
 
   record SummaryRow(
@@ -291,5 +293,6 @@ class CatalogQueryRepository {
       String fit,
       String originCountry,
       Instant createdAt,
-      boolean best) {}
+      boolean best,
+      boolean cosmetic) {}
 }

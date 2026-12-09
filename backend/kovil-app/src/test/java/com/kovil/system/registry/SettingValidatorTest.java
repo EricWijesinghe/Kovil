@@ -49,7 +49,7 @@ class SettingValidatorTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"disabled", "ecos"})
+  @ValueSource(strings = {"disabled", "frankfurter"})
   void enumAcceptsListedChoices(String choice) {
     SettingSpec s = spec("fx.source");
     assertThatCode(() -> SettingValidator.validate(s, SettingJson.of(choice)))

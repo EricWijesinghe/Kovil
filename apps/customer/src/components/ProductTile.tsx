@@ -5,6 +5,7 @@ import Animated, { useReducedMotion } from "react-native-reanimated";
 import type { ProductSummary } from "../api/types";
 import type { FeedSource } from "../home/feedApi";
 import { useT } from "../i18n";
+import { FxPriceLines } from "../fx/FxPriceLines";
 
 /** Shared-element tag: the card's image and the detail's first image morph into each other (zoom). */
 export const productHeroTag = (id: string) => `product-hero-${id}`;
@@ -36,6 +37,7 @@ export function ProductTile({ p, width, onPress }: { p: ProductSummary & { sourc
           <Txt variant="caption" faint numberOfLines={1}>{p.brand}</Txt>
           <Txt numberOfLines={2} style={{ minHeight: 40 }}>{p.title}</Txt>
           <Price krw={p.priceKrw} compareAtKrw={p.compareAtKrw} />
+          <FxPriceLines krw={p.priceKrw} />
         </View>
       </Glass>
     </Press>

@@ -7,11 +7,11 @@ describe("parseDisplayPrefs", () => {
   });
 
   it("keeps valid stored values", () => {
-    expect(parseDisplayPrefs('{"showUsd":true,"sizeSystem":"IN"}')).toEqual({ showUsd: true, sizeSystem: "IN" });
+    expect(parseDisplayPrefs('{"currency":"JPY","sizeSystem":"IN"}')).toEqual({ currency: "JPY", sizeSystem: "IN" });
   });
 
   it("falls back per field on bad values and corrupt JSON", () => {
-    expect(parseDisplayPrefs('{"showUsd":"yes","sizeSystem":"EU"}')).toEqual(DEFAULT_DISPLAY_PREFS);
+    expect(parseDisplayPrefs('{"currency":"KRW","sizeSystem":"EU"}')).toEqual(DEFAULT_DISPLAY_PREFS);
     expect(parseDisplayPrefs("{not json")).toEqual(DEFAULT_DISPLAY_PREFS);
   });
 });

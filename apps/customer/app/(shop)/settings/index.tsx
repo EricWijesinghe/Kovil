@@ -4,8 +4,9 @@ import { router } from "expo-router";
 import { View } from "react-native";
 import { useT } from "../../../src/i18n";
 import { useDisplayPrefs, type SizeSystem } from "../../../src/prefs/displayPrefs";
+import { DISPLAY_CURRENCIES } from "../../../src/fx/fxMath";
 
-/** Display settings kept on this device: USD hint next to KRW prices, and the size unit. */
+/** Display settings kept on this device: the second price currency next to KRW, and the size unit. */
 export default function SettingsScreen() {
   const { t } = useT();
   const [prefs, update] = useDisplayPrefs();
@@ -18,11 +19,11 @@ export default function SettingsScreen() {
       <Txt variant="title">{t("mypage.settings.title")}</Txt>
       <GlassCard>
         <Txt variant="caption" dim>{t("mypage.settings.currency")}</Txt>
-        <Chip
-          label={t("mypage.settings.showUsd")}
-          selected={prefs.showUsd}
-          onPress={() => update({ showUsd: !prefs.showUsd })}
-        />
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
+          {DISPLAY_CURRENCIES.map((c) => (
+            <Chip key={c} label={c} selected={prefs.currency === c} onPress={() => update({ currency: c })} />
+          ))}
+        </View>
       </GlassCard>
       <GlassCard>
         <Txt variant="caption" dim>{t("mypage.settings.sizeSystem")}</Txt>
