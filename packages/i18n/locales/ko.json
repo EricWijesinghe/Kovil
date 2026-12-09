@@ -1883,7 +1883,7 @@
     },
     "deleteProduct": "상품 삭제",
     "suspendUser": "계정 정지",
-    "keepReport": null
+    "keepReport": "유지 (신고 기각)"
   },
   "media": {
     "title": "이미지 검수",
