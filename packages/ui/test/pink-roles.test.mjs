@@ -4,11 +4,10 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
-// Design rule: Kovil Pink #FF3E8A is for points only (discount, coupon, selection, pay). Decorative use is a violation.
+// Design rule (P3, guide v1.3 2.1): Kovil Pink #FF3E8A is for points only (selection, pay, NEW, logo). Decorative use is a violation.
 const tokens = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "tokens.json"), "utf8"));
 const PINK = "#FF3E8A";
-// Roles that may carry the pink: selection/pay fills, the deal CTA gradient end, and the filled wishlist heart.
-const ALLOWED = ["color.brand.bg", "color.light.brand.bg", "color.saffronDeep", "color.rose"];
+const ALLOWED = ["color.brand.bg", "color.light.brand.bg"];
 
 /** Pure: dotted paths of every DTCG leaf whose $value equals `hex` (case-insensitive). */
 function leavesWith(node, hex, path = []) {

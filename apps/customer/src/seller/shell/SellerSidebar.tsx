@@ -38,5 +38,5 @@ const styles = StyleSheet.create({
   content: { paddingVertical: 24, paddingHorizontal: 16, gap: 20 },
   group: { gap: 4 },
   item: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: 10, borderStartWidth: 3, borderStartColor: "transparent" },
-  itemActive: { borderStartColor: color.rose },
+  itemActive: { borderStartColor: color.brand.bg },
 });
