@@ -169,6 +169,7 @@ export default function ProductScreen() {
           </Txt>
           <Txt variant="title">{showOriginal ? (p.originalTitle ?? p.title) : p.title}</Txt>
           <Price krw={p.priceKrw} compareAtKrw={p.compareAtKrw} size="display" />
+          <Txt variant="caption" dim>{t("payment.notice.productKrw")}</Txt>
           <Button
             label={t("coupon.product.button")}
             kind="glass"

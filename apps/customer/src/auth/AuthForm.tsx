@@ -11,8 +11,9 @@ import { AgeBlock } from "./AgeBlock";
 import { SocialSignIn } from "./SocialSignIn";
 import { ForgotPassword } from "./ForgotPassword";
 import { PasswordRules } from "./PasswordRules";
-import { TermsDoc } from "./TermsDoc";
-import { isBirthDate, isEmail, isKrMobile, isOtpCode, isPassword, isSignupAgeAllowed, safeReturnTo } from "./validate";
+import { TermsChecklist } from "./TermsChecklist";
+import { NO_TERMS, requiredAgreed, type TermsState } from "./termsAgreement";
+import { isBirthDate, isEmail, isKrMobile, isOtpCode, isPassword, passwordsMatch, isSignupAgeAllowed, safeReturnTo } from "./validate";
 
 type Method = "password" | "emailOtp" | "phoneOtp";
 type Intent = "in" | "up";
@@ -25,11 +26,9 @@ export function AuthForm({ intent, returnTo }: { intent: Intent; returnTo?: stri
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [passwordConfirm, setPasswordConfirm] = useState("");
   const [birthDate, setBirthDate] = useState("");
-  const [terms, setTerms] = useState(false);
-  const [privacy, setPrivacy] = useState(false);
-  const [marketing, setMarketing] = useState(false);
-  const [viewTerms, setViewTerms] = useState(false);
+  const [agreed, setAgreed] = useState<TermsState>(NO_TERMS);
   const [forgot, setForgot] = useState(false);
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
@@ -76,15 +75,16 @@ export function AuthForm({ intent, returnTo }: { intent: Intent; returnTo?: stri
     if (method === "password") {
       if (intent === "up") {
         if (!isEmail(email) || !isPassword(password)) return setError(t("auth.error.PASSWORD_TOO_SHORT"));
+        if (!passwordsMatch(password, passwordConfirm)) return setError(t("auth.error.PASSWORD_MISMATCH"));
         if (!isBirthDate(birthDate)) return setError(t("auth.error.AGE_RESTRICTED"));
-        if (!terms || !privacy) return setError(t("auth.error.CONSENT_REQUIRED"));
+        if (!requiredAgreed(agreed)) return setError(t("auth.error.CONSENT_REQUIRED"));
         return signIn(() =>
           signUpWithPassword({
             email,
             password,
             name: name.trim(),
             birthDate,
-            consents: { terms, privacy, marketing, termsVersion: TERMS_VERSION },
+            consents: { terms: agreed.terms, privacy: agreed.privacy, marketing: agreed.marketing, termsVersion: TERMS_VERSION },
           }),
         );
       }
@@ -117,22 +117,14 @@ export function AuthForm({ intent, returnTo }: { intent: Intent; returnTo?: stri
       {method !== "phoneOtp" ? <Field label={t("auth.email")} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" /> : null}
       {method === "password" ? <Field label={t("auth.password")} value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" /> : null}
       {isPasswordUp ? <PasswordRules password={password} /> : null}
+      {isPasswordUp ? <Field label={t("auth.passwordConfirm")} value={passwordConfirm} onChangeText={setPasswordConfirm} secureTextEntry autoComplete="password" /> : null}
       {method === "password" && intent === "in" ? (
         <Press onPress={() => setForgot(true)} accessibilityRole="link">
           <Txt variant="caption" dim>{t("auth.forgot.link")}</Txt>
         </Press>
       ) : null}
       {isPasswordUp ? <Field label={t("auth.birthDate")} value={birthDate} onChangeText={setBirthDate} placeholder="YYYY-MM-DD" keyboardType="numbers-and-punctuation" /> : null}
-      {isPasswordUp ? (
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
-          <Chip label={t("auth.consent.required")} selected={terms && privacy} onPress={() => { const next = !(terms && privacy); setTerms(next); setPrivacy(next); }} />
-          <Chip label={t("auth.consent.marketing")} selected={marketing} onPress={() => setMarketing(!marketing)} />
-          <Press onPress={() => setViewTerms(!viewTerms)} accessibilityRole="button">
-            <Txt variant="caption" tone={color.brand.text}>{t("auth.terms.view")}</Txt>
-          </Press>
-        </View>
-      ) : null}
-      {isPasswordUp && viewTerms ? <TermsDoc title={t("auth.terms.title")} /> : null}
+      {isPasswordUp ? <TermsChecklist value={agreed} onChange={setAgreed} /> : null}
       {method === "phoneOtp" ? <Field label={t("auth.phone")} value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoComplete="tel" /> : null}
       {method !== "password" && sent ? <Field label={t("auth.code")} value={code} onChangeText={setCode} keyboardType="number-pad" maxLength={6} /> : null}
       {error ? <Txt variant="caption" tone={color.danger}>{error}</Txt> : null}
