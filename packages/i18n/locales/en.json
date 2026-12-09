@@ -1440,13 +1440,58 @@
       "perUserLimit": "Per-user limit",
       "totalQuota": "Total quota (blank = unlimited)",
       "sellerUserId": "Seller user ID",
-      "generatedCode": "Coupon code (shown once): {{code}}",
+      "generatedCode": "Coupon code (shown once): {code}",
       "pause": "Pause",
       "resume": "Resume",
       "issue": "Issue to users",
       "userIds": "User IDs (comma separated)",
-      "issued": "Issued to {{count}} users",
-      "redeemed": "Used {{used}} / {{quota}}"
+      "issued": "Issued to {count} users",
+      "redeemed": "Used {used} / {quota}",
+      "fundingPlatform": "Kovil (admin-issued)",
+      "kindFixed": "Fixed amount",
+      "kindPercent": "Percent",
+      "fundingLabel": {
+        "PLATFORM": "Kovil-funded",
+        "SELLER": "Seller-funded"
+      },
+      "kindLabel": {
+        "FIXED": "Fixed amount",
+        "PERCENT": "Percent"
+      },
+      "relativeValidity": "Period",
+      "relativeHint": "{days} days from start (instead of an end date)",
+      "empty": "No coupons yet.",
+      "error": {
+        "name": "Enter a name (up to 120 characters)",
+        "code": "Code: 4-32 letters or digits",
+        "sellerUserId": "Enter a seller user ID",
+        "value": "Enter an amount above 0",
+        "percent": "Percent must be 1 to 100",
+        "cap": "Enter a cap above 0",
+        "minSpend": "Min. spend must be 0 or more",
+        "dates": "End must be after start",
+        "perUserLimit": "Per-user limit must be above 0",
+        "totalQuota": "Total quota must be above 0"
+      }
+    },
+    "review": {
+      "tabAll": "All coupons",
+      "tabSeller": "Seller review",
+      "alert": "Seller coupons are over {threshold}% of active coupons. Review before approving more.",
+      "share": "{seller} of {active} active coupons are seller-funded ({share}%).",
+      "empty": "No seller coupons yet.",
+      "seller": "Seller {id}",
+      "stop": "Stop coupon",
+      "stopped": "Stopped",
+      "stopConfirm": "Stop \"{name}\"? A stopped coupon cannot be claimed, applied or resumed."
+    },
+    "stacking": {
+      "title": "Duplicate coupon rule",
+      "onePerFunding": "One platform + one seller coupon",
+      "allowDuplicates": "Allow duplicate coupons",
+      "save": "Save rule",
+      "hint": "Applies to checkout previews and new reservations.",
+      "saved": "Duplicate coupon rule saved."
     }
   },
   "recs": {
@@ -2615,7 +2660,17 @@
     "confirm": "Save and send notice",
     "history": "Rate history",
     "historyEmpty": "No rate versions yet.",
-    "scheduled": "(scheduled)"
+    "scheduled": "(scheduled)",
+    "col": {
+      "item": "Item",
+      "change": "Change",
+      "effective": "Effective"
+    },
+    "previewTitle": "Seller notice preview (sent automatically)",
+    "changedBy": "by admin #{id}",
+    "changedOn": "changed {date}",
+    "payNote": "Buyers pay no extra amount. Overseas card is always charged separately.",
+    "payDeduct": "Deducted from seller settlement by payment method."
   },
   "productDelete": {
     "open": "Delete",
@@ -2927,6 +2982,128 @@
     "placeholder": {
       "title": "Coming soon",
       "body": "This screen is part of the next seller center release."
+    },
+    "chat": {
+      "title": "Chat & claims",
+      "threadsLabel": "Inquiries",
+      "tab": {
+        "all": "All {count}",
+        "waiting": "Awaiting reply {count}",
+        "claim": "Claims {count}"
+      },
+      "loading": "Loading…",
+      "loadError": "Could not load conversations.",
+      "empty": "No inquiries yet.",
+      "claimBadge": "Claim",
+      "delayed": "Reply late",
+      "noMessages": "No messages.",
+      "selectThread": "Select a conversation.",
+      "showOriginal": "Show original",
+      "helpRequested": "The buyer asked Kovil for help · {at}",
+      "messagesError": "Could not load messages.",
+      "noMessagesYet": "No messages yet.",
+      "translated": "Translated",
+      "composerLabel": "Reply",
+      "composerHint": "Write in Korean; it is translated into the buyer's language.",
+      "sendError": "Could not send. Please try again.",
+      "send": "Send",
+      "side": {
+        "title": "Inquiry details",
+        "order": "Order no.",
+        "none": "No linked order",
+        "reply": "Reply",
+        "onTime": "On time",
+        "delayed": "Reply late · {at}",
+        "last": "Last message"
+      }
+    },
+    "claim": {
+      "loading": "Loading claim…",
+      "none": "No claim is linked to this conversation.",
+      "nextStep": "Go to next step",
+      "backToSummary": "Back to claim summary",
+      "summaryTitle": "Claim summary",
+      "cancel": "Cancel",
+      "approveNotice": "After approval, the next step is registering the return shipment.",
+      "btn": {
+        "approve": "Approve",
+        "reject": "Reject"
+      },
+      "status": {
+        "REQUESTED": "Awaiting decision · approve or reject",
+        "REJECTED": "Rejected",
+        "APPROVED": "Approved · return shipment pending",
+        "PICKUP_SCHEDULED": "Return in transit",
+        "RECEIVED": "Return received · inspection pending",
+        "COMPLETED": "Completed",
+        "INSPECTION_FAILED": "Inspection failed"
+      },
+      "kind": {
+        "RETURN": "Return · refund",
+        "EXCHANGE": "Exchange"
+      },
+      "reason": {
+        "SIZE_MISMATCH": "Size does not fit",
+        "DEFECTIVE": "Defective",
+        "WRONG_ITEM": "Wrong item shipped",
+        "NOT_AS_DESCRIBED": "Not as described",
+        "CHANGED_MIND": "Changed mind"
+      },
+      "field": {
+        "order": "Order no.",
+        "kind": "Type",
+        "reason": "Reason",
+        "qty": "Quantity",
+        "requested": "Filed",
+        "helpDue": "Decision due",
+        "refund": "Refund amount",
+        "rejectReason": "Rejection reason"
+      },
+      "error": {
+        "conflict": "This claim was already handled. Please refresh.",
+        "generic": "Could not process. Please try again."
+      },
+      "reject": {
+        "title": "Reject claim",
+        "reasonLabel": "Rejection reason (sent to the buyer)",
+        "reasonRequired": "Please describe the reason.",
+        "hint": "Written in Korean, it is translated for the buyer.",
+        "placeholder": "e.g. Signs of wear, so the return conditions are not met.",
+        "helpNotice": "If the buyer asks Kovil for help, an admin joins the chat and decides.",
+        "submit": "Reject"
+      },
+      "approve": {
+        "title": "Register return shipment",
+        "notice": "Enter the carrier and tracking number to start the return.",
+        "carrier": "Carrier",
+        "tracking": "Tracking number",
+        "trackingInvalid": "Tracking number: 4 to 40 letters, digits or hyphens.",
+        "submit": "Register shipment"
+      },
+      "carrier": {
+        "CJ_LOGISTICS": "CJ Logistics",
+        "HANJIN": "Hanjin",
+        "LOTTE": "Lotte",
+        "EPOST": "Korea Post",
+        "LOGEN": "Logen",
+        "KDEXP": "Kyungdong",
+        "DAESIN": "Daesin",
+        "ILYANG": "Ilyang"
+      },
+      "confirm": {
+        "title": "Confirm return",
+        "arrivalNotice": "Press arrived when the returned item reaches you.",
+        "arrived": "Mark as arrived",
+        "passReturn": "Passing inspection requests the refund.",
+        "passExchange": "Passing inspection adds the replacement to the order.",
+        "pass": "Pass inspection",
+        "failNote": "Failure note (optional)",
+        "fail": "Fail inspection and close"
+      },
+      "outcome": {
+        "exchange": "The replacement has been added to the order.",
+        "refund": "Refund of {amount} KRW requested."
+      }
     }
   }
 }

@@ -1,10 +1,10 @@
 import { Failed, Loading, Screen, Txt, color } from "@kovil/ui";
-import { router, useLocalSearchParams } from "expo-router";
+import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import { useT } from "../../../i18n";
 import { useAsyncData } from "../../money/useAsyncData";
 import { getSellerProduct, submitSellerProduct, type SellerProductRef } from "../../wizard/sellerApi";
-import { ProductSubmitWizard, RejectionNotice } from "../../wizard/ProductSubmitWizard";
+import { RejectionNotice } from "../../wizard/RejectionNotice";
 import { useSession } from "../../../session/SessionProvider";
 
 /** New product: the six-step wizard. With ?id=, a rejected product shows its reviewer note and resubmits. */
@@ -14,7 +14,7 @@ export default function ProductWizardScreen() {
   return (
     <Screen>
       <Txt variant="title">{t("seller.newProduct")}</Txt>
-      {id ? <RejectedProduct id={id} /> : <ProductSubmitWizard />}
+      {id ? <RejectedProduct id={id} /> : <Redirect href="/(seller)/register" />}
     </Screen>
   );
 }
