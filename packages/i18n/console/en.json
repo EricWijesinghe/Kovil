@@ -68,6 +68,7 @@
   "pts.policy.footer.expiry.before": "Valid for",
   "pts.policy.footer.expiry.after": "months from the earn date",
   "pts.policy.footer.minUse": "points minimum to use",
+  "today.tab.reported": "Reported products",
   "chatDeadline.navLabel": "Chat escalations",
   "chatDeadline.title": "Chat escalations",
   "chatDeadline.subtitle": "Chats where the seller did not reply within 24 business hours. Kovil support joins these.",
