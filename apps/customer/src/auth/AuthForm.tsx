@@ -1,13 +1,14 @@
 import { Button, Chip, color, Field, GlassCard, Press, Txt, space } from "@kovil/ui";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { ApiError } from "../api/client";
 import type { Session } from "../api/types";
-import { requestEmailOtp, requestPhoneOtp, signInWithPassword, signUpWithPassword, verifyOtp } from "../api/auth";
+import { getSignInOptions, requestEmailOtp, requestPhoneOtp, signInWithPassword, signUpWithPassword, verifyOtp } from "../api/auth";
 import { useT } from "../i18n";
 import { useSession } from "../session/SessionProvider";
 import { AgeBlock } from "./AgeBlock";
+import { SocialSignIn } from "./SocialSignIn";
 import { ForgotPassword } from "./ForgotPassword";
 import { PasswordRules } from "./PasswordRules";
 import { TermsDoc } from "./TermsDoc";
@@ -35,6 +36,13 @@ export function AuthForm({ intent, returnTo }: { intent: Intent; returnTo?: stri
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | undefined>(undefined);
+  const [kakaoClientId, setKakaoClientId] = useState<string | null>(null);
+
+  // Dormant by default: a failed options call leaves Kakao hidden rather than blocking sign-in.
+  useEffect(() => {
+    if (intent !== "in") return;
+    getSignInOptions().then((o) => setKakaoClientId(o.kakaoClientId)).catch(() => setKakaoClientId(null));
+  }, [intent]);
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
@@ -99,6 +107,7 @@ export function AuthForm({ intent, returnTo }: { intent: Intent; returnTo?: stri
   return (
     <GlassCard strong style={{ padding: space.xl }}>
       <Txt variant="title">{title}</Txt>
+      {intent === "in" ? <SocialSignIn kakaoClientId={kakaoClientId} onEmail={() => setMethod("password")} /> : null}
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
         {(["password", "emailOtp", "phoneOtp"] as const).map((m) => (
           <Chip key={m} label={t(`auth.method.${m}`)} selected={method === m} onPress={() => { setMethod(m); setSent(false); setError(undefined); }} />
