@@ -22,11 +22,11 @@ describe("isAdminAccount", () => {
 
 describe("grantableConsoleRoles", () => {
   it("lets DEVELOPER move a staff account to any other console role", () => {
-    expect(grantableConsoleRoles(me("DEVELOPER"), user({ role: "STAFF" }))).toEqual(["ADMIN", "DEVELOPER"]);
+    expect(grantableConsoleRoles(me("DEVELOPER"), user({ role: "STAFF" }))).toEqual(["FINANCE", "ADMIN", "DEVELOPER"]);
   });
 
-  it("never lets ADMIN grant ADMIN or DEVELOPER", () => {
-    expect(grantableConsoleRoles(me("ADMIN"), user({ role: "STAFF" }))).toEqual([]);
+  it("lets ADMIN grant only FINANCE below itself, never ADMIN or DEVELOPER", () => {
+    expect(grantableConsoleRoles(me("ADMIN"), user({ role: "STAFF" }))).toEqual(["FINANCE"]);
   });
 
   it("never lets anyone change their own role", () => {

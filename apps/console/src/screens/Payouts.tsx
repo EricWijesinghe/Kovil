@@ -9,7 +9,7 @@ import { t } from "../i18n/useT";
 import { Gate } from "../ui/Gate";
 import { Badge, Button, Failed, Field, Loading, PageTitle, Panel, EmptyState } from "../ui/primitives";
 import { useSession } from "../auth/useSession";
-import { canDecidePayout, needsStepUp, PAYOUT_STATUSES, reportDateParam } from "../payouts/payoutRules";
+import { canDecidePayout, canProposePayoutBatch, needsStepUp, PAYOUT_STATUSES, reportDateParam } from "../payouts/payoutRules";
 import type { Payout, PayoutStatus } from "../api/types";
 
 export function PayoutsScreen() {
@@ -24,6 +24,7 @@ function PayoutsView() {
   const [status, setStatus] = useState<PayoutStatus>("PROPOSED");
   const [busyId, setBusyId] = useState<string>();
   const [error, setError] = useState<string>();
+  const [notice, setNotice] = useState<string>();
   const q = useQuery({ queryKey: ["payouts", status], queryFn: () => api.payouts(status) });
   const { prompt, modal } = useStepUp();
 
@@ -41,10 +42,26 @@ function PayoutsView() {
     }
   };
 
+  const proposeBatch = async () => {
+    setError(undefined);
+    setNotice(undefined);
+    try {
+      const result = await api.proposePayoutBatch();
+      setNotice(t("pay.batchCreated", { count: result.proposed }));
+      await qc.invalidateQueries({ queryKey: ["payouts"] });
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+  };
+
   return (
     <>
       <PageTitle>{t("pay.title")}</PageTitle>
       {modal}
+      {me && canProposePayoutBatch(me.role) ? (
+        <Button className="mb-4" onClick={() => void proposeBatch()}>{t("pay.proposeBatch")}</Button>
+      ) : null}
+      {notice ? <p role="status" className="mb-3 text-sm">{notice}</p> : null}
       <div role="tablist" className="mb-4 flex flex-wrap gap-2">
         {PAYOUT_STATUSES.map((s) => (
           <Button key={s} variant={s === status ? "primary" : "ghost"} aria-pressed={s === status} onClick={() => setStatus(s)}>
