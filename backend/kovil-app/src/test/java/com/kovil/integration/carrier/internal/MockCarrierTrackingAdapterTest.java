@@ -8,8 +8,8 @@ import com.kovil.integration.carrier.api.CarrierStatus;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
-import org.springframework.mock.env.MockEnvironment;
 import org.junit.jupiter.api.Test;
+import org.springframework.mock.env.MockEnvironment;
 
 class MockCarrierTrackingAdapterTest {
 

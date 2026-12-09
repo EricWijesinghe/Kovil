@@ -1,7 +1,7 @@
 package com.kovil.translation.internal;
 
-import com.kovil.translation.api.TranslationApi;
 import com.kovil.shared.config.NonProdAdapters;
+import com.kovil.translation.api.TranslationApi;
 import com.kovil.translation.api.TranslationProvider;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
