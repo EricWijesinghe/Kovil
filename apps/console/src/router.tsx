@@ -30,8 +30,6 @@ import { SellerApplicationsScreen } from "./screens/SellerApplications";
 import { ReturnsScreen } from "./screens/Returns";
 import { DealManagerScreen } from "./deals/DealManagerScreen";
 import { SupportQueueScreen } from "./support/SupportQueueScreen";
-import { AdsCampaignsScreen } from "./screens/ads/AdsCampaignsScreen";
-import { AdsCampaignDetailScreen } from "./screens/ads/AdsCampaignDetailScreen";
 import { CmsPagesScreen } from "./screens/cms/CmsPagesScreen";
 import { CmsPageEditorScreen } from "./screens/cms/CmsPageEditorScreen";
 import { FunnelScreen } from "./screens/analytics/FunnelScreen";
@@ -101,8 +99,6 @@ const routeTree = rootRoute.addChildren([
   route("/review-reports", ReviewReportsScreen, "reviewReports"),
   route("/seller-applications", SellerApplicationsScreen, "sellerApplications"),
   route("/returns", ReturnsScreen, "returns"),
-  route("/ads/campaigns", AdsCampaignsScreen, "ads"),
-  route("/ads/campaigns/$id", AdsCampaignDetailScreen, "ads"),
   route("/cms/pages", CmsPagesScreen, "cms"),
   route("/cms/pages/$id", CmsPageEditorScreen, "cms"),
   route("/payouts", PayoutsScreen, "payouts"),

@@ -1,6 +1,5 @@
 package com.kovil.content;
 
-import com.kovil.ads.UrlPolicy;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
