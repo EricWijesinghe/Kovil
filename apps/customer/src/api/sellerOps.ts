@@ -24,6 +24,8 @@ export interface ReturnView {
   rejectReason: string | null;
   /** Set when the buyer asked Kovil for help with a rejection. */
   helpRequestedAt: string | null;
+  /** Buyer's free-text note on the claim (S-27). */
+  reasonNote: string;
 }
 
 export interface PickupInfoView {

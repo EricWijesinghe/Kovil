@@ -51,4 +51,8 @@ describe("reject reason presets", () => {
     expect(canSubmitReject("")).toBe(false);
     expect(canSubmitReject("Signs of wear")).toBe(true);
   });
+
+  it("keeps the reason required even when a preset is picked and cleared", () => {
+    expect(validateRejectReason("")).toBe("sellerOps.errors.reasonRequired");
+  });
 });

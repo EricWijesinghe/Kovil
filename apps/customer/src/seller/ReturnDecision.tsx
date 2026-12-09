@@ -1,4 +1,4 @@
-import { Button, Chip, Field, Txt, color } from "@kovil/ui";
+import { Button, Chip, Field, Txt, color, space } from "@kovil/ui";
 import { useState } from "react";
 import { View } from "react-native";
 import { approveReturn, rejectReturn } from "../api/sellerOps";
@@ -26,7 +26,7 @@ export function ReturnDecision({ id, onChanged }: { id: string; onChanged: () =>
     <>
       <Button label={t("sellerOps.returns.approve")} busy={busy} onPress={() => token && void run(() => approveReturn(token, id))} />
       <Txt variant="caption">{t("sellerOps.reject.quickReasons")}</Txt>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
         {REJECT_PRESET_IDS.map((id) => (
           <Chip key={id} label={t(`sellerOps.reject.preset.${id}`)} onPress={() => setReason(t(`sellerOps.reject.preset.${id}`))} />
         ))}
