@@ -12,6 +12,9 @@ final class PeriodDiscountRules {
 
   static final int MIN_PERCENT = 1;
   static final int MAX_PERCENT = 90;
+  /** Discounted unit prices are floored to this step (ADR-091), so the displayed price is what is charged. */
+  static final long PRICE_STEP_KRW = 10L;
+  static final long MIN_PRICE_KRW = 1L;
 
   private PeriodDiscountRules() {}
 
@@ -28,10 +31,13 @@ final class PeriodDiscountRules {
   }
 
   /**
-   * Discounted selling price. Reuses the shared percent math; the price never drops below 1 KRW.
+   * Discounted selling price: the pre-discount price less the shared percent math, floored to a
+   * 10 KRW step (ADR-091). Never below 1 KRW.
    */
   static long discountedPrice(long prePriceKrw, int percent) {
-    return prePriceKrw - DiscountCalculator.percentOff(prePriceKrw, percent);
+    long raw = prePriceKrw - DiscountCalculator.percentOff(prePriceKrw, percent);
+    long floored = raw / PRICE_STEP_KRW * PRICE_STEP_KRW;
+    return Math.max(MIN_PRICE_KRW, floored);
   }
 
   static boolean endsBy(PeriodDiscount discount, Instant now) {
