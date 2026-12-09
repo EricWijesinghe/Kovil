@@ -44,6 +44,7 @@ class SellerReturnExchangeTest {
           mock(ApplicationEventPublisher.class),
           mock(com.kovil.timedeal.api.TimeDealApi.class),
           mock(ReturnQuoteService.class),
+          mock(com.kovil.address.api.CourierAddressPort.class),
           mock(FieldCipher.class),
           Clock.systemUTC(),
           shipments,

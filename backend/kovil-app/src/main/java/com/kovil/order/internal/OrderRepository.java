@@ -451,14 +451,15 @@ class OrderRepository {
 
   /**
    * Flags seller groups still unshipped whose payment time passes {@code due}, and returns them
-   * once. Rows paid before the cutoff are locked (SKIP LOCKED) and flagged in the same
-   * transaction, so a second run or a concurrent instance skips them. The cutoff only narrows the
-   * scan; {@code due} applies the business-day deadline, which SQL cannot express simply.
+   * once. Rows paid before the cutoff are locked (SKIP LOCKED) and flagged in the same transaction,
+   * so a second run or a concurrent instance skips them. The cutoff only narrows the scan; {@code
+   * due} applies the business-day deadline, which SQL cannot express simply.
    */
   List<DelayedGroup> claimShipDelays(
       Instant cutoff, Instant now, int limit, Predicate<Instant> due) {
     List<DelayedGroup> claimed =
-        jdbc.sql(
+        jdbc
+            .sql(
                 """
                 SELECT so.id, so.order_id, o.buyer_id, o.paid_at
                 FROM seller_orders so JOIN orders o ON o.id = so.order_id
