@@ -65,11 +65,11 @@ export interface SellerProductPatch {
   brand?: string;
   categoryId?: string;
   fit?: Fit;
-  /** A full chart replaces the saved one; omitted keeps it. */
+  /** Sent only when there are options: the server replaces the whole list. */
+  variants?: { size: string; color: string; stock: number }[];
   sizeChart?: SizeRow[];
   /** Seller's own English title; blank clears it so machine translation is used again. */
   titleEn?: string;
-  /** Photo URLs; a full list replaces the saved one, omitted keeps it. */
   images?: string[];
 }
 

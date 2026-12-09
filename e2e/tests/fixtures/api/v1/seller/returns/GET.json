@@ -1,0 +1,19 @@
+{
+  "body": [
+    {
+      "id": "01938a00-0000-7000-8000-000000000301",
+      "orderId": "01938a00-0000-7000-8000-0000000000f2",
+      "sellerOrderId": "01938a00-0000-7000-8000-000000000201",
+      "orderLineId": "01938a00-0000-7000-8000-000000000101",
+      "kind": "RETURN",
+      "reasonCode": "SIZE_MISMATCH",
+      "qty": 1,
+      "status": "REQUESTED",
+      "refundAmountKrw": null,
+      "replacementLineId": null,
+      "pickupCarrier": null,
+      "pickupTrackingNo": null,
+      "requestedAt": "2026-12-07T09:30:00+09:00"
+    }
+  ]
+}

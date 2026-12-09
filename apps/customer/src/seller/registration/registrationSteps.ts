@@ -2,8 +2,9 @@ import type { ComponentType } from "react";
 import { BasicsRegStep } from "./BasicsRegStep";
 import { CategoryBrandRegStep } from "./CategoryBrandRegStep";
 import { ExposureRegStep } from "./ExposureRegStep";
-import { cosmeticErrors, imageErrors, isCosmeticCategory, type RegDraft } from "./regDraft";
-import { ImagesRegStep } from "./ImagesRegStep";
+import { cosmeticErrors, isCosmeticCategory, optionErrors, photoRegErrors, type RegDraft } from "./regDraft";
+import { OptionsRegStep } from "./OptionsRegStep";
+import { PhotosRegStep } from "./PhotosRegStep";
 import { CosmeticRegStep } from "./CosmeticRegStep";
 import { sizeMeasureErrors } from "./sizeMeasure";
 import { SizeMeasureRegStep } from "./SizeMeasureRegStep";
@@ -45,16 +46,22 @@ export const REG_STEPS: RegStep[] = [
     ],
   },
   {
+    id: "photos",
+    labelKey: "seller.reg.step.photos",
+    Component: PhotosRegStep,
+    validate: photoRegErrors,
+  },
+  {
+    id: "options",
+    labelKey: "seller.reg.step.options",
+    Component: OptionsRegStep,
+    validate: optionErrors,
+  },
+  {
     id: "sizeMeasure",
     labelKey: "seller.reg.step.sizeMeasure",
     Component: SizeMeasureRegStep,
     validate: (d) => sizeMeasureErrors(d.sizeChart),
-  },
-  {
-    id: "images",
-    labelKey: "seller.reg.step.images",
-    Component: ImagesRegStep,
-    validate: imageErrors,
   },
   {
     id: "translation",

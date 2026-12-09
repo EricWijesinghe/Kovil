@@ -39,7 +39,7 @@ final class ProductDraftValidator {
     require(d.fit() != null && FITS.contains(d.fit()), "fit");
     require(d.originCountry() == null || d.originCountry().matches("[A-Z]{2}"), "originCountry");
     validatePrice(d.priceKrw(), d.compareAtKrw());
-    validateVariants(d.variants());
+    validateDraftVariants(d.variants());
     validateSizeChart(d.sizeChart());
     validateImages(d.images());
   }
@@ -82,6 +82,14 @@ final class ProductDraftValidator {
     require(compare == null || compare >= price, "compareAtKrw");
   }
 
+  /** A draft may start without options; the submit check requires at least one (S-13). */
+  static void validateDraftVariants(List<VariantDraft> variants) {
+    require(variants != null, "variants");
+    if (!variants.isEmpty()) {
+      validateVariants(variants);
+    }
+  }
+
   static void validateVariants(List<VariantDraft> variants) {
     require(variants != null && !variants.isEmpty() && variants.size() <= MAX_VARIANTS, "variants");
     Set<String> seen = new HashSet<>();
@@ -110,11 +118,6 @@ final class ProductDraftValidator {
               && nonNegative(row.sleeveCm()),
           "sizeChart measurement");
     }
-  }
-
-  /** s-reg-done: at least one representative image before the automatic check. */
-  static void requireImage(List<String> images) {
-    require(!images.isEmpty(), "images required");
   }
 
   /**

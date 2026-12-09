@@ -63,6 +63,23 @@ class ProductSubmitAutoCheckTest {
     verify(events, never()).publishEvent(any(ProductApproved.class));
   }
 
+  @Test
+  void draftWithoutOptionsOrImageReportsEveryMissingPartAndStaysDraft() {
+    ProductSellerService service =
+        service(
+            List.of(
+                new VariantRequiredRule(products),
+                new ImageRequiredRule(products),
+                new ProhibitedWordRule()));
+    stubDraft();
+
+    assertThatThrownBy(() -> service.submit(SELLER, PUBLIC_ID))
+        .isInstanceOfSatisfying(
+            ApiException.class,
+            e -> assertThat(e.getMessage()).isEqualTo("MISSING_VARIANT,MISSING_IMAGE"));
+    verify(products, never()).setStatus(anyLong(), any(), any(), any());
+  }
+
   private ProductSellerService service(List<ProductValidationRule> rules) {
     SellerApi sellers = mock(SellerApi.class);
     when(sellers.isApprovedSeller(SELLER)).thenReturn(true);
@@ -90,22 +107,11 @@ class ProductSubmitAutoCheckTest {
     verify(products, never()).setStatus(anyLong(), any(), any(), any());
   }
 
-  @Test
-  void submitRefusesDraftWithoutRepresentativeImage() {
-    ProductSellerService service = service(List.of(input -> Optional.empty()));
-    stubDraft();
-    when(products.images(42L)).thenReturn(List.of());
-
-    assertThatThrownBy(() -> service.submit(SELLER, PUBLIC_ID)).isInstanceOf(ApiException.class);
-    verify(products, never()).setStatus(anyLong(), any(), any(), any());
-  }
-
   private static BigDecimal dec(String v) {
     return new BigDecimal(v);
   }
 
   private void stubDraft() {
-    when(products.images(42L)).thenReturn(List.of("https://cdn.example/1.jpg"));
     ProductRow draft =
         new ProductRow(
             42L,

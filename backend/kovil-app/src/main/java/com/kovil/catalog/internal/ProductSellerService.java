@@ -14,7 +14,6 @@ import com.kovil.seller.api.SellerApi;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.web.CursorPage;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -194,13 +193,12 @@ public class ProductSellerService {
     ProductRow row = owned(publicId, sellerUserId);
     ProductStatus next = row.status().moveTo(ProductStatus.PENDING_REVIEW);
     ProductDraftValidator.requireMeasurements(products.sizeChart(row.id()));
-    ProductDraftValidator.requireImage(products.images(row.id()));
-    Optional<String> violation =
-        autoApproval.firstViolation(
+    List<String> violations =
+        autoApproval.violations(
             new ProductCheckInput(
                 row.title(), row.description(), row.brand(), row.id(), row.categoryId()));
-    if (violation.isPresent()) {
-      throw CatalogErrors.autoCheckFailed(violation.get());
+    if (!violations.isEmpty()) {
+      throw CatalogErrors.autoCheckFailed(String.join(",", violations));
     }
     products.setStatus(row.id(), next.moveTo(ProductStatus.LIVE), null, null);
     events.publishEvent(new ProductApproved(publicId, sellerUserId));

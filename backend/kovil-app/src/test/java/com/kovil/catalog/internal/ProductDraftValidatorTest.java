@@ -58,6 +58,46 @@ class ProductDraftValidatorTest {
   }
 
   @Test
+  void draftMayStartWithoutOptionsButListMustExist() {
+    assertThatCode(() -> ProductDraftValidator.validateDraftVariants(List.of()))
+        .doesNotThrowAnyException();
+    assertThatThrownBy(() -> ProductDraftValidator.validateDraftVariants(null))
+        .isInstanceOf(ApiException.class);
+  }
+
+  @Test
+  void patchStillRequiresOptionsWhenProvided() {
+    assertThatThrownBy(() -> ProductDraftValidator.validateVariants(List.of()))
+        .isInstanceOf(ApiException.class);
+  }
+
+  @Test
+  void patchRejectsInvalidImageUrlsAndSizeChart() {
+    assertThatThrownBy(
+            () ->
+                ProductDraftValidator.validatePatch(
+                    new ProductPatch(null, null, null, null, null, null, null, List.of("ftp://x")),
+                    1_000L,
+                    null))
+        .isInstanceOf(ApiException.class);
+    assertThatCode(
+            () ->
+                ProductDraftValidator.validatePatch(
+                    new ProductPatch(
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        List.of("https://cdn.example.com/a.jpg")),
+                    1_000L,
+                    null))
+        .doesNotThrowAnyException();
+  }
+
+  @Test
   void validVariantsPass() {
     List<VariantDraft> ok =
         List.of(new VariantDraft("M", "black", 3), new VariantDraft("L", "black", 0));
@@ -74,14 +114,6 @@ class ProductDraftValidatorTest {
     SizeRow noSleeve = new SizeRow("66", dec("58"), null, dec("60"), dec("48"), null);
     assertThatThrownBy(() -> ProductDraftValidator.requireMeasurements(List.of(full, noSleeve)))
         .isInstanceOf(ApiException.class);
-  }
-
-  @Test
-  void submitNeedsAtLeastOneImage() {
-    assertThatThrownBy(() -> ProductDraftValidator.requireImage(List.of()))
-        .isInstanceOf(ApiException.class);
-    assertThatCode(() -> ProductDraftValidator.requireImage(List.of("https://cdn.example/1.jpg")))
-        .doesNotThrowAnyException();
   }
 
   @Test

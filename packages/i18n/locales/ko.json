@@ -344,6 +344,7 @@
     "browse": "둘러보기",
     "cart": "장바구니",
     "account": "계정",
+    "tabMy": "마이",
     "searchLabel": "검색",
     "searchPlaceholder": "옷, 브랜드 검색",
     "close": "닫기",
@@ -567,6 +568,9 @@
       "save": "새 비밀번호 저장",
       "done": "비밀번호를 변경했어요. 새 비밀번호로 로그인해 주세요.",
       "login": "로그인으로 이동"
+    },
+    "gate": {
+      "offer": "가입하고 첫 주문 20% 할인 받기"
     }
   },
   "seller": {
@@ -734,18 +738,34 @@
     "detail": "상세 주소",
     "save": "배송지 저장",
     "required": "입력을 확인해 주세요",
-    "phoneKrMobile": "한국 휴대폰 번호(010-xxxx-xxxx)를 입력해 주세요",
+    "phoneKrMobile": "국가번호를 고른 뒤 전화번호를 올바르게 입력해 주세요",
     "loadError": "배송지를 불러오지 못했습니다. 다시 시도해 주세요.",
     "saveError": "배송지를 저장하지 못했습니다. 다시 시도해 주세요.",
-    "limit": "배송지는 최대 20개까지 저장할 수 있습니다."
+    "limit": "배송지는 최대 20개까지 저장할 수 있습니다.",
+    "countryCode": "국가번호",
+    "phoneForeign": "해외 번호입니다. 문자나 전화가 닿지 않을 수 있으니 주문 전에 확인해 주세요.",
+    "detailNumbersOnly": "동·호수는 숫자만 입력해 주세요. 예: 101-1203"
   },
   "order": {
     "checkout": "결제하기",
     "address": "배송지",
     "addressPlaceholder": "배송지 선택은 주소 기능과 함께 제공됩니다. 배송지를 고르기 전까지 결제할 수 없습니다.",
+    "memo": {
+      "title": "택배 기사님께 전할 메모",
+      "note": "송장에 한국어로 찍혀 기사님께 전달됩니다.",
+      "LEAVE_AT_DOOR": "문 앞에 놓아 주세요",
+      "LEAVE_WITH_SECURITY": "경비실에 맡겨 주세요",
+      "TEXT_INSTEAD_OF_CALL": "전화 대신 문자 주세요",
+      "CALL_BEFORE_DELIVERY": "배송 전에 전화 주세요",
+      "entrance": "공동현관 비밀번호 (선택)",
+      "entranceInvalid": "영문, 숫자, *, # 을 20자 이내로 입력해 주세요",
+      "detailWarning": "배송지 상세주소에 영문이 있습니다. 주문 전에 숫자만 입력하도록 수정해 주세요."
+    },
     "selectAddress": "배송지 선택 (준비 중)",
     "paying": "결제창을 여는 중…",
     "payNow": "결제하기",
+    "bankAppNotice": "은행 앱에서 결제 인증을 요청할 수 있습니다.",
+    "mailOrderIntermediary": "Kovil은 통신판매중개자이며, 상품에 대한 책임은 판매자에게 있습니다.",
     "checkoutError": "결제를 시작하지 못했습니다. 장바구니를 확인하고 다시 시도해 주세요.",
     "nativePaymentPending": "앱 내 결제는 아직 지원되지 않습니다. 웹에서 결제해 주세요.",
     "paymentsSettingUp": "결제 준비 중입니다. 잠시 후 다시 시도해 주세요.",
@@ -793,7 +813,8 @@
     "trackingNo": "운송장 번호",
     "errorCarrier": "영소문자, 숫자, 밑줄 2~32자로 입력해 주세요.",
     "errorTracking": "영문, 숫자, 하이픈 4~40자로 입력해 주세요.",
-    "sellerCount": "판매자 {count}곳"
+    "sellerCount": "판매자 {count}곳",
+    "payAmount": "{amount} 결제하기"
   },
   "pay": {
     "title": "정산 지급",
@@ -1004,6 +1025,7 @@
     "openDetail": "{kind} 신청 열기",
     "requestTitle": "반품 또는 교환 신청",
     "quoteTitle": "환불 내역",
+    "refundProRata": "환불은 실제 결제 금액에 비례해 계산됩니다. 쿠폰은 환불되지 않습니다.",
     "quoteGross": "반품 상품 금액",
     "quoteRecovery": "적용되지 않는 쿠폰 할인",
     "quoteWithdrawn": "이 주문의 나머지 상품에는 쿠폰이 더 이상 적용되지 않습니다.",
@@ -1318,7 +1340,9 @@
       "virtualAccount": "가상계좌",
       "tossPay": "토스페이",
       "kakaoPay": "카카오페이",
-      "naverPay": "네이버페이"
+      "naverPay": "네이버페이",
+      "overseasCard": "해외카드",
+      "koreanCard": "국내 카드"
     },
     "va": {
       "title": "입금하면 주문이 완료됩니다",
@@ -1332,6 +1356,17 @@
     },
     "trust": {
       "line": "결제는 토스페이먼츠로 안전하게 처리돼요"
+    },
+    "notice": {
+      "krwCharge": "원화(KRW)로 청구돼요. 카드사에 따라 환율과 해외 수수료가 붙을 수 있어요.",
+      "krwRefund": "환불도 원화로 돌아와요. 내 통화 기준 금액은 다를 수 있어요.",
+      "koreanId": "다음 화면은 한국어예요. 먼저 누를 곳을 안내해 드릴게요.",
+      "bank": "주문 후 보이는 계좌로 입금해 주세요.",
+      "refundTitle": "환불 시기와 취소 영수증",
+      "refundStep1": "1. 취소·환불이 승인되면 즉시 취소 처리돼요.",
+      "refundStep2": "2. 카드사에서 3–10영업일 안에 환불이 반영돼요.",
+      "refundStep3": "3. 10영업일이 지나도 안 보이면 취소 영수증과 함께 문의해 주세요.",
+      "receipt": "승인번호가 담긴 취소 영수증을 보내 드려요."
     }
   },
   "points": {
@@ -1397,13 +1432,58 @@
       "perUserLimit": "1인당 사용 한도",
       "totalQuota": "총 수량 (비우면 무제한)",
       "sellerUserId": "판매자 사용자 ID",
-      "generatedCode": "쿠폰 코드 (한 번만 표시): {{code}}",
+      "generatedCode": "쿠폰 코드 (한 번만 표시): {code}",
       "pause": "일시 중지",
       "resume": "재개",
       "issue": "회원에게 지급",
       "userIds": "사용자 ID (쉼표 구분)",
-      "issued": "{{count}}명에게 지급됨",
-      "redeemed": "사용 {{used}} / {{quota}}"
+      "issued": "{count}명에게 지급됨",
+      "redeemed": "사용 {used} / {quota}",
+      "fundingPlatform": "코빌 발급 (관리자)",
+      "kindFixed": "정액",
+      "kindPercent": "정률",
+      "fundingLabel": {
+        "PLATFORM": "코빌 부담",
+        "SELLER": "판매자 부담"
+      },
+      "kindLabel": {
+        "FIXED": "정액",
+        "PERCENT": "정률"
+      },
+      "relativeValidity": "기간",
+      "relativeHint": "시작일부터 {days}일 (종료일 대신)",
+      "empty": "아직 쿠폰이 없어요.",
+      "error": {
+        "name": "이름을 입력해 주세요 (120자 이하)",
+        "code": "코드는 영문·숫자 4~32자예요",
+        "sellerUserId": "판매자 회원 ID를 입력해 주세요",
+        "value": "금액은 0보다 커야 해요",
+        "percent": "정률은 1~100 사이여야 해요",
+        "cap": "최대 할인액은 0보다 커야 해요",
+        "minSpend": "최소 주문금액은 0 이상이어야 해요",
+        "dates": "종료일은 시작일 이후여야 해요",
+        "perUserLimit": "인당 한도는 0보다 커야 해요",
+        "totalQuota": "총 수량은 0보다 커야 해요"
+      }
+    },
+    "review": {
+      "tabAll": "전체 쿠폰",
+      "tabSeller": "판매자 쿠폰 검토",
+      "alert": "판매자 쿠폰이 활성 쿠폰의 {threshold}%를 넘었습니다. 추가 승인 전에 검토하세요.",
+      "share": "활성 쿠폰 {active}개 중 {seller}개가 판매자 부담 쿠폰입니다 ({share}%).",
+      "empty": "아직 판매자 쿠폰이 없습니다.",
+      "seller": "판매자 {id}",
+      "stop": "쿠폰 중지",
+      "stopped": "중지됨",
+      "stopConfirm": "\"{name}\" 쿠폰을 중지할까요? 중지된 쿠폰은 받기, 적용, 재개할 수 없습니다."
+    },
+    "stacking": {
+      "title": "중복 쿠폰 규칙",
+      "onePerFunding": "플랫폼 쿠폰 1개 + 판매자 쿠폰 1개",
+      "allowDuplicates": "중복 쿠폰 허용",
+      "save": "규칙 저장",
+      "hint": "결제 미리보기와 새 예약부터 적용됩니다.",
+      "saved": "중복 쿠폰 규칙을 저장했습니다."
     }
   },
   "recs": {
@@ -1735,8 +1815,7 @@
     "privacy": "개인정보처리방침",
     "refund": "청약철회·환불 정책",
     "youth": "청소년보호정책",
-    "business": "사업자 정보",
-    "copyright": "© 2026 Eric Wijesinghe <EricWijesinghe@hotmail.com>. All rights reserved."
+    "business": "사업자 정보"
   },
   "newcomer": {
     "hub": {
@@ -2571,7 +2650,17 @@
     "confirm": "저장·발송",
     "history": "요율 변경 이력",
     "historyEmpty": "아직 변경 이력이 없어요.",
-    "scheduled": "(예정)"
+    "scheduled": "(예정)",
+    "col": {
+      "item": "항목",
+      "change": "변경",
+      "effective": "적용일"
+    },
+    "previewTitle": "판매자 공지 미리보기 (자동 발송)",
+    "changedBy": "변경 관리자 #{id}",
+    "changedOn": "변경일 {date}",
+    "payNote": "구매자에게는 추가 금액이 없어요. 해외카드는 항상 별도 부과돼요.",
+    "payDeduct": "판매자 정산에서 결제수단별로 빠져요."
   },
   "productDelete": {
     "open": "삭제",
@@ -2818,5 +2907,193 @@
     },
     "title": "커뮤니티 운영",
     "empty": "신고되었거나 숨김 처리된 게시물이 없습니다"
+  },
+  "sellerCenter": {
+    "nav": {
+      "today": "오늘 할 일",
+      "products": "상품",
+      "orders": "주문·배송",
+      "chat": "채팅·클레임",
+      "settlement": "매출·정산",
+      "store": "스토어 설정",
+      "notices": "공지",
+      "shipping": "송장 입력",
+      "cancels": "취소 요청",
+      "returns": "반품·교환",
+      "warnings": "경고·알림",
+      "leave": "판매 중단",
+      "signOut": "로그아웃"
+    },
+    "brand": {
+      "badge": "판매자 센터"
+    },
+    "lang": {
+      "toggle": "English",
+      "label": "언어"
+    },
+    "login": {
+      "title": "판매자 센터 로그인",
+      "email": "이메일",
+      "password": "비밀번호",
+      "submit": "로그인",
+      "error": "이메일 또는 비밀번호가 맞지 않아요.",
+      "notSeller": "판매자 권한이 없는 계정이에요."
+    },
+    "today": {
+      "title": "오늘 할 일",
+      "subtitle": "최근 주문 {count}건",
+      "kpi": {
+        "newOrders": "신규 주문",
+        "shipDue": "발송 대기",
+        "inquiries": "미답변 문의"
+      },
+      "pending": "처리 필요",
+      "ordersTitle": "주문",
+      "colOrderNo": "주문번호",
+      "colStatus": "상태",
+      "colTotal": "판매금액(원)",
+      "colDate": "주문일",
+      "colItems": "상품",
+      "empty": "아직 주문이 없어요.",
+      "loadError": "주문을 불러오지 못했어요.",
+      "retry": "다시 시도",
+      "more": "더 보기"
+    },
+    "status": {
+      "PENDING_PAYMENT": "결제 대기",
+      "PAID": "결제 완료",
+      "PREPARING": "배송 준비",
+      "SHIPPED": "배송 중",
+      "DELIVERED": "배송 완료",
+      "CONFIRMED": "구매 확정",
+      "CANCELLED": "취소",
+      "UNKNOWN": "기타"
+    },
+    "placeholder": {
+      "title": "준비 중",
+      "body": "이 화면은 다음 판매자 센터 배포에 포함돼요."
+    },
+    "chat": {
+      "title": "채팅·클레임",
+      "threadsLabel": "문의 목록",
+      "tab": {
+        "all": "전체 {count}",
+        "waiting": "답장 대기 {count}",
+        "claim": "클레임 {count}"
+      },
+      "loading": "불러오는 중이에요.",
+      "loadError": "대화 목록을 불러오지 못했어요.",
+      "empty": "아직 문의가 없어요.",
+      "claimBadge": "클레임",
+      "delayed": "응답 지연",
+      "noMessages": "메시지가 없어요.",
+      "selectThread": "대화를 선택해 주세요.",
+      "showOriginal": "원문 보기",
+      "helpRequested": "구매자가 코빌에 도움을 요청했어요 · {at}",
+      "messagesError": "메시지를 불러오지 못했어요.",
+      "noMessagesYet": "아직 메시지가 없어요.",
+      "translated": "번역됨",
+      "composerLabel": "답장 입력",
+      "composerHint": "한국어로 입력하면 구매자 언어로 번역돼요.",
+      "sendError": "보내지 못했어요. 다시 시도해 주세요.",
+      "send": "보내기",
+      "side": {
+        "title": "문의 정보",
+        "order": "주문번호",
+        "none": "연결된 주문 없음",
+        "reply": "응답",
+        "onTime": "기한 내",
+        "delayed": "응답 지연 · {at}",
+        "last": "마지막 메시지"
+      }
+    },
+    "claim": {
+      "loading": "클레임을 불러오는 중이에요.",
+      "none": "이 대화에 연결된 클레임이 없어요.",
+      "nextStep": "다음 단계로 이동",
+      "backToSummary": "클레임 요약으로",
+      "summaryTitle": "클레임 요약",
+      "cancel": "취소",
+      "approveNotice": "승인하면 다음 단계는 반품 송장 등록이에요.",
+      "btn": {
+        "approve": "승인",
+        "reject": "거절"
+      },
+      "status": {
+        "REQUESTED": "답변 대기 · 승인 또는 거절 필요",
+        "REJECTED": "거절됨",
+        "APPROVED": "승인됨 · 반품 송장 등록 대기",
+        "PICKUP_SCHEDULED": "반품 배송 중",
+        "RECEIVED": "반품 도착 · 검수 대기",
+        "COMPLETED": "완료",
+        "INSPECTION_FAILED": "검수 불통과"
+      },
+      "kind": {
+        "RETURN": "반품 · 환불",
+        "EXCHANGE": "교환"
+      },
+      "reason": {
+        "SIZE_MISMATCH": "사이즈 안 맞음",
+        "DEFECTIVE": "불량",
+        "WRONG_ITEM": "다른 상품 배송",
+        "NOT_AS_DESCRIBED": "상품 설명과 다름",
+        "CHANGED_MIND": "단순 변심"
+      },
+      "field": {
+        "order": "주문번호",
+        "kind": "유형",
+        "reason": "사유",
+        "qty": "수량",
+        "requested": "접수",
+        "helpDue": "판단 기한",
+        "refund": "환불 금액",
+        "rejectReason": "거절 사유"
+      },
+      "error": {
+        "conflict": "이미 처리된 클레임이에요. 새로고침해 주세요.",
+        "generic": "처리하지 못했어요. 다시 시도해 주세요."
+      },
+      "reject": {
+        "title": "클레임 거절",
+        "reasonLabel": "거절 사유 (구매자에게 전달돼요)",
+        "reasonRequired": "거절 사유를 구체적으로 적어 주세요.",
+        "hint": "한국어로 쓰면 구매자 언어로 번역돼요.",
+        "placeholder": "예: 착용 흔적이 있어 반품 조건에 맞지 않아요.",
+        "helpNotice": "구매자가 코빌에 도움을 요청하면 관리자가 채팅에 들어와 판단해요.",
+        "submit": "거절하기"
+      },
+      "approve": {
+        "title": "반품 송장 등록",
+        "notice": "택배사와 송장번호를 입력하면 반품 배송이 시작돼요.",
+        "carrier": "택배사",
+        "tracking": "송장번호",
+        "trackingInvalid": "송장번호는 영문·숫자·하이픈 4~40자예요.",
+        "submit": "송장 등록"
+      },
+      "carrier": {
+        "CJ_LOGISTICS": "CJ대한통운",
+        "HANJIN": "한진",
+        "LOTTE": "롯데",
+        "EPOST": "우체국",
+        "LOGEN": "로젠",
+        "KDEXP": "경동택배",
+        "DAESIN": "대신택배",
+        "ILYANG": "일양로지스"
+      },
+      "confirm": {
+        "title": "반품 확인",
+        "arrivalNotice": "반품 상품이 도착하면 도착 확인을 눌러 주세요.",
+        "arrived": "도착 확인",
+        "passReturn": "검수 통과 시 환불이 요청돼요.",
+        "passExchange": "검수 통과 시 교환품이 주문에 추가돼요.",
+        "pass": "검수 통과",
+        "failNote": "불통과 사유 (선택)",
+        "fail": "검수 불통과로 종료"
+      },
+      "outcome": {
+        "exchange": "교환품이 주문에 추가됐어요.",
+        "refund": "환불 {amount}원 처리를 요청했어요."
+      }
+    }
   }
 }

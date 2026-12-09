@@ -49,8 +49,8 @@ export const resolveLocale = (requested: string | undefined): string => {
   return DICTS[requested ?? ""] ? (requested as string) : DICTS[base] ? base : "en";
 };
 
-/** Owner rule: English is the default UI on every surface; Korean only on explicit choice. */
-export const CONSOLE_DEFAULT_LOCALE = "en";
+/** Planner design fix: the staff console opens in Korean on first visit; English stays one switch away. */
+export const CONSOLE_DEFAULT_LOCALE = "ko";
 
 /** First visit or unknown stored tag: the given fallback (en by default, never the browser language). */
 export const initialLocale = (stored: string | null | undefined, fallback = "en"): string =>
@@ -65,9 +65,12 @@ const lookup = (dict: Dict, key: string): string | undefined => {
   return typeof value === "string" ? value : undefined;
 };
 
-/** ICU-lite: replaces {name} placeholders; missing args are left visible to expose bugs. */
+/** ICU-lite: replaces {name} and {{name}} placeholders (shared locale files use both); missing args stay visible. */
 export const format = (template: string, args: Record<string, string | number> = {}): string =>
-  template.replace(/\{(\w+)\}/g, (match, name: string) => (name in args ? String(args[name]) : match));
+  template.replace(/\{\{(\w+)\}\}|\{(\w+)\}/g, (match, doubled: string | undefined, single: string | undefined) => {
+    const name = doubled ?? single ?? "";
+    return name in args ? String(args[name]) : match;
+  });
 
 export function translate(locale: string, key: string, args?: Record<string, string | number>): string {
   const raw = lookup(DICTS[locale] ?? {}, key) ?? lookup(DICTS.en ?? {}, key) ?? key;
