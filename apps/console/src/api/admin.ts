@@ -8,7 +8,7 @@ import type {
   AdminOrderDetail, AdminOrderItem, ExceptionRefundBody, Me, PgCancelCheck, Page, PaymentExceptionRow, PaymentRefunds, Payout, VirtualAccountRow, PayoutStatus, ReconciliationReport, WeeklyStatement, ReviewDetail, ReviewItem, SellerItem, SettingItem,
   PasskeyRegistrationOptions, RecoveryCodes, StaffSession, TotpSetup,
   TrackingAnomalyItem, TrackingAnomalyType,
-  FeeChangeResult, FeeVersion, PaymentFee, PaymentFeeMethod,
+  FeeChangeResult, FeeVersion, PaymentFee, PaymentFeeMethod, SellerCounts, SellerStatusFilter,
 } from "./types";
 
 /** Order search filters; empty values are dropped from the query string. */
@@ -64,7 +64,8 @@ export const createAdminApi = (api: ApiClient) => ({
   overrideCategory: (id: string, categoryId: string) =>
     api.send<ReviewDetail>("PUT", `/v1/admin/products/${id}/category`, { categoryId }),
 
-  sellers: (cursor?: string) => api.get<Page<SellerItem>>("/v1/admin/sellers", { cursor }),
+  sellers: (cursor?: string, status?: SellerStatusFilter) => api.get<Page<SellerItem>>("/v1/admin/sellers", { cursor, status }),
+  sellerCounts: () => api.get<SellerCounts>("/v1/admin/sellers/counts"),
   orders: (cursor?: string, search: OrderSearch = {}) =>
     api.get<Page<AdminOrderItem>>("/v1/admin/orders", { cursor, ...search }),
   orderDetail: (id: string) => api.get<AdminOrderDetail>(`/v1/admin/orders/${id}`),

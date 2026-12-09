@@ -18,14 +18,21 @@ type DocType = (typeof DOC_TYPES)[number];
 
 /** Prototype a-sellers split pane: application list on the left, the selected application's documents and decision on the right. */
 export function SellerApplicationsScreen() {
-  return <Gate min="STAFF">{() => <ApplicationsPane />}</Gate>;
+  return (
+    <Gate min="STAFF">{() => (
+      <>
+        <PageTitle>{t("ops.apps.title")}</PageTitle>
+        <ApplicationsPane />
+      </>
+    )}</Gate>
+  );
 }
 
-function ApplicationsPane() {
+/** The split pane alone; the sellers screen embeds it under its own title and tabs. */
+export function ApplicationsPane() {
   const [selected, setSelected] = useState<SellerApplication | null>(null);
   return (
     <>
-      <PageTitle>{t("ops.apps.title")}</PageTitle>
       <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
         <div className="flex flex-col gap-2">
           <div className="grid grid-cols-[6rem_1fr_8rem_3rem] gap-3 px-3 text-xs text-faint">
