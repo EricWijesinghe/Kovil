@@ -9,10 +9,12 @@ import com.kovil.settlement.api.FeePolicyDtos.PaymentFeeChangeRequest;
 import com.kovil.settlement.api.FeePolicyDtos.PaymentFeeView;
 import com.kovil.shared.error.ProblemException;
 import com.kovil.shared.security.Actor;
+import com.kovil.shared.security.StepUpVerifier;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,12 +31,15 @@ public class FeePolicyAdminService {
   private final FeePolicyRepository policies;
   private final AuditWriter audit;
   private final Clock clock;
+  private final StepUpVerifier stepUp;
 
   FeePolicyAdminService(
       FeePolicyAdminRepository repository,
       FeePolicyRepository policies,
       AuditWriter audit,
-      Clock clock) {
+      Clock clock,
+      StepUpVerifier stepUp) {
+    this.stepUp = stepUp;
     this.repository = repository;
     this.policies = policies;
     this.audit = audit;
@@ -50,7 +55,8 @@ public class FeePolicyAdminService {
   }
 
   @Transactional
-  public FeeChangeResult changeCommission(Actor actor, CommissionChangeRequest request) {
+  public FeeChangeResult changeCommission(
+      Actor actor, CommissionChangeRequest request, String stepUpToken) {
     Instant now = clock.instant();
     repository.lockFeeDomain();
     Long categoryId = request.categoryId();
@@ -65,6 +71,7 @@ public class FeePolicyAdminService {
     Instant effectiveFrom =
         FeeChangeRules.effectiveFor(
             current.rateBp(), request.rateBp(), request.effectiveFrom(), now);
+    requireStepUp(actor, stepUpToken);
     int version = repository.nextCommissionVersion(categoryId);
     UUID id = UUID.randomUUID();
     repository.insertCommission(
@@ -74,7 +81,8 @@ public class FeePolicyAdminService {
   }
 
   @Transactional
-  public FeeChangeResult changePaymentFee(Actor actor, PaymentFeeChangeRequest request) {
+  public FeeChangeResult changePaymentFee(
+      Actor actor, PaymentFeeChangeRequest request, String stepUpToken) {
     Instant now = clock.instant();
     repository.lockFeeDomain();
     String method = request.method();
@@ -88,11 +96,21 @@ public class FeePolicyAdminService {
             .orElseThrow(() -> new IllegalStateException("no payment fee for " + method));
     Instant effectiveFrom =
         FeeChangeRules.effectiveFor(currentBp, request.rateBp(), request.effectiveFrom(), now);
+    requireStepUp(actor, stepUpToken);
     int version = repository.nextPaymentVersion(method);
     UUID id = UUID.randomUUID();
     repository.insertPayment(id, version, method, request.rateBp(), effectiveFrom);
     audit.append(auditEvent(actor, PAYMENT_CHANGED, TARGET_PAYMENT, id));
     return new FeeChangeResult(id, version, effectiveFrom);
+  }
+
+  private void requireStepUp(Actor actor, String stepUpToken) {
+    if (!stepUp.consume(actor, stepUpToken)) {
+      throw new ProblemException(
+          HttpStatus.PRECONDITION_FAILED,
+          ProblemException.STEP_UP_REQUIRED,
+          "step-up required to change fee rates");
+    }
   }
 
   private static AuditEvent auditEvent(Actor actor, String action, String targetType, UUID id) {

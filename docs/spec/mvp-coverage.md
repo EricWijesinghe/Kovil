@@ -134,9 +134,9 @@ Paths: `C:` = `apps/customer/app/(shop)/`, `CA` = `apps/customer/app/(auth)/`, `
 | A-05 | Partial | `K/screens/Dashboard.tsx` |
 | A-06 | Partial | `K/trust/TakedownQueueScreen.tsx` |
 | A-07 | Partial | `K/screens/ReviewReports.tsx` (reviews only) |
-| A-08 | Missing | no commission-by-category admin screen |
-| A-09 | Missing | no payment-commission admin |
-| A-10 | Missing | rate-change notice/history not found |
+| A-08 | Done | `settlement/api/AdminFeePolicyController.java`, `settlement/internal/FeePolicyAdminService.java` (step-up + RBAC), `apps/console/src/screens/Fees.tsx`, `V7025__fee_policy_admin.sql`, `FeePolicyAdminServiceTest` |
+| A-09 | Done | same controller/service as A-08 (`/v1/admin/fee-policies/payment-methods`), `payment_method_fee_policy` table, `Fees.tsx` |
+| A-10 | Partial | history via `GET /v1/admin/fee-policies/*`, 30-day increase notice in `FeeChangeRules`; no seller notice emitted on change |
 | A-11 | Partial | `K/promo/CouponAdminScreen.tsx` |
 | A-12 | Missing | no loyalty admin screen in `K/` |
 | A-13 | Missing | point reclaim admin not found |
@@ -156,11 +156,11 @@ Paths: `C:` = `apps/customer/app/(shop)/`, `CA` = `apps/customer/app/(auth)/`, `
 
 | Status | Baseline (user-story-map.md) | This audit |
 |---|---|---|
-| Done | 0 | 3 (C-08, C-12, C-13) |
-| Partial | 58 | 93 |
-| Missing | 75 | 37 |
+| Done | 0 | 5 (C-08, C-12, C-13, A-08, A-09) |
+| Partial | 58 | 94 |
+| Missing | 75 | 34 |
 | **Total** | 133 | 133 |
 
-Baseline map status was stale: survey, age gate, forgot-password, PWA manifest, community/OOTD, and seller staff modules exist on main. Missing stories remaining (37): C-05, C-24, C-27, C-29, C-33, C-37, C-50, C-51, C-57, C-59, C-74, S-02, S-03, S-07, S-08, S-09, S-10, S-12, S-20, S-21, S-22, S-23, S-24, S-26, S-31, S-34, S-35, A-08, A-09, A-10, A-12, A-13, A-18, A-20, A-21, A-23, A-24.
+Baseline map status was stale: survey, age gate, forgot-password, PWA manifest, community/OOTD, and seller staff modules exist on main. Missing stories remaining (34): C-05, C-24, C-27, C-29, C-33, C-37, C-50, C-51, C-57, C-59, C-74, S-02, S-03, S-07, S-08, S-09, S-10, S-12, S-20, S-21, S-22, S-23, S-24, S-26, S-31, S-34, S-35, A-12, A-13, A-18, A-20, A-21, A-23, A-24.
 
 Caveat: presence-based. Partial ratings for many stories are unverified against behaviour.
