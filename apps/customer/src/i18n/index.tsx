@@ -35,6 +35,8 @@ import authKo from "@kovil/i18n/locales/pending/fx1.ko.json";
 import quizEn from "@kovil/i18n/locales/pending/onboarding.en.json";
 import quizKo from "@kovil/i18n/locales/pending/onboarding.ko.json";
 import signupEn from "@kovil/i18n/locales/pending/c1-signup-terms-verify.en.json";
+import optionsShareChatEn from "@kovil/i18n/locales/pending/c29-31-options-share-chat.en.json";
+import optionsShareChatKo from "@kovil/i18n/locales/pending/c29-31-options-share-chat.ko.json";
 import signupKo from "@kovil/i18n/locales/pending/c1-signup-terms-verify.ko.json";
 
 /** Deep-merges locale files so a pending file can add keys under a shared namespace (e.g. `auth`). */
@@ -43,8 +45,8 @@ function flattenAll(parts: Record<string, unknown>[]): Dict {
 }
 
 const BUILTIN: Partial<Record<Locale, Dict>> = {
-  en: flattenAll([en, pendingEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, quizEn, signupEn, authEn, sellerShellEn, sellerCouponsEn, sellerIntegrationEn, pointsModelEn, chatUiEn, buyerChatEn]),
-  ko: flattenAll([ko, pendingKo, categoryKo, couponsKo, wishlistKo, searchKo, browseSearchKo, quizKo, signupKo, authKo, sellerShellKo, sellerCouponsKo, sellerIntegrationKo, pointsModelKo, chatUiKo, buyerChatKo]),
+  en: flattenAll([en, pendingEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, quizEn, signupEn, authEn, sellerShellEn, sellerCouponsEn, sellerIntegrationEn, pointsModelEn, chatUiEn, buyerChatEn, optionsShareChatEn]),
+  ko: flattenAll([ko, pendingKo, categoryKo, couponsKo, wishlistKo, searchKo, browseSearchKo, quizKo, signupKo, authKo, sellerShellKo, sellerCouponsKo, sellerIntegrationKo, pointsModelKo, chatUiKo, buyerChatKo, optionsShareChatKo]),
 };
 // Other locales load on demand; each dynamic import becomes its own chunk.
 // shortcut: 14 of 21 locales have no loader yet and fall back to en, add a line here when each is translated.
@@ -72,25 +74,9 @@ type Ctx = {
   locale: Locale;
   setLocale: (l: Locale) => void;
   t: (key: string, args?: Record<string, string | number>) => string;
-  /** Loads the product-registration strings on demand (kept out of the home-route bundle). */
-  ensureSellerRegistrationStrings: () => Promise<void>;
+  /** Merges locale fragments (en and ko) into the dictionaries; lazily loaded routes use it. */
+  addMessages: (en: Record<string, unknown>[], ko: Record<string, unknown>[]) => void;
 };
-
-let sellerRegistrationStrings: Promise<{ en: Dict; ko: Dict }> | null = null;
-
-/** Seller registration copy, cached after the first load; ships as its own chunk, not in the home route. */
-function loadSellerRegistrationStrings(): Promise<{ en: Dict; ko: Dict }> {
-  sellerRegistrationStrings ??= Promise.all([
-    import("@kovil/i18n/locales/pending/seller-reg-wizard-shell.en.json"),
-    import("@kovil/i18n/locales/pending/seller-reg-wizard-shell.ko.json"),
-    import("@kovil/i18n/locales/pending/seller-reg-size-measure-colour.en.json"),
-    import("@kovil/i18n/locales/pending/seller-reg-size-measure-colour.ko.json"),
-  ]).then(([wizardEn, wizardKo, sizeEn, sizeKo]) => ({
-    en: flattenAll([wizardEn.default, sizeEn.default]),
-    ko: flattenAll([wizardKo.default, sizeKo.default]),
-  }));
-  return sellerRegistrationStrings;
-}
 const I18nCtx = createContext<Ctx | null>(null);
 
 function deviceLocales(): string[] {
@@ -125,16 +111,14 @@ export function I18nProvider({ children, initial }: { children: ReactNode; initi
     writeStoredLocale(l);
     setLocaleState(l);
   }, []);
-  const ensureSellerRegistrationStrings = useCallback(
-    () =>
-      loadSellerRegistrationStrings().then((strings) =>
-        setDicts((d) => ({ ...d, en: { ...d.en, ...strings.en }, ko: { ...d.ko, ...strings.ko } })),
-      ),
+  const addMessages = useCallback(
+    (en: Record<string, unknown>[], ko: Record<string, unknown>[]) =>
+      setDicts((d) => ({ ...d, en: { ...d.en, ...flattenAll(en) }, ko: { ...d.ko, ...flattenAll(ko) } })),
     [],
   );
   const value = useMemo<Ctx>(
-    () => ({ locale, setLocale, t: (key, args) => translate(dicts, locale, key, args), ensureSellerRegistrationStrings }),
-    [locale, dicts, setLocale, ensureSellerRegistrationStrings],
+    () => ({ locale, setLocale, t: (key, args) => translate(dicts, locale, key, args), addMessages }),
+    [locale, dicts, setLocale, addMessages],
   );
   return <I18nCtx.Provider value={value}>{children}</I18nCtx.Provider>;
 }

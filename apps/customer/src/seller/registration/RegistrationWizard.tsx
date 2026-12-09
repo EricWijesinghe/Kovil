@@ -19,7 +19,7 @@ import type { RegDraftSetter } from "./stepProps";
  * create never makes a second product.
  */
 export function RegistrationWizard() {
-  const { t, ensureSellerRegistrationStrings } = useT();
+  const { t, addMessages } = useT();
   const { token } = useSession();
   const [strings, setStrings] = useState(false);
   const [index, setIndex] = useState(0);
@@ -33,9 +33,23 @@ export function RegistrationWizard() {
   const [rejection, setRejection] = useState<string | null>(null);
   const createKey = useRef(newIdempotencyKey());
 
+  // Registration copy loads with this route, not in the home-route bundle (perf budget).
   useEffect(() => {
-    void ensureSellerRegistrationStrings().then(() => setStrings(true));
-  }, [ensureSellerRegistrationStrings]);
+    let live = true;
+    void Promise.all([
+      import("@kovil/i18n/locales/pending/seller-reg-wizard-shell.en.json"),
+      import("@kovil/i18n/locales/pending/seller-reg-wizard-shell.ko.json"),
+      import("@kovil/i18n/locales/pending/seller-reg-size-measure-colour.en.json"),
+      import("@kovil/i18n/locales/pending/seller-reg-size-measure-colour.ko.json"),
+    ]).then(([wizardEn, wizardKo, sizeEn, sizeKo]) => {
+      if (!live) return;
+      addMessages([wizardEn.default, sizeEn.default], [wizardKo.default, sizeKo.default]);
+      setStrings(true);
+    });
+    return () => {
+      live = false;
+    };
+  }, [addMessages]);
 
   const set: RegDraftSetter = (k, v) => setDraft((d) => ({ ...d, [k]: v }));
   const steps = stepsFor(draft);
