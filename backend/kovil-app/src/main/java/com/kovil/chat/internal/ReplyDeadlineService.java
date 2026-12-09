@@ -46,6 +46,12 @@ public class ReplyDeadlineService {
     return repo.markBreached(now);
   }
 
+  /** Kovil help on a rejected claim: the buyer-seller thread joins the admin queue. */
+  @Transactional
+  public int escalateClaimHelp(long buyerId, long sellerId, Instant now) {
+    return repo.markClaimHelp(buyerId, sellerId, now);
+  }
+
   @Transactional(readOnly = true)
   public List<ChatEscalationView> escalations() {
     return repo.escalations(ESCALATION_LIMIT);

@@ -8,6 +8,10 @@ final class ReturnViews {
   private ReturnViews() {}
 
   static ReturnView of(ReturnRow r) {
+    return of(r, null);
+  }
+
+  static ReturnView of(ReturnRow r, String returnAddress) {
     return new ReturnView(
         r.id(),
         r.orderId(),
@@ -27,6 +31,7 @@ final class ReturnViews {
         r.helpRequestedAt(),
         r.helpRequestedAt() == null
             ? null
-            : BusinessDays.helpEscalationDue(r.helpRequestedAt(), BusinessDays.NO_HOLIDAYS));
+            : BusinessDays.helpEscalationDue(r.helpRequestedAt(), BusinessDays.NO_HOLIDAYS),
+        returnAddress);
   }
 }

@@ -5,13 +5,17 @@ import com.kovil.payment.api.RefundAccount;
 import com.kovil.payment.api.RefundAccountCodec;
 import com.kovil.returns.api.ReturnDtos.CreateReturnRequest;
 import com.kovil.returns.api.ReturnDtos.ReturnView;
+import com.kovil.returns.api.ReturnHelpRequested;
 import com.kovil.returns.api.ReturnKind;
 import com.kovil.returns.api.ReturnStatus;
+import com.kovil.seller.api.SellerReturnAddressQuery;
 import com.kovil.shared.crypto.FieldCipher;
 import com.kovil.shared.id.Ids;
 import java.time.Clock;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,12 +28,22 @@ public class ReturnService {
   private final PaymentApi payments;
   private final FieldCipher cipher;
   private final Clock clock;
+  private final SellerReturnAddressQuery addresses;
+  private final ApplicationEventPublisher events;
 
-  ReturnService(ReturnRepository repo, PaymentApi payments, FieldCipher cipher, Clock clock) {
+  ReturnService(
+      ReturnRepository repo,
+      PaymentApi payments,
+      FieldCipher cipher,
+      Clock clock,
+      SellerReturnAddressQuery addresses,
+      ApplicationEventPublisher events) {
     this.repo = repo;
     this.payments = payments;
     this.cipher = cipher;
     this.clock = clock;
+    this.addresses = addresses;
+    this.events = events;
   }
 
   @Transactional
@@ -57,17 +71,17 @@ public class ReturnService {
             exchangeVariantId,
             refundAccount));
     repo.insertPhotos(id, photos);
-    return repo.findForBuyer(id, buyerId).map(ReturnViews::of).orElseThrow(ReturnErrors::notFound);
+    return repo.findForBuyer(id, buyerId).map(this::view).orElseThrow(ReturnErrors::notFound);
   }
 
   @Transactional(readOnly = true)
   public List<ReturnView> listForOrder(long buyerId, UUID orderId) {
-    return repo.listForOrderBuyer(orderId, buyerId).stream().map(ReturnViews::of).toList();
+    return repo.listForOrderBuyer(orderId, buyerId).stream().map(this::view).toList();
   }
 
   @Transactional(readOnly = true)
   public ReturnView get(long buyerId, UUID id) {
-    return repo.findForBuyer(id, buyerId).map(ReturnViews::of).orElseThrow(ReturnErrors::notFound);
+    return repo.findForBuyer(id, buyerId).map(this::view).orElseThrow(ReturnErrors::notFound);
   }
 
   /**
@@ -80,8 +94,19 @@ public class ReturnService {
       throw ReturnErrors.conflict(
           ReturnErrors.ILLEGAL_TRANSITION, "Kovil help is available only for a rejected return");
     }
-    repo.markHelpRequested(id, clock.instant());
-    return repo.findForBuyer(id, buyerId).map(ReturnViews::of).orElseThrow(ReturnErrors::notFound);
+    Instant now = clock.instant();
+    repo.markHelpRequested(id, now);
+    events.publishEvent(new ReturnHelpRequested(id, buyerId, row.sellerId(), now));
+    return repo.findForBuyer(id, buyerId).map(this::view).orElseThrow(ReturnErrors::notFound);
+  }
+
+  /** The return address is shown only once the seller has approved the return. */
+  private ReturnView view(ReturnRow row) {
+    String address =
+        row.status() == ReturnStatus.APPROVED
+            ? addresses.returnAddressOf(row.sellerId()).orElse(null)
+            : null;
+    return ReturnViews.of(row, address);
   }
 
   /**

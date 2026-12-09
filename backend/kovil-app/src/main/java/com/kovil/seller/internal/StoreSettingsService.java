@@ -1,10 +1,12 @@
 package com.kovil.seller.internal;
 
+import com.kovil.seller.api.SellerReturnAddressQuery;
 import com.kovil.seller.api.SellerShippingFees;
 import com.kovil.seller.api.SellerStoreDtos.DelistingDraft;
 import com.kovil.seller.api.SellerStoreDtos.DelistingRequestView;
 import com.kovil.seller.api.SellerStoreDtos.StoreSettingsDraft;
 import com.kovil.seller.api.SellerStoreDtos.StoreSettingsView;
+import java.util.Optional;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,7 +15,7 @@ import org.springframework.stereotype.Service;
 
 /** Store settings (S-05) and delisting requests (#245, #343) for the caller's seller profile. */
 @Service
-public class StoreSettingsService implements SellerShippingFees {
+public class StoreSettingsService implements SellerShippingFees, SellerReturnAddressQuery {
 
   static final long MAX_FEE_KRW = 100_000L;
   static final long MAX_THRESHOLD_KRW = 10_000_000L;
@@ -144,5 +146,10 @@ public class StoreSettingsService implements SellerShippingFees {
       throw SellerErrors.invalid("alimtalkPhone must be a Korean mobile number");
     }
     return digits;
+  }
+
+  @Override
+  public Optional<String> returnAddressOf(long sellerId) {
+    return store.find(sellerId).map(StoreSettingsView::returnAddress).filter(a -> !a.isBlank());
   }
 }

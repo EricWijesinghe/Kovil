@@ -25,6 +25,8 @@ export interface ReturnView {
   rejectReason: string | null;
   helpRequestedAt: string | null;
   helpEscalationDueAt: string | null;
+  /** Set only once APPROVED. Korean original, for the courier. */
+  returnAddress: string | null;
 }
 
 export interface ReturnRequestCreate {

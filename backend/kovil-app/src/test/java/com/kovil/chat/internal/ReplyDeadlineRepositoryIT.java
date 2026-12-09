@@ -71,6 +71,23 @@ class ReplyDeadlineRepositoryIT extends PostgresIntegrationTest {
         .isTrue();
   }
 
+  @Test
+  void claimHelpEscalatesThreadOnceAndKeepsFirstMark() {
+    long buyer = seedUser();
+    long seller = seedUser();
+    UUID thread = seedThread(buyer, seller);
+
+    assertThat(repository.markClaimHelp(buyer, seller, SENT)).isEqualTo(1);
+    assertThat(repository.markClaimHelp(buyer, seller, DUE)).isZero();
+
+    assertThat(repository.escalations(10))
+        .anySatisfy(
+            e -> {
+              assertThat(e.threadId()).isEqualTo(thread);
+              assertThat(e.delayedAt()).isEqualTo(SENT);
+            });
+  }
+
   private static Instant dueAt(UUID thread) {
     return jdbc.sql("SELECT reply_due_at FROM chat_thread WHERE id = :id")
         .param("id", thread)

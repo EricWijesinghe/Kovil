@@ -49,6 +49,22 @@ class ReplyDeadlineRepository {
         .update();
   }
 
+  /**
+   * Buyer asked Kovil to join a rejected claim: the buyer-seller thread joins the admin queue.
+   * Keeps the first mark; a thread that does not exist yet is left alone.
+   */
+  int markClaimHelp(long buyerId, long sellerId, Instant now) {
+    return jdbc.sql(
+            """
+            UPDATE chat_thread SET delayed_at = :now
+            WHERE buyer_id = :buyerId AND seller_id = :sellerId AND delayed_at IS NULL
+            """)
+        .param("now", Timestamp.from(now))
+        .param("buyerId", buyerId)
+        .param("sellerId", sellerId)
+        .update();
+  }
+
   List<ChatEscalationView> escalations(int limit) {
     return jdbc.sql(
             """

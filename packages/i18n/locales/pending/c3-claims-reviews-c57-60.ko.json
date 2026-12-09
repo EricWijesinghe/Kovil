@@ -1,0 +1,14 @@
+{
+  "claim.approved.addressLabel": "보낼 주소 (택배 기사님께 한글 주소를 보여 주세요)",
+  "claim.approved.addressNone": "판매자가 반품 주소를 아직 등록하지 않았습니다. 코빌에 도움을 요청하세요.",
+  "claim.approved.method": "앱에서 택배 수거를 예약하거나 택배사 지점에 맡기세요. 택그는 그대로 두세요.",
+  "purchase.confirmClaimNotice": "구매확정 후에는 교환과 반품이 어려우니 먼저 상품을 확인하세요.",
+  "purchase.confirmedTitle": "구매확정 완료",
+  "purchase.confirmedPoints": "리뷰를 쓰면 {text}P를 받아요 (사진 포함 {photo}P, {min}자 이상). OOTD 게시글은 {ootd}P를 받아요.",
+  "reviews.done.title": "리뷰가 등록되었습니다",
+  "reviews.done.points": "이 리뷰로 {points}P를 받았어요.",
+  "reviews.done.noPoints": "{min}자 이상 쓰면 포인트를 받아요.",
+  "reviews.done.ootd": "OOTD 사진을 올리면 {points}P를 더 받아요.",
+  "reviews.done.writeOotd": "OOTD 글 쓰기",
+  "reviews.done.close": "완료"
+}

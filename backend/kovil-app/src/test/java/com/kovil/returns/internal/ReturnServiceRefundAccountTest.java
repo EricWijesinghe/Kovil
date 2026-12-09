@@ -15,6 +15,7 @@ import com.kovil.payment.api.RefundAccountBody;
 import com.kovil.returns.api.ReturnDtos.CreateReturnRequest;
 import com.kovil.returns.api.ReturnKind;
 import com.kovil.returns.api.ReturnReason;
+import com.kovil.seller.api.SellerReturnAddressQuery;
 import com.kovil.shared.crypto.FieldCipher;
 import com.kovil.shared.web.ApiException;
 import java.time.Clock;
@@ -27,6 +28,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 
 /** The buyer's refund account is required for virtual-account orders and stored only sealed. */
@@ -49,7 +51,14 @@ class ReturnServiceRefundAccountTest {
     payments = mock(PaymentApi.class);
     cipher = mock(FieldCipher.class);
     Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
-    service = new ReturnService(repo, payments, cipher, clock);
+    service =
+        new ReturnService(
+            repo,
+            payments,
+            cipher,
+            clock,
+            mock(SellerReturnAddressQuery.class),
+            mock(ApplicationEventPublisher.class));
     ReturnLine line =
         new ReturnLine(
             LINE,

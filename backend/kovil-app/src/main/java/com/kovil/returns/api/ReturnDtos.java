@@ -50,7 +50,9 @@ public final class ReturnDtos {
       String rejectReason,
       Instant helpRequestedAt,
       /** Business-day escalation deadline once help is requested (BusinessDays, 10 days). */
-      Instant helpEscalationDueAt) {}
+      Instant helpEscalationDueAt,
+      /** Seller's return address (Korean original, for the courier); set only once APPROVED. */
+      String returnAddress) {}
 
   public record RejectRequest(@NotBlank @Size(max = 500) String reason) {}
 

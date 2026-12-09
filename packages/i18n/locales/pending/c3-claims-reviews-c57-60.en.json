@@ -1,0 +1,14 @@
+{
+  "claim.approved.addressLabel": "Send it to (Korean address, show this to the courier)",
+  "claim.approved.addressNone": "The seller has not set a return address yet. Ask Kovil for help.",
+  "claim.approved.method": "Book a courier pickup in the app, or drop it at a courier store. Keep the tag on.",
+  "purchase.confirmClaimNotice": "After confirming, exchanges and returns become difficult, so check the item first.",
+  "purchase.confirmedTitle": "Purchase confirmed",
+  "purchase.confirmedPoints": "Write a review to earn {text}P ({photo}P with photos, {min}+ characters). Your OOTD post earns {ootd}P.",
+  "reviews.done.title": "Review posted",
+  "reviews.done.points": "You earned {points}P for this review.",
+  "reviews.done.noPoints": "Reviews of {min} characters or more earn points.",
+  "reviews.done.ootd": "Post an OOTD photo to earn {points}P more.",
+  "reviews.done.writeOotd": "Write an OOTD post",
+  "reviews.done.close": "Done"
+}

@@ -9843,6 +9843,11 @@ components:
           - 'null'
           format: date-time
           description: Business-day escalation deadline after a help request
+        returnAddress:
+          type:
+          - string
+          - 'null'
+          description: Seller's return address (Korean original, for the courier), set only once APPROVED
     PickupRequest:
       type: object
       required:

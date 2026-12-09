@@ -2,6 +2,7 @@ import { Badge, Failed, GlassCard, Loading, Screen, Txt, formatKrw } from "@kovi
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { getMyReturn, type ReturnView } from "../../../src/api/returns";
+import { ClaimApprovedPanel } from "../../../src/returns/ClaimApprovedPanel";
 import { ClaimRejectedPanel } from "../../../src/returns/ClaimRejectedPanel";
 import { useT } from "../../../src/i18n";
 import { useSession } from "../../../src/session/SessionProvider";
@@ -34,12 +35,7 @@ export default function ReturnDetailScreen() {
       {token && r.status === "REJECTED" ? (
         <ClaimRejectedPanel token={token} item={r} onUpdated={(item) => setState({ status: "ready", item })} />
       ) : null}
-      {r.status === "APPROVED" ? (
-        <GlassCard>
-          <Txt variant="caption" dim>{t("claim.approved.title")}</Txt>
-          <Txt>{t("claim.approved.body")}</Txt>
-        </GlassCard>
-      ) : null}
+      {r.status === "APPROVED" ? <ClaimApprovedPanel item={r} /> : null}
       <GlassCard>
         <Txt variant="caption" dim>{t("returns.detail.reason")}</Txt>
         <Txt>{t(`returns.reason.${r.reasonCode}`)} · {t("returns.qty")} {r.qty}</Txt>

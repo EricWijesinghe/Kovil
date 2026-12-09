@@ -5825,6 +5825,8 @@ export interface components {
              * @description Business-day escalation deadline after a help request
              */
             helpEscalationDueAt?: string | null;
+            /** @description Seller's return address (Korean original, for the courier), set only once APPROVED */
+            returnAddress?: string | null;
         };
         PickupRequest: {
             carrier: components["schemas"]["CarrierCode"];
