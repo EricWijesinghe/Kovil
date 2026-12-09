@@ -11,6 +11,7 @@ import com.kovil.catalog.internal.ProductReviewService;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.web.CursorPage;
 import com.kovil.shared.web.Limit;
+import java.time.LocalDate;
 import java.util.UUID;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -43,8 +44,10 @@ public class AdminProductController {
   @PreAuthorize(REVIEW)
   public CursorPage<ReviewItem> queue(
       @RequestParam(required = false) String cursor,
-      @RequestParam(required = false) Integer limit) {
-    return service.queue(cursor, Limit.clamp(limit));
+      @RequestParam(required = false) Integer limit,
+      @RequestParam(required = false) LocalDate day,
+      @RequestParam(defaultValue = "false") boolean edited) {
+    return service.queue(cursor, Limit.clamp(limit), day, edited);
   }
 
   @GetMapping("/{id}")
