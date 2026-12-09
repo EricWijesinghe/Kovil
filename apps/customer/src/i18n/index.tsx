@@ -29,6 +29,8 @@ import authKo from "@kovil/i18n/locales/pending/fx1.ko.json";
 import quizEn from "@kovil/i18n/locales/pending/onboarding.en.json";
 import quizKo from "@kovil/i18n/locales/pending/onboarding.ko.json";
 import signupEn from "@kovil/i18n/locales/pending/c1-signup-terms-verify.en.json";
+import optionsShareChatEn from "@kovil/i18n/locales/pending/c29-31-options-share-chat.en.json";
+import optionsShareChatKo from "@kovil/i18n/locales/pending/c29-31-options-share-chat.ko.json";
 import signupKo from "@kovil/i18n/locales/pending/c1-signup-terms-verify.ko.json";
 
 /** Deep-merges locale files so a pending file can add keys under a shared namespace (e.g. `auth`). */
@@ -51,6 +53,7 @@ const BUILTIN: Partial<Record<Locale, Dict>> = {
     pointsModelEn,
     chatUiEn,
     buyerChatEn,
+    optionsShareChatEn,
   ]),
   ko: flattenAll([
     ko,
@@ -66,6 +69,7 @@ const BUILTIN: Partial<Record<Locale, Dict>> = {
     pointsModelKo,
     chatUiKo,
     buyerChatKo,
+    optionsShareChatKo,
   ]),
 };
 // Other locales load on demand; each dynamic import becomes its own chunk.
