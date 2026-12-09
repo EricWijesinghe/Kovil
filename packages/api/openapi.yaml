@@ -341,6 +341,152 @@ paths:
                 $ref: '#/components/schemas/Problem'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/auth/sign-in-options:
+    get:
+      operationId: getSignInOptions
+      summary: Client ids for the social sign-in buttons; null means the provider is dormant
+      tags:
+      - auth
+      security: []
+      responses:
+        '200':
+          description: Sign-in options
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInOptions'
+  /v1/auth/kakao/sign-in:
+    post:
+      operationId: signInWithKakao
+      summary: Sign in with a Kakao authorization code
+      tags:
+      - auth
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KakaoSignIn'
+      responses:
+        '200':
+          description: Session issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '401':
+          description: Token rejected (code INVALID_CREDENTIALS)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Email already has an account; sign in with email first (code EMAIL_TAKEN)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Per-IP social sign-in limit reached
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Kakao sign-in not configured (code SERVICE_UNAVAILABLE)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/auth/google/sign-in:
+    post:
+      operationId: signInWithGoogle
+      summary: Sign in with a Google id_token from the native SDK
+      tags:
+      - auth
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IdTokenSignIn'
+      responses:
+        '200':
+          description: Session issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '401':
+          description: Token rejected (code INVALID_CREDENTIALS)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Email already has an account; sign in with email first (code EMAIL_TAKEN)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Per-IP social sign-in limit reached
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Google sign-in not configured (code SERVICE_UNAVAILABLE)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/auth/apple/sign-in:
+    post:
+      operationId: signInWithApple
+      summary: Sign in with an Apple identity token from the native SDK
+      tags:
+      - auth
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IdTokenSignIn'
+      responses:
+        '200':
+          description: Session issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '401':
+          description: Token rejected (code INVALID_CREDENTIALS)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Email already has an account; sign in with email first (code EMAIL_TAKEN)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Per-IP social sign-in limit reached
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Apple sign-in not configured (code SERVICE_UNAVAILABLE)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /v1/auth/logout:
     post:
       operationId: logout
@@ -6976,6 +7122,51 @@ components:
         turnstileToken:
           type: string
           maxLength: 2048
+    KakaoSignIn:
+      type: object
+      required:
+      - code
+      - redirectUri
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+          maxLength: 2048
+        redirectUri:
+          type: string
+          maxLength: 2048
+    IdTokenSignIn:
+      type: object
+      required:
+      - idToken
+      additionalProperties: false
+      properties:
+        idToken:
+          type: string
+          maxLength: 4096
+    SignInOptions:
+      type: object
+      required:
+      - kakaoClientId
+      - googleClientId
+      - appleClientId
+      additionalProperties: false
+      properties:
+        kakaoClientId:
+          type:
+          - string
+          - 'null'
+          description: Null while Kakao is dormant
+        googleClientId:
+          type:
+          - string
+          - 'null'
+          description: Null while Google is dormant
+        appleClientId:
+          type:
+          - string
+          - 'null'
+          description: Null while Apple is dormant
     PasswordSignIn:
       type: object
       required:
@@ -7286,6 +7477,26 @@ components:
         stock:
           type: integer
           minimum: 0
+    SizeReference:
+      type: object
+      required:
+      - size
+      - us
+      - eu
+      - uk
+      - jp
+      properties:
+        size:
+          type: string
+          description: Korean size, as the seller enters it
+        us:
+          type: string
+        eu:
+          type: string
+        uk:
+          type: string
+        jp:
+          type: string
     SizeRow:
       type: object
       required:
@@ -7365,6 +7576,24 @@ components:
         isBest:
           type: boolean
           description: Best-seller badge (false until a sales ranking exists)
+        description:
+          type: string
+          description: Translated for the request lang when available, else the Korean original
+        originalTitle:
+          type: string
+          description: Korean original title
+        originalDescription:
+          type: string
+          description: Korean original description
+        originalImages:
+          type: array
+          items:
+            type: string
+            format: uri
+          description: Original image URLs in display order
+        originalAvailable:
+          type: boolean
+          description: True when a translated text or image exists, so the client can show the original
         images:
           type: array
           items:
@@ -7378,6 +7607,11 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/SizeRow'
+        sizeReference:
+          type: array
+          description: Reference sizes in US/EU/UK/JP for the Korean sizes this product sells (for reference only)
+          items:
+            $ref: '#/components/schemas/SizeReference'
         seller:
           $ref: '#/components/schemas/SellerIdentity'
         shippingKrw:

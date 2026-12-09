@@ -2595,6 +2595,13 @@
       "confirming": "Verifying your email…"
     }
   },
+  "pdp": {
+    "details": "Details",
+    "chip": {
+      "translated": "Translated · See original",
+      "original": "Original · See English"
+    }
+  },
   "dash.kpi.delayedReplyChats": "Delayed-reply chats",
   "dash.kpi.helpRequests": "Help requests",
   "dash.kpi.trackingAnomalies": "Tracking anomalies",

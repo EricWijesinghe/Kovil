@@ -1,8 +1,10 @@
 package com.kovil.auth.api;
 
+import com.kovil.auth.internal.AppleLoginService;
 import com.kovil.auth.internal.AuthDtos;
 import com.kovil.auth.internal.ClientInfo;
 import com.kovil.auth.internal.EmailLinkService;
+import com.kovil.auth.internal.GoogleLoginService;
 import com.kovil.auth.internal.KakaoLoginService;
 import com.kovil.auth.internal.OtpLoginService;
 import com.kovil.auth.internal.PasswordAuthService;
@@ -35,6 +37,8 @@ public class CustomerAuthController {
   private final OtpLoginService otp;
   private final SessionService sessions;
   private final KakaoLoginService kakao;
+  private final GoogleLoginService google;
+  private final AppleLoginService apple;
   private final EmailLinkService links;
 
   public CustomerAuthController(
@@ -42,18 +46,25 @@ public class CustomerAuthController {
       OtpLoginService otp,
       SessionService sessions,
       KakaoLoginService kakao,
+      GoogleLoginService google,
+      AppleLoginService apple,
       EmailLinkService links) {
     this.passwords = passwords;
     this.otp = otp;
     this.sessions = sessions;
     this.kakao = kakao;
+    this.google = google;
+    this.apple = apple;
     this.links = links;
   }
 
   @GetMapping("/sign-in-options")
   @PreAuthorize("permitAll()")
   public AuthDtos.SignInOptions signInOptions() {
-    return new AuthDtos.SignInOptions(kakao.clientId().orElse(null));
+    return new AuthDtos.SignInOptions(
+        kakao.clientId().orElse(null),
+        google.clientId().orElse(null),
+        apple.clientId().orElse(null));
   }
 
   @PostMapping("/kakao/sign-in")
@@ -61,6 +72,20 @@ public class CustomerAuthController {
   public AuthDtos.Session kakaoSignIn(
       @Valid @RequestBody AuthDtos.KakaoSignIn body, HttpServletRequest request) {
     return kakao.signIn(body.code(), body.redirectUri(), ClientInfo.from(request));
+  }
+
+  @PostMapping("/google/sign-in")
+  @PreAuthorize("permitAll()")
+  public AuthDtos.Session googleSignIn(
+      @Valid @RequestBody AuthDtos.IdTokenSignIn body, HttpServletRequest request) {
+    return google.signIn(body.idToken(), ClientInfo.from(request));
+  }
+
+  @PostMapping("/apple/sign-in")
+  @PreAuthorize("permitAll()")
+  public AuthDtos.Session appleSignIn(
+      @Valid @RequestBody AuthDtos.IdTokenSignIn body, HttpServletRequest request) {
+    return apple.signIn(body.idToken(), ClientInfo.from(request));
   }
 
   @PostMapping("/password/sign-up")

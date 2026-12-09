@@ -2595,6 +2595,13 @@
       "confirming": "이메일을 인증하고 있어요…"
     }
   },
+  "pdp": {
+    "details": "상세 정보",
+    "chip": {
+      "translated": "번역됨 · 원문 보기",
+      "original": "원문 · 영어로 보기"
+    }
+  },
   "dash.kpi.delayedReplyChats": "답변 지연 채팅",
   "dash.kpi.helpRequests": "도움 요청",
   "dash.kpi.trackingAnomalies": "배송 추적 이상",
