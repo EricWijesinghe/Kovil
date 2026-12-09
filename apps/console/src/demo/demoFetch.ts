@@ -2,6 +2,11 @@ import type { Role } from "../auth/policy";
 import * as F from "./fixtures";
 import { DEMO_HEALTH, demoCapabilities, demoRegistry } from "./settingsFixtures";
 import { clearDemoRole, demoRole } from "./session";
+import type { MemberPoints, PointsPolicy, PointsTotals } from "../api/points";
+
+const DEMO_POINTS_POLICY: PointsPolicy = { minUsePoints: 1000, reviewTextPoints: 100, reviewPhotoPoints: 500, reviewMinChars: 20, ootdPoints: 1000, commentPoints: 10, commentDailyMax: 10, reclaimWindowDays: 30, expiryMonths: 12 };
+const DEMO_POINTS_TOTALS: PointsTotals = { issued: 1284000, used: 412000, expired: 36000, reclaimed: 8200, adminGranted: 20000 };
+const DEMO_POINTS_MEMBER: MemberPoints = { memberId: "00000000-0000-4000-8000-000000000001", balance: 4800, tier: "SILVER", history: [], adjustments: [] };
 
 // Demo transport: answers console API calls from fixtures. Only compiled into VITE_DEMO builds (see transport.ts).
 
@@ -29,13 +34,18 @@ const adminRoutes: Array<[RegExp, Handler]> = [
   [/^\/v1\/me\/dashboard\/layout$/, () => ok({ widgetIds: [] })],
   [/^\/v1\/admin\/me$/, (role) => ok(F.DEMO_ME[role as "STAFF" | "ADMIN" | "DEVELOPER"])],
   [/^\/v1\/me\/permissions$/, (role) => ok({ roles: [role], permissions: F.GRANTED_PERMISSIONS[role as "STAFF"] })],
-  [/^\/v1\/admin\/kpis$/, () => ok(F.KPIS)],
+  [/^\/v1\/admin\/dashboard$/, () => ok(F.DASHBOARD)],
   [/^\/v1\/admin\/products\/review$/, () => ok(F.REVIEW_PAGE)],
   [/^\/v1\/admin\/products\/([^/]+)$/, (_role, id) => reviewDetail(decodeURIComponent(id))],
   [/^\/v1\/admin\/sellers$/, () => ok(F.DEMO_SELLERS_PAGE)],
   [/^\/v1\/admin\/sellers\/[^/]+\/kyc$/, () => ok(F.SELLER_KYC)],
   [/^\/v1\/admin\/orders$/, () => ok(F.DEMO_ORDERS_PAGE)],
   [/^\/v1\/admin\/orders\/anomalies$/, () => ok([])],
+  [/^\/v1\/admin\/orders\/anomalies\/counts$/, () => ok({ MISSING_ENTRY: 0, NOT_COLLECTED_48H: 0, DELIVERED_NO_COLLECTION: 0, DUPLICATE_TRACKING: 0 })],
+  [/^\/v1\/admin\/points\/policy$/, () => ok(DEMO_POINTS_POLICY)],
+  [/^\/v1\/admin\/community\/reports$/, () => ok([])],
+  [/^\/v1\/admin\/points\/totals$/, () => ok(DEMO_POINTS_TOTALS)],
+  [/^\/v1\/admin\/points\/members\/[^/]+$/, () => ok(DEMO_POINTS_MEMBER)],
   [/^\/v1\/admin\/users$/, () => ok(F.DEMO_USERS_PAGE)],
   [/^\/v1\/admin\/audit-logs$/, () => ok(F.DEMO_AUDIT_PAGE)],
   [/^\/v1\/admin\/settings$/, () => ok(F.SETTINGS)],

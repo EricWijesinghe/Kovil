@@ -15,6 +15,8 @@ export const NAV = [
   { key: "users", icon: "users", to: "/users", label: "o.users" },
   { key: "reco", icon: "filter", to: "/reco", label: "recoAdmin.title" },
   { key: "adminAccounts", icon: "user", to: "/admins", label: "adminAccounts.title" },
+  { key: "points", icon: "tag", to: "/points", label: "pts.title" },
+  { key: "community", icon: "chat", to: "/community", label: "cmod.title" },
   { key: "sellerApplications", icon: "user", to: "/seller-applications", label: "ops.apps.title" },
   { key: "cms", icon: "page", to: "/cms/pages", label: "gr.nav.cms" },
   { key: "finance", icon: "chart", to: "/finance", label: "fin.title" },
@@ -33,6 +35,7 @@ export const NAV = [
   { key: "chatEscalations", icon: "alert", to: "/chat/escalations", label: "chatDeadline.navLabel" },
   { key: "settings", icon: "settings", to: "/settings", label: "o.settings" },
   { key: "health", icon: "health", to: "/health", label: "health.title" },
+  { key: "security", icon: "shield", to: "/security", label: "security.title" },
 ] as const satisfies readonly { key: ScreenKey; to: string; label: string; icon: IconName }[];
 
 /** Nav items the role may open; hidden items are also blocked by Gate. */

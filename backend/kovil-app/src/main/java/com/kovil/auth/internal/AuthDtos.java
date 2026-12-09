@@ -90,8 +90,9 @@ public final class AuthDtos {
   /** Opaque step-up token, valid for 5 min and bound to the caller. Send it in X-Step-Up-Token. */
   public record StepUpToken(String stepUpToken, Instant expiresAt) {}
 
+  /** Accepts a 6-digit TOTP or a recovery code (XXXXX-XXXXX). */
   public record StaffTotpRequest(
-      @NotBlank String challengeId, @NotNull @Pattern(regexp = OTP_CODE) String code) {}
+      @NotBlank String challengeId, @NotNull @Size(max = 16) String code) {}
 
   /** passkey is null when auth.passkey is off; clients then fall back to TOTP. */
   public record LoginChallenge(String challengeId, Object passkey, boolean totpAllowed) {}
@@ -124,4 +125,12 @@ public final class AuthDtos {
       @NotNull @Valid WebAuthnCredential credential) {}
 
   public record AdminMe(UUID id, String displayName, List<Role> roles, boolean mfaEnrolled) {}
+
+  /** Base32 secret for manual entry and the otpauth URI the console renders as a QR code. */
+  public record TotpSetup(String secret, String otpauthUri) {}
+
+  public record TotpConfirm(@NotBlank @Pattern(regexp = "[0-9]{6}") String code) {}
+
+  /** Shown once, right after enrollment. */
+  public record RecoveryCodes(List<String> codes) {}
 }
