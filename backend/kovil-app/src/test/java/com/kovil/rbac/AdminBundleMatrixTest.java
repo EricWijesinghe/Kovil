@@ -15,7 +15,7 @@ class AdminBundleMatrixTest {
   private final Map<Role, Set<String>> grants = MigrationSeeds.grants();
 
   /**
-   * V10223: FINANCE may also propose and approve payouts and refunds (maker-checker stays
+   * V10224: FINANCE may also propose and approve payouts and refunds (maker-checker stays
    * server-side).
    */
   @Test
