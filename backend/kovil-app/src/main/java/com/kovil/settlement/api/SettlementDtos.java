@@ -41,7 +41,9 @@ public final class SettlementDtos {
       long refundedPayableKrw,
       int commissionRateBp,
       int pgFeeRateBp,
-      long sellerCouponDiscountKrw) {}
+      long sellerCouponDiscountKrw,
+      Instant confirmedAt,
+      Instant releaseAt) {}
 
   /**
    * expectedKrw: remaining payable of non-reversed lines (purchase-confirmed, not yet released plus
@@ -57,6 +59,11 @@ public final class SettlementDtos {
       long commissionKrw,
       long pgFeeKrw,
       List<SettlementLineView> lines) {}
+
+  /**
+   * A scheduled commission rate change. categorySlug is null when the change covers all categories.
+   */
+  public record FeeNoticeView(UUID id, String categorySlug, int rateBp, Instant effectiveFrom) {}
 
   public record ProposeRequest(@NotNull UUID sellerId, @Positive long amountKrw) {}
 

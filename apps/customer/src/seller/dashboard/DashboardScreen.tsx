@@ -9,13 +9,14 @@ import { KpiGrid } from "./KpiGrid";
 import { SalesChart, type SalesChartState } from "./SalesChart";
 import { ShipQueue } from "./ShipQueue";
 import { loadDashboard, type DashboardData } from "./loadDashboard";
-import { RANGE_DAYS, type RangeDays } from "./logic";
+import { RANGE_DAYS, type Grain, type RangeDays } from "./logic";
 
 /** Seller dashboard: KPI cards with 7/30-day sparklines, ship queue, and low-stock alerts (F09-03). */
 export default function SellerDashboardScreen() {
   const { t } = useT();
   const { token } = useSession();
   const [days, setDays] = useState<RangeDays>(7);
+  const [grain, setGrain] = useState<Grain>("day");
   const fetcher = useMemo(() => (tok: string) => loadDashboard(tok, days), [days]);
   const { state, reload } = useAsyncData(fetcher, token);
 
@@ -27,7 +28,7 @@ export default function SellerDashboardScreen() {
           <Button key={d} label={t("sellerDash.range", { days: d })} kind={d === days ? "primary" : "glass"} onPress={() => setDays(d)} />
         ))}
       </View>
-      <SalesChart state={salesState(state, reload)} />
+      <SalesChart state={salesState(state, reload)} grain={grain} onGrainChange={setGrain} />
       {state.status === "ready" ? (
         <>
           <KpiGrid totals={state.data.totals} spark={state.data.spark} />
@@ -57,7 +58,7 @@ export default function SellerDashboardScreen() {
 function salesState(state: AsyncState<DashboardData>, reload: () => void): SalesChartState {
   if (state.status === "error") return { status: "error", onRetry: reload };
   if (state.status === "loading") return { status: "loading" };
-  return { status: "ready", values: state.data.spark.gmv, totalKrw: state.data.totals.gmvKrw };
+  return { status: "ready", daily: state.data.salesDaily, totalKrw: state.data.totals.gmvKrw, orders: state.data.totals.orders };
 }
 
 const styles = StyleSheet.create({ range: { flexDirection: "row", gap: space.sm } });

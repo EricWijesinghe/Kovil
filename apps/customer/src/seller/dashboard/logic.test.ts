@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { SellerOrder } from "../../api/commerceTypes";
 import type { Payout } from "../../api/sellerMoney";
 import type { SellerDay } from "./dashboardApi";
-import { barPercents, dailySeries, dayWindow, hasSales, lowStockRows, payoutTotals, shipQueue, sparklineSvg } from "./logic";
+import { barPercents, bucketLabel, bucketSeries, dailyPoints, dailySeries, dayWindow, hasSales, lowStockRows, payoutTotals, shipQueue, sparklineSvg, tickIndexes } from "./logic";
 
 const day = (d: string, orders: number, gmvKrw: number): SellerDay => ({ day: d, orders, gmvKrw, productViews: 0, addToCarts: 0 });
 
@@ -81,5 +81,61 @@ describe("hasSales", () => {
   it("is false for an all-zero window and true once any day has sales", () => {
     expect(hasSales([0, 0])).toBe(false);
     expect(hasSales([0, 1])).toBe(true);
+  });
+});
+
+describe("bucketSeries", () => {
+  const points = [
+    { day: "2026-12-06", value: 1 }, // Sunday, belongs to the week that starts 2026-11-30
+    { day: "2026-12-07", value: 2 }, // Monday
+    { day: "2026-12-13", value: 4 },
+    { day: "2026-12-31", value: 8 },
+    { day: "2027-01-01", value: 16 },
+  ];
+
+  it("keeps one bucket per day for the day grain", () => {
+    expect(bucketSeries(points, "day")).toHaveLength(5);
+  });
+
+  it("groups into ISO weeks that start on Monday", () => {
+    expect(bucketSeries(points, "week")).toEqual([
+      { start: "2026-11-30", value: 1 },
+      { start: "2026-12-07", value: 6 },
+      { start: "2026-12-28", value: 24 },
+    ]);
+  });
+
+  it("groups by calendar month", () => {
+    expect(bucketSeries(points, "month")).toEqual([
+      { start: "2026-12-01", value: 15 },
+      { start: "2027-01-01", value: 16 },
+    ]);
+  });
+});
+
+describe("bucketLabel", () => {
+  it("shows month-day for day and week, year-month for month", () => {
+    expect(bucketLabel("2026-12-07", "week")).toBe("12-07");
+    expect(bucketLabel("2026-12-01", "month")).toBe("2026-12");
+  });
+});
+
+describe("tickIndexes", () => {
+  it("labels every bar when there are seven or fewer", () => {
+    expect(tickIndexes(3)).toEqual([0, 1, 2]);
+  });
+
+  it("labels first, middle and last bar for longer series", () => {
+    expect(tickIndexes(30)).toEqual([0, 14, 29]);
+  });
+});
+
+describe("dailyPoints", () => {
+  it("keeps the day key next to each value", () => {
+    const window = { from: "2026-12-01", to: "2026-12-02" };
+    expect(dailyPoints([day("2026-12-02", 3, 300)], window, (d) => d.gmvKrw)).toEqual([
+      { day: "2026-12-01", value: 0 },
+      { day: "2026-12-02", value: 300 },
+    ]);
   });
 });

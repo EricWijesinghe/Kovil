@@ -1,27 +1,39 @@
 {
   "sellerSettlement": {
-    "title": "정산 명세서",
-    "loadFailed": "정산 명세서를 불러오지 못했습니다.",
+    "title": "정산 명세",
+    "loadFailed": "정산 명세를 불러오지 못했습니다.",
     "retry": "다시 시도",
-    "open": "정산 명세서",
+    "open": "정산 명세",
     "expected": "정산 예정",
     "completed": "정산 완료",
+    "nextRelease": "다음 정산일",
+    "none": "-",
     "empty": "최근 30일 동안 정산 내역이 없습니다.",
+    "download": "정산서 다운로드 (CSV)",
+    "downloadFailed": "정산서를 준비하지 못했습니다. 다시 시도해 주세요.",
+    "notes": {
+      "title": "정산 안내",
+      "weekly": "구매확정된 주문을 기준으로 매주 정산합니다.",
+      "basis": "판매금액 = 상품가 + 배송비, 쿠폰·포인트 할인 적용 전 금액입니다.",
+      "covered": "쿠폰과 포인트 할인분은 판매자가 아닌 Kovil이 부담합니다."
+    },
     "lines": {
-      "title": "주문별 정산",
+      "title": "주문",
+      "confirmed": "구매확정",
+      "orderDate": "주문일",
       "sale": "판매금액",
-      "commission": "판매수수료",
-      "pgFee": "결제수수료"
+      "commission": "판매 수수료",
+      "pgFee": "결제 수수료"
     },
     "status": {
-      "PENDING": "정산 대기",
+      "PENDING": "정산 예정",
       "RELEASED": "정산 완료",
-      "REVERSED": "취소됨"
+      "REVERSED": "취소"
     }
   },
   "sellerCoupons": {
     "settlement": {
-      "column": "판매자 쿠폰 할인",
+      "column": "판매자 부담 쿠폰 할인",
       "tooltip": "판매자가 부담한 쿠폰 할인액으로, 정산금에서 차감됩니다."
     }
   }

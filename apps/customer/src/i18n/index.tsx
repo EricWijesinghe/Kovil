@@ -29,6 +29,12 @@ import chatUiEn from "@kovil/i18n/locales/pending/chat-ui-translated.en.json";
 import chatUiKo from "@kovil/i18n/locales/pending/chat-ui-translated.ko.json";
 import buyerChatEn from "@kovil/i18n/locales/pending/c32-buyer-chat.en.json";
 import buyerChatKo from "@kovil/i18n/locales/pending/c32-buyer-chat.ko.json";
+import salesKpiEn from "@kovil/i18n/locales/pending/seller-dashboard-sales-kpi.en.json";
+import salesKpiKo from "@kovil/i18n/locales/pending/seller-dashboard-sales-kpi.ko.json";
+import settlementEn from "@kovil/i18n/locales/pending/settlement-statements.en.json";
+import settlementKo from "@kovil/i18n/locales/pending/settlement-statements.ko.json";
+import noticesEn from "@kovil/i18n/locales/pending/seller-notices.en.json";
+import noticesKo from "@kovil/i18n/locales/pending/seller-notices.ko.json";
 
 import authEn from "@kovil/i18n/locales/pending/fx1.en.json";
 import authKo from "@kovil/i18n/locales/pending/fx1.ko.json";
@@ -45,8 +51,8 @@ function flattenAll(parts: Record<string, unknown>[]): Dict {
 }
 
 const BUILTIN: Partial<Record<Locale, Dict>> = {
-  en: flattenAll([en, pendingEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, quizEn, signupEn, authEn, sellerShellEn, sellerCouponsEn, sellerIntegrationEn, pointsModelEn, chatUiEn, buyerChatEn, optionsShareChatEn]),
-  ko: flattenAll([ko, pendingKo, categoryKo, couponsKo, wishlistKo, searchKo, browseSearchKo, quizKo, signupKo, authKo, sellerShellKo, sellerCouponsKo, sellerIntegrationKo, pointsModelKo, chatUiKo, buyerChatKo, optionsShareChatKo]),
+  en: flattenAll([en, pendingEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, quizEn, signupEn, authEn, sellerShellEn, sellerCouponsEn, sellerIntegrationEn, pointsModelEn, chatUiEn, buyerChatEn, optionsShareChatEn, salesKpiEn, settlementEn, noticesEn]),
+  ko: flattenAll([ko, pendingKo, categoryKo, couponsKo, wishlistKo, searchKo, browseSearchKo, quizKo, signupKo, authKo, sellerShellKo, sellerCouponsKo, sellerIntegrationKo, pointsModelKo, chatUiKo, buyerChatKo, optionsShareChatKo, salesKpiKo, settlementKo, noticesKo]),
 };
 // Cart, coupon and address strings load after mount, not in the eager dictionary (web bundle budget).
 const DEFERRED: Record<"en" | "ko", () => Promise<{ default: Record<string, unknown> }>> = {

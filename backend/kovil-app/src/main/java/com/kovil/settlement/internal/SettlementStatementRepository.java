@@ -51,17 +51,20 @@ class SettlementStatementRepository {
   List<SettlementLineView> lines(long sellerId, Instant from, Instant to, int limit) {
     return jdbc.sql(
             """
-            SELECT seller_order_id, order_id, created_at, status, gross_krw, commission_krw,
-                   pg_fee_krw, payable_krw, refunded_payable_krw, commission_rate_bp, pg_fee_rate_bp,
+            SELECT ss.seller_order_id, ss.order_id, ss.created_at, ss.status, ss.gross_krw,
+                   ss.commission_krw, ss.pg_fee_krw, ss.payable_krw, ss.refunded_payable_krw,
+                   ss.commission_rate_bp, ss.pg_fee_rate_bp, ss.release_at,
+                   so.confirmed_at,
                    (SELECT COALESCE(SUM(r.discount_krw), 0)
                       FROM promo_redemption r
                       JOIN promo_coupon c ON c.id = r.coupon_id
-                     WHERE r.order_id = seller_settlement.order_id AND r.state = 'COMMITTED'
-                       AND c.funding = 'SELLER' AND c.seller_user_id = seller_settlement.seller_id
+                     WHERE r.order_id = ss.order_id AND r.state = 'COMMITTED'
+                       AND c.funding = 'SELLER' AND c.seller_user_id = ss.seller_id
                    ) AS seller_coupon_discount_krw
-              FROM seller_settlement
-             WHERE seller_id = :s AND created_at >= :from AND created_at < :to
-             ORDER BY created_at DESC, seller_order_id
+              FROM seller_settlement ss
+              LEFT JOIN seller_orders so ON so.id = ss.seller_order_id
+             WHERE ss.seller_id = :s AND ss.created_at >= :from AND ss.created_at < :to
+             ORDER BY ss.created_at DESC, ss.seller_order_id
              LIMIT :lim""")
         .param("s", sellerId)
         .param("from", Timestamp.from(from))
@@ -84,6 +87,13 @@ class SettlementStatementRepository {
         rs.getLong("refunded_payable_krw"),
         rs.getInt("commission_rate_bp"),
         rs.getInt("pg_fee_rate_bp"),
-        rs.getLong("seller_coupon_discount_krw"));
+        rs.getLong("seller_coupon_discount_krw"),
+        instantOrNull(rs, "confirmed_at"),
+        instantOrNull(rs, "release_at"));
+  }
+
+  private static Instant instantOrNull(ResultSet rs, String column) throws SQLException {
+    Timestamp ts = rs.getTimestamp(column);
+    return ts == null ? null : ts.toInstant();
   }
 }

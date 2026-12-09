@@ -1,11 +1,13 @@
 import { getLowStockProducts, getPayouts, getSellerKpis, getShipQueueOrders, getUnansweredQuestions, type SellerKpis } from "./dashboardApi";
-import { dailySeries, dayWindow, lowStockRows, payoutTotals, shipQueue, type LowStockRow, type RangeDays } from "./logic";
+import { dailyPoints, dailySeries, dayWindow, lowStockRows, payoutTotals, shipQueue, type DayValue, type LowStockRow, type RangeDays } from "./logic";
 import type { KpiTotals } from "./KpiGrid";
 import type { SellerOrder } from "../../api/commerceTypes";
 
 export interface DashboardData {
   totals: KpiTotals;
   spark: { orders: number[]; gmv: number[] };
+  /** Daily GMV with day keys, for the sales graph. */
+  salesDaily: DayValue[];
   orders: SellerOrder[];
   lowStock: LowStockRow[];
 }
@@ -26,6 +28,7 @@ export async function loadDashboard(token: string, days: RangeDays): Promise<Das
   return {
     totals: toTotals(kpis, payoutTotals(payouts), questions),
     spark: { orders: dailySeries(kpis.daily, window, (d) => d.orders), gmv: dailySeries(kpis.daily, window, (d) => d.gmvKrw) },
+    salesDaily: dailyPoints(kpis.daily, window, (d) => d.gmvKrw),
     orders: shipQueue(orders),
     lowStock: lowStockRows(products),
   };

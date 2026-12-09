@@ -3,7 +3,14 @@
     "sales": {
       "title": "Sales",
       "empty": "No sales in this period yet.",
-      "aria": "Daily sales for the period, total {total}"
+      "aria": "Sales for the period, total {total}",
+      "note": "Payment amount, before coupon and point discounts",
+      "orders": "{count} orders",
+      "grain": {
+        "day": "Day",
+        "week": "Week",
+        "month": "Month"
+      }
     }
   }
 }

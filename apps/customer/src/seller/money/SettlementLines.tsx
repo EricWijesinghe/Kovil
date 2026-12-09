@@ -22,7 +22,8 @@ export function SettlementLines({ lines }: { lines: SettlementLine[] }) {
         <View key={l.sellerOrderId} style={styles.row} accessibilityLabel={`${l.orderId} ${formatKrw(remainingPayable(l))} ${t(`sellerSettlement.status.${l.status}`)}`}>
           <View style={styles.meta}>
             <Txt>{l.orderId}</Txt>
-            <Txt variant="caption" dim>{isoDate(l.createdAt)}</Txt>
+            <Txt variant="caption" dim>{`${t("sellerSettlement.lines.confirmed")} ${l.confirmedAt ? isoDate(l.confirmedAt) : t("sellerSettlement.none")}`}</Txt>
+            <Txt variant="caption" dim>{`${t("sellerSettlement.lines.orderDate")} ${isoDate(l.createdAt)}`}</Txt>
             <Txt variant="caption" dim>{`${t("sellerSettlement.lines.sale")} ${formatKrw(l.grossKrw)}`}</Txt>
             <Txt variant="caption" dim>{`${t("sellerSettlement.lines.commission")} −${formatKrw(l.commissionKrw)} (${rateLabel(l.commissionRateBp)})`}</Txt>
             <Txt variant="caption" dim>{`${t("sellerSettlement.lines.pgFee")} −${formatKrw(l.pgFeeKrw)} (${rateLabel(l.pgFeeRateBp)})`}</Txt>

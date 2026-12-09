@@ -16,20 +16,65 @@ export function dayWindow(days: RangeDays, today: string): { from: string; to: s
   return { from: new Date(end - (days - 1) * DAY_MS).toISOString().slice(0, 10), to: today };
 }
 
-/** One value per calendar day in the window; days with no row count as zero. */
-export function dailySeries(
+export interface DayValue {
+  day: string;
+  value: number;
+}
+
+/** One point per calendar day in the window; days with no row count as zero. */
+export function dailyPoints(
   daily: SellerDay[],
   window: { from: string; to: string },
   pick: (d: SellerDay) => number,
-): number[] {
+): DayValue[] {
   const byDay = new Map(daily.map((d) => [d.day, pick(d)]));
-  const values: number[] = [];
+  const points: DayValue[] = [];
   const start = Date.parse(`${window.from}T00:00:00Z`);
   const end = Date.parse(`${window.to}T00:00:00Z`);
   for (let t = start; t <= end; t += DAY_MS) {
-    values.push(byDay.get(new Date(t).toISOString().slice(0, 10)) ?? 0);
+    const day = new Date(t).toISOString().slice(0, 10);
+    points.push({ day, value: byDay.get(day) ?? 0 });
   }
-  return values;
+  return points;
+}
+
+export const dailySeries = (daily: SellerDay[], window: { from: string; to: string }, pick: (d: SellerDay) => number): number[] =>
+  dailyPoints(daily, window, pick).map((p) => p.value);
+
+export const GRAINS = ["day", "week", "month"] as const;
+export type Grain = (typeof GRAINS)[number];
+
+export interface Bucket {
+  /** ISO day the bucket starts on: the day itself, the Monday of its week, or the 1st of its month. */
+  start: string;
+  value: number;
+}
+
+/** Sums daily points into day, ISO-week or calendar-month buckets, oldest first. */
+export function bucketSeries(points: DayValue[], grain: Grain): Bucket[] {
+  const totals = new Map<string, number>();
+  for (const p of points) {
+    const start = bucketStart(p.day, grain);
+    totals.set(start, (totals.get(start) ?? 0) + p.value);
+  }
+  return [...totals].map(([start, value]) => ({ start, value }));
+}
+
+function bucketStart(day: string, grain: Grain): string {
+  if (grain === "day") return day;
+  if (grain === "month") return `${day.slice(0, 7)}-01`;
+  const t = Date.parse(`${day}T00:00:00Z`);
+  const mondayOffset = (new Date(t).getUTCDay() + 6) % 7;
+  return new Date(t - mondayOffset * DAY_MS).toISOString().slice(0, 10);
+}
+
+/** Axis label for a bucket start: "MM-DD" for day and week, "YYYY-MM" for month. */
+export const bucketLabel = (start: string, grain: Grain): string => (grain === "month" ? start.slice(0, 7) : start.slice(5));
+
+/** Bar indexes that get an axis label: every bar when there are few, otherwise first, middle and last. */
+export function tickIndexes(count: number): number[] {
+  if (count <= 7) return Array.from({ length: count }, (_, i) => i);
+  return [...new Set([0, Math.floor((count - 1) / 2), count - 1])];
 }
 
 /** Bar heights as a percent of the window maximum (0-100). An all-zero window gives all zeros. */

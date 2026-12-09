@@ -1,0 +1,15 @@
+{
+  "sellerNotices": {
+    "title": "공지",
+    "loadFailed": "공지를 불러오지 못했습니다.",
+    "retry": "다시 시도",
+    "empty": "예정된 수수료 변경이 없습니다.",
+    "feeChange": {
+      "title": "판매 수수료율 변경",
+      "allCategories": "전체 카테고리",
+      "rate": "변경 수수료율 {rate}",
+      "effective": "{date}부터 적용됩니다 (오늘부터 {days}일 후). 그 전에 주문된 건은 기존 수수료율이 유지됩니다.",
+      "rule": "수수료율 인상은 적용 30일 전에 미리 공지합니다."
+    }
+  }
+}

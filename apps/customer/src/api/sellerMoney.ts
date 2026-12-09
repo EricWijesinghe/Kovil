@@ -1,4 +1,5 @@
-import { apiRequest } from "./client";
+import { ApiError, apiRequest } from "./client";
+import { API_BASE_URL } from "./config";
 
 /** Contract enums: openapi.yaml KycStatus, SellerProfile.tier, SellerApplication.status, Payout.status. */
 export type KycStatus = "NONE" | "L1" | "PENDING_L2" | "L2_APPROVED" | "L2_REJECTED";
@@ -74,6 +75,10 @@ export interface SettlementLine {
   sellerOrderId: string;
   orderId: string;
   createdAt: string;
+  /** Purchase-confirmed time (seller order), null before confirmation. */
+  confirmedAt: string | null;
+  /** Scheduled settlement time for a pending line, null once released or when not scheduled. */
+  releaseAt: string | null;
   status: "PENDING" | "RELEASED" | "REVERSED";
   grossKrw: number;
   commissionKrw: number;
@@ -100,6 +105,15 @@ export interface SettlementStatement {
 /** Default period is the last 30 Seoul days on the server. */
 export const getSettlementStatement = (token: string) =>
   apiRequest<SettlementStatement>("/v1/seller/settlements", { token });
+
+/** Same default period as the statement, as CSV text for sharing. */
+export async function getSettlementStatementCsv(token: string | undefined): Promise<string> {
+  const res = await fetch(`${API_BASE_URL}/v1/seller/settlements/statement.csv`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (!res.ok) throw new ApiError(res.status, "statementDownloadFailed");
+  return res.text();
+}
 
 export const listMyPayouts = (token: string) =>
   apiRequest<Payout[]>("/v1/seller/payouts", { token });

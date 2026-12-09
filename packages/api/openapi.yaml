@@ -3342,6 +3342,34 @@ paths:
           $ref: '#/components/responses/Problem'
         '403':
           $ref: '#/components/responses/Problem'
+  /v1/seller/notices/fee-changes:
+    get:
+      operationId: getSellerFeeChanges
+      summary: Scheduled commission rate changes whose effective date is still ahead, soonest first
+      tags:
+      - notices
+      x-permission: seller:balance:read
+      responses:
+        '200':
+          description: Upcoming commission changes; categorySlug null means all categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [id, rateBp, effectiveFrom]
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                    categorySlug:
+                      type: [string, 'null']
+                    rateBp:
+                      type: integer
+                    effectiveFrom:
+                      type: string
+                      format: date-time
   /v1/seller/settlements:
     get:
       operationId: getSettlementStatement

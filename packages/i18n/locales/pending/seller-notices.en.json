@@ -1,0 +1,15 @@
+{
+  "sellerNotices": {
+    "title": "Notices",
+    "loadFailed": "Could not load notices.",
+    "retry": "Try again",
+    "empty": "No upcoming fee changes.",
+    "feeChange": {
+      "title": "Commission rate change",
+      "allCategories": "All categories",
+      "rate": "new rate {rate}",
+      "effective": "Takes effect {date} ({days} days from today). Orders placed before that date keep the current rate.",
+      "rule": "Rate increases are announced at least 30 days before they take effect."
+    }
+  }
+}

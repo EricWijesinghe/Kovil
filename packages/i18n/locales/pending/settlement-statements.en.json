@@ -6,9 +6,21 @@
     "open": "Settlement statement",
     "expected": "Expected",
     "completed": "Completed",
+    "nextRelease": "Next settlement",
+    "none": "-",
     "empty": "No settlement lines in the last 30 days.",
+    "download": "Download statement (CSV)",
+    "downloadFailed": "Could not prepare the statement. Try again.",
+    "notes": {
+      "title": "How settlement works",
+      "weekly": "Settled weekly, based on confirmed purchases.",
+      "basis": "Sale amount = product price + shipping fee, before coupon and point discounts.",
+      "covered": "Coupon and point portions are covered by Kovil, not deducted from the seller."
+    },
     "lines": {
       "title": "Orders",
+      "confirmed": "Purchase confirmed",
+      "orderDate": "Ordered",
       "sale": "Sale",
       "commission": "Commission",
       "pgFee": "Payment fee"

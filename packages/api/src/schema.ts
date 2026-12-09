@@ -1854,6 +1854,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/seller/notices/fee-changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Scheduled commission rate changes whose effective date is still ahead, soonest first */
+        get: operations["getSellerFeeChanges"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/seller/settlements": {
         parameters: {
             query?: never;
@@ -10022,6 +10039,33 @@ export interface operations {
             };
             400: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
+        };
+    };
+    getSellerFeeChanges: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Upcoming commission changes; categorySlug null means all categories */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        categorySlug?: string | null;
+                        rateBp: number;
+                        /** Format: date-time */
+                        effectiveFrom: string;
+                    }[];
+                };
+            };
         };
     };
     getSettlementStatement: {

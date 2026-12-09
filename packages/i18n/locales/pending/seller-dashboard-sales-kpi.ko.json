@@ -2,8 +2,15 @@
   "sellerDash": {
     "sales": {
       "title": "매출",
-      "empty": "이 기간에는 아직 매출이 없어요.",
-      "aria": "기간 일별 매출, 합계 {total}"
+      "empty": "이 기간에는 아직 매출이 없습니다.",
+      "aria": "기간 매출 합계 {total}",
+      "note": "쿠폰·포인트 할인 적용 전 결제금액",
+      "orders": "주문 {count}건",
+      "grain": {
+        "day": "일",
+        "week": "주",
+        "month": "월"
+      }
     }
   }
 }
