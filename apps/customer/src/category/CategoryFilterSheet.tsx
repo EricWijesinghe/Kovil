@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native";
 import type { FacetCount } from "../api/search";
 import { useT } from "../i18n";
 import { EMPTY_FILTERS, type SearchFilters } from "../search/searchFilters";
+import { PRICE_BANDS } from "./categoryQuery";
 
 interface Props {
   visible: boolean;
@@ -22,17 +23,53 @@ export function CategoryFilterSheet({ visible, filters, sizes, colors, onChange,
     <GlassSheet visible={visible} onClose={onClose}>
       <View style={styles.sheet}>
         <Txt variant="title">{t("category.filter.title")}</Txt>
-        <Txt variant="caption" dim>{t("category.filter.size")}</Txt>
+        <Txt variant="caption" dim>
+          {t("category.filter.size")}
+        </Txt>
         <View style={styles.wrap}>
           {sizes.map((s) => (
-            <Chip key={s.value} label={s.value} selected={filters.size === s.value} onPress={() => pick("size", s.value)} />
+            <Chip
+              key={s.value}
+              label={s.value}
+              selected={filters.size === s.value}
+              onPress={() => pick("size", s.value)}
+            />
           ))}
         </View>
-        <Txt variant="caption" dim>{t("category.filter.color")}</Txt>
+        <Txt variant="caption" dim>
+          {t("category.filter.color")}
+        </Txt>
         <View style={styles.wrap}>
           {colors.map((c) => (
-            <Chip key={c.value} label={c.value} selected={filters.color === c.value} onPress={() => pick("color", c.value)} />
+            <Chip
+              key={c.value}
+              label={c.value}
+              selected={filters.color === c.value}
+              onPress={() => pick("color", c.value)}
+            />
           ))}
+        </View>
+        <Txt variant="caption" dim>
+          {t("category.filter.price")}
+        </Txt>
+        <View style={styles.wrap}>
+          {PRICE_BANDS.map((b) => {
+            const bandOn = filters.minPriceKrw === b.minPriceKrw && filters.maxPriceKrw === b.maxPriceKrw;
+            return (
+              <Chip
+                key={b.key}
+                label={t(b.key)}
+                selected={bandOn}
+                onPress={() =>
+                  onChange({
+                    ...filters,
+                    minPriceKrw: bandOn ? undefined : b.minPriceKrw,
+                    maxPriceKrw: bandOn ? undefined : b.maxPriceKrw,
+                  })
+                }
+              />
+            );
+          })}
         </View>
         <Chip
           label={t("shop.searchFilter.freeShipping")}
@@ -40,7 +77,11 @@ export function CategoryFilterSheet({ visible, filters, sizes, colors, onChange,
           onPress={() => onChange({ ...filters, freeShipping: !filters.freeShipping })}
         />
         <View style={styles.actions}>
-          <Button label={t("category.filter.reset")} kind="glass" onPress={() => onChange({ ...EMPTY_FILTERS, q: filters.q, sort: filters.sort })} />
+          <Button
+            label={t("category.filter.reset")}
+            kind="glass"
+            onPress={() => onChange({ ...EMPTY_FILTERS, q: filters.q, sort: filters.sort })}
+          />
           <Button label={t("category.filter.done")} onPress={onClose} />
         </View>
       </View>

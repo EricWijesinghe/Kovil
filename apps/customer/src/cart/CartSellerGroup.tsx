@@ -36,7 +36,7 @@ export function CartSellerGroup({ name, subtotalKrw, shippingKrw, freeShippingMi
           {shipping.kind === "fee" && shipping.moreForFreeKrw !== undefined ? (
             <>
               <Txt variant="caption" dim>{t("cart.moreForFree", { amount: formatKrw(shipping.moreForFreeKrw) })}</Txt>
-              <View style={{ height: 4, borderRadius: 2, backgroundColor: color.glassBorder, overflow: "hidden" }}>
+              <View style={{ height: 4, borderRadius: 2, backgroundColor: color.line, overflow: "hidden" }}>
                 <View style={{ width: `${shipping.progress ?? 0}%`, height: 4, backgroundColor: color.savings.text }} />
               </View>
             </>

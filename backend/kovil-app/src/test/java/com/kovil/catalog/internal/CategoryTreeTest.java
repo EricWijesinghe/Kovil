@@ -27,11 +27,23 @@ class CategoryTreeTest {
     assertThat(outer.slug()).isEqualTo("outer");
     assertThat(outer.children()).extracting(Category::slug).containsExactly("coats", "jackets");
     assertThat(outer.children().get(0).coverImageKey()).isEqualTo("cover/coats.jpg");
+    assertThat(outer.children().get(0).coverImageUrl()).isNull();
   }
 
   @Test
   void emptyRowsGiveNoRoots() {
     assertThat(CatalogQueryService.tree(List.of())).isEmpty();
+  }
+
+  @Test
+  void coverUrlResizesAbsoluteAndSameZoneSourcesOnly() {
+    assertThat(CatalogQueryService.coverUrl("https://img.example.com/cover/coats.jpg"))
+        .isEqualTo("/cdn-cgi/image/width=240,format=auto/https://img.example.com/cover/coats.jpg");
+    assertThat(CatalogQueryService.coverUrl("/media/coats.jpg"))
+        .isEqualTo("/cdn-cgi/image/width=240,format=auto/media/coats.jpg");
+    assertThat(CatalogQueryService.coverUrl("cover/coats.jpg")).isNull();
+    assertThat(CatalogQueryService.coverUrl("https://bad url.jpg")).isNull();
+    assertThat(CatalogQueryService.coverUrl(null)).isNull();
   }
 
   private static CategoryRow row(long id, Long parentId, String slug, String coverKey) {
