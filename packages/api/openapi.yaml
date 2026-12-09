@@ -7360,6 +7360,39 @@ components:
           updatedAt:
             type: string
             format: date-time
+          createdAt:
+            type: string
+            format: date-time
+          takedownReason:
+            type:
+            - string
+            - 'null'
+            description: Coded admin takedown reason (TAKEN_DOWN only)
+          takenDownAt:
+            type:
+            - string
+            - 'null'
+            format: date-time
+          openOrderCount:
+            type: integer
+            minimum: 0
+            description: Seller orders still open for a taken-down product
+          activeDiscount:
+            type:
+            - object
+            - 'null'
+            description: Scheduled or active period discount, if any
+            required:
+            - percent
+            - endsAt
+            properties:
+              percent:
+                type: integer
+                minimum: 1
+                maximum: 90
+              endsAt:
+                type: string
+                format: date-time
     SellerProductPage:
       allOf:
       - $ref: '#/components/schemas/CursorPageInfo'

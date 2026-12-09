@@ -52,6 +52,6 @@ public class SellerDiscountController {
   @PreAuthorize(WRITE)
   public View cancel(
       Authentication authentication, @PathVariable UUID productId, @PathVariable UUID discountId) {
-    return discounts.cancel(Actor.from(authentication).userId(), discountId);
+    return discounts.cancel(Actor.from(authentication).userId(), productId, discountId);
   }
 }
