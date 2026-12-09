@@ -5,3 +5,5 @@ POST /v1/admin/trust/reports/{id}/decision request body became required
 POST /v1/admin/trust/sanctions request body became required
 # C-59 refund-complete inbox kind: additive enum value on a released endpoint. Customer app ships the wallet icon in the same release; builds older than that have no icon for REFUND (accepted risk).
 GET /v1/me/inbox added the new `REFUND` enum value to the `items/items/kind` response property for the response status `200`
+# Review report hold (관-10, 공-04): additive NOT_OWN_PHOTO reason on the admin report queue. Console ships in the same release; older consoles show the raw key (accepted risk).
+GET /v1/admin/review-reports added the new `NOT_OWN_PHOTO` enum value to the `items/items/reason` response property for the response status `200`
