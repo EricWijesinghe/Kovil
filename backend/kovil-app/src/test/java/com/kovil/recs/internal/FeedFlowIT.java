@@ -32,7 +32,9 @@ class FeedFlowIT extends PostgresIntegrationTest {
         new DriverManagerDataSource(
             POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
     jdbc = JdbcClient.create(ds);
-    service = new FeedService(new FeedRepository(jdbc), Clock.systemUTC());
+    service =
+        new FeedService(
+            new FeedRepository(jdbc), new RecoWeightsRepository(jdbc), Clock.systemUTC());
   }
 
   @Test

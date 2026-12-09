@@ -61,6 +61,7 @@ public class PeriodDiscountService {
             request.endsAt(),
             SCHEDULED);
     repo.insert(discount);
+    pricing.setPriceLocked(productId, true);
     if (PeriodDiscountRules.startsBy(discount, now)) {
       discount = apply(discount);
     }
@@ -73,11 +74,16 @@ public class PeriodDiscountService {
     return repo.listForProduct(productId, sellerUserId).stream().map(this::view).toList();
   }
 
-  /** Ends a discount now: an ACTIVE one restores the price, a SCHEDULED one never applies. */
+  /**
+   * Ends a discount now: an ACTIVE one restores the price, a SCHEDULED one never applies. The
+   * discount must belong to the product in the path, so one product's URL cannot end another's.
+   */
   @Transactional
-  public View cancel(long sellerUserId, UUID discountId) {
+  public View cancel(long sellerUserId, UUID productId, UUID discountId) {
     PeriodDiscount discount =
-        repo.findOwned(discountId, sellerUserId).orElseThrow(PeriodDiscountRules::notFound);
+        repo.findOwned(discountId, sellerUserId)
+            .filter(d -> d.productPublicId().equals(productId))
+            .orElseThrow(PeriodDiscountRules::notFound);
     if (!discount.isOpen()) {
       return view(discount);
     }
@@ -110,10 +116,10 @@ public class PeriodDiscountService {
 
   private PeriodDiscount close(PeriodDiscount discount, String terminal) {
     if (ACTIVE.equals(discount.status())) {
-      // shortcut: a seller price edit during the window is overwritten here, block edits while open
       pricing.applyPrice(
           discount.productPublicId(), discount.prePriceKrw(), discount.priorCompareAtKrw());
     }
+    pricing.setPriceLocked(discount.productPublicId(), false);
     PeriodDiscount next = discount.withStatus(terminal);
     repo.setStatus(next.id(), terminal);
     return next;

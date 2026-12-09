@@ -7,6 +7,8 @@ export interface CartLine {
   unitKrw: number;
   qty: number;
   stock: number;
+  /** Server says the SKU cannot be bought now; the cart shows it greyed and blocks checkout. */
+  soldOut?: boolean;
 }
 
 export const MAX_QTY = 10;
@@ -25,6 +27,16 @@ export function addLine(lines: readonly CartLine[], next: Omit<CartLine, "key" |
   if (qty <= 0) return [...lines];
   if (existing) return lines.map((l) => (l.key === key ? { ...l, qty, stock: next.stock, unitKrw: next.unitKrw } : l));
   return [...lines, { ...next, key, qty }];
+}
+
+/** Cart option change (C-29): the line's quantity moves to the new variant, clamped to its stock; the old line is dropped. */
+export function swapVariant(lines: readonly CartLine[], key: string, next: Omit<CartLine, "key" | "qty">): CartLine[] {
+  const old = lines.find((l) => l.key === key);
+  if (!old) return [...lines];
+  return addLine(
+    lines.filter((l) => l.key !== key),
+    { ...next, qty: old.qty },
+  );
 }
 
 export function setQty(lines: readonly CartLine[], key: string, qty: number): CartLine[] {

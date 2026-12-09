@@ -3,7 +3,7 @@ import { apiRequest } from "../api/client";
 // Shapes follow docs/openapi-pending/support.yaml (SupportTicket*, SupportMessage).
 export type SupportSource = "ORDER" | "PRODUCT" | "GENERAL";
 export type SupportCategory =
-  | "ORDER" | "DELIVERY" | "RETURN_EXCHANGE" | "PAYMENT" | "PRODUCT" | "ACCOUNT" | "OTHER";
+  | "ORDER" | "DELIVERY" | "RETURN_EXCHANGE" | "PAYMENT" | "PRODUCT" | "ACCOUNT" | "OTHER" | "SELLER_NO_RESPONSE";
 export type SupportStatus = "OPEN" | "IN_PROGRESS" | "WAITING_CUSTOMER" | "RESOLVED" | "CLOSED";
 
 export interface TicketSummary {
