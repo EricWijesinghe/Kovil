@@ -2,7 +2,6 @@ package com.kovil.promo.internal;
 
 import com.kovil.shared.id.Ids;
 import java.sql.Timestamp;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -13,9 +12,6 @@ import org.springframework.stereotype.Repository;
 /** Coupon, wallet and redemption SQL. Parameterized JdbcClient only. */
 @Repository
 class PromoRepository {
-
-  /** Validity a returned coupon is guaranteed after a cancel or sold-out (spec C2-19). */
-  static final Duration RETURN_EXTENSION = Duration.ofDays(7);
 
   private final JdbcClient jdbc;
 
@@ -40,7 +36,7 @@ class PromoRepository {
   List<CouponRow> walletCouponsFor(long userId, List<UUID> ids, boolean lock) {
     String sql =
         "SELECT "
-            + CouponRow.COLUMNS
+            + CouponRow.columns("GREATEST(c.ends_at, COALESCE(w.valid_until, c.ends_at))")
             + " FROM promo_coupon c"
             + " JOIN promo_wallet w ON w.coupon_id = c.id"
             + " WHERE w.user_id = :user AND c.id IN (:ids) ORDER BY c.id"
@@ -257,10 +253,8 @@ class PromoRepository {
   }
 
   /**
-   * Releases the order's redemptions and gives back the quota they held. A committed redemption
-   * returns its coupon even after the coupon expired, and its validity is extended to at least
-   * {@link #RETURN_EXTENSION} from now (spec C2-19). A reservation that never committed is released
-   * without any extension.
+   * Releases the order's redemptions and gives back the quota they held. A committed redemption is
+   * restored only while its coupon is still live (ADR-MRP-1 item 3); an expired one stays consumed.
    */
   /** Coupons still reserved (not released) for an order, distinct. */
   List<UUID> reservedCouponIds(UUID orderId) {
@@ -271,25 +265,32 @@ class PromoRepository {
         .list();
   }
 
+  /** Sold-out: 7 more days on each wallet the order used, from its effective end or from now. */
+  void extendWalletsForOrder(UUID orderId, Instant now) {
+    jdbc.sql(
+            "UPDATE promo_wallet w"
+                + " SET valid_until = GREATEST(COALESCE(w.valid_until, c.ends_at), :now) + INTERVAL '7 days'"
+                + " FROM promo_redemption r JOIN promo_coupon c ON c.id = r.coupon_id"
+                + " WHERE r.order_id = :order AND w.coupon_id = r.coupon_id AND w.user_id = r.user_id")
+        .param("order", orderId)
+        .param("now", Timestamp.from(now))
+        .update();
+  }
+
   void releaseRedemptions(UUID orderId, Instant now) {
     jdbc.sql(
-            "WITH target AS (SELECT r.id, r.coupon_id, r.state AS old_state"
-                + " FROM promo_redemption r JOIN promo_coupon c ON c.id = r.coupon_id"
-                + " WHERE r.order_id = :order AND r.state <> 'RELEASED'"
-                + "   AND (r.state = 'RESERVED' OR c.status = 'ACTIVE')),"
-                + " released AS (UPDATE promo_redemption r SET state = 'RELEASED'"
-                + " FROM target t WHERE r.id = t.id"
-                + " RETURNING t.coupon_id, t.old_state)"
-                + " UPDATE promo_coupon c"
-                + " SET redeemed_count = c.redeemed_count - r.n,"
-                + "     ends_at = CASE WHEN r.committed > 0"
-                + "       THEN GREATEST(c.ends_at, :extendTo) ELSE c.ends_at END"
-                + " FROM (SELECT coupon_id, count(*) AS n,"
-                + "       count(*) FILTER (WHERE old_state <> 'RESERVED') AS committed"
-                + "       FROM released GROUP BY coupon_id) r"
+            "WITH released AS (UPDATE promo_redemption r SET state = 'RELEASED'"
+                + " FROM promo_coupon c"
+                + " WHERE c.id = r.coupon_id AND r.order_id = :order AND r.state <> 'RELEASED'"
+                + "   AND (r.state = 'RESERVED' OR (c.status = 'ACTIVE' AND (c.ends_at > :now"
+                + "     OR EXISTS (SELECT 1 FROM promo_wallet w WHERE w.coupon_id = c.id"
+                + "       AND w.user_id = r.user_id AND w.valid_until > :now))))"
+                + " RETURNING r.coupon_id)"
+                + " UPDATE promo_coupon c SET redeemed_count = c.redeemed_count - r.n"
+                + " FROM (SELECT coupon_id, count(*) AS n FROM released GROUP BY coupon_id) r"
                 + " WHERE c.id = r.coupon_id")
         .param("order", orderId)
-        .param("extendTo", Timestamp.from(now.plus(RETURN_EXTENSION)))
+        .param("now", Timestamp.from(now))
         .update();
   }
 }

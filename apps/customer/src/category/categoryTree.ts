@@ -2,6 +2,8 @@
 export interface CategoryNode {
   id: string;
   name: string;
+  /** Resized photo circle URL from the API; absent or null shows the placeholder circle. */
+  coverImageUrl?: string | null;
   children: CategoryNode[];
 }
 
