@@ -24,7 +24,7 @@ export function KindRows({ items, disabled, onToggle }: {
               disabled={disabled}
               onValueChange={(on) => onToggle(group, on)}
               accessibilityLabel={title}
-              trackColor={{ false: color.glass, true: color.saffron }}
+              trackColor={{ false: color.light.bg, true: color.ink }}
               thumbColor={color.text}
             />
           </View>
