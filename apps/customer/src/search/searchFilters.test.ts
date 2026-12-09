@@ -4,9 +4,9 @@ import { EMPTY_FILTERS, PRICE_BANDS, activeFilterCount, isSameBand, rememberSear
 describe("toQuery", () => {
   it("omits defaults and sends cursor and facets only when given", () => {
     expect(toQuery(EMPTY_FILTERS)).toBe("limit=40");
-    expect(toQuery({ ...EMPTY_FILTERS, q: "linen", sort: "POPULAR", size: "M", freeShipping: true }, "abc", true)).toBe(
-      "limit=40&q=linen&sort=POPULAR&size=M&freeShipping=true&facets=true&cursor=abc",
-    );
+    expect(
+      toQuery({ ...EMPTY_FILTERS, q: "linen", sort: "POPULAR", size: "M", freeShipping: true }, "abc", true),
+    ).toBe("limit=40&q=linen&sort=POPULAR&size=M&freeShipping=true&facets=true&cursor=abc");
   });
 });
 
@@ -29,7 +29,22 @@ describe("rememberSearch", () => {
 
 describe("activeFilterCount", () => {
   it("counts narrowing filters but not sort", () => {
-    expect(activeFilterCount({ ...EMPTY_FILTERS, sort: "PRICE_ASC", color: "navy", freeShipping: true })).toBe(2);
+    expect(
+      activeFilterCount({ ...EMPTY_FILTERS, sort: "PRICE_ASC", color: "navy", freeShipping: true }),
+    ).toBe(2);
+  });
+});
+
+describe("price and review filters", () => {
+  it("sends price bounds and counts them as one narrowing filter", () => {
+    const f = { ...EMPTY_FILTERS, minPriceKrw: 50000, maxPriceKrw: 100000 };
+    expect(toQuery(f)).toBe("limit=40&minPriceKrw=50000&maxPriceKrw=100000");
+    expect(activeFilterCount(f)).toBe(1);
+    expect(activeFilterCount({ ...EMPTY_FILTERS, maxPriceKrw: 49999 })).toBe(1);
+  });
+
+  it("sends the REVIEWS sort like any non-default sort", () => {
+    expect(toQuery({ ...EMPTY_FILTERS, sort: "REVIEWS" })).toBe("limit=40&sort=REVIEWS");
   });
 });
 

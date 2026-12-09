@@ -3,7 +3,6 @@ package com.kovil.recs.internal;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.kovil.recs.api.RecsDtos.FeedPage;
-import com.kovil.system.SettingsService;
 import com.kovil.testing.PostgresIntegrationTest;
 import java.time.Clock;
 import java.util.UUID;
@@ -11,7 +10,6 @@ import javax.sql.DataSource;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
@@ -34,9 +32,9 @@ class FeedFlowIT extends PostgresIntegrationTest {
         new DriverManagerDataSource(
             POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
     jdbc = JdbcClient.create(ds);
-    SettingsService settings = Mockito.mock(SettingsService.class);
-    Mockito.when(settings.resolveLong(FeedService.EXPLORE_EVERY_KEY)).thenReturn(5L);
-    service = new FeedService(new FeedRepository(jdbc), Clock.systemUTC(), settings);
+    service =
+        new FeedService(
+            new FeedRepository(jdbc), new RecoWeightsRepository(jdbc), Clock.systemUTC());
   }
 
   @Test
@@ -59,6 +57,28 @@ class FeedFlowIT extends PostgresIntegrationTest {
     assertThat(page.nextCursor()).isEqualTo("1");
     assertThat(next.items()).hasSize(1);
     assertThat(next.items().get(0).id()).isNotEqualTo(page.items().get(0).id());
+  }
+
+  @Test
+  void tunedExploreRatioMovesTheExplorationTileInTheRealFeed() {
+    long seller = user();
+    long category =
+        jdbc.sql("INSERT INTO categories (slug) VALUES (:s) RETURNING id")
+            .param("s", "cat-" + UUID.randomUUID())
+            .query(Long.class)
+            .single();
+    product(seller, category, "A");
+    product(seller, category, "B");
+    jdbc.sql("UPDATE reco_weights SET explore_every = 2 WHERE id = 1").update();
+    try {
+      FeedPage page = service.home(null, null, 2, "en");
+
+      assertThat(page.items()).hasSize(2);
+      assertThat(page.items().get(0).source()).isEqualTo("RANKED");
+      assertThat(page.items().get(1).source()).isEqualTo("EXPLORATION");
+    } finally {
+      jdbc.sql("UPDATE reco_weights SET explore_every = 5 WHERE id = 1").update();
+    }
   }
 
   private static long user() {

@@ -6,26 +6,15 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Home feed ranking: 0.4 preference + 0.2 season + 0.2 recency + 0.2 popularity, 1-in-5 exploration
- * slots, seller diversity caps. Pure: no I/O, never mutates its arguments.
+ * Home feed ranking: weighted preference, season, recency and popularity (defaults 0.4 / 0.2 / 0.2
+ * / 0.2, tunable by admins), 1-in-5 exploration slots by default, seller diversity caps. Pure: no
+ * I/O, never mutates its arguments.
  */
 final class FeedRanker {
-
-  static final double W_PREFERENCE = 0.4;
-  static final double W_SEASON = 0.2;
-  static final double W_RECENCY = 0.2;
-  static final double W_POPULARITY = 0.2;
-
-  /**
-   * Default for the admin setting catalog.feed_explore_every: every fifth slot is an exploration
-   * tile.
-   */
-  static final int DEFAULT_EXPLORE_EVERY = 5;
 
   static final int MAX_CONSECUTIVE_SELLER = 2;
   static final int SELLER_WINDOW = 20;
   static final int MAX_PER_SELLER_WINDOW = 4;
-  static final double NEW_BOOST_DAYS = 7;
   static final double RECENCY_HORIZON_DAYS = 30;
 
   /** Popularity is capped at the 95th percentile so one bestseller cannot dominate. */
@@ -52,37 +41,39 @@ final class FeedRanker {
    * Ranked feed, best first. Cold start (no affinity anywhere) reduces to popularity and recency.
    */
   static List<Pick> rank(List<Candidate> candidates) {
-    return rank(candidates, DEFAULT_EXPLORE_EVERY);
+    return rank(candidates, RecoWeights.DEFAULT);
   }
 
-  /**
-   * As {@link #rank(List)}, with every {@code exploreEvery}-th slot (1-based) an exploration tile.
-   */
-  static List<Pick> rank(List<Candidate> candidates, int exploreEvery) {
+  /** Same as {@link #rank(List)} with the admin-tuned weights (A-24). */
+  static List<Pick> rank(List<Candidate> candidates, RecoWeights weights) {
     double maxAffinity = candidates.stream().mapToDouble(Candidate::affinity).max().orElse(0);
     double popularityCap = popularityCap(candidates);
     List<Pick> scored = new ArrayList<>();
     for (Candidate c : candidates) {
-      scored.add(new Pick(c, score(c, maxAffinity, popularityCap), false));
+      scored.add(new Pick(c, score(c, maxAffinity, popularityCap, weights), false));
     }
     scored.sort(
         Comparator.comparingDouble(Pick::score)
             .reversed()
             .thenComparingLong(p -> p.candidate().id()));
-    return interleave(scored, maxAffinity, exploreEvery);
+    return interleave(scored, maxAffinity, weights.exploreEvery());
   }
 
-  static double score(Candidate c, double maxAffinity, double popularityCap) {
+  static double score(Candidate c, double maxAffinity, double popularityCap, RecoWeights w) {
     double preference = maxAffinity > 0 ? c.affinity() / maxAffinity : 0;
     double season = 0; // shortcut: season score is 0 until categories carry a seasonal attribute.
-    return W_PREFERENCE * preference
-        + W_SEASON * season
-        + W_RECENCY * recency(c.ageDays())
-        + W_POPULARITY * popularity(c.soldQty(), popularityCap);
+    return w.preference() * preference
+        + w.season() * season
+        + w.recency() * recency(c.ageDays(), w.newExposureDays())
+        + w.popularity() * popularity(c.soldQty(), popularityCap);
   }
 
   static double recency(double ageDays) {
-    if (ageDays < NEW_BOOST_DAYS) return 1.0;
+    return recency(ageDays, RecoWeights.DEFAULT.newExposureDays());
+  }
+
+  static double recency(double ageDays, int newExposureDays) {
+    if (ageDays < newExposureDays) return 1.0;
     return Math.max(0, 1 - ageDays / RECENCY_HORIZON_DAYS);
   }
 

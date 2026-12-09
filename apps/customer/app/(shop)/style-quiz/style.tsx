@@ -52,7 +52,7 @@ const styles2 = StyleSheet.create({
   cell: { width: "47%" },
   tile: {
     minHeight: 96, borderRadius: radius.lg, padding: space.md, justifyContent: "space-between",
-    backgroundColor: color.glass, borderWidth: 1, borderColor: color.glassBorder,
+    backgroundColor: color.light.bg, borderWidth: 1, borderColor: color.line,
   },
   tileOn: { borderColor: color.brand.bg, borderWidth: 2 },
 });

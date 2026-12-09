@@ -12,7 +12,10 @@ import com.kovil.catalog.api.CatalogDtos.SizeRow;
 import com.kovil.catalog.api.CatalogDtos.Variant;
 import com.kovil.seller.api.SellerApi;
 import com.kovil.seller.api.SellerIdentityView;
+import com.kovil.seller.api.SellerShippingFees;
+import com.kovil.seller.api.SellerShippingFees.ShippingQuote;
 import com.kovil.shared.web.CursorPage;
+import com.kovil.shared.web.ImageResizeUrl;
 import com.kovil.shared.web.Limit;
 import com.kovil.system.SettingsService;
 import java.util.List;
@@ -31,6 +34,7 @@ public class CatalogQueryService {
   private static final int MAX_TEXT = 100;
   private static final Set<String> FITS = Set.of("slim", "regular", "relaxed", "oversized");
   private static final int SIMILAR_LIMIT = 8;
+  private static final int COVER_WIDTH = 240;
 
   /** Live title words offered to the typo fix on a first-page miss. */
   private static final int TYPO_VOCABULARY_LIMIT = 5000;
@@ -39,6 +43,7 @@ public class CatalogQueryService {
   private final ProductRepository products;
   private final ProductFacets facets;
   private final SellerApi sellers;
+  private final SellerShippingFees shipping;
   private final SemanticRerank semantic;
   private final SettingsService settings;
   private final CatalogCache cache;
@@ -48,6 +53,7 @@ public class CatalogQueryService {
       ProductRepository products,
       ProductFacets facets,
       SellerApi sellers,
+      SellerShippingFees shipping,
       SemanticRerank semantic,
       SettingsService settings,
       CatalogCache cache) {
@@ -55,6 +61,7 @@ public class CatalogQueryService {
     this.products = products;
     this.facets = facets;
     this.sellers = sellers;
+    this.shipping = shipping;
     this.semantic = semantic;
     this.settings = settings;
     this.cache = cache;
@@ -106,6 +113,9 @@ public class CatalogQueryService {
         sellers.identityOf(core.sellerUserId()).orElseThrow(CatalogErrors::notFound);
     List<Variant> variants = products.variants(core.id());
     List<SizeRow> chart = products.sizeChart(core.id());
+    // shortcut: the quote is cached with the detail (5 min TTL), so a fee change shows on the
+    // product page within that window; checkout always charges the live quote.
+    ShippingQuote quote = shipping.quote(core.sellerUserId(), core.priceKrw());
     String locale = lang(lang);
     List<CatalogQueryRepository.ImageView> images = queries.detailImages(core.id(), locale);
     boolean imagesTranslated = images.stream().anyMatch(i -> i.translatedUrl() != null);
@@ -122,6 +132,8 @@ public class CatalogQueryService {
         variants,
         chart,
         seller,
+        quote.feeKrw(),
+        quote.freeShippingMinKrw(),
         CatalogQueryRepository.isNew(core.createdAt()),
         core.best(),
         core.description(),
@@ -241,13 +253,16 @@ public class CatalogQueryService {
         lang(req.lang()));
   }
 
-  /** Relevance is the default when a text query is present; without text it cannot rank. */
-  private static ProductSort resolveSort(String requested, String text) {
+  /**
+   * Relevance is the default when a text query is present; without text it ranks by sales
+   * (Recommended).
+   */
+  static ProductSort resolveSort(String requested, String text) {
     if (requested == null) {
       return text == null ? ProductSort.NEWEST : ProductSort.RELEVANCE;
     }
     ProductSort sort = ProductSort.parse(requested);
-    return sort == ProductSort.RELEVANCE && text == null ? ProductSort.NEWEST : sort;
+    return sort == ProductSort.RELEVANCE && text == null ? ProductSort.POPULAR : sort;
   }
 
   private static String blankToNull(String value) {
@@ -259,7 +274,26 @@ public class CatalogQueryService {
       Map<Long, List<CatalogQueryRepository.CategoryRow>> byParent) {
     List<Category> children =
         byParent.getOrDefault(r.id(), List.of()).stream().map(c -> node(c, byParent)).toList();
-    return new Category(r.publicId(), r.slug(), r.name(), r.icon(), r.coverImageKey(), children);
+    return new Category(
+        r.publicId(),
+        r.slug(),
+        r.name(),
+        r.icon(),
+        r.coverImageKey(),
+        coverUrl(r.coverImageKey()),
+        children);
+  }
+
+  /** Resized photo-circle URL for an absolute or same-zone cover source; null for any other key. */
+  static String coverUrl(String key) {
+    if (key == null || !(key.startsWith("https://") || key.startsWith("/"))) {
+      return null;
+    }
+    try {
+      return ImageResizeUrl.resize(key, COVER_WIDTH);
+    } catch (IllegalArgumentException ex) {
+      return null;
+    }
   }
 
   private static String lang(String lang) {

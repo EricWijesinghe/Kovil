@@ -1,22 +1,18 @@
-import Svg, { Text as SvgText } from "react-native-svg";
+import Svg, { Path } from "react-native-svg";
 import { color } from "./tokens";
-import { fontFamily, KOVIL_WORDMARK } from "./fontFamily";
+import { KOVIL_LOGO_BRAND_PATH, KOVIL_LOGO_TAG_PATH } from "./kovilLogoPaths";
 
 export type KovilLogoVariant = "default" | "inverse";
 export type KovilLogoProps = { variant?: KovilLogoVariant; width?: number };
 
-// Wordmark: "kovil" in Poppins ExtraBold (Kovil Pink), "STYLE" in Montserrat Black, letter-spaced (ADR-030 rev.6).
-// Text-based SVG so the mark scales crisply and needs no raster asset. Inverse is for black or photo backgrounds.
+// Wordmark as outlined glyph paths (scripts/brand-assets/outline-logo.py, OFL Poppins ExtraBold + Montserrat Black).
+// No font load needed, so the mark never falls back to a serif. Inverse is for black or photo backgrounds.
 export function KovilLogo({ variant = "default", width = 160 }: KovilLogoProps) {
   const inverse = variant === "inverse";
   return (
     <Svg width={width} height={width * (64 / 200)} viewBox="0 0 200 64" accessibilityLabel="kovil STYLE" role="img">
-      <SvgText x="100" y="42" textAnchor="middle" fontFamily={fontFamily.logoBrand} fontWeight="800" fontSize="44" letterSpacing="-1.5" fill={color.brand.bg}>
-        {KOVIL_WORDMARK.brand}
-      </SvgText>
-      <SvgText x="100" y="60" textAnchor="middle" fontFamily={fontFamily.logoTag} fontWeight="900" fontSize="12" letterSpacing="7" fill={inverse ? "#FFFFFF" : color.text}>
-        {KOVIL_WORDMARK.tag}
-      </SvgText>
+      <Path d={KOVIL_LOGO_BRAND_PATH} fill={color.brand.bg} />
+      <Path d={KOVIL_LOGO_TAG_PATH} fill={inverse ? "#FFFFFF" : color.text} />
     </Svg>
   );
 }

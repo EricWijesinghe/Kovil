@@ -7,7 +7,6 @@ import com.kovil.recs.internal.FeedRanker.Pick;
 import com.kovil.recs.internal.FeedRepository.FeedRow;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
-import com.kovil.system.SettingsService;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -29,16 +28,15 @@ public class FeedService {
   static final int MAX_LIMIT = 100;
   static final String SOURCE_RANKED = "RANKED";
   static final String SOURCE_EXPLORATION = "EXPLORATION";
-  static final String EXPLORE_EVERY_KEY = "catalog.feed_explore_every";
 
   private final FeedRepository repo;
+  private final RecoWeightsRepository weights;
   private final Clock clock;
-  private final SettingsService settings;
 
-  FeedService(FeedRepository repo, Clock clock, SettingsService settings) {
+  FeedService(FeedRepository repo, RecoWeightsRepository weights, Clock clock) {
     this.repo = repo;
+    this.weights = weights;
     this.clock = clock;
-    this.settings = settings;
   }
 
   /**
@@ -53,12 +51,13 @@ public class FeedService {
     Instant since = now.minus(RecsService.WINDOW);
     Map<Long, Long> affinity = affinity(viewer, since);
     List<Candidate> candidates = repo.candidates(since, affinity, now);
-    List<Pick> ranked = FeedRanker.rank(candidates, (int) settings.resolveLong(EXPLORE_EVERY_KEY));
+    RecoWeights tuned = weights.find().orElse(RecoWeights.DEFAULT);
+    List<Pick> ranked = FeedRanker.rank(candidates, tuned);
     int from = Math.min(offset, ranked.size());
     int to = Math.min(from + size, ranked.size());
     List<Pick> page = ranked.subList(from, to);
     String next = to < ranked.size() ? String.valueOf(to) : null;
-    return new FeedPage(items(page, candidates, lang, now), next);
+    return new FeedPage(items(page, candidates, lang, now, tuned.newExposureDays()), next);
   }
 
   private Map<Long, Long> affinity(UUID viewer, Instant since) {
@@ -66,11 +65,12 @@ public class FeedService {
     return repo.buyerId(viewer).map(id -> repo.categoryAffinity(id, since)).orElse(Map.of());
   }
 
-  private List<FeedItem> items(List<Pick> page, List<Candidate> all, String lang, Instant now) {
+  private List<FeedItem> items(
+      List<Pick> page, List<Candidate> all, String lang, Instant now, int newExposureDays) {
     if (page.isEmpty()) return List.of();
     List<Long> ids = page.stream().map(p -> p.candidate().id()).toList();
     Map<Long, FeedRow> rows = new HashMap<>();
-    Instant newSince = now.minus(Duration.ofDays((long) FeedRanker.NEW_BOOST_DAYS));
+    Instant newSince = now.minus(Duration.ofDays(newExposureDays));
     for (FeedRow row :
         repo.summaries(ids, lang == null ? RecsService.DEFAULT_LANG : lang, newSince)) {
       rows.put(row.id(), row);
