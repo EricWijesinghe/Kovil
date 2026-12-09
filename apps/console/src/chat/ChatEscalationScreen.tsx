@@ -7,7 +7,7 @@ import { env } from "../api/instance";
 import { createClaimApi, type ReturnClaim } from "../claims/claimApi";
 import { LOCALE, t } from "../i18n/useT";
 import { Gate } from "../ui/Gate";
-import { Badge, Button, Failed, Loading, Muted, PageTitle, Panel } from "../ui/primitives";
+import { Badge, Failed, Loading, Muted, PageTitle, Panel, TabBar } from "../ui/primitives";
 import { createChatEscalationApi, type ChatEscalation } from "./chatEscalationApi";
 import { byOldestBreach, hoursSinceDelay } from "./chatEscalationRules";
 
@@ -43,12 +43,8 @@ function ChatEscalationList() {
     <>
       <PageTitle>{t("chatDeadline.title")}</PageTitle>
       <Muted>{t("chatDeadline.subtitle")}</Muted>
-      <div className="mt-4 flex flex-wrap gap-2" role="tablist">
-        {TABS.map((k) => (
-          <Button key={k} role="tab" variant={tab === k ? "primary" : "ghost"} aria-selected={tab === k} onClick={() => setTab(k)}>
-            {t(`chatDeadline.tab.${k}`)}
-          </Button>
-        ))}
+      <div className="mt-4">
+        <TabBar label={t("chatDeadline.title")} value={tab} onChange={setTab} items={TABS.map((k) => ({ key: k, text: t(`chatDeadline.tab.${k}`) }))} />
       </div>
       {showOverdue ? <OverdueList query={overdue} /> : null}
       {showHelp ? <HelpList query={help} /> : null}
