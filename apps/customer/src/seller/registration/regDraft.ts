@@ -2,7 +2,7 @@ import type { Fit } from "../../api/types";
 import type { SizeRow } from "../wizard/sellerApi";
 import {
   createSellerDraft, putSellerProductAttributes, submitSellerProduct, updateSellerProduct,
-  type SellerProductDraft, type SellerProductPatch,
+  type ColorChoice, type SellerProductDraft, type SellerProductPatch,
 } from "../wizard/sellerApi";
 
 /** Exposure attribute groups from s-reg-6. Stored as the product's attributes object. */
@@ -23,6 +23,8 @@ export interface RegDraft {
   /** Standard colour code (empty when the free name matches none) and the seller's free name. */
   colorCode: string;
   colorName: string;
+  /** s-reg-2 stock per Korean size, for the colour x size option rows. */
+  stock: Record<string, number>;
 }
 
 export const emptyExposure: Record<ExposureKey, string[]> = {
@@ -31,7 +33,7 @@ export const emptyExposure: Record<ExposureKey, string[]> = {
 
 export const emptyRegDraft: RegDraft = {
   title: "", priceKrw: 0, description: "", categoryId: "", brand: "", fit: "regular",
-  exposure: emptyExposure, tags: [], sizeChart: [], colorCode: "", colorName: "",
+  exposure: emptyExposure, tags: [], sizeChart: [], colorCode: "", colorName: "", stock: {},
 };
 
 /** Tags are typed comma-separated; blanks dropped. */
@@ -41,6 +43,14 @@ export const parseTags = (raw: string): string[] => raw.split(",").map((s) => s.
 export const isCreatable = (d: RegDraft): boolean =>
   d.title.trim() !== "" && d.brand.trim() !== "" && d.categoryId !== "" && d.priceKrw > 0;
 
+/** Colour link payload. An unlinked free name is not sent (the step blocks advance until it is linked). */
+export const toColorChoice = (d: RegDraft): ColorChoice =>
+  d.colorCode !== "" ? { code: d.colorCode, name: d.colorName.trim() || null } : { code: null, name: null };
+
+/** One variant per Korean size in the linked colour, with the stock typed for it. Empty until linked. */
+export const toVariants = (d: RegDraft): { size: string; color: string; stock: number }[] =>
+  d.colorCode === "" ? [] : d.sizeChart.map((r) => ({ size: r.size, color: d.colorCode, stock: d.stock[r.size] ?? 0 }));
+
 const toPatch = (d: RegDraft): SellerProductPatch => ({
   title: d.title.trim(),
   brand: d.brand.trim(),
@@ -48,16 +58,19 @@ const toPatch = (d: RegDraft): SellerProductPatch => ({
   priceKrw: d.priceKrw,
   fit: d.fit,
   description: d.description,
+  sizeChart: d.sizeChart,
+  color: toColorChoice(d),
+  variants: toVariants(d),
 });
 
-/** Exposure payload for PUT attributes. Empty groups are dropped so the server keeps its defaults. */
-export const toAttributes = (d: RegDraft): Record<string, unknown> => {
-  const groups = Object.fromEntries(EXPOSURE_KEYS.map((k) => [k, d.exposure[k]]).filter(([, v]) => (v as string[]).length > 0));
-  const tags = d.tags.length > 0 ? { tags: d.tags } : {};
-  const sizes = d.sizeChart.length > 0 ? { sizeChart: d.sizeChart } : {};
-  const colour = d.colorCode !== "" ? { color: { code: d.colorCode, name: d.colorName } } : {};
-  return { ...groups, ...tags, ...sizes, ...colour };
-};
+/**
+ * Exposure payload for PUT attributes. Empty groups are dropped so the server keeps its defaults.
+ * Sizes and colour travel on the product PATCH (the attribute schema rejects unknown keys).
+ * shortcut: tags have no attribute in the category schema yet, so they are not sent; add the
+ * schema key before exposing a tag input.
+ */
+export const toAttributes = (d: RegDraft): Record<string, unknown> =>
+  Object.fromEntries(EXPOSURE_KEYS.map((k) => [k, d.exposure[k]]).filter(([, v]) => (v as string[]).length > 0));
 
 /**
  * Saves the draft to the catalog. No id and not yet creatable returns null (kept local). No id and

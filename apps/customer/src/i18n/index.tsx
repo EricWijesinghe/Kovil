@@ -7,6 +7,12 @@ import { readStoredLocale, writeStoredLocale } from "./localeChoice";
 
 import pendingEn from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.en.json";
 import pendingKo from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.ko.json";
+import regWizardShellEn from "@kovil/i18n/locales/pending/seller-reg-wizard-shell.en.json";
+import regWizardShellKo from "@kovil/i18n/locales/pending/seller-reg-wizard-shell.ko.json";
+import regSizeColourEn from "@kovil/i18n/locales/pending/seller-reg-size-measure-colour.en.json";
+import regSizeColourKo from "@kovil/i18n/locales/pending/seller-reg-size-measure-colour.ko.json";
+import regTranslationImagesEn from "@kovil/i18n/locales/pending/seller-reg-translation-images.en.json";
+import regTranslationImagesKo from "@kovil/i18n/locales/pending/seller-reg-translation-images.ko.json";
 import sellerShellEn from "@kovil/i18n/locales/pending/seller-pc-shell.en.json";
 import sellerShellKo from "@kovil/i18n/locales/pending/seller-pc-shell.ko.json";
 import sellerCouponsEn from "@kovil/i18n/locales/pending/p2-growth-seller-coupons.en.json";
@@ -45,8 +51,8 @@ function flattenAll(parts: Record<string, unknown>[]): Dict {
 }
 
 const BUILTIN: Partial<Record<Locale, Dict>> = {
-  en: flattenAll([en, pendingEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, quizEn, signupEn, authEn, sellerShellEn, sellerCouponsEn, sellerIntegrationEn, pointsModelEn, chatUiEn, buyerChatEn, optionsShareChatEn]),
-  ko: flattenAll([ko, pendingKo, categoryKo, couponsKo, wishlistKo, searchKo, browseSearchKo, quizKo, signupKo, authKo, sellerShellKo, sellerCouponsKo, sellerIntegrationKo, pointsModelKo, chatUiKo, buyerChatKo, optionsShareChatKo]),
+  en: flattenAll([en, pendingEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, quizEn, signupEn, authEn, regWizardShellEn, regSizeColourEn, regTranslationImagesEn, sellerShellEn, sellerCouponsEn, sellerIntegrationEn, pointsModelEn, chatUiEn, buyerChatEn, optionsShareChatEn]),
+  ko: flattenAll([ko, pendingKo, categoryKo, couponsKo, wishlistKo, searchKo, browseSearchKo, quizKo, signupKo, authKo, regWizardShellKo, regSizeColourKo, regTranslationImagesKo, sellerShellKo, sellerCouponsKo, sellerIntegrationKo, pointsModelKo, chatUiKo, buyerChatKo, optionsShareChatKo]),
 };
 // Other locales load on demand; each dynamic import becomes its own chunk.
 // shortcut: 14 of 21 locales have no loader yet and fall back to en, add a line here when each is translated.

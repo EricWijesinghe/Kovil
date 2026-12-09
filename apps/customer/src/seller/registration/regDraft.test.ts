@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as api from "../wizard/sellerApi";
-import { emptyRegDraft, isCreatable, parseTags, saveRegDraft, submitRegistration, toAttributes, type RegDraft } from "./regDraft";
+import { emptyRegDraft, isCreatable, parseTags, saveRegDraft, submitRegistration, toAttributes, toVariants, type RegDraft } from "./regDraft";
 
 vi.mock("../wizard/sellerApi", () => ({
   createSellerDraft: vi.fn(async () => ({ id: "p-1", status: "DRAFT", reviewNote: null, version: "1" })),
@@ -37,13 +37,37 @@ describe("saveRegDraft", () => {
     expect(api.updateSellerProduct).toHaveBeenCalledTimes(1);
     expect(api.createSellerDraft).not.toHaveBeenCalled();
   });
+
+  it("PATCHes the size chart, linked colour and per-size stock", async () => {
+    const linked: RegDraft = {
+      ...full, sizeChart: [{ size: "55", chestCm: 56, lengthCm: 58 }, { size: "66" }],
+      colorCode: "ivory", colorName: "크림", stock: { "55": 12 },
+    };
+    await saveRegDraft("tok", "p-1", linked, "k");
+    expect(api.updateSellerProduct).toHaveBeenCalledWith("tok", "p-1", expect.objectContaining({
+      sizeChart: linked.sizeChart,
+      color: { code: "ivory", name: "크림" },
+      variants: [
+        { size: "55", color: "ivory", stock: 12 },
+        { size: "66", color: "ivory", stock: 0 },
+      ],
+    }));
+  });
+
+  it("clears the colour and variants while the free name is unlinked", async () => {
+    await saveRegDraft("tok", "p-1", { ...full, sizeChart: [{ size: "55" }], colorName: "먹색" }, "k");
+    expect(api.updateSellerProduct).toHaveBeenCalledWith("tok", "p-1", expect.objectContaining({
+      color: { code: null, name: null },
+      variants: [],
+    }));
+  });
 });
 
 describe("submitRegistration", () => {
   it("saves, writes attributes, then submits in that order", async () => {
     const id = await submitRegistration("tok", "p-1", full, "k");
     expect(id).toBe("p-1");
-    expect(api.putSellerProductAttributes).toHaveBeenCalledWith("tok", "p-1", { style: ["minimal"], tags: ["boxy"] });
+    expect(api.putSellerProductAttributes).toHaveBeenCalledWith("tok", "p-1", { style: ["minimal"] });
     expect(api.submitSellerProduct).toHaveBeenCalledWith("tok", "p-1");
   });
 
@@ -60,13 +84,19 @@ describe("parseTags", () => {
 });
 
 describe("toAttributes and isCreatable", () => {
-  it("drops empty exposure groups", () => {
-    expect(toAttributes(full)).toEqual({ style: ["minimal"], tags: ["boxy"] });
+  it("drops empty exposure groups and leaves sizes and colour to the product patch", () => {
+    expect(toAttributes({ ...full, colorCode: "navy", colorName: "Navy", sizeChart: [{ size: "55" }] })).toEqual({ style: ["minimal"] });
   });
 
   it("needs title, brand, category and a positive price", () => {
     expect(isCreatable(full)).toBe(true);
     expect(isCreatable({ ...full, priceKrw: 0 })).toBe(false);
     expect(isCreatable({ ...full, brand: "  " })).toBe(false);
+  });
+});
+
+describe("toVariants", () => {
+  it("returns nothing until a standard colour is linked", () => {
+    expect(toVariants({ ...full, sizeChart: [{ size: "55" }] })).toEqual([]);
   });
 });

@@ -2,25 +2,26 @@ package com.kovil.catalog.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.kovil.catalog.api.CatalogDtos.SizeConversionRow;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class SizeConversionTest {
 
   @Test
-  void convertsKoreanTopSizeToEveryReferenceSystem() {
-    var ref = SizeConversion.lookupTop("66");
-    assertThat(ref).isPresent();
-    assertThat(ref.get().us()).isEqualTo("8");
-    assertThat(ref.get().eu()).isEqualTo("36");
-    assertThat(ref.get().uk()).isEqualTo("10");
-    assertThat(ref.get().jp()).isEqualTo("9");
+  void servesPrototypeRangesForTopSizes() {
+    List<SizeConversionRow> tops = SizeConversion.tops();
+    assertThat(tops)
+        .contains(
+            new SizeConversionRow("44", "0–2", "32–34", "4–6", "5–7"),
+            new SizeConversionRow("55", "4–6", "36", "8", "9"),
+            new SizeConversionRow("66", "8–10", "38–40", "10–12", "11–13"));
   }
 
   @Test
-  void trimsInputAndReturnsEmptyForUnknownSize() {
-    assertThat(SizeConversion.lookupTop(" 77 ")).isPresent();
-    assertThat(SizeConversion.lookupTop("999")).isEmpty();
-    assertThat(SizeConversion.lookupTop(null)).isEmpty();
+  void tableHasNoDuplicateKoreanSizes() {
+    List<String> sizes = SizeConversion.tops().stream().map(SizeConversionRow::kr).toList();
+    assertThat(sizes).doesNotHaveDuplicates();
   }
 
   @Test

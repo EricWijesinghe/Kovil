@@ -5671,6 +5671,175 @@ paths:
           $ref: '#/components/responses/Problem'
         '404':
           $ref: '#/components/responses/NotFound'
+  /v1/seller/products/{id}/translations/{lang}:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: lang
+      in: path
+      required: true
+      schema:
+        type: string
+        enum: [en]
+    get:
+      operationId: getSellerProductTranslation
+      summary: Korean source, machine text and seller edit of the product title and description
+      x-permission: seller:product:write (own rows only)
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Translation view
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TranslationView'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      operationId: editSellerProductTranslation
+      summary: Seller edit of the translated title or description; a blank value reverts to the machine text
+      x-permission: seller:product:write (own rows only)
+      tags:
+      - seller
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TranslationPatch'
+      responses:
+        '200':
+          description: Updated translation view
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TranslationView'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/seller/products/{id}/image-translations/{lang}:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: lang
+      in: path
+      required: true
+      schema:
+        type: string
+        enum: [en]
+    get:
+      operationId: listSellerImageTranslations
+      summary: Original and translated image per product image, with status (TRANSLATED, UNAVAILABLE = needs check, SKIPPED)
+      x-permission: seller:product:write (own rows only)
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Image translations in sort order
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ImageTranslation'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/seller/products/{id}/image-translations/{lang}/{imageId}/retranslate:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: lang
+      in: path
+      required: true
+      schema:
+        type: string
+        enum: [en]
+    - name: imageId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    post:
+      operationId: retranslateSellerProductImage
+      summary: Translate the image again, bypassing the saved result
+      x-permission: seller:product:write (own rows only)
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Image translation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImageTranslation'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/seller/products/{id}/image-translations/{lang}/{imageId}/skip:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: lang
+      in: path
+      required: true
+      schema:
+        type: string
+        enum: [en]
+    - name: imageId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    post:
+      operationId: skipSellerProductImageTranslation
+      summary: Do not translate this image; the buyer sees the original
+      x-permission: seller:product:write (own rows only)
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Image translation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImageTranslation'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/size-conversions/tops:
+    get:
+      operationId: listSizeConversionTops
+      summary: Korean top sizes to US, EU, UK and JP reference ranges (for reference only)
+      security: []
+      tags:
+      - catalog
+      responses:
+        '200':
+          description: Reference table
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SizeConversionRow'
   /v1/bundles/{id}:
     get:
       summary: Get a LIVE newcomer kit with contents and derived stock
@@ -7290,6 +7459,74 @@ components:
           items:
             type: string
             format: uri
+    ColorChoice:
+      type: object
+      description: Standard colour link. Both null clears the colour; a free name needs a standard code.
+      additionalProperties: false
+      properties:
+        code:
+          type: [string, 'null']
+          enum: [black, white, grey, navy, beige, brown, red, pink, blue, green, yellow, ivory, null]
+        name:
+          type: [string, 'null']
+          maxLength: 40
+    TranslationPatch:
+      type: object
+      additionalProperties: false
+      properties:
+        title:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 10000
+    TranslationView:
+      type: object
+      required: [lang, titleSource, titleAuto, titleEdited, descriptionSource, descriptionAuto, descriptionEdited]
+      properties:
+        lang:
+          type: string
+        titleSource:
+          type: string
+        titleAuto:
+          type: [string, 'null']
+        titleEdited:
+          type: [string, 'null']
+        descriptionSource:
+          type: [string, 'null']
+        descriptionAuto:
+          type: [string, 'null']
+        descriptionEdited:
+          type: [string, 'null']
+    ImageTranslation:
+      type: object
+      required: [imageId, sourceUrl]
+      properties:
+        imageId:
+          type: integer
+          format: int64
+        sourceUrl:
+          type: string
+        translatedUrl:
+          type: [string, 'null']
+        status:
+          type: [string, 'null']
+          enum: [TRANSLATED, UNAVAILABLE, SKIPPED, null]
+          description: TRANSLATED done, UNAVAILABLE needs check, SKIPPED not translated, null not yet translated
+    SizeConversionRow:
+      type: object
+      required: [kr, us, eu, uk, jp]
+      properties:
+        kr:
+          type: string
+        us:
+          type: string
+        eu:
+          type: string
+        uk:
+          type: string
+        jp:
+          type: string
     SellerProductPatch:
       type: object
       additionalProperties: false
@@ -7306,6 +7543,13 @@ components:
           $ref: '#/components/schemas/Money'
         compareAtKrw:
           $ref: '#/components/schemas/Money'
+        sizeChart:
+          type: array
+          maxItems: 50
+          items:
+            $ref: '#/components/schemas/SizeRow'
+        color:
+          $ref: '#/components/schemas/ColorChoice'
         variants:
           type: array
           maxItems: 200

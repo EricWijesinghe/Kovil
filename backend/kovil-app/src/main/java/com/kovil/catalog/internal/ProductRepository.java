@@ -185,6 +185,14 @@ class ProductRepository {
     }
   }
 
+  void updateColor(long productId, String code, String name) {
+    jdbc.sql("UPDATE products SET color_code = :code, color_name = :name WHERE id = :id")
+        .param("id", productId)
+        .param("code", code)
+        .param("name", name)
+        .update();
+  }
+
   void replaceSizeChart(long productId, List<SizeRow> chart) {
     jdbc.sql("DELETE FROM size_chart WHERE product_id = :id").param("id", productId).update();
     int sort = 0;

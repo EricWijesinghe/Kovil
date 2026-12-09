@@ -44,6 +44,11 @@ enum ColorStandard {
     return nameKo;
   }
 
+  /** Exact standard code lookup (the linked choice a seller sends). */
+  static Optional<ColorStandard> fromCode(String code) {
+    return Arrays.stream(values()).filter(c -> c.code.equals(code)).findFirst();
+  }
+
   /**
    * Matches a free colour name against the code, English name or Korean name (case and edge spaces
    * ignored).
