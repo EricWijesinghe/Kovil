@@ -90,6 +90,29 @@ class LikesSqlIT extends PostgresIntegrationTest {
   }
 
   @Test
+  void wishlistCountAndSoldOutFlagFollowStock() {
+    long seller = user();
+    UUID inStock = liveProduct(seller, 3_000L);
+    UUID soldOut = liveProduct(seller, 4_000L);
+    variant(inStock, 5);
+    variant(soldOut, 0);
+    long buyer = user();
+    likes.like(buyer, inStock);
+    likes.like(buyer, soldOut);
+
+    assertThat(likes.count(buyer).count()).isEqualTo(2L);
+    CursorPage<LikedProduct> page = likes.list(buyer, null, 10);
+    assertThat(page.items())
+        .filteredOn(i -> i.productId().equals(soldOut))
+        .extracting(LikedProduct::soldOut)
+        .containsExactly(true);
+    assertThat(page.items())
+        .filteredOn(i -> i.productId().equals(inStock))
+        .extracting(LikedProduct::soldOut)
+        .containsExactly(false);
+  }
+
+  @Test
   void followCounterAndFeedOnlyShowLiveProductsOfFollowedShops() {
     long seller = user();
     shop(seller);
@@ -140,6 +163,15 @@ class LikesSqlIT extends PostgresIntegrationTest {
         .param("u", sellerId)
         .query(UUID.class)
         .single();
+  }
+
+  private void variant(UUID product, int stock) {
+    jdbc.sql(
+            "INSERT INTO product_variant (product_id, size, color, stock)"
+                + " SELECT id, 'M', 'Black', :stock FROM products WHERE public_id = :pid")
+        .param("pid", product)
+        .param("stock", stock)
+        .update();
   }
 
   private UUID liveProduct(long sellerId, long price) {

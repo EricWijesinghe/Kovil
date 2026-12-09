@@ -1,4 +1,13 @@
-export const WEB_ORIGIN = (process.env.EXPO_PUBLIC_WEB_ORIGIN ?? "").replace(/\/+$/, "");
+/** Resolves the public web origin: the configured one, else the page origin when running as the mobile web app. */
+export function resolveWebOrigin(configured: string, pageOrigin: string | undefined): string {
+  const fromConfig = configured.replace(/\/+$/, "");
+  return fromConfig || (pageOrigin ?? "").replace(/\/+$/, "");
+}
+
+export const WEB_ORIGIN = resolveWebOrigin(
+  process.env.EXPO_PUBLIC_WEB_ORIGIN ?? "",
+  typeof window !== "undefined" ? window.location.origin : undefined,
+);
 
 export interface ShareUrlInput {
   webOrigin: string;
