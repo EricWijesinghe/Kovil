@@ -42,8 +42,6 @@ import signupEn from "@kovil/i18n/locales/pending/c1-signup-terms-verify.en.json
 import optionsShareChatEn from "@kovil/i18n/locales/pending/c29-31-options-share-chat.en.json";
 import optionsShareChatKo from "@kovil/i18n/locales/pending/c29-31-options-share-chat.ko.json";
 import signupKo from "@kovil/i18n/locales/pending/c1-signup-terms-verify.ko.json";
-import d05PaymentCosmeticsEn from "@kovil/i18n/locales/pending/d05-g07-16-payment-cosmetics.en.json";
-import d05PaymentCosmeticsKo from "@kovil/i18n/locales/pending/d05-g07-16-payment-cosmetics.ko.json";
 
 /** Deep-merges locale files so a pending file can add keys under a shared namespace (e.g. `auth`). */
 function flattenAll(parts: Record<string, unknown>[]): Dict {
@@ -51,13 +49,18 @@ function flattenAll(parts: Record<string, unknown>[]): Dict {
 }
 
 const BUILTIN: Partial<Record<Locale, Dict>> = {
-  en: flattenAll([en, pendingEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, quizEn, signupEn, authEn, sellerShellEn, sellerCouponsEn, sellerIntegrationEn, pointsModelEn, chatUiEn, buyerChatEn, optionsShareChatEn, languageFirstEn, addrNotifySettingsEn, d05PaymentCosmeticsEn]),
-  ko: flattenAll([ko, pendingKo, categoryKo, couponsKo, wishlistKo, searchKo, browseSearchKo, quizKo, signupKo, authKo, sellerShellKo, sellerCouponsKo, sellerIntegrationKo, pointsModelKo, chatUiKo, buyerChatKo, optionsShareChatKo, languageFirstKo, addrNotifySettingsKo, d05PaymentCosmeticsKo]),
+  en: flattenAll([en, pendingEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, quizEn, signupEn, authEn, sellerShellEn, sellerCouponsEn, sellerIntegrationEn, pointsModelEn, chatUiEn, buyerChatEn, optionsShareChatEn, languageFirstEn, addrNotifySettingsEn]),
+  ko: flattenAll([ko, pendingKo, categoryKo, couponsKo, wishlistKo, searchKo, browseSearchKo, quizKo, signupKo, authKo, sellerShellKo, sellerCouponsKo, sellerIntegrationKo, pointsModelKo, chatUiKo, buyerChatKo, optionsShareChatKo, languageFirstKo, addrNotifySettingsKo]),
 };
 // Cart, coupon and address strings load after mount, not in the eager dictionary (web bundle budget).
 const DEFERRED: Record<"en" | "ko", () => Promise<{ default: Record<string, unknown> }>> = {
   en: () => import("@kovil/i18n/locales/pending/c35-c36-c38-cart-address-coupon.en.json"),
   ko: () => import("@kovil/i18n/locales/pending/c35-c36-c38-cart-address-coupon.ko.json"),
+};
+// Checkout, fail and cosmetics strings; deferred like the cart strings so they stay out of the home bundle.
+const DEFERRED_PAYMENT: Record<"en" | "ko", () => Promise<{ default: Record<string, unknown> }>> = {
+  en: () => import("@kovil/i18n/locales/pending/d05-g07-16-payment-cosmetics.en.json"),
+  ko: () => import("@kovil/i18n/locales/pending/d05-g07-16-payment-cosmetics.ko.json"),
 };
 // Other locales load on demand; each dynamic import becomes its own chunk.
 // shortcut: 14 of 21 locales have no loader yet and fall back to en, add a line here when each is translated.
@@ -101,8 +104,14 @@ export function I18nProvider({ children, initial }: { children: ReactNode; initi
 
   useEffect(() => {
     let live = true;
-    void Promise.all([DEFERRED.en(), DEFERRED.ko()]).then(([en, ko]) => {
-      if (live) setDicts((d) => ({ ...d, en: { ...d.en, ...flatten(en.default) }, ko: { ...d.ko, ...flatten(ko.default) } }));
+    void Promise.all([DEFERRED.en(), DEFERRED.ko(), DEFERRED_PAYMENT.en(), DEFERRED_PAYMENT.ko()]).then(([en, ko, payEn, payKo]) => {
+      if (live) {
+        setDicts((d) => ({
+          ...d,
+          en: { ...d.en, ...flatten(en.default), ...flatten(payEn.default) },
+          ko: { ...d.ko, ...flatten(ko.default), ...flatten(payKo.default) },
+        }));
+      }
     });
     return () => { live = false; };
   }, []);
