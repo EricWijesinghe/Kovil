@@ -8,14 +8,14 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "smoke-ci = local stack in job; target = deployed URL"
+        description: "smoke-ci = local stack in job; target = deployed URL; kovil-stages = read-only VU stages from the KOVIL self-hosted runner"
         type: choice
-        options: [smoke-ci, target]
+        options: [smoke-ci, target, kovil-stages]
         default: smoke-ci
       profile:
         description: "k6 profile from load/lib/config.js"
         type: choice
-        options: [smoke, baseline, launch, launch2x, launch10x, launch100x, ramp100x]
+        options: [smoke, baseline, launch, launch2x, launch10x, launch100x, ramp100x, stage20, stage200, stage1000]
         default: smoke
 
 permissions:
@@ -130,3 +130,27 @@ jobs:
       - name: k6 search
         working-directory: load
         run: k6 run search.js
+
+  kovil-stages:
+    if: inputs.mode == 'kovil-stages'
+    runs-on: [self-hosted, kovil]
+    timeout-minutes: 60
+    environment: infrastructure
+    env:
+      BASE_URL: https://api.kovilstyle.com
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: grafana/setup-k6-action@c47136d33d365efbeb9ae7266908b5dcf98cdece # v1
+      # Read-only GET browse flow. Stages run back to back; a failed threshold is recorded, not fatal, so later stages still run.
+      - name: k6 stages (stage20, stage200, stage1000)
+        working-directory: load
+        run: |
+          for p in stage20 stage200 stage1000; do
+            PROFILE=$p k6 run --summary-export "$RUNNER_TEMP/$p.json" browse.js || echo "::warning::$p k6 exit $?"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kovil-stages-summary
+          path: ${{ runner.temp }}/stage*.json
+          retention-days: 30
