@@ -171,6 +171,22 @@ export interface AdminDashboard {
     trackingAnomalies: number;
     reportedPosts: number;
     sellerApplications: number;
+    productsToday: number;
+    productsTouchedToday: number;
+    productsReviewedPct: number;
+    autoHiddenPosts: number;
+    trackingMissingEntry: number;
+    trackingNotCollected: number;
+    trackingOther: number;
+  };
+  commerce: {
+    sales: { date: string; totalKrw: number }[];
+    domesticCardPct: number;
+    overseasCardPct: number;
+    transferPct: number;
+    signups: { date: string; newCustomers: number }[];
+    surveyCompletePct: number;
+    firstPurchasePct: number;
   };
   trend: {
     date: string;
