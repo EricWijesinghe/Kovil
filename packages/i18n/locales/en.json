@@ -2442,6 +2442,7 @@
     "preview": "Preview (member who completed the survey)",
     "discover": "Discover",
     "previewNote": "1 of every {every} tiles is an exploration tile.",
+    "clickRateNoData": "Click rate (7d): no feed clicks recorded yet.",
     "errors": {
       "weight": "each weight must be 0 to 1",
       "sum": "weights must sum to 1.00",

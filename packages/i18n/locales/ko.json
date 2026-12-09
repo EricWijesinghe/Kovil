@@ -2442,6 +2442,7 @@
     "preview": "미리보기 (설문 완료 회원 예시)",
     "discover": "Discover",
     "previewNote": "피드 {every}개 중 1개가 탐험 칸입니다.",
+    "clickRateNoData": "클릭률 (7일): 아직 기록된 피드 클릭이 없습니다.",
     "errors": {
       "weight": "각 가중치는 0~1이어야 함",
       "sum": "가중치 합은 1.00이어야 함",
