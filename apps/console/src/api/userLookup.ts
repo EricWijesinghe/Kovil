@@ -45,6 +45,9 @@ export interface UserSearchHit {
   id: string;
   displayName: string;
   phoneMasked: string | null;
+  emailMasked: string | null;
+  joinedAt: string | null;
+  orderCount: number;
 }
 
 /** Backend trust SanctionKind names and the ACTIVE or LIFTED status; shown in the support view. */

@@ -127,12 +127,7 @@ public class UserLookupService {
     CursorPage<NameRow> page = CursorPage.of(rows, size, r -> String.valueOf(r.id()));
     return new CursorPage<>(
         page.items().stream()
-            .map(
-                r ->
-                    new UserSearchHit(
-                        r.publicId(),
-                        UserMasking.maskName(r.displayName()),
-                        phoneMasked(r.phoneEnc())))
+            .map(r -> hit(r.id(), r.publicId(), r.displayName(), r.emailEnc(), r.phoneEnc()))
             .toList(),
         page.nextCursor());
   }
@@ -232,17 +227,25 @@ public class UserLookupService {
     if ("DELETED".equals(user.status())) {
       return Optional.empty();
     }
-    String phone =
-        users.findEncryptedContactsById(user.id()).map(c -> decrypt(c.phoneEnc())).orElse(null);
-    return Optional.of(
-        new UserSearchHit(
-            user.publicId(),
-            UserMasking.maskName(user.displayName()),
-            UserMasking.maskPhone(phone)));
+    return users
+        .findEncryptedContactsById(user.id())
+        .map(c -> hit(user.id(), user.publicId(), user.displayName(), c.emailEnc(), c.phoneEnc()));
   }
 
   private String phoneMasked(byte[] phoneEnc) {
     return UserMasking.maskPhone(decrypt(phoneEnc));
+  }
+
+  private UserSearchHit hit(
+      long userId, UUID publicId, String displayName, byte[] emailEnc, byte[] phoneEnc) {
+    UserLookupRepository.MemberStats stats = lookup.memberStats(userId);
+    return new UserSearchHit(
+        publicId,
+        UserMasking.maskName(displayName),
+        UserMasking.maskPhone(decrypt(phoneEnc)),
+        UserMasking.maskEmail(decrypt(emailEnc)),
+        stats.joinedAt(),
+        stats.orderCount());
   }
 
   private String decrypt(byte[] envelope) {
