@@ -1,30 +1,55 @@
-import { Button, Screen, Txt } from "@kovil/ui";
-import { router } from "expo-router";
+import { Button, Screen, Txt, color } from "@kovil/ui";
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
+import { ApiError } from "../../src/api/client";
+import { confirmEmailVerification, resendVerificationEmail } from "../../src/api/auth";
+import { EmailInbox } from "../../src/auth/EmailInbox";
 import { useT } from "../../src/i18n";
-import { RESEND_SECONDS, formatCountdown } from "../../src/auth/resendTimer";
+import { useSession } from "../../src/session/SessionProvider";
 
-/** Email sent after signup. Resend unlocks when the countdown reaches zero. */
+type Stage = "inbox" | "confirming" | "confirmed";
+
+/**
+ * C-09: after sign-up the user sees the inbox. Only the emailed link (opened with ?token) marks the
+ * address verified; there is no button that skips the check.
+ */
 export default function VerifyEmailScreen() {
   const { t } = useT();
-  const [left, setLeft] = useState(RESEND_SECONDS);
+  const { token: linkToken, email = "", returnTo } = useLocalSearchParams<{ token?: string; email?: string; returnTo?: string }>();
+  const { token } = useSession();
+  const [stage, setStage] = useState<Stage>(linkToken ? "confirming" : "inbox");
+  const [error, setError] = useState<string | undefined>(undefined);
+
   useEffect(() => {
-    if (left <= 0) return;
-    const id = setTimeout(() => setLeft((s) => s - 1), 1000);
-    return () => clearTimeout(id);
-  }, [left]);
+    if (!linkToken) return;
+    confirmEmailVerification(linkToken)
+      .then(() => setStage("confirmed"))
+      .catch((e) => {
+        setError(t(e instanceof ApiError ? `auth.error.${e.code}` : "auth.error.GENERIC"));
+        setStage("inbox");
+      });
+  }, [linkToken, t]);
+
   return (
     <Screen>
       <Txt variant="headline" accessibilityRole="header">{t("signupFlow.verify.title")}</Txt>
-      <Txt variant="title">{t("signupFlow.verify.heading")}</Txt>
-      <Txt variant="body" dim>{t("signupFlow.verify.body")}</Txt>
-      <Button
-        label={left > 0 ? t("signupFlow.verify.resendIn", { time: formatCountdown(left) }) : t("signupFlow.verify.resend")}
-        kind="glass"
-        disabled={left > 0}
-        onPress={() => setLeft(RESEND_SECONDS)}
-      />
-      <Button label={t("signupFlow.verify.done")} onPress={() => router.replace("/(shop)/style-quiz/style")} />
+      {stage === "confirming" ? <Txt dim>{t("signupFlow.verify.confirming")}</Txt> : null}
+      {stage === "confirmed" ? (
+        <>
+          <Txt tone={color.success}>{t("signupFlow.verify.confirmed")}</Txt>
+          <Button label={t("signupFlow.verify.continue")} onPress={() => router.replace({ pathname: "/(auth)/terms", params: { returnTo: returnTo ?? "" } } as never)} />
+        </>
+      ) : null}
+      {stage === "inbox" ? (
+        <>
+          {error ? <Txt variant="caption" tone={color.danger}>{error}</Txt> : null}
+          <EmailInbox
+            email={email}
+            onResend={() => resendVerificationEmail(token)}
+            onChangeEmail={() => router.replace("/(auth)/sign-up")}
+          />
+        </>
+      ) : null}
     </Screen>
   );
 }

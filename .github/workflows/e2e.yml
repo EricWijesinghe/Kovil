@@ -73,7 +73,6 @@ jobs:
           WEB_BASE_URL: http://127.0.0.1:3000
           CUSTOMER_BASE_URL: http://127.0.0.1:8081
           FLOWS_E2E: "1"
-          ADS_SANDBOX_CREATIVE_URL: ${{ vars.ADS_SANDBOX_CREATIVE_URL }}
         run: pnpm --filter @kovil/e2e e2e
       - if: failure() && steps.lock.outputs.present == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -184,7 +183,7 @@ jobs:
           VISUAL_QA: "1"
           CUSTOMER_BASE_URL: http://127.0.0.1:8081
         run: pnpm --filter @kovil/e2e exec playwright test --project=visual customer
-      # Console demo-mode screens (review, orders, payouts, ads, CMS, flags, fraud, support) from the fixtures build.
+      # Console demo-mode screens (review, orders, payouts, CMS, flags, fraud, support) from the fixtures build.
       - id: console-demo-shots
         name: Capture console demo-mode screens and axe
         continue-on-error: true

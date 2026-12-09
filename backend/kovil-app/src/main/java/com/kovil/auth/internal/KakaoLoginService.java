@@ -1,10 +1,10 @@
 package com.kovil.auth.internal;
 
+import com.kovil.shared.ratelimit.RateLimiter;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
 import com.kovil.system.api.IntegrationCredentials;
 import com.kovil.user.api.UserAccount;
-import com.kovil.user.api.UserAccounts;
 import com.kovil.user.api.UserStatus;
 import java.util.Optional;
 import org.springframework.http.HttpStatus;
@@ -28,21 +28,21 @@ public class KakaoLoginService {
 
   private final IntegrationCredentials credentials;
   private final KakaoOidcClient oidc;
-  private final KakaoIdentityRepository identities;
-  private final UserAccounts accounts;
+  private final SocialAccounts accounts;
   private final SessionService sessions;
+  private final RateLimiter limiter;
 
   KakaoLoginService(
       IntegrationCredentials credentials,
       KakaoOidcClient oidc,
-      KakaoIdentityRepository identities,
-      UserAccounts accounts,
-      SessionService sessions) {
+      SocialAccounts accounts,
+      SessionService sessions,
+      RateLimiter limiter) {
     this.credentials = credentials;
     this.oidc = oidc;
-    this.identities = identities;
     this.accounts = accounts;
     this.sessions = sessions;
+    this.limiter = limiter;
   }
 
   /** The OAuth client id the app sends to Kakao, or empty when the button must stay hidden. */
@@ -56,8 +56,11 @@ public class KakaoLoginService {
   public AuthDtos.Session signIn(String code, String redirectUri, ClientInfo info) {
     String clientId = clientId().orElseThrow(KakaoLoginService::unavailable);
     String secret = credentials.secret(CLIENT_SECRET).orElseThrow(KakaoLoginService::unavailable);
+    limiter.consume(info.ip(), AuthRateLimits.SOCIAL_SIGN_IN);
     KakaoClaims claims = claims(code, redirectUri, clientId, secret);
-    UserAccount user = resolve(claims, info.locale());
+    UserAccount user =
+        accounts.resolve(
+            PROVIDER, claims.subject(), claims.email(), claims.nickname(), info.locale());
     if (user.status() != UserStatus.ACTIVE) {
       throw KakaoClaims.invalid();
     }
@@ -71,25 +74,6 @@ public class KakaoLoginService {
     } catch (RestClientException | JwtException e) {
       throw KakaoClaims.invalid();
     }
-  }
-
-  private UserAccount resolve(KakaoClaims claims, String locale) {
-    Optional<Long> linked = identities.userId(PROVIDER, claims.subject());
-    if (linked.isPresent()) {
-      return accounts.findById(linked.get()).orElseThrow(KakaoClaims::invalid);
-    }
-    Optional<String> email = claims.email();
-    if (email.isPresent() && accounts.findByEmail(email.get()).isPresent()) {
-      // Never auto-link by email: an existing account must be claimed by its own sign-in first.
-      throw new ApiException(
-          HttpStatus.CONFLICT,
-          ErrorCode.EMAIL_TAKEN,
-          "This email already has an account. Sign in with email first.");
-    }
-    UserAccount user =
-        accounts.createCustomer(email.orElse(null), null, claims.nickname().orElse(null), locale);
-    identities.link(PROVIDER, claims.subject(), user.id());
-    return user;
   }
 
   private static ApiException unavailable() {

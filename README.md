@@ -15,7 +15,7 @@ Clothing marketplace for foreign residents and newcomers in Korea. Multi-vendor,
 - **Customer app** (phone and PWA, English by default): browse, product detail, cart, checkout, orders, refunds and claims, chat, community and points.
 - **Seller center** (responsive): today's tasks, orders and shipping, invoices, buyer chat and claims.
 - **Admin console** (desktop): review queue, seller management, fees, coupons, refunds, community and member roles.
-- **Ads and payments**: placements and settlement, ledger-backed money movement. Payment providers stay dormant until configured.
+- **Payments**: settlement, ledger-backed money movement. Payment providers stay dormant until configured.
 - **Languages**: English (default), Korean, Nepali, Hindi, Sinhala, Vietnamese, Chinese, Uzbek, Russian, Mongolian, Thai, Indonesian, Filipino, Burmese, Khmer, Bengali, Urdu, Kazakh, Kyrgyz, Japanese and Arabic.
 
 Design system: [`docs/design/company/`](docs/design/company/) (MVP scope, screens, user stories, flows) and [ADR-030](docs/00-decisions.md) (tokens, colour roles, motion, glass).

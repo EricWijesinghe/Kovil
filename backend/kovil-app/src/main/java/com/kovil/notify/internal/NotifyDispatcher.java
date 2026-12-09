@@ -79,6 +79,7 @@ class NotifyDispatcher {
     List<NotifyChannel> chain =
         ChannelRouter.chain(message.category(), preferences.get(message.userId()));
     String lastError = "no channel enabled";
+    boolean alimtalkFailed = false;
     for (NotifyChannel channel : chain) {
       if (!messages.claimAttempt(message.id(), channel)) {
         // An earlier node sent on this channel and died before recording it. Resending would
@@ -88,11 +89,12 @@ class NotifyDispatcher {
         return;
       }
       try {
-        String providerId = channels.send(channel, message, to, text);
+        String providerId = channels.send(channel, message, to, text, alimtalkFailed);
         messages.markSent(message.id(), channel, providerId, now);
         return;
       } catch (DeliveryException e) {
         messages.releaseAttempt(message.id(), channel);
+        alimtalkFailed |= channel == NotifyChannel.ALIMTALK;
         lastError = channel + ": " + e.getMessage();
       } catch (RuntimeException e) {
         messages.releaseAttempt(message.id(), channel);
