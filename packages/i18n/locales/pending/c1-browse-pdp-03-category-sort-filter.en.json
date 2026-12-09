@@ -17,7 +17,13 @@
       "size": "Size",
       "color": "Color",
       "reset": "Reset",
-      "done": "Done"
+      "done": "Done",
+      "category": "Category",
+      "price": "Price",
+      "priceUnder": "Under {max}",
+      "priceFrom": "{min} and up",
+      "priceRange": "{min} – {max}",
+      "showResults": "Show {count} results"
     }
   }
 }

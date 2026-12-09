@@ -51,7 +51,7 @@ export default function CategoryListScreen() {
         />
       </ScrollView>
       <View style={styles.countBar}>
-        <Txt variant="caption" dim>{t("category.count", { count: list.items.length })}</Txt>
+        <Txt variant="caption" dim>{t("category.count", { count: list.total ?? list.items.length })}</Txt>
         <Press onPress={() => setSortOpen(true)} accessibilityLabel={t("category.sort.title")} style={styles.sortBtn}>
           <Txt variant="caption">{sortLabel}</Txt>
           <Icon name="sort" size={14} color={color.text} />
@@ -73,6 +73,7 @@ export default function CategoryListScreen() {
         filters={filters}
         sizes={list.facets?.sizes ?? []}
         colors={list.facets?.colors ?? []}
+        total={list.total}
         onChange={setFilters}
         onClose={() => setFilterOpen(false)}
       />

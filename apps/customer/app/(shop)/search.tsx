@@ -1,9 +1,15 @@
 import { Button, Failed, Field, Loading, Press, Screen, Txt, color, space } from "@kovil/ui";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { View } from "react-native";
+import { CategoryFilterSheet, type CategoryChoice } from "../../src/category/CategoryFilterSheet";
+import { findCategoryBySlug } from "../../src/category/categoryTree";
+import { useCategoryTree } from "../../src/category/useCategoryTree";
 import { ProductGrid } from "../../src/components/ProductGrid";
+import { getFitProfile } from "../../src/fit/fitApi";
+import { primaryUsualSize } from "../../src/fit/fitProfile";
 import { useT } from "../../src/i18n";
+import { useSession } from "../../src/session/SessionProvider";
 import { SearchEmptyResults } from "../../src/search/SearchEmptyResults";
 import { SearchEntryPanel } from "../../src/search/SearchEntryPanel";
 import { SearchFilterBar } from "../../src/search/SearchFilterBar";
@@ -14,19 +20,44 @@ const DEBOUNCE_MS = 250;
 
 /**
  * Keyword search: before typing (recent and popular terms), results with a typo-correction notice,
- * filters, cursor infinite scroll (FR-CUS-007), and a no-result state with similar items (C-18 to C-20).
+ * filter sheet (category, my size, price, colour, free shipping), cursor infinite scroll (FR-CUS-007),
+ * and a no-result state with similar items (C-18 to C-20).
  */
 export default function SearchScreen() {
   const { t } = useT();
+  const { token } = useSession();
+  const { tree } = useCategoryTree();
   const [input, setInput] = useState("");
   const [filters, setFilters] = useState<SearchFilters>(EMPTY_FILTERS);
+  const [filterOpen, setFilterOpen] = useState(false);
   const [recent, setRecent] = useState<string[]>([]);
+  const [mySize, setMySize] = useState<string | undefined>(undefined);
+  const sizeSeeded = useRef(false);
   useEffect(() => {
-    const id = setTimeout(() => setFilters((f) => ({ ...f, q: input.trim(), exact: false })), DEBOUNCE_MS);
+    if (!token) return;
+    // shortcut: a failed profile read leaves the size filter off; search itself still works
+    getFitProfile(token).then((p) => setMySize(primaryUsualSize(p.usualSizes))).catch(() => setMySize(undefined));
+  }, [token]);
+  useEffect(() => {
+    const id = setTimeout(() => {
+      const q = input.trim();
+      // My size starts on once, on the first typed query, from the survey size; the shopper can clear it.
+      const seed = !sizeSeeded.current && q !== "" && mySize !== undefined;
+      if (seed) sizeSeeded.current = true;
+      setFilters((f) => ({ ...f, q, exact: false, size: seed ? mySize : f.size }));
+    }, DEBOUNCE_MS);
     return () => clearTimeout(id);
-  }, [input]);
+  }, [input, mySize]);
   const active = filters.q !== "" || activeFilterCount(filters) > 0;
   const search = useSearch(filters, active);
+  const categories = useMemo<CategoryChoice[]>(
+    () =>
+      (search.facets?.categories ?? []).flatMap((c) => {
+        const node = findCategoryBySlug(tree, c.value);
+        return node ? [{ id: node.id, name: node.name, count: c.count }] : [];
+      }),
+    [search.facets, tree],
+  );
   const pick = (term: string) => {
     setInput(term);
     setRecent((r) => rememberSearch(r, term));
@@ -53,7 +84,7 @@ export default function SearchScreen() {
         <SearchEntryPanel recent={recent} onPick={pick} onClear={() => setRecent([])} />
       ) : (
         <>
-          <SearchFilterBar filters={filters} facets={search.facets} onChange={setFilters} />
+          <SearchFilterBar filters={filters} onChange={setFilters} onOpenFilters={() => setFilterOpen(true)} />
           {search.loading ? <Loading /> : search.error ? (
             <Failed text={t("shop.loadError")} retryLabel={t("shop.retry")} onRetry={search.reload} />
           ) : search.items.length === 0 ? (
@@ -71,6 +102,16 @@ export default function SearchScreen() {
               {search.hasMore ? <Button label={t("shop.searchFilter.loadMore")} kind="glass" busy={search.loadingMore} onPress={search.loadMore} /> : null}
             </>
           )}
+          <CategoryFilterSheet
+            visible={filterOpen}
+            filters={filters}
+            sizes={search.facets?.sizes ?? []}
+            colors={search.facets?.colors ?? []}
+            categories={categories}
+            total={search.total}
+            onChange={setFilters}
+            onClose={() => setFilterOpen(false)}
+          />
         </>
       )}
     </Screen>

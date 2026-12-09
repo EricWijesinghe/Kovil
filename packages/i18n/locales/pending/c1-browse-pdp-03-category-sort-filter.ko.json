@@ -17,7 +17,13 @@
       "size": "사이즈",
       "color": "색상",
       "reset": "초기화",
-      "done": "완료"
+      "done": "완료",
+      "category": "카테고리",
+      "price": "가격",
+      "priceUnder": "{max} 미만",
+      "priceFrom": "{min} 이상",
+      "priceRange": "{min} – {max}",
+      "showResults": "{count}개 상품 보기"
     }
   }
 }

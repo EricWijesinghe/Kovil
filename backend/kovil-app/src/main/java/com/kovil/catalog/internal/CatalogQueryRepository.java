@@ -130,6 +130,13 @@ class CatalogQueryRepository {
     return spec.query((rs, n) -> mapSummary(rs, q.sort())).list();
   }
 
+  /** Full match count for the same filters as listLive (no cursor, no limit). */
+  long countLive(ProductQuery q, String vector) {
+    ProductSearchSql.Filter filter = ProductSearchSql.filter(q, vector);
+    var spec = jdbc.sql("SELECT count(*) FROM products p" + filter.where()).param("lang", q.lang());
+    return ProductSearchSql.bind(spec, filter.params()).query(Long.class).single();
+  }
+
   Optional<DetailCore> detailCore(UUID publicId, String lang) {
     return jdbc.sql(
             """

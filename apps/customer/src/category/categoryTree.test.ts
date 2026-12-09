@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findCategory, type CategoryNode } from "./categoryTree";
+import { findCategory, findCategoryBySlug, type CategoryNode } from "./categoryTree";
 
 const TREE: CategoryNode[] = [
   {
@@ -10,7 +10,7 @@ const TREE: CategoryNode[] = [
       { id: "knit", name: "Knit", children: [] },
     ],
   },
-  { id: "beauty", name: "Beauty", children: [] },
+  { id: "beauty", slug: "beauty", name: "Beauty", children: [] },
 ];
 
 describe("findCategory", () => {
@@ -22,5 +22,12 @@ describe("findCategory", () => {
   it("returns undefined for an unknown id", () => {
     expect(findCategory(TREE, "missing")).toBeUndefined();
     expect(findCategory([], "clothes")).toBeUndefined();
+  });
+});
+
+describe("findCategoryBySlug", () => {
+  it("finds a node by slug at any depth", () => {
+    expect(findCategoryBySlug(TREE, "beauty")?.id).toBe("beauty");
+    expect(findCategoryBySlug(TREE, "missing")).toBeUndefined();
   });
 });

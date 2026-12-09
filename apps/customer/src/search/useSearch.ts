@@ -9,6 +9,7 @@ export interface SearchState {
   facets: SearchFacets | null;
   didYouMean: string | null;
   similar: ProductSummary[];
+  total: number | null;
   loading: boolean;
   loadingMore: boolean;
   error: boolean;
@@ -17,7 +18,7 @@ export interface SearchState {
   reload: () => void;
 }
 
-const EMPTY: SearchPageView = { items: [], nextCursor: null, facets: null, didYouMean: null, similar: [] };
+const EMPTY: SearchPageView = { items: [], nextCursor: null, facets: null, didYouMean: null, similar: [], total: null };
 
 /**
  * Filtered listing with cursor infinite scroll. A new filter set resets the list; responses for
@@ -70,6 +71,7 @@ export function useSearch(filters: SearchFilters, enabled: boolean): SearchState
     facets: page.facets,
     didYouMean: page.didYouMean,
     similar: page.similar,
+    total: page.total,
     loading,
     loadingMore,
     error,

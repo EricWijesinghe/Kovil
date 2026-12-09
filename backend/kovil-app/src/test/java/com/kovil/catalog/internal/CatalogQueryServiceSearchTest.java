@@ -102,6 +102,37 @@ class CatalogQueryServiceSearchTest {
     assertThat(page.similar()).isEmpty();
   }
 
+  @Test
+  void firstPageWithFacetsReportsFullMatchCount() {
+    whenTextIs("cardigan", List.of(CARDIGAN_ROW));
+    when(queries.countLive(argText("cardigan"), any())).thenReturn(37L);
+    ListRequest req =
+        new ListRequest(
+            null,
+            "cardigan",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            40,
+            "ko",
+            null,
+            false,
+            true,
+            false);
+
+    assertThat(service.list(req).total()).isEqualTo(37L);
+  }
+
+  @Test
+  void totalIsNullWithoutFacets() {
+    whenTextIs("cardigan", List.of(CARDIGAN_ROW));
+
+    assertThat(service.list(search("cardigan", false)).total()).isNull();
+  }
+
   private void whenTextIs(String text, List<CatalogQueryRepository.SummaryRow> rows) {
     when(queries.listLive(argText(text), any(), anyInt(), any())).thenReturn(rows);
   }

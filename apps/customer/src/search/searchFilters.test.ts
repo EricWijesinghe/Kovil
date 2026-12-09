@@ -17,6 +17,14 @@ describe("toQuery exact", () => {
   });
 });
 
+describe("toQuery price and category", () => {
+  it("sends the price band bounds and the category subtree", () => {
+    expect(toQuery({ ...EMPTY_FILTERS, priceBand: 0 })).toBe("limit=40&maxPriceKrw=30000");
+    expect(toQuery({ ...EMPTY_FILTERS, priceBand: 2 })).toBe("limit=40&minPriceKrw=50000&maxPriceKrw=100000");
+    expect(toQuery({ ...EMPTY_FILTERS, priceBand: 3, categoryId: "c-1" })).toBe("limit=40&categoryId=c-1&minPriceKrw=100000");
+  });
+});
+
 describe("rememberSearch", () => {
   it("puts the newest term first without repeats and caps the list", () => {
     expect(rememberSearch(["a", "b"], " b ")).toEqual(["b", "a"]);
@@ -30,5 +38,9 @@ describe("rememberSearch", () => {
 describe("activeFilterCount", () => {
   it("counts narrowing filters but not sort", () => {
     expect(activeFilterCount({ ...EMPTY_FILTERS, sort: "PRICE_ASC", color: "navy", freeShipping: true })).toBe(2);
+  });
+
+  it("counts a price band and a category as narrowing", () => {
+    expect(activeFilterCount({ ...EMPTY_FILTERS, priceBand: 1, categoryId: "c-1" })).toBe(2);
   });
 });

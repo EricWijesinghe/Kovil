@@ -67,18 +67,20 @@ public final class CatalogDtos {
   }
 
   /**
-   * Listing page. facets is null unless requested on the first page. didYouMean is set when a typo
-   * fix produced the results; similar lists popular items when a search found nothing.
+   * Listing page. facets and total are null unless requested on the first page. total is the full
+   * match count for the filters (the filter sheet shows it on its button). didYouMean is set when a
+   * typo fix produced the results; similar lists popular items when a search found nothing.
    */
   public record ProductListPage(
       List<ProductSummary> items,
       String nextCursor,
       Facets facets,
       String didYouMean,
-      List<ProductSummary> similar) {
+      List<ProductSummary> similar,
+      Long total) {
 
     public ProductListPage(List<ProductSummary> items, String nextCursor, Facets facets) {
-      this(items, nextCursor, facets, null, List.of());
+      this(items, nextCursor, facets, null, List.of(), null);
     }
   }
 

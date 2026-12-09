@@ -8,6 +8,7 @@ import type { SearchFilters } from "../search/searchFilters";
 export interface CategoryProductsState {
   items: ProductSummary[];
   facets: SearchFacets | null;
+  total: number | null;
   loading: boolean;
   loadingMore: boolean;
   error: boolean;
@@ -24,6 +25,7 @@ export function useCategoryProducts(categoryId: string, filters: SearchFilters):
   const { locale } = useT();
   const [items, setItems] = useState<ProductSummary[]>([]);
   const [facets, setFacets] = useState<SearchFacets | null>(null);
+  const [total, setTotal] = useState<number | null>(null);
   const [cursor, setCursor] = useState<string | null>(null);
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -42,6 +44,7 @@ export function useCategoryProducts(categoryId: string, filters: SearchFilters):
         if (gen !== generation.current) return;
         setItems(next.items);
         setFacets(next.facets);
+        setTotal(next.total);
         setCursor(next.nextCursor);
         setHasMore(next.nextCursor !== null);
       })
@@ -49,6 +52,7 @@ export function useCategoryProducts(categoryId: string, filters: SearchFilters):
         if (gen !== generation.current) return;
         setItems([]);
         setFacets(null);
+        setTotal(null);
         setHasMore(false);
         setError(true);
       })
@@ -74,5 +78,5 @@ export function useCategoryProducts(categoryId: string, filters: SearchFilters):
   }, [key, locale, cursor, loading, loadingMore]);
 
   const reload = useCallback(() => setNonce((n) => n + 1), []);
-  return { items, facets, loading, loadingMore, error, hasMore, loadMore, reload };
+  return { items, facets, total, loading, loadingMore, error, hasMore, loadMore, reload };
 }

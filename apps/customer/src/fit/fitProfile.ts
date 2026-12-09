@@ -85,3 +85,8 @@ export function describeRecommendation(rec: SizeRecommendation): RecommendationT
     args: { size: rec.size, pct: rec.confidencePercent, count: rec.sampleSize },
   };
 }
+
+/** Size the search filter starts on: the first saved usual size, or undefined when the survey has none. */
+export function primaryUsualSize(usualSizes: Record<string, string>): string | undefined {
+  return Object.values(usualSizes).map((s) => s.trim()).find((s) => s !== "");
+}

@@ -24,6 +24,8 @@ export interface SearchPageView {
   didYouMean: string | null;
   /** Popular items shown when the search found nothing. */
   similar: ProductSummary[];
+  /** Full match count for the filters; first page only. */
+  total: number | null;
 }
 
 /** Filtered, sorted, cursor-paged listing. Facets come back on the first page only. */
@@ -37,7 +39,7 @@ export async function searchCatalog(
     `/v1/products?${toQuery(f, cursor, cursor === null)}`,
     { locale },
   );
-  return { ...page, didYouMean: page.didYouMean ?? null, similar: page.similar ?? [] };
+  return { ...page, didYouMean: page.didYouMean ?? null, similar: page.similar ?? [], total: page.total ?? null };
 }
 
 // shortcut: mock matches title and brand only, no facets; dev without EXPO_PUBLIC_API_URL
@@ -46,5 +48,5 @@ function mockSearch(f: SearchFilters): SearchPageView {
   const items = MOCK_PRODUCTS.filter((p) => !needle || `${p.title} ${p.brand}`.toLowerCase().includes(needle))
     .map((p) => ({ ...p, thumbnailUrl: p.images[0] ?? "" }));
   // shortcut: mock has no typo fix; an empty search shows the first mock items as similar
-  return { items, nextCursor: null, facets: null, didYouMean: null, similar: items.length === 0 ? MOCK_PRODUCTS.slice(0, 4).map((p) => ({ ...p, thumbnailUrl: p.images[0] ?? "" })) : [] };
+  return { items, nextCursor: null, facets: null, didYouMean: null, total: items.length, similar: items.length === 0 ? MOCK_PRODUCTS.slice(0, 4).map((p) => ({ ...p, thumbnailUrl: p.images[0] ?? "" })) : [] };
 }

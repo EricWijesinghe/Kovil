@@ -179,7 +179,8 @@ public class CatalogQueryService {
         page.nextCursor(),
         wantFacets ? facets.of(q, vector) : null,
         didYouMean,
-        similar);
+        similar,
+        wantFacets ? queries.countLive(q, vector) : null);
   }
 
   /**

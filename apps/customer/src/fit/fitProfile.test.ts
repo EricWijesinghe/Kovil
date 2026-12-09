@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeRecommendation, toFitRequest, validateFitForm, type FitFormInput } from "./fitProfile";
+import { describeRecommendation, primaryUsualSize, toFitRequest, validateFitForm, type FitFormInput } from "./fitProfile";
 
 const base: FitFormInput = { bodyOptIn: true, height: "170", weight: "60", bodyShape: "SLIM", usualSizes: [] };
 
@@ -50,5 +50,12 @@ describe("describeRecommendation", () => {
       key: "fit.recommend.withConfidence",
       args: { size: "M", pct: 82, count: 40 },
     });
+  });
+});
+
+describe("primaryUsualSize", () => {
+  it("returns the first saved usual size, skipping blanks", () => {
+    expect(primaryUsualSize({ top: "", bottom: " M " })).toBe("M");
+    expect(primaryUsualSize({})).toBeUndefined();
   });
 });

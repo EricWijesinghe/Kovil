@@ -19,5 +19,5 @@ export async function listCategoryProducts(
 // shortcut: mock returns the sample catalog for every category, no filtering; dev without EXPO_PUBLIC_API_URL
 function mockCategoryPage(): SearchPageView {
   const items = MOCK_PRODUCTS.map((p) => ({ ...p, thumbnailUrl: p.images[0] ?? "" }));
-  return { items, nextCursor: null, facets: null, didYouMean: null, similar: [] };
+  return { items, nextCursor: null, facets: null, didYouMean: null, similar: [], total: items.length };
 }
