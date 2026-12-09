@@ -1,8 +1,8 @@
-/** Font families by role (ADR-030 rev.6). Logo faces are bundled for the SVG wordmark; body uses Pretendard. */
+/** Font family names by role. Native loads these via expo-font (apps/customer/src/fonts.ts); web via @font-face (apps/customer/app/+html.tsx). */
 export const fontFamily = {
-  logoBrand: "Poppins",
-  logoTag: "Montserrat",
-  body: "Pretendard",
+  body: { "400": "Pretendard-Regular", "600": "Pretendard-SemiBold", "700": "Pretendard-Bold", "800": "Pretendard-ExtraBold" },
+  logoBrand: "Poppins-ExtraBold",
+  logoTag: "Montserrat-Black",
 } as const;
 
 /** Wordmark text: lowercase "kovil" brand and "STYLE" tag line. Single source for the lockup. */

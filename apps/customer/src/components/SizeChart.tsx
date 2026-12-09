@@ -47,8 +47,8 @@ export function SizeChart({ rows, refs }: { rows: readonly SizeRow[]; refs?: rea
 const styles = StyleSheet.create({
   box: { padding: space.md, gap: space.sm },
   table: { gap: space.xs },
-  line: { flexDirection: "row", borderBottomWidth: StyleSheet.hairlineWidth, borderColor: color.glassBorder, paddingVertical: space.xs },
-  head: { width: 56 },
+  line: { flexDirection: "row", borderBottomWidth: StyleSheet.hairlineWidth, borderColor: color.line, paddingVertical: space.xs },
+  head: { width: 56, fontWeight: "700" },
   bold: { fontWeight: "700" },
   cell: { flex: 1, textAlign: "center" },
 });

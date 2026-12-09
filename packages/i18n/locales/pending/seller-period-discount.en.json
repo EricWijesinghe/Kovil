@@ -4,8 +4,8 @@
     "title": "Time-limited discount",
     "preDiscountNote": "The pre-discount price is fixed to your last selling price.",
     "percent": "Discount rate (%)",
-    "startsAt": "Starts at (ISO time)",
-    "endsAt": "Ends at (ISO time)",
+    "startsAt": "Starts (YYYY-MM-DD HH:mm)",
+    "endsAt": "Ends (YYYY-MM-DD HH:mm)",
     "discountedPrice": "Discounted price",
     "start": "Start discount",
     "endNow": "End now",
@@ -17,6 +17,11 @@
       "ACTIVE": "Active",
       "ENDED": "Ended",
       "CANCELLED": "Cancelled"
-    }
+    },
+    "timeHint": "e.g. 2026-12-08 00:00, your local time",
+    "overlap": "This product already has a discount running or scheduled. End it first.",
+    "cancel": "Cancel",
+    "borneNote": "Coupon and points discounts are borne by KOVIL. A period discount is borne by you, the seller.",
+    "activeUntil": "Until {date}"
   }
 }

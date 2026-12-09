@@ -13,6 +13,8 @@ import com.kovil.catalog.api.CatalogDtos.SizeRow;
 import com.kovil.catalog.api.CatalogDtos.Variant;
 import com.kovil.seller.api.SellerApi;
 import com.kovil.seller.api.SellerIdentityView;
+import com.kovil.seller.api.SellerShippingFees;
+import com.kovil.seller.api.SellerShippingFees.ShippingQuote;
 import com.kovil.shared.web.CursorPage;
 import com.kovil.shared.web.ImageResizeUrl;
 import com.kovil.shared.web.Limit;
@@ -39,6 +41,7 @@ public class CatalogQueryService {
   private final ProductRepository products;
   private final ProductFacets facets;
   private final SellerApi sellers;
+  private final SellerShippingFees shipping;
   private final SemanticRerank semantic;
   private final SettingsService settings;
   private final CatalogCache cache;
@@ -48,6 +51,7 @@ public class CatalogQueryService {
       ProductRepository products,
       ProductFacets facets,
       SellerApi sellers,
+      SellerShippingFees shipping,
       SemanticRerank semantic,
       SettingsService settings,
       CatalogCache cache) {
@@ -55,6 +59,7 @@ public class CatalogQueryService {
     this.products = products;
     this.facets = facets;
     this.sellers = sellers;
+    this.shipping = shipping;
     this.semantic = semantic;
     this.settings = settings;
     this.cache = cache;
@@ -110,6 +115,9 @@ public class CatalogQueryService {
         SizeConversion.forSizes(variants.stream().map(Variant::size).toList()).stream()
             .map(r -> new SizeReference(r.kr(), r.us(), r.eu(), r.uk(), r.jp()))
             .toList();
+    // shortcut: the quote is cached with the detail (5 min TTL), so a fee change shows on the
+    // product page within that window; checkout always charges the live quote.
+    ShippingQuote quote = shipping.quote(core.sellerUserId(), core.priceKrw());
     String locale = lang(lang);
     List<CatalogQueryRepository.ImageView> images = queries.detailImages(core.id(), locale);
     boolean imagesTranslated = images.stream().anyMatch(i -> i.translatedUrl() != null);
@@ -127,6 +135,8 @@ public class CatalogQueryService {
         chart,
         references,
         seller,
+        quote.feeKrw(),
+        quote.freeShippingMinKrw(),
         CatalogQueryRepository.isNew(core.createdAt()),
         core.best(),
         core.description(),

@@ -11,8 +11,10 @@ final class ResumeRecheck {
 
   private ResumeRecheck() {}
 
-  static boolean amountUnchanged(OrderRow order, long itemsNow, long discountNow) {
-    long pointsSpent = order.itemsKrw() - order.discountKrw() - order.totalKrw();
-    return itemsNow - discountNow - pointsSpent == order.totalKrw();
+  static boolean amountUnchanged(
+      OrderRow order, long itemsNow, long discountNow, long shippingNow) {
+    long pointsSpent =
+        order.itemsKrw() - order.discountKrw() + order.shippingKrw() - order.totalKrw();
+    return itemsNow - discountNow + shippingNow - pointsSpent == order.totalKrw();
   }
 }

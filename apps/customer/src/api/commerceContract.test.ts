@@ -4,7 +4,7 @@ import type { Cart, CartItem, CheckoutOrder, SellerOrder } from "./commerceTypes
 
 // Compile-time: these literals must satisfy the generated contract types (checked by `tsc --noEmit`).
 const cartFixture = {
-  sellers: [{ sellerId: "s1", identity: { name: "n", representative: "r", mailOrderNo: "m", businessNo: "b", contact: "c", address: "a" }, subtotalKrw: 1, items: [] }],
+  sellers: [{ sellerId: "s1", identity: { name: "n", representative: "r", mailOrderNo: "m", businessNo: "b", contact: "c", address: "a" }, subtotalKrw: 1, shippingKrw: 0, items: [] }],
   itemCount: 0,
   totalKrw: 0,
   currency: "KRW",
