@@ -1,6 +1,11 @@
-import { JSDOM } from "jsdom";
+import { createRequire } from "node:module";
 import { describe, expect, it, vi } from "vitest";
 import { bridgeCsp, bridgeHtml, bridgeHeaders } from "./turnstileBridge";
+
+// jsdom ships no types and @types/jsdom is not a dependency; this is the slice the test uses.
+type Dom = { window: Window & typeof globalThis };
+type DomOptions = { runScripts: "dangerously"; beforeParse: (win: Window) => void };
+const { JSDOM } = createRequire(import.meta.url)("jsdom") as { JSDOM: new (html: string, opts: DomOptions) => Dom };
 
 const API = "https://api.example.test";
 type Options = Record<string, (arg?: string) => void>;
