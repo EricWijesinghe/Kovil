@@ -72,11 +72,11 @@ export function ProductTile({
             </View>
           ) : null}
           {trailing ? <View style={styles.trailing}>{trailing}</View> : null}
-          {p.source === "EXPLORATION" ? (
+          {badge === "discover" ? (
             <View style={styles.badge}>
               <Badge label={t("feed.discover")} tone={color.warning.bg} />
             </View>
-          ) : pct > 0 ? (
+          ) : badge === "save" ? (
             <View style={styles.badge}>
               <Badge label={t("shop.saveBadge", { pct })} tone={color.savings.bg} />
             </View>
