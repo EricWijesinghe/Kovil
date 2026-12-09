@@ -10,7 +10,7 @@ import { discountLines, pickBestCombo, usableCoupons } from "../../src/coupons/c
 import { useT } from "../../src/i18n";
 import { requestTossPayment } from "../../src/payment/toss";
 import { checkoutErrorKey } from "../../src/payment/checkoutError";
-import { paymentNotice, toSelection, type PayMethodCode } from "../../src/payment/methods";
+import { defaultMethod, paymentNotice, toSelection, type PayMethodCode } from "../../src/payment/methods";
 import { PaymentMethodPicker } from "../../src/components/PaymentMethodPicker";
 import { PaymentNotice } from "../../src/components/PaymentNotice";
 import { listPaymentMethods, rememberPaymentMethod, type CheckoutMethodList } from "../../src/api/paymentMethods";
@@ -43,6 +43,7 @@ export default function CheckoutScreen() {
   const notice = paymentNotice(selection);
   const discount = preview?.discountKrw ?? 0;
   const pointsApplied = preview?.pointsKrw ?? 0;
+  const payable = total + shipping - discount - pointsApplied;
   // Invalid typed amounts (under 1,000P, over balance or cap) are never sent to the server.
   const validPoints = balance && redeemError(points, balance.balance, total) === null ? points : 0;
 
@@ -53,7 +54,7 @@ export default function CheckoutScreen() {
       void listPaymentMethods(token)
         .then((list) => {
           setMethodList(list);
-          setSelection(list.preselected);
+          setSelection(defaultMethod(list.methods, list.preselected));
         })
         .catch(() => setMethodList(null));
   }, [token]);
@@ -144,7 +145,7 @@ export default function CheckoutScreen() {
           <Row key={r.key} label={t(DISCOUNT_LABEL[r.key])} value={`-${formatKrw(r.krw)}`} tone={color.savings.text} />
         ))}
         {bestApplied ? <Txt variant="caption" dim>{t("promo.checkout.bestCombo")}</Txt> : null}
-        <Row label={t("shop.total")} value={formatKrw(total + shipping - discount - pointsApplied)} strong />
+        <Row label={t("shop.total")} value={formatKrw(payable)} strong />
       </Glass>
       {methodList ? (
         <PaymentMethodPicker
@@ -157,7 +158,7 @@ export default function CheckoutScreen() {
       {notice ? <PaymentNotice kind={notice} /> : null}
       {error ? <Txt tone={color.danger} accessibilityRole="alert">{error}</Txt> : null}
       <Button
-        label={busy ? t("order.paying") : t("order.payNow")}
+        label={busy ? t("order.paying") : t("order.payAmount", { amount: formatKrw(payable) })}
         kind="pay"
         busy={busy}
         disabled={!addressId || lines.length === 0 || !selection || validPoints !== points}

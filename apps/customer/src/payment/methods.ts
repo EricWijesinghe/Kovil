@@ -69,3 +69,9 @@ export const orderMethods = <T extends { method: PayMethodCode }>(methods: reado
 
 /** PG pass-through fee in basis points to a display percent, e.g. 300 -> "3.0%". */
 export const pgFeePercent = (bp: number): string => `${(bp / 100).toFixed(1)}%`;
+
+/** Overseas card is the default when the server offers it (P1-6); otherwise the server's preselection. */
+export const defaultMethod = (
+  methods: readonly { method: PayMethodCode }[],
+  preselected: PayMethodCode | null,
+): PayMethodCode | null => (methods.some((m) => m.method === "OVERSEAS_CARD") ? "OVERSEAS_CARD" : preselected);

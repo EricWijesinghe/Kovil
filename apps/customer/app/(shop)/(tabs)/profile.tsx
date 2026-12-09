@@ -4,6 +4,7 @@ import { lazy, Suspense, useState } from "react";
 import { GuestSignupBand } from "../../../src/auth/GuestSignupBand";
 import { useT } from "../../../src/i18n";
 import { useSession } from "../../../src/session/SessionProvider";
+import { MyStats } from "../../../src/mypage/MyStats";
 
 // The sheet and its currency rows load on first tap, keeping the eager home bundle under budget.
 const LanguageSheet = lazy(() => import("../../../src/i18n/LanguageSheet").then((m) => ({ default: m.LanguageSheet })));
@@ -11,11 +12,12 @@ const LanguageSheet = lazy(() => import("../../../src/i18n/LanguageSheet").then(
 /** Account hub: language picker (21 locales, ADR-029), sign-in state, seller entry only for SELLER role. Guests see sign-up, language and terms only (C-03). */
 export default function ProfileScreen() {
   const { t, locale } = useT();
-  const { me, hasRole, end } = useSession();
+  const { me, hasRole, end, token } = useSession();
   const [picking, setPicking] = useState(false);
   return (
     <Screen>
       <Txt variant="title">{t("shop.account")}</Txt>
+      {me && token ? <MyStats token={token} /> : null}
       <GlassCard>
         {me ? (
           <>

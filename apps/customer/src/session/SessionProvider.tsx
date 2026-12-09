@@ -1,7 +1,11 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
-import { DEMO } from "../api/config";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { refreshSession } from "../api/auth";
+import { ApiError } from "../api/client";
+import { DEMO, USE_MOCK } from "../api/config";
 import type { Me, Role, Session } from "../api/types";
 import { DEMO_SESSION } from "../mock/demo";
+import { refreshStore } from "./refreshStore";
+import { restoreSession } from "./restore";
 
 interface SessionApi {
   me: Me | null;
@@ -14,11 +18,35 @@ interface SessionApi {
 
 const SessionCtx = createContext<SessionApi | null>(null);
 
-/** Holds the signed-in user in memory. Secure token storage is a follow-up (expo-secure-store). */
+/** Signed-in user in memory; the refresh token persists (P0-8) so a reload restores the session. */
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(() => (DEMO ? DEMO_SESSION : null));
-  const start = useCallback((s: Session) => setSession(s), []);
-  const end = useCallback(() => setSession(null), []);
+  // Dev mock and demo never restore; a real build waits for the stored token before routes can redirect guests.
+  const [ready, setReady] = useState(DEMO || USE_MOCK);
+
+  useEffect(() => {
+    if (ready) return;
+    let alive = true;
+    void restoreSession(refreshStore, refreshSession, (e) => e instanceof ApiError && e.status === 401)
+      .then((restored) => {
+        if (alive && restored) setSession(restored);
+      })
+      .finally(() => {
+        if (alive) setReady(true);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [ready]);
+
+  const start = useCallback((s: Session) => {
+    setSession(s);
+    if (s.refreshToken) void refreshStore.save(s.refreshToken);
+  }, []);
+  const end = useCallback(() => {
+    setSession(null);
+    void refreshStore.clear();
+  }, []);
   const setName = useCallback((name: string) => setSession((s) => (s ? { ...s, me: { ...s.me, name } } : s)), []);
   const value = useMemo<SessionApi>(() => ({
     me: session?.me ?? null,
@@ -28,6 +56,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     end,
     setName,
   }), [session, start, end, setName]);
+  if (!ready) return null;
   return <SessionCtx.Provider value={value}>{children}</SessionCtx.Provider>;
 }
 

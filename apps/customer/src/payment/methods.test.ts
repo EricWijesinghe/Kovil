@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { orderMethods, paymentNotice, pgFeePercent, toSelection, type PayMethodCode } from "./methods";
+import { defaultMethod, orderMethods, paymentNotice, pgFeePercent, toSelection, type PayMethodCode } from "./methods";
 
 describe("toSelection", () => {
   it("maps both card codes to the standard CARD path", () => {
@@ -51,5 +51,17 @@ describe("pgFeePercent", () => {
     expect(pgFeePercent(300)).toBe("3.0%");
     expect(pgFeePercent(250)).toBe("2.5%");
     expect(pgFeePercent(0)).toBe("0.0%");
+  });
+});
+
+describe("defaultMethod", () => {
+  it("preselects the overseas card over the server preselection when offered", () => {
+    const methods = [{ method: "KOREAN_CARD" as const }, { method: "OVERSEAS_CARD" as const }];
+    expect(defaultMethod(methods, "KOREAN_CARD")).toBe("OVERSEAS_CARD");
+  });
+
+  it("falls back to the server preselection when the overseas card is not offered", () => {
+    expect(defaultMethod([{ method: "KOREAN_CARD" }], "KOREAN_CARD")).toBe("KOREAN_CARD");
+    expect(defaultMethod([], null)).toBeNull();
   });
 });

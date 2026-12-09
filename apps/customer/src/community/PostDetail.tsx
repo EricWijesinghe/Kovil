@@ -1,6 +1,6 @@
 import { Button, Field, GlassCard, Press, Txt, space } from "@kovil/ui";
 import { Image } from "expo-image";
-import { useRouter } from "expo-router";
+import { usePathname, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { ApiError } from "../api/client";
@@ -14,6 +14,7 @@ import { MAX_COMMENT_CHARS, validateBody } from "./postDraft";
 export function PostDetail({ id, token }: { id: string; token: string | null }) {
   const { t, locale } = useT();
   const router = useRouter();
+  const pathname = usePathname();
   const [notice, setNotice] = useState<string | null>(null);
   const [post, setPost] = useState<CommunityPost | null>(null);
   const [comments, setComments] = useState<CommentView[]>([]);
@@ -29,7 +30,7 @@ export function PostDetail({ id, token }: { id: string; token: string | null }) 
     return () => { live = false; };
   }, [id, token, locale]);
 
-  const requireSignIn = () => router.push("/(auth)/sign-in");
+  const requireSignIn = () => router.push({ pathname: "/(auth)/sign-in", params: { returnTo: pathname } });
   const toggle = async (key: "likedByMe" | "savedByMe") => {
     if (!token) return requireSignIn();
     if (!post) return;
