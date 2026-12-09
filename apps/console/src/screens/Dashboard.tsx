@@ -10,6 +10,7 @@ import { settingsApi } from "../settings/api/instance";
 import { dashboardLayoutApi } from "../dashboard/layoutApi";
 import { AnomalySummary } from "../dashboard/AnomalySummary";
 import { resolveLayout, type WidgetSpec } from "../dashboard/widgetRegistry";
+import { AlertTiles } from "../dashboard/AlertTiles";
 
 export function DashboardScreen() {
   return <Gate min="STAFF">{() => <Dashboard />}</Gate>;
@@ -27,6 +28,7 @@ function Dashboard() {
   const readable = new Set(Object.entries(caps.data ?? {}).filter(([, c]) => c.read).map(([key]) => key));
   const widgets = resolveLayout(layout.data, readable);
   const shown = editing ?? widgets;
+  const visibleIds = new Set(widgets.map((w) => w.id));
   const tiles = [
     { label: t("o.pendingProducts"), value: q.data.pendingProducts },
     { label: t("o.liveProducts"), value: q.data.liveProducts, valueClass: "text-success" },
@@ -54,6 +56,13 @@ function Dashboard() {
             <p className={`text-4xl font-semibold tabular-nums tracking-tight ${tile.valueClass ?? ""}`}>{tile.value.toLocaleString()}</p>
           </Panel>
         ))}
+      </div>
+      <div className="mt-3">
+        <AlertTiles
+          chats={visibleIds.has("chats.overdue")}
+          claims={visibleIds.has("claims.mediation")}
+          invoices={visibleIds.has("tracking.anomalies")}
+        />
       </div>
       <div className="mb-3 mt-8 flex items-center justify-between gap-3">
         <h2 className="text-sm font-medium text-dim">{t("dash.widgetsTitle")}</h2>
@@ -116,7 +125,7 @@ function WidgetCard({
       case "chats.overdue":
         return void navigate({ to: "/chat/escalations" });
       case "claims.mediation":
-        return void navigate({ to: "/support" });
+        return void navigate({ to: "/chat/escalations" });
       default:
         return void navigate({ to: "/settings/$group", params: { group: "app" } });
     }

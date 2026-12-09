@@ -31,7 +31,8 @@ class TrackingAnomalyTest {
         tracking,
         shipment,
         collected,
-        uses);
+        uses,
+        UUID.randomUUID());
   }
 
   private static TrackingFacts shipped(Instant shippedAt, String shipment, boolean collected) {

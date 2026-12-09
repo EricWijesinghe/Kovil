@@ -66,7 +66,7 @@ export default function TelecomOrderScreen() {
           <Txt variant="bodyLg">{listing.title}</Txt>
           <Price krw={listing.priceKrw} />
           {listing.eligible === false ? (
-            <Txt variant="caption" tone={color.saffron}>
+            <Txt variant="caption" tone={color.warning.bg}>
               {(listing.ineligibleReasons ?? []).map((r) => t(reasonKey(r))).join(", ")}
             </Txt>
           ) : null}

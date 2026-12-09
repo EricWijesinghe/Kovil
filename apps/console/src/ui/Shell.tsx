@@ -62,10 +62,10 @@ export function Shell({ me }: { me: Me }) {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-50 glass p-2">
         {t("cn.skip")}
       </a>
-      <aside className="m-3 flex flex-col gap-3 rounded-2xl bg-console-side p-3 text-console-side-text shadow-lg md:sticky md:top-3 md:h-[calc(100dvh-1.5rem)] md:w-60 md:shrink-0">
+      <aside className="m-3 flex flex-col gap-3 rounded-2xl bg-console-side p-3 text-console-side-text  md:sticky md:top-3 md:h-[calc(100dvh-1.5rem)] md:w-60 md:shrink-0">
         <div className="flex items-center gap-2.5 border-b border-hairline px-2 pb-3 pt-1">
-          <span aria-hidden="true" className="grid size-8 place-items-center rounded-xl bg-action text-sm font-bold text-white">K</span>
-          <span className="text-base font-semibold tracking-tight text-ink">KOVIL</span>
+          <span aria-hidden="true" className="grid size-8 place-items-center rounded-xl bg-console-side-active text-sm font-bold text-white">K</span>
+          <span className="text-base font-semibold tracking-tight text-console-side-text">KOVIL</span>
           <AdminChip />
           {__DEMO__ ? <Badge label="Demo" tone="saffron" /> : null}
         </div>
@@ -81,7 +81,7 @@ export function Shell({ me }: { me: Me }) {
         </nav>
         <div className="flex items-center justify-between gap-2 border-t border-hairline pt-3">
           <div className="min-w-0">
-            <p className="truncate text-sm font-medium text-ink">{me.displayName}</p>
+            <p className="truncate text-sm font-medium text-console-side-text">{me.displayName}</p>
             <p className="text-xs">{t(`roles.${me.role}`)}</p>
             <p className="text-[11px] text-console-side-muted">{t("legal.copyright")}</p>
           </div>
