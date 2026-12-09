@@ -801,6 +801,27 @@ Source: company service plan v2 (docs/spec/service-plan-v2.md) and design guide 
 - Chat deadlines and dispatch deadlines count KST business hours or days, excluding weekends and public holidays from a holiday table.
 - SupportSla (tickets) moves from calendar hours to business hours; spec-en-3 2.10 documents the rule.
 
+## Improvement report 2026-12-09 decisions
+
+Source: `docs/spec/improvement-report-2026-12-09.md`. Numbers ADR-088 to ADR-090 are used because ADR-065 to ADR-067 already exist (see ADR-065, ADR-066, ADR-067 above).
+
+### ADR-088 · Ads and live removed from all phases (phase 3 = referral/share rewards only)
+
+- No ads (feed, search, seller ad purchase, admin ad management) and no live (tab, seller broadcast app, live fees) in phase 2 or phase 3.
+- Phase 3 keeps only friend referral (share reward) mechanics. Phase 3 revenue is seller commission only.
+- Design guide 3rd-phase ad display (1.2) and live screens are removed. Owner decision, improvement report 확-06 to 확-09.
+
+### ADR-089 · Virtual account moved to phase 2 (amends ADR-067)
+
+- Virtual account is not in MVP payment methods. It ships in phase 2 with simple payment and PayPal.
+- Virtual account fees are not shown to customers. Plan 1.3 updated (관-11).
+
+### ADR-090 · Language policy: content stored in English, other languages translated on first view (relates to ADR-065, ADR-070)
+
+- User-generated and product content is stored in English as the source of record.
+- Other languages are translated on first view. Plan sections 2.6 and 2.11 follow this rule (고-03).
+- Translation cost for the current month is shown on the admin home (관-07).
+
 ## Glossary
 
 | Term | Meaning |

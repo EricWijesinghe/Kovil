@@ -2,6 +2,7 @@ package com.kovil.community.api;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /** Wire and service DTOs for the community module. */
@@ -10,14 +11,26 @@ public final class CommunityDtos {
   public static final String KIND_OOTD = "OOTD";
   public static final String KIND_QUESTION = "QUESTION";
 
+  /** Question topic chips. Stored as the code, shown as the localized chip label. */
+  public static final Set<String> TOPICS = Set.of("SIZE", "STYLING", "SKIN_TYPE", "OTHER");
+
+  /** Report reasons the consumer app offers. Free text is not accepted (trust boundary). */
+  public static final Set<String> REPORT_REASONS =
+      Set.of("SPAM", "ABUSE", "NUDITY", "FAKE", "STOLEN_PHOTO");
+
   private CommunityDtos() {}
 
   /** A product tagged on a post. Only LIVE products can be tagged. */
   public record ProductTag(UUID productId, String title, long priceKrw) {}
 
+  /**
+   * {@code translatedFrom} is the author's language when {@code body} was machine-translated for
+   * the viewer, otherwise null.
+   */
   public record PostView(
       UUID id,
       String kind,
+      String topic,
       String authorName,
       String body,
       String photoKey,
@@ -27,16 +40,29 @@ public final class CommunityDtos {
       boolean likedByMe,
       boolean savedByMe,
       boolean mine,
-      Instant createdAt) {}
+      Instant createdAt,
+      String translatedFrom) {}
 
   public record CommentView(
-      UUID id, String authorName, String body, boolean mine, Instant createdAt) {}
+      UUID id,
+      String authorName,
+      String body,
+      boolean mine,
+      Instant createdAt,
+      String translatedFrom) {}
 
-  public record NewPost(String kind, String body, String photoKey, List<UUID> productIds) {}
+  /** {@code lang} is the author's UI language (2-letter), stored for auto-translation. */
+  public record NewPost(
+      String kind,
+      String topic,
+      String body,
+      String photoKey,
+      List<UUID> productIds,
+      String lang) {}
 
   public record EditPost(String body) {}
 
-  public record NewComment(String body) {}
+  public record NewComment(String body, String lang) {}
 
   public record ReportRequest(String reason) {}
 

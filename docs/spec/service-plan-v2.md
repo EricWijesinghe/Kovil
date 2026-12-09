@@ -6,6 +6,8 @@ English translation of the company service plan v2. Source: company planning doc
 
 <!-- pages 1-16 -->
 
+> **Superseded by improvement report 2026-12-09** (`docs/spec/improvement-report-2026-12-09.md`). Read that file first for: 1.3 (virtual account moved to phase 2), 2.6 and 2.11 (language policy: stored in English, translated on first view), 2.14 (points: 5% of payment, 1,000P maximum, under 10,000 won text-only review), and A-11 / C-13 (first-purchase coupon: maximum discount and minimum order amount).
+
 # Kovil (코빌) Service Plan v2 — Pages 1–16
 
 ## Overview and Table of Contents (p.1)

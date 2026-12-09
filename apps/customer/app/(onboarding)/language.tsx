@@ -3,12 +3,12 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { LanguageRows } from "../../src/i18n/LanguageRows";
 import { useT } from "../../src/i18n";
-import { DEFAULT_LOCALE, type Locale } from "../../src/i18n/resolve";
+import type { Locale } from "../../src/i18n/resolve";
 
-/** First-run language selection (C-02). English is highlighted by default; Continue stores the choice and enters the shop. */
+/** First-run language selection (C-02). Pre-selects the device language (English when unsupported); Continue stores the choice. */
 export default function LanguageFirstScreen() {
-  const { t, setLocale } = useT();
-  const [selected, setSelected] = useState<Locale>(DEFAULT_LOCALE);
+  const { t, locale, setLocale } = useT();
+  const [selected, setSelected] = useState<Locale>(locale);
   const next = () => {
     setLocale(selected);
     router.replace("/(shop)/(tabs)");

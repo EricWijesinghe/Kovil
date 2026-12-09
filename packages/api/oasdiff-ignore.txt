@@ -5,3 +5,27 @@ POST /v1/admin/trust/reports/{id}/decision request body became required
 POST /v1/admin/trust/sanctions request body became required
 # C-59 refund-complete inbox kind: additive enum value on a released endpoint. Customer app ships the wallet icon in the same release; builds older than that have no icon for REFUND (accepted risk).
 GET /v1/me/inbox added the new `REFUND` enum value to the `items/items/kind` response property for the response status `200`
+
+# Ads and live removed from every phase (ADR-065/066, 확-01..09). Ad endpoints were never released, so no client breaks.
+GET /v1/admin/ads/campaigns API path removed without deprecation
+GET /v1/admin/ads/campaigns/{id}/ab-results API path removed without deprecation
+GET /v1/admin/ads/campaigns/{id}/creatives API path removed without deprecation
+GET /v1/ads/frames/{serveId} API path removed without deprecation
+GET /v1/ads/launch API path removed without deprecation
+GET /v1/ads/serve API path removed without deprecation
+GET /v1/seller/ads/campaigns API path removed without deprecation
+GET /v1/seller/ads/campaigns/{id}/creatives API path removed without deprecation
+GET /v1/seller/ads/campaigns/{id}/stats API path removed without deprecation
+GET /v1/seller/analytics/ad-spend API path removed without deprecation
+PATCH /v1/admin/ads/campaigns/{id} API path removed without deprecation
+PATCH /v1/seller/ads/campaigns/{id} API path removed without deprecation
+POST /v1/admin/ads/campaigns API path removed without deprecation
+POST /v1/admin/ads/campaigns/{id}/creatives API path removed without deprecation
+POST /v1/admin/ads/campaigns/{id}/flights API path removed without deprecation
+POST /v1/admin/ads/conversions API path removed without deprecation
+POST /v1/admin/ads/creatives/{id}/review API path removed without deprecation
+POST /v1/ads/events API path removed without deprecation
+POST /v1/ads/launch/events API path removed without deprecation
+POST /v1/seller/ads/campaigns API path removed without deprecation
+POST /v1/seller/ads/campaigns/{id}/creatives API path removed without deprecation
+PUT /v1/admin/ads/campaigns/{id}/status API path removed without deprecation
