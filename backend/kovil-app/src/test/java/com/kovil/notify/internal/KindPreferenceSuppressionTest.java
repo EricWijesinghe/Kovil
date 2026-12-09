@@ -14,6 +14,7 @@ import com.kovil.notify.api.InboxPost;
 import com.kovil.notify.api.NotifyCategory;
 import com.kovil.notify.api.TemplateKey;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
@@ -38,7 +39,7 @@ class KindPreferenceSuppressionTest {
     ConsentRegistry consents = mock(ConsentRegistry.class);
     KindPreferenceService kinds = mock(KindPreferenceService.class);
     when(kinds.enabled(USER, InboxKind.CHAT)).thenReturn(false);
-    InboxService service = new InboxService(inbox, consents, kinds);
+    InboxService service = new InboxService(inbox, consents, (publicId) -> Optional.empty(), kinds);
 
     boolean posted = service.post(new InboxPost(USER, InboxKind.CHAT, "New message", "", "/chat"));
 

@@ -9,7 +9,7 @@ describe("kind groups", () => {
   it("covers every switchable kind exactly once", () => {
     const kinds = KIND_GROUPS.flatMap((g) => g.kinds);
     expect(new Set(kinds).size).toBe(kinds.length);
-    expect(kinds).toHaveLength(8);
+    expect(kinds).toHaveLength(9);
   });
 
   it("is on only when every kind in the group is on", () => {
@@ -31,6 +31,6 @@ describe("kind groups", () => {
     const merged = mergeKinds(all(true), [{ kind: "CHAT", enabled: false }]);
     expect(merged.find((i) => i.kind === "CHAT")?.enabled).toBe(false);
     expect(merged.find((i) => i.kind === "ORDER")?.enabled).toBe(true);
-    expect(merged).toHaveLength(8);
+    expect(merged).toHaveLength(9);
   });
 });

@@ -4,7 +4,7 @@ import type { InboxKind, KindPreference } from "../api/commerceTypes";
 export type KindGroup = { id: string; kinds: InboxKind[] };
 
 export const KIND_GROUPS: KindGroup[] = [
-  { id: "orders", kinds: ["ORDER"] },
+  { id: "orders", kinds: ["ORDER", "REFUND"] },
   { id: "chat", kinds: ["CHAT"] },
   { id: "community", kinds: ["COMMUNITY_COMMENT", "QNA_ANSWER"] },
   { id: "points", kinds: ["POINTS_EARNED", "POINTS_EXPIRING"] },
