@@ -36,9 +36,6 @@
       "balanceError": "보유 포인트보다 많아요."
     }
   },
-  "order": {
-    "payAmount": "{{amount}} 결제하기"
-  },
   "checkout": {
     "seller": {
       "shipping": "배송비"

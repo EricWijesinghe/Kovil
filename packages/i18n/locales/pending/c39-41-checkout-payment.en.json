@@ -36,9 +36,6 @@
       "balanceError": "You do not have that many points."
     }
   },
-  "order": {
-    "payAmount": "Pay {{amount}}"
-  },
   "checkout": {
     "seller": {
       "shipping": "Shipping"

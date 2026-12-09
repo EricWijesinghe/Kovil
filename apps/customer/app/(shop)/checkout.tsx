@@ -161,7 +161,7 @@ export default function CheckoutScreen() {
       {notice ? <PaymentNotice kind={notice} /> : null}
       {error ? <Txt tone={color.danger} accessibilityRole="alert">{error}</Txt> : null}
       <Button
-        label={busy ? t("order.paying") : t("order.payAmount", { amount: formatKrw(finalTotal) })}
+        label={busy ? t("order.paying") : t("order.payNow")}
         kind="pay"
         busy={busy}
         disabled={!addressId || lines.length === 0 || !selection || validPoints !== points}
