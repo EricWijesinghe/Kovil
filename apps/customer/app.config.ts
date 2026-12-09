@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import type { ExpoConfig } from "expo/config";
+import { COPYRIGHT_NOTICE } from "@kovil/config/copyright";
 
 // Bundle ids and scheme per ADR-044 (store release). Universal/App Links domain comes from env, never hardcoded.
 const LINK_DOMAIN = process.env.KOVIL_LINK_DOMAIN ?? "";
@@ -38,7 +39,7 @@ const config: ExpoConfig = {
     ...googleFile("GOOGLE_SERVICE_INFO_PLIST", "./GoogleService-Info.plist"), // EAS file env in CI
     supportsTablet: true,
     ...(LINK_DOMAIN ? { associatedDomains: [`applinks:${LINK_DOMAIN}`] } : {}),
-    infoPlist: { ITSAppUsesNonExemptEncryption: false },
+    infoPlist: { ITSAppUsesNonExemptEncryption: false, NSHumanReadableCopyright: COPYRIGHT_NOTICE },
   },
   android: {
     package: BUNDLE_ID,

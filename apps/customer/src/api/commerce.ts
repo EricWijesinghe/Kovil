@@ -76,6 +76,9 @@ export const approveSellerCancelRequest = (token: string, requestId: string) =>
 export const rejectSellerCancelRequest = (token: string, requestId: string) =>
   apiRequest<void>(`/v1/seller/orders/cancel-requests/${encodeURIComponent(requestId)}/reject`, { method: "POST", token });
 
+export const markSellerOrderItemShipped = (token: string, orderId: string, itemId: string, shipment: Pick<Shipment, "carrierCode" | "trackingNo">) =>
+  apiRequest<SellerOrder>(`/v1/seller/orders/${encodeURIComponent(orderId)}/items/${encodeURIComponent(itemId)}/shipment`, { method: "POST", token, body: shipment });
+
 export const getNotificationPreferences = (token: string) =>
   apiRequest<NotificationPreferences>("/v1/me/notification-preferences", auth(token));
 

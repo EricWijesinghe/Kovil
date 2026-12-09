@@ -2,6 +2,11 @@ openapi: 3.1.0
 info:
   title: KOVIL API
   version: 0.3.0
+  contact:
+    name: Eric Wijesinghe
+    email: EricWijesinghe@hotmail.com
+  license:
+    name: Proprietary
   description: 'P1 core backend contract. Money is integer KRW (`priceKrw`, int64). IDs are UUIDv7 strings.
 
     Errors are RFC 9457 `application/problem+json` with a stable `code`. Every operation declares `x-permission`
@@ -2236,6 +2241,43 @@ paths:
           $ref: '#/components/responses/Problem'
         '409':
           description: Invalid transition (SELLER_ORDER_INVALID_TRANSITION)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/orders/{id}/items/{lineId}/shipment:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    - name: lineId
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/Id'
+    post:
+      operationId: markSellerOrderItemShipped
+      summary: Ship one line of a PAID or PREPARING seller order on its own waybill. The group becomes SHIPPED when all its lines have shipped.
+      x-permission: seller:order:write (own rows only)
+      tags:
+      - seller
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShipmentRequest'
+      responses:
+        '200':
+          description: Updated seller order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SellerOrder'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          description: Invalid transition (ORDER_STATE_CONFLICT)
           content:
             application/problem+json:
               schema:
@@ -8713,6 +8755,8 @@ components:
       - qty
       - unitPriceKrw
       - lineTotalKrw
+      - status
+      - shipment
       properties:
         id:
           $ref: '#/components/schemas/Id'
@@ -8733,6 +8777,13 @@ components:
           $ref: '#/components/schemas/Money'
         lineTotalKrw:
           $ref: '#/components/schemas/Money'
+        status:
+          type: string
+          description: Item fulfilment state. Its own once shipped on its own waybill, else the seller group's.
+        shipment:
+          oneOf:
+          - $ref: '#/components/schemas/Shipment'
+          - type: 'null'
     Shipment:
       type: object
       required:

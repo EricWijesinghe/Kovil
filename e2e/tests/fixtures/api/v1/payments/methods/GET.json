@@ -1,0 +1,16 @@
+{
+  "body": {
+    "methods": [
+      {
+        "method": "KOREAN_CARD",
+        "pgFeeBp": null
+      },
+      {
+        "method": "OVERSEAS_CARD",
+        "pgFeeBp": null
+      }
+    ],
+    "lastUsed": null,
+    "preselected": "KOREAN_CARD"
+  }
+}
