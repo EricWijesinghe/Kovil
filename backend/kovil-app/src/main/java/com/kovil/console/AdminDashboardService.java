@@ -29,9 +29,11 @@ public class AdminDashboardService {
 
   static final int TREND_DAYS = 14;
   private static final String ZONE = "Asia/Seoul";
+
   /** Start of the current KST day as a timestamptz. */
   private static final String TODAY_START =
       "(date_trunc('day', now() AT TIME ZONE 'Asia/Seoul') AT TIME ZONE 'Asia/Seoul')";
+
   /** Orders that count as paid revenue; PENDING_PAYMENT, CANCELLED and REFUNDED do not. */
   private static final String PAID_ORDERS =
       """
@@ -175,8 +177,7 @@ public class AdminDashboardService {
   }
 
   private Map<LocalDate, Long> salesByDay() {
-    return dayTotals(
-        PAID_ORDERS + "SELECT day AS d, sum(total_krw) AS n FROM paid GROUP BY day");
+    return dayTotals(PAID_ORDERS + "SELECT day AS d, sum(total_krw) AS n FROM paid GROUP BY day");
   }
 
   private Map<LocalDate, Long> signupsByDay() {

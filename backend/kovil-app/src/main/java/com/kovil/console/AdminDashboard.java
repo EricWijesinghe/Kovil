@@ -4,8 +4,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Console home: the open-work KPIs, the 14-day exception trend (KST days), and the 14-day
- * commerce series behind the sales and sign-up charts.
+ * Console home: the open-work KPIs, the 14-day exception trend (KST days), and the 14-day commerce
+ * series behind the sales and sign-up charts.
  */
 public record AdminDashboard(Kpis kpis, List<DailyPoint> trend, Commerce commerce) {
 
@@ -36,8 +36,8 @@ public record AdminDashboard(Kpis kpis, List<DailyPoint> trend, Commerce commerc
       long sellerApplications) {}
 
   /**
-   * Paid GMV and new customers per KST day over the window, with the payment-channel split and
-   * the sign-up funnel shares (all 0-100).
+   * Paid GMV and new customers per KST day over the window, with the payment-channel split and the
+   * sign-up funnel shares (all 0-100).
    */
   public record Commerce(
       List<SalesDay> sales,
