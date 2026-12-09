@@ -2112,7 +2112,14 @@
     "cancel": "취소",
     "open": "열기",
     "moveUp": "위로",
-    "moveDown": "아래로"
+    "moveDown": "아래로",
+    "productsToday": "오늘 등록 상품",
+    "trackingAnomalies": "배송 추적 이상",
+    "chatsOverdue": "응답 지연 판매자 채팅",
+    "claimMediation": "클레임 중재",
+    "anomaly": {
+      "breakdown": "미입력 {missing} · 미집하 {uncollected} · 기타 {other}"
+    }
   },
   "health": {
     "title": "시스템 상태",
@@ -2448,5 +2455,123 @@
       "exploreEvery": "탐험 비율은 2~20 사이의 정수여야 함",
       "newExposureDays": "노출 기간은 1~30 사이의 정수여야 함"
     }
+  },
+  "ao": {
+    "tab": {
+      "all": "전체 주문",
+      "MISSING_ENTRY": "송장 미입력",
+      "NOT_COLLECTED_48H": "집하 미확인 (48시간)",
+      "DELIVERED_NO_COLLECTION": "집하 없이 배송 완료",
+      "DUPLICATE_TRACKING": "송장 중복"
+    },
+    "type": {
+      "MISSING_ENTRY": "발송 기한이 지났는데 송장이 없음",
+      "NOT_COLLECTED_48H": "송장 입력 후 48시간 동안 집하 기록 없음",
+      "DELIVERED_NO_COLLECTION": "집하 기록 없이 배송 완료",
+      "DUPLICATE_TRACKING": "같은 송장 번호가 다른 주문에도 사용됨"
+    },
+    "orderNo": "주문번호",
+    "trackingNo": "송장번호",
+    "sellerId": "판매자 ID",
+    "search": "검색",
+    "none": "없음",
+    "anomalyEmpty": "이 항목에 이상 건이 없습니다",
+    "elapsed": "{hours}시간",
+    "sellerDetail": "판매자 상세"
+  },
+  "pts": {
+    "title": "포인트",
+    "unit": "P",
+    "totals": {
+      "issued": "적립",
+      "used": "사용",
+      "expired": "소멸",
+      "reclaimed": "회수"
+    },
+    "policy": {
+      "title": "포인트 정책",
+      "save": "정책 저장",
+      "saved": "정책을 저장했습니다",
+      "minUsePoints": "최소 사용 (P)",
+      "reviewTextPoints": "텍스트 리뷰 (P)",
+      "reviewPhotoPoints": "사진 리뷰 (P)",
+      "reviewMinChars": "리뷰 최소 글자 수",
+      "ootdPoints": "OOTD 게시 (P)",
+      "commentPoints": "댓글 (P)",
+      "commentDailyMax": "일일 댓글 한도",
+      "reclaimWindowDays": "회수 기간 (일)",
+      "expiryMonths": "유효 기간 (개월)"
+    },
+    "member": {
+      "title": "회원 포인트",
+      "id": "회원 공개 ID",
+      "search": "조회"
+    },
+    "adjust": {
+      "points": "포인트",
+      "reason": "사유 (필수)",
+      "grant": "지급",
+      "reclaim": "회수"
+    },
+    "reclaim": {
+      "title": "포인트 회수",
+      "body": "이 회원에게서 {points}P를 회수합니다. 사유는 감사 로그에 남습니다."
+    },
+    "history": {
+      "title": "포인트 내역",
+      "empty": "아직 내역이 없습니다"
+    },
+    "adjustments": {
+      "title": "수동 조정"
+    },
+    "direction": {
+      "GRANT": "지급",
+      "RECLAIM": "회수"
+    },
+    "kind": {
+      "EARN_PURCHASE": "구매 적립",
+      "EARN_CHECKIN": "출석 적립",
+      "EARN_REFERRAL": "추천 적립",
+      "EARN_PRICE_PROTECTION": "가격 보호 적립",
+      "EARN_REVIEW": "리뷰 적립",
+      "EARN_OOTD": "OOTD 적립",
+      "EARN_COMMENT": "댓글 적립",
+      "EARN_ADMIN": "수동 지급",
+      "SPEND_CHECKOUT": "결제 사용",
+      "EXPIRE": "소멸",
+      "REVERSE_EARN": "회수",
+      "RESTORE_SPEND": "복원"
+    }
+  },
+  "cmod": {
+    "kind": {
+      "OOTD": "OOTD 게시물",
+      "QUESTION": "질문"
+    },
+    "reports": "신고 {count}건",
+    "status": {
+      "VISIBLE": "공개",
+      "HIDDEN": "숨김",
+      "DELETED": "삭제됨"
+    },
+    "hide": "숨김",
+    "restore": "복원",
+    "delete": "삭제",
+    "restrict7": "7일 게시 제한",
+    "suspend": "게시 정지",
+    "sanction": {
+      "POSTING_RESTRICTED": {
+        "title": "7일 게시 제한",
+        "body": "작성자는 7일 동안 글과 댓글을 쓸 수 없습니다. 사유는 감사 로그에 남습니다.",
+        "confirm": "7일 제한"
+      },
+      "SUSPENDED": {
+        "title": "커뮤니티 게시 정지",
+        "body": "운영자가 해제할 때까지 작성자는 글과 댓글을 쓸 수 없습니다. 사유는 감사 로그에 남습니다.",
+        "confirm": "정지"
+      }
+    },
+    "title": "커뮤니티 운영",
+    "empty": "신고되었거나 숨김 처리된 게시물이 없습니다"
   }
 }

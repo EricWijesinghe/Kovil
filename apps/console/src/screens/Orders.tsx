@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { api } from "../api/instance";
 import type { OrderSearch } from "../api/admin";
 import type { TrackingAnomalyItem, TrackingAnomalyType } from "../api/types";
@@ -9,6 +10,7 @@ import { CursorList } from "../ui/CursorList";
 import { Badge, Button, Failed, Field, Loading, PageTitle, Panel, EmptyState } from "../ui/primitives";
 import { t } from "../i18n/useT";
 import { formatKrw } from "../i18n/format";
+import { elapsedHours } from "../ops/anomalyRules";
 
 const ANOMALY_TYPES: TrackingAnomalyType[] = ["MISSING_ENTRY", "NOT_COLLECTED_48H", "DELIVERED_NO_COLLECTION", "DUPLICATE_TRACKING"];
 type Tab = "all" | TrackingAnomalyType;
@@ -21,6 +23,7 @@ export function OrdersScreen() {
 
 function OrdersView() {
   const [tab, setTab] = useState<Tab>("all");
+  const counts = useQuery({ queryKey: ["order-anomaly-counts"], queryFn: () => api.anomalyCounts() });
   const [draft, setDraft] = useState<OrderSearch>({});
   const [applied, setApplied] = useState<OrderSearch>({});
 
@@ -36,6 +39,7 @@ function OrdersView() {
         {TABS.map((k) => (
           <Button key={k} variant={tab === k ? "primary" : "ghost"} aria-selected={tab === k} onClick={() => setTab(k)}>
             {t(`ao.tab.${k}`)}
+            {counts.data ? <span className="ms-2 tabular-nums">{k === "all" ? totalOf(counts.data) : (counts.data[k] ?? 0)}</span> : null}
           </Button>
         ))}
       </div>
@@ -75,28 +79,37 @@ function OrdersView() {
   );
 }
 
+const totalOf = (counts: Record<TrackingAnomalyType, number>): number => ANOMALY_TYPES.reduce((sum, k) => sum + (counts[k] ?? 0), 0);
+
 function AnomalyList({ type }: { type: TrackingAnomalyType }) {
   const q = useQuery({ queryKey: ["order-anomalies", type], queryFn: () => api.anomalies(type) });
   if (q.isPending) return <Loading label={t("c.loading")} />;
   if (q.isError) return <Failed message={errorMessage(q.error)} retryLabel={t("c.retry")} onRetry={() => void q.refetch()} />;
   if (q.data.length === 0) return <EmptyState label={t("ao.anomalyEmpty")} />;
+  const now = Date.now();
   return (
     <div className="flex flex-col gap-3">
-      {q.data.map((row: TrackingAnomalyItem) => (
-        <Panel key={`${row.sellerOrderId}-${row.type}`} className="flex flex-wrap items-center justify-between gap-2">
-          <span>
-            <span className="font-medium tabular-nums">{row.orderNo}</span>{" "}
-            <span className="text-sm text-dim">{t(`ao.type.${row.type}`)}</span>
-            <span className="block text-sm text-dim">
-              {t("ao.trackingNo")}: {row.trackingNo ?? t("ao.none")} · {t("ao.sellerId")}: {row.sellerId}
+      {q.data.map((row: TrackingAnomalyItem) => {
+        const hours = elapsedHours(row.since, now);
+        return (
+          <Panel key={`${row.sellerOrderId}-${row.type}`} className="flex flex-wrap items-center justify-between gap-2">
+            <span>
+              <span className="font-medium tabular-nums">{row.orderNo}</span>{" "}
+              <span className="text-sm text-dim">{t(`ao.type.${row.type}`)}</span>
+              <span className="block text-sm text-dim">
+                {t("ao.trackingNo")}: {row.trackingNo ?? t("ao.none")} · {t("ao.sellerId")}: {row.sellerId}
+              </span>
             </span>
-          </span>
-          <span className="flex items-center gap-3">
-            {row.since ? <span className="text-sm tabular-nums text-dim">{row.since.slice(0, 10)}</span> : null}
-            <Badge label={t(`order.status.${row.status}`)} />
-          </span>
-        </Panel>
-      ))}
+            <span className="flex flex-wrap items-center gap-3">
+              {hours !== null ? <span className="text-sm tabular-nums text-dim">{t("ao.elapsed", { hours })}</span> : null}
+              <Badge label={t(`order.status.${row.status}`)} />
+              <Link to="/sellers/$id" params={{ id: String(row.sellerId) }} className="text-sm font-medium underline">
+                {t("ao.sellerDetail")}
+              </Link>
+            </span>
+          </Panel>
+        );
+      })}
     </div>
   );
 }

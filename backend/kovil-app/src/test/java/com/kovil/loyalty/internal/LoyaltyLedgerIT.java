@@ -43,7 +43,7 @@ class LoyaltyLedgerIT extends PostgresIntegrationTest {
   }
 
   private static LoyaltyLedger ledgerAt(Instant now) {
-    return new LoyaltyLedger(repo, Clock.fixed(now, ZoneOffset.UTC));
+    return new LoyaltyLedger(repo, Clock.fixed(now, ZoneOffset.UTC), new PointsPolicyStore(jdbc));
   }
 
   private static long newUser() {
