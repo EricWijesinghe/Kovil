@@ -45,13 +45,14 @@ html {
   --color-trust: #111111;
   --color-trust-text: #111111;
   --color-brand: #ff3e8a;
-  /* Admin sidebar: dark charcoal with white text, matching prototype .a .side (design P4-2). */
-  --color-console-side: #1f1f1f;
-  --color-console-side-text: #ffffff;
-  --color-console-side-muted: #b3b3b3;
-  --color-console-side-line: rgb(255 255 255 / 0.12);
-  --color-console-side-hover: rgb(255 255 255 / 0.08);
-  --color-console-side-active: #ff3e8a;
+  /* Admin sidebar: white with ink text; active item is black (pink is reserved for discount/coupon/select/pay). */
+  --color-console-side: #ffffff;
+  --color-console-side-text: #111111;
+  --color-console-side-muted: #555555;
+  --color-console-side-line: #eeeeee;
+  --color-console-side-hover: #f5f5f5;
+  --color-console-side-active: #111111;
+  --color-console-side-active-text: #ffffff;
   --color-admin-chip: #f04438;
   --ease-apple: cubic-bezier(0.32, 0.72, 0, 1);
   /* Slight overshoot for toast pop-in; settles without bounce on reduced motion. */
@@ -67,7 +68,7 @@ html {
     min-height: 100dvh;
   }
   :focus-visible {
-    outline: 2px solid var(--color-brand);
+    outline: 2px solid var(--color-ink);
     outline-offset: 2px;
   }
   /* Hairline tables: no zebra, quiet headers, 1px rules. */

@@ -7,7 +7,7 @@ const TONE: Record<Tone, string> = {
   success: "bg-success/20 text-success",
   danger: "bg-danger/10 text-danger",
   saffron: "bg-action/30 text-action-text",
-  teal: "bg-brand/10 text-brand",
+  teal: "bg-black/[0.05] text-ink",
   trust: "bg-trust/20 text-trust-text",
   urgency: "bg-urgency/20 text-urgency-text",
 };

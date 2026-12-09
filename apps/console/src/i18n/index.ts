@@ -49,8 +49,8 @@ export const resolveLocale = (requested: string | undefined): string => {
   return DICTS[requested ?? ""] ? (requested as string) : DICTS[base] ? base : "en";
 };
 
-/** Staff console opens in Korean on first visit (owner decision, design P4-2). Customer app keeps en. */
-export const CONSOLE_DEFAULT_LOCALE = "ko";
+/** Owner rule: English default UI for every surface, including the staff console. */
+export const CONSOLE_DEFAULT_LOCALE = "en";
 
 /** First visit or unknown stored tag: the given fallback (en by default, never the browser language). */
 export const initialLocale = (stored: string | null | undefined, fallback = "en"): string =>

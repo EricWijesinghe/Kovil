@@ -31,7 +31,7 @@ export function Shell({ me }: { me: Me }) {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-50 glass p-2">
         {t("cn.skip")}
       </a>
-      <aside className="m-3 flex flex-col gap-3 rounded-2xl bg-console-side p-3 text-console-side-text md:sticky md:top-3 md:h-[calc(100dvh-1.5rem)] md:w-60 md:shrink-0">
+      <aside className="m-3 flex flex-col gap-3 rounded-2xl border border-console-side-line bg-console-side p-3 text-console-side-text md:sticky md:top-3 md:h-[calc(100dvh-1.5rem)] md:w-60 md:shrink-0">
         <div className="flex items-center gap-2.5 border-b border-console-side-line px-2 pb-3 pt-1">
           <KovilWordmark />
           <AdminChip />
@@ -41,7 +41,7 @@ export function Shell({ me }: { me: Me }) {
         <nav aria-label={t("cn.nav")} className="-mx-1 flex gap-1 overflow-x-auto px-1 md:mx-0 md:flex-1 md:flex-col md:overflow-y-auto md:px-0">
           {visibleNav(me.role).map((n) => (
             <Link key={n.key} to={n.to} className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-xl px-3 text-sm transition-colors hover:bg-console-side-hover"
-              activeProps={{ className: "bg-console-side-active font-bold text-console-side-text" }} activeOptions={{ exact: n.to === "/" }}>
+              activeProps={{ className: "bg-console-side-active font-bold text-console-side-active-text" }} activeOptions={{ exact: n.to === "/" }}>
               <Icon name={n.icon} className="shrink-0" />
               {t(n.label)}
             </Link>
