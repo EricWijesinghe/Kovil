@@ -8540,6 +8540,8 @@ components:
       - serviceChannels
       - marketingChannels
       - marketingConsented
+      - chatEnabled
+      - communityEnabled
       - quietHours
       properties:
         serviceChannels:
@@ -8549,6 +8551,12 @@ components:
         marketingConsented:
           type: boolean
           description: Mirrors latest MARKETING consent; marketing channels are inert while false
+        chatEnabled:
+          type: boolean
+          description: Chat notices on or off (Chat topic switch)
+        communityEnabled:
+          type: boolean
+          description: Community notices on or off (Community topic switch)
         quietHours:
           type: object
           description: Read-only policy for ad-type messages (ADR-034; Assumption window, verify)
@@ -8577,6 +8585,10 @@ components:
           $ref: '#/components/schemas/NotifyChannels'
         marketingChannels:
           $ref: '#/components/schemas/NotifyChannels'
+        chatEnabled:
+          type: boolean
+        communityEnabled:
+          type: boolean
     Consent:
       type: object
       required:
