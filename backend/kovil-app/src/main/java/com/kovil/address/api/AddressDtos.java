@@ -16,7 +16,7 @@ public final class AddressDtos {
    */
   public record AddressRequest(
       @NotBlank @Size(max = 100) String recipient,
-      @NotBlank @Pattern(regexp = "^\\+?[0-9]{8,15}$") String phone,
+      @NotBlank @Pattern(regexp = "^(0|\\+82)1[016-9][0-9]{7,8}$") String phone,
       @NotBlank @Pattern(regexp = "^[A-Z]{2}$") String countryCode,
       @NotBlank @Size(max = 12) String postalCode,
       @Size(max = 300) String roadAddressKo,

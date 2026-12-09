@@ -27,3 +27,15 @@ describe("toAddressRequest", () => {
     expect(firstAddressError(out)).toBeNull();
   });
 });
+
+describe("C-37 name and Korean mobile", () => {
+  it("accepts an English recipient name", () => {
+    expect(firstAddressError({ ...ok, recipient: "Min-ji Kim" })).toBeNull();
+  });
+
+  it("requires a Korean mobile number", () => {
+    expect(firstAddressError({ ...ok, phone: "+821012345678" })).toBeNull();
+    expect(firstAddressError({ ...ok, phone: "02-123-4567" })).toBe("phone");
+    expect(firstAddressError({ ...ok, phone: "+1 415 555 0100" })).toBe("phone");
+  });
+});

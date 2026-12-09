@@ -1467,6 +1467,31 @@ paths:
                 $ref: '#/components/schemas/Cart'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/cart/merge:
+    post:
+      operationId: mergeGuestCart
+      summary: Merge guest cart lines into my cart on sign-in (idempotent; keeps the larger qty per SKU)
+      description: Skips SKUs that are unknown, not purchasable or out of stock, and clamps qty to live stock. Replaying the same lines leaves the cart unchanged. At most 100 items.
+      x-permission: self (CUSTOMER)
+      tags:
+      - cart
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartMerge'
+      responses:
+        '200':
+          description: Cart after merge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '422':
+          $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
   /v1/cart/items/{skuId}:
     parameters:
     - $ref: '#/components/parameters/SkuId'
@@ -8696,6 +8721,29 @@ components:
           type: integer
           minimum: 1
           maximum: 99
+    CartMerge:
+      type: object
+      required:
+      - items
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items:
+            type: object
+            required:
+            - skuId
+            - qty
+            additionalProperties: false
+            properties:
+              skuId:
+                type: string
+                format: uuid
+              qty:
+                type: integer
+                minimum: 1
+                maximum: 99
     CheckoutRequest:
       type: object
       required:
@@ -9243,7 +9291,7 @@ components:
           maxLength: 100
         phone:
           type: string
-          pattern: ^\+?[0-9]{8,15}$
+          pattern: ^(0|\+82)1[016-9][0-9]{7,8}$
         countryCode:
           type: string
           pattern: ^[A-Z]{2}$

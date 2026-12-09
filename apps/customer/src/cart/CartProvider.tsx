@@ -1,11 +1,11 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { getCart, removeCartItem, setCartQty } from "../api/commerce";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { getCart, mergeGuestCart, removeCartItem, setCartQty } from "../api/commerce";
 import type { Cart, CartSeller } from "../api/commerceTypes";
 import { DEMO, USE_MOCK } from "../api/config";
 import { useSession } from "../session/SessionProvider";
 import { addLine, cartCount, cartTotal, setQty, type CartLine } from "./math";
 import { demoCartLines } from "../mock/demo";
-import { toCartLines } from "./serverCart";
+import { toCartLines, toMergeItems } from "./serverCart";
 
 type AddItem = Parameters<typeof addLine>[1];
 
@@ -47,9 +47,23 @@ export function CartProvider({ children }: { children: ReactNode }) {
     if (remote && token) await applyServer(() => getCart(token));
   }, [remote, token, applyServer]);
 
+  // Last guest-side lines, kept so sign-in can merge them into the account cart.
+  const guestLines = useRef<CartLine[]>([]);
   useEffect(() => {
-    void reload();
-  }, [reload]);
+    if (token === undefined) guestLines.current = [...lines];
+  }, [lines, token]);
+
+  // Sign-in: merge the guest cart once, then load the account cart.
+  useEffect(() => {
+    if (!remote || !token) return;
+    const guest = guestLines.current;
+    guestLines.current = [];
+    if (guest.length === 0) {
+      void reload();
+      return;
+    }
+    void applyServer(() => mergeGuestCart(token, toMergeItems(guest)));
+  }, [remote, token, reload, applyServer]);
 
   const add = useCallback(async (item: AddItem) => {
     if (!remote || !token) {

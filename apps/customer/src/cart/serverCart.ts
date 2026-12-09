@@ -16,3 +16,8 @@ export function toCartLines(cart: Cart): CartLine[] {
     })),
   );
 }
+
+/** Guest lines in the shape the server merge endpoint expects. variantId carries the skuId. */
+export function toMergeItems(lines: readonly CartLine[]): { skuId: string; qty: number }[] {
+  return lines.map((l) => ({ skuId: l.variantId, qty: l.qty }));
+}
