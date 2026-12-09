@@ -929,7 +929,7 @@
     "qty": "수량",
     "exchangeSize": "교환 사이즈 및 색상",
     "exchangeUnavailable": "이 상품은 아직 교환 사이즈를 선택할 수 없습니다.",
-    "photos": "사진 첨부 (준비 중)",
+    "photos": "사진 첨부",
     "refundAccountTitle": "환불 계좌 (가상계좌 결제)",
     "refundAccountHint": "환불금은 본인 명의 이 계좌로 입금됩니다.",
     "refundBank": "은행 코드 (2~3자리)",

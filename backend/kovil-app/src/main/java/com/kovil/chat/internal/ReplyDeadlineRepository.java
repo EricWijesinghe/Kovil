@@ -38,15 +38,17 @@ class ReplyDeadlineRepository {
         .update();
   }
 
-  /** Marks every running clock whose due time has passed. Returns how many threads breached. */
-  int markBreached(Instant now) {
+  /** Marks every running clock whose due time has passed. Returns the buyer of each new breach. */
+  List<Long> markBreached(Instant now) {
     return jdbc.sql(
             """
             UPDATE chat_thread SET delayed_at = :now
             WHERE reply_due_at <= :now AND delayed_at IS NULL
+            RETURNING buyer_id
             """)
         .param("now", Timestamp.from(now))
-        .update();
+        .query(Long.class)
+        .list();
   }
 
   List<ChatEscalationView> escalations(int limit) {

@@ -7,5 +7,13 @@
   "chatDeadline.threadRef": "스레드 {id}",
   "chatDeadline.parties": "구매자 {buyerId} · 판매자 {sellerId}",
   "chatDeadline.waiting": "{hours}시간 대기",
-  "chatDeadline.delayedAt": "지연 {time}"
+  "chatDeadline.delayedAt": "지연 {time}",
+  "chatDeadline.open": "채팅 열기",
+  "chatDeadline.thread.title": "채팅 {id}",
+  "chatDeadline.thread.kovil": "코빌",
+  "chatDeadline.thread.party": "당사자 {senderId}",
+  "chatDeadline.reply.label": "코빌 이름으로 답장",
+  "chatDeadline.reply.send": "답장 보내기",
+  "chatDeadline.reply.empty": "답장을 입력해 주세요.",
+  "chatDeadline.reply.tooLong": "답장은 2000자까지 보낼 수 있어요."
 }

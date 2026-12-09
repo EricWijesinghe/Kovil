@@ -35,7 +35,7 @@ describe("canContinue", () => {
     expect(canContinue("reason", INITIAL_CLAIM_DRAFT)).toBe(false);
     expect(canContinue("reason", { ...INITIAL_CLAIM_DRAFT, reason: "DEFECTIVE" })).toBe(true);
   });
-  it("keeps the photo step closed until the upload contract exists", () => {
+  it("requires at least one uploaded photo before the photo step continues (C-33)", () => {
     expect(canContinue("photos", { ...INITIAL_CLAIM_DRAFT, reason: "DEFECTIVE" })).toBe(false);
     expect(canContinue("photos", { ...INITIAL_CLAIM_DRAFT, reason: "DEFECTIVE", photoMediaIds: ["m1"] })).toBe(true);
   });

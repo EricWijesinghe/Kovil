@@ -35,7 +35,7 @@ export default function NewReturnScreen() {
 
   /** Picks and uploads evidence (RETURN purpose); ids are kept only once every upload is READY (C-33). */
   const attachPhotos = async () => {
-    if (!PICK_PHOTOS || !token) return;
+    if (!token) return;
     const room = MAX_CLAIM_PHOTOS - draft.photoMediaIds.length;
     setUploading(true);
     try {
@@ -191,7 +191,7 @@ export default function NewReturnScreen() {
       <ClaimQuestionnaire items={items} line={line} draft={draft} step={step} index={index}
         onChange={change} onBack={() => setStepIndex(Math.max(0, index - 1))}
         onNext={() => setStepIndex(index + 1)} outcome={outcome}
-        canAttachPhotos={PICK_PHOTOS !== undefined && !uploading} onAttachPhotos={() => void attachPhotos()} />
+        canAttachPhotos={!uploading} onAttachPhotos={() => void attachPhotos()} />
     </Screen>
   );
 }

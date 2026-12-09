@@ -929,7 +929,7 @@
     "qty": "Quantity",
     "exchangeSize": "Exchange size and colour",
     "exchangeUnavailable": "Exchange sizes are not available for this item yet.",
-    "photos": "Attach photos (coming soon)",
+    "photos": "Attach photos",
     "refundAccountTitle": "Refund account (virtual-account payment)",
     "refundAccountHint": "Your refund is sent to this bank account. Only the buyer's own account.",
     "refundBank": "Bank code (2-3 digits)",

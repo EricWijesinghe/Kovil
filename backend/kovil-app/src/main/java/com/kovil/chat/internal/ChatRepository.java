@@ -117,8 +117,8 @@ class ChatRepository {
   List<MessageView> listMessages(UUID threadId, int limit) {
     return jdbc.sql(
             """
-            SELECT id, thread_id, sender_id, body, created_at FROM (
-              SELECT id, thread_id, sender_id, body, created_at, seq FROM chat_message
+            SELECT id, thread_id, sender_id, body, created_at, from_admin FROM (
+              SELECT id, thread_id, sender_id, body, created_at, from_admin, seq FROM chat_message
               WHERE thread_id = :threadId ORDER BY seq DESC LIMIT :limit) newest
             ORDER BY seq
             """)
@@ -133,7 +133,8 @@ class ChatRepository {
                     rs.getString("body"),
                     null,
                     List.of(),
-                    toInstant(rs.getTimestamp("created_at"))))
+                    toInstant(rs.getTimestamp("created_at")),
+                    rs.getBoolean("from_admin")))
         .list();
   }
 
@@ -175,16 +176,18 @@ class ChatRepository {
   }
 
   /** Inserts the message and bumps the thread's last_message_at in the same statement set. */
-  Instant insertMessage(UUID messageId, UUID threadId, long senderId, String body) {
+  Instant insertMessage(
+      UUID messageId, UUID threadId, long senderId, String body, boolean fromAdmin) {
     jdbc.sql(
             """
-            INSERT INTO chat_message (id, thread_id, sender_id, body)
-            VALUES (:id, :threadId, :senderId, :body)
+            INSERT INTO chat_message (id, thread_id, sender_id, body, from_admin)
+            VALUES (:id, :threadId, :senderId, :body, :fromAdmin)
             """)
         .param("id", messageId)
         .param("threadId", threadId)
         .param("senderId", senderId)
         .param("body", body)
+        .param("fromAdmin", fromAdmin)
         .update();
     Timestamp sentAt =
         jdbc.sql(
@@ -225,6 +228,15 @@ class ChatRepository {
     return jdbc.sql("SELECT EXISTS (SELECT 1 FROM products WHERE id = :p AND seller_id = :s)")
         .param("p", productId)
         .param("s", sellerId)
+        .query(Boolean.class)
+        .single();
+  }
+
+  /** C-34: admin may only join a thread the reply-deadline sweep has escalated. */
+  boolean isDelayed(UUID threadId) {
+    return jdbc.sql(
+            "SELECT EXISTS (SELECT 1 FROM chat_thread WHERE id = :t AND delayed_at IS NOT NULL)")
+        .param("t", threadId)
         .query(Boolean.class)
         .single();
   }

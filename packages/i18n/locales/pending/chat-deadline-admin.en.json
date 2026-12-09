@@ -7,5 +7,13 @@
   "chatDeadline.threadRef": "Thread {id}",
   "chatDeadline.parties": "Buyer {buyerId} · Seller {sellerId}",
   "chatDeadline.waiting": "Waiting {hours} h",
-  "chatDeadline.delayedAt": "Breached {time}"
+  "chatDeadline.delayedAt": "Breached {time}",
+  "chatDeadline.open": "Open thread",
+  "chatDeadline.thread.title": "Thread {id}",
+  "chatDeadline.thread.kovil": "Kovil",
+  "chatDeadline.thread.party": "Party {senderId}",
+  "chatDeadline.reply.label": "Reply as Kovil",
+  "chatDeadline.reply.send": "Send reply",
+  "chatDeadline.reply.empty": "Write a reply first.",
+  "chatDeadline.reply.tooLong": "Replies can be up to 2000 characters."
 }
