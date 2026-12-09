@@ -13,7 +13,7 @@ public interface PromoApi {
   UUID STYLE_SURVEY_COUPON_ID = UUID.fromString("0196f000-0000-7000-8000-00000000c013");
 
   /**
-   * Seeded by V9670__first_purchase_coupon.sql: terms come from the benefits policy at apply time.
+   * Seeded by V9992__first_purchase_coupon.sql: terms come from the benefits policy at apply time.
    */
   UUID FIRST_PURCHASE_COUPON_ID = UUID.fromString("0196f000-0000-7000-8000-00000000c014");
 
