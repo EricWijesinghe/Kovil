@@ -92,8 +92,12 @@ public class UserLookupService {
                         r.publicId(),
                         UserMasking.maskName(r.displayName()),
                         phoneMasked(r.phoneEnc()),
+                        UserMasking.maskEmail(decrypt(r.emailEnc())),
                         r.roles(),
-                        r.status()))
+                        r.status(),
+                        r.twoFactorEnabled(),
+                        r.lastAction(),
+                        r.lastActionAt()))
             .toList(),
         page.nextCursor());
   }

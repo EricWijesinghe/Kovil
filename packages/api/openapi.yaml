@@ -8129,6 +8129,11 @@ components:
           - string
           - 'null'
           description: Last 4 digits only; never the full number
+        emailMasked:
+          type:
+          - string
+          - 'null'
+          description: First character and domain only; never the full address
         roles:
           type: array
           items:
@@ -8140,6 +8145,19 @@ components:
           - SUSPENDED
           - LOCKED
           - DELETED
+        twoFactorEnabled:
+          type: boolean
+          description: TOTP enrolled and confirmed
+        lastAction:
+          type:
+          - string
+          - 'null'
+          description: Latest audit action of this account within 90 days
+        lastActionAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
     AdminUserPage:
       allOf:
       - $ref: '#/components/schemas/CursorPageInfo'
