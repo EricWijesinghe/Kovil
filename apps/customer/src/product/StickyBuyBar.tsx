@@ -1,4 +1,4 @@
-import { addBumpScale, Button, color, formatKrw, Glass, Icon, LiquidFill, Price, SPRING_PRESETS, Txt, radius, space } from "@kovil/ui";
+import { addBumpScale, Button, color, formatKrw, Glass, Icon, Price, SPRING_PRESETS, Txt, radius, space } from "@kovil/ui";
 import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring } from "react-native-reanimated";
@@ -39,19 +39,17 @@ export function StickyBuyBar({ priceKrw, compareAtKrw, state, onAdd }: { priceKr
   );
 }
 
-/** Bag outline with a liquid fill that rises to full when the item is added. */
+/** Bag glyph, filled once the item is added. */
 function BagGlyph({ filled }: { filled: boolean }) {
   return (
     <View style={styles.glyph}>
-      <LiquidFill level={filled ? 1 : 0} shape="bag" size={20} color={color.action.onBg} style={styles.fill} />
-      <Icon name="bag" size={20} color={color.action.onBg} />
+      <Icon name="bag" size={20} color={color.action.onBg} filled={filled} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   glyph: { width: 20, height: 20 },
-  fill: { position: "absolute", start: 0, top: 0 },
   dock: { position: "absolute", start: space.lg, end: space.lg, bottom: 0, alignItems: "center" },
   ship: { marginTop: space.xs / 2 },
   bar: { flexDirection: "row", alignItems: "center", gap: space.md, paddingStart: space.lg, padding: space.sm, width: "100%", maxWidth: 560 },

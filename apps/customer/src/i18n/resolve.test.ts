@@ -44,6 +44,10 @@ describe("pickLocale and isRtl", () => {
     expect(pickLocale(["fr-FR"])).toBe("en");
   });
 
+  it("takes the first supported entry of the full device preference list", () => {
+    expect(pickLocale(["fr-FR", "ne-NP", "en-US"])).toBe("ne");
+  });
+
   it("flags Arabic and Urdu as RTL", () => {
     expect(isRtl("ar")).toBe(true);
     expect(isRtl("ur")).toBe(true);

@@ -1,4 +1,15 @@
-import { Button, formatKrw, Glass, LargeTitle, Press, Screen, Txt, radius, space, useScrollOffset } from "@kovil/ui";
+import {
+  Button,
+  formatKrw,
+  Glass,
+  LargeTitle,
+  Press,
+  Screen,
+  Txt,
+  radius,
+  space,
+  useScrollOffset,
+} from "@kovil/ui";
 import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import type { ProductSummary } from "../../../src/api/types";
@@ -34,7 +45,11 @@ export default function HomeScreen() {
           <BellBadge token={token} />
         </View>
       </View>
-      <Press onPress={() => router.push("/(shop)/search")} accessibilityLabel={t("shop.search")} style={styles.full}>
+      <Press
+        onPress={() => router.push("/(shop)/search")}
+        accessibilityLabel={t("shop.searchLabel")}
+        style={styles.full}
+      >
         <Glass radius={radius.pill} strong style={styles.search}>
           <Txt dim>{t("shop.searchPlaceholder")}</Txt>
         </Glass>
@@ -44,13 +59,23 @@ export default function HomeScreen() {
       <Button label={t("newcomer.hub.title")} kind="glass" onPress={() => router.push("/newcomer")} />
       <Button label={t("telecom.title")} kind="glass" onPress={() => router.push("/telecom")} />
       <HeroCarousel onFallbackPress={openBrowse} />
-      <Txt variant="bodyLg" style={styles.heading}>{t("shop.categories")}</Txt>
-      <CategoryChips onSelect={(id) => router.push({ pathname: "/(shop)/(tabs)/browse", params: { category: id } })} />
+      <Txt variant="bodyLg" style={styles.heading}>
+        {t("shop.categories")}
+      </Txt>
+      <CategoryChips
+        onSelect={(id) => router.push({ pathname: "/(shop)/(tabs)/browse", params: { category: id } })}
+      />
       <Rail title={t("shop.rail.newArrivals")} items={newArrivals(feed.items)} onOpen={openProduct} />
-      <Rail title={t("shop.rail.under", { amount: formatKrw(UNDER_KRW) })} items={underPrice(feed.items)} onOpen={openProduct} />
+      <Rail
+        title={t("shop.rail.under", { amount: formatKrw(UNDER_KRW) })}
+        items={underPrice(feed.items)}
+        onOpen={openProduct}
+      />
       <Rail title={t("shop.rail.trending")} items={trending(feed.items)} onOpen={openProduct} />
       <RecentRail />
-      <Txt variant="bodyLg" style={styles.heading}>{t("shop.curated")}</Txt>
+      <Txt variant="bodyLg" style={styles.heading}>
+        {t("shop.curated")}
+      </Txt>
     </View>
   );
   return (
