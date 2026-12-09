@@ -10,6 +10,7 @@ import com.kovil.inventory.api.InventoryApi;
 import com.kovil.order.api.OrderDtos.BuyNowLine;
 import com.kovil.order.api.OrderDtos.CheckoutOrder;
 import com.kovil.order.api.OrderDtos.CheckoutPreview;
+import com.kovil.order.api.OrderDtos.DeliveryNote;
 import com.kovil.order.api.OrderDtos.ResumableCheckout;
 import com.kovil.order.api.OrderEvents.OrderPlaced;
 import com.kovil.order.api.OrderEvents.PointsSpendRequested;
@@ -48,7 +49,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class CheckoutService {
 
-  static final Duration HOLD_TTL = Duration.ofMinutes(15);
+  static final String UNPAID_TTL_KEY = "orders.unpaidTtlMinutes";
   static final int RESUME_LIMIT = 10;
   private static final String ORDER_NAME_SEPARATOR = " 외 ";
 
@@ -94,9 +95,23 @@ public class CheckoutService {
 
   @Transactional
   public CheckoutOrder create(long buyerId, UUID addressId, List<UUID> couponIds, long points) {
+    return create(buyerId, addressId, couponIds, points, null);
+  }
+
+  /** Cart checkout with the buyer's delivery memo. */
+  @Transactional
+  public CheckoutOrder create(
+      long buyerId, UUID addressId, List<UUID> couponIds, long points, DeliveryNote note) {
     requireAddressAndPoints(addressId, points);
     requireOpenOrderRoom(buyerId);
-    return place(buyerId, addressId, couponIds, points, checkoutLines(buyerId), true);
+    return place(buyerId, addressId, couponIds, points, note, checkoutLines(buyerId), true);
+  }
+
+  /** Buy-now without a delivery memo. */
+  @Transactional
+  public CheckoutOrder createBuyNow(
+      long buyerId, UUID addressId, List<UUID> couponIds, long points, List<BuyNowLine> items) {
+    return createBuyNow(buyerId, addressId, couponIds, points, null, items);
   }
 
   /**
@@ -105,10 +120,15 @@ public class CheckoutService {
    */
   @Transactional
   public CheckoutOrder createBuyNow(
-      long buyerId, UUID addressId, List<UUID> couponIds, long points, List<BuyNowLine> items) {
+      long buyerId,
+      UUID addressId,
+      List<UUID> couponIds,
+      long points,
+      DeliveryNote note,
+      List<BuyNowLine> items) {
     requireAddressAndPoints(addressId, points);
     requireOpenOrderRoom(buyerId);
-    return place(buyerId, addressId, couponIds, points, buyNowLines(items), false);
+    return place(buyerId, addressId, couponIds, points, note, buyNowLines(items), false);
   }
 
   private CheckoutOrder place(
@@ -116,13 +136,14 @@ public class CheckoutService {
       UUID addressId,
       List<UUID> couponIds,
       long points,
+      DeliveryNote note,
       List<CartLine> lines,
       boolean fromCart) {
     Map<Long, SkuSnapshot> skus = skusOf(lines);
     Map<Long, Long> deals = timeDeals.activeDealPrices(buyerId, skus.keySet());
     PricedCart priced = CheckoutPricing.price(lines, CheckoutPricing.withDealPrices(skus, deals));
     UUID orderId = Ids.newUuidV7();
-    Instant expires = clock.instant().plus(HOLD_TTL);
+    Instant expires = clock.instant().plus(holdTtl());
     inventory.hold(orderId, qtyBySku(lines), expires);
     // Reserve only the deal-priced SKUs: a lost quota fails checkout, never underprices it.
     timeDeals.reserve(orderId, buyerId, dealQty(lines, deals));
@@ -146,7 +167,8 @@ public class CheckoutService {
         shippingKrw,
         points,
         total,
-        expires);
+        expires,
+        DeliveryMemo.render(note));
     writeGroups(orderId, priced);
     if (fromCart) {
       cart.clear(buyerId);
@@ -221,7 +243,7 @@ public class CheckoutService {
     }
     List<CartLine> lines = orderLines(orderId);
     PricedCart priced = CheckoutPricing.price(lines, pricedSkus(buyerId, lines));
-    Instant until = clock.instant().plus(HOLD_TTL);
+    Instant until = clock.instant().plus(holdTtl());
     // Renews the live hold: a lapsed or released hold throws OUT_OF_STOCK and rolls the re-check
     // back.
     inventory.renewHold(orderId, qtyBySku(lines), until);
@@ -268,6 +290,11 @@ public class CheckoutService {
   }
 
   static final String MAX_OPEN_PER_USER_KEY = "orders.maxOpenPerUser";
+
+  /** Stock hold for an unpaid order, from the owner-tunable setting (default 15 minutes). */
+  private Duration holdTtl() {
+    return Duration.ofMinutes(settings.resolveLong(UNPAID_TTL_KEY));
+  }
 
   /**
    * Caps unpaid orders per buyer (setting orders.maxOpenPerUser). The per-buyer advisory lock is

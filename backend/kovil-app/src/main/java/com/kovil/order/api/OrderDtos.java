@@ -22,11 +22,30 @@ public final class OrderDtos {
    * is buy-now mode: those lines are checked out and the server cart is left untouched.
    */
   public record CheckoutRequest(
-      UUID addressId, List<UUID> couponIds, Long points, List<BuyNowLine> items) {
+      UUID addressId,
+      List<UUID> couponIds,
+      Long points,
+      DeliveryNote deliveryNote,
+      List<BuyNowLine> items) {
     public CheckoutRequest(UUID addressId) {
-      this(addressId, List.of(), 0L, List.of());
+      this(addressId, List.of(), 0L, null, List.of());
+    }
+
+    public CheckoutRequest(UUID addressId, List<UUID> couponIds, Long points) {
+      this(addressId, couponIds, points, null, List.of());
+    }
+
+    public CheckoutRequest(
+        UUID addressId, List<UUID> couponIds, Long points, DeliveryNote deliveryNote) {
+      this(addressId, couponIds, points, deliveryNote, List.of());
     }
   }
+
+  /**
+   * Delivery memo as the buyer picked it: English chip codes (LEAVE_AT_DOOR, ...) and the building
+   * entrance code. The server renders it to Korean for the courier.
+   */
+  public record DeliveryNote(List<String> memoCodes, String entranceCode) {}
 
   /**
    * Quote request. Null couponIds auto-selects the largest-discount combination; an explicit list
@@ -71,7 +90,9 @@ public final class OrderDtos {
       String color,
       int qty,
       long unitPriceKrw,
-      long lineTotalKrw) {}
+      long lineTotalKrw,
+      String status,
+      Shipment shipment) {}
 
   public record Shipment(String carrierCode, String trackingNo, Instant shippedAt) {}
 

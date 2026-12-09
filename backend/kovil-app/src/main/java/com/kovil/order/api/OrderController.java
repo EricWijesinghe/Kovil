@@ -89,7 +89,16 @@ public class OrderController {
     long points = Objects.requireNonNullElse(request.points(), 0L);
     limiter.consume(String.valueOf(buyer), OrderRateLimits.PLACE);
     List<OrderDtos.BuyNowLine> items = buyNowItems(request.items());
-    String body = request.addressId() + "|" + coupons + "|" + points + "|" + items;
+    String body =
+        request.addressId()
+            + "|"
+            + coupons
+            + "|"
+            + points
+            + "|"
+            + request.deliveryNote()
+            + "|"
+            + items;
     IdempotencyOutcome outcome =
         idempotency.run(
             buyer,
@@ -101,9 +110,15 @@ public class OrderController {
                     json,
                     HttpStatus.CREATED,
                     items.isEmpty()
-                        ? checkout.create(buyer, request.addressId(), coupons, points)
+                        ? checkout.create(
+                            buyer, request.addressId(), coupons, points, request.deliveryNote())
                         : checkout.createBuyNow(
-                            buyer, request.addressId(), coupons, points, items)));
+                            buyer,
+                            request.addressId(),
+                            coupons,
+                            points,
+                            request.deliveryNote(),
+                            items)));
     return IdempotentReplies.replay(outcome.response());
   }
 

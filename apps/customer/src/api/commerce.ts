@@ -22,20 +22,27 @@ export const mergeGuestCart = (token: string, items: { skuId: string; qty: numbe
 export const removeCartItem = (token: string, skuId: string) =>
   apiRequest<Cart>(`/v1/cart/items/${encodeURIComponent(skuId)}`, { method: "DELETE", token });
 
+/** English memo chip codes plus the building entrance code; the server renders Korean for the courier. */
+export interface DeliveryNote {
+  memoCodes: string[];
+  entranceCode: string | null;
+}
+
 /** Buy-now line: a SKU public id and quantity. The server prices it; the cart is not touched. */
 export interface BuyNowItem {
   skuId: string;
   qty: number;
 }
 
-/** Without items, checks out the server cart. With items (buy-now), only those lines. */
-export const createCheckout = (token: string, addressId: string, idempotencyKey: string, couponIds: string[] = [], points = 0, items: BuyNowItem[] = []) =>
+/** Without items, checks out the server cart; with items (buy-now), only those lines. */
+export const createCheckout = (token: string, addressId: string, idempotencyKey: string, couponIds: string[] = [], points = 0, deliveryNote?: DeliveryNote, items: BuyNowItem[] = []) =>
   apiRequest<CheckoutOrder>("/v1/orders", {
     method: "POST",
     token,
-    body: items.length > 0 ? { addressId, couponIds, points, items } : { addressId, couponIds, points },
+    body: { addressId, couponIds, points, deliveryNote: deliveryNote ?? null, ...(items.length > 0 ? { items } : {}) },
     idempotencyKey,
   });
+
 
 /** Unpaid orders whose payment can still be reopened (resume banner). */
 export const listResumableCheckouts = (token: string) =>
@@ -67,6 +74,9 @@ export const markSellerOrderPreparing = (token: string, id: string) =>
 
 export const markSellerOrderShipped = (token: string, id: string, shipment: Pick<Shipment, "carrierCode" | "trackingNo">) =>
   apiRequest<SellerOrder>(`/v1/seller/orders/${encodeURIComponent(id)}/shipment`, { method: "POST", token, body: shipment });
+
+export const markSellerOrderItemShipped = (token: string, orderId: string, itemId: string, shipment: Pick<Shipment, "carrierCode" | "trackingNo">) =>
+  apiRequest<SellerOrder>(`/v1/seller/orders/${encodeURIComponent(orderId)}/items/${encodeURIComponent(itemId)}/shipment`, { method: "POST", token, body: shipment });
 
 export const getNotificationPreferences = (token: string) =>
   apiRequest<NotificationPreferences>("/v1/me/notification-preferences", auth(token));

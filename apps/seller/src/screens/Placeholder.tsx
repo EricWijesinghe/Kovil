@@ -1,14 +1,14 @@
 import { useParams } from "@tanstack/react-router";
 import { useT } from "../i18n";
+import { PageFrame } from "../ui/PageFrame";
 
 export function PlaceholderScreen() {
   const { t } = useT();
   const { section } = useParams({ from: "/shell/soon/$section" });
   return (
-    <section className="flex flex-col gap-2">
-      <h1 className="text-2xl font-bold">{t(`nav.${section}`)}</h1>
-      <p className="text-sm text-neutral-500">{t("placeholder.title")}</p>
-      <p className="text-sm text-neutral-500">{t("placeholder.body")}</p>
-    </section>
+    <PageFrame title={t(`nav.${section}`)}>
+      <p className="text-[13px] text-dim">{t("placeholder.title")}</p>
+      <p className="text-[13px] text-dim">{t("placeholder.body")}</p>
+    </PageFrame>
   );
 }

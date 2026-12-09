@@ -107,6 +107,10 @@ module "budget" {
 }
 
 module "observability" {
+  providers = {
+    aws           = aws
+    aws.us_east_1 = aws.us_east_1
+  }
   source                  = "../../modules/observability"
   env                     = "stg"
   alert_emails            = var.alert_emails
@@ -117,5 +121,8 @@ module "observability" {
   ecs_service_name        = module.api.service_name
   db_identifier           = module.db.identifier
   # Literal names from the events module naming (kovil-<env>-events-dlq); known at plan time.
-  dlq_names = ["kovil-stg-notify-events-dlq", "kovil-stg-seller-events-dlq"]
+  dlq_names          = ["kovil-stg-notify-events-dlq", "kovil-stg-seller-events-dlq"]
+  sqs_queue_names    = ["kovil-stg-events", "kovil-stg-notify-events", "kovil-stg-seller-events"]
+  api_log_group_name = "/kovil/stg/api"
+  uptime_targets     = {} # no public uptime probes outside prod
 }
