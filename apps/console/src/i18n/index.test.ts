@@ -46,4 +46,12 @@ describe("i18n", () => {
   it("returns the key itself when no dictionary defines it", () => {
     expect(translate("en", "cn.does.not.exist")).toBe("cn.does.not.exist");
   });
+
+  it("resolves keys that live in pending locale files (P0-1: no raw keys on screen)", () => {
+    expect(translate("en", "lang.title")).not.toBe("lang.title");
+    expect(translate("en", "fin.title")).not.toBe("fin.title");
+    expect(translate("ko", "fees.title")).not.toBe("fees.title");
+    expect(translate("en", "cn.adminChip")).not.toBe("cn.adminChip");
+    expect(translate("ko", "st.PROPOSED")).not.toBe("st.PROPOSED");
+  });
 });
