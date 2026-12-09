@@ -194,6 +194,62 @@ class SellerRepository {
         .optional();
   }
 
+  /** Seller-scoped counts over one window. Sold-out cancels are single-seller orders only. */
+  record QualityCounts(long orders, long soldOutCancels, long claims) {}
+
+  record WarningRow(String kind, Instant createdAt) {}
+
+  QualityCounts qualityCounts(long userId, Instant since) {
+    return jdbc.sql(
+            "SELECT (SELECT count(*) FROM seller_orders so WHERE so.seller_id = :uid"
+                + " AND so.created_at >= :since) AS orders,"
+                + " (SELECT count(*) FROM seller_orders so JOIN orders o ON o.id = so.order_id"
+                + " WHERE so.seller_id = :uid AND so.created_at >= :since"
+                + " AND o.cancel_reason = 'SELLER_SOLD_OUT') AS sold_out,"
+                + " (SELECT count(*) FROM return_request r WHERE r.seller_id = :uid"
+                + " AND r.requested_at >= :since) AS claims")
+        .param("uid", userId)
+        .param("since", Timestamp.from(since))
+        .query(
+            (rs, n) ->
+                new QualityCounts(
+                    rs.getLong("orders"), rs.getLong("sold_out"), rs.getLong("claims")))
+        .single();
+  }
+
+  /** Newest first, sold-out warnings only. */
+  List<WarningRow> recentWarnings(long userId, int limit) {
+    return jdbc.sql(
+            "SELECT kind, created_at FROM seller_penalty WHERE seller_user_id = :uid"
+                + " AND kind = 'SOLD_OUT_WARNING' ORDER BY created_at DESC LIMIT :limit")
+        .param("uid", userId)
+        .param("limit", limit)
+        .query(
+            (rs, n) ->
+                new WarningRow(rs.getString("kind"), rs.getTimestamp("created_at").toInstant()))
+        .list();
+  }
+
+  int warningCount(long userId) {
+    return jdbc.sql(
+            "SELECT count(*) FROM seller_penalty WHERE seller_user_id = :uid"
+                + " AND kind = 'SOLD_OUT_WARNING'")
+        .param("uid", userId)
+        .query(Integer.class)
+        .single();
+  }
+
+  /** Latest exposure block still in force, if any. */
+  Optional<Instant> exposureBlockedUntil(long userId) {
+    return jdbc.sql(
+            "SELECT max(expires_at) FROM seller_penalty WHERE seller_user_id = :uid"
+                + " AND kind = 'EXPOSURE_BLOCK' AND expires_at > now()")
+        .param("uid", userId)
+        .query((rs, n) -> rs.getTimestamp(1))
+        .optional()
+        .map(ts -> ts == null ? null : ts.toInstant());
+  }
+
   /** Newest first; bounded so one seller's history cannot flood the admin response. */
   List<ApplicationRow> applicationsByUser(long userId, int limit) {
     return jdbc.sql(

@@ -67,6 +67,27 @@ export interface SellerKycDetail {
   history: KycHistoryEntry[];
   /** Seller's user account id: sanctions target users. */
   userPublicId: string;
+  /** Contact person phone or email as entered at application. */
+  contact: string;
+}
+
+export interface SellerWarning {
+  kind: string;
+  createdAt: string;
+}
+
+/** Last 30 days. Percent fields are one-decimal; exposureBlockedUntil is null when no block is active. */
+export interface SellerQualityMetrics {
+  soldOutRatePercent: number;
+  soldOutLimitPercent: number;
+  soldOutCancels: number;
+  orders: number;
+  claimRatePercent: number;
+  claims: number;
+  warningCount: number;
+  warningLimit: number;
+  exposureBlockedUntil: string | null;
+  warnings: SellerWarning[];
 }
 
 export type SellerSanctionKind = "WARN" | "SELLING_SUSPENSION" | "ACCOUNT_SUSPENSION";
@@ -91,6 +112,8 @@ export const createOpsApi = (client: ApiClient) => ({
   sellerApplications: (cursor?: string) => client.get<Page<SellerApplication>>("/v1/admin/seller-applications", { cursor }),
   /** Seller KYC detail by seller public id (STAFF+). */
   sellerKyc: (sellerId: string) => client.get<SellerKycDetail>(`/v1/admin/sellers/${sellerId}/kyc`),
+  /** Quality metrics and warning history for the last 30 days (STAFF+). */
+  sellerMetrics: (sellerId: string) => client.get<SellerQualityMetrics>(`/v1/admin/sellers/${sellerId}/metrics`),
   /** Warn, restrict selling, or suspend the account. Permission trust:sanction:write. */
   issueSellerSanction: (body: SellerSanctionBody) => client.send<unknown>("POST", "/v1/admin/trust/sanctions", body),
   approveApplication: (id: string) => client.send<SellerApplication>("POST", `/v1/admin/seller-applications/${id}/approve`),

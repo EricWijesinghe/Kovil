@@ -334,6 +334,7 @@
     "browse": "探す",
     "cart": "カート",
     "account": "マイページ",
+    "tabMy": "マイ",
     "searchLabel": "検索",
     "searchPlaceholder": "服、ブランドを検索",
     "close": "閉じる",
@@ -342,7 +343,6 @@
     "curated": "あなたへのおすすめ",
     "tagline": "新鮮なコーデ、適正な価格",
     "seeNew": "新着を見る",
-    "bannerSlot": "キャンペーンバナー",
     "empty": "まだ何もありません",
     "loadError": "読み込めませんでした。接続を確認してください。",
     "retry": "もう一度試す",
@@ -454,7 +454,8 @@
       "loadMore": "さらに読み込む"
     },
     "address": "住所",
-    "contact": "連絡先"
+    "contact": "連絡先",
+    "forReference": "インチ値は参考値です。"
   },
   "auth": {
     "signIn": "ログイン",
@@ -1985,6 +1986,13 @@
       "forbidden": "あなたのロールではこの設定を変更できません。",
       "lockoutGuard": "コンソールからロックアウトされる可能性があります。現在の IP を維持するか、先に TOTP を登録してください。",
       "allowlistInvalid": "一部の IP 範囲が有効な CIDR ではありません。"
+    }
+  },
+  "pdp": {
+    "details": "詳細情報",
+    "chip": {
+      "translated": "翻訳済み · 原文を見る",
+      "original": "原文 · 英語で見る"
     }
   }
 }

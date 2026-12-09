@@ -10,15 +10,9 @@ export type Variant = Schemas["Variant"];
 export type SizeRow = Schemas["SizeRow"];
 /** Seller identity block shown above the fold (FR-CUS-008, E-Commerce Act art. 20). */
 export type SellerIdentity = Schemas["SellerIdentity"];
-/** Translation fields of ProductDetail (docs/openapi-pending/c1-browse-pdp-04-product-translation.yaml); fold into the generated schema. */
-export interface ProductTranslationFields {
-  description?: string;
-  originalTitle?: string;
-  originalDescription?: string;
-  originalImages?: string[];
-  originalAvailable?: boolean;
-}
-export type Product = Schemas["ProductDetail"] & ProductTranslationFields;
+/** Reference sizes in US/EU/UK/JP for a Korean size (shown as "for reference"). */
+export type SizeReference = Schemas["SizeReference"];
+export type Product = Schemas["ProductDetail"];
 
 export interface Me {
   id: string;

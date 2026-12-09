@@ -58,6 +58,21 @@ public class ProductReviewService {
         page.items().stream().map(views::reviewItem).toList(), page.nextCursor());
   }
 
+  /** Products submitted on one Seoul day (default today), any review state except drafts. */
+  @Transactional(readOnly = true)
+  public CursorPage<ReviewItem> registeredOn(LocalDate day, String cursor, int size) {
+    LocalDate seoulDay = day == null ? LocalDate.now(SEOUL) : day;
+    Instant from = seoulDay.atStartOfDay(SEOUL).toInstant();
+    Instant to = seoulDay.plusDays(1).atStartOfDay(SEOUL).toInstant();
+    List<ProductRow> rows =
+        products.pageReview(CatalogCursor.decode(cursor), size + 1, from, to, false);
+    CursorPage<ProductRow> page =
+        CursorPage.of(
+            rows, size, r -> new CatalogCursor(r.submittedAt().toString(), r.id()).position());
+    return new CursorPage<>(
+        page.items().stream().map(views::reviewItem).toList(), page.nextCursor());
+  }
+
   @Transactional(readOnly = true)
   public ReviewDetail detail(UUID publicId) {
     return views.reviewDetail(find(publicId, false));
