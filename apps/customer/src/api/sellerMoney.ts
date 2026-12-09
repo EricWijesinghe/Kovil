@@ -10,8 +10,21 @@ export interface SellerApplication {
   id: string;
   status: ApplicationStatus;
   reviewNote: string | null;
+  /** Set only when REJECTED: the applicant's own entries, to correct and resubmit (S-02). */
+  draft?: SellerApplicationEntries | null;
   submittedAt: string;
   updatedAt: string;
+}
+
+/** Mirrors openapi.yaml SellerApplicationDraft as returned to the applicant. */
+export interface SellerApplicationEntries {
+  businessType: "INDIVIDUAL" | "CORP";
+  displayName: string;
+  regNo: string;
+  salesRegNo?: string | null;
+  representative: string;
+  contact: string;
+  address: { road: string; detail?: string | null; postalCode: string };
 }
 
 export interface SellerProfile {

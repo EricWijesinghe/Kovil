@@ -86,6 +86,9 @@ export default function StaffScreen() {
               <Txt variant="caption" dim>
                 {ROLE_PERMISSION_KEYS[member.role].map((p) => t(`sellerStaff.permissions.${p}`)).join(" · ")}
               </Txt>
+              <Txt variant="caption" dim>
+                {t("sellerStaff.access.settlement")}: {member.role === "REPRESENTATIVE" ? t("sellerStaff.access.settlementEdit") : "—"}
+              </Txt>
               <View style={styles.row}>
                 {STAFF_ROLES.filter((r) => r !== member.role).map((r) => (
                   <Button key={r} kind="glass" label={t("sellerStaff.changeTo", { role: t(`sellerStaff.roles.${r}`) })} onPress={() => changeRole(member, r)} />

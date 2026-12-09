@@ -1,5 +1,5 @@
 import { Button, Chip, Failed, Field, GlassCard, Loading, Txt, color, space } from "@kovil/ui";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { ApiError } from "../../api/client";
 import { newIdempotencyKey } from "../../api/commerce";
@@ -10,7 +10,7 @@ import { useAsyncData } from "../money/useAsyncData";
 import { applyForSeller } from "./sellerApi";
 import { uploadSellerDocument, type PickedDocument, type SellerDocType } from "./sellerDocuments";
 import {
-  emptyOnboarding, nextOnboardingStep, ONBOARDING_STEPS, prevOnboardingStep, toApplicationBody,
+  draftFromApplication, emptyOnboarding, nextOnboardingStep, ONBOARDING_STEPS, prevOnboardingStep, toApplicationBody,
   validateOnboarding, type BusinessType, type OnboardingDraft, type OnboardingStep,
 } from "./onboarding";
 
@@ -40,7 +40,17 @@ export function OnboardingWizard({ onReview, pickDocument, initialStep, onOpenBa
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const applyKey = useRef(newIdempotencyKey());
+  const application = useAsyncData(getMySellerApplication, token);
+  const rejected = application.state.status === "ready" && application.state.data.status === "REJECTED" ? application.state.data : null;
+  const prefilled = useRef(false);
   const set = <K extends keyof OnboardingDraft>(k: K, v: OnboardingDraft[K]) => setDraft((d) => ({ ...d, [k]: v }));
+
+  // A rejected applicant resubmits from their own entries; they fix only what the reason names (S-02).
+  useEffect(() => {
+    if (!rejected?.draft || prefilled.current) return;
+    prefilled.current = true;
+    setDraft(draftFromApplication(rejected.draft));
+  }, [rejected]);
 
   const advance = () => setStep(nextOnboardingStep(step));
 
@@ -63,6 +73,7 @@ export function OnboardingWizard({ onReview, pickDocument, initialStep, onOpenBa
 
   return (
     <View style={{ gap: space.lg }}>
+      {rejected ? <RejectionBanner reason={rejected.reviewNote} /> : null}
       <Txt variant="caption" dim>{t("seller.onboarding.stepOf", { step: ONBOARDING_STEPS.indexOf(step) + 1, total: ONBOARDING_STEPS.length })}</Txt>
       {step === "business" ? <BusinessStep draft={draft} set={set} /> : null}
       {step === "bank" ? <Button label={t("sellerMoney.openAccount")} kind="glass" onPress={() => onOpenBank(nextOnboardingStep(step))} /> : null}
@@ -78,6 +89,18 @@ export function OnboardingWizard({ onReview, pickDocument, initialStep, onOpenBa
         {step === "documents" ? <Button label={t("seller.wizard.next")} onPress={advance} /> : null}
       </View>
     </View>
+  );
+}
+
+/** Rejection reason in red, right above the form, so the applicant sees what to fix. */
+function RejectionBanner({ reason }: { reason: string | null }) {
+  const { t } = useT();
+  return (
+    <GlassCard strong>
+      <Txt variant="bodyLg" tone={color.danger}>{t("seller.onboarding.rejected.title")}</Txt>
+      <Txt tone={color.danger}>{reason ?? t("seller.onboarding.rejected.noReason")}</Txt>
+      <Txt variant="caption" dim>{t("seller.onboarding.rejected.hint")}</Txt>
+    </GlassCard>
   );
 }
 
