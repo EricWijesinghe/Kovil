@@ -55,6 +55,7 @@ locals {
     KOVIL_CORS_ALLOWED_ORIGINS  = join(",", [for h in var.web_hostnames : "https://${h}"])
     KOVIL_CHECKOUT_APP_BASE_URL = "https://${var.web_hostnames.app}"
     KOVIL_CHECKOUT_API_BASE_URL = "https://${var.api_hostname}"
+    KOVIL_TURNSTILE_SITE_KEY    = var.turnstile_site_key
   }
 
   # Fake or test values only. Created out of band in Secrets Manager under kovil/stg/* (see docs/ops/stg-testing.md).
@@ -73,25 +74,26 @@ data "aws_secretsmanager_secret" "app" {
 }
 
 module "api" {
-  source                     = "../../modules/ecs-service"
-  env                        = "stg"
-  vpc_id                     = module.network.vpc_id
-  public_subnet_ids          = module.network.public_subnet_ids
-  private_subnet_ids         = module.network.private_subnet_ids
-  assign_public_ip           = !var.enable_nat
-  alb_internal               = false
-  alb_subnet_ids             = module.network.public_subnet_ids
-  database_security_group_id = module.db.security_group_id
-  image                      = var.api_image
-  desired_count              = 1
-  autoscaling_min            = 1
-  autoscaling_max            = 1
-  cpu                        = var.api_cpu
-  memory                     = var.api_memory
-  certificate_arn            = aws_acm_certificate_validation.api.certificate_arn
-  ingress_cidr_blocks        = data.cloudflare_ip_ranges.edge.ipv4_cidrs
-  deletion_protection        = var.deletion_protection
-  environment                = local.app_environment
+  source                            = "../../modules/ecs-service"
+  env                               = "stg"
+  vpc_id                            = module.network.vpc_id
+  public_subnet_ids                 = module.network.public_subnet_ids
+  private_subnet_ids                = module.network.private_subnet_ids
+  assign_public_ip                  = !var.enable_nat
+  alb_internal                      = false
+  alb_subnet_ids                    = module.network.public_subnet_ids
+  database_security_group_id        = module.db.security_group_id
+  image                             = var.api_image
+  health_check_grace_period_seconds = 300
+  desired_count                     = 1
+  autoscaling_min                   = 1
+  autoscaling_max                   = 1
+  cpu                               = var.api_cpu
+  memory                            = var.api_memory
+  certificate_arn                   = aws_acm_certificate_validation.api.certificate_arn
+  ingress_cidr_blocks               = data.cloudflare_ip_ranges.edge.ipv4_cidrs
+  deletion_protection               = var.deletion_protection
+  environment                       = local.app_environment
   secret_arns = merge(
     { DATABASE_PASSWORD = "${module.db.master_user_secret_arn}:password::" },
     { for k, s in data.aws_secretsmanager_secret.app : k => s.arn }

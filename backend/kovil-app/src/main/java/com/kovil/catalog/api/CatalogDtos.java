@@ -182,6 +182,8 @@ public final class CatalogDtos {
       Long priceKrw,
       Long compareAtKrw,
       List<VariantDraft> variants,
+      List<SizeRow> sizeChart,
+      List<String> images,
       String modelInfo) {}
 
   /** Price edit on a live product. Null fields keep the current value. */

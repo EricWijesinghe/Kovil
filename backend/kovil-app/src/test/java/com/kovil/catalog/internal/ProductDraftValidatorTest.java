@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.kovil.catalog.api.CatalogDtos.ProductDraft;
+import com.kovil.catalog.api.CatalogDtos.ProductPatch;
 import com.kovil.catalog.api.CatalogDtos.StockPatch;
 import com.kovil.catalog.api.CatalogDtos.VariantDraft;
 import com.kovil.catalog.api.CatalogDtos.VariantStock;
@@ -77,6 +78,46 @@ class ProductDraftValidatorTest {
     List<VariantDraft> neg = List.of(new VariantDraft("M", "black", -1));
     assertThatThrownBy(() -> ProductDraftValidator.validateVariants(neg))
         .isInstanceOf(ApiException.class);
+  }
+
+  @Test
+  void draftMayStartWithoutOptionsButListMustExist() {
+    assertThatCode(() -> ProductDraftValidator.validateDraftVariants(List.of()))
+        .doesNotThrowAnyException();
+    assertThatThrownBy(() -> ProductDraftValidator.validateDraftVariants(null))
+        .isInstanceOf(ApiException.class);
+  }
+
+  @Test
+  void patchStillRequiresOptionsWhenProvided() {
+    assertThatThrownBy(() -> ProductDraftValidator.validateVariants(List.of()))
+        .isInstanceOf(ApiException.class);
+  }
+
+  @Test
+  void patchRejectsInvalidImageUrlsAndSizeChart() {
+    assertThatThrownBy(
+            () ->
+                ProductDraftValidator.validatePatch(
+                    new ProductPatch(null, null, null, null, null, null, List.of("ftp://x"), null),
+                    1_000L,
+                    null))
+        .isInstanceOf(ApiException.class);
+    assertThatCode(
+            () ->
+                ProductDraftValidator.validatePatch(
+                    new ProductPatch(
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        List.of("https://cdn.example.com/a.jpg"),
+                        null),
+                    1_000L,
+                    null))
+        .doesNotThrowAnyException();
   }
 
   @Test

@@ -1,7 +1,7 @@
 import type { InputHTMLAttributes, ReactNode } from "react";
 
 /** Prototype `.pf`: 13px semibold label above a 40px input. `error` draws the red border and message. */
-export function Field({ label, error, hint, children }: { readonly label: ReactNode; readonly error?: string; readonly hint?: string; readonly children: ReactNode }) {
+export function Field({ label, error, hint, children }: { readonly label: ReactNode; readonly error?: string | undefined; readonly hint?: string | undefined; readonly children: ReactNode }) {
   return (
     <label className="mb-3 block">
       <span className="mb-1.5 block text-[13px] font-semibold">{label}</span>
