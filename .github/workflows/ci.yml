@@ -221,7 +221,7 @@ jobs:
         if: github.event_name == 'pull_request'
         id: base
         run: |
-          git fetch --depth=1 origin "$BASE_REF"
+          git fetch --no-tags origin "$BASE_REF"  # full history: the guard diffs base...HEAD, which needs a merge base
           echo "present=$(git cat-file -e "origin/$BASE_REF:packages/api/openapi.yaml" 2>/dev/null && echo true || echo false)" >> "$GITHUB_OUTPUT"
         env: { BASE_REF: "${{ github.base_ref }}" }
       - name: Breaking-change check against main
@@ -247,7 +247,7 @@ jobs:
       - name: New migrations must sit above the base branch max version (outOfOrder is off)
         env: { BASE_REF: "${{ github.base_ref }}" }
         run: |
-          git fetch --depth=1 origin "$BASE_REF"
+          git fetch --no-tags origin "$BASE_REF"  # full history: the guard diffs base...HEAD, which needs a merge base
           node scripts/check-migration-versions.mjs "origin/$BASE_REF"
 
   gitleaks:
