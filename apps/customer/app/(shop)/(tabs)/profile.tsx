@@ -23,14 +23,8 @@ export default function ProfileScreen() {
         {me ? (
           <>
             <Txt variant="bodyLg">{me.name}</Txt>
-<<<<<<< HEAD
-            <Button label={t("order.list")} kind="glass" onPress={() => router.push("/(shop)/orders")} />
-            <Button label={t("mypage.profile.account")} kind="glass" onPress={() => router.push("/(shop)/account")} />
-            <Button label={t("mypage.profile.addresses")} kind="glass" onPress={() => router.push("/(shop)/account/addresses")} />
-            <Button label={t("mypage.profile.posts")} kind="glass" onPress={() => router.push("/(shop)/my-posts")} />
-            <Button label={t("notify.title")} kind="glass" onPress={() => router.push("/(shop)/settings/notifications")} />
-=======
             {token ? <ProfileCounters token={token} /> : null}
+            <Button label={t("order.list")} kind="glass" onPress={() => router.push("/(shop)/orders")} />
             <Button
               label={t("mypage.profile.account")}
               kind="glass"
@@ -51,7 +45,6 @@ export default function ProfileScreen() {
               kind="glass"
               onPress={() => router.push("/(shop)/settings/notifications")}
             />
->>>>>>> origin/main
             <Button label={t("returns.title")} kind="glass" onPress={() => router.push("/(shop)/returns")} />
             <Button label={t("points.title")} kind="glass" onPress={() => router.push("/(shop)/points")} />
             <Button
