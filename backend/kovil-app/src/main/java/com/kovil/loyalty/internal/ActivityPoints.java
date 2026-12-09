@@ -1,5 +1,7 @@
 package com.kovil.loyalty.internal;
 
+import com.kovil.system.BenefitKeys;
+import com.kovil.system.SettingsService;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -18,6 +20,7 @@ class ActivityPoints {
   private final LoyaltyLedgerRepository ledgerRepo;
   private final LoyaltyQueryRepository queries;
   private final LoyaltyPointsProperties props;
+  private final SettingsService settings;
   private final Clock clock;
 
   ActivityPoints(
@@ -25,27 +28,38 @@ class ActivityPoints {
       LoyaltyLedgerRepository ledgerRepo,
       LoyaltyQueryRepository queries,
       LoyaltyPointsProperties props,
+      SettingsService settings,
       Clock clock) {
     this.ledger = ledger;
     this.ledgerRepo = ledgerRepo;
     this.queries = queries;
     this.props = props;
+    this.settings = settings;
     this.clock = clock;
   }
 
-  /** Photo reviews earn the photo rate; text reviews need the minimum length. */
   @Transactional
   public boolean earnReview(long userId, UUID orderId, long productId, boolean withPhoto, int len) {
-    long points = reviewPoints(withPhoto, len);
+    long points = reviewPoints(orderId, withPhoto, len);
     return points > 0
         && ledger.earn(userId, LoyaltyLedger.EARN_REVIEW, reviewKey(orderId, productId), points);
   }
 
-  long reviewPoints(boolean withPhoto, int bodyLength) {
-    if (withPhoto) {
-      return props.reviewPhotoPoints();
+  /**
+   * Review points: the order's paid amount times the policy rate, capped at the policy maximum.
+   * Text reviews need the minimum length; photo reviews earn only from the text-only threshold up.
+   */
+  long reviewPoints(UUID orderId, boolean withPhoto, int bodyLength) {
+    if (!withPhoto && bodyLength < props.reviewMinChars()) {
+      return 0L;
     }
-    return bodyLength >= props.reviewMinChars() ? props.reviewTextPoints() : 0L;
+    long amount =
+        queries.orderFact(orderId).map(LoyaltyQueryRepository.OrderFact::amountKrw).orElse(0L);
+    if (withPhoto && amount < settings.resolveLong(BenefitKeys.POINTS_TEXT_ONLY_BELOW)) {
+      return 0L;
+    }
+    long share = amount * settings.resolveLong(BenefitKeys.POINTS_RATE) / PERCENT;
+    return Math.min(share, settings.resolveLong(BenefitKeys.POINTS_MAX));
   }
 
   /** Claws back the review's earn when deleted within the window; later deletes keep the points. */
@@ -80,6 +94,8 @@ class ActivityPoints {
   public boolean earnOotd(long userId, long postId) {
     return ledger.earn(userId, LoyaltyLedger.EARN_OOTD, "ootd:" + postId, props.ootdPoints());
   }
+
+  private static final long PERCENT = 100L;
 
   static String reviewKey(UUID orderId, long productId) {
     return "review:" + orderId + ":" + productId;

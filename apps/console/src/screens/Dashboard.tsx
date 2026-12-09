@@ -9,6 +9,7 @@ import { t } from "../i18n/useT";
 import { settingsApi } from "../settings/api/instance";
 import { dashboardLayoutApi } from "../dashboard/layoutApi";
 import { resolveLayout, type WidgetSpec } from "../dashboard/widgetRegistry";
+import { TranslationCostTile } from "../benefits/TranslationCostTile";
 
 export function DashboardScreen() {
   return <Gate min="STAFF">{() => <Dashboard />}</Gate>;
@@ -53,6 +54,7 @@ function Dashboard() {
             <p className={`text-4xl font-semibold tabular-nums tracking-tight ${tile.valueClass ?? ""}`}>{tile.value.toLocaleString()}</p>
           </Panel>
         ))}
+        <TranslationCostTile />
       </div>
       <div className="mb-3 mt-8 flex items-center justify-between gap-3">
         <h2 className="text-sm font-medium text-dim">{t("dash.widgetsTitle")}</h2>

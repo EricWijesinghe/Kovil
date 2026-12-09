@@ -2,7 +2,7 @@ import type { Capabilities, SettingSpec } from "./types";
 
 /** Category order from control-center-spec section 2. Groups outside this list sort last. */
 export const CATEGORY_ORDER = [
-  "store", "catalog", "checkout", "shipping", "returns", "promo", "ads", "notify", "i18n", "search", "ai",
+  "store", "catalog", "checkout", "shipping", "returns", "promo", "benefits", "ads", "notify", "i18n", "search", "ai",
   "trust", "fraud", "seller", "security", "ops", "app", "integrations", "data",
 ] as const;
 

@@ -9,6 +9,8 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.kovil.system.BenefitKeys;
+import com.kovil.system.SettingsService;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -27,25 +29,65 @@ class ActivityPointsTest {
   private final LoyaltyLedgerRepository repo = mock(LoyaltyLedgerRepository.class);
   private final LoyaltyQueryRepository queries = mock(LoyaltyQueryRepository.class);
   private final LoyaltyPointsProperties props =
-      new LoyaltyPointsProperties(false, null, null, null, null, null, null, null, null);
+      new LoyaltyPointsProperties(false, null, null, null, null, null, null);
+  private final SettingsService settings = policy();
+
+  private static SettingsService policy() {
+    SettingsService s = mock(SettingsService.class);
+    when(s.resolveLong(BenefitKeys.POINTS_RATE)).thenReturn(5L);
+    when(s.resolveLong(BenefitKeys.POINTS_MAX)).thenReturn(1_000L);
+    when(s.resolveLong(BenefitKeys.POINTS_TEXT_ONLY_BELOW)).thenReturn(10_000L);
+    return s;
+  }
 
   private ActivityPoints activity(Clock clock) {
-    return new ActivityPoints(ledger, repo, queries, props, clock);
+    return new ActivityPoints(ledger, repo, queries, props, settings, clock);
+  }
+
+  private void paidOrder(long amountKrw) {
+    when(queries.orderFact(ORDER))
+        .thenReturn(Optional.of(new LoyaltyQueryRepository.OrderFact(USER, amountKrw)));
   }
 
   @Test
-  void photoReviewEarnsPhotoRateAndTextNeedsTwentyChars() {
+  void reviewPointsAreRateOfPaidAmountCappedAtMax() {
+    paidOrder(50_000L);
     ActivityPoints points = activity(Clock.systemUTC());
 
-    assertThat(points.reviewPoints(true, 0)).isEqualTo(500L);
-    assertThat(points.reviewPoints(false, 20)).isEqualTo(100L);
-    assertThat(points.reviewPoints(false, 19)).isZero();
+    assertThat(points.reviewPoints(ORDER, false, 20)).isEqualTo(1_000L);
+    paidOrder(12_000L);
+    assertThat(points.reviewPoints(ORDER, false, 20)).isEqualTo(600L);
+  }
+
+  @Test
+  void textReviewNeedsTwentyChars() {
+    paidOrder(20_000L);
+    ActivityPoints points = activity(Clock.systemUTC());
+
+    assertThat(points.reviewPoints(ORDER, false, 20)).isEqualTo(1_000L);
+    assertThat(points.reviewPoints(ORDER, false, 19)).isZero();
+  }
+
+  @Test
+  void photoReviewsEarnOnlyFromTheTextOnlyThreshold() {
+    ActivityPoints points = activity(Clock.systemUTC());
+
+    paidOrder(9_999L);
+    assertThat(points.reviewPoints(ORDER, true, 0)).isZero();
+    paidOrder(10_000L);
+    assertThat(points.reviewPoints(ORDER, true, 0)).isEqualTo(500L);
+  }
+
+  @Test
+  void reviewWithoutOrderFactEarnsNothing() {
+    assertThat(activity(Clock.systemUTC()).reviewPoints(ORDER, true, 0)).isZero();
   }
 
   @Test
   void reviewEarnKeyedByOrderItemSoAReplayPostsNothing() {
     when(ledger.earn(anyLong(), any(), any(), anyLong())).thenReturn(false);
 
+    paidOrder(20_000L);
     boolean granted = activity(Clock.systemUTC()).earnReview(USER, ORDER, PRODUCT, false, 30);
 
     assertThat(granted).isFalse();
@@ -54,7 +96,7 @@ class ActivityPointsTest {
             eq(USER),
             eq(LoyaltyLedger.EARN_REVIEW),
             eq("review:" + ORDER + ":" + PRODUCT),
-            eq(100L));
+            eq(1_000L));
   }
 
   @Test

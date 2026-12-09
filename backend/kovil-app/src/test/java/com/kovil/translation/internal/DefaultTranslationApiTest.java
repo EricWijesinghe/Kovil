@@ -39,7 +39,7 @@ class DefaultTranslationApiTest {
   }
 
   private static DefaultTranslationApi api(RecordingProvider provider) {
-    return new DefaultTranslationApi(provider, new TranslationCache());
+    return new DefaultTranslationApi(provider, new TranslationCache(), chars -> {});
   }
 
   @Test

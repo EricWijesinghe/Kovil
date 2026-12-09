@@ -36,7 +36,7 @@ class DefaultTranslationApiImageTest {
   }
 
   private static DefaultTranslationApi api(TranslationProvider provider) {
-    return new DefaultTranslationApi(provider, new TranslationCache());
+    return new DefaultTranslationApi(provider, new TranslationCache(), chars -> {});
   }
 
   @Test

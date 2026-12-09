@@ -21,7 +21,7 @@ class TranslationConfig {
   }
 
   @Bean
-  TranslationApi translationApi(TranslationProvider provider) {
-    return new DefaultTranslationApi(provider, new TranslationCache());
+  TranslationApi translationApi(TranslationProvider provider, TranslationUsageRecorder usage) {
+    return new DefaultTranslationApi(provider, new TranslationCache(), usage::record);
   }
 }

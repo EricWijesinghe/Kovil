@@ -8,6 +8,7 @@ import com.kovil.translation.api.TranslationResult;
 import com.kovil.translation.api.TranslationResult.Outcome;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.IntConsumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -21,10 +22,14 @@ final class DefaultTranslationApi implements TranslationApi {
 
   private final TranslationProvider provider;
   private final TranslationCache cache;
+  private final IntConsumer charsSent;
 
-  DefaultTranslationApi(TranslationProvider provider, TranslationCache cache) {
+  /** {@code charsSent} gets the source length of every provider call, for the usage meter. */
+  DefaultTranslationApi(
+      TranslationProvider provider, TranslationCache cache, IntConsumer charsSent) {
     this.provider = provider;
     this.cache = cache;
+    this.charsSent = charsSent;
   }
 
   @Override
@@ -49,6 +54,7 @@ final class DefaultTranslationApi implements TranslationApi {
       LOG.warn("translation provider failed; returning original text", e);
       return fallback(text, "provider failed");
     }
+    charsSent.accept(text.length());
     Optional<String> restored = masked.restore(translated);
     if (restored.isEmpty()) {
       LOG.warn("translation dropped or duplicated a placeholder; returning original text");

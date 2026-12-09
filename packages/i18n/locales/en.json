@@ -2391,5 +2391,8 @@
     "reasonTitle": "Change role to {role}?",
     "reasonBody": "{name} gets {role} permissions right away. Enter the reason for this change.",
     "confirm": "Change role"
-  }
+  },
+  "cc.group.benefits": "Benefits policy",
+  "benefits.stat": "This month: benefit cost {cost} KRW (coupons {coupon} + points {points}) vs commission revenue {commission} KRW",
+  "dash.translationCost": "Translation cost this month"
 }

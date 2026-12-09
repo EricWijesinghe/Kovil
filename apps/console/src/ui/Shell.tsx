@@ -25,6 +25,7 @@ const NAV = [
   { key: "funnel", icon: "filter", to: "/funnel", label: "an.title" },
   { key: "languages", icon: "doc", to: "/languages", label: "lang.title" },
   { key: "coupons", icon: "ticket", to: "/promo/coupons", label: "promo.admin.title" },
+  { key: "benefits", icon: "percent", to: "/benefits", label: "cc.group.benefits" },
   { key: "users", icon: "users", to: "/users", label: "o.users" },
   { key: "adminAccounts", icon: "user", to: "/admins", label: "adminAccounts.title" },
   { key: "audit", icon: "doc", to: "/audit", label: "o.audit" },

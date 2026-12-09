@@ -30,6 +30,30 @@ record CouponRow(
     boolean needsReview,
     List<UUID> targetProductIds) {
 
+  /** Copy with the percent, cap and minimum replaced; every other field is kept. */
+  CouponRow withTerms(int newPercent, long newCapKrw, long newMinSpendKrw) {
+    return new CouponRow(
+        id,
+        name,
+        funding,
+        sellerUserId,
+        kind,
+        valueKrw,
+        newPercent,
+        newCapKrw,
+        newMinSpendKrw,
+        startsAt,
+        endsAt,
+        perUserLimit,
+        totalQuota,
+        redeemedCount,
+        status,
+        issuanceMode,
+        issuanceOpen,
+        needsReview,
+        targetProductIds);
+  }
+
   static final String COLUMNS =
       "c.id, c.name, c.funding, c.seller_user_id, c.kind, c.value_krw, c.percent, c.cap_krw,"
           + " c.min_spend_krw, c.starts_at, c.ends_at, c.per_user_limit, c.total_quota,"

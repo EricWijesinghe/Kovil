@@ -32,6 +32,7 @@ tags:
 - name: points
 - name: price-protection
 - name: promo
+- name: benefits
 - name: referral
 - name: notifications
 - name: webhooks
@@ -4431,6 +4432,24 @@ paths:
                 $ref: '#/components/schemas/CheckoutPreview'
         '422':
           $ref: '#/components/responses/Problem'
+  /v1/admin/benefits/summary:
+    get:
+      tags:
+      - benefits
+      operationId: getAdminBenefitsSummary
+      x-permission: finance:settlement:read
+      summary: This month's benefit cost (coupons, points), commission revenue and translation cost (KRW)
+      responses:
+        '200':
+          description: BenefitsSummary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BenefitsSummary'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
   /v1/admin/coupons:
     get:
       operationId: listCoupons
@@ -7280,6 +7299,39 @@ components:
       bearerFormat: JWT
       description: ES256 access JWT (15 min). Staff tokens carry aud kovil-console and expire in 5 min.
   schemas:
+    BenefitsSummary:
+      type: object
+      required:
+      - month
+      - couponCostKrw
+      - pointsCostKrw
+      - commissionRevenueKrw
+      - translatedChars
+      - translationUnitPriceKrwPer1k
+      - translationCostKrw
+      properties:
+        month:
+          type: string
+          pattern: '^[0-9]{4}-[0-9]{2}$'
+          description: Seoul calendar month the figures cover
+        couponCostKrw:
+          type: integer
+          format: int64
+        pointsCostKrw:
+          type: integer
+          format: int64
+        commissionRevenueKrw:
+          type: integer
+          format: int64
+        translatedChars:
+          type: integer
+          format: int64
+        translationUnitPriceKrwPer1k:
+          type: integer
+          format: int64
+        translationCostKrw:
+          type: integer
+          format: int64
     DashboardLayout:
       type: object
       required:
