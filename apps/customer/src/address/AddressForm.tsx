@@ -7,7 +7,7 @@ import {
 } from "../api/address";
 import { ApiError } from "../api/client";
 import { useT } from "../i18n";
-import { applyCandidate, defaultSearchLang, type SearchLang } from "./search";
+import { applyCandidate, defaultSearchLang, koreanTwin, type SearchLang } from "./search";
 import { draftFrom } from "./addressModel";
 import { firstAddressError, toAddressRequest, type AddressField } from "./validate";
 
@@ -33,15 +33,28 @@ export function AddressForm({ token, initial, onSaved, onCancel }: {
     if (query.trim().length < 2) return;
     setMessage(null);
     try {
-      setCandidates(await searchAddress(token, query.trim(), lang));
+      const found = await searchAddress(token, query.trim(), lang);
+      setCandidates(found);
+      if (found.length === 0) setMessage(t("address.noResults"));
     } catch (e) {
       const unavailable = e instanceof ApiError && e.code === "ADDRESS_SEARCH_UNAVAILABLE";
       setMessage(unavailable ? t("address.searchUnavailable") : t("address.loadError"));
     }
   };
 
-  const pick = (c: AddressCandidate) => {
-    setDraft(applyCandidate(draft, lang, c));
+  // An English pick is saved as a Korean address: its Korean twin comes from a Korean search by postal code.
+  const koreanOf = async (c: AddressCandidate) => {
+    if (!c.zipCode) return undefined;
+    try {
+      return koreanTwin(c, await searchAddress(token, c.zipCode, "KO"));
+    } catch {
+      return undefined; // the Korean road is then typed or searched by hand (koRoadHint)
+    }
+  };
+
+  const pick = async (c: AddressCandidate) => {
+    const twin = lang === "EN" ? await koreanOf(c) : undefined;
+    setDraft((d) => applyCandidate(d, lang, c, twin));
     setCandidates([]);
   };
 
@@ -76,7 +89,7 @@ export function AddressForm({ token, initial, onSaved, onCancel }: {
       <Txt variant="caption" dim>{t("address.searchHint")}</Txt>
       <Button label={t("address.search")} kind="glass" onPress={() => void search()} />
       {candidates.map((c, i) => (
-        <Press key={`${c.zipCode ?? ""}-${i}`} onPress={() => pick(c)} accessibilityRole="button" accessibilityLabel={c.roadAddress}>
+        <Press key={`${c.zipCode ?? ""}-${i}`} onPress={() => void pick(c)} accessibilityRole="button" accessibilityLabel={c.roadAddress}>
           <View style={{ padding: space.xs, gap: 2 }}>
             <Txt variant="body">{c.roadAddress}</Txt>
             <Txt variant="caption" dim>{`${c.zipCode ?? ""}${c.jibunAddress ? ` · ${c.jibunAddress}` : ""}`}</Txt>

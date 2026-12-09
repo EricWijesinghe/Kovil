@@ -5,7 +5,7 @@ import { View } from "react-native";
 import { CartOptionSheet } from "../../../src/cart/CartOptionSheet";
 import { CartSellerGroup } from "../../../src/cart/CartSellerGroup";
 import { useCart } from "../../../src/cart/CartProvider";
-import { shippingFee, type CartLine } from "../../../src/cart/math";
+import { type CartLine } from "../../../src/cart/math";
 import { groupCart, liveLines, pruneSelection, toggleSelectAll } from "../../../src/cart/selection";
 import { RecentRail } from "../../../src/recent/RecentRail";
 import { useSession } from "../../../src/session/SessionProvider";
@@ -26,7 +26,7 @@ export default function CartScreen() {
   const liveCount = live.reduce((n, l) => n + l.qty, 0);
   const itemsKrw = live.reduce((n, l) => n + l.unitKrw * l.qty, 0);
   const groups = groupCart(lines, sellers);
-  const shipping = groups.reduce((n, g) => n + shippingFee(g.subtotalKrw), 0);
+  const shipping = groups.reduce((n, g) => n + (g.shippingKrw ?? 0), 0);
   const hasSoldOut = lines.some((l) => l.soldOut);
   const canCheckout = liveCount > 0 && !hasSoldOut;
   const onQty = (key: string, qty: number) => void setQuantity(key, qty);
@@ -56,6 +56,8 @@ export default function CartScreen() {
           key={g.id}
           name={g.name}
           subtotalKrw={g.subtotalKrw}
+          shippingKrw={g.shippingKrw}
+          freeShippingMinKrw={g.freeShippingMinKrw}
           lines={g.lines}
           selected={chosen}
           onToggle={(key) => setSelected(chosen.includes(key) ? chosen.filter((k) => k !== key) : [...chosen, key])}

@@ -19,11 +19,6 @@ export function parseStockInput(input: string): number | null {
   return Number.isSafeInteger(n) && n <= MAX_STOCK ? n : null;
 }
 
-/** Stock can be edited inline only for a single-option product; multi-option products use the options screen. */
-export function inlineStockVariant(variants: readonly { id: string; stock: number }[]): { id: string; stock: number } | null {
-  return variants.length === 1 && variants[0] ? variants[0] : null;
-}
-
 /** Sale toggle the row offers: stop a live product, resume a paused one. */
 export function saleToggle(status: SellerProductStatus): "stop" | "resume" | null {
   if (status === "LIVE") return "stop";
