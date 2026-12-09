@@ -84,7 +84,7 @@ class OrderViews {
         l.status().name(),
         l.shippedAt() == null
             ? null
-            : new Shipment(l.carrierCode(), l.trackingNo(), l.shippedAt()));
+            : new Shipment(l.carrierCode(), l.trackingNo(), l.shippedAt(), null));
   }
 
   /** Decodes a keyset cursor (the last row's UUID). Malformed input is a 422, not a 500. */
