@@ -38,6 +38,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/auth/password/verify-email/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark the address verified from the sign-up email link (single use, 24 h) */
+        post: operations["confirmEmailVerification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/password/verify-email/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a fresh verification link to the signed-in user (no-op when already verified) */
+        post: operations["resendVerificationEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/password/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Email a single-use reset link (30 min). Always 202, whether or not the email has an account */
+        post: operations["requestPasswordReset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/password/reset/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set a new password from a reset link. Ends all sessions for the account */
+        post: operations["confirmPasswordReset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/auth/password/sign-in": {
         parameters: {
             query?: never;
@@ -123,6 +191,74 @@ export interface paths {
          * @description Web sends the HttpOnly SameSite=Strict cookie and no body; mobile sends `refreshToken` in the body.
          */
         post: operations["refreshSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/sign-in-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Client ids for the social sign-in buttons; null means the provider is dormant */
+        get: operations["getSignInOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/kakao/sign-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign in with a Kakao authorization code */
+        post: operations["signInWithKakao"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/google/sign-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign in with a Google id_token from the native SDK */
+        post: operations["signInWithGoogle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/apple/sign-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign in with an Apple identity token from the native SDK */
+        post: operations["signInWithApple"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1169,26 +1305,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/seller/orders/{id}/cancel-request/approve": {
+    "/v1/seller/orders/cancel-requests": {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
+            path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Pending buyer cancel requests on the seller's orders */
+        get: operations["listSellerCancelRequests"];
         put?: never;
-        /** Approve a buyer cancel request with a full refund */
-        post: operations["approveSellerOrderCancelRequest"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/seller/orders/{id}/cancel-request/reject": {
+    "/v1/seller/orders/cancel-requests/{id}/approve": {
         parameters: {
             query?: never;
             header?: never;
@@ -1199,8 +1333,27 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Reject a buyer cancel request; only after shipment, with the tracking number */
-        post: operations["rejectSellerOrderCancelRequest"];
+        /** Approve a buyer cancel request with a full refund (before shipment only) */
+        post: operations["approveSellerCancelRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/orders/cancel-requests/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject a buyer cancel request */
+        post: operations["rejectSellerCancelRequest"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1597,6 +1750,23 @@ export interface paths {
         };
         /** Return requests on my seller orders (newest first, max 50) */
         get: operations["listSellerReturns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/returns/{id}/pickup-info": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Copy block for the return pickup (waybill, address, contact, memo, item) and the return shipping deducted from the refund */
+        get: operations["getReturnPickupInfo"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4641,6 +4811,17 @@ export interface components {
         LocaleUpdate: {
             locale: components["schemas"]["Lang"];
         };
+        EmailLinkToken: {
+            token: string;
+        };
+        PasswordResetRequest: {
+            /** Format: email */
+            email: string;
+        };
+        PasswordReset: {
+            token: string;
+            password: string;
+        };
         PasswordSignUp: {
             /** Format: email */
             email: string;
@@ -4648,6 +4829,21 @@ export interface components {
             password: string;
             name: string;
             turnstileToken?: string;
+        };
+        KakaoSignIn: {
+            code: string;
+            redirectUri: string;
+        };
+        IdTokenSignIn: {
+            idToken: string;
+        };
+        SignInOptions: {
+            /** @description Null while Kakao is dormant */
+            kakaoClientId: string | null;
+            /** @description Null while Google is dormant */
+            googleClientId: string | null;
+            /** @description Null while Apple is dormant */
+            appleClientId: string | null;
         };
         PasswordSignIn: {
             /** Format: email */
@@ -4763,6 +4959,14 @@ export interface components {
             color: string;
             stock: number;
         };
+        SizeReference: {
+            /** @description Korean size, as the seller enters it */
+            size: string;
+            us: string;
+            eu: string;
+            uk: string;
+            jp: string;
+        };
         /** @description Measurements in cm, one row per size (clothing first, ADR-030 scope) */
         SizeRow: {
             size: string;
@@ -4794,9 +4998,21 @@ export interface components {
             isNew?: boolean;
             /** @description Best-seller badge (false until a sales ranking exists) */
             isBest?: boolean;
+            /** @description Translated for the request lang when available, else the Korean original */
+            description?: string;
+            /** @description Korean original title */
+            originalTitle?: string;
+            /** @description Korean original description */
+            originalDescription?: string;
+            /** @description Original image URLs in display order */
+            originalImages?: string[];
+            /** @description True when a translated text or image exists, so the client can show the original */
+            originalAvailable?: boolean;
             images: string[];
             variants: components["schemas"]["Variant"][];
             sizeChart: components["schemas"]["SizeRow"][];
+            /** @description Reference sizes in US/EU/UK/JP for the Korean sizes this product sells (for reference only) */
+            sizeReference?: components["schemas"]["SizeReference"][];
             seller: components["schemas"]["SellerIdentity"];
             /** @description Buyer shipping fee to this seller at the product price (server quote) */
             shippingKrw: components["schemas"]["Money"];
@@ -5201,11 +5417,6 @@ export interface components {
             subtotalKrw: components["schemas"]["Money"];
             items: components["schemas"]["OrderItem"][];
             shipment: components["schemas"]["Shipment"] | null;
-            /**
-             * @description PENDING while a buyer cancel request waits for the seller
-             * @enum {string|null}
-             */
-            cancelRequest?: "PENDING" | null;
         };
         SellerOrderPage: components["schemas"]["CursorPageInfo"] & {
             items: components["schemas"]["SellerOrder"][];
@@ -5219,8 +5430,12 @@ export interface components {
             /** @enum {string} */
             reasonCode: "OUT_OF_STOCK" | "RESTOCK_DELAY" | "DEFECT_FOUND" | "OTHER";
         };
-        CancelRejectRequest: {
-            trackingNo: string;
+        SellerCancelRequest: {
+            id: components["schemas"]["Id"];
+            orderId: components["schemas"]["Id"];
+            reasonCode: string;
+            /** Format: date-time */
+            requestedAt: string;
         };
         Order: {
             id: components["schemas"]["Id"];
@@ -5423,7 +5638,7 @@ export interface components {
         /** @enum {string} */
         ReturnKind: "RETURN" | "EXCHANGE";
         /** @enum {string} */
-        ReturnReason: "SIZE_MISMATCH" | "DEFECTIVE" | "WRONG_ITEM" | "NOT_AS_DESCRIBED" | "CHANGED_MIND";
+        ReturnReason: "SIZE_MISMATCH" | "DEFECTIVE" | "WRONG_ITEM" | "NOT_AS_DESCRIBED" | "CHANGED_MIND" | "ARRIVED_LATE";
         /** @enum {string} */
         ReturnStatus: "REQUESTED" | "REJECTED" | "APPROVED" | "PICKUP_SCHEDULED" | "RECEIVED" | "COMPLETED" | "INSPECTION_FAILED";
         /** @enum {string} */
@@ -5547,6 +5762,12 @@ export interface components {
              * @description Business-day escalation deadline after a help request
              */
             helpEscalationDueAt?: string | null;
+        };
+        ReturnPickupInfo: {
+            /** @description Korean text to paste into the courier collection form */
+            copyText: string;
+            /** @description Return shipping the buyer bears, deducted from the refund (CHANGED_MIND only) */
+            returnShippingDeductionKrw: number;
         };
         PickupRequest: {
             carrier: components["schemas"]["CarrierCode"];
@@ -6772,6 +6993,118 @@ export interface operations {
             default: components["responses"]["Problem"];
         };
     };
+    confirmEmailVerification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailLinkToken"];
+            };
+        };
+        responses: {
+            /** @description Verified */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Link invalid or expired (code EMAIL_LINK_INVALID) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: components["responses"]["Problem"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    resendVerificationEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted; the email is sent when the account has one */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Problem"];
+            429: components["responses"]["Problem"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    requestPasswordReset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordResetRequest"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["Problem"];
+            429: components["responses"]["Problem"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    confirmPasswordReset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordReset"];
+            };
+        };
+        responses: {
+            /** @description Password replaced */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Link invalid or expired (EMAIL_LINK_INVALID), or password too common (PASSWORD_BREACHED) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: components["responses"]["Problem"];
+            default: components["responses"]["Problem"];
+        };
+    };
     signInWithPassword: {
         parameters: {
             query?: never;
@@ -6961,6 +7294,206 @@ export interface operations {
                 };
             };
             default: components["responses"]["Problem"];
+        };
+    };
+    getSignInOptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sign-in options */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInOptions"];
+                };
+            };
+        };
+    };
+    signInWithKakao: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KakaoSignIn"];
+            };
+        };
+        responses: {
+            /** @description Session issued */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Session"];
+                };
+            };
+            /** @description Token rejected (code INVALID_CREDENTIALS) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Email already has an account; sign in with email first (code EMAIL_TAKEN) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Per-IP social sign-in limit reached */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Kakao sign-in not configured (code SERVICE_UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    signInWithGoogle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IdTokenSignIn"];
+            };
+        };
+        responses: {
+            /** @description Session issued */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Session"];
+                };
+            };
+            /** @description Token rejected (code INVALID_CREDENTIALS) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Email already has an account; sign in with email first (code EMAIL_TAKEN) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Per-IP social sign-in limit reached */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Google sign-in not configured (code SERVICE_UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    signInWithApple: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IdTokenSignIn"];
+            };
+        };
+        responses: {
+            /** @description Session issued */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Session"];
+                };
+            };
+            /** @description Token rejected (code INVALID_CREDENTIALS) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Email already has an account; sign in with email first (code EMAIL_TAKEN) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Per-IP social sign-in limit reached */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Apple sign-in not configured (code SERVICE_UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
         };
     };
     logout: {
@@ -8891,7 +9424,28 @@ export interface operations {
             default: components["responses"]["Problem"];
         };
     };
-    approveSellerOrderCancelRequest: {
+    listSellerCancelRequests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Pending requests, oldest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerCancelRequest"][];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    approveSellerCancelRequest: {
         parameters: {
             query?: never;
             header?: never;
@@ -8902,17 +9456,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Updated seller order */
-            200: {
+            /** @description Approved; the order is cancelled and refunded */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["SellerOrder"];
-                };
+                content?: never;
             };
             404: components["responses"]["Problem"];
-            /** @description No pending request, or already shipped (ORDER_STATE_CONFLICT) */
+            /** @description Already shipped, or a multi-seller order (ORDER_STATE_CONFLICT) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -8924,7 +9476,7 @@ export interface operations {
             default: components["responses"]["Problem"];
         };
     };
-    rejectSellerOrderCancelRequest: {
+    rejectSellerCancelRequest: {
         parameters: {
             query?: never;
             header?: never;
@@ -8933,31 +9485,16 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CancelRejectRequest"];
-            };
-        };
+        requestBody?: never;
         responses: {
-            /** @description Updated seller order */
-            200: {
+            /** @description Rejected */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["SellerOrder"];
-                };
+                content?: never;
             };
             404: components["responses"]["Problem"];
-            /** @description No pending request, or not shipped with this tracking number (ORDER_STATE_CONFLICT) */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
             default: components["responses"]["Problem"];
         };
     };
@@ -9601,6 +10138,8 @@ export interface operations {
             query: {
                 /** @description Comma-separated lineId:qty pairs */
                 lines: string;
+                /** @description Claim reason. Size fit and change of mind charge the buyer round-trip return shipping (shippingKrw) and deduct it from the refund. */
+                reason?: components["schemas"]["ReturnReason"];
             };
             header?: never;
             path: {
@@ -9724,6 +10263,30 @@ export interface operations {
             };
             401: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
+        };
+    };
+    getReturnPickupInfo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Pickup info */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReturnPickupInfo"];
+                };
+            };
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
         };
     };
     approveReturn: {

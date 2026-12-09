@@ -28,6 +28,8 @@ subprojects {
 
     tasks.withType<Test>().configureEach {
         useJUnitPlatform()
+        // Default 512m worker heap ran out (OutOfMemoryError) once the IT suite grew.
+        maxHeapSize = "2g"
         systemProperty("user.timezone", "UTC")
         testLogging {
             events("failed")

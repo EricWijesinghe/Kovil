@@ -23,9 +23,10 @@ export type SellerOrder = {
   subtotalKrw: number;
   items: SellerOrderItem[];
   shipment: { carrierCode: string; trackingNo: string; shippedAt: string } | null;
-  /** PENDING while a buyer cancel request waits for the seller. */
-  cancelRequest?: "PENDING" | null;
 };
+
+/** A buyer's pending cancel request on one of the seller's orders (GET /v1/seller/orders/cancel-requests). */
+export type SellerCancelRequest = { id: string; orderId: string; reasonCode: string; requestedAt: string };
 
 export type CursorPage<T> = { items: T[]; nextCursor: string | null };
 
@@ -41,7 +42,7 @@ export class SellerApiError extends Error {
 async function sellerFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(`${apiBase()}${path}`, { ...init, credentials: "include", cache: "no-store" });
   if (!res.ok) throw new SellerApiError(res.status, path);
-  return (await res.json()) as T;
+  return (res.status === 204 ? undefined : await res.json()) as T;
 }
 
 export const listSellerOrders = (limit = 50): Promise<CursorPage<SellerOrder>> =>
@@ -59,17 +60,16 @@ export const soldOutSellerOrder = (id: string, reasonCode: string): Promise<Sell
     body: JSON.stringify({ reasonCode }),
   });
 
-/** Approve a buyer cancel request with a full refund (S-24). */
-export const approveSellerCancelRequest = (id: string): Promise<SellerOrder> =>
-  sellerFetch(`/v1/seller/orders/${encodeURIComponent(id)}/cancel-request/approve`, { method: "POST" });
+export const listSellerCancelRequests = (): Promise<SellerCancelRequest[]> =>
+  sellerFetch("/v1/seller/orders/cancel-requests");
 
-/** Reject a buyer cancel request after shipment, with the tracking number on record (S-24). */
-export const rejectSellerCancelRequest = (id: string, trackingNo: string): Promise<SellerOrder> =>
-  sellerFetch(`/v1/seller/orders/${encodeURIComponent(id)}/cancel-request/reject`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ trackingNo }),
-  });
+/** Approve a buyer cancel request with a full refund; the server refuses once the order has shipped (S-24). */
+export const approveSellerCancelRequest = (requestId: string): Promise<void> =>
+  sellerFetch(`/v1/seller/orders/cancel-requests/${encodeURIComponent(requestId)}/approve`, { method: "POST" });
+
+/** Reject a buyer cancel request (S-24). */
+export const rejectSellerCancelRequest = (requestId: string): Promise<void> =>
+  sellerFetch(`/v1/seller/orders/cancel-requests/${encodeURIComponent(requestId)}/reject`, { method: "POST" });
 
 export const countSellerReturns = async (status: "REQUESTED"): Promise<number> => {
   const rows = await sellerFetch<unknown[]>(`/v1/seller/returns?status=${status}`);

@@ -16,9 +16,7 @@
     "requested": "Cancel requested",
     "approve": "Approve and refund",
     "reject": "Reject request",
-    "rejectHelp": "Rejecting is only possible after shipping. Enter the tracking number on record to reject.",
-    "errorTracking": "The tracking number must match the one on record.",
-    "trackingNo": "Tracking number"
+    "approveHelp": "Approving refunds the buyer in full. It is no longer possible once the order has shipped."
   },
   "sellerChat": {
     "threads": "Chats",

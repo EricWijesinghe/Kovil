@@ -5,6 +5,7 @@ import { formatKrw } from "@/lib/price";
 import { listSellerOrders, type SellerOrder, type SellerOrderStatus } from "@/lib/seller/mobile/api";
 import { sellerT } from "@/lib/seller/mobile/i18n";
 import { ConfirmOrderButton } from "./ConfirmOrderButton";
+import { SellerCancelRequests } from "./SellerCancelRequests";
 import { SellerOrderActions } from "./SellerOrderActions";
 
 type TabKey = "all" | "new" | "preparing" | "shipped";
@@ -88,6 +89,7 @@ export function SellerOrders({ locale }: { locale: string }) {
   return (
     <section className="k-seller-orders">
       <h1>{sellerT(locale, "seller.orders.title")}</h1>
+      <SellerCancelRequests locale={locale} />
       <div className="k-seller-tabs-status" role="tablist">
         {TABS.map((t) => (
           <button

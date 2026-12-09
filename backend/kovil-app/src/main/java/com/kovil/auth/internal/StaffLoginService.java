@@ -110,7 +110,9 @@ public class StaffLoginService {
     }
     UserAccount user =
         accounts.findById(challenge.userId()).orElseThrow(StaffLoginService::invalid);
-    if (!verifyTotp(user.id(), code)) {
+    // A recovery code is the fallback for a lost authenticator; each one works once.
+    if (!verifyTotp(user.id(), code)
+        && !identities.consumeRecoveryCode(user.id(), StaffRecoveryCodes.hash(code))) {
       events.record(user.id(), LoginEvents.Method.TOTP, LoginEvents.Outcome.FAILURE, info);
       throw invalid();
     }
