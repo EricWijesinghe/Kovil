@@ -124,4 +124,10 @@ public final class SellerDtos {
       int blockDays,
       Instant exposureBlockedUntil,
       List<WarningEntry> history) {}
+
+  /**
+   * Short-lived link to one KYC document. Staff only; never cached (see
+   * AdminSellerDocumentController).
+   */
+  public record KycDocumentLink(String docType, String url, Instant expiresAt) {}
 }

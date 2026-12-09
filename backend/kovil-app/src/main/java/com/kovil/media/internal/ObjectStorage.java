@@ -14,6 +14,9 @@ interface ObjectStorage {
 
   String presignGet(String key, Duration ttl);
 
+  /** Presigned GET that tells the browser and any cache not to store the object. */
+  String presignGetNoStore(String key, Duration ttl);
+
   Optional<StoredObject> head(String key);
 
   byte[] read(String key);
