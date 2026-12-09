@@ -21,19 +21,19 @@ public class LoyaltyService implements LoyaltyApi, PointsRedemptionRule {
   private final LoyaltyQueryRepository queries;
   private final Clock clock;
   private final LoyaltyReversals reversals;
-  private final LoyaltyPointsProperties props;
+  private final PointsPolicyStore policy;
 
   LoyaltyService(
       LoyaltyLedger ledger,
       LoyaltyQueryRepository queries,
       Clock clock,
       LoyaltyReversals reversals,
-      LoyaltyPointsProperties props) {
+      PointsPolicyStore policy) {
     this.reversals = reversals;
     this.ledger = ledger;
     this.queries = queries;
     this.clock = clock;
-    this.props = props;
+    this.policy = policy;
   }
 
   @Override
@@ -54,8 +54,9 @@ public class LoyaltyService implements LoyaltyApi, PointsRedemptionRule {
 
   @Override
   public void requireRedeemable(long points, long orderTotalKrw) {
-    if (points < props.minUsePoints()) {
-      throw LoyaltyErrors.belowMinimumUse(props.minUsePoints());
+    long minUse = policy.current().minUsePoints();
+    if (points < minUse) {
+      throw LoyaltyErrors.belowMinimumUse(minUse);
     }
     long cap = LoyaltyPolicy.maxSpendFor(orderTotalKrw);
     if (points > cap) {

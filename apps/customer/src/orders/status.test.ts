@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { businessDaysBetween, canCancel, canStartClaim, isSoldOut, paidPhase, priceRows, shipmentLabel } from "./status";
+import { addBusinessDays, businessDaysBetween, canCancel, canStartClaim, DISPATCH_BUSINESS_DAYS, isSoldOut, paidPhase, priceRows, shipmentLabel } from "./status";
 import type { Order, Shipment } from "../api/commerceTypes";
 
 const order = (status: Order["status"], sellerStatus: Order["sellers"][number]["status"]): Pick<Order, "status" | "sellers"> => ({
@@ -81,5 +81,14 @@ describe("priceRows", () => {
       { key: "coupon", krw: -5_000 },
       { key: "points", krw: -1_000 },
     ]);
+  });
+});
+
+describe("addBusinessDays", () => {
+  it("skips the weekend when counting the dispatch deadline", () => {
+    // 2026-12-09 is a Wednesday; +2 business days is Friday 2026-12-11.
+    expect(addBusinessDays(new Date("2026-12-09T10:00:00Z"), DISPATCH_BUSINESS_DAYS).toISOString().slice(0, 10)).toBe("2026-12-11");
+    // Friday +2 lands on Tuesday.
+    expect(addBusinessDays(new Date("2026-12-11T10:00:00Z"), 2).toISOString().slice(0, 10)).toBe("2026-12-15");
   });
 });

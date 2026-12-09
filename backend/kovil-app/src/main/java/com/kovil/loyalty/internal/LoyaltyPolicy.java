@@ -11,7 +11,6 @@ final class LoyaltyPolicy {
   static final long MAX_SPEND_BP = 5_000L;
 
   static final long CHECKIN_REWARD = 10L;
-  static final int EXPIRY_MONTHS = 12;
 
   /** Window for the "expiring soon" amount on the points screen. */
   static final int EXPIRY_NOTICE_DAYS = 30;

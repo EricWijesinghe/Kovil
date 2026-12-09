@@ -23,8 +23,8 @@ class LoyaltyPolicyTest {
   }
 
   @Test
-  void expiryIsTwelveMonthsOutOfUtc() {
-    assertThat(LoyaltyLedger.expiry(Instant.parse("2026-01-31T00:00:00Z")))
+  void expiryAddsTheConfiguredMonthsOutOfUtc() {
+    assertThat(LoyaltyLedger.expiry(Instant.parse("2026-01-31T00:00:00Z"), 12))
         .isEqualTo(Instant.parse("2027-01-31T00:00:00Z"));
   }
 }

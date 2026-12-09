@@ -47,17 +47,18 @@ class LoyaltyExpiringNoticeIT extends PostgresIntegrationTest {
         .single();
   }
 
-  /** Earns at a time whose 12-month lot lapses {@code daysAfterNow} days after NOW. */
+  /** Earns at a time whose policy-length lot lapses {@code daysAfterNow} days after NOW. */
   private static void earnExpiringIn(long user, long daysAfterNow, long points, String key) {
     Instant earnedAt =
         NOW.plusSeconds(daysAfterNow * 86_400L)
             .atZone(ZoneOffset.UTC)
-            .minusMonths(LoyaltyPolicy.EXPIRY_MONTHS)
+            .minusMonths(new PointsPolicyStore(jdbc).current().expiryMonths())
             .toInstant();
     LoyaltyLedgerRepository repo = new LoyaltyLedgerRepository(jdbc);
     tx.executeWithoutResult(
         s ->
-            new LoyaltyLedger(repo, Clock.fixed(earnedAt, ZoneOffset.UTC))
+            new LoyaltyLedger(
+                    repo, Clock.fixed(earnedAt, ZoneOffset.UTC), new PointsPolicyStore(jdbc))
                 .earn(user, "EARN_CHECKIN", key, points));
   }
 

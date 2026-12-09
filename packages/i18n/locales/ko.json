@@ -110,6 +110,11 @@
     "today": "오늘"
   },
   "st": {
+    "PROPOSED": "제안됨",
+    "SENT": "발송됨",
+    "FAILED": "실패",
+    "OPEN": "열림",
+    "BLOCKED": "차단됨",
     "DRAFT": "임시 저장",
     "PENDING_REVIEW": "검토 중",
     "REJECTED": "반려됨",
@@ -150,7 +155,16 @@
     "noOrders": "주문 내역이 없어요",
     "signInToCheckout": "로그인 후 결제할 수 있어요"
   },
+  "fin.title": "재무",
+  "lang.title": "언어",
+  "chatDeadline.navLabel": "채팅 에스컬레이션",
+  "chatDeadline.title": "채팅 에스컬레이션",
+  "chatDeadline.badge": "에스컬레이션",
+  "cn.adminChip": "ADMIN",
+  "cn.switchLanguage": "언어 전환",
   "cn": {
+    "loading": "불러오는 중…",
+    "retry": "다시 시도",
     "signIn": "콘솔 로그인",
     "email": "직원 이메일",
     "emailPlaceholder": "name@kovil.example",
@@ -309,7 +323,23 @@
     }
   },
   "shop": {
-    "search": "검색",
+    "search": {
+      "recent": "최근 검색어",
+      "noRecent": "아직 최근 검색어가 없어요",
+      "clear": "지우기",
+      "popular": "Kovil 인기 검색어",
+      "correctedFor": "\"{query}\" 검색 결과",
+      "insteadOf": "대신 \"{query}\" 검색",
+      "noResultsTitle": "검색 결과가 없어요",
+      "noResultsBody": "검색어를 줄이거나 아는 분께 물어보세요.",
+      "similar": "비슷한 상품",
+      "askCommunity": "커뮤니티에 질문하기",
+      "askTitle": "커뮤니티에 질문하기",
+      "askPlaceholder": "사이즈, 코디, 핏을 물어보세요",
+      "askSubmit": "질문 올리기",
+      "askError": "질문을 올리지 못했어요. 다시 시도해 주세요."
+    },
+    "shipEstimateA11y": "영업일 {min}–{max}일 내 발송",
     "home": "홈",
     "browse": "둘러보기",
     "cart": "장바구니",
@@ -322,7 +352,6 @@
     "curated": "추천 상품",
     "tagline": "새로운 핏, 합리적인 가격",
     "seeNew": "신상품 보기",
-    "bannerSlot": "캠페인 배너",
     "empty": "아직 상품이 없습니다",
     "loadError": "불러오지 못했습니다. 연결을 확인해 주세요.",
     "retry": "다시 시도",
@@ -438,7 +467,8 @@
     },
     "address": "주소",
     "contact": "연락처",
-    "forReference": "인치 값은 참고용입니다."
+    "forReference": "인치 값은 참고용입니다.",
+    "bannerSlot": "캠페인 배너"
   },
   "auth": {
     "signIn": "로그인",
@@ -466,7 +496,15 @@
       "PHONE_INVALID": "올바른 휴대폰 번호를 입력해 주세요.",
       "EMAIL_TAKEN": "이미 가입된 이메일입니다. 로그인해 주세요.",
       "AGE_RESTRICTED": "만 14세 이상만 가입할 수 있습니다. 생년월일(YYYY-MM-DD)을 확인해 주세요.",
-      "CONSENT_REQUIRED": "필수 약관에 동의해야 가입할 수 있습니다."
+      "CONSENT_REQUIRED": "필수 약관에 동의해야 가입할 수 있습니다.",
+      "PASSWORD_TOO_SHORT": "비밀번호는 10자 이상이어야 해요.",
+      "EMAIL_TAKEN_KAKAO": "이 이메일은 카카오로 가입되어 있어요.",
+      "EMAIL_TAKEN_EMAIL_CODE": "이 이메일은 이메일 인증번호로 로그인해요.",
+      "EMAIL_LINK_INVALID": "링크가 잘못되었거나 만료되었어요. 새 링크를 요청해 주세요.",
+      "INVALID_CREDENTIALS": "이메일 또는 비밀번호가 맞지 않아요.",
+      "ACCOUNT_LOCKED": "잘못된 시도가 너무 많아요. 15분 후 다시 시도하거나 비밀번호를 재설정해 주세요.",
+      "PASSWORD_BREACHED": "너무 흔한 비밀번호예요. 다른 비밀번호를 선택해 주세요.",
+      "RATE_LIMITED": "요청이 너무 많아요. 잠시 후 다시 시도해 주세요."
     },
     "birthDate": "생년월일",
     "consent": {
@@ -480,6 +518,55 @@
       "apple": "Apple",
       "email": "이메일",
       "notAvailable": "아직 사용할 수 없어요"
+    },
+    "rules": {
+      "minLength": "10자 이상"
+    },
+    "forgot": {
+      "link": "비밀번호를 잊으셨나요?",
+      "title": "비밀번호 재설정",
+      "body": "이메일을 입력하면 재설정 링크를 보내드려요.",
+      "send": "재설정 링크 보내기",
+      "sent": "재설정 링크를 보냈어요. 30분 후 만료됩니다.",
+      "back": "로그인으로 돌아가기"
+    },
+    "inbox": {
+      "title": "받은편지함을 확인해 주세요",
+      "body": "{email}(으)로 링크를 보냈어요. 링크를 눌러 가입을 완료하세요.",
+      "resend": "메일 다시 보내기",
+      "resendIn": "{time} 후 재발송",
+      "changeEmail": "이메일 변경",
+      "didntGet": "메일을 받지 못하셨나요?"
+    },
+    "age": {
+      "title": "만 14세 이상만 가입할 수 있어요",
+      "body": "만 14세 미만은 가입할 수 없어요. 상품과 커뮤니티는 계속 둘러볼 수 있어요.",
+      "keepBrowsing": "둘러보기"
+    },
+    "terms": {
+      "view": "약관 보기",
+      "title": "이용약관",
+      "disputeNotice": "번역본입니다. 내용이 다를 경우 한국어 원문이 우선합니다.",
+      "tab": {
+        "translated": "English",
+        "original": "한국어 원문"
+      },
+      "body": {
+        "translated": "제1조 (목적): 이 약관은 Kovil 쇼핑 서비스 이용과 관련해 Kovil과 회원 사이의 권리와 의무를 정합니다.",
+        "original": "한국어 원문은 법률 검토 후 출시 전에 게시됩니다."
+      }
+    },
+    "taken": {
+      "title": "가입된 계정이 있어요",
+      "kakao": "카카오로 로그인",
+      "emailCode": "이메일 인증번호로 로그인"
+    },
+    "reset": {
+      "title": "새 비밀번호 설정",
+      "body": "계정에 사용할 새 비밀번호를 입력해 주세요.",
+      "save": "새 비밀번호 저장",
+      "done": "비밀번호를 변경했어요. 새 비밀번호로 로그인해 주세요.",
+      "login": "로그인으로 이동"
     }
   },
   "seller": {
@@ -659,6 +746,8 @@
     "selectAddress": "배송지 선택 (준비 중)",
     "paying": "결제창을 여는 중…",
     "payNow": "결제하기",
+    "bankAppNotice": "은행 앱에서 결제 인증을 요청할 수 있습니다.",
+    "mailOrderIntermediary": "Kovil은 통신판매중개자이며, 상품에 대한 책임은 판매자에게 있습니다.",
     "checkoutError": "결제를 시작하지 못했습니다. 장바구니를 확인하고 다시 시도해 주세요.",
     "nativePaymentPending": "앱 내 결제는 아직 지원되지 않습니다. 웹에서 결제해 주세요.",
     "paymentsSettingUp": "결제 준비 중입니다. 잠시 후 다시 시도해 주세요.",
@@ -936,6 +1025,7 @@
     "openDetail": "{kind} 신청 열기",
     "requestTitle": "반품 또는 교환 신청",
     "quoteTitle": "환불 내역",
+    "refundProRata": "환불은 실제 결제 금액에 비례해 계산됩니다. 쿠폰은 환불되지 않습니다.",
     "quoteGross": "반품 상품 금액",
     "quoteRecovery": "적용되지 않는 쿠폰 할인",
     "quoteWithdrawn": "이 주문의 나머지 상품에는 쿠폰이 더 이상 적용되지 않습니다.",
@@ -950,7 +1040,29 @@
     "qty": "수량",
     "exchangeSize": "교환 사이즈 및 색상",
     "exchangeUnavailable": "이 상품은 아직 교환 사이즈를 선택할 수 없습니다.",
-    "photos": "사진 첨부 (준비 중)",
+    "photos": "사진 첨부",
+    "quoteShipping": "구매자 부담 반품 배송비",
+    "claim": {
+      "step": "{total}단계 중 {n}단계",
+      "product": "어떤 상품인가요?",
+      "type": "무엇을 원하시나요?",
+      "back": "이전",
+      "next": "다음",
+      "cancel": "취소",
+      "send": "판매자에게 보내기",
+      "help": "기타 문의",
+      "payer": {
+        "BUYER": "{amount} 구매자 부담 (왕복)",
+        "SELLER": "판매자 부담"
+      },
+      "payerLabel": "반품 배송비",
+      "photosTitle": "사진 첨부",
+      "photosRequired": "불량·오배송은 사진이 있어야 다음으로 넘어갈 수 있어요.",
+      "noteLabel": "추가 설명 (선택)",
+      "summary": "클레임 요약",
+      "qtyOf": "수량 {qty}",
+      "refundOriginal": "환불은 원래 결제 수단으로 돌아가요."
+    },
     "refundAccountTitle": "환불 계좌 (가상계좌 결제)",
     "refundAccountHint": "환불금은 본인 명의 이 계좌로 입금됩니다.",
     "refundBank": "은행 코드 (2~3자리)",
@@ -966,7 +1078,8 @@
       "DEFECTIVE": "불량",
       "WRONG_ITEM": "다른 상품 배송",
       "NOT_AS_DESCRIBED": "상품 설명과 다름",
-      "CHANGED_MIND": "단순 변심"
+      "CHANGED_MIND": "단순 변심",
+      "ARRIVED_LATE": "배송이 늦게 도착"
     },
     "status": {
       "REQUESTED": "신청 접수",
@@ -1287,7 +1400,7 @@
       "percentOff": "{{percent}}% 할인",
       "sellerFunded": "판매자 쿠폰",
       "platformFunded": "플랫폼 쿠폰",
-      "expiringSoon": "{days}일 안에 만료되는 쿠폰이 {count}개 있어요",
+      "expiringSoon": "{{days}}일 안에 만료되는 쿠폰이 {{count}}장 있습니다. 만료 전에 사용하세요.",
       "stateTabs": {
         "available": "사용 가능",
         "used": "사용 완료",
@@ -1390,6 +1503,7 @@
     }
   },
   "purchase": {
+    "cancel": "취소",
     "confirm": "구매확정",
     "confirmTitle": "구매를 확정하시겠습니까?",
     "confirmBody": "상품을 받으셨다면 확정해 주세요. 확정 후 판매자 정산금이 지급 대상이 됩니다.",
@@ -1515,7 +1629,7 @@
         "a": "설정에서 프로필, 휴대폰 번호, 알림 설정을 변경할 수 있어요."
       }
     },
-    "openNew": "문의하기",
+    "openNew": "Kovil과 채팅",
     "sellerSilent": {
       "q": "판매자가 답하지 않아요",
       "a": "주문을 열고 \"판매자가 답하지 않아요\"를 누르세요. 구매확정 전까지 쓸 수 있어요. 구매확정 후에는 주문 채팅으로 판매자에게 문의해 주세요.",
@@ -1701,6 +1815,13 @@
     "retry": "다시 시도",
     "openMoney": "정산",
     "openQna": "상품 문의",
+    "today": {
+      "title": "오늘 할 일",
+      "newOrders": "신규 주문",
+      "invoiceMissing": "송장 미입력",
+      "questions": "답장 대기 질문",
+      "lowStock": "재고 부족"
+    },
     "kpi": {
       "gmv": "거래액",
       "orders": "주문",
@@ -2160,7 +2281,14 @@
     "cancel": "취소",
     "open": "열기",
     "moveUp": "위로",
-    "moveDown": "아래로"
+    "moveDown": "아래로",
+    "productsToday": "오늘 등록 상품",
+    "trackingAnomalies": "배송 추적 이상",
+    "chatsOverdue": "응답 지연 판매자 채팅",
+    "claimMediation": "클레임 중재",
+    "anomaly": {
+      "breakdown": "미입력 {missing} · 미집하 {uncollected} · 기타 {other}"
+    }
   },
   "health": {
     "title": "시스템 상태",
@@ -2426,11 +2554,50 @@
     "reasonBody": "{name}님은 즉시 {role} 권한을 갖습니다. 변경 사유를 입력하세요.",
     "confirm": "역할 변경"
   },
+  "today.title": "오늘 등록 상품",
+  "today.dateLabel": "날짜",
+  "today.jumpToday": "오늘",
+  "today.empty": "이 날 등록된 상품이 없어요.",
+  "today.sizeLine": "KR {kr} → US {us} · EU {eu} · UK {uk} · JP {jp} (참고)",
+  "dash.productsToday": "오늘 등록 상품",
+  "ops.sellers.loading": "판매자 정보를 불러오는 중이에요",
+  "ops.sellers.retry": "다시 시도",
+  "ops.sellers.back": "판매자 목록으로",
+  "ops.sellers.contact.title": "담당자 연락처",
+  "ops.sellers.contact.none": "등록된 연락처가 없어요.",
+  "ops.sellers.metrics.title": "품질 지표 (최근 30일)",
+  "ops.sellers.metrics.soldOut": "품절률",
+  "ops.sellers.metrics.soldOutSub": "기준 {limit}% · 주문 {orders}건 중 {cancels}건",
+  "ops.sellers.metrics.claims": "클레임률",
+  "ops.sellers.metrics.claimsSub": "클레임 {claims}건",
+  "ops.sellers.metrics.warnings": "경고",
+  "ops.sellers.metrics.warningsSub": "누적이에요. 한도에 도달하면 신규 상품 노출이 제한돼요.",
+  "ops.sellers.metrics.exposure": "노출 제한",
+  "ops.sellers.metrics.exposureNone": "없음",
+  "ops.sellers.metrics.exposureSub": "이 날짜까지 신규 상품 노출이 제한돼요",
+  "ops.sellers.metrics.pending": "응답 시간과 발송 지연 지표는 아직 수집하지 않아요.",
+  "ops.sellers.metrics.warningHistory": "경고 이력",
+  "ops.sellers.metrics.noWarnings": "경고 이력이 없어요.",
+  "ops.sellers.warning.SOLD_OUT_WARNING": "품절 경고",
+  "ops.sellers.sanction.heading": "제재",
+  "ops.sellers.sanction.hint": "제재는 즉시 적용되며 사유가 필요해요.",
+  "ops.sellers.sanction.done": "제재를 적용했어요.",
+  "ops.sellers.sanction.confirm": "제재 확인",
+  "ops.sellers.sanction.action.WARN": "경고",
+  "ops.sellers.sanction.action.SELLING_SUSPENSION": "판매 정지",
+  "ops.sellers.sanction.action.ACCOUNT_SUSPENSION": "계정 정지",
+  "ops.sellers.sanction.title.WARN": "판매자 경고",
+  "ops.sellers.sanction.title.SELLING_SUSPENSION": "판매 정지",
+  "ops.sellers.sanction.title.ACCOUNT_SUSPENSION": "계정 정지",
+  "ops.sellers.sanction.body.WARN": "경고 내용이 판매자 이력에 기록돼요.",
+  "ops.sellers.sanction.body.SELLING_SUSPENSION": "모든 상품이 즉시 비노출돼요. 진행 중인 주문은 계속 처리해야 해요.",
+  "ops.sellers.sanction.body.ACCOUNT_SUSPENSION": "판매자 계정이 정지돼요. 진행 중인 주문은 계속 처리해야 해요.",
   "fees": {
     "title": "수수료",
     "tab": {
       "commission": "판매수수료",
-      "payment": "결제수수료"
+      "payment": "결제수수료",
+      "history": "요율 이력"
     },
     "defaultRate": "기본 (전체 카테고리)",
     "categoryLabel": "카테고리 #{id}",
@@ -2533,6 +2700,238 @@
       "sum": "가중치 합은 1.00이어야 함",
       "exploreEvery": "탐험 비율은 2~20 사이의 정수여야 함",
       "newExposureDays": "노출 기간은 1~30 사이의 정수여야 함"
+    }
+  },
+  "signupFlow": {
+    "terms": {
+      "title": "약관 동의",
+      "all": "전체 동의",
+      "terms": "[필수] 이용약관",
+      "privacy": "[필수] 개인정보 처리방침",
+      "marketing": "[선택] 마케팅 정보 수신",
+      "hint": "필수 항목에 동의해야 계속할 수 있어요.",
+      "next": "계속"
+    },
+    "verify": {
+      "title": "이메일 인증",
+      "heading": "받은편지함을 확인해 주세요",
+      "continue": "계속",
+      "confirmed": "이메일 인증이 완료되었어요.",
+      "confirming": "이메일을 인증하고 있어요…"
+    }
+  },
+  "pdp": {
+    "details": "상세 정보",
+    "chip": {
+      "translated": "번역됨 · 원문 보기",
+      "original": "원문 · 영어로 보기"
+    }
+  },
+  "dash.kpi.delayedReplyChats": "답변 지연 채팅",
+  "dash.kpi.helpRequests": "도움 요청",
+  "dash.kpi.trackingAnomalies": "배송 추적 이상",
+  "dash.kpi.reportedPosts": "신고 게시글",
+  "dash.kpi.sellerApplications": "판매자 신청",
+  "dash.trend.title": "최근 14일",
+  "dash.trend.aria": "최근 14일 일별 건수 선 그래프",
+  "security.title": "보안 설정",
+  "security.totp.title": "인증 앱 (TOTP)",
+  "security.totp.intro": "인증 앱으로 QR 코드를 스캔한 뒤 앱에 표시된 6자리 코드를 입력하세요.",
+  "security.totp.qrAlt": "인증 앱용 QR 코드",
+  "security.totp.start": "설정 시작",
+  "security.totp.secret": "수동 입력 키",
+  "security.totp.code": "6자리 코드",
+  "security.totp.confirm": "확인 후 사용",
+  "security.totp.enabled": "이 계정은 인증 앱이 켜져 있습니다.",
+  "security.recovery.title": "복구 코드",
+  "security.recovery.intro": "각 코드는 한 번만 사용할 수 있으며, 인증 앱을 쓸 수 없을 때 로그인에 씁니다. 안전하게 보관하세요. 지금만 표시됩니다.",
+  "security.recovery.done": "코드를 저장했습니다",
+  "security.passkey.title": "패스키",
+  "security.passkey.intro": "이 기기의 지문, 얼굴 인식 또는 보안 키로 로그인합니다.",
+  "security.passkey.add": "패스키 등록",
+  "security.passkey.done": "패스키가 등록되었습니다.",
+  "ao": {
+    "tab": {
+      "all": "전체 주문",
+      "MISSING_ENTRY": "송장 미입력",
+      "NOT_COLLECTED_48H": "집하 미확인 (48시간)",
+      "DELIVERED_NO_COLLECTION": "집하 없이 배송 완료",
+      "DUPLICATE_TRACKING": "송장 중복"
+    },
+    "type": {
+      "MISSING_ENTRY": "발송 기한이 지났는데 송장이 없음",
+      "NOT_COLLECTED_48H": "송장 입력 후 48시간 동안 집하 기록 없음",
+      "DELIVERED_NO_COLLECTION": "집하 기록 없이 배송 완료",
+      "DUPLICATE_TRACKING": "같은 송장 번호가 다른 주문에도 사용됨"
+    },
+    "orderNo": "주문번호",
+    "trackingNo": "송장번호",
+    "sellerId": "판매자 ID",
+    "search": "검색",
+    "none": "없음",
+    "anomalyEmpty": "이 항목에 이상 건이 없습니다",
+    "elapsed": "{hours}시간",
+    "sellerDetail": "판매자 상세"
+  },
+  "pts": {
+    "title": "포인트",
+    "unit": "P",
+    "totals": {
+      "issued": "적립",
+      "used": "사용",
+      "expired": "소멸",
+      "reclaimed": "회수"
+    },
+    "policy": {
+      "title": "포인트 정책",
+      "save": "정책 저장",
+      "saved": "정책을 저장했습니다",
+      "minUsePoints": "최소 사용 (P)",
+      "reviewTextPoints": "텍스트 리뷰 (P)",
+      "reviewPhotoPoints": "사진 리뷰 (P)",
+      "reviewMinChars": "리뷰 최소 글자 수",
+      "ootdPoints": "OOTD 게시 (P)",
+      "commentPoints": "댓글 (P)",
+      "commentDailyMax": "일일 댓글 한도",
+      "reclaimWindowDays": "회수 기간 (일)",
+      "expiryMonths": "유효 기간 (개월)"
+    },
+    "member": {
+      "title": "회원 포인트",
+      "id": "회원 공개 ID",
+      "search": "조회"
+    },
+    "adjust": {
+      "points": "포인트",
+      "reason": "사유 (필수)",
+      "grant": "지급",
+      "reclaim": "회수"
+    },
+    "reclaim": {
+      "title": "포인트 회수",
+      "body": "이 회원에게서 {points}P를 회수합니다. 사유는 감사 로그에 남습니다."
+    },
+    "history": {
+      "title": "포인트 내역",
+      "empty": "아직 내역이 없습니다"
+    },
+    "adjustments": {
+      "title": "수동 조정"
+    },
+    "direction": {
+      "GRANT": "지급",
+      "RECLAIM": "회수"
+    },
+    "kind": {
+      "EARN_PURCHASE": "구매 적립",
+      "EARN_CHECKIN": "출석 적립",
+      "EARN_REFERRAL": "추천 적립",
+      "EARN_PRICE_PROTECTION": "가격 보호 적립",
+      "EARN_REVIEW": "리뷰 적립",
+      "EARN_OOTD": "OOTD 적립",
+      "EARN_COMMENT": "댓글 적립",
+      "EARN_ADMIN": "수동 지급",
+      "SPEND_CHECKOUT": "결제 사용",
+      "EXPIRE": "소멸",
+      "REVERSE_EARN": "회수",
+      "RESTORE_SPEND": "복원"
+    }
+  },
+  "cmod": {
+    "kind": {
+      "OOTD": "OOTD 게시물",
+      "QUESTION": "질문"
+    },
+    "reports": "신고 {count}건",
+    "status": {
+      "VISIBLE": "공개",
+      "HIDDEN": "숨김",
+      "DELETED": "삭제됨"
+    },
+    "hide": "숨김",
+    "restore": "복원",
+    "delete": "삭제",
+    "restrict7": "7일 게시 제한",
+    "suspend": "게시 정지",
+    "sanction": {
+      "POSTING_RESTRICTED": {
+        "title": "7일 게시 제한",
+        "body": "작성자는 7일 동안 글과 댓글을 쓸 수 없습니다. 사유는 감사 로그에 남습니다.",
+        "confirm": "7일 제한"
+      },
+      "SUSPENDED": {
+        "title": "커뮤니티 게시 정지",
+        "body": "운영자가 해제할 때까지 작성자는 글과 댓글을 쓸 수 없습니다. 사유는 감사 로그에 남습니다.",
+        "confirm": "정지"
+      }
+    },
+    "title": "커뮤니티 운영",
+    "empty": "신고되었거나 숨김 처리된 게시물이 없습니다"
+  },
+  "sellerCenter": {
+    "nav": {
+      "today": "오늘 할 일",
+      "products": "상품",
+      "orders": "주문·배송",
+      "chat": "채팅·클레임",
+      "settlement": "매출·정산",
+      "store": "스토어 설정",
+      "notices": "공지",
+      "shipping": "송장 입력",
+      "cancels": "취소 요청",
+      "returns": "반품·교환",
+      "warnings": "경고·알림",
+      "leave": "판매 중단",
+      "signOut": "로그아웃"
+    },
+    "brand": {
+      "badge": "판매자 센터"
+    },
+    "lang": {
+      "toggle": "English",
+      "label": "언어"
+    },
+    "login": {
+      "title": "판매자 센터 로그인",
+      "email": "이메일",
+      "password": "비밀번호",
+      "submit": "로그인",
+      "error": "이메일 또는 비밀번호가 맞지 않아요.",
+      "notSeller": "판매자 권한이 없는 계정이에요."
+    },
+    "today": {
+      "title": "오늘 할 일",
+      "subtitle": "최근 주문 {count}건",
+      "kpi": {
+        "newOrders": "신규 주문",
+        "shipDue": "발송 대기",
+        "inquiries": "미답변 문의"
+      },
+      "pending": "처리 필요",
+      "ordersTitle": "주문",
+      "colOrderNo": "주문번호",
+      "colStatus": "상태",
+      "colTotal": "판매금액(원)",
+      "colDate": "주문일",
+      "colItems": "상품",
+      "empty": "아직 주문이 없어요.",
+      "loadError": "주문을 불러오지 못했어요.",
+      "retry": "다시 시도",
+      "more": "더 보기"
+    },
+    "status": {
+      "PENDING_PAYMENT": "결제 대기",
+      "PAID": "결제 완료",
+      "PREPARING": "배송 준비",
+      "SHIPPED": "배송 중",
+      "DELIVERED": "배송 완료",
+      "CONFIRMED": "구매 확정",
+      "CANCELLED": "취소",
+      "UNKNOWN": "기타"
+    },
+    "placeholder": {
+      "title": "준비 중",
+      "body": "이 화면은 다음 판매자 센터 배포에 포함돼요."
     }
   },
   "c2": {
