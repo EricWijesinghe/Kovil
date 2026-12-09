@@ -9,9 +9,19 @@ public final class UserLookupDtos {
 
   private UserLookupDtos() {}
 
-  /** Admin account row (ADMIN and DEVELOPER list). */
+  /**
+   * Admin account row (ADMIN and DEVELOPER list). lastAction is the latest audit action (90 days).
+   */
   public record AdminUserDto(
-      UUID id, String displayName, String phoneMasked, List<String> roles, String status) {}
+      UUID id,
+      String displayName,
+      String phoneMasked,
+      String emailMasked,
+      List<String> roles,
+      String status,
+      boolean twoFactorEnabled,
+      String lastAction,
+      Instant lastActionAt) {}
 
   /** Support search hit. */
   public record UserSearchHit(UUID id, String displayName, String phoneMasked) {}

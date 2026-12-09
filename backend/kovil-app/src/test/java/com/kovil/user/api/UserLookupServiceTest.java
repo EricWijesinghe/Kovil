@@ -3,6 +3,8 @@ package com.kovil.user.api;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -17,11 +19,13 @@ import com.kovil.shared.ratelimit.RateLimiter;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.security.Role;
 import com.kovil.shared.web.ApiException;
+import com.kovil.user.api.UserLookupDtos.AdminUserDto;
 import com.kovil.user.api.UserLookupDtos.SupportUserView;
 import com.kovil.user.internal.UserLookupRepository;
 import com.kovil.user.internal.UserRepository;
 import com.kovil.user.internal.UserRepository.EncryptedContacts;
 import com.kovil.user.internal.UserRow;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -82,6 +86,37 @@ class UserLookupServiceTest {
     assertThat(page.items()).hasSize(1);
     assertThat(page.items().get(0).displayName()).isEqualTo("M** T***");
     assertThat(page.items().get(0).phoneMasked()).isEqualTo("+********5678");
+  }
+
+  @Test
+  void staffAccountsMaskEmailAndCarryTwoFactorAndLastAction() {
+    Instant at = Instant.parse("2026-12-08T02:20:00Z");
+    when(lookup.staffAccounts(anyLong(), anyInt(), any()))
+        .thenReturn(
+            List.of(
+                new UserLookupRepository.StaffRow(
+                    7L,
+                    USER,
+                    "Mia Tran",
+                    "ACTIVE",
+                    new byte[] {1},
+                    new byte[] {2},
+                    List.of("ADMIN"),
+                    true,
+                    "PRODUCT_DELETE",
+                    at)));
+    when(cipher.decrypt(any()))
+        .thenAnswer(
+            inv -> ((byte[]) inv.getArgument(0))[0] == 1 ? "+821012345678" : "ops@kovil.style");
+
+    var page = service.staffAccounts(null, null, 20);
+
+    AdminUserDto row = page.items().get(0);
+    assertThat(row.emailMasked()).isEqualTo("o***@k***.style");
+    assertThat(row.phoneMasked()).isEqualTo("+********5678");
+    assertThat(row.twoFactorEnabled()).isTrue();
+    assertThat(row.lastAction()).isEqualTo("PRODUCT_DELETE");
+    assertThat(row.lastActionAt()).isEqualTo(at);
   }
 
   @Test
