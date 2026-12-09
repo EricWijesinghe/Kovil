@@ -18,6 +18,8 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
 class AdminDashboardServiceIT extends PostgresIntegrationTest {
 
   private static AdminDashboardService service;
+  // Postgres is shared across ITs, so assert deltas from the pre-seed snapshot.
+  private static AdminDashboard baseline;
 
   @BeforeAll
   static void migrateAndSeed() {
@@ -30,6 +32,10 @@ class AdminDashboardServiceIT extends PostgresIntegrationTest {
         new DriverManagerDataSource(
             POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
     JdbcClient jdbc = JdbcClient.create(ds);
+    TrackingAnomalyApi anomalies = mock(TrackingAnomalyApi.class);
+    when(anomalies.flaggedOrderCount()).thenReturn(3L);
+    service = new AdminDashboardService(jdbc, anomalies);
+    baseline = service.view();
     long buyer = newUser(jdbc);
     long seller = newUser(jdbc);
     jdbc.sql(
@@ -45,22 +51,21 @@ class AdminDashboardServiceIT extends PostgresIntegrationTest {
         .param("id", UUID.randomUUID())
         .param("user", buyer)
         .update();
-    TrackingAnomalyApi anomalies = mock(TrackingAnomalyApi.class);
-    when(anomalies.flaggedOrderCount()).thenReturn(3L);
-    service = new AdminDashboardService(jdbc, anomalies);
   }
 
   @Test
   void countsOpenWorkAndReturnsFourteenDayTrend() {
     AdminDashboard view = service.view();
 
-    assertThat(view.kpis().delayedReplyChats()).isEqualTo(1);
-    assertThat(view.kpis().helpRequests()).isEqualTo(1);
+    assertThat(view.kpis().delayedReplyChats() - baseline.kpis().delayedReplyChats()).isEqualTo(1);
+    assertThat(view.kpis().helpRequests() - baseline.kpis().helpRequests()).isEqualTo(1);
     assertThat(view.kpis().trackingAnomalies()).isEqualTo(3);
-    assertThat(view.kpis().reportedPosts()).isZero();
-    assertThat(view.kpis().sellerApplications()).isZero();
+    assertThat(view.kpis().reportedPosts()).isEqualTo(baseline.kpis().reportedPosts());
+    assertThat(view.kpis().sellerApplications()).isEqualTo(baseline.kpis().sellerApplications());
     assertThat(view.trend()).hasSize(AdminDashboardService.TREND_DAYS);
-    assertThat(view.trend().get(view.trend().size() - 1).helpRequests()).isEqualTo(1);
+    int last = view.trend().size() - 1;
+    assertThat(view.trend().get(last).helpRequests() - baseline.trend().get(last).helpRequests())
+        .isEqualTo(1);
     assertThat(view.trend().get(0).helpRequests()).isZero();
   }
 

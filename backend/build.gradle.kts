@@ -28,6 +28,8 @@ subprojects {
 
     tasks.withType<Test>().configureEach {
         useJUnitPlatform()
+        // Full suite keeps many Spring contexts alive; the 512m default ran out of heap in CI.
+        maxHeapSize = "2g"
         systemProperty("user.timezone", "UTC")
         testLogging {
             events("failed")
