@@ -63,7 +63,7 @@ export function ReasonModal({ title, body, confirmLabel, presets = [], onConfirm
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4  fade-in motion-reduce:animate-none">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4  fade-in motion-reduce:animate-none">
       <form
         ref={dialogRef}
         role="dialog"
@@ -73,7 +73,7 @@ export function ReasonModal({ title, body, confirmLabel, presets = [], onConfirm
         onKeyDown={trap}
         className="pop-in motion-reduce:animate-none w-full max-w-sm"
       >
-        <Panel strong className="flex flex-col gap-3">
+        <Panel strong className="flex flex-col gap-3 rounded-[14px]">
           <h2 id={titleId} className="text-lg font-semibold">{title}</h2>
           <Muted>{body}</Muted>
           {presets.length > 0 ? (
