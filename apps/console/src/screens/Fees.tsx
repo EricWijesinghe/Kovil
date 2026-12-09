@@ -121,6 +121,8 @@ function HistoryTab() {
           rateBp: r.rateBp,
           effectiveFrom: r.effectiveFrom,
           pending: r.pending,
+          changedBy: r.changedBy,
+          changedAt: r.changedAt,
         })),
         ...asRows<PaymentFee>(payment.data).map((r) => ({
           key: `p-${r.id}`,
@@ -129,6 +131,8 @@ function HistoryTab() {
           rateBp: r.rateBp,
           effectiveFrom: r.effectiveFrom,
           pending: r.pending,
+          changedBy: r.changedBy,
+          changedAt: r.changedAt,
         })),
       ]}
     />
@@ -286,7 +290,16 @@ function FeeLineRow({ line, now }: { line: FeeLine; now: Date }) {
   );
 }
 
-type HistoryItem = { key: string; label: string; version: number; rateBp: number; effectiveFrom: string; pending: boolean };
+type HistoryItem = {
+  key: string;
+  label: string;
+  version: number;
+  rateBp: number;
+  effectiveFrom: string;
+  pending: boolean;
+  changedBy: number | null;
+  changedAt: string | null;
+};
 
 function HistoryPanel({ items }: { items: HistoryItem[] }) {
   return (
@@ -298,6 +311,8 @@ function HistoryPanel({ items }: { items: HistoryItem[] }) {
           <li key={h.key}>
             {h.label} · v{h.version} · {bpToPercent(h.rateBp)} % · {h.effectiveFrom.slice(0, 10)}
             {h.pending ? <span className="ms-2">{t("fees.scheduled")}</span> : null}
+            {h.changedBy !== null ? <span className="ms-2">{t("fees.changedBy", { id: h.changedBy })}</span> : null}
+            {h.changedAt !== null ? <span className="ms-2">{t("fees.changedOn", { date: h.changedAt.slice(0, 10) })}</span> : null}
           </li>
         ))}
       </ul>

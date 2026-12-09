@@ -85,6 +85,11 @@ final class TemplateCatalog {
     map.put(
         TemplateKey.COMMISSION_CHANGED,
         new Template("[코빌] 판매 수수료 변경 안내", "판매 수수료가 {rate}%로 변경됩니다. 적용일: {effectiveFrom}"));
+    map.put(
+        TemplateKey.PAYMENT_FEE_CHANGED,
+        new Template(
+            "[코빌] 결제 수수료 변경 안내",
+            "{method} 결제 수수료가 {rate}%로 변경됩니다. 적용일: {effectiveFrom}. 적용일 이전 주문은 기존 요율로 정산돼요"));
     return Map.copyOf(map);
   }
 
@@ -154,6 +159,11 @@ final class TemplateCatalog {
         new Template(
             "[Kovil] Sales commission change",
             "Your sales commission changes to {rate}%. Effective: {effectiveFrom}"));
+    map.put(
+        TemplateKey.PAYMENT_FEE_CHANGED,
+        new Template(
+            "[Kovil] Payment fee change",
+            "The {method} payment fee changes to {rate}%. Effective: {effectiveFrom}. Orders before that date keep the previous rate."));
     return Map.copyOf(map);
   }
 }
