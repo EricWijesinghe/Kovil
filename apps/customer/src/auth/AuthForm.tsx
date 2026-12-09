@@ -1,6 +1,6 @@
 import { Button, Chip, color, Field, GlassCard, Press, Txt, space } from "@kovil/ui";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { View } from "react-native";
 import { ApiError } from "../api/client";
 import type { Session } from "../api/types";
@@ -11,8 +11,11 @@ import { AgeBlock } from "./AgeBlock";
 import { SocialSignIn } from "./SocialSignIn";
 import { ForgotPassword } from "./ForgotPassword";
 import { PasswordRules } from "./PasswordRules";
-import { TermsDoc } from "./TermsDoc";
+import { requiredAgreed, type TermsState } from "./termsAgreement";
 import { isBirthDate, isEmail, isKrMobile, isOtpCode, isPassword, isSignupAgeAllowed, safeReturnTo } from "./validate";
+
+// Consent panel (with its terms viewer) ships in its own chunk: only sign-up renders it.
+const ConsentPanel = lazy(() => import("./ConsentPanel").then((m) => ({ default: m.ConsentPanel })));
 
 type Method = "password" | "emailOtp" | "phoneOtp";
 type Intent = "in" | "up";
@@ -26,10 +29,7 @@ export function AuthForm({ intent, returnTo }: { intent: Intent; returnTo?: stri
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [birthDate, setBirthDate] = useState("");
-  const [terms, setTerms] = useState(false);
-  const [privacy, setPrivacy] = useState(false);
-  const [marketing, setMarketing] = useState(false);
-  const [viewTerms, setViewTerms] = useState(false);
+  const [consents, setConsents] = useState<TermsState>({ terms: false, privacy: false, marketing: false });
   const [forgot, setForgot] = useState(false);
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
@@ -77,14 +77,14 @@ export function AuthForm({ intent, returnTo }: { intent: Intent; returnTo?: stri
       if (intent === "up") {
         if (!isEmail(email) || !isPassword(password)) return setError(t("auth.error.PASSWORD_TOO_SHORT"));
         if (!isBirthDate(birthDate)) return setError(t("auth.error.AGE_RESTRICTED"));
-        if (!terms || !privacy) return setError(t("auth.error.CONSENT_REQUIRED"));
+        if (!requiredAgreed(consents)) return setError(t("auth.error.CONSENT_REQUIRED"));
         return signIn(() =>
           signUpWithPassword({
             email,
             password,
             name: name.trim(),
             birthDate,
-            consents: { terms, privacy, marketing, termsVersion: TERMS_VERSION },
+            consents: { ...consents, termsVersion: TERMS_VERSION },
           }),
         );
       }
@@ -124,15 +124,10 @@ export function AuthForm({ intent, returnTo }: { intent: Intent; returnTo?: stri
       ) : null}
       {isPasswordUp ? <Field label={t("auth.birthDate")} value={birthDate} onChangeText={setBirthDate} placeholder="YYYY-MM-DD" keyboardType="numbers-and-punctuation" /> : null}
       {isPasswordUp ? (
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
-          <Chip label={t("auth.consent.required")} selected={terms && privacy} onPress={() => { const next = !(terms && privacy); setTerms(next); setPrivacy(next); }} />
-          <Chip label={t("auth.consent.marketing")} selected={marketing} onPress={() => setMarketing(!marketing)} />
-          <Press onPress={() => setViewTerms(!viewTerms)} accessibilityRole="button">
-            <Txt variant="caption" tone={color.brand.text}>{t("auth.terms.view")}</Txt>
-          </Press>
-        </View>
+        <Suspense fallback={null}>
+          <ConsentPanel value={consents} onChange={setConsents} />
+        </Suspense>
       ) : null}
-      {isPasswordUp && viewTerms ? <TermsDoc title={t("auth.terms.title")} /> : null}
       {method === "phoneOtp" ? <Field label={t("auth.phone")} value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoComplete="tel" /> : null}
       {method !== "password" && sent ? <Field label={t("auth.code")} value={code} onChangeText={setCode} keyboardType="number-pad" maxLength={6} /> : null}
       {error ? <Txt variant="caption" tone={color.danger}>{error}</Txt> : null}

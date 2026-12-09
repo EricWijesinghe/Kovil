@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 import { useT } from "../../i18n";
+import { useLoginGate } from "../../auth/LoginSheet";
 import { useSession } from "../../session/SessionProvider";
 import { useProductReviews } from "../../reviews/useProductReviews";
 import { ReportSheet } from "./ReportSheet";
@@ -15,9 +16,10 @@ export function ReviewsSection({ productId }: { productId: string }) {
   const { token } = useSession();
   const rv = useProductReviews(productId, locale);
   const [reportId, setReportId] = useState<string | null>(null);
+  const requireLogin = useLoginGate();
 
   const vote = async (reviewId: string) => {
-    if (!token) return router.push("/sign-in");
+    if (!token) return requireLogin();
     try {
       await rv.toggleHelpful(token, reviewId);
     } catch {
@@ -35,7 +37,7 @@ export function ReviewsSection({ productId }: { productId: string }) {
       {rv.summary ? <ReviewSummaryCard summary={rv.summary} /> : null}
       {rv.items.map((r) => (
         <ReviewCard key={r.id} review={r} helpful={rv.voted.has(r.id)}
-          onHelpful={() => void vote(r.id)} onReport={() => (token ? setReportId(r.id) : router.push("/sign-in"))} />
+          onHelpful={() => void vote(r.id)} onReport={() => (token ? setReportId(r.id) : requireLogin())} />
       ))}
       {rv.hasMore ? <Button kind="glass" label={t("reviews.more")} onPress={rv.loadMore} /> : null}
       {token ? <Button kind="glass" icon="create" label={t("reviews.write")} onPress={() => router.push(`/review/${productId}`)} /> : null}

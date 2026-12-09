@@ -8,16 +8,18 @@ import { shippingFee, type CartLine } from "../../../src/cart/math";
 import { RecentRail } from "../../../src/recent/RecentRail";
 import { useSession } from "../../../src/session/SessionProvider";
 import { useT } from "../../../src/i18n";
+import { useLoginGate } from "../../../src/auth/LoginSheet";
 
 /** Guest cart is allowed; the account is only required at checkout (6A, FR-CUS-009/010). */
 export default function CartScreen() {
   const { t } = useT();
   const { lines, total, failed, setQuantity, changeOption, reload } = useCart();
   const { me } = useSession();
+  const requireLogin = useLoginGate();
   const [editing, setEditing] = useState<CartLine | null>(null);
   const shipping = shippingFee(total);
   const checkout = () => {
-    if (!me) router.push("/(auth)/sign-in");
+    if (!me) requireLogin("/(shop)/checkout");
     else router.push("/(shop)/checkout");
   };
   if (failed) return <Screen><Failed text={t("order.errorGeneric")} retryLabel={t("c.retry")} onRetry={() => void reload()} /></Screen>;

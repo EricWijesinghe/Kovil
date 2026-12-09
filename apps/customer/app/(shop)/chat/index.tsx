@@ -7,6 +7,7 @@ import { listChatThreads, type ChatThreadView } from "../../../src/api/sellerCha
 import { counterpartInitial, isEscalated } from "../../../src/chat/buyerChat";
 import { useT } from "../../../src/i18n";
 import { useSession } from "../../../src/session/SessionProvider";
+import { GuestGate } from "../../../src/auth/GuestGate";
 
 type ListState = { status: "loading" } | { status: "error" } | { status: "ready"; items: ChatThreadView[] };
 type Filter = "all" | "questions" | "orderIssues";
@@ -36,6 +37,7 @@ export default function BuyerChatListScreen() {
     return state.items;
   }, [state, filter]);
 
+  if (!token) return <GuestGate text={t("chat.guest.body")} signInLabel={t("auth.signIn")} />;
   if (state.status === "loading") return <Screen><ListSkeleton /></Screen>;
   if (state.status === "error") return <Screen><Failed text={t("order.errorGeneric")} retryLabel={t("c.retry")} onRetry={load} /></Screen>;
   return (

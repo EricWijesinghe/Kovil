@@ -8,6 +8,7 @@ import type { ReviewView } from "../../../src/api/reviewTypes";
 import { ReviewForm } from "../../../src/components/reviews/ReviewForm";
 import { useT } from "../../../src/i18n";
 import { useSession } from "../../../src/session/SessionProvider";
+import { signInHref } from "../../../src/auth/loginGate";
 import { initialDraft, toReviewRequest, type ReviewDraft } from "../../../src/reviews/draft";
 import { reviewErrorKey } from "../../../src/reviews/errors";
 
@@ -21,7 +22,7 @@ export default function WriteReviewScreen() {
   const [state, setState] = useState<State>({ status: "loading" });
 
   const load = () => {
-    if (!token) return router.replace("/sign-in");
+    if (!token) return router.replace(signInHref(`/review/${productId}`));
     setState({ status: "loading" });
     findMyReview(token, productId)
       .then((existing) => setState({ status: "ready", existing }))

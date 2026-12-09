@@ -12,6 +12,7 @@ import { MAX_CHAT_PHOTOS, isEscalated, validateBuyerDraft } from "../../../src/c
 import { PICK_PHOTOS } from "../../../src/chat/photoPicker";
 import { useT } from "../../../src/i18n";
 import { useSession } from "../../../src/session/SessionProvider";
+import { GuestGate } from "../../../src/auth/GuestGate";
 
 type RoomState =
   | { status: "loading" }
@@ -77,6 +78,7 @@ export default function BuyerChatRoomScreen() {
       return next;
     });
 
+  if (!token) return <GuestGate text={t("chat.guest.body")} signInLabel={t("auth.signIn")} returnTo={`/(shop)/chat/${threadId}`} />;
   if (state.status === "loading") return <Screen><ListSkeleton /></Screen>;
   if (state.status === "error") return <Screen><Failed text={t("order.errorGeneric")} retryLabel={t("c.retry")} onRetry={load} /></Screen>;
   return (

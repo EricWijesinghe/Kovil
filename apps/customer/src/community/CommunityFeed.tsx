@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 import { useT } from "../i18n";
+import { useLoginGate } from "../auth/LoginSheet";
 import { listPosts, type CommunityPost, type PostKind, type QuestionTopic } from "./communityApi";
 import { QUESTION_TOPICS } from "./communityOptions";
 import { useCursorList } from "../likes/useCursorList";
@@ -12,6 +13,7 @@ import { useCursorList } from "../likes/useCursorList";
 export function CommunityFeed({ token }: { token: string | null }) {
   const { t, locale } = useT();
   const router = useRouter();
+  const requireLogin = useLoginGate();
   const [kind, setKind] = useState<PostKind>("OOTD");
   const [topic, setTopic] = useState<QuestionTopic | null>(null);
   const list = useCursorList((cursor) => listPosts(token, kind, cursor, kind === "QUESTION" ? topic : null, locale), [token, kind, topic, locale]);
@@ -22,10 +24,10 @@ export function CommunityFeed({ token }: { token: string | null }) {
         <GlassCard>
           <Txt variant="bodyLg">{t("community.guest.title")}</Txt>
           <Txt variant="caption" dim>{t("community.guest.body")}</Txt>
-          <Button label={t("community.guest.signIn")} kind="glass" onPress={() => router.push("/(auth)/sign-in")} />
+          <Button label={t("community.guest.signIn")} kind="glass" onPress={() => requireLogin()} />
         </GlassCard>
       )}
-      <Button label={t(kind === "OOTD" ? "community.write.ootd" : "community.write.question")} kind="glass" onPress={() => router.push(token ? (kind === "OOTD" ? "/(shop)/community/write" : "/(shop)/community/write-question") : "/(auth)/sign-in")} />
+      <Button label={t(kind === "OOTD" ? "community.write.ootd" : "community.write.question")} kind="glass" onPress={() => (token ? router.push(kind === "OOTD" ? "/(shop)/community/write" : "/(shop)/community/write-question") : requireLogin(kind === "OOTD" ? "/(shop)/community/write" : "/(shop)/community/write-question"))} />
       <View style={{ flexDirection: "row", gap: space.sm }}>
         <Chip label={t("community.tabs.ootd")} selected={kind === "OOTD"} onPress={() => setKind("OOTD")} />
         <Chip label={t("community.tabs.questions")} selected={kind === "QUESTION"} onPress={() => setKind("QUESTION")} />

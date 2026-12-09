@@ -1,0 +1,17 @@
+{
+  "loginSheet": {
+    "title": "Sign in to continue",
+    "body": "Sign in and we'll bring you right back to this screen."
+  },
+  "cart": {
+    "merge": {
+      "welcome": "Welcome, {name}! {count} items from before are in your cart",
+      "welcomeAnon": "{count} items from before are in your cart"
+    }
+  },
+  "chat": {
+    "guest": {
+      "body": "Sign in to chat with sellers and Kovil."
+    }
+  }
+}

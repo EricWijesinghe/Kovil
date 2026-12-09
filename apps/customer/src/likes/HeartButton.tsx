@@ -2,17 +2,19 @@ import { color, Icon, LiquidFill, Press, Txt, space } from "@kovil/ui";
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useT } from "../i18n";
+import { useLoginGate } from "../auth/LoginSheet";
 import { getLikeState, setLiked, type LikeState } from "./likesApi";
 import { toggledCount } from "./likeMath";
 
 /**
- * Wishlist heart for a product. Optimistic toggle, reverts on failure. Renders nothing for guests
- * (the wishlist needs an account). Liquid fill rises on like; reduced motion: instant.
+ * Wishlist heart for a product. Optimistic toggle, reverts on failure. Guests tap it to open the login
+ * sheet instead (the wishlist needs an account, C-04). Liquid fill rises on like; reduced motion: instant.
  */
 export function HeartButton({ productId, token }: { productId: string; token: string | undefined }) {
   const { t } = useT();
   const [state, setState] = useState<LikeState | null>(null);
   const [busy, setBusy] = useState(false);
+  const requireLogin = useLoginGate();
 
   useEffect(() => {
     if (!token) return;
@@ -21,7 +23,16 @@ export function HeartButton({ productId, token }: { productId: string; token: st
     return () => { alive = false; };
   }, [token, productId]);
 
-  if (!token || !state) return null;
+  if (!token) {
+    return (
+      <Press onPress={() => requireLogin()} accessibilityLabel={t("likes.heart.add")} style={styles.btn}>
+        <View style={styles.glyph}>
+          <Icon name="heart" size={20} color={color.text} />
+        </View>
+      </Press>
+    );
+  }
+  if (!state) return null;
 
   const toggle = async () => {
     if (busy) return;

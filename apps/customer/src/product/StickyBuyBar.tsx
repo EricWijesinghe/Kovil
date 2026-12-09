@@ -9,7 +9,7 @@ import { shippingEstimate } from "./shippingEstimate";
 export interface BuyState { canBuy: boolean; added: boolean; soldOut: boolean }
 
 /** Bottom bar: price, shipping estimate, add-to-cart. Stays visible while scrolling the page. */
-export function StickyBuyBar({ priceKrw, compareAtKrw, state, onAdd }: { priceKrw: number; compareAtKrw?: number | undefined; state: BuyState; onAdd: () => void }) {
+export function StickyBuyBar({ priceKrw, compareAtKrw, state, onAdd, onBuyNow }: { priceKrw: number; compareAtKrw?: number | undefined; state: BuyState; onAdd: () => void; onBuyNow: () => void }) {
   const { t } = useT();
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
@@ -32,6 +32,7 @@ export function StickyBuyBar({ priceKrw, compareAtKrw, state, onAdd }: { priceKr
           </Txt>
         </View>
         <Animated.View style={bumpStyle}>
+          <Button label={t("c.buyNow")} kind="glass" onPress={onBuyNow} disabled={!state.canBuy} />
           <Button label={label} onPress={onAdd} disabled={!state.canBuy} leading={<BagGlyph filled={state.added} />} />
         </Animated.View>
       </Glass>

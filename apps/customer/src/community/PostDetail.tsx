@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { ApiError } from "../api/client";
 import { useT } from "../i18n";
+import { useLoginGate } from "../auth/LoginSheet";
 import { addComment, getPost, listComments, reportPost, setAuthorBlocked, setLiked, setSaved, type CommentView, type CommunityPost, type ReportReason } from "./communityApi";
 import { PostReportSheet } from "./PostReportSheet";
 import { languageName } from "./communityOptions";
@@ -14,6 +15,7 @@ import { MAX_COMMENT_CHARS, validateBody } from "./postDraft";
 export function PostDetail({ id, token }: { id: string; token: string | null }) {
   const { t, locale } = useT();
   const router = useRouter();
+  const requireLogin = useLoginGate();
   const [notice, setNotice] = useState<string | null>(null);
   const [post, setPost] = useState<CommunityPost | null>(null);
   const [comments, setComments] = useState<CommentView[]>([]);
@@ -29,7 +31,7 @@ export function PostDetail({ id, token }: { id: string; token: string | null }) 
     return () => { live = false; };
   }, [id, token, locale]);
 
-  const requireSignIn = () => router.push("/(auth)/sign-in");
+  const requireSignIn = () => requireLogin();
   const toggle = async (key: "likedByMe" | "savedByMe") => {
     if (!token) return requireSignIn();
     if (!post) return;

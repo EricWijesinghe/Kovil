@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { View } from "react-native";
 import type { QuestionView } from "../api/qna";
 import { useT } from "../i18n";
+import { useLoginGate } from "../auth/LoginSheet";
 import { useSession } from "../session/SessionProvider";
 import { useProductQuestions } from "./useProductQuestions";
 
@@ -11,8 +12,9 @@ export function QnaSection({ productId }: { productId: string }) {
   const { t, locale } = useT();
   const { token } = useSession();
   const qna = useProductQuestions(productId, locale);
+  const requireLogin = useLoginGate();
 
-  const ask = () => (token ? router.push(`/qna/ask/${productId}`) : router.push("/sign-in"));
+  const ask = () => (token ? router.push(`/qna/ask/${productId}`) : requireLogin(`/qna/ask/${productId}`));
 
   return (
     <View style={{ gap: space.md }} accessibilityLabel={t("qna.title")}>

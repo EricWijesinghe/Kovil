@@ -20,6 +20,7 @@ import { useLoadedProduct } from "../../../src/catalog/useLoadedProduct";
 import { FitSummary } from "../../../src/product/FitSummary";
 import { SizeRecommendationBadge } from "../../../src/fit/SizeRecommendationBadge";
 import { HeartButton } from "../../../src/likes/HeartButton";
+import { useLoginGate } from "../../../src/auth/LoginSheet";
 import { StockAlertButton } from "../../../src/likes/StockAlertButton";
 import { ProductGallery } from "../../../src/product/ProductGallery";
 import { SellerBlock } from "../../../src/product/SellerBlock";
@@ -52,6 +53,7 @@ export default function ProductScreen() {
   const [referralCode, setReferralCode] = useState<string | undefined>();
   const p = q.product;
   const { token } = useSession();
+  const requireLogin = useLoginGate();
   const [couponsOpen, setCouponsOpen] = useState(false);
   const [showOriginal, setShowOriginal] = useState(false); // Translated view by default; the Details chip flips it
   // shortcut: ProductDetail has no sellerId in the schema yet (p2-growth-1 adds it); Follow stays hidden until then.
@@ -78,12 +80,22 @@ export default function ProductScreen() {
   const low = canBuy && stockState(stock) === "low";
   const imgW = Math.min(width - space.lg * 2, MAX_IMG);
 
+  const addToCart = () => {
+    if (!variant) return undefined;
+    return cart.add({ productId: p.id, variantId: variant.id, title: p.title, variantLabel: `${size} / ${colorName}`, unitKrw: p.priceKrw, stock: variant.stock });
+  };
   const add = () => {
     if (!variant) return;
-    cart.add({ productId: p.id, variantId: variant.id, title: p.title, variantLabel: `${size} / ${colorName}`, unitKrw: p.priceKrw, stock: variant.stock });
+    void addToCart();
     tap("success");
     setAdded(true);
     setTimeout(() => setAdded(false), ADDED_MS);
+  };
+  // Buy now is the purchase entry point, so guests must sign in first and come back to this product (C-04).
+  const buyNow = async () => {
+    if (!token) return requireLogin();
+    await addToCart();
+    router.push("/(shop)/checkout");
   };
 
   // The referral code is optional: a failed lookup shares the plain product link.
@@ -144,6 +156,7 @@ export default function ProductScreen() {
         compareAtKrw={p.compareAtKrw}
         state={{ canBuy, added, soldOut: !canBuy }}
         onAdd={add}
+        onBuyNow={() => void buyNow()}
       />
       <Toast message={toast} onDone={hideToast} />
     </View>
