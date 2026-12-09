@@ -41,7 +41,10 @@ class OrderViews {
         o.createdAt(),
         o.paidAt(),
         sellers,
-        repo.cancelReason(o.id()).orElse(null));
+        repo.cancelReason(o.id()).orElse(null),
+        repo.cancelledAt(o.id()).orElse(null),
+        repo.cancelApprovalNo(o.id()).orElse(null),
+        repo.deliveredAt(o.id()).orElse(null));
   }
 
   SellerOrder sellerView(SellerOrderRow s) {

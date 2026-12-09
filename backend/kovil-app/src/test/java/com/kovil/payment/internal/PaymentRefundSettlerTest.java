@@ -60,7 +60,7 @@ class PaymentRefundSettlerTest {
     settler.settle(REFUND);
 
     verify(gateway).cancel("pk_1", "RETURN", 10_000L, REFUND, null);
-    verify(repository).markRefundDone(REFUND);
+    verify(repository).markRefundDone(REFUND, null);
   }
 
   @Test

@@ -10,5 +10,8 @@
   "c2.cancel.doneTitle": "Order cancelled. Refund requested.",
   "c2.cancel.cancelNo": "Cancel no. {orderNo}",
   "c2.cancel.refundNotice": "Usually 3–10 business days to show on your card statement. Some banks take longer. You get KRW back, so the amount in your currency may differ from what you paid.",
-  "c2.cancel.done": "Done"
+  "c2.cancel.done": "Done",
+  "c2.cancel.cancelledAt": "Cancelled {time}",
+  "c2.cancel.approvalNo": "Cancel approval no. {approvalNo}",
+  "c2.cancel.approvalPending": "Pending from the bank"
 }

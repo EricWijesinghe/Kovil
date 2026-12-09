@@ -6,5 +6,6 @@
   "claim.help.error": "도움 요청에 실패했습니다. 다시 시도해 주세요.",
   "claim.approved.title": "판매자 승인",
   "claim.approved.body": "아래 수거 정보에 따라 상품을 보내 주세요.",
-  "purchase.autoConfirmNotice": "직접 확정하지 않으면 배송 완료 7일 후 구매가 자동 확정됩니다."
+  "purchase.autoConfirmNotice": "직접 확정하지 않으면 배송 완료 7일 후 구매가 자동 확정됩니다.",
+  "purchase.autoConfirmOn": "{date}에 자동 구매확정"
 }

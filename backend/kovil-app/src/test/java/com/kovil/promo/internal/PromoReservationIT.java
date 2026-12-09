@@ -88,6 +88,37 @@ class PromoReservationIT extends PostgresIntegrationTest {
   }
 
   @Test
+  void committedCouponIsReturnedAfterExpiryWithSevenDayExtension() {
+    UUID coupon = coupon(1);
+    long buyer = user();
+    issue(coupon, buyer);
+    UUID order = Ids.newUuidV7();
+    promo.reserve(order, buyer, List.of(coupon), LINES);
+    promo.commit(order);
+    Instant later = NOW.plusSeconds(2 * 24 * 3600L); // coupon ends at NOW + 1h, so expired here
+
+    repo.releaseRedemptions(order, later);
+
+    assertThat(redeemed(coupon)).isZero();
+    assertThat(endsAt(coupon)).isEqualTo(later.plus(PromoRepository.RETURN_EXTENSION));
+  }
+
+  @Test
+  void uncommittedReservationReleaseDoesNotExtendCoupon() {
+    UUID coupon = coupon(1);
+    long buyer = user();
+    issue(coupon, buyer);
+    UUID order = Ids.newUuidV7();
+    promo.reserve(order, buyer, List.of(coupon), LINES);
+    Instant before = endsAt(coupon);
+
+    repo.releaseRedemptions(order, NOW);
+
+    assertThat(redeemed(coupon)).isZero();
+    assertThat(endsAt(coupon)).isEqualTo(before);
+  }
+
+  @Test
   void walletListIsCappedAtWalletLimit() {
     long buyer = user();
     for (int i = 0; i <= PromoService.WALLET_LIMIT; i++) {
@@ -129,6 +160,13 @@ class PromoReservationIT extends PostgresIntegrationTest {
 
   private static void issue(UUID coupon, long buyer) {
     repo.insertWallet(coupon, buyer);
+  }
+
+  private static Instant endsAt(UUID coupon) {
+    return jdbc.sql("SELECT ends_at FROM promo_coupon WHERE id = :id")
+        .param("id", coupon)
+        .query((rs, n) -> rs.getTimestamp(1).toInstant())
+        .single();
   }
 
   private static int redeemed(UUID coupon) {

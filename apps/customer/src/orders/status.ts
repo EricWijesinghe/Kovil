@@ -29,6 +29,23 @@ export function isSoldOut(order: Pick<Order, "status" | "cancelReason">): boolea
   return order.status === "CANCELLED" && order.cancelReason === SOLD_OUT_REASON;
 }
 
+/** Refund help opens after this many business days from cancellation (c-refund-missing). */
+export const HELP_AFTER_BUSINESS_DAYS = 10;
+/** Purchase auto-confirms this many days after delivery (backend ShippingPolicy default). */
+export const AUTO_CONFIRM_DAYS = 7;
+const DAY_MS = 86_400_000;
+
+/** Date a delivered purchase auto-confirms, or null before delivery. */
+export function autoConfirmDate(deliveredAt: string | null | undefined): Date | null {
+  return deliveredAt ? new Date(new Date(deliveredAt).getTime() + AUTO_CONFIRM_DAYS * DAY_MS) : null;
+}
+
+/** Business days counted from the cancel time (order creation only when no cancel time is known) and whether help is open. */
+export function refundHelpState(order: Pick<Order, "createdAt" | "cancelledAt">, now: Date): { days: number; helpOpen: boolean } {
+  const days = businessDaysBetween(new Date(order.cancelledAt ?? order.createdAt), now);
+  return { days, helpOpen: days >= HELP_AFTER_BUSINESS_DAYS };
+}
+
 /** Mon–Fri days after `from` up to and including `to` (UTC calendar days). shortcut: public holidays are not modelled, upgrade with a holiday calendar. */
 export function businessDaysBetween(from: Date, to: Date): number {
   const cursor = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), from.getUTCDate()));

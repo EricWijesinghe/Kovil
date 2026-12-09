@@ -457,11 +457,13 @@ class PaymentRepository {
         .optional();
   }
 
-  boolean markRefundDone(UUID refundId) {
+  boolean markRefundDone(UUID refundId, String cancelApprovalNo) {
     return jdbc.sql(
-                "UPDATE payment_refund SET status = 'DONE', settled_at = now(), lease_until = NULL"
+                "UPDATE payment_refund SET status = 'DONE', settled_at = now(), lease_until = NULL,"
+                    + " cancel_approval_no = COALESCE(CAST(:no AS TEXT), cancel_approval_no)"
                     + " WHERE id = :id AND status = 'PENDING'")
             .param("id", refundId)
+            .param("no", cancelApprovalNo)
             .update()
         == 1;
   }

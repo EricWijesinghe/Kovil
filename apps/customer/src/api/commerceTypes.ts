@@ -33,6 +33,9 @@ export interface Order extends OrderSummary {
   shippingKrw: number;
   paidAt?: string | null;
   cancelReason?: string | null;
+  cancelledAt?: string | null;
+  cancelApprovalNo?: string | null;
+  deliveredAt?: string | null;
   sellers: Array<{ sellerId: string; status: SellerOrderStatus; items: OrderItem[]; shipment: Shipment | null }>;
 }
 

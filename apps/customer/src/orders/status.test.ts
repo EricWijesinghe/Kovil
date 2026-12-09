@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { businessDaysBetween, canCancel, canStartClaim, isSoldOut, paidPhase, shipmentLabel } from "./status";
+import { autoConfirmDate, businessDaysBetween, canCancel, canStartClaim, isSoldOut, paidPhase, refundHelpState, shipmentLabel } from "./status";
 import type { Order, Shipment } from "../api/commerceTypes";
 
 const order = (status: Order["status"], sellerStatus: Order["sellers"][number]["status"]): Pick<Order, "status" | "sellers"> => ({
@@ -61,5 +61,28 @@ describe("businessDaysBetween", () => {
   it("is zero for the same day and for a backwards range", () => {
     expect(businessDaysBetween(new Date("2026-12-08T00:00:00Z"), new Date("2026-12-08T23:00:00Z"))).toBe(0);
     expect(businessDaysBetween(new Date("2026-12-10T00:00:00Z"), new Date("2026-12-08T00:00:00Z"))).toBe(0);
+  });
+});
+
+describe("autoConfirmDate", () => {
+  it("is seven days after delivery and null before delivery", () => {
+    expect(autoConfirmDate("2026-12-01T00:00:00Z")?.toISOString()).toBe("2026-12-08T00:00:00.000Z");
+    expect(autoConfirmDate(null)).toBeNull();
+    expect(autoConfirmDate(undefined)).toBeNull();
+  });
+});
+
+describe("refundHelpState", () => {
+  const now = new Date("2026-12-14T00:00:00Z"); // Monday
+  it("counts business days from the cancel time, not order creation", () => {
+    const state = refundHelpState({ createdAt: "2026-11-01T00:00:00Z", cancelledAt: "2026-12-07T00:00:00Z" }, now);
+    expect(state).toEqual({ days: 5, helpOpen: false });
+  });
+  it("opens help after ten business days from cancellation", () => {
+    const state = refundHelpState({ createdAt: "2026-12-01T00:00:00Z", cancelledAt: "2026-11-30T00:00:00Z" }, now);
+    expect(state.helpOpen).toBe(true);
+  });
+  it("falls back to creation time when no cancel time is known", () => {
+    expect(refundHelpState({ createdAt: "2026-12-07T00:00:00Z", cancelledAt: null }, now).days).toBe(5);
   });
 });

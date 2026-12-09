@@ -23,7 +23,17 @@ final class TossPayloadMapper {
         easyPayProvider(node),
         virtualAccount(node),
         nonEmpty(node.path("receipt").path("url").asString()),
-        nonEmpty(node.path("cashReceipt").path("receiptUrl").asString()));
+        nonEmpty(node.path("cashReceipt").path("receiptUrl").asString()),
+        cancelTransactionKey(node));
+  }
+
+  /** Toss lists cancels oldest first; the cancel this response reports is the last entry. */
+  static String cancelTransactionKey(JsonNode node) {
+    JsonNode cancels = node.path("cancels");
+    if (!cancels.isArray() || cancels.isEmpty()) {
+      return null;
+    }
+    return nonEmpty(cancels.get(cancels.size() - 1).path("transactionKey").asString());
   }
 
   private static String nonEmpty(String value) {

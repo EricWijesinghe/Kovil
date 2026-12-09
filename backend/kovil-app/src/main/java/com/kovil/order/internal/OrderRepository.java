@@ -99,6 +99,37 @@ class OrderRepository {
         .update();
   }
 
+  Optional<Instant> cancelledAt(UUID id) {
+    return jdbc.sql("SELECT o.cancelled_at FROM orders o WHERE o.id = :id")
+        .param("id", id)
+        .query((rs, n) -> rs.getTimestamp(1))
+        .optional()
+        .map(Timestamp::toInstant);
+  }
+
+  /** Latest refund's PG cancel approval number; empty until the PG reports one. */
+  Optional<String> cancelApprovalNo(UUID id) {
+    return jdbc.sql(
+            "SELECT r.cancel_approval_no FROM payment_refund r"
+                + " JOIN payment p ON p.id = r.payment_id"
+                + " JOIN payment_intent i ON i.id = p.intent_id"
+                + " WHERE i.order_id = :id AND r.cancel_approval_no IS NOT NULL"
+                + " ORDER BY r.created_at DESC LIMIT 1")
+        .param("id", id)
+        .query(String.class)
+        .optional();
+  }
+
+  /** Latest delivery across the order's sellers; empty until something is delivered. */
+  Optional<Instant> deliveredAt(UUID id) {
+    return jdbc.sql(
+            "SELECT MAX(so.delivered_at) FROM seller_orders so WHERE so.order_id = :id")
+        .param("id", id)
+        .query((rs, n) -> rs.getTimestamp(1))
+        .optional()
+        .map(Timestamp::toInstant);
+  }
+
   Optional<String> cancelReason(UUID id) {
     return jdbc.sql("SELECT o.cancel_reason FROM orders o WHERE o.id = :id")
         .param("id", id)

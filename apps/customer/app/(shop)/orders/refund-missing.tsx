@@ -3,13 +3,11 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { getMyOrder } from "../../../src/api/commerce";
 import type { Order } from "../../../src/api/commerceTypes";
-import { businessDaysBetween } from "../../../src/orders/status";
+import { HELP_AFTER_BUSINESS_DAYS, refundHelpState } from "../../../src/orders/status";
 import { useT } from "../../../src/i18n";
 import { useSession } from "../../../src/session/SessionProvider";
 
 /** Refund not showing: how to check with the bank, and help unlocks after 10 business days (c-refund-missing). */
-const HELP_AFTER_BUSINESS_DAYS = 10;
-
 export default function RefundMissingScreen() {
   const { t } = useT();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -21,9 +19,7 @@ export default function RefundMissingScreen() {
   }, [token, id]);
 
   if (!order) return <Screen><Txt variant="caption" dim>{t("order.errorGeneric")}</Txt></Screen>;
-  // shortcut: createdAt stands in for the cancel time until OrderDtos.Order carries cancelledAt.
-  const days = businessDaysBetween(new Date(order.createdAt), new Date());
-  const helpOpen = days >= HELP_AFTER_BUSINESS_DAYS;
+  const { days, helpOpen } = refundHelpState(order, new Date());
   return (
     <Screen>
       <Txt variant="title">{t("order.refund.missingTitle")}</Txt>
@@ -35,6 +31,7 @@ export default function RefundMissingScreen() {
       <GlassCard>
         <Txt variant="bodyLg">{t("order.refund.stepBank")}</Txt>
         <Txt variant="caption" dim>{t("order.refund.stepBankDetail", { orderNo: order.orderNo, amount: formatKrw(order.totalKrw) })}</Txt>
+        <Txt variant="caption" dim>{t("c2.cancel.approvalNo", { approvalNo: order.cancelApprovalNo ?? t("c2.cancel.approvalPending") })}</Txt>
       </GlassCard>
       <GlassCard>
         <Txt variant="bodyLg">{t("order.refund.stepHelp")}</Txt>

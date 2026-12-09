@@ -39,6 +39,9 @@ class OrderStatementRendererTest {
             Instant.EPOCH,
             Instant.EPOCH,
             List.of(seller),
+            null,
+            null,
+            null,
             null);
 
     String html = OrderStatementRenderer.render(order);

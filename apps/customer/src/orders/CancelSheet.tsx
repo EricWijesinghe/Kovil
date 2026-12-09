@@ -1,5 +1,6 @@
 import { Button, Chip, GlassSheet, Txt, color, formatKrw, space } from "@kovil/ui";
 import { useState } from "react";
+import { router } from "expo-router";
 import { View } from "react-native";
 import { cancelMyOrder } from "../api/commerce";
 import type { Order } from "../api/commerceTypes";
@@ -48,7 +49,10 @@ export function CancelSheet({ visible, order, token, onClose, onCancelled }: {
           <Txt variant="title">{t("c2.cancel.doneTitle")}</Txt>
           <Txt variant="headline">{formatKrw(cancelled.totalKrw)}</Txt>
           <Txt variant="caption" dim>{t("c2.cancel.cancelNo", { orderNo: cancelled.orderNo })}</Txt>
+          {cancelled.cancelledAt ? <Txt variant="caption" dim>{t("c2.cancel.cancelledAt", { time: new Date(cancelled.cancelledAt).toLocaleString() })}</Txt> : null}
+          <Txt variant="caption" dim>{t("c2.cancel.approvalNo", { approvalNo: cancelled.cancelApprovalNo ?? t("c2.cancel.approvalPending") })}</Txt>
           <Txt variant="caption" dim>{t("c2.cancel.refundNotice")}</Txt>
+          <Button label={t("order.refund.missingLink")} kind="glass" onPress={() => { close(); router.push({ pathname: "/(shop)/orders/refund-missing", params: { id: order.id } }); }} />
           <Button label={t("c2.cancel.done")} onPress={close} />
         </>
       ) : (
