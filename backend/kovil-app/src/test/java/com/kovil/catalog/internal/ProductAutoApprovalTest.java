@@ -15,40 +15,35 @@ class ProductAutoApprovalTest {
 
   @Test
   void noRulesMeansAutoApproved() {
-    assertThat(new ProductAutoApproval(List.of()).firstViolation(INPUT)).isEmpty();
+    assertThat(new ProductAutoApproval(List.of()).violations(INPUT)).isEmpty();
   }
 
   @Test
   void allRulesPassingMeansAutoApproved() {
     ProductAutoApproval approval = new ProductAutoApproval(List.of(passing(), passing()));
 
-    assertThat(approval.firstViolation(INPUT)).isEmpty();
+    assertThat(approval.violations(INPUT)).isEmpty();
   }
 
   @Test
-  void firstViolationWinsAndLaterRulesAreSkipped() {
-    ProductValidationRule failing = input -> Optional.of("LABEL_MISSING");
-    boolean[] laterRan = {false};
-    ProductValidationRule later =
-        input -> {
-          laterRan[0] = true;
-          return Optional.empty();
-        };
+  void everyFailingRuleIsReportedInRuleOrder() {
+    ProductValidationRule labels = input -> Optional.of("LABEL_MISSING:ingredients");
+    ProductValidationRule passing = passing();
+    ProductValidationRule images = input -> Optional.of("MISSING_IMAGE");
 
-    Optional<String> violation =
-        new ProductAutoApproval(List.of(failing, later)).firstViolation(INPUT);
+    List<String> violations =
+        new ProductAutoApproval(List.of(labels, passing, images)).violations(INPUT);
 
-    assertThat(violation).contains("LABEL_MISSING");
-    assertThat(laterRan[0]).isFalse();
+    assertThat(violations).containsExactly("LABEL_MISSING:ingredients", "MISSING_IMAGE");
   }
 
   @Test
   void prohibitedWordRuleBlocksAutoApprovalWhenWired() {
     ProductAutoApproval approval = new ProductAutoApproval(List.of(new ProhibitedWordRule()));
 
-    assertThat(approval.firstViolation(new ProductCheckInput("Miracle cure serum", "", "", 0L, 0L)))
-        .contains(ProhibitedWordRule.CODE);
-    assertThat(approval.firstViolation(INPUT)).isEmpty();
+    assertThat(approval.violations(new ProductCheckInput("Miracle cure serum", "", "", 0L, 0L)))
+        .containsExactly("PROHIBITED_WORD:miracle cure");
+    assertThat(approval.violations(INPUT)).isEmpty();
   }
 
   private static ProductValidationRule passing() {
