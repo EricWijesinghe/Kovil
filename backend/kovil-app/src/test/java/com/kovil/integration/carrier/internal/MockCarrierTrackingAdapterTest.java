@@ -1,19 +1,21 @@
 package com.kovil.integration.carrier.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.kovil.integration.carrier.api.CarrierCode;
 import com.kovil.integration.carrier.api.CarrierStatus;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import org.springframework.mock.env.MockEnvironment;
 import org.junit.jupiter.api.Test;
 
 class MockCarrierTrackingAdapterTest {
 
   private static final Instant NOW = Instant.parse("2027-03-02T01:00:00Z");
   private final MockCarrierTrackingAdapter adapter =
-      new MockCarrierTrackingAdapter(Clock.fixed(NOW, ZoneOffset.UTC));
+      new MockCarrierTrackingAdapter(Clock.fixed(NOW, ZoneOffset.UTC), new MockEnvironment());
 
   @Test
   void deliveredSuffixReportsDelivered() {
@@ -21,6 +23,14 @@ class MockCarrierTrackingAdapterTest {
 
     assertThat(snapshot.status()).isEqualTo(CarrierStatus.DELIVERED);
     assertThat(snapshot.lastEventAt()).isEqualTo(NOW);
+  }
+
+  @Test
+  void refusesToStartUnderProd() {
+    var prod = new MockEnvironment().withProperty("spring.profiles.active", "prod");
+
+    assertThatThrownBy(() -> new MockCarrierTrackingAdapter(Clock.systemUTC(), prod))
+        .isInstanceOf(IllegalStateException.class);
   }
 
   @Test
