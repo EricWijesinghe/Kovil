@@ -2594,5 +2594,12 @@
       "confirmed": "Your email is verified.",
       "confirming": "Verifying your email…"
     }
+  },
+  "pdp": {
+    "details": "Details",
+    "chip": {
+      "translated": "Translated · See original",
+      "original": "Original · See English"
+    }
   }
 }

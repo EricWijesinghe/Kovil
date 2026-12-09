@@ -7286,6 +7286,26 @@ components:
         stock:
           type: integer
           minimum: 0
+    SizeReference:
+      type: object
+      required:
+      - size
+      - us
+      - eu
+      - uk
+      - jp
+      properties:
+        size:
+          type: string
+          description: Korean size, as the seller enters it
+        us:
+          type: string
+        eu:
+          type: string
+        uk:
+          type: string
+        jp:
+          type: string
     SizeRow:
       type: object
       required:
@@ -7365,6 +7385,24 @@ components:
         isBest:
           type: boolean
           description: Best-seller badge (false until a sales ranking exists)
+        description:
+          type: string
+          description: Translated for the request lang when available, else the Korean original
+        originalTitle:
+          type: string
+          description: Korean original title
+        originalDescription:
+          type: string
+          description: Korean original description
+        originalImages:
+          type: array
+          items:
+            type: string
+            format: uri
+          description: Original image URLs in display order
+        originalAvailable:
+          type: boolean
+          description: True when a translated text or image exists, so the client can show the original
         images:
           type: array
           items:
@@ -7378,6 +7416,11 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/SizeRow'
+        sizeReference:
+          type: array
+          description: Reference sizes in US/EU/UK/JP for the Korean sizes this product sells (for reference only)
+          items:
+            $ref: '#/components/schemas/SizeReference'
         seller:
           $ref: '#/components/schemas/SellerIdentity'
         shippingKrw:

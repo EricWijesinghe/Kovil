@@ -4799,6 +4799,14 @@ export interface components {
             color: string;
             stock: number;
         };
+        SizeReference: {
+            /** @description Korean size, as the seller enters it */
+            size: string;
+            us: string;
+            eu: string;
+            uk: string;
+            jp: string;
+        };
         /** @description Measurements in cm, one row per size (clothing first, ADR-030 scope) */
         SizeRow: {
             size: string;
@@ -4830,9 +4838,21 @@ export interface components {
             isNew?: boolean;
             /** @description Best-seller badge (false until a sales ranking exists) */
             isBest?: boolean;
+            /** @description Translated for the request lang when available, else the Korean original */
+            description?: string;
+            /** @description Korean original title */
+            originalTitle?: string;
+            /** @description Korean original description */
+            originalDescription?: string;
+            /** @description Original image URLs in display order */
+            originalImages?: string[];
+            /** @description True when a translated text or image exists, so the client can show the original */
+            originalAvailable?: boolean;
             images: string[];
             variants: components["schemas"]["Variant"][];
             sizeChart: components["schemas"]["SizeRow"][];
+            /** @description Reference sizes in US/EU/UK/JP for the Korean sizes this product sells (for reference only) */
+            sizeReference?: components["schemas"]["SizeReference"][];
             seller: components["schemas"]["SellerIdentity"];
             /** @description Buyer shipping fee to this seller at the product price (server quote) */
             shippingKrw: components["schemas"]["Money"];

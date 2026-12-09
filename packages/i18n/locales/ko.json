@@ -2594,5 +2594,12 @@
       "confirmed": "이메일 인증이 완료되었어요.",
       "confirming": "이메일을 인증하고 있어요…"
     }
+  },
+  "pdp": {
+    "details": "상세 정보",
+    "chip": {
+      "translated": "번역됨 · 원문 보기",
+      "original": "원문 · 영어로 보기"
+    }
   }
 }
