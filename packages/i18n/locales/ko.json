@@ -791,6 +791,14 @@
       "approve": "승인",
       "reject": "반려",
       "rejectReason": "반려 사유 (필수)",
+      "rejectTitle": "입점 반려",
+      "rejectBody": "판매자 화면에 이 사유가 그대로 보여요. 미리 정한 사유를 고르거나 직접 적어 주세요.",
+      "reasonPreset": {
+        "missingDocs": { "label": "서류 누락", "text": "필수 서류가 빠져 있어요. 다시 올려 주세요." },
+        "nameMismatch": { "label": "상호 불일치", "text": "상호가 사업자등록증과 일치하지 않아요." },
+        "bannedCategory": { "label": "판매 금지 품목", "text": "등록하신 상품은 이 플랫폼에서 판매할 수 없는 품목이에요." },
+        "other": { "label": "기타", "text": "" }
+      },
       "kyc": {
         "level": "등급",
         "bizReg": "사업자등록번호",
@@ -2114,6 +2122,27 @@
     "reasonLabel": "사유 (필수)",
     "reasonRequired": "계속하려면 사유를 입력하세요.",
     "cancel": "취소"
+  },
+  "sellerWithdraw": {
+    "title": "탈점 신청",
+    "checkTitle": "탈점 전 확인",
+    "checkHint": "아래 항목이 모두 끝나면 탈점을 신청할 수 있어요. 신청하는 순간 모든 상품이 소비자에게 보이지 않아요.",
+    "clear": "진행 중인 항목이 없어요. 지금 탈점을 신청할 수 있어요.",
+    "blockers": {
+      "orders": "진행 중 주문 {count}건",
+      "claims": "진행 중 클레임 {count}건",
+      "settlementHolds": "정산 보류 {count}건"
+    },
+    "requestedTitle": "탈점 신청이 접수됐어요",
+    "requestedBody": "{date}에 신청했어요. 처리가 끝날 때까지 상품은 계속 비노출 상태예요.",
+    "submit": "탈점 신청",
+    "loadFailed": "탈점 상태를 불러오지 못했어요.",
+    "retry": "다시 시도",
+    "errors": {
+      "blocked": "진행 중인 주문, 클레임 또는 정산이 남아 있어요. 먼저 끝내 주세요.",
+      "alreadyRequested": "이미 진행 중인 탈점 신청이 있어요.",
+      "failed": "신청하지 못했어요. 다시 시도해 주세요."
+    }
   },
   "sellerStaff": {
     "title": "직원 및 권한",

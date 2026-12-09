@@ -14,6 +14,7 @@ import com.kovil.audit.AuditEvent;
 import com.kovil.audit.AuditWriter;
 import com.kovil.seller.api.SellerClaimQuery;
 import com.kovil.seller.api.SellerOrderQuery;
+import com.kovil.seller.api.SellerWithdrawalRequested;
 import com.kovil.seller.api.SettlementHoldQuery;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.security.Role;
@@ -23,6 +24,7 @@ import java.time.Instant;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 
@@ -36,6 +38,7 @@ class SellerWithdrawalServiceTest {
   private SellerClaimQuery claims;
   private SettlementHoldQuery holds;
   private AuditWriter audit;
+  private ApplicationEventPublisher events;
   private SellerWithdrawalService service;
 
   @BeforeEach
@@ -45,7 +48,8 @@ class SellerWithdrawalServiceTest {
     claims = mock(SellerClaimQuery.class);
     holds = mock(SettlementHoldQuery.class);
     audit = mock(AuditWriter.class);
-    service = new SellerWithdrawalService(repo, orders, claims, holds, audit);
+    events = mock(ApplicationEventPublisher.class);
+    service = new SellerWithdrawalService(repo, orders, claims, holds, audit, events);
   }
 
   @Test
@@ -91,6 +95,7 @@ class SellerWithdrawalServiceTest {
     assertThat(view.requestedAt()).isEqualTo(since);
     assertThat(view.canRequest()).isFalse();
     verify(audit).append(any(AuditEvent.class));
+    verify(events).publishEvent(new SellerWithdrawalRequested(SELLER));
   }
 
   @Test
