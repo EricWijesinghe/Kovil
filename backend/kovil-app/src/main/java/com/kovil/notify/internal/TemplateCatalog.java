@@ -61,6 +61,7 @@ final class TemplateCatalog {
         TemplateKey.WISHLIST_PRICE_DROP,
         new Template("찜한 상품의 가격이 내려갔습니다", "찜한 상품이 {percent}% 할인되었습니다"));
     map.put(TemplateKey.MARKETING_NOTICE, new Template("[광고] {headline}", "{body}\n수신거부: 설정 > 알림"));
+    map.put(TemplateKey.RESTOCK_ALERT, new Template("재입고 알림", "{body} 상품이 다시 입고되었습니다"));
     map.put(TemplateKey.REFUND_COMPLETED, new Template("환불이 완료되었습니다", "환불 금액 {amount}원이 처리되었습니다"));
     map.put(
         TemplateKey.SHIPPING_DELAYED,
@@ -112,6 +113,7 @@ final class TemplateCatalog {
     map.put(
         TemplateKey.MARKETING_NOTICE,
         new Template("[Ad] {headline}", "{body}\nUnsubscribe: Settings > Notifications"));
+    map.put(TemplateKey.RESTOCK_ALERT, new Template("Back in stock", "{body} is back in stock"));
     map.put(
         TemplateKey.REFUND_COMPLETED,
         new Template("Your refund is complete", "{amount} KRW has been refunded"));
