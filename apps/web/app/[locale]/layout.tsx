@@ -54,7 +54,7 @@ export default async function LocaleLayout({
           labels={{
             title: t(locale, "pwa.install.title"),
             body: t(locale, "pwa.install.body"),
-            close: t(locale, "pwa.install.close"),
+            close: t(locale, "pwa.openApp.close"),
             install: t(locale, "pwa.install.button"),
             steps: [t(locale, "pwa.install.step1"), t(locale, "pwa.install.step2"), t(locale, "pwa.install.step3")],
           }}

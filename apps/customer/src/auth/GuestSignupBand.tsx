@@ -8,7 +8,6 @@ export function GuestSignupBand() {
   return (
     <GlassCard>
       <Txt variant="bodyLg">{t("guest.signup.title")}</Txt>
-      <Txt variant="caption" dim>{t("guest.signup.body")}</Txt>
       <Button label={t("guest.signup.button")} onPress={() => router.push("/(auth)/sign-in")} />
     </GlassCard>
   );

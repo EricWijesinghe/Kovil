@@ -3,7 +3,6 @@ import { I18nManager, Platform } from "react-native";
 import en from "@kovil/i18n/locales/en.json";
 import ko from "@kovil/i18n/locales/ko.json";
 import { isRtl, pickLocale, translate, type Dict, type Locale } from "./resolve";
-import { LOADERS } from "./loaders";
 import { readStoredLocale, writeStoredLocale } from "./localeChoice";
 
 import pendingEn from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.en.json";
@@ -43,6 +42,17 @@ const BUILTIN: Partial<Record<Locale, Dict>> = {
   en: flattenAll([en, pendingEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, quizEn, signupEn, authEn, sellerShellEn, sellerCouponsEn, sellerIntegrationEn, pointsModelEn]),
   ko: flattenAll([ko, pendingKo, categoryKo, couponsKo, wishlistKo, searchKo, browseSearchKo, quizKo, signupKo, authKo, sellerShellKo, sellerCouponsKo, sellerIntegrationKo, pointsModelKo]),
 };
+// Other locales load on demand; each dynamic import becomes its own chunk.
+// shortcut: 14 of 21 locales have no loader yet and fall back to en, add a line here when each is translated.
+const LOADERS: Partial<Record<Locale, () => Promise<{ default: Record<string, unknown> }>>> = {
+  ja: () => import("@kovil/i18n/locales/ja.json"),
+  "zh-Hans": () => import("@kovil/i18n/locales/zh-Hans.json"),
+  vi: () => import("@kovil/i18n/locales/vi.json"),
+  th: () => import("@kovil/i18n/locales/th.json"),
+  ru: () => import("@kovil/i18n/locales/ru.json"),
+  ar: () => import("@kovil/i18n/locales/ar.json"),
+  ur: () => import("@kovil/i18n/locales/ur.json"),
+};
 
 export function flatten(obj: Record<string, unknown>, prefix = ""): Dict {
   const out: Dict = {};
@@ -57,10 +67,9 @@ export function flatten(obj: Record<string, unknown>, prefix = ""): Dict {
 type Ctx = { locale: Locale; setLocale: (l: Locale) => void; t: (key: string, args?: Record<string, string | number>) => string };
 const I18nCtx = createContext<Ctx | null>(null);
 
-/** Device preference order: browser languages first (web), then the runtime locale (native). */
-export function deviceLocales(): string[] {
-  const nav = (globalThis as { navigator?: { languages?: readonly string[] } }).navigator;
-  return [...(nav?.languages ?? []), Intl.DateTimeFormat().resolvedOptions().locale];
+function deviceLocales(): string[] {
+  const list = Intl.DateTimeFormat().resolvedOptions().locale;
+  return [list];
 }
 
 export function I18nProvider({ children, initial }: { children: ReactNode; initial?: Locale }) {

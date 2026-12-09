@@ -317,8 +317,7 @@
   },
   "guest": {
     "signup": {
-      "title": "Sign up and get 20% off your first order",
-      "body": "Create an account to buy, save favourites and chat with sellers.",
+      "title": "Sign up, get 20% off",
       "button": "Sign up"
     }
   },
@@ -2223,8 +2222,7 @@
       "step1": "Tap Share in your browser",
       "step2": "Choose Add to Home Screen",
       "step3": "Tap Add",
-      "button": "Install KOVIL",
-      "close": "Not now"
+      "button": "Install KOVIL"
     }
   },
   "shareSheet": {

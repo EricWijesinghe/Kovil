@@ -1,6 +1,6 @@
 import { LargeTitle, Screen, useScrollOffset } from "@kovil/ui";
 import { useT } from "../../../src/i18n";
-import { LanguageChip } from "../../../src/i18n/LanguageSheet";
+import { LanguageChip } from "../../../src/i18n/LanguageChip";
 import { CommunityFeed } from "../../../src/community/CommunityFeed";
 import { useSession } from "../../../src/session/SessionProvider";
 

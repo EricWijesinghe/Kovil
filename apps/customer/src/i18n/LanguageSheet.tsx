@@ -1,5 +1,4 @@
-import { Chip, GlassSheet, Txt } from "@kovil/ui";
-import { useState } from "react";
+import { GlassSheet, Txt } from "@kovil/ui";
 import { useT } from "./index";
 import { LanguageRows } from "./LanguageRows";
 import type { Locale } from "./resolve";
@@ -16,17 +15,5 @@ export function LanguageSheet({ visible, onClose }: { visible: boolean; onClose:
       <Txt variant="title">{t("shop.language")}</Txt>
       <LanguageRows selected={locale} onSelect={pick} />
     </GlassSheet>
-  );
-}
-
-/** Header chip with the current language code (EN, KO...); tapping it opens the language sheet. */
-export function LanguageChip() {
-  const { locale } = useT();
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <Chip label={(locale.split("-")[0] ?? locale).toUpperCase()} onPress={() => setOpen(true)} />
-      <LanguageSheet visible={open} onClose={() => setOpen(false)} />
-    </>
   );
 }

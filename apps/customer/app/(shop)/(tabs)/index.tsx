@@ -15,7 +15,7 @@ import { useFeed } from "../../../src/home/useFeed";
 import { useHomeBanner } from "../../../src/home/useHomeBanner";
 import { GuestSignupBand } from "../../../src/auth/GuestSignupBand";
 import { useT } from "../../../src/i18n";
-import { LanguageChip } from "../../../src/i18n/LanguageSheet";
+import { LanguageChip } from "../../../src/i18n/LanguageChip";
 import { BellBadge } from "../../../src/inbox/BellBadge";
 import { useSession } from "../../../src/session/SessionProvider";
 
