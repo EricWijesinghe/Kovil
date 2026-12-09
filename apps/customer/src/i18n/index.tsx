@@ -5,6 +5,18 @@ import ko from "@kovil/i18n/locales/ko.json";
 import { isRtl, pickLocale, translate, type Dict, type Locale } from "./resolve";
 import { readStoredLocale, writeStoredLocale } from "./localeChoice";
 
+import wired0En from "@kovil/i18n/locales/pending/c1-browse-pdp-04-product-translation.en.json";
+import wired0Ko from "@kovil/i18n/locales/pending/c1-browse-pdp-04-product-translation.ko.json";
+import wired1En from "@kovil/i18n/locales/pending/c2-orders-t6-cancel-refund-e2e.en.json";
+import wired1Ko from "@kovil/i18n/locales/pending/c2-orders-t6-cancel-refund-e2e.ko.json";
+import wired2En from "@kovil/i18n/locales/pending/c2-order-claim-entry-gate.en.json";
+import wired2Ko from "@kovil/i18n/locales/pending/c2-order-claim-entry-gate.ko.json";
+import wired3En from "@kovil/i18n/locales/pending/c2-orders-t5-claim-chat-help.en.json";
+import wired3Ko from "@kovil/i18n/locales/pending/c2-orders-t5-claim-chat-help.ko.json";
+import wired4En from "@kovil/i18n/locales/pending/c2-checkout-resume-assembly.en.json";
+import wired4Ko from "@kovil/i18n/locales/pending/c2-checkout-resume-assembly.ko.json";
+import wired5En from "@kovil/i18n/locales/pending/c1-checkout-overseas-card-first.en.json";
+import wired5Ko from "@kovil/i18n/locales/pending/c1-checkout-overseas-card-first.ko.json";
 import pendingEn from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.en.json";
 import pendingKo from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.ko.json";
 import sellerShellEn from "@kovil/i18n/locales/pending/seller-pc-shell.en.json";
@@ -60,6 +72,12 @@ const BUILTIN: Partial<Record<Locale, Dict>> = {
     optionsShareChatEn,
     languageFirstEn,
     addrNotifySettingsEn,
+    wired0En,
+    wired1En,
+    wired2En,
+    wired3En,
+    wired4En,
+    wired5En,
   ]),
   ko: flattenAll([
     ko,
@@ -78,6 +96,12 @@ const BUILTIN: Partial<Record<Locale, Dict>> = {
     optionsShareChatKo,
     languageFirstKo,
     addrNotifySettingsKo,
+    wired0Ko,
+    wired1Ko,
+    wired2Ko,
+    wired3Ko,
+    wired4Ko,
+    wired5Ko,
   ]),
 };
 // Cart, coupon and address strings load after mount, not in the eager dictionary (web bundle budget).
