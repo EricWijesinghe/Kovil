@@ -3,7 +3,15 @@ import { useEffect, useState } from "react";
 import { api } from "../api/instance";
 import { errorMessage } from "../api/errors";
 import type { AdminUser, AuditEntry, Me } from "../api/types";
-import { auditActionKey, grantableConsoleRoles, isAdminAccount } from "../auth/adminAccounts";
+import {
+  accountRoleLabelKey,
+  auditActionKey,
+  grantableRoleOptions,
+  isAdminAccount,
+  optionKey,
+  type RoleOption,
+  type StaffPreset,
+} from "../auth/adminAccounts";
 import type { Role } from "../auth/policy";
 import { Gate } from "../ui/Gate";
 import { ReasonModal } from "../ui/ReasonModal";
@@ -17,7 +25,11 @@ export function AdminAccountsScreen() {
   return <Gate min="ADMIN">{(me) => <AdminAccounts me={me} />}</Gate>;
 }
 
-type PendingChange = { user: AdminUser; role: Role };
+type PendingChange = { user: AdminUser; role: Role; preset: StaffPreset | null; label: string };
+
+const optionLabel = (o: RoleOption): string => t(`adminAccounts.roleOption.${o.preset ?? o.role}`);
+const optionFromKey = (options: RoleOption[], key: string): RoleOption | undefined =>
+  options.find((o) => optionKey(o) === key);
 
 function AdminAccounts({ me }: { me: Me }) {
   const qc = useQueryClient();
@@ -35,10 +47,10 @@ function AdminAccounts({ me }: { me: Me }) {
 
   const confirm = (reason: string) => {
     if (!pending) return;
-    const { user, role } = pending;
+    const { user, role, preset } = pending;
     setPending(undefined);
     setAdding(false);
-    api.setRole(user.id, role, reason).then(
+    api.setRole(user.id, role, reason, preset ?? undefined).then(
       () => { setError(undefined); void qc.invalidateQueries({ queryKey: ["users"] }); },
       (e: unknown) => setError(errorMessage(e)),
     );
@@ -52,7 +64,7 @@ function AdminAccounts({ me }: { me: Me }) {
       </PageTitle>
       <Muted>{t("adminAccounts.hint")}</Muted>
       {adding && me.role === "DEVELOPER" ? (
-        <AddAdminPanel me={me} onPick={(user, role) => setPending({ user, role })} />
+        <AddAdminPanel me={me} onPick={(user, o) => setPending({ user, role: o.role, preset: o.preset, label: optionLabel(o) })} />
       ) : null}
       <div className="my-4">
         <Field label={t("cn.userSearch")} value={text} onChange={(e) => setText(e.target.value)} autoCapitalize="none" />
@@ -61,13 +73,13 @@ function AdminAccounts({ me }: { me: Me }) {
       {q.isPending ? <Loading label={t("c.loading")} /> : q.isError ? (
         <Failed message={errorMessage(q.error)} retryLabel={t("c.retry")} onRetry={() => void q.refetch()} />
       ) : admins.length === 0 ? <Muted>{t("adminAccounts.empty")}</Muted> : (
-        <AccountTable admins={admins} me={me} onChangeRole={(user, role) => setPending({ user, role })} />
+        <AccountTable admins={admins} me={me} onChangeRole={(user, o) => setPending({ user, role: o.role, preset: o.preset, label: optionLabel(o) })} />
       )}
       <AuditHistory entries={history.data?.items ?? []} names={admins} loading={history.isPending} />
       {pending ? (
         <ReasonModal
-          title={t("adminAccounts.reasonTitle", { role: t(`roles.${pending.role}`) })}
-          body={t("adminAccounts.reasonBody", { name: pending.user.displayName, role: t(`roles.${pending.role}`) })}
+          title={t("adminAccounts.reasonTitle", { role: pending.label })}
+          body={t("adminAccounts.reasonBody", { name: pending.user.displayName, role: pending.label })}
           confirmLabel={t("adminAccounts.confirm")}
           onConfirm={confirm}
           onCancel={() => setPending(undefined)}
@@ -78,18 +90,22 @@ function AdminAccounts({ me }: { me: Me }) {
 }
 
 /** Developer-only: find a member, pick the console role, then the reason modal confirms (server re-checks). */
-function AddAdminPanel({ me, onPick }: { me: Me; onPick: (user: AdminUser, role: Role) => void }) {
+type OnPick = (u: AdminUser, o: RoleOption) => void;
+const optionsFor = (me: Me, u: AdminUser): RoleOption[] => grantableRoleOptions(me, u);
+
+function AddAdminPanel({ me, onPick }: { me: Me; onPick: OnPick }) {
   const [text, setText] = useState("");
   const [search, setSearch] = useState("");
   const [chosen, setChosen] = useState<AdminUser>();
-  const [role, setRole] = useState<Role | "">("");
+  const [choice, setChoice] = useState("");
   useEffect(() => {
     const h = setTimeout(() => setSearch(text.trim()), DEBOUNCE_MS);
     return () => clearTimeout(h);
   }, [text]);
   const q = useQuery({ queryKey: ["users", "add", search], queryFn: () => api.users(search), enabled: search.length > 0 });
   const candidates = q.data?.items.filter((u) => !isAdminAccount(u) && u.status !== "SUSPENDED") ?? [];
-  const roles = chosen ? grantableConsoleRoles(me, chosen) : [];
+  const options = chosen ? optionsFor(me, chosen) : [];
+  const picked = optionFromKey(options, choice);
 
   return (
     <Panel className="mt-4">
@@ -112,12 +128,12 @@ function AddAdminPanel({ me, onPick }: { me: Me; onPick: (user: AdminUser, role:
         {chosen ? (
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm">{t("adminAccounts.addSelected", { name: chosen.displayName })}</span>
-            <select aria-label={t("adminAccounts.pickRole")} value={role} onChange={(e) => setRole(e.target.value as Role | "")}
+            <select aria-label={t("adminAccounts.pickRole")} value={choice} onChange={(e) => setChoice(e.target.value)}
               className="min-h-10 rounded-[10px] border border-[#cccccc] bg-white px-3 text-sm">
               <option value="">{t("adminAccounts.pickRole")}</option>
-              {roles.map((r) => <option key={r} value={r}>{t(`roles.${r}`)}</option>)}
+              {options.map((o) => <option key={optionKey(o)} value={optionKey(o)}>{optionLabel(o)}</option>)}
             </select>
-            <Button disabled={role === ""} onClick={() => role && onPick(chosen, role)}>{t("adminAccounts.addApply")}</Button>
+            <Button disabled={!picked} onClick={() => picked && onPick(chosen, picked)}>{t("adminAccounts.addApply")}</Button>
           </div>
         ) : null}
       </div>
@@ -125,23 +141,24 @@ function AddAdminPanel({ me, onPick }: { me: Me; onPick: (user: AdminUser, role:
   );
 }
 
-function RoleControl({ me, user, onChangeRole }: { me: Me; user: AdminUser; onChangeRole: (u: AdminUser, r: Role) => void }) {
-  const roles = grantableConsoleRoles(me, user);
-  const [next, setNext] = useState<Role | "">("");
-  if (roles.length === 0) return null;
+function RoleControl({ me, user, onChangeRole }: { me: Me; user: AdminUser; onChangeRole: OnPick }) {
+  const options = optionsFor(me, user);
+  const [choice, setChoice] = useState("");
+  const picked = optionFromKey(options, choice);
+  if (options.length === 0) return null;
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <select aria-label={t("adminAccounts.pickRole")} value={next} onChange={(e) => setNext(e.target.value as Role | "")}
+      <select aria-label={t("adminAccounts.pickRole")} value={choice} onChange={(e) => setChoice(e.target.value)}
         className="min-h-10 rounded-[10px] border border-[#cccccc] bg-white px-3 text-sm">
         <option value="">{t("adminAccounts.pickRole")}</option>
-        {roles.map((r) => <option key={r} value={r}>{t(`roles.${r}`)}</option>)}
+        {options.map((o) => <option key={optionKey(o)} value={optionKey(o)}>{optionLabel(o)}</option>)}
       </select>
-      <Button variant="ghost" disabled={next === ""} onClick={() => next && onChangeRole(user, next)}>{t("adminAccounts.applyRole")}</Button>
+      <Button variant="ghost" disabled={!picked} onClick={() => picked && onChangeRole(user, picked)}>{t("adminAccounts.applyRole")}</Button>
     </div>
   );
 }
 
-function AccountTable({ admins, me, onChangeRole }: { admins: AdminUser[]; me: Me; onChangeRole: (u: AdminUser, r: Role) => void }) {
+function AccountTable({ admins, me, onChangeRole }: { admins: AdminUser[]; me: Me; onChangeRole: OnPick }) {
   return (
     <Panel className="overflow-x-auto p-0">
       <table className="w-full text-left text-sm">
@@ -161,7 +178,7 @@ function AccountTable({ admins, me, onChangeRole }: { admins: AdminUser[]; me: M
               <td>{u.emailMasked ?? "—"}</td>
               <td>
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge label={t(`roles.${u.role}`)} />
+                  <Badge label={t(accountRoleLabelKey(u))} />
                   <RoleControl me={me} user={u} onChangeRole={onChangeRole} />
                 </div>
               </td>

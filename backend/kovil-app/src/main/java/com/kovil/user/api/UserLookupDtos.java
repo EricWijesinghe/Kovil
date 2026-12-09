@@ -21,7 +21,8 @@ public final class UserLookupDtos {
       String status,
       boolean twoFactorEnabled,
       String lastAction,
-      Instant lastActionAt) {}
+      Instant lastActionAt,
+      String staffPreset) {}
 
   /** Support search hit: masked contacts, join time and order count. */
   public record UserSearchHit(

@@ -2607,6 +2607,7 @@
     "CUSTOMER": "고객",
     "SELLER": "판매자",
     "STAFF": "직원",
+    "FINANCE": "재무",
     "ADMIN": "오너",
     "DEVELOPER": "개발자 / 슈퍼 유저"
   },

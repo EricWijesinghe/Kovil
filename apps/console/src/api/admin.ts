@@ -31,6 +31,7 @@ const toUser = (u: AdminUserDto): AdminUser => ({
   twoFactorEnabled: u.twoFactorEnabled ?? false,
   lastAction: u.lastAction ?? null,
   lastActionAt: u.lastActionAt ?? null,
+  staffPreset: primaryRole(u.roles ?? []) === "STAFF" ? (u.staffPreset ?? null) : null,
 });
 const toIso = (date: string | undefined): string | undefined => (date ? new Date(date).toISOString() : undefined);
 
@@ -86,8 +87,12 @@ export const createAdminApi = (api: ApiClient) => ({
   users: (q: string, cursor?: string) =>
     api.get<Page<AdminUserDto>>("/v1/admin/users", { q, cursor }).then((p) => ({ ...p, items: p.items.map(toUser) })),
   /** One atomic call: the server swaps the primary role in a single transaction (no two-role state on partial failure). */
-  setRole: (id: string, next: Role, reason?: string) =>
-    api.send<void>("PUT", `/v1/admin/users/${id}/role`, reason === undefined ? { role: next } : { role: next, reason }),
+  setRole: (id: string, next: Role, reason?: string, staffPreset?: "REVIEW" | "CS") =>
+    api.send<void>("PUT", `/v1/admin/users/${id}/role`, {
+      role: next,
+      staffPreset: next === "STAFF" ? (staffPreset ?? null) : null,
+      ...(reason === undefined ? {} : { reason }),
+    }),
   setStatus: (id: string, status: "ACTIVE" | "LOCKED") => api.send<void>("PATCH", `/v1/admin/users/${id}/status`, { status }),
 
   audit: (filter: { actor?: string; action?: string; from?: string; to?: string }, cursor?: string) =>

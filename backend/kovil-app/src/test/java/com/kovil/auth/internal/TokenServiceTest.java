@@ -128,7 +128,7 @@ class TokenServiceTest {
                 Audience.STAFF));
 
     RolePermissionService perms = mock(RolePermissionService.class);
-    assertThat(SecurityConfig.authorities(jwt, perms))
+    assertThat(SecurityConfig.authorities(jwt, perms, 1L))
         .extracting(a -> a.getAuthority())
         .containsExactlyInAnyOrder("ROLE_ADMIN", "ROLE_CUSTOMER");
   }

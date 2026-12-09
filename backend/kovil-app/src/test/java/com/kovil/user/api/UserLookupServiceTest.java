@@ -114,12 +114,14 @@ class UserLookupServiceTest {
                     List.of("ADMIN"),
                     true,
                     "PRODUCT_DELETE",
-                    at)));
+                    at,
+                    "REVIEW")));
     when(cipher.decrypt(any()))
         .thenAnswer(
             inv -> ((byte[]) inv.getArgument(0))[0] == 1 ? "+821012345678" : "ops@kovil.style");
 
     var page = service.staffAccounts(null, null, 20);
+    assertThat(page.items().get(0).staffPreset()).isEqualTo("REVIEW");
 
     AdminUserDto row = page.items().get(0);
     assertThat(row.emailMasked()).isEqualTo("o***@k***.style");

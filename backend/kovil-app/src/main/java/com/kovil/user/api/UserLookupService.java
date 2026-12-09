@@ -97,7 +97,8 @@ public class UserLookupService {
                         r.status(),
                         r.twoFactorEnabled(),
                         r.lastAction(),
-                        r.lastActionAt()))
+                        r.lastActionAt(),
+                        r.staffPreset()))
             .toList(),
         page.nextCursor());
   }

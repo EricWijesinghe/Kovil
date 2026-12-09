@@ -29,7 +29,8 @@ public class MePermissionsController {
   public MyPermissions mine(Authentication authentication) {
     Actor actor = Actor.from(authentication);
     List<String> roles = actor.roles().stream().map(Enum::name).sorted().toList();
-    List<String> codes = permissions.permissionsFor(actor.roles()).stream().sorted().toList();
+    List<String> codes =
+        permissions.permissionsFor(actor.roles(), actor.userId()).stream().sorted().toList();
     return new MyPermissions(roles, codes);
   }
 }

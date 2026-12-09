@@ -2,6 +2,7 @@ package com.kovil.auth.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyCollection;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -34,7 +35,7 @@ class JwtAuthoritiesTest {
   @BeforeEach
   void grantsAsSeeded() {
     Map<Role, Set<String>> seeds = MigrationSeeds.grants();
-    when(perms.permissionsFor(anyCollection()))
+    when(perms.permissionsFor(anyCollection(), anyLong()))
         .thenAnswer(
             inv -> {
               Collection<Role> roles = inv.getArgument(0);

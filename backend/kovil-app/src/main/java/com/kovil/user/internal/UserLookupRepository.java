@@ -29,7 +29,8 @@ public class UserLookupRepository {
       List<String> roles,
       boolean twoFactorEnabled,
       String lastAction,
-      Instant lastActionAt) {}
+      Instant lastActionAt,
+      String staffPreset) {}
 
   /** A name-search hit with its encrypted phone for masking. */
   public record NameRow(
@@ -57,9 +58,11 @@ public class UserLookupRepository {
                    array_agg(r.role ORDER BY r.role) AS roles,
                    EXISTS (SELECT 1 FROM identity i
                            WHERE i.user_id = u.id AND i.provider = 'TOTP') AS totp,
-                   la.action AS last_action, la.created_at AS last_action_at
+                   la.action AS last_action, la.created_at AS last_action_at,
+                   p.preset AS staff_preset
             FROM users u
             JOIN user_role r ON r.user_id = u.id
+            LEFT JOIN staff_permission_preset p ON p.user_id = u.id
             -- shortcut: no (actor_id, created_at) index, scans 90 days of audit_log per account; add the index if this list slows
             LEFT JOIN LATERAL (
                 SELECT a.action, a.created_at FROM audit_log a
@@ -69,7 +72,7 @@ public class UserLookupRepository {
             """
                 + nameFilter
                 + """
-            GROUP BY u.id, la.action, la.created_at ORDER BY u.id LIMIT :limit
+            GROUP BY u.id, la.action, la.created_at, p.preset ORDER BY u.id LIMIT :limit
             """);
     if (namePattern != null) {
       spec = spec.param("pattern", namePattern);
@@ -88,7 +91,8 @@ public class UserLookupRepository {
                     Arrays.asList((String[]) rs.getArray("roles").getArray()),
                     rs.getBoolean("totp"),
                     rs.getString("last_action"),
-                    instant(rs.getTimestamp("last_action_at"))))
+                    instant(rs.getTimestamp("last_action_at")),
+                    rs.getString("staff_preset")))
         .list();
   }
 

@@ -5373,6 +5373,11 @@ export interface components {
             lastAction?: string | null;
             /** Format: date-time */
             lastActionAt?: string | null;
+            /**
+             * @description Staff permission preset (검수 = REVIEW, CS = CS); null when unset or not STAFF
+             * @enum {string|null}
+             */
+            staffPreset?: "REVIEW" | "CS" | null;
         };
         AdminUserPage: components["schemas"]["CursorPageInfo"] & {
             items: components["schemas"]["AdminUserItem"][];
