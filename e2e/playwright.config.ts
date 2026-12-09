@@ -39,7 +39,7 @@ export default defineConfig({
       testDir: "./tests/sandbox",
       use: { ...devices["Desktop Chrome"], baseURL: WEB_URL },
     },
-    // Representative flows 1-14 (docs/design/company/flows.md): PR playwright job serves the customer demo export and sets FLOWS_E2E.
+    // Representative flows 1-14 (docs/design/company/flows.md): PR playwright job serves the customer web export and sets FLOWS_E2E.
     // Flow 13 step 1 overrides baseURL to CONSOLE_BASE_URL inside its spec.
     ...(process.env.FLOWS_E2E
       ? [{ name: "flows", testDir: "./tests/flows", use: { ...devices["Desktop Chrome"], baseURL: CUSTOMER_URL } }]

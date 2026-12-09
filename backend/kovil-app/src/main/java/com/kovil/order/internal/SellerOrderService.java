@@ -10,6 +10,7 @@ import com.kovil.order.api.OrderDtos.SellerOrder;
 import com.kovil.order.api.OrderDtos.ShipmentRequest;
 import com.kovil.order.api.OrderEvents.OrderShipped;
 import com.kovil.order.internal.OrderRows.LabelRow;
+import com.kovil.order.internal.OrderRows.LineStatus;
 import com.kovil.order.internal.OrderRows.SellerOrderRow;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.CursorPage;
@@ -74,22 +75,74 @@ public class SellerOrderService {
     return views.sellerView(reload(sellerId, id));
   }
 
+  /** Whole group on one waybill: every line not already shipped alone takes it. */
   @Transactional
   public SellerOrder markShipped(long sellerId, UUID id, ShipmentRequest request) {
-    String carrier =
-        requireText(request == null ? null : request.carrierCode(), "carrierCode")
-            .toUpperCase(java.util.Locale.ROOT);
-    String tracking = requireText(request == null ? null : request.trackingNo(), "trackingNo");
+    String carrier = carrierOf(request);
+    String tracking = trackingOf(request);
     SellerOrderRow group = lock(sellerId, id);
     group.status().moveTo(SHIPPED);
-    CombinedPacking.require(
-        repo.packingKey(id).orElseThrow(OrderService::notFound),
-        repo.trackingOwners(carrier, tracking, id));
+    checkPacking(id, carrier, tracking);
     repo.setShipment(id, carrier, tracking);
     syncOrder(group.orderId());
-    long buyerId = repo.findOrder(group.orderId()).orElseThrow(OrderService::notFound).buyerId();
-    events.publishEvent(new OrderShipped(group.orderId(), id, carrier, tracking, buyerId));
+    publishShipped(group, carrier, tracking);
     return views.sellerView(reload(sellerId, id));
+  }
+
+  /**
+   * One line on its own waybill. The group turns SHIPPED once every line has shipped; until then it
+   * stays PREPARING.
+   */
+  @Transactional
+  public SellerOrder markItemShipped(long sellerId, UUID id, UUID lineId, ShipmentRequest request) {
+    String carrier = carrierOf(request);
+    String tracking = trackingOf(request);
+    SellerOrderRow group = lock(sellerId, id);
+    lineStatus(id, lineId).moveTo(SHIPPED);
+    checkPacking(id, carrier, tracking);
+    repo.setItemShipment(lineId, carrier, tracking);
+    rollUpGroup(id, group.status());
+    syncOrder(group.orderId());
+    publishShipped(group, carrier, tracking);
+    return views.sellerView(reload(sellerId, id));
+  }
+
+  private OrderState lineStatus(UUID groupId, UUID lineId) {
+    return repo.groupLineStatuses(groupId).stream()
+        .filter(l -> l.id().equals(lineId))
+        .map(LineStatus::status)
+        .findFirst()
+        .orElseThrow(OrderService::notFound);
+  }
+
+  /** Group status is the earliest item state, the same rule the order applies to its groups. */
+  private void rollUpGroup(UUID groupId, OrderState current) {
+    List<OrderState> items =
+        repo.groupLineStatuses(groupId).stream().map(LineStatus::status).toList();
+    OrderState next = OrderState.aggregate(items);
+    if (next != current) {
+      repo.updateSellerOrderStatus(groupId, current.moveTo(next));
+    }
+  }
+
+  private void checkPacking(UUID groupId, String carrier, String tracking) {
+    CombinedPacking.require(
+        repo.packingKey(groupId).orElseThrow(OrderService::notFound),
+        repo.trackingOwners(carrier, tracking, groupId));
+  }
+
+  private void publishShipped(SellerOrderRow group, String carrier, String tracking) {
+    long buyerId = repo.findOrder(group.orderId()).orElseThrow(OrderService::notFound).buyerId();
+    events.publishEvent(new OrderShipped(group.orderId(), group.id(), carrier, tracking, buyerId));
+  }
+
+  private static String carrierOf(ShipmentRequest request) {
+    return requireText(request == null ? null : request.carrierCode(), "carrierCode")
+        .toUpperCase(java.util.Locale.ROOT);
+  }
+
+  private static String trackingOf(ShipmentRequest request) {
+    return requireText(request == null ? null : request.trackingNo(), "trackingNo");
   }
 
   /** Courier bulk-upload CSV for seller groups still to ship, one row per waybill. */
@@ -114,6 +167,12 @@ public class SellerOrderService {
           HttpStatus.CONFLICT,
           ErrorCode.ORDER_STATE_CONFLICT,
           "Shipment can only be undone within 30 minutes of marking it shipped");
+    }
+    if (group.trackingNo() == null) {
+      throw new ApiException(
+          HttpStatus.CONFLICT,
+          ErrorCode.ORDER_STATE_CONFLICT,
+          "Items shipped on their own waybills are not undone here");
     }
     repo.clearShipment(id);
     syncOrder(group.orderId());
