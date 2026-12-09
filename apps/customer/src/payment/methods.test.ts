@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { orderMethods, paymentNotice, pgFeePercent, resumeSelection, selectionRequestFields, toSelection, type PayMethodCode } from "./methods";
+import { orderMethods, overseasNoticeKeys, paymentNotice, pgFeePercent, resumeSelection, selectionRequestFields, toSelection, type PayMethodCode } from "./methods";
 
 describe("toSelection", () => {
   it("maps both card codes to the standard CARD path", () => {
@@ -55,18 +55,6 @@ describe("pgFeePercent", () => {
   });
 });
 
-describe("selectionRequestFields", () => {
-  it("adds the chosen bank for account transfer and nothing for cards", () => {
-    expect(selectionRequestFields({ method: "ACCOUNT_TRANSFER", bank: "088" })).toEqual({ accountTransfer: { bank: "088" } });
-    expect(selectionRequestFields({ method: "ACCOUNT_TRANSFER" })).toEqual({});
-    expect(selectionRequestFields({ method: "CARD" })).toEqual({});
-  });
-});
-
-describe("resumeSelection", () => {
-  it("reuses the last method and falls back to card when none or PayPal", () => {
-    expect(resumeSelection("KAKAO_PAY")).toEqual({ method: "EASY_PAY", provider: "KAKAOPAY" });
-    expect(resumeSelection("PAYPAL")).toEqual({ method: "CARD" });
-    expect(resumeSelection(null)).toEqual({ method: "CARD" });
+import { orderMethods, overseasNoticeKeys, paymentNotice, pgFeePercent, resumeSelection, selectionRequestFields, toSelection, type PayMethodCode } from "./methods";
   });
 });

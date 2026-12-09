@@ -4,7 +4,11 @@ import com.kovil.catalog.api.CatalogDtos.CategorySuggestion;
 import com.kovil.catalog.api.CatalogDtos.ReviewDetail;
 import com.kovil.catalog.api.CatalogDtos.ReviewItem;
 import com.kovil.catalog.api.CatalogDtos.SellerProduct;
+import com.kovil.catalog.api.CatalogDtos.SizeReference;
+import com.kovil.catalog.api.CatalogDtos.Variant;
 import com.kovil.seller.api.SellerApi;
+import java.util.List;
+import java.util.Optional;
 import org.springframework.stereotype.Component;
 
 /** Maps product rows to seller and staff response shapes. Child rows are loaded per product. */
@@ -67,7 +71,19 @@ class ProductViews {
         r.updatedAt(),
         thumb,
         category,
-        r.sourceLocale());
+        r.sourceLocale(),
+        sizeConversions(products.variants(r.id())));
+  }
+
+  /** One reference row per distinct KR top size that has a conversion; other sizes are skipped. */
+  static List<SizeReference> sizeConversions(List<Variant> variants) {
+    return variants.stream()
+        .map(Variant::size)
+        .distinct()
+        .map(SizeConversion::lookupTop)
+        .flatMap(Optional::stream)
+        .map(ref -> new SizeReference(ref.kr(), ref.us(), ref.eu(), ref.uk(), ref.jp()))
+        .toList();
   }
 
   ReviewDetail reviewDetail(ProductRow r) {

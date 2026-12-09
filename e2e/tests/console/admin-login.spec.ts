@@ -15,6 +15,19 @@ const cors = (route: Route, status: number, json: unknown) =>
 
 // Staff login: email, then the second-factor prompt. Backend calls are mocked so the spec runs without the API.
 test.describe("admin login", () => {
+  test("first visit opens in English (owner rule: English default UI)", async ({ page }) => {
+    await page.route("**/v1/admin/me", (route) => cors(route, 401, { code: "UNAUTHENTICATED" }));
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: "Sign in to the console" })).toBeVisible({ timeout: 15_000 });
+  });
+
+  test("a stored Korean choice keeps the console in Korean", async ({ page }) => {
+    await page.route("**/v1/admin/me", (route) => cors(route, 401, { code: "UNAUTHENTICATED" }));
+    await page.addInitScript(() => localStorage.setItem("kovil.locale.v1", "ko"));
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: "콘솔 로그인" })).toBeVisible({ timeout: 15_000 });
+  });
+
   test("signed-out staff reach the email step, then the 2FA prompt", async ({ page }) => {
     await page.route("**/v1/admin/me", (route) => cors(route, 401, { code: "UNAUTHENTICATED" }));
     await page.route("**/v1/admin/auth/challenge", (route) =>

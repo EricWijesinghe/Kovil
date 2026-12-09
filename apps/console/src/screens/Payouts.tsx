@@ -47,7 +47,7 @@ function PayoutsView() {
       {modal}
       <div role="tablist" className="mb-4 flex flex-wrap gap-2">
         {PAYOUT_STATUSES.map((s) => (
-          <Button key={s} variant={s === status ? "primary" : "ghost"} aria-pressed={s === status} onClick={() => setStatus(s)}>
+          <Button key={s} role="tab" variant={s === status ? "primary" : "ghost"} aria-selected={s === status} onClick={() => setStatus(s)}>
             {t(`st.${s}`)}
           </Button>
         ))}

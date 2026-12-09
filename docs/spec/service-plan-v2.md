@@ -13,7 +13,7 @@ English translation of the company service plan v2. Source: company planning doc
 ## Overview and Table of Contents (p.1)
 
 **Kovil (코빌) Service Plan v2**
-Dec 8, 2026 · 박주영
+Dec 8, 2026
 
 Kovil is a consignment-style (입점형) shopping platform that lets foreigners living in Korea choose Korean clothing and cosmetics from Korean online shops in their own language, pay with the payment methods that suit them, and communicate with sellers through translated chat.
 

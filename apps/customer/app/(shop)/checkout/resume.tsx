@@ -79,7 +79,7 @@ export default function CheckoutResumeScreen() {
   const toss = check.phase === "done" ? check.checkout?.toss : undefined;
 
   return (
-    <Screen calm>
+    <Screen>
       <Txt variant="title">{t("resume.screen.title")}</Txt>
       {check.phase === "checking" ? (
         <Txt variant="body" dim accessibilityRole="progressbar">{t("resume.checking")}</Txt>

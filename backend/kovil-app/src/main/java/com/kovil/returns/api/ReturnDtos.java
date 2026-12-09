@@ -80,6 +80,9 @@ public final class ReturnDtos {
     }
   }
 
+  /** Seller copy block for the buyer's pickup, plus the return shipping the refund deducts. */
+  public record PickupInfoView(String copyText, long returnShippingDeductionKrw) {}
+
   public record RejectRequest(@NotBlank @Size(max = 500) String reason) {}
 
   public record PickupRequest(

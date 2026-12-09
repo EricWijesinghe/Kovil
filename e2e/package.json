@@ -9,8 +9,7 @@
     "e2e:sandbox": "playwright test tests/sandbox",
     "e2e:console": "playwright test tests/console",
     "e2e:web": "playwright test tests/web",
-    "install-browsers": "playwright install --with-deps chromium",
-    "clips": "playwright test -c playwright.clips.config.ts"
+    "install-browsers": "playwright install --with-deps chromium"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
