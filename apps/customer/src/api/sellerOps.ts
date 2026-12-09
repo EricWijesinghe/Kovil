@@ -20,6 +20,10 @@ export interface ReturnView {
   pickupCarrier: string | null;
   pickupTrackingNo: string | null;
   requestedAt: string;
+  /** Set once status is REJECTED. */
+  rejectReason: string | null;
+  /** Set when the buyer asked Kovil for help with a rejection. */
+  helpRequestedAt: string | null;
 }
 
 export interface ReviewView {

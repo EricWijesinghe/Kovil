@@ -24,3 +24,9 @@ export function validateInspectionNote(note: string): string | null {
 }
 
 export const statusKey = (s: ReturnStatus): string => `sellerOps.returns.status.${s}`;
+
+/** Quick reject reasons (prototype s-claim-reject); each maps to sellerOps.reject.preset.<id>. */
+export const REJECT_PRESET_IDS = ["wear", "tag", "window", "other"] as const;
+
+/** The reject button stays disabled until the reason passes validation. */
+export const canSubmitReject = (reason: string): boolean => validateRejectReason(reason) === null;

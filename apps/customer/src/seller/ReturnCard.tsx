@@ -16,6 +16,8 @@ export function ReturnCard({ row, onChanged }: { row: ReturnView; onChanged: () 
       <Txt>{t("sellerOps.claim.resolution")}: {t(`sellerOps.returns.kind.${row.kind}`)}</Txt>
       <Txt>{t("sellerOps.claim.quantity")}: {row.qty}</Txt>
       {canDecide(row) ? <ReturnDecision id={row.id} onChanged={onChanged} /> : null}
+      {row.status === "REJECTED" && row.rejectReason ? <Txt>{t("sellerOps.reject.rejectedBy")}: {row.rejectReason}</Txt> : null}
+      {row.helpRequestedAt ? <Txt variant="caption">{t("sellerOps.reject.helpRequested")}</Txt> : null}
       {awaitsReturn(row) ? <Txt accessibilityRole="text">{t("sellerOps.claim.awaitingReturn")}</Txt> : null}
       {canInspect(row) ? <InspectionActions id={row.id} onChanged={onChanged} /> : null}
     </GlassCard>

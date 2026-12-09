@@ -7,7 +7,7 @@ import { listChatMessages, sendChatMessage, type ChatMessageView } from "../../.
 import { DEMO, USE_MOCK } from "../../../api/config";
 import { useT } from "../../../i18n";
 import { useSession } from "../../../session/SessionProvider";
-import { FREQUENT_REPLY_KEYS, bubbleSide, validateReplyBody } from "../../chat";
+import { FREQUENT_REPLY_IDS, appendReply, bubbleSide, validateReplyBody } from "../../chat";
 import { actionBarPaddingBottom } from "../../motion";
 import { useSellerAction } from "../../useSellerAction";
 
@@ -15,7 +15,7 @@ type State = { status: "loading" } | { status: "error" } | { status: "ready"; it
 
 /** Seller chat thread on mobile: buyer and seller bubbles, frequent-reply chips above the composer. */
 export default function SellerChatScreen() {
-  const { t } = useT();
+  const { t, locale } = useT();
   const { token, me } = useSession();
   const { threadId = "" } = useLocalSearchParams<{ threadId: string }>();
   const [state, setState] = useState<State>({ status: "loading" });
@@ -31,11 +31,11 @@ export default function SellerChatScreen() {
       return;
     }
     setState({ status: "loading" });
-    listChatMessages(token, threadId)
+    listChatMessages(token, threadId, locale)
       .then((items) => setState({ status: "ready", items }))
       .catch(() => setState({ status: "error" }));
   };
-  useEffect(load, [token, threadId]);
+  useEffect(load, [token, threadId, locale]);
 
   const send = () => {
     const problem = validateReplyBody(draft);
@@ -62,8 +62,8 @@ export default function SellerChatScreen() {
         </View>
       ))}
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-        {FREQUENT_REPLY_KEYS.map((key) => (
-          <Chip key={key} label={t(key)} onPress={() => setDraft(t(key))} />
+        {FREQUENT_REPLY_IDS.map((id) => (
+          <Chip key={id} label={t(`sellerChat.chip.${id}`)} onPress={() => setDraft((d) => appendReply(d, t(`sellerChat.reply.${id}`)))} />
         ))}
       </View>
       <Field label={t("sellerChat.composeLabel")} value={draft} multiline maxLength={2000}
