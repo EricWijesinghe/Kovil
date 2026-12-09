@@ -32,6 +32,15 @@ class CorsAllowlistTest {
     assertThat(config.getAllowCredentials()).isNull();
   }
 
+  @Test
+  void defaultAllowlistAdmitsSellerCenterOnly() {
+    List<String> defaults = List.of(SecurityConfig.DEFAULT_ALLOWED_ORIGINS.split(","));
+    CorsConfiguration config = corsFor(defaults);
+
+    assertThat(config.checkOrigin("https://seller.kovilstyle.com")).isNotNull();
+    assertThat(config.checkOrigin("https://seller.kovilstyle.com.evil.example")).isNull();
+  }
+
   private static CorsConfiguration corsFor(List<String> origins) {
     var request = new MockHttpServletRequest("GET", "/v1/me");
     request.addHeader(HttpHeaders.ORIGIN, "https://kovilstyle.com");

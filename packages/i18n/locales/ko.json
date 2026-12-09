@@ -2448,5 +2448,69 @@
       "exploreEvery": "탐험 비율은 2~20 사이의 정수여야 함",
       "newExposureDays": "노출 기간은 1~30 사이의 정수여야 함"
     }
+  },
+  "sellerCenter": {
+    "nav": {
+      "today": "오늘 할 일",
+      "products": "상품",
+      "orders": "주문·배송",
+      "shipping": "송장 입력",
+      "cancels": "취소 요청",
+      "returns": "반품·교환",
+      "settlement": "매출·정산",
+      "warnings": "경고·알림",
+      "store": "스토어 설정",
+      "leave": "판매 중단",
+      "signOut": "로그아웃"
+    },
+    "brand": {
+      "badge": "판매자 센터"
+    },
+    "lang": {
+      "toggle": "English",
+      "label": "언어"
+    },
+    "login": {
+      "title": "판매자 센터 로그인",
+      "email": "이메일",
+      "password": "비밀번호",
+      "submit": "로그인",
+      "error": "이메일 또는 비밀번호가 맞지 않아요.",
+      "notSeller": "판매자 권한이 없는 계정이에요."
+    },
+    "today": {
+      "title": "오늘 할 일",
+      "subtitle": "최근 주문 {count}건",
+      "kpi": {
+        "newOrders": "신규 주문",
+        "shipDue": "발송 대기",
+        "inquiries": "미답변 문의"
+      },
+      "pending": "처리 필요",
+      "ordersTitle": "주문",
+      "colOrderNo": "주문번호",
+      "colStatus": "상태",
+      "colTotal": "판매금액(원)",
+      "colDate": "주문일",
+      "colItems": "상품",
+      "empty": "아직 주문이 없어요.",
+      "loadError": "주문을 불러오지 못했어요.",
+      "retry": "다시 시도",
+      "more": "더 보기"
+    },
+    "status": {
+      "PENDING_PAYMENT": "결제 대기",
+      "PAID": "결제 완료",
+      "PREPARING": "배송 준비",
+      "SHIPPED": "배송 중",
+      "DELIVERED": "배송 완료",
+      "CONFIRMED": "구매 확정",
+      "CANCELLED": "취소",
+      "UNKNOWN": "기타"
+    },
+    "placeholder": {
+      "title": "준비 중",
+      "body": "이 화면은 다음 판매자 센터 배포에 포함돼요."
+    }
   }
 }
