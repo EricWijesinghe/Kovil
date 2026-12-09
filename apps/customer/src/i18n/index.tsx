@@ -9,14 +9,12 @@ import pendingEn from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.en
 import pendingKo from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.ko.json";
 import sellerShellEn from "@kovil/i18n/locales/pending/seller-pc-shell.en.json";
 import sellerShellKo from "@kovil/i18n/locales/pending/seller-pc-shell.ko.json";
-import categoryEn from "@kovil/i18n/locales/pending/c1-browse-pdp-03-category-sort-filter.en.json";
-import categoryKo from "@kovil/i18n/locales/pending/c1-browse-pdp-03-category-sort-filter.ko.json";
+import sellerCouponsEn from "@kovil/i18n/locales/pending/p2-growth-seller-coupons.en.json";
+import sellerCouponsKo from "@kovil/i18n/locales/pending/p2-growth-seller-coupons.ko.json";
+import sellerIntegrationEn from "@kovil/i18n/locales/pending/p2-seller-solution-integration.en.json";
+import sellerIntegrationKo from "@kovil/i18n/locales/pending/p2-seller-solution-integration.ko.json";
 import couponsEn from "@kovil/i18n/locales/pending/p2-growth-coupons.en.json";
 import couponsKo from "@kovil/i18n/locales/pending/p2-growth-coupons.ko.json";
-import wishlistEn from "@kovil/i18n/locales/pending/c1-browse-pdp-06-wishlist-cosmetics.en.json";
-import wishlistKo from "@kovil/i18n/locales/pending/c1-browse-pdp-06-wishlist-cosmetics.ko.json";
-import browseSearchEn from "@kovil/i18n/locales/pending/c1-browse-pdp-02-search.en.json";
-import browseSearchKo from "@kovil/i18n/locales/pending/c1-browse-pdp-02-search.ko.json";
 import searchEn from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.en.json";
 import searchKo from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.ko.json";
 import pointsModelEn from "@kovil/i18n/locales/pending/c3-points-model-mismatch.en.json";
@@ -25,6 +23,10 @@ import chatUiEn from "@kovil/i18n/locales/pending/chat-ui-translated.en.json";
 import chatUiKo from "@kovil/i18n/locales/pending/chat-ui-translated.ko.json";
 import buyerChatEn from "@kovil/i18n/locales/pending/c32-buyer-chat.en.json";
 import buyerChatKo from "@kovil/i18n/locales/pending/c32-buyer-chat.ko.json";
+import languageFirstEn from "@kovil/i18n/locales/pending/i18n-english-default-locales.en.json";
+import languageFirstKo from "@kovil/i18n/locales/pending/i18n-english-default-locales.ko.json";
+import addrNotifySettingsEn from "@kovil/i18n/locales/pending/c70-72-addresses-notify-settings.en.json";
+import addrNotifySettingsKo from "@kovil/i18n/locales/pending/c70-72-addresses-notify-settings.ko.json";
 
 import authEn from "@kovil/i18n/locales/pending/fx1.en.json";
 import authKo from "@kovil/i18n/locales/pending/fx1.ko.json";
@@ -41,18 +43,47 @@ function flattenAll(parts: Record<string, unknown>[]): Dict {
 }
 
 const BUILTIN: Partial<Record<Locale, Dict>> = {
-  en: flattenAll([en, pendingEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, quizEn, signupEn, authEn, sellerShellEn, pointsModelEn, chatUiEn, buyerChatEn, optionsShareChatEn]),
-  ko: flattenAll([ko, pendingKo, categoryKo, couponsKo, wishlistKo, searchKo, browseSearchKo, quizKo, signupKo, authKo, sellerShellKo, pointsModelKo, chatUiKo, buyerChatKo, optionsShareChatKo]),
+  en: flattenAll([
+    en,
+    pendingEn,
+    couponsEn,
+    searchEn,
+    quizEn,
+    signupEn,
+    authEn,
+    sellerShellEn,
+    sellerCouponsEn,
+    sellerIntegrationEn,
+    pointsModelEn,
+    chatUiEn,
+    buyerChatEn,
+    optionsShareChatEn,
+    languageFirstEn,
+    addrNotifySettingsEn,
+  ]),
+  ko: flattenAll([
+    ko,
+    pendingKo,
+    couponsKo,
+    searchKo,
+    quizKo,
+    signupKo,
+    authKo,
+    sellerShellKo,
+    sellerCouponsKo,
+    sellerIntegrationKo,
+    pointsModelKo,
+    chatUiKo,
+    buyerChatKo,
+    optionsShareChatKo,
+    languageFirstKo,
+    addrNotifySettingsKo,
+  ]),
 };
 // Cart, coupon and address strings load after mount, not in the eager dictionary (web bundle budget).
 const DEFERRED: Record<"en" | "ko", () => Promise<{ default: Record<string, unknown> }>> = {
   en: () => import("@kovil/i18n/locales/pending/c35-c36-c38-cart-address-coupon.en.json"),
   ko: () => import("@kovil/i18n/locales/pending/c35-c36-c38-cart-address-coupon.ko.json"),
-};
-// Seller coupon and integration strings are also off the eager bundle (home-route budget); they load after mount with DEFERRED.
-const SELLER_DEFERRED: Record<"en" | "ko", () => Promise<{ default: Record<string, unknown> }>> = {
-  en: () => Promise.all([import("@kovil/i18n/locales/pending/p2-growth-seller-coupons.en.json"), import("@kovil/i18n/locales/pending/p2-seller-solution-integration.en.json")]).then(([a, b]) => ({ default: { ...a.default, ...b.default } })),
-  ko: () => Promise.all([import("@kovil/i18n/locales/pending/p2-growth-seller-coupons.ko.json"), import("@kovil/i18n/locales/pending/p2-seller-solution-integration.ko.json")]).then(([a, b]) => ({ default: { ...a.default, ...b.default } })),
 };
 // Other locales load on demand; each dynamic import becomes its own chunk.
 export const LOADERS: Partial<Record<Locale, () => Promise<{ default: Record<string, unknown> }>>> = {
@@ -103,23 +134,36 @@ function deviceLocales(): string[] {
 }
 
 export function I18nProvider({ children, initial }: { children: ReactNode; initial?: Locale }) {
-  const [locale, setLocaleState] = useState<Locale>(initial ?? readStoredLocale() ?? pickLocale(deviceLocales()));
+  const [locale, setLocaleState] = useState<Locale>(
+    initial ?? readStoredLocale() ?? pickLocale(deviceLocales()),
+  );
   const [dicts, setDicts] = useState<Partial<Record<Locale, Dict>>>(BUILTIN);
 
   useEffect(() => {
     let live = true;
-    void Promise.all([DEFERRED.en(), DEFERRED.ko(), SELLER_DEFERRED.en(), SELLER_DEFERRED.ko()]).then(([en, ko, sellerEn, sellerKo]) => {
-      if (live) setDicts((d) => ({ ...d, en: { ...d.en, ...flatten(en.default), ...flatten(sellerEn.default) }, ko: { ...d.ko, ...flatten(ko.default), ...flatten(sellerKo.default) } }));
+    void Promise.all([DEFERRED.en(), DEFERRED.ko()]).then(([en, ko]) => {
+      if (live)
+        setDicts((d) => ({
+          ...d,
+          en: { ...d.en, ...flatten(en.default) },
+          ko: { ...d.ko, ...flatten(ko.default) },
+        }));
     });
-    return () => { live = false; };
+    return () => {
+      live = false;
+    };
   }, []);
 
   useEffect(() => {
     const loader = LOADERS[locale];
     if (!loader || dicts[locale]) return;
     let live = true;
-    void loader().then((m) => { if (live) setDicts((d) => ({ ...d, [locale]: flatten(m.default) })); });
-    return () => { live = false; };
+    void loader().then((m) => {
+      if (live) setDicts((d) => ({ ...d, [locale]: flatten(m.default) }));
+    });
+    return () => {
+      live = false;
+    };
   }, [locale, dicts]);
 
   useEffect(() => {

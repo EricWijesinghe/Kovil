@@ -17,6 +17,7 @@ public final class CatalogDtos {
       String name,
       String icon,
       String coverImageKey,
+      String coverImageUrl,
       List<Category> children) {}
 
   public record CategoryList(List<Category> items) {}
