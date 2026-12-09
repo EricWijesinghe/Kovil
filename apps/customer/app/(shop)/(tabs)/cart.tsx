@@ -2,9 +2,10 @@ import { Button, Empty, Failed, GlassCard, Press, Screen, Txt, color, formatKrw 
 import { router } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
+import { CartOptionSheet } from "../../../src/cart/CartOptionSheet";
 import { CartSellerGroup } from "../../../src/cart/CartSellerGroup";
 import { useCart } from "../../../src/cart/CartProvider";
-import { shippingFee } from "../../../src/cart/math";
+import { shippingFee, type CartLine } from "../../../src/cart/math";
 import { groupCart, liveLines, pruneSelection, toggleSelectAll } from "../../../src/cart/selection";
 import { RecentRail } from "../../../src/recent/RecentRail";
 import { useSession } from "../../../src/session/SessionProvider";
@@ -13,9 +14,10 @@ import { useT } from "../../../src/i18n";
 /** Guest cart is allowed; the account is only required at checkout (6A, FR-CUS-009/010). */
 export default function CartScreen() {
   const { t } = useT();
-  const { lines, sellers, failed, setQuantity, reload } = useCart();
+  const { lines, sellers, failed, setQuantity, changeOption, reload } = useCart();
   const { me } = useSession();
   const [selected, setSelected] = useState<string[]>([]);
+  const [editing, setEditing] = useState<CartLine | null>(null);
   if (failed) return <Screen><Failed text={t("order.errorGeneric")} retryLabel={t("c.retry")} onRetry={() => void reload()} /></Screen>;
   if (lines.length === 0) return <Screen><Empty icon="bag" text={t("shop.emptyCart")} /><RecentRail /></Screen>;
 
@@ -59,6 +61,7 @@ export default function CartScreen() {
           onToggle={(key) => setSelected(chosen.includes(key) ? chosen.filter((k) => k !== key) : [...chosen, key])}
           onQty={onQty}
           onRemove={remove}
+          onOption={setEditing}
         />
       ))}
       <GlassCard>
@@ -66,6 +69,16 @@ export default function CartScreen() {
         <Row label={t("shop.shipping")} value={shipping === 0 ? t("shop.freeShipping") : formatKrw(shipping)} tone={shipping === 0 ? color.savings.text : undefined} />
         <Row label={t("cart.estimatedTotal")} value={formatKrw(itemsKrw + shipping)} strong />
       </GlassCard>
+      {editing ? (
+        <CartOptionSheet
+          line={editing}
+          onClose={() => setEditing(null)}
+          onChoose={(next) => {
+            void changeOption(editing, next);
+            setEditing(null);
+          }}
+        />
+      ) : null}
       {hasSoldOut ? <Txt variant="caption" tone={color.danger}>{t("cart.removeSoldOutFirst")}</Txt> : null}
       <Button
         label={me ? t("cart.checkoutCount", { count: liveCount }) : t("shop.signInToCheckout")}

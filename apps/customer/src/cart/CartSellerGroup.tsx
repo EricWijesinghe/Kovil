@@ -6,7 +6,7 @@ import { FREE_SHIP_KRW, shippingFee, type CartLine } from "./math";
 import { freeShipProgress } from "./selection";
 
 /** One seller's lines with its own shipping fee and free-shipping progress (each seller ships separately). */
-export function CartSellerGroup({ name, subtotalKrw, lines, selected, onToggle, onQty, onRemove }: {
+export function CartSellerGroup({ name, subtotalKrw, lines, selected, onToggle, onQty, onRemove, onOption }: {
   name?: string | undefined;
   subtotalKrw: number;
   lines: readonly CartLine[];
@@ -14,6 +14,7 @@ export function CartSellerGroup({ name, subtotalKrw, lines, selected, onToggle, 
   onToggle: (key: string) => void;
   onQty: (key: string, qty: number) => void;
   onRemove: (key: string) => void;
+  onOption: (line: CartLine) => void;
 }) {
   const { t } = useT();
   const fee = shippingFee(subtotalKrw);
@@ -21,7 +22,7 @@ export function CartSellerGroup({ name, subtotalKrw, lines, selected, onToggle, 
     <Glass radius={radius.lg} style={{ padding: space.md, gap: space.sm }}>
       {name ? <Txt variant="bodyLg">{name}</Txt> : null}
       {lines.map((l) => (
-        <LineRow key={l.key} line={l} on={selected.includes(l.key)} onToggle={() => onToggle(l.key)} onQty={(q) => onQty(l.key, q)} onRemove={() => onRemove(l.key)} />
+        <LineRow key={l.key} line={l} on={selected.includes(l.key)} onToggle={() => onToggle(l.key)} onQty={(q) => onQty(l.key, q)} onRemove={() => onRemove(l.key)} onOption={() => onOption(l)} />
       ))}
       <View style={{ gap: space.xs }}>
         {fee === 0 ? (
@@ -37,12 +38,13 @@ export function CartSellerGroup({ name, subtotalKrw, lines, selected, onToggle, 
   );
 }
 
-function LineRow({ line, on, onToggle, onQty, onRemove }: {
+function LineRow({ line, on, onToggle, onQty, onRemove, onOption }: {
   line: CartLine;
   on: boolean;
   onToggle: () => void;
   onQty: (q: number) => void;
   onRemove: () => void;
+  onOption: () => void;
 }) {
   const { t } = useT();
   if (line.soldOut) {
@@ -67,6 +69,9 @@ function LineRow({ line, on, onToggle, onQty, onRemove }: {
       <View style={{ flex: 1, gap: space.xs }}>
         <Txt numberOfLines={2}>{line.title}</Txt>
         <Txt variant="caption" dim>{line.variantLabel}</Txt>
+        <Press onPress={onOption} accessibilityRole="button" accessibilityLabel={t("shop.changeOption")} haptic={false}>
+          <Txt variant="caption" tone={color.trust.text}>{t("shop.changeOption")}</Txt>
+        </Press>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
             <Press onPress={() => onQty(line.qty - 1)} accessibilityLabel={t("shop.decrease")} accessibilityRole="button" haptic={false}>

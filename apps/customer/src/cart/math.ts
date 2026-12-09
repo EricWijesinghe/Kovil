@@ -29,6 +29,16 @@ export function addLine(lines: readonly CartLine[], next: Omit<CartLine, "key" |
   return [...lines, { ...next, key, qty }];
 }
 
+/** Cart option change (C-29): the line's quantity moves to the new variant, clamped to its stock; the old line is dropped. */
+export function swapVariant(lines: readonly CartLine[], key: string, next: Omit<CartLine, "key" | "qty">): CartLine[] {
+  const old = lines.find((l) => l.key === key);
+  if (!old) return [...lines];
+  return addLine(
+    lines.filter((l) => l.key !== key),
+    { ...next, qty: old.qty },
+  );
+}
+
 export function setQty(lines: readonly CartLine[], key: string, qty: number): CartLine[] {
   if (qty <= 0) return lines.filter((l) => l.key !== key);
   return lines.map((l) => (l.key === key ? { ...l, qty: clampQty(qty, l.stock) } : l));
