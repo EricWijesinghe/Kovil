@@ -97,7 +97,11 @@
         },
         "photosRequired": "Add at least one representative photo.",
         "photoInvalid": "Photo links must be https addresses, up to the limit.",
-        "optionsRequired": "Add at least one size or colour option."
+        "variantsRequired": "Add at least one size and one colour.",
+        "duplicateAxis": "Each size and colour can appear once.",
+        "axisLabelInvalid": "Size and colour labels must be filled in and short enough.",
+        "variantsTooMany": "Too many option combinations (200 at most).",
+        "stockInvalid": "Stock must be a whole number from 0 up."
       },
       "cosmetic": {
         "field": {

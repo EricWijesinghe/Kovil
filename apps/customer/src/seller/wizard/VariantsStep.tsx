@@ -2,14 +2,9 @@ import { Button, Field, GlassCard, Icon, Press, Txt, color, space } from "@kovil
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useT } from "../../i18n";
-import { buildVariants, stockKey, type ProductWizardDraft, type VariantAxes } from "./productDraft";
-import type { DraftSetter } from "./ProductStepFields";
-import type { SizeRow } from "./sellerApi";
-
-interface StepProps { draft: ProductWizardDraft; set: DraftSetter }
+import { buildVariants, stockKey, type VariantAxes } from "./productDraft";
 
 const digitsOnly = (s: string) => Number(s.replace(/\D/g, "")) || 0;
-
 
 /** Axis editor: add or remove sizes and colours, then fill the stock cell for every combination. */
 /** Non-generic setter so both the legacy wizard and the registration wizard can pass theirs. */
@@ -64,55 +59,8 @@ function AxisList({ items, onRemove, label }: { items: string[]; onRemove: (i: n
   );
 }
 
-type RowPatch = { [K in keyof SizeRow]?: SizeRow[K] | undefined };
-
-/** A cleared measurement (undefined) drops its key: exactOptionalPropertyTypes forbids undefined values. */
-const withoutUndefined = ({ size = "", chestCm, waistCm, lengthCm }: RowPatch): SizeRow => ({
-  size,
-  ...(chestCm === undefined ? {} : { chestCm }),
-  ...(waistCm === undefined ? {} : { waistCm }),
-  ...(lengthCm === undefined ? {} : { lengthCm }),
-});
-
-/** Measurements in cm, one row per size label. Blank size labels fail validation. */
-export function SizeChartStep({ draft, set }: StepProps) {
-  const { t } = useT();
-  const rows = draft.sizeChart;
-  const update = (i: number, patch: RowPatch) =>
-    set("sizeChart", rows.map((r, j) => (j === i ? withoutUndefined({ ...r, ...patch }) : r)));
-  return (
-    <GlassCard strong>
-      <Button label={t("seller.wizard.addRow")} kind="glass" onPress={() => set("sizeChart", [...rows, { size: "" }])} />
-      {rows.map((r, i) => (
-        <View key={i} style={styles.col}>
-          <Field label={t("seller.wizard.sizeLabel")} value={r.size} onChangeText={(v) => update(i, { size: v })} />
-          <View style={styles.row}>
-            <Field label={t("seller.wizard.chestCm")} value={r.chestCm === undefined ? "" : String(r.chestCm)} keyboardType="decimal-pad"
-              style={styles.half} onChangeText={(v) => update(i, { chestCm: cm(v) })} />
-            <Field label={t("seller.wizard.waistCm")} value={r.waistCm === undefined ? "" : String(r.waistCm)} keyboardType="decimal-pad"
-              style={styles.half} onChangeText={(v) => update(i, { waistCm: cm(v) })} />
-            <Field label={t("seller.wizard.lengthCm")} value={r.lengthCm === undefined ? "" : String(r.lengthCm)} keyboardType="decimal-pad"
-              style={styles.half} onChangeText={(v) => update(i, { lengthCm: cm(v) })} />
-          </View>
-          <Press accessibilityLabel={t("seller.wizard.removeRow")} onPress={() => set("sizeChart", rows.filter((_, j) => j !== i))}>
-            <Icon name="close" size={16} color={color.danger} />
-          </Press>
-        </View>
-      ))}
-    </GlassCard>
-  );
-}
-
-/** Empty or non-numeric input clears the measurement; decimals are kept. */
-function cm(v: string): number | undefined {
-  const n = Number(v.replace(/[^0-9.]/g, ""));
-  return v.trim() === "" || Number.isNaN(n) ? undefined : n;
-}
-
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", flexWrap: "wrap", gap: space.sm, alignItems: "center" },
-  col: { gap: space.xs },
+  row: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
   tag: { flexDirection: "row", alignItems: "center", gap: space.xs },
   line: { flexDirection: "row", alignItems: "center", gap: space.sm },
-  half: { flex: 1, minWidth: 80 },
 });

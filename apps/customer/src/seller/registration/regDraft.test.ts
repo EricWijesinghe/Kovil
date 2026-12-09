@@ -169,8 +169,9 @@ describe("registration options and photos", () => {
   });
 
   it("option step needs at least one size x colour combination", () => {
-    expect(optionErrors({ sizes: [], colors: [], stock: {} })).toEqual(["optionsRequired"]);
-    expect(optionErrors({ sizes: ["M"], colors: [], stock: {} })).toEqual(["optionsRequired"]);
+    expect(optionErrors({ sizes: [], colors: [], stock: {} })).toEqual(["variantsRequired"]);
+    expect(optionErrors({ sizes: ["M"], colors: [], stock: {} })).toEqual(["variantsRequired"]);
+    expect(optionErrors({ sizes: ["M", "m"], colors: ["black"], stock: {} })).toEqual(["duplicateAxis"]);
     expect(optionErrors({ sizes: ["M"], colors: ["black"], stock: {} })).toEqual([]);
   });
 

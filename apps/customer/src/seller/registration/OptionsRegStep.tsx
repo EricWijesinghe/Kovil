@@ -1,5 +1,5 @@
 import { GlassCard } from "@kovil/ui";
-import { VariantsStep } from "../wizard/VariantStepFields";
+import { VariantsStep } from "../wizard/VariantsStep";
 import type { RegStepProps } from "./stepProps";
 
 /** s-reg-2: size and colour options with stock (at least one combination). Reuses the shared axis editor. */

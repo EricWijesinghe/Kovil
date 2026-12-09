@@ -1,5 +1,5 @@
 import type { Fit } from "../../api/types";
-import { buildVariants, photoErrors, type VariantAxes } from "../wizard/productDraft";
+import { buildVariants, photoErrors, variantErrors, type VariantAxes } from "../wizard/productDraft";
 import type { SizeRow } from "../wizard/sellerApi";
 import {
   createSellerDraft, putSellerProductAttributes, submitSellerProduct, updateSellerProduct,
@@ -69,8 +69,8 @@ export const emptyRegDraft: RegDraft = {
   photos: [], sizes: [], colors: [], stock: {},
 };
 
-/** Options step errors (i18n seller.reg.error.*): at least one size x colour option is needed. */
-export const optionErrors = (d: VariantAxes): string[] => (buildVariants(d).length === 0 ? ["optionsRequired"] : []);
+/** Options step errors (i18n seller.reg.error.*): at least one size and colour, unique and within limits. */
+export const optionErrors = (d: VariantAxes): string[] => variantErrors(d);
 
 /** Photo step errors reuse the legacy rules: at least one https photo, at most the limit. */
 export const photoRegErrors = (d: Pick<RegDraft, "photos">): string[] => photoErrors(d);
