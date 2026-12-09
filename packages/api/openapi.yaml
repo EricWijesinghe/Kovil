@@ -8923,6 +8923,11 @@ components:
           oneOf:
           - $ref: '#/components/schemas/Shipment'
           - type: 'null'
+        deliveredAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
     SellerOrderPage:
       allOf:
       - $ref: '#/components/schemas/CursorPageInfo'
@@ -8980,6 +8985,11 @@ components:
           type: string
           format: date-time
         paidAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        cancelledAt:
           type:
           - string
           - 'null'

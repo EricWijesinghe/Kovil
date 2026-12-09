@@ -41,7 +41,8 @@ class OrderViews {
         o.createdAt(),
         o.paidAt(),
         sellers,
-        repo.cancelReason(o.id()).orElse(null));
+        repo.cancelReason(o.id()).orElse(null),
+        repo.cancelledAt(o.id()).orElse(null));
   }
 
   SellerOrder sellerView(SellerOrderRow s) {
@@ -57,7 +58,8 @@ class OrderViews {
         lines.stream().filter(l -> l.sellerOrderId().equals(s.id())).map(OrderViews::item).toList();
     Shipment shipment =
         s.shippedAt() == null ? null : new Shipment(s.carrierCode(), s.trackingNo(), s.shippedAt());
-    return new SellerOrder(s.id(), s.status().name(), s.subtotalKrw(), items, shipment);
+    return new SellerOrder(
+        s.id(), s.status().name(), s.subtotalKrw(), items, shipment, s.deliveredAt());
   }
 
   private static OrderItem item(LineRow l) {

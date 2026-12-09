@@ -1,7 +1,8 @@
 import { Button, GlassCard, Icon, Txt, color, formatKrw } from "@kovil/ui";
-import { StyleSheet, View } from "react-native";
+import { Linking, StyleSheet, View } from "react-native";
 import type { Order } from "../api/commerceTypes";
 import { useT } from "../i18n";
+import { statementUrl } from "../purchase/api";
 
 /** Sold-out cancel: full refund already started, coupon and points returned (c-order-soldout). */
 export function SoldOutNotice({ order, onRefundHelp }: { order: Order; onRefundHelp: () => void }) {
@@ -19,6 +20,7 @@ export function SoldOutNotice({ order, onRefundHelp }: { order: Order; onRefundH
       <Txt variant="caption" dim>{t("order.soldOut.cancelNo", { orderNo: order.orderNo })}</Txt>
       <Txt variant="caption" dim>{t("order.soldOut.restored")}</Txt>
       <Txt variant="caption" dim>{t("order.soldOut.eta")}</Txt>
+      <Button label={t("order.refund.receipt")} kind="glass" onPress={() => void Linking.openURL(statementUrl(order.id))} />
       <Button label={t("order.refund.missingLink")} kind="glass" onPress={onRefundHelp} />
     </GlassCard>
   );

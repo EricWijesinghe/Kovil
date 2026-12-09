@@ -5416,6 +5416,8 @@ export interface components {
             subtotalKrw: components["schemas"]["Money"];
             items: components["schemas"]["OrderItem"][];
             shipment: components["schemas"]["Shipment"] | null;
+            /** Format: date-time */
+            deliveredAt?: string | null;
         };
         SellerOrderPage: components["schemas"]["CursorPageInfo"] & {
             items: components["schemas"]["SellerOrder"][];
@@ -5437,6 +5439,8 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             paidAt?: string | null;
+            /** Format: date-time */
+            cancelledAt?: string | null;
             sellers: components["schemas"]["SellerOrder"][];
         };
         OrderSummary: {

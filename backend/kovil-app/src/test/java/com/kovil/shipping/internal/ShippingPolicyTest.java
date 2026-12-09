@@ -21,6 +21,12 @@ class ShippingPolicyTest {
   }
 
   @Test
+  void autoConfirmWindowIsSevenDaysAfterDelivery() {
+    // The customer app shows this window on the order detail (refundTiming.ts AUTO_CONFIRM_DAYS).
+    assertThat(ShippingPolicy.DEFAULT_AUTO_CONFIRM_DAYS).isEqualTo(7);
+  }
+
+  @Test
   void negativeFailureCountFallsBackToBase() {
     assertThat(ShippingPolicy.backoff(-4)).isEqualTo(ShippingPolicy.BASE_BACKOFF);
   }

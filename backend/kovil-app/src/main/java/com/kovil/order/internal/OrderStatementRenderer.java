@@ -33,6 +33,15 @@ public final class OrderStatementRenderer {
     for (SellerOrder seller : order.sellers()) {
       appendSeller(html, seller);
     }
+    if (order.cancelledAt() != null) {
+      html.append("<h2>취소 확인서</h2><p>취소일시 ")
+          .append(esc(String.valueOf(order.cancelledAt())))
+          .append("<br>취소사유 ")
+          .append(esc(order.cancelReason() == null ? "-" : order.cancelReason()))
+          .append("<br>환불금액 ")
+          .append(won(order.totalKrw()))
+          .append("</p>");
+    }
     html.append("<table><tr><td>상품금액</td><td class=\"r\">")
         .append(won(order.itemsKrw()))
         .append("</td></tr><tr><td>할인</td><td class=\"r\">-")

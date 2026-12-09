@@ -1,0 +1,26 @@
+{
+  "purchase": {
+    "noReturnNote": "구매확정 후에는 반품과 교환을 할 수 없습니다.",
+    "rewardsTitle": "리뷰로 받을 수 있는 포인트",
+    "reward": {
+      "text": "텍스트 리뷰",
+      "photo": "포토 리뷰",
+      "ootd": "OOTD 게시"
+    },
+    "rewardPoints": "{points}P",
+    "notYet": "아직이요",
+    "confirmAction": "확정",
+    "deliveredLine": "{date} 배송 완료. 문제를 신고하지 않으시면 {autoDate}에 자동 구매확정됩니다."
+  },
+  "c2": {
+    "cancel": {
+      "cancelledAt": "{time} 취소"
+    }
+  },
+  "order": {
+    "refund": {
+      "receipt": "취소 확인서 (PDF)",
+      "bankDetail": "취소번호 {orderNo} · {amount} · {date}"
+    }
+  }
+}

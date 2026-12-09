@@ -1,0 +1,26 @@
+{
+  "purchase": {
+    "noReturnNote": "After you confirm, returns and exchanges are not possible.",
+    "rewardsTitle": "Points for your review",
+    "reward": {
+      "text": "Text review",
+      "photo": "Photo review",
+      "ootd": "OOTD post"
+    },
+    "rewardPoints": "{points}P",
+    "notYet": "Not yet",
+    "confirmAction": "Confirm",
+    "deliveredLine": "Delivered {date}. Auto-confirms on {autoDate} if you don't report a problem."
+  },
+  "c2": {
+    "cancel": {
+      "cancelledAt": "Cancelled {time}"
+    }
+  },
+  "order": {
+    "refund": {
+      "receipt": "Cancellation receipt (PDF)",
+      "bankDetail": "Cancel no. {orderNo} · {amount} · {date}"
+    }
+  }
+}

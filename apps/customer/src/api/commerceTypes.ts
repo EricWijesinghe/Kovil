@@ -33,7 +33,8 @@ export interface Order extends OrderSummary {
   shippingKrw: number;
   paidAt?: string | null;
   cancelReason?: string | null;
-  sellers: Array<{ sellerId: string; status: SellerOrderStatus; items: OrderItem[]; shipment: Shipment | null }>;
+  cancelledAt?: string | null;
+  sellers: Array<{ sellerId: string; status: SellerOrderStatus; items: OrderItem[]; shipment: Shipment | null; deliveredAt?: string | null }>;
 }
 
 export interface NotifyChannels {

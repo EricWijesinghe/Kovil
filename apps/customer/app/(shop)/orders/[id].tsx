@@ -14,6 +14,7 @@ import { RefundDoneNotice } from "../../../src/orders/RefundDoneNotice";
 import { SoldOutNotice } from "../../../src/orders/SoldOutNotice";
 import { PurchaseConfirmButton } from "../../../src/purchase/PurchaseConfirmButton";
 import { ReceiptLinks } from "../../../src/purchase/ReceiptLinks";
+import { autoConfirmAt, shortDate } from "../../../src/orders/refundTiming";
 
 type State = { status: "loading" } | { status: "error" } | { status: "ready"; order: Order };
 
@@ -57,6 +58,11 @@ export default function OrderDetailScreen() {
             </Fragment>
           ))}
           <Txt variant="caption" dim>{shipmentLabel(s.shipment, t)}</Txt>
+          {s.status === "DELIVERED" && s.deliveredAt ? (
+            <Txt variant="caption" dim>
+              {t("purchase.deliveredLine", { date: shortDate(s.deliveredAt), autoDate: shortDate(autoConfirmAt(s.deliveredAt)) })}
+            </Txt>
+          ) : null}
         </GlassCard>
       ))}
       <GlassCard strong>
@@ -77,13 +83,13 @@ export default function OrderDetailScreen() {
           token={token}
           onClose={() => setCancelOpen(false)}
           onCancelled={(cancelled) => setState({ status: "ready", order: cancelled })}
+          onRefundHelp={() => router.push({ pathname: "/(shop)/orders/refund-missing", params: { id: order.id } })}
         />
       ) : null}
       {canStartClaim(order) ? <ReturnEntryButton orderId={order.id} /> : null}
       <Button label={t("support.newTitle")} kind="glass" onPress={() => router.push({ pathname: "/(shop)/support/new", params: { orderId: order.id } })} />
       {order.sellers.some((s) => s.status === "DELIVERED") ? (
         <>
-          <Txt variant="caption" dim>{t("purchase.autoConfirmNotice")}</Txt>
           <PurchaseConfirmButton token={token} orderId={order.id} onConfirmed={load} />
         </>
       ) : null}

@@ -1,19 +1,21 @@
 import { Button, Chip, GlassSheet, Txt, color, formatKrw, space } from "@kovil/ui";
 import { useState } from "react";
-import { View } from "react-native";
+import { Linking, View } from "react-native";
 import { cancelMyOrder } from "../api/commerce";
 import type { Order } from "../api/commerceTypes";
 import { useT } from "../i18n";
+import { statementUrl } from "../purchase/api";
 
 const REASONS = ["CHANGE_OF_MIND", "WRONG_OPTION", "FOUND_BETTER_PRICE", "OTHER"] as const;
 type CancelReason = (typeof REASONS)[number];
 
 /**
- * Instant cancel for a paid order before shipment (C-46). Confirm with a reason, then the refund notice (C-59).
+ * Instant cancel for a paid order before shipment (C-46). Confirm with a reason, then the overseas-card refund notice (C-51, C-59):
+ * cancel time, KRW amount, cancel no., receipt, and the path to "Don't see the refund?" (refund-missing).
  * onCancelled hands the cancelled order back so the parent screen can refresh its status.
  */
-export function CancelSheet({ visible, order, token, onClose, onCancelled }: {
-  visible: boolean; order: Order; token: string; onClose: () => void; onCancelled: (order: Order) => void;
+export function CancelSheet({ visible, order, token, onClose, onCancelled, onRefundHelp }: {
+  visible: boolean; order: Order; token: string; onClose: () => void; onCancelled: (order: Order) => void; onRefundHelp: () => void;
 }) {
   const { t } = useT();
   const [reason, setReason] = useState<CancelReason>("CHANGE_OF_MIND");
@@ -47,8 +49,13 @@ export function CancelSheet({ visible, order, token, onClose, onCancelled }: {
         <>
           <Txt variant="title">{t("c2.cancel.doneTitle")}</Txt>
           <Txt variant="headline">{formatKrw(cancelled.totalKrw)}</Txt>
+          {cancelled.cancelledAt ? (
+            <Txt variant="caption" dim>{t("c2.cancel.cancelledAt", { time: new Date(cancelled.cancelledAt).toLocaleString() })}</Txt>
+          ) : null}
           <Txt variant="caption" dim>{t("c2.cancel.cancelNo", { orderNo: cancelled.orderNo })}</Txt>
           <Txt variant="caption" dim>{t("c2.cancel.refundNotice")}</Txt>
+          <Button label={t("order.refund.receipt")} kind="glass" onPress={() => void Linking.openURL(statementUrl(cancelled.id))} />
+          <Button label={t("order.refund.missingLink")} kind="glass" onPress={() => { close(); onRefundHelp(); }} />
           <Button label={t("c2.cancel.done")} onPress={close} />
         </>
       ) : (
