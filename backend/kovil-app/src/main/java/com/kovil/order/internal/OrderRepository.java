@@ -1,10 +1,12 @@
 package com.kovil.order.internal;
 
 import com.kovil.order.api.OrderDtos.AdminOrderItem;
+import com.kovil.order.internal.OrderRows.LabelRow;
 import com.kovil.order.internal.OrderRows.LineRow;
 import com.kovil.order.internal.OrderRows.NewLine;
 import com.kovil.order.internal.OrderRows.OrderRow;
 import com.kovil.order.internal.OrderRows.OverdueSplit;
+import com.kovil.order.internal.OrderRows.PackingKey;
 import com.kovil.order.internal.OrderRows.SellerOrderRow;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -198,6 +200,49 @@ class OrderRepository {
             .param("before", Timestamp.from(paidBefore))
             .update()
         > 0;
+  }
+
+  Optional<PackingKey> packingKey(UUID sellerOrderId) {
+    return jdbc.sql(
+            "SELECT o.buyer_id, o.address_id FROM seller_orders so JOIN orders o ON o.id = so.order_id"
+                + " WHERE so.id = :id")
+        .param("id", sellerOrderId)
+        .query(OrderRepository::packingKeyRow)
+        .optional();
+  }
+
+  /** Recipients of the other seller groups already carrying this waybill. */
+  List<PackingKey> trackingOwners(String carrierCode, String trackingNo, UUID exceptId) {
+    return jdbc.sql(
+            "SELECT o.buyer_id, o.address_id FROM seller_orders so JOIN orders o ON o.id = so.order_id"
+                + " WHERE so.carrier_code = :carrier AND so.tracking_no = :tracking AND so.id <> :id")
+        .param("carrier", carrierCode)
+        .param("tracking", trackingNo)
+        .param("id", exceptId)
+        .query(OrderRepository::packingKeyRow)
+        .list();
+  }
+
+  /** Seller groups still to ship, oldest first. Only the fields a courier label needs. */
+  List<LabelRow> labelRows(long sellerId, int limit) {
+    return jdbc.sql(
+            "SELECT so.id, o.buyer_id, o.address_id FROM seller_orders so"
+                + " JOIN orders o ON o.id = so.order_id"
+                + " WHERE so.seller_id = :seller AND so.status IN ('PAID', 'PREPARING')"
+                + " ORDER BY so.created_at LIMIT :limit")
+        .param("seller", sellerId)
+        .param("limit", limit)
+        .query(
+            (rs, n) ->
+                new LabelRow(
+                    rs.getObject("id", UUID.class),
+                    rs.getLong("buyer_id"),
+                    rs.getObject("address_id", UUID.class)))
+        .list();
+  }
+
+  private static PackingKey packingKeyRow(ResultSet rs, int n) throws SQLException {
+    return new PackingKey(rs.getLong("buyer_id"), rs.getObject("address_id", UUID.class));
   }
 
   void clearShipment(UUID id) {

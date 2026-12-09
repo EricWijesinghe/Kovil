@@ -8,8 +8,12 @@ import com.kovil.order.api.OrderDtos.ShipmentRequest;
 import com.kovil.order.internal.SellerOrderService;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.web.CursorPage;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.UUID;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -42,6 +46,16 @@ public class SellerOrderController {
       @RequestParam(required = false) String cursor,
       @RequestParam(required = false) Integer limit) {
     return service.list(Actor.from(authentication).userId(), cursor, limit);
+  }
+
+  /** Courier bulk-upload CSV (UTF-8 with BOM) of the caller's groups still to ship. */
+  @GetMapping("/shipping-labels.csv")
+  @PreAuthorize(READ)
+  public ResponseEntity<String> shippingLabels(Authentication authentication) {
+    return ResponseEntity.ok()
+        .contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))
+        .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"shipping-labels.csv\"")
+        .body(service.shippingLabelsCsv(Actor.from(authentication).userId()));
   }
 
   @PostMapping("/{id}/preparing")
