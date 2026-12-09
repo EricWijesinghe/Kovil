@@ -46,6 +46,8 @@ class SecurityConfig {
     "/v1/auth/refresh",
     "/v1/auth/sign-in-options",
     "/v1/auth/kakao/sign-in",
+    "/v1/auth/google/sign-in",
+    "/v1/auth/apple/sign-in",
     "/v1/auth/passkeys/assertion",
     "/v1/auth/passkeys/assertion/options",
     "/v1/admin/auth/challenge",

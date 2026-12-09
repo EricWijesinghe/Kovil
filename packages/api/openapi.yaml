@@ -252,6 +252,152 @@ paths:
                 $ref: '#/components/schemas/Problem'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/auth/sign-in-options:
+    get:
+      operationId: getSignInOptions
+      summary: Client ids for the social sign-in buttons; null means the provider is dormant
+      tags:
+      - auth
+      security: []
+      responses:
+        '200':
+          description: Sign-in options
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInOptions'
+  /v1/auth/kakao/sign-in:
+    post:
+      operationId: signInWithKakao
+      summary: Sign in with a Kakao authorization code
+      tags:
+      - auth
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KakaoSignIn'
+      responses:
+        '200':
+          description: Session issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '401':
+          description: Token rejected (code INVALID_CREDENTIALS)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Email already has an account; sign in with email first (code EMAIL_TAKEN)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Per-IP social sign-in limit reached
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Kakao sign-in not configured (code SERVICE_UNAVAILABLE)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/auth/google/sign-in:
+    post:
+      operationId: signInWithGoogle
+      summary: Sign in with a Google id_token from the native SDK
+      tags:
+      - auth
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IdTokenSignIn'
+      responses:
+        '200':
+          description: Session issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '401':
+          description: Token rejected (code INVALID_CREDENTIALS)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Email already has an account; sign in with email first (code EMAIL_TAKEN)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Per-IP social sign-in limit reached
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Google sign-in not configured (code SERVICE_UNAVAILABLE)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/auth/apple/sign-in:
+    post:
+      operationId: signInWithApple
+      summary: Sign in with an Apple identity token from the native SDK
+      tags:
+      - auth
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IdTokenSignIn'
+      responses:
+        '200':
+          description: Session issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '401':
+          description: Token rejected (code INVALID_CREDENTIALS)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Email already has an account; sign in with email first (code EMAIL_TAKEN)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Per-IP social sign-in limit reached
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Apple sign-in not configured (code SERVICE_UNAVAILABLE)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /v1/auth/logout:
     post:
       operationId: logout
@@ -6827,6 +6973,51 @@ components:
         turnstileToken:
           type: string
           maxLength: 2048
+    KakaoSignIn:
+      type: object
+      required:
+      - code
+      - redirectUri
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+          maxLength: 2048
+        redirectUri:
+          type: string
+          maxLength: 2048
+    IdTokenSignIn:
+      type: object
+      required:
+      - idToken
+      additionalProperties: false
+      properties:
+        idToken:
+          type: string
+          maxLength: 4096
+    SignInOptions:
+      type: object
+      required:
+      - kakaoClientId
+      - googleClientId
+      - appleClientId
+      additionalProperties: false
+      properties:
+        kakaoClientId:
+          type:
+          - string
+          - 'null'
+          description: Null while Kakao is dormant
+        googleClientId:
+          type:
+          - string
+          - 'null'
+          description: Null while Google is dormant
+        appleClientId:
+          type:
+          - string
+          - 'null'
+          description: Null while Apple is dormant
     PasswordSignIn:
       type: object
       required:

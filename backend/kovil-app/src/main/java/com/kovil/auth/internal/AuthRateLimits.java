@@ -9,6 +9,11 @@ import java.time.Duration;
 final class AuthRateLimits {
 
   static final RateRule SIGN_IN = new RateRule("auth.signIn", 10, Duration.ofMinutes(1));
+
+  /** Per-IP bucket shared by Kakao, Google and Apple id_token sign-in. */
+  static final RateRule SOCIAL_SIGN_IN =
+      new RateRule("auth.socialSignIn", 10, Duration.ofMinutes(1));
+
   static final RateRule SIGN_UP = new RateRule("auth.signUp", 5, Duration.ofHours(1));
   static final RateRule OTP_SEND = new RateRule("auth.otpSend", 3, Duration.ofMinutes(10));
   static final RateRule OTP_SEND_IP = new RateRule("auth.otpSendIp", 20, Duration.ofHours(1));

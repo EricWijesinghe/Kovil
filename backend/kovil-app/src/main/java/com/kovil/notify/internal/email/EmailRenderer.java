@@ -1,6 +1,7 @@
 package com.kovil.notify.internal.email;
 
 import com.kovil.notify.api.EmailTemplateKey;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.springframework.stereotype.Component;
@@ -36,11 +37,28 @@ public class EmailRenderer {
 
   public Rendered render(
       EmailTemplateKey key, String locale, Map<String, String> vars, String unsubscribeUrl) {
+    return render(key, locale, vars, unsubscribeUrl, false);
+  }
+
+  /**
+   * {@code installGuide} adds the app install paragraph. Set it on the email that follows a failed
+   * AlimTalk, since the reader may not have KakaoTalk (spec 고-20).
+   */
+  public Rendered render(
+      EmailTemplateKey key,
+      String locale,
+      Map<String, String> vars,
+      String unsubscribeUrl,
+      boolean installGuide) {
     LocaleCopy copy = EmailLocale.copyFor(locale);
     EmailCopy template = copy.templates().get(key);
     String subject = oneLine(fill(template.subject(), vars));
     String heading = fill(template.heading(), vars);
     List<String> paragraphs = template.paragraphs().stream().map(p -> fill(p, vars)).toList();
+    if (installGuide) {
+      paragraphs = new ArrayList<>(paragraphs);
+      paragraphs.add(installGuide(locale));
+    }
     String html =
         layout(
             EmailLocale.language(locale),
@@ -50,6 +68,13 @@ public class EmailRenderer {
             copy,
             unsubscribeUrl);
     return new Rendered(subject, html, plainText(heading, paragraphs, copy, unsubscribeUrl));
+  }
+
+  /** Plain sentence for the app install prompt, in the language the mail is written in. */
+  public static String installGuide(String locale) {
+    return EmailLocale.language(locale).equals(EmailLocale.KO)
+        ? "Kovil 앱을 설치하시면 주문 상황을 한곳에서 확인하고 알림도 더 빨리 받으실 수 있습니다."
+        : "Install the Kovil app to follow this order in one place and get updates faster.";
   }
 
   public Rendered preview(EmailTemplateKey key, String locale) {
