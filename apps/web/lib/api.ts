@@ -32,6 +32,11 @@ export type Product = {
   variants: Variant[];
   sizeChart: SizeRow[];
   seller: SellerInfo;
+  description?: string;
+  originalTitle?: string;
+  originalDescription?: string;
+  originalImages?: string[];
+  originalAvailable?: boolean;
 };
 
 export type ProductSummary = {

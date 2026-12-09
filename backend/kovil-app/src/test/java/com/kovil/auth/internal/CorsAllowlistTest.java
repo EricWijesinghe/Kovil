@@ -25,11 +25,21 @@ class CorsAllowlistTest {
   }
 
   @Test
-  void neverEchoesWildcardOrCredentialedCookies() {
+  void neverWildcardsOriginsAndAllowsCredentialsOnlyForListedOrigins() {
     CorsConfiguration config = corsFor(ORIGINS);
 
     assertThat(config.getAllowedOrigins()).doesNotContain("*");
-    assertThat(config.getAllowCredentials()).isNull();
+    assertThat(config.getAllowCredentials()).isTrue();
+    assertThat(config.checkOrigin("https://evil.example")).isNull();
+  }
+
+  @Test
+  void defaultAllowlistAdmitsSellerCenterOnly() {
+    List<String> defaults = List.of(SecurityConfig.DEFAULT_ALLOWED_ORIGINS.split(","));
+    CorsConfiguration config = corsFor(defaults);
+
+    assertThat(config.checkOrigin("https://seller.kovilstyle.com")).isNotNull();
+    assertThat(config.checkOrigin("https://seller.kovilstyle.com.evil.example")).isNull();
   }
 
   private static CorsConfiguration corsFor(List<String> origins) {
