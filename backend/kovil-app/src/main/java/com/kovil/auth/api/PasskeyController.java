@@ -5,6 +5,7 @@ import com.kovil.auth.internal.ClientInfo;
 import com.kovil.auth.internal.PasskeyService;
 import com.kovil.auth.internal.StaffLoginService;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -25,10 +26,13 @@ public class PasskeyController {
 
   private final PasskeyService passkeys;
   private final StaffLoginService staff;
+  private final StaffSessionCookies cookies;
 
-  public PasskeyController(PasskeyService passkeys, StaffLoginService staff) {
+  public PasskeyController(
+      PasskeyService passkeys, StaffLoginService staff, StaffSessionCookies cookies) {
     this.passkeys = passkeys;
     this.staff = staff;
+    this.cookies = cookies;
   }
 
   @PostMapping("/v1/auth/passkeys/options")
@@ -61,7 +65,11 @@ public class PasskeyController {
   @PostMapping("/v1/admin/auth/passkey")
   @PreAuthorize("permitAll()")
   public AuthDtos.Session assertStaff(
-      @Valid @RequestBody AuthDtos.PasskeyVerifyRequest body, HttpServletRequest request) {
-    return staff.completePasskey(body.challengeId(), body.credential(), ClientInfo.from(request));
+      @Valid @RequestBody AuthDtos.PasskeyVerifyRequest body,
+      HttpServletRequest request,
+      HttpServletResponse response) {
+    return cookies.issue(
+        staff.completePasskey(body.challengeId(), body.credential(), ClientInfo.from(request)),
+        response);
   }
 }

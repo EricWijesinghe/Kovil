@@ -1,4 +1,6 @@
-import type { PasskeyRequestJson } from "../api/types";
+import type { PasskeyRegistrationOptions, PasskeyRequestJson } from "../api/types";
+
+export type { PasskeyRegistrationOptions };
 
 const b64urlToBytes = (s: string): Uint8Array<ArrayBuffer> => {
   const padded = s.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(s.length / 4) * 4, "=");
@@ -35,14 +37,6 @@ export async function getPasskeyAssertion(opts: PasskeyRequestJson): Promise<unk
       userHandle: r.userHandle ? bytesToB64url(r.userHandle) : null,
     },
   };
-}
-
-export interface PasskeyRegistrationOptions {
-  challengeId: string;
-  challenge: string;
-  rpId: string;
-  userId: string;
-  displayName: string;
 }
 
 /** Creates a discoverable passkey for the signed-in account and returns the credential JSON. */

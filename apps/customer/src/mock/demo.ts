@@ -1,5 +1,5 @@
 import type { Address } from "../api/address";
-import type { Order, OrderItem, OrderStatus, OrderSummary, SellerOrderStatus } from "../api/commerceTypes";
+import type { Order, OrderItem, OrderStatus, OrderSummary, SellerOrder, SellerOrderStatus, Shipment } from "../api/commerceTypes";
 import { cartTotal } from "../cart/math";
 import { demoCartLines, product } from "./demoCart";
 
@@ -124,6 +124,14 @@ const DEMO_ORDERS: readonly DemoOrder[] = [
     items: [item("o-2612002", "p-wool-coat", "M", "Black", 1)],
   },
   {
+    id: "o-2612004",
+    status: "PAID",
+    sellerStatus: "PAID",
+    createdAt: "2026-12-09T11:20:00+09:00",
+    shipped: false,
+    items: [item("o-2612004", "p-cotton-tee", "M", "Black", 1)],
+  },
+  {
     id: "o-2611003",
     status: "PAID",
     sellerStatus: "DELIVERED",
@@ -191,10 +199,60 @@ const demoClaim = () => ({
   requestedAt: "2026-12-07T09:30:00+09:00",
 });
 
+/** Seller-side progress made in this session (demo has no store): order id to status and shipment. */
+const sellerProgress = new Map<string, { status: SellerOrderStatus; shipment: Shipment | null }>();
+const DEMO_SHIPMENT: Shipment = { carrierCode: "CJ", trackingNo: "6100-0000-0000", shippedAt: "2026-12-04T09:00:00+09:00" };
+
+export function demoSellerOrders(): SellerOrder[] {
+  return DEMO_ORDERS.map((o) => {
+    const id = `so-${o.id}`;
+    const progress = sellerProgress.get(id);
+    return {
+      id,
+      status: progress?.status ?? o.sellerStatus,
+      subtotalKrw: o.items.reduce((sum, i) => sum + i.lineTotalKrw, 0),
+      items: o.items,
+      shipment: progress ? progress.shipment : o.shipped ? DEMO_SHIPMENT : null,
+    };
+  });
+}
+
+function demoSellerAction(id: string, action: "preparing" | "shipment"): SellerOrder {
+  const next = action === "preparing" ? "PREPARING" : "SHIPPED";
+  sellerProgress.set(id, { status: next, shipment: action === "shipment" ? DEMO_SHIPMENT : null });
+  const order = demoSellerOrders().find((o) => o.id === id);
+  if (!order) throw new Error(`demo seller order missing: ${id}`);
+  return order;
+}
+
+function demoCheckout() {
+  const total = cartTotal(demoCartLines());
+  return {
+    orderId: "demo-order-0001",
+    status: "CREATED",
+    amountKrw: total,
+    orderName: "Demo order",
+    expiresAt: new Date(Date.now() + 15 * 60_000).toISOString(),
+    toss: {
+      clientKey: "test_ck_demo",
+      orderId: "demo-order-0001",
+      amount: total,
+      orderName: "Demo order",
+      successUrl: "https://demo.kovil.invalid/checkout/success",
+      failUrl: "https://demo.kovil.invalid/checkout/fail",
+      customerKey: "demo-customer",
+    },
+  };
+}
+
 export function demoResponse(path: string, method: string): unknown {
   const pathname = path.split("?")[0] ?? path;
   if (method === "GET" && pathname === "/v1/me/addresses") return [ADDRESS];
   if (method === "GET" && pathname === "/v1/seller/returns") return [demoClaim()];
+  if (method === "GET" && pathname === "/v1/seller/orders") return { items: demoSellerOrders(), nextCursor: null };
+  const sellerAction = /^\/v1\/seller\/orders\/([^/]+)\/(preparing|shipment)$/.exec(pathname);
+  if (method === "POST" && sellerAction?.[1] && sellerAction[2])
+    return demoSellerAction(decodeURIComponent(sellerAction[1]), sellerAction[2] as "preparing" | "shipment");
   const decision = /^\/v1\/seller\/returns\/[^/]+\/(approve|reject)$/.exec(pathname);
   if (method === "POST" && decision?.[1]) {
     demoClaimStatus = decision[1] === "approve" ? "APPROVED" : "REJECTED";
@@ -208,6 +266,11 @@ export function demoResponse(path: string, method: string): unknown {
     return { balance: 2400, tier: "BRONZE", earnRateBp: 100, maxSpendBp: 5000 };
   if (method === "GET" && pathname === "/v1/categories") return { items: DEMO_CATEGORIES };
   if (method === "GET" && pathname === "/v1/orders") return { items: demoOrderSummaries(), nextCursor: null };
+  if (method === "GET" && pathname === "/v1/payments/methods")
+    return { methods: [{ method: "KOREAN_CARD", pgFeeBp: null }, { method: "OVERSEAS_CARD", pgFeeBp: null }], lastUsed: null, preselected: "KOREAN_CARD" };
+  if (method === "PUT" && pathname === "/v1/payments/methods/last-used") return undefined;
+  // Pay now hands the server order to the Toss SDK; the e2e spec stubs the SDK script and reads these params.
+  if (method === "POST" && pathname === "/v1/orders") return demoCheckout();
   if (method === "POST" && pathname === "/v1/orders/preview") {
     const total = cartTotal(demoCartLines());
     return { itemsKrw: total, discountKrw: 0, shippingKrw: 0, totalKrw: total };

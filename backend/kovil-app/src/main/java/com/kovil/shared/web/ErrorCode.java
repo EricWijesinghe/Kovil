@@ -9,6 +9,14 @@ public final class ErrorCode {
   public static final String INVALID_CREDENTIALS = "INVALID_CREDENTIALS";
   public static final String ACCOUNT_LOCKED = "ACCOUNT_LOCKED";
   public static final String EMAIL_TAKEN = "EMAIL_TAKEN";
+
+  /** Existing account signed up with Kakao; the client offers that login instead. */
+  public static final String EMAIL_TAKEN_KAKAO = "EMAIL_TAKEN_KAKAO";
+
+  /** Existing account signed up with an email code; the client offers that login instead. */
+  public static final String EMAIL_TAKEN_EMAIL_CODE = "EMAIL_TAKEN_EMAIL_CODE";
+
+  public static final String EMAIL_LINK_INVALID = "EMAIL_LINK_INVALID";
   public static final String AGE_RESTRICTED = "AGE_RESTRICTED";
   public static final String CONSENT_REQUIRED = "CONSENT_REQUIRED";
   public static final String OTP_INVALID = "OTP_INVALID";
