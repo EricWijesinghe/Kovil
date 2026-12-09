@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { useT } from "../../../src/i18n";
 import { FAQ_IDS } from "../../../src/support/faq";
+import { customerCenterContact } from "../../../src/support/customerCenter";
 import { listTickets, type TicketSummary } from "../../../src/support/supportApi";
 import { statusKey } from "../../../src/support/supportModel";
 import { useSession } from "../../../src/session/SessionProvider";
@@ -25,6 +26,12 @@ export default function SupportHomeScreen() {
   };
   useEffect(load, [token]);
 
+  const contact = customerCenterContact({
+    email: process.env.EXPO_PUBLIC_CS_EMAIL,
+    phone: process.env.EXPO_PUBLIC_CS_PHONE,
+  });
+  const hasContact = contact.email !== undefined || contact.phone !== undefined;
+
   return (
     <Screen>
       <Txt variant="title">{t("support.helpTitle")}</Txt>
@@ -34,7 +41,19 @@ export default function SupportHomeScreen() {
           <Txt variant="caption" dim>{t(`support.faq.${id}.a`)}</Txt>
         </GlassCard>
       ))}
+      <GlassCard>
+        <Txt>{t("support.sellerSilent.q")}</Txt>
+        <Txt variant="caption" dim>{t("support.sellerSilent.a")}</Txt>
+        <Button label={t("support.sellerSilent.action")} kind="glass" onPress={() => router.push("/(shop)/orders")} />
+      </GlassCard>
       <Button label={t("support.openNew")} onPress={() => router.push("/(shop)/support/new")} />
+      {hasContact ? (
+        <GlassCard>
+          <Txt>{t("support.contact.title")}</Txt>
+          {contact.email ? <Txt variant="caption" dim>{t("support.contact.email", { value: contact.email })}</Txt> : null}
+          {contact.phone ? <Txt variant="caption" dim>{t("support.contact.phone", { value: contact.phone })}</Txt> : null}
+        </GlassCard>
+      ) : null}
       <Txt variant="title">{t("support.myTickets")}</Txt>
       {state.status === "loading" ? <ListSkeleton /> : null}
       {state.status === "error" ? (

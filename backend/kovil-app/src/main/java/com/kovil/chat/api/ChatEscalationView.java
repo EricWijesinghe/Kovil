@@ -10,4 +10,9 @@ public record ChatEscalationView(
     long sellerId,
     Instant replyDueAt,
     Instant delayedAt,
-    Instant lastMessageAt) {}
+    Instant lastMessageAt,
+    /**
+     * Seller profile public id, the key for the seller detail and phone reveal (null if no
+     * profile).
+     */
+    UUID sellerPublicId) {}

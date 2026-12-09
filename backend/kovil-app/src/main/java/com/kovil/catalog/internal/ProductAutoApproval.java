@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * Runs every registered {@link ProductValidationRule} on seller submit. A product that passes all
- * rules goes live at once; anything else waits in the staff review queue.
+ * rules goes live at once; a failing one is refused with its violation code and stays a draft.
  */
 @Component
 class ProductAutoApproval {
