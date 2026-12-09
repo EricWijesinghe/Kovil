@@ -8,6 +8,8 @@ import com.kovil.catalog.api.CatalogSkuApi;
 import com.kovil.catalog.api.SkuSnapshot;
 import com.kovil.inventory.api.InventoryApi;
 import com.kovil.seller.api.SellerApi;
+import com.kovil.seller.api.SellerShippingFees;
+import com.kovil.seller.api.SellerShippingFees.ShippingQuote;
 import com.kovil.shared.money.Krw;
 import com.kovil.user.api.UserAccounts;
 import java.util.ArrayList;
@@ -27,12 +29,19 @@ class CartViews {
   private final InventoryApi inventory;
   private final SellerApi sellers;
   private final UserAccounts users;
+  private final SellerShippingFees shipping;
 
-  CartViews(CatalogSkuApi catalog, InventoryApi inventory, SellerApi sellers, UserAccounts users) {
+  CartViews(
+      CatalogSkuApi catalog,
+      InventoryApi inventory,
+      SellerApi sellers,
+      UserAccounts users,
+      SellerShippingFees shipping) {
     this.catalog = catalog;
     this.inventory = inventory;
     this.sellers = sellers;
     this.users = users;
+    this.shipping = shipping;
   }
 
   CartView build(List<CartLine> lines) {
@@ -79,10 +88,13 @@ class CartViews {
     List<CartItemView> items = group.getValue();
     long subtotal =
         items.stream().map(i -> new Krw(i.lineTotalKrw())).reduce(Krw.ZERO, Krw::plus).won();
+    ShippingQuote quote = shipping.quote(sellerId, subtotal);
     return new CartSellerView(
         users.findById(sellerId).map(a -> a.publicId()).orElseThrow(),
         sellers.identityOf(sellerId).orElse(null),
         subtotal,
+        quote.feeKrw(),
+        quote.freeShippingMinKrw(),
         items);
   }
 }

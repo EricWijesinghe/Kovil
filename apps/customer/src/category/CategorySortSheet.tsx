@@ -23,7 +23,11 @@ export function CategorySortSheet({ visible, value, onPick, onClose }: Props) {
           return (
             <Press
               key={s.value}
-              onPress={() => { onPick(s.value); onClose(); }}
+              onPress={() => {
+                onPick(s.value);
+                onClose();
+              }}
+              accessibilityRole="menuitem"
               accessibilityLabel={t(s.labelKey)}
               accessibilityState={{ selected: on }}
               style={styles.row}
