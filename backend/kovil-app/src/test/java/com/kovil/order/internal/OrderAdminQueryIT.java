@@ -78,7 +78,10 @@ class OrderAdminQueryIT extends PostgresIntegrationTest {
   private static Map<String, Object> insertUser() {
     return jdbc.sql("INSERT INTO users (phone) VALUES (:p) RETURNING id, public_id")
         .param("p", String.format("+82109%08d", PHONE_SEQ.incrementAndGet()))
-        .query((rs, n) -> Map.<String, Object>of("id", rs.getLong("id"), "public_id", rs.getObject("public_id", UUID.class)))
+        .query(
+            (rs, n) ->
+                Map.<String, Object>of(
+                    "id", rs.getLong("id"), "public_id", rs.getObject("public_id", UUID.class)))
         .single();
   }
 
