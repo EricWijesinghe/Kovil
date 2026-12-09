@@ -47,7 +47,7 @@ export function GlassSheet({ visible, onClose, children }: {
         accessibilityViewIsModal
       >
         <Animated.View style={dragStyle} onLayout={(e) => { height.current = e.nativeEvent.layout.height; }} {...pan.panHandlers}>
-          <Glass radius={radius.xl} strong style={styles.sheet}>
+          <Glass radius={radius.sheet} style={styles.sheet}>
             <View style={styles.grab} />
             {children}
           </Glass>
@@ -61,5 +61,5 @@ const styles = StyleSheet.create({
   scrim: { position: "absolute", top: 0, end: 0, bottom: 0, start: 0, backgroundColor: color.scrim },
   anchor: { flex: 1, justifyContent: "flex-end" },
   sheet: { padding: space.lg, paddingBottom: space.xxl, gap: space.md, borderBottomStartRadius: 0, borderBottomEndRadius: 0 },
-  grab: { alignSelf: "center", width: 36, height: 5, borderRadius: 3, backgroundColor: "rgba(60,60,67,0.3)" },
+  grab: { alignSelf: "center", width: 36, height: 5, borderRadius: 3, backgroundColor: color.lineStrong },
 });

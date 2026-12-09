@@ -2,12 +2,17 @@ package com.kovil.order.internal;
 
 import static com.kovil.order.internal.OrderState.CANCELLED;
 import static com.kovil.order.internal.OrderState.PENDING_PAYMENT;
+import static com.kovil.order.internal.OrderState.PREPARING;
 
 import com.kovil.inventory.api.InventoryApi;
+import com.kovil.order.api.OrderDtos.AdminOrderDetail;
 import com.kovil.order.api.OrderDtos.AdminOrderItem;
+import com.kovil.order.api.OrderDtos.AdminSellerOrderItem;
+import com.kovil.order.api.OrderDtos.CancelRequest;
 import com.kovil.order.api.OrderDtos.Order;
 import com.kovil.order.api.OrderDtos.OrderSummary;
 import com.kovil.order.api.OrderEvents.OrderCancelled;
+import com.kovil.order.internal.OrderRepository.CancelRequestRow;
 import com.kovil.order.internal.OrderRows.OrderRow;
 import com.kovil.order.internal.OrderRows.SellerOrderRow;
 import com.kovil.payment.api.PaymentApi;
@@ -31,6 +36,9 @@ import org.springframework.transaction.annotation.Transactional;
 /** Buyer reads and cancellation, staff listing, and the hold-expiry transition. */
 @Service
 public class OrderService {
+
+  static final Pattern ORDER_NO_PATTERN = Pattern.compile("[A-Za-z0-9-]{4,40}");
+  static final Pattern TRACKING_PATTERN = Pattern.compile("[A-Za-z0-9 -]{4,40}");
 
   static final String DEFAULT_REASON = "BUYER_CANCELLED";
   static final String TIMEOUT_REASON = "PAYMENT_TIMEOUT";
@@ -83,40 +91,87 @@ public class OrderService {
       String orderNo,
       String trackingNo,
       Long sellerId,
+      UUID buyerPublicId,
       String cursor,
       Integer limit) {
+    String no = blankToNull(orderNo);
+    String tracking = blankToNull(trackingNo);
+    requireSearchTerm(no, ORDER_NO_PATTERN, "orderNo must be 4-40 letters, digits or hyphens");
+    requireSearchTerm(
+        tracking, TRACKING_PATTERN, "trackingNo must be 4-40 letters, digits, spaces or hyphens");
     int size = Limit.clamp(limit);
     List<AdminOrderItem> rows =
         repo.adminPage(
             blankToNull(status),
-            blankToNull(orderNo),
-            blankToNull(trackingNo),
+            no,
+            tracking,
             sellerId,
+            buyerPublicId,
             OrderViews.afterId(cursor),
             size + 1);
     return CursorPage.of(rows, size, a -> a.id().toString());
   }
 
-  /** Buyer cancel: allowed only until the seller confirms (moves a group to PREPARING). */
+  /** A-17 detail panel: totals, seller groups with shipment, and payment receipts. */
+  @Transactional(readOnly = true)
+  public AdminOrderDetail adminDetail(UUID orderId) {
+    OrderRow order =
+        repo.findOrder(orderId)
+            .orElseThrow(
+                () -> new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Not found"));
+    List<AdminSellerOrderItem> sellers =
+        repo.sellerOrders(orderId).stream()
+            .map(
+                s ->
+                    new AdminSellerOrderItem(
+                        s.id(),
+                        s.sellerId(),
+                        s.status().name(),
+                        s.carrierCode(),
+                        s.trackingNo(),
+                        s.shippedAt()))
+            .toList();
+    return new AdminOrderDetail(
+        order.id(),
+        order.orderNo(),
+        order.status().name(),
+        order.itemsKrw(),
+        order.discountKrw(),
+        order.shippingKrw(),
+        order.totalKrw(),
+        repo.buyerPublicId(orderId),
+        order.createdAt(),
+        order.paidAt(),
+        sellers,
+        payments.receiptsForStaff(orderId));
+  }
+
+  /** Blank search terms are ignored; a present term must match the pattern (no broad scans). */
+  private static void requireSearchTerm(String term, Pattern pattern, String message) {
+    if (term != null && !pattern.matcher(term).matches()) {
+      throw new ApiException(
+          HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.VALIDATION_FAILED, message);
+    }
+  }
+
+  /** Buyer cancel: allowed only while no seller group has shipped. */
   @Transactional
   public Order cancel(long buyerId, UUID orderId, String reasonCode) {
     return cancel(buyerId, orderId, reasonCode, null);
   }
 
   /**
-   * Buyer cancel with the refund account a paid virtual-account order needs. The account is checked
-   * before any state changes, so a missing one rejects the whole cancel.
+   * Buyer cancel. Before seller confirm (PAID) it refunds at once. After confirm (PREPARING) it
+   * only files a request the seller approves or rejects. The refund account a paid virtual-account
+   * order needs is checked before any state changes, so a missing one rejects the whole cancel.
    */
   @Transactional
   public Order cancel(long buyerId, UUID orderId, String reasonCode, RefundAccount refundAccount) {
     OrderRow order = lockedOwnedBy(buyerId, orderId);
-    boolean confirmed =
-        repo.sellerOrders(orderId).stream().anyMatch(s -> !s.status().buyerCancellable());
-    if (!order.status().buyerCancellable() || confirmed) {
-      throw new ApiException(
-          HttpStatus.CONFLICT,
-          ErrorCode.ORDER_STATE_CONFLICT,
-          "Order can no longer be cancelled by the buyer: the seller has confirmed it");
+    requireBeforeShipment(order);
+    if (order.status() == PREPARING) {
+      requestCancel(order, reasonOrDefault(reasonCode));
+      return views.detail(repo.findOrder(orderId).orElseThrow());
     }
     if (refundAccount == null && payments.refundAccountRequired(orderId)) {
       throw new ApiException(
@@ -126,6 +181,64 @@ public class OrderService {
     }
     cancelOrder(order, reasonOrDefault(reasonCode), refundAccount);
     return views.detail(repo.findOrder(orderId).orElseThrow());
+  }
+
+  private void requestCancel(OrderRow order, String reason) {
+    // shortcut: post-confirm cancel for virtual-account orders needs a refund account at request
+    // time
+    if (payments.refundAccountRequired(order.id())) {
+      throw new ApiException(
+          HttpStatus.UNPROCESSABLE_CONTENT,
+          ErrorCode.VALIDATION_FAILED,
+          "Cancel after seller confirm is unavailable for virtual-account payments");
+    }
+    if (repo.hasPendingCancelRequest(order.id())) {
+      throw new ApiException(
+          HttpStatus.CONFLICT, ErrorCode.ORDER_STATE_CONFLICT, "Cancel already requested");
+    }
+    repo.insertCancelRequest(UUID.randomUUID(), order.id(), order.buyerId(), reason);
+  }
+
+  /** Seller approves a buyer's cancel request: full refund, the same path as sold-out. */
+  @Transactional
+  public void approveCancelRequest(long sellerId, UUID requestId) {
+    CancelRequestRow request = pendingRequest(sellerId, requestId);
+    OrderRow order = repo.lockOrder(request.orderId()).orElseThrow(OrderService::notFound);
+    requireBeforeShipment(order);
+    // shortcut: multi-seller cancel request needs per-group decisions, upgrade then
+    if (repo.sellerOrders(order.id()).size() != 1) {
+      throw new ApiException(
+          HttpStatus.CONFLICT,
+          ErrorCode.ORDER_STATE_CONFLICT,
+          "Cancel requests support single-seller orders only");
+    }
+    cancelOrder(order, request.reasonCode());
+    repo.decideCancelRequest(request.id(), "APPROVED");
+  }
+
+  @Transactional
+  public void rejectCancelRequest(long sellerId, UUID requestId) {
+    repo.decideCancelRequest(pendingRequest(sellerId, requestId).id(), "REJECTED");
+  }
+
+  @Transactional(readOnly = true)
+  public List<CancelRequest> pendingCancelRequests(long sellerId) {
+    return repo.pendingCancelRequests(sellerId).stream()
+        .map(r -> new CancelRequest(r.id(), r.orderId(), r.reasonCode(), r.requestedAt()))
+        .toList();
+  }
+
+  private CancelRequestRow pendingRequest(long sellerId, UUID requestId) {
+    return repo.lockPendingCancelRequest(requestId, sellerId).orElseThrow(OrderService::notFound);
+  }
+
+  private void requireBeforeShipment(OrderRow order) {
+    boolean shipped =
+        repo.sellerOrders(order.id()).stream().anyMatch(s -> !s.status().beforeShipment());
+    if (!order.status().beforeShipment() || shipped) {
+      throw new ApiException(
+          HttpStatus.CONFLICT, ErrorCode.ORDER_STATE_CONFLICT, "Order has already shipped");
+    }
   }
 
   /**
@@ -154,6 +267,7 @@ public class OrderService {
           ErrorCode.VALIDATION_FAILED,
           "Sold-out cancel is unavailable for virtual-account payments");
     }
+    promo.extendForSoldOut(orderId); // before release: the restored coupon must still be live
     cancelOrder(order, SOLD_OUT_REASON);
   }
 

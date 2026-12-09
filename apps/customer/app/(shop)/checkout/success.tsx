@@ -1,10 +1,11 @@
 import { Button, Icon, Screen, Txt, color, formatKrw } from "@kovil/ui";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { confirmPayment } from "../../../src/api/commerce";
+import { confirmPayment, getMyOrder } from "../../../src/api/commerce";
 import { useCart } from "../../../src/cart/CartProvider";
 import { useT } from "../../../src/i18n";
 import { parseConfirmQuery } from "../../../src/payment/redirect";
+import { pollUntilSettled } from "../../../src/payment/settle";
 import { useSession } from "../../../src/session/SessionProvider";
 
 type Placed = { orderId: string; amountKrw: number };
@@ -40,6 +41,8 @@ export default function CheckoutSuccessScreen() {
           });
           return;
         }
+        // The order can still read pending right after Toss approval; wait it out instead of showing a waiting state.
+        await pollUntilSettled(() => getMyOrder(token, res.orderId).then((o) => o.status)).catch(() => "UNKNOWN");
         setPlaced({ orderId: res.orderId, amountKrw: res.amountKrw });
       })
       .catch(() => setFailed(true));

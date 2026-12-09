@@ -29,30 +29,22 @@ class ProductTakedownNotifications {
         NotifyCategory.SERVICE,
         TemplateKey.PRODUCT_TAKEN_DOWN,
         Map.of(
+            "productId", event.productId().toString(),
             "productTitle", event.title(),
-            "reason.ko", koReason(event.reason()),
-            "reason.en", enReason(event.reason())));
+            "reasonKo", reasonLabel(event.reason(), "ko"),
+            "reasonEn", reasonLabel(event.reason(), "en")));
   }
 
-  static String enReason(TakedownReason reason) {
+  /** Seller-facing reason text per language, so the notice never shows a raw enum code. */
+  static String reasonLabel(TakedownReason reason, String language) {
+    boolean korean = "ko".equals(language);
     return switch (reason) {
-      case FALSE_CLAIM -> "False claim";
-      case MISSING_LABEL -> "Missing label";
-      case PROHIBITED_ITEM -> "Prohibited item";
-      case IMAGE_THEFT -> "Image theft";
-      case PRICING_ERROR -> "Pricing error";
-      case OTHER -> "Other";
-    };
-  }
-
-  static String koReason(TakedownReason reason) {
-    return switch (reason) {
-      case FALSE_CLAIM -> "허위 신고";
-      case MISSING_LABEL -> "라벨 누락";
-      case PROHIBITED_ITEM -> "금지 상품";
-      case IMAGE_THEFT -> "이미지 도용";
-      case PRICING_ERROR -> "가격 오류";
-      case OTHER -> "기타";
+      case FALSE_CLAIM -> korean ? "허위·과장 표현" : "False or exaggerated claims";
+      case MISSING_LABEL -> korean ? "필수 표시 누락" : "Missing mandatory labels";
+      case PROHIBITED_ITEM -> korean ? "판매 금지 상품" : "Prohibited item for sale";
+      case IMAGE_THEFT -> korean ? "타인 이미지 도용" : "Image taken from someone else";
+      case PRICING_ERROR -> korean ? "가격 오류" : "Pricing error";
+      case OTHER -> korean ? "기타" : "Other";
     };
   }
 }
