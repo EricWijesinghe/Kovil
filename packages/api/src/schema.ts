@@ -3600,7 +3600,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Sanction list, optionally filtered by status */
+        /** Sanction list for one account (userId, newest first); the status filter is not served yet */
         get: operations["adminTrustSanctionQueue"];
         put?: never;
         /** Issue a sanction directly against a product or an account */
@@ -3758,6 +3758,61 @@ export interface paths {
         put?: never;
         /** Reveal unmasked contact fields; needs support:pii:reveal, step-up, and an audited reason */
         post: operations["revealSupportUserPii"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/kpis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Staff dashboard counts (waiting products and sellers, live products, active users, today's signups and paid value) */
+        get: operations["getAdminKpis"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/sellers/{id}/exposure-block": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Exposure limit blocks new product exposure for 14 days. Audited (SELLER_EXPOSURE_BLOCK). */
+        post: operations["blockSellerExposure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/sellers/{id}/pii-reveal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reveal the seller account's email and phone; needs support:pii:reveal, step-up, and an audited reason */
+        post: operations["revealSellerContact"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4806,6 +4861,12 @@ export interface components {
         ReviewItem: {
             id: components["schemas"]["Id"];
             title: string;
+            /** @description Seller's submitted (Korean) title. */
+            originalTitle?: string;
+            /** @description English title; null until translated. */
+            translatedTitle?: string | null;
+            /** @description KR top sizes converted to US/EU/UK/JP reference sizes; unknown sizes listed as-is; empty when none on file. */
+            sizeConversion?: string;
             shopName: string;
             priceKrw: components["schemas"]["Money"];
             status: components["schemas"]["ProductStatus"];
@@ -4836,6 +4897,8 @@ export interface components {
             kyc: components["schemas"]["KycStatus"];
             /** Format: date-time */
             createdAt: string;
+            /** @description Sold-out cancels over orders, last 30 days, percent (0 with no orders). */
+            soldOutRatePercent?: number;
         };
         AdminSellerPage: components["schemas"]["CursorPageInfo"] & {
             items: components["schemas"]["AdminSellerItem"][];
@@ -5611,6 +5674,22 @@ export interface components {
             shopName: string;
             kyc: components["schemas"]["KycSummary"];
             history: components["schemas"]["KycHistoryEntry"][];
+            /** @description Last 30 days sold-out quality. */
+            quality?: {
+                orders: number;
+                soldOutCancels: number;
+                soldOutRatePercent: number;
+            };
+            /** @description Penalty ledger, newest first (sold-out warnings and staff exposure blocks). */
+            penalties?: {
+                /** @enum {string} */
+                kind: "SOLD_OUT_WARNING" | "EXPOSURE_BLOCK";
+                reason?: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                expiresAt?: string | null;
+            }[];
         };
         AdminApplicationView: {
             id: components["schemas"]["Id"];
@@ -13255,7 +13334,9 @@ export interface operations {
     };
     adminTrustSanctionQueue: {
         parameters: {
-            query?: {
+            query: {
+                /** @description Account public id */
+                userId: string;
                 status?: "ACTIVE" | "EXPIRED" | "APPEALED" | "REVERSED";
             };
             header?: never;
@@ -13518,6 +13599,96 @@ export interface operations {
             header?: never;
             path: {
                 id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Revealed contact fields (audited as PII_REVEAL) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        email: string | null;
+                        phone: string | null;
+                    };
+                };
+            };
+            403: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
+        };
+    };
+    getAdminKpis: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Dashboard KPIs */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        pendingProducts: number;
+                        liveProducts: number;
+                        pendingSellers: number;
+                        activeUsers: number;
+                        newSignupsToday: number;
+                        /** @description Paid value today in KRW; lags until the daily ops view refreshes. */
+                        paidGmvTodayKrw: number;
+                    };
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    blockSellerExposure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Exposure block recorded */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["Problem"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    revealSellerContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
             };
             cookie?: never;
         };

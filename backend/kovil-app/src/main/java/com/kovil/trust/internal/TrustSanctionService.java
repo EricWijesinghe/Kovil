@@ -12,6 +12,7 @@ import com.kovil.trust.internal.TrustSanctionRepository.AppealRow;
 import com.kovil.trust.internal.TrustSanctionRepository.SanctionRow;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -24,6 +25,7 @@ public class TrustSanctionService {
   static final String ACTIVE = "ACTIVE";
   static final String LIFTED = "LIFTED";
   static final String PENDING = "PENDING";
+  private static final int HISTORY_LIMIT = 100;
 
   private final TrustSanctionRepository sanctions;
   private final TrustSubjects subjects;
@@ -48,6 +50,15 @@ public class TrustSanctionService {
   @Transactional
   public SanctionView issueDirect(Actor actor, SanctionRequest request) {
     return issue(actor, resolveTarget(request));
+  }
+
+  /** Sanction history for one account (newest first). Status is read from the row, not computed. */
+  @Transactional(readOnly = true)
+  public List<SanctionView> history(UUID userPublicId) {
+    long userId = subjects.userId(userPublicId).orElseThrow(TrustErrors::notFound);
+    return sanctions.byUser(userId, HISTORY_LIMIT).stream()
+        .map(row -> TrustViews.sanction(row, row.status()))
+        .toList();
   }
 
   /** Issues a sanction for a report or takedown. Caller has already validated the subject. */

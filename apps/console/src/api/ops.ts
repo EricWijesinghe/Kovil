@@ -1,6 +1,7 @@
 import { createApiClient, type ApiClient } from "./client";
 import { env } from "./instance";
 import type { Page } from "./types";
+import type { RevealedContact } from "./userLookup";
 
 // Contract: packages/api/openapi.yaml (review-reports, moderation, seller-applications). No admin returns endpoint exists yet.
 export type ReportReason = "SPAM" | "ABUSE" | "FAKE" | "PERSONAL_INFO" | "OTHER";
@@ -58,6 +59,30 @@ export interface SellerApplication {
   kyc: KycSummary;
 }
 
+/** Last 30 days: sold-out cancels over orders. Rate is 0 when the seller has no orders. */
+export interface SellerQuality {
+  orders: number;
+  soldOutCancels: number;
+  soldOutRatePercent: number;
+}
+
+/** Penalty ledger row: automatic sold-out warning or a staff exposure block (expires). */
+export interface PenaltyEntry {
+  kind: "SOLD_OUT_WARNING" | "EXPOSURE_BLOCK";
+  reason: string | null;
+  createdAt: string;
+  expiresAt: string | null;
+}
+
+/** Trust sanction on the seller's account, newest first. */
+export interface SanctionEntry {
+  id: string;
+  kind: "WARN" | "LISTING_REMOVAL" | "SELLING_SUSPENSION" | "ACCOUNT_SUSPENSION";
+  status: "ACTIVE" | "LIFTED";
+  startsAt: string;
+  expiresAt: string | null;
+}
+
 export interface SellerKycDetail {
   id: string;
   shopName: string;
@@ -65,6 +90,8 @@ export interface SellerKycDetail {
   history: KycHistoryEntry[];
   /** Seller's user account id: sanctions target users. */
   userPublicId: string;
+  quality: SellerQuality;
+  penalties: PenaltyEntry[];
 }
 
 export type SellerSanctionKind = "WARN" | "SELLING_SUSPENSION" | "ACCOUNT_SUSPENSION";
@@ -91,6 +118,15 @@ export const createOpsApi = (client: ApiClient) => ({
   sellerKyc: (sellerId: string) => client.get<SellerKycDetail>(`/v1/admin/sellers/${sellerId}/kyc`),
   /** Warn, restrict selling, or suspend the account. Permission trust:sanction:write. */
   issueSellerSanction: (body: SellerSanctionBody) => client.send<unknown>("POST", "/v1/admin/trust/sanctions", body),
+  /** Trust sanction history for the seller's account (permission trust:review:read). */
+  sellerSanctions: (userPublicId: string) =>
+    client.get<SanctionEntry[]>("/v1/admin/trust/sanctions", { userId: userPublicId }),
+  /** Exposure limit: blocks new product exposure for 14 days. Audited. */
+  exposureBlock: (sellerId: string, reason: string) =>
+    client.send<void>("POST", `/v1/admin/sellers/${sellerId}/exposure-block`, { reason }),
+  /** Contact reveal (email, phone). Needs support:pii:reveal, a step-up token and a reason. */
+  revealSellerContact: (sellerId: string, reason: string, stepUpHeaders?: Record<string, string>) =>
+    client.send<RevealedContact>("POST", `/v1/admin/sellers/${sellerId}/pii-reveal`, { reason }, stepUpHeaders),
   approveApplication: (id: string) => client.send<SellerApplication>("POST", `/v1/admin/seller-applications/${id}/approve`),
   rejectApplication: (id: string, reason: string) =>
     client.send<SellerApplication>("POST", `/v1/admin/seller-applications/${id}/reject`, { reason }),

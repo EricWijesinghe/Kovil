@@ -4,11 +4,19 @@ import com.kovil.seller.api.SellerDtos.AdminApplicationView;
 import com.kovil.seller.api.SellerDtos.AdminSellerItem;
 import com.kovil.seller.api.SellerDtos.AdminSellerKyc;
 import com.kovil.seller.api.SellerDtos.ApplicationView;
+import com.kovil.seller.api.SellerDtos.ExposureBlockRequest;
 import com.kovil.seller.api.SellerDtos.RejectRequest;
 import com.kovil.seller.internal.SellerService;
 import com.kovil.shared.security.Actor;
+import com.kovil.shared.security.Permissions;
+import com.kovil.shared.security.StepUpVerifier;
 import com.kovil.shared.web.CursorPage;
 import com.kovil.shared.web.Limit;
+import com.kovil.trust.api.TrustPermissions;
+import com.kovil.user.api.PiiRevealService;
+import com.kovil.user.api.UserDtos.ContactReveal;
+import com.kovil.user.api.UserDtos.PiiRevealRequest;
+import jakarta.validation.Valid;
 import java.util.UUID;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -16,6 +24,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -34,9 +43,33 @@ public class AdminSellerController {
   private static final String STAFF_PLUS = "hasAnyRole('DEVELOPER','ADMIN','STAFF')";
 
   private final SellerService service;
+  private final PiiRevealService piiReveal;
 
-  public AdminSellerController(SellerService service) {
+  public AdminSellerController(SellerService service, PiiRevealService piiReveal) {
     this.service = service;
+    this.piiReveal = piiReveal;
+  }
+
+  /** Exposure limit for a seller (penalty ledger, 14 days). Audited; needs sanction write. */
+  @PostMapping("/sellers/{id}/exposure-block")
+  @PreAuthorize("hasAuthority('" + TrustPermissions.SANCTION_WRITE + "')")
+  public void exposureBlock(
+      @PathVariable UUID id,
+      Authentication authentication,
+      @Valid @RequestBody ExposureBlockRequest body) {
+    service.blockExposure(id, Actor.from(authentication), body.reason());
+  }
+
+  /** Seller contact reveal: same step-up, reason and audit as the user PII reveal. */
+  @PostMapping("/sellers/{id}/pii-reveal")
+  @PreAuthorize("hasAuthority('" + Permissions.PII_REVEAL + "')")
+  public ContactReveal revealContacts(
+      @PathVariable UUID id,
+      Authentication authentication,
+      @RequestHeader(value = StepUpVerifier.HEADER, required = false) String stepUpToken,
+      @Valid @RequestBody PiiRevealRequest body) {
+    UUID userPublicId = service.userPublicIdOf(id);
+    return piiReveal.reveal(Actor.from(authentication), userPublicId, body.reason(), stepUpToken);
   }
 
   @GetMapping("/sellers")

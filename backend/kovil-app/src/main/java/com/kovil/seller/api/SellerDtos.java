@@ -1,5 +1,7 @@
 package com.kovil.seller.api;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -37,7 +39,18 @@ public final class SellerDtos {
       String tier,
       String payoutStatus) {}
 
-  public record AdminSellerItem(UUID id, String shopName, String kyc, Instant createdAt) {}
+  /**
+   * Sold-out quality over the last 30 days; rate is cancels / orders in percent, 0 when no orders.
+   */
+  public record SellerQuality(long orders, long soldOutCancels, double soldOutRatePercent) {}
+
+  /** Penalty ledger row: SOLD_OUT_WARNING or EXPOSURE_BLOCK, reason null for automatic warnings. */
+  public record PenaltyEntry(String kind, String reason, Instant createdAt, Instant expiresAt) {}
+
+  public record ExposureBlockRequest(@NotBlank @Size(max = 500) String reason) {}
+
+  public record AdminSellerItem(
+      UUID id, String shopName, String kyc, Instant createdAt, double soldOutRatePercent) {}
 
   /**
    * One KYC document: type BUSINESS_REG | SALES_REG | EKYC_L2, status derived from seller state.
@@ -52,7 +65,13 @@ public final class SellerDtos {
       String status, String reviewNote, Instant submittedAt, Instant updatedAt) {}
 
   public record AdminSellerKyc(
-      UUID id, String shopName, KycSummary kyc, List<KycHistoryEntry> history, UUID userPublicId) {}
+      UUID id,
+      String shopName,
+      KycSummary kyc,
+      List<KycHistoryEntry> history,
+      UUID userPublicId,
+      SellerQuality quality,
+      List<PenaltyEntry> penalties) {}
 
   public record AdminApplicationView(
       UUID id,

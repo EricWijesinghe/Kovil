@@ -20,6 +20,17 @@ class SellerPenaltyPolicyTest {
   }
 
   @Test
+  void soldOutRateRoundsToOneDecimal() {
+    assertThat(SellerPenaltyPolicy.soldOutRatePercent(1, 3)).isEqualTo(33.3);
+    assertThat(SellerPenaltyPolicy.soldOutRatePercent(0, 10)).isEqualTo(0.0);
+  }
+
+  @Test
+  void soldOutRateIsZeroWithoutOrders() {
+    assertThat(SellerPenaltyPolicy.soldOutRatePercent(0, 0)).isEqualTo(0.0);
+  }
+
+  @Test
   void noOrdersOrNoCancelsNeverWarn() {
     assertThat(SellerPenaltyPolicy.soldOutRateExceeded(3, 0)).isFalse();
     assertThat(SellerPenaltyPolicy.soldOutRateExceeded(0, 10)).isFalse();

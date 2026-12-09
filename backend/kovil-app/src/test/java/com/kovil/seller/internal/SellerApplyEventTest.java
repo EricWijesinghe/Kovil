@@ -7,6 +7,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.kovil.audit.AuditWriter;
 import com.kovil.seller.api.SellerDtos.Address;
 import com.kovil.seller.api.SellerDtos.ApplicationDraft;
 import com.kovil.seller.api.SellerRequestSubmitted;
@@ -40,7 +41,7 @@ class SellerApplyEventTest {
     CryptoProperties props = new CryptoProperties(KEY, KEY);
     SellerCrypto crypto =
         new SellerCrypto(new FieldCipher(new LocalDataKeyProvider(props)), new BlindIndex(props));
-    service = new SellerService(repo, crypto, events);
+    service = new SellerService(repo, crypto, events, mock(AuditWriter.class));
   }
 
   @Test

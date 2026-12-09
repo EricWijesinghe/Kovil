@@ -107,7 +107,13 @@
     "linkValue": "Category slug / search words / product id",
     "registeredOn": "Registered on",
     "noneOnDate": "No products registered on this date.",
-    "today": "Today"
+    "today": "Today",
+    "originalName": "Original name",
+    "translatedName": "English name",
+    "sizeConversion": "Size conversion (KR to US/EU/UK/JP)",
+    "paidGmvToday": "Paid value today",
+    "newSignupsToday": "New signups today",
+    "exceptions": "Needs action"
   },
   "st": {
     "DRAFT": "Draft",
@@ -844,7 +850,71 @@
     "title": "Daily brief",
     "day": "Day",
     "source": "Source: {source}",
-    "brief": "Daily brief"
+    "brief": "Daily brief",
+    "sellers": {
+      "loading": "Loading seller",
+      "retry": "Retry",
+      "back": "Back to sellers",
+      "kindLabel": "Action",
+      "reasonLabel": "Reason (required)",
+      "kind": {
+        "WARN": "Warn",
+        "SELLING_SUSPENSION": "Restrict selling",
+        "ACCOUNT_SUSPENSION": "Suspend account",
+        "LISTING_REMOVAL": "Remove listing"
+      },
+      "list": {
+        "tabs": "Seller views",
+        "all": "All sellers",
+        "pendingReview": "Pending review",
+        "sortLabel": "Sort",
+        "sortNone": "Default order",
+        "sortSoldOut": "Sold-out rate, high first",
+        "soldOutRate": "Sold-out (30d)"
+      },
+      "quality": {
+        "title": "Quality (last 30 days)",
+        "orders": "Orders",
+        "soldOut": "Sold-out cancels",
+        "rate": "Sold-out rate",
+        "overLimit": "Above the {limit}% sold-out limit: warning rule applies."
+      },
+      "contact": {
+        "title": "Contact"
+      },
+      "penalties": {
+        "title": "Warnings and exposure blocks",
+        "empty": "No warnings or exposure blocks.",
+        "until": "until {date}",
+        "kind": {
+          "SOLD_OUT_WARNING": "Sold-out warning",
+          "EXPOSURE_BLOCK": "Exposure block"
+        }
+      },
+      "sanctions": {
+        "title": "Sanction history",
+        "empty": "No sanctions on this account.",
+        "status": {
+          "ACTIVE": "Active",
+          "LIFTED": "Lifted"
+        }
+      },
+      "sanction": {
+        "title": "Restrict or suspend seller",
+        "confirm": "Confirm sanction",
+        "done": "Sanction recorded.",
+        "confirmTitle": "Confirm sanction",
+        "confirmBody": "Apply \"{kind}\" to this seller. This is recorded in the audit log."
+      },
+      "exposure": {
+        "title": "Exposure limit",
+        "body": "Stops new product exposure for 14 days. Recorded in the audit log.",
+        "confirm": "Apply exposure limit",
+        "confirmTitle": "Apply exposure limit",
+        "confirmBody": "New product exposure for this seller is limited for 14 days. Enter the reason.",
+        "done": "Exposure limit applied."
+      }
+    }
   },
   "notify": {
     "title": "Notifications",

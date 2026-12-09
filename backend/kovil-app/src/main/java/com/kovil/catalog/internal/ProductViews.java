@@ -58,7 +58,10 @@ class ProductViews {
         r.priceKrw(),
         r.status().name(),
         r.submittedAt(),
-        r.updatedAt());
+        r.updatedAt(),
+        r.title(),
+        r.translatedTitle(),
+        SizeConversion.describe(products.sizeChart(r.id()).stream().map(s -> s.size()).toList()));
   }
 
   ReviewDetail reviewDetail(ProductRow r) {

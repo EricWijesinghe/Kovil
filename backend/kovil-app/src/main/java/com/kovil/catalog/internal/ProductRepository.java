@@ -20,7 +20,8 @@ class ProductRepository {
   static final String ROW_COLUMNS =
       "p.id, p.public_id, p.seller_id, p.category_id, p.status, p.title, p.description, p.brand,"
           + " p.fit, p.origin_country, p.price_krw, p.compare_at_krw, p.version, p.review_note,"
-          + " p.source_locale, p.submitted_at, p.updated_at, p.takedown_reason";
+          + " p.source_locale, p.submitted_at, p.updated_at, p.takedown_reason,"
+          + " p.translations #>> ARRAY['en','title'] AS translated_title";
 
   private final JdbcClient jdbc;
 
@@ -291,7 +292,8 @@ class ProductRepository {
         rs.getString("source_locale"),
         instantOrNull(rs.getTimestamp("submitted_at")),
         rs.getTimestamp("updated_at").toInstant(),
-        rs.getString("takedown_reason"));
+        rs.getString("takedown_reason"),
+        rs.getString("translated_title"));
   }
 
   private static java.time.Instant instantOrNull(Timestamp ts) {

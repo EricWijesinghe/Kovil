@@ -20,6 +20,12 @@ export interface ReviewItem {
   status: ListingStatus;
   submittedAt: string;
   updatedAt: string;
+  /** Seller's Korean title as submitted. */
+  originalTitle: string;
+  /** English title; null until translation lands. */
+  translatedTitle: string | null;
+  /** KR top sizes converted to US/EU/UK/JP, unknown sizes as-is; empty string when none is on file. */
+  sizeConversion: string;
 }
 
 export interface CategorySuggestion {
@@ -41,6 +47,8 @@ export interface SellerItem {
   shopName: string;
   kyc: KycStatus;
   createdAt: string;
+  /** Last 30 days sold-out rate in percent (0 with no orders). */
+  soldOutRatePercent: number;
 }
 
 /** Admin order row (openapi.yaml AdminOrderItem, P3). Buyer is an id only: no PII in the console list. */
@@ -136,6 +144,9 @@ export interface KpiSummary {
   liveProducts: number;
   pendingSellers: number;
   activeUsers: number;
+  newSignupsToday: number;
+  /** Paid order value today (KRW); lags until the daily ops view refreshes. */
+  paidGmvTodayKrw: number;
 }
 
 export interface Page<T> {

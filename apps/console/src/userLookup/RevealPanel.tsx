@@ -19,7 +19,13 @@ const adminApi = createAdminApi(client);
  * Masked by default. Reveal needs ADMIN in the UI and support:pii:reveal on the server,
  * plus a step-up code and a written reason that the server stores with the audit event.
  */
-export function RevealPanel({ userId }: { userId: string }) {
+export type RevealFn = (reason: string, headers?: Record<string, string>) => Promise<RevealedContact>;
+
+/** Default reveal targets a user account; sellers pass their own reveal call. */
+const userReveal = (userId: string): RevealFn => (reason, headers) => lookupApi.reveal(userId, reason, headers);
+
+export function RevealPanel({ userId, reveal: revealFn }: { userId: string; reveal?: RevealFn }) {
+  const revealContact = revealFn ?? userReveal(userId);
   const me = useSession();
   const [reason, setReason] = useState("");
   const [revealed, setRevealed] = useState<RevealedContact | null>(null);
@@ -33,7 +39,7 @@ export function RevealPanel({ userId }: { userId: string }) {
     setError(undefined);
     try {
       const body = reason.trim();
-      setRevealed(await withStepUp((token) => lookupApi.reveal(userId, body, stepUpHeaders(token)), prompt, adminApi.stepUp));
+      setRevealed(await withStepUp((token) => revealContact(body, stepUpHeaders(token)), prompt, adminApi.stepUp));
       setReason("");
     } catch (e) {
       setError(errorMessage(e));

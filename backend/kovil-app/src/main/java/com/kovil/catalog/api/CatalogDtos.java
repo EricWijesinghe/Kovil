@@ -174,6 +174,10 @@ public final class CatalogDtos {
 
   public record StockPatch(List<VariantStock> variants) {}
 
+  /**
+   * originalTitle is the seller's Korean title; translatedTitle is the English text (null until
+   * translated); sizeConversion lists KR size conversions, empty when none is on file.
+   */
   public record ReviewItem(
       UUID id,
       String title,
@@ -181,7 +185,10 @@ public final class CatalogDtos {
       long priceKrw,
       String status,
       Instant submittedAt,
-      Instant updatedAt) {}
+      Instant updatedAt,
+      String originalTitle,
+      String translatedTitle,
+      String sizeConversion) {}
 
   public record ReviewDetail(
       UUID id,

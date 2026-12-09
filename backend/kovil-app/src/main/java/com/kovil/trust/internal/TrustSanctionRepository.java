@@ -48,6 +48,17 @@ class TrustSanctionRepository {
     this.jdbc = jdbc;
   }
 
+  /** Newest first, bounded: the seller detail shows the account's sanction history. */
+  List<SanctionRow> byUser(long userId, int limit) {
+    return jdbc.sql(
+            SANCTION_SELECT
+                + " WHERE s.subject_user_id = :uid ORDER BY s.starts_at DESC, s.id DESC LIMIT :limit")
+        .param("uid", userId)
+        .param("limit", limit)
+        .query(TrustSanctionRepository::mapSanction)
+        .list();
+  }
+
   void insert(UUID id, NewSanction sanction, long createdBy, Instant now) {
     jdbc.sql(
             """

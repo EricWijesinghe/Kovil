@@ -91,15 +91,9 @@ html {
 }
 
 @layer components {
-  /* Page canvas: white base with a static sky wash and faint blue/mint/sun blobs. Static on purpose: data stays readable. */
+  /* Page canvas: pure white everywhere (owner rule). Data stays readable, no gradients or blobs. */
   .console-canvas {
-    background-color: var(--color-canvas);
-    background-image:
-      radial-gradient(60rem 40rem at -10% -10%, rgb(124 196 255 / 0.28), transparent 60%),
-      radial-gradient(48rem 36rem at 105% 20%, rgb(154 168 255 / 0.20), transparent 60%),
-      radial-gradient(44rem 40rem at 20% 110%, rgb(110 231 193 / 0.16), transparent 60%),
-      linear-gradient(180deg, #ffffff 0%, var(--color-sky) 100%);
-    background-attachment: fixed;
+    background-color: #ffffff;
     /* Notch and home-indicator insets (viewport-fit=cover); border-box keeps min-h-dvh from overflowing. */
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
@@ -107,7 +101,7 @@ html {
   .glass {
     background: rgb(255 255 255 / 0.54);
     border: 1px solid var(--color-hairline);
-    border-radius: 1.25rem;
+    border-radius: 0.5rem;
     backdrop-filter: blur(24px) saturate(180%);
     -webkit-backdrop-filter: blur(24px) saturate(180%);
     box-shadow:

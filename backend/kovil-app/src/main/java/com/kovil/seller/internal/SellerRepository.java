@@ -1,8 +1,13 @@
 package com.kovil.seller.internal;
 
+import com.kovil.seller.api.SellerDtos.PenaltyEntry;
+import com.kovil.seller.api.SellerDtos.SellerQuality;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -257,6 +262,71 @@ class SellerRepository {
         rs.getString("payout_status"),
         instant(rs.getTimestamp("created_at")),
         identity);
+  }
+
+  /** Last-30-day order counts per seller; sellers with no orders are absent from the map. */
+  Map<Long, SellerQuality> qualityBySeller(Collection<Long> sellerUserIds) {
+    if (sellerUserIds.isEmpty()) {
+      return Map.of();
+    }
+    List<QualityRow> rows =
+        jdbc.sql(
+                """
+                SELECT so.seller_id,
+                       count(*) AS orders,
+                       count(*) FILTER (WHERE o.cancel_reason = 'SELLER_SOLD_OUT') AS sold_out
+                  FROM seller_orders so
+                  JOIN orders o ON o.id = so.order_id
+                 WHERE so.seller_id IN (:ids) AND o.created_at >= now() - interval '30 days'
+                 GROUP BY so.seller_id
+                """)
+            .param("ids", sellerUserIds)
+            .query(
+                (rs, n) -> {
+                  long orders = rs.getLong("orders");
+                  long soldOut = rs.getLong("sold_out");
+                  return new QualityRow(
+                      rs.getLong("seller_id"),
+                      new SellerQuality(
+                          orders,
+                          soldOut,
+                          SellerPenaltyPolicy.soldOutRatePercent(soldOut, orders)));
+                })
+            .list();
+    Map<Long, SellerQuality> out = new HashMap<>();
+    rows.forEach(r -> out.put(r.sellerUserId(), r.quality()));
+    return out;
+  }
+
+  private record QualityRow(long sellerUserId, SellerQuality quality) {}
+
+  /** Newest first, bounded like applications so the detail response stays small. */
+  List<PenaltyEntry> penalties(long userId, int limit) {
+    return jdbc.sql(
+            "SELECT kind, reason, created_at, expires_at FROM seller_penalty"
+                + " WHERE seller_user_id = :uid ORDER BY created_at DESC, id DESC LIMIT :limit")
+        .param("uid", userId)
+        .param("limit", limit)
+        .query(
+            (rs, n) ->
+                new PenaltyEntry(
+                    rs.getString("kind"),
+                    rs.getString("reason"),
+                    instant(rs.getTimestamp("created_at")),
+                    rs.getTimestamp("expires_at") == null
+                        ? null
+                        : instant(rs.getTimestamp("expires_at"))))
+        .list();
+  }
+
+  void insertExposureBlock(long userId, String reason, Instant expiresAt) {
+    jdbc.sql(
+            "INSERT INTO seller_penalty (seller_user_id, kind, expires_at, reason)"
+                + " VALUES (:uid, 'EXPOSURE_BLOCK', :expires, :reason)")
+        .param("uid", userId)
+        .param("expires", Timestamp.from(expiresAt))
+        .param("reason", reason)
+        .update();
   }
 
   private static Instant instant(Timestamp ts) {

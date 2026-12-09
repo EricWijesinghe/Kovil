@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { api } from "../api/instance";
 import { errorMessage } from "../api/errors";
@@ -9,6 +9,8 @@ import { t } from "../i18n/useT";
 import { settingsApi } from "../settings/api/instance";
 import { dashboardLayoutApi } from "../dashboard/layoutApi";
 import { resolveLayout, type WidgetSpec } from "../dashboard/widgetRegistry";
+import { exceptionTiles, headlineTiles, type KpiTile } from "../dashboard/kpiTiles";
+import { formatKrw } from "../i18n/format";
 
 export function DashboardScreen() {
   return <Gate min="STAFF">{() => <Dashboard />}</Gate>;
@@ -26,12 +28,8 @@ function Dashboard() {
   const readable = new Set(Object.entries(caps.data ?? {}).filter(([, c]) => c.read).map(([key]) => key));
   const widgets = resolveLayout(layout.data, readable);
   const shown = editing ?? widgets;
-  const tiles = [
-    { label: t("o.pendingProducts"), value: q.data.pendingProducts },
-    { label: t("o.liveProducts"), value: q.data.liveProducts, valueClass: "text-success" },
-    { label: t("o.pendingSellers"), value: q.data.pendingSellers, valueClass: "text-trust-text" },
-    { label: t("o.totalUsers"), value: q.data.activeUsers, valueClass: "text-success" },
-  ];
+  const exceptions = exceptionTiles(q.data);
+  const headline = headlineTiles(q.data);
   const save = async () => {
     setSaveError(null);
     try {
@@ -46,12 +44,16 @@ function Dashboard() {
     <>
       <PageTitle>{t("o.dashboard")}</PageTitle>
       <h2 className="mb-3 text-sm font-medium text-dim">{t("cn.kpiTitle")}</h2>
+      <ul className="mb-6 grid gap-3 md:grid-cols-2" aria-label={t("o.exceptions")}>
+        {exceptions.map((tile) => (
+          <li key={tile.id}>
+            <ExceptionCard tile={tile} />
+          </li>
+        ))}
+      </ul>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {tiles.map((tile) => (
-          <Panel key={tile.label} className="flex flex-col gap-4 p-5">
-            <p className="min-h-10 text-balance text-sm font-medium text-dim">{tile.label}</p>
-            <p className={`text-4xl font-semibold tabular-nums tracking-tight ${tile.valueClass ?? ""}`}>{tile.value.toLocaleString()}</p>
-          </Panel>
+        {headline.map((tile) => (
+          <KpiTileLink key={tile.id} tile={tile} />
         ))}
       </div>
       <div className="mb-3 mt-8 flex items-center justify-between gap-3">
@@ -79,6 +81,40 @@ function Dashboard() {
         ))}
       </ul>
     </>
+  );
+}
+
+function tileValue(tile: KpiTile): string {
+  return tile.format === "krw" ? formatKrw(tile.value) : tile.value.toLocaleString();
+}
+
+function toneClass(tone: KpiTile["tone"]): string {
+  if (tone === "success") return "text-success";
+  if (tone === "trust") return "text-trust-text";
+  return "";
+}
+
+/** Headline number that opens the list behind it. */
+function KpiTileLink({ tile }: { tile: KpiTile }) {
+  return (
+    <Link to={tile.to} className="block glass-transition rounded-lg focus-visible:outline focus-visible:outline-2">
+      <Panel className="flex flex-col gap-4 p-5">
+        <p className="min-h-10 text-balance text-sm font-medium text-dim">{t(tile.labelKey)}</p>
+        <p className={`text-4xl font-semibold tabular-nums tracking-tight ${toneClass(tile.tone)}`}>{tileValue(tile)}</p>
+      </Panel>
+    </Link>
+  );
+}
+
+/** Exception card: waiting work with a button into its list. */
+function ExceptionCard({ tile }: { tile: KpiTile }) {
+  return (
+    <Panel className="flex flex-wrap items-center justify-between gap-3 p-4">
+      <span className="text-sm font-medium text-dim">
+        {t(tile.labelKey)}: <span className={`text-2xl font-semibold tabular-nums ${toneClass(tile.tone)}`}>{tileValue(tile)}</span>
+      </span>
+      <Link to={tile.to} className="text-sm font-medium text-ink underline-offset-2 hover:underline">{t("dash.open")}</Link>
+    </Panel>
   );
 }
 

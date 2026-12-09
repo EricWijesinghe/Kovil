@@ -33,6 +33,14 @@ final class SellerPenaltyPolicy {
     return soldOutCancels * PERCENT > orders * SOLD_OUT_PERCENT_LIMIT;
   }
 
+  /** Sold-out share of orders in percent, one decimal place. 0 when there are no orders. */
+  static double soldOutRatePercent(long soldOutCancels, long orders) {
+    if (orders <= 0) {
+      return 0.0;
+    }
+    return Math.round(soldOutCancels * 1000.0 / orders) / 10.0;
+  }
+
   /** True when this warning brings the cumulative total to the exposure-block threshold. */
   static boolean exposureBlockDue(long warningsIncludingNew) {
     return warningsIncludingNew >= WARNINGS_BEFORE_EXPOSURE_BLOCK;

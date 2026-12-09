@@ -33,15 +33,22 @@ export function ReviewQueueScreen() {
           renderItem={(item) => (
             <div className="flex flex-col gap-2">
               <Link to="/review/$id" params={{ id: item.id }} className="block">
-                <Panel className="flex flex-wrap items-center justify-between gap-2">
-                  <span>
-                    <span className="font-medium">{item.title}</span>{" "}
+                <Panel className="flex flex-col gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-sm text-dim">{item.shopName}</span>
-                  </span>
-                  <span className="flex items-center gap-3">
-                    <span className="tabular-nums text-action-text">{formatKrw(item.priceKrw)}</span>
-                    <Badge label={t(`st.${item.status}`)} />
-                  </span>
+                    <span className="flex items-center gap-3">
+                      <span className="tabular-nums text-action-text">{formatKrw(item.priceKrw)}</span>
+                      <Badge label={t(`st.${item.status}`)} />
+                    </span>
+                  </div>
+                  <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+                    <dt className="text-dim">{t("o.originalName")}</dt>
+                    <dd className="font-medium">{item.originalTitle}</dd>
+                    <dt className="text-dim">{t("o.translatedName")}</dt>
+                    <dd className="font-medium">{item.translatedTitle ?? "—"}</dd>
+                    <dt className="text-dim">{t("o.sizeConversion")}</dt>
+                    <dd className="tabular-nums">{item.sizeConversion || "—"}</dd>
+                  </dl>
                 </Panel>
               </Link>
               <DeleteProductButton productId={item.id} />

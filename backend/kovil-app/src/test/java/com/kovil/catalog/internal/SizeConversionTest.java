@@ -24,6 +24,18 @@ class SizeConversionTest {
   }
 
   @Test
+  void describesEachKnownSizeAndKeepsUnknownSizesAsIs() {
+    assertThat(SizeConversion.describe(java.util.List.of("66", "XL")))
+        .isEqualTo("66: US 8 / EU 36 / UK 10 / JP 9, XL");
+  }
+
+  @Test
+  void describeIsEmptyWithoutSizes() {
+    assertThat(SizeConversion.describe(java.util.List.of())).isEmpty();
+    assertThat(SizeConversion.describe(null)).isEmpty();
+  }
+
+  @Test
   void convertsCentimetresToInchesRoundedToOneDecimal() {
     assertThat(SizeConversion.cmToInches(2.54)).isEqualTo(1.0);
     assertThat(SizeConversion.cmToInches(56)).isEqualTo(22.0);

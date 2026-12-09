@@ -33,6 +33,18 @@ public final class AnalyticsDtos {
 
   public record OpsDay(LocalDate day, long placed, long paid, long cancelled, long paidGmvKrw) {}
 
+  /**
+   * Console dashboard KPIs. paidGmvTodayKrw reads the daily ops view, so it lags until the next
+   * refresh.
+   */
+  public record AdminKpis(
+      long pendingProducts,
+      long liveProducts,
+      long pendingSellers,
+      long activeUsers,
+      long newSignupsToday,
+      long paidGmvTodayKrw) {}
+
   public record FunnelReport(
       LocalDate from, LocalDate to, List<FunnelStep> steps, List<OpsDay> ops) {}
 

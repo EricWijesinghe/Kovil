@@ -2,6 +2,7 @@ package com.kovil.catalog.internal;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * KR top size to US/EU/UK/JP reference sizes, plus cm to inch. Reference only: the consumer view
@@ -26,6 +27,26 @@ final class SizeConversion {
   static Optional<Reference> lookupTop(String krSize) {
     String key = krSize == null ? "" : krSize.trim();
     return TOPS.stream().filter(r -> r.kr().equals(key)).findFirst();
+  }
+
+  /**
+   * Review-queue line for a product's size labels: "66: US 8 / EU 36 / UK 10 / JP 9". Sizes outside
+   * the tops table are listed as-is so staff still see every size on the product.
+   */
+  static String describe(List<String> sizes) {
+    if (sizes == null || sizes.isEmpty()) {
+      return "";
+    }
+    return sizes.stream()
+        .map(
+            size ->
+                lookupTop(size)
+                    .map(
+                        r ->
+                            size + ": US " + r.us() + " / EU " + r.eu() + " / UK " + r.uk()
+                                + " / JP " + r.jp())
+                    .orElse(size))
+        .collect(Collectors.joining(", "));
   }
 
   /** Rounds to one decimal place, the precision shown to shoppers. */

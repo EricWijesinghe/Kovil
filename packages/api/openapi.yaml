@@ -5358,8 +5358,9 @@ paths:
   /v1/admin/trust/sanctions:
     get:
       operationId: adminTrustSanctionQueue
-      summary: Sanction list, optionally filtered by status
+      summary: Sanction list for one account (userId, newest first); the status filter is not served yet
       parameters:
+        - {name: userId, in: query, required: true, description: Account public id, schema: {type: string, format: uuid}}
         - {name: status, in: query, required: false, schema: {type: string, enum: [ACTIVE, EXPIRED, APPEALED, REVERSED]}}
       responses:
         "200": {description: Sanctions, content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/TrustSanctionView"}}}}}
@@ -5569,6 +5570,98 @@ paths:
         '412':
           $ref: '#/components/responses/Problem'
         '403':
+          $ref: '#/components/responses/Problem'
+  /v1/admin/kpis:
+    get:
+      operationId: getAdminKpis
+      summary: Staff dashboard counts (waiting products and sellers, live products, active users, today's signups and paid value)
+      x-permission: STAFF+ (DEVELOPER, ADMIN, STAFF roles)
+      tags:
+      - admin
+      responses:
+        '200':
+          description: Dashboard KPIs
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - pendingProducts
+                - liveProducts
+                - pendingSellers
+                - activeUsers
+                - newSignupsToday
+                - paidGmvTodayKrw
+                properties:
+                  pendingProducts: {type: integer}
+                  liveProducts: {type: integer}
+                  pendingSellers: {type: integer}
+                  activeUsers: {type: integer}
+                  newSignupsToday: {type: integer}
+                  paidGmvTodayKrw: {type: integer, description: Paid value today in KRW; lags until the daily ops view refreshes.}
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/admin/sellers/{id}/exposure-block:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    post:
+      operationId: blockSellerExposure
+      summary: "Exposure limit blocks new product exposure for 14 days. Audited (SELLER_EXPOSURE_BLOCK)."
+      x-permission: trust:sanction:write
+      tags:
+      - admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - reason
+              properties:
+                reason: {type: string, minLength: 1, maxLength: 500}
+      responses:
+        '204':
+          description: Exposure block recorded
+        '404':
+          $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/admin/sellers/{id}/pii-reveal:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    post:
+      operationId: revealSellerContact
+      summary: Reveal the seller account's email and phone; needs support:pii:reveal, step-up, and an audited reason
+      x-permission: support:pii:reveal
+      tags:
+      - admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - reason
+              properties:
+                reason: {type: string, minLength: 1, maxLength: 500}
+      responses:
+        '200':
+          description: Revealed contact fields (audited as PII_REVEAL)
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - email
+                - phone
+                properties:
+                  email: {type: [string, 'null']}
+                  phone: {type: [string, 'null']}
+        '403':
+          $ref: '#/components/responses/Problem'
+        '412':
           $ref: '#/components/responses/Problem'
   /v1/newcomer/needs:
     get:
@@ -7508,6 +7601,17 @@ components:
           $ref: '#/components/schemas/Id'
         title:
           type: string
+        originalTitle:
+          type: string
+          description: Seller's submitted (Korean) title.
+        translatedTitle:
+          type:
+          - string
+          - 'null'
+          description: English title; null until translated.
+        sizeConversion:
+          type: string
+          description: KR top sizes converted to US/EU/UK/JP reference sizes; unknown sizes listed as-is; empty when none on file.
         shopName:
           type: string
         priceKrw:
@@ -7589,6 +7693,9 @@ components:
         createdAt:
           type: string
           format: date-time
+        soldOutRatePercent:
+          type: number
+          description: Sold-out cancels over orders, last 30 days, percent (0 with no orders).
     AdminSellerPage:
       allOf:
       - $ref: '#/components/schemas/CursorPageInfo'
@@ -9428,6 +9535,41 @@ components:
           maxItems: 50
           items:
             $ref: '#/components/schemas/KycHistoryEntry'
+        quality:
+          type: object
+          description: Last 30 days sold-out quality.
+          required:
+          - orders
+          - soldOutCancels
+          - soldOutRatePercent
+          properties:
+            orders:
+              type: integer
+            soldOutCancels:
+              type: integer
+            soldOutRatePercent:
+              type: number
+        penalties:
+          type: array
+          maxItems: 50
+          description: Penalty ledger, newest first (sold-out warnings and staff exposure blocks).
+          items:
+            type: object
+            required:
+            - kind
+            - createdAt
+            properties:
+              kind:
+                type: string
+                enum: [SOLD_OUT_WARNING, EXPOSURE_BLOCK]
+              reason:
+                type: [string, 'null']
+              createdAt:
+                type: string
+                format: date-time
+              expiresAt:
+                type: [string, 'null']
+                format: date-time
     AdminApplicationView:
       type: object
       required:

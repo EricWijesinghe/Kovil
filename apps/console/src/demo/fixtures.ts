@@ -32,13 +32,20 @@ export const DEMO_ME: Record<"STAFF" | "ADMIN" | "DEVELOPER", AdminMeDto> = {
   DEVELOPER: { id: "u-dev", displayName: "Eun-a Choi", roles: ["DEVELOPER"], mfaEnrolled: true },
 };
 
-export const KPIS: KpiSummary = { pendingProducts: 38, liveProducts: 1284, pendingSellers: 6, activeUsers: 9412 };
+export const KPIS: KpiSummary = {
+  pendingProducts: 38,
+  liveProducts: 1284,
+  pendingSellers: 6,
+  activeUsers: 9412,
+  newSignupsToday: 57,
+  paidGmvTodayKrw: 4820000,
+};
 
 const REVIEW_ITEMS: ReviewItem[] = [
-  { id: "p-1041", title: "Hanji lantern, natural mulberry paper", shopName: "Sarang Studio", priceKrw: 42000, status: "PENDING_REVIEW", submittedAt: at(8, "08:12"), updatedAt: at(8, "08:12") },
-  { id: "p-1040", title: "Linen tea towel set (3 pcs)", shopName: "Haneul Textile", priceKrw: 18500, status: "PENDING_REVIEW", submittedAt: at(8, "07:48"), updatedAt: at(8, "07:48") },
-  { id: "p-1038", title: "Celadon bud vase, hand-thrown", shopName: "Gangjin Clay", priceKrw: 56000, status: "PENDING_REVIEW", submittedAt: at(7, "22:40"), updatedAt: at(8, "06:02") },
-  { id: "p-1036", title: "Brass chopsticks in cotton pouch", shopName: "Mori Metal", priceKrw: 24000, status: "PENDING_REVIEW", submittedAt: at(7, "19:05"), updatedAt: at(7, "19:05") },
+  { id: "p-1041", title: "Hanji lantern, natural mulberry paper", shopName: "Sarang Studio", priceKrw: 42000, status: "PENDING_REVIEW", submittedAt: at(8, "08:12"), updatedAt: at(8, "08:12"), originalTitle: "Hanji lantern, natural mulberry paper", translatedTitle: null, sizeConversion: "" },
+  { id: "p-1040", title: "Linen tea towel set (3 pcs)", shopName: "Haneul Textile", priceKrw: 18500, status: "PENDING_REVIEW", submittedAt: at(8, "07:48"), updatedAt: at(8, "07:48"), originalTitle: "Linen tea towel set (3 pcs)", translatedTitle: null, sizeConversion: "" },
+  { id: "p-1038", title: "Celadon bud vase, hand-thrown", shopName: "Gangjin Clay", priceKrw: 56000, status: "PENDING_REVIEW", submittedAt: at(7, "22:40"), updatedAt: at(8, "06:02"), originalTitle: "Celadon bud vase, hand-thrown", translatedTitle: null, sizeConversion: "" },
+  { id: "p-1036", title: "Brass chopsticks in cotton pouch", shopName: "Mori Metal", priceKrw: 24000, status: "PENDING_REVIEW", submittedAt: at(7, "19:05"), updatedAt: at(7, "19:05"), originalTitle: "Brass chopsticks in cotton pouch", translatedTitle: null, sizeConversion: "" },
 ];
 
 export const REVIEW_PAGE = page(REVIEW_ITEMS);
@@ -60,9 +67,9 @@ export const FRAUD_REVIEWS: ReviewView[] = [
 ];
 
 export const SELLERS: SellerItem[] = [
-  { id: "s-12", shopName: "Sarang Studio", kyc: "L2_APPROVED", createdAt: at(1, "10:00") },
-  { id: "s-14", shopName: "Haneul Textile", kyc: "PENDING_L2", createdAt: at(5, "14:22") },
-  { id: "s-15", shopName: "Gangjin Clay", kyc: "L1", createdAt: at(6, "09:10") },
+  { id: "s-12", shopName: "Sarang Studio", kyc: "L2_APPROVED", createdAt: at(1, "10:00"), soldOutRatePercent: 0 },
+  { id: "s-14", shopName: "Haneul Textile", kyc: "PENDING_L2", createdAt: at(5, "14:22"), soldOutRatePercent: 6.2 },
+  { id: "s-15", shopName: "Gangjin Clay", kyc: "L1", createdAt: at(6, "09:10"), soldOutRatePercent: 1.0 },
 ];
 
 export const ORDERS: AdminOrderItem[] = [
@@ -173,6 +180,8 @@ export const SELLER_KYC: SellerKycDetail = {
   kyc: { level: "L1", bizRegNoMasked: "***-**-**482", salesRegNo: null, documents: [{ type: "BUSINESS_REG", status: "UPLOADED" }] },
   history: [{ status: "REQUESTED", reviewNote: null, submittedAt: at(7, "11:20"), updatedAt: at(7, "11:20") }],
   userPublicId: "00000000-0000-4000-8000-000000000061",
+  quality: { orders: 40, soldOutCancels: 2, soldOutRatePercent: 5 },
+  penalties: [{ kind: "SOLD_OUT_WARNING", reason: null, createdAt: at(6, "09:00"), expiresAt: null }],
 };
 
 export const GRANTED_PERMISSIONS: Record<"STAFF" | "ADMIN" | "DEVELOPER", string[]> = {

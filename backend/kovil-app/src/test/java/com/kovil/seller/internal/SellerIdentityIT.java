@@ -1,7 +1,9 @@
 package com.kovil.seller.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 
+import com.kovil.audit.AuditWriter;
 import com.kovil.seller.api.SellerDtos.Address;
 import com.kovil.seller.api.SellerDtos.ApplicationDraft;
 import com.kovil.seller.api.SellerDtos.ApplicationView;
@@ -48,7 +50,7 @@ class SellerIdentityIT extends PostgresIntegrationTest {
     crypto =
         new SellerCrypto(new FieldCipher(new LocalDataKeyProvider(props)), new BlindIndex(props));
     repo = new SellerRepository(jdbc);
-    service = new SellerService(repo, crypto, event -> {});
+    service = new SellerService(repo, crypto, event -> {}, mock(AuditWriter.class));
   }
 
   @Test

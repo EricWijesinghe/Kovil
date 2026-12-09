@@ -5,6 +5,8 @@ import static com.kovil.seller.internal.SellerApplicationStatus.REJECTED;
 import static com.kovil.seller.internal.SellerApplicationStatus.REQUESTED;
 import static com.kovil.seller.internal.SellerApplicationStatus.VERIFYING;
 
+import com.kovil.audit.AuditEvent;
+import com.kovil.audit.AuditWriter;
 import com.kovil.seller.api.SellerApi;
 import com.kovil.seller.api.SellerApproved;
 import com.kovil.seller.api.SellerDtos.AdminApplicationView;
@@ -14,14 +16,18 @@ import com.kovil.seller.api.SellerDtos.ApplicationDraft;
 import com.kovil.seller.api.SellerDtos.ApplicationView;
 import com.kovil.seller.api.SellerDtos.KycHistoryEntry;
 import com.kovil.seller.api.SellerDtos.KycSummary;
+import com.kovil.seller.api.SellerDtos.PenaltyEntry;
 import com.kovil.seller.api.SellerDtos.ProfileView;
+import com.kovil.seller.api.SellerDtos.SellerQuality;
 import com.kovil.seller.api.SellerIdentityView;
 import com.kovil.seller.api.SellerRequestSubmitted;
 import com.kovil.shared.id.Ids;
+import com.kovil.shared.security.Actor;
 import com.kovil.shared.web.CursorCodec;
 import com.kovil.shared.web.CursorPage;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -40,15 +46,23 @@ public class SellerService implements SellerApi {
   private static final int MAX_REASON = 500;
   private static final int HISTORY_LIMIT = 50;
 
+  static final String EXPOSURE_BLOCK_ACTION = "SELLER_EXPOSURE_BLOCK";
+  private static final SellerQuality NO_ORDERS = new SellerQuality(0, 0, 0.0);
+
   private final SellerRepository repo;
   private final SellerCrypto crypto;
   private final ApplicationEventPublisher events;
+  private final AuditWriter audit;
 
   public SellerService(
-      SellerRepository repo, SellerCrypto crypto, ApplicationEventPublisher events) {
+      SellerRepository repo,
+      SellerCrypto crypto,
+      ApplicationEventPublisher events,
+      AuditWriter audit) {
     this.repo = repo;
     this.crypto = crypto;
     this.events = events;
+    this.audit = audit;
   }
 
   @Override
@@ -160,7 +174,39 @@ public class SellerService implements SellerApi {
                         r.status().name(), r.reviewNote(), r.submittedAt(), r.updatedAt()))
             .toList();
     UUID userPublicId = repo.userPublicId(p.userId()).orElseThrow(SellerErrors::notFound);
-    return new AdminSellerKyc(p.publicId(), p.shopName(), kyc, history, userPublicId);
+    SellerQuality quality =
+        repo.qualityBySeller(List.of(p.userId())).getOrDefault(p.userId(), NO_ORDERS);
+    List<PenaltyEntry> penalties = repo.penalties(p.userId(), HISTORY_LIMIT);
+    return new AdminSellerKyc(
+        p.publicId(), p.shopName(), kyc, history, userPublicId, quality, penalties);
+  }
+
+  /** Account UUID behind a seller, the target for contact reveal (user PII lives on users). */
+  public UUID userPublicIdOf(UUID publicId) {
+    ProfileRow p = repo.findProfileByPublicId(publicId).orElseThrow(SellerErrors::notFound);
+    return repo.userPublicId(p.userId()).orElseThrow(SellerErrors::notFound);
+  }
+
+  /**
+   * Exposure limit: blocks new product exposure for the penalty window. Written to the penalty
+   * ledger (not trust_sanction, which has no seller-level exposure kind) and audited in the same
+   * transaction.
+   */
+  @Transactional
+  public void blockExposure(UUID publicId, Actor actor, String reason) {
+    ProfileRow p = repo.findProfileByPublicId(publicId).orElseThrow(SellerErrors::notFound);
+    Instant until = SellerPenaltyPolicy.exposureBlockedUntil(Instant.now());
+    repo.insertExposureBlock(p.userId(), reason, until);
+    audit.append(
+        new AuditEvent(
+            actor.userId(),
+            actor.highestRole().orElse(null),
+            EXPOSURE_BLOCK_ACTION,
+            "seller",
+            publicId.toString(),
+            null,
+            null,
+            reason));
   }
 
   private AdminApplicationView adminApplicationView(ApplicationRow r) {
@@ -180,11 +226,15 @@ public class SellerService implements SellerApi {
   public CursorPage<AdminSellerItem> sellers(String cursor, int limit) {
     List<ProfileRow> rows = repo.pageProfiles(afterId(cursor), limit + 1);
     CursorPage<ProfileRow> page = CursorPage.of(rows, limit, r -> String.valueOf(r.userId()));
+    Map<Long, SellerQuality> qualities =
+        repo.qualityBySeller(page.items().stream().map(ProfileRow::userId).toList());
     return new CursorPage<>(
-        page.items().stream()
-            .map(r -> new AdminSellerItem(r.publicId(), r.shopName(), r.kycStatus(), r.createdAt()))
-            .toList(),
-        page.nextCursor());
+        page.items().stream().map(r -> sellerItem(r, qualities)).toList(), page.nextCursor());
+  }
+
+  private static AdminSellerItem sellerItem(ProfileRow r, Map<Long, SellerQuality> qualities) {
+    double rate = qualities.getOrDefault(r.userId(), NO_ORDERS).soldOutRatePercent();
+    return new AdminSellerItem(r.publicId(), r.shopName(), r.kycStatus(), r.createdAt(), rate);
   }
 
   private ApplicationRow lock(UUID publicId) {

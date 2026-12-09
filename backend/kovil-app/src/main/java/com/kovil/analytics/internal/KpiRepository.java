@@ -3,6 +3,8 @@ package com.kovil.analytics.internal;
 import com.kovil.analytics.api.AnalyticsDtos.FunnelStep;
 import com.kovil.analytics.api.AnalyticsDtos.OpsDay;
 import com.kovil.analytics.api.AnalyticsDtos.SellerDay;
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -11,6 +13,16 @@ import org.springframework.stereotype.Repository;
 /** Reads only the materialized views; the raw partitioned table is never scanned by dashboards. */
 @Repository
 class KpiRepository {
+
+  private static final String ADMIN_COUNTS =
+      """
+      SELECT (SELECT count(*) FROM products WHERE status = 'PENDING_REVIEW') AS pending_products,
+             (SELECT count(*) FROM products WHERE status = 'LIVE') AS live_products,
+             (SELECT count(*) FROM seller_application WHERE status IN ('REQUESTED', 'VERIFYING'))
+               AS pending_sellers,
+             (SELECT count(*) FROM users WHERE status = 'ACTIVE') AS active_users,
+             (SELECT count(*) FROM users WHERE created_at >= :since) AS new_signups
+      """;
 
   private static final String SELLER_DAILY =
       """
@@ -73,6 +85,28 @@ class KpiRepository {
                 new FunnelStep(
                     rs.getString("event_type"), rs.getLong("events"), rs.getLong("sessions")))
         .list();
+  }
+
+  /** One row of staff dashboard counts; the signup window starts at {@code since}. */
+  record AdminCounts(
+      long pendingProducts,
+      long liveProducts,
+      long pendingSellers,
+      long activeUsers,
+      long newSignups) {}
+
+  AdminCounts adminCounts(Instant since) {
+    return jdbc.sql(ADMIN_COUNTS)
+        .param("since", Timestamp.from(since))
+        .query(
+            (rs, n) ->
+                new AdminCounts(
+                    rs.getLong("pending_products"),
+                    rs.getLong("live_products"),
+                    rs.getLong("pending_sellers"),
+                    rs.getLong("active_users"),
+                    rs.getLong("new_signups")))
+        .single();
   }
 
   List<OpsDay> opsDaily(DateRange range) {

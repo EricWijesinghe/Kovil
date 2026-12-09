@@ -1,5 +1,6 @@
 package com.kovil.analytics.internal;
 
+import com.kovil.analytics.api.AnalyticsDtos.AdminKpis;
 import com.kovil.analytics.api.AnalyticsDtos.FunnelReport;
 import com.kovil.analytics.api.AnalyticsDtos.FunnelStep;
 import com.kovil.analytics.api.AnalyticsDtos.IntakeBatch;
@@ -8,6 +9,7 @@ import com.kovil.analytics.api.AnalyticsDtos.NationalityShare;
 import com.kovil.analytics.api.AnalyticsDtos.OpsDay;
 import com.kovil.analytics.api.AnalyticsDtos.SellerDay;
 import com.kovil.analytics.api.AnalyticsDtos.SellerKpis;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -78,6 +80,23 @@ public class AnalyticsService {
     List<NationalityShare> rows =
         SignupShare.compute(nationalities.totalsBetween(range.from(), range.to()));
     return new NationalityReport(range.from(), range.to(), SignupShare.totalDeclared(rows), rows);
+  }
+
+  /** Staff dashboard KPIs for the current Seoul day. */
+  @Transactional(readOnly = true)
+  public AdminKpis adminKpis() {
+    LocalDate today = today();
+    Instant dayStart = today.atStartOfDay(SEOUL).toInstant();
+    KpiRepository.AdminCounts counts = kpis.adminCounts(dayStart);
+    long paidGmv =
+        kpis.opsDaily(new DateRange(today, today)).stream().mapToLong(OpsDay::paidGmvKrw).sum();
+    return new AdminKpis(
+        counts.pendingProducts(),
+        counts.liveProducts(),
+        counts.pendingSellers(),
+        counts.activeUsers(),
+        counts.newSignups(),
+        paidGmv);
   }
 
   private static LocalDate today() {
