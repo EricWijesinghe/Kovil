@@ -33,12 +33,12 @@ class DbFeatureProviderTest {
 
   @Test
   void enabledFlagEvaluatesTargetingFromContext() {
-    when(flags.find("ads.sponsored_labels"))
+    when(flags.find("promo.sample_flag"))
         .thenReturn(Optional.of(flag(true, 100, List.of("ADMIN"), false)));
     EvaluationContext admin = new FlagSubject("9", Set.of("ADMIN"), "en").toContext();
 
     ProviderEvaluation<Boolean> result =
-        provider.getBooleanEvaluation("ads.sponsored_labels", false, admin);
+        provider.getBooleanEvaluation("promo.sample_flag", false, admin);
 
     assertThat(result.getValue()).isTrue();
     assertThat(result.getErrorCode()).isNull();
@@ -46,10 +46,10 @@ class DbFeatureProviderTest {
 
   @Test
   void killSwitchReturnsFalseWithDisabledReason() {
-    when(flags.find("kill.ads")).thenReturn(Optional.of(flag(true, 100, List.of(), true)));
+    when(flags.find("kill.sample")).thenReturn(Optional.of(flag(true, 100, List.of(), true)));
 
     ProviderEvaluation<Boolean> result =
-        provider.getBooleanEvaluation("kill.ads", true, new ImmutableContext());
+        provider.getBooleanEvaluation("kill.sample", true, new ImmutableContext());
 
     assertThat(result.getValue()).isFalse();
     assertThat(result.getReason()).isEqualTo("DISABLED");
@@ -66,6 +66,6 @@ class DbFeatureProviderTest {
 
   private static FeatureFlag flag(boolean enabled, int pct, List<String> roles, boolean kill) {
     return new FeatureFlag(
-        "ads.sponsored_labels", enabled, pct, roles, List.of(), kill, Instant.EPOCH, null);
+        "promo.sample_flag", enabled, pct, roles, List.of(), kill, Instant.EPOCH, null);
   }
 }
