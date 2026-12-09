@@ -8930,13 +8930,13 @@ components:
         refundAccount:
           $ref: '#/components/schemas/RefundAccountBody'
           description: Required when the order is a virtual-account payment (ReturnQuoteView.refundAccountRequired)
-        photoKeys:
+        photoMediaIds:
           type: array
           maxItems: 5
-          description: S3 object keys returned by the upload flow (prefix returns/)
+          description: READY RETURN media ids owned by the buyer (C-33 claim evidence)
           items:
             type: string
-            maxLength: 300
+            format: uuid
     ReturnView:
       type: object
       required:

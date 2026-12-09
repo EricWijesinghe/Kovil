@@ -118,3 +118,37 @@ Not assessed in this pass.
 - AWS vCPU quota increase (pending).
 - Pick one S2-12 PR (#571, #575) and close the rest.
 - Decide #500 bundle budget (raise with perf reason, or split seller code). Sidebar is still dark, conflicts with white-background rule.
+
+## 2026-12-09 improvement report
+Source: company improvement report (spec in `docs/spec/improvement-report-2026-12-09.md`). Codes: 고 customer, 판 seller, 관 admin, 공 cross-role, 확 phase 2/3. Status verified with `gh pr view` at write time.
+
+| Area | PR | Status | Covers |
+|---|---|---|---|
+| Spec, ADR-088..090, ops checklists | #588 | merged | translation, decisions, PG contract and seller onboarding checklists (관-06) |
+| 고 sign-in | #591 | merged | 고-02 Kakao OIDC (Google/Apple shown disabled), 고-20 email after failed AlimTalk |
+| 판 shipping | #589 | merged | 판-05 combined packing, 판-13/고-05 label CSV, courier runbook |
+| 확 scope | #597 | merged | 확-01..09 ads removed; seller terms draft (판-09/10/11, 공-02, 고-19) |
+| 고/관 checkout | #590 | open | 고-07 notice, 관-08 mail-order notice, 고-19 refund copy, 관-11 virtual account hidden |
+| 고 address | #592 | open | courier memo chips, entrance code, foreign phone |
+| 고 help | #593 | open | 고-13, 고-18 seller-not-responding ticket |
+| 고 detail | #594 | open | seller info row, Measured badge, zero-review specs |
+| 판 Excel | #595 | open | bulk registration, title rule, cosmetics fields |
+| 관 benefits | #596 | open | 관-02, 관-07 benefits policy, first-purchase coupon, translation cost tile |
+| 관/공 reviews | #598 | open | 관-10 report hold and appeal, 공-04 clawback, percent review points |
+
+### Open and why
+- #590: `js` home-route bundle budget fails on main itself (3208757 B vs 3203000); owner to raise budget or trim main.
+- #593 (V9650) and #598 (V9660): `migration-order` fails because main already has V9690; both need renumbering to V9691+.
+- #596 (V9670/9671): same migration-order risk once main moves past V9690; needs renumber.
+- #592, #594, #595: checks still running at write time.
+- `playwright` e2e fails on main too (pre-existing, not required).
+
+### Skipped
+- Google/Apple sign-in backends; Kakao not tested against a live app; app-install prompt; rate limits and openapi entries for new auth endpoints.
+- 판-06 per-item status/waybill; 고-06 memo storage in CSV; 고-17 copy-pickup button; seller CSV UI button.
+- 고-07 failure-reason list; 고-15 cosmetics notes; 고-16 three-currency prices (no FX source).
+- 공-01 already present; OOTD 5% points (no order link); console audit panel for review holds.
+- Benefits `dedupe` stored but not enforced; translation unit price defaults to 0.
+- Ads DB tables and infra (`KOVIL_ADS_*`, Terraform) left in place; cleanup migration needs a number above main's max.
+- Spec translation done from rendered page images; spot-check against the original. `service-plan-v2.md` line 16 still carries a personal name; remove.
+- ADRs numbered 088-090 (065-067 were taken).

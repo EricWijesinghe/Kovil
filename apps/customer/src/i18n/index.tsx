@@ -19,6 +19,10 @@ import searchEn from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.en.js
 import searchKo from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.ko.json";
 import pointsModelEn from "@kovil/i18n/locales/pending/c3-points-model-mismatch.en.json";
 import pointsModelKo from "@kovil/i18n/locales/pending/c3-points-model-mismatch.ko.json";
+import chatUiEn from "@kovil/i18n/locales/pending/chat-ui-translated.en.json";
+import chatUiKo from "@kovil/i18n/locales/pending/chat-ui-translated.ko.json";
+import buyerChatEn from "@kovil/i18n/locales/pending/c32-buyer-chat.en.json";
+import buyerChatKo from "@kovil/i18n/locales/pending/c32-buyer-chat.ko.json";
 
 import authEn from "@kovil/i18n/locales/pending/fx1.en.json";
 import authKo from "@kovil/i18n/locales/pending/fx1.ko.json";
@@ -45,6 +49,8 @@ const BUILTIN: Partial<Record<Locale, Dict>> = {
     sellerCouponsEn,
     sellerIntegrationEn,
     pointsModelEn,
+    chatUiEn,
+    buyerChatEn,
   ]),
   ko: flattenAll([
     ko,
@@ -58,6 +64,8 @@ const BUILTIN: Partial<Record<Locale, Dict>> = {
     sellerCouponsKo,
     sellerIntegrationKo,
     pointsModelKo,
+    chatUiKo,
+    buyerChatKo,
   ]),
 };
 // Other locales load on demand; each dynamic import becomes its own chunk.
