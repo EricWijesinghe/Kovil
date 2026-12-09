@@ -41,6 +41,7 @@ import { FraudReviewScreen } from "./screens/FraudReview";
 import { OpsBriefScreen } from "./screens/OpsBrief";
 import { TrustQueueScreen } from "./trust/TrustQueueScreen";
 import { TakedownQueueScreen } from "./trust/TakedownQueueScreen";
+import { CommunityModerationScreen } from "./community/CommunityModerationScreen";
 import { MediaModerationScreen } from "./media/MediaModerationScreen";
 import { UserLookupScreen } from "./userLookup/UserLookupScreen";
 import { IntegrationsScreen } from "./settings/integrations/IntegrationsScreen";
@@ -118,6 +119,7 @@ const routeTree = rootRoute.addChildren([
   route("/ops/brief", OpsBriefScreen, "opsBrief"),
   route("/trust", TrustQueueScreen, "trust"),
   route("/trust/takedowns", TakedownQueueScreen, "takedowns"),
+  route("/community", CommunityModerationScreen, "community"),
   route("/media/moderation", MediaModerationScreen, "media"),
   route("/user-lookup", UserLookupScreen, "userLookup"),
   route("/chat/escalations", ChatEscalationScreen, "chatEscalations"),

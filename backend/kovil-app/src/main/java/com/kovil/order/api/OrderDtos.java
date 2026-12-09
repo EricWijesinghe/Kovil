@@ -85,6 +85,14 @@ public final class OrderDtos {
       int sellerCount,
       Instant createdAt) {}
 
+  /** One status moment of an order, from the order and seller-order timestamps. */
+  public record StatusMoment(String status, Instant at) {}
+
+  /**
+   * Staff order detail: the order plus its status history. Payments come from the payment module.
+   */
+  public record AdminOrderDetail(AdminOrderItem order, List<StatusMoment> history) {}
+
   /** One invoice-monitor row: a seller order matching one anomaly category. */
   public record TrackingAnomalyItem(
       UUID sellerOrderId,

@@ -1,10 +1,12 @@
 package com.kovil.community.internal;
 
+import com.kovil.community.api.CommunityDtos.ReportedPost;
 import com.kovil.community.internal.CommunityRows.CommentRef;
 import com.kovil.community.internal.CommunityRows.CommentRow;
 import com.kovil.community.internal.CommunityRows.PostRef;
 import com.kovil.community.internal.CommunityRows.PostRow;
 import com.kovil.community.internal.CommunityRows.ProductTagRow;
+import com.kovil.community.internal.CommunityRows.ReportedRow;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
@@ -183,6 +185,37 @@ class CommunityRepository {
         .param("body", body)
         .param("id", postId)
         .update();
+  }
+
+  /**
+   * Posts with at least one report, newest first. Deleted posts drop out; hidden ones stay for
+   * review.
+   */
+  List<ReportedRow> reportedPosts(long afterId, int limit) {
+    return jdbc.sql(
+            """
+            SELECT p.id, p.public_id, p.kind, p.body, p.status, p.report_count, p.created_at,
+                   u.public_id AS author_public_id
+              FROM community_post p JOIN users u ON u.id = p.author_id
+             WHERE p.report_count > 0 AND p.status <> 'DELETED' AND p.id < :after
+             ORDER BY p.id DESC
+             LIMIT :limit
+            """)
+        .param("after", afterId)
+        .param("limit", limit)
+        .query(
+            (rs, n) ->
+                new ReportedRow(
+                    rs.getLong("id"),
+                    new ReportedPost(
+                        rs.getObject("public_id", UUID.class),
+                        rs.getString("kind"),
+                        rs.getString("body"),
+                        rs.getObject("author_public_id", UUID.class),
+                        rs.getString("status"),
+                        rs.getLong("report_count"),
+                        rs.getTimestamp("created_at").toInstant())))
+        .list();
   }
 
   void setStatus(long postId, String status) {

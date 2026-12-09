@@ -3,7 +3,7 @@ import { useState } from "react";
 import { createApiClient } from "../api/client";
 import { errorMessage } from "../api/errors";
 import { env } from "../api/instance";
-import { createTrustApi, SANCTION_STATUSES, SANCTION_TYPES, type SanctionStatus, type SanctionType, type SanctionView } from "../api/trust";
+import { createTrustApi, SANCTION_STATUSES, USER_SANCTION_KINDS, type SanctionStatus, type SanctionView } from "../api/trust";
 import { t } from "../i18n/useT";
 import { Gate } from "../ui/Gate";
 import { Badge, Button, Failed, Field, Loading, Muted, Panel, TextArea } from "../ui/primitives";
@@ -104,7 +104,7 @@ function AppealButtons({ id }: { id: string }) {
 
 function IssueSanctionForm() {
   const [userId, setUserId] = useState("");
-  const [type, setType] = useState<SanctionType>("WARNING");
+  const [kind, setKind] = useState<(typeof USER_SANCTION_KINDS)[number]>("POSTING_RESTRICTION");
   const [reason, setReason] = useState("");
   const [expiry, setExpiry] = useState<(typeof EXPIRY_CHOICES)[number]>("7");
   const [formError, setFormError] = useState<string | null>(null);
@@ -123,7 +123,7 @@ function IssueSanctionForm() {
     const draft = { reason: reason.trim(), expiresAt };
     const key = userId.trim() === "" ? "trust.err.userRequired" : sanctionDraftError(draft, now);
     setFormError(key ? t(key) : null);
-    if (key === null) issue.mutate({ userId: userId.trim(), type, ...draft });
+    if (key === null) issue.mutate({ subjectType: "USER", targetPublicId: userId.trim(), kind, ...draft });
   };
 
   return (
@@ -134,8 +134,8 @@ function IssueSanctionForm() {
           <Field label={t("trust.userId")} value={userId} onChange={(e) => setUserId(e.target.value)} />
           <label className="flex flex-col text-sm">
             {t("trust.sanctionTypeLabel")}
-            <select aria-label={t("trust.sanctionTypeLabel")} value={type} onChange={(e) => setType(e.target.value as SanctionType)} className="rounded bg-black/[0.05] p-2">
-              {SANCTION_TYPES.map((s) => <option key={s} value={s}>{t(`trust.sanctionType.${s}`)}</option>)}
+            <select aria-label={t("trust.sanctionTypeLabel")} value={kind} onChange={(e) => setKind(e.target.value as (typeof USER_SANCTION_KINDS)[number])} className="rounded bg-black/[0.05] p-2">
+              {USER_SANCTION_KINDS.map((k) => <option key={k} value={k}>{t(`trust.sanctionKind.${k}`)}</option>)}
             </select>
           </label>
           <label className="flex flex-col text-sm">

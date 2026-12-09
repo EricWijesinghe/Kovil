@@ -27,6 +27,9 @@ final class OrderRows {
   /** A seller group due for shipping, with the recipient needed for the courier label. */
   record LabelRow(UUID sellerOrderId, long buyerId, UUID addressId) {}
 
+  /** One status moment: the status name and when it happened. */
+  record HistoryRow(String status, Instant at) {}
+
   record SellerOrderRow(
       UUID id,
       UUID orderId,

@@ -36,6 +36,7 @@ const NAV = [
   { key: "opsBrief", icon: "mail", to: "/ops/brief", label: "ops.brief" },
   { key: "trust", icon: "shield", to: "/trust", label: "trust.title" },
   { key: "takedowns", icon: "ban", to: "/trust/takedowns", label: "trust.takedowns.title" },
+  { key: "community", icon: "flag", to: "/community", label: "communityMod.title" },
   { key: "media", icon: "image", to: "/media/moderation", label: "media.title" },
   { key: "userLookup", icon: "search", to: "/user-lookup", label: "lookup.title" },
   { key: "chatEscalations", icon: "alert", to: "/chat/escalations", label: "chatDeadline.navLabel" },

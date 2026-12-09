@@ -4,9 +4,11 @@ import static com.kovil.order.internal.OrderState.CANCELLED;
 import static com.kovil.order.internal.OrderState.PENDING_PAYMENT;
 
 import com.kovil.inventory.api.InventoryApi;
+import com.kovil.order.api.OrderDtos.AdminOrderDetail;
 import com.kovil.order.api.OrderDtos.AdminOrderItem;
 import com.kovil.order.api.OrderDtos.Order;
 import com.kovil.order.api.OrderDtos.OrderSummary;
+import com.kovil.order.api.OrderDtos.StatusMoment;
 import com.kovil.order.api.OrderEvents.OrderCancelled;
 import com.kovil.order.internal.OrderRows.OrderRow;
 import com.kovil.order.internal.OrderRows.SellerOrderRow;
@@ -83,6 +85,7 @@ public class OrderService {
       String orderNo,
       String trackingNo,
       Long sellerId,
+      UUID buyerId,
       String cursor,
       Integer limit) {
     int size = Limit.clamp(limit);
@@ -92,9 +95,19 @@ public class OrderService {
             blankToNull(orderNo),
             blankToNull(trackingNo),
             sellerId,
+            buyerId,
             OrderViews.afterId(cursor),
             size + 1);
     return CursorPage.of(rows, size, a -> a.id().toString());
+  }
+
+  /** Staff order detail with its status history. Read only. */
+  @Transactional(readOnly = true)
+  public AdminOrderDetail adminDetail(UUID orderId) {
+    AdminOrderItem order = repo.adminOrder(orderId).orElseThrow(OrderService::notFound);
+    List<StatusMoment> history =
+        repo.historyRows(orderId).stream().map(h -> new StatusMoment(h.status(), h.at())).toList();
+    return new AdminOrderDetail(order, history);
   }
 
   /** Buyer cancel: allowed only while no seller group has shipped. */

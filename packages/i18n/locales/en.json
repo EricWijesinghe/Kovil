@@ -1797,7 +1797,14 @@
     },
     "deleteProduct": "Delete product",
     "suspendUser": "Suspend account",
-    "keepReport": "Keep (dismiss report)"
+    "keepReport": "Keep (dismiss report)",
+    "sanctionKind": {
+      "WARN": "Warning",
+      "LISTING_REMOVAL": "Listing removal",
+      "SELLING_SUSPENSION": "Selling suspension",
+      "ACCOUNT_SUSPENSION": "Account suspension",
+      "POSTING_RESTRICTION": "Posting restriction"
+    }
   },
   "media": {
     "title": "Media moderation",
@@ -2447,6 +2454,103 @@
       "sum": "weights must sum to 1.00",
       "exploreEvery": "exploration ratio must be a whole number from 2 to 20",
       "newExposureDays": "exposure days must be a whole number from 1 to 30"
+    }
+  },
+  "communityMod": {
+    "title": "Community moderation",
+    "empty": "No reported posts.",
+    "reports": "{count} reports",
+    "kind": {
+      "OOTD": "OOTD",
+      "QUESTION": "Question"
+    },
+    "status": {
+      "VISIBLE": "Visible",
+      "HIDDEN": "Hidden",
+      "DELETED": "Deleted"
+    },
+    "hide": "Hide post",
+    "delete": "Delete post",
+    "sanction": {
+      "title": "Sanction the author",
+      "kind": "Sanction",
+      "reason": "Reason (required)",
+      "submit": "Apply sanction"
+    }
+  },
+  "fin": {
+    "title": "Finance",
+    "resent": "Cancellation certificate queued for the buyer.",
+    "refunds": {
+      "title": "Refund lookup",
+      "orderId": "Order ID",
+      "overseasOnly": "Overseas card only",
+      "search": "Search",
+      "empty": "No payments found for this order.",
+      "overseas": "Overseas card",
+      "domestic": "Domestic card",
+      "approvalNo": "Cancel approval no.",
+      "resend": "Resend cancellation certificate",
+      "noApprovalNo": "Not reported by the PG yet",
+      "canceledAt": "Cancel approved at",
+      "notCanceled": "Not cancelled",
+      "pgCheck": {
+        "run": "Check PG cancel record",
+        "result": "PG status: {status}",
+        "tooEarly": "{days} of {required} business days have passed. The PG check opens at {required}."
+      }
+    },
+    "statement": {
+      "title": "Weekly settlement statement",
+      "date": "Any day in the week (Mon to Sun, KST)",
+      "run": "Create statement",
+      "payment": "Payment amount",
+      "refund": "Refunds",
+      "payable": "Seller payable",
+      "payout": "Payouts proposed",
+      "net": "Net payable",
+      "salesCommission": "Sales commission",
+      "paymentCommission": "Payment commission",
+      "couponPoint": "Coupon and point coverage",
+      "statement": "Statement amount",
+      "saved": "Saved",
+      "notSaved": "Live figures, not saved",
+      "empty": "No confirmed orders this week.",
+      "save": "Save statement",
+      "proposePayout": "Propose payout batch",
+      "proposed": "{count} payouts proposed.",
+      "payoutLinked": "Payout batch {batch} is linked to this week."
+    }
+  },
+  "ao": {
+    "tab": {
+      "all": "All orders",
+      "MISSING_ENTRY": "Not entered",
+      "NOT_COLLECTED_48H": "Not collected (48h)",
+      "DELIVERED_NO_COLLECTION": "Delivered without collection",
+      "DUPLICATE_TRACKING": "Duplicate tracking"
+    },
+    "type": {
+      "MISSING_ENTRY": "Tracking number missing past dispatch deadline",
+      "NOT_COLLECTED_48H": "No carrier collection 48 hours after invoice entry",
+      "DELIVERED_NO_COLLECTION": "Delivered without a collection record",
+      "DUPLICATE_TRACKING": "Same tracking number used by another order"
+    },
+    "orderNo": "Order number",
+    "trackingNo": "Tracking number",
+    "sellerId": "Seller ID",
+    "search": "Search",
+    "none": "None",
+    "anomalyEmpty": "No anomalies in this category",
+    "buyerId": "Member ID",
+    "detail": {
+      "open": "Details",
+      "title": "Order detail",
+      "close": "Close",
+      "history": "Status history",
+      "noHistory": "No status changes yet.",
+      "payments": "Payments and refunds",
+      "noPayments": "No payments for this order."
     }
   }
 }

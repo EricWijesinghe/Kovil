@@ -220,15 +220,38 @@ export interface ExceptionRefundBody {
   refundAccount?: { bankCode: string; accountNumber: string; holderName: string };
 }
 
+/** Mirrors SettlementDtos.WeeklyStatement. commissionKrw = sales + payment commission. */
 export interface WeeklyStatement {
   weekStart: string;
   weekEnd: string;
   paymentKrw: number;
   refundKrw: number;
   commissionKrw: number;
+  salesCommissionKrw: number;
+  paymentCommissionKrw: number;
+  couponPointKrw: number;
+  statementKrw: number;
   sellerPayableKrw: number;
   payoutKrw: number;
   netPayableKrw: number;
+  payoutBatchId: string | null;
+  /** false for a live figure that has not been saved for the week yet. */
+  persisted: boolean;
+}
+
+/** Mirrors AdminRefundDtos.PgCancelCheck. pgStatus is null unless the PG was asked. */
+export interface PgCancelCheck {
+  paymentId: string;
+  businessDaysElapsed: number;
+  eligible: boolean;
+  pgStatus: string | null;
+  refundedKrw: number;
+}
+
+/** Mirrors OrderDtos.AdminOrderDetail. Payments come from /v1/admin/orders/{id}/payments. */
+export interface AdminOrderDetail {
+  order: AdminOrderItem;
+  history: { status: string; at: string }[];
 }
 
 export interface ReconciliationReport {

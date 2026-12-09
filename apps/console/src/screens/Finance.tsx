@@ -1,13 +1,15 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../api/instance";
 import { errorMessage } from "../api/errors";
-import { formatKrw } from "../i18n/format";
+import type { PaymentRefunds, PgCancelCheck, WeeklyStatement } from "../api/types";
+import { formatDateTime, formatKrw } from "../i18n/format";
 import { t } from "../i18n/useT";
 import { reportDateParam } from "../payouts/payoutRules";
 import { Gate } from "../ui/Gate";
 import { Badge, Button, EmptyState, Failed, Field, Loading, PageTitle, Panel } from "../ui/primitives";
 import { ExceptionQueuePanel, VirtualAccountPanel } from "./FinancePayments";
+import { canProposeWeeklyPayout, canRunPgCheck, pgCheckMessage, statementIsEmpty } from "./financeRules";
 
 export function FinanceScreen() {
   return <Gate min="ADMIN">{() => <FinanceView />}</Gate>;
@@ -25,7 +27,7 @@ function FinanceView() {
   );
 }
 
-function RefundLookupPanel() {
+export function RefundLookupPanel() {
   const qc = useQueryClient();
   const [orderId, setOrderId] = useState("");
   const [overseasOnly, setOverseasOnly] = useState(true);
@@ -64,23 +66,7 @@ function RefundLookupPanel() {
       <ul className="flex flex-col gap-3">
         {(q.data ?? []).map((p) => (
           <li key={p.paymentId}>
-            <Panel className="flex flex-col gap-2">
-              <span className="flex flex-wrap items-center gap-2">
-                <Badge label={p.overseasCard ? t("fin.refunds.overseas") : t("fin.refunds.domestic")} />
-                <span className="tabular-nums">
-                  {formatKrw(p.refundedKrw)} / {formatKrw(p.amountKrw)}
-                </span>
-                <span className="text-sm text-dim">{p.status}</span>
-              </span>
-              {p.refunds.map((r) => (
-                <span key={r.refundId} className="text-sm tabular-nums">
-                  {formatKrw(r.amountKrw)} · {t("fin.refunds.approvalNo")}: {r.approvalNo ?? "-"}
-                </span>
-              ))}
-              <Button variant="ghost" disabled={p.refunds.length === 0} onClick={() => void resend(p.paymentId)}>
-                {t("fin.refunds.resend")}
-              </Button>
-            </Panel>
+            <RefundRow payment={p} onResend={() => void resend(p.paymentId)} />
           </li>
         ))}
       </ul>
@@ -88,22 +74,78 @@ function RefundLookupPanel() {
   );
 }
 
-function WeeklyStatementPanel() {
+function RefundRow({ payment: p, onResend }: { payment: PaymentRefunds; onResend: () => void }) {
+  return (
+    <Panel className="flex flex-col gap-2">
+      <span className="flex flex-wrap items-center gap-2">
+        <Badge label={p.overseasCard ? t("fin.refunds.overseas") : t("fin.refunds.domestic")} />
+        <span className="tabular-nums">
+          {formatKrw(p.refundedKrw)} / {formatKrw(p.amountKrw)}
+        </span>
+        <span className="text-sm text-dim">{p.status}</span>
+      </span>
+      <span className="text-sm text-dim">
+        {t("fin.refunds.canceledAt")}: {p.canceledAt ? formatDateTime(p.canceledAt) : t("fin.refunds.notCanceled")}
+      </span>
+      {p.refunds.map((r) => (
+        <span key={r.refundId} className="text-sm tabular-nums">
+          {formatKrw(r.amountKrw)} · {t("fin.refunds.approvalNo")}:{" "}
+          {r.approvalNo ?? <span className="text-dim">{t("fin.refunds.noApprovalNo")}</span>}
+        </span>
+      ))}
+      <Button variant="ghost" disabled={p.refunds.length === 0} onClick={onResend}>
+        {t("fin.refunds.resend")}
+      </Button>
+      {canRunPgCheck(p) ? <PgCheckButton paymentId={p.paymentId} /> : null}
+    </Panel>
+  );
+}
+
+/** Overseas card help requests after 10 business days: asks the PG whether the cancel is on its records. */
+function PgCheckButton({ paymentId }: { paymentId: string }) {
+  const check = useMutation<PgCancelCheck, Error, void>({ mutationFn: () => api.pgCancelCheck(paymentId) });
+  const message = check.data ? pgCheckMessage(check.data) : null;
+  return (
+    <div className="flex flex-col gap-2">
+      <Button variant="ghost" disabled={check.isPending} onClick={() => check.mutate()}>
+        {t("fin.refunds.pgCheck.run")}
+      </Button>
+      {message ? <p role="status" className="text-sm">{t(message.key, message.args)}</p> : null}
+      {check.isError ? <Failed message={errorMessage(check.error)} retryLabel={t("c.retry")} onRetry={() => check.reset()} /> : null}
+    </div>
+  );
+}
+
+export function WeeklyStatementPanel() {
+  const qc = useQueryClient();
   const [date, setDate] = useState("");
   const [run, setRun] = useState(false);
+  const day = reportDateParam(date);
   const q = useQuery({
     queryKey: ["weekly-statement", date],
-    queryFn: () => api.weeklyStatement(reportDateParam(date)),
+    queryFn: () => api.weeklyStatement(day),
     enabled: run,
   });
-  const rows: [string, number | undefined][] = q.data
+  const save = useMutation({
+    mutationFn: (d: string) => api.saveWeeklyStatement(d),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["weekly-statement"] }),
+  });
+  const payout = useMutation({
+    mutationFn: (weekStart: string) => api.proposeWeeklyPayout(weekStart),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["weekly-statement"] }),
+  });
+  const statement: WeeklyStatement | undefined = q.data;
+  const rows: [string, number][] = statement
     ? [
-        [t("fin.statement.payment"), q.data.paymentKrw],
-        [t("fin.statement.refund"), q.data.refundKrw],
-        [t("fin.statement.commission"), q.data.commissionKrw],
-        [t("fin.statement.payable"), q.data.sellerPayableKrw],
-        [t("fin.statement.payout"), q.data.payoutKrw],
-        [t("fin.statement.net"), q.data.netPayableKrw],
+        [t("fin.statement.payment"), statement.paymentKrw],
+        [t("fin.statement.refund"), statement.refundKrw],
+        [t("fin.statement.salesCommission"), statement.salesCommissionKrw],
+        [t("fin.statement.paymentCommission"), statement.paymentCommissionKrw],
+        [t("fin.statement.couponPoint"), statement.couponPointKrw],
+        [t("fin.statement.statement"), statement.statementKrw],
+        [t("fin.statement.payable"), statement.sellerPayableKrw],
+        [t("fin.statement.payout"), statement.payoutKrw],
+        [t("fin.statement.net"), statement.netPayableKrw],
       ]
     : [];
   return (
@@ -113,18 +155,34 @@ function WeeklyStatementPanel() {
       <Button onClick={() => setRun(true)}>{t("fin.statement.run")}</Button>
       {q.isFetching ? <Loading label={t("c.loading")} /> : null}
       {q.isError ? <Failed message={errorMessage(q.error)} retryLabel={t("c.retry")} onRetry={() => void q.refetch()} /> : null}
-      {q.data ? (
-        <div className="text-sm tabular-nums">
+      {statement && statementIsEmpty(statement) ? <EmptyState label={t("fin.statement.empty")} /> : null}
+      {statement ? (
+        <div className="flex flex-col gap-2 text-sm tabular-nums">
           <p className="text-dim">
-            {q.data.weekStart} – {q.data.weekEnd}
+            {statement.weekStart} – {statement.weekEnd}
+            {statement.persisted ? ` · ${t("fin.statement.saved")}` : ` · ${t("fin.statement.notSaved")}`}
           </p>
           {rows.map(([label, value]) => (
             <p key={label}>
-              {label}: {formatKrw(value ?? 0)}
+              {label}: {formatKrw(value)}
             </p>
           ))}
+          {statement.payoutBatchId ? <p role="status">{t("fin.statement.payoutLinked", { batch: statement.payoutBatchId.slice(0, 8) })}</p> : null}
+          {!statement.persisted ? (
+            <Button variant="ghost" disabled={save.isPending} onClick={() => save.mutate(statement.weekStart)}>
+              {t("fin.statement.save")}
+            </Button>
+          ) : null}
+          {canProposeWeeklyPayout(statement) ? (
+            <Button variant="ghost" disabled={payout.isPending} onClick={() => payout.mutate(statement.weekStart)}>
+              {t("fin.statement.proposePayout")}
+            </Button>
+          ) : null}
+          {payout.isSuccess ? <p role="status">{t("fin.statement.proposed", { count: payout.data.proposed })}</p> : null}
         </div>
       ) : null}
+      {save.isError ? <Failed message={errorMessage(save.error)} retryLabel={t("c.retry")} onRetry={() => save.reset()} /> : null}
+      {payout.isError ? <Failed message={errorMessage(payout.error)} retryLabel={t("c.retry")} onRetry={() => payout.reset()} /> : null}
     </Panel>
   );
 }

@@ -5,27 +5,35 @@ import static com.kovil.community.api.CommunityDtos.KIND_QUESTION;
 import static com.kovil.community.api.CommunityDtos.REPORT_REASONS;
 import static com.kovil.community.api.CommunityDtos.TOPICS;
 
+import com.kovil.audit.AuditEvent;
+import com.kovil.audit.AuditWriter;
 import com.kovil.community.api.CommunityApi;
 import com.kovil.community.api.CommunityDtos.CommentView;
+import com.kovil.community.api.CommunityDtos.ModerationAction;
 import com.kovil.community.api.CommunityDtos.NewComment;
 import com.kovil.community.api.CommunityDtos.NewPost;
 import com.kovil.community.api.CommunityDtos.PostView;
 import com.kovil.community.api.CommunityDtos.ProductTag;
+import com.kovil.community.api.CommunityDtos.ReportedPost;
 import com.kovil.community.api.CommunityEvents;
 import com.kovil.community.internal.CommunityRows.CommentRef;
 import com.kovil.community.internal.CommunityRows.CommentRow;
 import com.kovil.community.internal.CommunityRows.PostRef;
 import com.kovil.community.internal.CommunityRows.PostRow;
 import com.kovil.community.internal.CommunityRows.ProductTagRow;
+import com.kovil.community.internal.CommunityRows.ReportedRow;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.ratelimit.RateLimiter;
 import com.kovil.shared.ratelimit.RateRule;
+import com.kovil.shared.security.Actor;
+import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.CursorPage;
 import com.kovil.shared.web.Limit;
 import com.kovil.shared.web.RequestParams;
 import com.kovil.translation.api.TranslationApi;
 import com.kovil.translation.api.TranslationInputException;
 import com.kovil.translation.api.TranslationResult;
+import com.kovil.trust.api.TrustStatus;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -33,6 +41,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -49,16 +58,22 @@ public class CommunityService implements CommunityApi {
   private final RateLimiter rateLimiter;
   private final TranslationApi translation;
   private final ApplicationEventPublisher events;
+  private final TrustStatus trust;
+  private final AuditWriter audit;
 
   CommunityService(
       CommunityRepository repo,
       RateLimiter rateLimiter,
       TranslationApi translation,
-      ApplicationEventPublisher events) {
+      ApplicationEventPublisher events,
+      TrustStatus trust,
+      AuditWriter audit) {
     this.repo = repo;
     this.rateLimiter = rateLimiter;
     this.translation = translation;
     this.events = events;
+    this.trust = trust;
+    this.audit = audit;
   }
 
   @Override
@@ -95,6 +110,10 @@ public class CommunityService implements CommunityApi {
   @Transactional
   public UUID createPost(long authorId, NewPost request) {
     rateLimiter.consume(String.valueOf(authorId), WRITE_RULE);
+    if (trust.postingRestricted(authorId)) {
+      throw new ApiException(
+          HttpStatus.FORBIDDEN, "COMMUNITY_POSTING_RESTRICTED", "Posting is restricted");
+    }
     String kind = kindOf(request.kind());
     String body = cleanText(request.body(), MAX_POST_BODY);
     String photo = RequestParams.blankToNull(request.photoKey());
@@ -231,6 +250,45 @@ public class CommunityService implements CommunityApi {
       repo.setStatus(post.id(), "HIDDEN");
       events.publishEvent(new CommunityEvents.PostRemoved(post.authorId(), postId, "HIDDEN"));
     }
+  }
+
+  /** Staff queue: posts with reports, newest first, cursor-paged. */
+  @Transactional(readOnly = true)
+  public CursorPage<ReportedPost> reportedPosts(String cursor, Integer limit) {
+    int size = Limit.clamp(limit);
+    List<ReportedRow> rows =
+        repo.reportedPosts(CommunityErrors.afterId(cursor, Long.MAX_VALUE), size + 1);
+    CursorPage<ReportedRow> page = CursorPage.of(rows, size, r -> String.valueOf(r.id()));
+    return new CursorPage<>(
+        page.items().stream().map(ReportedRow::post).toList(), page.nextCursor());
+  }
+
+  /**
+   * Staff hide or delete. Reclaims points through PostRemoved like a self-delete. A repeat of the
+   * same action is a no-op; a deleted post cannot be restored here.
+   */
+  @Transactional
+  public void moderate(Actor actor, UUID postId, ModerationAction action) {
+    PostRef post = repo.postRef(postId).orElseThrow(CommunityErrors::postNotFound);
+    String target = action == ModerationAction.HIDE ? "HIDDEN" : "DELETED";
+    if (target.equals(post.status())) {
+      return;
+    }
+    if ("DELETED".equals(post.status())) {
+      throw CommunityErrors.conflict("Post is already deleted");
+    }
+    repo.setStatus(post.id(), target);
+    audit.append(
+        new AuditEvent(
+            actor.userId(),
+            actor.highestRole().orElse(null),
+            "COMMUNITY_POST_" + target,
+            "community_post",
+            postId.toString(),
+            null,
+            null,
+            null));
+    events.publishEvent(new CommunityEvents.PostRemoved(post.authorId(), postId, target));
   }
 
   /** Hides every post and comment by this author from the actor. Idempotent. */

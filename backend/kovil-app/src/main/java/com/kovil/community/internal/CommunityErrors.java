@@ -23,6 +23,10 @@ final class CommunityErrors {
     return new ApiException(HttpStatus.FORBIDDEN, ErrorCode.AUTH_FORBIDDEN, "Not the author");
   }
 
+  static ApiException conflict(String detail) {
+    return new ApiException(HttpStatus.CONFLICT, "COMMUNITY_STATE_CONFLICT", detail);
+  }
+
   static ApiException invalid(String detail) {
     return new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.VALIDATION_FAILED, detail);
   }

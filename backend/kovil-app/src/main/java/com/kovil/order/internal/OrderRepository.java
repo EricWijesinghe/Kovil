@@ -1,6 +1,7 @@
 package com.kovil.order.internal;
 
 import com.kovil.order.api.OrderDtos.AdminOrderItem;
+import com.kovil.order.internal.OrderRows.HistoryRow;
 import com.kovil.order.internal.OrderRows.LabelRow;
 import com.kovil.order.internal.OrderRows.LineRow;
 import com.kovil.order.internal.OrderRows.NewLine;
@@ -305,12 +306,21 @@ class OrderRepository {
         .list();
   }
 
+  private static final String ADMIN_ORDER_SELECT =
+      "SELECT o.id, o.order_no, o.status, o.total_krw, o.created_at, u.public_id AS"
+          + " buyer_public_id, (SELECT count(*) FROM seller_orders s WHERE s.order_id = o.id)"
+          + " AS sellers FROM orders o JOIN users u ON u.id = o.buyer_id";
+
   List<AdminOrderItem> adminPage(
-      String status, String orderNo, String trackingNo, Long sellerId, UUID after, int limit) {
+      String status,
+      String orderNo,
+      String trackingNo,
+      Long sellerId,
+      UUID buyerId,
+      UUID after,
+      int limit) {
     return jdbc.sql(
-            "SELECT o.id, o.order_no, o.status, o.total_krw, o.created_at, u.public_id AS"
-                + " buyer_public_id, (SELECT count(*) FROM seller_orders s WHERE s.order_id = o.id)"
-                + " AS sellers FROM orders o JOIN users u ON u.id = o.buyer_id"
+            ADMIN_ORDER_SELECT
                 + " WHERE (CAST(:st AS TEXT) IS NULL OR o.status = :st)"
                 + " AND (CAST(:no AS TEXT) IS NULL OR o.order_no = :no)"
                 + " AND (CAST(:tn AS TEXT) IS NULL OR EXISTS (SELECT 1 FROM seller_orders s"
@@ -318,24 +328,55 @@ class OrderRepository {
                 + " AND (s.tracking_no = :tn OR sh.tracking_no = :tn)))"
                 + " AND (CAST(:seller AS BIGINT) IS NULL OR EXISTS (SELECT 1 FROM seller_orders s"
                 + " WHERE s.order_id = o.id AND s.seller_id = :seller))"
+                + " AND (CAST(:buyer AS UUID) IS NULL OR u.public_id = :buyer)"
                 + " AND (CAST(:after AS UUID) IS NULL OR (o.created_at, o.id) < (SELECT created_at, id"
                 + " FROM orders WHERE id = :after)) ORDER BY o.created_at DESC, o.id DESC LIMIT :limit")
         .param("st", status)
         .param("no", orderNo)
         .param("tn", trackingNo)
         .param("seller", sellerId)
+        .param("buyer", buyerId)
         .param("after", after)
         .param("limit", limit)
-        .query(
-            (rs, n) ->
-                new AdminOrderItem(
-                    rs.getObject("id", UUID.class),
-                    rs.getString("order_no"),
-                    rs.getString("status"),
-                    rs.getLong("total_krw"),
-                    rs.getObject("buyer_public_id", UUID.class),
-                    rs.getInt("sellers"),
-                    instant(rs, "created_at")))
+        .query(OrderRepository::adminOrderRow)
+        .list();
+  }
+
+  Optional<AdminOrderItem> adminOrder(UUID id) {
+    return jdbc.sql(ADMIN_ORDER_SELECT + " WHERE o.id = :id")
+        .param("id", id)
+        .query(OrderRepository::adminOrderRow)
+        .optional();
+  }
+
+  private static AdminOrderItem adminOrderRow(ResultSet rs, int n) throws SQLException {
+    return new AdminOrderItem(
+        rs.getObject("id", UUID.class),
+        rs.getString("order_no"),
+        rs.getString("status"),
+        rs.getLong("total_krw"),
+        rs.getObject("buyer_public_id", UUID.class),
+        rs.getInt("sellers"),
+        instant(rs, "created_at"));
+  }
+
+  /**
+   * Status moments of one order, oldest first, read from the timestamps the order and its seller
+   * orders already keep. shortcut: no history table, so a status set twice shows its last time
+   * only.
+   */
+  List<HistoryRow> historyRows(UUID orderId) {
+    return jdbc.sql(
+            """
+            SELECT 'PAID' AS status, o.paid_at AS at FROM orders o WHERE o.id = :id AND o.paid_at IS NOT NULL
+            UNION ALL SELECT 'CANCELLED', o.cancelled_at FROM orders o WHERE o.id = :id AND o.cancelled_at IS NOT NULL
+            UNION ALL SELECT 'SHIPPED', so.shipped_at FROM seller_orders so WHERE so.order_id = :id AND so.shipped_at IS NOT NULL
+            UNION ALL SELECT 'DELIVERED', so.delivered_at FROM seller_orders so WHERE so.order_id = :id AND so.delivered_at IS NOT NULL
+            UNION ALL SELECT 'PURCHASE_CONFIRMED', so.confirmed_at FROM seller_orders so WHERE so.order_id = :id AND so.confirmed_at IS NOT NULL
+            ORDER BY at
+            """)
+        .param("id", orderId)
+        .query((rs, n) -> new HistoryRow(rs.getString("status"), instant(rs, "at")))
         .list();
   }
 

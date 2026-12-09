@@ -9,6 +9,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.kovil.audit.AuditWriter;
 import com.kovil.community.api.CommunityDtos;
 import com.kovil.shared.ratelimit.RateLimiter;
 import com.kovil.shared.web.ApiException;
@@ -16,6 +17,7 @@ import com.kovil.translation.api.TranslationApi;
 import com.kovil.translation.api.TranslationInputException;
 import com.kovil.translation.api.TranslationResult;
 import com.kovil.translation.api.TranslationResult.Outcome;
+import com.kovil.trust.api.TrustStatus;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -28,7 +30,12 @@ class CommunityServiceRulesTest {
   private final CommunityRepository repo = mock(CommunityRepository.class);
   private final CommunityService service =
       new CommunityService(
-          repo, mock(RateLimiter.class), translation, mock(ApplicationEventPublisher.class));
+          repo,
+          mock(RateLimiter.class),
+          translation,
+          mock(ApplicationEventPublisher.class),
+          mock(TrustStatus.class),
+          mock(AuditWriter.class));
 
   @Test
   void sameOrUnknownLanguageIsShownAsWritten() {

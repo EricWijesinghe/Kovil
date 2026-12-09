@@ -4,7 +4,7 @@ import type { ProductTakedownReason } from "../ops/productDeleteRules";
 import { stepUpHeaders, type StepUpIssued } from "../auth/stepUp";
 import type {
   AdminMeDto, AdminUser, AdminUserDto, AuditEntry, ChangeRequest, KpiSummary, LoginChallenge,
-  AdminOrderItem, ExceptionRefundBody, Me, Page, PaymentExceptionRow, PaymentRefunds, Payout, VirtualAccountRow, PayoutStatus, ReconciliationReport, WeeklyStatement, ReviewDetail, ReviewItem, SellerItem, SettingItem,
+  AdminOrderDetail, AdminOrderItem, ExceptionRefundBody, Me, PgCancelCheck, Page, PaymentExceptionRow, PaymentRefunds, Payout, VirtualAccountRow, PayoutStatus, ReconciliationReport, WeeklyStatement, ReviewDetail, ReviewItem, SellerItem, SettingItem,
   TrackingAnomalyItem, TrackingAnomalyType,
   FeeChangeResult, FeeVersion, PaymentFee, PaymentFeeMethod,
 } from "./types";
@@ -14,6 +14,8 @@ export type OrderSearch = {
   orderNo?: string;
   trackingNo?: string;
   sellerId?: string;
+  /** Buyer public id (member search). */
+  buyerId?: string;
 };
 
 // shortcut: kpis are not in the P1 contract (openapi.yaml v0.2.0); they stay on mock paths until P2+. Orders follow v0.3.0.
@@ -49,6 +51,8 @@ export const createAdminApi = (api: ApiClient) => ({
   orders: (cursor?: string, search: OrderSearch = {}) =>
     api.get<Page<AdminOrderItem>>("/v1/admin/orders", { cursor, ...search }),
   anomalies: (type?: TrackingAnomalyType) => api.get<TrackingAnomalyItem[]>("/v1/admin/orders/anomalies", { type }),
+  orderDetail: (orderId: string) => api.get<AdminOrderDetail>(`/v1/admin/orders/${orderId}`),
+  orderPayments: (orderId: string) => api.get<PaymentRefunds[]>(`/v1/admin/orders/${orderId}/payments`),
 
   users: (q: string, cursor?: string) =>
     api.get<Page<AdminUserDto>>("/v1/admin/users", { q, cursor }).then((p) => ({ ...p, items: p.items.map(toUser) })),
@@ -85,11 +89,16 @@ export const createAdminApi = (api: ApiClient) => ({
     api.get<PaymentRefunds[]>("/v1/admin/refunds", { orderId, overseasOnly: String(overseasOnly) }),
   resendCertificate: (paymentId: string) =>
     api.send<void>("POST", `/v1/admin/refunds/${paymentId}/resend-certificate`),
+  pgCancelCheck: (paymentId: string) => api.get<PgCancelCheck>(`/v1/admin/refunds/${paymentId}/pg-check`),
   virtualAccounts: (status: string) => api.get<VirtualAccountRow[]>("/v1/admin/payments/virtual-accounts", { status }),
   paymentExceptions: (status: string) => api.get<PaymentExceptionRow[]>("/v1/admin/payments/exceptions", { status }),
   refundException: (id: string, body: ExceptionRefundBody, stepUpToken?: string) =>
     api.send<void>("POST", `/v1/admin/payments/exceptions/${id}/refund`, body, stepUpHeaders(stepUpToken)),
   weeklyStatement: (date?: string) => api.get<WeeklyStatement>("/v1/admin/settlement/weekly", { date }),
+  saveWeeklyStatement: (date: string) =>
+    api.send<WeeklyStatement>("POST", `/v1/admin/settlement/weekly?date=${encodeURIComponent(date)}`),
+  proposeWeeklyPayout: (weekStart: string) =>
+    api.send<{ batchId: string; proposed: number }>("POST", `/v1/admin/settlement/weekly/${weekStart}/payout-batch`),
 
   settings: () => api.get<SettingItem[]>("/v1/admin/settings"),
   saveSetting: (key: string, value: string, stepUpToken?: string) =>
