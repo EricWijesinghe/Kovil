@@ -7,7 +7,8 @@
       "step": {
         "basics": "기본 정보",
         "categoryBrand": "카테고리·브랜드",
-        "exposure": "노출 정보"
+        "exposure": "노출 정보",
+        "cosmetic": "화장품 표시"
       },
       "basics": {
         "title": "상품명",
@@ -73,8 +74,8 @@
         "tags": "태그 (쉼표로 구분)"
       },
       "done": {
-        "title": "검수를 요청했어요",
-        "body": "상품이 검수 중이에요. 승인되면 소비자 화면에 노출돼요.",
+        "title": "등록됐어요. 지금 판매 중이에요",
+        "body": "자동 검사를 통과해서 지금 바로 구매자에게 보여요.",
         "toProducts": "상품 목록으로"
       },
       "error": {
@@ -82,7 +83,38 @@
         "priceRequired": "판매가를 입력해 주세요.",
         "categoryRequired": "카테고리를 선택해 주세요.",
         "brandRequired": "브랜드를 입력해 주세요.",
-        "saveFailed": "저장하지 못했어요. 연결을 확인하고 다시 시도해 주세요."
+        "saveFailed": "저장하지 못했어요. 연결을 확인하고 다시 시도해 주세요.",
+        "cosmetic": {
+          "ingredients": "전성분을 입력해 주세요.",
+          "expiryPeriod": "개봉 후 사용기한을 입력해 주세요.",
+          "manufacturer": "제조업자를 입력해 주세요.",
+          "distributor": "책임판매업자를 입력해 주세요.",
+          "volume": "용량을 입력해 주세요."
+        }
+      },
+      "cosmetic": {
+        "field": {
+          "ingredients": "전성분",
+          "expiryPeriod": "사용기한 (개봉 후, 예: 개봉 후 24개월)",
+          "manufacturer": "제조업자",
+          "distributor": "책임판매업자",
+          "volume": "용량 (예: 4g)",
+          "manufactureInfo": "제조일 / 제조번호",
+          "skinTypes": "피부 타입"
+        },
+        "skin": {
+          "all": "모든 피부",
+          "dry": "건성",
+          "oily": "지성",
+          "sensitive": "민감성"
+        }
+      },
+      "rejected": {
+        "title": "등록할 수 없어요",
+        "labelMissing": "필수 표시 항목이 비어 있어요: {field}",
+        "prohibited": "상품명이나 설명에 금지된 표현이 있어요.",
+        "generic": "자동 검사를 통과하지 못했어요. 필수 항목을 확인해 주세요.",
+        "fix": "고치기"
       }
     }
   }

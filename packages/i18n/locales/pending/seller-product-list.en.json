@@ -1,0 +1,27 @@
+{
+  "seller": {
+    "productList": {
+      "tabAll": "All",
+      "tabOnSale": "On sale",
+      "tabSoldOut": "Sold out",
+      "tabStopped": "Stopped",
+      "tabDeleted": "Deleted",
+      "search": "Product name or P-number",
+      "allCategories": "All categories",
+      "download": "Download Excel",
+      "colProduct": "Product",
+      "colPrice": "Price",
+      "colDiscount": "Discount",
+      "colStock": "Stock",
+      "colStatus": "Status",
+      "colRegistered": "Registered",
+      "colActions": "Actions",
+      "pNumber": "P-{number}",
+      "noDiscount": "—",
+      "noDate": "—",
+      "optionStock": "{label}",
+      "emptyFiltered": "No products match this filter.",
+      "thumbAlt": "Product photo"
+    }
+  }
+}

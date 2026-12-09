@@ -309,11 +309,27 @@
     }
   },
   "shop": {
+    "search": {
+      "recent": "최근 검색어",
+      "noRecent": "아직 최근 검색어가 없어요",
+      "clear": "지우기",
+      "popular": "Kovil 인기 검색어",
+      "correctedFor": "\"{query}\" 검색 결과",
+      "insteadOf": "대신 \"{query}\" 검색",
+      "noResultsTitle": "검색 결과가 없어요",
+      "noResultsBody": "검색어를 줄이거나 아는 분께 물어보세요.",
+      "similar": "비슷한 상품",
+      "askCommunity": "커뮤니티에 질문하기",
+      "askTitle": "커뮤니티에 질문하기",
+      "askPlaceholder": "사이즈, 코디, 핏을 물어보세요",
+      "askSubmit": "질문 올리기",
+      "askError": "질문을 올리지 못했어요. 다시 시도해 주세요."
+    },
     "home": "홈",
     "browse": "둘러보기",
     "cart": "장바구니",
     "account": "계정",
-    "search": "검색",
+    "searchLabel": "검색",
     "searchPlaceholder": "옷, 브랜드 검색",
     "close": "닫기",
     "back": "뒤로",
@@ -421,6 +437,7 @@
     "lowStock": "{count}개 남음",
     "searchFilter": {
       "sort": {
+        "REVIEWS": "리뷰 많은 순",
         "RELEVANCE": "관련도순",
         "NEWEST": "최신순",
         "PRICE_ASC": "낮은 가격순",
@@ -2162,7 +2179,8 @@
       "step1": "브라우저에서 공유를 누르세요",
       "step2": "홈 화면에 추가를 선택하세요",
       "step3": "추가를 누르세요",
-      "button": "KOVIL 설치"
+      "button": "KOVIL 설치",
+      "more": "전체 안내 보기"
     }
   },
   "shareSheet": {
@@ -2328,6 +2346,7 @@
       "unknown": "회원"
     },
     "write": {
+      "topicLabel": "주제",
       "ootd": "OOTD 작성",
       "question": "질문하기",
       "ootdTitle": "새 OOTD",
@@ -2442,6 +2461,42 @@
       "PRICING_ERROR": "가격 오류",
       "OTHER": "기타"
     }
+  },
+  "category": {
+    "title": "카테고리",
+    "all": "{name} 전체",
+    "empty": "아직 이 카테고리에 상품이 없어요.",
+    "count": "{count}개 상품",
+    "sort": {
+      "title": "정렬",
+      "recommended": "추천순",
+      "newest": "신상품순",
+      "popular": "인기순",
+      "priceAsc": "가격 낮은순",
+      "priceDesc": "가격 높은순",
+      "reviews": "리뷰 많은 순"
+    },
+    "filter": {
+      "title": "필터",
+      "size": "사이즈",
+      "color": "색상",
+      "reset": "초기화",
+      "done": "완료",
+      "mySize": "내 사이즈",
+      "price": "가격",
+      "priceUnder50k": "5만원 미만",
+      "price50kTo100k": "5만원~10만원",
+      "priceOver100k": "10만원 초과"
+    }
+  },
+  "wishlist": {
+    "empty": "마음에 드는 상품의 하트를 눌러 주세요. 할인되면 알려 드릴게요.",
+    "browse": "상품 둘러보기",
+    "count": "{count}개",
+    "onSale": "지금 할인 중 {count}개"
+  },
+  "inbox": {
+    "discountRate": "{pct}% 할인"
   },
   "recoAdmin": {
     "title": "추천 설정",

@@ -12,8 +12,16 @@ public final class CartDtos {
   public record CartView(
       List<CartSellerView> sellers, int itemCount, long totalKrw, String currency) {}
 
+  /**
+   * shippingKrw is the seller's buyer fee for this sub-total; freeShippingMinKrw null means none.
+   */
   public record CartSellerView(
-      UUID sellerId, SellerIdentityView identity, long subtotalKrw, List<CartItemView> items) {}
+      UUID sellerId,
+      SellerIdentityView identity,
+      long subtotalKrw,
+      long shippingKrw,
+      Long freeShippingMinKrw,
+      List<CartItemView> items) {}
 
   public record CartItemView(
       UUID skuId,
