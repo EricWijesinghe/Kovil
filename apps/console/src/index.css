@@ -35,12 +35,9 @@ html {
   --color-dim: #555555;
   --color-faint: #6b6b6b;
   --color-canvas: #ffffff;
-  --color-sky: #f4f4f5;
-  --color-hairline: rgb(17 17 17 / 0.08);
+  --color-hairline: #eeeeee;
   --color-action: #111111;
   --color-action-text: #111111;
-  --color-saffron: #ffc9dd;
-  --color-sparkle: #ffc9dd;
   --color-success: #027a48;
   --color-danger: #c81e16;
   --color-urgency: #c81e16;
@@ -49,10 +46,10 @@ html {
   --color-trust-text: #111111;
   --color-brand: #ff3e8a;
   /* Admin sidebar: white with black text; active item uses the Kovil Pink selection token (ADR-030 rev.7). */
-  --color-console-side: #ffffff;
-  --color-console-side-text: #111111;
-  --color-console-side-muted: #555555;
-  --color-console-side-hover: rgb(17 17 17 / 0.05);
+  --color-console-side: #1f1f1f;
+  --color-console-side-text: #ffffff;
+  --color-console-side-muted: #b3b3b3;
+  --color-console-side-hover: rgb(255 255 255 / 0.08);
   --color-console-side-active: #ff3e8a;
   --color-admin-chip: #f04438;
   --ease-apple: cubic-bezier(0.32, 0.72, 0, 1);
@@ -91,38 +88,23 @@ html {
 }
 
 @layer components {
-  /* Page canvas: white base with a static sky wash and faint blue/mint/sun blobs. Static on purpose: data stays readable. */
+  /* Flat white canvas (P3): no gradients, blobs or fixed backgrounds. */
   .console-canvas {
     background-color: var(--color-canvas);
-    background-image:
-      radial-gradient(60rem 40rem at -10% -10%, rgb(124 196 255 / 0.28), transparent 60%),
-      radial-gradient(48rem 36rem at 105% 20%, rgb(154 168 255 / 0.20), transparent 60%),
-      radial-gradient(44rem 40rem at 20% 110%, rgb(110 231 193 / 0.16), transparent 60%),
-      linear-gradient(180deg, #ffffff 0%, var(--color-sky) 100%);
-    background-attachment: fixed;
     /* Notch and home-indicator insets (viewport-fit=cover); border-box keeps min-h-dvh from overflowing. */
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
-  /* Glass over the aurora: frosted fill, lit top edge, blue-tinted hairline, soft depth. */
+  /* Card surface: solid white, hairline border, small radius (design guide: dense real-data look). */
   .glass {
-    background: rgb(255 255 255 / 0.54);
+    background: #ffffff;
     border: 1px solid var(--color-hairline);
-    border-radius: 1.25rem;
-    backdrop-filter: blur(24px) saturate(180%);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.9),
-      0 1px 2px rgb(0 0 0 / 0.04),
-      0 8px 24px -12px rgb(0 0 0 / 0.12);
+    border-radius: 0.5rem;
   }
   .glass-strong {
-    background: rgb(255 255 255 / 0.70);
+    background: #ffffff;
   }
   .glass-transition {
-    transition:
-      background-color 200ms var(--ease-apple),
-      transform 200ms var(--ease-apple),
-      box-shadow 200ms var(--ease-apple);
+    transition: background-color 200ms var(--ease-apple);
   }
   /* Toast: spring pop-in (scale + fade). Reduced motion: fade only. */
   .toast-enter {
@@ -202,16 +184,6 @@ html {
   }
   to {
     background-position: -100% 0;
-  }
-}
-
-/* Reduce transparency: opaque panels, no blur. */
-@media (prefers-reduced-transparency: reduce) {
-  .glass,
-  .glass-strong {
-    background: #ffffff;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
 }
 

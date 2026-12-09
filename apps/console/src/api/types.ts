@@ -20,6 +20,10 @@ export interface ReviewItem {
   status: ListingStatus;
   submittedAt: string;
   updatedAt: string;
+  thumbnailUrl: string | null;
+  categoryName: string | null;
+  /** Seller's language code; the title is shown in the admin's language. */
+  sourceLocale: string;
 }
 
 export interface CategorySuggestion {

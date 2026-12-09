@@ -3,6 +3,8 @@ package com.kovil.trust.internal;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.web.Limit;
+import com.kovil.trust.api.ProductTakedownRequested;
+import com.kovil.trust.api.SanctionKind;
 import com.kovil.trust.api.TrustDtos.ReportDecision;
 import com.kovil.trust.api.TrustDtos.ReportDecisionRequest;
 import com.kovil.trust.api.TrustDtos.ReportRequest;
@@ -14,6 +16,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,18 +29,21 @@ public class TrustReportService {
   private final TrustSanctionService sanctions;
   private final TrustAudit audit;
   private final Clock clock;
+  private final ApplicationEventPublisher events;
 
   TrustReportService(
       TrustReportRepository reports,
       TrustSubjects subjects,
       TrustSanctionService sanctions,
       TrustAudit audit,
-      Clock clock) {
+      Clock clock,
+      ApplicationEventPublisher events) {
     this.reports = reports;
     this.subjects = subjects;
     this.sanctions = sanctions;
     this.audit = audit;
     this.clock = clock;
+    this.events = events;
   }
 
   @Transactional
@@ -104,6 +110,15 @@ public class TrustReportService {
       throw TrustErrors.invalid("kind is required to action a report");
     }
     String reason = request.reason() == null ? "Upheld report: " + row.reason() : request.reason();
+    if (row.subjectType() == SubjectType.PRODUCT
+        && request.kind() == SanctionKind.LISTING_REMOVAL) {
+      if (request.takedownReason() == null) {
+        throw TrustErrors.invalid("takedownReason is required to remove a product");
+      }
+      events.publishEvent(
+          new ProductTakedownRequested(
+              row.targetPublicId(), actor.userId(), request.takedownReason(), request.reason()));
+    }
     sanctions.issue(
         actor,
         new NewSanction(

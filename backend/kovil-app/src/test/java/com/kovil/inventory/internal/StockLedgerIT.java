@@ -40,7 +40,7 @@ class StockLedgerIT extends PostgresIntegrationTest {
         new DriverManagerDataSource(
             POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
     jdbc = JdbcClient.create(ds);
-    ledger = new StockLedger(jdbc);
+    ledger = new StockLedger(jdbc, event -> {});
   }
 
   private static long newSku(int stock) {

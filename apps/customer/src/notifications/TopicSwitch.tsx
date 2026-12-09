@@ -13,7 +13,7 @@ export function TopicSwitch({ label, value, disabled, onChange }: {
         disabled={disabled}
         onValueChange={onChange}
         accessibilityLabel={label}
-        trackColor={{ false: color.glass, true: color.ink }}
+        trackColor={{ false: color.light.bg, true: color.ink }}
         thumbColor={color.text}
       />
     </View>
