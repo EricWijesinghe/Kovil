@@ -43,8 +43,45 @@ export async function searchCatalog(
 // shortcut: mock matches title and brand only, no facets; dev without EXPO_PUBLIC_API_URL
 function mockSearch(f: SearchFilters): SearchPageView {
   const needle = f.q.trim().toLowerCase();
-  const items = MOCK_PRODUCTS.filter((p) => !needle || `${p.title} ${p.brand}`.toLowerCase().includes(needle))
-    .map((p) => ({ ...p, thumbnailUrl: p.images[0] ?? "" }));
-  // shortcut: mock has no typo fix; an empty search shows the first mock items as similar
-  return { items, nextCursor: null, facets: null, didYouMean: null, similar: items.length === 0 ? MOCK_PRODUCTS.slice(0, 4).map((p) => ({ ...p, thumbnailUrl: p.images[0] ?? "" })) : [] };
+  const items = mockMatches(needle);
+  if (items.length > 0 || !needle) return mockPage(items, null);
+  const corrected = closestMockWord(needle);
+  if (corrected === null) return mockPage([], null);
+  return mockPage(mockMatches(corrected), corrected);
+}
+
+function mockMatches(needle: string) {
+  return MOCK_PRODUCTS.filter((p) => !needle || `${p.title} ${p.brand}`.toLowerCase().includes(needle)).map((p) => ({
+    ...p,
+    thumbnailUrl: p.images[0] ?? "",
+  }));
+}
+
+// shortcut: mock typo fix is one edit away on a single word; the server does the real correction
+function closestMockWord(needle: string): string | null {
+  const words = new Set(MOCK_PRODUCTS.flatMap((p) => `${p.title} ${p.brand}`.toLowerCase().split(/[^a-z]+/)).filter(Boolean));
+  let best: { word: string; distance: number } | null = null;
+  for (const word of words) {
+    const distance = editDistance(needle, word);
+    if (distance <= 1 && (best === null || distance < best.distance)) best = { word, distance };
+  }
+  return best?.word ?? null;
+}
+
+function editDistance(a: string, b: string): number {
+  let row = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) {
+      next[j] = Math.min(row[j]! + 1, next[j - 1]! + 1, row[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    row = next;
+  }
+  return row[b.length]!;
+}
+
+function mockPage(items: SearchPageView["items"], didYouMean: string | null): SearchPageView {
+  // shortcut: mock has no facets; an empty search shows the first mock items as similar
+  const similar = items.length === 0 ? MOCK_PRODUCTS.slice(0, 4).map((p) => ({ ...p, thumbnailUrl: p.images[0] ?? "" })) : [];
+  return { items, nextCursor: null, facets: null, didYouMean, similar };
 }

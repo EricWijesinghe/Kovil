@@ -87,6 +87,21 @@ class ProductTranslationIT extends PostgresIntegrationTest {
   }
 
   @Test
+  void translatesIntoEveryTargetLocale() {
+    UUID pid = UUID.randomUUID();
+    long product = insertProduct(pid, "울 코트", "따뜻한 코트");
+
+    service(TranslationStub.fake())
+        .translateProduct(new ProductTranslationService.Source(product, "울 코트", "따뜻한 코트", "ko"));
+
+    for (String lang : ProductTranslationService.TARGET_LOCALES) {
+      assertThat(repo().detailCore(pid, lang).orElseThrow().title())
+          .as(lang)
+          .isEqualTo("[" + lang + "] 울 코트");
+    }
+  }
+
+  @Test
   void dormantProviderLeavesImageOriginal() {
     UUID pid = UUID.randomUUID();
     long product = insertProduct(pid, "울 코트", "따뜻한 코트");

@@ -41,9 +41,14 @@ export function RegistrationWizard() {
       import("@kovil/i18n/locales/pending/seller-reg-wizard-shell.ko.json"),
       import("@kovil/i18n/locales/pending/seller-reg-size-measure-colour.en.json"),
       import("@kovil/i18n/locales/pending/seller-reg-size-measure-colour.ko.json"),
-    ]).then(([wizardEn, wizardKo, sizeEn, sizeKo]) => {
+      import("@kovil/i18n/locales/pending/seller-reg-translation-images.en.json"),
+      import("@kovil/i18n/locales/pending/seller-reg-translation-images.ko.json"),
+    ]).then(([wizardEn, wizardKo, sizeEn, sizeKo, trEn, trKo]) => {
       if (!live) return;
-      addMessages([wizardEn.default, sizeEn.default], [wizardKo.default, sizeKo.default]);
+      addMessages(
+        [wizardEn.default, sizeEn.default, trEn.default],
+        [wizardKo.default, sizeKo.default, trKo.default],
+      );
       setStrings(true);
     });
     return () => {

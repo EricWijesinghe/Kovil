@@ -31,4 +31,11 @@ class SizeConversionTest {
     assertThat(SizeConversion.cmToInches(58)).isEqualTo(22.8);
     assertThat(SizeConversion.cmToInches(0)).isEqualTo(0.0);
   }
+
+  @Test
+  void referencesCoverKnownSizesOnceInFirstSeenOrder() {
+    var refs = SizeConversion.forSizes(List.of("77", "66", "77", "S", "999"));
+
+    assertThat(refs).extracting(SizeConversion.Reference::kr).containsExactly("77", "66");
+  }
 }
