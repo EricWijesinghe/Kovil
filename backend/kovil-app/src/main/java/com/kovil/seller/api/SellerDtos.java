@@ -37,7 +37,30 @@ public final class SellerDtos {
       String tier,
       String payoutStatus) {}
 
-  public record AdminSellerItem(UUID id, String shopName, String kyc, Instant createdAt) {}
+  /**
+   * Seller list row. solutionName is the connected ERP (null: none); sellerStatus is the derived
+   * state.
+   */
+  public record AdminSellerItem(
+      UUID id,
+      String shopName,
+      String kyc,
+      Instant createdAt,
+      String solutionName,
+      SellerStatus sellerStatus) {}
+
+  /**
+   * ACTIVE sells normally; RESTRICTED has an unexpired exposure block; SUSPENDED has an active
+   * suspension.
+   */
+  public enum SellerStatus {
+    ACTIVE,
+    RESTRICTED,
+    SUSPENDED
+  }
+
+  /** Tab counts for the seller screen: applications still open, and sellers by derived status. */
+  public record SellerCounts(long applications, long active, long restricted, long suspended) {}
 
   /**
    * One KYC document: type BUSINESS_REG | SALES_REG | EKYC_L2, status derived from seller state.

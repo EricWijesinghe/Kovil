@@ -5,12 +5,17 @@ import com.kovil.seller.api.SellerDtos.AdminSellerItem;
 import com.kovil.seller.api.SellerDtos.AdminSellerKyc;
 import com.kovil.seller.api.SellerDtos.ApplicationView;
 import com.kovil.seller.api.SellerDtos.RejectRequest;
+import com.kovil.seller.api.SellerDtos.SellerCounts;
 import com.kovil.seller.api.SellerDtos.SellerQualityMetrics;
+import com.kovil.seller.api.SellerDtos.SellerStatus;
 import com.kovil.seller.internal.SellerService;
 import com.kovil.shared.security.Actor;
+import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.CursorPage;
+import com.kovil.shared.web.ErrorCode;
 import com.kovil.shared.web.Limit;
 import java.util.UUID;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -44,8 +49,27 @@ public class AdminSellerController {
   @PreAuthorize("hasAuthority('" + SellerPermissions.KYC_READ + "')")
   public CursorPage<AdminSellerItem> sellers(
       @RequestParam(required = false) String cursor,
-      @RequestParam(required = false) Integer limit) {
-    return service.sellers(cursor, Limit.clamp(limit));
+      @RequestParam(required = false) Integer limit,
+      @RequestParam(required = false) String status) {
+    return service.sellers(cursor, Limit.clamp(limit), parseStatus(status));
+  }
+
+  @GetMapping("/sellers/counts")
+  @PreAuthorize("hasAuthority('" + SellerPermissions.KYC_READ + "')")
+  public SellerCounts counts() {
+    return service.counts();
+  }
+
+  /** Unknown status values are refused; an absent value lists every seller. */
+  static SellerStatus parseStatus(String value) {
+    if (value == null || value.isBlank()) {
+      return null;
+    }
+    try {
+      return SellerStatus.valueOf(value);
+    } catch (IllegalArgumentException e) {
+      throw new ApiException(HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED, "unknown status");
+    }
   }
 
   @GetMapping("/sellers/{id}/kyc")
