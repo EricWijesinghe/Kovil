@@ -12,11 +12,17 @@ class ProhibitedWordRuleTest {
   @Test
   void flagsProhibitedClaimCaseInsensitivelyInAnyField() {
     assertThat(rule.violation(new ProductCheckInput("GUARANTEED CURE tee", "", "", 0L, 0L)))
-        .contains("PROHIBITED_WORD");
+        .contains("PROHIBITED_WORD:guaranteed cure");
     assertThat(rule.violation(new ProductCheckInput("Tee", "Miracle Cure inside", "", 0L, 0L)))
-        .contains("PROHIBITED_WORD");
+        .contains("PROHIBITED_WORD:miracle cure");
     assertThat(rule.violation(new ProductCheckInput("Tee", "", "Kovil 완치 라인", 0L, 0L)))
-        .contains("PROHIBITED_WORD");
+        .contains("PROHIBITED_WORD:완치");
+  }
+
+  @Test
+  void flagsThePrototypeExaggeratedClaim() {
+    assertThat(rule.violation(new ProductCheckInput("Knit", "100% 캐시미어 효과 니트", "Kovil", 0L, 0L)))
+        .contains("PROHIBITED_WORD:100% 캐시미어 효과");
   }
 
   @Test
