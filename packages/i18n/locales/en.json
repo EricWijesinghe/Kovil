@@ -97,7 +97,6 @@
     "queueEmpty": "Queue is clear",
     "noAccess": "This account has no ops access",
     "searchUsers": "Search phone or name",
-    "marketing": "Marketing · ad tiles",
     "newTile": "New tile",
     "tileTitle": "Title",
     "tileSubtitle": "Subtitle",
@@ -105,7 +104,10 @@
     "link": "Opens",
     "publish": "Publish",
     "retire": "Retire",
-    "linkValue": "Category slug / search words / product id"
+    "linkValue": "Category slug / search words / product id",
+    "registeredOn": "Registered on",
+    "noneOnDate": "No products registered on this date.",
+    "today": "Today"
   },
   "st": {
     "DRAFT": "Draft",
@@ -183,16 +185,6 @@
     "orderBuyer": "Buyer",
     "orderTotal": "Total",
     "orderPlaced": "Placed",
-    "campaignNew": "New campaign",
-    "campaignBudget": "Budget (KRW)",
-    "campaignStart": "Starts",
-    "campaignEnd": "Ends",
-    "campaignHtml": "Marketing HTML (HTML + CSS only)",
-    "campaignHtmlHint": "Scripts, iframes and event attributes are removed on publish.",
-    "campaignPreview": "Preview (sandboxed, separate origin)",
-    "campaignSave": "Save draft",
-    "campaignActive": "Active",
-    "campaignEnded": "Ended",
     "auditActor": "Actor ID",
     "auditAction": "Action",
     "auditFrom": "From",
@@ -206,7 +198,6 @@
     "statusActive": "Active",
     "statusSuspended": "Suspended",
     "userSearch": "Search name or phone",
-    "campaignTitle": "Title",
     "more": "Load more"
   },
   "w": {
@@ -266,10 +257,6 @@
     "news": {
       "title": "News"
     },
-    "campaign": {
-      "sponsored": "Sponsored",
-      "frameTitle": "{title}"
-    },
     "consent": {
       "title": "Cookies and analytics",
       "body": "We use analytics cookies only with your consent. Necessary storage is always on.",
@@ -313,11 +300,12 @@
         "reset": "Reset"
       },
       "loadMore": "Load more"
-    },
-    "openApp": {
-      "title": "Shop this in the KOVIL app",
-      "open": "Open in app",
-      "close": "Not now"
+    }
+  },
+  "guest": {
+    "signup": {
+      "title": "Sign up, get 20% off",
+      "button": "Sign up"
     }
   },
   "shop": {
@@ -334,7 +322,6 @@
     "tagline": "Fresh fits, fair prices",
     "seeNew": "See new arrivals",
     "bannerSlot": "Campaign banner",
-    "sponsoredLabel": "Sponsored",
     "empty": "Nothing here yet",
     "loadError": "Could not load. Check your connection.",
     "retry": "Try again",
@@ -724,101 +711,10 @@
     "unbalanced": "Unbalanced journals (must be 0)"
   },
   "gr": {
-    "ads": {
-      "title": "Ad campaigns",
-      "empty": "No campaigns yet."
-    },
-    "campaign": {
-      "new": "New campaign",
-      "detail": "Campaign",
-      "status": "Status",
-      "name": "Campaign name",
-      "owner": "Owner type",
-      "ownerId": "Owner ID",
-      "partnerId": "Partner ID (required for partner and CPA)",
-      "pricing": "Pricing model",
-      "bid": "Max CPC bid (KRW)",
-      "cpaCap": "CPA cap (KRW)",
-      "budget": "Budget (KRW)",
-      "pacing": "Pacing",
-      "start": "Starts",
-      "end": "Ends",
-      "save": "Create campaign"
-    },
-    "owner": {
-      "STAFF": "Staff",
-      "SELLER": "Seller",
-      "PARTNER": "Partner"
-    },
-    "pricing": {
-      "CPC": "Cost per click",
-      "FIXED": "Fixed (per impression)",
-      "CPA": "Cost per acquisition"
-    },
-    "pacing": {
-      "EVEN": "Even spread",
-      "ASAP": "As soon as possible"
-    },
     "status": {
-      "ACTIVE": "Active",
-      "PAUSED": "Paused",
-      "ENDED": "Ended",
       "DRAFT": "Draft",
       "PUBLISHED": "Published",
       "ARCHIVED": "Archived"
-    },
-    "flight": {
-      "title": "Placements",
-      "hint": "Each flight puts this campaign in one placement.",
-      "placement": "Placement",
-      "locales": "Locales",
-      "localesHint": "Comma-separated, empty means every locale",
-      "weight": "Weight (1-1000)",
-      "add": "Add placement",
-      "added": "{count} placement(s) added this session"
-    },
-    "placement": {
-      "HOME_BANNER": "Home banner",
-      "CATEGORY_BANNER": "Category banner",
-      "SEARCH_BANNER": "Search banner",
-      "CAMPAIGN_LANDING": "Campaign landing",
-      "SELLER_PROMOTION": "Seller promotion",
-      "SPONSORED_PRODUCT": "Sponsored product",
-      "SPONSORED_CATEGORY": "Sponsored category"
-    },
-    "creative": {
-      "title": "Creatives",
-      "new": "New creative",
-      "empty": "No creatives yet.",
-      "kind": "Creative type",
-      "block": "Block",
-      "html": "HTML",
-      "variant": "Variant (A/B label)",
-      "locale": "Locale",
-      "headline": "Headline (max 60)",
-      "cta": "CTA label (max 20)",
-      "imageUrl": "Image URL (https)",
-      "ctaUrl": "CTA URL (https)",
-      "save": "Submit for review",
-      "previewTitle": "Creative preview (sandboxed, no scripts)"
-    },
-    "review": {
-      "REVIEW": "In review",
-      "APPROVED": "Approved",
-      "REJECTED": "Rejected",
-      "approve": "Approve",
-      "reject": "Reject"
-    },
-    "ab": {
-      "title": "A/B results",
-      "empty": "No variant results yet.",
-      "caption": "A/B variant results",
-      "variant": "Variant",
-      "impressions": "Impressions",
-      "clicks": "Clicks",
-      "ctr": "CTR",
-      "cvr": "CVR",
-      "cpa": "CPA"
     },
     "cms": {
       "title": "Title",
@@ -851,22 +747,6 @@
       "landing": "Landing"
     },
     "err": {
-      "name": "Enter a campaign name (max 120)",
-      "owner": "Enter an owner ID",
-      "budget": "Budget must be at least 1 KRW",
-      "bid": "Max bid must be at least 1 KRW",
-      "partner": "Partner ID is required",
-      "cpaCap": "CPA cap must be at least 1 KRW",
-      "schedule": "End must be after start",
-      "variant": "Variant: letters, digits, _ or - (max 16)",
-      "headline": "Headline is required (max 60)",
-      "cta": "CTA label max 20 characters",
-      "imageUrl": "Image URL must be https",
-      "ctaUrl": "CTA URL must be https",
-      "htmlScript": "Scripts and javascript: links are not allowed",
-      "htmlFrame": "Iframes and embedded objects are not allowed",
-      "htmlHandler": "Inline event handlers (on*) are not allowed",
-      "htmlSize": "HTML must be 200 KB or less",
       "slug": "Slug: lowercase letters, digits, hyphens (max 96)",
       "titleRequired": {
         "en": "English title is required",
@@ -879,7 +759,6 @@
       "bodyBlocks": "A body can have at most 100 blocks"
     },
     "nav": {
-      "ads": "Ads",
       "cms": "Content"
     }
   },
@@ -915,6 +794,14 @@
       "approve": "Approve",
       "reject": "Reject",
       "rejectReason": "Rejection reason (required)",
+      "rejectTitle": "Reject application",
+      "rejectBody": "The seller sees this reason on their application. Pick a preset or write your own.",
+      "reasonPreset": {
+        "missingDocs": { "label": "Missing documents", "text": "A required document is missing. Please upload it again." },
+        "nameMismatch": { "label": "Name mismatch", "text": "The business name does not match the registration document." },
+        "bannedCategory": { "label": "Banned category", "text": "The products you listed are in a category that cannot be sold here." },
+        "other": { "label": "Other", "text": "" }
+      },
       "kyc": {
         "level": "Tier",
         "bizReg": "Business reg. no.",
@@ -1743,8 +1630,6 @@
       "conversion": "Conversion",
       "payoutPending": "Payouts pending",
       "payoutSent": "Sent",
-      "adSpend": "Ad spend",
-      "adSpendSoon": "Available with the ad platform",
       "questions": "Questions to answer"
     },
     "ship": {
@@ -1831,7 +1716,8 @@
     "target": {
       "LISTING": "Listing",
       "REVIEW": "Review",
-      "USER": "User"
+      "USER": "User",
+      "PRODUCT": "Product"
     },
     "sanctionType": {
       "WARNING": "Warning",
@@ -1872,7 +1758,17 @@
         "remove": "Remove listing",
         "restore": "Restore listing"
       }
-    }
+    },
+    "reasonCode": {
+      "COUNTERFEIT": "Counterfeit",
+      "PROHIBITED": "Prohibited item",
+      "FRAUD": "Fraud",
+      "HARASSMENT": "Harassment",
+      "OTHER": "Other"
+    },
+    "deleteProduct": "Delete product",
+    "suspendUser": "Suspend account",
+    "keepReport": "Keep (dismiss report)"
   },
   "media": {
     "title": "Media moderation",
@@ -2043,7 +1939,6 @@
       "shipping": "Shipping and carriers",
       "returns": "Returns",
       "promo": "Promotions, coupons and points",
-      "ads": "Ads",
       "notify": "Notifications",
       "i18n": "Languages",
       "search": "Search and recommendations",
@@ -2205,12 +2100,6 @@
     "valkey": "Valkey cache",
     "sqsDepth": "SQS queue depth"
   },
-  "launchAd": {
-    "label": "Ad",
-    "hideToday": "Don't show today",
-    "skip": "Skip",
-    "skipIn": "Skip in {seconds} seconds"
-  },
   "pwa": {
     "openApp": {
       "title": "Open the KOVIL app",
@@ -2237,6 +2126,27 @@
     "reasonLabel": "Reason (required)",
     "reasonRequired": "Enter a reason to continue.",
     "cancel": "Cancel"
+  },
+  "sellerWithdraw": {
+    "title": "Leave the platform",
+    "checkTitle": "Check before you leave",
+    "checkHint": "You can request to leave once all of these are finished. Your products become invisible to shoppers as soon as you request.",
+    "clear": "Nothing is open. You can request to leave now.",
+    "blockers": {
+      "orders": "{count} open orders",
+      "claims": "{count} open claims",
+      "settlementHolds": "{count} settlement holds"
+    },
+    "requestedTitle": "Leave request received",
+    "requestedBody": "Requested on {date}. Your products stay hidden until the request is processed.",
+    "submit": "Request to leave",
+    "loadFailed": "Could not load the leave status.",
+    "retry": "Try again",
+    "errors": {
+      "blocked": "Some orders, claims or settlements are still open. Finish them first.",
+      "alreadyRequested": "A leave request is already open.",
+      "failed": "Could not send the request. Try again."
+    }
   },
   "sellerStaff": {
     "title": "Staff and permissions",
@@ -2292,7 +2202,17 @@
         "QUESTION": "Question"
       },
       "likes": "{count} likes",
-      "comments": "{count} comments"
+      "comments": "{count} comments",
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "saved": "Post updated.",
+      "deleted": "Post deleted.",
+      "deleteTitle": "Delete this post?",
+      "deleteBody": "Deleting a post within 30 days of earning points takes those points back.",
+      "deleteConfirm": "Delete",
+      "failed": "Something went wrong. Try again."
     },
     "account": {
       "title": "Account",
@@ -2380,7 +2300,19 @@
     },
     "report": {
       "open": "Report",
-      "done": "Report sent. Thank you."
+      "done": "Report sent. Thank you.",
+      "title": "Report or block",
+      "reasons": {
+        "SPAM": "Spam or ad",
+        "ABUSE": "Rude or hateful",
+        "NUDITY": "Nudity",
+        "FAKE": "Fake review",
+        "STOLEN_PHOTO": "Someone else's photo"
+      },
+      "blockAuthor": "Also block this author. You won't see their posts or comments.",
+      "submit": "Report",
+      "cancel": "Cancel",
+      "needReason": "Choose a reason first."
     },
     "block": {
       "open": "Block author",
@@ -2392,7 +2324,19 @@
       "action": "Something went wrong. Try again.",
       "rate": "Too many comments right now. Try later.",
       "banned": "This text cannot be posted."
-    }
+    },
+    "topics": {
+      "all": "All",
+      "SIZE": "Size",
+      "STYLING": "Styling",
+      "SKIN_TYPE": "Skin type",
+      "OTHER": "Other"
+    },
+    "topicLabel": "Topic",
+    "questionNote": "Shown to everyone in their language. Answers are translated too.",
+    "answers": "{count} answers",
+    "translated": "Translated",
+    "translatedFrom": "Translated from {lang}"
   },
   "adminAccounts": {
     "title": "Admin accounts",
@@ -2402,5 +2346,52 @@
     "reasonTitle": "Change role to {role}?",
     "reasonBody": "{name} gets {role} permissions right away. Enter the reason for this change.",
     "confirm": "Change role"
+  },
+  "fees": {
+    "title": "Fees",
+    "tab": {
+      "commission": "Sales commission",
+      "payment": "Payment fee"
+    },
+    "defaultRate": "Default (all categories)",
+    "categoryLabel": "Category #{id}",
+    "categoryId": "Category ID",
+    "addCategory": "Add category",
+    "method": {
+      "OVERSEAS_CARD": "Overseas card (Visa, MC, JCB, UP)",
+      "DOMESTIC_CARD": "Domestic card",
+      "BANK_TRANSFER": "Bank transfer"
+    },
+    "current": "Current rate",
+    "pending": "Scheduled: {percent} % from {date}",
+    "newRate": "New rate (%)",
+    "effectiveDate": "Effective date",
+    "noticeHint": "Increases: 30 days notice. Cuts apply now.",
+    "save": "Save and notify sellers",
+    "notice": "{name}: {from} % to {to} % from {date}. Orders placed before that date settle at the current rate. Sellers are notified automatically.",
+    "now": "now",
+    "cancel": "Cancel",
+    "confirm": "Save and send notice",
+    "history": "Rate history",
+    "historyEmpty": "No rate versions yet.",
+    "scheduled": "(scheduled)"
+  },
+  "productDelete": {
+    "open": "Delete",
+    "title": "Delete product",
+    "reason": "Reason (required)",
+    "memo": "Memo",
+    "memoRequired": "Memo (required for Other)",
+    "submit": "Delete product",
+    "cancel": "Cancel",
+    "notice": "The product is hidden right away and the seller is notified by AlimTalk. Orders in progress are kept.",
+    "reasons": {
+      "FALSE_CLAIM": "False claim",
+      "MISSING_LABEL": "Missing label",
+      "PROHIBITED_ITEM": "Prohibited item",
+      "IMAGE_THEFT": "Image theft",
+      "PRICING_ERROR": "Pricing error",
+      "OTHER": "Other"
+    }
   }
 }

@@ -16,7 +16,6 @@ class ConfirmPolicyTest {
       strings = {
         "checkout.enabled",
         "payments.enabled",
-        "ads.enabled",
         "ai.enabled",
         "notify.push.enabled",
         "notify.alimtalk.enabled",

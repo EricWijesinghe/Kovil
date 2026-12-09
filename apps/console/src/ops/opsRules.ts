@@ -6,3 +6,6 @@ export const canSubmitReason = (reason: string): boolean => {
   const trimmed = reason.trim();
   return trimmed.length > 0 && trimmed.length <= REASON_MAX;
 };
+
+/** Preset seller-rejection reasons; each key has `ops.apps.reasonPreset.<key>.{label,text}` in i18n. */
+export const REJECT_REASON_PRESET_KEYS = ["missingDocs", "nameMismatch", "bannedCategory", "other"] as const;

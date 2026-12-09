@@ -2,7 +2,7 @@ import type { Block } from "./posts";
 
 // Versioned legal text in-repo (CMS kind LEGAL does not exist yet). Bump version + effectiveDate on every edit.
 // Drafts: counsel review is a legal-gate (backlog F08-06, ADR-033); do not treat as final until signed off.
-export const LEGAL_KINDS = ["terms", "privacy", "refund", "youth", "business"] as const;
+export const LEGAL_KINDS = ["terms", "privacy", "refund", "youth", "seller", "business"] as const;
 export type LegalKind = (typeof LEGAL_KINDS)[number];
 
 export type LegalLang = "ko" | "en";
@@ -121,6 +121,8 @@ const REFUND: LegalDoc = {
       p("판매자가 별도로 정한 반품·교환 조건이 있으면 상품 상세에 표시되며, 법령에 반하는 조건은 적용되지 않습니다."),
       h("5. 회사의 역할"),
       p("회사는 통신판매중개자로서 환불 접수와 결제 취소를 중개하며, 판매자 귀책 사유는 판매자와 이용자 간에 정산됩니다."),
+      h("6. 환불 금액 계산"),
+      p("환불액은 철회·반품된 상품이 주문에서 차지하는 비율을 실제 결제 금액에 곱하여 계산합니다. 사용한 쿠폰은 환불되지 않으며 다시 지급되지 않습니다."),
     ],
     en: [
       h("1. Withdrawal"),
@@ -134,6 +136,8 @@ const REFUND: LegalDoc = {
       p("Seller return or exchange terms are shown on the product page. Terms that conflict with law do not apply."),
       h("5. Role of the Company"),
       p("As a mail-order intermediary, the Company handles refund requests and payment cancellation. Seller-caused issues are settled between seller and user."),
+      h("6. How refunds are calculated"),
+      p("The refund is the amount actually paid multiplied by the share of the order that the withdrawn or returned items represent. Coupons used on the order are not refunded and are not reissued."),
     ],
   },
 };
@@ -170,11 +174,46 @@ const YOUTH: LegalDoc = {
   },
 };
 
+const SELLER: LegalDoc = {
+  version: "2026.12-v1",
+  effectiveDate: "2026-12-08",
+  title: { ko: "판매자 약관", en: "Seller Terms" },
+  blocks: {
+    ko: [
+      p("[법률 검토 초안] 아래 [TBD] 항목은 금액·비율이 확정되기 전까지 비워 둔 칸입니다."),
+      h("1. 결제수단별 판매 수수료"),
+      p("판매 수수료는 결제수단별로 다르게 적용됩니다. 적용 수수료율은 정산 화면의 주문별 내역에 표시합니다."),
+      p("신용·체크카드 [TBD]% · 간편결제 [TBD]% · 가상계좌 [TBD]% · 기타 결제수단 [TBD]%"),
+      h("2. 귀책별 비용 부담표"),
+      p("판매자 귀책(상품 하자·불일치, 오배송, 판매자 사유의 취소·반품 등)으로 발생한 환불액과 반품 배송비 등 비용은 판매자 정산금에서 차감합니다."),
+      p("귀책이 불분명한 경우 회사가 부담하며, 회사 부담은 건당 [TBD]원을 한도로 합니다. 한도를 넘는 부분은 판매자와 협의합니다."),
+      h("3. 일부 품절 시 배송비"),
+      p("주문 일부가 품절되어 배송비 기준에 미달하게 된 경우, 다시 받지 않는 배송비 차액은 판매자가 부담하며 고객에게 청구하지 않습니다."),
+      h("4. 실측 기준"),
+      p("판매자가 입력한 실측값이 사이즈 기준입니다. 실측값을 입력하지 않은 상품은 상품 상세 이미지 속 사이즈표가 기준입니다."),
+    ],
+    en: [
+      p("[Counsel draft] Items marked [TBD] stay blank until amounts and rates are confirmed."),
+      h("1. Fees by payment method"),
+      p("Sales fees differ by payment method. The rate applied to each order is shown in the order detail on the settlement screen."),
+      p("Credit and debit cards [TBD]% · Easy pay [TBD]% · Virtual account [TBD]% · Other methods [TBD]%"),
+      h("2. Cost allocation by fault"),
+      p("Costs caused by the seller (product defects or mismatch, wrong delivery, cancellation or return for seller reasons), including refunds and return shipping, are deducted from the seller's settlement."),
+      p("Where fault is unclear, the Company bears the cost up to [TBD] KRW per case. Amounts above that limit are agreed with the seller."),
+      h("3. Shipping fee on partial sold-out"),
+      p("If a partial sold-out drops an order below the shipping threshold, the shipping difference that is no longer covered is borne by the seller and is not charged to the customer."),
+      h("4. Measurement basis"),
+      p("The measurements the seller enters are the size basis. For products without entered measurements, the size chart in the product detail images is the basis."),
+    ],
+  },
+};
+
 export const LEGAL_DOCS: Record<Exclude<LegalKind, "business">, LegalDoc> = {
   terms: TERMS,
   privacy: PRIVACY,
   refund: REFUND,
   youth: YOUTH,
+  seller: SELLER,
 };
 
 export const isLegalKind = (value: string): value is LegalKind => (LEGAL_KINDS as readonly string[]).includes(value);
