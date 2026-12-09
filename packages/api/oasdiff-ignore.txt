@@ -7,6 +7,14 @@ POST /v1/admin/trust/sanctions request body became required
 GET /v1/me/inbox added the new `REFUND` enum value to the `items/items/kind` response property for the response status `200`
 # Review report hold (관-10, 공-04): additive NOT_OWN_PHOTO reason on the admin report queue. Console ships in the same release; older consoles show the raw key (accepted risk).
 GET /v1/admin/review-reports added the new `NOT_OWN_PHOTO` enum value to the `items/items/reason` response property for the response status `200`
+# Help 고-18 seller-no-response ticket category: additive enum value on support endpoints. Customer app ships with the same release.
+GET /v1/admin/support/tickets added the new `SELLER_NO_RESPONSE` enum value to the `items/ticket/category` response property for the response status `200`
+GET /v1/admin/support/tickets/{id} added the new `SELLER_NO_RESPONSE` enum value to the `ticket/ticket/category` response property for the response status `200`
+PUT /v1/admin/support/tickets/{id}/assignee added the new `SELLER_NO_RESPONSE` enum value to the `ticket/category` response property for the response status `200`
+PATCH /v1/admin/support/tickets/{id}/status added the new `SELLER_NO_RESPONSE` enum value to the `ticket/category` response property for the response status `200`
+GET /v1/support/tickets added the new `SELLER_NO_RESPONSE` enum value to the `items/category` response property for the response status `200`
+POST /v1/support/tickets added the new `SELLER_NO_RESPONSE` enum value to the `ticket/category` response property for the response status `201`
+GET /v1/support/tickets/{id} added the new `SELLER_NO_RESPONSE` enum value to the `ticket/category` response property for the response status `200`
 
 # Ads and live removed from every phase (ADR-065/066, 확-01..09). Ad endpoints were never released, so no client breaks.
 GET /v1/admin/ads/campaigns API path removed without deprecation
