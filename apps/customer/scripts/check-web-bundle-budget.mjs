@@ -10,7 +10,8 @@ import { budgetProblems, initialScripts, sellerLeaks, sumSizes } from "./web-bun
 // a perf reason, and move seller code behind a split (tracked in the perf issue) to lower it.
 // 2026-12-08: +react-native-svg +react-native-gesture-handler for glass icons / LiquidTabBar (owner-requested
 // interaction quality); reduce via #170 seller split + icon tree-shaking.
-const BUDGET_BYTES = 3_200_000;
+// 2026-12-09: +1 KB for seller shell group labels and wired seller pending keys in the eager i18n dictionary (+704 B, PR #500).
+const BUDGET_BYTES = 3_201_000;
 
 const app = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(app, "dist");
