@@ -32,7 +32,14 @@ class ProductPricingService implements ProductPricingApi {
         products.findByPublicId(productPublicId, true).orElseThrow(CatalogErrors::notFound);
     products.updatePrice(row.id(), priceKrw, compareAtKrw);
     if (priceKrw != row.priceKrw()) {
-      events.publishEvent(new ProductPriceChanged(productPublicId, row.priceKrw(), priceKrw));
+      events.publishEvent(
+          new ProductPriceChanged(productPublicId, row.priceKrw(), priceKrw, compareAtKrw));
     }
+  }
+
+  @Override
+  @Transactional
+  public void setPriceLocked(UUID productPublicId, boolean locked) {
+    products.setPriceLocked(productPublicId, locked);
   }
 }

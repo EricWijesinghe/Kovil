@@ -48,7 +48,7 @@ export function SettingsPalette({ open, specs, caps, copyOf, onOpenKey, onClose 
   };
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={t("cc.palette.label")} onKeyDown={onKey} className="w-full max-w-xl rounded-3xl bg-white p-4 shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
+    <div role="dialog" aria-modal="true" aria-label={t("cc.palette.label")} onKeyDown={onKey} className="w-full max-w-xl rounded-3xl bg-white p-4 ">
       <input type="search" role="combobox" aria-expanded="true" aria-controls="settings-palette-list" aria-autocomplete="list"
         aria-activedescendant={hits[active] ? `palette-${hits[active].key}` : undefined} autoFocus value={query}
         placeholder={t("cc.palette.placeholder")} onChange={(e) => { setQuery(e.target.value); setActive(0); }}

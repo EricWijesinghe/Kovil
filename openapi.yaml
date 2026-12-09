@@ -693,6 +693,7 @@ paths:
           - PRICE_ASC
           - PRICE_DESC
           - POPULAR
+          - REVIEWS
           default: NEWEST
       responses:
         '200':
@@ -10279,7 +10280,7 @@ components:
       properties:
         items: {type: array, maxItems: 100, items: {$ref: "#/components/schemas/RecentMergeItem"}}
     SupportSource: {type: string, enum: [ORDER, PRODUCT, GENERAL]}
-    SupportCategory: {type: string, enum: [ORDER, DELIVERY, RETURN_EXCHANGE, PAYMENT, PRODUCT, ACCOUNT, OTHER]}
+    SupportCategory: {type: string, enum: [ORDER, DELIVERY, RETURN_EXCHANGE, PAYMENT, PRODUCT, ACCOUNT, OTHER, SELLER_NO_RESPONSE]}
     SupportStatus: {type: string, enum: [OPEN, IN_PROGRESS, WAITING_CUSTOMER, RESOLVED, CLOSED]}
     SupportTicketCreate:
       type: object

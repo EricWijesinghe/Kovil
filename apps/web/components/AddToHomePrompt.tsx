@@ -4,7 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { ADD_HOME_DISMISS_KEY, VISITS_KEY, isIosSafari, parseVisits, shouldPromptAddToHome } from "@/lib/pwa";
 import { InstallButton } from "@/components/InstallButton";
 
-export type AddToHomeLabels = { title: string; body: string; close: string; install: string; steps: string[] };
+export type AddToHomeLabels = { title: string; body: string; close: string; install: string; more: string; moreHref: string; steps: string[] };
 
 const SESSION_COUNTED_KEY = "kovil.visits.session";
 const noopSubscribe = () => () => {};
@@ -54,6 +54,7 @@ export function AddToHomePrompt({ labels }: { labels: AddToHomeLabels }) {
       ) : (
         <InstallButton label={labels.install} />
       )}
+      <a href={labels.moreHref}>{labels.more}</a>
       <button type="button" onClick={close}>
         {labels.close}
       </button>

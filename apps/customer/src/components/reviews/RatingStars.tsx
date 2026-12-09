@@ -13,7 +13,7 @@ export function RatingStars({ rating }: { rating: number }) {
     <View accessible accessibilityRole="image" accessibilityLabel={t("reviews.stars", { rating: rating.toFixed(1) })}
       style={{ flexDirection: "row", alignItems: "center", gap: space.xs }}>
       {Array.from({ length: MAX_STARS }, (_, i) => (
-        <Ionicons key={i} name={i < filled ? "star" : "star-outline"} size={16} color={color.saffron} />
+        <Ionicons key={i} name={i < filled ? "star" : "star-outline"} size={16} color={color.warning.bg} />
       ))}
       <Txt variant="caption" dim>{rating.toFixed(1)}</Txt>
     </View>
