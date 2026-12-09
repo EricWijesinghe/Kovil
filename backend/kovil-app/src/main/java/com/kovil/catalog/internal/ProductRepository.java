@@ -174,12 +174,13 @@ class ProductRepository {
     jdbc.sql("DELETE FROM product_variant WHERE product_id = :id").param("id", productId).update();
     for (VariantDraft v : variants) {
       jdbc.sql(
-              "INSERT INTO product_variant (public_id, product_id, size, color, stock)"
-                  + " VALUES (:pid, :id, :size, :color, :stock)")
+              "INSERT INTO product_variant (public_id, product_id, size, color, color_standard, stock)"
+                  + " VALUES (:pid, :id, :size, :color, :std, :stock)")
           .param("pid", Ids.newUuidV7())
           .param("id", productId)
           .param("size", v.size())
           .param("color", v.color())
+          .param("std", ColorStandard.resolve(v.color(), v.colorStandard()).orElseThrow().code())
           .param("stock", v.stock())
           .update();
     }

@@ -19,4 +19,24 @@ class ColorStandardTest {
     assertThat(ColorStandard.matchFreeName("   ")).isEmpty();
     assertThat(ColorStandard.matchFreeName(null)).isEmpty();
   }
+
+  @Test
+  void explicitLinkResolvesUnmatchedFreeNameToStandardColour() {
+    assertThat(ColorStandard.resolve("크림", "ivory")).contains(ColorStandard.IVORY);
+    assertThat(ColorStandard.resolve("sunset orange", "orange")).isEmpty();
+  }
+
+  @Test
+  void blankLinkFallsBackToFreeNameMatch() {
+    assertThat(ColorStandard.resolve("navy", null)).contains(ColorStandard.NAVY);
+    assertThat(ColorStandard.resolve("navy", " ")).contains(ColorStandard.NAVY);
+    assertThat(ColorStandard.resolve("크림", null)).isEmpty();
+  }
+
+  @Test
+  void optionsListEveryStandardColourWithBothNames() {
+    assertThat(ColorStandard.options())
+        .hasSize(ColorStandard.values().length)
+        .anySatisfy(o -> assertThat(o.code()).isEqualTo("ivory"));
+  }
 }

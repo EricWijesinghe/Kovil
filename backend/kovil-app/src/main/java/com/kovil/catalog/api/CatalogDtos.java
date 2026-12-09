@@ -144,7 +144,14 @@ public final class CatalogDtos {
       Instant updatedAt,
       String takedownReason) {}
 
-  public record VariantDraft(String size, String color, int stock) {}
+  /**
+   * colorStandard is the linked standard colour code; null falls back to matching the free name.
+   */
+  public record VariantDraft(String size, String color, String colorStandard, int stock) {}
+
+  public record ColorOption(String code, String nameEn, String nameKo) {}
+
+  public record TranslationPatch(String title) {}
 
   public record ProductDraft(
       String title,

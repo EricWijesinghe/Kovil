@@ -4050,6 +4050,120 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/seller/products/color-standards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Standard colours that free colour names link to (S-08) */
+        get: operations["listSellerColorStandards"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/products/{id}/translations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        /** Stored English title and description, with the seller-edit flag (S-09) */
+        get: operations["getSellerProductTranslations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/products/{id}/translations/{lang}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Seller edit of the translated title; it wins over the machine translation (S-09) */
+        patch: operations["editSellerProductTitle"];
+        trace?: never;
+    };
+    "/v1/seller/products/{id}/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        /** Original and English translation per image position (S-10) */
+        get: operations["listSellerProductImageTranslations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/products/{id}/images/{position}/retranslate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+                position: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Re-translate one image and overwrite the stored result (S-10) */
+        post: operations["retranslateSellerProductImage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/products/{id}/images/{position}/translation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+                position: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Do not translate this image; buyers see the original (S-10) */
+        delete: operations["skipSellerProductImageTranslation"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/seller/products/{id}/attributes": {
         parameters: {
             query?: never;
@@ -5042,6 +5156,20 @@ export interface components {
             sizeChart: components["schemas"]["SizeRow"][];
             seller: components["schemas"]["SellerIdentity"];
         };
+        SellerTranslationText: {
+            sourceTitle: string;
+            sourceDescription?: string | null;
+            titleEn?: string | null;
+            descriptionEn?: string | null;
+            titleEdited: boolean;
+        };
+        SellerImageTranslation: {
+            position: number;
+            url: string;
+            translatedUrl?: string | null;
+            /** @enum {string} */
+            status: "TRANSLATED" | "UNAVAILABLE" | "NONE";
+        };
         SellerProductDraft: {
             title: string;
             description?: string;
@@ -5054,6 +5182,8 @@ export interface components {
             variants: {
                 size: string;
                 color: string;
+                /** @description Standard colour code the free colour name is linked to (S-08). Required unless the free name matches a standard colour. */
+                colorStandard?: string;
                 stock: number;
             }[];
             sizeChart?: components["schemas"]["SizeRow"][];
@@ -14627,6 +14757,173 @@ export interface operations {
                 };
             };
             404: components["responses"]["NotFound"];
+        };
+    };
+    listSellerColorStandards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Standard colours */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                        nameEn: string;
+                        nameKo: string;
+                    }[];
+                };
+            };
+        };
+    };
+    getSellerProductTranslations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Translation text */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerTranslationText"];
+                };
+            };
+        };
+    };
+    editSellerProductTitle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Translation text after the edit */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerTranslationText"];
+                };
+            };
+            /** @description Blank title or unsupported locale */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listSellerProductImageTranslations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Image translations in product image order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerImageTranslation"][];
+                };
+            };
+        };
+    };
+    retranslateSellerProductImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+                position: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Image translation after re-translating */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerImageTranslation"];
+                };
+            };
+            /** @description Unknown product or position */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    skipSellerProductImageTranslation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+                position: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Translation cleared */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown product or position */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
         };
     };
     putSellerProductAttributes: {

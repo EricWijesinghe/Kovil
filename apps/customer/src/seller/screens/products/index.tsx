@@ -41,6 +41,7 @@ export default function SellerProductList() {
               </Press>
               <Button label={t("sellerDiscount.open")} kind="glass" onPress={() => openDiscount(p)} />
               <Button label={t("soldOut.title")} kind="glass" onPress={() => router.push({ pathname: "/(seller)/products/options", params: { id: p.id } })} />
+              <Button label={t("seller.translation.title")} kind="glass" onPress={() => router.push({ pathname: "/(seller)/products/translation", params: { id: p.id } })} />
               {p.status === "TAKEN_DOWN" ? <Button label={t("sellerDeleted.viewReason")} kind="glass" onPress={() => router.push(`/(seller)/products/deleted/${encodeURIComponent(p.id)}`)} /> : null}
             </GlassCard>
           </Animated.View>

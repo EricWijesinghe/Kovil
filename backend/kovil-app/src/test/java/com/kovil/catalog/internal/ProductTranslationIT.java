@@ -1,7 +1,9 @@
 package com.kovil.catalog.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.kovil.shared.web.ApiException;
 import com.kovil.testing.PostgresIntegrationTest;
 import com.kovil.translation.api.TranslationApi;
 import com.kovil.translation.api.TranslationResult;
@@ -91,6 +93,60 @@ class ProductTranslationIT extends PostgresIntegrationTest {
     service(TranslationStub.fake()).translateImages(product, "en");
 
     assertThat(repo().detailImages(product, "en").get(0).translatedUrl()).isNull();
+  }
+
+  @Test
+  void sellerEditedTitleSurvivesRetranslation() {
+    UUID pid = UUID.randomUUID();
+    long product = insertProduct(pid, "울 코트", "따뜻한 코트");
+    ProductTranslationService service = service(TranslationStub.fake());
+    service.editTitle(product, "en", "  Wool Coat  ");
+
+    assertThat(service.translateField(product, "en", "title", "울 코트 v2")).isFalse();
+
+    assertThat(repo().detailCore(pid, "en").orElseThrow().title()).isEqualTo("Wool Coat");
+    assertThat(service.textView(product).titleEdited()).isTrue();
+    assertThat(service.textView(product).titleEn()).isEqualTo("Wool Coat");
+  }
+
+  @Test
+  void blankOrUnsupportedEditIsRejected() {
+    UUID pid = UUID.randomUUID();
+    long product = insertProduct(pid, "울 코트", "따뜻한 코트");
+    ProductTranslationService service = service(TranslationStub.fake());
+
+    assertThatThrownBy(() -> service.editTitle(product, "en", "   "))
+        .isInstanceOf(ApiException.class);
+    assertThatThrownBy(() -> service.editTitle(product, "fr", "Coat"))
+        .isInstanceOf(ApiException.class);
+  }
+
+  @Test
+  void imageStatusStartsNoneThenRetranslateAndSkip() {
+    UUID pid = UUID.randomUUID();
+    long product = insertProduct(pid, "울 코트", "따뜻한 코트");
+    insertImage(product, "https://cdn.example/o3.jpg");
+    ProductTranslationService service =
+        service(TranslationStub.imageTo("https://cdn.example/o3-en.jpg"));
+    assertThat(service.imageTranslations(product, "en").get(0).status()).isEqualTo("NONE");
+
+    var retranslated = service.retranslateImage(product, 0);
+    assertThat(retranslated.translatedUrl()).isEqualTo("https://cdn.example/o3-en.jpg");
+    assertThat(retranslated.status()).isEqualTo("TRANSLATED");
+
+    service.skipImage(product, 0);
+    var skipped = service.imageTranslations(product, "en").get(0);
+    assertThat(skipped.translatedUrl()).isNull();
+    assertThat(skipped.status()).isEqualTo("UNAVAILABLE");
+  }
+
+  @Test
+  void imagePositionOutOfRangeIsNotFound() {
+    UUID pid = UUID.randomUUID();
+    long product = insertProduct(pid, "울 코트", "따뜻한 코트");
+    ProductTranslationService service = service(TranslationStub.fake());
+
+    assertThatThrownBy(() -> service.retranslateImage(product, 0)).isInstanceOf(ApiException.class);
   }
 
   private static ProductTranslationService service(TranslationApi api) {

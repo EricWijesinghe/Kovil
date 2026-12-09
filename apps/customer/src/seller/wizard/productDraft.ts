@@ -1,5 +1,5 @@
 import type { Fit } from "../../api/types";
-import type { SellerProductDraft, SizeRow } from "./sellerApi";
+import type { ColorOption, SellerProductDraft, SizeRow } from "./sellerApi";
 
 export const PRODUCT_STEPS = ["photos", "basics", "variants", "sizeChart", "shipping", "preview"] as const;
 export type ProductStep = (typeof PRODUCT_STEPS)[number];
@@ -15,6 +15,8 @@ export interface ProductWizardDraft {
   description: string;
   sizes: string[];
   colors: string[];
+  /** Free colour name (see colorKey) to the standard colour code it is linked to (S-08). */
+  colorLinks: Record<string, string>;
   /** Keyed by `${size}|${color}` (lowercased), so the matrix survives size and colour reordering. */
   stock: Record<string, number>;
   sizeChart: SizeRow[];
@@ -23,7 +25,7 @@ export interface ProductWizardDraft {
 
 export const emptyProductDraft: ProductWizardDraft = {
   photos: [], titleKo: "", titleEn: "", brand: "", categoryId: "", priceKrw: 0, fit: "regular",
-  description: "", sizes: [], colors: [], stock: {}, sizeChart: [], originCountry: "",
+  description: "", sizes: [], colors: [], colorLinks: {}, stock: {}, sizeChart: [], originCountry: "",
 };
 
 /** Limits from openapi.yaml SellerProductDraft. */
@@ -35,6 +37,19 @@ export const LIMITS = {
 export type ProductError = string; // i18n code under seller.product.error.<code>
 
 export const stockKey = (size: string, color: string) => `${size}|${color}`.toLowerCase();
+/** Free colour names compare trimmed and lowercased, as the server matches them. */
+export const colorKey = (color: string) => color.trim().toLowerCase();
+
+/** Links a free colour name to a standard colour code. Returns a new draft. */
+export const linkColor = (d: ProductWizardDraft, color: string, code: string): ProductWizardDraft =>
+  ({ ...d, colorLinks: { ...d.colorLinks, [colorKey(color)]: code } });
+
+/** Standard colour a free name matches by code, English name or Korean name; undefined when none. */
+export function matchStandardColor(color: string, options: ColorOption[]): string | undefined {
+  const key = colorKey(color);
+  return options.find((o) => [o.code, o.nameEn, o.nameKo].some((n) => n.toLowerCase() === key))?.code;
+}
+
 const uniqueCount = (xs: string[]) => new Set(xs.map((x) => x.toLowerCase())).size;
 
 /** Size x colour matrix to contract variants. Missing stock cells default to 0. */
@@ -42,7 +57,10 @@ export function buildVariants(d: ProductWizardDraft): SellerProductDraft["varian
   // Stock keys may arrive in any case; normalise them the way stockKey writes them.
   const stock = Object.fromEntries(Object.entries(d.stock).map(([k, v]): [string, number] => [k.toLowerCase(), v]));
   return d.sizes.flatMap((size) =>
-    d.colors.map((color) => ({ size, color, stock: stock[stockKey(size, color)] ?? 0 })),
+    d.colors.map((color) => {
+      const link = d.colorLinks[colorKey(color)];
+      return { size, color, ...(link ? { colorStandard: link } : {}), stock: stock[stockKey(size, color)] ?? 0 };
+    }),
   );
 }
 
@@ -71,6 +89,7 @@ function variantErrors(d: ProductWizardDraft): ProductError[] {
   if (d.sizes.some((s) => !s.trim() || s.length > LIMITS.sizeLen) || d.colors.some((c) => !c.trim() || c.length > LIMITS.colorLen)) {
     errors.push("axisLabelInvalid");
   }
+  if (d.colors.some((c) => !d.colorLinks[colorKey(c)])) errors.push("colorUnlinked");
   if (d.sizes.length * d.colors.length > LIMITS.variants) errors.push("variantsTooMany");
   const stocks = Object.values(d.stock);
   if (stocks.some((s) => !Number.isInteger(s) || s < 0 || s > LIMITS.stock)) errors.push("stockInvalid");

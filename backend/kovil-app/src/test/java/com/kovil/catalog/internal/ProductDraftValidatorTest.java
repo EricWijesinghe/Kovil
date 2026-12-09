@@ -30,7 +30,7 @@ class ProductDraftValidatorTest {
   @Test
   void duplicateSizeColorPairIsRejected() {
     List<VariantDraft> dup =
-        List.of(new VariantDraft("M", "black", 1), new VariantDraft("M", "black", 2));
+        List.of(new VariantDraft("M", "black", null, 1), new VariantDraft("M", "black", null, 2));
     assertThatThrownBy(() -> ProductDraftValidator.validateVariants(dup))
         .isInstanceOf(ApiException.class);
   }
@@ -49,7 +49,7 @@ class ProductDraftValidatorTest {
 
   @Test
   void stockOutOfRangeIsRejected() {
-    List<VariantDraft> neg = List.of(new VariantDraft("M", "black", -1));
+    List<VariantDraft> neg = List.of(new VariantDraft("M", "black", null, -1));
     assertThatThrownBy(() -> ProductDraftValidator.validateVariants(neg))
         .isInstanceOf(ApiException.class);
   }
@@ -57,7 +57,16 @@ class ProductDraftValidatorTest {
   @Test
   void validVariantsPass() {
     List<VariantDraft> ok =
-        List.of(new VariantDraft("M", "black", 3), new VariantDraft("L", "black", 0));
+        List.of(new VariantDraft("M", "black", null, 3), new VariantDraft("L", "black", null, 0));
     assertThatCode(() -> ProductDraftValidator.validateVariants(ok)).doesNotThrowAnyException();
+  }
+
+  @Test
+  void unlinkedFreeColourNameIsRejected() {
+    List<VariantDraft> unlinked = List.of(new VariantDraft("M", "크림", null, 1));
+    assertThatThrownBy(() -> ProductDraftValidator.validateVariants(unlinked))
+        .isInstanceOf(ApiException.class);
+    List<VariantDraft> linked = List.of(new VariantDraft("M", "크림", "ivory", 1));
+    assertThatCode(() -> ProductDraftValidator.validateVariants(linked)).doesNotThrowAnyException();
   }
 }

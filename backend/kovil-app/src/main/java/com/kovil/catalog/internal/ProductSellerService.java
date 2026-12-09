@@ -1,5 +1,6 @@
 package com.kovil.catalog.internal;
 
+import com.kovil.catalog.api.CatalogDtos.ColorOption;
 import com.kovil.catalog.api.CatalogDtos.PricePatch;
 import com.kovil.catalog.api.CatalogDtos.ProductDraft;
 import com.kovil.catalog.api.CatalogDtos.ProductPatch;
@@ -33,6 +34,7 @@ public class ProductSellerService {
   private final ProductCategorizer categorizer;
   private final InventoryApi inventory;
   private final ProductAutoApproval autoApproval;
+  private final ProductTranslationService translations;
 
   ProductSellerService(
       ProductRepository products,
@@ -42,7 +44,8 @@ public class ProductSellerService {
       ApplicationEventPublisher events,
       ProductCategorizer categorizer,
       InventoryApi inventory,
-      ProductAutoApproval autoApproval) {
+      ProductAutoApproval autoApproval,
+      ProductTranslationService translations) {
     this.products = products;
     this.queries = queries;
     this.views = views;
@@ -51,6 +54,41 @@ public class ProductSellerService {
     this.categorizer = categorizer;
     this.inventory = inventory;
     this.autoApproval = autoApproval;
+    this.translations = translations;
+  }
+
+  public List<ColorOption> colorStandards() {
+    return ColorStandard.options();
+  }
+
+  @Transactional(readOnly = true)
+  public ProductTranslationService.TextView translationText(long sellerUserId, UUID publicId) {
+    return translations.textView(owned(publicId, sellerUserId).id());
+  }
+
+  @Transactional
+  public ProductTranslationService.TextView editTitle(
+      long sellerUserId, UUID publicId, String lang, String title) {
+    long id = owned(publicId, sellerUserId).id();
+    translations.editTitle(id, lang, title);
+    return translations.textView(id);
+  }
+
+  @Transactional(readOnly = true)
+  public List<ProductTranslationService.ImageTranslation> imageTranslations(
+      long sellerUserId, UUID publicId) {
+    return translations.imageTranslations(owned(publicId, sellerUserId).id(), "en");
+  }
+
+  @Transactional
+  public ProductTranslationService.ImageTranslation retranslateImage(
+      long sellerUserId, UUID publicId, int position) {
+    return translations.retranslateImage(owned(publicId, sellerUserId).id(), position);
+  }
+
+  @Transactional
+  public void skipImage(long sellerUserId, UUID publicId, int position) {
+    translations.skipImage(owned(publicId, sellerUserId).id(), position);
   }
 
   @Transactional

@@ -88,7 +88,7 @@ function StepBody({ step, draft, set, categories, token }: { step: ProductStep; 
         <BasicsStep draft={draft} set={set} categories={categories} />
       </View>
     );
-    case "variants": return <VariantsStep draft={draft} set={set} />;
+    case "variants": return <VariantsStep draft={draft} set={set} token={token} />;
     case "sizeChart": return <SizeChartStep draft={draft} set={set} />;
     case "shipping": return <ShippingStep draft={draft} set={set} />;
     case "preview": return <PreviewCard draft={draft} />;

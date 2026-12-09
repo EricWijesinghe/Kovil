@@ -1,40 +1,75 @@
 import { Button, Field, GlassCard, Icon, Press, Txt, color, space } from "@kovil/ui";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useT } from "../../i18n";
-import { buildVariants, stockKey, type ProductWizardDraft } from "./productDraft";
+import { buildVariants, colorKey, linkColor, matchStandardColor, stockKey, type ProductWizardDraft } from "./productDraft";
 import type { DraftSetter } from "./ProductStepFields";
-import type { SizeRow } from "./sellerApi";
+import { listColorStandards, type ColorOption, type SizeRow } from "./sellerApi";
 
 interface StepProps { draft: ProductWizardDraft; set: DraftSetter }
 
 const digitsOnly = (s: string) => Number(s.replace(/\D/g, "")) || 0;
 
 
-/** Axis editor: add or remove sizes and colours, then fill the stock cell for every combination. */
-export function VariantsStep({ draft, set }: StepProps) {
+/** Axis editor: sizes, colours (each linked to a standard colour), then stock per combination. */
+export function VariantsStep({ draft, set, token }: StepProps & { token: string | undefined }) {
   const { t } = useT();
   const [sizeInput, setSizeInput] = useState("");
   const [colorInput, setColorInput] = useState("");
-  const addTo = (key: "sizes" | "colors", input: string, clear: () => void) => {
-    const v = input.trim();
+  const [standards, setStandards] = useState<ColorOption[]>([]);
+  useEffect(() => {
+    let live = true;
+    // A failed load leaves the picker empty; colours then stay unlinked and the step explains why.
+    listColorStandards(token).then((o) => { if (live) setStandards(o); }).catch(() => { if (live) setStandards([]); });
+    return () => { live = false; };
+  }, [token]);
+  const addSize = () => {
+    const v = sizeInput.trim();
     if (!v) return;
-    set(key, [...draft[key], v]);
-    clear();
+    set("sizes", [...draft.sizes, v]);
+    setSizeInput("");
+  };
+  const addColor = () => {
+    const v = colorInput.trim();
+    if (!v) return;
+    const linked = matchStandardColor(v, standards);
+    set("colors", [...draft.colors, v]);
+    if (linked) set("colorLinks", linkColor(draft, v, linked).colorLinks);
+    setColorInput("");
   };
   const removeFrom = (key: "sizes" | "colors", i: number) => set(key, draft[key].filter((_, j) => j !== i));
   const setStock = (size: string, c: string, v: string) =>
     set("stock", { ...draft.stock, [stockKey(size, c)]: digitsOnly(v) });
   const cells = buildVariants(draft);
+  const labelOf = (code: string) => standards.find((o) => o.code === code)?.nameEn ?? code;
 
   return (
     <GlassCard strong>
       <Field label={t("seller.wizard.sizeAxis")} value={sizeInput} onChangeText={setSizeInput} />
-      <Button label={t("seller.wizard.addSize")} kind="glass" onPress={() => addTo("sizes", sizeInput, () => setSizeInput(""))} />
+      <Button label={t("seller.wizard.addSize")} kind="glass" onPress={addSize} />
       <AxisList items={draft.sizes} onRemove={(i) => removeFrom("sizes", i)} label={t("seller.wizard.removeAxis")} />
       <Field label={t("seller.wizard.colorAxis")} value={colorInput} onChangeText={setColorInput} />
-      <Button label={t("seller.wizard.addColor")} kind="glass" onPress={() => addTo("colors", colorInput, () => setColorInput(""))} />
+      <Button label={t("seller.wizard.addColor")} kind="glass" onPress={addColor} />
       <AxisList items={draft.colors} onRemove={(i) => removeFrom("colors", i)} label={t("seller.wizard.removeAxis")} />
+      {draft.colors.map((c) => {
+        const code = draft.colorLinks[colorKey(c)];
+        return (
+          <View key={c} style={styles.col}>
+            <Txt variant="caption" dim>
+              {c} · {code ? `${t("seller.wizard.colorLinkedTo")}: ${labelOf(code)}` : t("seller.wizard.colorLinkNeeded")}
+            </Txt>
+            {code ? null : (
+              <View style={styles.row}>
+                {standards.map((o) => (
+                  <Press key={o.code} accessibilityLabel={o.nameEn} onPress={() => set("colorLinks", linkColor(draft, c, o.code).colorLinks)}>
+                    <View style={styles.tag}><Txt variant="caption">{o.nameEn}</Txt></View>
+                  </Press>
+                ))}
+              </View>
+            )}
+          </View>
+        );
+      })}
       {cells.map((v) => (
         <View key={`${v.size}|${v.color}`} style={styles.line}>
           <Txt style={{ flex: 1 }}>{v.size} · {v.color}</Txt>

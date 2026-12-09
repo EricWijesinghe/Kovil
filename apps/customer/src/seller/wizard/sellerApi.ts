@@ -30,7 +30,7 @@ export interface SellerProductDraft {
   description?: string;
   originCountry?: string;
   compareAtKrw?: number;
-  variants: { size: string; color: string; stock: number }[];
+  variants: { size: string; color: string; colorStandard?: string; stock: number }[];
   sizeChart?: SizeRow[];
   images?: string[];
 }
@@ -71,3 +71,42 @@ export const updateSellerProduct = (token: string | undefined, id: string, body:
 /** Replaces the exposure attributes (style, season, tags...) after server schema validation. */
 export const putSellerProductAttributes = (token: string | undefined, id: string, attributes: Record<string, unknown>) =>
   apiRequest<unknown>(`/v1/seller/products/${encodeURIComponent(id)}/attributes`, { method: "PUT", token, body: { attributes } });
+
+/** Standard colour list the free colour names link to (S-08). */
+export interface ColorOption { code: string; nameEn: string; nameKo: string }
+
+export const listColorStandards = (token: string | undefined) =>
+  apiRequest<ColorOption[]>("/v1/seller/products/color-standards", { token });
+
+/** Translated title edit (S-09). The edited title wins over the machine translation. */
+export interface TranslationText {
+  sourceTitle: string;
+  sourceDescription: string | null;
+  titleEn: string | null;
+  descriptionEn: string | null;
+  titleEdited: boolean;
+}
+
+export const getSellerTranslations = (token: string | undefined, id: string) =>
+  apiRequest<TranslationText>(`/v1/seller/products/${encodeURIComponent(id)}/translations`, { token });
+
+export const editSellerTitleEn = (token: string | undefined, id: string, title: string) =>
+  apiRequest<TranslationText>(`/v1/seller/products/${encodeURIComponent(id)}/translations/en`, { method: "PATCH", token, body: { title } });
+
+/** Image original and translation per position (S-10). status NONE before the first translation. */
+export interface ImageTranslation {
+  position: number;
+  url: string;
+  translatedUrl: string | null;
+  status: "TRANSLATED" | "UNAVAILABLE" | "NONE";
+}
+
+export const listImageTranslations = (token: string | undefined, id: string) =>
+  apiRequest<ImageTranslation[]>(`/v1/seller/products/${encodeURIComponent(id)}/images`, { token });
+
+export const retranslateImage = (token: string | undefined, id: string, position: number) =>
+  apiRequest<ImageTranslation>(`/v1/seller/products/${encodeURIComponent(id)}/images/${position}/retranslate`, { method: "POST", token });
+
+/** "번역 안 함": buyers see the original image for this position. */
+export const skipImageTranslation = (token: string | undefined, id: string, position: number) =>
+  apiRequest<void>(`/v1/seller/products/${encodeURIComponent(id)}/images/${position}/translation`, { method: "DELETE", token });

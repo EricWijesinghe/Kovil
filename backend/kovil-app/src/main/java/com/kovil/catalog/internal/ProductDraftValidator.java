@@ -15,7 +15,7 @@ import java.util.UUID;
 final class ProductDraftValidator {
 
   private static final Set<String> FITS = Set.of("slim", "regular", "relaxed", "oversized");
-  private static final int MAX_TITLE = 200;
+  static final int MAX_TITLE = 200;
   private static final int MAX_DESCRIPTION = 10_000;
   private static final int MAX_BRAND = 100;
   private static final int MAX_VARIANTS = 200;
@@ -83,6 +83,7 @@ final class ProductDraftValidator {
     for (VariantDraft v : variants) {
       requireText(v.size(), MAX_SIZE, "variant.size");
       requireText(v.color(), MAX_COLOR, "variant.color");
+      require(ColorStandard.resolve(v.color(), v.colorStandard()).isPresent(), "variant.color");
       require(v.stock() >= 0 && v.stock() <= MAX_STOCK, "variant.stock");
       require(seen.add(v.size() + "\u0000" + v.color()), "variant duplicate");
     }

@@ -6135,6 +6135,151 @@ paths:
                 $ref: '#/components/schemas/AttributeSchema'
         '404':
           $ref: '#/components/responses/NotFound'
+  /v1/seller/products/color-standards:
+    get:
+      operationId: listSellerColorStandards
+      summary: Standard colours that free colour names link to (S-08)
+      x-permission: seller:product:write
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Standard colours
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [code, nameEn, nameKo]
+                  properties:
+                    code:
+                      type: string
+                    nameEn:
+                      type: string
+                    nameKo:
+                      type: string
+  /v1/seller/products/{id}/translations:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    get:
+      operationId: getSellerProductTranslations
+      summary: Stored English title and description, with the seller-edit flag (S-09)
+      x-permission: seller:product:write (own rows only)
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Translation text
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SellerTranslationText'
+  /v1/seller/products/{id}/translations/{lang}:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    patch:
+      operationId: editSellerProductTitle
+      summary: Seller edit of the translated title; it wins over the machine translation (S-09)
+      x-permission: seller:product:write (own rows only)
+      tags:
+      - seller
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              additionalProperties: false
+              properties:
+                title:
+                  type: string
+                  minLength: 1
+                  maxLength: 200
+      responses:
+        '200':
+          description: Translation text after the edit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SellerTranslationText'
+        '400':
+          description: Blank title or unsupported locale
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/seller/products/{id}/images:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    get:
+      operationId: listSellerProductImageTranslations
+      summary: Original and English translation per image position (S-10)
+      x-permission: seller:product:write (own rows only)
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Image translations in product image order
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SellerImageTranslation'
+  /v1/seller/products/{id}/images/{position}/retranslate:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    - name: position
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 0
+    post:
+      operationId: retranslateSellerProductImage
+      summary: Re-translate one image and overwrite the stored result (S-10)
+      x-permission: seller:product:write (own rows only)
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Image translation after re-translating
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SellerImageTranslation'
+        '404':
+          description: Unknown product or position
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/seller/products/{id}/images/{position}/translation:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    - name: position
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 0
+    delete:
+      operationId: skipSellerProductImageTranslation
+      summary: Do not translate this image; buyers see the original (S-10)
+      x-permission: seller:product:write (own rows only)
+      tags:
+      - seller
+      responses:
+        '204':
+          description: Translation cleared
+        '404':
+          description: Unknown product or position
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /v1/seller/products/{id}/attributes:
     put:
       summary: Replace the attributes of a seller product after schema validation
@@ -7910,6 +8055,33 @@ components:
             $ref: '#/components/schemas/SizeRow'
         seller:
           $ref: '#/components/schemas/SellerIdentity'
+    SellerTranslationText:
+      type: object
+      required: [sourceTitle, titleEdited]
+      properties:
+        sourceTitle:
+          type: string
+        sourceDescription:
+          type: [string, 'null']
+        titleEn:
+          type: [string, 'null']
+        descriptionEn:
+          type: [string, 'null']
+        titleEdited:
+          type: boolean
+    SellerImageTranslation:
+      type: object
+      required: [position, url, status]
+      properties:
+        position:
+          type: integer
+        url:
+          type: string
+        translatedUrl:
+          type: [string, 'null']
+        status:
+          type: string
+          enum: [TRANSLATED, UNAVAILABLE, NONE]
     SellerProductDraft:
       type: object
       required:
@@ -7959,6 +8131,10 @@ components:
                 maxLength: 16
               color:
                 type: string
+                maxLength: 32
+              colorStandard:
+                type: string
+                description: Standard colour code the free colour name is linked to (S-08). Required unless the free name matches a standard colour.
                 maxLength: 32
               stock:
                 type: integer

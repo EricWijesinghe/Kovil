@@ -1,6 +1,8 @@
 package com.kovil.catalog.internal;
 
+import com.kovil.catalog.api.CatalogDtos.ColorOption;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
@@ -42,6 +44,22 @@ enum ColorStandard {
 
   String nameKo() {
     return nameKo;
+  }
+
+  /**
+   * Standard colour a variant resolves to: an explicit link wins, otherwise the free name must
+   * match.
+   */
+  static Optional<ColorStandard> resolve(String freeName, String linkedCode) {
+    if (linkedCode == null || linkedCode.isBlank()) {
+      return matchFreeName(freeName);
+    }
+    return Arrays.stream(values()).filter(c -> c.code.equals(linkedCode)).findFirst();
+  }
+
+  /** Standard colours in picker order, for the seller colour-link step. */
+  static List<ColorOption> options() {
+    return Arrays.stream(values()).map(c -> new ColorOption(c.code, c.nameEn, c.nameKo)).toList();
   }
 
   /**

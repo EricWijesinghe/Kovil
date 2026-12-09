@@ -73,6 +73,9 @@ public class ProductTranslationService {
    * translation was stored. Input the provider rejects (oversize, blank) keeps the original.
    */
   public boolean translateField(long productId, String lang, String field, String source) {
+    if (isEdited(productId, lang, field)) {
+      return false;
+    }
     TranslationResult result = translateOrOriginal(productId, lang, field, source);
     if (result.outcome() == Outcome.TRANSLATED || result.outcome() == Outcome.CACHED) {
       writeField(productId, lang, field, result.text());
@@ -97,9 +100,122 @@ public class ProductTranslationService {
 
   void translateImages(long productId, String lang) {
     for (Image image : imagesOf(productId)) {
+      if (hasTranslatedImage(image.id(), lang)) {
+        continue;
+      }
       Optional<String> translated = imageOrEmpty(image.url(), lang);
       upsertImage(image.id(), lang, translated.orElse(null));
     }
+  }
+
+  /** Seller edit of the translated title. Re-translation keeps it until the seller edits again. */
+  public void editTitle(long productId, String lang, String title) {
+    if (!TARGET_LOCALES.contains(lang)) {
+      throw CatalogErrors.invalid("lang");
+    }
+    if (title == null
+        || title.isBlank()
+        || title.strip().length() > ProductDraftValidator.MAX_TITLE) {
+      throw CatalogErrors.invalid("title");
+    }
+    writeField(productId, lang, "title", title.strip());
+    jdbc.sql(
+            """
+            UPDATE products SET translation_edited = jsonb_set(
+              translation_edited, ARRAY[CAST(:lang AS text), 'title'], 'true'::jsonb, true)
+            WHERE id = :id
+            """)
+        .param("id", productId)
+        .param("lang", lang)
+        .update();
+  }
+
+  boolean isEdited(long productId, String lang, String field) {
+    return jdbc.sql(
+            """
+            SELECT coalesce(translation_edited #>> ARRAY[CAST(:lang AS text), CAST(:field AS text)], '')
+            FROM products WHERE id = :id
+            """)
+        .param("id", productId)
+        .param("lang", lang)
+        .param("field", field)
+        .query(String.class)
+        .optional()
+        .map("true"::equals)
+        .orElse(false);
+  }
+
+  /** Stored text for one locale, with the seller-edit flag. Null fields when not translated yet. */
+  public TextView textView(long productId) {
+    return jdbc.sql(
+            """
+            SELECT title, description,
+              translations #>> ARRAY['en','title'] AS title_en,
+              translations #>> ARRAY['en','description'] AS description_en,
+              coalesce(translation_edited #>> ARRAY['en','title'], '') = 'true' AS title_edited
+            FROM products WHERE id = :id
+            """)
+        .param("id", productId)
+        .query(
+            (rs, n) ->
+                new TextView(
+                    rs.getString("title"),
+                    rs.getString("description"),
+                    rs.getString("title_en"),
+                    rs.getString("description_en"),
+                    rs.getBoolean("title_edited")))
+        .single();
+  }
+
+  /** Image translation status for one locale, in product image order. */
+  public List<ImageTranslation> imageTranslations(long productId, String lang) {
+    return jdbc.sql(
+            """
+            SELECT i.url, t.translated_url, coalesce(t.status, 'NONE') AS status
+            FROM product_images i
+            LEFT JOIN product_image_translation t ON t.image_id = i.id AND t.lang = :lang
+            WHERE i.product_id = :id ORDER BY i.sort, i.id
+            """)
+        .param("id", productId)
+        .param("lang", lang)
+        .query(
+            (rs, n) ->
+                new ImageTranslation(
+                    n, rs.getString("url"), rs.getString("translated_url"), rs.getString("status")))
+        .list();
+  }
+
+  /** Re-runs the image translation for one position, overwriting the stored result. */
+  public ImageTranslation retranslateImage(long productId, int position) {
+    Image image = imageAt(productId, position);
+    upsertImage(image.id(), "en", imageOrEmpty(image.url(), "en").orElse(null));
+    return imageTranslations(productId, "en").get(position);
+  }
+
+  /** "번역 안 함": stores no translated image, so buyers see the original. */
+  public void skipImage(long productId, int position) {
+    upsertImage(imageAt(productId, position).id(), "en", null);
+  }
+
+  private Image imageAt(long productId, int position) {
+    List<Image> images = imagesOf(productId);
+    if (position < 0 || position >= images.size()) {
+      throw CatalogErrors.notFound();
+    }
+    return images.get(position);
+  }
+
+  private boolean hasTranslatedImage(long imageId, String lang) {
+    return jdbc.sql(
+                """
+            SELECT count(*) FROM product_image_translation
+            WHERE image_id = :id AND lang = :lang AND status = 'TRANSLATED'
+            """)
+            .param("id", imageId)
+            .param("lang", lang)
+            .query(Long.class)
+            .single()
+        > 0;
   }
 
   private Optional<String> imageOrEmpty(String url, String lang) {
@@ -176,6 +292,16 @@ public class ProductTranslationService {
         .param("status", translatedUrl == null ? "UNAVAILABLE" : "TRANSLATED")
         .update();
   }
+
+  public record TextView(
+      String sourceTitle,
+      String sourceDescription,
+      String titleEn,
+      String descriptionEn,
+      boolean titleEdited) {}
+
+  /** position is the 0-based index in product image order. */
+  public record ImageTranslation(int position, String url, String translatedUrl, String status) {}
 
   record Source(long id, String title, String description, String sourceLocale) {}
 
