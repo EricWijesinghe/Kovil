@@ -49,6 +49,15 @@ public class CommunityController {
     return service.listPosts(viewerOf(authentication), kind, cursor, limit);
   }
 
+  @GetMapping("/posts/mine")
+  @PreAuthorize("isAuthenticated()")
+  public CursorPage<PostView> mine(
+      Authentication authentication,
+      @RequestParam(required = false) String cursor,
+      @RequestParam(required = false) Integer limit) {
+    return service.listMine(viewerOf(authentication), cursor, limit);
+  }
+
   @PostMapping("/posts")
   @PreAuthorize("hasAuthority('" + CommunityPermissions.WRITE + "')")
   public ResponseEntity<CreatedId> create(

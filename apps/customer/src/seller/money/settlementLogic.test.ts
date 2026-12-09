@@ -14,6 +14,7 @@ const line: SettlementLine = {
   refundedPayableKrw: 1_000,
   commissionRateBp: 400,
   pgFeeRateBp: 150,
+  sellerCouponDiscountKrw: 0,
 };
 
 describe("rateLabel", () => {

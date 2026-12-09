@@ -88,6 +88,15 @@ public class PrivacyController {
     return policies.status(userId);
   }
 
+  /**
+   * Pre-check for account deletion: open orders and claims block it; points and coupons are lost.
+   */
+  @GetMapping("/deletion/blockers")
+  @PreAuthorize("isAuthenticated()")
+  public DeletionBlockersView blockers(@AuthenticationPrincipal Jwt jwt) {
+    return deletion.blockers(accounts.require(Principals.publicId(jwt)).id());
+  }
+
   /** Needs a fresh step-up token (X-Step-Up-Token): deleting an account is irreversible. */
   @PostMapping("/deletion")
   @ResponseStatus(HttpStatus.ACCEPTED)
