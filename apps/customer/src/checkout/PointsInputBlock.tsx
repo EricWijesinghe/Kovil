@@ -30,10 +30,10 @@ export function PointsInputBlock({ balance, itemsKrw, value, onChange }: {
         error={error ? t(ERROR_KEY[error], { min: MIN_USE_POINTS.toLocaleString() }) : undefined}
       />
       {error === null && value > 0 ? (
-        <Txt variant="caption" dim>{t("points.redeem.applied", { points: value.toLocaleString() })}</Txt>
+        <Txt variant="caption" dim>{t("points.redeem.left", { points: value.toLocaleString(), left: (balance - value).toLocaleString() })}</Txt>
       ) : null}
       <Button
-        label={t("points.redeem.useAll")}
+        label={t(value > 0 && value === max ? "points.redeem.usedAll" : "points.redeem.useAll")}
         kind="glass"
         disabled={max < MIN_USE_POINTS}
         onPress={() => onChange(max)}

@@ -1,0 +1,17 @@
+{
+  "pdp": {
+    "overseasCard": "Overseas cards accepted (Visa, Mastercard, JCB, UnionPay). Charged in KRW."
+  },
+  "payment": {
+    "notice": {
+      "overseasTitle": "Charged in KRW",
+      "threeDs": "Your bank may ask for 3-D Secure verification (app or SMS code) in the next window."
+    }
+  },
+  "points": {
+    "redeem": {
+      "left": "{{points}}P will be used · {{left}}P left",
+      "usedAll": "Used all"
+    }
+  }
+}

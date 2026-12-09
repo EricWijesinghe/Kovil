@@ -119,6 +119,7 @@ export default function ProductScreen() {
           <SizeRecommendationBadge productId={p.id} locale={locale} />
           <HeartButton productId={p.id} token={token} />
         </GlassCard>
+        <Txt variant="caption" dim style={{ paddingHorizontal: space.xl }}>{t("pdp.overseasCard")}</Txt>
         <GlassCard>
           <VariantPicker product={p} size={size} color={colorName} onSize={(s) => { setSize(s); setColorName(firstInStock(p, s)?.color ?? colorName); }} onColor={setColorName} />
           <Txt variant="caption" tone={!canBuy ? color.danger : low ? color.urgency.text : color.success}>
