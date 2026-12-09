@@ -78,7 +78,21 @@ class ActivityPoints {
 
   @Transactional
   public boolean earnOotd(long userId, long postId) {
-    return ledger.earn(userId, LoyaltyLedger.EARN_OOTD, "ootd:" + postId, props.ootdPoints());
+    return ledger.earn(userId, LoyaltyLedger.EARN_OOTD, ootdKey(postId), props.ootdPoints());
+  }
+
+  /** Claws back an OOTD post's earn when staff hide or delete the post. */
+  @Transactional
+  public boolean reclaimOotd(long userId, long postId) {
+    String key = ootdKey(postId);
+    return queries
+        .earnedJournal(userId, LoyaltyLedger.EARN_OOTD, key)
+        .map(earned -> ledger.reverseEarned(userId, "reclaim:" + key, earned.points()))
+        .orElse(false);
+  }
+
+  static String ootdKey(long postId) {
+    return "ootd:" + postId;
   }
 
   static String reviewKey(UUID orderId, long productId) {

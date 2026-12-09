@@ -116,4 +116,23 @@ class ActivityPointsTest {
   private String key() {
     return "review:" + ORDER + ":" + PRODUCT;
   }
+
+  @Test
+  void removingAnOotdPostClawsBackItsEarn() {
+    when(queries.earnedJournal(USER, LoyaltyLedger.EARN_OOTD, "ootd:42"))
+        .thenReturn(Optional.of(new LoyaltyQueryRepository.EarnedJournal(1_000L, EARNED_AT)));
+    when(ledger.reverseEarned(anyLong(), any(), anyLong())).thenReturn(true);
+
+    assertThat(activity(Clock.systemUTC()).reclaimOotd(USER, 42L)).isTrue();
+    verify(ledger).reverseEarned(USER, "reclaim:ootd:42", 1_000L);
+  }
+
+  @Test
+  void removingAPostWithoutAnOotdEarnDoesNothing() {
+    when(queries.earnedJournal(USER, LoyaltyLedger.EARN_OOTD, "ootd:43"))
+        .thenReturn(Optional.empty());
+
+    assertThat(activity(Clock.systemUTC()).reclaimOotd(USER, 43L)).isFalse();
+    verify(ledger, never()).reverseEarned(anyLong(), any(), anyLong());
+  }
 }

@@ -23,6 +23,24 @@
       "payable": "Seller payable",
       "payout": "Payouts proposed",
       "net": "Net payable"
+    },
+    "sellers": {
+      "empty": "No seller has orders this week.",
+      "propose": "Request payouts ({count} sellers)",
+      "proposed": "Payout batch proposed for {count} sellers. Approve it on Payouts.",
+      "seller": "Seller",
+      "orders": "Orders",
+      "gross": "Sales",
+      "commission": "Sales commission",
+      "pgFee": "Payment fee",
+      "held": "Held",
+      "payout": "Payout"
+    }
+  },
+  "ao": {
+    "refund": {
+      "toggle": "Refund info",
+      "none": "No payments on this order."
     }
   }
 }

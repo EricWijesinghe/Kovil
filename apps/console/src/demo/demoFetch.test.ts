@@ -37,6 +37,7 @@ describe("demo transport", () => {
     "/v1/admin/payments/exceptions",
     "/v1/admin/payments/virtual-accounts",
     "/v1/admin/refunds",
+    "/v1/admin/settlement/weekly/sellers",
   ])("returns an array for list screen %s", async (path) => {
     sessionStorage.setItem("kovil-demo-role", "ADMIN");
     const res = await createDemoFetch()(`https://api.example.test${path}`);

@@ -2265,5 +2265,30 @@
     "reasonTitle": "Change role to {role}?",
     "reasonBody": "{name} gets {role} permissions right away. Enter the reason for this change.",
     "confirm": "Change role"
+  },
+  "communityAdmin": {
+    "title": "Community reports · sanctions",
+    "empty": "No reported posts.",
+    "kind": {
+      "OOTD": "OOTD",
+      "QUESTION": "Question"
+    },
+    "status": {
+      "VISIBLE": "Visible",
+      "HIDDEN": "Hidden",
+      "DELETED": "Deleted"
+    },
+    "reports": "{count} reports",
+    "author": "Author {id}",
+    "latestReason": "Latest reason: {reason}",
+    "keep": "Keep",
+    "restore": "Restore",
+    "reason": "Reason (required)",
+    "hide": "Hide",
+    "remove": "Delete and reclaim points",
+    "sanction": {
+      "POSTING_LIMIT": "Posting limit (7 days)",
+      "SUSPENSION": "Suspend author"
+    }
   }
 }

@@ -17,3 +17,6 @@ export const reportDateParam = (input: string): string | undefined => {
   const trimmed = input.trim();
   return /^\d{4}-\d{2}-\d{2}$/.test(trimmed) ? trimmed : undefined;
 };
+
+/** Sellers with released payable this week; the payout run pays only these. */
+export const sellersToPay = (lines: readonly { payoutKrw: number }[]): number => lines.filter((l) => l.payoutKrw > 0).length;

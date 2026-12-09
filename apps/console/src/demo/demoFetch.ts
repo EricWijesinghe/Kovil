@@ -56,6 +56,7 @@ const adminRoutes: Array<[RegExp, Handler]> = [
   [/^\/v1\/admin\/orders\/anomalies$/, () => ok([])],
   [/^\/v1\/admin\/payments\/(exceptions|virtual-accounts)$/, () => ok([])],
   [/^\/v1\/admin\/refunds$/, () => ok([])],
+  [/^\/v1\/admin\/settlement\/weekly\/sellers$/, () => ok([])],
   [/^\/v1\/admin\/review-reports$/, () => ok(F.DEMO_REPORTS_PAGE)],
   [/^\/v1\/admin\/seller-applications$/, () => ok(F.DEMO_APPLICATIONS_PAGE)],
   [/^\/v1\/admin\/trust\/reports$/, () => ok(F.TRUST_REPORTS)],

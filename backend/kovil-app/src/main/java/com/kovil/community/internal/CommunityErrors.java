@@ -23,6 +23,11 @@ final class CommunityErrors {
     return new ApiException(HttpStatus.FORBIDDEN, ErrorCode.AUTH_FORBIDDEN, "Not the author");
   }
 
+  static ApiException restricted() {
+    return new ApiException(
+        HttpStatus.FORBIDDEN, ErrorCode.AUTH_FORBIDDEN, "Posting is restricted");
+  }
+
   static ApiException invalid(String detail) {
     return new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.VALIDATION_FAILED, detail);
   }

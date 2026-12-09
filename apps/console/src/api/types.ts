@@ -231,6 +231,17 @@ export interface WeeklyStatement {
   netPayableKrw: number;
 }
 
+/** One seller's Monday-to-Monday line for the payout run; amounts are KRW. */
+export interface SellerWeekLine {
+  sellerId: number;
+  orders: number;
+  grossKrw: number;
+  commissionKrw: number;
+  pgFeeKrw: number;
+  heldKrw: number;
+  payoutKrw: number;
+}
+
 export interface ReconciliationReport {
   date: string;
   journals: { eventType: string; journals: number; pgClearingKrw: number }[];

@@ -9,6 +9,7 @@ import { CursorList } from "../ui/CursorList";
 import { Badge, Button, Failed, Field, Loading, PageTitle, Panel, EmptyState } from "../ui/primitives";
 import { t } from "../i18n/useT";
 import { formatKrw } from "../i18n/format";
+import { OrderRefundDetail } from "./OrderRefundDetail";
 
 const ANOMALY_TYPES: TrackingAnomalyType[] = ["MISSING_ENTRY", "NOT_COLLECTED_48H", "DELIVERED_NO_COLLECTION", "DUPLICATE_TRACKING"];
 type Tab = "all" | TrackingAnomalyType;
@@ -64,6 +65,7 @@ function OrdersView() {
                   <span className="tabular-nums text-action-text">{formatKrw(o.totalKrw)}</span>
                   <Badge label={t(`order.status.${o.status}`)} />
                 </span>
+                <OrderRefundDetail orderId={o.id} />
               </Panel>
             )}
           />

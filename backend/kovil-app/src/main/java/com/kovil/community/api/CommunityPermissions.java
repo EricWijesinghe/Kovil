@@ -4,10 +4,11 @@ import com.kovil.shared.security.Actor;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 
-/** Buyer community writes. Mirrors the {@code community:write} row seeded by V2056. */
+/** Community permissions. Mirror the rows seeded by V2056 (write) and V10200 (moderate). */
 public final class CommunityPermissions {
 
   public static final String WRITE = "community:write";
+  public static final String MODERATE = "community:moderate";
 
   /** Viewer id for guests: real user ids start at 1. */
   public static final long NO_VIEWER = 0L;

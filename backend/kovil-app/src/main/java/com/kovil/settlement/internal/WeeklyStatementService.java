@@ -4,6 +4,7 @@ import static com.kovil.settlement.internal.LedgerAccounts.PAYOUT_CLEARING;
 import static com.kovil.settlement.internal.LedgerAccounts.PG_CLEARING;
 import static com.kovil.settlement.internal.LedgerAccounts.PLATFORM_FEE_REVENUE;
 
+import com.kovil.settlement.api.SettlementDtos.SellerWeekLine;
 import com.kovil.settlement.api.SettlementDtos.WeeklyStatement;
 import com.kovil.settlement.internal.WeeklyStatementRepository.LedgerSum;
 import java.time.DayOfWeek;
@@ -44,6 +45,14 @@ public class WeeklyStatementService {
         repository.sumsPostedBetween(
             start.atStartOfDay(KST).toInstant(), end.atStartOfDay(KST).toInstant());
     return summarize(start, end, sums);
+  }
+
+  /** Per-seller lines for the Monday-to-Monday week that contains {@code anyDay}. */
+  public List<SellerWeekLine> sellerWeek(LocalDate anyDay) {
+    LocalDate start = anyDay.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+    LocalDate end = start.plusWeeks(1);
+    return repository.sellerLinesBetween(
+        start.atStartOfDay(KST).toInstant(), end.atStartOfDay(KST).toInstant());
   }
 
   /** Pure aggregation of ledger sums, split out so it is testable against a fixture. */

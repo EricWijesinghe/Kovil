@@ -38,6 +38,7 @@ const NAV = [
   { key: "media", icon: "image", to: "/media/moderation", label: "media.title" },
   { key: "userLookup", icon: "search", to: "/user-lookup", label: "lookup.title" },
   { key: "chatEscalations", icon: "alert", to: "/chat/escalations", label: "chatDeadline.navLabel" },
+  { key: "community", icon: "warn", to: "/community", label: "communityAdmin.title" },
   { key: "settings", icon: "settings", to: "/settings", label: "o.settings" },
   { key: "health", icon: "health", to: "/health", label: "health.title" },
 ] as const satisfies readonly { key: ScreenKey; to: string; label: string; icon: IconName }[];

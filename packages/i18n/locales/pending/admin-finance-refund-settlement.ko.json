@@ -23,6 +23,24 @@
       "payable": "판매자 정산금",
       "payout": "지급 신청액",
       "net": "지급 예정 잔액"
+    },
+    "sellers": {
+      "empty": "이번 주 주문이 있는 판매자가 없어요.",
+      "propose": "지급 요청 ({count}곳)",
+      "proposed": "{count}곳 지급 요청을 만들었어요. 지급 화면에서 승인하세요.",
+      "seller": "판매자",
+      "orders": "건수",
+      "gross": "판매금액",
+      "commission": "판매수수료",
+      "pgFee": "결제수수료",
+      "held": "보류",
+      "payout": "지급액"
+    }
+  },
+  "ao": {
+    "refund": {
+      "toggle": "환불 정보",
+      "none": "이 주문의 결제 내역이 없어요."
     }
   }
 }

@@ -2265,5 +2265,30 @@
     "reasonTitle": "{role} 역할로 변경할까요?",
     "reasonBody": "{name}님은 즉시 {role} 권한을 갖습니다. 변경 사유를 입력하세요.",
     "confirm": "역할 변경"
+  },
+  "communityAdmin": {
+    "title": "커뮤니티 신고·제재",
+    "empty": "처리할 신고 글이 없어요.",
+    "kind": {
+      "OOTD": "OOTD",
+      "QUESTION": "질문"
+    },
+    "status": {
+      "VISIBLE": "공개",
+      "HIDDEN": "숨김",
+      "DELETED": "삭제"
+    },
+    "reports": "신고 {count}건",
+    "author": "작성자 {id}",
+    "latestReason": "최근 사유: {reason}",
+    "keep": "유지",
+    "restore": "복구",
+    "reason": "사유 (필수)",
+    "hide": "숨김",
+    "remove": "삭제·포인트 회수",
+    "sanction": {
+      "POSTING_LIMIT": "글쓰기 제한 (7일)",
+      "SUSPENSION": "작성자 정지"
+    }
   }
 }

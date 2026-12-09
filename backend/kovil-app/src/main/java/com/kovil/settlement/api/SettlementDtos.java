@@ -95,4 +95,17 @@ public final class SettlementDtos {
       long sellerPayableKrw,
       long payoutKrw,
       long netPayableKrw) {}
+
+  /**
+   * One seller's week for the admin payout run (Asia/Seoul, Monday to Monday). orders excludes
+   * reversed lines; heldKrw is payable still pending release; payoutKrw is released payable.
+   */
+  public record SellerWeekLine(
+      long sellerId,
+      int orders,
+      long grossKrw,
+      long commissionKrw,
+      long pgFeeKrw,
+      long heldKrw,
+      long payoutKrw) {}
 }

@@ -4,12 +4,14 @@ import static com.kovil.settlement.api.SettlementPermissions.FINANCE_SETTLEMENT_
 import static com.kovil.settlement.api.SettlementPermissions.RECONCILE;
 
 import com.kovil.settlement.api.SettlementDtos.ReconciliationReport;
+import com.kovil.settlement.api.SettlementDtos.SellerWeekLine;
 import com.kovil.settlement.api.SettlementDtos.WeeklyStatement;
 import com.kovil.settlement.internal.ReconciliationService;
 import com.kovil.settlement.internal.WeeklyStatementService;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.List;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -46,5 +48,15 @@ public class AdminSettlementController {
   @PreAuthorize("hasAuthority('" + FINANCE_SETTLEMENT_READ + "')")
   public WeeklyStatement weekly(@RequestParam(value = "date", required = false) LocalDate date) {
     return weekly.weekOf(date == null ? LocalDate.now(clock.withZone(KST)) : date);
+  }
+
+  /**
+   * Per-seller lines for the week containing {@code date} (default this week), for the payout run.
+   */
+  @GetMapping("/weekly/sellers")
+  @PreAuthorize("hasAuthority('" + FINANCE_SETTLEMENT_READ + "')")
+  public List<SellerWeekLine> weeklySellers(
+      @RequestParam(value = "date", required = false) LocalDate date) {
+    return weekly.sellerWeek(date == null ? LocalDate.now(clock.withZone(KST)) : date);
   }
 }

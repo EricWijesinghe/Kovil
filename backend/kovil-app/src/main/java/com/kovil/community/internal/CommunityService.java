@@ -41,10 +41,13 @@ public class CommunityService implements CommunityApi {
 
   private final CommunityRepository repo;
   private final RateLimiter rateLimiter;
+  private final CommunityModerationService moderation;
 
-  CommunityService(CommunityRepository repo, RateLimiter rateLimiter) {
+  CommunityService(
+      CommunityRepository repo, RateLimiter rateLimiter, CommunityModerationService moderation) {
     this.repo = repo;
     this.rateLimiter = rateLimiter;
+    this.moderation = moderation;
   }
 
   @Override
@@ -79,6 +82,7 @@ public class CommunityService implements CommunityApi {
   @Transactional
   public UUID createPost(long authorId, NewPost request) {
     rateLimiter.consume(String.valueOf(authorId), WRITE_RULE);
+    moderation.requireCanPost(authorId);
     String kind = kindOf(request.kind());
     String body = cleanText(request.body(), MAX_POST_BODY);
     String photo = RequestParams.blankToNull(request.photoKey());
@@ -139,6 +143,7 @@ public class CommunityService implements CommunityApi {
   @Transactional
   public UUID addComment(long authorId, UUID postId, NewComment request) {
     rateLimiter.consume(String.valueOf(authorId), WRITE_RULE);
+    moderation.requireCanPost(authorId);
     PostRef post = visiblePost(postId);
     String body = cleanText(request.body(), MAX_COMMENT_BODY);
     UUID publicId = Ids.newUuidV7();

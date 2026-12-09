@@ -69,6 +69,7 @@ export const SCREEN_MIN_ROLE = {
   media: "STAFF",
   userLookup: "STAFF",
   chatEscalations: "STAFF",
+  community: "STAFF",
 } as const satisfies Record<string, Role>;
 
 export type ScreenKey = keyof typeof SCREEN_MIN_ROLE;

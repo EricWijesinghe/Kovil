@@ -1,5 +1,6 @@
 package com.kovil.loyalty.internal;
 
+import com.kovil.community.api.CommunityEvents;
 import com.kovil.order.api.OrderEvents;
 import com.kovil.payment.api.PaymentEvents;
 import com.kovil.referral.api.ReferralEvents;
@@ -44,6 +45,11 @@ class LoyaltyListeners {
   @EventListener
   void onReviewDeleted(ReviewEvents.ReviewDeleted event) {
     activity.reclaimReview(event.userId(), event.orderId(), event.productId(), clock.instant());
+  }
+
+  @EventListener
+  void onCommunityPostRemoved(CommunityEvents.PostRemoved event) {
+    activity.reclaimOotd(event.authorId(), event.postId());
   }
 
   @EventListener

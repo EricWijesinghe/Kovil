@@ -4,7 +4,7 @@ import { stepUpHeaders, type StepUpIssued } from "../auth/stepUp";
 import type {
   AdminMeDto, AdminUser, AdminUserDto, AuditEntry, ChangeRequest, KpiSummary, LoginChallenge,
   AdminOrderItem, ExceptionRefundBody, Me, Page, PaymentExceptionRow, PaymentRefunds, Payout, VirtualAccountRow, PayoutStatus, ReconciliationReport, WeeklyStatement, ReviewDetail, ReviewItem, SellerItem, SettingItem,
-  TrackingAnomalyItem, TrackingAnomalyType,
+  TrackingAnomalyItem, TrackingAnomalyType, SellerWeekLine,
   FeeChangeResult, FeeVersion, PaymentFee, PaymentFeeMethod,
 } from "./types";
 
@@ -86,6 +86,7 @@ export const createAdminApi = (api: ApiClient) => ({
   refundException: (id: string, body: ExceptionRefundBody, stepUpToken?: string) =>
     api.send<void>("POST", `/v1/admin/payments/exceptions/${id}/refund`, body, stepUpHeaders(stepUpToken)),
   weeklyStatement: (date?: string) => api.get<WeeklyStatement>("/v1/admin/settlement/weekly", { date }),
+  weeklySellers: (date?: string) => api.get<SellerWeekLine[]>("/v1/admin/settlement/weekly/sellers", { date }),
 
   settings: () => api.get<SettingItem[]>("/v1/admin/settings"),
   saveSetting: (key: string, value: string, stepUpToken?: string) =>

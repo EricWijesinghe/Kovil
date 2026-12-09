@@ -2,12 +2,13 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../api/instance";
 import { errorMessage } from "../api/errors";
-import { formatKrw } from "../i18n/format";
+import { formatDateTime, formatKrw } from "../i18n/format";
 import { t } from "../i18n/useT";
 import { reportDateParam } from "../payouts/payoutRules";
 import { Gate } from "../ui/Gate";
 import { Badge, Button, EmptyState, Failed, Field, Loading, PageTitle, Panel } from "../ui/primitives";
 import { ExceptionQueuePanel, VirtualAccountPanel } from "./FinancePayments";
+import { WeeklySellerTable } from "./WeeklySellerTable";
 
 export function FinanceScreen() {
   return <Gate min="ADMIN">{() => <FinanceView />}</Gate>;
@@ -74,7 +75,7 @@ function RefundLookupPanel() {
               </span>
               {p.refunds.map((r) => (
                 <span key={r.refundId} className="text-sm tabular-nums">
-                  {formatKrw(r.amountKrw)} · {t("fin.refunds.approvalNo")}: {r.approvalNo ?? "-"}
+                  {formatKrw(r.amountKrw)} · {formatDateTime(r.createdAt)} · {t("fin.refunds.approvalNo")}: {r.approvalNo ?? "-"}
                 </span>
               ))}
               <Button variant="ghost" disabled={p.refunds.length === 0} onClick={() => void resend(p.paymentId)}>
@@ -125,6 +126,7 @@ function WeeklyStatementPanel() {
           ))}
         </div>
       ) : null}
+      {run ? <WeeklySellerTable date={reportDateParam(date)} /> : null}
     </Panel>
   );
 }
