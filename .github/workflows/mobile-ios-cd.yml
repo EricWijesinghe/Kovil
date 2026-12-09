@@ -57,6 +57,8 @@ jobs:
       KOVIL_EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID }}
       EXPO_ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       EXPO_ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      EXPO_APPLE_TEAM_ID: ${{ vars.KOVIL_APPLE_TEAM_ID }}
+      EXPO_APPLE_TEAM_TYPE: INDIVIDUAL
       ASC_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
