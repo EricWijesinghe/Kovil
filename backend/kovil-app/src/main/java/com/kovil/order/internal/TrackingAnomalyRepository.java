@@ -21,7 +21,7 @@ class TrackingAnomalyRepository {
           + " EXISTS (SELECT 1 FROM shipment_event e WHERE e.shipment_id = sh.id"
           + " AND e.status IN ('IN_TRANSIT', 'OUT_FOR_DELIVERY')) AS collected,"
           + " CASE WHEN so.tracking_no IS NULL THEN 0 ELSE"
-          + " (SELECT count(*) FROM seller_orders d WHERE d.tracking_no = so.tracking_no) END"
+          + " (SELECT count(DISTINCT (o2.buyer_id, o2.address_id)) FROM seller_orders d JOIN orders o2 ON o2.id = d.order_id WHERE d.tracking_no = so.tracking_no) END"
           + " AS tracking_uses"
           + " FROM seller_orders so"
           + " JOIN orders o ON o.id = so.order_id"

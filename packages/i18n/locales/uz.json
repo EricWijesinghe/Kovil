@@ -97,7 +97,6 @@
     "queueEmpty": "Navbat bo‘sh",
     "noAccess": "Bu hisobda operatsiyalarga kirish yo‘q",
     "searchUsers": "Telefon yoki ism bo‘yicha qidirish",
-    "marketing": "Marketing · reklama bloklari",
     "newTile": "Yangi blok",
     "tileTitle": "Sarlavha",
     "tileSubtitle": "Kichik sarlavha",
@@ -183,16 +182,6 @@
     "orderBuyer": "Xaridor",
     "orderTotal": "Jami",
     "orderPlaced": "Joylangan",
-    "campaignNew": "Yangi kampaniya",
-    "campaignBudget": "Byudjet (KRW)",
-    "campaignStart": "Boshlanadi",
-    "campaignEnd": "Tugaydi",
-    "campaignHtml": "Marketing HTML (faqat HTML + CSS)",
-    "campaignHtmlHint": "Nashr qilishda skriptlar, iframe va hodisa atributlari olib tashlanadi.",
-    "campaignPreview": "Oldindan ko‘rish (xavfsiz qutida, alohida domen)",
-    "campaignSave": "Qoralamani saqlash",
-    "campaignActive": "Faol",
-    "campaignEnded": "Tugagan",
     "auditActor": "Bajaruvchi ID",
     "auditAction": "Harakat",
     "auditFrom": "Dan",
@@ -206,7 +195,6 @@
     "statusActive": "Faol",
     "statusSuspended": "To‘xtatilgan",
     "userSearch": "Ism yoki telefon bo‘yicha qidirish",
-    "campaignTitle": "Sarlavha",
     "more": "Yana yuklash"
   },
   "w": {
@@ -265,10 +253,6 @@
     },
     "news": {
       "title": "Yangiliklar"
-    },
-    "campaign": {
-      "sponsored": "Homiylik",
-      "frameTitle": "{title}"
     },
     "consent": {
       "title": "Cookie va tahlil",
@@ -329,7 +313,6 @@
     "tagline": "Yangi uslublar, adolatli narxlar",
     "seeNew": "Yangi kelganlarni ko‘rish",
     "bannerSlot": "Kampaniya banneri",
-    "sponsoredLabel": "Homiylik",
     "empty": "Bu yerda hali hech narsa yo‘q",
     "loadError": "Yuklab bo‘lmadi. Internet aloqasini tekshiring.",
     "retry": "Qayta urinib ko‘ring",
@@ -697,101 +680,10 @@
     "unbalanced": "Balanssiz yozuvlar (0 bo‘lishi kerak)"
   },
   "gr": {
-    "ads": {
-      "title": "Reklama kampaniyalari",
-      "empty": "Hali kampaniyalar yo‘q."
-    },
-    "campaign": {
-      "new": "Yangi kampaniya",
-      "detail": "Kampaniya",
-      "status": "Holat",
-      "name": "Kampaniya nomi",
-      "owner": "Egasi turi",
-      "ownerId": "Egasi ID",
-      "partnerId": "Hamkor ID (hamkor va CPA uchun majburiy)",
-      "pricing": "Narx modeli",
-      "bid": "Bosish uchun maksimal stavka (KRW)",
-      "cpaCap": "CPA chegarasi (KRW)",
-      "budget": "Byudjet (KRW)",
-      "pacing": "Sarflash tezligi",
-      "start": "Boshlanadi",
-      "end": "Tugaydi",
-      "save": "Kampaniya yaratish"
-    },
-    "owner": {
-      "STAFF": "Xodim",
-      "SELLER": "Sotuvchi",
-      "PARTNER": "Hamkor"
-    },
-    "pricing": {
-      "CPC": "Bosish uchun to‘lov",
-      "FIXED": "Qat’iy (ko‘rish uchun)",
-      "CPA": "Xarid uchun to‘lov (CPA)"
-    },
-    "pacing": {
-      "EVEN": "Teng taqsimlash",
-      "ASAP": "Imkon qadar tezroq"
-    },
     "status": {
-      "ACTIVE": "Faol",
-      "PAUSED": "To‘xtatilgan",
-      "ENDED": "Tugagan",
       "DRAFT": "Qoralama",
       "PUBLISHED": "Nashr qilingan",
       "ARCHIVED": "Arxivlangan"
-    },
-    "flight": {
-      "title": "Joylashuvlar",
-      "hint": "Har bir reys kampaniyani bitta joylashuvga qo‘yadi.",
-      "placement": "Joylashuv",
-      "locales": "Tillar",
-      "localesHint": "Vergul bilan ajrating; bo‘sh bo‘lsa, barcha tillarda",
-      "weight": "Og‘irlik (1–1000)",
-      "add": "Joylashuv qo‘shish",
-      "added": "Ushbu sessiyada qo‘shilgan joylashuvlar: {count}"
-    },
-    "placement": {
-      "HOME_BANNER": "Bosh sahifa banneri",
-      "CATEGORY_BANNER": "Kategoriya banneri",
-      "SEARCH_BANNER": "Qidiruv banneri",
-      "CAMPAIGN_LANDING": "Kampaniya sahifasi",
-      "SELLER_PROMOTION": "Sotuvchi reklamasi",
-      "SPONSORED_PRODUCT": "Homiylik mahsuloti",
-      "SPONSORED_CATEGORY": "Homiylik kategoriyasi"
-    },
-    "creative": {
-      "title": "Kreativlar",
-      "new": "Yangi kreativ",
-      "empty": "Hali kreativlar yo‘q.",
-      "kind": "Kreativ turi",
-      "block": "Blok",
-      "html": "HTML",
-      "variant": "Variant (A/B belgisi)",
-      "locale": "Til",
-      "headline": "Sarlavha (60 gacha)",
-      "cta": "Tugma matni (20 gacha)",
-      "imageUrl": "Rasm havolasi (https)",
-      "ctaUrl": "Tugma havolasi (https)",
-      "save": "Tekshiruvga yuborish",
-      "previewTitle": "Kreativ oldindan ko‘rish (xavfsiz qutida, skriptsiz)"
-    },
-    "review": {
-      "REVIEW": "Tekshiruvda",
-      "APPROVED": "Tasdiqlangan",
-      "REJECTED": "Rad etilgan",
-      "approve": "Tasdiqlash",
-      "reject": "Rad etish"
-    },
-    "ab": {
-      "title": "A/B natijalari",
-      "empty": "Hali variant natijalari yo‘q.",
-      "caption": "A/B variant natijalari",
-      "variant": "Variant",
-      "impressions": "Ko‘rishlar",
-      "clicks": "Bosishlar",
-      "ctr": "CTR",
-      "cvr": "CVR",
-      "cpa": "CPA"
     },
     "cms": {
       "title": "Sarlavha",
@@ -824,22 +716,6 @@
       "landing": "Landing"
     },
     "err": {
-      "name": "Kampaniya nomini kiriting (120 gacha)",
-      "owner": "Egasi ID ni kiriting",
-      "budget": "Byudjet kamida 1 KRW bo‘lishi kerak",
-      "bid": "Maksimal stavka kamida 1 KRW bo‘lishi kerak",
-      "partner": "Hamkor ID kerak",
-      "cpaCap": "CPA chegarasi kamida 1 KRW bo‘lishi kerak",
-      "schedule": "Tugash vaqti boshlanish vaqtidan keyin bo‘lishi kerak",
-      "variant": "Variant: lotin harflari, raqamlar, _ yoki - (16 gacha)",
-      "headline": "Sarlavha majburiy (60 gacha)",
-      "cta": "Tugma matni 20 belgidan oshmasin",
-      "imageUrl": "Rasm havolasi https bo‘lishi kerak",
-      "ctaUrl": "Tugma havolasi https bo‘lishi kerak",
-      "htmlScript": "Skriptlar va javascript: havolalari ruxsat etilmaydi",
-      "htmlFrame": "Iframe va o‘rnatilgan obyektlar ruxsat etilmaydi",
-      "htmlHandler": "Satr ichidagi hodisa ishlovchilari (on*) ruxsat etilmaydi",
-      "htmlSize": "HTML 200 KB dan oshmasligi kerak",
       "slug": "Slug: kichik lotin harflari, raqamlar, defislar (96 gacha)",
       "titleRequired": {
         "en": "Inglizcha sarlavha majburiy",
@@ -852,7 +728,6 @@
       "bodyBlocks": "Matnda 100 tagacha blok bo‘lishi mumkin"
     },
     "nav": {
-      "ads": "Reklama",
       "cms": "Kontent"
     }
   },
@@ -1695,8 +1570,6 @@
       "conversion": "Konversiya",
       "payoutPending": "Kutilayotgan to‘lovlar",
       "payoutSent": "Yuborilgan",
-      "adSpend": "Reklama xarajati",
-      "adSpendSoon": "Reklama platformasi bilan birga mavjud bo‘ladi",
       "questions": "Javob berilmagan savollar"
     },
     "ship": {
@@ -1995,7 +1868,6 @@
       "shipping": "Yetkazib berish va kuryerlar",
       "returns": "Qaytarishlar",
       "promo": "Aksiyalar, kuponlar va ballar",
-      "ads": "Reklama",
       "notify": "Bildirishnomalar",
       "i18n": "Tillar",
       "search": "Qidiruv va tavsiyalar",
@@ -2084,11 +1956,5 @@
       "lockoutGuard": "Bu sizni konsoldan qulflab qo‘yishi mumkin. Joriy IP ni saqlang yoki avval TOTP ulang.",
       "allowlistInvalid": "Bir yoki bir nechta IP diapazoni to‘g‘ri CIDR emas."
     }
-  },
-  "launchAd": {
-    "label": "Reklama",
-    "hideToday": "Bugun ko‘rsatilmasin",
-    "skip": "O‘tkazib yuborish",
-    "skipIn": "{seconds} soniyadan keyin o‘tkazish"
   }
 }
