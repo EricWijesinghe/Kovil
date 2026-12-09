@@ -61,7 +61,7 @@ export function SellerOrders({ locale, initialTab = "new" }: { locale: Locale; i
     const done = new Set(ids);
     setState((prev) =>
       prev.status === "ready"
-        ? { status: "ready", orders: prev.orders.map((o) => (done.has(o.id) ? { ...o, status: "PREPARING" } : o)) }
+        ? { ...prev, orders: prev.orders.map((o) => (done.has(o.id) ? { ...o, status: "PREPARING" } : o)) }
         : prev,
     );
     setSelected(new Set());
