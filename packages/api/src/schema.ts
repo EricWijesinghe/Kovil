@@ -2632,6 +2632,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/likes/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Wishlist size for the profile counter */
+        get: operations["countLikedProducts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me/likes": {
         parameters: {
             query?: never;
@@ -4642,6 +4659,8 @@ export interface components {
             icon?: string | null;
             /** @description Storage key of the category photo circle image; null until ops uploads one */
             coverImageKey?: string | null;
+            /** @description Resized photo circle URL when the cover is an absolute or same-zone source; null otherwise */
+            coverImageUrl?: string | null;
             children: components["schemas"]["Category"][];
         };
         ProductSummary: {
@@ -6116,6 +6135,19 @@ export interface components {
             likeCount: number;
             /** Format: date-time */
             likedAt: string;
+            /** Format: int64 */
+            compareAtKrw?: number | null;
+            /** @description First product photo; null when the product has none */
+            thumbnailUrl?: string | null;
+            /** @description True when no variant has sellable stock */
+            soldOut: boolean;
+        };
+        LikeCount: {
+            /**
+             * Format: int64
+             * @description Number of products on the caller's wishlist
+             */
+            count: number;
         };
         LikedProductPage: {
             items: components["schemas"]["LikedProduct"][];
@@ -6159,6 +6191,10 @@ export interface components {
             body: string;
             /** @description In-app path only */
             deepLink?: string | null;
+            /** @description Https product photo on wishlist deal rows; null otherwise */
+            imageUrl?: string | null;
+            /** @description Discount rate shown in pink on wishlist deal rows */
+            discountPercent?: number | null;
             /** Format: date-time */
             createdAt: string;
             read: boolean;
@@ -7346,7 +7382,7 @@ export interface operations {
                 /** @description Skip the typo correction and search the text as typed (first page only) */
                 exact?: boolean;
                 /** @description RELEVANCE is the default when q is set. The sort is part of the opaque cursor; do not reuse a cursor across sorts. */
-                sort?: "RELEVANCE" | "NEWEST" | "PRICE_ASC" | "PRICE_DESC" | "POPULAR";
+                sort?: "RELEVANCE" | "NEWEST" | "PRICE_ASC" | "PRICE_DESC" | "POPULAR" | "REVIEWS";
             };
             header?: never;
             path?: never;
@@ -11475,6 +11511,26 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    countLikedProducts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Wishlist count */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LikeCount"];
+                };
             };
         };
     };

@@ -7,14 +7,8 @@ import { readStoredLocale, writeStoredLocale } from "./localeChoice";
 
 import pendingEn from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.en.json";
 import pendingKo from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.ko.json";
-import categoryEn from "@kovil/i18n/locales/pending/c1-browse-pdp-03-category-sort-filter.en.json";
-import categoryKo from "@kovil/i18n/locales/pending/c1-browse-pdp-03-category-sort-filter.ko.json";
 import couponsEn from "@kovil/i18n/locales/pending/p2-growth-coupons.en.json";
 import couponsKo from "@kovil/i18n/locales/pending/p2-growth-coupons.ko.json";
-import wishlistEn from "@kovil/i18n/locales/pending/c1-browse-pdp-06-wishlist-cosmetics.en.json";
-import wishlistKo from "@kovil/i18n/locales/pending/c1-browse-pdp-06-wishlist-cosmetics.ko.json";
-import browseSearchEn from "@kovil/i18n/locales/pending/c1-browse-pdp-02-search.en.json";
-import browseSearchKo from "@kovil/i18n/locales/pending/c1-browse-pdp-02-search.ko.json";
 import searchEn from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.en.json";
 import searchKo from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.ko.json";
 import pointsModelEn from "@kovil/i18n/locales/pending/c3-points-model-mismatch.en.json";
@@ -43,8 +37,36 @@ function flattenAll(parts: Record<string, unknown>[]): Dict {
 }
 
 const BUILTIN: Partial<Record<Locale, Dict>> = {
-  en: flattenAll([en, pendingEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, quizEn, signupEn, authEn, pointsModelEn, chatUiEn, buyerChatEn, optionsShareChatEn, languageFirstEn, addrNotifySettingsEn]),
-  ko: flattenAll([ko, pendingKo, categoryKo, couponsKo, wishlistKo, searchKo, browseSearchKo, quizKo, signupKo, authKo, pointsModelKo, chatUiKo, buyerChatKo, optionsShareChatKo, languageFirstKo, addrNotifySettingsKo]),
+  en: flattenAll([
+    en,
+    pendingEn,
+    couponsEn,
+    searchEn,
+    quizEn,
+    signupEn,
+    authEn,
+    pointsModelEn,
+    chatUiEn,
+    buyerChatEn,
+    optionsShareChatEn,
+    languageFirstEn,
+    addrNotifySettingsEn,
+  ]),
+  ko: flattenAll([
+    ko,
+    pendingKo,
+    couponsKo,
+    searchKo,
+    quizKo,
+    signupKo,
+    authKo,
+    pointsModelKo,
+    chatUiKo,
+    buyerChatKo,
+    optionsShareChatKo,
+    languageFirstKo,
+    addrNotifySettingsKo,
+  ]),
 };
 // Seller-mode strings are not needed on the buyer home route, so they load after mount as their own chunk (web bundle budget).
 const SELLER_DEFERRED: Record<"en" | "ko", () => Promise<Dict[]>> = {
@@ -93,23 +115,36 @@ function deviceLocales(): string[] {
 }
 
 export function I18nProvider({ children, initial }: { children: ReactNode; initial?: Locale }) {
-  const [locale, setLocaleState] = useState<Locale>(initial ?? readStoredLocale() ?? pickLocale(deviceLocales()));
+  const [locale, setLocaleState] = useState<Locale>(
+    initial ?? readStoredLocale() ?? pickLocale(deviceLocales()),
+  );
   const [dicts, setDicts] = useState<Partial<Record<Locale, Dict>>>(BUILTIN);
 
   useEffect(() => {
     let live = true;
     void Promise.all([DEFERRED.en(), DEFERRED.ko(), SELLER_DEFERRED.en(), SELLER_DEFERRED.ko()]).then(([en, ko, sellerEn, sellerKo]) => {
-      if (live) setDicts((d) => ({ ...d, en: { ...d.en, ...flatten(en.default), ...Object.assign({}, ...sellerEn) }, ko: { ...d.ko, ...flatten(ko.default), ...Object.assign({}, ...sellerKo) } }));
+      if (live)
+        setDicts((d) => ({
+          ...d,
+          en: { ...d.en, ...flatten(en.default), ...Object.assign({}, ...sellerEn) },
+          ko: { ...d.ko, ...flatten(ko.default), ...Object.assign({}, ...sellerKo) },
+        }));
     });
-    return () => { live = false; };
+    return () => {
+      live = false;
+    };
   }, []);
 
   useEffect(() => {
     const loader = LOADERS[locale];
     if (!loader || dicts[locale]) return;
     let live = true;
-    void loader().then((m) => { if (live) setDicts((d) => ({ ...d, [locale]: flatten(m.default) })); });
-    return () => { live = false; };
+    void loader().then((m) => {
+      if (live) setDicts((d) => ({ ...d, [locale]: flatten(m.default) }));
+    });
+    return () => {
+      live = false;
+    };
   }, [locale, dicts]);
 
   useEffect(() => {

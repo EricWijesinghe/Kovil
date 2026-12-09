@@ -26,27 +26,34 @@ test.fixme("step 03 · c-home-guest · guest home shows feed and signup coupon b
   await expect(page.getByText(/welcome coupon|sign up/i).first()).toBeVisible();
 });
 
-// fixme: not on main: getByRole('tab', { name: 'Women' }) missing in demo export
-test.fixme("step 04 · c-category · categories show vertical main tabs and subcategory grid", async ({ page }) => {
+test("step 04 · c-category · categories show vertical main tabs and subcategory grid", async ({ page }) => {
   await openDemo(page, BROWSE_PATH);
   await expect(page.getByRole("tab", { name: "Women" })).toBeVisible();
   await page.getByRole("tab", { name: "Outer" }).click();
   await expect(page.getByRole("button", { name: "Coats" })).toBeVisible();
 });
 
-// fixme: not on main: getByRole('tab', { name: 'Outer' }) missing in demo export
-test.fixme("step 05 · c-category-list · category list shows sort options", async ({ page }) => {
+test("step 05 · c-category-list · category list shows sort options", async ({ page }) => {
   await openDemo(page, BROWSE_PATH);
   await page.getByRole("tab", { name: "Outer" }).click();
   await page.getByRole("button", { name: "Coats" }).click();
   await page.getByRole("button", { name: /Sort/ }).click();
-  for (const option of ["Recommended", "New", "Popular", "Price"]) {
+  for (const option of [
+    "Recommended",
+    "New arrivals",
+    "Most popular",
+    "Price: low to high",
+    "Price: high to low",
+    "Most reviews",
+  ]) {
     await expect(page.getByRole("menuitem", { name: option })).toBeVisible();
   }
 });
 
 // fixme: not on main: getByRole('tab', { name: 'Outer' }) missing in demo export
-test.fixme("step 06 · c-filter-sheet · filter sheet shows my size, free shipping and live result count", async ({ page }) => {
+test.fixme("step 06 · c-filter-sheet · filter sheet shows my size, free shipping and live result count", async ({
+  page,
+}) => {
   await openDemo(page, BROWSE_PATH);
   await page.getByRole("tab", { name: "Outer" }).click();
   await page.getByRole("button", { name: "Coats" }).click();
@@ -58,7 +65,9 @@ test.fixme("step 06 · c-filter-sheet · filter sheet shows my size, free shippi
 });
 
 // fixme: not on main: getByRole('searchbox') missing in demo export
-test.fixme("step 07 · c-search · search before typing shows recent chips and popular terms", async ({ page }) => {
+test.fixme("step 07 · c-search · search before typing shows recent chips and popular terms", async ({
+  page,
+}) => {
   await openDemo(page, SEARCH_PATH);
   await expect(page.getByRole("searchbox")).toBeVisible();
   await expect(page.getByText("Recent")).toBeVisible();
@@ -73,8 +82,9 @@ test("step 08 · c-search-results · misspelled search shows one-line typo corre
   await expect(page.getByRole("button", { name: /Search cardigen instead/ })).toBeVisible();
 });
 
-// fixme: not on main: getByRole('searchbox') missing in demo export
-test.fixme("step 09 · c-search-empty · no results offers similar items and ask-the-community button", async ({ page }) => {
+test("step 09 · c-search-empty · no results offers similar items and ask-the-community button", async ({
+  page,
+}) => {
   await openDemo(page, SEARCH_PATH);
   await page.getByRole("searchbox").fill("hanbok jacket wool");
   await page.keyboard.press("Enter");
@@ -83,7 +93,9 @@ test.fixme("step 09 · c-search-empty · no results offers similar items and ask
 });
 
 // fixme: not on main: getByRole('tab', { name: 'Details' }) missing in demo export
-test.fixme("step 10 · c-product · product detail shows Details tab with translated description", async ({ page }) => {
+test.fixme("step 10 · c-product · product detail shows Details tab with translated description", async ({
+  page,
+}) => {
   await openDemo(page, PRODUCT_PATH);
   await expect(page.getByRole("tab", { name: "Details" })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByText(/soft wool-blend coat/i)).toBeVisible();
@@ -97,7 +109,9 @@ test.fixme("step 11 · c-product-original · product detail Korean original view
 });
 
 // fixme: not on main: getByRole('tab', { name: 'Size' }) missing in demo export
-test.fixme("step 12 · c-product-size · product detail size table shows US size with KR size", async ({ page }) => {
+test.fixme("step 12 · c-product-size · product detail size table shows US size with KR size", async ({
+  page,
+}) => {
   await openDemo(page, PRODUCT_PATH);
   await page.getByRole("tab", { name: "Size" }).click();
   await expect(page.getByText("KR 55").first()).toBeVisible();
@@ -107,7 +121,12 @@ test.fixme("step 12 · c-product-size · product detail size table shows US size
 test.fixme("step 13 · c-product-reviews · product detail reviews tab", async ({ page }) => {
   await openDemo(page, PRODUCT_PATH);
   await page.getByRole("tab", { name: "Reviews" }).click();
-  await expect(page.getByRole("tabpanel").getByText(/review/i).first()).toBeVisible();
+  await expect(
+    page
+      .getByRole("tabpanel")
+      .getByText(/review/i)
+      .first(),
+  ).toBeVisible();
 });
 
 // fixme: OOTD tab on product detail not on main.
