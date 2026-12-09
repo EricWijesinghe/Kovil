@@ -7,8 +7,15 @@ import { useT } from "../../src/i18n";
 import { SearchEmptyResults } from "../../src/search/SearchEmptyResults";
 import { SearchEntryPanel } from "../../src/search/SearchEntryPanel";
 import { SearchFilterBar } from "../../src/search/SearchFilterBar";
-import { EMPTY_FILTERS, activeFilterCount, rememberSearch, type SearchFilters } from "../../src/search/searchFilters";
+import {
+  EMPTY_FILTERS,
+  activeFilterCount,
+  rememberSearch,
+  type SearchFilters,
+} from "../../src/search/searchFilters";
 import { useSearch } from "../../src/search/useSearch";
+import { LoginSheet } from "../../src/auth/LoginSheet";
+import { useSession } from "../../src/session/SessionProvider";
 
 const DEBOUNCE_MS = 250;
 
@@ -21,6 +28,8 @@ export default function SearchScreen() {
   const [input, setInput] = useState("");
   const [filters, setFilters] = useState<SearchFilters>(EMPTY_FILTERS);
   const [recent, setRecent] = useState<string[]>([]);
+  const { token } = useSession();
+  const [loginOpen, setLoginOpen] = useState(false);
   useEffect(() => {
     const id = setTimeout(() => setFilters((f) => ({ ...f, q: input.trim(), exact: false })), DEBOUNCE_MS);
     return () => clearTimeout(id);
@@ -42,7 +51,8 @@ export default function SearchScreen() {
             placeholder={t("shop.searchPlaceholder")}
             autoFocus
             returnKeyType="search"
-            accessibilityLabel={t("shop.search")}
+            role="searchbox"
+            accessibilityLabel={t("shop.searchLabel")}
           />
         </View>
         <Press onPress={() => router.back()} accessibilityLabel={t("shop.close")}>
@@ -54,37 +64,61 @@ export default function SearchScreen() {
       ) : (
         <>
           <SearchFilterBar filters={filters} facets={search.facets} onChange={setFilters} />
-          {search.loading ? <Loading /> : search.error ? (
+          {search.loading ? (
+            <Loading />
+          ) : search.error ? (
             <Failed text={t("shop.loadError")} retryLabel={t("shop.retry")} onRetry={search.reload} />
           ) : search.items.length === 0 ? (
             <SearchEmptyResults
               similar={search.similar}
               onOpen={(p) => router.replace(`/(shop)/product/${p.id}`)}
-              onAsk={() => router.push("/(shop)/write-question")}
+              onAsk={() => (token ? router.push("/(shop)/community/write-question") : setLoginOpen(true))}
             />
           ) : (
             <>
               {search.didYouMean ? (
-                <CorrectionNotice corrected={search.didYouMean} original={filters.q} onUseOriginal={() => setFilters({ ...filters, exact: true })} />
+                <CorrectionNotice
+                  corrected={search.didYouMean}
+                  original={filters.q}
+                  onUseOriginal={() => setFilters({ ...filters, exact: true })}
+                />
               ) : null}
               <ProductGrid items={search.items} onOpen={(p) => router.replace(`/(shop)/product/${p.id}`)} />
-              {search.hasMore ? <Button label={t("shop.searchFilter.loadMore")} kind="glass" busy={search.loadingMore} onPress={search.loadMore} /> : null}
+              {search.hasMore ? (
+                <Button
+                  label={t("shop.searchFilter.loadMore")}
+                  kind="glass"
+                  busy={search.loadingMore}
+                  onPress={search.loadMore}
+                />
+              ) : null}
             </>
           )}
         </>
       )}
+      <LoginSheet visible={loginOpen} onClose={() => setLoginOpen(false)} />
     </Screen>
   );
 }
 
 /** One line under the filters: what was searched instead, and a way back to the shopper's own spelling. */
-function CorrectionNotice({ corrected, original, onUseOriginal }: { corrected: string; original: string; onUseOriginal: () => void }) {
+function CorrectionNotice({
+  corrected,
+  original,
+  onUseOriginal,
+}: {
+  corrected: string;
+  original: string;
+  onUseOriginal: () => void;
+}) {
   const { t } = useT();
   return (
     <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.sm }}>
       <Txt variant="caption">{t("shop.search.correctedFor", { query: corrected })}</Txt>
       <Press onPress={onUseOriginal} accessibilityLabel={t("shop.search.insteadOf", { query: original })}>
-        <Txt variant="caption" tone={color.brand.text}>{t("shop.search.insteadOf", { query: original })}</Txt>
+        <Txt variant="caption" tone={color.brand.text}>
+          {t("shop.search.insteadOf", { query: original })}
+        </Txt>
       </Press>
     </View>
   );
