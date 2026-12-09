@@ -27,13 +27,10 @@ Design system: [`docs/design/company/`](docs/design/company/) (MVP scope, screen
 - Line icons at 1.8 px. No emoji in any interface.
 - Tokens live in [`packages/ui/tokens.json`](packages/ui/tokens.json) and are gated for WCAG 2.2 AA contrast.
 
-## Live demo
+## Live
 
-Demo data only. No backend and no payments. Built from `main` by [`pages-demo.yml`](.github/workflows/pages-demo.yml).
-
-- [Landing page](https://ericwijesinghe.github.io/Kovil/)
-- [Customer app](https://ericwijesinghe.github.io/Kovil/app/)
-- [Admin console](https://ericwijesinghe.github.io/Kovil/console/)
+- Site: https://kovilstyle.com
+- App: https://app.kovilstyle.com
 
 ## Architecture
 
