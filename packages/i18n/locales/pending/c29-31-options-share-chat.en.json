@@ -1,0 +1,14 @@
+{
+  "chat": {
+    "tab": "Chat",
+    "claimSummaryFailed": "Could not send the claim summary to the seller. Open the chat and send it again."
+  },
+  "shop": {
+    "changeOption": "Change option",
+    "changeOptionTitle": "Change option",
+    "changeOptionSave": "Save option"
+  },
+  "shareSheet": {
+    "toastCopied": "Link copied"
+  }
+}
