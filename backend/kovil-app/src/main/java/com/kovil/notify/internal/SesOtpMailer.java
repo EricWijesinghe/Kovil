@@ -27,6 +27,11 @@ class SesOtpMailer {
 
   /** Throws {@link DeliveryException} when SES rejects or is unreachable. */
   void send(String to, String code) {
+    sendText(to, SUBJECT, TEXT.formatted(code));
+  }
+
+  /** Plain-text mail for auth links. Throws {@link DeliveryException} like {@link #send}. */
+  void sendText(String to, String subject, String text) {
     SendEmailRequest request =
         SendEmailRequest.builder()
             .fromEmailAddress(from)
@@ -36,12 +41,12 @@ class SesOtpMailer {
                     c.simple(
                         s ->
                             s.subject(
-                                    sub -> sub.data(SUBJECT).charset(StandardCharsets.UTF_8.name()))
+                                    sub -> sub.data(subject).charset(StandardCharsets.UTF_8.name()))
                                 .body(
                                     b ->
                                         b.text(
                                             t ->
-                                                t.data(TEXT.formatted(code))
+                                                t.data(text)
                                                     .charset(StandardCharsets.UTF_8.name())))))
             .build();
     try {
