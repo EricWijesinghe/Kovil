@@ -47,11 +47,12 @@ function FeesView() {
   return (
     <>
       <PageTitle>{t("fees.title")}</PageTitle>
-      <div role="tablist" className="mb-4 flex flex-wrap gap-2">
+      <div role="tablist" className="mb-4 flex flex-wrap gap-1 border-b border-[#e5e5e5]">
         {(["commission", "payment", "history"] as const).map((k) => (
-          <Button key={k} role="tab" variant={k === tab ? "primary" : "ghost"} aria-selected={k === tab} onClick={() => setTab(k)}>
+          <button key={k} type="button" role="tab" aria-selected={k === tab} onClick={() => setTab(k)}
+            className={`-mb-px border-b-2 px-3.5 py-2.5 text-sm ${k === tab ? "border-ink font-bold text-ink" : "border-transparent text-[#777777]"}`}>
             {t(`fees.tab.${k}`)}
-          </Button>
+          </button>
         ))}
       </div>
       {tab === "commission" ? <CommissionPanel /> : null}
@@ -177,8 +178,8 @@ function FeeLines({ lines }: { lines: FeeLine[] }) {
         <thead>
           <tr className="text-left text-dim">
             <th scope="col">{t("fees.col.category")}</th>
-            <th scope="col">{t("fees.col.current")}</th>
-            <th scope="col">{t("fees.col.next")}</th>
+            <th scope="col" className="text-right">{t("fees.col.current")}</th>
+            <th scope="col" className="text-right">{t("fees.col.next")}</th>
             <th scope="col">{t("fees.col.date")}</th>
             <th scope="col">{t("fees.col.status")}</th>
             <th scope="col" />
@@ -227,8 +228,8 @@ function FeeLineRow({ line, now }: { line: FeeLine; now: Date }) {
     <>
       <tr className="align-middle">
         <td className="min-w-40 font-medium">{line.label}</td>
-        <td className="tabular-nums">{known ? `${bpToPercent(current)} %` : "—"}</td>
-        <td>
+        <td className="text-right tabular-nums">{known ? `${bpToPercent(current)} %` : "—"}</td>
+        <td className="text-right">
           <input
             type="number"
             inputMode="decimal"
