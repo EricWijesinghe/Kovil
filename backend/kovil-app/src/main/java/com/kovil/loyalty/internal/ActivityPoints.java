@@ -17,19 +17,19 @@ class ActivityPoints {
   private final LoyaltyLedger ledger;
   private final LoyaltyLedgerRepository ledgerRepo;
   private final LoyaltyQueryRepository queries;
-  private final LoyaltyPointsProperties props;
+  private final PointsPolicyStore policy;
   private final Clock clock;
 
   ActivityPoints(
       LoyaltyLedger ledger,
       LoyaltyLedgerRepository ledgerRepo,
       LoyaltyQueryRepository queries,
-      LoyaltyPointsProperties props,
+      PointsPolicyStore policy,
       Clock clock) {
     this.ledger = ledger;
     this.ledgerRepo = ledgerRepo;
     this.queries = queries;
-    this.props = props;
+    this.policy = policy;
     this.clock = clock;
   }
 
@@ -42,10 +42,11 @@ class ActivityPoints {
   }
 
   long reviewPoints(boolean withPhoto, int bodyLength) {
+    PointsPolicy p = policy.current();
     if (withPhoto) {
-      return props.reviewPhotoPoints();
+      return p.reviewPhotoPoints();
     }
-    return bodyLength >= props.reviewMinChars() ? props.reviewTextPoints() : 0L;
+    return bodyLength >= p.reviewMinChars() ? p.reviewTextPoints() : 0L;
   }
 
   /** Claws back the review's earn when deleted within the window; later deletes keep the points. */
@@ -62,12 +63,23 @@ class ActivityPoints {
     return reclaimWithin(userId, LoyaltyLedger.EARN_OOTD, ootdKey(postId), now);
   }
 
+  /** Staff hid the OOTD post: the earn comes back whenever it was made (spec 2.14). */
+  @Transactional
+  public boolean reclaimOotdHiddenByAdmin(long userId, UUID postId) {
+    String key = ootdKey(postId);
+    return queries
+        .earnedJournal(userId, LoyaltyLedger.EARN_OOTD, key)
+        .map(earned -> ledger.reverseEarned(userId, "reclaim:" + key, earned.points()))
+        .orElse(false);
+  }
+
   private boolean reclaimWithin(long userId, String kind, String key, Instant now) {
     return queries
         .earnedJournal(userId, kind, key)
         .filter(
             earned -> {
-              Instant end = earned.createdAt().plus(Duration.ofDays(props.reclaimWindowDays()));
+              Instant end =
+                  earned.createdAt().plus(Duration.ofDays(policy.current().reclaimWindowDays()));
               return !now.isAfter(end);
             })
         .map(earned -> ledger.reverseEarned(userId, "reclaim:" + key, earned.points()))
@@ -78,18 +90,20 @@ class ActivityPoints {
   @Transactional
   public boolean earnComment(long userId, long commentId) {
     ledgerRepo.lockActivity(userId);
+    PointsPolicy p = policy.current();
     Instant dayStart = LoyaltyPolicy.kstDayStart(clock.instant());
     if (queries.journalCountSince(userId, LoyaltyLedger.EARN_COMMENT, dayStart)
-        >= props.commentDailyMax()) {
+        >= p.commentDailyMax()) {
       return false;
     }
     return ledger.earn(
-        userId, LoyaltyLedger.EARN_COMMENT, "comment:" + commentId, props.commentPoints());
+        userId, LoyaltyLedger.EARN_COMMENT, "comment:" + commentId, p.commentPoints());
   }
 
   @Transactional
   public boolean earnOotd(long userId, UUID postId) {
-    return ledger.earn(userId, LoyaltyLedger.EARN_OOTD, ootdKey(postId), props.ootdPoints());
+    return ledger.earn(
+        userId, LoyaltyLedger.EARN_OOTD, ootdKey(postId), policy.current().ootdPoints());
   }
 
   static String reviewKey(UUID orderId, long productId) {

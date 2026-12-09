@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultMethod, orderMethods, paymentNotice, pgFeePercent, toSelection, type PayMethodCode } from "./methods";
+import { orderMethods, overseasNoticeKeys, paymentNotice, pgFeePercent, toSelection, type PayMethodCode } from "./methods";
 
 describe("toSelection", () => {
   it("maps both card codes to the standard CARD path", () => {
@@ -54,14 +54,16 @@ describe("pgFeePercent", () => {
   });
 });
 
-describe("defaultMethod", () => {
-  it("preselects the overseas card over the server preselection when offered", () => {
-    const methods = [{ method: "KOREAN_CARD" as const }, { method: "OVERSEAS_CARD" as const }];
-    expect(defaultMethod(methods, "KOREAN_CARD")).toBe("OVERSEAS_CARD");
+describe("overseasNoticeKeys", () => {
+  it("shows only the KRW charge until the notice is expanded", () => {
+    expect(overseasNoticeKeys(false)).toEqual(["payment.notice.krwCharge"]);
   });
 
-  it("falls back to the server preselection when the overseas card is not offered", () => {
-    expect(defaultMethod([{ method: "KOREAN_CARD" }], "KOREAN_CARD")).toBe("KOREAN_CARD");
-    expect(defaultMethod([], null)).toBeNull();
+  it("adds the refund and 3-D Secure detail when expanded", () => {
+    expect(overseasNoticeKeys(true)).toEqual([
+      "payment.notice.krwCharge",
+      "payment.notice.krwRefund",
+      "payment.notice.threeDs",
+    ]);
   });
 });
