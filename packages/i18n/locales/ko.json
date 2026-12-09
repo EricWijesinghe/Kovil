@@ -738,15 +738,29 @@
     "detail": "상세 주소",
     "save": "배송지 저장",
     "required": "입력을 확인해 주세요",
-    "phoneKrMobile": "한국 휴대폰 번호(010-xxxx-xxxx)를 입력해 주세요",
+    "phoneKrMobile": "국가번호를 고른 뒤 전화번호를 올바르게 입력해 주세요",
     "loadError": "배송지를 불러오지 못했습니다. 다시 시도해 주세요.",
     "saveError": "배송지를 저장하지 못했습니다. 다시 시도해 주세요.",
-    "limit": "배송지는 최대 20개까지 저장할 수 있습니다."
+    "limit": "배송지는 최대 20개까지 저장할 수 있습니다.",
+    "countryCode": "국가번호",
+    "phoneForeign": "해외 번호입니다. 문자나 전화가 닿지 않을 수 있으니 주문 전에 확인해 주세요.",
+    "detailNumbersOnly": "동·호수는 숫자만 입력해 주세요. 예: 101-1203"
   },
   "order": {
     "checkout": "결제하기",
     "address": "배송지",
     "addressPlaceholder": "배송지 선택은 주소 기능과 함께 제공됩니다. 배송지를 고르기 전까지 결제할 수 없습니다.",
+    "memo": {
+      "title": "택배 기사님께 전할 메모",
+      "note": "송장에 한국어로 찍혀 기사님께 전달됩니다.",
+      "LEAVE_AT_DOOR": "문 앞에 놓아 주세요",
+      "LEAVE_WITH_SECURITY": "경비실에 맡겨 주세요",
+      "TEXT_INSTEAD_OF_CALL": "전화 대신 문자 주세요",
+      "CALL_BEFORE_DELIVERY": "배송 전에 전화 주세요",
+      "entrance": "공동현관 비밀번호 (선택)",
+      "entranceInvalid": "영문, 숫자, *, # 을 20자 이내로 입력해 주세요",
+      "detailWarning": "배송지 상세주소에 영문이 있습니다. 주문 전에 숫자만 입력하도록 수정해 주세요."
+    },
     "selectAddress": "배송지 선택 (준비 중)",
     "paying": "결제창을 여는 중…",
     "payNow": "결제하기",

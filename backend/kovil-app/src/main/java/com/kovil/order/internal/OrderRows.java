@@ -25,7 +25,7 @@ final class OrderRows {
   record PackingKey(long buyerId, UUID addressId) {}
 
   /** A seller group due for shipping, with the recipient needed for the courier label. */
-  record LabelRow(UUID sellerOrderId, long buyerId, UUID addressId) {}
+  record LabelRow(UUID sellerOrderId, long buyerId, UUID addressId, String deliveryMessage) {}
 
   record SellerOrderRow(
       UUID id,
