@@ -116,6 +116,7 @@ export default function CheckoutScreen() {
       {sellers.map((seller) => (
         <SellerCheckoutBlock key={seller.sellerId} seller={seller} />
       ))}
+      <Txt variant="caption" faint>{t("shop.intermediary")}</Txt>
       <CouponApplyPanel coupons={usable} selected={couponIds} onChange={changeCoupons} />
       {balance && balance.balance > 0 ? (
         <PointsInputBlock balance={balance.balance} itemsKrw={total} value={points} onChange={changePoints} />
