@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { FLOW_USE, fixme, openDemo } from "./flow-helpers";
+import { FLOW_USE, ORDER_PATH, PRODUCT_ID, fixme, openSignedIn, orderAt } from "./flow-helpers";
 
 // Flow 6 (flows.csv, "Shipping → purchase confirmation → review and OOTD points"). Prototype screens c-order-shipped,
 // c-tracking, c-order-delivered, c-confirm-sheet, c-review-write, c-review-done, c-write-ootd, c-tag-picker, c-post-done, c-points.
@@ -8,33 +8,33 @@ test.use(FLOW_USE);
 
 test.describe("Flow 6: shipping, purchase confirmation, review and OOTD points", () => {
   test("step 1 shipped order shows the carrier tracking number", async ({ page }) => {
-    await openDemo(page, "/orders/o-2612001");
+    await openSignedIn(page, ORDER_PATH);
     await expect(page.getByText("6100-0000-0000")).toBeVisible();
   });
 
   test("step 2 shipment tracking section opens from the shipped order", async ({ page }) => {
-    await openDemo(page, "/orders/o-2612001");
+    await openSignedIn(page, ORDER_PATH);
     await expect(page.getByText("Delivery tracking", { exact: true })).toBeVisible();
   });
 
   test("step 3 delivered order offers Confirm purchase", async ({ page }) => {
-    await openDemo(page, "/orders/o-2611003");
+    await openSignedIn(page, ORDER_PATH, orderAt("DELIVERED"));
     await expect(page.getByRole("button", { name: "Confirm purchase", exact: true })).toBeVisible();
   });
 
-  // fixme: not on main: getByText('Confirm purchase?', { exact: true }) missing in demo export
+  // fixme: not on main: getByText('Confirm purchase?', { exact: true }) missing in the customer build
   test.fixme("step 4 confirm sheet warns that exchange and returns become hard after confirming", async ({ page }) => {
-    await openDemo(page, "/orders/o-2611003");
+    await openSignedIn(page, ORDER_PATH, orderAt("DELIVERED"));
     await page.getByRole("button", { name: "Confirm purchase", exact: true }).click();
     await expect(page.getByText("Confirm purchase?", { exact: true })).toBeVisible();
     await expect(page.getByText("Confirm that you received this order.")).toBeVisible();
-    // Dismiss without confirming: the demo export has no purchase-confirmation API.
+    // Dismiss without confirming; the purchase-confirmation call is not part of this step.
     await page.keyboard.press("Escape");
   });
 
-  // fixme: not on main: getByText('Write a review', { exact: true }).first() missing in demo export
+  // fixme: not on main: getByText('Write a review', { exact: true }).first() missing in the customer build
   test.fixme("step 5 write review form with rating, fit and body fields", async ({ page }) => {
-    await openDemo(page, "/review/p-cable-sweater");
+    await openSignedIn(page, `/review/${PRODUCT_ID}`);
     await expect(page.getByText("Write a review", { exact: true }).first()).toBeVisible();
     await expect(page.getByText("Your rating", { exact: true })).toBeVisible();
     await expect(page.getByText("How did it fit?", { exact: true })).toBeVisible();
@@ -43,9 +43,9 @@ test.describe("Flow 6: shipping, purchase confirmation, review and OOTD points",
 
   test.fixme(
     "step 6 review posted with points prompt for OOTD (1,000P)",
-    fixme("demo export has no review-submit API; post-submit state and OOTD prompt are not built"),
+    fixme("post-submit review state and OOTD prompt are not built"),
     async ({ page }) => {
-      await openDemo(page, "/review/p-cable-sweater");
+      await openSignedIn(page, `/review/${PRODUCT_ID}`);
       await expect(page.getByText(/1,000P/)).toBeVisible();
     },
   );
@@ -74,9 +74,9 @@ test.describe("Flow 6: shipping, purchase confirmation, review and OOTD points",
     },
   );
 
-  // fixme: not on main: getByText('Points', { exact: true }).first() missing in demo export
+  // fixme: not on main: getByText('Points', { exact: true }).first() missing in the customer build
   test.fixme("step 10 points page shows balance, expiring points and recent activity", async ({ page }) => {
-    await openDemo(page, "/points");
+    await openSignedIn(page, "/points");
     await expect(page.getByText("Points", { exact: true }).first()).toBeVisible();
     await expect(page.getByText("Available points", { exact: true })).toBeVisible();
     await expect(page.getByText("Recent activity", { exact: true })).toBeVisible();
