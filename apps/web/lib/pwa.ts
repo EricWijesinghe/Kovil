@@ -42,3 +42,17 @@ export function appProductLink(productId: string): string {
 export function isIosSafari(userAgent: string): boolean {
   return /iPhone|iPad|iPod/.test(userAgent) && /Safari/.test(userAgent) && !/CriOS|FxiOS|EdgiOS/.test(userAgent);
 }
+
+export const VISITS_KEY = "kovil.visits";
+export const ADD_HOME_DISMISS_KEY = "kovil.addHome.dismissedAt";
+
+/** Visit count from storage; anything unparseable counts as no visits. */
+export function parseVisits(raw: string | null): number {
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 0 ? n : 0;
+}
+
+/** Add-to-home guidance from the second visit on, never inside the installed app, never after dismissal. */
+export function shouldPromptAddToHome(visits: number, dismissed: boolean, standalone: boolean): boolean {
+  return visits >= 2 && !dismissed && !standalone;
+}

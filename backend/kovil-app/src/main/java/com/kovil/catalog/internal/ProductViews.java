@@ -46,11 +46,17 @@ class ProductViews {
         r.reviewNote(),
         String.valueOf(r.version()),
         r.updatedAt(),
-        r.takedownReason());
+        r.takedownReason(),
+        r.createdAt(),
+        r.takenDownAt(),
+        r.status() == ProductStatus.TAKEN_DOWN ? products.openSellerOrderCount(r.id()) : 0L,
+        products.openDiscount(r.publicId()).orElse(null));
   }
 
   ReviewItem reviewItem(ProductRow r) {
     String shop = sellers.shopNameOf(r.sellerUserId()).orElse("");
+    String thumb = products.images(r.id()).stream().findFirst().orElse(null);
+    String category = queries.categoryName(r.categoryId(), r.sourceLocale()).orElse(null);
     return new ReviewItem(
         r.publicId(),
         r.title(),
@@ -58,7 +64,10 @@ class ProductViews {
         r.priceKrw(),
         r.status().name(),
         r.submittedAt(),
-        r.updatedAt());
+        r.updatedAt(),
+        thumb,
+        category,
+        r.sourceLocale());
   }
 
   ReviewDetail reviewDetail(ProductRow r) {

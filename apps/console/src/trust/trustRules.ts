@@ -1,6 +1,6 @@
 import { atLeast, type Role } from "../auth/policy";
 import type { MediaItem, MediaStatus } from "../api/media";
-import type { ReportStatus, SanctionView, TakedownStatus } from "../api/trust";
+import type { ReportStatus, ReportView, SanctionKind, SanctionView, TakedownStatus, TrustReason } from "../api/trust";
 
 /** UX gate only; the server enforces support:pii:reveal and trust:* permissions. */
 export const canRevealPii = (role: Role): boolean => atLeast(role, "ADMIN");
@@ -9,6 +9,41 @@ export const canRevealPii = (role: Role): boolean => atLeast(role, "ADMIN");
 export const hasText = (value: string): boolean => value.trim().length > 0;
 
 export const canDecideReport = (status: ReportStatus): boolean => status === "OPEN";
+
+/** Product removal needs a coded reason (what the seller sees) and a note (audit trail). */
+export const canRemoveProduct = (takedownReason: string, note: string): boolean =>
+  takedownReason !== "" && hasText(note);
+
+export interface ProductReportGroup {
+  targetPublicId: string;
+  reportIds: string[];
+  firstReportedAt: string;
+  reasons: TrustReason[];
+}
+
+/** Open product reports grouped per product: count, first report date and distinct reasons. */
+export function groupOpenProductReports(reports: ReportView[]): ProductReportGroup[] {
+  const groups = new Map<string, ProductReportGroup>();
+  for (const r of reports) {
+    if (r.subjectType !== "PRODUCT" || r.status !== "OPEN") continue;
+    const g = groups.get(r.targetPublicId);
+    if (g === undefined) {
+      groups.set(r.targetPublicId, { targetPublicId: r.targetPublicId, reportIds: [r.id], firstReportedAt: r.createdAt, reasons: [r.reason] });
+      continue;
+    }
+    groups.set(r.targetPublicId, {
+      ...g,
+      reportIds: [...g.reportIds, r.id],
+      firstReportedAt: r.createdAt < g.firstReportedAt ? r.createdAt : g.firstReportedAt,
+      reasons: g.reasons.includes(r.reason) ? g.reasons : [...g.reasons, r.reason],
+    });
+  }
+  return [...groups.values()].sort((a, b) => a.firstReportedAt.localeCompare(b.firstReportedAt));
+}
+
+/** Product reports remove the listing; user reports suspend the account (server enforces the sanction kind per subject). */
+export const actionKindFor = (subjectType: ReportView["subjectType"]): SanctionKind =>
+  subjectType === "PRODUCT" ? "LISTING_REMOVAL" : "ACCOUNT_SUSPENSION";
 
 export const canDecideMedia = (status: MediaStatus): boolean => status === "PENDING";
 

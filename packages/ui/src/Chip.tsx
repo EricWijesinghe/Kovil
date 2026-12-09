@@ -4,9 +4,9 @@ import { Press } from "./Press";
 import { Txt } from "./Txt";
 import { color, radius, space } from "./tokens";
 
-/** Filter chip. Selected is the pink selection wash (ADR-030 rev.6); unselected is flat, not glass. */
-export function Chip({ label, icon, selected, onPress }: {
-  label: string; icon?: keyof typeof Ionicons.glyphMap; selected?: boolean; onPress?: (() => void) | undefined;
+/** Filter chip. Selected is the pink selection wash (ADR-030 rev.6); unselected is a flat white outline. `strike` marks sold-out options. */
+export function Chip({ label, icon, selected, onPress, strike }: {
+  label: string; icon?: keyof typeof Ionicons.glyphMap; selected?: boolean; onPress?: (() => void) | undefined; strike?: boolean;
 }) {
   const fg = selected ? color.brand.onBg : color.text;
   return (
@@ -14,7 +14,7 @@ export function Chip({ label, icon, selected, onPress }: {
       <View style={[styles.pad, selected ? styles.on : styles.off]}>
         <View style={styles.row}>
           {icon ? <Ionicons name={icon} size={15} color={fg} /> : null}
-          <Txt variant="caption" tone={fg} style={{ fontWeight: "600" }}>{label}</Txt>
+          <Txt variant="caption" tone={fg} style={[{ fontWeight: "600" }, strike ? styles.strike : null]}>{label}</Txt>
         </View>
       </View>
     </Press>
@@ -22,10 +22,10 @@ export function Chip({ label, icon, selected, onPress }: {
 }
 
 /** Small status/price badge. */
-export function Badge({ label, tone = color.sparkle.bg }: { label: string; tone?: string }) {
+export function Badge({ label, tone = color.brand.bg }: { label: string; tone?: string }) {
   return (
     <View style={[styles.badge, { backgroundColor: tone }]}>
-      <Txt variant="caption" tone={color.sparkle.onBg} style={{ fontWeight: "700" }}>{label}</Txt>
+      <Txt variant="caption" tone={color.brand.onBg} style={{ fontWeight: "700" }}>{label}</Txt>
     </View>
   );
 }
@@ -34,6 +34,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: space.xs + 2 },
   pad: { paddingVertical: space.sm, paddingHorizontal: space.md + 2, borderRadius: radius.pill },
   on: { backgroundColor: color.brand.bg },
-  off: { backgroundColor: color.solidGlass, borderWidth: 1, borderColor: color.solidGlassBorder },
+  off: { backgroundColor: color.light.bg, borderWidth: 1, borderColor: color.lineStrong },
+  strike: { textDecorationLine: "line-through" },
   badge: { alignSelf: "flex-start", borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: 2 },
 });

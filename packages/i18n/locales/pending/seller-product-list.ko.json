@@ -1,0 +1,27 @@
+{
+  "seller": {
+    "productList": {
+      "tabAll": "전체",
+      "tabOnSale": "판매중",
+      "tabSoldOut": "품절",
+      "tabStopped": "판매중지",
+      "tabDeleted": "삭제됨",
+      "search": "상품명 또는 P-번호",
+      "allCategories": "카테고리 전체",
+      "download": "엑셀 다운로드",
+      "colProduct": "상품",
+      "colPrice": "판매가",
+      "colDiscount": "할인",
+      "colStock": "재고",
+      "colStatus": "상태",
+      "colRegistered": "등록일",
+      "colActions": "관리",
+      "pNumber": "P-{number}",
+      "noDiscount": "—",
+      "noDate": "—",
+      "optionStock": "{label}",
+      "emptyFiltered": "이 필터에 맞는 상품이 없어요.",
+      "thumbAlt": "상품 사진"
+    }
+  }
+}

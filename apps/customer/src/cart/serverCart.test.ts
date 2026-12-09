@@ -11,6 +11,8 @@ const cart: Cart = {
       sellerId: "s1",
       identity: { name: "A", representative: "B", mailOrderNo: "C", businessNo: "***", contact: "x", address: "Seoul" },
       subtotalKrw: 50000,
+      shippingKrw: 0,
+      freeShippingMinKrw: 50000,
       items: [
         {
           skuId: "sku-1", productId: "p1", productTitle: "Linen shirt", size: "M", color: "Black", qty: 2,
@@ -26,7 +28,7 @@ describe("server cart mapping", () => {
     const [line] = toCartLines(cart);
     expect(line).toEqual({
       key: "p1:sku-1", productId: "p1", variantId: "sku-1", title: "Linen shirt",
-      variantLabel: "M / Black", unitKrw: 25000, qty: 2, stock: 5,
+      variantLabel: "M / Black", unitKrw: 25000, qty: 2, stock: 5, soldOut: false,
     });
   });
 
