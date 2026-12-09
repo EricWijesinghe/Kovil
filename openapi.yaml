@@ -693,6 +693,7 @@ paths:
           - PRICE_ASC
           - PRICE_DESC
           - POPULAR
+          - REVIEWS
           default: NEWEST
       responses:
         '200':
@@ -8610,13 +8611,13 @@ components:
         refundAccount:
           $ref: '#/components/schemas/RefundAccountBody'
           description: Required when the order is a virtual-account payment (ReturnQuoteView.refundAccountRequired)
-        photoKeys:
+        photoMediaIds:
           type: array
           maxItems: 5
-          description: S3 object keys returned by the upload flow (prefix returns/)
+          description: READY RETURN media ids owned by the buyer (C-33 claim evidence)
           items:
             type: string
-            maxLength: 300
+            format: uuid
     ReturnView:
       type: object
       required:
@@ -10258,7 +10259,7 @@ components:
       properties:
         items: {type: array, maxItems: 100, items: {$ref: "#/components/schemas/RecentMergeItem"}}
     SupportSource: {type: string, enum: [ORDER, PRODUCT, GENERAL]}
-    SupportCategory: {type: string, enum: [ORDER, DELIVERY, RETURN_EXCHANGE, PAYMENT, PRODUCT, ACCOUNT, OTHER]}
+    SupportCategory: {type: string, enum: [ORDER, DELIVERY, RETURN_EXCHANGE, PAYMENT, PRODUCT, ACCOUNT, OTHER, SELLER_NO_RESPONSE]}
     SupportStatus: {type: string, enum: [OPEN, IN_PROGRESS, WAITING_CUSTOMER, RESOLVED, CLOSED]}
     SupportTicketCreate:
       type: object

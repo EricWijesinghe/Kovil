@@ -1,4 +1,15 @@
-import { Button, formatKrw, Glass, LargeTitle, Press, Screen, Txt, radius, space, useScrollOffset } from "@kovil/ui";
+import {
+  Button,
+  formatKrw,
+  Glass,
+  LargeTitle,
+  Press,
+  Screen,
+  Txt,
+  radius,
+  space,
+  useScrollOffset,
+} from "@kovil/ui";
 import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import type { ProductSummary } from "../../../src/api/types";
@@ -10,7 +21,9 @@ import { Rail } from "../../../src/home/Rail";
 import { RecentRail } from "../../../src/recent/RecentRail";
 import { newArrivals, trending, UNDER_KRW, underPrice } from "../../../src/home/rails";
 import { useFeed } from "../../../src/home/useFeed";
+import { GuestSignupBand } from "../../../src/auth/GuestSignupBand";
 import { useT } from "../../../src/i18n";
+import { LanguageChip } from "../../../src/i18n/LanguageChip";
 import { BellBadge } from "../../../src/inbox/BellBadge";
 import { useSession } from "../../../src/session/SessionProvider";
 
@@ -27,24 +40,42 @@ export default function HomeScreen() {
     <View style={styles.header}>
       <View style={styles.titleRow}>
         <LargeTitle scrollY={scrollY}>{t("shop.home")}</LargeTitle>
-        <BellBadge token={token} />
+        <View style={styles.headerActions}>
+          <LanguageChip />
+          <BellBadge token={token} />
+        </View>
       </View>
-      <Press onPress={() => router.push("/(shop)/search")} accessibilityLabel={t("shop.search")} style={styles.full}>
+      <Press
+        onPress={() => router.push("/(shop)/search")}
+        accessibilityLabel={t("shop.searchLabel")}
+        style={styles.full}
+      >
         <Glass radius={radius.pill} strong style={styles.search}>
           <Txt dim>{t("shop.searchPlaceholder")}</Txt>
         </Glass>
       </Press>
       <ResumeBanner />
+      {token ? null : <GuestSignupBand />}
       <Button label={t("newcomer.hub.title")} kind="glass" onPress={() => router.push("/newcomer")} />
       <Button label={t("telecom.title")} kind="glass" onPress={() => router.push("/telecom")} />
       <HeroCarousel onFallbackPress={openBrowse} />
-      <Txt variant="bodyLg" style={styles.heading}>{t("shop.categories")}</Txt>
-      <CategoryChips onSelect={(id) => router.push({ pathname: "/(shop)/(tabs)/browse", params: { category: id } })} />
+      <Txt variant="bodyLg" style={styles.heading}>
+        {t("shop.categories")}
+      </Txt>
+      <CategoryChips
+        onSelect={(id) => router.push({ pathname: "/(shop)/(tabs)/browse", params: { category: id } })}
+      />
       <Rail title={t("shop.rail.newArrivals")} items={newArrivals(feed.items)} onOpen={openProduct} />
-      <Rail title={t("shop.rail.under", { amount: formatKrw(UNDER_KRW) })} items={underPrice(feed.items)} onOpen={openProduct} />
+      <Rail
+        title={t("shop.rail.under", { amount: formatKrw(UNDER_KRW) })}
+        items={underPrice(feed.items)}
+        onOpen={openProduct}
+      />
       <Rail title={t("shop.rail.trending")} items={trending(feed.items)} onOpen={openProduct} />
       <RecentRail />
-      <Txt variant="bodyLg" style={styles.heading}>{t("shop.curated")}</Txt>
+      <Txt variant="bodyLg" style={styles.heading}>
+        {t("shop.curated")}
+      </Txt>
     </View>
   );
   return (
@@ -57,6 +88,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   header: { gap: space.lg },
   titleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  headerActions: { flexDirection: "row", alignItems: "center", gap: space.sm },
   full: { width: "100%" },
   search: { paddingVertical: space.md, paddingHorizontal: space.lg },
   heading: { fontWeight: "700" },

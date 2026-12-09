@@ -39,7 +39,7 @@ export function ToastProvider({ children }: { readonly children: ReactNode }) {
       {children}
       <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex flex-col items-center gap-2 px-4">
         {items.map((item) => (
-          <div key={item.id} className={`toast-enter glass glass-strong rounded-2xl border-l-4 px-4 py-3 text-sm font-medium text-ink shadow-md ${TONE_RULE[item.tone]}`}>
+          <div key={item.id} className={`toast-enter glass glass-strong rounded-2xl border-l-4 px-4 py-3 text-sm font-medium text-ink  ${TONE_RULE[item.tone]}`}>
             {item.message}
           </div>
         ))}

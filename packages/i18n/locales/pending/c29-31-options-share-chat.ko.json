@@ -1,0 +1,14 @@
+{
+  "chat": {
+    "tab": "채팅",
+    "claimSummaryFailed": "판매자에게 클레임 요약을 보내지 못했어요. 채팅에서 다시 보내 주세요."
+  },
+  "shop": {
+    "changeOption": "옵션 변경",
+    "changeOptionTitle": "옵션 변경",
+    "changeOptionSave": "옵션 저장"
+  },
+  "shareSheet": {
+    "toastCopied": "링크를 복사했어요"
+  }
+}

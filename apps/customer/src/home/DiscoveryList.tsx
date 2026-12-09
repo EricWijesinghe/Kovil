@@ -52,7 +52,7 @@ export function DiscoveryList({ header, feed, onOpen, onScroll }: Props) {
       ListFooterComponent={feed.loadingMore ? <SkeletonGrid count={NEXT_PAGE_SKELETONS} width={tile} /> : undefined}
       onEndReached={feed.loadMore}
       onEndReachedThreshold={0.5}
-      refreshControl={<RefreshControl refreshing={feed.refreshing} onRefresh={feed.refresh} tintColor={color.saffron} />}
+      refreshControl={<RefreshControl refreshing={feed.refreshing} onRefresh={feed.refresh} tintColor={color.warning.bg} />}
       contentContainerStyle={[styles.content, { paddingBottom: BOTTOM_CLEARANCE + insets.bottom }]}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"

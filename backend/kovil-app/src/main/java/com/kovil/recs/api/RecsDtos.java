@@ -27,4 +27,13 @@ public final class RecsDtos {
 
   /** Cursor page; nextCursor null on the last page. */
   public record FeedPage(List<FeedItem> items, String nextCursor) {}
+
+  /** Admin recommendation tuning (A-24). Weights w1-w4 must sum to 1. */
+  public record RecoWeightsDto(
+      double preference,
+      double season,
+      double recency,
+      double popularity,
+      int exploreEvery,
+      int newExposureDays) {}
 }

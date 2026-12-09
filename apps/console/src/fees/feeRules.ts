@@ -2,6 +2,7 @@
 export const NOTICE_DAYS = 30;
 const DAY_MS = 86_400_000;
 const KST_OFFSET = "+09:00";
+const KST_MS_OFFSET = 9 * 3_600_000;
 
 export type FeeHistoryRow = {
   categoryId: number | null;
@@ -26,9 +27,9 @@ export const bpToPercent = (bp: number): string => String(bp / 100);
 
 export const isIncrease = (currentBp: number, nextBp: number): boolean => nextBp > currentBp;
 
-/** Earliest date an increase may take effect: today (KST) plus the notice window. */
+/** Earliest date an increase may take effect: KST calendar day of `now` plus the notice window. */
 export const earliestIncreaseDate = (now: Date): string =>
-  new Date(now.getTime() + NOTICE_DAYS * DAY_MS).toISOString().slice(0, 10);
+  new Date(now.getTime() + KST_MS_OFFSET + NOTICE_DAYS * DAY_MS).toISOString().slice(0, 10);
 
 /** Date-only input value to the instant sent to the API (midnight KST). */
 export const effectiveFromParam = (date: string): string => `${date}T00:00:00${KST_OFFSET}`;

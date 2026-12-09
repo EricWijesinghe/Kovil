@@ -104,7 +104,10 @@
     "link": "연결",
     "publish": "게시",
     "retire": "내리기",
-    "linkValue": "카테고리 슬러그 / 검색어 / 상품 ID"
+    "linkValue": "카테고리 슬러그 / 검색어 / 상품 ID",
+    "registeredOn": "등록일",
+    "noneOnDate": "이 날짜에 등록된 상품이 없습니다.",
+    "today": "오늘"
   },
   "st": {
     "DRAFT": "임시 저장",
@@ -297,19 +300,36 @@
         "reset": "초기화"
       },
       "loadMore": "더 보기"
-    },
-    "openApp": {
-      "title": "KOVIL 앱에서 보기",
-      "open": "앱에서 열기",
-      "close": "나중에"
+    }
+  },
+  "guest": {
+    "signup": {
+      "title": "가입하고 20% 할인",
+      "button": "가입하기"
     }
   },
   "shop": {
+    "search": {
+      "recent": "최근 검색어",
+      "noRecent": "아직 최근 검색어가 없어요",
+      "clear": "지우기",
+      "popular": "Kovil 인기 검색어",
+      "correctedFor": "\"{query}\" 검색 결과",
+      "insteadOf": "대신 \"{query}\" 검색",
+      "noResultsTitle": "검색 결과가 없어요",
+      "noResultsBody": "검색어를 줄이거나 아는 분께 물어보세요.",
+      "similar": "비슷한 상품",
+      "askCommunity": "커뮤니티에 질문하기",
+      "askTitle": "커뮤니티에 질문하기",
+      "askPlaceholder": "사이즈, 코디, 핏을 물어보세요",
+      "askSubmit": "질문 올리기",
+      "askError": "질문을 올리지 못했어요. 다시 시도해 주세요."
+    },
     "home": "홈",
     "browse": "둘러보기",
     "cart": "장바구니",
     "account": "계정",
-    "search": "검색",
+    "searchLabel": "검색",
     "searchPlaceholder": "옷, 브랜드 검색",
     "close": "닫기",
     "back": "뒤로",
@@ -417,6 +437,7 @@
     "lowStock": "{count}개 남음",
     "searchFilter": {
       "sort": {
+        "REVIEWS": "리뷰 많은 순",
         "RELEVANCE": "관련도순",
         "NEWEST": "최신순",
         "PRICE_ASC": "낮은 가격순",
@@ -580,6 +601,15 @@
         "PAUSED": "일시중지",
         "DELISTED": "판매 종료",
         "TAKEN_DOWN": "게시 중단"
+      },
+      "priceLocked": "기간 할인 중에는 가격을 바꿀 수 없어요.",
+      "quickEdit": {
+        "save": "저장",
+        "cancel": "취소",
+        "invalid": "올바른 숫자를 입력해 주세요.",
+        "failed": "저장하지 못했어요. 다시 시도해 주세요.",
+        "stopSale": "판매 중지",
+        "resumeSale": "판매 재개"
       }
     },
     "wizard": {
@@ -788,6 +818,26 @@
       "approve": "승인",
       "reject": "반려",
       "rejectReason": "반려 사유 (필수)",
+      "rejectTitle": "입점 반려",
+      "rejectBody": "판매자 화면에 이 사유가 그대로 보여요. 미리 정한 사유를 고르거나 직접 적어 주세요.",
+      "reasonPreset": {
+        "missingDocs": {
+          "label": "서류 누락",
+          "text": "필수 서류가 빠져 있어요. 다시 올려 주세요."
+        },
+        "nameMismatch": {
+          "label": "상호 불일치",
+          "text": "상호가 사업자등록증과 일치하지 않아요."
+        },
+        "bannedCategory": {
+          "label": "판매 금지 품목",
+          "text": "등록하신 상품은 이 플랫폼에서 판매할 수 없는 품목이에요."
+        },
+        "other": {
+          "label": "기타",
+          "text": ""
+        }
+      },
       "kyc": {
         "level": "등급",
         "bizReg": "사업자등록번호",
@@ -1434,7 +1484,17 @@
         "a": "설정에서 프로필, 휴대폰 번호, 알림 설정을 변경할 수 있어요."
       }
     },
-    "openNew": "문의하기",
+    "openNew": "Kovil과 채팅",
+    "sellerSilent": {
+      "q": "판매자가 답하지 않아요",
+      "a": "주문을 열고 \"판매자가 답하지 않아요\"를 누르세요. 구매확정 전까지 쓸 수 있어요. 구매확정 후에는 주문 채팅으로 판매자에게 문의해 주세요.",
+      "action": "판매자가 답하지 않아요"
+    },
+    "contact": {
+      "title": "고객센터",
+      "email": "이메일: {value}",
+      "phone": "전화: {value}"
+    },
     "myTickets": "내 문의",
     "errorGeneric": "문제가 발생했어요. 잠시 후 다시 시도해 주세요.",
     "empty": "아직 문의 내역이 없어요",
@@ -1446,7 +1506,8 @@
       "PAYMENT": "결제",
       "PRODUCT": "상품",
       "ACCOUNT": "계정",
-      "OTHER": "기타"
+      "OTHER": "기타",
+      "SELLER_NO_RESPONSE": "판매자 응답 없음"
     },
     "status": {
       "OPEN": "접수됨",
@@ -1701,7 +1762,8 @@
     "target": {
       "LISTING": "상품",
       "REVIEW": "리뷰",
-      "USER": "사용자"
+      "USER": "사용자",
+      "PRODUCT": "상품"
     },
     "sanctionType": {
       "WARNING": "경고",
@@ -1742,7 +1804,17 @@
         "remove": "상품 삭제",
         "restore": "상품 복구"
       }
-    }
+    },
+    "reasonCode": {
+      "COUNTERFEIT": "위조품",
+      "PROHIBITED": "판매 금지 품목",
+      "FRAUD": "사기",
+      "HARASSMENT": "괴롭힘",
+      "OTHER": "기타"
+    },
+    "deleteProduct": "상품 삭제",
+    "suspendUser": "계정 정지",
+    "keepReport": "유지 (신고 기각)"
   },
   "media": {
     "title": "이미지 검수",
@@ -2087,7 +2159,8 @@
       "step1": "브라우저에서 공유를 누르세요",
       "step2": "홈 화면에 추가를 선택하세요",
       "step3": "추가를 누르세요",
-      "button": "KOVIL 설치"
+      "button": "KOVIL 설치",
+      "more": "전체 안내 보기"
     }
   },
   "shareSheet": {
@@ -2100,6 +2173,27 @@
     "reasonLabel": "사유 (필수)",
     "reasonRequired": "계속하려면 사유를 입력하세요.",
     "cancel": "취소"
+  },
+  "sellerWithdraw": {
+    "title": "탈점 신청",
+    "checkTitle": "탈점 전 확인",
+    "checkHint": "아래 항목이 모두 끝나면 탈점을 신청할 수 있어요. 신청하는 순간 모든 상품이 소비자에게 보이지 않아요.",
+    "clear": "진행 중인 항목이 없어요. 지금 탈점을 신청할 수 있어요.",
+    "blockers": {
+      "orders": "진행 중 주문 {count}건",
+      "claims": "진행 중 클레임 {count}건",
+      "settlementHolds": "정산 보류 {count}건"
+    },
+    "requestedTitle": "탈점 신청이 접수됐어요",
+    "requestedBody": "{date}에 신청했어요. 처리가 끝날 때까지 상품은 계속 비노출 상태예요.",
+    "submit": "탈점 신청",
+    "loadFailed": "탈점 상태를 불러오지 못했어요.",
+    "retry": "다시 시도",
+    "errors": {
+      "blocked": "진행 중인 주문, 클레임 또는 정산이 남아 있어요. 먼저 끝내 주세요.",
+      "alreadyRequested": "이미 진행 중인 탈점 신청이 있어요.",
+      "failed": "신청하지 못했어요. 다시 시도해 주세요."
+    }
   },
   "sellerStaff": {
     "title": "직원 및 권한",
@@ -2155,7 +2249,17 @@
         "QUESTION": "질문"
       },
       "likes": "좋아요 {count}개",
-      "comments": "댓글 {count}개"
+      "comments": "댓글 {count}개",
+      "edit": "수정",
+      "save": "저장",
+      "cancel": "취소",
+      "delete": "삭제",
+      "saved": "글을 수정했어요.",
+      "deleted": "글을 삭제했어요.",
+      "deleteTitle": "이 글을 삭제할까요?",
+      "deleteBody": "포인트를 받은 글을 30일 안에 지우면 그 포인트가 회수돼요.",
+      "deleteConfirm": "삭제",
+      "failed": "문제가 생겼어요. 다시 시도해 주세요."
     },
     "account": {
       "title": "계정",
@@ -2222,6 +2326,7 @@
       "unknown": "회원"
     },
     "write": {
+      "topicLabel": "주제",
       "ootd": "OOTD 작성",
       "question": "질문하기",
       "ootdTitle": "새 OOTD",
@@ -2243,7 +2348,19 @@
     },
     "report": {
       "open": "신고",
-      "done": "신고가 접수됐어요. 감사합니다."
+      "done": "신고가 접수됐어요. 감사합니다.",
+      "title": "신고 또는 차단",
+      "reasons": {
+        "SPAM": "스팸 또는 광고",
+        "ABUSE": "무례하거나 혐오 표현",
+        "NUDITY": "노출",
+        "FAKE": "가짜 리뷰",
+        "STOLEN_PHOTO": "다른 사람의 사진"
+      },
+      "blockAuthor": "이 작성자도 차단해요. 이 사람의 글과 댓글이 더 이상 보이지 않아요.",
+      "submit": "신고",
+      "cancel": "취소",
+      "needReason": "사유를 먼저 골라 주세요."
     },
     "block": {
       "open": "작성자 차단",
@@ -2255,7 +2372,19 @@
       "action": "문제가 생겼어요. 다시 시도해 주세요.",
       "rate": "지금은 댓글이 너무 많아요. 나중에 다시 시도해 주세요.",
       "banned": "이 내용은 게시할 수 없어요."
-    }
+    },
+    "topics": {
+      "all": "전체",
+      "SIZE": "사이즈",
+      "STYLING": "코디",
+      "SKIN_TYPE": "피부 타입",
+      "OTHER": "기타"
+    },
+    "topicLabel": "주제",
+    "questionNote": "모든 사람에게 자기 언어로 보여요. 답변도 번역돼요.",
+    "answers": "답변 {count}개",
+    "translated": "번역됨",
+    "translatedFrom": "{lang}에서 번역됨"
   },
   "adminAccounts": {
     "title": "관리자 계정",
@@ -2303,5 +2432,114 @@
   "ops.sellers.sanction.title.ACCOUNT_SUSPENSION": "계정 정지",
   "ops.sellers.sanction.body.WARN": "경고 내용이 판매자 이력에 기록돼요.",
   "ops.sellers.sanction.body.SELLING_SUSPENSION": "모든 상품이 즉시 비노출돼요. 진행 중인 주문은 계속 처리해야 해요.",
-  "ops.sellers.sanction.body.ACCOUNT_SUSPENSION": "판매자 계정이 정지돼요. 진행 중인 주문은 계속 처리해야 해요."
+  "ops.sellers.sanction.body.ACCOUNT_SUSPENSION": "판매자 계정이 정지돼요. 진행 중인 주문은 계속 처리해야 해요.",
+  "fees": {
+    "title": "수수료",
+    "tab": {
+      "commission": "판매수수료",
+      "payment": "결제수수료"
+    },
+    "defaultRate": "기본 (전체 카테고리)",
+    "categoryLabel": "카테고리 #{id}",
+    "categoryId": "카테고리 ID",
+    "addCategory": "카테고리 추가",
+    "method": {
+      "OVERSEAS_CARD": "해외카드 (Visa·MC·JCB·UP)",
+      "DOMESTIC_CARD": "국내 카드",
+      "BANK_TRANSFER": "계좌이체"
+    },
+    "current": "현재 요율",
+    "pending": "예정: {date}부터 {percent} %",
+    "newRate": "새 요율 (%)",
+    "effectiveDate": "적용일",
+    "noticeHint": "인상은 30일 전 공지 후 적용. 인하는 즉시 적용.",
+    "save": "저장하고 판매자에게 공지",
+    "notice": "{name}: {from} % → {to} %, {date} 적용. 그 전에 들어온 주문은 기존 요율로 정산돼요. 판매자에게 자동 공지가 발송돼요.",
+    "now": "즉시",
+    "cancel": "취소",
+    "confirm": "저장·발송",
+    "history": "요율 변경 이력",
+    "historyEmpty": "아직 변경 이력이 없어요.",
+    "scheduled": "(예정)"
+  },
+  "productDelete": {
+    "open": "삭제",
+    "title": "상품 삭제",
+    "reason": "사유 (필수)",
+    "memo": "메모",
+    "memoRequired": "메모 (기타 사유 시 필수)",
+    "submit": "상품 삭제",
+    "cancel": "취소",
+    "notice": "삭제하면 즉시 노출이 중단되고 판매자에게 알림톡이 발송됩니다. 진행 중인 주문은 유지됩니다.",
+    "reasons": {
+      "FALSE_CLAIM": "허위 클레임",
+      "MISSING_LABEL": "라벨 누락",
+      "PROHIBITED_ITEM": "판매 금지 품목",
+      "IMAGE_THEFT": "이미지 도용",
+      "PRICING_ERROR": "가격 오류",
+      "OTHER": "기타"
+    }
+  },
+  "category": {
+    "title": "카테고리",
+    "all": "{name} 전체",
+    "empty": "아직 이 카테고리에 상품이 없어요.",
+    "count": "{count}개 상품",
+    "sort": {
+      "title": "정렬",
+      "recommended": "추천순",
+      "newest": "신상품순",
+      "popular": "인기순",
+      "priceAsc": "가격 낮은순",
+      "priceDesc": "가격 높은순",
+      "reviews": "리뷰 많은 순"
+    },
+    "filter": {
+      "title": "필터",
+      "size": "사이즈",
+      "color": "색상",
+      "reset": "초기화",
+      "done": "완료",
+      "mySize": "내 사이즈",
+      "price": "가격",
+      "priceUnder50k": "5만원 미만",
+      "price50kTo100k": "5만원~10만원",
+      "priceOver100k": "10만원 초과"
+    }
+  },
+  "wishlist": {
+    "empty": "마음에 드는 상품의 하트를 눌러 주세요. 할인되면 알려 드릴게요.",
+    "browse": "상품 둘러보기",
+    "count": "{count}개",
+    "onSale": "지금 할인 중 {count}개"
+  },
+  "inbox": {
+    "discountRate": "{pct}% 할인"
+  },
+  "recoAdmin": {
+    "title": "추천 설정",
+    "weights": "가중치 (합 1.0)",
+    "preference": "선호 일치 w₁",
+    "season": "계절 적합 w₂",
+    "recency": "최신성 w₃",
+    "popularity": "인기도 w₄",
+    "sum": "합계: {sum} (1.00이어야 함)",
+    "exploreRatio": "탐험 칸",
+    "exploreHint": "피드 {min}~{max}개 중 1개",
+    "exposureDays": "신규 상품 노출 기간",
+    "exposureHint": "등록 후 일수 ({min}~{max})",
+    "fixedRules": "고정 규칙: 같은 판매자 연속 2개 · 20개 중 4개 이하, 인기도는 상위 5% 값으로 상한.",
+    "revert": "되돌리기",
+    "save": "저장",
+    "saved": "저장됨",
+    "preview": "미리보기 (설문 완료 회원 예시)",
+    "discover": "Discover",
+    "previewNote": "피드 {every}개 중 1개가 탐험 칸입니다.",
+    "errors": {
+      "weight": "각 가중치는 0~1이어야 함",
+      "sum": "가중치 합은 1.00이어야 함",
+      "exploreEvery": "탐험 비율은 2~20 사이의 정수여야 함",
+      "newExposureDays": "노출 기간은 1~30 사이의 정수여야 함"
+    }
+  }
 }

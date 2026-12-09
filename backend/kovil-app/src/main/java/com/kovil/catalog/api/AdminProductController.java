@@ -44,8 +44,10 @@ public class AdminProductController {
   @PreAuthorize(REVIEW)
   public CursorPage<ReviewItem> queue(
       @RequestParam(required = false) String cursor,
-      @RequestParam(required = false) Integer limit) {
-    return service.queue(cursor, Limit.clamp(limit));
+      @RequestParam(required = false) Integer limit,
+      @RequestParam(required = false) LocalDate day,
+      @RequestParam(defaultValue = "false") boolean edited) {
+    return service.queue(cursor, Limit.clamp(limit), day, edited);
   }
 
   /** Products registered on a Seoul day (default today). Any review state except drafts. */

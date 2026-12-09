@@ -40,7 +40,7 @@ function TodayProducts() {
       <CursorList
         key={day}
         queryKey={["products-registered", day]}
-        fetchPage={(cursor) => api.registeredProducts(day, cursor)}
+        fetchPage={(cursor) => api.reviewQueue(cursor, day)}
         emptyLabel={t("today.empty")}
         renderItem={(item) => <TodayCard item={item} />}
       />

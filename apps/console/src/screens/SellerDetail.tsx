@@ -11,6 +11,8 @@ import { KycBlock } from "./SellerApplications";
 import { ContactPanel, MetricsPanel } from "./SellerMetricsPanels";
 import { SellerSanctionPanel } from "./SellerSanctionPanel";
 
+const SANCTION_KINDS: SellerSanctionKind[] = ["WARN", "SELLING_SUSPENSION", "ACCOUNT_SUSPENSION"];
+
 export function SellerDetailScreen() {
   return (
     <Gate min="STAFF">{() => <SellerDetailBody />}</Gate>
