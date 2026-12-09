@@ -2,7 +2,8 @@ import { Button, GlassSheet, Icon, Press, Txt, color, formatKrw, space } from "@
 import { View } from "react-native";
 import type { WalletCoupon } from "../api/coupons";
 import { useT } from "../i18n";
-import { couponBlockReason, selectedDiscountKrw, toggleCoupon } from "./couponMath";
+import { toggleCoupon } from "./couponMath";
+import { couponBlockReason, selectedDiscountKrw } from "./sheetMath";
 
 /** Checkout coupon sheet: best combo is preselected, ineligible coupons stay grey with the reason. */
 export function CouponSheet({ visible, onClose, coupons, selected, itemsKrw, onChange }: {
