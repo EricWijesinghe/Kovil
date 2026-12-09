@@ -53,16 +53,12 @@ class SecurityConfig {
     "/v1/admin/auth/totp"
   };
 
-  /**
-   * Anonymous read-only routes (catalog, ads serving, CMS). GET only, so writes stay authenticated.
-   */
+  /** Anonymous read-only routes (catalog, CMS). GET only, so writes stay authenticated. */
   static final String[] PUBLIC_GET_ROUTES = {
     "/v1/categories",
     "/v1/categories/*/products",
     "/v1/products",
     "/v1/products/*",
-    "/v1/ads/serve",
-    "/v1/ads/frames/*",
     "/v1/content/*",
     "/v1/content/*/*",
     "/v1/products/*/reviews",
@@ -77,14 +73,11 @@ class SecurityConfig {
   };
 
   /**
-   * Anonymous POST routes with their own abuse controls (ad events are rate-limited and deduped).
+   * Anonymous POST routes with their own abuse controls (analytics events are rate-limited and
+   * deduped).
    */
   static final String[] PUBLIC_POST_ROUTES = {
-    "/v1/ads/events",
-    "/v1/analytics/events",
-    "/v1/webhooks/toss",
-    "/v1/notify/unsubscribe",
-    "/v1/notify/ses/events"
+    "/v1/analytics/events", "/v1/webhooks/toss", "/v1/notify/unsubscribe", "/v1/notify/ses/events"
   };
 
   /** Console API. Method-level @PreAuthorize adds narrower checks on top. */

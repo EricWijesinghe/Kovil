@@ -10,6 +10,7 @@ const NAV_KEY = {
   privacy: "navPrivacy",
   refund: "navRefund",
   youth: "navYouth",
+  seller: "navSeller",
   business: "navBusiness",
 } as const satisfies Record<LegalKind, keyof LegalCopy>;
 
