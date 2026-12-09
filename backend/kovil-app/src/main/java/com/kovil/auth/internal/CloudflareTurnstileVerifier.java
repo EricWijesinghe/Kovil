@@ -42,9 +42,14 @@ class CloudflareTurnstileVerifier implements TurnstileVerifier {
   CloudflareTurnstileVerifier(
       @Value("${kovil.turnstile.secret-key:}") String secret,
       @Value("${kovil.turnstile.siteverify-url:" + DEFAULT_SITEVERIFY + "}") String siteverify,
+      @Value("${kovil.turnstile.site-key:}") String siteKey,
       ObjectMapper json) {
     if (secret == null || secret.isBlank()) {
       throw new IllegalStateException("kovil.turnstile.secret-key is required outside local");
+    }
+    if (siteKey == null || siteKey.isBlank()) {
+      // Not fatal: the running task definition predates the key. Sign-in fails until it is set.
+      LOG.warn("kovil.turnstile.site-key is blank: clients cannot obtain a Turnstile token");
     }
     this.secret = secret;
     this.siteverify = URI.create(siteverify);
