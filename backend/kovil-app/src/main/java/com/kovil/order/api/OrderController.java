@@ -1,5 +1,6 @@
 package com.kovil.order.api;
 
+import com.kovil.order.api.OrderDtos.CancelRequestBody;
 import com.kovil.order.api.OrderDtos.CheckoutPreview;
 import com.kovil.order.api.OrderDtos.CheckoutPreviewRequest;
 import com.kovil.order.api.OrderDtos.CheckoutRequest;
@@ -143,5 +144,16 @@ public class OrderController {
                 IdempotentReplies.stored(
                     json, HttpStatus.OK, orders.cancel(buyer, id, reason, account)));
     return IdempotentReplies.replay(outcome.response());
+  }
+
+  /** Buyer asks to cancel a PREPARING order; the seller approves (refund) or rejects (ships it). */
+  @PostMapping("/{id}/cancel-request")
+  @PreAuthorize(PLACE)
+  public Order requestCancel(
+      Authentication authentication,
+      @PathVariable UUID id,
+      @RequestBody(required = false) CancelRequestBody request) {
+    return orders.requestCancel(
+        Actor.from(authentication).userId(), id, request == null ? null : request.reasonCode());
   }
 }

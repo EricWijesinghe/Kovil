@@ -1704,6 +1704,37 @@ paths:
                 $ref: '#/components/schemas/Problem'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/orders/{id}/cancel-request:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    post:
+      operationId: requestCancelMyOrder
+      summary: Ask the seller to cancel an order that is being prepared (S-24)
+      description: Single-seller orders in PREPARING only. The seller approves (full refund) or rejects by shipping with tracking. Order stays PREPARING meanwhile.
+      x-permission: self (CUSTOMER, own rows only)
+      tags:
+      - orders
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelRequestBody'
+      responses:
+        '200':
+          description: Order with the pending cancel request on its seller group
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '409':
+          description: Not PREPARING, multi-seller, or already requested (ORDER_STATE_CONFLICT)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
   /v1/payments/confirm:
     post:
       operationId: confirmPayment
@@ -1915,6 +1946,99 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/orders/{id}/sold-out:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    post:
+      operationId: markSellerOrderSoldOut
+      summary: Sold-out cancel of a PAID or PREPARING seller order (S-23) with a reason
+      description: Full refund now; coupons and points restored; the reason is recorded in the seller's sold-out rate.
+      x-permission: seller:order:write (own rows only)
+      tags:
+      - seller
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SoldOutRequest'
+      responses:
+        '200':
+          description: Updated seller order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SellerOrder'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          description: Already shipped or multi-seller order (ORDER_STATE_CONFLICT)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/orders/{id}/cancel-request/approve:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    post:
+      operationId: approveSellerCancelRequest
+      summary: Approve a buyer cancel request (S-24), full refund of the order
+      x-permission: seller:order:write (own rows only)
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Cancelled seller order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SellerOrder'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          description: No pending cancel request (ORDER_STATE_CONFLICT)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/orders/{id}/cancel-request/reject:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    post:
+      operationId: rejectSellerCancelRequest
+      summary: Reject a buyer cancel request (S-24) by shipping, carrier and tracking number required
+      x-permission: seller:order:write (own rows only)
+      tags:
+      - seller
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShipmentRequest'
+      responses:
+        '200':
+          description: Shipped seller order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SellerOrder'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          description: No pending request, or order not PREPARING (ORDER_STATE_CONFLICT)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
         default:
           $ref: '#/components/responses/Problem'
   /v1/admin/returns:
@@ -8923,6 +9047,53 @@ components:
           oneOf:
           - $ref: '#/components/schemas/Shipment'
           - type: 'null'
+        cancelRequest:
+          description: Pending buyer cancel request on this group, or null
+          oneOf:
+          - $ref: '#/components/schemas/CancelRequest'
+          - type: 'null'
+    CancelRequest:
+      type: object
+      required:
+      - id
+      - reasonCode
+      - status
+      - requestedAt
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        reasonCode:
+          type: string
+          pattern: ^[A-Z_]{1,40}$
+        status:
+          type: string
+          enum:
+          - PENDING
+          - APPROVED
+          - REJECTED
+        requestedAt:
+          type: string
+          format: date-time
+    CancelRequestBody:
+      type: object
+      additionalProperties: false
+      properties:
+        reasonCode:
+          type: string
+          pattern: ^[A-Z_]{1,40}$
+    SoldOutRequest:
+      type: object
+      required:
+      - reasonCode
+      additionalProperties: false
+      properties:
+        reasonCode:
+          type: string
+          enum:
+          - STOCK_SHORTAGE
+          - RESTOCK_DELAY
+          - DEFECTIVE
+          - OTHER
     SellerOrderPage:
       allOf:
       - $ref: '#/components/schemas/CursorPageInfo'

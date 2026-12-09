@@ -1,12 +1,16 @@
 import { apiRequest } from "./client";
 
-// Mirrors openapi.yaml ChatDtos.MessageView; thread and message routes are shared with buyers.
+// Mirrors backend ChatDtos.MessageView (not in openapi.yaml yet); thread and message routes are shared with buyers.
 export interface ChatMessageView {
   id: string;
   threadId: string;
   senderId: number;
+  /** Original text as typed by the sender. */
   body: string;
   createdAt: string;
+  /** Translation for the other party (null when none); translatedLocale is "en" or "ko". */
+  translatedBody: string | null;
+  translatedLocale: string | null;
 }
 
 const auth = (token: string | undefined) => ({ token });

@@ -1,5 +1,6 @@
 package com.kovil.order.internal;
 
+import com.kovil.order.api.OrderDtos.CancelRequest;
 import com.kovil.order.api.OrderDtos.Order;
 import com.kovil.order.api.OrderDtos.OrderItem;
 import com.kovil.order.api.OrderDtos.OrderSummary;
@@ -52,12 +53,20 @@ class OrderViews {
     return new OrderSummary(o.id(), o.orderNo(), o.status().name(), o.totalKrw(), o.createdAt());
   }
 
-  private static SellerOrder seller(SellerOrderRow s, List<LineRow> lines) {
+  private SellerOrder seller(SellerOrderRow s, List<LineRow> lines) {
     List<OrderItem> items =
         lines.stream().filter(l -> l.sellerOrderId().equals(s.id())).map(OrderViews::item).toList();
     Shipment shipment =
         s.shippedAt() == null ? null : new Shipment(s.carrierCode(), s.trackingNo(), s.shippedAt());
-    return new SellerOrder(s.id(), s.status().name(), s.subtotalKrw(), items, shipment);
+    return new SellerOrder(
+        s.id(), s.status().name(), s.subtotalKrw(), items, shipment, cancelRequest(s.id()));
+  }
+
+  /** Only a PENDING request is shown; the seller's decision removes it from the group. */
+  private CancelRequest cancelRequest(UUID sellerOrderId) {
+    return repo.pendingCancelRequest(sellerOrderId)
+        .map(r -> new CancelRequest(r.id(), r.reasonCode(), r.status(), r.requestedAt()))
+        .orElse(null);
   }
 
   private static OrderItem item(LineRow l) {

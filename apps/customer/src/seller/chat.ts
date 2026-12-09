@@ -20,3 +20,15 @@ export function validateReplyBody(body: string): string | null {
 /** Speech-bubble side: the seller's own messages sit on the right, buyer messages on the left. */
 export const bubbleSide = (message: Pick<ChatMessageView, "senderId">, sellerId: string): "own" | "other" =>
   String(message.senderId) === sellerId ? "own" : "other";
+
+/**
+ * Text for one bubble. The seller reads buyer messages in Korean; the original is shown on tap.
+ * Own messages always show as typed.
+ */
+export const bubbleText = (
+  m: Pick<ChatMessageView, "body" | "senderId" | "translatedBody">,
+  sellerId: string,
+): { text: string; original: string | null } => {
+  if (bubbleSide(m, sellerId) === "own" || !m.translatedBody) return { text: m.body, original: null };
+  return { text: m.translatedBody, original: m.body };
+};

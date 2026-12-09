@@ -102,8 +102,10 @@ class ChatRepository {
   List<MessageView> listMessages(UUID threadId, int limit) {
     return jdbc.sql(
             """
-            SELECT id, thread_id, sender_id, body, created_at FROM (
-              SELECT id, thread_id, sender_id, body, created_at, seq FROM chat_message
+            SELECT id, thread_id, sender_id, body, created_at, translated_body, translated_locale
+            FROM (
+              SELECT id, thread_id, sender_id, body, created_at, translated_body, translated_locale, seq
+              FROM chat_message
               WHERE thread_id = :threadId ORDER BY seq DESC LIMIT :limit) newest
             ORDER BY seq
             """)
@@ -116,21 +118,41 @@ class ChatRepository {
                     rs.getObject("thread_id", UUID.class),
                     rs.getLong("sender_id"),
                     rs.getString("body"),
-                    toInstant(rs.getTimestamp("created_at"))))
+                    toInstant(rs.getTimestamp("created_at")),
+                    rs.getString("translated_body"),
+                    rs.getString("translated_locale")))
         .list();
   }
 
+  /**
+   * Account locale of a user (users.locale, "en" by default); used as the reply translation target.
+   */
+  Optional<String> locale(long userId) {
+    return jdbc.sql("SELECT locale FROM users WHERE id = :id")
+        .param("id", userId)
+        .query(String.class)
+        .optional();
+  }
+
   /** Inserts the message and bumps the thread's last_message_at in the same statement set. */
-  Instant insertMessage(UUID messageId, UUID threadId, long senderId, String body) {
+  Instant insertMessage(
+      UUID messageId,
+      UUID threadId,
+      long senderId,
+      String body,
+      String translatedBody,
+      String translatedLocale) {
     jdbc.sql(
             """
-            INSERT INTO chat_message (id, thread_id, sender_id, body)
-            VALUES (:id, :threadId, :senderId, :body)
+            INSERT INTO chat_message (id, thread_id, sender_id, body, translated_body, translated_locale)
+            VALUES (:id, :threadId, :senderId, :body, :translatedBody, :translatedLocale)
             """)
         .param("id", messageId)
         .param("threadId", threadId)
         .param("senderId", senderId)
         .param("body", body)
+        .param("translatedBody", translatedBody)
+        .param("translatedLocale", translatedLocale)
         .update();
     Timestamp sentAt =
         jdbc.sql(

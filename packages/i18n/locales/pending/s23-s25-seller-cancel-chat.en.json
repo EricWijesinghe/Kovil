@@ -1,0 +1,36 @@
+{
+  "sellerAction": {
+    "soldOut": {
+      "button": "Sold-out cancel",
+      "reasonLabel": "Reason",
+      "reasons": {
+        "STOCK_SHORTAGE": "Out of stock",
+        "RESTOCK_DELAY": "Restock delayed",
+        "DEFECTIVE": "Defect found",
+        "OTHER": "Other"
+      },
+      "warning": "The buyer is refunded in full right away, and any coupon or points they used are restored. This counts toward your sold-out rate.",
+      "confirm": "Cancel as sold out",
+      "close": "Close"
+    },
+    "cancelRequest": {
+      "title": "Buyer cancel request",
+      "requestedAt": "Requested {time}",
+      "reasonLabel": "Buyer's reason",
+      "reasons": {
+        "CHANGED_MIND": "Changed mind",
+        "BUYER_CANCELLED": "Other"
+      },
+      "approve": "Approve and refund",
+      "reject": "Reject",
+      "rejectReason": "Already shipped",
+      "rejectHelp": "Tracking is required to reject. The buyer gets return instructions.",
+      "confirmReject": "Reject and record shipment"
+    }
+  },
+  "sellerChat": {
+    "translated": "Translated",
+    "original": "Original",
+    "composeHint": "Write in Korean. Your reply is translated into the buyer's language."
+  }
+}

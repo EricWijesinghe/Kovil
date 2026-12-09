@@ -2,6 +2,7 @@ package com.kovil.order.api;
 
 import com.kovil.payment.api.RefundAccountBody;
 import com.kovil.payment.api.TossCheckoutParams;
+import jakarta.validation.constraints.NotNull;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -53,8 +54,16 @@ public final class OrderDtos {
 
   public record Shipment(String carrierCode, String trackingNo, Instant shippedAt) {}
 
+  /** Buyer cancel request on a PREPARING seller group; status is PENDING, APPROVED or REJECTED. */
+  public record CancelRequest(UUID id, String reasonCode, String status, Instant requestedAt) {}
+
   public record SellerOrder(
-      UUID id, String status, long subtotalKrw, List<OrderItem> items, Shipment shipment) {}
+      UUID id,
+      String status,
+      long subtotalKrw,
+      List<OrderItem> items,
+      Shipment shipment,
+      CancelRequest cancelRequest) {}
 
   public record Order(
       UUID id,
@@ -75,6 +84,15 @@ public final class OrderDtos {
   public record OrderCancelRequest(String reasonCode, RefundAccountBody refundAccount) {}
 
   public record ShipmentRequest(String carrierCode, String trackingNo) {}
+
+  /** Buyer cancel request body; reasonCode is optional and defaults to BUYER_CANCELLED. */
+  public record CancelRequestBody(String reasonCode) {}
+
+  /**
+   * Seller sold-out body: one reason from the fixed list (STOCK_SHORTAGE, RESTOCK_DELAY, DEFECTIVE,
+   * OTHER).
+   */
+  public record SoldOutRequest(@NotNull SoldOutReason reasonCode) {}
 
   public record AdminOrderItem(
       UUID id,

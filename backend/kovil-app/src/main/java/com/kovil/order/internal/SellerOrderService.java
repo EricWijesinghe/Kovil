@@ -8,6 +8,8 @@ import com.kovil.address.api.CourierAddressPort.CourierAddress;
 import com.kovil.order.api.OrderDtos.SellerOrder;
 import com.kovil.order.api.OrderDtos.ShipmentRequest;
 import com.kovil.order.api.OrderEvents.OrderShipped;
+import com.kovil.order.api.SoldOutReason;
+import com.kovil.order.internal.OrderRows.CancelRequestRow;
 import com.kovil.order.internal.OrderRows.LabelRow;
 import com.kovil.order.internal.OrderRows.SellerOrderRow;
 import com.kovil.shared.web.ApiException;
@@ -67,10 +69,39 @@ public class SellerOrderService {
 
   /** Sold out: the shared cancel path refunds in full and restores coupon and points. */
   @Transactional
-  public SellerOrder markSoldOut(long sellerId, UUID id) {
+  public SellerOrder markSoldOut(long sellerId, UUID id, SoldOutReason reason) {
     SellerOrderRow group = lock(sellerId, id);
-    orders.cancelSoldOut(group.orderId());
+    orders.cancelSoldOut(group.orderId(), reason);
     return views.sellerView(reload(sellerId, id));
+  }
+
+  /** Approve a buyer cancel request: refunds the whole order through the shared cancel path. */
+  @Transactional
+  public SellerOrder approveCancelRequest(long sellerId, UUID id) {
+    SellerOrderRow group = lock(sellerId, id);
+    CancelRequestRow request = pendingRequest(id);
+    orders.approveCancelRequest(group.orderId(), id, request.reasonCode());
+    return views.sellerView(reload(sellerId, id));
+  }
+
+  /**
+   * Reject a buyer cancel request: the parcel has already left, so the seller records the tracking
+   * number (required) and the order moves to SHIPPED. The request closes in the same transaction.
+   */
+  @Transactional
+  public SellerOrder rejectCancelRequest(long sellerId, UUID id, ShipmentRequest request) {
+    pendingRequest(lock(sellerId, id).id());
+    return markShipped(sellerId, id, request);
+  }
+
+  private CancelRequestRow pendingRequest(UUID sellerOrderId) {
+    return repo.pendingCancelRequest(sellerOrderId)
+        .orElseThrow(
+            () ->
+                new ApiException(
+                    HttpStatus.CONFLICT,
+                    ErrorCode.ORDER_STATE_CONFLICT,
+                    "No pending cancel request on this order"));
   }
 
   @Transactional
@@ -83,6 +114,8 @@ public class SellerOrderService {
         repo.packingKey(id).orElseThrow(OrderService::notFound),
         repo.trackingOwners(carrier, tracking, id));
     repo.setShipment(id, carrier, tracking);
+    // Shipping while a buyer cancel request is open is the rejection of that request.
+    repo.resolveCancelRequest(id, "REJECTED");
     syncOrder(group.orderId());
     long buyerId = repo.findOrder(group.orderId()).orElseThrow(OrderService::notFound).buyerId();
     events.publishEvent(new OrderShipped(group.orderId(), id, carrier, tracking, buyerId));

@@ -11,6 +11,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.kovil.inventory.api.InventoryApi;
+import com.kovil.order.api.SoldOutReason;
 import com.kovil.order.internal.OrderRows.OrderRow;
 import com.kovil.order.internal.OrderRows.SellerOrderRow;
 import com.kovil.payment.api.PaymentApi;
@@ -48,8 +49,9 @@ class OrderSoldOutTest {
   void soldOutRefundsThroughSharedCancelPathAndReleasesCouponAndPoints() {
     stub(PAID, List.of(group(PAID)));
 
-    service.cancelSoldOut(orderId);
+    service.cancelSoldOut(orderId, SoldOutReason.STOCK_SHORTAGE);
 
+    verify(repo).insertSoldOut(orderId, 3L, "STOCK_SHORTAGE");
     verify(payments).cancelForOrder(orderId, OrderService.SOLD_OUT_REASON, null);
     verify(promo).release(orderId);
     verify(inventory).release(orderId);
@@ -60,7 +62,8 @@ class OrderSoldOutTest {
   void soldOutRejectsShippedGroup() {
     stub(PAID, List.of(group(SHIPPED)));
 
-    assertThatThrownBy(() -> service.cancelSoldOut(orderId)).isInstanceOf(ApiException.class);
+    assertThatThrownBy(() -> service.cancelSoldOut(orderId, SoldOutReason.STOCK_SHORTAGE))
+        .isInstanceOf(ApiException.class);
 
     verify(payments, never()).cancelForOrder(any(), any(), any());
   }
@@ -69,7 +72,8 @@ class OrderSoldOutTest {
   void soldOutRejectsMultiSellerOrder() {
     stub(PAID, List.of(group(PAID), group(PAID)));
 
-    assertThatThrownBy(() -> service.cancelSoldOut(orderId)).isInstanceOf(ApiException.class);
+    assertThatThrownBy(() -> service.cancelSoldOut(orderId, SoldOutReason.STOCK_SHORTAGE))
+        .isInstanceOf(ApiException.class);
 
     verify(payments, never()).cancelForOrder(any(), any(), any());
   }
@@ -79,7 +83,8 @@ class OrderSoldOutTest {
     stub(PAID, List.of(group(PAID)));
     when(payments.refundAccountRequired(eq(orderId))).thenReturn(true);
 
-    assertThatThrownBy(() -> service.cancelSoldOut(orderId)).isInstanceOf(ApiException.class);
+    assertThatThrownBy(() -> service.cancelSoldOut(orderId, SoldOutReason.STOCK_SHORTAGE))
+        .isInstanceOf(ApiException.class);
 
     verify(payments, never()).cancelForOrder(any(), any(), any());
   }

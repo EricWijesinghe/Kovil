@@ -8,11 +8,13 @@ import com.kovil.order.api.OrderDtos.AdminOrderItem;
 import com.kovil.order.api.OrderDtos.Order;
 import com.kovil.order.api.OrderDtos.OrderSummary;
 import com.kovil.order.api.OrderEvents.OrderCancelled;
+import com.kovil.order.api.SoldOutReason;
 import com.kovil.order.internal.OrderRows.OrderRow;
 import com.kovil.order.internal.OrderRows.SellerOrderRow;
 import com.kovil.payment.api.PaymentApi;
 import com.kovil.payment.api.RefundAccount;
 import com.kovil.promo.api.PromoApi;
+import com.kovil.shared.id.Ids;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.CursorPage;
 import com.kovil.shared.web.ErrorCode;
@@ -35,6 +37,7 @@ public class OrderService {
   static final String DEFAULT_REASON = "BUYER_CANCELLED";
   static final String TIMEOUT_REASON = "PAYMENT_TIMEOUT";
   static final String SOLD_OUT_REASON = "SELLER_SOLD_OUT";
+  static final String CANCEL_REQUEST_REASON = "BUYER_CANCEL_APPROVED";
   private static final Pattern REASON_CODE = Pattern.compile("^[A-Z_]{1,40}$");
 
   private final OrderRepository repo;
@@ -110,11 +113,17 @@ public class OrderService {
   @Transactional
   public Order cancel(long buyerId, UUID orderId, String reasonCode, RefundAccount refundAccount) {
     OrderRow order = lockedOwnedBy(buyerId, orderId);
-    boolean shipped =
-        repo.sellerOrders(orderId).stream().anyMatch(s -> !s.status().beforeShipment());
+    List<SellerOrderRow> groups = repo.sellerOrders(orderId);
+    boolean shipped = groups.stream().anyMatch(s -> !s.status().beforeShipment());
     if (!order.status().beforeShipment() || shipped) {
       throw new ApiException(
           HttpStatus.CONFLICT, ErrorCode.ORDER_STATE_CONFLICT, "Order has already shipped");
+    }
+    if (groups.stream().anyMatch(s -> s.status() == OrderState.PREPARING)) {
+      throw new ApiException(
+          HttpStatus.CONFLICT,
+          ErrorCode.ORDER_STATE_CONFLICT,
+          "Order is being prepared; send a cancel request instead");
     }
     if (refundAccount == null && payments.refundAccountRequired(orderId)) {
       throw new ApiException(
@@ -127,11 +136,52 @@ public class OrderService {
   }
 
   /**
+   * Buyer asks to cancel an order the seller is preparing. Seller approval refunds the order; a
+   * rejection ships it instead (see SellerOrderService). Single-seller orders only.
+   */
+  @Transactional
+  public Order requestCancel(long buyerId, UUID orderId, String reasonCode) {
+    OrderRow order = lockedOwnedBy(buyerId, orderId);
+    List<SellerOrderRow> groups = repo.sellerOrders(orderId);
+    // shortcut: one seller group per request so approval never cancels another seller's parcel
+    if (groups.size() != 1 || groups.get(0).status() != OrderState.PREPARING) {
+      throw new ApiException(
+          HttpStatus.CONFLICT,
+          ErrorCode.ORDER_STATE_CONFLICT,
+          "Cancel request is only possible while a single-seller order is being prepared");
+    }
+    if (repo.pendingCancelRequest(groups.get(0).id()).isPresent()) {
+      throw new ApiException(
+          HttpStatus.CONFLICT, ErrorCode.ORDER_STATE_CONFLICT, "Cancel already requested");
+    }
+    repo.insertCancelRequest(
+        Ids.newUuidV7(), order.id(), groups.get(0).id(), buyerId, reasonOrDefault(reasonCode));
+    return views.detail(order);
+  }
+
+  /**
+   * Seller approved the pending request on this group: full refund through the shared cancel path.
+   */
+  @Transactional
+  public void approveCancelRequest(UUID orderId, UUID sellerOrderId, String reasonCode) {
+    OrderRow order = repo.lockOrder(orderId).orElseThrow(OrderService::notFound);
+    // shortcut: no buyer refund account on approval, VA blocked, upgrade with account capture
+    if (payments.refundAccountRequired(orderId)) {
+      throw new ApiException(
+          HttpStatus.UNPROCESSABLE_CONTENT,
+          ErrorCode.VALIDATION_FAILED,
+          "Cancel approval is unavailable for virtual-account payments");
+    }
+    repo.resolveCancelRequest(sellerOrderId, "APPROVED");
+    cancelOrder(order, reasonCode);
+  }
+
+  /**
    * Seller sold-out: full refund now, coupon and points restored by the shared cancel path. Caller
    * holds the seller group's row lock.
    */
   @Transactional
-  public void cancelSoldOut(UUID orderId) {
+  public void cancelSoldOut(UUID orderId, SoldOutReason reason) {
     OrderRow order = repo.lockOrder(orderId).orElseThrow(OrderService::notFound);
     List<SellerOrderRow> groups = repo.sellerOrders(orderId);
     // shortcut: whole-order cancel only, multi-seller needs per-group refundPartial, upgrade then
@@ -152,6 +202,7 @@ public class OrderService {
           ErrorCode.VALIDATION_FAILED,
           "Sold-out cancel is unavailable for virtual-account payments");
     }
+    repo.insertSoldOut(orderId, groups.get(0).sellerId(), reason.name());
     cancelOrder(order, SOLD_OUT_REASON);
   }
 

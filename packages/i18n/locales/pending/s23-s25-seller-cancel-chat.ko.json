@@ -1,0 +1,36 @@
+{
+  "sellerAction": {
+    "soldOut": {
+      "button": "품절 취소",
+      "reasonLabel": "사유",
+      "reasons": {
+        "STOCK_SHORTAGE": "재고 부족",
+        "RESTOCK_DELAY": "입고 지연",
+        "DEFECTIVE": "불량 발견",
+        "OTHER": "기타"
+      },
+      "warning": "구매자에게 즉시 전액 환불되고 사용한 쿠폰·포인트도 돌려줘요. 품절률에 기록됩니다.",
+      "confirm": "품절 취소하기",
+      "close": "닫기"
+    },
+    "cancelRequest": {
+      "title": "구매자 취소 요청",
+      "requestedAt": "요청 시각 {time}",
+      "reasonLabel": "구매자 사유",
+      "reasons": {
+        "CHANGED_MIND": "단순 변심",
+        "BUYER_CANCELLED": "기타"
+      },
+      "approve": "승인 (환불)",
+      "reject": "거절",
+      "rejectReason": "이미 발송함",
+      "rejectHelp": "발송했다면 송장이 있어야 거절할 수 있어요. 구매자에게는 반품 방법이 안내됩니다.",
+      "confirmReject": "거절하고 송장 기록"
+    }
+  },
+  "sellerChat": {
+    "translated": "번역됨",
+    "original": "원문",
+    "composeHint": "한국어로 입력하면 구매자 언어로 번역돼요."
+  }
+}

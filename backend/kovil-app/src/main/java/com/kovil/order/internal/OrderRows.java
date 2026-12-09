@@ -37,6 +37,16 @@ final class OrderRows {
       String trackingNo,
       Instant shippedAt) {}
 
+  /** A pending or resolved buyer cancel request on one seller group. */
+  record CancelRequestRow(
+      UUID id,
+      UUID orderId,
+      UUID sellerOrderId,
+      long buyerId,
+      String reasonCode,
+      String status,
+      Instant requestedAt) {}
+
   record LineRow(
       UUID id,
       UUID sellerOrderId,

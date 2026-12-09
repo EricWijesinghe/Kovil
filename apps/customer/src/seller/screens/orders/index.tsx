@@ -7,6 +7,8 @@ import type { SellerOrder } from "../../../api/commerceTypes";
 import { USE_MOCK } from "../../../api/config";
 import { useT } from "../../../i18n";
 import { canMarkPreparing, canMarkShipped, validateShipment, type ShipmentDraft } from "../../shipment";
+import { canDecideCancelRequest, canSoldOut } from "../../orderActions";
+import { CancelRequestPanel, SoldOutAction } from "../../SellerOrderActions";
 import { useSession } from "../../../session/SessionProvider";
 
 type State = { status: "loading" } | { status: "error" } | { status: "ready"; items: SellerOrder[] };
@@ -93,6 +95,8 @@ function SellerOrderCard({ order, onChanged }: { order: SellerOrder; onChanged: 
           <Button label={t("order.markShipped")} busy={busy} onPress={ship} />
         </>
       ) : null}
+      {canSoldOut(order) ? <SoldOutAction order={order} token={token} busy={busy} run={run} /> : null}
+      {canDecideCancelRequest(order) ? <CancelRequestPanel order={order} token={token} busy={busy} run={run} /> : null}
       {failed ? <Txt variant="caption" accessibilityRole="alert" tone={color.danger}>{t("order.errorGeneric")}</Txt> : null}
     </GlassCard>
   );

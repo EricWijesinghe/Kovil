@@ -64,7 +64,19 @@ export function flatten(obj: Record<string, unknown>, prefix = ""): Dict {
   return out;
 }
 
-type Ctx = { locale: Locale; setLocale: (l: Locale) => void; t: (key: string, args?: Record<string, string | number>) => string };
+type Ctx = {
+  locale: Locale;
+  setLocale: (l: Locale) => void;
+  t: (key: string, args?: Record<string, string | number>) => string;
+  /** Adds keys to the live dictionaries; lazy feature chunks (seller strings) call this once on mount. */
+  extend: (extra: Partial<Record<Locale, Dict>>) => void;
+};
+
+function mergeDicts(base: Partial<Record<Locale, Dict>>, extra: Partial<Record<Locale, Dict>>): Partial<Record<Locale, Dict>> {
+  const out: Partial<Record<Locale, Dict>> = { ...base };
+  for (const key of Object.keys(extra) as Locale[]) out[key] = { ...base[key], ...extra[key] };
+  return out;
+}
 const I18nCtx = createContext<Ctx | null>(null);
 
 function deviceLocales(): string[] {
@@ -99,9 +111,10 @@ export function I18nProvider({ children, initial }: { children: ReactNode; initi
     writeStoredLocale(l);
     setLocaleState(l);
   }, []);
+  const extend = useCallback((extra: Partial<Record<Locale, Dict>>) => setDicts((d) => mergeDicts(d, extra)), []);
   const value = useMemo<Ctx>(
-    () => ({ locale, setLocale, t: (key, args) => translate(dicts, locale, key, args) }),
-    [locale, dicts, setLocale],
+    () => ({ locale, setLocale, extend, t: (key, args) => translate(dicts, locale, key, args) }),
+    [locale, dicts, setLocale, extend],
   );
   return <I18nCtx.Provider value={value}>{children}</I18nCtx.Provider>;
 }

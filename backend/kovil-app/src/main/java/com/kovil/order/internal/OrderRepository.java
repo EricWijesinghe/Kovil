@@ -1,6 +1,7 @@
 package com.kovil.order.internal;
 
 import com.kovil.order.api.OrderDtos.AdminOrderItem;
+import com.kovil.order.internal.OrderRows.CancelRequestRow;
 import com.kovil.order.internal.OrderRows.LabelRow;
 import com.kovil.order.internal.OrderRows.LineRow;
 import com.kovil.order.internal.OrderRows.NewLine;
@@ -238,6 +239,45 @@ class OrderRepository {
         .update();
   }
 
+  void insertSoldOut(UUID orderId, long sellerId, String reasonCode) {
+    jdbc.sql("INSERT INTO seller_sold_out (order_id, seller_id, reason_code) VALUES (:o, :s, :r)")
+        .param("o", orderId)
+        .param("s", sellerId)
+        .param("r", reasonCode)
+        .update();
+  }
+
+  void insertCancelRequest(
+      UUID id, UUID orderId, UUID sellerOrderId, long buyerId, String reasonCode) {
+    jdbc.sql(
+            "INSERT INTO order_cancel_request (id, order_id, seller_order_id, buyer_id, reason_code,"
+                + " status) VALUES (:id, :o, :so, :b, :r, 'PENDING')")
+        .param("id", id)
+        .param("o", orderId)
+        .param("so", sellerOrderId)
+        .param("b", buyerId)
+        .param("r", reasonCode)
+        .update();
+  }
+
+  Optional<CancelRequestRow> pendingCancelRequest(UUID sellerOrderId) {
+    return jdbc.sql(
+            "SELECT id, order_id, seller_order_id, buyer_id, reason_code, status, created_at"
+                + " FROM order_cancel_request WHERE seller_order_id = :so AND status = 'PENDING'")
+        .param("so", sellerOrderId)
+        .query(OrderRepository::cancelRequestRow)
+        .optional();
+  }
+
+  void resolveCancelRequest(UUID sellerOrderId, String status) {
+    jdbc.sql(
+            "UPDATE order_cancel_request SET status = :st, resolved_at = now()"
+                + " WHERE seller_order_id = :so AND status = 'PENDING'")
+        .param("st", status)
+        .param("so", sellerOrderId)
+        .update();
+  }
+
   List<LineRow> lines(UUID orderId) {
     return jdbc.sql(
             "SELECT ol.id, ol.seller_order_id, ol.sku_public_id, p.public_id AS product_public_id,"
@@ -374,6 +414,17 @@ class OrderRepository {
         rs.getString("carrier_code"),
         rs.getString("tracking_no"),
         instant(rs, "shipped_at"));
+  }
+
+  private static CancelRequestRow cancelRequestRow(ResultSet rs, int n) throws SQLException {
+    return new CancelRequestRow(
+        rs.getObject("id", UUID.class),
+        rs.getObject("order_id", UUID.class),
+        rs.getObject("seller_order_id", UUID.class),
+        rs.getLong("buyer_id"),
+        rs.getString("reason_code"),
+        rs.getString("status"),
+        instant(rs, "created_at"));
   }
 
   private static Instant instant(ResultSet rs, String column) throws SQLException {

@@ -5,9 +5,11 @@ import static com.kovil.order.api.OrderPermissions.SELLER_ORDER_WRITE;
 
 import com.kovil.order.api.OrderDtos.SellerOrder;
 import com.kovil.order.api.OrderDtos.ShipmentRequest;
+import com.kovil.order.api.OrderDtos.SoldOutRequest;
 import com.kovil.order.internal.SellerOrderService;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.web.CursorPage;
+import jakarta.validation.Valid;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.UUID;
@@ -64,10 +66,30 @@ public class SellerOrderController {
     return service.markPreparing(Actor.from(authentication).userId(), id);
   }
 
+  /**
+   * Sold-out cancel: refunds the buyer in full now; the reason feeds the seller's sold-out rate.
+   */
   @PostMapping("/{id}/sold-out")
   @PreAuthorize(WRITE)
-  public SellerOrder soldOut(Authentication authentication, @PathVariable UUID id) {
-    return service.markSoldOut(Actor.from(authentication).userId(), id);
+  public SellerOrder soldOut(
+      Authentication authentication,
+      @PathVariable UUID id,
+      @Valid @RequestBody SoldOutRequest request) {
+    return service.markSoldOut(Actor.from(authentication).userId(), id, request.reasonCode());
+  }
+
+  @PostMapping("/{id}/cancel-request/approve")
+  @PreAuthorize(WRITE)
+  public SellerOrder approveCancel(Authentication authentication, @PathVariable UUID id) {
+    return service.approveCancelRequest(Actor.from(authentication).userId(), id);
+  }
+
+  /** Rejecting a cancel request means the parcel already shipped: tracking is required. */
+  @PostMapping("/{id}/cancel-request/reject")
+  @PreAuthorize(WRITE)
+  public SellerOrder rejectCancel(
+      Authentication authentication, @PathVariable UUID id, @RequestBody ShipmentRequest request) {
+    return service.rejectCancelRequest(Actor.from(authentication).userId(), id, request);
   }
 
   @PostMapping("/{id}/shipment")

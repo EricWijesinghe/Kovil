@@ -29,6 +29,16 @@ public final class ChatDtos {
       Instant lastMessageAt,
       int unreadCount) {}
 
+  /**
+   * body is the original text. translatedBody is the text for the other party (null when no
+   * translation exists); translatedLocale is its locale, "en" or "ko".
+   */
   public record MessageView(
-      UUID id, UUID threadId, long senderId, String body, Instant createdAt) {}
+      UUID id,
+      UUID threadId,
+      long senderId,
+      String body,
+      Instant createdAt,
+      String translatedBody,
+      String translatedLocale) {}
 }

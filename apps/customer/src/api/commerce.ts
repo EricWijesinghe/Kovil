@@ -1,7 +1,7 @@
 import { apiRequest } from "./client";
 import type {
   Cart, CheckoutOrder, Consent, CursorPage, NotificationPreferences, NotifyChannels, Order, OrderSummary,
-  PaymentConfirmResult, ResumableCheckout, SellerOrder, SellerOrderStatus, Shipment,
+  PaymentConfirmResult, ResumableCheckout, SellerOrder, SellerOrderStatus, Shipment, SoldOutReason,
 } from "./commerceTypes";
 
 /** Client-generated Idempotency-Key for money and order POSTs (stored >= 15 days server-side). */
@@ -55,6 +55,18 @@ export const markSellerOrderPreparing = (token: string, id: string) =>
 
 export const markSellerOrderShipped = (token: string, id: string, shipment: Pick<Shipment, "carrierCode" | "trackingNo">) =>
   apiRequest<SellerOrder>(`/v1/seller/orders/${encodeURIComponent(id)}/shipment`, { method: "POST", token, body: shipment });
+
+/** Sold-out cancel with one reason; the buyer is refunded in full (S-23). */
+export const markSellerOrderSoldOut = (token: string, id: string, reasonCode: SoldOutReason) =>
+  apiRequest<SellerOrder>(`/v1/seller/orders/${encodeURIComponent(id)}/sold-out`, { method: "POST", token, body: { reasonCode } });
+
+/** Approves the buyer's cancel request: full refund (S-24). */
+export const approveSellerCancelRequest = (token: string, id: string) =>
+  apiRequest<SellerOrder>(`/v1/seller/orders/${encodeURIComponent(id)}/cancel-request/approve`, { method: "POST", token });
+
+/** Rejects the buyer's cancel request by recording the shipment; tracking is required (S-24). */
+export const rejectSellerCancelRequest = (token: string, id: string, shipment: Pick<Shipment, "carrierCode" | "trackingNo">) =>
+  apiRequest<SellerOrder>(`/v1/seller/orders/${encodeURIComponent(id)}/cancel-request/reject`, { method: "POST", token, body: shipment });
 
 export const getNotificationPreferences = (token: string) =>
   apiRequest<NotificationPreferences>("/v1/me/notification-preferences", auth(token));
