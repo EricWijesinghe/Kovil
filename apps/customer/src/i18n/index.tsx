@@ -15,6 +15,8 @@ import sellerIntegrationEn from "@kovil/i18n/locales/pending/p2-seller-solution-
 import sellerIntegrationKo from "@kovil/i18n/locales/pending/p2-seller-solution-integration.ko.json";
 import couponsEn from "@kovil/i18n/locales/pending/p2-growth-coupons.en.json";
 import couponsKo from "@kovil/i18n/locales/pending/p2-growth-coupons.ko.json";
+import categoryEn from "@kovil/i18n/locales/pending/c1-browse-pdp-03-category-sort-filter.en.json";
+import categoryKo from "@kovil/i18n/locales/pending/c1-browse-pdp-03-category-sort-filter.ko.json";
 import searchEn from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.en.json";
 import searchKo from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.ko.json";
 import pointsModelEn from "@kovil/i18n/locales/pending/c3-points-model-mismatch.en.json";
@@ -48,8 +50,6 @@ const BUILTIN: Partial<Record<Locale, Dict>> = {
   en: flattenAll([
     en,
     categoryEn,
-    wishlistEn,
-    browseSearchEn,
     homeFeedEn,
     pendingEn,
     couponsEn,
@@ -70,8 +70,6 @@ const BUILTIN: Partial<Record<Locale, Dict>> = {
   ko: flattenAll([
     ko,
     categoryKo,
-    wishlistKo,
-    browseSearchKo,
     homeFeedKo,
     pendingKo,
     couponsKo,
