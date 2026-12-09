@@ -91,6 +91,8 @@ function toProduct(spec: Spec): Product {
     brand: seller.name,
     category: spec.category,
     priceKrw: spec.priceKrw,
+    shippingKrw: spec.priceKrw >= 50_000 ? 0 : 3_000,
+    freeShippingMinKrw: 50_000,
     ...(spec.compareAtKrw === undefined ? {} : { compareAtKrw: spec.compareAtKrw }),
     fit: spec.fit,
     originCountry: "KR",

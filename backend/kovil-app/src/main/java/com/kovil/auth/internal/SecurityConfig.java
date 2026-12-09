@@ -2,6 +2,7 @@ package com.kovil.auth.internal;
 
 import com.kovil.rbac.RolePermissionService;
 import com.kovil.shared.security.Role;
+import com.kovil.user.api.UserAccounts;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -17,7 +18,6 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -68,6 +68,7 @@ class SecurityConfig {
     "/v1/config/stream",
     "/v1/payments/fail",
     "/v1/recently-viewed/products",
+    "/v1/feed/home",
     "/v1/me/privacy/documents/current",
     "/v1/me/privacy/exports/*/download"
   };
@@ -96,6 +97,7 @@ class SecurityConfig {
   @Bean
   SecurityFilterChain apiFilterChain(
       HttpSecurity http,
+      UserAccounts accounts,
       RolePermissionService perms,
       @Value("${kovil.cors.allowed-origins:" + DEFAULT_ALLOWED_ORIGINS + "}")
           List<String> allowedOrigins)
@@ -132,7 +134,8 @@ class SecurityConfig {
                             ProblemWriter.write(
                                 res, HttpStatus.FORBIDDEN, "AUTH_FORBIDDEN", "Forbidden")))
         .oauth2ResourceServer(
-            oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtConverter(perms))));
+            oauth ->
+                oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtConverter(accounts, perms))));
     return http.build();
   }
 
@@ -148,10 +151,9 @@ class SecurityConfig {
     return source;
   }
 
-  static JwtAuthenticationConverter jwtConverter(RolePermissionService perms) {
-    JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
-    converter.setJwtGrantedAuthoritiesConverter(jwt -> authorities(jwt, perms));
-    return converter;
+  static SubjectPrincipalConverter jwtConverter(
+      UserAccounts accounts, RolePermissionService perms) {
+    return new SubjectPrincipalConverter(accounts, perms);
   }
 
   /** ROLE_* per role claim, plus every permission those roles hold (ADR-018). */
