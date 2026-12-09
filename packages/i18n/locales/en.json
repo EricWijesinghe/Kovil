@@ -1746,6 +1746,13 @@
     "retry": "Try again",
     "openMoney": "Settlement",
     "openQna": "Product questions",
+    "today": {
+      "title": "To do today",
+      "newOrders": "New orders",
+      "invoiceMissing": "Tracking missing",
+      "questions": "Questions waiting",
+      "lowStock": "Low stock"
+    },
     "kpi": {
       "gmv": "GMV",
       "orders": "Orders",
