@@ -8,16 +8,18 @@ import { useSession } from "../session/SessionProvider";
 const PROJECT_ID = process.env.EXPO_PUBLIC_EAS_PROJECT_ID;
 
 /**
- * Asks permission, fetches this install's Expo push token and registers it for the signed-in user.
- * Returns the server id (keep it for unregister on logout), or undefined when the user declines.
+ * Fetches this install's Expo push token and registers it for the signed-in user.
+ * `prompt` shows the OS permission dialog; without it, registers only when already granted.
+ * Returns the server id (keep it for unregister on logout), or undefined when not granted.
  */
 export async function registerPushDevice(
   accessToken: string,
   locale: string,
+  { prompt }: { prompt: boolean },
 ): Promise<number | undefined> {
   if (!PROJECT_ID) throw new Error("EXPO_PUBLIC_EAS_PROJECT_ID is not set");
   const current = await Notifications.getPermissionsAsync();
-  const granted = current.granted || (await Notifications.requestPermissionsAsync()).granted;
+  const granted = current.granted || (prompt && (await Notifications.requestPermissionsAsync()).granted);
   if (!granted) return undefined;
   const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId: PROJECT_ID });
   const platform = Platform.OS === "ios" ? "IOS" : "ANDROID";
@@ -41,7 +43,8 @@ export function usePushRegistration(): void {
   useEffect(() => {
     if (!token || !locale) return undefined;
     let id: number | undefined;
-    registerPushDevice(token, locale).then(
+    // No OS prompt at app start: the permission ask happens after the first order (checkout success).
+    registerPushDevice(token, locale, { prompt: false }).then(
       (value) => {
         id = value;
       },

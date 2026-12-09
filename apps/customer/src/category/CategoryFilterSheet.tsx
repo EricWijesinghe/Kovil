@@ -1,9 +1,14 @@
-import { Button, Chip, GlassSheet, Txt, formatKrw, space } from "@kovil/ui";
+import { Button, Chip, GlassSheet, Txt, space } from "@kovil/ui";
 import { StyleSheet, View } from "react-native";
 import type { FacetCount } from "../api/search";
 import { useT } from "../i18n";
 import { EMPTY_FILTERS, type SearchFilters } from "../search/searchFilters";
 import { PRICE_BANDS } from "./categoryQuery";
+
+export interface SheetCategory {
+  id: string;
+  name: string;
+}
 
 interface Props {
   visible: boolean;
@@ -29,6 +34,25 @@ export function CategoryFilterSheet(props: Props) {
     <GlassSheet visible={visible} onClose={onClose}>
       <View style={styles.sheet}>
         <Txt variant="title">{t("category.filter.title")}</Txt>
+        {categories.length > 0 ? (
+          <>
+            <Txt variant="caption" dim>
+              {t("category.filter.category")}
+            </Txt>
+            <View style={styles.wrap}>
+              {categories.map((c) => (
+                <Chip key={c.id} label={c.name} selected={categoryId === c.id} onPress={() => onPickCategory(c.id)} />
+              ))}
+            </View>
+          </>
+        ) : null}
+        {mySize ? (
+          <Chip
+            label={`${t("category.filter.mySize")} · ${mySize}`}
+            selected={filters.size === mySize}
+            onPress={() => onChange({ ...filters, size: filters.size === mySize ? undefined : mySize })}
+          />
+        ) : null}
         <Txt variant="caption" dim>
           {t("category.filter.size")}
         </Txt>
@@ -86,9 +110,9 @@ export function CategoryFilterSheet(props: Props) {
           <Button
             label={t("category.filter.reset")}
             kind="glass"
-            onPress={() => onChange({ ...EMPTY_FILTERS, q: filters.q, sort: filters.sort })}
+            onPress={() => onChange({ ...EMPTY_FILTERS, q: filters.q, sort: filters.sort, size: mySize ?? undefined })}
           />
-          <Button label={t("category.filter.done")} onPress={onClose} />
+          <Button label={t("category.filter.showResults", { count: resultCount })} onPress={onClose} />
         </View>
       </View>
     </GlassSheet>

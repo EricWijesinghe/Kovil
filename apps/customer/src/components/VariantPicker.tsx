@@ -4,8 +4,9 @@ import { colorsOf, findVariant, isSizeSoldOut, optionChip, sizesOf } from "../ca
 import type { Product } from "../api/types";
 import { useT } from "../i18n";
 import { stockState } from "../product/stock";
+import { preferredSizeSystem, sizeLabel } from "../catalog/sizeConversion";
 
-/** Size row then colour row. Sold-out sizes and colours are struck through with "Sold out" and not selectable (C-29); low stock is labelled (FR-CUS-008). */
+/** Size row then colour row. US-style size with the Korean size small; sold-out sizes and colours are struck through with "Sold out" and not selectable (C-29, C-25). */
 export function VariantPicker({ product, size, color, onSize, onColor }: {
   product: Product; size: string; color: string; onSize: (s: string) => void; onColor: (c: string) => void;
 }) {
@@ -13,12 +14,13 @@ export function VariantPicker({ product, size, color, onSize, onColor }: {
   const soldOut = t("shop.soldOut");
   const sizes = sizesOf(product);
   const colors = colorsOf(product, size);
+  const system = preferredSizeSystem();
   return (
     <View style={styles.wrap}>
       <Txt variant="caption" dim>{t("shop.size")}</Txt>
       <View style={styles.row}>
         {sizes.map((s) => {
-          const chip = optionChip(s, isSizeSoldOut(product, s), soldOut);
+          const chip = optionChip(sizeLabel(product.sizeReference, s, system), isSizeSoldOut(product, s), soldOut);
           return (
             <Chip key={s} label={chip.label} strike={chip.strike} selected={s === size} onPress={chip.selectable ? () => onSize(s) : undefined} />
           );

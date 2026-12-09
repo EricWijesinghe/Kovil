@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EMPTY_FILTERS, PRICE_BANDS, activeFilterCount, isSameBand, rememberSearch, togglePriceBand, toQuery, withMySize } from "./searchFilters";
+import { EMPTY_FILTERS, activeFilterCount, rememberSearch, toQuery, withMySize } from "./searchFilters";
 
 describe("toQuery", () => {
   it("omits defaults and sends cursor and facets only when given", () => {
@@ -58,18 +58,6 @@ describe("price, category and My size filters", () => {
 
   it("counts price and category as narrowing filters", () => {
     expect(activeFilterCount({ ...EMPTY_FILTERS, minPriceKrw: 100000, categoryId: "c-9" })).toBe(2);
-  });
-
-  it("matches a price band exactly", () => {
-    expect(isSameBand(PRICE_BANDS[1]!, { ...EMPTY_FILTERS, minPriceKrw: 30000, maxPriceKrw: 50000 })).toBe(true);
-    expect(isSameBand(PRICE_BANDS[1]!, { ...EMPTY_FILTERS, maxPriceKrw: 50000 })).toBe(false);
-  });
-
-  it("toggles a price band on, switches to another, and clears it", () => {
-    const on = togglePriceBand(EMPTY_FILTERS, PRICE_BANDS[2]!);
-    expect(on).toMatchObject({ minPriceKrw: 50000, maxPriceKrw: 100000 });
-    expect(togglePriceBand(on, PRICE_BANDS[3]!)).toMatchObject({ minPriceKrw: 100000, maxPriceKrw: undefined });
-    expect(togglePriceBand(on, PRICE_BANDS[2]!)).toMatchObject({ minPriceKrw: undefined, maxPriceKrw: undefined });
   });
 
   it("applies the survey size as default My size only when no size is chosen", () => {

@@ -11,8 +11,6 @@ export interface SearchFilters {
   maxPriceKrw?: number | undefined;
   freeShipping: boolean;
   categoryId?: string | undefined;
-  minPriceKrw?: number | undefined;
-  maxPriceKrw?: number | undefined;
   /** Set after the shopper keeps their own spelling; the server then skips the typo fix. */
   exact?: boolean | undefined;
 }
@@ -30,6 +28,11 @@ export const SORT_OPTIONS: readonly SearchSort[] = [
 
 export const EMPTY_FILTERS: SearchFilters = { q: "", sort: "RELEVANCE", freeShipping: false };
 
+/** Filters with the survey size applied as the default My size (only when no size is chosen yet). */
+export function withMySize(f: SearchFilters, mySize: string | null): SearchFilters {
+  return f.size === undefined && mySize ? { ...f, size: mySize } : f;
+}
+
 /** Query string for GET /v1/products. Unset or default values are omitted; alwaysSort sends RELEVANCE too. */
 export function toQuery(
   f: SearchFilters,
@@ -44,6 +47,7 @@ export function toQuery(
   if (f.size) pairs.push(["size", f.size]);
   if (f.color) pairs.push(["color", f.color]);
   if (f.fit) pairs.push(["fit", f.fit]);
+  if (f.categoryId) pairs.push(["categoryId", f.categoryId]);
   if (f.minPriceKrw !== undefined) pairs.push(["minPriceKrw", String(f.minPriceKrw)]);
   if (f.maxPriceKrw !== undefined) pairs.push(["maxPriceKrw", String(f.maxPriceKrw)]);
   if (f.freeShipping) pairs.push(["freeShipping", "true"]);
@@ -63,5 +67,5 @@ export function rememberSearch(recent: readonly string[], term: string): string[
 /** Number of narrowing filters in use (sort does not narrow). */
 export function activeFilterCount(f: SearchFilters): number {
   const price = f.minPriceKrw !== undefined || f.maxPriceKrw !== undefined ? 1 : 0;
-  return [f.size, f.color, f.fit].filter(Boolean).length + price + (f.freeShipping ? 1 : 0);
+  return [f.size, f.color, f.fit, f.categoryId].filter(Boolean).length + price + (f.freeShipping ? 1 : 0);
 }

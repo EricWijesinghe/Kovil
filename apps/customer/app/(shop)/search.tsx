@@ -9,9 +9,9 @@ import { useT } from "../../src/i18n";
 import { SearchEmptyResults } from "../../src/search/SearchEmptyResults";
 import { SearchEntryPanel } from "../../src/search/SearchEntryPanel";
 import { SearchFilterBar } from "../../src/search/SearchFilterBar";
+import { readRecentSearches, writeRecentSearches } from "../../src/search/recentSearches";
 import {
   EMPTY_FILTERS,
-  activeFilterCount,
   rememberSearch,
   withMySize,
   type SearchFilters,
@@ -35,7 +35,12 @@ export default function SearchScreen() {
   useEffect(() => {
     if (mySize) setFilters((f) => withMySize(f, mySize));
   }, [mySize]);
-  const [recent, setRecent] = useState<string[]>([]);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const { tree } = useCategoryTree();
+  const [recent, setRecent] = useState<string[]>(readRecentSearches);
+  useEffect(() => {
+    writeRecentSearches(recent);
+  }, [recent]);
   const { token } = useSession();
   const [loginOpen, setLoginOpen] = useState(false);
   useEffect(() => {
@@ -73,7 +78,12 @@ export default function SearchScreen() {
         <SearchEntryPanel recent={recent} onPick={pick} onClear={() => setRecent([])} />
       ) : (
         <>
-          <SearchFilterBar filters={filters} facets={search.facets} onChange={setFilters} />
+          <SearchFilterBar
+            filters={filters}
+            facets={search.facets}
+            onChange={setFilters}
+            onOpenFilters={() => setFilterOpen(true)}
+          />
           {search.loading ? (
             <Loading />
           ) : search.error ? (
@@ -94,6 +104,11 @@ export default function SearchScreen() {
                 />
               ) : null}
               <ProductGrid items={search.items} onOpen={(p) => router.replace(`/(shop)/product/${p.id}`)} />
+              {search.moreError ? (
+                <Txt variant="caption" tone={color.text}>
+                  {t("shop.loadError")}
+                </Txt>
+              ) : null}
               {search.hasMore ? (
                 <Button
                   label={t("shop.searchFilter.loadMore")}
