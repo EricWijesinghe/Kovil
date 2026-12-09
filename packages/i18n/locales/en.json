@@ -738,15 +738,29 @@
     "detail": "Detail address",
     "save": "Save address",
     "required": "Check this field",
-    "phoneKrMobile": "Enter a Korean mobile number (010-xxxx-xxxx)",
+    "phoneKrMobile": "Enter a valid phone number, with its country code",
     "loadError": "Could not load addresses. Try again.",
     "saveError": "Could not save the address. Try again.",
-    "limit": "You can keep up to 20 addresses."
+    "limit": "You can keep up to 20 addresses.",
+    "countryCode": "Country code",
+    "phoneForeign": "Foreign number: SMS and calls may not reach you. Check it before ordering.",
+    "detailNumbersOnly": "Please enter numbers only (dong/ho), e.g. 101-1203"
   },
   "order": {
     "checkout": "Checkout",
     "address": "Delivery address",
     "addressPlaceholder": "Address book picker arrives with the address feature. Checkout stays closed until an address is selected.",
+    "memo": {
+      "title": "Note for the courier",
+      "note": "Shown to the courier in Korean on the waybill.",
+      "LEAVE_AT_DOOR": "Leave at door",
+      "LEAVE_WITH_SECURITY": "Leave with security office",
+      "TEXT_INSTEAD_OF_CALL": "Text instead of call",
+      "CALL_BEFORE_DELIVERY": "Call before delivery",
+      "entrance": "Building entrance password (optional)",
+      "entranceInvalid": "Use up to 20 letters, digits, * or #",
+      "detailWarning": "Delivery address detail has letters. Change it to numbers only before ordering."
+    },
     "selectAddress": "Select address (coming soon)",
     "paying": "Opening payment…",
     "payNow": "Pay now",
@@ -1756,8 +1770,7 @@
     "privacy": "Privacy Policy",
     "refund": "Withdrawal and refunds",
     "youth": "Youth Protection Policy",
-    "business": "Business information",
-    "copyright": "© 2026 Eric Wijesinghe <EricWijesinghe@hotmail.com>. All rights reserved."
+    "business": "Business information"
   },
   "newcomer": {
     "hub": {
@@ -2907,6 +2920,128 @@
     "placeholder": {
       "title": "Coming soon",
       "body": "This screen is part of the next seller center release."
+    },
+    "chat": {
+      "title": "Chat & claims",
+      "threadsLabel": "Inquiries",
+      "tab": {
+        "all": "All {count}",
+        "waiting": "Awaiting reply {count}",
+        "claim": "Claims {count}"
+      },
+      "loading": "Loading…",
+      "loadError": "Could not load conversations.",
+      "empty": "No inquiries yet.",
+      "claimBadge": "Claim",
+      "delayed": "Reply late",
+      "noMessages": "No messages.",
+      "selectThread": "Select a conversation.",
+      "showOriginal": "Show original",
+      "helpRequested": "The buyer asked Kovil for help · {at}",
+      "messagesError": "Could not load messages.",
+      "noMessagesYet": "No messages yet.",
+      "translated": "Translated",
+      "composerLabel": "Reply",
+      "composerHint": "Write in Korean; it is translated into the buyer's language.",
+      "sendError": "Could not send. Please try again.",
+      "send": "Send",
+      "side": {
+        "title": "Inquiry details",
+        "order": "Order no.",
+        "none": "No linked order",
+        "reply": "Reply",
+        "onTime": "On time",
+        "delayed": "Reply late · {at}",
+        "last": "Last message"
+      }
+    },
+    "claim": {
+      "loading": "Loading claim…",
+      "none": "No claim is linked to this conversation.",
+      "nextStep": "Go to next step",
+      "backToSummary": "Back to claim summary",
+      "summaryTitle": "Claim summary",
+      "cancel": "Cancel",
+      "approveNotice": "After approval, the next step is registering the return shipment.",
+      "btn": {
+        "approve": "Approve",
+        "reject": "Reject"
+      },
+      "status": {
+        "REQUESTED": "Awaiting decision · approve or reject",
+        "REJECTED": "Rejected",
+        "APPROVED": "Approved · return shipment pending",
+        "PICKUP_SCHEDULED": "Return in transit",
+        "RECEIVED": "Return received · inspection pending",
+        "COMPLETED": "Completed",
+        "INSPECTION_FAILED": "Inspection failed"
+      },
+      "kind": {
+        "RETURN": "Return · refund",
+        "EXCHANGE": "Exchange"
+      },
+      "reason": {
+        "SIZE_MISMATCH": "Size does not fit",
+        "DEFECTIVE": "Defective",
+        "WRONG_ITEM": "Wrong item shipped",
+        "NOT_AS_DESCRIBED": "Not as described",
+        "CHANGED_MIND": "Changed mind"
+      },
+      "field": {
+        "order": "Order no.",
+        "kind": "Type",
+        "reason": "Reason",
+        "qty": "Quantity",
+        "requested": "Filed",
+        "helpDue": "Decision due",
+        "refund": "Refund amount",
+        "rejectReason": "Rejection reason"
+      },
+      "error": {
+        "conflict": "This claim was already handled. Please refresh.",
+        "generic": "Could not process. Please try again."
+      },
+      "reject": {
+        "title": "Reject claim",
+        "reasonLabel": "Rejection reason (sent to the buyer)",
+        "reasonRequired": "Please describe the reason.",
+        "hint": "Written in Korean, it is translated for the buyer.",
+        "placeholder": "e.g. Signs of wear, so the return conditions are not met.",
+        "helpNotice": "If the buyer asks Kovil for help, an admin joins the chat and decides.",
+        "submit": "Reject"
+      },
+      "approve": {
+        "title": "Register return shipment",
+        "notice": "Enter the carrier and tracking number to start the return.",
+        "carrier": "Carrier",
+        "tracking": "Tracking number",
+        "trackingInvalid": "Tracking number: 4 to 40 letters, digits or hyphens.",
+        "submit": "Register shipment"
+      },
+      "carrier": {
+        "CJ_LOGISTICS": "CJ Logistics",
+        "HANJIN": "Hanjin",
+        "LOTTE": "Lotte",
+        "EPOST": "Korea Post",
+        "LOGEN": "Logen",
+        "KDEXP": "Kyungdong",
+        "DAESIN": "Daesin",
+        "ILYANG": "Ilyang"
+      },
+      "confirm": {
+        "title": "Confirm return",
+        "arrivalNotice": "Press arrived when the returned item reaches you.",
+        "arrived": "Mark as arrived",
+        "passReturn": "Passing inspection requests the refund.",
+        "passExchange": "Passing inspection adds the replacement to the order.",
+        "pass": "Pass inspection",
+        "failNote": "Failure note (optional)",
+        "fail": "Fail inspection and close"
+      },
+      "outcome": {
+        "exchange": "The replacement has been added to the order.",
+        "refund": "Refund of {amount} KRW requested."
+      }
     }
   }
 }

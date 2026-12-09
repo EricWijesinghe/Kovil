@@ -1,0 +1,14 @@
+{
+  "body": {
+    "items": [
+      {
+        "id": "01938a00-0000-7000-8000-0000000000f2",
+        "orderNo": "KV-2612-0001",
+        "status": "PAID",
+        "totalKrw": 42900,
+        "createdAt": "2026-12-02T10:14:00+09:00"
+      }
+    ],
+    "nextCursor": null
+  }
+}

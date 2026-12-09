@@ -1305,6 +1305,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/seller/orders/{id}/items/{lineId}/shipment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+                lineId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ship one line of a PAID or PREPARING seller order on its own waybill. The group becomes SHIPPED when all its lines have shipped. */
+        post: operations["markSellerOrderItemShipped"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/returns": {
         parameters: {
             query?: never;
@@ -5344,6 +5364,9 @@ export interface components {
             qty: number;
             unitPriceKrw: components["schemas"]["Money"];
             lineTotalKrw: components["schemas"]["Money"];
+            /** @description Item fulfilment state. Its own once shipped on its own waybill, else the seller group's. */
+            status: string;
+            shipment: components["schemas"]["Shipment"] | null;
         };
         Shipment: {
             carrierCode: string;
@@ -9342,6 +9365,44 @@ export interface operations {
             };
             404: components["responses"]["Problem"];
             /** @description Invalid transition (SELLER_ORDER_INVALID_TRANSITION) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    markSellerOrderItemShipped: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+                lineId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShipmentRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated seller order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerOrder"];
+                };
+            };
+            404: components["responses"]["Problem"];
+            /** @description Invalid transition (ORDER_STATE_CONFLICT) */
             409: {
                 headers: {
                     [name: string]: unknown;

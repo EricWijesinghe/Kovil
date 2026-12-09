@@ -39,7 +39,7 @@ final class ProductDraftValidator {
     require(d.fit() != null && FITS.contains(d.fit()), "fit");
     require(d.originCountry() == null || d.originCountry().matches("[A-Z]{2}"), "originCountry");
     validatePrice(d.priceKrw(), d.compareAtKrw());
-    validateVariants(d.variants());
+    validateDraftVariants(d.variants());
     validateSizeChart(d.sizeChart());
     validateImages(d.images());
   }
@@ -56,6 +56,8 @@ final class ProductDraftValidator {
     long price = p.priceKrw() != null ? p.priceKrw() : currentPrice;
     Long compare = p.compareAtKrw() != null ? p.compareAtKrw() : currentCompare;
     validatePrice(price, compare);
+    validateSizeChart(p.sizeChart());
+    validateImages(p.images());
     if (p.variants() != null) {
       validateVariants(p.variants());
     }
@@ -75,6 +77,14 @@ final class ProductDraftValidator {
   static void validatePrice(long price, Long compare) {
     require(price > 0, "priceKrw");
     require(compare == null || compare >= price, "compareAtKrw");
+  }
+
+  /** A draft may start without options; the submit check requires at least one (S-13). */
+  static void validateDraftVariants(List<VariantDraft> variants) {
+    require(variants != null, "variants");
+    if (!variants.isEmpty()) {
+      validateVariants(variants);
+    }
   }
 
   static void validateVariants(List<VariantDraft> variants) {
