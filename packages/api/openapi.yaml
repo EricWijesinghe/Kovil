@@ -7197,6 +7197,7 @@ components:
       - variants
       - sizeChart
       - seller
+      - shippingKrw
       properties:
         id:
           $ref: '#/components/schemas/Id'
@@ -7237,6 +7238,13 @@ components:
             $ref: '#/components/schemas/SizeRow'
         seller:
           $ref: '#/components/schemas/SellerIdentity'
+        shippingKrw:
+          description: Buyer shipping fee to this seller at the product price (server quote)
+          $ref: '#/components/schemas/Money'
+        freeShippingMinKrw:
+          description: Price at which the fee becomes free; null when the seller offers none
+          type: [integer, 'null']
+          format: int64
     SellerProductDraft:
       type: object
       required:
@@ -7360,6 +7368,39 @@ components:
           updatedAt:
             type: string
             format: date-time
+          createdAt:
+            type: string
+            format: date-time
+          takedownReason:
+            type:
+            - string
+            - 'null'
+            description: Coded admin takedown reason (TAKEN_DOWN only)
+          takenDownAt:
+            type:
+            - string
+            - 'null'
+            format: date-time
+          openOrderCount:
+            type: integer
+            minimum: 0
+            description: Seller orders still open for a taken-down product
+          activeDiscount:
+            type:
+            - object
+            - 'null'
+            description: Scheduled or active period discount, if any
+            required:
+            - percent
+            - endsAt
+            properties:
+              percent:
+                type: integer
+                minimum: 1
+                maximum: 90
+              endsAt:
+                type: string
+                format: date-time
     SellerProductPage:
       allOf:
       - $ref: '#/components/schemas/CursorPageInfo'
@@ -8005,6 +8046,7 @@ components:
       - sellerId
       - identity
       - subtotalKrw
+      - shippingKrw
       - items
       properties:
         sellerId:
@@ -8013,6 +8055,13 @@ components:
           $ref: '#/components/schemas/SellerIdentity'
         subtotalKrw:
           $ref: '#/components/schemas/Money'
+        shippingKrw:
+          description: Buyer shipping fee to this seller for subtotalKrw (server quote)
+          $ref: '#/components/schemas/Money'
+        freeShippingMinKrw:
+          description: Sub-total at which the fee becomes free; null when the seller offers none
+          type: [integer, 'null']
+          format: int64
         items:
           type: array
           items:
@@ -9754,12 +9803,16 @@ components:
       required:
       - itemsKrw
       - discountKrw
+      - shippingKrw
       - totalKrw
       properties:
         itemsKrw:
           type: integer
           format: int64
         discountKrw:
+          type: integer
+          format: int64
+        shippingKrw:
           type: integer
           format: int64
         totalKrw:

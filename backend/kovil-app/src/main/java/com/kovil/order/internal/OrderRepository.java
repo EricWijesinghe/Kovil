@@ -49,19 +49,22 @@ class OrderRepository {
       UUID addressId,
       long items,
       long discount,
+      long shipping,
       long points,
       long total,
       Instant expires) {
     jdbc.sql(
             "INSERT INTO orders (id, order_no, buyer_id, address_id, status, items_krw, discount_krw,"
-                + " points_krw, total_krw, reservation_expires_at) VALUES (:id, :no, :buyer, :addr,"
-                + " 'PENDING_PAYMENT', :items, :discount, :points, :total, :exp)")
+                + " shipping_krw, points_krw, total_krw, reservation_expires_at) VALUES (:id, :no,"
+                + " :buyer, :addr, 'PENDING_PAYMENT', :items, :discount, :shipping, :points, :total,"
+                + " :exp)")
         .param("id", id)
         .param("no", orderNo)
         .param("buyer", buyerId)
         .param("addr", addressId)
         .param("items", items)
         .param("discount", discount)
+        .param("shipping", shipping)
         .param("points", points)
         .param("total", total)
         .param("exp", Timestamp.from(expires))
@@ -413,8 +416,24 @@ class OrderRepository {
         .list();
   }
 
+  /** Public id of the buyer on an order, or null when the order does not exist. */
+  UUID buyerPublicId(UUID orderId) {
+    return jdbc.sql(
+            "SELECT u.public_id FROM orders o JOIN users u ON u.id = o.buyer_id WHERE o.id = :id")
+        .param("id", orderId)
+        .query(UUID.class)
+        .optional()
+        .orElse(null);
+  }
+
   List<AdminOrderItem> adminPage(
-      String status, String orderNo, String trackingNo, Long sellerId, UUID after, int limit) {
+      String status,
+      String orderNo,
+      String trackingNo,
+      Long sellerId,
+      UUID buyerPublicId,
+      UUID after,
+      int limit) {
     return jdbc.sql(
             "SELECT o.id, o.order_no, o.status, o.total_krw, o.created_at, u.public_id AS"
                 + " buyer_public_id, (SELECT count(*) FROM seller_orders s WHERE s.order_id = o.id)"
@@ -426,12 +445,14 @@ class OrderRepository {
                 + " AND (s.tracking_no = :tn OR sh.tracking_no = :tn)))"
                 + " AND (CAST(:seller AS BIGINT) IS NULL OR EXISTS (SELECT 1 FROM seller_orders s"
                 + " WHERE s.order_id = o.id AND s.seller_id = :seller))"
+                + " AND (CAST(:buyer AS UUID) IS NULL OR u.public_id = :buyer)"
                 + " AND (CAST(:after AS UUID) IS NULL OR (o.created_at, o.id) < (SELECT created_at, id"
                 + " FROM orders WHERE id = :after)) ORDER BY o.created_at DESC, o.id DESC LIMIT :limit")
         .param("st", status)
         .param("no", orderNo)
         .param("tn", trackingNo)
         .param("seller", sellerId)
+        .param("buyer", buyerPublicId)
         .param("after", after)
         .param("limit", limit)
         .query(
