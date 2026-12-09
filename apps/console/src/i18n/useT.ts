@@ -2,8 +2,9 @@ import { LOCALE_STORAGE_KEY, directionFor, initialLocale, translate } from ".";
 
 const storage = (): Storage | undefined => (typeof localStorage === "undefined" ? undefined : localStorage);
 
-/** Console locale: the stored choice, else en (never navigator.language). */
-export let LOCALE = initialLocale(storage()?.getItem(LOCALE_STORAGE_KEY));
+/** Console locale: the stored choice, else ko (planner decision for the admin console; English is one toggle away). Never navigator.language. */
+export const CONSOLE_DEFAULT_LOCALE = "ko";
+export let LOCALE = initialLocale(storage()?.getItem(LOCALE_STORAGE_KEY) ?? CONSOLE_DEFAULT_LOCALE);
 
 /** Translate with the console locale (ADR-029: fallback to en). */
 export const t = (key: string, args?: Record<string, string | number>): string => translate(LOCALE, key, args);

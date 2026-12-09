@@ -9,6 +9,8 @@ import { t } from "../i18n/useT";
 import { settingsApi } from "../settings/api/instance";
 import { dashboardLayoutApi } from "../dashboard/layoutApi";
 import { resolveLayout, type WidgetSpec } from "../dashboard/widgetRegistry";
+import { TrendChart } from "../dashboard/TrendChart";
+import type { AdminDashboard } from "../api/types";
 
 export function DashboardScreen() {
   return <Gate min="STAFF">{() => <Dashboard />}</Gate>;
@@ -16,7 +18,7 @@ export function DashboardScreen() {
 
 function Dashboard() {
   const qc = useQueryClient();
-  const q = useQuery({ queryKey: ["kpis"], queryFn: () => api.kpis() });
+  const q = useQuery({ queryKey: ["dashboard"], queryFn: () => api.dashboard() });
   const caps = useQuery({ queryKey: ["settings", "caps"], queryFn: () => settingsApi.capabilities() });
   const layout = useQuery({ queryKey: ["dashboard", "layout"], queryFn: () => dashboardLayoutApi.get() });
   const [editing, setEditing] = useState<WidgetSpec[] | null>(null);
@@ -26,12 +28,6 @@ function Dashboard() {
   const readable = new Set(Object.entries(caps.data ?? {}).filter(([, c]) => c.read).map(([key]) => key));
   const widgets = resolveLayout(layout.data, readable);
   const shown = editing ?? widgets;
-  const tiles = [
-    { label: t("o.pendingProducts"), value: q.data.pendingProducts },
-    { label: t("o.liveProducts"), value: q.data.liveProducts, valueClass: "text-success" },
-    { label: t("o.pendingSellers"), value: q.data.pendingSellers, valueClass: "text-trust-text" },
-    { label: t("o.totalUsers"), value: q.data.activeUsers, valueClass: "text-success" },
-  ];
   const save = async () => {
     setSaveError(null);
     try {
@@ -46,14 +42,11 @@ function Dashboard() {
     <>
       <PageTitle>{t("o.dashboard")}</PageTitle>
       <h2 className="mb-3 text-sm font-medium text-dim">{t("cn.kpiTitle")}</h2>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {tiles.map((tile) => (
-          <Panel key={tile.label} className="flex flex-col gap-4 p-5">
-            <p className="min-h-10 text-balance text-sm font-medium text-dim">{tile.label}</p>
-            <p className={`text-4xl font-semibold tabular-nums tracking-tight ${tile.valueClass ?? ""}`}>{tile.value.toLocaleString()}</p>
-          </Panel>
-        ))}
-      </div>
+      <KpiCards data={q.data} />
+      <Panel className="mt-4 flex flex-col gap-3 p-5">
+        <h2 className="text-sm font-medium text-dim">{t("dash.trend.title")}</h2>
+        <TrendChart trend={q.data.trend} />
+      </Panel>
       <div className="mb-3 mt-8 flex items-center justify-between gap-3">
         <h2 className="text-sm font-medium text-dim">{t("dash.widgetsTitle")}</h2>
         {editing ? (
@@ -79,6 +72,27 @@ function Dashboard() {
         ))}
       </ul>
     </>
+  );
+}
+
+function KpiCards({ data }: { data: AdminDashboard }) {
+  const k = data.kpis;
+  const tiles = [
+    { label: t("dash.kpi.delayedReplyChats"), value: k.delayedReplyChats, valueClass: "text-danger" },
+    { label: t("dash.kpi.helpRequests"), value: k.helpRequests, valueClass: "" },
+    { label: t("dash.kpi.trackingAnomalies"), value: k.trackingAnomalies, valueClass: "" },
+    { label: t("dash.kpi.reportedPosts"), value: k.reportedPosts, valueClass: "" },
+    { label: t("dash.kpi.sellerApplications"), value: k.sellerApplications, valueClass: "text-trust-text" },
+  ];
+  return (
+    <div className="grid grid-cols-2 gap-3 xl:grid-cols-5">
+      {tiles.map((tile) => (
+        <Panel key={tile.label} className="flex flex-col gap-4 p-5">
+          <p className="min-h-10 text-balance text-sm font-medium text-dim">{tile.label}</p>
+          <p className={`text-4xl font-semibold tabular-nums tracking-tight ${tile.valueClass}`}>{tile.value.toLocaleString()}</p>
+        </Panel>
+      ))}
+    </div>
   );
 }
 

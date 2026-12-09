@@ -73,7 +73,7 @@ function ReviewDetail() {
     try {
       await fn();
       await qc.invalidateQueries({ queryKey: ["review"] });
-      await qc.invalidateQueries({ queryKey: ["kpis"] });
+      await qc.invalidateQueries({ queryKey: ["dashboard"] });
     } catch (e) {
       setError(errorMessage(e));
     } finally {

@@ -1623,7 +1623,7 @@
     "refund": "Withdrawal and refunds",
     "youth": "Youth Protection Policy",
     "business": "Business information",
-    "copyright": "© 2026 Eric Wijesinghe <EricWijesinghe@hotmail.com>. All rights reserved."
+    "copyright": "© 2026 KOVIL. All rights reserved."
   },
   "newcomer": {
     "hub": {
@@ -2448,5 +2448,28 @@
       "exploreEvery": "exploration ratio must be a whole number from 2 to 20",
       "newExposureDays": "exposure days must be a whole number from 1 to 30"
     }
-  }
+  },
+  "dash.kpi.delayedReplyChats": "Delayed-reply chats",
+  "dash.kpi.helpRequests": "Help requests",
+  "dash.kpi.trackingAnomalies": "Tracking anomalies",
+  "dash.kpi.reportedPosts": "Reported posts",
+  "dash.kpi.sellerApplications": "Seller applications",
+  "dash.trend.title": "Last 14 days",
+  "dash.trend.aria": "Line chart of daily counts for the last 14 days",
+  "security.title": "Security",
+  "security.totp.title": "Authenticator app (TOTP)",
+  "security.totp.intro": "Scan the QR code with an authenticator app, then enter the 6-digit code it shows.",
+  "security.totp.qrAlt": "QR code for the authenticator app",
+  "security.totp.start": "Start setup",
+  "security.totp.secret": "Manual key",
+  "security.totp.code": "6-digit code",
+  "security.totp.confirm": "Verify and turn on",
+  "security.totp.enabled": "An authenticator app is on for this account.",
+  "security.recovery.title": "Recovery codes",
+  "security.recovery.intro": "Each code works once, for sign-in when the app is not available. Store them safely. They are shown only now.",
+  "security.recovery.done": "I have saved these codes",
+  "security.passkey.title": "Passkey",
+  "security.passkey.intro": "Sign in with this device's fingerprint, face unlock or a security key.",
+  "security.passkey.add": "Register a passkey",
+  "security.passkey.done": "Passkey registered."
 }

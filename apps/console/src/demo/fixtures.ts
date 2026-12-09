@@ -1,4 +1,4 @@
-import type { AdminMeDto, AdminOrderItem, AdminUserDto, AuditEntry, KpiSummary, Page, Payout, ReconciliationReport, ReviewDetail, ReviewItem, SellerItem, SettingItem } from "../api/types";
+import type { AdminMeDto, AdminOrderItem, AdminUserDto, AdminDashboard, AuditEntry, Page, Payout, ReconciliationReport, ReviewDetail, ReviewItem, SellerItem, SettingItem } from "../api/types";
 import type { BodyBlock, PageItem } from "../api/cms";
 import type { FeatureFlag } from "../api/flags";
 import type { CouponView } from "../api/promo";
@@ -32,7 +32,17 @@ export const DEMO_ME: Record<"STAFF" | "ADMIN" | "DEVELOPER", AdminMeDto> = {
   DEVELOPER: { id: "u-dev", displayName: "Eun-a Choi", roles: ["DEVELOPER"], mfaEnrolled: true },
 };
 
-export const KPIS: KpiSummary = { pendingProducts: 38, liveProducts: 1284, pendingSellers: 6, activeUsers: 9412 };
+/** Fourteen KST days ending today; the wave gives the demo chart some shape. */
+const demoTrend = (): AdminDashboard["trend"] =>
+  Array.from({ length: 14 }, (_, i) => {
+    const day = new Date(Date.now() + 9 * 3_600_000 - (13 - i) * 86_400_000).toISOString().slice(0, 10);
+    const wave = (i * 7) % 5;
+    return { date: day, delayedReplyChats: wave % 3, helpRequests: 2 + wave, reportedPosts: wave % 2, sellerApplications: 1 + (i % 3) };
+  });
+export const DASHBOARD: AdminDashboard = {
+  kpis: { delayedReplyChats: 4, helpRequests: 17, trackingAnomalies: 6, reportedPosts: 3, sellerApplications: 6 },
+  trend: demoTrend(),
+};
 
 const REVIEW_ITEMS: ReviewItem[] = [
   { id: "p-1041", title: "Hanji lantern, natural mulberry paper", shopName: "Sarang Studio", priceKrw: 42000, status: "PENDING_REVIEW", submittedAt: at(8, "08:12"), updatedAt: at(8, "08:12") },
