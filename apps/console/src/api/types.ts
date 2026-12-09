@@ -131,11 +131,46 @@ export interface AuditEntry {
   after: Record<string, unknown> | null;
 }
 
-export interface KpiSummary {
-  pendingProducts: number;
-  liveProducts: number;
-  pendingSellers: number;
-  activeUsers: number;
+/** Console home: open work per KPI plus one point per KST day for the 14-day trend. */
+export interface AdminDashboard {
+  kpis: {
+    delayedReplyChats: number;
+    helpRequests: number;
+    trackingAnomalies: number;
+    reportedPosts: number;
+    sellerApplications: number;
+  };
+  trend: {
+    date: string;
+    delayedReplyChats: number;
+    helpRequests: number;
+    reportedPosts: number;
+    sellerApplications: number;
+  }[];
+}
+
+/** Access token only: the refresh token is an HttpOnly cookie and never reaches script. */
+export interface StaffSession {
+  accessToken: string;
+  refreshToken: null;
+}
+
+export interface TotpSetup {
+  secret: string;
+  otpauthUri: string;
+}
+
+export interface RecoveryCodes {
+  codes: string[];
+}
+
+/** Client-built PublicKeyCredentialCreationOptions inputs (see webauthn.ts createPasskey). */
+export interface PasskeyRegistrationOptions {
+  challengeId: string;
+  challenge: string;
+  rpId: string;
+  userId: string;
+  displayName: string;
 }
 
 export interface Page<T> {
