@@ -33,7 +33,7 @@ export default function SellerReturnsScreen() {
   if (state.status === "error") return <Screen><Failed text={t("order.errorGeneric")} retryLabel={t("c.retry")} onRetry={load} /></Screen>;
   return (
     <Screen>
-      <Txt variant="title">{t("sellerOps.returns.title")}</Txt>
+      <Txt variant="title" accessibilityRole="header">{t("sellerOps.returns.title")}</Txt>
       {state.items.length === 0 ? <Empty text={t("sellerOps.returns.empty")} /> : null}
       {state.items.map((r, i) => (
         <Animated.View key={r.id} entering={listEntering(i, reduced)}>

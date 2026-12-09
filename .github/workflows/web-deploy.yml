@@ -1,12 +1,12 @@
 name: web-deploy
 
-# apps/console: Cloudflare Pages. apps/web: OpenNext build, then `wrangler deploy` to Workers (ADR-025).
+# apps/console and apps/seller: Cloudflare Pages. apps/web: OpenNext build, then `wrangler deploy` to Workers (ADR-025).
 # Each job is skipped unless the CLOUDFLARE_API_TOKEN secret and pnpm-lock.yaml exist.
 
 on:
   push:
     branches: [main]
-    paths: ["apps/web/**", "apps/console/**", "packages/**", "pnpm-lock.yaml", ".github/workflows/web-deploy.yml"]
+    paths: ["apps/web/**", "apps/console/**", "apps/seller/**", "packages/**", "pnpm-lock.yaml", ".github/workflows/web-deploy.yml"]
   workflow_dispatch:
 
 permissions:
@@ -60,6 +60,52 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+
+  seller:
+    needs: gate
+    if: needs.gate.outputs.enabled == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version-file: .node-version, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @kovil/seller build
+        env:
+          VITE_API_BASE_URL: ${{ vars.CONSOLE_API_BASE_URL || 'https://api.kovilstyle.com' }}
+      # Idempotent: fails only when the project already exists, which is the expected steady state.
+      - run: pnpm dlx wrangler@4 pages project create ${{ vars.CLOUDFLARE_SELLER_PAGES_PROJECT || 'kovil-seller' }} --production-branch=main || true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      - run: pnpm dlx wrangler@4 pages deploy apps/seller/dist --project-name=${{ vars.CLOUDFLARE_SELLER_PAGES_PROJECT || 'kovil-seller' }} --branch=main
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      # seller.kovilstyle.com: attach the custom domain to the Pages project and point a proxied CNAME at it.
+      # Both calls are idempotent (existing domain or record is left as is).
+      - name: Attach seller.kovilstyle.com
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          PROJECT: ${{ vars.CLOUDFLARE_SELLER_PAGES_PROJECT || 'kovil-seller' }}
+        run: |
+          set -euo pipefail
+          API=https://api.cloudflare.com/client/v4
+          HOST=seller.kovilstyle.com
+          auth=(-H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json")
+          ZONE=$(curl -fsS "${auth[@]}" "$API/zones?name=kovilstyle.com" | jq -r '.result[0].id')
+          test -n "$ZONE" && test "$ZONE" != "null"
+          curl -sS "${auth[@]}" -X POST "$API/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJECT/domains" -d "{\"name\":\"$HOST\"}" | jq -r '[.success, (.errors[0].message // "")] | @tsv'
+          FOUND=$(curl -fsS "${auth[@]}" "$API/zones/$ZONE/dns_records?type=CNAME&name=$HOST" | jq -r '.result | length')
+          if [ "$FOUND" = "0" ]; then
+            curl -fsS "${auth[@]}" -X POST "$API/zones/$ZONE/dns_records" -d "{\"type\":\"CNAME\",\"name\":\"$HOST\",\"content\":\"$PROJECT.pages.dev\",\"proxied\":true}" | jq -r '.success'
+          fi
 
   app:
     needs: gate

@@ -187,10 +187,27 @@ class RefundCalculatorTest {
   }
 
   @Test
-  void buyerPaysShippingOnlyForChangeOfMind() {
+  void buyerPaysShippingForChangeOfMindAndSizeFit() {
     assertThat(RefundCalculator.buyerShippingKrw(ReturnReason.CHANGED_MIND, 3000L))
+        .isEqualTo(3000L);
+    assertThat(RefundCalculator.buyerShippingKrw(ReturnReason.SIZE_MISMATCH, 3000L))
         .isEqualTo(3000L);
     assertThat(RefundCalculator.buyerShippingKrw(ReturnReason.DEFECTIVE, 3000L)).isZero();
     assertThat(RefundCalculator.buyerShippingKrw(ReturnReason.WRONG_ITEM, 3000L)).isZero();
+    assertThat(RefundCalculator.buyerShippingKrw(ReturnReason.ARRIVED_LATE, 3000L)).isZero();
+    assertThat(RefundCalculator.buyerShippingKrw(null, 3000L)).isZero();
+  }
+
+  @Test
+  void refundIsReducedByBuyerShippingOnlyWhenBuyerPays() {
+    assertThat(RefundCalculator.refundAfterShipping(50_000L, ReturnReason.CHANGED_MIND))
+        .isEqualTo(50_000L - RefundCalculator.RETURN_SHIPPING_FEE_KRW);
+    assertThat(RefundCalculator.refundAfterShipping(50_000L, ReturnReason.DEFECTIVE))
+        .isEqualTo(50_000L);
+  }
+
+  @Test
+  void refundNeverGoesBelowZero() {
+    assertThat(RefundCalculator.refundAfterShipping(2_000L, ReturnReason.SIZE_MISMATCH)).isZero();
   }
 }

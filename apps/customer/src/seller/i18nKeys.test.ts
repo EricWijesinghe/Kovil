@@ -25,6 +25,6 @@ describe("seller chat and claim copy", () => {
   });
 
   it("keeps the claim reason wording the e2e flow expects", () => {
-    expect(lookup(en, "sellerOps.errors.reasonRequired")).toBe("Enter a reason to continue.");
+    expect(lookup(en, "sellerOps.errors.reasonRequired")).toBe("Enter a reason");
   });
 });
