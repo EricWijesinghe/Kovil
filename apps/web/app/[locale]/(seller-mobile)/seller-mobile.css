@@ -51,8 +51,7 @@ body:has(.k-seller-m) .k-consent {
   font-size: 22px;
 }
 
-.k-seller-date,
-.k-seller-settlement {
+.k-seller-date {
   margin: 4px 0 0;
   color: var(--k-color-textDim);
 }
@@ -246,4 +245,31 @@ body:has(.k-seller-m) .k-consent {
 
 .k-seller-tab[aria-disabled="true"] {
   opacity: 0.5;
+}
+
+.k-seller-search {
+  width: 100%;
+  margin-top: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--k-color-glassBorder);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--k-color-text);
+  font: inherit;
+}
+
+.k-seller-status-tab[role="switch"] {
+  margin: 0 0 12px;
+}
+
+.k-seller-alerts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.k-seller-alert {
+  padding: 8px 12px;
+  border-left: 3px solid var(--k-color-warning, #d97706);
+  color: var(--k-color-text);
 }

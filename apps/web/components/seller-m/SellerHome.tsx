@@ -1,42 +1,58 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { formatKrw } from "@/lib/price";
-import { countSellerReturns, getSellerSettlement, listSellerOrders, type SellerOrder } from "@/lib/seller/mobile/api";
-import { sellerT } from "@/lib/seller/mobile/i18n";
-import { countToday, type TodayCounts } from "@/lib/seller/mobile/today";
+import { useEffect, useState } from "react";
+import type { Locale } from "@/lib/locales";
+import { t } from "@/lib/messages";
+import {
+  countSellerReturns,
+  listAllSellerOrders,
+  listAllSellerProducts,
+  listSellerThreads,
+  type SellerOrder,
+} from "@/lib/seller/mobile/api";
+import { countChatsAwaitingReply, countToday, deadlineOrders, type TodayCounts } from "@/lib/seller/mobile/today";
 import { NumberCard, type CardTone } from "./NumberCard";
 import { OrderRow } from "./OrderRow";
 
-type Ready = { status: "ready"; counts: TodayCounts; recent: SellerOrder[]; expectedKrw: number };
+type Ready = { status: "ready"; counts: TodayCounts; orders: SellerOrder[] };
 type HomeState = { status: "loading" } | { status: "failed" } | Ready;
 
-const CARDS: readonly { key: keyof TodayCounts; tone: CardTone; path: string }[] = [
-  { key: "newOrders", tone: "action", path: "/seller/orders" },
-  { key: "shipDeadline", tone: "warning", path: "/seller" },
-  { key: "trackingMissing", tone: "action", path: "/seller/orders" },
-  { key: "chats", tone: "action", path: "/seller/chat" },
-  { key: "claims", tone: "action", path: "/seller" },
-  { key: "cancelRequests", tone: "action", path: "/seller" },
+type CardDef = { key: keyof TodayCounts; tone: CardTone; path?: string };
+
+/** Paths follow the prototype's list screens; a card without a path has no list screen yet. */
+const CARDS: readonly CardDef[] = [
+  { key: "newOrders", tone: "action", path: "/seller/orders?tab=new" },
+  { key: "shipDeadline", tone: "warning", path: "/seller/orders?tab=preparing" },
+  { key: "trackingMissing", tone: "action", path: "/seller/orders?tab=preparing" },
+  { key: "chats", tone: "action", path: "/chat" },
+  { key: "claims", tone: "action" },
+  { key: "cancelRequests", tone: "action" },
+  { key: "deletedProducts", tone: "warning" },
 ];
 
+const DEADLINE_LIMIT = 5;
 const RECENT_LIMIT = 5;
 
 async function loadHome(): Promise<Ready> {
-  const [page, claims, settlement] = await Promise.all([
-    listSellerOrders(),
+  const [orders, threads, claims, products] = await Promise.all([
+    listAllSellerOrders(),
+    listSellerThreads(),
     countSellerReturns("REQUESTED"),
-    getSellerSettlement(),
+    listAllSellerProducts(),
   ]);
-  return {
-    status: "ready",
-    counts: countToday(page.items, claims),
-    recent: page.items.slice(0, RECENT_LIMIT),
-    expectedKrw: settlement.expectedKrw,
-  };
+  const counts = countToday(
+    orders,
+    {
+      claims,
+      chats: countChatsAwaitingReply(threads),
+      deletedProducts: products.filter((p) => p.status === "TAKEN_DOWN").length,
+    },
+    Date.now(),
+  );
+  return { status: "ready", counts, orders };
 }
 
-const todayLabel = (locale: string): string =>
+const todayLabel = (locale: Locale): string =>
   new Intl.DateTimeFormat(locale === "ko" ? "ko-KR" : "en-US", {
     month: "short",
     day: "numeric",
@@ -44,69 +60,113 @@ const todayLabel = (locale: string): string =>
     timeZone: "Asia/Seoul",
   }).format(new Date());
 
-export function SellerHome({ locale }: { locale: string }) {
-  const [state, setState] = useState<HomeState>({ status: "loading" });
+function alertLines(locale: Locale, counts: TodayCounts): string[] {
+  const lines: string[] = [];
+  if (counts.deletedProducts > 0) lines.push(t(locale, "seller.home.alertDeleted", { count: counts.deletedProducts }));
+  if (counts.shipDeadline > 0) lines.push(t(locale, "seller.home.alertDeadline", { count: counts.shipDeadline }));
+  return lines;
+}
 
-  const load = useCallback(() => {
-    setState({ status: "loading" });
-    loadHome().then(setState, () => setState({ status: "failed" }));
-  }, []);
+export function SellerHome({ locale }: { locale: Locale }) {
+  const [state, setState] = useState<HomeState>({ status: "loading" });
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let live = true;
+    loadHome().then(
+      (ready) => live && setState(ready),
+      () => live && setState({ status: "failed" }),
+    );
+    return () => {
+      live = false;
+    };
+  }, [attempt]);
+
+  const retry = () => {
+    setState({ status: "loading" });
+    setAttempt((n) => n + 1);
+  };
 
   if (state.status === "failed") {
     return (
       <div className="k-seller-state" role="alert">
-        <p>{sellerT(locale, "seller.load.failed")}</p>
-        <button type="button" className="k-seller-retry" onClick={load}>
-          {sellerT(locale, "seller.load.retry")}
+        <p>{t(locale, "seller.load.failed")}</p>
+        <button type="button" className="k-seller-retry" onClick={retry}>
+          {t(locale, "seller.load.retry")}
         </button>
       </div>
     );
   }
 
   if (state.status === "loading") {
-    return <div className="k-seller-state" aria-busy="true" />;
+    return (
+      <div className="k-seller-state" role="status" aria-busy="true">
+        {t(locale, "seller.home.loading")}
+      </div>
+    );
   }
+
+  const alerts = alertLines(locale, state.counts);
+  const deadlines = deadlineOrders(state.orders, DEADLINE_LIMIT);
+  const recent = state.orders.slice(0, RECENT_LIMIT);
 
   return (
     <section className="k-seller-home">
       <header className="k-seller-home-head">
-        <h1>{sellerT(locale, "seller.home.title")}</h1>
+        <h1>{t(locale, "seller.home.title")}</h1>
         <p className="k-seller-date">{todayLabel(locale)}</p>
-        <p className="k-seller-settlement">
-          {sellerT(locale, "seller.home.settlement", { amount: formatKrw(state.expectedKrw, locale) })}
-        </p>
       </header>
 
-      <div className="k-seller-cards" role="list" aria-label={sellerT(locale, "seller.home.cardsAria")}>
+      <div className="k-seller-cards" role="list" aria-label={t(locale, "seller.home.cardsAria")}>
         {CARDS.map((card) => (
           <div role="listitem" key={card.key}>
             <NumberCard
-              label={sellerT(locale, `seller.cards.${card.key}`)}
+              label={t(locale, `seller.cards.${card.key}`)}
               value={state.counts[card.key]}
               tone={card.tone}
-              href={`/${locale}${card.path}`}
-              unavailableLabel={sellerT(locale, "seller.home.unavailable")}
+              href={card.path === undefined ? undefined : `/${locale}${card.path}`}
+              unavailableLabel={t(locale, "seller.home.unavailable")}
             />
           </div>
         ))}
       </div>
 
-      <h2 className="k-seller-section">{sellerT(locale, "seller.home.recent")}</h2>
-      {state.recent.length === 0 ? (
-        <p className="k-seller-empty">{sellerT(locale, "seller.home.empty")}</p>
+      {alerts.length > 0 ? (
+        <>
+          <h2 className="k-seller-section">{t(locale, "seller.home.alerts")}</h2>
+          <ul className="k-seller-alerts" role="list">
+            {alerts.map((line) => (
+              <li key={line} className="k-seller-alert">
+                {line}
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+
+      <h2 className="k-seller-section">{t(locale, "seller.home.deadlines")}</h2>
+      {deadlines.length === 0 ? (
+        <p className="k-seller-empty">{t(locale, "seller.home.deadlinesEmpty")}</p>
       ) : (
         <ul className="k-seller-list">
-          {state.recent.map((order) => (
+          {deadlines.map((order) => (
+            <OrderRow key={order.id} locale={locale} order={order} />
+          ))}
+        </ul>
+      )}
+
+      <h2 className="k-seller-section">{t(locale, "seller.home.recent")}</h2>
+      {recent.length === 0 ? (
+        <p className="k-seller-empty">{t(locale, "seller.home.empty")}</p>
+      ) : (
+        <ul className="k-seller-list">
+          {recent.map((order) => (
             <OrderRow key={order.id} locale={locale} order={order} />
           ))}
         </ul>
       )}
       <a className="k-seller-link" href={`/${locale}/seller/orders`}>
-        {sellerT(locale, "seller.home.viewAll")}
+        {t(locale, "seller.home.viewAll")}
       </a>
     </section>
   );

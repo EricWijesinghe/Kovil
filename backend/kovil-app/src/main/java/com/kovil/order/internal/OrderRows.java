@@ -35,7 +35,13 @@ final class OrderRows {
       long subtotalKrw,
       String carrierCode,
       String trackingNo,
-      Instant shippedAt) {}
+      Instant shippedAt,
+      String orderNo,
+      Instant paidAt) {}
+
+  /** An unshipped seller group, with its order number and paid time, for the dispatch reminder. */
+  record DispatchDueRow(
+      UUID sellerOrderId, long sellerId, String orderNo, String productTitle, Instant paidAt) {}
 
   record LineRow(
       UUID id,

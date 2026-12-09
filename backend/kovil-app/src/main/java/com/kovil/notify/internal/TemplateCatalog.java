@@ -19,8 +19,29 @@ final class TemplateCatalog {
   private TemplateCatalog() {}
 
   static Rendered render(TemplateKey key, String locale, Map<String, String> variables) {
-    Template template = lookup(key, language(locale));
-    return new Rendered(fill(template.title(), variables), fill(template.body(), variables));
+    String language = language(locale);
+    Template template = lookup(key, language);
+    Map<String, String> vars = localized(variables, language);
+    return new Rendered(fill(template.title(), vars), fill(template.body(), vars));
+  }
+
+  /**
+   * Variables named {@code name.<lang>} resolve to {@code name} for the reader's language, falling
+   * back to English. Plain variables pass through unchanged.
+   */
+  static Map<String, String> localized(Map<String, String> variables, String language) {
+    Map<String, String> out = new java.util.HashMap<>();
+    variables.forEach((k, v) -> out.putIfAbsent(k, v));
+    variables.forEach((k, v) -> putSuffixed(out, k, v, language));
+    variables.forEach((k, v) -> putSuffixed(out, k, v, FALLBACK_LANGUAGE));
+    return out;
+  }
+
+  private static void putSuffixed(Map<String, String> out, String key, String value, String lang) {
+    int dot = key.lastIndexOf('.');
+    if (dot > 0 && key.substring(dot + 1).equals(lang)) {
+      out.putIfAbsent(key.substring(0, dot), value);
+    }
   }
 
   private static Template lookup(TemplateKey key, String language) {
@@ -47,7 +68,13 @@ final class TemplateCatalog {
     EnumMap<TemplateKey, Template> map = new EnumMap<>(TemplateKey.class);
     map.put(TemplateKey.ORDER_PLACED, new Template("주문이 접수되었습니다", "주문번호 {orderNo}"));
     map.put(
-        TemplateKey.SELLER_NEW_ORDER, new Template("새 주문이 들어왔습니다", "주문 {orderNo} 주문 확인이 필요합니다"));
+        TemplateKey.SELLER_NEW_ORDER,
+        new Template(
+            "새 주문이 들어왔습니다", "주문 {orderNo} · {product} {option}\n발송 기한 {deadline}까지 주문 확인해 주세요"));
+    map.put(
+        TemplateKey.SELLER_SHIP_DEADLINE,
+        new Template(
+            "발송 기한이 하루 남았습니다", "주문 {orderNo} · {product}\n발송 기한 {deadline}까지 운송장을 등록해 주세요"));
     map.put(TemplateKey.ORDER_RECEIPT, new Template("결제 영수증", "주문 {orderNo} 결제 영수증입니다"));
     map.put(
         TemplateKey.PAYMENT_CONFIRMED, new Template("결제가 완료되었습니다", "주문 {orderNo} 결제 금액 {amount}원"));
@@ -80,7 +107,7 @@ final class TemplateCatalog {
     map.put(
         TemplateKey.PRODUCT_TAKEN_DOWN,
         new Template(
-            "[코빌] 상품 삭제 안내", "「{productTitle}」 상품이 삭제되었습니다. 사유는 판매자 센터에서 확인하고 다시 등록할 수 있어요"));
+            "[코빌] 상품 삭제 안내", "「{productTitle}」 상품이 삭제되었습니다. 사유: {reason}. 판매자 센터에서 확인할 수 있어요"));
     return Map.copyOf(map);
   }
 
@@ -89,7 +116,14 @@ final class TemplateCatalog {
     map.put(TemplateKey.ORDER_PLACED, new Template("Order received", "Order {orderNo}"));
     map.put(
         TemplateKey.SELLER_NEW_ORDER,
-        new Template("New order", "Order {orderNo} is waiting for your confirmation"));
+        new Template(
+            "New order",
+            "Order {orderNo} · {product} {option}\nShip by {deadline}, please confirm"));
+    map.put(
+        TemplateKey.SELLER_SHIP_DEADLINE,
+        new Template(
+            "Shipping deadline is tomorrow",
+            "Order {orderNo} · {product}\nEnter the tracking number by {deadline}"));
     map.put(
         TemplateKey.ORDER_RECEIPT, new Template("Payment receipt", "Receipt for order {orderNo}"));
     map.put(
@@ -142,8 +176,7 @@ final class TemplateCatalog {
         TemplateKey.PRODUCT_TAKEN_DOWN,
         new Template(
             "[Kovil] Product removed",
-            "\"{productTitle}\" was removed. See the reason in the seller center; you can fix it"
-                + " and register again"));
+            "\"{productTitle}\" was removed. Reason: {reason}. Details are in the seller center"));
     return Map.copyOf(map);
   }
 }

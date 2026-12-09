@@ -26,7 +26,8 @@ class OrderStatementRendererTest {
             15_000L,
             30_000L);
     SellerOrder seller =
-        new SellerOrder(UUID.randomUUID(), "DELIVERED", 30_000L, List.of(item), null);
+        new SellerOrder(
+            UUID.randomUUID(), "ORD-1", "DELIVERED", 30_000L, List.of(item), null, null, null);
     Order order =
         new Order(
             UUID.randomUUID(),

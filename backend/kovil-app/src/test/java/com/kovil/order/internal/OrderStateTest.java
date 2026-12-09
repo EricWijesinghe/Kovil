@@ -55,6 +55,9 @@ class OrderStateTest {
     assertThat(OrderState.PENDING_PAYMENT.beforeShipment()).isTrue();
     assertThat(OrderState.PAID.beforeShipment()).isTrue();
     assertThat(OrderState.PREPARING.beforeShipment()).isTrue();
+    assertThat(OrderState.PREPARING.buyerCancellable()).isFalse();
+    assertThat(OrderState.PAID.buyerCancellable()).isTrue();
+    assertThat(OrderState.PENDING_PAYMENT.buyerCancellable()).isTrue();
     assertThat(OrderState.SHIPPED.beforeShipment()).isFalse();
     assertThat(OrderState.CANCELLED.beforeShipment()).isFalse();
   }

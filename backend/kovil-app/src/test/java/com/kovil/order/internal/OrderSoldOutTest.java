@@ -103,6 +103,7 @@ class OrderSoldOutTest {
   }
 
   private SellerOrderRow group(OrderState status) {
-    return new SellerOrderRow(UUID.randomUUID(), orderId, 3L, status, 10_000L, null, null, null);
+    return new SellerOrderRow(
+        UUID.randomUUID(), orderId, 3L, status, 10_000L, null, null, null, "ORD-1", null);
   }
 }

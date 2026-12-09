@@ -481,6 +481,7 @@
     }
   },
   "seller": {
+    "chip": "Seller",
     "dashboard": "Seller dashboard",
     "products": "Products",
     "newProduct": "New product",
@@ -621,6 +622,73 @@
       "apply": "Apply draft",
       "policyFlag": "Policy check",
       "error": "Could not create a draft. Try again."
+    },
+    "tabs": {
+      "home": "Home",
+      "orders": "Orders",
+      "chat": "Chat",
+      "products": "Products",
+      "more": "More"
+    },
+    "home": {
+      "title": "Today",
+      "cardsAria": "Today's tasks",
+      "recent": "Recent orders",
+      "viewAll": "View all orders",
+      "empty": "No orders yet",
+      "unavailable": "Not available yet",
+      "loading": "Loading today's tasks…",
+      "deadlines": "Nearing shipping deadline",
+      "deadlinesEmpty": "No orders nearing the deadline",
+      "alerts": "Alerts",
+      "alertDeleted": "{count} product(s) deleted by admin",
+      "alertDeadline": "{count} order(s) due to ship within 24 hours",
+      "deadline": "Ship by {deadline}",
+      "openCenter": "Open seller center"
+    },
+    "cards": {
+      "newOrders": "New orders",
+      "shipDeadline": "Shipping deadline soon",
+      "trackingMissing": "Tracking number missing",
+      "chats": "Chats awaiting reply",
+      "claims": "Claims",
+      "cancelRequests": "Cancellation requests",
+      "deletedProducts": "Deleted products"
+    },
+    "orders": {
+      "title": "Orders",
+      "tabs": {
+        "all": "All",
+        "new": "New",
+        "preparing": "Preparing",
+        "shipped": "Shipped",
+        "delivered": "Delivered",
+        "cancelled": "Cancelled"
+      },
+      "search": "Search product or order no.",
+      "last7Days": "Last 7 days",
+      "confirm": "Confirm order",
+      "confirmCount": "Confirm order ({count})",
+      "confirming": "Confirming...",
+      "select": "Select order {id}",
+      "failed": "Could not confirm the order. Try again.",
+      "empty": "No orders in this tab",
+      "loading": "Loading orders…",
+      "qty": "Qty {qty}",
+      "orderNo": "Order {orderNo}",
+      "deadline": "Ship by {deadline}",
+      "status": {
+        "PAID": "New",
+        "PREPARING": "Preparing",
+        "SHIPPED": "Shipped",
+        "DELIVERED": "Delivered",
+        "CANCELLED": "Cancelled",
+        "PENDING_PAYMENT": "Awaiting payment"
+      }
+    },
+    "load": {
+      "failed": "Could not load. Check your connection.",
+      "retry": "Retry"
     }
   },
   "address": {

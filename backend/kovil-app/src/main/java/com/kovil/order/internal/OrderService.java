@@ -97,7 +97,7 @@ public class OrderService {
     return CursorPage.of(rows, size, a -> a.id().toString());
   }
 
-  /** Buyer cancel: allowed only while no seller group has shipped. */
+  /** Buyer cancel: allowed only until the seller confirms (moves a group to PREPARING). */
   @Transactional
   public Order cancel(long buyerId, UUID orderId, String reasonCode) {
     return cancel(buyerId, orderId, reasonCode, null);
@@ -110,11 +110,13 @@ public class OrderService {
   @Transactional
   public Order cancel(long buyerId, UUID orderId, String reasonCode, RefundAccount refundAccount) {
     OrderRow order = lockedOwnedBy(buyerId, orderId);
-    boolean shipped =
-        repo.sellerOrders(orderId).stream().anyMatch(s -> !s.status().beforeShipment());
-    if (!order.status().beforeShipment() || shipped) {
+    boolean confirmed =
+        repo.sellerOrders(orderId).stream().anyMatch(s -> !s.status().buyerCancellable());
+    if (!order.status().buyerCancellable() || confirmed) {
       throw new ApiException(
-          HttpStatus.CONFLICT, ErrorCode.ORDER_STATE_CONFLICT, "Order has already shipped");
+          HttpStatus.CONFLICT,
+          ErrorCode.ORDER_STATE_CONFLICT,
+          "Order can no longer be cancelled by the buyer: the seller has confirmed it");
     }
     if (refundAccount == null && payments.refundAccountRequired(orderId)) {
       throw new ApiException(

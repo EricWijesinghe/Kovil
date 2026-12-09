@@ -14,8 +14,20 @@ public final class OrderEvents {
 
   public record OrderPaid(UUID orderId, long buyerId, long totalKrw) {}
 
-  /** One per paid order, listing each seller with a group in it (new-order push). */
-  public record SellerOrdersPaid(UUID orderId, List<Long> sellerIds) {}
+  /** One per paid order: each seller's group with its lead product and dispatch deadline. */
+  public record SellerOrdersPaid(UUID orderId, String orderNo, List<SellerGroupPaid> groups) {}
+
+  /** A seller's share of a paid order, as shown in the new-order notice. */
+  public record SellerGroupPaid(
+      long sellerId, String productTitle, String option, Instant shipDeadlineAt) {}
+
+  /** A still-unshipped seller group whose dispatch deadline is near (reminder push). */
+  public record SellerShipDeadlineNear(
+      long sellerId,
+      UUID sellerOrderId,
+      String orderNo,
+      String productTitle,
+      Instant shipDeadlineAt) {}
 
   /**
    * Checkout spend of loyalty points. Synchronous: a refused spend rolls the checkout back.

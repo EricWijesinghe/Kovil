@@ -5,13 +5,16 @@ import static com.kovil.order.internal.OrderState.PENDING_PAYMENT;
 
 import com.kovil.inventory.api.InventoryApi;
 import com.kovil.order.api.OrderEvents.OrderPaid;
+import com.kovil.order.api.OrderEvents.SellerGroupPaid;
 import com.kovil.order.api.OrderEvents.SellerOrdersPaid;
 import com.kovil.order.api.OrderPaymentApi;
+import com.kovil.order.internal.OrderRows.LineRow;
 import com.kovil.order.internal.OrderRows.OrderRow;
 import com.kovil.order.internal.OrderRows.SellerOrderRow;
 import com.kovil.promo.api.PromoApi;
 import com.kovil.timedeal.api.TimeDealApi;
 import java.time.Clock;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalLong;
@@ -82,13 +85,15 @@ class OrderPaymentService implements OrderPaymentApi {
     promo.commit(orderId);
     timeDeals.confirm(orderId);
     repo.updateOrderStatus(orderId, PAID, null);
-    List<Long> sellerIds = new ArrayList<>();
+    Instant paidAt = clock.instant();
+    List<LineRow> lines = repo.lines(orderId);
+    List<SellerGroupPaid> groups = new ArrayList<>();
     for (SellerOrderRow group : repo.sellerOrders(orderId)) {
       repo.updateSellerOrderStatus(group.id(), PAID);
-      sellerIds.add(group.sellerId());
+      groups.add(sellerGroupPaid(group, lines, paidAt));
     }
     events.publishEvent(new OrderPaid(orderId, order.buyerId(), order.totalKrw()));
-    events.publishEvent(new SellerOrdersPaid(orderId, List.copyOf(sellerIds)));
+    events.publishEvent(new SellerOrdersPaid(orderId, order.orderNo(), List.copyOf(groups)));
     return true;
   }
 
@@ -98,5 +103,16 @@ class OrderPaymentService implements OrderPaymentApi {
     repo.lockOrder(orderId)
         .filter(o -> o.status() == PENDING_PAYMENT)
         .ifPresent(o -> orders.cancelOrder(o, "PAYMENT_FAILED"));
+  }
+
+  /** The notice names the group's first line; the deadline is the dispatch window from payment. */
+  private static SellerGroupPaid sellerGroupPaid(
+      SellerOrderRow group, List<LineRow> lines, Instant paidAt) {
+    LineRow first =
+        lines.stream().filter(l -> l.sellerOrderId().equals(group.id())).findFirst().orElse(null);
+    String title = first == null ? "" : first.title();
+    String option = first == null ? "" : first.size() + " / " + first.color();
+    return new SellerGroupPaid(
+        group.sellerId(), title, option, paidAt.plus(TrackingAnomaly.DISPATCH_DEADLINE));
   }
 }

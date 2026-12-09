@@ -70,6 +70,9 @@ export default async function SellPage({ params }: Props) {
         <Link href={`/${locale}/sell#apply`} className="k-cta k-primary">
           {t(locale, "w.sell.applyCta")}
         </Link>
+        <Link href={`/${locale}/seller`} className="k-cta">
+          {t(locale, "seller.home.openCenter")}
+        </Link>
       </section>
     </>
   );

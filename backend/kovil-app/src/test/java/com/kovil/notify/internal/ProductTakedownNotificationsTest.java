@@ -43,15 +43,35 @@ class ProductTakedownNotificationsTest {
     assertThat(fake.recipients).containsExactly(55L);
     assertThat(fake.keys).containsExactly(TemplateKey.PRODUCT_TAKEN_DOWN);
     assertThat(fake.variables.get(0)).containsEntry("productTitle", "Linen shirt");
+    assertThat(fake.variables.get(0)).containsEntry("reason.en", "Image theft");
+    assertThat(fake.variables.get(0)).containsEntry("reason.ko", "이미지 도용");
   }
 
   @Test
   void takedownTemplateRendersInEnglishAndKorean() {
-    Map<String, String> vars = Map.of("productTitle", "Linen shirt");
+    Map<String, String> vars =
+        Map.of("productTitle", "Linen shirt", "reason.en", "Image theft", "reason.ko", "이미지 도용");
 
     assertThat(TemplateCatalog.render(TemplateKey.PRODUCT_TAKEN_DOWN, "en-US", vars).body())
-        .contains("\"Linen shirt\"");
+        .contains("\"Linen shirt\"", "Reason: Image theft");
     assertThat(TemplateCatalog.render(TemplateKey.PRODUCT_TAKEN_DOWN, "ko-KR", vars).body())
-        .contains("「Linen shirt」");
+        .contains("「Linen shirt」", "사유: 이미지 도용");
+  }
+
+  @Test
+  void unknownLanguageFallsBackToEnglishReason() {
+    Map<String, String> vars =
+        Map.of("productTitle", "Linen shirt", "reason.en", "Image theft", "reason.ko", "이미지 도용");
+
+    assertThat(TemplateCatalog.render(TemplateKey.PRODUCT_TAKEN_DOWN, "fr-FR", vars).body())
+        .contains("Reason: Image theft");
+  }
+
+  @Test
+  void everyTakedownReasonHasCopyInBothLanguages() {
+    for (TakedownReason reason : TakedownReason.values()) {
+      assertThat(ProductTakedownNotifications.enReason(reason)).isNotBlank();
+      assertThat(ProductTakedownNotifications.koReason(reason)).isNotBlank();
+    }
   }
 }

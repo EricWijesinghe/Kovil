@@ -59,8 +59,16 @@ public enum OrderState {
         .orElse(CANCELLED);
   }
 
-  /** Still cancellable by the buyer: nothing has left a warehouse. */
+  /** Seller may still sold-out cancel: nothing has left a warehouse. */
   public boolean beforeShipment() {
     return this == PENDING_PAYMENT || this == PAID || this == PREPARING;
+  }
+
+  /**
+   * Buyer may cancel at once only before the seller confirms (PREPARING starts the cancel-request
+   * path).
+   */
+  public boolean buyerCancellable() {
+    return this == PENDING_PAYMENT || this == PAID;
   }
 }

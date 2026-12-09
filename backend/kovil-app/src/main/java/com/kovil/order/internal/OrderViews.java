@@ -11,6 +11,7 @@ import com.kovil.order.internal.OrderRows.SellerOrderRow;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.CursorCodec;
 import com.kovil.shared.web.ErrorCode;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -57,7 +58,22 @@ class OrderViews {
         lines.stream().filter(l -> l.sellerOrderId().equals(s.id())).map(OrderViews::item).toList();
     Shipment shipment =
         s.shippedAt() == null ? null : new Shipment(s.carrierCode(), s.trackingNo(), s.shippedAt());
-    return new SellerOrder(s.id(), s.status().name(), s.subtotalKrw(), items, shipment);
+    return new SellerOrder(
+        s.id(),
+        s.orderNo(),
+        s.status().name(),
+        s.subtotalKrw(),
+        items,
+        shipment,
+        s.paidAt(),
+        shipDeadline(s));
+  }
+
+  /** Dispatch deadline: paid time plus the dispatch window, while the group is still unshipped. */
+  static Instant shipDeadline(SellerOrderRow s) {
+    boolean open = s.shippedAt() == null && s.paidAt() != null;
+    boolean fulfilable = s.status() == OrderState.PAID || s.status() == OrderState.PREPARING;
+    return open && fulfilable ? s.paidAt().plus(TrackingAnomaly.DISPATCH_DEADLINE) : null;
   }
 
   private static OrderItem item(LineRow l) {
