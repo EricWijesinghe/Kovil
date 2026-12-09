@@ -9,16 +9,39 @@ import {
 export const EXPOSURE_KEYS = ["style", "season", "gender", "ageGroup", "bodyType", "material"] as const;
 export type ExposureKey = (typeof EXPOSURE_KEYS)[number];
 
+/** Exposure key to the attribute key stored on the server (schema rows added in V10060). */
+export const EXPOSURE_ATTR: Record<ExposureKey, string> = {
+  style: "style", season: "season", gender: "gender", ageGroup: "age_group", bodyType: "body_type", material: "materials",
+};
+
+/** s-reg-cosmetic: mandatory cosmetics labels (화장품법). Keys are the server attribute keys. */
+export const COSMETIC_KEYS = ["ingredients", "expiryPeriod", "manufacturer", "distributor", "volume", "manufactureInfo"] as const;
+export type CosmeticKey = (typeof COSMETIC_KEYS)[number];
+export const COSMETIC_REQUIRED: readonly CosmeticKey[] = ["ingredients", "expiryPeriod", "manufacturer", "distributor", "volume"];
+export const COSMETIC_ATTR: Record<CosmeticKey, string> = {
+  ingredients: "ingredients", expiryPeriod: "expiry_period", manufacturer: "manufacturer",
+  distributor: "distributor", volume: "volume", manufactureInfo: "manufacture_info",
+};
+export const SKIN_TYPES = ["all", "dry", "oily", "sensitive"] as const;
+
+/** Only the root beauty category carries the cosmetics labels; its children inherit them server-side. */
+export const isCosmeticCategory = (slug: string): boolean => slug === "beauty";
+
 export interface RegDraft {
   title: string;
   priceKrw: number;
   description: string;
   categoryId: string;
+  /** Slug of the picked category; decides whether the cosmetics step applies. */
+  categorySlug: string;
   brand: string;
   fit: Fit;
   exposure: Record<ExposureKey, string[]>;
   tags: string[];
-  /** s-reg-3: Korean sizes with cm measurements. */
+  /** s-reg-cosmetic: mandatory label text fields and the skin types (cosmetics only). */
+  cosmetic: Record<CosmeticKey, string>;
+  skinTypes: string[];
+  /** s-reg-3: Korean sizes with cm measurements. Not persisted by the attributes PUT. */
   sizeChart: SizeRow[];
   /** Standard colour code (empty when the free name matches none) and the seller's free name. */
   colorCode: string;
@@ -29,10 +52,18 @@ export const emptyExposure: Record<ExposureKey, string[]> = {
   style: [], season: [], gender: [], ageGroup: [], bodyType: [], material: [],
 };
 
-export const emptyRegDraft: RegDraft = {
-  title: "", priceKrw: 0, description: "", categoryId: "", brand: "", fit: "regular",
-  exposure: emptyExposure, tags: [], sizeChart: [], colorCode: "", colorName: "",
+export const emptyCosmetic: Record<CosmeticKey, string> = {
+  ingredients: "", expiryPeriod: "", manufacturer: "", distributor: "", volume: "", manufactureInfo: "",
 };
+
+export const emptyRegDraft: RegDraft = {
+  title: "", priceKrw: 0, description: "", categoryId: "", categorySlug: "", brand: "", fit: "regular",
+  exposure: emptyExposure, tags: [], cosmetic: emptyCosmetic, skinTypes: [], sizeChart: [], colorCode: "", colorName: "",
+};
+
+/** Cosmetics step errors (i18n seller.reg.error.cosmetic.*): one per empty required label. */
+export const cosmeticErrors = (d: RegDraft): string[] =>
+  isCosmeticCategory(d.categorySlug) ? COSMETIC_REQUIRED.filter((k) => d.cosmetic[k].trim() === "").map((k) => `cosmetic.${k}`) : [];
 
 /** Tags are typed comma-separated; blanks dropped. */
 export const parseTags = (raw: string): string[] => raw.split(",").map((s) => s.trim()).filter((s) => s.length > 0);
@@ -50,13 +81,16 @@ const toPatch = (d: RegDraft): SellerProductPatch => ({
   description: d.description,
 });
 
-/** Exposure payload for PUT attributes. Empty groups are dropped so the server keeps its defaults. */
+/** Attributes payload for PUT. Empty groups are dropped; cosmetics only for the beauty category. */
 export const toAttributes = (d: RegDraft): Record<string, unknown> => {
-  const groups = Object.fromEntries(EXPOSURE_KEYS.map((k) => [k, d.exposure[k]]).filter(([, v]) => (v as string[]).length > 0));
+  const groups = Object.fromEntries(
+    EXPOSURE_KEYS.map((k) => [EXPOSURE_ATTR[k], d.exposure[k]]).filter(([, v]) => (v as string[]).length > 0),
+  );
   const tags = d.tags.length > 0 ? { tags: d.tags } : {};
-  const sizes = d.sizeChart.length > 0 ? { sizeChart: d.sizeChart } : {};
-  const colour = d.colorCode !== "" ? { color: { code: d.colorCode, name: d.colorName } } : {};
-  return { ...groups, ...tags, ...sizes, ...colour };
+  if (!isCosmeticCategory(d.categorySlug)) return { ...groups, ...tags };
+  const text = Object.fromEntries(COSMETIC_KEYS.map((k) => [COSMETIC_ATTR[k], d.cosmetic[k].trim()]).filter(([, v]) => v !== ""));
+  const skin = d.skinTypes.length > 0 ? { skin_type: d.skinTypes } : {};
+  return { ...groups, ...tags, ...text, ...skin };
 };
 
 /**
