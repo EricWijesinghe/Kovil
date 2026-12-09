@@ -41,6 +41,21 @@ export function isSoldOut(order: Pick<Order, "status" | "cancelReason">): boolea
   return order.status === "CANCELLED" && order.cancelReason === SOLD_OUT_REASON;
 }
 
+/** Dispatch deadline: 2 business days after payment (spec: shipping deadline default). */
+export const DISPATCH_BUSINESS_DAYS = 2;
+
+/** Date `days` Mon–Fri days after `from` (UTC calendar days, same basis as businessDaysBetween). */
+export function addBusinessDays(from: Date, days: number): Date {
+  const cursor = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), from.getUTCDate()));
+  let left = days;
+  while (left > 0) {
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
+    const weekday = cursor.getUTCDay();
+    if (weekday !== 0 && weekday !== 6) left -= 1;
+  }
+  return cursor;
+}
+
 /** Mon–Fri days after `from` up to and including `to` (UTC calendar days). shortcut: public holidays are not modelled, upgrade with a holiday calendar. */
 export function businessDaysBetween(from: Date, to: Date): number {
   const cursor = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), from.getUTCDate()));

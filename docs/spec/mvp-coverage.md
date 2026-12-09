@@ -12,7 +12,7 @@ Paths: `C:` = `apps/customer/app/(shop)/`, `CA` = `apps/customer/app/(auth)/`, `
 | C-02 | Partial | `packages/i18n/locales/*.json` (21 locales); picker coverage unverified |
 | C-03 | Partial | `C:(tabs)/index.tsx`, `community.tsx`; guest gating unverified |
 | C-04 | Partial | `apps/customer/src/auth/AuthForm.tsx`, `validate.ts` (redirect-ish); no full resume-intent flow found |
-| C-05 | Missing | 0 guest-cart merge hits in backend or customer |
+| C-05 | Done | `B/cart/api/CartController.java` `POST /v1/cart/merge` (idempotent, max qty per sku, stock-clamped); `apps/customer/src/cart/CartProvider.tsx` merges guest lines on sign-in |
 | C-06 | Partial | `CA/sign-up.tsx`; email only (social absent, ADR-064) |
 | C-07 | Partial | `CA/terms.tsx`; required/optional split unverified |
 | C-08 | Done | `apps/customer/src/auth/AgeBlock.tsx`, `validate.ts` (14+ check) |
@@ -44,7 +44,7 @@ Paths: `C:` = `apps/customer/app/(shop)/`, `CA` = `apps/customer/app/(auth)/`, `
 | C-34 | Partial | `B/chat/internal/ReplyDeadlineService.java`, `ChatEscalationController.java`; buyer-facing flow unverified |
 | C-35 | Partial | `B/cart/` server multi-seller split |
 | C-36 | Partial | `B/address/` + juso |
-| C-37 | Missing | not verified |
+| C-37 | Done | `apps/customer/src/address/validate.ts` + `phone.ts` (Korean mobile, English name OK); `B/address/api/AddressDtos.java` phone pattern; `phoneKrMobile` in en/ko |
 | C-38 | Partial | `B/promo/` coupon math; auto-best not wired |
 | C-39 | Partial | `B/loyalty/internal/LoyaltyPointsProperties.java`, `LoyaltyService.java` min-use rule unconfirmed |
 | C-40 | Partial | checkout summary |
@@ -57,7 +57,7 @@ Paths: `C:` = `apps/customer/app/(shop)/`, `CA` = `apps/customer/app/(auth)/`, `
 | C-47 | Partial | cancel after preparation |
 | C-48 | Partial | `C:orders/[id].tsx`; tracking partial |
 | C-49 | Partial | `B/notify/api/TemplateKey.java` delay template key |
-| C-50 | Missing | no sold-out auto-refund flow found |
+| C-50 | Partial | sold-out refund + coupon/points restore exist (`OrderService.cancelSoldOut`, `SoldOutRefundIT`); coupon +7 day extension missing |
 | C-51 | Missing | overseas refund certificate absent (`C:orders/refund-missing.tsx` is a separate flow) |
 | C-52 | Partial | purchase confirm; review-points guidance missing |
 | C-53 | Partial | auto-confirm timer (#87) |
@@ -66,7 +66,7 @@ Paths: `C:` = `apps/customer/app/(shop)/`, `CA` = `apps/customer/app/(auth)/`, `
 | C-56 | Partial | defect claim flow; photo rule unverified |
 | C-57 | Missing | not found |
 | C-58 | Partial | `B/chat/api/ChatEscalationController.java` (admin side); buyer-side help request missing |
-| C-59 | Missing | notification kinds lack refund |
+| C-59 | Done | `InboxKind.REFUND` (V9502), `InboxLinks`, `customer/src/inbox` wallet icon; refund template in `TemplateCatalog` |
 | C-60 | Partial | `C:review/[productId].tsx`; points not wired |
 | C-61 | Partial | `B/community/`, `V2056__community.sql` OOTD; tagged-product points unverified |
 | C-62 | Partial | `B/community/internal/CommunityService.java` daily limit |
@@ -134,9 +134,9 @@ Paths: `C:` = `apps/customer/app/(shop)/`, `CA` = `apps/customer/app/(auth)/`, `
 | A-05 | Partial | `K/screens/Dashboard.tsx` |
 | A-06 | Partial | `K/trust/TakedownQueueScreen.tsx` |
 | A-07 | Partial | `K/screens/ReviewReports.tsx` (reviews only) |
-| A-08 | Missing | no commission-by-category admin screen |
-| A-09 | Missing | no payment-commission admin |
-| A-10 | Missing | rate-change notice/history not found |
+| A-08 | Done | `settlement/api/AdminFeePolicyController.java`, `settlement/internal/FeePolicyAdminService.java` (step-up + RBAC), `apps/console/src/screens/Fees.tsx`, `V7025__fee_policy_admin.sql`, `FeePolicyAdminServiceTest` |
+| A-09 | Done | same controller/service as A-08 (`/v1/admin/fee-policies/payment-methods`), `payment_method_fee_policy` table, `Fees.tsx` |
+| A-10 | Partial | history via `GET /v1/admin/fee-policies/*`, 30-day increase notice in `FeeChangeRules`; no seller notice emitted on change |
 | A-11 | Partial | `K/promo/CouponAdminScreen.tsx` |
 | A-12 | Missing | no loyalty admin screen in `K/` |
 | A-13 | Missing | point reclaim admin not found |
@@ -156,11 +156,11 @@ Paths: `C:` = `apps/customer/app/(shop)/`, `CA` = `apps/customer/app/(auth)/`, `
 
 | Status | Baseline (user-story-map.md) | This audit |
 |---|---|---|
-| Done | 0 | 3 (C-08, C-12, C-13) |
-| Partial | 58 | 93 |
-| Missing | 75 | 37 |
+| Done | 0 | 7 (C-05, C-08, C-12, C-13, C-37, A-08, A-09) |
+| Partial | 58 | 94 |
+| Missing | 75 | 32 |
 | **Total** | 133 | 133 |
 
-Baseline map status was stale: survey, age gate, forgot-password, PWA manifest, community/OOTD, and seller staff modules exist on main. Missing stories remaining (37): C-05, C-24, C-27, C-29, C-33, C-37, C-50, C-51, C-57, C-59, C-74, S-02, S-03, S-07, S-08, S-09, S-10, S-12, S-20, S-21, S-22, S-23, S-24, S-26, S-31, S-34, S-35, A-08, A-09, A-10, A-12, A-13, A-18, A-20, A-21, A-23, A-24.
+Baseline map status was stale: survey, age gate, forgot-password, PWA manifest, community/OOTD, and seller staff modules exist on main. Missing stories remaining (32): C-24, C-27, C-29, C-33, C-50, C-51, C-57, C-59, C-74, S-02, S-03, S-07, S-08, S-09, S-10, S-12, S-20, S-21, S-22, S-23, S-24, S-26, S-31, S-34, S-35, A-12, A-13, A-18, A-20, A-21, A-23, A-24.
 
 Caveat: presence-based. Partial ratings for many stories are unverified against behaviour.

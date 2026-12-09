@@ -84,12 +84,13 @@ class ReturnRepository {
         .update();
   }
 
-  void insertPhotos(UUID returnId, List<String> keys) {
-    for (int i = 0; i < keys.size(); i++) {
-      jdbc.sql("INSERT INTO return_photo (return_id, position, s3_key) VALUES (:id, :pos, :key)")
+  void insertPhotos(UUID returnId, List<UUID> mediaIds) {
+    for (int i = 0; i < mediaIds.size(); i++) {
+      jdbc.sql(
+              "INSERT INTO return_photo (return_id, position, media_id) VALUES (:id, :pos, :media)")
           .param("id", returnId)
           .param("pos", i + 1)
-          .param("key", keys.get(i))
+          .param("media", mediaIds.get(i))
           .update();
     }
   }
@@ -115,6 +116,47 @@ class ReturnRepository {
         .param("buyer", buyerId)
         .query(ReturnRepository::map)
         .list();
+  }
+
+  /** Order-side facts a pickup copy needs. The return row alone does not carry them. */
+  record PickupSource(
+      UUID addressId,
+      long shippingKrw,
+      String carrierCode,
+      String trackingNo,
+      String reasonNote,
+      String productTitle,
+      String size,
+      String color,
+      int qty) {}
+
+  /** Pickup facts for a return of this seller. Another seller's id matches nothing. */
+  Optional<PickupSource> pickupSource(UUID id, long sellerId) {
+    return jdbc.sql(
+            """
+            SELECT o.address_id, o.shipping_krw, so.carrier_code, so.tracking_no,
+                   r.reason_note, ol.product_title, ol.size, ol.color, r.qty
+            FROM return_request r
+            JOIN orders o ON o.id = r.order_id
+            JOIN seller_orders so ON so.id = r.seller_order_id
+            JOIN order_lines ol ON ol.id = r.order_line_id
+            WHERE r.id = :id AND r.seller_id = :seller
+            """)
+        .param("id", id)
+        .param("seller", sellerId)
+        .query(
+            (rs, n) ->
+                new PickupSource(
+                    rs.getObject("address_id", UUID.class),
+                    rs.getLong("shipping_krw"),
+                    rs.getString("carrier_code"),
+                    rs.getString("tracking_no"),
+                    rs.getString("reason_note"),
+                    rs.getString("product_title"),
+                    rs.getString("size"),
+                    rs.getString("color"),
+                    rs.getInt("qty")))
+        .optional();
   }
 
   /** Row lock for a seller decision. Another seller's id matches nothing. */
@@ -155,18 +197,20 @@ class ReturnRepository {
   }
 
   /** Staff list with optional status and kind filters, newest first. */
-  List<ReturnRow> listForAdmin(ReturnStatus status, ReturnKind kind, int limit) {
+  List<ReturnRow> listForAdmin(ReturnStatus status, ReturnKind kind, boolean helpOnly, int limit) {
     return jdbc.sql(
             """
             SELECT %s FROM return_request r
             WHERE (CAST(:status AS TEXT) IS NULL OR r.status = CAST(:status AS TEXT))
               AND (CAST(:kind AS TEXT) IS NULL OR r.kind = CAST(:kind AS TEXT))
+              AND (NOT CAST(:helpOnly AS BOOLEAN) OR r.help_requested_at IS NOT NULL)
             ORDER BY r.requested_at DESC, r.id DESC
             LIMIT :limit
             """
                 .formatted(RETURN_COLUMNS))
         .param("status", status == null ? null : status.name())
         .param("kind", kind == null ? null : kind.name())
+        .param("helpOnly", helpOnly)
         .param("limit", limit)
         .query(ReturnRepository::map)
         .list();

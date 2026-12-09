@@ -42,7 +42,7 @@ class FeatureFlagRepositoryTest extends PostgresIntegrationTest {
   @Test
   void upsertRoundTripsTargetArraysAndEditor() {
     long editor = newUser();
-    String key = "ads.test_" + System.nanoTime() % 1_000_000;
+    String key = "promo.test_" + System.nanoTime() % 1_000_000;
     FeatureFlag flag =
         new FeatureFlag(
             key, true, 25, List.of("ADMIN", "SELLER"), List.of("ko-KR"), false, null, null);
@@ -59,7 +59,7 @@ class FeatureFlagRepositoryTest extends PostgresIntegrationTest {
   @Test
   void upsertReplacesExistingRowAndEmptyTargetsMeanEveryone() {
     long editor = newUser();
-    String key = "ads.reset_" + System.nanoTime() % 1_000_000;
+    String key = "promo.reset_" + System.nanoTime() % 1_000_000;
     repository.upsert(
         new FeatureFlag(key, true, 10, List.of("ADMIN"), List.of(), false, null, null), editor);
 
@@ -75,7 +75,7 @@ class FeatureFlagRepositoryTest extends PostgresIntegrationTest {
   @Test
   void rolloutOutsideZeroToHundredIsRejectedByDatabase() {
     long editor = newUser();
-    String key = "ads.bad_" + System.nanoTime() % 1_000_000;
+    String key = "promo.bad_" + System.nanoTime() % 1_000_000;
 
     assertThatThrownBy(
             () ->

@@ -97,7 +97,6 @@
     "queueEmpty": "審査待ちはありません",
     "noAccess": "このアカウントには運営権限がありません",
     "searchUsers": "電話番号または名前で検索",
-    "marketing": "マーケティング · 広告タイル",
     "newTile": "新しいタイル",
     "tileTitle": "タイトル",
     "tileSubtitle": "サブタイトル",
@@ -183,16 +182,6 @@
     "orderBuyer": "購入者",
     "orderTotal": "合計",
     "orderPlaced": "注文日時",
-    "campaignNew": "新規キャンペーン",
-    "campaignBudget": "予算（KRW）",
-    "campaignStart": "開始",
-    "campaignEnd": "終了",
-    "campaignHtml": "マーケティングHTML（HTMLとCSSのみ）",
-    "campaignHtmlHint": "公開時にスクリプト、iframe、イベント属性は削除されます。",
-    "campaignPreview": "プレビュー（サンドボックス、別オリジン）",
-    "campaignSave": "下書きを保存",
-    "campaignActive": "実施中",
-    "campaignEnded": "終了",
     "auditActor": "操作者ID",
     "auditAction": "操作",
     "auditFrom": "開始日",
@@ -206,7 +195,6 @@
     "statusActive": "有効",
     "statusSuspended": "利用停止",
     "userSearch": "名前または電話番号で検索",
-    "campaignTitle": "タイトル",
     "more": "さらに読み込む"
   },
   "w": {
@@ -266,10 +254,6 @@
     "news": {
       "title": "お知らせ"
     },
-    "campaign": {
-      "sponsored": "広告",
-      "frameTitle": "{title}"
-    },
     "consent": {
       "title": "Cookieと分析",
       "body": "分析用Cookieは、同意いただいた場合のみ使用します。必要なストレージは常に有効です。",
@@ -320,7 +304,7 @@
     "browse": "探す",
     "cart": "カート",
     "account": "マイページ",
-    "search": "検索",
+    "searchLabel": "検索",
     "searchPlaceholder": "服、ブランドを検索",
     "close": "閉じる",
     "back": "戻る",
@@ -328,8 +312,6 @@
     "curated": "あなたへのおすすめ",
     "tagline": "新鮮なコーデ、適正な価格",
     "seeNew": "新着を見る",
-    "bannerSlot": "キャンペーンバナー",
-    "sponsoredLabel": "広告",
     "empty": "まだ何もありません",
     "loadError": "読み込めませんでした。接続を確認してください。",
     "retry": "もう一度試す",
@@ -441,7 +423,8 @@
       "loadMore": "さらに読み込む"
     },
     "address": "住所",
-    "contact": "連絡先"
+    "contact": "連絡先",
+    "forReference": "インチ値は参考値です。"
   },
   "auth": {
     "signIn": "ログイン",
@@ -697,101 +680,10 @@
     "unbalanced": "不均衡な仕訳（0である必要があります）"
   },
   "gr": {
-    "ads": {
-      "title": "広告キャンペーン",
-      "empty": "まだキャンペーンはありません。"
-    },
-    "campaign": {
-      "new": "新規キャンペーン",
-      "detail": "キャンペーン",
-      "status": "ステータス",
-      "name": "キャンペーン名",
-      "owner": "所有者の種類",
-      "ownerId": "所有者ID",
-      "partnerId": "パートナーID（パートナーとCPAでは必須）",
-      "pricing": "課金モデル",
-      "bid": "CPC入札上限（KRW）",
-      "cpaCap": "CPA上限（KRW）",
-      "budget": "予算（KRW）",
-      "pacing": "配信ペース",
-      "start": "開始",
-      "end": "終了",
-      "save": "キャンペーンを作成"
-    },
-    "owner": {
-      "STAFF": "スタッフ",
-      "SELLER": "販売者",
-      "PARTNER": "パートナー"
-    },
-    "pricing": {
-      "CPC": "クリック課金（CPC）",
-      "FIXED": "固定（インプレッションごと）",
-      "CPA": "獲得課金（CPA）"
-    },
-    "pacing": {
-      "EVEN": "均等配信",
-      "ASAP": "できるだけ早く"
-    },
     "status": {
-      "ACTIVE": "配信中",
-      "PAUSED": "一時停止中",
-      "ENDED": "終了",
       "DRAFT": "下書き",
       "PUBLISHED": "公開済み",
       "ARCHIVED": "アーカイブ済み"
-    },
-    "flight": {
-      "title": "掲載枠",
-      "hint": "各フライトはこのキャンペーンを1つの掲載枠に配置します。",
-      "placement": "掲載枠",
-      "locales": "言語",
-      "localesHint": "カンマ区切り。空欄の場合はすべての言語",
-      "weight": "重み（1〜1000）",
-      "add": "掲載枠を追加",
-      "added": "今回のセッションで {count} 件の掲載枠を追加しました"
-    },
-    "placement": {
-      "HOME_BANNER": "ホームバナー",
-      "CATEGORY_BANNER": "カテゴリーバナー",
-      "SEARCH_BANNER": "検索バナー",
-      "CAMPAIGN_LANDING": "キャンペーンのランディングページ",
-      "SELLER_PROMOTION": "販売者プロモーション",
-      "SPONSORED_PRODUCT": "広告商品",
-      "SPONSORED_CATEGORY": "広告カテゴリー"
-    },
-    "creative": {
-      "title": "クリエイティブ",
-      "new": "新規クリエイティブ",
-      "empty": "まだクリエイティブはありません。",
-      "kind": "クリエイティブの種類",
-      "block": "ブロック",
-      "html": "HTML",
-      "variant": "バリアント（A/Bのラベル）",
-      "locale": "言語",
-      "headline": "見出し（最大60文字）",
-      "cta": "CTAラベル（最大20文字）",
-      "imageUrl": "画像URL（https）",
-      "ctaUrl": "CTAのURL（https）",
-      "save": "審査に提出",
-      "previewTitle": "クリエイティブのプレビュー（サンドボックス、スクリプトなし）"
-    },
-    "review": {
-      "REVIEW": "審査中",
-      "APPROVED": "承認済み",
-      "REJECTED": "却下",
-      "approve": "承認",
-      "reject": "却下"
-    },
-    "ab": {
-      "title": "A/Bテストの結果",
-      "empty": "まだバリアントの結果はありません。",
-      "caption": "A/Bバリアントの結果",
-      "variant": "バリアント",
-      "impressions": "インプレッション",
-      "clicks": "クリック",
-      "ctr": "CTR",
-      "cvr": "CVR",
-      "cpa": "CPA"
     },
     "cms": {
       "title": "タイトル",
@@ -824,22 +716,6 @@
       "landing": "ランディングページ"
     },
     "err": {
-      "name": "キャンペーン名を入力してください（120文字以内）",
-      "owner": "所有者IDを入力してください",
-      "budget": "予算は1 KRW以上で入力してください",
-      "bid": "入札上限は1 KRW以上で入力してください",
-      "partner": "パートナーIDは必須です",
-      "cpaCap": "CPA上限は1 KRW以上で入力してください",
-      "schedule": "終了は開始より後にしてください",
-      "variant": "バリアント: 英字、数字、_ または -（16文字以内）",
-      "headline": "見出しは必須です（最大60文字）",
-      "cta": "CTAラベルは20文字以内です",
-      "imageUrl": "画像URLはhttpsで入力してください",
-      "ctaUrl": "CTAのURLはhttpsで入力してください",
-      "htmlScript": "スクリプトとjavascript:のリンクは使用できません",
-      "htmlFrame": "iframeと埋め込みobjectは使用できません",
-      "htmlHandler": "インラインのイベントハンドラー（on*）は使用できません",
-      "htmlSize": "HTMLは200 KB以下にしてください",
       "slug": "スラッグ: 小文字の英字、数字、ハイフン（96文字以内）",
       "titleRequired": {
         "en": "英語のタイトルは必須です",
@@ -852,7 +728,6 @@
       "bodyBlocks": "本文のブロックは100個までです"
     },
     "nav": {
-      "ads": "広告",
       "cms": "コンテンツ"
     }
   },
@@ -1695,8 +1570,6 @@
       "conversion": "転換率",
       "payoutPending": "入金待ち",
       "payoutSent": "送金済み",
-      "adSpend": "広告費",
-      "adSpendSoon": "広告プラットフォームで利用可能になります",
       "questions": "未回答の質問"
     },
     "ship": {
@@ -1995,7 +1868,6 @@
       "shipping": "配送と配送業者",
       "returns": "返品",
       "promo": "プロモーション、クーポン、ポイント",
-      "ads": "広告",
       "notify": "通知",
       "i18n": "言語",
       "search": "検索とおすすめ",
@@ -2085,10 +1957,11 @@
       "allowlistInvalid": "一部の IP 範囲が有効な CIDR ではありません。"
     }
   },
-  "launchAd": {
-    "label": "広告",
-    "hideToday": "今日は表示しない",
-    "skip": "スキップ",
-    "skipIn": "{seconds}秒後にスキップ"
+  "pdp": {
+    "details": "詳細情報",
+    "chip": {
+      "translated": "翻訳済み · 原文を見る",
+      "original": "原文 · 英語で見る"
+    }
   }
 }

@@ -89,6 +89,13 @@ export default function OrderDetailScreen() {
       ) : null}
       {canStartClaim(order) ? <ReturnEntryButton orderId={order.id} /> : null}
       <Button label={t("support.newTitle")} kind="glass" onPress={() => router.push({ pathname: "/(shop)/support/new", params: { orderId: order.id } })} />
+      {!order.sellers.every((s) => s.status === "CONFIRMED" || s.status === "SETTLED") ? (
+        <Button
+          label={t("support.sellerSilent.action")}
+          kind="glass"
+          onPress={() => router.push({ pathname: "/(shop)/support/new", params: { orderId: order.id, category: "SELLER_NO_RESPONSE" } })}
+        />
+      ) : null}
       {order.sellers.some((s) => s.status === "DELIVERED") ? (
         <>
           <Txt variant="caption" dim>{t("purchase.autoConfirmNotice")}</Txt>

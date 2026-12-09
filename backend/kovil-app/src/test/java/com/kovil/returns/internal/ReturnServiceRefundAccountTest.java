@@ -10,6 +10,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.kovil.media.api.MediaApi;
 import com.kovil.payment.api.PaymentApi;
 import com.kovil.payment.api.RefundAccountBody;
 import com.kovil.returns.api.ReturnDtos.CreateReturnRequest;
@@ -49,7 +50,7 @@ class ReturnServiceRefundAccountTest {
     payments = mock(PaymentApi.class);
     cipher = mock(FieldCipher.class);
     Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
-    service = new ReturnService(repo, payments, cipher, clock);
+    service = new ReturnService(repo, payments, cipher, clock, mock(MediaApi.class));
     ReturnLine line =
         new ReturnLine(
             LINE,
@@ -99,6 +100,37 @@ class ReturnServiceRefundAccountTest {
     ArgumentCaptor<NewReturn> captor = ArgumentCaptor.forClass(NewReturn.class);
     verify(repo).insert(captor.capture());
     assertThat(captor.getValue().refundAccountEnc()).isNull();
+  }
+
+  @Test
+  void claimStoresChangedMindReasonAndTheBuyersNote() {
+    when(payments.refundAccountRequired(ORDER)).thenReturn(false);
+
+    assertThatThrownBy(
+            () -> service.request(1L, ORDER, reasonRequest(ReturnReason.CHANGED_MIND, "Too big")))
+        .isInstanceOf(ApiException.class);
+
+    ArgumentCaptor<NewReturn> captor = ArgumentCaptor.forClass(NewReturn.class);
+    verify(repo).insert(captor.capture());
+    assertThat(captor.getValue().reason()).isEqualTo(ReturnReason.CHANGED_MIND);
+    assertThat(captor.getValue().note()).isEqualTo("Too big");
+  }
+
+  @Test
+  void arrivedLateNeedsNoPhotoAndIsStored() {
+    when(payments.refundAccountRequired(ORDER)).thenReturn(false);
+
+    assertThatThrownBy(
+            () -> service.request(1L, ORDER, reasonRequest(ReturnReason.ARRIVED_LATE, null)))
+        .isInstanceOf(ApiException.class);
+
+    ArgumentCaptor<NewReturn> captor = ArgumentCaptor.forClass(NewReturn.class);
+    verify(repo).insert(captor.capture());
+    assertThat(captor.getValue().reason()).isEqualTo(ReturnReason.ARRIVED_LATE);
+  }
+
+  private static CreateReturnRequest reasonRequest(ReturnReason reason, String note) {
+    return new CreateReturnRequest(LINE, ReturnKind.RETURN, reason, note, 1, null, List.of(), null);
   }
 
   private static RefundAccountBody account() {

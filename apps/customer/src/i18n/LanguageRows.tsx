@@ -28,6 +28,6 @@ const styles = StyleSheet.create({
   list: { gap: space.sm },
   row: { flexDirection: "row", alignItems: "center", paddingVertical: space.sm, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: 1 },
   on: { backgroundColor: color.brand.bg, borderColor: color.brand.bg },
-  off: { backgroundColor: color.solidGlass, borderColor: color.solidGlassBorder },
+  off: { backgroundColor: color.light.bg, borderColor: color.line },
   name: { flex: 1 },
 });

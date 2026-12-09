@@ -1,12 +1,11 @@
-import type { AdminMeDto, AdminOrderItem, AdminUserDto, AuditEntry, KpiSummary, Page, Payout, ReconciliationReport, ReviewDetail, ReviewItem, SellerItem, SettingItem } from "../api/types";
-import type { CampaignView, CreativeSummary, VariantResult } from "../api/ads";
+import type { AdminMeDto, AdminOrderItem, AdminUserDto, AdminDashboard, AuditEntry, Page, Payout, ReconciliationReport, ReviewDetail, ReviewItem, SellerItem, SettingItem } from "../api/types";
 import type { BodyBlock, PageItem } from "../api/cms";
 import type { FeatureFlag } from "../api/flags";
 import type { CouponView } from "../api/promo";
 import type { ReviewView } from "../api/fraud";
 import type { FunnelReport } from "../api/analytics";
 import type { ReturnView } from "../api/returns";
-import type { ReportView, SellerApplication, SellerKycDetail } from "../api/ops";
+import type { ReportView, SellerApplication, SellerKycDetail, SellerQualityMetrics } from "../api/ops";
 import type { ReconBreak } from "../screens/ReconBreaks";
 import type { MediaItem } from "../api/media";
 import type { ReportView as TrustReportView, SanctionView, TakedownView } from "../api/trust";
@@ -33,16 +32,29 @@ export const DEMO_ME: Record<"STAFF" | "ADMIN" | "DEVELOPER", AdminMeDto> = {
   DEVELOPER: { id: "u-dev", displayName: "Eun-a Choi", roles: ["DEVELOPER"], mfaEnrolled: true },
 };
 
-export const KPIS: KpiSummary = { pendingProducts: 38, liveProducts: 1284, pendingSellers: 6, activeUsers: 9412 };
+/** Fourteen KST days ending today; the wave gives the demo chart some shape. */
+const demoTrend = (): AdminDashboard["trend"] =>
+  Array.from({ length: 14 }, (_, i) => {
+    const day = new Date(Date.now() + 9 * 3_600_000 - (13 - i) * 86_400_000).toISOString().slice(0, 10);
+    const wave = (i * 7) % 5;
+    return { date: day, delayedReplyChats: wave % 3, helpRequests: 2 + wave, reportedPosts: wave % 2, sellerApplications: 1 + (i % 3) };
+  });
+export const DASHBOARD: AdminDashboard = {
+  kpis: { delayedReplyChats: 4, helpRequests: 17, trackingAnomalies: 6, reportedPosts: 3, sellerApplications: 6 },
+  trend: demoTrend(),
+};
 
 const REVIEW_ITEMS: ReviewItem[] = [
-  { id: "p-1041", title: "Hanji lantern, natural mulberry paper", shopName: "Sarang Studio", priceKrw: 42000, status: "PENDING_REVIEW", submittedAt: at(8, "08:12"), updatedAt: at(8, "08:12") },
-  { id: "p-1040", title: "Linen tea towel set (3 pcs)", shopName: "Haneul Textile", priceKrw: 18500, status: "PENDING_REVIEW", submittedAt: at(8, "07:48"), updatedAt: at(8, "07:48") },
-  { id: "p-1038", title: "Celadon bud vase, hand-thrown", shopName: "Gangjin Clay", priceKrw: 56000, status: "PENDING_REVIEW", submittedAt: at(7, "22:40"), updatedAt: at(8, "06:02") },
-  { id: "p-1036", title: "Brass chopsticks in cotton pouch", shopName: "Mori Metal", priceKrw: 24000, status: "PENDING_REVIEW", submittedAt: at(7, "19:05"), updatedAt: at(7, "19:05") },
+  { id: "p-1041", title: "Hanji lantern, natural mulberry paper", shopName: "Sarang Studio", priceKrw: 42000, status: "PENDING_REVIEW", submittedAt: at(8, "08:12"), updatedAt: at(8, "08:12"), thumbnailUrl: null, categoryName: null, sourceLocale: "ko", sizeConversions: [] },
+  { id: "p-1040", title: "Linen tea towel set (3 pcs)", shopName: "Haneul Textile", priceKrw: 18500, status: "PENDING_REVIEW", submittedAt: at(8, "07:48"), updatedAt: at(8, "07:48"), thumbnailUrl: null, categoryName: null, sourceLocale: "ko", sizeConversions: [] },
+  { id: "p-1038", title: "Celadon bud vase, hand-thrown", shopName: "Gangjin Clay", priceKrw: 56000, status: "PENDING_REVIEW", submittedAt: at(7, "22:40"), updatedAt: at(8, "06:02"), thumbnailUrl: null, categoryName: null, sourceLocale: "ko", sizeConversions: [] },
+  { id: "p-1036", title: "Brass chopsticks in cotton pouch", shopName: "Mori Metal", priceKrw: 24000, status: "PENDING_REVIEW", submittedAt: at(7, "19:05"), updatedAt: at(7, "19:05"), thumbnailUrl: null, categoryName: null, sourceLocale: "ko", sizeConversions: [] },
 ];
 
 export const REVIEW_PAGE = page(REVIEW_ITEMS);
+
+/** Registered-today list: first item carries a KR 55 size conversion. */
+export const REGISTERED_PAGE = page(REVIEW_ITEMS.map((item, i) => (i === 0 ? { ...item, sizeConversions: [{ kr: "55", us: "4", eu: "34", uk: "6", jp: "7" }] } : item)));
 
 export const REVIEW_DETAIL: ReviewDetail = {
   ...REVIEW_ITEMS[0]!,
@@ -134,21 +146,8 @@ export const FUNNEL: FunnelReport = {
   ],
 };
 
-export const CAMPAIGNS: CampaignView[] = [
-  { id: "c-310", name: "Winter gift edit (home)", ownerType: "STAFF", ownerId: "u-staff", partnerId: null, pricingModel: "CPC", bidKrw: 180, cpaCapKrw: null, budgetKrw: 4000000, spentKrw: 2810000, pacing: "EVEN", startAt: at(1, "00:00"), endAt: at(31, "23:59"), status: "ACTIVE" },
-  { id: "c-308", name: "Hanji launch banner", ownerType: "SELLER", ownerId: "s-12", partnerId: null, pricingModel: "FIXED", bidKrw: 900000, cpaCapKrw: null, budgetKrw: 900000, spentKrw: 900000, pacing: "ASAP", startAt: at(2, "00:00"), endAt: at(5, "23:59"), status: "ENDED" },
-  { id: "c-312", name: "Textile spotlight", ownerType: "PARTNER", ownerId: "pt-4", partnerId: "pt-4", pricingModel: "CPA", bidKrw: 0, cpaCapKrw: 6000, budgetKrw: 2400000, spentKrw: 0, pacing: "EVEN", startAt: at(10, "00:00"), endAt: at(20, "23:59"), status: "DRAFT" },
-];
 
-export const CREATIVES: CreativeSummary[] = [
-  { id: "cr-1", kind: "BLOCK", variant: "A", locale: "ko", review: "APPROVED", impressions: 58210, clicks: 1904, payload: { headline: "겨울 선물, 손으로 빚은 것들", cta: "둘러보기", imageUrl: swatch(28, "A"), ctaUrl: "/ko/products" } },
-  { id: "cr-2", kind: "BLOCK", variant: "B", locale: "ko", review: "REVIEW", impressions: 21040, clicks: 655, payload: { headline: "오늘만 무료배송", cta: "지금 보기", imageUrl: swatch(200, "B"), ctaUrl: "/ko/sell" } },
-];
 
-export const VARIANTS: VariantResult[] = [
-  { variant: "A", impressions: 58210, clicks: 1904, conversions: 96, spendKrw: 342720, ctr: 0.0327, cvr: 0.0504 },
-  { variant: "B", impressions: 21040, clicks: 655, conversions: 24, spendKrw: 117900, ctr: 0.0311, cvr: 0.0366 },
-];
 
 const BLOCKS: BodyBlock[] = [
   { type: "heading", text: "Winter gift edit" },
@@ -187,6 +186,20 @@ export const SELLER_KYC: SellerKycDetail = {
   kyc: { level: "L1", bizRegNoMasked: "***-**-**482", salesRegNo: null, documents: [{ type: "BUSINESS_REG", status: "UPLOADED" }] },
   history: [{ status: "REQUESTED", reviewNote: null, submittedAt: at(7, "11:20"), updatedAt: at(7, "11:20") }],
   userPublicId: "00000000-0000-4000-8000-000000000061",
+  contact: "hello@haneul.example",
+};
+
+export const SELLER_METRICS: SellerQualityMetrics = {
+  soldOutRatePercent: 3.1,
+  soldOutLimitPercent: 5,
+  soldOutCancels: 1,
+  orders: 32,
+  claimRatePercent: 1.4,
+  claims: 2,
+  warningCount: 1,
+  warningLimit: 3,
+  exposureBlockedUntil: null,
+  warnings: [{ kind: "SOLD_OUT_WARNING", createdAt: at(3, "09:00") }],
 };
 
 export const GRANTED_PERMISSIONS: Record<"STAFF" | "ADMIN" | "DEVELOPER", string[]> = {
@@ -201,13 +214,12 @@ export const DEMO_ORDERS_PAGE: Page<AdminOrderItem> = page(ORDERS);
 export const DEMO_SELLERS_PAGE: Page<SellerItem> = page(SELLERS);
 export const DEMO_REPORTS_PAGE: Page<ReportView> = page(REPORTS);
 export const DEMO_APPLICATIONS_PAGE: Page<SellerApplication> = page(APPLICATIONS);
-export const DEMO_CAMPAIGNS_PAGE: Page<CampaignView> = page(CAMPAIGNS);
 
 const TRUST_ID = (n: number) => `0b9c2e4a-1f3d-4c8e-9a71-5d2e8f0c7a${String(n).padStart(2, "0")}`;
 
 export const TRUST_REPORTS: TrustReportView[] = [
-  { id: TRUST_ID(1), targetType: "LISTING", targetId: TRUST_ID(41), reason: "Counterfeit logo", status: "OPEN", createdAt: at(7, "09:12"), decidedAt: null },
-  { id: TRUST_ID(2), targetType: "REVIEW", targetId: TRUST_ID(42), reason: "Contact details in review", status: "OPEN", createdAt: at(8, "06:40"), decidedAt: null },
+  { id: TRUST_ID(1), subjectType: "PRODUCT", targetPublicId: TRUST_ID(41), reason: "COUNTERFEIT", status: "OPEN", createdAt: at(7, "09:12") },
+  { id: TRUST_ID(2), subjectType: "USER", targetPublicId: TRUST_ID(42), reason: "HARASSMENT", status: "OPEN", createdAt: at(8, "06:40") },
 ];
 
 export const TRUST_SANCTIONS: SanctionView[] = [

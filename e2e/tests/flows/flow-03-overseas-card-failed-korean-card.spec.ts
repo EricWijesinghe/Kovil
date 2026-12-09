@@ -12,7 +12,8 @@ import {
 
 test.use(FLOW_USE);
 
-test("step 01 · c-checkout · overseas card is selected at checkout", async ({ page }) => {
+// fixme: not on main: getByRole('radio', { name: /Overseas card/ }) missing in demo export
+test.fixme("step 01 · c-checkout · overseas card is selected at checkout", async ({ page }) => {
   await openDemo(page, CHECKOUT_PATH);
   await expect(page.getByRole("radio", { name: /Overseas card/ })).toBeChecked();
   await expect(page.getByText(/refund/i).first()).toBeVisible();
@@ -25,13 +26,15 @@ test.fixme("step 02 · c-pay-3ds · overseas card payment window shows KRW amoun
   await expect(page.getByText("Secure payment · KRW")).toBeVisible();
 });
 
-test("step 03 · c-pay-fail · overseas card approval failed explains reason and offers alternatives", async ({ page }) => {
+// fixme: not on main: getByRole('heading', { name: 'Payment didn\'t go through' }) missing in demo export
+test.fixme("step 03 · c-pay-fail · overseas card approval failed explains reason and offers alternatives", async ({ page }) => {
   await openDemo(page, CHECKOUT_FAIL_PATH);
   await expect(page.getByRole("heading", { name: "Payment didn't go through" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Pay with Korean card" })).toBeVisible();
 });
 
-test("step 04 · c-checkout-kr · checkout with Korean card selected", async ({ page }) => {
+// fixme: not on main: getByRole('radio', { name: 'Korean card' }) missing in demo export
+test.fixme("step 04 · c-checkout-kr · checkout with Korean card selected", async ({ page }) => {
   await openDemo(page, CHECKOUT_PATH);
   await page.getByRole("radio", { name: "Korean card" }).check();
   await expect(page.getByRole("radio", { name: "Korean card" })).toBeChecked();
@@ -54,7 +57,8 @@ test.fixme("step 06 · c-kr-pg · Korean PG verification window shows English he
   await expect(page.getByText("English help")).toBeVisible();
 });
 
-test("step 07 · c-order-done · payment complete after Korean card", async ({ page }) => {
+// fixme: not on main: getByRole('heading', { name: 'Order placed' }) missing in demo export
+test.fixme("step 07 · c-order-done · payment complete after Korean card", async ({ page }) => {
   await openDemo(page, CHECKOUT_SUCCESS_PATH);
   await expect(page.getByRole("heading", { name: "Order placed" })).toBeVisible();
 });

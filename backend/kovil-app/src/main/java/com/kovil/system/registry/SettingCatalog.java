@@ -135,19 +135,6 @@ public final class SettingCatalog {
               .in("promo")
               .dir(DOWN),
 
-          // 2.7 ads
-          bool("ads.enabled", false).crit().dir(DOWN),
-          money("ads.daily_budget_krw", 0, 0, 5_000_000).dir(UP).requires("ads.enabled"),
-          integer("ads.freq_cap_per_week", 2, 1, 7).dir(UP),
-          choice("ads.brand_safety_level", "strict", "strict", "standard").dir(DOWN),
-
-          // 2.7b app launch ad (full-screen creative on cold start)
-          bool("ads.launch.enabled", false).crit().dir(DOWN),
-          integer("ads.launch.max_per_day", 1, 0, 5).dir(UP),
-          integer("ads.launch.skip_after_seconds", 3, 0, 30).dir(UP),
-          bool("ads.launch.show_on_cold_start_only", true).dir(DOWN),
-          integer("ads.launch.quiet_period_hours", 24, 0, 720).dir(UP),
-
           // 2.8 notifications
           bool("notify.channel.push", true).dir(DOWN),
           bool("notify.channel.sms", false).crit(),
@@ -262,6 +249,13 @@ public final class SettingCatalog {
           secret("integrations.juso.confm_key").crit(),
           bool("integrations.maps.enabled", true).crit(),
           secret("integrations.maps.kakao_api_key").crit(),
+          bool("integrations.kakao_login.enabled", false).crit(),
+          text("integrations.kakao_login.client_id", "", 64).crit(),
+          secret("integrations.kakao_login.client_secret").crit(),
+          bool("integrations.google_login.enabled", false).crit(),
+          text("integrations.google_login.client_id", "", 128).crit(),
+          bool("integrations.apple_login.enabled", false).crit(),
+          text("integrations.apple_login.client_id", "", 128).crit(),
 
           // 2.19 retention, privacy, observability
           integer("data.retention.logs_days", 90, 7, 730).crit().dir(UP),

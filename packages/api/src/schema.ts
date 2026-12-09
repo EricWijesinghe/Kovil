@@ -38,6 +38,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/auth/password/verify-email/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark the address verified from the sign-up email link (single use, 24 h) */
+        post: operations["confirmEmailVerification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/password/verify-email/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a fresh verification link to the signed-in user (no-op when already verified) */
+        post: operations["resendVerificationEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/password/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Email a single-use reset link (30 min). Always 202, whether or not the email has an account */
+        post: operations["requestPasswordReset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/password/reset/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set a new password from a reset link. Ends all sessions for the account */
+        post: operations["confirmPasswordReset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/auth/password/sign-in": {
         parameters: {
             query?: never;
@@ -123,6 +191,74 @@ export interface paths {
          * @description Web sends the HttpOnly SameSite=Strict cookie and no body; mobile sends `refreshToken` in the body.
          */
         post: operations["refreshSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/sign-in-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Client ids for the social sign-in buttons; null means the provider is dormant */
+        get: operations["getSignInOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/kakao/sign-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign in with a Kakao authorization code */
+        post: operations["signInWithKakao"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/google/sign-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign in with a Google id_token from the native SDK */
+        post: operations["signInWithGoogle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/apple/sign-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign in with an Apple identity token from the native SDK */
+        post: operations["signInWithApple"];
         delete?: never;
         options?: never;
         head?: never;
@@ -904,6 +1040,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cart/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Merge guest cart lines into my cart on sign-in (idempotent; keeps the larger qty per SKU)
+         * @description Skips SKUs that are unknown, not purchasable or out of stock, and clamps qty to live stock. Replaying the same lines leaves the cart unchanged. At most 100 items.
+         */
+        post: operations["mergeGuestCart"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cart/items/{skuId}": {
         parameters: {
             query?: never;
@@ -1331,180 +1487,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/ads/launch": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Serve at most one full-screen app launch creative for this device (cold start) */
-        get: operations["adsLaunchServe"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/ads/launch/events": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Record a launch-ad impression, click, skip or close */
-        post: operations["adsLaunchEvent"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/ads/serve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Serve one eligible creative for a placement */
-        get: operations["adsServe"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/ads/events": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Record an impression or click. Duplicates are accepted and ignored. */
-        post: operations["adsEvent"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/ads/campaigns": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List ads campaigns */
-        get: operations["adminAdsListCampaigns"];
-        put?: never;
-        /** Create ads campaign */
-        post: operations["adminAdsCreateCampaign"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/ads/campaigns/{id}/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Set ads campaign status */
-        put: operations["adminAdsSetCampaignStatus"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/ads/campaigns/{id}/flights": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Add flight to ads campaign */
-        post: operations["adminAdsAddFlight"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/ads/campaigns/{id}/creatives": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
-            cookie?: never;
-        };
-        /** List ads campaign creatives */
-        get: operations["adminAdsListCreatives"];
-        put?: never;
-        /** Create ads creative */
-        post: operations["adminAdsCreateCreative"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/ads/creatives/{id}/review": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Review ads creative */
-        post: operations["adminAdsReviewCreative"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/ads/conversions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Partner conversion postback. Idempotent on conversionRef. */
-        post: operations["adminAdsConversion"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/content/{kind}": {
         parameters: {
             query?: never;
@@ -1691,6 +1673,23 @@ export interface paths {
         };
         /** Return requests on my seller orders (newest first, max 50) */
         get: operations["listSellerReturns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/returns/{id}/pickup-info": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Copy block for the return pickup (waybill, address, contact, memo, item) and the return shipping deducted from the refund */
+        get: operations["getReturnPickupInfo"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2145,50 +2144,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/admin/ads/campaigns/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Partially update ads campaign
-         * @description Partial update. Omitted fields keep their stored value. Pricing model, owner and partner are immutable. ENDED campaigns reject every change (409 ILLEGAL_TRANSITION). Budget cannot drop below spentKrw.
-         */
-        patch: operations["adminAdsPatchCampaign"];
-        trace?: never;
-    };
-    "/v1/admin/ads/campaigns/{id}/ab-results": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
-            cookie?: never;
-        };
-        /**
-         * Get ads campaign variant results
-         * @description Funnel per variant. Spend follows the charge rule (CPC per click, FIXED per impression, CPA per conversion).
-         */
-        get: operations["adminAdsAbResults"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/admin/sellers/{id}/kyc": {
         parameters: {
             query?: never;
@@ -2620,23 +2575,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/ads/frames/{serveId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Sandboxed creative HTML for a past serve; served only on the ads-usercontent host (404 elsewhere), CSP default-src none, frame-ancestors web origin. Anonymous. */
-        get: operations["getAdCreativeFrame"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/admin/products/{id}/category": {
         parameters: {
             query?: never;
@@ -2842,6 +2780,23 @@ export interface paths {
         post?: never;
         /** Remove a product from the wishlist (idempotent) */
         delete: operations["unlikeProduct"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/likes/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Wishlist size for the profile counter */
+        get: operations["countLikedProducts"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -4098,23 +4053,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/seller/analytics/ad-spend": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Own seller ad spend per day for a date range (ships with E13 ad platform) */
-        get: operations["getSellerAdSpend"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/seller/reviews": {
         parameters: {
             query?: never;
@@ -4678,76 +4616,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/seller/ads/campaigns": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** My seller ad campaigns, newest first (max 100) */
-        get: operations["listMySellerCampaigns"];
-        put?: never;
-        /** Create a CPC campaign in the seller promotion slot */
-        post: operations["createMySellerCampaign"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/seller/ads/campaigns/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Change name, bid, budget cap, or pause/resume my campaign */
-        patch: operations["updateMySellerCampaign"];
-        trace?: never;
-    };
-    "/v1/seller/ads/campaigns/{id}/creatives": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Creatives of my campaign with review status */
-        get: operations["listMySellerCreatives"];
-        put?: never;
-        /** Submit a BLOCK creative; it enters the staff review queue (REVIEW) */
-        post: operations["submitMySellerCreative"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/seller/ads/campaigns/{id}/stats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Per-variant impressions, clicks, conversions and spend for my campaign */
-        get: operations["getMySellerCampaignStats"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4866,6 +4734,17 @@ export interface components {
         LocaleUpdate: {
             locale: components["schemas"]["Lang"];
         };
+        EmailLinkToken: {
+            token: string;
+        };
+        PasswordResetRequest: {
+            /** Format: email */
+            email: string;
+        };
+        PasswordReset: {
+            token: string;
+            password: string;
+        };
         PasswordSignUp: {
             /** Format: email */
             email: string;
@@ -4873,6 +4752,21 @@ export interface components {
             password: string;
             name: string;
             turnstileToken?: string;
+        };
+        KakaoSignIn: {
+            code: string;
+            redirectUri: string;
+        };
+        IdTokenSignIn: {
+            idToken: string;
+        };
+        SignInOptions: {
+            /** @description Null while Kakao is dormant */
+            kakaoClientId: string | null;
+            /** @description Null while Google is dormant */
+            googleClientId: string | null;
+            /** @description Null while Apple is dormant */
+            appleClientId: string | null;
         };
         PasswordSignIn: {
             /** Format: email */
@@ -4944,6 +4838,8 @@ export interface components {
             icon?: string | null;
             /** @description Storage key of the category photo circle image; null until ops uploads one */
             coverImageKey?: string | null;
+            /** @description Resized photo circle URL when the cover is an absolute or same-zone source; null otherwise */
+            coverImageUrl?: string | null;
             children: components["schemas"]["Category"][];
         };
         ProductSummary: {
@@ -4986,6 +4882,14 @@ export interface components {
             color: string;
             stock: number;
         };
+        SizeReference: {
+            /** @description Korean size, as the seller enters it */
+            size: string;
+            us: string;
+            eu: string;
+            uk: string;
+            jp: string;
+        };
         /** @description Measurements in cm, one row per size (clothing first, ADR-030 scope) */
         SizeRow: {
             size: string;
@@ -5017,10 +4921,29 @@ export interface components {
             isNew?: boolean;
             /** @description Best-seller badge (false until a sales ranking exists) */
             isBest?: boolean;
+            /** @description Translated for the request lang when available, else the Korean original */
+            description?: string;
+            /** @description Korean original title */
+            originalTitle?: string;
+            /** @description Korean original description */
+            originalDescription?: string;
+            /** @description Original image URLs in display order */
+            originalImages?: string[];
+            /** @description True when a translated text or image exists, so the client can show the original */
+            originalAvailable?: boolean;
             images: string[];
             variants: components["schemas"]["Variant"][];
             sizeChart: components["schemas"]["SizeRow"][];
+            /** @description Reference sizes in US/EU/UK/JP for the Korean sizes this product sells (for reference only) */
+            sizeReference?: components["schemas"]["SizeReference"][];
             seller: components["schemas"]["SellerIdentity"];
+            /** @description Buyer shipping fee to this seller at the product price (server quote) */
+            shippingKrw: components["schemas"]["Money"];
+            /**
+             * Format: int64
+             * @description Price at which the fee becomes free; null when the seller offers none
+             */
+            freeShippingMinKrw?: number | null;
         };
         SellerProductDraft: {
             title: string;
@@ -5057,6 +4980,20 @@ export interface components {
             version: string;
             /** Format: date-time */
             updatedAt: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** @description Coded admin takedown reason (TAKEN_DOWN only) */
+            takedownReason?: string | null;
+            /** Format: date-time */
+            takenDownAt?: string | null;
+            /** @description Seller orders still open for a taken-down product */
+            openOrderCount?: number;
+            /** @description Scheduled or active period discount, if any */
+            activeDiscount?: {
+                percent: number;
+                /** Format: date-time */
+                endsAt: string;
+            } | null;
         };
         SellerProductPage: components["schemas"]["CursorPageInfo"] & {
             items: components["schemas"]["SellerProduct"][];
@@ -5296,6 +5233,13 @@ export interface components {
             sellerId: components["schemas"]["Id"];
             identity: components["schemas"]["SellerIdentity"];
             subtotalKrw: components["schemas"]["Money"];
+            /** @description Buyer shipping fee to this seller for subtotalKrw (server quote) */
+            shippingKrw: components["schemas"]["Money"];
+            /**
+             * Format: int64
+             * @description Sub-total at which the fee becomes free; null when the seller offers none
+             */
+            freeShippingMinKrw?: number | null;
             items: components["schemas"]["CartItem"][];
         };
         Cart: {
@@ -5307,6 +5251,13 @@ export interface components {
         };
         CartItemUpdate: {
             qty: number;
+        };
+        CartMerge: {
+            items: {
+                /** Format: uuid */
+                skuId: string;
+                qty: number;
+            }[];
         };
         CheckoutRequest: {
             addressId: components["schemas"]["Id"];
@@ -5487,6 +5438,10 @@ export interface components {
             marketingChannels: components["schemas"]["NotifyChannels"];
             /** @description Mirrors latest MARKETING consent; marketing channels are inert while false */
             marketingConsented: boolean;
+            /** @description Chat notices on or off (Chat topic switch) */
+            chatEnabled: boolean;
+            /** @description Community notices on or off (Community topic switch) */
+            communityEnabled: boolean;
             /** @description Read-only policy for ad-type messages (ADR-034; Assumption window, verify) */
             quietHours: {
                 /** @enum {string} */
@@ -5500,6 +5455,8 @@ export interface components {
         NotificationPreferencesPatch: {
             serviceChannels?: components["schemas"]["NotifyChannels"];
             marketingChannels?: components["schemas"]["NotifyChannels"];
+            chatEnabled?: boolean;
+            communityEnabled?: boolean;
         };
         Consent: {
             /** @enum {string} */
@@ -5557,87 +5514,6 @@ export interface components {
             /** Format: uuid */
             id: string;
         };
-        /** @enum {string} */
-        AdPlacement: "HOME_BANNER" | "CATEGORY_BANNER" | "SEARCH_BANNER" | "CAMPAIGN_LANDING" | "SELLER_PROMOTION" | "SPONSORED_PRODUCT" | "SPONSORED_CATEGORY";
-        CampaignRequest: {
-            name: string;
-            /** @enum {string} */
-            ownerType: "STAFF" | "SELLER" | "PARTNER";
-            ownerId: string;
-            /** @description Required for CPA */
-            partnerId?: string;
-            /** @enum {string} */
-            pricingModel: "CPC" | "FIXED" | "CPA";
-            /**
-             * Format: int64
-             * @description CPC max bid per click. FIXED price per impression. Required for CPC and FIXED. Omit or null for CPA (payout is the cap).
-             */
-            bidKrw?: number | null;
-            /**
-             * Format: int64
-             * @description Required for CPA
-             */
-            cpaCapKrw?: number;
-            /** Format: int64 */
-            budgetKrw: number;
-            /**
-             * @default EVEN
-             * @enum {string}
-             */
-            pacing: "EVEN" | "ASAP";
-            /** Format: date-time */
-            startAt: string;
-            /** Format: date-time */
-            endAt: string;
-        };
-        FlightRequest: {
-            placement: components["schemas"]["AdPlacement"];
-            /** @description Empty means every locale */
-            locales?: string[];
-            /** @default 1 */
-            weight: number;
-        };
-        CreativeRequest: {
-            /** @enum {string} */
-            kind: "BLOCK" | "HTML";
-            /** @default A */
-            variant: string;
-            locale?: string;
-            /** @description BLOCK only */
-            headline?: string;
-            /** @description BLOCK only */
-            cta?: string;
-            /**
-             * Format: uri
-             * @description BLOCK only. KOVIL asset host over https
-             */
-            imageUrl?: string;
-            /**
-             * Format: uri
-             * @description BLOCK only
-             */
-            ctaUrl?: string;
-            /** @description HTML only. Allowlist: no script, no on* handlers, 200 KB cap. */
-            html?: string;
-        };
-        ServeResponse: {
-            /**
-             * Format: uuid
-             * @description Click id (kcid) for later events
-             */
-            serveId: string;
-            /** @enum {string} */
-            kind: "BLOCK" | "HTML";
-            variant: string;
-            /** @description BLOCK has headline/cta/imageUrl/ctaUrl. HTML has html, rendered in a sandboxed iframe. */
-            payload: Record<string, never>;
-        };
-        EventRequest: {
-            /** Format: uuid */
-            serveId: string;
-            /** @enum {string} */
-            kind: "IMPRESSION" | "CLICK";
-        };
         PageRequest: {
             /** @enum {string} */
             kind: "blog" | "news" | "landing";
@@ -5674,7 +5550,7 @@ export interface components {
         /** @enum {string} */
         ReturnKind: "RETURN" | "EXCHANGE";
         /** @enum {string} */
-        ReturnReason: "SIZE_MISMATCH" | "DEFECTIVE" | "WRONG_ITEM" | "NOT_AS_DESCRIBED" | "CHANGED_MIND";
+        ReturnReason: "SIZE_MISMATCH" | "DEFECTIVE" | "WRONG_ITEM" | "NOT_AS_DESCRIBED" | "CHANGED_MIND" | "ARRIVED_LATE";
         /** @enum {string} */
         ReturnStatus: "REQUESTED" | "REJECTED" | "APPROVED" | "PICKUP_SCHEDULED" | "RECEIVED" | "COMPLETED" | "INSPECTION_FAILED";
         /** @enum {string} */
@@ -5760,8 +5636,8 @@ export interface components {
             exchangeSkuId?: string;
             /** @description Required when the order is a virtual-account payment (ReturnQuoteView.refundAccountRequired) */
             refundAccount?: components["schemas"]["RefundAccountBody"];
-            /** @description S3 object keys returned by the upload flow (prefix returns/) */
-            photoKeys?: string[];
+            /** @description READY RETURN media ids owned by the buyer (C-33 claim evidence) */
+            photoMediaIds?: string[];
         };
         ReturnView: {
             /** Format: uuid */
@@ -5798,6 +5674,12 @@ export interface components {
              * @description Business-day escalation deadline after a help request
              */
             helpEscalationDueAt?: string | null;
+        };
+        ReturnPickupInfo: {
+            /** @description Korean text to paste into the courier collection form */
+            copyText: string;
+            /** @description Return shipping the buyer bears, deducted from the refund (CHANGED_MIND only) */
+            returnShippingDeductionKrw: number;
         };
         PickupRequest: {
             carrier: components["schemas"]["CarrierCode"];
@@ -5957,67 +5839,6 @@ export interface components {
             pgClearingPostedKrw?: number;
             /** Format: int64 */
             differenceKrw?: number;
-        };
-        CampaignView: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            /** @enum {string} */
-            ownerType: "STAFF" | "SELLER" | "PARTNER";
-            ownerId: string;
-            partnerId?: string | null;
-            /** @enum {string} */
-            pricingModel: "CPC" | "FIXED" | "CPA";
-            /**
-             * Format: int64
-             * @description 0 when CPA has no bid
-             */
-            bidKrw: number;
-            /** Format: int64 */
-            cpaCapKrw?: number | null;
-            /** Format: int64 */
-            budgetKrw: number;
-            /** Format: int64 */
-            spentKrw: number;
-            /** @enum {string} */
-            pacing: "EVEN" | "ASAP";
-            /** Format: date-time */
-            startAt: string;
-            /** Format: date-time */
-            endAt: string;
-            /** @enum {string} */
-            status: "DRAFT" | "ACTIVE" | "PAUSED" | "ENDED";
-        };
-        CreativeView: {
-            /** Format: uuid */
-            id: string;
-            /** @enum {string} */
-            kind: "BLOCK" | "HTML";
-            variant: string;
-            locale?: string | null;
-            /** @enum {string} */
-            review: "REVIEW" | "APPROVED" | "REJECTED";
-            /** Format: int64 */
-            impressions: number;
-            /** Format: int64 */
-            clicks: number;
-            /** @description BLOCK has headline, cta, imageUrl, ctaUrl. HTML has html. */
-            payload: Record<string, never>;
-        };
-        VariantResult: {
-            variant: string;
-            /** Format: int64 */
-            impressions: number;
-            /** Format: int64 */
-            clicks: number;
-            /** Format: int64 */
-            conversions: number;
-            /** Format: int64 */
-            spendKrw: number;
-            /** @description clicks / impressions */
-            ctr?: number | null;
-            /** @description conversions / clicks */
-            cvr?: number | null;
         };
         KycDocument: {
             /** @enum {string} */
@@ -6196,6 +6017,8 @@ export interface components {
             itemsKrw: number;
             /** Format: int64 */
             discountKrw: number;
+            /** Format: int64 */
+            shippingKrw: number;
             /** Format: int64 */
             totalKrw: number;
             /** Format: int64 */
@@ -6527,6 +6350,19 @@ export interface components {
             likeCount: number;
             /** Format: date-time */
             likedAt: string;
+            /** Format: int64 */
+            compareAtKrw?: number | null;
+            /** @description First product photo; null when the product has none */
+            thumbnailUrl?: string | null;
+            /** @description True when no variant has sellable stock */
+            soldOut: boolean;
+        };
+        LikeCount: {
+            /**
+             * Format: int64
+             * @description Number of products on the caller's wishlist
+             */
+            count: number;
         };
         LikedProductPage: {
             items: components["schemas"]["LikedProduct"][];
@@ -6563,13 +6399,17 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            kind: "ORDER" | "QNA_ANSWER" | "DEAL" | "FOLLOWED_SHOP";
+            kind: "ORDER" | "QNA_ANSWER" | "DEAL" | "FOLLOWED_SHOP" | "REFUND";
             /** @enum {string} */
             category: "SERVICE" | "MARKETING";
             title: string;
             body: string;
             /** @description In-app path only */
             deepLink?: string | null;
+            /** @description Https product photo on wishlist deal rows; null otherwise */
+            imageUrl?: string | null;
+            /** @description Discount rate shown in pink on wishlist deal rows */
+            discountPercent?: number | null;
             /** Format: date-time */
             createdAt: string;
             read: boolean;
@@ -6644,7 +6484,7 @@ export interface components {
         /** @enum {string} */
         SupportSource: "ORDER" | "PRODUCT" | "GENERAL";
         /** @enum {string} */
-        SupportCategory: "ORDER" | "DELIVERY" | "RETURN_EXCHANGE" | "PAYMENT" | "PRODUCT" | "ACCOUNT" | "OTHER";
+        SupportCategory: "ORDER" | "DELIVERY" | "RETURN_EXCHANGE" | "PAYMENT" | "PRODUCT" | "ACCOUNT" | "OTHER" | "SELLER_NO_RESPONSE";
         /** @enum {string} */
         SupportStatus: "OPEN" | "IN_PROGRESS" | "WAITING_CUSTOMER" | "RESOLVED" | "CLOSED";
         SupportTicketCreate: {
@@ -6852,20 +6692,6 @@ export interface components {
             needSlug?: string | null;
             components: components["schemas"]["ComponentDraft"][];
         };
-        SellerAdSpend: {
-            /** Format: date */
-            from: string;
-            /** Format: date */
-            to: string;
-            /** Format: int64 */
-            totalKrw: number;
-            daily: {
-                /** Format: date */
-                day: string;
-                /** Format: int64 */
-                spendKrw: number;
-            }[];
-        };
         /** @enum {string} */
         TelecomArcStatus: "HOLDER" | "APPLYING" | "NONE";
         /** @enum {string} */
@@ -6972,93 +6798,6 @@ export interface components {
             /** Format: uuid */
             mediaId: string;
         };
-        /** @description Seller-scoped campaign view. spentKrw is the running total charged. */
-        AdCampaign: {
-            /** Format: uuid */
-            id?: string;
-            name?: string;
-            /** @enum {string} */
-            ownerType?: "SELLER";
-            ownerId?: string;
-            /** @enum {string} */
-            pricingModel?: "CPC";
-            /** Format: int64 */
-            bidKrw?: number;
-            /** Format: int64 */
-            budgetKrw?: number;
-            /** Format: int64 */
-            spentKrw?: number;
-            /** @enum {string} */
-            pacing?: "EVEN" | "ASAP";
-            /** Format: date-time */
-            startAt?: string;
-            /** Format: date-time */
-            endAt?: string;
-            /** @enum {string} */
-            status?: "DRAFT" | "ACTIVE" | "PAUSED" | "ENDED";
-        };
-        SellerCampaignCreate: {
-            name: string;
-            /**
-             * Format: int64
-             * @description max price per click
-             */
-            bidKrw: number;
-            /** Format: int64 */
-            budgetKrw: number;
-            /** Format: date-time */
-            startAt: string;
-            /** Format: date-time */
-            endAt: string;
-        };
-        /** @description Null or absent fields keep their stored value. Pricing model and owner are not editable. */
-        SellerCampaignPatch: {
-            name?: string;
-            /** Format: int64 */
-            bidKrw?: number;
-            /** Format: int64 */
-            budgetKrw?: number;
-            /** @enum {string} */
-            status?: "ACTIVE" | "PAUSED";
-        };
-        /** @description Same fields as staff BLOCK creatives. kind must be BLOCK. */
-        SellerCreativeSubmit: {
-            /** @enum {string} */
-            kind: "BLOCK";
-            variant?: string;
-            locale?: string;
-            headline: string;
-            cta: string;
-            imageUrl: string;
-            ctaUrl: string;
-        };
-        AdCreative: {
-            /** Format: uuid */
-            id?: string;
-            kind?: string;
-            variant?: string;
-            locale?: string | null;
-            /** @enum {string} */
-            review?: "REVIEW" | "APPROVED" | "REJECTED";
-            /** Format: int64 */
-            impressions?: number;
-            /** Format: int64 */
-            clicks?: number;
-            payload?: Record<string, never>;
-        };
-        AdVariantStats: {
-            variant?: string;
-            /** Format: int64 */
-            impressions?: number;
-            /** Format: int64 */
-            clicks?: number;
-            /** Format: int64 */
-            conversions?: number;
-            /** Format: int64 */
-            spendKrw?: number;
-            ctr?: number | null;
-            cvr?: number | null;
-        };
     };
     responses: {
         /** @description Error (application/problem+json) */
@@ -7155,6 +6894,118 @@ export interface operations {
             };
             /** @description Email already registered (code EMAIL_TAKEN) */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: components["responses"]["Problem"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    confirmEmailVerification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailLinkToken"];
+            };
+        };
+        responses: {
+            /** @description Verified */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Link invalid or expired (code EMAIL_LINK_INVALID) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: components["responses"]["Problem"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    resendVerificationEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted; the email is sent when the account has one */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Problem"];
+            429: components["responses"]["Problem"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    requestPasswordReset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordResetRequest"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["Problem"];
+            429: components["responses"]["Problem"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    confirmPasswordReset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordReset"];
+            };
+        };
+        responses: {
+            /** @description Password replaced */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Link invalid or expired (EMAIL_LINK_INVALID), or password too common (PASSWORD_BREACHED) */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7355,6 +7206,206 @@ export interface operations {
                 };
             };
             default: components["responses"]["Problem"];
+        };
+    };
+    getSignInOptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sign-in options */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInOptions"];
+                };
+            };
+        };
+    };
+    signInWithKakao: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KakaoSignIn"];
+            };
+        };
+        responses: {
+            /** @description Session issued */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Session"];
+                };
+            };
+            /** @description Token rejected (code INVALID_CREDENTIALS) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Email already has an account; sign in with email first (code EMAIL_TAKEN) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Per-IP social sign-in limit reached */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Kakao sign-in not configured (code SERVICE_UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    signInWithGoogle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IdTokenSignIn"];
+            };
+        };
+        responses: {
+            /** @description Session issued */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Session"];
+                };
+            };
+            /** @description Token rejected (code INVALID_CREDENTIALS) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Email already has an account; sign in with email first (code EMAIL_TAKEN) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Per-IP social sign-in limit reached */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Google sign-in not configured (code SERVICE_UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    signInWithApple: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IdTokenSignIn"];
+            };
+        };
+        responses: {
+            /** @description Session issued */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Session"];
+                };
+            };
+            /** @description Token rejected (code INVALID_CREDENTIALS) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Email already has an account; sign in with email first (code EMAIL_TAKEN) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Per-IP social sign-in limit reached */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Apple sign-in not configured (code SERVICE_UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
         };
     };
     logout: {
@@ -7858,7 +7909,7 @@ export interface operations {
                 /** @description Skip the typo correction and search the text as typed (first page only) */
                 exact?: boolean;
                 /** @description RELEVANCE is the default when q is set. The sort is part of the opaque cursor; do not reuse a cursor across sorts. */
-                sort?: "RELEVANCE" | "NEWEST" | "PRICE_ASC" | "PRICE_DESC" | "POPULAR";
+                sort?: "RELEVANCE" | "NEWEST" | "PRICE_ASC" | "PRICE_DESC" | "POPULAR" | "REVIEWS";
             };
             header?: never;
             path?: never;
@@ -8791,6 +8842,32 @@ export interface operations {
             default: components["responses"]["Problem"];
         };
     };
+    mergeGuestCart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CartMerge"];
+            };
+        };
+        responses: {
+            /** @description Cart after merge */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Cart"];
+                };
+            };
+            422: components["responses"]["Problem"];
+            default: components["responses"]["Problem"];
+        };
+    };
     setCartItemQty: {
         parameters: {
             query?: never;
@@ -9622,364 +9699,6 @@ export interface operations {
             404: components["responses"]["Problem"];
         };
     };
-    adsLaunchServe: {
-        parameters: {
-            query: {
-                locale: string;
-                platform: "IOS" | "ANDROID" | "WEB";
-                appVersion?: string;
-                deviceId: string;
-                installedAt: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description One eligible creative. Labelled "광고" / "Ad" by the client. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        adId: string;
-                        /** @enum {string} */
-                        mediaKind: "IMAGE" | "VIDEO";
-                        mediaUrl: string;
-                        ctaDeepLink?: string | null;
-                        /** @description Seconds before the skip control enables. */
-                        countdownSeconds: number;
-                    };
-                };
-            };
-            /** @description No eligible creative (disabled, quiet period, daily cap, or no match) */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            400: components["responses"]["Problem"];
-            429: components["responses"]["Problem"];
-        };
-    };
-    adsLaunchEvent: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** Format: uuid */
-                    adId: string;
-                    /** Format: uuid */
-                    deviceId: string;
-                    /** @enum {string} */
-                    kind: "IMPRESSION" | "CLICK" | "SKIP" | "CLOSE";
-                };
-            };
-        };
-        responses: {
-            /** @description Accepted */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            400: components["responses"]["Problem"];
-            404: components["responses"]["Problem"];
-            429: components["responses"]["Problem"];
-        };
-    };
-    adsServe: {
-        parameters: {
-            query: {
-                placement: components["schemas"]["AdPlacement"];
-                locale: string;
-                anonId: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Served creative. Labelled "Sponsored" / "광고" by the client. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ServeResponse"];
-                };
-            };
-            /** @description No eligible creative */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            400: components["responses"]["Problem"];
-            429: components["responses"]["Problem"];
-        };
-    };
-    adsEvent: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["EventRequest"];
-            };
-        };
-        responses: {
-            /** @description Accepted (recorded, duplicate or ignored) */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            404: components["responses"]["Problem"];
-            /** @description Campaign budget cannot cover this charge (code BUDGET_EXHAUSTED) */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            429: components["responses"]["Problem"];
-        };
-    };
-    adminAdsListCampaigns: {
-        parameters: {
-            query?: {
-                status?: "DRAFT" | "ACTIVE" | "PAUSED" | "ENDED";
-                placement?: components["schemas"]["AdPlacement"];
-                partner?: string;
-                cursor?: string;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Newest first */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        items: components["schemas"]["CampaignView"][];
-                        nextCursor: string | null;
-                    };
-                };
-            };
-            400: components["responses"]["Problem"];
-        };
-    };
-    adminAdsCreateCampaign: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CampaignRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IdResponse"];
-                };
-            };
-            400: components["responses"]["Problem"];
-        };
-    };
-    adminAdsSetCampaignStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** @enum {string} */
-                    status: "ACTIVE" | "PAUSED" | "ENDED";
-                };
-            };
-        };
-        responses: {
-            /** @description Updated */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            409: components["responses"]["Problem"];
-        };
-    };
-    adminAdsAddFlight: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FlightRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IdResponse"];
-                };
-            };
-            400: components["responses"]["Problem"];
-        };
-    };
-    adminAdsListCreatives: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description All creatives of the campaign, oldest first */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CreativeView"][];
-                };
-            };
-            404: components["responses"]["Problem"];
-        };
-    };
-    adminAdsCreateCreative: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreativeRequest"];
-            };
-        };
-        responses: {
-            /** @description Created in REVIEW state */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IdResponse"];
-                };
-            };
-            400: components["responses"]["Problem"];
-        };
-    };
-    adminAdsReviewCreative: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    approve: boolean;
-                };
-            };
-        };
-        responses: {
-            /** @description Decided */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            409: components["responses"]["Problem"];
-        };
-    };
-    adminAdsConversion: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** Format: uuid */
-                    serveId: string;
-                    conversionRef: string;
-                    /** Format: int64 */
-                    amountKrw: number;
-                };
-            };
-        };
-        responses: {
-            /** @description Accepted */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            400: components["responses"]["Problem"];
-        };
-    };
     contentList: {
         parameters: {
             query?: {
@@ -10220,6 +9939,8 @@ export interface operations {
             query: {
                 /** @description Comma-separated lineId:qty pairs */
                 lines: string;
+                /** @description Claim reason. Size fit and change of mind charge the buyer round-trip return shipping (shippingKrw) and deduct it from the refund. */
+                reason?: components["schemas"]["ReturnReason"];
             };
             header?: never;
             path: {
@@ -10343,6 +10064,30 @@ export interface operations {
             };
             401: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
+        };
+    };
+    getReturnPickupInfo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Pickup info */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReturnPickupInfo"];
+                };
+            };
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
         };
     };
     approveReturn: {
@@ -11148,74 +10893,6 @@ export interface operations {
             403: components["responses"]["Problem"];
         };
     };
-    adminAdsPatchCampaign: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    name?: string;
-                    /** Format: int64 */
-                    bidKrw?: number | null;
-                    /** Format: int64 */
-                    cpaCapKrw?: number;
-                    /** Format: int64 */
-                    budgetKrw?: number;
-                    /** @enum {string} */
-                    pacing?: "EVEN" | "ASAP";
-                    /** Format: date-time */
-                    startAt?: string;
-                    /** Format: date-time */
-                    endAt?: string;
-                    /** @enum {string} */
-                    status?: "ACTIVE" | "PAUSED" | "ENDED";
-                };
-            };
-        };
-        responses: {
-            /** @description Updated campaign */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CampaignView"];
-                };
-            };
-            400: components["responses"]["Problem"];
-            404: components["responses"]["Problem"];
-            409: components["responses"]["Problem"];
-        };
-    };
-    adminAdsAbResults: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description One row per variant, sorted by variant */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VariantResult"][];
-                };
-            };
-            404: components["responses"]["Problem"];
-        };
-    };
     getSellerKyc: {
         parameters: {
             query?: never;
@@ -11920,29 +11597,6 @@ export interface operations {
             404: components["responses"]["Problem"];
         };
     };
-    getAdCreativeFrame: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                serveId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Creative HTML */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/html": string;
-                };
-            };
-            404: components["responses"]["Problem"];
-        };
-    };
     overrideProductCategory: {
         parameters: {
             query?: never;
@@ -12410,6 +12064,26 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    countLikedProducts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Wishlist count */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LikeCount"];
+                };
             };
         };
     };
@@ -14685,31 +14359,6 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
-    getSellerAdSpend: {
-        parameters: {
-            query?: {
-                from?: string;
-                to?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description SellerAdSpend */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SellerAdSpend"];
-                };
-            };
-            400: components["responses"]["Problem"];
-            403: components["responses"]["Problem"];
-        };
-    };
     listSellerReviews: {
         parameters: {
             query?: {
@@ -15671,160 +15320,6 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            default: components["responses"]["Problem"];
-        };
-    };
-    listMySellerCampaigns: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Campaigns owned by the caller */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdCampaign"][];
-                };
-            };
-            default: components["responses"]["Problem"];
-        };
-    };
-    createMySellerCampaign: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SellerCampaignCreate"];
-            };
-        };
-        responses: {
-            /** @description Created. Campaign starts in DRAFT with one SELLER_PROMOTION flight. */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IdResponse"];
-                };
-            };
-            400: components["responses"]["Problem"];
-            default: components["responses"]["Problem"];
-        };
-    };
-    updateMySellerCampaign: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SellerCampaignPatch"];
-            };
-        };
-        responses: {
-            /** @description Updated campaign */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdCampaign"];
-                };
-            };
-            400: components["responses"]["Problem"];
-            404: components["responses"]["Problem"];
-            409: components["responses"]["Problem"];
-            default: components["responses"]["Problem"];
-        };
-    };
-    listMySellerCreatives: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Creatives */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdCreative"][];
-                };
-            };
-            404: components["responses"]["Problem"];
-            default: components["responses"]["Problem"];
-        };
-    };
-    submitMySellerCreative: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SellerCreativeSubmit"];
-            };
-        };
-        responses: {
-            /** @description Created in REVIEW */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IdResponse"];
-                };
-            };
-            400: components["responses"]["Problem"];
-            404: components["responses"]["Problem"];
-            default: components["responses"]["Problem"];
-        };
-    };
-    getMySellerCampaignStats: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Variant funnel */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdVariantStats"][];
-                };
-            };
-            404: components["responses"]["Problem"];
             default: components["responses"]["Problem"];
         };
     };

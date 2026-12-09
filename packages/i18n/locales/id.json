@@ -97,7 +97,6 @@
     "queueEmpty": "Antrean kosong",
     "noAccess": "Akun ini tidak memiliki akses operasional",
     "searchUsers": "Cari nomor telepon atau nama",
-    "marketing": "Pemasaran · kartu iklan",
     "newTile": "Kartu baru",
     "tileTitle": "Judul",
     "tileSubtitle": "Subjudul",
@@ -183,16 +182,6 @@
     "orderBuyer": "Pembeli",
     "orderTotal": "Total",
     "orderPlaced": "Dipesan",
-    "campaignNew": "Kampanye baru",
-    "campaignBudget": "Anggaran (KRW)",
-    "campaignStart": "Mulai",
-    "campaignEnd": "Berakhir",
-    "campaignHtml": "HTML pemasaran (hanya HTML + CSS)",
-    "campaignHtmlHint": "Skrip, iframe, dan atribut event akan dihapus saat diterbitkan.",
-    "campaignPreview": "Pratinjau (sandbox, origin terpisah)",
-    "campaignSave": "Simpan draf",
-    "campaignActive": "Aktif",
-    "campaignEnded": "Berakhir",
     "auditActor": "ID pelaku",
     "auditAction": "Tindakan",
     "auditFrom": "Dari",
@@ -206,7 +195,6 @@
     "statusActive": "Aktif",
     "statusSuspended": "Ditangguhkan",
     "userSearch": "Cari nama atau telepon",
-    "campaignTitle": "Judul",
     "more": "Muat lebih banyak"
   },
   "w": {
@@ -266,10 +254,6 @@
     "news": {
       "title": "Berita"
     },
-    "campaign": {
-      "sponsored": "Bersponsor",
-      "frameTitle": "{title}"
-    },
     "consent": {
       "title": "Cookie dan analitik",
       "body": "Kami menggunakan cookie analitik hanya dengan persetujuan Anda. Penyimpanan yang diperlukan selalu aktif.",
@@ -320,7 +304,7 @@
     "browse": "Telusuri",
     "cart": "Keranjang",
     "account": "Akun",
-    "search": "Cari",
+    "searchLabel": "Cari",
     "searchPlaceholder": "Cari pakaian, merek",
     "close": "Tutup",
     "back": "Kembali",
@@ -328,8 +312,6 @@
     "curated": "Pilihan untuk Anda",
     "tagline": "Gaya segar, harga adil",
     "seeNew": "Lihat produk baru",
-    "bannerSlot": "Banner kampanye",
-    "sponsoredLabel": "Bersponsor",
     "empty": "Belum ada apa-apa di sini",
     "loadError": "Tidak dapat memuat. Periksa koneksi Anda.",
     "retry": "Coba lagi",
@@ -697,101 +679,10 @@
     "unbalanced": "Jurnal tidak seimbang (harus 0)"
   },
   "gr": {
-    "ads": {
-      "title": "Kampanye iklan",
-      "empty": "Belum ada kampanye."
-    },
-    "campaign": {
-      "new": "Kampanye baru",
-      "detail": "Kampanye",
-      "status": "Status",
-      "name": "Nama kampanye",
-      "owner": "Jenis pemilik",
-      "ownerId": "ID pemilik",
-      "partnerId": "ID mitra (wajib untuk mitra dan CPA)",
-      "pricing": "Model harga",
-      "bid": "Tawaran CPC maksimum (KRW)",
-      "cpaCap": "Batas CPA (KRW)",
-      "budget": "Anggaran (KRW)",
-      "pacing": "Pengaturan tayang",
-      "start": "Mulai",
-      "end": "Berakhir",
-      "save": "Buat kampanye"
-    },
-    "owner": {
-      "STAFF": "Staf",
-      "SELLER": "Penjual",
-      "PARTNER": "Mitra"
-    },
-    "pricing": {
-      "CPC": "Biaya per klik (CPC)",
-      "FIXED": "Tetap (per tayangan)",
-      "CPA": "Biaya per akuisisi (CPA)"
-    },
-    "pacing": {
-      "EVEN": "Merata",
-      "ASAP": "Secepatnya"
-    },
     "status": {
-      "ACTIVE": "Aktif",
-      "PAUSED": "Dijeda",
-      "ENDED": "Berakhir",
       "DRAFT": "Draf",
       "PUBLISHED": "Diterbitkan",
       "ARCHIVED": "Diarsipkan"
-    },
-    "flight": {
-      "title": "Penempatan",
-      "hint": "Setiap penayangan menempatkan kampanye ini di satu penempatan.",
-      "placement": "Penempatan",
-      "locales": "Bahasa",
-      "localesHint": "Dipisah koma, kosong berarti semua bahasa",
-      "weight": "Bobot (1-1000)",
-      "add": "Tambah penempatan",
-      "added": "{count} penempatan ditambahkan pada sesi ini"
-    },
-    "placement": {
-      "HOME_BANNER": "Banner beranda",
-      "CATEGORY_BANNER": "Banner kategori",
-      "SEARCH_BANNER": "Banner pencarian",
-      "CAMPAIGN_LANDING": "Halaman kampanye",
-      "SELLER_PROMOTION": "Promosi penjual",
-      "SPONSORED_PRODUCT": "Produk bersponsor",
-      "SPONSORED_CATEGORY": "Kategori bersponsor"
-    },
-    "creative": {
-      "title": "Materi iklan",
-      "new": "Materi baru",
-      "empty": "Belum ada materi iklan.",
-      "kind": "Jenis materi",
-      "block": "Blok",
-      "html": "HTML",
-      "variant": "Varian (label A/B)",
-      "locale": "Bahasa",
-      "headline": "Judul utama (maks. 60)",
-      "cta": "Label CTA (maks. 20)",
-      "imageUrl": "URL gambar (https)",
-      "ctaUrl": "URL CTA (https)",
-      "save": "Kirim untuk ditinjau",
-      "previewTitle": "Pratinjau materi (sandbox, tanpa skrip)"
-    },
-    "review": {
-      "REVIEW": "Sedang ditinjau",
-      "APPROVED": "Disetujui",
-      "REJECTED": "Ditolak",
-      "approve": "Setujui",
-      "reject": "Tolak"
-    },
-    "ab": {
-      "title": "Hasil A/B",
-      "empty": "Belum ada hasil varian.",
-      "caption": "Hasil varian A/B",
-      "variant": "Varian",
-      "impressions": "Tayangan",
-      "clicks": "Klik",
-      "ctr": "CTR",
-      "cvr": "CVR",
-      "cpa": "CPA"
     },
     "cms": {
       "title": "Judul",
@@ -824,22 +715,6 @@
       "landing": "Halaman arahan"
     },
     "err": {
-      "name": "Masukkan nama kampanye (maks. 120)",
-      "owner": "Masukkan ID pemilik",
-      "budget": "Anggaran minimal 1 KRW",
-      "bid": "Tawaran maksimum minimal 1 KRW",
-      "partner": "ID mitra wajib diisi",
-      "cpaCap": "Batas CPA minimal 1 KRW",
-      "schedule": "Waktu berakhir harus setelah waktu mulai",
-      "variant": "Varian: huruf, angka, _ atau - (maks. 16)",
-      "headline": "Judul utama wajib diisi (maks. 60)",
-      "cta": "Label CTA maksimal 20 karakter",
-      "imageUrl": "URL gambar harus https",
-      "ctaUrl": "URL CTA harus https",
-      "htmlScript": "Skrip dan tautan javascript: tidak diizinkan",
-      "htmlFrame": "Iframe dan objek tertanam tidak diizinkan",
-      "htmlHandler": "Event handler inline (on*) tidak diizinkan",
-      "htmlSize": "HTML maksimal 200 KB",
       "slug": "Slug: huruf kecil, angka, tanda hubung (maks. 96)",
       "titleRequired": {
         "en": "Judul bahasa Inggris wajib diisi",
@@ -852,7 +727,6 @@
       "bodyBlocks": "Isi maksimal 100 blok"
     },
     "nav": {
-      "ads": "Iklan",
       "cms": "Konten"
     }
   },
@@ -1695,8 +1569,6 @@
       "conversion": "Konversi",
       "payoutPending": "Pencairan tertunda",
       "payoutSent": "Terkirim",
-      "adSpend": "Belanja iklan",
-      "adSpendSoon": "Tersedia bersama platform iklan",
       "questions": "Pertanyaan yang perlu dijawab"
     },
     "ship": {
@@ -1995,7 +1867,6 @@
       "shipping": "Pengiriman dan kurir",
       "returns": "Pengembalian",
       "promo": "Promo, kupon, dan poin",
-      "ads": "Iklan",
       "notify": "Notifikasi",
       "i18n": "Bahasa",
       "search": "Pencarian dan rekomendasi",
@@ -2084,11 +1955,5 @@
       "lockoutGuard": "Ini akan mengunci Anda dari konsol. Pertahankan IP saat ini atau daftarkan TOTP terlebih dahulu.",
       "allowlistInvalid": "Satu atau beberapa rentang IP bukan CIDR yang valid."
     }
-  },
-  "launchAd": {
-    "label": "Iklan",
-    "hideToday": "Jangan tampilkan hari ini",
-    "skip": "Lewati",
-    "skipIn": "Lewati dalam {seconds} detik"
   }
 }

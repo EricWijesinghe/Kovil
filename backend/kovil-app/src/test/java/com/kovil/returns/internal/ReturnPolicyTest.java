@@ -38,23 +38,25 @@ class ReturnPolicyTest {
   }
 
   @Test
-  void photoKeysAreCappedAndShapeChecked() {
+  void photoMediaIdsAreCappedAndDistinct() {
+    UUID a = UUID.randomUUID();
     assertThat(ReturnPolicy.validPhotos(null)).isEmpty();
-    assertThat(ReturnPolicy.validPhotos(List.of("returns/a/1.jpg"))).hasSize(1);
+    assertThat(ReturnPolicy.validPhotos(List.of(a))).hasSize(1);
+    assertThatThrownBy(() -> ReturnPolicy.validPhotos(List.of(a, a)))
+        .isInstanceOfSatisfying(
+            ApiException.class, ex -> assertThat(ex.code()).isEqualTo(ErrorCode.VALIDATION_FAILED));
     assertThatThrownBy(
             () ->
                 ReturnPolicy.validPhotos(
                     List.of(
-                        "returns/a/1.jpg",
-                        "returns/a/2.jpg",
-                        "returns/a/3.jpg",
-                        "returns/a/4.jpg",
-                        "returns/a/5.jpg",
-                        "returns/a/6.jpg")))
+                        UUID.randomUUID(),
+                        UUID.randomUUID(),
+                        UUID.randomUUID(),
+                        UUID.randomUUID(),
+                        UUID.randomUUID(),
+                        UUID.randomUUID())))
         .isInstanceOfSatisfying(
             ApiException.class, ex -> assertThat(ex.code()).isEqualTo(ErrorCode.VALIDATION_FAILED));
-    assertThatThrownBy(() -> ReturnPolicy.validPhotos(List.of("../etc/passwd")))
-        .isInstanceOf(ApiException.class);
   }
 
   private static ReturnLine line(String sellerStatus, Instant deliveredAt) {
@@ -84,6 +86,7 @@ class ReturnPolicyTest {
   void changeOfMindAndSizeReasonsDoNotNeedAPhoto() {
     ReturnPolicy.requirePhotosFor(ReturnReason.CHANGED_MIND, List.of());
     ReturnPolicy.requirePhotosFor(ReturnReason.SIZE_MISMATCH, List.of());
-    ReturnPolicy.requirePhotosFor(ReturnReason.DEFECTIVE, List.of("returns/a/1.jpg"));
+    ReturnPolicy.requirePhotosFor(ReturnReason.ARRIVED_LATE, List.of());
+    ReturnPolicy.requirePhotosFor(ReturnReason.DEFECTIVE, List.of(UUID.randomUUID()));
   }
 }

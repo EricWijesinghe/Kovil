@@ -53,34 +53,21 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version-file: .node-version, cache: pnpm }
       - uses: expo/expo-github-action@5273c2136bd09c2a341fe3340d3e767ce5a13015 # 9.0.2
         with:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
       - run: pnpm install --frozen-lockfile
-      - id: firebase
-        name: Check Firebase files exist in EAS (run eas-secrets-sync first)
-        working-directory: apps/customer
-        run: |
-          names=$(eas env:list --environment production --non-interactive 2>/dev/null || true)
-          if echo "$names" | grep -q GOOGLE_SERVICE_INFO_PLIST && echo "$names" | grep -q GOOGLE_SERVICES_JSON; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Firebase files (GOOGLE_SERVICES_JSON, GOOGLE_SERVICE_INFO_PLIST) are not in EAS. Run the eas-secrets-sync workflow once; skipping this build."
-          fi
       - name: EAS build (production, AAB)
         working-directory: apps/customer
-        if: steps.firebase.outputs.ready == 'true'
         run: eas build --platform android --profile production --non-interactive --wait
       - name: Write Play key for submit (not committed; removed below)
         working-directory: apps/customer
         run: printf '%s' "$PLAY_SA_JSON" > play-service-account.json
       - name: EAS submit to Play internal track
         working-directory: apps/customer
-        if: steps.firebase.outputs.ready == 'true'
         run: eas submit --platform android --profile production --latest --non-interactive
       - name: Remove Play key
         if: always()

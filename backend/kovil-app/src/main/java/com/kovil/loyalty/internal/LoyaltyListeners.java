@@ -1,5 +1,6 @@
 package com.kovil.loyalty.internal;
 
+import com.kovil.community.api.CommunityEvents;
 import com.kovil.order.api.OrderEvents;
 import com.kovil.payment.api.PaymentEvents;
 import com.kovil.referral.api.ReferralEvents;
@@ -44,6 +45,19 @@ class LoyaltyListeners {
   @EventListener
   void onReviewDeleted(ReviewEvents.ReviewDeleted event) {
     activity.reclaimReview(event.userId(), event.orderId(), event.productId(), clock.instant());
+  }
+
+  /**
+   * Deleted or auto-hidden posts give back what they earned inside the window (C-66, A-13). A staff
+   * hide reclaims without the window (spec 2.14).
+   */
+  @EventListener
+  void onPostRemoved(CommunityEvents.PostRemoved event) {
+    if ("ADMIN_HIDDEN".equals(event.cause())) {
+      activity.reclaimOotdHiddenByAdmin(event.authorId(), event.postId());
+    } else {
+      activity.reclaimOotd(event.authorId(), event.postId(), clock.instant());
+    }
   }
 
   @EventListener

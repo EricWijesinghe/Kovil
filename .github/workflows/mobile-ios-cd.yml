@@ -57,42 +57,44 @@ jobs:
       KOVIL_EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID }}
       EXPO_ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       EXPO_ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      EXPO_APPLE_TEAM_ID: ${{ vars.KOVIL_APPLE_TEAM_ID }}
+      EXPO_APPLE_TEAM_TYPE: COMPANY_OR_ORGANIZATION  # DODA team 283BFNU8GR is enrolled as Organization
       ASC_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+      IOS_P12_B64: ${{ secrets.IOS_DIST_P12_BASE64 }}
+      IOS_P12_PASSWORD: ${{ secrets.IOS_DIST_P12_PASSWORD }}
+      IOS_PROFILE_B64: ${{ secrets.IOS_PROFILE_BASE64 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version-file: .node-version, cache: pnpm }
       - uses: expo/expo-github-action@5273c2136bd09c2a341fe3340d3e767ce5a13015 # 9.0.2
         with:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
       - run: pnpm install --frozen-lockfile
-      - id: firebase
-        name: Check Firebase files exist in EAS (run eas-secrets-sync first)
-        working-directory: apps/customer
-        run: |
-          names=$(eas env:list --environment production --non-interactive 2>/dev/null || true)
-          if echo "$names" | grep -q GOOGLE_SERVICE_INFO_PLIST && echo "$names" | grep -q GOOGLE_SERVICES_JSON; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Firebase files (GOOGLE_SERVICES_JSON, GOOGLE_SERVICE_INFO_PLIST) are not in EAS. Run the eas-secrets-sync workflow once; skipping this build."
-          fi
       - name: Write App Store Connect API key (runner temp only)
         run: |
           key="$RUNNER_TEMP/asc-api-key.p8"
           printf '%s' "$ASC_KEY_P8" > "$key"
           echo "EXPO_ASC_API_KEY_PATH=$key" >> "$GITHUB_ENV"
+      - name: Write iOS signing credentials (DODA Apple Distribution, runner only)
+        working-directory: apps/customer
+        run: |
+          mkdir -p "$RUNNER_TEMP/ios"
+          printf '%s' "$IOS_P12_B64" | base64 -d > "$RUNNER_TEMP/ios/dist.p12"
+          printf '%s' "$IOS_PROFILE_B64" | base64 -d > "$RUNNER_TEMP/ios/profile.mobileprovision"
+          jq -n --arg p12 "$RUNNER_TEMP/ios/dist.p12" --arg pw "$IOS_P12_PASSWORD" --arg prof "$RUNNER_TEMP/ios/profile.mobileprovision"             '{ios:{provisioningProfilePath:$prof,distributionCertificate:{path:$p12,password:$pw}}}' > credentials.json
       - name: EAS build (production, App Store)
         working-directory: apps/customer
-        if: steps.firebase.outputs.ready == 'true'
-        run: eas build --platform ios --profile production --non-interactive --wait
+        run: eas build --platform ios --profile production-ci --non-interactive --wait
       - name: EAS submit to TestFlight
         working-directory: apps/customer
-        if: steps.firebase.outputs.ready == 'true'
-        run: eas submit --platform ios --profile production --latest --non-interactive
-      - name: Remove App Store Connect key
+        # submit ignores EXPO_ASC_* env in --non-interactive; pass the ASC key via the submit profile (runner copy only)
+        run: |
+          jq --arg p "$EXPO_ASC_API_KEY_PATH" --arg k "$EXPO_ASC_KEY_ID" --arg i "$EXPO_ASC_ISSUER_ID"             '.submit.production.ios += {ascApiKeyPath:$p, ascApiKeyId:$k, ascApiKeyIssuerId:$i}' eas.json > eas.json.tmp && mv eas.json.tmp eas.json
+          eas submit --platform ios --profile production --latest --non-interactive
+      - name: Remove App Store Connect key and signing files
         if: always()
-        run: rm -f "$RUNNER_TEMP/asc-api-key.p8"
+        run: rm -rf "$RUNNER_TEMP/asc-api-key.p8" "$RUNNER_TEMP/ios" apps/customer/credentials.json

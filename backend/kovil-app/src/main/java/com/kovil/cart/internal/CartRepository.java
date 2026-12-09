@@ -43,6 +43,17 @@ class CartRepository {
         .update();
   }
 
+  /** Keeps the larger of the stored and incoming qty so a replayed merge cannot double-count. */
+  void mergeItem(long cartId, long skuId, int qty) {
+    jdbc.sql(
+            "INSERT INTO cart_item (cart_id, sku_id, qty) VALUES (:cart, :sku, :qty)"
+                + " ON CONFLICT (cart_id, sku_id) DO UPDATE SET qty = GREATEST(cart_item.qty, EXCLUDED.qty)")
+        .param("cart", cartId)
+        .param("sku", skuId)
+        .param("qty", qty)
+        .update();
+  }
+
   int deleteItem(long cartId, long skuId) {
     return jdbc.sql("DELETE FROM cart_item WHERE cart_id = :cart AND sku_id = :sku")
         .param("cart", cartId)

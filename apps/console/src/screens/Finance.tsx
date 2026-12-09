@@ -8,6 +8,10 @@ import { reportDateParam } from "../payouts/payoutRules";
 import { Gate } from "../ui/Gate";
 import { Badge, Button, EmptyState, Failed, Field, Loading, PageTitle, Panel } from "../ui/primitives";
 import { ExceptionQueuePanel, VirtualAccountPanel } from "./FinancePayments";
+import { DiscretionaryApprovals } from "../claims/DiscretionaryApprovals";
+import { createClaimApi } from "../claims/claimApi";
+import { createApiClient } from "../api/client";
+import { env } from "../api/instance";
 
 export function FinanceScreen() {
   return <Gate min="ADMIN">{() => <FinanceView />}</Gate>;
@@ -20,8 +24,21 @@ function FinanceView() {
       <VirtualAccountPanel />
       <ExceptionQueuePanel />
       <RefundLookupPanel />
+      <DiscretionaryPanel />
       <WeeklyStatementPanel />
     </>
+  );
+}
+
+const claimApi = createClaimApi(createApiClient(env, navigator.language));
+
+/** A-16 approvals: discretionary refunds CS requested on help-requested claims. */
+function DiscretionaryPanel() {
+  return (
+    <Panel className="flex flex-col gap-3">
+      <h2 className="font-medium">{t("finance.discretionary.title")}</h2>
+      <DiscretionaryApprovals api={claimApi} />
+    </Panel>
   );
 }
 

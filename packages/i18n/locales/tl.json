@@ -97,7 +97,6 @@
     "queueEmpty": "Malinis ang pila",
     "noAccess": "Walang ops access ang account na ito",
     "searchUsers": "Maghanap gamit ang telepono o pangalan",
-    "marketing": "Marketing · ad tiles",
     "newTile": "Bagong tile",
     "tileTitle": "Pamagat",
     "tileSubtitle": "Subtitle",
@@ -183,16 +182,6 @@
     "orderBuyer": "Mamimili",
     "orderTotal": "Kabuuan",
     "orderPlaced": "Inilagay",
-    "campaignNew": "Bagong kampanya",
-    "campaignBudget": "Budget (KRW)",
-    "campaignStart": "Magsisimula",
-    "campaignEnd": "Magtatapos",
-    "campaignHtml": "Marketing HTML (HTML + CSS lang)",
-    "campaignHtmlHint": "Tatanggalin ang scripts, iframes at event attributes kapag na-publish.",
-    "campaignPreview": "Preview (sandboxed, hiwalay na origin)",
-    "campaignSave": "I-save ang draft",
-    "campaignActive": "Aktibo",
-    "campaignEnded": "Natapos",
     "auditActor": "ID ng gumawa",
     "auditAction": "Aksyon",
     "auditFrom": "Mula",
@@ -206,7 +195,6 @@
     "statusActive": "Aktibo",
     "statusSuspended": "Suspendido",
     "userSearch": "Maghanap ng pangalan o telepono",
-    "campaignTitle": "Pamagat",
     "more": "Mag-load pa"
   },
   "w": {
@@ -266,10 +254,6 @@
     "news": {
       "title": "Balita"
     },
-    "campaign": {
-      "sponsored": "Sponsored",
-      "frameTitle": "{title}"
-    },
     "consent": {
       "title": "Cookies at analytics",
       "body": "Ginagamit lang namin ang analytics cookies kung papayag ka. Palaging naka-on ang kinakailangang storage.",
@@ -320,7 +304,7 @@
     "browse": "Mag-browse",
     "cart": "Cart",
     "account": "Account",
-    "search": "Maghanap",
+    "searchLabel": "Maghanap",
     "searchPlaceholder": "Maghanap ng damit, brand",
     "close": "Isara",
     "back": "Bumalik",
@@ -328,8 +312,6 @@
     "curated": "Para sa iyo",
     "tagline": "Bagong estilo, patas na presyo",
     "seeNew": "Tingnan ang mga bagong dating",
-    "bannerSlot": "Campaign banner",
-    "sponsoredLabel": "Sponsored",
     "empty": "Wala pa dito",
     "loadError": "Hindi ma-load. Tingnan ang connection mo.",
     "retry": "Subukan muli",
@@ -697,101 +679,10 @@
     "unbalanced": "Hindi balanseng journal (dapat 0)"
   },
   "gr": {
-    "ads": {
-      "title": "Mga ad campaign",
-      "empty": "Wala pang campaign."
-    },
-    "campaign": {
-      "new": "Bagong campaign",
-      "detail": "Campaign",
-      "status": "Status",
-      "name": "Pangalan ng campaign",
-      "owner": "Uri ng may-ari",
-      "ownerId": "ID ng may-ari",
-      "partnerId": "Partner ID (kailangan para sa partner at CPA)",
-      "pricing": "Modelo ng presyo",
-      "bid": "Pinakamataas na CPC bid (KRW)",
-      "cpaCap": "CPA cap (KRW)",
-      "budget": "Budget (KRW)",
-      "pacing": "Pacing",
-      "start": "Magsisimula",
-      "end": "Magtatapos",
-      "save": "Gumawa ng campaign"
-    },
-    "owner": {
-      "STAFF": "Staff",
-      "SELLER": "Seller",
-      "PARTNER": "Partner"
-    },
-    "pricing": {
-      "CPC": "Bayad bawat click",
-      "FIXED": "Nakapirmi (bawat impression)",
-      "CPA": "Bayad bawat acquisition"
-    },
-    "pacing": {
-      "EVEN": "Pantay na pagkalat",
-      "ASAP": "Sa lalong madaling panahon"
-    },
     "status": {
-      "ACTIVE": "Aktibo",
-      "PAUSED": "Naka-pause",
-      "ENDED": "Natapos",
       "DRAFT": "Draft",
       "PUBLISHED": "Na-publish",
       "ARCHIVED": "Na-archive"
-    },
-    "flight": {
-      "title": "Mga placement",
-      "hint": "Bawat flight ay naglalagay ng campaign na ito sa isang placement.",
-      "placement": "Placement",
-      "locales": "Mga locale",
-      "localesHint": "Paghiwalayin ng kuwit; kapag blangko, lahat ng locale",
-      "weight": "Weight (1-1000)",
-      "add": "Magdagdag ng placement",
-      "added": "{count} placement ang naidagdag sa session na ito"
-    },
-    "placement": {
-      "HOME_BANNER": "Home banner",
-      "CATEGORY_BANNER": "Category banner",
-      "SEARCH_BANNER": "Search banner",
-      "CAMPAIGN_LANDING": "Campaign landing page",
-      "SELLER_PROMOTION": "Promosyon ng seller",
-      "SPONSORED_PRODUCT": "Sponsored na produkto",
-      "SPONSORED_CATEGORY": "Sponsored na kategorya"
-    },
-    "creative": {
-      "title": "Mga creative",
-      "new": "Bagong creative",
-      "empty": "Wala pang creative.",
-      "kind": "Uri ng creative",
-      "block": "Block",
-      "html": "HTML",
-      "variant": "Variant (A/B label)",
-      "locale": "Locale",
-      "headline": "Headline (hanggang 60)",
-      "cta": "CTA label (hanggang 20)",
-      "imageUrl": "Image URL (https)",
-      "ctaUrl": "CTA URL (https)",
-      "save": "Isumite para suriin",
-      "previewTitle": "Preview ng creative (sandboxed, walang scripts)"
-    },
-    "review": {
-      "REVIEW": "Sinusuri",
-      "APPROVED": "Aprubado",
-      "REJECTED": "Tinanggihan",
-      "approve": "Aprubahan",
-      "reject": "Tanggihan"
-    },
-    "ab": {
-      "title": "Mga resulta ng A/B",
-      "empty": "Wala pang resulta ng variant.",
-      "caption": "Mga resulta ng A/B variant",
-      "variant": "Variant",
-      "impressions": "Impressions",
-      "clicks": "Clicks",
-      "ctr": "CTR",
-      "cvr": "CVR",
-      "cpa": "CPA"
     },
     "cms": {
       "title": "Pamagat",
@@ -824,22 +715,6 @@
       "landing": "Landing"
     },
     "err": {
-      "name": "Maglagay ng pangalan ng campaign (hanggang 120)",
-      "owner": "Maglagay ng owner ID",
-      "budget": "Dapat at least 1 KRW ang budget",
-      "bid": "Dapat at least 1 KRW ang pinakamataas na bid",
-      "partner": "Kailangan ang partner ID",
-      "cpaCap": "Dapat at least 1 KRW ang CPA cap",
-      "schedule": "Dapat pagkatapos ng simula ang pagtatapos",
-      "variant": "Variant: letra, numero, _ o - (hanggang 16)",
-      "headline": "Kailangan ang headline (hanggang 60)",
-      "cta": "Hanggang 20 character ang CTA label",
-      "imageUrl": "Dapat https ang image URL",
-      "ctaUrl": "Dapat https ang CTA URL",
-      "htmlScript": "Hindi pinapayagan ang scripts at javascript: links",
-      "htmlFrame": "Hindi pinapayagan ang iframes at embedded objects",
-      "htmlHandler": "Hindi pinapayagan ang inline event handlers (on*)",
-      "htmlSize": "Dapat 200 KB pababa ang HTML",
       "slug": "Slug: maliliit na letra, numero, hyphen (hanggang 96)",
       "titleRequired": {
         "en": "Kailangan ang English title",
@@ -852,7 +727,6 @@
       "bodyBlocks": "Hanggang 100 block lang ang maaaring nasa nilalaman"
     },
     "nav": {
-      "ads": "Ads",
       "cms": "Nilalaman"
     }
   },
@@ -1695,8 +1569,6 @@
       "conversion": "Conversion",
       "payoutPending": "Naghihintay na payout",
       "payoutSent": "Naipadala",
-      "adSpend": "Gastos sa ad",
-      "adSpendSoon": "Available kasama ng ad platform",
       "questions": "Mga tanong na sasagutin"
     },
     "ship": {
@@ -1995,7 +1867,6 @@
       "shipping": "Shipping at mga courier",
       "returns": "Mga return",
       "promo": "Promo, coupon, at puntos",
-      "ads": "Mga ad",
       "notify": "Mga notification",
       "i18n": "Mga wika",
       "search": "Paghahanap at mga rekomendasyon",
@@ -2084,11 +1955,5 @@
       "lockoutGuard": "Maaari ka nitong i-lock out sa console. Panatilihin ang kasalukuyan mong IP o i-enroll muna ang TOTP.",
       "allowlistInvalid": "Hindi valid na CIDR ang isa o higit pang IP range."
     }
-  },
-  "launchAd": {
-    "label": "Ad",
-    "hideToday": "Huwag ipakita ngayong araw",
-    "skip": "Laktawan",
-    "skipIn": "Laktawan sa {seconds} segundo"
   }
 }

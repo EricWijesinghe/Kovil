@@ -61,8 +61,41 @@ export async function verifyOtp(target: { email: string } | { phone: string }, c
   return apiRequest<Session>("/v1/auth/otp/verify", { method: "POST", body: { ...target, code } });
 }
 
-/** Reset link for C-11. shortcut: not yet in openapi.yaml (contract gap), add the path + 202 response before launch. */
+/** Emails a reset link. Always resolves (202) so the screen cannot reveal which emails exist. */
 export async function requestPasswordReset(email: string): Promise<void> {
   if (USE_MOCK) return;
   await apiRequest<void>("/v1/auth/password/reset", { method: "POST", body: { email } });
+}
+
+/** Sets the new password from a reset link. Rejects with EMAIL_LINK_INVALID once used or expired. */
+export async function confirmPasswordReset(token: string, password: string): Promise<void> {
+  if (USE_MOCK) return;
+  await apiRequest<void>("/v1/auth/password/reset/confirm", { method: "POST", body: { token, password } });
+}
+
+/** Marks the address verified from the link in the sign-up email. */
+export async function confirmEmailVerification(token: string): Promise<void> {
+  if (USE_MOCK) return;
+  await apiRequest<void>("/v1/auth/password/verify-email/confirm", { method: "POST", body: { token } });
+}
+
+/** Sends a fresh verification link to the signed-in user's address (202). */
+export async function resendVerificationEmail(token: string | undefined): Promise<void> {
+  if (USE_MOCK) return;
+  await apiRequest<void>("/v1/auth/password/verify-email/resend", { method: "POST", token });
+}
+
+/** Null kakaoClientId while the control center has Kakao login dormant. */
+export interface SignInOptions {
+  kakaoClientId: string | null;
+}
+
+export async function getSignInOptions(): Promise<SignInOptions> {
+  if (USE_MOCK) return { kakaoClientId: null };
+  return apiRequest<SignInOptions>("/v1/auth/sign-in-options");
+}
+
+export async function signInWithKakao(code: string, redirectUri: string): Promise<Session> {
+  if (USE_MOCK) return mockSession("kakao-user");
+  return apiRequest<Session>("/v1/auth/kakao/sign-in", { method: "POST", body: { code, redirectUri } });
 }

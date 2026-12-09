@@ -18,7 +18,10 @@ class LoginEvents {
     PHONE_OTP,
     TOTP,
     PASSKEY,
-    REFRESH
+    REFRESH,
+    KAKAO_OIDC,
+    GOOGLE_OIDC,
+    APPLE_OIDC
   }
 
   enum Outcome {

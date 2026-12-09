@@ -13,6 +13,12 @@ export function toCartLines(cart: Cart): CartLine[] {
       unitKrw: i.unitPriceKrw,
       qty: i.qty,
       stock: i.availableStock,
+      soldOut: !i.available,
     })),
   );
+}
+
+/** Guest lines in the shape the server merge endpoint expects. variantId carries the skuId. */
+export function toMergeItems(lines: readonly CartLine[]): { skuId: string; qty: number }[] {
+  return lines.map((l) => ({ skuId: l.variantId, qty: l.qty }));
 }

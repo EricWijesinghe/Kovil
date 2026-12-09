@@ -97,7 +97,6 @@
     "queueEmpty": "Queue is clear",
     "noAccess": "This account has no ops access",
     "searchUsers": "Search phone or name",
-    "marketing": "Marketing · ad tiles",
     "newTile": "New tile",
     "tileTitle": "Title",
     "tileSubtitle": "Subtitle",
@@ -105,9 +104,17 @@
     "link": "Opens",
     "publish": "Publish",
     "retire": "Retire",
-    "linkValue": "Category slug / search words / product id"
+    "linkValue": "Category slug / search words / product id",
+    "registeredOn": "Registered on",
+    "noneOnDate": "No products registered on this date.",
+    "today": "Today"
   },
   "st": {
+    "PROPOSED": "Proposed",
+    "SENT": "Sent",
+    "FAILED": "Failed",
+    "OPEN": "Open",
+    "BLOCKED": "Blocked",
     "DRAFT": "Draft",
     "PENDING_REVIEW": "In review",
     "REJECTED": "Rejected",
@@ -148,7 +155,16 @@
     "noOrders": "No orders yet",
     "signInToCheckout": "Sign in to check out"
   },
+  "fin.title": "Finance",
+  "lang.title": "Languages",
+  "chatDeadline.navLabel": "Chat escalations",
+  "chatDeadline.title": "Chat escalations",
+  "chatDeadline.badge": "Escalated",
+  "cn.adminChip": "ADMIN",
+  "cn.switchLanguage": "Switch language",
   "cn": {
+    "loading": "Loading…",
+    "retry": "Try again",
     "signIn": "Sign in to the console",
     "email": "Staff email",
     "emailPlaceholder": "name@kovil.example",
@@ -183,16 +199,6 @@
     "orderBuyer": "Buyer",
     "orderTotal": "Total",
     "orderPlaced": "Placed",
-    "campaignNew": "New campaign",
-    "campaignBudget": "Budget (KRW)",
-    "campaignStart": "Starts",
-    "campaignEnd": "Ends",
-    "campaignHtml": "Marketing HTML (HTML + CSS only)",
-    "campaignHtmlHint": "Scripts, iframes and event attributes are removed on publish.",
-    "campaignPreview": "Preview (sandboxed, separate origin)",
-    "campaignSave": "Save draft",
-    "campaignActive": "Active",
-    "campaignEnded": "Ended",
     "auditActor": "Actor ID",
     "auditAction": "Action",
     "auditFrom": "From",
@@ -206,7 +212,6 @@
     "statusActive": "Active",
     "statusSuspended": "Suspended",
     "userSearch": "Search name or phone",
-    "campaignTitle": "Title",
     "more": "Load more"
   },
   "w": {
@@ -266,10 +271,6 @@
     "news": {
       "title": "News"
     },
-    "campaign": {
-      "sponsored": "Sponsored",
-      "frameTitle": "{title}"
-    },
     "consent": {
       "title": "Cookies and analytics",
       "body": "We use analytics cookies only with your consent. Necessary storage is always on.",
@@ -313,19 +314,37 @@
         "reset": "Reset"
       },
       "loadMore": "Load more"
-    },
-    "openApp": {
-      "title": "Shop this in the KOVIL app",
-      "open": "Open in app",
-      "close": "Not now"
+    }
+  },
+  "guest": {
+    "signup": {
+      "title": "Sign up, get 20% off",
+      "button": "Sign up"
     }
   },
   "shop": {
+    "search": {
+      "recent": "Recent",
+      "noRecent": "No recent searches yet",
+      "clear": "Clear",
+      "popular": "Popular in Kovil",
+      "correctedFor": "Showing results for \"{query}\"",
+      "insteadOf": "Search {query} instead",
+      "noResultsTitle": "No results",
+      "noResultsBody": "Try fewer words, or ask people who know.",
+      "similar": "Similar items",
+      "askCommunity": "Ask the community",
+      "askTitle": "Ask the community",
+      "askPlaceholder": "Ask about size, styling or fit",
+      "askSubmit": "Post question",
+      "askError": "Could not post your question. Try again."
+    },
+    "shipEstimateA11y": "Ships in {min}–{max} business days",
     "home": "Home",
     "browse": "Browse",
     "cart": "Cart",
     "account": "Account",
-    "search": "Search",
+    "searchLabel": "Search",
     "searchPlaceholder": "Search clothes, brands",
     "close": "Close",
     "back": "Back",
@@ -333,8 +352,6 @@
     "curated": "Curated for you",
     "tagline": "Fresh fits, fair prices",
     "seeNew": "See new arrivals",
-    "bannerSlot": "Campaign banner",
-    "sponsoredLabel": "Sponsored",
     "empty": "Nothing here yet",
     "loadError": "Could not load. Check your connection.",
     "retry": "Try again",
@@ -434,6 +451,7 @@
     "lowStock": "Only {count} left",
     "searchFilter": {
       "sort": {
+        "REVIEWS": "Most reviews",
         "RELEVANCE": "Relevance",
         "NEWEST": "Newest",
         "PRICE_ASC": "Price: low to high",
@@ -449,7 +467,8 @@
     },
     "address": "Address",
     "contact": "Contact",
-    "forReference": "Inch values are for reference."
+    "forReference": "Inch values are for reference.",
+    "bannerSlot": "Campaign banner"
   },
   "auth": {
     "signIn": "Sign in",
@@ -477,12 +496,77 @@
       "PHONE_INVALID": "Enter a valid Korean mobile number.",
       "EMAIL_TAKEN": "This email is already registered. Sign in instead.",
       "AGE_RESTRICTED": "Sign-up is available from age 14. Enter a valid date of birth (YYYY-MM-DD).",
-      "CONSENT_REQUIRED": "Agree to the required terms to continue."
+      "CONSENT_REQUIRED": "Agree to the required terms to continue.",
+      "PASSWORD_TOO_SHORT": "Passwords need at least 10 characters.",
+      "EMAIL_TAKEN_KAKAO": "This email is registered with Kakao.",
+      "EMAIL_TAKEN_EMAIL_CODE": "This email signs in with an email code.",
+      "EMAIL_LINK_INVALID": "This link is invalid or has expired. Request a new one.",
+      "INVALID_CREDENTIALS": "Wrong email or password.",
+      "ACCOUNT_LOCKED": "Too many wrong tries. Try again in 15 minutes or reset your password.",
+      "PASSWORD_BREACHED": "This password is too common. Choose another.",
+      "RATE_LIMITED": "Too many attempts. Try again later."
     },
     "birthDate": "Date of birth",
     "consent": {
       "required": "I agree to the terms and privacy policy (required)",
       "marketing": "Marketing messages (optional)"
+    },
+    "social": {
+      "signInWith": "Sign in with",
+      "google": "Google",
+      "kakao": "Kakao",
+      "apple": "Apple",
+      "email": "Email",
+      "notAvailable": "Not available yet"
+    },
+    "rules": {
+      "minLength": "At least 10 characters"
+    },
+    "forgot": {
+      "link": "Forgot password?",
+      "title": "Reset password",
+      "body": "Enter your email. We'll send a reset link.",
+      "send": "Send reset link",
+      "sent": "Reset link sent. It expires in 30 minutes.",
+      "back": "Back to log in"
+    },
+    "inbox": {
+      "title": "Check your inbox",
+      "body": "We sent a link to {email}. Tap it to finish signing up.",
+      "resend": "Resend email",
+      "resendIn": "Resend in {time}",
+      "changeEmail": "Change email",
+      "didntGet": "Didn't get it?"
+    },
+    "age": {
+      "title": "You must be 14 or older",
+      "body": "Korean law doesn't allow sign-up under 14. You can still browse products and the community.",
+      "keepBrowsing": "Keep browsing"
+    },
+    "terms": {
+      "view": "View terms",
+      "title": "Terms of use",
+      "disputeNotice": "This is a translation. The Korean original applies if they differ.",
+      "tab": {
+        "translated": "English",
+        "original": "Korean original"
+      },
+      "body": {
+        "translated": "Article 1 (Purpose): These terms set out the rights and duties between Kovil and members in using the Kovil shopping service.\n\nArticle 2 (Definitions): \"Member\" means a person who agreed to these terms and signed up. \"Seller\" means a business that sells goods through Kovil.\n\nArticle 3 (Orders and payment): Only members can place orders. Prices are charged in Korean won (KRW).",
+        "original": "Korean original text is pending legal review and will be published here before launch."
+      }
+    },
+    "taken": {
+      "title": "Account found",
+      "kakao": "Log in with Kakao",
+      "emailCode": "Log in with email code"
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "body": "Enter a new password for your account.",
+      "save": "Save new password",
+      "done": "Password updated. Log in with your new password.",
+      "login": "Go to log in"
     }
   },
   "seller": {
@@ -589,6 +673,15 @@
         "PAUSED": "Paused",
         "DELISTED": "Delisted",
         "TAKEN_DOWN": "Taken down"
+      },
+      "priceLocked": "Price is locked during a discount.",
+      "quickEdit": {
+        "save": "Save",
+        "cancel": "Cancel",
+        "invalid": "Enter a valid whole number.",
+        "failed": "Could not save. Try again.",
+        "stopSale": "Stop sale",
+        "resumeSale": "Resume sale"
       }
     },
     "wizard": {
@@ -641,6 +734,7 @@
     "detail": "Detail address",
     "save": "Save address",
     "required": "Check this field",
+    "phoneKrMobile": "Enter a Korean mobile number (010-xxxx-xxxx)",
     "loadError": "Could not load addresses. Try again.",
     "saveError": "Could not save the address. Try again.",
     "limit": "You can keep up to 20 addresses."
@@ -713,101 +807,10 @@
     "unbalanced": "Unbalanced journals (must be 0)"
   },
   "gr": {
-    "ads": {
-      "title": "Ad campaigns",
-      "empty": "No campaigns yet."
-    },
-    "campaign": {
-      "new": "New campaign",
-      "detail": "Campaign",
-      "status": "Status",
-      "name": "Campaign name",
-      "owner": "Owner type",
-      "ownerId": "Owner ID",
-      "partnerId": "Partner ID (required for partner and CPA)",
-      "pricing": "Pricing model",
-      "bid": "Max CPC bid (KRW)",
-      "cpaCap": "CPA cap (KRW)",
-      "budget": "Budget (KRW)",
-      "pacing": "Pacing",
-      "start": "Starts",
-      "end": "Ends",
-      "save": "Create campaign"
-    },
-    "owner": {
-      "STAFF": "Staff",
-      "SELLER": "Seller",
-      "PARTNER": "Partner"
-    },
-    "pricing": {
-      "CPC": "Cost per click",
-      "FIXED": "Fixed (per impression)",
-      "CPA": "Cost per acquisition"
-    },
-    "pacing": {
-      "EVEN": "Even spread",
-      "ASAP": "As soon as possible"
-    },
     "status": {
-      "ACTIVE": "Active",
-      "PAUSED": "Paused",
-      "ENDED": "Ended",
       "DRAFT": "Draft",
       "PUBLISHED": "Published",
       "ARCHIVED": "Archived"
-    },
-    "flight": {
-      "title": "Placements",
-      "hint": "Each flight puts this campaign in one placement.",
-      "placement": "Placement",
-      "locales": "Locales",
-      "localesHint": "Comma-separated, empty means every locale",
-      "weight": "Weight (1-1000)",
-      "add": "Add placement",
-      "added": "{count} placement(s) added this session"
-    },
-    "placement": {
-      "HOME_BANNER": "Home banner",
-      "CATEGORY_BANNER": "Category banner",
-      "SEARCH_BANNER": "Search banner",
-      "CAMPAIGN_LANDING": "Campaign landing",
-      "SELLER_PROMOTION": "Seller promotion",
-      "SPONSORED_PRODUCT": "Sponsored product",
-      "SPONSORED_CATEGORY": "Sponsored category"
-    },
-    "creative": {
-      "title": "Creatives",
-      "new": "New creative",
-      "empty": "No creatives yet.",
-      "kind": "Creative type",
-      "block": "Block",
-      "html": "HTML",
-      "variant": "Variant (A/B label)",
-      "locale": "Locale",
-      "headline": "Headline (max 60)",
-      "cta": "CTA label (max 20)",
-      "imageUrl": "Image URL (https)",
-      "ctaUrl": "CTA URL (https)",
-      "save": "Submit for review",
-      "previewTitle": "Creative preview (sandboxed, no scripts)"
-    },
-    "review": {
-      "REVIEW": "In review",
-      "APPROVED": "Approved",
-      "REJECTED": "Rejected",
-      "approve": "Approve",
-      "reject": "Reject"
-    },
-    "ab": {
-      "title": "A/B results",
-      "empty": "No variant results yet.",
-      "caption": "A/B variant results",
-      "variant": "Variant",
-      "impressions": "Impressions",
-      "clicks": "Clicks",
-      "ctr": "CTR",
-      "cvr": "CVR",
-      "cpa": "CPA"
     },
     "cms": {
       "title": "Title",
@@ -840,22 +843,6 @@
       "landing": "Landing"
     },
     "err": {
-      "name": "Enter a campaign name (max 120)",
-      "owner": "Enter an owner ID",
-      "budget": "Budget must be at least 1 KRW",
-      "bid": "Max bid must be at least 1 KRW",
-      "partner": "Partner ID is required",
-      "cpaCap": "CPA cap must be at least 1 KRW",
-      "schedule": "End must be after start",
-      "variant": "Variant: letters, digits, _ or - (max 16)",
-      "headline": "Headline is required (max 60)",
-      "cta": "CTA label max 20 characters",
-      "imageUrl": "Image URL must be https",
-      "ctaUrl": "CTA URL must be https",
-      "htmlScript": "Scripts and javascript: links are not allowed",
-      "htmlFrame": "Iframes and embedded objects are not allowed",
-      "htmlHandler": "Inline event handlers (on*) are not allowed",
-      "htmlSize": "HTML must be 200 KB or less",
       "slug": "Slug: lowercase letters, digits, hyphens (max 96)",
       "titleRequired": {
         "en": "English title is required",
@@ -868,7 +855,6 @@
       "bodyBlocks": "A body can have at most 100 blocks"
     },
     "nav": {
-      "ads": "Ads",
       "cms": "Content"
     }
   },
@@ -904,6 +890,26 @@
       "approve": "Approve",
       "reject": "Reject",
       "rejectReason": "Rejection reason (required)",
+      "rejectTitle": "Reject application",
+      "rejectBody": "The seller sees this reason on their application. Pick a preset or write your own.",
+      "reasonPreset": {
+        "missingDocs": {
+          "label": "Missing documents",
+          "text": "A required document is missing. Please upload it again."
+        },
+        "nameMismatch": {
+          "label": "Name mismatch",
+          "text": "The business name does not match the registration document."
+        },
+        "bannedCategory": {
+          "label": "Banned category",
+          "text": "The products you listed are in a category that cannot be sold here."
+        },
+        "other": {
+          "label": "Other",
+          "text": ""
+        }
+      },
       "kyc": {
         "level": "Tier",
         "bizReg": "Business reg. no.",
@@ -1012,7 +1018,29 @@
     "qty": "Quantity",
     "exchangeSize": "Exchange size and colour",
     "exchangeUnavailable": "Exchange sizes are not available for this item yet.",
-    "photos": "Attach photos (coming soon)",
+    "photos": "Attach photos",
+    "quoteShipping": "Return shipping you pay",
+    "claim": {
+      "step": "Step {n} of {total}",
+      "product": "Which item?",
+      "type": "What do you want?",
+      "back": "Back",
+      "next": "Next",
+      "cancel": "Cancel",
+      "send": "Send to seller",
+      "help": "Something else",
+      "payer": {
+        "BUYER": "You pay {amount} (round trip)",
+        "SELLER": "Seller pays"
+      },
+      "payerLabel": "Return shipping",
+      "photosTitle": "Add photos",
+      "photosRequired": "Defective or wrong items need photos to continue.",
+      "noteLabel": "Tell us more (optional)",
+      "summary": "Claim summary",
+      "qtyOf": "Quantity {qty}",
+      "refundOriginal": "Refund goes to your original payment method."
+    },
     "refundAccountTitle": "Refund account (virtual-account payment)",
     "refundAccountHint": "Your refund is sent to this bank account. Only the buyer's own account.",
     "refundBank": "Bank code (2-3 digits)",
@@ -1028,7 +1056,8 @@
       "DEFECTIVE": "Defective",
       "WRONG_ITEM": "Wrong item",
       "NOT_AS_DESCRIBED": "Not as described",
-      "CHANGED_MIND": "Changed my mind"
+      "CHANGED_MIND": "Changed my mind",
+      "ARRIVED_LATE": "Arrived late"
     },
     "status": {
       "REQUESTED": "Requested",
@@ -1425,6 +1454,7 @@
     }
   },
   "purchase": {
+    "cancel": "Cancel",
     "confirm": "Confirm purchase",
     "confirmTitle": "Confirm purchase?",
     "confirmBody": "Confirm that you received this order. The seller payment is released after confirmation.",
@@ -1550,7 +1580,17 @@
         "a": "Go to Settings to update your profile, phone and notification preferences."
       }
     },
-    "openNew": "Contact support",
+    "openNew": "Chat with Kovil",
+    "sellerSilent": {
+      "q": "The seller isn't responding",
+      "a": "Open the order and tap \"The seller isn't responding\". Available until you confirm the purchase. After that, message the seller in the order chat.",
+      "action": "The seller isn't responding"
+    },
+    "contact": {
+      "title": "Customer center",
+      "email": "Email: {value}",
+      "phone": "Phone: {value}"
+    },
     "myTickets": "My tickets",
     "errorGeneric": "Something went wrong. Please try again.",
     "empty": "No support tickets yet",
@@ -1562,7 +1602,8 @@
       "PAYMENT": "Payment",
       "PRODUCT": "Product",
       "ACCOUNT": "Account",
-      "OTHER": "Other"
+      "OTHER": "Other",
+      "SELLER_NO_RESPONSE": "Seller not responding"
     },
     "status": {
       "OPEN": "Received",
@@ -1725,14 +1766,19 @@
     "retry": "Try again",
     "openMoney": "Settlement",
     "openQna": "Product questions",
+    "today": {
+      "title": "To do today",
+      "newOrders": "New orders",
+      "invoiceMissing": "Tracking missing",
+      "questions": "Questions waiting",
+      "lowStock": "Low stock"
+    },
     "kpi": {
       "gmv": "GMV",
       "orders": "Orders",
       "conversion": "Conversion",
       "payoutPending": "Payouts pending",
       "payoutSent": "Sent",
-      "adSpend": "Ad spend",
-      "adSpendSoon": "Available with the ad platform",
       "questions": "Questions to answer"
     },
     "ship": {
@@ -1819,7 +1865,8 @@
     "target": {
       "LISTING": "Listing",
       "REVIEW": "Review",
-      "USER": "User"
+      "USER": "User",
+      "PRODUCT": "Product"
     },
     "sanctionType": {
       "WARNING": "Warning",
@@ -1860,7 +1907,17 @@
         "remove": "Remove listing",
         "restore": "Restore listing"
       }
-    }
+    },
+    "reasonCode": {
+      "COUNTERFEIT": "Counterfeit",
+      "PROHIBITED": "Prohibited item",
+      "FRAUD": "Fraud",
+      "HARASSMENT": "Harassment",
+      "OTHER": "Other"
+    },
+    "deleteProduct": "Delete product",
+    "suspendUser": "Suspend account",
+    "keepReport": "Keep (dismiss report)"
   },
   "media": {
     "title": "Media moderation",
@@ -2031,7 +2088,6 @@
       "shipping": "Shipping and carriers",
       "returns": "Returns",
       "promo": "Promotions, coupons and points",
-      "ads": "Ads",
       "notify": "Notifications",
       "i18n": "Languages",
       "search": "Search and recommendations",
@@ -2176,7 +2232,14 @@
     "cancel": "Cancel",
     "open": "Open",
     "moveUp": "Move up",
-    "moveDown": "Move down"
+    "moveDown": "Move down",
+    "productsToday": "Products registered today",
+    "trackingAnomalies": "Tracking anomalies",
+    "chatsOverdue": "Overdue seller chats",
+    "claimMediation": "Claim mediation",
+    "anomaly": {
+      "breakdown": "{missing} missing · {uncollected} uncollected · {other} other"
+    }
   },
   "health": {
     "title": "System health",
@@ -2193,12 +2256,6 @@
     "valkey": "Valkey cache",
     "sqsDepth": "SQS queue depth"
   },
-  "launchAd": {
-    "label": "Ad",
-    "hideToday": "Don't show today",
-    "skip": "Skip",
-    "skipIn": "Skip in {seconds} seconds"
-  },
   "pwa": {
     "openApp": {
       "title": "Open the KOVIL app",
@@ -2212,7 +2269,8 @@
       "step1": "Tap Share in your browser",
       "step2": "Choose Add to Home Screen",
       "step3": "Tap Add",
-      "button": "Install KOVIL"
+      "button": "Install KOVIL",
+      "more": "See all steps"
     }
   },
   "shareSheet": {
@@ -2225,6 +2283,27 @@
     "reasonLabel": "Reason (required)",
     "reasonRequired": "Enter a reason to continue.",
     "cancel": "Cancel"
+  },
+  "sellerWithdraw": {
+    "title": "Leave the platform",
+    "checkTitle": "Check before you leave",
+    "checkHint": "You can request to leave once all of these are finished. Your products become invisible to shoppers as soon as you request.",
+    "clear": "Nothing is open. You can request to leave now.",
+    "blockers": {
+      "orders": "{count} open orders",
+      "claims": "{count} open claims",
+      "settlementHolds": "{count} settlement holds"
+    },
+    "requestedTitle": "Leave request received",
+    "requestedBody": "Requested on {date}. Your products stay hidden until the request is processed.",
+    "submit": "Request to leave",
+    "loadFailed": "Could not load the leave status.",
+    "retry": "Try again",
+    "errors": {
+      "blocked": "Some orders, claims or settlements are still open. Finish them first.",
+      "alreadyRequested": "A leave request is already open.",
+      "failed": "Could not send the request. Try again."
+    }
   },
   "sellerStaff": {
     "title": "Staff and permissions",
@@ -2280,7 +2359,17 @@
         "QUESTION": "Question"
       },
       "likes": "{count} likes",
-      "comments": "{count} comments"
+      "comments": "{count} comments",
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "saved": "Post updated.",
+      "deleted": "Post deleted.",
+      "deleteTitle": "Delete this post?",
+      "deleteBody": "Deleting a post within 30 days of earning points takes those points back.",
+      "deleteConfirm": "Delete",
+      "failed": "Something went wrong. Try again."
     },
     "account": {
       "title": "Account",
@@ -2347,6 +2436,7 @@
       "unknown": "Member"
     },
     "write": {
+      "topicLabel": "Topic",
       "ootd": "Write OOTD",
       "question": "Ask a question",
       "ootdTitle": "New OOTD",
@@ -2368,7 +2458,19 @@
     },
     "report": {
       "open": "Report",
-      "done": "Report sent. Thank you."
+      "done": "Report sent. Thank you.",
+      "title": "Report or block",
+      "reasons": {
+        "SPAM": "Spam or ad",
+        "ABUSE": "Rude or hateful",
+        "NUDITY": "Nudity",
+        "FAKE": "Fake review",
+        "STOLEN_PHOTO": "Someone else's photo"
+      },
+      "blockAuthor": "Also block this author. You won't see their posts or comments.",
+      "submit": "Report",
+      "cancel": "Cancel",
+      "needReason": "Choose a reason first."
     },
     "block": {
       "open": "Block author",
@@ -2380,7 +2482,19 @@
       "action": "Something went wrong. Try again.",
       "rate": "Too many comments right now. Try later.",
       "banned": "This text cannot be posted."
-    }
+    },
+    "topics": {
+      "all": "All",
+      "SIZE": "Size",
+      "STYLING": "Styling",
+      "SKIN_TYPE": "Skin type",
+      "OTHER": "Other"
+    },
+    "topicLabel": "Topic",
+    "questionNote": "Shown to everyone in their language. Answers are translated too.",
+    "answers": "{count} answers",
+    "translated": "Translated",
+    "translatedFrom": "Translated from {lang}"
   },
   "adminAccounts": {
     "title": "Admin accounts",
@@ -2390,5 +2504,318 @@
     "reasonTitle": "Change role to {role}?",
     "reasonBody": "{name} gets {role} permissions right away. Enter the reason for this change.",
     "confirm": "Change role"
+  },
+  "today.title": "Products registered today",
+  "today.dateLabel": "Date",
+  "today.jumpToday": "Today",
+  "today.empty": "No products registered on this day.",
+  "today.sizeLine": "KR {kr} → US {us} · EU {eu} · UK {uk} · JP {jp} (reference)",
+  "dash.productsToday": "Products registered today",
+  "ops.sellers.loading": "Loading seller…",
+  "ops.sellers.retry": "Retry",
+  "ops.sellers.back": "Back to sellers",
+  "ops.sellers.contact.title": "Contact person",
+  "ops.sellers.contact.none": "No contact recorded.",
+  "ops.sellers.metrics.title": "Quality (last 30 days)",
+  "ops.sellers.metrics.soldOut": "Sold-out rate",
+  "ops.sellers.metrics.soldOutSub": "Limit {limit}% · {cancels} of {orders} orders",
+  "ops.sellers.metrics.claims": "Claim rate",
+  "ops.sellers.metrics.claimsSub": "{claims} claims",
+  "ops.sellers.metrics.warnings": "Warnings",
+  "ops.sellers.metrics.warningsSub": "Cumulative. Reaching the limit restricts new listings.",
+  "ops.sellers.metrics.exposure": "Exposure limit",
+  "ops.sellers.metrics.exposureNone": "None",
+  "ops.sellers.metrics.exposureSub": "New product exposure limited until this date",
+  "ops.sellers.metrics.pending": "Response time and shipping delay metrics are not collected yet.",
+  "ops.sellers.metrics.warningHistory": "Warning history",
+  "ops.sellers.metrics.noWarnings": "No warnings.",
+  "ops.sellers.warning.SOLD_OUT_WARNING": "Sold-out warning",
+  "ops.sellers.sanction.heading": "Sanctions",
+  "ops.sellers.sanction.hint": "Sanctions take effect immediately and need a reason.",
+  "ops.sellers.sanction.done": "Sanction issued.",
+  "ops.sellers.sanction.confirm": "Confirm sanction",
+  "ops.sellers.sanction.action.WARN": "Warn",
+  "ops.sellers.sanction.action.SELLING_SUSPENSION": "Suspend selling",
+  "ops.sellers.sanction.action.ACCOUNT_SUSPENSION": "Suspend account",
+  "ops.sellers.sanction.title.WARN": "Warn seller",
+  "ops.sellers.sanction.title.SELLING_SUSPENSION": "Suspend selling",
+  "ops.sellers.sanction.title.ACCOUNT_SUSPENSION": "Suspend account",
+  "ops.sellers.sanction.body.WARN": "The warning is recorded on the seller's history.",
+  "ops.sellers.sanction.body.SELLING_SUSPENSION": "All listings go offline immediately. Orders in progress are still fulfilled.",
+  "ops.sellers.sanction.body.ACCOUNT_SUSPENSION": "The seller account is suspended. Orders in progress are still fulfilled.",
+  "fees": {
+    "title": "Fees",
+    "tab": {
+      "commission": "Sales commission",
+      "payment": "Payment fee"
+    },
+    "defaultRate": "Default (all categories)",
+    "categoryLabel": "Category #{id}",
+    "categoryId": "Category ID",
+    "addCategory": "Add category",
+    "method": {
+      "OVERSEAS_CARD": "Overseas card (Visa, MC, JCB, UP)",
+      "DOMESTIC_CARD": "Domestic card",
+      "BANK_TRANSFER": "Bank transfer"
+    },
+    "current": "Current rate",
+    "pending": "Scheduled: {percent} % from {date}",
+    "newRate": "New rate (%)",
+    "effectiveDate": "Effective date",
+    "noticeHint": "Increases: 30 days notice. Cuts apply now.",
+    "save": "Save and notify sellers",
+    "notice": "{name}: {from} % to {to} % from {date}. Orders placed before that date settle at the current rate. Sellers are notified automatically.",
+    "now": "now",
+    "cancel": "Cancel",
+    "confirm": "Save and send notice",
+    "history": "Rate history",
+    "historyEmpty": "No rate versions yet.",
+    "scheduled": "(scheduled)"
+  },
+  "productDelete": {
+    "open": "Delete",
+    "title": "Delete product",
+    "reason": "Reason (required)",
+    "memo": "Memo",
+    "memoRequired": "Memo (required for Other)",
+    "submit": "Delete product",
+    "cancel": "Cancel",
+    "notice": "The product is hidden right away and the seller is notified by AlimTalk. Orders in progress are kept.",
+    "reasons": {
+      "FALSE_CLAIM": "False claim",
+      "MISSING_LABEL": "Missing label",
+      "PROHIBITED_ITEM": "Prohibited item",
+      "IMAGE_THEFT": "Image theft",
+      "PRICING_ERROR": "Pricing error",
+      "OTHER": "Other"
+    }
+  },
+  "category": {
+    "title": "Category",
+    "all": "All {name}",
+    "empty": "No items in this category yet.",
+    "count": "{count} items",
+    "sort": {
+      "title": "Sort by",
+      "recommended": "Recommended",
+      "newest": "New arrivals",
+      "popular": "Most popular",
+      "priceAsc": "Price: low to high",
+      "priceDesc": "Price: high to low",
+      "reviews": "Most reviews"
+    },
+    "filter": {
+      "title": "Filter",
+      "size": "Size",
+      "color": "Color",
+      "reset": "Reset",
+      "done": "Done",
+      "mySize": "My size",
+      "price": "Price",
+      "priceUnder50k": "Under ₩50,000",
+      "price50kTo100k": "₩50,000–₩100,000",
+      "priceOver100k": "Over ₩100,000"
+    }
+  },
+  "wishlist": {
+    "empty": "Tap the heart on items you like. We'll tell you when they go on sale.",
+    "browse": "Browse items",
+    "count": "{count} items",
+    "onSale": "{count} on sale now"
+  },
+  "inbox": {
+    "discountRate": "{pct}% off"
+  },
+  "recoAdmin": {
+    "title": "Recommendation settings",
+    "weights": "Weights (sum 1.0)",
+    "preference": "Preference match w₁",
+    "season": "Season fit w₂",
+    "recency": "Newness w₃",
+    "popularity": "Popularity w₄",
+    "sum": "Sum: {sum} (must be 1.00)",
+    "exploreRatio": "Exploration tile",
+    "exploreHint": "1 in every {min}–{max} feed tiles",
+    "exposureDays": "New product exposure",
+    "exposureHint": "Days after listing ({min}–{max})",
+    "fixedRules": "Fixed rules: same seller at most 2 in a row and 4 of 20; popularity capped at the 95th percentile.",
+    "revert": "Revert",
+    "save": "Save",
+    "saved": "Saved",
+    "preview": "Preview (member who completed the survey)",
+    "discover": "Discover",
+    "previewNote": "1 of every {every} tiles is an exploration tile.",
+    "errors": {
+      "weight": "each weight must be 0 to 1",
+      "sum": "weights must sum to 1.00",
+      "exploreEvery": "exploration ratio must be a whole number from 2 to 20",
+      "newExposureDays": "exposure days must be a whole number from 1 to 30"
+    }
+  },
+  "signupFlow": {
+    "terms": {
+      "title": "Agreements",
+      "all": "Agree to all",
+      "terms": "[Required] Terms of use",
+      "privacy": "[Required] Privacy policy",
+      "marketing": "[Optional] Marketing email",
+      "hint": "Agree to the required items to continue.",
+      "next": "Continue"
+    },
+    "verify": {
+      "title": "Verify email",
+      "heading": "Check your inbox",
+      "continue": "Continue",
+      "confirmed": "Your email is verified.",
+      "confirming": "Verifying your email…"
+    }
+  },
+  "pdp": {
+    "details": "Details",
+    "chip": {
+      "translated": "Translated · See original",
+      "original": "Original · See English"
+    }
+  },
+  "dash.kpi.delayedReplyChats": "Delayed-reply chats",
+  "dash.kpi.helpRequests": "Help requests",
+  "dash.kpi.trackingAnomalies": "Tracking anomalies",
+  "dash.kpi.reportedPosts": "Reported posts",
+  "dash.kpi.sellerApplications": "Seller applications",
+  "dash.trend.title": "Last 14 days",
+  "dash.trend.aria": "Line chart of daily counts for the last 14 days",
+  "security.title": "Security",
+  "security.totp.title": "Authenticator app (TOTP)",
+  "security.totp.intro": "Scan the QR code with an authenticator app, then enter the 6-digit code it shows.",
+  "security.totp.qrAlt": "QR code for the authenticator app",
+  "security.totp.start": "Start setup",
+  "security.totp.secret": "Manual key",
+  "security.totp.code": "6-digit code",
+  "security.totp.confirm": "Verify and turn on",
+  "security.totp.enabled": "An authenticator app is on for this account.",
+  "security.recovery.title": "Recovery codes",
+  "security.recovery.intro": "Each code works once, for sign-in when the app is not available. Store them safely. They are shown only now.",
+  "security.recovery.done": "I have saved these codes",
+  "security.passkey.title": "Passkey",
+  "security.passkey.intro": "Sign in with this device's fingerprint, face unlock or a security key.",
+  "security.passkey.add": "Register a passkey",
+  "security.passkey.done": "Passkey registered.",
+  "ao": {
+    "tab": {
+      "all": "All orders",
+      "MISSING_ENTRY": "Not entered",
+      "NOT_COLLECTED_48H": "Not collected (48h)",
+      "DELIVERED_NO_COLLECTION": "Delivered without collection",
+      "DUPLICATE_TRACKING": "Duplicate tracking"
+    },
+    "type": {
+      "MISSING_ENTRY": "Tracking number missing past dispatch deadline",
+      "NOT_COLLECTED_48H": "No carrier collection 48 hours after invoice entry",
+      "DELIVERED_NO_COLLECTION": "Delivered without a collection record",
+      "DUPLICATE_TRACKING": "Same tracking number used by another order"
+    },
+    "orderNo": "Order number",
+    "trackingNo": "Tracking number",
+    "sellerId": "Seller ID",
+    "search": "Search",
+    "none": "None",
+    "anomalyEmpty": "No anomalies in this category",
+    "elapsed": "{hours} h",
+    "sellerDetail": "Seller detail"
+  },
+  "pts": {
+    "title": "Points",
+    "unit": "P",
+    "totals": {
+      "issued": "Issued",
+      "used": "Used",
+      "expired": "Expired",
+      "reclaimed": "Reclaimed"
+    },
+    "policy": {
+      "title": "Points policy",
+      "save": "Save policy",
+      "saved": "Policy saved",
+      "minUsePoints": "Minimum use (P)",
+      "reviewTextPoints": "Text review (P)",
+      "reviewPhotoPoints": "Photo review (P)",
+      "reviewMinChars": "Minimum review characters",
+      "ootdPoints": "OOTD post (P)",
+      "commentPoints": "Comment (P)",
+      "commentDailyMax": "Daily comment cap",
+      "reclaimWindowDays": "Reclaim window (days)",
+      "expiryMonths": "Validity (months)"
+    },
+    "member": {
+      "title": "Member points",
+      "id": "Member public ID",
+      "search": "Look up"
+    },
+    "adjust": {
+      "points": "Points",
+      "reason": "Reason (required)",
+      "grant": "Grant",
+      "reclaim": "Reclaim"
+    },
+    "reclaim": {
+      "title": "Reclaim points",
+      "body": "Reclaim {points} P from this member. The reason is kept in the audit log."
+    },
+    "history": {
+      "title": "Points history",
+      "empty": "No entries yet"
+    },
+    "adjustments": {
+      "title": "Manual adjustments"
+    },
+    "direction": {
+      "GRANT": "Granted",
+      "RECLAIM": "Reclaimed"
+    },
+    "kind": {
+      "EARN_PURCHASE": "Purchase",
+      "EARN_CHECKIN": "Check-in",
+      "EARN_REFERRAL": "Referral",
+      "EARN_PRICE_PROTECTION": "Price protection",
+      "EARN_REVIEW": "Review",
+      "EARN_OOTD": "OOTD post",
+      "EARN_COMMENT": "Comment",
+      "EARN_ADMIN": "Manual grant",
+      "SPEND_CHECKOUT": "Used at checkout",
+      "EXPIRE": "Expired",
+      "REVERSE_EARN": "Reclaimed",
+      "RESTORE_SPEND": "Restored"
+    }
+  },
+  "cmod": {
+    "kind": {
+      "OOTD": "OOTD post",
+      "QUESTION": "Question"
+    },
+    "reports": "{count} reports",
+    "status": {
+      "VISIBLE": "Visible",
+      "HIDDEN": "Hidden",
+      "DELETED": "Deleted"
+    },
+    "hide": "Hide",
+    "restore": "Restore",
+    "delete": "Delete",
+    "restrict7": "Restrict posting 7 days",
+    "suspend": "Suspend posting",
+    "sanction": {
+      "POSTING_RESTRICTED": {
+        "title": "Restrict posting for 7 days",
+        "body": "The author cannot post or comment for 7 days. Give the reason; it is kept in the audit log.",
+        "confirm": "Restrict 7 days"
+      },
+      "SUSPENDED": {
+        "title": "Suspend community posting",
+        "body": "The author cannot post or comment until staff lift the suspension. Give the reason; it is kept in the audit log.",
+        "confirm": "Suspend"
+      }
+    },
+    "title": "Community moderation",
+    "empty": "No reported or hidden posts"
   }
 }

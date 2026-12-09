@@ -26,19 +26,19 @@ test.describe("flow 10: inquiry chat, 24h no reply, admin escalation", () => {
   });
 
   test("step 2 · Inquiry chat room (translated), product card pinned", async ({ page }) => {
-    test.fixme(true, "Buyer chat room is Expo-only (apps/customer qna/inbox); no Playwright target");
+    test.fixme(true, "Buyer chat room is in apps/customer ( qna/inbox); not in demo export yet");
     await page.getByRole("region", { name: "Product" }).waitFor();
     await page.getByRole("button", { name: "Show original" }).first().waitFor();
   });
 
   test("step 3 · View original message", async ({ page }) => {
-    test.fixme(true, "Buyer chat original-message toggle is Expo-only; no Playwright target");
+    test.fixme(true, "Buyer chat original-message toggle is in apps/customer; not in demo export yet");
     await page.getByRole("button", { name: "Show original" }).first().click();
     await page.getByText("Original").first().waitFor();
   });
 
   test("step 4 · Seller inquiry chat (reply in Korean, buyer text translated)", async ({ page }) => {
-    test.fixme(true, "Seller center chat is Expo-only (apps/customer seller tabs); no Playwright target");
+    test.fixme(true, "Seller center chat is in apps/customer ( seller tabs); not in demo export yet");
     await page.getByRole("textbox", { name: "Reply" }).fill("Thank you for your question");
     await page.getByRole("button", { name: "Send" }).click();
   });
@@ -62,7 +62,7 @@ test.describe("flow 10 · step 6: admin overdue seller chats", () => {
   test("step 6 · Admin: seller unresponsive chats (overdue)", async ({ page }) => {
     // Overdue seller-chat list is the console "Chat escalations" screen (/chat/escalations); the API is mocked.
     await page.route("**/v1/admin/me", (route) =>
-      cors(route, 200, { id: "staff-1", email: "ops@kovil.example", role: "STAFF" }),
+      cors(route, 200, { id: "staff-1", displayName: "Ops", roles: ["STAFF"], mfaEnrolled: true }),
     );
     await page.route("**/v1/me/permissions", (route) =>
       cors(route, 200, { permissions: ["chat:escalation:read"] }),
