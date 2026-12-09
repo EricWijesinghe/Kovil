@@ -913,6 +913,14 @@
       "approve": "Approve",
       "reject": "Reject",
       "rejectReason": "Rejection reason (required)",
+      "rejectTitle": "Reject application",
+      "rejectBody": "The seller sees this reason on their application. Pick a preset or write your own.",
+      "reasonPreset": {
+        "missingDocs": { "label": "Missing documents", "text": "A required document is missing. Please upload it again." },
+        "nameMismatch": { "label": "Name mismatch", "text": "The business name does not match the registration document." },
+        "bannedCategory": { "label": "Banned category", "text": "The products you listed are in a category that cannot be sold here." },
+        "other": { "label": "Other", "text": "" }
+      },
       "kyc": {
         "level": "Tier",
         "bizReg": "Business reg. no.",
@@ -2234,6 +2242,27 @@
     "reasonLabel": "Reason (required)",
     "reasonRequired": "Enter a reason to continue.",
     "cancel": "Cancel"
+  },
+  "sellerWithdraw": {
+    "title": "Leave the platform",
+    "checkTitle": "Check before you leave",
+    "checkHint": "You can request to leave once all of these are finished. Your products become invisible to shoppers as soon as you request.",
+    "clear": "Nothing is open. You can request to leave now.",
+    "blockers": {
+      "orders": "{count} open orders",
+      "claims": "{count} open claims",
+      "settlementHolds": "{count} settlement holds"
+    },
+    "requestedTitle": "Leave request received",
+    "requestedBody": "Requested on {date}. Your products stay hidden until the request is processed.",
+    "submit": "Request to leave",
+    "loadFailed": "Could not load the leave status.",
+    "retry": "Try again",
+    "errors": {
+      "blocked": "Some orders, claims or settlements are still open. Finish them first.",
+      "alreadyRequested": "A leave request is already open.",
+      "failed": "Could not send the request. Try again."
+    }
   },
   "sellerStaff": {
     "title": "Staff and permissions",
