@@ -72,8 +72,11 @@ public final class AuthDtos {
   public record KakaoSignIn(
       @NotBlank @Size(max = 2048) String code, @NotBlank @Size(max = 2048) String redirectUri) {}
 
-  /** kakaoClientId is null while Kakao is dormant, so the app hides the button. */
-  public record SignInOptions(String kakaoClientId) {}
+  /** Native id_token from the Google or Apple SDK. */
+  public record IdTokenSignIn(@NotBlank @Size(max = 4096) String idToken) {}
+
+  /** A client id is null while its provider is dormant, so the app hides the button. */
+  public record SignInOptions(String kakaoClientId, String googleClientId, String appleClientId) {}
 
   public record StaffChallengeRequest(
       @NotBlank @Email String email, @Size(max = 2048) String turnstileToken) {}
