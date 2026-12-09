@@ -30,6 +30,8 @@ function item(id: string, productId: string, size: string, color: string, qty: n
     qty,
     unitPriceKrw,
     lineTotalKrw: unitPriceKrw * qty,
+    status: "PREPARING",
+    shipment: null,
   };
 }
 
