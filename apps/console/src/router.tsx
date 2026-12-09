@@ -12,11 +12,14 @@ import { LoginPage } from "./auth/LoginPage";
 import { Loading } from "./ui/primitives";
 import { t } from "./i18n/useT";
 import { DashboardScreen } from "./screens/Dashboard";
+import { SecurityScreen } from "./screens/Security";
 import { ReviewQueueScreen, ReviewDetailScreen } from "./screens/Review";
 import { TodayProductsScreen } from "./screens/TodayProducts";
 import { SellersScreen } from "./screens/Sellers";
 import { SellerDetailScreen } from "./screens/SellerDetail";
 import { OrdersScreen } from "./screens/Orders";
+import { PointsScreen } from "./screens/Points";
+import { CommunityScreen } from "./screens/Community";
 import { UsersScreen } from "./screens/Users";
 import { AdminAccountsScreen } from "./screens/AdminAccounts";
 import { AuditScreen } from "./screens/Audit";
@@ -95,10 +98,13 @@ const routeTree = rootRoute.addChildren([
   route("/", DashboardScreen, "dashboard"),
   route("/review", ReviewQueueScreen, "review"),
   route("/products/today", TodayProductsScreen, "review"),
+  route("/security", SecurityScreen, "security"),
   route("/review/$id", ReviewDetailScreen, "review"),
   route("/sellers", SellersScreen, "sellers"),
   route("/sellers/$id", SellerDetailScreen, "sellers"),
   route("/orders", OrdersScreen, "orders"),
+  route("/points", PointsScreen, "points"),
+  route("/community", CommunityScreen, "community"),
   route("/review-reports", ReviewReportsScreen, "reviewReports"),
   route("/seller-applications", SellerApplicationsScreen, "sellerApplications"),
   route("/returns", ReturnsScreen, "returns"),

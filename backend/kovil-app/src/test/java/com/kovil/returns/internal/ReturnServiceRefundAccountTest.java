@@ -102,6 +102,37 @@ class ReturnServiceRefundAccountTest {
     assertThat(captor.getValue().refundAccountEnc()).isNull();
   }
 
+  @Test
+  void claimStoresChangedMindReasonAndTheBuyersNote() {
+    when(payments.refundAccountRequired(ORDER)).thenReturn(false);
+
+    assertThatThrownBy(
+            () -> service.request(1L, ORDER, reasonRequest(ReturnReason.CHANGED_MIND, "Too big")))
+        .isInstanceOf(ApiException.class);
+
+    ArgumentCaptor<NewReturn> captor = ArgumentCaptor.forClass(NewReturn.class);
+    verify(repo).insert(captor.capture());
+    assertThat(captor.getValue().reason()).isEqualTo(ReturnReason.CHANGED_MIND);
+    assertThat(captor.getValue().note()).isEqualTo("Too big");
+  }
+
+  @Test
+  void arrivedLateNeedsNoPhotoAndIsStored() {
+    when(payments.refundAccountRequired(ORDER)).thenReturn(false);
+
+    assertThatThrownBy(
+            () -> service.request(1L, ORDER, reasonRequest(ReturnReason.ARRIVED_LATE, null)))
+        .isInstanceOf(ApiException.class);
+
+    ArgumentCaptor<NewReturn> captor = ArgumentCaptor.forClass(NewReturn.class);
+    verify(repo).insert(captor.capture());
+    assertThat(captor.getValue().reason()).isEqualTo(ReturnReason.ARRIVED_LATE);
+  }
+
+  private static CreateReturnRequest reasonRequest(ReturnReason reason, String note) {
+    return new CreateReturnRequest(LINE, ReturnKind.RETURN, reason, note, 1, null, List.of(), null);
+  }
+
   private static RefundAccountBody account() {
     return new RefundAccountBody("088", "1101234567890", "Kim Minsu");
   }

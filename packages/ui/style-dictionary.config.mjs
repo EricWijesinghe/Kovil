@@ -23,9 +23,10 @@ const CSS_CONSOLE = {
   "console-side": "#1f1f1f",
   "console-side-text": "#ffffff",
   "console-side-muted": "#b3b3b3",
+  "console-side-line": "rgb(255 255 255 / 0.12)",
   "console-side-hover": "rgb(255 255 255 / 0.08)",
-  "console-side-active": "#ff3e8a",
-  "admin-chip": "#f04438",
+  "console-side-active": "#c2185b",
+  "admin-chip": "#b42318",
 };
 
 /** Resolved-value :root block appended to tokens.css; throws on a missing path so the build fails closed. */
