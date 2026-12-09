@@ -5,10 +5,12 @@ import { useT } from "../i18n";
 /** Kakao callback route; must match the redirect URI registered in Kakao Developers. */
 export const KAKAO_REDIRECT_URI = "kovil://auth/kakao";
 
-/** Order is fixed by the spec: Google, Kakao, Apple, Email. */
+/**
+ * Spec order: Google, Kakao, Apple, Email. A provider shows only when the backend reports it configured;
+ * Google and Apple have no client flow in the app yet, so they stay hidden rather than showing dead buttons.
+ */
 export function SocialSignIn({ kakaoClientId, onEmail }: { kakaoClientId: string | null; onEmail: () => void }) {
   const { t } = useT();
-  const soon = t("auth.social.notAvailable");
   const openKakao = () => {
     if (!kakaoClientId) return;
     const query = `client_id=${encodeURIComponent(kakaoClientId)}&redirect_uri=${encodeURIComponent(KAKAO_REDIRECT_URI)}&response_type=code`;
@@ -16,13 +18,7 @@ export function SocialSignIn({ kakaoClientId, onEmail }: { kakaoClientId: string
   };
   return (
     <View style={{ gap: space.sm }}>
-      <Button label={`${t("auth.social.google")} · ${soon}`} kind="glass" disabled onPress={undefined} />
-      {kakaoClientId ? (
-        <Button label={t("auth.social.kakao")} kind="glass" onPress={openKakao} />
-      ) : (
-        <Button label={`${t("auth.social.kakao")} · ${soon}`} kind="glass" disabled onPress={undefined} />
-      )}
-      <Button label={`${t("auth.social.apple")} · ${soon}`} kind="glass" disabled onPress={undefined} />
+      {kakaoClientId ? <Button label={t("auth.social.kakao")} kind="glass" onPress={openKakao} /> : null}
       <Button label={t("auth.social.email")} kind="glass" onPress={onEmail} />
     </View>
   );
