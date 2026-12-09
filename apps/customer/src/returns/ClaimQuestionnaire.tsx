@@ -4,16 +4,17 @@ import { StyleSheet, View } from "react-native";
 import type { OrderItem } from "../api/commerceTypes";
 import type { ReturnKind, ReturnReason } from "../api/returns";
 import { useT } from "../i18n";
-import { canContinue, claimSteps, shippingPayer, type ClaimStep, type ReturnDraft } from "./claimSteps";
+import { MAX_CLAIM_PHOTOS, canContinue, claimSteps, shippingPayer, type ClaimStep, type ReturnDraft } from "./claimSteps";
 import { ChipGroup } from "./ReturnOptions";
 import { RETURN_REASONS } from "./policy";
 
 const KINDS: readonly ReturnKind[] = ["RETURN", "EXCHANGE"];
 
 /** One claim questionnaire step; the outcome step renders the host's `outcome` content (qty, size, refund, submit). */
-export function ClaimQuestionnaire({ items, line, draft, step, index, onChange, onBack, onNext, outcome }: {
+export function ClaimQuestionnaire({ items, line, draft, step, index, onChange, onBack, onNext, outcome, canAttachPhotos, onAttachPhotos }: {
   items: OrderItem[]; line: OrderItem; draft: ReturnDraft; step: ClaimStep; index: number;
   onChange: (patch: Partial<ReturnDraft>) => void; onBack: () => void; onNext: () => void; outcome: ReactNode;
+  canAttachPhotos: boolean; onAttachPhotos: () => void;
 }) {
   const { t } = useT();
   const total = claimSteps(draft.reason).length;
@@ -31,7 +32,7 @@ export function ClaimQuestionnaire({ items, line, draft, step, index, onChange, 
               text={(k) => t(`returns.kind.${k}`)} onPick={(kind) => onChange({ kind })} />
           ) : null}
           {step === "reason" ? <ReasonStep draft={draft} onChange={onChange} /> : null}
-          {step === "photos" ? <PhotosStep /> : null}
+          {step === "photos" ? <PhotosStep count={draft.photoMediaIds.length} canAttach={canAttachPhotos} onAttach={onAttachPhotos} /> : null}
         </GlassCard>
       )}
       {step === "outcome" ? null : (
@@ -57,14 +58,15 @@ function ReasonStep({ draft, onChange }: { draft: ReturnDraft; onChange: (patch:
   );
 }
 
-/** Defect and wrong item cannot continue without photos (C-33); the upload path is not wired yet. */
-function PhotosStep() {
+/** Defect and wrong item cannot continue without photos (C-33). Up to five; uploads run in the host. */
+function PhotosStep({ count, canAttach, onAttach }: { count: number; canAttach: boolean; onAttach: () => void }) {
   const { t } = useT();
   return (
     <>
       <Txt variant="title">{t("returns.claim.photosTitle")}</Txt>
       <Txt tone={color.danger}>{t("returns.claim.photosRequired")}</Txt>
-      <Button label={t("returns.photos")} kind="glass" disabled />
+      <Txt variant="caption" dim>{`${count}/${MAX_CLAIM_PHOTOS}`}</Txt>
+      <Button label={t("returns.photos")} kind="glass" disabled={!canAttach} onPress={onAttach} />
     </>
   );
 }
