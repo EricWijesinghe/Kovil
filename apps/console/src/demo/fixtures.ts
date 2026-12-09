@@ -1,5 +1,4 @@
 import type { AdminMeDto, AdminOrderItem, AdminUserDto, AuditEntry, KpiSummary, Page, Payout, ReconciliationReport, ReviewDetail, ReviewItem, SellerItem, SettingItem } from "../api/types";
-import type { CampaignView, CreativeSummary, VariantResult } from "../api/ads";
 import type { BodyBlock, PageItem } from "../api/cms";
 import type { FeatureFlag } from "../api/flags";
 import type { CouponView } from "../api/promo";
@@ -134,21 +133,8 @@ export const FUNNEL: FunnelReport = {
   ],
 };
 
-export const CAMPAIGNS: CampaignView[] = [
-  { id: "c-310", name: "Winter gift edit (home)", ownerType: "STAFF", ownerId: "u-staff", partnerId: null, pricingModel: "CPC", bidKrw: 180, cpaCapKrw: null, budgetKrw: 4000000, spentKrw: 2810000, pacing: "EVEN", startAt: at(1, "00:00"), endAt: at(31, "23:59"), status: "ACTIVE" },
-  { id: "c-308", name: "Hanji launch banner", ownerType: "SELLER", ownerId: "s-12", partnerId: null, pricingModel: "FIXED", bidKrw: 900000, cpaCapKrw: null, budgetKrw: 900000, spentKrw: 900000, pacing: "ASAP", startAt: at(2, "00:00"), endAt: at(5, "23:59"), status: "ENDED" },
-  { id: "c-312", name: "Textile spotlight", ownerType: "PARTNER", ownerId: "pt-4", partnerId: "pt-4", pricingModel: "CPA", bidKrw: 0, cpaCapKrw: 6000, budgetKrw: 2400000, spentKrw: 0, pacing: "EVEN", startAt: at(10, "00:00"), endAt: at(20, "23:59"), status: "DRAFT" },
-];
 
-export const CREATIVES: CreativeSummary[] = [
-  { id: "cr-1", kind: "BLOCK", variant: "A", locale: "ko", review: "APPROVED", impressions: 58210, clicks: 1904, payload: { headline: "겨울 선물, 손으로 빚은 것들", cta: "둘러보기", imageUrl: swatch(28, "A"), ctaUrl: "/ko/products" } },
-  { id: "cr-2", kind: "BLOCK", variant: "B", locale: "ko", review: "REVIEW", impressions: 21040, clicks: 655, payload: { headline: "오늘만 무료배송", cta: "지금 보기", imageUrl: swatch(200, "B"), ctaUrl: "/ko/sell" } },
-];
 
-export const VARIANTS: VariantResult[] = [
-  { variant: "A", impressions: 58210, clicks: 1904, conversions: 96, spendKrw: 342720, ctr: 0.0327, cvr: 0.0504 },
-  { variant: "B", impressions: 21040, clicks: 655, conversions: 24, spendKrw: 117900, ctr: 0.0311, cvr: 0.0366 },
-];
 
 const BLOCKS: BodyBlock[] = [
   { type: "heading", text: "Winter gift edit" },
@@ -201,7 +187,6 @@ export const DEMO_ORDERS_PAGE: Page<AdminOrderItem> = page(ORDERS);
 export const DEMO_SELLERS_PAGE: Page<SellerItem> = page(SELLERS);
 export const DEMO_REPORTS_PAGE: Page<ReportView> = page(REPORTS);
 export const DEMO_APPLICATIONS_PAGE: Page<SellerApplication> = page(APPLICATIONS);
-export const DEMO_CAMPAIGNS_PAGE: Page<CampaignView> = page(CAMPAIGNS);
 
 const TRUST_ID = (n: number) => `0b9c2e4a-1f3d-4c8e-9a71-5d2e8f0c7a${String(n).padStart(2, "0")}`;
 

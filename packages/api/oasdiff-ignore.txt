@@ -7,3 +7,27 @@ POST /v1/admin/trust/sanctions request body became required
 GET /v1/me/inbox added the new `REFUND` enum value to the `items/items/kind` response property for the response status `200`
 # Review report hold (관-10, 공-04): additive NOT_OWN_PHOTO reason on the admin report queue. Console ships in the same release; older consoles show the raw key (accepted risk).
 GET /v1/admin/review-reports added the new `NOT_OWN_PHOTO` enum value to the `items/items/reason` response property for the response status `200`
+
+# Ads and live removed from every phase (ADR-065/066, 확-01..09). Ad endpoints were never released, so no client breaks.
+GET /v1/admin/ads/campaigns API path removed without deprecation
+GET /v1/admin/ads/campaigns/{id}/ab-results API path removed without deprecation
+GET /v1/admin/ads/campaigns/{id}/creatives API path removed without deprecation
+GET /v1/ads/frames/{serveId} API path removed without deprecation
+GET /v1/ads/launch API path removed without deprecation
+GET /v1/ads/serve API path removed without deprecation
+GET /v1/seller/ads/campaigns API path removed without deprecation
+GET /v1/seller/ads/campaigns/{id}/creatives API path removed without deprecation
+GET /v1/seller/ads/campaigns/{id}/stats API path removed without deprecation
+GET /v1/seller/analytics/ad-spend API path removed without deprecation
+PATCH /v1/admin/ads/campaigns/{id} API path removed without deprecation
+PATCH /v1/seller/ads/campaigns/{id} API path removed without deprecation
+POST /v1/admin/ads/campaigns API path removed without deprecation
+POST /v1/admin/ads/campaigns/{id}/creatives API path removed without deprecation
+POST /v1/admin/ads/campaigns/{id}/flights API path removed without deprecation
+POST /v1/admin/ads/conversions API path removed without deprecation
+POST /v1/admin/ads/creatives/{id}/review API path removed without deprecation
+POST /v1/ads/events API path removed without deprecation
+POST /v1/ads/launch/events API path removed without deprecation
+POST /v1/seller/ads/campaigns API path removed without deprecation
+POST /v1/seller/ads/campaigns/{id}/creatives API path removed without deprecation
+PUT /v1/admin/ads/campaigns/{id}/status API path removed without deprecation

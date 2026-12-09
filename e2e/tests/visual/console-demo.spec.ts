@@ -16,7 +16,7 @@ const DEMO_PORT = 4174;
 const DEMO_URL = `http://127.0.0.1:${DEMO_PORT}`;
 const BLOCKING = new Set(["critical", "serious"]);
 
-const ROUTES = ["/", "/review", "/orders", "/payouts", "/ads/campaigns", "/cms/pages", "/flags", "/fraud", "/support", "/trust", "/trust/takedowns", "/media/moderation"];
+const ROUTES = ["/", "/review", "/orders", "/payouts", "/cms/pages", "/flags", "/fraud", "/support", "/trust", "/trust/takedowns", "/media/moderation"];
 const SHOTS: Array<{ role: "STAFF" | "ADMIN" | "DEVELOPER"; path: string; viewport: "desktop" | "mobile"; locale: "en" | "ko" }> = [
   ...ROUTES.map((path) => ({ role: "ADMIN" as const, path, viewport: "desktop" as const, locale: "en" as const })),
   { role: "STAFF", path: "/", viewport: "desktop", locale: "ko" },

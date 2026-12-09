@@ -30,11 +30,11 @@ class FeatureFlagControllerTest {
   void validUpdateSavesAsActorAndReturnsRow() {
     FeatureFlag saved =
         new FeatureFlag(
-            "ads.sponsored_labels", true, 50, List.of(), List.of(), false, Instant.EPOCH, null);
+            "promo.sample_flag", true, 50, List.of(), List.of(), false, Instant.EPOCH, null);
     when(service.save(any(), any())).thenReturn(saved);
 
     AdminFlagDtos.FlagResponse out =
-        controller.update(caller, "ads.sponsored_labels", update(50, List.of()));
+        controller.update(caller, "promo.sample_flag", update(50, List.of()));
 
     assertThat(out.rolloutPct()).isEqualTo(50);
     verify(service).save(any(), any());
@@ -48,13 +48,13 @@ class FeatureFlagControllerTest {
 
   @Test
   void rolloutAboveHundredIsRejected() {
-    assertThatThrownBy(() -> controller.update(caller, "ads.x", update(101, List.of())))
+    assertThatThrownBy(() -> controller.update(caller, "promo.x", update(101, List.of())))
         .isInstanceOf(ProblemException.class);
   }
 
   @Test
   void unknownRoleIsRejected() {
-    assertThatThrownBy(() -> controller.update(caller, "ads.x", update(10, List.of("GOD"))))
+    assertThatThrownBy(() -> controller.update(caller, "promo.x", update(10, List.of("GOD"))))
         .isInstanceOf(ProblemException.class);
   }
 
@@ -62,7 +62,7 @@ class FeatureFlagControllerTest {
   void nullTargetListIsRejected() {
     FlagUpdate body = new FlagUpdate(true, 10, null, List.of(), false);
 
-    assertThatThrownBy(() -> controller.update(caller, "ads.x", body))
+    assertThatThrownBy(() -> controller.update(caller, "promo.x", body))
         .isInstanceOf(ProblemException.class);
   }
 
