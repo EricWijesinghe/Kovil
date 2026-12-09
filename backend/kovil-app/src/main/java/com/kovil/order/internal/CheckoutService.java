@@ -7,6 +7,7 @@ import com.kovil.cart.api.CartLine;
 import com.kovil.catalog.api.CatalogSkuApi;
 import com.kovil.catalog.api.SkuSnapshot;
 import com.kovil.inventory.api.InventoryApi;
+import com.kovil.order.api.OrderDtos.BuyNowLine;
 import com.kovil.order.api.OrderDtos.CheckoutOrder;
 import com.kovil.order.api.OrderDtos.CheckoutPreview;
 import com.kovil.order.api.OrderDtos.ResumableCheckout;
@@ -89,15 +90,28 @@ public class CheckoutService {
 
   @Transactional
   public CheckoutOrder create(long buyerId, UUID addressId, List<UUID> couponIds, long points) {
-    if (addressId == null) {
-      throw new ApiException(
-          HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.VALIDATION_FAILED, "addressId is required");
-    }
-    if (points < 0) {
-      throw new ApiException(
-          HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.VALIDATION_FAILED, "points must be >= 0");
-    }
-    List<CartLine> lines = checkoutLines(buyerId);
+    requireAddressAndPoints(addressId, points);
+    return place(buyerId, addressId, couponIds, points, checkoutLines(buyerId), true);
+  }
+
+  /**
+   * Buy-now: checks out only the given lines, priced from the catalog like a cart. The server cart
+   * is neither read nor cleared, so the buyer's cart survives the order.
+   */
+  @Transactional
+  public CheckoutOrder createBuyNow(
+      long buyerId, UUID addressId, List<UUID> couponIds, long points, List<BuyNowLine> items) {
+    requireAddressAndPoints(addressId, points);
+    return place(buyerId, addressId, couponIds, points, buyNowLines(items), false);
+  }
+
+  private CheckoutOrder place(
+      long buyerId,
+      UUID addressId,
+      List<UUID> couponIds,
+      long points,
+      List<CartLine> lines,
+      boolean fromCart) {
     Map<Long, SkuSnapshot> skus = skusOf(lines);
     Map<Long, Long> deals = timeDeals.activeDealPrices(buyerId, skus.keySet());
     PricedCart priced = CheckoutPricing.price(lines, CheckoutPricing.withDealPrices(skus, deals));
@@ -128,7 +142,9 @@ public class CheckoutService {
         total,
         expires);
     writeGroups(orderId, priced);
-    cart.clear(buyerId);
+    if (fromCart) {
+      cart.clear(buyerId);
+    }
     String name = orderName(priced);
     // Throws when Toss is dormant, so the transaction rolls back: stock, coupons and cart stay as
     // they were.
@@ -143,11 +159,20 @@ public class CheckoutService {
    */
   @Transactional(readOnly = true)
   public CheckoutPreview preview(long buyerId, List<UUID> couponIds, long points) {
-    if (points < 0) {
-      throw new ApiException(
-          HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.VALIDATION_FAILED, "points must be >= 0");
-    }
-    List<CartLine> lines = checkoutLines(buyerId);
+    requirePoints(points);
+    return quote(buyerId, couponIds, points, checkoutLines(buyerId));
+  }
+
+  /** Buy-now quote: same rules as {@link #preview}, for the given lines only. */
+  @Transactional(readOnly = true)
+  public CheckoutPreview previewBuyNow(
+      long buyerId, List<UUID> couponIds, long points, List<BuyNowLine> items) {
+    requirePoints(points);
+    return quote(buyerId, couponIds, points, buyNowLines(items));
+  }
+
+  private CheckoutPreview quote(
+      long buyerId, List<UUID> couponIds, long points, List<CartLine> lines) {
     PricedCart priced = CheckoutPricing.price(lines, pricedSkus(buyerId, lines));
     List<PromoApi.Line> promoCart = promoLines(priced);
     List<UUID> chosen =
@@ -226,6 +251,68 @@ public class CheckoutService {
                                     "Item is no longer sold")),
                     line.qty()))
         .toList();
+  }
+
+  private static void requireAddressAndPoints(UUID addressId, long points) {
+    if (addressId == null) {
+      throw new ApiException(
+          HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.VALIDATION_FAILED, "addressId is required");
+    }
+    requirePoints(points);
+  }
+
+  private static void requirePoints(long points) {
+    if (points < 0) {
+      throw new ApiException(
+          HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.VALIDATION_FAILED, "points must be >= 0");
+    }
+  }
+
+  /**
+   * Same per-line limit as the cart (CartService.MAX_QTY); a buy-now order is bounded in lines too.
+   */
+  static final int BUY_NOW_MAX_QTY = 99;
+
+  static final int BUY_NOW_MAX_LINES = 20;
+
+  /**
+   * Resolves buy-now lines to internal SKUs. Quantities are bounded and duplicates merged. A SKU
+   * that is unknown or not purchasable is NOT_FOUND, as in the cart. Stock is checked by the hold.
+   */
+  List<CartLine> buyNowLines(List<BuyNowLine> items) {
+    if (items.size() > BUY_NOW_MAX_LINES) {
+      throw new ApiException(
+          HttpStatus.UNPROCESSABLE_CONTENT,
+          ErrorCode.VALIDATION_FAILED,
+          "at most " + BUY_NOW_MAX_LINES + " items");
+    }
+    Map<Long, Integer> qty = new LinkedHashMap<>();
+    for (BuyNowLine item : items) {
+      if (item == null || item.skuId() == null) {
+        throw new ApiException(
+            HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.VALIDATION_FAILED, "skuId is required");
+      }
+      if (item.qty() < 1 || item.qty() > BUY_NOW_MAX_QTY) {
+        throw new ApiException(
+            HttpStatus.UNPROCESSABLE_CONTENT,
+            ErrorCode.VALIDATION_FAILED,
+            "qty must be between 1 and " + BUY_NOW_MAX_QTY);
+      }
+      SkuSnapshot sku =
+          catalog
+              .findByPublicId(item.skuId())
+              .filter(SkuSnapshot::purchasable)
+              .orElseThrow(
+                  () -> new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Not found"));
+      int total = qty.merge(sku.skuId(), item.qty(), Integer::sum);
+      if (total > BUY_NOW_MAX_QTY) {
+        throw new ApiException(
+            HttpStatus.UNPROCESSABLE_CONTENT,
+            ErrorCode.VALIDATION_FAILED,
+            "qty must be between 1 and " + BUY_NOW_MAX_QTY);
+      }
+    }
+    return qty.entrySet().stream().map(e -> new CartLine(e.getKey(), e.getValue())).toList();
   }
 
   private List<CartLine> checkoutLines(long buyerId) {

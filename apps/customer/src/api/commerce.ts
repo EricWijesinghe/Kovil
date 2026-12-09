@@ -22,8 +22,20 @@ export const mergeGuestCart = (token: string, items: { skuId: string; qty: numbe
 export const removeCartItem = (token: string, skuId: string) =>
   apiRequest<Cart>(`/v1/cart/items/${encodeURIComponent(skuId)}`, { method: "DELETE", token });
 
-export const createCheckout = (token: string, addressId: string, idempotencyKey: string, couponIds: string[] = [], points = 0) =>
-  apiRequest<CheckoutOrder>("/v1/orders", { method: "POST", token, body: { addressId, couponIds, points }, idempotencyKey });
+/** Buy-now line: a SKU public id and quantity. The server prices it; the cart is not touched. */
+export interface BuyNowItem {
+  skuId: string;
+  qty: number;
+}
+
+/** Without items, checks out the server cart. With items (buy-now), only those lines. */
+export const createCheckout = (token: string, addressId: string, idempotencyKey: string, couponIds: string[] = [], points = 0, items: BuyNowItem[] = []) =>
+  apiRequest<CheckoutOrder>("/v1/orders", {
+    method: "POST",
+    token,
+    body: items.length > 0 ? { addressId, couponIds, points, items } : { addressId, couponIds, points },
+    idempotencyKey,
+  });
 
 /** Unpaid orders whose payment can still be reopened (resume banner). */
 export const listResumableCheckouts = (token: string) =>

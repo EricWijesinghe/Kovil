@@ -14,7 +14,9 @@ import com.kovil.shared.idempotency.IdempotencyOutcome;
 import com.kovil.shared.idempotency.IdempotencyService;
 import com.kovil.shared.idempotency.IdempotentReplies;
 import com.kovil.shared.security.Actor;
+import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.CursorPage;
+import com.kovil.shared.web.ErrorCode;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -55,6 +57,23 @@ public class OrderController {
     this.json = json;
   }
 
+  /**
+   * Absent items means cart checkout. An explicit empty list is refused: a buy-now client that
+   * built an empty list by mistake must not fall through to checking out the whole cart.
+   */
+  private static List<OrderDtos.BuyNowLine> buyNowItems(List<OrderDtos.BuyNowLine> items) {
+    if (items == null) {
+      return List.of();
+    }
+    if (items.isEmpty()) {
+      throw new ApiException(
+          HttpStatus.UNPROCESSABLE_CONTENT,
+          ErrorCode.VALIDATION_FAILED,
+          "items must not be empty; omit items to check out the cart");
+    }
+    return items;
+  }
+
   @PostMapping
   @PreAuthorize(PLACE)
   public ResponseEntity<String> checkout(
@@ -64,7 +83,8 @@ public class OrderController {
     long buyer = Actor.from(authentication).userId();
     List<UUID> coupons = Objects.requireNonNullElse(request.couponIds(), List.of());
     long points = Objects.requireNonNullElse(request.points(), 0L);
-    String body = request.addressId() + "|" + coupons + "|" + points;
+    List<OrderDtos.BuyNowLine> items = buyNowItems(request.items());
+    String body = request.addressId() + "|" + coupons + "|" + points + "|" + items;
     IdempotencyOutcome outcome =
         idempotency.run(
             buyer,
@@ -75,7 +95,10 @@ public class OrderController {
                 IdempotentReplies.stored(
                     json,
                     HttpStatus.CREATED,
-                    checkout.create(buyer, request.addressId(), coupons, points)));
+                    items.isEmpty()
+                        ? checkout.create(buyer, request.addressId(), coupons, points)
+                        : checkout.createBuyNow(
+                            buyer, request.addressId(), coupons, points, items)));
     return IdempotentReplies.replay(outcome.response());
   }
 
@@ -83,10 +106,12 @@ public class OrderController {
   @PreAuthorize(PLACE)
   public CheckoutPreview preview(
       Authentication authentication, @RequestBody CheckoutPreviewRequest request) {
-    return checkout.preview(
-        Actor.from(authentication).userId(),
-        request.couponIds(),
-        Objects.requireNonNullElse(request.points(), 0L));
+    long buyer = Actor.from(authentication).userId();
+    long points = Objects.requireNonNullElse(request.points(), 0L);
+    List<OrderDtos.BuyNowLine> items = buyNowItems(request.items());
+    return items.isEmpty()
+        ? checkout.preview(buyer, request.couponIds(), points)
+        : checkout.previewBuyNow(buyer, request.couponIds(), points, items);
   }
 
   @GetMapping
