@@ -15,6 +15,7 @@ import com.kovil.shared.error.ProblemException;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.security.Role;
 import com.kovil.shared.security.StepUpVerifier;
+import org.springframework.context.ApplicationEventPublisher;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -32,9 +33,10 @@ class FeePolicyAdminServiceTest {
   private final FeePolicyAdminRepository repository = mock(FeePolicyAdminRepository.class);
   private final FeePolicyRepository policies = mock(FeePolicyRepository.class);
   private final StepUpVerifier stepUp = mock(StepUpVerifier.class);
+  private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
   private final FeePolicyAdminService service =
       new FeePolicyAdminService(
-          repository, policies, mock(AuditWriter.class), Clock.fixed(NOW, ZoneOffset.UTC), stepUp);
+          repository, policies, mock(AuditWriter.class), Clock.fixed(NOW, ZoneOffset.UTC), stepUp, events);
 
   @Test
   void paymentFeeChangeWithoutStepUpIsRejectedBeforeAnyWrite() {
