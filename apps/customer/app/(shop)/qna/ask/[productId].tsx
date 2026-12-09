@@ -6,6 +6,7 @@ import { askProductQuestion } from "../../../../src/api/qna";
 import { useT } from "../../../../src/i18n";
 import { questionErrorKey, QUESTION_MAX } from "../../../../src/qna/askDraft";
 import { useSession } from "../../../../src/session/SessionProvider";
+import { signInHref } from "../../../../src/auth/signInHref";
 
 /** Ask a seller a question about a product. Secret questions are visible only to the seller and staff. */
 export default function AskQuestionScreen() {
@@ -17,7 +18,7 @@ export default function AskQuestionScreen() {
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  if (!token) return <Redirect href="/sign-in" />;
+  if (!token) return <Redirect href={signInHref(`/(shop)/qna/ask/${productId}`)} />;
 
   const submit = async () => {
     const key = questionErrorKey(body);

@@ -51,10 +51,20 @@ class ChannelSender {
    */
   String send(
       NotifyChannel channel, QueuedMessage message, Recipient to, TemplateCatalog.Rendered text) {
+    return send(channel, message, to, text, false);
+  }
+
+  /** {@code afterAlimtalk}: AlimTalk was tried and failed, so email adds the app install guide. */
+  String send(
+      NotifyChannel channel,
+      QueuedMessage message,
+      Recipient to,
+      TemplateCatalog.Rendered text,
+      boolean afterAlimtalk) {
     return switch (channel) {
       case PUSH -> sendPush(message.userId(), text);
       case ALIMTALK -> sendAlimtalk(message, to, text);
-      case EMAIL -> sendEmail(message, to, text);
+      case EMAIL -> sendEmail(message, to, text, afterAlimtalk);
       case SMS -> deliver(Outbound.plain(channel, address(to, channel), text.title(), text.body()));
     };
   }
@@ -63,7 +73,8 @@ class ChannelSender {
    * Suppressed addresses fail fast so the chain moves on. Templated mail gets HTML; MARKETING mail
    * always carries a signed unsubscribe link (RFC 8058 header and footer).
    */
-  private String sendEmail(QueuedMessage message, Recipient to, TemplateCatalog.Rendered text) {
+  private String sendEmail(
+      QueuedMessage message, Recipient to, TemplateCatalog.Rendered text, boolean afterAlimtalk) {
     String address = address(to, NotifyChannel.EMAIL);
     if (suppressions.isSuppressed(address)) {
       throw new DeliveryException("address suppressed");
@@ -72,12 +83,16 @@ class ChannelSender {
     String link = marketing ? unsubscribe.link(message.userId()) : null;
     Optional<EmailTemplateKey> key = EmailTemplateKey.from(message.templateKey());
     if (key.isEmpty()) {
+      String body = text.body();
+      if (afterAlimtalk) {
+        body = body + "\n\n" + EmailRenderer.installGuide(message.locale());
+      }
       return deliver(
           new Outbound(
-              NotifyChannel.EMAIL, address, text.title(), text.body(), null, Map.of(), null, link));
+              NotifyChannel.EMAIL, address, text.title(), body, null, Map.of(), null, link));
     }
     EmailRenderer.Rendered mail =
-        emails.render(key.get(), message.locale(), message.variables(), link);
+        emails.render(key.get(), message.locale(), message.variables(), link, afterAlimtalk);
     return deliver(
         new Outbound(
             NotifyChannel.EMAIL,

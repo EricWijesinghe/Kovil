@@ -48,7 +48,7 @@ final class TemplateCatalog {
     map.put(TemplateKey.ORDER_PLACED, new Template("주문이 접수되었습니다", "주문번호 {orderNo}"));
     map.put(
         TemplateKey.SELLER_NEW_ORDER, new Template("새 주문이 들어왔습니다", "주문 {orderNo} 주문 확인이 필요합니다"));
-    map.put(TemplateKey.ORDER_RECEIPT, new Template("결제 영수증", "주문 {orderNo} 결제 영수증입니다"));
+    map.put(TemplateKey.ORDER_RECEIPT, new Template("결제 영수증", "주문 {orderNo} 결제 영수증입니다 ({method})"));
     map.put(
         TemplateKey.PAYMENT_CONFIRMED, new Template("결제가 완료되었습니다", "주문 {orderNo} 결제 금액 {amount}원"));
     map.put(
@@ -97,7 +97,8 @@ final class TemplateCatalog {
         TemplateKey.SELLER_NEW_ORDER,
         new Template("New order", "Order {orderNo} is waiting for your confirmation"));
     map.put(
-        TemplateKey.ORDER_RECEIPT, new Template("Payment receipt", "Receipt for order {orderNo}"));
+        TemplateKey.ORDER_RECEIPT,
+        new Template("Payment receipt", "Receipt for order {orderNo}, paid by {method}"));
     map.put(
         TemplateKey.PAYMENT_CONFIRMED,
         new Template("Payment confirmed", "Order {orderNo}: {amount} KRW paid"));
