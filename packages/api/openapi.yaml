@@ -2198,7 +2198,7 @@ paths:
   /v1/seller/dashboard/summary:
     get:
       operationId: getSellerDashboardSummary
-      summary: Own seller to-do counts (new orders, ship due, invoice missing, cancel requests, open claims, chats awaiting reply). No due-soon list: the ship deadline is not stored.
+      summary: "Own seller to-do counts (new orders, ship due, invoice missing, cancel requests, open claims, chats awaiting reply). No due-soon list: the ship deadline is not stored."
       x-permission: seller:order:read (own rows only)
       tags:
       - seller
