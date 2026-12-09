@@ -53,8 +53,14 @@ public final class OrderDtos {
 
   public record Shipment(String carrierCode, String trackingNo, Instant shippedAt) {}
 
+  /** cancelRequested: the buyer's open cancel request waits for this seller's decision (C-47). */
   public record SellerOrder(
-      UUID id, String status, long subtotalKrw, List<OrderItem> items, Shipment shipment) {}
+      UUID id,
+      String status,
+      long subtotalKrw,
+      List<OrderItem> items,
+      Shipment shipment,
+      boolean cancelRequested) {}
 
   public record Order(
       UUID id,
@@ -67,12 +73,27 @@ public final class OrderDtos {
       Instant createdAt,
       Instant paidAt,
       List<SellerOrder> sellers,
-      String cancelReason) {}
+      String cancelReason,
+      Instant cancelledAt) {}
 
   public record OrderSummary(
       UUID id, String orderNo, String status, long totalKrw, Instant createdAt) {}
 
   public record OrderCancelRequest(String reasonCode, RefundAccountBody refundAccount) {}
+
+  /** Buyer request to cancel a preparing order; the seller approves or rejects it (C-47). */
+  public record CancelRequestBody(String reasonCode) {}
+
+  /**
+   * Latest cancel request of an order. status is NONE when the buyer never asked; responseReason is
+   * SELLER_APPROVED, SELLER_REJECTED or ALREADY_SHIPPED once resolved.
+   */
+  public record CancelRequestView(
+      String status,
+      String reasonCode,
+      Instant requestedAt,
+      Instant respondedAt,
+      String responseReason) {}
 
   public record ShipmentRequest(String carrierCode, String trackingNo) {}
 

@@ -26,7 +26,7 @@ class OrderStatementRendererTest {
             15_000L,
             30_000L);
     SellerOrder seller =
-        new SellerOrder(UUID.randomUUID(), "DELIVERED", 30_000L, List.of(item), null);
+        new SellerOrder(UUID.randomUUID(), "DELIVERED", 30_000L, List.of(item), null, false);
     Order order =
         new Order(
             UUID.randomUUID(),
@@ -39,6 +39,7 @@ class OrderStatementRendererTest {
             Instant.EPOCH,
             Instant.EPOCH,
             List.of(seller),
+            null,
             null);
 
     String html = OrderStatementRenderer.render(order);

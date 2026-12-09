@@ -28,8 +28,9 @@ class OrderViews {
 
   Order detail(OrderRow o) {
     List<LineRow> lines = repo.lines(o.id());
+    boolean cancelRequested = repo.hasOpenCancelRequest(o.id());
     List<SellerOrder> sellers =
-        repo.sellerOrders(o.id()).stream().map(s -> seller(s, lines)).toList();
+        repo.sellerOrders(o.id()).stream().map(s -> seller(s, lines, cancelRequested)).toList();
     return new Order(
         o.id(),
         o.orderNo(),
@@ -41,23 +42,26 @@ class OrderViews {
         o.createdAt(),
         o.paidAt(),
         sellers,
-        repo.cancelReason(o.id()).orElse(null));
+        repo.cancelReason(o.id()).orElse(null),
+        repo.cancelledAt(o.id()).orElse(null));
   }
 
   SellerOrder sellerView(SellerOrderRow s) {
-    return seller(s, repo.lines(s.orderId()));
+    return seller(s, repo.lines(s.orderId()), repo.hasOpenCancelRequest(s.orderId()));
   }
 
   OrderSummary summary(OrderRow o) {
     return new OrderSummary(o.id(), o.orderNo(), o.status().name(), o.totalKrw(), o.createdAt());
   }
 
-  private static SellerOrder seller(SellerOrderRow s, List<LineRow> lines) {
+  private static SellerOrder seller(
+      SellerOrderRow s, List<LineRow> lines, boolean cancelRequested) {
     List<OrderItem> items =
         lines.stream().filter(l -> l.sellerOrderId().equals(s.id())).map(OrderViews::item).toList();
     Shipment shipment =
         s.shippedAt() == null ? null : new Shipment(s.carrierCode(), s.trackingNo(), s.shippedAt());
-    return new SellerOrder(s.id(), s.status().name(), s.subtotalKrw(), items, shipment);
+    return new SellerOrder(
+        s.id(), s.status().name(), s.subtotalKrw(), items, shipment, cancelRequested);
   }
 
   private static OrderItem item(LineRow l) {

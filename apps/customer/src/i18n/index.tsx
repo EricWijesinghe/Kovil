@@ -7,6 +7,10 @@ import { readStoredLocale, writeStoredLocale } from "./localeChoice";
 
 import pendingEn from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.en.json";
 import pendingKo from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.ko.json";
+import cancelEn from "@kovil/i18n/locales/pending/c2-orders-t6-cancel-refund-e2e.en.json";
+import cancelKo from "@kovil/i18n/locales/pending/c2-orders-t6-cancel-refund-e2e.ko.json";
+import cancelReceiptEn from "@kovil/i18n/locales/pending/c-45-47-cancel-receipt.en.json";
+import cancelReceiptKo from "@kovil/i18n/locales/pending/c-45-47-cancel-receipt.ko.json";
 import sellerShellEn from "@kovil/i18n/locales/pending/seller-pc-shell.en.json";
 import sellerShellKo from "@kovil/i18n/locales/pending/seller-pc-shell.ko.json";
 import sellerCouponsEn from "@kovil/i18n/locales/pending/p2-growth-seller-coupons.en.json";
@@ -39,8 +43,8 @@ function flattenAll(parts: Record<string, unknown>[]): Dict {
 }
 
 const BUILTIN: Partial<Record<Locale, Dict>> = {
-  en: flattenAll([en, pendingEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, quizEn, signupEn, authEn, sellerShellEn, sellerCouponsEn, sellerIntegrationEn, pointsModelEn]),
-  ko: flattenAll([ko, pendingKo, categoryKo, couponsKo, wishlistKo, searchKo, browseSearchKo, quizKo, signupKo, authKo, sellerShellKo, sellerCouponsKo, sellerIntegrationKo, pointsModelKo]),
+  en: flattenAll([en, pendingEn, cancelEn, cancelReceiptEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, quizEn, signupEn, authEn, sellerShellEn, sellerCouponsEn, sellerIntegrationEn, pointsModelEn]),
+  ko: flattenAll([ko, pendingKo, cancelKo, cancelReceiptKo, categoryKo, couponsKo, wishlistKo, searchKo, browseSearchKo, quizKo, signupKo, authKo, sellerShellKo, sellerCouponsKo, sellerIntegrationKo, pointsModelKo]),
 };
 // Other locales load on demand; each dynamic import becomes its own chunk.
 // shortcut: 14 of 21 locales have no loader yet and fall back to en, add a line here when each is translated.

@@ -31,6 +31,17 @@ final class OrderRows {
       String trackingNo,
       Instant shippedAt) {}
 
+  /** A cancel request row; status is REQUESTED, APPROVED or REJECTED. */
+  record CancelRequestRow(
+      UUID id,
+      UUID orderId,
+      long buyerId,
+      String reasonCode,
+      String status,
+      String responseReason,
+      Instant requestedAt,
+      Instant respondedAt) {}
+
   record LineRow(
       UUID id,
       UUID sellerOrderId,

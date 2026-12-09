@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { businessDaysBetween, canCancel, canStartClaim, isSoldOut, paidPhase, shipmentLabel } from "./status";
+import { businessDaysBetween, canCancel, canRequestCancel, canStartClaim, formatWhen, isSoldOut, paidPhase, shipByDate, shipmentLabel } from "./status";
 import type { Order, Shipment } from "../api/commerceTypes";
 
 const order = (status: Order["status"], sellerStatus: Order["sellers"][number]["status"]): Pick<Order, "status" | "sellers"> => ({
@@ -8,11 +8,42 @@ const order = (status: Order["status"], sellerStatus: Order["sellers"][number]["
 });
 
 describe("canCancel", () => {
-  it("allows cancel only when paid and not yet shipped", () => {
+  it("allows instant cancel only before the seller confirms (C-46)", () => {
     expect(canCancel(order("PAID", "PAID"))).toBe(true);
-    expect(canCancel(order("PAID", "PREPARING"))).toBe(true);
+    expect(canCancel(order("PAID", "PREPARING"))).toBe(false);
+    expect(canCancel(order("PREPARING", "PREPARING"))).toBe(false);
     expect(canCancel(order("PAID", "SHIPPED"))).toBe(false);
     expect(canCancel(order("CREATED", "PENDING"))).toBe(false);
+  });
+});
+
+describe("canRequestCancel", () => {
+  it("offers a request only while a single seller is preparing (C-47)", () => {
+    expect(canRequestCancel(order("PREPARING", "PREPARING"))).toBe(true);
+    expect(canRequestCancel(order("PAID", "PREPARING"))).toBe(true);
+    expect(canRequestCancel(order("PAID", "PAID"))).toBe(false);
+    expect(canRequestCancel(order("PREPARING", "SHIPPED"))).toBe(false);
+    expect(canRequestCancel({ status: "PREPARING", sellers: [
+      { sellerId: "a", status: "PREPARING", items: [], shipment: null },
+      { sellerId: "b", status: "PREPARING", items: [], shipment: null },
+    ] })).toBe(false);
+  });
+});
+
+describe("formatWhen", () => {
+  it("returns the raw text when it is not a date", () => {
+    expect(formatWhen("soon")).toBe("soon");
+    expect(formatWhen(null)).toBe("");
+  });
+});
+
+describe("shipByDate", () => {
+  it("adds the dispatch window to the payment time", () => {
+    expect(shipByDate("2026-12-08T05:32:00Z")?.toISOString()).toBe("2026-12-10T05:32:00.000Z");
+  });
+  it("is null without a valid payment time", () => {
+    expect(shipByDate(null)).toBeNull();
+    expect(shipByDate("not a date")).toBeNull();
   });
 });
 
@@ -20,6 +51,7 @@ describe("paidPhase", () => {
   it("splits paid orders into awaiting-confirm and preparing", () => {
     expect(paidPhase(order("PAID", "PAID"))).toBe("paid");
     expect(paidPhase(order("PAID", "PREPARING"))).toBe("preparing");
+    expect(paidPhase(order("PREPARING", "PREPARING"))).toBe("preparing");
     expect(paidPhase(order("PAID", "SHIPPED"))).toBeNull();
     expect(paidPhase(order("CREATED", "PENDING"))).toBeNull();
   });

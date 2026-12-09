@@ -2,7 +2,7 @@ import { Badge, Button, Empty, Failed, Field, GlassCard, listEntering, Screen, T
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import Animated, { useReducedMotion } from "react-native-reanimated";
-import { listMySellerOrders, markSellerOrderPreparing, markSellerOrderShipped } from "../../../api/commerce";
+import { decideSellerCancelRequest, listMySellerOrders, markSellerOrderPreparing, markSellerOrderShipped } from "../../../api/commerce";
 import type { SellerOrder } from "../../../api/commerceTypes";
 import { USE_MOCK } from "../../../api/config";
 import { useT } from "../../../i18n";
@@ -78,6 +78,13 @@ function SellerOrderCard({ order, onChanged }: { order: SellerOrder; onChanged: 
     <GlassCard>
       <Badge label={t(`order.sellerStatus.${order.status}`)} />
       {order.items.map((i) => <Txt key={i.id}>{i.productTitle} · {i.size} / {i.color} × {i.qty}</Txt>)}
+      {order.cancelRequested ? (
+        <>
+          <Txt variant="caption" dim>{t("order.cancelRequest.sellerAsk")}</Txt>
+          <Button label={t("order.cancelRequest.approve")} kind="danger" busy={busy} onPress={() => token && void run(() => decideSellerCancelRequest(token, order.id, true))} />
+          <Button label={t("order.cancelRequest.decline")} kind="glass" busy={busy} onPress={() => token && void run(() => decideSellerCancelRequest(token, order.id, false))} />
+        </>
+      ) : null}
       {canMarkPreparing(order) ? (
         <Button label={t("order.markPreparing")} kind="glass" busy={busy} onPress={() => token && void run(() => markSellerOrderPreparing(token, order.id))} />
       ) : null}

@@ -1704,6 +1704,58 @@ paths:
                 $ref: '#/components/schemas/Problem'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/orders/{id}/cancel-request:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    get:
+      operationId: getMyCancelRequest
+      summary: Latest cancel request of the order (status NONE when never asked)
+      x-permission: self (CUSTOMER, own rows only)
+      tags:
+      - orders
+      responses:
+        '200':
+          description: Cancel request view
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CancelRequest'
+        '404':
+          $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: requestMyOrderCancel
+      summary: Ask the seller to cancel an order that is being prepared (C-47). No refund until the seller approves
+      description: Single-seller orders only, while the seller group is PREPARING and nothing has shipped. One open request per order. Virtual-account payments are refused.
+      x-permission: self (CUSTOMER, own rows only)
+      tags:
+      - orders
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelRequestBody'
+      responses:
+        '200':
+          description: The open cancel request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CancelRequest'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          description: Not in preparation, already requested, or already shipped (ORDER_STATE_CONFLICT)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
   /v1/payments/confirm:
     post:
       operationId: confirmPayment
@@ -1878,6 +1930,58 @@ paths:
           $ref: '#/components/responses/Problem'
         '409':
           description: Invalid transition (SELLER_ORDER_INVALID_TRANSITION)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/orders/{id}/cancel-request/approve:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    post:
+      operationId: approveSellerOrderCancelRequest
+      summary: Approve the buyer's cancel request. Cancels the order and refunds it in full
+      x-permission: seller:order:write (own rows only)
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Updated seller order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SellerOrder'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          description: No open request, or already shipped (ORDER_STATE_CONFLICT)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/orders/{id}/cancel-request/reject:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    post:
+      operationId: rejectSellerOrderCancelRequest
+      summary: Decline the buyer's cancel request; the order stays in preparation
+      x-permission: seller:order:write (own rows only)
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Updated seller order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SellerOrder'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          description: No open request (ORDER_STATE_CONFLICT)
           content:
             application/problem+json:
               schema:
@@ -8923,6 +9027,9 @@ components:
           oneOf:
           - $ref: '#/components/schemas/Shipment'
           - type: 'null'
+        cancelRequested:
+          type: boolean
+          description: The buyer's cancel request waits for this seller's decision.
     SellerOrderPage:
       allOf:
       - $ref: '#/components/schemas/CursorPageInfo'
@@ -8984,6 +9091,11 @@ components:
           - string
           - 'null'
           format: date-time
+        cancelledAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
         sellers:
           type: array
           items:
@@ -9019,6 +9131,50 @@ components:
             type: array
             items:
               $ref: '#/components/schemas/OrderSummary'
+    CancelRequestBody:
+      type: object
+      required:
+      - reasonCode
+      additionalProperties: false
+      properties:
+        reasonCode:
+          type: string
+          pattern: ^[A-Z_]{1,40}$
+    CancelRequest:
+      type: object
+      required:
+      - status
+      properties:
+        status:
+          type: string
+          enum:
+          - NONE
+          - REQUESTED
+          - APPROVED
+          - REJECTED
+        reasonCode:
+          type:
+          - string
+          - 'null'
+        requestedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        respondedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        responseReason:
+          type:
+          - string
+          - 'null'
+          enum:
+          - SELLER_APPROVED
+          - SELLER_REJECTED
+          - ALREADY_SHIPPED
+          - null
     OrderCancelRequest:
       type: object
       required:

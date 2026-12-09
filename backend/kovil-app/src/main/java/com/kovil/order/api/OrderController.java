@@ -1,5 +1,7 @@
 package com.kovil.order.api;
 
+import com.kovil.order.api.OrderDtos.CancelRequestBody;
+import com.kovil.order.api.OrderDtos.CancelRequestView;
 import com.kovil.order.api.OrderDtos.CheckoutPreview;
 import com.kovil.order.api.OrderDtos.CheckoutPreviewRequest;
 import com.kovil.order.api.OrderDtos.CheckoutRequest;
@@ -116,6 +118,24 @@ public class OrderController {
   @PreAuthorize(PLACE)
   public Order get(Authentication authentication, @PathVariable UUID id) {
     return orders.get(Actor.from(authentication).userId(), id);
+  }
+
+  /** C-47: the buyer's latest cancel request, status NONE when there is none. */
+  @GetMapping("/{id}/cancel-request")
+  @PreAuthorize(PLACE)
+  public CancelRequestView cancelRequest(Authentication authentication, @PathVariable UUID id) {
+    return orders.cancelRequest(Actor.from(authentication).userId(), id);
+  }
+
+  /** C-47: asks the seller to cancel an order that is being prepared. No refund until approved. */
+  @PostMapping("/{id}/cancel-request")
+  @PreAuthorize(PLACE)
+  public CancelRequestView requestCancel(
+      Authentication authentication,
+      @PathVariable UUID id,
+      @RequestBody(required = false) CancelRequestBody request) {
+    String reason = request == null ? null : request.reasonCode();
+    return orders.requestCancel(Actor.from(authentication).userId(), id, reason);
   }
 
   @PostMapping("/{id}/cancel")

@@ -50,6 +50,18 @@ public class SellerOrderController {
     return service.markPreparing(Actor.from(authentication).userId(), id);
   }
 
+  @PostMapping("/{id}/cancel-request/approve")
+  @PreAuthorize(WRITE)
+  public SellerOrder approveCancel(Authentication authentication, @PathVariable UUID id) {
+    return service.approveCancelRequest(Actor.from(authentication).userId(), id);
+  }
+
+  @PostMapping("/{id}/cancel-request/reject")
+  @PreAuthorize(WRITE)
+  public SellerOrder rejectCancel(Authentication authentication, @PathVariable UUID id) {
+    return service.rejectCancelRequest(Actor.from(authentication).userId(), id);
+  }
+
   @PostMapping("/{id}/sold-out")
   @PreAuthorize(WRITE)
   public SellerOrder soldOut(Authentication authentication, @PathVariable UUID id) {

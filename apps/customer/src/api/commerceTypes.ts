@@ -15,9 +15,12 @@ export type PaymentConfirmResult = Schemas["PaymentConfirmResult"];
 export type OrderItem = Schemas["OrderItem"];
 export type Shipment = Schemas["Shipment"];
 export type SellerOrder = Schemas["SellerOrder"];
+export type CancelRequest = Schemas["CancelRequest"];
 
 // shortcut: Order/OrderSummary status unions still hand-written (schema OrderStatus is PENDING_PAYMENT/PURCHASE_CONFIRMED/...; Order.sellers shape differs), migrate when orders UI is updated.
-export type OrderStatus = "CREATED" | "PAID" | "PARTIAL" | "CANCELLED" | "FAILED" | "REFUNDED";
+export type OrderStatus =
+  | "CREATED" | "PAID" | "PARTIAL" | "CANCELLED" | "FAILED" | "REFUNDED"
+  | "PENDING_PAYMENT" | "PREPARING" | "SHIPPED" | "DELIVERED" | "PURCHASE_CONFIRMED";
 
 export interface OrderSummary {
   id: string;
@@ -33,6 +36,7 @@ export interface Order extends OrderSummary {
   shippingKrw: number;
   paidAt?: string | null;
   cancelReason?: string | null;
+  cancelledAt?: string | null;
   sellers: Array<{ sellerId: string; status: SellerOrderStatus; items: OrderItem[]; shipment: Shipment | null }>;
 }
 

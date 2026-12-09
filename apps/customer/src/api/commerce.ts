@@ -1,6 +1,6 @@
 import { apiRequest } from "./client";
 import type {
-  Cart, CheckoutOrder, Consent, CursorPage, NotificationPreferences, NotifyChannels, Order, OrderSummary,
+  CancelRequest, Cart, CheckoutOrder, Consent, CursorPage, NotificationPreferences, NotifyChannels, Order, OrderSummary,
   PaymentConfirmResult, ResumableCheckout, SellerOrder, SellerOrderStatus, Shipment,
 } from "./commerceTypes";
 
@@ -38,6 +38,16 @@ export const listMyOrders = (token: string, cursor?: string) =>
 
 export const getMyOrder = (token: string, id: string) => apiRequest<Order>(`/v1/orders/${encodeURIComponent(id)}`, auth(token));
 
+/** C-47: open or resolved cancel request of the order (NONE when never asked). */
+export const getCancelRequest = (token: string, id: string) =>
+  apiRequest<CancelRequest>(`/v1/orders/${encodeURIComponent(id)}/cancel-request`, auth(token));
+
+/** C-47: asks the seller to cancel a preparing order. The refund happens only if the seller approves. */
+export const requestCancelMyOrder = (token: string, id: string, reasonCode: string) =>
+  apiRequest<CancelRequest>(`/v1/orders/${encodeURIComponent(id)}/cancel-request`, {
+    method: "POST", token, body: { reasonCode },
+  });
+
 export const cancelMyOrder = (token: string, id: string, reasonCode: string) =>
   apiRequest<Order>(`/v1/orders/${encodeURIComponent(id)}/cancel`, {
     method: "POST", token, body: { reasonCode }, idempotencyKey: newIdempotencyKey(),
@@ -49,6 +59,12 @@ export const confirmPayment = (token: string, input: { paymentKey: string; order
 
 export const listMySellerOrders = (token: string, status?: SellerOrderStatus) =>
   apiRequest<CursorPage<SellerOrder>>(`/v1/seller/orders?limit=20${status ? `&status=${status}` : ""}`, auth(token));
+
+/** C-47 seller decision on the buyer's open cancel request: approve refunds the order, reject keeps it in preparation. */
+export const decideSellerCancelRequest = (token: string, id: string, approve: boolean) =>
+  apiRequest<SellerOrder>(`/v1/seller/orders/${encodeURIComponent(id)}/cancel-request/${approve ? "approve" : "reject"}`, {
+    method: "POST", token,
+  });
 
 export const markSellerOrderPreparing = (token: string, id: string) =>
   apiRequest<SellerOrder>(`/v1/seller/orders/${encodeURIComponent(id)}/preparing`, { method: "POST", token });

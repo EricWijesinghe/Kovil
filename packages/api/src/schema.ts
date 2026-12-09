@@ -1046,6 +1046,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/orders/{id}/cancel-request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        /** Latest cancel request of the order (status NONE when never asked) */
+        get: operations["getMyCancelRequest"];
+        put?: never;
+        /**
+         * Ask the seller to cancel an order that is being prepared (C-47). No refund until the seller approves
+         * @description Single-seller orders only, while the seller group is PREPARING and nothing has shipped. One open request per order. Virtual-account payments are refused.
+         */
+        post: operations["requestMyOrderCancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/payments/confirm": {
         parameters: {
             query?: never;
@@ -1141,6 +1164,44 @@ export interface paths {
         put?: never;
         /** Mark a PAID seller order as PREPARING */
         post: operations["markSellerOrderPreparing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/orders/{id}/cancel-request/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve the buyer's cancel request. Cancels the order and refunds it in full */
+        post: operations["approveSellerOrderCancelRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/orders/{id}/cancel-request/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decline the buyer's cancel request; the order stays in preparation */
+        post: operations["rejectSellerOrderCancelRequest"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5416,6 +5477,8 @@ export interface components {
             subtotalKrw: components["schemas"]["Money"];
             items: components["schemas"]["OrderItem"][];
             shipment: components["schemas"]["Shipment"] | null;
+            /** @description The buyer's cancel request waits for this seller's decision. */
+            cancelRequested?: boolean;
         };
         SellerOrderPage: components["schemas"]["CursorPageInfo"] & {
             items: components["schemas"]["SellerOrder"][];
@@ -5437,6 +5500,8 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             paidAt?: string | null;
+            /** Format: date-time */
+            cancelledAt?: string | null;
             sellers: components["schemas"]["SellerOrder"][];
         };
         OrderSummary: {
@@ -5449,6 +5514,20 @@ export interface components {
         };
         OrderPage: components["schemas"]["CursorPageInfo"] & {
             items: components["schemas"]["OrderSummary"][];
+        };
+        CancelRequestBody: {
+            reasonCode: string;
+        };
+        CancelRequest: {
+            /** @enum {string} */
+            status: "NONE" | "REQUESTED" | "APPROVED" | "REJECTED";
+            reasonCode?: string | null;
+            /** Format: date-time */
+            requestedAt?: string | null;
+            /** Format: date-time */
+            respondedAt?: string | null;
+            /** @enum {string|null} */
+            responseReason?: "SELLER_APPROVED" | "SELLER_REJECTED" | "ALREADY_SHIPPED" | null;
         };
         OrderCancelRequest: {
             /** @enum {string} */
@@ -9102,6 +9181,68 @@ export interface operations {
             default: components["responses"]["Problem"];
         };
     };
+    getMyCancelRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cancel request view */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CancelRequest"];
+                };
+            };
+            404: components["responses"]["Problem"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    requestMyOrderCancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CancelRequestBody"];
+            };
+        };
+        responses: {
+            /** @description The open cancel request */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CancelRequest"];
+                };
+            };
+            404: components["responses"]["Problem"];
+            /** @description Not in preparation, already requested, or already shipped (ORDER_STATE_CONFLICT) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Problem"];
+            default: components["responses"]["Problem"];
+        };
+    };
     confirmPayment: {
         parameters: {
             query?: never;
@@ -9264,6 +9405,72 @@ export interface operations {
             };
             404: components["responses"]["Problem"];
             /** @description Invalid transition (SELLER_ORDER_INVALID_TRANSITION) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    approveSellerOrderCancelRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Updated seller order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerOrder"];
+                };
+            };
+            404: components["responses"]["Problem"];
+            /** @description No open request, or already shipped (ORDER_STATE_CONFLICT) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    rejectSellerOrderCancelRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Updated seller order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerOrder"];
+                };
+            };
+            404: components["responses"]["Problem"];
+            /** @description No open request (ORDER_STATE_CONFLICT) */
             409: {
                 headers: {
                     [name: string]: unknown;

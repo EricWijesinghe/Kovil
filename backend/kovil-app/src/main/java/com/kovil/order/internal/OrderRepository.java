@@ -1,6 +1,7 @@
 package com.kovil.order.internal;
 
 import com.kovil.order.api.OrderDtos.AdminOrderItem;
+import com.kovil.order.internal.OrderRows.CancelRequestRow;
 import com.kovil.order.internal.OrderRows.LineRow;
 import com.kovil.order.internal.OrderRows.NewLine;
 import com.kovil.order.internal.OrderRows.OrderRow;
@@ -25,6 +26,10 @@ class OrderRepository {
   private static final String SELLER_COLUMNS =
       "so.id, so.order_id, so.seller_id, so.status, so.subtotal_krw, so.carrier_code,"
           + " so.tracking_no, so.shipped_at";
+
+  private static final String CANCEL_REQUEST_SELECT =
+      "SELECT r.id, r.order_id, r.buyer_id, r.reason_code, r.status, r.response_reason,"
+          + " r.requested_at, r.responded_at FROM order_cancel_request r";
 
   private final JdbcClient jdbc;
 
@@ -94,6 +99,72 @@ class OrderRepository {
         .param("qty", l.qty())
         .param("unit", l.unitPriceKrw())
         .param("line", l.lineTotalKrw())
+        .update();
+  }
+
+  Optional<Instant> cancelledAt(UUID id) {
+    return jdbc.sql("SELECT o.cancelled_at FROM orders o WHERE o.id = :id")
+        .param("id", id)
+        .query((rs, n) -> instant(rs, "cancelled_at"))
+        .optional()
+        .flatMap(Optional::ofNullable);
+  }
+
+  Optional<CancelRequestRow> latestCancelRequest(UUID orderId) {
+    return jdbc.sql(
+            CANCEL_REQUEST_SELECT + " WHERE r.order_id = :oid ORDER BY r.requested_at DESC LIMIT 1")
+        .param("oid", orderId)
+        .query(OrderRepository::cancelRequestRow)
+        .optional();
+  }
+
+  /** The open request, row-locked so approve and reject cannot both win. */
+  Optional<CancelRequestRow> lockOpenCancelRequest(UUID orderId) {
+    return jdbc.sql(
+            CANCEL_REQUEST_SELECT
+                + " WHERE r.order_id = :oid AND r.status = 'REQUESTED' FOR UPDATE")
+        .param("oid", orderId)
+        .query(OrderRepository::cancelRequestRow)
+        .optional();
+  }
+
+  void insertCancelRequest(UUID id, UUID orderId, long buyerId, String reasonCode) {
+    jdbc.sql(
+            "INSERT INTO order_cancel_request (id, order_id, buyer_id, reason_code, status)"
+                + " VALUES (:id, :oid, :buyer, :reason, 'REQUESTED')")
+        .param("id", id)
+        .param("oid", orderId)
+        .param("buyer", buyerId)
+        .param("reason", reasonCode)
+        .update();
+  }
+
+  void resolveCancelRequest(UUID id, String status, String responseReason) {
+    jdbc.sql(
+            "UPDATE order_cancel_request SET status = :st, response_reason = :why,"
+                + " responded_at = now() WHERE id = :id")
+        .param("st", status)
+        .param("why", responseReason)
+        .param("id", id)
+        .update();
+  }
+
+  boolean hasOpenCancelRequest(UUID orderId) {
+    return jdbc.sql(
+            "SELECT EXISTS (SELECT 1 FROM order_cancel_request WHERE order_id = :oid"
+                + " AND status = 'REQUESTED')")
+        .param("oid", orderId)
+        .query(Boolean.class)
+        .single();
+  }
+
+  /** Shipping makes an open request moot: the buyer is sent to return guidance instead. */
+  void rejectOpenCancelRequests(UUID orderId, String responseReason) {
+    jdbc.sql(
+            "UPDATE order_cancel_request SET status = 'REJECTED', response_reason = :why,"
+                + " responded_at = now() WHERE order_id = :oid AND status = 'REQUESTED'")
+        .param("why", responseReason)
+        .param("oid", orderId)
         .update();
   }
 
@@ -302,6 +373,18 @@ class OrderRepository {
         .param("limit", limit)
         .query(UUID.class)
         .list();
+  }
+
+  private static CancelRequestRow cancelRequestRow(ResultSet rs, int n) throws SQLException {
+    return new CancelRequestRow(
+        rs.getObject("id", UUID.class),
+        rs.getObject("order_id", UUID.class),
+        rs.getLong("buyer_id"),
+        rs.getString("reason_code"),
+        rs.getString("status"),
+        rs.getString("response_reason"),
+        instant(rs, "requested_at"),
+        instant(rs, "responded_at"));
   }
 
   private static OrderRow orderRow(ResultSet rs, int n) throws SQLException {
