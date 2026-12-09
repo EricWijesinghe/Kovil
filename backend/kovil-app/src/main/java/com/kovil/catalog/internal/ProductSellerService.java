@@ -14,6 +14,7 @@ import com.kovil.seller.api.SellerApi;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.web.CursorPage;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -176,14 +177,15 @@ public class ProductSellerService {
   public SellerProduct submit(long sellerUserId, UUID publicId) {
     ProductRow row = owned(publicId, sellerUserId);
     ProductStatus next = row.status().moveTo(ProductStatus.PENDING_REVIEW);
-    boolean autoApproved =
-        autoApproval
-            .firstViolation(new ProductCheckInput(row.title(), row.description(), row.brand()))
-            .isEmpty();
-    products.setStatus(row.id(), autoApproved ? next.moveTo(ProductStatus.LIVE) : next, null, null);
-    if (autoApproved) {
-      events.publishEvent(new ProductApproved(publicId, sellerUserId));
+    Optional<String> violation =
+        autoApproval.firstViolation(
+            new ProductCheckInput(
+                row.title(), row.description(), row.brand(), row.id(), row.categoryId()));
+    if (violation.isPresent()) {
+      throw CatalogErrors.autoCheckFailed(violation.get());
     }
+    products.setStatus(row.id(), next.moveTo(ProductStatus.LIVE), null, null);
+    events.publishEvent(new ProductApproved(publicId, sellerUserId));
     categorizer.suggest(row.id(), row.title(), row.description());
     return views.sellerProduct(reload(publicId));
   }

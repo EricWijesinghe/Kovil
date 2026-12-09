@@ -1,6 +1,7 @@
 import { Button, Txt, color, space } from "@kovil/ui";
 import { useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
+import { ApiError } from "../../api/client";
 import { newIdempotencyKey } from "../../api/commerce";
 import { useT } from "../../i18n";
 import { useSession } from "../../session/SessionProvider";
@@ -8,11 +9,12 @@ import { RegistrationDone } from "./RegistrationDone";
 import { RegistrationProgress } from "./RegistrationProgress";
 import { emptyRegDraft, saveRegDraft, submitRegistration, type RegDraft } from "./regDraft";
 import { advance, isLastStep } from "./registrationNav";
-import { REG_STEPS } from "./registrationSteps";
+import { RegistrationRejected } from "./RegistrationRejected";
+import { stepsFor } from "./registrationSteps";
 import type { RegDraftSetter } from "./stepProps";
 
 /**
- * Product registration shell: progress nav, the current step from REG_STEPS, draft save on every
+ * Product registration shell: progress nav, the current step from stepsFor(draft), draft save on every
  * forward move, and a final submit. The idempotency key is created once per wizard, so a retried
  * create never makes a second product.
  */
@@ -26,12 +28,15 @@ export function RegistrationWizard() {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [done, setDone] = useState(false);
+  /** Violation code from the automatic check (S-13); set when the server refused the submit. */
+  const [rejection, setRejection] = useState<string | null>(null);
   const createKey = useRef(newIdempotencyKey());
 
   const set: RegDraftSetter = (k, v) => setDraft((d) => ({ ...d, [k]: v }));
-  const total = REG_STEPS.length;
-  const current = REG_STEPS[index] ?? REG_STEPS[0];
-  if (!current) throw new Error("registration: REG_STEPS is empty");
+  const steps = stepsFor(draft);
+  const total = steps.length;
+  const current = steps[index] ?? steps[0];
+  if (!current) throw new Error("registration: no steps");
 
   const run = async (work: () => Promise<void>) => {
     setBusy(true);
@@ -51,7 +56,7 @@ export function RegistrationWizard() {
   });
 
   const next = async () => {
-    const result = advance(REG_STEPS, index, draft);
+    const result = advance(steps, index, draft);
     setErrors(result.ok ? [] : result.errors);
     if (!result.ok) return;
     if (isLastStep(index, total)) return submit();
@@ -62,17 +67,38 @@ export function RegistrationWizard() {
     });
   };
 
-  const submit = () => run(async () => {
-    const id = await submitRegistration(token, productId, draft, createKey.current);
-    setProductId(id);
-    setDone(true);
-  });
+  const submit = async () => {
+    setBusy(true);
+    setFailed(false);
+    try {
+      const id = await submitRegistration(token, productId, draft, createKey.current);
+      setProductId(id);
+      setDone(true);
+    } catch (e) {
+      if (e instanceof ApiError && e.code === "AUTO_CHECK_FAILED") setRejection(e.detail ?? "");
+      else setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  };
 
   if (done) return <RegistrationDone />;
+  if (rejection !== null) {
+    const fix = rejection.startsWith("LABEL_MISSING") ? steps.findIndex((s) => s.id === "cosmetic") : 0;
+    return (
+      <RegistrationRejected
+        reason={rejection}
+        onFix={() => {
+          setRejection(null);
+          setIndex(Math.max(fix, 0));
+        }}
+      />
+    );
+  }
 
   return (
     <View style={{ gap: space.lg }}>
-      <RegistrationProgress steps={REG_STEPS} current={index} onJump={setIndex} />
+      <RegistrationProgress steps={steps} current={index} onJump={setIndex} />
       <current.Component draft={draft} set={set} />
       {errors.map((e) => <Txt key={e} variant="caption" tone={color.danger}>{t(`seller.reg.error.${e}`)}</Txt>)}
       {failed ? <Txt variant="caption" tone={color.danger}>{t("seller.reg.error.saveFailed")}</Txt> : null}
