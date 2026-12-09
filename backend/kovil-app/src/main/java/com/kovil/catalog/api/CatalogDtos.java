@@ -125,6 +125,9 @@ public final class CatalogDtos {
       List<String> originalImages,
       boolean originalAvailable) {}
 
+  /** The open period discount on a product (scheduled or active), shown in the seller list. */
+  public record DiscountSummary(int percent, Instant endsAt) {}
+
   public record SellerProduct(
       UUID id,
       String title,
@@ -142,7 +145,11 @@ public final class CatalogDtos {
       String reviewNote,
       String version,
       Instant updatedAt,
-      String takedownReason) {}
+      String takedownReason,
+      Instant createdAt,
+      Instant takenDownAt,
+      long openOrderCount,
+      DiscountSummary activeDiscount) {}
 
   public record VariantDraft(String size, String color, int stock) {}
 

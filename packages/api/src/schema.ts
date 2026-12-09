@@ -4755,6 +4755,20 @@ export interface components {
             version: string;
             /** Format: date-time */
             updatedAt: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** @description Coded admin takedown reason (TAKEN_DOWN only) */
+            takedownReason?: string | null;
+            /** Format: date-time */
+            takenDownAt?: string | null;
+            /** @description Seller orders still open for a taken-down product */
+            openOrderCount?: number;
+            /** @description Scheduled or active period discount, if any */
+            activeDiscount?: {
+                percent: number;
+                /** Format: date-time */
+                endsAt: string;
+            } | null;
         };
         SellerProductPage: components["schemas"]["CursorPageInfo"] & {
             items: components["schemas"]["SellerProduct"][];

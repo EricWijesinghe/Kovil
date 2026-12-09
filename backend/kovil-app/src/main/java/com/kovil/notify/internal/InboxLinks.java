@@ -26,6 +26,9 @@ final class InboxLinks {
     if (key == TemplateKey.MARKETING_NOTICE) {
       return HOME;
     }
+    if (key == TemplateKey.PRODUCT_TAKEN_DOWN) {
+      return "/(seller)/products/deleted/" + variables.get("productId");
+    }
     if (key == TemplateKey.WISHLIST_PRICE_DROP) {
       return PRODUCT + variables.get("productId");
     }

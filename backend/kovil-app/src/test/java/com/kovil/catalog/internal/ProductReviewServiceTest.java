@@ -132,6 +132,8 @@ class ProductReviewServiceTest {
             "ko",
             Instant.now(),
             Instant.now(),
+            null,
+            Instant.EPOCH,
             null);
     when(products.findByPublicId(PID, true)).thenReturn(Optional.of(row));
     when(products.findByPublicId(PID, false)).thenReturn(Optional.of(row));

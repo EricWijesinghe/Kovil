@@ -1,5 +1,6 @@
 package com.kovil.catalog.internal;
 
+import com.kovil.catalog.api.CatalogDtos.DiscountSummary;
 import com.kovil.catalog.api.CatalogDtos.SizeRow;
 import com.kovil.catalog.api.CatalogDtos.Variant;
 import com.kovil.catalog.api.CatalogDtos.VariantDraft;
@@ -20,7 +21,8 @@ class ProductRepository {
   static final String ROW_COLUMNS =
       "p.id, p.public_id, p.seller_id, p.category_id, p.status, p.title, p.description, p.brand,"
           + " p.fit, p.origin_country, p.price_krw, p.compare_at_krw, p.version, p.review_note,"
-          + " p.source_locale, p.submitted_at, p.updated_at, p.takedown_reason";
+          + " p.source_locale, p.submitted_at, p.updated_at, p.takedown_reason,"
+          + " p.created_at, p.taken_down_at";
 
   private final JdbcClient jdbc;
 
@@ -107,6 +109,37 @@ class ProductRepository {
         .param("memo", memo)
         .param("reviewer", reviewerId)
         .update();
+  }
+
+  /** The scheduled or active period discount on this product, if any. */
+  Optional<DiscountSummary> openDiscount(UUID publicId) {
+    return jdbc.sql(
+            """
+            SELECT percent, ends_at FROM seller_period_discount
+            WHERE product_public_id = :id AND status IN ('SCHEDULED', 'ACTIVE')
+            ORDER BY starts_at LIMIT 1
+            """)
+        .param("id", publicId)
+        .query(
+            (rs, n) ->
+                new DiscountSummary(rs.getInt("percent"), rs.getTimestamp("ends_at").toInstant()))
+        .optional();
+  }
+
+  /**
+   * Seller orders still open for this product (paid, preparing, shipped or awaiting confirmation).
+   */
+  long openSellerOrderCount(long productId) {
+    return jdbc.sql(
+            """
+            SELECT COUNT(DISTINCT so.id) FROM order_lines ol
+              JOIN seller_orders so ON so.id = ol.seller_order_id
+              JOIN product_variant v ON v.id = ol.sku_id
+            WHERE v.product_id = :id AND so.status IN ('PAID', 'PREPARING', 'SHIPPED', 'DELIVERED')
+            """)
+        .param("id", productId)
+        .query(Long.class)
+        .single();
   }
 
   void setCategory(long id, long categoryId) {
@@ -309,7 +342,9 @@ class ProductRepository {
         rs.getString("source_locale"),
         instantOrNull(rs.getTimestamp("submitted_at")),
         rs.getTimestamp("updated_at").toInstant(),
-        rs.getString("takedown_reason"));
+        rs.getString("takedown_reason"),
+        rs.getTimestamp("created_at").toInstant(),
+        instantOrNull(rs.getTimestamp("taken_down_at")));
   }
 
   private static java.time.Instant instantOrNull(Timestamp ts) {
