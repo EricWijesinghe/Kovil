@@ -36,7 +36,12 @@ class FeePolicyAdminServiceTest {
   private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
   private final FeePolicyAdminService service =
       new FeePolicyAdminService(
-          repository, policies, mock(AuditWriter.class), Clock.fixed(NOW, ZoneOffset.UTC), stepUp, events);
+          repository,
+          policies,
+          mock(AuditWriter.class),
+          Clock.fixed(NOW, ZoneOffset.UTC),
+          stepUp,
+          events);
 
   @Test
   void paymentFeeChangeWithoutStepUpIsRejectedBeforeAnyWrite() {

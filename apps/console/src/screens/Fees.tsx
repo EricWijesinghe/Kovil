@@ -66,7 +66,7 @@ const rowsFor = (data: FeeVersion[], categoryId: number | null): FeeHistoryRow[]
 
 function CommissionPanel() {
   const qc = useQueryClient();
-  const { prompt, modal } = useStepUp();
+  const { prompt } = useStepUp();
   const q = useQuery({ queryKey: COMMISSION_KEY, queryFn: () => api.feeCommission() });
   const [extra, setExtra] = useState<number[]>([]);
   const [newId, setNewId] = useState("");
