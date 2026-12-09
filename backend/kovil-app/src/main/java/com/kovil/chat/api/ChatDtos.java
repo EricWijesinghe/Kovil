@@ -1,5 +1,6 @@
 package com.kovil.chat.api;
 
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
@@ -23,6 +24,8 @@ public final class ChatDtos {
   public record OpenThreadRequest(@NotNull Long sellerId, Long productId, UUID orderId) {}
 
   /** Text, photos, or both. The service rejects a message with neither. */
+  public record AdminMessageRequest(@NotBlank @Size(max = MAX_BODY_LENGTH) String body) {}
+
   public record SendMessageRequest(
       @Size(max = MAX_BODY_LENGTH) String body, @Size(max = MAX_PHOTOS) List<UUID> photoIds) {}
 
@@ -58,5 +61,7 @@ public final class ChatDtos {
       String body,
       String originalBody,
       List<ChatPhotoView> photos,
+      /** Posted by Kovil staff after joining the thread. The UI shows the Kovil admin label. */
+      boolean fromAdmin,
       Instant createdAt) {}
 }

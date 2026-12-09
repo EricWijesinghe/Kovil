@@ -39,4 +39,32 @@ class BusinessDaysTest {
     assertThat(BusinessDays.helpEscalationDue(requested, NO_HOLIDAYS))
         .isEqualTo(Instant.parse("2027-03-18T15:00:00Z"));
   }
+
+  @Test
+  void autoRefundFiresAtTheStartOfTheThirdBusinessDay() {
+    // Received Mon 2027-03-01 10:00 KST: business days Tue, Wed, Thu, so due Thu 00:00 KST.
+    Instant received = Instant.parse("2027-03-01T01:00:00Z");
+    assertThat(
+            BusinessDays.autoRefundDue(
+                received, Instant.parse("2027-03-03T14:59:59Z"), NO_HOLIDAYS)) // Wed 23:59 KST
+        .isFalse();
+    assertThat(
+            BusinessDays.autoRefundDue(
+                received, Instant.parse("2027-03-03T15:00:00Z"), NO_HOLIDAYS)) // Thu 00:00 KST
+        .isTrue();
+  }
+
+  @Test
+  void autoRefundSkipsWeekendsWhenCounting() {
+    // Received Fri 2027-03-05: business days Mon, Tue, Wed, so due Wed 2027-03-10 00:00 KST.
+    Instant received = Instant.parse("2027-03-05T03:00:00Z");
+    assertThat(
+            BusinessDays.autoRefundDue(
+                received, Instant.parse("2027-03-09T14:59:59Z"), NO_HOLIDAYS)) // Tue 23:59 KST
+        .isFalse();
+    assertThat(
+            BusinessDays.autoRefundDue(
+                received, Instant.parse("2027-03-09T15:00:00Z"), NO_HOLIDAYS)) // Wed 00:00 KST
+        .isTrue();
+  }
 }

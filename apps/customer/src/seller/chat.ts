@@ -17,6 +17,10 @@ export function validateReplyBody(body: string): string | null {
   return null;
 }
 
+/** Kovil admin messages carry a black label so the seller and buyer can tell them apart (S-30). */
+export const ADMIN_LABEL_KEY = "chat.adminLabel";
+export const isAdminMessage = (message: Pick<ChatMessageView, "fromAdmin">): boolean => message.fromAdmin === true;
+
 /** Speech-bubble side: the seller's own messages sit on the right, buyer messages on the left. */
 export const bubbleSide = (message: Pick<ChatMessageView, "senderId">, sellerId: string): "own" | "other" =>
   String(message.senderId) === sellerId ? "own" : "other";

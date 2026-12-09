@@ -55,3 +55,16 @@ export const countSellerReturns = async (status: "REQUESTED"): Promise<number> =
 };
 
 export const getSellerSettlement = (): Promise<SettlementStatement> => sellerFetch("/v1/seller/settlements");
+
+export type SellerPenaltyEntry = { kind: "SOLD_OUT_WARNING" | "EXPOSURE_BLOCK"; createdAt: string; expiresAt: string | null };
+export type SellerPenaltyStatus = {
+  warningsSinceBlock: number;
+  warningLimit: number;
+  exposureBlockedUntil: string | null;
+  history: SellerPenaltyEntry[];
+};
+export type SellerNotice = { id: string; kind: "COMMISSION_CHANGE"; ratePercent: number; effectiveAt: string; createdAt: string };
+
+export const getSellerPenalties = (): Promise<SellerPenaltyStatus> => sellerFetch("/v1/seller/penalties");
+
+export const listSellerNotices = (): Promise<SellerNotice[]> => sellerFetch("/v1/seller/notices");

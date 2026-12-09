@@ -7,12 +7,14 @@ import org.junit.jupiter.api.Test;
 class ProductSearchSqlTest {
 
   @Test
-  void plainListingHasOnlyLiveFilter() {
+  void plainListingHasLiveAndExposureFilter() {
     ProductSearchSql.Filter f =
         ProductSearchSql.filter(
             new ProductQuery(null, null, null, null, null, null, ProductSort.NEWEST, "ko"));
 
-    assertThat(f.where()).isEqualTo(" WHERE p.status = 'LIVE'");
+    assertThat(f.where())
+        .isEqualTo(" WHERE p.status = 'LIVE'" + ProductSearchSql.NEW_PRODUCT_EXPOSURE_OPEN);
+    assertThat(f.where()).contains("EXPOSURE_BLOCK").contains("p.created_at >= sp.created_at");
     assertThat(f.params()).isEmpty();
   }
 

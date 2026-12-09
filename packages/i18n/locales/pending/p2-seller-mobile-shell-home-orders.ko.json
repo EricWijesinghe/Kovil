@@ -52,6 +52,20 @@
     "load": {
       "failed": "불러오지 못했어요. 연결을 확인해 주세요.",
       "retry": "다시 시도"
+    },
+    "notices": {
+      "title": "공지 및 경고",
+      "warningAlert": "품절 경고 {count}/{limit}회, 3회 누적 시 신규 상품 노출이 제한됩니다",
+      "blockAlert": "경고 {count}회 누적으로 14일간 신규 상품 노출이 제한되었습니다",
+      "notices": "공지",
+      "noNotices": "등록된 공지가 없습니다",
+      "commission": "{date}부터 판매 수수료율이 {rate}%로 변경됩니다",
+      "history": "경고 내역",
+      "noHistory": "경고 내역이 없습니다",
+      "penalty": {
+        "SOLD_OUT_WARNING": "품절 경고",
+        "EXPOSURE_BLOCK": "신규 상품 노출 제한"
+      }
     }
   }
 }

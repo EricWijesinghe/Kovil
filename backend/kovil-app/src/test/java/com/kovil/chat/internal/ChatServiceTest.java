@@ -13,6 +13,7 @@ import static org.mockito.Mockito.when;
 import com.kovil.chat.api.ChatDtos;
 import com.kovil.chat.api.ChatDtos.ChatPhotoView;
 import com.kovil.chat.api.ChatDtos.MessageView;
+import com.kovil.chat.api.ChatEvents.AdminJoinedChat;
 import com.kovil.media.api.MediaApi;
 import com.kovil.media.api.MediaPurpose;
 import com.kovil.shared.web.ApiException;
@@ -40,20 +41,22 @@ class ChatServiceTest {
   private MediaApi media;
   private TranslationApi translations;
   private ChatService service;
+  private ApplicationEventPublisher events;
 
   @BeforeEach
   void setUp() {
     repo = mock(ChatRepository.class);
     media = mock(MediaApi.class);
     translations = mock(TranslationApi.class);
-    service = new ChatService(repo, mock(ApplicationEventPublisher.class), media, translations);
+    events = mock(ApplicationEventPublisher.class);
+    service = new ChatService(repo, events, media, translations);
     when(repo.findThread(threadId))
         .thenReturn(Optional.of(new ChatThread(threadId, BUYER, SELLER)));
     when(repo.insertMessage(any(), any(), anyLong(), any())).thenReturn(AT);
   }
 
   private MessageView sellerReply(String body) {
-    return new MessageView(UUID.randomUUID(), threadId, SELLER, body, null, List.of(), AT);
+    return new MessageView(UUID.randomUUID(), threadId, SELLER, body, null, List.of(), false, AT);
   }
 
   @Test
@@ -97,7 +100,8 @@ class ChatServiceTest {
   @Test
   void ownMessagesAreNeverTranslated() {
     MessageView mine =
-        new MessageView(UUID.randomUUID(), threadId, BUYER, "Is it in stock?", null, List.of(), AT);
+        new MessageView(
+            UUID.randomUUID(), threadId, BUYER, "Is it in stock?", null, List.of(), false, AT);
     when(repo.listMessages(threadId, ChatService.MESSAGE_LIMIT)).thenReturn(List.of(mine));
 
     MessageView shown = service.listMessages(BUYER, threadId, "en").getFirst();
@@ -150,5 +154,36 @@ class ChatServiceTest {
     assertThatThrownBy(() -> service.send(BUYER, threadId, "hi", List.of(photo)))
         .isInstanceOf(ApiException.class);
     verify(repo, never()).insertMessage(any(), any(), anyLong(), any());
+  }
+
+  @Test
+  void firstAdminPostJoinsTheThreadAndTellsTheSeller() {
+    when(repo.hasAdminMessage(threadId)).thenReturn(false);
+    when(repo.insertAdminMessage(any(), any(), anyLong(), any())).thenReturn(AT);
+
+    MessageView sent = service.sendAsAdmin(99L, threadId, "We are looking into it.");
+
+    assertThat(sent.fromAdmin()).isTrue();
+    verify(events).publishEvent(new AdminJoinedChat(threadId, SELLER, 99L, AT));
+  }
+
+  @Test
+  void laterAdminPostsDoNotRepeatTheJoinEvent() {
+    when(repo.hasAdminMessage(threadId)).thenReturn(true);
+    when(repo.insertAdminMessage(any(), any(), anyLong(), any())).thenReturn(AT);
+
+    service.sendAsAdmin(99L, threadId, "Update: refund issued.");
+
+    verify(events, never()).publishEvent(any(AdminJoinedChat.class));
+  }
+
+  @Test
+  void adminCannotPostIntoAThreadThatDoesNotExist() {
+    UUID missing = UUID.randomUUID();
+    when(repo.findThread(missing)).thenReturn(Optional.empty());
+
+    assertThatThrownBy(() -> service.sendAsAdmin(99L, missing, "hello"))
+        .isInstanceOf(ApiException.class);
+    verify(repo, never()).insertAdminMessage(any(), any(), anyLong(), any());
   }
 }

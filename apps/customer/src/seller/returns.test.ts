@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { REASON_MAX, awaitsReturn, canDecide, canInspect, validateInspectionNote, validateRejectReason } from "./returns";
+import {
+  REASON_MAX,
+  awaitsReturn,
+  canDecide,
+  canInspect,
+  canShipExchange,
+  validateExchangeShipment,
+  validateInspectionNote,
+  validateRejectReason,
+} from "./returns";
 
 describe("return decisions", () => {
   it("allows approve/reject only while REQUESTED", () => {
@@ -32,5 +41,21 @@ describe("validateRejectReason", () => {
 describe("validateInspectionNote", () => {
   it("treats an empty note as valid", () => {
     expect(validateInspectionNote("")).toBeNull();
+  });
+});
+
+describe("exchange shipment", () => {
+  it("opens the shipment step only for a passed EXCHANGE", () => {
+    expect(canShipExchange({ kind: "EXCHANGE", status: "INSPECTION_PASSED" })).toBe(true);
+    expect(canShipExchange({ kind: "RETURN", status: "INSPECTION_PASSED" })).toBe(false);
+    expect(canShipExchange({ kind: "EXCHANGE", status: "RECEIVED" })).toBe(false);
+  });
+
+  it("requires a known courier and a tracking number of 4 to 40 safe characters", () => {
+    expect(validateExchangeShipment("CJ_LOGISTICS", "KV-12345")).toBeNull();
+    expect(validateExchangeShipment(null, "KV-12345")).toBe("sellerOps.returns.exchangeShip.errorCarrier");
+    expect(validateExchangeShipment("UNKNOWN", "KV-12345")).toBe("sellerOps.returns.exchangeShip.errorCarrier");
+    expect(validateExchangeShipment("HANJIN", "ab")).toBe("order.errorTracking");
+    expect(validateExchangeShipment("HANJIN", "KV 12345")).toBe("order.errorTracking");
   });
 });

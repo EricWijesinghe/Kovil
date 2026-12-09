@@ -4,6 +4,7 @@ import com.kovil.chat.api.ChatDtos.ChatPhotoView;
 import com.kovil.chat.api.ChatDtos.MessageView;
 import com.kovil.chat.api.ChatDtos.OpenThreadRequest;
 import com.kovil.chat.api.ChatDtos.ThreadView;
+import com.kovil.chat.api.ChatEvents.AdminJoinedChat;
 import com.kovil.chat.api.ChatEvents.MessageSent;
 import com.kovil.chat.api.ChatEvents.ThreadOpened;
 import com.kovil.media.api.MediaApi;
@@ -106,7 +107,8 @@ public class ChatService {
     repo.insertPhotos(messageId, photoIds);
     events.publishEvent(
         new MessageSent(threadId, messageId, senderId, thread.counterpartOf(senderId), sentAt));
-    return new MessageView(messageId, threadId, senderId, body, null, photoViews(photoIds), sentAt);
+    return new MessageView(
+        messageId, threadId, senderId, body, null, photoViews(photoIds), false, sentAt);
   }
 
   /** Photos per message with signed URLs; one media lookup for the whole page. */
@@ -137,7 +139,14 @@ public class ChatService {
     List<ChatPhotoView> rowPhotos = photos.getOrDefault(row.id(), List.of());
     if (row.senderId() == readerId || row.body().isEmpty()) {
       return new MessageView(
-          row.id(), row.threadId(), row.senderId(), row.body(), null, rowPhotos, row.createdAt());
+          row.id(),
+          row.threadId(),
+          row.senderId(),
+          row.body(),
+          null,
+          rowPhotos,
+          row.fromAdmin(),
+          row.createdAt());
     }
     String shown = translatedOrOriginal(row.body(), locale);
     boolean translated = !shown.equals(row.body());
@@ -148,6 +157,7 @@ public class ChatService {
         translated ? shown : row.body(),
         translated ? row.body() : null,
         rowPhotos,
+        row.fromAdmin(),
         row.createdAt());
   }
 
@@ -176,6 +186,23 @@ public class ChatService {
         result.outcome() == TranslationResult.Outcome.TRANSLATED
             || result.outcome() == TranslationResult.Outcome.CACHED;
     return translated ? result.text() : body;
+  }
+
+  /**
+   * Kovil admin posts into a seller or buyer thread. The first admin message joins the admin to the
+   * thread and tells the seller. Admin posts do not start the seller reply clock.
+   */
+  @Transactional
+  public MessageView sendAsAdmin(long adminId, UUID threadId, String rawBody) {
+    ChatThread thread = repo.findThread(threadId).orElseThrow(ChatService::notFound);
+    String body = ChatMessageBody.normalize(rawBody, false);
+    boolean firstJoin = !repo.hasAdminMessage(threadId);
+    UUID messageId = Ids.newUuidV7();
+    Instant sentAt = repo.insertAdminMessage(messageId, threadId, adminId, body);
+    if (firstJoin) {
+      events.publishEvent(new AdminJoinedChat(threadId, thread.sellerId(), adminId, sentAt));
+    }
+    return new MessageView(messageId, threadId, adminId, body, null, List.of(), true, sentAt);
   }
 
   @Transactional

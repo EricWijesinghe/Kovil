@@ -1,8 +1,9 @@
 import { Image } from "expo-image";
-import { color, GlassCard, Press, space, Txt } from "@kovil/ui";
+import { Badge, color, GlassCard, Press, space, Txt } from "@kovil/ui";
 import { StyleSheet, View } from "react-native";
 import type { ChatMessageView } from "../api/sellerChat";
 import { useT } from "../i18n";
+import { ADMIN_LABEL_KEY, isAdminMessage } from "../seller/chat";
 
 /** Speech bubble: own messages black on the right, the other party grey on the left (C-32). */
 export function ChatBubble({ message, mine, showOriginal, onToggleOriginal }: {
@@ -13,6 +14,7 @@ export function ChatBubble({ message, mine, showOriginal, onToggleOriginal }: {
   return (
     <View style={[styles.row, mine ? styles.end : styles.start]}>
       <View style={[styles.bubble, mine ? styles.mine : styles.theirs]}>
+        {isAdminMessage(message) ? <Badge label={t(ADMIN_LABEL_KEY)} /> : null}
         {message.photos.map((p) => p.url ? (
           <Image key={p.mediaId} source={{ uri: p.url }} style={styles.photo} contentFit="cover" accessibilityLabel={t("buyerChat.photoAlt")} />
         ) : null)}

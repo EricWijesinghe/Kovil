@@ -1,4 +1,4 @@
-import { Button, Chip, Empty, Failed, Field, GlassCard, ListSkeleton, Screen, space, Txt, color } from "@kovil/ui";
+import { Badge, Button, Chip, Empty, Failed, Field, GlassCard, ListSkeleton, Screen, space, Txt, color } from "@kovil/ui";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
@@ -7,7 +7,7 @@ import { listChatMessages, sendChatMessage, type ChatMessageView } from "../../.
 import { DEMO, USE_MOCK } from "../../../api/config";
 import { useT } from "../../../i18n";
 import { useSession } from "../../../session/SessionProvider";
-import { FREQUENT_REPLY_KEYS, bubbleSide, validateReplyBody } from "../../chat";
+import { ADMIN_LABEL_KEY, FREQUENT_REPLY_KEYS, bubbleSide, isAdminMessage, validateReplyBody } from "../../chat";
 import { actionBarPaddingBottom } from "../../motion";
 import { useSellerAction } from "../../useSellerAction";
 
@@ -57,6 +57,7 @@ export default function SellerChatScreen() {
       {state.items.map((m) => (
         <View key={m.id} style={{ alignSelf: bubbleSide(m, me?.id ?? "") === "own" ? "flex-end" : "flex-start" }}>
           <GlassCard>
+            {isAdminMessage(m) ? <Badge label={t(ADMIN_LABEL_KEY)} /> : null}
             <Txt>{m.body}</Txt>
           </GlassCard>
         </View>

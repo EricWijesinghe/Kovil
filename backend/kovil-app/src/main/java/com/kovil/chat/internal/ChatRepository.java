@@ -117,8 +117,8 @@ class ChatRepository {
   List<MessageView> listMessages(UUID threadId, int limit) {
     return jdbc.sql(
             """
-            SELECT id, thread_id, sender_id, body, created_at FROM (
-              SELECT id, thread_id, sender_id, body, created_at, seq FROM chat_message
+            SELECT id, thread_id, sender_id, body, from_admin, created_at FROM (
+              SELECT id, thread_id, sender_id, body, from_admin, created_at, seq FROM chat_message
               WHERE thread_id = :threadId ORDER BY seq DESC LIMIT :limit) newest
             ORDER BY seq
             """)
@@ -133,6 +133,7 @@ class ChatRepository {
                     rs.getString("body"),
                     null,
                     List.of(),
+                    rs.getBoolean("from_admin"),
                     toInstant(rs.getTimestamp("created_at"))))
         .list();
   }
@@ -176,15 +177,34 @@ class ChatRepository {
 
   /** Inserts the message and bumps the thread's last_message_at in the same statement set. */
   Instant insertMessage(UUID messageId, UUID threadId, long senderId, String body) {
+    return insert(messageId, threadId, senderId, body, false);
+  }
+
+  /** Kovil staff post in a thread they joined. Shown with the Kovil admin label. */
+  Instant insertAdminMessage(UUID messageId, UUID threadId, long adminId, String body) {
+    return insert(messageId, threadId, adminId, body, true);
+  }
+
+  boolean hasAdminMessage(UUID threadId) {
+    return Boolean.TRUE.equals(
+        jdbc.sql(
+                "SELECT EXISTS (SELECT 1 FROM chat_message WHERE thread_id = :threadId AND from_admin)")
+            .param("threadId", threadId)
+            .query(Boolean.class)
+            .single());
+  }
+
+  private Instant insert(UUID messageId, UUID threadId, long senderId, String body, boolean admin) {
     jdbc.sql(
             """
-            INSERT INTO chat_message (id, thread_id, sender_id, body)
-            VALUES (:id, :threadId, :senderId, :body)
+            INSERT INTO chat_message (id, thread_id, sender_id, body, from_admin)
+            VALUES (:id, :threadId, :senderId, :body, :admin)
             """)
         .param("id", messageId)
         .param("threadId", threadId)
         .param("senderId", senderId)
         .param("body", body)
+        .param("admin", admin)
         .update();
     Timestamp sentAt =
         jdbc.sql(

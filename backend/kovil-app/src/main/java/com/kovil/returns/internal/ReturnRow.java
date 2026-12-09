@@ -27,4 +27,7 @@ record ReturnRow(
     Instant requestedAt,
     byte[] refundAccountEnc,
     String rejectReason,
-    Instant helpRequestedAt) {}
+    Instant helpRequestedAt,
+    Instant receivedAt,
+    CarrierCode exchangeCarrier,
+    String exchangeTrackingNo) {}

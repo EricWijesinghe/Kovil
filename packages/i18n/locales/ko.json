@@ -462,7 +462,6 @@
       "CODE_INVALID": "6자리 인증번호를 입력해 주세요.",
       "EMAIL_INVALID": "올바른 이메일을 입력해 주세요.",
       "PHONE_INVALID": "올바른 휴대폰 번호를 입력해 주세요.",
-      "EMAIL_TAKEN": "이미 가입된 이메일입니다. 로그인해 주세요.",
       "AGE_RESTRICTED": "만 14세 이상만 가입할 수 있습니다. 생년월일(YYYY-MM-DD)을 확인해 주세요.",
       "CONSENT_REQUIRED": "필수 약관에 동의해야 가입할 수 있습니다."
     },
@@ -1065,6 +1064,20 @@
       "L2_REJECTED": "L2 반려"
     }
   },
+  "sellerNotices": {
+    "title": "공지·경고",
+    "warningAlert": "품절 경고 {count}/{limit}회",
+    "blockAlert": "경고 {count}회로 14일간 신규 상품 노출 제한",
+    "notices": "공지",
+    "noNotices": "공지가 없습니다",
+    "commission": "{date}부터 수수료율 {rate}%",
+    "history": "경고 내역",
+    "noHistory": "경고 내역이 없습니다",
+    "penalty": {
+      "SOLD_OUT_WARNING": "품절 경고",
+      "EXPOSURE_BLOCK": "신규 노출 제한"
+    }
+  },
   "sellerOps": {
     "returns": {
       "title": "반품 요청",
@@ -1087,7 +1100,8 @@
         "PICKUP_SCHEDULED": "수거 예정",
         "RECEIVED": "수령 완료",
         "COMPLETED": "완료",
-        "INSPECTION_FAILED": "검수 불합격"
+        "INSPECTION_FAILED": "검수 불합격",
+        "INSPECTION_PASSED": "합격, 교환 대기"
       },
       "refund": "환불 {amount}원",
       "approve": "승인",
@@ -1095,7 +1109,10 @@
       "rejectReason": "거절 사유",
       "inspectionNote": "검수 메모 (선택)",
       "inspectPassed": "검수 합격",
-      "inspectFailed": "검수 불합격"
+      "inspectFailed": "검수 불합격",
+      "inspectPassedExchange": "합격, 교환품을 발송해 주세요",
+      "exchangeShip": {"errorCarrier": "택배사를 선택해 주세요"},
+      "autoRefundNotice": "미확인 시 도착 후 영업일 3일째 자동 환불"
     },
     "reviews": {
       "title": "리뷰",
@@ -1329,6 +1346,7 @@
     "cashReceipt": "현금영수증",
     "statement": "거래명세서"
   },
+  "chat.adminLabel": "코빌 관리자",
   "fit.optIn.label": "맞춤 핏을 위해 키와 몸무게 공유",
   "fit.optIn.on": "켜짐",
   "fit.optIn.off": "꺼짐",
@@ -2096,28 +2114,6 @@
     "host": "힙 및 디스크",
     "valkey": "Valkey 캐시",
     "sqsDepth": "SQS 큐 적체"
-  },
-  "pwa": {
-    "openApp": {
-      "title": "KOVIL 앱으로 열기",
-      "body": "더 빠른 결제와 주문 알림",
-      "open": "앱에서 열기",
-      "close": "닫기"
-    },
-    "install": {
-      "title": "홈 화면에 KOVIL 추가",
-      "body": "앱처럼 배송 알림을 받으세요. 스토어 다운로드는 필요 없어요.",
-      "step1": "브라우저에서 공유를 누르세요",
-      "step2": "홈 화면에 추가를 선택하세요",
-      "step3": "추가를 누르세요",
-      "button": "KOVIL 설치"
-    }
-  },
-  "shareSheet": {
-    "title": "공유하기",
-    "copy": "링크 복사",
-    "copied": "링크가 복사됨",
-    "more": "더보기"
   },
   "rm": {
     "reasonLabel": "사유 (필수)",

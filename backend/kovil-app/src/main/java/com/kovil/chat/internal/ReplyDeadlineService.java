@@ -4,9 +4,11 @@ import com.kovil.chat.api.BusinessCalendar;
 import com.kovil.chat.api.BusinessHours;
 import com.kovil.chat.api.ChatEscalationView;
 import com.kovil.chat.api.ChatEvents.MessageSent;
+import com.kovil.chat.api.ChatEvents.ReplyDeadlineBreached;
 import java.time.Instant;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,14 +24,17 @@ public class ReplyDeadlineService {
 
   private final ReplyDeadlineRepository repo;
   private final BusinessCalendar calendar;
+  private final ApplicationEventPublisher events;
   private final long responseBusinessHours;
 
   ReplyDeadlineService(
       ReplyDeadlineRepository repo,
       BusinessCalendar calendar,
+      ApplicationEventPublisher events,
       @Value("${kovil.chat.deadline.response-business-hours:24}") long responseBusinessHours) {
     this.repo = repo;
     this.calendar = calendar;
+    this.events = events;
     this.responseBusinessHours = responseBusinessHours;
   }
 
@@ -43,7 +48,11 @@ public class ReplyDeadlineService {
   /** Scheduled sweep. Returns the number of threads newly marked delayed. */
   @Transactional
   public int escalateBreaches(Instant now) {
-    return repo.markBreached(now);
+    List<ReplyDeadlineRepository.Breach> breaches = repo.markBreached(now);
+    for (ReplyDeadlineRepository.Breach breach : breaches) {
+      events.publishEvent(new ReplyDeadlineBreached(breach.threadId(), breach.sellerId(), now));
+    }
+    return breaches.size();
   }
 
   @Transactional(readOnly = true)

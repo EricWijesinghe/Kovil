@@ -6,13 +6,13 @@ import { sellerT } from "@/lib/seller/mobile/i18n";
 
 type Tab = { key: "home" | "orders" | "chat" | "products" | "more"; path: string; live: boolean };
 
-// Chat, Products and More belong to other tasks: shown for the shell, not yet navigable.
+// Chat and Products belong to other tasks: shown for the shell, not yet navigable. More hosts notices (S-31).
 const TABS: readonly Tab[] = [
   { key: "home", path: "/seller", live: true },
   { key: "orders", path: "/seller/orders", live: true },
   { key: "chat", path: "/seller/chat", live: false },
   { key: "products", path: "/seller/products", live: false },
-  { key: "more", path: "/seller/more", live: false },
+  { key: "more", path: "/seller/notices", live: true },
 ];
 
 export function SellerTabBar({ locale }: { locale: string }) {

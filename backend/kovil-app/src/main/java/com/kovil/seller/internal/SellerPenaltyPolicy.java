@@ -9,8 +9,16 @@ import java.time.Instant;
  */
 final class SellerPenaltyPolicy {
 
-  /** Sold-out cancellations above this share of orders in the window raise a warning. */
-  static final int SOLD_OUT_PERCENT_LIMIT = 5;
+  /**
+   * Sold-out cancellations above this share of orders in the window raise a warning (report: 10%).
+   */
+  static final int SOLD_OUT_PERCENT_LIMIT = 10;
+
+  /** Rolling window for the sold-out rate and the one-warning-per-window rule. */
+  static final Duration RATE_WINDOW = Duration.ofDays(30);
+
+  /** Commission increases are announced this far ahead of the effective date. */
+  static final Duration COMMISSION_NOTICE_LEAD = Duration.ofDays(30);
 
   static final int PERCENT = 100;
 
@@ -40,5 +48,10 @@ final class SellerPenaltyPolicy {
 
   static Instant exposureBlockedUntil(Instant now) {
     return now.plus(EXPOSURE_BLOCK_WINDOW);
+  }
+
+  /** True when the effective date is at least 30 days after the notice (S-34). */
+  static boolean commissionNoticeLeadMet(Instant now, Instant effectiveAt) {
+    return !effectiveAt.isBefore(now.plus(COMMISSION_NOTICE_LEAD));
   }
 }

@@ -49,7 +49,11 @@ public enum EmailTemplateKey {
           REFUND_COMPLETED,
           SHIPPING_DELAYED,
           EXCHANGE_SHIPPED,
-          SELLER_NEW_ORDER ->
+          SELLER_NEW_ORDER,
+          SELLER_ADMIN_JOINED,
+          SELLER_WARNING,
+          SELLER_COMMISSION_NOTICE,
+          SELLER_REPLY_OVERDUE ->
           Optional.empty();
     };
   }

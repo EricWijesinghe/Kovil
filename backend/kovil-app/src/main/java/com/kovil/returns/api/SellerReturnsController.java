@@ -1,5 +1,6 @@
 package com.kovil.returns.api;
 
+import com.kovil.returns.api.ReturnDtos.ExchangeShipmentRequest;
 import com.kovil.returns.api.ReturnDtos.InspectionRequest;
 import com.kovil.returns.api.ReturnDtos.PickupRequest;
 import com.kovil.returns.api.ReturnDtos.RejectRequest;
@@ -79,5 +80,15 @@ public class SellerReturnsController {
       @PathVariable("id") UUID id,
       @Valid @RequestBody InspectionRequest request) {
     return service.inspect(Actor.from(authentication).userId(), id, request);
+  }
+
+  @PostMapping("/{id}/exchange-shipment")
+  @PreAuthorize(WRITE)
+  public ReturnView exchangeShipment(
+      Authentication authentication,
+      @PathVariable("id") UUID id,
+      @Valid @RequestBody ExchangeShipmentRequest request) {
+    return service.shipExchange(
+        Actor.from(authentication).userId(), id, request.carrier(), request.trackingNo());
   }
 }

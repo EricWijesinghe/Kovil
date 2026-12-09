@@ -55,13 +55,22 @@ final class ProductSearchSql {
         && !q.freeShipping();
   }
 
+  /**
+   * S-31: while a seller's 3-warning exposure block runs, products they registered after the block
+   * started are left out of listings and search.
+   */
+  static final String NEW_PRODUCT_EXPOSURE_OPEN =
+      " AND NOT EXISTS (SELECT 1 FROM seller_penalty sp WHERE sp.seller_user_id = p.seller_id"
+          + " AND sp.kind = 'EXPOSURE_BLOCK' AND sp.expires_at > now()"
+          + " AND p.created_at >= sp.created_at)";
+
   static Filter filter(ProductQuery q) {
     return filter(q, null);
   }
 
   /** vector: pgvector literal for hybrid matching, or null for pure FTS. */
   static Filter filter(ProductQuery q, String vector) {
-    StringBuilder sql = new StringBuilder(" WHERE p.status = 'LIVE'");
+    StringBuilder sql = new StringBuilder(" WHERE p.status = 'LIVE'" + NEW_PRODUCT_EXPOSURE_OPEN);
     Map<String, Object> params = new LinkedHashMap<>();
     if (q.categoryId() != null) {
       sql.append(" AND p.category_id IN (").append(SUBTREE).append(")");
