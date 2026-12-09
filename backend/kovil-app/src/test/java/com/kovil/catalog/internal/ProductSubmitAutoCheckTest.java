@@ -62,6 +62,23 @@ class ProductSubmitAutoCheckTest {
     verify(events, never()).publishEvent(any(ProductApproved.class));
   }
 
+  @Test
+  void draftWithoutOptionsOrImageReportsEveryMissingPartAndStaysDraft() {
+    ProductSellerService service =
+        service(
+            List.of(
+                new VariantRequiredRule(products),
+                new ImageRequiredRule(products),
+                new ProhibitedWordRule()));
+    stubDraft();
+
+    assertThatThrownBy(() -> service.submit(SELLER, PUBLIC_ID))
+        .isInstanceOfSatisfying(
+            ApiException.class,
+            e -> assertThat(e.getMessage()).isEqualTo("MISSING_VARIANT,MISSING_IMAGE"));
+    verify(products, never()).setStatus(anyLong(), any(), any(), any());
+  }
+
   private ProductSellerService service(List<ProductValidationRule> rules) {
     SellerApi sellers = mock(SellerApi.class);
     when(sellers.isApprovedSeller(SELLER)).thenReturn(true);
