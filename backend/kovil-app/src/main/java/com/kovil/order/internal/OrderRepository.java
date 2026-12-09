@@ -194,7 +194,7 @@ class OrderRepository {
   /** Seller groups still to ship, oldest first. Only the fields a courier label needs. */
   List<LabelRow> labelRows(long sellerId, int limit) {
     return jdbc.sql(
-            "SELECT so.id, o.buyer_id, o.address_id FROM seller_orders so"
+            "SELECT so.id, o.buyer_id, o.address_id, o.delivery_message_ko FROM seller_orders so"
                 + " JOIN orders o ON o.id = so.order_id"
                 + " WHERE so.seller_id = :seller AND so.status IN ('PAID', 'PREPARING')"
                 + " ORDER BY so.created_at LIMIT :limit")
@@ -205,7 +205,8 @@ class OrderRepository {
                 new LabelRow(
                     rs.getObject("id", UUID.class),
                     rs.getLong("buyer_id"),
-                    rs.getObject("address_id", UUID.class)))
+                    rs.getObject("address_id", UUID.class),
+                    rs.getString("delivery_message_ko")))
         .list();
   }
 
