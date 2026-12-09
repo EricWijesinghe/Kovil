@@ -49,24 +49,4 @@ class CheckoutPricingTest {
     assertThatThrownBy(() -> CheckoutPricing.price(List.of(new CartLine(2, 1)), skus))
         .isInstanceOf(ApiException.class);
   }
-
-  @Test
-  void shippingChargesTheFlatFeePerSellerBelowTheFreeThreshold() {
-    Map<Long, SkuSnapshot> skus =
-        index(sku(1, 10, 25_000, true), sku(2, 20, 60_000, true), sku(3, 30, 49_999, true));
-    CheckoutPricing.PricedCart priced =
-        CheckoutPricing.price(
-            List.of(new CartLine(1, 1), new CartLine(2, 1), new CartLine(3, 1)), skus);
-
-    // Seller 10 and 30 are under 50,000 (fee each); seller 20 reaches the threshold (free).
-    assertThat(CheckoutPricing.shippingKrw(priced.bySeller(), 50_000L, 3_000L)).isEqualTo(6_000L);
-  }
-
-  @Test
-  void shippingIsZeroForAnEmptyCartOrAFreeGroup() {
-    assertThat(CheckoutPricing.shippingKrw(Map.of(), 50_000L, 3_000L)).isZero();
-    Map<Long, SkuSnapshot> skus = index(sku(1, 10, 50_000, true));
-    CheckoutPricing.PricedCart priced = CheckoutPricing.price(List.of(new CartLine(1, 1)), skus);
-    assertThat(CheckoutPricing.shippingKrw(priced.bySeller(), 50_000L, 3_000L)).isZero();
-  }
 }

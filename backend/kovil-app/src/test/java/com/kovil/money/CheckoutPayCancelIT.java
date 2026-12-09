@@ -29,15 +29,14 @@ class CheckoutPayCancelIT extends MoneyFlowSupport {
     UUID coupon = platformCoupon(buyer, 5_000);
     grantPoints(buyer, 3_000);
 
-    // 40,000 deal items are under the free-shipping threshold, so 3,000 shipping is charged.
     CheckoutOrder order = checkout.create(buyer, UUID.randomUUID(), List.of(coupon), 2_000);
     UUID orderId = order.orderId();
-    assertThat(order.amountKrw()).isEqualTo(36_000L);
+    assertThat(order.amountKrw()).isEqualTo(33_000L);
     assertThat(pointsBalance(buyer)).isEqualTo(1_000L);
 
-    payments.confirm(buyer, new ConfirmRequest("pk_money_cancel_1", orderId, 36_000L));
+    payments.confirm(buyer, new ConfirmRequest("pk_money_cancel_1", orderId, 33_000L));
     await("order PAID", () -> "PAID".equals(orderStatus(orderId)));
-    assertThat(captured(orderId)).isEqualTo(36_000L);
+    assertThat(captured(orderId)).isEqualTo(33_000L);
 
     orders.cancel(buyer, orderId, null);
 

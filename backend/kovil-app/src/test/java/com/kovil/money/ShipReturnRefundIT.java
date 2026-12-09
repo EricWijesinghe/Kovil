@@ -20,15 +20,14 @@ class ShipReturnRefundIT extends MoneyFlowSupport {
     long buyer = newUser();
     long seller = newUser();
     Sku lineA = liveSku(seller, 20_000, 5);
-    // 50,000 of items reaches the free-shipping threshold, so no shipping is charged.
-    Sku lineB = liveSku(seller, 30_000, 5);
+    Sku lineB = liveSku(seller, 15_000, 5);
     setCart(buyer, lineA, 1);
     setCart(buyer, lineB, 1);
     UUID coupon = platformCoupon(buyer, 5_000);
     grantPoints(buyer, 2_000);
     UUID orderId = checkout.create(buyer, UUID.randomUUID(), List.of(coupon), 2_000).orderId();
-    payAndAwaitPaid(buyer, orderId, 43_000L, "pk_money_ship_1");
-    assertThat(captured(orderId)).isEqualTo(43_000L);
+    payAndAwaitPaid(buyer, orderId, 28_000L, "pk_money_ship_1");
+    assertThat(captured(orderId)).isEqualTo(28_000L);
 
     UUID sellerOrder = sellerOrderId(orderId, seller);
     sellerOrders.markPreparing(seller, sellerOrder);
@@ -40,13 +39,13 @@ class ShipReturnRefundIT extends MoneyFlowSupport {
         () -> "DELIVERED".equals(sellerOrderStatus(orderId, seller)));
 
     ReturnQuoteView quoteA = quote(buyer, orderId, lineA);
-    assertThat(quoteA.refundKrw()).isEqualTo(17_200L);
+    assertThat(quoteA.refundKrw()).isEqualTo(16_001L);
     assertThat(completeReturn(buyer, seller, orderId, lineA, null)).isEqualTo(quoteA.refundKrw());
     assertThat(lastCancelAmount()).isEqualTo(quoteA.refundKrw());
-    assertThat(refunded(orderId)).isEqualTo(17_200L);
+    assertThat(refunded(orderId)).isEqualTo(16_001L);
 
     ReturnQuoteView quoteB = quote(buyer, orderId, lineB);
-    assertThat(quoteB.refundKrw()).isEqualTo(25_800L);
+    assertThat(quoteB.refundKrw()).isEqualTo(11_999L);
     assertThat(completeReturn(buyer, seller, orderId, lineB, null)).isEqualTo(quoteB.refundKrw());
     assertThat(lastCancelAmount()).isEqualTo(quoteB.refundKrw());
 

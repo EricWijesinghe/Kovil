@@ -67,21 +67,6 @@ final class CheckoutPricing {
     return priced;
   }
 
-  /**
-   * Shipping per seller group: the flat fee for each group whose subtotal is above zero and below
-   * the free threshold. Mirrors the customer app's shippingFee so the summary matches the charge.
-   */
-  static long shippingKrw(Map<Long, List<PricedLine>> bySeller, long freeOverKrw, long feeKrw) {
-    long fee = 0L;
-    for (List<PricedLine> lines : bySeller.values()) {
-      long groupSubtotal = subtotal(lines);
-      if (groupSubtotal > 0 && groupSubtotal < freeOverKrw) {
-        fee += feeKrw;
-      }
-    }
-    return fee;
-  }
-
   static long subtotal(List<PricedLine> lines) {
     Krw sum = Krw.ZERO;
     for (PricedLine line : lines) {

@@ -30,8 +30,7 @@ class VirtualAccountRefundIT extends MoneyFlowSupport {
   @Autowired private ShipmentApi shipments;
 
   private static final String PAYMENT_KEY = "pk_money_va_1";
-  // At the free-shipping threshold, so no shipping fee is added to the order.
-  private static final long AMOUNT = 50_000L;
+  private static final long AMOUNT = 40_000L;
 
   @Autowired private TossWebhookService webhooks;
 

@@ -27,8 +27,8 @@ export interface ProductCoupon extends Omit<WalletCoupon, "status"> {
 export interface CheckoutPreview {
   itemsKrw: number;
   discountKrw: number;
-  /** Shipping charged on the order (per seller group, server rule); totalKrw includes it. */
-  shippingKrw?: number;
+  /** Sum of each seller's shipping fee; totalKrw already includes it. */
+  shippingKrw: number;
   totalKrw: number;
   /** Points applied to the order; totalKrw is already after them. */
   pointsKrw?: number;
