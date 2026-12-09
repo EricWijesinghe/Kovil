@@ -2,6 +2,7 @@ package com.kovil.settlement.internal;
 
 import com.kovil.audit.AuditEvent;
 import com.kovil.audit.AuditWriter;
+import com.kovil.settlement.api.FeeChangeScheduled;
 import com.kovil.settlement.api.FeePolicyDtos.CommissionChangeRequest;
 import com.kovil.settlement.api.FeePolicyDtos.FeeChangeResult;
 import com.kovil.settlement.api.FeePolicyDtos.FeeVersionView;
@@ -13,6 +14,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,16 +31,22 @@ public class FeePolicyAdminService {
   private final FeePolicyRepository policies;
   private final AuditWriter audit;
   private final Clock clock;
+  private final SellerDirectory sellers;
+  private final ApplicationEventPublisher events;
 
   FeePolicyAdminService(
       FeePolicyAdminRepository repository,
       FeePolicyRepository policies,
       AuditWriter audit,
-      Clock clock) {
+      Clock clock,
+      SellerDirectory sellers,
+      ApplicationEventPublisher events) {
     this.repository = repository;
     this.policies = policies;
     this.audit = audit;
     this.clock = clock;
+    this.sellers = sellers;
+    this.events = events;
   }
 
   public List<FeeVersionView> commissionHistory() {
@@ -70,6 +78,7 @@ public class FeePolicyAdminService {
     repository.insertCommission(
         id, version, categoryId, request.rateBp(), current.pgPassThroughBp(), effectiveFrom);
     audit.append(auditEvent(actor, COMMISSION_CHANGED, TARGET_COMMISSION, id));
+    announceIncrease("SALES", request.rateBp(), effectiveFrom, now);
     return new FeeChangeResult(id, version, effectiveFrom);
   }
 
@@ -92,7 +101,16 @@ public class FeePolicyAdminService {
     UUID id = UUID.randomUUID();
     repository.insertPayment(id, version, method, request.rateBp(), effectiveFrom);
     audit.append(auditEvent(actor, PAYMENT_CHANGED, TARGET_PAYMENT, id));
+    announceIncrease("PAYMENT", request.rateBp(), effectiveFrom, now);
     return new FeeChangeResult(id, version, effectiveFrom);
+  }
+
+  /** Only a scheduled (future) rate is an increase that needs the notice; a cut applies at now. */
+  private void announceIncrease(String kind, int rateBp, Instant effectiveFrom, Instant now) {
+    if (effectiveFrom.isAfter(now)) {
+      events.publishEvent(
+          new FeeChangeScheduled(kind, rateBp, effectiveFrom, sellers.approvedSellerIds()));
+    }
   }
 
   private static AuditEvent auditEvent(Actor actor, String action, String targetType, UUID id) {

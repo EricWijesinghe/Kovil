@@ -41,7 +41,26 @@ public final class SettlementDtos {
       long refundedPayableKrw,
       int commissionRateBp,
       int pgFeeRateBp,
-      long sellerCouponDiscountKrw) {}
+      long sellerCouponDiscountKrw,
+      Instant releaseAt,
+      Instant releasedAt,
+      String paymentMethod) {}
+
+  /**
+   * One published rate change (version above the opening rate). Rates are basis points. Sales fee
+   * changes carry categoryId and categoryName (English, slug fallback); payment fee changes carry
+   * method (OVERSEAS_CARD, DOMESTIC_CARD, BANK_TRANSFER). previousRateBp is null when the category
+   * or method has no earlier version.
+   */
+  public record FeeNoticeView(
+      String kind,
+      Long categoryId,
+      String categoryName,
+      String method,
+      Integer previousRateBp,
+      int rateBp,
+      Instant effectiveFrom,
+      Instant publishedAt) {}
 
   /**
    * expectedKrw: remaining payable of non-reversed lines (purchase-confirmed, not yet released plus

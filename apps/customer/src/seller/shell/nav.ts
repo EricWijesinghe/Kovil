@@ -59,8 +59,10 @@ export const SELLER_NAV: readonly SellerNavGroup[] = [
   {
     titleKey: "sellerShell.group.revenue",
     items: [
+      { path: "money/sales", labelKey: "sellerSales.title" },
       { path: "money", labelKey: "sellerMoney.title" },
       { path: "money/status", labelKey: "sellerMoney.openStatus" },
+      { path: "notices", labelKey: "sellerNotices.title" },
     ],
   },
 ];

@@ -63,4 +63,15 @@ public final class SellerDtos {
       KycSummary kyc) {}
 
   public record RejectRequest(String reason) {}
+
+  /** Seller warning history (S-31). Cumulative count drives the 3-warning exposure block. */
+  public record WarningView(
+      int count,
+      int threshold,
+      int blockDays,
+      Instant exposureBlockedUntil,
+      List<WarningEntry> history) {}
+
+  /** kind is SOLD_OUT_WARNING or EXPOSURE_BLOCK. */
+  public record WarningEntry(String kind, Instant createdAt) {}
 }
