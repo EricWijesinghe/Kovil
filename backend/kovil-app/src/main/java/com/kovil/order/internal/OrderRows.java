@@ -21,6 +21,12 @@ final class OrderRows {
       Instant createdAt,
       Instant paidAt) {}
 
+  /** Who a seller group ships to; equal keys may share one waybill. */
+  record PackingKey(long buyerId, UUID addressId) {}
+
+  /** A seller group due for shipping, with the recipient needed for the courier label. */
+  record LabelRow(UUID sellerOrderId, long buyerId, UUID addressId) {}
+
   record SellerOrderRow(
       UUID id,
       UUID orderId,
