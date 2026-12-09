@@ -14,7 +14,7 @@ const memoryStore: KeyValue = {
   setItem: (k, v) => void memory.set(k, v),
 };
 
-function backing(): KeyValue {
+export function backing(): KeyValue {
   const web = (globalThis as { localStorage?: KeyValue }).localStorage;
   return web ?? memoryStore;
 }

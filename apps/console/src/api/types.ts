@@ -238,3 +238,29 @@ export interface ReconciliationReport {
   paymentsKrw: number;
   pgClearingPostedKrw: number;
 }
+
+/** Sales commission version; categoryId null is the default rate (A-08, A-10). */
+export type FeeVersion = {
+  id: string;
+  categoryId: number | null;
+  categorySlug: string | null;
+  version: number;
+  rateBp: number;
+  pgPassThroughBp: number;
+  effectiveFrom: string;
+  pending: boolean;
+};
+
+export type PaymentFeeMethod = "OVERSEAS_CARD" | "DOMESTIC_CARD" | "BANK_TRANSFER";
+
+/** Payment-method (PG charge) version (A-09). */
+export type PaymentFee = {
+  id: string;
+  method: PaymentFeeMethod;
+  version: number;
+  rateBp: number;
+  effectiveFrom: string;
+  pending: boolean;
+};
+
+export type FeeChangeResult = { id: string; version: number; effectiveFrom: string };

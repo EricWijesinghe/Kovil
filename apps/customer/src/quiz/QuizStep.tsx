@@ -32,7 +32,7 @@ export function QuizStep({ step, title, subtitle, children, nextLabel, canNext =
         <View style={[styles.fill, { width: `${(step / QUIZ_STEPS) * 100}%` }]} />
       </View>
       <Txt variant="caption" dim>{t("onboarding.quiz.progress", { step, total: QUIZ_STEPS })}</Txt>
-      <Txt variant="headline">{title}</Txt>
+      <Txt variant="headline" accessibilityRole="header">{title}</Txt>
       <Txt variant="body" dim>{subtitle}</Txt>
       <View style={styles.body}>{children}</View>
       <Button label={nextLabel ?? t("onboarding.quiz.next")} onPress={onNext} disabled={!canNext} busy={busy ?? false} />

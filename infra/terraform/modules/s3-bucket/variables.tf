@@ -13,3 +13,9 @@ variable "noncurrent_version_expiration_days" {
   default     = 30
   description = "Days before noncurrent object versions expire."
 }
+
+variable "bucket_name" {
+  type        = string
+  default     = null
+  description = "Exact bucket name override (state bucket: kovil-tfstate-<account>). Null = kovil-<env>-<name>-<account>."
+}

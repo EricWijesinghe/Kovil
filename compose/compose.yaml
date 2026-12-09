@@ -4,6 +4,7 @@
 #   6379  Valkey               9324 ElasticMQ (SQS)  9325 ElasticMQ UI
 #   1025  Mailpit SMTP         8025 Mailpit UI       8089 WireMock (Toss, SOLAPI, juso mocks)
 # Override any ${VAR:-default} through compose/.env (copy .env.example there; names only, fake values).
+# KOVIL_IMAGE_PREFIX: registry prefix for the CI images (self-hosted runners set it to the ECR mirror; empty = Docker Hub).
 name: kovil-local
 
 x-restart: &restart
@@ -12,7 +13,7 @@ x-restart: &restart
 services:
   postgres:
     <<: *restart
-    image: pgvector/pgvector:pg17  # pgvector for semantic search (V58)
+    image: ${KOVIL_IMAGE_PREFIX:-}pgvector/pgvector:pg17  # pgvector for semantic search (V58)
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-kovil}
       POSTGRES_USER: ${POSTGRES_USER:-kovil}
@@ -58,7 +59,7 @@ services:
 
   valkey:
     <<: *restart
-    image: valkey/valkey:8-alpine
+    image: ${KOVIL_IMAGE_PREFIX:-}valkey/valkey:8-alpine
     command: ["valkey-server", "--appendonly", "yes"]
     ports: ["127.0.0.1:6379:6379"]
     volumes: [valkey-data:/data]
@@ -70,7 +71,7 @@ services:
 
   elasticmq:
     <<: *restart
-    image: softwaremill/elasticmq-native:1.6.12
+    image: ${KOVIL_IMAGE_PREFIX:-}softwaremill/elasticmq-native:1.6.12
     volumes: ["./elasticmq/application.conf:/opt/elasticmq.conf:ro"]
     ports: ["127.0.0.1:9324:9324", "127.0.0.1:9325:9325"]
 
@@ -81,7 +82,7 @@ services:
 
   wiremock:
     <<: *restart
-    image: wiremock/wiremock:3.13.1
+    image: ${KOVIL_IMAGE_PREFIX:-}wiremock/wiremock:3.13.1
     command: ["--root-dir", "/home/wiremock", "--global-response-templating", "--verbose"]
     ports: ["127.0.0.1:8089:8080"]
     volumes:

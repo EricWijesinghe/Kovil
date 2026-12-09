@@ -7,6 +7,8 @@ import type { SearchFilters } from "./searchFilters";
 export interface SearchState {
   items: ProductSummary[];
   facets: SearchFacets | null;
+  didYouMean: string | null;
+  similar: ProductSummary[];
   loading: boolean;
   loadingMore: boolean;
   error: boolean;
@@ -15,7 +17,7 @@ export interface SearchState {
   reload: () => void;
 }
 
-const EMPTY: SearchPageView = { items: [], nextCursor: null, facets: null };
+const EMPTY: SearchPageView = { items: [], nextCursor: null, facets: null, didYouMean: null, similar: [] };
 
 /**
  * Filtered listing with cursor infinite scroll. A new filter set resets the list; responses for
@@ -55,7 +57,7 @@ export function useSearch(filters: SearchFilters, enabled: boolean): SearchState
     searchCatalog(filters, page.nextCursor, locale)
       .then((next) => {
         if (gen !== generation.current) return;
-        setPage((prev) => ({ items: [...prev.items, ...next.items], nextCursor: next.nextCursor, facets: prev.facets }));
+        setPage((prev) => ({ ...prev, items: [...prev.items, ...next.items], nextCursor: next.nextCursor }));
       })
       .catch(() => { if (gen === generation.current) setError(true); })
       .finally(() => { if (gen === generation.current) setLoadingMore(false); });
@@ -66,6 +68,8 @@ export function useSearch(filters: SearchFilters, enabled: boolean): SearchState
   return {
     items: page.items,
     facets: page.facets,
+    didYouMean: page.didYouMean,
+    similar: page.similar,
     loading,
     loadingMore,
     error,

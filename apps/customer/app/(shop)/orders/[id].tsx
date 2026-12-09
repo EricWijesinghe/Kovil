@@ -9,7 +9,9 @@ import { useSession } from "../../../src/session/SessionProvider";
 import { OrderTimeline } from "../../../src/shipping/OrderTimeline";
 import { ReturnEntryButton } from "../../../src/returns/ReturnEntryButton";
 import { ReviewEntryButton } from "../../../src/reviews/ReviewEntryButton";
-import { canCancel, paidPhase, shipmentLabel } from "../../../src/orders/status";
+import { canCancel, canStartClaim, isSoldOut, paidPhase, shipmentLabel } from "../../../src/orders/status";
+import { RefundDoneNotice } from "../../../src/orders/RefundDoneNotice";
+import { SoldOutNotice } from "../../../src/orders/SoldOutNotice";
 import { PurchaseConfirmButton } from "../../../src/purchase/PurchaseConfirmButton";
 import { ReceiptLinks } from "../../../src/purchase/ReceiptLinks";
 
@@ -60,6 +62,10 @@ export default function OrderDetailScreen() {
       <GlassCard strong>
         <Txt>{t("order.total")}: {formatKrw(order.totalKrw)}</Txt>
       </GlassCard>
+      {isSoldOut(order) ? (
+        <SoldOutNotice order={order} onRefundHelp={() => router.push({ pathname: "/(shop)/orders/refund-missing", params: { id: order.id } })} />
+      ) : null}
+      {order.status === "REFUNDED" ? <RefundDoneNotice order={order} /> : null}
       {canCancel(order) ? (
         <Button label={t("order.cancel")} kind="danger" onPress={() => setCancelOpen(true)} />
       ) : null}
@@ -73,7 +79,7 @@ export default function OrderDetailScreen() {
           onCancelled={(cancelled) => setState({ status: "ready", order: cancelled })}
         />
       ) : null}
-      {order.status === "PAID" ? <ReturnEntryButton orderId={order.id} /> : null}
+      {canStartClaim(order) ? <ReturnEntryButton orderId={order.id} /> : null}
       <Button label={t("support.newTitle")} kind="glass" onPress={() => router.push({ pathname: "/(shop)/support/new", params: { orderId: order.id } })} />
       {order.sellers.some((s) => s.status === "DELIVERED") ? (
         <>

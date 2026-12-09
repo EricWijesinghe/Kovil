@@ -1,14 +1,21 @@
 name: deploy-prod
 
-# Production is manual only. The `prod` environment requires owner approval (environment protection rule).
-# Deploys the same digest that passed staging; no tag or `latest` input is accepted.
+# Continuous deploy to production. Called by build.yml on every push to main, after ci and codeql are green on that commit.
+# No human approval (owner decision): the gates are signature + SBOM verification, the ECS circuit breaker with
+# CloudWatch alarm rollback, and a post-deploy readiness and public catalog smoke test that rolls back on failure.
+# Manual dispatch with a known digest is kept for rollback or re-deploy.
 # Skipped unless AWS_DEPLOY_ROLE_ARN_PROD and ECS_CLUSTER_PROD are set.
 
 on:
+  workflow_call:
+    inputs:
+      image_digest:
+        type: string
+        required: true
   workflow_dispatch:
     inputs:
       image_digest:
-        description: "Digest that passed staging, sha256:<64 hex>"
+        description: "Digest to deploy (sha256:<64 hex>). Must be a digest signed by build.yml."
         type: string
         required: true
 
@@ -24,7 +31,6 @@ jobs:
     if: vars.AWS_DEPLOY_ROLE_ARN_PROD != '' && vars.ECS_CLUSTER_PROD != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    environment: prod
     permissions:
       contents: read
       id-token: write
@@ -43,3 +49,4 @@ jobs:
           image-digest: ${{ inputs.image_digest }}
           run-migrations: ${{ vars.RUN_MIGRATIONS_PROD || 'false' }}
           health-url: ${{ vars.API_URL_PROD || '' }}
+          deployment-alarms: kovil-prod-alb-target-5xx,kovil-prod-alb-elb-5xx

@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   scan:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.KOVIL_RUNNER && !github.event.pull_request.head.repo.fork && vars.KOVIL_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 60
     permissions:
       contents: read
@@ -41,7 +41,9 @@ jobs:
           output: trivy-fs.json
           exit-code: "0"
 
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Build backend image for scanning
+        env: { DOCKER_BUILDKIT: "1" }
         run: docker build -t kovil-scan:nightly -f backend/Dockerfile backend
 
       - name: Trivy image scan (backend runtime image)
@@ -57,12 +59,21 @@ jobs:
           exit-code: "0"
 
       - name: OSV-Scanner (informational, lockfiles)
+        continue-on-error: true # exit 1 on any finding; the issue step below is the signal, not this step
         uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
         with:
           scan-args: |-
             --recursive
             ./
           fail-on-vuln: false
+
+      - name: Ensure gh CLI (self-hosted runners may lack it)
+        run: |
+          command -v gh >/dev/null && exit 0
+          sudo install -d -m 0755 /etc/apt/keyrings
+          curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | sudo tee /etc/apt/keyrings/githubcli-archive-keyring.gpg >/dev/null
+          echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list >/dev/null
+          sudo apt-get update -y && sudo apt-get install -y gh
 
       - name: Open or refresh the security issue for fixable findings
         env:

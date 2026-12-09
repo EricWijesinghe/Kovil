@@ -638,6 +638,7 @@
     "payNow": "Thanh toán ngay",
     "checkoutError": "Không thể bắt đầu thanh toán. Hãy kiểm tra giỏ hàng và thử lại.",
     "nativePaymentPending": "Thanh toán trong ứng dụng chưa có sẵn. Hiện tại vui lòng thanh toán trên web.",
+    "paymentsSettingUp": "Thanh toán đang được thiết lập. Vui lòng thử lại sau.",
     "confirming": "Đang xác nhận thanh toán của bạn…",
     "paymentFailed": "Thanh toán chưa hoàn tất",
     "paymentFailedHint": "Chưa có khoản tiền nào bị trừ. Bạn có thể thử lại từ giỏ hàng.",

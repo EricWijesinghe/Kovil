@@ -2,6 +2,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig } from "vitest/config";
+import { SERVICE_WORKER } from "./src/pwa/serviceWorker";
 
 // Demo mode (VITE_DEMO=1) serves fixtures with no API. It is allowed only in non-production modes, so
 // `vite build --mode demo` works and a plain production build fails loudly instead of shipping mock data.
@@ -20,7 +21,7 @@ export default defineConfig(({ mode, command }) => {
       tailwindcss(),
       // PWA (ADR-012 console is installable). API responses are never cached: only the app shell is.
       VitePWA({
-        registerType: "autoUpdate",
+        ...SERVICE_WORKER,
         manifest: {
           name: "KOVIL Console",
           short_name: "KOVIL",
@@ -28,11 +29,10 @@ export default defineConfig(({ mode, command }) => {
           start_url: base,
           scope: base,
           display: "standalone",
-          background_color: "#07061A",
-          theme_color: "#07061A",
+          background_color: "#FFFFFF",
+          theme_color: "#FFFFFF",
           icons: [{ src: `${base}icon.svg`, sizes: "any", type: "image/svg+xml", purpose: "any maskable" }],
         },
-        workbox: { navigateFallback: "index.html", globPatterns: ["**/*.{js,css,html,svg}"] },
       }),
     ],
     test: {

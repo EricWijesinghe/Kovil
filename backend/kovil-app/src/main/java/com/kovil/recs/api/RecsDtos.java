@@ -3,7 +3,7 @@ package com.kovil.recs.api;
 import java.util.List;
 import java.util.UUID;
 
-/** Request and response shapes for related products. */
+/** Request and response shapes for related products and the home feed. */
 public final class RecsDtos {
 
   private RecsDtos() {}
@@ -12,4 +12,19 @@ public final class RecsDtos {
       UUID id, String title, long priceKrw, String thumbnailUrl, String source) {}
 
   public record RelatedList(List<RelatedItem> items) {}
+
+  /** Home feed row. source is RANKED or EXPLORATION (the Discover tile). */
+  public record FeedItem(
+      UUID id,
+      String title,
+      String brand,
+      long priceKrw,
+      Long compareAtKrw,
+      String thumbnailUrl,
+      boolean isNew,
+      boolean isBest,
+      String source) {}
+
+  /** Cursor page; nextCursor null on the last page. */
+  public record FeedPage(List<FeedItem> items, String nextCursor) {}
 }

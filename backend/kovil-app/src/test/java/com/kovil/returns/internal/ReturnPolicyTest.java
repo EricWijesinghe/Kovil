@@ -3,6 +3,7 @@ package com.kovil.returns.internal;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.kovil.returns.api.ReturnReason;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
 import java.time.Duration;
@@ -68,5 +69,21 @@ class ReturnPolicyTest {
         1L,
         10_000L,
         1);
+  }
+
+  @Test
+  void defectiveAndWrongItemClaimsNeedAPhoto() {
+    assertThatThrownBy(() -> ReturnPolicy.requirePhotosFor(ReturnReason.DEFECTIVE, List.of()))
+        .isInstanceOfSatisfying(
+            ApiException.class, ex -> assertThat(ex.code()).isEqualTo(ErrorCode.VALIDATION_FAILED));
+    assertThatThrownBy(() -> ReturnPolicy.requirePhotosFor(ReturnReason.WRONG_ITEM, null))
+        .isInstanceOf(ApiException.class);
+  }
+
+  @Test
+  void changeOfMindAndSizeReasonsDoNotNeedAPhoto() {
+    ReturnPolicy.requirePhotosFor(ReturnReason.CHANGED_MIND, List.of());
+    ReturnPolicy.requirePhotosFor(ReturnReason.SIZE_MISMATCH, List.of());
+    ReturnPolicy.requirePhotosFor(ReturnReason.DEFECTIVE, List.of("returns/a/1.jpg"));
   }
 }

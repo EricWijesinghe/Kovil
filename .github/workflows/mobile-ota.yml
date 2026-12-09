@@ -1,0 +1,55 @@
+name: mobile-ota
+
+# EAS Update (OTA) for apps/customer after a green `ci` run on main. Runtime policy is `fingerprint`
+# (apps/customer/app.config.ts): a native change yields a new runtime, so OTA never reaches an incompatible build.
+# Skipped until repo variable EAS_PROJECT_ID is set (after `eas init`) and EXPO_TOKEN exists.
+# Rollback: see docs/DEPLOY-notes.md (mobile OTA rollback).
+
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch: # manual publish to prod, runs even when no customer files changed
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-ota
+  cancel-in-progress: false
+
+jobs:
+  ota:
+    if: (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success') && vars.EAS_PROJECT_ID != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      KOVIL_EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 2
+      - name: Skip unless customer JS/packages changed
+        id: changed
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; elif git diff --quiet HEAD~1 HEAD -- apps/customer packages; then echo "run=false" >> "$GITHUB_OUTPUT"; else echo "run=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        if: steps.changed.outputs.run == 'true'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: steps.changed.outputs.run == 'true'
+        with: { node-version-file: .node-version, cache: pnpm }
+      - if: steps.changed.outputs.run == 'true'
+        run: pnpm install --frozen-lockfile
+      - name: Build design tokens (packages/ui)
+        if: steps.changed.outputs.run == 'true'
+        run: pnpm --filter @kovil/ui build
+      - name: Publish OTA update to channel prod
+        if: steps.changed.outputs.run == 'true'
+        working-directory: apps/customer
+        run: npx --yes eas-cli@latest update --channel prod --message "${{ github.event.workflow_run.head_sha || github.sha }}" --non-interactive

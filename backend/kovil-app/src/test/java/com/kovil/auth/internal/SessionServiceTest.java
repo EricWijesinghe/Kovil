@@ -4,8 +4,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
+import com.kovil.shared.error.ProblemException;
 import com.kovil.shared.ratelimit.RateLimiter;
 import com.kovil.shared.security.Role;
 import com.kovil.shared.web.ApiException;
@@ -63,6 +65,28 @@ class SessionServiceTest {
     sessions.start(customer, LoginEvents.Method.PASSWORD, TestFixtures.INFO);
 
     verify(tokens).issueAccess(eq(customer.publicId()), any(), any(), eq(Audience.CUSTOMER));
+  }
+
+  @Test
+  void financeSessionFromMobileBrowserIsRejected() {
+    UserAccount finance = account(Role.ADMIN, Role.FINANCE);
+    ClientInfo mobile =
+        new ClientInfo("203.0.113.7", null, "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0)", "en");
+
+    assertThatThrownBy(() -> sessions.start(finance, LoginEvents.Method.TOTP, mobile))
+        .isInstanceOf(ProblemException.class);
+    verify(tokens, never()).issueAccess(any(), any(), any(), any());
+  }
+
+  @Test
+  void financeSessionFromPcBrowserIsIssued() {
+    UserAccount finance = account(Role.ADMIN, Role.FINANCE);
+    ClientInfo pc =
+        new ClientInfo("203.0.113.7", null, "Mozilla/5.0 (Windows NT 10.0; Win64)", "en");
+
+    sessions.start(finance, LoginEvents.Method.TOTP, pc);
+
+    verify(tokens).issueAccess(eq(finance.publicId()), any(), any(), eq(Audience.STAFF));
   }
 
   private static UserAccount account(Role... roles) {
