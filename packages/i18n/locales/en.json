@@ -462,6 +462,7 @@
       "CODE_INVALID": "Enter the 6-digit code.",
       "EMAIL_INVALID": "Enter a valid email.",
       "PHONE_INVALID": "Enter a valid Korean mobile number.",
+      "EMAIL_TAKEN": "This email is already registered. Sign in instead.",
       "AGE_RESTRICTED": "Sign-up is available from age 14. Enter a valid date of birth (YYYY-MM-DD).",
       "CONSENT_REQUIRED": "Agree to the required terms to continue."
     },
@@ -2114,6 +2115,28 @@
     "host": "Heap and disk",
     "valkey": "Valkey cache",
     "sqsDepth": "SQS queue depth"
+  },
+  "pwa": {
+    "openApp": {
+      "title": "Open the KOVIL app",
+      "body": "Faster checkout and order alerts",
+      "open": "Open in app",
+      "close": "Close"
+    },
+    "install": {
+      "title": "Add KOVIL to your home screen",
+      "body": "Get shipping alerts like an app. No store download needed.",
+      "step1": "Tap Share in your browser",
+      "step2": "Choose Add to Home Screen",
+      "step3": "Tap Add",
+      "button": "Install KOVIL"
+    }
+  },
+  "shareSheet": {
+    "title": "Share",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "more": "More"
   },
   "rm": {
     "reasonLabel": "Reason (required)",
