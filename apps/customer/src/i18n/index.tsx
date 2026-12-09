@@ -13,14 +13,8 @@ import sellerCouponsEn from "@kovil/i18n/locales/pending/p2-growth-seller-coupon
 import sellerCouponsKo from "@kovil/i18n/locales/pending/p2-growth-seller-coupons.ko.json";
 import sellerIntegrationEn from "@kovil/i18n/locales/pending/p2-seller-solution-integration.en.json";
 import sellerIntegrationKo from "@kovil/i18n/locales/pending/p2-seller-solution-integration.ko.json";
-import categoryEn from "@kovil/i18n/locales/pending/c1-browse-pdp-03-category-sort-filter.en.json";
-import categoryKo from "@kovil/i18n/locales/pending/c1-browse-pdp-03-category-sort-filter.ko.json";
 import couponsEn from "@kovil/i18n/locales/pending/p2-growth-coupons.en.json";
 import couponsKo from "@kovil/i18n/locales/pending/p2-growth-coupons.ko.json";
-import wishlistEn from "@kovil/i18n/locales/pending/c1-browse-pdp-06-wishlist-cosmetics.en.json";
-import wishlistKo from "@kovil/i18n/locales/pending/c1-browse-pdp-06-wishlist-cosmetics.ko.json";
-import browseSearchEn from "@kovil/i18n/locales/pending/c1-browse-pdp-02-search.en.json";
-import browseSearchKo from "@kovil/i18n/locales/pending/c1-browse-pdp-02-search.ko.json";
 import searchEn from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.en.json";
 import searchKo from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.ko.json";
 import pointsModelEn from "@kovil/i18n/locales/pending/c3-points-model-mismatch.en.json";
@@ -49,8 +43,42 @@ function flattenAll(parts: Record<string, unknown>[]): Dict {
 }
 
 const BUILTIN: Partial<Record<Locale, Dict>> = {
-  en: flattenAll([en, pendingEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, quizEn, signupEn, authEn, sellerShellEn, sellerCouponsEn, sellerIntegrationEn, pointsModelEn, chatUiEn, buyerChatEn, optionsShareChatEn, languageFirstEn, addrNotifySettingsEn]),
-  ko: flattenAll([ko, pendingKo, categoryKo, couponsKo, wishlistKo, searchKo, browseSearchKo, quizKo, signupKo, authKo, sellerShellKo, sellerCouponsKo, sellerIntegrationKo, pointsModelKo, chatUiKo, buyerChatKo, optionsShareChatKo, languageFirstKo, addrNotifySettingsKo]),
+  en: flattenAll([
+    en,
+    pendingEn,
+    couponsEn,
+    searchEn,
+    quizEn,
+    signupEn,
+    authEn,
+    sellerShellEn,
+    sellerCouponsEn,
+    sellerIntegrationEn,
+    pointsModelEn,
+    chatUiEn,
+    buyerChatEn,
+    optionsShareChatEn,
+    languageFirstEn,
+    addrNotifySettingsEn,
+  ]),
+  ko: flattenAll([
+    ko,
+    pendingKo,
+    couponsKo,
+    searchKo,
+    quizKo,
+    signupKo,
+    authKo,
+    sellerShellKo,
+    sellerCouponsKo,
+    sellerIntegrationKo,
+    pointsModelKo,
+    chatUiKo,
+    buyerChatKo,
+    optionsShareChatKo,
+    languageFirstKo,
+    addrNotifySettingsKo,
+  ]),
 };
 // Cart, coupon and address strings load after mount, not in the eager dictionary (web bundle budget).
 const DEFERRED: Record<"en" | "ko", () => Promise<{ default: Record<string, unknown> }>> = {
@@ -99,7 +127,9 @@ function deviceLocales(): string[] {
 }
 
 export function I18nProvider({ children, initial }: { children: ReactNode; initial?: Locale }) {
-  const [locale, setLocaleState] = useState<Locale>(initial ?? readStoredLocale() ?? pickLocale(deviceLocales()));
+  const [locale, setLocaleState] = useState<Locale>(
+    initial ?? readStoredLocale() ?? pickLocale(deviceLocales()),
+  );
   const [dicts, setDicts] = useState<Partial<Record<Locale, Dict>>>(BUILTIN);
 
   useEffect(() => {
@@ -113,15 +143,21 @@ export function I18nProvider({ children, initial }: { children: ReactNode; initi
         }));
       }
     });
-    return () => { live = false; };
+    return () => {
+      live = false;
+    };
   }, []);
 
   useEffect(() => {
     const loader = LOADERS[locale];
     if (!loader || dicts[locale]) return;
     let live = true;
-    void loader().then((m) => { if (live) setDicts((d) => ({ ...d, [locale]: flatten(m.default) })); });
-    return () => { live = false; };
+    void loader().then((m) => {
+      if (live) setDicts((d) => ({ ...d, [locale]: flatten(m.default) }));
+    });
+    return () => {
+      live = false;
+    };
   }, [locale, dicts]);
 
   useEffect(() => {

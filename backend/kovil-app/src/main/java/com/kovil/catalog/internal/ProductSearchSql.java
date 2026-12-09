@@ -28,6 +28,9 @@ final class ProductSearchSql {
   private static final String POPULAR_EXPR =
       "(SELECT count(*) FROM order_lines ol JOIN product_variant v ON v.id = ol.sku_id"
           + " WHERE v.product_id = p.id)";
+  // PK lookup on product_review_stats (maintained in the review write transaction)
+  private static final String REVIEWS_EXPR =
+      "COALESCE((SELECT prs.review_count FROM product_review_stats prs WHERE prs.product_id = p.id), 0)";
   // PK lookup maintained by SalesCountRefresh (kovil.scale.sales-count.enabled)
   private static final String POPULAR_SALES_EXPR =
       "COALESCE((SELECT psc.sold_qty FROM product_sales_count psc WHERE psc.product_id = p.id), 0)";
@@ -134,6 +137,7 @@ final class ProductSearchSql {
       case NEWEST -> "p.created_at";
       case PRICE_ASC, PRICE_DESC -> "p.price_krw";
       case POPULAR -> salesCount ? POPULAR_SALES_EXPR : POPULAR_EXPR;
+      case REVIEWS -> REVIEWS_EXPR;
       case RELEVANCE -> relevance(q, vector);
     };
   }

@@ -13,6 +13,7 @@ import com.kovil.catalog.api.CatalogDtos.Variant;
 import com.kovil.seller.api.SellerApi;
 import com.kovil.seller.api.SellerIdentityView;
 import com.kovil.shared.web.CursorPage;
+import com.kovil.shared.web.ImageResizeUrl;
 import com.kovil.shared.web.Limit;
 import com.kovil.system.SettingsService;
 import java.util.List;
@@ -31,6 +32,7 @@ public class CatalogQueryService {
   private static final int MAX_TEXT = 100;
   private static final Set<String> FITS = Set.of("slim", "regular", "relaxed", "oversized");
   private static final int SIMILAR_LIMIT = 8;
+  private static final int COVER_WIDTH = 240;
 
   private final CatalogQueryRepository queries;
   private final ProductRepository products;
@@ -238,13 +240,16 @@ public class CatalogQueryService {
         lang(req.lang()));
   }
 
-  /** Relevance is the default when a text query is present; without text it cannot rank. */
-  private static ProductSort resolveSort(String requested, String text) {
+  /**
+   * Relevance is the default when a text query is present; without text it ranks by sales
+   * (Recommended).
+   */
+  static ProductSort resolveSort(String requested, String text) {
     if (requested == null) {
       return text == null ? ProductSort.NEWEST : ProductSort.RELEVANCE;
     }
     ProductSort sort = ProductSort.parse(requested);
-    return sort == ProductSort.RELEVANCE && text == null ? ProductSort.NEWEST : sort;
+    return sort == ProductSort.RELEVANCE && text == null ? ProductSort.POPULAR : sort;
   }
 
   private static String blankToNull(String value) {
@@ -256,7 +261,26 @@ public class CatalogQueryService {
       Map<Long, List<CatalogQueryRepository.CategoryRow>> byParent) {
     List<Category> children =
         byParent.getOrDefault(r.id(), List.of()).stream().map(c -> node(c, byParent)).toList();
-    return new Category(r.publicId(), r.slug(), r.name(), r.icon(), r.coverImageKey(), children);
+    return new Category(
+        r.publicId(),
+        r.slug(),
+        r.name(),
+        r.icon(),
+        r.coverImageKey(),
+        coverUrl(r.coverImageKey()),
+        children);
+  }
+
+  /** Resized photo-circle URL for an absolute or same-zone cover source; null for any other key. */
+  static String coverUrl(String key) {
+    if (key == null || !(key.startsWith("https://") || key.startsWith("/"))) {
+      return null;
+    }
+    try {
+      return ImageResizeUrl.resize(key, COVER_WIDTH);
+    } catch (IllegalArgumentException ex) {
+      return null;
+    }
   }
 
   private static String lang(String lang) {
