@@ -155,6 +155,13 @@
     "noOrders": "No orders yet",
     "signInToCheckout": "Sign in to check out"
   },
+  "fin.title": "Finance",
+  "lang.title": "Languages",
+  "chatDeadline.navLabel": "Chat escalations",
+  "chatDeadline.title": "Chat escalations",
+  "chatDeadline.badge": "Escalated",
+  "cn.adminChip": "ADMIN",
+  "cn.switchLanguage": "Switch language",
   "cn": {
     "loading": "Loading…",
     "retry": "Try again",

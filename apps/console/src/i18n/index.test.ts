@@ -21,6 +21,16 @@ describe("i18n", () => {
     expect(initialLocale("ko")).toBe("ko");
   });
 
+  it("uses the console fallback for first visit when one is given", () => {
+    expect(initialLocale(null, "ko")).toBe("ko");
+    expect(initialLocale("en", "ko")).toBe("en");
+  });
+
+  it("renders the ADMIN chip label in ko and en", () => {
+    expect(translate("ko", "cn.adminChip")).toBe("ADMIN");
+    expect(translate("en", "cn.adminChip")).toBe("ADMIN");
+  });
+
   it("exposes all 21 locales for the switcher", () => {
     expect(LOCALES).toHaveLength(21);
     expect(LOCALES).toContain("en");

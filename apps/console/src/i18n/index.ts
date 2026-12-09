@@ -49,9 +49,12 @@ export const resolveLocale = (requested: string | undefined): string => {
   return DICTS[requested ?? ""] ? (requested as string) : DICTS[base] ? base : "en";
 };
 
-/** First visit or unknown stored tag: en (ADR-029 default), never the browser language. */
-export const initialLocale = (stored: string | null | undefined): string =>
-  stored !== null && stored !== undefined && DICTS[stored] ? stored : "en";
+/** Staff console opens in Korean on first visit (owner decision, design P4-2). Customer app keeps en. */
+export const CONSOLE_DEFAULT_LOCALE = "ko";
+
+/** First visit or unknown stored tag: the given fallback (en by default, never the browser language). */
+export const initialLocale = (stored: string | null | undefined, fallback = "en"): string =>
+  stored !== null && stored !== undefined && DICTS[stored] ? stored : fallback;
 
 export const directionFor = (locale: string): "ltr" | "rtl" => (RTL.has(locale.split("-")[0] ?? "") ? "rtl" : "ltr");
 
