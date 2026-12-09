@@ -23,6 +23,10 @@ import chatUiEn from "@kovil/i18n/locales/pending/chat-ui-translated.en.json";
 import chatUiKo from "@kovil/i18n/locales/pending/chat-ui-translated.ko.json";
 import buyerChatEn from "@kovil/i18n/locales/pending/c32-buyer-chat.en.json";
 import buyerChatKo from "@kovil/i18n/locales/pending/c32-buyer-chat.ko.json";
+import languageFirstEn from "@kovil/i18n/locales/pending/i18n-english-default-locales.en.json";
+import languageFirstKo from "@kovil/i18n/locales/pending/i18n-english-default-locales.ko.json";
+import addrNotifySettingsEn from "@kovil/i18n/locales/pending/c70-72-addresses-notify-settings.en.json";
+import addrNotifySettingsKo from "@kovil/i18n/locales/pending/c70-72-addresses-notify-settings.ko.json";
 
 import authEn from "@kovil/i18n/locales/pending/fx1.en.json";
 import authKo from "@kovil/i18n/locales/pending/fx1.ko.json";
@@ -54,6 +58,8 @@ const BUILTIN: Partial<Record<Locale, Dict>> = {
     chatUiEn,
     buyerChatEn,
     optionsShareChatEn,
+    languageFirstEn,
+    addrNotifySettingsEn,
   ]),
   ko: flattenAll([
     ko,
@@ -70,6 +76,8 @@ const BUILTIN: Partial<Record<Locale, Dict>> = {
     chatUiKo,
     buyerChatKo,
     optionsShareChatKo,
+    languageFirstKo,
+    addrNotifySettingsKo,
   ]),
 };
 // Cart, coupon and address strings load after mount, not in the eager dictionary (web bundle budget).
@@ -122,9 +130,16 @@ export function I18nProvider({ children, initial }: { children: ReactNode; initi
   useEffect(() => {
     let live = true;
     void Promise.all([DEFERRED.en(), DEFERRED.ko()]).then(([en, ko]) => {
-      if (live) setDicts((d) => ({ ...d, en: { ...d.en, ...flatten(en.default) }, ko: { ...d.ko, ...flatten(ko.default) } }));
+      if (live)
+        setDicts((d) => ({
+          ...d,
+          en: { ...d.en, ...flatten(en.default) },
+          ko: { ...d.ko, ...flatten(ko.default) },
+        }));
     });
-    return () => { live = false; };
+    return () => {
+      live = false;
+    };
   }, []);
 
   useEffect(() => {

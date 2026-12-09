@@ -1,11 +1,15 @@
 import { Button, GlassCard, Press, Screen, Txt } from "@kovil/ui";
 import { router } from "expo-router";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { GuestSignupBand } from "../../../src/auth/GuestSignupBand";
-import { LanguageSheet } from "../../../src/i18n/LanguageSheet";
 import { ProfileCounters } from "../../../src/profile/ProfileCounters";
 import { useT } from "../../../src/i18n";
 import { useSession } from "../../../src/session/SessionProvider";
+
+// The sheet and its currency rows load on first tap, keeping the eager home bundle under budget.
+const LanguageSheet = lazy(() =>
+  import("../../../src/i18n/LanguageSheet").then((m) => ({ default: m.LanguageSheet })),
+);
 
 /** Account hub: language picker (21 locales, ADR-029), sign-in state, seller entry only for SELLER role. Guests see sign-up, language and terms only (C-03). */
 export default function ProfileScreen() {
@@ -118,7 +122,11 @@ export default function ProfileScreen() {
           <Txt variant="bodyLg">{t(`shop.localeName.${locale}`)}</Txt>
         </GlassCard>
       </Press>
-      <LanguageSheet visible={picking} onClose={() => setPicking(false)} />
+      {picking ? (
+        <Suspense fallback={null}>
+          <LanguageSheet visible onClose={() => setPicking(false)} />
+        </Suspense>
+      ) : null}
     </Screen>
   );
 }
