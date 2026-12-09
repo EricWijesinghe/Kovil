@@ -570,7 +570,9 @@
         "sizeChartInvalid": "Size chart rows need a size label and non-negative measurements.",
         "sizeChartDuplicate": "Each size appears once in the size chart.",
         "originCountryInvalid": "Use a 2-letter country code, such as KR.",
-        "submitFailed": "Could not submit for review. Your draft is saved; try again."
+        "submitFailed": "Could not submit for review. Your draft is saved; try again.",
+        "measurementRequired": "Enter actual chest and length (cm) for every size.",
+        "previewFailed": "Translation preview is not available. Try again."
       },
       "rejected": "Rejected in review",
       "noReason": "No reason was given.",
@@ -622,7 +624,16 @@
       "waistCm": "Waist (cm)",
       "lengthCm": "Length (cm)",
       "removeRow": "Remove row",
-      "sizeChartCount": "Size chart rows: {count}"
+      "sizeChartCount": "Size chart rows: {count}",
+      "translationHint": "Write in Korean only. On save, the name and description are translated automatically.",
+      "autoEnglishName": "English name · automatic",
+      "englishNameEdit": "English name · your edit (takes priority)",
+      "descriptionEnglish": "Description (English) · preview",
+      "translationUnavailable": "Translation is not available right now. Buyers will see the Korean text.",
+      "translating": "Translating…",
+      "measurementsHint": "Enter actual measurements in cm. Buyers see cm and inches.",
+      "noConversion": "No size conversion table for this size",
+      "referenceOnly": "For reference only"
     },
     "assist": {
       "hint": "Draft listing copy from your product details. Review before applying.",
@@ -2447,6 +2458,36 @@
       "sum": "weights must sum to 1.00",
       "exploreEvery": "exploration ratio must be a whole number from 2 to 20",
       "newExposureDays": "exposure days must be a whole number from 1 to 30"
+    }
+  },
+  "sellerStore": {
+    "title": "Store settings",
+    "intro": "Store introduction (Korean)",
+    "introEn": "English preview (automatic)",
+    "introUnavailable": "English preview is not available yet. Buyers see the Korean text.",
+    "shippingFee": "Shipping fee (KRW)",
+    "freeShippingMin": "Free shipping from (KRW, blank for none)",
+    "shipBy": "Ship-by deadline (business days after payment)",
+    "shipByDefault": "Default is 2 business days.",
+    "returnAddress": "Return address",
+    "returnFee": "Return shipping fee (KRW, one way)",
+    "alimtalkPhone": "AlimTalk number (Korean mobile)",
+    "save": "Save settings",
+    "saved": "Saved.",
+    "loadError": "Could not load store settings. Try again.",
+    "errors": {
+      "feeInvalid": "Shipping fee must be 0 to 100,000 KRW.",
+      "thresholdInvalid": "Free shipping threshold must be 1 to 10,000,000 KRW.",
+      "shipByInvalid": "Ship-by deadline must be 1 to 7 business days.",
+      "phoneInvalid": "Enter a Korean mobile number, such as 010-1234-5678.",
+      "addressTooLong": "Return address is up to 300 characters.",
+      "introTooLong": "Introduction is up to 2,000 characters.",
+      "saveFailed": "Could not save. Try again."
+    },
+    "links": {
+      "staff": "Staff and permissions",
+      "payout": "Settlement account",
+      "withdraw": "Leave the platform"
     }
   }
 }

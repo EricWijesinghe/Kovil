@@ -1,5 +1,6 @@
 package com.kovil.catalog.internal;
 
+import com.kovil.catalog.api.CatalogDtos.TranslationPreview;
 import com.kovil.catalog.api.ProductApproved;
 import com.kovil.translation.api.TranslationApi;
 import com.kovil.translation.api.TranslationInputException;
@@ -62,7 +63,9 @@ public class ProductTranslationService {
       if (lang.equals(src.sourceLocale())) {
         continue;
       }
-      translateField(src.id(), lang, "title", src.title());
+      if (!src.titleEdited()) {
+        translateField(src.id(), lang, "title", src.title());
+      }
       translateField(src.id(), lang, "description", src.description());
       translateImages(src.id(), lang);
     }
@@ -95,6 +98,47 @@ public class ProductTranslationService {
     }
   }
 
+  /**
+   * Save-time translation (S-06): the English name and description are provider text, the images
+   * follow. A seller's English name ({@code titleEnEdit}) wins over the provider; null keeps the
+   * current choice, blank reverts to the provider text.
+   */
+  public void translateOnSave(
+      long productId, String title, String description, String titleEnEdit) {
+    if (titleEnEdit != null && titleEnEdit.isBlank()) {
+      clearField(productId, "en", "titleEdited");
+    } else if (titleEnEdit != null) {
+      writeField(productId, "en", "title", titleEnEdit.strip());
+      writeField(productId, "en", "titleEdited", "true");
+    }
+    if (!titleEdited(productId)) {
+      translateField(productId, "en", "title", title);
+    }
+    translateField(productId, "en", "description", description);
+    translateImages(productId, "en");
+  }
+
+  /** Translates a draft before save. Nothing is stored; the seller edits the English name next. */
+  public TranslationPreview preview(String title, String description) {
+    TranslationResult name = translateOrOriginal(0L, "en", "title", title);
+    TranslationResult body = translateOrOriginal(0L, "en", "description", description);
+    boolean translated = isTranslated(name);
+    return new TranslationPreview(name.text(), body.text(), translated);
+  }
+
+  private static boolean isTranslated(TranslationResult r) {
+    return r.outcome() == Outcome.TRANSLATED || r.outcome() == Outcome.CACHED;
+  }
+
+  private boolean titleEdited(long productId) {
+    return jdbc.sql(
+            "SELECT coalesce(translations #>> '{en,titleEdited}', '') = 'true'"
+                + " FROM products WHERE id = :id")
+        .param("id", productId)
+        .query(Boolean.class)
+        .single();
+  }
+
   void translateImages(long productId, String lang) {
     for (Image image : imagesOf(productId)) {
       Optional<String> translated = imageOrEmpty(image.url(), lang);
@@ -114,7 +158,9 @@ public class ProductTranslationService {
   private Optional<Source> findSource(UUID publicId) {
     return jdbc.sql(
             """
-            SELECT id, title, description, source_locale FROM products WHERE public_id = :pid
+            SELECT id, title, description, source_locale,
+              coalesce(translations #>> '{en,titleEdited}', '') = 'true' AS title_edited
+            FROM products WHERE public_id = :pid
             """)
         .param("pid", publicId)
         .query(
@@ -123,7 +169,8 @@ public class ProductTranslationService {
                     rs.getLong("id"),
                     rs.getString("title"),
                     rs.getString("description"),
-                    rs.getString("source_locale")))
+                    rs.getString("source_locale"),
+                    rs.getBoolean("title_edited")))
         .optional();
   }
 
@@ -177,7 +224,8 @@ public class ProductTranslationService {
         .update();
   }
 
-  record Source(long id, String title, String description, String sourceLocale) {}
+  record Source(
+      long id, String title, String description, String sourceLocale, boolean titleEdited) {}
 
   record Image(long id, String url) {}
 }

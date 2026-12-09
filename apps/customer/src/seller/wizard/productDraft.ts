@@ -1,12 +1,13 @@
 import type { Fit } from "../../api/types";
 import type { SellerProductDraft, SizeRow } from "./sellerApi";
 
-export const PRODUCT_STEPS = ["photos", "basics", "variants", "sizeChart", "shipping", "preview"] as const;
+export const PRODUCT_STEPS = ["photos", "basics", "translation", "variants", "sizeChart", "shipping", "preview"] as const;
 export type ProductStep = (typeof PRODUCT_STEPS)[number];
 
 export interface ProductWizardDraft {
   photos: string[];
   titleKo: string;
+  /** Seller's English name. Empty uses the provider text (S-06). */
   titleEn: string;
   brand: string;
   categoryId: string;
@@ -56,12 +57,16 @@ function basicsErrors(d: ProductWizardDraft): ProductError[] {
   const errors: ProductError[] = [];
   const ko = d.titleKo.trim();
   if (!ko || ko.length > LIMITS.title) errors.push("titleKoInvalid");
-  if (d.titleEn.trim().length > LIMITS.title) errors.push("titleEnTooLong");
   if (!d.brand.trim() || d.brand.trim().length > LIMITS.brand) errors.push("brandInvalid");
   if (!d.categoryId.trim()) errors.push("categoryRequired");
   if (!Number.isInteger(d.priceKrw) || d.priceKrw < LIMITS.minPrice) errors.push("priceInvalid");
   if (d.description.length > LIMITS.description) errors.push("descriptionTooLong");
   return errors;
+}
+
+/** Translation preview step: the seller's English name override is optional, but bounded. */
+function translationErrors(d: ProductWizardDraft): ProductError[] {
+  return d.titleEn.trim().length > LIMITS.title ? ["titleEnTooLong"] : [];
 }
 
 function variantErrors(d: ProductWizardDraft): ProductError[] {
@@ -84,7 +89,14 @@ function sizeChartErrors(d: ProductWizardDraft): ProductError[] {
     !r.size.trim() || r.size.length > LIMITS.sizeLen || [r.chestCm, r.waistCm, r.lengthCm].some((v) => v !== undefined && !(v >= 0)),
   );
   if (bad) return ["sizeChartInvalid"];
-  return new Set(names).size === names.length ? [] : ["sizeChartDuplicate"];
+  if (new Set(names).size !== names.length) return ["sizeChartDuplicate"];
+  return measurementErrors(d.sizeChart);
+}
+
+/** S-07: every size needs actual chest and length in cm before registration can go on. */
+export function measurementErrors(rows: SizeRow[]): ProductError[] {
+  const complete = rows.length > 0 && rows.every((r) => r.chestCm !== undefined && r.lengthCm !== undefined);
+  return complete ? [] : ["measurementRequired"];
 }
 
 function shippingErrors(d: ProductWizardDraft): ProductError[] {
@@ -96,6 +108,7 @@ export function validateStep(step: ProductStep, d: ProductWizardDraft): ProductE
   switch (step) {
     case "photos": return photoErrors(d);
     case "basics": return basicsErrors(d);
+    case "translation": return translationErrors(d);
     case "variants": return variantErrors(d);
     case "sizeChart": return sizeChartErrors(d);
     case "shipping": return shippingErrors(d);
@@ -103,12 +116,14 @@ export function validateStep(step: ProductStep, d: ProductWizardDraft): ProductE
   }
 }
 
-/** Builds the contract body. titleEn and per-variant price have no contract field yet (see wiring doc). */
+/** Builds the contract body. Per-variant price has no contract field yet (see wiring doc). */
 export function toProductDraft(d: ProductWizardDraft): SellerProductDraft {
   const description = d.description.trim();
   const origin = d.originCountry.trim();
+  const titleEn = d.titleEn.trim();
   return {
     title: d.titleKo.trim(),
+    ...(titleEn ? { titleEn } : {}),
     brand: d.brand.trim(),
     categoryId: d.categoryId,
     priceKrw: d.priceKrw,

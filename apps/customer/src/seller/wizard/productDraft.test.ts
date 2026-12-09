@@ -15,7 +15,7 @@ const good: ProductWizardDraft = {
   sizes: ["S", "M"],
   colors: ["Black", "White"],
   stock: { "s|black": 3, "m|white": 5 },
-  sizeChart: [{ size: "S", chestCm: 52, lengthCm: 70 }, { size: "M", chestCm: 54 }],
+  sizeChart: [{ size: "S", chestCm: 52, lengthCm: 70 }, { size: "M", chestCm: 54, lengthCm: 72 }],
   originCountry: "KR",
 };
 
@@ -36,7 +36,7 @@ describe("buildVariants", () => {
 
 describe("validateStep", () => {
   it("passes a complete draft on every step", () => {
-    for (const step of ["photos", "basics", "variants", "sizeChart", "shipping", "preview"] as const) {
+    for (const step of ["photos", "basics", "translation", "variants", "sizeChart", "shipping", "preview"] as const) {
       expect(validateStep(step, good)).toEqual([]);
     }
   });
@@ -66,6 +66,17 @@ describe("validateStep", () => {
     expect(validateStep("sizeChart", { ...good, sizeChart: [{ size: "S", chestCm: -1 }] })).toEqual(["sizeChartInvalid"]);
   });
 
+  it("requires chest and length for every size before it can go on", () => {
+    expect(validateStep("sizeChart", { ...good, sizeChart: [] })).toEqual(["measurementRequired"]);
+    expect(validateStep("sizeChart", { ...good, sizeChart: [{ size: "S", chestCm: 52 }] })).toEqual(["measurementRequired"]);
+    expect(validateStep("sizeChart", { ...good, sizeChart: [{ size: "S", chestCm: 52, lengthCm: 70 }] })).toEqual([]);
+  });
+
+  it("limits the optional English name on the translation step", () => {
+    expect(validateStep("translation", { ...good, titleEn: "x".repeat(201) })).toEqual(["titleEnTooLong"]);
+    expect(validateStep("translation", { ...good, titleEn: "" })).toEqual([]);
+  });
+
   it("requires price of at least 100 KRW and an integer", () => {
     expect(validateStep("basics", { ...good, priceKrw: 99 })).toEqual(["priceInvalid"]);
     expect(validateStep("basics", { ...good, priceKrw: 1000.5 })).toEqual(["priceInvalid"]);
@@ -86,11 +97,17 @@ describe("toProductDraft", () => {
     expect(body).not.toHaveProperty("description");
     expect(body).not.toHaveProperty("originCountry");
   });
+
+  it("sends the seller's English name only when one is set", () => {
+    expect(toProductDraft({ ...good, titleEn: " Oversized shirt " }).titleEn).toBe("Oversized shirt");
+    expect(toProductDraft({ ...good, titleEn: "  " })).not.toHaveProperty("titleEn");
+  });
 });
 
 describe("product step navigation", () => {
   it("walks forward and backward, clamping at the ends", () => {
     expect(nextProductStep("photos")).toBe("basics");
+    expect(nextProductStep("basics")).toBe("translation");
     expect(nextProductStep("preview")).toBe("preview");
     expect(prevProductStep("basics")).toBe("photos");
     expect(prevProductStep("photos")).toBe("photos");

@@ -5,6 +5,8 @@ import com.kovil.catalog.api.CatalogDtos.ProductDraft;
 import com.kovil.catalog.api.CatalogDtos.ProductPatch;
 import com.kovil.catalog.api.CatalogDtos.SellerProduct;
 import com.kovil.catalog.api.CatalogDtos.StockPatch;
+import com.kovil.catalog.api.CatalogDtos.TranslationPreview;
+import com.kovil.catalog.api.CatalogDtos.TranslationPreviewDraft;
 import com.kovil.catalog.api.CatalogDtos.VariantStock;
 import com.kovil.catalog.api.ProductApproved;
 import com.kovil.catalog.api.ProductCheckInput;
@@ -33,6 +35,7 @@ public class ProductSellerService {
   private final ProductCategorizer categorizer;
   private final InventoryApi inventory;
   private final ProductAutoApproval autoApproval;
+  private final ProductTranslationService translations;
 
   ProductSellerService(
       ProductRepository products,
@@ -42,7 +45,8 @@ public class ProductSellerService {
       ApplicationEventPublisher events,
       ProductCategorizer categorizer,
       InventoryApi inventory,
-      ProductAutoApproval autoApproval) {
+      ProductAutoApproval autoApproval,
+      ProductTranslationService translations) {
     this.products = products;
     this.queries = queries;
     this.views = views;
@@ -51,6 +55,7 @@ public class ProductSellerService {
     this.categorizer = categorizer;
     this.inventory = inventory;
     this.autoApproval = autoApproval;
+    this.translations = translations;
   }
 
   @Transactional
@@ -66,6 +71,7 @@ public class ProductSellerService {
     products.replaceVariants(id, draft.variants());
     products.replaceSizeChart(id, orEmpty(draft.sizeChart()));
     products.replaceImages(id, orEmpty(draft.images()));
+    translations.translateOnSave(id, draft.title(), orEmpty(draft.description()), draft.titleEn());
     return views.sellerProduct(reload(publicId));
   }
 
@@ -97,6 +103,13 @@ public class ProductSellerService {
     if (patch.variants() != null) {
       products.replaceVariants(row.id(), patch.variants());
     }
+    if (patch.title() != null || patch.description() != null || patch.titleEn() != null) {
+      translations.translateOnSave(
+          row.id(),
+          patch.title() != null ? patch.title() : row.title(),
+          patch.description() != null ? patch.description() : row.description(),
+          patch.titleEn());
+    }
     return views.sellerProduct(reload(publicId));
   }
 
@@ -111,7 +124,7 @@ public class ProductSellerService {
       throw CatalogErrors.conflict("PRICE_LOCKED", "Price is locked by an open period discount");
     }
     ProductPatch asPatch =
-        new ProductPatch(null, null, patch.priceKrw(), patch.compareAtKrw(), null);
+        new ProductPatch(null, null, patch.priceKrw(), patch.compareAtKrw(), null, null);
     ProductDraftValidator.validatePatch(asPatch, row.priceKrw(), row.compareAtKrw());
     products.updateFields(row.id(), merge(row, asPatch), row.categoryId());
     publishPriceChange(row, asPatch);
@@ -175,9 +188,18 @@ public class ProductSellerService {
     products.delete(row.id());
   }
 
+  /** Translated name and description for the seller to review before saving (S-06). */
+  public TranslationPreview previewTranslation(long sellerUserId, TranslationPreviewDraft draft) {
+    requireSeller(sellerUserId);
+    ProductDraftValidator.validatePreview(draft);
+    return translations.preview(draft.title(), orEmpty(draft.description()));
+  }
+
+  /** Auto-check at submit (S-07): every size row needs actual chest and length in cm. */
   @Transactional
   public SellerProduct submit(long sellerUserId, UUID publicId) {
     ProductRow row = owned(publicId, sellerUserId);
+    ProductDraftValidator.validateMeasured(products.sizeChart(row.id()));
     ProductStatus next = row.status().moveTo(ProductStatus.PENDING_REVIEW);
     boolean autoApproved =
         autoApproval

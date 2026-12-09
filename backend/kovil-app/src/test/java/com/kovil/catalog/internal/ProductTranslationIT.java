@@ -2,6 +2,7 @@ package com.kovil.catalog.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.kovil.catalog.api.CatalogDtos.TranslationPreview;
 import com.kovil.testing.PostgresIntegrationTest;
 import com.kovil.translation.api.TranslationApi;
 import com.kovil.translation.api.TranslationResult;
@@ -91,6 +92,45 @@ class ProductTranslationIT extends PostgresIntegrationTest {
     service(TranslationStub.fake()).translateImages(product, "en");
 
     assertThat(repo().detailImages(product, "en").get(0).translatedUrl()).isNull();
+  }
+
+  @Test
+  void sellerEditedEnglishNameWinsOverProviderAndSurvivesApproval() {
+    UUID pid = UUID.randomUUID();
+    long product = insertProduct(pid, "울 코트", "따뜻한 코트");
+    ProductTranslationService service = service(TranslationStub.fake());
+
+    service.translateOnSave(product, "울 코트", "따뜻한 코트", "Wool Coat");
+    service.translateProduct(
+        new ProductTranslationService.Source(product, "울 코트", "따뜻한 코트", "ko", true));
+
+    CatalogQueryRepository.DetailCore core = repo().detailCore(pid, "en").orElseThrow();
+    assertThat(core.title()).isEqualTo("Wool Coat");
+  }
+
+  @Test
+  void blankEnglishNameRevertsToProviderText() {
+    UUID pid = UUID.randomUUID();
+    long product = insertProduct(pid, "울 코트", "따뜻한 코트");
+    ProductTranslationService service = service(TranslationStub.fake());
+    service.translateOnSave(product, "울 코트", "따뜻한 코트", "Wool Coat");
+
+    service.translateOnSave(product, "울 코트", "따뜻한 코트", "");
+
+    assertThat(repo().detailCore(pid, "en").orElseThrow().title()).isEqualTo("[en] 울 코트");
+  }
+
+  @Test
+  void previewReportsDormantProviderAsNotTranslated() {
+    TranslationPreview preview = service(TranslationStub.fake()).preview("울 코트", "따뜻한 코트");
+
+    assertThat(preview.translated()).isTrue();
+    assertThat(preview.titleEn()).isEqualTo("[en] 울 코트");
+    assertThat(
+            service(TranslationStub.withOutcome(Outcome.FALLBACK_ORIGINAL))
+                .preview("울 코트", "따뜻한 코트")
+                .translated())
+        .isFalse();
   }
 
   private static ProductTranslationService service(TranslationApi api) {

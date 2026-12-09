@@ -157,14 +157,26 @@ public final class CatalogDtos {
       String originCountry,
       List<VariantDraft> variants,
       List<SizeRow> sizeChart,
-      List<String> images) {}
+      List<String> images,
+      String titleEn) {}
 
+  /**
+   * titleEn: the seller's English name; null keeps the current choice, blank reverts to provider
+   * text.
+   */
   public record ProductPatch(
       String title,
       String description,
       Long priceKrw,
       Long compareAtKrw,
-      List<VariantDraft> variants) {}
+      List<VariantDraft> variants,
+      String titleEn) {}
+
+  /** Korean draft text to translate before save (S-06). Nothing is stored. */
+  public record TranslationPreviewDraft(String title, String description) {}
+
+  /** English preview; translated is false when the provider is dormant and the Korean is shown. */
+  public record TranslationPreview(String titleEn, String descriptionEn, boolean translated) {}
 
   /** Price edit on a live product. Null fields keep the current value. */
   public record PricePatch(Long priceKrw, Long compareAtKrw) {}

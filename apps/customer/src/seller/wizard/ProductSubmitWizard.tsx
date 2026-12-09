@@ -16,6 +16,7 @@ import {
 } from "./productDraft";
 import { createSellerDraft, submitSellerProduct, type SellerProductRef } from "./sellerApi";
 import type { DraftSetter } from "./ProductStepFields";
+import { TranslationStepFields } from "./TranslationStepFields";
 
 /**
  * Six-step product submit: photos, basics, variants, size chart, shipping, preview.
@@ -88,6 +89,7 @@ function StepBody({ step, draft, set, categories, token }: { step: ProductStep; 
         <BasicsStep draft={draft} set={set} categories={categories} />
       </View>
     );
+    case "translation": return <TranslationStepFields draft={draft} set={set} token={token} />;
     case "variants": return <VariantsStep draft={draft} set={set} />;
     case "sizeChart": return <SizeChartStep draft={draft} set={set} />;
     case "shipping": return <ShippingStep draft={draft} set={set} />;
@@ -95,7 +97,7 @@ function StepBody({ step, draft, set, categories, token }: { step: ProductStep; 
   }
 }
 
-/** Category mapping to catalog ids is not wired yet; only copy is prefilled from the assist draft. */
+/** Category mapping to catalog ids is not wired yet; the Korean copy is prefilled from the assist draft. */
 function assistRequest(draft: ProductWizardDraft): ListingDraftRequest {
   const brand = draft.brand || undefined;
   const color = draft.colors[0];
@@ -110,9 +112,9 @@ function assistRequest(draft: ProductWizardDraft): ListingDraftRequest {
   };
 }
 
+/** Only Korean copy is written here; English is previewed and edited on the translation step. */
 function applyAssist(text: LocalizedText, set: DraftSetter) {
   if (text.locale === "ko") set("titleKo", text.title);
-  if (text.locale === "en") set("titleEn", text.title);
   set("description", text.description);
 }
 

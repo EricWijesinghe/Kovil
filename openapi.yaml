@@ -578,6 +578,54 @@ paths:
                 $ref: '#/components/schemas/Problem'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/seller/products/translation-preview:
+    post:
+      operationId: previewSellerProductTranslation
+      summary: Translate Korean draft text for review (S-06); nothing is stored
+      x-permission: seller:product:write
+      tags:
+      - seller
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - title
+              additionalProperties: false
+              properties:
+                title:
+                  type: string
+                  minLength: 1
+                  maxLength: 200
+                description:
+                  type: string
+                  maxLength: 10000
+      responses:
+        '200':
+          description: English preview; translated=false when the provider is dormant
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - titleEn
+                - descriptionEn
+                - translated
+                properties:
+                  titleEn:
+                    type: string
+                  descriptionEn:
+                    type: string
+                  translated:
+                    type: boolean
+        default:
+          description: Problem
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /v1/seller/products/{id}/submit:
     parameters:
     - $ref: '#/components/parameters/Id'
@@ -7093,6 +7141,10 @@ components:
         title:
           type: string
           minLength: 1
+          maxLength: 200
+        titleEn:
+          description: Seller's English name; wins over the provider text. Blank or absent uses the provider.
+          type: string
           maxLength: 200
         description:
           type: string
