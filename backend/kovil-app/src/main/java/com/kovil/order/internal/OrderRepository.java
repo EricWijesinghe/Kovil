@@ -1,6 +1,7 @@
 package com.kovil.order.internal;
 
 import com.kovil.order.api.OrderDtos.AdminOrderItem;
+import com.kovil.order.internal.OrderRows.HistoryRow;
 import com.kovil.order.internal.OrderRows.LabelRow;
 import com.kovil.order.internal.OrderRows.LineRow;
 import com.kovil.order.internal.OrderRows.LineStatus;
@@ -454,6 +455,26 @@ class OrderRepository {
         .param("after", after)
         .param("limit", limit)
         .query(OrderRepository::sellerRow)
+        .list();
+  }
+
+  /**
+   * Status moments of one order, oldest first, read from the timestamps the order and its seller
+   * orders already keep. shortcut: no history table, so a status set twice shows its last time
+   * only.
+   */
+  List<HistoryRow> historyRows(UUID orderId) {
+    return jdbc.sql(
+            """
+            SELECT 'PAID' AS status, o.paid_at AS at FROM orders o WHERE o.id = :id AND o.paid_at IS NOT NULL
+            UNION ALL SELECT 'CANCELLED', o.cancelled_at FROM orders o WHERE o.id = :id AND o.cancelled_at IS NOT NULL
+            UNION ALL SELECT 'SHIPPED', so.shipped_at FROM seller_orders so WHERE so.order_id = :id AND so.shipped_at IS NOT NULL
+            UNION ALL SELECT 'DELIVERED', so.delivered_at FROM seller_orders so WHERE so.order_id = :id AND so.delivered_at IS NOT NULL
+            UNION ALL SELECT 'PURCHASE_CONFIRMED', so.confirmed_at FROM seller_orders so WHERE so.order_id = :id AND so.confirmed_at IS NOT NULL
+            ORDER BY at
+            """)
+        .param("id", orderId)
+        .query((rs, n) -> new HistoryRow(rs.getString("status"), instant(rs, "at")))
         .list();
   }
 

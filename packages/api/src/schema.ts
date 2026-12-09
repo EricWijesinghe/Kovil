@@ -168,7 +168,7 @@ export interface paths {
         put?: never;
         /**
          * Verify an email or phone OTP and issue a session
-         * @description Sixth attempt on a code returns 429 OTP_LOCKED. Codes are HMAC-hashed at rest.
+         * @description Sixth attempt on a code returns 429 OTP_LOCKED. Codes are HMAC-hashed at rest. ADR-063 owner bootstrap: with a matching X-Developer-Bootstrap-Token, the configured owner email, no DEVELOPER yet and no TOTP or passkey on the account, the 200 Session is enrollment-only: refreshToken is null and the access token carries scope=mfa_enroll and expires in 10 minutes. It is accepted only by POST /v1/admin/mfa/totp/setup, POST /v1/admin/mfa/totp/confirm and POST /v1/auth/logout; every other route returns 403. Once TOTP is confirmed, the same request grants DEVELOPER and returns 403 AUTH_FORBIDDEN.
          */
         post: operations["verifyOtp"];
         delete?: never;
@@ -6832,6 +6832,8 @@ export interface components {
             flags: {
                 [key: string]: boolean;
             };
+            /** @description Public Cloudflare Turnstile site key for the bot-check widget. Null when unset. */
+            turnstileSiteKey?: string | null;
         };
         LiveEvent: {
             key: string;
@@ -7180,7 +7182,10 @@ export interface operations {
     verifyOtp: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description One-time owner setup code (ADR-063). Ignored unless the server is armed. */
+                "X-Developer-Bootstrap-Token"?: string;
+            };
             path?: never;
             cookie?: never;
         };
