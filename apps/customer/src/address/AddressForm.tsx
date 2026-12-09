@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { Button, Field, GlassCard, Press, Txt, color, space } from "@kovil/ui";
 import { useState } from "react";
 import { View } from "react-native";
@@ -6,20 +7,22 @@ import {
 } from "../api/address";
 import { ApiError } from "../api/client";
 import { useT } from "../i18n";
+import { applyCandidate, defaultSearchLang, type SearchLang } from "./search";
 import { draftFrom } from "./addressModel";
 import { firstAddressError, toAddressRequest, type AddressField } from "./validate";
 
 const EMPTY: AddressRequest = { recipient: "", phone: "", countryCode: "KR", postalCode: "", roadAddressKo: "", detail: "" };
 
-/** Add (no `initial`) or edit one delivery address: juso search, manual fields, server rules from address.yaml. */
+/** Add (no `initial`) or edit one delivery address: juso search in EN or KO, manual fields, server rules from address.yaml. */
 export function AddressForm({ token, initial, onSaved, onCancel }: {
   token: string;
   initial?: Address | undefined;
   onSaved: (saved: Address) => void;
   onCancel: () => void;
 }) {
-  const { t } = useT();
+  const { t, locale } = useT();
   const [draft, setDraft] = useState<AddressRequest>(() => (initial ? draftFrom(initial) : EMPTY));
+  const [lang, setLang] = useState<SearchLang>(() => defaultSearchLang(locale));
   const [query, setQuery] = useState("");
   const [candidates, setCandidates] = useState<AddressCandidate[]>([]);
   const [message, setMessage] = useState<string | null>(null);
@@ -30,7 +33,7 @@ export function AddressForm({ token, initial, onSaved, onCancel }: {
     if (query.trim().length < 2) return;
     setMessage(null);
     try {
-      setCandidates(await searchAddress(token, query.trim()));
+      setCandidates(await searchAddress(token, query.trim(), lang));
     } catch (e) {
       const unavailable = e instanceof ApiError && e.code === "ADDRESS_SEARCH_UNAVAILABLE";
       setMessage(unavailable ? t("address.searchUnavailable") : t("address.loadError"));
@@ -38,7 +41,7 @@ export function AddressForm({ token, initial, onSaved, onCancel }: {
   };
 
   const pick = (c: AddressCandidate) => {
-    setDraft({ ...draft, roadAddressKo: c.roadAddress ?? "", postalCode: c.zipCode ?? "" });
+    setDraft(applyCandidate(draft, lang, c));
     setCandidates([]);
   };
 
@@ -62,15 +65,24 @@ export function AddressForm({ token, initial, onSaved, onCancel }: {
 
   return (
     <GlassCard>
-      <Field label={t("address.query")} value={query} onChangeText={setQuery} onSubmitEditing={() => void search()} />
-      <Button label={t("address.search")} kind="glass" onPress={() => void search()} />
-      <View style={{ gap: space.xs }}>
-        {candidates.map((c, i) => (
-          <Press key={`${c.zipCode ?? ""}-${i}`} onPress={() => pick(c)} accessibilityRole="button" accessibilityLabel={c.roadAddress}>
-            <Txt variant="caption" style={{ padding: space.xs }}>{c.roadAddress}</Txt>
+      <View style={{ flexDirection: "row", gap: space.xs }}>
+        {(["EN", "KO"] as const).map((l) => (
+          <Press key={l} onPress={() => setLang(l)} accessibilityRole="radio" accessibilityState={{ selected: lang === l }}>
+            <Txt variant="caption" tone={lang === l ? color.savings.text : color.textDim}>{t(l === "EN" ? "address.langEn" : "address.langKo")}</Txt>
           </Press>
         ))}
       </View>
+      <Field label={t("address.query")} value={query} onChangeText={setQuery} onSubmitEditing={() => void search()} />
+      <Txt variant="caption" dim>{t("address.searchHint")}</Txt>
+      <Button label={t("address.search")} kind="glass" onPress={() => void search()} />
+      {candidates.map((c, i) => (
+        <Press key={`${c.zipCode ?? ""}-${i}`} onPress={() => pick(c)} accessibilityRole="button" accessibilityLabel={c.roadAddress}>
+          <View style={{ padding: space.xs, gap: 2 }}>
+            <Txt variant="body">{c.roadAddress}</Txt>
+            <Txt variant="caption" dim>{`${c.zipCode ?? ""}${c.jibunAddress ? ` · ${c.jibunAddress}` : ""}`}</Txt>
+          </View>
+        </Press>
+      ))}
       <Field label={t("address.recipient")} value={draft.recipient} error={err("recipient")}
         onChangeText={(v) => setDraft({ ...draft, recipient: v })} />
       <Field label={t("address.phone")} value={draft.phone} keyboardType="phone-pad" error={err("phone")}
@@ -79,8 +91,15 @@ export function AddressForm({ token, initial, onSaved, onCancel }: {
         onChangeText={(v) => setDraft({ ...draft, postalCode: v })} />
       <Field label={t("address.road")} value={draft.roadAddressKo ?? ""} error={err("roadAddressKo")}
         onChangeText={(v) => setDraft({ ...draft, roadAddressKo: v })} />
+      {draft.roadAddressEn && !draft.roadAddressKo ? <Txt variant="caption" dim>{t("address.koRoadHint")}</Txt> : null}
       <Field label={t("address.detail")} value={draft.detail} error={err("detail")}
         onChangeText={(v) => setDraft({ ...draft, detail: v })} />
+      <Press onPress={() => setDraft({ ...draft, isDefault: !draft.isDefault })} accessibilityRole="checkbox" accessibilityState={{ checked: !!draft.isDefault }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: space.xs }}>
+          <Ionicons name={draft.isDefault ? "checkbox" : "square-outline"} size={20} color={draft.isDefault ? color.savings.text : color.textFaint} />
+          <Txt variant="body">{t("address.setDefault")}</Txt>
+        </View>
+      </Press>
       {message ? <Txt tone={color.danger} accessibilityRole="alert">{message}</Txt> : null}
       <Button label={t("address.save")} disabled={saving} onPress={() => void save()} />
       <Button label={t("mypage.addresses.cancel")} kind="glass" onPress={onCancel} />
