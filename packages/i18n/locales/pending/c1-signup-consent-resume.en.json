@@ -10,7 +10,7 @@
         "terms": "[Required] Terms of use",
         "privacy": "[Required] Collection and use of personal information",
         "age14": "[Required] I am 14 or older",
-        "marketing": "[Optional] Deals and new arrivals by email and push"
+        "marketing": "[Optional] Marketing email"
       },
       "doc": {
         "terms": {
