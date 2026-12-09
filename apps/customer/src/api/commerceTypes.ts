@@ -32,11 +32,11 @@ export interface Order extends OrderSummary {
   discountKrw: number;
   shippingKrw: number;
   paidAt?: string | null;
-  cancelReason?: string | null;
-  /** Set once the order is cancelled; the refund-day count starts here, not at order time. */
+  /** Set once the order is cancelled; the refund notice shows the time and the card approval number. */
   cancelledAt?: string | null;
-  /** Card company cancel approval number; null until the PG reports it. */
   refundApprovalNo?: string | null;
+  cancelRequest?: { status: "PENDING" | "APPROVED" | "REJECTED"; requestedAt: string } | null;
+  cancelReason?: string | null;
   sellers: Array<{
     sellerId: string;
     status: SellerOrderStatus;
