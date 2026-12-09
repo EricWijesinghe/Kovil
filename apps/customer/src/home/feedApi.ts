@@ -3,8 +3,7 @@ import { apiRequest } from "../api/client";
 import { USE_MOCK } from "../api/config";
 import type { Page, ProductSummary } from "../api/types";
 
-/** Home feed row. source EXPLORATION marks the Discover tile (openapi-pending feed fragment). */
-// shortcut: hand-typed until the /v1/feed/home fragment is folded into openapi.yaml and regenerated.
+/** Home feed row. source EXPLORATION marks the Discover tile (GET /v1/feed/home, packages/api/openapi.yaml). */
 export type FeedSource = "RANKED" | "EXPLORATION";
 export type FeedProduct = ProductSummary & { source?: FeedSource };
 

@@ -97,6 +97,25 @@ class CatalogQueryRepository {
   }
 
   /** LIVE products: filtered, sorted by a per-row sort value, keyset on (sort value, id). */
+  /**
+   * Distinct English title words of live products, for typo fixes beyond the term table. shortcut:
+   * an arbitrary LIMIT subset, no frequency order, upgrade to a materialized word list at scale.
+   */
+  List<String> liveTitleWords(int limit) {
+    return jdbc.sql(
+            """
+            SELECT DISTINCT w
+            FROM products p,
+                 LATERAL regexp_split_to_table(lower(coalesce(p.title, '')), '[^a-z]+') AS w
+            WHERE p.status = 'LIVE' AND length(w) >= :minLength
+            LIMIT :limit
+            """)
+        .param("minLength", SearchTypoCorrector.MIN_WORD_LENGTH)
+        .param("limit", limit)
+        .query(String.class)
+        .list();
+  }
+
   List<SummaryRow> listLive(ProductQuery q, CatalogCursor cursor, int limit) {
     return listLive(q, cursor, limit, null);
   }

@@ -32,6 +32,9 @@ public class CatalogQueryService {
   private static final Set<String> FITS = Set.of("slim", "regular", "relaxed", "oversized");
   private static final int SIMILAR_LIMIT = 8;
 
+  /** Live title words offered to the typo fix on a first-page miss. */
+  private static final int TYPO_VOCABULARY_LIMIT = 5000;
+
   private final CatalogQueryRepository queries;
   private final ProductRepository products;
   private final ProductFacets facets;
@@ -147,7 +150,8 @@ public class CatalogQueryService {
    * similar.
    */
   private ProductListPage noResultRecovery(ProductQuery q, int size, boolean wantFacets) {
-    String fixed = SearchTypoCorrector.correct(q.text());
+    String fixed =
+        SearchTypoCorrector.correct(q.text(), queries.liveTitleWords(TYPO_VOCABULARY_LIMIT));
     if (fixed != null) {
       ProductQuery retry = q.withText(fixed);
       String vector = semantic.vectorFor(retry).orElse(null);

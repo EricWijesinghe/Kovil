@@ -17,7 +17,11 @@
       "size": "Size",
       "color": "Color",
       "reset": "Reset",
-      "done": "Done"
+      "done": "Done",
+      "category": "Category",
+      "mySize": "My size",
+      "price": "Price",
+      "showResults": "Show {count} items"
     }
   }
 }

@@ -16,8 +16,11 @@ final class FeedRanker {
   static final double W_RECENCY = 0.2;
   static final double W_POPULARITY = 0.2;
 
-  /** Every fifth slot (1-based 5, 10, ...) is an exploration tile when one is available. */
-  static final int EXPLORE_EVERY = 5;
+  /**
+   * Default for the admin setting catalog.feed_explore_every: every fifth slot is an exploration
+   * tile.
+   */
+  static final int DEFAULT_EXPLORE_EVERY = 5;
 
   static final int MAX_CONSECUTIVE_SELLER = 2;
   static final int SELLER_WINDOW = 20;
@@ -49,6 +52,13 @@ final class FeedRanker {
    * Ranked feed, best first. Cold start (no affinity anywhere) reduces to popularity and recency.
    */
   static List<Pick> rank(List<Candidate> candidates) {
+    return rank(candidates, DEFAULT_EXPLORE_EVERY);
+  }
+
+  /**
+   * As {@link #rank(List)}, with every {@code exploreEvery}-th slot (1-based) an exploration tile.
+   */
+  static List<Pick> rank(List<Candidate> candidates, int exploreEvery) {
     double maxAffinity = candidates.stream().mapToDouble(Candidate::affinity).max().orElse(0);
     double popularityCap = popularityCap(candidates);
     List<Pick> scored = new ArrayList<>();
@@ -59,7 +69,7 @@ final class FeedRanker {
         Comparator.comparingDouble(Pick::score)
             .reversed()
             .thenComparingLong(p -> p.candidate().id()));
-    return interleave(scored, maxAffinity);
+    return interleave(scored, maxAffinity, exploreEvery);
   }
 
   static double score(Candidate c, double maxAffinity, double popularityCap) {
@@ -93,7 +103,7 @@ final class FeedRanker {
    * pool); other slots take the best remaining ranked candidate. Seller caps skip a candidate, but
    * when every remaining candidate is capped the best one is taken so the feed never truncates.
    */
-  private static List<Pick> interleave(List<Pick> scored, double maxAffinity) {
+  private static List<Pick> interleave(List<Pick> scored, double maxAffinity, int exploreEvery) {
     List<Pick> ranked = new ArrayList<>(scored);
     List<Pick> explore = new ArrayList<>();
     for (Pick p : scored) {
@@ -101,7 +111,7 @@ final class FeedRanker {
     }
     List<Pick> out = new ArrayList<>();
     while (!ranked.isEmpty()) {
-      boolean wantExplore = (out.size() + 1) % EXPLORE_EVERY == 0 && !explore.isEmpty();
+      boolean wantExplore = (out.size() + 1) % exploreEvery == 0 && !explore.isEmpty();
       Pick next = wantExplore ? nextAllowed(explore, out) : null;
       if (next != null) {
         explore.remove(next);

@@ -11,5 +11,5 @@ export const CATEGORY_SORTS: readonly { value: SearchSort; labelKey: string }[] 
 
 /** Query for one category's product list: the search filter query plus categoryId. Facets ride on the first page. */
 export function categoryProductsQuery(categoryId: string, f: SearchFilters, cursor: string | null): string {
-  return `${toQuery(f, cursor, cursor === null)}&categoryId=${encodeURIComponent(categoryId)}`;
+  return `${toQuery({ ...f, categoryId: undefined }, cursor, cursor === null)}&categoryId=${encodeURIComponent(categoryId)}`;
 }

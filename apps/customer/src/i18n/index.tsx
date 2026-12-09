@@ -30,6 +30,8 @@ import authEn from "@kovil/i18n/locales/pending/fx1.en.json";
 import authKo from "@kovil/i18n/locales/pending/fx1.ko.json";
 import quizEn from "@kovil/i18n/locales/pending/onboarding.en.json";
 import quizKo from "@kovil/i18n/locales/pending/onboarding.ko.json";
+import homeFeedEn from "@kovil/i18n/locales/pending/c1-browse-pdp-01-home-feed.en.json";
+import homeFeedKo from "@kovil/i18n/locales/pending/c1-browse-pdp-01-home-feed.ko.json";
 import signupEn from "@kovil/i18n/locales/pending/c1-signup-terms-verify.en.json";
 import signupKo from "@kovil/i18n/locales/pending/c1-signup-terms-verify.ko.json";
 
@@ -39,11 +41,10 @@ function flattenAll(parts: Record<string, unknown>[]): Dict {
 }
 
 const BUILTIN: Partial<Record<Locale, Dict>> = {
-  en: flattenAll([en, pendingEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, quizEn, signupEn, authEn, sellerShellEn, sellerCouponsEn, sellerIntegrationEn, pointsModelEn]),
-  ko: flattenAll([ko, pendingKo, categoryKo, couponsKo, wishlistKo, searchKo, browseSearchKo, quizKo, signupKo, authKo, sellerShellKo, sellerCouponsKo, sellerIntegrationKo, pointsModelKo]),
+  en: flattenAll([en, pendingEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, homeFeedEn, quizEn, signupEn, authEn, sellerShellEn, sellerCouponsEn, sellerIntegrationEn, pointsModelEn]),
+  ko: flattenAll([ko, pendingKo, categoryKo, couponsKo, wishlistKo, searchKo, browseSearchKo, homeFeedKo, quizKo, signupKo, authKo, sellerShellKo, sellerCouponsKo, sellerIntegrationKo, pointsModelKo]),
 };
-// Other locales load on demand; each dynamic import becomes its own chunk.
-// shortcut: 14 of 21 locales have no loader yet and fall back to en, add a line here when each is translated.
+// Other locales load on demand; each dynamic import becomes its own chunk. Keys missing in a locale fall back to en.
 const LOADERS: Partial<Record<Locale, () => Promise<{ default: Record<string, unknown> }>>> = {
   ja: () => import("@kovil/i18n/locales/ja.json"),
   "zh-Hans": () => import("@kovil/i18n/locales/zh-Hans.json"),
@@ -52,6 +53,18 @@ const LOADERS: Partial<Record<Locale, () => Promise<{ default: Record<string, un
   ru: () => import("@kovil/i18n/locales/ru.json"),
   ar: () => import("@kovil/i18n/locales/ar.json"),
   ur: () => import("@kovil/i18n/locales/ur.json"),
+  ne: () => import("@kovil/i18n/locales/ne.json"),
+  bn: () => import("@kovil/i18n/locales/bn.json"),
+  si: () => import("@kovil/i18n/locales/si.json"),
+  uz: () => import("@kovil/i18n/locales/uz.json"),
+  hi: () => import("@kovil/i18n/locales/hi.json"),
+  id: () => import("@kovil/i18n/locales/id.json"),
+  tl: () => import("@kovil/i18n/locales/tl.json"),
+  km: () => import("@kovil/i18n/locales/km.json"),
+  my: () => import("@kovil/i18n/locales/my.json"),
+  mn: () => import("@kovil/i18n/locales/mn.json"),
+  kk: () => import("@kovil/i18n/locales/kk.json"),
+  ky: () => import("@kovil/i18n/locales/ky.json"),
 };
 
 export function flatten(obj: Record<string, unknown>, prefix = ""): Dict {

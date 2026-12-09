@@ -1,6 +1,6 @@
 import { Button, Chip, Empty, Failed, Icon, Loading, Press, Screen, Txt, color, space } from "@kovil/ui";
 import { router, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { ProductGrid } from "../../../src/components/ProductGrid";
 import { CategoryFilterSheet } from "../../../src/category/CategoryFilterSheet";
@@ -10,7 +10,8 @@ import { findCategory } from "../../../src/category/categoryTree";
 import { useCategoryProducts } from "../../../src/category/useCategoryProducts";
 import { useCategoryTree } from "../../../src/category/useCategoryTree";
 import { useT } from "../../../src/i18n";
-import { EMPTY_FILTERS, activeFilterCount, type SearchFilters, type SearchSort } from "../../../src/search/searchFilters";
+import { EMPTY_FILTERS, activeFilterCount, withMySize, type SearchFilters, type SearchSort } from "../../../src/search/searchFilters";
+import { useMySize } from "../../../src/search/useMySize";
 
 /** Product list for one category: sub category chips, filter and sort sheets (C-19, C-22). */
 export default function CategoryListScreen() {
@@ -23,6 +24,10 @@ export default function CategoryListScreen() {
   const [sortOpen, setSortOpen] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
   const list = useCategoryProducts(selectedId, filters);
+  const mySize = useMySize();
+  useEffect(() => {
+    if (mySize) setFilters((f) => withMySize(f, mySize));
+  }, [mySize]);
   const sortLabel = t(CATEGORY_SORTS.find((s) => s.value === filters.sort)?.labelKey ?? "category.sort.recommended");
   const filterCount = activeFilterCount(filters);
 
@@ -73,7 +78,12 @@ export default function CategoryListScreen() {
         filters={filters}
         sizes={list.facets?.sizes ?? []}
         colors={list.facets?.colors ?? []}
+        categories={node?.children ?? []}
+        categoryId={selectedId}
+        mySize={mySize}
+        resultCount={list.items.length}
         onChange={setFilters}
+        onPickCategory={setSelectedId}
         onClose={() => setFilterOpen(false)}
       />
     </Screen>

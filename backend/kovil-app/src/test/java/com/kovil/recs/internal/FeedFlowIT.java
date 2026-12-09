@@ -3,6 +3,7 @@ package com.kovil.recs.internal;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.kovil.recs.api.RecsDtos.FeedPage;
+import com.kovil.system.SettingsService;
 import com.kovil.testing.PostgresIntegrationTest;
 import java.time.Clock;
 import java.util.UUID;
@@ -10,6 +11,7 @@ import javax.sql.DataSource;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
@@ -32,7 +34,9 @@ class FeedFlowIT extends PostgresIntegrationTest {
         new DriverManagerDataSource(
             POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
     jdbc = JdbcClient.create(ds);
-    service = new FeedService(new FeedRepository(jdbc), Clock.systemUTC());
+    SettingsService settings = Mockito.mock(SettingsService.class);
+    Mockito.when(settings.resolveLong(FeedService.EXPLORE_EVERY_KEY)).thenReturn(5L);
+    service = new FeedService(new FeedRepository(jdbc), Clock.systemUTC(), settings);
   }
 
   @Test

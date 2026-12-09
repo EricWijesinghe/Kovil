@@ -22,7 +22,9 @@ export interface StyleSurveySubmitResult {
 }
 
 export const getStyleSurvey = (token: string) =>
-  apiRequest<StyleSurveyStatus>("/v1/me/style-survey", { token });
+  USE_MOCK
+    ? Promise.resolve<StyleSurveyStatus>({ completed: false, answers: null })
+    : apiRequest<StyleSurveyStatus>("/v1/me/style-survey", { token });
 
 export const submitStyleSurvey = (token: string, body: StyleSurveyAnswers) =>
   USE_MOCK

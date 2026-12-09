@@ -2,12 +2,16 @@ import { Button, Failed, Field, Loading, Press, Screen, Txt, color, space } from
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
+import { CategoryFilterSheet } from "../../src/category/CategoryFilterSheet";
+import { useCategoryTree } from "../../src/category/useCategoryTree";
 import { ProductGrid } from "../../src/components/ProductGrid";
 import { useT } from "../../src/i18n";
 import { SearchEmptyResults } from "../../src/search/SearchEmptyResults";
 import { SearchEntryPanel } from "../../src/search/SearchEntryPanel";
 import { SearchFilterBar } from "../../src/search/SearchFilterBar";
-import { EMPTY_FILTERS, activeFilterCount, rememberSearch, type SearchFilters } from "../../src/search/searchFilters";
+import { readRecentSearches, writeRecentSearches } from "../../src/search/recentSearches";
+import { EMPTY_FILTERS, rememberSearch, withMySize, type SearchFilters } from "../../src/search/searchFilters";
+import { useMySize } from "../../src/search/useMySize";
 import { useSearch } from "../../src/search/useSearch";
 
 const DEBOUNCE_MS = 250;
@@ -20,16 +24,27 @@ export default function SearchScreen() {
   const { t } = useT();
   const [input, setInput] = useState("");
   const [filters, setFilters] = useState<SearchFilters>(EMPTY_FILTERS);
-  const [recent, setRecent] = useState<string[]>([]);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [recent, setRecent] = useState<string[]>(readRecentSearches);
+  const mySize = useMySize();
+  const { tree } = useCategoryTree();
+  useEffect(() => {
+    writeRecentSearches(recent);
+  }, [recent]);
+  useEffect(() => {
+    if (mySize) setFilters((f) => withMySize(f, mySize));
+  }, [mySize]);
   useEffect(() => {
     const id = setTimeout(() => setFilters((f) => ({ ...f, q: input.trim(), exact: false })), DEBOUNCE_MS);
     return () => clearTimeout(id);
   }, [input]);
-  const active = filters.q !== "" || activeFilterCount(filters) > 0;
+  // Filters only apply once the shopper has typed a term; the entry panel shows before that.
+  const active = filters.q !== "";
   const search = useSearch(filters, active);
+  const remember = (term: string) => setRecent((r) => rememberSearch(r, term));
   const pick = (term: string) => {
     setInput(term);
-    setRecent((r) => rememberSearch(r, term));
+    remember(term);
   };
   return (
     <Screen>
@@ -38,7 +53,7 @@ export default function SearchScreen() {
           <Field
             value={input}
             onChangeText={setInput}
-            onSubmitEditing={() => setRecent((r) => rememberSearch(r, input))}
+            onSubmitEditing={() => remember(input)}
             placeholder={t("shop.searchPlaceholder")}
             autoFocus
             returnKeyType="search"
@@ -53,7 +68,7 @@ export default function SearchScreen() {
         <SearchEntryPanel recent={recent} onPick={pick} onClear={() => setRecent([])} />
       ) : (
         <>
-          <SearchFilterBar filters={filters} facets={search.facets} onChange={setFilters} />
+          <SearchFilterBar filters={filters} facets={search.facets} onChange={setFilters} onOpenFilters={() => setFilterOpen(true)} />
           {search.loading ? <Loading /> : search.error ? (
             <Failed text={t("shop.loadError")} retryLabel={t("shop.retry")} onRetry={search.reload} />
           ) : search.items.length === 0 ? (
@@ -68,9 +83,23 @@ export default function SearchScreen() {
                 <CorrectionNotice corrected={search.didYouMean} original={filters.q} onUseOriginal={() => setFilters({ ...filters, exact: true })} />
               ) : null}
               <ProductGrid items={search.items} onOpen={(p) => router.replace(`/(shop)/product/${p.id}`)} />
+              {search.moreError ? <Txt variant="caption" tone={color.text}>{t("shop.loadError")}</Txt> : null}
               {search.hasMore ? <Button label={t("shop.searchFilter.loadMore")} kind="glass" busy={search.loadingMore} onPress={search.loadMore} /> : null}
             </>
           )}
+          <CategoryFilterSheet
+            visible={filterOpen}
+            filters={filters}
+            sizes={search.facets?.sizes ?? []}
+            colors={search.facets?.colors ?? []}
+            categories={tree}
+            categoryId={filters.categoryId}
+            mySize={mySize}
+            resultCount={search.items.length}
+            onChange={setFilters}
+            onPickCategory={(categoryId) => setFilters((f) => ({ ...f, categoryId }))}
+            onClose={() => setFilterOpen(false)}
+          />
         </>
       )}
     </Screen>
@@ -84,7 +113,7 @@ function CorrectionNotice({ corrected, original, onUseOriginal }: { corrected: s
     <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.sm }}>
       <Txt variant="caption">{t("shop.search.correctedFor", { query: corrected })}</Txt>
       <Press onPress={onUseOriginal} accessibilityLabel={t("shop.search.insteadOf", { query: original })}>
-        <Txt variant="caption" tone={color.brand.text}>{t("shop.search.insteadOf", { query: original })}</Txt>
+        <Txt variant="caption" tone={color.text}>{t("shop.search.insteadOf", { query: original })}</Txt>
       </Press>
     </View>
   );
