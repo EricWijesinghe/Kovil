@@ -152,7 +152,9 @@
   },
   "fin.title": "Finance",
   "lang.title": "Languages",
-  "chatDeadline.navLabel": "Chat response delays",
+  "chatDeadline.navLabel": "Chat escalations",
+  "chatDeadline.title": "Chat escalations",
+  "chatDeadline.badge": "Escalated",
   "cn.adminChip": "ADMIN",
   "cn.switchLanguage": "Switch language",
   "cn": {

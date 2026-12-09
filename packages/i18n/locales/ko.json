@@ -152,7 +152,9 @@
   },
   "fin.title": "재무",
   "lang.title": "언어",
-  "chatDeadline.navLabel": "채팅 응답 지연",
+  "chatDeadline.navLabel": "채팅 에스컬레이션",
+  "chatDeadline.title": "채팅 에스컬레이션",
+  "chatDeadline.badge": "에스컬레이션",
   "cn.adminChip": "ADMIN",
   "cn.switchLanguage": "언어 전환",
   "cn": {
