@@ -262,6 +262,9 @@ public final class SettingCatalog {
           secret("integrations.juso.confm_key").crit(),
           bool("integrations.maps.enabled", true).crit(),
           secret("integrations.maps.kakao_api_key").crit(),
+          bool("integrations.kakao_login.enabled", false).crit(),
+          text("integrations.kakao_login.client_id", "", 64).crit(),
+          secret("integrations.kakao_login.client_secret").crit(),
 
           // 2.19 retention, privacy, observability
           integer("data.retention.logs_days", 90, 7, 730).crit().dir(UP),

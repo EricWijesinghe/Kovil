@@ -60,6 +60,13 @@ public final class AuthDtos {
 
   public record RefreshRequest(@NotBlank @Size(max = 512) String refreshToken) {}
 
+  /** Authorization code from Kakao's redirect, plus the redirect URI the app used to get it. */
+  public record KakaoSignIn(
+      @NotBlank @Size(max = 2048) String code, @NotBlank @Size(max = 2048) String redirectUri) {}
+
+  /** kakaoClientId is null while Kakao is dormant, so the app hides the button. */
+  public record SignInOptions(String kakaoClientId) {}
+
   public record StaffChallengeRequest(
       @NotBlank @Email String email, @Size(max = 2048) String turnstileToken) {}
 

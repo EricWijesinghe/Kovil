@@ -44,6 +44,8 @@ class SecurityConfig {
     "/v1/auth/otp/phone",
     "/v1/auth/otp/verify",
     "/v1/auth/refresh",
+    "/v1/auth/sign-in-options",
+    "/v1/auth/kakao/sign-in",
     "/v1/auth/passkeys/assertion",
     "/v1/auth/passkeys/assertion/options",
     "/v1/admin/auth/challenge",
