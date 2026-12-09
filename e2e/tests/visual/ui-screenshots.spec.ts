@@ -2,12 +2,12 @@ import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { mockApi } from "../fixtures/api";
 
 // Visual QA: full-page screenshots + axe for key screens. Runs only when VISUAL_QA=1 (see playwright.config.ts).
 // Uploaded by e2e.yml as the `ui-screenshots` artifact on pushes to main.
 
 const OUT_DIR = fileURLToPath(new URL("../../screenshots/", import.meta.url));
-const API_ORIGIN = process.env.API_MOCK_ORIGIN ?? "http://127.0.0.1:8080";
 const WEB_URL = process.env.WEB_BASE_URL ?? "http://127.0.0.1:3000";
 const CONSOLE_URL = process.env.CONSOLE_BASE_URL ?? "http://127.0.0.1:4173";
 const BLOCKING = new Set(["critical", "serious"]);
@@ -25,22 +25,10 @@ const LOCALES = [
   { code: "vi", browser: "vi-VN", rtl: false },
 ] as const;
 
-// Demo catalogue (apps/web/lib/demo-catalog.ts) serves these ids when no API origin is set.
-const WEB_PAGES = ["", "/products", "/products/demo-01", "/sell", "/blog"];
+// The web build has no API origin here, so pages render their empty states (no product detail page).
+const WEB_PAGES = ["", "/products", "/sell", "/blog"];
 
 mkdirSync(OUT_DIR, { recursive: true });
-
-// Mock the API so screens render deterministically without a backend.
-async function mockApi(page: Page): Promise<void> {
-  const origin = API_ORIGIN.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  await page.route(new RegExp(`^${origin}/`), (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({ items: [], data: [], total: 0 }),
-    }),
-  );
-}
 
 async function shoot(page: Page, name: string): Promise<void> {
   await page.waitForLoadState("networkidle");
@@ -77,6 +65,7 @@ async function openContext(browser: Browser, viewport: keyof typeof VIEWPORTS, l
     colorScheme: "light",
   });
   const page = await context.newPage();
+  // The console calls the placeholder API origin; fixtures/api answers it (signed out: GET /v1/admin/me is 401).
   await mockApi(page);
   return { context, page };
 }
