@@ -1,7 +1,6 @@
 import { Button, Txt, color } from "@kovil/ui";
 import { useState } from "react";
 import { useT } from "../i18n";
-import { shareCancelCertificate } from "./certificate";
 
 /** Cancellation certificate (PDF) for a refunded order: the bank asks for it when a refund is missing. */
 export function CertificateButton({ token, orderId }: { token: string | undefined; orderId: string }) {
@@ -14,6 +13,8 @@ export function CertificateButton({ token, orderId }: { token: string | undefine
     setBusy(true);
     setFailed(false);
     try {
+      // Loaded on tap: the file-system and sharing modules stay out of the eager home-route bundle.
+      const { shareCancelCertificate } = await import("./certificate");
       await shareCancelCertificate(token, orderId);
     } catch {
       setFailed(true);

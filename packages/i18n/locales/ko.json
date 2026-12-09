@@ -701,7 +701,6 @@
       "body": "판매자가 이 주문을 취소했어요. 전액 환불되었습니다.",
       "refunded": "{amount}을(를) 결제 수단으로 환불했어요",
       "cancelNo": "취소번호 {orderNo}",
-      "restored": "이 주문에 사용한 쿠폰은 돌려드리고, 포인트는 복구했어요.",
       "eta": "보통 카드 명세서에 반영되기까지 영업일 기준 3–10일이 걸려요."
     },
     "refund": {
@@ -2433,7 +2432,6 @@
   "claim.help.error": "도움 요청에 실패했습니다. 다시 시도해 주세요.",
   "claim.approved.title": "판매자 승인",
   "claim.approved.body": "아래 수거 정보에 따라 상품을 보내 주세요.",
-  "purchase.autoConfirmNotice": "직접 확정하지 않으면 배송 완료 7일 후 구매가 자동 확정됩니다.",
   "c2.cancel.title": "이 주문을 취소할까요?",
   "c2.cancel.reason.CHANGE_OF_MIND": "단순 변심",
   "c2.cancel.reason.WRONG_OPTION": "사이즈·색상을 잘못 주문함",

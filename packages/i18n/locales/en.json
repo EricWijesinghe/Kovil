@@ -701,7 +701,6 @@
       "body": "The seller cancelled this order. You've been fully refunded.",
       "refunded": "Refunded {amount} to your original payment method",
       "cancelNo": "Cancel no. {orderNo}",
-      "restored": "Coupons used on this order are returned, and points are restored.",
       "eta": "Usually 3–10 business days to show on your card statement."
     },
     "refund": {
@@ -2433,7 +2432,6 @@
   "claim.help.error": "Could not request help. Try again.",
   "claim.approved.title": "Seller approved",
   "claim.approved.body": "Send the item back using the pickup details below.",
-  "purchase.autoConfirmNotice": "If you do not confirm, the purchase is confirmed automatically 7 days after delivery.",
   "c2.cancel.title": "Cancel this order?",
   "c2.cancel.reason.CHANGE_OF_MIND": "Changed my mind",
   "c2.cancel.reason.WRONG_OPTION": "Ordered wrong size or color",
