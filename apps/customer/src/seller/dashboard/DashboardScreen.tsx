@@ -10,6 +10,7 @@ import { WarningAlert } from "../penalties/WarningAlert";
 import { KpiGrid } from "./KpiGrid";
 import { SalesChart, type SalesChartState } from "./SalesChart";
 import { ShipQueue } from "./ShipQueue";
+import { TodayTiles } from "./TodayTiles";
 import { loadDashboard, type DashboardData } from "./loadDashboard";
 import { RANGE_DAYS, type RangeDays } from "./logic";
 
@@ -34,6 +35,12 @@ export default function SellerDashboardScreen() {
       <SalesChart state={salesState(state, reload)} />
       {state.status === "ready" ? (
         <>
+          <Txt variant="bodyLg">{t("sellerDash.today.title")}</Txt>
+          <TodayTiles
+            orders={state.data.orders}
+            questions={state.data.totals.unansweredQuestions}
+            lowStock={state.data.lowStock.length}
+          />
           <KpiGrid totals={state.data.totals} spark={state.data.spark} />
           <GlassCard>
             <Txt variant="bodyLg">{t("sellerDash.ship.title")}</Txt>

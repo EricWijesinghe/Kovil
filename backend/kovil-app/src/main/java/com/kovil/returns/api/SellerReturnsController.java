@@ -2,6 +2,7 @@ package com.kovil.returns.api;
 
 import com.kovil.returns.api.ReturnDtos.ExchangeShipmentRequest;
 import com.kovil.returns.api.ReturnDtos.InspectionRequest;
+import com.kovil.returns.api.ReturnDtos.PickupInfoView;
 import com.kovil.returns.api.ReturnDtos.PickupRequest;
 import com.kovil.returns.api.ReturnDtos.RejectRequest;
 import com.kovil.returns.api.ReturnDtos.ReturnView;
@@ -40,6 +41,12 @@ public class SellerReturnsController {
       Authentication authentication,
       @RequestParam(name = "status", required = false) ReturnStatus status) {
     return service.list(Actor.from(authentication).userId(), status);
+  }
+
+  @GetMapping("/{id}/pickup-info")
+  @PreAuthorize(READ)
+  public PickupInfoView pickupInfo(Authentication authentication, @PathVariable("id") UUID id) {
+    return service.pickupInfo(Actor.from(authentication).userId(), id);
   }
 
   @PostMapping("/{id}/approve")

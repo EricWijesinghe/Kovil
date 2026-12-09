@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   REASON_MAX,
   awaitsReturn,
+  canCopyPickup,
   canDecide,
   canInspect,
   canShipExchange,
@@ -19,6 +20,13 @@ describe("return decisions", () => {
   it("shows the awaiting-return state only after approval", () => {
     expect(awaitsReturn({ status: "APPROVED" })).toBe(true);
     expect(awaitsReturn({ status: "REQUESTED" })).toBe(false);
+  });
+
+  it("offers the pickup copy from approval until receipt", () => {
+    expect(canCopyPickup({ status: "APPROVED" })).toBe(true);
+    expect(canCopyPickup({ status: "PICKUP_SCHEDULED" })).toBe(true);
+    expect(canCopyPickup({ status: "REQUESTED" })).toBe(false);
+    expect(canCopyPickup({ status: "RECEIVED" })).toBe(false);
   });
 
   it("allows inspection only after RECEIVED", () => {

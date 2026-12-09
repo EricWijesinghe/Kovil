@@ -7,6 +7,9 @@ export const NOTE_MAX = 500;
 export const canDecide = (r: Pick<ReturnView, "status">): boolean => r.status === "REQUESTED";
 /** Approved claims wait for the buyer to ship the item back. */
 export const awaitsReturn = (r: Pick<ReturnView, "status">): boolean => r.status === "APPROVED";
+/** The pickup copy is needed from approval until the goods are back at the seller. */
+export const canCopyPickup = (r: Pick<ReturnView, "status">): boolean =>
+  r.status === "APPROVED" || r.status === "PICKUP_SCHEDULED";
 /** Inspection runs once the seller has received the goods back. */
 export const canInspect = (r: Pick<ReturnView, "status">): boolean => r.status === "RECEIVED";
 /** A passed EXCHANGE holds the claim open until the replacement tracking number is entered. */

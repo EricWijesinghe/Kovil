@@ -4,7 +4,8 @@ import { useT } from "../i18n";
 import { InspectionActions } from "./InspectionActions";
 import { ExchangeShipmentForm } from "./ExchangeShipmentForm";
 import { ReturnDecision } from "./ReturnDecision";
-import { awaitsReturn, canDecide, canInspect, canShipExchange, statusKey } from "./returns";
+import { ReturnPickupCopy } from "./ReturnPickupCopy";
+import { awaitsReturn, canCopyPickup, canDecide, canInspect, canShipExchange, statusKey } from "./returns";
 
 /** Claim summary card (S-27): reason, desired resolution and quantity, then the state's action. */
 export function ReturnCard({ row, onChanged }: { row: ReturnView; onChanged: () => void }) {
@@ -17,6 +18,7 @@ export function ReturnCard({ row, onChanged }: { row: ReturnView; onChanged: () 
       <Txt>{t("sellerOps.claim.resolution")}: {t(`sellerOps.returns.kind.${row.kind}`)}</Txt>
       <Txt>{t("sellerOps.claim.quantity")}: {row.qty}</Txt>
       {canDecide(row) ? <ReturnDecision id={row.id} onChanged={onChanged} /> : null}
+      {canCopyPickup(row) ? <ReturnPickupCopy id={row.id} /> : null}
       {awaitsReturn(row) ? <Txt accessibilityRole="text">{t("sellerOps.claim.awaitingReturn")}</Txt> : null}
       {canInspect(row) && row.kind === "RETURN" ? <Txt accessibilityRole="text">{t("sellerOps.returns.autoRefundNotice")}</Txt> : null}
       {canInspect(row) ? <InspectionActions id={row.id} kind={row.kind} onChanged={onChanged} /> : null}

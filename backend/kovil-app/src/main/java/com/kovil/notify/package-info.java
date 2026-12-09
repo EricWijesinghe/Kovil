@@ -3,8 +3,10 @@
     allowedDependencies = {
       "auth :: api",
       "catalog :: api",
+      "chat :: api",
       "order :: api",
       "payment :: api",
+      "seller :: api",
       "settlement :: api",
       "shared",
       "system :: api",

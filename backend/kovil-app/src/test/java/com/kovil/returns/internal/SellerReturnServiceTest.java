@@ -45,7 +45,7 @@ class SellerReturnServiceTest {
   private final ReturnQuoteService quotes = mock(ReturnQuoteService.class);
   private final NotifyApi notify = mock(NotifyApi.class);
   private final SellerReturnService service =
-      new SellerReturnService(repo, events, timeDeals, quotes, null, notify, CLOCK);
+      new SellerReturnService(repo, events, timeDeals, quotes, null, null, notify, CLOCK);
 
   @Test
   void passedExchangeWaitsForShipmentWithoutRefund() {
