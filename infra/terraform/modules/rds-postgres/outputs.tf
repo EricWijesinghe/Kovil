@@ -29,3 +29,7 @@ output "security_group_id" {
 output "arn" {
   value = aws_db_instance.this.arn
 }
+
+output "replica_addresses" {
+  value = aws_db_instance.replica[*].address
+}

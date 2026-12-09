@@ -2,6 +2,7 @@ package com.kovil.auth.api;
 
 import com.kovil.auth.internal.AuthDtos;
 import com.kovil.auth.internal.ClientInfo;
+import com.kovil.auth.internal.KakaoLoginService;
 import com.kovil.auth.internal.OtpLoginService;
 import com.kovil.auth.internal.PasswordAuthService;
 import com.kovil.auth.internal.SessionService;
@@ -15,6 +16,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -31,12 +33,30 @@ public class CustomerAuthController {
   private final PasswordAuthService passwords;
   private final OtpLoginService otp;
   private final SessionService sessions;
+  private final KakaoLoginService kakao;
 
   public CustomerAuthController(
-      PasswordAuthService passwords, OtpLoginService otp, SessionService sessions) {
+      PasswordAuthService passwords,
+      OtpLoginService otp,
+      SessionService sessions,
+      KakaoLoginService kakao) {
     this.passwords = passwords;
     this.otp = otp;
     this.sessions = sessions;
+    this.kakao = kakao;
+  }
+
+  @GetMapping("/sign-in-options")
+  @PreAuthorize("permitAll()")
+  public AuthDtos.SignInOptions signInOptions() {
+    return new AuthDtos.SignInOptions(kakao.clientId().orElse(null));
+  }
+
+  @PostMapping("/kakao/sign-in")
+  @PreAuthorize("permitAll()")
+  public AuthDtos.Session kakaoSignIn(
+      @Valid @RequestBody AuthDtos.KakaoSignIn body, HttpServletRequest request) {
+    return kakao.signIn(body.code(), body.redirectUri(), ClientInfo.from(request));
   }
 
   @PostMapping("/password/sign-up")

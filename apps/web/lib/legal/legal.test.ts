@@ -42,6 +42,27 @@ describe("legal content", () => {
     expect(legalLang("ja")).toBe("en");
   });
 
+  it("keeps the seller terms rules (fees, fault costs, partial sold-out, measurement) as counsel drafts", () => {
+    const ko = LEGAL_DOCS.seller.blocks.ko.map((b) => ("text" in b ? b.text : "")).join("\n");
+    const en = LEGAL_DOCS.seller.blocks.en.map((b) => ("text" in b ? b.text : "")).join("\n");
+    for (const text of [ko, en]) {
+      expect(text).toMatch(/\[TBD\]/);
+      expect(text).toMatch(/Counsel draft|법률 검토 초안/);
+    }
+    expect(ko).toContain("결제수단별");
+    expect(ko).toContain("귀책");
+    expect(ko).toContain("건당");
+    expect(ko).toContain("일부 품절");
+    expect(ko).toContain("실측");
+  });
+
+  it("states that coupons are not refunded and refunds are proportional", () => {
+    const ko = LEGAL_DOCS.refund.blocks.ko.map((b) => ("text" in b ? b.text : "")).join("\n");
+    const en = LEGAL_DOCS.refund.blocks.en.map((b) => ("text" in b ? b.text : "")).join("\n");
+    expect(ko).toContain("쿠폰은 환불되지 않으며");
+    expect(en).toContain("Coupons used on the order are not refunded");
+  });
+
   it("rejects unknown legal kinds", () => {
     expect(isLegalKind("terms")).toBe(true);
     expect(isLegalKind("admin")).toBe(false);

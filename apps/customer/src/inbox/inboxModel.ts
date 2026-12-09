@@ -3,13 +3,17 @@ import type { IconName } from "@kovil/ui";
 /** Inbox wire shapes and pure list helpers. Mirrors notify InboxDtos; no I/O here. */
 export type InboxItem = {
   id: string;
-  kind: "ORDER" | "QNA_ANSWER" | "DEAL" | "FOLLOWED_SHOP" | "CHAT" | "COMMUNITY_COMMENT" | "POINTS_EARNED" | "POINTS_EXPIRING";
+  kind: "ORDER" | "QNA_ANSWER" | "DEAL" | "FOLLOWED_SHOP" | "CHAT" | "COMMUNITY_COMMENT" | "POINTS_EARNED" | "POINTS_EXPIRING" | "REFUND";
   category: "SERVICE" | "MARKETING";
   title: string;
   body: string;
   deepLink: string | null;
   createdAt: string;
   read: boolean;
+  /** Product photo for wishlist deal rows; null otherwise. */
+  imageUrl?: string | null;
+  /** Discount rate (1 to 99) shown in pink on wishlist deal rows; null otherwise. */
+  discountPercent?: number | null;
 };
 
 export type InboxPage = { items: InboxItem[]; unreadCount: number; nextCursor: string | null };
@@ -22,6 +26,7 @@ export const KIND_ICON: Record<InboxItem["kind"], IconName> = {
   QNA_ANSWER: "chat",
   DEAL: "heart",
   FOLLOWED_SHOP: "star",
+  REFUND: "wallet",
 };
 
 /** Bell badge text: null hides the badge, values above the cap read "99+". */

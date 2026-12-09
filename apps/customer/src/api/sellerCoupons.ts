@@ -1,51 +1,68 @@
 import { apiRequest } from "./client";
 
-// shortcut: p2-growth-1 seller coupon API not merged yet; paths and shapes are assumed, upgrade to openapi.yaml when it lands.
+export type SellerCouponKind = "FIXED" | "PERCENT";
+export type SellerCouponIssuance = "DOWNLOAD" | "FOLLOW" | "CODE";
+export type SellerCouponStatus = "ACTIVE" | "PAUSED" | "STOPPED";
 
-export type SellerDiscountKind = "FIXED" | "PERCENT";
-export type SellerIssuanceMethod = "CLAIM" | "CODE" | "AUTO";
-export type SellerCouponStatus = "SCHEDULED" | "ACTIVE" | "STOPPED" | "ENDED";
-
-/** One seller coupon as shown in the seller coupon list (S2-11). Totals are KRW. */
+/** Coupon definition as the seller sees it. Money is whole KRW; the percent cap is always set for PERCENT. */
 export interface SellerCoupon {
   id: string;
   name: string;
-  kind: SellerDiscountKind;
+  kind: SellerCouponKind;
   valueKrw: number | null;
   percent: number | null;
-  maxDiscountKrw: number | null;
-  minOrderKrw: number;
-  issuance: SellerIssuanceMethod;
+  capKrw: number | null;
+  minSpendKrw: number;
   startsAt: string;
   endsAt: string;
   totalQuota: number | null;
-  issuedCount: number;
-  usedCount: number;
-  totalDiscountKrw: number;
-  couponOrderSalesKrw: number;
+  redeemedCount: number;
   status: SellerCouponStatus;
+  issuance: SellerCouponIssuance;
+}
+
+/** One list row: the coupon plus its issuance and usage counters. */
+export interface SellerCouponRow {
+  coupon: SellerCoupon;
+  issued: number;
+  used: number;
+  totalDiscountKrw: number;
+  orderSalesKrw: number;
 }
 
 export interface CreateSellerCouponRequest {
   name: string;
-  kind: SellerDiscountKind;
-  valueKrw?: number;
-  percent?: number;
-  maxDiscountKrw?: number;
-  minOrderKrw: number;
+  kind: SellerCouponKind;
+  valueKrw: number | null;
+  percent: number | null;
+  capKrw: number | null;
+  minSpendKrw: number;
   startsAt: string;
   endsAt: string;
-  totalQuota?: number;
-  productIds?: string[];
-  issuance: SellerIssuanceMethod;
+  totalQuota: number | null;
+  issuance: SellerCouponIssuance;
 }
 
-export const listSellerCoupons = (token: string | undefined) =>
-  apiRequest<SellerCoupon[]>("/v1/seller/coupons", { token });
+/** Create returns the plain code once (only for CODE issuance it is shown to the seller). */
+export interface CreatedSellerCoupon {
+  coupon: SellerCoupon;
+  code: string;
+}
 
-export const createSellerCoupon = (token: string | undefined, body: CreateSellerCouponRequest) =>
-  apiRequest<SellerCoupon>("/v1/seller/coupons", { method: "POST", token, body });
+const BASE = "/v1/seller/coupons";
 
-/** Stops new issuance only; coupons already received stay usable until their expiry. */
-export const stopSellerCoupon = (token: string | undefined, id: string) =>
-  apiRequest<SellerCoupon>(`/v1/seller/coupons/${encodeURIComponent(id)}/stop`, { method: "POST", token });
+export function listSellerCoupons(token: string | undefined): Promise<SellerCouponRow[]> {
+  return apiRequest<SellerCouponRow[]>(BASE, { token });
+}
+
+export function createSellerCoupon(
+  token: string | undefined,
+  body: CreateSellerCouponRequest,
+): Promise<CreatedSellerCoupon> {
+  return apiRequest<CreatedSellerCoupon>(BASE, { method: "POST", token, body });
+}
+
+/** Stops new issuance only. Coupons already received stay usable until they expire. */
+export function stopSellerCoupon(token: string | undefined, id: string): Promise<SellerCouponRow> {
+  return apiRequest<SellerCouponRow>(`${BASE}/${encodeURIComponent(id)}/stop`, { method: "POST", token });
+}

@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { useT } from "../../i18n";
 
-/** s-reg-done: the draft was submitted. Review decides exposure, so the copy says "submitted", not "live". */
+/** s-reg-done: the automatic check passed and the product is already on sale. */
 export function RegistrationDone() {
   const { t } = useT();
   return (

@@ -5,7 +5,9 @@ import java.util.Set;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-/** {@code notify_kind_preference}: only switched-off kinds matter for reads; enabled is the default. */
+/**
+ * {@code notify_kind_preference}: only switched-off kinds matter for reads; enabled is the default.
+ */
 @Repository
 class KindPreferenceRepository {
 

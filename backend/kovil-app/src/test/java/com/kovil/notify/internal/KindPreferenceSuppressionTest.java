@@ -40,8 +40,7 @@ class KindPreferenceSuppressionTest {
     when(kinds.enabled(USER, InboxKind.CHAT)).thenReturn(false);
     InboxService service = new InboxService(inbox, consents, kinds);
 
-    boolean posted =
-        service.post(new InboxPost(USER, InboxKind.CHAT, "New message", "", "/chat"));
+    boolean posted = service.post(new InboxPost(USER, InboxKind.CHAT, "New message", "", "/chat"));
 
     assertThat(posted).isFalse();
     verify(inbox, never()).insert(any(), anyLong(), any(), any(), any(), any());

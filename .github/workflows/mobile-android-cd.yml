@@ -60,27 +60,14 @@ jobs:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
       - run: pnpm install --frozen-lockfile
-      - id: firebase
-        name: Check Firebase files exist in EAS (run eas-secrets-sync first)
-        working-directory: apps/customer
-        run: |
-          names=$(eas env:list --environment production --non-interactive 2>/dev/null || true)
-          if echo "$names" | grep -q GOOGLE_SERVICE_INFO_PLIST && echo "$names" | grep -q GOOGLE_SERVICES_JSON; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Firebase files (GOOGLE_SERVICES_JSON, GOOGLE_SERVICE_INFO_PLIST) are not in EAS. Run the eas-secrets-sync workflow once; skipping this build."
-          fi
       - name: EAS build (production, AAB)
         working-directory: apps/customer
-        if: steps.firebase.outputs.ready == 'true'
         run: eas build --platform android --profile production --non-interactive --wait
       - name: Write Play key for submit (not committed; removed below)
         working-directory: apps/customer
         run: printf '%s' "$PLAY_SA_JSON" > play-service-account.json
       - name: EAS submit to Play internal track
         working-directory: apps/customer
-        if: steps.firebase.outputs.ready == 'true'
         run: eas submit --platform android --profile production --latest --non-interactive
       - name: Remove Play key
         if: always()

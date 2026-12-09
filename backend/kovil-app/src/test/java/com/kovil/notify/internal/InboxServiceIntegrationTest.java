@@ -8,6 +8,7 @@ import com.kovil.notify.api.InboxKind;
 import com.kovil.notify.api.InboxPost;
 import com.kovil.shared.error.ProblemException;
 import com.kovil.testing.PostgresIntegrationTest;
+import java.util.Optional;
 import java.util.UUID;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeAll;
@@ -38,6 +39,7 @@ class InboxServiceIntegrationTest extends PostgresIntegrationTest {
         new InboxService(
             new InboxRepository(jdbc),
             consents,
+            (publicId) -> Optional.empty(),
             new KindPreferenceService(new KindPreferenceRepository(jdbc)));
   }
 

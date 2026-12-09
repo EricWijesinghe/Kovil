@@ -1,9 +1,11 @@
-import { Button, Failed, Field, GlassCard, Loading, Screen, Txt, color, space } from "@kovil/ui";
+import { Button, Empty, Failed, Field, GlassCard, ListSkeleton, Screen, Txt, color, space } from "@kovil/ui";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { changeStaffRole, inviteStaff, listStaff, removeStaff, type StaffMember, type StaffRole } from "../../../api/sellerStaff";
 import { useT } from "../../../i18n";
 import { useSession } from "../../../session/SessionProvider";
+import { listView } from "../../money/asyncView";
+import { SellerFadeIn } from "../../money/SellerFadeIn";
 import { useAsyncData } from "../../money/useAsyncData";
 import { ROLE_PERMISSION_KEYS, STAFF_ROLES, runInvite, runRoleChange, type StaffApi } from "../../staff/logic";
 
@@ -12,6 +14,8 @@ export default function StaffScreen() {
   const { t } = useT();
   const { token } = useSession();
   const { state, reload } = useAsyncData(listStaff, token);
+  const view = listView(state);
+  const staff = state.status === "ready" ? state.data : [];
   const [phone, setPhone] = useState("");
   const [inviteRole, setInviteRole] = useState<StaffRole>("PRODUCTS");
   const [errorKey, setErrorKey] = useState<string | null>(null);
@@ -69,10 +73,12 @@ export default function StaffScreen() {
         <Button label={t("sellerStaff.invite.submit")} onPress={invite} busy={busy} />
       </GlassCard>
       {errorKey ? <Txt variant="caption" tone={color.danger}>{t(errorKey)}</Txt> : null}
-      {state.status === "loading" ? <Loading /> : null}
-      {state.status === "error" ? <Failed text={t("sellerStaff.loadFailed")} retryLabel={t("sellerStaff.retry")} onRetry={reload} /> : null}
-      {state.status === "ready"
-        ? state.data.map((member) => (
+      {view === "loading" ? <ListSkeleton rows={3} /> : null}
+      {view === "error" ? <Failed text={t("sellerStaff.loadFailed")} retryLabel={t("sellerStaff.retry")} onRetry={reload} /> : null}
+      {view === "empty" ? <Empty text={t("sellerStaff.empty")} icon="user" /> : null}
+      {view === "ready" ? (
+        <SellerFadeIn>
+          {staff.map((member) => (
             <GlassCard key={member.id}>
               <Txt variant="bodyLg">{member.displayName ?? member.phone}</Txt>
               <Txt variant="caption" dim>{member.phone}</Txt>
@@ -87,8 +93,9 @@ export default function StaffScreen() {
                 <Button kind="glass" label={t("sellerStaff.remove")} onPress={() => remove(member)} />
               </View>
             </GlassCard>
-          ))
-        : null}
+          ))}
+        </SellerFadeIn>
+      ) : null}
     </Screen>
   );
 }

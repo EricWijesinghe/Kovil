@@ -9,7 +9,8 @@ public enum InboxKind {
   CHAT(NotifyCategory.SERVICE),
   COMMUNITY_COMMENT(NotifyCategory.SERVICE),
   POINTS_EARNED(NotifyCategory.SERVICE),
-  POINTS_EXPIRING(NotifyCategory.SERVICE);
+  POINTS_EXPIRING(NotifyCategory.SERVICE),
+  REFUND(NotifyCategory.SERVICE);
 
   private final NotifyCategory category;
 

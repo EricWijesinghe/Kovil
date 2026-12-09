@@ -4,6 +4,9 @@ export const CATEGORIES: readonly SupportCategory[] = [
   "ORDER", "DELIVERY", "RETURN_EXCHANGE", "PAYMENT", "PRODUCT", "ACCOUNT", "OTHER",
 ];
 
+/** Picked from an order's help entry only; the server rejects it without an ORDER source. */
+export const ORDER_ONLY_CATEGORIES: readonly SupportCategory[] = ["SELLER_NO_RESPONSE"];
+
 export const SUBJECT_MAX = 200;
 export const BODY_MAX = 4000;
 
@@ -25,6 +28,9 @@ export function draftErrors(draft: TicketDraft): string[] {
   if (draft.body.length > BODY_MAX) errors.push("support.error.bodyTooLong");
   if (draft.source === "ORDER" && !draft.orderId) errors.push("support.error.orderRequired");
   if (draft.source === "PRODUCT" && !draft.productId) errors.push("support.error.productRequired");
+  if (ORDER_ONLY_CATEGORIES.includes(draft.category) && draft.source !== "ORDER") {
+    errors.push("support.error.orderRequired");
+  }
   return errors;
 }
 
