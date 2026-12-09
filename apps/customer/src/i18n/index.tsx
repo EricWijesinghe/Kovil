@@ -48,9 +48,6 @@ const BUILTIN: Partial<Record<Locale, Dict>> = {
   en: flattenAll([
     en,
     c14SurveyPushEn,
-    categoryEn,
-    wishlistEn,
-    browseSearchEn,
     pendingEn,
     couponsEn,
     searchEn,
@@ -70,9 +67,6 @@ const BUILTIN: Partial<Record<Locale, Dict>> = {
   ko: flattenAll([
     ko,
     c14SurveyPushKo,
-    categoryKo,
-    wishlistKo,
-    browseSearchKo,
     pendingKo,
     couponsKo,
     searchKo,
