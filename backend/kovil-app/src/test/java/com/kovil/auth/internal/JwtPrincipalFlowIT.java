@@ -22,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -32,9 +33,11 @@ import org.springframework.test.web.servlet.MvcResult;
  * Real access JWT (sub = public UUID) through the full filter chain. Regression for the 500 where
  * Actor parsed the UUID as a BIGINT.
  */
+// Own context: release it after the class so the shared money-flow contexts keep their heap.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("local")
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class JwtPrincipalFlowIT extends PostgresIntegrationTest {
 
   private static final SecureRandom RANDOM = new SecureRandom();
