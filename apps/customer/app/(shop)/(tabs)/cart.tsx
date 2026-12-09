@@ -10,6 +10,7 @@ import { groupCart, liveLines, pruneSelection, toggleSelectAll } from "../../../
 import { RecentRail } from "../../../src/recent/RecentRail";
 import { useSession } from "../../../src/session/SessionProvider";
 import { useT } from "../../../src/i18n";
+import { signInHref } from "../../../src/auth/signInHref";
 
 /** Guest cart is allowed; the account is only required at checkout (6A, FR-CUS-009/010). */
 export default function CartScreen() {
@@ -36,7 +37,7 @@ export default function CartScreen() {
     void Promise.all(chosen.map((key) => setQuantity(key, 0)));
   };
   const checkout = () => {
-    if (!me) router.push("/(auth)/sign-in");
+    if (!me) router.push(signInHref("/(shop)/(tabs)/cart"));
     else router.push("/(shop)/checkout");
   };
 

@@ -51,7 +51,7 @@ final class TemplateCatalog {
     map.put(
         TemplateKey.FEE_RATE_NOTICE,
         new Template("수수료 변경 예고", "{date}부터 수수료율이 {rate}로 변경됩니다. 그 전 주문은 기존 수수료율로 정산됩니다"));
-    map.put(TemplateKey.ORDER_RECEIPT, new Template("결제 영수증", "주문 {orderNo} 결제 영수증입니다"));
+    map.put(TemplateKey.ORDER_RECEIPT, new Template("결제 영수증", "주문 {orderNo} 결제 영수증입니다 ({method})"));
     map.put(
         TemplateKey.PAYMENT_CONFIRMED, new Template("결제가 완료되었습니다", "주문 {orderNo} 결제 금액 {amount}원"));
     map.put(
@@ -103,7 +103,8 @@ final class TemplateCatalog {
             "Commission rate change notice",
             "The fee rate changes to {rate} from {date}. Orders placed before that date keep the current rate"));
     map.put(
-        TemplateKey.ORDER_RECEIPT, new Template("Payment receipt", "Receipt for order {orderNo}"));
+        TemplateKey.ORDER_RECEIPT,
+        new Template("Payment receipt", "Receipt for order {orderNo}, paid by {method}"));
     map.put(
         TemplateKey.PAYMENT_CONFIRMED,
         new Template("Payment confirmed", "Order {orderNo}: {amount} KRW paid"));

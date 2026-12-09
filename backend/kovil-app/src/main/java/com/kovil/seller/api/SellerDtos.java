@@ -51,8 +51,33 @@ public final class SellerDtos {
   public record KycHistoryEntry(
       String status, String reviewNote, Instant submittedAt, Instant updatedAt) {}
 
+  /** contact is the seller's contact person phone or email, as entered at application. */
   public record AdminSellerKyc(
-      UUID id, String shopName, KycSummary kyc, List<KycHistoryEntry> history, UUID userPublicId) {}
+      UUID id,
+      String shopName,
+      KycSummary kyc,
+      List<KycHistoryEntry> history,
+      UUID userPublicId,
+      String contact) {}
+
+  /** One seller penalty-ledger entry; kind is SOLD_OUT_WARNING or EXPOSURE_BLOCK. */
+  public record WarningEntry(String kind, Instant createdAt) {}
+
+  /**
+   * Last-30-day quality metrics. Percent fields are rounded to one decimal. warningCount is
+   * cumulative; exposureBlockedUntil is null when no exposure block is active.
+   */
+  public record SellerQualityMetrics(
+      double soldOutRatePercent,
+      double soldOutLimitPercent,
+      long soldOutCancels,
+      long orders,
+      double claimRatePercent,
+      long claims,
+      int warningCount,
+      int warningLimit,
+      Instant exposureBlockedUntil,
+      List<WarningEntry> warnings) {}
 
   public record AdminApplicationView(
       UUID id,
@@ -71,7 +96,4 @@ public final class SellerDtos {
       int blockDays,
       Instant exposureBlockedUntil,
       List<WarningEntry> history) {}
-
-  /** kind is SOLD_OUT_WARNING or EXPOSURE_BLOCK. */
-  public record WarningEntry(String kind, Instant createdAt) {}
 }

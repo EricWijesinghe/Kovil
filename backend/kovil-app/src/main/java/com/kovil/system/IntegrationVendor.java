@@ -10,7 +10,9 @@ public enum IntegrationVendor {
   SOLAPI("solapi", "SOLAPI (SMS, AlimTalk)", List.of("api_key", "api_secret", "sender")),
   JUSO("juso", "juso.go.kr address search", List.of("confm_key")),
   MAPS("maps", "Kakao Local (geocoding)", List.of("kakao_api_key")),
-  KAKAO_LOGIN("kakao_login", "Kakao Login (OIDC)", List.of("client_id", "client_secret"));
+  KAKAO_LOGIN("kakao_login", "Kakao Login (OIDC)", List.of("client_id", "client_secret")),
+  GOOGLE_LOGIN("google_login", "Google Login (OIDC)", List.of("client_id")),
+  APPLE_LOGIN("apple_login", "Sign in with Apple (OIDC)", List.of("client_id"));
 
   private static final String PREFIX = "integrations.";
 
