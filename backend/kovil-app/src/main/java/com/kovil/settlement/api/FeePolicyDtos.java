@@ -25,13 +25,22 @@ public final class FeePolicyDtos {
       int rateBp,
       int pgPassThroughBp,
       Instant effectiveFrom,
-      boolean pending) {}
+      boolean pending,
+      Long changedBy,
+      Instant changedAt) {}
 
   public record CommissionChangeRequest(
       Long categoryId, @Min(0) @Max(MAX_COMMISSION_BP) int rateBp, Instant effectiveFrom) {}
 
   public record PaymentFeeView(
-      UUID id, String method, int version, int rateBp, Instant effectiveFrom, boolean pending) {}
+      UUID id,
+      String method,
+      int version,
+      int rateBp,
+      Instant effectiveFrom,
+      boolean pending,
+      Long changedBy,
+      Instant changedAt) {}
 
   public record PaymentFeeChangeRequest(
       @NotBlank @Pattern(regexp = PAYMENT_METHODS) String method,
