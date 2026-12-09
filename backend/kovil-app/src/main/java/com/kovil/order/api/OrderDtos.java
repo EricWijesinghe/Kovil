@@ -24,9 +24,17 @@ public final class OrderDtos {
    */
   public record CheckoutPreviewRequest(List<UUID> couponIds, Long points) {}
 
-  /** Quote: totalKrw is after coupons and points; couponIds are the ones it was computed with. */
+  /**
+   * Quote: totalKrw is after coupons, points and shipping; couponIds are the ones it was computed
+   * with.
+   */
   public record CheckoutPreview(
-      long itemsKrw, long discountKrw, long totalKrw, long pointsKrw, List<UUID> couponIds) {}
+      long itemsKrw,
+      long discountKrw,
+      long shippingKrw,
+      long totalKrw,
+      long pointsKrw,
+      List<UUID> couponIds) {}
 
   /** toss is the Toss SDK requestPayment params; the client pays with them, the server confirms. */
   public record CheckoutOrder(

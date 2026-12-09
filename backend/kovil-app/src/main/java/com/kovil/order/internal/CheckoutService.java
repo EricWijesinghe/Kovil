@@ -23,6 +23,7 @@ import com.kovil.promo.api.PromoApi;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
+import com.kovil.system.SettingsService;
 import com.kovil.timedeal.api.TimeDealApi;
 import java.time.Clock;
 import java.time.Duration;
@@ -47,6 +48,8 @@ public class CheckoutService {
   static final Duration HOLD_TTL = Duration.ofMinutes(15);
   static final int RESUME_LIMIT = 10;
   private static final String ORDER_NAME_SEPARATOR = " 외 ";
+  static final String FREE_SHIP_KEY = "shipping.free_threshold_krw";
+  static final String SHIP_FEE_KEY = "shipping.base_fee_krw";
 
   private final CartApi cart;
   private final CatalogSkuApi catalog;
@@ -58,6 +61,7 @@ public class CheckoutService {
   private final PaymentApi payments;
   private final PointsRedemptionRule loyalty;
   private final Clock clock;
+  private final SettingsService settings;
 
   CheckoutService(
       CartApi cart,
@@ -69,7 +73,9 @@ public class CheckoutService {
       TimeDealApi timeDeals,
       PaymentApi payments,
       PointsRedemptionRule loyalty,
-      Clock clock) {
+      Clock clock,
+      SettingsService settings) {
+    this.settings = settings;
     this.loyalty = loyalty;
     this.payments = payments;
     this.promo = promo;
@@ -103,7 +109,8 @@ public class CheckoutService {
     timeDeals.reserve(orderId, buyerId, dealQty(lines, deals));
     // Reserves the coupons in the same transaction: a failed checkout gives the quota back.
     long discount = promo.reserve(orderId, buyerId, couponIds, promoLines(priced));
-    long beforePoints = priced.itemsKrw() - discount;
+    long shipping = shippingFor(priced);
+    long beforePoints = priced.itemsKrw() - discount + shipping;
     if (points > 0) {
       // Sync listener: a refused spend (balance or cap) rolls the whole checkout back.
       events.publishEvent(new PointsSpendRequested(orderId, buyerId, points, beforePoints));
@@ -117,6 +124,7 @@ public class CheckoutService {
         addressId,
         priced.itemsKrw(),
         discount,
+        shipping,
         points,
         total,
         expires);
@@ -146,11 +154,19 @@ public class CheckoutService {
     List<UUID> chosen =
         couponIds == null ? promo.bestCombination(buyerId, promoCart).couponIds() : couponIds;
     long discount = promo.preview(buyerId, chosen, promoCart);
-    long beforePoints = priced.itemsKrw() - discount;
+    long shipping = shippingFor(priced);
+    long beforePoints = priced.itemsKrw() - discount + shipping;
     if (points > 0) {
       loyalty.requireRedeemable(points, beforePoints);
     }
-    return new CheckoutPreview(priced.itemsKrw(), discount, beforePoints - points, points, chosen);
+    return new CheckoutPreview(
+        priced.itemsKrw(), discount, shipping, beforePoints - points, points, chosen);
+  }
+
+  /** Shipping for the cart at the live settings, so the quote and the charge read the same rule. */
+  private long shippingFor(PricedCart priced) {
+    return CheckoutPricing.shippingKrw(
+        priced.bySeller(), settings.resolveLong(FREE_SHIP_KEY), settings.resolveLong(SHIP_FEE_KEY));
   }
 
   /** Unpaid orders whose payment can still be reopened, for the resume banner. */
@@ -190,7 +206,7 @@ public class CheckoutService {
     List<UUID> coupons = promo.reservedCouponIds(orderId);
     promo.release(orderId);
     long discount = promo.reserve(orderId, buyerId, coupons, promoLines(priced));
-    if (!ResumeRecheck.amountUnchanged(order, priced.itemsKrw(), discount)) {
+    if (!ResumeRecheck.amountUnchanged(order, priced.itemsKrw(), discount, shippingFor(priced))) {
       throw new ApiException(
           HttpStatus.CONFLICT, ErrorCode.PRICE_CHANGED, "Price changed, check out again");
     }
