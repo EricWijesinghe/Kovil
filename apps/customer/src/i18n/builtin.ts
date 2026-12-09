@@ -27,6 +27,8 @@ import chatUiEn from "@kovil/i18n/locales/pending/chat-ui-translated.en.json";
 import chatUiKo from "@kovil/i18n/locales/pending/chat-ui-translated.ko.json";
 import buyerChatEn from "@kovil/i18n/locales/pending/c32-buyer-chat.en.json";
 import buyerChatKo from "@kovil/i18n/locales/pending/c32-buyer-chat.ko.json";
+import optionsShareChatEn from "@kovil/i18n/locales/pending/c29-31-options-share-chat.en.json";
+import optionsShareChatKo from "@kovil/i18n/locales/pending/c29-31-options-share-chat.ko.json";
 import checkoutC39Ko from "@kovil/i18n/locales/pending/c2-checkout-c39-c41.ko.json";
 
 type Fragment = Record<string, unknown>;
@@ -49,8 +51,8 @@ export function flatten(obj: Fragment, prefix = ""): Dict {
 }
 
 export const BUILTIN: Partial<Record<Locale, Dict>> = {
-  en: flattenAll([en, pendingEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, quizEn, signupEn, authEn, pointsModelEn, chatUiEn, buyerChatEn, checkoutC39En]),
-  ko: flattenAll([ko, pendingKo, categoryKo, couponsKo, wishlistKo, searchKo, browseSearchKo, quizKo, signupKo, authKo, pointsModelKo, chatUiKo, buyerChatKo, checkoutC39Ko]),
+  en: flattenAll([en, pendingEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, quizEn, signupEn, authEn, pointsModelEn, chatUiEn, buyerChatEn, optionsShareChatEn, checkoutC39En]),
+  ko: flattenAll([ko, pendingKo, categoryKo, couponsKo, wishlistKo, searchKo, browseSearchKo, quizKo, signupKo, authKo, pointsModelKo, chatUiKo, buyerChatKo, optionsShareChatKo, checkoutC39Ko]),
 };
 
 type Loaded = { default: Fragment };
