@@ -1,16 +1,8 @@
 import { API_BASE } from "./config";
+import { SellerApiError } from "./apiError";
 import type { SellerSession } from "./session";
 
-/** RFC 9457 problem details; `code` is the stable machine identifier. */
-export class SellerApiError extends Error {
-  constructor(
-    readonly status: number,
-    readonly code: string,
-  ) {
-    super(code);
-    this.name = "SellerApiError";
-  }
-}
+export { SellerApiError };
 
 export interface CursorPage<T> {
   readonly items: readonly T[];
