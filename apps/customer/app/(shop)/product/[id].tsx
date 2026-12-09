@@ -46,7 +46,7 @@ import { ProductDetails } from "../../../src/product/ProductDetails";
 import { ShareSheet } from "../../../src/share/ShareSheet";
 import { WEB_ORIGIN, buildShareUrl } from "../../../src/share/shareUrl";
 
-// Buy bar: 8pt rhythm, one-line shipping copy, ~72px pill plus 16px dock inset and 40px breathing room.
+// Buy bar: 8pt rhythm, one-line shipping copy, flat dock (~72px) plus safe area and 40px breathing room.
 const BUY_BAR_CLEARANCE = 128;
 import { stockState } from "../../../src/product/stock";
 

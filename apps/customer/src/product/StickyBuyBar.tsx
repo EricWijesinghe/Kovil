@@ -1,4 +1,4 @@
-import { addBumpScale, Button, color, formatKrw, Glass, Icon, Price, SPRING_PRESETS, Txt, radius, space } from "@kovil/ui";
+import { addBumpScale, Button, color, formatKrw, Icon, Price, SPRING_PRESETS, Txt, space } from "@kovil/ui";
 import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring } from "react-native-reanimated";
@@ -8,7 +8,7 @@ import { shippingEstimate } from "./shippingEstimate";
 
 export interface BuyState { canBuy: boolean; added: boolean; soldOut: boolean }
 
-/** Bottom bar: price, shipping estimate, add-to-cart. Stays visible while scrolling the page. */
+/** Bottom bar (prototype v1.3 .bb): full-width white bar on a hairline, price left, black add-to-cart right. No float, glass or shadow. */
 export function StickyBuyBar({ priceKrw, compareAtKrw, shippingKrw, state, onAdd }: {
   priceKrw: number;
   compareAtKrw?: number | undefined;
@@ -30,7 +30,7 @@ export function StickyBuyBar({ priceKrw, compareAtKrw, shippingKrw, state, onAdd
   const label = state.added ? t("shop.added") : state.soldOut ? t("shop.soldOut") : t("shop.addToCart");
   return (
     <View style={[styles.dock, { paddingBottom: Math.max(insets.bottom, space.md) }]} pointerEvents="box-none">
-      <Glass radius={radius.pill} style={styles.bar}>
+      <View style={styles.bar}>
         <View style={{ flex: 1 }}>
           <Price krw={priceKrw} compareAtKrw={compareAtKrw} />
           <Txt variant="caption" dim style={styles.ship} numberOfLines={1} accessibilityLabel={t("shop.shipEstimateA11y", { min: ship.days.min, max: ship.days.max })}>
@@ -40,7 +40,7 @@ export function StickyBuyBar({ priceKrw, compareAtKrw, shippingKrw, state, onAdd
         <Animated.View style={bumpStyle}>
           <Button label={label} onPress={onAdd} disabled={!state.canBuy} leading={<BagGlyph filled={state.added} />} />
         </Animated.View>
-      </Glass>
+      </View>
     </View>
   );
 }
@@ -56,7 +56,16 @@ function BagGlyph({ filled }: { filled: boolean }) {
 
 const styles = StyleSheet.create({
   glyph: { width: 20, height: 20 },
-  dock: { position: "absolute", start: space.lg, end: space.lg, bottom: 0, alignItems: "center" },
+  dock: { position: "absolute", start: 0, end: 0, bottom: 0 },
   ship: { marginTop: space.xs / 2 },
-  bar: { flexDirection: "row", alignItems: "center", gap: space.md, paddingStart: space.lg, padding: space.sm, width: "100%", maxWidth: 560 },
+  bar: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.md,
+    paddingHorizontal: space.lg,
+    paddingTop: space.sm,
+    backgroundColor: color.light.bg,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: color.line,
+  },
 });
