@@ -40,6 +40,7 @@ public class TrackingAnomalyService {
         f.sellerOrderId(),
         f.orderNo(),
         f.sellerId(),
+        f.sellerPublicId(),
         f.status().name(),
         f.trackingNo(),
         type,

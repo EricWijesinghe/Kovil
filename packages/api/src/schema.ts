@@ -2651,6 +2651,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/likes/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Wishlist size for the profile counter */
+        get: operations["countLikedProducts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me/likes": {
         parameters: {
             query?: never;
@@ -4661,6 +4678,8 @@ export interface components {
             icon?: string | null;
             /** @description Storage key of the category photo circle image; null until ops uploads one */
             coverImageKey?: string | null;
+            /** @description Resized photo circle URL when the cover is an absolute or same-zone source; null otherwise */
+            coverImageUrl?: string | null;
             children: components["schemas"]["Category"][];
         };
         ProductSummary: {
@@ -4738,6 +4757,13 @@ export interface components {
             variants: components["schemas"]["Variant"][];
             sizeChart: components["schemas"]["SizeRow"][];
             seller: components["schemas"]["SellerIdentity"];
+            /** @description Buyer shipping fee to this seller at the product price (server quote) */
+            shippingKrw: components["schemas"]["Money"];
+            /**
+             * Format: int64
+             * @description Price at which the fee becomes free; null when the seller offers none
+             */
+            freeShippingMinKrw?: number | null;
         };
         SellerProductDraft: {
             title: string;
@@ -4774,6 +4800,20 @@ export interface components {
             version: string;
             /** Format: date-time */
             updatedAt: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** @description Coded admin takedown reason (TAKEN_DOWN only) */
+            takedownReason?: string | null;
+            /** Format: date-time */
+            takenDownAt?: string | null;
+            /** @description Seller orders still open for a taken-down product */
+            openOrderCount?: number;
+            /** @description Scheduled or active period discount, if any */
+            activeDiscount?: {
+                percent: number;
+                /** Format: date-time */
+                endsAt: string;
+            } | null;
         };
         SellerProductPage: components["schemas"]["CursorPageInfo"] & {
             items: components["schemas"]["SellerProduct"][];
@@ -5013,6 +5053,13 @@ export interface components {
             sellerId: components["schemas"]["Id"];
             identity: components["schemas"]["SellerIdentity"];
             subtotalKrw: components["schemas"]["Money"];
+            /** @description Buyer shipping fee to this seller for subtotalKrw (server quote) */
+            shippingKrw: components["schemas"]["Money"];
+            /**
+             * Format: int64
+             * @description Sub-total at which the fee becomes free; null when the seller offers none
+             */
+            freeShippingMinKrw?: number | null;
             items: components["schemas"]["CartItem"][];
         };
         Cart: {
@@ -5211,6 +5258,10 @@ export interface components {
             marketingChannels: components["schemas"]["NotifyChannels"];
             /** @description Mirrors latest MARKETING consent; marketing channels are inert while false */
             marketingConsented: boolean;
+            /** @description Chat notices on or off (Chat topic switch) */
+            chatEnabled: boolean;
+            /** @description Community notices on or off (Community topic switch) */
+            communityEnabled: boolean;
             /** @description Read-only policy for ad-type messages (ADR-034; Assumption window, verify) */
             quietHours: {
                 /** @enum {string} */
@@ -5224,6 +5275,8 @@ export interface components {
         NotificationPreferencesPatch: {
             serviceChannels?: components["schemas"]["NotifyChannels"];
             marketingChannels?: components["schemas"]["NotifyChannels"];
+            chatEnabled?: boolean;
+            communityEnabled?: boolean;
         };
         Consent: {
             /** @enum {string} */
@@ -5785,6 +5838,8 @@ export interface components {
             /** Format: int64 */
             discountKrw: number;
             /** Format: int64 */
+            shippingKrw: number;
+            /** Format: int64 */
             totalKrw: number;
             /** Format: int64 */
             pointsKrw?: number;
@@ -6115,6 +6170,19 @@ export interface components {
             likeCount: number;
             /** Format: date-time */
             likedAt: string;
+            /** Format: int64 */
+            compareAtKrw?: number | null;
+            /** @description First product photo; null when the product has none */
+            thumbnailUrl?: string | null;
+            /** @description True when no variant has sellable stock */
+            soldOut: boolean;
+        };
+        LikeCount: {
+            /**
+             * Format: int64
+             * @description Number of products on the caller's wishlist
+             */
+            count: number;
         };
         LikedProductPage: {
             items: components["schemas"]["LikedProduct"][];
@@ -6158,6 +6226,10 @@ export interface components {
             body: string;
             /** @description In-app path only */
             deepLink?: string | null;
+            /** @description Https product photo on wishlist deal rows; null otherwise */
+            imageUrl?: string | null;
+            /** @description Discount rate shown in pink on wishlist deal rows */
+            discountPercent?: number | null;
             /** Format: date-time */
             createdAt: string;
             read: boolean;
@@ -7345,7 +7417,7 @@ export interface operations {
                 /** @description Skip the typo correction and search the text as typed (first page only) */
                 exact?: boolean;
                 /** @description RELEVANCE is the default when q is set. The sort is part of the opaque cursor; do not reuse a cursor across sorts. */
-                sort?: "RELEVANCE" | "NEWEST" | "PRICE_ASC" | "PRICE_DESC" | "POPULAR";
+                sort?: "RELEVANCE" | "NEWEST" | "PRICE_ASC" | "PRICE_DESC" | "POPULAR" | "REVIEWS";
             };
             header?: never;
             path?: never;
@@ -11502,6 +11574,26 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    countLikedProducts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Wishlist count */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LikeCount"];
+                };
             };
         };
     };
