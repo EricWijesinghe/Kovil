@@ -5275,6 +5275,10 @@ export interface components {
             marketingChannels: components["schemas"]["NotifyChannels"];
             /** @description Mirrors latest MARKETING consent; marketing channels are inert while false */
             marketingConsented: boolean;
+            /** @description Chat notices on or off (Chat topic switch) */
+            chatEnabled: boolean;
+            /** @description Community notices on or off (Community topic switch) */
+            communityEnabled: boolean;
             /** @description Read-only policy for ad-type messages (ADR-034; Assumption window, verify) */
             quietHours: {
                 /** @enum {string} */
@@ -5288,6 +5292,8 @@ export interface components {
         NotificationPreferencesPatch: {
             serviceChannels?: components["schemas"]["NotifyChannels"];
             marketingChannels?: components["schemas"]["NotifyChannels"];
+            chatEnabled?: boolean;
+            communityEnabled?: boolean;
         };
         Consent: {
             /** @enum {string} */
