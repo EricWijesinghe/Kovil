@@ -7,7 +7,8 @@
       "step": {
         "basics": "Basics",
         "categoryBrand": "Category & brand",
-        "exposure": "Display & attributes"
+        "exposure": "Display & attributes",
+        "cosmetic": "Cosmetics labels"
       },
       "basics": {
         "title": "Product name",
@@ -73,8 +74,8 @@
         "tags": "Tags (comma separated)"
       },
       "done": {
-        "title": "Submitted",
-        "body": "Your product is in review. It appears to shoppers once it is approved.",
+        "title": "Registered. Now on sale",
+        "body": "It passed the automatic check and is visible to shoppers now.",
         "toProducts": "Go to products"
       },
       "error": {
@@ -82,7 +83,38 @@
         "priceRequired": "Enter a price.",
         "categoryRequired": "Choose a category.",
         "brandRequired": "Enter a brand.",
-        "saveFailed": "Could not save. Check your connection and try again."
+        "saveFailed": "Could not save. Check your connection and try again.",
+        "cosmetic": {
+          "ingredients": "Enter the full ingredient list.",
+          "expiryPeriod": "Enter the expiry period after opening.",
+          "manufacturer": "Enter the manufacturer.",
+          "distributor": "Enter the responsible seller.",
+          "volume": "Enter the volume."
+        }
+      },
+      "cosmetic": {
+        "field": {
+          "ingredients": "Full ingredients",
+          "expiryPeriod": "Expiry after opening (e.g. 24 months)",
+          "manufacturer": "Manufacturer",
+          "distributor": "Responsible seller",
+          "volume": "Volume (e.g. 4 g)",
+          "manufactureInfo": "Manufacture date / lot",
+          "skinTypes": "Skin type"
+        },
+        "skin": {
+          "all": "All skin types",
+          "dry": "Dry",
+          "oily": "Oily",
+          "sensitive": "Sensitive"
+        }
+      },
+      "rejected": {
+        "title": "We could not register this product",
+        "labelMissing": "Required label missing: {field}",
+        "prohibited": "The name or description contains a prohibited claim.",
+        "generic": "The automatic check did not pass. Check the required items.",
+        "fix": "Fix it"
       }
     }
   }

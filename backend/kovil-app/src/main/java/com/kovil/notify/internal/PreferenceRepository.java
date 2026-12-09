@@ -23,7 +23,8 @@ class PreferenceRepository {
     return jdbc.sql(
             """
             SELECT service_push, service_sms, service_email,
-                   marketing_push, marketing_sms, marketing_email
+                   marketing_push, marketing_sms, marketing_email,
+                   chat_enabled, community_enabled
             FROM notification_preference WHERE user_id = :userId
             """)
         .param("userId", userId)
@@ -37,7 +38,9 @@ class PreferenceRepository {
                     new Preferences.Toggles(
                         rs.getBoolean("marketing_push"),
                         rs.getBoolean("marketing_sms"),
-                        rs.getBoolean("marketing_email"))))
+                        rs.getBoolean("marketing_email")),
+                    new Preferences.Topics(
+                        rs.getBoolean("chat_enabled"), rs.getBoolean("community_enabled"))))
         .single();
   }
 
@@ -46,7 +49,8 @@ class PreferenceRepository {
             """
             UPDATE notification_preference SET
               service_push = :sp, service_sms = :ss, service_email = :se,
-              marketing_push = :mp, marketing_sms = :ms, marketing_email = :me, updated_at = now()
+              marketing_push = :mp, marketing_sms = :ms, marketing_email = :me,
+              chat_enabled = :chat, community_enabled = :community, updated_at = now()
             WHERE user_id = :userId
             """)
         .param("sp", prefs.service().push())
@@ -55,6 +59,8 @@ class PreferenceRepository {
         .param("mp", prefs.marketing().push())
         .param("ms", prefs.marketing().sms())
         .param("me", prefs.marketing().email())
+        .param("chat", prefs.topics().chat())
+        .param("community", prefs.topics().community())
         .param("userId", userId)
         .update();
   }

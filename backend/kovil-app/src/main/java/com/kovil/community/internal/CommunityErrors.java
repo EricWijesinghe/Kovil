@@ -19,6 +19,17 @@ final class CommunityErrors {
     return new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Comment not found");
   }
 
+  static ApiException notFound(String detail) {
+    return new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, detail);
+  }
+
+  static ApiException postingBlocked() {
+    return new ApiException(
+        HttpStatus.FORBIDDEN,
+        ErrorCode.AUTH_FORBIDDEN,
+        "Community posting is restricted for this account");
+  }
+
   static ApiException notAuthor() {
     return new ApiException(HttpStatus.FORBIDDEN, ErrorCode.AUTH_FORBIDDEN, "Not the author");
   }

@@ -99,18 +99,6 @@ class FeePolicyAdminRepository {
         .update();
   }
 
-  /** Sellers with products in the category, or every seller with products when it is null. */
-  List<Long> sellersAffected(Long categoryId) {
-    return jdbc.sql(
-            """
-            SELECT DISTINCT seller_id FROM products
-             WHERE :cat::BIGINT IS NULL OR category_id = :cat::BIGINT
-             ORDER BY seller_id""")
-        .param("cat", categoryId, Types.BIGINT)
-        .query(Long.class)
-        .list();
-  }
-
   private static Instant toInstant(Timestamp ts) {
     return ts == null ? null : ts.toInstant();
   }

@@ -24,6 +24,18 @@ class EmailRendererTest {
   }
 
   @Test
+  void installGuideAppearsOnlyWhenRequestedAfterAlimtalkFailure() {
+    Map<String, String> vars = Map.of("orderNo", "KV-1");
+
+    String plain = renderer.render(EmailTemplateKey.ORDER_PLACED, "en", vars, null).text();
+    String guided = renderer.render(EmailTemplateKey.ORDER_PLACED, "en", vars, null, true).text();
+
+    assertThat(plain).doesNotContain(EmailRenderer.installGuide("en"));
+    assertThat(guided).contains(EmailRenderer.installGuide("en"));
+    assertThat(EmailRenderer.installGuide("ko")).contains("Kovil 앱");
+  }
+
+  @Test
   void variablesAreHtmlEscaped() {
     Map<String, String> vars = Map.of("orderNo", "<script>x</script>");
 

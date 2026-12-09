@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.kovil.settlement.api.FeePolicyDtos.FeeVersionView;
 import com.kovil.testing.PostgresIntegrationTest;
 import java.time.Instant;
-import java.util.List;
 import java.util.UUID;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeAll;
@@ -13,10 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
-/**
- * Needs Docker (CI). Fee history keeps who changed a rate and when; affected sellers come from
- * products.
- */
+/** Needs Docker (CI). Fee history keeps who changed a rate and when. */
 class FeePolicyAdminRepositoryIntegrationTest extends PostgresIntegrationTest {
 
   private static JdbcClient jdbc;
@@ -49,16 +45,6 @@ class FeePolicyAdminRepositoryIntegrationTest extends PostgresIntegrationTest {
         .param("slug", "fee-test-" + System.nanoTime())
         .query(Long.class)
         .single();
-  }
-
-  private void newProduct(long sellerId, long categoryId) {
-    jdbc.sql(
-            """
-            INSERT INTO products (seller_id, category_id, title, price_krw)
-            VALUES (:seller, :cat, 'fee fixture', 1000)""")
-        .param("seller", sellerId)
-        .param("cat", categoryId)
-        .update();
   }
 
   @Test
@@ -96,20 +82,5 @@ class FeePolicyAdminRepositoryIntegrationTest extends PostgresIntegrationTest {
               assertThat(v.changedBy()).isEqualTo(admin);
               assertThat(v.changedAt()).isEqualTo(changedAt);
             });
-  }
-
-  @Test
-  void affectedSellersAreThoseWithProductsInTheCategoryOrAll() {
-    long inCategory = newUser();
-    long elsewhere = newUser();
-    long categoryId = newCategory();
-    long otherCategory = newCategory();
-    newProduct(inCategory, categoryId);
-    newProduct(inCategory, categoryId);
-    newProduct(elsewhere, otherCategory);
-
-    assertThat(repository.sellersAffected(categoryId)).containsExactly(inCategory);
-    List<Long> everyone = repository.sellersAffected(null);
-    assertThat(everyone).contains(inCategory, elsewhere);
   }
 }

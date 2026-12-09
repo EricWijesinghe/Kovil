@@ -7,76 +7,76 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.kovil.audit.AuditWriter;
 import com.kovil.settlement.api.FeePolicyDtos.PaymentFeeChangeRequest;
-import com.kovil.settlement.api.FeeRateChanged;
+import com.kovil.settlement.api.PaymentFeeChanged;
 import com.kovil.shared.error.ProblemException;
 import com.kovil.shared.security.Actor;
+import com.kovil.shared.security.Role;
+import com.kovil.shared.security.StepUpVerifier;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.ApplicationEventPublisher;
 
 class FeePolicyAdminServiceTest {
 
-  private static final Instant NOW = Instant.parse("2027-01-01T00:00:00Z");
-  private static final Actor ADMIN = new Actor(900L, Set.of());
+  private static final Instant NOW = Instant.parse("2026-01-01T00:00:00Z");
+  private static final Actor ADMIN = new Actor(1L, Set.of(Role.ADMIN));
 
-  private FeePolicyAdminRepository repository;
-  private AuditWriter audit;
-  private ApplicationEventPublisher events;
-  private FeePolicyAdminService service;
+  private final FeePolicyAdminRepository repository = mock(FeePolicyAdminRepository.class);
+  private final FeePolicyRepository policies = mock(FeePolicyRepository.class);
+  private final StepUpVerifier stepUp = mock(StepUpVerifier.class);
+  private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
+  private final FeePolicyAdminService service =
+      new FeePolicyAdminService(
+          repository,
+          policies,
+          mock(AuditWriter.class),
+          Clock.fixed(NOW, ZoneOffset.UTC),
+          stepUp,
+          events);
 
-  @BeforeEach
-  void setUp() {
-    repository = mock(FeePolicyAdminRepository.class);
-    audit = mock(AuditWriter.class);
-    events = mock(ApplicationEventPublisher.class);
-    Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
-    service =
-        new FeePolicyAdminService(
-            repository, mock(FeePolicyRepository.class), audit, clock, events);
+  @Test
+  void paymentFeeChangeWithoutStepUpIsRejectedBeforeAnyWrite() {
+    // Arrange
+    when(repository.currentPaymentBp(anyString(), any())).thenReturn(Optional.of(340));
+    when(stepUp.consume(any(), any())).thenReturn(false);
+    var request = new PaymentFeeChangeRequest("OVERSEAS_CARD", 220, NOW.plus(Duration.ofDays(31)));
+
+    // Act / Assert
+    assertThatThrownBy(() -> service.changePaymentFee(ADMIN, request, null))
+        .isInstanceOf(ProblemException.class);
+    verify(repository, never())
+        .insertPayment(any(), anyInt(), anyString(), anyInt(), any(), anyLong(), any());
+    verify(events, never()).publishEvent(any());
   }
 
   @Test
-  void paymentDecreaseAppliesNowRecordsActorAndNoticesSellers() {
-    when(repository.currentPaymentBp(eq("OVERSEAS_CARD"), any())).thenReturn(Optional.of(340));
-    when(repository.paymentPending("OVERSEAS_CARD")).thenReturn(false);
-    when(repository.nextPaymentVersion("OVERSEAS_CARD")).thenReturn(2);
-    when(repository.sellersAffected(null)).thenReturn(List.of(21L, 22L));
+  void paymentFeeChangeWithValidStepUpWritesNewVersion() {
+    // Arrange
+    when(repository.currentPaymentBp(anyString(), any())).thenReturn(Optional.of(340));
+    when(repository.nextPaymentVersion(anyString())).thenReturn(2);
+    when(stepUp.consume(any(), any())).thenReturn(true);
+    var request = new PaymentFeeChangeRequest("OVERSEAS_CARD", 220, NOW.plus(Duration.ofDays(31)));
 
-    service.changePaymentFee(ADMIN, new PaymentFeeChangeRequest("OVERSEAS_CARD", 320, null));
+    // Act
+    service.changePaymentFee(ADMIN, request, "token");
 
+    // Assert
+    Instant effective = NOW; // a decrease applies immediately
     verify(repository)
         .insertPayment(
-            any(UUID.class), eq(2), eq("OVERSEAS_CARD"), eq(320), eq(NOW), eq(900L), eq(NOW));
-    verify(events).publishEvent(new FeeRateChanged("OVERSEAS_CARD", 320, NOW, List.of(21L, 22L)));
-  }
-
-  @Test
-  void paymentIncreaseRequiresThirtyDayNoticeBeforeInsert() {
-    when(repository.currentPaymentBp(eq("DOMESTIC_CARD"), any())).thenReturn(Optional.of(220));
-    when(repository.paymentPending("DOMESTIC_CARD")).thenReturn(false);
-
-    assertThatThrownBy(
-            () ->
-                service.changePaymentFee(
-                    ADMIN,
-                    new PaymentFeeChangeRequest("DOMESTIC_CARD", 300, NOW.plusSeconds(86_400))))
-        .isInstanceOf(ProblemException.class)
-        .hasMessageContaining("30 days");
-
-    verify(repository, org.mockito.Mockito.never())
-        .insertPayment(any(), anyInt(), anyString(), anyInt(), any(), anyLong(), any());
-    verify(events, org.mockito.Mockito.never()).publishEvent(any());
+            any(UUID.class), eq(2), eq("OVERSEAS_CARD"), eq(220), eq(effective), eq(1L), eq(NOW));
+    verify(events).publishEvent(new PaymentFeeChanged("OVERSEAS_CARD", 220, effective));
   }
 }

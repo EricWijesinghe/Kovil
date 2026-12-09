@@ -29,18 +29,30 @@ html {
   unicode-range: U+3131-318E, U+AC00-D7A3;
 }
 
+/* Logo faces (prototype .logo): Poppins 800 "kovil", Montserrat 900 "STYLE". Self-hosted, OFL (public/fonts). */
+@font-face {
+  font-family: "Poppins";
+  src: url("/fonts/poppins-800-latin.woff2") format("woff2");
+  font-weight: 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Montserrat";
+  src: url("/fonts/montserrat-900-latin.woff2") format("woff2");
+  font-weight: 900;
+  font-display: swap;
+}
+
 /* Kovil console tokens, light-first (ADR-030 rev.3). Mirrors packages/ui/tokens.json roles. */
 @theme {
   --color-ink: #111111;
   --color-dim: #555555;
   --color-faint: #6b6b6b;
   --color-canvas: #ffffff;
-  --color-sky: #f4f4f5;
-  --color-hairline: rgb(17 17 17 / 0.08);
+  --color-hairline: #eeeeee;
   --color-action: #111111;
   --color-action-text: #111111;
-  --color-saffron: #ffc9dd;
-  --color-sparkle: #ffc9dd;
   --color-success: #027a48;
   --color-danger: #c81e16;
   --color-urgency: #c81e16;
@@ -48,12 +60,15 @@ html {
   --color-trust: #111111;
   --color-trust-text: #111111;
   --color-brand: #ff3e8a;
-  /* Admin sidebar: white with black text; active item uses the Kovil Pink selection token (ADR-030 rev.7). */
-  --color-console-side: #ffffff;
-  --color-console-side-text: #111111;
-  --color-console-side-muted: #555555;
-  --color-console-side-hover: rgb(17 17 17 / 0.05);
-  --color-console-side-active: #ff3e8a;
+  --font-logo: Poppins, sans-serif;
+  --font-logo-sub: Montserrat, sans-serif;
+  /* Admin sidebar, prototype v1.3 .a .side: #1F1F1F, items #bbb, active #ffffff1f (never pink). Mirrors style-dictionary CSS_CONSOLE. */
+  --color-console-side: #1f1f1f;
+  --color-console-side-text: #bbbbbb;
+  --color-console-side-muted: #888888;
+  --color-console-side-line: #333333;
+  --color-console-side-hover: #ffffff12;
+  --color-console-side-active: #ffffff1f;
   --color-admin-chip: #f04438;
   --ease-apple: cubic-bezier(0.32, 0.72, 0, 1);
   /* Slight overshoot for toast pop-in; settles without bounce on reduced motion. */
@@ -72,51 +87,42 @@ html {
     outline: 2px solid var(--color-brand);
     outline-offset: 2px;
   }
-  /* Hairline tables: no zebra, quiet headers, 1px rules. */
+  /* Prototype .t: grey header band, 13px cells, 10px 12px padding, hairline row rules, no zebra. */
   th {
-    color: var(--color-faint);
-    font-size: 0.75rem;
-    font-weight: 500;
+    background-color: #f4f4f5;
+    color: var(--color-dim);
+    font-size: 0.8125rem;
+    font-weight: 600;
     text-align: start;
-    padding-block: 0.5rem;
-    border-bottom: 1px solid var(--color-hairline);
+    white-space: nowrap;
+    padding: 0.625rem 0.75rem;
   }
   td {
-    border-bottom: 1px solid var(--color-hairline);
-    padding-block: 0.625rem;
-  }
-  tbody tr:last-child td {
-    border-bottom: 0;
+    border-top: 1px solid #f0f0f0;
+    font-size: 0.8125rem;
+    vertical-align: middle;
+    padding: 0.625rem 0.75rem;
   }
 }
 
 @layer components {
-  /* Page canvas: plain white, no gradients or blobs (owner rule). */
+  /* Flat white canvas (P3): no gradients, blobs or fixed backgrounds. */
   .console-canvas {
-    background-color: #ffffff; /* owner rule: white background everywhere */
+    background-color: var(--color-canvas);
     /* Notch and home-indicator insets (viewport-fit=cover); border-box keeps min-h-dvh from overflowing. */
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
-  /* Glass over the aurora: frosted fill, lit top edge, blue-tinted hairline, soft depth. */
+  /* Card surface: solid white, hairline border, small radius (design guide: dense real-data look). */
   .glass {
-    background: rgb(255 255 255 / 0.54);
+    background: #ffffff;
     border: 1px solid var(--color-hairline);
-    border-radius: 1.25rem;
-    backdrop-filter: blur(24px) saturate(180%);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.9),
-      0 1px 2px rgb(0 0 0 / 0.04),
-      0 8px 24px -12px rgb(0 0 0 / 0.12);
+    border-radius: 0.5rem;
   }
   .glass-strong {
-    background: rgb(255 255 255 / 0.70);
+    background: #ffffff;
   }
   .glass-transition {
-    transition:
-      background-color 200ms var(--ease-apple),
-      transform 200ms var(--ease-apple),
-      box-shadow 200ms var(--ease-apple);
+    transition: background-color 200ms var(--ease-apple);
   }
   /* Toast: spring pop-in (scale + fade). Reduced motion: fade only. */
   .toast-enter {
@@ -196,16 +202,6 @@ html {
   }
   to {
     background-position: -100% 0;
-  }
-}
-
-/* Reduce transparency: opaque panels, no blur. */
-@media (prefers-reduced-transparency: reduce) {
-  .glass,
-  .glass-strong {
-    background: #ffffff;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
 }
 

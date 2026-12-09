@@ -34,9 +34,9 @@ export function SellerSidebar({ segments }: { readonly segments: readonly string
 }
 
 const styles = StyleSheet.create({
-  side: { width: 240, flexGrow: 0, backgroundColor: color.light.bg, borderEndWidth: StyleSheet.hairlineWidth, borderEndColor: "#EEEEEE" },
+  side: { width: 240, flexGrow: 0, backgroundColor: color.light.bg, borderEndWidth: StyleSheet.hairlineWidth, borderEndColor: color.line },
   content: { paddingVertical: 24, paddingHorizontal: 16, gap: 20 },
   group: { gap: 4 },
   item: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: 10, borderStartWidth: 3, borderStartColor: "transparent" },
-  itemActive: { borderStartColor: color.rose },
+  itemActive: { borderStartColor: color.brand.bg },
 });

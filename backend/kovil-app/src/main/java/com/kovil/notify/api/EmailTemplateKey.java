@@ -45,11 +45,13 @@ public enum EmailTemplateKey {
           QNA_ANSWERED,
           REFUND_CERTIFICATE,
           PRODUCT_TAKEN_DOWN,
-          FEE_RATE_CHANGED,
+          COMMISSION_CHANGED,
+          PAYMENT_FEE_CHANGED,
           VIRTUAL_ACCOUNT_REMINDER,
           REFUND_COMPLETED,
           SHIPPING_DELAYED,
           EXCHANGE_SHIPPED,
+          RESTOCK_ALERT,
           SELLER_NEW_ORDER ->
           Optional.empty();
     };

@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { WritePost } from "../../../src/community/WritePost";
 import { useT } from "../../../src/i18n";
 import { useSession } from "../../../src/session/SessionProvider";
+import { signInHref } from "../../../src/auth/signInHref";
 
 /** Ask a question in the community. Guests are sent to sign-in. */
 export default function WriteRoute() {
@@ -12,7 +13,7 @@ export default function WriteRoute() {
   const { token } = useSession();
   const { scrollY, onScroll } = useScrollOffset();
   useEffect(() => {
-    if (!token) router.replace("/(auth)/sign-in");
+    if (!token) router.replace(signInHref("/(shop)/community/write-question"));
   }, [token, router]);
   return (
     <Screen onScroll={onScroll}>

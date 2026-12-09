@@ -48,7 +48,7 @@ final class TemplateCatalog {
     map.put(TemplateKey.ORDER_PLACED, new Template("주문이 접수되었습니다", "주문번호 {orderNo}"));
     map.put(
         TemplateKey.SELLER_NEW_ORDER, new Template("새 주문이 들어왔습니다", "주문 {orderNo} 주문 확인이 필요합니다"));
-    map.put(TemplateKey.ORDER_RECEIPT, new Template("결제 영수증", "주문 {orderNo} 결제 영수증입니다"));
+    map.put(TemplateKey.ORDER_RECEIPT, new Template("결제 영수증", "주문 {orderNo} 결제 영수증입니다 ({method})"));
     map.put(
         TemplateKey.PAYMENT_CONFIRMED, new Template("결제가 완료되었습니다", "주문 {orderNo} 결제 금액 {amount}원"));
     map.put(
@@ -61,6 +61,7 @@ final class TemplateCatalog {
         TemplateKey.WISHLIST_PRICE_DROP,
         new Template("찜한 상품의 가격이 내려갔습니다", "찜한 상품이 {percent}% 할인되었습니다"));
     map.put(TemplateKey.MARKETING_NOTICE, new Template("[광고] {headline}", "{body}\n수신거부: 설정 > 알림"));
+    map.put(TemplateKey.RESTOCK_ALERT, new Template("재입고 알림", "{body} 상품이 다시 입고되었습니다"));
     map.put(TemplateKey.REFUND_COMPLETED, new Template("환불이 완료되었습니다", "환불 금액 {amount}원이 처리되었습니다"));
     map.put(
         TemplateKey.SHIPPING_DELAYED,
@@ -80,12 +81,15 @@ final class TemplateCatalog {
     map.put(
         TemplateKey.PRODUCT_TAKEN_DOWN,
         new Template(
-            "[코빌] 상품 삭제 안내", "「{productTitle}」 상품이 삭제되었습니다. 사유: {reason}. 고쳐서 다시 등록할 수 있어요"));
+            "[코빌] 상품 삭제 안내", "「{productTitle}」 상품이 삭제되었습니다. 사유: {reasonKo}. 고쳐서 다시 등록할 수 있어요"));
     map.put(
-        TemplateKey.FEE_RATE_CHANGED,
+        TemplateKey.COMMISSION_CHANGED,
+        new Template("[코빌] 판매 수수료 변경 안내", "판매 수수료가 {rate}%로 변경됩니다. 적용일: {effectiveFrom}"));
+    map.put(
+        TemplateKey.PAYMENT_FEE_CHANGED,
         new Template(
-            "[코빌] 수수료 요율 변경 안내",
-            "{scope} 요율이 {rate}%로 바뀌어요. 적용일 {effectiveDate}. 적용일 이전 주문은 기존 요율로 정산돼요"));
+            "[코빌] 결제 수수료 변경 안내",
+            "{method} 결제 수수료가 {rate}%로 변경됩니다. 적용일: {effectiveFrom}. 적용일 이전 주문은 기존 요율로 정산돼요"));
     return Map.copyOf(map);
   }
 
@@ -96,7 +100,8 @@ final class TemplateCatalog {
         TemplateKey.SELLER_NEW_ORDER,
         new Template("New order", "Order {orderNo} is waiting for your confirmation"));
     map.put(
-        TemplateKey.ORDER_RECEIPT, new Template("Payment receipt", "Receipt for order {orderNo}"));
+        TemplateKey.ORDER_RECEIPT,
+        new Template("Payment receipt", "Receipt for order {orderNo}, paid by {method}"));
     map.put(
         TemplateKey.PAYMENT_CONFIRMED,
         new Template("Payment confirmed", "Order {orderNo}: {amount} KRW paid"));
@@ -117,6 +122,7 @@ final class TemplateCatalog {
     map.put(
         TemplateKey.MARKETING_NOTICE,
         new Template("[Ad] {headline}", "{body}\nUnsubscribe: Settings > Notifications"));
+    map.put(TemplateKey.RESTOCK_ALERT, new Template("Back in stock", "{body} is back in stock"));
     map.put(
         TemplateKey.REFUND_COMPLETED,
         new Template("Your refund is complete", "{amount} KRW has been refunded"));
@@ -147,12 +153,17 @@ final class TemplateCatalog {
         TemplateKey.PRODUCT_TAKEN_DOWN,
         new Template(
             "[Kovil] Product removed",
-            "\"{productTitle}\" was removed. Reason: {reason}. You can fix it and register again"));
+            "\"{productTitle}\" was removed. Reason: {reasonEn}. You can fix it and register again"));
     map.put(
-        TemplateKey.FEE_RATE_CHANGED,
+        TemplateKey.COMMISSION_CHANGED,
         new Template(
-            "[Kovil] Fee rate change",
-            "{scope} rate changes to {rate}% from {effectiveDate}. Orders placed before that date keep the previous rate."));
+            "[Kovil] Sales commission change",
+            "Your sales commission changes to {rate}%. Effective: {effectiveFrom}"));
+    map.put(
+        TemplateKey.PAYMENT_FEE_CHANGED,
+        new Template(
+            "[Kovil] Payment fee change",
+            "The {method} payment fee changes to {rate}%. Effective: {effectiveFrom}. Orders before that date keep the previous rate."));
     return Map.copyOf(map);
   }
 }

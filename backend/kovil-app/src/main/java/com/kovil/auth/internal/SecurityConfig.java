@@ -2,6 +2,7 @@ package com.kovil.auth.internal;
 
 import com.kovil.rbac.RolePermissionService;
 import com.kovil.shared.security.Role;
+import com.kovil.user.api.UserAccounts;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -17,7 +18,6 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -40,17 +40,24 @@ class SecurityConfig {
     "/.well-known/jwks.json",
     "/v1/auth/password/sign-up",
     "/v1/auth/password/sign-in",
+    "/v1/auth/password/verify-email/confirm",
+    "/v1/auth/password/reset",
+    "/v1/auth/password/reset/confirm",
     "/v1/auth/otp/email",
     "/v1/auth/otp/phone",
     "/v1/auth/otp/verify",
     "/v1/auth/refresh",
     "/v1/auth/sign-in-options",
     "/v1/auth/kakao/sign-in",
+    "/v1/auth/google/sign-in",
+    "/v1/auth/apple/sign-in",
     "/v1/auth/passkeys/assertion",
     "/v1/auth/passkeys/assertion/options",
     "/v1/admin/auth/challenge",
     "/v1/admin/auth/passkey",
-    "/v1/admin/auth/totp"
+    "/v1/admin/auth/totp",
+    // Cookie-only: the HttpOnly staff refresh cookie is the credential (see StaffSessionCookies).
+    "/v1/admin/auth/refresh"
   };
 
   /** Anonymous read-only routes (catalog, CMS). GET only, so writes stay authenticated. */
@@ -68,6 +75,7 @@ class SecurityConfig {
     "/v1/config/stream",
     "/v1/payments/fail",
     "/v1/recently-viewed/products",
+    "/v1/feed/home",
     "/v1/me/privacy/documents/current",
     "/v1/me/privacy/exports/*/download"
   };
@@ -88,6 +96,7 @@ class SecurityConfig {
   @Bean
   SecurityFilterChain apiFilterChain(
       HttpSecurity http,
+      UserAccounts accounts,
       RolePermissionService perms,
       @Value(
               "${kovil.cors.allowed-origins:"
@@ -127,26 +136,30 @@ class SecurityConfig {
                             ProblemWriter.write(
                                 res, HttpStatus.FORBIDDEN, "AUTH_FORBIDDEN", "Forbidden")))
         .oauth2ResourceServer(
-            oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtConverter(perms))));
+            oauth ->
+                oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtConverter(accounts, perms))));
     return http.build();
   }
 
-  /** Browser CORS allowlist: exact origins only, bearer auth, no credentialed cookies. */
+  /**
+   * Browser CORS allowlist: exact origins only (never a wildcard). Credentials are allowed so the
+   * console can send the HttpOnly staff refresh cookie; the cookie is SameSite=Strict.
+   */
   static CorsConfigurationSource corsSource(List<String> allowedOrigins) {
     CorsConfiguration config = new CorsConfiguration();
     config.setAllowedOrigins(allowedOrigins);
     config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
     config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Idempotency-Key"));
+    config.setAllowCredentials(true);
     config.setMaxAge(600L);
     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
     source.registerCorsConfiguration("/**", config);
     return source;
   }
 
-  static JwtAuthenticationConverter jwtConverter(RolePermissionService perms) {
-    JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
-    converter.setJwtGrantedAuthoritiesConverter(jwt -> authorities(jwt, perms));
-    return converter;
+  static SubjectPrincipalConverter jwtConverter(
+      UserAccounts accounts, RolePermissionService perms) {
+    return new SubjectPrincipalConverter(accounts, perms);
   }
 
   /** ROLE_* per role claim, plus every permission those roles hold (ADR-018). */

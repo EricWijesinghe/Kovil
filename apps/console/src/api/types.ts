@@ -12,6 +12,15 @@ export type Lang = string;
 export type ListingStatus = "PENDING_REVIEW" | "LIVE" | "REJECTED" | "TAKEN_DOWN";
 export type KycStatus = "NONE" | "L1" | "PENDING_L2" | "L2_APPROVED" | "L2_REJECTED";
 
+/** KR top size with its reference US/EU/UK/JP sizes (reference only). */
+export interface SizeReference {
+  kr: string;
+  us: string;
+  eu: string;
+  uk: string;
+  jp: string;
+}
+
 export interface ReviewItem {
   id: string;
   title: string;
@@ -20,6 +29,11 @@ export interface ReviewItem {
   status: ListingStatus;
   submittedAt: string;
   updatedAt: string;
+  thumbnailUrl: string | null;
+  categoryName: string | null;
+  /** Seller's language code; the title is shown in the admin's language. */
+  sourceLocale: string;
+  sizeConversions: SizeReference[];
 }
 
 export interface CategorySuggestion {
@@ -62,10 +76,28 @@ export interface TrackingAnomalyItem {
   sellerOrderId: string;
   orderNo: string;
   sellerId: number;
+  /** Seller profile public id: opens the seller detail where the phone reveal lives. */
+  sellerPublicId: string | null;
   status: string;
   trackingNo: string | null;
   type: TrackingAnomalyType;
   since: string | null;
+}
+
+/** Staff order detail (A-17): totals, seller groups and payment receipts. Buyer is a public id. */
+export interface AdminOrderDetail {
+  id: string;
+  orderNo: string;
+  status: string;
+  itemsKrw: number;
+  discountKrw: number;
+  shippingKrw: number;
+  totalKrw: number;
+  buyerId: string | null;
+  createdAt: string;
+  paidAt: string | null;
+  sellers: { id: string; sellerId: number; status: string; carrierCode: string | null; trackingNo: string | null; shippedAt: string | null }[];
+  payments: { paymentId: string; method: string; amountKrw: number; approvedAt: string | null; status: string; cardReceiptUrl: string | null; cashReceiptUrl: string | null }[];
 }
 
 
@@ -131,11 +163,46 @@ export interface AuditEntry {
   after: Record<string, unknown> | null;
 }
 
-export interface KpiSummary {
-  pendingProducts: number;
-  liveProducts: number;
-  pendingSellers: number;
-  activeUsers: number;
+/** Console home: open work per KPI plus one point per KST day for the 14-day trend. */
+export interface AdminDashboard {
+  kpis: {
+    delayedReplyChats: number;
+    helpRequests: number;
+    trackingAnomalies: number;
+    reportedPosts: number;
+    sellerApplications: number;
+  };
+  trend: {
+    date: string;
+    delayedReplyChats: number;
+    helpRequests: number;
+    reportedPosts: number;
+    sellerApplications: number;
+  }[];
+}
+
+/** Access token only: the refresh token is an HttpOnly cookie and never reaches script. */
+export interface StaffSession {
+  accessToken: string;
+  refreshToken: null;
+}
+
+export interface TotpSetup {
+  secret: string;
+  otpauthUri: string;
+}
+
+export interface RecoveryCodes {
+  codes: string[];
+}
+
+/** Client-built PublicKeyCredentialCreationOptions inputs (see webauthn.ts createPasskey). */
+export interface PasskeyRegistrationOptions {
+  challengeId: string;
+  challenge: string;
+  rpId: string;
+  userId: string;
+  displayName: string;
 }
 
 export interface Page<T> {
