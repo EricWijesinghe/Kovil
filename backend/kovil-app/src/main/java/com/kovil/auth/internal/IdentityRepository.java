@@ -75,6 +75,27 @@ class IdentityRepository {
         .update();
   }
 
+  /** Sets a new password hash and clears the failure counter and any lock. */
+  void replacePassword(long id, String hash) {
+    jdbc.sql(
+            "UPDATE identity SET secret_hash = :hash, failed_attempts = 0, locked_until = NULL"
+                + " WHERE id = :id AND provider = 'PASSWORD'")
+        .param("hash", hash)
+        .param("id", id)
+        .update();
+  }
+
+  /** True when the user signed in before with the given social provider (e.g. KAKAO). */
+  boolean hasSocialLink(long userId, String provider) {
+    return jdbc.sql(
+            "SELECT EXISTS (SELECT 1 FROM user_social_identity WHERE user_id = :userId AND provider"
+                + " = :provider)")
+        .param("userId", userId)
+        .param("provider", provider)
+        .query(Boolean.class)
+        .single();
+  }
+
   void setFailures(long id, int failedAttempts, Instant lockedUntil) {
     jdbc.sql("UPDATE identity SET failed_attempts = :n, locked_until = :until WHERE id = :id")
         .param("n", failedAttempts)
