@@ -1,5 +1,7 @@
 import { apiRequest } from "./client";
 
+const enc = encodeURIComponent;
+
 /** Direct price edit from the product list (S-15). 409 PRICE_LOCKED while a period discount is open. */
 export const setSellerPrice = async (token: string | undefined, productId: string, priceKrw: number): Promise<void> => {
   await apiRequest(`/v1/seller/products/${enc(productId)}/price`, { method: "PATCH", token, body: { priceKrw } });
