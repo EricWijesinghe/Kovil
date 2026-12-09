@@ -5384,8 +5384,8 @@ export interface components {
             exchangeSkuId?: string;
             /** @description Required when the order is a virtual-account payment (ReturnQuoteView.refundAccountRequired) */
             refundAccount?: components["schemas"]["RefundAccountBody"];
-            /** @description S3 object keys returned by the upload flow (prefix returns/) */
-            photoKeys?: string[];
+            /** @description READY RETURN media ids owned by the buyer (C-33 claim evidence) */
+            photoMediaIds?: string[];
         };
         ReturnView: {
             /** Format: uuid */
