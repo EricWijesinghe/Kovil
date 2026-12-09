@@ -56,6 +56,14 @@ export type SellerProductListItem = Product & {
   reviewNote: string | null;
   takedownReason: TakedownReasonCode | null;
   updatedAt?: string;
+  /** Registration time (ISO). */
+  createdAt?: string;
+  /** Admin takedown time (ISO), set only when TAKEN_DOWN. */
+  takenDownAt?: string | null;
+  /** Seller orders still open for a taken-down product. */
+  openOrderCount?: number;
+  /** Scheduled or active period discount, if any. */
+  activeDiscount?: { percent: number; endsAt: string } | null;
 };
 
 /** Seller's own products (all statuses). Mock returns the sample catalog as LIVE. */

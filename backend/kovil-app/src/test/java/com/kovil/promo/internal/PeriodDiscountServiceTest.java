@@ -1,6 +1,7 @@
 package com.kovil.promo.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
@@ -13,6 +14,7 @@ import com.kovil.catalog.api.ProductPricingApi;
 import com.kovil.catalog.api.ProductPricingApi.ProductPrice;
 import com.kovil.promo.api.PeriodDiscountDtos.CreateRequest;
 import com.kovil.promo.api.PeriodDiscountDtos.View;
+import com.kovil.shared.web.ApiException;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -116,7 +118,7 @@ class PeriodDiscountServiceTest {
         discount(PeriodDiscount.ACTIVE, null, NOW.minusSeconds(60), NOW.plusSeconds(60));
     when(repo.findOwned(active.id(), SELLER)).thenReturn(Optional.of(active));
 
-    View view = service.cancel(SELLER, active.id());
+    View view = service.cancel(SELLER, active.productPublicId(), active.id());
 
     assertThat(view.status()).isEqualTo(PeriodDiscount.CANCELLED);
     verify(pricing).applyPrice(product, PRE, null);
@@ -129,10 +131,22 @@ class PeriodDiscountServiceTest {
         discount(PeriodDiscount.ENDED, null, NOW.minusSeconds(60), NOW.minusSeconds(1));
     when(repo.findOwned(ended.id(), SELLER)).thenReturn(Optional.of(ended));
 
-    View view = service.cancel(SELLER, ended.id());
+    View view = service.cancel(SELLER, ended.productPublicId(), ended.id());
 
     assertThat(view.status()).isEqualTo(PeriodDiscount.ENDED);
     verify(pricing, never()).applyPrice(any(), anyLong(), any());
+  }
+
+  @Test
+  void cancelRejectsDiscountOfAnotherProductInThePath() {
+    PeriodDiscount active =
+        discount(PeriodDiscount.ACTIVE, null, NOW.minusSeconds(60), NOW.plusSeconds(60));
+    when(repo.findOwned(active.id(), SELLER)).thenReturn(Optional.of(active));
+
+    assertThatThrownBy(() -> service.cancel(SELLER, UUID.randomUUID(), active.id()))
+        .isInstanceOf(ApiException.class);
+    verify(pricing, never()).applyPrice(any(), anyLong(), any());
+    verify(repo, never()).setStatus(any(), any());
   }
 
   private PeriodDiscount discount(String status, Long prior, Instant start, Instant end) {
