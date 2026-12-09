@@ -40,7 +40,7 @@ class VirtualAccountRefundIT extends MoneyFlowSupport {
   void depositThenCancelRefundsToTheBuyersAccountAndRefusesWithoutIt() {
     long buyer = newUser();
     long seller = newUser();
-    Sku sku = liveSku(seller, AMOUNT, 3);
+    Sku sku = liveSku(seller, 40_000, 3);
     setCart(buyer, sku, 1);
     UUID orderId = checkout.create(buyer, UUID.randomUUID(), List.of(), 0).orderId();
 
@@ -92,7 +92,7 @@ class VirtualAccountRefundIT extends MoneyFlowSupport {
   void virtualAccountReturnNeedsAnAccountAndRefundsToIt() {
     long buyer = newUser();
     long seller = newUser();
-    Sku sku = liveSku(seller, AMOUNT, 3);
+    Sku sku = liveSku(seller, 40_000, 3);
     setCart(buyer, sku, 1);
     UUID orderId = checkout.create(buyer, UUID.randomUUID(), List.of(), 0).orderId();
     payByVirtualAccount(buyer, orderId, "pk_money_va_2");
