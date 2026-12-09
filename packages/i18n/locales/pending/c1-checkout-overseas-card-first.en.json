@@ -5,6 +5,47 @@
       "krwRefund": "Refunds also go back in KRW, so the amount in your currency may differ.",
       "koreanId": "The next screen is in Korean. We'll show you what to tap first.",
       "bank": "You'll confirm in your bank app. Refunds go back to the same account."
+    },
+    "fail": {
+      "title": "Payment didn't go through",
+      "reason": {
+        "limit": "The card limit was reached for this payment.",
+        "expired": "The card's expiry date was not accepted.",
+        "password": "The card password did not match.",
+        "canceled": "The payment window was closed before you paid. Nothing was charged.",
+        "declined": "Your card company declined this payment. Overseas payments may be turned off on this card."
+      },
+      "tryAnother": "Try another card",
+      "useKorean": "Use a Korean card",
+      "others": "Other reasons we may show",
+      "othersList": "Card limit reached · 3-D Secure check failed · Card expired"
+    },
+    "kr": {
+      "title": "Before you pay",
+      "heading": "The next screen is in Korean",
+      "sub": "Here's what to tap.",
+      "continue": "Got it, continue",
+      "back": "Back to checkout",
+      "step1": {
+        "ko": "전체 동의",
+        "en": "Agree to all",
+        "hint": "Tick the top box."
+      },
+      "step2": {
+        "ko": "휴대폰 번호",
+        "en": "Phone number",
+        "hint": "Enter the number in your name."
+      },
+      "step3": {
+        "ko": "인증번호",
+        "en": "Code",
+        "hint": "Type the 6-digit SMS code."
+      },
+      "step4": {
+        "ko": "결제하기",
+        "en": "Pay",
+        "hint": "Tap the big button at the bottom."
+      }
     }
   }
 }

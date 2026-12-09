@@ -119,6 +119,13 @@ public class CartService implements CartApi {
     carts.deleteAll(userId);
   }
 
+  @Override
+  @Transactional
+  public void restore(long userId, List<CartLine> lines) {
+    long cartId = carts.ensureCart(userId);
+    lines.forEach(line -> mergeSku(cartId, line.skuId(), line.qty()));
+  }
+
   private static ApiException notFound() {
     return new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Not found");
   }

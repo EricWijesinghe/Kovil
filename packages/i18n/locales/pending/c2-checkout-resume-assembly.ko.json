@@ -10,5 +10,8 @@
   "resume.outcome.COUPON_CHANGED": "쿠폰을 더 이상 쓸 수 없어요. 다시 주문해서 다른 쿠폰을 골라 주세요.",
   "resume.outcome.PRICE_CHANGED": "가격이 바뀌었어요. 다시 주문해서 새 금액을 확인해 주세요.",
   "resume.outcome.UNAVAILABLE": "이 주문은 더 이상 결제할 수 없어요. 새로 주문해 주세요.",
-  "resume.backToCart": "장바구니로"
+  "resume.backToCart": "장바구니로",
+  "resume": {
+    "continue": "결제 이어하기"
+  }
 }

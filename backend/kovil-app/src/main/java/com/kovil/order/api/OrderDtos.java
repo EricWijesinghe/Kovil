@@ -37,8 +37,12 @@ public final class OrderDtos {
       Instant expiresAt,
       TossCheckoutParams toss) {}
 
-  /** An unpaid order the buyer can pay now; expiresAt is when its stock hold lapses. */
-  public record ResumableCheckout(UUID orderId, long totalKrw, Instant expiresAt) {}
+  /**
+   * An unpaid order the buyer can pay now; expiresAt is when its stock hold lapses. toss is the
+   * Toss SDK params to reopen payment, set by resume only (null in the resume-banner list).
+   */
+  public record ResumableCheckout(
+      UUID orderId, long totalKrw, Instant expiresAt, TossCheckoutParams toss) {}
 
   public record OrderItem(
       UUID id,

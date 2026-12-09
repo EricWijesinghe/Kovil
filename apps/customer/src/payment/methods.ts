@@ -3,7 +3,7 @@ export type EasyPayProvider = "TOSSPAY" | "KAKAOPAY" | "NAVERPAY";
 
 export type PaySelection =
   | { method: "CARD" }
-  | { method: "VIRTUAL_ACCOUNT" }
+  | { method: "TRANSFER" }
   | { method: "EASY_PAY"; provider: EasyPayProvider };
 
 /** Checkout method codes from GET /v1/payments/methods (payment_method_setting). */
@@ -25,7 +25,8 @@ export const toSelection = (code: PayMethodCode): PaySelection => {
     case "OVERSEAS_CARD":
       return { method: "CARD" };
     case "BANK_TRANSFER":
-      return { method: "VIRTUAL_ACCOUNT" };
+      // Real-time bank transfer (계좌이체). Virtual account is phase 2 (improvement report 관-11).
+      return { method: "TRANSFER" };
     case "KAKAO_PAY":
       return { method: "EASY_PAY", provider: "KAKAOPAY" };
     case "NAVER_PAY":
@@ -36,6 +37,14 @@ export const toSelection = (code: PayMethodCode): PaySelection => {
       throw new Error("PAYPAL_NOT_AVAILABLE");
   }
 };
+
+/** Korean-identity methods (Korean card, bank transfer): the buyer reads the English identity guide before the Korean PG step (C-42). */
+export const needsKoreanIdGuide = (code: PayMethodCode | null): boolean =>
+  code === "KOREAN_CARD" || code === "BANK_TRANSFER";
+
+/** Selection for a resumed payment, which has no picker: the last-used method, card when unknown or not chargeable here. */
+export const selectionFor = (code: PayMethodCode | null): PaySelection =>
+  code === null || code === "PAYPAL" ? DEFAULT_PAY_SELECTION : toSelection(code);
 
 /** Pre-payment notice under the picker: overseas cards show the KRW charge and refund box (C-41), Korean cards and bank transfer one line (C-42). */
 export type PayNotice = "OVERSEAS_KRW" | "KOREAN_ID" | "BANK";
@@ -66,6 +75,10 @@ const METHOD_ORDER: readonly PayMethodCode[] = [
 
 export const orderMethods = <T extends { method: PayMethodCode }>(methods: readonly T[]): T[] =>
   [...methods].sort((a, b) => METHOD_ORDER.indexOf(a.method) - METHOD_ORDER.indexOf(b.method));
+
+/** Reads ?method= from a deep link (fail screen's "Korean card" action). Unknown values are ignored. */
+export const parseMethodParam = (raw: string | undefined): PayMethodCode | null =>
+  METHOD_ORDER.find((code) => code === raw) ?? null;
 
 /** PG pass-through fee in basis points to a display percent, e.g. 300 -> "3.0%". */
 export const pgFeePercent = (bp: number): string => `${(bp / 100).toFixed(1)}%`;

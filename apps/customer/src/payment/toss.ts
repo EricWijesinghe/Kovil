@@ -4,7 +4,7 @@ import { pickTossClientKey, TOSS_CLIENT_KEY_SETTING } from "./clientKey";
 import { DEFAULT_PAY_SELECTION, type PaySelection } from "./methods";
 
 // shortcut: web only. Native needs a WebView (react-native-webview is not installed; no installs this phase), so native throws NATIVE_UNSUPPORTED.
-// Toss v2 standard SDK loaded by script tag, no npm dependency. Toss facts UNVERIFIED in repo docs: SDK URL, TossPayments() global, requestPayment shape, method codes (VIRTUAL_ACCOUNT, EASY_PAY + easyPay.provider).
+// Toss v2 standard SDK loaded by script tag, no npm dependency. Toss facts UNVERIFIED in repo docs: SDK URL, TossPayments() global, requestPayment shape, method codes (TRANSFER, EASY_PAY + easyPay.provider).
 const SDK_URL = "https://js.tosspayments.com/v2/standard";
 const BUILD_CLIENT_KEY = process.env.EXPO_PUBLIC_TOSS_CLIENT_KEY ?? "";
 

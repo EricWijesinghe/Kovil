@@ -10,5 +10,8 @@
   "resume.outcome.COUPON_CHANGED": "A coupon no longer applies. Check out again to pick another.",
   "resume.outcome.PRICE_CHANGED": "The price changed. Check out again to see the new total.",
   "resume.outcome.UNAVAILABLE": "This order can no longer be paid. Start a new checkout.",
-  "resume.backToCart": "Back to cart"
+  "resume.backToCart": "Back to cart",
+  "resume": {
+    "continue": "Continue to payment"
+  }
 }

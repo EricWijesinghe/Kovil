@@ -1,6 +1,7 @@
 import { Button, Glass, Screen, Txt, color, formatKrw, radius, space } from "@kovil/ui";
 import { useEffect, useRef, useState } from "react";
 import { Platform, View } from "react-native";
+import { useLocalSearchParams } from "expo-router";
 import { createCheckout, newIdempotencyKey } from "../../src/api/commerce";
 import { listMyCoupons, previewCheckout, type CheckoutPreview, type WalletCoupon } from "../../src/api/coupons";
 import { getPointsBalance, type PointsBalance } from "../../src/api/points";
@@ -10,12 +11,13 @@ import { discountLines, pickBestCombo, usableCoupons } from "../../src/coupons/c
 import { useT } from "../../src/i18n";
 import { requestTossPayment } from "../../src/payment/toss";
 import { checkoutErrorKey } from "../../src/payment/checkoutError";
-import { paymentNotice, toSelection, type PayMethodCode } from "../../src/payment/methods";
+import { needsKoreanIdGuide, paymentNotice, parseMethodParam, toSelection, type PayMethodCode } from "../../src/payment/methods";
 import { PaymentMethodPicker } from "../../src/components/PaymentMethodPicker";
 import { PaymentNotice } from "../../src/components/PaymentNotice";
 import { listPaymentMethods, rememberPaymentMethod, type CheckoutMethodList } from "../../src/api/paymentMethods";
 import { checkoutShipping } from "../../src/checkout/checkoutMath";
 import { SellerCheckoutBlock } from "../../src/checkout/SellerCheckoutBlock";
+import { KoreanPaymentGuide } from "../../src/checkout/KoreanPaymentGuide";
 import { PointsInputBlock } from "../../src/checkout/PointsInputBlock";
 import { redeemError } from "../../src/checkout/pointsMath";
 import { AddressPicker } from "../../src/components/AddressPicker";
@@ -26,6 +28,10 @@ export default function CheckoutScreen() {
   const { t } = useT();
   const { token } = useSession();
   const { lines, sellers, total } = useCart();
+  // Deep link from the fail screen ("Use a Korean card"); read once, the buyer's own picks win afterwards.
+  const { method: methodParam } = useLocalSearchParams<{ method?: string }>();
+  const requestedMethod = useRef(parseMethodParam(methodParam));
+  const [guideOpen, setGuideOpen] = useState(false);
   const [addressId, setAddressId] = useState<string | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   const [methodList, setMethodList] = useState<CheckoutMethodList | null>(null);
@@ -52,7 +58,8 @@ export default function CheckoutScreen() {
       void listPaymentMethods(token)
         .then((list) => {
           setMethodList(list);
-          setSelection(list.preselected);
+          const requested = requestedMethod.current;
+          setSelection(requested && list.methods.some((m) => m.method === requested) ? requested : list.preselected);
         })
         .catch(() => setMethodList(null));
   }, [token]);
@@ -108,6 +115,26 @@ export default function CheckoutScreen() {
     }
   };
 
+  // Korean-identity methods show the English guide first; "continue" on the guide is the pay tap.
+  const payOrGuide = () => {
+    if (needsKoreanIdGuide(selection)) setGuideOpen(true);
+    else void pay();
+  };
+
+  if (guideOpen) {
+    return (
+      <Screen calm>
+        <KoreanPaymentGuide
+          onContinue={() => {
+            setGuideOpen(false);
+            void pay();
+          }}
+          onBack={() => setGuideOpen(false)}
+        />
+      </Screen>
+    );
+  }
+
   return (
     <Screen calm>
       <Txt variant="title">{t("order.checkout")}</Txt>
@@ -144,7 +171,7 @@ export default function CheckoutScreen() {
         kind="pay"
         busy={busy}
         disabled={!addressId || lines.length === 0 || !selection || validPoints !== points}
-        onPress={() => void pay()}
+        onPress={payOrGuide}
       />
     </Screen>
   );

@@ -31,10 +31,14 @@ class CheckoutResumeIT extends MoneyFlowSupport {
 
     assertThat(resumed.totalKrw()).isEqualTo(60_000L);
     assertThat(resumed.expiresAt()).isAfterOrEqualTo(order.expiresAt());
+    assertThat(resumed.toss().orderId()).isEqualTo(order.orderId());
+    assertThat(resumed.toss().amount()).isEqualTo(60_000L);
+    assertThat(resumed.toss().orderName()).isEqualTo(order.orderName());
     assertThat(stockOnHandAndReserved(sku)).containsExactly(10L, 2L);
     assertThat(checkout.resumable(buyer))
         .extracting(ResumableCheckout::orderId)
         .containsExactly(order.orderId());
+    assertThat(checkout.resumable(buyer)).allSatisfy(row -> assertThat(row.toss()).isNull());
   }
 
   @Test

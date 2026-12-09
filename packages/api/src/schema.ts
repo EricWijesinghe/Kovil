@@ -5360,6 +5360,7 @@ export interface components {
              * @description Stock reservation expiry (15 min from the last re-check)
              */
             expiresAt: string;
+            toss?: components["schemas"]["TossClientParams"];
         };
         CheckoutOrder: {
             orderId: components["schemas"]["Id"];

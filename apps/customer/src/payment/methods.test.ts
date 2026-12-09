@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { orderMethods, paymentNotice, pgFeePercent, toSelection, type PayMethodCode } from "./methods";
+import {
+  needsKoreanIdGuide,
+  orderMethods,
+  parseMethodParam,
+  paymentNotice,
+  pgFeePercent,
+  selectionFor,
+  toSelection,
+  type PayMethodCode,
+} from "./methods";
 
 describe("toSelection", () => {
   it("maps both card codes to the standard CARD path", () => {
@@ -8,7 +17,7 @@ describe("toSelection", () => {
   });
 
   it("maps bank transfer to virtual account and easy pays to their provider", () => {
-    expect(toSelection("BANK_TRANSFER")).toEqual({ method: "VIRTUAL_ACCOUNT" });
+    expect(toSelection("BANK_TRANSFER")).toEqual({ method: "TRANSFER" });
     expect(toSelection("KAKAO_PAY")).toEqual({ method: "EASY_PAY", provider: "KAKAOPAY" });
     expect(toSelection("NAVER_PAY")).toEqual({ method: "EASY_PAY", provider: "NAVERPAY" });
     expect(toSelection("TOSS_PAY")).toEqual({ method: "EASY_PAY", provider: "TOSSPAY" });
@@ -51,5 +60,32 @@ describe("pgFeePercent", () => {
     expect(pgFeePercent(300)).toBe("3.0%");
     expect(pgFeePercent(250)).toBe("2.5%");
     expect(pgFeePercent(0)).toBe("0.0%");
+  });
+});
+
+describe("needsKoreanIdGuide", () => {
+  it("is true for Korean card and bank transfer only", () => {
+    expect(needsKoreanIdGuide("KOREAN_CARD")).toBe(true);
+    expect(needsKoreanIdGuide("BANK_TRANSFER")).toBe(true);
+    expect(needsKoreanIdGuide("OVERSEAS_CARD")).toBe(false);
+    expect(needsKoreanIdGuide("KAKAO_PAY")).toBe(false);
+    expect(needsKoreanIdGuide(null)).toBe(false);
+  });
+});
+
+describe("selectionFor", () => {
+  it("uses the last-used method, or card when none or PayPal", () => {
+    expect(selectionFor("BANK_TRANSFER")).toEqual({ method: "TRANSFER" });
+    expect(selectionFor(null)).toEqual({ method: "CARD" });
+    expect(selectionFor("PAYPAL")).toEqual({ method: "CARD" });
+  });
+});
+
+describe("parseMethodParam", () => {
+  it("accepts known method codes and ignores anything else", () => {
+    expect(parseMethodParam("KOREAN_CARD")).toBe("KOREAN_CARD");
+    expect(parseMethodParam("korean_card")).toBeNull();
+    expect(parseMethodParam("<script>")).toBeNull();
+    expect(parseMethodParam(undefined)).toBeNull();
   });
 });

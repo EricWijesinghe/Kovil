@@ -17,6 +17,12 @@ public interface PaymentApi {
   /** True while the order's intent is still CREATED and unexpired, so the buyer can pay it. */
   boolean resumable(UUID orderId);
 
+  /**
+   * Toss SDK params to reopen a resumable order's payment. Amount is the server-checked order
+   * total.
+   */
+  TossCheckoutParams reopenParams(UUID orderId, long buyerId, long amountKrw, String orderName);
+
   /** Moves a resumable intent's expiry to the order's renewed reservation. */
   void extendIntent(UUID orderId, Instant until);
 
