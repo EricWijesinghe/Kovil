@@ -8,6 +8,7 @@ import com.kovil.returns.api.ReturnQuoteView.CouponQuote;
 import com.kovil.returns.api.ReturnQuoteView.LineQuote;
 import com.kovil.returns.api.ReturnQuoteView.PointsQuote;
 import com.kovil.returns.api.ReturnQuoteView.SellerSplit;
+import com.kovil.returns.api.ReturnReason;
 import com.kovil.returns.internal.RefundCalculator.Coupon;
 import com.kovil.returns.internal.RefundCalculator.Returned;
 import com.kovil.returns.internal.RefundCalculator.Step;
@@ -27,7 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Single source of truth for return money: the buyer's quote and the refund at completion both run
- * through {@link RefundCalculator#step}. Shipping is 0 until its rules land.
+ * through {@link RefundCalculator#step}. Buyer-paid return shipping is deducted from the refund.
  */
 @Service
 public class ReturnQuoteService {
@@ -57,6 +58,13 @@ public class ReturnQuoteService {
 
   @Transactional(readOnly = true)
   public ReturnQuoteView quote(long buyerId, UUID orderId, List<RequestedLine> requested) {
+    return quote(buyerId, orderId, requested, null);
+  }
+
+  /** The reason decides who pays return shipping; the refund is the same amount completion pays. */
+  @Transactional(readOnly = true)
+  public ReturnQuoteView quote(
+      long buyerId, UUID orderId, List<RequestedLine> requested, ReturnReason reason) {
     if (!repo.ownsOrder(buyerId, orderId)) {
       throw ReturnErrors.notFound();
     }
@@ -67,6 +75,8 @@ public class ReturnQuoteService {
     List<Returned> asked = requestedReturns(facts, requested);
     Step step = RefundCalculator.step(facts.coupons(), facts.prior(), asked, NO_SELLER);
     PointsReversal points = loyalty.previewReversal(buyerId, orderId, step.grossKrw());
+    long shipping =
+        RefundCalculator.buyerShippingKrw(reason, RefundCalculator.RETURN_SHIPPING_FEE_KRW);
     return new ReturnQuoteView(
         orderId,
         lineQuotes(facts, requested),
@@ -75,8 +85,8 @@ public class ReturnQuoteService {
         step.recoveryKrw(),
         step.absorbedKrw(),
         new PointsQuote(points.earnClawbackKrw(), points.spendRestoreKrw()),
-        0L,
-        step.refundKrw(),
+        shipping,
+        RefundCalculator.refundAfterShipping(step.refundKrw(), reason),
         payments.refundAccountRequired(orderId));
   }
 

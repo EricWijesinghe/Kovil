@@ -22,3 +22,12 @@ variable "origin_secret" {
   sensitive   = true
   description = "Value Cloudflare adds as X-Origin-Secret; must match the ALB rule (ecs-service)."
 }
+
+# Other environments' hosts on this zone. The zone allows one ruleset per phase, so extra hosts become
+# additional rules in this ruleset (host => origin secret).
+variable "extra_origin_hosts" {
+  type        = map(string)
+  default     = {}
+  sensitive   = true
+  description = "Additional API hosts (for example stg-api) to lock to their own origin secret."
+}
