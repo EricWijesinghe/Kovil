@@ -5,6 +5,7 @@ import { LanguageRows } from "../../../src/i18n/LanguageRows";
 import type { Locale } from "../../../src/i18n/resolve";
 import { useT } from "../../../src/i18n";
 import { useSession } from "../../../src/session/SessionProvider";
+import { signInHref } from "../../../src/auth/signInHref";
 
 /** Account hub: language picker (21 locales, ADR-029), sign-in state, seller entry only for SELLER role. */
 export default function ProfileScreen() {
@@ -39,7 +40,7 @@ export default function ProfileScreen() {
         ) : (
           <>
             <Txt dim>{t("shop.signInPrompt")}</Txt>
-            <Button label={t("shop.signIn")} onPress={() => router.push("/(auth)/sign-in")} />
+            <Button label={t("shop.signIn")} onPress={() => router.push(signInHref("/(shop)/(tabs)/profile"))} />
           </>
         )}
       </GlassCard>

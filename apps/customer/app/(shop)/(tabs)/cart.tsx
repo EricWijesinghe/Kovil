@@ -6,6 +6,7 @@ import { shippingFee, type CartLine } from "../../../src/cart/math";
 import { RecentRail } from "../../../src/recent/RecentRail";
 import { useSession } from "../../../src/session/SessionProvider";
 import { useT } from "../../../src/i18n";
+import { signInHref } from "../../../src/auth/signInHref";
 
 /** Guest cart is allowed; the account is only required at checkout (6A, FR-CUS-009/010). */
 export default function CartScreen() {
@@ -14,7 +15,7 @@ export default function CartScreen() {
   const { me } = useSession();
   const shipping = shippingFee(total);
   const checkout = () => {
-    if (!me) router.push("/(auth)/sign-in");
+    if (!me) router.push(signInHref("/(shop)/(tabs)/cart"));
     else router.push("/(shop)/checkout");
   };
   if (failed) return <Screen><Failed text={t("order.errorGeneric")} retryLabel={t("c.retry")} onRetry={() => void reload()} /></Screen>;

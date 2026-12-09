@@ -20,6 +20,9 @@ interface CartApi {
   add: (item: AddItem) => Promise<void>;
   setQuantity: (key: string, qty: number) => Promise<void>;
   reload: () => Promise<void>;
+  /** Guest lines merged into the account cart on the last sign-in; 0 once the notice is dismissed (C-04). */
+  mergedCount: number;
+  dismissMerged: () => void;
 }
 
 const CartCtx = createContext<CartApi | null>(null);
@@ -30,6 +33,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>(() => (DEMO ? demoCartLines() : []));
   const [sellers, setSellers] = useState<CartSeller[]>([]);
   const [failed, setFailed] = useState(false);
+  const [mergedCount, setMergedCount] = useState(0);
   const remote = token !== undefined && !USE_MOCK;
 
   const applyServer = useCallback(async (run: () => Promise<Cart>) => {
@@ -62,6 +66,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       void reload();
       return;
     }
+    setMergedCount(guest.length);
     void applyServer(() => mergeGuestCart(token, toMergeItems(guest)));
   }, [remote, token, reload, applyServer]);
 
@@ -84,9 +89,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     await applyServer(() => (qty <= 0 ? removeCartItem(token, line.variantId) : setCartQty(token, line.variantId, qty)));
   }, [remote, token, lines, applyServer]);
 
+  const dismissMerged = useCallback(() => setMergedCount(0), []);
+
   const value = useMemo<CartApi>(
-    () => ({ lines, sellers, count: cartCount(lines), total: cartTotal(lines), failed, add, setQuantity, reload }),
-    [lines, sellers, failed, add, setQuantity, reload],
+    () => ({ lines, sellers, count: cartCount(lines), total: cartTotal(lines), failed, add, setQuantity, reload, mergedCount, dismissMerged }),
+    [lines, sellers, failed, add, setQuantity, reload, mergedCount, dismissMerged],
   );
   return <CartCtx.Provider value={value}>{children}</CartCtx.Provider>;
 }

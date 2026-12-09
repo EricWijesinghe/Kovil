@@ -7,6 +7,7 @@ import { ApiError } from "../api/client";
 import { useT } from "../i18n";
 import { addComment, getPost, listComments, reportPost, setAuthorBlocked, setLiked, setSaved, type CommentView, type CommunityPost, type ReportReason } from "./communityApi";
 import { MAX_COMMENT_CHARS, validateBody } from "./postDraft";
+import { signInHref } from "../auth/signInHref";
 
 /** Post detail: photo, body, tagged products, comments. Guests read; like, save and comment route to sign-in. */
 export function PostDetail({ id, token }: { id: string; token: string | null }) {
@@ -26,7 +27,7 @@ export function PostDetail({ id, token }: { id: string; token: string | null }) 
     return () => { live = false; };
   }, [id, token]);
 
-  const requireSignIn = () => router.push("/(auth)/sign-in");
+  const requireSignIn = () => router.push(signInHref(`/(shop)/community/post/${id}`));
   const toggle = async (key: "likedByMe" | "savedByMe") => {
     if (!token) return requireSignIn();
     if (!post) return;

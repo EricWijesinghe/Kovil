@@ -8,6 +8,7 @@ import { useProductReviews } from "../../reviews/useProductReviews";
 import { ReportSheet } from "./ReportSheet";
 import { ReviewCard } from "./ReviewCard";
 import { ReviewSummaryCard } from "./ReviewSummaryCard";
+import { signInHref } from "../../auth/signInHref";
 
 /** Product page reviews: summary, paged list, helpful vote, report, and a write entry for signed-in users. */
 export function ReviewsSection({ productId }: { productId: string }) {
@@ -17,7 +18,7 @@ export function ReviewsSection({ productId }: { productId: string }) {
   const [reportId, setReportId] = useState<string | null>(null);
 
   const vote = async (reviewId: string) => {
-    if (!token) return router.push("/sign-in");
+    if (!token) return router.push(signInHref(`/(shop)/product/${productId}`));
     try {
       await rv.toggleHelpful(token, reviewId);
     } catch {
@@ -35,7 +36,7 @@ export function ReviewsSection({ productId }: { productId: string }) {
       {rv.summary ? <ReviewSummaryCard summary={rv.summary} /> : null}
       {rv.items.map((r) => (
         <ReviewCard key={r.id} review={r} helpful={rv.voted.has(r.id)}
-          onHelpful={() => void vote(r.id)} onReport={() => (token ? setReportId(r.id) : router.push("/sign-in"))} />
+          onHelpful={() => void vote(r.id)} onReport={() => (token ? setReportId(r.id) : router.push(signInHref(`/(shop)/product/${productId}`)))} />
       ))}
       {rv.hasMore ? <Button kind="glass" label={t("reviews.more")} onPress={rv.loadMore} /> : null}
       {token ? <Button kind="glass" icon="create" label={t("reviews.write")} onPress={() => router.push(`/review/${productId}`)} /> : null}
