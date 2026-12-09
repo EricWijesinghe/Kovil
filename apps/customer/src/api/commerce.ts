@@ -23,8 +23,14 @@ export const mergeGuestCart = (token: string, items: { skuId: string; qty: numbe
 export const removeCartItem = (token: string, skuId: string) =>
   apiRequest<Cart>(`/v1/cart/items/${encodeURIComponent(skuId)}`, { method: "DELETE", token });
 
-export const createCheckout = (token: string, addressId: string, idempotencyKey: string, couponIds: string[] = [], points = 0) =>
-  apiRequest<CheckoutOrder>("/v1/orders", { method: "POST", token, body: { addressId, couponIds, points }, idempotencyKey });
+/** English memo chip codes plus the building entrance code; the server renders Korean for the courier. */
+export interface DeliveryNote {
+  memoCodes: string[];
+  entranceCode: string | null;
+}
+
+export const createCheckout = (token: string, addressId: string, idempotencyKey: string, couponIds: string[] = [], points = 0, deliveryNote?: DeliveryNote) =>
+  apiRequest<CheckoutOrder>("/v1/orders", { method: "POST", token, body: { addressId, couponIds, points, deliveryNote: deliveryNote ?? null }, idempotencyKey });
 
 /** Unpaid orders whose payment can still be reopened (resume banner). */
 export const listResumableCheckouts = (token: string) =>
@@ -56,6 +62,9 @@ export const markSellerOrderPreparing = (token: string, id: string) =>
 
 export const markSellerOrderShipped = (token: string, id: string, shipment: Pick<Shipment, "carrierCode" | "trackingNo">) =>
   apiRequest<SellerOrder>(`/v1/seller/orders/${encodeURIComponent(id)}/shipment`, { method: "POST", token, body: shipment });
+
+export const markSellerOrderItemShipped = (token: string, orderId: string, itemId: string, shipment: Pick<Shipment, "carrierCode" | "trackingNo">) =>
+  apiRequest<SellerOrder>(`/v1/seller/orders/${encodeURIComponent(orderId)}/items/${encodeURIComponent(itemId)}/shipment`, { method: "POST", token, body: shipment });
 
 export const getNotificationPreferences = (token: string) =>
   apiRequest<NotificationPreferences>("/v1/me/notification-preferences", auth(token));

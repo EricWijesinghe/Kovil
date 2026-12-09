@@ -1,0 +1,27 @@
+{
+  "body": {
+    "from": "2026-12-04",
+    "to": "2026-12-10",
+    "orders": 2,
+    "gmvKrw": 79800,
+    "productViews": 120,
+    "addToCarts": 9,
+    "conversionRate": 0.0167,
+    "daily": [
+      {
+        "day": "2026-12-09",
+        "orders": 1,
+        "gmvKrw": 39900,
+        "productViews": 60,
+        "addToCarts": 4
+      },
+      {
+        "day": "2026-12-10",
+        "orders": 1,
+        "gmvKrw": 39900,
+        "productViews": 60,
+        "addToCarts": 5
+      }
+    ]
+  }
+}
