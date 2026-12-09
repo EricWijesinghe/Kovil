@@ -1,0 +1,13 @@
+{
+  "c2.cancel.requestEntry": "Request cancel",
+  "c2.cancel.requestTitle": "Request to cancel this order?",
+  "c2.cancel.requestLine": "The seller has started preparing. The seller reviews your request. Refund: {amount}, only if approved.",
+  "c2.cancel.requestSubmit": "Send request",
+  "c2.cancel.requestedTitle": "Cancel request sent",
+  "c2.cancel.requestedBody": "The seller reviews your request. If approved, the refund starts automatically. If the item has already shipped, you get return guidance instead.",
+  "c2.cancel.pendingHint": "Cancel request sent. Waiting for the seller to respond.",
+  "c2.cancel.cancelledAt": "Cancelled at {time}",
+  "c2.cancel.approvalNo": "Card approval no. {approvalNo}",
+  "c2.cancel.fxNote": "Refunds are in KRW. Your card may convert them at a different exchange rate, so the amount in your currency can differ from what you paid.",
+  "c2.cancel.certificate": "A cancellation certificate is available under Receipts."
+}

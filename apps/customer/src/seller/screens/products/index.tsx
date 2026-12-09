@@ -77,7 +77,7 @@ export default function SellerProductList() {
         {Platform.OS === "web" ? (
           <Button label={t("seller.productList.download")} kind="glass" onPress={() => downloadProductsCsv(visible)} />
         ) : null}
-        <Button label={t("seller.newProduct")} kind="primary" onPress={() => router.push("/(seller)/products/wizard")} />
+        <Button label={t("seller.newProduct")} kind="primary" onPress={() => router.push("/(seller)/register")} />
       </View>
       {rowError ? <Txt variant="caption" tone={color.danger}>{rowError}</Txt> : null}
       {items.length === 0 ? <Empty text={t("seller.noProducts")} /> : null}

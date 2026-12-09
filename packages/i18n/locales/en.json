@@ -590,6 +590,9 @@
       "save": "Save new password",
       "done": "Password updated. Log in with your new password.",
       "login": "Go to log in"
+    },
+    "gate": {
+      "offer": "Sign up and get 20% off your first order"
     }
   },
   "seller": {
@@ -757,15 +760,29 @@
     "detail": "Detail address",
     "save": "Save address",
     "required": "Check this field",
-    "phoneKrMobile": "Enter a Korean mobile number (010-xxxx-xxxx)",
+    "phoneKrMobile": "Enter a valid phone number, with its country code",
     "loadError": "Could not load addresses. Try again.",
     "saveError": "Could not save the address. Try again.",
-    "limit": "You can keep up to 20 addresses."
+    "limit": "You can keep up to 20 addresses.",
+    "countryCode": "Country code",
+    "phoneForeign": "Foreign number: SMS and calls may not reach you. Check it before ordering.",
+    "detailNumbersOnly": "Please enter numbers only (dong/ho), e.g. 101-1203"
   },
   "order": {
     "checkout": "Checkout",
     "address": "Delivery address",
     "addressPlaceholder": "Address book picker arrives with the address feature. Checkout stays closed until an address is selected.",
+    "memo": {
+      "title": "Note for the courier",
+      "note": "Shown to the courier in Korean on the waybill.",
+      "LEAVE_AT_DOOR": "Leave at door",
+      "LEAVE_WITH_SECURITY": "Leave with security office",
+      "TEXT_INSTEAD_OF_CALL": "Text instead of call",
+      "CALL_BEFORE_DELIVERY": "Call before delivery",
+      "entrance": "Building entrance password (optional)",
+      "entranceInvalid": "Use up to 20 letters, digits, * or #",
+      "detailWarning": "Delivery address detail has letters. Change it to numbers only before ordering."
+    },
     "selectAddress": "Select address (coming soon)",
     "paying": "Opening payment…",
     "payNow": "Pay now",
@@ -818,7 +835,8 @@
     "trackingNo": "Tracking number",
     "errorCarrier": "Use 2–32 lowercase letters, digits or underscores.",
     "errorTracking": "Use 4–40 letters, digits or hyphens.",
-    "sellerCount": "{count} seller(s)"
+    "sellerCount": "{count} seller(s)",
+    "payAmount": "Pay {amount}"
   },
   "pay": {
     "title": "Payouts",
@@ -1468,7 +1486,9 @@
       "virtualAccount": "Virtual account",
       "tossPay": "Toss Pay",
       "kakaoPay": "KakaoPay",
-      "naverPay": "Naver Pay"
+      "naverPay": "Naver Pay",
+      "overseasCard": "Overseas card",
+      "koreanCard": "Korean card"
     },
     "va": {
       "title": "Transfer to complete your order",
@@ -1482,6 +1502,17 @@
     },
     "trust": {
       "line": "Payments are processed securely by TossPayments."
+    },
+    "notice": {
+      "krwCharge": "Charged in KRW. Your card company may add an exchange rate and overseas fee.",
+      "krwRefund": "Refunds also go back in KRW, so the amount in your currency may differ.",
+      "koreanId": "The next screen is in Korean. We will show you what to tap first.",
+      "bank": "Transfer to the account shown after you order.",
+      "refundTitle": "Refund timing and cancel receipt",
+      "refundStep1": "1. Once the cancel or refund is approved, we cancel right away.",
+      "refundStep2": "2. Your bank posts the refund within 3–10 business days.",
+      "refundStep3": "3. Still not shown after 10 business days? Contact us with the cancel receipt.",
+      "receipt": "We send a cancellation receipt with the approval number."
     }
   },
   "points": {
@@ -1547,13 +1578,58 @@
       "perUserLimit": "Per-user limit",
       "totalQuota": "Total quota (blank = unlimited)",
       "sellerUserId": "Seller user ID",
-      "generatedCode": "Coupon code (shown once): {{code}}",
+      "generatedCode": "Coupon code (shown once): {code}",
       "pause": "Pause",
       "resume": "Resume",
       "issue": "Issue to users",
       "userIds": "User IDs (comma separated)",
-      "issued": "Issued to {{count}} users",
-      "redeemed": "Used {{used}} / {{quota}}"
+      "issued": "Issued to {count} users",
+      "redeemed": "Used {used} / {quota}",
+      "fundingPlatform": "Kovil (admin-issued)",
+      "kindFixed": "Fixed amount",
+      "kindPercent": "Percent",
+      "fundingLabel": {
+        "PLATFORM": "Kovil-funded",
+        "SELLER": "Seller-funded"
+      },
+      "kindLabel": {
+        "FIXED": "Fixed amount",
+        "PERCENT": "Percent"
+      },
+      "relativeValidity": "Period",
+      "relativeHint": "{days} days from start (instead of an end date)",
+      "empty": "No coupons yet.",
+      "error": {
+        "name": "Enter a name (up to 120 characters)",
+        "code": "Code: 4-32 letters or digits",
+        "sellerUserId": "Enter a seller user ID",
+        "value": "Enter an amount above 0",
+        "percent": "Percent must be 1 to 100",
+        "cap": "Enter a cap above 0",
+        "minSpend": "Min. spend must be 0 or more",
+        "dates": "End must be after start",
+        "perUserLimit": "Per-user limit must be above 0",
+        "totalQuota": "Total quota must be above 0"
+      }
+    },
+    "review": {
+      "tabAll": "All coupons",
+      "tabSeller": "Seller review",
+      "alert": "Seller coupons are over {threshold}% of active coupons. Review before approving more.",
+      "share": "{seller} of {active} active coupons are seller-funded ({share}%).",
+      "empty": "No seller coupons yet.",
+      "seller": "Seller {id}",
+      "stop": "Stop coupon",
+      "stopped": "Stopped",
+      "stopConfirm": "Stop \"{name}\"? A stopped coupon cannot be claimed, applied or resumed."
+    },
+    "stacking": {
+      "title": "Duplicate coupon rule",
+      "onePerFunding": "One platform + one seller coupon",
+      "allowDuplicates": "Allow duplicate coupons",
+      "save": "Save rule",
+      "hint": "Applies to checkout previews and new reservations.",
+      "saved": "Duplicate coupon rule saved."
     }
   },
   "recs": {
@@ -1885,8 +1961,7 @@
     "privacy": "Privacy Policy",
     "refund": "Withdrawal and refunds",
     "youth": "Youth Protection Policy",
-    "business": "Business information",
-    "copyright": "© 2026 Eric Wijesinghe <EricWijesinghe@hotmail.com>. All rights reserved."
+    "business": "Business information"
   },
   "newcomer": {
     "hub": {
@@ -2724,7 +2799,17 @@
     "confirm": "Save and send notice",
     "history": "Rate history",
     "historyEmpty": "No rate versions yet.",
-    "scheduled": "(scheduled)"
+    "scheduled": "(scheduled)",
+    "col": {
+      "item": "Item",
+      "change": "Change",
+      "effective": "Effective"
+    },
+    "previewTitle": "Seller notice preview (sent automatically)",
+    "changedBy": "by admin #{id}",
+    "changedOn": "changed {date}",
+    "payNote": "Buyers pay no extra amount. Overseas card is always charged separately.",
+    "payDeduct": "Deducted from seller settlement by payment method."
   },
   "productDelete": {
     "open": "Delete",
@@ -3036,6 +3121,128 @@
     "placeholder": {
       "title": "Coming soon",
       "body": "This screen is part of the next seller center release."
+    },
+    "chat": {
+      "title": "Chat & claims",
+      "threadsLabel": "Inquiries",
+      "tab": {
+        "all": "All {count}",
+        "waiting": "Awaiting reply {count}",
+        "claim": "Claims {count}"
+      },
+      "loading": "Loading…",
+      "loadError": "Could not load conversations.",
+      "empty": "No inquiries yet.",
+      "claimBadge": "Claim",
+      "delayed": "Reply late",
+      "noMessages": "No messages.",
+      "selectThread": "Select a conversation.",
+      "showOriginal": "Show original",
+      "helpRequested": "The buyer asked Kovil for help · {at}",
+      "messagesError": "Could not load messages.",
+      "noMessagesYet": "No messages yet.",
+      "translated": "Translated",
+      "composerLabel": "Reply",
+      "composerHint": "Write in Korean; it is translated into the buyer's language.",
+      "sendError": "Could not send. Please try again.",
+      "send": "Send",
+      "side": {
+        "title": "Inquiry details",
+        "order": "Order no.",
+        "none": "No linked order",
+        "reply": "Reply",
+        "onTime": "On time",
+        "delayed": "Reply late · {at}",
+        "last": "Last message"
+      }
+    },
+    "claim": {
+      "loading": "Loading claim…",
+      "none": "No claim is linked to this conversation.",
+      "nextStep": "Go to next step",
+      "backToSummary": "Back to claim summary",
+      "summaryTitle": "Claim summary",
+      "cancel": "Cancel",
+      "approveNotice": "After approval, the next step is registering the return shipment.",
+      "btn": {
+        "approve": "Approve",
+        "reject": "Reject"
+      },
+      "status": {
+        "REQUESTED": "Awaiting decision · approve or reject",
+        "REJECTED": "Rejected",
+        "APPROVED": "Approved · return shipment pending",
+        "PICKUP_SCHEDULED": "Return in transit",
+        "RECEIVED": "Return received · inspection pending",
+        "COMPLETED": "Completed",
+        "INSPECTION_FAILED": "Inspection failed"
+      },
+      "kind": {
+        "RETURN": "Return · refund",
+        "EXCHANGE": "Exchange"
+      },
+      "reason": {
+        "SIZE_MISMATCH": "Size does not fit",
+        "DEFECTIVE": "Defective",
+        "WRONG_ITEM": "Wrong item shipped",
+        "NOT_AS_DESCRIBED": "Not as described",
+        "CHANGED_MIND": "Changed mind"
+      },
+      "field": {
+        "order": "Order no.",
+        "kind": "Type",
+        "reason": "Reason",
+        "qty": "Quantity",
+        "requested": "Filed",
+        "helpDue": "Decision due",
+        "refund": "Refund amount",
+        "rejectReason": "Rejection reason"
+      },
+      "error": {
+        "conflict": "This claim was already handled. Please refresh.",
+        "generic": "Could not process. Please try again."
+      },
+      "reject": {
+        "title": "Reject claim",
+        "reasonLabel": "Rejection reason (sent to the buyer)",
+        "reasonRequired": "Please describe the reason.",
+        "hint": "Written in Korean, it is translated for the buyer.",
+        "placeholder": "e.g. Signs of wear, so the return conditions are not met.",
+        "helpNotice": "If the buyer asks Kovil for help, an admin joins the chat and decides.",
+        "submit": "Reject"
+      },
+      "approve": {
+        "title": "Register return shipment",
+        "notice": "Enter the carrier and tracking number to start the return.",
+        "carrier": "Carrier",
+        "tracking": "Tracking number",
+        "trackingInvalid": "Tracking number: 4 to 40 letters, digits or hyphens.",
+        "submit": "Register shipment"
+      },
+      "carrier": {
+        "CJ_LOGISTICS": "CJ Logistics",
+        "HANJIN": "Hanjin",
+        "LOTTE": "Lotte",
+        "EPOST": "Korea Post",
+        "LOGEN": "Logen",
+        "KDEXP": "Kyungdong",
+        "DAESIN": "Daesin",
+        "ILYANG": "Ilyang"
+      },
+      "confirm": {
+        "title": "Confirm return",
+        "arrivalNotice": "Press arrived when the returned item reaches you.",
+        "arrived": "Mark as arrived",
+        "passReturn": "Passing inspection requests the refund.",
+        "passExchange": "Passing inspection adds the replacement to the order.",
+        "pass": "Pass inspection",
+        "failNote": "Failure note (optional)",
+        "fail": "Fail inspection and close"
+      },
+      "outcome": {
+        "exchange": "The replacement has been added to the order.",
+        "refund": "Refund of {amount} KRW requested."
+      }
     }
   },
   "launchAd": {

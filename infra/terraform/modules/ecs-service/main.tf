@@ -146,7 +146,7 @@ resource "aws_ecs_service" "this" {
   desired_count                      = var.desired_count
   launch_type                        = "FARGATE"
   enable_execute_command             = false
-  health_check_grace_period_seconds  = var.load_balanced ? 60 : null
+  health_check_grace_period_seconds  = var.load_balanced ? var.health_check_grace_period_seconds : null
   deployment_minimum_healthy_percent = 100
   deployment_maximum_percent         = 200
   deployment_circuit_breaker {

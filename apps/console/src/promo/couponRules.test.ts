@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type CouponForm, canStopCoupon, HIGH_DISCOUNT_PERCENT, isHighDiscount, parseUserIds, toCreateRequest, validateCouponForm } from "./couponRules";
+import { type CouponForm, canStopCoupon, endsAtFromStart, HIGH_DISCOUNT_PERCENT, isHighDiscount, parseUserIds, toCreateRequest, validateCouponForm } from "./couponRules";
 
 const valid: CouponForm = {
   name: "Spring", code: "", funding: "PLATFORM", sellerUserId: "", kind: "FIXED", value: "3000",
@@ -62,5 +62,16 @@ describe("isHighDiscount", () => {
   it("never flags fixed amounts or missing rates", () => {
     expect(isHighDiscount("FIXED", 90)).toBe(false);
     expect(isHighDiscount("PERCENT", null)).toBe(false);
+  });
+});
+
+describe("endsAtFromStart (relative period, A-11)", () => {
+  it("adds whole days to the start and keeps the datetime-local shape", () => {
+    expect(endsAtFromStart("2027-01-10T09:30", 30)).toBe("2027-02-09T09:30");
+  });
+
+  it("returns blank for an unparseable start so validation reports dates", () => {
+    expect(endsAtFromStart("", 30)).toBe("");
+    expect(validateCouponForm({ ...valid, startsAt: "", endsAt: endsAtFromStart("", 30) })).toContain("dates");
   });
 });
