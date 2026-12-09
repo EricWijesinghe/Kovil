@@ -172,10 +172,10 @@ function WeightSlider({
           className="peer absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"
         />
         <div className="pointer-events-none relative h-1.5 w-full rounded-full bg-hairline">
-          <div className="absolute inset-y-0 left-0 rounded-full bg-ink" style={{ width: `${pct}%` }} />
+          <div className="absolute inset-y-0 start-0 rounded-full bg-ink" style={{ width: `${pct}%` }} />
           <div
             className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-ink bg-canvas peer-focus-visible:ring-2 peer-focus-visible:ring-ink/40"
-            style={{ left: `${pct}%` }}
+            style={{ insetInlineStart: `${pct}%` }}
           />
         </div>
       </div>
