@@ -6,7 +6,7 @@ import Animated, { useReducedMotion } from "react-native-reanimated";
 import type { ProductSummary } from "../api/types";
 import { ProductTile } from "../components/ProductTile";
 import { useT } from "../i18n";
-import { CONTENT_MAX_WIDTH, gridColumns, tileWidth } from "./layout";
+import { CONTENT_MAX_WIDTH, FEED_COLUMNS, FEED_GAP, tileWidth } from "./layout";
 import type { FeedState } from "./useFeed";
 import { SkeletonGrid } from "./SkeletonTile";
 
@@ -28,8 +28,7 @@ export function DiscoveryList({ header, feed, onOpen, onScroll }: Props) {
   const { t } = useT();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const cols = gridColumns(width);
-  const tile = tileWidth(width, cols);
+  const tile = tileWidth(width, space.lg);
 
   const empty = feed.loading ? (
     <SkeletonGrid count={FIRST_PAGE_SKELETONS} width={tile} />
@@ -41,18 +40,22 @@ export function DiscoveryList({ header, feed, onOpen, onScroll }: Props) {
 
   return (
     <Animated.FlatList
-      key={cols}
-      numColumns={cols}
+      key={FEED_COLUMNS}
+      numColumns={FEED_COLUMNS}
       data={feed.loading || feed.error ? [] : feed.items}
       keyExtractor={(p) => p.id}
       renderItem={({ item, index }) => <FeedTile p={item} index={index} width={tile} onOpen={onOpen} />}
       columnWrapperStyle={styles.wrapper}
       ListHeaderComponent={header}
       ListEmptyComponent={empty}
-      ListFooterComponent={feed.loadingMore ? <SkeletonGrid count={NEXT_PAGE_SKELETONS} width={tile} /> : undefined}
+      ListFooterComponent={
+        feed.loadingMore ? <SkeletonGrid count={NEXT_PAGE_SKELETONS} width={tile} /> : undefined
+      }
       onEndReached={feed.loadMore}
       onEndReachedThreshold={0.5}
-      refreshControl={<RefreshControl refreshing={feed.refreshing} onRefresh={feed.refresh} tintColor={color.saffron} />}
+      refreshControl={
+        <RefreshControl refreshing={feed.refreshing} onRefresh={feed.refresh} tintColor={color.saffron} />
+      }
       contentContainerStyle={[styles.content, { paddingBottom: BOTTOM_CLEARANCE + insets.bottom }]}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
@@ -62,7 +65,17 @@ export function DiscoveryList({ header, feed, onOpen, onScroll }: Props) {
   );
 }
 
-function FeedTile({ p, index, width, onOpen }: { p: ProductSummary; index: number; width: number; onOpen: (p: ProductSummary) => void }) {
+function FeedTile({
+  p,
+  index,
+  width,
+  onOpen,
+}: {
+  p: ProductSummary;
+  index: number;
+  width: number;
+  onOpen: (p: ProductSummary) => void;
+}) {
   const reduced = useReducedMotion() ?? false;
   return (
     <Animated.View entering={listEntering(index % STAGGER_WINDOW, reduced)}>
@@ -72,6 +85,13 @@ function FeedTile({ p, index, width, onOpen }: { p: ProductSummary; index: numbe
 }
 
 const styles = StyleSheet.create({
-  content: { padding: space.lg, paddingBottom: BOTTOM_CLEARANCE, width: "100%", maxWidth: CONTENT_MAX_WIDTH, alignSelf: "center", gap: space.md },
-  wrapper: { gap: space.md },
+  content: {
+    padding: space.lg,
+    paddingBottom: BOTTOM_CLEARANCE,
+    width: "100%",
+    maxWidth: CONTENT_MAX_WIDTH,
+    alignSelf: "center",
+    gap: space.md,
+  },
+  wrapper: { gap: FEED_GAP },
 });

@@ -16,6 +16,8 @@ export default function ProfileScreen() {
   return (
     <Screen>
       <Txt variant="title">{t("shop.account")}</Txt>
+      <Button label={t("newcomer.hub.title")} kind="glass" onPress={() => router.push("/newcomer")} />
+      <Button label={t("telecom.title")} kind="glass" onPress={() => router.push("/telecom")} />
       <GlassCard>
         {me ? (
           <>

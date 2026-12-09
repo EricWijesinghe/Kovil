@@ -436,7 +436,12 @@
     },
     "address": "주소",
     "contact": "연락처",
-    "forReference": "인치 값은 참고용입니다."
+    "forReference": "인치 값은 참고용입니다.",
+    "category": "카테고리",
+    "my": "마이",
+    "pickedForYou": "회원님을 위한 추천",
+    "styleQuiz": "내 스타일 찾기",
+    "discover": "발견"
   },
   "auth": {
     "signIn": "로그인",
@@ -2448,5 +2453,8 @@
       "exploreEvery": "탐험 비율은 2~20 사이의 정수여야 함",
       "newExposureDays": "노출 기간은 1~30 사이의 정수여야 함"
     }
+  },
+  "chat": {
+    "tab": "채팅"
   }
 }

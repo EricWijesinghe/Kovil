@@ -1,5 +1,14 @@
 import type { Fit, Product, SizeRow, Variant } from "../api/types";
-import { garmentArt, type Garment, type Palette } from "./art";
+
+export type Garment = "tee" | "shirt" | "hoodie" | "knit" | "coat" | "trousers" | "skirt" | "shorts";
+
+export interface Palette {
+  name: string;
+  bg: string;
+  ink: string;
+  fabric: string;
+  shade: string;
+}
 
 const SELLERS = {
   hanok: { name: "Hanok Thread", representative: "Kim Seo-yeon", mailOrderNo: "2026-서울강남-0001", businessNo: "000-00-00001", contact: "help@example.invalid" },
@@ -94,7 +103,7 @@ function toProduct(spec: Spec): Product {
     ...(spec.compareAtKrw === undefined ? {} : { compareAtKrw: spec.compareAtKrw }),
     fit: spec.fit,
     originCountry: "KR",
-    images: [garmentArt(spec.garment, palette), garmentArt(spec.garment, palette, true)],
+    images: [],
     variants: variantsFor(spec),
     sizeChart: CHART,
     seller,
@@ -104,10 +113,10 @@ function toProduct(spec: Spec): Product {
     description: DEMO_DESCRIPTION,
     originalTitle: spec.title,
     originalDescription: DEMO_ORIGINAL_DESCRIPTION,
-    originalImages: [garmentArt(spec.garment, palette), garmentArt(spec.garment, palette, true)],
+    originalImages: [],
     originalAvailable: true,
   };
 }
 
-/** Demo and dev mock catalog (24 clothing products, original generated artwork). Prices are integer KRW. */
+/** Demo and dev mock catalog (24 clothing products). No images until licensed product photos exist (design v1.3 P0-7). Prices are integer KRW. */
 export const MOCK_PRODUCTS: Product[] = SPECS.map(toProduct);

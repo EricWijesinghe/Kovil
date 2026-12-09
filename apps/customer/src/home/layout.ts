@@ -1,14 +1,10 @@
-import { space } from "@kovil/ui";
-
-/** Columns on phones vs wide web (matches the catalog grid breakpoint). */
-export const WIDE_BREAKPOINT = 900;
 export const CONTENT_MAX_WIDTH = 1100;
+/** Picked-for-you feed: three columns on every width, 6 px gap (design v1.3, P2-1). */
+export const FEED_COLUMNS = 3;
+export const FEED_GAP = 6;
 
-export function gridColumns(width: number): number {
-  return width >= WIDE_BREAKPOINT ? 4 : 2;
-}
-
-export function tileWidth(viewport: number, cols: number): number {
+/** Tile width for the feed; `sidePadding` is the list's horizontal padding on each side. */
+export function tileWidth(viewport: number, sidePadding: number): number {
   const content = Math.min(viewport, CONTENT_MAX_WIDTH);
-  return (content - space.lg * 2 - space.md * (cols - 1)) / cols;
+  return (content - sidePadding * 2 - FEED_GAP * (FEED_COLUMNS - 1)) / FEED_COLUMNS;
 }

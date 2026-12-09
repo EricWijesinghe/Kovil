@@ -1,24 +1,26 @@
-import { LiquidTabBar, type TabBarLike } from "@kovil/ui";
 import { Tabs } from "expo-router";
-import { useCart } from "../../../src/cart/CartProvider";
-import { useT } from "../../../src/i18n";
-
-const ICONS = { index: "home", browse: "grid", community: "heart", cart: "bag", chat: "chat", profile: "user" } as const;
+import { useChatUnread } from "../../../src/chat/useChatUnread";
+import { ShopTabBar, type ShopTabBarProps } from "../../../src/nav/ShopTabBar";
+import { useSession } from "../../../src/session/SessionProvider";
 
 export default function TabsLayout() {
-  const { t } = useT();
-  const { count } = useCart();
+  const { token } = useSession();
+  const chatUnread = useChatUnread(token);
   return (
     <Tabs
-      screenOptions={{ headerShown: false, animation: "fade", sceneStyle: { backgroundColor: "transparent" } }}
-      tabBar={(p) => <LiquidTabBar {...(p as unknown as TabBarLike)} icons={ICONS} />}
+      screenOptions={{
+        headerShown: false,
+        animation: "fade",
+        sceneStyle: { backgroundColor: "transparent" },
+      }}
+      tabBar={(p) => <ShopTabBar {...(p as unknown as ShopTabBarProps)} chatUnread={chatUnread} />}
     >
-      <Tabs.Screen name="index" options={{ title: t("shop.home") }} />
-      <Tabs.Screen name="browse" options={{ title: t("shop.browse") }} />
-      <Tabs.Screen name="community" options={{ title: t("community.tab") }} />
-      <Tabs.Screen name="chat" options={{ title: t("chat.tab") }} />
-      <Tabs.Screen name="cart" options={{ title: t("shop.cart"), ...(count ? { tabBarBadge: count } : {}) }} />
-      <Tabs.Screen name="profile" options={{ title: t("shop.account") }} />
+      <Tabs.Screen name="index" />
+      <Tabs.Screen name="browse" />
+      <Tabs.Screen name="community" />
+      <Tabs.Screen name="chat" />
+      <Tabs.Screen name="cart" options={{ href: null }} />
+      <Tabs.Screen name="profile" />
     </Tabs>
   );
 }
