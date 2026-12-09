@@ -1,6 +1,7 @@
-import { Button, color, Empty, Failed, GlassCard, listEntering, ListSkeleton, Press, Price, radius, Screen, space, Txt } from "@kovil/ui";
+import { Button, Chip, color, Empty, Failed, Field, listEntering, ListSkeleton, Screen, space, Txt } from "@kovil/ui";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { Platform, View } from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 import { ApiError } from "../../../api/client";
 import { listMyProducts, type SellerProductListItem } from "../../../api/catalog";
@@ -8,11 +9,21 @@ import { setSellerOptionStock } from "../../../api/sellerMobile";
 import { resumeSellerSale, setSellerPrice, stopSellerSale } from "../../../api/sellerProductQuickEdit";
 import { useT } from "../../../i18n";
 import { useSession } from "../../../session/SessionProvider";
-import { InlineEditCell } from "./InlineEditCell";
-import { productStatusView } from "./listView";
-import { inlineStockVariant, parseKrwInput, parseStockInput, saleToggle } from "./quickEdit";
+import { ProductRow } from "./ProductRow";
+import { useProductStrings } from "./productStrings";
+import { PRODUCT_TABS, categoriesOf, filterProducts, type ProductTab } from "./listView";
+import { downloadProductsCsv } from "./productCsv";
+import { saleToggle } from "./quickEdit";
 
-/** Product list (s-products): inline price and stock edit, stop or resume sale, and the per-row actions. */
+const TAB_KEY: Record<ProductTab, string> = {
+  ALL: "seller.productList.tabAll",
+  ON_SALE: "seller.productList.tabOnSale",
+  SOLD_OUT: "seller.productList.tabSoldOut",
+  STOPPED: "seller.productList.tabStopped",
+  DELETED: "seller.productList.tabDeleted",
+};
+
+/** Product list (s-products): status tabs, search, category, Excel download, and inline price and stock edit per row. */
 export default function SellerProductList() {
   const { t } = useT();
   const { token } = useSession();
@@ -20,11 +31,18 @@ export default function SellerProductList() {
   const [items, setItems] = useState<SellerProductListItem[] | undefined>(undefined);
   const [error, setError] = useState(false);
   const [rowError, setRowError] = useState<string | null>(null);
+  const [tab, setTab] = useState<ProductTab>("ALL");
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("");
+  const strings = useProductStrings();
   const load = () => {
     setError(false);
     listMyProducts(token).then(setItems, () => setError(true));
   };
   useEffect(load, [token]);
+
+  const visible = useMemo(() => filterProducts(items ?? [], { tab, query, category }), [items, tab, query, category]);
+  const categories = useMemo(() => categoriesOf(items ?? []), [items]);
 
   const describeError = (e: unknown): string =>
     e instanceof ApiError && e.code === "PRICE_LOCKED" ? t("seller.product.priceLocked") : t("seller.product.quickEdit.failed");
@@ -41,65 +59,42 @@ export default function SellerProductList() {
     );
   };
 
-  const openDiscount = (p: SellerProductListItem) =>
-    router.push({ pathname: "/(seller)/products/discount", params: { id: p.id, price: String(p.priceKrw) } });
-
   if (error) return <Screen><Failed text={t("shop.loadError")} retryLabel={t("shop.retry")} onRetry={load} /></Screen>;
-  if (!items) return <Screen><ListSkeleton /></Screen>;
+  if (!items || !strings) return <Screen><ListSkeleton /></Screen>;
   return (
     <Screen>
-      <Button label={t("seller.newProduct")} kind="glass" onPress={() => router.push("/(seller)/register")} />
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
+        {PRODUCT_TABS.map((tb) => (
+          <Chip key={tb} label={t(TAB_KEY[tb])} selected={tab === tb} onPress={() => setTab(tb)} />
+        ))}
+      </View>
+      <Field label={t("seller.productList.search")} value={query} onChangeText={setQuery} />
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm, alignItems: "center" }}>
+        <Chip label={t("seller.productList.allCategories")} selected={category === ""} onPress={() => setCategory("")} />
+        {categories.map((c) => (
+          <Chip key={c} label={c} selected={category === c} onPress={() => setCategory(c)} />
+        ))}
+        {Platform.OS === "web" ? (
+          <Button label={t("seller.productList.download")} kind="glass" onPress={() => downloadProductsCsv(visible)} />
+        ) : null}
+        <Button label={t("seller.newProduct")} kind="primary" onPress={() => router.push("/(seller)/register")} />
+      </View>
       {rowError ? <Txt variant="caption" tone={color.danger}>{rowError}</Txt> : null}
-      {items.length === 0 ? <Empty text={t("seller.noProducts")} /> : items.map((p, i) => {
-        const status = productStatusView(p);
-        const stockVariant = inlineStockVariant(p.variants);
-        const stockTotal = p.variants.reduce((sum, v) => sum + v.stock, 0);
-        const toggle = saleToggle(p.status);
-        return (
-          <Animated.View key={p.id} entering={listEntering(i, reduced)}>
-            <GlassCard>
-              <Press onPress={() => openDiscount(p)} style={{ borderRadius: radius.md, gap: space.xs }}>
-                <Txt variant="bodyLg">{p.title}</Txt>
-              </Press>
-              <InlineEditCell
-                accessibilityLabel={t("seller.price")}
-                display={<Price krw={p.priceKrw} />}
-                initial={String(p.priceKrw)}
-                parse={parseKrwInput}
-                describeError={describeError}
-                onSave={(price) => write(() => setSellerPrice(token, p.id, price))}
-              />
-              {stockVariant ? (
-                <InlineEditCell
-                  accessibilityLabel={t("seller.stock")}
-                  display={<Txt variant="caption">{String(stockVariant.stock)}</Txt>}
-                  initial={String(stockVariant.stock)}
-                  parse={parseStockInput}
-                  describeError={describeError}
-                  onSave={(stock) => write(() => setSellerOptionStock(token, p.id, stockVariant.id, stock).then(() => undefined))}
-                />
-              ) : (
-                <Press onPress={() => router.push({ pathname: "/(seller)/products/options", params: { id: p.id } })}>
-                  <Txt variant="caption">{String(stockTotal)}</Txt>
-                </Press>
-              )}
-              <Txt variant="caption" dim>{t("seller.variantCount", { count: p.variants.length })}</Txt>
-              <Txt variant="caption" tone={status.danger ? color.danger : undefined}>{t(status.labelKey)}</Txt>
-              {status.note !== null ? <Txt variant="caption" dim>{status.note || t("seller.product.noReason")}</Txt> : null}
-              <Button label={t("sellerDiscount.open")} kind="glass" onPress={() => openDiscount(p)} />
-              {toggle ? (
-                <Button
-                  label={toggle === "stop" ? t("seller.product.quickEdit.stopSale") : t("seller.product.quickEdit.resumeSale")}
-                  kind="glass"
-                  onPress={() => toggleSale(p)}
-                />
-              ) : null}
-              <Button label={t("soldOut.title")} kind="glass" onPress={() => router.push({ pathname: "/(seller)/products/options", params: { id: p.id } })} />
-              {p.status === "TAKEN_DOWN" ? <Button label={t("sellerDeleted.viewReason")} kind="glass" onPress={() => router.push(`/(seller)/products/deleted/${encodeURIComponent(p.id)}`)} /> : null}
-            </GlassCard>
-          </Animated.View>
-        );
-      })}
+      {items.length === 0 ? <Empty text={t("seller.noProducts")} /> : null}
+      {items.length > 0 && visible.length === 0 ? <Txt variant="caption" dim>{t("seller.productList.emptyFiltered")}</Txt> : null}
+      {visible.map((p, i) => (
+        <Animated.View key={p.id} entering={listEntering(i, reduced)}>
+          <ProductRow
+            p={p}
+            describeError={describeError}
+            onSavePrice={(price) => write(() => setSellerPrice(token, p.id, price))}
+            onSaveStock={(variantId, stock) => write(() => setSellerOptionStock(token, p.id, variantId, stock).then(() => undefined))}
+            onToggleSale={() => toggleSale(p)}
+            onOpenDiscount={() => router.push({ pathname: "/(seller)/products/discount", params: { id: p.id, price: String(p.priceKrw) } })}
+            onOpenOptions={() => router.push({ pathname: "/(seller)/products/options", params: { id: p.id } })}
+          />
+        </Animated.View>
+      ))}
     </Screen>
   );
 }

@@ -174,8 +174,9 @@ public class ProductSellerService {
 
   private void publishPriceChange(ProductRow row, ProductPatch patch) {
     if (patch.priceKrw() != null && patch.priceKrw() != row.priceKrw()) {
+      Long compareAt = patch.compareAtKrw() != null ? patch.compareAtKrw() : row.compareAtKrw();
       events.publishEvent(
-          new ProductPriceChanged(row.publicId(), row.priceKrw(), patch.priceKrw()));
+          new ProductPriceChanged(row.publicId(), row.priceKrw(), patch.priceKrw(), compareAt));
     }
   }
 
