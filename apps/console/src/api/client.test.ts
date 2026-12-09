@@ -1,4 +1,6 @@
+import { afterEach } from "vitest";
 import { ApiError, createApiClient, toApiError } from "./client";
+import { setAccessToken } from "../auth/staffToken";
 
 const env = { apiBase: "https://api.example.test" };
 
@@ -29,5 +31,42 @@ describe("createApiClient", () => {
     const fetchFn = vi.fn(async () => new Response(JSON.stringify({ code: "FORBIDDEN" }), { status: 403 }));
     const api = createApiClient(env, "en", fetchFn as unknown as typeof fetch);
     await expect(api.send("POST", "/v1/admin/x", {})).rejects.toMatchObject({ code: "FORBIDDEN", status: 403 });
+  });
+});
+
+describe("bearer token and renewal", () => {
+  afterEach(() => setAccessToken(null));
+
+  it("sends the in-memory access token as a bearer", async () => {
+    setAccessToken("access-1");
+    const fetchFn = vi.fn(async () => new Response("[]", { status: 200 }));
+    const api = createApiClient(env, "en", fetchFn as unknown as typeof fetch);
+    await api.get("/v1/admin/me");
+    const [, init] = fetchFn.mock.calls[0] as unknown as [string, RequestInit];
+    expect((init.headers as Record<string, string>).Authorization).toBe("Bearer access-1");
+  });
+
+  it("renews once on 401 and retries the original call", async () => {
+    setAccessToken("old");
+    const fetchFn = vi
+      .fn()
+      .mockResolvedValueOnce(new Response("{}", { status: 401 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ accessToken: "new" }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ ok: true }), { status: 200 }));
+    const api = createApiClient(env, "en", fetchFn as unknown as typeof fetch);
+
+    await expect(api.get("/v1/admin/me")).resolves.toEqual({ ok: true });
+
+    expect(fetchFn).toHaveBeenCalledTimes(3);
+    const [, retry] = fetchFn.mock.calls[2] as unknown as [string, RequestInit];
+    expect((retry.headers as Record<string, string>).Authorization).toBe("Bearer new");
+  });
+
+  it("never renews on auth routes, so a wrong code is just a 401", async () => {
+    const fetchFn = vi.fn(async () => new Response(JSON.stringify({ code: "INVALID_CREDENTIALS" }), { status: 401 }));
+    const api = createApiClient(env, "en", fetchFn as unknown as typeof fetch);
+
+    await expect(api.send("POST", "/v1/admin/auth/totp", { challengeId: "c", code: "000000" })).rejects.toMatchObject({ status: 401 });
+    expect(fetchFn).toHaveBeenCalledTimes(1);
   });
 });

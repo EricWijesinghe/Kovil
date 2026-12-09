@@ -4,15 +4,14 @@ import { useState } from "react";
 import { View } from "react-native";
 import { useT } from "../../../src/i18n";
 import { QuizStep } from "../../../src/quiz/QuizStep";
-import { SIZE_SYSTEMS, getStyleQuizDraft, updateStyleQuizDraft } from "../../../src/quiz/styleQuizDraft";
-
-const TOP_SIZES = ["0-2", "4-6", "8-10", "12"] as const;
+import { quizSizeLabel, TOP_REFERENCE } from "../../../src/catalog/sizeConversion";
+import { SIZE_SYSTEMS, getStyleQuizDraft, updateStyleQuizDraft, type SizeSystem } from "../../../src/quiz/styleQuizDraft";
 
 /** Quiz 3 of 4: usual size in the member's own system. Optional; system and size are saved together. */
 export default function StyleQuizSizeScreen() {
   const { t } = useT();
   const saved = getStyleQuizDraft();
-  const [system, setSystem] = useState<string | null>(saved.sizeSystem);
+  const [system, setSystem] = useState<SizeSystem | null>(saved.sizeSystem);
   const [size, setSize] = useState<string | null>(saved.size);
 
   return (
@@ -35,8 +34,8 @@ export default function StyleQuizSizeScreen() {
       </View>
       <Txt variant="caption" dim>{t("onboarding.quiz.sizeTops")}</Txt>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
-        {TOP_SIZES.map((code) => (
-          <Chip key={code} label={code} selected={size === code} onPress={() => setSize(code)} />
+        {TOP_REFERENCE.map((ref) => (
+          <Chip key={ref.size} label={quizSizeLabel(ref, system)} selected={size === ref.size} onPress={() => setSize(ref.size)} />
         ))}
       </View>
     </QuizStep>

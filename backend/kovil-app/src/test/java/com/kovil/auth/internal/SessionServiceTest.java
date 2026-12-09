@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import com.kovil.shared.error.ProblemException;
 import com.kovil.shared.ratelimit.RateLimiter;
@@ -91,5 +92,18 @@ class SessionServiceTest {
 
   private static UserAccount account(Role... roles) {
     return new UserAccount(9L, UUID.randomUUID(), "Lee", "ko-KR", UserStatus.ACTIVE, Set.of(roles));
+  }
+
+  @Test
+  void staffRefreshRejectsCustomerFamilyAndRevokesIt() {
+    UUID family = UUID.randomUUID();
+    when(refreshTokens.rotate(eq("raw"), any()))
+        .thenReturn(new RefreshTokenService.Rotated(9L, family, Audience.CUSTOMER, "next"));
+
+    assertThatThrownBy(() -> sessions.refreshStaff("raw", TestFixtures.INFO))
+        .isInstanceOf(ApiException.class);
+
+    verify(refreshTokens).revokeFamily(family);
+    verify(tokens, never()).issueAccess(any(), any(), any(), any());
   }
 }
