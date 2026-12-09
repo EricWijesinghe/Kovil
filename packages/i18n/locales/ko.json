@@ -496,7 +496,15 @@
       "PHONE_INVALID": "올바른 휴대폰 번호를 입력해 주세요.",
       "EMAIL_TAKEN": "이미 가입된 이메일입니다. 로그인해 주세요.",
       "AGE_RESTRICTED": "만 14세 이상만 가입할 수 있습니다. 생년월일(YYYY-MM-DD)을 확인해 주세요.",
-      "CONSENT_REQUIRED": "필수 약관에 동의해야 가입할 수 있습니다."
+      "CONSENT_REQUIRED": "필수 약관에 동의해야 가입할 수 있습니다.",
+      "PASSWORD_TOO_SHORT": "비밀번호는 10자 이상이어야 해요.",
+      "EMAIL_TAKEN_KAKAO": "이 이메일은 카카오로 가입되어 있어요.",
+      "EMAIL_TAKEN_EMAIL_CODE": "이 이메일은 이메일 인증번호로 로그인해요.",
+      "EMAIL_LINK_INVALID": "링크가 잘못되었거나 만료되었어요. 새 링크를 요청해 주세요.",
+      "INVALID_CREDENTIALS": "이메일 또는 비밀번호가 맞지 않아요.",
+      "ACCOUNT_LOCKED": "잘못된 시도가 너무 많아요. 15분 후 다시 시도하거나 비밀번호를 재설정해 주세요.",
+      "PASSWORD_BREACHED": "너무 흔한 비밀번호예요. 다른 비밀번호를 선택해 주세요.",
+      "RATE_LIMITED": "요청이 너무 많아요. 잠시 후 다시 시도해 주세요."
     },
     "birthDate": "생년월일",
     "consent": {
@@ -510,6 +518,55 @@
       "apple": "Apple",
       "email": "이메일",
       "notAvailable": "아직 사용할 수 없어요"
+    },
+    "rules": {
+      "minLength": "10자 이상"
+    },
+    "forgot": {
+      "link": "비밀번호를 잊으셨나요?",
+      "title": "비밀번호 재설정",
+      "body": "이메일을 입력하면 재설정 링크를 보내드려요.",
+      "send": "재설정 링크 보내기",
+      "sent": "재설정 링크를 보냈어요. 30분 후 만료됩니다.",
+      "back": "로그인으로 돌아가기"
+    },
+    "inbox": {
+      "title": "받은편지함을 확인해 주세요",
+      "body": "{email}(으)로 링크를 보냈어요. 링크를 눌러 가입을 완료하세요.",
+      "resend": "메일 다시 보내기",
+      "resendIn": "{time} 후 재발송",
+      "changeEmail": "이메일 변경",
+      "didntGet": "메일을 받지 못하셨나요?"
+    },
+    "age": {
+      "title": "만 14세 이상만 가입할 수 있어요",
+      "body": "만 14세 미만은 가입할 수 없어요. 상품과 커뮤니티는 계속 둘러볼 수 있어요.",
+      "keepBrowsing": "둘러보기"
+    },
+    "terms": {
+      "view": "약관 보기",
+      "title": "이용약관",
+      "disputeNotice": "번역본입니다. 내용이 다를 경우 한국어 원문이 우선합니다.",
+      "tab": {
+        "translated": "English",
+        "original": "한국어 원문"
+      },
+      "body": {
+        "translated": "제1조 (목적): 이 약관은 Kovil 쇼핑 서비스 이용과 관련해 Kovil과 회원 사이의 권리와 의무를 정합니다.",
+        "original": "한국어 원문은 법률 검토 후 출시 전에 게시됩니다."
+      }
+    },
+    "taken": {
+      "title": "가입된 계정이 있어요",
+      "kakao": "카카오로 로그인",
+      "emailCode": "이메일 인증번호로 로그인"
+    },
+    "reset": {
+      "title": "새 비밀번호 설정",
+      "body": "계정에 사용할 새 비밀번호를 입력해 주세요.",
+      "save": "새 비밀번호 저장",
+      "done": "비밀번호를 변경했어요. 새 비밀번호로 로그인해 주세요.",
+      "login": "로그인으로 이동"
     }
   },
   "seller": {
@@ -961,7 +1018,29 @@
     "qty": "수량",
     "exchangeSize": "교환 사이즈 및 색상",
     "exchangeUnavailable": "이 상품은 아직 교환 사이즈를 선택할 수 없습니다.",
-    "photos": "사진 첨부 (준비 중)",
+    "photos": "사진 첨부",
+    "quoteShipping": "구매자 부담 반품 배송비",
+    "claim": {
+      "step": "{total}단계 중 {n}단계",
+      "product": "어떤 상품인가요?",
+      "type": "무엇을 원하시나요?",
+      "back": "이전",
+      "next": "다음",
+      "cancel": "취소",
+      "send": "판매자에게 보내기",
+      "help": "기타 문의",
+      "payer": {
+        "BUYER": "{amount} 구매자 부담 (왕복)",
+        "SELLER": "판매자 부담"
+      },
+      "payerLabel": "반품 배송비",
+      "photosTitle": "사진 첨부",
+      "photosRequired": "불량·오배송은 사진이 있어야 다음으로 넘어갈 수 있어요.",
+      "noteLabel": "추가 설명 (선택)",
+      "summary": "클레임 요약",
+      "qtyOf": "수량 {qty}",
+      "refundOriginal": "환불은 원래 결제 수단으로 돌아가요."
+    },
     "refundAccountTitle": "환불 계좌 (가상계좌 결제)",
     "refundAccountHint": "환불금은 본인 명의 이 계좌로 입금됩니다.",
     "refundBank": "은행 코드 (2~3자리)",
@@ -977,7 +1056,8 @@
       "DEFECTIVE": "불량",
       "WRONG_ITEM": "다른 상품 배송",
       "NOT_AS_DESCRIBED": "상품 설명과 다름",
-      "CHANGED_MIND": "단순 변심"
+      "CHANGED_MIND": "단순 변심",
+      "ARRIVED_LATE": "배송이 늦게 도착"
     },
     "status": {
       "REQUESTED": "신청 접수",
@@ -2538,6 +2618,31 @@
       "sum": "가중치 합은 1.00이어야 함",
       "exploreEvery": "탐험 비율은 2~20 사이의 정수여야 함",
       "newExposureDays": "노출 기간은 1~30 사이의 정수여야 함"
+    }
+  },
+  "signupFlow": {
+    "terms": {
+      "title": "약관 동의",
+      "all": "전체 동의",
+      "terms": "[필수] 이용약관",
+      "privacy": "[필수] 개인정보 처리방침",
+      "marketing": "[선택] 마케팅 정보 수신",
+      "hint": "필수 항목에 동의해야 계속할 수 있어요.",
+      "next": "계속"
+    },
+    "verify": {
+      "title": "이메일 인증",
+      "heading": "받은편지함을 확인해 주세요",
+      "continue": "계속",
+      "confirmed": "이메일 인증이 완료되었어요.",
+      "confirming": "이메일을 인증하고 있어요…"
+    }
+  },
+  "pdp": {
+    "details": "상세 정보",
+    "chip": {
+      "translated": "번역됨 · 원문 보기",
+      "original": "원문 · 영어로 보기"
     }
   },
   "seed": {

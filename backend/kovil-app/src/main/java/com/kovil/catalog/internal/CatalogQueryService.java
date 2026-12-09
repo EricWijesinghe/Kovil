@@ -8,6 +8,7 @@ import com.kovil.catalog.api.CatalogDtos.ListRequest;
 import com.kovil.catalog.api.CatalogDtos.ProductDetail;
 import com.kovil.catalog.api.CatalogDtos.ProductListPage;
 import com.kovil.catalog.api.CatalogDtos.ProductSummary;
+import com.kovil.catalog.api.CatalogDtos.SizeReference;
 import com.kovil.catalog.api.CatalogDtos.SizeRow;
 import com.kovil.catalog.api.CatalogDtos.Variant;
 import com.kovil.seller.api.SellerApi;
@@ -110,6 +111,10 @@ public class CatalogQueryService {
         sellers.identityOf(core.sellerUserId()).orElseThrow(CatalogErrors::notFound);
     List<Variant> variants = products.variants(core.id());
     List<SizeRow> chart = products.sizeChart(core.id());
+    List<SizeReference> references =
+        SizeConversion.forSizes(variants.stream().map(Variant::size).toList()).stream()
+            .map(r -> new SizeReference(r.kr(), r.us(), r.eu(), r.uk(), r.jp()))
+            .toList();
     // shortcut: the quote is cached with the detail (5 min TTL), so a fee change shows on the
     // product page within that window; checkout always charges the live quote.
     ShippingQuote quote = shipping.quote(core.sellerUserId(), core.priceKrw());
@@ -128,6 +133,7 @@ public class CatalogQueryService {
         images.stream().map(i -> Objects.requireNonNullElse(i.translatedUrl(), i.url())).toList(),
         variants,
         chart,
+        references,
         seller,
         quote.feeKrw(),
         quote.freeShippingMinKrw(),

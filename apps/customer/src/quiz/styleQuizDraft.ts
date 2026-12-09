@@ -4,13 +4,14 @@ import type { StyleSurveyAnswers } from "../api/styleSurvey";
 export interface StyleQuizDraft {
   styles: string[];
   categories: string[];
-  sizeSystem: string | null;
+  sizeSystem: SizeSystem | null;
   size: string | null;
   budget: { minKrw: number; maxKrw: number } | null;
 }
 
 export const MIN_STYLES = 2;
 export const SIZE_SYSTEMS = ["US", "EU", "UK", "JP"] as const;
+export type SizeSystem = (typeof SIZE_SYSTEMS)[number];
 
 const EMPTY: StyleQuizDraft = { styles: [], categories: [], sizeSystem: null, size: null, budget: null };
 let draft: StyleQuizDraft = EMPTY;
