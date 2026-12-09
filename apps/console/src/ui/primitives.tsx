@@ -13,7 +13,7 @@ const TONE: Record<Tone, string> = {
 };
 
 export function Panel({ children, strong, className = "" }: { children: ReactNode; strong?: boolean; className?: string }) {
-  return <section className={`glass glass-transition p-5 ${strong ? "glass-strong" : ""} ${className}`}>{children}</section>;
+  return <section className={`rounded-xl border border-hairline bg-white p-4 ${strong ? "border-black/20" : ""} ${className}`}>{children}</section>;
 }
 
 export function Badge({ label, tone = "neutral" }: { label: string; tone?: Tone }) {
@@ -26,15 +26,15 @@ export function Button({
   ...rest
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "danger" | "ghost" | "trust" }) {
   const look = {
-    primary: "bg-action text-white hover:brightness-105",
+    primary: "bg-action text-white hover:brightness-125",
     danger: "bg-danger text-white hover:brightness-110",
-    trust: "bg-trust text-white hover:brightness-110",
-    ghost: "glass text-ink hover:bg-white",
+    trust: "bg-trust text-white hover:brightness-125",
+    ghost: "border border-[#cccccc] bg-white text-ink hover:bg-black/[0.03]",
   }[variant];
   return (
     <button
       type="button"
-      className={`glass-transition min-h-11 rounded-xl px-4 font-semibold active:scale-[0.97] disabled:opacity-50 ${look} ${className}`}
+      className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] px-4 text-sm font-bold transition-colors active:scale-[0.97] disabled:opacity-50 ${look} ${className}`}
       {...rest}
     />
   );
@@ -44,7 +44,7 @@ export function Field({ label, hint, ...rest }: InputHTMLAttributes<HTMLInputEle
   return (
     <label className="flex flex-col gap-1.5 text-sm">
       <span className="font-medium text-ink">{label}</span>
-      <input className="glass min-h-11 px-3 text-ink placeholder:text-faint" {...rest} />
+      <input className="h-10 rounded-[10px] border border-[#dddddd] bg-white px-3 text-ink placeholder:text-faint" {...rest} />
       {hint ? <span className="text-xs text-dim">{hint}</span> : null}
     </label>
   );
@@ -61,8 +61,8 @@ export function TextArea({ label, ...rest }: { label: string } & TextareaHTMLAtt
 
 export function PageTitle({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
   return (
-    <header className="mb-8 flex flex-wrap items-end justify-between gap-3">
-      <h1 className="text-[28px] font-semibold leading-tight tracking-tight">{children}</h1>
+    <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
+      <h1 className="text-xl font-semibold leading-tight tracking-tight">{children}</h1>
       {aside}
     </header>
   );

@@ -30,23 +30,23 @@ export function Shell({ me }: { me: Me }) {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-50 glass p-2">
         {t("cn.skip")}
       </a>
-      <aside className="m-3 flex flex-col gap-3 rounded-2xl bg-console-side p-3 text-console-side-text md:sticky md:top-3 md:h-[calc(100dvh-1.5rem)] md:w-60 md:shrink-0">
-        <div className="flex items-center gap-2.5 border-b border-console-side-line px-2 pb-3 pt-1">
-          <KovilWordmark />
+      <aside className="flex flex-col gap-3 bg-console-side px-2.5 py-[18px] text-console-side-text md:sticky md:top-0 md:h-dvh md:w-[220px] md:shrink-0">
+        <div className="flex items-center gap-2 px-2 pb-[18px] pt-0">
+          <KovilWordmark onDark />
           <AdminChip />
           {__DEMO__ ? <span className="inline-flex rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-medium text-console-side-text">Demo</span> : null}
         </div>
         {__DEMO__ ? <DemoRoleSwitch current={me.role} /> : null}
-        <nav aria-label={t("cn.nav")} className="-mx-1 flex gap-1 overflow-x-auto px-1 md:mx-0 md:flex-1 md:flex-col md:overflow-y-auto md:px-0">
+        <nav aria-label={t("cn.nav")} className="-mx-1 flex gap-1 overflow-x-auto px-1 md:mx-0 md:flex-1 md:flex-col md:gap-0 md:overflow-y-auto md:px-0">
           {visibleNav(me.role).map((n) => (
-            <Link key={n.key} to={n.to} className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-xl px-3 text-sm transition-colors hover:bg-console-side-hover"
-              activeProps={{ className: "bg-console-side-active font-bold text-console-side-text" }} activeOptions={{ exact: n.to === "/" }}>
+            <Link key={n.key} to={n.to} className="flex min-h-10 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg px-2.5 py-2.5 text-sm transition-colors hover:bg-console-side-hover"
+              activeProps={{ className: "bg-console-side-active font-bold text-white" }} activeOptions={{ exact: n.to === "/" }}>
               <Icon name={n.icon} className="shrink-0" />
               {t(n.label)}
             </Link>
           ))}
         </nav>
-        <div className="flex flex-col gap-2 border-t border-console-side-line pt-3">
+        <div className="mt-auto flex flex-col gap-2 border-t border-console-side-line px-2.5 pt-2.5">
           <div className="min-w-0">
             <p className="truncate text-sm font-medium text-console-side-text">{me.displayName}</p>
             <p className="text-xs text-console-side-muted">{t(`roles.${me.role}`)}</p>
@@ -61,7 +61,7 @@ export function Shell({ me }: { me: Me }) {
           </div>
         </div>
       </aside>
-      <main id="main" className="min-w-0 flex-1 px-4 pb-10 pt-2 md:px-10 md:py-8">
+      <main id="main" className="min-w-0 flex-1 px-4 pb-10 pt-2 md:px-7 md:py-[22px]">
         <div className="mx-auto max-w-7xl">
           <div key={`${pathname}:${locale}`} className="route-enter stagger">
             <Outlet />
