@@ -14,7 +14,7 @@ final class ProductSearchSql {
   static final double SEMANTIC_MIN_SIM = 0.55d;
   static final double SEMANTIC_WEIGHT = 1.0d;
 
-  private static final String SUBTREE =
+  static final String SUBTREE =
       "WITH RECURSIVE tree AS (SELECT id FROM categories WHERE id = :catId"
           + " UNION ALL SELECT c.id FROM categories c JOIN tree t ON c.parent_id = t.id) SELECT id FROM tree";
   private static final String TEXT_MATCH =
@@ -23,9 +23,14 @@ final class ProductSearchSql {
           + " OR p.title ILIKE :koLike OR p.brand ILIKE :koLike";
   private static final String SEMANTIC_MATCH =
       " OR (p.embedding IS NOT NULL AND 1 - (p.embedding <=> CAST(:qvec AS vector)) >= :minSim)";
+  // legacy: correlated count over order_lines per candidate row; used until product_sales_count
+  // exists
   private static final String POPULAR_EXPR =
       "(SELECT count(*) FROM order_lines ol JOIN product_variant v ON v.id = ol.sku_id"
           + " WHERE v.product_id = p.id)";
+  // PK lookup maintained by SalesCountRefresh (kovil.scale.sales-count.enabled)
+  private static final String POPULAR_SALES_EXPR =
+      "COALESCE((SELECT psc.sold_qty FROM product_sales_count psc WHERE psc.product_id = p.id), 0)";
   private static final String RELEVANCE_EXPR =
       "round((ts_rank(p.search_doc, plainto_tsquery('simple', :q)) + similarity(p.title, :q))::numeric, 6)";
   // hybrid: FTS + trigram + cosine similarity to the query embedding (0 when no vector on the row)
@@ -38,6 +43,17 @@ final class ProductSearchSql {
 
   /** WHERE clause starting with " WHERE ..." and the parameters it references. */
   record Filter(String where, Map<String, Object> params) {}
+
+  /** Unfiltered by text or attributes: the facet view covers it exactly (category scope only). */
+  static boolean isCategoryScopeOnly(ProductQuery q) {
+    return q.text() == null
+        && q.fit() == null
+        && q.size() == null
+        && q.color() == null
+        && q.minPrice() == null
+        && q.maxPrice() == null
+        && !q.freeShipping();
+  }
 
   static Filter filter(ProductQuery q) {
     return filter(q, null);
@@ -110,10 +126,14 @@ final class ProductSearchSql {
   }
 
   static String sortValue(ProductQuery q, String vector) {
+    return sortValue(q, vector, false);
+  }
+
+  static String sortValue(ProductQuery q, String vector, boolean salesCount) {
     return switch (q.sort()) {
       case NEWEST -> "p.created_at";
       case PRICE_ASC, PRICE_DESC -> "p.price_krw";
-      case POPULAR -> POPULAR_EXPR;
+      case POPULAR -> salesCount ? POPULAR_SALES_EXPR : POPULAR_EXPR;
       case RELEVANCE -> relevance(q, vector);
     };
   }

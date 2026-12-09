@@ -10,6 +10,8 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -26,9 +28,17 @@ class CatalogQueryRepository {
           + " EXISTS (SELECT 1 FROM product_best_seller b WHERE b.product_id = p.id) AS is_best";
 
   private final JdbcClient jdbc;
+  private final boolean salesCount;
+
+  @Autowired
+  CatalogQueryRepository(
+      JdbcClient jdbc, @Value("${kovil.scale.sales-count.enabled:false}") boolean salesCount) {
+    this.jdbc = jdbc;
+    this.salesCount = salesCount;
+  }
 
   CatalogQueryRepository(JdbcClient jdbc) {
-    this.jdbc = jdbc;
+    this(jdbc, false);
   }
 
   /** All categories, names resolved for the locale with ko/en fallback, ordered by sort. */
@@ -99,7 +109,7 @@ class CatalogQueryRepository {
         new StringBuilder("SELECT r.* FROM (SELECT ")
             .append(SUMMARY_COLUMNS)
             .append(", ")
-            .append(ProductSearchSql.sortValue(q, vector))
+            .append(ProductSearchSql.sortValue(q, vector, salesCount))
             .append(" AS sort_val FROM products p")
             .append(filter.where())
             .append(") r");
