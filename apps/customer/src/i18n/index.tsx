@@ -50,6 +50,11 @@ const BUILTIN: Partial<Record<Locale, Dict>> = {
   en: flattenAll([en, pendingEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, quizEn, signupEn, gateEn, authEn, sellerShellEn, sellerCouponsEn, sellerIntegrationEn, pointsModelEn, chatUiEn, buyerChatEn, optionsShareChatEn]),
   ko: flattenAll([ko, pendingKo, categoryKo, couponsKo, wishlistKo, searchKo, browseSearchKo, quizKo, signupKo, gateKo, authKo, sellerShellKo, sellerCouponsKo, sellerIntegrationKo, pointsModelKo, chatUiKo, buyerChatKo, optionsShareChatKo]),
 };
+// Cart, coupon and address strings load after mount, not in the eager dictionary (web bundle budget).
+const DEFERRED: Record<"en" | "ko", () => Promise<{ default: Record<string, unknown> }>> = {
+  en: () => import("@kovil/i18n/locales/pending/c35-c36-c38-cart-address-coupon.en.json"),
+  ko: () => import("@kovil/i18n/locales/pending/c35-c36-c38-cart-address-coupon.ko.json"),
+};
 // Other locales load on demand; each dynamic import becomes its own chunk.
 // shortcut: 14 of 21 locales have no loader yet and fall back to en, add a line here when each is translated.
 const LOADERS: Partial<Record<Locale, () => Promise<{ default: Record<string, unknown> }>>> = {
@@ -83,6 +88,14 @@ function deviceLocales(): string[] {
 export function I18nProvider({ children, initial }: { children: ReactNode; initial?: Locale }) {
   const [locale, setLocaleState] = useState<Locale>(initial ?? readStoredLocale() ?? pickLocale(deviceLocales()));
   const [dicts, setDicts] = useState<Partial<Record<Locale, Dict>>>(BUILTIN);
+
+  useEffect(() => {
+    let live = true;
+    void Promise.all([DEFERRED.en(), DEFERRED.ko()]).then(([en, ko]) => {
+      if (live) setDicts((d) => ({ ...d, en: { ...d.en, ...flatten(en.default) }, ko: { ...d.ko, ...flatten(ko.default) } }));
+    });
+    return () => { live = false; };
+  }, []);
 
   useEffect(() => {
     const loader = LOADERS[locale];
