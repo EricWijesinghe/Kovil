@@ -23,7 +23,8 @@ function UserLookupView() {
   const [selected, setSelected] = useState<string | null>(null);
   const search = useQuery({
     queryKey: ["user-search", q],
-    queryFn: () => lookupApi.search(q ?? ""),
+    // The server refuses fewer than two characters; do not ask for them.
+    queryFn: () => (q !== null && q.trim().length >= 2 ? lookupApi.search(q) : Promise.resolve({ items: [], nextCursor: null })),
     enabled: q !== null,
   });
 
@@ -42,9 +43,9 @@ function UserLookupView() {
       </form>
       {q !== null && search.isPending ? <Loading label={t("c.loading")} /> : null}
       {search.isError ? <Failed message={errorMessage(search.error)} retryLabel={t("c.retry")} onRetry={() => void search.refetch()} /> : null}
-      {search.data?.length === 0 ? <Muted>{t("lookup.empty")}</Muted> : null}
+      {search.data?.items.length === 0 ? <Muted>{t("lookup.empty")}</Muted> : null}
       <ul className="flex flex-col gap-2">
-        {(search.data ?? []).map((u) => (
+        {(search.data?.items ?? []).map((u) => (
           <li key={u.id}>
             <Button variant="ghost" className="flex w-full justify-between" aria-pressed={selected === u.id} onClick={() => setSelected(u.id)}>
               <span>{u.displayName}</span>
