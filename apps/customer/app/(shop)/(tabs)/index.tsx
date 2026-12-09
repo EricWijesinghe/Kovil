@@ -31,6 +31,9 @@ import { BellBadge } from "../../../src/inbox/BellBadge";
 import { useSession } from "../../../src/session/SessionProvider";
 import { useCart } from "../../../src/cart/CartProvider";
 
+/** Prototype .srch: gray fill, no hairline. */
+const FILL_SEARCH = "#F4F4F5";
+
 const openProduct = (p: ProductSummary) => router.push(`/(shop)/product/${p.id}`);
 const openBrowse = () => router.push("/(shop)/(tabs)/browse");
 
@@ -64,7 +67,7 @@ export default function HomeScreen() {
         accessibilityLabel={t("shop.searchLabel")}
         style={styles.full}
       >
-        <Glass radius={radius.pill} strong style={styles.search}>
+        <Glass radius={radius.lg} tint={FILL_SEARCH} style={styles.search}>
           <Txt dim>{t("shop.searchPlaceholder")}</Txt>
         </Glass>
       </Press>
@@ -72,7 +75,7 @@ export default function HomeScreen() {
       {token ? null : <GuestSignupBand />}
       <Button label={t("newcomer.hub.title")} kind="glass" onPress={() => router.push("/newcomer")} />
       <Button label={t("telecom.title")} kind="glass" onPress={() => router.push("/telecom")} />
-      <HeroCarousel onFallbackPress={openBrowse} />
+      <HeroCarousel images={feed.items.slice(0, 2).map((p) => p.thumbnailUrl)} onFallbackPress={openBrowse} />
       <Txt variant="bodyLg" style={styles.heading}>
         {t("shop.categories")}
       </Txt>
@@ -104,7 +107,7 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   headerActions: { flexDirection: "row", alignItems: "center", gap: space.sm },
   full: { width: "100%" },
-  search: { paddingVertical: space.md, paddingHorizontal: space.lg },
+  search: { paddingVertical: space.md, paddingHorizontal: space.lg, borderWidth: 0 },
   heading: { fontWeight: "700" },
   cart: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   cartBadge: { position: "absolute", top: 2, end: 0 },

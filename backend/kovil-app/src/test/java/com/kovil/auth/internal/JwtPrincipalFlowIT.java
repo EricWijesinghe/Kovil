@@ -86,6 +86,18 @@ class JwtPrincipalFlowIT extends PostgresIntegrationTest {
     mvc.perform(get("/v1/feed/home")).andExpect(status().isOk());
   }
 
+  @Test
+  void feedHomeWithMemberTokenIsPersonalisedNotRejected() throws Exception {
+    UserAccount user = accounts.createCustomer("feed-member@example.com", null, "Lee", "ko");
+    String bearer =
+        "Bearer "
+            + tokens.issueAccess(
+                user.publicId(), List.of(Role.CUSTOMER), UUID.randomUUID(), Audience.CUSTOMER);
+    assertNotServerError(
+        mvc.perform(get("/v1/feed/home").header(AUTHORIZATION, bearer)).andReturn());
+    mvc.perform(get("/v1/feed/home").header(AUTHORIZATION, bearer)).andExpect(status().isOk());
+  }
+
   private static void assertNotServerError(MvcResult result) {
     assertThat(result.getResponse().getStatus()).isLessThan(500).isNotEqualTo(401);
   }
