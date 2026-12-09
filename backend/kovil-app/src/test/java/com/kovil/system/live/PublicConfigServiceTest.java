@@ -22,7 +22,7 @@ class PublicConfigServiceTest {
   private final InMemoryEpochStore store = new InMemoryEpochStore();
   private final Clock clock = Clock.fixed(Instant.parse("2026-12-08T00:00:00Z"), ZoneOffset.UTC);
   private final PublicConfigService service =
-      new PublicConfigService(settings, flags, store, clock);
+      new PublicConfigService(settings, flags, store, clock, "0x4AAA-site-key");
 
   @Test
   void unchangedEpochReusesCachedSnapshot() {
@@ -59,6 +59,24 @@ class PublicConfigServiceTest {
 
     assertThat(customer.settings()).containsOnlyKeys("signup.enabled");
     assertThat(console.settings()).containsOnlyKeys("refund.staffLimitKrw", "signup.enabled");
+  }
+
+  @Test
+  void turnstileSiteKeyIsPublishedToEveryAudience() {
+    when(settings.list()).thenReturn(List.of());
+
+    assertThat(service.snapshot(LiveAudience.CUSTOMER).doc().turnstileSiteKey())
+        .isEqualTo("0x4AAA-site-key");
+    assertThat(service.snapshot(LiveAudience.CONSOLE).doc().turnstileSiteKey())
+        .isEqualTo("0x4AAA-site-key");
+  }
+
+  @Test
+  void blankTurnstileSiteKeyIsNull() {
+    when(settings.list()).thenReturn(List.of());
+    PublicConfigService blank = new PublicConfigService(settings, flags, store, clock, " ");
+
+    assertThat(blank.snapshot(LiveAudience.CUSTOMER).doc().turnstileSiteKey()).isNull();
   }
 
   @Test
