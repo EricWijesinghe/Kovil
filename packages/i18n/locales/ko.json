@@ -1745,6 +1745,13 @@
     "retry": "다시 시도",
     "openMoney": "정산",
     "openQna": "상품 문의",
+    "today": {
+      "title": "오늘 할 일",
+      "newOrders": "신규 주문",
+      "invoiceMissing": "송장 미입력",
+      "questions": "답장 대기 질문",
+      "lowStock": "재고 부족"
+    },
     "kpi": {
       "gmv": "거래액",
       "orders": "주문",
