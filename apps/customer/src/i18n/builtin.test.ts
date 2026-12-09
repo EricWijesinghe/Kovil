@@ -1,4 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("react-native", () => ({ I18nManager: { isRTL: false, allowRTL: () => undefined, forceRTL: () => undefined }, Platform: { OS: "ios" } }));
+
 import { BUILTIN, LOADERS } from "./index";
 import type { Dict } from "./resolve";
 import { translate } from "./resolve";
