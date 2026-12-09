@@ -49,7 +49,7 @@ class CommunityServiceRulesTest {
     assertThatThrownBy(() -> restricted.createPost(7L, null)).isInstanceOf(ApiException.class);
     assertThatThrownBy(() -> restricted.addComment(7L, UUID.randomUUID(), null))
         .isInstanceOf(ApiException.class);
-    verify(repo, never()).insertPost(anyLong(), any(), any(), any(), any(), any(), any());
+    verify(repo, never()).insertPost(anyLong(), any(), any(), any(), any(), any(), any(), any(), any());
   }
 
   @Test

@@ -34,7 +34,11 @@ class CommunitySeedPostsTest {
   private final RateLimiter rateLimiter = mock(RateLimiter.class);
   private final CommunityService service =
       new CommunityService(
-          repo, rateLimiter, mock(TranslationApi.class), mock(ApplicationEventPublisher.class));
+          repo,
+          mock(CommunityModerationRepository.class),
+          rateLimiter,
+          mock(TranslationApi.class),
+          mock(ApplicationEventPublisher.class));
 
   @Test
   void operatorPostIsStoredAsKovilAuthorPinnedAndSkipsRateLimit() {
