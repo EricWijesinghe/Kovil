@@ -25,3 +25,9 @@ export function isSizeSoldOut(product: Product, size: string): boolean {
 export function firstInStock(product: Product, size: string): Variant | undefined {
   return product.variants.find((v) => v.size === size && v.stock > 0);
 }
+
+/** Buyer-facing size: the converted US size is the label, the Korean size sits small beside it (c-option). */
+export function sizeLabelOf(product: Product, size: string): { label: string; kr: string | null } {
+  const us = product.variants.find((v) => v.size === size && v.usSize)?.usSize ?? null;
+  return us ? { label: us, kr: size } : { label: size, kr: null };
+}

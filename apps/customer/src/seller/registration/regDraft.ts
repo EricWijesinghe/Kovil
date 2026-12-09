@@ -1,5 +1,6 @@
 import type { Fit } from "../../api/types";
 import type { SizeRow } from "../wizard/sellerApi";
+import { cosmeticsAttributes, emptyCosmetics, type CosmeticsDraft } from "./cosmeticsReg";
 import {
   createSellerDraft, putSellerProductAttributes, submitSellerProduct, updateSellerProduct,
   type SellerProductDraft, type SellerProductPatch,
@@ -14,6 +15,8 @@ export interface RegDraft {
   priceKrw: number;
   description: string;
   categoryId: string;
+  /** Category slug, so category-specific steps (cosmetics) can decide without a lookup. */
+  categorySlug: string;
   brand: string;
   fit: Fit;
   exposure: Record<ExposureKey, string[]>;
@@ -23,6 +26,8 @@ export interface RegDraft {
   /** Standard colour code (empty when the free name matches none) and the seller's free name. */
   colorCode: string;
   colorName: string;
+  /** Beauty labelling (S-12). Only sent for the beauty category. */
+  cosmetics: CosmeticsDraft;
 }
 
 export const emptyExposure: Record<ExposureKey, string[]> = {
@@ -30,8 +35,8 @@ export const emptyExposure: Record<ExposureKey, string[]> = {
 };
 
 export const emptyRegDraft: RegDraft = {
-  title: "", priceKrw: 0, description: "", categoryId: "", brand: "", fit: "regular",
-  exposure: emptyExposure, tags: [], sizeChart: [], colorCode: "", colorName: "",
+  title: "", priceKrw: 0, description: "", categoryId: "", categorySlug: "", brand: "", fit: "regular",
+  exposure: emptyExposure, tags: [], sizeChart: [], colorCode: "", colorName: "", cosmetics: emptyCosmetics,
 };
 
 /** Tags are typed comma-separated; blanks dropped. */
@@ -56,7 +61,7 @@ export const toAttributes = (d: RegDraft): Record<string, unknown> => {
   const tags = d.tags.length > 0 ? { tags: d.tags } : {};
   const sizes = d.sizeChart.length > 0 ? { sizeChart: d.sizeChart } : {};
   const colour = d.colorCode !== "" ? { color: { code: d.colorCode, name: d.colorName } } : {};
-  return { ...groups, ...tags, ...sizes, ...colour };
+  return { ...groups, ...tags, ...sizes, ...colour, ...cosmeticsAttributes(d.categorySlug, d.cosmetics) };
 };
 
 /**

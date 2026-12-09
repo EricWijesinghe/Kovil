@@ -226,6 +226,9 @@ class ProductRepository {
                     rs.getString("size"),
                     rs.getString("color"),
                     ColorStandard.codeOf(rs.getString("color")),
+                    SizeConversion.lookupTop(rs.getString("size"))
+                        .map(SizeConversion.Reference::us)
+                        .orElse(null),
                     rs.getInt("stock")))
         .list();
   }

@@ -100,8 +100,12 @@ public final class CatalogDtos {
       boolean isNew,
       boolean isBest) {}
 
-  /** colorCode is the standard list code for a recognised colour name, null for free names. */
-  public record Variant(UUID id, String size, String color, String colorCode, int stock) {}
+  /**
+   * colorCode is the standard list code for a recognised colour name, null for free names. usSize
+   * is the converted size, null when no table covers the category.
+   */
+  public record Variant(
+      UUID id, String size, String color, String colorCode, String usSize, int stock) {}
 
   public record SizeRow(String size, BigDecimal chestCm, BigDecimal waistCm, BigDecimal lengthCm) {}
 

@@ -1,11 +1,15 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { colorDotOf, colorLabelOf } from "./colorName";
+
+// colorName reads the ink token from @kovil/ui; the RN package does not load in node.
+vi.mock("@kovil/ui", () => ({ color: { ink: "#111111" } }));
 
 const translate = (key: string) => `T(${key})`;
 
 describe("colorDotOf", () => {
   it("maps standard codes to a dot and ignores free names", () => {
     expect(colorDotOf("navy")).toBe("#1F2A44");
+    expect(colorDotOf("black")).toBe("#111111");
     expect(colorDotOf(null)).toBeUndefined();
     expect(colorDotOf("sunset")).toBeUndefined();
   });

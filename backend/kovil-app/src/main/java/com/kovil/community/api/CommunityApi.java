@@ -21,7 +21,7 @@ public interface CommunityApi {
 
   /** OOTD posts that tag the product (product detail page). */
   CursorPage<PostView> listOotdForProduct(
-      long viewerId, UUID productId, String cursor, Integer limit);
+      long viewerId, UUID productId, String lang, String cursor, Integer limit);
 
   UUID createPost(long authorId, NewPost request);
 

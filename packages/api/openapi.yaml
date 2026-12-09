@@ -7132,6 +7132,9 @@ components:
         colorCode:
           type: [string, "null"]
           description: Standard colour list code (black, navy, ...) when the free colour name maps to one; null otherwise
+        usSize:
+          type: [string, "null"]
+          description: US size converted from the Korean size by the category table; null when no table covers it
         stock:
           type: integer
           minimum: 0
@@ -9104,6 +9107,12 @@ components:
           items:
             type: string
             maxLength: 300
+        usualSize:
+          description: Reviewer's usual size for the category. Kept only with bodyOptIn.
+          type:
+          - string
+          - 'null'
+          maxLength: 20
     ReviewView:
       type: object
       properties:
@@ -9164,6 +9173,13 @@ components:
         updatedAt:
           type: string
           format: date-time
+        usualSize:
+          type:
+          - string
+          - 'null'
+        pointsRewarded:
+          description: True when loyalty granted points for this review.
+          type: boolean
     ReviewSummary:
       type: object
       properties:

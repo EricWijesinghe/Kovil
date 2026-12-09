@@ -1,6 +1,8 @@
 import type { ComponentType } from "react";
 import { BasicsRegStep } from "./BasicsRegStep";
 import { CategoryBrandRegStep } from "./CategoryBrandRegStep";
+import { CosmeticsRegStep } from "./CosmeticsRegStep";
+import { cosmeticsErrors } from "./cosmeticsReg";
 import { ExposureRegStep } from "./ExposureRegStep";
 import type { RegDraft } from "./regDraft";
 import { sizeMeasureErrors } from "./sizeMeasure";
@@ -44,6 +46,12 @@ export const REG_STEPS: RegStep[] = [
     labelKey: "seller.reg.step.sizeMeasure",
     Component: SizeMeasureRegStep,
     validate: (d) => sizeMeasureErrors(d.sizeChart),
+  },
+  {
+    id: "cosmetics",
+    labelKey: "seller.reg.step.cosmetics",
+    Component: CosmeticsRegStep,
+    validate: (d) => cosmeticsErrors(d.categorySlug, d.cosmetics),
   },
   {
     id: "exposure",

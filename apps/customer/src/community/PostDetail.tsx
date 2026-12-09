@@ -1,16 +1,19 @@
-import { Button, Field, GlassCard, Press, Txt, space } from "@kovil/ui";
+import { Button, Field, GlassCard, Press, Price, Txt, space } from "@kovil/ui";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { ApiError } from "../api/client";
+import { LoginSheet } from "../auth/LoginSheet";
+import { TranslationChip } from "../components/TranslationChip";
 import { useT } from "../i18n";
 import { addComment, getPost, listComments, reportPost, setAuthorBlocked, setLiked, setSaved, type CommentView, type CommunityPost, type ReportReason } from "./communityApi";
 import { PostReportSheet } from "./PostReportSheet";
 import { languageName } from "./communityOptions";
+import { postBodyOf } from "./communityView";
 import { MAX_COMMENT_CHARS, validateBody } from "./postDraft";
 
-/** Post detail: photo, body, tagged products, comments. Guests read; like, save and comment route to sign-in. */
+/** Post detail: photo, body (translated, original on toggle), tagged products, comments. Guests read; like, save and comment open the login sheet. */
 export function PostDetail({ id, token }: { id: string; token: string | null }) {
   const { t, locale } = useT();
   const router = useRouter();
@@ -20,6 +23,8 @@ export function PostDetail({ id, token }: { id: string; token: string | null }) 
   const [draft, setDraft] = useState("");
   const [failed, setFailed] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [showOriginal, setShowOriginal] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -29,7 +34,7 @@ export function PostDetail({ id, token }: { id: string; token: string | null }) 
     return () => { live = false; };
   }, [id, token, locale]);
 
-  const requireSignIn = () => router.push("/(auth)/sign-in");
+  const requireSignIn = () => setLoginOpen(true);
   const toggle = async (key: "likedByMe" | "savedByMe") => {
     if (!token) return requireSignIn();
     if (!post) return;
@@ -78,13 +83,14 @@ export function PostDetail({ id, token }: { id: string; token: string | null }) 
         {post.photoKey?.startsWith("https://") ? <Image source={{ uri: post.photoKey }} style={{ width: "100%", aspectRatio: 4 / 5, borderRadius: 12 }} contentFit="cover" /> : null}
         <Txt variant="caption" dim>{post.authorName || t("community.author.unknown")}</Txt>
         {post.translatedFrom ? <Txt variant="caption" dim>{t("community.translatedFrom", { lang: languageName(post.translatedFrom) })}</Txt> : null}
-        <Txt variant="bodyLg">{post.body}</Txt>
+        <Txt variant="bodyLg">{postBodyOf(post, showOriginal)}</Txt>
+        {post.originalBody !== null ? <TranslationChip showOriginal={showOriginal} onToggle={() => setShowOriginal((v) => !v)} /> : null}
       </GlassCard>
       {post.products.map((p) => (
         <Press key={p.productId} accessibilityLabel={p.title} onPress={() => router.push({ pathname: "/(shop)/product/[id]", params: { id: p.productId } })}>
           <GlassCard>
             <Txt variant="bodyLg">{p.title}</Txt>
-            <Txt variant="caption" dim>{p.priceKrw.toLocaleString("ko-KR")}</Txt>
+            <Price krw={p.priceKrw} />
           </GlassCard>
         </Press>
       ))}
@@ -105,6 +111,7 @@ export function PostDetail({ id, token }: { id: string; token: string | null }) 
         <Button label={t("community.report.open")} kind="glass" onPress={() => setReportOpen(true)} />
       ) : null}
       <PostReportSheet visible={reportOpen} onClose={() => setReportOpen(false)} onSubmit={report} />
+      <LoginSheet visible={loginOpen} onClose={() => setLoginOpen(false)} />
     </View>
   );
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Product } from "../api/types";
-import { firstInStock, isSizeSoldOut, sizesOf } from "./variants";
+import { firstInStock, isSizeSoldOut, sizeLabelOf, sizesOf } from "./variants";
 
 const product = {
   sizeChart: [{ size: "S" }, { size: "M" }, { size: "L" }],
@@ -24,5 +24,11 @@ describe("variant helpers", () => {
   it("picks the first in-stock variant for a size", () => {
     expect(firstInStock(product, "M")).toBeUndefined();
     expect(firstInStock(product, "L")?.id).toBe("L-black");
+  });
+
+  it("labels a size with its US conversion and keeps the Korean size small", () => {
+    const top = { variants: [{ size: "66", usSize: "8" }, { size: "77", usSize: null }] } as unknown as Product;
+    expect(sizeLabelOf(top, "66")).toEqual({ label: "8", kr: "66" });
+    expect(sizeLabelOf(top, "77")).toEqual({ label: "77", kr: null });
   });
 });

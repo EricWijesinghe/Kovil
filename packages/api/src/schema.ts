@@ -4684,6 +4684,8 @@ export interface components {
             color: string;
             /** @description Standard colour list code (black, navy, ...) when the free colour name maps to one; null otherwise */
             colorCode?: string | null;
+            /** @description US size converted from the Korean size by the category table; null when no table covers it */
+            usSize?: string | null;
             stock: number;
         };
         /** @description Measurements in cm, one row per size (clothing first, ADR-030 scope) */
@@ -5466,6 +5468,8 @@ export interface components {
             title?: string;
             body?: string;
             mediaKeys?: string[];
+            /** @description Reviewer's usual size for the category. Kept only with bodyOptIn. */
+            usualSize?: string | null;
         };
         ReviewView: {
             /** Format: uuid */
@@ -5488,6 +5492,9 @@ export interface components {
             sellerReplyAt?: string | null;
             /** Format: date-time */
             createdAt?: string;
+            usualSize?: string | null;
+            /** @description True when loyalty granted points for this review. */
+            pointsRewarded?: boolean;
             /** Format: date-time */
             updatedAt?: string;
         };

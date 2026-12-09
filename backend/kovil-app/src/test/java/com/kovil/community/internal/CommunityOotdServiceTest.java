@@ -7,24 +7,31 @@ import static org.mockito.Mockito.when;
 
 import com.kovil.shared.ratelimit.RateLimiter;
 import com.kovil.shared.web.CursorPage;
+import com.kovil.translation.api.TranslationApi;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.ApplicationEventPublisher;
 
 class CommunityOotdServiceTest {
 
   private static final UUID PRODUCT = UUID.randomUUID();
 
   private final CommunityRepository repo = mock(CommunityRepository.class);
-  private final CommunityService service = new CommunityService(repo, mock(RateLimiter.class));
+  private final CommunityService service =
+      new CommunityService(
+          repo,
+          mock(RateLimiter.class),
+          mock(TranslationApi.class),
+          mock(ApplicationEventPublisher.class));
 
   @Test
   void pageReturnsLimitItemsAndCursorWhenOneMoreExists() {
     when(repo.listOotdForProduct(eq(0L), eq(PRODUCT), eq(Long.MAX_VALUE), eq(2)))
         .thenReturn(List.of(post(9), post(8)));
 
-    CursorPage<?> page = service.listOotdForProduct(0L, PRODUCT, null, 1);
+    CursorPage<?> page = service.listOotdForProduct(0L, PRODUCT, "en", null, 1);
 
     assertThat(page.items()).hasSize(1);
     assertThat(page.nextCursor()).isNotNull();
@@ -35,7 +42,7 @@ class CommunityOotdServiceTest {
     when(repo.listOotdForProduct(eq(0L), eq(PRODUCT), eq(Long.MAX_VALUE), eq(21)))
         .thenReturn(List.of(post(3)));
 
-    CursorPage<?> page = service.listOotdForProduct(0L, PRODUCT, null, null);
+    CursorPage<?> page = service.listOotdForProduct(0L, PRODUCT, "en", null, null);
 
     assertThat(page.items()).hasSize(1);
     assertThat(page.nextCursor()).isNull();
@@ -47,11 +54,13 @@ class CommunityOotdServiceTest {
         UUID.randomUUID(),
         1L,
         "OOTD",
+        null,
+        null,
         "Ann",
         "look",
         "k.jpg",
-        0,
-        0,
+        0L,
+        0L,
         false,
         false,
         Instant.parse("2026-12-09T00:00:00Z"));

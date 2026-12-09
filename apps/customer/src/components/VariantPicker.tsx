@@ -1,12 +1,12 @@
 import { Chip, Txt, space } from "@kovil/ui";
 import { StyleSheet, View } from "react-native";
 import { colorDotOf, colorLabelOf } from "../catalog/colorName";
-import { colorsOf, findVariant, isSizeSoldOut, sizesOf } from "../catalog/variants";
+import { colorsOf, findVariant, isSizeSoldOut, sizeLabelOf, sizesOf } from "../catalog/variants";
 import type { Product } from "../api/types";
 import { useT } from "../i18n";
 import { stockState } from "../product/stock";
 
-/** Size row then colour row. Colour chips carry a dot and the buyer's-language name for standard colours. Sold-out sizes and colours are shown but not selectable; low stock is labelled (FR-CUS-008). */
+/** Size row then colour row. Sizes show the US size with the Korean size small; colours carry a dot and the buyer's-language name. Sold-out options are struck through and not selectable; low stock is labelled (FR-CUS-008). */
 export function VariantPicker({ product, size, color, onSize, onColor }: {
   product: Product; size: string; color: string; onSize: (s: string) => void; onColor: (c: string) => void;
 }) {
@@ -19,8 +19,10 @@ export function VariantPicker({ product, size, color, onSize, onColor }: {
       <View style={styles.row}>
         {sizes.map((s) => {
           const out = isSizeSoldOut(product, s);
+          const { label, kr } = sizeLabelOf(product, s);
           return (
-            <Chip key={s} label={out ? `${s} · ${t("shop.soldOut")}` : s} selected={s === size} onPress={out ? undefined : () => onSize(s)} />
+            <Chip key={s} label={label} sub={kr ? t("shop.sizeKr", { size: kr }) : undefined} strike={out}
+              selected={s === size} onPress={out ? undefined : () => onSize(s)} />
           );
         })}
       </View>
@@ -30,9 +32,8 @@ export function VariantPicker({ product, size, color, onSize, onColor }: {
           const variant = findVariant(product, size, c);
           const state = stockState(variant?.stock ?? 0);
           const name = variant ? colorLabelOf(variant, t) : c;
-          const label = state === "out" ? `${name} · ${t("shop.soldOut")}` : name;
           return (
-            <Chip key={c} label={label} dot={colorDotOf(variant?.colorCode)} selected={c === color} onPress={state === "out" ? undefined : () => onColor(c)} />
+            <Chip key={c} label={name} dot={colorDotOf(variant?.colorCode)} strike={state === "out"} selected={c === color} onPress={state === "out" ? undefined : () => onColor(c)} />
           );
         })}
       </View>

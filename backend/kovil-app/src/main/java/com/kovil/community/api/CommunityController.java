@@ -56,9 +56,10 @@ public class CommunityController {
   public CursorPage<PostView> ootdForProduct(
       Authentication authentication,
       @PathVariable UUID productId,
+      @RequestParam(required = false) String lang,
       @RequestParam(required = false) String cursor,
       @RequestParam(required = false) Integer limit) {
-    return service.listOotdForProduct(viewerOf(authentication), productId, cursor, limit);
+    return service.listOotdForProduct(viewerOf(authentication), productId, lang, cursor, limit);
   }
 
   @GetMapping("/posts/mine")
