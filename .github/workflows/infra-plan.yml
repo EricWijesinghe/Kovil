@@ -61,7 +61,9 @@ jobs:
           [ -f "${{ matrix.env }}.local.tfvars" ] && var_files+=(-var-file="${{ matrix.env }}.local.tfvars")
           terraform init -input=false -no-color -backend-config="bucket=${{ vars.TFSTATE_BUCKET }}"
           terraform plan -input=false -no-color "${var_files[@]}" -var "aws_account_id=${{ vars.AWS_ACCOUNT_ID }}" 2>&1 | tee "$RUNNER_TEMP/plan.txt"
-        env: { CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}" }
+        env:
+          CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}"
+          TF_VAR_turnstile_site_key: "${{ vars.TURNSTILE_SITE_KEY }}"
       - name: Post plan as PR comment
         if: steps.present.outputs.present == 'true' && github.event_name == 'pull_request'
         env: { GH_TOKEN: "${{ github.token }}", PR: "${{ github.event.pull_request.number }}" }

@@ -18,7 +18,7 @@ const CSS_ALIASES = {
 };
 // Same colour as the console literal; check-tokens compares values textually, so keep this syntax.
 const CSS_HAIRLINE = "#eeeeee";
-// Console-only sidebar (prototype v1.3 .a .side: #1F1F1F, items #bbb, active #ffffff1f) and ADMIN chip (.adm #F04438).
+// Console-only sidebar (prototype v1.3 .a .side: #1F1F1F, items #bbb, active #ffffff1f) and ADMIN chip (.adm #F04438, darkened to #D92D20 for WCAG AA text contrast 4.83:1).
 // Literals like the hairline: check-tokens compares textually.
 const CSS_CONSOLE = {
   "console-side": "#1f1f1f",
@@ -27,7 +27,7 @@ const CSS_CONSOLE = {
   "console-side-line": "#333333",
   "console-side-hover": "#ffffff12",
   "console-side-active": "#ffffff1f",
-  "admin-chip": "#f04438",
+  "admin-chip": "#d92d20",
 };
 
 /** Resolved-value :root block appended to tokens.css; throws on a missing path so the build fails closed. */
