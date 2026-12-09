@@ -24,7 +24,6 @@ public final class OpsKeys {
       Set.of(
           "checkout.enabled",
           "payments.enabled",
-          "ads.enabled",
           "ai.enabled",
           "notify.push.enabled",
           "notify.alimtalk.enabled",

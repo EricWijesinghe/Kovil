@@ -24,17 +24,11 @@ export const FLOW_USE: PlaywrightTestOptions = {
   reducedMotion: "reduce",
 };
 
-// Launch-ad "don't show today" key (apps/customer/src/launchAd/launchAdLogic.ts), set to today so the ad does not cover the flow.
-const DAY_FLAG_NAME = ["kovil", "launchAd", "hiddenOn", "v1"].join(".");
-
 /** Annotation carrying the one-line reason a step is fixme'd. Use as the details arg of test.fixme. */
 export const fixme = (reason: string) => ({ annotation: { type: "fixme", description: reason } });
 
-/** Opens a demo route with the launch ad suppressed and asserts the demo export does not 5xx. */
+/** Opens a demo route and asserts the demo export does not 5xx. */
 export async function openDemo(page: Page, path: string): Promise<void> {
-  const d = new Date();
-  const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  await page.addInitScript(([key, value]) => window.localStorage.setItem(key, value), [DAY_FLAG_NAME, today]);
   const response = await page.goto(path);
   expect(response?.status(), `${path} must not 5xx`).toBeLessThan(500);
 }
