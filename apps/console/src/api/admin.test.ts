@@ -17,3 +17,12 @@ describe("admin.setRole", () => {
     expect(send).toHaveBeenCalledWith("PUT", "/v1/admin/users/42/role", { role: "ADMIN", reason: "Quarterly review" });
   });
 });
+
+describe("admin.takedownProduct", () => {
+  it("posts the coded reason and memo to the product takedown endpoint", async () => {
+    const send = vi.fn(async () => undefined);
+    const api = createAdminApi({ send, get: vi.fn() } as unknown as ApiClient);
+    await api.takedownProduct("p-1", { reason: "OTHER", memo: "counterfeit tag" });
+    expect(send).toHaveBeenCalledWith("POST", "/v1/admin/products/p-1/takedown", { reason: "OTHER", memo: "counterfeit tag" });
+  });
+});

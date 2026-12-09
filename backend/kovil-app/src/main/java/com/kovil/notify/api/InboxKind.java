@@ -5,7 +5,8 @@ public enum InboxKind {
   ORDER(NotifyCategory.SERVICE),
   QNA_ANSWER(NotifyCategory.SERVICE),
   DEAL(NotifyCategory.MARKETING),
-  FOLLOWED_SHOP(NotifyCategory.MARKETING);
+  FOLLOWED_SHOP(NotifyCategory.MARKETING),
+  REFUND(NotifyCategory.SERVICE);
 
   private final NotifyCategory category;
 

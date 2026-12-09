@@ -25,14 +25,15 @@ const PAYMENT_METHODS: readonly PaymentFeeMethod[] = ["OVERSEAS_CARD", "DOMESTIC
 const COMMISSION_KEY = ["fee-commission"];
 const PAYMENT_KEY = ["fee-payment-methods"];
 
-type Tab = "commission" | "payment";
+type Tab = "commission" | "payment" | "history";
 
 /** One editable fee line: a category, or a payment method. */
 type FeeLine = {
   key: string;
   label: string;
   rows: FeeHistoryRow[];
-  fallbackBp: number;
+  /** Rate a line without its own version uses (the default rate); null when none exists. */
+  fallbackBp: number | null;
   maxBp: number;
   save: (nextBp: number, effectiveFrom?: string) => Promise<unknown>;
 };
@@ -47,13 +48,15 @@ function FeesView() {
     <>
       <PageTitle>{t("fees.title")}</PageTitle>
       <div role="tablist" className="mb-4 flex flex-wrap gap-2">
-        {(["commission", "payment"] as const).map((k) => (
+        {(["commission", "payment", "history"] as const).map((k) => (
           <Button key={k} variant={k === tab ? "primary" : "ghost"} aria-pressed={k === tab} onClick={() => setTab(k)}>
             {t(`fees.tab.${k}`)}
           </Button>
         ))}
       </div>
-      {tab === "commission" ? <CommissionPanel /> : <PaymentPanel />}
+      {tab === "commission" ? <CommissionPanel /> : null}
+      {tab === "payment" ? <PaymentPanel /> : null}
+      {tab === "history" ? <HistoryTab /> : null}
     </>
   );
 }
@@ -71,11 +74,12 @@ function CommissionPanel() {
   if (q.isError) return <Failed message={errorMessage(q.error)} retryLabel={t("c.retry")} onRetry={() => void q.refetch()} />;
 
   const data = q.data;
-  const fallbackBp = currentBpOf(rowsFor(data, null), 0);
+  const fallbackBp = rowsFor(data, null).find((r) => !r.pending)?.rateBp ?? null;
   const keys: (number | null)[] = [null, ...new Set([...data.map((r) => r.categoryId), ...extra].filter((id): id is number => id !== null))];
+  const slugOf = (key: number | null): string | null => data.find((r) => r.categoryId === key)?.categorySlug ?? null;
   const lines: FeeLine[] = keys.map((key) => ({
     key: String(key),
-    label: key === null ? t("fees.defaultRate") : t("fees.categoryLabel", { id: key }),
+    label: key === null ? t("fees.defaultRate") : categoryName(slugOf(key), key),
     rows: rowsFor(data, key),
     fallbackBp,
     maxBp: MAX_COMMISSION_BP,
@@ -98,20 +102,42 @@ function CommissionPanel() {
         <Field label={t("fees.categoryId")} inputMode="numeric" value={newId} onChange={(e) => setNewId(e.target.value)} />
         <Button variant="ghost" onClick={addCategory}>{t("fees.addCategory")}</Button>
       </Panel>
-      <HistoryPanel
-        items={data.map((r) => ({
-          key: r.id,
-          label: r.categoryId === null ? t("fees.defaultRate") : t("fees.categoryLabel", { id: r.categoryId }),
+    </>
+  );
+}
+
+function HistoryTab() {
+  const commission = useQuery({ queryKey: COMMISSION_KEY, queryFn: () => api.feeCommission() });
+  const payment = useQuery({ queryKey: PAYMENT_KEY, queryFn: () => api.feePaymentMethods() });
+  if (commission.isPending || payment.isPending) return <Loading label={t("c.loading")} />;
+  if (commission.isError) return <Failed message={errorMessage(commission.error)} retryLabel={t("c.retry")} onRetry={() => void commission.refetch()} />;
+  if (payment.isError) return <Failed message={errorMessage(payment.error)} retryLabel={t("c.retry")} onRetry={() => void payment.refetch()} />;
+  return (
+    <HistoryPanel
+      items={[
+        ...commission.data.map((r) => ({
+          key: `c-${r.id}`,
+          label: r.categoryId === null ? t("fees.defaultRate") : categoryName(r.categorySlug, r.categoryId),
           version: r.version,
           rateBp: r.rateBp,
           effectiveFrom: r.effectiveFrom,
           pending: r.pending,
-        }))}
-      />
-      {modal}
-    </>
+        })),
+        ...payment.data.map((r) => ({
+          key: `p-${r.id}`,
+          label: t(`fees.method.${r.method}`),
+          version: r.version,
+          rateBp: r.rateBp,
+          effectiveFrom: r.effectiveFrom,
+          pending: r.pending,
+        })),
+      ]}
+    />
   );
 }
+
+/** Named category from its slug (shop.cat.*), numeric id only when the slug is unknown. */
+const categoryName = (slug: string | null, id: number): string => (slug ? t(`shop.cat.${slug}`) : t("fees.categoryLabel", { id }));
 
 function PaymentPanel() {
   const qc = useQueryClient();
@@ -127,7 +153,7 @@ function PaymentPanel() {
     rows: data
       .filter((r) => r.method === method)
       .map((r) => ({ categoryId: null, rateBp: r.rateBp, effectiveFrom: r.effectiveFrom, pending: r.pending })),
-    fallbackBp: 0,
+    fallbackBp: null,
     maxBp: MAX_PAYMENT_BP,
     save: async (bp, effectiveFrom) => {
       await withStepUp((token) => api.changePaymentFee({ method, rateBp: bp, effectiveFrom }, token), prompt, api.stepUp);
@@ -138,16 +164,6 @@ function PaymentPanel() {
   return (
     <>
       <FeeLines lines={lines} />
-      <HistoryPanel
-        items={data.map((r) => ({
-          key: r.id,
-          label: t(`fees.method.${r.method}`),
-          version: r.version,
-          rateBp: r.rateBp,
-          effectiveFrom: r.effectiveFrom,
-          pending: r.pending,
-        }))}
-      />
       {modal}
     </>
   );
@@ -156,16 +172,31 @@ function PaymentPanel() {
 function FeeLines({ lines }: { lines: FeeLine[] }) {
   const now = new Date();
   return (
-    <ul className="flex flex-col gap-3">
-      {lines.map((line) => (
-        <FeeLineRow key={line.key} line={line} now={now} />
-      ))}
-    </ul>
+    <Panel className="overflow-x-auto">
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="text-left text-dim">
+            <th scope="col">{t("fees.col.category")}</th>
+            <th scope="col">{t("fees.col.current")}</th>
+            <th scope="col">{t("fees.col.next")}</th>
+            <th scope="col">{t("fees.col.date")}</th>
+            <th scope="col">{t("fees.col.status")}</th>
+            <th scope="col" />
+          </tr>
+        </thead>
+        <tbody>
+          {lines.map((line) => (
+            <FeeLineRow key={line.key} line={line} now={now} />
+          ))}
+        </tbody>
+      </table>
+    </Panel>
   );
 }
 
 function FeeLineRow({ line, now }: { line: FeeLine; now: Date }) {
-  const current = currentBpOf(line.rows, line.fallbackBp);
+  const known = line.rows.some((r) => !r.pending) || line.fallbackBp !== null;
+  const current = currentBpOf(line.rows, line.fallbackBp ?? 0);
   const pending = line.rows.find((r) => r.pending);
   const [input, setInput] = useState("");
   const [date, setDate] = useState("");
@@ -173,8 +204,8 @@ function FeeLineRow({ line, now }: { line: FeeLine; now: Date }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const nextBp = percentToBp(input, line.maxBp);
-  const increase = nextBp !== null && isIncrease(current, nextBp);
-  const canSave = nextBp !== null && nextBp !== current && !pending && dateIsValid(current, nextBp, date, now);
+  const increase = nextBp !== null && known && isIncrease(current, nextBp);
+  const canSave = known && nextBp !== null && nextBp !== current && !pending && dateIsValid(current, nextBp, date, now);
 
   const submit = async () => {
     if (nextBp === null) return;
@@ -193,53 +224,65 @@ function FeeLineRow({ line, now }: { line: FeeLine; now: Date }) {
   };
 
   return (
-    <li>
-      <Panel className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="min-w-40 font-medium">{line.label}</span>
-          <span className="tabular-nums">{t("fees.current")}: {bpToPercent(current)} %</span>
-          {pending ? <Badge label={t("fees.pending", { percent: bpToPercent(pending.rateBp), date: pending.effectiveFrom.slice(0, 10) })} /> : null}
-        </div>
-        <div className="flex flex-wrap items-end gap-3">
-          <Field
-            label={t("fees.newRate")}
+    <>
+      <tr className="align-middle">
+        <td className="min-w-40 font-medium">{line.label}</td>
+        <td className="tabular-nums">{known ? `${bpToPercent(current)} %` : "—"}</td>
+        <td>
+          <input
             type="number"
             inputMode="decimal"
             min={0}
             step={0.1}
+            aria-label={t("fees.newRate")}
             value={input}
             disabled={Boolean(pending)}
             onChange={(e) => setInput(e.target.value)}
+            className="w-24 rounded bg-black/[0.05] p-2 tabular-nums"
           />
+        </td>
+        <td>
           {increase ? (
-            <Field
-              label={t("fees.effectiveDate")}
+            <input
               type="date"
+              aria-label={t("fees.effectiveDate")}
               min={earliestIncreaseDate(now)}
               value={date}
-              hint={t("fees.noticeHint")}
               onChange={(e) => setDate(e.target.value)}
+              className="rounded bg-black/[0.05] p-2"
             />
-          ) : null}
+          ) : (
+            <span className="text-dim">{t("fees.now")}</span>
+          )}
+        </td>
+        <td>
+          {pending ? <Badge label={t("fees.pending", { percent: bpToPercent(pending.rateBp), date: pending.effectiveFrom.slice(0, 10) })} /> : <Badge label={t("fees.active")} />}
+        </td>
+        <td>
           <Button disabled={!canSave || busy} onClick={() => setConfirming(true)}>{t("fees.save")}</Button>
-        </div>
-        {confirming && nextBp !== null ? (
-          <div className="flex flex-wrap items-center gap-3">
-            <p className="text-sm">
-              {t("fees.notice", {
-                name: line.label,
-                from: bpToPercent(current),
-                to: bpToPercent(nextBp),
-                date: increase ? date : t("fees.now"),
-              })}
-            </p>
-            <Button variant="ghost" onClick={() => setConfirming(false)}>{t("fees.cancel")}</Button>
-            <Button variant="trust" disabled={busy} onClick={() => void submit()}>{t("fees.confirm")}</Button>
-          </div>
-        ) : null}
-        {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
-      </Panel>
-    </li>
+        </td>
+      </tr>
+      {confirming && nextBp !== null ? (
+        <tr>
+          <td colSpan={6}>
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="text-sm">
+                {t("fees.notice", {
+                  name: line.label,
+                  from: bpToPercent(current),
+                  to: bpToPercent(nextBp),
+                  date: increase ? date : t("fees.now"),
+                })}
+              </p>
+              <p className="text-sm text-dim">{t("fees.sellerNotice")}</p>
+              <Button variant="ghost" onClick={() => setConfirming(false)}>{t("fees.cancel")}</Button>
+              <Button variant="trust" disabled={busy} onClick={() => void submit()}>{t("fees.confirm")}</Button>
+            </div>
+            {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
+          </td>
+        </tr>
+      ) : null}
+    </>
   );
 }
 

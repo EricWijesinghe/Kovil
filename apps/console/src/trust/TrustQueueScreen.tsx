@@ -1,16 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { createApiClient } from "../api/client";
 import { errorMessage } from "../api/errors";
-import { env } from "../api/instance";
-import { createTrustApi, type ReportDecision, type ReportView } from "../api/trust";
+import type { ReportDecisionBody, ReportView } from "../api/trust";
+import { PRODUCT_TAKEDOWN_REASONS, type ProductTakedownReason } from "../ops/productDeleteRules";
 import { t } from "../i18n/useT";
 import { Gate } from "../ui/Gate";
 import { Badge, Button, Failed, Loading, Muted, PageTitle, Panel, TextArea } from "../ui/primitives";
-import { canDecideReport, hasText } from "./trustRules";
+import { actionKindFor, canDecideReport, canRemoveProduct, hasText } from "./trustRules";
 import { SanctionPanel } from "./SanctionPanel";
-
-const trustApi = createTrustApi(createApiClient(env, navigator.language));
+import { trustApi } from "./trustApi";
 
 export function TrustQueueScreen() {
   return (
@@ -43,30 +41,51 @@ function TrustQueueView() {
 
 function ReportRow({ report }: { report: ReportView }) {
   const [note, setNote] = useState("");
+  const [takedownReason, setTakedownReason] = useState<ProductTakedownReason | "">("");
   const qc = useQueryClient();
   const decide = useMutation({
-    mutationFn: (decision: ReportDecision) => trustApi.decideReport(report.id, decision, note.trim()),
+    mutationFn: (body: ReportDecisionBody) => trustApi.decideReport(report.id, body),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["trust-reports"] }),
   });
+  const reason = note.trim();
+  const dismiss = () => decide.mutate({ decision: "DISMISS" });
+  const isProduct = report.subjectType === "PRODUCT";
+  const act = () =>
+    decide.mutate({
+      decision: "ACTION",
+      kind: actionKindFor(report.subjectType),
+      reason,
+      ...(isProduct ? { takedownReason } : {}),
+    });
   const open = canDecideReport(report.status);
+  const canAct = isProduct ? canRemoveProduct(takedownReason, note) : hasText(note);
 
   return (
     <Panel className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm tabular-nums">
-          {t(`trust.target.${report.targetType}`)} · {report.targetId.slice(0, 8)} · {report.reason}
+          {t(`trust.target.${report.subjectType}`)} · {report.targetPublicId.slice(0, 8)} · {t(`trust.reasonCode.${report.reason}`)}
         </span>
         <Badge label={t(`trust.reportStatus.${report.status}`)} />
       </div>
       {open ? (
         <>
+          {isProduct ? (
+            <label className="flex flex-col text-sm">
+              {t("review.takedownReason")}
+              <select aria-label={t("review.takedownReason")} value={takedownReason} onChange={(e) => setTakedownReason(e.target.value as ProductTakedownReason | "")} className="rounded bg-black/[0.05] p-2">
+                <option value="">—</option>
+                {PRODUCT_TAKEDOWN_REASONS.map((r) => <option key={r} value={r}>{t(`productDelete.reasons.${r}`)}</option>)}
+              </select>
+            </label>
+          ) : null}
           <TextArea label={t("trust.note")} value={note} onChange={(e) => setNote(e.target.value)} />
           <div className="flex flex-wrap gap-2">
-            <Button variant="ghost" disabled={decide.isPending || !hasText(note)} onClick={() => decide.mutate("DISMISS")}>
-              {t("trust.dismiss")}
+            <Button variant="ghost" disabled={decide.isPending} onClick={dismiss}>
+              {t("trust.keepReport")}
             </Button>
-            <Button variant="danger" disabled={decide.isPending || !hasText(note)} onClick={() => decide.mutate("SANCTION")}>
-              {t("trust.sanction")}
+            <Button variant="danger" disabled={decide.isPending || !canAct} onClick={act}>
+              {t(report.subjectType === "PRODUCT" ? "trust.deleteProduct" : "trust.suspendUser")}
             </Button>
           </div>
         </>

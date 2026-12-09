@@ -3,7 +3,7 @@ import { tokenCss } from "./tokens";
 
 describe("tokenCss", () => {
   it("emits color tokens as custom properties", () => {
-    expect(tokenCss).toContain("--k-color-page: #FFFFFF;");
+    expect(tokenCss).toContain("--k-color-light-bg: #FFFFFF;");
   });
 
   it("resolves alias references to concrete colours", () => {
@@ -12,8 +12,9 @@ describe("tokenCss", () => {
     expect(tokenCss.slice(":root{".length)).not.toContain("{");
   });
 
-  it("adds px units to blur and radius dimensions only", () => {
-    expect(tokenCss).toContain("--k-blur-glass: 20px;");
+  it("adds px units to radius dimensions only and drops the blur token", () => {
+    expect(tokenCss).toContain("--k-radius-lg: 10px;");
+    expect(tokenCss).not.toContain("--k-blur-");
     expect(tokenCss).toContain("--k-motion-spring-damping: 18;");
   });
 });

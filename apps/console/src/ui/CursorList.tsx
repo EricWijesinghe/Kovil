@@ -22,18 +22,26 @@ export function CursorList<T>({ queryKey, fetchPage, renderItem, emptyLabel }: P
   });
   if (q.isPending) return <Loading label={t("c.loading")} />;
   if (q.isError) return <Failed message={errorMessage(q.error)} retryLabel={t("c.retry")} onRetry={() => void q.refetch()} />;
-  const items = q.data.pages.flatMap((p) => p.items);
-  if (items.length === 0) return <Muted>{emptyLabel}</Muted>;
+  const loaded = q.data.pages.flatMap((p) => p.items);
+  const more = q.hasNextPage ? (
+    <Button variant="ghost" disabled={q.isFetchingNextPage} onClick={() => void q.fetchNextPage()}>
+      {t("cn.more")}
+    </Button>
+  ) : null;
+  if (loaded.length === 0) {
+    return (
+      <div className="flex flex-col gap-3">
+        <Muted>{emptyLabel}</Muted>
+        {more}
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-3">
-      {items.map((item, i) => (
+      {loaded.map((item, i) => (
         <div key={i}>{renderItem(item)}</div>
       ))}
-      {q.hasNextPage ? (
-        <Button variant="ghost" disabled={q.isFetchingNextPage} onClick={() => void q.fetchNextPage()}>
-          {t("cn.more")}
-        </Button>
-      ) : null}
+      {more}
     </div>
   );
 }

@@ -2,6 +2,7 @@ package com.kovil.settlement.internal;
 
 import com.kovil.audit.AuditEvent;
 import com.kovil.audit.AuditWriter;
+import com.kovil.settlement.api.CommissionChanged;
 import com.kovil.settlement.api.FeePolicyDtos.CommissionChangeRequest;
 import com.kovil.settlement.api.FeePolicyDtos.FeeChangeResult;
 import com.kovil.settlement.api.FeePolicyDtos.FeeVersionView;
@@ -14,6 +15,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,18 +34,21 @@ public class FeePolicyAdminService {
   private final AuditWriter audit;
   private final Clock clock;
   private final StepUpVerifier stepUp;
+  private final ApplicationEventPublisher events;
 
   FeePolicyAdminService(
       FeePolicyAdminRepository repository,
       FeePolicyRepository policies,
       AuditWriter audit,
       Clock clock,
-      StepUpVerifier stepUp) {
+      StepUpVerifier stepUp,
+      ApplicationEventPublisher events) {
     this.stepUp = stepUp;
     this.repository = repository;
     this.policies = policies;
     this.audit = audit;
     this.clock = clock;
+    this.events = events;
   }
 
   public List<FeeVersionView> commissionHistory() {
@@ -77,6 +82,7 @@ public class FeePolicyAdminService {
     repository.insertCommission(
         id, version, categoryId, request.rateBp(), current.pgPassThroughBp(), effectiveFrom);
     audit.append(auditEvent(actor, COMMISSION_CHANGED, TARGET_COMMISSION, id));
+    events.publishEvent(new CommissionChanged(categoryId, request.rateBp(), effectiveFrom));
     return new FeeChangeResult(id, version, effectiveFrom);
   }
 
