@@ -2403,16 +2403,7 @@
     "confirm": "Save and send notice",
     "history": "Rate history",
     "historyEmpty": "No rate versions yet.",
-    "scheduled": "(scheduled)",
-    "col": {
-      "category": "Category",
-      "current": "Current rate",
-      "next": "New rate",
-      "date": "Effective",
-      "status": "Status"
-    },
-    "active": "Active",
-    "sellerNotice": "On save, sellers in this scope get a notice and AlimTalk."
+    "scheduled": "(scheduled)"
   },
   "productDelete": {
     "open": "Delete",
@@ -2430,9 +2421,7 @@
       "IMAGE_THEFT": "Image theft",
       "PRICING_ERROR": "Pricing error",
       "OTHER": "Other"
-    },
-    "memoExample": "Photos copied from another seller's listing. Please upload your own photos.",
-    "warning": "The product disappears from the storefront at once. Orders in progress are kept."
+    }
   },
   "recoAdmin": {
     "title": "Recommendation settings",
@@ -2459,23 +2448,5 @@
       "exploreEvery": "exploration ratio must be a whole number from 2 to 20",
       "newExposureDays": "exposure days must be a whole number from 1 to 30"
     }
-  },
-  "review": {
-    "tabRegistered": "Registered today",
-    "tabEdited": "Edited today",
-    "tabReported": "Reported products",
-    "reportedAt": "Reported",
-    "product": "Product",
-    "seller": "Seller",
-    "reasons": "Reasons",
-    "reportCount": "Reports",
-    "decide": "Decide",
-    "reportedEmpty": "No open product reports.",
-    "editedEmpty": "No products edited on this day.",
-    "takedownReason": "Takedown reason (required)",
-    "note": "Note to seller (required)",
-    "keep": "Keep",
-    "remove": "Delete product",
-    "loadFailed": "Could not load the product."
   }
 }

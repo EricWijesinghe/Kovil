@@ -2403,16 +2403,7 @@
     "confirm": "저장·발송",
     "history": "요율 변경 이력",
     "historyEmpty": "아직 변경 이력이 없어요.",
-    "scheduled": "(예정)",
-    "col": {
-      "category": "카테고리",
-      "current": "현재 요율",
-      "next": "새 요율",
-      "date": "적용일",
-      "status": "상태"
-    },
-    "active": "적용 중",
-    "sellerNotice": "저장하면 해당 범위 판매자에게 공지와 알림톡이 발송됩니다."
+    "scheduled": "(예정)"
   },
   "productDelete": {
     "open": "삭제",
@@ -2430,9 +2421,7 @@
       "IMAGE_THEFT": "이미지 도용",
       "PRICING_ERROR": "가격 오류",
       "OTHER": "기타"
-    },
-    "memoExample": "다른 판매자의 상품 사진을 무단으로 사용했습니다. 본인이 직접 촬영한 사진으로 다시 등록해 주세요.",
-    "warning": "상품이 즉시 노출에서 사라집니다. 진행 중인 주문은 유지됩니다."
+    }
   },
   "recoAdmin": {
     "title": "추천 설정",
@@ -2459,23 +2448,5 @@
       "exploreEvery": "탐험 비율은 2~20 사이의 정수여야 함",
       "newExposureDays": "노출 기간은 1~30 사이의 정수여야 함"
     }
-  },
-  "review": {
-    "tabRegistered": "오늘 등록",
-    "tabEdited": "오늘 수정",
-    "tabReported": "신고 상품",
-    "reportedAt": "신고일",
-    "product": "상품",
-    "seller": "판매자",
-    "reasons": "사유",
-    "reportCount": "신고 수",
-    "decide": "유지·삭제",
-    "reportedEmpty": "처리 대기 중인 상품 신고가 없습니다.",
-    "editedEmpty": "오늘 수정된 상품이 없습니다.",
-    "takedownReason": "삭제 사유 (필수)",
-    "note": "판매자 전달 메모 (필수)",
-    "keep": "유지",
-    "remove": "상품 삭제",
-    "loadFailed": "상품을 불러오지 못했습니다."
   }
 }
