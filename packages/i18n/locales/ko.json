@@ -352,7 +352,6 @@
     "curated": "추천 상품",
     "tagline": "새로운 핏, 합리적인 가격",
     "seeNew": "신상품 보기",
-    "bannerSlot": "캠페인 배너",
     "empty": "아직 상품이 없습니다",
     "loadError": "불러오지 못했습니다. 연결을 확인해 주세요.",
     "retry": "다시 시도",
@@ -468,7 +467,8 @@
     },
     "address": "주소",
     "contact": "연락처",
-    "forReference": "인치 값은 참고용입니다."
+    "forReference": "인치 값은 참고용입니다.",
+    "bannerSlot": "캠페인 배너"
   },
   "auth": {
     "signIn": "로그인",
@@ -2632,6 +2632,29 @@
       "original": "원문 · 영어로 보기"
     }
   },
+  "dash.kpi.delayedReplyChats": "답변 지연 채팅",
+  "dash.kpi.helpRequests": "도움 요청",
+  "dash.kpi.trackingAnomalies": "배송 추적 이상",
+  "dash.kpi.reportedPosts": "신고 게시글",
+  "dash.kpi.sellerApplications": "판매자 신청",
+  "dash.trend.title": "최근 14일",
+  "dash.trend.aria": "최근 14일 일별 건수 선 그래프",
+  "security.title": "보안 설정",
+  "security.totp.title": "인증 앱 (TOTP)",
+  "security.totp.intro": "인증 앱으로 QR 코드를 스캔한 뒤 앱에 표시된 6자리 코드를 입력하세요.",
+  "security.totp.qrAlt": "인증 앱용 QR 코드",
+  "security.totp.start": "설정 시작",
+  "security.totp.secret": "수동 입력 키",
+  "security.totp.code": "6자리 코드",
+  "security.totp.confirm": "확인 후 사용",
+  "security.totp.enabled": "이 계정은 인증 앱이 켜져 있습니다.",
+  "security.recovery.title": "복구 코드",
+  "security.recovery.intro": "각 코드는 한 번만 사용할 수 있으며, 인증 앱을 쓸 수 없을 때 로그인에 씁니다. 안전하게 보관하세요. 지금만 표시됩니다.",
+  "security.recovery.done": "코드를 저장했습니다",
+  "security.passkey.title": "패스키",
+  "security.passkey.intro": "이 기기의 지문, 얼굴 인식 또는 보안 키로 로그인합니다.",
+  "security.passkey.add": "패스키 등록",
+  "security.passkey.done": "패스키가 등록되었습니다.",
   "ao": {
     "tab": {
       "all": "전체 주문",

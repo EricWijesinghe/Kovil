@@ -110,7 +110,7 @@ export default function CheckoutScreen() {
   };
 
   return (
-    <Screen calm>
+    <Screen>
       <Txt variant="title">{t("order.checkout")}</Txt>
       <Txt variant="bodyLg">{t("order.address")}</Txt>
       {token ? <AddressPicker token={token} selectedId={addressId} onSelect={(a) => setAddressId(a.id)} /> : null}
