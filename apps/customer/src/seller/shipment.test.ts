@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canMarkPreparing, canMarkShipped, validateShipment } from "./shipment";
+import { canMarkItemShipped, canMarkPreparing, canMarkShipped, validateShipment } from "./shipment";
 
 describe("validateShipment", () => {
   it("accepts a registry carrier code and alphanumeric tracking", () => {
@@ -18,5 +18,13 @@ describe("validateShipment", () => {
     expect(canMarkPreparing({ status: "PREPARING" })).toBe(false);
     expect(canMarkShipped({ status: "PREPARING" })).toBe(true);
     expect(canMarkShipped({ status: "SHIPPED" })).toBe(false);
+  });
+
+  it("ships an item alone only while the group is PREPARING and the item has no waybill", () => {
+    const open = { shipment: null };
+    const shipped = { shipment: { carrierCode: "CJ", trackingNo: "1", shippedAt: "2026-12-10T00:00:00Z" } };
+    expect(canMarkItemShipped({ status: "PREPARING" }, open)).toBe(true);
+    expect(canMarkItemShipped({ status: "PREPARING" }, shipped)).toBe(false);
+    expect(canMarkItemShipped({ status: "PAID" }, open)).toBe(false);
   });
 });

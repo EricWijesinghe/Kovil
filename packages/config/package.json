@@ -14,6 +14,7 @@
     "./prettier": "./prettier.config.mjs",
     "./tsconfig.base.json": "./tsconfig.base.json",
     "./eslint-logical-styles": "./eslint-logical-styles.mjs",
+    "./copyright": "./copyright.ts",
     "./live": "./live/index.ts",
     "./live-client": "./live/client.ts"
   },
