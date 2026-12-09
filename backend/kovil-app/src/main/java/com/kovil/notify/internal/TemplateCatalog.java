@@ -81,6 +81,11 @@ final class TemplateCatalog {
         TemplateKey.PRODUCT_TAKEN_DOWN,
         new Template(
             "[코빌] 상품 삭제 안내", "「{productTitle}」 상품이 삭제되었습니다. 사유: {reason}. 고쳐서 다시 등록할 수 있어요"));
+    map.put(
+        TemplateKey.FEE_RATE_CHANGED,
+        new Template(
+            "[코빌] 수수료 요율 변경 안내",
+            "{scope} 요율이 {rate}%로 바뀌어요. 적용일 {effectiveDate}. 적용일 이전 주문은 기존 요율로 정산돼요"));
     return Map.copyOf(map);
   }
 
@@ -143,6 +148,11 @@ final class TemplateCatalog {
         new Template(
             "[Kovil] Product removed",
             "\"{productTitle}\" was removed. Reason: {reason}. You can fix it and register again"));
+    map.put(
+        TemplateKey.FEE_RATE_CHANGED,
+        new Template(
+            "[Kovil] Fee rate change",
+            "{scope} rate changes to {rate}% from {effectiveDate}. Orders placed before that date keep the previous rate."));
     return Map.copyOf(map);
   }
 }

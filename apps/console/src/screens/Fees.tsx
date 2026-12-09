@@ -103,6 +103,8 @@ function CommissionPanel() {
           rateBp: r.rateBp,
           effectiveFrom: r.effectiveFrom,
           pending: r.pending,
+          changedBy: r.changedBy,
+          changedAt: r.changedAt,
         }))}
       />
     </>
@@ -141,8 +143,12 @@ function PaymentPanel() {
           rateBp: r.rateBp,
           effectiveFrom: r.effectiveFrom,
           pending: r.pending,
+          changedBy: r.changedBy,
+          changedAt: r.changedAt,
         }))}
       />
+      <Muted>{t("fees.payNote")}</Muted>
+      <Muted>{t("fees.payDeduct")}</Muted>
     </>
   );
 }
@@ -218,17 +224,38 @@ function FeeLineRow({ line, now }: { line: FeeLine; now: Date }) {
           <Button disabled={!canSave || busy} onClick={() => setConfirming(true)}>{t("fees.save")}</Button>
         </div>
         {confirming && nextBp !== null ? (
-          <div className="flex flex-wrap items-center gap-3">
-            <p className="text-sm">
-              {t("fees.notice", {
-                name: line.label,
-                from: bpToPercent(current),
-                to: bpToPercent(nextBp),
-                date: increase ? date : t("fees.now"),
-              })}
-            </p>
-            <Button variant="ghost" onClick={() => setConfirming(false)}>{t("fees.cancel")}</Button>
-            <Button variant="trust" disabled={busy} onClick={() => void submit()}>{t("fees.confirm")}</Button>
+          <div className="flex flex-col gap-3 rounded-sm border border-line p-3">
+            <table className="w-full text-sm tabular-nums">
+              <thead>
+                <tr className="text-start">
+                  <th scope="col" className="text-start font-medium">{t("fees.col.item")}</th>
+                  <th scope="col" className="text-start font-medium">{t("fees.col.change")}</th>
+                  <th scope="col" className="text-start font-medium">{t("fees.col.effective")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>{line.label}</td>
+                  <td>{bpToPercent(current)} % → {bpToPercent(nextBp)} %</td>
+                  <td>{increase ? date : t("fees.now")}</td>
+                </tr>
+              </tbody>
+            </table>
+            <div>
+              <p className="text-xs font-medium">{t("fees.previewTitle")}</p>
+              <p className="text-sm">
+                {t("fees.notice", {
+                  name: line.label,
+                  from: bpToPercent(current),
+                  to: bpToPercent(nextBp),
+                  date: increase ? date : t("fees.now"),
+                })}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button variant="ghost" onClick={() => setConfirming(false)}>{t("fees.cancel")}</Button>
+              <Button variant="trust" disabled={busy} onClick={() => void submit()}>{t("fees.confirm")}</Button>
+            </div>
           </div>
         ) : null}
         {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
@@ -237,7 +264,16 @@ function FeeLineRow({ line, now }: { line: FeeLine; now: Date }) {
   );
 }
 
-type HistoryItem = { key: string; label: string; version: number; rateBp: number; effectiveFrom: string; pending: boolean };
+type HistoryItem = {
+  key: string;
+  label: string;
+  version: number;
+  rateBp: number;
+  effectiveFrom: string;
+  pending: boolean;
+  changedBy: number | null;
+  changedAt: string | null;
+};
 
 function HistoryPanel({ items }: { items: HistoryItem[] }) {
   return (
@@ -248,6 +284,8 @@ function HistoryPanel({ items }: { items: HistoryItem[] }) {
         {items.map((h) => (
           <li key={h.key}>
             {h.label} · v{h.version} · {bpToPercent(h.rateBp)} % · {h.effectiveFrom.slice(0, 10)}
+            {h.changedBy !== null ? <span className="ms-2">{t("fees.changedBy", { id: h.changedBy })}</span> : null}
+            {h.changedAt !== null ? <span className="ms-2">{t("fees.changedOn", { date: h.changedAt.slice(0, 10) })}</span> : null}
             {h.pending ? <span className="ms-2">{t("fees.scheduled")}</span> : null}
           </li>
         ))}

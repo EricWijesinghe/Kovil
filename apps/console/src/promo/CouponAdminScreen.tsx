@@ -5,11 +5,12 @@ import { errorMessage } from "../api/errors";
 import { Gate } from "../ui/Gate";
 import { Button, Failed, Field, Loading, Muted, PageTitle, Panel } from "../ui/primitives";
 import { t } from "../i18n/useT";
-import { type CouponForm, parseUserIds, toCreateRequest, validateCouponForm } from "./couponRules";
+import { type CouponForm, endsAtFromStart, parseUserIds, toCreateRequest, validateCouponForm } from "./couponRules";
 import { PROMO_QUERY_KEY as QUERY_KEY, promoApi } from "./promoClient";
 import { SellerCouponReview } from "./SellerCouponReview";
 
 type CouponTab = "all" | "seller";
+const RELATIVE_VALIDITY_DAYS = 30;
 const EMPTY_FORM: CouponForm = {
   name: "", code: "", funding: "PLATFORM", sellerUserId: "", kind: "FIXED", value: "", percent: "", cap: "",
   minSpend: "", startsAt: "", endsAt: "", perUserLimit: "", totalQuota: "",
@@ -36,8 +37,9 @@ function CouponAdmin() {
         <div className="flex flex-col gap-4">
           <CouponCreateForm onCreated={setCreated} />
           {created ? <Muted>{t("promo.admin.generatedCode", { code: created.code })}</Muted> : null}
-          {list.isPending ? <Loading label={t("cn.loading")} /> : null}
-          {list.isError ? <Failed message={errorMessage(list.error)} retryLabel={t("cn.retry")} onRetry={() => void list.refetch()} /> : null}
+          {list.isPending ? <Loading label={t("c.loading")} /> : null}
+          {list.isError ? <Failed message={errorMessage(list.error)} retryLabel={t("c.retry")} onRetry={() => void list.refetch()} /> : null}
+          {list.data?.length === 0 ? <Muted>{t("promo.admin.empty")}</Muted> : null}
           {list.data?.map((c) => <CouponRow key={c.id} coupon={c} />)}
         </div>
       ) : null}
@@ -49,6 +51,7 @@ function CouponCreateForm({ onCreated }: { onCreated: (c: CreatedCoupon) => void
   const qc = useQueryClient();
   const [form, setForm] = useState<CouponForm>(EMPTY_FORM);
   const [errors, setErrors] = useState<string[]>([]);
+  const [relative, setRelative] = useState(false);
   const create = useMutation({
     mutationFn: (f: CouponForm) => promoApi.create(toCreateRequest(f)),
     onSuccess: (res) => {
@@ -60,9 +63,10 @@ function CouponCreateForm({ onCreated }: { onCreated: (c: CreatedCoupon) => void
   const set = (k: keyof CouponForm) => (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setForm({ ...form, [k]: e.target.value });
   const submit = () => {
-    const problems = validateCouponForm(form);
+    const effective = relative ? { ...form, endsAt: endsAtFromStart(form.startsAt, RELATIVE_VALIDITY_DAYS) } : form;
+    const problems = validateCouponForm(effective);
     setErrors(problems);
-    if (problems.length === 0) create.mutate(form);
+    if (problems.length === 0) create.mutate(effective);
   };
   return (
     <Panel>
@@ -71,17 +75,16 @@ function CouponCreateForm({ onCreated }: { onCreated: (c: CreatedCoupon) => void
         <Field label={t("promo.admin.code")} value={form.code} onChange={set("code")} />
         <label className="flex flex-col gap-1.5 text-sm">
           <span className="font-medium text-ink">{t("promo.admin.funding")}</span>
-          <select className="glass min-h-11 px-3 text-ink" value={form.funding} onChange={set("funding")}>
-            <option value="PLATFORM">PLATFORM</option>
-            <option value="SELLER">SELLER</option>
+          {/* Admin-issued coupons are always Kovil-funded (A-11); seller coupons are reviewed on the seller tab. */}
+          <select className="glass min-h-11 px-3 text-ink" value="PLATFORM" disabled>
+            <option value="PLATFORM">{t("promo.admin.fundingPlatform")}</option>
           </select>
         </label>
-        {form.funding === "SELLER" ? <Field label={t("promo.admin.sellerUserId")} value={form.sellerUserId} onChange={set("sellerUserId")} /> : null}
         <label className="flex flex-col gap-1.5 text-sm">
           <span className="font-medium text-ink">{t("promo.admin.kind")}</span>
           <select className="glass min-h-11 px-3 text-ink" value={form.kind} onChange={set("kind")}>
-            <option value="FIXED">FIXED</option>
-            <option value="PERCENT">PERCENT</option>
+            <option value="FIXED">{t("promo.admin.kindFixed")}</option>
+            <option value="PERCENT">{t("promo.admin.kindPercent")}</option>
           </select>
         </label>
         {form.kind === "FIXED" ? <Field label={t("promo.admin.value")} inputMode="numeric" value={form.value} onChange={set("value")} /> : null}
@@ -89,11 +92,16 @@ function CouponCreateForm({ onCreated }: { onCreated: (c: CreatedCoupon) => void
         {form.kind === "PERCENT" ? <Field label={t("promo.admin.cap")} inputMode="numeric" value={form.cap} onChange={set("cap")} /> : null}
         <Field label={t("promo.admin.minSpend")} inputMode="numeric" value={form.minSpend} onChange={set("minSpend")} />
         <Field label={t("promo.admin.startsAt")} type="datetime-local" value={form.startsAt} onChange={set("startsAt")} />
-        <Field label={t("promo.admin.endsAt")} type="datetime-local" value={form.endsAt} onChange={set("endsAt")} />
+        <label className="flex flex-col gap-1.5 text-sm">
+          <span className="font-medium text-ink">{t("promo.admin.relativeValidity")}</span>
+          <input type="checkbox" className="size-5" checked={relative} onChange={(e) => setRelative(e.target.checked)} />
+          <Muted>{t("promo.admin.relativeHint", { days: RELATIVE_VALIDITY_DAYS })}</Muted>
+        </label>
+        {relative ? null : <Field label={t("promo.admin.endsAt")} type="datetime-local" value={form.endsAt} onChange={set("endsAt")} />}
         <Field label={t("promo.admin.perUserLimit")} inputMode="numeric" value={form.perUserLimit} onChange={set("perUserLimit")} />
         <Field label={t("promo.admin.totalQuota")} inputMode="numeric" value={form.totalQuota} onChange={set("totalQuota")} />
       </div>
-      {errors.length > 0 ? <Muted>{errors.join(", ")}</Muted> : null}
+      {errors.length > 0 ? <Muted>{errors.map((k) => t(`promo.admin.error.${k}`)).join(", ")}</Muted> : null}
       {create.isError ? <Muted>{errorMessage(create.error)}</Muted> : null}
       <div className="mt-3">
         <Button onClick={submit} disabled={create.isPending}>{t("promo.admin.create")}</Button>
@@ -120,7 +128,7 @@ function CouponRow({ coupon }: { coupon: CouponView }) {
     <Panel>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="font-medium text-ink">{coupon.name} · {coupon.funding} · {coupon.kind}</p>
+          <p className="font-medium text-ink">{coupon.name} · {t(`promo.admin.fundingLabel.${coupon.funding}`)} · {t(`promo.admin.kindLabel.${coupon.kind}`)}</p>
           <Muted>{t("promo.admin.redeemed", { used: coupon.redeemedCount, quota: coupon.totalQuota ?? "∞" })} · {coupon.status}</Muted>
         </div>
         {coupon.status !== "STOPPED" ? (

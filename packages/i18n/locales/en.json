@@ -1285,13 +1285,58 @@
       "perUserLimit": "Per-user limit",
       "totalQuota": "Total quota (blank = unlimited)",
       "sellerUserId": "Seller user ID",
-      "generatedCode": "Coupon code (shown once): {{code}}",
+      "generatedCode": "Coupon code (shown once): {code}",
       "pause": "Pause",
       "resume": "Resume",
       "issue": "Issue to users",
       "userIds": "User IDs (comma separated)",
-      "issued": "Issued to {{count}} users",
-      "redeemed": "Used {{used}} / {{quota}}"
+      "issued": "Issued to {count} users",
+      "redeemed": "Used {used} / {quota}",
+      "fundingPlatform": "Kovil (admin-issued)",
+      "kindFixed": "Fixed amount",
+      "kindPercent": "Percent",
+      "fundingLabel": {
+        "PLATFORM": "Kovil-funded",
+        "SELLER": "Seller-funded"
+      },
+      "kindLabel": {
+        "FIXED": "Fixed amount",
+        "PERCENT": "Percent"
+      },
+      "relativeValidity": "Period",
+      "relativeHint": "{days} days from start (instead of an end date)",
+      "empty": "No coupons yet.",
+      "error": {
+        "name": "Enter a name (up to 120 characters)",
+        "code": "Code: 4-32 letters or digits",
+        "sellerUserId": "Enter a seller user ID",
+        "value": "Enter an amount above 0",
+        "percent": "Percent must be 1 to 100",
+        "cap": "Enter a cap above 0",
+        "minSpend": "Min. spend must be 0 or more",
+        "dates": "End must be after start",
+        "perUserLimit": "Per-user limit must be above 0",
+        "totalQuota": "Total quota must be above 0"
+      }
+    },
+    "review": {
+      "tabAll": "All coupons",
+      "tabSeller": "Seller review",
+      "alert": "Seller coupons are over {threshold}% of active coupons. Review before approving more.",
+      "share": "{seller} of {active} active coupons are seller-funded ({share}%).",
+      "empty": "No seller coupons yet.",
+      "seller": "Seller {id}",
+      "stop": "Stop coupon",
+      "stopped": "Stopped",
+      "stopConfirm": "Stop \"{name}\"? A stopped coupon cannot be claimed, applied or resumed."
+    },
+    "stacking": {
+      "title": "Duplicate coupon rule",
+      "onePerFunding": "One platform + one seller coupon",
+      "allowDuplicates": "Allow duplicate coupons",
+      "save": "Save rule",
+      "hint": "Applies to checkout previews and new reservations.",
+      "saved": "Duplicate coupon rule saved."
     }
   },
   "recs": {
@@ -2403,7 +2448,17 @@
     "confirm": "Save and send notice",
     "history": "Rate history",
     "historyEmpty": "No rate versions yet.",
-    "scheduled": "(scheduled)"
+    "scheduled": "(scheduled)",
+    "col": {
+      "item": "Item",
+      "change": "Change",
+      "effective": "Effective"
+    },
+    "previewTitle": "Seller notice preview (sent automatically)",
+    "changedBy": "by admin #{id}",
+    "changedOn": "changed {date}",
+    "payNote": "Buyers pay no extra amount. Overseas card is always charged separately.",
+    "payDeduct": "Deducted from seller settlement by payment method."
   },
   "productDelete": {
     "open": "Delete",

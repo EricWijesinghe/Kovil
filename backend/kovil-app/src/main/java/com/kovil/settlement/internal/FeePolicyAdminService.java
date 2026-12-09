@@ -7,12 +7,14 @@ import com.kovil.settlement.api.FeePolicyDtos.FeeChangeResult;
 import com.kovil.settlement.api.FeePolicyDtos.FeeVersionView;
 import com.kovil.settlement.api.FeePolicyDtos.PaymentFeeChangeRequest;
 import com.kovil.settlement.api.FeePolicyDtos.PaymentFeeView;
+import com.kovil.settlement.api.FeeRateChanged;
 import com.kovil.shared.error.ProblemException;
 import com.kovil.shared.security.Actor;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,16 +31,19 @@ public class FeePolicyAdminService {
   private final FeePolicyRepository policies;
   private final AuditWriter audit;
   private final Clock clock;
+  private final ApplicationEventPublisher events;
 
   FeePolicyAdminService(
       FeePolicyAdminRepository repository,
       FeePolicyRepository policies,
       AuditWriter audit,
-      Clock clock) {
+      Clock clock,
+      ApplicationEventPublisher events) {
     this.repository = repository;
     this.policies = policies;
     this.audit = audit;
     this.clock = clock;
+    this.events = events;
   }
 
   public List<FeeVersionView> commissionHistory() {
@@ -68,8 +73,19 @@ public class FeePolicyAdminService {
     int version = repository.nextCommissionVersion(categoryId);
     UUID id = UUID.randomUUID();
     repository.insertCommission(
-        id, version, categoryId, request.rateBp(), current.pgPassThroughBp(), effectiveFrom);
+        id,
+        version,
+        categoryId,
+        request.rateBp(),
+        current.pgPassThroughBp(),
+        effectiveFrom,
+        actor.userId(),
+        now);
     audit.append(auditEvent(actor, COMMISSION_CHANGED, TARGET_COMMISSION, id));
+    String scope = categoryId == null ? "DEFAULT" : "CATEGORY:" + categoryId;
+    events.publishEvent(
+        new FeeRateChanged(
+            scope, request.rateBp(), effectiveFrom, repository.sellersAffected(categoryId)));
     return new FeeChangeResult(id, version, effectiveFrom);
   }
 
@@ -90,8 +106,12 @@ public class FeePolicyAdminService {
         FeeChangeRules.effectiveFor(currentBp, request.rateBp(), request.effectiveFrom(), now);
     int version = repository.nextPaymentVersion(method);
     UUID id = UUID.randomUUID();
-    repository.insertPayment(id, version, method, request.rateBp(), effectiveFrom);
+    repository.insertPayment(
+        id, version, method, request.rateBp(), effectiveFrom, actor.userId(), now);
     audit.append(auditEvent(actor, PAYMENT_CHANGED, TARGET_PAYMENT, id));
+    events.publishEvent(
+        new FeeRateChanged(
+            method, request.rateBp(), effectiveFrom, repository.sellersAffected(null)));
     return new FeeChangeResult(id, version, effectiveFrom);
   }
 
