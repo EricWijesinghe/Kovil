@@ -28,7 +28,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="chat" options={{ title: t("chat.tab") }} />
       {/* Prototype v1.3 has five tabs; cart opens from the header bag, the route stays. */}
       <Tabs.Screen name="cart" options={{ title: t("shop.cart"), href: null }} />
-      <Tabs.Screen name="profile" options={{ title: t("shop.account") }} />
+      <Tabs.Screen name="profile" options={{ title: t("shop.tabMy") }} />
     </Tabs>
   );
 }
