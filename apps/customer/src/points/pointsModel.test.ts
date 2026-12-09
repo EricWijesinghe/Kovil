@@ -20,6 +20,13 @@ describe("matchesFilter", () => {
     expect(matchesFilter("EARN_CHECKIN", "USED")).toBe(false);
   });
 
+  it("groups reclaimed and restored movements under recovered", () => {
+    expect(matchesFilter("REVERSE_EARN", "RECOVERED")).toBe(true);
+    expect(matchesFilter("RESTORE_SPEND", "RECOVERED")).toBe(true);
+    expect(matchesFilter("EARN_REVIEW", "RECOVERED")).toBe(false);
+    expect(matchesFilter("REVERSE_EARN", "EARNED")).toBe(false);
+  });
+
   it("passes everything under ALL", () => {
     expect(matchesFilter("EXPIRE", "ALL")).toBe(true);
   });

@@ -30,6 +30,8 @@ export interface OrderSummary {
 export interface Order extends OrderSummary {
   itemsKrw: number;
   discountKrw: number;
+  /** Points spent on this order (orders.points_krw). */
+  pointsKrw: number;
   shippingKrw: number;
   paidAt?: string | null;
   cancelReason?: string | null;

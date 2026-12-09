@@ -695,7 +695,26 @@
     "trackingNo": "Tracking number",
     "errorCarrier": "Use 2–32 lowercase letters, digits or underscores.",
     "errorTracking": "Use 4–40 letters, digits or hyphens.",
-    "sellerCount": "{count} seller(s)"
+    "sellerCount": "{count} seller(s)",
+    "filter": {
+      "ALL": "All",
+      "PAID": "Paid",
+      "PREPARING": "Preparing",
+      "SHIPPED": "Shipped",
+      "DELIVERED": "Delivered",
+      "CANCELLED": "Cancelled"
+    },
+    "filterLabel": "Filter orders by status",
+    "startShopping": "Start shopping",
+    "firstOrderHint": "Your first order can use a welcome coupon.",
+    "askSeller": "Ask seller",
+    "breakdown": {
+      "items": "Items",
+      "shipping": "Shipping",
+      "coupon": "Coupon",
+      "points": "Points",
+      "paid": "Paid"
+    }
   },
   "pay": {
     "title": "Payouts",
@@ -795,10 +814,22 @@
       "rejectTitle": "Reject application",
       "rejectBody": "The seller sees this reason on their application. Pick a preset or write your own.",
       "reasonPreset": {
-        "missingDocs": { "label": "Missing documents", "text": "A required document is missing. Please upload it again." },
-        "nameMismatch": { "label": "Name mismatch", "text": "The business name does not match the registration document." },
-        "bannedCategory": { "label": "Banned category", "text": "The products you listed are in a category that cannot be sold here." },
-        "other": { "label": "Other", "text": "" }
+        "missingDocs": {
+          "label": "Missing documents",
+          "text": "A required document is missing. Please upload it again."
+        },
+        "nameMismatch": {
+          "label": "Name mismatch",
+          "text": "The business name does not match the registration document."
+        },
+        "bannedCategory": {
+          "label": "Banned category",
+          "text": "The products you listed are in a category that cannot be sold here."
+        },
+        "other": {
+          "label": "Other",
+          "text": ""
+        }
       },
       "kyc": {
         "level": "Tier",
@@ -1218,7 +1249,19 @@
     "kind.EARN_PURCHASE": "Purchase reward",
     "kind.EARN_CHECKIN": "Daily check-in",
     "kind.SPEND_CHECKOUT": "Used at checkout",
-    "kind.EXPIRE": "Expired"
+    "kind.EXPIRE": "Expired",
+    "kind": {
+      "REVERSE_EARN": "Points reclaimed",
+      "RESTORE_SPEND": "Points restored"
+    },
+    "filter": {
+      "ALL": "All",
+      "EARNED": "Earned",
+      "USED": "Used",
+      "RECOVERED": "Recovered",
+      "EXPIRED": "Expired"
+    },
+    "expiring30": "{points} P expires within 30 days"
   },
   "promo": {
     "wallet": {
@@ -1233,7 +1276,21 @@
       "percentOff": "{{percent}}% off",
       "sellerFunded": "Seller coupon",
       "platformFunded": "Platform coupon",
-      "expiringSoon": "{{count}} coupon(s) expire within {{days}} days. Use them before they lapse."
+      "expiringSoon": "{count} coupon(s) expire within {days} days",
+      "stateTabs": {
+        "available": "Available",
+        "used": "Used",
+        "expired": "Expired"
+      },
+      "tabs": {
+        "all": "All",
+        "kovil": "KOVIL",
+        "store": "Store"
+      },
+      "issuerKovil": "KOVIL coupon",
+      "issuerStore": "Store coupon",
+      "dDay": "D-{days}",
+      "use": "Use"
     },
     "checkout": {
       "applyTitle": "Coupons",
@@ -1246,7 +1303,8 @@
     },
     "errors": {
       "COUPON_INVALID": "This coupon is not available.",
-      "COUPON_NOT_APPLICABLE": "This coupon does not apply to these items."
+      "COUPON_NOT_APPLICABLE": "This coupon does not apply to these items.",
+      "GENERIC": "Could not add this coupon. Please try again."
     },
     "admin": {
       "title": "Coupons",
@@ -2389,6 +2447,11 @@
       "IMAGE_THEFT": "Image theft",
       "PRICING_ERROR": "Pricing error",
       "OTHER": "Other"
+    }
+  },
+  "c2": {
+    "cancel": {
+      "restoreNotice": "Coupons used on this order are returned, and points used are restored."
     }
   }
 }

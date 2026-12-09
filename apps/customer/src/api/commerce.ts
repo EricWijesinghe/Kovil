@@ -33,8 +33,13 @@ export const listResumableCheckouts = (token: string) =>
 export const resumeCheckout = (token: string, orderId: string) =>
   apiRequest<ResumableCheckout>(`/v1/orders/${encodeURIComponent(orderId)}/resume`, { method: "POST", token });
 
-export const listMyOrders = (token: string, cursor?: string) =>
-  apiRequest<CursorPage<OrderSummary>>(`/v1/orders?limit=20${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`, auth(token));
+/** Buyer orders, newest first. status is one chip name (PAID, SHIPPED, ...); omit it for all orders. */
+export const listMyOrders = (token: string, cursor?: string, status?: string) => {
+  const params = new URLSearchParams({ limit: "20" });
+  if (cursor) params.set("cursor", cursor);
+  if (status) params.set("status", status);
+  return apiRequest<CursorPage<OrderSummary>>(`/v1/orders?${params.toString()}`, auth(token));
+};
 
 export const getMyOrder = (token: string, id: string) => apiRequest<Order>(`/v1/orders/${encodeURIComponent(id)}`, auth(token));
 

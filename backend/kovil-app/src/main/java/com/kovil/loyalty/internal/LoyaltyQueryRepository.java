@@ -32,6 +32,18 @@ class LoyaltyQueryRepository {
         .optional();
   }
 
+  /** Open points whose lot lapses after {@code now} and no later than {@code horizon}. */
+  long expiringBetween(long userId, Instant now, Instant horizon) {
+    return jdbc.sql(
+            "SELECT COALESCE(SUM(remaining), 0) FROM points_lot"
+                + " WHERE user_id = :uid AND remaining > 0 AND expires_at > :now AND expires_at <= :horizon")
+        .param("uid", userId)
+        .param("now", Timestamp.from(now))
+        .param("horizon", Timestamp.from(horizon))
+        .query(Long.class)
+        .single();
+  }
+
   record EarnedJournal(long points, Instant createdAt) {}
 
   Optional<EarnedJournal> earnedJournal(long userId, String kind, String sourceKey) {

@@ -34,6 +34,7 @@ class OrderStatementRendererTest {
             "DELIVERED",
             30_000L,
             0L,
+            0L,
             3_000L,
             33_000L,
             Instant.EPOCH,

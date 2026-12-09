@@ -18,6 +18,7 @@ export default function ProfileScreen() {
         {me ? (
           <>
             <Txt variant="bodyLg">{me.name}</Txt>
+            <Button label={t("order.list")} kind="glass" onPress={() => router.push("/(shop)/orders")} />
             <Button label={t("mypage.profile.account")} kind="glass" onPress={() => router.push("/(shop)/account")} />
             <Button label={t("mypage.profile.addresses")} kind="glass" onPress={() => router.push("/(shop)/account/addresses")} />
             <Button label={t("mypage.profile.posts")} kind="glass" onPress={() => router.push("/(shop)/my-posts")} />

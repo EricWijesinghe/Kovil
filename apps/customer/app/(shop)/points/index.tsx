@@ -1,4 +1,4 @@
-import { Badge, Button, Chip, Empty, Failed, GlassCard, Screen, Txt, ListSkeleton } from "@kovil/ui";
+import { Badge, Button, Chip, Empty, Failed, GlassCard, Screen, Txt, ListSkeleton, color } from "@kovil/ui";
 import { useEffect, useState } from "react";
 import {
   checkInForPoints, getPointsBalance, listPointsHistory,
@@ -14,7 +14,7 @@ type State =
   | { status: "error" }
   | { status: "ready"; balance: PointsBalance; history: PointsHistoryItem[] };
 
-const FILTERS: PointsFilter[] = ["ALL", "EARNED", "USED", "EXPIRED"];
+const FILTERS: PointsFilter[] = ["ALL", "EARNED", "USED", "RECOVERED", "EXPIRED"];
 
 /** Points balance, tier, earn table, check-in reward, filterable ledger movements. */
 export default function PointsScreen() {
@@ -58,6 +58,7 @@ export default function PointsScreen() {
       <GlassCard strong>
         <Txt variant="caption" dim>{t("points.balanceLabel")}</Txt>
         <Txt variant="title">{t("points.amount", { points: b.balance.toLocaleString() })}</Txt>
+        {b.expiringWithin30Days > 0 ? <Txt variant="caption" tone={color.savings.onBg}>{t("points.expiring30", { points: b.expiringWithin30Days.toLocaleString() })}</Txt> : null}
         <Badge label={t(`points.tier.${b.tier}`)} />
         <Txt variant="caption" dim>{t("points.earnRate", { percent: (b.earnRateBp / 100).toFixed(1) })}</Txt>
         <Txt variant="caption" dim>{t("points.valueNote")}</Txt>
@@ -78,7 +79,7 @@ export default function PointsScreen() {
       </GlassCard>
       <Txt variant="caption" dim>{t("points.historyTitle")}</Txt>
       {FILTERS.map((f) => (
-        <Chip key={f} label={t(`points.filter.${f.toLowerCase()}`)} selected={filter === f} onPress={() => setFilter(f)} />
+        <Chip key={f} label={t(`points.filter.${f}`)} selected={filter === f} onPress={() => setFilter(f)} />
       ))}
       {rows.length === 0 ? <Empty text={t("points.empty")} /> : null}
       {rows.map((item) => (

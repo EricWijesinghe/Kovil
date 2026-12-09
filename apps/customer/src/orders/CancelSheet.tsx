@@ -60,9 +60,10 @@ export function CancelSheet({ visible, order, token, onClose, onCancelled }: {
             ))}
           </View>
           <Txt variant="caption" dim>{t("c2.cancel.refundLine", { amount: formatKrw(order.totalKrw) })}</Txt>
+          <Txt variant="caption" dim>{t("c2.cancel.restoreNotice")}</Txt>
           {failed ? <Txt variant="caption" tone={color.danger}>{t("c2.cancel.error")}</Txt> : null}
           <Button label={t("c2.cancel.keep")} kind="glass" onPress={close} />
-          <Button label={t("order.cancel")} kind="danger" busy={busy} onPress={() => void confirm()} />
+          <Button label={t("order.cancel")} busy={busy} onPress={() => void confirm()} />
         </>
       )}
     </GlassSheet>

@@ -71,9 +71,10 @@ public class OrderService {
   }
 
   @Transactional(readOnly = true)
-  public CursorPage<OrderSummary> list(long buyerId, String cursor, Integer limit) {
+  public CursorPage<OrderSummary> list(long buyerId, String cursor, Integer limit, String status) {
     int size = Limit.clamp(limit);
-    List<OrderRow> rows = repo.buyerOrders(buyerId, OrderViews.afterId(cursor), size + 1);
+    OrderListFilter filter = OrderListFilter.parse(status);
+    List<OrderRow> rows = repo.buyerOrders(buyerId, OrderViews.afterId(cursor), size + 1, filter);
     return CursorPage.of(rows.stream().map(views::summary).toList(), size, s -> s.id().toString());
   }
 

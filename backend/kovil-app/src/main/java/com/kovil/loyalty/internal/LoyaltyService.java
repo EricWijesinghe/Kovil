@@ -6,6 +6,8 @@ import com.kovil.loyalty.api.LoyaltyDtos.BalanceView;
 import com.kovil.loyalty.api.LoyaltyDtos.HistoryItem;
 import com.kovil.order.api.PointsRedemptionRule;
 import java.time.Clock;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -70,8 +72,17 @@ public class LoyaltyService implements LoyaltyApi, PointsRedemptionRule {
     boolean checkedIn =
         queries.hasJournal(
             userId, LoyaltyLedger.EARN_CHECKIN, LoyaltyPolicy.checkinDateKey(clock.instant()));
+    Instant now = clock.instant();
+    long expiring =
+        queries.expiringBetween(
+            userId, now, now.plus(LoyaltyPolicy.EXPIRY_NOTICE_DAYS, ChronoUnit.DAYS));
     return new BalanceView(
-        account.balance(), tier.name(), tier.earnRateBp(), LoyaltyPolicy.MAX_SPEND_BP, checkedIn);
+        account.balance(),
+        tier.name(),
+        tier.earnRateBp(),
+        LoyaltyPolicy.MAX_SPEND_BP,
+        checkedIn,
+        expiring);
   }
 
   @Transactional

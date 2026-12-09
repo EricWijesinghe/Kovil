@@ -5,7 +5,8 @@ export type PointsTier = "BRONZE" | "SILVER" | "GOLD";
 /** Every kind the backend writes to points_journal (LoyaltyLedger). */
 export type PointsKind =
   | "EARN_PURCHASE" | "EARN_CHECKIN" | "EARN_REFERRAL" | "EARN_PRICE_PROTECTION"
-  | "EARN_REVIEW" | "EARN_OOTD" | "EARN_COMMENT" | "SPEND_CHECKOUT" | "EXPIRE";
+  | "EARN_REVIEW" | "EARN_OOTD" | "EARN_COMMENT" | "SPEND_CHECKOUT" | "EXPIRE"
+  | "REVERSE_EARN" | "RESTORE_SPEND";
 
 export interface PointsBalance {
   balance: number;
@@ -13,6 +14,8 @@ export interface PointsBalance {
   earnRateBp: number;
   maxSpendBp: number;
   checkedInToday: boolean;
+  /** Points whose lot lapses within 30 days (C-68). */
+  expiringWithin30Days: number;
 }
 
 export interface PointsHistoryItem {

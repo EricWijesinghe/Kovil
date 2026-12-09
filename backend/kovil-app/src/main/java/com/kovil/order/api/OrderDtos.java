@@ -56,12 +56,14 @@ public final class OrderDtos {
   public record SellerOrder(
       UUID id, String status, long subtotalKrw, List<OrderItem> items, Shipment shipment) {}
 
+  /** discountKrw is the coupon discount; pointsKrw is the points spent on this order. */
   public record Order(
       UUID id,
       String orderNo,
       String status,
       long itemsKrw,
       long discountKrw,
+      long pointsKrw,
       long shippingKrw,
       long totalKrw,
       Instant createdAt,

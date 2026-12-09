@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { WalletCoupon } from "../api/coupons";
 import {
-  couponDiscountKrw, discountLines, expiryChipDays, filterWallet, pickBestCombo, toggleCoupon, usableCoupons,
+  claimErrorKey, couponDiscountKrw, discountLines, expiryChipDays, filterByState, filterWallet, pickBestCombo, toggleCoupon, usableCoupons,
 } from "./couponMath";
 
 const base: WalletCoupon = {
@@ -95,5 +95,33 @@ describe("expiryChipDays", () => {
   it("hides the chip beyond three days or after expiry", () => {
     expect(expiryChipDays("2026-12-14T00:00:00Z", now)).toBeNull();
     expect(expiryChipDays("2026-12-09T00:00:00Z", now)).toBeNull();
+  });
+});
+
+describe("filterByState", () => {
+  const now = new Date("2026-06-01T00:00:00Z");
+  const make = (id: string, status: WalletCoupon["status"], endsAt = "2026-07-01T00:00:00Z") =>
+    ({ id, status, endsAt, funding: "PLATFORM", name: id, kind: "FIXED", valueKrw: 1000, percent: null, capKrw: null, minSpendKrw: 0 }) as WalletCoupon;
+  const coupons = [make("a", "ACTIVE"), make("b", "PAUSED"), make("c", "USED"), make("d", "EXPIRED"), make("e", "ACTIVE", "2026-05-01T00:00:00Z")];
+
+  it("keeps live, unused coupons under AVAILABLE, including paused ones", () => {
+    expect(filterByState(coupons, "AVAILABLE", now).map((c) => c.id)).toEqual(["a", "b"]);
+  });
+
+  it("returns used and expired coupons under their own chips", () => {
+    expect(filterByState(coupons, "USED", now).map((c) => c.id)).toEqual(["c"]);
+    expect(filterByState(coupons, "EXPIRED", now).map((c) => c.id)).toEqual(["d"]);
+  });
+});
+
+describe("claimErrorKey", () => {
+  it("maps known claim errors to their copy", () => {
+    expect(claimErrorKey("COUPON_INVALID")).toBe("promo.errors.COUPON_INVALID");
+    expect(claimErrorKey("COUPON_NOT_APPLICABLE")).toBe("promo.errors.COUPON_NOT_APPLICABLE");
+  });
+
+  it("falls back to the generic message for anything else", () => {
+    expect(claimErrorKey("NETWORK")).toBe("promo.errors.GENERIC");
+    expect(claimErrorKey(undefined)).toBe("promo.errors.GENERIC");
   });
 });

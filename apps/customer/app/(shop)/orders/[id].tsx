@@ -1,6 +1,7 @@
 import { Badge, Button, Failed, GlassCard, Loading, Screen, Txt, formatKrw } from "@kovil/ui";
 import { router, useLocalSearchParams } from "expo-router";
 import { Fragment, useEffect, useState } from "react";
+import { View } from "react-native";
 import { getMyOrder } from "../../../src/api/commerce";
 import type { Order } from "../../../src/api/commerceTypes";
 import { useT } from "../../../src/i18n";
@@ -9,7 +10,7 @@ import { useSession } from "../../../src/session/SessionProvider";
 import { OrderTimeline } from "../../../src/shipping/OrderTimeline";
 import { ReturnEntryButton } from "../../../src/returns/ReturnEntryButton";
 import { ReviewEntryButton } from "../../../src/reviews/ReviewEntryButton";
-import { canCancel, canStartClaim, isSoldOut, paidPhase, shipmentLabel } from "../../../src/orders/status";
+import { canCancel, canStartClaim, isSoldOut, paidPhase, priceRows, shipmentLabel } from "../../../src/orders/status";
 import { RefundDoneNotice } from "../../../src/orders/RefundDoneNotice";
 import { SoldOutNotice } from "../../../src/orders/SoldOutNotice";
 import { PurchaseConfirmButton } from "../../../src/purchase/PurchaseConfirmButton";
@@ -60,14 +61,26 @@ export default function OrderDetailScreen() {
         </GlassCard>
       ))}
       <GlassCard strong>
-        <Txt>{t("order.total")}: {formatKrw(order.totalKrw)}</Txt>
+        {priceRows(order).map((row) => (
+          <View key={row.key} style={{ flexDirection: "row", justifyContent: "space-between" }}>
+            <Txt variant="caption" dim>{t(`order.breakdown.${row.key}`)}</Txt>
+            <Txt variant="caption">{row.krw < 0 ? `-${formatKrw(-row.krw)}` : formatKrw(row.krw)}</Txt>
+          </View>
+        ))}
+        <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+          <Txt>{t("order.breakdown.paid")}</Txt>
+          <Txt>{formatKrw(order.totalKrw)}</Txt>
+        </View>
       </GlassCard>
       {isSoldOut(order) ? (
         <SoldOutNotice order={order} onRefundHelp={() => router.push({ pathname: "/(shop)/orders/refund-missing", params: { id: order.id } })} />
       ) : null}
       {order.status === "REFUNDED" ? <RefundDoneNotice order={order} /> : null}
       {canCancel(order) ? (
-        <Button label={t("order.cancel")} kind="danger" onPress={() => setCancelOpen(true)} />
+        <Button label={t("order.cancel")} onPress={() => setCancelOpen(true)} />
+      ) : null}
+      {order.status === "PAID" ? (
+        <Button label={t("order.askSeller")} kind="glass" onPress={() => router.push("/(shop)/chat")} />
       ) : null}
       {token && (canCancel(order) || cancelOpen) ? (
         // Stays mounted after cancelling so the refund notice can show; order is already CANCELLED by then.

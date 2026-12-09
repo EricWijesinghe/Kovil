@@ -14,9 +14,8 @@ test.describe("Flow 5: instant cancel and overseas card refund notice", () => {
     await expect(page.getByRole("button", { name: /O-2612002/i })).toBeVisible();
   });
 
-  test.fixme(
+  test(
     "step 1 status filter chips: All · Paid · Preparing · Shipped · Delivered · Cancelled",
-    fixme("orders list has no status filter chips on origin/main"),
     async ({ page }) => {
       await openDemo(page, "/orders");
       for (const chip of ["All", "Paid", "Preparing", "Shipped", "Delivered", "Cancelled"]) {

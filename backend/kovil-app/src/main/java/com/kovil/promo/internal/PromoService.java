@@ -51,7 +51,11 @@ public class PromoService implements PromoApi {
 
   @Transactional(readOnly = true)
   public List<WalletCoupon> wallet(long userId) {
-    return repo.walletCoupons(userId, WALLET_LIMIT).stream().map(PromoService::toWallet).toList();
+    Instant now = clock.instant();
+    Map<UUID, Long> redeemed = repo.committedRedemptions(userId);
+    return repo.walletCoupons(userId, WALLET_LIMIT).stream()
+        .map(c -> toWallet(c, walletStatus(c, redeemed.getOrDefault(c.id(), 0L), now)))
+        .toList();
   }
 
   @Override
@@ -259,7 +263,25 @@ public class PromoService implements PromoApi {
         c.issuanceMode());
   }
 
+  /**
+   * Buyer-facing state: USED once the per-user allowance is spent, EXPIRED after the end, else the
+   * coupon status.
+   */
+  static String walletStatus(CouponRow c, long redeemed, Instant now) {
+    if (redeemed >= c.perUserLimit()) {
+      return "USED";
+    }
+    if (!c.endsAt().isAfter(now)) {
+      return "EXPIRED";
+    }
+    return c.status();
+  }
+
   static WalletCoupon toWallet(CouponRow c) {
+    return toWallet(c, c.status());
+  }
+
+  static WalletCoupon toWallet(CouponRow c, String status) {
     return new WalletCoupon(
         c.id(),
         c.name(),

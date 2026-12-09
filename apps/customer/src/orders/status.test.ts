@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { businessDaysBetween, canCancel, canStartClaim, isSoldOut, paidPhase, shipmentLabel } from "./status";
+import { businessDaysBetween, canCancel, canStartClaim, isSoldOut, paidPhase, priceRows, shipmentLabel } from "./status";
 import type { Order, Shipment } from "../api/commerceTypes";
 
 const order = (status: Order["status"], sellerStatus: Order["sellers"][number]["status"]): Pick<Order, "status" | "sellers"> => ({
@@ -61,5 +61,25 @@ describe("businessDaysBetween", () => {
   it("is zero for the same day and for a backwards range", () => {
     expect(businessDaysBetween(new Date("2026-12-08T00:00:00Z"), new Date("2026-12-08T23:00:00Z"))).toBe(0);
     expect(businessDaysBetween(new Date("2026-12-10T00:00:00Z"), new Date("2026-12-08T00:00:00Z"))).toBe(0);
+  });
+});
+
+describe("priceRows", () => {
+  const base = { itemsKrw: 50_000, shippingKrw: 3_000, discountKrw: 0, pointsKrw: 0 };
+
+  it("shows only items and shipping when no coupon or points were used", () => {
+    expect(priceRows(base)).toEqual([
+      { key: "items", krw: 50_000 },
+      { key: "shipping", krw: 3_000 },
+    ]);
+  });
+
+  it("subtracts coupon and points as negative rows, in fixed order", () => {
+    expect(priceRows({ ...base, discountKrw: 5_000, pointsKrw: 1_000 })).toEqual([
+      { key: "items", krw: 50_000 },
+      { key: "shipping", krw: 3_000 },
+      { key: "coupon", krw: -5_000 },
+      { key: "points", krw: -1_000 },
+    ]);
   });
 });

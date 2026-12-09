@@ -94,6 +94,7 @@ function toOrder(o: DemoOrder): Order {
     createdAt: o.createdAt,
     itemsKrw: total,
     discountKrw: 0,
+    pointsKrw: 0,
     shippingKrw: total >= 50_000 ? 0 : 3_000,
     paidAt: o.createdAt,
     sellers: [{ sellerId, status: o.sellerStatus, items: o.items, shipment }],

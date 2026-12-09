@@ -36,6 +36,7 @@ class OrderViews {
         o.status().name(),
         o.itemsKrw(),
         o.discountKrw(),
+        repo.pointsKrw(o.id()),
         o.shippingKrw(),
         o.totalKrw(),
         o.createdAt(),
