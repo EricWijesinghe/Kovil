@@ -52,7 +52,13 @@ class SettlementStatementRepository {
     return jdbc.sql(
             """
             SELECT seller_order_id, order_id, created_at, status, gross_krw, commission_krw,
-                   pg_fee_krw, payable_krw, refunded_payable_krw, commission_rate_bp, pg_fee_rate_bp
+                   pg_fee_krw, payable_krw, refunded_payable_krw, commission_rate_bp, pg_fee_rate_bp,
+                   (SELECT COALESCE(SUM(r.discount_krw), 0)
+                      FROM promo_redemption r
+                      JOIN promo_coupon c ON c.id = r.coupon_id
+                     WHERE r.order_id = seller_settlement.order_id AND r.state = 'COMMITTED'
+                       AND c.funding = 'SELLER' AND c.seller_user_id = seller_settlement.seller_id
+                   ) AS seller_coupon_discount_krw
               FROM seller_settlement
              WHERE seller_id = :s AND created_at >= :from AND created_at < :to
              ORDER BY created_at DESC, seller_order_id
@@ -77,6 +83,7 @@ class SettlementStatementRepository {
         rs.getLong("payable_krw"),
         rs.getLong("refunded_payable_krw"),
         rs.getInt("commission_rate_bp"),
-        rs.getInt("pg_fee_rate_bp"));
+        rs.getInt("pg_fee_rate_bp"),
+        rs.getLong("seller_coupon_discount_krw"));
   }
 }

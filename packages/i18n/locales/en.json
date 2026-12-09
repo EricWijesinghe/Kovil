@@ -2263,6 +2263,65 @@
     "ADMIN": "Owner",
     "DEVELOPER": "Developer / Super User"
   },
+  "mypage": {
+    "profile": {
+      "posts": "My posts",
+      "account": "Account",
+      "addresses": "Addresses",
+      "settings": "Settings"
+    },
+    "posts": {
+      "title": "My posts",
+      "empty": "You haven't posted yet.",
+      "more": "Load more",
+      "error": "Couldn't load your posts.",
+      "kind": {
+        "OOTD": "Outfit",
+        "QUESTION": "Question"
+      },
+      "likes": "{count} likes",
+      "comments": "{count} comments"
+    },
+    "account": {
+      "title": "Account",
+      "name": "Name",
+      "nameRequired": "Enter your name.",
+      "save": "Save",
+      "saved": "Saved.",
+      "error": "Couldn't save. Try again.",
+      "privacy": "Privacy, consent and data export",
+      "withdraw": "Leave the platform",
+      "addresses": "Addresses"
+    },
+    "addresses": {
+      "title": "Addresses",
+      "empty": "No saved addresses.",
+      "default": "Default",
+      "delete": "Delete",
+      "error": "Couldn't load addresses."
+    },
+    "withdraw": {
+      "title": "Leave the platform",
+      "explain": "Deleting your account signs you out now and removes your personal details after the legal retention period.",
+      "blockedTitle": "You can't leave yet",
+      "blockedOrders": "{count} orders are still in progress.",
+      "blockedClaims": "{count} return or exchange claims are still open.",
+      "blockedHint": "Come back once they are finished.",
+      "lossTitle": "You will lose",
+      "lossPoints": "{points} points",
+      "lossCoupons": "{count} unused coupons",
+      "lossNone": "You have no points or coupons to lose.",
+      "error": "Couldn't check your account. Try again."
+    },
+    "settings": {
+      "title": "Settings",
+      "currency": "Currency",
+      "showUsd": "Show prices also in USD",
+      "sizeSystem": "Size system",
+      "cm": "cm",
+      "inch": "inch"
+    }
+  },
   "community": {
     "tab": "Community",
     "title": "Community",
