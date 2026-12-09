@@ -300,11 +300,12 @@
         "reset": "Reset"
       },
       "loadMore": "Load more"
-    },
-    "openApp": {
-      "title": "Shop this in the KOVIL app",
-      "open": "Open in app",
-      "close": "Not now"
+    }
+  },
+  "guest": {
+    "signup": {
+      "title": "Sign up, get 20% off",
+      "button": "Sign up"
     }
   },
   "shop": {

@@ -300,11 +300,12 @@
         "reset": "초기화"
       },
       "loadMore": "더 보기"
-    },
-    "openApp": {
-      "title": "KOVIL 앱에서 보기",
-      "open": "앱에서 열기",
-      "close": "나중에"
+    }
+  },
+  "guest": {
+    "signup": {
+      "title": "가입하고 20% 할인",
+      "button": "가입하기"
     }
   },
   "shop": {
