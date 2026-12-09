@@ -1,5 +1,7 @@
 package com.kovil.auth.internal;
 
+import com.kovil.security.FinanceGate;
+import com.kovil.shared.error.ProblemException;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.ratelimit.RateLimiter;
 import com.kovil.shared.security.Role;
@@ -43,6 +45,11 @@ public class SessionService {
   }
 
   AuthDtos.Session start(UserAccount user, LoginEvents.Method method, ClientInfo info) {
+    if (user.roles().contains(Role.FINANCE) && FinanceGate.isMobile(info.userAgent())) {
+      // ADR-056: finance is PC-only, so a mobile browser never receives a session.
+      throw new ProblemException(
+          HttpStatus.FORBIDDEN, FinanceGate.PC_ONLY_CODE, "finance is PC-only");
+    }
     Audience audience = audienceOf(user);
     if (audience == Audience.STAFF && !STAFF_METHODS.contains(method)) {
       // Staff must pass TOTP or a passkey; password and OTP sign-in cannot mint a staff session.

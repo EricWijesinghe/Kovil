@@ -1,0 +1,31 @@
+{
+  "fees": {
+    "title": "Fees",
+    "tab": {
+      "commission": "Sales commission",
+      "payment": "Payment fee"
+    },
+    "defaultRate": "Default (all categories)",
+    "categoryLabel": "Category #{id}",
+    "categoryId": "Category ID",
+    "addCategory": "Add category",
+    "method": {
+      "OVERSEAS_CARD": "Overseas card (Visa, MC, JCB, UP)",
+      "DOMESTIC_CARD": "Domestic card",
+      "BANK_TRANSFER": "Bank transfer"
+    },
+    "current": "Current rate",
+    "pending": "Scheduled: {percent} % from {date}",
+    "newRate": "New rate (%)",
+    "effectiveDate": "Effective date",
+    "noticeHint": "Increases: 30 days notice. Cuts apply now.",
+    "save": "Save and notify sellers",
+    "notice": "{name}: {from} % to {to} % from {date}. Orders placed before that date settle at the current rate. Sellers are notified automatically.",
+    "now": "now",
+    "cancel": "Cancel",
+    "confirm": "Save and send notice",
+    "history": "Rate history",
+    "historyEmpty": "No rate versions yet.",
+    "scheduled": "(scheduled)"
+  }
+}
