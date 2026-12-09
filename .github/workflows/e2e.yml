@@ -79,13 +79,12 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: e2e-report, path: e2e/playwright-report/, retention-days: 7 }
 
-  # Visual QA: screenshots + axe on push to main. Non-blocking: every build/serve/test step is gated
-  # on the previous outcome, and the job itself is continue-on-error so ci.yml is never affected.
+  # Visual QA: screenshots + axe on push to main. Failures are real failures (no continue-on-error);
+  # each step is still gated on the previous outcome so a broken build reports once, not as a cascade.
   visual:
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04 # Playwright needs OS libs and sudo; self-hosted runners have neither
     timeout-minutes: 45
-    continue-on-error: true
     env:
       API_BASE: http://127.0.0.1:8080
     steps:
@@ -100,37 +99,31 @@ jobs:
         with: { node-version-file: .node-version, cache: pnpm }
       - id: deps
         if: steps.lock.outputs.present == 'true'
-        continue-on-error: true
         timeout-minutes: 10
         run: pnpm install --frozen-lockfile
       - id: ui-build
         if: steps.deps.outcome == 'success'
-        continue-on-error: true
         timeout-minutes: 5
         name: Build shared UI tokens
         run: pnpm --filter @kovil/ui build
       - id: icons
         if: steps.ui-build.outcome == 'success'
-        continue-on-error: true
         timeout-minutes: 5
         name: Render icon PNGs (build output, not committed)
         run: pnpm --filter @kovil/ui render:icons
       # Each app builds, serves and captures on its own: one failed build never skips another app's shots.
       - id: build-console
         if: steps.deps.outcome == 'success'
-        continue-on-error: true
         name: Console demo build (mock data, no API)
         run: pnpm --filter @kovil/console build:demo
       - id: build-web
         if: steps.deps.outcome == 'success'
-        continue-on-error: true
         # No API base: prerender must not fetch a mock that is not running. Pages render empty states.
         # Well-known files need Apple/Android ids; the visual build only needs to compile.
         env: { KOVIL_WELL_KNOWN_SKIP: "1" }
         run: pnpm --filter @kovil/web build
       - id: customer-build
         if: steps.ui-build.outcome == 'success'
-        continue-on-error: true
         name: Customer demo web export (mock data, no API)
         # Hung on hosted runners in earlier runs; CI=1 keeps Expo non-interactive and the cap fails fast.
         timeout-minutes: 15
@@ -138,25 +131,21 @@ jobs:
         run: pnpm --filter @kovil/customer exec expo export --platform web --output-dir dist --clear
       - id: browsers
         if: steps.deps.outcome == 'success'
-        continue-on-error: true
         run: pnpm --filter @kovil/e2e install-browsers
       - id: serve-console
         if: steps.build-console.outcome == 'success' && steps.browsers.outcome == 'success'
-        continue-on-error: true
         name: Serve console demo
         run: |
           pnpm --filter @kovil/console exec vite preview --host 127.0.0.1 --port 4173 --strictPort > "$RUNNER_TEMP/console.log" 2>&1 &
           curl --retry 30 --retry-delay 2 --retry-connrefused -fsS http://127.0.0.1:4173/ -o /dev/null
       - id: serve-web
         if: steps.build-web.outcome == 'success' && steps.browsers.outcome == 'success'
-        continue-on-error: true
         name: Serve web
         run: |
           pnpm --filter @kovil/web exec next start --hostname 127.0.0.1 --port 3000 > "$RUNNER_TEMP/web.log" 2>&1 &
           curl --retry 30 --retry-delay 2 --retry-connrefused -fsS http://127.0.0.1:3000/en -o /dev/null
       - id: serve-customer
         if: steps.customer-build.outcome == 'success' && steps.browsers.outcome == 'success'
-        continue-on-error: true
         name: Serve customer demo
         run: |
           pnpm --filter @kovil/customer exec node scripts/serve-demo.mjs 8081 > "$RUNNER_TEMP/customer-demo.log" 2>&1 &
@@ -164,7 +153,6 @@ jobs:
       # ui-screenshots: console-* and web-* PNGs (per-test failures do not block the other apps' shots).
       - id: shots
         if: steps.browsers.outcome == 'success' && (steps.serve-console.outcome == 'success' || steps.serve-web.outcome == 'success')
-        continue-on-error: true
         name: Capture console and web screenshots and axe
         timeout-minutes: 10
         env:
@@ -176,7 +164,6 @@ jobs:
         run: pnpm --filter @kovil/e2e exec playwright test --project=visual ui-screenshots
       - id: customer-shots
         if: steps.serve-customer.outcome == 'success'
-        continue-on-error: true
         name: Capture customer screenshots
         timeout-minutes: 10
         env:
@@ -187,7 +174,6 @@ jobs:
       # Console demo-mode screens (review, orders, payouts, ads, CMS, flags, fraud, support) from the fixtures build.
       - id: console-demo-shots
         name: Capture console demo-mode screens and axe
-        continue-on-error: true
         timeout-minutes: 15
         env:
           CI: "true"

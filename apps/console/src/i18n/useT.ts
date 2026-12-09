@@ -2,7 +2,7 @@ import { CONSOLE_DEFAULT_LOCALE, LOCALE_STORAGE_KEY, directionFor, initialLocale
 
 const storage = (): Storage | undefined => (typeof localStorage === "undefined" ? undefined : localStorage);
 
-/** Console locale: the stored choice, else ko (never navigator.language). */
+/** Console locale: the stored choice, else en (never navigator.language). */
 export let LOCALE = initialLocale(storage()?.getItem(LOCALE_STORAGE_KEY), CONSOLE_DEFAULT_LOCALE);
 
 /** Translate with the console locale (ADR-029: fallback to en). */

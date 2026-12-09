@@ -23,6 +23,10 @@ import cancelRefundKo from "@kovil/i18n/locales/pending/c2-orders-t6-cancel-refu
 import pendingKo from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.ko.json";
 import sellerShellEn from "@kovil/i18n/locales/pending/seller-pc-shell.en.json";
 import sellerShellKo from "@kovil/i18n/locales/pending/seller-pc-shell.ko.json";
+import sellerClaimEn from "@kovil/i18n/locales/pending/seller-claim-review.en.json";
+import sellerBarcodeEn from "@kovil/i18n/locales/pending/p2-seller-mobile-barcode-soldout-quickreg.en.json";
+import sellerBarcodeKo from "@kovil/i18n/locales/pending/p2-seller-mobile-barcode-soldout-quickreg.ko.json";
+import sellerClaimKo from "@kovil/i18n/locales/pending/seller-claim-review.ko.json";
 import couponsEn from "@kovil/i18n/locales/pending/p2-growth-coupons.en.json";
 import couponsKo from "@kovil/i18n/locales/pending/p2-growth-coupons.ko.json";
 import searchEn from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.en.json";
@@ -66,6 +70,8 @@ export const BUILTIN: Partial<Record<Locale, Dict>> = {
     signupConsentEn,
     authEn,
     sellerShellEn,
+    sellerClaimEn,
+    sellerBarcodeEn,
     pointsModelEn,
     chatUiEn,
     buyerChatEn,
@@ -90,6 +96,8 @@ export const BUILTIN: Partial<Record<Locale, Dict>> = {
     signupConsentKo,
     authKo,
     sellerShellKo,
+    sellerClaimKo,
+    sellerBarcodeKo,
     pointsModelKo,
     chatUiKo,
     buyerChatKo,
