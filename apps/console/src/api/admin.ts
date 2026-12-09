@@ -4,7 +4,7 @@ import { primaryRole, type Role } from "../auth/policy";
 import type { ProductTakedownReason } from "../ops/productDeleteRules";
 import { stepUpHeaders, type StepUpIssued } from "../auth/stepUp";
 import type {
-  AdminDashboard, AdminMeDto, AdminUser, AdminUserDto, AuditEntry, ChangeRequest, KpiSummary, LoginChallenge,
+  AdminDashboard, AdminMeDto, AdminUser, AdminUserDto, AuditEntry, ChangeRequest, LoginChallenge,
   AdminOrderDetail, AdminOrderItem, ExceptionRefundBody, Me, Page, PaymentExceptionRow, PaymentRefunds, Payout, VirtualAccountRow, PayoutStatus, ReconciliationReport, WeeklyStatement, ReviewDetail, ReviewItem, SellerItem, SettingItem,
   PasskeyRegistrationOptions, RecoveryCodes, StaffSession, TotpSetup,
   TrackingAnomalyItem, TrackingAnomalyType,

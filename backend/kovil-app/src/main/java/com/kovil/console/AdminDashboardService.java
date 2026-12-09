@@ -68,8 +68,8 @@ public class AdminDashboardService {
               SELECT (created_at AT TIME ZONE 'Asia/Seoul')::date AS day, count(*) AS n
               FROM community_report WHERE created_at >= now() - make_interval(days => :span) GROUP BY 1),
             apps AS (
-              SELECT (created_at AT TIME ZONE 'Asia/Seoul')::date AS day, count(*) AS n
-              FROM seller_application WHERE created_at >= now() - make_interval(days => :span) GROUP BY 1)
+              SELECT (submitted_at AT TIME ZONE 'Asia/Seoul')::date AS day, count(*) AS n
+              FROM seller_application WHERE submitted_at >= now() - make_interval(days => :span) GROUP BY 1)
             SELECT days.day,
                    coalesce(delayed.n, 0) AS delayed,
                    coalesce(help.n, 0) AS help,
