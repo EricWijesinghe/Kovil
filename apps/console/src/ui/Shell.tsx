@@ -4,7 +4,6 @@ import { useState } from "react";
 import { api } from "../api/instance";
 import type { Me } from "../api/types";
 import { LOCALE, setConsoleLocale, t } from "../i18n/useT";
-import { DemoRoleSwitch } from "../demo/RoleSwitch";
 import { AdminChip } from "./AdminChip";
 import { KovilWordmark } from "./KovilWordmark";
 import { Icon } from "./icons";
@@ -34,9 +33,7 @@ export function Shell({ me }: { me: Me }) {
         <div className="flex items-center gap-2 px-2 pb-[18px] pt-0">
           <KovilWordmark onDark />
           <AdminChip />
-          {__DEMO__ ? <span className="inline-flex rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-medium text-console-side-text">Demo</span> : null}
         </div>
-        {__DEMO__ ? <DemoRoleSwitch current={me.role} /> : null}
         <nav aria-label={t("cn.nav")} className="-mx-1 flex gap-1 overflow-x-auto px-1 md:mx-0 md:flex-1 md:flex-col md:gap-0 md:overflow-y-auto md:px-0">
           {visibleNav(me.role).map((n) => (
             <Link key={n.key} to={n.to} className="flex min-h-10 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg px-2.5 py-2.5 text-sm transition-colors hover:bg-console-side-hover"
