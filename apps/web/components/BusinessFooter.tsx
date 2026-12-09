@@ -4,6 +4,7 @@ import type { Locale } from "@/lib/locales";
 import { businessInfo } from "@/lib/legal/business";
 import { legalCopy, type LegalCopy } from "@/lib/legal/copy";
 import { BusinessDetails } from "./BusinessDetails";
+import { COPYRIGHT_NOTICE } from "@kovil/config/copyright";
 
 const NAV_KEY = {
   terms: "navTerms",
@@ -28,7 +29,7 @@ export function BusinessFooter({ locale }: { locale: Locale }) {
       </nav>
       <BusinessDetails info={businessInfo()} copy={copy} />
       <p className="k-footer-notice">{copy.intermediary}</p>
-      <p className="k-footer-notice">© 2026 Eric Wijesinghe. All rights reserved.</p>
+      <p className="k-footer-notice">{COPYRIGHT_NOTICE}</p>
     </footer>
   );
 }

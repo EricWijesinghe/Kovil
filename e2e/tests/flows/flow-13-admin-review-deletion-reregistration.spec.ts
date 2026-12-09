@@ -23,10 +23,10 @@ const DELETE_MODAL_MISSING = "product deletion modal with reason selection not o
 const SELLER_CENTER_ONLY = "seller-side screen exists only in the Expo app (apps/customer); no web target in e2e.yml";
 
 test.describe("flow 13: admin review → deletion → seller re-registration", () => {
-  // Admin steps run against the console; the flows project baseURL is the customer demo.
+  // Admin steps run against the console; the flows project baseURL is the customer build.
   test.use({ baseURL: CONSOLE_URL });
 
-  // fixme: not on main: getByRole('navigation').first() missing in demo export
+  // fixme: not on main: getByRole('navigation').first() missing in the customer build
   test.fixme("step 1: dashboard loads for an admin with the console navigation", async ({ page }) => {
     await page.route("**/v1/admin/me", (route) =>
       cors(route, 200, { id: "staff-1", email: "ops@kovil.example", role: "ADMIN" }),
