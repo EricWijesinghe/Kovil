@@ -75,7 +75,9 @@ public class SellerOrderService {
 
   @Transactional
   public SellerOrder markShipped(long sellerId, UUID id, ShipmentRequest request) {
-    String carrier = requireText(request == null ? null : request.carrierCode(), "carrierCode");
+    String carrier =
+        requireText(request == null ? null : request.carrierCode(), "carrierCode")
+            .toUpperCase(java.util.Locale.ROOT);
     String tracking = requireText(request == null ? null : request.trackingNo(), "trackingNo");
     SellerOrderRow group = lock(sellerId, id);
     group.status().moveTo(SHIPPED);
