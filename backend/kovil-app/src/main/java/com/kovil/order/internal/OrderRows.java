@@ -25,7 +25,10 @@ final class OrderRows {
   record PackingKey(long buyerId, UUID addressId) {}
 
   /** A seller group due for shipping, with the recipient needed for the courier label. */
-  record LabelRow(UUID sellerOrderId, long buyerId, UUID addressId) {}
+  record LabelRow(UUID sellerOrderId, long buyerId, UUID addressId, String deliveryMessage) {}
+
+  /** One status moment: the status name and when it happened. */
+  record HistoryRow(String status, Instant at) {}
 
   record SellerOrderRow(
       UUID id,
@@ -47,7 +50,14 @@ final class OrderRows {
       String color,
       int qty,
       long unitPriceKrw,
-      long lineTotalKrw) {}
+      long lineTotalKrw,
+      OrderState status,
+      String carrierCode,
+      String trackingNo,
+      Instant shippedAt) {}
+
+  /** A line's effective fulfilment state: its own once shipped alone, else its seller group's. */
+  record LineStatus(UUID id, OrderState status) {}
 
   /** A line to insert at checkout; prices are already snapshotted. */
   record NewLine(

@@ -1,0 +1,80 @@
+{
+  "body": {
+    "items": [
+      {
+        "id": "01938a00-0000-7000-8000-000000000001",
+        "title": "Washed Linen Shirt",
+        "brand": "Hanok Thread",
+        "category": "tops",
+        "priceKrw": 39900,
+        "compareAtKrw": 52000,
+        "shippingKrw": 3000,
+        "freeShippingMinKrw": 50000,
+        "fit": "regular",
+        "originCountry": "KR",
+        "isNew": false,
+        "isBest": true,
+        "images": [
+          "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 4'%3E%3Crect width='3' height='4' fill='%23CDBFA5'/%3E%3C/svg%3E"
+        ],
+        "variants": [
+          {
+            "id": "01938a00-0000-7000-8000-0000000000a1",
+            "size": "S",
+            "color": "Oat",
+            "stock": 4
+          },
+          {
+            "id": "01938a00-0000-7000-8000-0000000000a2",
+            "size": "M",
+            "color": "Oat",
+            "stock": 0
+          },
+          {
+            "id": "01938a00-0000-7000-8000-0000000000a3",
+            "size": "L",
+            "color": "Oat",
+            "stock": 2
+          }
+        ],
+        "sizeChart": [
+          {
+            "size": "S",
+            "chestCm": 96,
+            "lengthCm": 68
+          },
+          {
+            "size": "M",
+            "chestCm": 100,
+            "lengthCm": 70
+          },
+          {
+            "size": "L",
+            "chestCm": 104,
+            "lengthCm": 72
+          }
+        ],
+        "seller": {
+          "name": "Hanok Thread",
+          "representative": "Test Representative",
+          "mailOrderNo": "2026-서울강남-0000",
+          "businessNo": "000-00-00000",
+          "contact": "help@example.invalid"
+        },
+        "description": "An easy-fit piece in soft fabric.",
+        "originalTitle": "워시드 린넨 셔츠",
+        "originalDescription": "부드러운 소재의 편한 핏 상품입니다.",
+        "originalImages": [
+          "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 4'%3E%3Crect width='3' height='4' fill='%23CDBFA5'/%3E%3C/svg%3E"
+        ],
+        "originalAvailable": true,
+        "status": "LIVE",
+        "reviewNote": null,
+        "takedownReason": null,
+        "createdAt": "2026-12-01T09:00:00+09:00",
+        "updatedAt": "2026-12-01T09:00:00+09:00"
+      }
+    ],
+    "nextCursor": null
+  }
+}

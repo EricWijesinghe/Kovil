@@ -12,11 +12,22 @@ public final class OrderDtos {
   private OrderDtos() {}
 
   /** points is whole KRW of loyalty points to spend; null or 0 spends none. */
-  public record CheckoutRequest(UUID addressId, List<UUID> couponIds, Long points) {
+  public record CheckoutRequest(
+      UUID addressId, List<UUID> couponIds, Long points, DeliveryNote deliveryNote) {
     public CheckoutRequest(UUID addressId) {
-      this(addressId, List.of(), 0L);
+      this(addressId, List.of(), 0L, null);
+    }
+
+    public CheckoutRequest(UUID addressId, List<UUID> couponIds, Long points) {
+      this(addressId, couponIds, points, null);
     }
   }
+
+  /**
+   * Delivery memo as the buyer picked it: English chip codes (LEAVE_AT_DOOR, ...) and the building
+   * entrance code. The server renders it to Korean for the courier.
+   */
+  public record DeliveryNote(List<String> memoCodes, String entranceCode) {}
 
   /**
    * Quote request. Null couponIds auto-selects the largest-discount combination; an explicit list
@@ -57,7 +68,9 @@ public final class OrderDtos {
       String color,
       int qty,
       long unitPriceKrw,
-      long lineTotalKrw) {}
+      long lineTotalKrw,
+      String status,
+      Shipment shipment) {}
 
   public record Shipment(String carrierCode, String trackingNo, Instant shippedAt) {}
 
@@ -106,7 +119,11 @@ public final class OrderDtos {
       Instant createdAt,
       Instant paidAt,
       List<AdminSellerOrderItem> sellers,
-      List<com.kovil.payment.api.PaymentReceipt> payments) {}
+      List<com.kovil.payment.api.PaymentReceipt> payments,
+      List<StatusMoment> history) {}
+
+  /** One status moment of an order, from the order and seller-order timestamps. */
+  public record StatusMoment(String status, Instant at) {}
 
   public record AdminSellerOrderItem(
       UUID id,

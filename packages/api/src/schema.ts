@@ -168,7 +168,7 @@ export interface paths {
         put?: never;
         /**
          * Verify an email or phone OTP and issue a session
-         * @description Sixth attempt on a code returns 429 OTP_LOCKED. Codes are HMAC-hashed at rest.
+         * @description Sixth attempt on a code returns 429 OTP_LOCKED. Codes are HMAC-hashed at rest. ADR-063 owner bootstrap: with a matching X-Developer-Bootstrap-Token, the configured owner email, no DEVELOPER yet and no TOTP or passkey on the account, the 200 Session is enrollment-only: refreshToken is null and the access token carries scope=mfa_enroll and expires in 10 minutes. It is accepted only by POST /v1/admin/mfa/totp/setup, POST /v1/admin/mfa/totp/confirm and POST /v1/auth/logout; every other route returns 403. Once TOTP is confirmed, the same request grants DEVELOPER and returns 403 AUTH_FORBIDDEN.
          */
         post: operations["verifyOtp"];
         delete?: never;
@@ -1299,6 +1299,26 @@ export interface paths {
          * @description Emits OrderShipped via outbox (notify consumer).
          */
         post: operations["markSellerOrderShipped"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/orders/{id}/items/{lineId}/shipment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+                lineId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ship one line of a PAID or PREPARING seller order on its own waybill. The group becomes SHIPPED when all its lines have shipped. */
+        post: operations["markSellerOrderItemShipped"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5327,6 +5347,9 @@ export interface components {
             qty: number;
             unitPriceKrw: components["schemas"]["Money"];
             lineTotalKrw: components["schemas"]["Money"];
+            /** @description Item fulfilment state. Its own once shipped on its own waybill, else the seller group's. */
+            status: string;
+            shipment: components["schemas"]["Shipment"] | null;
         };
         Shipment: {
             carrierCode: string;
@@ -6786,6 +6809,8 @@ export interface components {
             flags: {
                 [key: string]: boolean;
             };
+            /** @description Public Cloudflare Turnstile site key for the bot-check widget. Null when unset. */
+            turnstileSiteKey?: string | null;
         };
         LiveEvent: {
             key: string;
@@ -7134,7 +7159,10 @@ export interface operations {
     verifyOtp: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description One-time owner setup code (ADR-063). Ignored unless the server is armed. */
+                "X-Developer-Bootstrap-Token"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -9325,6 +9353,44 @@ export interface operations {
             };
             404: components["responses"]["Problem"];
             /** @description Invalid transition (SELLER_ORDER_INVALID_TRANSITION) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    markSellerOrderItemShipped: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+                lineId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShipmentRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated seller order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerOrder"];
+                };
+            };
+            404: components["responses"]["Problem"];
+            /** @description Invalid transition (ORDER_STATE_CONFLICT) */
             409: {
                 headers: {
                     [name: string]: unknown;

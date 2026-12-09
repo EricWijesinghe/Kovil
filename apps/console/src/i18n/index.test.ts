@@ -21,9 +21,15 @@ describe("i18n", () => {
     expect(initialLocale("ko")).toBe("ko");
   });
 
-  it("defaults the console to en on first visit", () => {
-    expect(CONSOLE_DEFAULT_LOCALE).toBe("en");
-    expect(initialLocale(null, CONSOLE_DEFAULT_LOCALE)).toBe("en");
+  it("fills both {name} and {{name}} placeholders and leaves unknown ones visible", () => {
+    expect(format("Used {{used}} / {{quota}}", { used: 3, quota: 5 })).toBe("Used 3 / 5");
+    expect(format("Hi {name}", { name: "Ko" })).toBe("Hi Ko");
+    expect(format("Missing {{nope}}", {})).toBe("Missing {{nope}}");
+  });
+
+  it("defaults the console to ko on first visit", () => {
+    expect(CONSOLE_DEFAULT_LOCALE).toBe("ko");
+    expect(initialLocale(null, CONSOLE_DEFAULT_LOCALE)).toBe("ko");
   });
 
   it("uses the given fallback for first visit when one is given", () => {

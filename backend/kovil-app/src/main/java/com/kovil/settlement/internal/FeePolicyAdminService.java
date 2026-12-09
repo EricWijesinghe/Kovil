@@ -8,6 +8,7 @@ import com.kovil.settlement.api.FeePolicyDtos.FeeChangeResult;
 import com.kovil.settlement.api.FeePolicyDtos.FeeVersionView;
 import com.kovil.settlement.api.FeePolicyDtos.PaymentFeeChangeRequest;
 import com.kovil.settlement.api.FeePolicyDtos.PaymentFeeView;
+import com.kovil.settlement.api.PaymentFeeChanged;
 import com.kovil.shared.error.ProblemException;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.security.StepUpVerifier;
@@ -80,7 +81,14 @@ public class FeePolicyAdminService {
     int version = repository.nextCommissionVersion(categoryId);
     UUID id = UUID.randomUUID();
     repository.insertCommission(
-        id, version, categoryId, request.rateBp(), current.pgPassThroughBp(), effectiveFrom);
+        id,
+        version,
+        categoryId,
+        request.rateBp(),
+        current.pgPassThroughBp(),
+        effectiveFrom,
+        actor.userId(),
+        now);
     audit.append(auditEvent(actor, COMMISSION_CHANGED, TARGET_COMMISSION, id));
     events.publishEvent(new CommissionChanged(categoryId, request.rateBp(), effectiveFrom));
     return new FeeChangeResult(id, version, effectiveFrom);
@@ -105,8 +113,10 @@ public class FeePolicyAdminService {
     requireStepUp(actor, stepUpToken);
     int version = repository.nextPaymentVersion(method);
     UUID id = UUID.randomUUID();
-    repository.insertPayment(id, version, method, request.rateBp(), effectiveFrom);
+    repository.insertPayment(
+        id, version, method, request.rateBp(), effectiveFrom, actor.userId(), now);
     audit.append(auditEvent(actor, PAYMENT_CHANGED, TARGET_PAYMENT, id));
+    events.publishEvent(new PaymentFeeChanged(method, request.rateBp(), effectiveFrom));
     return new FeeChangeResult(id, version, effectiveFrom);
   }
 

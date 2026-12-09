@@ -46,6 +46,7 @@ server:
 info:
   app:
     author: "Eric Wijesinghe <EricWijesinghe@hotmail.com>"
+    copyright: "© 2026 Eric Wijesinghe <EricWijesinghe@hotmail.com>. All rights reserved. Developed for DODA."
     license: "Proprietary. Copyright (c) 2026 Eric Wijesinghe. All rights reserved."
 
 management:
@@ -100,6 +101,9 @@ kovil:
   # Empty is allowed only under the local profile; other profiles fail at startup without it.
   turnstile:
     secret-key: ${TURNSTILE_SECRET_KEY:}
+    # Public site key, served in GET /v1/config/public for the client widget. Blank outside local
+    # logs a startup WARN: clients cannot get a Turnstile token, so email-code and staff sign-in fail.
+    site-key: ${KOVIL_TURNSTILE_SITE_KEY:}
   web:
     revalidate:
       # Web ISR purge on product change (F14-02). Empty = skipped, pages expire by revalidate=300.
