@@ -53,6 +53,7 @@ export default function OrderDetailScreen() {
           {s.items.map((i) => (
             <Fragment key={i.id}>
               <Txt>{i.productTitle} · {i.size} / {i.color} × {i.qty} · {formatKrw(i.lineTotalKrw)}</Txt>
+              {i.shipment ? <Txt variant="caption" dim>{t("order.tracking", { carrier: i.shipment.carrierCode, trackingNo: i.shipment.trackingNo })}</Txt> : null}
               <ReviewEntryButton token={token} productId={i.productId} />
             </Fragment>
           ))}
