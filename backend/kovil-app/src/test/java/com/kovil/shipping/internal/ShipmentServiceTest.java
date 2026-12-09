@@ -13,6 +13,7 @@ import com.kovil.integration.carrier.api.CarrierCode;
 import com.kovil.integration.carrier.api.CarrierStatus;
 import com.kovil.integration.carrier.api.TrackingSnapshot;
 import com.kovil.order.api.OrderDelivered;
+import com.kovil.order.api.OrderStatusApi;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shipping.api.ShipmentStatus;
 import java.time.Clock;
@@ -29,9 +30,14 @@ class ShipmentServiceTest {
   private static final long BUYER = 7L;
   private final ShipmentRepository repo = mock(ShipmentRepository.class);
   private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
+  private final OrderStatusApi orders = mock(OrderStatusApi.class);
   private final ShipmentService service =
       new ShipmentService(
-          repo, events, Clock.fixed(NOW, ZoneOffset.UTC), new PurchaseConfirmer(repo, events));
+          repo,
+          events,
+          Clock.fixed(NOW, ZoneOffset.UTC),
+          new PurchaseConfirmer(repo, events, orders),
+          orders);
 
   @Test
   void deliveredSnapshotMovesOrderAndPublishesOnce() {

@@ -9,7 +9,6 @@ import {
   Press,
   Price,
   Txt,
-  gradient,
   radius,
   savePct,
   space,
@@ -25,7 +24,7 @@ export const productHeroTag = (id: string) => `product-hero-${id}`;
 
 export type TileProduct = ProductSummary & { source?: FeedSource; soldOut?: boolean };
 
-/** Catalog card: image (or gradient placeholder), saving badge, KRW price. Sold-out greys the photo; trailing is an optional corner control. */
+/** Catalog card: image (or flat grey placeholder), saving badge, KRW price. Sold-out greys the photo; trailing is an optional corner control. */
 export function ProductTile({
   p,
   width,
@@ -62,7 +61,7 @@ export function ProductTile({
               style={[
                 StyleSheet.absoluteFill,
                 p.soldOut && styles.soldOut,
-                { backgroundColor: gradient.tiles[p.id.length % gradient.tiles.length]?.[0] ?? PLACEHOLDER },
+                { backgroundColor: color.surface.calm.bg },
               ]}
             />
           )}
@@ -74,7 +73,7 @@ export function ProductTile({
           {trailing ? <View style={styles.trailing}>{trailing}</View> : null}
           {p.source === "EXPLORATION" ? (
             <View style={styles.badge}>
-              <Badge label={t("feed.discover")} tone={color.saffron} />
+              <Badge label={t("feed.discover")} tone={color.warning.bg} />
             </View>
           ) : pct > 0 ? (
             <View style={styles.badge}>
@@ -103,11 +102,11 @@ export function ProductTile({
 }
 
 /** Sky wash behind images that have not loaded (palette rev.4). */
-const PLACEHOLDER = color.sky.wash2;
+const PLACEHOLDER = color.surface.calm.bg;
 
 const styles = StyleSheet.create({
   card: { padding: space.sm },
-  media: { borderRadius: radius.md, overflow: "hidden", backgroundColor: PLACEHOLDER },
+  media: { borderRadius: radius.xs, overflow: "hidden", backgroundColor: PLACEHOLDER },
   badge: { position: "absolute", start: space.sm, top: space.sm },
   bestBadge: { position: "absolute", end: space.sm, top: space.sm },
   soldOut: { opacity: 0.4 },
