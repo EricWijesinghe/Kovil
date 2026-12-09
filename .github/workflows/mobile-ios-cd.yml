@@ -60,6 +60,9 @@ jobs:
       EXPO_APPLE_TEAM_ID: ${{ vars.KOVIL_APPLE_TEAM_ID }}
       EXPO_APPLE_TEAM_TYPE: COMPANY_OR_ORGANIZATION  # DODA team 283BFNU8GR is enrolled as Organization
       ASC_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+      IOS_P12_B64: ${{ secrets.IOS_DIST_P12_BASE64 }}
+      IOS_P12_PASSWORD: ${{ secrets.IOS_DIST_P12_PASSWORD }}
+      IOS_PROFILE_B64: ${{ secrets.IOS_PROFILE_BASE64 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -76,12 +79,19 @@ jobs:
           key="$RUNNER_TEMP/asc-api-key.p8"
           printf '%s' "$ASC_KEY_P8" > "$key"
           echo "EXPO_ASC_API_KEY_PATH=$key" >> "$GITHUB_ENV"
+      - name: Write iOS signing credentials (DODA Apple Distribution, runner only)
+        working-directory: apps/customer
+        run: |
+          mkdir -p "$RUNNER_TEMP/ios"
+          printf '%s' "$IOS_P12_B64" | base64 -d > "$RUNNER_TEMP/ios/dist.p12"
+          printf '%s' "$IOS_PROFILE_B64" | base64 -d > "$RUNNER_TEMP/ios/profile.mobileprovision"
+          jq -n --arg p12 "$RUNNER_TEMP/ios/dist.p12" --arg pw "$IOS_P12_PASSWORD" --arg prof "$RUNNER_TEMP/ios/profile.mobileprovision"             '{ios:{provisioningProfilePath:$prof,distributionCertificate:{path:$p12,password:$pw}}}' > credentials.json
       - name: EAS build (production, App Store)
         working-directory: apps/customer
-        run: eas build --platform ios --profile production --non-interactive --wait
+        run: eas build --platform ios --profile production-ci --non-interactive --wait
       - name: EAS submit to TestFlight
         working-directory: apps/customer
         run: eas submit --platform ios --profile production --latest --non-interactive
-      - name: Remove App Store Connect key
+      - name: Remove App Store Connect key and signing files
         if: always()
-        run: rm -f "$RUNNER_TEMP/asc-api-key.p8"
+        run: rm -rf "$RUNNER_TEMP/asc-api-key.p8" "$RUNNER_TEMP/ios" apps/customer/credentials.json
