@@ -1,4 +1,4 @@
-import { color, Icon, LiquidFill, Press, Txt, space } from "@kovil/ui";
+import { color, Icon, Press, Txt, space } from "@kovil/ui";
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { LoginSheet } from "../auth/LoginSheet";
@@ -9,7 +9,7 @@ import { toggledCount } from "./likeMath";
 /**
  * Wishlist heart for a product. Optimistic toggle, reverts on failure. Guests tap into the sign-in
  * sheet (prototype c-login-sheet). On a sold-out product the heart also sets the back-in-stock alert
- * (prototype c-product-soldout: "wishlist it and get the restock alert"). Liquid fill: reduced motion instant.
+ * (prototype c-product-soldout: "wishlist it and get the restock alert"). Filled pink heart on like (guide v1.3 2.5).
  */
 export function HeartButton({
   productId,
@@ -79,14 +79,7 @@ export function HeartButton({
       style={styles.btn}
     >
       <View style={styles.glyph}>
-        <LiquidFill
-          level={state.liked ? 1 : 0}
-          shape="heart"
-          size={20}
-          color={color.rose}
-          style={styles.fill}
-        />
-        <Icon name="heart" size={20} color={color.text} />
+        <Icon name="heart" size={20} color={state.liked ? color.brand.bg : color.text} filled={state.liked} />
       </View>
       <Txt variant="caption" dim>
         {String(state.likeCount)}
@@ -104,5 +97,4 @@ const styles = StyleSheet.create({
     paddingVertical: space.sm,
   },
   glyph: { width: 20, height: 20 },
-  fill: { position: "absolute", start: 0, top: 0 },
 });
