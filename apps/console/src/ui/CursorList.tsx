@@ -10,10 +10,12 @@ interface Props<T> {
   fetchPage: (cursor: string | undefined) => Promise<Page<T>>;
   renderItem: (item: T) => ReactNode;
   emptyLabel: string;
+  /** Client-side filter over the loaded pages; applies to rows already fetched. */
+  filter?: (item: T) => boolean;
 }
 
 /** Cursor-paginated list (ADR-004: ?cursor=&limit=). */
-export function CursorList<T>({ queryKey, fetchPage, renderItem, emptyLabel }: Props<T>) {
+export function CursorList<T>({ queryKey, fetchPage, renderItem, emptyLabel, filter }: Props<T>) {
   const q = useInfiniteQuery({
     queryKey,
     queryFn: ({ pageParam }) => fetchPage(pageParam),
@@ -22,7 +24,8 @@ export function CursorList<T>({ queryKey, fetchPage, renderItem, emptyLabel }: P
   });
   if (q.isPending) return <Loading label={t("c.loading")} />;
   if (q.isError) return <Failed message={errorMessage(q.error)} retryLabel={t("c.retry")} onRetry={() => void q.refetch()} />;
-  const items = q.data.pages.flatMap((p) => p.items);
+  const loaded = q.data.pages.flatMap((p) => p.items);
+  const items = filter ? loaded.filter(filter) : loaded;
   if (items.length === 0) return <Muted>{emptyLabel}</Muted>;
   return (
     <div className="flex flex-col gap-3">

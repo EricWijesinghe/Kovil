@@ -1,5 +1,6 @@
 import { LargeTitle, Screen, useScrollOffset } from "@kovil/ui";
 import { useT } from "../../../src/i18n";
+import { LanguageChip } from "../../../src/i18n/LanguageChip";
 import { CommunityFeed } from "../../../src/community/CommunityFeed";
 import { useSession } from "../../../src/session/SessionProvider";
 
@@ -11,6 +12,7 @@ export default function CommunityScreen() {
   return (
     <Screen onScroll={onScroll}>
       <LargeTitle scrollY={scrollY}>{t("community.title")}</LargeTitle>
+      <LanguageChip />
       <CommunityFeed token={token ?? null} />
     </Screen>
   );

@@ -11,9 +11,9 @@ import { budgetProblems, initialScripts, sellerLeaks, sumSizes } from "./web-bun
 // 2026-12-08: +react-native-svg +react-native-gesture-handler for glass icons / LiquidTabBar (owner-requested
 // interaction quality); reduce via #170 seller split + icon tree-shaking.
 // 2026-12-09: +1 KB for seller shell group labels and wired seller pending keys in the eager i18n dictionary (+704 B, PR #500).
+// 2026-12-09: +~8.5 KB for buyer chat list/room (C-32..C-34: translated bubbles, photo attach, escalation banner), claim photo upload (C-33), shared media upload client, and c32 i18n keys (en+ko eager). CI-measured 3211555 on PR #616; main was already 3203550. Trim (eager i18n dictionaries are the largest share) before the next raise.
 // 2026-12-09: +~1.7 KB over the CI-measured 3201327 (margin for next slice) for guest-cart sign-in merge (C-05) and KR mobile address validation (C-37, PR #586).
-// 2026-12-09: +~5 KB over 3203000 (CI measured 3206246 on main + C-35/C-36/C-38 cart, address and coupon sheet slice); cart strings are deferred out of the eager dictionary, further trim is seller split (#170).
-const BUDGET_BYTES = 3_208_000;
+const BUDGET_BYTES = 3_212_000;
 
 const app = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(app, "dist");

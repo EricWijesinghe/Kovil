@@ -104,7 +104,10 @@
     "link": "연결",
     "publish": "게시",
     "retire": "내리기",
-    "linkValue": "카테고리 슬러그 / 검색어 / 상품 ID"
+    "linkValue": "카테고리 슬러그 / 검색어 / 상품 ID",
+    "registeredOn": "등록일",
+    "noneOnDate": "이 날짜에 등록된 상품이 없습니다.",
+    "today": "오늘"
   },
   "st": {
     "DRAFT": "임시 저장",
@@ -297,11 +300,12 @@
         "reset": "초기화"
       },
       "loadMore": "더 보기"
-    },
-    "openApp": {
-      "title": "KOVIL 앱에서 보기",
-      "open": "앱에서 열기",
-      "close": "나중에"
+    }
+  },
+  "guest": {
+    "signup": {
+      "title": "가입하고 20% 할인",
+      "button": "가입하기"
     }
   },
   "shop": {
@@ -788,6 +792,14 @@
       "approve": "승인",
       "reject": "반려",
       "rejectReason": "반려 사유 (필수)",
+      "rejectTitle": "입점 반려",
+      "rejectBody": "판매자 화면에 이 사유가 그대로 보여요. 미리 정한 사유를 고르거나 직접 적어 주세요.",
+      "reasonPreset": {
+        "missingDocs": { "label": "서류 누락", "text": "필수 서류가 빠져 있어요. 다시 올려 주세요." },
+        "nameMismatch": { "label": "상호 불일치", "text": "상호가 사업자등록증과 일치하지 않아요." },
+        "bannedCategory": { "label": "판매 금지 품목", "text": "등록하신 상품은 이 플랫폼에서 판매할 수 없는 품목이에요." },
+        "other": { "label": "기타", "text": "" }
+      },
       "kyc": {
         "level": "등급",
         "bizReg": "사업자등록번호",
@@ -1701,7 +1713,8 @@
     "target": {
       "LISTING": "상품",
       "REVIEW": "리뷰",
-      "USER": "사용자"
+      "USER": "사용자",
+      "PRODUCT": "상품"
     },
     "sanctionType": {
       "WARNING": "경고",
@@ -1742,7 +1755,17 @@
         "remove": "상품 삭제",
         "restore": "상품 복구"
       }
-    }
+    },
+    "reasonCode": {
+      "COUNTERFEIT": "위조품",
+      "PROHIBITED": "판매 금지 품목",
+      "FRAUD": "사기",
+      "HARASSMENT": "괴롭힘",
+      "OTHER": "기타"
+    },
+    "deleteProduct": "상품 삭제",
+    "suspendUser": "계정 정지",
+    "keepReport": "유지 (신고 기각)"
   },
   "media": {
     "title": "이미지 검수",
@@ -2101,6 +2124,27 @@
     "reasonRequired": "계속하려면 사유를 입력하세요.",
     "cancel": "취소"
   },
+  "sellerWithdraw": {
+    "title": "탈점 신청",
+    "checkTitle": "탈점 전 확인",
+    "checkHint": "아래 항목이 모두 끝나면 탈점을 신청할 수 있어요. 신청하는 순간 모든 상품이 소비자에게 보이지 않아요.",
+    "clear": "진행 중인 항목이 없어요. 지금 탈점을 신청할 수 있어요.",
+    "blockers": {
+      "orders": "진행 중 주문 {count}건",
+      "claims": "진행 중 클레임 {count}건",
+      "settlementHolds": "정산 보류 {count}건"
+    },
+    "requestedTitle": "탈점 신청이 접수됐어요",
+    "requestedBody": "{date}에 신청했어요. 처리가 끝날 때까지 상품은 계속 비노출 상태예요.",
+    "submit": "탈점 신청",
+    "loadFailed": "탈점 상태를 불러오지 못했어요.",
+    "retry": "다시 시도",
+    "errors": {
+      "blocked": "진행 중인 주문, 클레임 또는 정산이 남아 있어요. 먼저 끝내 주세요.",
+      "alreadyRequested": "이미 진행 중인 탈점 신청이 있어요.",
+      "failed": "신청하지 못했어요. 다시 시도해 주세요."
+    }
+  },
   "sellerStaff": {
     "title": "직원 및 권한",
     "loadFailed": "직원 목록을 불러오지 못했어요.",
@@ -2299,5 +2343,52 @@
     "reasonTitle": "{role} 역할로 변경할까요?",
     "reasonBody": "{name}님은 즉시 {role} 권한을 갖습니다. 변경 사유를 입력하세요.",
     "confirm": "역할 변경"
+  },
+  "fees": {
+    "title": "수수료",
+    "tab": {
+      "commission": "판매수수료",
+      "payment": "결제수수료"
+    },
+    "defaultRate": "기본 (전체 카테고리)",
+    "categoryLabel": "카테고리 #{id}",
+    "categoryId": "카테고리 ID",
+    "addCategory": "카테고리 추가",
+    "method": {
+      "OVERSEAS_CARD": "해외카드 (Visa·MC·JCB·UP)",
+      "DOMESTIC_CARD": "국내 카드",
+      "BANK_TRANSFER": "계좌이체"
+    },
+    "current": "현재 요율",
+    "pending": "예정: {date}부터 {percent} %",
+    "newRate": "새 요율 (%)",
+    "effectiveDate": "적용일",
+    "noticeHint": "인상은 30일 전 공지 후 적용. 인하는 즉시 적용.",
+    "save": "저장하고 판매자에게 공지",
+    "notice": "{name}: {from} % → {to} %, {date} 적용. 그 전에 들어온 주문은 기존 요율로 정산돼요. 판매자에게 자동 공지가 발송돼요.",
+    "now": "즉시",
+    "cancel": "취소",
+    "confirm": "저장·발송",
+    "history": "요율 변경 이력",
+    "historyEmpty": "아직 변경 이력이 없어요.",
+    "scheduled": "(예정)"
+  },
+  "productDelete": {
+    "open": "삭제",
+    "title": "상품 삭제",
+    "reason": "사유 (필수)",
+    "memo": "메모",
+    "memoRequired": "메모 (기타 사유 시 필수)",
+    "submit": "상품 삭제",
+    "cancel": "취소",
+    "notice": "삭제하면 즉시 노출이 중단되고 판매자에게 알림톡이 발송됩니다. 진행 중인 주문은 유지됩니다.",
+    "reasons": {
+      "FALSE_CLAIM": "허위 클레임",
+      "MISSING_LABEL": "라벨 누락",
+      "PROHIBITED_ITEM": "판매 금지 품목",
+      "IMAGE_THEFT": "이미지 도용",
+      "PRICING_ERROR": "가격 오류",
+      "OTHER": "기타"
+    }
   }
 }
