@@ -95,13 +95,14 @@ public class SellerOrderService {
   /** Courier bulk-upload CSV for seller groups still to ship, one row per waybill. */
   @Transactional(readOnly = true)
   public String shippingLabelsCsv(long sellerId) {
-    List<CourierAddress> labels =
+    List<ShippingLabelCsv.Line> labels =
         repo.labelRows(sellerId, MAX_LABEL_ROWS).stream().map(this::label).toList();
     return ShippingLabelCsv.render(labels);
   }
 
-  private CourierAddress label(LabelRow row) {
-    return addresses.courierAddress(row.buyerId(), row.addressId());
+  private ShippingLabelCsv.Line label(LabelRow row) {
+    CourierAddress address = addresses.courierAddress(row.buyerId(), row.addressId());
+    return new ShippingLabelCsv.Line(address, row.deliveryMessage());
   }
 
   /** Takes back a mistaken tracking entry; allowed only inside the 30-minute undo window. */
