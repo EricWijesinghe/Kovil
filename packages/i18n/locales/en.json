@@ -2142,7 +2142,8 @@
       "step1": "Tap Share in your browser",
       "step2": "Choose Add to Home Screen",
       "step3": "Tap Add",
-      "button": "Install KOVIL"
+      "button": "Install KOVIL",
+      "more": "See all steps"
     }
   },
   "shareSheet": {

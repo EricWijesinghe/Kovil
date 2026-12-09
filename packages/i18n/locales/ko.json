@@ -2142,7 +2142,8 @@
       "step1": "브라우저에서 공유를 누르세요",
       "step2": "홈 화면에 추가를 선택하세요",
       "step3": "추가를 누르세요",
-      "button": "KOVIL 설치"
+      "button": "KOVIL 설치",
+      "more": "전체 안내 보기"
     }
   },
   "shareSheet": {

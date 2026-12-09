@@ -54,8 +54,7 @@ const DEFERRED: Record<"en" | "ko", () => Promise<{ default: Record<string, unkn
   ko: () => import("@kovil/i18n/locales/pending/c35-c36-c38-cart-address-coupon.ko.json"),
 };
 // Other locales load on demand; each dynamic import becomes its own chunk.
-// shortcut: 14 of 21 locales have no loader yet and fall back to en, add a line here when each is translated.
-const LOADERS: Partial<Record<Locale, () => Promise<{ default: Record<string, unknown> }>>> = {
+export const LOADERS: Partial<Record<Locale, () => Promise<{ default: Record<string, unknown> }>>> = {
   ja: () => import("@kovil/i18n/locales/ja.json"),
   "zh-Hans": () => import("@kovil/i18n/locales/zh-Hans.json"),
   vi: () => import("@kovil/i18n/locales/vi.json"),
@@ -63,6 +62,18 @@ const LOADERS: Partial<Record<Locale, () => Promise<{ default: Record<string, un
   ru: () => import("@kovil/i18n/locales/ru.json"),
   ar: () => import("@kovil/i18n/locales/ar.json"),
   ur: () => import("@kovil/i18n/locales/ur.json"),
+  ne: () => import("@kovil/i18n/locales/ne.json"),
+  bn: () => import("@kovil/i18n/locales/bn.json"),
+  si: () => import("@kovil/i18n/locales/si.json"),
+  uz: () => import("@kovil/i18n/locales/uz.json"),
+  hi: () => import("@kovil/i18n/locales/hi.json"),
+  id: () => import("@kovil/i18n/locales/id.json"),
+  tl: () => import("@kovil/i18n/locales/tl.json"),
+  km: () => import("@kovil/i18n/locales/km.json"),
+  my: () => import("@kovil/i18n/locales/my.json"),
+  mn: () => import("@kovil/i18n/locales/mn.json"),
+  kk: () => import("@kovil/i18n/locales/kk.json"),
+  ky: () => import("@kovil/i18n/locales/ky.json"),
 };
 
 export function flatten(obj: Record<string, unknown>, prefix = ""): Dict {
@@ -84,9 +95,10 @@ type Ctx = {
 };
 const I18nCtx = createContext<Ctx | null>(null);
 
+/** Ordered device preferences (navigator.languages first), so the first supported entry wins. */
 function deviceLocales(): string[] {
-  const list = Intl.DateTimeFormat().resolvedOptions().locale;
-  return [list];
+  const prefs = typeof navigator !== "undefined" && Array.isArray(navigator.languages) ? [...navigator.languages] : [];
+  return [...prefs, Intl.DateTimeFormat().resolvedOptions().locale];
 }
 
 export function I18nProvider({ children, initial }: { children: ReactNode; initial?: Locale }) {
