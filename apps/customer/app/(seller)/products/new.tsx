@@ -1,3 +1,6 @@
-import { lazyScreen } from "../../../src/seller/lazyScreen";
+import { Redirect } from "expo-router";
 
-export default lazyScreen(() => import("../../../src/seller/screens/products/new"));
+/** Product creation is the registration wizard (s-reg-*); one route serves it so the bundle keeps one copy. */
+export default function NewProductRedirect() {
+  return <Redirect href="/(seller)/register" />;
+}
