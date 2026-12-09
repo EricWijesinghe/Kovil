@@ -8,7 +8,8 @@ public final class SellerStoreDtos {
   private SellerStoreDtos() {}
 
   /**
-   * Full replacement of editable settings. Null fee means 0; null free-shipping threshold = none.
+   * Full replacement of editable settings. Null fee means 0; null free-shipping threshold = none;
+   * null ship-by means 2 business days.
    */
   public record StoreSettingsDraft(
       String introKo,
@@ -16,7 +17,8 @@ public final class SellerStoreDtos {
       Long freeShippingMinKrw,
       String returnAddress,
       Long returnFeeKrw,
-      String alimtalkPhone) {}
+      String alimtalkPhone,
+      Integer shipByBusinessDays) {}
 
   /**
    * introEn is empty when the translation provider is dormant; the UI then shows the Korean text.
@@ -29,6 +31,7 @@ public final class SellerStoreDtos {
       String returnAddress,
       long returnFeeKrw,
       String alimtalkPhone,
+      int shipByBusinessDays,
       Instant updatedAt) {}
 
   public record DelistingDraft(String reason) {}

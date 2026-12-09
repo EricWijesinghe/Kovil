@@ -16,7 +16,7 @@ class StoreSettingsRepository {
 
   private static final String SETTINGS_COLUMNS =
       "intro_ko, intro_en, shipping_fee_krw, free_shipping_min_krw, return_address,"
-          + " return_fee_krw, alimtalk_phone, updated_at";
+          + " return_fee_krw, alimtalk_phone, ship_by_business_days, updated_at";
 
   private final JdbcClient jdbc;
 
@@ -36,15 +36,17 @@ class StoreSettingsRepository {
     jdbc.sql(
             """
             INSERT INTO seller_store_settings (user_id, intro_ko, intro_en, shipping_fee_krw,
-              free_shipping_min_krw, return_address, return_fee_krw, alimtalk_phone, updated_at)
+              free_shipping_min_krw, return_address, return_fee_krw, alimtalk_phone,
+              ship_by_business_days, updated_at)
             VALUES (:uid, :introKo, :introEn, :fee, :threshold, :returnAddress, :returnFee,
-              :phone, now())
+              :phone, :shipBy, now())
             ON CONFLICT (user_id) DO UPDATE SET
               intro_ko = EXCLUDED.intro_ko, intro_en = EXCLUDED.intro_en,
               shipping_fee_krw = EXCLUDED.shipping_fee_krw,
               free_shipping_min_krw = EXCLUDED.free_shipping_min_krw,
               return_address = EXCLUDED.return_address, return_fee_krw = EXCLUDED.return_fee_krw,
-              alimtalk_phone = EXCLUDED.alimtalk_phone, updated_at = now()
+              alimtalk_phone = EXCLUDED.alimtalk_phone,
+              ship_by_business_days = EXCLUDED.ship_by_business_days, updated_at = now()
             """)
         .param("uid", userId)
         .param("introKo", s.introKo())
@@ -54,6 +56,7 @@ class StoreSettingsRepository {
         .param("returnAddress", s.returnAddress())
         .param("returnFee", s.returnFeeKrw())
         .param("phone", s.alimtalkPhone())
+        .param("shipBy", s.shipByBusinessDays())
         .update();
   }
 
@@ -78,6 +81,7 @@ class StoreSettingsRepository {
         rs.getString("return_address"),
         rs.getLong("return_fee_krw"),
         rs.getString("alimtalk_phone"),
+        rs.getInt("ship_by_business_days"),
         rs.getTimestamp("updated_at").toInstant());
   }
 

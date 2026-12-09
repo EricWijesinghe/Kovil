@@ -1,0 +1,76 @@
+{
+  "seller": {
+    "reg": {
+      "step": {
+        "translation": "번역 확인"
+      },
+      "size": {
+        "pick": "판매할 한국 사이즈를 고르면 오른쪽에 변환 값이 보여요."
+      },
+      "translation": {
+        "saveFirst": "기본 정보와 카테고리를 먼저 저장해 주세요. 그 뒤에 영문 미리보기가 나와요.",
+        "koTitle": "상품명 (한국어)",
+        "enTitle": "상품명 (영어)",
+        "auto": "자동 번역이에요. 어색하면 고쳐 주세요.",
+        "overridden": "고치신 상품명이 소비자 화면에 보여요.",
+        "descPreview": "설명 (영어 미리보기)",
+        "noDescription": "아직 설명이 없어요.",
+        "hint": "고치신 상품명이 자동 번역보다 우선해요.",
+        "save": "영어 상품명 저장",
+        "error": {
+          "titleRequired": "영어 상품명을 입력해 주세요.",
+          "titleTooLong": "영어 상품명이 너무 길어요.",
+          "saveFailed": "저장하지 못했어요. 다시 시도해 주세요."
+        }
+      }
+    },
+    "product": {
+      "error": {
+        "sizeChartRequired": "사이즈를 한 개 이상 입력해 주세요.",
+        "sizeChartMeasurementRequired": "모든 사이즈의 가슴단면과 총장(cm)을 입력해 주세요."
+      }
+    }
+  },
+  "sellerStore": {
+    "title": "스토어 설정",
+    "intro": {
+      "title": "스토어 소개",
+      "ko": "소개 (한국어)",
+      "enPreview": "영어 (자동 번역)",
+      "noTranslation": "영어 번역이 준비되면 영어로 보여요. 지금은 한국어로 보여요."
+    },
+    "shipping": {
+      "title": "배송",
+      "fee": "배송비 (원)",
+      "freeOn": "일정 금액 이상 무료배송",
+      "freeMin": "무료배송 기준 (원)",
+      "shipBy": "결제 후 발송 기한",
+      "days": "영업일 {n}일"
+    },
+    "returns": {
+      "title": "반품 주소·배송비",
+      "address": "반품 주소",
+      "fee": "반품 배송비 편도 (원)"
+    },
+    "alimtalk": {
+      "title": "알림톡 번호",
+      "phone": "주문 알림을 받을 휴대폰 번호"
+    },
+    "settlement": {
+      "title": "정산 계좌",
+      "body": "정산 화면에서 정산 계좌를 관리해요.",
+      "open": "정산 계좌 열기"
+    },
+    "errors": {
+      "introTooLong": "소개가 너무 길어요.",
+      "addressTooLong": "반품 주소가 너무 길어요.",
+      "feeRange": "배송비는 0원에서 100,000원 사이여야 해요.",
+      "thresholdRange": "무료배송 기준 금액을 입력해 주세요.",
+      "phone": "한국 휴대폰 번호를 입력해 주세요.",
+      "shipBy": "영업일 1일에서 5일 사이에서 골라 주세요.",
+      "saveFailed": "저장하지 못했어요. 다시 시도해 주세요."
+    },
+    "saved": "스토어 설정을 저장했어요.",
+    "save": "스토어 설정 저장"
+  }
+}

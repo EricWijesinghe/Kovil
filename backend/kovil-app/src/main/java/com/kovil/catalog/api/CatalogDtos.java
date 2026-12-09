@@ -104,6 +104,13 @@ public final class CatalogDtos {
 
   public record SizeRow(String size, BigDecimal chestCm, BigDecimal waistCm, BigDecimal lengthCm) {}
 
+  /**
+   * English title for the seller's review (S-09). titleOverridden: the seller's own text is shown.
+   */
+  public record TranslationPreview(String titleEn, boolean titleOverridden, String descriptionEn) {}
+
+  public record EnglishTitleOverride(String title) {}
+
   public record ProductDetail(
       UUID id,
       String title,

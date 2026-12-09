@@ -5,6 +5,7 @@ import { ExposureRegStep } from "./ExposureRegStep";
 import type { RegDraft } from "./regDraft";
 import { sizeMeasureErrors } from "./sizeMeasure";
 import { SizeMeasureRegStep } from "./SizeMeasureRegStep";
+import { TranslationRegStep } from "./TranslationRegStep";
 import type { RegStepProps } from "./stepProps";
 
 export interface RegStep {
@@ -44,6 +45,12 @@ export const REG_STEPS: RegStep[] = [
     labelKey: "seller.reg.step.sizeMeasure",
     Component: SizeMeasureRegStep,
     validate: (d) => sizeMeasureErrors(d.sizeChart),
+  },
+  {
+    id: "translation",
+    labelKey: "seller.reg.step.translation",
+    Component: TranslationRegStep,
+    validate: () => [],
   },
   {
     id: "exposure",

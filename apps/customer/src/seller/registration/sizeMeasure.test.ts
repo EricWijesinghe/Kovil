@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COLOR_STANDARD, matchColorCode, mergeSizeRows, missingMeasurements, sizeMeasureErrors, toInches, TOP_SIZE_REFERENCE } from "./sizeMeasure";
+import { COLOR_STANDARD, KR_SIZES, matchColorCode, missingMeasurements, sizeMeasureErrors, toggleSize, toInches, TOP_SIZE_REFERENCE } from "./sizeMeasure";
 
 describe("size conversion table", () => {
   it("maps a Korean top size to US, EU, UK and JP references", () => {
@@ -28,9 +28,18 @@ describe("measurement validation", () => {
     expect(sizeMeasureErrors([{ size: "55", chestCm: 56, lengthCm: 58 }])).toEqual([]);
   });
 
-  it("keeps entered measurements when sizes are retyped", () => {
-    const existing = [{ size: "55", chestCm: 56, lengthCm: 58 }];
-    expect(mergeSizeRows("55, 66", existing)).toEqual([{ size: "55", chestCm: 56, lengthCm: 58 }, { size: "66" }]);
+  it("selects sizes in standard order and keeps measurements of sizes still selected", () => {
+    const rows = toggleSize([{ size: "66", chestCm: 58, lengthCm: 60 }], "55");
+    expect(rows).toEqual([{ size: "55" }, { size: "66", chestCm: 58, lengthCm: 60 }]);
+  });
+
+  it("removes a size that is already selected", () => {
+    expect(toggleSize([{ size: "55" }, { size: "66" }], "55")).toEqual([{ size: "66" }]);
+  });
+
+  it("offers the standard Korean sizes including FREE", () => {
+    expect(KR_SIZES).toContain("FREE");
+    expect(KR_SIZES).toContain("55");
   });
 });
 

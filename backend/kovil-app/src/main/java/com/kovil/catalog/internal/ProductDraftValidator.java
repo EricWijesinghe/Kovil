@@ -117,6 +117,19 @@ final class ProductDraftValidator {
     }
   }
 
+  /** Seller-entered English title (S-09): required and within the title limit. */
+  static void validateEnglishTitle(String value) {
+    requireText(value, MAX_TITLE, "title");
+  }
+
+  /** Every size row needs chest and length before review (S-07, prototype s-reg-3). */
+  static void requireMeasurements(List<SizeRow> chart) {
+    require(!chart.isEmpty(), "sizeChart");
+    require(
+        chart.stream().allMatch(r -> r.chestCm() != null && r.lengthCm() != null),
+        "sizeChart measurement required");
+  }
+
   private static void requireText(String value, int max, String field) {
     require(value != null && !value.isBlank() && value.length() <= max, field);
   }

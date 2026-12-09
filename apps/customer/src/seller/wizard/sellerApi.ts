@@ -68,6 +68,20 @@ export interface SellerProductPatch {
 export const updateSellerProduct = (token: string | undefined, id: string, body: SellerProductPatch) =>
   apiRequest<SellerProductRef>(`/v1/seller/products/${encodeURIComponent(id)}`, { method: "PATCH", token, body });
 
+/** English title and description the seller reviews before approval (S-06, S-09). Nothing is stored. */
+export interface TitleTranslation {
+  titleEn: string;
+  titleOverridden: boolean;
+  descriptionEn: string;
+}
+
+export const getSellerTitleTranslation = (token: string | undefined, id: string) =>
+  apiRequest<TitleTranslation>(`/v1/seller/products/${encodeURIComponent(id)}/translation`, { token });
+
+/** The seller's English title wins over the automatic translation, also after approval. */
+export const putSellerTitleOverride = (token: string | undefined, id: string, title: string) =>
+  apiRequest<TitleTranslation>(`/v1/seller/products/${encodeURIComponent(id)}/translation/title`, { method: "PUT", token, body: { title } });
+
 /** Replaces the exposure attributes (style, season, tags...) after server schema validation. */
 export const putSellerProductAttributes = (token: string | undefined, id: string, attributes: Record<string, unknown>) =>
   apiRequest<unknown>(`/v1/seller/products/${encodeURIComponent(id)}/attributes`, { method: "PUT", token, body: { attributes } });

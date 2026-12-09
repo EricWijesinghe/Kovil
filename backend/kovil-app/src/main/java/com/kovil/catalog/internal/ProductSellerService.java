@@ -1,10 +1,12 @@
 package com.kovil.catalog.internal;
 
+import com.kovil.catalog.api.CatalogDtos.EnglishTitleOverride;
 import com.kovil.catalog.api.CatalogDtos.PricePatch;
 import com.kovil.catalog.api.CatalogDtos.ProductDraft;
 import com.kovil.catalog.api.CatalogDtos.ProductPatch;
 import com.kovil.catalog.api.CatalogDtos.SellerProduct;
 import com.kovil.catalog.api.CatalogDtos.StockPatch;
+import com.kovil.catalog.api.CatalogDtos.TranslationPreview;
 import com.kovil.catalog.api.CatalogDtos.VariantStock;
 import com.kovil.catalog.api.ProductApproved;
 import com.kovil.catalog.api.ProductCheckInput;
@@ -33,6 +35,7 @@ public class ProductSellerService {
   private final ProductCategorizer categorizer;
   private final InventoryApi inventory;
   private final ProductAutoApproval autoApproval;
+  private final ProductTranslationService translations;
 
   ProductSellerService(
       ProductRepository products,
@@ -42,7 +45,8 @@ public class ProductSellerService {
       ApplicationEventPublisher events,
       ProductCategorizer categorizer,
       InventoryApi inventory,
-      ProductAutoApproval autoApproval) {
+      ProductAutoApproval autoApproval,
+      ProductTranslationService translations) {
     this.products = products;
     this.queries = queries;
     this.views = views;
@@ -51,6 +55,7 @@ public class ProductSellerService {
     this.categorizer = categorizer;
     this.inventory = inventory;
     this.autoApproval = autoApproval;
+    this.translations = translations;
   }
 
   @Transactional
@@ -175,6 +180,7 @@ public class ProductSellerService {
   @Transactional
   public SellerProduct submit(long sellerUserId, UUID publicId) {
     ProductRow row = owned(publicId, sellerUserId);
+    ProductDraftValidator.requireMeasurements(products.sizeChart(row.id()));
     ProductStatus next = row.status().moveTo(ProductStatus.PENDING_REVIEW);
     boolean autoApproved =
         autoApproval
@@ -186,6 +192,27 @@ public class ProductSellerService {
     }
     categorizer.suggest(row.id(), row.title(), row.description());
     return views.sellerProduct(reload(publicId));
+  }
+
+  /** Machine-translated English title and description for the review step. */
+  @Transactional(readOnly = true)
+  public TranslationPreview titleTranslation(long sellerUserId, UUID publicId) {
+    ProductRow row = owned(publicId, sellerUserId);
+    return translations.preview(row.id(), row.title(), row.description());
+  }
+
+  /** The seller's English title wins over the automatic translation, also after approval. */
+  @Transactional
+  public TranslationPreview overrideEnglishTitle(
+      long sellerUserId, UUID publicId, EnglishTitleOverride body) {
+    ProductRow row = owned(publicId, sellerUserId);
+    if (!row.status().isSellerEditable()) {
+      throw CatalogErrors.illegalTransition(row.status().name(), "EDIT");
+    }
+    String title = body == null ? null : body.title();
+    ProductDraftValidator.validateEnglishTitle(title);
+    translations.overrideField(row.id(), "en", "title", title.strip());
+    return translations.preview(row.id(), row.title(), row.description());
   }
 
   private void requireSeller(long sellerUserId) {
