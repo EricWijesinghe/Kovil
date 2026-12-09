@@ -33,6 +33,6 @@ export default function StyleQuizDoneScreen() {
 const styles = StyleSheet.create({
   wrap: { flex: 1, padding: space.xl, gap: space.md, justifyContent: "center" },
   coupon: {
-    padding: space.xl, borderRadius: radius.xl, gap: space.xs, backgroundColor: color.warning.bg,
+    padding: space.xl, borderRadius: radius.xl, gap: space.xs, backgroundColor: color.brand.bg,
   },
 });
