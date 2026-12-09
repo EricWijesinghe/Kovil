@@ -18,5 +18,9 @@
   "coupon.product.received": "Received",
   "coupon.follow.follow": "Follow",
   "coupon.follow.following": "Following",
-  "coupon.follow.line": "Follow and get {{amount}} off"
+  "coupon.follow.line": "Follow and get {{amount}} off",
+  "coupon.product.getAll": "Get all ({count})",
+  "coupon.product.claimError": "Some coupons could not be received. Tap Retry.",
+  "coupon.product.retry": "Retry",
+  "coupon.product.loading": "Loading coupons…"
 }

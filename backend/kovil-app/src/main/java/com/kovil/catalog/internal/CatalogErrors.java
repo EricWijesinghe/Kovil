@@ -9,6 +9,7 @@ final class CatalogErrors {
 
   static final String ILLEGAL_TRANSITION = "ILLEGAL_TRANSITION";
   static final String VERSION_CONFLICT = "VERSION_CONFLICT";
+  static final String AUTO_CHECK_FAILED = "AUTO_CHECK_FAILED";
 
   private CatalogErrors() {}
 
@@ -30,6 +31,11 @@ final class CatalogErrors {
 
   static ApiException invalid(String detail) {
     return new ApiException(HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED, detail);
+  }
+
+  /** Automatic registration check failed; the detail carries the violation code (S-13). */
+  static ApiException autoCheckFailed(String violation) {
+    return new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, AUTO_CHECK_FAILED, violation);
   }
 
   static ApiException forbidden() {

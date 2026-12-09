@@ -99,9 +99,13 @@ public class SupportService {
     boolean needed = req.source() == SupportSource.ORDER;
     checkRef(needed, req.orderId(), "orderId");
     if (!needed) {
+      SupportPolicy.checkSellerNoResponse(req.category(), req.source(), null);
       return null;
     }
-    return repo.ownedOrderId(userId, req.orderId()).orElseThrow(SupportErrors::notFound);
+    String status =
+        repo.ownedOrderStatus(userId, req.orderId()).orElseThrow(SupportErrors::notFound);
+    SupportPolicy.checkSellerNoResponse(req.category(), req.source(), status);
+    return req.orderId();
   }
 
   private Long resolveProduct(CreateTicketRequest req) {
