@@ -1,9 +1,6 @@
 import { toApiError } from "../api/client";
 import type { RecoveryCodes, TotpSetup } from "../api/types";
 
-/** Public setting that carries the Cloudflare Turnstile site key (publishable, never the secret). */
-export const TURNSTILE_SITE_KEY_SETTING = "integrations.turnstile.site_key";
-
 const SETUP_HEADER = "X-Developer-Bootstrap-Token";
 
 /**
@@ -55,8 +52,8 @@ export function createEmailCodeApi(apiBase: string, fetchFn: typeof fetch = fetc
     turnstileSiteKey: async (): Promise<string | null> => {
       const res = await fetchFn(`${apiBase}/v1/config/public?audience=customer`, { credentials: "omit", headers: { Accept: "application/json" } });
       if (!res.ok) throw await toApiError(res);
-      const doc = (await res.json()) as { settings?: Record<string, unknown> };
-      const key = doc.settings?.[TURNSTILE_SITE_KEY_SETTING];
+      // Publishable site key (never the secret); null when the server has none configured.
+      const key = ((await res.json()) as { turnstileSiteKey?: unknown }).turnstileSiteKey;
       return typeof key === "string" && key.trim() !== "" ? key.trim() : null;
     },
   };

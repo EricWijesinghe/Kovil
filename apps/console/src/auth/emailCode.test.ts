@@ -1,5 +1,5 @@
 import { afterEach } from "vitest";
-import { createEmailCodeApi, TURNSTILE_SITE_KEY_SETTING } from "./emailCode";
+import { createEmailCodeApi } from "./emailCode";
 import { getAccessToken, setAccessToken } from "./staffToken";
 
 const BASE = "https://api.example.test";
@@ -70,9 +70,9 @@ describe("email code api", () => {
   });
 
   it("reads the Turnstile site key from public config, null when blank or missing", async () => {
-    const withKey = fetchReturning(() => json(200, { settings: { [TURNSTILE_SITE_KEY_SETTING]: "0xSITE" } }));
-    const blank = fetchReturning(() => json(200, { settings: { [TURNSTILE_SITE_KEY_SETTING]: " " } }));
-    const missing = fetchReturning(() => json(200, { settings: {} }));
+    const withKey = fetchReturning(() => json(200, { turnstileSiteKey: "0xSITE" }));
+    const blank = fetchReturning(() => json(200, { turnstileSiteKey: " " }));
+    const missing = fetchReturning(() => json(200, { turnstileSiteKey: null }));
     await expect(createEmailCodeApi(BASE, withKey as unknown as typeof fetch).turnstileSiteKey()).resolves.toBe("0xSITE");
     await expect(createEmailCodeApi(BASE, blank as unknown as typeof fetch).turnstileSiteKey()).resolves.toBeNull();
     await expect(createEmailCodeApi(BASE, missing as unknown as typeof fetch).turnstileSiteKey()).resolves.toBeNull();

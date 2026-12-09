@@ -33,7 +33,7 @@ test.describe("admin login", () => {
     await page.addInitScript(() => localStorage.setItem("kovil.locale.v1", "en"));
     // Turnstile: public config carries the site key; the Cloudflare script is stubbed to answer at once.
     await page.route("**/v1/config/public**", (route) =>
-      cors(route, 200, { version: 1, settings: { "integrations.turnstile.site_key": "1x00000000000000000000AA" }, flags: {} }),
+      cors(route, 200, { version: 1, settings: {}, flags: {}, turnstileSiteKey: "1x00000000000000000000AA" }),
     );
     await page.route("https://challenges.cloudflare.com/**", (route) =>
       route.fulfill({
