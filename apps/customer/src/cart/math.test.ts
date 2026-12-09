@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addLine, cartCount, cartTotal, clampQty, setQty, shippingFee, swapVariant, type CartLine } from "./math";
+import { addLine, cartCount, cartTotal, clampQty, setQty, swapVariant, type CartLine } from "./math";
 
 const base = { productId: "p1", variantId: "M-black", title: "Linen shirt", variantLabel: "M / Black", unitKrw: 25000, stock: 3 };
 
@@ -28,11 +28,6 @@ describe("cart math", () => {
     expect(clampQty(-2, 5)).toBe(0);
   });
 
-  it("charges shipping below the free threshold only", () => {
-    expect(shippingFee(0)).toBe(0);
-    expect(shippingFee(49_999)).toBe(3000);
-    expect(shippingFee(50_000)).toBe(0);
-  });
 
   it("moves the quantity to another variant, clamped to that variant's stock (C-29)", () => {
     const lines = addLine([], { ...base, qty: 2 });

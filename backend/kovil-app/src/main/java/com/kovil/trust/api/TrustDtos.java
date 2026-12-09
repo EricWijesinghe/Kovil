@@ -63,7 +63,11 @@ public final class TrustDtos {
       @NotNull ReportDecision decision,
       SanctionKind kind,
       @Size(max = 500) String reason,
-      Instant expiresAt) {}
+      Instant expiresAt,
+      /**
+       * Coded takedown reason (catalog TakedownReason name); required for PRODUCT LISTING_REMOVAL.
+       */
+      @Size(max = 40) String takedownReason) {}
 
   public record SanctionRequest(
       @NotNull SubjectType subjectType,

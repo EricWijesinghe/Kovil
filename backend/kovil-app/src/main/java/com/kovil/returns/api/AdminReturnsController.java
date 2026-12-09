@@ -29,8 +29,9 @@ public class AdminReturnsController {
   public List<ReturnView> list(
       @RequestParam(name = "status", required = false) ReturnStatus status,
       @RequestParam(name = "kind", required = false) ReturnKind kind,
+      @RequestParam(name = "helpRequested", required = false) Boolean helpRequested,
       @RequestParam(name = "limit", required = false) Integer limit) {
-    return service.list(status, kind, limit);
+    return service.list(status, kind, helpRequested, limit);
   }
 
   @GetMapping("/{id}")
