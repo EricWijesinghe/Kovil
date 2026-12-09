@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as api from "../wizard/sellerApi";
-import { emptyRegDraft, isCreatable, parseTags, saveRegDraft, submitRegistration, toAttributes, toVariants, type RegDraft } from "./regDraft";
+import { cosmeticErrors, emptyRegDraft, isCreatable, parseTags, saveRegDraft, submitRegistration, toAttributes, toVariants, type RegDraft } from "./regDraft";
 
 vi.mock("../wizard/sellerApi", () => ({
   createSellerDraft: vi.fn(async () => ({ id: "p-1", status: "DRAFT", reviewNote: null, version: "1" })),
@@ -37,36 +37,13 @@ describe("saveRegDraft", () => {
     expect(api.updateSellerProduct).toHaveBeenCalledTimes(1);
     expect(api.createSellerDraft).not.toHaveBeenCalled();
   });
-
-  it("PATCHes the size chart, linked colour and per-size stock", async () => {
-    const linked: RegDraft = {
-      ...full, sizeChart: [{ size: "55", chestCm: 56, lengthCm: 58 }, { size: "66" }],
-      colorCode: "ivory", colorName: "크림", stock: { "55": 12 },
-    };
-    await saveRegDraft("tok", "p-1", linked, "k");
-    expect(api.updateSellerProduct).toHaveBeenCalledWith("tok", "p-1", expect.objectContaining({
-      sizeChart: linked.sizeChart,
-      color: { code: "ivory", name: "크림" },
-      variants: [
-        { size: "55", color: "ivory", stock: 12 },
-        { size: "66", color: "ivory", stock: 0 },
-      ],
-    }));
-  });
-
-  it("clears the colour and omits variants while the free name is unlinked", async () => {
-    await saveRegDraft("tok", "p-1", { ...full, sizeChart: [{ size: "55" }], colorName: "먹색" }, "k");
-    const patch = vi.mocked(api.updateSellerProduct).mock.calls[0]?.[2];
-    expect(patch).toEqual(expect.objectContaining({ color: { code: null, name: null } }));
-    expect(patch).not.toHaveProperty("variants");
-  });
 });
 
 describe("submitRegistration", () => {
   it("saves, writes attributes, then submits in that order", async () => {
     const id = await submitRegistration("tok", "p-1", full, "k");
     expect(id).toBe("p-1");
-    expect(api.putSellerProductAttributes).toHaveBeenCalledWith("tok", "p-1", { style: ["minimal"] });
+    expect(api.putSellerProductAttributes).toHaveBeenCalledWith("tok", "p-1", { style: ["minimal"], tags: ["boxy"] });
     expect(api.submitSellerProduct).toHaveBeenCalledWith("tok", "p-1");
   });
 
@@ -83,14 +60,69 @@ describe("parseTags", () => {
 });
 
 describe("toAttributes and isCreatable", () => {
-  it("drops empty exposure groups and leaves sizes and colour to the product patch", () => {
-    expect(toAttributes({ ...full, colorCode: "navy", colorName: "Navy", sizeChart: [{ size: "55" }] })).toEqual({ style: ["minimal"] });
+  it("drops empty exposure groups", () => {
+    expect(toAttributes(full)).toEqual({ style: ["minimal"], tags: ["boxy"] });
   });
 
   it("needs title, brand, category and a positive price", () => {
     expect(isCreatable(full)).toBe(true);
     expect(isCreatable({ ...full, priceKrw: 0 })).toBe(false);
     expect(isCreatable({ ...full, brand: "  " })).toBe(false);
+  });
+});
+
+const beauty: RegDraft = {
+  ...full,
+  categorySlug: "beauty",
+  cosmetic: {
+    ingredients: " 정제수, 글리세린 ", expiryPeriod: "개봉 후 24개월", manufacturer: "코스맥스(주)",
+    distributor: "데르마와이", volume: "4g", manufactureInfo: "",
+  },
+  skinTypes: ["dry"],
+};
+
+describe("cosmetics labels (S-12)", () => {
+  it("lists every empty required label for the beauty category", () => {
+    expect(cosmeticErrors({ ...beauty, cosmetic: { ...beauty.cosmetic, ingredients: " ", volume: "" } }))
+      .toEqual(["cosmetic.ingredients", "cosmetic.volume"]);
+  });
+
+  it("has no errors once the required labels are filled, and optional ones may stay empty", () => {
+    expect(cosmeticErrors(beauty)).toEqual([]);
+  });
+
+  it("never asks for cosmetics labels outside the beauty category", () => {
+    expect(cosmeticErrors({ ...full, categorySlug: "clothes" })).toEqual([]);
+  });
+
+  it("maps the filled labels to server attribute keys, trimmed, and skips empty optional ones", () => {
+    expect(toAttributes(beauty)).toEqual({
+      tags: ["boxy"],
+      style: ["minimal"],
+      ingredients: "정제수, 글리세린",
+      expiry_period: "개봉 후 24개월",
+      manufacturer: "코스맥스(주)",
+      distributor: "데르마와이",
+      volume: "4g",
+      skin_type: ["dry"],
+    });
+  });
+
+  it("omits cosmetics keys for a non-cosmetic category even if the step was filled earlier", () => {
+    expect(toAttributes({ ...beauty, categorySlug: "clothes" })).toEqual({ style: ["minimal"], tags: ["boxy"] });
+  });
+});
+
+describe("display attributes (S-11)", () => {
+  it("stores the age group and materials under the server keys", () => {
+    const d = { ...full, exposure: { ...emptyRegDraft.exposure, ageGroup: ["twenties"], material: ["wool"] } };
+    expect(toAttributes(d)).toEqual({ age_group: ["twenties"], materials: ["wool"], tags: ["boxy"] });
+  });
+
+  it("does not send the size chart or colour as attributes", () => {
+    const d = { ...full, sizeChart: [{ size: "55", chestCm: 50, lengthCm: 60 }], colorCode: "navy", colorName: "Navy" };
+    expect(Object.keys(toAttributes(d))).not.toContain("sizeChart");
+    expect(Object.keys(toAttributes(d))).not.toContain("color");
   });
 });
 
