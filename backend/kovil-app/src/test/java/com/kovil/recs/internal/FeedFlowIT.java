@@ -32,7 +32,9 @@ class FeedFlowIT extends PostgresIntegrationTest {
         new DriverManagerDataSource(
             POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
     jdbc = JdbcClient.create(ds);
-    service = new FeedService(new FeedRepository(jdbc), Clock.systemUTC());
+    service =
+        new FeedService(
+            new FeedRepository(jdbc), new RecoWeightsRepository(jdbc), Clock.systemUTC());
   }
 
   @Test
@@ -55,6 +57,28 @@ class FeedFlowIT extends PostgresIntegrationTest {
     assertThat(page.nextCursor()).isEqualTo("1");
     assertThat(next.items()).hasSize(1);
     assertThat(next.items().get(0).id()).isNotEqualTo(page.items().get(0).id());
+  }
+
+  @Test
+  void tunedExploreRatioMovesTheExplorationTileInTheRealFeed() {
+    long seller = user();
+    long category =
+        jdbc.sql("INSERT INTO categories (slug) VALUES (:s) RETURNING id")
+            .param("s", "cat-" + UUID.randomUUID())
+            .query(Long.class)
+            .single();
+    product(seller, category, "A");
+    product(seller, category, "B");
+    jdbc.sql("UPDATE reco_weights SET explore_every = 2 WHERE id = 1").update();
+    try {
+      FeedPage page = service.home(null, null, 2, "en");
+
+      assertThat(page.items()).hasSize(2);
+      assertThat(page.items().get(0).source()).isEqualTo("RANKED");
+      assertThat(page.items().get(1).source()).isEqualTo("EXPLORATION");
+    } finally {
+      jdbc.sql("UPDATE reco_weights SET explore_every = 5 WHERE id = 1").update();
+    }
   }
 
   private static long user() {

@@ -54,12 +54,18 @@ record CouponRow(
         targetProductIds);
   }
 
-  static final String COLUMNS =
-      "c.id, c.name, c.funding, c.seller_user_id, c.kind, c.value_krw, c.percent, c.cap_krw,"
-          + " c.min_spend_krw, c.starts_at, c.ends_at, c.per_user_limit, c.total_quota,"
-          + " c.redeemed_count, c.status, c.issuance_mode, c.issuance_open, c.needs_review,"
-          + " ARRAY(SELECT t.product_public_id FROM promo_coupon_product t"
-          + " WHERE t.coupon_id = c.id) AS target_products";
+  static final String COLUMNS = columns("c.ends_at");
+
+  /** Column list with {@code endsAt} as the effective end (wallet extensions may push it later). */
+  static String columns(String endsAt) {
+    return "c.id, c.name, c.funding, c.seller_user_id, c.kind, c.value_krw, c.percent, c.cap_krw,"
+        + " c.min_spend_krw, c.starts_at, "
+        + endsAt
+        + " AS ends_at, c.per_user_limit, c.total_quota,"
+        + " c.redeemed_count, c.status, c.issuance_mode, c.issuance_open, c.needs_review,"
+        + " ARRAY(SELECT t.product_public_id FROM promo_coupon_product t"
+        + " WHERE t.coupon_id = c.id) AS target_products";
+  }
 
   static CouponRow from(ResultSet rs) throws SQLException {
     return new CouponRow(
