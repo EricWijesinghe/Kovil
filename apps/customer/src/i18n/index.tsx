@@ -9,10 +9,6 @@ import pendingEn from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.en
 import pendingKo from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.ko.json";
 import sellerShellEn from "@kovil/i18n/locales/pending/seller-pc-shell.en.json";
 import sellerShellKo from "@kovil/i18n/locales/pending/seller-pc-shell.ko.json";
-import sellerCouponsEn from "@kovil/i18n/locales/pending/p2-growth-seller-coupons.en.json";
-import sellerCouponsKo from "@kovil/i18n/locales/pending/p2-growth-seller-coupons.ko.json";
-import sellerIntegrationEn from "@kovil/i18n/locales/pending/p2-seller-solution-integration.en.json";
-import sellerIntegrationKo from "@kovil/i18n/locales/pending/p2-seller-solution-integration.ko.json";
 import categoryEn from "@kovil/i18n/locales/pending/c1-browse-pdp-03-category-sort-filter.en.json";
 import categoryKo from "@kovil/i18n/locales/pending/c1-browse-pdp-03-category-sort-filter.ko.json";
 import couponsEn from "@kovil/i18n/locales/pending/p2-growth-coupons.en.json";
@@ -49,19 +45,23 @@ function flattenAll(parts: Record<string, unknown>[]): Dict {
 }
 
 const BUILTIN: Partial<Record<Locale, Dict>> = {
-  en: flattenAll([en, pendingEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, quizEn, signupEn, authEn, sellerShellEn, sellerCouponsEn, sellerIntegrationEn, pointsModelEn, chatUiEn, buyerChatEn, optionsShareChatEn, languageFirstEn, addrNotifySettingsEn]),
-  ko: flattenAll([ko, pendingKo, categoryKo, couponsKo, wishlistKo, searchKo, browseSearchKo, quizKo, signupKo, authKo, sellerShellKo, sellerCouponsKo, sellerIntegrationKo, pointsModelKo, chatUiKo, buyerChatKo, optionsShareChatKo, languageFirstKo, addrNotifySettingsKo]),
+  en: flattenAll([en, pendingEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, quizEn, signupEn, authEn, sellerShellEn, pointsModelEn, chatUiEn, buyerChatEn, optionsShareChatEn, languageFirstEn, addrNotifySettingsEn]),
+  ko: flattenAll([ko, pendingKo, categoryKo, couponsKo, wishlistKo, searchKo, browseSearchKo, quizKo, signupKo, authKo, sellerShellKo, pointsModelKo, chatUiKo, buyerChatKo, optionsShareChatKo, languageFirstKo, addrNotifySettingsKo]),
 };
-// Cart, coupon, address and checkout-payment strings load after mount, not in the eager dictionary (web bundle budget).
+// Cart, coupon, address, checkout-payment and seller-only strings load after mount, not in the eager dictionary (web bundle budget).
 type LocaleModule = { default: Record<string, unknown> };
 const DEFERRED: Record<"en" | "ko", (() => Promise<LocaleModule>)[]> = {
   en: [
     () => import("@kovil/i18n/locales/pending/c35-c36-c38-cart-address-coupon.en.json"),
     () => import("@kovil/i18n/locales/pending/c39-41-checkout-payment.en.json"),
+    () => import("@kovil/i18n/locales/pending/p2-growth-seller-coupons.en.json"),
+    () => import("@kovil/i18n/locales/pending/p2-seller-solution-integration.en.json"),
   ],
   ko: [
     () => import("@kovil/i18n/locales/pending/c35-c36-c38-cart-address-coupon.ko.json"),
     () => import("@kovil/i18n/locales/pending/c39-41-checkout-payment.ko.json"),
+    () => import("@kovil/i18n/locales/pending/p2-growth-seller-coupons.ko.json"),
+    () => import("@kovil/i18n/locales/pending/p2-seller-solution-integration.ko.json"),
   ],
 };
 const loadDeferred = (locale: "en" | "ko") =>
