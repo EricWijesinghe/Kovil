@@ -344,6 +344,7 @@
     "browse": "둘러보기",
     "cart": "장바구니",
     "account": "계정",
+    "tabMy": "마이",
     "searchLabel": "검색",
     "searchPlaceholder": "옷, 브랜드 검색",
     "close": "닫기",
@@ -574,6 +575,9 @@
       "save": "새 비밀번호 저장",
       "done": "비밀번호를 변경했어요. 새 비밀번호로 로그인해 주세요.",
       "login": "로그인으로 이동"
+    },
+    "gate": {
+      "offer": "가입하고 첫 주문 20% 할인 받기"
     }
   },
   "seller": {
@@ -741,18 +745,34 @@
     "detail": "상세 주소",
     "save": "배송지 저장",
     "required": "입력을 확인해 주세요",
-    "phoneKrMobile": "한국 휴대폰 번호(010-xxxx-xxxx)를 입력해 주세요",
+    "phoneKrMobile": "국가번호를 고른 뒤 전화번호를 올바르게 입력해 주세요",
     "loadError": "배송지를 불러오지 못했습니다. 다시 시도해 주세요.",
     "saveError": "배송지를 저장하지 못했습니다. 다시 시도해 주세요.",
-    "limit": "배송지는 최대 20개까지 저장할 수 있습니다."
+    "limit": "배송지는 최대 20개까지 저장할 수 있습니다.",
+    "countryCode": "국가번호",
+    "phoneForeign": "해외 번호입니다. 문자나 전화가 닿지 않을 수 있으니 주문 전에 확인해 주세요.",
+    "detailNumbersOnly": "동·호수는 숫자만 입력해 주세요. 예: 101-1203"
   },
   "order": {
     "checkout": "결제하기",
     "address": "배송지",
     "addressPlaceholder": "배송지 선택은 주소 기능과 함께 제공됩니다. 배송지를 고르기 전까지 결제할 수 없습니다.",
+    "memo": {
+      "title": "택배 기사님께 전할 메모",
+      "note": "송장에 한국어로 찍혀 기사님께 전달됩니다.",
+      "LEAVE_AT_DOOR": "문 앞에 놓아 주세요",
+      "LEAVE_WITH_SECURITY": "경비실에 맡겨 주세요",
+      "TEXT_INSTEAD_OF_CALL": "전화 대신 문자 주세요",
+      "CALL_BEFORE_DELIVERY": "배송 전에 전화 주세요",
+      "entrance": "공동현관 비밀번호 (선택)",
+      "entranceInvalid": "영문, 숫자, *, # 을 20자 이내로 입력해 주세요",
+      "detailWarning": "배송지 상세주소에 영문이 있습니다. 주문 전에 숫자만 입력하도록 수정해 주세요."
+    },
     "selectAddress": "배송지 선택 (준비 중)",
     "paying": "결제창을 여는 중…",
     "payNow": "결제하기",
+    "bankAppNotice": "은행 앱에서 결제 인증을 요청할 수 있습니다.",
+    "mailOrderIntermediary": "Kovil은 통신판매중개자이며, 상품에 대한 책임은 판매자에게 있습니다.",
     "checkoutError": "결제를 시작하지 못했습니다. 장바구니를 확인하고 다시 시도해 주세요.",
     "nativePaymentPending": "앱 내 결제는 아직 지원되지 않습니다. 웹에서 결제해 주세요.",
     "paymentsSettingUp": "결제 준비 중입니다. 잠시 후 다시 시도해 주세요.",
@@ -800,7 +820,8 @@
     "trackingNo": "운송장 번호",
     "errorCarrier": "영소문자, 숫자, 밑줄 2~32자로 입력해 주세요.",
     "errorTracking": "영문, 숫자, 하이픈 4~40자로 입력해 주세요.",
-    "sellerCount": "판매자 {count}곳"
+    "sellerCount": "판매자 {count}곳",
+    "payAmount": "{amount} 결제하기"
   },
   "pay": {
     "title": "정산 지급",
@@ -1011,6 +1032,7 @@
     "openDetail": "{kind} 신청 열기",
     "requestTitle": "반품 또는 교환 신청",
     "quoteTitle": "환불 내역",
+    "refundProRata": "환불은 실제 결제 금액에 비례해 계산됩니다. 쿠폰은 환불되지 않습니다.",
     "quoteGross": "반품 상품 금액",
     "quoteRecovery": "적용되지 않는 쿠폰 할인",
     "quoteWithdrawn": "이 주문의 나머지 상품에는 쿠폰이 더 이상 적용되지 않습니다.",
@@ -1325,7 +1347,9 @@
       "virtualAccount": "가상계좌",
       "tossPay": "토스페이",
       "kakaoPay": "카카오페이",
-      "naverPay": "네이버페이"
+      "naverPay": "네이버페이",
+      "overseasCard": "해외카드",
+      "koreanCard": "국내 카드"
     },
     "va": {
       "title": "입금하면 주문이 완료됩니다",
@@ -1339,6 +1363,17 @@
     },
     "trust": {
       "line": "결제는 토스페이먼츠로 안전하게 처리돼요"
+    },
+    "notice": {
+      "krwCharge": "원화(KRW)로 청구돼요. 카드사에 따라 환율과 해외 수수료가 붙을 수 있어요.",
+      "krwRefund": "환불도 원화로 돌아와요. 내 통화 기준 금액은 다를 수 있어요.",
+      "koreanId": "다음 화면은 한국어예요. 먼저 누를 곳을 안내해 드릴게요.",
+      "bank": "주문 후 보이는 계좌로 입금해 주세요.",
+      "refundTitle": "환불 시기와 취소 영수증",
+      "refundStep1": "1. 취소·환불이 승인되면 즉시 취소 처리돼요.",
+      "refundStep2": "2. 카드사에서 3–10영업일 안에 환불이 반영돼요.",
+      "refundStep3": "3. 10영업일이 지나도 안 보이면 취소 영수증과 함께 문의해 주세요.",
+      "receipt": "승인번호가 담긴 취소 영수증을 보내 드려요."
     }
   },
   "points": {
@@ -1742,8 +1777,7 @@
     "privacy": "개인정보처리방침",
     "refund": "청약철회·환불 정책",
     "youth": "청소년보호정책",
-    "business": "사업자 정보",
-    "copyright": "© 2026 Eric Wijesinghe <EricWijesinghe@hotmail.com>. All rights reserved."
+    "business": "사업자 정보"
   },
   "newcomer": {
     "hub": {
@@ -2825,5 +2859,71 @@
     },
     "title": "커뮤니티 운영",
     "empty": "신고되었거나 숨김 처리된 게시물이 없습니다"
+  },
+  "sellerCenter": {
+    "nav": {
+      "today": "오늘 할 일",
+      "products": "상품",
+      "orders": "주문·배송",
+      "chat": "채팅·클레임",
+      "settlement": "매출·정산",
+      "store": "스토어 설정",
+      "notices": "공지",
+      "shipping": "송장 입력",
+      "cancels": "취소 요청",
+      "returns": "반품·교환",
+      "warnings": "경고·알림",
+      "leave": "판매 중단",
+      "signOut": "로그아웃"
+    },
+    "brand": {
+      "badge": "판매자 센터"
+    },
+    "lang": {
+      "toggle": "English",
+      "label": "언어"
+    },
+    "login": {
+      "title": "판매자 센터 로그인",
+      "email": "이메일",
+      "password": "비밀번호",
+      "submit": "로그인",
+      "error": "이메일 또는 비밀번호가 맞지 않아요.",
+      "notSeller": "판매자 권한이 없는 계정이에요."
+    },
+    "today": {
+      "title": "오늘 할 일",
+      "subtitle": "최근 주문 {count}건",
+      "kpi": {
+        "newOrders": "신규 주문",
+        "shipDue": "발송 대기",
+        "inquiries": "미답변 문의"
+      },
+      "pending": "처리 필요",
+      "ordersTitle": "주문",
+      "colOrderNo": "주문번호",
+      "colStatus": "상태",
+      "colTotal": "판매금액(원)",
+      "colDate": "주문일",
+      "colItems": "상품",
+      "empty": "아직 주문이 없어요.",
+      "loadError": "주문을 불러오지 못했어요.",
+      "retry": "다시 시도",
+      "more": "더 보기"
+    },
+    "status": {
+      "PENDING_PAYMENT": "결제 대기",
+      "PAID": "결제 완료",
+      "PREPARING": "배송 준비",
+      "SHIPPED": "배송 중",
+      "DELIVERED": "배송 완료",
+      "CONFIRMED": "구매 확정",
+      "CANCELLED": "취소",
+      "UNKNOWN": "기타"
+    },
+    "placeholder": {
+      "title": "준비 중",
+      "body": "이 화면은 다음 판매자 센터 배포에 포함돼요."
+    }
   }
 }

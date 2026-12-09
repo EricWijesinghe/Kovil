@@ -7,7 +7,10 @@ import { withStepUp } from "../auth/stepUp";
 import type { FeeVersion, PaymentFee, PaymentFeeMethod } from "../api/types";
 import { t } from "../i18n/useT";
 import { Gate } from "../ui/Gate";
-import { Badge, Button, Failed, Field, Loading, Muted, PageTitle, Panel } from "../ui/primitives";
+import { Badge, Button, EmptyState, Failed, Field, Loading, Muted, PageTitle, Panel, TabBar } from "../ui/primitives";
+
+/** Guard: a non-array payload is treated as no rows, never iterated (no `.map`/`.filter` on a non-array). */
+const asRows = <T,>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
 import {
   bpToPercent,
   currentBpOf,
@@ -47,14 +50,8 @@ function FeesView() {
   return (
     <>
       <PageTitle>{t("fees.title")}</PageTitle>
-      <div role="tablist" className="mb-4 flex flex-wrap gap-1 border-b border-[#e5e5e5]">
-        {(["commission", "payment", "history"] as const).map((k) => (
-          <button key={k} type="button" role="tab" aria-selected={k === tab} onClick={() => setTab(k)}
-            className={`-mb-px border-b-2 px-3.5 py-2.5 text-sm ${k === tab ? "border-ink font-bold text-ink" : "border-transparent text-[#777777]"}`}>
-            {t(`fees.tab.${k}`)}
-          </button>
-        ))}
-      </div>
+      <TabBar label={t("fees.title")} value={tab} onChange={setTab}
+        items={(["commission", "payment", "history"] as const).map((k) => ({ key: k, text: t(`fees.tab.${k}`) }))} />
       {tab === "commission" ? <CommissionPanel /> : null}
       {tab === "payment" ? <PaymentPanel /> : null}
       {tab === "history" ? <HistoryTab /> : null}
@@ -74,7 +71,7 @@ function CommissionPanel() {
   if (q.isPending) return <Loading label={t("c.loading")} />;
   if (q.isError) return <Failed message={errorMessage(q.error)} retryLabel={t("c.retry")} onRetry={() => void q.refetch()} />;
 
-  const data = q.data;
+  const data = asRows<FeeVersion>(q.data);
   const fallbackBp = rowsFor(data, null).find((r) => !r.pending)?.rateBp ?? null;
   const keys: (number | null)[] = [null, ...new Set([...data.map((r) => r.categoryId), ...extra].filter((id): id is number => id !== null))];
   const slugOf = (key: number | null): string | null => data.find((r) => r.categoryId === key)?.categorySlug ?? null;
@@ -98,6 +95,7 @@ function CommissionPanel() {
 
   return (
     <>
+      {data.length === 0 ? <EmptyState label={t("fees.empty")} /> : null}
       <FeeLines lines={lines} />
       <Panel className="mt-4 flex flex-wrap items-end gap-3">
         <Field label={t("fees.categoryId")} inputMode="numeric" value={newId} onChange={(e) => setNewId(e.target.value)} />
@@ -116,7 +114,7 @@ function HistoryTab() {
   return (
     <HistoryPanel
       items={[
-        ...commission.data.map((r) => ({
+        ...asRows<FeeVersion>(commission.data).map((r) => ({
           key: `c-${r.id}`,
           label: r.categoryId === null ? t("fees.defaultRate") : categoryName(r.categorySlug, r.categoryId),
           version: r.version,
@@ -124,7 +122,7 @@ function HistoryTab() {
           effectiveFrom: r.effectiveFrom,
           pending: r.pending,
         })),
-        ...payment.data.map((r) => ({
+        ...asRows<PaymentFee>(payment.data).map((r) => ({
           key: `p-${r.id}`,
           label: t(`fees.method.${r.method}`),
           version: r.version,
@@ -147,7 +145,7 @@ function PaymentPanel() {
   if (q.isPending) return <Loading label={t("c.loading")} />;
   if (q.isError) return <Failed message={errorMessage(q.error)} retryLabel={t("c.retry")} onRetry={() => void q.refetch()} />;
 
-  const data: PaymentFee[] = q.data;
+  const data = asRows<PaymentFee>(q.data);
   const lines: FeeLine[] = PAYMENT_METHODS.map((method) => ({
     key: method,
     label: t(`fees.method.${method}`),
@@ -164,6 +162,7 @@ function PaymentPanel() {
 
   return (
     <>
+      {data.length === 0 ? <EmptyState label={t("fees.empty")} /> : null}
       <FeeLines lines={lines} />
       {modal}
     </>

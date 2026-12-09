@@ -3,7 +3,7 @@ import { type ChangeEvent, useState } from "react";
 import { type CouponView, type CreatedCoupon } from "../api/promo";
 import { errorMessage } from "../api/errors";
 import { Gate } from "../ui/Gate";
-import { Button, Failed, Field, Loading, Muted, PageTitle, Panel } from "../ui/primitives";
+import { Button, Failed, Field, Loading, Muted, PageTitle, Panel, TabBar } from "../ui/primitives";
 import { t } from "../i18n/useT";
 import { type CouponForm, parseUserIds, toCreateRequest, validateCouponForm } from "./couponRules";
 import { PROMO_QUERY_KEY as QUERY_KEY, promoApi } from "./promoClient";
@@ -27,10 +27,8 @@ function CouponAdmin() {
   return (
     <>
       <PageTitle>{t("promo.admin.title")}</PageTitle>
-      <div className="mb-4 flex gap-2">
-        <Button variant={tab === "all" ? "primary" : "ghost"} onClick={() => setTab("all")}>{t("promo.review.tabAll")}</Button>
-        <Button variant={tab === "seller" ? "primary" : "ghost"} onClick={() => setTab("seller")}>{t("promo.review.tabSeller")}</Button>
-      </div>
+      <TabBar label={t("promo.admin.title")} value={tab} onChange={setTab}
+        items={[{ key: "all", text: t("promo.review.tabAll") }, { key: "seller", text: t("promo.review.tabSeller") }]} />
       {tab === "seller" ? <SellerCouponReview /> : null}
       {tab === "all" ? (
         <div className="flex flex-col gap-4">
