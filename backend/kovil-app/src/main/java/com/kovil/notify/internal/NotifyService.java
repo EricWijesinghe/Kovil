@@ -4,7 +4,9 @@ import com.kovil.notify.api.NotifyApi;
 import com.kovil.notify.api.NotifyCategory;
 import com.kovil.notify.api.TemplateKey;
 import com.kovil.shared.id.Ids;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,13 +37,35 @@ class NotifyService implements NotifyApi {
   @Transactional
   public boolean enqueue(
       long userId, NotifyCategory category, TemplateKey key, Map<String, String> variables) {
+    return queue(Ids.newUuidV7(), userId, category, key, variables);
+  }
+
+  /** The id is derived from the key, so the primary key rejects a second insert (ON CONFLICT). */
+  @Override
+  @Transactional
+  public boolean enqueueOnce(
+      long userId,
+      NotifyCategory category,
+      TemplateKey key,
+      Map<String, String> variables,
+      String dedupeKey) {
+    String name = key.name() + ":" + userId + ":" + dedupeKey;
+    UUID id = UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8));
+    return queue(id, userId, category, key, variables);
+  }
+
+  private boolean queue(
+      UUID id,
+      long userId,
+      NotifyCategory category,
+      TemplateKey key,
+      Map<String, String> variables) {
     if (category == NotifyCategory.MARKETING && !consents.marketingGranted(userId)) {
       return false;
     }
     String locale = recipients.find(userId).locale();
     Map<String, String> vars = Map.copyOf(variables);
-    if (!messages.insert(
-        new QueuedMessage(Ids.newUuidV7(), userId, category, key, locale, vars, 0))) {
+    if (!messages.insert(new QueuedMessage(id, userId, category, key, locale, vars, 0))) {
       return false;
     }
     inbox.postFromTemplate(userId, key, locale, vars);

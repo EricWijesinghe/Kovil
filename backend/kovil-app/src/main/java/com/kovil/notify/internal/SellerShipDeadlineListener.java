@@ -9,8 +9,8 @@ import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Component;
 
 /**
- * Reminds the seller of an unshipped group one day before its dispatch deadline. The sellerOrderId
- * variable is unique per (template, seller) in notify_message, so a rescan sends it once.
+ * Reminds the seller of an unshipped group one day before its dispatch deadline. Keyed by the
+ * seller group, so a rescan of the same group queues nothing new.
  */
 @Component
 class SellerShipDeadlineListener {
@@ -23,14 +23,14 @@ class SellerShipDeadlineListener {
 
   @ApplicationModuleListener
   void on(SellerShipDeadlineNear event) {
-    notify.enqueue(
+    notify.enqueueOnce(
         event.sellerId(),
         NotifyCategory.SERVICE,
         TemplateKey.SELLER_SHIP_DEADLINE,
         Map.of(
             "orderNo", event.orderNo(),
             "product", event.productTitle(),
-            "sellerOrderId", event.sellerOrderId().toString(),
-            "deadline", SellerNewOrderListener.DEADLINE_FORMAT.format(event.shipDeadlineAt())));
+            "deadline", SellerNewOrderListener.DEADLINE_FORMAT.format(event.shipDeadlineAt())),
+        event.sellerOrderId().toString());
   }
 }

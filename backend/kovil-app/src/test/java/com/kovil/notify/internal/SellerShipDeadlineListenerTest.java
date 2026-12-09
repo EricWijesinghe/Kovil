@@ -27,7 +27,7 @@ class SellerShipDeadlineListenerTest {
                 7L, group, "KV-1", "Linen shirt", Instant.parse("2026-12-10T09:00:00Z")));
 
     verify(notify)
-        .enqueue(
+        .enqueueOnce(
             eq(7L),
             eq(NotifyCategory.SERVICE),
             eq(TemplateKey.SELLER_SHIP_DEADLINE),
@@ -35,8 +35,8 @@ class SellerShipDeadlineListenerTest {
                 Map.of(
                     "orderNo", "KV-1",
                     "product", "Linen shirt",
-                    "sellerOrderId", group.toString(),
-                    "deadline", "12/10 18:00")));
+                    "deadline", "12/10 18:00")),
+            eq(group.toString()));
   }
 
   @Test
