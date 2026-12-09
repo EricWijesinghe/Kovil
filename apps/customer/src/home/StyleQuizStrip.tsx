@@ -31,7 +31,7 @@ const styles = StyleSheet.create({
     paddingVertical: space.md,
     paddingHorizontal: space.md,
     borderWidth: 1,
-    borderColor: color.solidGlassBorder,
+    borderColor: color.line,
   },
   label: { fontWeight: "700" },
 });

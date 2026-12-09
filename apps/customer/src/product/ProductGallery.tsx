@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
   media: { borderRadius: radius.xl, overflow: "hidden" },
   image: { borderRadius: radius.xl },
   dots: { flexDirection: "row", justifyContent: "center", gap: space.xs, marginTop: space.sm },
-  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: color.glassBorder },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: color.line },
   dotOn: { backgroundColor: color.text, width: 18 },
   counter: { textAlign: "center" },
 });

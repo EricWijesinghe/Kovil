@@ -12,4 +12,6 @@ record LikedRow(
     String status,
     long likeCount,
     Instant likedAt,
-    Long compareAtKrw) {}
+    Long compareAtKrw,
+    String thumbnailUrl,
+    boolean soldOut) {}

@@ -10,6 +10,10 @@ describe("firstAddressError", () => {
     expect(firstAddressError(ok)).toBeNull();
   });
 
+  it("accepts an English recipient name", () => {
+    expect(firstAddressError({ ...ok, recipient: "Mia O'Neil-Park" })).toBeNull();
+  });
+
   it("flags the first invalid field", () => {
     expect(firstAddressError({ ...ok, recipient: "  " })).toBe("recipient");
     expect(firstAddressError({ ...ok, phone: "12" })).toBe("phone");

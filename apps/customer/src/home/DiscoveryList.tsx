@@ -54,7 +54,7 @@ export function DiscoveryList({ header, feed, onOpen, onScroll }: Props) {
       onEndReached={feed.loadMore}
       onEndReachedThreshold={0.5}
       refreshControl={
-        <RefreshControl refreshing={feed.refreshing} onRefresh={feed.refresh} tintColor={color.saffron} />
+        <RefreshControl refreshing={feed.refreshing} onRefresh={feed.refresh} tintColor={color.warning.bg} />
       }
       contentContainerStyle={[styles.content, { paddingBottom: BOTTOM_CLEARANCE + insets.bottom }]}
       showsVerticalScrollIndicator={false}

@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     backgroundColor: color.light.bg,
     borderTopWidth: 1,
-    borderTopColor: color.solidGlassBorder,
+    borderTopColor: color.line,
   },
   item: {
     flex: 1,

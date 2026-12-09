@@ -83,7 +83,7 @@ export function ProductTile({
 }
 
 const BADGE_BG: Record<TileBadgeKind, string> = {
-  discover: color.saffron,
+  discover: color.warning.bg,
   best: color.action.bg,
   new: color.brand.bg,
 };

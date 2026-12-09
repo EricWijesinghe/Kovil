@@ -41,7 +41,7 @@ export default function IconsShowcase() {
       </View>
       <Txt variant="caption" dim>Like</Txt>
       <Pressable onPress={() => setLiked((v) => !v)} accessibilityRole="button" accessibilityLabel="toggle like" style={styles.like}>
-        <LikeIcon liked={liked} size={32} fill={color.rose} stroke={color.text} />
+        <LikeIcon liked={liked} size={32} fill={color.brand.bg} stroke={color.text} />
       </Pressable>
     </Screen>
   );

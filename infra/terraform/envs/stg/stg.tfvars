@@ -1,14 +1,16 @@
-# Placeholder values only (example.com, zero IDs). Real values come from the owner's secure store.
-aws_account_id      = "111111111111"
+# Non-secret staging values. Account-specific values (zone, alert email, image digest) come from
+# the STG_LOCAL_TFVARS secret, written to stg.local.tfvars by infra-apply/infra-plan.
 vpc_cidr            = "10.30.0.0/16"
-single_nat_gateway  = true
-db_instance_class   = "db.t4g.small"
+enable_nat          = false
+db_instance_class   = "db.t4g.micro"
 db_multi_az         = false
 deletion_protection = false
-api_image           = "000000000000.dkr.ecr.ap-northeast-2.amazonaws.com/kovil-api@sha256:0000000000000000000000000000000000000000000000000000000000000000"
-api_desired_count   = 1
-certificate_arn     = "arn:aws:acm:ap-northeast-2:111111111111:certificate/00000000-0000-0000-0000-000000000000"
-cloudflare_zone_id  = "00000000000000000000000000000000"
-api_hostname        = "api-stg.example.com"
-monthly_budget_usd  = 100
-alert_emails        = ["ops@example.com"]
+api_cpu             = 512
+api_memory          = 1024
+api_hostname        = "stg-api.kovilstyle.com"
+web_hostnames = {
+  app     = "stg-app.kovilstyle.com"
+  console = "stg-console.kovilstyle.com"
+  seller  = "stg-seller.kovilstyle.com"
+}
+monthly_budget_usd = 75

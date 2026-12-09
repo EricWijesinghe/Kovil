@@ -8,6 +8,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.kovil.catalog.api.ProductApproved;
+import com.kovil.inventory.api.ProductRestocked;
 import com.kovil.notify.api.NotifyApi;
 import com.kovil.notify.api.NotifyCategory;
 import com.kovil.notify.api.TemplateKey;
@@ -35,9 +36,21 @@ class StockAlertListenerTest {
 
     listener.onApproved(new ProductApproved(PRODUCT, SELLER));
 
-    Map<String, String> vars = Map.of("headline", "재입고 알림", "body", "Linen shirt");
-    verify(notify).enqueue(10L, NotifyCategory.MARKETING, TemplateKey.MARKETING_NOTICE, vars);
-    verify(notify).enqueue(11L, NotifyCategory.MARKETING, TemplateKey.MARKETING_NOTICE, vars);
+    Map<String, String> vars = Map.of("productId", PRODUCT.toString(), "body", "Linen shirt");
+    verify(notify).enqueue(10L, NotifyCategory.SERVICE, TemplateKey.RESTOCK_ALERT, vars);
+    verify(notify).enqueue(11L, NotifyCategory.SERVICE, TemplateKey.RESTOCK_ALERT, vars);
+  }
+
+  @Test
+  void restockedReturnedStockAlertsSubscribersToo() {
+    when(alerts.hasSellable(PRODUCT)).thenReturn(true);
+    when(alerts.title(PRODUCT)).thenReturn(Optional.of("Linen shirt"));
+    when(alerts.takeSubscribers(PRODUCT)).thenReturn(List.of(12L));
+
+    listener.onRestocked(new ProductRestocked(PRODUCT));
+
+    Map<String, String> vars = Map.of("productId", PRODUCT.toString(), "body", "Linen shirt");
+    verify(notify).enqueue(12L, NotifyCategory.SERVICE, TemplateKey.RESTOCK_ALERT, vars);
   }
 
   @Test
@@ -45,6 +58,7 @@ class StockAlertListenerTest {
     when(alerts.hasSellable(PRODUCT)).thenReturn(false);
 
     listener.onApproved(new ProductApproved(PRODUCT, SELLER));
+    listener.onRestocked(new ProductRestocked(PRODUCT));
 
     verify(alerts, never()).takeSubscribers(any());
     verify(notify, never()).enqueue(anyLong(), any(), any(), any());

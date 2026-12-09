@@ -10,6 +10,7 @@ import { Button, Failed, Loading, Muted, Panel, PageTitle, TextArea } from "../u
 import { t } from "../i18n/useT";
 import { canSubmitReason } from "../ops/opsRules";
 import { KycBlock } from "./SellerApplications";
+import { RevealPanel } from "../userLookup/RevealPanel";
 
 const SANCTION_KINDS: SellerSanctionKind[] = ["WARN", "SELLING_SUSPENSION", "ACCOUNT_SUSPENSION"];
 
@@ -33,6 +34,10 @@ function SellerDetailBody() {
       <PageTitle>{seller.shopName}</PageTitle>
       <Panel className="flex flex-col gap-3">
         <KycBlock kyc={seller.kyc} />
+      </Panel>
+      <Panel className="flex flex-col gap-3">
+        <h2 className="font-medium">{t("ao.action.callSeller")}</h2>
+        <RevealPanel userId={seller.userPublicId} />
       </Panel>
       {canSanction ? <SanctionPanel targetUserId={seller.userPublicId} /> : null}
     </>
