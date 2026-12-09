@@ -948,6 +948,14 @@ Trade-off: a bad change reaches prod without review. Rollback is automatic for f
 **Consequences.** Read-only routing means replication lag is visible: reads that feed a user's own just-written data use the writer for 2 s. Infra parts depend on PR #169. Every capacity figure is an assumption until `load/` passes at Phase B target.
 
 
+### ADR-091 · Period discount unit price floored to 10 KRW
+
+**Decision.** A seller period discount's selling price is `pre - floor(pre × percent / 100)`, then floored to a 10 KRW step (원 단위 절사 at the 10-won level), never below 1 KRW. The one shared path is `PeriodDiscountRules.discountedPrice`; the stored product price, seller preview, catalog, cart, checkout, buy-now and settlement all read that value. Coupon math (`DiscountCalculator`) is unchanged.
+
+**Why.** The prototype shows 52,800 for 18 percent off 64,400, while the raw math gives 52,808. Displayed price must equal charged price, and no written rule existed, so the Korean commerce norm the prototype implies was used.
+
+**Consequences.** Discounts are slightly larger than the raw percent (up to 9 KRW per unit). Coupon amounts are not rounded this way; a future change to coupon rounding needs its own ADR.
+
 ## Open items (owner-blocked, no purchases)
 
 | Item | Blocks |
