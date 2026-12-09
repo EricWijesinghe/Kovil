@@ -5550,7 +5550,7 @@ export interface components {
         /** @enum {string} */
         ReturnKind: "RETURN" | "EXCHANGE";
         /** @enum {string} */
-        ReturnReason: "SIZE_MISMATCH" | "DEFECTIVE" | "WRONG_ITEM" | "NOT_AS_DESCRIBED" | "CHANGED_MIND";
+        ReturnReason: "SIZE_MISMATCH" | "DEFECTIVE" | "WRONG_ITEM" | "NOT_AS_DESCRIBED" | "CHANGED_MIND" | "ARRIVED_LATE";
         /** @enum {string} */
         ReturnStatus: "REQUESTED" | "REJECTED" | "APPROVED" | "PICKUP_SCHEDULED" | "RECEIVED" | "COMPLETED" | "INSPECTION_FAILED";
         /** @enum {string} */
@@ -9939,6 +9939,8 @@ export interface operations {
             query: {
                 /** @description Comma-separated lineId:qty pairs */
                 lines: string;
+                /** @description Claim reason. Size fit and change of mind charge the buyer round-trip return shipping (shippingKrw) and deduct it from the refund. */
+                reason?: components["schemas"]["ReturnReason"];
             };
             header?: never;
             path: {
