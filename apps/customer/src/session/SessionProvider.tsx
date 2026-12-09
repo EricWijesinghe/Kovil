@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { DEMO } from "../api/config";
 import type { Me, Role, Session } from "../api/types";
-import { DEMO_SESSION } from "../mock/demo";
+import { DEMO_SESSION } from "../mock/demoSession";
 
 interface SessionApi {
   me: Me | null;

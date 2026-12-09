@@ -4,7 +4,7 @@ import type { Cart, CartSeller } from "../api/commerceTypes";
 import { DEMO, USE_MOCK } from "../api/config";
 import { useSession } from "../session/SessionProvider";
 import { addLine, cartCount, cartTotal, setQty, swapVariant, type CartLine } from "./math";
-import { demoCartLines } from "../mock/demo";
+import { demoCartLines } from "../mock/demoCart";
 import { toCartLines, toMergeItems } from "./serverCart";
 
 type AddItem = Parameters<typeof addLine>[1];
