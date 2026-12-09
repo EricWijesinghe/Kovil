@@ -3,12 +3,14 @@ import { useState, type FormEvent } from "react";
 import { createApiClient } from "../api/client";
 import { errorMessage } from "../api/errors";
 import { env } from "../api/instance";
-import { createUserLookupApi } from "../api/userLookup";
+import { createUserLookupApi, type UserSearchHit } from "../api/userLookup";
 import { t } from "../i18n/useT";
 import { Gate } from "../ui/Gate";
-import { Badge, Button, Failed, Field, Loading, Muted, PageTitle, Panel } from "../ui/primitives";
+import { Button, Failed, Field, Loading, Muted, PageTitle, Panel } from "../ui/primitives";
+import { RevealLog } from "./RevealLog";
 import { RevealPanel } from "./RevealPanel";
 import { SupportSections } from "./SupportSections";
+import { WithdrawControl } from "./WithdrawControl";
 
 const lookupApi = createUserLookupApi(createApiClient(env, navigator.language));
 const MIN_QUERY_LENGTH = 2;
@@ -43,18 +45,47 @@ function UserLookupView() {
       {q !== null && search.isPending ? <Loading label={t("c.loading")} /> : null}
       {search.isError ? <Failed message={errorMessage(search.error)} retryLabel={t("c.retry")} onRetry={() => void search.refetch()} /> : null}
       {search.data?.length === 0 ? <Muted>{t("lookup.empty")}</Muted> : null}
-      <ul className="flex flex-col gap-2">
-        {(search.data ?? []).map((u) => (
-          <li key={u.id}>
-            <Button variant="ghost" className="flex w-full justify-between" aria-pressed={selected === u.id} onClick={() => setSelected(u.id)}>
-              <span>{u.displayName}</span>
-              <Badge label={u.phoneMasked ?? t("lookup.noPhone")} />
-            </Button>
-          </li>
-        ))}
-      </ul>
+      {search.data && search.data.length > 0 ? <MemberTable hits={search.data} selected={selected} onSelect={setSelected} /> : null}
       {selected ? <UserDetail key={selected} id={selected} /> : null}
     </>
+  );
+}
+
+/** Masked member rows. Only the reveal button in a row can open the unmasked view, through the reveal flow. */
+function MemberTable({ hits, selected, onSelect }: { hits: UserSearchHit[]; selected: string | null; onSelect: (id: string) => void }) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-start text-sm tabular-nums">
+        <thead className="text-dim">
+          <tr>
+            <th className="p-2 text-start font-medium">{t("lookup.memberNo")}</th>
+            <th className="p-2 text-start font-medium">{t("lookup.name")}</th>
+            <th className="p-2 text-start font-medium">{t("lookup.email")}</th>
+            <th className="p-2 text-start font-medium">{t("lookup.phone")}</th>
+            <th className="p-2 text-start font-medium">{t("lookup.joined")}</th>
+            <th className="p-2 text-end font-medium">{t("lookup.orders")}</th>
+            <th className="p-2"><span className="sr-only">{t("lookup.actions")}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {hits.map((u) => (
+            <tr key={u.id} className="border-t border-hairline">
+              <td className="p-2">{u.id.slice(0, 8)}</td>
+              <td className="p-2">{u.displayName}</td>
+              <td className="p-2">{u.emailMasked ?? t("lookup.noEmail")}</td>
+              <td className="p-2">{u.phoneMasked ?? t("lookup.noPhone")}</td>
+              <td className="p-2">{u.joinedAt.slice(0, 10)}</td>
+              <td className="p-2 text-end">{u.orderCount}</td>
+              <td className="p-2 text-end">
+                <Button variant="ghost" aria-pressed={selected === u.id} onClick={() => onSelect(u.id)}>
+                  {t("lookup.viewDetail")}
+                </Button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -75,6 +106,8 @@ function UserDetail({ id }: { id: string }) {
         <dd>{u.status} · {u.roles.join(", ")}</dd>
       </dl>
       <RevealPanel userId={id} />
+      <RevealLog userId={id} />
+      <WithdrawControl userId={id} />
       <SupportSections orders={u.orders} tickets={u.tickets} sanctions={u.sanctions} consents={u.consents} />
     </Panel>
   );

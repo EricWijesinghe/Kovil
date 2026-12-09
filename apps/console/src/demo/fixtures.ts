@@ -216,8 +216,8 @@ export const MEDIA_QUEUE: MediaItem[] = [
 ];
 
 export const USER_SEARCH: UserSearchHit[] = [
-  { id: "u-101", displayName: "Seo-yeon Kim", phoneMasked: "010-****-2291" },
-  { id: "u-118", displayName: "Jae-won Han", phoneMasked: null },
+  { id: "u-101", displayName: "S** K**", emailMasked: "s***@kovil.app", phoneMasked: "010-****-2291", joinedAt: "2026-03-14T09:00:00Z", orderCount: 6 },
+  { id: "u-118", displayName: "J** H**", emailMasked: null, phoneMasked: null, joinedAt: "2026-07-02T11:20:00Z", orderCount: 0 },
 ];
 
 export const SUPPORT_VIEW: SupportUserView = {

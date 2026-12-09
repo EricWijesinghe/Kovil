@@ -41,7 +41,8 @@ public final class CommunityDtos {
       boolean savedByMe,
       boolean mine,
       Instant createdAt,
-      String translatedFrom) {}
+      String translatedFrom,
+      boolean pinned) {}
 
   public record CommentView(
       UUID id,
@@ -59,6 +60,12 @@ public final class CommunityDtos {
       String photoKey,
       List<UUID> productIds,
       String lang) {}
+
+  /** Operator (Kovil account) seed post. Stored with author_kind KOVIL, optionally pinned. */
+  public record SeedPost(
+      String kind, String body, String lang, List<UUID> productIds, boolean pinned) {}
+
+  public record PinRequest(boolean pinned) {}
 
   public record EditPost(String body) {}
 

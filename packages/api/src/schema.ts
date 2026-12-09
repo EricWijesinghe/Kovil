@@ -3720,7 +3720,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Search users by id, name or masked phone for support lookup */
+        /** Search members for support by name substring, exact email or E.164 phone. Results are masked. */
         get: operations["searchSupportUsers"];
         put?: never;
         post?: never;
@@ -3745,6 +3745,93 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/v1/notices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Published notices for one audience, newest first. Open to guests. */
+        get: operations["listPublishedNotices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/notices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Notices for the console, newest first */
+        get: operations["listNotices"];
+        put?: never;
+        /** Publish a consumer or seller notice now. Fans out to the in-app inbox; seller notices also go out through AlimTalk or SMS. */
+        post: operations["publishNotice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/notices/translate-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Translate notice text for the preview chips. Supports en and ko only. */
+        post: operations["translateNoticePreview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/community/seed-posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Operator (Kovil account) posts, newest first */
+        get: operations["listSeedPosts"];
+        put?: never;
+        /** Create an operator post, optionally pinned. Products must be LIVE. */
+        post: operations["createSeedPost"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/community/seed-posts/{postId}/pin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Pin or unpin an operator post. Not found for user posts. */
+        patch: operations["setSeedPostPinned"];
         trace?: never;
     };
     "/v1/admin/users/{id}/pii-reveal": {
@@ -4450,6 +4537,129 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        UserSearchHit: {
+            /** Format: uuid */
+            id: string;
+            /** @description Masked, for example M** K** */
+            displayName: string;
+            emailMasked?: string | null;
+            phoneMasked?: string | null;
+            /** Format: date-time */
+            joinedAt: string;
+            /** Format: int64 */
+            orderCount: number;
+        };
+        SupportUserView: {
+            /** Format: uuid */
+            id: string;
+            displayName: string;
+            phoneMasked?: string | null;
+            emailMasked?: string | null;
+            roles: string[];
+            status: string;
+            orders: components["schemas"]["LookupOrder"][];
+            tickets: components["schemas"]["LookupTicket"][];
+            sanctions: components["schemas"]["LookupSanction"][];
+            consents: components["schemas"]["LookupConsent"][];
+        };
+        LookupOrder: {
+            /** Format: uuid */
+            id: string;
+            status: string;
+            /** Format: int64 */
+            totalKrw: number;
+            /** Format: date-time */
+            placedAt: string;
+        };
+        LookupTicket: {
+            /** Format: uuid */
+            id: string;
+            subject: string;
+            status: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        LookupSanction: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            userId: string;
+            type: string;
+            status: string;
+            reason: string;
+            /** Format: date-time */
+            issuedAt: string;
+            /** Format: date-time */
+            expiresAt?: string | null;
+            appealNote?: string | null;
+        };
+        LookupConsent: {
+            purpose: string;
+            granted: boolean;
+            /** Format: date-time */
+            recordedAt: string;
+        };
+        /** @enum {string} */
+        NoticeAudience: "CONSUMER" | "SELLER";
+        NoticeView: {
+            /** Format: uuid */
+            id: string;
+            audience: components["schemas"]["NoticeAudience"];
+            title: string;
+            body: string;
+            inApp: boolean;
+            /** Format: date-time */
+            publishedAt: string;
+        };
+        NewNotice: {
+            audience: components["schemas"]["NoticeAudience"];
+            title: string;
+            body: string;
+            inApp: boolean;
+        };
+        TranslateRequest: {
+            text: string;
+            locale: string;
+        };
+        Translated: {
+            text: string;
+        };
+        CreatedId: {
+            /** Format: uuid */
+            id: string;
+        };
+        OperatorPostProduct: {
+            /** Format: uuid */
+            productId: string;
+            title: string;
+            /** Format: int64 */
+            priceKrw: number;
+        };
+        OperatorPost: {
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            body: string;
+            products: components["schemas"]["OperatorPostProduct"][];
+            pinned: boolean;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        OperatorPostPage: {
+            items: components["schemas"]["OperatorPost"][];
+            nextCursor?: string | null;
+        };
+        SeedPost: {
+            /** @enum {string} */
+            kind: "OOTD" | "QUESTION";
+            body: string;
+            lang?: string;
+            productIds?: string[];
+            pinned: boolean;
+        };
+        PinRequest: {
+            pinned: boolean;
+        };
         DashboardLayout: {
             widgetIds: ("orders.today" | "payouts.due" | "ai.budget" | "fraud.queue" | "app.versions" | "system.health")[];
         };
@@ -13476,6 +13686,7 @@ export interface operations {
         parameters: {
             query: {
                 q: string;
+                limit?: number;
             };
             header?: never;
             path?: never;
@@ -13483,13 +13694,25 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Matching users with masked phone */
+            /** @description Matching members, masked */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["UserSearchHit"][];
+                };
             };
+            /** @description Query shorter than 2 characters (code VALIDATION_FAILED) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
         };
     };
     getSupportUserView: {
@@ -13508,8 +13731,189 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
+                content: {
+                    "application/json": components["schemas"]["SupportUserView"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listPublishedNotices: {
+        parameters: {
+            query?: {
+                audience?: components["schemas"]["NoticeAudience"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Published notices */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeView"][];
+                };
+            };
+        };
+    };
+    listNotices: {
+        parameters: {
+            query?: {
+                audience?: components["schemas"]["NoticeAudience"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Notices */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeView"][];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    publishNotice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewNotice"];
+            };
+        };
+        responses: {
+            /** @description Published */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedId"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    translateNoticePreview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TranslateRequest"];
+            };
+        };
+        responses: {
+            /** @description Translated text */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Translated"];
+                };
+            };
+            /** @description Unsupported locale (code VALIDATION_FAILED) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listSeedPosts: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Operator posts page */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OperatorPostPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createSeedPost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeedPost"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedId"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    setSeedPostPinned: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                postId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PinRequest"];
+            };
+        };
+        responses: {
+            /** @description Pin updated */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
                 content?: never;
             };
+            default: components["responses"]["Problem"];
         };
     };
     revealSupportUserPii: {

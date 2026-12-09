@@ -38,6 +38,8 @@ const NAV = [
   { key: "takedowns", icon: "ban", to: "/trust/takedowns", label: "trust.takedowns.title" },
   { key: "media", icon: "image", to: "/media/moderation", label: "media.title" },
   { key: "userLookup", icon: "search", to: "/user-lookup", label: "lookup.title" },
+  { key: "communitySeed", icon: "doc", to: "/community/seed", label: "seed.title" },
+  { key: "notices", icon: "mail", to: "/notices", label: "notice.title" },
   { key: "chatEscalations", icon: "alert", to: "/chat/escalations", label: "chatDeadline.navLabel" },
   { key: "settings", icon: "settings", to: "/settings", label: "o.settings" },
   { key: "health", icon: "health", to: "/health", label: "health.title" },

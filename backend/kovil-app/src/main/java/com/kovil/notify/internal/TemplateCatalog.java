@@ -45,6 +45,7 @@ final class TemplateCatalog {
 
   private static Map<TemplateKey, Template> korean() {
     EnumMap<TemplateKey, Template> map = new EnumMap<>(TemplateKey.class);
+    map.put(TemplateKey.SELLER_NOTICE, new Template("Kovil 판매자 공지", "{title}"));
     map.put(TemplateKey.ORDER_PLACED, new Template("주문이 접수되었습니다", "주문번호 {orderNo}"));
     map.put(
         TemplateKey.SELLER_NEW_ORDER, new Template("새 주문이 들어왔습니다", "주문 {orderNo} 주문 확인이 필요합니다"));
@@ -86,6 +87,7 @@ final class TemplateCatalog {
 
   private static Map<TemplateKey, Template> english() {
     EnumMap<TemplateKey, Template> map = new EnumMap<>(TemplateKey.class);
+    map.put(TemplateKey.SELLER_NOTICE, new Template("Kovil seller notice", "{title}"));
     map.put(TemplateKey.ORDER_PLACED, new Template("Order received", "Order {orderNo}"));
     map.put(
         TemplateKey.SELLER_NEW_ORDER,

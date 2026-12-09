@@ -22,7 +22,8 @@ final class CommunityRows {
       long commentCount,
       boolean liked,
       boolean saved,
-      Instant createdAt) {}
+      Instant createdAt,
+      boolean pinned) {}
 
   record CommentRow(
       long id,
