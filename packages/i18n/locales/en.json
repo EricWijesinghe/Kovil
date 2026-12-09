@@ -436,7 +436,14 @@
     },
     "address": "Address",
     "contact": "Contact",
-    "forReference": "Inch values are for reference."
+    "forReference": "Inch values are for reference.",
+    "addedToCart": "Added to cart",
+    "viewCart": "View cart",
+    "buyNow": "Buy now",
+    "ask": "Ask",
+    "details": "Details",
+    "translationChip": "Translated · Original",
+    "ratingLine": "★ {rating} · {count} reviews"
   },
   "auth": {
     "signIn": "Sign in",

@@ -4,3 +4,8 @@ export function pageAt(offsetX: number, pageWidth: number, count: number): numbe
   const idx = Math.round(offsetX / pageWidth);
   return Math.min(count - 1, Math.max(0, idx));
 }
+
+/** Photo height for a 3:4 (width:height) portrait frame. */
+export function mediaHeight(width: number): number {
+  return Math.round((width * 4) / 3);
+}

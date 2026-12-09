@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Button, Glass, GlassCard, Loading, Failed, Press, Price, Screen, Txt, color, formatKrw, radius, space, tap } from "@kovil/ui";
+import { Failed, Loading, Press, Screen, Txt, color, formatKrw, savePct, space, tap } from "@kovil/ui";
 import { ProductCouponSheet } from "../../../src/coupons/ProductCouponSheet";
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
@@ -8,8 +8,6 @@ import { getMyReferral } from "../../../src/api/referral";
 import { Toast } from "../../../src/components/Toast";
 import { useCart } from "../../../src/cart/CartProvider";
 import { findVariant, firstInStock, sizesOf } from "../../../src/catalog/variants";
-import { SizeChartSheet } from "../../../src/components/SizeChartSheet";
-import { VariantPicker } from "../../../src/components/VariantPicker";
 import { ReviewsSection } from "../../../src/components/reviews/ReviewsSection";
 import { QnaSection } from "../../../src/qna/QnaSection";
 import { YouMayAlsoLike } from "../../../src/components/YouMayAlsoLike";
@@ -19,24 +17,20 @@ import { useSession } from "../../../src/session/SessionProvider";
 import { useLoadedProduct } from "../../../src/catalog/useLoadedProduct";
 import { FitSummary } from "../../../src/product/FitSummary";
 import { SizeRecommendationBadge } from "../../../src/fit/SizeRecommendationBadge";
-import { HeartButton } from "../../../src/likes/HeartButton";
-import { StockAlertButton } from "../../../src/likes/StockAlertButton";
 import { ProductGallery } from "../../../src/product/ProductGallery";
 import { SellerBlock } from "../../../src/product/SellerBlock";
 import { StickyBuyBar } from "../../../src/product/StickyBuyBar";
+import { BuySheet } from "../../../src/product/BuySheet";
 import { ProductBadges } from "../../../src/product/ProductBadges";
-import { ProductDetails } from "../../../src/product/ProductDetails";
+import { ProductDetails, TranslationChip } from "../../../src/product/ProductDetails";
+import { ProductRating } from "../../../src/product/ProductRating";
 import { ShareSheet } from "../../../src/share/ShareSheet";
 import { WEB_ORIGIN, buildShareUrl } from "../../../src/share/shareUrl";
-
-// Buy bar: 8pt rhythm, one-line shipping copy, ~72px pill plus 16px dock inset and 40px breathing room.
-const BUY_BAR_CLEARANCE = 128;
 import { stockState } from "../../../src/product/stock";
 
-const MAX_IMG = 640;
-const ADDED_MS = 1600;
+const MAX_WIDTH = 720;
 
-/** Product detail: gallery, KRW price, seller identity above the fold (FR-CUS-008), variant and size picker, sticky buy bar. */
+/** Product detail (P1-1..P1-5): white header with back/share/cart, full-width 3:4 photos, info in the agreed order, bottom bar. */
 export default function ProductScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t, locale } = useT();
@@ -45,15 +39,16 @@ export default function ProductScreen() {
   const q = useLoadedProduct(id ?? "", locale);
   const [size, setSize] = useState("");
   const [colorName, setColorName] = useState("");
-  const [added, setAdded] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [sellerOpen, setSellerOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ message: string; cart: boolean } | null>(null);
   const hideToast = useCallback(() => setToast(null), []);
   const [referralCode, setReferralCode] = useState<string | undefined>();
   const p = q.product;
   const { token } = useSession();
   const [couponsOpen, setCouponsOpen] = useState(false);
-  const [showOriginal, setShowOriginal] = useState(false); // Translated view by default; the Details chip flips it
+  const [showOriginal, setShowOriginal] = useState(false); // Translated view by default; the chip flips it
   // shortcut: ProductDetail has no sellerId in the schema yet (p2-growth-1 adds it); Follow stays hidden until then.
   const storeId = (p as (typeof p & { sellerId?: string }) | undefined)?.sellerId;
 
@@ -76,14 +71,27 @@ export default function ProductScreen() {
   const canBuy = !!variant && variant.stock > 0;
   const stock = variant?.stock ?? 0;
   const low = canBuy && stockState(stock) === "low";
-  const imgW = Math.min(width - space.lg * 2, MAX_IMG);
+  const frameW = Math.min(width, MAX_WIDTH);
+  const pct = savePct(p);
+  const onSale = pct > 0;
+  const lineItem = variant
+    ? { productId: p.id, variantId: variant.id, title: p.title, variantLabel: `${size} / ${colorName}`, unitKrw: p.priceKrw, stock: variant.stock }
+    : null;
 
-  const add = () => {
-    if (!variant) return;
-    cart.add({ productId: p.id, variantId: variant.id, title: p.title, variantLabel: `${size} / ${colorName}`, unitKrw: p.priceKrw, stock: variant.stock });
+  const addToCart = async () => {
+    if (!lineItem) return;
+    await cart.add(lineItem);
     tap("success");
-    setAdded(true);
-    setTimeout(() => setAdded(false), ADDED_MS);
+    setSheetOpen(false);
+    setToast({ message: t("shop.addedToCart"), cart: true });
+  };
+
+  const buyNow = async () => {
+    if (!lineItem) return;
+    await cart.add(lineItem);
+    tap("success");
+    setSheetOpen(false);
+    router.push("/(shop)/checkout");
   };
 
   // The referral code is optional: a failed lookup shares the plain product link.
@@ -94,14 +102,24 @@ export default function ProductScreen() {
 
   return (
     <View style={{ flex: 1 }}>
-      <Screen maxWidth={720} bottomInset={BUY_BAR_CLEARANCE}>
+      <Screen maxWidth={MAX_WIDTH} bottomInset={space.lg}>
         <View style={styles.header}>
-          <Press onPress={() => router.back()} accessibilityLabel={t("shop.back")}>
-            <Glass radius={radius.pill} strong style={styles.round}><Ionicons name="chevron-back" size={22} color={color.text} /></Glass>
+          <Press onPress={() => router.back()} accessibilityLabel={t("shop.back")} style={styles.round}>
+            <Ionicons name="chevron-back" size={24} color={color.text} />
           </Press>
-          <Press onPress={openShare} accessibilityLabel={t("shop.share")}>
-            <Glass radius={radius.pill} strong style={styles.round}><Ionicons name="share-outline" size={22} color={color.text} /></Glass>
-          </Press>
+          <View style={styles.headerRight}>
+            <Press onPress={openShare} accessibilityLabel={t("shop.share")} style={styles.round}>
+              <Ionicons name="share-outline" size={22} color={color.text} />
+            </Press>
+            <Press onPress={() => router.push("/(shop)/(tabs)/cart")} accessibilityLabel={`${t("shop.cart")} ${cart.count}`} style={styles.round}>
+              <Ionicons name="bag-outline" size={22} color={color.text} />
+              {cart.count > 0 ? (
+                <View style={styles.badge}>
+                  <Txt variant="caption" tone={color.savings.onBg}>{cart.count}</Txt>
+                </View>
+              ) : null}
+            </Press>
+          </View>
         </View>
         <ShareSheet
           visible={shareOpen}
@@ -110,47 +128,90 @@ export default function ProductScreen() {
           title={p.title}
           priceLabel={formatKrw(p.priceKrw)}
           imageUrl={p.images[0]}
-          onCopied={() => { setShareOpen(false); setToast(t("shareSheet.toastCopied")); }}
+          onCopied={() => { setShareOpen(false); setToast({ message: t("shareSheet.toastCopied"), cart: false }); }}
         />
-        <ProductGallery images={showOriginal ? (p.originalImages ?? p.images) : p.images} width={imgW} title={p.title} heroId={p.id} />
-        <GlassCard style={{ padding: space.xl, gap: space.md }}>
-          <ProductBadges isNew={!!p.isNew} isBest={!!p.isBest} />
-          <Txt variant="caption" faint>{p.brand}</Txt>
-          <Txt variant="title">{showOriginal ? (p.originalTitle ?? p.title) : p.title}</Txt>
-          <Price krw={p.priceKrw} compareAtKrw={p.compareAtKrw} size="display" />
-          <Button label={t("coupon.product.button")} kind="glass" icon="ticket-outline" onPress={() => setCouponsOpen(true)} />
-          <SellerBlock seller={p.seller} storeId={storeId} token={token ?? null} />
-          <FitSummary productId={p.id} locale={locale} />
-          <SizeRecommendationBadge productId={p.id} locale={locale} />
-          <HeartButton productId={p.id} token={token} />
-        </GlassCard>
-        <GlassCard>
-          <VariantPicker product={p} size={size} color={colorName} onSize={(s) => { setSize(s); setColorName(firstInStock(p, s)?.color ?? colorName); }} onColor={setColorName} />
+        <View style={styles.bleed}>
+          <ProductGallery images={showOriginal ? (p.originalImages ?? p.images) : p.images} width={frameW} title={p.title} heroId={p.id} />
+        </View>
+        <View style={styles.info}>
+          <Txt variant="caption" tone={color.trust.text}>{t("shop.soldBy", { name: p.seller.name })} ›</Txt>
+          <TranslationChip product={p} onToggle={() => setShowOriginal((v) => !v)} />
+          <View style={styles.nameRow}>
+            <Txt variant="title" style={styles.name}>{showOriginal ? (p.originalTitle ?? p.title) : p.title}</Txt>
+            <ProductBadges isNew={!!p.isNew} isBest={!!p.isBest} />
+          </View>
+          <ProductRating productId={p.id} locale={locale} />
+          {onSale ? <Txt variant="caption" faint style={styles.strike}>{formatKrw(p.compareAtKrw ?? p.priceKrw)}</Txt> : null}
+          <View style={styles.priceRow}>
+            {onSale ? <Txt variant="price" tone={color.savings.text}>{pct}%</Txt> : null}
+            <Txt variant="price" tone={color.text}>{formatKrw(p.priceKrw)}</Txt>
+            <Press onPress={() => setCouponsOpen(true)} accessibilityRole="button" accessibilityLabel={t("coupon.product.button")} style={styles.coupon}>
+              <Ionicons name="ticket-outline" size={14} color={color.text} />
+              <Txt variant="caption">{t("coupon.product.button")}</Txt>
+            </Press>
+          </View>
+          <Press onPress={() => setSheetOpen(true)} accessibilityRole="button" style={styles.sizeLine}>
+            <Txt variant="body">{t("shop.size")}: {colorName} / {size} ›</Txt>
+          </Press>
           <Txt variant="caption" tone={!canBuy ? color.danger : low ? color.urgency.text : color.success}>
             {!canBuy ? t("shop.soldOut") : low ? t("shop.lowStock", { count: stock }) : t("shop.inStock", { count: stock })}
           </Txt>
-          {!canBuy ? <StockAlertButton productId={p.id} token={token} /> : null}
-          <SizeChartSheet rows={p.sizeChart} />
-        </GlassCard>
-        <ProductDetails product={p} showOriginal={showOriginal} onToggleOriginal={() => setShowOriginal((v) => !v)} />
+          <FitSummary productId={p.id} locale={locale} />
+          <SizeRecommendationBadge productId={p.id} locale={locale} />
+        </View>
+        <ProductDetails product={p} showOriginal={showOriginal} />
         <ReviewsSection productId={p.id} />
         <QnaSection productId={p.id} />
         <YouMayAlsoLike productId={p.id} locale={locale} onOpen={(pid) => router.push(`/product/${pid}`)} />
         <Txt variant="caption" dim>{t("shop.fitLabel")}: {t(`shop.fit.${p.fit}`)}</Txt>
+        <Press onPress={() => setSellerOpen((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: sellerOpen }} style={styles.sellerToggle}>
+          <Txt variant="caption" faint>{t("shop.sellerIdentity")}</Txt>
+          <Ionicons name={sellerOpen ? "chevron-up" : "chevron-down"} size={16} color={color.text} />
+        </Press>
+        {sellerOpen ? <SellerBlock seller={p.seller} storeId={storeId} token={token ?? null} /> : null}
       </Screen>
-      <ProductCouponSheet visible={couponsOpen} onClose={() => setCouponsOpen(false)} productId={p.id} token={token ?? null} />
       <StickyBuyBar
-        priceKrw={p.priceKrw}
-        compareAtKrw={p.compareAtKrw}
-        state={{ canBuy, added, soldOut: !canBuy }}
-        onAdd={add}
+        productId={p.id}
+        token={token ?? undefined}
+        onAsk={() => router.push(`/(shop)/qna/ask/${p.id}`)}
+        onBuyNow={() => setSheetOpen(true)}
       />
-      <Toast message={toast} onDone={hideToast} />
+      <ProductCouponSheet visible={couponsOpen} onClose={() => setCouponsOpen(false)} productId={p.id} token={token ?? null} />
+      <BuySheet
+        visible={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        product={p}
+        size={size}
+        colorName={colorName}
+        canBuy={canBuy}
+        token={token ?? undefined}
+        onSize={(s) => { setSize(s); setColorName(firstInStock(p, s)?.color ?? colorName); }}
+        onColor={setColorName}
+        onAddToCart={() => void addToCart()}
+        onBuyNow={() => void buyNow()}
+      />
+      <Toast
+        message={toast?.message ?? null}
+        onDone={hideToast}
+        actionLabel={toast?.cart ? t("shop.viewCart") : undefined}
+        onAction={toast?.cart ? () => { setToast(null); router.push("/(shop)/(tabs)/cart"); } : undefined}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: "row", justifyContent: "space-between" },
+  header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingBottom: space.sm },
+  headerRight: { flexDirection: "row", alignItems: "center" },
   round: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  badge: { position: "absolute", top: 4, end: 2, minWidth: 16, height: 16, borderRadius: 8, alignItems: "center", justifyContent: "center", paddingHorizontal: 3, backgroundColor: color.savings.bg },
+  bleed: { marginHorizontal: -space.lg },
+  info: { gap: space.sm, paddingTop: space.md },
+  nameRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.xs },
+  name: { flexShrink: 1 },
+  strike: { textDecorationLine: "line-through" },
+  priceRow: { flexDirection: "row", alignItems: "center", gap: space.sm, flexWrap: "wrap" },
+  coupon: { flexDirection: "row", alignItems: "center", gap: space.xs, paddingVertical: space.xs, paddingHorizontal: space.md, borderRadius: 999, borderWidth: 1, borderColor: color.solidGlassBorder },
+  sizeLine: { paddingVertical: space.xs },
+  sellerToggle: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: space.md, borderTopWidth: 1, borderTopColor: color.glassBorder },
 });
