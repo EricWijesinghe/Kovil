@@ -4525,7 +4525,7 @@ paths:
           content:
             application/pdf:
               schema: {type: string, format: binary}
-        "404": {description: Order not found for this buyer, or nothing refunded yet}
+        "404": {description: "Order not found for this buyer, or nothing refunded yet"}
   /v1/orders/{orderId}/statement:
     get:
       operationId: getMyOrderStatement

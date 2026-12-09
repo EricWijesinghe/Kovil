@@ -11282,7 +11282,7 @@ export interface operations {
                     "application/pdf": string;
                 };
             };
-            /** @description Order not found for this buyer */
+            /** @description Order not found for this buyer, or nothing refunded yet */
             404: {
                 headers: {
                     [name: string]: unknown;
