@@ -113,6 +113,6 @@ class OrderPaymentService implements OrderPaymentApi {
     String title = first == null ? "" : first.title();
     String option = first == null ? "" : first.size() + " / " + first.color();
     return new SellerGroupPaid(
-        group.sellerId(), title, option, paidAt.plus(TrackingAnomaly.DISPATCH_DEADLINE));
+        group.sellerId(), title, option, TrackingAnomaly.dispatchDeadline(paidAt));
   }
 }

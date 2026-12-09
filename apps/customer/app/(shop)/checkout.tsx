@@ -14,11 +14,14 @@ import { paymentNotice, toSelection, type PayMethodCode } from "../../src/paymen
 import { PaymentMethodPicker } from "../../src/components/PaymentMethodPicker";
 import { PaymentNotice } from "../../src/components/PaymentNotice";
 import { listPaymentMethods, rememberPaymentMethod, type CheckoutMethodList } from "../../src/api/paymentMethods";
-import { checkoutShipping } from "../../src/checkout/checkoutMath";
+import { checkoutShipping, payableBeforePoints, summaryTotal } from "../../src/checkout/checkoutMath";
 import { SellerCheckoutBlock } from "../../src/checkout/SellerCheckoutBlock";
 import { PointsInputBlock } from "../../src/checkout/PointsInputBlock";
 import { redeemError } from "../../src/checkout/pointsMath";
 import { AddressPicker } from "../../src/components/AddressPicker";
+import { DeliveryMemoBlock } from "../../src/checkout/DeliveryMemoBlock";
+import { toDeliveryNote, type MemoChip } from "../../src/checkout/deliveryMemo";
+import { hasLatin } from "../../src/address/validate";
 import { useSession } from "../../src/session/SessionProvider";
 
 /** Checkout: pays for the server-priced cart shipped to the selected address-book entry. */
@@ -27,6 +30,8 @@ export default function CheckoutScreen() {
   const { token } = useSession();
   const { lines, sellers, total } = useCart();
   const [addressId, setAddressId] = useState<string | undefined>(undefined);
+  const [detailHasLetters, setDetailHasLetters] = useState(false);
+  const [memo, setMemo] = useState<{ codes: MemoChip[]; entrance: string }>({ codes: [], entrance: "" });
   const [busy, setBusy] = useState(false);
   const [methodList, setMethodList] = useState<CheckoutMethodList | null>(null);
   const [selection, setSelection] = useState<PayMethodCode | null>(null);
@@ -45,8 +50,11 @@ export default function CheckoutScreen() {
   const notice = paymentNotice(selection);
   const discount = preview?.discountKrw ?? 0;
   const pointsApplied = preview?.pointsKrw ?? 0;
+  // Points cover the order after coupons and shipping, the same base the server caps against.
+  const beforePoints = payableBeforePoints(total, discount, shipping);
+  const finalTotal = summaryTotal(preview, beforePoints - pointsApplied);
   // Invalid typed amounts (under 1,000P, over balance or cap) are never sent to the server.
-  const validPoints = balance && redeemError(points, balance.balance, total) === null ? points : 0;
+  const validPoints = balance && redeemError(points, balance.balance, beforePoints) === null ? points : 0;
 
   useEffect(() => {
     if (token) void listMyCoupons(token).then(setWallet).catch(() => setWallet([]));
@@ -92,11 +100,11 @@ export default function CheckoutScreen() {
   };
 
   const pay = async () => {
-    if (!token || !addressId || lines.length === 0 || !selection) return;
+    if (!token || !addressId || lines.length === 0 || !selection || detailHasLetters) return;
     setBusy(true);
     setError(null);
     try {
-      const checkout = await createCheckout(token, addressId, idemKey.current, couponIds, validPoints);
+      const checkout = await createCheckout(token, addressId, idemKey.current, couponIds, validPoints, toDeliveryNote(memo.codes, memo.entrance));
       await rememberPaymentMethod(token, selection);
       await requestTossPayment(checkout.toss, Platform.OS, toSelection(selection));
     } catch (e) {
@@ -107,13 +115,15 @@ export default function CheckoutScreen() {
   };
 
   return (
-    <Screen calm>
-      <Txt variant="title">{t("order.checkout")}</Txt>
+    <Screen>
+      <Txt variant="title" accessibilityRole="header">{t("order.checkout")}</Txt>
       <Txt variant="bodyLg">{t("order.address")}</Txt>
-      {token ? <AddressPicker token={token} selectedId={addressId} onSelect={(a) => setAddressId(a.id)} /> : null}
+      {token ? <AddressPicker token={token} selectedId={addressId} onSelect={(a) => { setAddressId(a.id); setDetailHasLetters(hasLatin(a.detail)); }} /> : null}
+      {detailHasLetters ? <Txt tone={color.danger} accessibilityRole="alert">{t("order.memo.detailWarning")}</Txt> : null}
       {sellers.map((seller) => (
         <SellerCheckoutBlock key={seller.sellerId} seller={seller} />
       ))}
+      <DeliveryMemoBlock codes={memo.codes} entrance={memo.entrance} onChange={(next) => { idemKey.current = newIdempotencyKey(); setMemo(next); }} />
       <Press onPress={() => setCouponSheetOpen(true)} accessibilityRole="button" accessibilityLabel={t("promo.checkout.applyTitle")}>
         <GlassCard>
           <Row
@@ -132,7 +142,7 @@ export default function CheckoutScreen() {
         onChange={changeCoupons}
       />
       {balance && balance.balance > 0 ? (
-        <PointsInputBlock balance={balance.balance} itemsKrw={total} value={points} onChange={changePoints} />
+        <PointsInputBlock balance={balance.balance} payableKrw={beforePoints} value={points} onChange={changePoints} />
       ) : null}
       <Glass radius={radius.lg} style={{ padding: space.md, gap: space.sm }} accessibilityRole="summary">
         <Row label={t("shop.subtotal")} value={formatKrw(total)} />
@@ -141,7 +151,7 @@ export default function CheckoutScreen() {
           <Row key={r.key} label={t(DISCOUNT_LABEL[r.key])} value={`-${formatKrw(r.krw)}`} tone={color.savings.text} />
         ))}
         {bestApplied ? <Txt variant="caption" dim>{t("promo.checkout.bestCombo")}</Txt> : null}
-        <Row label={t("shop.total")} value={formatKrw(total + shipping - discount - pointsApplied)} strong />
+        <Row label={t("shop.total")} value={formatKrw(finalTotal)} strong />
       </Glass>
       {methodList ? (
         <PaymentMethodPicker
@@ -153,11 +163,13 @@ export default function CheckoutScreen() {
       ) : null}
       {notice ? <PaymentNotice kind={notice} /> : null}
       {error ? <Txt tone={color.danger} accessibilityRole="alert">{error}</Txt> : null}
+      <Txt variant="caption" dim>{t("order.mailOrderIntermediary")}</Txt>
+      <Txt variant="caption" dim>{t("order.bankAppNotice")}</Txt>
       <Button
         label={busy ? t("order.paying") : t("order.payNow")}
         kind="pay"
         busy={busy}
-        disabled={!addressId || lines.length === 0 || !selection || validPoints !== points}
+        disabled={!addressId || lines.length === 0 || !selection || validPoints !== points || detailHasLetters}
         onPress={() => void pay()}
       />
     </Screen>

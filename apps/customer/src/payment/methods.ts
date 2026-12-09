@@ -53,6 +53,12 @@ export const paymentNotice = (code: PayMethodCode | null): PayNotice | null => {
   }
 };
 
+/** Overseas-card notice lines (C-41): the KRW charge always; refund and 3-D Secure detail once expanded. */
+export const overseasNoticeKeys = (expanded: boolean): string[] =>
+  expanded
+    ? ["payment.notice.krwCharge", "payment.notice.krwRefund", "payment.notice.threeDs"]
+    : ["payment.notice.krwCharge"];
+
 /** Checkout order: overseas card first (top-left), then Korean card, bank transfer, easy pays, PayPal. */
 const METHOD_ORDER: readonly PayMethodCode[] = [
   "OVERSEAS_CARD",
@@ -69,3 +75,9 @@ export const orderMethods = <T extends { method: PayMethodCode }>(methods: reado
 
 /** PG pass-through fee in basis points to a display percent, e.g. 300 -> "3.0%". */
 export const pgFeePercent = (bp: number): string => `${(bp / 100).toFixed(1)}%`;
+
+/** Overseas card is the default when the server offers it (P1-6); otherwise the server's preselection. */
+export const defaultMethod = (
+  methods: readonly { method: PayMethodCode }[],
+  preselected: PayMethodCode | null,
+): PayMethodCode | null => (methods.some((m) => m.method === "OVERSEAS_CARD") ? "OVERSEAS_CARD" : preselected);

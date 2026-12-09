@@ -73,7 +73,7 @@ class OrderViews {
   static Instant shipDeadline(SellerOrderRow s) {
     boolean open = s.shippedAt() == null && s.paidAt() != null;
     boolean fulfilable = s.status() == OrderState.PAID || s.status() == OrderState.PREPARING;
-    return open && fulfilable ? s.paidAt().plus(TrackingAnomaly.DISPATCH_DEADLINE) : null;
+    return open && fulfilable ? TrackingAnomaly.dispatchDeadline(s.paidAt()) : null;
   }
 
   private static OrderItem item(LineRow l) {

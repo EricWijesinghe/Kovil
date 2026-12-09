@@ -53,12 +53,13 @@ class OrderRepository {
       long shipping,
       long points,
       long total,
-      Instant expires) {
+      Instant expires,
+      String deliveryMessageKo) {
     jdbc.sql(
             "INSERT INTO orders (id, order_no, buyer_id, address_id, status, items_krw, discount_krw,"
-                + " shipping_krw, points_krw, total_krw, reservation_expires_at) VALUES (:id, :no,"
-                + " :buyer, :addr, 'PENDING_PAYMENT', :items, :discount, :shipping, :points, :total,"
-                + " :exp)")
+                + " shipping_krw, points_krw, total_krw, reservation_expires_at, delivery_message_ko)"
+                + " VALUES (:id, :no, :buyer, :addr, 'PENDING_PAYMENT', :items, :discount, :shipping,"
+                + " :points, :total, :exp, :msg)")
         .param("id", id)
         .param("no", orderNo)
         .param("buyer", buyerId)
@@ -69,6 +70,7 @@ class OrderRepository {
         .param("points", points)
         .param("total", total)
         .param("exp", Timestamp.from(expires))
+        .param("msg", deliveryMessageKo)
         .update();
   }
 
@@ -273,7 +275,7 @@ class OrderRepository {
   /** Seller groups still to ship, oldest first. Only the fields a courier label needs. */
   List<LabelRow> labelRows(long sellerId, int limit) {
     return jdbc.sql(
-            "SELECT so.id, o.buyer_id, o.address_id FROM seller_orders so"
+            "SELECT so.id, o.buyer_id, o.address_id, o.delivery_message_ko FROM seller_orders so"
                 + " JOIN orders o ON o.id = so.order_id"
                 + " WHERE so.seller_id = :seller AND so.status IN ('PAID', 'PREPARING')"
                 + " ORDER BY so.created_at LIMIT :limit")
@@ -284,7 +286,8 @@ class OrderRepository {
                 new LabelRow(
                     rs.getObject("id", UUID.class),
                     rs.getLong("buyer_id"),
-                    rs.getObject("address_id", UUID.class)))
+                    rs.getObject("address_id", UUID.class),
+                    rs.getString("delivery_message_ko")))
         .list();
   }
 
@@ -411,7 +414,7 @@ class OrderRepository {
                     rs.getString("product_title"),
                     instant(rs, "paid_at")))
         .list();
-    }
+  }
 
   /** Public id of the buyer on an order, or null when the order does not exist. */
   UUID buyerPublicId(UUID orderId) {

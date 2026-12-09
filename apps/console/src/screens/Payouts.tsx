@@ -7,7 +7,7 @@ import { withStepUp } from "../auth/stepUp";
 import { formatKrw } from "../i18n/format";
 import { t } from "../i18n/useT";
 import { Gate } from "../ui/Gate";
-import { Badge, Button, Failed, Field, Loading, PageTitle, Panel, EmptyState } from "../ui/primitives";
+import { Badge, Button, Failed, Field, Loading, PageTitle, Panel, EmptyState, TabBar } from "../ui/primitives";
 import { useSession } from "../auth/useSession";
 import { canDecidePayout, needsStepUp, PAYOUT_STATUSES, reportDateParam } from "../payouts/payoutRules";
 import type { Payout, PayoutStatus } from "../api/types";
@@ -45,13 +45,7 @@ function PayoutsView() {
     <>
       <PageTitle>{t("pay.title")}</PageTitle>
       {modal}
-      <div role="tablist" className="mb-4 flex flex-wrap gap-2">
-        {PAYOUT_STATUSES.map((s) => (
-          <Button key={s} variant={s === status ? "primary" : "ghost"} aria-pressed={s === status} onClick={() => setStatus(s)}>
-            {t(`st.${s}`)}
-          </Button>
-        ))}
-      </div>
+      <TabBar label={t("pay.title")} value={status} onChange={setStatus} items={PAYOUT_STATUSES.map((s) => ({ key: s, text: t(`st.${s}`) }))} />
       {error ? <p role="alert" className="mb-3 text-sm text-danger">{error}</p> : null}
       {q.isPending ? <Loading label={t("c.loading")} /> : null}
       {q.isError ? <Failed message={errorMessage(q.error)} retryLabel={t("c.retry")} onRetry={() => void q.refetch()} /> : null}
