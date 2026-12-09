@@ -749,6 +749,7 @@
     "bankAppNotice": "Your bank app may ask you to verify the payment.",
     "mailOrderIntermediary": "Kovil is a mail-order sales intermediary; the seller is responsible for the goods.",
     "checkoutError": "Checkout could not start. Check your cart and try again.",
+    "unpaidLimit": "You already have the maximum number of unpaid orders. Pay for one, or wait for its 15-minute hold to expire.",
     "nativePaymentPending": "In-app payment is not available yet. Please pay from the web for now.",
     "paymentsSettingUp": "Payments are being set up. Please try again later.",
     "confirming": "Confirming your payment…",
