@@ -7,18 +7,18 @@ import { color, radius, space } from "./tokens";
 
 export type ButtonKind = "primary" | "pay" | "glass" | "danger";
 
-/** primary: black, the default action. pay: pink, the single checkout CTA. glass: flat secondary (no glass off chrome). */
+/** primary: black fill, white label, h50 (guide v1.3 3.1). pay: pink fill, the single checkout CTA. glass: white with a 1.5px black outline (secondary). */
 const KIND: Record<ButtonKind, { bg: string; fg: string; border?: string }> = {
   primary: { bg: color.action.bg, fg: color.action.onBg },
-  pay: { bg: color.savings.bg, fg: color.savings.onBg },
-  glass: { bg: color.solidGlass, fg: color.text, border: color.solidGlassBorder },
+  pay: { bg: color.brand.bg, fg: color.brand.onBg },
+  glass: { bg: color.light.bg, fg: color.text, border: color.text },
   danger: { bg: color.danger, fg: color.onDanger },
 };
 
 export function Button({ label, onPress, kind = "primary", icon, busy, disabled, style, leading }: {
   label: string; onPress?: (() => void) | undefined; kind?: ButtonKind; icon?: keyof typeof Ionicons.glyphMap;
   busy?: boolean; disabled?: boolean; style?: StyleProp<ViewStyle>;
-  /** Custom leading glyph (e.g. an animated LiquidFill). Takes the place of `icon`. */
+  /** Custom leading glyph. Takes the place of `icon`. */
   leading?: ReactNode;
 }) {
   const off = disabled || busy;
@@ -34,7 +34,7 @@ export function Button({ label, onPress, kind = "primary", icon, busy, disabled,
   return (
     <Press onPress={off ? undefined : onPress} disabled={off} haptic={kind === "primary" || kind === "pay" ? "medium" : "light"}
       accessibilityState={{ disabled: !!off, busy: !!busy }} accessibilityLabel={label} style={[{ opacity: off ? 0.55 : 1 }, style]}>
-      <View style={[styles.pad, { backgroundColor: bg }, border ? { borderWidth: 1, borderColor: border } : null]}>
+      <View style={[styles.pad, { backgroundColor: bg }, border ? { borderWidth: 1.5, borderColor: border } : null]}>
         {content}
       </View>
     </Press>
@@ -42,6 +42,6 @@ export function Button({ label, onPress, kind = "primary", icon, busy, disabled,
 }
 
 const styles = StyleSheet.create({
-  pad: { minHeight: 48, justifyContent: "center", paddingVertical: space.md + 2, paddingHorizontal: space.xl, borderRadius: radius.pill },
+  pad: { minHeight: 50, justifyContent: "center", paddingVertical: space.md, paddingHorizontal: space.xl, borderRadius: radius.xl },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.sm },
 });

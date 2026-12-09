@@ -51,6 +51,7 @@ const adminRoutes: Array<[RegExp, Handler]> = [
   [/^\/v1\/admin\/coupons$/, () => ok(F.COUPONS)],
   // List screens call `.map` on these, so they must return arrays, not the generic page fallback.
   [/^\/v1\/admin\/deals$/, () => ok([])],
+  [/^\/v1\/admin\/reco\/weights$/, () => ok({ preference: 0.4, season: 0.2, recency: 0.2, popularity: 0.2, exploreEvery: 5, newExposureDays: 7 })],
   [/^\/v1\/admin\/support\/tickets$/, () => ok([])],
   [/^\/v1\/admin\/seller-coupons$/, () => ok([])],
   [/^\/v1\/admin\/orders\/anomalies$/, () => ok([])],
