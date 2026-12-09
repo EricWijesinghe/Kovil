@@ -21,10 +21,6 @@ import pendingEn from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.en
 import pendingKo from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.ko.json";
 import sellerShellEn from "@kovil/i18n/locales/pending/seller-pc-shell.en.json";
 import sellerShellKo from "@kovil/i18n/locales/pending/seller-pc-shell.ko.json";
-import sellerCouponsEn from "@kovil/i18n/locales/pending/p2-growth-seller-coupons.en.json";
-import sellerCouponsKo from "@kovil/i18n/locales/pending/p2-growth-seller-coupons.ko.json";
-import sellerIntegrationEn from "@kovil/i18n/locales/pending/p2-seller-solution-integration.en.json";
-import sellerIntegrationKo from "@kovil/i18n/locales/pending/p2-seller-solution-integration.ko.json";
 import couponsEn from "@kovil/i18n/locales/pending/p2-growth-coupons.en.json";
 import couponsKo from "@kovil/i18n/locales/pending/p2-growth-coupons.ko.json";
 import searchEn from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.en.json";
@@ -64,8 +60,6 @@ const BUILTIN: Partial<Record<Locale, Dict>> = {
     signupEn,
     authEn,
     sellerShellEn,
-    sellerCouponsEn,
-    sellerIntegrationEn,
     pointsModelEn,
     chatUiEn,
     buyerChatEn,
@@ -88,8 +82,6 @@ const BUILTIN: Partial<Record<Locale, Dict>> = {
     signupKo,
     authKo,
     sellerShellKo,
-    sellerCouponsKo,
-    sellerIntegrationKo,
     pointsModelKo,
     chatUiKo,
     buyerChatKo,
@@ -104,11 +96,26 @@ const BUILTIN: Partial<Record<Locale, Dict>> = {
     wired5Ko,
   ]),
 };
-// Cart, coupon and address strings load after mount, not in the eager dictionary (web bundle budget).
-const DEFERRED: Record<"en" | "ko", () => Promise<{ default: Record<string, unknown> }>> = {
-  en: () => import("@kovil/i18n/locales/pending/c35-c36-c38-cart-address-coupon.en.json"),
-  ko: () => import("@kovil/i18n/locales/pending/c35-c36-c38-cart-address-coupon.ko.json"),
+// Cart, coupon, address, checkout-payment and seller-only strings load after mount, not in the eager dictionary (web bundle budget).
+type LocaleModule = { default: Record<string, unknown> };
+const DEFERRED: Record<"en" | "ko", (() => Promise<LocaleModule>)[]> = {
+  en: [
+    () => import("@kovil/i18n/locales/pending/c35-c36-c38-cart-address-coupon.en.json"),
+    () => import("@kovil/i18n/locales/pending/c39-41-checkout-payment.en.json"),
+    () => import("@kovil/i18n/locales/pending/p2-growth-seller-coupons.en.json"),
+    () => import("@kovil/i18n/locales/pending/p2-seller-solution-integration.en.json"),
+  ],
+  ko: [
+    () => import("@kovil/i18n/locales/pending/c35-c36-c38-cart-address-coupon.ko.json"),
+    () => import("@kovil/i18n/locales/pending/c39-41-checkout-payment.ko.json"),
+    () => import("@kovil/i18n/locales/pending/p2-growth-seller-coupons.ko.json"),
+    () => import("@kovil/i18n/locales/pending/p2-seller-solution-integration.ko.json"),
+  ],
 };
+const loadDeferred = (locale: "en" | "ko") =>
+  Promise.all(DEFERRED[locale].map((load) => load())).then(
+    (mods) => Object.assign({}, ...mods.map((m) => flatten(m.default))) as Dict,
+  );
 // Other locales load on demand; each dynamic import becomes its own chunk.
 export const LOADERS: Partial<Record<Locale, () => Promise<{ default: Record<string, unknown> }>>> = {
   ja: () => import("@kovil/i18n/locales/ja.json"),
@@ -165,13 +172,8 @@ export function I18nProvider({ children, initial }: { children: ReactNode; initi
 
   useEffect(() => {
     let live = true;
-    void Promise.all([DEFERRED.en(), DEFERRED.ko()]).then(([en, ko]) => {
-      if (live)
-        setDicts((d) => ({
-          ...d,
-          en: { ...d.en, ...flatten(en.default) },
-          ko: { ...d.ko, ...flatten(ko.default) },
-        }));
+    void Promise.all([loadDeferred("en"), loadDeferred("ko")]).then(([en, ko]) => {
+      if (live) setDicts((d) => ({ ...d, en: { ...d.en, ...en }, ko: { ...d.ko, ...ko } }));
     });
     return () => {
       live = false;
