@@ -34,6 +34,22 @@ class PublicRoutesTest {
   }
 
   @Test
+  void browseReadsForGuestsArePublic() {
+    String[] get = SecurityConfig.PUBLIC_GET_ROUTES;
+    String product = "/v1/products/0191d2c4-7b1e-7000-8000-000000000001";
+    assertThat(matches(get, "/v1/feed/home")).isTrue();
+    assertThat(matches(get, product + "/related")).isTrue();
+    assertThat(matches(get, "/v1/bundles/0191d2c4-7b1e-7000-8000-000000000002")).isTrue();
+    assertThat(matches(get, "/v1/deals")).isTrue();
+  }
+
+  @Test
+  void personalFeedRoutesStayPrivate() {
+    assertThat(matches(SecurityConfig.PUBLIC_GET_ROUTES, "/v1/me/likes")).isFalse();
+    assertThat(matches(SecurityConfig.PUBLIC_GET_ROUTES, "/v1/community/posts/mine")).isFalse();
+  }
+
+  @Test
   void onlyHealthOfTheActuatorIsAnonymous() {
     assertThat(matches(SecurityConfig.PUBLIC_ROUTES, "/actuator/health")).isTrue();
     assertThat(matches(SecurityConfig.PUBLIC_ROUTES, "/actuator/health/readiness")).isTrue();
