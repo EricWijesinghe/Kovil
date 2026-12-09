@@ -150,6 +150,11 @@
     "noOrders": "No orders yet",
     "signInToCheckout": "Sign in to check out"
   },
+  "fin.title": "Finance",
+  "lang.title": "Languages",
+  "chatDeadline.navLabel": "Chat response delays",
+  "cn.adminChip": "ADMIN",
+  "cn.switchLanguage": "Switch language",
   "cn": {
     "signIn": "Sign in to the console",
     "email": "Staff email",

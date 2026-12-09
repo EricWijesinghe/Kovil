@@ -150,6 +150,11 @@
     "noOrders": "주문 내역이 없어요",
     "signInToCheckout": "로그인 후 결제할 수 있어요"
   },
+  "fin.title": "재무",
+  "lang.title": "언어",
+  "chatDeadline.navLabel": "채팅 응답 지연",
+  "cn.adminChip": "ADMIN",
+  "cn.switchLanguage": "언어 전환",
   "cn": {
     "signIn": "콘솔 로그인",
     "email": "직원 이메일",
