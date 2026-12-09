@@ -18,6 +18,10 @@ public interface CommunityApi {
 
   PostView findPost(long viewerId, UUID postId);
 
+  /** OOTD posts that tag the product (product detail page). */
+  CursorPage<PostView> listOotdForProduct(
+      long viewerId, UUID productId, String cursor, Integer limit);
+
   UUID createPost(long authorId, NewPost request);
 
   void editPost(long authorId, UUID postId, String body);

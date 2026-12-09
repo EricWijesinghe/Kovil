@@ -7814,6 +7814,9 @@ components:
           type: string
         color:
           type: string
+        colorCode:
+          type: [string, "null"]
+          description: Standard colour list code (black, navy, ...) when the free colour name maps to one; null otherwise
         stock:
           type: integer
           minimum: 0
@@ -7910,6 +7913,25 @@ components:
             $ref: '#/components/schemas/SizeRow'
         seller:
           $ref: '#/components/schemas/SellerIdentity'
+        cosmetics:
+          $ref: '#/components/schemas/Cosmetics'
+    Cosmetics:
+      type: object
+      description: Cosmetics labelling (beauty tree products with labelling attributes only)
+      required:
+      - originalIngredients
+      properties:
+        ingredients:
+          type: string
+          description: Full ingredient list in the request locale (translated when available)
+        originalIngredients:
+          type: string
+          description: Korean original full ingredient list
+        expiryDate:
+          type: string
+          format: date
+        manufacturer:
+          type: [string, "null"]
     SellerProductDraft:
       type: object
       required:
@@ -11756,6 +11778,7 @@ components:
           type: string
           enum:
           - TEXT
+          - LONG_TEXT
           - DATE
           - BOOL
           - ENUM

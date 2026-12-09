@@ -26,6 +26,14 @@ export const listPosts = (token: string | null, kind: PostKind, cursor?: string 
   return apiRequest<CursorPage<CommunityPost>>(`/v1/community/posts?${params.toString()}`, { token: token ?? undefined });
 };
 
+/** OOTD posts tagged with a product, for the product detail page. Guests pass a null token. */
+export const listProductOotd = (productId: string, token: string | null, cursor?: string | null) => {
+  const params = new URLSearchParams();
+  if (cursor) params.set("cursor", cursor);
+  const qs = params.toString();
+  return apiRequest<CursorPage<CommunityPost>>(`/v1/community/products/${encodeURIComponent(productId)}/ootd${qs ? `?${qs}` : ""}`, { token: token ?? undefined });
+};
+
 /** The caller's own posts, including hidden ones so moderation is visible. */
 export const listMyPosts = (token: string, cursor?: string | null) => {
   const params = new URLSearchParams();

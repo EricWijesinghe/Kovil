@@ -100,7 +100,8 @@ public final class CatalogDtos {
       boolean isNew,
       boolean isBest) {}
 
-  public record Variant(UUID id, String size, String color, int stock) {}
+  /** colorCode is the standard list code for a recognised colour name, null for free names. */
+  public record Variant(UUID id, String size, String color, String colorCode, int stock) {}
 
   public record SizeRow(String size, BigDecimal chestCm, BigDecimal waistCm, BigDecimal lengthCm) {}
 
@@ -123,7 +124,15 @@ public final class CatalogDtos {
       String originalTitle,
       String originalDescription,
       List<String> originalImages,
-      boolean originalAvailable) {}
+      boolean originalAvailable,
+      Cosmetics cosmetics) {}
+
+  /**
+   * Cosmetics labelling (C-27). Ingredients are the translated list when the buyer's language has
+   * one, else the Korean original; originalIngredients is always the Korean text.
+   */
+  public record Cosmetics(
+      String ingredients, String originalIngredients, String expiryDate, String manufacturer) {}
 
   public record SellerProduct(
       UUID id,

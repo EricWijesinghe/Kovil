@@ -49,6 +49,16 @@ public class CommunityController {
     return service.listPosts(viewerOf(authentication), kind, cursor, limit);
   }
 
+  @GetMapping("/products/{productId}/ootd")
+  @PreAuthorize("permitAll()")
+  public CursorPage<PostView> ootdForProduct(
+      Authentication authentication,
+      @PathVariable UUID productId,
+      @RequestParam(required = false) String cursor,
+      @RequestParam(required = false) Integer limit) {
+    return service.listOotdForProduct(viewerOf(authentication), productId, cursor, limit);
+  }
+
   @GetMapping("/posts/mine")
   @PreAuthorize("isAuthenticated()")
   public CursorPage<PostView> mine(

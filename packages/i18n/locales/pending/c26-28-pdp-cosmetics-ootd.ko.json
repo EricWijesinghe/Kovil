@@ -1,0 +1,32 @@
+{
+  "pdp": {
+    "details": "상품 정보",
+    "chip": {
+      "translated": "번역 · 원문 보기",
+      "original": "원문 · 영문 보기"
+    },
+    "color": {
+      "black": "블랙",
+      "white": "화이트",
+      "grey": "그레이",
+      "navy": "네이비",
+      "beige": "베이지",
+      "brown": "브라운",
+      "red": "레드",
+      "pink": "핑크",
+      "blue": "블루",
+      "green": "그린",
+      "yellow": "옐로우",
+      "ivory": "아이보리"
+    },
+    "cosmetics": {
+      "title": "전성분",
+      "original": "한국어 원문",
+      "expiry": "사용기한",
+      "manufacturer": "제조업자 또는 책임판매업자"
+    },
+    "ootd": {
+      "title": "이 상품을 착용한 OOTD"
+    }
+  }
+}

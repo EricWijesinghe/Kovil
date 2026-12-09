@@ -5004,6 +5004,8 @@ export interface components {
             id: components["schemas"]["Id"];
             size: string;
             color: string;
+            /** @description Standard colour list code (black, navy, ...) when the free colour name maps to one; null otherwise */
+            colorCode?: string | null;
             stock: number;
         };
         /** @description Measurements in cm, one row per size (clothing first, ADR-030 scope) */
@@ -5041,6 +5043,17 @@ export interface components {
             variants: components["schemas"]["Variant"][];
             sizeChart: components["schemas"]["SizeRow"][];
             seller: components["schemas"]["SellerIdentity"];
+            cosmetics?: components["schemas"]["Cosmetics"];
+        };
+        /** @description Cosmetics labelling (beauty tree products with labelling attributes only) */
+        Cosmetics: {
+            /** @description Full ingredient list in the request locale (translated when available) */
+            ingredients?: string;
+            /** @description Korean original full ingredient list */
+            originalIngredients: string;
+            /** Format: date */
+            expiryDate?: string;
+            manufacturer?: string | null;
         };
         SellerProductDraft: {
             title: string;
@@ -6829,7 +6842,7 @@ export interface components {
         AttributeSpec: {
             key: string;
             /** @enum {string} */
-            valueType: "TEXT" | "DATE" | "BOOL" | "ENUM" | "TEXT_LIST" | "COUNTRY";
+            valueType: "TEXT" | "LONG_TEXT" | "DATE" | "BOOL" | "ENUM" | "TEXT_LIST" | "COUNTRY";
             enumValues: string[];
             required: boolean;
             legalBasis?: string | null;
