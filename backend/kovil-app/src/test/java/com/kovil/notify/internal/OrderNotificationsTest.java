@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import com.kovil.notify.api.NotifyCategory;
 import com.kovil.notify.api.TemplateKey;
@@ -15,11 +16,14 @@ import com.kovil.order.api.OrderEvents.OrderCancelled;
 import com.kovil.order.api.OrderEvents.OrderPlaced;
 import com.kovil.order.api.OrderEvents.OrderShipped;
 import com.kovil.order.api.OrderEvents.ShipmentDelayed;
+import com.kovil.order.api.OrderNumbers;
 import com.kovil.payment.api.PaymentEvents.PaymentConfirmed;
 import com.kovil.payment.api.PaymentEvents.RefundCompleted;
 import java.time.Instant;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class OrderNotificationsTest {
@@ -27,7 +31,13 @@ class OrderNotificationsTest {
   private static final long BUYER = 7L;
   private static final UUID ORDER = UUID.fromString("0190a000-0000-7000-8000-000000000001");
   private final NotifyService notify = mock(NotifyService.class);
-  private final OrderNotifications listener = new OrderNotifications(notify);
+  private final OrderNumbers orderNumbers = mock(OrderNumbers.class);
+  private final OrderNotifications listener = new OrderNotifications(notify, orderNumbers);
+
+  @BeforeEach
+  void orderNumber() {
+    when(orderNumbers.orderNoOf(ORDER)).thenReturn(Optional.of("KV-20261208-0001"));
+  }
 
   @Test
   void orderPlacedQueuesServiceNotice() {
@@ -38,7 +48,7 @@ class OrderNotificationsTest {
             eq(BUYER),
             eq(NotifyCategory.SERVICE),
             eq(TemplateKey.ORDER_PLACED),
-            eq(Map.of("orderNo", ORDER.toString())));
+            eq(Map.of("orderNo", "KV-20261208-0001")));
   }
 
   @Test
@@ -51,7 +61,20 @@ class OrderNotificationsTest {
             eq(BUYER),
             eq(NotifyCategory.SERVICE),
             eq(TemplateKey.ORDER_RECEIPT),
-            eq(Map.of("orderNo", ORDER.toString(), "amount", "15000")));
+            eq(Map.of("orderNo", "KV-20261208-0001", "amount", "15000", "method", "CARD")));
+  }
+
+  @Test
+  void orderNumberFallsBackToIdWhenUnknown() {
+    when(orderNumbers.orderNoOf(ORDER)).thenReturn(Optional.empty());
+    listener.onOrderPlaced(new OrderPlaced(ORDER, BUYER, 1000L, Instant.EPOCH));
+
+    verify(notify)
+        .enqueue(
+            eq(BUYER),
+            eq(NotifyCategory.SERVICE),
+            eq(TemplateKey.ORDER_PLACED),
+            eq(Map.of("orderNo", ORDER.toString())));
   }
 
   @Test
@@ -67,7 +90,7 @@ class OrderNotificationsTest {
             eq(
                 Map.of(
                     "orderNo",
-                    ORDER.toString(),
+                    "KV-20261208-0001",
                     "carrier",
                     "CJ Logistics",
                     "trackingNo",
@@ -83,7 +106,7 @@ class OrderNotificationsTest {
             eq(BUYER),
             eq(NotifyCategory.SERVICE),
             eq(TemplateKey.SHIPPING_DELAYED),
-            eq(Map.of("orderNo", ORDER.toString())));
+            eq(Map.of("orderNo", "KV-20261208-0001")));
   }
 
   @Test
@@ -95,7 +118,7 @@ class OrderNotificationsTest {
             eq(BUYER),
             eq(NotifyCategory.SERVICE),
             eq(TemplateKey.SOLD_OUT_CANCELLED),
-            eq(Map.of("orderNo", ORDER.toString())));
+            eq(Map.of("orderNo", "KV-20261208-0001")));
   }
 
   @Test
@@ -127,6 +150,6 @@ class OrderNotificationsTest {
             eq(BUYER),
             eq(NotifyCategory.SERVICE),
             eq(TemplateKey.ORDER_DELIVERED),
-            eq(Map.of("orderNo", ORDER.toString())));
+            eq(Map.of("orderNo", "KV-20261208-0001")));
   }
 }

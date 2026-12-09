@@ -286,15 +286,11 @@ class PromoRepository {
                 + "     OR EXISTS (SELECT 1 FROM promo_wallet w WHERE w.coupon_id = c.id"
                 + "       AND w.user_id = r.user_id AND w.valid_until > :now))))"
                 + " RETURNING r.coupon_id)"
-                + " UPDATE promo_coupon c SET redeemed_count = c.redeemed_count - r.n,"
-                + "   ends_at = CASE WHEN :extend > 0"
-                + "     THEN GREATEST(c.ends_at, :now) + make_interval(days => :extend)"
-                + "     ELSE c.ends_at END"
+                + " UPDATE promo_coupon c SET redeemed_count = c.redeemed_count - r.n"
                 + " FROM (SELECT coupon_id, count(*) AS n FROM released GROUP BY coupon_id) r"
                 + " WHERE c.id = r.coupon_id")
         .param("order", orderId)
         .param("now", Timestamp.from(now))
-        .param("extend", extendDays)
         .update();
   }
 }

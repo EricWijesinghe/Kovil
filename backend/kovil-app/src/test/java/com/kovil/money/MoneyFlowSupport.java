@@ -373,7 +373,7 @@ abstract class MoneyFlowSupport extends PostgresIntegrationTest {
                 new CreateReturnRequest(
                     orderLineId(orderId, sku),
                     ReturnKind.RETURN,
-                    ReturnReason.SIZE_MISMATCH,
+                    ReturnReason.NOT_AS_DESCRIBED,
                     null,
                     1,
                     null,

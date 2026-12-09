@@ -39,7 +39,7 @@ function OrdersView() {
       <PageTitle>{t("o.orders")}</PageTitle>
       <div className="mb-4 flex flex-wrap gap-2" role="tablist">
         {TABS.map((k) => (
-          <Button key={k} variant={tab === k ? "primary" : "ghost"} aria-selected={tab === k} onClick={() => setTab(k)}>
+          <Button key={k} role="tab" variant={tab === k ? "primary" : "ghost"} aria-selected={tab === k} onClick={() => setTab(k)}>
             {t(`ao.tab.${k}`)}
           </Button>
         ))}

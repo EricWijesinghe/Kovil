@@ -14,6 +14,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Predicate;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -449,39 +450,49 @@ class OrderRepository {
   }
 
   /**
-   * Flags seller groups still unshipped at the cutoff (paid before it) and returns them once. The
-   * flag is set in the same statement, so a second run or a concurrent instance skips the row.
+   * Flags seller groups still unshipped whose payment time passes {@code due}, and returns them
+   * once. Rows paid before the cutoff are locked (SKIP LOCKED) and flagged in the same
+   * transaction, so a second run or a concurrent instance skips them. The cutoff only narrows the
+   * scan; {@code due} applies the business-day deadline, which SQL cannot express simply.
    */
-  List<DelayedGroup> claimShipDelays(Instant cutoff, Instant now, int limit) {
-    return jdbc.sql(
-            """
-            WITH due AS (
-              SELECT so.id FROM seller_orders so JOIN orders o ON o.id = so.order_id
-              WHERE so.status IN ('PAID', 'PREPARING') AND so.ship_delay_notified_at IS NULL
-                AND o.paid_at <= :cutoff
-              ORDER BY o.paid_at, so.id
-              LIMIT :limit
-              FOR UPDATE OF so SKIP LOCKED)
-            UPDATE seller_orders so
-            SET ship_delay_notified_at = :now, updated_at = now(), version = version + 1
-            FROM due, orders o
-            WHERE so.id = due.id AND o.id = so.order_id
-            RETURNING so.id, so.order_id, o.buyer_id
-            """)
-        .param("cutoff", Timestamp.from(cutoff))
-        .param("now", Timestamp.from(now))
-        .param("limit", limit)
-        .query(
-            (rs, n) ->
-                new DelayedGroup(
-                    rs.getObject("id", UUID.class),
-                    rs.getObject("order_id", UUID.class),
-                    rs.getLong("buyer_id")))
-        .list();
+  List<DelayedGroup> claimShipDelays(
+      Instant cutoff, Instant now, int limit, Predicate<Instant> due) {
+    List<DelayedGroup> claimed =
+        jdbc.sql(
+                """
+                SELECT so.id, so.order_id, o.buyer_id, o.paid_at
+                FROM seller_orders so JOIN orders o ON o.id = so.order_id
+                WHERE so.status IN ('PAID', 'PREPARING') AND so.ship_delay_notified_at IS NULL
+                  AND o.paid_at <= :cutoff
+                ORDER BY o.paid_at, so.id
+                LIMIT :limit
+                FOR UPDATE OF so SKIP LOCKED
+                """)
+            .param("cutoff", Timestamp.from(cutoff))
+            .param("limit", limit)
+            .query(
+                (rs, n) ->
+                    new DelayedGroup(
+                        rs.getObject("id", UUID.class),
+                        rs.getObject("order_id", UUID.class),
+                        rs.getLong("buyer_id"),
+                        rs.getTimestamp("paid_at").toInstant()))
+            .list()
+            .stream()
+            .filter(g -> due.test(g.paidAt()))
+            .toList();
+    if (!claimed.isEmpty()) {
+      jdbc.sql(
+              "UPDATE seller_orders SET ship_delay_notified_at = :now, updated_at = now(),"
+                  + " version = version + 1 WHERE id IN (:ids)")
+          .param("now", Timestamp.from(now))
+          .param("ids", claimed.stream().map(DelayedGroup::sellerOrderId).toList())
+          .update();
+    }
+    return claimed;
   }
 
-  /** A seller group whose dispatch deadline just passed, with the buyer to tell. */
-  record DelayedGroup(UUID sellerOrderId, UUID orderId, long buyerId) {}
+  record DelayedGroup(UUID sellerOrderId, UUID orderId, long buyerId, Instant paidAt) {}
 
   private static OrderRow orderRow(ResultSet rs, int n) throws SQLException {
     return new OrderRow(

@@ -16,9 +16,10 @@ const RIPPLE_ALPHA = 0.14;
  * spring, a ripple spreading from the touch point, an ink highlight, and a haptic tick. Reduced motion keeps the
  * control still and shows colour only. `highlight={false}` for text-only links.
  */
-export function Press({ children, style, onPress, haptic = "light", highlight = true, ...rest }: Omit<PressableProps, "style" | "children"> & {
+export function Press({ children, style, onPress, haptic = "light", highlight = true, accessibilityState, ...rest }: Omit<PressableProps, "style" | "children"> & {
   children: ReactNode; style?: StyleProp<ViewStyle>; haptic?: HapticKind | false; highlight?: boolean;
 }) {
+  // RN-web 0.21 does not emit aria-checked/selected/expanded from accessibilityState; set them explicitly below.
   const reduced = useReducedMotion();
   const sx = useSharedValue(1);
   const sy = useSharedValue(1);
@@ -59,6 +60,10 @@ export function Press({ children, style, onPress, haptic = "light", highlight = 
     <APressable
       accessibilityRole="button"
       {...rest}
+      accessibilityState={accessibilityState}
+      aria-checked={accessibilityState?.checked}
+      aria-selected={accessibilityState?.selected}
+      aria-expanded={accessibilityState?.expanded}
       onLayout={(e: LayoutChangeEvent) => { size.current = { w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height }; rest.onLayout?.(e); }}
       onPressIn={(e) => { squash(true); spread(e.nativeEvent.locationX ?? 0, e.nativeEvent.locationY ?? 0); rest.onPressIn?.(e); }}
       onPressOut={(e) => { squash(false); rest.onPressOut?.(e); }}

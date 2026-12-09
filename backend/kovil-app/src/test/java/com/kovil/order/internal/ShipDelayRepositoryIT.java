@@ -43,8 +43,8 @@ class ShipDelayRepositoryIT extends PostgresIntegrationTest {
     UUID fresh = sellerOrder("PAID", CUTOFF.plus(Duration.ofHours(1)));
     UUID shipped = sellerOrder("SHIPPED", CUTOFF.minus(Duration.ofHours(1)));
 
-    List<OrderRepository.DelayedGroup> first = repo.claimShipDelays(CUTOFF, NOW, 100);
-    List<OrderRepository.DelayedGroup> second = repo.claimShipDelays(CUTOFF, NOW, 100);
+    List<OrderRepository.DelayedGroup> first = repo.claimShipDelays(CUTOFF, NOW, 100, paidAt -> true);
+    List<OrderRepository.DelayedGroup> second = repo.claimShipDelays(CUTOFF, NOW, 100, paidAt -> true);
 
     assertThat(first).extracting(OrderRepository.DelayedGroup::sellerOrderId).contains(overdue);
     assertThat(second)

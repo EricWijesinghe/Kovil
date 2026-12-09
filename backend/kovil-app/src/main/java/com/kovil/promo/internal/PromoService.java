@@ -24,7 +24,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class PromoService implements PromoApi {
 
   static final int MAX_COUPONS_PER_ORDER = 2;
-
   static final String STACKING_SETTING = "coupon.stacking_mode";
   static final String ALLOW_DUPLICATES = "ALLOW_DUPLICATES";
 
@@ -195,7 +194,7 @@ public class PromoService implements PromoApi {
   @Override
   @Transactional
   public void release(UUID orderId) {
-    repo.releaseRedemptions(orderId, clock.instant(), 0);
+    repo.releaseRedemptions(orderId, clock.instant());
   }
 
   /** Wallet ownership, liveness, quota, per-user limit and stacking. Locks rows when asked. */

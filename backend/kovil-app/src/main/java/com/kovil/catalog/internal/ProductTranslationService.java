@@ -1,6 +1,7 @@
 package com.kovil.catalog.internal;
 
 import com.kovil.catalog.api.ProductApproved;
+import com.kovil.translation.api.SupportedLocales;
 import com.kovil.translation.api.TranslationApi;
 import com.kovil.translation.api.TranslationInputException;
 import com.kovil.translation.api.TranslationResult;
@@ -31,8 +32,8 @@ public class ProductTranslationService {
 
   private static final Logger LOG = LoggerFactory.getLogger(ProductTranslationService.class);
 
-  /** Source locale is Korean; English is the only target in the MVP. */
-  static final List<String> TARGET_LOCALES = List.of("en");
+  /** Source locale is Korean; every other app locale is a target. */
+  static final List<String> TARGET_LOCALES = SupportedLocales.TARGETS;
 
   private final TranslationApi translations;
   private final JdbcClient jdbc;

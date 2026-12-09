@@ -1,6 +1,7 @@
 package com.kovil.order.internal;
 
 import com.kovil.order.api.OrderEvents.ShipmentDelayed;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import org.springframework.context.ApplicationEventPublisher;
@@ -27,7 +28,11 @@ class ShipDelayService {
   @Transactional
   public int flagDue(Instant now) {
     List<OrderRepository.DelayedGroup> due =
-        repo.claimShipDelays(now.minus(TrackingAnomaly.DISPATCH_DEADLINE), now, BATCH_SIZE);
+        repo.claimShipDelays(
+            now.minus(Duration.ofDays(TrackingAnomaly.DISPATCH_BUSINESS_DAYS)),
+            now,
+            BATCH_SIZE,
+            paidAt -> !now.isBefore(TrackingAnomaly.dispatchDeadline(paidAt)));
     due.forEach(
         g -> events.publishEvent(new ShipmentDelayed(g.orderId(), g.sellerOrderId(), g.buyerId())));
     return due.size();
