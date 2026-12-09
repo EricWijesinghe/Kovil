@@ -69,6 +69,7 @@ export default function ProductScreen() {
 
   const variant = findVariant(p, size, colorName);
   const canBuy = !!variant && variant.stock > 0;
+  const allSoldOut = p.variants.every((v) => v.stock <= 0);
   const stock = variant?.stock ?? 0;
   const low = canBuy && stockState(stock) === "low";
   const frameW = Math.min(width, MAX_WIDTH);
@@ -159,7 +160,7 @@ export default function ProductScreen() {
           <FitSummary productId={p.id} locale={locale} />
           <SizeRecommendationBadge productId={p.id} locale={locale} />
         </View>
-        <ProductDetails product={p} showOriginal={showOriginal} />
+        <ProductDetails product={p} showOriginal={showOriginal} onToggleOriginal={() => setShowOriginal((v) => !v)} />
         <ReviewsSection productId={p.id} />
         <QnaSection productId={p.id} />
         <YouMayAlsoLike productId={p.id} locale={locale} onOpen={(pid) => router.push(`/product/${pid}`)} />
@@ -173,6 +174,7 @@ export default function ProductScreen() {
       <StickyBuyBar
         productId={p.id}
         token={token ?? undefined}
+        soldOut={allSoldOut}
         onAsk={() => router.push(`/(shop)/qna/ask/${p.id}`)}
         onBuyNow={() => setSheetOpen(true)}
       />
@@ -193,8 +195,7 @@ export default function ProductScreen() {
       <Toast
         message={toast?.message ?? null}
         onDone={hideToast}
-        actionLabel={toast?.cart ? t("shop.viewCart") : undefined}
-        onAction={toast?.cart ? () => { setToast(null); router.push("/(shop)/(tabs)/cart"); } : undefined}
+        action={toast?.cart ? { label: t("shop.viewCart"), onPress: () => { setToast(null); router.push("/(shop)/(tabs)/cart"); } } : undefined}
       />
     </View>
   );
@@ -211,7 +212,7 @@ const styles = StyleSheet.create({
   name: { flexShrink: 1 },
   strike: { textDecorationLine: "line-through" },
   priceRow: { flexDirection: "row", alignItems: "center", gap: space.sm, flexWrap: "wrap" },
-  coupon: { flexDirection: "row", alignItems: "center", gap: space.xs, paddingVertical: space.xs, paddingHorizontal: space.md, borderRadius: 999, borderWidth: 1, borderColor: color.solidGlassBorder },
+  coupon: { flexDirection: "row", alignItems: "center", gap: space.xs, paddingVertical: space.xs, paddingHorizontal: space.md, borderRadius: 999, borderWidth: 1, borderColor: color.line },
   sizeLine: { paddingVertical: space.xs },
-  sellerToggle: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: space.md, borderTopWidth: 1, borderTopColor: color.glassBorder },
+  sellerToggle: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: space.md, borderTopWidth: 1, borderTopColor: color.line },
 });

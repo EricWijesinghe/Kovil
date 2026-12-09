@@ -96,6 +96,6 @@ export function ProductGallery({ images, width, title, heroId }: { images: reado
 const styles = StyleSheet.create({
   media: { overflow: "hidden" },
   dots: { flexDirection: "row", justifyContent: "center", gap: space.xs, marginTop: space.sm },
-  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: color.glassBorder },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: color.line },
   dotOn: { backgroundColor: color.text, width: 18 },
 });

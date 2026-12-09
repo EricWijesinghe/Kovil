@@ -56,6 +56,8 @@ export default async function LocaleLayout({
             body: t(locale, "pwa.install.body"),
             close: t(locale, "pwa.openApp.close"),
             install: t(locale, "pwa.install.button"),
+            more: t(locale, "pwa.install.more"),
+            moreHref: `/${locale}/add-to-home`,
             steps: [t(locale, "pwa.install.step1"), t(locale, "pwa.install.step2"), t(locale, "pwa.install.step3")],
           }}
         />

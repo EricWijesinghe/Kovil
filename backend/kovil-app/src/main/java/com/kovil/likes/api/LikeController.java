@@ -1,5 +1,6 @@
 package com.kovil.likes.api;
 
+import com.kovil.likes.api.LikesDtos.LikeCount;
 import com.kovil.likes.api.LikesDtos.LikeState;
 import com.kovil.likes.api.LikesDtos.LikedProduct;
 import com.kovil.likes.internal.LikeService;
@@ -46,6 +47,12 @@ public class LikeController {
   @PreAuthorize("isAuthenticated()")
   public LikeState state(Authentication authentication, @PathVariable UUID productId) {
     return service.state(Actor.from(authentication).userId(), productId);
+  }
+
+  @GetMapping("/count")
+  @PreAuthorize("isAuthenticated()")
+  public LikeCount count(Authentication authentication) {
+    return service.count(Actor.from(authentication).userId());
   }
 
   @GetMapping

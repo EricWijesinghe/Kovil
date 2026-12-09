@@ -5,9 +5,9 @@ import { useT } from "../../i18n";
 import { fitShares } from "../../reviews/fit";
 
 const SEGMENTS = [
-  { key: "SMALL", tone: color.teal },
+  { key: "SMALL", tone: color.trust.bg },
   { key: "TRUE_TO_SIZE", tone: color.success },
-  { key: "LARGE", tone: color.saffron },
+  { key: "LARGE", tone: color.warning.bg },
 ] as const;
 
 /** "Runs small / true / large" split: stacked bar plus text legend, so meaning never rests on colour alone. */
@@ -34,7 +34,7 @@ export function FitBar({ fit }: { fit: ReviewSummary["fit"] }) {
 
 const styles = StyleSheet.create({
   wrap: { gap: space.sm },
-  track: { flexDirection: "row", height: 10, borderRadius: radius.pill, overflow: "hidden", backgroundColor: color.glass },
+  track: { flexDirection: "row", height: 10, borderRadius: radius.pill, overflow: "hidden", backgroundColor: color.light.bg },
   legend: { flexDirection: "row", flexWrap: "wrap", gap: space.md },
   item: { flexDirection: "row", alignItems: "center", gap: space.xs },
   dot: { width: 8, height: 8, borderRadius: 4 },

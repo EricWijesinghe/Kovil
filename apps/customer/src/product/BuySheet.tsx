@@ -41,7 +41,7 @@ export function BuySheet({ visible, onClose, product, size, colorName, canBuy, t
 const styles = StyleSheet.create({
   scrim: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)" },
   sheet: { backgroundColor: color.light.bg, borderTopStartRadius: 22, borderTopEndRadius: 22, paddingBottom: space.xl },
-  handle: { alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: color.glassBorder, marginTop: space.sm },
+  handle: { alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: color.line, marginTop: space.sm },
   body: { gap: space.md, padding: space.xl },
   pick: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   actions: { flexDirection: "row", gap: space.sm },
