@@ -43,6 +43,8 @@ export const SCREEN_MIN_ROLE = {
   review: "STAFF",
   sellers: "STAFF",
   orders: "STAFF",
+  points: "STAFF",
+  community: "STAFF",
   cms: "STAFF",
   reviewReports: "STAFF",
   sellerApplications: "STAFF",

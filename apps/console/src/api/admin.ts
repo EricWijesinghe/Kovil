@@ -68,6 +68,7 @@ export const createAdminApi = (api: ApiClient) => ({
     api.get<Page<AdminOrderItem>>("/v1/admin/orders", { cursor, ...search }),
   orderDetail: (id: string) => api.get<AdminOrderDetail>(`/v1/admin/orders/${id}`),
   anomalies: (type?: TrackingAnomalyType) => api.get<TrackingAnomalyItem[]>("/v1/admin/orders/anomalies", { type }),
+  anomalyCounts: () => api.get<Record<TrackingAnomalyType, number>>("/v1/admin/orders/anomalies/counts"),
 
   users: (q: string, cursor?: string) =>
     api.get<Page<AdminUserDto>>("/v1/admin/users", { q, cursor }).then((p) => ({ ...p, items: p.items.map(toUser) })),

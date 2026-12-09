@@ -8,6 +8,7 @@ import { Button, Failed, Loading, Panel, PageTitle } from "../ui/primitives";
 import { t } from "../i18n/useT";
 import { settingsApi } from "../settings/api/instance";
 import { dashboardLayoutApi } from "../dashboard/layoutApi";
+import { AnomalySummary } from "../dashboard/AnomalySummary";
 import { resolveLayout, type WidgetSpec } from "../dashboard/widgetRegistry";
 import { AlertTiles } from "../dashboard/AlertTiles";
 import { TrendChart } from "../dashboard/TrendChart";
@@ -123,6 +124,7 @@ function WidgetCard({
     <li>
       <Panel className="flex flex-col gap-3 p-4">
         <span className="text-[15px] font-semibold text-ink">{t(widget.titleKey)}</span>
+        {widget.id === "tracking.anomalies" && !editing ? <AnomalySummary /> : null}
         {editing ? (
           <div className="flex gap-2">
             <Button variant="ghost" disabled={!canUp} onClick={() => onMove(-1)} aria-label={`${t("dash.moveUp")} ${t(widget.titleKey)}`}>↑</Button>

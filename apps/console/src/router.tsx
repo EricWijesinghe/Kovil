@@ -17,6 +17,8 @@ import { ReviewQueueScreen, ReviewDetailScreen } from "./screens/Review";
 import { SellersScreen } from "./screens/Sellers";
 import { SellerDetailScreen } from "./screens/SellerDetail";
 import { OrdersScreen } from "./screens/Orders";
+import { PointsScreen } from "./screens/Points";
+import { CommunityScreen } from "./screens/Community";
 import { UsersScreen } from "./screens/Users";
 import { AdminAccountsScreen } from "./screens/AdminAccounts";
 import { AuditScreen } from "./screens/Audit";
@@ -99,6 +101,8 @@ const routeTree = rootRoute.addChildren([
   route("/sellers", SellersScreen, "sellers"),
   route("/sellers/$id", SellerDetailScreen, "sellers"),
   route("/orders", OrdersScreen, "orders"),
+  route("/points", PointsScreen, "points"),
+  route("/community", CommunityScreen, "community"),
   route("/review-reports", ReviewReportsScreen, "reviewReports"),
   route("/seller-applications", SellerApplicationsScreen, "sellerApplications"),
   route("/returns", ReturnsScreen, "returns"),
