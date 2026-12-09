@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { backing } from "../i18n/localeStore";
+import { backing } from "../i18n/localeChoice";
 
 export const DISPLAY_PREFS_KEY = "kovil.displayPrefs.v1";
 export type SizeSystem = "CM" | "IN";

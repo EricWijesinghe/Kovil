@@ -1,4 +1,4 @@
-export type OriginEnv = { api: string; ads: string; media: string };
+export type OriginEnv = { api: string; media: string };
 
 const origin = (value: string): string => value.trim();
 
@@ -12,7 +12,7 @@ export function contentSecurityPolicy(env: OriginEnv, isDev: boolean): string {
     `img-src 'self' data: blob: ${origin(env.media)}`.trimEnd(),
     "font-src 'self'",
     `connect-src 'self' ${origin(env.api)}`.trimEnd(),
-    `frame-src ${origin(env.ads) || "'none'"}`,
+    "frame-src 'none'",
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",
