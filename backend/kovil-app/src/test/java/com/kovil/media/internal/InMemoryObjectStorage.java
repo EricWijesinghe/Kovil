@@ -28,6 +28,11 @@ final class InMemoryObjectStorage implements ObjectStorage {
   }
 
   @Override
+  public String presignGetNoStore(String key, Duration ttl) {
+    return "https://fake.test/get/" + key + "?no-store";
+  }
+
+  @Override
   public Optional<StoredObject> head(String key) {
     return Optional.ofNullable(objects.get(key))
         .map(e -> new StoredObject(e.bytes().length, e.contentType()));

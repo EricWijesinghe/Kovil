@@ -88,4 +88,10 @@ public final class SellerDtos {
       KycSummary kyc) {}
 
   public record RejectRequest(String reason) {}
+
+  /**
+   * Short-lived link to one KYC document. Staff only; never cached (see
+   * AdminSellerDocumentController).
+   */
+  public record KycDocumentLink(String docType, String url, Instant expiresAt) {}
 }

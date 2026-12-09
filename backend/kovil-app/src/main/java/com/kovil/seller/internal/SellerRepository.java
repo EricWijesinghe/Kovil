@@ -174,6 +174,24 @@ class SellerRepository {
         .optional();
   }
 
+  /** User id behind an application, so applicants without a seller profile can be reviewed. */
+  Optional<Long> applicationUserId(UUID applicationPublicId) {
+    return jdbc.sql("SELECT user_id FROM seller_application WHERE public_id = :p")
+        .param("p", applicationPublicId)
+        .query(Long.class)
+        .optional();
+  }
+
+  /** Media id of the seller's uploaded KYC document of one type, if any. */
+  Optional<UUID> kycDocumentMediaId(long userId, String docType) {
+    return jdbc.sql(
+            "SELECT media_id FROM seller_application_document WHERE user_id = :u AND doc_type = :d")
+        .param("u", userId)
+        .param("d", docType)
+        .query(UUID.class)
+        .optional();
+  }
+
   Optional<ProfileRow> findProfileByPublicId(UUID publicId) {
     return jdbc.sql(PROFILE_SELECT + " WHERE public_id = :pid")
         .param("pid", publicId)
