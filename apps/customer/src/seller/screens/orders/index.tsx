@@ -2,11 +2,11 @@ import { Badge, Button, Empty, Failed, Field, GlassCard, listEntering, Screen, T
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import Animated, { useReducedMotion } from "react-native-reanimated";
-import { listMySellerOrders, markSellerOrderPreparing, markSellerOrderShipped } from "../../../api/commerce";
-import type { SellerOrder } from "../../../api/commerceTypes";
+import { importSellerShipments, listMySellerOrders, markSellerOrderPreparing, markSellerOrderShipped } from "../../../api/commerce";
+import type { SellerOrder, ShipmentImportRow } from "../../../api/commerceTypes";
 import { USE_MOCK } from "../../../api/config";
 import { useT } from "../../../i18n";
-import { canMarkPreparing, canMarkShipped, validateShipment, type ShipmentDraft } from "../../shipment";
+import { canMarkPreparing, canMarkShipped, deadlineState, validateShipment, type ShipmentDraft } from "../../shipment";
 import { useSession } from "../../../session/SessionProvider";
 
 type State = { status: "loading" } | { status: "error" } | { status: "ready"; items: SellerOrder[] };
@@ -36,6 +36,7 @@ export default function SellerOrdersScreen() {
   return (
     <Screen>
       <Txt variant="title">{t("order.sellerOrders")}</Txt>
+      <BulkShipImport onDone={load} />
       {state.items.length === 0 ? <Empty icon="orders" text={t("order.sellerEmpty")} /> : null}
       {state.items.map((o, i) => (
         <Animated.View key={o.id} entering={listEntering(i, reduced)}>
@@ -44,6 +45,55 @@ export default function SellerOrdersScreen() {
       ))}
     </Screen>
   );
+}
+
+/** Courier CSV paste: one row per seller group (sellerOrderId,carrierCode,trackingNo). Each row saves or is refused alone. */
+function BulkShipImport({ onDone }: { onDone: () => void }) {
+  const { t } = useT();
+  const { token } = useSession();
+  const [csv, setCsv] = useState("");
+  const [rows, setRows] = useState<ShipmentImportRow[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  const submit = async () => {
+    if (!token || csv.trim() === "") return;
+    setBusy(true);
+    setFailed(false);
+    try {
+      const result = await importSellerShipments(token, csv);
+      setRows(result.rows);
+      if (result.rows.some((r) => r.saved)) onDone();
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <GlassCard>
+      <Txt variant="headline">{t("order.bulkTitle")}</Txt>
+      <Txt variant="caption" dim>{t("order.bulkHelp")}</Txt>
+      <Field label={t("order.bulkCsv")} value={csv} multiline autoCapitalize="none" onChangeText={setCsv} />
+      <Button label={t("order.bulkSubmit")} kind="glass" busy={busy} onPress={submit} />
+      {failed ? <Txt variant="caption" accessibilityRole="alert" tone={color.danger}>{t("order.errorGeneric")}</Txt> : null}
+      {rows?.map((r) => (
+        <Txt key={r.row} variant="caption" tone={r.saved ? undefined : color.danger}>
+          {r.saved
+            ? t("order.bulkSaved", { row: r.row, orderId: r.sellerOrderId ?? "" })
+            : t("order.bulkRefused", { row: r.row, reason: r.reason ?? "" })}
+        </Txt>
+      ))}
+    </GlassCard>
+  );
+}
+
+function DeadlineBadge({ shipDueAt }: { shipDueAt: string | null }) {
+  const { t } = useT();
+  const state = deadlineState(shipDueAt, Date.now());
+  if (state === null) return null;
+  return <Badge label={t(state === "overdue" ? "order.deadlineOverdue" : "order.deadlineSoon")} />;
 }
 
 function SellerOrderCard({ order, onChanged }: { order: SellerOrder; onChanged: () => void }) {
@@ -77,6 +127,7 @@ function SellerOrderCard({ order, onChanged }: { order: SellerOrder; onChanged: 
   return (
     <GlassCard>
       <Badge label={t(`order.sellerStatus.${order.status}`)} />
+      <DeadlineBadge shipDueAt={order.shipDueAt ?? null} />
       {order.items.map((i) => <Txt key={i.id}>{i.productTitle} · {i.size} / {i.color} × {i.qty}</Txt>)}
       {canMarkPreparing(order) ? (
         <Button label={t("order.markPreparing")} kind="glass" busy={busy} onPress={() => token && void run(() => markSellerOrderPreparing(token, order.id))} />

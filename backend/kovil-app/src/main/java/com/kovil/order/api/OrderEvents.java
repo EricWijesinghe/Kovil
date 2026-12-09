@@ -31,4 +31,11 @@ public final class OrderEvents {
 
   public record OrderShipped(
       UUID orderId, UUID sellerOrderId, String carrierCode, String trackingNo, long buyerId) {}
+
+  /** A seller group still without tracking one day before its dispatch deadline. */
+  public record SellerShipDeadlineWarning(UUID sellerOrderId, long sellerId, Instant dueAt) {}
+
+  /** A seller group still without tracking past its dispatch deadline; the buyer is told. */
+  public record SellerShipDeadlinePassed(
+      UUID orderId, UUID sellerOrderId, long sellerId, long buyerId, Instant dueAt) {}
 }

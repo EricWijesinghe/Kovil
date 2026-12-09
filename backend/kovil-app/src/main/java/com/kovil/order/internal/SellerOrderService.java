@@ -8,6 +8,8 @@ import com.kovil.address.api.CourierAddressPort.CourierAddress;
 import com.kovil.order.api.OrderDtos.SellerOrder;
 import com.kovil.order.api.OrderDtos.ShipmentRequest;
 import com.kovil.order.api.OrderEvents.OrderShipped;
+import com.kovil.order.api.TrackingNumberCheck;
+import com.kovil.order.api.TrackingNumberCheck.TrackingLookup;
 import com.kovil.order.internal.OrderRows.LabelRow;
 import com.kovil.order.internal.OrderRows.SellerOrderRow;
 import com.kovil.shared.web.ApiException;
@@ -16,6 +18,7 @@ import com.kovil.shared.web.ErrorCode;
 import com.kovil.shared.web.Limit;
 import java.time.Instant;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
@@ -34,18 +37,21 @@ public class SellerOrderService {
   private final ApplicationEventPublisher events;
   private final OrderService orders;
   private final CourierAddressPort addresses;
+  private final TrackingNumberCheck tracking;
 
   SellerOrderService(
       OrderRepository repo,
       OrderViews views,
       ApplicationEventPublisher events,
       OrderService orders,
-      CourierAddressPort addresses) {
+      CourierAddressPort addresses,
+      TrackingNumberCheck tracking) {
     this.repo = repo;
     this.views = views;
     this.events = events;
     this.orders = orders;
     this.addresses = addresses;
+    this.tracking = tracking;
   }
 
   @Transactional(readOnly = true)
@@ -75,17 +81,20 @@ public class SellerOrderService {
 
   @Transactional
   public SellerOrder markShipped(long sellerId, UUID id, ShipmentRequest request) {
-    String carrier = requireText(request == null ? null : request.carrierCode(), "carrierCode");
-    String tracking = requireText(request == null ? null : request.trackingNo(), "trackingNo");
+    String carrier =
+        requireText(request == null ? null : request.carrierCode(), "carrierCode")
+            .toUpperCase(Locale.ROOT);
+    String trackingNo = requireText(request == null ? null : request.trackingNo(), "trackingNo");
+    requireKnownTracking(carrier, trackingNo);
     SellerOrderRow group = lock(sellerId, id);
     group.status().moveTo(SHIPPED);
     CombinedPacking.require(
         repo.packingKey(id).orElseThrow(OrderService::notFound),
-        repo.trackingOwners(carrier, tracking, id));
-    repo.setShipment(id, carrier, tracking);
+        repo.trackingOwners(carrier, trackingNo, id));
+    repo.setShipment(id, carrier, trackingNo);
     syncOrder(group.orderId());
     long buyerId = repo.findOrder(group.orderId()).orElseThrow(OrderService::notFound).buyerId();
-    events.publishEvent(new OrderShipped(group.orderId(), id, carrier, tracking, buyerId));
+    events.publishEvent(new OrderShipped(group.orderId(), id, carrier, trackingNo, buyerId));
     return views.sellerView(reload(sellerId, id));
   }
 
@@ -114,6 +123,29 @@ public class SellerOrderService {
     repo.clearShipment(id);
     syncOrder(group.orderId());
     return views.sellerView(reload(sellerId, id));
+  }
+
+  /** Refuses a waybill the carrier does not know, or when the carrier lookup itself fails. */
+  private void requireKnownTracking(String carrier, String trackingNo) {
+    TrackingLookup lookup = tracking.lookup(carrier, trackingNo);
+    switch (lookup) {
+      case FOUND -> {}
+      case UNSUPPORTED_CARRIER ->
+          throw new ApiException(
+              HttpStatus.UNPROCESSABLE_CONTENT,
+              ErrorCode.VALIDATION_FAILED,
+              "carrierCode is not a supported courier");
+      case NOT_FOUND ->
+          throw new ApiException(
+              HttpStatus.UNPROCESSABLE_CONTENT,
+              ErrorCode.VALIDATION_FAILED,
+              "Tracking number not found in the carrier's tracking");
+      case UNAVAILABLE ->
+          throw new ApiException(
+              HttpStatus.SERVICE_UNAVAILABLE,
+              ErrorCode.SERVICE_UNAVAILABLE,
+              "Carrier tracking is unavailable, try again later");
+    }
   }
 
   private SellerOrderRow lock(long sellerId, UUID id) {

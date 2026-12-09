@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { SellerOrder } from "../../api/commerceTypes";
 import type { Payout } from "../../api/sellerMoney";
 import type { SellerDay } from "./dashboardApi";
-import { barPercents, dailySeries, dayWindow, hasSales, lowStockRows, payoutTotals, shipQueue, sparklineSvg } from "./logic";
+import { barPercents, dailySeries, dayWindow, deadlineCounts, hasSales, lowStockRows, payoutTotals, shipQueue, sparklineSvg } from "./logic";
 
 const day = (d: string, orders: number, gmvKrw: number): SellerDay => ({ day: d, orders, gmvKrw, productViews: 0, addToCarts: 0 });
 
@@ -81,5 +81,25 @@ describe("hasSales", () => {
   it("is false for an all-zero window and true once any day has sales", () => {
     expect(hasSales([0, 0])).toBe(false);
     expect(hasSales([0, 1])).toBe(true);
+  });
+});
+
+describe("deadlineCounts", () => {
+  const now = Date.parse("2026-12-08T12:00:00Z");
+  const order = (id: string, status: SellerOrder["status"], shipDueAt: string | null): SellerOrder =>
+    ({ id, status, subtotalKrw: 0, items: [], shipment: null, shipDueAt }) as SellerOrder;
+
+  it("counts ship-queue orders due within a day and past their deadline", () => {
+    const orders = [
+      order("a", "PAID", "2026-12-08T18:00:00Z"),
+      order("b", "PREPARING", "2026-12-07T00:00:00Z"),
+      order("c", "PAID", "2026-12-12T00:00:00Z"),
+      order("d", "SHIPPED", "2026-12-07T00:00:00Z"),
+    ];
+    expect(deadlineCounts(orders, now)).toEqual({ soon: 1, overdue: 1 });
+  });
+
+  it("is zero when no order carries a deadline", () => {
+    expect(deadlineCounts([order("a", "PAID", null)], now)).toEqual({ soon: 0, overdue: 0 });
   });
 });

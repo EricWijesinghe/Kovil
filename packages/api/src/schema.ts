@@ -1169,6 +1169,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/seller/orders/shipments/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk waybill entry from a courier CSV (sellerOrderId,carrierCode,trackingNo)
+         * @description Each row is saved or refused on its own; the response lists the outcome per row in file order. CSV only (no xlsx) in this release.
+         */
+        post: operations["importSellerShipments"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/returns": {
         parameters: {
             query?: never;
@@ -5416,9 +5436,22 @@ export interface components {
             subtotalKrw: components["schemas"]["Money"];
             items: components["schemas"]["OrderItem"][];
             shipment: components["schemas"]["Shipment"] | null;
+            /** @description Dispatch deadline while the group awaits its tracking number; null once shipped. */
+            shipDueAt?: string | null;
         };
         SellerOrderPage: components["schemas"]["CursorPageInfo"] & {
             items: components["schemas"]["SellerOrder"][];
+        };
+        ShipmentImportRequest: {
+            csv: string;
+        };
+        ShipmentImportResult: {
+            rows: {
+                row: number;
+                sellerOrderId: string;
+                saved: boolean;
+                reason?: string | null;
+            }[];
         };
         ShipmentRequest: {
             /** @description Carrier registry code (registry open item) */
@@ -9309,6 +9342,32 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+            default: components["responses"]["Problem"];
+        };
+    };
+    importSellerShipments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShipmentImportRequest"];
+            };
+        };
+        responses: {
+            /** @description Per-row outcome */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShipmentImportResult"];
+                };
+            };
+            422: components["responses"]["Problem"];
             default: components["responses"]["Problem"];
         };
     };

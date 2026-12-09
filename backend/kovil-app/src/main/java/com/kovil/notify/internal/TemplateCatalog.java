@@ -50,6 +50,9 @@ final class TemplateCatalog {
         TemplateKey.SELLER_NEW_ORDER, new Template("새 주문이 들어왔습니다", "주문 {orderNo} 주문 확인이 필요합니다"));
     map.put(TemplateKey.ORDER_RECEIPT, new Template("결제 영수증", "주문 {orderNo} 결제 영수증입니다"));
     map.put(
+        TemplateKey.SELLER_SHIP_DEADLINE,
+        new Template("발송 기한이 내일입니다", "주문 {orderNo} 발송 기한이 내일이에요. 판매자 센터에서 송장을 입력해 주세요"));
+    map.put(
         TemplateKey.PAYMENT_CONFIRMED, new Template("결제가 완료되었습니다", "주문 {orderNo} 결제 금액 {amount}원"));
     map.put(
         TemplateKey.ORDER_SHIPPED, new Template("상품이 발송되었습니다", "주문 {orderNo} 운송장 {trackingNo}"));
@@ -138,6 +141,11 @@ final class TemplateCatalog {
         new Template(
             "Your cancellation certificate was resent",
             "Order {orderNo}: cancel approval no. {approvalNo}, refunded {amount} KRW"));
+    map.put(
+        TemplateKey.SELLER_SHIP_DEADLINE,
+        new Template(
+            "Shipping deadline tomorrow",
+            "Order {orderNo} must ship by tomorrow. Enter the tracking number in the seller center"));
     map.put(
         TemplateKey.PRODUCT_TAKEN_DOWN,
         new Template(

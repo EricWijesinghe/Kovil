@@ -1,7 +1,7 @@
 import { apiRequest } from "./client";
 import type {
   Cart, CheckoutOrder, Consent, CursorPage, NotificationPreferences, NotifyChannels, Order, OrderSummary,
-  PaymentConfirmResult, ResumableCheckout, SellerOrder, SellerOrderStatus, Shipment,
+  PaymentConfirmResult, ResumableCheckout, SellerOrder, SellerOrderStatus, Shipment, ShipmentImportRow,
 } from "./commerceTypes";
 
 /** Client-generated Idempotency-Key for money and order POSTs (stored >= 15 days server-side). */
@@ -55,6 +55,10 @@ export const markSellerOrderPreparing = (token: string, id: string) =>
 
 export const markSellerOrderShipped = (token: string, id: string, shipment: Pick<Shipment, "carrierCode" | "trackingNo">) =>
   apiRequest<SellerOrder>(`/v1/seller/orders/${encodeURIComponent(id)}/shipment`, { method: "POST", token, body: shipment });
+
+/** Bulk waybill entry from courier CSV text; returns one outcome per data row. */
+export const importSellerShipments = (token: string, csv: string) =>
+  apiRequest<{ rows: ShipmentImportRow[] }>("/v1/seller/orders/shipments/import", { method: "POST", token, body: { csv } });
 
 export const getNotificationPreferences = (token: string) =>
   apiRequest<NotificationPreferences>("/v1/me/notification-preferences", auth(token));

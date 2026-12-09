@@ -1917,6 +1917,31 @@ paths:
                 $ref: '#/components/schemas/Problem'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/seller/orders/shipments/import:
+    post:
+      operationId: importSellerShipments
+      summary: Bulk waybill entry from a courier CSV (sellerOrderId,carrierCode,trackingNo)
+      description: Each row is saved or refused on its own; the response lists the outcome per row in file order. CSV only (no xlsx) in this release.
+      x-permission: seller:order:write (own rows only)
+      tags:
+      - seller
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShipmentImportRequest'
+      responses:
+        '200':
+          description: Per-row outcome
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShipmentImportResult'
+        '422':
+          $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
   /v1/admin/returns:
     get:
       operationId: listAdminReturns
@@ -8923,6 +8948,12 @@ components:
           oneOf:
           - $ref: '#/components/schemas/Shipment'
           - type: 'null'
+        shipDueAt:
+          description: Dispatch deadline while the group awaits its tracking number; null once shipped.
+          oneOf:
+          - type: string
+            format: date-time
+          - type: 'null'
     SellerOrderPage:
       allOf:
       - $ref: '#/components/schemas/CursorPageInfo'
@@ -8934,6 +8965,40 @@ components:
             type: array
             items:
               $ref: '#/components/schemas/SellerOrder'
+    ShipmentImportRequest:
+      type: object
+      required:
+      - csv
+      additionalProperties: false
+      properties:
+        csv:
+          type: string
+          maxLength: 65536
+    ShipmentImportResult:
+      type: object
+      required:
+      - rows
+      properties:
+        rows:
+          type: array
+          items:
+            type: object
+            required:
+            - row
+            - sellerOrderId
+            - saved
+            properties:
+              row:
+                type: integer
+                minimum: 1
+              sellerOrderId:
+                type: string
+              saved:
+                type: boolean
+              reason:
+                type:
+                - string
+                - 'null'
     ShipmentRequest:
       type: object
       required:

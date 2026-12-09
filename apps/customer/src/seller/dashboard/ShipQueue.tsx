@@ -5,7 +5,8 @@ import { markSellerOrderPreparing, markSellerOrderShipped } from "../../api/comm
 import type { SellerOrder } from "../../api/commerceTypes";
 import { useT } from "../../i18n";
 import { useSession } from "../../session/SessionProvider";
-import { canMarkPreparing, validateShipment, type ShipmentDraft } from "../shipment";
+import { canMarkPreparing, deadlineState, validateShipment, type ShipmentDraft } from "../shipment";
+import { deadlineCounts } from "./logic";
 import { useSellerAction } from "../useSellerAction";
 
 const EMPTY_DRAFT: ShipmentDraft = { carrierCode: "", trackingNo: "" };
@@ -14,8 +15,14 @@ const EMPTY_DRAFT: ShipmentDraft = { carrierCode: "", trackingNo: "" };
 export function ShipQueue({ orders, onChanged }: { orders: SellerOrder[]; onChanged: () => void }) {
   const { t } = useT();
   if (orders.length === 0) return <Txt variant="caption" dim>{t("sellerDash.ship.empty")}</Txt>;
+  const counts = deadlineCounts(orders, Date.now());
   return (
     <View style={styles.list}>
+      {counts.soon + counts.overdue > 0 ? (
+        <Txt variant="caption" tone={counts.overdue > 0 ? color.danger : undefined}>
+          {t("sellerDash.ship.deadlineSummary", counts)}
+        </Txt>
+      ) : null}
       {orders.map((o) => (
         <ShipRow key={o.id} order={o} onChanged={onChanged} />
       ))}
@@ -40,10 +47,12 @@ function ShipRow({ order, onChanged }: { order: SellerOrder; onChanged: () => vo
     void run(() => markSellerOrderShipped(token, order.id, { carrierCode: draft.carrierCode.trim(), trackingNo: draft.trackingNo.trim() }));
   };
 
+  const deadline = deadlineState(order.shipDueAt ?? null, Date.now());
   return (
     <GlassCard>
       <Txt variant="bodyLg">{`${t("sellerDash.ship.order")} ${order.id.slice(0, 8)}`}</Txt>
       <Badge label={order.status} />
+      {deadline !== null ? <Badge label={t(deadline === "overdue" ? "order.deadlineOverdue" : "order.deadlineSoon")} /> : null}
       {canMarkPreparing(order) ? (
         <Button label={t("sellerDash.ship.prepare")} kind="glass" icon="cube-outline" busy={busy} onPress={prepare} />
       ) : null}

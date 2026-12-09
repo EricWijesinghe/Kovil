@@ -11,6 +11,7 @@ import com.kovil.order.internal.OrderRows.SellerOrderRow;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.CursorCodec;
 import com.kovil.shared.web.ErrorCode;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -57,7 +58,8 @@ class OrderViews {
         lines.stream().filter(l -> l.sellerOrderId().equals(s.id())).map(OrderViews::item).toList();
     Shipment shipment =
         s.shippedAt() == null ? null : new Shipment(s.carrierCode(), s.trackingNo(), s.shippedAt());
-    return new SellerOrder(s.id(), s.status().name(), s.subtotalKrw(), items, shipment);
+    Instant shipDueAt = ShipDeadline.dueAt(s.status(), s.paidAt());
+    return new SellerOrder(s.id(), s.status().name(), s.subtotalKrw(), items, shipment, shipDueAt);
   }
 
   private static OrderItem item(LineRow l) {

@@ -62,6 +62,16 @@ class DeliveryTrackerGateway implements CarrierTrackingPort {
     return toSnapshot(post(carrier, trackingNo));
   }
 
+  /**
+   * shortcut: the vendor's not-found reply is not parsed until the contract is verified; a
+   * successful lookup counts as found.
+   */
+  @Override
+  public boolean exists(CarrierCode carrier, String trackingNo) {
+    track(carrier, trackingNo);
+    return true;
+  }
+
   private JsonNode post(CarrierCode carrier, String trackingNo) {
     var body = json.createObjectNode();
     body.put("query", QUERY);

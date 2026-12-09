@@ -708,7 +708,15 @@
     "trackingNo": "Tracking number",
     "errorCarrier": "Use 2–32 lowercase letters, digits or underscores.",
     "errorTracking": "Use 4–40 letters, digits or hyphens.",
-    "sellerCount": "{count} seller(s)"
+    "sellerCount": "{count} seller(s)",
+    "bulkTitle": "Enter tracking numbers in bulk",
+    "bulkHelp": "One line per order: sellerOrderId,carrierCode,trackingNo (a CSV saved from Excel also works). Each line is saved or refused on its own.",
+    "bulkCsv": "CSV rows",
+    "bulkSubmit": "Save tracking numbers",
+    "bulkSaved": "Row {row}: saved ({orderId})",
+    "bulkRefused": "Row {row}: not saved. {reason}",
+    "deadlineSoon": "Ship by tomorrow",
+    "deadlineOverdue": "Past ship-by date"
   },
   "pay": {
     "title": "Payouts",
@@ -1752,7 +1760,8 @@
       "carrier": "Carrier code",
       "tracking": "Tracking number",
       "ship": "Mark shipped",
-      "failed": "Could not update the order. Try again."
+      "failed": "Could not update the order. Try again.",
+      "deadlineSummary": "{soon} due within a day · {overdue} past deadline"
     },
     "stock": {
       "title": "Low stock",

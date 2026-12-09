@@ -4,8 +4,11 @@ import static com.kovil.order.api.OrderPermissions.SELLER_ORDER_READ;
 import static com.kovil.order.api.OrderPermissions.SELLER_ORDER_WRITE;
 
 import com.kovil.order.api.OrderDtos.SellerOrder;
+import com.kovil.order.api.OrderDtos.ShipmentImportRequest;
+import com.kovil.order.api.OrderDtos.ShipmentImportResult;
 import com.kovil.order.api.OrderDtos.ShipmentRequest;
 import com.kovil.order.internal.SellerOrderService;
+import com.kovil.order.internal.ShipmentImport;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.web.CursorPage;
 import java.nio.charset.StandardCharsets;
@@ -34,9 +37,11 @@ public class SellerOrderController {
   private static final String WRITE = "hasAuthority('" + SELLER_ORDER_WRITE + "')";
 
   private final SellerOrderService service;
+  private final ShipmentImport imports;
 
-  public SellerOrderController(SellerOrderService service) {
+  public SellerOrderController(SellerOrderService service, ShipmentImport imports) {
     this.service = service;
+    this.imports = imports;
   }
 
   @GetMapping
@@ -56,6 +61,15 @@ public class SellerOrderController {
         .contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))
         .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"shipping-labels.csv\"")
         .body(service.shippingLabelsCsv(Actor.from(authentication).userId()));
+  }
+
+  /** Bulk waybill entry from a courier CSV; each row is saved or refused on its own. */
+  @PostMapping("/shipments/import")
+  @PreAuthorize(WRITE)
+  public ShipmentImportResult importShipments(
+      Authentication authentication, @RequestBody ShipmentImportRequest request) {
+    return imports.importCsv(
+        Actor.from(authentication).userId(), request == null ? null : request.csv());
   }
 
   @PostMapping("/{id}/preparing")
