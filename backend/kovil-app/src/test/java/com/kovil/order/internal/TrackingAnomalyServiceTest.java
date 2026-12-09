@@ -32,7 +32,8 @@ class TrackingAnomalyServiceTest {
             null,
             null,
             false,
-            0);
+            0,
+            null);
     // Two orders on one tracking number: duplicate, and not collected 48h after entry.
     TrackingFacts first =
         new TrackingFacts(
@@ -45,7 +46,8 @@ class TrackingAnomalyServiceTest {
             "CJ9",
             "IN_TRANSIT",
             false,
-            2);
+            2,
+            null);
     when(repo.facts()).thenReturn(List.of(unentered, first));
     TrackingAnomalyService service =
         new TrackingAnomalyService(repo, Clock.fixed(NOW, ZoneOffset.UTC));
