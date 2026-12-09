@@ -951,8 +951,19 @@
           "NOT_STARTED": "Not started",
           "PENDING": "Pending",
           "APPROVED": "Approved"
-        }
-      }
+        },
+        "view": "View document",
+        "viewUntil": "Link valid until {time}",
+        "openNew": "Open in new tab",
+        "failed": "The document could not be opened."
+      },
+      "col": {
+        "date": "Submitted",
+        "shop": "Shop",
+        "bizReg": "Business reg. no.",
+        "docs": "Docs"
+      },
+      "pick": "Select an application to review."
     },
     "appStatus": {
       "REQUESTED": "Requested",

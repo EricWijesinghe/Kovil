@@ -15,7 +15,9 @@ import com.kovil.seller.api.SellerDtos.ApplicationView;
 import com.kovil.seller.api.SellerDtos.KycHistoryEntry;
 import com.kovil.seller.api.SellerDtos.KycSummary;
 import com.kovil.seller.api.SellerDtos.ProfileView;
+import com.kovil.seller.api.SellerDtos.SellerCounts;
 import com.kovil.seller.api.SellerDtos.SellerQualityMetrics;
+import com.kovil.seller.api.SellerDtos.SellerStatus;
 import com.kovil.seller.api.SellerDtos.WarningEntry;
 import com.kovil.seller.api.SellerIdentityView;
 import com.kovil.seller.api.SellerRequestSubmitted;
@@ -203,18 +205,47 @@ public class SellerService implements SellerApi {
             crypto.open(f.regNoEnc()),
             f.salesRegNoEnc() == null ? null : crypto.open(f.salesRegNoEnc()));
     return new AdminApplicationView(
-        r.publicId(), r.status().name(), r.reviewNote(), r.submittedAt(), r.updatedAt(), kyc);
+        r.publicId(),
+        f.displayName(),
+        r.status().name(),
+        r.reviewNote(),
+        r.submittedAt(),
+        r.updatedAt(),
+        kyc);
   }
 
   @Transactional(readOnly = true)
-  public CursorPage<AdminSellerItem> sellers(String cursor, int limit) {
-    List<ProfileRow> rows = repo.pageProfiles(afterId(cursor), limit + 1);
-    CursorPage<ProfileRow> page = CursorPage.of(rows, limit, r -> String.valueOf(r.userId()));
+  public CursorPage<AdminSellerItem> sellers(String cursor, int limit, SellerStatus status) {
+    List<SellerRepository.SellerListRow> rows =
+        repo.pageSellerList(afterId(cursor), limit + 1, status);
+    CursorPage<SellerRepository.SellerListRow> page =
+        CursorPage.of(rows, limit, r -> String.valueOf(r.profile().userId()));
     return new CursorPage<>(
-        page.items().stream()
-            .map(r -> new AdminSellerItem(r.publicId(), r.shopName(), r.kycStatus(), r.createdAt()))
-            .toList(),
-        page.nextCursor());
+        page.items().stream().map(SellerService::sellerItem).toList(), page.nextCursor());
+  }
+
+  @Transactional(readOnly = true)
+  public SellerCounts counts() {
+    return repo.counts();
+  }
+
+  private static AdminSellerItem sellerItem(SellerRepository.SellerListRow r) {
+    ProfileRow p = r.profile();
+    return new AdminSellerItem(
+        p.publicId(),
+        p.shopName(),
+        p.kycStatus(),
+        p.createdAt(),
+        r.solutionName(),
+        statusOf(r.suspended(), r.restricted()));
+  }
+
+  /** Suspension wins over a restriction; a seller with neither is active. */
+  static SellerStatus statusOf(boolean suspended, boolean restricted) {
+    if (suspended) {
+      return SellerStatus.SUSPENDED;
+    }
+    return restricted ? SellerStatus.RESTRICTED : SellerStatus.ACTIVE;
   }
 
   private ApplicationRow lock(UUID publicId) {

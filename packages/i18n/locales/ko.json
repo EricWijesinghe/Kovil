@@ -951,8 +951,19 @@
           "NOT_STARTED": "미진행",
           "PENDING": "진행 중",
           "APPROVED": "승인"
-        }
-      }
+        },
+        "view": "서류 보기",
+        "viewUntil": "링크 유효 {time}까지",
+        "openNew": "새 창에서 열기",
+        "failed": "서류를 열 수 없어요."
+      },
+      "col": {
+        "date": "신청일",
+        "shop": "상호",
+        "bizReg": "사업자번호",
+        "docs": "서류"
+      },
+      "pick": "심사할 신청을 선택하세요."
     },
     "appStatus": {
       "REQUESTED": "신청됨",

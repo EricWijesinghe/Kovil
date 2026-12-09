@@ -50,11 +50,24 @@ export interface ReviewDetail extends ReviewItem {
   categorySuggestion: CategorySuggestion | null;
 }
 
+/** Derived seller state: a restriction is an unexpired exposure block; a suspension is an active sanction. */
+export type SellerStatusFilter = "ACTIVE" | "RESTRICTED" | "SUSPENDED";
+
 export interface SellerItem {
   id: string;
   shopName: string;
   kyc: KycStatus;
   createdAt: string;
+  /** Connected management solution (e.g. 사방넷); null when none is connected. */
+  solutionName: string | null;
+  sellerStatus: SellerStatusFilter;
+}
+
+export interface SellerCounts {
+  applications: number;
+  active: number;
+  restricted: number;
+  suspended: number;
 }
 
 /** Admin order row (openapi.yaml AdminOrderItem, P3). Buyer is an id only: no PII in the console list. */

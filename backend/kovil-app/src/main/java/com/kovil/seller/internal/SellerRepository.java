@@ -1,5 +1,7 @@
 package com.kovil.seller.internal;
 
+import com.kovil.seller.api.SellerDtos.SellerCounts;
+import com.kovil.seller.api.SellerDtos.SellerStatus;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
@@ -17,10 +19,27 @@ class SellerRepository {
           + " a.display_name, a.business_type, a.reg_no_enc, a.reg_no_bidx, a.sales_reg_no_enc,"
           + " a.representative_enc, a.contact_enc, a.road_enc, a.detail_enc, a.postal_enc";
 
-  private static final String PROFILE_SELECT =
-      "SELECT user_id, public_id, shop_name, business_type, reg_no_enc, sales_reg_no_enc, kyc_status,"
+  private static final String PROFILE_COLUMNS =
+      "user_id, public_id, shop_name, business_type, reg_no_enc, sales_reg_no_enc, kyc_status,"
           + " tier, payout_status, created_at, representative_enc, contact_enc, road_enc, detail_enc,"
-          + " postal_enc FROM seller_profiles";
+          + " postal_enc";
+  private static final String PROFILE_SELECT =
+      "SELECT " + PROFILE_COLUMNS + " FROM seller_profiles";
+
+  /** Active suspension from the trust sanction ledger (selling or account). */
+  static final String SUSPENDED_NOW =
+      "EXISTS (SELECT 1 FROM trust_sanction t WHERE t.subject_user_id = seller_profiles.user_id"
+          + " AND t.status = 'ACTIVE' AND t.kind IN ('SELLING_SUSPENSION','ACCOUNT_SUSPENSION')"
+          + " AND t.starts_at <= now() AND (t.expires_at IS NULL OR t.expires_at > now()))";
+
+  /** Unexpired exposure block from the seller penalty ledger (S-31). */
+  static final String RESTRICTED_NOW =
+      "EXISTS (SELECT 1 FROM seller_penalty s WHERE s.seller_user_id = seller_profiles.user_id"
+          + " AND s.kind = 'EXPOSURE_BLOCK' AND s.expires_at > now())";
+
+  /** One seller list row with its solution name and derived-status flags. */
+  record SellerListRow(
+      ProfileRow profile, String solutionName, boolean restricted, boolean suspended) {}
 
   private final JdbcClient jdbc;
 
@@ -263,6 +282,70 @@ class SellerRepository {
         .param("limit", limit)
         .query((rs, n) -> mapProfile(rs))
         .list();
+  }
+
+  /** Seller list page; a null status returns every seller. */
+  List<SellerListRow> pageSellerList(long afterUserId, int limit, SellerStatus status) {
+    return jdbc.sql(
+            "SELECT "
+                + PROFILE_COLUMNS
+                + ", (SELECT i.solution_name FROM seller_solution_integration i"
+                + " WHERE i.seller_user_id = seller_profiles.user_id) AS solution_name,"
+                + " "
+                + RESTRICTED_NOW
+                + " AS restricted, "
+                + SUSPENDED_NOW
+                + " AS suspended FROM seller_profiles WHERE user_id > :after"
+                + statusClause(status)
+                + " ORDER BY user_id LIMIT :limit")
+        .param("after", afterUserId)
+        .param("limit", limit)
+        .query(
+            (rs, n) ->
+                new SellerListRow(
+                    mapProfile(rs),
+                    rs.getString("solution_name"),
+                    rs.getBoolean("restricted"),
+                    rs.getBoolean("suspended")))
+        .list();
+  }
+
+  /** Counts of sellers by derived status, plus applications still open. */
+  SellerCounts counts() {
+    long applications =
+        jdbc.sql(
+                "SELECT count(*) FROM seller_application WHERE status IN ('REQUESTED','VERIFYING')")
+            .query(Long.class)
+            .single();
+    return jdbc.sql(
+            "SELECT count(*) FILTER (WHERE NOT susp AND NOT restr) AS active,"
+                + " count(*) FILTER (WHERE restr AND NOT susp) AS restricted,"
+                + " count(*) FILTER (WHERE susp) AS suspended"
+                + " FROM (SELECT "
+                + SUSPENDED_NOW
+                + " AS susp, "
+                + RESTRICTED_NOW
+                + " AS restr FROM seller_profiles) q")
+        .query(
+            (rs, n) ->
+                new SellerCounts(
+                    applications,
+                    rs.getLong("active"),
+                    rs.getLong("restricted"),
+                    rs.getLong("suspended")))
+        .single();
+  }
+
+  /** WHERE fragment for one derived status; suspension wins over a restriction. */
+  static String statusClause(SellerStatus status) {
+    if (status == null) {
+      return "";
+    }
+    return switch (status) {
+      case ACTIVE -> " AND NOT " + SUSPENDED_NOW + " AND NOT " + RESTRICTED_NOW;
+      case RESTRICTED -> " AND " + RESTRICTED_NOW + " AND NOT " + SUSPENDED_NOW;
+      case SUSPENDED -> " AND " + SUSPENDED_NOW;
+    };
   }
 
   private static ApplicationRow mapApplication(java.sql.ResultSet rs) throws java.sql.SQLException {

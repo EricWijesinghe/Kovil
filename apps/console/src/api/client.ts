@@ -21,7 +21,7 @@ export async function toApiError(res: Response): Promise<ApiError> {
 }
 
 export interface ApiClient {
-  get<T>(path: string, query?: Record<string, string | undefined>): Promise<T>;
+  get<T>(path: string, query?: Record<string, string | undefined>, headers?: Record<string, string>): Promise<T>;
   send<T>(method: "POST" | "PATCH" | "PUT" | "DELETE", path: string, body?: unknown, headers?: Record<string, string>): Promise<T>;
 }
 
@@ -62,7 +62,8 @@ export function createApiClient(env: Pick<ConsoleEnv, "apiBase">, lang: string, 
     return (res.status === 204 ? undefined : await res.json()) as T;
   };
   return {
-    get: <T>(path: string, query?: Record<string, string | undefined>) => call<T>("GET", withQuery(path, query)),
+    get: <T>(path: string, query?: Record<string, string | undefined>, headers?: Record<string, string>) =>
+      call<T>("GET", withQuery(path, query), undefined, headers),
     send: <T>(method: "POST" | "PATCH" | "PUT" | "DELETE", path: string, body?: unknown, headers?: Record<string, string>) =>
       call<T>(method, path, body, headers),
   };
