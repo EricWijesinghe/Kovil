@@ -9,7 +9,7 @@ body:has(.k-seller-m) .k-consent {
 .k-seller-m {
   min-height: 100dvh;
   padding-bottom: 72px;
-  background: var(--k-color-page);
+  background: var(--k-color-light-bg);
   color: var(--k-color-text);
   font-size: 14px;
   line-height: 1.4;
@@ -36,7 +36,7 @@ body:has(.k-seller-m) .k-consent {
 .k-seller-chip {
   padding: 2px 8px;
   border-radius: 999px;
-  background: var(--k-color-sky-pill);
+  background: var(--k-color-surface-calm-bg);
   color: var(--k-color-textDim);
   font-size: 12px;
 }

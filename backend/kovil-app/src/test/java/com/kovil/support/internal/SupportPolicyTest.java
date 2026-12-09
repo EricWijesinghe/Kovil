@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
 import com.kovil.support.api.SupportCategory;
+import com.kovil.support.api.SupportSource;
 import com.kovil.support.api.SupportStatus;
 import java.time.Duration;
 import java.time.Instant;
@@ -93,5 +94,29 @@ class SupportPolicyTest {
     assertThatThrownBy(() -> SupportPolicy.validKeys(keys, prefix))
         .isInstanceOfSatisfying(
             ApiException.class, ex -> assertThat(ex.code()).isEqualTo(ErrorCode.VALIDATION_FAILED));
+  }
+
+  @Test
+  void sellerNoResponseNeedsAnOrderThatIsNotConfirmedYet() {
+    SupportPolicy.checkSellerNoResponse(
+        SupportCategory.SELLER_NO_RESPONSE, SupportSource.ORDER, "PAID");
+    SupportPolicy.checkSellerNoResponse(SupportCategory.ORDER, SupportSource.GENERAL, null);
+
+    assertThatThrownBy(
+            () ->
+                SupportPolicy.checkSellerNoResponse(
+                    SupportCategory.SELLER_NO_RESPONSE, SupportSource.GENERAL, null))
+        .isInstanceOf(ApiException.class);
+    assertThatThrownBy(
+            () ->
+                SupportPolicy.checkSellerNoResponse(
+                    SupportCategory.SELLER_NO_RESPONSE, SupportSource.ORDER, "PURCHASE_CONFIRMED"))
+        .isInstanceOf(ApiException.class);
+  }
+
+  @Test
+  void sellerNoResponseIsUrgentLikeOtherOrderIssues() {
+    assertThat(SupportSla.forCategory(SupportCategory.SELLER_NO_RESPONSE))
+        .isEqualTo(SupportSla.URGENT);
   }
 }

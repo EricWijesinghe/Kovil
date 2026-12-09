@@ -1,6 +1,6 @@
 import { apiRequest } from "./client";
 import type {
-  Cart, CheckoutOrder, Consent, CursorPage, NotificationPreferences, NotifyChannels, Order, OrderSummary,
+  Cart, CheckoutOrder, Consent, CursorPage, NotificationPreferences, NotificationPreferencesPatch, Order, OrderSummary,
   PaymentConfirmResult, ResumableCheckout, SellerOrder, SellerOrderStatus, Shipment,
 } from "./commerceTypes";
 
@@ -61,7 +61,7 @@ export const getNotificationPreferences = (token: string) =>
 
 export const updateNotificationPreferences = (
   token: string,
-  patch: { serviceChannels?: NotifyChannels; marketingChannels?: NotifyChannels },
+  patch: NotificationPreferencesPatch,
 ) => apiRequest<NotificationPreferences>("/v1/me/notification-preferences", { method: "PATCH", token, body: patch });
 
 export const listMyConsents = (token: string) => apiRequest<{ items: Consent[] }>("/v1/me/consents", auth(token));

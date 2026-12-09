@@ -30,10 +30,12 @@ public class FeedService {
   static final String SOURCE_EXPLORATION = "EXPLORATION";
 
   private final FeedRepository repo;
+  private final RecoWeightsRepository weights;
   private final Clock clock;
 
-  FeedService(FeedRepository repo, Clock clock) {
+  FeedService(FeedRepository repo, RecoWeightsRepository weights, Clock clock) {
     this.repo = repo;
+    this.weights = weights;
     this.clock = clock;
   }
 
@@ -49,12 +51,13 @@ public class FeedService {
     Instant since = now.minus(RecsService.WINDOW);
     Map<Long, Long> affinity = affinity(viewer, since);
     List<Candidate> candidates = repo.candidates(since, affinity, now);
-    List<Pick> ranked = FeedRanker.rank(candidates);
+    RecoWeights tuned = weights.find().orElse(RecoWeights.DEFAULT);
+    List<Pick> ranked = FeedRanker.rank(candidates, tuned);
     int from = Math.min(offset, ranked.size());
     int to = Math.min(from + size, ranked.size());
     List<Pick> page = ranked.subList(from, to);
     String next = to < ranked.size() ? String.valueOf(to) : null;
-    return new FeedPage(items(page, candidates, lang, now), next);
+    return new FeedPage(items(page, candidates, lang, now, tuned.newExposureDays()), next);
   }
 
   private Map<Long, Long> affinity(UUID viewer, Instant since) {
@@ -62,11 +65,12 @@ public class FeedService {
     return repo.buyerId(viewer).map(id -> repo.categoryAffinity(id, since)).orElse(Map.of());
   }
 
-  private List<FeedItem> items(List<Pick> page, List<Candidate> all, String lang, Instant now) {
+  private List<FeedItem> items(
+      List<Pick> page, List<Candidate> all, String lang, Instant now, int newExposureDays) {
     if (page.isEmpty()) return List.of();
     List<Long> ids = page.stream().map(p -> p.candidate().id()).toList();
     Map<Long, FeedRow> rows = new HashMap<>();
-    Instant newSince = now.minus(Duration.ofDays((long) FeedRanker.NEW_BOOST_DAYS));
+    Instant newSince = now.minus(Duration.ofDays(newExposureDays));
     for (FeedRow row :
         repo.summaries(ids, lang == null ? RecsService.DEFAULT_LANG : lang, newSince)) {
       rows.put(row.id(), row);

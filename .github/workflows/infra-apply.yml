@@ -46,14 +46,16 @@ jobs:
           role-to-assume: ${{ vars.AWS_APPLY_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION || 'ap-northeast-2' }}
           role-session-name: kovil-apply-${{ env.ENV_NAME }}
-      - name: Owner values for prod (gitignored file in CI)
-        if: env.ENV_NAME == 'prod'
+      - name: Owner values for prod and stg (gitignored files in CI)
+        if: env.ENV_NAME == 'prod' || env.ENV_NAME == 'stg'
         env:
           PROD_LOCAL_TFVARS: ${{ secrets.PROD_LOCAL_TFVARS }}
+          STG_LOCAL_TFVARS: ${{ secrets.STG_LOCAL_TFVARS }}
         run: |
           set -euo pipefail
-          [ -n "$PROD_LOCAL_TFVARS" ] || { echo "::error::secret PROD_LOCAL_TFVARS is empty"; exit 1; }
-          printf '%s\n' "$PROD_LOCAL_TFVARS" > prod.local.tfvars
+          if [ "$ENV_NAME" = "stg" ]; then v="$STG_LOCAL_TFVARS"; n=STG_LOCAL_TFVARS; else v="$PROD_LOCAL_TFVARS"; n=PROD_LOCAL_TFVARS; fi
+          [ -n "$v" ] || { echo "::error::secret $n is empty"; exit 1; }
+          printf '%s\n' "$v" > "${ENV_NAME}.local.tfvars"
       - name: Current prod image (keeps the running digest)
         id: image
         if: env.ENV_NAME == 'prod'

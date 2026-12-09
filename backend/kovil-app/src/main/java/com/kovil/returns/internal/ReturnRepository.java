@@ -166,18 +166,20 @@ class ReturnRepository {
   }
 
   /** Staff list with optional status and kind filters, newest first. */
-  List<ReturnRow> listForAdmin(ReturnStatus status, ReturnKind kind, int limit) {
+  List<ReturnRow> listForAdmin(ReturnStatus status, ReturnKind kind, boolean helpOnly, int limit) {
     return jdbc.sql(
             """
             SELECT %s FROM return_request r
             WHERE (CAST(:status AS TEXT) IS NULL OR r.status = CAST(:status AS TEXT))
               AND (CAST(:kind AS TEXT) IS NULL OR r.kind = CAST(:kind AS TEXT))
+              AND (NOT CAST(:helpOnly AS BOOLEAN) OR r.help_requested_at IS NOT NULL)
             ORDER BY r.requested_at DESC, r.id DESC
             LIMIT :limit
             """
                 .formatted(RETURN_COLUMNS))
         .param("status", status == null ? null : status.name())
         .param("kind", kind == null ? null : kind.name())
+        .param("helpOnly", helpOnly)
         .param("limit", limit)
         .query(ReturnRepository::map)
         .list();

@@ -17,6 +17,7 @@ public final class CatalogDtos {
       String name,
       String icon,
       String coverImageKey,
+      String coverImageUrl,
       List<Category> children) {}
 
   public record CategoryList(List<Category> items) {}
@@ -117,6 +118,8 @@ public final class CatalogDtos {
       List<Variant> variants,
       List<SizeRow> sizeChart,
       SellerIdentityView seller,
+      long shippingKrw,
+      Long freeShippingMinKrw,
       boolean isNew,
       boolean isBest,
       String description,
@@ -124,6 +127,9 @@ public final class CatalogDtos {
       String originalDescription,
       List<String> originalImages,
       boolean originalAvailable) {}
+
+  /** The open period discount on a product (scheduled or active), shown in the seller list. */
+  public record DiscountSummary(int percent, Instant endsAt) {}
 
   public record SellerProduct(
       UUID id,
@@ -142,7 +148,11 @@ public final class CatalogDtos {
       String reviewNote,
       String version,
       Instant updatedAt,
-      String takedownReason) {}
+      String takedownReason,
+      Instant createdAt,
+      Instant takenDownAt,
+      long openOrderCount,
+      DiscountSummary activeDiscount) {}
 
   public record VariantDraft(String size, String color, int stock) {}
 
@@ -174,6 +184,10 @@ public final class CatalogDtos {
 
   public record StockPatch(List<VariantStock> variants) {}
 
+  /**
+   * {@code thumbnailUrl} and {@code categoryName} may be null; {@code sourceLocale} is the seller's
+   * language.
+   */
   public record ReviewItem(
       UUID id,
       String title,
@@ -181,7 +195,10 @@ public final class CatalogDtos {
       long priceKrw,
       String status,
       Instant submittedAt,
-      Instant updatedAt) {}
+      Instant updatedAt,
+      String thumbnailUrl,
+      String categoryName,
+      String sourceLocale) {}
 
   public record ReviewDetail(
       UUID id,

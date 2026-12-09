@@ -57,10 +57,12 @@ class ReplyDeadlineRepository {
   List<ChatEscalationView> escalations(int limit) {
     return jdbc.sql(
             """
-            SELECT id, buyer_id, seller_id, reply_due_at, delayed_at, last_message_at
-            FROM chat_thread
-            WHERE delayed_at IS NOT NULL
-            ORDER BY delayed_at, id
+            SELECT c.id, c.buyer_id, c.seller_id, c.reply_due_at, c.delayed_at, c.last_message_at,
+                   sp.public_id AS seller_public_id
+            FROM chat_thread c
+            LEFT JOIN seller_profiles sp ON sp.user_id = c.seller_id
+            WHERE c.delayed_at IS NOT NULL
+            ORDER BY c.delayed_at, c.id
             LIMIT :limit
             """)
         .param("limit", limit)
@@ -72,7 +74,8 @@ class ReplyDeadlineRepository {
                     rs.getLong("seller_id"),
                     instantOrNull(rs, "reply_due_at"),
                     instantOrNull(rs, "delayed_at"),
-                    instantOrNull(rs, "last_message_at")))
+                    instantOrNull(rs, "last_message_at"),
+                    rs.getObject("seller_public_id", UUID.class)))
         .list();
   }
 

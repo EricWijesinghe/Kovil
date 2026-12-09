@@ -15,6 +15,7 @@ import com.kovil.shared.web.ErrorCode;
 import com.kovil.translation.api.TranslationApi;
 import com.kovil.translation.api.TranslationResult;
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -35,6 +36,10 @@ public class ChatService {
   static final int THREAD_LIMIT = 50;
   static final int MESSAGE_LIMIT = 100;
   static final String DEFAULT_LOCALE = "en";
+
+  /** Real user ids are positive, so a staff reader never counts as a message sender. */
+  static final long STAFF_READER_ID = 0L;
+
   static final Set<String> READER_LOCALES = Set.of("en", "ko");
 
   private final ChatRepository repo;
@@ -86,11 +91,34 @@ public class ChatService {
   /** C-32: the seller's text comes back translated for {@code lang}, with the original kept. */
   public List<MessageView> listMessages(long userId, UUID threadId, String lang) {
     requireParticipant(userId, threadId);
+    return readAs(userId, threadId, lang);
+  }
+
+  /**
+   * A-15/A-16 staff view: any thread, no membership check. Text is translated for {@code lang} with
+   * the original kept, the same as a participant sees it.
+   */
+  @Transactional(readOnly = true)
+  public List<MessageView> adminMessages(UUID threadId, String lang) {
+    repo.findThread(threadId).orElseThrow(ChatService::notFound);
+    return readAs(STAFF_READER_ID, threadId, lang);
+  }
+
+  /** Staff view of every thread on an order (claim history), oldest message first. */
+  @Transactional(readOnly = true)
+  public List<MessageView> adminMessagesForOrder(UUID orderId, String lang) {
+    return repo.threadIdsForOrder(orderId).stream()
+        .flatMap(threadId -> readAs(STAFF_READER_ID, threadId, lang).stream())
+        .sorted(Comparator.comparing(MessageView::createdAt))
+        .toList();
+  }
+
+  private List<MessageView> readAs(long readerId, UUID threadId, String lang) {
     String locale = readerLocale(lang);
     List<MessageView> rows = repo.listMessages(threadId, MESSAGE_LIMIT);
     Map<UUID, List<ChatPhotoView>> photos =
         photosByMessage(rows.stream().map(MessageView::id).toList());
-    return rows.stream().map(row -> readerView(row, userId, locale, photos)).toList();
+    return rows.stream().map(row -> readerView(row, readerId, locale, photos)).toList();
   }
 
   /** C-33: text, up to five CHAT photos, or both. Photos must be the sender's READY uploads. */
