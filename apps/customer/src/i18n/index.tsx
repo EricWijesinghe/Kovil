@@ -18,6 +18,8 @@ import wired4Ko from "@kovil/i18n/locales/pending/c2-checkout-resume-assembly.ko
 import wired5En from "@kovil/i18n/locales/pending/c1-checkout-overseas-card-first.en.json";
 import wired5Ko from "@kovil/i18n/locales/pending/c1-checkout-overseas-card-first.ko.json";
 import pendingEn from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.en.json";
+import cancelRefundEn from "@kovil/i18n/locales/pending/c2-orders-t6-cancel-refund-e2e.en.json";
+import cancelRefundKo from "@kovil/i18n/locales/pending/c2-orders-t6-cancel-refund-e2e.ko.json";
 import pendingKo from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.ko.json";
 import sellerShellEn from "@kovil/i18n/locales/pending/seller-pc-shell.en.json";
 import sellerShellKo from "@kovil/i18n/locales/pending/seller-pc-shell.ko.json";
@@ -52,10 +54,11 @@ function flattenAll(parts: Record<string, unknown>[]): Dict {
   return Object.assign({}, ...parts.map((p) => flatten(p)));
 }
 
-const BUILTIN: Partial<Record<Locale, Dict>> = {
+export const BUILTIN: Partial<Record<Locale, Dict>> = {
   en: flattenAll([
     en,
     pendingEn,
+    cancelRefundEn,
     couponsEn,
     searchEn,
     quizEn,
@@ -79,6 +82,7 @@ const BUILTIN: Partial<Record<Locale, Dict>> = {
   ko: flattenAll([
     ko,
     pendingKo,
+    cancelRefundKo,
     couponsKo,
     searchKo,
     quizKo,
