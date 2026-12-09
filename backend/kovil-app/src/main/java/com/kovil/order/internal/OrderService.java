@@ -4,7 +4,9 @@ import static com.kovil.order.internal.OrderState.CANCELLED;
 import static com.kovil.order.internal.OrderState.PENDING_PAYMENT;
 
 import com.kovil.inventory.api.InventoryApi;
+import com.kovil.order.api.OrderDtos.AdminOrderDetail;
 import com.kovil.order.api.OrderDtos.AdminOrderItem;
+import com.kovil.order.api.OrderDtos.AdminSellerOrderItem;
 import com.kovil.order.api.OrderDtos.Order;
 import com.kovil.order.api.OrderDtos.OrderSummary;
 import com.kovil.order.api.OrderEvents.OrderCancelled;
@@ -31,6 +33,9 @@ import org.springframework.transaction.annotation.Transactional;
 /** Buyer reads and cancellation, staff listing, and the hold-expiry transition. */
 @Service
 public class OrderService {
+
+  static final Pattern ORDER_NO_PATTERN = Pattern.compile("[A-Za-z0-9-]{4,40}");
+  static final Pattern TRACKING_PATTERN = Pattern.compile("[A-Za-z0-9 -]{4,40}");
 
   static final String DEFAULT_REASON = "BUYER_CANCELLED";
   static final String TIMEOUT_REASON = "PAYMENT_TIMEOUT";
@@ -83,18 +88,67 @@ public class OrderService {
       String orderNo,
       String trackingNo,
       Long sellerId,
+      UUID buyerPublicId,
       String cursor,
       Integer limit) {
+    String no = blankToNull(orderNo);
+    String tracking = blankToNull(trackingNo);
+    requireSearchTerm(no, ORDER_NO_PATTERN, "orderNo must be 4-40 letters, digits or hyphens");
+    requireSearchTerm(
+        tracking, TRACKING_PATTERN, "trackingNo must be 4-40 letters, digits, spaces or hyphens");
     int size = Limit.clamp(limit);
     List<AdminOrderItem> rows =
         repo.adminPage(
             blankToNull(status),
-            blankToNull(orderNo),
-            blankToNull(trackingNo),
+            no,
+            tracking,
             sellerId,
+            buyerPublicId,
             OrderViews.afterId(cursor),
             size + 1);
     return CursorPage.of(rows, size, a -> a.id().toString());
+  }
+
+  /** A-17 detail panel: totals, seller groups with shipment, and payment receipts. */
+  @Transactional(readOnly = true)
+  public AdminOrderDetail adminDetail(UUID orderId) {
+    OrderRow order =
+        repo.findOrder(orderId)
+            .orElseThrow(
+                () -> new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Not found"));
+    List<AdminSellerOrderItem> sellers =
+        repo.sellerOrders(orderId).stream()
+            .map(
+                s ->
+                    new AdminSellerOrderItem(
+                        s.id(),
+                        s.sellerId(),
+                        s.status().name(),
+                        s.carrierCode(),
+                        s.trackingNo(),
+                        s.shippedAt()))
+            .toList();
+    return new AdminOrderDetail(
+        order.id(),
+        order.orderNo(),
+        order.status().name(),
+        order.itemsKrw(),
+        order.discountKrw(),
+        order.shippingKrw(),
+        order.totalKrw(),
+        repo.buyerPublicId(orderId),
+        order.createdAt(),
+        order.paidAt(),
+        sellers,
+        payments.receiptsForStaff(orderId));
+  }
+
+  /** Blank search terms are ignored; a present term must match the pattern (no broad scans). */
+  private static void requireSearchTerm(String term, Pattern pattern, String message) {
+    if (term != null && !pattern.matcher(term).matches()) {
+      throw new ApiException(
+          HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.VALIDATION_FAILED, message);
+    }
   }
 
   /** Buyer cancel: allowed only while no seller group has shipped. */
