@@ -40,17 +40,24 @@ class SecurityConfig {
     "/.well-known/jwks.json",
     "/v1/auth/password/sign-up",
     "/v1/auth/password/sign-in",
+    "/v1/auth/password/verify-email/confirm",
+    "/v1/auth/password/reset",
+    "/v1/auth/password/reset/confirm",
     "/v1/auth/otp/email",
     "/v1/auth/otp/phone",
     "/v1/auth/otp/verify",
     "/v1/auth/refresh",
     "/v1/auth/sign-in-options",
     "/v1/auth/kakao/sign-in",
+    "/v1/auth/google/sign-in",
+    "/v1/auth/apple/sign-in",
     "/v1/auth/passkeys/assertion",
     "/v1/auth/passkeys/assertion/options",
     "/v1/admin/auth/challenge",
     "/v1/admin/auth/passkey",
-    "/v1/admin/auth/totp"
+    "/v1/admin/auth/totp",
+    // Cookie-only: the HttpOnly staff refresh cookie is the credential (see StaffSessionCookies).
+    "/v1/admin/auth/refresh"
   };
 
   /** Anonymous read-only routes (catalog, CMS). GET only, so writes stay authenticated. */
@@ -139,12 +146,16 @@ class SecurityConfig {
     return http.build();
   }
 
-  /** Browser CORS allowlist: exact origins only, bearer auth, no credentialed cookies. */
+  /**
+   * Browser CORS allowlist: exact origins only (never a wildcard). Credentials are allowed so the
+   * console can send the HttpOnly staff refresh cookie; the cookie is SameSite=Strict.
+   */
   static CorsConfigurationSource corsSource(List<String> allowedOrigins) {
     CorsConfiguration config = new CorsConfiguration();
     config.setAllowedOrigins(allowedOrigins);
     config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
     config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Idempotency-Key"));
+    config.setAllowCredentials(true);
     config.setMaxAge(600L);
     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
     source.registerCorsConfiguration("/**", config);

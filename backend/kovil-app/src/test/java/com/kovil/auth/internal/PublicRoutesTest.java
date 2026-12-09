@@ -17,7 +17,7 @@ class PublicRoutesTest {
   }
 
   @Test
-  void catalogAdsAndContentReadsArePublic() {
+  void catalogAndContentReadsArePublic() {
     String[] get = SecurityConfig.PUBLIC_GET_ROUTES;
     assertThat(matches(get, "/v1/products")).isTrue();
     assertThat(matches(get, "/v1/products/0191d2c4-7b1e-7000-8000-000000000001")).isTrue();

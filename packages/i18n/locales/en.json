@@ -110,6 +110,11 @@
     "today": "Today"
   },
   "st": {
+    "PROPOSED": "Proposed",
+    "SENT": "Sent",
+    "FAILED": "Failed",
+    "OPEN": "Open",
+    "BLOCKED": "Blocked",
     "DRAFT": "Draft",
     "PENDING_REVIEW": "In review",
     "REJECTED": "Rejected",
@@ -150,7 +155,16 @@
     "noOrders": "No orders yet",
     "signInToCheckout": "Sign in to check out"
   },
+  "fin.title": "Finance",
+  "lang.title": "Languages",
+  "chatDeadline.navLabel": "Chat escalations",
+  "chatDeadline.title": "Chat escalations",
+  "chatDeadline.badge": "Escalated",
+  "cn.adminChip": "ADMIN",
+  "cn.switchLanguage": "Switch language",
   "cn": {
+    "loading": "Loading…",
+    "retry": "Try again",
     "signIn": "Sign in to the console",
     "email": "Staff email",
     "emailPlaceholder": "name@kovil.example",
@@ -325,6 +339,7 @@
       "askSubmit": "Post question",
       "askError": "Could not post your question. Try again."
     },
+    "shipEstimateA11y": "Ships in {min}–{max} business days",
     "home": "Home",
     "browse": "Browse",
     "cart": "Cart",
@@ -337,7 +352,6 @@
     "curated": "Curated for you",
     "tagline": "Fresh fits, fair prices",
     "seeNew": "See new arrivals",
-    "bannerSlot": "Campaign banner",
     "empty": "Nothing here yet",
     "loadError": "Could not load. Check your connection.",
     "retry": "Try again",
@@ -453,7 +467,8 @@
     },
     "address": "Address",
     "contact": "Contact",
-    "forReference": "Inch values are for reference."
+    "forReference": "Inch values are for reference.",
+    "bannerSlot": "Campaign banner"
   },
   "auth": {
     "signIn": "Sign in",
@@ -481,7 +496,15 @@
       "PHONE_INVALID": "Enter a valid Korean mobile number.",
       "EMAIL_TAKEN": "This email is already registered. Sign in instead.",
       "AGE_RESTRICTED": "Sign-up is available from age 14. Enter a valid date of birth (YYYY-MM-DD).",
-      "CONSENT_REQUIRED": "Agree to the required terms to continue."
+      "CONSENT_REQUIRED": "Agree to the required terms to continue.",
+      "PASSWORD_TOO_SHORT": "Passwords need at least 10 characters.",
+      "EMAIL_TAKEN_KAKAO": "This email is registered with Kakao.",
+      "EMAIL_TAKEN_EMAIL_CODE": "This email signs in with an email code.",
+      "EMAIL_LINK_INVALID": "This link is invalid or has expired. Request a new one.",
+      "INVALID_CREDENTIALS": "Wrong email or password.",
+      "ACCOUNT_LOCKED": "Too many wrong tries. Try again in 15 minutes or reset your password.",
+      "PASSWORD_BREACHED": "This password is too common. Choose another.",
+      "RATE_LIMITED": "Too many attempts. Try again later."
     },
     "birthDate": "Date of birth",
     "consent": {
@@ -495,6 +518,55 @@
       "apple": "Apple",
       "email": "Email",
       "notAvailable": "Not available yet"
+    },
+    "rules": {
+      "minLength": "At least 10 characters"
+    },
+    "forgot": {
+      "link": "Forgot password?",
+      "title": "Reset password",
+      "body": "Enter your email. We'll send a reset link.",
+      "send": "Send reset link",
+      "sent": "Reset link sent. It expires in 30 minutes.",
+      "back": "Back to log in"
+    },
+    "inbox": {
+      "title": "Check your inbox",
+      "body": "We sent a link to {email}. Tap it to finish signing up.",
+      "resend": "Resend email",
+      "resendIn": "Resend in {time}",
+      "changeEmail": "Change email",
+      "didntGet": "Didn't get it?"
+    },
+    "age": {
+      "title": "You must be 14 or older",
+      "body": "Korean law doesn't allow sign-up under 14. You can still browse products and the community.",
+      "keepBrowsing": "Keep browsing"
+    },
+    "terms": {
+      "view": "View terms",
+      "title": "Terms of use",
+      "disputeNotice": "This is a translation. The Korean original applies if they differ.",
+      "tab": {
+        "translated": "English",
+        "original": "Korean original"
+      },
+      "body": {
+        "translated": "Article 1 (Purpose): These terms set out the rights and duties between Kovil and members in using the Kovil shopping service.\n\nArticle 2 (Definitions): \"Member\" means a person who agreed to these terms and signed up. \"Seller\" means a business that sells goods through Kovil.\n\nArticle 3 (Orders and payment): Only members can place orders. Prices are charged in Korean won (KRW).",
+        "original": "Korean original text is pending legal review and will be published here before launch."
+      }
+    },
+    "taken": {
+      "title": "Account found",
+      "kakao": "Log in with Kakao",
+      "emailCode": "Log in with email code"
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "body": "Enter a new password for your account.",
+      "save": "Save new password",
+      "done": "Password updated. Log in with your new password.",
+      "login": "Go to log in"
     }
   },
   "seller": {
@@ -946,7 +1018,29 @@
     "qty": "Quantity",
     "exchangeSize": "Exchange size and colour",
     "exchangeUnavailable": "Exchange sizes are not available for this item yet.",
-    "photos": "Attach photos (coming soon)",
+    "photos": "Attach photos",
+    "quoteShipping": "Return shipping you pay",
+    "claim": {
+      "step": "Step {n} of {total}",
+      "product": "Which item?",
+      "type": "What do you want?",
+      "back": "Back",
+      "next": "Next",
+      "cancel": "Cancel",
+      "send": "Send to seller",
+      "help": "Something else",
+      "payer": {
+        "BUYER": "You pay {amount} (round trip)",
+        "SELLER": "Seller pays"
+      },
+      "payerLabel": "Return shipping",
+      "photosTitle": "Add photos",
+      "photosRequired": "Defective or wrong items need photos to continue.",
+      "noteLabel": "Tell us more (optional)",
+      "summary": "Claim summary",
+      "qtyOf": "Quantity {qty}",
+      "refundOriginal": "Refund goes to your original payment method."
+    },
     "refundAccountTitle": "Refund account (virtual-account payment)",
     "refundAccountHint": "Your refund is sent to this bank account. Only the buyer's own account.",
     "refundBank": "Bank code (2-3 digits)",
@@ -962,7 +1056,8 @@
       "DEFECTIVE": "Defective",
       "WRONG_ITEM": "Wrong item",
       "NOT_AS_DESCRIBED": "Not as described",
-      "CHANGED_MIND": "Changed my mind"
+      "CHANGED_MIND": "Changed my mind",
+      "ARRIVED_LATE": "Arrived late"
     },
     "status": {
       "REQUESTED": "Requested",
@@ -1359,6 +1454,7 @@
     }
   },
   "purchase": {
+    "cancel": "Cancel",
     "confirm": "Confirm purchase",
     "confirmTitle": "Confirm purchase?",
     "confirmBody": "Confirm that you received this order. The seller payment is released after confirmation.",
@@ -1670,6 +1766,13 @@
     "retry": "Try again",
     "openMoney": "Settlement",
     "openQna": "Product questions",
+    "today": {
+      "title": "To do today",
+      "newOrders": "New orders",
+      "invoiceMissing": "Tracking missing",
+      "questions": "Questions waiting",
+      "lowStock": "Low stock"
+    },
     "kpi": {
       "gmv": "GMV",
       "orders": "Orders",
@@ -2129,7 +2232,14 @@
     "cancel": "Cancel",
     "open": "Open",
     "moveUp": "Move up",
-    "moveDown": "Move down"
+    "moveDown": "Move down",
+    "productsToday": "Products registered today",
+    "trackingAnomalies": "Tracking anomalies",
+    "chatsOverdue": "Overdue seller chats",
+    "claimMediation": "Claim mediation",
+    "anomaly": {
+      "breakdown": "{missing} missing · {uncollected} uncollected · {other} other"
+    }
   },
   "health": {
     "title": "System health",
@@ -2395,6 +2505,44 @@
     "reasonBody": "{name} gets {role} permissions right away. Enter the reason for this change.",
     "confirm": "Change role"
   },
+  "today.title": "Products registered today",
+  "today.dateLabel": "Date",
+  "today.jumpToday": "Today",
+  "today.empty": "No products registered on this day.",
+  "today.sizeLine": "KR {kr} → US {us} · EU {eu} · UK {uk} · JP {jp} (reference)",
+  "dash.productsToday": "Products registered today",
+  "ops.sellers.loading": "Loading seller…",
+  "ops.sellers.retry": "Retry",
+  "ops.sellers.back": "Back to sellers",
+  "ops.sellers.contact.title": "Contact person",
+  "ops.sellers.contact.none": "No contact recorded.",
+  "ops.sellers.metrics.title": "Quality (last 30 days)",
+  "ops.sellers.metrics.soldOut": "Sold-out rate",
+  "ops.sellers.metrics.soldOutSub": "Limit {limit}% · {cancels} of {orders} orders",
+  "ops.sellers.metrics.claims": "Claim rate",
+  "ops.sellers.metrics.claimsSub": "{claims} claims",
+  "ops.sellers.metrics.warnings": "Warnings",
+  "ops.sellers.metrics.warningsSub": "Cumulative. Reaching the limit restricts new listings.",
+  "ops.sellers.metrics.exposure": "Exposure limit",
+  "ops.sellers.metrics.exposureNone": "None",
+  "ops.sellers.metrics.exposureSub": "New product exposure limited until this date",
+  "ops.sellers.metrics.pending": "Response time and shipping delay metrics are not collected yet.",
+  "ops.sellers.metrics.warningHistory": "Warning history",
+  "ops.sellers.metrics.noWarnings": "No warnings.",
+  "ops.sellers.warning.SOLD_OUT_WARNING": "Sold-out warning",
+  "ops.sellers.sanction.heading": "Sanctions",
+  "ops.sellers.sanction.hint": "Sanctions take effect immediately and need a reason.",
+  "ops.sellers.sanction.done": "Sanction issued.",
+  "ops.sellers.sanction.confirm": "Confirm sanction",
+  "ops.sellers.sanction.action.WARN": "Warn",
+  "ops.sellers.sanction.action.SELLING_SUSPENSION": "Suspend selling",
+  "ops.sellers.sanction.action.ACCOUNT_SUSPENSION": "Suspend account",
+  "ops.sellers.sanction.title.WARN": "Warn seller",
+  "ops.sellers.sanction.title.SELLING_SUSPENSION": "Suspend selling",
+  "ops.sellers.sanction.title.ACCOUNT_SUSPENSION": "Suspend account",
+  "ops.sellers.sanction.body.WARN": "The warning is recorded on the seller's history.",
+  "ops.sellers.sanction.body.SELLING_SUSPENSION": "All listings go offline immediately. Orders in progress are still fulfilled.",
+  "ops.sellers.sanction.body.ACCOUNT_SUSPENSION": "The seller account is suspended. Orders in progress are still fulfilled.",
   "fees": {
     "title": "Fees",
     "tab": {
@@ -2503,6 +2651,172 @@
       "exploreEvery": "exploration ratio must be a whole number from 2 to 20",
       "newExposureDays": "exposure days must be a whole number from 1 to 30"
     }
+  },
+  "signupFlow": {
+    "terms": {
+      "title": "Agreements",
+      "all": "Agree to all",
+      "terms": "[Required] Terms of use",
+      "privacy": "[Required] Privacy policy",
+      "marketing": "[Optional] Marketing email",
+      "hint": "Agree to the required items to continue.",
+      "next": "Continue"
+    },
+    "verify": {
+      "title": "Verify email",
+      "heading": "Check your inbox",
+      "continue": "Continue",
+      "confirmed": "Your email is verified.",
+      "confirming": "Verifying your email…"
+    }
+  },
+  "pdp": {
+    "details": "Details",
+    "chip": {
+      "translated": "Translated · See original",
+      "original": "Original · See English"
+    }
+  },
+  "dash.kpi.delayedReplyChats": "Delayed-reply chats",
+  "dash.kpi.helpRequests": "Help requests",
+  "dash.kpi.trackingAnomalies": "Tracking anomalies",
+  "dash.kpi.reportedPosts": "Reported posts",
+  "dash.kpi.sellerApplications": "Seller applications",
+  "dash.trend.title": "Last 14 days",
+  "dash.trend.aria": "Line chart of daily counts for the last 14 days",
+  "security.title": "Security",
+  "security.totp.title": "Authenticator app (TOTP)",
+  "security.totp.intro": "Scan the QR code with an authenticator app, then enter the 6-digit code it shows.",
+  "security.totp.qrAlt": "QR code for the authenticator app",
+  "security.totp.start": "Start setup",
+  "security.totp.secret": "Manual key",
+  "security.totp.code": "6-digit code",
+  "security.totp.confirm": "Verify and turn on",
+  "security.totp.enabled": "An authenticator app is on for this account.",
+  "security.recovery.title": "Recovery codes",
+  "security.recovery.intro": "Each code works once, for sign-in when the app is not available. Store them safely. They are shown only now.",
+  "security.recovery.done": "I have saved these codes",
+  "security.passkey.title": "Passkey",
+  "security.passkey.intro": "Sign in with this device's fingerprint, face unlock or a security key.",
+  "security.passkey.add": "Register a passkey",
+  "security.passkey.done": "Passkey registered.",
+  "ao": {
+    "tab": {
+      "all": "All orders",
+      "MISSING_ENTRY": "Not entered",
+      "NOT_COLLECTED_48H": "Not collected (48h)",
+      "DELIVERED_NO_COLLECTION": "Delivered without collection",
+      "DUPLICATE_TRACKING": "Duplicate tracking"
+    },
+    "type": {
+      "MISSING_ENTRY": "Tracking number missing past dispatch deadline",
+      "NOT_COLLECTED_48H": "No carrier collection 48 hours after invoice entry",
+      "DELIVERED_NO_COLLECTION": "Delivered without a collection record",
+      "DUPLICATE_TRACKING": "Same tracking number used by another order"
+    },
+    "orderNo": "Order number",
+    "trackingNo": "Tracking number",
+    "sellerId": "Seller ID",
+    "search": "Search",
+    "none": "None",
+    "anomalyEmpty": "No anomalies in this category",
+    "elapsed": "{hours} h",
+    "sellerDetail": "Seller detail"
+  },
+  "pts": {
+    "title": "Points",
+    "unit": "P",
+    "totals": {
+      "issued": "Issued",
+      "used": "Used",
+      "expired": "Expired",
+      "reclaimed": "Reclaimed"
+    },
+    "policy": {
+      "title": "Points policy",
+      "save": "Save policy",
+      "saved": "Policy saved",
+      "minUsePoints": "Minimum use (P)",
+      "reviewTextPoints": "Text review (P)",
+      "reviewPhotoPoints": "Photo review (P)",
+      "reviewMinChars": "Minimum review characters",
+      "ootdPoints": "OOTD post (P)",
+      "commentPoints": "Comment (P)",
+      "commentDailyMax": "Daily comment cap",
+      "reclaimWindowDays": "Reclaim window (days)",
+      "expiryMonths": "Validity (months)"
+    },
+    "member": {
+      "title": "Member points",
+      "id": "Member public ID",
+      "search": "Look up"
+    },
+    "adjust": {
+      "points": "Points",
+      "reason": "Reason (required)",
+      "grant": "Grant",
+      "reclaim": "Reclaim"
+    },
+    "reclaim": {
+      "title": "Reclaim points",
+      "body": "Reclaim {points} P from this member. The reason is kept in the audit log."
+    },
+    "history": {
+      "title": "Points history",
+      "empty": "No entries yet"
+    },
+    "adjustments": {
+      "title": "Manual adjustments"
+    },
+    "direction": {
+      "GRANT": "Granted",
+      "RECLAIM": "Reclaimed"
+    },
+    "kind": {
+      "EARN_PURCHASE": "Purchase",
+      "EARN_CHECKIN": "Check-in",
+      "EARN_REFERRAL": "Referral",
+      "EARN_PRICE_PROTECTION": "Price protection",
+      "EARN_REVIEW": "Review",
+      "EARN_OOTD": "OOTD post",
+      "EARN_COMMENT": "Comment",
+      "EARN_ADMIN": "Manual grant",
+      "SPEND_CHECKOUT": "Used at checkout",
+      "EXPIRE": "Expired",
+      "REVERSE_EARN": "Reclaimed",
+      "RESTORE_SPEND": "Restored"
+    }
+  },
+  "cmod": {
+    "kind": {
+      "OOTD": "OOTD post",
+      "QUESTION": "Question"
+    },
+    "reports": "{count} reports",
+    "status": {
+      "VISIBLE": "Visible",
+      "HIDDEN": "Hidden",
+      "DELETED": "Deleted"
+    },
+    "hide": "Hide",
+    "restore": "Restore",
+    "delete": "Delete",
+    "restrict7": "Restrict posting 7 days",
+    "suspend": "Suspend posting",
+    "sanction": {
+      "POSTING_RESTRICTED": {
+        "title": "Restrict posting for 7 days",
+        "body": "The author cannot post or comment for 7 days. Give the reason; it is kept in the audit log.",
+        "confirm": "Restrict 7 days"
+      },
+      "SUSPENDED": {
+        "title": "Suspend community posting",
+        "body": "The author cannot post or comment until staff lift the suspension. Give the reason; it is kept in the audit log.",
+        "confirm": "Suspend"
+      }
+    },
+    "title": "Community moderation",
+    "empty": "No reported or hidden posts"
   },
   "sellerCenter": {
     "nav": {

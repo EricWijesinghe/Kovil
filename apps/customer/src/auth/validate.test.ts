@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { fullAge, isBirthDate, isEmail, isKrMobile, isOtpCode, isPassword, isSignupAgeAllowed, passwordRules, safeReturnTo } from "./validate";
+import { fullAge, isBirthDate, isEmail, isKrMobile, isOtpCode, isPassword, passwordsMatch, isSignupAgeAllowed, passwordRules, safeReturnTo } from "./validate";
 
 const TODAY = new Date(2026, 11, 8); // 2026-12-08
 
 describe("auth validators", () => {
+  it("passwordsMatch needs two identical, non-empty entries", () => {
+    expect(passwordsMatch("abcdefghij", "abcdefghij")).toBe(true);
+    expect(passwordsMatch("abcdefghij", "abcdefghix")).toBe(false);
+    expect(passwordsMatch("", "")).toBe(false);
+  });
+
   it("accepts Korean mobile numbers with or without separators", () => {
     expect(isKrMobile("010-1234-5678")).toBe(true);
     expect(isKrMobile("01012345678")).toBe(true);

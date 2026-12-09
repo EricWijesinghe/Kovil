@@ -25,11 +25,12 @@ class CorsAllowlistTest {
   }
 
   @Test
-  void neverEchoesWildcardOrCredentialedCookies() {
+  void neverWildcardsOriginsAndAllowsCredentialsOnlyForListedOrigins() {
     CorsConfiguration config = corsFor(ORIGINS);
 
     assertThat(config.getAllowedOrigins()).doesNotContain("*");
-    assertThat(config.getAllowCredentials()).isNull();
+    assertThat(config.getAllowCredentials()).isTrue();
+    assertThat(config.checkOrigin("https://evil.example")).isNull();
   }
 
   @Test

@@ -2,6 +2,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../api/instance";
 import { errorMessage } from "../api/errors";
+import { useStepUp } from "../auth/StepUpModal";
+import { withStepUp } from "../auth/stepUp";
 import type { FeeVersion, PaymentFee, PaymentFeeMethod } from "../api/types";
 import { t } from "../i18n/useT";
 import { Gate } from "../ui/Gate";
@@ -47,7 +49,7 @@ function FeesView() {
       <PageTitle>{t("fees.title")}</PageTitle>
       <div role="tablist" className="mb-4 flex flex-wrap gap-2">
         {(["commission", "payment", "history"] as const).map((k) => (
-          <Button key={k} variant={k === tab ? "primary" : "ghost"} aria-pressed={k === tab} onClick={() => setTab(k)}>
+          <Button key={k} role="tab" variant={k === tab ? "primary" : "ghost"} aria-selected={k === tab} onClick={() => setTab(k)}>
             {t(`fees.tab.${k}`)}
           </Button>
         ))}
@@ -64,6 +66,7 @@ const rowsFor = (data: FeeVersion[], categoryId: number | null): FeeHistoryRow[]
 
 function CommissionPanel() {
   const qc = useQueryClient();
+  const { prompt } = useStepUp();
   const q = useQuery({ queryKey: COMMISSION_KEY, queryFn: () => api.feeCommission() });
   const [extra, setExtra] = useState<number[]>([]);
   const [newId, setNewId] = useState("");
@@ -81,7 +84,7 @@ function CommissionPanel() {
     fallbackBp,
     maxBp: MAX_COMMISSION_BP,
     save: async (bp, effectiveFrom) => {
-      await api.changeCommissionFee({ categoryId: key, rateBp: bp, effectiveFrom });
+      await withStepUp((token) => api.changeCommissionFee({ categoryId: key, rateBp: bp, effectiveFrom }, token), prompt, api.stepUp);
       await qc.invalidateQueries({ queryKey: COMMISSION_KEY });
     },
   }));
@@ -138,6 +141,7 @@ const categoryName = (slug: string | null, id: number): string => (slug ? t(`sho
 
 function PaymentPanel() {
   const qc = useQueryClient();
+  const { prompt, modal } = useStepUp();
   const q = useQuery({ queryKey: PAYMENT_KEY, queryFn: () => api.feePaymentMethods() });
   if (q.isPending) return <Loading label={t("c.loading")} />;
   if (q.isError) return <Failed message={errorMessage(q.error)} retryLabel={t("c.retry")} onRetry={() => void q.refetch()} />;
@@ -152,7 +156,7 @@ function PaymentPanel() {
     fallbackBp: null,
     maxBp: MAX_PAYMENT_BP,
     save: async (bp, effectiveFrom) => {
-      await api.changePaymentFee({ method, rateBp: bp, effectiveFrom });
+      await withStepUp((token) => api.changePaymentFee({ method, rateBp: bp, effectiveFrom }, token), prompt, api.stepUp);
       await qc.invalidateQueries({ queryKey: PAYMENT_KEY });
     },
   }));
@@ -160,6 +164,7 @@ function PaymentPanel() {
   return (
     <>
       <FeeLines lines={lines} />
+      {modal}
     </>
   );
 }
