@@ -9,7 +9,8 @@ public enum MediaPurpose {
   REVIEW("review/", true),
   RETURN("return/", false),
   SELLER_DOC("seller-doc/", false),
-  SUPPORT("support/", false);
+  SUPPORT("support/", false),
+  CHAT("chat/", false);
 
   private final String prefix;
   private final boolean publicVariants;

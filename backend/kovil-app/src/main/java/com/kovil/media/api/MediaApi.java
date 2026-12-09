@@ -1,6 +1,7 @@
 package com.kovil.media.api;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -17,4 +18,12 @@ public interface MediaApi {
 
   /** CDN views for approved public-purpose assets. Unknown, private or unready ids are omitted. */
   List<MediaView> publicViews(List<UUID> ids);
+
+  /**
+   * Short-lived signed GET URLs for READY, approved assets of one purpose. For callers that have
+   * already checked that the asset is shared with the reader (chat thread members, C-33); the
+   * owner-scoped endpoints are not enough for the other party. Unknown or other-purpose ids are
+   * omitted.
+   */
+  Map<UUID, String> signedUrls(MediaPurpose purpose, List<UUID> ids);
 }

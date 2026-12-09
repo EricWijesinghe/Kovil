@@ -25,6 +25,10 @@ import searchEn from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.en.js
 import searchKo from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.ko.json";
 import pointsModelEn from "@kovil/i18n/locales/pending/c3-points-model-mismatch.en.json";
 import pointsModelKo from "@kovil/i18n/locales/pending/c3-points-model-mismatch.ko.json";
+import chatUiEn from "@kovil/i18n/locales/pending/chat-ui-translated.en.json";
+import chatUiKo from "@kovil/i18n/locales/pending/chat-ui-translated.ko.json";
+import buyerChatEn from "@kovil/i18n/locales/pending/c32-buyer-chat.en.json";
+import buyerChatKo from "@kovil/i18n/locales/pending/c32-buyer-chat.ko.json";
 
 import authEn from "@kovil/i18n/locales/pending/fx1.en.json";
 import authKo from "@kovil/i18n/locales/pending/fx1.ko.json";
@@ -41,8 +45,8 @@ function flattenAll(parts: Record<string, unknown>[]): Dict {
 }
 
 const BUILTIN: Partial<Record<Locale, Dict>> = {
-  en: flattenAll([en, pendingEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, homeFeedEn, quizEn, signupEn, authEn, sellerShellEn, sellerCouponsEn, sellerIntegrationEn, pointsModelEn]),
-  ko: flattenAll([ko, pendingKo, categoryKo, couponsKo, wishlistKo, searchKo, browseSearchKo, homeFeedKo, quizKo, signupKo, authKo, sellerShellKo, sellerCouponsKo, sellerIntegrationKo, pointsModelKo]),
+  en: flattenAll([en, pendingEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, homeFeedEn, quizEn, signupEn, authEn, sellerShellEn, sellerCouponsEn, sellerIntegrationEn, pointsModelEn, chatUiEn, buyerChatEn]),
+  ko: flattenAll([ko, pendingKo, categoryKo, couponsKo, wishlistKo, searchKo, browseSearchKo, homeFeedKo, quizKo, signupKo, authKo, sellerShellKo, sellerCouponsKo, sellerIntegrationKo, pointsModelKo, chatUiKo, buyerChatKo]),
 };
 type Loader = () => Promise<{ default: Record<string, unknown> }>;
 /** Main locale file merged with the shared search and filter copy for that locale. */
