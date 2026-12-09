@@ -84,7 +84,7 @@ function PhotosStep({ draft, canAttach, onAttach, onRemove, onNote }: {
       <Txt tone={color.danger}>{t("returns.claim.photosRequired")}</Txt>
       <Txt variant="caption" dim>{`${count} / ${MAX_CLAIM_PHOTOS}`}</Txt>
       {draft.photoMediaIds.map((_, i) => (
-        <Button key={i} label={t("returns.claim.removePhoto", { n: i + 1 })} kind="glass" onPress={() => onRemove(i)} />
+        <Button key={i} label={t("c.remove")} kind="glass" onPress={() => onRemove(i)} />
       ))}
       <Button label={t("returns.photos")} kind="glass" disabled={!canAttach || count >= MAX_CLAIM_PHOTOS} onPress={onAttach} />
       <Field label={t("returns.claim.noteLabel")} value={draft.reasonNote} maxLength={500} onChangeText={onNote} />

@@ -45,7 +45,7 @@ export default function NewReturnScreen() {
       for (const file of picked.slice(0, room)) ids.push(await uploadMediaAsset(token, "RETURN", file));
       setDraft((d) => ({ ...d, photoMediaIds: [...d.photoMediaIds, ...ids].slice(0, MAX_CLAIM_PHOTOS) }));
     } catch {
-      setError(t("returns.claim.photoFailed"));
+      setError(t("returns.errorGeneric"));
     } finally {
       setUploading(false);
     }
