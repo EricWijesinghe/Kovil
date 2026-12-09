@@ -139,6 +139,8 @@ export default function CheckoutScreen() {
       ) : null}
       {notice ? <PaymentNotice kind={notice} /> : null}
       {error ? <Txt tone={color.danger} accessibilityRole="alert">{error}</Txt> : null}
+      <Txt variant="caption" dim>{t("order.mailOrderIntermediary")}</Txt>
+      <Txt variant="caption" dim>{t("order.bankAppNotice")}</Txt>
       <Button
         label={busy ? t("order.paying") : t("order.payNow")}
         kind="pay"

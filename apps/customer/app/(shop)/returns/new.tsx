@@ -129,6 +129,7 @@ export default function NewReturnScreen() {
           {quote.points.earnClawbackKrw > 0 ? <Txt>{t("returns.quotePointsClawback")} · {formatKrw(quote.points.earnClawbackKrw)}</Txt> : null}
           {quote.points.spendRestoreKrw > 0 ? <Txt>{t("returns.quotePointsRestore")} · {formatKrw(quote.points.spendRestoreKrw)}</Txt> : null}
           <Txt variant="title">{t("returns.quoteRefund")} · {formatKrw(quote.refundKrw)}</Txt>
+          <Txt variant="caption" dim>{t("returns.refundProRata")}</Txt>
         </GlassCard>
       ) : null}
       {refundAccountNeeded ? (
