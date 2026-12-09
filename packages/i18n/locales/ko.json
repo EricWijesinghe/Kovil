@@ -110,6 +110,11 @@
     "today": "오늘"
   },
   "st": {
+    "PROPOSED": "제안됨",
+    "SENT": "발송됨",
+    "FAILED": "실패",
+    "OPEN": "열림",
+    "BLOCKED": "차단됨",
     "DRAFT": "임시 저장",
     "PENDING_REVIEW": "검토 중",
     "REJECTED": "반려됨",
@@ -150,7 +155,16 @@
     "noOrders": "주문 내역이 없어요",
     "signInToCheckout": "로그인 후 결제할 수 있어요"
   },
+  "fin.title": "재무",
+  "lang.title": "언어",
+  "chatDeadline.navLabel": "채팅 에스컬레이션",
+  "chatDeadline.title": "채팅 에스컬레이션",
+  "chatDeadline.badge": "에스컬레이션",
+  "cn.adminChip": "ADMIN",
+  "cn.switchLanguage": "언어 전환",
   "cn": {
+    "loading": "불러오는 중…",
+    "retry": "다시 시도",
     "signIn": "콘솔 로그인",
     "email": "직원 이메일",
     "emailPlaceholder": "name@kovil.example",
@@ -325,6 +339,7 @@
       "askSubmit": "질문 올리기",
       "askError": "질문을 올리지 못했어요. 다시 시도해 주세요."
     },
+    "shipEstimateA11y": "영업일 {min}–{max}일 내 발송",
     "home": "홈",
     "browse": "둘러보기",
     "cart": "장바구니",
@@ -1362,6 +1377,7 @@
     }
   },
   "purchase": {
+    "cancel": "취소",
     "confirm": "구매확정",
     "confirmTitle": "구매를 확정하시겠습니까?",
     "confirmBody": "상품을 받으셨다면 확정해 주세요. 확정 후 판매자 정산금이 지급 대상이 됩니다.",

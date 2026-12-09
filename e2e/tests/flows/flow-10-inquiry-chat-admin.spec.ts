@@ -79,6 +79,8 @@ test.describe("flow 10 · step 6: admin overdue seller chats", () => {
         },
       ]),
     );
+    // Console defaults to Korean (design P4-2); this step asserts English copy.
+    await page.addInitScript(() => localStorage.setItem("kovil.locale.v1", "en"));
     await page.goto("/chat/escalations");
     await expect(page.getByRole("heading", { name: "Chat escalations" })).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText("Escalated", { exact: true }).first()).toBeVisible();
