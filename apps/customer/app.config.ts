@@ -53,6 +53,8 @@ const config: ExpoConfig = {
   web: { bundler: "metro", output: "static", favicon: "./assets/favicon.png" },
   plugins: [
     "expo-router",
+    "expo-web-browser",
+    "expo-apple-authentication",
     ["expo-splash-screen", { image: "./assets/splash.png", imageWidth: 220, backgroundColor: "#111111" }],
   ],
   // KOVIL_DEMO_BASE serves the demo export under a Pages sub-path (e.g. /Kovil/app); unset = root.

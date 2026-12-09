@@ -86,13 +86,22 @@ export async function resendVerificationEmail(token: string | undefined): Promis
 }
 
 /** Null kakaoClientId while the control center has Kakao login dormant. */
+/** Null client id means that provider is dormant; its button stays hidden. */
 export interface SignInOptions {
   kakaoClientId: string | null;
+  googleClientId: string | null;
+  appleClientId: string | null;
 }
 
 export async function getSignInOptions(): Promise<SignInOptions> {
-  if (USE_MOCK) return { kakaoClientId: null };
+  if (USE_MOCK) return { kakaoClientId: null, googleClientId: null, appleClientId: null };
   return apiRequest<SignInOptions>("/v1/auth/sign-in-options");
+}
+
+/** Google and Apple: the provider's ID token is verified server-side (#686). */
+export async function signInWithIdToken(provider: "google" | "apple", idToken: string): Promise<Session> {
+  if (USE_MOCK) return mockSession(`${provider}-user`);
+  return apiRequest<Session>(`/v1/auth/${provider}/sign-in`, { method: "POST", body: { idToken } });
 }
 
 export async function signInWithKakao(code: string, redirectUri: string): Promise<Session> {
