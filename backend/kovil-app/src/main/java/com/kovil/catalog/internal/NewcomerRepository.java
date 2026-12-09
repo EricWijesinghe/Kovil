@@ -94,6 +94,16 @@ class NewcomerRepository {
         .optional();
   }
 
+  /** True when the product already stores a value for the attribute key. */
+  boolean hasAttribute(long productId, String attrKey) {
+    return jdbc.sql("SELECT jsonb_exists(attrs, :key) FROM products WHERE id = :id")
+        .param("key", attrKey)
+        .param("id", productId)
+        .query(Boolean.class)
+        .optional()
+        .orElse(false);
+  }
+
   void saveAttributes(long productId, String json) {
     jdbc.sql(
             """
