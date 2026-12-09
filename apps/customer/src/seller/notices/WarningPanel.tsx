@@ -34,7 +34,7 @@ export function WarningPanel({ warnings }: { warnings: SellerWarnings }) {
 
 const styles = StyleSheet.create({
   heading: { fontWeight: "700", marginTop: space.sm },
-  track: { height: 8, borderRadius: 4, backgroundColor: color.solidGlass, overflow: "hidden", marginVertical: space.xs },
+  track: { height: 8, borderRadius: 4, backgroundColor: color.line, overflow: "hidden", marginVertical: space.xs },
   fill: { height: 8, backgroundColor: color.action.bg },
   row: { flexDirection: "row", justifyContent: "space-between", paddingVertical: space.xs, gap: space.md },
 });
