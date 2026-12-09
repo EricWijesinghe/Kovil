@@ -8,10 +8,14 @@ import static org.mockito.Mockito.when;
 import com.kovil.rbac.MigrationSeeds;
 import com.kovil.rbac.RolePermissionService;
 import com.kovil.shared.security.Role;
+import com.kovil.user.api.UserAccount;
+import com.kovil.user.api.UserAccounts;
+import com.kovil.user.api.UserStatus;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -25,6 +29,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 class JwtAuthoritiesTest {
 
   private final RolePermissionService perms = mock(RolePermissionService.class);
+  private final UserAccounts accounts = mock(UserAccounts.class);
 
   @BeforeEach
   void grantsAsSeeded() {
@@ -77,16 +82,22 @@ class JwtAuthoritiesTest {
   }
 
   private Set<String> authoritiesFor(String... roles) {
+    UUID subject = UUID.randomUUID();
+    when(accounts.findByPublicId(subject))
+        .thenReturn(
+            Optional.of(
+                new UserAccount(
+                    7L, subject, "Kim", "ko", UserStatus.ACTIVE, Set.of(Role.CUSTOMER))));
     Jwt jwt =
         Jwt.withTokenValue("t")
             .header("alg", "none")
-            .subject(UUID.randomUUID().toString())
+            .subject(subject.toString())
             .issuedAt(Instant.now())
             .expiresAt(Instant.now().plusSeconds(60))
             .claim("roles", List.of(roles))
             .build();
     JwtAuthenticationToken token =
-        (JwtAuthenticationToken) SecurityConfig.jwtConverter(perms).convert(jwt);
+        (JwtAuthenticationToken) SecurityConfig.jwtConverter(accounts, perms).convert(jwt);
     return token.getAuthorities().stream()
         .map(GrantedAuthority::getAuthority)
         .collect(Collectors.toSet());

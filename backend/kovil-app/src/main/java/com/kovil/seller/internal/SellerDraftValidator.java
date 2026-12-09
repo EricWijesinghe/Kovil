@@ -22,7 +22,9 @@ final class SellerDraftValidator {
     if (draft == null) {
       throw SellerErrors.invalid("body required");
     }
-    require(BUSINESS_TYPES.contains(draft.businessType()), "businessType");
+    require(
+        draft.businessType() != null && BUSINESS_TYPES.contains(draft.businessType()),
+        "businessType");
     requireText(draft.displayName(), MAX_NAME, "displayName");
     require(RegNoValidator.isValid(draft.regNo()), "regNo");
     if (draft.salesRegNo() != null) {

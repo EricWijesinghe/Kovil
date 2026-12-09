@@ -24,7 +24,12 @@ public final class LikesDtos {
       String status,
       long likeCount,
       Instant likedAt,
-      Long compareAtKrw) {}
+      Long compareAtKrw,
+      String thumbnailUrl,
+      boolean soldOut) {}
+
+  /** Number of products on the caller's wishlist (profile counter). */
+  public record LikeCount(long count) {}
 
   public record FollowedShop(
       UUID shopId, String shopName, long followerCount, Instant followedAt) {}

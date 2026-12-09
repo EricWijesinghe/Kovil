@@ -8,7 +8,7 @@ export function ProductBadges({ isNew, isBest }: { isNew: boolean; isBest: boole
   if (!isNew && !isBest) return null;
   return (
     <View style={styles.row}>
-      {isNew ? <Pill label={t("shop.badgeNew")} tone={color.sparkle.bg} /> : null}
+      {isNew ? <Pill label={t("shop.badgeNew")} tone={color.warning.bg} /> : null}
       {isBest ? <Pill label={t("shop.badgeBest")} tone={color.action.text} /> : null}
     </View>
   );

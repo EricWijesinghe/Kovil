@@ -187,6 +187,12 @@ public class PromoService implements PromoApi {
 
   @Override
   @Transactional
+  public void extendForSoldOut(UUID orderId) {
+    repo.extendWalletsForOrder(orderId, clock.instant());
+  }
+
+  @Override
+  @Transactional
   public void release(UUID orderId) {
     repo.releaseRedemptions(orderId, clock.instant());
   }

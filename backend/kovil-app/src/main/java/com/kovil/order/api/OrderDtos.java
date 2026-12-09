@@ -94,4 +94,7 @@ public final class OrderDtos {
       String trackingNo,
       TrackingAnomalyType type,
       Instant since) {}
+
+  /** Buyer cancel request awaiting the seller's approve or reject. */
+  public record CancelRequest(UUID id, UUID orderId, String reasonCode, Instant requestedAt) {}
 }
