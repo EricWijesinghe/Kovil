@@ -21,6 +21,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import com.kovil.media.api.MediaApi;
 import org.mockito.ArgumentCaptor;
 import org.springframework.context.ApplicationEventPublisher;
 
@@ -52,6 +53,7 @@ class ReturnServiceClaimTest {
             mock(PaymentApi.class),
             mock(FieldCipher.class),
             Clock.fixed(NOW, ZoneOffset.UTC),
+            mock(MediaApi.class),
             addresses,
             events);
     when(addresses.returnAddressOf(SELLER)).thenReturn(Optional.of(ADDRESS));

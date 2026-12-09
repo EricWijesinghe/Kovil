@@ -55,4 +55,10 @@ public interface PromoApi {
    * Returns the order's redemptions to the coupon quota, for failure, timeout, cancel or refund.
    */
   void release(UUID orderId);
+
+  /**
+   * Sold-out cancel: extends each coupon the order used by 7 days from its current end (or from now
+   * when already ended), so the restored coupon stays usable. Call before {@link #release}.
+   */
+  void extendForSoldOut(UUID orderId);
 }

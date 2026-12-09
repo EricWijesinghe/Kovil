@@ -14,8 +14,6 @@ const SEARCH_TEXT = "linen";
 const SEARCH_TYPE_DELAY_MS = 140;
 const TOAST_WAIT_MS = 1800;
 const NAV_TIMEOUT_MS = 30_000;
-const LAUNCH_AD_ENTRANCE_MS = 1600;
-const LAUNCH_AD_COUNTDOWN_MAX_MS = 8_000;
 
 const VIEWPORT_NAMES = Object.keys(VIEWPORTS) as ViewportName[];
 
@@ -25,15 +23,6 @@ async function tapIfShown(page: Page, locator: Locator): Promise<boolean> {
   if (!(await target.isVisible({ timeout: 3_000 }).catch(() => false))) return false;
   await tapSlowly(page, target);
   return true;
-}
-
-/** Lets the launch ad's entrance spring play on camera, then skips once its countdown button is enabled. */
-async function skipLaunchAd(page: Page): Promise<void> {
-  await pause(page, LAUNCH_AD_ENTRANCE_MS);
-  const skip = page.getByRole("button", { name: /skip/i }).first();
-  if (!(await skip.isVisible({ timeout: 3_000 }).catch(() => false))) return;
-  await expect(skip).toBeEnabled({ timeout: LAUNCH_AD_COUNTDOWN_MAX_MS }).catch(() => undefined);
-  await tapIfShown(page, skip);
 }
 
 async function settle(page: Page): Promise<void> {
@@ -56,7 +45,6 @@ for (const viewport of VIEWPORT_NAMES) {
     try {
       await page.goto(CUSTOMER_URL);
       await settle(page);
-      await skipLaunchAd(page);
       // Product cards are pressables with an aria-label, not anchors; the direct route is the fallback.
       await navigate(page, page.getByLabel(/linen shirt/i), "/product/p-linen-shirt", CUSTOMER_URL);
       if (await tapIfShown(page, page.getByRole("button", { name: /size chart/i }))) {

@@ -20,8 +20,8 @@ describe("screenAllowed", () => {
   it("denies SELLER and CUSTOMER on every console screen", () => {
     const screens = Object.keys(SCREEN_MIN_ROLE) as ScreenKey[];
     for (const key of screens) {
-      expect(screenAllowed(key, "SELLER", undefined), key).toBe(false);
-      expect(screenAllowed(key, "CUSTOMER", undefined), key).toBe(false);
+      expect(screenAllowed(key, "SELLER", undefined)).toBe(false);
+      expect(screenAllowed(key, "CUSTOMER", undefined)).toBe(false);
     }
   });
 

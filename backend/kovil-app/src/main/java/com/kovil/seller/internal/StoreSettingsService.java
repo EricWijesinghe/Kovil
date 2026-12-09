@@ -70,13 +70,18 @@ public class StoreSettingsService implements SellerShippingFees, SellerReturnAdd
     return saved;
   }
 
-  /** Buyer shipping fee for one seller sub-total. Seller without settings charges nothing. */
+  /** Buyer shipping quote for one seller sub-total. Seller without settings charges nothing. */
   @Override
-  public long shippingFeeKrw(long sellerId, long subtotalKrw) {
+  public ShippingQuote quote(long sellerId, long subtotalKrw) {
     return store
         .find(sellerId)
-        .map(s -> ShippingFeePolicy.feeFor(subtotalKrw, s.shippingFeeKrw(), s.freeShippingMinKrw()))
-        .orElse(0L);
+        .map(
+            s ->
+                new ShippingQuote(
+                    ShippingFeePolicy.feeFor(
+                        subtotalKrw, s.shippingFeeKrw(), s.freeShippingMinKrw()),
+                    s.freeShippingMinKrw()))
+        .orElse(new ShippingQuote(0L, null));
   }
 
   /**

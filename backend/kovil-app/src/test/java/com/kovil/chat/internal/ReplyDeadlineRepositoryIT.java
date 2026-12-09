@@ -88,6 +88,20 @@ class ReplyDeadlineRepositoryIT extends PostgresIntegrationTest {
             });
   }
 
+  @Test
+  void escalationWithoutSellerProfileHasNoSellerPublicId() {
+    long buyer = seedUser();
+    long seller = seedUser();
+    UUID thread = seedThread(buyer, seller);
+    repository.applyMessage(thread, buyer, DUE);
+    repository.markBreached(DUE.plusSeconds(1));
+
+    assertThat(repository.escalations(10))
+        .filteredOn(e -> e.threadId().equals(thread))
+        .singleElement()
+        .satisfies(e -> assertThat(e.sellerPublicId()).isNull());
+  }
+
   private static Instant dueAt(UUID thread) {
     return jdbc.sql("SELECT reply_due_at FROM chat_thread WHERE id = :id")
         .param("id", thread)
