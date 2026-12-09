@@ -21,6 +21,21 @@ html {
   unicode-range: U+AC00-D7A3;
 }
 
+/* Logo wordmark fonts, self-hosted (SIL OFL, see public/fonts/OFL-*.txt). No fallback on purpose: a missing font must show up. */
+@font-face {
+  font-family: "Poppins";
+  src: url("/fonts/Poppins-ExtraBold.woff2") format("woff2");
+  font-weight: 800;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Montserrat";
+  src: url("/fonts/Montserrat-Black.woff2") format("woff2");
+  font-weight: 900;
+  font-display: block;
+}
+
 @font-face {
   font-family: "Pretendard Variable";
   src: url("/fonts/pretendard-ks.woff2") format("woff2");
@@ -48,6 +63,13 @@ html {
   --color-trust: #111111;
   --color-trust-text: #111111;
   --color-brand: #ff3e8a;
+  /* Seller sidebar (prototype .side). Admin uses #1F1F1F and is not this app. */
+  --color-side: #111111;
+  --color-rule: #eeeeee;
+  /* Prototype .main background; white cards and the top bar sit on it. */
+  --color-page: #fafafa;
+  --font-wordmark: "Poppins";
+  --font-wordmark-sub: "Montserrat";
   /* Admin sidebar: white with black text; active item uses the Kovil Pink selection token (ADR-030 rev.7). */
   --color-console-side: #ffffff;
   --color-console-side-text: #111111;
@@ -91,39 +113,6 @@ html {
 }
 
 @layer components {
-  /* Page canvas: white base with a static sky wash and faint blue/mint/sun blobs. Static on purpose: data stays readable. */
-  .console-canvas {
-    background-color: var(--color-canvas);
-    background-image:
-      radial-gradient(60rem 40rem at -10% -10%, rgb(124 196 255 / 0.28), transparent 60%),
-      radial-gradient(48rem 36rem at 105% 20%, rgb(154 168 255 / 0.20), transparent 60%),
-      radial-gradient(44rem 40rem at 20% 110%, rgb(110 231 193 / 0.16), transparent 60%),
-      linear-gradient(180deg, #ffffff 0%, var(--color-sky) 100%);
-    background-attachment: fixed;
-    /* Notch and home-indicator insets (viewport-fit=cover); border-box keeps min-h-dvh from overflowing. */
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-  }
-  /* Glass over the aurora: frosted fill, lit top edge, blue-tinted hairline, soft depth. */
-  .glass {
-    background: rgb(255 255 255 / 0.54);
-    border: 1px solid var(--color-hairline);
-    border-radius: 1.25rem;
-    backdrop-filter: blur(24px) saturate(180%);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.9),
-      0 1px 2px rgb(0 0 0 / 0.04),
-      0 8px 24px -12px rgb(0 0 0 / 0.12);
-  }
-  .glass-strong {
-    background: rgb(255 255 255 / 0.70);
-  }
-  .glass-transition {
-    transition:
-      background-color 200ms var(--ease-apple),
-      transform 200ms var(--ease-apple),
-      box-shadow 200ms var(--ease-apple);
-  }
   /* Toast: spring pop-in (scale + fade). Reduced motion: fade only. */
   .toast-enter {
     animation: toast-pop 360ms var(--ease-spring) both;
@@ -205,15 +194,6 @@ html {
   }
 }
 
-/* Reduce transparency: opaque panels, no blur. */
-@media (prefers-reduced-transparency: reduce) {
-  .glass,
-  .glass-strong {
-    background: #ffffff;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-}
 
 /* Reduce motion: entrances, shimmer and transitions collapse to instant fades. */
 @media (prefers-reduced-motion: reduce) {
