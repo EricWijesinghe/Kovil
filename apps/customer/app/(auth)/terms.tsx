@@ -1,14 +1,16 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Button, Press, Screen, Txt, color, space } from "@kovil/ui";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useT } from "../../src/i18n";
+import { safeReturnTo } from "../../src/auth/validate";
 import { TERMS_ITEMS, allAgreed, requiredAgreed, toggleAll, toggleItem, type TermsState } from "../../src/auth/termsAgreement";
 
 /** Signup agreements: one "Agree to all" switch over the required and optional items. */
 export default function TermsScreen() {
   const { t } = useT();
+  const { returnTo } = useLocalSearchParams<{ returnTo?: string }>();
   const [agreed, setAgreed] = useState<TermsState>({ terms: false, privacy: false, marketing: false });
   const labels: Record<(typeof TERMS_ITEMS)[number], string> = {
     terms: t("signupFlow.terms.terms"),
@@ -34,7 +36,7 @@ export default function TermsScreen() {
       </View>
       <Txt variant="caption" dim>{t("signupFlow.terms.hint")}</Txt>
       <Button label={t("signupFlow.terms.next")} disabled={!requiredAgreed(agreed)}
-        onPress={() => router.push("/(auth)/verify-email")} />
+        onPress={() => router.replace(returnTo ? (safeReturnTo(returnTo) as never) : ("/(shop)/style-quiz/style" as never))} />
     </Screen>
   );
 }

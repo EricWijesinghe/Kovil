@@ -8,6 +8,7 @@ import { getSignInOptions, requestEmailOtp, requestPhoneOtp, signInWithPassword,
 import { useT } from "../i18n";
 import { useSession } from "../session/SessionProvider";
 import { AgeBlock } from "./AgeBlock";
+import { isPasswordFieldError, isTakenCode, takenAction, type TakenCode } from "./authErrors";
 import { SocialSignIn } from "./SocialSignIn";
 import { ForgotPassword } from "./ForgotPassword";
 import { PasswordRules } from "./PasswordRules";
@@ -36,6 +37,8 @@ export function AuthForm({ intent, returnTo }: { intent: Intent; returnTo?: stri
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | undefined>(undefined);
+  const [passwordError, setPasswordError] = useState<string | undefined>(undefined);
+  const [taken, setTaken] = useState<TakenCode | undefined>(undefined);
   const [kakaoClientId, setKakaoClientId] = useState<string | null>(null);
 
   // Dormant by default: a failed options call leaves Kakao hidden rather than blocking sign-in.
@@ -44,13 +47,22 @@ export function AuthForm({ intent, returnTo }: { intent: Intent; returnTo?: stri
     getSignInOptions().then((o) => setKakaoClientId(o.kakaoClientId)).catch(() => setKakaoClientId(null));
   }, [intent]);
 
+  const clearErrors = () => {
+    setError(undefined);
+    setPasswordError(undefined);
+    setTaken(undefined);
+  };
+
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
-    setError(undefined);
+    clearErrors();
     try {
       await fn();
     } catch (e) {
-      setError(t(errorKey(e)));
+      const code = e instanceof ApiError ? e.code : "GENERIC";
+      if (isPasswordFieldError(code)) setPasswordError(t(`auth.error.${code}`));
+      else if (isTakenCode(code)) setTaken(code);
+      else setError(t(errorKey(e)));
     } finally {
       setBusy(false);
     }
@@ -78,15 +90,19 @@ export function AuthForm({ intent, returnTo }: { intent: Intent; returnTo?: stri
         if (!isEmail(email) || !isPassword(password)) return setError(t("auth.error.PASSWORD_TOO_SHORT"));
         if (!isBirthDate(birthDate)) return setError(t("auth.error.AGE_RESTRICTED"));
         if (!terms || !privacy) return setError(t("auth.error.CONSENT_REQUIRED"));
-        return signIn(() =>
-          signUpWithPassword({
-            email,
-            password,
-            name: name.trim(),
-            birthDate,
-            consents: { terms, privacy, marketing, termsVersion: TERMS_VERSION },
-          }),
-        );
+        return run(async () => {
+          start(
+            await signUpWithPassword({
+              email,
+              password,
+              name: name.trim(),
+              birthDate,
+              consents: { terms, privacy, marketing, termsVersion: TERMS_VERSION },
+            }),
+          );
+          // C-09: the inbox comes before terms; the emailed link is what verifies the address.
+          router.replace({ pathname: "/(auth)/verify-email", params: { email: email.trim(), returnTo: returnTo ?? "" } } as never);
+        });
       }
       // Sign-in only checks presence: older accounts must not be locked out by a later length rule.
       if (!isEmail(email) || password.length === 0) return setError(t("auth.error.CREDENTIALS_INVALID"));
@@ -110,12 +126,12 @@ export function AuthForm({ intent, returnTo }: { intent: Intent; returnTo?: stri
       {intent === "in" ? <SocialSignIn kakaoClientId={kakaoClientId} onEmail={() => setMethod("password")} /> : null}
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
         {(["password", "emailOtp", "phoneOtp"] as const).map((m) => (
-          <Chip key={m} label={t(`auth.method.${m}`)} selected={method === m} onPress={() => { setMethod(m); setSent(false); setError(undefined); }} />
+          <Chip key={m} label={t(`auth.method.${m}`)} selected={method === m} onPress={() => { setMethod(m); setSent(false); clearErrors(); }} />
         ))}
       </View>
       {isPasswordUp ? <Field label={t("auth.name")} value={name} onChangeText={setName} autoComplete="name" /> : null}
       {method !== "phoneOtp" ? <Field label={t("auth.email")} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" /> : null}
-      {method === "password" ? <Field label={t("auth.password")} value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" /> : null}
+      {method === "password" ? <Field label={t("auth.password")} value={password} onChangeText={(v) => { setPassword(v); setPasswordError(undefined); }} secureTextEntry autoComplete="password" error={passwordError} /> : null}
       {isPasswordUp ? <PasswordRules password={password} /> : null}
       {method === "password" && intent === "in" ? (
         <Press onPress={() => setForgot(true)} accessibilityRole="link">
@@ -136,12 +152,30 @@ export function AuthForm({ intent, returnTo }: { intent: Intent; returnTo?: stri
       {method === "phoneOtp" ? <Field label={t("auth.phone")} value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoComplete="tel" /> : null}
       {method !== "password" && sent ? <Field label={t("auth.code")} value={code} onChangeText={setCode} keyboardType="number-pad" maxLength={6} /> : null}
       {error ? <Txt variant="caption" tone={color.danger}>{error}</Txt> : null}
+      {taken ? <TakenCard code={taken} onKakao={() => router.replace("/(auth)/sign-in")} onEmailCode={() => { setMethod("emailOtp"); setSent(false); clearErrors(); }} /> : null}
       {method === "password" ? (
         <Button label={title} onPress={submit} busy={busy} />
       ) : sent ? (
         <Button label={t("auth.verify")} onPress={submit} busy={busy} />
       ) : (
         <Button label={t("auth.sendCode")} onPress={sendCode} busy={busy} />
+      )}
+    </GlassCard>
+  );
+}
+
+/** Existing account: offer only the login it was created with (C-10). */
+function TakenCard({ code, onKakao, onEmailCode }: { code: TakenCode; onKakao: () => void; onEmailCode: () => void }) {
+  const { t } = useT();
+  const action = takenAction(code);
+  return (
+    <GlassCard style={{ padding: space.md, gap: space.sm }}>
+      <Txt variant="body">{t("auth.taken.title")}</Txt>
+      <Txt variant="caption" dim>{t(`auth.error.${code}`)}</Txt>
+      {action === "kakao" ? (
+        <Button kind="glass" label={t("auth.taken.kakao")} onPress={onKakao} />
+      ) : (
+        <Button kind="glass" label={t("auth.taken.emailCode")} onPress={onEmailCode} />
       )}
     </GlassCard>
   );
