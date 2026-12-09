@@ -47,7 +47,10 @@ public class SellerSettlementController {
       @RequestParam(required = false) LocalDate to) {
     StatementPeriod period = StatementPeriod.resolve(from, to, clock);
     return query.statement(
-        settlementSeller(authentication), period.from(), period.to(), LINE_LIMIT);
+        access.requireSeller(Actor.from(authentication).userId(), SELLER_SETTLEMENT_READ),
+        period.from(),
+        period.to(),
+        LINE_LIMIT);
   }
 
   @GetMapping("/statement.csv")
@@ -59,16 +62,14 @@ public class SellerSettlementController {
     StatementPeriod period = StatementPeriod.resolve(from, to, clock);
     SettlementStatementView view =
         query.statement(
-            settlementSeller(authentication), period.from(), period.to(), Integer.MAX_VALUE);
+            access.requireSeller(Actor.from(authentication).userId(), SELLER_SETTLEMENT_READ),
+            period.from(),
+            period.to(),
+            Integer.MAX_VALUE);
     return ResponseEntity.ok()
         .contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))
         // Fixed filename: the period comes from request params and must not reach a header.
         .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"seller-settlement.csv\"")
         .body(StatementCsv.render(view));
-  }
-
-  /** Seller id whose statement the caller may read (seller:settlement:read); otherwise 403. */
-  private long settlementSeller(Authentication authentication) {
-    return access.requireSeller(Actor.from(authentication).userId(), SELLER_SETTLEMENT_READ);
   }
 }

@@ -1,6 +1,9 @@
 import { createOpsApi } from "./ops";
 import type { ApiClient } from "./client";
 
+// ops.ts reads the API base from instance at import; tests have no VITE_API_BASE_URL.
+vi.mock("./instance", () => ({ env: { apiBase: "http://localhost" } }));
+
 describe("ops.rejectDocument", () => {
   it("posts the reason to the per-document reject endpoint", async () => {
     const send = vi.fn(async () => undefined);

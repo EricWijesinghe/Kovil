@@ -50,7 +50,8 @@ public class SellerPayoutController {
   @GetMapping("/balance")
   @PreAuthorize("isAuthenticated()")
   public BalanceView balance(Authentication authentication) {
-    long sellerId = settlementSeller(authentication);
+    long sellerId =
+        access.requireSeller(Actor.from(authentication).userId(), SELLER_SETTLEMENT_READ);
     return balances.balance(sellerId);
   }
 
@@ -70,12 +71,8 @@ public class SellerPayoutController {
   @GetMapping("/payouts")
   @PreAuthorize("isAuthenticated()")
   public List<PayoutView> payouts(Authentication authentication) {
-    long sellerId = settlementSeller(authentication);
+    long sellerId =
+        access.requireSeller(Actor.from(authentication).userId(), SELLER_SETTLEMENT_READ);
     return payouts.listForSeller(sellerId);
-  }
-
-  /** Seller id whose settlement the caller may read (seller:settlement:read); otherwise 403. */
-  private long settlementSeller(Authentication authentication) {
-    return access.requireSeller(Actor.from(authentication).userId(), SELLER_SETTLEMENT_READ);
   }
 }
