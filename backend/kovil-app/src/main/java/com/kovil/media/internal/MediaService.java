@@ -14,6 +14,7 @@ import com.kovil.shared.security.Actor;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -111,6 +112,20 @@ public class MediaService implements MediaApi {
         .filter(MediaViews::isPublicReady)
         .map(views::publicView)
         .toList();
+  }
+
+  @Override
+  public Map<UUID, String> signedUrls(MediaPurpose purpose, List<UUID> ids) {
+    if (ids.isEmpty()) {
+      return Map.of();
+    }
+    Map<UUID, String> urls = new HashMap<>();
+    for (MediaRow row : repo.findByIds(ids)) {
+      if (row.purpose() == purpose && isReady(row)) {
+        urls.put(row.id(), views.asset(row).urls().get("large"));
+      }
+    }
+    return urls;
   }
 
   private MediaRow owned(long ownerId, UUID id) {

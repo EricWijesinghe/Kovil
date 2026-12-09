@@ -10,6 +10,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.kovil.media.api.MediaApi;
 import com.kovil.payment.api.PaymentApi;
 import com.kovil.payment.api.RefundAccountBody;
 import com.kovil.returns.api.ReturnDtos.CreateReturnRequest;
@@ -49,7 +50,7 @@ class ReturnServiceRefundAccountTest {
     payments = mock(PaymentApi.class);
     cipher = mock(FieldCipher.class);
     Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
-    service = new ReturnService(repo, payments, cipher, clock);
+    service = new ReturnService(repo, payments, cipher, clock, mock(MediaApi.class));
     ReturnLine line =
         new ReturnLine(
             LINE,
