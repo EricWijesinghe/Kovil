@@ -1,0 +1,24 @@
+{
+  "promo": {
+    "review": {
+      "title": "Seller coupons",
+      "subtitle": "Coupons in progress. Rows above 70% are marked in red.",
+      "empty": "No seller coupons in progress.",
+      "stop": "Stop",
+      "confirmStop": "Confirm stop",
+      "stopBody": "Stops new issuance only. Coupons already received can be used until their expiry.",
+      "stopped": "New issuance stopped.",
+      "loadFailed": "Could not load seller coupons.",
+      "percentOff": "{{percent}}% off",
+      "highRate": "Above 70%"
+    },
+    "duplicate": {
+      "title": "Duplicate rules",
+      "label": "Use seller and Kovil coupons together",
+      "on": "On",
+      "off": "Off",
+      "saved": "Duplicate rule saved.",
+      "saveFailed": "Could not save the rule. Try again."
+    }
+  }
+}

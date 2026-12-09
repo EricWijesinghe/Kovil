@@ -7,8 +7,8 @@ import { readStoredLocale, writeStoredLocale } from "./localeChoice";
 
 import pendingEn from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.en.json";
 import pendingKo from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.ko.json";
-import sellerCouponsEn from "@kovil/i18n/locales/pending/p2-growth-seller-coupons.en.json";
-import sellerCouponsKo from "@kovil/i18n/locales/pending/p2-growth-seller-coupons.ko.json";
+import promoKeysEn from "@kovil/i18n/locales/pending/p2-growth-promo-keys.en.json";
+import promoKeysKo from "@kovil/i18n/locales/pending/p2-growth-promo-keys.ko.json";
 import categoryEn from "@kovil/i18n/locales/pending/c1-browse-pdp-03-category-sort-filter.en.json";
 import categoryKo from "@kovil/i18n/locales/pending/c1-browse-pdp-03-category-sort-filter.ko.json";
 import couponsEn from "@kovil/i18n/locales/pending/p2-growth-coupons.en.json";
@@ -41,8 +41,8 @@ function flattenAll(parts: Record<string, unknown>[]): Dict {
 }
 
 const BUILTIN: Partial<Record<Locale, Dict>> = {
-  en: flattenAll([en, pendingEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, quizEn, signupEn, authEn, sellerCouponsEn, pointsModelEn, chatUiEn, buyerChatEn, optionsShareChatEn]),
-  ko: flattenAll([ko, pendingKo, categoryKo, couponsKo, wishlistKo, searchKo, browseSearchKo, quizKo, signupKo, authKo, sellerCouponsKo, pointsModelKo, chatUiKo, buyerChatKo, optionsShareChatKo]),
+  en: flattenAll([en, pendingEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, quizEn, signupEn, authEn, promoKeysEn, pointsModelEn, chatUiEn, buyerChatEn, optionsShareChatEn]),
+  ko: flattenAll([ko, pendingKo, categoryKo, couponsKo, wishlistKo, searchKo, browseSearchKo, quizKo, signupKo, authKo, promoKeysKo, pointsModelKo, chatUiKo, buyerChatKo, optionsShareChatKo]),
 };
 // Cart, coupon and address strings load after mount, not in the eager dictionary (web bundle budget).
 const DEFERRED: Record<"en" | "ko", () => Promise<{ default: Record<string, unknown> }>> = {

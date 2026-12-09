@@ -63,27 +63,5 @@
     "minOrderNote": "{{amount}} 이상",
     "noMinOrder": "최소 주문 금액 없음",
     "maxNote": "최대 {{amount}}"
-  },
-  "promo": {
-    "review": {
-      "title": "판매자 쿠폰",
-      "subtitle": "진행 중인 쿠폰이에요. 70%를 넘는 행은 빨간색으로 표시돼요.",
-      "empty": "진행 중인 판매자 쿠폰이 없어요.",
-      "stop": "중지",
-      "confirmStop": "중지 확인",
-      "stopBody": "새 발급만 멈추고, 이미 받은 쿠폰은 기간까지 쓸 수 있어요.",
-      "stopped": "새 발급을 중지했어요.",
-      "loadFailed": "판매자 쿠폰을 불러오지 못했어요.",
-      "percentOff": "{{percent}}% 할인",
-      "highRate": "70% 초과"
-    },
-    "duplicate": {
-      "title": "중복 적용 규칙",
-      "label": "판매자 쿠폰과 코빌 쿠폰 함께 사용",
-      "on": "켜짐",
-      "off": "꺼짐",
-      "saved": "중복 적용 규칙을 저장했어요.",
-      "saveFailed": "규칙을 저장하지 못했어요. 다시 시도해 주세요."
-    }
   }
 }

@@ -12,12 +12,14 @@ const SELLER_FRAGMENTS: Record<"en" | "ko", Loader[]> = {
   en: [
     () => import("@kovil/i18n/locales/pending/seller-pc-shell.en.json"),
     () => import("@kovil/i18n/locales/pending/p2-seller-solution-integration.en.json"),
+    () => import("@kovil/i18n/locales/pending/p2-growth-seller-coupons.en.json"),
     () => import("@kovil/i18n/locales/pending/p2-seller-mobile-chat-claims.en.json"),
     () => import("@kovil/i18n/locales/pending/s23-s25-seller-cancel-chat.en.json"),
   ],
   ko: [
     () => import("@kovil/i18n/locales/pending/seller-pc-shell.ko.json"),
     () => import("@kovil/i18n/locales/pending/p2-seller-solution-integration.ko.json"),
+    () => import("@kovil/i18n/locales/pending/p2-growth-seller-coupons.ko.json"),
     () => import("@kovil/i18n/locales/pending/p2-seller-mobile-chat-claims.ko.json"),
     () => import("@kovil/i18n/locales/pending/s23-s25-seller-cancel-chat.ko.json"),
   ],
