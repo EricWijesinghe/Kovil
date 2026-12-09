@@ -1,0 +1,19 @@
+{
+  "points.kind.EARN_REVIEW": "Review reward",
+  "points.kind.EARN_OOTD": "OOTD reward",
+  "points.kind.EARN_COMMENT": "Comment reward",
+  "points.kind.EARN_REFERRAL": "Referral reward",
+  "points.kind.EARN_PRICE_PROTECTION": "Price protection refund",
+  "points.earnTable.title": "How to earn points",
+  "points.earnTable.review": "Review",
+  "points.earnTable.photoReview": "Photo review",
+  "points.earnTable.ootd": "OOTD post",
+  "points.earnTable.comment": "Comment",
+  "points.earnTable.amount": "{points}P",
+  "points.filter.all": "All",
+  "points.filter.earned": "Earned",
+  "points.filter.used": "Used",
+  "points.filter.expired": "Expired",
+  "points.valueNote": "1P = KRW 1",
+  "points.minUseNote": "Use from {points}P"
+}

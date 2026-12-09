@@ -26,6 +26,13 @@ export const listPosts = (token: string | null, kind: PostKind, cursor?: string 
   return apiRequest<CursorPage<CommunityPost>>(`/v1/community/posts?${params.toString()}`, { token: token ?? undefined });
 };
 
+/** The caller's own posts, including hidden ones so moderation is visible. */
+export const listMyPosts = (token: string, cursor?: string | null) => {
+  const params = new URLSearchParams();
+  if (cursor) params.set("cursor", cursor);
+  const qs = params.toString();
+  return apiRequest<CursorPage<CommunityPost>>(`/v1/community/posts/mine${qs ? `?${qs}` : ""}`, { token });
+};
 /** Posts a buyer question: a QUESTION post with no photo or product tags. Writes need a token. */
 export const createCommunityQuestion = (token: string, body: string) =>
   apiRequest<{ id: string }>("/v1/community/posts", {

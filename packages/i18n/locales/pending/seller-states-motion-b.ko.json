@@ -1,0 +1,8 @@
+{
+  "sellerCoupons": {
+    "retry": "다시 시도"
+  },
+  "sellerStaff": {
+    "empty": "아직 등록된 직원이 없어요."
+  }
+}
