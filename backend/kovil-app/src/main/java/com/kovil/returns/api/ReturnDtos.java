@@ -8,6 +8,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.util.List;
@@ -56,6 +57,32 @@ public final class ReturnDtos {
       String returnAddress,
       /** Return shipping fee the buyer pays (KRW), set once the claim is approved. */
       Long returnFeeKrw) {}
+
+  /**
+   * A-16 discretionary (직권) refund on a help-requested claim; finance approves before money moves.
+   */
+  public record DiscretionaryRefundView(
+      UUID id,
+      UUID returnId,
+      UUID orderId,
+      long amountKrw,
+      String reason,
+      String status,
+      long requestedBy,
+      Instant requestedAt,
+      Long decidedBy,
+      Instant decidedAt,
+      String decisionNote) {}
+
+  public record DiscretionaryRefundRequest(
+      @Positive long amountKrw, @NotBlank @Size(max = 500) String reason) {}
+
+  public record DiscretionaryDecision(@Size(max = 500) String note) {
+    /** Trimmed note, or null when none was sent. */
+    public String cleanNote() {
+      return note == null ? null : note.trim();
+    }
+  }
 
   public record RejectRequest(@NotBlank @Size(max = 500) String reason) {}
 

@@ -16,7 +16,7 @@ export function SaveBar(props: SaveBarProps) {
   const { changeCount, errorCount, busy, schedule, onScheduleChange, onReview, onDiscard } = props;
   const blocked = changeCount === 0 || errorCount > 0 || schedule.error !== null || busy;
   return (
-    <div role="region" aria-label={t("cc.save.region")} className="sticky bottom-0 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white/90 p-3 shadow-[0_-1px_0_rgba(60,60,67,0.16)] backdrop-blur">
+    <div role="region" aria-label={t("cc.save.region")} className="sticky bottom-0 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white/90 p-3  ">
       <p className="text-sm text-[#515157]" aria-live="polite">{t("cc.save.count", { count: changeCount })}</p>
       <div className="flex flex-wrap items-center gap-3">
         <SchedulePicker onChange={onScheduleChange} />

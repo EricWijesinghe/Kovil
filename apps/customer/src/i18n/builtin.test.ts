@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BUILTIN } from "./builtin";
+import { BUILTIN } from "./index";
 import { translate } from "./resolve";
 
 describe("bundled claim copy (C-58, C-57)", () => {

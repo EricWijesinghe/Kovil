@@ -1,5 +1,6 @@
 package com.kovil.likes.internal;
 
+import com.kovil.likes.api.LikesDtos.LikeCount;
 import com.kovil.likes.api.LikesDtos.LikeState;
 import com.kovil.likes.api.LikesDtos.LikedProduct;
 import com.kovil.shared.ratelimit.RateLimiter;
@@ -58,6 +59,11 @@ public class LikeService {
         page.items().stream().map(LikeService::view).toList(), page.nextCursor());
   }
 
+  @Transactional(readOnly = true)
+  public LikeCount count(long userId) {
+    return new LikeCount(repo.countLiked(userId));
+  }
+
   private static LikedProduct view(LikedRow r) {
     return new LikedProduct(
         r.productId(),
@@ -66,6 +72,8 @@ public class LikeService {
         r.status(),
         r.likeCount(),
         r.likedAt(),
-        r.compareAtKrw());
+        r.compareAtKrw(),
+        r.thumbnailUrl(),
+        r.soldOut());
   }
 }

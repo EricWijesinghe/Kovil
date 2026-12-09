@@ -90,7 +90,12 @@ class LikeRepository {
     return jdbc.sql(
             """
             SELECT pl.id AS like_id, pl.created_at, p.public_id, p.title, p.price_krw,
-                   p.status, p.like_count, p.compare_at_krw
+                   p.status, p.like_count, p.compare_at_krw,
+                   (SELECT i.url FROM product_images i WHERE i.product_id = p.id
+                     ORDER BY i.sort, i.id LIMIT 1) AS thumb,
+                   NOT EXISTS (SELECT 1 FROM product_variant v
+                                 JOIN inventory_level il ON il.sku_id = v.id
+                                WHERE v.product_id = p.id AND il.on_hand - il.reserved > 0) AS sold_out
               FROM product_like pl
               JOIN products p ON p.id = pl.product_id
              WHERE pl.user_id = :uid AND pl.id < :after
@@ -110,7 +115,16 @@ class LikeRepository {
                     rs.getString("status"),
                     rs.getLong("like_count"),
                     rs.getTimestamp("created_at").toInstant(),
-                    rs.getObject("compare_at_krw", Long.class)))
+                    rs.getObject("compare_at_krw", Long.class),
+                    rs.getString("thumb"),
+                    rs.getBoolean("sold_out")))
         .list();
+  }
+
+  long countLiked(long userId) {
+    return jdbc.sql("SELECT count(*) FROM product_like WHERE user_id = :uid")
+        .param("uid", userId)
+        .query(Long.class)
+        .single();
   }
 }
