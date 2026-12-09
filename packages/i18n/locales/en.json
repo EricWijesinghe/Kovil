@@ -568,6 +568,9 @@
       "save": "Save new password",
       "done": "Password updated. Log in with your new password.",
       "login": "Go to log in"
+    },
+    "gate": {
+      "offer": "Sign up and get 20% off your first order"
     }
   },
   "seller": {
@@ -796,7 +799,8 @@
     "trackingNo": "Tracking number",
     "errorCarrier": "Use 2–32 lowercase letters, digits or underscores.",
     "errorTracking": "Use 4–40 letters, digits or hyphens.",
-    "sellerCount": "{count} seller(s)"
+    "sellerCount": "{count} seller(s)",
+    "payAmount": "Pay {amount}"
   },
   "pay": {
     "title": "Payouts",
@@ -1340,7 +1344,9 @@
       "virtualAccount": "Virtual account",
       "tossPay": "Toss Pay",
       "kakaoPay": "KakaoPay",
-      "naverPay": "Naver Pay"
+      "naverPay": "Naver Pay",
+      "overseasCard": "Overseas card",
+      "koreanCard": "Korean card"
     },
     "va": {
       "title": "Transfer to complete your order",
@@ -1354,6 +1360,17 @@
     },
     "trust": {
       "line": "Payments are processed securely by TossPayments."
+    },
+    "notice": {
+      "krwCharge": "Charged in KRW. Your card company may add an exchange rate and overseas fee.",
+      "krwRefund": "Refunds also go back in KRW, so the amount in your currency may differ.",
+      "koreanId": "The next screen is in Korean. We will show you what to tap first.",
+      "bank": "Transfer to the account shown after you order.",
+      "refundTitle": "Refund timing and cancel receipt",
+      "refundStep1": "1. Once the cancel or refund is approved, we cancel right away.",
+      "refundStep2": "2. Your bank posts the refund within 3–10 business days.",
+      "refundStep3": "3. Still not shown after 10 business days? Contact us with the cancel receipt.",
+      "receipt": "We send a cancellation receipt with the approval number."
     }
   },
   "points": {
