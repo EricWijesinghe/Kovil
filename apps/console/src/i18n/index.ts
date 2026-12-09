@@ -3,8 +3,30 @@ type Dict = Record<string, unknown>;
 
 const modules = import.meta.glob<Dict>("../../../../packages/i18n/locales/*.json", { import: "default", eager: true });
 
+// Console-only keys (review, delete, fee table) live in packages/i18n/console so the customer bundle does not ship them.
+const overlays = import.meta.glob<Dict>("../../../../packages/i18n/console/*.json", { import: "default", eager: true });
+
+const fileName = (path: string): string => path.split("/").pop()!.replace(".json", "");
+
+const isObject = (value: unknown): value is Dict => typeof value === "object" && value !== null && !Array.isArray(value);
+
+/** Deep merge without mutating either side; overlay wins on leaf conflicts. */
+const mergeDict = (base: Dict, overlay: Dict): Dict =>
+  Object.fromEntries(
+    [...new Set([...Object.keys(base), ...Object.keys(overlay)])].map((key) => {
+      const b = base[key];
+      const o = overlay[key];
+      return [key, isObject(b) && isObject(o) ? mergeDict(b, o) : (o ?? b)];
+    }),
+  );
+
+const OVERLAYS: Record<string, Dict> = Object.fromEntries(Object.entries(overlays).map(([path, dict]) => [fileName(path), dict]));
+
 const DICTS: Record<string, Dict> = Object.fromEntries(
-  Object.entries(modules).map(([path, dict]) => [path.split("/").pop()!.replace(".json", ""), dict]),
+  Object.entries(modules).map(([path, dict]) => {
+    const name = fileName(path);
+    return [name, OVERLAYS[name] ? mergeDict(dict, OVERLAYS[name]) : dict];
+  }),
 );
 
 const RTL = new Set(["ar", "ur"]);

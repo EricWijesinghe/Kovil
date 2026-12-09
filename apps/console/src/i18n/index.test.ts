@@ -1,6 +1,13 @@
 import { LOCALES, directionFor, format, initialLocale, resolveLocale, translate } from "./index";
 
 describe("i18n", () => {
+  it("merges console-only overlay keys without dropping shared ones", () => {
+    expect(translate("en", "review.tabReported")).toBe("Reported products");
+    expect(translate("ko", "fees.col.category")).toBe("카테고리");
+    expect(translate("en", "fees.title")).toBe("Fees");
+    expect(translate("en", "productDelete.open")).toBe("Delete");
+  });
+
   it("uses en fallback for unknown locales and keeps regional ko-like tags", () => {
     expect(resolveLocale("xx")).toBe("en");
     expect(resolveLocale("ko-KR")).toBe("ko");

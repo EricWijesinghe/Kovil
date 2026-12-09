@@ -31,6 +31,12 @@ class InboxLinksTest {
   }
 
   @Test
+  void takedownNoticeDeepLinksToTheSellerDeletedScreen() {
+    assertThat(InboxLinks.deepLink(TemplateKey.PRODUCT_TAKEN_DOWN, Map.of("productId", "p-1")))
+        .isEqualTo("/(seller)/products/deleted/p-1");
+  }
+
+  @Test
   void marketingNoticeIsDealWithHomeLink() {
     assertThat(InboxLinks.kindFor(TemplateKey.MARKETING_NOTICE)).isEqualTo(InboxKind.DEAL);
     assertThat(InboxLinks.deepLink(TemplateKey.MARKETING_NOTICE, Map.of())).isEqualTo("/");

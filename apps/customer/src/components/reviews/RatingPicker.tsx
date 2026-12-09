@@ -13,7 +13,7 @@ export function RatingPicker({ value, onChange }: { value: number; onChange: (n:
       {Array.from({ length: MAX_STARS }, (_, i) => i + 1).map((n) => (
         <Press key={n} onPress={() => onChange(n)} accessibilityRole="radio" accessibilityLabel={t("reviews.stars", { rating: n })}
           accessibilityState={{ selected: value === n }} haptic="light">
-          <Ionicons name={n <= value ? "star" : "star-outline"} size={32} color={color.saffron} />
+          <Ionicons name={n <= value ? "star" : "star-outline"} size={32} color={color.warning.bg} />
         </Press>
       ))}
     </View>

@@ -31,7 +31,7 @@ export function Shell({ me }: { me: Me }) {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-50 glass p-2">
         {t("cn.skip")}
       </a>
-      <aside className="flex flex-col gap-3 bg-console-side p-3 text-console-side-text md:sticky md:top-0 md:h-dvh md:w-60 md:shrink-0">
+      <aside className="m-3 flex flex-col gap-3 rounded-2xl bg-console-side p-3 text-console-side-text md:sticky md:top-3 md:h-[calc(100dvh-1.5rem)] md:w-60 md:shrink-0">
         <div className="flex items-center gap-2.5 border-b border-console-side-line px-2 pb-3 pt-1">
           <KovilWordmark />
           <AdminChip />
