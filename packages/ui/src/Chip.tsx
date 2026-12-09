@@ -5,8 +5,8 @@ import { Txt } from "./Txt";
 import { color, radius, space } from "./tokens";
 
 /** Filter chip. Selected is the pink selection wash (ADR-030 rev.6); unselected is flat, not glass. */
-export function Chip({ label, icon, selected, onPress }: {
-  label: string; icon?: keyof typeof Ionicons.glyphMap; selected?: boolean; onPress?: (() => void) | undefined;
+export function Chip({ label, icon, selected, onPress, strike }: {
+  label: string; icon?: keyof typeof Ionicons.glyphMap; selected?: boolean; onPress?: (() => void) | undefined; strike?: boolean;
 }) {
   const fg = selected ? color.brand.onBg : color.text;
   return (
@@ -14,7 +14,7 @@ export function Chip({ label, icon, selected, onPress }: {
       <View style={[styles.pad, selected ? styles.on : styles.off]}>
         <View style={styles.row}>
           {icon ? <Ionicons name={icon} size={15} color={fg} /> : null}
-          <Txt variant="caption" tone={fg} style={{ fontWeight: "600" }}>{label}</Txt>
+          <Txt variant="caption" tone={fg} style={[{ fontWeight: "600" }, strike ? styles.strike : null]}>{label}</Txt>
         </View>
       </View>
     </Press>
@@ -35,5 +35,6 @@ const styles = StyleSheet.create({
   pad: { paddingVertical: space.sm, paddingHorizontal: space.md + 2, borderRadius: radius.pill },
   on: { backgroundColor: color.brand.bg },
   off: { backgroundColor: color.solidGlass, borderWidth: 1, borderColor: color.solidGlassBorder },
+  strike: { textDecorationLine: "line-through" },
   badge: { alignSelf: "flex-start", borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: 2 },
 });

@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Button, Glass, GlassCard, Loading, Failed, Press, Price, Screen, Txt, color, formatKrw, radius, space, tap } from "@kovil/ui";
+import { Button, Glass, GlassCard, GlassSheet, Loading, Failed, Press, Price, Screen, Txt, color, formatKrw, radius, space, tap } from "@kovil/ui";
 import { ProductCouponSheet } from "../../../src/coupons/ProductCouponSheet";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
@@ -9,6 +9,7 @@ import { useCart } from "../../../src/cart/CartProvider";
 import { findVariant, firstInStock, sizesOf } from "../../../src/catalog/variants";
 import { SizeChartSheet } from "../../../src/components/SizeChartSheet";
 import { VariantPicker } from "../../../src/components/VariantPicker";
+import { preferredSizeSystem, sizeLabel } from "../../../src/catalog/sizeConversion";
 import { ReviewsSection } from "../../../src/components/reviews/ReviewsSection";
 import { QnaSection } from "../../../src/qna/QnaSection";
 import { YouMayAlsoLike } from "../../../src/components/YouMayAlsoLike";
@@ -25,6 +26,7 @@ import { SellerBlock } from "../../../src/product/SellerBlock";
 import { StickyBuyBar } from "../../../src/product/StickyBuyBar";
 import { ProductBadges } from "../../../src/product/ProductBadges";
 import { ProductDetails } from "../../../src/product/ProductDetails";
+import { translationView } from "../../../src/product/translationView";
 import { ShareSheet } from "../../../src/share/ShareSheet";
 import { WEB_ORIGIN, buildShareUrl } from "../../../src/share/shareUrl";
 
@@ -50,6 +52,7 @@ export default function ProductScreen() {
   const p = q.product;
   const { token } = useSession();
   const [couponsOpen, setCouponsOpen] = useState(false);
+  const [optionOpen, setOptionOpen] = useState(false);
   const [showOriginal, setShowOriginal] = useState(false); // Translated view by default; the Details chip flips it
   // shortcut: ProductDetail has no sellerId in the schema yet (p2-growth-1 adds it); Follow stays hidden until then.
   const storeId = (p as (typeof p & { sellerId?: string }) | undefined)?.sellerId;
@@ -107,11 +110,11 @@ export default function ProductScreen() {
           title={p.title}
           priceLabel={formatKrw(p.priceKrw)}
         />
-        <ProductGallery images={showOriginal ? (p.originalImages ?? p.images) : p.images} width={imgW} title={p.title} heroId={p.id} />
+        <ProductGallery images={translationView(p, showOriginal).images} width={imgW} title={p.title} heroId={p.id} />
         <GlassCard style={{ padding: space.xl, gap: space.md }}>
           <ProductBadges isNew={!!p.isNew} isBest={!!p.isBest} />
           <Txt variant="caption" faint>{p.brand}</Txt>
-          <Txt variant="title">{showOriginal ? (p.originalTitle ?? p.title) : p.title}</Txt>
+          <Txt variant="title">{translationView(p, showOriginal).title}</Txt>
           <Price krw={p.priceKrw} compareAtKrw={p.compareAtKrw} size="display" />
           <Button label={t("coupon.product.button")} kind="glass" icon="ticket-outline" onPress={() => setCouponsOpen(true)} />
           <SellerBlock seller={p.seller} storeId={storeId} token={token ?? null} />
@@ -120,13 +123,17 @@ export default function ProductScreen() {
           <HeartButton productId={p.id} token={token} />
         </GlassCard>
         <GlassCard>
-          <VariantPicker product={p} size={size} color={colorName} onSize={(s) => { setSize(s); setColorName(firstInStock(p, s)?.color ?? colorName); }} onColor={setColorName} />
+          <Button kind="glass" icon="options-outline" label={`${sizeLabel(p.sizeReference, size, preferredSizeSystem())} / ${colorName}`} onPress={() => setOptionOpen(true)} />
           <Txt variant="caption" tone={!canBuy ? color.danger : low ? color.urgency.text : color.success}>
             {!canBuy ? t("shop.soldOut") : low ? t("shop.lowStock", { count: stock }) : t("shop.inStock", { count: stock })}
           </Txt>
           {!canBuy ? <StockAlertButton productId={p.id} token={token} /> : null}
-          <SizeChartSheet rows={p.sizeChart} />
+          <SizeChartSheet rows={p.sizeChart} refs={p.sizeReference} />
         </GlassCard>
+        <GlassSheet visible={optionOpen} onClose={() => setOptionOpen(false)}>
+          <VariantPicker product={p} size={size} color={colorName} onSize={(s) => { setSize(s); setColorName(firstInStock(p, s)?.color ?? colorName); }} onColor={setColorName} />
+          <Button kind="glass" label={t("shop.done")} onPress={() => setOptionOpen(false)} />
+        </GlassSheet>
         <ProductDetails product={p} showOriginal={showOriginal} onToggleOriginal={() => setShowOriginal((v) => !v)} />
         <ReviewsSection productId={p.id} />
         <QnaSection productId={p.id} />

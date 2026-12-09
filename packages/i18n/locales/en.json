@@ -2390,5 +2390,12 @@
       "PRICING_ERROR": "Pricing error",
       "OTHER": "Other"
     }
-  }
+  },
+    "pdp": {
+      "details": "Details",
+      "chip": {
+        "translated": "Translated · See original",
+        "original": "Original · See English"
+      }
+    }
 }
