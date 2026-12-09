@@ -11424,7 +11424,7 @@ components:
       required: [id, kind, category, title, body, createdAt, read]
       properties:
         id: {type: string, format: uuid}
-        kind: {type: string, enum: [ORDER, QNA_ANSWER, DEAL, FOLLOWED_SHOP]}
+        kind: {type: string, enum: [ORDER, QNA_ANSWER, DEAL, FOLLOWED_SHOP, REFUND]}
         category: {type: string, enum: [SERVICE, MARKETING]}
         title: {type: string}
         body: {type: string}

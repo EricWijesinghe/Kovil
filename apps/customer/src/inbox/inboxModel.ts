@@ -3,7 +3,7 @@ import type { IconName } from "@kovil/ui";
 /** Inbox wire shapes and pure list helpers. Mirrors notify InboxDtos; no I/O here. */
 export type InboxItem = {
   id: string;
-  kind: "ORDER" | "QNA_ANSWER" | "DEAL" | "FOLLOWED_SHOP";
+  kind: "ORDER" | "QNA_ANSWER" | "DEAL" | "FOLLOWED_SHOP" | "REFUND";
   category: "SERVICE" | "MARKETING";
   title: string;
   body: string;
@@ -22,6 +22,7 @@ export const KIND_ICON: Record<InboxItem["kind"], IconName> = {
   QNA_ANSWER: "chat",
   DEAL: "heart",
   FOLLOWED_SHOP: "star",
+  REFUND: "wallet",
 };
 
 /** Bell badge text: null hides the badge, values above the cap read "99+". */
