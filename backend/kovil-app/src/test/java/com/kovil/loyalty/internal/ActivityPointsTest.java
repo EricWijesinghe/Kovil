@@ -3,6 +3,7 @@ package com.kovil.loyalty.internal;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -12,6 +13,7 @@ import static org.mockito.Mockito.when;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -26,11 +28,11 @@ class ActivityPointsTest {
   private final LoyaltyLedger ledger = mock(LoyaltyLedger.class);
   private final LoyaltyLedgerRepository repo = mock(LoyaltyLedgerRepository.class);
   private final LoyaltyQueryRepository queries = mock(LoyaltyQueryRepository.class);
-  private final LoyaltyPointsProperties props =
-      new LoyaltyPointsProperties(false, null, null, null, null, null, null, null, null);
+  private final PointsPolicyStore policy = mock(PointsPolicyStore.class);
 
   private ActivityPoints activity(Clock clock) {
-    return new ActivityPoints(ledger, repo, queries, props, clock);
+    when(policy.current()).thenReturn(PointsPolicyTest.DEFAULTS);
+    return new ActivityPoints(ledger, repo, queries, policy, clock);
   }
 
   @Test
@@ -142,5 +144,17 @@ class ActivityPointsTest {
 
     assertThat(reclaimed).isFalse();
     verify(ledger, never()).reverseEarned(anyLong(), any(), anyLong());
+  }
+
+  @Test
+  void adminHideReclaimsOotdEarnedLongerAgoThanTheWindow() {
+    UUID post = UUID.randomUUID();
+    when(queries.earnedJournal(USER, LoyaltyLedger.EARN_OOTD, ActivityPoints.ootdKey(post)))
+        .thenReturn(Optional.of(new LoyaltyQueryRepository.EarnedJournal(1_000L, EARNED_AT)));
+    when(ledger.reverseEarned(eq(USER), anyString(), eq(1_000L))).thenReturn(true);
+    ActivityPoints points =
+        activity(Clock.fixed(EARNED_AT.plus(Duration.ofDays(400)), ZoneOffset.UTC));
+
+    assertThat(points.reclaimOotdHiddenByAdmin(USER, post)).isTrue();
   }
 }

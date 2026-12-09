@@ -129,7 +129,7 @@ jobs:
     needs: image
     if: needs.image.outputs.digest != ''
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 130
     permissions:
       actions: read
     steps:
@@ -141,7 +141,7 @@ jobs:
           set -u
           for wf in ci.yml codeql.yml; do
             result=""
-            for _ in $(seq 1 90); do
+            for _ in $(seq 1 360); do  # up to 2h: the shared runner queue can be long
               result=$(gh run list --workflow "$wf" --commit "$SHA" --json status,conclusion \
                 --jq '[.[] | select(.status=="completed")] | .[0].conclusion // empty' 2>/dev/null || true)
               [ -n "$result" ] && break

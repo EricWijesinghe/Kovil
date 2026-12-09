@@ -90,6 +90,95 @@ paths:
           $ref: '#/components/responses/Problem'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/auth/password/verify-email/confirm:
+    post:
+      operationId: confirmEmailVerification
+      summary: Mark the address verified from the sign-up email link (single use, 24 h)
+      tags:
+      - auth
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailLinkToken'
+      responses:
+        '204':
+          description: Verified
+        '400':
+          description: Link invalid or expired (code EMAIL_LINK_INVALID)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/auth/password/verify-email/resend:
+    post:
+      operationId: resendVerificationEmail
+      summary: Send a fresh verification link to the signed-in user (no-op when already verified)
+      tags:
+      - auth
+      responses:
+        '202':
+          description: Accepted; the email is sent when the account has one
+        '401':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/auth/password/reset:
+    post:
+      operationId: requestPasswordReset
+      summary: Email a single-use reset link (30 min). Always 202, whether or not the email has an account
+      tags:
+      - auth
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequest'
+      responses:
+        '202':
+          description: Accepted
+        '400':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/auth/password/reset/confirm:
+    post:
+      operationId: confirmPasswordReset
+      summary: Set a new password from a reset link. Ends all sessions for the account
+      tags:
+      - auth
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordReset'
+      responses:
+        '204':
+          description: Password replaced
+        '400':
+          description: Link invalid or expired (EMAIL_LINK_INVALID), or password too common (PASSWORD_BREACHED)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
   /v1/auth/password/sign-in:
     post:
       operationId: signInWithPassword
@@ -252,6 +341,152 @@ paths:
                 $ref: '#/components/schemas/Problem'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/auth/sign-in-options:
+    get:
+      operationId: getSignInOptions
+      summary: Client ids for the social sign-in buttons; null means the provider is dormant
+      tags:
+      - auth
+      security: []
+      responses:
+        '200':
+          description: Sign-in options
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInOptions'
+  /v1/auth/kakao/sign-in:
+    post:
+      operationId: signInWithKakao
+      summary: Sign in with a Kakao authorization code
+      tags:
+      - auth
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KakaoSignIn'
+      responses:
+        '200':
+          description: Session issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '401':
+          description: Token rejected (code INVALID_CREDENTIALS)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Email already has an account; sign in with email first (code EMAIL_TAKEN)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Per-IP social sign-in limit reached
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Kakao sign-in not configured (code SERVICE_UNAVAILABLE)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/auth/google/sign-in:
+    post:
+      operationId: signInWithGoogle
+      summary: Sign in with a Google id_token from the native SDK
+      tags:
+      - auth
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IdTokenSignIn'
+      responses:
+        '200':
+          description: Session issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '401':
+          description: Token rejected (code INVALID_CREDENTIALS)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Email already has an account; sign in with email first (code EMAIL_TAKEN)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Per-IP social sign-in limit reached
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Google sign-in not configured (code SERVICE_UNAVAILABLE)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/auth/apple/sign-in:
+    post:
+      operationId: signInWithApple
+      summary: Sign in with an Apple identity token from the native SDK
+      tags:
+      - auth
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IdTokenSignIn'
+      responses:
+        '200':
+          description: Session issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '401':
+          description: Token rejected (code INVALID_CREDENTIALS)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Email already has an account; sign in with email first (code EMAIL_TAKEN)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Per-IP social sign-in limit reached
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Apple sign-in not configured (code SERVICE_UNAVAILABLE)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /v1/auth/logout:
     post:
       operationId: logout
@@ -2579,6 +2814,12 @@ paths:
         description: Comma-separated lineId:qty pairs
         schema:
           type: string
+      - name: reason
+        in: query
+        required: false
+        description: Claim reason. Size fit and change of mind charge the buyer round-trip return shipping (shippingKrw) and deduct it from the refund.
+        schema:
+          $ref: '#/components/schemas/ReturnReason'
       responses:
         '200':
           description: Breakdown. The refund equals what completion of the same return refunds.
@@ -2714,6 +2955,33 @@ paths:
         '401':
           $ref: '#/components/responses/Problem'
         '403':
+          $ref: '#/components/responses/Problem'
+  /v1/seller/returns/{id}/pickup-info:
+    get:
+      operationId: getReturnPickupInfo
+      summary: Copy block for the return pickup (waybill, address, contact, memo, item) and the return shipping deducted from the refund
+      tags:
+      - returns
+      x-permission: seller:return:read
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Pickup info
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReturnPickupInfo'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
           $ref: '#/components/responses/Problem'
   /v1/seller/returns/{id}/approve:
     post:
@@ -6810,6 +7078,32 @@ components:
       properties:
         locale:
           $ref: '#/components/schemas/Lang'
+    EmailLinkToken:
+      type: object
+      required: [token]
+      properties:
+        token:
+          type: string
+          maxLength: 128
+    PasswordResetRequest:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 255
+    PasswordReset:
+      type: object
+      required: [token, password]
+      properties:
+        token:
+          type: string
+          maxLength: 128
+        password:
+          type: string
+          minLength: 10
+          maxLength: 128
     PasswordSignUp:
       type: object
       required:
@@ -6834,6 +7128,51 @@ components:
         turnstileToken:
           type: string
           maxLength: 2048
+    KakaoSignIn:
+      type: object
+      required:
+      - code
+      - redirectUri
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+          maxLength: 2048
+        redirectUri:
+          type: string
+          maxLength: 2048
+    IdTokenSignIn:
+      type: object
+      required:
+      - idToken
+      additionalProperties: false
+      properties:
+        idToken:
+          type: string
+          maxLength: 4096
+    SignInOptions:
+      type: object
+      required:
+      - kakaoClientId
+      - googleClientId
+      - appleClientId
+      additionalProperties: false
+      properties:
+        kakaoClientId:
+          type:
+          - string
+          - 'null'
+          description: Null while Kakao is dormant
+        googleClientId:
+          type:
+          - string
+          - 'null'
+          description: Null while Google is dormant
+        appleClientId:
+          type:
+          - string
+          - 'null'
+          description: Null while Apple is dormant
     PasswordSignIn:
       type: object
       required:
@@ -7144,6 +7483,26 @@ components:
         stock:
           type: integer
           minimum: 0
+    SizeReference:
+      type: object
+      required:
+      - size
+      - us
+      - eu
+      - uk
+      - jp
+      properties:
+        size:
+          type: string
+          description: Korean size, as the seller enters it
+        us:
+          type: string
+        eu:
+          type: string
+        uk:
+          type: string
+        jp:
+          type: string
     SizeRow:
       type: object
       required:
@@ -7226,6 +7585,24 @@ components:
         isBest:
           type: boolean
           description: Best-seller badge (false until a sales ranking exists)
+        description:
+          type: string
+          description: Translated for the request lang when available, else the Korean original
+        originalTitle:
+          type: string
+          description: Korean original title
+        originalDescription:
+          type: string
+          description: Korean original description
+        originalImages:
+          type: array
+          items:
+            type: string
+            format: uri
+          description: Original image URLs in display order
+        originalAvailable:
+          type: boolean
+          description: True when a translated text or image exists, so the client can show the original
         images:
           type: array
           items:
@@ -7239,6 +7616,11 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/SizeRow'
+        sizeReference:
+          type: array
+          description: Reference sizes in US/EU/UK/JP for the Korean sizes this product sells (for reference only)
+          items:
+            $ref: '#/components/schemas/SizeReference'
         seller:
           $ref: '#/components/schemas/SellerIdentity'
         modelInfo:
@@ -8828,6 +9210,7 @@ components:
       - WRONG_ITEM
       - NOT_AS_DESCRIBED
       - CHANGED_MIND
+      - ARRIVED_LATE
     ReturnStatus:
       type: string
       enum:
@@ -9085,6 +9468,18 @@ components:
           - 'null'
           format: date-time
           description: Business-day escalation deadline after a help request
+    ReturnPickupInfo:
+      type: object
+      required:
+      - copyText
+      - returnShippingDeductionKrw
+      properties:
+        copyText:
+          type: string
+          description: Korean text to paste into the courier collection form
+        returnShippingDeductionKrw:
+          type: integer
+          description: Return shipping the buyer bears, deducted from the refund (CHANGED_MIND only)
     PickupRequest:
       type: object
       required:
