@@ -8,8 +8,18 @@ public final class LoyaltyDtos {
 
   private LoyaltyDtos() {}
 
+  /**
+   * expiringSoonPoints and nextExpiryAt cover open lots ending within the notice window; null when
+   * none.
+   */
   public record BalanceView(
-      long balance, String tier, int earnRateBp, long maxSpendBp, boolean checkedInToday) {}
+      long balance,
+      String tier,
+      int earnRateBp,
+      long maxSpendBp,
+      boolean checkedInToday,
+      long expiringSoonPoints,
+      Instant nextExpiryAt) {}
 
   public record HistoryItem(UUID id, String kind, long points, Instant createdAt) {}
 

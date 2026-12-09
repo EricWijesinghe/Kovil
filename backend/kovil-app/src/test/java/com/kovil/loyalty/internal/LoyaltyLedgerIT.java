@@ -8,6 +8,7 @@ import com.kovil.testing.PostgresIntegrationTest;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 import java.util.concurrent.atomic.AtomicLong;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeAll;
@@ -104,5 +105,27 @@ class LoyaltyLedgerIT extends PostgresIntegrationTest {
     assertThatThrownBy(
             () -> tx.executeWithoutResult(s -> ledgerAt(later).spend(user, "order:e", 1)))
         .isInstanceOf(ApiException.class);
+  }
+
+  @Test
+  void expiringSoonCountsOnlyLotsEndingInTheWindowWithTheEarliestExpiry() {
+    long user = newUser();
+    tx.executeWithoutResult(s -> ledgerAt(T0).earn(user, "EARN_CHECKIN", "d-soon", 40));
+    Instant expiresAt =
+        jdbc.sql("SELECT MIN(expires_at) FROM points_lot WHERE user_id = :u")
+            .param("u", user)
+            .query((rs, n) -> rs.getTimestamp(1).toInstant())
+            .single();
+    LoyaltyQueryRepository queries = new LoyaltyQueryRepository(jdbc);
+
+    var inWindow =
+        queries.expiringBetween(
+            user, expiresAt.minus(10, ChronoUnit.DAYS), expiresAt.plusSeconds(1));
+    var afterWindow = queries.expiringBetween(user, expiresAt, expiresAt.plus(30, ChronoUnit.DAYS));
+
+    assertThat(inWindow.points()).isEqualTo(40L);
+    assertThat(inWindow.nextExpiryAt()).isEqualTo(expiresAt);
+    assertThat(afterWindow.points()).isZero();
+    assertThat(afterWindow.nextExpiryAt()).isNull();
   }
 }

@@ -12,6 +12,10 @@ final class LoyaltyPolicy {
 
   static final long CHECKIN_REWARD = 10L;
   static final int EXPIRY_MONTHS = 12;
+
+  /** Lots expiring within this many days are shown as "expires soon" (C-68). */
+  static final int EXPIRY_NOTICE_DAYS = 30;
+
   static final int TIER_WINDOW_MONTHS = 6;
   static final int EXPIRY_BATCH = 200;
   static final ZoneId CHECKIN_ZONE = ZoneId.of("Asia/Seoul");

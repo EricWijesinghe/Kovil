@@ -708,7 +708,18 @@
     "trackingNo": "Tracking number",
     "errorCarrier": "Use 2–32 lowercase letters, digits or underscores.",
     "errorTracking": "Use 4–40 letters, digits or hyphens.",
-    "sellerCount": "{count} seller(s)"
+    "sellerCount": "{count} seller(s)",
+    "filter": {
+      "all": "All",
+      "paid": "Paid",
+      "preparing": "Preparing",
+      "shipped": "Shipped",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled"
+    },
+    "emptyHint": "Your first order gets 20% off.",
+    "emptyFiltered": "No orders in this status.",
+    "startShopping": "Start shopping"
   },
   "pay": {
     "title": "Payouts",
@@ -1331,7 +1342,17 @@
     "kind.EARN_PURCHASE": "Purchase reward",
     "kind.EARN_CHECKIN": "Daily check-in",
     "kind.SPEND_CHECKOUT": "Used at checkout",
-    "kind.EXPIRE": "Expired"
+    "kind.EXPIRE": "Expired",
+    "expiringSoon": "{points} P expires within 30 days ({date})",
+    "kind": {
+      "EARN_REFERRAL": "Referral reward",
+      "EARN_PRICE_PROTECTION": "Price protection",
+      "EARN_REVIEW": "Review reward",
+      "EARN_OOTD": "OOTD post reward",
+      "EARN_COMMENT": "Comment reward",
+      "REVERSE_EARN": "Returned",
+      "RESTORE_SPEND": "Restored after cancel"
+    }
   },
   "promo": {
     "wallet": {
@@ -1346,7 +1367,8 @@
       "percentOff": "{{percent}}% off",
       "sellerFunded": "Seller coupon",
       "platformFunded": "Platform coupon",
-      "expiringSoon": "{{count}} coupon(s) expire within {{days}} days. Use them before they lapse."
+      "expiringSoon": "{{count}} coupon(s) expire within {{days}} days. Use them before they lapse.",
+      "expiringTitle": "Expiring soon"
     },
     "checkout": {
       "applyTitle": "Coupons",
@@ -2329,6 +2351,11 @@
       "sizeSystem": "Size system",
       "cm": "cm",
       "inch": "inch"
+    },
+    "stats": {
+      "points": "Points",
+      "coupons": "Coupons",
+      "wishlist": "Wishlist"
     }
   },
   "community": {

@@ -22,6 +22,14 @@ export function canStartClaim(order: Pick<Order, "status" | "sellers">): boolean
   return order.status === "PAID" || order.sellers.some((s) => s.status === "DELIVERED");
 }
 
+/** Order-list chips (C-67). The value doubles as the backend `status` query; ALL sends none. */
+export const ORDER_FILTERS = ["ALL", "PAID", "PREPARING", "SHIPPED", "DELIVERED", "CANCELLED"] as const;
+export type OrderFilter = (typeof ORDER_FILTERS)[number];
+
+export function orderFilterParam(filter: OrderFilter): string | undefined {
+  return filter === "ALL" ? undefined : filter;
+}
+
 /** Reason the seller sent with a sold-out cancel (backend OrderService.SOLD_OUT_REASON). */
 export const SOLD_OUT_REASON = "SELLER_SOLD_OUT";
 

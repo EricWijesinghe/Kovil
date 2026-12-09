@@ -1,4 +1,4 @@
-import type { PointsHistoryItem, PointsKind } from "../api/points";
+import type { PointsBalance, PointsHistoryItem, PointsKind } from "../api/points";
 
 export type PointsFilter = "ALL" | "EARNED" | "USED" | "EXPIRED";
 
@@ -16,4 +16,10 @@ export function matchesFilter(kind: PointsKind, filter: PointsFilter): boolean {
 
 export function filterHistory(items: PointsHistoryItem[], filter: PointsFilter): PointsHistoryItem[] {
   return items.filter((item) => matchesFilter(item.kind, filter));
+}
+
+/** "N P expires within 30 days (date)" notice (C-68); null when no open lot ends in the window. */
+export function expiringSoonNotice(b: Pick<PointsBalance, "expiringSoonPoints" | "nextExpiryAt">): { points: number; expiresAt: Date } | null {
+  if (b.expiringSoonPoints <= 0 || !b.nextExpiryAt) return null;
+  return { points: b.expiringSoonPoints, expiresAt: new Date(b.nextExpiryAt) };
 }

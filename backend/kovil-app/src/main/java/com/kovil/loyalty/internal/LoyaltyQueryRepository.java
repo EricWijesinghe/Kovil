@@ -69,6 +69,25 @@ class LoyaltyQueryRepository {
         .single();
   }
 
+  record ExpiringSoon(long points, Instant nextExpiryAt) {}
+
+  /** Open lots whose expiry falls in (from, until]; nextExpiryAt is the earliest of them. */
+  ExpiringSoon expiringBetween(long userId, Instant from, Instant until) {
+    return jdbc.sql(
+            "SELECT COALESCE(SUM(remaining), 0) AS points, MIN(expires_at) AS next_at"
+                + " FROM points_lot WHERE user_id = :uid AND remaining > 0"
+                + " AND expires_at > :from AND expires_at <= :until")
+        .param("uid", userId)
+        .param("from", Timestamp.from(from))
+        .param("until", Timestamp.from(until))
+        .query(
+            (rs, n) -> {
+              Timestamp next = rs.getTimestamp("next_at");
+              return new ExpiringSoon(rs.getLong("points"), next == null ? null : next.toInstant());
+            })
+        .single();
+  }
+
   List<HistoryItem> history(long userId, int limit) {
     return jdbc.sql(
             """

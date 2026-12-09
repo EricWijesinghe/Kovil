@@ -93,9 +93,10 @@ public class OrderController {
   @PreAuthorize(PLACE)
   public CursorPage<OrderSummary> list(
       Authentication authentication,
+      @RequestParam(required = false) String status,
       @RequestParam(required = false) String cursor,
       @RequestParam(required = false) Integer limit) {
-    return orders.list(Actor.from(authentication).userId(), cursor, limit);
+    return orders.list(Actor.from(authentication).userId(), status, cursor, limit);
   }
 
   /** Unpaid orders the buyer can pay now (resume banner). */

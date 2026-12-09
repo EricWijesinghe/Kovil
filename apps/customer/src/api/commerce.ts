@@ -33,8 +33,12 @@ export const listResumableCheckouts = (token: string) =>
 export const resumeCheckout = (token: string, orderId: string) =>
   apiRequest<ResumableCheckout>(`/v1/orders/${encodeURIComponent(orderId)}/resume`, { method: "POST", token });
 
-export const listMyOrders = (token: string, cursor?: string) =>
-  apiRequest<CursorPage<OrderSummary>>(`/v1/orders?limit=20${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`, auth(token));
+/** `status` is the order-list chip value (C-67); omit it for all orders. */
+export const listMyOrders = (token: string, cursor?: string, status?: string) =>
+  apiRequest<CursorPage<OrderSummary>>(
+    `/v1/orders?limit=20${status ? `&status=${encodeURIComponent(status)}` : ""}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`,
+    auth(token),
+  );
 
 export const getMyOrder = (token: string, id: string) => apiRequest<Order>(`/v1/orders/${encodeURIComponent(id)}`, auth(token));
 

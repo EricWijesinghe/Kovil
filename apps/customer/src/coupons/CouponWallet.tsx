@@ -17,7 +17,26 @@ export function ExpiryChip({ days }: { days: number }) {
   );
 }
 
-/** Buyer coupon wallet: All / Kovil / Store tabs, issuer label, D-3 chip, plus a code field to add more. */
+function CouponRow({ coupon: c, now }: { coupon: WalletCoupon; now: Date }) {
+  const { t } = useT();
+  const days = expiryChipDays(c.endsAt, now);
+  return (
+    <GlassCard>
+      <Txt variant="caption" dim>{c.funding === "PLATFORM" ? t("promo.wallet.issuerKovil") : (c.issuerName ?? t("promo.wallet.issuerStore"))}</Txt>
+      <Txt variant="bodyLg">{c.name}</Txt>
+      <Txt variant="caption" dim>
+        {c.kind === "FIXED" ? t("promo.wallet.off", { amount: formatKrw(c.valueKrw ?? 0) }) : t("promo.wallet.percentOff", { percent: c.percent ?? 0 })}
+        {c.minSpendKrw > 0 ? ` · ${t("promo.wallet.minSpend", { amount: formatKrw(c.minSpendKrw) })}` : ""}
+      </Txt>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
+        <Txt variant="caption" dim>{t("promo.wallet.expires", { date: new Date(c.endsAt).toLocaleDateString() })}</Txt>
+        {days !== null ? <ExpiryChip days={days} /> : null}
+      </View>
+    </GlassCard>
+  );
+}
+
+/** Buyer coupon wallet: All / Kovil / Store tabs, an expiring-soon group first, then the rest, plus a code field to add more. */
 export function CouponWallet({ token }: { token: string }) {
   const { t } = useT();
   const [coupons, setCoupons] = useState<WalletCoupon[]>([]);
@@ -49,8 +68,9 @@ export function CouponWallet({ token }: { token: string }) {
   };
 
   const now = new Date();
-  const expiring = expiringSoon(coupons, now);
-  const shown = filterWallet(coupons, tab);
+  const expiring = filterWallet(expiringSoon(coupons, now), tab);
+  const expiringIds = new Set(expiring.map((c) => c.id));
+  const shown = filterWallet(coupons, tab).filter((c) => !expiringIds.has(c.id));
 
   return (
     <View style={{ gap: space.md }}>
@@ -63,25 +83,15 @@ export function CouponWallet({ token }: { token: string }) {
       <Field label={t("promo.wallet.claimLabel")} value={code} onChangeText={setCode} autoCapitalize="characters" />
       <Button label={t("promo.wallet.claimButton")} kind="glass" busy={busy} disabled={code.trim().length < 4} onPress={() => void claim()} />
       {message ? <Txt accessibilityRole="alert">{message}</Txt> : null}
-      {expiring.length > 0 ? <Txt accessibilityRole="alert">{t("promo.wallet.expiringSoon", { days: EXPIRING_WINDOW_DAYS, count: expiring.length })}</Txt> : null}
-      {shown.length === 0 ? <Txt dim>{t("promo.wallet.empty")}</Txt> : null}
-      {shown.map((c) => {
-        const days = expiryChipDays(c.endsAt, now);
-        return (
-          <GlassCard key={c.id}>
-            <Txt variant="caption" dim>{c.funding === "PLATFORM" ? t("promo.wallet.issuerKovil") : (c.issuerName ?? t("promo.wallet.issuerStore"))}</Txt>
-            <Txt variant="bodyLg">{c.name}</Txt>
-            <Txt variant="caption" dim>
-              {c.kind === "FIXED" ? t("promo.wallet.off", { amount: formatKrw(c.valueKrw ?? 0) }) : t("promo.wallet.percentOff", { percent: c.percent ?? 0 })}
-              {c.minSpendKrw > 0 ? ` · ${t("promo.wallet.minSpend", { amount: formatKrw(c.minSpendKrw) })}` : ""}
-            </Txt>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
-              <Txt variant="caption" dim>{t("promo.wallet.expires", { date: new Date(c.endsAt).toLocaleDateString() })}</Txt>
-              {days !== null ? <ExpiryChip days={days} /> : null}
-            </View>
-          </GlassCard>
-        );
-      })}
+      {expiring.length > 0 ? (
+        <View style={{ gap: space.sm }}>
+          <Txt variant="bodyLg">{t("promo.wallet.expiringTitle")}</Txt>
+          <Txt variant="caption" dim accessibilityRole="alert">{t("promo.wallet.expiringSoon", { days: EXPIRING_WINDOW_DAYS, count: expiring.length })}</Txt>
+          {expiring.map((c) => <CouponRow key={c.id} coupon={c} now={now} />)}
+        </View>
+      ) : null}
+      {shown.length === 0 && expiring.length === 0 ? <Txt dim>{t("promo.wallet.empty")}</Txt> : null}
+      {shown.map((c) => <CouponRow key={c.id} coupon={c} now={now} />)}
     </View>
   );
 }

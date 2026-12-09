@@ -276,11 +276,13 @@ class OrderRepository {
         .list();
   }
 
-  List<OrderRow> buyerOrders(long buyerId, UUID after, int limit) {
+  List<OrderRow> buyerOrders(long buyerId, OrderListFilter filter, UUID after, int limit) {
+    String statusClause = filter.predicate().isEmpty() ? "" : " AND " + filter.predicate();
     return jdbc.sql(
             "SELECT "
                 + ORDER_COLUMNS
                 + " FROM orders o WHERE o.buyer_id = :buyer"
+                + statusClause
                 + " AND (CAST(:after AS UUID) IS NULL OR (o.created_at, o.id) < (SELECT created_at, id"
                 + " FROM orders WHERE id = :after)) ORDER BY o.created_at DESC, o.id DESC LIMIT :limit")
         .param("buyer", buyerId)

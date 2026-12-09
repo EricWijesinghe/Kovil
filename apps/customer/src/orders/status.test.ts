@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { businessDaysBetween, canCancel, canStartClaim, isSoldOut, paidPhase, shipmentLabel } from "./status";
+import { businessDaysBetween, canCancel, canStartClaim, isSoldOut, orderFilterParam, paidPhase, shipmentLabel } from "./status";
 import type { Order, Shipment } from "../api/commerceTypes";
 
 const order = (status: Order["status"], sellerStatus: Order["sellers"][number]["status"]): Pick<Order, "status" | "sellers"> => ({
@@ -61,5 +61,13 @@ describe("businessDaysBetween", () => {
   it("is zero for the same day and for a backwards range", () => {
     expect(businessDaysBetween(new Date("2026-12-08T00:00:00Z"), new Date("2026-12-08T23:00:00Z"))).toBe(0);
     expect(businessDaysBetween(new Date("2026-12-10T00:00:00Z"), new Date("2026-12-08T00:00:00Z"))).toBe(0);
+  });
+});
+
+describe("orderFilterParam", () => {
+  it("sends no status for All and the chip value otherwise", () => {
+    expect(orderFilterParam("ALL")).toBeUndefined();
+    expect(orderFilterParam("PREPARING")).toBe("PREPARING");
+    expect(orderFilterParam("CANCELLED")).toBe("CANCELLED");
   });
 });

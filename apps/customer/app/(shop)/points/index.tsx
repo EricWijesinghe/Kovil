@@ -7,7 +7,7 @@ import {
 import { MIN_USE_POINTS } from "../../../src/checkout/pointsMath";
 import { useT } from "../../../src/i18n";
 import { useSession } from "../../../src/session/SessionProvider";
-import { EARN_RATES, filterHistory, type PointsFilter } from "../../../src/points/pointsModel";
+import { EARN_RATES, expiringSoonNotice, filterHistory, type PointsFilter } from "../../../src/points/pointsModel";
 
 type State =
   | { status: "loading" }
@@ -46,6 +46,7 @@ export default function PointsScreen() {
   if (state.status === "error") return <Screen><Failed text={t("points.errorGeneric")} retryLabel={t("c.retry")} onRetry={load} /></Screen>;
   const { balance: b, history } = state;
   const rows = filterHistory(history, filter);
+  const expiring = expiringSoonNotice(b);
   const earnRows = [
     { key: "review", label: t("points.earnTable.review"), points: EARN_RATES.review },
     { key: "photoReview", label: t("points.earnTable.photoReview"), points: EARN_RATES.photoReview },
@@ -58,6 +59,11 @@ export default function PointsScreen() {
       <GlassCard strong>
         <Txt variant="caption" dim>{t("points.balanceLabel")}</Txt>
         <Txt variant="title">{t("points.amount", { points: b.balance.toLocaleString() })}</Txt>
+        {expiring ? (
+          <Txt variant="caption" dim>
+            {t("points.expiringSoon", { points: expiring.points.toLocaleString(), date: expiring.expiresAt.toLocaleDateString() })}
+          </Txt>
+        ) : null}
         <Badge label={t(`points.tier.${b.tier}`)} />
         <Txt variant="caption" dim>{t("points.earnRate", { percent: (b.earnRateBp / 100).toFixed(1) })}</Txt>
         <Txt variant="caption" dim>{t("points.valueNote")}</Txt>

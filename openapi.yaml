@@ -1469,6 +1469,18 @@ paths:
       tags:
       - orders
       parameters:
+      - name: status
+        in: query
+        required: false
+        description: Status chip filter. Omit for all orders.
+        schema:
+          type: string
+          enum:
+          - PAID
+          - PREPARING
+          - SHIPPED
+          - DELIVERED
+          - CANCELLED
       - $ref: '#/components/parameters/Cursor'
       - $ref: '#/components/parameters/Limit'
       responses:
@@ -10177,12 +10189,23 @@ components:
       - earnRateBp
       - maxSpendBp
       - checkedInToday
+      - expiringSoonPoints
       properties:
         balance:
           type: integer
           format: int64
           minimum: 0
           description: Points; 1 point = KRW 1
+        expiringSoonPoints:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Points in open lots that expire within 30 days
+        nextExpiryAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Earliest expiry inside the 30-day window; null when none
         tier:
           type: string
           enum:

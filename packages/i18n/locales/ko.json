@@ -708,7 +708,18 @@
     "trackingNo": "운송장 번호",
     "errorCarrier": "영소문자, 숫자, 밑줄 2~32자로 입력해 주세요.",
     "errorTracking": "영문, 숫자, 하이픈 4~40자로 입력해 주세요.",
-    "sellerCount": "판매자 {count}곳"
+    "sellerCount": "판매자 {count}곳",
+    "filter": {
+      "all": "전체",
+      "paid": "결제완료",
+      "preparing": "준비중",
+      "shipped": "배송중",
+      "delivered": "배송완료",
+      "cancelled": "취소"
+    },
+    "emptyHint": "첫 주문은 20% 할인을 받을 수 있어요.",
+    "emptyFiltered": "이 상태의 주문이 없어요.",
+    "startShopping": "쇼핑 시작하기"
   },
   "pay": {
     "title": "정산 지급",
@@ -1331,7 +1342,17 @@
     "kind.EARN_PURCHASE": "구매 적립",
     "kind.EARN_CHECKIN": "출석 적립",
     "kind.SPEND_CHECKOUT": "주문 사용",
-    "kind.EXPIRE": "기간 만료"
+    "kind.EXPIRE": "기간 만료",
+    "expiringSoon": "{points}P가 30일 안에 소멸 예정 ({date})",
+    "kind": {
+      "EARN_REFERRAL": "추천 적립",
+      "EARN_PRICE_PROTECTION": "가격 보호 적립",
+      "EARN_REVIEW": "리뷰 적립",
+      "EARN_OOTD": "OOTD 글 적립",
+      "EARN_COMMENT": "댓글 적립",
+      "REVERSE_EARN": "회수",
+      "RESTORE_SPEND": "취소로 환원"
+    }
   },
   "promo": {
     "wallet": {
@@ -1346,7 +1367,8 @@
       "percentOff": "{{percent}}% 할인",
       "sellerFunded": "판매자 쿠폰",
       "platformFunded": "플랫폼 쿠폰",
-      "expiringSoon": "{{days}}일 안에 만료되는 쿠폰이 {{count}}장 있습니다. 만료 전에 사용하세요."
+      "expiringSoon": "{{days}}일 안에 만료되는 쿠폰이 {{count}}장 있습니다. 만료 전에 사용하세요.",
+      "expiringTitle": "만료 임박"
     },
     "checkout": {
       "applyTitle": "쿠폰",
@@ -2329,6 +2351,11 @@
       "sizeSystem": "사이즈 단위",
       "cm": "cm",
       "inch": "inch"
+    },
+    "stats": {
+      "points": "포인트",
+      "coupons": "쿠폰",
+      "wishlist": "찜"
     }
   },
   "community": {
