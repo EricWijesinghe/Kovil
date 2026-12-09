@@ -2,7 +2,18 @@ import { describe, expect, it } from "vitest";
 import type { SellerOrder } from "../../api/commerceTypes";
 import type { Payout } from "../../api/sellerMoney";
 import type { SellerDay } from "./dashboardApi";
-import { barPercents, dailySeries, dayWindow, deadlineCounts, hasSales, lowStockRows, payoutTotals, shipQueue, sparklineSvg } from "./logic";
+import {
+  barPercents,
+  dailySeries,
+  dayWindow,
+  deadlineCounts,
+  hasSales,
+  lowStockRows,
+  payoutTotals,
+  shipQueue,
+  sparklineSvg,
+  todayTiles,
+} from "./logic";
 
 const day = (d: string, orders: number, gmvKrw: number): SellerDay => ({ day: d, orders, gmvKrw, productViews: 0, addToCarts: 0 });
 
@@ -101,5 +112,36 @@ describe("deadlineCounts", () => {
 
   it("is zero when no order carries a deadline", () => {
     expect(deadlineCounts([order("a", "PAID", null)], now)).toEqual({ soon: 0, overdue: 0 });
+  });
+});
+
+describe("todayTiles", () => {
+  it("counts new paid orders and preparing orders without a tracking number", () => {
+    const orders = [
+      { status: "PAID", shipment: null },
+      { status: "PREPARING", shipment: null },
+      { status: "PREPARING", shipment: { carrier: "CJ", trackingNo: "1" } },
+    ] as unknown as SellerOrder[];
+    const tiles = todayTiles(orders, 2, 1);
+    expect(tiles.map((x) => [x.key, x.count])).toEqual([
+      ["newOrders", 1],
+      ["invoiceMissing", 1],
+      ["questions", 2],
+      ["lowStock", 1],
+    ]);
+  });
+
+  it("marks only tiles that need the seller to act as actionable, and only when non-zero", () => {
+    expect(todayTiles([], 0, 4).map((x) => x.actionable)).toEqual([false, false, false, false]);
+    expect(todayTiles([], 3, 0).find((x) => x.key === "questions")?.actionable).toBe(true);
+  });
+
+  it("routes each tile to the list that resolves it", () => {
+    expect(todayTiles([], 0, 0).map((x) => x.route)).toEqual([
+      "/(seller)/orders",
+      "/(seller)/orders",
+      "/(seller)/qna",
+      "/(seller)/products",
+    ]);
   });
 });

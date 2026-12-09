@@ -20,9 +20,7 @@ final class ShipDeadline {
   /** Deadline for a group still waiting on its tracking number; null once shipped or not paid. */
   static Instant dueAt(OrderState status, Instant paidAt) {
     boolean awaitingShipment = status == OrderState.PAID || status == OrderState.PREPARING;
-    return awaitingShipment && paidAt != null
-        ? paidAt.plus(TrackingAnomaly.DISPATCH_DEADLINE)
-        : null;
+    return awaitingShipment && paidAt != null ? TrackingAnomaly.dispatchDeadline(paidAt) : null;
   }
 
   /** The alert due at {@code now}, or null while neither threshold has been reached. */

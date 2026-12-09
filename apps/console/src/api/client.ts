@@ -1,5 +1,5 @@
 import type { ConsoleEnv } from "../config/env";
-import { transport } from "./transport";
+import { getAccessToken, renewAccessToken } from "../auth/staffToken";
 
 /** RFC 9457 problem details. `code` is the stable machine identifier. */
 export class ApiError extends Error {
@@ -30,20 +30,34 @@ const withQuery = (path: string, query?: Record<string, string | undefined>): st
   return entries.length ? `${path}?${new URLSearchParams(entries).toString()}` : path;
 };
 
-/** Cookie session (credentials: include); idempotency keys are added by the caller for money routes. */
-export function createApiClient(env: Pick<ConsoleEnv, "apiBase">, lang: string, fetchFn: typeof fetch = transport): ApiClient {
-  const call = async <T>(method: string, path: string, body?: unknown, extra?: Record<string, string>): Promise<T> => {
-    const res = await fetchFn(`${env.apiBase}${path}`, {
+/** Auth routes answer 401 for bad credentials, so they never trigger a silent renewal. */
+const canRenew = (path: string): boolean => !path.startsWith("/v1/admin/auth/");
+
+/**
+ * Bearer access token from memory on every call; `credentials: include` carries the HttpOnly refresh
+ * cookie for renewal. A 401 on a session route renews once and retries. Idempotency keys are added by the caller for money routes.
+ */
+export function createApiClient(env: Pick<ConsoleEnv, "apiBase">, lang: string, fetchFn: typeof fetch = fetch): ApiClient {
+  const send = (method: string, path: string, body?: unknown, extra?: Record<string, string>) => {
+    const token = getAccessToken();
+    return fetchFn(`${env.apiBase}${path}`, {
       method,
       credentials: "include",
       headers: {
         Accept: "application/json",
         "Accept-Language": lang,
         ...(body ? { "Content-Type": "application/json" } : {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...extra,
       },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
+  };
+  const call = async <T>(method: string, path: string, body?: unknown, extra?: Record<string, string>): Promise<T> => {
+    let res = await send(method, path, body, extra);
+    if (res.status === 401 && canRenew(path) && (await renewAccessToken(env.apiBase, fetchFn))) {
+      res = await send(method, path, body, extra);
+    }
     if (!res.ok) throw await toApiError(res);
     return (res.status === 204 ? undefined : await res.json()) as T;
   };

@@ -2,6 +2,7 @@ package com.kovil.order.internal;
 
 import com.kovil.order.api.OrderEvents.SellerShipDeadlinePassed;
 import com.kovil.order.api.OrderEvents.SellerShipDeadlineWarning;
+import java.time.Duration;
 import java.time.Instant;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -25,10 +26,11 @@ class ShipDeadlineService {
 
   @Transactional
   public void scan(Instant now) {
-    Instant paidBefore =
-        now.minus(TrackingAnomaly.DISPATCH_DEADLINE.minus(ShipDeadline.WARN_BEFORE));
+    // business-day deadline is never sooner than this many calendar days after payment
+    Duration minDispatch = Duration.ofDays(TrackingAnomaly.DISPATCH_BUSINESS_DAYS);
+    Instant paidBefore = now.minus(minDispatch.minus(ShipDeadline.WARN_BEFORE));
     for (var group : repo.openGroupsPaidBefore(paidBefore, SCAN_LIMIT)) {
-      Instant dueAt = group.paidAt().plus(TrackingAnomaly.DISPATCH_DEADLINE);
+      Instant dueAt = TrackingAnomaly.dispatchDeadline(group.paidAt());
       ShipDeadline.Kind kind = ShipDeadline.kindAt(dueAt, now);
       if (kind == null || !repo.recordAlert(group.sellerOrderId(), kind, now)) {
         continue;

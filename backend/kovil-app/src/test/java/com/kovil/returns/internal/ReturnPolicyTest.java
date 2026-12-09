@@ -86,6 +86,7 @@ class ReturnPolicyTest {
   void changeOfMindAndSizeReasonsDoNotNeedAPhoto() {
     ReturnPolicy.requirePhotosFor(ReturnReason.CHANGED_MIND, List.of());
     ReturnPolicy.requirePhotosFor(ReturnReason.SIZE_MISMATCH, List.of());
+    ReturnPolicy.requirePhotosFor(ReturnReason.ARRIVED_LATE, List.of());
     ReturnPolicy.requirePhotosFor(ReturnReason.DEFECTIVE, List.of(UUID.randomUUID()));
   }
 }
