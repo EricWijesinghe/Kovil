@@ -4,6 +4,7 @@ import com.kovil.catalog.api.CatalogDtos.ProductDraft;
 import com.kovil.catalog.api.CatalogDtos.ProductPatch;
 import com.kovil.catalog.api.CatalogDtos.SizeRow;
 import com.kovil.catalog.api.CatalogDtos.StockPatch;
+import com.kovil.catalog.api.CatalogDtos.TranslationPreviewDraft;
 import com.kovil.catalog.api.CatalogDtos.VariantDraft;
 import com.kovil.catalog.api.CatalogDtos.VariantStock;
 import java.util.HashSet;
@@ -35,6 +36,7 @@ final class ProductDraftValidator {
     requireText(d.title(), MAX_TITLE, "title");
     optionalText(d.description(), MAX_DESCRIPTION, "description");
     optionalText(d.brand(), MAX_BRAND, "brand");
+    optionalText(d.titleEn(), MAX_TITLE, "titleEn");
     require(d.categoryId() != null, "categoryId");
     require(d.fit() != null && FITS.contains(d.fit()), "fit");
     require(d.originCountry() == null || d.originCountry().matches("[A-Z]{2}"), "originCountry");
@@ -53,6 +55,7 @@ final class ProductDraftValidator {
       requireText(p.title(), MAX_TITLE, "title");
     }
     optionalText(p.description(), MAX_DESCRIPTION, "description");
+    optionalText(p.titleEn(), MAX_TITLE, "titleEn");
     long price = p.priceKrw() != null ? p.priceKrw() : currentPrice;
     Long compare = p.compareAtKrw() != null ? p.compareAtKrw() : currentCompare;
     validatePrice(price, compare);
@@ -70,6 +73,24 @@ final class ProductDraftValidator {
       require(v != null && v.id() != null && seen.add(v.id()), "variant.id");
       require(v.stock() >= 0 && v.stock() <= MAX_STOCK, "variant.stock");
     }
+  }
+
+  static void validatePreview(TranslationPreviewDraft d) {
+    require(d != null, "body");
+    requireText(d.title(), MAX_TITLE, "title");
+    optionalText(d.description(), MAX_DESCRIPTION, "description");
+  }
+
+  /** Submit gate for the measurement step: every size needs actual chest and length (cm). */
+  static void validateMeasured(List<SizeRow> chart) {
+    require(chart != null && !chart.isEmpty(), "measurements");
+    for (SizeRow row : chart) {
+      require(positive(row.chestCm()) && positive(row.lengthCm()), "measurements");
+    }
+  }
+
+  private static boolean positive(java.math.BigDecimal v) {
+    return v != null && v.signum() > 0;
   }
 
   static void validatePrice(long price, Long compare) {

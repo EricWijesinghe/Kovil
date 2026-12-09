@@ -39,13 +39,12 @@ export function PhotosStep({ draft, set }: StepProps) {
   );
 }
 
-/** Titles (ko required, en optional), brand, category, price, fit, description. */
+/** Korean title only (S-06: English comes from the translation step), brand, category, price, fit, description. */
 export function BasicsStep({ draft, set, categories }: StepProps & { categories: Category[] }) {
   const { t } = useT();
   return (
     <GlassCard strong>
       <Field label={t("seller.wizard.titleKo")} value={draft.titleKo} onChangeText={(v) => set("titleKo", v)} />
-      <Field label={t("seller.wizard.titleEn")} value={draft.titleEn} onChangeText={(v) => set("titleEn", v)} />
       <Field label={t("seller.brand")} value={draft.brand} onChangeText={(v) => set("brand", v)} />
       <Field label={t("seller.price")} value={draft.priceKrw ? String(draft.priceKrw) : ""} keyboardType="number-pad"
         onChangeText={(v) => set("priceKrw", digitsOnly(v))} />

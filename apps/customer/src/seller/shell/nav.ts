@@ -29,6 +29,7 @@ export const SELLER_NAV: readonly SellerNavGroup[] = [
   {
     titleKey: "sellerShell.group.setup",
     items: [
+      { path: "store", labelKey: "sellerStore.title" },
       { path: "staff", labelKey: "sellerStaff.title" },
       { path: "integration", labelKey: "sellerIntegration.title" },
       { path: "money/payout-account", labelKey: "sellerMoney.openAccount" },

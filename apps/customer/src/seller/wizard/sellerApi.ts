@@ -20,9 +20,10 @@ export interface SizeRow {
   lengthCm?: number;
 }
 
-/** Mirrors openapi.yaml SellerProductDraft. Title is the ko value; no en/price-per-variant fields exist yet. */
+/** Mirrors openapi.yaml SellerProductDraft. Title is the ko value; titleEn is the seller's English override. */
 export interface SellerProductDraft {
   title: string;
+  titleEn?: string;
   brand: string;
   categoryId: string;
   priceKrw: number;
@@ -47,6 +48,17 @@ export const applyForSeller = (token: string | undefined, body: SellerApplicatio
 
 export const createSellerDraft = (token: string | undefined, body: SellerProductDraft, idempotencyKey: string) =>
   apiRequest<SellerProductRef>("/v1/seller/products", { method: "POST", token, body, idempotencyKey });
+
+/** Korean draft text translated for review (S-06). The server stores nothing. */
+export interface TranslationPreview {
+  titleEn: string;
+  descriptionEn: string;
+  /** False when the translation provider is dormant: the Korean text comes back unchanged. */
+  translated: boolean;
+}
+
+export const previewSellerProductTranslation = (token: string | undefined, body: { title: string; description?: string }) =>
+  apiRequest<TranslationPreview>("/v1/seller/products/translation-preview", { method: "POST", token, body });
 
 export const getSellerProduct = (token: string | undefined, id: string) =>
   apiRequest<SellerProductRef>(`/v1/seller/products/${encodeURIComponent(id)}`, { token });

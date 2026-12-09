@@ -2,6 +2,7 @@ import { Button, Field, GlassCard, Icon, Press, Txt, color, space } from "@kovil
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useT } from "../../i18n";
+import { TOP_SIZE_REFERENCE, toInches } from "../registration/sizeMeasure";
 import { buildVariants, stockKey, type ProductWizardDraft } from "./productDraft";
 import type { DraftSetter } from "./ProductStepFields";
 import type { SizeRow } from "./sellerApi";
@@ -71,32 +72,56 @@ const withoutUndefined = ({ size = "", chestCm, waistCm, lengthCm }: RowPatch): 
   ...(lengthCm === undefined ? {} : { lengthCm }),
 });
 
-/** Measurements in cm, one row per size label. Blank size labels fail validation. */
+/**
+ * Korean sizes with cm measurements (S-07). Chest and length are required for every size and show
+ * an error state until filled; a Korean top size previews its US/EU/UK/JP reference sizes.
+ */
 export function SizeChartStep({ draft, set }: StepProps) {
   const { t } = useT();
   const rows = draft.sizeChart;
   const update = (i: number, patch: RowPatch) =>
     set("sizeChart", rows.map((r, j) => (j === i ? withoutUndefined({ ...r, ...patch }) : r)));
+  const requiredError = (v: number | undefined) => (v === undefined ? t("seller.product.error.measurementRequired") : undefined);
   return (
     <GlassCard strong>
+      <Txt variant="caption" dim>{t("seller.wizard.measurementsHint")}</Txt>
       <Button label={t("seller.wizard.addRow")} kind="glass" onPress={() => set("sizeChart", [...rows, { size: "" }])} />
       {rows.map((r, i) => (
         <View key={i} style={styles.col}>
           <Field label={t("seller.wizard.sizeLabel")} value={r.size} onChangeText={(v) => update(i, { size: v })} />
           <View style={styles.row}>
             <Field label={t("seller.wizard.chestCm")} value={r.chestCm === undefined ? "" : String(r.chestCm)} keyboardType="decimal-pad"
-              style={styles.half} onChangeText={(v) => update(i, { chestCm: cm(v) })} />
+              style={styles.half} error={requiredError(r.chestCm)} onChangeText={(v) => update(i, { chestCm: cm(v) })} />
             <Field label={t("seller.wizard.waistCm")} value={r.waistCm === undefined ? "" : String(r.waistCm)} keyboardType="decimal-pad"
               style={styles.half} onChangeText={(v) => update(i, { waistCm: cm(v) })} />
             <Field label={t("seller.wizard.lengthCm")} value={r.lengthCm === undefined ? "" : String(r.lengthCm)} keyboardType="decimal-pad"
-              style={styles.half} onChangeText={(v) => update(i, { lengthCm: cm(v) })} />
+              style={styles.half} error={requiredError(r.lengthCm)} onChangeText={(v) => update(i, { lengthCm: cm(v) })} />
           </View>
+          <ConversionLine size={r.size} chestCm={r.chestCm} lengthCm={r.lengthCm} />
           <Press accessibilityLabel={t("seller.wizard.removeRow")} onPress={() => set("sizeChart", rows.filter((_, j) => j !== i))}>
             <Icon name="close" size={16} color={color.danger} />
           </Press>
         </View>
       ))}
     </GlassCard>
+  );
+}
+
+/** US/EU/UK/JP reference for a Korean top size, and cm with inches. Reference only. */
+function ConversionLine({ size, chestCm, lengthCm }: { size: string; chestCm: number | undefined; lengthCm: number | undefined }) {
+  const { t } = useT();
+  const ref = TOP_SIZE_REFERENCE[size.trim()];
+  const inches = chestCm !== undefined && lengthCm !== undefined
+    ? `${chestCm}cm / ${toInches(chestCm)}in · ${lengthCm}cm / ${toInches(lengthCm)}in`
+    : null;
+  return (
+    <View style={{ gap: space.xs }}>
+      <Txt variant="caption" dim>
+        {ref ? `KR ${size} · US ${ref.us} · EU ${ref.eu} · UK ${ref.uk} · JP ${ref.jp}` : t("seller.wizard.noConversion")}
+        {" · "}{t("seller.wizard.referenceOnly")}
+      </Txt>
+      {inches ? <Txt variant="caption" dim>{inches}</Txt> : null}
+    </View>
   );
 }
 

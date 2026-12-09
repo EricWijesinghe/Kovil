@@ -20,11 +20,13 @@ public class StoreSettingsService implements SellerShippingFees {
   static final int MAX_INTRO_CHARS = 2000;
   static final int MAX_ADDRESS_CHARS = 300;
   static final int MAX_REASON_CHARS = 500;
+  static final int DEFAULT_SHIP_BY_DAYS = 2;
+  static final int MAX_SHIP_BY_DAYS = 7;
 
   private static final Pattern MOBILE = Pattern.compile("01[0-9]{8,9}");
   private static final Logger LOG = LoggerFactory.getLogger(StoreSettingsService.class);
   private static final StoreSettingsView EMPTY =
-      new StoreSettingsView("", "", 0L, null, "", 0L, "", null);
+      new StoreSettingsView("", "", 0L, null, "", 0L, "", DEFAULT_SHIP_BY_DAYS, null);
 
   private final SellerRepository sellers;
   private final StoreSettingsRepository store;
@@ -63,6 +65,7 @@ public class StoreSettingsService implements SellerShippingFees {
             text(draft.returnAddress(), MAX_ADDRESS_CHARS, "returnAddress"),
             amount(draft.returnFeeKrw(), MAX_FEE_KRW, "returnFeeKrw"),
             phone(draft.alimtalkPhone()),
+            shipBy(draft.shipByBusinessDays()),
             null);
     store.upsert(userId, saved);
     return saved;
@@ -135,6 +138,15 @@ public class StoreSettingsService implements SellerShippingFees {
       throw SellerErrors.invalid("freeShippingMinKrw must be between 1 and " + MAX_THRESHOLD_KRW);
     }
     return raw;
+  }
+
+  /** Null means the default of 2 business days. */
+  static int shipBy(Integer raw) {
+    int days = raw == null ? DEFAULT_SHIP_BY_DAYS : raw;
+    if (days < 1 || days > MAX_SHIP_BY_DAYS) {
+      throw SellerErrors.invalid("shipByBusinessDays must be between 1 and " + MAX_SHIP_BY_DAYS);
+    }
+    return days;
   }
 
   /** Strips spaces and hyphens. Empty means no AlimTalk number. */

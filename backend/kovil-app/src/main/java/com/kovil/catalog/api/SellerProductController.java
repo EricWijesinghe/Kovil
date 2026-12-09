@@ -5,6 +5,8 @@ import com.kovil.catalog.api.CatalogDtos.ProductDraft;
 import com.kovil.catalog.api.CatalogDtos.ProductPatch;
 import com.kovil.catalog.api.CatalogDtos.SellerProduct;
 import com.kovil.catalog.api.CatalogDtos.StockPatch;
+import com.kovil.catalog.api.CatalogDtos.TranslationPreview;
+import com.kovil.catalog.api.CatalogDtos.TranslationPreviewDraft;
 import com.kovil.catalog.internal.ProductSellerService;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.web.CursorPage;
@@ -54,6 +56,14 @@ public class SellerProductController {
       Authentication authentication, @RequestBody ProductDraft draft) {
     SellerProduct created = service.create(Actor.from(authentication).userId(), draft);
     return ResponseEntity.status(HttpStatus.CREATED).body(created);
+  }
+
+  /** Korean draft text translated to English for review. Stores nothing (S-06). */
+  @PostMapping("/translation-preview")
+  @PreAuthorize(WRITE)
+  public TranslationPreview previewTranslation(
+      Authentication authentication, @RequestBody TranslationPreviewDraft draft) {
+    return service.previewTranslation(Actor.from(authentication).userId(), draft);
   }
 
   @GetMapping("/{id}")
