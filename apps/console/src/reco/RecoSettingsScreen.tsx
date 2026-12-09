@@ -7,7 +7,18 @@ import { errorMessage } from "../api/errors";
 import { Gate } from "../ui/Gate";
 import { Button, Failed, Loading, Muted, PageTitle, Panel } from "../ui/primitives";
 import { t } from "../i18n/useT";
-import { EXPLORE_RANGE, EXPOSURE_RANGE, WEIGHT_KEYS, WEIGHT_STEP, type RecoForm, type WeightKey, isSameReco, setWeight, validateRecoForm, weightSum } from "./recoRules";
+import {
+  EXPLORE_RANGE,
+  EXPOSURE_RANGE,
+  WEIGHT_KEYS,
+  WEIGHT_STEP,
+  type RecoForm,
+  type WeightKey,
+  isSameReco,
+  setWeight,
+  validateRecoForm,
+  weightSum,
+} from "./recoRules";
 
 const recoApi = createRecoAdminApi(createApiClient(env, navigator.language));
 const QUERY_KEY = ["reco", "weights"];
@@ -26,7 +37,13 @@ function RecoSettings() {
     <>
       <PageTitle>{t("recoAdmin.title")}</PageTitle>
       {query.isPending ? <Loading label={t("cn.loading")} /> : null}
-      {query.isError ? <Failed message={errorMessage(query.error)} retryLabel={t("cn.retry")} onRetry={() => void query.refetch()} /> : null}
+      {query.isError ? (
+        <Failed
+          message={errorMessage(query.error)}
+          retryLabel={t("cn.retry")}
+          onRetry={() => void query.refetch()}
+        />
+      ) : null}
       {query.data ? <RecoEditor saved={query.data} /> : null}
     </>
   );
@@ -55,7 +72,12 @@ function RecoEditor({ saved }: { saved: RecoWeightsView }) {
         <p className="font-medium text-ink">{t("recoAdmin.weights")}</p>
         <div className="mt-3 flex flex-col gap-3">
           {WEIGHT_KEYS.map((k) => (
-            <WeightSlider key={k} weightKey={k} value={form[k]} onChange={(v) => setForm((f) => setWeight(f, k, v))} />
+            <WeightSlider
+              key={k}
+              weightKey={k}
+              value={form[k]}
+              onChange={(v) => setForm((f) => setWeight(f, k, v))}
+            />
           ))}
         </div>
         <Muted>{t("recoAdmin.sum", { sum: weightSum(form).toFixed(2) })}</Muted>
@@ -82,10 +104,19 @@ function RecoEditor({ saved }: { saved: RecoWeightsView }) {
         {save.isError ? <Muted>{errorMessage(save.error)}</Muted> : null}
         {save.isSuccess && !dirty ? <Muted>{t("recoAdmin.saved")}</Muted> : null}
         <div className="mt-4 flex gap-3">
-          <Button variant="ghost" onClick={() => { setForm(saved); setErrors([]); }} disabled={!dirty || save.isPending}>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setForm(saved);
+              setErrors([]);
+            }}
+            disabled={!dirty || save.isPending}
+          >
             {t("recoAdmin.revert")}
           </Button>
-          <Button onClick={submit} disabled={!dirty || save.isPending}>{t("recoAdmin.save")}</Button>
+          <Button onClick={submit} disabled={!dirty || save.isPending}>
+            {t("recoAdmin.save")}
+          </Button>
         </div>
       </Panel>
       <Panel>
@@ -94,7 +125,9 @@ function RecoEditor({ saved }: { saved: RecoWeightsView }) {
           {Array.from({ length: PREVIEW_TILES }, (_, i) => (
             <div key={i} className="relative aspect-square rounded-lg bg-sky">
               {i === PREVIEW_EXPLORE_INDEX ? (
-                <span className="absolute left-1 top-1 rounded bg-ink px-1.5 py-0.5 text-[10px] font-medium text-white">{t("recoAdmin.discover")}</span>
+                <span className="absolute left-1 top-1 rounded bg-ink px-1.5 py-0.5 text-[10px] font-medium text-white">
+                  {t("recoAdmin.discover")}
+                </span>
               ) : null}
             </div>
           ))}
@@ -105,7 +138,15 @@ function RecoEditor({ saved }: { saved: RecoWeightsView }) {
   );
 }
 
-function WeightSlider({ weightKey, value, onChange }: { weightKey: WeightKey; value: number; onChange: (v: number) => void }) {
+function WeightSlider({
+  weightKey,
+  value,
+  onChange,
+}: {
+  weightKey: WeightKey;
+  value: number;
+  onChange: (v: number) => void;
+}) {
   const id = `reco-${weightKey}`;
   return (
     <div className="grid grid-cols-[1fr_3rem] items-center gap-3">
@@ -127,7 +168,21 @@ function WeightSlider({ weightKey, value, onChange }: { weightKey: WeightKey; va
   );
 }
 
-function NumberField({ label, hint, value, min, max, onChange }: { label: string; hint: string; value: number; min: number; max: number; onChange: (v: number) => void }) {
+function NumberField({
+  label,
+  hint,
+  value,
+  min,
+  max,
+  onChange,
+}: {
+  label: string;
+  hint: string;
+  value: number;
+  min: number;
+  max: number;
+  onChange: (v: number) => void;
+}) {
   return (
     <label className="flex flex-col gap-1 text-sm text-ink">
       {label}
@@ -145,4 +200,3 @@ function NumberField({ label, hint, value, min, max, onChange }: { label: string
     </label>
   );
 }
-

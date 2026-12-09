@@ -31,7 +31,8 @@ export function validateRecoForm(f: RecoForm): string[] {
   return errors;
 }
 
-const isIntIn = (n: number, r: { min: number; max: number }): boolean => Number.isInteger(n) && n >= r.min && n <= r.max;
+const isIntIn = (n: number, r: { min: number; max: number }): boolean =>
+  Number.isInteger(n) && n >= r.min && n <= r.max;
 
 /** Returns a new form with one weight set, rounded to 2 decimals to keep the slider sum exact. */
 export function setWeight(f: RecoForm, key: WeightKey, value: number): RecoForm {
@@ -40,4 +41,6 @@ export function setWeight(f: RecoForm, key: WeightKey, value: number): RecoForm 
 
 /** Dirty check against the saved copy, so Save is only enabled after a real change. */
 export const isSameReco = (a: RecoForm, b: RecoForm): boolean =>
-  WEIGHT_KEYS.every((k) => a[k] === b[k]) && a.exploreEvery === b.exploreEvery && a.newExposureDays === b.newExposureDays;
+  WEIGHT_KEYS.every((k) => a[k] === b[k]) &&
+  a.exploreEvery === b.exploreEvery &&
+  a.newExposureDays === b.newExposureDays;
