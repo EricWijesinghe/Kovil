@@ -4,13 +4,13 @@ import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { ApiError } from "../api/client";
 import type { Session } from "../api/types";
-import { getSignInOptions, requestEmailOtp, requestPhoneOtp, signInWithIdToken, signInWithPassword, signUpWithPassword, verifyOtp, type SignInOptions } from "../api/auth";
+import { getSignInOptions, NO_PROVIDERS, requestEmailOtp, requestPhoneOtp, signInWithIdToken, signInWithPassword, signUpWithPassword, verifyOtp, type SignInOptions } from "../api/auth";
 import { useT } from "../i18n";
 import { useSession } from "../session/SessionProvider";
 import { AgeBlock } from "./AgeBlock";
 import { isPasswordFieldError, isTakenCode, takenAction, type TakenCode } from "./authErrors";
 import { SocialSignIn } from "./SocialSignIn";
-import { appleIdToken, googleIdToken } from "./providerTokens";
+import { appleIdToken } from "./providerTokens";
 import { ForgotPassword } from "./ForgotPassword";
 import { PasswordRules } from "./PasswordRules";
 import { TermsChecklist } from "./TermsChecklist";
@@ -44,12 +44,12 @@ export function AuthForm({ intent, returnTo }: { intent: Intent; returnTo?: stri
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | undefined>(undefined);
-  const [providers, setProviders] = useState<SignInOptions>({ kakaoClientId: null, googleClientId: null, appleClientId: null });
+  const [providers, setProviders] = useState<SignInOptions>(NO_PROVIDERS);
 
   // Dormant by default: a failed options call leaves Kakao hidden rather than blocking sign-in.
   useEffect(() => {
     if (intent !== "in") return;
-    getSignInOptions().then(setProviders).catch(() => setProviders({ kakaoClientId: null, googleClientId: null, appleClientId: null }));
+    getSignInOptions().then(setProviders).catch(() => setProviders(NO_PROVIDERS));
   }, [intent]);
 
   const run = async (fn: () => Promise<void>) => {
@@ -133,13 +133,8 @@ export function AuthForm({ intent, returnTo }: { intent: Intent; returnTo?: stri
       <Txt variant="title">{title}</Txt>
       {intent === "in" ? (
         <SocialSignIn
-          googleClientId={providers.googleClientId}
-          kakaoClientId={providers.kakaoClientId}
-          appleClientId={providers.appleClientId}
-          onGoogle={() => socialSignIn(async () => {
-            const token = providers.googleClientId ? await googleIdToken(providers.googleClientId) : undefined;
-            return token ? signInWithIdToken("google", token) : undefined;
-          })}
+          providers={providers}
+          onGoogleToken={(token) => socialSignIn(() => signInWithIdToken("google", token))}
           onApple={() => socialSignIn(async () => {
             const token = await appleIdToken();
             return token ? signInWithIdToken("apple", token) : undefined;

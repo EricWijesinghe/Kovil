@@ -63,7 +63,9 @@ public class CustomerAuthController {
   public AuthDtos.SignInOptions signInOptions() {
     return new AuthDtos.SignInOptions(
         kakao.clientId().orElse(null),
-        google.clientId().orElse(null),
+        google.iosClientId().orElse(null),
+        google.androidClientId().orElse(null),
+        google.webClientId().orElse(null),
         apple.clientId().orElse(null));
   }
 

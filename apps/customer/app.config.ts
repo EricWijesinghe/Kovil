@@ -4,6 +4,9 @@ import type { ExpoConfig } from "expo/config";
 // Bundle ids and scheme per ADR-044 (store release). Universal/App Links domain comes from env, never hardcoded.
 const LINK_DOMAIN = process.env.KOVIL_LINK_DOMAIN ?? "";
 const BUNDLE_ID = "com.kovilstyle.app";
+/** Reversed iOS OAuth client id (com.googleusercontent.apps.<id>), empty until the iOS client exists. */
+const GOOGLE_IOS_CLIENT_ID = process.env.GOOGLE_IOS_CLIENT_ID ?? "";
+const GOOGLE_IOS_URL_SCHEME = GOOGLE_IOS_CLIENT_ID ? GOOGLE_IOS_CLIENT_ID.split(".").reverse().join(".") : "";
 
 // Demo fixtures (EXPO_PUBLIC_DEMO=1) must never reach a store build: fail the config load instead.
 if (process.env.EXPO_PUBLIC_DEMO === "1" && (process.env.EAS_BUILD_PROFILE === "production" || process.env.KOVIL_RELEASE === "1")) {
@@ -37,8 +40,14 @@ const config: ExpoConfig = {
     bundleIdentifier: BUNDLE_ID,
     ...googleFile("GOOGLE_SERVICE_INFO_PLIST", "./GoogleService-Info.plist"), // EAS file env in CI
     supportsTablet: true,
+    // Sign in with Apple entitlement (App Store guideline 4.8 when Google or Kakao is offered).
+    usesAppleSignIn: true,
     ...(LINK_DOMAIN ? { associatedDomains: [`applinks:${LINK_DOMAIN}`] } : {}),
-    infoPlist: { ITSAppUsesNonExemptEncryption: false },
+    infoPlist: {
+      ITSAppUsesNonExemptEncryption: false,
+      // Google's iOS OAuth client redirects to its reversed client id scheme (set in CI from GOOGLE_IOS_CLIENT_ID).
+      ...(GOOGLE_IOS_URL_SCHEME ? { CFBundleURLTypes: [{ CFBundleURLSchemes: [GOOGLE_IOS_URL_SCHEME] }] } : {}),
+    },
   },
   android: {
     package: BUNDLE_ID,
