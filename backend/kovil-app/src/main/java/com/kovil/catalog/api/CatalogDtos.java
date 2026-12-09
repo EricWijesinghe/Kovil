@@ -175,6 +175,10 @@ public final class CatalogDtos {
 
   public record StockPatch(List<VariantStock> variants) {}
 
+  /**
+   * {@code thumbnailUrl} and {@code categoryName} may be null; {@code sourceLocale} is the seller's
+   * language.
+   */
   public record ReviewItem(
       UUID id,
       String title,
@@ -182,7 +186,10 @@ public final class CatalogDtos {
       long priceKrw,
       String status,
       Instant submittedAt,
-      Instant updatedAt) {}
+      Instant updatedAt,
+      String thumbnailUrl,
+      String categoryName,
+      String sourceLocale) {}
 
   public record ReviewDetail(
       UUID id,
