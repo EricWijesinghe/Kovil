@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { orderMethods, overseasNoticeKeys, paymentNotice, pgFeePercent, resumeSelection, selectionRequestFields, toSelection, type PayMethodCode } from "./methods";
+import { orderMethods, overseasNoticeKeys, paymentNotice, pgFeePercent, toSelection, type PayMethodCode } from "./methods";
 
 describe("toSelection", () => {
   it("maps both card codes to the standard CARD path", () => {
@@ -55,6 +55,16 @@ describe("pgFeePercent", () => {
   });
 });
 
-import { orderMethods, overseasNoticeKeys, paymentNotice, pgFeePercent, resumeSelection, selectionRequestFields, toSelection, type PayMethodCode } from "./methods";
+describe("overseasNoticeKeys", () => {
+  it("shows only the KRW charge until the notice is expanded", () => {
+    expect(overseasNoticeKeys(false)).toEqual(["payment.notice.krwCharge"]);
+  });
+
+  it("adds the refund and 3-D Secure detail when expanded", () => {
+    expect(overseasNoticeKeys(true)).toEqual([
+      "payment.notice.krwCharge",
+      "payment.notice.krwRefund",
+      "payment.notice.threeDs",
+    ]);
   });
 });

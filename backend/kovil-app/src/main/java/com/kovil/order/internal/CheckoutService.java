@@ -9,6 +9,7 @@ import com.kovil.catalog.api.SkuSnapshot;
 import com.kovil.inventory.api.InventoryApi;
 import com.kovil.order.api.OrderDtos.CheckoutOrder;
 import com.kovil.order.api.OrderDtos.CheckoutPreview;
+import com.kovil.order.api.OrderDtos.DeliveryNote;
 import com.kovil.order.api.OrderDtos.ResumableCheckout;
 import com.kovil.order.api.OrderEvents.OrderPlaced;
 import com.kovil.order.api.OrderEvents.PointsSpendRequested;
@@ -89,6 +90,12 @@ public class CheckoutService {
 
   @Transactional
   public CheckoutOrder create(long buyerId, UUID addressId, List<UUID> couponIds, long points) {
+    return create(buyerId, addressId, couponIds, points, null);
+  }
+
+  @Transactional
+  public CheckoutOrder create(
+      long buyerId, UUID addressId, List<UUID> couponIds, long points, DeliveryNote note) {
     if (addressId == null) {
       throw new ApiException(
           HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.VALIDATION_FAILED, "addressId is required");
@@ -126,7 +133,8 @@ public class CheckoutService {
         shippingKrw,
         points,
         total,
-        expires);
+        expires,
+        DeliveryMemo.render(note));
     writeGroups(orderId, priced);
     cart.clear(buyerId);
     String name = orderName(priced);

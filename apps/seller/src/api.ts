@@ -1,0 +1,71 @@
+import { API_BASE } from "./config";
+import type { SellerSession } from "./session";
+
+/** RFC 9457 problem details; `code` is the stable machine identifier. */
+export class SellerApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+  ) {
+    super(code);
+    this.name = "SellerApiError";
+  }
+}
+
+export interface CursorPage<T> {
+  readonly items: readonly T[];
+  readonly nextCursor: string | null;
+}
+
+export interface SellerOrderItem {
+  readonly productTitle: string;
+  readonly size: string;
+  readonly color: string;
+  readonly qty: number;
+  readonly lineTotalKrw: number;
+}
+
+export interface SellerOrder {
+  readonly id: string;
+  readonly status: string;
+  readonly subtotalKrw: number;
+  readonly items: readonly SellerOrderItem[];
+}
+
+export async function signIn(email: string, password: string): Promise<SellerSession> {
+  return request<SellerSession>("/v1/auth/password/sign-in", { method: "POST", body: { email, password } });
+}
+
+export async function listSellerOrders(session: SellerSession, cursor?: string): Promise<CursorPage<SellerOrder>> {
+  const query = cursor ? `?cursor=${encodeURIComponent(cursor)}` : "";
+  return request<CursorPage<SellerOrder>>(`/v1/seller/orders${query}`, { token: session.accessToken });
+}
+
+export interface RequestInit {
+  readonly method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+  readonly body?: unknown;
+  readonly token?: string;
+}
+
+/** Authenticated seller call. Every seller screen goes through here so token and error handling stay in one place. */
+export function sellerRequest<T>(session: SellerSession, path: string, init: Omit<RequestInit, "token"> = {}): Promise<T> {
+  return request<T>(path, { ...init, token: session.accessToken });
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const res = await fetch(`${API_BASE}${path}`, {
+    method: init.method ?? "GET",
+    headers: {
+      Accept: "application/json",
+      ...(init.body === undefined ? {} : { "Content-Type": "application/json" }),
+      ...(init.token ? { Authorization: `Bearer ${init.token}` } : {}),
+    },
+    ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
+  });
+  if (!res.ok) {
+    const problem = (await res.json().catch(() => ({}))) as { code?: unknown };
+    throw new SellerApiError(res.status, typeof problem.code === "string" ? problem.code : `HTTP_${res.status}`);
+  }
+  if (res.status === 204) return undefined as T;
+  return (await res.json()) as T;
+}
