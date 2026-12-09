@@ -20,6 +20,9 @@ export function isPassword(input: string): boolean {
   return input.length >= PASSWORD_MIN_LENGTH;
 }
 
+/** Sign-up asks for the password twice (prototype c-email-signup). */
+export const passwordsMatch = (password: string, confirm: string): boolean => password.length > 0 && password === confirm;
+
 /** Live checklist for the sign-up form; `isPassword` is the gate. */
 export function passwordRules(input: string): { minLength: boolean } {
   return { minLength: isPassword(input) };

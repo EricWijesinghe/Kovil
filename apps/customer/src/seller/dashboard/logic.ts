@@ -100,3 +100,33 @@ export function sparklineSvg(values: number[], stroke: string, width = 240, heig
 /** Data URI for expo-image, same pattern as src/mock/art.ts. */
 export const sparklineUri = (values: number[], stroke: string): string =>
   `data:image/svg+xml;charset=utf-8,${encodeURIComponent(sparklineSvg(values, stroke))}`;
+
+export type TodayTileKey = "newOrders" | "invoiceMissing" | "questions" | "lowStock";
+export interface TodayTile {
+  key: TodayTileKey;
+  count: number;
+  route: "/(seller)/orders" | "/(seller)/qna" | "/(seller)/products";
+  /** Pink only when the number is work the seller has to clear now. */
+  actionable: boolean;
+}
+
+/** Seller home to-do tiles (S-17). Each tile opens the list that resolves it. */
+export function todayTiles(
+  orders: Pick<SellerOrder, "status" | "shipment">[],
+  questions: number,
+  lowStock: number,
+): TodayTile[] {
+  const newOrders = orders.filter((o) => o.status === "PAID").length;
+  const invoiceMissing = orders.filter((o) => o.status === "PREPARING" && !o.shipment).length;
+  return [
+    { key: "newOrders", count: newOrders, route: "/(seller)/orders", actionable: newOrders > 0 },
+    {
+      key: "invoiceMissing",
+      count: invoiceMissing,
+      route: "/(seller)/orders",
+      actionable: invoiceMissing > 0,
+    },
+    { key: "questions", count: questions, route: "/(seller)/qna", actionable: questions > 0 },
+    { key: "lowStock", count: lowStock, route: "/(seller)/products", actionable: false },
+  ];
+}

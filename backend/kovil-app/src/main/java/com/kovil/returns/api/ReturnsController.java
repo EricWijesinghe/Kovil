@@ -53,9 +53,10 @@ public class ReturnsController {
   public ReturnQuoteView quote(
       Authentication authentication,
       @PathVariable("orderId") UUID orderId,
-      @RequestParam("lines") String lines) {
+      @RequestParam("lines") String lines,
+      @RequestParam(value = "reason", required = false) ReturnReason reason) {
     return quotes.quote(
-        Actor.from(authentication).userId(), orderId, ReturnQuoteService.parseLines(lines));
+        Actor.from(authentication).userId(), orderId, ReturnQuoteService.parseLines(lines), reason);
   }
 
   @PostMapping("/v1/returns/{id}/help")

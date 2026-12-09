@@ -2,10 +2,15 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../api/instance";
 import { errorMessage } from "../api/errors";
+import { useStepUp } from "../auth/StepUpModal";
+import { withStepUp } from "../auth/stepUp";
 import type { FeeVersion, PaymentFee, PaymentFeeMethod } from "../api/types";
 import { t } from "../i18n/useT";
 import { Gate } from "../ui/Gate";
-import { Badge, Button, Failed, Field, Loading, Muted, PageTitle, Panel } from "../ui/primitives";
+import { Badge, Button, EmptyState, Failed, Field, Loading, Muted, PageTitle, Panel } from "../ui/primitives";
+
+/** Guard: a non-array payload is treated as no rows, never iterated (no `.map`/`.filter` on a non-array). */
+const asRows = <T,>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
 import {
   bpToPercent,
   currentBpOf,
@@ -45,11 +50,12 @@ function FeesView() {
   return (
     <>
       <PageTitle>{t("fees.title")}</PageTitle>
-      <div role="tablist" className="mb-4 flex flex-wrap gap-2">
+      <div role="tablist" className="mb-4 flex flex-wrap gap-1 border-b border-[#e5e5e5]">
         {(["commission", "payment", "history"] as const).map((k) => (
-          <Button key={k} variant={k === tab ? "primary" : "ghost"} aria-pressed={k === tab} onClick={() => setTab(k)}>
+          <button key={k} type="button" role="tab" aria-selected={k === tab} onClick={() => setTab(k)}
+            className={`-mb-px border-b-2 px-3.5 py-2.5 text-sm ${k === tab ? "border-ink font-bold text-ink" : "border-transparent text-[#777777]"}`}>
             {t(`fees.tab.${k}`)}
-          </Button>
+          </button>
         ))}
       </div>
       {tab === "commission" ? <CommissionPanel /> : null}
@@ -64,13 +70,14 @@ const rowsFor = (data: FeeVersion[], categoryId: number | null): FeeHistoryRow[]
 
 function CommissionPanel() {
   const qc = useQueryClient();
+  const { prompt } = useStepUp();
   const q = useQuery({ queryKey: COMMISSION_KEY, queryFn: () => api.feeCommission() });
   const [extra, setExtra] = useState<number[]>([]);
   const [newId, setNewId] = useState("");
   if (q.isPending) return <Loading label={t("c.loading")} />;
   if (q.isError) return <Failed message={errorMessage(q.error)} retryLabel={t("c.retry")} onRetry={() => void q.refetch()} />;
 
-  const data = q.data;
+  const data = asRows<FeeVersion>(q.data);
   const fallbackBp = rowsFor(data, null).find((r) => !r.pending)?.rateBp ?? null;
   const keys: (number | null)[] = [null, ...new Set([...data.map((r) => r.categoryId), ...extra].filter((id): id is number => id !== null))];
   const slugOf = (key: number | null): string | null => data.find((r) => r.categoryId === key)?.categorySlug ?? null;
@@ -81,7 +88,7 @@ function CommissionPanel() {
     fallbackBp,
     maxBp: MAX_COMMISSION_BP,
     save: async (bp, effectiveFrom) => {
-      await api.changeCommissionFee({ categoryId: key, rateBp: bp, effectiveFrom });
+      await withStepUp((token) => api.changeCommissionFee({ categoryId: key, rateBp: bp, effectiveFrom }, token), prompt, api.stepUp);
       await qc.invalidateQueries({ queryKey: COMMISSION_KEY });
     },
   }));
@@ -94,6 +101,7 @@ function CommissionPanel() {
 
   return (
     <>
+      {data.length === 0 ? <EmptyState label={t("fees.empty")} /> : null}
       <FeeLines lines={lines} />
       <Panel className="mt-4 flex flex-wrap items-end gap-3">
         <Field label={t("fees.categoryId")} inputMode="numeric" value={newId} onChange={(e) => setNewId(e.target.value)} />
@@ -112,7 +120,7 @@ function HistoryTab() {
   return (
     <HistoryPanel
       items={[
-        ...commission.data.map((r) => ({
+        ...asRows<FeeVersion>(commission.data).map((r) => ({
           key: `c-${r.id}`,
           label: r.categoryId === null ? t("fees.defaultRate") : categoryName(r.categorySlug, r.categoryId),
           version: r.version,
@@ -120,7 +128,7 @@ function HistoryTab() {
           effectiveFrom: r.effectiveFrom,
           pending: r.pending,
         })),
-        ...payment.data.map((r) => ({
+        ...asRows<PaymentFee>(payment.data).map((r) => ({
           key: `p-${r.id}`,
           label: t(`fees.method.${r.method}`),
           version: r.version,
@@ -138,11 +146,12 @@ const categoryName = (slug: string | null, id: number): string => (slug ? t(`sho
 
 function PaymentPanel() {
   const qc = useQueryClient();
+  const { prompt, modal } = useStepUp();
   const q = useQuery({ queryKey: PAYMENT_KEY, queryFn: () => api.feePaymentMethods() });
   if (q.isPending) return <Loading label={t("c.loading")} />;
   if (q.isError) return <Failed message={errorMessage(q.error)} retryLabel={t("c.retry")} onRetry={() => void q.refetch()} />;
 
-  const data: PaymentFee[] = q.data;
+  const data = asRows<PaymentFee>(q.data);
   const lines: FeeLine[] = PAYMENT_METHODS.map((method) => ({
     key: method,
     label: t(`fees.method.${method}`),
@@ -152,14 +161,16 @@ function PaymentPanel() {
     fallbackBp: null,
     maxBp: MAX_PAYMENT_BP,
     save: async (bp, effectiveFrom) => {
-      await api.changePaymentFee({ method, rateBp: bp, effectiveFrom });
+      await withStepUp((token) => api.changePaymentFee({ method, rateBp: bp, effectiveFrom }, token), prompt, api.stepUp);
       await qc.invalidateQueries({ queryKey: PAYMENT_KEY });
     },
   }));
 
   return (
     <>
+      {data.length === 0 ? <EmptyState label={t("fees.empty")} /> : null}
       <FeeLines lines={lines} />
+      {modal}
     </>
   );
 }
@@ -172,8 +183,8 @@ function FeeLines({ lines }: { lines: FeeLine[] }) {
         <thead>
           <tr className="text-left text-dim">
             <th scope="col">{t("fees.col.category")}</th>
-            <th scope="col">{t("fees.col.current")}</th>
-            <th scope="col">{t("fees.col.next")}</th>
+            <th scope="col" className="text-right">{t("fees.col.current")}</th>
+            <th scope="col" className="text-right">{t("fees.col.next")}</th>
             <th scope="col">{t("fees.col.date")}</th>
             <th scope="col">{t("fees.col.status")}</th>
             <th scope="col" />
@@ -222,8 +233,8 @@ function FeeLineRow({ line, now }: { line: FeeLine; now: Date }) {
     <>
       <tr className="align-middle">
         <td className="min-w-40 font-medium">{line.label}</td>
-        <td className="tabular-nums">{known ? `${bpToPercent(current)} %` : "—"}</td>
-        <td>
+        <td className="text-right tabular-nums">{known ? `${bpToPercent(current)} %` : "—"}</td>
+        <td className="text-right">
           <input
             type="number"
             inputMode="decimal"

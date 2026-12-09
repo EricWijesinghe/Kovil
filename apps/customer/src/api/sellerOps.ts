@@ -24,6 +24,11 @@ export interface ReturnView {
   reasonNote: string;
 }
 
+export interface PickupInfoView {
+  copyText: string;
+  returnShippingDeductionKrw: number;
+}
+
 export interface ReviewView {
   id: string;
   productId: string;
@@ -46,6 +51,9 @@ const enc = encodeURIComponent;
 
 export const listSellerReturns = (token: string | undefined, status?: ReturnStatus) =>
   apiRequest<ReturnView[]>(`/v1/seller/returns${status ? `?status=${status}` : ""}`, auth(token));
+
+export const getReturnPickupInfo = (token: string | undefined, id: string) =>
+  apiRequest<PickupInfoView>(`/v1/seller/returns/${enc(id)}/pickup-info`, auth(token));
 
 export const approveReturn = (token: string | undefined, id: string) =>
   apiRequest<ReturnView>(`/v1/seller/returns/${enc(id)}/approve`, { method: "POST", ...auth(token) });

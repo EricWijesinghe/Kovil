@@ -118,6 +118,47 @@ class ReturnRepository {
         .list();
   }
 
+  /** Order-side facts a pickup copy needs. The return row alone does not carry them. */
+  record PickupSource(
+      UUID addressId,
+      long shippingKrw,
+      String carrierCode,
+      String trackingNo,
+      String reasonNote,
+      String productTitle,
+      String size,
+      String color,
+      int qty) {}
+
+  /** Pickup facts for a return of this seller. Another seller's id matches nothing. */
+  Optional<PickupSource> pickupSource(UUID id, long sellerId) {
+    return jdbc.sql(
+            """
+            SELECT o.address_id, o.shipping_krw, so.carrier_code, so.tracking_no,
+                   r.reason_note, ol.product_title, ol.size, ol.color, r.qty
+            FROM return_request r
+            JOIN orders o ON o.id = r.order_id
+            JOIN seller_orders so ON so.id = r.seller_order_id
+            JOIN order_lines ol ON ol.id = r.order_line_id
+            WHERE r.id = :id AND r.seller_id = :seller
+            """)
+        .param("id", id)
+        .param("seller", sellerId)
+        .query(
+            (rs, n) ->
+                new PickupSource(
+                    rs.getObject("address_id", UUID.class),
+                    rs.getLong("shipping_krw"),
+                    rs.getString("carrier_code"),
+                    rs.getString("tracking_no"),
+                    rs.getString("reason_note"),
+                    rs.getString("product_title"),
+                    rs.getString("size"),
+                    rs.getString("color"),
+                    rs.getInt("qty")))
+        .optional();
+  }
+
   /** Row lock for a seller decision. Another seller's id matches nothing. */
   Optional<ReturnRow> lockForSeller(UUID id, long sellerId) {
     return jdbc.sql(

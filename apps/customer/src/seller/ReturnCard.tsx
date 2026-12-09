@@ -3,7 +3,8 @@ import type { ReturnView } from "../api/sellerOps";
 import { useT } from "../i18n";
 import { InspectionActions } from "./InspectionActions";
 import { ReturnDecision } from "./ReturnDecision";
-import { awaitsReturn, canDecide, canInspect, statusKey } from "./returns";
+import { ReturnPickupCopy } from "./ReturnPickupCopy";
+import { awaitsReturn, canCopyPickup, canDecide, canInspect, statusKey } from "./returns";
 
 /** Claim summary card (S-27): reason, desired resolution and quantity, then the state's action. */
 export function ReturnCard({ row, onChanged }: { row: ReturnView; onChanged: () => void }) {
@@ -17,6 +18,7 @@ export function ReturnCard({ row, onChanged }: { row: ReturnView; onChanged: () 
       <Txt>{t("sellerOps.claim.quantity")}: {row.qty}</Txt>
       {row.reasonNote ? <Txt>{t("sellerOps.claim.note")}: {row.reasonNote}</Txt> : null}
       {canDecide(row) ? <ReturnDecision id={row.id} onChanged={onChanged} /> : null}
+      {canCopyPickup(row) ? <ReturnPickupCopy id={row.id} /> : null}
       {awaitsReturn(row) ? <Txt accessibilityRole="text">{t("sellerOps.claim.awaitingReturn")}</Txt> : null}
       {awaitsReturn(row) && row.pickupTrackingNo ? <Txt>{t("sellerOps.claim.returnTracking", { number: row.pickupTrackingNo })}</Txt> : null}
       {canInspect(row) ? <InspectionActions id={row.id} onChanged={onChanged} /> : null}

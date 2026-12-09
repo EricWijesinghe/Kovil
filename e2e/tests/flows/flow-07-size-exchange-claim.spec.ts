@@ -53,10 +53,10 @@ test.describe("Flow 7: size exchange claim", () => {
   );
 
   // fixme: not on main: getByRole('button', { name: 'Request return or exchange', exact: true }) missing in demo export
-  test.fixme("step 5 request form has Submit request for the desired resolution", async ({ page }) => {
+  test.fixme("step 5 request form has Send to seller for the desired resolution", async ({ page }) => {
     await openDemo(page, "/orders/o-2611003");
     await page.getByRole("button", { name: "Request return or exchange", exact: true }).click();
-    await expect(page.getByRole("button", { name: "Submit request", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Send to seller", exact: true })).toBeVisible();
   });
 
   test.fixme(
