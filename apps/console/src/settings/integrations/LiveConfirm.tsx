@@ -37,7 +37,7 @@ export function LiveConfirm({ vendorLabel, onConfirm, onCancel }: { vendorLabel:
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <form ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId} onSubmit={submit} onKeyDown={trap}
         className="flex w-full max-w-sm flex-col gap-3 rounded-2xl bg-white p-5 ">
         <h2 id={titleId} className="text-lg font-semibold">{t("cc.integrations.live.title", { vendor: vendorLabel })}</h2>
