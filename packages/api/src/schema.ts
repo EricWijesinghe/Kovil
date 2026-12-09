@@ -4738,6 +4738,13 @@ export interface components {
             variants: components["schemas"]["Variant"][];
             sizeChart: components["schemas"]["SizeRow"][];
             seller: components["schemas"]["SellerIdentity"];
+            /** @description Buyer shipping fee to this seller at the product price (server quote) */
+            shippingKrw: components["schemas"]["Money"];
+            /**
+             * Format: int64
+             * @description Price at which the fee becomes free; null when the seller offers none
+             */
+            freeShippingMinKrw?: number | null;
         };
         SellerProductDraft: {
             title: string;
@@ -5027,6 +5034,13 @@ export interface components {
             sellerId: components["schemas"]["Id"];
             identity: components["schemas"]["SellerIdentity"];
             subtotalKrw: components["schemas"]["Money"];
+            /** @description Buyer shipping fee to this seller for subtotalKrw (server quote) */
+            shippingKrw: components["schemas"]["Money"];
+            /**
+             * Format: int64
+             * @description Sub-total at which the fee becomes free; null when the seller offers none
+             */
+            freeShippingMinKrw?: number | null;
             items: components["schemas"]["CartItem"][];
         };
         Cart: {
@@ -5798,6 +5812,8 @@ export interface components {
             itemsKrw: number;
             /** Format: int64 */
             discountKrw: number;
+            /** Format: int64 */
+            shippingKrw: number;
             /** Format: int64 */
             totalKrw: number;
             /** Format: int64 */
