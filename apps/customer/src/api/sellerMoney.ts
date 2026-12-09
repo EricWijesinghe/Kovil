@@ -103,3 +103,15 @@ export const getSettlementStatement = (token: string) =>
 
 export const listMyPayouts = (token: string) =>
   apiRequest<Payout[]>("/v1/seller/payouts", { token });
+
+export type SellerDocType = "BUSINESS_REG" | "SALES_REG";
+
+/** One onboarding document; rejectReason is the reviewer's refusal for that document, when set. */
+export interface SellerDocumentView {
+  docType: SellerDocType;
+  mediaId: string;
+  rejectReason: string | null;
+}
+
+export const listMySellerDocuments = (token: string) =>
+  apiRequest<SellerDocumentView[]>("/v1/seller-applications/me/documents", { token });

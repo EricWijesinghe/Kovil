@@ -794,6 +794,10 @@
       "rejectReason": "반려 사유 (필수)",
       "rejectTitle": "입점 반려",
       "rejectBody": "판매자 화면에 이 사유가 그대로 보여요. 미리 정한 사유를 고르거나 직접 적어 주세요.",
+      "refuseDoc": "서류 반려",
+      "refuseDocTitle": "이 서류를 반려합니다",
+      "refuseDocBody": "판매자 화면에 이 사유가 서류 옆에 표시되고, 새 파일을 다시 올릴 수 있어요.",
+      "docRefused": "반려됨",
       "reasonPreset": {
         "missingDocs": { "label": "서류 누락", "text": "필수 서류가 빠져 있어요. 다시 올려 주세요." },
         "nameMismatch": { "label": "상호 불일치", "text": "상호가 사업자등록증과 일치하지 않아요." },
@@ -2146,6 +2150,18 @@
     }
   },
   "sellerStaff": {
+    "empty": "아직 등록된 직원이 없어요.",
+    "pending": "초대 수락 대기 중입니다. 수락하면 권한이 적용돼요.",
+    "invitations": {
+      "title": "판매자 초대",
+      "entry": "판매자 초대 확인",
+      "hint": "수락하면 표시된 역할로 이 판매자 센터에서 일할 수 있어요.",
+      "empty": "대기 중인 초대가 없어요.",
+      "accept": "수락",
+      "decline": "거절",
+      "acceptFailed": "초대를 수락하지 못했어요. 다시 시도해 주세요.",
+      "declineFailed": "초대를 거절하지 못했어요. 다시 시도해 주세요."
+    },
     "title": "직원 및 권한",
     "loadFailed": "직원 목록을 불러오지 못했어요.",
     "retry": "다시 시도",
@@ -2390,5 +2406,34 @@
       "PRICING_ERROR": "가격 오류",
       "OTHER": "기타"
     }
+  },
+  "sellerTerms": {
+    "approvedTitle": "판매자 입점이 승인되었습니다",
+    "intro": "판매자 센터를 열기 전에 판매자 이용약관과 수수료 안내에 동의해 주세요.",
+    "termsLabel": "판매자 이용약관에 동의합니다 (버전 {version})",
+    "feesLabel": "수수료 안내를 확인했습니다 (버전 {version})",
+    "feeNotice": "모든 판매에 수수료표의 수수료, 결제대행 수수료, 정산 일정이 적용됩니다. 변경은 사전에 공지합니다.",
+    "agree": "동의하고 계속",
+    "agreeFailed": "동의를 기록하지 못했어요. 다시 시도해 주세요.",
+    "stale": "약관이 변경되었어요. 새 버전을 읽고 다시 동의해 주세요.",
+    "loadFailed": "약관을 불러오지 못했어요.",
+    "retry": "다시 시도"
+  },
+  "sellerRejected": {
+    "title": "입점 신청이 승인되지 않았어요",
+    "reasonLabel": "심사 사유",
+    "noReason": "기록된 사유가 없어요. 고객센터에 문의해 주세요.",
+    "docsTitle": "서류",
+    "docType": {
+      "BUSINESS_REG": "사업자등록증",
+      "SALES_REG": "통신판매업 신고증"
+    },
+    "docOnFile": "제출됨",
+    "docMissing": "미제출",
+    "fixDocuments": "서류 수정",
+    "reapply": "다시 신청",
+    "open": "사유를 확인하고 다시 신청",
+    "loadFailed": "신청 정보를 불러오지 못했어요.",
+    "retry": "다시 시도"
   }
 }

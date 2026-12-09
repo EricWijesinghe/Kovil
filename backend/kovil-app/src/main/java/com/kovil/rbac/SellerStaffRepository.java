@@ -30,8 +30,11 @@ class SellerStaffRepository {
         .single();
   }
 
+  /** The active (accepted) membership only: a pending invitation grants no permissions. */
   Optional<Membership> membershipOf(long staffUserId) {
-    return jdbc.sql("SELECT seller_user_id, staff_role FROM seller_staff WHERE staff_user_id = :u")
+    return jdbc.sql(
+            "SELECT seller_user_id, staff_role FROM seller_staff"
+                + " WHERE staff_user_id = :u AND accepted_at IS NOT NULL")
         .param("u", staffUserId)
         .query(
             (rs, row) ->
@@ -39,6 +42,45 @@ class SellerStaffRepository {
                     rs.getLong("seller_user_id"),
                     SellerStaffRole.valueOf(rs.getString("staff_role"))))
         .optional();
+  }
+
+  /** True for an active or pending membership, so one account holds one invitation at a time. */
+  boolean hasAnyMembership(long staffUserId) {
+    return jdbc.sql("SELECT EXISTS (SELECT 1 FROM seller_staff WHERE staff_user_id = :u)")
+        .param("u", staffUserId)
+        .query(Boolean.class)
+        .single();
+  }
+
+  List<PendingInvitation> pendingInvitationsOf(long staffUserId) {
+    return jdbc.sql(
+            "SELECT s.public_id, s.staff_role, p.shop_name FROM seller_staff s"
+                + " JOIN seller_profiles p ON p.user_id = s.seller_user_id"
+                + " WHERE s.staff_user_id = :u AND s.accepted_at IS NULL ORDER BY s.created_at")
+        .param("u", staffUserId)
+        .query(
+            (rs, row) ->
+                new PendingInvitation(
+                    rs.getObject("public_id", UUID.class),
+                    rs.getString("shop_name"),
+                    SellerStaffRole.valueOf(rs.getString("staff_role"))))
+        .list();
+  }
+
+  boolean acceptInvitation(long staffUserId) {
+    return jdbc.sql(
+                "UPDATE seller_staff SET accepted_at = now()"
+                    + " WHERE staff_user_id = :u AND accepted_at IS NULL")
+            .param("u", staffUserId)
+            .update()
+        > 0;
+  }
+
+  boolean declineInvitation(long staffUserId) {
+    return jdbc.sql("DELETE FROM seller_staff WHERE staff_user_id = :u AND accepted_at IS NULL")
+            .param("u", staffUserId)
+            .update()
+        > 0;
   }
 
   Optional<Long> activeUserIdByPhone(String phone) {
@@ -50,7 +92,8 @@ class SellerStaffRepository {
 
   List<SellerStaffMember> membersOf(long sellerUserId) {
     return jdbc.sql(
-            "SELECT s.public_id, s.staff_role, u.display_name, u.phone FROM seller_staff s"
+            "SELECT s.public_id, s.staff_role, u.display_name, u.phone,"
+                + " s.accepted_at IS NOT NULL AS accepted FROM seller_staff s"
                 + " JOIN users u ON u.id = s.staff_user_id"
                 + " WHERE s.seller_user_id = :s ORDER BY s.created_at, s.id")
         .param("s", sellerUserId)
@@ -60,7 +103,8 @@ class SellerStaffRepository {
                     rs.getObject("public_id", UUID.class),
                     SellerStaffRole.valueOf(rs.getString("staff_role")),
                     rs.getString("display_name"),
-                    mask(rs.getString("phone"))))
+                    mask(rs.getString("phone")),
+                    rs.getBoolean("accepted")))
         .list();
   }
 

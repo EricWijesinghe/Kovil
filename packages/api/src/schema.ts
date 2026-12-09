@@ -4436,10 +4436,155 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** My onboarding documents, each with the reviewer's rejection reason when refused */
+        get: operations["listMySellerDocuments"];
         put?: never;
         /** Attach an uploaded registration document to my open seller application */
         post: operations["attachMySellerDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/seller-applications/{id}/documents/{docType}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+                docType: "BUSINESS_REG" | "SALES_REG";
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refuse one onboarding document of an open application, with a reason */
+        post: operations["rejectSellerDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/terms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Seller terms and fee notice versions, and whether I agreed to them */
+        get: operations["getSellerTermsStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/terms/agreements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Agree to the current seller terms and fee notice (required before first login) */
+        post: operations["agreeSellerTerms"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Staff memberships of my seller (pending invitations included, accepted=false) */
+        get: operations["listSellerStaff"];
+        put?: never;
+        /** Invite an active account by phone as pending staff */
+        post: operations["inviteSellerStaff"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/staff/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a staff member or cancel a pending invitation */
+        delete: operations["removeSellerStaff"];
+        options?: never;
+        head?: never;
+        /** Change a staff member's role (pending or active) */
+        patch: operations["changeSellerStaffRole"];
+        trace?: never;
+    };
+    "/v1/seller/staff/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My seller access (role and permissions), NONE when I act for no seller */
+        get: operations["getMySellerStaffAccess"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/staff/invitations/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Staff invitations waiting for my accept or decline */
+        get: operations["listMySellerInvitations"];
+        put?: never;
+        post?: never;
+        /** Decline my pending staff invitation */
+        delete: operations["declineMySellerInvitation"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/staff/invitations/me/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept my pending staff invitation; permissions start with the role offered */
+        post: operations["acceptMySellerInvitation"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6514,6 +6659,56 @@ export interface components {
             key: string;
             /** Format: int64 */
             version: number;
+        };
+        SellerDocumentView: {
+            /** @enum {string} */
+            docType: "BUSINESS_REG" | "SALES_REG";
+            /** Format: uuid */
+            mediaId: string;
+            /** @description Set when a reviewer refused this document; shown in red next to it */
+            rejectReason?: string | null;
+        };
+        SellerTermsStatus: {
+            termsVersion: string;
+            feeNoticeVersion: string;
+            /** @description True only when both current versions were agreed */
+            agreed: boolean;
+        };
+        SellerTermsAgreement: {
+            termsVersion: string;
+            feeNoticeVersion: string;
+        };
+        SellerStaffMember: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            role: "REPRESENTATIVE" | "PRODUCTS" | "ORDERS_CS";
+            displayName: string | null;
+            /** @description Masked */
+            phone: string;
+            accepted: boolean;
+        };
+        SellerStaffInvite: {
+            /** @description E.164 */
+            phone: string;
+            /** @enum {string} */
+            role: "REPRESENTATIVE" | "PRODUCTS" | "ORDERS_CS";
+        };
+        SellerStaffRoleChange: {
+            /** @enum {string} */
+            role: "REPRESENTATIVE" | "PRODUCTS" | "ORDERS_CS";
+        };
+        SellerStaffAccess: {
+            /** @description OWNER, REPRESENTATIVE, PRODUCTS, ORDERS_CS or NONE */
+            role: string;
+            permissions: string[];
+        };
+        SellerInvitation: {
+            /** Format: uuid */
+            id: string;
+            shopName: string;
+            /** @enum {string} */
+            role: "REPRESENTATIVE" | "PRODUCTS" | "ORDERS_CS";
         };
         SellerDocumentAttach: {
             /** @enum {string} */
@@ -14654,6 +14849,27 @@ export interface operations {
             };
         };
     };
+    listMySellerDocuments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Documents on file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerDocumentView"][];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
     attachMySellerDocument: {
         parameters: {
             query?: never;
@@ -14685,6 +14901,278 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+            default: components["responses"]["Problem"];
+        };
+    };
+    rejectSellerDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+                docType: "BUSINESS_REG" | "SALES_REG";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectRequest"];
+            };
+        };
+        responses: {
+            /** @description Recorded; the applicant sees the reason on that document */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["Problem"];
+            /** @description NO_OPEN_APPLICATION when the application is already decided */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getSellerTermsStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Terms status */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerTermsStatus"];
+                };
+            };
+            403: components["responses"]["Problem"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    agreeSellerTerms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SellerTermsAgreement"];
+            };
+        };
+        responses: {
+            /** @description Recorded */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: components["responses"]["Problem"];
+            /** @description SELLER_TERMS_STALE when the versions are not the current ones */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listSellerStaff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Staff rows */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerStaffMember"][];
+                };
+            };
+            403: components["responses"]["Problem"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    inviteSellerStaff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SellerStaffInvite"];
+            };
+        };
+        responses: {
+            /** @description Invitation created (pending until the invitee accepts) */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdResponse"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    removeSellerStaff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["Problem"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    changeSellerStaffRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SellerStaffRoleChange"];
+            };
+        };
+        responses: {
+            /** @description Changed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getMySellerStaffAccess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Access */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerStaffAccess"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listMySellerInvitations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Pending invitations */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerInvitation"][];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    declineMySellerInvitation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Declined */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["Problem"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    acceptMySellerInvitation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["Problem"];
             default: components["responses"]["Problem"];
         };
     };

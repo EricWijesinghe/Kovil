@@ -2,14 +2,17 @@ import { Button, GlassCard, Press, Screen, Txt } from "@kovil/ui";
 import { router } from "expo-router";
 import { useState } from "react";
 import { GuestSignupBand } from "../../../src/auth/GuestSignupBand";
+import { listMyInvitations } from "../../../src/api/sellerStaff";
 import { LanguageSheet } from "../../../src/i18n/LanguageSheet";
 import { useT } from "../../../src/i18n";
+import { useAsyncData } from "../../../src/seller/money/useAsyncData";
 import { useSession } from "../../../src/session/SessionProvider";
 
 /** Account hub: language picker (21 locales, ADR-029), sign-in state, seller entry only for SELLER role. Guests see sign-up, language and terms only (C-03). */
 export default function ProfileScreen() {
   const { t, locale } = useT();
-  const { me, hasRole, end } = useSession();
+  const { me, hasRole, end, token } = useSession();
+  const invitations = useAsyncData(listMyInvitations, me ? token : undefined);
   const [picking, setPicking] = useState(false);
   return (
     <Screen>
@@ -33,6 +36,9 @@ export default function ProfileScreen() {
             <Button label={t("fit.title")} kind="glass" onPress={() => router.push("/(shop)/settings/fit-profile")} />
             <Button label={t("legal.title")} kind="glass" onPress={() => router.push("/(shop)/settings/legal")} />
             <Button label={t("support.helpTitle")} kind="glass" onPress={() => router.push("/(shop)/support")} />
+            {invitations.state.status === "ready" && invitations.state.data.length > 0 ? (
+              <Button label={t("sellerStaff.invitations.entry")} onPress={() => router.push("/(seller)/invitations")} />
+            ) : null}
             <Button label={t("shop.signOut")} kind="glass" onPress={end} />
           </>
         ) : (

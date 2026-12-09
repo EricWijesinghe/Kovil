@@ -81,6 +81,12 @@ final class TemplateCatalog {
         TemplateKey.PRODUCT_TAKEN_DOWN,
         new Template(
             "[코빌] 상품 삭제 안내", "「{productTitle}」 상품이 삭제되었습니다. 사유는 판매자 센터에서 확인하고 다시 등록할 수 있어요"));
+    map.put(
+        TemplateKey.SELLER_APPROVED,
+        new Template("판매자 입점이 승인되었습니다", "판매자 이용약관과 수수료 안내에 동의한 뒤 판매를 시작할 수 있어요"));
+    map.put(
+        TemplateKey.SELLER_REJECTED,
+        new Template("판매자 입점이 보류되었습니다", "사유는 판매자 센터에서 확인하고 다시 신청할 수 있어요"));
     return Map.copyOf(map);
   }
 
@@ -144,6 +150,16 @@ final class TemplateCatalog {
             "[Kovil] Product removed",
             "\"{productTitle}\" was removed. See the reason in the seller center; you can fix it"
                 + " and register again"));
+    map.put(
+        TemplateKey.SELLER_APPROVED,
+        new Template(
+            "Seller application approved",
+            "Your seller account is approved. Agree to the seller terms and fee notice to start selling"));
+    map.put(
+        TemplateKey.SELLER_REJECTED,
+        new Template(
+            "Seller application not approved",
+            "See the reason in the seller center; you can fix it and apply again"));
     return Map.copyOf(map);
   }
 }

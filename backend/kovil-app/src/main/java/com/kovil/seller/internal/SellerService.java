@@ -16,6 +16,7 @@ import com.kovil.seller.api.SellerDtos.KycHistoryEntry;
 import com.kovil.seller.api.SellerDtos.KycSummary;
 import com.kovil.seller.api.SellerDtos.ProfileView;
 import com.kovil.seller.api.SellerIdentityView;
+import com.kovil.seller.api.SellerRejected;
 import com.kovil.seller.api.SellerRequestSubmitted;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.web.CursorCodec;
@@ -130,6 +131,7 @@ public class SellerService implements SellerApi {
     ApplicationRow app = lock(publicId);
     SellerApplicationStatus decided = decide(app.status(), REJECTED);
     repo.updateApplicationStatus(app.id(), decided, reviewerId, reason);
+    events.publishEvent(new SellerRejected(app.publicId(), app.fields().userId()));
     return new ApplicationView(
         app.publicId(), decided.name(), reason, app.submittedAt(), Instant.now());
   }
