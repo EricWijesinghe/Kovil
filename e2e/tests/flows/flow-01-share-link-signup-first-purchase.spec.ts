@@ -89,7 +89,7 @@ test("step 09 · c-quiz-4 · style survey 4 picks budget", async ({ page }) => {
 test("step 10 · c-quiz-done · survey complete shows first-purchase coupon", async ({ page }) => {
   await openDemo(page, "/style-quiz/done?issued=1");
   await expect(page.getByRole("heading", { name: "Your feed is ready" })).toBeVisible();
-  await expect(page.getByText("WELCOME")).toBeVisible();
+  await expect(page.getByText("WELCOME", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Start shopping" })).toBeVisible();
 });
 

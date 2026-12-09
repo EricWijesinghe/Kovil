@@ -1,0 +1,6 @@
+{
+  "sellerOps.pickup.copy": "반품 수거 정보 복사",
+  "sellerOps.pickup.copied": "반품 수거 정보를 복사했습니다. 택배사 수거 신청 양식에 붙여넣으세요.",
+  "sellerOps.pickup.copyFailed": "복사하지 못했습니다. 다시 시도해 주세요.",
+  "sellerOps.pickup.deduction": "환불에서 차감되는 반품 배송비: {amount}"
+}
