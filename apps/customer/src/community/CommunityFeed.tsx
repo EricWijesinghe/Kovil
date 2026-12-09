@@ -7,6 +7,7 @@ import { useT } from "../i18n";
 import { listPosts, type CommunityPost, type PostKind, type QuestionTopic } from "./communityApi";
 import { QUESTION_TOPICS } from "./communityOptions";
 import { useCursorList } from "../likes/useCursorList";
+import { signInHref } from "../auth/signInHref";
 
 /** Buyer community: OOTD grid and questions (filterable by topic). Guests browse; signing in unlocks writes. */
 export function CommunityFeed({ token }: { token: string | null }) {
@@ -22,7 +23,7 @@ export function CommunityFeed({ token }: { token: string | null }) {
         <GlassCard>
           <Txt variant="bodyLg">{t("community.guest.title")}</Txt>
           <Txt variant="caption" dim>{t("community.guest.body")}</Txt>
-          <Button label={t("community.guest.signIn")} kind="glass" onPress={() => router.push("/(auth)/sign-in")} />
+          <Button label={t("community.guest.signIn")} kind="glass" onPress={() => router.push(signInHref("/(shop)/(tabs)/community"))} />
         </GlassCard>
       )}
       <Button label={t(kind === "OOTD" ? "community.write.ootd" : "community.write.question")} kind="glass" onPress={() => router.push(token ? (kind === "OOTD" ? "/(shop)/community/write" : "/(shop)/community/write-question") : "/(auth)/sign-in")} />

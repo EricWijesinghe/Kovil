@@ -57,6 +57,7 @@ public class CommunityService implements CommunityApi {
   static final int MAX_COMMENT_BODY = 1000;
 
   private final CommunityRepository repo;
+  private final CommunityModerationRepository moderation;
   private final RateLimiter rateLimiter;
   private final TranslationApi translation;
   private final ApplicationEventPublisher events;
@@ -66,6 +67,7 @@ public class CommunityService implements CommunityApi {
 
   CommunityService(
       CommunityRepository repo,
+      CommunityModerationRepository moderation,
       RateLimiter rateLimiter,
       TranslationApi translation,
       ApplicationEventPublisher events,
@@ -73,6 +75,7 @@ public class CommunityService implements CommunityApi {
       CommunityRewards rewards,
       ReviewPurchasePort purchases) {
     this.repo = repo;
+    this.moderation = moderation;
     this.rateLimiter = rateLimiter;
     this.translation = translation;
     this.events = events;
@@ -124,6 +127,7 @@ public class CommunityService implements CommunityApi {
   @Override
   @Transactional
   public CreatedPost createPost(long authorId, NewPost request) {
+    requireCanPost(authorId);
     rateLimiter.consume(String.valueOf(authorId), WRITE_RULE);
     String kind = kindOf(request.kind());
     String body = cleanText(request.body(), MAX_POST_BODY);
@@ -207,6 +211,7 @@ public class CommunityService implements CommunityApi {
   @Override
   @Transactional
   public CreatedComment addComment(long authorId, UUID postId, NewComment request) {
+    requireCanPost(authorId);
     rateLimiter.consume(String.valueOf(authorId), WRITE_RULE);
     PostRef post = visiblePost(postId);
     String body = cleanText(request.body(), MAX_COMMENT_BODY);
@@ -295,6 +300,13 @@ public class CommunityService implements CommunityApi {
   @Transactional
   public void unblock(long actorId, UUID postId) {
     repo.deleteBlock(actorId, anyPost(postId).authorId());
+  }
+
+  /** A member under a posting sanction (A-13) can read and like, but not post or comment. */
+  private void requireCanPost(long authorId) {
+    if (moderation.postingBlocked(authorId)) {
+      throw CommunityErrors.postingBlocked();
+    }
   }
 
   private PostRef visiblePost(UUID postId) {

@@ -10,6 +10,7 @@ import { PostReportSheet } from "./PostReportSheet";
 import { languageName } from "./communityOptions";
 import { COMMENT_REWARD_POINTS, commentNotice, formatPoints } from "./ootdRules";
 import { MAX_COMMENT_CHARS, validateBody } from "./postDraft";
+import { signInHref } from "../auth/signInHref";
 
 /** Post detail: photo, body, tagged products, comments. Guests read; like, save and comment route to sign-in. */
 export function PostDetail({ id, token, earned }: { id: string; token: string | null; earned?: number | undefined }) {
@@ -34,7 +35,7 @@ export function PostDetail({ id, token, earned }: { id: string; token: string | 
     return () => { live = false; };
   }, [id, token, locale, attempt]);
 
-  const requireSignIn = () => router.push("/(auth)/sign-in");
+  const requireSignIn = () => router.push(signInHref(`/(shop)/community/post/${id}`));
   const toggle = async (key: "likedByMe" | "savedByMe") => {
     if (!token) return requireSignIn();
     if (!post) return;

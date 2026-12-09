@@ -2,15 +2,20 @@ package com.kovil.loyalty.internal;
 
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import com.kovil.shared.web.ApiException;
 import org.junit.jupiter.api.Test;
 
 class LoyaltyRedeemTest {
 
-  private static final LoyaltyPointsProperties DEFAULTS =
-      new LoyaltyPointsProperties(false, null, null, null, null, null, null, null, null);
-  private final LoyaltyService loyalty = new LoyaltyService(null, null, null, null, DEFAULTS, null);
+  private final PointsPolicyStore policy = mock(PointsPolicyStore.class);
+  private final LoyaltyService loyalty = new LoyaltyService(null, null, null, null, policy, null);
+
+  LoyaltyRedeemTest() {
+    when(policy.current()).thenReturn(PointsPolicyTest.DEFAULTS);
+  }
 
   @Test
   void rejectsRedemptionBelowTheMinimum() {

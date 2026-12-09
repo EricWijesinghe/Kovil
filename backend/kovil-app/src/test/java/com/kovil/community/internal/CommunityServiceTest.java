@@ -50,6 +50,7 @@ class CommunityServiceTest {
   private final CommunityService service =
       new CommunityService(
           repo,
+          mock(CommunityModerationRepository.class),
           mock(RateLimiter.class),
           mock(TranslationApi.class),
           mock(ApplicationEventPublisher.class),

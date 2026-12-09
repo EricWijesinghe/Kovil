@@ -20,7 +20,7 @@ public class LoyaltyService implements LoyaltyApi, PointsRedemptionRule {
   private final LoyaltyQueryRepository queries;
   private final Clock clock;
   private final LoyaltyReversals reversals;
-  private final LoyaltyPointsProperties props;
+  private final PointsPolicyStore policy;
   private final ActivityPoints activity;
 
   LoyaltyService(
@@ -28,14 +28,14 @@ public class LoyaltyService implements LoyaltyApi, PointsRedemptionRule {
       LoyaltyQueryRepository queries,
       Clock clock,
       LoyaltyReversals reversals,
-      LoyaltyPointsProperties props,
+      PointsPolicyStore policy,
       ActivityPoints activity) {
     this.activity = activity;
     this.reversals = reversals;
     this.ledger = ledger;
     this.queries = queries;
     this.clock = clock;
-    this.props = props;
+    this.policy = policy;
   }
 
   @Override
@@ -56,8 +56,9 @@ public class LoyaltyService implements LoyaltyApi, PointsRedemptionRule {
 
   @Override
   public void requireRedeemable(long points, long orderTotalKrw) {
-    if (points < props.minUsePoints()) {
-      throw LoyaltyErrors.belowMinimumUse(props.minUsePoints());
+    long minUse = policy.current().minUsePoints();
+    if (points < minUse) {
+      throw LoyaltyErrors.belowMinimumUse(minUse);
     }
     long cap = LoyaltyPolicy.maxSpendFor(orderTotalKrw);
     if (points > cap) {
@@ -86,13 +87,14 @@ public class LoyaltyService implements LoyaltyApi, PointsRedemptionRule {
 
   @Transactional
   public long earnOotd(long buyerId, UUID postId) {
-    return activity.earnOotd(buyerId, postId) ? props.ootdPoints() : 0L;
+    return activity.earnOotd(buyerId, postId) ? policy.current().ootdPoints() : 0L;
   }
 
   @Transactional
   public CommentReward earnComment(long userId, long commentId) {
-    long granted = activity.earnComment(userId, commentId) ? props.commentPoints() : 0L;
-    long today = activity.commentsEarnedToday(userId) * props.commentPoints();
-    return new CommentReward(granted, today, props.commentDailyMax() * props.commentPoints());
+    PointsPolicy p = policy.current();
+    long granted = activity.earnComment(userId, commentId) ? p.commentPoints() : 0L;
+    long today = activity.commentsEarnedToday(userId) * p.commentPoints();
+    return new CommentReward(granted, today, p.commentDailyMax() * p.commentPoints());
   }
 }
