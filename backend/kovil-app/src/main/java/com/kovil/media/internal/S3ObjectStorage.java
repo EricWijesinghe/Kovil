@@ -62,6 +62,15 @@ final class S3ObjectStorage implements ObjectStorage {
   }
 
   @Override
+  public String presignGetNoStore(String key, Duration ttl) {
+    GetObjectRequest get =
+        GetObjectRequest.builder().bucket(bucket).key(key).responseCacheControl("no-store").build();
+    GetObjectPresignRequest request =
+        GetObjectPresignRequest.builder().signatureDuration(ttl).getObjectRequest(get).build();
+    return presigner.presignGetObject(request).url().toString();
+  }
+
+  @Override
   public Optional<StoredObject> head(String key) {
     try {
       HeadObjectResponse head =

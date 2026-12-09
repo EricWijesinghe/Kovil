@@ -19,6 +19,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -112,6 +113,22 @@ public class MediaService implements MediaApi {
         .filter(MediaViews::isPublicReady)
         .map(views::publicView)
         .toList();
+  }
+
+  /** Staff KYC review: READY private asset, any moderation state, no-store, capped TTL. */
+  @Override
+  public Optional<ReviewUrl> signedReviewUrl(long ownerId, MediaPurpose purpose, UUID id) {
+    return repo.findByIds(List.of(id)).stream()
+        .filter(row -> row.ownerId() == ownerId)
+        .filter(row -> row.purpose() == purpose && MediaViews.READY.equals(row.status()))
+        .findFirst()
+        .map(this::reviewUrl);
+  }
+
+  private ReviewUrl reviewUrl(MediaRow row) {
+    String key = MediaPolicy.variantKey(row.purpose(), row.id(), ImageVariant.LARGE);
+    String url = storage.presignGetNoStore(key, REVIEW_URL_TTL);
+    return new ReviewUrl(url, clock.instant().plus(REVIEW_URL_TTL), row.moderationStatus());
   }
 
   @Override

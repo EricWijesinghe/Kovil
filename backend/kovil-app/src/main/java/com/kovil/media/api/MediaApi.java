@@ -1,7 +1,10 @@
 package com.kovil.media.api;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -26,4 +29,16 @@ public interface MediaApi {
    * omitted.
    */
   Map<UUID, String> signedUrls(MediaPurpose purpose, List<UUID> ids);
+
+  /**
+   * One READY private asset for staff review (KYC documents), whatever its moderation state. The
+   * URL lives at most {@link #REVIEW_URL_TTL} and the object is served with Cache-Control no-store.
+   * Empty when the id is unknown, owned by someone else, of another purpose, or not ready.
+   */
+  Optional<ReviewUrl> signedReviewUrl(long ownerId, MediaPurpose purpose, UUID id);
+
+  Duration REVIEW_URL_TTL = Duration.ofMinutes(5);
+
+  /** Moderation state is returned so the caller can record it with the view. */
+  record ReviewUrl(String url, Instant expiresAt, String moderationStatus) {}
 }
