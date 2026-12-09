@@ -65,9 +65,9 @@ function BreakTable({ rows }: { rows: ReconBreak[] }) {
         <tr>
           <th>{t("recon.col.day")}</th>
           <th>{t("recon.col.kind")}</th>
-          <th>{t("recon.col.ledger")}</th>
-          <th>{t("recon.col.provider")}</th>
-          <th>{t("recon.col.delta")}</th>
+          <th className="text-right">{t("recon.col.ledger")}</th>
+          <th className="text-right">{t("recon.col.provider")}</th>
+          <th className="text-right">{t("recon.col.delta")}</th>
           <th>{t("recon.col.status")}</th>
         </tr>
       </thead>
@@ -76,9 +76,9 @@ function BreakTable({ rows }: { rows: ReconBreak[] }) {
           <tr key={r.id}>
             <td>{r.businessDay}</td>
             <td>{r.kind}</td>
-            <td>{formatKrw(r.ledgerKrw)}</td>
-            <td>{formatKrw(r.providerKrw)}</td>
-            <td>{formatKrw(r.deltaKrw)}</td>
+            <td className="text-right tabular-nums">{formatKrw(r.ledgerKrw)}</td>
+            <td className="text-right tabular-nums">{formatKrw(r.providerKrw)}</td>
+            <td className="text-right tabular-nums">{formatKrw(r.deltaKrw)}</td>
             <td>
               <Badge label={r.status} tone={r.status === "OPEN" ? "danger" : "neutral"} />
             </td>

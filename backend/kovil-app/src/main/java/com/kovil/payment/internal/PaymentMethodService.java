@@ -4,8 +4,11 @@ import com.kovil.payment.api.PaymentMethodDtos.MethodList;
 import com.kovil.payment.api.PaymentMethodDtos.MethodOption;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
+import com.kovil.system.api.FeatureFlags;
+import com.kovil.system.api.FlagSubject;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -13,17 +16,26 @@ import org.springframework.stereotype.Service;
 @Service
 public class PaymentMethodService {
 
+  /** Phase 2 gate: virtual account stays out of the MVP picker until this flag is turned on. */
+  static final String VIRTUAL_ACCOUNT_FLAG = "payment.virtual_account";
+
   private static final String OVERSEAS_CARD = "OVERSEAS_CARD";
 
-  private final PaymentMethodRepository methods;
+  private static final String BANK_TRANSFER = "BANK_TRANSFER";
 
-  PaymentMethodService(PaymentMethodRepository methods) {
+  private final PaymentMethodRepository methods;
+  private final FeatureFlags flags;
+
+  PaymentMethodService(PaymentMethodRepository methods, FeatureFlags flags) {
     this.methods = methods;
+    this.flags = flags;
   }
 
   public MethodList listFor(long buyerId) {
+    boolean virtualAccount = offersVirtualAccount(buyerId);
     List<MethodOption> options =
         methods.enabledOptions().stream()
+            .filter(o -> virtualAccount || !BANK_TRANSFER.equals(o.method()))
             .map(o -> new MethodOption(o.method(), o.pgFeeBp()))
             .toList();
     Optional<String> last = methods.lastUsed(buyerId);
@@ -33,11 +45,17 @@ public class PaymentMethodService {
 
   /** Stores the method the buyer chose. Disabled or unknown methods are rejected. */
   public void rememberLastUsed(long buyerId, String method) {
-    if (!methods.isEnabled(method)) {
+    boolean hidden = BANK_TRANSFER.equals(method) && !offersVirtualAccount(buyerId);
+    if (hidden || !methods.isEnabled(method)) {
       throw new ApiException(
           HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED, "payment method is not available");
     }
     methods.saveLastUsed(buyerId, method);
+  }
+
+  private boolean offersVirtualAccount(long buyerId) {
+    return flags.isEnabled(
+        VIRTUAL_ACCOUNT_FLAG, new FlagSubject(String.valueOf(buyerId), Set.of(), null));
   }
 
   /**

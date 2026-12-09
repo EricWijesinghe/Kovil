@@ -1,61 +1,44 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { I18nManager, Platform } from "react-native";
 import en from "@kovil/i18n/locales/en.json";
-import ko from "@kovil/i18n/locales/ko.json";
 import { isRtl, pickLocale, translate, type Dict, type Locale } from "./resolve";
 import { readStoredLocale, writeStoredLocale } from "./localeChoice";
 
 import wired0En from "@kovil/i18n/locales/pending/c1-browse-pdp-04-product-translation.en.json";
-import wired0Ko from "@kovil/i18n/locales/pending/c1-browse-pdp-04-product-translation.ko.json";
 import wired1En from "@kovil/i18n/locales/pending/c2-orders-t6-cancel-refund-e2e.en.json";
-import wired1Ko from "@kovil/i18n/locales/pending/c2-orders-t6-cancel-refund-e2e.ko.json";
 import wired2En from "@kovil/i18n/locales/pending/c2-order-claim-entry-gate.en.json";
-import wired2Ko from "@kovil/i18n/locales/pending/c2-order-claim-entry-gate.ko.json";
 import wired3En from "@kovil/i18n/locales/pending/c2-orders-t5-claim-chat-help.en.json";
-import wired3Ko from "@kovil/i18n/locales/pending/c2-orders-t5-claim-chat-help.ko.json";
 import wired4En from "@kovil/i18n/locales/pending/c2-checkout-resume-assembly.en.json";
-import wired4Ko from "@kovil/i18n/locales/pending/c2-checkout-resume-assembly.ko.json";
 import wired5En from "@kovil/i18n/locales/pending/c1-checkout-overseas-card-first.en.json";
-import wired5Ko from "@kovil/i18n/locales/pending/c1-checkout-overseas-card-first.ko.json";
 import pendingEn from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.en.json";
-import pendingKo from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.ko.json";
+import cancelRefundEn from "@kovil/i18n/locales/pending/c2-orders-t6-cancel-refund-e2e.en.json";
 import sellerShellEn from "@kovil/i18n/locales/pending/seller-pc-shell.en.json";
-import sellerShellKo from "@kovil/i18n/locales/pending/seller-pc-shell.ko.json";
+import sellerClaimEn from "@kovil/i18n/locales/pending/seller-claim-review.en.json";
+import sellerBarcodeEn from "@kovil/i18n/locales/pending/p2-seller-mobile-barcode-soldout-quickreg.en.json";
 import couponsEn from "@kovil/i18n/locales/pending/p2-growth-coupons.en.json";
-import couponsKo from "@kovil/i18n/locales/pending/p2-growth-coupons.ko.json";
 import searchEn from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.en.json";
-import searchKo from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.ko.json";
 import pointsModelEn from "@kovil/i18n/locales/pending/c3-points-model-mismatch.en.json";
-import pointsModelKo from "@kovil/i18n/locales/pending/c3-points-model-mismatch.ko.json";
 import chatUiEn from "@kovil/i18n/locales/pending/chat-ui-translated.en.json";
-import chatUiKo from "@kovil/i18n/locales/pending/chat-ui-translated.ko.json";
 import buyerChatEn from "@kovil/i18n/locales/pending/c32-buyer-chat.en.json";
-import buyerChatKo from "@kovil/i18n/locales/pending/c32-buyer-chat.ko.json";
 import languageFirstEn from "@kovil/i18n/locales/pending/i18n-english-default-locales.en.json";
-import languageFirstKo from "@kovil/i18n/locales/pending/i18n-english-default-locales.ko.json";
 import addrNotifySettingsEn from "@kovil/i18n/locales/pending/c70-72-addresses-notify-settings.en.json";
-import addrNotifySettingsKo from "@kovil/i18n/locales/pending/c70-72-addresses-notify-settings.ko.json";
 
 import authEn from "@kovil/i18n/locales/pending/fx1.en.json";
-import authKo from "@kovil/i18n/locales/pending/fx1.ko.json";
 import quizEn from "@kovil/i18n/locales/pending/onboarding.en.json";
-import quizKo from "@kovil/i18n/locales/pending/onboarding.ko.json";
 import signupEn from "@kovil/i18n/locales/pending/c1-signup-terms-verify.en.json";
 import optionsShareChatEn from "@kovil/i18n/locales/pending/c29-31-options-share-chat.en.json";
-import optionsShareChatKo from "@kovil/i18n/locales/pending/c29-31-options-share-chat.ko.json";
-import signupKo from "@kovil/i18n/locales/pending/c1-signup-terms-verify.ko.json";
 import signupConsentEn from "@kovil/i18n/locales/pending/c1-signup-consent-resume.en.json";
-import signupConsentKo from "@kovil/i18n/locales/pending/c1-signup-consent-resume.ko.json";
 
 /** Deep-merges locale files so a pending file can add keys under a shared namespace (e.g. `auth`). */
 function flattenAll(parts: Record<string, unknown>[]): Dict {
   return Object.assign({}, ...parts.map((p) => flatten(p)));
 }
 
-const BUILTIN: Partial<Record<Locale, Dict>> = {
+export const BUILTIN: Partial<Record<Locale, Dict>> = {
   en: flattenAll([
     en,
     pendingEn,
+    cancelRefundEn,
     couponsEn,
     searchEn,
     quizEn,
@@ -75,51 +58,63 @@ const BUILTIN: Partial<Record<Locale, Dict>> = {
     wired3En,
     wired4En,
     wired5En,
-  ]),
-  ko: flattenAll([
-    ko,
-    pendingKo,
-    couponsKo,
-    searchKo,
-    quizKo,
-    signupKo,
-    signupConsentKo,
-    authKo,
-    sellerShellKo,
-    pointsModelKo,
-    chatUiKo,
-    buyerChatKo,
-    optionsShareChatKo,
-    languageFirstKo,
-    addrNotifySettingsKo,
-    wired0Ko,
-    wired1Ko,
-    wired2Ko,
-    wired3Ko,
-    wired4Ko,
-    wired5Ko,
+    sellerClaimEn,
+    sellerBarcodeEn,
   ]),
 };
-// Cart, coupon, address and seller-only strings load after mount, not in the eager dictionary (web bundle budget).
+// Cart, coupon, address, checkout-payment and seller-only strings load after mount, not in the eager dictionary (web bundle budget).
 type LocaleModule = { default: Record<string, unknown> };
-const DEFERRED: Record<"en" | "ko", (() => Promise<LocaleModule>)[]> = {
+const DEFERRED: Record<"en", (() => Promise<LocaleModule>)[]> = {
   en: [
     () => import("@kovil/i18n/locales/pending/c35-c36-c38-cart-address-coupon.en.json"),
+    () => import("@kovil/i18n/locales/pending/c39-41-checkout-payment.en.json"),
     () => import("@kovil/i18n/locales/pending/p2-growth-seller-coupons.en.json"),
     () => import("@kovil/i18n/locales/pending/p2-seller-solution-integration.en.json"),
   ],
-  ko: [
-    () => import("@kovil/i18n/locales/pending/c35-c36-c38-cart-address-coupon.ko.json"),
-    () => import("@kovil/i18n/locales/pending/p2-growth-seller-coupons.ko.json"),
-    () => import("@kovil/i18n/locales/pending/p2-seller-solution-integration.ko.json"),
-  ],
 };
-const loadDeferred = (locale: "en" | "ko") =>
+const loadDeferred = (locale: "en") =>
   Promise.all(DEFERRED[locale].map((load) => load())).then(
     (mods) => Object.assign({}, ...mods.map((m) => flatten(m.default))) as Dict,
   );
+type Part = () => Promise<LocaleModule>;
+/** One lazy chunk per locale: every file (main plus pending fragments) merged into one dictionary. */
+const bundle = (parts: Part[]): Part => async () => ({
+  default: Object.assign({}, ...(await Promise.all(parts.map((load) => load()))).map((m) => flatten(m.default))),
+});
+// Korean is not in the eager bundle (web bundle budget): one chunk with its main file and every pending fragment.
+const KO_PARTS: Part[] = [
+  () => import("@kovil/i18n/locales/ko.json"),
+  () => import("@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.ko.json"),
+  () => import("@kovil/i18n/locales/pending/c2-orders-t6-cancel-refund-e2e.ko.json"),
+  () => import("@kovil/i18n/locales/pending/p2-growth-coupons.ko.json"),
+  () => import("@kovil/i18n/locales/pending/c1-search-empty-and-typo.ko.json"),
+  () => import("@kovil/i18n/locales/pending/onboarding.ko.json"),
+  () => import("@kovil/i18n/locales/pending/c1-signup-terms-verify.ko.json"),
+  () => import("@kovil/i18n/locales/pending/c1-signup-consent-resume.ko.json"),
+  () => import("@kovil/i18n/locales/pending/fx1.ko.json"),
+  () => import("@kovil/i18n/locales/pending/seller-pc-shell.ko.json"),
+  () => import("@kovil/i18n/locales/pending/seller-claim-review.ko.json"),
+  () => import("@kovil/i18n/locales/pending/p2-seller-mobile-barcode-soldout-quickreg.ko.json"),
+  () => import("@kovil/i18n/locales/pending/c3-points-model-mismatch.ko.json"),
+  () => import("@kovil/i18n/locales/pending/chat-ui-translated.ko.json"),
+  () => import("@kovil/i18n/locales/pending/c32-buyer-chat.ko.json"),
+  () => import("@kovil/i18n/locales/pending/c29-31-options-share-chat.ko.json"),
+  () => import("@kovil/i18n/locales/pending/i18n-english-default-locales.ko.json"),
+  () => import("@kovil/i18n/locales/pending/c70-72-addresses-notify-settings.ko.json"),
+  () => import("@kovil/i18n/locales/pending/c1-browse-pdp-04-product-translation.ko.json"),
+  () => import("@kovil/i18n/locales/pending/c2-order-claim-entry-gate.ko.json"),
+  () => import("@kovil/i18n/locales/pending/c2-orders-t5-claim-chat-help.ko.json"),
+  () => import("@kovil/i18n/locales/pending/c2-checkout-resume-assembly.ko.json"),
+  () => import("@kovil/i18n/locales/pending/c1-checkout-overseas-card-first.ko.json"),
+  () => import("@kovil/i18n/locales/pending/c35-c36-c38-cart-address-coupon.ko.json"),
+  () => import("@kovil/i18n/locales/pending/c39-41-checkout-payment.ko.json"),
+  () => import("@kovil/i18n/locales/pending/p2-growth-seller-coupons.ko.json"),
+  () => import("@kovil/i18n/locales/pending/p2-seller-solution-integration.ko.json"),
+];
+
 // Other locales load on demand; each dynamic import becomes its own chunk.
-export const LOADERS: Partial<Record<Locale, () => Promise<{ default: Record<string, unknown> }>>> = {
+export const LOADERS: Partial<Record<Locale, Part>> = {
+  ko: bundle(KO_PARTS),
   ja: () => import("@kovil/i18n/locales/ja.json"),
   "zh-Hans": () => import("@kovil/i18n/locales/zh-Hans.json"),
   vi: () => import("@kovil/i18n/locales/vi.json"),
@@ -174,25 +169,24 @@ export function I18nProvider({ children, initial }: { children: ReactNode; initi
 
   useEffect(() => {
     let live = true;
-    void Promise.all([loadDeferred("en"), loadDeferred("ko")]).then(([en, ko]) => {
-      if (live) setDicts((d) => ({ ...d, en: { ...d.en, ...en }, ko: { ...d.ko, ...ko } }));
+    void loadDeferred("en").then((en) => {
+      if (live) setDicts((d) => ({ ...d, en: { ...d.en, ...en } }));
     });
     return () => {
       live = false;
     };
   }, []);
 
+  // Tracks requested loads, not loaded dicts: addMessages can create a locale entry before its chunk arrives.
+  const requested = useRef(new Set<Locale>());
   useEffect(() => {
     const loader = LOADERS[locale];
-    if (!loader || dicts[locale]) return;
-    let live = true;
-    void loader().then((m) => {
-      if (live) setDicts((d) => ({ ...d, [locale]: flatten(m.default) }));
-    });
-    return () => {
-      live = false;
-    };
-  }, [locale, dicts]);
+    if (!loader || requested.current.has(locale)) return;
+    requested.current.add(locale);
+    loader()
+      .then((m) => setDicts((d) => ({ ...d, [locale]: { ...flatten(m.default), ...d[locale] } })))
+      .catch(() => requested.current.delete(locale));
+  }, [locale]);
 
   useEffect(() => {
     const rtl = isRtl(locale);

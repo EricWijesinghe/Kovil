@@ -6,7 +6,7 @@ import type { ReviewItem } from "../api/types";
 import { errorMessage } from "../api/errors";
 import { Gate } from "../ui/Gate";
 import { CursorList } from "../ui/CursorList";
-import { Badge, Button, Failed, Loading, Muted, Panel, PageTitle, TextArea } from "../ui/primitives";
+import { Badge, Button, Failed, Loading, Muted, Panel, PageTitle, TextArea, TabBar } from "../ui/primitives";
 import { t } from "../i18n/useT";
 import { formatKrw } from "../i18n/format";
 import { CategorySuggestion } from "../ui/CategorySuggestion";
@@ -24,13 +24,7 @@ export function ReviewQueueScreen() {
     <Gate min="STAFF">{() => (
       <>
         <PageTitle>{t("o.reviewQueue")}</PageTitle>
-        <div role="tablist" className="mb-4 flex flex-wrap gap-2">
-          {QUEUE_TABS.map((key) => (
-            <Button key={key} role="tab" aria-selected={tab === key} variant={tab === key ? "primary" : "ghost"} onClick={() => setTab(key)}>
-              {t(`review.tab${key === "registered" ? "Registered" : key === "edited" ? "Edited" : "Reported"}`)}
-            </Button>
-          ))}
-        </div>
+        <TabBar label={t("o.reviewQueue")} value={tab} onChange={setTab} items={QUEUE_TABS.map((key) => ({ key, text: t(`review.tab${key === "registered" ? "Registered" : key === "edited" ? "Edited" : "Reported"}`) }))} />
         {tab === "reported" ? <ReportedProductsTab /> : (
           <>
             <div className="mb-4 flex flex-wrap items-end gap-2">
@@ -99,7 +93,7 @@ function ReviewDetail() {
     try {
       await fn();
       await qc.invalidateQueries({ queryKey: ["review"] });
-      await qc.invalidateQueries({ queryKey: ["kpis"] });
+      await qc.invalidateQueries({ queryKey: ["dashboard"] });
     } catch (e) {
       setError(errorMessage(e));
     } finally {

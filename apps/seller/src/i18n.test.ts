@@ -1,0 +1,18 @@
+import { describe, expect, it } from "vitest";
+import { initialSellerLocale } from "./i18n";
+import { translate } from "../../console/src/i18n";
+
+describe("seller locale", () => {
+  it("defaults to Korean and keeps a stored English choice", () => {
+    expect(initialSellerLocale(null)).toBe("ko");
+    expect(initialSellerLocale("fr")).toBe("ko");
+    expect(initialSellerLocale("en")).toBe("en");
+  });
+
+  it("has Korean and English copy for every seller key used by the shell", () => {
+    for (const key of ["sellerCenter.nav.today", "sellerCenter.today.title", "sellerCenter.login.submit"]) {
+      expect(translate("ko", key)).not.toBe(key);
+      expect(translate("en", key)).not.toBe(key);
+    }
+  });
+});
