@@ -8,7 +8,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Staff oversight of returns: filtered list and detail. Read-only. */
+/** Staff oversight of returns: filtered list (incl. help requests) and detail. Read-only. */
 @Service
 public class AdminReturnService {
 
@@ -22,9 +22,11 @@ public class AdminReturnService {
   }
 
   @Transactional(readOnly = true)
-  public List<ReturnView> list(ReturnStatus status, ReturnKind kind, Integer limit) {
+  public List<ReturnView> list(
+      ReturnStatus status, ReturnKind kind, Boolean helpRequested, Integer limit) {
     int size = limit == null ? DEFAULT_LIMIT : Math.clamp(limit, 1, MAX_LIMIT);
-    return repo.listForAdmin(status, kind, size).stream().map(ReturnViews::of).toList();
+    boolean helpOnly = Boolean.TRUE.equals(helpRequested);
+    return repo.listForAdmin(status, kind, helpOnly, size).stream().map(ReturnViews::of).toList();
   }
 
   @Transactional(readOnly = true)

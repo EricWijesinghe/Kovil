@@ -32,14 +32,16 @@ export default function CheckoutScreen() {
   const [selection, setSelection] = useState<PayMethodCode | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [wallet, setWallet] = useState<WalletCoupon[]>([]);
-  const [couponIds, setCouponIds] = useState<string[]>([]);
+  // null: the buyer has not picked coupons, so the server applies its largest-discount combination.
+  const [manualIds, setManualIds] = useState<string[] | null>(null);
   const [couponSheetOpen, setCouponSheetOpen] = useState(false);
   const [preview, setPreview] = useState<CheckoutPreview | null>(null);
   const [balance, setBalance] = useState<PointsBalance | null>(null);
   const [points, setPoints] = useState(0);
   // One key per checkout attempt: a double tap or retry reuses it. Changing coupons starts a new attempt.
   const idemKey = useRef(newIdempotencyKey());
-  const shipping = checkoutShipping(sellers);
+  // Server preview is what gets charged; the cart's per-seller quotes cover the moment before it loads.
+  const shipping = preview?.shippingKrw ?? checkoutShipping(sellers);
   const notice = paymentNotice(selection);
   const discount = preview?.discountKrw ?? 0;
   const pointsApplied = preview?.pointsKrw ?? 0;
@@ -59,17 +61,12 @@ export default function CheckoutScreen() {
         .catch(() => setMethodList(null));
   }, [token]);
 
-  // Best combo is applied once when the wallet loads; the buyer can change the selection afterwards.
-  const autoApplied = useRef(false);
-  useEffect(() => {
-    if (autoApplied.current || wallet.length === 0) return;
-    autoApplied.current = true;
-    setCouponIds(pickBestCombo(usableCoupons(wallet, new Date()), total));
-  }, [wallet, total]);
-
+  // Coupons in effect are the ones the server quoted, so what the buyer sees is what gets charged.
+  const couponIds = manualIds ?? preview?.couponIds ?? [];
   const usable = usableCoupons(wallet, new Date());
   const bestIds = pickBestCombo(usable, total);
-  const bestApplied = bestIds.length > 0 && bestIds.length === couponIds.length && bestIds.every((id) => couponIds.includes(id));
+  const bestApplied =
+    manualIds === null || (bestIds.length > 0 && bestIds.length === couponIds.length && bestIds.every((id) => couponIds.includes(id)));
   // Split rows need the server split; without it, show one unsplit coupon discount row.
   const rows: { key: keyof typeof DISCOUNT_LABEL; krw: number }[] = preview && preview.sellerDiscountKrw !== undefined && preview.platformDiscountKrw !== undefined
     ? discountLines({ sellerKrw: preview.sellerDiscountKrw, platformKrw: preview.platformDiscountKrw, pointsKrw: pointsApplied })
@@ -80,14 +77,14 @@ export default function CheckoutScreen() {
 
   useEffect(() => {
     if (!token || lines.length === 0) return;
-    previewCheckout(token, couponIds, validPoints)
+    previewCheckout(token, manualIds, validPoints)
       .then(setPreview)
       .catch(() => setPreview(null));
-  }, [token, couponIds, validPoints, lines.length]);
+  }, [token, manualIds, validPoints, lines.length]);
 
   const changeCoupons = (next: string[]) => {
     idemKey.current = newIdempotencyKey();
-    setCouponIds(next);
+    setManualIds(next);
   };
 
   const changePoints = (next: number) => {

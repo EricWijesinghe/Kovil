@@ -3,7 +3,7 @@ import { refreshSession } from "../api/auth";
 import { ApiError } from "../api/client";
 import { DEMO, USE_MOCK } from "../api/config";
 import type { Me, Role, Session } from "../api/types";
-import { DEMO_SESSION } from "../mock/demo";
+import { DEMO_SESSION } from "../mock/demoSession";
 import { refreshStore } from "./refreshStore";
 import { restoreSession } from "./restore";
 
