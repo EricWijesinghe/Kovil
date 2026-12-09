@@ -23,6 +23,32 @@ public record GatewayPayment(
     String cashReceiptUrl,
     String cancelTransactionKey) {
 
+  /** Payments that are not cancels carry no cancel transaction key. */
+  public GatewayPayment(
+      String paymentKey,
+      UUID orderId,
+      String status,
+      long totalAmountKrw,
+      String method,
+      Instant approvedAt,
+      String easyPayProvider,
+      VirtualAccount virtualAccount,
+      String cardReceiptUrl,
+      String cashReceiptUrl) {
+    this(
+        paymentKey,
+        orderId,
+        status,
+        totalAmountKrw,
+        method,
+        approvedAt,
+        easyPayProvider,
+        virtualAccount,
+        cardReceiptUrl,
+        cashReceiptUrl,
+        null);
+  }
+
   /** Payments without receipt links (refunds, legacy callers). */
   public GatewayPayment(
       String paymentKey,
@@ -42,7 +68,6 @@ public record GatewayPayment(
         approvedAt,
         easyPayProvider,
         virtualAccount,
-        null,
         null,
         null);
   }

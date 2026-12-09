@@ -72,7 +72,7 @@ class PaymentRefundSettlerTest {
 
     settler.settle(REFUND);
 
-    verify(repository, never()).markRefundDone(any());
+    verify(repository, never()).markRefundDone(any(), any());
     verify(repository, never()).failRefund(any(), any(), any(long.class));
   }
 
@@ -87,7 +87,7 @@ class PaymentRefundSettlerTest {
     settler.settle(REFUND);
 
     verify(repository).failRefund(REFUND, PAYMENT, 10_000L);
-    verify(repository, never()).markRefundDone(any());
+    verify(repository, never()).markRefundDone(any(), any());
   }
 
   @Test
