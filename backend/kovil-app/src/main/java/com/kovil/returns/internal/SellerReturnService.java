@@ -106,6 +106,7 @@ public class SellerReturnService {
     ReturnQuoteService.Settled settled =
         quotes.settle(row.orderId(), row.id(), row.orderLineId(), row.qty(), row.sellerId());
     RefundCalculator.Step step = settled.step();
+    long refund = RefundCalculator.refundAfterShipping(step.refundKrw(), row.reason());
     long skuId = repo.lineFact(row.orderLineId()).skuId();
     if (settled.lineFullyReturned()) {
       timeDeals.releaseLine(row.orderId(), skuId);
@@ -119,13 +120,13 @@ public class SellerReturnService {
             row.sellerOrderId(),
             row.buyerId(),
             step.grossKrw(),
-            step.refundKrw(),
+            refund,
             step.recoveryKrw(),
             step.sellerRecoveryKrw(),
             row.reason(),
             clock.instant(),
             RefundAccountCodec.open(cipher, row.refundAccountEnc())));
-    return new ReturnUpdate(COMPLETED, null, null, null, note, step.refundKrw(), null);
+    return new ReturnUpdate(COMPLETED, null, null, null, note, refund, null);
   }
 
   /** Row-locks the return for this seller and checks the requested transition. */

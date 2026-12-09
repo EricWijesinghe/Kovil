@@ -2578,6 +2578,12 @@ paths:
         description: Comma-separated lineId:qty pairs
         schema:
           type: string
+      - name: reason
+        in: query
+        required: false
+        description: Claim reason. Size fit and change of mind charge the buyer round-trip return shipping (shippingKrw) and deduct it from the refund.
+        schema:
+          $ref: '#/components/schemas/ReturnReason'
       responses:
         '200':
           description: Breakdown. The refund equals what completion of the same return refunds.
@@ -8742,6 +8748,7 @@ components:
       - WRONG_ITEM
       - NOT_AS_DESCRIBED
       - CHANGED_MIND
+      - ARRIVED_LATE
     ReturnStatus:
       type: string
       enum:

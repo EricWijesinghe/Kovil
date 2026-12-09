@@ -908,7 +908,9 @@
     "qty": "수량",
     "exchangeSize": "교환 사이즈 및 색상",
     "exchangeUnavailable": "이 상품은 아직 교환 사이즈를 선택할 수 없습니다.",
-    "photos": "사진 첨부 (준비 중)",
+    "photos": "사진 첨부",
+    "quoteShipping": "구매자 부담 반품 배송비",
+    "claim": {"step": "{total}단계 중 {n}단계", "product": "어떤 상품인가요?", "type": "무엇을 원하시나요?", "back": "이전", "next": "다음", "cancel": "취소", "send": "판매자에게 보내기", "help": "기타 문의", "payer": {"BUYER": "반품 배송비 {amount} 구매자 부담 (왕복)", "SELLER": "판매자 부담"}, "payerLabel": "반품 배송비", "photosTitle": "사진 첨부", "photosRequired": "불량 또는 오배송 상품은 사진이 있어야 다음으로 넘어갈 수 있어요.", "photoFailed": "사진을 첨부하지 못했어요. 다시 시도해 주세요.", "removePhoto": "사진 {n} 삭제", "noteLabel": "추가 설명 (선택)", "summary": "클레임 요약", "qtyOf": "수량 {qty}", "refundOriginal": "환불은 원래 결제 수단으로 돌아가요."},
     "refundAccountTitle": "환불 계좌 (가상계좌 결제)",
     "refundAccountHint": "환불금은 본인 명의 이 계좌로 입금됩니다.",
     "refundBank": "은행 코드 (2~3자리)",
@@ -924,7 +926,8 @@
       "DEFECTIVE": "불량",
       "WRONG_ITEM": "다른 상품 배송",
       "NOT_AS_DESCRIBED": "상품 설명과 다름",
-      "CHANGED_MIND": "단순 변심"
+      "CHANGED_MIND": "단순 변심",
+      "ARRIVED_LATE": "배송이 늦게 도착"
     },
     "status": {
       "REQUESTED": "신청 접수",

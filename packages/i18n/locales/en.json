@@ -908,7 +908,9 @@
     "qty": "Quantity",
     "exchangeSize": "Exchange size and colour",
     "exchangeUnavailable": "Exchange sizes are not available for this item yet.",
-    "photos": "Attach photos (coming soon)",
+    "photos": "Attach photos",
+    "quoteShipping": "Return shipping you pay",
+    "claim": {"step": "Step {n} of {total}", "product": "Which item?", "type": "What do you want?", "back": "Back", "next": "Next", "cancel": "Cancel", "send": "Send to seller", "help": "Something else", "payer": {"BUYER": "You pay {amount} (round trip)", "SELLER": "Seller pays"}, "payerLabel": "Return shipping", "photosTitle": "Add photos", "photosRequired": "Photos are required for a defective or wrong item. You cannot continue without them.", "photoFailed": "Could not attach that photo. Try again.", "removePhoto": "Remove photo {n}", "noteLabel": "Tell us more (optional)", "summary": "Claim summary", "qtyOf": "Quantity {qty}", "refundOriginal": "The refund goes back to your original payment method."},
     "refundAccountTitle": "Refund account (virtual-account payment)",
     "refundAccountHint": "Your refund is sent to this bank account. Only the buyer's own account.",
     "refundBank": "Bank code (2-3 digits)",
@@ -924,7 +926,8 @@
       "DEFECTIVE": "Defective",
       "WRONG_ITEM": "Wrong item",
       "NOT_AS_DESCRIBED": "Not as described",
-      "CHANGED_MIND": "Changed my mind"
+      "CHANGED_MIND": "Changed my mind",
+      "ARRIVED_LATE": "Arrived late"
     },
     "status": {
       "REQUESTED": "Requested",

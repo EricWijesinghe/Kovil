@@ -86,12 +86,24 @@ final class RefundCalculator {
         List.copyOf(steps));
   }
 
+  /** Round-trip return shipping the buyer pays when the reason is buyer-paid (proto c-claim-3). */
+  static final long RETURN_SHIPPING_FEE_KRW = 6_000L;
+
   /**
-   * Shipping the buyer bears for a return. Change of mind (청약철회) is the buyer's choice, so the
-   * buyer pays the outbound fee; seller-fault reasons bear none.
+   * Shipping the buyer bears for a return. Size fit and change of mind (청약철회) are the buyer's
+   * choice, so the buyer pays the round-trip fee; seller-fault reasons bear none. Null reason:
+   * none.
    */
   static long buyerShippingKrw(ReturnReason reason, long shippingFeeKrw) {
-    return reason == ReturnReason.CHANGED_MIND ? shippingFeeKrw : 0L;
+    if (reason == ReturnReason.CHANGED_MIND || reason == ReturnReason.SIZE_MISMATCH) {
+      return shippingFeeKrw;
+    }
+    return 0L;
+  }
+
+  /** Cash refunded after the buyer's return shipping is deducted; never below zero. */
+  static long refundAfterShipping(long refundKrw, ReturnReason reason) {
+    return Math.max(0L, refundKrw - buyerShippingKrw(reason, RETURN_SHIPPING_FEE_KRW));
   }
 
   /** Cumulative cash the buyer keeps back for the given returned set, never below zero. */
