@@ -28,10 +28,16 @@ public final class NotifyDtos {
       NotifyChannels serviceChannels,
       NotifyChannels marketingChannels,
       boolean marketingConsented,
+      boolean chatEnabled,
+      boolean communityEnabled,
       QuietHours quietHours) {}
 
+  /** Null topic flags in a patch mean "leave unchanged". */
   public record NotificationPreferencesPatch(
-      NotifyChannels serviceChannels, NotifyChannels marketingChannels) {}
+      NotifyChannels serviceChannels,
+      NotifyChannels marketingChannels,
+      Boolean chatEnabled,
+      Boolean communityEnabled) {}
 
   public record Consent(
       String kind, String version, String channel, Instant grantedAt, Instant withdrawnAt) {}
