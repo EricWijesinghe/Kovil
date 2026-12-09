@@ -1,4 +1,4 @@
-import { Button, Txt, color, space } from "@kovil/ui";
+import { Button, Loading, Txt, color, space } from "@kovil/ui";
 import { useEffect, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { ApiError } from "../../api/client";
@@ -10,6 +10,7 @@ import { RegistrationProgress } from "./RegistrationProgress";
 import { emptyRegDraft, saveRegDraft, submitRegistration, type RegDraft } from "./regDraft";
 import { advance, isLastStep } from "./registrationNav";
 import { RegistrationRejected } from "./RegistrationRejected";
+import { firstFixIndex, parseRejection, type RejectionReason } from "./rejection";
 import { stepsFor } from "./registrationSteps";
 import type { RegDraftSetter } from "./stepProps";
 
@@ -25,12 +26,12 @@ export function RegistrationWizard() {
   const [index, setIndex] = useState(0);
   const [draft, setDraft] = useState<RegDraft>(emptyRegDraft);
   const [productId, setProductId] = useState<string | null>(null);
-  const [errors, setErrors] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [done, setDone] = useState(false);
-  /** Violation code from the automatic check (S-13); set when the server refused the submit. */
-  const [rejection, setRejection] = useState<string | null>(null);
+  /** Id of the product once the automatic check passed (S-13); null until then. */
+  const [doneId, setDoneId] = useState<string | null>(null);
+  /** Every reason from the automatic check (S-13); set when the server refused the submit. */
+  const [rejection, setRejection] = useState<RejectionReason[] | null>(null);
   const createKey = useRef(newIdempotencyKey());
 
   // Registration copy loads with this route, not in the home-route bundle (perf budget).
@@ -56,6 +57,8 @@ export function RegistrationWizard() {
   const total = steps.length;
   const current = steps[index] ?? steps[0];
   if (!current) throw new Error("registration: no steps");
+  // Errors show at once and keep the forward button disabled until the step is complete (s-reg-cosmetic).
+  const pending = current.validate(draft);
 
   const run = async (work: () => Promise<void>) => {
     setBusy(true);
@@ -76,7 +79,6 @@ export function RegistrationWizard() {
 
   const next = async () => {
     const result = advance(steps, index, draft);
-    setErrors(result.ok ? [] : result.errors);
     if (!result.ok) return;
     if (isLastStep(index, total)) return submit();
     await run(async () => {
@@ -92,25 +94,24 @@ export function RegistrationWizard() {
     try {
       const id = await submitRegistration(token, productId, draft, createKey.current);
       setProductId(id);
-      setDone(true);
+      setDoneId(id);
     } catch (e) {
-      if (e instanceof ApiError && e.code === "AUTO_CHECK_FAILED") setRejection(e.detail ?? "");
+      if (e instanceof ApiError && e.code === "AUTO_CHECK_FAILED") setRejection(parseRejection(e.detail ?? ""));
       else setFailed(true);
     } finally {
       setBusy(false);
     }
   };
 
-  if (!strings) return null;
-  if (done) return <RegistrationDone />;
+  if (!strings) return <Loading />;
+  if (doneId !== null) return <RegistrationDone productId={doneId} />;
   if (rejection !== null) {
-    const fix = rejection.startsWith("LABEL_MISSING") ? steps.findIndex((s) => s.id === "cosmetic") : 0;
     return (
       <RegistrationRejected
-        reason={rejection}
+        reasons={rejection}
         onFix={() => {
+          setIndex(firstFixIndex(steps.map((step) => step.id), rejection));
           setRejection(null);
-          setIndex(Math.max(fix, 0));
         }}
       />
     );
@@ -120,13 +121,18 @@ export function RegistrationWizard() {
     <View style={{ gap: space.lg }}>
       <RegistrationProgress steps={steps} current={index} onJump={setIndex} />
       <current.Component draft={draft} set={set} />
-      {errors.map((e) => <Txt key={e} variant="caption" tone={color.danger}>{t(`seller.reg.error.${e}`)}</Txt>)}
+      {pending.map((e) => <Txt key={e} variant="caption" tone={color.danger}>{t(`seller.reg.error.${e}`)}</Txt>)}
       {failed ? <Txt variant="caption" tone={color.danger}>{t("seller.reg.error.saveFailed")}</Txt> : null}
       <View style={styles.nav}>
         {index > 0 ? <Button label={t("seller.wizard.back")} kind="glass" onPress={() => setIndex(index - 1)} /> : <View />}
         <View style={styles.actions}>
           <Button label={t("seller.reg.saveDraft")} kind="glass" onPress={saveDraft} busy={busy} />
-          <Button label={isLastStep(index, total) ? t("seller.reg.submit") : t("seller.wizard.next")} onPress={next} busy={busy} />
+          <Button
+            label={isLastStep(index, total) ? t("seller.reg.submit") : t("seller.wizard.next")}
+            disabled={pending.length > 0}
+            onPress={next}
+            busy={busy}
+          />
         </View>
       </View>
     </View>

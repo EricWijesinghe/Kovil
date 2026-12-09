@@ -65,6 +65,10 @@ export interface SellerProductPatch {
   brand?: string;
   categoryId?: string;
   fit?: Fit;
+  /** Sent only when there are options: the server replaces the whole list. */
+  variants?: { size: string; color: string; stock: number }[];
+  sizeChart?: SizeRow[];
+  images?: string[];
 }
 
 export const updateSellerProduct = (token: string | undefined, id: string, body: SellerProductPatch) =>

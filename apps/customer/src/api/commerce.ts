@@ -49,6 +49,12 @@ export const cancelMyOrder = (token: string, id: string, reasonCode: string) =>
     method: "POST", token, body: { reasonCode }, idempotencyKey: newIdempotencyKey(),
   });
 
+/** Seller-approved cancel after preparation starts (C-47). Same endpoint: the server files a request once any seller is PREPARING. */
+export const requestMyOrderCancel = (token: string, id: string, reasonCode: string) =>
+  apiRequest<Order>(`/v1/orders/${encodeURIComponent(id)}/cancel`, {
+    method: "POST", token, body: { reasonCode }, idempotencyKey: newIdempotencyKey(),
+  });
+
 /** Called from the Toss success redirect. The server re-checks the amount against the order before approval. */
 export const confirmPayment = (token: string, input: { paymentKey: string; orderId: string; amount: number }) =>
   apiRequest<PaymentConfirmResult>("/v1/payments/confirm", { method: "POST", token, body: input, idempotencyKey: newIdempotencyKey() });
@@ -61,6 +67,9 @@ export const markSellerOrderPreparing = (token: string, id: string) =>
 
 export const markSellerOrderShipped = (token: string, id: string, shipment: Pick<Shipment, "carrierCode" | "trackingNo">) =>
   apiRequest<SellerOrder>(`/v1/seller/orders/${encodeURIComponent(id)}/shipment`, { method: "POST", token, body: shipment });
+
+export const markSellerOrderItemShipped = (token: string, orderId: string, itemId: string, shipment: Pick<Shipment, "carrierCode" | "trackingNo">) =>
+  apiRequest<SellerOrder>(`/v1/seller/orders/${encodeURIComponent(orderId)}/items/${encodeURIComponent(itemId)}/shipment`, { method: "POST", token, body: shipment });
 
 export const getNotificationPreferences = (token: string) =>
   apiRequest<NotificationPreferences>("/v1/me/notification-preferences", auth(token));
