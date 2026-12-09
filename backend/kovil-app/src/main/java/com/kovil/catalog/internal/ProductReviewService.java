@@ -59,7 +59,7 @@ public class ProductReviewService {
     Instant from = seoulDay.atStartOfDay(SEOUL).toInstant();
     Instant to = seoulDay.plusDays(1).atStartOfDay(SEOUL).toInstant();
     List<ProductRow> rows =
-        products.pageRegistered(from, to, CatalogCursor.decode(cursor), size + 1);
+        products.pageReview(CatalogCursor.decode(cursor), size + 1, from, to, false);
     CursorPage<ProductRow> page =
         CursorPage.of(
             rows, size, r -> new CatalogCursor(r.submittedAt().toString(), r.id()).position());
