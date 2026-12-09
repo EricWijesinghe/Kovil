@@ -3,6 +3,7 @@ package com.kovil.seller.internal;
 import com.kovil.seller.api.SellerDtos.KycDocument;
 import com.kovil.seller.api.SellerDtos.KycSummary;
 import java.util.List;
+import java.util.Map;
 
 /** Derives the admin KYC view from seller state. No separate KYC document table exists yet. */
 final class SellerKyc {
@@ -14,14 +15,28 @@ final class SellerKyc {
 
   static KycSummary summary(
       String level, String kycStatus, String bizDocStatus, String regNo, String salesRegNo) {
+    return summary(level, kycStatus, bizDocStatus, regNo, salesRegNo, Map.of());
+  }
+
+  /** previewUrls is keyed by document type; a missing key means no uploaded file to preview. */
+  static KycSummary summary(
+      String level,
+      String kycStatus,
+      String bizDocStatus,
+      String regNo,
+      String salesRegNo,
+      Map<String, String> previewUrls) {
     return new KycSummary(
         level,
         maskTail(regNo),
         maskTail(salesRegNo),
         List.of(
-            new KycDocument("BUSINESS_REG", bizDocStatus),
-            new KycDocument("SALES_REG", salesRegNo == null ? "NOT_PROVIDED" : "SUBMITTED"),
-            new KycDocument("EKYC_L2", ekycStatus(kycStatus))));
+            new KycDocument("BUSINESS_REG", bizDocStatus, previewUrls.get("BUSINESS_REG")),
+            new KycDocument(
+                "SALES_REG",
+                salesRegNo == null ? "NOT_PROVIDED" : "SUBMITTED",
+                previewUrls.get("SALES_REG")),
+            new KycDocument("EKYC_L2", ekycStatus(kycStatus), null)));
   }
 
   /** Business registration document status while an application is still open or decided. */

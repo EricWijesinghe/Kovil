@@ -3,8 +3,10 @@ package com.kovil.seller.internal;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -65,6 +67,17 @@ class SellerRepository {
   }
 
   /** Replaces the document of this type. One media id per type per applicant. */
+  /** Uploaded document media by type (BUSINESS_REG, SALES_REG) for one applicant. */
+  Map<String, UUID> documentMedia(long userId) {
+    return jdbc
+        .sql("SELECT doc_type, media_id FROM seller_application_document WHERE user_id = :uid")
+        .param("uid", userId)
+        .query((rs, n) -> Map.entry(rs.getString("doc_type"), rs.getObject("media_id", UUID.class)))
+        .list()
+        .stream()
+        .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+  }
+
   void upsertDocument(long userId, String docType, UUID mediaId) {
     jdbc.sql(
             """

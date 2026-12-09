@@ -14,7 +14,9 @@ import com.kovil.catalog.api.CatalogDtos.TakedownRequest;
 import com.kovil.catalog.api.ProductApproved;
 import com.kovil.catalog.api.ProductTakenDown;
 import com.kovil.catalog.api.TakedownReason;
+import com.kovil.seller.api.SellerWithdrawalApi;
 import com.kovil.shared.web.ApiException;
+import com.kovil.shared.web.ErrorCode;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
@@ -28,7 +30,9 @@ class ProductReviewServiceTest {
   private final ProductRepository products = mock(ProductRepository.class);
   private final ProductViews views = mock(ProductViews.class);
   private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
-  private final ProductReviewService service = new ProductReviewService(products, views, events);
+  private final SellerWithdrawalApi withdrawals = mock(SellerWithdrawalApi.class);
+  private final ProductReviewService service =
+      new ProductReviewService(products, views, events, withdrawals);
 
   @Test
   void staleVersionIsRejectedBeforeAnyWrite() {
@@ -109,6 +113,19 @@ class ProductReviewServiceTest {
             () -> service.takeDown(PID, 7L, new TakedownRequest(TakedownReason.FALSE_CLAIM, null)))
         .isInstanceOf(ApiException.class)
         .hasMessageContaining("DRAFT -> TAKEN_DOWN");
+    verifyNoInteractions(events);
+  }
+
+  @Test
+  void approveIsRefusedWhileTheSellerIsLeaving() {
+    stubRow(ProductStatus.PENDING_REVIEW, 3L);
+    when(withdrawals.hasFiledWithdrawal(55L)).thenReturn(true);
+
+    assertThatThrownBy(() -> service.approve(PID, 7L, new ApproveRequest("3")))
+        .isInstanceOf(ApiException.class)
+        .extracting("code")
+        .isEqualTo(ErrorCode.WITHDRAWAL_BLOCKED);
+    verify(products, never()).setStatus(anyLong(), any(), any(), any());
     verifyNoInteractions(events);
   }
 

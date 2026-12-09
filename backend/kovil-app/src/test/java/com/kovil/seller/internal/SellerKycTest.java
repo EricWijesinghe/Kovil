@@ -3,6 +3,7 @@ package com.kovil.seller.internal;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.kovil.seller.api.SellerDtos.KycSummary;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class SellerKycTest {
@@ -52,5 +53,21 @@ class SellerKycTest {
 
     assertThat(s.salesRegNo()).isEqualTo("************001");
     assertThat(s.documents().get(1).status()).isEqualTo("SUBMITTED");
+  }
+
+  @Test
+  void previewUrlAttachesOnlyToAnUploadedDocument() {
+    KycSummary s =
+        SellerKyc.summary(
+            "L0",
+            "NONE",
+            "PENDING_REVIEW",
+            "1248100998",
+            "2026-SEOUL-0001",
+            Map.of("BUSINESS_REG", "https://signed.example/biz"));
+
+    assertThat(s.documents().get(0).previewUrl()).isEqualTo("https://signed.example/biz");
+    assertThat(s.documents().get(1).previewUrl()).isNull();
+    assertThat(s.documents().get(2).previewUrl()).isNull();
   }
 }

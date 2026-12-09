@@ -44,3 +44,18 @@ export async function runWithdrawalRequest(send: () => Promise<WithdrawalView>):
     return { ok: false, errorKey: ERROR_KEYS[code] ?? "sellerWithdraw.errors.failed" };
   }
 }
+
+/** Title key for the withdrawal card: the checklist while active, the filed state otherwise. */
+export function filedTitleKey(status: WithdrawalView["status"]): string {
+  if (status === "COMPLETED") return "sellerWithdraw.completedTitle";
+  return status === "REQUESTED" ? "sellerWithdraw.requestedTitle" : "sellerWithdraw.checkTitle";
+}
+
+export function filedBodyKey(status: WithdrawalView["status"]): string {
+  return status === "COMPLETED" ? "sellerWithdraw.completedBody" : "sellerWithdraw.requestedBody";
+}
+
+/** Date in the app's chosen locale, not the device locale. */
+export function formatWithdrawalDate(iso: string | null, locale: string): string {
+  return iso ? new Date(iso).toLocaleDateString(locale) : "";
+}

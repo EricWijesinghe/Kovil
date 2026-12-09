@@ -7,6 +7,7 @@ import com.kovil.catalog.api.CatalogDtos.TakedownRequest;
 import com.kovil.catalog.api.ProductApproved;
 import com.kovil.catalog.api.ProductTakenDown;
 import com.kovil.catalog.api.TakedownReason;
+import com.kovil.seller.api.SellerWithdrawalApi;
 import com.kovil.shared.web.CursorPage;
 import java.util.List;
 import java.util.UUID;
@@ -23,12 +24,17 @@ public class ProductReviewService {
   private final ProductRepository products;
   private final ProductViews views;
   private final ApplicationEventPublisher events;
+  private final SellerWithdrawalApi withdrawals;
 
   ProductReviewService(
-      ProductRepository products, ProductViews views, ApplicationEventPublisher events) {
+      ProductRepository products,
+      ProductViews views,
+      ApplicationEventPublisher events,
+      SellerWithdrawalApi withdrawals) {
     this.products = products;
     this.views = views;
     this.events = events;
+    this.withdrawals = withdrawals;
   }
 
   @Transactional(readOnly = true)
@@ -49,6 +55,9 @@ public class ProductReviewService {
   @Transactional
   public ReviewDetail approve(UUID publicId, long reviewerId, ApproveRequest body) {
     ProductRow row = find(publicId, true);
+    if (withdrawals.hasFiledWithdrawal(row.sellerUserId())) {
+      throw CatalogErrors.withdrawalFiled();
+    }
     ProductStatus next = row.status().moveTo(ProductStatus.LIVE);
     if (body == null
         || body.version() == null

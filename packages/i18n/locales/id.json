@@ -1,4 +1,34 @@
 {
+  "sellerWithdraw": {
+    "title": "Keluar dari platform",
+    "checkTitle": "Periksa sebelum keluar",
+    "checkHint": "Anda bisa meminta keluar setelah semua ini selesai. Produk Anda langsung tidak terlihat oleh pembeli saat Anda mengajukan.",
+    "clear": "Tidak ada yang tertunda. Anda bisa meminta keluar sekarang.",
+    "blockers": {
+      "orders": "{count} pesanan terbuka",
+      "claims": "{count} klaim terbuka",
+      "settlementHolds": "{count} penahanan penyelesaian"
+    },
+    "requestedTitle": "Permintaan keluar diterima",
+    "requestedBody": "Diajukan pada {date}. Produk Anda tetap tersembunyi sampai permintaan diproses.",
+    "completedTitle": "Permintaan keluar selesai",
+    "completedBody": "Diproses pada {date}. Produk Anda tetap tersembunyi.",
+    "submit": "Minta keluar",
+    "loadFailed": "Status keluar tidak dapat dimuat.",
+    "retry": "Coba lagi",
+    "errors": {
+      "blocked": "Beberapa pesanan, klaim, atau penyelesaian masih terbuka. Selesaikan dulu.",
+      "alreadyRequested": "Permintaan keluar sudah terbuka.",
+      "failed": "Permintaan tidak dapat dikirim. Coba lagi."
+    },
+    "confirm": {
+      "title": "Keluar dari platform?",
+      "body": "Produk Anda langsung tidak terlihat oleh pembeli saat Anda mengajukan. Admin memproses permintaan setelah pesanan, klaim, dan penyelesaian selesai.",
+      "yes": "Ya, minta keluar",
+      "no": "Nanti saja"
+    }
+  }
+,
   "c": {
     "tagline": "Semua yang Anda butuhkan, dengan harga kampung.",
     "search": "Cari baju, makanan, USIM…",

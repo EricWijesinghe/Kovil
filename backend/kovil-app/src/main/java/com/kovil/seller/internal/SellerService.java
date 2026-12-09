@@ -5,6 +5,10 @@ import static com.kovil.seller.internal.SellerApplicationStatus.REJECTED;
 import static com.kovil.seller.internal.SellerApplicationStatus.REQUESTED;
 import static com.kovil.seller.internal.SellerApplicationStatus.VERIFYING;
 
+import com.kovil.audit.AuditEvent;
+import com.kovil.audit.AuditWriter;
+import com.kovil.media.api.MediaApi;
+import com.kovil.media.api.MediaPurpose;
 import com.kovil.seller.api.SellerApi;
 import com.kovil.seller.api.SellerApproved;
 import com.kovil.seller.api.SellerDtos.AdminApplicationView;
@@ -21,7 +25,9 @@ import com.kovil.shared.id.Ids;
 import com.kovil.shared.web.CursorCodec;
 import com.kovil.shared.web.CursorPage;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -43,12 +49,20 @@ public class SellerService implements SellerApi {
   private final SellerRepository repo;
   private final SellerCrypto crypto;
   private final ApplicationEventPublisher events;
+  private final AuditWriter audit;
+  private final MediaApi media;
 
   public SellerService(
-      SellerRepository repo, SellerCrypto crypto, ApplicationEventPublisher events) {
+      SellerRepository repo,
+      SellerCrypto crypto,
+      ApplicationEventPublisher events,
+      AuditWriter audit,
+      MediaApi media) {
     this.repo = repo;
     this.crypto = crypto;
     this.events = events;
+    this.audit = audit;
+    this.media = media;
   }
 
   @Override
@@ -110,6 +124,7 @@ public class SellerService implements SellerApi {
     }
     repo.insertProfile(f, f.displayName());
     repo.updateApplicationStatus(app.id(), decided, reviewerId, null);
+    audit(reviewerId, "SELLER_APPLICATION_APPROVED", app.publicId());
     events.publishEvent(new SellerApproved(app.publicId(), f.userId()));
     return new ApplicationView(
         app.publicId(), decided.name(), null, app.submittedAt(), Instant.now());
@@ -130,6 +145,7 @@ public class SellerService implements SellerApi {
     ApplicationRow app = lock(publicId);
     SellerApplicationStatus decided = decide(app.status(), REJECTED);
     repo.updateApplicationStatus(app.id(), decided, reviewerId, reason);
+    audit(reviewerId, "SELLER_APPLICATION_REJECTED", app.publicId());
     return new ApplicationView(
         app.publicId(), decided.name(), reason, app.submittedAt(), Instant.now());
   }
@@ -151,7 +167,8 @@ public class SellerService implements SellerApi {
             p.kycStatus(),
             "VERIFIED",
             crypto.open(p.regNoEnc()),
-            p.salesRegNoEnc() == null ? null : crypto.open(p.salesRegNoEnc()));
+            p.salesRegNoEnc() == null ? null : crypto.open(p.salesRegNoEnc()),
+            previewUrls(p.userId()));
     List<KycHistoryEntry> history =
         repo.applicationsByUser(p.userId(), HISTORY_LIMIT).stream()
             .map(
@@ -171,7 +188,8 @@ public class SellerService implements SellerApi {
             "NONE",
             SellerKyc.bizDocStatus(r.status()),
             crypto.open(f.regNoEnc()),
-            f.salesRegNoEnc() == null ? null : crypto.open(f.salesRegNoEnc()));
+            f.salesRegNoEnc() == null ? null : crypto.open(f.salesRegNoEnc()),
+            previewUrls(f.userId()));
     return new AdminApplicationView(
         r.publicId(), r.status().name(), r.reviewNote(), r.submittedAt(), r.updatedAt(), kyc);
   }
@@ -185,6 +203,34 @@ public class SellerService implements SellerApi {
             .map(r -> new AdminSellerItem(r.publicId(), r.shopName(), r.kycStatus(), r.createdAt()))
             .toList(),
         page.nextCursor());
+  }
+
+  /** Every staff decision on a seller application is audited with who and when (spec-en-2). */
+  private void audit(long reviewerId, String action, UUID applicationId) {
+    audit.append(
+        new AuditEvent(
+            reviewerId,
+            null,
+            action,
+            "seller_application",
+            applicationId.toString(),
+            null,
+            null,
+            null));
+  }
+
+  /** Signed GETs for the applicant's uploaded documents, so staff can open them before deciding. */
+  private Map<String, String> previewUrls(long userId) {
+    Map<String, UUID> docs = repo.documentMedia(userId);
+    if (docs.isEmpty()) {
+      return Map.of();
+    }
+    Map<UUID, String> urls = media.signedUrls(MediaPurpose.SELLER_DOC, List.copyOf(docs.values()));
+    Map<String, String> byType = new HashMap<>();
+    docs.forEach(
+        (type, mediaId) ->
+            Optional.ofNullable(urls.get(mediaId)).ifPresent(u -> byType.put(type, u)));
+    return byType;
   }
 
   private ApplicationRow lock(UUID publicId) {

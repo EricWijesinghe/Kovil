@@ -607,6 +607,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/seller/withdrawal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Caller's leave request state and the open items that block it (S-35) */
+        get: operations["getSellerWithdrawal"];
+        put?: never;
+        /** File a leave request; blocked while orders, claims or settlement holds are open (409 WITHDRAWAL_BLOCKED); LIVE products are paused */
+        post: operations["requestSellerWithdrawal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/seller-withdrawals/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admin processing; closes an open request once nothing is left and delists the seller's products */
+        post: operations["completeSellerWithdrawal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/seller-applications": {
         parameters: {
             query?: never;
@@ -805,6 +842,7 @@ export interface paths {
          * @description critical=false: 200 SystemSetting, audited.
          *     critical=true: DEVELOPER only (403 otherwise). Requires step-up (passkey within 5 min) else 412 STEP_UP_REQUIRED
          *     until auth.passkey is enabled. Returns 202 with the ChangeRequest; it is applied via /apply after cooldown.
+         *
          */
         put: operations["updateSetting"];
         post?: never;
@@ -961,6 +999,7 @@ export interface paths {
          * Checkout. Create CREATED order from cart, reserve stock (TTL 15 min), return Toss client params
          * @description ADR-031 step 1. Totals are computed server-side; client amounts are never trusted. Stock reservation
          *     expires after 15 min (checkout saga S2, 03 §11.7.1). Replay with the same Idempotency-Key returns the stored response.
+         *
          */
         post: operations["createOrderFromCart"];
         delete?: never;
@@ -1059,6 +1098,7 @@ export interface paths {
          * Confirm Toss payment after buyer approval (ADR-031 step 3)
          * @description Server compares `amount` with the DB order total before calling Toss confirm (no DB tx open during the call).
          *     Mismatch returns PAYMENT_AMOUNT_MISMATCH and never calls Toss. Order must be CREATED with unexpired reservation.
+         *
          */
         post: operations["confirmPayment"];
         delete?: never;
@@ -1079,6 +1119,7 @@ export interface paths {
          * @description Toss redirects the buyer here with orderId, code, message on failure or on buyer cancel (PAY_PROCESS_CANCELED).
          *     Query params are untrusted. Server re-fetches the payment by orderId from Toss before any state change
          *     (FAILED and stock release only after confirmation). Responds 302 to the app deep link.
+         *
          */
         get: operations["handleTossFailRedirect"];
         put?: never;
@@ -1103,6 +1144,7 @@ export interface paths {
          * @description Verify `tosspayments-webhook-signature` against the raw body (UNVERIFIED header name, see docs/P3-allocation.md).
          *     Store raw body in webhook_inbox (dedupe), return 200 within 10 s (target 1 s), process async, re-fetch by orderId
          *     before any state change. Toss retries up to 7 times (1, 4, 16 ... 4096 min); handler must be idempotent.
+         *
          */
         post: operations["receiveTossWebhook"];
         delete?: never;
@@ -4691,6 +4733,20 @@ export interface components {
             waistCm?: number;
             lengthCm?: number;
         };
+        /** @description Leave-the-platform request state. The open counts are what block a request. canRequest is true only when ACTIVE and nothing blocks. */
+        SellerWithdrawal: {
+            /** @enum {string} */
+            status: "ACTIVE" | "REQUESTED" | "COMPLETED";
+            /** Format: date-time */
+            requestedAt: string | null;
+            /** Format: int64 */
+            openOrders: number;
+            /** Format: int64 */
+            openClaims: number;
+            /** Format: int64 */
+            openSettlementHolds: number;
+            canRequest: boolean;
+        };
         /** @description Shown above the fold (FR-CUS-008, E-Commerce Act art. 20). businessNo is masked */
         SellerIdentity: {
             name: string;
@@ -5587,6 +5643,11 @@ export interface components {
             type: "BUSINESS_REG" | "SALES_REG" | "EKYC_L2";
             /** @description BUSINESS_REG PENDING_REVIEW|VERIFIED|REJECTED; SALES_REG SUBMITTED|NOT_PROVIDED; EKYC_L2 NOT_STARTED|PENDING|APPROVED|REJECTED */
             status: string;
+            /**
+             * Format: uri
+             * @description Short-lived signed GET of the uploaded document (staff with seller:kyc:review only); null when nothing was uploaded
+             */
+            previewUrl?: string | null;
         };
         KycSummary: {
             /** @enum {string} */
@@ -7682,6 +7743,89 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminSellerPage"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getSellerWithdrawal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Withdrawal state (ACTIVE, REQUESTED or COMPLETED) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerWithdrawal"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    requestSellerWithdrawal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Request filed (REQUESTED) */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerWithdrawal"];
+                };
+            };
+            /** @description Blocked (WITHDRAWAL_BLOCKED) or already filed (WITHDRAWAL_ALREADY_REQUESTED) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    completeSellerWithdrawal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Request COMPLETED */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerWithdrawal"];
+                };
+            };
+            /** @description Blocked (WITHDRAWAL_BLOCKED) or not open (WITHDRAWAL_NOT_REQUESTED) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
             default: components["responses"]["Problem"];

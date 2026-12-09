@@ -5,14 +5,22 @@ import { useT } from "../../../i18n";
 import { useSession } from "../../../session/SessionProvider";
 import { useAsyncData } from "../../money/useAsyncData";
 import { SellerFadeIn } from "../../money/SellerFadeIn";
-import { blockersOf, canSubmitWithdrawal, runWithdrawalRequest } from "../../withdraw/logic";
+import {
+  blockersOf,
+  canSubmitWithdrawal,
+  filedBodyKey,
+  filedTitleKey,
+  formatWithdrawalDate,
+  runWithdrawalRequest,
+} from "../../withdraw/logic";
 
 /** Seller leave-the-platform request (S-35). Blocked while orders, claims or settlement holds are open. */
 export default function WithdrawScreen() {
-  const { t } = useT();
+  const { t, locale } = useT();
   const { token } = useSession();
   const { state, reload } = useAsyncData(getWithdrawal, token);
   const [errorKey, setErrorKey] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const submit = async () => {
@@ -20,6 +28,7 @@ export default function WithdrawScreen() {
     setBusy(true);
     const result = await runWithdrawalRequest(() => requestWithdrawal(token));
     setBusy(false);
+    setConfirming(false);
     if (result.ok) {
       setErrorKey(null);
       reload();
@@ -34,27 +43,44 @@ export default function WithdrawScreen() {
       </Screen>
     );
   }
-  return <Screen><WithdrawalBody view={state.data} busy={busy} errorKey={errorKey} onSubmit={submit} /></Screen>;
+  return (
+    <Screen>
+      <WithdrawalBody
+        view={state.data}
+        locale={locale}
+        busy={busy}
+        confirming={confirming}
+        errorKey={errorKey}
+        onAsk={() => setConfirming(true)}
+        onCancel={() => setConfirming(false)}
+        onSubmit={submit}
+      />
+    </Screen>
+  );
 }
 
 interface BodyProps {
   view: WithdrawalView;
+  locale: string;
   busy: boolean;
+  confirming: boolean;
   errorKey: string | null;
+  onAsk: () => void;
+  onCancel: () => void;
   onSubmit: () => void;
 }
 
-function WithdrawalBody({ view, busy, errorKey, onSubmit }: BodyProps) {
+function WithdrawalBody({ view, locale, busy, confirming, errorKey, onAsk, onCancel, onSubmit }: BodyProps) {
   const { t } = useT();
   const blockers = blockersOf(view);
-  const requested = view.status === "REQUESTED";
+  const filed = view.status !== "ACTIVE";
   return (
     <SellerFadeIn>
       <Txt variant="title">{t("sellerWithdraw.title")}</Txt>
       <GlassCard strong>
-        <Txt variant="bodyLg">{t(requested ? "sellerWithdraw.requestedTitle" : "sellerWithdraw.checkTitle")}</Txt>
-        {requested ? (
-          <Txt variant="caption" dim>{t("sellerWithdraw.requestedBody", { date: formatDate(view.requestedAt) })}</Txt>
+        <Txt variant="bodyLg">{t(filedTitleKey(view.status))}</Txt>
+        {filed ? (
+          <Txt variant="caption" dim>{t(filedBodyKey(view.status), { date: formatWithdrawalDate(view.requestedAt, locale) })}</Txt>
         ) : (
           <>
             <Txt variant="caption" dim>{t("sellerWithdraw.checkHint")}</Txt>
@@ -71,16 +97,20 @@ function WithdrawalBody({ view, busy, errorKey, onSubmit }: BodyProps) {
         )}
       </GlassCard>
       {errorKey ? <Txt variant="caption" tone={color.danger}>{t(errorKey)}</Txt> : null}
-      <Button
-        label={t("sellerWithdraw.submit")}
-        disabled={!canSubmitWithdrawal(view)}
-        busy={busy}
-        onPress={onSubmit}
-      />
+      {confirming ? (
+        <GlassCard>
+          <Txt variant="bodyLg">{t("sellerWithdraw.confirm.title")}</Txt>
+          <Txt variant="caption" dim>{t("sellerWithdraw.confirm.body")}</Txt>
+          <Button label={t("sellerWithdraw.confirm.yes")} kind="danger" busy={busy} onPress={onSubmit} />
+          <Button label={t("sellerWithdraw.confirm.no")} kind="glass" disabled={busy} onPress={onCancel} />
+        </GlassCard>
+      ) : (
+        <Button
+          label={t("sellerWithdraw.submit")}
+          disabled={!canSubmitWithdrawal(view)}
+          onPress={onAsk}
+        />
+      )}
     </SellerFadeIn>
   );
-}
-
-function formatDate(iso: string | null): string {
-  return iso ? new Date(iso).toLocaleDateString() : "";
 }

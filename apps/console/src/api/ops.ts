@@ -32,6 +32,8 @@ export type KycDocType = "BUSINESS_REG" | "SALES_REG" | "EKYC_L2";
 export interface KycDocument {
   type: KycDocType;
   status: string;
+  /** Short-lived signed link to the uploaded file; null when nothing was uploaded. */
+  previewUrl?: string | null;
 }
 
 /** bizRegNoMasked shows only the last three characters. salesRegNo is null when not provided. */

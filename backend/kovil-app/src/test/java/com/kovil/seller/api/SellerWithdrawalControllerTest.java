@@ -50,7 +50,7 @@ class SellerWithdrawalControllerTest {
       authorities = {"ROLE_SELLER", "seller:withdrawal:request"})
   void sellerRequestCreatesWithdrawal() throws Exception {
     when(service.request(any()))
-        .thenReturn(WithdrawalView.requested(java.time.Instant.EPOCH, 0, 0, 0));
+        .thenReturn(WithdrawalView.filed("REQUESTED", java.time.Instant.EPOCH, 0, 0, 0));
 
     mvc.perform(post(PATH).with(csrf()))
         .andExpect(status().isCreated())
