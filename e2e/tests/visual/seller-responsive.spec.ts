@@ -1,9 +1,9 @@
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
-import { CUSTOMER_URL, openDemo } from "../flows/flow-helpers";
+import { CUSTOMER_URL, openSignedIn, sessionAs } from "../flows/flow-helpers";
 
-// Seller center responsive screenshots (s-today, s-orders, s-products) on the customer demo export.
+// Seller center responsive screenshots (s-today, s-orders, s-products) on the customer web export, signed in as a seller.
 // Phone (390px) and desktop (1280px) widths. Opt-in via VISUAL_QA=1 (playwright.config.ts).
 // Output goes to e2e/screenshots/ next to customer.spec.ts output.
 
@@ -28,7 +28,7 @@ for (const [viewportName, size] of Object.entries(VIEWPORTS)) {
   for (const screen of SELLER_SCREENS) {
     test(`${screen.slug} ${viewportName} (${size.width}px) renders and screenshots`, async ({ page }) => {
       await page.setViewportSize(size);
-      await openDemo(page, screen.path);
+      await openSignedIn(page, screen.path, sessionAs(["CUSTOMER", "SELLER"]));
       await page.waitForLoadState("networkidle");
       // Fail on horizontal overflow: a seller table or card that spills past the viewport is a layout bug.
       const overflow = await page.evaluate(

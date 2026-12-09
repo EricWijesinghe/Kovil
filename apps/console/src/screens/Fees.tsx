@@ -7,7 +7,7 @@ import { withStepUp } from "../auth/stepUp";
 import type { FeeVersion, PaymentFee, PaymentFeeMethod } from "../api/types";
 import { t } from "../i18n/useT";
 import { Gate } from "../ui/Gate";
-import { Badge, Button, EmptyState, Failed, Field, Loading, Muted, PageTitle, Panel } from "../ui/primitives";
+import { Badge, Button, EmptyState, Failed, Field, Loading, Muted, PageTitle, Panel, TabBar } from "../ui/primitives";
 
 /** Guard: a non-array payload is treated as no rows, never iterated (no `.map`/`.filter` on a non-array). */
 const asRows = <T,>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
@@ -50,14 +50,8 @@ function FeesView() {
   return (
     <>
       <PageTitle>{t("fees.title")}</PageTitle>
-      <div role="tablist" className="mb-4 flex flex-wrap gap-1 border-b border-[#e5e5e5]">
-        {(["commission", "payment", "history"] as const).map((k) => (
-          <button key={k} type="button" role="tab" aria-selected={k === tab} onClick={() => setTab(k)}
-            className={`-mb-px border-b-2 px-3.5 py-2.5 text-sm ${k === tab ? "border-ink font-bold text-ink" : "border-transparent text-[#777777]"}`}>
-            {t(`fees.tab.${k}`)}
-          </button>
-        ))}
-      </div>
+      <TabBar label={t("fees.title")} value={tab} onChange={setTab}
+        items={(["commission", "payment", "history"] as const).map((k) => ({ key: k, text: t(`fees.tab.${k}`) }))} />
       {tab === "commission" ? <CommissionPanel /> : null}
       {tab === "payment" ? <PaymentPanel /> : null}
       {tab === "history" ? <HistoryTab /> : null}
@@ -127,6 +121,8 @@ function HistoryTab() {
           rateBp: r.rateBp,
           effectiveFrom: r.effectiveFrom,
           pending: r.pending,
+          changedBy: r.changedBy,
+          changedAt: r.changedAt,
         })),
         ...asRows<PaymentFee>(payment.data).map((r) => ({
           key: `p-${r.id}`,
@@ -135,6 +131,8 @@ function HistoryTab() {
           rateBp: r.rateBp,
           effectiveFrom: r.effectiveFrom,
           pending: r.pending,
+          changedBy: r.changedBy,
+          changedAt: r.changedAt,
         })),
       ]}
     />
@@ -292,7 +290,16 @@ function FeeLineRow({ line, now }: { line: FeeLine; now: Date }) {
   );
 }
 
-type HistoryItem = { key: string; label: string; version: number; rateBp: number; effectiveFrom: string; pending: boolean };
+type HistoryItem = {
+  key: string;
+  label: string;
+  version: number;
+  rateBp: number;
+  effectiveFrom: string;
+  pending: boolean;
+  changedBy: number | null;
+  changedAt: string | null;
+};
 
 function HistoryPanel({ items }: { items: HistoryItem[] }) {
   return (
@@ -304,6 +311,8 @@ function HistoryPanel({ items }: { items: HistoryItem[] }) {
           <li key={h.key}>
             {h.label} · v{h.version} · {bpToPercent(h.rateBp)} % · {h.effectiveFrom.slice(0, 10)}
             {h.pending ? <span className="ms-2">{t("fees.scheduled")}</span> : null}
+            {h.changedBy !== null ? <span className="ms-2">{t("fees.changedBy", { id: h.changedBy })}</span> : null}
+            {h.changedAt !== null ? <span className="ms-2">{t("fees.changedOn", { date: h.changedAt.slice(0, 10) })}</span> : null}
           </li>
         ))}
       </ul>

@@ -171,6 +171,22 @@ export interface AdminDashboard {
     trackingAnomalies: number;
     reportedPosts: number;
     sellerApplications: number;
+    productsToday: number;
+    productsTouchedToday: number;
+    productsReviewedPct: number;
+    autoHiddenPosts: number;
+    trackingMissingEntry: number;
+    trackingNotCollected: number;
+    trackingOther: number;
+  };
+  commerce: {
+    sales: { date: string; totalKrw: number }[];
+    domesticCardPct: number;
+    overseasCardPct: number;
+    transferPct: number;
+    signups: { date: string; newCustomers: number }[];
+    surveyCompletePct: number;
+    firstPurchasePct: number;
   };
   trend: {
     date: string;
@@ -316,6 +332,8 @@ export type FeeVersion = {
   pgPassThroughBp: number;
   effectiveFrom: string;
   pending: boolean;
+  changedBy: number | null;
+  changedAt: string | null;
 };
 
 export type PaymentFeeMethod = "OVERSEAS_CARD" | "DOMESTIC_CARD" | "BANK_TRANSFER";
@@ -328,6 +346,8 @@ export type PaymentFee = {
   rateBp: number;
   effectiveFrom: string;
   pending: boolean;
+  changedBy: number | null;
+  changedAt: string | null;
 };
 
 export type FeeChangeResult = { id: string; version: number; effectiveFrom: string };
