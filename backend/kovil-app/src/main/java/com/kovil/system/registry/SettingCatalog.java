@@ -266,6 +266,10 @@ public final class SettingCatalog {
           bool("integrations.kakao_login.enabled", false).crit(),
           text("integrations.kakao_login.client_id", "", 64).crit(),
           secret("integrations.kakao_login.client_secret").crit(),
+          bool("integrations.google_login.enabled", false).crit(),
+          text("integrations.google_login.client_id", "", 128).crit(),
+          bool("integrations.apple_login.enabled", false).crit(),
+          text("integrations.apple_login.client_id", "", 128).crit(),
 
           // 2.19 retention, privacy, observability
           integer("data.retention.logs_days", 90, 7, 730).crit().dir(UP),

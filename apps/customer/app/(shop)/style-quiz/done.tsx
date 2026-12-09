@@ -16,7 +16,7 @@ export default function StyleQuizDoneScreen() {
   return (
     <View style={styles.wrap}>
       <Ionicons name="checkmark-circle" size={48} color={color.success} />
-      <Txt variant="headline">{t("onboarding.quiz.doneTitle")}</Txt>
+      <Txt variant="headline" accessibilityRole="header">{t("onboarding.quiz.doneTitle")}</Txt>
       <Txt variant="body" dim>{welcome ? t("onboarding.quiz.doneSubtitle") : t("onboarding.quiz.doneSaved")}</Txt>
       {welcome ? (
         <View style={styles.coupon}>

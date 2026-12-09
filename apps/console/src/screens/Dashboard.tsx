@@ -1,3 +1,4 @@
+import { TranslationCostTile } from "../benefits/TranslationCostTile";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
@@ -8,9 +9,10 @@ import { Button, Failed, Loading, Panel, PageTitle } from "../ui/primitives";
 import { t } from "../i18n/useT";
 import { settingsApi } from "../settings/api/instance";
 import { dashboardLayoutApi } from "../dashboard/layoutApi";
+import { AnomalySummary } from "../dashboard/AnomalySummary";
 import { resolveLayout, type WidgetSpec } from "../dashboard/widgetRegistry";
-import { TranslationCostTile } from "../benefits/TranslationCostTile";
 import { AlertTiles } from "../dashboard/AlertTiles";
+import { TrendChart } from "../dashboard/TrendChart";
 
 export function DashboardScreen() {
   return <Gate min="STAFF">{() => <Dashboard />}</Gate>;
@@ -18,7 +20,7 @@ export function DashboardScreen() {
 
 function Dashboard() {
   const qc = useQueryClient();
-  const q = useQuery({ queryKey: ["kpis"], queryFn: () => api.kpis() });
+  const q = useQuery({ queryKey: ["dashboard"], queryFn: () => api.dashboard() });
   const caps = useQuery({ queryKey: ["settings", "caps"], queryFn: () => settingsApi.capabilities() });
   const layout = useQuery({ queryKey: ["dashboard", "layout"], queryFn: () => dashboardLayoutApi.get() });
   const [editing, setEditing] = useState<WidgetSpec[] | null>(null);
@@ -29,12 +31,6 @@ function Dashboard() {
   const widgets = resolveLayout(layout.data, readable);
   const shown = editing ?? widgets;
   const visibleIds = new Set(widgets.map((w) => w.id));
-  const tiles = [
-    { label: t("o.pendingProducts"), value: q.data.pendingProducts },
-    { label: t("o.liveProducts"), value: q.data.liveProducts, valueClass: "text-success" },
-    { label: t("o.pendingSellers"), value: q.data.pendingSellers, valueClass: "text-trust-text" },
-    { label: t("o.totalUsers"), value: q.data.activeUsers, valueClass: "text-success" },
-  ];
   const save = async () => {
     setSaveError(null);
     try {
@@ -49,22 +45,17 @@ function Dashboard() {
     <>
       <PageTitle>{t("o.dashboard")}</PageTitle>
       <h2 className="mb-3 text-sm font-medium text-dim">{t("cn.kpiTitle")}</h2>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {tiles.map((tile) => (
-          <Panel key={tile.label} className="flex flex-col gap-4 p-5">
-            <p className="min-h-10 text-balance text-sm font-medium text-dim">{tile.label}</p>
-            <p className={`text-4xl font-semibold tabular-nums tracking-tight ${tile.valueClass ?? ""}`}>{tile.value.toLocaleString()}</p>
-          </Panel>
-        ))}
-        <TranslationCostTile />
-      </div>
-      <div className="mt-3">
-        <AlertTiles
-          chats={visibleIds.has("chats.overdue")}
-          claims={visibleIds.has("claims.mediation")}
-          invoices={visibleIds.has("tracking.anomalies")}
-        />
-      </div>
+      <AlertTiles
+        kpis={q.data.kpis}
+        chats={visibleIds.has("chats.overdue")}
+        claims={visibleIds.has("claims.mediation")}
+        invoices={visibleIds.has("tracking.anomalies")}
+      />
+      <Panel className="mt-4 flex flex-col gap-3 p-5">
+        <h2 className="text-sm font-medium text-dim">{t("dash.trend.title")}</h2>
+        <TrendChart trend={q.data.trend} />
+      </Panel>
+      <div className="mt-4"><TranslationCostTile /></div>
       <div className="mb-3 mt-8 flex items-center justify-between gap-3">
         <h2 className="text-sm font-medium text-dim">{t("dash.widgetsTitle")}</h2>
         {editing ? (
@@ -120,7 +111,7 @@ function WidgetCard({
       case "ai.budget":
         return void navigate({ to: "/settings/$group", params: { group: "ai" } });
       case "products.today":
-        return void navigate({ to: "/review" });
+        return void navigate({ to: "/products/today" });
       case "tracking.anomalies":
         return void navigate({ to: "/orders" });
       case "chats.overdue":
@@ -135,6 +126,7 @@ function WidgetCard({
     <li>
       <Panel className="flex flex-col gap-3 p-4">
         <span className="text-[15px] font-semibold text-ink">{t(widget.titleKey)}</span>
+        {widget.id === "tracking.anomalies" && !editing ? <AnomalySummary /> : null}
         {editing ? (
           <div className="flex gap-2">
             <Button variant="ghost" disabled={!canUp} onClick={() => onMove(-1)} aria-label={`${t("dash.moveUp")} ${t(widget.titleKey)}`}>↑</Button>

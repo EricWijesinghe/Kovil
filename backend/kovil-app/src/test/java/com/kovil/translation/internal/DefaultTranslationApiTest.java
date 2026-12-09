@@ -150,6 +150,15 @@ class DefaultTranslationApiTest {
   }
 
   @Test
+  void acceptsEveryAppLocaleIncludingChineseHans() {
+    for (String locale : com.kovil.translation.api.SupportedLocales.CODES) {
+      assertThat(api(new RecordingProvider()).translate("Hi", locale).outcome())
+          .isEqualTo(Outcome.TRANSLATED);
+    }
+    assertThat(api(new RecordingProvider()).translate("Hi", "zh-Hans").text()).isEqualTo("[ko] Hi");
+  }
+
+  @Test
   void rejectsNullText() {
     assertThatThrownBy(() -> api(new RecordingProvider()).translate(null, "en"))
         .isInstanceOf(TranslationInputException.class);

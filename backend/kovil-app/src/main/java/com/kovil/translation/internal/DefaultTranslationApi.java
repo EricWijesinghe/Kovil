@@ -1,5 +1,6 @@
 package com.kovil.translation.internal;
 
+import com.kovil.translation.api.SupportedLocales;
 import com.kovil.translation.api.TranslationApi;
 import com.kovil.translation.api.TranslationInputException;
 import com.kovil.translation.api.TranslationProvider;
@@ -7,7 +8,6 @@ import com.kovil.translation.api.TranslationProviderException;
 import com.kovil.translation.api.TranslationResult;
 import com.kovil.translation.api.TranslationResult.Outcome;
 import java.util.Optional;
-import java.util.Set;
 import java.util.function.IntConsumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,7 +18,6 @@ final class DefaultTranslationApi implements TranslationApi {
   private static final Logger LOG = LoggerFactory.getLogger(DefaultTranslationApi.class);
 
   static final int MAX_INPUT_CHARS = 2_000;
-  static final Set<String> SUPPORTED_LOCALES = Set.of("en", "ko");
 
   private final TranslationProvider provider;
   private final TranslationCache cache;
@@ -69,7 +68,7 @@ final class DefaultTranslationApi implements TranslationApi {
     if (imageUrl == null || imageUrl.isBlank()) {
       throw new TranslationInputException("image url is required");
     }
-    if (!SUPPORTED_LOCALES.contains(targetLocale)) {
+    if (!SupportedLocales.CODES.contains(targetLocale)) {
       throw new TranslationInputException("unsupported target locale: " + targetLocale);
     }
     if (!provider.enabled()) {
@@ -90,7 +89,7 @@ final class DefaultTranslationApi implements TranslationApi {
     if (text.length() > MAX_INPUT_CHARS) {
       throw new TranslationInputException("text exceeds " + MAX_INPUT_CHARS + " characters");
     }
-    if (!SUPPORTED_LOCALES.contains(targetLocale)) {
+    if (!SupportedLocales.CODES.contains(targetLocale)) {
       throw new TranslationInputException("unsupported target locale: " + targetLocale);
     }
   }
