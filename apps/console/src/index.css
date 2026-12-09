@@ -29,6 +29,21 @@ html {
   unicode-range: U+3131-318E, U+AC00-D7A3;
 }
 
+/* Logo faces (prototype .logo): Poppins 800 "kovil", Montserrat 900 "STYLE". Self-hosted, OFL (public/fonts). */
+@font-face {
+  font-family: "Poppins";
+  src: url("/fonts/poppins-800-latin.woff2") format("woff2");
+  font-weight: 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Montserrat";
+  src: url("/fonts/montserrat-900-latin.woff2") format("woff2");
+  font-weight: 900;
+  font-display: swap;
+}
+
 /* Kovil console tokens, light-first (ADR-030 rev.3). Mirrors packages/ui/tokens.json roles. */
 @theme {
   --color-ink: #111111;
@@ -45,15 +60,16 @@ html {
   --color-trust: #111111;
   --color-trust-text: #111111;
   --color-brand: #ff3e8a;
-  /* Admin sidebar: dark charcoal with white text, matching prototype .a .side (design P4-2). */
+  --font-logo: Poppins, sans-serif;
+  --font-logo-sub: Montserrat, sans-serif;
+  /* Admin sidebar, prototype v1.3 .a .side: #1F1F1F, items #bbb, active #ffffff1f (never pink). Mirrors style-dictionary CSS_CONSOLE. */
   --color-console-side: #1f1f1f;
-  --color-console-side-text: #ffffff;
-  --color-console-side-muted: #b3b3b3;
-  --color-console-side-line: rgb(255 255 255 / 0.12);
-  --color-console-side-hover: rgb(255 255 255 / 0.08);
-  /* Darkened for WCAG AA with white text (axe color-contrast on the console root in visual QA). */
-  --color-console-side-active: #c2185b;
-  --color-admin-chip: #b42318;
+  --color-console-side-text: #bbbbbb;
+  --color-console-side-muted: #888888;
+  --color-console-side-line: #333333;
+  --color-console-side-hover: #ffffff12;
+  --color-console-side-active: #ffffff1f;
+  --color-admin-chip: #f04438;
   --ease-apple: cubic-bezier(0.32, 0.72, 0, 1);
   /* Slight overshoot for toast pop-in; settles without bounce on reduced motion. */
   --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
