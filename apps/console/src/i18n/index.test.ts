@@ -39,4 +39,9 @@ describe("i18n", () => {
   it("returns the key itself when no dictionary defines it", () => {
     expect(translate("en", "cn.does.not.exist")).toBe("cn.does.not.exist");
   });
+
+  it("reads console-only strings from the console overlay, falling back to en", () => {
+    expect(translate("ko", "pts.tab")).toBe("포인트");
+    expect(translate("fr", "ao.total", { count: 2 })).toBe("2 open");
+  });
 });

@@ -7,6 +7,12 @@ const DICTS: Record<string, Dict> = Object.fromEntries(
   Object.entries(modules).map(([path, dict]) => [path.split("/").pop()!.replace(".json", ""), dict]),
 );
 
+// Console-only strings (invoice monitor, points) live outside the customer's eager dictionaries (packages/i18n/console).
+const consoleModules = import.meta.glob<Dict>("../../../../packages/i18n/console/*.json", { import: "default", eager: true });
+const CONSOLE_DICTS: Record<string, Dict> = Object.fromEntries(
+  Object.entries(consoleModules).map(([path, dict]) => [path.split("/").pop()!.replace(".json", ""), dict]),
+);
+
 const RTL = new Set(["ar", "ur"]);
 
 export const LOCALE_STORAGE_KEY = "kovil.locale.v1";
@@ -36,6 +42,11 @@ export const format = (template: string, args: Record<string, string | number> =
   template.replace(/\{(\w+)\}/g, (match, name: string) => (name in args ? String(args[name]) : match));
 
 export function translate(locale: string, key: string, args?: Record<string, string | number>): string {
-  const raw = lookup(DICTS[locale] ?? {}, key) ?? lookup(DICTS.en ?? {}, key) ?? key;
+  const raw =
+    lookup(CONSOLE_DICTS[locale] ?? {}, key) ??
+    lookup(CONSOLE_DICTS.en ?? {}, key) ??
+    lookup(DICTS[locale] ?? {}, key) ??
+    lookup(DICTS.en ?? {}, key) ??
+    key;
   return format(raw, args);
 }

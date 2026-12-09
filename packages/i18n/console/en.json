@@ -1,0 +1,87 @@
+{
+  "ao": {
+    "tab": {
+      "all": "All orders",
+      "MISSING_ENTRY": "Not entered",
+      "NOT_COLLECTED_48H": "Not collected (48h)",
+      "DELIVERED_NO_COLLECTION": "Delivered without collection",
+      "DUPLICATE_TRACKING": "Duplicate tracking"
+    },
+    "type": {
+      "MISSING_ENTRY": "Tracking number missing past dispatch deadline",
+      "NOT_COLLECTED_48H": "No carrier collection 48 hours after invoice entry",
+      "DELIVERED_NO_COLLECTION": "Delivered without a collection record",
+      "DUPLICATE_TRACKING": "Same tracking number used by another order"
+    },
+    "orderNo": "Order number",
+    "trackingNo": "Tracking number",
+    "sellerId": "Seller ID",
+    "search": "Search",
+    "none": "None",
+    "anomalyEmpty": "No anomalies in this category",
+    "enteredAt": "Entered",
+    "elapsed": "{hours}h elapsed",
+    "callSeller": "Call seller",
+    "total": "{count} open",
+    "footnote": "A tracking number already used by another order is refused when the seller enters it."
+  },
+  "pts": {
+    "tab": "Points",
+    "kpi": {
+      "issued": "Issued this month",
+      "used": "Used",
+      "gone": "Expired · reclaimed"
+    },
+    "policy": {
+      "title": "Earn policy",
+      "textReview": "Text review (P)",
+      "photoReview": "Photo review (P)",
+      "ootd": "OOTD post (P)",
+      "comment": "Comment (P)",
+      "dailyLimit": "Daily comment limit",
+      "validity": "Validity (months)",
+      "save": "Save policy",
+      "saved": "Policy saved"
+    },
+    "err": {
+      "amount": "Amounts are whole numbers from 0 to 100,000",
+      "dailyLimit": "Daily limit is 0 to 1,000",
+      "validity": "Validity is 1 to 60 months",
+      "member": "Enter a valid member ID",
+      "points": "Points are 1 to 1,000,000",
+      "reason": "A reason is required (500 characters at most)"
+    },
+    "member": {
+      "title": "Member points",
+      "userId": "Member ID",
+      "lookup": "Look up",
+      "empty": "Enter a member ID to see points history.",
+      "balance": "Balance",
+      "owed": "Owed (clawback not yet covered)",
+      "grant": "Manual grant",
+      "reclaim": "Manual reclaim",
+      "grantTitle": "Manual grant",
+      "reclaimTitle": "Manual reclaim (improper earning)",
+      "points": "Points",
+      "reason": "Reason (required)",
+      "submitGrant": "Grant points",
+      "submitReclaim": "Reclaim points",
+      "cancel": "Cancel",
+      "noHistory": "No points activity yet."
+    },
+    "kind": {
+      "EARN_PURCHASE": "Purchase earn",
+      "EARN_CHECKIN": "Check-in",
+      "EARN_REFERRAL": "Referral",
+      "EARN_PRICE_PROTECTION": "Price protection",
+      "EARN_REVIEW": "Review",
+      "EARN_OOTD": "OOTD post",
+      "EARN_COMMENT": "Comment",
+      "EARN_ADMIN": "Manual grant",
+      "SPEND_CHECKOUT": "Used at checkout",
+      "EXPIRE": "Expired",
+      "REVERSE_EARN": "Reclaimed",
+      "RESTORE_SPEND": "Restored"
+    }
+  }
+}
