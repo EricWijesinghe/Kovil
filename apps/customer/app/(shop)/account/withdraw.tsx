@@ -1,10 +1,11 @@
-import { Failed, GlassCard, Loading, Press, Screen, Txt, color } from "@kovil/ui";
+import { Button, Failed, GlassCard, Loading, Press, Screen, Txt, color } from "@kovil/ui";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { useT } from "../../../src/i18n";
 import { DeleteAccountSection } from "../../../src/privacy/DeleteAccountSection";
 import { getDeletionBlockers, type DeletionBlockers } from "../../../src/privacy/privacyApi";
+import { hasLoss } from "../../../src/privacy/privacyModel";
 import { useSession } from "../../../src/session/SessionProvider";
 
 type LoadState = { status: "loading" } | { status: "error" } | { status: "ready"; data: DeletionBlockers };
@@ -40,6 +41,12 @@ export default function WithdrawScreen() {
           <Txt variant="bodyLg">{t("mypage.withdraw.blockedTitle")}</Txt>
           {state.data.openOrders > 0 ? <Txt>{t("mypage.withdraw.blockedOrders", { count: state.data.openOrders })}</Txt> : null}
           {state.data.openClaims > 0 ? <Txt>{t("mypage.withdraw.blockedClaims", { count: state.data.openClaims })}</Txt> : null}
+          {state.data.openOrders > 0 ? (
+            <Button label={t("mypage.withdraw.viewOrders")} kind="glass" onPress={() => router.push("/(shop)/orders")} />
+          ) : null}
+          {state.data.openClaims > 0 ? (
+            <Button label={t("mypage.withdraw.viewClaims")} kind="glass" onPress={() => router.push("/(shop)/returns")} />
+          ) : null}
           <Txt variant="caption" dim>{t("mypage.withdraw.blockedHint")}</Txt>
         </GlassCard>
       ) : null}
@@ -50,7 +57,9 @@ export default function WithdrawScreen() {
             <Txt variant="bodyLg">{t("mypage.withdraw.lossTitle")}</Txt>
             {state.data.pointsBalance > 0 ? <Txt>{t("mypage.withdraw.lossPoints", { points: state.data.pointsBalance })}</Txt> : null}
             {state.data.couponCount > 0 ? <Txt>{t("mypage.withdraw.lossCoupons", { count: state.data.couponCount })}</Txt> : null}
-            {state.data.pointsBalance === 0 && state.data.couponCount === 0 ? <Txt dim>{t("mypage.withdraw.lossNone")}</Txt> : null}
+            {state.data.expiringPoints > 0 ? <Txt variant="caption" tone={color.danger}>{t("mypage.withdraw.expiringPoints", { points: state.data.expiringPoints })}</Txt> : null}
+            {state.data.expiringCoupons > 0 ? <Txt variant="caption" tone={color.danger}>{t("mypage.withdraw.expiringCoupons", { count: state.data.expiringCoupons })}</Txt> : null}
+            {!hasLoss(state.data) ? <Txt dim>{t("mypage.withdraw.lossNone")}</Txt> : null}
           </GlassCard>
           <DeleteAccountSection token={token} onDeleted={end} />
         </>

@@ -111,6 +111,21 @@ public class UserAccounts {
     return decryptContact(userId, UserRepository.EncryptedContacts::phoneEnc);
   }
 
+  /** The caller's sign-up method and masked phone, for the account screen. */
+  public UserDtos.AccountProfile accountProfile(UUID publicId) {
+    long userId = require(publicId).id();
+    UserRepository.AccountSignals signals =
+        repository
+            .findAccountSignals(userId)
+            .orElseThrow(
+                () ->
+                    new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "User not found"));
+    String phone = signals.phoneEnc() == null ? null : cipher.decrypt(signals.phoneEnc());
+    return new UserDtos.AccountProfile(
+        UserDtos.AccountProfile.signUpMethod(signals.kakao(), signals.hasEmail()),
+        UserDtos.AccountProfile.maskPhone(phone));
+  }
+
   private Optional<String> decryptContact(
       long userId, Function<UserRepository.EncryptedContacts, byte[]> column) {
     return repository.findEncryptedContactsById(userId).map(column).map(cipher::decrypt);

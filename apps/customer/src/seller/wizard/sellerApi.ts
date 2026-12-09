@@ -6,9 +6,11 @@ export interface SellerApplicationDraft {
   businessType: "INDIVIDUAL" | "CORP";
   displayName: string;
   regNo: string;
-  salesRegNo?: string;
+  salesRegNo: string;
   representative: string;
   contact: string;
+  contactPhone: string;
+  integrationSolution?: string;
   address: { road: string; postalCode: string; detail?: string };
 }
 

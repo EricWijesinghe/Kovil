@@ -1,6 +1,8 @@
 package com.kovil.privacy.internal;
 
 import com.kovil.privacy.api.DeletionBlockersView;
+import java.sql.Timestamp;
+import java.time.Instant;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -13,8 +15,11 @@ class DeletionBlockerRepository {
     this.jdbc = jdbc;
   }
 
-  /** One round trip: open orders, open return claims, points balance and unused wallet coupons. */
-  DeletionBlockersView load(long userId) {
+  /**
+   * One round trip: open orders, open return claims, points balance and unused wallet coupons, plus
+   * the points and coupons that lapse at or before {@code expiresBy}.
+   */
+  DeletionBlockersView load(long userId, Instant expiresBy) {
     return jdbc.sql(
             """
             SELECT
@@ -25,16 +30,25 @@ class DeletionBlockerRepository {
               (SELECT coalesce(max(balance), 0) FROM points_account WHERE user_id = :id) AS points,
               (SELECT count(*) FROM promo_wallet w WHERE w.user_id = :id
                  AND NOT EXISTS (SELECT 1 FROM promo_redemption r
-                                  WHERE r.coupon_id = w.coupon_id AND r.user_id = w.user_id)) AS coupons
+                                  WHERE r.coupon_id = w.coupon_id AND r.user_id = w.user_id)) AS coupons,
+              (SELECT coalesce(sum(l.remaining), 0) FROM points_lot l WHERE l.user_id = :id
+                 AND l.remaining > 0 AND l.expires_at <= :until) AS expiring_points,
+              (SELECT count(*) FROM promo_wallet w JOIN promo_coupon c ON c.id = w.coupon_id
+                 WHERE w.user_id = :id AND c.ends_at <= :until
+                 AND NOT EXISTS (SELECT 1 FROM promo_redemption r
+                                  WHERE r.coupon_id = w.coupon_id AND r.user_id = w.user_id)) AS expiring_coupons
             """)
         .param("id", userId)
+        .param("until", Timestamp.from(expiresBy))
         .query(
             (rs, row) ->
                 DeletionBlockersView.of(
                     rs.getInt("open_orders"),
                     rs.getInt("open_claims"),
                     rs.getLong("points"),
-                    rs.getInt("coupons")))
+                    rs.getInt("coupons"),
+                    rs.getLong("expiring_points"),
+                    rs.getInt("expiring_coupons")))
         .single();
   }
 }

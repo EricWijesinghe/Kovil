@@ -18,9 +18,8 @@ export function isValidBusinessRegNo(raw: string): boolean {
   return (10 - (sum % 10)) % 10 === digits[9];
 }
 
-/** Empty is allowed (number may not be issued yet); otherwise the format and length must match. */
+/** Required on the application (service plan S-01: the KB card review cannot start without it). */
 export function isValidSalesRegNo(raw: string): boolean {
   const v = raw.trim();
-  if (v === "") return true;
   return v.length <= SALES_REG_MAX && SALES_REG_RE.test(v);
 }

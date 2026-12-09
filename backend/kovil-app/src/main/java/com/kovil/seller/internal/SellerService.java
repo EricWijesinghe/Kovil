@@ -213,7 +213,11 @@ public class SellerService implements SellerApi {
 
   private SellerFields seal(long userId, ApplicationDraft d) {
     String regNo = d.regNo();
-    String sales = d.salesRegNo() == null || d.salesRegNo().isBlank() ? null : d.salesRegNo();
+    String sales = d.salesRegNo().trim();
+    String solution =
+        d.integrationSolution() == null || d.integrationSolution().isBlank()
+            ? null
+            : d.integrationSolution().trim();
     SealedIdentity identity =
         new SealedIdentity(
             crypto.seal(d.representative()),
@@ -229,7 +233,9 @@ public class SellerService implements SellerApi {
         crypto.seal(regNo),
         crypto.regNoBlindIndex(regNo),
         crypto.seal(sales),
-        identity);
+        identity,
+        crypto.seal(d.contactPhone().trim()),
+        solution);
   }
 
   private SellerIdentityView identityView(ProfileRow p) {

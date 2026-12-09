@@ -29,6 +29,41 @@ public final class UserDtos {
 
   public record ContactReveal(String email, String phone) {}
 
+  /**
+   * Own account details for the account screen. The phone is masked (only the last four digits are
+   * shown); full decryption stays limited to step-up OTP delivery.
+   */
+  public record AccountProfile(String signUpMethod, String maskedPhone) {
+
+    private static final int VISIBLE_DIGITS = 4;
+
+    /** KAKAO when linked to Kakao, else EMAIL when an email is on file, else PHONE. */
+    public static String signUpMethod(boolean kakao, boolean hasEmail) {
+      if (kakao) {
+        return "KAKAO";
+      }
+      return hasEmail ? "EMAIL" : "PHONE";
+    }
+
+    /** Hides every digit except the last four. Null when no phone is on file. */
+    public static String maskPhone(String phone) {
+      if (phone == null) {
+        return null;
+      }
+      int visibleFrom = phone.replaceAll("\\D", "").length() - VISIBLE_DIGITS;
+      StringBuilder out = new StringBuilder(phone.length());
+      int seen = 0;
+      for (char c : phone.toCharArray()) {
+        if (Character.isDigit(c)) {
+          out.append(seen++ < visibleFrom ? '*' : c);
+        } else {
+          out.append(c);
+        }
+      }
+      return out.toString();
+    }
+  }
+
   public static Me toMe(UserAccount account) {
     return new Me(
         account.publicId(),

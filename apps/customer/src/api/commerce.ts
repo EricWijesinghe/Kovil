@@ -69,6 +69,10 @@ export const listMyConsents = (token: string) => apiRequest<{ items: Consent[] }
 export const setMarketingConsent = (token: string, granted: boolean, version: string) =>
   apiRequest<Consent>("/v1/me/consents/marketing", { method: "PUT", token, body: { granted, version } });
 
+/** Sign-up method and masked phone for the account screen (GET /v1/me/account). */
+export const getMyAccount = (token: string) =>
+  apiRequest<{ signUpMethod: "KAKAO" | "EMAIL" | "PHONE"; maskedPhone: string | null }>("/v1/me/account", auth(token));
+
 /** Name is the only profile field the API accepts today (PATCH /v1/me, MeUpdate). */
 export const updateMyName = (token: string, name: string) =>
   apiRequest<{ id: string; name: string; locale: string; roles: string[] }>("/v1/me", { method: "PATCH", token, body: { name } });

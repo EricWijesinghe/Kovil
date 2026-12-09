@@ -516,7 +516,9 @@
       },
       "displayName": "스토어 이름",
       "regNo": "사업자등록번호 (10자리)",
-      "salesRegNo": "통신판매업 신고번호 (발급 전이면 비워 둘 수 있어요)",
+      "salesRegNo": "통신판매업 신고번호 (필수)",
+      "contactPhone": "담당자 연락처",
+      "integrationSolution": "사용 중인 통합관리 솔루션 (선택)",
       "representative": "대표자명",
       "contact": "연락처 이메일",
       "postalCode": "우편번호",
@@ -535,7 +537,7 @@
       "openStatus": "심사 상태 보기",
       "status": {
         "NONE": "신청 전",
-        "REQUESTED": "신청 접수",
+        "REQUESTED": "심사 중",
         "VERIFYING": "심사 중",
         "APPROVED": "승인됨",
         "REJECTED": "반려됨"
@@ -548,7 +550,16 @@
         "contactRequired": "연락처를 입력하세요.",
         "roadRequired": "도로명 주소를 입력하세요.",
         "postalCodeInvalid": "5자리 우편번호를 입력하세요.",
-        "applyFailed": "신청하지 못했어요. 다시 시도해 주세요."
+        "applyFailed": "신청하지 못했어요. 다시 시도해 주세요.",
+        "salesRegNoRequired": "통신판매업 신고번호를 입력하세요.",
+        "contactPhoneInvalid": "담당자 연락처를 확인하세요.",
+        "integrationSolutionTooLong": "100자 이내로 입력하세요.",
+        "documentsRequired": "사업자등록증과 통신판매업 신고증을 업로드해야 다음 단계로 진행할 수 있어요.",
+        "bankRequired": "정산 계좌를 등록해야 다음 단계로 진행할 수 있어요."
+      },
+      "done": {
+        "title": "신청이 완료되었습니다",
+        "notice": "심사는 보통 영업일 기준 며칠 걸려요. 결과는 알림톡으로 알려드릴게요."
       }
     },
     "product": {
@@ -2220,7 +2231,13 @@
       "error": "저장하지 못했어요. 다시 시도해 주세요.",
       "privacy": "개인정보·동의·데이터 내려받기",
       "withdraw": "회원 탈퇴",
-      "addresses": "배송지"
+      "addresses": "배송지",
+      "signUpMethod": "가입 방법",
+      "signUp": { "KAKAO": "카카오", "EMAIL": "이메일", "PHONE": "휴대폰 번호" },
+      "phone": "휴대폰 번호",
+      "phoneNone": "등록된 휴대폰 번호가 없어요",
+      "loadFailed": "계정 정보를 불러오지 못했어요.",
+      "retry": "다시 시도"
     },
     "addresses": {
       "title": "배송지",
@@ -2240,6 +2257,10 @@
       "lossPoints": "포인트 {points}P",
       "lossCoupons": "미사용 쿠폰 {count}장",
       "lossNone": "잃을 포인트나 쿠폰이 없어요.",
+      "expiringPoints": "{points} 포인트가 30일 안에 소멸돼요",
+      "expiringCoupons": "쿠폰 {count}장이 30일 안에 만료돼요",
+      "viewOrders": "주문 보기",
+      "viewClaims": "반품·교환 보기",
       "error": "계정 상태를 확인하지 못했어요. 다시 시도해 주세요."
     },
     "settings": {

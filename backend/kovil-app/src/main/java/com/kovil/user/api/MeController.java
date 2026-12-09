@@ -1,6 +1,7 @@
 package com.kovil.user.api;
 
 import com.kovil.shared.security.Principals;
+import com.kovil.user.api.UserDtos.AccountProfile;
 import com.kovil.user.api.UserDtos.LocaleUpdate;
 import com.kovil.user.api.UserDtos.Me;
 import com.kovil.user.api.UserDtos.MeUpdate;
@@ -37,6 +38,13 @@ public class MeController {
   @PreAuthorize("isAuthenticated()")
   public Me update(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody MeUpdate body) {
     return UserDtos.toMe(accounts.updateName(Principals.publicId(jwt), body.name()));
+  }
+
+  /** Sign-up method and masked phone for the account screen (GET /v1/me/account). */
+  @GetMapping("/account")
+  @PreAuthorize("isAuthenticated()")
+  public AccountProfile account(@AuthenticationPrincipal Jwt jwt) {
+    return accounts.accountProfile(Principals.publicId(jwt));
   }
 
   @PutMapping("/locale")

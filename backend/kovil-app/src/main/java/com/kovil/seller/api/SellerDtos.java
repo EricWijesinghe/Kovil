@@ -23,6 +23,8 @@ public final class SellerDtos {
       String salesRegNo,
       String representative,
       String contact,
+      String contactPhone,
+      String integrationSolution,
       Address address) {}
 
   public record ApplicationView(

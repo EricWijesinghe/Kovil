@@ -1,4 +1,9 @@
-import type { ConsentStatus, DocumentStatus } from "./privacyApi";
+import type { ConsentStatus, DeletionBlockers, DocumentStatus } from "./privacyApi";
+
+/** True when deleting the account would forfeit any points or coupons. */
+export function hasLoss(b: DeletionBlockers): boolean {
+  return b.pointsBalance > 0 || b.couponCount > 0;
+}
 
 /** Ids the server needs in an acceptance call: every required document at its current version. */
 export function requiredDocumentIds(status: ConsentStatus): string[] {

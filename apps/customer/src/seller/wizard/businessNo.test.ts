@@ -38,9 +38,9 @@ describe("normalizeRegNo", () => {
 });
 
 describe("isValidSalesRegNo", () => {
-  it("allows empty because the number may not be issued yet", () => {
-    expect(isValidSalesRegNo("")).toBe(true);
-    expect(isValidSalesRegNo("   ")).toBe(true);
+  it("rejects empty because the mail-order report number is required on the application", () => {
+    expect(isValidSalesRegNo("")).toBe(false);
+    expect(isValidSalesRegNo("   ")).toBe(false);
   });
 
   it("accepts the 연도-지역-번호 shape", () => {

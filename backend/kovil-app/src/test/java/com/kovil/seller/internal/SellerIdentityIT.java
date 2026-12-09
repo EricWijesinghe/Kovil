@@ -89,9 +89,11 @@ class SellerIdentityIT extends PostgresIntegrationTest {
         "CORP",
         "Kovil Shop",
         REG_NO,
-        null,
+        "2026-SEOUL-00123",
         REPRESENTATIVE,
+        "seller@example.com",
         "010-0000-0000",
+        null,
         new Address("Teheran-ro 1", "2F", "06234"));
   }
 

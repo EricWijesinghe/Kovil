@@ -48,6 +48,28 @@ public class UserRepository {
   }
 
   /** Same columns keyed by internal id, for step-up re-verification of the caller's own contact. */
+  /**
+   * Sign-up signals for the account screen: whether an email is on file, Kakao link, and the sealed
+   * phone.
+   */
+  public record AccountSignals(boolean hasEmail, boolean kakao, byte[] phoneEnc) {}
+
+  public Optional<AccountSignals> findAccountSignals(long id) {
+    return jdbc.sql(
+            """
+            SELECT u.email_enc IS NOT NULL AS has_email, u.phone_enc,
+              EXISTS (SELECT 1 FROM user_social_identity s
+                       WHERE s.user_id = u.id AND s.provider = 'KAKAO') AS kakao
+            FROM users u WHERE u.id = :id
+            """)
+        .param("id", id)
+        .query(
+            (rs, n) ->
+                new AccountSignals(
+                    rs.getBoolean("has_email"), rs.getBoolean("kakao"), rs.getBytes("phone_enc")))
+        .optional();
+  }
+
   public Optional<EncryptedContacts> findEncryptedContactsById(long id) {
     return jdbc.sql("SELECT id, email_enc, phone_enc FROM users WHERE id = :id")
         .param("id", id)

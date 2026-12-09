@@ -5,13 +5,14 @@ import { ApiError } from "../../api/client";
 import { newIdempotencyKey } from "../../api/commerce";
 import { useT } from "../../i18n";
 import { useSession } from "../../session/SessionProvider";
-import { getMySellerApplication } from "../../api/sellerMoney";
+import { getPayoutAccount } from "../../api/sellerMoney";
 import { useAsyncData } from "../money/useAsyncData";
 import { applyForSeller } from "./sellerApi";
+import { fetchReview } from "./reviewStatus";
 import { uploadSellerDocument, type PickedDocument, type SellerDocType } from "./sellerDocuments";
 import {
-  emptyOnboarding, nextOnboardingStep, ONBOARDING_STEPS, prevOnboardingStep, toApplicationBody,
-  validateOnboarding, type BusinessType, type OnboardingDraft, type OnboardingStep,
+  documentsComplete, emptyOnboarding, nextOnboardingStep, ONBOARDING_STEPS, prevOnboardingStep, toApplicationBody,
+  validateOnboarding, type BusinessType, type OnboardingDraft, type OnboardingStep, type RequiredDocType,
 } from "./onboarding";
 
 const DOCUMENTS = ["BUSINESS_REG", "SALES_REG", "EKYC_L2"] as const;
@@ -39,10 +40,33 @@ export function OnboardingWizard({ onReview, pickDocument, initialStep, onOpenBa
   const [errors, setErrors] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [docsDone, setDocsDone] = useState<Partial<Record<RequiredDocType, boolean>>>({});
   const applyKey = useRef(newIdempotencyKey());
   const set = <K extends keyof OnboardingDraft>(k: K, v: OnboardingDraft[K]) => setDraft((d) => ({ ...d, [k]: v }));
 
   const advance = () => setStep(nextOnboardingStep(step));
+
+  /** Bank step only passes once a settlement account is on file (service plan S-01). */
+  const bankAndAdvance = async () => {
+    if (!token) return;
+    setBusy(true);
+    setErrors([]);
+    try {
+      const account = await getPayoutAccount(token);
+      if (account) advance();
+      else setErrors(["bankRequired"]);
+    } catch {
+      setErrors(["bankRequired"]);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const documentsAndAdvance = () => {
+    if (!documentsComplete(docsDone)) return setErrors(["documentsRequired"]);
+    setErrors([]);
+    advance();
+  };
 
   const applyAndAdvance = async () => {
     const problems = validateOnboarding(draft);
@@ -66,7 +90,7 @@ export function OnboardingWizard({ onReview, pickDocument, initialStep, onOpenBa
       <Txt variant="caption" dim>{t("seller.onboarding.stepOf", { step: ONBOARDING_STEPS.indexOf(step) + 1, total: ONBOARDING_STEPS.length })}</Txt>
       {step === "business" ? <BusinessStep draft={draft} set={set} /> : null}
       {step === "bank" ? <Button label={t("sellerMoney.openAccount")} kind="glass" onPress={() => onOpenBank(nextOnboardingStep(step))} /> : null}
-      {step === "documents" ? <DocumentsStep pickDocument={pickDocument} /> : null}
+      {step === "documents" ? <DocumentsStep pickDocument={pickDocument} done={docsDone} onUploaded={(doc) => setDocsDone((prev) => ({ ...prev, [doc]: true }))} /> : null}
       {step === "review" ? <ReviewStep onReview={onReview} /> : null}
       {errors.map((e) => <Txt key={e} variant="caption" tone={color.danger}>{t(`seller.onboarding.error.${e}`)}</Txt>)}
       {failed ? <Txt variant="caption" tone={color.danger}>{t("seller.onboarding.error.applyFailed")}</Txt> : null}
@@ -75,7 +99,8 @@ export function OnboardingWizard({ onReview, pickDocument, initialStep, onOpenBa
           <Button label={t("seller.wizard.back")} kind="glass" onPress={() => setStep(prevOnboardingStep(step))} />
         ) : null}
         {step === "business" ? <Button label={t("seller.wizard.next")} onPress={applyAndAdvance} busy={busy} /> : null}
-        {step === "documents" ? <Button label={t("seller.wizard.next")} onPress={advance} /> : null}
+        {step === "bank" ? <Button label={t("seller.wizard.next")} onPress={bankAndAdvance} busy={busy} /> : null}
+        {step === "documents" ? <Button label={t("seller.wizard.next")} onPress={documentsAndAdvance} /> : null}
       </View>
     </View>
   );
@@ -96,6 +121,10 @@ function BusinessStep({ draft, set }: { draft: OnboardingDraft; set: <K extends 
       <Field label={t("seller.onboarding.representative")} value={draft.representative} onChangeText={(v) => set("representative", v)} />
       <Field label={t("seller.onboarding.contact")} value={draft.contact} keyboardType="email-address" autoCapitalize="none"
         onChangeText={(v) => set("contact", v)} />
+      <Field label={t("seller.onboarding.contactPhone")} value={draft.contactPhone} keyboardType="phone-pad"
+        onChangeText={(v) => set("contactPhone", v)} />
+      <Field label={t("seller.onboarding.integrationSolution")} value={draft.integrationSolution}
+        onChangeText={(v) => set("integrationSolution", v)} />
       <Field label={t("seller.onboarding.postalCode")} value={draft.postalCode} keyboardType="number-pad" onChangeText={(v) => set("postalCode", v)} />
       <Field label={t("seller.onboarding.road")} value={draft.road} onChangeText={(v) => set("road", v)} />
       <Field label={t("seller.onboarding.detail")} value={draft.detail} onChangeText={(v) => set("detail", v)} />
@@ -107,10 +136,13 @@ function BusinessStep({ draft, set }: { draft: OnboardingDraft; set: <K extends 
  * Business and sales registration are uploaded through the media module. EKYC_L2 stays pending
  * until its vendor is chosen. Without a picker the upload buttons are not shown.
  */
-function DocumentsStep({ pickDocument }: { pickDocument?: PickDocument | undefined }) {
+function DocumentsStep({ pickDocument, done, onUploaded }: {
+  pickDocument?: PickDocument | undefined;
+  done: Partial<Record<RequiredDocType, boolean>>;
+  onUploaded: (doc: RequiredDocType) => void;
+}) {
   const { t } = useT();
   const { token } = useSession();
-  const [done, setDone] = useState<Partial<Record<SellerDocType, boolean>>>({});
   const [busyDoc, setBusyDoc] = useState<SellerDocType | null>(null);
   const [failedDoc, setFailedDoc] = useState<SellerDocType | null>(null);
 
@@ -122,7 +154,7 @@ function DocumentsStep({ pickDocument }: { pickDocument?: PickDocument | undefin
     setFailedDoc(null);
     try {
       await uploadSellerDocument(token, docType, file);
-      setDone((prev) => ({ ...prev, [docType]: true }));
+      onUploaded(docType);
     } catch {
       setFailedDoc(docType);
     } finally {
@@ -151,15 +183,18 @@ function DocumentsStep({ pickDocument }: { pickDocument?: PickDocument | undefin
   );
 }
 
-/** Review status from the application record. 404 means nothing submitted yet, shown as NONE. */
+/** Review status from the application record. */
 function ReviewStep({ onReview }: { onReview: () => void }) {
   const { t } = useT();
   const { token } = useSession();
-  const { state, reload } = useAsyncData(getMySellerApplication, token);
+  const { state, reload } = useAsyncData(fetchReview, token);
   if (state.status === "loading") return <Loading />;
   if (state.status === "error") return <Failed text={t("sellerMoney.loadFailed")} retryLabel={t("sellerMoney.retry")} onRetry={reload} />;
+  const submitted = state.data.status !== "NONE";
   return (
     <GlassCard strong>
+      {submitted ? <Txt variant="title">{t("seller.onboarding.done.title")}</Txt> : null}
+      {submitted ? <Txt variant="caption" dim>{t("seller.onboarding.done.notice")}</Txt> : null}
       <Txt variant="bodyLg">{t(`seller.onboarding.status.${state.data.status}`)}</Txt>
       {state.data.reviewNote ? <Txt variant="caption" dim>{state.data.reviewNote}</Txt> : null}
       <Button label={t("seller.onboarding.openStatus")} kind="glass" onPress={onReview} />
