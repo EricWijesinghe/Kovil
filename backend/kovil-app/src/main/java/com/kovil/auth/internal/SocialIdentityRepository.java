@@ -4,13 +4,13 @@ import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-/** Provider subject to Kovil user id. */
+/** Provider subject (OIDC sub) to Kovil user id, shared by Kakao, Google and Apple. */
 @Repository
-class KakaoIdentityRepository {
+class SocialIdentityRepository {
 
   private final JdbcClient jdbc;
 
-  KakaoIdentityRepository(JdbcClient jdbc) {
+  SocialIdentityRepository(JdbcClient jdbc) {
     this.jdbc = jdbc;
   }
 

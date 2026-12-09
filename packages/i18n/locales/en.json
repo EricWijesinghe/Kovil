@@ -496,7 +496,15 @@
       "PHONE_INVALID": "Enter a valid Korean mobile number.",
       "EMAIL_TAKEN": "This email is already registered. Sign in instead.",
       "AGE_RESTRICTED": "Sign-up is available from age 14. Enter a valid date of birth (YYYY-MM-DD).",
-      "CONSENT_REQUIRED": "Agree to the required terms to continue."
+      "CONSENT_REQUIRED": "Agree to the required terms to continue.",
+      "PASSWORD_TOO_SHORT": "Passwords need at least 10 characters.",
+      "EMAIL_TAKEN_KAKAO": "This email is registered with Kakao.",
+      "EMAIL_TAKEN_EMAIL_CODE": "This email signs in with an email code.",
+      "EMAIL_LINK_INVALID": "This link is invalid or has expired. Request a new one.",
+      "INVALID_CREDENTIALS": "Wrong email or password.",
+      "ACCOUNT_LOCKED": "Too many wrong tries. Try again in 15 minutes or reset your password.",
+      "PASSWORD_BREACHED": "This password is too common. Choose another.",
+      "RATE_LIMITED": "Too many attempts. Try again later."
     },
     "birthDate": "Date of birth",
     "consent": {
@@ -510,6 +518,55 @@
       "apple": "Apple",
       "email": "Email",
       "notAvailable": "Not available yet"
+    },
+    "rules": {
+      "minLength": "At least 10 characters"
+    },
+    "forgot": {
+      "link": "Forgot password?",
+      "title": "Reset password",
+      "body": "Enter your email. We'll send a reset link.",
+      "send": "Send reset link",
+      "sent": "Reset link sent. It expires in 30 minutes.",
+      "back": "Back to log in"
+    },
+    "inbox": {
+      "title": "Check your inbox",
+      "body": "We sent a link to {email}. Tap it to finish signing up.",
+      "resend": "Resend email",
+      "resendIn": "Resend in {time}",
+      "changeEmail": "Change email",
+      "didntGet": "Didn't get it?"
+    },
+    "age": {
+      "title": "You must be 14 or older",
+      "body": "Korean law doesn't allow sign-up under 14. You can still browse products and the community.",
+      "keepBrowsing": "Keep browsing"
+    },
+    "terms": {
+      "view": "View terms",
+      "title": "Terms of use",
+      "disputeNotice": "This is a translation. The Korean original applies if they differ.",
+      "tab": {
+        "translated": "English",
+        "original": "Korean original"
+      },
+      "body": {
+        "translated": "Article 1 (Purpose): These terms set out the rights and duties between Kovil and members in using the Kovil shopping service.\n\nArticle 2 (Definitions): \"Member\" means a person who agreed to these terms and signed up. \"Seller\" means a business that sells goods through Kovil.\n\nArticle 3 (Orders and payment): Only members can place orders. Prices are charged in Korean won (KRW).",
+        "original": "Korean original text is pending legal review and will be published here before launch."
+      }
+    },
+    "taken": {
+      "title": "Account found",
+      "kakao": "Log in with Kakao",
+      "emailCode": "Log in with email code"
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "body": "Enter a new password for your account.",
+      "save": "Save new password",
+      "done": "Password updated. Log in with your new password.",
+      "login": "Go to log in"
     }
   },
   "seller": {
@@ -961,7 +1018,29 @@
     "qty": "Quantity",
     "exchangeSize": "Exchange size and colour",
     "exchangeUnavailable": "Exchange sizes are not available for this item yet.",
-    "photos": "Attach photos (coming soon)",
+    "photos": "Attach photos",
+    "quoteShipping": "Return shipping you pay",
+    "claim": {
+      "step": "Step {n} of {total}",
+      "product": "Which item?",
+      "type": "What do you want?",
+      "back": "Back",
+      "next": "Next",
+      "cancel": "Cancel",
+      "send": "Send to seller",
+      "help": "Something else",
+      "payer": {
+        "BUYER": "You pay {amount} (round trip)",
+        "SELLER": "Seller pays"
+      },
+      "payerLabel": "Return shipping",
+      "photosTitle": "Add photos",
+      "photosRequired": "Defective or wrong items need photos to continue.",
+      "noteLabel": "Tell us more (optional)",
+      "summary": "Claim summary",
+      "qtyOf": "Quantity {qty}",
+      "refundOriginal": "Refund goes to your original payment method."
+    },
     "refundAccountTitle": "Refund account (virtual-account payment)",
     "refundAccountHint": "Your refund is sent to this bank account. Only the buyer's own account.",
     "refundBank": "Bank code (2-3 digits)",
@@ -977,7 +1056,8 @@
       "DEFECTIVE": "Defective",
       "WRONG_ITEM": "Wrong item",
       "NOT_AS_DESCRIBED": "Not as described",
-      "CHANGED_MIND": "Changed my mind"
+      "CHANGED_MIND": "Changed my mind",
+      "ARRIVED_LATE": "Arrived late"
     },
     "status": {
       "REQUESTED": "Requested",
@@ -2525,6 +2605,31 @@
       "sum": "weights must sum to 1.00",
       "exploreEvery": "exploration ratio must be a whole number from 2 to 20",
       "newExposureDays": "exposure days must be a whole number from 1 to 30"
+    }
+  },
+  "signupFlow": {
+    "terms": {
+      "title": "Agreements",
+      "all": "Agree to all",
+      "terms": "[Required] Terms of use",
+      "privacy": "[Required] Privacy policy",
+      "marketing": "[Optional] Marketing email",
+      "hint": "Agree to the required items to continue.",
+      "next": "Continue"
+    },
+    "verify": {
+      "title": "Verify email",
+      "heading": "Check your inbox",
+      "continue": "Continue",
+      "confirmed": "Your email is verified.",
+      "confirming": "Verifying your email…"
+    }
+  },
+  "pdp": {
+    "details": "Details",
+    "chip": {
+      "translated": "Translated · See original",
+      "original": "Original · See English"
     }
   },
   "ao": {
