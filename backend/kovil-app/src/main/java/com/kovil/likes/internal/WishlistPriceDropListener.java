@@ -9,9 +9,10 @@ import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 /**
- * When a wishlisted product drops in price, alerts the buyers who liked it. MARKETING category, so
- * notify drops the alert for buyers without marketing consent. Price-protection covers recent
- * buyers separately.
+ * When a wishlisted product goes on sale, alerts the buyers who liked it. A drop counts as a sale
+ * only when the new price sits below the compare-at price, the same rule the wishlist uses for its
+ * sale tag, so the alert and the tag never disagree. MARKETING category, so notify drops the alert
+ * for buyers without marketing consent. Price-protection covers recent buyers separately.
  */
 @Component
 class WishlistPriceDropListener {
@@ -28,20 +29,28 @@ class WishlistPriceDropListener {
 
   @EventListener
   void onPriceChanged(ProductPriceChanged event) {
-    if (event.oldPriceKrw() <= 0 || event.newPriceKrw() >= event.oldPriceKrw()) {
+    Long compareAt = event.newCompareAtKrw();
+    if (event.oldPriceKrw() <= 0
+        || event.newPriceKrw() >= event.oldPriceKrw()
+        || compareAt == null
+        || compareAt <= event.newPriceKrw()) {
       return;
     }
-    String percent = String.valueOf(discountPercent(event.oldPriceKrw(), event.newPriceKrw()));
-    Map<String, String> vars =
-        Map.of("productId", event.productId().toString(), "percent", percent);
+    String percent = String.valueOf(discountPercent(compareAt, event.newPriceKrw()));
     repo.productId(event.productId())
         .ifPresent(
             id -> {
+              Map<String, String> vars = dealVars(event, id, percent);
               for (long buyerId : repo.likerIds(id)) {
                 notify.enqueue(
                     buyerId, NotifyCategory.MARKETING, TemplateKey.WISHLIST_PRICE_DROP, vars);
               }
             });
+  }
+
+  private Map<String, String> dealVars(ProductPriceChanged event, long rowId, String percent) {
+    String photo = repo.thumbnail(rowId).orElse("");
+    return Map.of("productId", event.productId().toString(), "percent", percent, "imageUrl", photo);
   }
 
   static long discountPercent(long oldPriceKrw, long newPriceKrw) {

@@ -10,13 +10,20 @@ export default function TabsLayout() {
   const { count } = useCart();
   return (
     <Tabs
-      screenOptions={{ headerShown: false, animation: "fade", sceneStyle: { backgroundColor: "transparent" } }}
+      screenOptions={{
+        headerShown: false,
+        animation: "fade",
+        sceneStyle: { backgroundColor: "transparent" },
+      }}
       tabBar={(p) => <LiquidTabBar {...(p as unknown as TabBarLike)} icons={ICONS} />}
     >
       <Tabs.Screen name="index" options={{ title: t("shop.home") }} />
-      <Tabs.Screen name="browse" options={{ title: t("shop.browse") }} />
+      <Tabs.Screen name="browse" options={{ title: t("category.title") }} />
       <Tabs.Screen name="community" options={{ title: t("community.tab") }} />
-      <Tabs.Screen name="cart" options={{ title: t("shop.cart"), ...(count ? { tabBarBadge: count } : {}) }} />
+      <Tabs.Screen
+        name="cart"
+        options={{ title: t("shop.cart"), ...(count ? { tabBarBadge: count } : {}) }}
+      />
       <Tabs.Screen name="profile" options={{ title: t("shop.account") }} />
     </Tabs>
   );

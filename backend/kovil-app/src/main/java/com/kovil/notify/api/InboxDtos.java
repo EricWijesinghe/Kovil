@@ -17,7 +17,9 @@ public final class InboxDtos {
       String body,
       String deepLink,
       Instant createdAt,
-      boolean read) {}
+      boolean read,
+      String imageUrl,
+      Integer discountPercent) {}
 
   /** {@code nextCursor} is the id to pass as {@code before}; null on the last page. */
   public record Page(List<Item> items, long unreadCount, UUID nextCursor) {}

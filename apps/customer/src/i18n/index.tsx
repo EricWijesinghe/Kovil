@@ -13,14 +13,8 @@ import sellerCouponsEn from "@kovil/i18n/locales/pending/p2-growth-seller-coupon
 import sellerCouponsKo from "@kovil/i18n/locales/pending/p2-growth-seller-coupons.ko.json";
 import sellerIntegrationEn from "@kovil/i18n/locales/pending/p2-seller-solution-integration.en.json";
 import sellerIntegrationKo from "@kovil/i18n/locales/pending/p2-seller-solution-integration.ko.json";
-import categoryEn from "@kovil/i18n/locales/pending/c1-browse-pdp-03-category-sort-filter.en.json";
-import categoryKo from "@kovil/i18n/locales/pending/c1-browse-pdp-03-category-sort-filter.ko.json";
 import couponsEn from "@kovil/i18n/locales/pending/p2-growth-coupons.en.json";
 import couponsKo from "@kovil/i18n/locales/pending/p2-growth-coupons.ko.json";
-import wishlistEn from "@kovil/i18n/locales/pending/c1-browse-pdp-06-wishlist-cosmetics.en.json";
-import wishlistKo from "@kovil/i18n/locales/pending/c1-browse-pdp-06-wishlist-cosmetics.ko.json";
-import browseSearchEn from "@kovil/i18n/locales/pending/c1-browse-pdp-02-search.en.json";
-import browseSearchKo from "@kovil/i18n/locales/pending/c1-browse-pdp-02-search.ko.json";
 import searchEn from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.en.json";
 import searchKo from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.ko.json";
 import pointsModelEn from "@kovil/i18n/locales/pending/c3-points-model-mismatch.en.json";
@@ -39,8 +33,32 @@ function flattenAll(parts: Record<string, unknown>[]): Dict {
 }
 
 const BUILTIN: Partial<Record<Locale, Dict>> = {
-  en: flattenAll([en, pendingEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, quizEn, signupEn, authEn, sellerShellEn, sellerCouponsEn, sellerIntegrationEn, pointsModelEn]),
-  ko: flattenAll([ko, pendingKo, categoryKo, couponsKo, wishlistKo, searchKo, browseSearchKo, quizKo, signupKo, authKo, sellerShellKo, sellerCouponsKo, sellerIntegrationKo, pointsModelKo]),
+  en: flattenAll([
+    en,
+    pendingEn,
+    couponsEn,
+    searchEn,
+    quizEn,
+    signupEn,
+    authEn,
+    sellerShellEn,
+    sellerCouponsEn,
+    sellerIntegrationEn,
+    pointsModelEn,
+  ]),
+  ko: flattenAll([
+    ko,
+    pendingKo,
+    couponsKo,
+    searchKo,
+    quizKo,
+    signupKo,
+    authKo,
+    sellerShellKo,
+    sellerCouponsKo,
+    sellerIntegrationKo,
+    pointsModelKo,
+  ]),
 };
 // Other locales load on demand; each dynamic import becomes its own chunk.
 // shortcut: 14 of 21 locales have no loader yet and fall back to en, add a line here when each is translated.
@@ -64,7 +82,11 @@ export function flatten(obj: Record<string, unknown>, prefix = ""): Dict {
   return out;
 }
 
-type Ctx = { locale: Locale; setLocale: (l: Locale) => void; t: (key: string, args?: Record<string, string | number>) => string };
+type Ctx = {
+  locale: Locale;
+  setLocale: (l: Locale) => void;
+  t: (key: string, args?: Record<string, string | number>) => string;
+};
 const I18nCtx = createContext<Ctx | null>(null);
 
 function deviceLocales(): string[] {
@@ -73,15 +95,21 @@ function deviceLocales(): string[] {
 }
 
 export function I18nProvider({ children, initial }: { children: ReactNode; initial?: Locale }) {
-  const [locale, setLocaleState] = useState<Locale>(initial ?? readStoredLocale() ?? pickLocale(deviceLocales()));
+  const [locale, setLocaleState] = useState<Locale>(
+    initial ?? readStoredLocale() ?? pickLocale(deviceLocales()),
+  );
   const [dicts, setDicts] = useState<Partial<Record<Locale, Dict>>>(BUILTIN);
 
   useEffect(() => {
     const loader = LOADERS[locale];
     if (!loader || dicts[locale]) return;
     let live = true;
-    void loader().then((m) => { if (live) setDicts((d) => ({ ...d, [locale]: flatten(m.default) })); });
-    return () => { live = false; };
+    void loader().then((m) => {
+      if (live) setDicts((d) => ({ ...d, [locale]: flatten(m.default) }));
+    });
+    return () => {
+      live = false;
+    };
   }, [locale, dicts]);
 
   useEffect(() => {

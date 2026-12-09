@@ -22,21 +22,40 @@ import org.junit.jupiter.api.Test;
 class WishlistPriceDropListenerTest {
 
   @Test
-  void alertsEveryLikerOnDrop() {
+  void alertsEveryLikerWhenDropLandsBelowCompareAt() {
     UUID product = UUID.randomUUID();
     LikeRepository repo = mock(LikeRepository.class);
     NotifyApi notify = mock(NotifyApi.class);
     when(repo.productId(product)).thenReturn(Optional.of(9L));
     when(repo.likerIds(9L)).thenReturn(List.of(7L, 8L));
+    when(repo.thumbnail(9L)).thenReturn(Optional.of("https://img.example.com/coat.jpg"));
     WishlistPriceDropListener listener = new WishlistPriceDropListener(repo, notify);
 
-    listener.onPriceChanged(new ProductPriceChanged(product, 50_000L, 40_000L));
+    listener.onPriceChanged(new ProductPriceChanged(product, 50_000L, 40_000L, 50_000L));
 
-    Map<String, String> vars = Map.of("productId", product.toString(), "percent", "20");
+    Map<String, String> vars =
+        Map.of(
+            "productId", product.toString(),
+            "percent", "20",
+            "imageUrl", "https://img.example.com/coat.jpg");
     verify(notify)
         .enqueue(
             eq(7L), eq(NotifyCategory.MARKETING), eq(TemplateKey.WISHLIST_PRICE_DROP), eq(vars));
     verify(notify).enqueue(eq(8L), any(), any(), any());
+  }
+
+  @Test
+  void dropWithoutCompareAtIsNotASaleSoNoAlert() {
+    UUID product = UUID.randomUUID();
+    LikeRepository repo = mock(LikeRepository.class);
+    NotifyApi notify = mock(NotifyApi.class);
+    when(repo.productId(product)).thenReturn(Optional.of(9L));
+    WishlistPriceDropListener listener = new WishlistPriceDropListener(repo, notify);
+
+    listener.onPriceChanged(new ProductPriceChanged(product, 50_000L, 40_000L));
+    listener.onPriceChanged(new ProductPriceChanged(product, 50_000L, 40_000L, 40_000L));
+
+    verify(notify, never()).enqueue(anyLong(), any(), any(), any());
   }
 
   @Test

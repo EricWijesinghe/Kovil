@@ -38,8 +38,7 @@ public class InboxService implements InboxApi {
         && !consents.marketingGranted(post.userId())) {
       return false;
     }
-    inbox.insert(
-        Ids.newUuidV7(), post.userId(), post.kind(), post.title(), post.body(), post.deepLink());
+    inbox.insert(Ids.newUuidV7(), post.userId(), post);
     return true;
   }
 
@@ -47,13 +46,31 @@ public class InboxService implements InboxApi {
   @Transactional
   void postFromTemplate(long userId, TemplateKey key, String locale, Map<String, String> vars) {
     TemplateCatalog.Rendered text = TemplateCatalog.render(key, locale, vars);
+    boolean deal = key == TemplateKey.WISHLIST_PRICE_DROP;
     post(
         new InboxPost(
             userId,
             InboxLinks.kindFor(key),
             text.title(),
             text.body(),
-            InboxLinks.deepLink(key, vars)));
+            InboxLinks.deepLink(key, vars),
+            deal ? https(vars.get("imageUrl")) : null,
+            deal ? discount(vars.get("percent")) : null));
+  }
+
+  /** Only https photos reach the inbox; anything else is dropped rather than failing the alert. */
+  static String https(String url) {
+    return url != null && url.startsWith("https://") ? url : null;
+  }
+
+  /** Discount rate in 1..99, or null when the template value is missing or out of range. */
+  static Integer discount(String percent) {
+    try {
+      int value = Integer.parseInt(percent);
+      return value >= 1 && value <= 99 ? value : null;
+    } catch (NumberFormatException ex) {
+      return null;
+    }
   }
 
   public Page page(long userId, UUID before, int limit) {
