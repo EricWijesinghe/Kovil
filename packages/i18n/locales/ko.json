@@ -1208,7 +1208,14 @@
       "rejectReason": "거절 사유",
       "inspectionNote": "검수 메모 (선택)",
       "inspectPassed": "검수 합격",
-      "inspectFailed": "검수 불합격"
+      "inspectFailed": "검수 불합격",
+      "rejectPreset": {
+        "wornTrace": "착용 흔적이 있습니다",
+        "tagRemoved": "택이 제거되었습니다",
+        "windowPassed": "반품 기한(수령 후 7일)이 지났습니다",
+        "other": "기타 사유"
+      },
+      "rejectHelpNotice": "구매자는 코빌에 도움을 요청할 수 있습니다. 요청하면 관리자가 채팅에 참여해 판단합니다."
     },
     "reviews": {
       "title": "리뷰",
@@ -1225,6 +1232,15 @@
       "replyRequired": "답글을 입력하세요",
       "replyTooLong": "답글은 1000자 이하여야 합니다",
       "actionFailed": "저장하지 못했습니다. 다시 시도하세요."
+    },
+    "claim": {
+      "note": "구매자 메모",
+      "returnTracking": "반품 송장번호 {number}",
+      "summary": "클레임 요약",
+      "reason": "사유",
+      "resolution": "요청 처리",
+      "quantity": "수량",
+      "awaitingReturn": "승인되었습니다. 구매자의 반품 발송을 기다리는 중입니다."
     }
   },
   "ret": {
@@ -2399,5 +2415,31 @@
     "reasonTitle": "{role} 역할로 변경할까요?",
     "reasonBody": "{name}님은 즉시 {role} 권한을 갖습니다. 변경 사유를 입력하세요.",
     "confirm": "역할 변경"
+  },
+  "sellerChat": {
+    "quickReplies": {
+      "title": "자주 쓰는 답변",
+      "empty": "저장된 답변이 없습니다. 답변을 작성한 뒤 '답변 저장'을 눌러 주세요.",
+      "save": "입력 내용을 답변으로 저장",
+      "remove": "삭제",
+      "errors": {
+        "required": "저장할 답변을 입력해 주세요.",
+        "tooLong": "저장 답변은 500자까지 가능합니다.",
+        "limit": "답변은 최대 20개까지 저장할 수 있습니다. 하나를 삭제한 뒤 추가해 주세요."
+      }
+    },
+    "title": "채팅",
+    "empty": "아직 메시지가 없습니다.",
+    "composeLabel": "구매자에게 답장",
+    "send": "보내기",
+    "frequent": {
+      "shipToday": "오늘 발송할 예정입니다.",
+      "checkOption": "원하시는 옵션을 확인해 주시겠어요?",
+      "thanks": "주문해 주셔서 감사합니다."
+    },
+    "errors": {
+      "bodyRequired": "답장을 입력한 뒤 보내 주세요.",
+      "bodyTooLong": "답장은 2000자까지 보낼 수 있습니다."
+    }
   }
 }

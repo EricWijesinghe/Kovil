@@ -1208,7 +1208,14 @@
       "rejectReason": "Reason for rejection",
       "inspectionNote": "Inspection note (optional)",
       "inspectPassed": "Inspection passed",
-      "inspectFailed": "Inspection failed"
+      "inspectFailed": "Inspection failed",
+      "rejectPreset": {
+        "wornTrace": "The item shows signs of wear",
+        "tagRemoved": "The tags have been removed",
+        "windowPassed": "The return window (7 days after delivery) has passed",
+        "other": "Other reason"
+      },
+      "rejectHelpNotice": "The buyer can ask Kovil for help. If they do, an admin joins the chat to decide."
     },
     "reviews": {
       "title": "Reviews",
@@ -1225,6 +1232,15 @@
       "replyRequired": "Enter a reply",
       "replyTooLong": "Reply must be 1000 characters or fewer",
       "actionFailed": "Could not save. Try again."
+    },
+    "claim": {
+      "note": "Buyer note",
+      "returnTracking": "Return tracking no. {number}",
+      "summary": "Claim summary",
+      "reason": "Reason",
+      "resolution": "Requested resolution",
+      "quantity": "Quantity",
+      "awaitingReturn": "Approved. Waiting for the buyer to ship the item back."
     }
   },
   "ret": {
@@ -2399,5 +2415,31 @@
     "reasonTitle": "Change role to {role}?",
     "reasonBody": "{name} gets {role} permissions right away. Enter the reason for this change.",
     "confirm": "Change role"
+  },
+  "sellerChat": {
+    "quickReplies": {
+      "title": "Saved replies",
+      "empty": "No saved replies yet. Write a reply and tap Save reply.",
+      "save": "Save draft as reply",
+      "remove": "Remove",
+      "errors": {
+        "required": "Write a reply before saving it.",
+        "tooLong": "Saved replies can be up to 500 characters.",
+        "limit": "You can save up to 20 replies. Remove one to add another."
+      }
+    },
+    "title": "Chat",
+    "empty": "No messages yet.",
+    "composeLabel": "Reply to buyer",
+    "send": "Send",
+    "frequent": {
+      "shipToday": "We will ship today.",
+      "checkOption": "Could you check the option you want?",
+      "thanks": "Thank you for your order."
+    },
+    "errors": {
+      "bodyRequired": "Write a reply before sending.",
+      "bodyTooLong": "Replies can be up to 2000 characters."
+    }
   }
 }

@@ -50,7 +50,9 @@ public final class ReturnDtos {
       String rejectReason,
       Instant helpRequestedAt,
       /** Business-day escalation deadline once help is requested (BusinessDays, 10 days). */
-      Instant helpEscalationDueAt) {}
+      Instant helpEscalationDueAt,
+      /** Buyer free-text note that came with the claim (max 500 chars). */
+      String reasonNote) {}
 
   public record RejectRequest(@NotBlank @Size(max = 500) String reason) {}
 

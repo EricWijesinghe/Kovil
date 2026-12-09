@@ -8,6 +8,7 @@ import { DEMO, USE_MOCK } from "../../../api/config";
 import { useT } from "../../../i18n";
 import { useSession } from "../../../session/SessionProvider";
 import { FREQUENT_REPLY_KEYS, bubbleSide, validateReplyBody } from "../../chat";
+import { QuickReplies } from "../../QuickReplies";
 import { actionBarPaddingBottom } from "../../motion";
 import { useSellerAction } from "../../useSellerAction";
 
@@ -66,6 +67,7 @@ export default function SellerChatScreen() {
           <Chip key={key} label={t(key)} onPress={() => setDraft(t(key))} />
         ))}
       </View>
+      <QuickReplies draft={draft} onPick={setDraft} />
       <Field label={t("sellerChat.composeLabel")} value={draft} multiline maxLength={2000}
         error={error ? t(error) : undefined} onChangeText={setDraft} />
       <View style={{ gap: space.sm, paddingBottom: actionBarPaddingBottom(0, insets.bottom) }}>

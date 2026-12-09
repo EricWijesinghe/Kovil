@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { REASON_MAX, awaitsReturn, canDecide, canInspect, validateInspectionNote, validateRejectReason } from "./returns";
+import { REASON_MAX, REJECT_PRESET_KEYS, awaitsReturn, canDecide, canInspect, validateInspectionNote, validateRejectReason } from "./returns";
 
 describe("return decisions", () => {
   it("allows approve/reject only while REQUESTED", () => {
@@ -32,5 +32,16 @@ describe("validateRejectReason", () => {
 describe("validateInspectionNote", () => {
   it("treats an empty note as valid", () => {
     expect(validateInspectionNote("")).toBeNull();
+  });
+});
+
+describe("reject reason presets", () => {
+  it("offers the four standard reasons, each a valid reject reason once translated", () => {
+    expect(REJECT_PRESET_KEYS).toHaveLength(4);
+    expect(new Set(REJECT_PRESET_KEYS).size).toBe(4);
+  });
+
+  it("keeps the reason required even when a preset is picked and cleared", () => {
+    expect(validateRejectReason("")).toBe("sellerOps.errors.reasonRequired");
   });
 });

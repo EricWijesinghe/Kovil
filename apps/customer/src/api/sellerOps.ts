@@ -20,6 +20,8 @@ export interface ReturnView {
   pickupCarrier: string | null;
   pickupTrackingNo: string | null;
   requestedAt: string;
+  /** Buyer's free-text note on the claim (S-27). */
+  reasonNote: string;
 }
 
 export interface ReviewView {
