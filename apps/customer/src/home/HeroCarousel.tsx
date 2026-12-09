@@ -1,23 +1,28 @@
-import { Button, color, Glass, radius, space, Txt } from "@kovil/ui";
+import { color, radius, space, Txt } from "@kovil/ui";
+import { Image } from "expo-image";
 import { useState } from "react";
-import { ScrollView, StyleSheet, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
-import { CONTENT_MAX_WIDTH } from "./layout";
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { useT } from "../i18n";
+import { CONTENT_MAX_WIDTH } from "./layout";
 
-const SLIDE_HEIGHT = 180;
+// Prototype v1.3 .ban: 300px tall, 6px radius, full-bleed photo with a bottom scrim and white copy.
+const SLIDE_HEIGHT = 300;
 const DOT_SIZE = 6;
-const SLIDE_COUNT = 2;
 
 export interface HeroCarouselProps {
+  /** Real image URLs from the feed (one per slide). Missing URLs fall back to a black field. */
+  images: readonly (string | undefined)[];
   onFallbackPress: () => void;
 }
 
-/** Paging hero: brand slides. No paid placement sits here (ADR-065/066: ads removed). */
-export function HeroCarousel({ onFallbackPress }: HeroCarouselProps) {
+/** Paging hero: brand slides on real catalog photos. No paid placement sits here (ADR-065/066: ads removed). */
+export function HeroCarousel({ images, onFallbackPress }: HeroCarouselProps) {
   const { t } = useT();
   const { width } = useWindowDimensions();
   const slideWidth = Math.min(width, CONTENT_MAX_WIDTH) - space.lg * 2;
   const [index, setIndex] = useState(0);
+  const copy = [t("shop.tagline"), t("shop.hero.clothingFirst")];
 
   const onEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     setIndex(Math.round(e.nativeEvent.contentOffset.x / slideWidth));
@@ -26,13 +31,12 @@ export function HeroCarousel({ onFallbackPress }: HeroCarouselProps) {
   return (
     <View style={styles.wrap}>
       <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onEnd} style={{ width: slideWidth }}>
-        <Slide width={slideWidth} eyebrow={t("shop.hero.brand")} title={t("shop.tagline")}
-          cta={t("shop.seeNew")} onCta={onFallbackPress} />
-        <Slide width={slideWidth} eyebrow={t("shop.hero.brand")} title={t("shop.hero.clothingFirst")}
-          cta={t("shop.categories")} onCta={onFallbackPress} />
+        {copy.map((title, i) => (
+          <Slide key={i} width={slideWidth} eyebrow={t("shop.hero.brand")} title={title} uri={images[i]} onPress={onFallbackPress} />
+        ))}
       </ScrollView>
       <View style={styles.dots} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        {Array.from({ length: SLIDE_COUNT }, (_, i) => (
+        {copy.map((_, i) => (
           <View key={i} style={[styles.dot, i === index ? styles.dotOn : null]} />
         ))}
       </View>
@@ -40,26 +44,33 @@ export function HeroCarousel({ onFallbackPress }: HeroCarouselProps) {
   );
 }
 
-function Slide({ width, eyebrow, title, cta, onCta }: {
-  width: number; eyebrow: string; title: string; cta?: string | undefined; onCta: () => void;
+function Slide({ width, eyebrow, title, uri, onPress }: {
+  width: number; eyebrow: string; title: string; uri: string | undefined; onPress: () => void;
 }) {
-  // White hero (ADR-030 rev.7): ink copy on white.
   return (
-    <Glass radius={radius.lg} strong style={[styles.slide, { width }]}>
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: color.light.bg }]} />
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={title} style={[styles.slide, { width }]}>
+      {uri ? <Image source={uri} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} accessible={false} /> : null}
+      <Svg style={StyleSheet.absoluteFill} accessible={false}>
+        <Defs>
+          <LinearGradient id="scrim" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0.45" stopColor="#000" stopOpacity="0" />
+            <Stop offset="1" stopColor="#000" stopOpacity="0.6" />
+          </LinearGradient>
+        </Defs>
+        <Rect x="0" y="0" width="100%" height="100%" fill="url(#scrim)" />
+      </Svg>
       <View style={styles.copy}>
-        <Txt variant="caption" tone={color.text}>{eyebrow}</Txt>
-        <Txt variant="headline" tone={color.text}>{title}</Txt>
-        {cta ? <Button label={cta} onPress={onCta} kind="glass" /> : null}
+        <Txt variant="caption" tone={color.light.bg}>{eyebrow}</Txt>
+        <Txt variant="headline" tone={color.light.bg}>{title}</Txt>
       </View>
-    </Glass>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   wrap: { gap: space.sm },
-  slide: { height: SLIDE_HEIGHT, justifyContent: "flex-end", overflow: "hidden" },
-  copy: { padding: space.lg, gap: space.sm },
+  slide: { height: SLIDE_HEIGHT, justifyContent: "flex-end", overflow: "hidden", borderRadius: radius.md, backgroundColor: color.ink },
+  copy: { paddingHorizontal: space.lg, paddingBottom: space.lg, gap: space.xs },
   dots: { flexDirection: "row", justifyContent: "center", gap: space.xs },
   dot: { width: DOT_SIZE, height: DOT_SIZE, borderRadius: DOT_SIZE / 2, backgroundColor: color.line },
   dotOn: { backgroundColor: color.action.bg },
