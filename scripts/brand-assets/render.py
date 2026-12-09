@@ -32,7 +32,7 @@ def draw_spaced(draw, cx, baseline_y, text, font, tracking, fill):
         x += draw.textlength(ch, font=font) + tracking
 
 
-def render_logo(poppins_path, montserrat_path, canvas_w, canvas_h, logo_w, bg):
+def render_logo(poppins_path, montserrat_path, canvas_w, canvas_h, logo_w, bg, tag_fill=INK):
     img = Image.new("RGBA", (canvas_w, canvas_h), bg)
     draw = ImageDraw.Draw(img)
     s = logo_w / 200.0
@@ -40,14 +40,15 @@ def render_logo(poppins_path, montserrat_path, canvas_w, canvas_h, logo_w, bg):
     cx = canvas_w / 2
     brand, tag = load_fonts(poppins_path, montserrat_path, round(44 * s), round(12 * s))
     draw_spaced(draw, cx, top + 42 * s, "kovil", brand, -1.5 * s, PINK + (255,))
-    draw_spaced(draw, cx, top + 60 * s, "STYLE", tag, 7 * s, INK + (255,))
+    draw_spaced(draw, cx, top + 60 * s, "STYLE", tag, 7 * s, tag_fill + (255,))
     return img
 
 
 def main():
     poppins, montserrat, outdir = sys.argv[1], sys.argv[2], sys.argv[3].rstrip("/")
-    render_logo(poppins, montserrat, 1284, 2778, 560, WHITE).convert("RGB").save(f"{outdir}/splash.png", optimize=True)
-    render_logo(poppins, montserrat, 1024, 1024, 600, WHITE).convert("RGB").save(f"{outdir}/icon.png", optimize=True)
+    # Splash and app icon are the inverse lockup (prototype c-splash, .logo.big): black field, pink kovil, white STYLE.
+    render_logo(poppins, montserrat, 1284, 2778, 770, INK, WHITE).convert("RGB").save(f"{outdir}/splash.png", optimize=True)
+    render_logo(poppins, montserrat, 1024, 1024, 600, INK, WHITE).convert("RGB").save(f"{outdir}/icon.png", optimize=True)
     render_logo(poppins, montserrat, 1024, 1024, 440, (0, 0, 0, 0)).save(f"{outdir}/adaptive-icon.png", optimize=True)
     render_logo(poppins, montserrat, 192, 192, 150, WHITE).convert("RGB").save(f"{outdir}/favicon.png", optimize=True)
     print("rendered brand assets into", outdir)

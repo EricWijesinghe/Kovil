@@ -3,9 +3,6 @@ package com.kovil.payment.api;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
-import java.time.format.DateTimeFormatter;
-import java.util.List;
-import java.util.Locale;
 import java.util.UUID;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -24,10 +21,6 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/v1/orders/{orderId}/cancel-certificate")
 public class CancellationCertificateController {
 
-  private static final DateTimeFormatter STAMP =
-      DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm 'UTC'", Locale.ROOT)
-          .withZone(java.time.ZoneOffset.UTC);
-
   private final PaymentApi payments;
 
   public CancellationCertificateController(PaymentApi payments) {
@@ -43,7 +36,7 @@ public class CancellationCertificateController {
             .cancellationCertificate(Actor.from(authentication).userId(), orderId)
             .orElseThrow(
                 () -> new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Not found"));
-    byte[] body = CancellationCertificatePdf.render(lines(cert));
+    byte[] body = CancellationCertificatePdf.render(CancellationCertificatePdf.lines(cert));
     return ResponseEntity.ok()
         .header(
             HttpHeaders.CONTENT_DISPOSITION,
@@ -53,20 +46,5 @@ public class CancellationCertificateController {
                 .toString())
         .contentType(MediaType.APPLICATION_PDF)
         .body(body);
-  }
-
-  static List<String> lines(CancellationCertificate cert) {
-    return List.of(
-        "Kovil - Order cancellation certificate",
-        "",
-        "Order ID: " + cert.orderId(),
-        String.format(Locale.ROOT, "Refunded amount: KRW %,d", cert.refundedKrw()),
-        "Refunded at: " + STAMP.format(cert.refundedAt()),
-        "Cancel approval no.: "
-            + (cert.approvalNo() == null
-                ? "not yet reported by the card company"
-                : cert.approvalNo()),
-        "",
-        "Keep this certificate and show it to your bank or card company when a refund is missing.");
   }
 }

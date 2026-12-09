@@ -43,7 +43,7 @@ final class EmailCopyEn {
                 EmailCopy.of(
                     "Payment receipt",
                     "Payment receipt",
-                    "Receipt for order {orderNo}: {amount} KRW paid.")),
+                    "Receipt for order {orderNo}: {amount} KRW paid by {method}. Charged in KRW, so your card may show a converted amount.")),
             Map.entry(
                 VIRTUAL_ACCOUNT_ISSUED,
                 EmailCopy.of(

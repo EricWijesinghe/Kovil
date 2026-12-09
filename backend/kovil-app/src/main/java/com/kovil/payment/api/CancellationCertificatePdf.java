@@ -1,8 +1,10 @@
 package com.kovil.payment.api;
 
 import java.nio.charset.StandardCharsets;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * One-page PDF with Helvetica text lines, for the buyer's cancellation certificate. Hand-written so
@@ -16,8 +18,26 @@ final class CancellationCertificatePdf {
   private static final char BACKSLASH = (char) 92;
   private static final int LINE_HEIGHT = 16;
   private static final int TOP = 760;
+  private static final DateTimeFormatter STAMP =
+      DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm 'UTC'", Locale.ROOT)
+          .withZone(java.time.ZoneOffset.UTC);
 
   private CancellationCertificatePdf() {}
+
+  static List<String> lines(CancellationCertificate cert) {
+    return List.of(
+        "Kovil - Order cancellation certificate",
+        "",
+        "Order ID: " + cert.orderId(),
+        String.format(Locale.ROOT, "Refunded amount: KRW %,d", cert.refundedKrw()),
+        "Refunded at: " + STAMP.format(cert.refundedAt()),
+        "Cancel approval no.: "
+            + (cert.approvalNo() == null
+                ? "not yet reported by the card company"
+                : cert.approvalNo()),
+        "",
+        "Keep this certificate and show it to your bank or card company when a refund is missing.");
+  }
 
   static byte[] render(List<String> lines) {
     String content = contentStream(lines);

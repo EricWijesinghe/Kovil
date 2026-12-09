@@ -43,7 +43,7 @@ class CancellationCertificatePdfTest {
   void certificateLinesShowAmountAndPendingApprovalPlaceholder() {
     var cert = new CancellationCertificate(UUID.randomUUID(), 12_345L, Instant.EPOCH, null);
 
-    List<String> lines = CancellationCertificateController.lines(cert);
+    List<String> lines = CancellationCertificatePdf.lines(cert);
 
     assertThat(lines).anyMatch(l -> l.equals("Refunded amount: KRW 12,345"));
     assertThat(lines).anyMatch(l -> l.endsWith("not yet reported by the card company"));
@@ -53,7 +53,7 @@ class CancellationCertificatePdfTest {
   void certificateLinesShowApprovalNumberOnceReported() {
     var cert = new CancellationCertificate(UUID.randomUUID(), 500L, Instant.EPOCH, "APV-42");
 
-    assertThat(CancellationCertificateController.lines(cert))
+    assertThat(CancellationCertificatePdf.lines(cert))
         .anyMatch(l -> l.equals("Cancel approval no.: APV-42"));
   }
 }

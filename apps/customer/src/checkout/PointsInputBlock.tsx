@@ -9,31 +9,33 @@ const ERROR_KEY: Record<RedeemError, string> = {
 };
 
 /** Checkout points block: type or "use all" in whole points, under the server's floor and cap. */
-export function PointsInputBlock({ balance, itemsKrw, value, onChange }: {
+export function PointsInputBlock({ balance, payableKrw, value, onChange }: {
   balance: number;
-  itemsKrw: number;
+  /** Order amount the points come off (items less coupons, plus shipping). */
+  payableKrw: number;
   value: number;
   onChange: (points: number) => void;
 }) {
   const { t } = useT();
-  const max = maxRedeemable(balance, itemsKrw);
-  const error = redeemError(value, balance, itemsKrw);
+  const max = maxRedeemable(balance, payableKrw);
+  const error = redeemError(value, balance, payableKrw);
+  const fmt = (n: number) => n.toLocaleString();
   return (
     <Glass radius={radius.lg} style={{ padding: space.md, gap: space.sm }}>
       <Txt variant="bodyLg">{t("points.redeem.title")}</Txt>
-      <Txt variant="caption" dim>{t("points.redeem.balance", { points: balance.toLocaleString() })}</Txt>
+      <Txt variant="caption" dim>{t("points.redeem.balance", { points: fmt(balance) })}</Txt>
       <Field
         label={t("points.redeem.inputLabel")}
         value={value === 0 ? "" : String(value)}
         onChangeText={(text) => onChange(parsePoints(text))}
         keyboardType="number-pad"
-        error={error ? t(ERROR_KEY[error], { min: MIN_USE_POINTS.toLocaleString() }) : undefined}
+        error={error ? t(ERROR_KEY[error], { min: fmt(MIN_USE_POINTS), balance: fmt(balance) }) : undefined}
       />
       {error === null && value > 0 ? (
-        <Txt variant="caption" dim>{t("points.redeem.applied", { points: value.toLocaleString() })}</Txt>
+        <Txt variant="caption" dim>{t("points.redeem.applied", { points: fmt(value), left: fmt(balance - value) })}</Txt>
       ) : null}
       <Button
-        label={t("points.redeem.useAll")}
+        label={value > 0 && value === max ? t("points.redeem.usedAll") : t("points.redeem.useAll")}
         kind="glass"
         disabled={max < MIN_USE_POINTS}
         onPress={() => onChange(max)}

@@ -1,4 +1,4 @@
-import { LOCALES, directionFor, format, initialLocale, resolveLocale, translate } from "./index";
+import { CONSOLE_DEFAULT_LOCALE, LOCALES, directionFor, format, initialLocale, resolveLocale, translate } from "./index";
 
 describe("i18n", () => {
   it("merges console-only overlay keys without dropping shared ones", () => {
@@ -19,6 +19,27 @@ describe("i18n", () => {
     expect(initialLocale(undefined)).toBe("en");
     expect(initialLocale("xx")).toBe("en");
     expect(initialLocale("ko")).toBe("ko");
+  });
+
+  it("fills both {name} and {{name}} placeholders and leaves unknown ones visible", () => {
+    expect(format("Used {{used}} / {{quota}}", { used: 3, quota: 5 })).toBe("Used 3 / 5");
+    expect(format("Hi {name}", { name: "Ko" })).toBe("Hi Ko");
+    expect(format("Missing {{nope}}", {})).toBe("Missing {{nope}}");
+  });
+
+  it("defaults the console to en on first visit", () => {
+    expect(CONSOLE_DEFAULT_LOCALE).toBe("en");
+    expect(initialLocale(null, CONSOLE_DEFAULT_LOCALE)).toBe("en");
+  });
+
+  it("uses the given fallback for first visit when one is given", () => {
+    expect(initialLocale(null, "ko")).toBe("ko");
+    expect(initialLocale("en", "ko")).toBe("en");
+  });
+
+  it("renders the ADMIN chip label in ko and en", () => {
+    expect(translate("ko", "cn.adminChip")).toBe("ADMIN");
+    expect(translate("en", "cn.adminChip")).toBe("ADMIN");
   });
 
   it("exposes all 21 locales for the switcher", () => {
@@ -45,5 +66,13 @@ describe("i18n", () => {
 
   it("returns the key itself when no dictionary defines it", () => {
     expect(translate("en", "cn.does.not.exist")).toBe("cn.does.not.exist");
+  });
+
+  it("resolves keys that live in pending locale files (P0-1: no raw keys on screen)", () => {
+    expect(translate("en", "lang.title")).not.toBe("lang.title");
+    expect(translate("en", "fin.title")).not.toBe("fin.title");
+    expect(translate("ko", "fees.title")).not.toBe("fees.title");
+    expect(translate("en", "cn.adminChip")).not.toBe("cn.adminChip");
+    expect(translate("ko", "st.PROPOSED")).not.toBe("st.PROPOSED");
   });
 });
