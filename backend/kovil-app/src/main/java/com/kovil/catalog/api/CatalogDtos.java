@@ -118,6 +118,8 @@ public final class CatalogDtos {
       List<Variant> variants,
       List<SizeRow> sizeChart,
       SellerIdentityView seller,
+      long shippingKrw,
+      Long freeShippingMinKrw,
       boolean isNew,
       boolean isBest,
       String description,

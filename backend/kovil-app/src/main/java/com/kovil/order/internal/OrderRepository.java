@@ -49,19 +49,22 @@ class OrderRepository {
       UUID addressId,
       long items,
       long discount,
+      long shipping,
       long points,
       long total,
       Instant expires) {
     jdbc.sql(
             "INSERT INTO orders (id, order_no, buyer_id, address_id, status, items_krw, discount_krw,"
-                + " points_krw, total_krw, reservation_expires_at) VALUES (:id, :no, :buyer, :addr,"
-                + " 'PENDING_PAYMENT', :items, :discount, :points, :total, :exp)")
+                + " shipping_krw, points_krw, total_krw, reservation_expires_at) VALUES (:id, :no,"
+                + " :buyer, :addr, 'PENDING_PAYMENT', :items, :discount, :shipping, :points, :total,"
+                + " :exp)")
         .param("id", id)
         .param("no", orderNo)
         .param("buyer", buyerId)
         .param("addr", addressId)
         .param("items", items)
         .param("discount", discount)
+        .param("shipping", shipping)
         .param("points", points)
         .param("total", total)
         .param("exp", Timestamp.from(expires))

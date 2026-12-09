@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { checkoutShipping, recheckOutcome } from "./checkoutMath";
 
 describe("checkoutShipping", () => {
-  it("sums each seller group's fee, free above the threshold", () => {
-    const sellers = [{ subtotalKrw: 20_000 }, { subtotalKrw: 90_000 }, { subtotalKrw: 5_000 }];
+  it("sums each seller group's server-quoted fee", () => {
+    const sellers = [{ shippingKrw: 3_000 }, { shippingKrw: 0 }, { shippingKrw: 3_000 }];
     expect(checkoutShipping(sellers)).toBe(6_000);
   });
 
