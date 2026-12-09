@@ -1,0 +1,37 @@
+{
+  "body": {
+    "id": "01938a00-0000-7000-8000-0000000000f2",
+    "orderNo": "KV-2612-0001",
+    "status": "PAID",
+    "totalKrw": 42900,
+    "createdAt": "2026-12-02T10:14:00+09:00",
+    "itemsKrw": 39900,
+    "discountKrw": 0,
+    "shippingKrw": 3000,
+    "paidAt": "2026-12-02T10:14:00+09:00",
+    "sellers": [
+      {
+        "sellerId": "01938a00-0000-7000-8000-0000000000d1",
+        "status": "SHIPPED",
+        "items": [
+          {
+            "id": "01938a00-0000-7000-8000-0000000000f3",
+            "skuId": "01938a00-0000-7000-8000-0000000000a1",
+            "productId": "01938a00-0000-7000-8000-000000000001",
+            "productTitle": "Washed Linen Shirt",
+            "size": "S",
+            "color": "Oat",
+            "qty": 1,
+            "unitPriceKrw": 39900,
+            "lineTotalKrw": 39900
+          }
+        ],
+        "shipment": {
+          "carrierCode": "CJ",
+          "trackingNo": "6100-0000-0000",
+          "shippedAt": "2026-12-04T09:00:00+09:00"
+        }
+      }
+    ]
+  }
+}
