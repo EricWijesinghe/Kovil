@@ -197,6 +197,7 @@ export default function NewReturnScreen() {
           {quote.points.spendRestoreKrw > 0 ? <Txt>{t("returns.quotePointsRestore")} · {formatKrw(quote.points.spendRestoreKrw)}</Txt> : null}
           {quote.shippingKrw > 0 ? <Txt>{t("returns.quoteShipping")} · -{formatKrw(quote.shippingKrw)}</Txt> : null}
           <Txt variant="title">{t("returns.quoteRefund")} · {formatKrw(quote.refundKrw)}</Txt>
+          <Txt variant="caption" dim>{t("returns.refundProRata")}</Txt>
         </GlassCard>
       ) : null}
       {error ? <Txt variant="caption" tone={color.danger}>{error}</Txt> : null}
