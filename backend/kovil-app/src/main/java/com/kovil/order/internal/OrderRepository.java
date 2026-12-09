@@ -71,15 +71,14 @@ class OrderRepository {
         .update();
   }
 
-  void insertSellerOrder(UUID id, UUID orderId, long sellerId, long subtotal, long shipping) {
+  void insertSellerOrder(UUID id, UUID orderId, long sellerId, long subtotal) {
     jdbc.sql(
-            "INSERT INTO seller_orders (id, order_id, seller_id, status, subtotal_krw, payable_krw,"
-                + " shipping_krw) VALUES (:id, :oid, :seller, 'PENDING_PAYMENT', :sub, :sub, :ship)")
+            "INSERT INTO seller_orders (id, order_id, seller_id, status, subtotal_krw, payable_krw)"
+                + " VALUES (:id, :oid, :seller, 'PENDING_PAYMENT', :sub, :sub)")
         .param("id", id)
         .param("oid", orderId)
         .param("seller", sellerId)
         .param("sub", subtotal)
-        .param("ship", shipping)
         .update();
   }
 

@@ -127,7 +127,7 @@ public class CheckoutService {
         points,
         total,
         expires);
-    writeGroups(orderId, priced, fees);
+    writeGroups(orderId, priced);
     cart.clear(buyerId);
     String name = orderName(priced);
     // Throws when Toss is dormant, so the transaction rolls back: stock, coupons and cart stay as
@@ -292,15 +292,11 @@ public class CheckoutService {
     return fees.values().stream().mapToLong(Long::longValue).sum();
   }
 
-  private void writeGroups(UUID orderId, PricedCart priced, Map<Long, Long> fees) {
+  private void writeGroups(UUID orderId, PricedCart priced) {
     for (Map.Entry<Long, List<PricedLine>> group : priced.bySeller().entrySet()) {
       UUID sellerOrderId = Ids.newUuidV7();
       repo.insertSellerOrder(
-          sellerOrderId,
-          orderId,
-          group.getKey(),
-          CheckoutPricing.subtotal(group.getValue()),
-          fees.get(group.getKey()));
+          sellerOrderId, orderId, group.getKey(), CheckoutPricing.subtotal(group.getValue()));
       for (PricedLine line : group.getValue()) {
         repo.insertLine(newLine(orderId, sellerOrderId, line));
       }
