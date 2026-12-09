@@ -77,13 +77,16 @@ function variantErrors(d: ProductWizardDraft): ProductError[] {
   return errors;
 }
 
+/** Every size needs chest and length in cm before review (S-07); the server enforces the same on submit. */
 function sizeChartErrors(d: ProductWizardDraft): ProductError[] {
+  if (d.sizeChart.length === 0) return ["sizeChartRequired"];
   if (d.sizeChart.length > LIMITS.sizeChart) return ["sizeChartTooLong"];
   const names = d.sizeChart.map((r) => r.size.trim().toLowerCase());
   const bad = d.sizeChart.some((r) =>
     !r.size.trim() || r.size.length > LIMITS.sizeLen || [r.chestCm, r.waistCm, r.lengthCm].some((v) => v !== undefined && !(v >= 0)),
   );
   if (bad) return ["sizeChartInvalid"];
+  if (d.sizeChart.some((r) => r.chestCm === undefined || r.lengthCm === undefined)) return ["sizeChartMeasurementRequired"];
   return new Set(names).size === names.length ? [] : ["sizeChartDuplicate"];
 }
 

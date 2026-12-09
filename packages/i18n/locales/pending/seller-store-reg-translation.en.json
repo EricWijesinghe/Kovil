@@ -1,0 +1,76 @@
+{
+  "seller": {
+    "reg": {
+      "step": {
+        "translation": "Translation check"
+      },
+      "size": {
+        "pick": "Pick the Korean sizes you sell. Conversions show on the right."
+      },
+      "translation": {
+        "saveFirst": "Save the basics and category first. The English preview appears after that.",
+        "koTitle": "Product name (Korean)",
+        "enTitle": "Product name (English)",
+        "auto": "Automatic translation. Edit it if it reads oddly.",
+        "overridden": "Your edited name is shown to shoppers.",
+        "descPreview": "Description (English preview)",
+        "noDescription": "No description yet.",
+        "hint": "Your edited name takes priority over the automatic translation.",
+        "save": "Save English name",
+        "error": {
+          "titleRequired": "Enter an English name.",
+          "titleTooLong": "The English name is too long.",
+          "saveFailed": "Could not save. Try again."
+        }
+      }
+    },
+    "product": {
+      "error": {
+        "sizeChartRequired": "Add at least one size to the size chart.",
+        "sizeChartMeasurementRequired": "Enter chest and length (cm) for every size."
+      }
+    }
+  },
+  "sellerStore": {
+    "title": "Store settings",
+    "intro": {
+      "title": "Store introduction",
+      "ko": "Introduction (Korean)",
+      "enPreview": "English (translated automatically)",
+      "noTranslation": "Shown in Korean until the English text is ready."
+    },
+    "shipping": {
+      "title": "Shipping",
+      "fee": "Shipping fee (KRW)",
+      "freeOn": "Free shipping over a threshold",
+      "freeMin": "Free shipping from (KRW)",
+      "shipBy": "Ship-by deadline after payment",
+      "days": "{n} business days"
+    },
+    "returns": {
+      "title": "Return address and fee",
+      "address": "Return address",
+      "fee": "One-way return fee (KRW)"
+    },
+    "alimtalk": {
+      "title": "AlimTalk number",
+      "phone": "Mobile number for order alerts"
+    },
+    "settlement": {
+      "title": "Settlement account",
+      "body": "Manage the payout account in the settlement screen.",
+      "open": "Open settlement account"
+    },
+    "errors": {
+      "introTooLong": "The introduction is too long.",
+      "addressTooLong": "The return address is too long.",
+      "feeRange": "Fees must be between 0 and 100,000 KRW.",
+      "thresholdRange": "Enter a free-shipping threshold.",
+      "phone": "Enter a Korean mobile number.",
+      "shipBy": "Choose 1 to 5 business days.",
+      "saveFailed": "Could not save. Try again."
+    },
+    "saved": "Store settings saved.",
+    "save": "Save store settings"
+  }
+}

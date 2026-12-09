@@ -2,7 +2,7 @@ import { Chip, Field, GlassCard, Txt, space } from "@kovil/ui";
 import { StyleSheet, View } from "react-native";
 import { useT } from "../../i18n";
 import type { SizeRow } from "../wizard/sellerApi";
-import { COLOR_STANDARD, matchColorCode, mergeSizeRows, missingMeasurements, TOP_SIZE_REFERENCE, toInches } from "./sizeMeasure";
+import { COLOR_STANDARD, KR_SIZES, matchColorCode, missingMeasurements, TOP_SIZE_REFERENCE, toggleSize, toInches } from "./sizeMeasure";
 import type { RegStepProps } from "./stepProps";
 
 const cmValue = (n: number | undefined): string => (n === undefined ? "" : String(n));
@@ -14,7 +14,6 @@ export function SizeMeasureRegStep({ draft, set }: RegStepProps) {
   const { t } = useT();
   const rows = draft.sizeChart;
   const missing = new Set(missingMeasurements(rows).map((m) => `${m.row}.${m.field}`));
-  const sizesText = rows.map((r) => r.size).join(", ");
 
   const setRow = (index: number, patch: { [K in keyof SizeRow]?: SizeRow[K] | undefined }) =>
     set("sizeChart", rows.map((r, i) => (i === index ? ({ ...r, ...patch } as SizeRow) : r)));
@@ -25,8 +24,13 @@ export function SizeMeasureRegStep({ draft, set }: RegStepProps) {
 
   return (
     <GlassCard strong>
-      <Field label={t("seller.reg.size.sizes")} value={sizesText}
-        onChangeText={(v) => set("sizeChart", mergeSizeRows(v, rows))} />
+      <Txt variant="caption" dim>{t("seller.reg.size.pick")}</Txt>
+      <View style={styles.chips}>
+        {KR_SIZES.map((size) => (
+          <Chip key={size} label={size} selected={rows.some((r) => r.size === size)}
+            onPress={() => set("sizeChart", toggleSize(rows, size))} />
+        ))}
+      </View>
       {rows.map((r, i) => (
         <View key={`${r.size}-${i}`} style={styles.row}>
           <Txt variant="caption" dim>{r.size}</Txt>

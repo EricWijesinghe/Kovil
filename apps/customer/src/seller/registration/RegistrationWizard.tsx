@@ -73,7 +73,7 @@ export function RegistrationWizard() {
   return (
     <View style={{ gap: space.lg }}>
       <RegistrationProgress steps={REG_STEPS} current={index} onJump={setIndex} />
-      <current.Component draft={draft} set={set} />
+      <current.Component draft={draft} set={set} productId={productId} />
       {errors.map((e) => <Txt key={e} variant="caption" tone={color.danger}>{t(`seller.reg.error.${e}`)}</Txt>)}
       {failed ? <Txt variant="caption" tone={color.danger}>{t("seller.reg.error.saveFailed")}</Txt> : null}
       <View style={styles.nav}>

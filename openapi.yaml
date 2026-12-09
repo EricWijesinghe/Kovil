@@ -6004,6 +6004,57 @@ paths:
                 $ref: '#/components/schemas/AttributeSchema'
         '404':
           $ref: '#/components/responses/NotFound'
+  /v1/seller/products/{id}/translation:
+    get:
+      summary: Machine English title and description for the seller's review step (nothing stored)
+      operationId: getSellerProductTranslation
+      x-permission: seller:product:write (own rows only)
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Translation preview
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TitleTranslation'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/seller/products/{id}/translation/title:
+    put:
+      summary: Seller-edited English title; it wins over the automatic translation, also after approval
+      operationId: putSellerProductTitleTranslation
+      x-permission: seller:product:write (own rows only)
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title:
+                  type: string
+                  maxLength: 200
+      responses:
+        '200':
+          description: Updated translation preview
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TitleTranslation'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          description: Product is not editable in its current status (ILLEGAL_TRANSITION)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /v1/seller/products/{id}/attributes:
     put:
       summary: Replace the attributes of a seller product after schema validation
@@ -7671,6 +7722,17 @@ components:
         stock:
           type: integer
           minimum: 0
+    TitleTranslation:
+      type: object
+      required: [titleEn, titleOverridden, descriptionEn]
+      properties:
+        titleEn:
+          type: string
+        titleOverridden:
+          type: boolean
+        descriptionEn:
+          type: string
+
     SizeRow:
       type: object
       required:

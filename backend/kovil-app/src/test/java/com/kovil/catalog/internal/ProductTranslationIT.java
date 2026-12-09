@@ -2,6 +2,7 @@ package com.kovil.catalog.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.kovil.catalog.api.CatalogDtos;
 import com.kovil.testing.PostgresIntegrationTest;
 import com.kovil.translation.api.TranslationApi;
 import com.kovil.translation.api.TranslationResult;
@@ -91,6 +92,35 @@ class ProductTranslationIT extends PostgresIntegrationTest {
     service(TranslationStub.fake()).translateImages(product, "en");
 
     assertThat(repo().detailImages(product, "en").get(0).translatedUrl()).isNull();
+  }
+
+  @Test
+  void sellerOverrideSurvivesAutomaticTranslation() {
+    UUID pid = UUID.randomUUID();
+    long product = insertProduct(pid, "울 코트", "따뜻한 코트");
+    ProductTranslationService service = service(TranslationStub.fake());
+    service.overrideField(product, "en", "title", "Wool Coat");
+
+    service.translateField(product, "en", "title", "울 코트 v2");
+
+    assertThat(repo().detailCore(pid, "en").orElseThrow().title()).isEqualTo("Wool Coat");
+  }
+
+  @Test
+  void previewIsNotStoredAndReportsOverride() {
+    UUID pid = UUID.randomUUID();
+    long product = insertProduct(pid, "울 코트", "따뜻한 코트");
+    ProductTranslationService service = service(TranslationStub.fake());
+
+    CatalogDtos.TranslationPreview auto = service.preview(product, "울 코트", "따뜻한 코트");
+    assertThat(auto.titleEn()).isEqualTo("[en] 울 코트");
+    assertThat(auto.titleOverridden()).isFalse();
+    assertThat(repo().detailCore(pid, "en").orElseThrow().title()).isEqualTo("울 코트");
+
+    service.overrideField(product, "en", "title", "Wool Coat");
+    CatalogDtos.TranslationPreview edited = service.preview(product, "울 코트", "따뜻한 코트");
+    assertThat(edited.titleEn()).isEqualTo("Wool Coat");
+    assertThat(edited.titleOverridden()).isTrue();
   }
 
   private static ProductTranslationService service(TranslationApi api) {

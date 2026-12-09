@@ -1,10 +1,12 @@
 package com.kovil.catalog.api;
 
+import com.kovil.catalog.api.CatalogDtos.EnglishTitleOverride;
 import com.kovil.catalog.api.CatalogDtos.PricePatch;
 import com.kovil.catalog.api.CatalogDtos.ProductDraft;
 import com.kovil.catalog.api.CatalogDtos.ProductPatch;
 import com.kovil.catalog.api.CatalogDtos.SellerProduct;
 import com.kovil.catalog.api.CatalogDtos.StockPatch;
+import com.kovil.catalog.api.CatalogDtos.TranslationPreview;
 import com.kovil.catalog.internal.ProductSellerService;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.web.CursorPage;
@@ -19,6 +21,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -106,6 +109,21 @@ public class SellerProductController {
   @PreAuthorize(WRITE)
   public SellerProduct resumeSale(Authentication authentication, @PathVariable UUID id) {
     return service.resumeSale(Actor.from(authentication).userId(), id);
+  }
+
+  @GetMapping("/{id}/translation")
+  @PreAuthorize(WRITE)
+  public TranslationPreview translation(Authentication authentication, @PathVariable UUID id) {
+    return service.titleTranslation(Actor.from(authentication).userId(), id);
+  }
+
+  @PutMapping("/{id}/translation/title")
+  @PreAuthorize(WRITE)
+  public TranslationPreview overrideTitle(
+      Authentication authentication,
+      @PathVariable UUID id,
+      @RequestBody EnglishTitleOverride body) {
+    return service.overrideEnglishTitle(Actor.from(authentication).userId(), id, body);
   }
 
   /** DRAFT or REJECTED to PENDING_REVIEW. */

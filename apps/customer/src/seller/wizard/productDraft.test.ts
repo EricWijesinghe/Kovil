@@ -15,7 +15,7 @@ const good: ProductWizardDraft = {
   sizes: ["S", "M"],
   colors: ["Black", "White"],
   stock: { "s|black": 3, "m|white": 5 },
-  sizeChart: [{ size: "S", chestCm: 52, lengthCm: 70 }, { size: "M", chestCm: 54 }],
+  sizeChart: [{ size: "S", chestCm: 52, lengthCm: 70 }, { size: "M", chestCm: 54, lengthCm: 72 }],
   originCountry: "KR",
 };
 
@@ -61,8 +61,13 @@ describe("validateStep", () => {
     expect(validateStep("variants", { ...good, sizes, colors })).toContain("variantsTooMany");
   });
 
+  it("requires at least one size and chest and length for every size", () => {
+    expect(validateStep("sizeChart", { ...good, sizeChart: [] })).toEqual(["sizeChartRequired"]);
+    expect(validateStep("sizeChart", { ...good, sizeChart: [{ size: "S", chestCm: 52 }] })).toEqual(["sizeChartMeasurementRequired"]);
+  });
+
   it("rejects a size chart with duplicate sizes or negative measures", () => {
-    expect(validateStep("sizeChart", { ...good, sizeChart: [{ size: "S" }, { size: "s" }] })).toEqual(["sizeChartDuplicate"]);
+    expect(validateStep("sizeChart", { ...good, sizeChart: [{ size: "S", chestCm: 50, lengthCm: 70 }, { size: "s", chestCm: 50, lengthCm: 70 }] })).toEqual(["sizeChartDuplicate"]);
     expect(validateStep("sizeChart", { ...good, sizeChart: [{ size: "S", chestCm: -1 }] })).toEqual(["sizeChartInvalid"]);
   });
 

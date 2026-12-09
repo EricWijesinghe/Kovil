@@ -1,8 +1,10 @@
 package com.kovil.catalog.internal;
 
+import com.kovil.catalog.api.CatalogDtos.TranslationPreview;
 import com.kovil.catalog.api.ProductApproved;
 import com.kovil.translation.api.TranslationApi;
 import com.kovil.translation.api.TranslationInputException;
+import com.kovil.translation.api.TranslationProviderException;
 import com.kovil.translation.api.TranslationResult;
 import com.kovil.translation.api.TranslationResult.Outcome;
 import java.util.List;
@@ -134,7 +136,7 @@ public class ProductTranslationService {
               jsonb_set(translations, ARRAY[CAST(:lang AS text)],
                 coalesce(translations -> CAST(:lang AS text), '{}'::jsonb), true),
               ARRAY[CAST(:lang AS text), CAST(:field AS text)], to_jsonb(CAST(:text AS text)), true)
-            WHERE id = :id
+            WHERE id = :id AND translation_overrides #> ARRAY[CAST(:lang AS text), CAST(:field AS text)] IS NULL
             """)
         .param("id", productId)
         .param("lang", lang)
@@ -147,12 +149,66 @@ public class ProductTranslationService {
     jdbc.sql(
             """
             UPDATE products SET translations = translations #- ARRAY[CAST(:lang AS text), CAST(:field AS text)]
-            WHERE id = :id
+            WHERE id = :id AND translation_overrides #> ARRAY[CAST(:lang AS text), CAST(:field AS text)] IS NULL
             """)
         .param("id", productId)
         .param("lang", lang)
         .param("field", field)
         .update();
+  }
+
+  /**
+   * Seller-edited English text (S-09). Shown as the translation and kept by later automatic runs,
+   * which skip overridden fields.
+   */
+  public void overrideField(long productId, String lang, String field, String text) {
+    jdbc.sql(
+            """
+            UPDATE products SET
+              translations = jsonb_set(jsonb_set(translations, ARRAY[CAST(:lang AS text)],
+                coalesce(translations -> CAST(:lang AS text), '{}'::jsonb), true),
+                ARRAY[CAST(:lang AS text), CAST(:field AS text)], to_jsonb(CAST(:text AS text)), true),
+              translation_overrides = jsonb_set(jsonb_set(translation_overrides, ARRAY[CAST(:lang AS text)],
+                coalesce(translation_overrides -> CAST(:lang AS text), '{}'::jsonb), true),
+                ARRAY[CAST(:lang AS text), CAST(:field AS text)], 'true'::jsonb, true)
+            WHERE id = :id
+            """)
+        .param("id", productId)
+        .param("lang", lang)
+        .param("field", field)
+        .param("text", text)
+        .update();
+  }
+
+  /**
+   * Machine translation of the title and description for the seller's review step. Nothing is
+   * stored. An overridden title shows the seller's own text.
+   */
+  public TranslationPreview preview(long productId, String title, String description) {
+    Optional<String> override = overriddenTitle(productId);
+    String titleEn = override.orElseGet(() -> previewText(productId, "title", title));
+    return new TranslationPreview(
+        titleEn, override.isPresent(), previewText(productId, "description", description));
+  }
+
+  private Optional<String> overriddenTitle(long productId) {
+    return jdbc.sql(
+            """
+            SELECT translations #>> ARRAY['en','title'] FROM products
+            WHERE id = :id AND translation_overrides #> ARRAY['en','title'] IS NOT NULL
+            """)
+        .param("id", productId)
+        .query(String.class)
+        .optional();
+  }
+
+  private String previewText(long productId, String field, String source) {
+    try {
+      return translateOrOriginal(productId, "en", field, source).text();
+    } catch (TranslationProviderException e) {
+      LOG.warn("product {} {} preview unavailable: {}", productId, field, e.getMessage());
+      return source == null ? "" : source;
+    }
   }
 
   private List<Image> imagesOf(long productId) {

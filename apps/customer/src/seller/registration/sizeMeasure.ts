@@ -40,10 +40,20 @@ export function matchColorCode(freeName: string): ColorCode | undefined {
 
 export const toInches = (cm: number): number => Math.round((cm / CM_PER_INCH) * 10) / 10;
 
-/** Korean sizes typed comma separated. Keeps measurements already entered for the same size. */
-export function mergeSizeRows(raw: string, existing: SizeRow[]): SizeRow[] {
-  const sizes = raw.split(",").map((s) => s.trim()).filter((s) => s.length > 0);
-  return sizes.map((size) => existing.find((r) => r.size === size) ?? { size });
+/** Standard Korean sizes offered as chips (prototype s-reg-2). FREE has no conversion reference. */
+export const KR_SIZES = ["44", "55", "66", "77", "88", "FREE"] as const;
+
+const sizeOrder = (size: string): number => {
+  const index = (KR_SIZES as readonly string[]).indexOf(size);
+  return index < 0 ? KR_SIZES.length : index;
+};
+
+/** Selects or clears one Korean size. Kept sizes keep their measurements and the standard order. */
+export function toggleSize(rows: readonly SizeRow[], size: string): SizeRow[] {
+  const selected = rows.some((r) => r.size === size)
+    ? rows.filter((r) => r.size !== size)
+    : [...rows, { size }];
+  return [...selected].sort((a, b) => sizeOrder(a.size) - sizeOrder(b.size));
 }
 
 export interface MissingCell {
