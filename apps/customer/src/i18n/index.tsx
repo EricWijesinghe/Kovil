@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { I18nManager, Platform } from "react-native";
 import { isRtl, pickLocale, translate, type Dict, type Locale } from "./resolve";
 import { readStoredLocale, writeStoredLocale } from "./localeChoice";
-import { BUILTIN, flatten } from "./builtin";
+import { BUILTIN, flatten, loadRouteDict, type RouteDict } from "./builtin";
 
 export { flatten };
 
@@ -18,7 +18,12 @@ const LOADERS: Partial<Record<Locale, () => Promise<{ default: Record<string, un
   ur: () => import("@kovil/i18n/locales/ur.json"),
 };
 
-type Ctx = { locale: Locale; setLocale: (l: Locale) => void; t: (key: string, args?: Record<string, string | number>) => string };
+type Ctx = {
+  locale: Locale;
+  setLocale: (l: Locale) => void;
+  t: (key: string, args?: Record<string, string | number>) => string;
+  addRouteDict: (locale: Locale, dict: Dict) => void;
+};
 const I18nCtx = createContext<Ctx | null>(null);
 
 function deviceLocales(): string[] {
@@ -29,6 +34,8 @@ function deviceLocales(): string[] {
 export function I18nProvider({ children, initial }: { children: ReactNode; initial?: Locale }) {
   const [locale, setLocaleState] = useState<Locale>(initial ?? readStoredLocale() ?? pickLocale(deviceLocales()));
   const [dicts, setDicts] = useState<Partial<Record<Locale, Dict>>>(BUILTIN);
+  const [routeDicts, setRouteDicts] = useState<Partial<Record<Locale, Dict>>>({});
+  const addRouteDict = useCallback((l: Locale, d: Dict) => setRouteDicts((prev) => ({ ...prev, [l]: { ...prev[l], ...d } })), []);
 
   useEffect(() => {
     const loader = LOADERS[locale];
@@ -53,11 +60,28 @@ export function I18nProvider({ children, initial }: { children: ReactNode; initi
     writeStoredLocale(l);
     setLocaleState(l);
   }, []);
-  const value = useMemo<Ctx>(
-    () => ({ locale, setLocale, t: (key, args) => translate(dicts, locale, key, args) }),
-    [locale, dicts, setLocale],
-  );
+  const value = useMemo<Ctx>(() => {
+    const merged = withRouteDicts(dicts, routeDicts);
+    return { locale, setLocale, addRouteDict, t: (key, args) => translate(merged, locale, key, args) };
+  }, [locale, dicts, routeDicts, setLocale, addRouteDict]);
   return <I18nCtx.Provider value={value}>{children}</I18nCtx.Provider>;
+}
+
+/** Route keys override the shared dictionary for their locale. */
+function withRouteDicts(base: Partial<Record<Locale, Dict>>, routes: Partial<Record<Locale, Dict>>): Partial<Record<Locale, Dict>> {
+  const out = { ...base };
+  for (const l of Object.keys(routes) as Locale[]) out[l] = { ...base[l], ...routes[l] };
+  return out;
+}
+
+/** Loads a screen's pending keys for the current locale. Screens render keys as they arrive, so call it at the top of the route. */
+export function useRouteDict(route: RouteDict) {
+  const { locale, addRouteDict } = useT();
+  useEffect(() => {
+    let live = true;
+    void loadRouteDict(route, locale).then((d) => { if (live) addRouteDict(locale, d); });
+    return () => { live = false; };
+  }, [route, locale, addRouteDict]);
 }
 
 export function useT(): Ctx {

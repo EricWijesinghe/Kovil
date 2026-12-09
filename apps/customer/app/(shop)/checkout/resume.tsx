@@ -5,7 +5,7 @@ import { resumeCheckout } from "../../../src/api/commerce";
 import { ApiError } from "../../../src/api/client";
 import type { ResumableCheckout } from "../../../src/api/commerceTypes";
 import { recheckOutcome, type RecheckOutcome } from "../../../src/checkout/checkoutMath";
-import { useT } from "../../../src/i18n";
+import { useRouteDict, useT } from "../../../src/i18n";
 import { useSession } from "../../../src/session/SessionProvider";
 
 type Check = { phase: "checking" } | { phase: "done"; outcome: RecheckOutcome; checkout?: ResumableCheckout };
@@ -14,6 +14,7 @@ type Check = { phase: "checking" } | { phase: "done"; outcome: RecheckOutcome; c
 export default function CheckoutResumeScreen() {
   const { t } = useT();
   const { token } = useSession();
+  useRouteDict("checkout");
   const { orderId } = useLocalSearchParams<{ orderId: string }>();
   const [check, setCheck] = useState<Check>({ phase: "checking" });
 

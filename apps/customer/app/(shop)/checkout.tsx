@@ -20,11 +20,13 @@ import { PointsInputBlock } from "../../src/checkout/PointsInputBlock";
 import { redeemError } from "../../src/checkout/pointsMath";
 import { AddressPicker } from "../../src/components/AddressPicker";
 import { useSession } from "../../src/session/SessionProvider";
+import { useRouteDict } from "../../src/i18n";
 
 /** Checkout: pays for the server-priced cart shipped to the selected address-book entry. */
 export default function CheckoutScreen() {
   const { t } = useT();
   const { token } = useSession();
+  useRouteDict("checkout");
   const { lines, sellers, total } = useCart();
   const [addressId, setAddressId] = useState<string | undefined>(undefined);
   const [busy, setBusy] = useState(false);
