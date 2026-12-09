@@ -15,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class SellerDocumentService {
 
-  static final Set<String> DOC_TYPES = Set.of("BUSINESS_REG", "SALES_REG");
+  static final Set<String> DOC_TYPES = Set.of("BUSINESS_REG", "SALES_REG", "BANK_COPY");
 
   private final SellerRepository repo;
   private final MediaApi media;

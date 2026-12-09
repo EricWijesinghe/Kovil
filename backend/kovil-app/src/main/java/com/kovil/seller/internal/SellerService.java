@@ -229,6 +229,8 @@ public class SellerService implements SellerApi {
         crypto.seal(regNo),
         crypto.regNoBlindIndex(regNo),
         crypto.seal(sales),
+        crypto.seal(d.contactPhone()),
+        d.integrationSolution(),
         identity);
   }
 

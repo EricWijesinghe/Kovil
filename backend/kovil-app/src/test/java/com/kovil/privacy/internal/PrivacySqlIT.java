@@ -85,10 +85,10 @@ class PrivacySqlIT extends PostgresIntegrationTest {
   @Test
   void deletionIsSoftThenPiiClearedAfterRetention() {
     long user = user();
-    DeletionView view = deletion.request(user);
+    DeletionView view = deletion.request(user, "NOT_USING");
 
     assertThat(view.piiPurgeAfter()).isEqualTo(RetentionPolicy.purgeAfter(T0, 60));
-    assertThatThrownBy(() -> deletion.request(user)).isInstanceOf(ApiException.class);
+    assertThatThrownBy(() -> deletion.request(user, "NOT_USING")).isInstanceOf(ApiException.class);
     assertThat(subjects.anonymizeDue(T0, 500)).isZero();
 
     assertThat(subjects.anonymizeDue(view.piiPurgeAfter(), 500)).isGreaterThanOrEqualTo(1);
@@ -98,6 +98,12 @@ class PrivacySqlIT extends PostgresIntegrationTest {
             .query(String.class)
             .single();
     assertThat(status).isEqualTo("DELETED");
+    assertThat(
+            jdbc.sql("SELECT withdrawal_reason FROM users WHERE id = :id")
+                .param("id", user)
+                .query(String.class)
+                .single())
+        .isEqualTo("NOT_USING");
     assertThat(
             jdbc.sql("SELECT anonymized_at IS NOT NULL FROM users WHERE id = :id")
                 .param("id", user)

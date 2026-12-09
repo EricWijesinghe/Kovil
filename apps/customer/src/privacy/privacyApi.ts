@@ -52,12 +52,15 @@ export const issueStepUpToken = (token: string, code: string, channel?: StepUpCh
     body: { code, channel },
   });
 
-export const requestAccountDeletion = (token: string, stepUpToken: string) =>
+/** Stored with the account (users.withdrawal_reason). Same four choices as the withdrawal screen. */
+export type WithdrawalReason = "NOT_USING" | "LEAVING_KOREA" | "DELIVERY_PROBLEM" | "OTHER";
+
+export const requestAccountDeletion = (token: string, stepUpToken: string, reason?: WithdrawalReason) =>
   apiRequest<DeletionView>("/v1/me/privacy/deletion", {
     method: "POST",
     token,
     stepUpToken,
-    body: { confirm: true },
+    body: { confirm: true, ...(reason ? { reason } : {}) },
   });
 
 export const requestDataExport = (token: string) =>

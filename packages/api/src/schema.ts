@@ -198,6 +198,40 @@ export interface paths {
         patch: operations["updateMe"];
         trace?: never;
     };
+    "/v1/me/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Personal info (name, email, phone, signup method) for the account screen */
+        get: operations["getMyProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/phone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace the login phone. Needs a fresh step-up token (X-Step-Up-Token). */
+        put: operations["changeMyPhone"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me/locale": {
         parameters: {
             query?: never;
@@ -3530,7 +3564,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Request account deletion (soft delete now, PII cleared after retention) */
+        /**
+         * Request account deletion (soft delete now, PII cleared after retention)
+         * @description Needs a fresh step-up token (X-Step-Up-Token). Blocked while orders or return claims are open (409 WITHDRAWAL_BLOCKED).
+         */
         post: operations["privacyRequestAccountDeletion"];
         delete?: never;
         options?: never;
@@ -4883,6 +4920,27 @@ export interface components {
         MeUpdate: {
             name?: string;
         };
+        Profile: {
+            name: string;
+            /** @description Decrypted for the account owner only; null when no email is on file */
+            email?: string | null;
+            /** @description E.164; null when no phone is on file */
+            phone?: string | null;
+            /** @enum {string} */
+            signupMethod: "KAKAO" | "EMAIL" | "PHONE";
+        };
+        PhoneUpdate: {
+            phone: string;
+        };
+        DeletionRequest: {
+            /** @constant */
+            confirm: true;
+            /**
+             * @description Optional. Why the buyer leaves, from the withdrawal screen.
+             * @enum {string}
+             */
+            reason?: "NOT_USING" | "LEAVING_KOREA" | "DELIVERY_PROBLEM" | "OTHER";
+        };
         LocaleUpdate: {
             locale: components["schemas"]["Lang"];
         };
@@ -5087,10 +5145,18 @@ export interface components {
             displayName: string;
             /** @description 사업자등록번호, encrypted at rest (ADR-039) */
             regNo: string;
-            /** @description 통신판매업 신고번호 (may be empty until issued) */
-            salesRegNo?: string;
+            /** @description 통신판매업 신고번호, required on the application form (S-01) */
+            salesRegNo: string;
             representative: string;
+            /** @description 담당자 이메일 */
             contact: string;
+            /** @description 담당자 휴대폰 */
+            contactPhone: string;
+            /**
+             * @description 사용 중인 통합 관리 솔루션 (used to order the second-phase integration)
+             * @enum {string|null}
+             */
+            integrationSolution?: "SABANGNET" | "NONE" | "OTHER" | null;
             address: {
                 road: string;
                 detail?: string;
@@ -6995,7 +7061,7 @@ export interface components {
         };
         SellerDocumentAttach: {
             /** @enum {string} */
-            docType: "BUSINESS_REG" | "SALES_REG";
+            docType: "BUSINESS_REG" | "SALES_REG" | "BANK_COPY";
             /** Format: uuid */
             mediaId: string;
         };
@@ -7500,6 +7566,62 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Me"];
                 };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getMyProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Personal info */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    changeMyPhone: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Step-Up-Token"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhoneUpdate"];
+            };
+        };
+        responses: {
+            /** @description Updated personal info */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+            409: components["responses"]["Problem"];
+            /** @description Step-up token missing, expired or already used */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             default: components["responses"]["Problem"];
         };
@@ -13735,7 +13857,11 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeletionRequest"];
+            };
+        };
         responses: {
             /** @description Deletion accepted with purge date */
             202: {

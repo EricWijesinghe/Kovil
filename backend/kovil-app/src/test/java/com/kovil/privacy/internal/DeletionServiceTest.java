@@ -29,17 +29,17 @@ class DeletionServiceTest {
   void openOrderBlocksDeletionAndNothingIsMarked() {
     when(blockers.load(7L)).thenReturn(DeletionBlockersView.of(1, 0, 0, 0));
 
-    assertThatThrownBy(() -> service.request(7L))
+    assertThatThrownBy(() -> service.request(7L, null))
         .isInstanceOfSatisfying(
             ApiException.class, e -> assertThat(e.status()).isEqualTo(HttpStatus.CONFLICT));
-    verify(subjects, never()).markDeleted(anyLong(), any(), any());
+    verify(subjects, never()).markDeleted(anyLong(), any(), any(), any());
   }
 
   @Test
   void openClaimBlocksDeletion() {
     when(blockers.load(7L)).thenReturn(DeletionBlockersView.of(0, 2, 500, 3));
 
-    assertThatThrownBy(() -> service.request(7L)).isInstanceOf(ApiException.class);
+    assertThatThrownBy(() -> service.request(7L, null)).isInstanceOf(ApiException.class);
   }
 
   @Test

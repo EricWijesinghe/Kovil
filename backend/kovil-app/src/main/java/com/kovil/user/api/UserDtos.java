@@ -13,11 +13,19 @@ public final class UserDtos {
 
   static final String LOCALE_PATTERN = "^[a-z]{2}(-[A-Z]{2})?$";
 
+  /** E.164, the form the phone is stored in. */
+  static final String PHONE_PATTERN = "^\\+[1-9][0-9]{7,14}$";
+
   private UserDtos() {}
 
   public record Me(UUID id, String name, String locale, List<Role> roles) {}
 
   public record MeUpdate(@NotBlank @Size(max = 100) String name) {}
+
+  public record PhoneUpdate(@NotNull @Pattern(regexp = PHONE_PATTERN) String phone) {}
+
+  /** signupMethod is KAKAO, EMAIL or PHONE; email and phone are null when not on file. */
+  public record Profile(String name, String email, String phone, String signupMethod) {}
 
   public record LocaleUpdate(@NotNull @Pattern(regexp = LOCALE_PATTERN) String locale) {}
 

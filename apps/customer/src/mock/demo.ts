@@ -122,6 +122,8 @@ const demoClaim = () => ({
   replacementLineId: null, pickupCarrier: null, pickupTrackingNo: null, requestedAt: "2026-12-07T09:30:00+09:00",
 });
 
+const DEMO_PROFILE = { name: "Mia Tran", email: "mia.tran@gmail.com", phone: "+821012345678", signupMethod: "KAKAO" };
+
 export function demoResponse(path: string, method: string): unknown {
   const pathname = path.split("?")[0] ?? path;
   if (method === "GET" && pathname === "/v1/me/addresses") return [ADDRESS];
@@ -134,6 +136,11 @@ export function demoResponse(path: string, method: string): unknown {
   if (method === "GET" && pathname === "/v1/deals") return DEMO_DEALS;
   if (method === "GET" && pathname === "/v1/me/likes") return { items: DEMO_LIKES, nextCursor: null };
   if (method === "GET" && pathname === "/v1/me/coupons") return [];
+  if (method === "GET" && pathname === "/v1/me/profile") return DEMO_PROFILE;
+  if (method === "PUT" && pathname === "/v1/me/phone") return DEMO_PROFILE;
+  if (method === "GET" && pathname === "/v1/me/privacy/deletion/blockers") {
+    return { openOrders: 0, openClaims: 0, pointsBalance: 2400, couponCount: 3, blocked: false };
+  }
   if (method === "GET" && pathname === "/v1/orders") return { items: demoOrderSummaries(), nextCursor: null };
   if (method === "POST" && pathname === "/v1/orders/preview") {
     const total = cartTotal(demoCartLines());

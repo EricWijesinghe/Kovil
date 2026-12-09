@@ -35,17 +35,18 @@ class SubjectRepository {
   }
 
   /** Returns 0 when the account was already deleted, so the caller can answer 409. */
-  int markDeleted(long userId, Instant now, Instant purgeAfter) {
+  int markDeleted(long userId, Instant now, Instant purgeAfter, String reason) {
     return jdbc.sql(
             """
             UPDATE users
                SET status = 'DELETED', deleted_at = :now, pii_purge_after = :purgeAfter,
-                   updated_at = :now
+                   withdrawal_reason = :reason, updated_at = :now
              WHERE id = :id AND deleted_at IS NULL
             """)
         .param("id", userId)
         .param("now", Timestamp.from(now))
         .param("purgeAfter", Timestamp.from(purgeAfter))
+        .param("reason", reason)
         .update();
   }
 

@@ -1,25 +1,31 @@
-import { Failed, GlassCard, Loading, Press, Screen, Txt, color } from "@kovil/ui";
+import { Button, Failed, GlassCard, Loading, Press, Screen, Txt, color } from "@kovil/ui";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { useT } from "../../../src/i18n";
 import { DeleteAccountSection } from "../../../src/privacy/DeleteAccountSection";
-import { getDeletionBlockers, type DeletionBlockers } from "../../../src/privacy/privacyApi";
+import { getDeletionBlockers, type DeletionBlockers, type WithdrawalReason } from "../../../src/privacy/privacyApi";
+import { WITHDRAWAL_REASONS } from "../../../src/privacy/withdrawal";
 import { useSession } from "../../../src/session/SessionProvider";
 
 type LoadState = { status: "loading" } | { status: "error" } | { status: "ready"; data: DeletionBlockers };
 
-/** Leave the platform. Open orders or claims block it; otherwise list what is lost, then confirm. */
+/** C-74 confirmation: say what is lost (points, coupons), pick a reason, tick the acknowledgement, then re-verify. */
 export default function WithdrawScreen() {
   const { t } = useT();
   const { token, end } = useSession();
   const [state, setState] = useState<LoadState>({ status: "loading" });
+  const [reason, setReason] = useState<WithdrawalReason | undefined>(undefined);
+  const [understood, setUnderstood] = useState(false);
 
   const load = useCallback(() => {
     if (!token) return;
     setState({ status: "loading" });
     getDeletionBlockers(token)
-      .then((data) => setState({ status: "ready", data }))
+      .then((data) => {
+        if (data.blocked) router.replace("/(shop)/account/withdraw-blocked");
+        else setState({ status: "ready", data });
+      })
       .catch(() => setState({ status: "error" }));
   }, [token]);
   useEffect(load, [load]);
@@ -35,26 +41,53 @@ export default function WithdrawScreen() {
       {state.status === "error" ? (
         <Failed text={t("mypage.withdraw.error")} retryLabel={t("c.retry")} onRetry={load} />
       ) : null}
-      {state.status === "ready" && state.data.blocked ? (
-        <GlassCard>
-          <Txt variant="bodyLg">{t("mypage.withdraw.blockedTitle")}</Txt>
-          {state.data.openOrders > 0 ? <Txt>{t("mypage.withdraw.blockedOrders", { count: state.data.openOrders })}</Txt> : null}
-          {state.data.openClaims > 0 ? <Txt>{t("mypage.withdraw.blockedClaims", { count: state.data.openClaims })}</Txt> : null}
-          <Txt variant="caption" dim>{t("mypage.withdraw.blockedHint")}</Txt>
-        </GlassCard>
-      ) : null}
-      {state.status === "ready" && !state.data.blocked ? (
+      {state.status === "ready" ? (
         <>
           <GlassCard>
-            <Txt variant="caption" dim>{t("mypage.withdraw.explain")}</Txt>
             <Txt variant="bodyLg">{t("mypage.withdraw.lossTitle")}</Txt>
-            {state.data.pointsBalance > 0 ? <Txt>{t("mypage.withdraw.lossPoints", { points: state.data.pointsBalance })}</Txt> : null}
-            {state.data.couponCount > 0 ? <Txt>{t("mypage.withdraw.lossCoupons", { count: state.data.couponCount })}</Txt> : null}
-            {state.data.pointsBalance === 0 && state.data.couponCount === 0 ? <Txt dim>{t("mypage.withdraw.lossNone")}</Txt> : null}
+            <Row label={t("mypage.withdraw.lostPoints")} value={`${state.data.pointsBalance.toLocaleString("en-US")}P`} />
+            <Row label={t("mypage.withdraw.lostCoupons")} value={String(state.data.couponCount)} />
+            <Row label={t("mypage.withdraw.lostPosts")} value={t("mypage.withdraw.hidden")} />
+            <Txt variant="caption" dim>{t("mypage.withdraw.lossNote")}</Txt>
           </GlassCard>
-          <DeleteAccountSection token={token} onDeleted={end} />
+          <GlassCard>
+            <Txt variant="bodyLg">{t("mypage.withdraw.reasonTitle")}</Txt>
+            {WITHDRAWAL_REASONS.map((r) => (
+              <Press
+                key={r}
+                onPress={() => setReason(r)}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: reason === r }}
+                accessibilityLabel={t(`mypage.withdraw.reason.${r}`)}
+              >
+                <Ionicons name={reason === r ? "radio-button-on" : "radio-button-off"} size={22} color={color.text} />
+                <Txt>{t(`mypage.withdraw.reason.${r}`)}</Txt>
+              </Press>
+            ))}
+          </GlassCard>
+          <GlassCard>
+            <Press
+              onPress={() => setUnderstood((v) => !v)}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: understood }}
+              accessibilityLabel={t("mypage.withdraw.understand")}
+            >
+              <Ionicons name={understood ? "checkbox" : "square-outline"} size={22} color={color.text} />
+              <Txt>{t("mypage.withdraw.understand")}</Txt>
+            </Press>
+          </GlassCard>
+          <DeleteAccountSection token={token} onDeleted={end} reason={reason} enabled={understood} />
+          <Button label={t("mypage.withdraw.keep")} kind="glass" onPress={() => router.back()} />
         </>
       ) : null}
     </Screen>
+  );
+}
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <Txt>
+      {label}: {value}
+    </Txt>
   );
 }

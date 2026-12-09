@@ -148,6 +148,24 @@ public class UserRepository {
         .update();
   }
 
+  public void updatePhone(long userId, byte[] phoneEnc, String phoneBidx) {
+    jdbc.sql(
+            "UPDATE users SET phone_enc = :enc, phone_bidx = :bidx, updated_at = now() WHERE id = :id")
+        .param("enc", phoneEnc)
+        .param("bidx", phoneBidx)
+        .param("id", userId)
+        .update();
+  }
+
+  public boolean hasSocialIdentity(long userId, String provider) {
+    return jdbc.sql(
+            "SELECT EXISTS (SELECT 1 FROM user_social_identity WHERE user_id = :id AND provider = :provider)")
+        .param("id", userId)
+        .param("provider", provider)
+        .query(Boolean.class)
+        .single();
+  }
+
   public void updateLocale(long userId, String locale) {
     jdbc.sql("UPDATE users SET locale = :locale, updated_at = now() WHERE id = :id")
         .param("locale", locale)

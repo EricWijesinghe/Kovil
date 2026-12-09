@@ -116,6 +116,34 @@ public class UserAccounts {
     return repository.findEncryptedContactsById(userId).map(column).map(cipher::decrypt);
   }
 
+  /**
+   * Personal info as the account owner sees it. Contacts are decrypted; signup method is derived.
+   */
+  @Transactional(readOnly = true)
+  public UserDtos.Profile profile(UUID publicId) {
+    UserAccount account = require(publicId);
+    Optional<String> email = ownEmail(account.id());
+    String phone = ownPhone(account.id()).orElse(null);
+    String method =
+        repository.hasSocialIdentity(account.id(), "KAKAO")
+            ? "KAKAO"
+            : email.isPresent() ? "EMAIL" : "PHONE";
+    return new UserDtos.Profile(account.displayName(), email.orElse(null), phone, method);
+  }
+
+  /** Replaces the login phone. The caller must have passed a step-up check first. */
+  @Transactional
+  public UserDtos.Profile changePhone(UUID publicId, String phone) {
+    UserAccount current = require(publicId);
+    Optional<UserAccount> holder = findByPhone(phone);
+    if (holder.isPresent() && holder.get().id() != current.id()) {
+      throw new ApiException(
+          HttpStatus.CONFLICT, ErrorCode.PHONE_TAKEN, "Phone already registered");
+    }
+    repository.updatePhone(current.id(), cipher.encrypt(phone), phoneIndex(phone));
+    return profile(publicId);
+  }
+
   @Transactional
   public UserAccount updateLocale(UUID publicId, String locale) {
     UserAccount current = require(publicId);

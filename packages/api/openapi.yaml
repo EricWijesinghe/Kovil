@@ -342,6 +342,54 @@ paths:
                 $ref: '#/components/schemas/Me'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/me/profile:
+    get:
+      operationId: getMyProfile
+      summary: Personal info (name, email, phone, signup method) for the account screen
+      x-permission: self (authenticated)
+      tags:
+      - me
+      responses:
+        '200':
+          description: Personal info
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/me/phone:
+    put:
+      operationId: changeMyPhone
+      summary: Replace the login phone. Needs a fresh step-up token (X-Step-Up-Token).
+      x-permission: self (authenticated)
+      tags:
+      - me
+      parameters:
+      - name: X-Step-Up-Token
+        in: header
+        required: false
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PhoneUpdate'
+      responses:
+        '200':
+          description: Updated personal info
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          description: Step-up token missing, expired or already used
+        default:
+          $ref: '#/components/responses/Problem'
   /v1/me/locale:
     put:
       operationId: setMyLocale
@@ -5622,6 +5670,13 @@ paths:
     post:
       operationId: privacyRequestAccountDeletion
       summary: Request account deletion (soft delete now, PII cleared after retention)
+      description: Needs a fresh step-up token (X-Step-Up-Token). Blocked while orders or return claims are open (409 WITHDRAWAL_BLOCKED).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeletionRequest'
       responses:
         "202":
           description: Deletion accepted with purge date
@@ -7480,6 +7535,42 @@ components:
           type: string
           minLength: 1
           maxLength: 100
+    Profile:
+      type: object
+      required: [name, signupMethod]
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+        email:
+          type: [string, "null"]
+          description: Decrypted for the account owner only; null when no email is on file
+        phone:
+          type: [string, "null"]
+          description: E.164; null when no phone is on file
+        signupMethod:
+          type: string
+          enum: [KAKAO, EMAIL, PHONE]
+    PhoneUpdate:
+      type: object
+      required: [phone]
+      additionalProperties: false
+      properties:
+        phone:
+          type: string
+          pattern: ^\+[1-9][0-9]{7,14}$
+    DeletionRequest:
+      type: object
+      additionalProperties: false
+      required: [confirm]
+      properties:
+        confirm:
+          type: boolean
+          const: true
+        reason:
+          type: string
+          description: Optional. Why the buyer leaves, from the withdrawal screen.
+          enum: [NOT_USING, LEAVING_KOREA, DELIVERY_PROBLEM, OTHER]
     LocaleUpdate:
       type: object
       required:
@@ -8053,6 +8144,8 @@ components:
       - representative
       - contact
       - address
+      - salesRegNo
+      - contactPhone
       additionalProperties: false
       properties:
         businessType:
@@ -8070,14 +8163,24 @@ components:
           description: 사업자등록번호, encrypted at rest (ADR-039)
         salesRegNo:
           type: string
+          minLength: 1
           maxLength: 40
-          description: 통신판매업 신고번호 (may be empty until issued)
+          description: 통신판매업 신고번호, required on the application form (S-01)
         representative:
           type: string
           maxLength: 100
         contact:
           type: string
           maxLength: 255
+          description: 담당자 이메일
+        contactPhone:
+          type: string
+          pattern: ^\+?[0-9][0-9 -]{7,19}$
+          description: 담당자 휴대폰
+        integrationSolution:
+          type: [string, "null"]
+          enum: [SABANGNET, NONE, OTHER, null]
+          description: 사용 중인 통합 관리 솔루션 (used to order the second-phase integration)
         address:
           type: object
           required:
@@ -12227,7 +12330,7 @@ components:
       properties:
         docType:
           type: string
-          enum: [BUSINESS_REG, SALES_REG]
+          enum: [BUSINESS_REG, SALES_REG, BANK_COPY]
         mediaId:
           type: string
           format: uuid

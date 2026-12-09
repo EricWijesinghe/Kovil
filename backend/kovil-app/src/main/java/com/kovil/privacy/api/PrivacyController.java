@@ -110,7 +110,7 @@ public class PrivacyController {
       throw new ProblemException(
           HttpStatus.PRECONDITION_FAILED, ProblemException.STEP_UP_REQUIRED, "step-up required");
     }
-    return deletion.request(userId);
+    return deletion.request(userId, body.reason());
   }
 
   @PostMapping("/exports")

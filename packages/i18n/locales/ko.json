@@ -542,7 +542,8 @@
         "uploadPending": "업로드는 추후 제공",
         "upload": "업로드",
         "uploaded": "업로드 완료",
-        "uploadFailed": "업로드에 실패했습니다. 다시 시도해 주세요."
+        "uploadFailed": "업로드에 실패했습니다. 다시 시도해 주세요.",
+        "BANK_COPY": "통장 사본"
       },
       "reviewBody": "검토가 끝나야 판매를 시작할 수 있어요.",
       "openStatus": "심사 상태 보기",
@@ -561,8 +562,23 @@
         "contactRequired": "연락처를 입력하세요.",
         "roadRequired": "도로명 주소를 입력하세요.",
         "postalCodeInvalid": "5자리 우편번호를 입력하세요.",
-        "applyFailed": "신청하지 못했어요. 다시 시도해 주세요."
-      }
+        "applyFailed": "신청하지 못했어요. 다시 시도해 주세요.",
+        "salesRegNoRequired": "통신판매업 신고번호를 입력해 주세요.",
+        "contactPhoneInvalid": "담당자 휴대폰 번호를 확인해 주세요."
+      },
+      "contactPhone": "담당자 휴대폰",
+      "integration": "사용 중인 통합 관리 솔루션",
+      "integrationHelp": "2차에 주문·재고 자동 연동 순서를 정할 때 써요",
+      "solution": {
+        "SABANGNET": "사방넷",
+        "NONE": "사용 안 함",
+        "OTHER": "기타"
+      },
+      "saveDraft": "임시 저장",
+      "draftSaved": "이 기기에 임시 저장했어요.",
+      "reviewTime": "보통 2영업일 안에 심사하고, 결과를 알림톡과 이메일로 보내 드려요.",
+      "submittedAt": "접수일 {date}",
+      "reference": "접수번호 {id}"
     },
     "product": {
       "error": {
@@ -2292,7 +2308,7 @@
       "comments": "댓글 {count}개"
     },
     "account": {
-      "title": "계정",
+      "title": "개인정보",
       "name": "이름",
       "nameRequired": "이름을 입력해 주세요.",
       "save": "저장",
@@ -2300,7 +2316,18 @@
       "error": "저장하지 못했어요. 다시 시도해 주세요.",
       "privacy": "개인정보·동의·데이터 내려받기",
       "withdraw": "회원 탈퇴",
-      "addresses": "배송지"
+      "addresses": "배송지",
+      "loadFailed": "개인정보를 불러오지 못했어요.",
+      "email": "이메일",
+      "phone": "휴대폰",
+      "changePhone": "휴대폰 번호 변경",
+      "marketing": "할인 소식 이메일·푸시 받기",
+      "downloadData": "내 데이터 다운로드",
+      "signup": {
+        "KAKAO": "카카오로 가입",
+        "EMAIL": "이메일로 가입",
+        "PHONE": "휴대폰으로 가입"
+      }
     },
     "addresses": {
       "title": "배송지",
@@ -2312,15 +2339,37 @@
     "withdraw": {
       "title": "회원 탈퇴",
       "explain": "탈퇴하면 바로 로그아웃되고, 법정 보존 기간이 지난 뒤 개인정보가 삭제됩니다.",
-      "blockedTitle": "아직 탈퇴할 수 없어요",
+      "blockedTitle": "진행 중인 주문을 먼저 마무리해 주세요",
       "blockedOrders": "진행 중인 주문 {count}건이 있어요.",
       "blockedClaims": "처리 중인 반품·교환 신청 {count}건이 있어요.",
-      "blockedHint": "완료된 뒤 다시 와 주세요.",
-      "lossTitle": "탈퇴하면 잃는 혜택",
+      "blockedHint": "배송 완료 후 구매 확정하거나 취소하면 탈퇴할 수 있어요.",
+      "lossTitle": "탈퇴 전에 확인해 주세요",
       "lossPoints": "포인트 {points}P",
       "lossCoupons": "미사용 쿠폰 {count}장",
       "lossNone": "잃을 포인트나 쿠폰이 없어요.",
-      "error": "계정 상태를 확인하지 못했어요. 다시 시도해 주세요."
+      "error": "계정 상태를 확인하지 못했어요. 다시 시도해 주세요.",
+      "orderStatus": {
+        "PAID": "결제 완료",
+        "PREPARING": "상품 준비 중",
+        "SHIPPED": "배송 중",
+        "DELIVERED": "배송 완료"
+      },
+      "moreOrders": "진행 중인 주문이 {count}건 더 있어요.",
+      "viewOrders": "주문 보기",
+      "lostPoints": "포인트",
+      "lostCoupons": "쿠폰",
+      "lostPosts": "게시글",
+      "hidden": "비공개 처리",
+      "lossNote": "삭제하면 복구할 수 없어요. 주문 기록은 전자상거래법에 따라 5년간 보관해요.",
+      "reasonTitle": "탈퇴 사유를 알려 주세요",
+      "reason": {
+        "NOT_USING": "이용하지 않아요",
+        "LEAVING_KOREA": "한국을 떠나요",
+        "DELIVERY_PROBLEM": "배송 문제",
+        "OTHER": "기타"
+      },
+      "understand": "포인트와 쿠폰이 사라지는 것을 이해했어요",
+      "keep": "계정 유지"
     },
     "settings": {
       "title": "설정",
@@ -2399,5 +2448,18 @@
     "reasonTitle": "{role} 역할로 변경할까요?",
     "reasonBody": "{name}님은 즉시 {role} 권한을 갖습니다. 변경 사유를 입력하세요.",
     "confirm": "역할 변경"
+  },
+  "account": {
+    "phone": {
+      "new": "새 휴대폰 번호",
+      "invalid": "010-1234-5678 형식으로 입력해 주세요.",
+      "sendCode": "인증번호 받기",
+      "confirm": "휴대폰 번호 바꾸기",
+      "cancel": "취소",
+      "sending": "인증번호를 보내는 중…",
+      "error": "인증번호를 보내지 못했어요. 다시 시도해 주세요.",
+      "taken": "이미 다른 계정에서 쓰는 번호예요.",
+      "changed": "휴대폰 번호를 바꿨어요."
+    }
   }
 }

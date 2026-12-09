@@ -5,35 +5,25 @@ import { ApiError } from "../api/client";
 import {
   issueStepUpToken,
   requestAccountDeletion,
-  requestStepUpOtp,
   type DeletionView,
-  type StepUpChannel,
+  type WithdrawalReason,
 } from "./privacyApi";
+import { startReauth, type Reauth } from "./reauth";
 
 // Typed phrase is the first gate; the server additionally requires a fresh step-up token (X-Step-Up-Token).
 export const DELETE_PHRASE = "DELETE";
 
 type Phase = "idle" | "confirming" | "reauth" | "busy" | "done" | "error" | "conflict";
-// "TOTP" means the account has an authenticator enrolled, so no OTP is sent.
-type Reauth = { mode: StepUpChannel | "TOTP" };
-
-const CHANNELS: StepUpChannel[] = ["EMAIL", "PHONE"];
-
-/** Sends an OTP to the first channel the account has on file. Falls back to TOTP when none accepts it. */
-async function startReauth(token: string): Promise<Reauth> {
-  for (const channel of CHANNELS) {
-    try {
-      await requestStepUpOtp(token, channel);
-      return { mode: channel };
-    } catch (err: unknown) {
-      if (!(err instanceof ApiError && err.status === 400)) throw err;
-    }
-  }
-  return { mode: "TOTP" };
-}
 
 /** Explains legal retention, re-verifies the caller, then deletes after the typed phrase. */
-export function DeleteAccountSection({ token, onDeleted }: { token: string; onDeleted: () => void }) {
+export function DeleteAccountSection({ token, onDeleted, reason, enabled = true }: {
+  token: string;
+  onDeleted: () => void;
+  /** Chosen on the withdrawal screen; optional on the privacy centre. */
+  reason?: WithdrawalReason | undefined;
+  /** False until the withdrawal screen's acknowledgement is ticked. */
+  enabled?: boolean;
+}) {
   const { t } = useT();
   const [phase, setPhase] = useState<Phase>("idle");
   const [typed, setTyped] = useState("");
@@ -66,7 +56,7 @@ export function DeleteAccountSection({ token, onDeleted }: { token: string; onDe
     setPhase("busy");
     const channel = reauth.mode === "TOTP" ? undefined : reauth.mode;
     issueStepUpToken(token, code, channel)
-      .then(({ stepUpToken }) => requestAccountDeletion(token, stepUpToken))
+      .then(({ stepUpToken }) => requestAccountDeletion(token, stepUpToken, reason))
       .then((view) => { setResult(view); setPhase("done"); onDeleted(); })
       .catch(fail);
   };
@@ -87,7 +77,7 @@ export function DeleteAccountSection({ token, onDeleted }: { token: string; onDe
       <Txt variant="caption" dim>{t("privacy.delete.explain")}</Txt>
       <Txt variant="caption" dim>{t("privacy.delete.retention")}</Txt>
       {phase === "idle" ? (
-        <Button label={t("privacy.delete.start")} kind="danger" onPress={() => setPhase("confirming")} />
+        <Button label={t("privacy.delete.start")} kind="danger" disabled={!enabled} onPress={() => setPhase("confirming")} />
       ) : null}
       {phase !== "idle" && phase !== "done" && phase !== "reauth" ? (
         <>

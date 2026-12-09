@@ -44,18 +44,18 @@ public class DeletionService {
   }
 
   @Transactional
-  public DeletionView request(long userId) {
+  public DeletionView request(long userId, String reason) {
     if (blockers.load(userId).blocked()) {
       throw new ApiException(
           HttpStatus.CONFLICT,
-          ErrorCode.VALIDATION_FAILED,
+          ErrorCode.WITHDRAWAL_BLOCKED,
           "Open orders or return claims must finish before the account can be deleted");
     }
     Instant now = clock.instant();
     Instant purgeAfter = RetentionPolicy.purgeAfter(now, rules.longestTransactionMonths());
-    if (subjects.markDeleted(userId, now, purgeAfter) == 0) {
+    if (subjects.markDeleted(userId, now, purgeAfter, reason) == 0) {
       throw new ApiException(
-          HttpStatus.CONFLICT, ErrorCode.VALIDATION_FAILED, "Account already deleted");
+          HttpStatus.CONFLICT, ErrorCode.WITHDRAWAL_ALREADY_REQUESTED, "Account already deleted");
     }
     return new DeletionView(now, purgeAfter);
   }

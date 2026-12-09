@@ -49,11 +49,11 @@ class PrivacyControllerDeletionTest {
     when(accounts.require(PUBLIC_ID)).thenReturn(account(7L));
     when(stepUp.consume(any(), eq(null))).thenReturn(false);
 
-    assertThatThrownBy(() -> controller.delete(jwt, null, new DeletionRequest(true)))
+    assertThatThrownBy(() -> controller.delete(jwt, null, new DeletionRequest(true, null)))
         .isInstanceOfSatisfying(
             ProblemException.class,
             e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.PRECONDITION_FAILED));
-    verify(deletion, never()).request(anyLong());
+    verify(deletion, never()).request(anyLong(), any());
   }
 
   @Test
@@ -62,9 +62,9 @@ class PrivacyControllerDeletionTest {
     when(accounts.require(PUBLIC_ID)).thenReturn(account(7L));
     when(stepUp.consume(new Actor(7L, Set.of()), "tok")).thenReturn(true);
 
-    controller.delete(jwt, "tok", new DeletionRequest(true));
+    controller.delete(jwt, "tok", new DeletionRequest(true, null));
 
-    verify(deletion).request(7L);
+    verify(deletion).request(7L, null);
   }
 
   private static UserAccount account(long id) {

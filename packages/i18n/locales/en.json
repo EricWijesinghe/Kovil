@@ -542,7 +542,8 @@
         "uploadPending": "Upload opens later",
         "upload": "Upload",
         "uploaded": "Uploaded",
-        "uploadFailed": "Upload failed. Try again."
+        "uploadFailed": "Upload failed. Try again.",
+        "BANK_COPY": "Bank account copy"
       },
       "reviewBody": "We review applications before you can sell.",
       "openStatus": "Open status",
@@ -561,8 +562,23 @@
         "contactRequired": "Enter a contact.",
         "roadRequired": "Enter the road address.",
         "postalCodeInvalid": "Enter a 5-digit postal code.",
-        "applyFailed": "Could not submit the application. Try again."
-      }
+        "applyFailed": "Could not submit the application. Try again.",
+        "salesRegNoRequired": "Enter your mail-order sales registration number.",
+        "contactPhoneInvalid": "Enter a valid contact phone number."
+      },
+      "contactPhone": "Contact phone",
+      "integration": "Integrated management solution in use",
+      "integrationHelp": "Used to order the second-phase order and stock integration",
+      "solution": {
+        "SABANGNET": "Sabangnet",
+        "NONE": "None",
+        "OTHER": "Other"
+      },
+      "saveDraft": "Save draft",
+      "draftSaved": "Draft saved on this device.",
+      "reviewTime": "Usually reviewed within 2 business days. The result is sent by KakaoTalk and email.",
+      "submittedAt": "Submitted {date}",
+      "reference": "Reference {id}"
     },
     "product": {
       "error": {
@@ -2292,15 +2308,26 @@
       "comments": "{count} comments"
     },
     "account": {
-      "title": "Account",
+      "title": "Personal info",
       "name": "Name",
       "nameRequired": "Enter your name.",
       "save": "Save",
       "saved": "Saved.",
       "error": "Couldn't save. Try again.",
       "privacy": "Privacy, consent and data export",
-      "withdraw": "Leave the platform",
-      "addresses": "Addresses"
+      "withdraw": "Delete account",
+      "addresses": "Addresses",
+      "loadFailed": "Couldn't load your personal info.",
+      "email": "Email",
+      "phone": "Phone",
+      "changePhone": "Change phone",
+      "marketing": "Receive deals by email and push",
+      "downloadData": "Download my data",
+      "signup": {
+        "KAKAO": "Signed up with Kakao",
+        "EMAIL": "Signed up with email",
+        "PHONE": "Signed up with phone"
+      }
     },
     "addresses": {
       "title": "Addresses",
@@ -2310,17 +2337,39 @@
       "error": "Couldn't load addresses."
     },
     "withdraw": {
-      "title": "Leave the platform",
+      "title": "Delete account",
       "explain": "Deleting your account signs you out now and removes your personal details after the legal retention period.",
-      "blockedTitle": "You can't leave yet",
+      "blockedTitle": "Finish your orders first",
       "blockedOrders": "{count} orders are still in progress.",
       "blockedClaims": "{count} return or exchange claims are still open.",
-      "blockedHint": "Come back once they are finished.",
-      "lossTitle": "You will lose",
+      "blockedHint": "You can delete your account after they are delivered and confirmed, or cancelled.",
+      "lossTitle": "Before you go",
       "lossPoints": "{points} points",
       "lossCoupons": "{count} unused coupons",
       "lossNone": "You have no points or coupons to lose.",
-      "error": "Couldn't check your account. Try again."
+      "error": "Couldn't check your account. Try again.",
+      "orderStatus": {
+        "PAID": "Paid",
+        "PREPARING": "Preparing",
+        "SHIPPED": "Shipped",
+        "DELIVERED": "Delivered"
+      },
+      "moreOrders": "{count} more orders are in progress.",
+      "viewOrders": "View orders",
+      "lostPoints": "Points",
+      "lostCoupons": "Coupons",
+      "lostPosts": "Posts",
+      "hidden": "Hidden",
+      "lossNote": "These disappear and can't be restored. Order records are kept for 5 years as required by Korean law.",
+      "reasonTitle": "Why are you leaving?",
+      "reason": {
+        "NOT_USING": "Not using it",
+        "LEAVING_KOREA": "Leaving Korea",
+        "DELIVERY_PROBLEM": "Delivery problems",
+        "OTHER": "Other"
+      },
+      "understand": "I understand my points and coupons will be lost",
+      "keep": "Keep account"
     },
     "settings": {
       "title": "Settings",
@@ -2399,5 +2448,18 @@
     "reasonTitle": "Change role to {role}?",
     "reasonBody": "{name} gets {role} permissions right away. Enter the reason for this change.",
     "confirm": "Change role"
+  },
+  "account": {
+    "phone": {
+      "new": "New phone number",
+      "invalid": "Enter a Korean mobile number like 010-1234-5678.",
+      "sendCode": "Send code",
+      "confirm": "Change phone",
+      "cancel": "Cancel",
+      "sending": "Sending code…",
+      "error": "Couldn't send the code. Try again.",
+      "taken": "This number is already used by another account.",
+      "changed": "Phone number changed."
+    }
   }
 }

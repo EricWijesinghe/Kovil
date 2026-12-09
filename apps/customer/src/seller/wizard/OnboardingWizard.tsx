@@ -8,22 +8,24 @@ import { useSession } from "../../session/SessionProvider";
 import { getMySellerApplication } from "../../api/sellerMoney";
 import { useAsyncData } from "../money/useAsyncData";
 import { applyForSeller } from "./sellerApi";
+import { clearSellerDraft, readSellerDraft, saveSellerDraft } from "./draftStore";
 import { uploadSellerDocument, type PickedDocument, type SellerDocType } from "./sellerDocuments";
 import {
-  emptyOnboarding, nextOnboardingStep, ONBOARDING_STEPS, prevOnboardingStep, toApplicationBody,
-  validateOnboarding, type BusinessType, type OnboardingDraft, type OnboardingStep,
+  emptyOnboarding, INTEGRATION_SOLUTIONS, nextOnboardingStep, ONBOARDING_STEPS, prevOnboardingStep, toApplicationBody,
+  validateOnboarding, type BusinessType, type IntegrationSolution, type OnboardingDraft, type OnboardingStep,
 } from "./onboarding";
 
-const DOCUMENTS = ["BUSINESS_REG", "SALES_REG", "EKYC_L2"] as const;
-const UPLOADABLE: readonly string[] = ["BUSINESS_REG", "SALES_REG"];
+/** Application documents (prototype s-apply): business registration, mail-order report, bank account copy. */
+const DOCUMENTS: readonly SellerDocType[] = ["BUSINESS_REG", "SALES_REG", "BANK_COPY"];
 
 /** Device file picker, supplied by the host screen. Resolves null when the user cancels. */
 export type PickDocument = (docType: SellerDocType) => Promise<PickedDocument | null>;
 const TYPES: BusinessType[] = ["INDIVIDUAL", "CORP"];
 
 /**
- * Seller onboarding: business info, bank account, documents, review.
+ * Seller application (S-01): business and contact form, bank account, documents, review.
  * Applying is the only write in the business step; a 409 APPLICATION_OPEN means one already exists, so we move on.
+ * 임시 저장 keeps the unsent form on this device.
  */
 export function OnboardingWizard({ onReview, pickDocument, initialStep, onOpenBank }: {
   onReview: () => void;
@@ -34,15 +36,24 @@ export function OnboardingWizard({ onReview, pickDocument, initialStep, onOpenBa
 }) {
   const { t } = useT();
   const { token } = useSession();
-  const [draft, setDraft] = useState<OnboardingDraft>(emptyOnboarding);
+  const [draft, setDraft] = useState<OnboardingDraft>(() => readSellerDraft() ?? emptyOnboarding);
   const [step, setStep] = useState<OnboardingStep>(initialStep ?? "business");
   const [errors, setErrors] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [savedNote, setSavedNote] = useState(false);
   const applyKey = useRef(newIdempotencyKey());
-  const set = <K extends keyof OnboardingDraft>(k: K, v: OnboardingDraft[K]) => setDraft((d) => ({ ...d, [k]: v }));
+  const set = <K extends keyof OnboardingDraft>(k: K, v: OnboardingDraft[K]) => {
+    setSavedNote(false);
+    setDraft((d) => ({ ...d, [k]: v }));
+  };
 
   const advance = () => setStep(nextOnboardingStep(step));
+
+  const saveDraft = () => {
+    saveSellerDraft(draft);
+    setSavedNote(true);
+  };
 
   const applyAndAdvance = async () => {
     const problems = validateOnboarding(draft);
@@ -52,6 +63,7 @@ export function OnboardingWizard({ onReview, pickDocument, initialStep, onOpenBa
     setFailed(false);
     try {
       await applyForSeller(token, toApplicationBody(draft), applyKey.current);
+      clearSellerDraft();
       advance();
     } catch (e) {
       if (e instanceof ApiError && e.code === "APPLICATION_OPEN") advance();
@@ -70,10 +82,12 @@ export function OnboardingWizard({ onReview, pickDocument, initialStep, onOpenBa
       {step === "review" ? <ReviewStep onReview={onReview} /> : null}
       {errors.map((e) => <Txt key={e} variant="caption" tone={color.danger}>{t(`seller.onboarding.error.${e}`)}</Txt>)}
       {failed ? <Txt variant="caption" tone={color.danger}>{t("seller.onboarding.error.applyFailed")}</Txt> : null}
+      {savedNote ? <Txt variant="caption" dim>{t("seller.onboarding.draftSaved")}</Txt> : null}
       <View style={styles.nav}>
         {step !== "business" && step !== "review" ? (
           <Button label={t("seller.wizard.back")} kind="glass" onPress={() => setStep(prevOnboardingStep(step))} />
         ) : null}
+        {step === "business" ? <Button label={t("seller.onboarding.saveDraft")} kind="glass" onPress={saveDraft} /> : null}
         {step === "business" ? <Button label={t("seller.wizard.next")} onPress={applyAndAdvance} busy={busy} /> : null}
         {step === "documents" ? <Button label={t("seller.wizard.next")} onPress={advance} /> : null}
       </View>
@@ -81,7 +95,9 @@ export function OnboardingWizard({ onReview, pickDocument, initialStep, onOpenBa
   );
 }
 
-function BusinessStep({ draft, set }: { draft: OnboardingDraft; set: <K extends keyof OnboardingDraft>(k: K, v: OnboardingDraft[K]) => void }) {
+type Setter = <K extends keyof OnboardingDraft>(k: K, v: OnboardingDraft[K]) => void;
+
+function BusinessStep({ draft, set }: { draft: OnboardingDraft; set: Setter }) {
   const { t } = useT();
   return (
     <GlassCard strong>
@@ -94,8 +110,18 @@ function BusinessStep({ draft, set }: { draft: OnboardingDraft; set: <K extends 
       <Field label={t("seller.onboarding.regNo")} value={draft.regNo} keyboardType="number-pad" onChangeText={(v) => set("regNo", v)} />
       <Field label={t("seller.onboarding.salesRegNo")} value={draft.salesRegNo} onChangeText={(v) => set("salesRegNo", v)} />
       <Field label={t("seller.onboarding.representative")} value={draft.representative} onChangeText={(v) => set("representative", v)} />
+      <Field label={t("seller.onboarding.contactPhone")} value={draft.contactPhone} keyboardType="phone-pad"
+        onChangeText={(v) => set("contactPhone", v)} />
       <Field label={t("seller.onboarding.contact")} value={draft.contact} keyboardType="email-address" autoCapitalize="none"
         onChangeText={(v) => set("contact", v)} />
+      <Txt variant="caption" dim>{t("seller.onboarding.integration")}</Txt>
+      <View style={styles.row}>
+        {INTEGRATION_SOLUTIONS.map((s: IntegrationSolution) => (
+          <Chip key={s} label={t(`seller.onboarding.solution.${s}`)} selected={draft.integrationSolution === s}
+            onPress={() => set("integrationSolution", draft.integrationSolution === s ? "" : s)} />
+        ))}
+      </View>
+      <Txt variant="caption" dim>{t("seller.onboarding.integrationHelp")}</Txt>
       <Field label={t("seller.onboarding.postalCode")} value={draft.postalCode} keyboardType="number-pad" onChangeText={(v) => set("postalCode", v)} />
       <Field label={t("seller.onboarding.road")} value={draft.road} onChangeText={(v) => set("road", v)} />
       <Field label={t("seller.onboarding.detail")} value={draft.detail} onChangeText={(v) => set("detail", v)} />
@@ -104,8 +130,8 @@ function BusinessStep({ draft, set }: { draft: OnboardingDraft; set: <K extends 
 }
 
 /**
- * Business and sales registration are uploaded through the media module. EKYC_L2 stays pending
- * until its vendor is chosen. Without a picker the upload buttons are not shown.
+ * Business registration, mail-order report and bank copy are uploaded through the media module.
+ * Without a picker the upload buttons are not shown.
  */
 function DocumentsStep({ pickDocument }: { pickDocument?: PickDocument | undefined }) {
   const { t } = useT();
@@ -132,21 +158,17 @@ function DocumentsStep({ pickDocument }: { pickDocument?: PickDocument | undefin
 
   return (
     <GlassCard strong>
-      {DOCUMENTS.map((d) => {
-        const canUpload = pickDocument !== undefined && UPLOADABLE.includes(d);
-        const docType = d as SellerDocType;
-        return (
-          <View key={d} style={styles.docLine}>
-            <Txt style={{ flex: 1 }}>{t(`seller.onboarding.doc.${d}`)}</Txt>
-            {done[docType] ? <Txt variant="caption" dim>{t("seller.onboarding.doc.uploaded")}</Txt> : null}
-            {failedDoc === docType ? <Txt variant="caption" tone={color.danger}>{t("seller.onboarding.doc.uploadFailed")}</Txt> : null}
-            {canUpload && !done[docType] ? (
-              <Button label={t("seller.onboarding.doc.upload")} kind="glass" busy={busyDoc === docType} onPress={() => upload(docType)} />
-            ) : null}
-            {!canUpload && !done[docType] ? <Txt variant="caption" dim>{t("seller.onboarding.doc.uploadPending")}</Txt> : null}
-          </View>
-        );
-      })}
+      {DOCUMENTS.map((docType) => (
+        <View key={docType} style={styles.docLine}>
+          <Txt style={{ flex: 1 }}>{t(`seller.onboarding.doc.${docType}`)}</Txt>
+          {done[docType] ? <Txt variant="caption" dim>{t("seller.onboarding.doc.uploaded")}</Txt> : null}
+          {failedDoc === docType ? <Txt variant="caption" tone={color.danger}>{t("seller.onboarding.doc.uploadFailed")}</Txt> : null}
+          {pickDocument && !done[docType] ? (
+            <Button label={t("seller.onboarding.doc.upload")} kind="glass" busy={busyDoc === docType} onPress={() => upload(docType)} />
+          ) : null}
+          {!pickDocument && !done[docType] ? <Txt variant="caption" dim>{t("seller.onboarding.doc.uploadPending")}</Txt> : null}
+        </View>
+      ))}
     </GlassCard>
   );
 }
@@ -161,6 +183,9 @@ function ReviewStep({ onReview }: { onReview: () => void }) {
   return (
     <GlassCard strong>
       <Txt variant="bodyLg">{t(`seller.onboarding.status.${state.data.status}`)}</Txt>
+      <Txt variant="caption" dim>{t("seller.onboarding.reviewTime")}</Txt>
+      <Txt variant="caption" dim>{t("seller.onboarding.submittedAt", { date: state.data.submittedAt.slice(0, 10) })}</Txt>
+      <Txt variant="caption" dim>{t("seller.onboarding.reference", { id: state.data.id.slice(0, 8) })}</Txt>
       {state.data.reviewNote ? <Txt variant="caption" dim>{state.data.reviewNote}</Txt> : null}
       <Button label={t("seller.onboarding.openStatus")} kind="glass" onPress={onReview} />
     </GlassCard>
@@ -169,6 +194,6 @@ function ReviewStep({ onReview }: { onReview: () => void }) {
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
-  nav: { flexDirection: "row", gap: space.sm, justifyContent: "space-between" },
+  nav: { flexDirection: "row", gap: space.sm, justifyContent: "space-between", flexWrap: "wrap" },
   docLine: { flexDirection: "row", alignItems: "center", gap: space.sm, paddingVertical: space.xs },
 });

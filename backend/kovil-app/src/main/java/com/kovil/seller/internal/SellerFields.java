@@ -11,4 +11,6 @@ record SellerFields(
     byte[] regNoEnc,
     String regNoBidx,
     byte[] salesRegNoEnc,
+    byte[] contactPhoneEnc,
+    String integrationSolution,
     SealedIdentity identity) {}

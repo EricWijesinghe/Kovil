@@ -3,6 +3,7 @@ package com.kovil.seller.internal;
 import com.kovil.seller.api.SellerDtos;
 import com.kovil.seller.api.SellerDtos.ApplicationDraft;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * Field rules from the contract (SellerApplicationDraft). Throws VALIDATION_FAILED on the first
@@ -15,6 +16,10 @@ final class SellerDraftValidator {
   private static final int MAX_SALES_REG = 40;
   private static final int MAX_CONTACT = 255;
   private static final int MAX_ROAD = 200;
+  private static final Set<String> INTEGRATIONS = Set.of("SABANGNET", "NONE", "OTHER");
+
+  /** Digits with optional leading plus, spaces and hyphens; 8 to 20 characters. */
+  private static final Pattern PHONE = Pattern.compile("\\+?[0-9][0-9 -]{7,19}");
 
   private SellerDraftValidator() {}
 
@@ -25,9 +30,13 @@ final class SellerDraftValidator {
     require(BUSINESS_TYPES.contains(draft.businessType()), "businessType");
     requireText(draft.displayName(), MAX_NAME, "displayName");
     require(RegNoValidator.isValid(draft.regNo()), "regNo");
-    if (draft.salesRegNo() != null) {
-      require(draft.salesRegNo().length() <= MAX_SALES_REG, "salesRegNo");
-    }
+    requireText(draft.salesRegNo(), MAX_SALES_REG, "salesRegNo");
+    require(
+        draft.contactPhone() != null && PHONE.matcher(draft.contactPhone()).matches(),
+        "contactPhone");
+    require(
+        draft.integrationSolution() == null || INTEGRATIONS.contains(draft.integrationSolution()),
+        "integrationSolution");
     requireText(draft.representative(), MAX_NAME, "representative");
     requireText(draft.contact(), MAX_CONTACT, "contact");
     validateAddress(draft.address());

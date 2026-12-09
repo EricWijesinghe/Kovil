@@ -34,7 +34,10 @@ public final class PrivacyDtos {
 
   public record AcceptRequest(@NotEmpty List<@NotNull UUID> documentIds) {}
 
-  public record DeletionRequest(@AssertTrue boolean confirm) {}
+  /** reason is optional; when present it must be one of the withdrawal screen choices. */
+  public record DeletionRequest(
+      @AssertTrue boolean confirm,
+      @Pattern(regexp = "NOT_USING|LEAVING_KOREA|DELIVERY_PROBLEM|OTHER") String reason) {}
 
   public record DeletionView(Instant requestedAt, Instant piiPurgeAfter) {}
 

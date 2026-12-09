@@ -30,12 +30,9 @@ class UserAccountsTest {
   private static final String KEY = Base64.getEncoder().encodeToString(new byte[32]);
   private final UserRepository repository = mock(UserRepository.class);
   private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
+  private final FieldCipher cipher = new FieldCipher(() -> new SecretKeySpec(new byte[32], "AES"));
   private final UserAccounts accounts =
-      new UserAccounts(
-          repository,
-          new FieldCipher(() -> new SecretKeySpec(new byte[32], "AES")),
-          new BlindIndex(new CryptoProperties(KEY, KEY)),
-          events);
+      new UserAccounts(repository, cipher, new BlindIndex(new CryptoProperties(KEY, KEY)), events);
 
   @Test
   void localeFromAcceptLanguageHeader() {
@@ -98,5 +95,55 @@ class UserAccountsTest {
         .thenReturn(Optional.of(new UserRow(7L, publicId, "Name", "en", "ACTIVE")));
     when(repository.roles(anyLong())).thenReturn(roles.stream().map(Role::valueOf).toList());
     return publicId;
+  }
+
+  @Test
+  void profileDecryptsContactsAndDerivesSignupMethod() {
+    UUID id = UUID.randomUUID();
+    when(repository.findByPublicId(id))
+        .thenReturn(Optional.of(new UserRow(7L, id, "Mia", "en", "ACTIVE")));
+    when(repository.roles(7L)).thenReturn(List.of(Role.CUSTOMER));
+    when(repository.findEncryptedContactsById(7L))
+        .thenReturn(
+            Optional.of(
+                new UserRepository.EncryptedContacts(
+                    7L, cipher.encrypt("mia@example.com"), cipher.encrypt("+821012345678"))));
+    when(repository.hasSocialIdentity(7L, "KAKAO")).thenReturn(false);
+
+    UserDtos.Profile profile = accounts.profile(id);
+
+    assertThat(profile.email()).isEqualTo("mia@example.com");
+    assertThat(profile.phone()).isEqualTo("+821012345678");
+    assertThat(profile.signupMethod()).isEqualTo("EMAIL");
+  }
+
+  @Test
+  void kakaoSignupWinsOverEmailWhenLinked() {
+    UUID id = UUID.randomUUID();
+    when(repository.findByPublicId(id))
+        .thenReturn(Optional.of(new UserRow(8L, id, "", "en", "ACTIVE")));
+    when(repository.roles(8L)).thenReturn(List.of());
+    when(repository.findEncryptedContactsById(8L))
+        .thenReturn(Optional.of(new UserRepository.EncryptedContacts(8L, null, null)));
+    when(repository.hasSocialIdentity(8L, "KAKAO")).thenReturn(true);
+
+    assertThat(accounts.profile(id).signupMethod()).isEqualTo("KAKAO");
+    assertThat(accounts.profile(id).email()).isNull();
+  }
+
+  @Test
+  void phoneAlreadyOnAnotherAccountIsRejected() {
+    UUID id = UUID.randomUUID();
+    when(repository.findByPublicId(id))
+        .thenReturn(Optional.of(new UserRow(7L, id, "Mia", "en", "ACTIVE")));
+    when(repository.roles(7L)).thenReturn(List.of());
+    when(repository.findByPhoneBidx(anyString()))
+        .thenReturn(Optional.of(new UserRow(9L, UUID.randomUUID(), "", "en", "ACTIVE")));
+
+    assertThatThrownBy(() -> accounts.changePhone(id, "+821012345678"))
+        .isInstanceOfSatisfying(
+            ApiException.class, e -> assertThat(e.code()).isEqualTo(ErrorCode.PHONE_TAKEN));
+    verify(repository, never())
+        .updatePhone(anyLong(), org.mockito.ArgumentMatchers.any(), anyString());
   }
 }
