@@ -31,6 +31,19 @@ class SessionServiceTest {
       new SessionService(tokens, refreshTokens, events, accounts, limiter);
 
   @Test
+  void enrollmentSessionHasNoRefreshToken() {
+    UserAccount customer = account(Role.CUSTOMER);
+    when(tokens.issueEnrollment(eq(customer.publicId()), any())).thenReturn("enroll-jwt");
+
+    AuthDtos.Session session = sessions.startEnrollment(customer, TestFixtures.INFO);
+
+    org.assertj.core.api.Assertions.assertThat(session.accessToken()).isEqualTo("enroll-jwt");
+    org.assertj.core.api.Assertions.assertThat(session.refreshToken()).isNull();
+    verify(refreshTokens, never()).issue(any(Long.class), any(), any(), any());
+    verify(tokens, never()).issueAccess(any(), any(), any(), any());
+  }
+
+  @Test
   void staffAccountCannotSignInWithPassword() {
     UserAccount staff = account(Role.STAFF, Role.CUSTOMER);
 
