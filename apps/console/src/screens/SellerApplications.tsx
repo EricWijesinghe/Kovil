@@ -62,7 +62,7 @@ function ApplicationRow({ app, active, onSelect }: { app: SellerApplication; act
       type="button"
       aria-pressed={active}
       onClick={onSelect}
-      className={`grid grid-cols-[6rem_1fr_8rem_3rem] items-center gap-3 rounded-xl border px-3 py-2.5 text-left text-sm ${
+      className={`grid w-full grid-cols-[6rem_1fr_8rem_3rem] items-center gap-3 rounded-xl border px-3 py-2.5 text-left text-sm ${
         active ? "border-hairline bg-[#fff8fb]" : "border-hairline bg-white"
       }`}
     >
