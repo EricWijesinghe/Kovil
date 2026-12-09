@@ -47,9 +47,11 @@ public class CommunityController {
   public CursorPage<PostView> list(
       Authentication authentication,
       @RequestParam(required = false) String kind,
+      @RequestParam(required = false) String topic,
+      @RequestParam(required = false) String lang,
       @RequestParam(required = false) String cursor,
       @RequestParam(required = false) Integer limit) {
-    return service.listPosts(viewerOf(authentication), kind, cursor, limit);
+    return service.listPosts(viewerOf(authentication), kind, topic, lang, cursor, limit);
   }
 
   @GetMapping("/posts/mine")
@@ -77,8 +79,11 @@ public class CommunityController {
 
   @GetMapping("/posts/{postId}")
   @PreAuthorize("permitAll()")
-  public PostView get(Authentication authentication, @PathVariable UUID postId) {
-    return service.findPost(viewerOf(authentication), postId);
+  public PostView get(
+      Authentication authentication,
+      @PathVariable UUID postId,
+      @RequestParam(required = false) String lang) {
+    return service.findPost(viewerOf(authentication), postId, lang);
   }
 
   @PatchMapping("/posts/{postId}")
@@ -153,9 +158,10 @@ public class CommunityController {
   public CursorPage<CommentView> comments(
       Authentication authentication,
       @PathVariable UUID postId,
+      @RequestParam(required = false) String lang,
       @RequestParam(required = false) String cursor,
       @RequestParam(required = false) Integer limit) {
-    return service.listComments(viewerOf(authentication), postId, cursor, limit);
+    return service.listComments(viewerOf(authentication), postId, lang, cursor, limit);
   }
 
   @PostMapping("/posts/{postId}/comments")

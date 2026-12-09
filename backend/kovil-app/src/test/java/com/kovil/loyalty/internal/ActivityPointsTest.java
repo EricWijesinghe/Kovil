@@ -9,11 +9,9 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.kovil.review.api.ReviewPurchasePort;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -30,10 +28,9 @@ class ActivityPointsTest {
   private final LoyaltyQueryRepository queries = mock(LoyaltyQueryRepository.class);
   private final LoyaltyPointsProperties props =
       new LoyaltyPointsProperties(false, null, null, null, null, null, null, null, null);
-  private final ReviewPurchasePort purchases = mock(ReviewPurchasePort.class);
 
   private ActivityPoints activity(Clock clock) {
-    return new ActivityPoints(ledger, repo, queries, props, clock, purchases);
+    return new ActivityPoints(ledger, repo, queries, props, clock);
   }
 
   @Test
@@ -116,30 +113,34 @@ class ActivityPointsTest {
     verify(repo).lockActivity(USER);
   }
 
-  @Test
-  void ootdRewardsOnlyVerifiedPurchasesOncePerProduct() {
-    UUID bought = UUID.randomUUID();
-    UUID notBought = UUID.randomUUID();
-    when(purchases.findDeliveredPurchase(USER, bought))
-        .thenReturn(Optional.of(new ReviewPurchasePort.DeliveredPurchase(ORDER, ORDER)));
-    when(purchases.findDeliveredPurchase(USER, notBought)).thenReturn(Optional.empty());
-    when(ledger.earn(eq(USER), eq(LoyaltyLedger.EARN_OOTD), eq("ootd:" + bought), eq(1_000L)))
-        .thenReturn(true);
-
-    long granted = activity(Clock.systemUTC()).earnOotd(USER, List.of(bought, notBought));
-
-    assertThat(granted).isEqualTo(1_000L);
-    verify(ledger, never())
-        .earn(anyLong(), eq(LoyaltyLedger.EARN_OOTD), eq("ootd:" + notBought), anyLong());
-  }
-
-  @Test
-  void ootdWithNoPurchasedTagEarnsNothing() {
-    assertThat(activity(Clock.systemUTC()).earnOotd(USER, List.of())).isZero();
-    verify(ledger, never()).earn(anyLong(), any(), any(), anyLong());
-  }
-
   private String key() {
     return "review:" + ORDER + ":" + PRODUCT;
+  }
+
+  @Test
+  void deletedOotdWithinThirtyDaysGivesItsPointsBack() {
+    UUID post = UUID.randomUUID();
+    when(queries.earnedJournal(USER, LoyaltyLedger.EARN_OOTD, "ootd:" + post))
+        .thenReturn(Optional.of(new LoyaltyQueryRepository.EarnedJournal(1_000L, EARNED_AT)));
+    when(ledger.reverseEarned(anyLong(), any(), anyLong())).thenReturn(true);
+
+    boolean reclaimed =
+        activity(Clock.systemUTC()).reclaimOotd(USER, post, EARNED_AT.plus(Duration.ofDays(12)));
+
+    assertThat(reclaimed).isTrue();
+    verify(ledger).reverseEarned(USER, "reclaim:ootd:" + post, 1_000L);
+  }
+
+  @Test
+  void deletedOotdAfterThirtyDaysKeepsThePoints() {
+    UUID post = UUID.randomUUID();
+    when(queries.earnedJournal(USER, LoyaltyLedger.EARN_OOTD, "ootd:" + post))
+        .thenReturn(Optional.of(new LoyaltyQueryRepository.EarnedJournal(1_000L, EARNED_AT)));
+
+    boolean reclaimed =
+        activity(Clock.systemUTC()).reclaimOotd(USER, post, EARNED_AT.plus(Duration.ofDays(31)));
+
+    assertThat(reclaimed).isFalse();
+    verify(ledger, never()).reverseEarned(anyLong(), any(), anyLong());
   }
 }

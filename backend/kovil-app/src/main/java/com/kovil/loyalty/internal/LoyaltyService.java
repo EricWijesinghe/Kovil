@@ -6,7 +6,6 @@ import com.kovil.loyalty.api.LoyaltyDtos.BalanceView;
 import com.kovil.loyalty.api.LoyaltyDtos.HistoryItem;
 import com.kovil.order.api.PointsRedemptionRule;
 import java.time.Clock;
-import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -84,13 +83,11 @@ public class LoyaltyService implements LoyaltyApi, PointsRedemptionRule {
     return queries.history(userId, limit);
   }
 
-  @Override
   @Transactional
-  public long earnOotd(long buyerId, Collection<UUID> purchasedProductIds) {
-    return activity.earnOotd(buyerId, purchasedProductIds);
+  public long earnOotd(long buyerId, UUID postId) {
+    return activity.earnOotd(buyerId, postId) ? props.ootdPoints() : 0L;
   }
 
-  @Override
   @Transactional
   public long earnComment(long userId, long commentId) {
     return activity.earnComment(userId, commentId) ? props.commentPoints() : 0L;

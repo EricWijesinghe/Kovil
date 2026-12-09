@@ -16,9 +16,10 @@ import java.util.UUID;
  */
 public interface CommunityApi {
 
-  CursorPage<PostView> listPosts(long viewerId, String kind, String cursor, Integer limit);
+  CursorPage<PostView> listPosts(
+      long viewerId, String kind, String topic, String lang, String cursor, Integer limit);
 
-  PostView findPost(long viewerId, UUID postId);
+  PostView findPost(long viewerId, UUID postId, String lang);
 
   CreatedPost createPost(long authorId, NewPost request);
 
@@ -26,7 +27,8 @@ public interface CommunityApi {
 
   void deletePost(long authorId, UUID postId);
 
-  CursorPage<CommentView> listComments(long viewerId, UUID postId, String cursor, Integer limit);
+  CursorPage<CommentView> listComments(
+      long viewerId, UUID postId, String lang, String cursor, Integer limit);
 
   CreatedComment addComment(long authorId, UUID postId, NewComment request);
 

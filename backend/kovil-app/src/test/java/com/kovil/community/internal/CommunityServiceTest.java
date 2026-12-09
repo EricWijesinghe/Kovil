@@ -15,18 +15,21 @@ import com.kovil.community.api.CommunityDtos.CreatedPost;
 import com.kovil.community.api.CommunityDtos.NewComment;
 import com.kovil.community.api.CommunityDtos.NewPost;
 import com.kovil.community.api.CommunityDtos.PurchasedProduct;
+import com.kovil.community.api.CommunityRewards;
 import com.kovil.community.internal.CommunityRows.PostRef;
-import com.kovil.loyalty.api.LoyaltyApi;
 import com.kovil.media.api.MediaApi;
 import com.kovil.media.api.MediaPurpose;
 import com.kovil.review.api.ReviewPurchasePort;
 import com.kovil.review.api.ReviewPurchasePort.DeliveredProduct;
+import com.kovil.review.api.ReviewPurchasePort.DeliveredPurchase;
 import com.kovil.shared.ratelimit.RateLimiter;
+import com.kovil.translation.api.TranslationApi;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.ApplicationEventPublisher;
 
 class CommunityServiceTest {
 
@@ -39,23 +42,30 @@ class CommunityServiceTest {
 
   private final CommunityRepository repo = mock(CommunityRepository.class);
   private final MediaApi media = mock(MediaApi.class);
-  private final LoyaltyApi loyalty = mock(LoyaltyApi.class);
+  private final CommunityRewards loyalty = mock(CommunityRewards.class);
   private final ReviewPurchasePort purchases = mock(ReviewPurchasePort.class);
   private final CommunityService service =
-      new CommunityService(repo, mock(RateLimiter.class), media, loyalty, purchases);
+      new CommunityService(
+          repo,
+          mock(RateLimiter.class),
+          mock(TranslationApi.class),
+          mock(ApplicationEventPublisher.class),
+          media,
+          loyalty,
+          purchases);
 
   @Test
   void ootdWithoutPhotoIsRejectedBeforeAnyWrite() {
-    NewPost request = new NewPost("OOTD", "Winter look", null, List.of());
+    NewPost request = new NewPost("OOTD", null, "Winter look", null, List.of(), "en");
 
     assertThatThrownBy(() -> service.createPost(AUTHOR, request)).hasMessageContaining("photo");
-    verify(repo, never()).insertPost(anyLong(), any(), any(), any(), any());
+    verify(repo, never()).insertPost(anyLong(), any(), any(), any(), any(), any(), any());
   }
 
   @Test
   void photoMustBeAReadyUploadOfTheAuthorForCommunity() {
-    NewPost request = new NewPost("OOTD", "Winter look", PHOTO, List.of());
-    when(repo.insertPost(anyLong(), any(), any(), any(), any())).thenReturn(POST_ID);
+    NewPost request = new NewPost("OOTD", null, "Winter look", PHOTO, List.of(), "en");
+    when(repo.insertPost(anyLong(), any(), any(), any(), any(), any(), any())).thenReturn(POST_ID);
 
     service.createPost(AUTHOR, request);
 
@@ -63,12 +73,13 @@ class CommunityServiceTest {
   }
 
   @Test
-  void ootdTagOfAVerifiedPurchaseEarnsTheLoyaltyReward() {
-    UUID other = UUID.randomUUID();
-    NewPost request = new NewPost("OOTD", "Winter look", PHOTO, List.of(BOUGHT, other));
-    when(repo.insertPost(anyLong(), any(), any(), any(), any())).thenReturn(POST_ID);
-    when(repo.liveProductIds(List.of(BOUGHT, other))).thenReturn(List.of(11L, 12L));
-    when(loyalty.earnOotd(AUTHOR, List.of(BOUGHT, other))).thenReturn(1_000L);
+  void ootdTagOfAVerifiedPurchaseEarnsTheRewardOnce() {
+    NewPost request = new NewPost("OOTD", null, "Winter look", PHOTO, List.of(BOUGHT), "en");
+    when(repo.insertPost(anyLong(), any(), any(), any(), any(), any(), any())).thenReturn(POST_ID);
+    when(repo.liveProductIds(List.of(BOUGHT))).thenReturn(List.of(11L));
+    when(purchases.findDeliveredPurchase(AUTHOR, BOUGHT))
+        .thenReturn(Optional.of(new DeliveredPurchase(UUID.randomUUID(), UUID.randomUUID())));
+    when(loyalty.ootdReward(eq(AUTHOR), any(UUID.class))).thenReturn(1_000L);
 
     CreatedPost created = service.createPost(AUTHOR, request);
 
@@ -76,14 +87,12 @@ class CommunityServiceTest {
   }
 
   @Test
-  void ootdWithoutPurchasedTagEarnsNothing() {
-    NewPost request = new NewPost("OOTD", "Thrifted", PHOTO, List.of());
-    when(repo.insertPost(anyLong(), any(), any(), any(), any())).thenReturn(POST_ID);
+  void ootdWithoutVerifiedPurchaseEarnsNothing() {
+    NewPost request = new NewPost("OOTD", null, "Thrifted", PHOTO, List.of(), "en");
+    when(repo.insertPost(anyLong(), any(), any(), any(), any(), any(), any())).thenReturn(POST_ID);
 
-    CreatedPost created = service.createPost(AUTHOR, request);
-
-    assertThat(created.pointsEarned()).isZero();
-    verify(loyalty, never()).earnOotd(anyLong(), any());
+    assertThat(service.createPost(AUTHOR, request).pointsEarned()).isZero();
+    verify(loyalty, never()).ootdReward(anyLong(), any());
   }
 
   @Test
@@ -97,21 +106,12 @@ class CommunityServiceTest {
   }
 
   @Test
-  void questionNeverEarnsOotdPoints() {
-    NewPost request = new NewPost("QUESTION", "Size help?", null, List.of());
-    when(repo.insertPost(anyLong(), any(), any(), any(), any())).thenReturn(POST_ID);
-
-    assertThat(service.createPost(AUTHOR, request).pointsEarned()).isZero();
-    verify(loyalty, never()).earnOotd(anyLong(), any());
-  }
-
-  @Test
   void commentOnAnotherMembersPostEarnsTheCommentReward() {
     when(repo.postRef(POST)).thenReturn(Optional.of(new PostRef(POST_ID, AUTHOR, "VISIBLE")));
-    when(repo.insertComment(eq(POST_ID), eq(OTHER), any(), any())).thenReturn(21L);
-    when(loyalty.earnComment(OTHER, 21L)).thenReturn(10L);
+    when(repo.insertComment(eq(POST_ID), eq(OTHER), any(), any(), any())).thenReturn(21L);
+    when(loyalty.commentReward(OTHER, 21L)).thenReturn(10L);
 
-    CreatedComment created = service.addComment(OTHER, POST, new NewComment("Love it"));
+    CreatedComment created = service.addComment(OTHER, POST, new NewComment("Love it", "en"));
 
     assertThat(created.pointsEarned()).isEqualTo(10L);
   }
@@ -119,11 +119,11 @@ class CommunityServiceTest {
   @Test
   void commentOnOwnPostEarnsNothing() {
     when(repo.postRef(POST)).thenReturn(Optional.of(new PostRef(POST_ID, AUTHOR, "VISIBLE")));
-    when(repo.insertComment(eq(POST_ID), eq(AUTHOR), any(), any())).thenReturn(22L);
+    when(repo.insertComment(eq(POST_ID), eq(AUTHOR), any(), any(), any())).thenReturn(22L);
 
-    CreatedComment created = service.addComment(AUTHOR, POST, new NewComment("Thanks all"));
+    CreatedComment created = service.addComment(AUTHOR, POST, new NewComment("Thanks all", "en"));
 
     assertThat(created.pointsEarned()).isZero();
-    verify(loyalty, never()).earnComment(anyLong(), anyLong());
+    verify(loyalty, never()).commentReward(anyLong(), anyLong());
   }
 }

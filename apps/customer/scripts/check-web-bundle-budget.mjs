@@ -10,9 +10,10 @@ import { budgetProblems, initialScripts, sellerLeaks, sumSizes } from "./web-bun
 // a perf reason, and move seller code behind a split (tracked in the perf issue) to lower it.
 // 2026-12-08: +react-native-svg +react-native-gesture-handler for glass icons / LiquidTabBar (owner-requested
 // interaction quality); reduce via #170 seller split + icon tree-shaking.
+// 2026-12-09: +~7 KB (local 3210320 B) for OOTD purchase tags, tag picker, comment reward copy (C-61..C-63) after merging #618; CI measures ~4-5 KB lower than local.
 // 2026-12-09: +1 KB for seller shell group labels and wired seller pending keys in the eager i18n dictionary (+704 B, PR #500).
 // 2026-12-09: +~1.7 KB over the CI-measured 3201327 (margin for next slice) for guest-cart sign-in merge (C-05) and KR mobile address validation (C-37, PR #586).
-const BUDGET_BYTES = 3_203_000;
+const BUDGET_BYTES = 3_213_000;
 
 const app = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(app, "dist");

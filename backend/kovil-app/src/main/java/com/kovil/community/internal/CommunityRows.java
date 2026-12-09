@@ -13,6 +13,8 @@ final class CommunityRows {
       UUID publicId,
       long authorId,
       String kind,
+      String topic,
+      String authorLocale,
       String authorName,
       String body,
       UUID photoMediaId,
@@ -23,7 +25,13 @@ final class CommunityRows {
       Instant createdAt) {}
 
   record CommentRow(
-      long id, UUID publicId, long authorId, String authorName, String body, Instant createdAt) {}
+      long id,
+      UUID publicId,
+      long authorId,
+      String authorName,
+      String body,
+      Instant createdAt,
+      String authorLocale) {}
 
   record PostRef(long id, long authorId, String status) {}
 
