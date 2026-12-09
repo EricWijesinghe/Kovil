@@ -45,7 +45,8 @@ server:
 
 info:
   app:
-    author: "Eric Wijesinghe <EricWijesinghe@hotmail.com>"
+    author: "Eric Wijesinghe"
+    copyright: "© 2026 Eric Wijesinghe. All rights reserved. Developed for DODA."
     license: "Proprietary. Copyright (c) 2026 Eric Wijesinghe. All rights reserved."
 
 management:

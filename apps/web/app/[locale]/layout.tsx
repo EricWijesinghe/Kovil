@@ -15,7 +15,11 @@ import { AddToHomePrompt } from "@/components/AddToHomePrompt";
 import "../globals.css";
 
 // Search-engine verification tokens (Google, Naver, Daum) come from env; absent tokens render nothing.
-export const metadata: Metadata = { verification: verificationMeta() };
+export const metadata: Metadata = {
+  verification: verificationMeta(),
+  authors: [{ name: "Eric Wijesinghe" }],
+  other: { copyright: "© 2026 Eric Wijesinghe. Developed for DODA." },
+};
 // Always light (ADR-030 rev.7): white browser chrome and colour-scheme, no dark variant.
 export const viewport: Viewport = { themeColor: "#FFFFFF", colorScheme: "light" };
 

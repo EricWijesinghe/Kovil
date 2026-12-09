@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
-  "author": "Eric Wijesinghe <EricWijesinghe@hotmail.com>",
+  "author": "Eric Wijesinghe",
   "description": "KOVIL customer app: (shop) browse and buy, (auth), and role-gated (seller). Expo SDK 58, Expo Router (ADR-011).",
   "main": "expo-router/entry",
   "scripts": {

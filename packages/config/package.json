@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
-  "author": "Eric Wijesinghe <EricWijesinghe@hotmail.com>",
+  "author": "Eric Wijesinghe",
   "description": "Shared ESLint (flat), Prettier and TypeScript presets for every workspace.",
   "type": "module",
   "scripts": {
@@ -14,6 +14,7 @@
     "./prettier": "./prettier.config.mjs",
     "./tsconfig.base.json": "./tsconfig.base.json",
     "./eslint-logical-styles": "./eslint-logical-styles.mjs",
+    "./copyright": "./copyright.ts",
     "./live": "./live/index.ts",
     "./live-client": "./live/client.ts"
   },

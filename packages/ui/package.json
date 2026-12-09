@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
-  "author": "Eric Wijesinghe <EricWijesinghe@hotmail.com>",
+  "author": "Eric Wijesinghe",
   "description": "Kovil Glass primitives for React Native and react-native-web (ADR-030). Tokens in tokens.json.",
   "main": "src/index.ts",
   "types": "src/index.ts",

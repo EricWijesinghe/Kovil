@@ -8,6 +8,7 @@ import { Badge, Button } from "./primitives";
 import { DemoRoleSwitch } from "../demo/RoleSwitch";
 import { AdminChip } from "./AdminChip";
 import { Icon, type IconName } from "./icons";
+import { COPYRIGHT_NOTICE } from "@kovil/config/copyright";
 
 const NAV = [
   { key: "dashboard", icon: "grid", to: "/", label: "o.dashboard" },
@@ -81,7 +82,7 @@ export function Shell({ me }: { me: Me }) {
           <div className="min-w-0">
             <p className="truncate text-sm font-medium text-console-side-text">{me.displayName}</p>
             <p className="text-xs">{t(`roles.${me.role}`)}</p>
-            <p className="text-[11px] text-console-side-muted">{t("legal.copyright")}</p>
+            <p className="text-[11px] text-console-side-muted">{COPYRIGHT_NOTICE}</p>
           </div>
           <Button variant="ghost" className="min-h-9 px-3 text-sm" onClick={() => void signOut()}>{t("cn.signOut")}</Button>
         </div>

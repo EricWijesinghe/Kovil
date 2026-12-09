@@ -8,6 +8,7 @@ import { LOCALE, setConsoleLocale, t } from "../i18n/useT";
 import { AdminChip } from "../ui/AdminChip";
 import { Button, Field, Muted, Panel } from "../ui/primitives";
 import { getPasskeyAssertion } from "./webauthn";
+import { COPYRIGHT_NOTICE } from "@kovil/config/copyright";
 
 type Step = { kind: "email" } | { kind: "mfa"; challenge: LoginChallenge; useTotp: boolean };
 
@@ -89,6 +90,7 @@ export function LoginPage() {
           {error ? <p role="alert" className="mt-4 text-sm text-danger">{error}</p> : null}
         </Panel>
         <p className="mt-4 text-xs text-dim">{t("cn.mfaHint")}</p>
+        <p className="mt-6 text-center text-[11px] text-dim">{COPYRIGHT_NOTICE}</p>
       </div>
     </main>
   );
