@@ -1,0 +1,16 @@
+{
+  "seller": {
+    "reg": {
+      "step": {
+        "translation": "Translation"
+      },
+      "translation": {
+        "title": "Product name in English",
+        "koName": "Korean name (as entered)",
+        "enLabel": "English name (edit to override)",
+        "hint": "Saved names are translated automatically. Your English name, if you type one, is used instead of the machine translation.",
+        "description": "Description (preview only, translated automatically)"
+      }
+    }
+  }
+}

@@ -20,11 +20,13 @@ public class StoreSettingsService implements SellerShippingFees {
   static final int MAX_INTRO_CHARS = 2000;
   static final int MAX_ADDRESS_CHARS = 300;
   static final int MAX_REASON_CHARS = 500;
+  static final int DEFAULT_DISPATCH_DAYS = 2;
+  static final int MAX_DISPATCH_DAYS = 7;
 
   private static final Pattern MOBILE = Pattern.compile("01[0-9]{8,9}");
   private static final Logger LOG = LoggerFactory.getLogger(StoreSettingsService.class);
   private static final StoreSettingsView EMPTY =
-      new StoreSettingsView("", "", 0L, null, "", 0L, "", null);
+      new StoreSettingsView("", "", 0L, null, "", 0L, "", DEFAULT_DISPATCH_DAYS, null);
 
   private final SellerRepository sellers;
   private final StoreSettingsRepository store;
@@ -63,6 +65,7 @@ public class StoreSettingsService implements SellerShippingFees {
             text(draft.returnAddress(), MAX_ADDRESS_CHARS, "returnAddress"),
             amount(draft.returnFeeKrw(), MAX_FEE_KRW, "returnFeeKrw"),
             phone(draft.alimtalkPhone()),
+            dispatchDays(draft.dispatchDeadlineDays()),
             null);
     store.upsert(userId, saved);
     return saved;
@@ -133,6 +136,17 @@ public class StoreSettingsService implements SellerShippingFees {
     }
     if (raw <= 0 || raw > MAX_THRESHOLD_KRW) {
       throw SellerErrors.invalid("freeShippingMinKrw must be between 1 and " + MAX_THRESHOLD_KRW);
+    }
+    return raw;
+  }
+
+  /** Ship-by deadline in business days after payment (발송 기한). Null means the default. */
+  static int dispatchDays(Integer raw) {
+    if (raw == null) {
+      return DEFAULT_DISPATCH_DAYS;
+    }
+    if (raw < 1 || raw > MAX_DISPATCH_DAYS) {
+      throw SellerErrors.invalid("dispatchDeadlineDays must be between 1 and " + MAX_DISPATCH_DAYS);
     }
     return raw;
   }

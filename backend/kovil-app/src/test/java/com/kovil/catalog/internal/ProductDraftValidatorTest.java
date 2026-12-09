@@ -3,10 +3,13 @@ package com.kovil.catalog.internal;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.kovil.catalog.api.CatalogDtos.ProductPatch;
+import com.kovil.catalog.api.CatalogDtos.SizeRow;
 import com.kovil.catalog.api.CatalogDtos.StockPatch;
 import com.kovil.catalog.api.CatalogDtos.VariantDraft;
 import com.kovil.catalog.api.CatalogDtos.VariantStock;
 import com.kovil.shared.web.ApiException;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -59,5 +62,41 @@ class ProductDraftValidatorTest {
     List<VariantDraft> ok =
         List.of(new VariantDraft("M", "black", 3), new VariantDraft("L", "black", 0));
     assertThatCode(() -> ProductDraftValidator.validateVariants(ok)).doesNotThrowAnyException();
+  }
+
+  @Test
+  void measurementsNeedChestLengthShoulderAndSleeveOnEveryRow() {
+    SizeRow full = new SizeRow("55", dec("56"), null, dec("58"), dec("48"), dec("57"));
+    assertThatCode(() -> ProductDraftValidator.requireMeasurements(List.of(full)))
+        .doesNotThrowAnyException();
+    assertThatCode(() -> ProductDraftValidator.requireMeasurements(List.of()))
+        .doesNotThrowAnyException();
+    SizeRow noSleeve = new SizeRow("66", dec("58"), null, dec("60"), dec("48"), null);
+    assertThatThrownBy(() -> ProductDraftValidator.requireMeasurements(List.of(full, noSleeve)))
+        .isInstanceOf(ApiException.class);
+  }
+
+  @Test
+  void submitNeedsAtLeastOneImage() {
+    assertThatThrownBy(() -> ProductDraftValidator.requireImage(List.of()))
+        .isInstanceOf(ApiException.class);
+    assertThatCode(() -> ProductDraftValidator.requireImage(List.of("https://cdn.example/1.jpg")))
+        .doesNotThrowAnyException();
+  }
+
+  @Test
+  void negativeShoulderOrSleeveIsRejectedInDraft() {
+    SizeRow bad = new SizeRow("55", null, null, null, dec("-1"), null);
+    assertThatThrownBy(
+            () ->
+                ProductDraftValidator.validatePatch(
+                    new ProductPatch(null, null, null, null, null, List.of(bad), null, null),
+                    1_000L,
+                    null))
+        .isInstanceOf(ApiException.class);
+  }
+
+  private static BigDecimal dec(String v) {
+    return new BigDecimal(v);
   }
 }

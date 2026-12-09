@@ -1836,6 +1836,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/seller/store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My store settings (S-05) */
+        get: operations["getStoreSettings"];
+        /** Replace my store settings (full replacement; intro is re-translated only when changed) */
+        put: operations["updateStoreSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/seller/payout-account": {
         parameters: {
             query?: never;
@@ -4690,6 +4708,37 @@ export interface components {
             chestCm?: number;
             waistCm?: number;
             lengthCm?: number;
+            shoulderCm?: number;
+            sleeveCm?: number;
+        };
+        StoreSettingsDraft: {
+            introKo?: string;
+            shippingFeeKrw?: components["schemas"]["Money"];
+            /** Format: int64 */
+            freeShippingMinKrw?: number | null;
+            returnAddress?: string;
+            returnFeeKrw?: components["schemas"]["Money"];
+            /** @description Korean mobile number; spaces and hyphens are stripped. Empty means none. */
+            alimtalkPhone?: string;
+            /**
+             * @description Ship-by deadline in business days after payment (발송 기한).
+             * @default 2
+             */
+            dispatchDeadlineDays: number;
+        };
+        StoreSettings: {
+            introKo: string;
+            /** @description Empty when the translation provider is dormant; show introKo then. */
+            introEn: string;
+            shippingFeeKrw: components["schemas"]["Money"];
+            /** Format: int64 */
+            freeShippingMinKrw?: number | null;
+            returnAddress: string;
+            returnFeeKrw: components["schemas"]["Money"];
+            alimtalkPhone: string;
+            dispatchDeadlineDays: number;
+            /** Format: date-time */
+            updatedAt?: string | null;
         };
         /** @description Shown above the fold (FR-CUS-008, E-Commerce Act art. 20). businessNo is masked */
         SellerIdentity: {
@@ -4742,6 +4791,10 @@ export interface components {
             description?: string;
             priceKrw?: components["schemas"]["Money"];
             compareAtKrw?: components["schemas"]["Money"];
+            /** @description Seller's own English title (s-reg-5). Blank clears it so machine translation is used again. */
+            titleEn?: string;
+            sizeChart?: components["schemas"]["SizeRow"][];
+            images?: string[];
             variants?: {
                 size: string;
                 color: string;
@@ -9975,6 +10028,53 @@ export interface operations {
             };
             401: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
+        };
+    };
+    getStoreSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Store settings */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreSettings"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    updateStoreSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreSettingsDraft"];
+            };
+        };
+        responses: {
+            /** @description Saved settings */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreSettings"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            default: components["responses"]["Problem"];
         };
     };
     getPayoutAccount: {

@@ -10,6 +10,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.event.EventListener;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
@@ -49,11 +50,21 @@ public class ProductTranslationService {
   @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
   @Transactional(propagation = Propagation.REQUIRES_NEW)
   public void onApproved(ProductApproved event) {
+    translateSaved(event.productId());
+  }
+
+  /** S-06: every draft save translates the product, so the seller sees the English name at once. */
+  @EventListener
+  public void onDraftSaved(ProductDraftSaved event) {
+    translateSaved(event.publicId());
+  }
+
+  private void translateSaved(UUID publicId) {
     try {
-      findSource(event.productId()).ifPresent(this::translateProduct);
+      findSource(publicId).ifPresent(this::translateProduct);
     } catch (DataAccessException e) {
-      // A failed translation never fails the approval; the buyer sees the original text.
-      LOG.warn("product {} translation skipped: {}", event.productId(), e.getMessage());
+      // A failed translation never fails the save or approval; the buyer sees the original text.
+      LOG.warn("product {} translation skipped: {}", publicId, e.getMessage());
     }
   }
 
@@ -62,7 +73,10 @@ public class ProductTranslationService {
       if (lang.equals(src.sourceLocale())) {
         continue;
       }
-      translateField(src.id(), lang, "title", src.title());
+      // The seller's own English name (s-reg-5) takes priority over the machine translation.
+      if (!src.englishTitleManual() || !"en".equals(lang)) {
+        translateField(src.id(), lang, "title", src.title());
+      }
       translateField(src.id(), lang, "description", src.description());
       translateImages(src.id(), lang);
     }
@@ -114,7 +128,9 @@ public class ProductTranslationService {
   private Optional<Source> findSource(UUID publicId) {
     return jdbc.sql(
             """
-            SELECT id, title, description, source_locale FROM products WHERE public_id = :pid
+            SELECT id, title, description, source_locale,
+              coalesce((translations -> 'en' ->> 'titleManual')::boolean, false) AS en_title_manual
+            FROM products WHERE public_id = :pid
             """)
         .param("pid", publicId)
         .query(
@@ -123,7 +139,8 @@ public class ProductTranslationService {
                     rs.getLong("id"),
                     rs.getString("title"),
                     rs.getString("description"),
-                    rs.getString("source_locale")))
+                    rs.getString("source_locale"),
+                    rs.getBoolean("en_title_manual")))
         .optional();
   }
 
@@ -177,7 +194,8 @@ public class ProductTranslationService {
         .update();
   }
 
-  record Source(long id, String title, String description, String sourceLocale) {}
+  record Source(
+      long id, String title, String description, String sourceLocale, boolean englishTitleManual) {}
 
   record Image(long id, String url) {}
 }

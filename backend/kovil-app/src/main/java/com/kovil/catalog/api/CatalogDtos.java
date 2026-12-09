@@ -102,7 +102,13 @@ public final class CatalogDtos {
 
   public record Variant(UUID id, String size, String color, int stock) {}
 
-  public record SizeRow(String size, BigDecimal chestCm, BigDecimal waistCm, BigDecimal lengthCm) {}
+  public record SizeRow(
+      String size,
+      BigDecimal chestCm,
+      BigDecimal waistCm,
+      BigDecimal lengthCm,
+      BigDecimal shoulderCm,
+      BigDecimal sleeveCm) {}
 
   public record ProductDetail(
       UUID id,
@@ -159,12 +165,19 @@ public final class CatalogDtos {
       List<SizeRow> sizeChart,
       List<String> images) {}
 
+  /**
+   * Draft edit. Null sizeChart or images keep the saved ones; titleEn null keeps the English title,
+   * blank clears the seller override so the machine translation is used again.
+   */
   public record ProductPatch(
       String title,
       String description,
       Long priceKrw,
       Long compareAtKrw,
-      List<VariantDraft> variants) {}
+      List<VariantDraft> variants,
+      List<SizeRow> sizeChart,
+      String titleEn,
+      List<String> images) {}
 
   /** Price edit on a live product. Null fields keep the current value. */
   public record PricePatch(Long priceKrw, Long compareAtKrw) {}

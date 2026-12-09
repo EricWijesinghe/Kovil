@@ -18,14 +18,22 @@ describe("measurement validation", () => {
     expect(sizeMeasureErrors([])).toEqual(["sizeRequired"]);
   });
 
-  it("flags blank chest and length cells per row", () => {
-    const rows = [{ size: "55", chestCm: 56, lengthCm: 58 }, { size: "66", chestCm: 58 }];
-    expect(missingMeasurements(rows)).toEqual([{ row: 1, field: "lengthCm" }]);
+  it("flags blank measurement cells per row, including shoulder and sleeve", () => {
+    const rows = [
+      { size: "55", chestCm: 56, lengthCm: 58, shoulderCm: 48, sleeveCm: 57 },
+      { size: "66", chestCm: 58, lengthCm: 60, sleeveCm: 58 },
+    ];
+    expect(missingMeasurements(rows)).toEqual([{ row: 1, field: "shoulderCm" }]);
     expect(sizeMeasureErrors(rows)).toEqual(["measurementRequired"]);
   });
 
-  it("passes when every row has chest and length", () => {
-    expect(sizeMeasureErrors([{ size: "55", chestCm: 56, lengthCm: 58 }])).toEqual([]);
+  it("passes when every row has all four measurements", () => {
+    expect(sizeMeasureErrors([{ size: "FREE", chestCm: 56, lengthCm: 58, shoulderCm: 48, sleeveCm: 57 }])).toEqual([]);
+  });
+
+  it("references 44 and leaves FREE without a conversion", () => {
+    expect(TOP_SIZE_REFERENCE["44"]).toEqual({ us: "0–2", eu: "32–34", uk: "4–6", jp: "5–7" });
+    expect(TOP_SIZE_REFERENCE.FREE).toBeUndefined();
   });
 
   it("keeps entered measurements when sizes are retyped", () => {

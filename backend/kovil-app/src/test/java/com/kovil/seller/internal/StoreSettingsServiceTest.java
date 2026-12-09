@@ -51,7 +51,7 @@ class StoreSettingsServiceTest {
   }
 
   private static StoreSettingsDraft draft(String intro, Long fee, Long threshold, String phone) {
-    return new StoreSettingsDraft(intro, fee, threshold, "서울 성동구 1", 3_000L, phone);
+    return new StoreSettingsDraft(intro, fee, threshold, "서울 성동구 1", 3_000L, phone, null);
   }
 
   @Test
@@ -84,7 +84,7 @@ class StoreSettingsServiceTest {
 
   @Test
   void unchangedIntroKeepsExistingTranslationWithoutCallingProvider() {
-    StoreSettingsView current = new StoreSettingsView("소개", "Intro", 0L, null, "", 0L, "", null);
+    StoreSettingsView current = new StoreSettingsView("소개", "Intro", 0L, null, "", 0L, "", 2, null);
     when(store.find(SELLER)).thenReturn(Optional.of(current));
 
     service.update(SELLER, draft("소개", 0L, null, ""));
@@ -109,6 +109,29 @@ class StoreSettingsServiceTest {
   }
 
   @Test
+  void dispatchDeadlineDefaultsToTwoBusinessDaysAndIsBounded() {
+    when(store.find(SELLER)).thenReturn(Optional.empty());
+
+    service.update(SELLER, draft("소개", 0L, null, ""));
+    verify(store)
+        .upsert(
+            eq(SELLER), org.mockito.ArgumentMatchers.argThat(v -> v.dispatchDeadlineDays() == 2));
+
+    StoreSettingsDraft seven = new StoreSettingsDraft("소개", 0L, null, "", 0L, "", 7);
+    service.update(SELLER, seven);
+    verify(store)
+        .upsert(
+            eq(SELLER), org.mockito.ArgumentMatchers.argThat(v -> v.dispatchDeadlineDays() == 7));
+
+    assertThatThrownBy(
+            () -> service.update(SELLER, new StoreSettingsDraft("x", 0L, null, "", 0L, "", 0)))
+        .isInstanceOf(ApiException.class);
+    assertThatThrownBy(
+            () -> service.update(SELLER, new StoreSettingsDraft("x", 0L, null, "", 0L, "", 8)))
+        .isInstanceOf(ApiException.class);
+  }
+
+  @Test
   void rejectsOutOfRangeMoneyAndBadPhone() {
     assertThatThrownBy(() -> service.update(SELLER, draft("x", -1L, null, "")))
         .isInstanceOf(ApiException.class);
@@ -130,7 +153,8 @@ class StoreSettingsServiceTest {
 
   @Test
   void shippingFeeUsesStoredSettingsAndFreeThreshold() {
-    StoreSettingsView settings = new StoreSettingsView("", "", 3_000L, 50_000L, "", 0L, "", null);
+    StoreSettingsView settings =
+        new StoreSettingsView("", "", 3_000L, 50_000L, "", 0L, "", 2, null);
     when(store.find(SELLER)).thenReturn(Optional.of(settings));
 
     assertThat(service.shippingFeeKrw(SELLER, 49_999L)).isEqualTo(3_000L);

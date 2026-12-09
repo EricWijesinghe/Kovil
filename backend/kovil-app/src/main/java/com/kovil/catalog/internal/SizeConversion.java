@@ -14,6 +14,7 @@ final class SizeConversion {
   // shortcut: tops table only; bottoms, shoes and underwear tables wait on spec 2.11 confirmation.
   static final List<Reference> TOPS =
       List.of(
+          new Reference("44", "0–2", "32–34", "4–6", "5–7"),
           new Reference("55", "4", "34", "6", "7"),
           new Reference("66", "8", "36", "10", "9"),
           new Reference("77", "12", "38", "14", "11"),

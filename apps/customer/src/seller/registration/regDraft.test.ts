@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as api from "../wizard/sellerApi";
-import { cosmeticErrors, emptyRegDraft, isCreatable, parseTags, saveRegDraft, submitRegistration, toAttributes, type RegDraft } from "./regDraft";
+import { cosmeticErrors, emptyRegDraft, imageErrors, isCreatable, parseTags, saveRegDraft, submitRegistration, toAttributes, type RegDraft } from "./regDraft";
 
 vi.mock("../wizard/sellerApi", () => ({
   createSellerDraft: vi.fn(async () => ({ id: "p-1", status: "DRAFT", reviewNote: null, version: "1" })),
@@ -32,6 +32,15 @@ describe("saveRegDraft", () => {
     expect(api.createSellerDraft).toHaveBeenCalledWith("tok", expect.objectContaining({ title: "(Restock) Boxy jacket", brand: "KOVIL", variants: [] }), "k");
   });
 
+  it("sends the size chart and English title with the create and with each PATCH", async () => {
+    const chart = [{ size: "55", chestCm: 56, lengthCm: 58, shoulderCm: 48, sleeveCm: 57 }];
+    const d = { ...full, sizeChart: chart, titleEn: "  Boxy jacket " };
+    await saveRegDraft("tok", null, d, "k");
+    expect(api.createSellerDraft).toHaveBeenCalledWith("tok", expect.objectContaining({ sizeChart: chart }), "k");
+    await saveRegDraft("tok", "p-1", d, "k");
+    expect(api.updateSellerProduct).toHaveBeenCalledWith("tok", "p-1", expect.objectContaining({ sizeChart: chart, titleEn: "Boxy jacket" }));
+  });
+
   it("PATCHes the existing draft on later saves and never creates a second one", async () => {
     expect(await saveRegDraft("tok", "p-1", full, "k")).toBe("p-1");
     expect(api.updateSellerProduct).toHaveBeenCalledTimes(1);
@@ -50,6 +59,14 @@ describe("submitRegistration", () => {
   it("refuses to submit a draft that cannot be created", async () => {
     await expect(submitRegistration("tok", null, emptyRegDraft, "k")).rejects.toThrow("draft is not complete");
     expect(api.submitSellerProduct).not.toHaveBeenCalled();
+  });
+});
+
+describe("imageErrors", () => {
+  it("needs one https photo before the registration can move on", () => {
+    expect(imageErrors({ ...full, images: [] })).toEqual(["imageRequired"]);
+    expect(imageErrors({ ...full, images: ["http://cdn.example/a.jpg"] })).toEqual(["imageInvalid"]);
+    expect(imageErrors({ ...full, images: ["https://cdn.example/a.jpg"] })).toEqual([]);
   });
 });
 

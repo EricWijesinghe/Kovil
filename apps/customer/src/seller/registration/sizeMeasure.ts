@@ -5,6 +5,7 @@ import type { SizeRow } from "../wizard/sellerApi";
  * shortcut: copy of the backend table, move to a shared API response when the table grows.
  */
 export const TOP_SIZE_REFERENCE: Record<string, { us: string; eu: string; uk: string; jp: string }> = {
+  "44": { us: "0–2", eu: "32–34", uk: "4–6", jp: "5–7" },
   "55": { us: "4", eu: "34", uk: "6", jp: "7" },
   "66": { us: "8", eu: "36", uk: "10", jp: "9" },
   "77": { us: "12", eu: "38", uk: "14", jp: "11" },
@@ -46,15 +47,19 @@ export function mergeSizeRows(raw: string, existing: SizeRow[]): SizeRow[] {
   return sizes.map((size) => existing.find((r) => r.size === size) ?? { size });
 }
 
+/** s-reg-3 measurement columns: chest (가슴단면), length (총장), shoulder (어깨), sleeve (소매). */
+export const MEASURE_FIELDS = ["chestCm", "lengthCm", "shoulderCm", "sleeveCm"] as const;
+export type MeasureField = (typeof MEASURE_FIELDS)[number];
+
 export interface MissingCell {
   row: number;
-  field: "chestCm" | "lengthCm";
+  field: MeasureField;
 }
 
-/** Chest and length are required for every size row (prototype s-reg-3: any blank blocks submit). */
+/** Every measurement is required for every size row (prototype s-reg-3: any blank blocks submit). */
 export function missingMeasurements(rows: SizeRow[]): MissingCell[] {
   return rows.flatMap((r, row) =>
-    (["chestCm", "lengthCm"] as const).filter((field) => r[field] === undefined).map((field) => ({ row, field })),
+    MEASURE_FIELDS.filter((field) => r[field] === undefined).map((field) => ({ row, field })),
   );
 }
 

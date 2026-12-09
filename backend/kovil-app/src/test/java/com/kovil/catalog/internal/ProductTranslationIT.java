@@ -51,6 +51,21 @@ class ProductTranslationIT extends PostgresIntegrationTest {
   }
 
   @Test
+  void sellerEnglishTitleSurvivesDraftSaveRetranslation() {
+    UUID pid = UUID.randomUUID();
+    long product = insertProduct(pid, "울 코트", "따뜻한 코트");
+    jdbc.sql("UPDATE products SET translations = CAST(:json AS jsonb) WHERE id = :id")
+        .param("id", product)
+        .param("json", "{\"en\": {\"title\": \"Seller coat\", \"titleManual\": true}}")
+        .update();
+
+    service(TranslationStub.fake()).onDraftSaved(new ProductDraftSaved(pid));
+
+    CatalogQueryRepository.DetailCore core = repo().detailCore(pid, "en").orElseThrow();
+    assertThat(core.title()).isEqualTo("Seller coat");
+  }
+
+  @Test
   void failedTranslationClearsStaleTextAndShowsOriginal() {
     UUID pid = UUID.randomUUID();
     long product = insertProduct(pid, "울 코트", "따뜻한 코트");

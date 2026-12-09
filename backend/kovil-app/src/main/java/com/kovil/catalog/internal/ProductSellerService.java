@@ -67,6 +67,7 @@ public class ProductSellerService {
     products.replaceVariants(id, draft.variants());
     products.replaceSizeChart(id, orEmpty(draft.sizeChart()));
     products.replaceImages(id, orEmpty(draft.images()));
+    events.publishEvent(new ProductDraftSaved(publicId));
     return views.sellerProduct(reload(publicId));
   }
 
@@ -98,6 +99,16 @@ public class ProductSellerService {
     if (patch.variants() != null) {
       products.replaceVariants(row.id(), patch.variants());
     }
+    if (patch.sizeChart() != null) {
+      products.replaceSizeChart(row.id(), patch.sizeChart());
+    }
+    if (patch.images() != null) {
+      products.replaceImages(row.id(), patch.images());
+    }
+    if (patch.titleEn() != null) {
+      products.setEnglishTitle(row.id(), patch.titleEn().strip());
+    }
+    events.publishEvent(new ProductDraftSaved(publicId));
     return views.sellerProduct(reload(publicId));
   }
 
@@ -112,7 +123,8 @@ public class ProductSellerService {
       throw CatalogErrors.conflict("PRICE_LOCKED", "Price is locked by an open period discount");
     }
     ProductPatch asPatch =
-        new ProductPatch(null, null, patch.priceKrw(), patch.compareAtKrw(), null);
+        new ProductPatch(
+            null, null, patch.priceKrw(), patch.compareAtKrw(), null, null, null, null);
     ProductDraftValidator.validatePatch(asPatch, row.priceKrw(), row.compareAtKrw());
     products.updateFields(row.id(), merge(row, asPatch), row.categoryId());
     publishPriceChange(row, asPatch);
@@ -180,6 +192,8 @@ public class ProductSellerService {
   public SellerProduct submit(long sellerUserId, UUID publicId) {
     ProductRow row = owned(publicId, sellerUserId);
     ProductStatus next = row.status().moveTo(ProductStatus.PENDING_REVIEW);
+    ProductDraftValidator.requireMeasurements(products.sizeChart(row.id()));
+    ProductDraftValidator.requireImage(products.images(row.id()));
     Optional<String> violation =
         autoApproval.firstViolation(
             new ProductCheckInput(

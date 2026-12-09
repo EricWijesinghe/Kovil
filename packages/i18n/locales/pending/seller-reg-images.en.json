@@ -1,0 +1,20 @@
+{
+  "seller": {
+    "reg": {
+      "step": {
+        "images": "Photos"
+      },
+      "images": {
+        "hint": "Add https image URLs. The first photo is the representative image; the automatic check needs at least one.",
+        "url": "Photo URL (https)",
+        "add": "Add photo",
+        "remove": "Remove photo",
+        "representative": "Representative"
+      },
+      "error": {
+        "imageRequired": "Add at least one photo.",
+        "imageInvalid": "Every photo must be an https URL."
+      }
+    }
+  }
+}

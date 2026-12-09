@@ -56,6 +56,11 @@ final class ProductDraftValidator {
     long price = p.priceKrw() != null ? p.priceKrw() : currentPrice;
     Long compare = p.compareAtKrw() != null ? p.compareAtKrw() : currentCompare;
     validatePrice(price, compare);
+    validateSizeChart(p.sizeChart());
+    validateImages(p.images());
+    if (p.titleEn() != null) {
+      optionalText(p.titleEn(), MAX_TITLE, "titleEn");
+    }
     if (p.variants() != null) {
       validateVariants(p.variants());
     }
@@ -98,8 +103,34 @@ final class ProductDraftValidator {
       requireText(row.size(), MAX_SIZE, "sizeChart.size");
       require(seen.add(row.size()), "sizeChart duplicate");
       require(
-          nonNegative(row.chestCm()) && nonNegative(row.waistCm()) && nonNegative(row.lengthCm()),
+          nonNegative(row.chestCm())
+              && nonNegative(row.waistCm())
+              && nonNegative(row.lengthCm())
+              && nonNegative(row.shoulderCm())
+              && nonNegative(row.sleeveCm()),
           "sizeChart measurement");
+    }
+  }
+
+  /** s-reg-done: at least one representative image before the automatic check. */
+  static void requireImage(List<String> images) {
+    require(!images.isEmpty(), "images required");
+  }
+
+  /**
+   * S-07: every size row needs chest, length, shoulder and sleeve before submit. An empty chart (no
+   * sizes registered) passes. Checked on the saved rows, not the client's draft. shortcut: an empty
+   * chart is accepted server-side, the wizard still asks for at least one size; require a chart per
+   * category once category rules carry size requirements.
+   */
+  static void requireMeasurements(List<SizeRow> chart) {
+    for (SizeRow row : chart) {
+      require(
+          row.chestCm() != null
+              && row.lengthCm() != null
+              && row.shoulderCm() != null
+              && row.sleeveCm() != null,
+          "sizeChart measurement required");
     }
   }
 

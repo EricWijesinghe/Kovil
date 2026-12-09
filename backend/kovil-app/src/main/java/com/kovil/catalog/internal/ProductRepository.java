@@ -208,16 +208,39 @@ class ProductRepository {
     int sort = 0;
     for (SizeRow row : chart) {
       jdbc.sql(
-              "INSERT INTO size_chart (product_id, size, chest_cm, waist_cm, length_cm, sort)"
-                  + " VALUES (:id, :size, :chest, :waist, :length, :sort)")
+              "INSERT INTO size_chart (product_id, size, chest_cm, waist_cm, length_cm, shoulder_cm,"
+                  + " sleeve_cm, sort) VALUES (:id, :size, :chest, :waist, :length, :shoulder,"
+                  + " :sleeve, :sort)")
           .param("id", productId)
           .param("size", row.size())
           .param("chest", row.chestCm())
           .param("waist", row.waistCm())
           .param("length", row.lengthCm())
+          .param("shoulder", row.shoulderCm())
+          .param("sleeve", row.sleeveCm())
           .param("sort", sort++)
           .update();
     }
+  }
+
+  /**
+   * Seller's own English title (s-reg-5). Blank clears it and the flag, so auto-translation runs
+   * again.
+   */
+  void setEnglishTitle(long productId, String title) {
+    String sql =
+        title.isEmpty()
+            ? "UPDATE products SET translations = translations #- '{en,title}' #- '{en,titleManual}'"
+                + " WHERE id = :id"
+            : """
+              UPDATE products SET translations = jsonb_set(jsonb_set(
+                jsonb_set(coalesce(translations, CAST('{}' AS jsonb)), '{en}',
+                  coalesce(translations -> 'en', CAST('{}' AS jsonb)), true),
+                '{en,title}', to_jsonb(CAST(:title AS text)), true),
+                '{en,titleManual}', CAST('true' AS jsonb), true)
+              WHERE id = :id
+              """;
+    jdbc.sql(sql).param("id", productId).param("title", title).update();
   }
 
   void replaceImages(long productId, List<String> urls) {
@@ -249,7 +272,8 @@ class ProductRepository {
 
   List<SizeRow> sizeChart(long productId) {
     return jdbc.sql(
-            "SELECT size, chest_cm, waist_cm, length_cm FROM size_chart WHERE product_id = :id"
+            "SELECT size, chest_cm, waist_cm, length_cm, shoulder_cm, sleeve_cm FROM size_chart"
+                + " WHERE product_id = :id"
                 + " ORDER BY sort")
         .param("id", productId)
         .query(
@@ -258,7 +282,9 @@ class ProductRepository {
                     rs.getString("size"),
                     rs.getBigDecimal("chest_cm"),
                     rs.getBigDecimal("waist_cm"),
-                    rs.getBigDecimal("length_cm")))
+                    rs.getBigDecimal("length_cm"),
+                    rs.getBigDecimal("shoulder_cm"),
+                    rs.getBigDecimal("sleeve_cm")))
         .list();
   }
 

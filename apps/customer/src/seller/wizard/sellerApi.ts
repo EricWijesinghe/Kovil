@@ -18,6 +18,8 @@ export interface SizeRow {
   chestCm?: number;
   waistCm?: number;
   lengthCm?: number;
+  shoulderCm?: number;
+  sleeveCm?: number;
 }
 
 /** Mirrors openapi.yaml SellerProductDraft. Title is the ko value; no en/price-per-variant fields exist yet. */
@@ -63,6 +65,12 @@ export interface SellerProductPatch {
   brand?: string;
   categoryId?: string;
   fit?: Fit;
+  /** A full chart replaces the saved one; omitted keeps it. */
+  sizeChart?: SizeRow[];
+  /** Seller's own English title; blank clears it so machine translation is used again. */
+  titleEn?: string;
+  /** Photo URLs; a full list replaces the saved one, omitted keeps it. */
+  images?: string[];
 }
 
 export const updateSellerProduct = (token: string | undefined, id: string, body: SellerProductPatch) =>

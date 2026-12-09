@@ -41,8 +41,12 @@ export interface RegDraft {
   /** s-reg-cosmetic: mandatory label text fields and the skin types (cosmetics only). */
   cosmetic: Record<CosmeticKey, string>;
   skinTypes: string[];
-  /** s-reg-3: Korean sizes with cm measurements. Not persisted by the attributes PUT. */
+  /** s-reg-3: Korean sizes with cm measurements. Saved with the draft (create and PATCH). */
   sizeChart: SizeRow[];
+  /** s-reg-4: https image URLs; the first is the representative image. */
+  images: string[];
+  /** s-reg-5: seller's own English name; empty means machine translation. */
+  titleEn: string;
   /** Standard colour code (empty when the free name matches none) and the seller's free name. */
   colorCode: string;
   colorName: string;
@@ -58,12 +62,16 @@ export const emptyCosmetic: Record<CosmeticKey, string> = {
 
 export const emptyRegDraft: RegDraft = {
   title: "", priceKrw: 0, description: "", categoryId: "", categorySlug: "", brand: "", fit: "regular",
-  exposure: emptyExposure, tags: [], cosmetic: emptyCosmetic, skinTypes: [], sizeChart: [], colorCode: "", colorName: "",
+  exposure: emptyExposure, tags: [], cosmetic: emptyCosmetic, skinTypes: [], sizeChart: [], images: [], titleEn: "", colorCode: "", colorName: "",
 };
 
 /** Cosmetics step errors (i18n seller.reg.error.cosmetic.*): one per empty required label. */
 export const cosmeticErrors = (d: RegDraft): string[] =>
   isCosmeticCategory(d.categorySlug) ? COSMETIC_REQUIRED.filter((k) => d.cosmetic[k].trim() === "").map((k) => `cosmetic.${k}`) : [];
+
+/** s-reg-done: the automatic check needs one representative image; URLs must be https (as the legacy wizard). */
+export const imageErrors = (d: RegDraft): string[] =>
+  d.images.length === 0 ? ["imageRequired"] : d.images.some((u) => !/^https:\/\/\S+$/.test(u)) ? ["imageInvalid"] : [];
 
 /** Tags are typed comma-separated; blanks dropped. */
 export const parseTags = (raw: string): string[] => raw.split(",").map((s) => s.trim()).filter((s) => s.length > 0);
@@ -79,6 +87,9 @@ const toPatch = (d: RegDraft): SellerProductPatch => ({
   priceKrw: d.priceKrw,
   fit: d.fit,
   description: d.description,
+  sizeChart: d.sizeChart,
+  images: d.images,
+  titleEn: d.titleEn.trim(),
 });
 
 /** Attributes payload for PUT. Empty groups are dropped; cosmetics only for the beauty category. */
@@ -105,7 +116,7 @@ export async function saveRegDraft(token: string | undefined, productId: string 
   if (!isCreatable(d)) return null;
   const body: SellerProductDraft = {
     title: d.title.trim(), brand: d.brand.trim(), categoryId: d.categoryId, priceKrw: d.priceKrw,
-    fit: d.fit, description: d.description, variants: [],
+    fit: d.fit, description: d.description, variants: [], sizeChart: d.sizeChart, images: d.images,
   };
   return (await createSellerDraft(token, body, idempotencyKey)).id;
 }
