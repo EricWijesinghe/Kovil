@@ -1,11 +1,11 @@
 import { Badge, Button, Field, GlassCard, Txt, color, space } from "@kovil/ui";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { markSellerOrderPreparing, markSellerOrderShipped } from "../../api/commerce";
-import type { SellerOrder } from "../../api/commerceTypes";
+import { markSellerOrderItemShipped, markSellerOrderPreparing, markSellerOrderShipped } from "../../api/commerce";
+import type { OrderItem, SellerOrder } from "../../api/commerceTypes";
 import { useT } from "../../i18n";
 import { useSession } from "../../session/SessionProvider";
-import { canMarkPreparing, deadlineState, validateShipment, type ShipmentDraft } from "../shipment";
+import { canMarkItemShipped, canMarkPreparing, deadlineState, validateShipment, type ShipmentDraft } from "../shipment";
 import { deadlineCounts } from "./logic";
 import { useSellerAction } from "../useSellerAction";
 
@@ -62,8 +62,39 @@ function ShipRow({ order, onChanged }: { order: SellerOrder; onChanged: () => vo
         onChangeText={(trackingNo) => setDraft({ ...draft, trackingNo })} autoCapitalize="characters" />
       <Button label={t("sellerDash.ship.ship")} icon="send-outline" busy={busy} onPress={ship} />
       {failed ? <Txt variant="caption" tone={color.danger}>{t("sellerDash.ship.failed")}</Txt> : null}
+      {order.items.filter((i) => canMarkItemShipped(order, i)).map((i) => (
+        <ItemShipRow key={i.id} orderId={order.id} item={i} onChanged={onChanged} />
+      ))}
     </GlassCard>
   );
 }
 
-const styles = StyleSheet.create({ list: { gap: space.md } });
+/** One line on its own waybill, for orders whose items leave in separate parcels. */
+function ItemShipRow({ orderId, item, onChanged }: { orderId: string; item: OrderItem; onChanged: () => void }) {
+  const { t } = useT();
+  const { token } = useSession();
+  const [draft, setDraft] = useState<ShipmentDraft>(EMPTY_DRAFT);
+  const [errors, setErrors] = useState<Partial<Record<keyof ShipmentDraft, string>>>({});
+  const { busy, failed, run } = useSellerAction(onChanged);
+
+  const ship = () => {
+    const found = validateShipment(draft);
+    setErrors(found);
+    if (!token || Object.keys(found).length > 0) return;
+    void run(() => markSellerOrderItemShipped(token, orderId, item.id, { carrierCode: draft.carrierCode.trim(), trackingNo: draft.trackingNo.trim() }));
+  };
+
+  return (
+    <View style={styles.item}>
+      <Txt variant="caption">{item.productTitle} · {item.size} / {item.color} × {item.qty}</Txt>
+      <Field label={t("sellerDash.ship.carrier")} value={draft.carrierCode} error={errors.carrierCode ? t(errors.carrierCode) : undefined}
+        onChangeText={(carrierCode) => setDraft({ ...draft, carrierCode })} autoCapitalize="none" />
+      <Field label={t("sellerDash.ship.tracking")} value={draft.trackingNo} error={errors.trackingNo ? t(errors.trackingNo) : undefined}
+        onChangeText={(trackingNo) => setDraft({ ...draft, trackingNo })} autoCapitalize="characters" />
+      <Button label={t("sellerDash.ship.ship")} icon="send-outline" busy={busy} onPress={ship} />
+      {failed ? <Txt variant="caption" tone={color.danger}>{t("sellerDash.ship.failed")}</Txt> : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({ list: { gap: space.md }, item: { gap: space.sm } });

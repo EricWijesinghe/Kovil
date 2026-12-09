@@ -95,6 +95,17 @@ public class SellerOrderController {
     return service.markShipped(Actor.from(authentication).userId(), id, request);
   }
 
+  /** One line ships on its own waybill; the group turns SHIPPED once all its lines have shipped. */
+  @PostMapping("/{id}/items/{lineId}/shipment")
+  @PreAuthorize(WRITE)
+  public SellerOrder itemShipped(
+      Authentication authentication,
+      @PathVariable UUID id,
+      @PathVariable UUID lineId,
+      @RequestBody ShipmentRequest request) {
+    return service.markItemShipped(Actor.from(authentication).userId(), id, lineId, request);
+  }
+
   @GetMapping("/cancel-requests")
   @PreAuthorize(READ)
   public List<CancelRequest> cancelRequests(Authentication authentication) {

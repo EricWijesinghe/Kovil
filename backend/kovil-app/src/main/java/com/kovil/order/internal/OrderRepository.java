@@ -3,6 +3,7 @@ package com.kovil.order.internal;
 import com.kovil.order.api.OrderDtos.AdminOrderItem;
 import com.kovil.order.internal.OrderRows.LabelRow;
 import com.kovil.order.internal.OrderRows.LineRow;
+import com.kovil.order.internal.OrderRows.LineStatus;
 import com.kovil.order.internal.OrderRows.NewLine;
 import com.kovil.order.internal.OrderRows.OrderRow;
 import com.kovil.order.internal.OrderRows.PackingKey;
@@ -24,6 +25,12 @@ class OrderRepository {
   private static final String ORDER_COLUMNS =
       "o.id, o.order_no, o.buyer_id, o.status, o.items_krw, o.discount_krw, o.shipping_krw,"
           + " o.total_krw, o.reservation_expires_at, o.created_at, o.paid_at";
+
+  /** A line's own status once shipped alone; a delivered or confirmed group carries its lines. */
+  private static final String ITEM_STATUS =
+      "CASE WHEN so.status IN ('DELIVERED','PURCHASE_CONFIRMED') OR ol.status IS NULL"
+          + " THEN so.status ELSE ol.status END";
+
   private static final String SELLER_COLUMNS =
       "so.id, so.order_id, so.seller_id, so.status, so.subtotal_krw, so.carrier_code,"
           + " so.tracking_no, so.shipped_at,"
@@ -53,12 +60,13 @@ class OrderRepository {
       long shipping,
       long points,
       long total,
-      Instant expires) {
+      Instant expires,
+      String deliveryMessageKo) {
     jdbc.sql(
             "INSERT INTO orders (id, order_no, buyer_id, address_id, status, items_krw, discount_krw,"
-                + " shipping_krw, points_krw, total_krw, reservation_expires_at) VALUES (:id, :no,"
-                + " :buyer, :addr, 'PENDING_PAYMENT', :items, :discount, :shipping, :points, :total,"
-                + " :exp)")
+                + " shipping_krw, points_krw, total_krw, reservation_expires_at, delivery_message_ko)"
+                + " VALUES (:id, :no, :buyer, :addr, 'PENDING_PAYMENT', :items, :discount, :shipping,"
+                + " :points, :total, :exp, :msg)")
         .param("id", id)
         .param("no", orderNo)
         .param("buyer", buyerId)
@@ -69,6 +77,7 @@ class OrderRepository {
         .param("points", points)
         .param("total", total)
         .param("exp", Timestamp.from(expires))
+        .param("msg", deliveryMessageKo)
         .update();
   }
 
@@ -261,8 +270,9 @@ class OrderRepository {
   /** Recipients of the other seller groups already carrying this waybill. */
   List<PackingKey> trackingOwners(String carrierCode, String trackingNo, UUID exceptId) {
     return jdbc.sql(
-            "SELECT o.buyer_id, o.address_id FROM seller_orders so JOIN orders o ON o.id = so.order_id"
-                + " WHERE so.carrier_code = :carrier AND so.tracking_no = :tracking AND so.id <> :id")
+            "SELECT o.buyer_id, o.address_id FROM order_lines ol JOIN orders o ON o.id = ol.order_id"
+                + " WHERE ol.carrier_code = :carrier AND ol.tracking_no = :tracking"
+                + " AND ol.seller_order_id <> :id")
         .param("carrier", carrierCode)
         .param("tracking", trackingNo)
         .param("id", exceptId)
@@ -273,7 +283,7 @@ class OrderRepository {
   /** Seller groups still to ship, oldest first. Only the fields a courier label needs. */
   List<LabelRow> labelRows(long sellerId, int limit) {
     return jdbc.sql(
-            "SELECT so.id, o.buyer_id, o.address_id FROM seller_orders so"
+            "SELECT so.id, o.buyer_id, o.address_id, o.delivery_message_ko FROM seller_orders so"
                 + " JOIN orders o ON o.id = so.order_id"
                 + " WHERE so.seller_id = :seller AND so.status IN ('PAID', 'PREPARING')"
                 + " ORDER BY so.created_at LIMIT :limit")
@@ -284,7 +294,8 @@ class OrderRepository {
                 new LabelRow(
                     rs.getObject("id", UUID.class),
                     rs.getLong("buyer_id"),
-                    rs.getObject("address_id", UUID.class)))
+                    rs.getObject("address_id", UUID.class),
+                    rs.getString("delivery_message_ko")))
         .list();
   }
 
@@ -292,12 +303,35 @@ class OrderRepository {
     return new PackingKey(rs.getLong("buyer_id"), rs.getObject("address_id", UUID.class));
   }
 
+  /** Lines on the group waybill go back to following the group; per-item waybills stay. */
   void clearShipment(UUID id) {
+    jdbc.sql(
+            "UPDATE order_lines SET status = NULL, carrier_code = NULL, tracking_no = NULL, shipped_at = NULL"
+                + " WHERE seller_order_id = :id AND status = 'SHIPPED'"
+                + " AND tracking_no = (SELECT tracking_no FROM seller_orders WHERE id = :id)")
+        .param("id", id)
+        .update();
     jdbc.sql(
             "UPDATE seller_orders SET status = 'PREPARING', carrier_code = NULL, tracking_no = NULL,"
                 + " shipped_at = NULL, version = version + 1, updated_at = now() WHERE id = :id")
         .param("id", id)
         .update();
+  }
+
+  /** Effective status of every line in a seller group, for the item-to-group rollup. */
+  List<LineStatus> groupLineStatuses(UUID sellerOrderId) {
+    return jdbc.sql(
+            "SELECT ol.id, "
+                + ITEM_STATUS
+                + " AS item_status FROM order_lines ol JOIN seller_orders so ON so.id = ol.seller_order_id"
+                + " WHERE ol.seller_order_id = :gid ORDER BY ol.id")
+        .param("gid", sellerOrderId)
+        .query(
+            (rs, n) ->
+                new LineStatus(
+                    rs.getObject("id", UUID.class),
+                    OrderState.valueOf(rs.getString("item_status"))))
+        .list();
   }
 
   void updateSellerOrderStatus(UUID id, OrderState status) {
@@ -309,7 +343,15 @@ class OrderRepository {
         .update();
   }
 
+  /** Whole-group ship: lines not already shipped alone take the group waybill. */
   void setShipment(UUID id, String carrierCode, String trackingNo) {
+    jdbc.sql(
+            "UPDATE order_lines SET status = 'SHIPPED', carrier_code = :carrier, tracking_no = :tracking,"
+                + " shipped_at = now() WHERE seller_order_id = :id AND status IS NULL")
+        .param("carrier", carrierCode)
+        .param("tracking", trackingNo)
+        .param("id", id)
+        .update();
     jdbc.sql(
             "UPDATE seller_orders SET status = 'SHIPPED', carrier_code = :carrier,"
                 + " tracking_no = :tracking, shipped_at = now(), version = version + 1, updated_at = now()"
@@ -320,11 +362,26 @@ class OrderRepository {
         .update();
   }
 
+  /** One line ships on its own waybill. The caller has checked the line is still open. */
+  void setItemShipment(UUID lineId, String carrierCode, String trackingNo) {
+    jdbc.sql(
+            "UPDATE order_lines SET status = 'SHIPPED', carrier_code = :carrier, tracking_no = :tracking,"
+                + " shipped_at = now() WHERE id = :id AND status IS NULL")
+        .param("carrier", carrierCode)
+        .param("tracking", trackingNo)
+        .param("id", lineId)
+        .update();
+  }
+
   List<LineRow> lines(UUID orderId) {
     return jdbc.sql(
             "SELECT ol.id, ol.seller_order_id, ol.sku_public_id, p.public_id AS product_public_id,"
-                + " ol.product_title, ol.size, ol.color, ol.qty, ol.unit_price_krw, ol.line_total_krw"
-                + " FROM order_lines ol JOIN product_variant v ON v.id = ol.sku_id"
+                + " ol.product_title, ol.size, ol.color, ol.qty, ol.unit_price_krw, ol.line_total_krw,"
+                + " "
+                + ITEM_STATUS
+                + " AS item_status, ol.carrier_code, ol.tracking_no, ol.shipped_at"
+                + " FROM order_lines ol JOIN seller_orders so ON so.id = ol.seller_order_id"
+                + " JOIN product_variant v ON v.id = ol.sku_id"
                 + " JOIN products p ON p.id = v.product_id"
                 + " WHERE ol.order_id = :oid ORDER BY ol.id")
         .param("oid", orderId)
@@ -340,7 +397,11 @@ class OrderRepository {
                     rs.getString("color"),
                     rs.getInt("qty"),
                     rs.getLong("unit_price_krw"),
-                    rs.getLong("line_total_krw")))
+                    rs.getLong("line_total_krw"),
+                    OrderState.valueOf(rs.getString("item_status")),
+                    rs.getString("carrier_code"),
+                    rs.getString("tracking_no"),
+                    instant(rs, "shipped_at")))
         .list();
   }
 
