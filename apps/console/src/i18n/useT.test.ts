@@ -7,8 +7,14 @@ describe("console locale default", () => {
     vi.resetModules();
   });
 
-  it("opens in Korean on a first visit", async () => {
+  it("opens in English on a first visit (owner rule: English default UI)", async () => {
     vi.stubGlobal("localStorage", memoryStorage());
+    const { LOCALE } = await import("./useT");
+    expect(LOCALE).toBe("en");
+  });
+
+  it("keeps a Korean choice a visitor stored", async () => {
+    vi.stubGlobal("localStorage", memoryStorage({ "kovil.locale.v1": "ko" }));
     const { LOCALE } = await import("./useT");
     expect(LOCALE).toBe("ko");
   });
