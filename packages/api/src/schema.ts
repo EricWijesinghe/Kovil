@@ -5204,9 +5204,17 @@ export interface components {
             displayName: string;
             /** @description Last 4 digits only; never the full number */
             phoneMasked: string | null;
+            /** @description First character and domain only; never the full address */
+            emailMasked?: string | null;
             roles: components["schemas"]["Role"][];
             /** @enum {string} */
             status: "ACTIVE" | "SUSPENDED" | "LOCKED" | "DELETED";
+            /** @description TOTP enrolled and confirmed */
+            twoFactorEnabled?: boolean;
+            /** @description Latest audit action of this account within 90 days */
+            lastAction?: string | null;
+            /** Format: date-time */
+            lastActionAt?: string | null;
         };
         AdminUserPage: components["schemas"]["CursorPageInfo"] & {
             items: components["schemas"]["AdminUserItem"][];
