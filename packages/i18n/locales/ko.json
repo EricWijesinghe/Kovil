@@ -2549,7 +2549,8 @@
     "title": "수수료",
     "tab": {
       "commission": "판매수수료",
-      "payment": "결제수수료"
+      "payment": "결제수수료",
+      "history": "요율 이력"
     },
     "defaultRate": "기본 (전체 카테고리)",
     "categoryLabel": "카테고리 #{id}",

@@ -2549,7 +2549,8 @@
     "title": "Fees",
     "tab": {
       "commission": "Sales commission",
-      "payment": "Payment fee"
+      "payment": "Payment fee",
+      "history": "Rate history"
     },
     "defaultRate": "Default (all categories)",
     "categoryLabel": "Category #{id}",
