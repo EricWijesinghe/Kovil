@@ -61,7 +61,7 @@ public final class ChatDtos {
       String body,
       String originalBody,
       List<ChatPhotoView> photos,
-      /** Posted by Kovil staff after joining the thread. The UI shows the Kovil admin label. */
+      /** Posted by Kovil staff after joining the thread. The UI shows the Kovil Support label. */
       boolean fromAdmin,
       Instant createdAt) {}
 }

@@ -10,12 +10,16 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.kovil.audit.AuditEvent;
+import com.kovil.audit.AuditWriter;
 import com.kovil.chat.api.ChatDtos;
 import com.kovil.chat.api.ChatDtos.ChatPhotoView;
 import com.kovil.chat.api.ChatDtos.MessageView;
 import com.kovil.chat.api.ChatEvents.AdminJoinedChat;
 import com.kovil.media.api.MediaApi;
 import com.kovil.media.api.MediaPurpose;
+import com.kovil.shared.security.Actor;
+import com.kovil.shared.security.Role;
 import com.kovil.shared.web.ApiException;
 import com.kovil.translation.api.TranslationApi;
 import com.kovil.translation.api.TranslationResult;
@@ -23,6 +27,7 @@ import com.kovil.translation.api.TranslationResult.Outcome;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -42,6 +47,8 @@ class ChatServiceTest {
   private TranslationApi translations;
   private ChatService service;
   private ApplicationEventPublisher events;
+  private AuditWriter audit;
+  private static final Actor STAFF = new Actor(99L, Set.of(Role.STAFF));
 
   @BeforeEach
   void setUp() {
@@ -49,7 +56,8 @@ class ChatServiceTest {
     media = mock(MediaApi.class);
     translations = mock(TranslationApi.class);
     events = mock(ApplicationEventPublisher.class);
-    service = new ChatService(repo, events, media, translations);
+    audit = mock(AuditWriter.class);
+    service = new ChatService(repo, events, media, translations, audit);
     when(repo.findThread(threadId))
         .thenReturn(Optional.of(new ChatThread(threadId, BUYER, SELLER)));
     when(repo.insertMessage(any(), any(), anyLong(), any())).thenReturn(AT);
@@ -194,10 +202,11 @@ class ChatServiceTest {
     when(repo.hasAdminMessage(threadId)).thenReturn(false);
     when(repo.insertAdminMessage(any(), any(), anyLong(), any())).thenReturn(AT);
 
-    MessageView sent = service.sendAsAdmin(99L, threadId, "We are looking into it.");
+    MessageView sent = service.sendAsAdmin(STAFF, threadId, "We are looking into it.");
 
     assertThat(sent.fromAdmin()).isTrue();
     verify(events).publishEvent(new AdminJoinedChat(threadId, SELLER, 99L, AT));
+    verify(audit).append(any(AuditEvent.class));
   }
 
   @Test
@@ -205,7 +214,7 @@ class ChatServiceTest {
     when(repo.hasAdminMessage(threadId)).thenReturn(true);
     when(repo.insertAdminMessage(any(), any(), anyLong(), any())).thenReturn(AT);
 
-    service.sendAsAdmin(99L, threadId, "Update: refund issued.");
+    service.sendAsAdmin(STAFF, threadId, "Update: refund issued.");
 
     verify(events, never()).publishEvent(any(AdminJoinedChat.class));
   }
@@ -215,8 +224,9 @@ class ChatServiceTest {
     UUID missing = UUID.randomUUID();
     when(repo.findThread(missing)).thenReturn(Optional.empty());
 
-    assertThatThrownBy(() -> service.sendAsAdmin(99L, missing, "hello"))
+    assertThatThrownBy(() -> service.sendAsAdmin(STAFF, missing, "hello"))
         .isInstanceOf(ApiException.class);
     verify(repo, never()).insertAdminMessage(any(), any(), anyLong(), any());
+    verify(audit, never()).append(any());
   }
 }

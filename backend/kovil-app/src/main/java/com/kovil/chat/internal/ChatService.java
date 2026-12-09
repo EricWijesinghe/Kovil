@@ -1,5 +1,7 @@
 package com.kovil.chat.internal;
 
+import com.kovil.audit.AuditEvent;
+import com.kovil.audit.AuditWriter;
 import com.kovil.chat.api.ChatDtos.ChatPhotoView;
 import com.kovil.chat.api.ChatDtos.MessageView;
 import com.kovil.chat.api.ChatDtos.OpenThreadRequest;
@@ -10,6 +12,7 @@ import com.kovil.chat.api.ChatEvents.ThreadOpened;
 import com.kovil.media.api.MediaApi;
 import com.kovil.media.api.MediaPurpose;
 import com.kovil.shared.id.Ids;
+import com.kovil.shared.security.Actor;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
 import com.kovil.translation.api.TranslationApi;
@@ -46,16 +49,19 @@ public class ChatService {
   private final ApplicationEventPublisher events;
   private final MediaApi media;
   private final TranslationApi translations;
+  private final AuditWriter audit;
 
   ChatService(
       ChatRepository repo,
       ApplicationEventPublisher events,
       MediaApi media,
-      TranslationApi translations) {
+      TranslationApi translations,
+      AuditWriter audit) {
     this.repo = repo;
     this.events = events;
     this.media = media;
     this.translations = translations;
+    this.audit = audit;
   }
 
   /** C-32: the newest-message preview is translated for the reader, like the bubbles. */
@@ -217,11 +223,13 @@ public class ChatService {
   }
 
   /**
-   * Kovil admin posts into a seller or buyer thread. The first admin message joins the admin to the
-   * thread and tells the seller. Admin posts do not start the seller reply clock.
+   * Kovil support posts into a thread it joined (S-30, A-15): flagged from_admin so both apps show
+   * the Kovil Support label, and audit-logged. The first post tells the seller support joined.
+   * Admin posts do not start the seller reply clock.
    */
   @Transactional
-  public MessageView sendAsAdmin(long adminId, UUID threadId, String rawBody) {
+  public MessageView sendAsAdmin(Actor actor, UUID threadId, String rawBody) {
+    long adminId = actor.userId();
     ChatThread thread = repo.findThread(threadId).orElseThrow(ChatService::notFound);
     String body = ChatMessageBody.normalize(rawBody, false);
     boolean firstJoin = !repo.hasAdminMessage(threadId);
@@ -230,6 +238,16 @@ public class ChatService {
     if (firstJoin) {
       events.publishEvent(new AdminJoinedChat(threadId, thread.sellerId(), adminId, sentAt));
     }
+    audit.append(
+        new AuditEvent(
+            adminId,
+            actor.highestRole().orElse(null),
+            "chat.admin.message",
+            "chat_thread",
+            threadId.toString(),
+            null,
+            null,
+            "{\"messageId\":\"" + messageId + "\"}"));
     return new MessageView(messageId, threadId, adminId, body, null, List.of(), true, sentAt);
   }
 

@@ -188,7 +188,7 @@ class ChatRepository {
     return insert(messageId, threadId, senderId, body, false);
   }
 
-  /** Kovil staff post in a thread they joined. Shown with the Kovil admin label. */
+  /** Kovil staff post in a thread they joined. Shown with the Kovil Support label. */
   Instant insertAdminMessage(UUID messageId, UUID threadId, long adminId, String body) {
     return insert(messageId, threadId, adminId, body, true);
   }
