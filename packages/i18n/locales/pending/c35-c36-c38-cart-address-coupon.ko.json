@@ -10,7 +10,8 @@
     "itemsCount": "상품 ({count})",
     "estimatedTotal": "예상 결제 금액",
     "checkoutCount": "결제하기 ({count})",
-    "removeSoldOutFirst": "품절 상품을 삭제해야 결제할 수 있어요."
+    "removeSoldOutFirst": "품절 상품을 삭제해야 결제할 수 있어요.",
+    "shippingFee": "배송비 {amount}"
   },
   "promo": {
     "checkout": {
@@ -29,6 +30,10 @@
     "langKo": "한국어",
     "searchHint": "영어 또는 한국어로 입력하세요: 도로명, 건물, 지역.",
     "setDefault": "기본 배송지로 설정",
-    "koRoadHint": "한국 배송에는 한글 도로명 주소가 필요해요. 한국어로 검색해 주세요."
+    "koRoadHint": "한국 배송에는 한글 도로명 주소가 필요해요. 한국어로 검색해 주세요.",
+    "noResults": "검색 결과가 없어요. 다른 단어로 검색해 보세요."
+  },
+  "shop": {
+    "viewCart": "장바구니 보기"
   }
 }

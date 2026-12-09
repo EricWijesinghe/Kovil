@@ -114,6 +114,14 @@ class ChatRepository {
   }
 
   /** Newest {@code limit} messages, returned oldest first. */
+  /** Threads attached to an order (claim history for staff). */
+  List<UUID> threadIdsForOrder(UUID orderId) {
+    return jdbc.sql("SELECT id FROM chat_thread WHERE order_id = :orderId ORDER BY id")
+        .param("orderId", orderId)
+        .query(UUID.class)
+        .list();
+  }
+
   List<MessageView> listMessages(UUID threadId, int limit) {
     return jdbc.sql(
             """

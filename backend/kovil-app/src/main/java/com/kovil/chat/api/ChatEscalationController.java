@@ -16,16 +16,20 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Admin queue of chat threads escalated after a missed 24-business-hour seller reply, and the admin
- * join: read and reply inside an escalated thread only (C-34).
+ * Staff chat oversight: the overdue-reply queue (C-34), the admin join (read and reply inside an
+ * escalated thread only, C-34) and read-only history of any thread or order for claim mediation
+ * (A-15, A-16).
  */
 @RestController
-@RequestMapping("/v1/admin/chat/escalations")
+@RequestMapping("/v1/admin/chat")
 public class ChatEscalationController {
+
+  private static final String READ = "hasAuthority('" + ChatPermissions.ESCALATION_READ + "')";
 
   private final ReplyDeadlineService service;
   private final ChatService chat;
@@ -35,19 +39,23 @@ public class ChatEscalationController {
     this.chat = chat;
   }
 
-  @GetMapping
-  @PreAuthorize("hasAuthority('" + ChatPermissions.ESCALATION_READ + "')")
+  /** Admin queue of chat threads escalated after a missed 24-business-hour seller reply. */
+  @GetMapping("/escalations")
+  @PreAuthorize(READ)
   public List<ChatEscalationView> list() {
     return service.escalations();
   }
 
-  @GetMapping("/{threadId}/messages")
-  @PreAuthorize("hasAuthority('" + ChatPermissions.ESCALATION_READ + "')")
-  public List<MessageView> messages(@PathVariable("threadId") UUID threadId) {
-    return chat.listEscalatedMessages(threadId);
+  /** Join view of one thread: messages with the original text kept next to the translation. */
+  @GetMapping("/escalations/{threadId}/messages")
+  @PreAuthorize(READ)
+  public List<MessageView> threadMessages(
+      @PathVariable("threadId") UUID threadId,
+      @RequestParam(name = "lang", required = false) String lang) {
+    return chat.adminMessages(threadId, lang);
   }
 
-  @PostMapping("/{threadId}/messages")
+  @PostMapping("/escalations/{threadId}/messages")
   @ResponseStatus(HttpStatus.CREATED)
   @PreAuthorize("hasAuthority('" + ChatPermissions.ADMIN_WRITE + "')")
   public MessageView reply(
@@ -55,5 +63,14 @@ public class ChatEscalationController {
       @PathVariable("threadId") UUID threadId,
       @Valid @RequestBody AdminReplyRequest request) {
     return chat.adminReply(Actor.from(authentication).userId(), threadId, request.body());
+  }
+
+  /** Claim history: every thread on the order, same translation rule as the join view. */
+  @GetMapping("/orders/{orderId}/messages")
+  @PreAuthorize(READ)
+  public List<MessageView> orderMessages(
+      @PathVariable("orderId") UUID orderId,
+      @RequestParam(name = "lang", required = false) String lang) {
+    return chat.adminMessagesForOrder(orderId, lang);
   }
 }

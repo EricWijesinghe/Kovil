@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { inlineStockVariant, MAX_STOCK, parseKrwInput, parseStockInput, saleToggle } from "./quickEdit";
+import { MAX_STOCK, parseKrwInput, parseStockInput, saleToggle } from "./quickEdit";
 
 describe("parseKrwInput", () => {
   it("accepts a positive whole amount and trims spaces", () => {
@@ -19,20 +19,6 @@ describe("parseStockInput", () => {
 
   it.each(["-1", "1.5", String(MAX_STOCK + 1), ""])("rejects %j", (text) => {
     expect(parseStockInput(text)).toBeNull();
-  });
-});
-
-describe("inlineStockVariant", () => {
-  it("returns the only option of a single-option product", () => {
-    expect(inlineStockVariant([{ id: "v1", stock: 3 }])).toEqual({ id: "v1", stock: 3 });
-  });
-
-  it("returns null for a multi-option product so the options screen edits it", () => {
-    expect(inlineStockVariant([{ id: "v1", stock: 3 }, { id: "v2", stock: 0 }])).toBeNull();
-  });
-
-  it("returns null when the product has no options", () => {
-    expect(inlineStockVariant([])).toBeNull();
   });
 });
 

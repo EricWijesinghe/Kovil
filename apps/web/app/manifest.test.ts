@@ -17,8 +17,9 @@ describe("web app manifest (C-01 install)", () => {
     expect(m.background_color).toBe("#FFFFFF");
   });
 
-  it("ships at least one icon with a real type", () => {
-    expect(m.icons?.length).toBeGreaterThan(0);
-    expect(m.icons?.[0]?.type).toBe("image/svg+xml");
+  it("ships 192 and 512 PNG icons for installability", () => {
+    const png = (size: string) => m.icons?.find((i) => i.sizes === size && i.type === "image/png");
+    expect(png("192x192")?.src).toBe("/icon-192.png");
+    expect(png("512x512")?.src).toBe("/icon-512.png");
   });
 });

@@ -8,24 +8,26 @@ export interface ChatEscalation {
   replyDueAt: string | null;
   delayedAt: string;
   lastMessageAt: string | null;
+  sellerPublicId: string | null;
 }
 
-/** One thread message as the admin sees it: raw text, no translation (C-34). */
-export interface EscalatedMessage {
+/** Shape follows MessageView: body is the reader's text, originalBody is kept when translated. */
+export interface ChatMessage {
   id: string;
+  threadId: string;
   senderId: number;
   body: string;
-  fromAdmin: boolean;
+  originalBody: string | null;
+  photos: { mediaId: string; url: string | null }[];
   createdAt: string;
 }
 
-/** Admin escalation queue and the admin join. The server enforces the permission on every call. */
+/** Admin escalation queue and read-only chat history. The server enforces chat:escalation:read on every call. */
 export const createChatEscalationApi = (client: ApiClient) => ({
   list: () => client.get<ChatEscalation[]>("/v1/admin/chat/escalations"),
-  messages: (threadId: string) =>
-    client.get<EscalatedMessage[]>(`/v1/admin/chat/escalations/${encodeURIComponent(threadId)}/messages`),
-  reply: (threadId: string, body: string) =>
-    client.send<EscalatedMessage>("POST", `/v1/admin/chat/escalations/${encodeURIComponent(threadId)}/messages`, { body }),
+  threadMessages: (threadId: string, lang: string) =>
+    client.get<ChatMessage[]>(`/v1/admin/chat/escalations/${threadId}/messages`, { lang }),
+  orderMessages: (orderId: string, lang: string) => client.get<ChatMessage[]>(`/v1/admin/chat/orders/${orderId}/messages`, { lang }),
 });
 
 export type ChatEscalationApi = ReturnType<typeof createChatEscalationApi>;

@@ -84,6 +84,39 @@ class ChatServiceTest {
   }
 
   @Test
+  void staffJoinViewTranslatesWithoutMembership() {
+    MessageView reply = sellerReply(KO_TEXT);
+    when(repo.listMessages(threadId, ChatService.MESSAGE_LIMIT)).thenReturn(List.of(reply));
+    when(translations.translate(KO_TEXT, "en"))
+        .thenReturn(new TranslationResult(EN_TEXT, Outcome.TRANSLATED));
+
+    MessageView shown = service.adminMessages(threadId, "en").getFirst();
+
+    assertThat(shown.body()).isEqualTo(EN_TEXT);
+    assertThat(shown.originalBody()).isEqualTo(KO_TEXT);
+  }
+
+  @Test
+  void staffJoinViewOfUnknownThreadIsNotFound() {
+    UUID missing = UUID.randomUUID();
+    when(repo.findThread(missing)).thenReturn(Optional.empty());
+
+    assertThatThrownBy(() -> service.adminMessages(missing, "en")).isInstanceOf(ApiException.class);
+  }
+
+  @Test
+  void staffOrderHistoryReadsEveryThreadOnTheOrder() {
+    UUID orderId = UUID.randomUUID();
+    when(repo.threadIdsForOrder(orderId)).thenReturn(List.of(threadId));
+    when(repo.listMessages(threadId, ChatService.MESSAGE_LIMIT))
+        .thenReturn(List.of(sellerReply(EN_TEXT)));
+    when(translations.translate(EN_TEXT, "en"))
+        .thenReturn(new TranslationResult(EN_TEXT, Outcome.FALLBACK_ORIGINAL));
+
+    assertThat(service.adminMessagesForOrder(orderId, "en")).hasSize(1);
+  }
+
+  @Test
   void lastMessagePreviewFromSellerIsTranslated() {
     ChatDtos.ThreadView thread =
         new ChatDtos.ThreadView(
