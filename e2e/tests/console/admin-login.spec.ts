@@ -31,6 +31,16 @@ test.describe("admin login", () => {
   test("signed-out staff reach the email step, then the 2FA prompt", async ({ page }) => {
     await page.route("**/v1/admin/me", (route) => cors(route, 401, { code: "UNAUTHENTICATED" }));
     await page.addInitScript(() => localStorage.setItem("kovil.locale.v1", "en"));
+    // Turnstile: public config carries the site key; the Cloudflare script is stubbed to answer at once.
+    await page.route("**/v1/config/public**", (route) =>
+      cors(route, 200, { version: 1, settings: { "integrations.turnstile.site_key": "1x00000000000000000000AA" }, flags: {} }),
+    );
+    await page.route("https://challenges.cloudflare.com/**", (route) =>
+      route.fulfill({
+        contentType: "text/javascript",
+        body: "window.turnstile={render:function(el,o){setTimeout(function(){o.callback('e2e-token')});return 'w'},remove:function(){}};",
+      }),
+    );
     await page.route("**/v1/admin/auth/challenge", (route) =>
       cors(route, 200, { challengeId: "challenge-1", passkey: null, totpAllowed: true }),
     );

@@ -36,7 +36,8 @@ const adopt = (session: StaffSession): StaffSession => {
 
 export const createAdminApi = (api: ApiClient) => ({
   me: () => api.get<AdminMeDto>("/v1/admin/me").then(toMe),
-  challenge: (email: string) => api.send<LoginChallenge>("POST", "/v1/admin/auth/challenge", { email }),
+  challenge: (email: string, turnstileToken: string) =>
+    api.send<LoginChallenge>("POST", "/v1/admin/auth/challenge", { email, turnstileToken }),
   passkeyVerify: (challengeId: string, credential: unknown) =>
     api.send<StaffSession>("POST", "/v1/admin/auth/passkey", { challengeId, credential }).then(adopt),
   totpVerify: (challengeId: string, code: string) =>
