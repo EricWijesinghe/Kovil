@@ -18,8 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Grants DEVELOPER to the configured account, once, and only when every gate holds: the bootstrap
  * is armed (token set), the sign-in proves the inbox (email OTP), the presented token matches, the
- * account has TOTP or a passkey, and no DEVELOPER exists yet. Each grant is audited and logged as a
- * security alarm.
+ * account has TOTP or a passkey, and no DEVELOPER exists yet. When only MFA is missing, the sign-in
+ * gets an enrollment-only session instead. Each grant and enrollment session is audited and logged
+ * as a security alarm. The token is never logged or audited.
  */
 @Component
 @EnableConfigurationProperties(DeveloperBootstrapProperties.class)
@@ -27,6 +28,7 @@ class DeveloperBootstrap {
 
   private static final Logger log = LoggerFactory.getLogger(DeveloperBootstrap.class);
   static final String ACTION = "role.bootstrap_granted";
+  static final String ENROLL_ACTION = "role.bootstrap_enrollment_session";
 
   private final DeveloperBootstrapProperties props;
   private final UserAccounts accounts;
@@ -52,35 +54,45 @@ class DeveloperBootstrap {
    */
   @Transactional
   boolean grantIfEligible(UserAccount user, LoginEvents.Method method, String presentedToken) {
-    if (!isArmed() || method != LoginEvents.Method.EMAIL_OTP) {
-      return false;
-    }
-    if (!tokenMatches(presentedToken) || !isConfiguredAccount(user)) {
-      return false;
-    }
-    if (user.roles().contains(Role.DEVELOPER) || accounts.anyHolds(Role.DEVELOPER)) {
-      return false;
-    }
-    if (!hasMfa(user.id())) {
-      log.info("DEVELOPER bootstrap pending: enrol a passkey or TOTP, then sign in again");
+    if (!gatesHold(user, method, presentedToken) || !hasMfa(user.id())) {
       return false;
     }
     if (!accounts.grantRoleIfAbsent(user.id(), Role.DEVELOPER)) {
       return false;
     }
     accounts.updateName(user.publicId(), props.displayName());
-    audit.append(
-        new AuditEvent(
-            user.id(),
-            null,
-            ACTION,
-            "user",
-            user.publicId().toString(),
-            null,
-            null,
-            "{\"role\":\"DEVELOPER\"}"));
+    auditFor(user, ACTION, "{\"role\":\"DEVELOPER\"}");
     log.warn("SECURITY ALARM: DEVELOPER bootstrap granted to user id={}", user.id());
     return true;
+  }
+
+  /**
+   * True when every grant gate holds except MFA: the caller then issues an enrollment-only session
+   * so the owner can enrol TOTP, and the next sign-in with the token grants. Audited.
+   */
+  boolean enrollmentEligible(UserAccount user, LoginEvents.Method method, String presentedToken) {
+    if (!gatesHold(user, method, presentedToken) || hasMfa(user.id())) {
+      return false;
+    }
+    auditFor(user, ENROLL_ACTION, "{\"scope\":\"" + TokenService.ENROLL_SCOPE + "\"}");
+    log.warn("SECURITY ALARM: DEVELOPER bootstrap enrollment session for user id={}", user.id());
+    return true;
+  }
+
+  private boolean gatesHold(UserAccount user, LoginEvents.Method method, String presentedToken) {
+    if (!isArmed() || method != LoginEvents.Method.EMAIL_OTP) {
+      return false;
+    }
+    if (!tokenMatches(presentedToken) || !isConfiguredAccount(user)) {
+      return false;
+    }
+    return !user.roles().contains(Role.DEVELOPER) && !accounts.anyHolds(Role.DEVELOPER);
+  }
+
+  private void auditFor(UserAccount user, String action, String payload) {
+    audit.append(
+        new AuditEvent(
+            user.id(), null, action, "user", user.publicId().toString(), null, null, payload));
   }
 
   private boolean isArmed() {
