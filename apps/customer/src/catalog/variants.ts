@@ -25,3 +25,8 @@ export function isSizeSoldOut(product: Product, size: string): boolean {
 export function firstInStock(product: Product, size: string): Variant | undefined {
   return product.variants.find((v) => v.size === size && v.stock > 0);
 }
+
+/** Picker chip for one option. Sold-out options get the "Sold out" suffix, a strike and no selection (C-29). */
+export function optionChip(value: string, soldOut: boolean, soldOutText: string): { label: string; strike: boolean; selectable: boolean } {
+  return { label: soldOut ? `${value} · ${soldOutText}` : value, strike: soldOut, selectable: !soldOut };
+}

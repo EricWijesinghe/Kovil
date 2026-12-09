@@ -4,7 +4,7 @@ import { Press } from "./Press";
 import { Txt } from "./Txt";
 import { color, radius, space } from "./tokens";
 
-/** Filter chip. Selected is the pink selection wash (ADR-030 rev.6); unselected is flat, not glass. */
+/** Filter chip. Selected is the pink selection wash (ADR-030 rev.6); unselected is flat, not glass. `strike` marks sold-out options. */
 export function Chip({ label, icon, selected, onPress, strike }: {
   label: string; icon?: keyof typeof Ionicons.glyphMap; selected?: boolean; onPress?: (() => void) | undefined; strike?: boolean;
 }) {

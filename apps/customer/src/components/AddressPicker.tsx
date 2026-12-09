@@ -1,9 +1,11 @@
 import { Button, Field, GlassCard, Icon, Press, Txt, color, space } from "@kovil/ui";
+import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { type Address, type AddressCandidate, type AddressRequest, createMyAddress, listMyAddresses, searchAddress } from "../api/address";
 import { ApiError } from "../api/client";
 import { firstAddressError, toAddressRequest, type AddressField } from "../address/validate";
+import { applyCandidate, defaultSearchLang, type SearchLang } from "../address/search";
 import { useT } from "../i18n";
 
 const EMPTY: AddressRequest = { recipient: "", phone: "", countryCode: "KR", postalCode: "", roadAddressKo: "", detail: "" };
@@ -14,7 +16,7 @@ export function AddressPicker({ token, selectedId, onSelect }: {
   selectedId?: string | undefined;
   onSelect: (address: Address) => void;
 }) {
-  const { t } = useT();
+  const { t, locale } = useT();
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [draft, setDraft] = useState<AddressRequest>(EMPTY);
   const [query, setQuery] = useState("");
@@ -22,6 +24,7 @@ export function AddressPicker({ token, selectedId, onSelect }: {
   const [message, setMessage] = useState<string | null>(null);
   const [field, setField] = useState<AddressField | null>(null);
   const [adding, setAdding] = useState(false);
+  const [lang, setLang] = useState<SearchLang>(() => defaultSearchLang(locale));
 
   useEffect(() => {
     listMyAddresses(token)
@@ -38,7 +41,7 @@ export function AddressPicker({ token, selectedId, onSelect }: {
     if (query.trim().length < 2) return;
     setMessage(null);
     try {
-      setCandidates(await searchAddress(token, query.trim()));
+      setCandidates(await searchAddress(token, query.trim(), lang));
     } catch (e) {
       const unavailable = e instanceof ApiError && e.code === "ADDRESS_SEARCH_UNAVAILABLE";
       setMessage(unavailable ? t("address.searchUnavailable") : t("address.loadError"));
@@ -46,7 +49,7 @@ export function AddressPicker({ token, selectedId, onSelect }: {
   };
 
   const pick = (c: AddressCandidate) => {
-    setDraft({ ...draft, roadAddressKo: c.roadAddress ?? "", postalCode: c.zipCode ?? "" });
+    setDraft(applyCandidate(draft, lang, c));
     setCandidates([]);
   };
 
@@ -90,11 +93,22 @@ export function AddressPicker({ token, selectedId, onSelect }: {
         <Button label={t("address.add")} kind="glass" onPress={() => setAdding(true)} />
       ) : (
         <GlassCard>
+          <View style={{ flexDirection: "row", gap: space.xs }}>
+            {(["EN", "KO"] as const).map((l) => (
+              <Press key={l} onPress={() => setLang(l)} accessibilityRole="radio" accessibilityState={{ selected: lang === l }}>
+                <Txt variant="caption" tone={lang === l ? color.savings.text : color.textDim}>{t(l === "EN" ? "address.langEn" : "address.langKo")}</Txt>
+              </Press>
+            ))}
+          </View>
           <Field label={t("address.query")} value={query} onChangeText={setQuery} onSubmitEditing={() => void search()} />
+          <Txt variant="caption" dim>{t("address.searchHint")}</Txt>
           <Button label={t("address.search")} kind="glass" onPress={() => void search()} />
           {candidates.map((c, i) => (
             <Press key={`${c.zipCode ?? ""}-${i}`} onPress={() => pick(c)} accessibilityRole="button" accessibilityLabel={c.roadAddress}>
-              <Txt variant="caption" style={{ padding: space.xs }}>{c.roadAddress}</Txt>
+              <View style={{ padding: space.xs, gap: 2 }}>
+                <Txt variant="body">{c.roadAddress}</Txt>
+                <Txt variant="caption" dim>{`${c.zipCode ?? ""}${c.jibunAddress ? ` · ${c.jibunAddress}` : ""}`}</Txt>
+              </View>
             </Press>
           ))}
           <Field label={t("address.recipient")} value={draft.recipient} error={err("recipient")}
@@ -105,8 +119,15 @@ export function AddressPicker({ token, selectedId, onSelect }: {
             onChangeText={(v) => setDraft({ ...draft, postalCode: v })} />
           <Field label={t("address.road")} value={draft.roadAddressKo ?? ""} error={err("roadAddressKo")}
             onChangeText={(v) => setDraft({ ...draft, roadAddressKo: v })} />
+          {draft.roadAddressEn && !draft.roadAddressKo ? <Txt variant="caption" dim>{t("address.koRoadHint")}</Txt> : null}
           <Field label={t("address.detail")} value={draft.detail} error={err("detail")}
             onChangeText={(v) => setDraft({ ...draft, detail: v })} />
+          <Press onPress={() => setDraft({ ...draft, isDefault: !draft.isDefault })} accessibilityRole="checkbox" accessibilityState={{ checked: !!draft.isDefault }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: space.xs }}>
+              <Ionicons name={draft.isDefault ? "checkbox" : "square-outline"} size={20} color={draft.isDefault ? color.savings.text : color.textFaint} />
+              <Txt variant="body">{t("address.setDefault")}</Txt>
+            </View>
+          </Press>
           <Button label={t("address.save")} onPress={() => void save()} />
         </GlassCard>
       )}
