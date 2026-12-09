@@ -7,6 +7,7 @@ import static com.kovil.seller.internal.SellerApplicationStatus.VERIFYING;
 
 import com.kovil.seller.api.SellerApi;
 import com.kovil.seller.api.SellerApproved;
+import com.kovil.seller.api.SellerDtos.Address;
 import com.kovil.seller.api.SellerDtos.AdminApplicationView;
 import com.kovil.seller.api.SellerDtos.AdminSellerItem;
 import com.kovil.seller.api.SellerDtos.AdminSellerKyc;
@@ -15,6 +16,8 @@ import com.kovil.seller.api.SellerDtos.ApplicationView;
 import com.kovil.seller.api.SellerDtos.KycHistoryEntry;
 import com.kovil.seller.api.SellerDtos.KycSummary;
 import com.kovil.seller.api.SellerDtos.ProfileView;
+import com.kovil.seller.api.SellerDtos.TermsAgreement;
+import com.kovil.seller.api.SellerDtos.TermsStatus;
 import com.kovil.seller.api.SellerIdentityView;
 import com.kovil.seller.api.SellerRequestSubmitted;
 import com.kovil.shared.id.Ids;
@@ -80,8 +83,7 @@ public class SellerService implements SellerApi {
     } catch (DuplicateKeyException race) {
       throw SellerErrors.conflict(SellerErrors.APPLICATION_OPEN, "Application already open");
     }
-    ApplicationView view =
-        repo.findLatestByUser(userId).map(SellerService::applicationView).orElseThrow();
+    ApplicationView view = repo.findLatestByUser(userId).map(this::applicationView).orElseThrow();
     events.publishEvent(new SellerRequestSubmitted(view.id(), userId));
     return view;
   }
@@ -89,8 +91,40 @@ public class SellerService implements SellerApi {
   @Transactional(readOnly = true)
   public ApplicationView myApplication(long userId) {
     return repo.findLatestByUser(userId)
-        .map(SellerService::applicationView)
+        .map(this::applicationView)
         .orElseThrow(SellerErrors::notFound);
+  }
+
+  /** Approved sellers agree to the current terms before the seller center opens (S-03). */
+  @Transactional(readOnly = true)
+  public TermsStatus termsStatus(long userId) {
+    requireProfile(userId);
+    return termsStatusOf(userId);
+  }
+
+  @Transactional
+  public TermsStatus agreeTerms(long userId, TermsAgreement body) {
+    requireProfile(userId);
+    SellerTerms.requireAccepted(body);
+    repo.upsertTermsAgreement(
+        userId, SellerTerms.TERMS_VERSION, SellerTerms.FEE_NOTICE_VERSION, body.marketingOptIn());
+    return termsStatusOf(userId);
+  }
+
+  private void requireProfile(long userId) {
+    if (!repo.profileExistsForUser(userId)) {
+      throw SellerErrors.forbidden();
+    }
+  }
+
+  private TermsStatus termsStatusOf(long userId) {
+    Optional<Instant> agreedAt =
+        repo.findTermsAgreedAt(userId, SellerTerms.TERMS_VERSION, SellerTerms.FEE_NOTICE_VERSION);
+    return new TermsStatus(
+        SellerTerms.TERMS_VERSION,
+        SellerTerms.FEE_NOTICE_VERSION,
+        agreedAt.isPresent(),
+        agreedAt.orElse(null));
   }
 
   @Transactional(readOnly = true)
@@ -112,7 +146,7 @@ public class SellerService implements SellerApi {
     repo.updateApplicationStatus(app.id(), decided, reviewerId, null);
     events.publishEvent(new SellerApproved(app.publicId(), f.userId()));
     return new ApplicationView(
-        app.publicId(), decided.name(), null, app.submittedAt(), Instant.now());
+        app.publicId(), decided.name(), null, app.submittedAt(), Instant.now(), null);
   }
 
   /** Rejection needs a non-blank reason of at most MAX_REASON characters (400 otherwise). */
@@ -131,7 +165,7 @@ public class SellerService implements SellerApi {
     SellerApplicationStatus decided = decide(app.status(), REJECTED);
     repo.updateApplicationStatus(app.id(), decided, reviewerId, reason);
     return new ApplicationView(
-        app.publicId(), decided.name(), reason, app.submittedAt(), Instant.now());
+        app.publicId(), decided.name(), reason, app.submittedAt(), Instant.now(), null);
   }
 
   @Transactional(readOnly = true)
@@ -270,8 +304,25 @@ public class SellerService implements SellerApi {
     return MASK + value.substring(Math.max(0, value.length() - 4));
   }
 
-  private static ApplicationView applicationView(ApplicationRow r) {
+  private ApplicationView applicationView(ApplicationRow r) {
+    ApplicationDraft draft =
+        r.status() == SellerApplicationStatus.REJECTED ? draftOf(r.fields()) : null;
     return new ApplicationView(
-        r.publicId(), r.status().name(), r.reviewNote(), r.submittedAt(), r.updatedAt());
+        r.publicId(), r.status().name(), r.reviewNote(), r.submittedAt(), r.updatedAt(), draft);
+  }
+
+  /**
+   * The applicant's own submitted details, so a rejected application can be corrected and resent.
+   */
+  private ApplicationDraft draftOf(SellerFields f) {
+    SealedIdentity i = f.identity();
+    return new ApplicationDraft(
+        f.businessType(),
+        f.displayName(),
+        crypto.open(f.regNoEnc()),
+        crypto.open(f.salesRegNoEnc()),
+        crypto.open(i.representative()),
+        crypto.open(i.contact()),
+        new Address(crypto.open(i.road()), crypto.open(i.detail()), crypto.open(i.postal())));
   }
 }

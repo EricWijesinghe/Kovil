@@ -33,10 +33,22 @@ public class SellerDocumentService {
     if (mediaId == null) {
       throw SellerErrors.invalid("mediaId");
     }
-    if (repo.findOpenByUser(userId).isEmpty()) {
-      throw SellerErrors.conflict(SellerErrors.NO_OPEN_APPLICATION, "No open application");
+    if (!canAttach(userId)) {
+      throw SellerErrors.conflict(
+          SellerErrors.NO_OPEN_APPLICATION, "No open or rejected application");
     }
     media.requireReadyOwned(userId, MediaPurpose.SELLER_DOC, List.of(mediaId));
     repo.upsertDocument(userId, docType, mediaId);
+  }
+
+  /**
+   * Open applications accept documents; a rejected one accepts corrected documents before
+   * resubmitting.
+   */
+  private boolean canAttach(long userId) {
+    return repo.findLatestByUser(userId)
+        .map(ApplicationRow::status)
+        .filter(s -> s.isOpen() || s == SellerApplicationStatus.REJECTED)
+        .isPresent();
   }
 }

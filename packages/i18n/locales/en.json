@@ -562,6 +562,11 @@
         "roadRequired": "Enter the road address.",
         "postalCodeInvalid": "Enter a 5-digit postal code.",
         "applyFailed": "Could not submit the application. Try again."
+      },
+      "rejected": {
+        "title": "Application rejected",
+        "noReason": "No reason was given. Check your documents and entries, then resubmit.",
+        "hint": "Your entries are kept. Fix what the reason names, re-upload if needed, then resubmit."
       }
     },
     "product": {
@@ -634,6 +639,27 @@
       "apply": "Apply draft",
       "policyFlag": "Policy check",
       "error": "Could not create a draft. Try again."
+    },
+    "terms": {
+      "title": "Your application is approved",
+      "subtitle": "Agree to the terms to start listing products right away.",
+      "clauses": {
+        "terms": "[Required] Seller terms of use",
+        "fee": "[Required] Fee notice: sales fee 3% per category; payment fee at cost by method (overseas card 3.4%, domestic card 2.2%, bank transfer 1.5%)",
+        "privacy": "[Required] Consent to entrust personal data processing",
+        "promo": "[Optional] Seller education and promotion updates"
+      },
+      "body": {
+        "terms": "Read the full seller terms of use before you agree.",
+        "fee": "Sales fee is 3% per category. Payment fees are charged at cost by payment method: overseas card 3.4%, domestic card 2.2%, bank transfer 1.5%.",
+        "privacy": "The service partners that process seller data are listed in the privacy notice.",
+        "promo": "Optional. Leave it unticked to skip."
+      },
+      "view": "View",
+      "agree": "Agree and start",
+      "loadFailed": "Could not load the terms.",
+      "retry": "Try again",
+      "saveFailed": "Could not save your agreement. Try again."
     }
   },
   "address": {
@@ -2263,6 +2289,10 @@
       "inviteFailed": "Could not invite. Check the number and try again.",
       "roleFailed": "Could not change the role.",
       "removeFailed": "Could not remove this staff member."
+    },
+    "access": {
+      "settlement": "Settlement and sales",
+      "settlementEdit": "View and edit"
     }
   },
   "roles": {

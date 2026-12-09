@@ -1,7 +1,8 @@
 import { Button, GlassCard, Screen, Txt, color, space } from "@kovil/ui";
-import { router } from "expo-router";
+import { Redirect, router } from "expo-router";
 import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
+import { getSellerTerms } from "../../api/sellerTerms";
 import { useT } from "../../i18n";
 import { useSession } from "../../session/SessionProvider";
 import { useAsyncData, type AsyncState } from "../money/useAsyncData";
@@ -18,6 +19,10 @@ export default function SellerDashboardScreen() {
   const [days, setDays] = useState<RangeDays>(7);
   const fetcher = useMemo(() => (tok: string) => loadDashboard(tok, days), [days]);
   const { state, reload } = useAsyncData(fetcher, token);
+  const terms = useAsyncData(getSellerTerms, token);
+
+  // S-03: the seller center opens only after the current terms are agreed.
+  if (terms.state.status === "ready" && !terms.state.data.agreed) return <Redirect href="/(seller)/onboarding/terms" />;
 
   return (
     <Screen>

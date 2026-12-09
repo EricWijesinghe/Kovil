@@ -7103,7 +7103,59 @@ paths:
         '404':
           $ref: '#/components/responses/Problem'
         '409':
-          description: NO_OPEN_APPLICATION when no REQUESTED or VERIFYING application exists
+          description: NO_OPEN_APPLICATION when no REQUESTED or VERIFYING application exists and the latest one is not REJECTED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/terms:
+    get:
+      operationId: getMySellerTerms
+      summary: Current seller terms versions and whether I agreed to them (approved sellers)
+      x-permission: seller:profile:read (SELLER grant, server-verified)
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Terms status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TermsStatus'
+        '403':
+          description: SELLER grant missing (code AUTH_FORBIDDEN)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/terms/agreement:
+    post:
+      operationId: agreeMySellerTerms
+      summary: Agree to the seller terms, fee notice and personal-data entrustment (S-03)
+      x-permission: seller:profile:read (SELLER grant, server-verified)
+      tags:
+      - seller
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TermsAgreement'
+      responses:
+        '200':
+          description: Recorded; returns the terms status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TermsStatus'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '403':
+          description: SELLER grant missing (code AUTH_FORBIDDEN)
           content:
             application/problem+json:
               schema:
@@ -8044,6 +8096,49 @@ components:
             type: array
             items:
               $ref: '#/components/schemas/SellerProduct'
+    TermsAgreement:
+      type: object
+      description: Required clauses must all be true and versions must be the current ones (400 otherwise).
+      required:
+      - termsVersion
+      - feeNoticeVersion
+      - termsAccepted
+      - feeNoticeAccepted
+      - privacyEntrustmentAccepted
+      additionalProperties: false
+      properties:
+        termsVersion:
+          type: string
+        feeNoticeVersion:
+          type: string
+        termsAccepted:
+          type: boolean
+        feeNoticeAccepted:
+          type: boolean
+        privacyEntrustmentAccepted:
+          type: boolean
+        marketingOptIn:
+          type: boolean
+          description: Optional clause; default false.
+    TermsStatus:
+      type: object
+      required:
+      - termsVersion
+      - feeNoticeVersion
+      - agreed
+      properties:
+        termsVersion:
+          type: string
+        feeNoticeVersion:
+          type: string
+        agreed:
+          type: boolean
+          description: True when the seller agreed to these exact versions.
+        agreedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
     SellerApplicationDraft:
       type: object
       required:
@@ -8115,6 +8210,10 @@ components:
           type:
           - string
           - 'null'
+        draft:
+          description: Set only when REJECTED. The applicant's own submitted details, for correction and resubmission.
+          allOf:
+          - $ref: '#/components/schemas/SellerApplicationDraft'
         submittedAt:
           type: string
           format: date-time

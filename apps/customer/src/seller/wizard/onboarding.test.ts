@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  emptyOnboarding, nextOnboardingStep, prevOnboardingStep, toApplicationBody, validateOnboarding, type OnboardingDraft,
-} from "./onboarding";
+import { emptyOnboarding, nextOnboardingStep, prevOnboardingStep, toApplicationBody, validateOnboarding, type OnboardingDraft, draftFromApplication } from "./onboarding";
 
 const valid: OnboardingDraft = {
   ...emptyOnboarding,
@@ -68,3 +66,29 @@ describe("onboarding step navigation", () => {
     expect(prevOnboardingStep("business")).toBe("business");
   });
 });
+
+describe("draftFromApplication (S-02 resubmission prefill)", () => {
+  it("restores the applicant's entries, mapping optional nulls to empty fields", () => {
+    const draft = draftFromApplication({
+      businessType: "CORP",
+      displayName: "Dearmin",
+      regNo: "2148600000",
+      salesRegNo: null,
+      representative: "Kim",
+      contact: "cs@dearmin.kr",
+      address: { road: "Seongsu-ro 1", detail: null, postalCode: "04780" },
+    });
+    expect(draft).toEqual({
+      businessType: "CORP",
+      displayName: "Dearmin",
+      regNo: "2148600000",
+      salesRegNo: "",
+      representative: "Kim",
+      contact: "cs@dearmin.kr",
+      road: "Seongsu-ro 1",
+      detail: "",
+      postalCode: "04780",
+    });
+  });
+});
+

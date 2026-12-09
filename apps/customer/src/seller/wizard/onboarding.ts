@@ -1,3 +1,4 @@
+import type { SellerApplicationEntries } from "../../api/sellerMoney";
 import type { SellerApplicationDraft } from "./sellerApi";
 import { isValidBusinessRegNo, isValidSalesRegNo, normalizeRegNo } from "./businessNo";
 
@@ -60,6 +61,21 @@ export function toApplicationBody(d: OnboardingDraft): SellerApplicationDraft {
       postalCode: d.postalCode.trim(),
       ...(detail ? { detail } : {}),
     },
+  };
+}
+
+/** Prefill for a rejected application: the applicant's own entries, so only the flagged items change (S-02). */
+export function draftFromApplication(a: SellerApplicationEntries): OnboardingDraft {
+  return {
+    businessType: a.businessType,
+    displayName: a.displayName,
+    regNo: a.regNo,
+    salesRegNo: a.salesRegNo ?? "",
+    representative: a.representative,
+    contact: a.contact,
+    road: a.address.road,
+    detail: a.address.detail ?? "",
+    postalCode: a.address.postalCode,
   };
 }
 
