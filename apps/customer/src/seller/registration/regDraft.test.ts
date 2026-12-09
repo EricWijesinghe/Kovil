@@ -54,12 +54,11 @@ describe("saveRegDraft", () => {
     }));
   });
 
-  it("clears the colour and variants while the free name is unlinked", async () => {
+  it("clears the colour and omits variants while the free name is unlinked", async () => {
     await saveRegDraft("tok", "p-1", { ...full, sizeChart: [{ size: "55" }], colorName: "먹색" }, "k");
-    expect(api.updateSellerProduct).toHaveBeenCalledWith("tok", "p-1", expect.objectContaining({
-      color: { code: null, name: null },
-      variants: [],
-    }));
+    const patch = vi.mocked(api.updateSellerProduct).mock.calls[0]?.[2];
+    expect(patch).toEqual(expect.objectContaining({ color: { code: null, name: null } }));
+    expect(patch).not.toHaveProperty("variants");
   });
 });
 

@@ -122,6 +122,19 @@ const demoClaim = () => ({
   replacementLineId: null, pickupCarrier: null, pickupTrackingNo: null, requestedAt: "2026-12-07T09:30:00+09:00",
 });
 
+/** Demo fixtures for the seller registration reference data (same ranges as the backend table). */
+const DEMO_SIZE_TOPS = [
+  { kr: "44", us: "0–2", eu: "32–34", uk: "4–6", jp: "5–7" },
+  { kr: "55", us: "4–6", eu: "36", uk: "8", jp: "9" },
+  { kr: "66", us: "8–10", eu: "38–40", uk: "10–12", jp: "11–13" },
+  { kr: "77", us: "12", eu: "38", uk: "14", jp: "11" },
+  { kr: "88", us: "14", eu: "40", uk: "16", jp: "13" },
+];
+const DEMO_TRANSLATION = {
+  lang: "en", titleSource: "(재입고) 박시 숏 울 자켓", titleAuto: "(Re-stocking) Boxy Short Wool Jacket",
+  titleEdited: null, descriptionSource: null, descriptionAuto: null, descriptionEdited: null,
+};
+
 export function demoResponse(path: string, method: string): unknown {
   const pathname = path.split("?")[0] ?? path;
   if (method === "GET" && pathname === "/v1/me/addresses") return [ADDRESS];
@@ -134,6 +147,9 @@ export function demoResponse(path: string, method: string): unknown {
   if (method === "GET" && pathname === "/v1/deals") return DEMO_DEALS;
   if (method === "GET" && pathname === "/v1/me/likes") return { items: DEMO_LIKES, nextCursor: null };
   if (method === "GET" && pathname === "/v1/me/coupons") return [];
+  if (method === "GET" && pathname === "/v1/size-conversions/tops") return DEMO_SIZE_TOPS;
+  if (method === "GET" && /^\/v1\/seller\/products\/[^/]+\/translations\/en$/.test(pathname)) return DEMO_TRANSLATION;
+  if (method === "GET" && /^\/v1\/seller\/products\/[^/]+\/image-translations\/en$/.test(pathname)) return [];
   if (method === "GET" && pathname === "/v1/orders") return { items: demoOrderSummaries(), nextCursor: null };
   if (method === "POST" && pathname === "/v1/orders/preview") {
     const total = cartTotal(demoCartLines());

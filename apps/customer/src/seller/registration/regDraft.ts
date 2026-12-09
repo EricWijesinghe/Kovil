@@ -51,17 +51,24 @@ export const toColorChoice = (d: RegDraft): ColorChoice =>
 export const toVariants = (d: RegDraft): { size: string; color: string; stock: number }[] =>
   d.colorCode === "" ? [] : d.sizeChart.map((r) => ({ size: r.size, color: d.colorCode, stock: d.stock[r.size] ?? 0 }));
 
-const toPatch = (d: RegDraft): SellerProductPatch => ({
-  title: d.title.trim(),
-  brand: d.brand.trim(),
-  categoryId: d.categoryId,
-  priceKrw: d.priceKrw,
-  fit: d.fit,
-  description: d.description,
-  sizeChart: d.sizeChart,
-  color: toColorChoice(d),
-  variants: toVariants(d),
-});
+/**
+ * shortcut: variants are omitted while no colour is linked (the server rejects an empty variant
+ * list on PATCH), so a colour cleared after variants exist keeps them until a colour is linked again.
+ */
+const toPatch = (d: RegDraft): SellerProductPatch => {
+  const variants = toVariants(d);
+  return {
+    title: d.title.trim(),
+    brand: d.brand.trim(),
+    categoryId: d.categoryId,
+    priceKrw: d.priceKrw,
+    fit: d.fit,
+    description: d.description,
+    sizeChart: d.sizeChart,
+    color: toColorChoice(d),
+    ...(variants.length > 0 ? { variants } : {}),
+  };
+};
 
 /**
  * Exposure payload for PUT attributes. Empty groups are dropped so the server keeps its defaults.
