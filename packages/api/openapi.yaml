@@ -8979,6 +8979,14 @@ components:
           type:
           - string
           - 'null'
+        exchangeCarrier:
+          oneOf:
+          - $ref: '#/components/schemas/CarrierCode'
+          - type: 'null'
+        exchangeTrackingNo:
+          type:
+          - string
+          - 'null'
         requestedAt:
           type: string
           format: date-time
@@ -9023,6 +9031,17 @@ components:
         note:
           type: string
           maxLength: 500
+        exchangeCarrier:
+          description: Replacement item's carrier; required when an EXCHANGE passes.
+          oneOf:
+          - $ref: '#/components/schemas/CarrierCode'
+          - type: 'null'
+        exchangeTrackingNo:
+          type:
+          - string
+          - 'null'
+          pattern: ^[A-Za-z0-9-]{4,40}$
+          description: Replacement item's tracking number; required when an EXCHANGE passes.
     ShipmentView:
       type: object
       required:

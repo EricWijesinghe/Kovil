@@ -5408,6 +5408,8 @@ export interface components {
             replacementLineId?: string | null;
             pickupCarrier?: components["schemas"]["CarrierCode"] | null;
             pickupTrackingNo?: string | null;
+            exchangeCarrier?: components["schemas"]["CarrierCode"] | null;
+            exchangeTrackingNo?: string | null;
             /** Format: date-time */
             requestedAt: string;
             /**
@@ -5432,6 +5434,10 @@ export interface components {
         InspectionRequest: {
             passed: boolean;
             note?: string;
+            /** @description Replacement item's carrier; required when an EXCHANGE passes. */
+            exchangeCarrier?: components["schemas"]["CarrierCode"] | null;
+            /** @description Replacement item's tracking number; required when an EXCHANGE passes. */
+            exchangeTrackingNo?: string | null;
         };
         ShipmentView: {
             /** Format: uuid */
