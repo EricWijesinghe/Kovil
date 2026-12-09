@@ -43,6 +43,11 @@ describe("dateIsValid", () => {
     expect(dateIsValid(300, 400, "2027-01-31", NOW)).toBe(true);
     expect(dateIsValid(300, 400, "", NOW)).toBe(false);
   });
+
+  it("counts the notice window from the KST calendar day, not UTC", () => {
+    // 2027-01-01 20:00 UTC is 2027-01-02 05:00 KST, so the window ends 2027-02-01.
+    expect(earliestIncreaseDate(new Date("2027-01-01T20:00:00Z"))).toBe("2027-02-01");
+  });
 });
 
 describe("bpToPercent", () => {

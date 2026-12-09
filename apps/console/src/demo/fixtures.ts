@@ -206,8 +206,8 @@ export const DEMO_CAMPAIGNS_PAGE: Page<CampaignView> = page(CAMPAIGNS);
 const TRUST_ID = (n: number) => `0b9c2e4a-1f3d-4c8e-9a71-5d2e8f0c7a${String(n).padStart(2, "0")}`;
 
 export const TRUST_REPORTS: TrustReportView[] = [
-  { id: TRUST_ID(1), targetType: "LISTING", targetId: TRUST_ID(41), reason: "Counterfeit logo", status: "OPEN", createdAt: at(7, "09:12"), decidedAt: null },
-  { id: TRUST_ID(2), targetType: "REVIEW", targetId: TRUST_ID(42), reason: "Contact details in review", status: "OPEN", createdAt: at(8, "06:40"), decidedAt: null },
+  { id: TRUST_ID(1), subjectType: "PRODUCT", targetPublicId: TRUST_ID(41), reason: "COUNTERFEIT", status: "OPEN", createdAt: at(7, "09:12") },
+  { id: TRUST_ID(2), subjectType: "USER", targetPublicId: TRUST_ID(42), reason: "HARASSMENT", status: "OPEN", createdAt: at(8, "06:40") },
 ];
 
 export const TRUST_SANCTIONS: SanctionView[] = [
