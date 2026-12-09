@@ -87,21 +87,21 @@ html {
     outline: 2px solid var(--color-brand);
     outline-offset: 2px;
   }
-  /* Hairline tables: no zebra, quiet headers, 1px rules. */
+  /* Prototype .t: grey header band, 13px cells, 10px 12px padding, hairline row rules, no zebra. */
   th {
-    color: var(--color-faint);
-    font-size: 0.75rem;
-    font-weight: 500;
+    background-color: #f4f4f5;
+    color: var(--color-dim);
+    font-size: 0.8125rem;
+    font-weight: 600;
     text-align: start;
-    padding-block: 0.5rem;
-    border-bottom: 1px solid var(--color-hairline);
+    white-space: nowrap;
+    padding: 0.625rem 0.75rem;
   }
   td {
-    border-bottom: 1px solid var(--color-hairline);
-    padding-block: 0.625rem;
-  }
-  tbody tr:last-child td {
-    border-bottom: 0;
+    border-top: 1px solid #f0f0f0;
+    font-size: 0.8125rem;
+    vertical-align: middle;
+    padding: 0.625rem 0.75rem;
   }
 }
 
