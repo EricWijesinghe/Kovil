@@ -40,7 +40,7 @@ class WishlistPriceDropListener {
     repo.productId(event.productId())
         .ifPresent(
             id -> {
-              Map<String, String> vars = dealVars(event, id, percent);
+              Map<String, String> vars = dealVars(event, percent);
               for (long buyerId : repo.likerIds(id)) {
                 notify.enqueue(
                     buyerId, NotifyCategory.MARKETING, TemplateKey.WISHLIST_PRICE_DROP, vars);
@@ -48,9 +48,8 @@ class WishlistPriceDropListener {
             });
   }
 
-  private Map<String, String> dealVars(ProductPriceChanged event, long rowId, String percent) {
-    String photo = repo.thumbnail(rowId).orElse("");
-    return Map.of("productId", event.productId().toString(), "percent", percent, "imageUrl", photo);
+  private static Map<String, String> dealVars(ProductPriceChanged event, String percent) {
+    return Map.of("productId", event.productId().toString(), "percent", percent);
   }
 
   static long discountPercent(long oldPriceKrw, long newPriceKrw) {

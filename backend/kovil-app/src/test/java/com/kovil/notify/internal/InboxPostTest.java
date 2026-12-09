@@ -28,32 +28,4 @@ class InboxPostTest {
     assertThatThrownBy(() -> new InboxPost(1L, InboxKind.DEAL, "t", null, "//evil.test"))
         .isInstanceOf(IllegalArgumentException.class);
   }
-
-  @Test
-  void dealRowCarriesHttpsPhotoAndDiscountRate() {
-    assertThatCode(
-            () ->
-                new InboxPost(
-                    1L,
-                    InboxKind.DEAL,
-                    "t",
-                    "b",
-                    "/product/p-1",
-                    "https://img.example.com/a.jpg",
-                    20))
-        .doesNotThrowAnyException();
-  }
-
-  @Test
-  void rejectsNonHttpsPhotoAndOutOfRangeDiscount() {
-    assertThatThrownBy(
-            () ->
-                new InboxPost(
-                    1L, InboxKind.DEAL, "t", null, null, "http://img.example.com/a.jpg", null))
-        .isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(() -> new InboxPost(1L, InboxKind.DEAL, "t", null, null, null, 0))
-        .isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(() -> new InboxPost(1L, InboxKind.DEAL, "t", null, null, null, 100))
-        .isInstanceOf(IllegalArgumentException.class);
-  }
 }

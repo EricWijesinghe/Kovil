@@ -28,16 +28,11 @@ class WishlistPriceDropListenerTest {
     NotifyApi notify = mock(NotifyApi.class);
     when(repo.productId(product)).thenReturn(Optional.of(9L));
     when(repo.likerIds(9L)).thenReturn(List.of(7L, 8L));
-    when(repo.thumbnail(9L)).thenReturn(Optional.of("https://img.example.com/coat.jpg"));
     WishlistPriceDropListener listener = new WishlistPriceDropListener(repo, notify);
 
     listener.onPriceChanged(new ProductPriceChanged(product, 50_000L, 40_000L, 50_000L));
 
-    Map<String, String> vars =
-        Map.of(
-            "productId", product.toString(),
-            "percent", "20",
-            "imageUrl", "https://img.example.com/coat.jpg");
+    Map<String, String> vars = Map.of("productId", product.toString(), "percent", "20");
     verify(notify)
         .enqueue(
             eq(7L), eq(NotifyCategory.MARKETING), eq(TemplateKey.WISHLIST_PRICE_DROP), eq(vars));

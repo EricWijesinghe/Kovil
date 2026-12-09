@@ -26,7 +26,10 @@ final class InboxLinks {
     if (key == TemplateKey.MARKETING_NOTICE) {
       return HOME;
     }
-    if (key == TemplateKey.WISHLIST_PRICE_DROP || key == TemplateKey.RESTOCK_ALERT) {
+    if (key == TemplateKey.WISHLIST_PRICE_DROP) {
+      return InboxDealLink.forDeal(variables.get("productId"), variables.get("percent"));
+    }
+    if (key == TemplateKey.RESTOCK_ALERT) {
       return PRODUCT + variables.get("productId");
     }
     return orderNo == null ? ORDERS : ORDERS + "/" + orderNo;

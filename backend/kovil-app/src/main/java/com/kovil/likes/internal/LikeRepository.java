@@ -60,15 +60,6 @@ class LikeRepository {
         .update();
   }
 
-  /** First product photo (sort order) for inbox deal rows; empty when the product has none. */
-  Optional<String> thumbnail(long productRowId) {
-    return jdbc.sql(
-            "SELECT url FROM product_images WHERE product_id = :pid ORDER BY sort, id LIMIT 1")
-        .param("pid", productRowId)
-        .query(String.class)
-        .optional();
-  }
-
   Optional<LikeState> state(long userId, UUID productPublicId) {
     return jdbc.sql(
             """

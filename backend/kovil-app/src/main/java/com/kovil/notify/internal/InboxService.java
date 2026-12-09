@@ -1,8 +1,10 @@
 package com.kovil.notify.internal;
 
+import com.kovil.catalog.api.ProductPhotoApi;
 import com.kovil.notify.api.InboxApi;
 import com.kovil.notify.api.InboxDtos.Item;
 import com.kovil.notify.api.InboxDtos.Page;
+import com.kovil.notify.api.InboxKind;
 import com.kovil.notify.api.InboxPost;
 import com.kovil.notify.api.NotifyCategory;
 import com.kovil.notify.api.TemplateKey;
@@ -10,6 +12,7 @@ import com.kovil.shared.error.ProblemException;
 import com.kovil.shared.id.Ids;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,10 +28,12 @@ public class InboxService implements InboxApi {
 
   private final InboxRepository inbox;
   private final ConsentRegistry consents;
+  private final ProductPhotoApi photos;
 
-  InboxService(InboxRepository inbox, ConsentRegistry consents) {
+  InboxService(InboxRepository inbox, ConsentRegistry consents, ProductPhotoApi photos) {
     this.inbox = inbox;
     this.consents = consents;
+    this.photos = photos;
   }
 
   @Override
@@ -38,7 +43,8 @@ public class InboxService implements InboxApi {
         && !consents.marketingGranted(post.userId())) {
       return false;
     }
-    inbox.insert(Ids.newUuidV7(), post.userId(), post);
+    inbox.insert(
+        Ids.newUuidV7(), post.userId(), post.kind(), post.title(), post.body(), post.deepLink());
     return true;
   }
 
@@ -46,31 +52,13 @@ public class InboxService implements InboxApi {
   @Transactional
   void postFromTemplate(long userId, TemplateKey key, String locale, Map<String, String> vars) {
     TemplateCatalog.Rendered text = TemplateCatalog.render(key, locale, vars);
-    boolean deal = key == TemplateKey.WISHLIST_PRICE_DROP;
     post(
         new InboxPost(
             userId,
             InboxLinks.kindFor(key),
             text.title(),
             text.body(),
-            InboxLinks.deepLink(key, vars),
-            deal ? https(vars.get("imageUrl")) : null,
-            deal ? discount(vars.get("percent")) : null));
-  }
-
-  /** Only https photos reach the inbox; anything else is dropped rather than failing the alert. */
-  static String https(String url) {
-    return url != null && url.startsWith("https://") ? url : null;
-  }
-
-  /** Discount rate in 1..99, or null when the template value is missing or out of range. */
-  static Integer discount(String percent) {
-    try {
-      int value = Integer.parseInt(percent);
-      return value >= 1 && value <= 99 ? value : null;
-    } catch (NumberFormatException ex) {
-      return null;
-    }
+            InboxLinks.deepLink(key, vars)));
   }
 
   public Page page(long userId, UUID before, int limit) {
@@ -78,7 +66,31 @@ public class InboxService implements InboxApi {
     List<Item> items = inbox.page(userId, before, size + 1);
     UUID next = items.size() > size ? items.get(size - 1).id() : null;
     List<Item> shown = items.size() > size ? items.subList(0, size) : items;
-    return new Page(shown, inbox.unreadCount(userId), next);
+    return new Page(
+        shown.stream().map(this::withDealFields).toList(), inbox.unreadCount(userId), next);
+  }
+
+  /** Wishlist deal rows show the product photo and the discount rate taken from their link. */
+  private Item withDealFields(Item item) {
+    if (item.kind() != InboxKind.DEAL) {
+      return item;
+    }
+    Optional<UUID> product = InboxDealLink.productId(item.deepLink());
+    if (product.isEmpty()) {
+      return item;
+    }
+    String photo = photos.firstPhoto(product.get()).orElse(null);
+    return new Item(
+        item.id(),
+        item.kind(),
+        item.category(),
+        item.title(),
+        item.body(),
+        item.deepLink(),
+        item.createdAt(),
+        item.read(),
+        photo,
+        InboxDealLink.discount(item.deepLink()));
   }
 
   public long unreadCount(long userId) {

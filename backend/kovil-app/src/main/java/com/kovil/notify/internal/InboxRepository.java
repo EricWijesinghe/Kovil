@@ -2,7 +2,6 @@ package com.kovil.notify.internal;
 
 import com.kovil.notify.api.InboxDtos.Item;
 import com.kovil.notify.api.InboxKind;
-import com.kovil.notify.api.InboxPost;
 import com.kovil.notify.api.NotifyCategory;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -20,7 +19,7 @@ import org.springframework.stereotype.Repository;
 class InboxRepository {
 
   private static final String COLUMNS =
-      "id, kind, category, title, body, deep_link, created_at, read_at, image_url, discount_percent";
+      "id, kind, category, title, body, deep_link, created_at, read_at";
   private static final String FIRST_PAGE_SQL =
       "SELECT "
           + COLUMNS
@@ -37,22 +36,19 @@ class InboxRepository {
     this.jdbc = jdbc;
   }
 
-  void insert(UUID id, long userId, InboxPost post) {
+  void insert(UUID id, long userId, InboxKind kind, String title, String body, String deepLink) {
     jdbc.sql(
             """
-            INSERT INTO notify_inbox
-                (id, user_id, kind, category, title, body, deep_link, image_url, discount_percent)
-            VALUES (:id, :userId, :kind, :category, :title, :body, :deepLink, :imageUrl, :discount)
+            INSERT INTO notify_inbox (id, user_id, kind, category, title, body, deep_link)
+            VALUES (:id, :userId, :kind, :category, :title, :body, :deepLink)
             """)
         .param("id", id)
         .param("userId", userId)
-        .param("kind", post.kind().name())
-        .param("category", post.kind().category().name())
-        .param("title", post.title())
-        .param("body", post.body() == null ? "" : post.body())
-        .param("deepLink", post.deepLink())
-        .param("imageUrl", post.imageUrl())
-        .param("discount", post.discountPercent())
+        .param("kind", kind.name())
+        .param("category", kind.category().name())
+        .param("title", title)
+        .param("body", body == null ? "" : body)
+        .param("deepLink", deepLink)
         .update();
   }
 
@@ -108,8 +104,6 @@ class InboxRepository {
         rs.getString("body"),
         rs.getString("deep_link"),
         rs.getTimestamp("created_at").toInstant(),
-        readAt != null,
-        rs.getString("image_url"),
-        rs.getObject("discount_percent", Integer.class));
+        readAt != null);
   }
 }
