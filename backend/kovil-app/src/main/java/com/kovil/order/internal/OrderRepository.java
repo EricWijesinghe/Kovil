@@ -122,8 +122,7 @@ class OrderRepository {
 
   /** Latest delivery across the order's sellers; empty until something is delivered. */
   Optional<Instant> deliveredAt(UUID id) {
-    return jdbc.sql(
-            "SELECT MAX(so.delivered_at) FROM seller_orders so WHERE so.order_id = :id")
+    return jdbc.sql("SELECT MAX(so.delivered_at) FROM seller_orders so WHERE so.order_id = :id")
         .param("id", id)
         .query((rs, n) -> rs.getTimestamp(1))
         .optional()

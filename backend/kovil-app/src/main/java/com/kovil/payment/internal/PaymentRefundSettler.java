@@ -2,8 +2,8 @@ package com.kovil.payment.internal;
 
 import com.kovil.audit.AuditEvent;
 import com.kovil.audit.AuditWriter;
-import com.kovil.payment.api.PaymentEvents.RefundCompleted;
 import com.kovil.payment.api.GatewayPayment;
+import com.kovil.payment.api.PaymentEvents.RefundCompleted;
 import com.kovil.payment.api.PaymentGateway;
 import com.kovil.payment.api.PaymentGatewayUnavailableException;
 import com.kovil.payment.api.PaymentRejectedException;
@@ -92,11 +92,11 @@ class PaymentRefundSettler {
     try {
       cancelled =
           gateway.cancel(
-          refund.tossPaymentKey(),
-          refund.reason(),
-          refund.amountKrw(),
-          refund.id(),
-          RefundAccountCodec.open(cipher, refund.accountEnc()));
+              refund.tossPaymentKey(),
+              refund.reason(),
+              refund.amountKrw(),
+              refund.id(),
+              RefundAccountCodec.open(cipher, refund.accountEnc()));
     } catch (PaymentRejectedException e) {
       tx.executeWithoutResult(s -> giveUp(refund, e.getMessage()));
       return;
