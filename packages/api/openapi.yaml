@@ -1671,6 +1671,41 @@ paths:
                 $ref: '#/components/schemas/Problem'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/orders/{id}/cancel-requests:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    post:
+      operationId: requestMyOrderCancel
+      summary: Ask the seller to cancel one seller group after preparation starts (S-24)
+      description: Only while the seller group is PREPARING; one open request per seller group. The seller approves (full refund) or rejects after shipping.
+      x-permission: self (CUSTOMER, own rows only)
+      tags:
+      - orders
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKeyRequired'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelRequestCreate'
+      responses:
+        '201':
+          description: Pending cancel request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CancelRequest'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          description: Not in PREPARING, or a request is already open
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
   /v1/orders/{id}/cancel:
     parameters:
     - $ref: '#/components/parameters/Id'
@@ -1911,6 +1946,145 @@ paths:
           $ref: '#/components/responses/Problem'
         '409':
           description: Invalid transition (SELLER_ORDER_INVALID_TRANSITION)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/orders/{id}/sold-out:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    post:
+      operationId: markSellerOrderSoldOut
+      summary: Sold-out cancel of a PAID or PREPARING single-seller order (S-23)
+      description: Full refund now, coupon and points restored, reason recorded for the 30-day sold-out rate.
+      x-permission: seller:order:write (own rows only)
+      tags:
+      - seller
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SoldOutRequest'
+      responses:
+        '200':
+          description: Updated seller order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SellerOrder'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          description: Already shipped, or multi-seller order
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Unknown reasonCode
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/orders/sold-out-rate:
+    get:
+      operationId: getSellerSoldOutRate
+      summary: Sold-out cancels as a share of my orders in the last 30 days (S-23 notice)
+      x-permission: seller:order:read (own rows only)
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Sold-out rate
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SoldOutRate'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/orders/cancel-requests:
+    get:
+      operationId: listSellerCancelRequests
+      summary: Pending buyer cancel requests for my seller groups (S-24)
+      x-permission: seller:order:read (own rows only)
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Pending cancel requests, oldest first (max 50)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CancelRequest'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/orders/cancel-requests/{requestId}/approve:
+    parameters:
+    - name: requestId
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/Id'
+    post:
+      operationId: approveSellerCancelRequest
+      summary: Approve a buyer cancel request, full refund while nothing has shipped (S-24)
+      x-permission: seller:order:write (own rows only)
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Decided cancel request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CancelRequest'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          description: Already decided, or the order has shipped
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/orders/cancel-requests/{requestId}/reject:
+    parameters:
+    - name: requestId
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/Id'
+    post:
+      operationId: rejectSellerCancelRequest
+      summary: Reject a buyer cancel request; only after the group has shipped, with its tracking number (S-24)
+      x-permission: seller:order:write (own rows only)
+      tags:
+      - seller
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelRejectRequest'
+      responses:
+        '200':
+          description: Decided cancel request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CancelRequest'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          description: Already decided, or the order has not shipped yet
           content:
             application/problem+json:
               schema:
@@ -8249,6 +8423,91 @@ components:
             type: array
             items:
               $ref: '#/components/schemas/SellerOrder'
+    SoldOutRequest:
+      type: object
+      required:
+      - reasonCode
+      additionalProperties: false
+      properties:
+        reasonCode:
+          type: string
+          enum:
+          - OUT_OF_STOCK
+          - RESTOCK_DELAYED
+          - DEFECT_FOUND
+          - OTHER
+    SoldOutRate:
+      type: object
+      required:
+      - soldOutCancels
+      - orders
+      - percent
+      - warningPercent
+      - windowDays
+      properties:
+        soldOutCancels:
+          type: integer
+          format: int64
+        orders:
+          type: integer
+          format: int64
+        percent:
+          type: number
+          description: One decimal, half-up
+        warningPercent:
+          type: integer
+          description: Above this share the seller gets a sold-out warning
+        windowDays:
+          type: integer
+    CancelRequestCreate:
+      type: object
+      required:
+      - sellerOrderId
+      - reasonCode
+      additionalProperties: false
+      properties:
+        sellerOrderId:
+          $ref: '#/components/schemas/Id'
+        reasonCode:
+          type: string
+          maxLength: 40
+    CancelRequest:
+      type: object
+      required:
+      - id
+      - status
+      - reasonCode
+      - createdAt
+      - order
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        status:
+          type: string
+          enum:
+          - PENDING
+          - APPROVED
+          - REJECTED
+        reasonCode:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        order:
+          $ref: '#/components/schemas/SellerOrder'
+    CancelRejectRequest:
+      type: object
+      required:
+      - carrierCode
+      - trackingNo
+      additionalProperties: false
+      properties:
+        carrierCode:
+          type: string
+          maxLength: 40
+        trackingNo:
+          type: string
+          maxLength: 64
     ShipmentRequest:
       type: object
       required:

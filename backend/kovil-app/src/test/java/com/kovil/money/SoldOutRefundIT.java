@@ -33,7 +33,7 @@ class SoldOutRefundIT extends MoneyFlowSupport {
     payAndAwaitPaid(buyer, orderId, order.amountKrw(), "pk_money_soldout_1");
     assertThat(captured(orderId)).isEqualTo(order.amountKrw());
 
-    sellerOrderService.markSoldOut(seller, sellerOrderId(orderId, seller));
+    sellerOrderService.markSoldOut(seller, sellerOrderId(orderId, seller), "OUT_OF_STOCK");
 
     assertThat(orderStatus(orderId)).isEqualTo("CANCELLED");
     assertThat(tossCancels())
@@ -61,7 +61,10 @@ class SoldOutRefundIT extends MoneyFlowSupport {
     sellerOrderService.markShipped(
         seller, sellerOrderId(orderId, seller), new ShipmentRequest("CJ_LOGISTICS", "1234-5678"));
 
-    assertThatThrownBy(() -> sellerOrderService.markSoldOut(seller, sellerOrderId(orderId, seller)))
+    assertThatThrownBy(
+            () ->
+                sellerOrderService.markSoldOut(
+                    seller, sellerOrderId(orderId, seller), "OUT_OF_STOCK"))
         .isInstanceOf(ApiException.class);
 
     assertThat(orderStatus(orderId)).isEqualTo("SHIPPED");

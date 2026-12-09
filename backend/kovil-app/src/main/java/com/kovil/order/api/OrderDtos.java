@@ -2,6 +2,10 @@ package com.kovil.order.api;
 
 import com.kovil.payment.api.RefundAccountBody;
 import com.kovil.payment.api.TossCheckoutParams;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -75,6 +79,25 @@ public final class OrderDtos {
   public record OrderCancelRequest(String reasonCode, RefundAccountBody refundAccount) {}
 
   public record ShipmentRequest(String carrierCode, String trackingNo) {}
+
+  /** S-23: a seller's sold-out reason; {@code reasonCode} is one of the SoldOutReason names. */
+  public record SoldOutRequest(@NotBlank @Size(max = 40) String reasonCode) {}
+
+  /** S-23 notice: sold-out cancels over the window, the share of orders and the warning line. */
+  public record SoldOutRate(
+      long soldOutCancels, long orders, BigDecimal percent, int warningPercent, int windowDays) {}
+
+  /** S-24: buyer asks to cancel one seller group after preparation starts. */
+  public record CancelRequestCreate(
+      @NotNull UUID sellerOrderId, @NotBlank @Size(max = 40) String reasonCode) {}
+
+  /** S-24: a pending, approved or rejected buyer cancel request with its seller group. */
+  public record CancelRequestView(
+      UUID id, String status, String reasonCode, Instant createdAt, SellerOrder order) {}
+
+  /** S-24 reject: proof of shipment is required, the group must already be shipped. */
+  public record CancelRejectRequest(
+      @NotBlank @Size(max = 40) String carrierCode, @NotBlank @Size(max = 64) String trackingNo) {}
 
   public record AdminOrderItem(
       UUID id,

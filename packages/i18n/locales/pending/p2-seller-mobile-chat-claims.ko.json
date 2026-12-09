@@ -2,12 +2,17 @@
   "sellerChat": {
     "title": "채팅",
     "empty": "아직 메시지가 없습니다.",
+    "hint": "한국어로 입력하면 구매자 언어로 번역돼요.",
+    "translated": "한국어로 번역됨",
+    "original": "원문 보기",
+    "showTranslation": "번역 보기",
     "composeLabel": "구매자에게 답장",
     "send": "보내기",
     "frequent": {
-      "shipToday": "오늘 발송할 예정입니다.",
-      "checkOption": "원하시는 옵션을 확인해 주시겠어요?",
-      "thanks": "주문해 주셔서 감사합니다."
+      "restockDate": "재입고 일정은 곧 안내드릴게요.",
+      "measurement": "실측 사이즈를 안내드릴게요.",
+      "shipDate": "영업일 기준 1~2일 안에 발송돼요.",
+      "exchangeHow": "교환 방법을 안내드릴게요."
     },
     "errors": {
       "bodyRequired": "답장을 입력한 뒤 보내 주세요.",

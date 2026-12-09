@@ -1,0 +1,31 @@
+{
+  "sellerOps": {
+    "soldOut": {
+      "open": "Sold-out cancel",
+      "title": "Sold-out cancel",
+      "refundNotice": "The buyer is refunded in full at once, and used coupons and points are returned.",
+      "pickReason": "Pick a reason",
+      "reason": {
+        "OUT_OF_STOCK": "Out of stock",
+        "RESTOCK_DELAYED": "Restock delayed",
+        "DEFECT_FOUND": "Defect found",
+        "OTHER": "Other"
+      },
+      "errorReason": "Pick a reason first.",
+      "rateNotice": "This is recorded in your sold-out rate. Over {limit}% of orders in the last 30 days brings a warning. You are at {percent}%.",
+      "confirm": "Cancel as sold out"
+    },
+    "cancelRequests": {
+      "title": "Cancel requests",
+      "empty": "No cancel requests.",
+      "reasonLabel": "Reason",
+      "reasons": {
+        "CHANGED_MIND": "Changed my mind"
+      },
+      "approve": "Approve and refund",
+      "reject": "Reject",
+      "rejectHelp": "You can reject only after shipping. Enter the tracking number as proof.",
+      "rejectConfirm": "Reject request"
+    }
+  }
+}

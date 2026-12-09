@@ -3,13 +3,20 @@ package com.kovil.order.api;
 import static com.kovil.order.api.OrderPermissions.SELLER_ORDER_READ;
 import static com.kovil.order.api.OrderPermissions.SELLER_ORDER_WRITE;
 
+import com.kovil.order.api.OrderDtos.CancelRejectRequest;
+import com.kovil.order.api.OrderDtos.CancelRequestView;
 import com.kovil.order.api.OrderDtos.SellerOrder;
 import com.kovil.order.api.OrderDtos.ShipmentRequest;
+import com.kovil.order.api.OrderDtos.SoldOutRate;
+import com.kovil.order.api.OrderDtos.SoldOutRequest;
+import com.kovil.order.internal.CancelRequestService;
 import com.kovil.order.internal.SellerOrderService;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.web.CursorPage;
+import jakarta.validation.Valid;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -34,9 +41,11 @@ public class SellerOrderController {
   private static final String WRITE = "hasAuthority('" + SELLER_ORDER_WRITE + "')";
 
   private final SellerOrderService service;
+  private final CancelRequestService cancelRequests;
 
-  public SellerOrderController(SellerOrderService service) {
+  public SellerOrderController(SellerOrderService service, CancelRequestService cancelRequests) {
     this.service = service;
+    this.cancelRequests = cancelRequests;
   }
 
   @GetMapping
@@ -64,10 +73,43 @@ public class SellerOrderController {
     return service.markPreparing(Actor.from(authentication).userId(), id);
   }
 
+  /** S-23: full refund now; the reason feeds the 30-day sold-out rate. */
   @PostMapping("/{id}/sold-out")
   @PreAuthorize(WRITE)
-  public SellerOrder soldOut(Authentication authentication, @PathVariable UUID id) {
-    return service.markSoldOut(Actor.from(authentication).userId(), id);
+  public SellerOrder soldOut(
+      Authentication authentication,
+      @PathVariable UUID id,
+      @Valid @RequestBody SoldOutRequest request) {
+    return service.markSoldOut(Actor.from(authentication).userId(), id, request.reasonCode());
+  }
+
+  @GetMapping("/sold-out-rate")
+  @PreAuthorize(READ)
+  public SoldOutRate soldOutRate(Authentication authentication) {
+    return service.soldOutRate(Actor.from(authentication).userId(), Instant.now());
+  }
+
+  /** S-24: buyer cancel requests still waiting for a decision. */
+  @GetMapping("/cancel-requests")
+  @PreAuthorize(READ)
+  public List<CancelRequestView> cancelRequests(Authentication authentication) {
+    return cancelRequests.pendingForSeller(Actor.from(authentication).userId());
+  }
+
+  @PostMapping("/cancel-requests/{requestId}/approve")
+  @PreAuthorize(WRITE)
+  public CancelRequestView approveCancel(
+      Authentication authentication, @PathVariable UUID requestId) {
+    return cancelRequests.approve(Actor.from(authentication).userId(), requestId);
+  }
+
+  @PostMapping("/cancel-requests/{requestId}/reject")
+  @PreAuthorize(WRITE)
+  public CancelRequestView rejectCancel(
+      Authentication authentication,
+      @PathVariable UUID requestId,
+      @Valid @RequestBody CancelRejectRequest request) {
+    return cancelRequests.reject(Actor.from(authentication).userId(), requestId, request);
   }
 
   @PostMapping("/{id}/shipment")

@@ -1,0 +1,31 @@
+{
+  "sellerOps": {
+    "soldOut": {
+      "open": "품절 취소",
+      "title": "품절 취소",
+      "refundNotice": "구매자에게 즉시 전액 환불되고, 사용한 쿠폰과 포인트도 돌려드려요.",
+      "pickReason": "사유를 선택하세요",
+      "reason": {
+        "OUT_OF_STOCK": "재고 부족",
+        "RESTOCK_DELAYED": "입고 지연",
+        "DEFECT_FOUND": "불량 발견",
+        "OTHER": "기타"
+      },
+      "errorReason": "사유를 먼저 선택해 주세요.",
+      "rateNotice": "품절률에 기록돼요. 최근 30일 품절 취소가 주문의 {limit}%를 넘으면 경고를 받아요. 현재 {percent}%예요.",
+      "confirm": "품절 취소하기"
+    },
+    "cancelRequests": {
+      "title": "취소 요청",
+      "empty": "취소 요청이 없어요.",
+      "reasonLabel": "사유",
+      "reasons": {
+        "CHANGED_MIND": "단순 변심"
+      },
+      "approve": "승인 (환불)",
+      "reject": "거절",
+      "rejectHelp": "발송한 뒤에만 거절할 수 있어요. 송장번호를 증빙으로 입력해 주세요.",
+      "rejectConfirm": "거절하기"
+    }
+  }
+}

@@ -7,7 +7,7 @@ import { listChatMessages, sendChatMessage, type ChatMessageView } from "../../.
 import { DEMO, USE_MOCK } from "../../../api/config";
 import { useT } from "../../../i18n";
 import { useSession } from "../../../session/SessionProvider";
-import { FREQUENT_REPLY_KEYS, bubbleSide, validateReplyBody } from "../../chat";
+import { FREQUENT_REPLY_KEYS, SELLER_READER_LANG, bubbleSide, bubbleText, validateReplyBody } from "../../chat";
 import { actionBarPaddingBottom } from "../../motion";
 import { useSellerAction } from "../../useSellerAction";
 
@@ -21,6 +21,7 @@ export default function SellerChatScreen() {
   const [state, setState] = useState<State>({ status: "loading" });
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [showOriginal, setShowOriginal] = useState<Record<string, boolean>>({});
   const { busy, failed, run } = useSellerAction(() => undefined);
   const insets = useSafeAreaInsets();
 
@@ -31,7 +32,7 @@ export default function SellerChatScreen() {
       return;
     }
     setState({ status: "loading" });
-    listChatMessages(token, threadId)
+    listChatMessages(token, threadId, SELLER_READER_LANG)
       .then((items) => setState({ status: "ready", items }))
       .catch(() => setState({ status: "error" }));
   };
@@ -57,7 +58,17 @@ export default function SellerChatScreen() {
       {state.items.map((m) => (
         <View key={m.id} style={{ alignSelf: bubbleSide(m, me?.id ?? "") === "own" ? "flex-end" : "flex-start" }}>
           <GlassCard>
-            <Txt>{m.body}</Txt>
+            <Txt>{bubbleText(m, showOriginal[m.id] === true)}</Txt>
+            {m.originalBody !== null ? (
+              <>
+                <Txt variant="caption">{t("sellerChat.translated")}</Txt>
+                <Button
+                  label={t(showOriginal[m.id] === true ? "sellerChat.showTranslation" : "sellerChat.original")}
+                  kind="glass"
+                  onPress={() => setShowOriginal((s) => ({ ...s, [m.id]: s[m.id] !== true }))}
+                />
+              </>
+            ) : null}
           </GlassCard>
         </View>
       ))}
@@ -66,6 +77,7 @@ export default function SellerChatScreen() {
           <Chip key={key} label={t(key)} onPress={() => setDraft(t(key))} />
         ))}
       </View>
+      <Txt variant="caption">{t("sellerChat.hint")}</Txt>
       <Field label={t("sellerChat.composeLabel")} value={draft} multiline maxLength={2000}
         error={error ? t(error) : undefined} onChangeText={setDraft} />
       <View style={{ gap: space.sm, paddingBottom: actionBarPaddingBottom(0, insets.bottom) }}>

@@ -35,6 +35,7 @@ public class OrderService {
   static final String DEFAULT_REASON = "BUYER_CANCELLED";
   static final String TIMEOUT_REASON = "PAYMENT_TIMEOUT";
   static final String SOLD_OUT_REASON = "SELLER_SOLD_OUT";
+  static final String BUYER_REQUEST_REASON = "BUYER_REQUEST_APPROVED";
   private static final Pattern REASON_CODE = Pattern.compile("^[A-Z_]{1,40}$");
 
   private final OrderRepository repo;
@@ -132,6 +133,18 @@ public class OrderService {
    */
   @Transactional
   public void cancelSoldOut(UUID orderId) {
+    cancelSingleSellerOrder(orderId, SOLD_OUT_REASON);
+  }
+
+  /**
+   * S-24: the seller approved a buyer cancel request, so the whole single-seller order is refunded.
+   */
+  @Transactional
+  public void cancelApprovedRequest(UUID orderId) {
+    cancelSingleSellerOrder(orderId, BUYER_REQUEST_REASON);
+  }
+
+  private void cancelSingleSellerOrder(UUID orderId, String reason) {
     OrderRow order = repo.lockOrder(orderId).orElseThrow(OrderService::notFound);
     List<SellerOrderRow> groups = repo.sellerOrders(orderId);
     // shortcut: whole-order cancel only, multi-seller needs per-group refundPartial, upgrade then
@@ -139,7 +152,7 @@ public class OrderService {
       throw new ApiException(
           HttpStatus.CONFLICT,
           ErrorCode.ORDER_STATE_CONFLICT,
-          "Sold-out cancel supports single-seller orders only");
+          "Sold-out and approved cancels support single-seller orders only");
     }
     if (!order.status().beforeShipment() || !groups.get(0).status().beforeShipment()) {
       throw new ApiException(
@@ -152,7 +165,7 @@ public class OrderService {
           ErrorCode.VALIDATION_FAILED,
           "Sold-out cancel is unavailable for virtual-account payments");
     }
-    cancelOrder(order, SOLD_OUT_REASON);
+    cancelOrder(order, reason);
   }
 
   /** Hold TTL passed while still unpaid: cancel and release. No-op for any other state. */
@@ -197,7 +210,7 @@ public class OrderService {
         .orElseThrow(OrderService::notFound);
   }
 
-  private static String reasonOrDefault(String reasonCode) {
+  static String reasonOrDefault(String reasonCode) {
     if (reasonCode == null || reasonCode.isBlank()) {
       return DEFAULT_REASON;
     }

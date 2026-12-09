@@ -7,13 +7,16 @@ import com.kovil.address.api.CourierAddressPort;
 import com.kovil.address.api.CourierAddressPort.CourierAddress;
 import com.kovil.order.api.OrderDtos.SellerOrder;
 import com.kovil.order.api.OrderDtos.ShipmentRequest;
+import com.kovil.order.api.OrderDtos.SoldOutRate;
 import com.kovil.order.api.OrderEvents.OrderShipped;
 import com.kovil.order.internal.OrderRows.LabelRow;
 import com.kovil.order.internal.OrderRows.SellerOrderRow;
+import com.kovil.shared.id.Ids;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.CursorPage;
 import com.kovil.shared.web.ErrorCode;
 import com.kovil.shared.web.Limit;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -34,18 +37,21 @@ public class SellerOrderService {
   private final ApplicationEventPublisher events;
   private final OrderService orders;
   private final CourierAddressPort addresses;
+  private final SoldOutRepository soldOut;
 
   SellerOrderService(
       OrderRepository repo,
       OrderViews views,
       ApplicationEventPublisher events,
       OrderService orders,
-      CourierAddressPort addresses) {
+      CourierAddressPort addresses,
+      SoldOutRepository soldOut) {
     this.repo = repo;
     this.views = views;
     this.events = events;
     this.orders = orders;
     this.addresses = addresses;
+    this.soldOut = soldOut;
   }
 
   @Transactional(readOnly = true)
@@ -65,12 +71,25 @@ public class SellerOrderService {
     return views.sellerView(reload(sellerId, id));
   }
 
-  /** Sold out: the shared cancel path refunds in full and restores coupon and points. */
+  /**
+   * Sold out (S-23): the shared cancel path refunds in full and restores coupon and points. The
+   * reason is recorded only after that cancel succeeds, so the rate never counts a failed attempt.
+   */
   @Transactional
-  public SellerOrder markSoldOut(long sellerId, UUID id) {
+  public SellerOrder markSoldOut(long sellerId, UUID id, String reasonCode) {
+    SoldOutReason reason = SoldOutReason.parse(reasonCode);
     SellerOrderRow group = lock(sellerId, id);
     orders.cancelSoldOut(group.orderId());
+    soldOut.insert(Ids.newUuidV7(), id, sellerId, reason);
     return views.sellerView(reload(sellerId, id));
+  }
+
+  /** S-23 notice: sold-out cancels as a share of this seller's orders over the last 30 days. */
+  @Transactional(readOnly = true)
+  public SoldOutRate soldOutRate(long sellerId, Instant now) {
+    Instant since = now.minus(Duration.ofDays(SoldOutRates.WINDOW_DAYS));
+    return SoldOutRates.of(
+        soldOut.countSoldOut(sellerId, since), soldOut.countOrders(sellerId, since));
   }
 
   @Transactional

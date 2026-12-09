@@ -7,6 +7,9 @@ import type { SellerOrder } from "../../../api/commerceTypes";
 import { USE_MOCK } from "../../../api/config";
 import { useT } from "../../../i18n";
 import { canMarkPreparing, canMarkShipped, validateShipment, type ShipmentDraft } from "../../shipment";
+import { canSoldOut } from "../../soldOutCancel";
+import { CancelRequests } from "./CancelRequests";
+import { SoldOutPanel } from "./SoldOutPanel";
 import { useSession } from "../../../session/SessionProvider";
 
 type State = { status: "loading" } | { status: "error" } | { status: "ready"; items: SellerOrder[] };
@@ -35,6 +38,7 @@ export default function SellerOrdersScreen() {
   if (state.status === "error") return <Screen><Failed text={t("order.errorGeneric")} retryLabel={t("c.retry")} onRetry={load} /></Screen>;
   return (
     <Screen>
+      <CancelRequests />
       <Txt variant="title">{t("order.sellerOrders")}</Txt>
       {state.items.length === 0 ? <Empty icon="orders" text={t("order.sellerEmpty")} /> : null}
       {state.items.map((o, i) => (
@@ -53,6 +57,7 @@ function SellerOrderCard({ order, onChanged }: { order: SellerOrder; onChanged: 
   const [errors, setErrors] = useState<Partial<Record<keyof ShipmentDraft, string>>>({});
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [soldOutOpen, setSoldOutOpen] = useState(false);
 
   const run = async (action: () => Promise<unknown>) => {
     setBusy(true);
@@ -92,6 +97,13 @@ function SellerOrderCard({ order, onChanged }: { order: SellerOrder; onChanged: 
             onChangeText={(trackingNo) => setDraft({ ...draft, trackingNo })} />
           <Button label={t("order.markShipped")} busy={busy} onPress={ship} />
         </>
+      ) : null}
+      {canSoldOut(order.status) ? (
+        soldOutOpen ? (
+          <SoldOutPanel orderId={order.id} onDone={() => { setSoldOutOpen(false); onChanged(); }} />
+        ) : (
+          <Button label={t("sellerOps.soldOut.open")} kind="glass" onPress={() => setSoldOutOpen(true)} />
+        )
       ) : null}
       {failed ? <Txt variant="caption" accessibilityRole="alert" tone={color.danger}>{t("order.errorGeneric")}</Txt> : null}
     </GlassCard>

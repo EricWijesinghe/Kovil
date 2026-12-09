@@ -1,5 +1,6 @@
 package com.kovil.order.api;
 
+import com.kovil.order.api.OrderDtos.CancelRequestCreate;
 import com.kovil.order.api.OrderDtos.CheckoutPreview;
 import com.kovil.order.api.OrderDtos.CheckoutPreviewRequest;
 import com.kovil.order.api.OrderDtos.CheckoutRequest;
@@ -7,6 +8,7 @@ import com.kovil.order.api.OrderDtos.Order;
 import com.kovil.order.api.OrderDtos.OrderCancelRequest;
 import com.kovil.order.api.OrderDtos.OrderSummary;
 import com.kovil.order.api.OrderDtos.ResumableCheckout;
+import com.kovil.order.internal.CancelRequestService;
 import com.kovil.order.internal.CheckoutService;
 import com.kovil.order.internal.OrderService;
 import com.kovil.payment.api.RefundAccount;
@@ -15,6 +17,7 @@ import com.kovil.shared.idempotency.IdempotencyService;
 import com.kovil.shared.idempotency.IdempotentReplies;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.web.CursorPage;
+import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -43,16 +46,19 @@ public class OrderController {
   private final OrderService orders;
   private final IdempotencyService idempotency;
   private final ObjectMapper json;
+  private final CancelRequestService cancelRequests;
 
   public OrderController(
       CheckoutService checkout,
       OrderService orders,
       IdempotencyService idempotency,
-      ObjectMapper json) {
+      ObjectMapper json,
+      CancelRequestService cancelRequests) {
     this.checkout = checkout;
     this.orders = orders;
     this.idempotency = idempotency;
     this.json = json;
+    this.cancelRequests = cancelRequests;
   }
 
   @PostMapping
@@ -142,6 +148,28 @@ public class OrderController {
             () ->
                 IdempotentReplies.stored(
                     json, HttpStatus.OK, orders.cancel(buyer, id, reason, account)));
+    return IdempotentReplies.replay(outcome.response());
+  }
+
+  /** S-24: asks the seller to cancel one seller group once preparation has started. */
+  @PostMapping("/{id}/cancel-requests")
+  @PreAuthorize(PLACE)
+  public ResponseEntity<String> requestCancel(
+      Authentication authentication,
+      @PathVariable UUID id,
+      @RequestHeader("Idempotency-Key") String key,
+      @Valid @RequestBody CancelRequestCreate request) {
+    long buyer = Actor.from(authentication).userId();
+    String body = id + "|" + request.sellerOrderId() + "|" + request.reasonCode();
+    IdempotencyOutcome outcome =
+        idempotency.run(
+            buyer,
+            "POST /v1/orders/{id}/cancel-requests",
+            key,
+            body,
+            () ->
+                IdempotentReplies.stored(
+                    json, HttpStatus.CREATED, cancelRequests.create(buyer, id, request)));
     return IdempotentReplies.replay(outcome.response());
   }
 }
