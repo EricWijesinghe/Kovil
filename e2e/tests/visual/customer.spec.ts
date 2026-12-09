@@ -39,33 +39,10 @@ const SCREENS = [
 
 mkdirSync(OUT_DIR, { recursive: true });
 
-// Cold start on a fresh device: the demo launch creative must render as a glass modal with the countdown ring.
-for (const locale of LOCALES.filter((l) => l.code !== "ar")) {
-  test(`customer ${locale.code} mobile launch-ad`, async ({ browser }) => {
-    const { context, page } = await openContext(browser, "mobile", locale, { showLaunchAd: true });
-    try {
-      const response = await page.goto(`${BASE}/`);
-      expect(response?.status(), "demo export must not 5xx").toBeLessThan(500);
-      await expect(page.getByText(locale.code === "ko" ? "광고" : "Ad", { exact: true }).first()).toBeVisible({ timeout: 15000 });
-      await page.waitForTimeout(600);
-      await page.screenshot({ path: `${OUT_DIR}customer-${locale.code}-mobile-launch-ad.png` });
-    } finally {
-      await context.close();
-    }
-  });
-}
-
-// Launch-ad "don't show today" key (apps/customer/src/launchAd/launchAdLogic.ts); set to today so other captures stay clear of the modal.
-const DAY_FLAG_NAME = ["kovil", "launchAd", "hiddenOn", "v1"].join(".");
 // Stored locale key (apps/customer/src/i18n/localeStore.ts).
 const LOCALE_STORAGE_KEY = "kovil.locale.v1";
 
-async function openContext(
-  browser: Browser,
-  viewport: keyof typeof VIEWPORTS,
-  locale: (typeof LOCALES)[number],
-  { showLaunchAd = false } = {},
-) {
+async function openContext(browser: Browser, viewport: keyof typeof VIEWPORTS, locale: (typeof LOCALES)[number]) {
   const context = await browser.newContext({
     viewport: VIEWPORTS[viewport],
     locale: locale.browser,
@@ -73,15 +50,9 @@ async function openContext(
     colorScheme: "light",
   });
   // The app ignores the device locale (ADR-029), so each capture seeds the stored choice to match its locale.
-  const seeds: [string, string][] = [[LOCALE_STORAGE_KEY, locale.code]];
-  if (!showLaunchAd) {
-    const d = new Date();
-    const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    seeds.push([DAY_FLAG_NAME, today]);
-  }
-  await context.addInitScript((pairs) => {
-    for (const [key, value] of pairs) window.localStorage.setItem(key, value);
-  }, seeds);
+  await context.addInitScript(([key, value]) => {
+    window.localStorage.setItem(key, value);
+  }, [LOCALE_STORAGE_KEY, locale.code] as const);
   return { context, page: await context.newPage() };
 }
 
