@@ -35,10 +35,7 @@ class OrderViews {
     List<SellerOrder> sellers =
         repo.sellerOrders(o.id()).stream().map(s -> seller(s, lines)).toList();
     String approvalNo =
-        payments
-            .cancellationCertificate(o.buyerId(), o.id())
-            .map(CancellationCertificate::approvalNo)
-            .orElse(null);
+        payments.latestCancellation(o.id()).map(CancellationCertificate::approvalNo).orElse(null);
     return new Order(
         o.id(),
         o.orderNo(),

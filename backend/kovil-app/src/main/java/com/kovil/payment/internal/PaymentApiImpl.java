@@ -97,6 +97,12 @@ class PaymentApiImpl implements PaymentApi {
   }
 
   @Override
+  @Transactional(readOnly = true)
+  public Optional<CancellationCertificate> latestCancellation(UUID orderId) {
+    return repository.cancellationCertificate(orderId);
+  }
+
+  @Override
   @Transactional
   public void cancelForOrder(UUID orderId, String reason) {
     cancelForOrder(orderId, reason, null);

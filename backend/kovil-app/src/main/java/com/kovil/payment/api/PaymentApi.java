@@ -57,4 +57,10 @@ public interface PaymentApi {
    * @throws com.kovil.shared.web.ApiException 404 when the order is not the buyer's
    */
   Optional<CancellationCertificate> cancellationCertificate(long buyerId, UUID orderId);
+
+  /**
+   * Latest completed refund of an order without an ownership check, for callers that already own
+   * the order (order detail). Empty while nothing has been refunded.
+   */
+  Optional<CancellationCertificate> latestCancellation(UUID orderId);
 }
