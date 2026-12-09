@@ -10,6 +10,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.kovil.seller.api.SellerShippingFees.ShippingQuote;
 import com.kovil.seller.api.SellerStoreDtos.StoreSettingsDraft;
 import com.kovil.seller.api.SellerStoreDtos.StoreSettingsView;
 import com.kovil.shared.web.ApiException;
@@ -129,18 +130,18 @@ class StoreSettingsServiceTest {
   }
 
   @Test
-  void shippingFeeUsesStoredSettingsAndFreeThreshold() {
+  void quoteUsesStoredSettingsAndFreeThreshold() {
     StoreSettingsView settings = new StoreSettingsView("", "", 3_000L, 50_000L, "", 0L, "", null);
     when(store.find(SELLER)).thenReturn(Optional.of(settings));
 
-    assertThat(service.shippingFeeKrw(SELLER, 49_999L)).isEqualTo(3_000L);
-    assertThat(service.shippingFeeKrw(SELLER, 50_000L)).isZero();
+    assertThat(service.quote(SELLER, 49_999L)).isEqualTo(new ShippingQuote(3_000L, 50_000L));
+    assertThat(service.quote(SELLER, 50_000L)).isEqualTo(new ShippingQuote(0L, 50_000L));
   }
 
   @Test
-  void sellerWithoutSettingsChargesNoShippingFee() {
+  void sellerWithoutSettingsQuotesNoFeeAndNoThreshold() {
     when(store.find(SELLER)).thenReturn(Optional.empty());
 
-    assertThat(service.shippingFeeKrw(SELLER, 1_000L)).isZero();
+    assertThat(service.quote(SELLER, 1_000L)).isEqualTo(new ShippingQuote(0L, null));
   }
 }

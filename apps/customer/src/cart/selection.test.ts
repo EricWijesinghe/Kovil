@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { freeShipProgress, groupCart, liveLines, pruneSelection, toggleSelectAll } from "./selection";
+import { freeShipProgress, groupCart, liveLines, pruneSelection, shippingDisplay, toggleSelectAll } from "./selection";
 import type { CartLine } from "./math";
 
 const line = (key: string, soldOut = false): CartLine => ({
@@ -39,8 +39,8 @@ describe("groupCart", () => {
   const lines = [line("p1:a"), line("p2:b")];
   it("puts each seller's lines under its own group and subtotal", () => {
     const sellers = [
-      { sellerId: "s1", identity: { name: "MIXXO" }, subtotalKrw: 1000, items: [{ productId: "p1", skuId: "a" }] },
-      { sellerId: "s2", identity: { name: "dear.min" }, subtotalKrw: 1000, items: [{ productId: "p2", skuId: "b" }] },
+      { sellerId: "s1", identity: { name: "MIXXO" }, subtotalKrw: 1000, shippingKrw: 3000, items: [{ productId: "p1", skuId: "a" }] },
+      { sellerId: "s2", identity: { name: "dear.min" }, subtotalKrw: 1000, shippingKrw: 0, items: [{ productId: "p2", skuId: "b" }] },
     ];
     const groups = groupCart(lines, sellers);
     expect(groups.map((g) => [g.id, g.name, g.lines.map((l) => l.key)])).toEqual([
@@ -53,5 +53,19 @@ describe("groupCart", () => {
     const [only] = groupCart(lines, []);
     expect(only?.lines).toHaveLength(2);
     expect(only?.subtotalKrw).toBe(2000);
+  });
+});
+
+describe("shippingDisplay", () => {
+  it("shows free shipping when the server quotes zero", () => {
+    expect(shippingDisplay(60_000, 0, 50_000)).toEqual({ kind: "free" });
+  });
+
+  it("shows the fee, the gap to free shipping and its progress", () => {
+    expect(shippingDisplay(20_000, 3_000, 50_000)).toEqual({ kind: "fee", feeKrw: 3_000, moreForFreeKrw: 30_000, progress: 40 });
+  });
+
+  it("shows the fee alone when the seller offers no free-shipping threshold", () => {
+    expect(shippingDisplay(20_000, 3_000, null)).toEqual({ kind: "fee", feeKrw: 3_000 });
   });
 });
