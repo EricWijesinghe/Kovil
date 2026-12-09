@@ -30,9 +30,8 @@ class VirtualAccountRefundIT extends MoneyFlowSupport {
   @Autowired private ShipmentApi shipments;
 
   private static final String PAYMENT_KEY = "pk_money_va_1";
-  // 40,000 of items plus 3,000 shipping: the single seller group is under the free-shipping
-  // threshold.
-  private static final long AMOUNT = 43_000L;
+  // At the free-shipping threshold, so no shipping fee is added to the order.
+  private static final long AMOUNT = 50_000L;
 
   @Autowired private TossWebhookService webhooks;
 
@@ -40,7 +39,7 @@ class VirtualAccountRefundIT extends MoneyFlowSupport {
   void depositThenCancelRefundsToTheBuyersAccountAndRefusesWithoutIt() {
     long buyer = newUser();
     long seller = newUser();
-    Sku sku = liveSku(seller, 40_000, 3);
+    Sku sku = liveSku(seller, AMOUNT, 3);
     setCart(buyer, sku, 1);
     UUID orderId = checkout.create(buyer, UUID.randomUUID(), List.of(), 0).orderId();
 
@@ -92,7 +91,7 @@ class VirtualAccountRefundIT extends MoneyFlowSupport {
   void virtualAccountReturnNeedsAnAccountAndRefundsToIt() {
     long buyer = newUser();
     long seller = newUser();
-    Sku sku = liveSku(seller, 40_000, 3);
+    Sku sku = liveSku(seller, AMOUNT, 3);
     setCart(buyer, sku, 1);
     UUID orderId = checkout.create(buyer, UUID.randomUUID(), List.of(), 0).orderId();
     payByVirtualAccount(buyer, orderId, "pk_money_va_2");
