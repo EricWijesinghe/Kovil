@@ -1,11 +1,13 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { api } from "../api/instance";
 import { errorMessage } from "../api/errors";
 import { useStepUp } from "../auth/StepUpModal";
 import { withStepUp } from "../auth/stepUp";
 import type { FeeVersion, PaymentFee, PaymentFeeMethod } from "../api/types";
 import { t } from "../i18n/useT";
+import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { Gate } from "../ui/Gate";
 import { Badge, Button, EmptyState, Failed, Field, Loading, Muted, PageTitle, Panel, TabBar } from "../ui/primitives";
 
@@ -262,26 +264,37 @@ function FeeLineRow({ line, now }: { line: FeeLine; now: Date }) {
           <Button disabled={!canSave || busy} onClick={() => setConfirming(true)}>{t("fees.save")}</Button>
         </td>
       </tr>
-      {confirming && nextBp !== null ? (
-        <tr>
-          <td colSpan={6}>
-            <div className="flex flex-wrap items-center gap-3">
-              <p className="text-sm">
-                {t("fees.notice", {
-                  name: line.label,
-                  from: bpToPercent(current),
-                  to: bpToPercent(nextBp),
-                  date: increase ? date : t("fees.now"),
-                })}
-              </p>
+      {confirming && nextBp !== null
+        ? createPortal(
+            <ConfirmDialog title={t("fees.confirmTitle")} confirmLabel={t("fees.confirm")} busy={busy} onConfirm={() => void submit()} onCancel={() => setConfirming(false)}>
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-dim">
+                    <th scope="col">{t("fees.col.category")}</th>
+                    <th scope="col">{t("fees.col.change")}</th>
+                    <th scope="col">{t("fees.col.date")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>{line.label}</td>
+                    <td className="tabular-nums">{bpToPercent(current)} % → {bpToPercent(nextBp)} %</td>
+                    <td>{increase ? date : t("fees.now")}</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div className="rounded-lg bg-danger/5 p-3 text-sm">
+                <p className="font-semibold">{t("fees.noticePreview")}</p>
+                <p className="mt-1">
+                  {t("fees.notice", { name: line.label, from: bpToPercent(current), to: bpToPercent(nextBp), date: increase ? date : t("fees.now") })}
+                </p>
+              </div>
               <p className="text-sm text-dim">{t("fees.sellerNotice")}</p>
-              <Button variant="ghost" onClick={() => setConfirming(false)}>{t("fees.cancel")}</Button>
-              <Button variant="trust" disabled={busy} onClick={() => void submit()}>{t("fees.confirm")}</Button>
-            </div>
-            {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
-          </td>
-        </tr>
-      ) : null}
+              {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
+            </ConfirmDialog>,
+            document.body,
+          )
+        : null}
     </>
   );
 }

@@ -27,8 +27,11 @@
       "current": "Current rate",
       "next": "New rate",
       "date": "Effective",
-      "status": "Status"
+      "status": "Status",
+      "change": "Change"
     },
+    "confirmTitle": "Save fee change",
+    "noticePreview": "Seller notice and alert preview",
     "empty": "No fee rates are set yet. Set the default rate below.",
     "active": "Active",
     "sellerNotice": "On save, sellers in this scope get a notice and AlimTalk."
