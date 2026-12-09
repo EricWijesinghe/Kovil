@@ -119,25 +119,6 @@ class ActivityPointsTest {
     verify(repo).lockActivity(USER);
   }
 
-  @Test
-  void hidingAPostClawsBackItsOotdEarnOnce() {
-    when(queries.earnedJournal(USER, LoyaltyLedger.EARN_OOTD, "ootd:55"))
-        .thenReturn(Optional.of(new LoyaltyQueryRepository.EarnedJournal(1_000L, EARNED_AT)));
-    when(ledger.reverseEarned(USER, "reclaim:ootd:55", 1_000L)).thenReturn(true);
-
-    assertThat(activity(Clock.systemUTC()).reclaimPost(USER, 55L)).isTrue();
-    verify(ledger).reverseEarned(USER, "reclaim:ootd:55", 1_000L);
-  }
-
-  @Test
-  void postWithoutAnOotdEarnReclaimsNothing() {
-    when(queries.earnedJournal(USER, LoyaltyLedger.EARN_OOTD, "ootd:55"))
-        .thenReturn(Optional.empty());
-
-    assertThat(activity(Clock.systemUTC()).reclaimPost(USER, 55L)).isFalse();
-    verify(ledger, never()).reverseEarned(anyLong(), any(), anyLong());
-  }
-
   private String key() {
     return "review:" + ORDER + ":" + PRODUCT;
   }

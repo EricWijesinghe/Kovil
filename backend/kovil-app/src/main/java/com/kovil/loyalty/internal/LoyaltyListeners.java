@@ -1,10 +1,6 @@
 package com.kovil.loyalty.internal;
 
-<<<<<<< HEAD
-import com.kovil.community.api.CommunityEvents.PostWithdrawn;
-=======
 import com.kovil.community.api.CommunityEvents;
->>>>>>> origin/main
 import com.kovil.order.api.OrderEvents;
 import com.kovil.payment.api.PaymentEvents;
 import com.kovil.referral.api.ReferralEvents;
@@ -51,17 +47,10 @@ class LoyaltyListeners {
     activity.reclaimReview(event.userId(), event.orderId(), event.productId(), clock.instant());
   }
 
-<<<<<<< HEAD
-  /** A post hidden or deleted claws back its OOTD earn in the same transaction (A-13). */
-  @EventListener
-  void onPostWithdrawn(PostWithdrawn event) {
-    activity.reclaimPost(event.authorId(), event.postId());
-=======
   /** Deleted or auto-hidden posts give back what they earned inside the window (C-66, A-13). */
   @EventListener
   void onPostRemoved(CommunityEvents.PostRemoved event) {
     activity.reclaimOotd(event.authorId(), event.postId(), clock.instant());
->>>>>>> origin/main
   }
 
   @EventListener

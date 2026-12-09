@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 class LoyaltyPointsPropertiesTest {
 
   @Test
-  void defaultsMatchTheSpec() {
+  void defaultsMatchTheSpecTable() {
     LoyaltyPointsProperties p = new LoyaltyPointsProperties(false, null, null, null);
 
     assertThat(p.minUsePoints()).isEqualTo(1_000L);

@@ -11,11 +11,7 @@ import com.kovil.community.api.CommunityDtos.NewComment;
 import com.kovil.community.api.CommunityDtos.NewPost;
 import com.kovil.community.api.CommunityDtos.PostView;
 import com.kovil.community.api.CommunityDtos.ProductTag;
-<<<<<<< HEAD
-import com.kovil.community.api.CommunityEvents.PostWithdrawn;
-=======
 import com.kovil.community.api.CommunityEvents;
->>>>>>> origin/main
 import com.kovil.community.internal.CommunityRows.CommentRef;
 import com.kovil.community.internal.CommunityRows.CommentRow;
 import com.kovil.community.internal.CommunityRows.PostRef;
@@ -51,14 +47,6 @@ public class CommunityService implements CommunityApi {
 
   private final CommunityRepository repo;
   private final RateLimiter rateLimiter;
-<<<<<<< HEAD
-  private final ApplicationEventPublisher events;
-
-  CommunityService(
-      CommunityRepository repo, RateLimiter rateLimiter, ApplicationEventPublisher events) {
-    this.repo = repo;
-    this.rateLimiter = rateLimiter;
-=======
   private final TranslationApi translation;
   private final ApplicationEventPublisher events;
 
@@ -70,7 +58,6 @@ public class CommunityService implements CommunityApi {
     this.repo = repo;
     this.rateLimiter = rateLimiter;
     this.translation = translation;
->>>>>>> origin/main
     this.events = events;
   }
 
@@ -144,11 +131,7 @@ public class CommunityService implements CommunityApi {
   public void deletePost(long authorId, UUID postId) {
     PostRef post = ownPost(authorId, postId);
     repo.setStatus(post.id(), "DELETED");
-<<<<<<< HEAD
-    events.publishEvent(new PostWithdrawn(post.id(), post.authorId()));
-=======
     events.publishEvent(new CommunityEvents.PostRemoved(authorId, postId, "DELETED"));
->>>>>>> origin/main
   }
 
   @Override
@@ -246,11 +229,7 @@ public class CommunityService implements CommunityApi {
     long count = repo.bumpReportCount(post.id());
     if (ModerationPolicy.shouldAutoHide(count)) {
       repo.setStatus(post.id(), "HIDDEN");
-<<<<<<< HEAD
-      events.publishEvent(new PostWithdrawn(post.id(), post.authorId()));
-=======
       events.publishEvent(new CommunityEvents.PostRemoved(post.authorId(), postId, "HIDDEN"));
->>>>>>> origin/main
     }
   }
 

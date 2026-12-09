@@ -90,30 +90,9 @@ class ActivityPoints {
   }
 
   @Transactional
-<<<<<<< HEAD
-  public boolean earnOotd(long userId, long postId) {
+  public boolean earnOotd(long userId, UUID postId) {
     return ledger.earn(
         userId, LoyaltyLedger.EARN_OOTD, ootdKey(postId), ledgerRepo.policy().ootdPoints());
-  }
-
-  /**
-   * Claws back the OOTD earn of a post that was hidden or deleted. Replays post nothing, and a post
-   * that never earned has nothing to claw back.
-   */
-  @Transactional
-  public boolean reclaimPost(long userId, long postId) {
-    return queries
-        .earnedJournal(userId, LoyaltyLedger.EARN_OOTD, ootdKey(postId))
-        .map(earned -> ledger.reverseEarned(userId, "reclaim:" + ootdKey(postId), earned.points()))
-        .orElse(false);
-  }
-
-  static String ootdKey(long postId) {
-    return "ootd:" + postId;
-=======
-  public boolean earnOotd(long userId, UUID postId) {
-    return ledger.earn(userId, LoyaltyLedger.EARN_OOTD, ootdKey(postId), props.ootdPoints());
->>>>>>> origin/main
   }
 
   static String reviewKey(UUID orderId, long productId) {
