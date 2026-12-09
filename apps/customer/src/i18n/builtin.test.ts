@@ -1,0 +1,20 @@
+import { describe, expect, it } from "vitest";
+import { BUILTIN } from "./builtin";
+import { translate } from "./resolve";
+
+describe("bundled claim copy (C-58, C-57)", () => {
+  it("renders the approved and rejected claim keys in en, not the raw key", () => {
+    expect(translate(BUILTIN, "en", "claim.approved.title")).toBe("Seller approved");
+    expect(translate(BUILTIN, "en", "claim.rejected.getHelp")).toBe("Get help from Kovil");
+    expect(translate(BUILTIN, "en", "claim.exchangeShipped.title")).toBe("Exchange item shipped");
+  });
+
+  it("renders the Korean claim keys with their placeholders", () => {
+    expect(translate(BUILTIN, "ko", "claim.help.requested", { date: "2026-12-20" })).toContain("2026-12-20");
+    expect(translate(BUILTIN, "ko", "claim.approved.fee", { amount: "₩2,500" })).toBe("반송 배송비: ₩2,500");
+  });
+
+  it("falls back to en for a locale with no bundled claim copy", () => {
+    expect(translate(BUILTIN, "ja", "claim.approved.title")).toBe("Seller approved");
+  });
+});

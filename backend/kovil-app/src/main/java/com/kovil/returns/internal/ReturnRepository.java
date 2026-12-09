@@ -24,7 +24,8 @@ class ReturnRepository {
       r.id, r.order_id, r.seller_order_id, r.order_line_id, r.buyer_id, r.seller_id, r.kind,
       r.reason_code, r.qty, r.exchange_sku_id, r.status, r.pickup_carrier_code,
       r.pickup_tracking_no, r.refund_amount_krw, r.replacement_line_id, r.requested_at,
-      r.refund_account_enc, r.reject_reason, r.help_requested_at
+      r.refund_account_enc, r.reject_reason, r.help_requested_at, r.return_address,
+      r.return_fee_krw
       """;
 
   private final JdbcClient jdbc;
@@ -184,6 +185,8 @@ class ReturnRepository {
               inspection_note = COALESCE(:note, inspection_note),
               refund_amount_krw = COALESCE(:refund, refund_amount_krw),
               replacement_line_id = COALESCE(:replacement, replacement_line_id),
+              return_address = COALESCE(:returnAddress, return_address),
+              return_fee_krw = COALESCE(:returnFee, return_fee_krw),
               updated_at = now(), version = version + 1
             WHERE id = :id
             """)
@@ -195,6 +198,8 @@ class ReturnRepository {
         .param("note", u.inspectionNote())
         .param("refund", u.refundAmountKrw())
         .param("replacement", u.replacementLineId())
+        .param("returnAddress", u.returnAddress())
+        .param("returnFee", u.returnFeeKrw())
         .update();
   }
 
@@ -264,7 +269,9 @@ class ReturnRepository {
         instant(rs, "requested_at"),
         rs.getBytes("refund_account_enc"),
         rs.getString("reject_reason"),
-        instant(rs, "help_requested_at"));
+        instant(rs, "help_requested_at"),
+        rs.getString("return_address"),
+        rs.getObject("return_fee_krw", Long.class));
   }
 
   /** Sets the help request once; a repeated request keeps the first timestamp. */

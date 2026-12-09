@@ -14,6 +14,8 @@ import com.kovil.returns.api.ReturnDtos.ReturnView;
 import com.kovil.returns.api.ReturnKind;
 import com.kovil.returns.api.ReturnRefundRequested;
 import com.kovil.returns.api.ReturnStatus;
+import com.kovil.seller.api.SellerApi;
+import com.kovil.seller.api.SellerReturnTerms;
 import com.kovil.shared.crypto.FieldCipher;
 import java.time.Clock;
 import java.util.List;
@@ -29,6 +31,7 @@ public class SellerReturnService {
   private static final int LIST_LIMIT = 50;
 
   private final ReturnRepository repo;
+  private final SellerApi sellers;
   private final ApplicationEventPublisher events;
   private final com.kovil.timedeal.api.TimeDealApi timeDeals;
   private final ReturnQuoteService quotes;
@@ -37,6 +40,7 @@ public class SellerReturnService {
 
   SellerReturnService(
       ReturnRepository repo,
+      SellerApi sellers,
       ApplicationEventPublisher events,
       com.kovil.timedeal.api.TimeDealApi timeDeals,
       ReturnQuoteService quotes,
@@ -44,6 +48,7 @@ public class SellerReturnService {
       Clock clock) {
     this.cipher = cipher;
     this.repo = repo;
+    this.sellers = sellers;
     this.events = events;
     this.timeDeals = timeDeals;
     this.quotes = quotes;
@@ -55,10 +60,20 @@ public class SellerReturnService {
     return repo.listForSeller(sellerId, status, LIST_LIMIT).stream().map(ReturnViews::of).toList();
   }
 
+  /**
+   * Approval needs a return address in store settings; the buyer has nowhere to send the item
+   * otherwise.
+   */
   @Transactional
   public ReturnView approve(long sellerId, UUID id) {
     locked(sellerId, id, APPROVED);
-    repo.update(id, ReturnUpdate.to(APPROVED));
+    SellerReturnTerms terms =
+        sellers
+            .returnTermsOf(sellerId)
+            .filter(t -> !t.returnAddress().isBlank())
+            .orElseThrow(
+                () -> ReturnErrors.invalid("set a return address in store settings first"));
+    repo.update(id, ReturnUpdate.approved(terms.returnAddress(), terms.returnFeeKrw()));
     return view(sellerId, id);
   }
 

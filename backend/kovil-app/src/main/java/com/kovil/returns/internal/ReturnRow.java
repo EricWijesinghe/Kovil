@@ -27,4 +27,6 @@ record ReturnRow(
     Instant requestedAt,
     byte[] refundAccountEnc,
     String rejectReason,
-    Instant helpRequestedAt) {}
+    Instant helpRequestedAt,
+    String returnAddress,
+    Long returnFeeKrw) {}
