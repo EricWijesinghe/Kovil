@@ -1,4 +1,4 @@
--- V10289: cosmetics full ingredients (C-27). The beauty labelling rows come from V10060; full ingredient
+-- V10324: cosmetics full ingredients (C-27). The beauty labelling rows come from V10060; full ingredient
 -- lists run past the 500-char TEXT cap, so they move to their own LONG_TEXT type.
 SET lock_timeout = '3s';
 

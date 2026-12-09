@@ -1,4 +1,4 @@
--- V10290 C-28: reviewer usual size (snapshot from the reviewer's fit profile, shown with opt-in body info) and the
+-- V10325 C-28: reviewer usual size (snapshot from the reviewer's fit profile, shown with opt-in body info) and the
 -- "Point-rewarded review" flag, set when loyalty grants the review earn (ReviewEvents.ReviewRewarded).
 SET lock_timeout = '3s';
 
