@@ -483,6 +483,14 @@
     "consent": {
       "required": "I agree to the terms and privacy policy (required)",
       "marketing": "Marketing messages (optional)"
+    },
+    "social": {
+      "signInWith": "Sign in with",
+      "google": "Google",
+      "kakao": "Kakao",
+      "apple": "Apple",
+      "email": "Email",
+      "notAvailable": "Not available yet"
     }
   },
   "seller": {

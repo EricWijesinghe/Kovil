@@ -483,6 +483,14 @@
     "consent": {
       "required": "이용약관 및 개인정보 처리방침에 동의합니다 (필수)",
       "marketing": "마케팅 정보 수신 (선택)"
+    },
+    "social": {
+      "signInWith": "다음으로 로그인",
+      "google": "Google",
+      "kakao": "카카오",
+      "apple": "Apple",
+      "email": "이메일",
+      "notAvailable": "아직 사용할 수 없어요"
     }
   },
   "seller": {
