@@ -39,10 +39,10 @@ export function Shell({ me }: { me: Me }) {
         {__DEMO__ ? <DemoRoleSwitch current={me.role} /> : null}
         <nav aria-label={t("cn.nav")} className="-mx-1 flex gap-1 overflow-x-auto px-1 md:mx-0 md:flex-1 md:flex-col md:gap-0 md:overflow-y-auto md:px-0">
           {visibleNav(me.role).map((n) => (
-            <Link key={n.key} to={n.to} className="flex min-h-10 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg px-2.5 py-2.5 text-sm transition-colors hover:bg-console-side-hover"
+            <Link key={n.key} to={n.to} className="flex min-h-10 shrink-0 items-center gap-2.5 rounded-lg px-2.5 py-2.5 text-sm transition-colors hover:bg-console-side-hover"
               activeProps={{ className: "bg-console-side-active font-bold text-white" }} activeOptions={{ exact: n.to === "/" }}>
               <Icon name={n.icon} className="shrink-0" />
-              {t(n.label)}
+              <span className="min-w-0 truncate">{t(n.label)}</span>
             </Link>
           ))}
         </nav>
