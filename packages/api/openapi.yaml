@@ -8238,6 +8238,9 @@ components:
           oneOf:
           - $ref: '#/components/schemas/Shipment'
           - type: 'null'
+        shipDelayed:
+          type: boolean
+          description: The dispatch deadline passed with no tracking number; the buyer was told.
     SellerOrderPage:
       allOf:
       - $ref: '#/components/schemas/CursorPageInfo'
@@ -9042,6 +9045,27 @@ components:
           - string
           - 'null'
           format: date-time
+        events:
+          type: array
+          description: Tracking steps, oldest first.
+          items:
+            $ref: '#/components/schemas/ShipmentEvent'
+    ShipmentEvent:
+      type: object
+      required:
+      - status
+      - occurredAt
+      properties:
+        status:
+          $ref: '#/components/schemas/ShipmentStatus'
+        occurredAt:
+          type: string
+          format: date-time
+        location:
+          type:
+          - string
+          - 'null'
+          description: Scan place as the carrier reports it, null when unknown.
     ReviewRequest:
       type: object
       required:

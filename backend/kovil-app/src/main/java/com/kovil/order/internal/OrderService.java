@@ -7,6 +7,7 @@ import com.kovil.inventory.api.InventoryApi;
 import com.kovil.order.api.OrderDtos.AdminOrderItem;
 import com.kovil.order.api.OrderDtos.Order;
 import com.kovil.order.api.OrderDtos.OrderSummary;
+import com.kovil.order.api.OrderEvents;
 import com.kovil.order.api.OrderEvents.OrderCancelled;
 import com.kovil.order.internal.OrderRows.OrderRow;
 import com.kovil.order.internal.OrderRows.SellerOrderRow;
@@ -34,7 +35,7 @@ public class OrderService {
 
   static final String DEFAULT_REASON = "BUYER_CANCELLED";
   static final String TIMEOUT_REASON = "PAYMENT_TIMEOUT";
-  static final String SOLD_OUT_REASON = "SELLER_SOLD_OUT";
+  static final String SOLD_OUT_REASON = OrderEvents.SOLD_OUT_REASON;
   private static final Pattern REASON_CODE = Pattern.compile("^[A-Z_]{1,40}$");
 
   private final OrderRepository repo;
@@ -175,7 +176,11 @@ public class OrderService {
       repo.updateSellerOrderStatus(group.id(), CANCELLED);
     }
     inventory.release(order.id());
-    promo.release(order.id());
+    if (OrderEvents.SOLD_OUT_REASON.equals(reason)) {
+      promo.releaseForSoldOut(order.id());
+    } else {
+      promo.release(order.id());
+    }
     timeDeals.release(order.id());
     payments.cancelForOrder(order.id(), reason, refundAccount); // retry-safe
     events.publishEvent(new OrderCancelled(order.id(), order.buyerId(), reason));

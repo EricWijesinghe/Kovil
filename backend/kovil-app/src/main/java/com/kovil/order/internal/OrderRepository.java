@@ -26,7 +26,7 @@ class OrderRepository {
           + " o.total_krw, o.reservation_expires_at, o.created_at, o.paid_at";
   private static final String SELLER_COLUMNS =
       "so.id, so.order_id, so.seller_id, so.status, so.subtotal_krw, so.carrier_code,"
-          + " so.tracking_no, so.shipped_at";
+          + " so.tracking_no, so.shipped_at, so.ship_delay_notified_at";
 
   private final JdbcClient jdbc;
 
@@ -349,6 +349,41 @@ class OrderRepository {
         .list();
   }
 
+  /**
+   * Flags seller groups still unshipped at the cutoff (paid before it) and returns them once. The
+   * flag is set in the same statement, so a second run or a concurrent instance skips the row.
+   */
+  List<DelayedGroup> claimShipDelays(Instant cutoff, Instant now, int limit) {
+    return jdbc.sql(
+            """
+            WITH due AS (
+              SELECT so.id FROM seller_orders so JOIN orders o ON o.id = so.order_id
+              WHERE so.status IN ('PAID', 'PREPARING') AND so.ship_delay_notified_at IS NULL
+                AND o.paid_at <= :cutoff
+              ORDER BY o.paid_at, so.id
+              LIMIT :limit
+              FOR UPDATE OF so SKIP LOCKED)
+            UPDATE seller_orders so
+            SET ship_delay_notified_at = :now, updated_at = now(), version = version + 1
+            FROM due, orders o
+            WHERE so.id = due.id AND o.id = so.order_id
+            RETURNING so.id, so.order_id, o.buyer_id
+            """)
+        .param("cutoff", Timestamp.from(cutoff))
+        .param("now", Timestamp.from(now))
+        .param("limit", limit)
+        .query(
+            (rs, n) ->
+                new DelayedGroup(
+                    rs.getObject("id", UUID.class),
+                    rs.getObject("order_id", UUID.class),
+                    rs.getLong("buyer_id")))
+        .list();
+  }
+
+  /** A seller group whose dispatch deadline just passed, with the buyer to tell. */
+  record DelayedGroup(UUID sellerOrderId, UUID orderId, long buyerId) {}
+
   private static OrderRow orderRow(ResultSet rs, int n) throws SQLException {
     return new OrderRow(
         rs.getObject("id", UUID.class),
@@ -373,7 +408,8 @@ class OrderRepository {
         rs.getLong("subtotal_krw"),
         rs.getString("carrier_code"),
         rs.getString("tracking_no"),
-        instant(rs, "shipped_at"));
+        instant(rs, "shipped_at"),
+        instant(rs, "ship_delay_notified_at"));
   }
 
   private static Instant instant(ResultSet rs, String column) throws SQLException {

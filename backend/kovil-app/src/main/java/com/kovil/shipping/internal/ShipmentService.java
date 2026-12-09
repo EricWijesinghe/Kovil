@@ -86,7 +86,7 @@ class ShipmentService implements ShipmentApi {
     Instant deliveredAt = delivered ? snapshot.lastEventAt() : null;
     repo.recordPoll(
         row.id(), status, deliveredAt, 0, clock.instant().plus(ShippingPolicy.POLL_INTERVAL));
-    repo.insertEvent(row.id(), snapshot.lastEventAt(), status);
+    repo.insertEvent(row.id(), snapshot.lastEventAt(), status, snapshot.location());
     if (delivered) {
       repo.markSellerOrderDelivered(row.sellerOrderId(), deliveredAt)
           .ifPresent(

@@ -265,18 +265,26 @@ class PromoRepository {
         .list();
   }
 
-  void releaseRedemptions(UUID orderId, Instant now) {
+  /**
+   * @param extendDays when above zero, each restored coupon also ends {@code extendDays} after the
+   *     later of its end and now (sold-out grace); zero leaves its end date alone
+   */
+  void releaseRedemptions(UUID orderId, Instant now, int extendDays) {
     jdbc.sql(
             "WITH released AS (UPDATE promo_redemption r SET state = 'RELEASED'"
                 + " FROM promo_coupon c"
                 + " WHERE c.id = r.coupon_id AND r.order_id = :order AND r.state <> 'RELEASED'"
                 + "   AND (r.state = 'RESERVED' OR (c.ends_at > :now AND c.status = 'ACTIVE'))"
                 + " RETURNING r.coupon_id)"
-                + " UPDATE promo_coupon c SET redeemed_count = c.redeemed_count - r.n"
+                + " UPDATE promo_coupon c SET redeemed_count = c.redeemed_count - r.n,"
+                + "   ends_at = CASE WHEN :extend > 0"
+                + "     THEN GREATEST(c.ends_at, :now) + make_interval(days => :extend)"
+                + "     ELSE c.ends_at END"
                 + " FROM (SELECT coupon_id, count(*) AS n FROM released GROUP BY coupon_id) r"
                 + " WHERE c.id = r.coupon_id")
         .param("order", orderId)
         .param("now", Timestamp.from(now))
+        .param("extend", extendDays)
         .update();
   }
 }

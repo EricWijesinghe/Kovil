@@ -46,6 +46,28 @@ class DeliveryTrackerGatewayTest {
   }
 
   @Test
+  void parsesScanLocationWhenReported() {
+    var root =
+        json.readTree(
+            """
+            {"data":{"track":{"lastEvent":{"time":"2027-03-01T10:15:00+09:00",            "status":{"code":"OUT_FOR_DELIVERY"},"location":{"name":"Mapo branch"}}}}}""");
+
+    var snapshot = gateway("id", "secret", 60).toSnapshot(root);
+
+    assertThat(snapshot.location()).isEqualTo("Mapo branch");
+  }
+
+  @Test
+  void blankScanLocationIsNull() {
+    var root =
+        json.readTree(
+            """
+            {"data":{"track":{"lastEvent":{"time":"2027-03-01T10:15:00+09:00",            "status":{"code":"IN_TRANSIT"},"location":{"name":""}}}}}""");
+
+    assertThat(gateway("id", "secret", 60).toSnapshot(root).location()).isNull();
+  }
+
+  @Test
   void graphqlErrorsAndMissingTrackFailForRetry() {
     var gateway = gateway("id", "secret", 60);
 

@@ -41,17 +41,26 @@ class ShipmentServiceTest {
     when(repo.markSellerOrderDelivered(eq(sellerOrder), any()))
         .thenReturn(Optional.of(new ShipmentRepository.DeliveredOrder(order, BUYER)));
 
-    service.applySnapshot(row, new TrackingSnapshot(CarrierStatus.DELIVERED, NOW));
+    service.applySnapshot(row, new TrackingSnapshot(CarrierStatus.DELIVERED, NOW, "Mapo branch"));
 
     verify(repo).recordPoll(row.id(), ShipmentStatus.DELIVERED, NOW, 0, NOW.plusSeconds(1800));
     verify(events).publishEvent(new OrderDelivered(order, sellerOrder, NOW, BUYER));
   }
 
   @Test
+  void snapshotRecordsTrackingStepWithScanLocation() {
+    ShipmentRow row = row(UUID.randomUUID());
+
+    service.applySnapshot(row, new TrackingSnapshot(CarrierStatus.IN_TRANSIT, NOW, "Seongnam"));
+
+    verify(repo).insertEvent(row.id(), NOW, ShipmentStatus.IN_TRANSIT, "Seongnam");
+  }
+
+  @Test
   void inTransitSnapshotLeavesOrderAlone() {
     ShipmentRow row = row(UUID.randomUUID());
 
-    service.applySnapshot(row, new TrackingSnapshot(CarrierStatus.IN_TRANSIT, NOW));
+    service.applySnapshot(row, new TrackingSnapshot(CarrierStatus.IN_TRANSIT, NOW, null));
 
     verify(repo).recordPoll(row.id(), ShipmentStatus.IN_TRANSIT, null, 0, NOW.plusSeconds(1800));
     verify(repo, never()).markSellerOrderDelivered(any(), any());

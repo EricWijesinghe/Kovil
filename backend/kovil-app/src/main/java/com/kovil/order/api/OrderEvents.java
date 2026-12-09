@@ -31,4 +31,10 @@ public final class OrderEvents {
 
   public record OrderShipped(
       UUID orderId, UUID sellerOrderId, String carrierCode, String trackingNo, long buyerId) {}
+
+  /** A seller group passed its dispatch deadline with no tracking number. Raised once per group. */
+  public record ShipmentDelayed(UUID orderId, UUID sellerOrderId, long buyerId) {}
+
+  /** {@link OrderCancelled#reason()} of a seller sold-out cancel. */
+  public static final String SOLD_OUT_REASON = "SELLER_SOLD_OUT";
 }

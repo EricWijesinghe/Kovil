@@ -1,14 +1,20 @@
 package com.kovil.notify.internal;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 import com.kovil.notify.api.NotifyCategory;
 import com.kovil.notify.api.TemplateKey;
 import com.kovil.order.api.OrderDelivered;
+import com.kovil.order.api.OrderEvents;
+import com.kovil.order.api.OrderEvents.OrderCancelled;
 import com.kovil.order.api.OrderEvents.OrderPlaced;
 import com.kovil.order.api.OrderEvents.OrderShipped;
+import com.kovil.order.api.OrderEvents.ShipmentDelayed;
 import com.kovil.payment.api.PaymentEvents.PaymentConfirmed;
 import com.kovil.payment.api.PaymentEvents.RefundCompleted;
 import java.time.Instant;
@@ -50,14 +56,53 @@ class OrderNotificationsTest {
 
   @Test
   void orderShippedQueuesTrackingNotice() {
-    listener.onOrderShipped(new OrderShipped(ORDER, UUID.randomUUID(), "CJ", "1234567890", BUYER));
+    listener.onOrderShipped(
+        new OrderShipped(ORDER, UUID.randomUUID(), "CJ_LOGISTICS", "1234567890", BUYER));
 
     verify(notify)
         .enqueue(
             eq(BUYER),
             eq(NotifyCategory.SERVICE),
             eq(TemplateKey.ORDER_SHIPPED),
-            eq(Map.of("orderNo", ORDER.toString(), "trackingNo", "1234567890")));
+            eq(
+                Map.of(
+                    "orderNo",
+                    ORDER.toString(),
+                    "carrier",
+                    "CJ Logistics",
+                    "trackingNo",
+                    "1234567890")));
+  }
+
+  @Test
+  void shipmentDelayedQueuesDelayNoticeOnce() {
+    listener.onShipmentDelayed(new ShipmentDelayed(ORDER, UUID.randomUUID(), BUYER));
+
+    verify(notify)
+        .enqueue(
+            eq(BUYER),
+            eq(NotifyCategory.SERVICE),
+            eq(TemplateKey.SHIPPING_DELAYED),
+            eq(Map.of("orderNo", ORDER.toString())));
+  }
+
+  @Test
+  void soldOutCancelQueuesRefundNotice() {
+    listener.onOrderCancelled(new OrderCancelled(ORDER, BUYER, OrderEvents.SOLD_OUT_REASON));
+
+    verify(notify)
+        .enqueue(
+            eq(BUYER),
+            eq(NotifyCategory.SERVICE),
+            eq(TemplateKey.SOLD_OUT_CANCELLED),
+            eq(Map.of("orderNo", ORDER.toString())));
+  }
+
+  @Test
+  void buyerCancelDoesNotQueueSoldOutNotice() {
+    listener.onOrderCancelled(new OrderCancelled(ORDER, BUYER, "BUYER_CHANGED_MIND"));
+
+    verify(notify, never()).enqueue(anyLong(), any(), eq(TemplateKey.SOLD_OUT_CANCELLED), any());
   }
 
   @Test

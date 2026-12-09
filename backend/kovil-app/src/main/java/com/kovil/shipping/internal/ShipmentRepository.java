@@ -1,11 +1,15 @@
 package com.kovil.shipping.internal;
 
 import com.kovil.integration.carrier.api.CarrierCode;
+import com.kovil.shipping.api.ShipmentEventView;
 import com.kovil.shipping.api.ShipmentStatus;
 import com.kovil.shipping.api.ShipmentView;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -96,15 +100,16 @@ class ShipmentRepository {
         .update();
   }
 
-  void insertEvent(UUID shipmentId, Instant occurredAt, ShipmentStatus status) {
+  void insertEvent(UUID shipmentId, Instant occurredAt, ShipmentStatus status, String location) {
     jdbc.sql(
             """
-            INSERT INTO shipment_event (shipment_id, occurred_at, status)
-            VALUES (:id, :at, :status) ON CONFLICT DO NOTHING
+            INSERT INTO shipment_event (shipment_id, occurred_at, status, location)
+            VALUES (:id, :at, :status, :location) ON CONFLICT DO NOTHING
             """)
         .param("id", shipmentId)
         .param("at", Timestamp.from(occurredAt))
         .param("status", status.name())
+        .param("location", location)
         .update();
   }
 
@@ -153,6 +158,7 @@ class ShipmentRepository {
   }
 
   List<ShipmentView> listForOrder(UUID orderId) {
+    Map<UUID, List<ShipmentEventView>> events = eventsForOrder(orderId);
     return jdbc.sql(
             """
             SELECT s.id, s.carrier_code, s.tracking_no, s.status, s.delivered_at
@@ -162,16 +168,47 @@ class ShipmentRepository {
             """)
         .param("order", orderId)
         .query(
-            (rs, n) ->
-                new ShipmentView(
-                    rs.getObject("id", UUID.class),
-                    CarrierCode.valueOf(rs.getString("carrier_code")),
-                    rs.getString("tracking_no"),
-                    ShipmentStatus.valueOf(rs.getString("status")),
-                    rs.getTimestamp("delivered_at") == null
-                        ? null
-                        : rs.getTimestamp("delivered_at").toInstant()))
+            (rs, n) -> {
+              UUID id = rs.getObject("id", UUID.class);
+              return new ShipmentView(
+                  id,
+                  CarrierCode.valueOf(rs.getString("carrier_code")),
+                  rs.getString("tracking_no"),
+                  ShipmentStatus.valueOf(rs.getString("status")),
+                  rs.getTimestamp("delivered_at") == null
+                      ? null
+                      : rs.getTimestamp("delivered_at").toInstant(),
+                  events.getOrDefault(id, List.of()));
+            })
         .list();
+  }
+
+  /** Tracking steps of every waybill of one order, grouped by shipment, oldest first. */
+  private Map<UUID, List<ShipmentEventView>> eventsForOrder(UUID orderId) {
+    Map<UUID, List<ShipmentEventView>> byShipment = new HashMap<>();
+    jdbc.sql(
+            """
+            SELECT e.shipment_id, e.status, e.occurred_at, e.location
+            FROM shipment_event e
+            JOIN shipment s ON s.id = e.shipment_id
+            JOIN seller_orders so ON so.id = s.seller_order_id
+            WHERE so.order_id = :order
+            ORDER BY e.occurred_at
+            """)
+        .param("order", orderId)
+        .query(
+            (rs, n) -> {
+              byShipment
+                  .computeIfAbsent(rs.getObject("shipment_id", UUID.class), k -> new ArrayList<>())
+                  .add(
+                      new ShipmentEventView(
+                          ShipmentStatus.valueOf(rs.getString("status")),
+                          rs.getTimestamp("occurred_at").toInstant(),
+                          rs.getString("location")));
+              return null;
+            })
+        .list();
+    return byShipment;
   }
 
   /**

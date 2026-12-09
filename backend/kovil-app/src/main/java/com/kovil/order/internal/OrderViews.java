@@ -57,7 +57,13 @@ class OrderViews {
         lines.stream().filter(l -> l.sellerOrderId().equals(s.id())).map(OrderViews::item).toList();
     Shipment shipment =
         s.shippedAt() == null ? null : new Shipment(s.carrierCode(), s.trackingNo(), s.shippedAt());
-    return new SellerOrder(s.id(), s.status().name(), s.subtotalKrw(), items, shipment);
+    return new SellerOrder(
+        s.id(),
+        s.status().name(),
+        s.subtotalKrw(),
+        items,
+        shipment,
+        s.shipDelayNotifiedAt() != null);
   }
 
   private static OrderItem item(LineRow l) {

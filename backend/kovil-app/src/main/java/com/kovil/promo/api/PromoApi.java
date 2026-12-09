@@ -55,4 +55,10 @@ public interface PromoApi {
    * Returns the order's redemptions to the coupon quota, for failure, timeout, cancel or refund.
    */
   void release(UUID orderId);
+
+  /**
+   * Seller sold-out: same as {@link #release}, and each coupon it gives back is extended by the
+   * sold-out grace period (7 days from now, or from its current end when later).
+   */
+  void releaseForSoldOut(UUID orderId);
 }

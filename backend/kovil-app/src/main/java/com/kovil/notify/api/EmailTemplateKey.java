@@ -49,7 +49,8 @@ public enum EmailTemplateKey {
           REFUND_COMPLETED,
           SHIPPING_DELAYED,
           EXCHANGE_SHIPPED,
-          SELLER_NEW_ORDER ->
+          SELLER_NEW_ORDER,
+          SOLD_OUT_CANCELLED ->
           Optional.empty();
     };
   }

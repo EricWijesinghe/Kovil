@@ -31,7 +31,7 @@ class DeliveryTrackerGateway implements CarrierTrackingPort {
   private static final String QUERY =
       "query Track($carrierId: ID!, $trackingNumber: String!) {"
           + " track(carrierId: $carrierId, trackingNumber: $trackingNumber) {"
-          + " lastEvent { time status { code } } } }";
+          + " lastEvent { time status { code } location { name } } } }";
 
   private final DeliveryTrackerProperties properties;
   private final ObjectMapper json;
@@ -97,7 +97,11 @@ class DeliveryTrackerGateway implements CarrierTrackingPort {
     }
     CarrierStatus status =
         DeliveryTrackerStatusMapper.normalize(last.path("status").path("code").asString());
-    return new TrackingSnapshot(status, eventTime(last.path("time").asString()));
+    // shortcut: location.name is the Delivery Tracker Event field, unverified until the live
+    // contract is signed
+    String location = last.path("location").path("name").asString();
+    return new TrackingSnapshot(
+        status, eventTime(last.path("time").asString()), location.isBlank() ? null : location);
   }
 
   private Instant eventTime(String raw) {

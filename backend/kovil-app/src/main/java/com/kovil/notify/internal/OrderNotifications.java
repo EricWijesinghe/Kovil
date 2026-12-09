@@ -3,8 +3,11 @@ package com.kovil.notify.internal;
 import com.kovil.notify.api.NotifyCategory;
 import com.kovil.notify.api.TemplateKey;
 import com.kovil.order.api.OrderDelivered;
+import com.kovil.order.api.OrderEvents;
+import com.kovil.order.api.OrderEvents.OrderCancelled;
 import com.kovil.order.api.OrderEvents.OrderPlaced;
 import com.kovil.order.api.OrderEvents.OrderShipped;
+import com.kovil.order.api.OrderEvents.ShipmentDelayed;
 import com.kovil.payment.api.PaymentEvents.PaymentConfirmed;
 import com.kovil.payment.api.PaymentEvents.RefundCompleted;
 import java.util.Map;
@@ -53,7 +56,28 @@ class OrderNotifications {
         TemplateKey.ORDER_SHIPPED,
         Map.of(
             "orderNo", event.orderId().toString(),
+            "carrier", CarrierNames.englishName(event.carrierCode()),
             "trackingNo", event.trackingNo()));
+  }
+
+  void onShipmentDelayed(ShipmentDelayed event) {
+    notify.enqueue(
+        event.buyerId(),
+        NotifyCategory.SERVICE,
+        TemplateKey.SHIPPING_DELAYED,
+        Map.of("orderNo", event.orderId().toString()));
+  }
+
+  /** Seller sold-out cancel. Other cancels stay silent here; their own notices cover them. */
+  void onOrderCancelled(OrderCancelled event) {
+    if (!OrderEvents.SOLD_OUT_REASON.equals(event.reason())) {
+      return;
+    }
+    notify.enqueue(
+        event.buyerId(),
+        NotifyCategory.SERVICE,
+        TemplateKey.SOLD_OUT_CANCELLED,
+        Map.of("orderNo", event.orderId().toString()));
   }
 
   void onRefundCompleted(RefundCompleted event) {
