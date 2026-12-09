@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-<<<<<<< HEAD
-import { addBusinessDays, businessDaysBetween, canCancel, canStartClaim, DISPATCH_BUSINESS_DAYS, isSoldOut, paidPhase, priceRows, shipmentLabel } from "./status";
-=======
-import { addBusinessDays, businessDaysBetween, cancelMode, cancelRequestPending, canStartClaim, DISPATCH_BUSINESS_DAYS, isSoldOut, paidPhase, shipmentLabel } from "./status";
->>>>>>> origin/main
+import { addBusinessDays, businessDaysBetween, cancelMode, cancelRequestPending, canStartClaim, DISPATCH_BUSINESS_DAYS, isSoldOut, paidPhase, priceRows, shipmentLabel } from "./status";
 import type { Order, Shipment } from "../api/commerceTypes";
 
 const order = (status: Order["status"], sellerStatus: Order["sellers"][number]["status"]): Pick<Order, "status" | "sellers"> => ({

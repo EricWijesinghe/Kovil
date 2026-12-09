@@ -70,14 +70,8 @@ export function CancelSheet({ visible, mode, order, token, onClose, onChanged }:
               <Chip key={r} label={t(`c2.cancel.reason.${r}`)} selected={reason === r} onPress={() => setReason(r)} />
             ))}
           </View>
-<<<<<<< HEAD
-          <Txt variant="caption" dim>{t("c2.cancel.refundLine", { amount: formatKrw(order.totalKrw) })}</Txt>
-          <Txt variant="caption" dim>{t("c2.cancel.restoreNotice")}</Txt>
-          {failed ? <Txt variant="caption" tone={color.danger}>{t("c2.cancel.error")}</Txt> : null}
-          <Button label={t("c2.cancel.keep")} kind="glass" onPress={close} />
-          <Button label={t("order.cancel")} busy={busy} onPress={() => void confirm()} />
-=======
           <Txt variant="caption" dim>{t(isRequest ? "c2.cancel.requestLine" : "c2.cancel.refundLine", { amount: formatKrw(order.totalKrw) })}</Txt>
+          <Txt variant="caption" dim>{t("c2.cancel.restoreNotice")}</Txt>
           {failed ? <Txt variant="caption" tone={color.danger}>{t("c2.cancel.error")}</Txt> : null}
           <Button label={t("c2.cancel.keep")} kind="glass" onPress={close} />
           <Button
@@ -86,7 +80,6 @@ export function CancelSheet({ visible, mode, order, token, onClose, onChanged }:
             busy={busy}
             onPress={() => void confirm()}
           />
->>>>>>> origin/main
         </>
       ) : null}
     </GlassSheet>

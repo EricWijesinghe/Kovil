@@ -10,11 +10,7 @@ import { useSession } from "../../../src/session/SessionProvider";
 import { OrderTimeline } from "../../../src/shipping/OrderTimeline";
 import { ReturnEntryButton } from "../../../src/returns/ReturnEntryButton";
 import { ReviewEntryButton } from "../../../src/reviews/ReviewEntryButton";
-<<<<<<< HEAD
-import { canCancel, canStartClaim, isSoldOut, paidPhase, priceRows, shipmentLabel } from "../../../src/orders/status";
-=======
-import { cancelMode, cancelRequestPending, canStartClaim, isSoldOut, paidPhase, shipmentLabel } from "../../../src/orders/status";
->>>>>>> origin/main
+import { cancelMode, cancelRequestPending, canStartClaim, isSoldOut, paidPhase, priceRows, shipmentLabel } from "../../../src/orders/status";
 import { RefundDoneNotice } from "../../../src/orders/RefundDoneNotice";
 import { SoldOutNotice } from "../../../src/orders/SoldOutNotice";
 import { PurchaseConfirmButton } from "../../../src/purchase/PurchaseConfirmButton";
@@ -83,18 +79,13 @@ export default function OrderDetailScreen() {
         <SoldOutNotice order={order} onRefundHelp={() => router.push({ pathname: "/(shop)/orders/refund-missing", params: { id: order.id } })} />
       ) : null}
       {order.status === "REFUNDED" ? <RefundDoneNotice order={order} /> : null}
-<<<<<<< HEAD
-      {canCancel(order) ? (
-        <Button label={t("order.cancel")} onPress={() => setCancelOpen(true)} />
-      ) : null}
-      {order.status === "PAID" ? (
-        <Button label={t("order.askSeller")} kind="glass" onPress={() => router.push("/(shop)/chat")} />
-=======
       {requestPending ? (
         <GlassCard>
           <Txt variant="caption" dim>{t("c2.cancel.pendingHint")}</Txt>
         </GlassCard>
->>>>>>> origin/main
+      ) : null}
+      {order.status === "PAID" ? (
+        <Button label={t("order.askSeller")} kind="glass" onPress={() => router.push("/(shop)/chat")} />
       ) : null}
       {mode && !requestPending ? (
         <Button label={t(mode === "request" ? "c2.cancel.requestEntry" : "order.cancel")} kind="danger" onPress={() => setCancelOpen(true)} />
