@@ -21,6 +21,16 @@ describe("i18n", () => {
     expect(initialLocale("ko")).toBe("ko");
   });
 
+  it("uses the console fallback for first visit when one is given", () => {
+    expect(initialLocale(null, "ko")).toBe("ko");
+    expect(initialLocale("en", "ko")).toBe("en");
+  });
+
+  it("renders the ADMIN chip label in ko and en", () => {
+    expect(translate("ko", "cn.adminChip")).toBe("ADMIN");
+    expect(translate("en", "cn.adminChip")).toBe("ADMIN");
+  });
+
   it("exposes all 21 locales for the switcher", () => {
     expect(LOCALES).toHaveLength(21);
     expect(LOCALES).toContain("en");
@@ -45,5 +55,13 @@ describe("i18n", () => {
 
   it("returns the key itself when no dictionary defines it", () => {
     expect(translate("en", "cn.does.not.exist")).toBe("cn.does.not.exist");
+  });
+
+  it("resolves keys that live in pending locale files (P0-1: no raw keys on screen)", () => {
+    expect(translate("en", "lang.title")).not.toBe("lang.title");
+    expect(translate("en", "fin.title")).not.toBe("fin.title");
+    expect(translate("ko", "fees.title")).not.toBe("fees.title");
+    expect(translate("en", "cn.adminChip")).not.toBe("cn.adminChip");
+    expect(translate("ko", "st.PROPOSED")).not.toBe("st.PROPOSED");
   });
 });

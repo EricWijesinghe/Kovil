@@ -28,6 +28,9 @@ subprojects {
 
     tasks.withType<Test>().configureEach {
         useJUnitPlatform()
+        maxHeapSize = "2g" // CI test JVM OOMs with the 512m default across the Spring contexts
+        // Default 512m worker heap ran out (OutOfMemoryError) once the IT suite grew.
+        maxHeapSize = "2g"
         systemProperty("user.timezone", "UTC")
         testLogging {
             events("failed")

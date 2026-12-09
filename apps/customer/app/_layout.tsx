@@ -5,6 +5,7 @@ import { StatusBar } from "expo-status-bar";
 import { color, stackAnimation } from "@kovil/ui";
 import { useReducedMotion } from "react-native-reanimated";
 import { CartProvider } from "../src/cart/CartProvider";
+import { CartMergeNotice } from "../src/cart/CartMergeNotice";
 import { I18nProvider } from "../src/i18n";
 import { SessionProvider } from "../src/session/SessionProvider";
 import { usePushRegistration } from "../src/notifications/pushRegistration";
@@ -27,6 +28,7 @@ export default function RootLayout() {
         <CartProvider>
           <PushBridge />
           <NetworkBridge />
+          <CartMergeNotice />
           <StatusBar style="dark" />
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.light.bg }, animation: stackAnimation("push", reduced) }}>
             <Stack.Screen name="(shop)" />
