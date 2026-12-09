@@ -7,6 +7,8 @@ export interface CartLine {
   unitKrw: number;
   qty: number;
   stock: number;
+  /** Server says the SKU cannot be bought now; the cart shows it greyed and blocks checkout. */
+  soldOut?: boolean;
 }
 
 export const MAX_QTY = 10;
