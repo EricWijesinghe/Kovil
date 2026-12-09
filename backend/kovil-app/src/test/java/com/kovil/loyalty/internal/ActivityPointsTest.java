@@ -27,7 +27,13 @@ class ActivityPointsTest {
   private final LoyaltyLedgerRepository repo = mock(LoyaltyLedgerRepository.class);
   private final LoyaltyQueryRepository queries = mock(LoyaltyQueryRepository.class);
   private final LoyaltyPointsProperties props =
-      new LoyaltyPointsProperties(false, null, null, null, null, null, null, null, null);
+      new LoyaltyPointsProperties(false, null, null, null);
+
+  private static final PointPolicy POLICY = new PointPolicy(100L, 500L, 1_000L, 10L, 10, 12);
+
+  {
+    when(repo.policy()).thenReturn(POLICY);
+  }
 
   private ActivityPoints activity(Clock clock) {
     return new ActivityPoints(ledger, repo, queries, props, clock);
@@ -111,6 +117,25 @@ class ActivityPointsTest {
 
     assertThat(activity(clock).earnComment(USER, 55L)).isTrue();
     verify(repo).lockActivity(USER);
+  }
+
+  @Test
+  void hidingAPostClawsBackItsOotdEarnOnce() {
+    when(queries.earnedJournal(USER, LoyaltyLedger.EARN_OOTD, "ootd:55"))
+        .thenReturn(Optional.of(new LoyaltyQueryRepository.EarnedJournal(1_000L, EARNED_AT)));
+    when(ledger.reverseEarned(USER, "reclaim:ootd:55", 1_000L)).thenReturn(true);
+
+    assertThat(activity(Clock.systemUTC()).reclaimPost(USER, 55L)).isTrue();
+    verify(ledger).reverseEarned(USER, "reclaim:ootd:55", 1_000L);
+  }
+
+  @Test
+  void postWithoutAnOotdEarnReclaimsNothing() {
+    when(queries.earnedJournal(USER, LoyaltyLedger.EARN_OOTD, "ootd:55"))
+        .thenReturn(Optional.empty());
+
+    assertThat(activity(Clock.systemUTC()).reclaimPost(USER, 55L)).isFalse();
+    verify(ledger, never()).reverseEarned(anyLong(), any(), anyLong());
   }
 
   private String key() {

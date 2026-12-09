@@ -4,7 +4,7 @@ import { stepUpHeaders, type StepUpIssued } from "../auth/stepUp";
 import type {
   AdminMeDto, AdminUser, AdminUserDto, AuditEntry, ChangeRequest, KpiSummary, LoginChallenge,
   AdminOrderItem, ExceptionRefundBody, Me, Page, PaymentExceptionRow, PaymentRefunds, Payout, VirtualAccountRow, PayoutStatus, ReconciliationReport, WeeklyStatement, ReviewDetail, ReviewItem, SellerItem, SettingItem,
-  TrackingAnomalyItem, TrackingAnomalyType,
+  TrackingAnomalyItem, TrackingAnomalySummary, TrackingAnomalyType,
   FeeChangeResult, FeeVersion, PaymentFee, PaymentFeeMethod,
 } from "./types";
 
@@ -45,6 +45,7 @@ export const createAdminApi = (api: ApiClient) => ({
   orders: (cursor?: string, search: OrderSearch = {}) =>
     api.get<Page<AdminOrderItem>>("/v1/admin/orders", { cursor, ...search }),
   anomalies: (type?: TrackingAnomalyType) => api.get<TrackingAnomalyItem[]>("/v1/admin/orders/anomalies", { type }),
+  anomalySummary: () => api.get<TrackingAnomalySummary>("/v1/admin/orders/anomalies/summary"),
 
   users: (q: string, cursor?: string) =>
     api.get<Page<AdminUserDto>>("/v1/admin/users", { q, cursor }).then((p) => ({ ...p, items: p.items.map(toUser) })),

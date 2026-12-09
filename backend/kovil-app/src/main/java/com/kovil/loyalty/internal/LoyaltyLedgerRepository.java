@@ -198,6 +198,25 @@ class LoyaltyLedgerRepository {
         .single();
   }
 
+  /** The admin-edited policy row; the migration seeds it, so it always exists. */
+  PointPolicy policy() {
+    return jdbc.sql(
+            """
+            SELECT review_text_points, review_photo_points, ootd_points, comment_points,
+                   comment_daily_max, validity_months
+            FROM points_policy WHERE id = 1""")
+        .query(
+            (rs, n) ->
+                new PointPolicy(
+                    rs.getLong("review_text_points"),
+                    rs.getLong("review_photo_points"),
+                    rs.getLong("ootd_points"),
+                    rs.getLong("comment_points"),
+                    rs.getInt("comment_daily_max"),
+                    rs.getInt("validity_months")))
+        .single();
+  }
+
   Optional<UUID> orderIdOfSellerOrder(UUID sellerOrderId) {
     return jdbc.sql("SELECT order_id FROM seller_orders WHERE id = :id")
         .param("id", sellerOrderId)

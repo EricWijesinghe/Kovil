@@ -3,8 +3,10 @@ package com.kovil.order.internal;
 import com.kovil.order.api.TrackingAnomalyType;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 
 /** Pure invoice-monitor rules (spec 2.13 / A-14). Each rule is a separate predicate. */
 final class TrackingAnomaly {
@@ -37,6 +39,20 @@ final class TrackingAnomaly {
       found.add(TrackingAnomalyType.DUPLICATE_TRACKING);
     }
     return List.copyOf(found);
+  }
+
+  /** Matched rows per category at {@code now}; every category is present, zero when clean. */
+  static Map<TrackingAnomalyType, Long> countByType(List<TrackingFacts> facts, Instant now) {
+    Map<TrackingAnomalyType, Long> counts = new EnumMap<>(TrackingAnomalyType.class);
+    for (TrackingAnomalyType type : TrackingAnomalyType.values()) {
+      counts.put(type, 0L);
+    }
+    for (TrackingFacts f : facts) {
+      for (TrackingAnomalyType type : classify(f, now)) {
+        counts.merge(type, 1L, Long::sum);
+      }
+    }
+    return counts;
   }
 
   /** Reference instant a rule measures from, for display. */

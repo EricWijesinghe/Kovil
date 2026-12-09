@@ -103,6 +103,7 @@ class LoyaltyReversalTest {
     when(repo.insertJournal(any(), eq(BUYER), anyString(), anyString(), anyLong()))
         .thenReturn(true);
     when(repo.lockOwed(BUYER)).thenReturn(80L);
+    when(repo.policy()).thenReturn(new PointPolicy(100L, 500L, 1_000L, 10L, 10, 12));
 
     new LoyaltyLedger(repo, CLOCK).restoreSpent(BUYER, "k", 200L);
 

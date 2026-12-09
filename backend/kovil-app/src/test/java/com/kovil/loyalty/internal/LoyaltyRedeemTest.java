@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 class LoyaltyRedeemTest {
 
   private static final LoyaltyPointsProperties DEFAULTS =
-      new LoyaltyPointsProperties(false, null, null, null, null, null, null, null, null);
+      new LoyaltyPointsProperties(false, null, null, null);
   private final LoyaltyService loyalty = new LoyaltyService(null, null, null, null, DEFAULTS);
 
   @Test

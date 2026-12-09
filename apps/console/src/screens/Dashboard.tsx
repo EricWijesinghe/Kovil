@@ -9,6 +9,7 @@ import { t } from "../i18n/useT";
 import { settingsApi } from "../settings/api/instance";
 import { dashboardLayoutApi } from "../dashboard/layoutApi";
 import { resolveLayout, type WidgetSpec } from "../dashboard/widgetRegistry";
+import { AnomalyCounts } from "../dashboard/AnomalyCounts";
 
 export function DashboardScreen() {
   return <Gate min="STAFF">{() => <Dashboard />}</Gate>;
@@ -130,7 +131,10 @@ function WidgetCard({
             <Button variant="ghost" disabled={!canDown} onClick={() => onMove(1)} aria-label={`${t("dash.moveDown")} ${t(widget.titleKey)}`}>↓</Button>
           </div>
         ) : (
-          <Button variant="ghost" onClick={open}>{t("dash.open")}</Button>
+          <>
+            {widget.id === "tracking.anomalies" ? <AnomalyCounts /> : null}
+            <Button variant="ghost" onClick={open}>{t("dash.open")}</Button>
+          </>
         )}
       </Panel>
     </li>

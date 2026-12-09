@@ -87,13 +87,19 @@ const settingsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/set
 const settingsIntegrationsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/settings/integrations", component: IntegrationsScreen, beforeLoad: screenGuard("settings") });
 const settingsCategoryRoute = createRoute({ getParentRoute: () => rootRoute, path: "/settings/$group", component: SettingsCategoryScreen, validateSearch: keySearch, beforeLoad: screenGuard("settings") });
 
+/** `?tab=` opens the invoice monitor on one anomaly category (dashboard card deep link). */
+const ordersTabSearch = (search: Record<string, unknown>): { tab?: string } =>
+  typeof search.tab === "string" ? { tab: search.tab } : {};
+
+const ordersRoute = createRoute({ getParentRoute: () => rootRoute, path: "/orders", component: OrdersScreen, validateSearch: ordersTabSearch, beforeLoad: screenGuard("orders") });
+
 const routeTree = rootRoute.addChildren([
   route("/", DashboardScreen, "dashboard"),
   route("/review", ReviewQueueScreen, "review"),
   route("/review/$id", ReviewDetailScreen, "review"),
   route("/sellers", SellersScreen, "sellers"),
   route("/sellers/$id", SellerDetailScreen, "sellers"),
-  route("/orders", OrdersScreen, "orders"),
+  ordersRoute,
   route("/review-reports", ReviewReportsScreen, "reviewReports"),
   route("/seller-applications", SellerApplicationsScreen, "sellerApplications"),
   route("/returns", ReturnsScreen, "returns"),

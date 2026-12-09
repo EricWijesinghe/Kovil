@@ -4,6 +4,7 @@ import com.kovil.payment.api.RefundAccountBody;
 import com.kovil.payment.api.TossCheckoutParams;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /** Wire shapes for /v1/orders, /v1/seller/orders, /v1/admin/orders. KRW as whole-number longs. */
@@ -94,4 +95,7 @@ public final class OrderDtos {
       String trackingNo,
       TrackingAnomalyType type,
       Instant since) {}
+
+  /** Open anomaly count per category (every category present, zero when clean). */
+  public record TrackingAnomalySummary(Map<TrackingAnomalyType, Long> counts, long total) {}
 }

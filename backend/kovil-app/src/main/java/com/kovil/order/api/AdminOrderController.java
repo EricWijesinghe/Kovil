@@ -2,6 +2,7 @@ package com.kovil.order.api;
 
 import com.kovil.order.api.OrderDtos.AdminOrderItem;
 import com.kovil.order.api.OrderDtos.TrackingAnomalyItem;
+import com.kovil.order.api.OrderDtos.TrackingAnomalySummary;
 import com.kovil.order.internal.OrderService;
 import com.kovil.order.internal.TrackingAnomalyService;
 import com.kovil.shared.web.CursorPage;
@@ -37,6 +38,13 @@ public class AdminOrderController {
       @RequestParam(required = false) String cursor,
       @RequestParam(required = false) Integer limit) {
     return orders.listForStaff(status, orderNo, trackingNo, sellerId, cursor, limit);
+  }
+
+  /** Open anomaly counts per category, for the monitor tabs and the dashboard card. */
+  @GetMapping("/anomalies/summary")
+  @PreAuthorize(READ)
+  public TrackingAnomalySummary anomalySummary() {
+    return anomalies.summary();
   }
 
   /** Invoice monitor rows; {@code type} narrows to one category. */

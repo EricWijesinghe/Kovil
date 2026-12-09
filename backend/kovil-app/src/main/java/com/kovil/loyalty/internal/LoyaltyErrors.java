@@ -34,6 +34,10 @@ final class LoyaltyErrors {
         UNPROCESSABLE, CAP_EXCEEDED, "Points may cover at most " + maxPoints + " of this order");
   }
 
+  static ApiException memberNotFound() {
+    return new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Member not found");
+  }
+
   static ApiException alreadyCheckedIn() {
     return new ApiException(
         HttpStatus.CONFLICT, ALREADY_CHECKED_IN, "Already checked in today (KST)");

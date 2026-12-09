@@ -68,6 +68,12 @@ export interface TrackingAnomalyItem {
   since: string | null;
 }
 
+/** Open anomaly count per category (all four keys present), plus the total. */
+export interface TrackingAnomalySummary {
+  counts: Record<TrackingAnomalyType, number>;
+  total: number;
+}
+
 
 
 /** Contract AdminMe (openapi components.schemas.AdminMe). */

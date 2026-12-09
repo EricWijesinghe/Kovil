@@ -42,10 +42,11 @@ class ActivityPoints {
   }
 
   long reviewPoints(boolean withPhoto, int bodyLength) {
+    PointPolicy policy = ledgerRepo.policy();
     if (withPhoto) {
-      return props.reviewPhotoPoints();
+      return policy.reviewPhotoPoints();
     }
-    return bodyLength >= props.reviewMinChars() ? props.reviewTextPoints() : 0L;
+    return bodyLength >= props.reviewMinChars() ? policy.reviewTextPoints() : 0L;
   }
 
   /** Claws back the review's earn when deleted within the window; later deletes keep the points. */
@@ -68,17 +69,35 @@ class ActivityPoints {
   public boolean earnComment(long userId, long commentId) {
     ledgerRepo.lockActivity(userId);
     Instant dayStart = LoyaltyPolicy.kstDayStart(clock.instant());
+    PointPolicy policy = ledgerRepo.policy();
     if (queries.journalCountSince(userId, LoyaltyLedger.EARN_COMMENT, dayStart)
-        >= props.commentDailyMax()) {
+        >= policy.commentDailyMax()) {
       return false;
     }
     return ledger.earn(
-        userId, LoyaltyLedger.EARN_COMMENT, "comment:" + commentId, props.commentPoints());
+        userId, LoyaltyLedger.EARN_COMMENT, "comment:" + commentId, policy.commentPoints());
   }
 
   @Transactional
   public boolean earnOotd(long userId, long postId) {
-    return ledger.earn(userId, LoyaltyLedger.EARN_OOTD, "ootd:" + postId, props.ootdPoints());
+    return ledger.earn(
+        userId, LoyaltyLedger.EARN_OOTD, ootdKey(postId), ledgerRepo.policy().ootdPoints());
+  }
+
+  /**
+   * Claws back the OOTD earn of a post that was hidden or deleted. Replays post nothing, and a post
+   * that never earned has nothing to claw back.
+   */
+  @Transactional
+  public boolean reclaimPost(long userId, long postId) {
+    return queries
+        .earnedJournal(userId, LoyaltyLedger.EARN_OOTD, ootdKey(postId))
+        .map(earned -> ledger.reverseEarned(userId, "reclaim:" + ootdKey(postId), earned.points()))
+        .orElse(false);
+  }
+
+  static String ootdKey(long postId) {
+    return "ootd:" + postId;
   }
 
   static String reviewKey(UUID orderId, long productId) {

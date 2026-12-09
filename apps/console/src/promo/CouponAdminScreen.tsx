@@ -8,8 +8,9 @@ import { t } from "../i18n/useT";
 import { type CouponForm, parseUserIds, toCreateRequest, validateCouponForm } from "./couponRules";
 import { PROMO_QUERY_KEY as QUERY_KEY, promoApi } from "./promoClient";
 import { SellerCouponReview } from "./SellerCouponReview";
+import { PointsAdmin } from "./PointsAdmin";
 
-type CouponTab = "all" | "seller";
+type CouponTab = "all" | "seller" | "points";
 const EMPTY_FORM: CouponForm = {
   name: "", code: "", funding: "PLATFORM", sellerUserId: "", kind: "FIXED", value: "", percent: "", cap: "",
   minSpend: "", startsAt: "", endsAt: "", perUserLimit: "", totalQuota: "",
@@ -30,8 +31,10 @@ function CouponAdmin() {
       <div className="mb-4 flex gap-2">
         <Button variant={tab === "all" ? "primary" : "ghost"} onClick={() => setTab("all")}>{t("promo.review.tabAll")}</Button>
         <Button variant={tab === "seller" ? "primary" : "ghost"} onClick={() => setTab("seller")}>{t("promo.review.tabSeller")}</Button>
+        <Button variant={tab === "points" ? "primary" : "ghost"} onClick={() => setTab("points")}>{t("pts.tab")}</Button>
       </div>
       {tab === "seller" ? <SellerCouponReview /> : null}
+      {tab === "points" ? <PointsAdmin /> : null}
       {tab === "all" ? (
         <div className="flex flex-col gap-4">
           <CouponCreateForm onCreated={setCreated} />

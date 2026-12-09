@@ -9,6 +9,7 @@ import com.kovil.community.api.CommunityDtos.NewComment;
 import com.kovil.community.api.CommunityDtos.NewPost;
 import com.kovil.community.api.CommunityDtos.PostView;
 import com.kovil.community.api.CommunityDtos.ProductTag;
+import com.kovil.community.api.CommunityEvents.PostWithdrawn;
 import com.kovil.community.internal.CommunityRows.CommentRef;
 import com.kovil.community.internal.CommunityRows.CommentRow;
 import com.kovil.community.internal.CommunityRows.PostRef;
@@ -26,6 +27,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,10 +43,13 @@ public class CommunityService implements CommunityApi {
 
   private final CommunityRepository repo;
   private final RateLimiter rateLimiter;
+  private final ApplicationEventPublisher events;
 
-  CommunityService(CommunityRepository repo, RateLimiter rateLimiter) {
+  CommunityService(
+      CommunityRepository repo, RateLimiter rateLimiter, ApplicationEventPublisher events) {
     this.repo = repo;
     this.rateLimiter = rateLimiter;
+    this.events = events;
   }
 
   @Override
@@ -110,6 +115,7 @@ public class CommunityService implements CommunityApi {
   public void deletePost(long authorId, UUID postId) {
     PostRef post = ownPost(authorId, postId);
     repo.setStatus(post.id(), "DELETED");
+    events.publishEvent(new PostWithdrawn(post.id(), post.authorId()));
   }
 
   @Override
@@ -203,6 +209,7 @@ public class CommunityService implements CommunityApi {
     long count = repo.bumpReportCount(post.id());
     if (ModerationPolicy.shouldAutoHide(count)) {
       repo.setStatus(post.id(), "HIDDEN");
+      events.publishEvent(new PostWithdrawn(post.id(), post.authorId()));
     }
   }
 

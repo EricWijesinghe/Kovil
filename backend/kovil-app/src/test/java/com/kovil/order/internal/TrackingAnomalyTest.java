@@ -137,4 +137,21 @@ class TrackingAnomalyTest {
         .containsExactly(
             TrackingAnomalyType.NOT_COLLECTED_48H, TrackingAnomalyType.DUPLICATE_TRACKING);
   }
+
+  @Test
+  void countByTypeKeepsEveryCategoryAndCountsEachMatch() {
+    TrackingFacts missing =
+        facts(OrderState.PAID, NOW.minus(Duration.ofDays(3)), null, null, null, false, 0);
+    TrackingFacts clean = shipped(NOW.minus(Duration.ofHours(1)), "REGISTERED", false);
+    TrackingFacts stale = shipped(NOW.minus(Duration.ofHours(49)), "REGISTERED", false);
+
+    var counts = TrackingAnomaly.countByType(List.of(missing, clean, stale), NOW);
+
+    assertThat(counts)
+        .containsEntry(TrackingAnomalyType.MISSING_ENTRY, 1L)
+        .containsEntry(TrackingAnomalyType.NOT_COLLECTED_48H, 1L)
+        .containsEntry(TrackingAnomalyType.DELIVERED_NO_COLLECTION, 0L)
+        .containsEntry(TrackingAnomalyType.DUPLICATE_TRACKING, 0L)
+        .hasSize(4);
+  }
 }

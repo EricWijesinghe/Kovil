@@ -22,6 +22,7 @@ public class LoyaltyLedger {
   static final String EARN_REVIEW = "EARN_REVIEW";
   static final String EARN_OOTD = "EARN_OOTD";
   static final String EARN_COMMENT = "EARN_COMMENT";
+  static final String EARN_ADMIN = "EARN_ADMIN";
   static final String SPEND_CHECKOUT = "SPEND_CHECKOUT";
   static final String EXPIRE = "EXPIRE";
   static final String REVERSE_EARN = "REVERSE_EARN";
@@ -92,7 +93,12 @@ public class LoyaltyLedger {
     long credit = points - repay;
     if (credit > 0) {
       repo.insertEntries(journal, credit);
-      repo.insertLot(Ids.newUuidV7(), userId, journal, credit, expiry(clock.instant()));
+      repo.insertLot(
+          Ids.newUuidV7(),
+          userId,
+          journal,
+          credit,
+          expiry(clock.instant(), repo.policy().validityMonths()));
       repo.addCredit(userId, credit);
     }
   }
@@ -159,6 +165,10 @@ public class LoyaltyLedger {
   }
 
   static Instant expiry(Instant earnedAt) {
-    return earnedAt.atZone(ZoneOffset.UTC).plusMonths(LoyaltyPolicy.EXPIRY_MONTHS).toInstant();
+    return expiry(earnedAt, LoyaltyPolicy.EXPIRY_MONTHS);
+  }
+
+  static Instant expiry(Instant earnedAt, int months) {
+    return earnedAt.atZone(ZoneOffset.UTC).plusMonths(months).toInstant();
   }
 }

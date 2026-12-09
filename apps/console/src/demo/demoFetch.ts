@@ -10,6 +10,8 @@ type Result = { status: number; body?: unknown };
 type Handler = (role: Role, captured: string) => Result;
 
 const ok = (body: unknown): Result => ({ status: 200, body });
+
+const DEMO_POINT_POLICY = { reviewTextPoints: 100, reviewPhotoPoints: 500, ootdPoints: 1000, commentPoints: 10, commentDailyMax: 10, validityMonths: 12 };
 const none: Result = { status: 204 };
 const denied: Result = { status: 401, body: { code: "UNAUTHENTICATED" } };
 
@@ -36,6 +38,10 @@ const adminRoutes: Array<[RegExp, Handler]> = [
   [/^\/v1\/admin\/sellers\/[^/]+\/kyc$/, () => ok(F.SELLER_KYC)],
   [/^\/v1\/admin\/orders$/, () => ok(F.DEMO_ORDERS_PAGE)],
   [/^\/v1\/admin\/orders\/anomalies$/, () => ok([])],
+  [/^\/v1\/admin\/orders\/anomalies\/summary$/, () => ok({ counts: { MISSING_ENTRY: 0, NOT_COLLECTED_48H: 0, DELIVERED_NO_COLLECTION: 0, DUPLICATE_TRACKING: 0 }, total: 0 })],
+  [/^\/v1\/admin\/points\/policy$/, () => ok(DEMO_POINT_POLICY)],
+  [/^\/v1\/admin\/points\/totals$/, () => ok({ month: "2026-12", issued: 4812300, used: 2104900, expiredOrReclaimed: 188400 })],
+  [/^\/v1\/admin\/points\/members\/([^/]+)$/, (_role, id) => ok({ userId: Number(id), balance: 1000, owed: 0, entries: [] })],
   [/^\/v1\/admin\/users$/, () => ok(F.DEMO_USERS_PAGE)],
   [/^\/v1\/admin\/audit-logs$/, () => ok(F.DEMO_AUDIT_PAGE)],
   [/^\/v1\/admin\/settings$/, () => ok(F.SETTINGS)],
