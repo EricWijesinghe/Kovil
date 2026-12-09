@@ -1,6 +1,6 @@
 // CI gate (P0-1): every static t('key') used by apps/customer or apps/console must exist in the English dictionary,
 // so no screen can show a raw key. Dynamic keys (t(`st.${s}`)) are not checked: keep their values in en.json.
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join, relative } from "node:path";
 
@@ -41,11 +41,11 @@ export function loadEnKeys(localesDir = LOCALES) {
 const isSource = (name) => /\.(tsx?|jsx?)$/.test(name) && !/\.test\./.test(name);
 
 function collectSources(dir, out = {}) {
-  for (const name of readdirSync(dir)) {
-    const path = join(dir, name);
-    if (name === "node_modules" || name === "__tests__") continue;
-    if (statSync(path).isDirectory()) collectSources(path, out);
-    else if (isSource(name)) out[relative(ROOT, path).replaceAll("\\", "/")] = readFileSync(path, "utf8");
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.name === "node_modules" || entry.name === "__tests__") continue;
+    if (entry.isDirectory()) collectSources(path, out);
+    else if (isSource(entry.name)) out[relative(ROOT, path).replaceAll("\\", "/")] = readFileSync(path, "utf8");
   }
   return out;
 }
