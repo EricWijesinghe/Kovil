@@ -56,6 +56,7 @@ public class UserLookupRepository {
                    la.action AS last_action, la.created_at AS last_action_at
             FROM users u
             JOIN user_role r ON r.user_id = u.id
+            -- shortcut: no (actor_id, created_at) index, scans 90 days of audit_log per account; add the index if this list slows
             LEFT JOIN LATERAL (
                 SELECT a.action, a.created_at FROM audit_log a
                 WHERE a.actor_id = u.id AND a.created_at >= now() - interval '90 days'
