@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,6 +36,7 @@ public class CommunityService implements CommunityApi {
 
   static final RateRule WRITE_RULE = new RateRule("community.write", 60, Duration.ofHours(1));
   static final int MAX_TAGS = 5;
+  static final Set<String> QUESTION_TOPICS = Set.of("SIZE", "STYLING", "SKIN_TYPE", "OTHER");
   static final int MAX_POST_BODY = 2000;
   static final int MAX_COMMENT_BODY = 1000;
   static final int MAX_REASON = 500;
@@ -85,13 +87,14 @@ public class CommunityService implements CommunityApi {
     if (KIND_OOTD.equals(kind) && photo == null) {
       throw CommunityErrors.invalid("An OOTD post needs a photo");
     }
+    String topic = topicOf(kind, request.topic());
     List<UUID> tagIds = distinctTags(request.productIds());
     List<Long> liveIds = tagIds.isEmpty() ? List.of() : repo.liveProductIds(tagIds);
     if (liveIds.size() != tagIds.size()) {
       throw CommunityErrors.invalid("Only live products can be tagged");
     }
     UUID publicId = Ids.newUuidV7();
-    long postId = repo.insertPost(authorId, kind, body, photo, publicId);
+    long postId = repo.insertPost(authorId, kind, body, photo, topic, publicId);
     for (long productId : liveIds) {
       repo.insertPostProduct(postId, productId);
     }
@@ -265,6 +268,20 @@ public class CommunityService implements CommunityApi {
                     r.authorId() == viewerId,
                     r.createdAt()))
         .toList();
+  }
+
+  /** Questions carry a topic chip; a missing topic reads as Other. OOTD posts never carry one. */
+  static String topicOf(String kind, String topic) {
+    if (!KIND_QUESTION.equals(kind)) {
+      return null;
+    }
+    if (topic == null) {
+      return "OTHER";
+    }
+    if (!QUESTION_TOPICS.contains(topic)) {
+      throw CommunityErrors.invalid("Unknown question topic");
+    }
+    return topic;
   }
 
   private static String kindOf(String kind) {

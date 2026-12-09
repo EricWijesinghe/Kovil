@@ -32,7 +32,8 @@ public final class CommunityDtos {
   public record CommentView(
       UUID id, String authorName, String body, boolean mine, Instant createdAt) {}
 
-  public record NewPost(String kind, String body, String photoKey, List<UUID> productIds) {}
+  public record NewPost(
+      String kind, String body, String photoKey, List<UUID> productIds, String topic) {}
 
   public record EditPost(String body) {}
 

@@ -7,6 +7,7 @@ export const CATEGORY_SORTS: readonly { value: SearchSort; labelKey: string }[] 
   { value: "POPULAR", labelKey: "category.sort.popular" },
   { value: "PRICE_ASC", labelKey: "category.sort.priceAsc" },
   { value: "PRICE_DESC", labelKey: "category.sort.priceDesc" },
+  { value: "REVIEWS", labelKey: "category.sort.mostReviews" },
 ];
 
 /** Query for one category's product list: the search filter query plus categoryId. Facets ride on the first page. */

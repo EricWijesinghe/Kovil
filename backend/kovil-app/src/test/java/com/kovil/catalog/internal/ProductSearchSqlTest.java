@@ -62,6 +62,19 @@ class ProductSearchSqlTest {
   }
 
   @Test
+  void mostReviewsSortOrdersByReviewCountWithZeroFallback() {
+    ProductQuery q =
+        new ProductQuery(null, null, null, null, null, null, ProductSort.REVIEWS, "ko");
+
+    assertThat(ProductSort.parse("REVIEWS")).isEqualTo(ProductSort.REVIEWS);
+    assertThat(q.sort().direction()).isEqualTo("DESC");
+    assertThat(ProductSearchSql.sortValue(q))
+        .contains("product_review_stats")
+        .contains("review_count")
+        .contains("COALESCE");
+  }
+
+  @Test
   void facetViewOnlyForCategoryScopeWithoutTextOrAttributes() {
     ProductQuery plain =
         new ProductQuery(7L, null, null, null, null, null, ProductSort.NEWEST, "ko");

@@ -5,5 +5,11 @@
   "searchEmpty": {
     "similar": "Similar products",
     "askCommunity": "Ask the community"
-  }
+  },
+  "shop.search.askTopic": "Topic",
+  "shop.search.topic.SIZE": "Size",
+  "shop.search.topic.STYLING": "Styling",
+  "shop.search.topic.SKIN_TYPE": "Skin type",
+  "shop.search.topic.OTHER": "Other",
+  "shop.search.askNote": "Shown to everyone in their language"
 }

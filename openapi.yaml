@@ -693,6 +693,7 @@ paths:
           - PRICE_ASC
           - PRICE_DESC
           - POPULAR
+          - REVIEWS
           default: NEWEST
       responses:
         '200':

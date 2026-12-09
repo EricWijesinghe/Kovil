@@ -1,5 +1,5 @@
 /** Search screen state. Pure helpers only, so the rules are testable without React Native. */
-export type SearchSort = "RELEVANCE" | "NEWEST" | "PRICE_ASC" | "PRICE_DESC" | "POPULAR";
+export type SearchSort = "RELEVANCE" | "NEWEST" | "PRICE_ASC" | "PRICE_DESC" | "POPULAR" | "REVIEWS";
 
 export interface SearchFilters {
   q: string;
@@ -14,7 +14,7 @@ export interface SearchFilters {
 
 export const RECENT_LIMIT = 8;
 
-export const SORT_OPTIONS: readonly SearchSort[] = ["RELEVANCE", "NEWEST", "PRICE_ASC", "PRICE_DESC", "POPULAR"];
+export const SORT_OPTIONS: readonly SearchSort[] = ["RELEVANCE", "NEWEST", "PRICE_ASC", "PRICE_DESC", "POPULAR", "REVIEWS"];
 
 export const EMPTY_FILTERS: SearchFilters = { q: "", sort: "RELEVANCE", freeShipping: false };
 

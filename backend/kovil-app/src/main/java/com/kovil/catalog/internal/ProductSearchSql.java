@@ -31,6 +31,9 @@ final class ProductSearchSql {
   // PK lookup maintained by SalesCountRefresh (kovil.scale.sales-count.enabled)
   private static final String POPULAR_SALES_EXPR =
       "COALESCE((SELECT psc.sold_qty FROM product_sales_count psc WHERE psc.product_id = p.id), 0)";
+  // Review count from the stats row written on each review; products with no reviews sort as 0
+  private static final String REVIEWS_EXPR =
+      "COALESCE((SELECT prs.review_count FROM product_review_stats prs WHERE prs.product_id = p.id), 0)";
   private static final String RELEVANCE_EXPR =
       "round((ts_rank(p.search_doc, plainto_tsquery('simple', :q)) + similarity(p.title, :q))::numeric, 6)";
   // hybrid: FTS + trigram + cosine similarity to the query embedding (0 when no vector on the row)
@@ -134,6 +137,7 @@ final class ProductSearchSql {
       case NEWEST -> "p.created_at";
       case PRICE_ASC, PRICE_DESC -> "p.price_krw";
       case POPULAR -> salesCount ? POPULAR_SALES_EXPR : POPULAR_EXPR;
+      case REVIEWS -> REVIEWS_EXPR;
       case RELEVANCE -> relevance(q, vector);
     };
   }

@@ -129,11 +129,12 @@ class CommunityRepository {
         .list();
   }
 
-  long insertPost(long authorId, String kind, String body, String photoKey, UUID publicId) {
+  long insertPost(
+      long authorId, String kind, String body, String photoKey, String topic, UUID publicId) {
     return jdbc.sql(
             """
-            INSERT INTO community_post (public_id, author_id, kind, body, photo_key)
-            VALUES (:pid, :author, :kind, :body, :photo)
+            INSERT INTO community_post (public_id, author_id, kind, body, photo_key, topic)
+            VALUES (:pid, :author, :kind, :body, :photo, :topic)
             RETURNING id
             """)
         .param("pid", publicId)
@@ -141,6 +142,7 @@ class CommunityRepository {
         .param("kind", kind)
         .param("body", body)
         .param("photo", photoKey)
+        .param("topic", topic)
         .query(Long.class)
         .single();
   }

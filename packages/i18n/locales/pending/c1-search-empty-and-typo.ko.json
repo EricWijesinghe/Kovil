@@ -5,5 +5,11 @@
   "searchEmpty": {
     "similar": "비슷한 상품",
     "askCommunity": "커뮤니티에 질문하기"
-  }
+  },
+  "shop.search.askTopic": "주제",
+  "shop.search.topic.SIZE": "사이즈",
+  "shop.search.topic.STYLING": "코디",
+  "shop.search.topic.SKIN_TYPE": "피부 타입",
+  "shop.search.topic.OTHER": "기타",
+  "shop.search.askNote": "모든 사용자에게 각자의 언어로 보여요"
 }

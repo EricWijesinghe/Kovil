@@ -1,4 +1,5 @@
 import { apiRequest } from "../api/client";
+import type { QuestionTopic } from "./questionTopics";
 
 export type PostKind = "OOTD" | "QUESTION";
 
@@ -33,12 +34,12 @@ export const listMyPosts = (token: string, cursor?: string | null) => {
   const qs = params.toString();
   return apiRequest<CursorPage<CommunityPost>>(`/v1/community/posts/mine${qs ? `?${qs}` : ""}`, { token });
 };
-/** Posts a buyer question: a QUESTION post with no photo or product tags. Writes need a token. */
-export const createCommunityQuestion = (token: string, body: string) =>
+/** Posts a buyer question with its topic chip: no photo or product tags. Writes need a token. */
+export const createCommunityQuestion = (token: string, body: string, topic: QuestionTopic) =>
   apiRequest<{ id: string }>("/v1/community/posts", {
     method: "POST",
     token,
-    body: { kind: "QUESTION", body, photoKey: null, productIds: [] },
+    body: { kind: "QUESTION", body, photoKey: null, productIds: [], topic },
   });
 export interface CommentView { id: string; authorName: string; body: string; mine: boolean; createdAt: string }
 export interface NewPost { kind: PostKind; body: string; photoKey: string | null; productIds: string[] }

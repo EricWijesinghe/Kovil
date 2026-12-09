@@ -300,7 +300,8 @@
         "newest": "Newest",
         "priceAsc": "Price: low to high",
         "priceDesc": "Price: high to low",
-        "popular": "Popular"
+        "popular": "Popular",
+        "mostReviews": "Most reviews"
       },
       "filter": {
         "size": "Size",
@@ -438,7 +439,8 @@
         "NEWEST": "Newest",
         "PRICE_ASC": "Price: low to high",
         "PRICE_DESC": "Price: high to low",
-        "POPULAR": "Popular"
+        "POPULAR": "Popular",
+        "REVIEWS": "Most reviews"
       },
       "freeShipping": "Free shipping",
       "size": "Size",
