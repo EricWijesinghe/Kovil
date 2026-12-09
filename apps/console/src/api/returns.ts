@@ -8,7 +8,7 @@ export type ReturnStatus = (typeof RETURN_STATUSES)[number];
 export const RETURN_KINDS = ["RETURN", "EXCHANGE"] as const;
 export type ReturnKind = (typeof RETURN_KINDS)[number];
 
-export type ReturnReason = "SIZE_MISMATCH" | "DEFECTIVE" | "WRONG_ITEM" | "NOT_AS_DESCRIBED" | "CHANGED_MIND";
+export type ReturnReason = "SIZE_MISMATCH" | "DEFECTIVE" | "WRONG_ITEM" | "NOT_AS_DESCRIBED" | "CHANGED_MIND" | "ARRIVED_LATE";
 export type CarrierCode = "CJ_LOGISTICS" | "HANJIN" | "LOTTE" | "EPOST" | "LOGEN";
 
 /** Mirrors openapi.yaml ReturnView. Buyer ids and photo keys are never sent to console. */

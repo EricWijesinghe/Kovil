@@ -88,7 +88,7 @@ module "api" {
   autoscaling_max            = 1
   cpu                        = var.api_cpu
   memory                     = var.api_memory
-  certificate_arn            = module.edge.certificate_arn
+  certificate_arn            = aws_acm_certificate_validation.api.certificate_arn
   ingress_cidr_blocks        = data.cloudflare_ip_ranges.edge.ipv4_cidrs
   deletion_protection        = var.deletion_protection
   environment                = local.app_environment
@@ -97,15 +97,6 @@ module "api" {
     { for k, s in data.aws_secretsmanager_secret.app : k => s.arn }
   )
   secret_kms_key_arns = [module.db.kms_key_arn]
-}
-
-module "edge" {
-  source        = "../../modules/edge-cloudflare"
-  env           = "stg"
-  zone_id       = var.cloudflare_zone_id
-  api_hostname  = var.api_hostname
-  alb_dns_name  = module.api.alb_dns_name
-  origin_secret = module.api.origin_secret
 }
 
 module "budget" {

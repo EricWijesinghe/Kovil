@@ -2,6 +2,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../api/instance";
 import { errorMessage } from "../api/errors";
+import { useStepUp } from "../auth/StepUpModal";
+import { withStepUp } from "../auth/stepUp";
 import type { FeeVersion, PaymentFee, PaymentFeeMethod } from "../api/types";
 import { t } from "../i18n/useT";
 import { Gate } from "../ui/Gate";
@@ -45,11 +47,12 @@ function FeesView() {
   return (
     <>
       <PageTitle>{t("fees.title")}</PageTitle>
-      <div role="tablist" className="mb-4 flex flex-wrap gap-2">
+      <div role="tablist" className="mb-4 flex flex-wrap gap-1 border-b border-[#e5e5e5]">
         {(["commission", "payment", "history"] as const).map((k) => (
-          <Button key={k} variant={k === tab ? "primary" : "ghost"} aria-pressed={k === tab} onClick={() => setTab(k)}>
+          <button key={k} type="button" role="tab" aria-selected={k === tab} onClick={() => setTab(k)}
+            className={`-mb-px border-b-2 px-3.5 py-2.5 text-sm ${k === tab ? "border-ink font-bold text-ink" : "border-transparent text-[#777777]"}`}>
             {t(`fees.tab.${k}`)}
-          </Button>
+          </button>
         ))}
       </div>
       {tab === "commission" ? <CommissionPanel /> : null}
@@ -64,6 +67,7 @@ const rowsFor = (data: FeeVersion[], categoryId: number | null): FeeHistoryRow[]
 
 function CommissionPanel() {
   const qc = useQueryClient();
+  const { prompt } = useStepUp();
   const q = useQuery({ queryKey: COMMISSION_KEY, queryFn: () => api.feeCommission() });
   const [extra, setExtra] = useState<number[]>([]);
   const [newId, setNewId] = useState("");
@@ -81,7 +85,7 @@ function CommissionPanel() {
     fallbackBp,
     maxBp: MAX_COMMISSION_BP,
     save: async (bp, effectiveFrom) => {
-      await api.changeCommissionFee({ categoryId: key, rateBp: bp, effectiveFrom });
+      await withStepUp((token) => api.changeCommissionFee({ categoryId: key, rateBp: bp, effectiveFrom }, token), prompt, api.stepUp);
       await qc.invalidateQueries({ queryKey: COMMISSION_KEY });
     },
   }));
@@ -138,6 +142,7 @@ const categoryName = (slug: string | null, id: number): string => (slug ? t(`sho
 
 function PaymentPanel() {
   const qc = useQueryClient();
+  const { prompt, modal } = useStepUp();
   const q = useQuery({ queryKey: PAYMENT_KEY, queryFn: () => api.feePaymentMethods() });
   if (q.isPending) return <Loading label={t("c.loading")} />;
   if (q.isError) return <Failed message={errorMessage(q.error)} retryLabel={t("c.retry")} onRetry={() => void q.refetch()} />;
@@ -152,7 +157,7 @@ function PaymentPanel() {
     fallbackBp: null,
     maxBp: MAX_PAYMENT_BP,
     save: async (bp, effectiveFrom) => {
-      await api.changePaymentFee({ method, rateBp: bp, effectiveFrom });
+      await withStepUp((token) => api.changePaymentFee({ method, rateBp: bp, effectiveFrom }, token), prompt, api.stepUp);
       await qc.invalidateQueries({ queryKey: PAYMENT_KEY });
     },
   }));
@@ -160,6 +165,7 @@ function PaymentPanel() {
   return (
     <>
       <FeeLines lines={lines} />
+      {modal}
     </>
   );
 }
@@ -172,8 +178,8 @@ function FeeLines({ lines }: { lines: FeeLine[] }) {
         <thead>
           <tr className="text-left text-dim">
             <th scope="col">{t("fees.col.category")}</th>
-            <th scope="col">{t("fees.col.current")}</th>
-            <th scope="col">{t("fees.col.next")}</th>
+            <th scope="col" className="text-right">{t("fees.col.current")}</th>
+            <th scope="col" className="text-right">{t("fees.col.next")}</th>
             <th scope="col">{t("fees.col.date")}</th>
             <th scope="col">{t("fees.col.status")}</th>
             <th scope="col" />
@@ -222,8 +228,8 @@ function FeeLineRow({ line, now }: { line: FeeLine; now: Date }) {
     <>
       <tr className="align-middle">
         <td className="min-w-40 font-medium">{line.label}</td>
-        <td className="tabular-nums">{known ? `${bpToPercent(current)} %` : "—"}</td>
-        <td>
+        <td className="text-right tabular-nums">{known ? `${bpToPercent(current)} %` : "—"}</td>
+        <td className="text-right">
           <input
             type="number"
             inputMode="decimal"

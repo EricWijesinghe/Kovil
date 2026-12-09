@@ -151,6 +151,7 @@ export default function ProductScreen() {
               <Txt variant="caption">{t("coupon.product.button")}</Txt>
             </Press>
           </View>
+          <Txt variant="caption" faint>{t("payment.notice.productKrw")}</Txt>
           <Press onPress={() => setSheetOpen(true)} accessibilityRole="button" style={styles.sizeLine}>
             <Txt variant="body">{t("shop.size")}: {colorName} / {size} ›</Txt>
           </Press>
