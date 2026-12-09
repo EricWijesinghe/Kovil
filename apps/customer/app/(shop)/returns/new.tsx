@@ -12,7 +12,9 @@ import { ExchangeSizePicker } from "../../../src/components/ExchangeSizePicker";
 import { useT } from "../../../src/i18n";
 import { useSession } from "../../../src/session/SessionProvider";
 import { canSubmitReturn, isRefundAccountValid, isWithinReturnWindow, lastDeliveredAt, returnErrorKey, returnQtyOptions } from "../../../src/returns/policy";
-import { INITIAL_CLAIM_DRAFT, claimSteps, type ReturnDraft } from "../../../src/returns/claimSteps";
+import { INITIAL_CLAIM_DRAFT, MAX_CLAIM_PHOTOS, claimSteps, type ReturnDraft } from "../../../src/returns/claimSteps";
+import { uploadMediaAsset } from "../../../src/api/mediaUpload";
+import { PICK_PHOTOS } from "../../../src/chat/photoPicker";
 import { ClaimQuestionnaire, ClaimSummary } from "../../../src/returns/ClaimQuestionnaire";
 import { ChipGroup } from "../../../src/returns/ReturnOptions";
 import { sendClaimSummary } from "../../../src/returns/claimChat";
@@ -29,6 +31,24 @@ export default function NewReturnScreen() {
   const { token } = useSession();
   const [state, setState] = useState<State>({ status: "loading" });
   const [draft, setDraft] = useState<ReturnDraft>(INITIAL_CLAIM_DRAFT);
+  const [uploading, setUploading] = useState(false);
+
+  /** Picks and uploads evidence (RETURN purpose); ids are kept only once every upload is READY (C-33). */
+  const attachPhotos = async () => {
+    if (!PICK_PHOTOS || !token) return;
+    const room = MAX_CLAIM_PHOTOS - draft.photoMediaIds.length;
+    setUploading(true);
+    try {
+      const picked = await PICK_PHOTOS(room);
+      const ids: string[] = [];
+      for (const file of picked.slice(0, room)) ids.push(await uploadMediaAsset(token, "RETURN", file));
+      setDraft((d) => ({ ...d, photoMediaIds: [...d.photoMediaIds, ...ids].slice(0, MAX_CLAIM_PHOTOS) }));
+    } catch {
+      setError(t("returns.claim.photoFailed"));
+    } finally {
+      setUploading(false);
+    }
+  };
   const [stepIndex, setStepIndex] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -105,10 +125,11 @@ export default function NewReturnScreen() {
         qty: Math.min(draft.qty, line.qty),
         exchangeSkuId: draft.kind === "EXCHANGE" ? draft.exchangeSkuId : undefined,
         refundAccount: refundAccountNeeded ? trimmedAccount : undefined,
+        photoMediaIds: draft.photoMediaIds,
       });
       // The claim stands even when the chat step fails; the buyer is told and can message the seller from the chat tab.
-      const summarySent = await sendClaimSummary(token, orderId, line, draft, reason, t).then(() => true, () => false);
-      if (!summarySent) Alert.alert(t("chat.ask"), t("chat.claimSummaryFailed"));
+      const summarySent = await sendClaimSummary(token, created.sellerId, orderId, line, draft, reason, t).then(() => true, () => false);
+      if (!summarySent) Alert.alert(t("chat.tab"), t("chat.claimSummaryFailed"));
       router.replace({ pathname: "/(shop)/returns/[id]", params: { id: created.id } });
     } catch (e) {
       setError(t(returnErrorKey(e instanceof ApiError ? e.code : "UNKNOWN")));
@@ -169,7 +190,8 @@ export default function NewReturnScreen() {
       <Txt variant="title">{t("returns.requestTitle")}</Txt>
       <ClaimQuestionnaire items={items} line={line} draft={draft} step={step} index={index}
         onChange={change} onBack={() => setStepIndex(Math.max(0, index - 1))}
-        onNext={() => setStepIndex(index + 1)} outcome={outcome} />
+        onNext={() => setStepIndex(index + 1)} outcome={outcome}
+        canAttachPhotos={PICK_PHOTOS !== undefined && !uploading} onAttachPhotos={() => void attachPhotos()} />
     </Screen>
   );
 }

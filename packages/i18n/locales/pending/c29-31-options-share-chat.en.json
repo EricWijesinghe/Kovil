@@ -1,24 +1,6 @@
 {
   "chat": {
     "tab": "Chat",
-    "title": "Chat",
-    "empty": "No chats yet. Ask sellers anything in your language. We translate both ways.",
-    "browse": "Browse items",
-    "signIn": "Sign in to chat with sellers",
-    "sellerFallback": "Seller",
-    "noMessages": "No messages yet",
-    "unread": "{count} unread",
-    "loadError": "Could not load your chats.",
-    "roomUnavailable": "This chat is not available.",
-    "retry": "Retry",
-    "composeLabel": "Message the seller",
-    "send": "Send",
-    "sendFailed": "Message not sent. Try again.",
-    "seeOriginal": "See original",
-    "showTranslation": "Show translation",
-    "productOpen": "Open product",
-    "ask": "Ask seller",
-    "askFailed": "Could not open the chat. Try again.",
     "claimSummaryFailed": "Could not send the claim summary to the seller. Open the chat and send it again."
   },
   "shop": {

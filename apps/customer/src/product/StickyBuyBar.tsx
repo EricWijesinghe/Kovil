@@ -8,10 +8,8 @@ import { shippingEstimate } from "./shippingEstimate";
 
 export interface BuyState { canBuy: boolean; added: boolean; soldOut: boolean }
 
-/** Bottom bar: price, shipping estimate, Ask seller (C-31), add-to-cart. Stays visible while scrolling the page. */
-export function StickyBuyBar({ priceKrw, compareAtKrw, state, onAdd, onAsk }: {
-  priceKrw: number; compareAtKrw?: number | undefined; state: BuyState; onAdd: () => void; onAsk?: (() => void) | undefined;
-}) {
+/** Bottom bar: price, shipping estimate, add-to-cart. Stays visible while scrolling the page. */
+export function StickyBuyBar({ priceKrw, compareAtKrw, state, onAdd }: { priceKrw: number; compareAtKrw?: number | undefined; state: BuyState; onAdd: () => void }) {
   const { t } = useT();
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
@@ -33,7 +31,6 @@ export function StickyBuyBar({ priceKrw, compareAtKrw, state, onAdd, onAsk }: {
             {ship.free ? t("shop.shipFree") : t("shop.shipFee", { amount: formatKrw(ship.feeKrw) })} · {t("shop.shipDays", { min: ship.days.min, max: ship.days.max })}
           </Txt>
         </View>
-        {onAsk ? <Button kind="glass" label={t("chat.ask")} icon="chatbubble-outline" onPress={onAsk} /> : null}
         <Animated.View style={bumpStyle}>
           <Button label={label} onPress={onAdd} disabled={!state.canBuy} leading={<BagGlyph filled={state.added} />} />
         </Animated.View>

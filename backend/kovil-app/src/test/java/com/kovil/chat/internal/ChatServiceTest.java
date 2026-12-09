@@ -4,21 +4,23 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.kovil.chat.api.ChatDtos;
+import com.kovil.chat.api.ChatDtos.ChatPhotoView;
 import com.kovil.chat.api.ChatDtos.MessageView;
-import com.kovil.chat.api.ChatDtos.OpenThreadRequest;
-import com.kovil.chat.api.ChatDtos.ThreadView;
+import com.kovil.media.api.MediaApi;
+import com.kovil.media.api.MediaPurpose;
 import com.kovil.shared.web.ApiException;
 import com.kovil.translation.api.TranslationApi;
-import com.kovil.translation.api.TranslationInputException;
 import com.kovil.translation.api.TranslationResult;
 import com.kovil.translation.api.TranslationResult.Outcome;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,86 +29,126 @@ import org.springframework.context.ApplicationEventPublisher;
 
 class ChatServiceTest {
 
-  private static final UUID THREAD = UUID.randomUUID();
   private static final long BUYER = 10L;
   private static final long SELLER = 20L;
+  private static final Instant AT = Instant.parse("2026-12-09T01:00:00Z");
+  private static final String KO_TEXT = "블랙은 12월 12일 재입고 예정이에요.";
+  private static final String EN_TEXT = "The black one is restocked on Dec 12.";
 
+  private final UUID threadId = UUID.randomUUID();
   private ChatRepository repo;
+  private MediaApi media;
   private TranslationApi translations;
   private ChatService service;
 
   @BeforeEach
   void setUp() {
     repo = mock(ChatRepository.class);
+    media = mock(MediaApi.class);
     translations = mock(TranslationApi.class);
-    service = new ChatService(repo, mock(ApplicationEventPublisher.class), translations);
-    when(repo.findThread(THREAD)).thenReturn(Optional.of(new ChatThread(THREAD, BUYER, SELLER)));
-    when(repo.insertMessage(any(), eq(THREAD), anyLong(), anyString(), any()))
-        .thenReturn(Instant.parse("2026-12-09T00:00:00Z"));
+    service = new ChatService(repo, mock(ApplicationEventPublisher.class), media, translations);
+    when(repo.findThread(threadId))
+        .thenReturn(Optional.of(new ChatThread(threadId, BUYER, SELLER)));
+    when(repo.insertMessage(any(), any(), anyLong(), any())).thenReturn(AT);
+  }
+
+  private MessageView sellerReply(String body) {
+    return new MessageView(UUID.randomUUID(), threadId, SELLER, body, null, List.of(), AT);
   }
 
   @Test
-  void buyerMessageIsTranslatedToKorean() {
-    when(translations.translate("Is it restocked?", "ko"))
-        .thenReturn(new TranslationResult("재입고 되었나요?", Outcome.TRANSLATED));
+  void sellerReplyIsTranslatedForBuyerAndOriginalKept() {
+    MessageView reply = sellerReply(KO_TEXT);
+    when(repo.listMessages(threadId, ChatService.MESSAGE_LIMIT)).thenReturn(List.of(reply));
+    when(translations.translate(KO_TEXT, "en"))
+        .thenReturn(new TranslationResult(EN_TEXT, Outcome.TRANSLATED));
 
-    MessageView sent = service.send(BUYER, THREAD, "Is it restocked?");
+    MessageView shown = service.listMessages(BUYER, threadId, "en").getFirst();
 
-    assertThat(sent.translatedBody()).isEqualTo("재입고 되었나요?");
-    verify(repo)
-        .insertMessage(any(), eq(THREAD), eq(BUYER), eq("Is it restocked?"), eq("재입고 되었나요?"));
+    assertThat(shown.body()).isEqualTo(EN_TEXT);
+    assertThat(shown.originalBody()).isEqualTo(KO_TEXT);
   }
 
   @Test
-  void sellerMessageIsTranslatedToEnglish() {
-    when(translations.translate("재입고 됐어요", "en"))
-        .thenReturn(new TranslationResult("It is restocked", Outcome.CACHED));
+  void providerFailureShowsOriginalWithoutOriginalField() {
+    MessageView reply = sellerReply(KO_TEXT);
+    when(repo.listMessages(threadId, ChatService.MESSAGE_LIMIT)).thenReturn(List.of(reply));
+    when(translations.translate(KO_TEXT, "en"))
+        .thenReturn(new TranslationResult(KO_TEXT, Outcome.FALLBACK_ORIGINAL));
 
-    assertThat(service.send(SELLER, THREAD, "재입고 됐어요").translatedBody())
-        .isEqualTo("It is restocked");
+    MessageView shown = service.listMessages(BUYER, threadId, "en").getFirst();
+
+    assertThat(shown.body()).isEqualTo(KO_TEXT);
+    assertThat(shown.originalBody()).isNull();
   }
 
   @Test
-  void failedOrUnchangedTranslationStoresNoCopy() {
-    when(translations.translate(anyString(), anyString()))
-        .thenReturn(new TranslationResult("hi", Outcome.FALLBACK_ORIGINAL));
-    assertThat(service.send(BUYER, THREAD, "hi").translatedBody()).isNull();
+  void lastMessagePreviewFromSellerIsTranslated() {
+    ChatDtos.ThreadView thread =
+        new ChatDtos.ThreadView(
+            threadId, BUYER, SELLER, null, null, AT, 1, null, "MIXXO", KO_TEXT, SELLER);
+    when(repo.listThreads(BUYER, ChatService.THREAD_LIMIT)).thenReturn(List.of(thread));
+    when(translations.translate(KO_TEXT, "en"))
+        .thenReturn(new TranslationResult(EN_TEXT, Outcome.TRANSLATED));
 
-    when(translations.translate(anyString(), anyString()))
-        .thenReturn(new TranslationResult("hi", Outcome.UNCHANGED));
-    assertThat(service.send(BUYER, THREAD, "hi").translatedBody()).isNull();
+    assertThat(service.listThreads(BUYER, "en").getFirst().lastMessage()).isEqualTo(EN_TEXT);
   }
 
   @Test
-  void oversizeTextIsSentUntranslated() {
-    when(translations.translate(anyString(), anyString()))
-        .thenThrow(new TranslationInputException("too long"));
+  void ownMessagesAreNeverTranslated() {
+    MessageView mine =
+        new MessageView(UUID.randomUUID(), threadId, BUYER, "Is it in stock?", null, List.of(), AT);
+    when(repo.listMessages(threadId, ChatService.MESSAGE_LIMIT)).thenReturn(List.of(mine));
 
-    assertThat(service.send(BUYER, THREAD, "long text").translatedBody()).isNull();
+    MessageView shown = service.listMessages(BUYER, threadId, "en").getFirst();
+
+    assertThat(shown.originalBody()).isNull();
+    verify(translations, never()).translate(any(), any());
   }
 
   @Test
-  void openThreadUsesSellerOfTheProductAndItsInternalId() {
-    UUID product = UUID.randomUUID();
-    when(repo.productByPublicId(product))
-        .thenReturn(Optional.of(new ChatRepository.ProductRef(77L, SELLER)));
-    when(repo.openThread(any(), eq(BUYER), eq(SELLER), eq(77L), any()))
-        .thenReturn(new ChatRepository.OpenResult(THREAD, true));
-    when(repo.findView(THREAD, BUYER))
-        .thenReturn(
-            Optional.of(new ThreadView(THREAD, BUYER, SELLER, "shop", null, null, null, null, 0)));
+  void unsupportedLocaleFallsBackToEnglish() {
+    when(repo.listMessages(threadId, ChatService.MESSAGE_LIMIT))
+        .thenReturn(List.of(sellerReply(KO_TEXT)));
+    when(translations.translate(KO_TEXT, "en"))
+        .thenReturn(new TranslationResult(EN_TEXT, Outcome.TRANSLATED));
 
-    assertThat(service.openThread(BUYER, new OpenThreadRequest(product, null)).id())
-        .isEqualTo(THREAD);
-    verify(repo).openThread(any(), eq(BUYER), eq(SELLER), eq(77L), any());
+    service.listMessages(BUYER, threadId, "fr");
+
+    verify(translations).translate(KO_TEXT, "en");
   }
 
   @Test
-  void openThreadRejectsUnknownProduct() {
-    UUID product = UUID.randomUUID();
-    when(repo.productByPublicId(product)).thenReturn(Optional.empty());
+  void photosAreAttachedAfterOwnershipCheck() {
+    UUID photo = UUID.randomUUID();
 
-    assertThatThrownBy(() -> service.openThread(BUYER, new OpenThreadRequest(product, null)))
+    MessageView sent = service.send(BUYER, threadId, "", List.of(photo));
+
+    assertThat(sent.photos()).extracting(ChatPhotoView::mediaId).containsExactly(photo);
+    verify(media).requireReadyOwned(BUYER, MediaPurpose.CHAT, List.of(photo));
+    verify(repo).insertPhotos(sent.id(), List.of(photo));
+  }
+
+  @Test
+  void emptyMessageWithoutPhotosIsRejected() {
+    assertThatThrownBy(() -> service.send(BUYER, threadId, "  ", null))
         .isInstanceOf(ApiException.class);
+    verify(repo, never()).insertMessage(any(), any(), anyLong(), any());
+  }
+
+  @Test
+  void foreignPhotoIsRejectedBeforeInsert() {
+    UUID photo = UUID.randomUUID();
+    org.mockito.Mockito.doThrow(
+            new ApiException(
+                org.springframework.http.HttpStatus.NOT_FOUND,
+                com.kovil.shared.web.ErrorCode.NOT_FOUND,
+                "Not found"))
+        .when(media)
+        .requireReadyOwned(eq(BUYER), eq(MediaPurpose.CHAT), any());
+
+    assertThatThrownBy(() -> service.send(BUYER, threadId, "hi", List.of(photo)))
+        .isInstanceOf(ApiException.class);
+    verify(repo, never()).insertMessage(any(), any(), anyLong(), any());
   }
 }

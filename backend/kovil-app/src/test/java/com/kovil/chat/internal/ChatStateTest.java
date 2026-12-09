@@ -28,19 +28,25 @@ class ChatStateTest {
 
   @Test
   void bodyIsTrimmed() {
-    assertEquals("hi there", ChatMessageBody.normalize("  hi there \n"));
+    assertEquals("hi there", ChatMessageBody.normalize("  hi there \n", false));
   }
 
   @Test
   void blankOrNullBodyIsRejected() {
-    assertThrows(ApiException.class, () -> ChatMessageBody.normalize("   "));
-    assertThrows(ApiException.class, () -> ChatMessageBody.normalize(null));
+    assertThrows(ApiException.class, () -> ChatMessageBody.normalize("   ", false));
+    assertThrows(ApiException.class, () -> ChatMessageBody.normalize(null, false));
   }
 
   @Test
   void bodyOverLimitIsRejected() {
     String atLimit = "a".repeat(2000);
-    assertEquals(2000, ChatMessageBody.normalize(atLimit).length());
-    assertThrows(ApiException.class, () -> ChatMessageBody.normalize(atLimit + "a"));
+    assertEquals(2000, ChatMessageBody.normalize(atLimit, false).length());
+    assertThrows(ApiException.class, () -> ChatMessageBody.normalize(atLimit + "a", false));
+  }
+
+  @Test
+  void photoOnlyMessageMayHaveEmptyBody() {
+    assertEquals("", ChatMessageBody.normalize("   ", true));
+    assertEquals("", ChatMessageBody.normalize(null, true));
   }
 }

@@ -1,108 +1,103 @@
-import { Button, Failed, Field, Glass, ListSkeleton, Press, Screen, Txt, color, radius, space } from "@kovil/ui";
+import { Empty, Failed, ListSkeleton, Screen, Txt, Press, space } from "@kovil/ui";
+import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
-import { Image, StyleSheet, View } from "react-native";
+import { useCallback, useEffect, useState } from "react";
+import { ScrollView } from "react-native";
 import { listChatMessages, listChatThreads, markChatRead, sendChatMessage, type ChatMessageView, type ChatThreadView } from "../../../src/api/sellerChat";
-import { bubbleText, threadTitle } from "../../../src/chat/chatModel";
+import { uploadMediaAsset, type PickedFile } from "../../../src/api/mediaUpload";
+import { ChatBubble } from "../../../src/chat/ChatBubble";
+import { ChatComposer } from "../../../src/chat/ChatComposer";
+import { EscalationBanner, PendingPhotos } from "../../../src/chat/ChatRoomView";
+import { MAX_CHAT_PHOTOS, isEscalated, validateBuyerDraft } from "../../../src/chat/buyerChat";
+import { PICK_PHOTOS } from "../../../src/chat/photoPicker";
 import { useT } from "../../../src/i18n";
 import { useSession } from "../../../src/session/SessionProvider";
-import { bubbleSide, validateReplyBody } from "../../../src/seller/chat";
 
-type State = { status: "loading" } | { status: "error" } | { status: "ready"; thread: ChatThreadView; items: ChatMessageView[] };
+type RoomState =
+  | { status: "loading" }
+  | { status: "error" }
+  | { status: "ready"; items: ChatMessageView[]; thread: ChatThreadView | undefined };
 
-/** Buyer-seller chat room (C-31): pinned product card, own bubbles in black, seller bubbles grey, translated text with "See original". */
-export default function ChatRoomScreen() {
-  const { threadId = "" } = useLocalSearchParams<{ threadId: string }>();
-  const { t } = useT();
+/** Buyer chat room: translated bubbles with the original on tap, photos (C-33), Kovil takeover banner (C-34). */
+export default function BuyerChatRoomScreen() {
+  const { t, locale } = useT();
   const { token, me } = useSession();
-  const [state, setState] = useState<State>({ status: "loading" });
-  const [original, setOriginal] = useState<ReadonlySet<string>>(new Set());
+  const { threadId = "" } = useLocalSearchParams<{ threadId: string }>();
+  const lang = locale === "ko" ? "ko" : "en";
+  const [state, setState] = useState<RoomState>({ status: "loading" });
   const [draft, setDraft] = useState("");
+  const [photos, setPhotos] = useState<PickedFile[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [sending, setSending] = useState(false);
-  const [sendFailed, setSendFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [openOriginals, setOpenOriginals] = useState<ReadonlySet<string>>(new Set());
 
-  const load = () => {
+  const load = useCallback(() => {
     if (!token) return;
     setState({ status: "loading" });
-    Promise.all([listChatThreads(token), listChatMessages(token, threadId)])
-      .then(([threads, items]) => {
-        const thread = threads.find((th) => th.id === threadId);
-        if (!thread) return setState({ status: "error" });
-        void markChatRead(token, threadId).catch(() => undefined); // read mark is best-effort
-        setState({ status: "ready", thread, items });
+    Promise.all([listChatMessages(token, threadId, lang), listChatThreads(token, lang)])
+      .then(([items, threads]) => {
+        setState({ status: "ready", items, thread: threads.find((th) => th.id === threadId) });
+        // Read mark is best effort; a failed mark leaves the unread dot until the next open.
+        void markChatRead(token, threadId).catch(() => undefined);
       })
       .catch(() => setState({ status: "error" }));
-  };
-  useEffect(load, [token, threadId]);
+  }, [token, threadId, lang]);
+  useEffect(load, [load]);
 
-  const send = () => {
-    const problem = validateReplyBody(draft);
+  const attach = () => {
+    if (!PICK_PHOTOS) return;
+    PICK_PHOTOS(MAX_CHAT_PHOTOS - photos.length)
+      .then((picked) => setPhotos((prev) => [...prev, ...picked].slice(0, MAX_CHAT_PHOTOS)))
+      .catch(() => setError("buyerChat.errors.pickFailed"));
+  };
+
+  const send = async () => {
+    const problem = validateBuyerDraft(draft, photos.length);
     setError(problem);
-    if (problem || !token || state.status !== "ready") return;
-    setSending(true);
-    setSendFailed(false);
-    sendChatMessage(token, threadId, draft.trim())
-      .then((sent) => {
-        setDraft("");
-        setState((s) => (s.status === "ready" ? { ...s, items: [...s.items, sent] } : s));
-      })
-      .catch(() => setSendFailed(true))
-      .finally(() => setSending(false));
+    if (problem || !token) return;
+    setBusy(true);
+    try {
+      const mediaIds: string[] = [];
+      for (const file of photos) mediaIds.push(await uploadMediaAsset(token, "CHAT", file));
+      const sent = await sendChatMessage(token, threadId, draft.trim(), mediaIds);
+      setDraft("");
+      setPhotos([]);
+      setState((s) => (s.status === "ready" ? { ...s, items: [...s.items, sent] } : s));
+    } catch {
+      setError("buyerChat.errors.sendFailed");
+    } finally {
+      setBusy(false);
+    }
   };
 
   const toggleOriginal = (id: string) =>
-    setOriginal((prev) => {
+    setOpenOriginals((prev) => {
       const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
+      if (next.has(id)) next.delete(id); else next.add(id);
       return next;
     });
 
   if (state.status === "loading") return <Screen><ListSkeleton /></Screen>;
-  if (state.status === "error") return <Screen><Failed text={t("chat.roomUnavailable")} retryLabel={t("chat.retry")} onRetry={load} /></Screen>;
-  const { thread, items } = state;
-  const myId = me?.id ?? "";
+  if (state.status === "error") return <Screen><Failed text={t("order.errorGeneric")} retryLabel={t("c.retry")} onRetry={load} /></Screen>;
   return (
     <Screen>
-      <Txt variant="title">{threadTitle(thread, t("chat.sellerFallback"))}</Txt>
-      {thread.product ? (
-        <Press onPress={() => router.push(`/product/${thread.product?.id ?? ""}`)} accessibilityRole="link" accessibilityLabel={t("chat.productOpen")}>
-          <Glass radius={radius.lg} style={styles.card}>
-            {thread.product.imageUrl ? <Image source={{ uri: thread.product.imageUrl }} style={styles.thumb} accessibilityIgnoresInvertColors /> : null}
-            <Txt numberOfLines={2} style={styles.cardTitle}>{thread.product.title}</Txt>
-          </Glass>
-        </Press>
-      ) : null}
-      {items.map((m) => {
-        const own = bubbleSide(m, myId) === "own";
-        const text = bubbleText(m, own, original.has(m.id));
-        return (
-          <View key={m.id} style={[styles.bubbleWrap, { alignSelf: own ? "flex-end" : "flex-start" }]}>
-            <View style={[styles.bubble, own ? styles.mine : styles.theirs]}>
-              <Txt tone={own ? color.action.onBg : color.text}>{text.shown}</Txt>
-            </View>
-            {text.canToggle ? (
-              <Press onPress={() => toggleOriginal(m.id)} accessibilityRole="button">
-                <Txt variant="caption" faint>{original.has(m.id) ? t("chat.showTranslation") : t("chat.seeOriginal")}</Txt>
-              </Press>
-            ) : null}
-          </View>
-        );
-      })}
-      <Field label={t("chat.composeLabel")} value={draft} multiline maxLength={2000} error={error ? t(error) : undefined} onChangeText={setDraft} />
-      <Button label={t("chat.send")} busy={sending} onPress={send} />
-      {sendFailed ? <Txt variant="caption" accessibilityRole="alert" tone={color.danger}>{t("chat.sendFailed")}</Txt> : null}
+      <Press onPress={() => router.back()} accessibilityLabel={t("chat.room.back")}>
+        <Ionicons name="chevron-back" size={24} />
+      </Press>
+      <Txt variant="title">{state.thread?.counterpartName ?? t("chat.title")}</Txt>
+      {state.thread && isEscalated(state.thread) ? <EscalationBanner /> : null}
+      <Txt variant="caption" dim>{t("chat.room.system")}</Txt>
+      <ScrollView contentContainerStyle={{ gap: space.sm }}>
+        {state.items.length === 0 ? <Empty text={t("chat.empty.body")} /> : null}
+        {state.items.map((m) => (
+          <ChatBubble key={m.id} message={m} mine={String(m.senderId) === String(me?.id)}
+            showOriginal={openOriginals.has(m.id)} onToggleOriginal={() => toggleOriginal(m.id)} />
+        ))}
+      </ScrollView>
+      <PendingPhotos files={photos} />
+      <ChatComposer draft={draft} photoCount={photos.length} error={error} busy={busy}
+        canAttach={PICK_PHOTOS !== undefined && photos.length < MAX_CHAT_PHOTOS}
+        onChange={(v) => { setDraft(v); setError(null); }} onAttach={attach} onSend={() => void send()} />
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  card: { flexDirection: "row", alignItems: "center", gap: space.md, padding: space.md },
-  thumb: { width: 56, height: 56, borderRadius: radius.sm },
-  cardTitle: { flex: 1 },
-  bubbleWrap: { maxWidth: "80%", gap: space.xs },
-  bubble: { borderRadius: radius.lg, paddingVertical: space.sm, paddingHorizontal: space.md },
-  mine: { backgroundColor: color.action.bg },
-  theirs: { backgroundColor: color.solidGlass },
-});

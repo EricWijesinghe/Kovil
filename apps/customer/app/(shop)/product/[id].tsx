@@ -3,9 +3,8 @@ import { Button, Glass, GlassCard, Loading, Failed, Press, Price, Screen, Txt, c
 import { ProductCouponSheet } from "../../../src/coupons/ProductCouponSheet";
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { Alert, StyleSheet, View, useWindowDimensions } from "react-native";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
 import { getMyReferral } from "../../../src/api/referral";
-import { openChatThread } from "../../../src/api/sellerChat";
 import { Toast } from "../../../src/components/Toast";
 import { useCart } from "../../../src/cart/CartProvider";
 import { findVariant, firstInStock, sizesOf } from "../../../src/catalog/variants";
@@ -87,17 +86,6 @@ export default function ProductScreen() {
     setTimeout(() => setAdded(false), ADDED_MS);
   };
 
-  // Ask seller opens a chat room with this product pinned; guests sign in first (C-31).
-  const askSeller = () => {
-    if (!token) {
-      router.push("/(auth)/sign-in");
-      return;
-    }
-    void openChatThread(token, p.id)
-      .then((thread) => router.push(`/(shop)/chat/${thread.id}`))
-      .catch(() => Alert.alert(t("chat.ask"), t("chat.askFailed")));
-  };
-
   // The referral code is optional: a failed lookup shares the plain product link.
   const openShare = () => {
     setShareOpen(true);
@@ -156,7 +144,6 @@ export default function ProductScreen() {
         compareAtKrw={p.compareAtKrw}
         state={{ canBuy, added, soldOut: !canBuy }}
         onAdd={add}
-        onAsk={askSeller}
       />
       <Toast message={toast} onDone={hideToast} />
     </View>

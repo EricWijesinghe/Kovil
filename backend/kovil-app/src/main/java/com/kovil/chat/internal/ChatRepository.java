@@ -1,13 +1,16 @@
 package com.kovil.chat.internal;
 
 import com.kovil.chat.api.ChatDtos.MessageView;
-import com.kovil.chat.api.ChatDtos.ProductCard;
 import com.kovil.chat.api.ChatDtos.ThreadView;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -18,22 +21,19 @@ class ChatRepository {
 
   private static final String THREADS_SQL =
       """
-      SELECT t.id, t.buyer_id, t.seller_id, t.order_id, t.last_message_at,
-             p.public_id AS product_public_id, p.title AS product_title,
-             (SELECT i.url FROM product_images i WHERE i.product_id = p.id
-               ORDER BY i.sort, i.id LIMIT 1) AS product_image,
-             sp.shop_name AS seller_name,
-             (SELECT CASE WHEN m.sender_id = :userId THEN m.body
-                          ELSE COALESCE(m.translated_body, m.body) END
-               FROM chat_message m WHERE m.thread_id = t.id
-               ORDER BY m.seq DESC LIMIT 1) AS last_message,
+      SELECT t.id, t.buyer_id, t.seller_id, t.product_id, t.order_id, t.last_message_at, t.delayed_at,
              (SELECT count(*) FROM chat_message m
                WHERE m.thread_id = t.id AND m.sender_id <> :userId
-                 AND m.seq > COALESCE(r.last_read_seq, 0)) AS unread
+                 AND m.seq > COALESCE(r.last_read_seq, 0)) AS unread,
+             CASE WHEN t.buyer_id = :userId THEN sp.shop_name ELSE bu.display_name END AS counterpart_name,
+             last.body AS last_body, last.sender_id AS last_sender_id
       FROM chat_thread t
       LEFT JOIN chat_read r ON r.thread_id = t.id AND r.user_id = :userId
-      LEFT JOIN products p ON p.id = t.product_id
       LEFT JOIN seller_profiles sp ON sp.user_id = t.seller_id
+      JOIN users bu ON bu.id = t.buyer_id
+      LEFT JOIN LATERAL (
+        SELECT m.body, m.sender_id FROM chat_message m
+        WHERE m.thread_id = t.id ORDER BY m.seq DESC LIMIT 1) last ON true
       WHERE (t.buyer_id = :userId OR t.seller_id = :userId)
       """;
 
@@ -45,16 +45,14 @@ class ChatRepository {
 
   /**
    * Upsert on the buyer+seller pair. {@code (xmax = 0)} is true only for a fresh insert, so the
-   * caller publishes ThreadOpened once. The product card follows the latest product asked about;
-   * the order card of an existing thread is left untouched.
+   * caller publishes ThreadOpened once. Card refs of an existing thread are left untouched.
    */
   OpenResult openThread(UUID id, long buyerId, long sellerId, Long productId, UUID orderId) {
     return jdbc.sql(
             """
             INSERT INTO chat_thread (id, buyer_id, seller_id, product_id, order_id)
             VALUES (:id, :buyerId, :sellerId, :productId, :orderId)
-            ON CONFLICT (buyer_id, seller_id) DO UPDATE
-              SET product_id = COALESCE(EXCLUDED.product_id, chat_thread.product_id)
+            ON CONFLICT (buyer_id, seller_id) DO UPDATE SET buyer_id = EXCLUDED.buyer_id
             RETURNING id, (xmax = 0) AS inserted
             """)
         .param("id", id)
@@ -101,31 +99,26 @@ class ChatRepository {
   }
 
   private static ThreadView threadView(ResultSet rs) throws SQLException {
-    UUID productId = rs.getObject("product_public_id", UUID.class);
-    ProductCard product =
-        productId == null
-            ? null
-            : new ProductCard(
-                productId, rs.getString("product_title"), rs.getString("product_image"));
     return new ThreadView(
         rs.getObject("id", UUID.class),
         rs.getLong("buyer_id"),
         rs.getLong("seller_id"),
-        rs.getString("seller_name"),
-        product,
+        rs.getObject("product_id", Long.class),
         rs.getObject("order_id", UUID.class),
-        rs.getString("last_message"),
         toInstant(rs.getTimestamp("last_message_at")),
-        rs.getInt("unread"));
+        rs.getInt("unread"),
+        toInstant(rs.getTimestamp("delayed_at")),
+        rs.getString("counterpart_name"),
+        rs.getString("last_body"),
+        rs.getObject("last_sender_id", Long.class));
   }
 
   /** Newest {@code limit} messages, returned oldest first. */
   List<MessageView> listMessages(UUID threadId, int limit) {
     return jdbc.sql(
             """
-            SELECT id, thread_id, sender_id, body, translated_body, created_at FROM (
-              SELECT id, thread_id, sender_id, body, translated_body, created_at, seq
-              FROM chat_message
+            SELECT id, thread_id, sender_id, body, created_at FROM (
+              SELECT id, thread_id, sender_id, body, created_at, seq FROM chat_message
               WHERE thread_id = :threadId ORDER BY seq DESC LIMIT :limit) newest
             ORDER BY seq
             """)
@@ -138,24 +131,60 @@ class ChatRepository {
                     rs.getObject("thread_id", UUID.class),
                     rs.getLong("sender_id"),
                     rs.getString("body"),
-                    rs.getString("translated_body"),
+                    null,
+                    List.of(),
                     toInstant(rs.getTimestamp("created_at"))))
         .list();
   }
 
-  /** Inserts the message and bumps the thread's last_message_at in the same statement set. */
-  Instant insertMessage(
-      UUID messageId, UUID threadId, long senderId, String body, String translatedBody) {
+  /** Photo media ids per message, for the given messages. Messages without photos are absent. */
+  Map<UUID, List<UUID>> photoIds(Collection<UUID> messageIds) {
+    if (messageIds.isEmpty()) {
+      return Map.of();
+    }
+    Map<UUID, List<UUID>> byMessage = new HashMap<>();
     jdbc.sql(
             """
-            INSERT INTO chat_message (id, thread_id, sender_id, body, translated_body)
-            VALUES (:id, :threadId, :senderId, :body, :translatedBody)
+            SELECT message_id, media_id FROM chat_message_photo
+            WHERE message_id IN (:messageIds) ORDER BY message_id, position
+            """)
+        .param("messageIds", messageIds)
+        .query(
+            (rs, row) -> {
+              byMessage
+                  .computeIfAbsent(rs.getObject("message_id", UUID.class), k -> new ArrayList<>())
+                  .add(rs.getObject("media_id", UUID.class));
+              return null;
+            })
+        .list();
+    return byMessage;
+  }
+
+  void insertPhotos(UUID messageId, List<UUID> mediaIds) {
+    for (int i = 0; i < mediaIds.size(); i++) {
+      jdbc.sql(
+              """
+              INSERT INTO chat_message_photo (message_id, media_id, position)
+              VALUES (:messageId, :mediaId, :position)
+              """)
+          .param("messageId", messageId)
+          .param("mediaId", mediaIds.get(i))
+          .param("position", i + 1)
+          .update();
+    }
+  }
+
+  /** Inserts the message and bumps the thread's last_message_at in the same statement set. */
+  Instant insertMessage(UUID messageId, UUID threadId, long senderId, String body) {
+    jdbc.sql(
+            """
+            INSERT INTO chat_message (id, thread_id, sender_id, body)
+            VALUES (:id, :threadId, :senderId, :body)
             """)
         .param("id", messageId)
         .param("threadId", threadId)
         .param("senderId", senderId)
         .param("body", body)
-        .param("translatedBody", translatedBody)
         .update();
     Timestamp sentAt =
         jdbc.sql(
@@ -184,15 +213,21 @@ class ChatRepository {
         .update();
   }
 
-  /** Product by public id: internal id and the seller who lists it. */
-  Optional<ProductRef> productByPublicId(UUID publicId) {
-    return jdbc.sql("SELECT id, seller_id FROM products WHERE public_id = :p")
-        .param("p", publicId)
-        .query((rs, row) -> new ProductRef(rs.getLong("id"), rs.getLong("seller_id")))
-        .optional();
+  boolean isSeller(long userId) {
+    return jdbc.sql(
+            "SELECT EXISTS (SELECT 1 FROM user_role WHERE user_id = :id AND role = 'SELLER')")
+        .param("id", userId)
+        .query(Boolean.class)
+        .single();
   }
 
-  record ProductRef(long id, long sellerId) {}
+  boolean productOwnedBy(long productId, long sellerId) {
+    return jdbc.sql("SELECT EXISTS (SELECT 1 FROM products WHERE id = :p AND seller_id = :s)")
+        .param("p", productId)
+        .param("s", sellerId)
+        .query(Boolean.class)
+        .single();
+  }
 
   boolean orderOwnedBy(UUID orderId, long buyerId) {
     return jdbc.sql("SELECT EXISTS (SELECT 1 FROM orders WHERE id = :o AND buyer_id = :b)")

@@ -1,50 +1,60 @@
 import { apiRequest } from "./client";
 
-// Chat client shared by buyers and sellers. Mirrors backend com.kovil.chat.api.ChatDtos (not in openapi.yaml yet).
+// Mirrors backend ChatDtos. Thread and message routes are shared by buyers and sellers.
 export interface ChatMessageView {
   id: string;
   threadId: string;
   senderId: number;
+  /** Text to show; translated for the reader when originalBody is set (C-32). */
   body: string;
-  /** Copy in the other party's language, or null when none exists (the reader then sees body). */
-  translatedBody: string | null;
+  /** Source text when body is a translation; null otherwise. */
+  originalBody: string | null;
+  /** Photos in display order (C-33); url is a short-lived signed GET, null while not READY. */
+  photos: ChatPhotoView[];
   createdAt: string;
 }
 
-export interface ChatProductCard {
-  id: string;
-  title: string;
-  imageUrl: string | null;
+export interface ChatPhotoView {
+  mediaId: string;
+  url: string | null;
 }
 
 export interface ChatThreadView {
   id: string;
   buyerId: number;
   sellerId: number;
-  sellerName: string | null;
-  product: ChatProductCard | null;
+  productId: number | null;
   orderId: string | null;
-  /** Viewer's own text as written, the other side's text translated when a copy exists. */
-  lastMessage: string | null;
   lastMessageAt: string | null;
   unreadCount: number;
+  /** Set when the seller missed the 24-business-hour reply; Kovil is contacting the seller (C-34). */
+  delayedAt: string | null;
+  /** Seller shop name for a buyer, buyer display name for a seller. */
+  counterpartName: string | null;
+  /** Newest message text, translated for the reader (C-32); null for an empty thread. */
+  lastMessage: string | null;
+  lastMessageSenderId: number | null;
 }
 
 const auth = (token: string | undefined) => ({ token });
 const enc = encodeURIComponent;
 
-export const listChatThreads = (token: string | undefined) =>
-  apiRequest<ChatThreadView[]>("/v1/chat/threads", auth(token));
-
-/** Opens (or re-opens) the chat with the seller of a product; the product becomes the pinned card. An order id ties the chat to that order (claims). */
-export const openChatThread = (token: string | undefined, productId: string, orderId?: string) =>
-  apiRequest<ChatThreadView>("/v1/chat/threads", { method: "POST", body: { productId, orderId }, ...auth(token) });
-
-export const listChatMessages = (token: string | undefined, threadId: string) =>
-  apiRequest<ChatMessageView[]>(`/v1/chat/threads/${enc(threadId)}/messages`, auth(token));
-
-export const sendChatMessage = (token: string | undefined, threadId: string, body: string) =>
-  apiRequest<ChatMessageView>(`/v1/chat/threads/${enc(threadId)}/messages`, { method: "POST", body: { body }, ...auth(token) });
+export const listChatThreads = (token: string | undefined, lang?: string) =>
+  apiRequest<ChatThreadView[]>(`/v1/chat/threads${lang ? `?lang=${enc(lang)}` : ""}`, auth(token));
 
 export const markChatRead = (token: string | undefined, threadId: string) =>
   apiRequest<void>(`/v1/chat/threads/${enc(threadId)}/read`, { method: "POST", ...auth(token) });
+
+export const listChatMessages = (token: string | undefined, threadId: string, lang?: string) =>
+  apiRequest<ChatMessageView[]>(`/v1/chat/threads/${enc(threadId)}/messages${lang ? `?lang=${enc(lang)}` : ""}`, auth(token));
+
+export const sendChatMessage = (token: string | undefined, threadId: string, body: string, photoMediaIds: string[] = []) =>
+  apiRequest<ChatMessageView>(`/v1/chat/threads/${enc(threadId)}/messages`, {
+    method: "POST",
+    body: { body, photoIds: photoMediaIds },
+    ...auth(token),
+  });
+
+/** Opens (or re-opens) the buyer-seller thread; an order id ties the thread to that order (claim chat, C-31). */
+export const openChatThread = (token: string | undefined, sellerId: number, productId?: number, orderId?: string) =>
+  apiRequest<ChatThreadView>("/v1/chat/threads", { method: "POST", body: { sellerId, productId, orderId }, ...auth(token) });

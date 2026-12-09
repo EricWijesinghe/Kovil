@@ -1,5 +1,7 @@
 package com.kovil.returns.internal;
 
+import com.kovil.media.api.MediaApi;
+import com.kovil.media.api.MediaPurpose;
 import com.kovil.payment.api.PaymentApi;
 import com.kovil.payment.api.RefundAccount;
 import com.kovil.payment.api.RefundAccountCodec;
@@ -24,12 +26,15 @@ public class ReturnService {
   private final PaymentApi payments;
   private final FieldCipher cipher;
   private final Clock clock;
+  private final MediaApi media;
 
-  ReturnService(ReturnRepository repo, PaymentApi payments, FieldCipher cipher, Clock clock) {
+  ReturnService(
+      ReturnRepository repo, PaymentApi payments, FieldCipher cipher, Clock clock, MediaApi media) {
     this.repo = repo;
     this.payments = payments;
     this.cipher = cipher;
     this.clock = clock;
+    this.media = media;
   }
 
   @Transactional
@@ -41,8 +46,11 @@ public class ReturnService {
       throw ReturnErrors.invalid("qty exceeds ordered quantity");
     }
     Long exchangeVariantId = resolveExchange(req, line);
-    List<String> photos = ReturnPolicy.validPhotos(req.photoKeys());
+    List<UUID> photos = ReturnPolicy.validPhotos(req.photoMediaIds());
     ReturnPolicy.requirePhotosFor(req.reasonCode(), photos);
+    if (!photos.isEmpty()) {
+      media.requireReadyOwned(buyerId, MediaPurpose.RETURN, photos);
+    }
     byte[] refundAccount = sealRefundAccount(orderId, req);
     UUID id = Ids.newUuidV7();
     insertOrConflict(

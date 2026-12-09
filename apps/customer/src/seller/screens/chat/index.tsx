@@ -57,8 +57,7 @@ export default function SellerChatScreen() {
       {state.items.map((m) => (
         <View key={m.id} style={{ alignSelf: bubbleSide(m, me?.id ?? "") === "own" ? "flex-end" : "flex-start" }}>
           <GlassCard>
-            {/* Buyer messages arrive in Korean for the seller; the seller's own text stays as written. */}
-            <Txt>{bubbleSide(m, me?.id ?? "") === "own" ? m.body : (m.translatedBody ?? m.body)}</Txt>
+            <Txt>{m.body}</Txt>
           </GlassCard>
         </View>
       ))}
