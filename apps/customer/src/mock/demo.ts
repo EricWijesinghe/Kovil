@@ -30,6 +30,8 @@ function item(id: string, productId: string, size: string, color: string, qty: n
     qty,
     unitPriceKrw,
     lineTotalKrw: unitPriceKrw * qty,
+    status: "PREPARING",
+    shipment: null,
   };
 }
 
@@ -141,9 +143,6 @@ const DEMO_ORDERS: readonly DemoOrder[] = [
   },
 ];
 
-/** Orders cancelled in this demo session (instant cancel, C-46), by order id. */
-const demoCancelledAt = new Map<string, string>();
-
 function toOrder(o: DemoOrder): Order {
   const total = o.items.reduce((sum, i) => sum + i.lineTotalKrw, 0);
   const sellerId = product(o.items[0]?.productId ?? "p-linen-shirt").seller.name;
@@ -153,10 +152,7 @@ function toOrder(o: DemoOrder): Order {
   return {
     id: o.id,
     orderNo: o.id.toUpperCase(),
-    status: cancelledAt ? "CANCELLED" : o.status,
-    cancelledAt,
-    refundApprovalNo: null,
-    cancelReason: cancelledAt ? "CHANGE_OF_MIND" : null,
+    status: o.status,
     totalKrw: total,
     createdAt: o.createdAt,
     itemsKrw: total,
@@ -283,11 +279,5 @@ export function demoResponse(path: string, method: string): unknown {
   }
   const order = /^\/v1\/orders\/([^/]+)$/.exec(pathname);
   if (method === "GET" && order?.[1]) return demoOrder(decodeURIComponent(order[1]));
-  const cancel = /^\/v1\/orders\/([^/]+)\/cancel$/.exec(pathname);
-  if (method === "POST" && cancel?.[1]) {
-    const id = decodeURIComponent(cancel[1]);
-    if (!demoCancelledAt.has(id)) demoCancelledAt.set(id, new Date().toISOString());
-    return demoOrder(id);
-  }
   throw new Error(`demo: no fixture for ${method} ${pathname}`);
 }

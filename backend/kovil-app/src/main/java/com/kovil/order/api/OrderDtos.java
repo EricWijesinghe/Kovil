@@ -68,7 +68,9 @@ public final class OrderDtos {
       String color,
       int qty,
       long unitPriceKrw,
-      long lineTotalKrw) {}
+      long lineTotalKrw,
+      String status,
+      Shipment shipment) {}
 
   public record Shipment(
       String carrierCode, String trackingNo, Instant shippedAt, Instant deliveredAt) {}
