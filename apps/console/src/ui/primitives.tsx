@@ -4,7 +4,7 @@ type Tone = "neutral" | "success" | "danger" | "saffron" | "teal" | "trust" | "u
 
 const TONE: Record<Tone, string> = {
   neutral: "bg-black/[0.08] text-ink",
-  success: "bg-success/20 text-success",
+  success: "bg-success/10 text-success",
   danger: "bg-danger/10 text-danger",
   saffron: "bg-action/30 text-action-text",
   teal: "bg-brand/10 text-brand",
