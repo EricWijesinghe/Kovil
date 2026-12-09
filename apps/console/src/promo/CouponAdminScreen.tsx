@@ -3,7 +3,7 @@ import { type ChangeEvent, useState } from "react";
 import { type CouponView, type CreatedCoupon } from "../api/promo";
 import { errorMessage } from "../api/errors";
 import { Gate } from "../ui/Gate";
-import { Button, Failed, Field, Loading, Muted, PageTitle, Panel, TabBar } from "../ui/primitives";
+import { Button, Failed, Field, Loading, Muted, Panel, TabBar } from "../ui/primitives";
 import { t } from "../i18n/useT";
 import { type CouponForm, endsAtFromStart, parseUserIds, toCreateRequest, validateCouponForm } from "./couponRules";
 import { PROMO_QUERY_KEY as QUERY_KEY, promoApi } from "./promoClient";
@@ -17,7 +17,7 @@ const EMPTY_FORM: CouponForm = {
 };
 
 /** Coupon administration: define coupons, pause or resume, and auto-issue to users. */
-export function CouponAdminScreen() {
+export function CouponAdminPanel() {
   return <Gate min="ADMIN">{() => <CouponAdmin />}</Gate>;
 }
 
@@ -27,7 +27,6 @@ function CouponAdmin() {
   const [tab, setTab] = useState<CouponTab>("all");
   return (
     <>
-      <PageTitle>{t("promo.admin.title")}</PageTitle>
       <TabBar label={t("promo.admin.title")} value={tab} onChange={setTab}
         items={[{ key: "all", text: t("promo.review.tabAll") }, { key: "seller", text: t("promo.review.tabSeller") }]} />
       {tab === "seller" ? <SellerCouponReview /> : null}

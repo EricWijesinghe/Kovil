@@ -309,16 +309,38 @@ class ProductRepository {
    * (including ones auto-published that day); "edited" lists live products edited in the window
    * that were submitted earlier. Both keep the staff take-down path reachable.
    */
+  /** Count of the same day window the review list reads, so tab counts and rows agree. */
+  long countReviewWindow(Instant from, Instant to, boolean edited) {
+    return jdbc.sql("SELECT count(*) FROM products p WHERE " + windowStatus(from, edited))
+        .param("from", Timestamp.from(from))
+        .param("to", Timestamp.from(to))
+        .query(Long.class)
+        .single();
+  }
+
+  /** Products with at least one open product report (trust_report, PRODUCT subject). */
+  long countOpenProductReports() {
+    return jdbc.sql(
+            "SELECT count(DISTINCT product_id) FROM trust_report"
+                + " WHERE subject_type = 'PRODUCT' AND status = 'OPEN'")
+        .query(Long.class)
+        .single();
+  }
+
+  /** WHERE predicate for the review list and its counts. */
+  static String windowStatus(Instant from, boolean edited) {
+    return from == null
+        ? "p.status = 'PENDING_REVIEW'"
+        : edited
+            ? "p.status IN ('LIVE', 'PAUSED') AND p.updated_at >= :from AND p.updated_at < :to"
+                + " AND p.submitted_at < :from"
+            : "p.status IN ('PENDING_REVIEW', 'LIVE', 'PAUSED')"
+                + " AND p.submitted_at >= :from AND p.submitted_at < :to";
+  }
+
   List<ProductRow> pageReview(
       CatalogCursor cursor, int limit, Instant from, Instant to, boolean edited) {
-    String status =
-        from == null
-            ? "p.status = 'PENDING_REVIEW'"
-            : edited
-                ? "p.status IN ('LIVE', 'PAUSED') AND p.updated_at >= :from AND p.updated_at < :to"
-                    + " AND p.submitted_at < :from"
-                : "p.status IN ('PENDING_REVIEW', 'LIVE', 'PAUSED')"
-                    + " AND p.submitted_at >= :from AND p.submitted_at < :to";
+    String status = windowStatus(from, edited);
     String where = cursor == null ? "" : " AND (p.submitted_at, p.id) > (:ts, :id)";
     var spec =
         jdbc.sql(

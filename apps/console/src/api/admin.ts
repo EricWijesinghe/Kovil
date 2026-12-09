@@ -8,7 +8,7 @@ import type {
   AdminOrderDetail, AdminOrderItem, ExceptionRefundBody, Me, PgCancelCheck, Page, PaymentExceptionRow, PaymentRefunds, Payout, VirtualAccountRow, PayoutStatus, ReconciliationReport, WeeklyStatement, ReviewDetail, ReviewItem, SellerItem, SettingItem,
   PasskeyRegistrationOptions, RecoveryCodes, StaffSession, TotpSetup,
   TrackingAnomalyItem, TrackingAnomalyType,
-  FeeChangeResult, FeeVersion, PaymentFee, PaymentFeeMethod,
+  FeeChangeResult, FeeVersion, PaymentFee, PaymentFeeMethod, ReviewTabCounts,
 } from "./types";
 
 /** Order search filters; empty values are dropped from the query string. */
@@ -55,6 +55,7 @@ export const createAdminApi = (api: ApiClient) => ({
   reviewQueue: (cursor?: string, day?: string, edited?: boolean) =>
     api.get<Page<ReviewItem>>("/v1/admin/products/review", { cursor, day, edited: edited ? "true" : undefined }),
   reviewDetail: (id: string) => api.get<ReviewDetail>(`/v1/admin/products/${id}`),
+  reviewCounts: (day?: string) => api.get<ReviewTabCounts>("/v1/admin/products/review/counts", { day }),
   /** `version` is the optimistic-lock token from the review row (updatedAt-based); stale = 409 VERSION_CONFLICT. */
   approve: (id: string, version: string) => api.send<void>("POST", `/v1/admin/products/${id}/approve`, { version }),
   reject: (id: string, reason: string) => api.send<void>("POST", `/v1/admin/products/${id}/reject`, { reason }),
