@@ -11,6 +11,10 @@ export const PROFILES = {
   launch10x: { executor: 'constant-arrival-rate', rate: 10000, timeUnit: '1s', duration: '15m', preAllocatedVUs: 4000, maxVUs: 12000 },
   // 100x = 100k rps across the whole fleet. One k6 runner cannot drive this; shard across runners (k6-operator or N cloud agents) and divide rate per shard.
   launch100x: { executor: 'constant-arrival-rate', rate: 100000, timeUnit: '1s', duration: '15m', preAllocatedVUs: 40000, maxVUs: 120000 },
+  // Stage profiles (production load test, docs/ops/load-test-2026-12-09.md). Read-only browse flow, VU-based.
+  stage20: { executor: 'constant-vus', vus: 20, duration: '2m' },
+  stage200: { executor: 'constant-vus', vus: 200, duration: '3m' },
+  stage1000: { executor: 'ramping-vus', startVUs: 0, stages: [{ target: 1000, duration: '5m' }], gracefulRampDown: '30s' },
   // Stepped ramp toward 100x. Stop rules are enforced by k6 abortOnFail thresholds (see RAMP_ABORT below).
   ramp100x: {
     executor: 'ramping-arrival-rate',
