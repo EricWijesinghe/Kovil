@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import searchEn from "../../../../packages/i18n/locales/pending/c1-search-empty-and-typo.en.json";
 import searchKo from "../../../../packages/i18n/locales/pending/c1-search-empty-and-typo.ko.json";
-import wishlistEn from "../../../../packages/i18n/locales/pending/c1-browse-pdp-06-wishlist-cosmetics.en.json";
-import wishlistKo from "../../../../packages/i18n/locales/pending/c1-browse-pdp-06-wishlist-cosmetics.ko.json";
+import wishlistEn from "../../../../packages/i18n/locales/en.json";
+import wishlistKo from "../../../../packages/i18n/locales/ko.json";
 
 const KEYS = [
   ["searchResults", "didYouMean"],

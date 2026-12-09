@@ -55,9 +55,3 @@ export function cartTotal(lines: readonly CartLine[]): number {
 export function cartCount(lines: readonly CartLine[]): number {
   return lines.reduce((sum, l) => sum + l.qty, 0);
 }
-
-/** Fee-free shipping threshold (FR-CUS-008 display). Values are a shortcut until shipping rules are on the server. */
-export const FREE_SHIP_KRW = 50_000;
-export function shippingFee(subtotal: number): number {
-  return subtotal === 0 || subtotal >= FREE_SHIP_KRW ? 0 : 3_000;
-}

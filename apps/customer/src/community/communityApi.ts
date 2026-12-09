@@ -5,7 +5,11 @@ export type QuestionTopic = "SIZE" | "STYLING" | "SKIN_TYPE" | "OTHER";
 /** Report codes the server accepts; the label is looked up by code in the reporter's language. */
 export type ReportReason = "SPAM" | "ABUSE" | "NUDITY" | "FAKE" | "STOLEN_PHOTO";
 
-export interface ProductTag { productId: string; title: string; priceKrw: number }
+export interface ProductTag {
+  productId: string;
+  title: string;
+  priceKrw: number;
+}
 export interface CommunityPost {
   id: string;
   kind: PostKind;
@@ -47,28 +51,27 @@ const query = (pairs: Record<string, string | null | undefined>) => {
 };
 
 /** Guests pass a null token: the feed is public, writes are not. `lang` is the reader's language for translation. */
-export const listPosts = (token: string | null, kind: PostKind, cursor?: string | null, topic?: QuestionTopic | null, lang?: string) =>
-  apiRequest<CursorPage<CommunityPost>>(
-    `/v1/community/posts${query({ kind, topic, cursor, lang })}`,
-    { token: token ?? undefined },
-  );
+export const listPosts = (
+  token: string | null,
+  kind: PostKind,
+  cursor?: string | null,
+  topic?: QuestionTopic | null,
+  lang?: string,
+) =>
+  apiRequest<CursorPage<CommunityPost>>(`/v1/community/posts${query({ kind, topic, cursor, lang })}`, {
+    token: token ?? undefined,
+  });
 
 /** The caller's own posts, including hidden ones so moderation is visible. */
 export const listMyPosts = (token: string, cursor?: string | null) =>
   apiRequest<CursorPage<CommunityPost>>(`/v1/community/posts/mine${query({ cursor })}`, { token });
 
-/** Posts a buyer question: a QUESTION post with no photo or product tags. Writes need a token. */
-export const createCommunityQuestion = (token: string, body: string) =>
-  apiRequest<{ id: string }>("/v1/community/posts", {
-    method: "POST",
-    token,
-    body: { kind: "QUESTION", body, photoMediaId: null, productIds: [] },
-  });
-
 export const getPost = (token: string | null, id: string, lang?: string) =>
   apiRequest<CommunityPost>(`${postPath(id)}${query({ lang })}`, { token: token ?? undefined });
 export const listComments = (token: string | null, id: string, lang?: string) =>
-  apiRequest<CursorPage<CommentView>>(`${postPath(id)}/comments${query({ lang })}`, { token: token ?? undefined });
+  apiRequest<CursorPage<CommentView>>(`${postPath(id)}/comments${query({ lang })}`, {
+    token: token ?? undefined,
+  });
 export const createPost = (token: string, body: NewPost) =>
   apiRequest<CreatedPost>("/v1/community/posts", { method: "POST", body, ...auth(token) });
 /** Verified purchases, newest first. The server decides what earns points; this only lists them. */
