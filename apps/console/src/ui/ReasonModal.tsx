@@ -14,10 +14,17 @@ export const nextTrapIndex = (current: number, count: number, backwards: boolean
   return current >= count - 1 ? 0 : current + 1;
 };
 
+/** A one-tap reason that fills the textarea; the admin can still edit it before confirming. */
+export interface ReasonPreset {
+  label: string;
+  text: string;
+}
+
 export interface ReasonModalProps {
   title: string;
   body: string;
   confirmLabel: string;
+  presets?: readonly ReasonPreset[];
   onConfirm: (reason: string) => void;
   onCancel: () => void;
 }
@@ -26,7 +33,7 @@ export interface ReasonModalProps {
  * Shared confirm dialog for dangerous admin actions. Confirm stays disabled until a reason is typed.
  * Focus is trapped inside the dialog, Escape cancels, and focus returns to the opener on close.
  */
-export function ReasonModal({ title, body, confirmLabel, onConfirm, onCancel }: ReasonModalProps) {
+export function ReasonModal({ title, body, confirmLabel, presets = [], onConfirm, onCancel }: ReasonModalProps) {
   const [reason, setReason] = useState("");
   const dialogRef = useRef<HTMLFormElement>(null);
   const titleId = useId();
@@ -69,6 +76,13 @@ export function ReasonModal({ title, body, confirmLabel, onConfirm, onCancel }: 
         <Panel strong className="flex flex-col gap-3">
           <h2 id={titleId} className="text-lg font-semibold">{title}</h2>
           <Muted>{body}</Muted>
+          {presets.length > 0 ? (
+            <div className="flex flex-wrap gap-2">
+              {presets.map((p) => (
+                <Button key={p.label} type="button" variant="ghost" onClick={() => setReason(p.text)}>{p.label}</Button>
+              ))}
+            </div>
+          ) : null}
           <TextArea
             label={t("rm.reasonLabel")}
             required

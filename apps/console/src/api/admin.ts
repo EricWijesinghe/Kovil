@@ -1,5 +1,6 @@
 import type { ApiClient } from "./client";
 import { primaryRole, type Role } from "../auth/policy";
+import type { ProductTakedownReason } from "../ops/productDeleteRules";
 import { stepUpHeaders, type StepUpIssued } from "../auth/stepUp";
 import type {
   AdminMeDto, AdminUser, AdminUserDto, AuditEntry, ChangeRequest, KpiSummary, LoginChallenge,
@@ -38,6 +39,9 @@ export const createAdminApi = (api: ApiClient) => ({
   /** `version` is the optimistic-lock token from the review row (updatedAt-based); stale = 409 VERSION_CONFLICT. */
   approve: (id: string, version: string) => api.send<void>("POST", `/v1/admin/products/${id}/approve`, { version }),
   reject: (id: string, reason: string) => api.send<void>("POST", `/v1/admin/products/${id}/reject`, { reason }),
+  /** Removes a product from sale at once with a coded reason; the seller is notified. OTHER needs a memo (server 400 otherwise). */
+  takedownProduct: (id: string, body: { reason: ProductTakedownReason; memo?: string | undefined }) =>
+    api.send<ReviewDetail>("POST", `/v1/admin/products/${id}/takedown`, body),
   overrideCategory: (id: string, categoryId: string) =>
     api.send<ReviewDetail>("PUT", `/v1/admin/products/${id}/category`, { categoryId }),
 

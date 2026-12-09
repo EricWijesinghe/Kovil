@@ -1,0 +1,21 @@
+{
+  "buyerChat": {
+    "attach": "Attach photo",
+    "attachUnavailable": "Photos can't be attached on this device yet",
+    "photoAlt": "Chat photo",
+    "escalated": "No reply in 24 business hours. Kovil is contacting the seller.",
+    "escalatedPreview": "Kovil is contacting the seller",
+    "errors": {
+      "empty": "Write a message or attach a photo.",
+      "tooLong": "Messages can be up to 2000 characters.",
+      "tooManyPhotos": "You can send up to 5 photos per message.",
+      "pickFailed": "Could not open your photos. Try again.",
+      "sendFailed": "Message not sent. Try again."
+    }
+  },
+  "returns": {
+    "claim": {
+      "photoFailed": "Could not upload the photo. Try again."
+    }
+  }
+}
