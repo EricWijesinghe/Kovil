@@ -904,6 +904,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cart/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Merge guest cart lines into my cart on sign-in (idempotent; keeps the larger qty per SKU)
+         * @description Skips SKUs that are unknown, not purchasable or out of stock, and clamps qty to live stock. Replaying the same lines leaves the cart unchanged. At most 100 items.
+         */
+        post: operations["mergeGuestCart"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cart/items/{skuId}": {
         parameters: {
             query?: never;
@@ -5308,6 +5328,13 @@ export interface components {
         CartItemUpdate: {
             qty: number;
         };
+        CartMerge: {
+            items: {
+                /** Format: uuid */
+                skuId: string;
+                qty: number;
+            }[];
+        };
         CheckoutRequest: {
             addressId: components["schemas"]["Id"];
         };
@@ -8788,6 +8815,32 @@ export interface operations {
                     "application/json": components["schemas"]["Cart"];
                 };
             };
+            default: components["responses"]["Problem"];
+        };
+    };
+    mergeGuestCart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CartMerge"];
+            };
+        };
+        responses: {
+            /** @description Cart after merge */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Cart"];
+                };
+            };
+            422: components["responses"]["Problem"];
             default: components["responses"]["Problem"];
         };
     };

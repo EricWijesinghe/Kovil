@@ -65,7 +65,7 @@ export function AddressPicker({ token, selectedId, onSelect }: {
     }
   };
 
-  const err = (f: AddressField) => (field === f ? t("address.required") : undefined);
+  const err = (f: AddressField) => (field === f ? t(f === "phone" ? "address.phoneKrMobile" : "address.required") : undefined);
 
   return (
     <View style={{ gap: space.sm }} accessibilityLabel={t("address.book")}>

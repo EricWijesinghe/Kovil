@@ -12,7 +12,7 @@ Paths: `C:` = `apps/customer/app/(shop)/`, `CA` = `apps/customer/app/(auth)/`, `
 | C-02 | Partial | `packages/i18n/locales/*.json` (21 locales); picker coverage unverified |
 | C-03 | Partial | `C:(tabs)/index.tsx`, `community.tsx`; guest gating unverified |
 | C-04 | Partial | `apps/customer/src/auth/AuthForm.tsx`, `validate.ts` (redirect-ish); no full resume-intent flow found |
-| C-05 | Missing | 0 guest-cart merge hits in backend or customer |
+| C-05 | Done | `B/cart/api/CartController.java` `POST /v1/cart/merge` (idempotent, max qty per sku, stock-clamped); `apps/customer/src/cart/CartProvider.tsx` merges guest lines on sign-in |
 | C-06 | Partial | `CA/sign-up.tsx`; email only (social absent, ADR-064) |
 | C-07 | Partial | `CA/terms.tsx`; required/optional split unverified |
 | C-08 | Done | `apps/customer/src/auth/AgeBlock.tsx`, `validate.ts` (14+ check) |
@@ -44,7 +44,7 @@ Paths: `C:` = `apps/customer/app/(shop)/`, `CA` = `apps/customer/app/(auth)/`, `
 | C-34 | Partial | `B/chat/internal/ReplyDeadlineService.java`, `ChatEscalationController.java`; buyer-facing flow unverified |
 | C-35 | Partial | `B/cart/` server multi-seller split |
 | C-36 | Partial | `B/address/` + juso |
-| C-37 | Missing | not verified |
+| C-37 | Done | `apps/customer/src/address/validate.ts` + `phone.ts` (Korean mobile, English name OK); `B/address/api/AddressDtos.java` phone pattern; `phoneKrMobile` in en/ko |
 | C-38 | Partial | `B/promo/` coupon math; auto-best not wired |
 | C-39 | Partial | `B/loyalty/internal/LoyaltyPointsProperties.java`, `LoyaltyService.java` min-use rule unconfirmed |
 | C-40 | Partial | checkout summary |
@@ -156,11 +156,11 @@ Paths: `C:` = `apps/customer/app/(shop)/`, `CA` = `apps/customer/app/(auth)/`, `
 
 | Status | Baseline (user-story-map.md) | This audit |
 |---|---|---|
-| Done | 0 | 3 (C-08, C-12, C-13) |
+| Done | 0 | 5 (C-05, C-08, C-12, C-13, C-37) |
 | Partial | 58 | 93 |
-| Missing | 75 | 37 |
+| Missing | 75 | 35 |
 | **Total** | 133 | 133 |
 
-Baseline map status was stale: survey, age gate, forgot-password, PWA manifest, community/OOTD, and seller staff modules exist on main. Missing stories remaining (37): C-05, C-24, C-27, C-29, C-33, C-37, C-50, C-51, C-57, C-59, C-74, S-02, S-03, S-07, S-08, S-09, S-10, S-12, S-20, S-21, S-22, S-23, S-24, S-26, S-31, S-34, S-35, A-08, A-09, A-10, A-12, A-13, A-18, A-20, A-21, A-23, A-24.
+Baseline map status was stale: survey, age gate, forgot-password, PWA manifest, community/OOTD, and seller staff modules exist on main. Missing stories remaining (35): C-24, C-27, C-29, C-33, C-50, C-51, C-57, C-59, C-74, S-02, S-03, S-07, S-08, S-09, S-10, S-12, S-20, S-21, S-22, S-23, S-24, S-26, S-31, S-34, S-35, A-08, A-09, A-10, A-12, A-13, A-18, A-20, A-21, A-23, A-24.
 
 Caveat: presence-based. Partial ratings for many stories are unverified against behaviour.

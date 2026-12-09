@@ -2,6 +2,7 @@ package com.kovil.cart.internal;
 
 import com.kovil.cart.api.CartApi;
 import com.kovil.cart.api.CartDtos.CartView;
+import com.kovil.cart.api.CartDtos.MergeItem;
 import com.kovil.cart.api.CartLine;
 import com.kovil.catalog.api.CatalogSkuApi;
 import com.kovil.catalog.api.SkuSnapshot;
@@ -20,6 +21,7 @@ public class CartService implements CartApi {
 
   static final int MIN_QTY = 1;
   static final int MAX_QTY = 99;
+  static final int MAX_MERGE_ITEMS = 100;
 
   private final CartRepository carts;
   private final CatalogSkuApi catalog;
@@ -37,6 +39,38 @@ public class CartService implements CartApi {
   @Transactional(readOnly = true)
   public CartView get(long userId) {
     return views.build(carts.lines(userId));
+  }
+
+  /**
+   * Merges guest lines into the account cart. Lines that are unknown, unpurchasable or out of stock
+   * are skipped; quantities are clamped to live stock and MAX_QTY.
+   */
+  @Transactional
+  public CartView merge(long userId, List<MergeItem> items) {
+    if (items == null || items.size() > MAX_MERGE_ITEMS) {
+      throw new ApiException(
+          HttpStatus.UNPROCESSABLE_CONTENT,
+          ErrorCode.VALIDATION_FAILED,
+          "merge accepts at most " + MAX_MERGE_ITEMS + " items");
+    }
+    long cartId = carts.ensureCart(userId);
+    for (MergeItem item : items) {
+      if (item == null || item.skuId() == null || item.qty() < MIN_QTY) {
+        continue;
+      }
+      catalog
+          .findByPublicId(item.skuId())
+          .filter(SkuSnapshot::purchasable)
+          .ifPresent(sku -> mergeSku(cartId, sku.skuId(), item.qty()));
+    }
+    return get(userId);
+  }
+
+  private void mergeSku(long cartId, long skuId, int qty) {
+    int capped = Math.min(qty, Math.min(MAX_QTY, inventory.available(skuId)));
+    if (capped >= MIN_QTY) {
+      carts.mergeItem(cartId, skuId, capped);
+    }
   }
 
   @Transactional

@@ -28,4 +28,9 @@ public final class CartDtos {
       int availableStock) {}
 
   public record CartItemUpdate(int qty) {}
+
+  /** One guest-cart line sent on sign-in. */
+  public record MergeItem(UUID skuId, int qty) {}
+
+  public record CartMerge(List<MergeItem> items) {}
 }

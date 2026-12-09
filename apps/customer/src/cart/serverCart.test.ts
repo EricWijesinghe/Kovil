@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toCartLines } from "./serverCart";
+import { toCartLines, toMergeItems } from "./serverCart";
 import type { Cart } from "../api/commerceTypes";
 
 const cart: Cart = {
@@ -32,5 +32,12 @@ describe("server cart mapping", () => {
 
   it("returns no lines for an empty cart", () => {
     expect(toCartLines({ ...cart, sellers: [] })).toEqual([]);
+  });
+});
+
+describe("toMergeItems", () => {
+  it("maps guest lines to skuId and qty", () => {
+    const lines = [{ key: "p1:sku-1", productId: "p1", variantId: "sku-1", title: "t", variantLabel: "M / Black", unitKrw: 1, qty: 2, stock: 5 }];
+    expect(toMergeItems(lines)).toEqual([{ skuId: "sku-1", qty: 2 }]);
   });
 });
