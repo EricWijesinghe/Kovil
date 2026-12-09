@@ -55,6 +55,11 @@ tasks.bootJar {
     }
 }
 
+tasks.test {
+    // shortcut: all ~1760 tests share one test JVM and the default heap runs out on CI runners, lower or split when the suite shrinks.
+    maxHeapSize = "2g"
+}
+
 tasks.jacocoTestCoverageVerification {
     violationRules {
         rule {
