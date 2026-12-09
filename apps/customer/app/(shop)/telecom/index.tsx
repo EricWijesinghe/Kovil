@@ -96,7 +96,7 @@ export default function TelecomCompareScreen() {
             <Txt variant="caption">{t(`telecom.activation.${activationBucket(l.activationMinutes)}`)}</Txt>
           </View>
           {l.eligible === false ? (
-            <Txt variant="caption" tone={color.saffron}>
+            <Txt variant="caption" tone={color.warning.bg}>
               {t("telecom.notEligible", { reasons: (l.ineligibleReasons ?? []).map((r) => t(reasonKey(r))).join(", ") })}
             </Txt>
           ) : null}
