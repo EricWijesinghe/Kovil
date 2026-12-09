@@ -1,5 +1,5 @@
 import { Button, Txt, color, space } from "@kovil/ui";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { ApiError } from "../../api/client";
 import { newIdempotencyKey } from "../../api/commerce";
@@ -19,8 +19,9 @@ import type { RegDraftSetter } from "./stepProps";
  * create never makes a second product.
  */
 export function RegistrationWizard() {
-  const { t } = useT();
+  const { t, ensureSellerRegistrationStrings } = useT();
   const { token } = useSession();
+  const [strings, setStrings] = useState(false);
   const [index, setIndex] = useState(0);
   const [draft, setDraft] = useState<RegDraft>(emptyRegDraft);
   const [productId, setProductId] = useState<string | null>(null);
@@ -31,6 +32,10 @@ export function RegistrationWizard() {
   /** Violation code from the automatic check (S-13); set when the server refused the submit. */
   const [rejection, setRejection] = useState<string | null>(null);
   const createKey = useRef(newIdempotencyKey());
+
+  useEffect(() => {
+    void ensureSellerRegistrationStrings().then(() => setStrings(true));
+  }, [ensureSellerRegistrationStrings]);
 
   const set: RegDraftSetter = (k, v) => setDraft((d) => ({ ...d, [k]: v }));
   const steps = stepsFor(draft);
@@ -82,6 +87,7 @@ export function RegistrationWizard() {
     }
   };
 
+  if (!strings) return null;
   if (done) return <RegistrationDone />;
   if (rejection !== null) {
     const fix = rejection.startsWith("LABEL_MISSING") ? steps.findIndex((s) => s.id === "cosmetic") : 0;

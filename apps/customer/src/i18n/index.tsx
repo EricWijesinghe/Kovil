@@ -9,10 +9,6 @@ import pendingEn from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.en
 import pendingKo from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.ko.json";
 import sellerShellEn from "@kovil/i18n/locales/pending/seller-pc-shell.en.json";
 import sellerShellKo from "@kovil/i18n/locales/pending/seller-pc-shell.ko.json";
-import regWizardEn from "@kovil/i18n/locales/pending/seller-reg-wizard-shell.en.json";
-import regWizardKo from "@kovil/i18n/locales/pending/seller-reg-wizard-shell.ko.json";
-import regSizeEn from "@kovil/i18n/locales/pending/seller-reg-size-measure-colour.en.json";
-import regSizeKo from "@kovil/i18n/locales/pending/seller-reg-size-measure-colour.ko.json";
 import sellerCouponsEn from "@kovil/i18n/locales/pending/p2-growth-seller-coupons.en.json";
 import sellerCouponsKo from "@kovil/i18n/locales/pending/p2-growth-seller-coupons.ko.json";
 import sellerIntegrationEn from "@kovil/i18n/locales/pending/p2-seller-solution-integration.en.json";
@@ -43,8 +39,8 @@ function flattenAll(parts: Record<string, unknown>[]): Dict {
 }
 
 const BUILTIN: Partial<Record<Locale, Dict>> = {
-  en: flattenAll([en, pendingEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, quizEn, signupEn, authEn, sellerShellEn, regWizardEn, regSizeEn, sellerCouponsEn, sellerIntegrationEn, pointsModelEn]),
-  ko: flattenAll([ko, pendingKo, categoryKo, couponsKo, wishlistKo, searchKo, browseSearchKo, quizKo, signupKo, authKo, sellerShellKo, regWizardKo, regSizeKo, sellerCouponsKo, sellerIntegrationKo, pointsModelKo]),
+  en: flattenAll([en, pendingEn, categoryEn, couponsEn, wishlistEn, searchEn, browseSearchEn, quizEn, signupEn, authEn, sellerShellEn, sellerCouponsEn, sellerIntegrationEn, pointsModelEn]),
+  ko: flattenAll([ko, pendingKo, categoryKo, couponsKo, wishlistKo, searchKo, browseSearchKo, quizKo, signupKo, authKo, sellerShellKo, sellerCouponsKo, sellerIntegrationKo, pointsModelKo]),
 };
 // Other locales load on demand; each dynamic import becomes its own chunk.
 // shortcut: 14 of 21 locales have no loader yet and fall back to en, add a line here when each is translated.
@@ -68,7 +64,29 @@ export function flatten(obj: Record<string, unknown>, prefix = ""): Dict {
   return out;
 }
 
-type Ctx = { locale: Locale; setLocale: (l: Locale) => void; t: (key: string, args?: Record<string, string | number>) => string };
+type Ctx = {
+  locale: Locale;
+  setLocale: (l: Locale) => void;
+  t: (key: string, args?: Record<string, string | number>) => string;
+  /** Loads the product-registration strings on demand (kept out of the home-route bundle). */
+  ensureSellerRegistrationStrings: () => Promise<void>;
+};
+
+let sellerRegistrationStrings: Promise<{ en: Dict; ko: Dict }> | null = null;
+
+/** Seller registration copy, cached after the first load; ships as its own chunk, not in the home route. */
+function loadSellerRegistrationStrings(): Promise<{ en: Dict; ko: Dict }> {
+  sellerRegistrationStrings ??= Promise.all([
+    import("@kovil/i18n/locales/pending/seller-reg-wizard-shell.en.json"),
+    import("@kovil/i18n/locales/pending/seller-reg-wizard-shell.ko.json"),
+    import("@kovil/i18n/locales/pending/seller-reg-size-measure-colour.en.json"),
+    import("@kovil/i18n/locales/pending/seller-reg-size-measure-colour.ko.json"),
+  ]).then(([wizardEn, wizardKo, sizeEn, sizeKo]) => ({
+    en: flattenAll([wizardEn.default, sizeEn.default]),
+    ko: flattenAll([wizardKo.default, sizeKo.default]),
+  }));
+  return sellerRegistrationStrings;
+}
 const I18nCtx = createContext<Ctx | null>(null);
 
 function deviceLocales(): string[] {
@@ -103,9 +121,16 @@ export function I18nProvider({ children, initial }: { children: ReactNode; initi
     writeStoredLocale(l);
     setLocaleState(l);
   }, []);
+  const ensureSellerRegistrationStrings = useCallback(
+    () =>
+      loadSellerRegistrationStrings().then((strings) =>
+        setDicts((d) => ({ ...d, en: { ...d.en, ...strings.en }, ko: { ...d.ko, ...strings.ko } })),
+      ),
+    [],
+  );
   const value = useMemo<Ctx>(
-    () => ({ locale, setLocale, t: (key, args) => translate(dicts, locale, key, args) }),
-    [locale, dicts, setLocale],
+    () => ({ locale, setLocale, t: (key, args) => translate(dicts, locale, key, args), ensureSellerRegistrationStrings }),
+    [locale, dicts, setLocale, ensureSellerRegistrationStrings],
   );
   return <I18nCtx.Provider value={value}>{children}</I18nCtx.Provider>;
 }
