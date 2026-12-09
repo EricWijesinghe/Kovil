@@ -1,8 +1,10 @@
 package com.kovil.loyalty.internal;
 
+import com.kovil.review.api.ReviewPurchasePort;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,18 +21,21 @@ class ActivityPoints {
   private final LoyaltyQueryRepository queries;
   private final LoyaltyPointsProperties props;
   private final Clock clock;
+  private final ReviewPurchasePort purchases;
 
   ActivityPoints(
       LoyaltyLedger ledger,
       LoyaltyLedgerRepository ledgerRepo,
       LoyaltyQueryRepository queries,
       LoyaltyPointsProperties props,
-      Clock clock) {
+      Clock clock,
+      ReviewPurchasePort purchases) {
     this.ledger = ledger;
     this.ledgerRepo = ledgerRepo;
     this.queries = queries;
     this.props = props;
     this.clock = clock;
+    this.purchases = purchases;
   }
 
   /** Photo reviews earn the photo rate; text reviews need the minimum length. */
@@ -76,9 +81,21 @@ class ActivityPoints {
         userId, LoyaltyLedger.EARN_COMMENT, "comment:" + commentId, props.commentPoints());
   }
 
+  /**
+   * One reward per (member, product), and only for a verified purchase. shortcut: keyed per
+   * product, not per order item, so a repeat purchase earns no second OOTD reward.
+   */
   @Transactional
-  public boolean earnOotd(long userId, long postId) {
-    return ledger.earn(userId, LoyaltyLedger.EARN_OOTD, "ootd:" + postId, props.ootdPoints());
+  public long earnOotd(long userId, Collection<UUID> productIds) {
+    long granted = 0L;
+    for (UUID productId : productIds) {
+      if (purchases.findDeliveredPurchase(userId, productId).isPresent()
+          && ledger.earn(
+              userId, LoyaltyLedger.EARN_OOTD, "ootd:" + productId, props.ootdPoints())) {
+        granted += props.ootdPoints();
+      }
+    }
+    return granted;
   }
 
   static String reviewKey(UUID orderId, long productId) {

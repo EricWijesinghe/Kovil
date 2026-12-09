@@ -10,7 +10,7 @@ class LoyaltyRedeemTest {
 
   private static final LoyaltyPointsProperties DEFAULTS =
       new LoyaltyPointsProperties(false, null, null, null, null, null, null, null, null);
-  private final LoyaltyService loyalty = new LoyaltyService(null, null, null, null, DEFAULTS);
+  private final LoyaltyService loyalty = new LoyaltyService(null, null, null, null, DEFAULTS, null);
 
   @Test
   void rejectsRedemptionBelowTheMinimum() {

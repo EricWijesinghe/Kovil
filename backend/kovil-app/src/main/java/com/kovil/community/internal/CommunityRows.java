@@ -15,7 +15,7 @@ final class CommunityRows {
       String kind,
       String authorName,
       String body,
-      String photoKey,
+      UUID photoMediaId,
       long likeCount,
       long commentCount,
       boolean liked,

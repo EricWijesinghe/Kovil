@@ -51,7 +51,7 @@ function OotdGrid({ posts }: { posts: CommunityPost[] }) {
         <Press key={p.id} accessibilityLabel={`${p.authorName}, ${t("community.likes", { count: p.likeCount })}`} style={{ width: "48%" }} onPress={() => router.push(`/(shop)/community/post/${p.id}`)}>
           <GlassCard>
             <View style={{ aspectRatio: 4 / 5, borderRadius: 12, overflow: "hidden" }}>
-              {p.photoKey?.startsWith("https://") ? <Image source={{ uri: p.photoKey }} style={{ flex: 1 }} contentFit="cover" /> : null}
+              {p.photoUrl ? <Image source={{ uri: p.photoUrl }} style={{ flex: 1 }} contentFit="cover" /> : null}
             </View>
             <Txt variant="caption">{p.authorName || t("community.author.unknown")}</Txt>
             <Txt variant="caption" dim>{t("community.likes", { count: p.likeCount })}</Txt>

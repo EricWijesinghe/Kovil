@@ -20,7 +20,7 @@ public final class CommunityDtos {
       String kind,
       String authorName,
       String body,
-      String photoKey,
+      String photoUrl,
       List<ProductTag> products,
       long likeCount,
       long commentCount,
@@ -32,7 +32,11 @@ public final class CommunityDtos {
   public record CommentView(
       UUID id, String authorName, String body, boolean mine, Instant createdAt) {}
 
-  public record NewPost(String kind, String body, String photoKey, List<UUID> productIds) {}
+  /** A confirmed purchase the member can tag; purchased products earn OOTD points. */
+  public record PurchasedProduct(
+      UUID productId, String title, long priceKrw, Instant deliveredAt) {}
+
+  public record NewPost(String kind, String body, UUID photoMediaId, List<UUID> productIds) {}
 
   public record EditPost(String body) {}
 
@@ -40,5 +44,12 @@ public final class CommunityDtos {
 
   public record ReportRequest(String reason) {}
 
-  public record CreatedId(UUID id) {}
+  /** pointsEarned is what the post's purchase tags were credited with; 0 when none qualified. */
+  public record CreatedPost(UUID id, long pointsEarned) {}
+
+  /**
+   * pointsEarned is 0 when the daily comment cap was already reached or the post is the author's
+   * own.
+   */
+  public record CreatedComment(UUID id, long pointsEarned) {}
 }

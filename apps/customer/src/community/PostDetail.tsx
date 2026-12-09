@@ -1,18 +1,21 @@
-import { Button, Field, GlassCard, Press, Txt, space } from "@kovil/ui";
+import { Button, Field, formatKrw, GlassCard, Press, Txt, space } from "@kovil/ui";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { ApiError } from "../api/client";
 import { useT } from "../i18n";
 import { addComment, getPost, listComments, reportPost, setAuthorBlocked, setLiked, setSaved, type CommentView, type CommunityPost, type ReportReason } from "./communityApi";
 import { MAX_COMMENT_CHARS, validateBody } from "./postDraft";
+import { commentPointsKey, formatPoints } from "./ootdRules";
 
-/** Post detail: photo, body, tagged products, comments. Guests read; like, save and comment route to sign-in. */
-export function PostDetail({ id, token }: { id: string; token: string | null }) {
+/** Post detail: author, photo, like/comment/save counts, tagged products, comments. Guests read; actions route to sign-in. */
+export function PostDetail({ id, token, earned }: { id: string; token: string | null; earned?: number }) {
   const { t } = useT();
   const router = useRouter();
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(
+    earned && earned > 0 ? t("community.post.earned", { points: formatPoints(earned) }) : null,
+  );
   const [post, setPost] = useState<CommunityPost | null>(null);
   const [comments, setComments] = useState<CommentView[]>([]);
   const [draft, setDraft] = useState("");
@@ -46,9 +49,11 @@ export function PostDetail({ id, token }: { id: string; token: string | null }) 
     const v = validateBody(draft, MAX_COMMENT_CHARS);
     if (!v.ok) return setNotice(t(v.errorKey));
     try {
-      await addComment(token, id, v.body);
+      const created = await addComment(token, id, v.body);
       setDraft("");
-      setComments(((await listComments(token, id)).items));
+      setNotice(t(commentPointsKey(created.pointsEarned), { points: formatPoints(created.pointsEarned) }));
+      setComments((await listComments(token, id)).items);
+      setPost((p) => (p ? { ...p, commentCount: p.commentCount + 1 } : p));
     } catch (e) {
       setNotice(e instanceof ApiError && e.status === 429 ? t("community.err.rate") : t("community.err.action"));
     }
@@ -70,24 +75,36 @@ export function PostDetail({ id, token }: { id: string; token: string | null }) 
   if (!post) return null;
   return (
     <View style={{ gap: space.md }}>
+      {notice ? <GlassCard><Txt variant="caption">{notice}</Txt></GlassCard> : null}
       <GlassCard>
-        {post.photoKey?.startsWith("https://") ? <Image source={{ uri: post.photoKey }} style={{ width: "100%", aspectRatio: 4 / 5, borderRadius: 12 }} contentFit="cover" /> : null}
         <Txt variant="caption" dim>{post.authorName || t("community.author.unknown")}</Txt>
+        {post.photoUrl ? <Image source={{ uri: post.photoUrl }} style={{ width: "100%", aspectRatio: 4 / 5, borderRadius: 12 }} contentFit="cover" /> : null}
         <Txt variant="bodyLg">{post.body}</Txt>
       </GlassCard>
-      {post.products.map((p) => (
-        <Press key={p.productId} accessibilityLabel={p.title} onPress={() => router.push({ pathname: "/(shop)/product/[id]", params: { id: p.productId } })}>
-          <GlassCard>
-            <Txt variant="bodyLg">{p.title}</Txt>
-            <Txt variant="caption" dim>{p.priceKrw.toLocaleString("ko-KR")}</Txt>
-          </GlassCard>
+      <View style={{ flexDirection: "row", gap: space.md }}>
+        <Press accessibilityLabel={t(post.likedByMe ? "community.unlike" : "community.like", { count: post.likeCount })} onPress={() => toggle("likedByMe")}>
+          <Txt variant="caption">{t(post.likedByMe ? "community.unlike" : "community.like", { count: post.likeCount })}</Txt>
         </Press>
-      ))}
-      <View style={{ flexDirection: "row", gap: space.sm }}>
-        <Button label={t(post.likedByMe ? "community.unlike" : "community.like", { count: post.likeCount })} kind="glass" onPress={() => toggle("likedByMe")} />
-        <Button label={t(post.savedByMe ? "community.unsave" : "community.save")} kind="glass" onPress={() => toggle("savedByMe")} />
+        <Txt variant="caption" dim>{t("community.comments", { count: post.commentCount })}</Txt>
+        <Press accessibilityLabel={t(post.savedByMe ? "community.unsave" : "community.save")} onPress={() => toggle("savedByMe")}>
+          <Txt variant="caption">{t(post.savedByMe ? "community.unsave" : "community.save")}</Txt>
+        </Press>
       </View>
-      {notice ? <Txt variant="caption" dim>{notice}</Txt> : null}
+      {post.products.length > 0 ? (
+        <View style={{ gap: space.sm }}>
+          <Txt variant="bodyLg">{t("community.post.tagged")}</Txt>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>
+            {post.products.map((p) => (
+              <Press key={p.productId} accessibilityLabel={p.title} style={{ width: 160 }} onPress={() => router.push({ pathname: "/(shop)/product/[id]", params: { id: p.productId } })}>
+                <GlassCard>
+                  <Txt variant="caption" numberOfLines={2}>{p.title}</Txt>
+                  <Txt variant="caption" dim>{formatKrw(p.priceKrw)}</Txt>
+                </GlassCard>
+              </Press>
+            ))}
+          </ScrollView>
+        </View>
+      ) : null}
       {comments.map((c) => (
         <GlassCard key={c.id}>
           <Txt variant="caption" dim>{c.authorName}</Txt>

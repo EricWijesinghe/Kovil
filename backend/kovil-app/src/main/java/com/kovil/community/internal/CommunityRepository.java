@@ -20,7 +20,7 @@ class CommunityRepository {
   private static final String POST_SELECT =
       """
       SELECT p.id, p.public_id, p.author_id, p.kind, u.display_name AS author_name, p.body,
-             p.photo_key, p.like_count, p.comment_count, p.created_at,
+             p.photo_media_id, p.like_count, p.comment_count, p.created_at,
              EXISTS (SELECT 1 FROM community_like l WHERE l.post_id = p.id AND l.user_id = :viewer) AS liked,
              EXISTS (SELECT 1 FROM community_save s WHERE s.post_id = p.id AND s.user_id = :viewer) AS saved
         FROM community_post p
@@ -90,7 +90,7 @@ class CommunityRepository {
         rs.getString("kind"),
         rs.getString("author_name"),
         rs.getString("body"),
-        rs.getString("photo_key"),
+        rs.getObject("photo_media_id", UUID.class),
         rs.getLong("like_count"),
         rs.getLong("comment_count"),
         rs.getBoolean("liked"),
@@ -129,10 +129,10 @@ class CommunityRepository {
         .list();
   }
 
-  long insertPost(long authorId, String kind, String body, String photoKey, UUID publicId) {
+  long insertPost(long authorId, String kind, String body, UUID photoMediaId, UUID publicId) {
     return jdbc.sql(
             """
-            INSERT INTO community_post (public_id, author_id, kind, body, photo_key)
+            INSERT INTO community_post (public_id, author_id, kind, body, photo_media_id)
             VALUES (:pid, :author, :kind, :body, :photo)
             RETURNING id
             """)
@@ -140,7 +140,7 @@ class CommunityRepository {
         .param("author", authorId)
         .param("kind", kind)
         .param("body", body)
-        .param("photo", photoKey)
+        .param("photo", photoMediaId)
         .query(Long.class)
         .single();
   }

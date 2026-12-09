@@ -1,5 +1,6 @@
 package com.kovil.loyalty.api;
 
+import java.util.Collection;
 import java.util.UUID;
 
 /** Checkout and return port for the order and returns modules. Points are KRW (1 point = ₩1). */
@@ -18,4 +19,13 @@ public interface LoyaltyApi {
   PointsReversal previewReversal(long buyerId, UUID orderId, long returnedKrw);
 
   record PointsReversal(long earnClawbackKrw, long spendRestoreKrw) {}
+
+  /**
+   * Credits one OOTD reward per purchased product tagged on a post, once per (member, product).
+   * Returns the points written, 0 when every tag was already rewarded.
+   */
+  long earnOotd(long buyerId, Collection<UUID> purchasedProductIds);
+
+  /** Credits a comment, subject to the daily cap. Returns the points written, 0 when capped. */
+  long earnComment(long userId, long commentId);
 }

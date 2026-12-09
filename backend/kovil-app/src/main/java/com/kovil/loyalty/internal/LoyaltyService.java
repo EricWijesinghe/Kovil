@@ -6,6 +6,7 @@ import com.kovil.loyalty.api.LoyaltyDtos.BalanceView;
 import com.kovil.loyalty.api.LoyaltyDtos.HistoryItem;
 import com.kovil.order.api.PointsRedemptionRule;
 import java.time.Clock;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -20,13 +21,16 @@ public class LoyaltyService implements LoyaltyApi, PointsRedemptionRule {
   private final Clock clock;
   private final LoyaltyReversals reversals;
   private final LoyaltyPointsProperties props;
+  private final ActivityPoints activity;
 
   LoyaltyService(
       LoyaltyLedger ledger,
       LoyaltyQueryRepository queries,
       Clock clock,
       LoyaltyReversals reversals,
-      LoyaltyPointsProperties props) {
+      LoyaltyPointsProperties props,
+      ActivityPoints activity) {
+    this.activity = activity;
     this.reversals = reversals;
     this.ledger = ledger;
     this.queries = queries;
@@ -78,5 +82,17 @@ public class LoyaltyService implements LoyaltyApi, PointsRedemptionRule {
   public List<HistoryItem> history(long userId, int limit) {
     ledger.expireDue(userId);
     return queries.history(userId, limit);
+  }
+
+  @Override
+  @Transactional
+  public long earnOotd(long buyerId, Collection<UUID> purchasedProductIds) {
+    return activity.earnOotd(buyerId, purchasedProductIds);
+  }
+
+  @Override
+  @Transactional
+  public long earnComment(long userId, long commentId) {
+    return activity.earnComment(userId, commentId) ? props.commentPoints() : 0L;
   }
 }

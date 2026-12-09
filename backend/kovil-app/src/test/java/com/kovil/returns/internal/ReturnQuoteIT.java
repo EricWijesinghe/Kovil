@@ -10,6 +10,7 @@ import com.kovil.returns.api.ReturnQuoteView;
 import com.kovil.returns.api.ReturnQuoteView.SellerSplit;
 import com.kovil.returns.internal.ReturnQuoteService.RequestedLine;
 import com.kovil.testing.PostgresIntegrationTest;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import javax.sql.DataSource;
@@ -56,6 +57,14 @@ class ReturnQuoteIT extends PostgresIntegrationTest {
 
           public PointsReversal previewReversal(long b, UUID o, long r) {
             return new PointsReversal(0L, 0L);
+          }
+
+          public long earnOotd(long b, Collection<UUID> products) {
+            return 0L;
+          }
+
+          public long earnComment(long u, long c) {
+            return 0L;
           }
         };
     quotes =

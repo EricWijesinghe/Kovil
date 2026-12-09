@@ -2360,12 +2360,20 @@
       "question": "질문하기",
       "ootdTitle": "새 OOTD",
       "questionTitle": "새 질문",
-      "ootdReward": "게시물이 등록되면 1,000P를 받아요.",
+      "ootdReward": "게시물이 등록되면 {points}를 받아요.",
       "placeholder": "착장, 핏 또는 질문을 공유해 주세요",
-      "submit": "게시"
+      "submit": "게시",
+      "photo": "사진",
+      "photoUnavailable": "이 빌드에서는 사진 올리기를 아직 지원하지 않아요.",
+      "photoRequired": "OOTD를 올리려면 사진을 추가해 주세요.",
+      "tags": "태그한 상품",
+      "addTag": "상품 추가",
+      "tagCount": "상품 {count}/5개 태그"
     },
     "post": {
-      "title": "게시글"
+      "title": "게시글",
+      "earned": "{points}가 포인트에 적립됐어요",
+      "tagged": "태그한 상품"
     },
     "like": "좋아요 · {count}",
     "unlike": "좋아요 취소 · {count}",
@@ -2373,7 +2381,9 @@
     "unsave": "저장됨",
     "comment": {
       "placeholder": "댓글 달기",
-      "send": "댓글"
+      "send": "댓글",
+      "earned": "댓글을 달았어요. +{points} 적립.",
+      "noPoints": "댓글을 달았어요. 오늘 댓글 포인트 한도에 도달해 이 댓글은 포인트가 없어요."
     },
     "report": {
       "open": "신고",
@@ -2389,6 +2399,17 @@
       "action": "문제가 생겼어요. 다시 시도해 주세요.",
       "rate": "지금은 댓글이 너무 많아요. 나중에 다시 시도해 주세요.",
       "banned": "이 내용은 게시할 수 없어요."
+    },
+    "tag": {
+      "bought": "구매 확정된 상품 · 포인트 적립",
+      "points": "포인트 적립",
+      "none": "아직 구매 확정된 상품이 없어요.",
+      "search": "다른 코빌 상품 (포인트 없음)",
+      "searchPlaceholder": "코빌 상품 검색",
+      "searchAction": "검색",
+      "add": "태그",
+      "remove": "태그 해제",
+      "max": "상품은 최대 {count}개까지 태그할 수 있어요."
     }
   },
   "adminAccounts": {

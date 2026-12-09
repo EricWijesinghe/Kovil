@@ -2360,12 +2360,20 @@
       "question": "Ask a question",
       "ootdTitle": "New OOTD",
       "questionTitle": "New question",
-      "ootdReward": "Earn 1,000P when your post is published.",
+      "ootdReward": "Earn {points} when your post is published.",
       "placeholder": "Share your look, fit or question",
-      "submit": "Post"
+      "submit": "Post",
+      "photo": "Photo",
+      "photoUnavailable": "Photo upload is not available in this build yet.",
+      "photoRequired": "Add a photo to post an OOTD.",
+      "tags": "Tagged items",
+      "addTag": "Add item",
+      "tagCount": "{count} of 5 items tagged"
     },
     "post": {
-      "title": "Post"
+      "title": "Post",
+      "earned": "{points} added to your points",
+      "tagged": "Tagged items"
     },
     "like": "Like · {count}",
     "unlike": "Liked · {count}",
@@ -2373,7 +2381,9 @@
     "unsave": "Saved",
     "comment": {
       "placeholder": "Add a comment",
-      "send": "Comment"
+      "send": "Comment",
+      "earned": "Posted. +{points} added.",
+      "noPoints": "Posted. Today's comment points limit is reached, so this one earns no points."
     },
     "report": {
       "open": "Report",
@@ -2389,6 +2399,17 @@
       "action": "Something went wrong. Try again.",
       "rate": "Too many comments right now. Try later.",
       "banned": "This text cannot be posted."
+    },
+    "tag": {
+      "bought": "Bought and confirmed · earns points",
+      "points": "Earns points",
+      "none": "No confirmed purchases yet.",
+      "search": "Other Kovil items (no points)",
+      "searchPlaceholder": "Search any Kovil item",
+      "searchAction": "Search",
+      "add": "Tag",
+      "remove": "Remove tag",
+      "max": "You can tag up to {count} items."
     }
   },
   "adminAccounts": {
