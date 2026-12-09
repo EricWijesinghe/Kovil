@@ -1,22 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { allAgreed, requiredAgreed, toggleAll, toggleItem, type TermsState } from "./termsAgreement";
-
-const NONE: TermsState = { terms: false, privacy: false, marketing: false };
+import { NO_TERMS, allAgreed, requiredAgreed, toggleAll, toggleItem } from "./termsAgreement";
 
 describe("termsAgreement", () => {
   it("agree-to-all sets every item and clears them again", () => {
-    const on = toggleAll(NONE);
+    const on = toggleAll(NO_TERMS);
     expect(allAgreed(on)).toBe(true);
-    expect(toggleAll(on)).toEqual(NONE);
+    expect(toggleAll(on)).toEqual(NO_TERMS);
   });
 
-  it("required items gate continue, optional marketing does not", () => {
-    expect(requiredAgreed(toggleItem(NONE, "marketing"))).toBe(false);
-    expect(requiredAgreed(toggleItem(toggleItem(NONE, "terms"), "privacy"))).toBe(true);
+  it("all three required items gate continue", () => {
+    const twoOfThree = toggleItem(toggleItem(NO_TERMS, "terms"), "privacy");
+    expect(requiredAgreed(twoOfThree)).toBe(false);
+    expect(requiredAgreed(toggleItem(twoOfThree, "age14"))).toBe(true);
+  });
+
+  it("optional marketing does not gate continue", () => {
+    expect(requiredAgreed(toggleItem(NO_TERMS, "marketing"))).toBe(false);
   });
 
   it("toggleItem does not mutate its input", () => {
-    toggleItem(NONE, "terms");
-    expect(NONE.terms).toBe(false);
+    toggleItem(NO_TERMS, "terms");
+    expect(NO_TERMS.terms).toBe(false);
   });
 });

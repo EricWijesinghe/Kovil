@@ -15,7 +15,7 @@
       "title": "Check your inbox",
       "body": "We sent a link to {email}. Tap it to finish signing up.",
       "resend": "Resend email",
-      "resendIn": "Resend in {seconds}s",
+      "resendIn": "Resend in {time}",
       "changeEmail": "Change email"
     },
     "age": {
