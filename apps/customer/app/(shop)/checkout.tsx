@@ -1,11 +1,11 @@
-import { Button, Glass, Screen, Txt, color, formatKrw, radius, space } from "@kovil/ui";
+import { Button, Glass, GlassCard, Press, Screen, Txt, color, formatKrw, radius, space } from "@kovil/ui";
 import { useEffect, useRef, useState } from "react";
 import { Platform, View } from "react-native";
 import { createCheckout, newIdempotencyKey } from "../../src/api/commerce";
 import { listMyCoupons, previewCheckout, type CheckoutPreview, type WalletCoupon } from "../../src/api/coupons";
 import { getPointsBalance, type PointsBalance } from "../../src/api/points";
 import { useCart } from "../../src/cart/CartProvider";
-import { CouponApplyPanel } from "../../src/coupons/CouponApplyPanel";
+import { CouponSheet } from "../../src/coupons/CouponSheet";
 import { discountLines, pickBestCombo, usableCoupons } from "../../src/coupons/couponMath";
 import { useT } from "../../src/i18n";
 import { requestTossPayment } from "../../src/payment/toss";
@@ -37,13 +37,16 @@ export default function CheckoutScreen() {
   const [selection, setSelection] = useState<PayMethodCode | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [wallet, setWallet] = useState<WalletCoupon[]>([]);
-  const [couponIds, setCouponIds] = useState<string[]>([]);
+  // null: the buyer has not picked coupons, so the server applies its largest-discount combination.
+  const [manualIds, setManualIds] = useState<string[] | null>(null);
+  const [couponSheetOpen, setCouponSheetOpen] = useState(false);
   const [preview, setPreview] = useState<CheckoutPreview | null>(null);
   const [balance, setBalance] = useState<PointsBalance | null>(null);
   const [points, setPoints] = useState(0);
   // One key per checkout attempt: a double tap or retry reuses it. Changing coupons starts a new attempt.
   const idemKey = useRef(newIdempotencyKey());
-  const shipping = checkoutShipping(sellers);
+  // Server preview is what gets charged; the cart's per-seller quotes cover the moment before it loads.
+  const shipping = preview?.shippingKrw ?? checkoutShipping(sellers);
   const notice = paymentNotice(selection);
   const discount = preview?.discountKrw ?? 0;
   const pointsApplied = preview?.pointsKrw ?? 0;
@@ -62,17 +65,12 @@ export default function CheckoutScreen() {
         .catch(() => setMethodList(null));
   }, [token]);
 
-  // Best combo is applied once when the wallet loads; the buyer can change the selection afterwards.
-  const autoApplied = useRef(false);
-  useEffect(() => {
-    if (autoApplied.current || wallet.length === 0) return;
-    autoApplied.current = true;
-    setCouponIds(pickBestCombo(usableCoupons(wallet, new Date()), total));
-  }, [wallet, total]);
-
+  // Coupons in effect are the ones the server quoted, so what the buyer sees is what gets charged.
+  const couponIds = manualIds ?? preview?.couponIds ?? [];
   const usable = usableCoupons(wallet, new Date());
   const bestIds = pickBestCombo(usable, total);
-  const bestApplied = bestIds.length > 0 && bestIds.length === couponIds.length && bestIds.every((id) => couponIds.includes(id));
+  const bestApplied =
+    manualIds === null || (bestIds.length > 0 && bestIds.length === couponIds.length && bestIds.every((id) => couponIds.includes(id)));
   // Split rows need the server split; without it, show one unsplit coupon discount row.
   const rows: { key: keyof typeof DISCOUNT_LABEL; krw: number }[] = preview && preview.sellerDiscountKrw !== undefined && preview.platformDiscountKrw !== undefined
     ? discountLines({ sellerKrw: preview.sellerDiscountKrw, platformKrw: preview.platformDiscountKrw, pointsKrw: pointsApplied })
@@ -83,14 +81,14 @@ export default function CheckoutScreen() {
 
   useEffect(() => {
     if (!token || lines.length === 0) return;
-    previewCheckout(token, couponIds, validPoints)
+    previewCheckout(token, manualIds, validPoints)
       .then(setPreview)
       .catch(() => setPreview(null));
-  }, [token, couponIds, validPoints, lines.length]);
+  }, [token, manualIds, validPoints, lines.length]);
 
   const changeCoupons = (next: string[]) => {
     idemKey.current = newIdempotencyKey();
-    setCouponIds(next);
+    setManualIds(next);
   };
 
   const changePoints = (next: number) => {
@@ -103,8 +101,7 @@ export default function CheckoutScreen() {
     setBusy(true);
     setError(null);
     try {
-      const note = toDeliveryNote(memo.codes, memo.entrance);
-      const checkout = await createCheckout(token, addressId, idemKey.current, couponIds, validPoints, note);
+      const checkout = await createCheckout(token, addressId, idemKey.current, couponIds, validPoints, toDeliveryNote(memo.codes, memo.entrance));
       await rememberPaymentMethod(token, selection);
       await requestTossPayment(checkout.toss, Platform.OS, toSelection(selection));
     } catch (e) {
@@ -124,7 +121,23 @@ export default function CheckoutScreen() {
         <SellerCheckoutBlock key={seller.sellerId} seller={seller} />
       ))}
       <DeliveryMemoBlock codes={memo.codes} entrance={memo.entrance} onChange={(next) => { idemKey.current = newIdempotencyKey(); setMemo(next); }} />
-      <CouponApplyPanel coupons={usable} selected={couponIds} onChange={changeCoupons} />
+      <Press onPress={() => setCouponSheetOpen(true)} accessibilityRole="button" accessibilityLabel={t("promo.checkout.applyTitle")}>
+        <GlassCard>
+          <Row
+            label={t("promo.checkout.open", { count: usable.length })}
+            value={couponIds.length > 0 ? `-${formatKrw(discount)}` : t("promo.checkout.none")}
+            tone={couponIds.length > 0 ? color.savings.text : undefined}
+          />
+        </GlassCard>
+      </Press>
+      <CouponSheet
+        visible={couponSheetOpen}
+        onClose={() => setCouponSheetOpen(false)}
+        coupons={usable}
+        selected={couponIds}
+        itemsKrw={total}
+        onChange={changeCoupons}
+      />
       {balance && balance.balance > 0 ? (
         <PointsInputBlock balance={balance.balance} itemsKrw={total} value={points} onChange={changePoints} />
       ) : null}

@@ -39,7 +39,7 @@ export function SizeChart({ rows }: { rows: readonly SizeRow[] }) {
 const styles = StyleSheet.create({
   box: { padding: space.md, gap: space.sm },
   table: { gap: space.xs },
-  line: { flexDirection: "row", borderBottomWidth: StyleSheet.hairlineWidth, borderColor: color.glassBorder, paddingVertical: space.xs },
+  line: { flexDirection: "row", borderBottomWidth: StyleSheet.hairlineWidth, borderColor: color.line, paddingVertical: space.xs },
   head: { width: 56, fontWeight: "700" },
   cell: { flex: 1, textAlign: "center" },
 });

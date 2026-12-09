@@ -22,4 +22,6 @@ record ProductRow(
     String sourceLocale,
     Instant submittedAt,
     Instant updatedAt,
-    String takedownReason) {}
+    String takedownReason,
+    Instant createdAt,
+    Instant takenDownAt) {}

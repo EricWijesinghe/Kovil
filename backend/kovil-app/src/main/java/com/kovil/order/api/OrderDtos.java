@@ -35,9 +35,17 @@ public final class OrderDtos {
    */
   public record CheckoutPreviewRequest(List<UUID> couponIds, Long points) {}
 
-  /** Quote: totalKrw is after coupons and points; couponIds are the ones it was computed with. */
+  /**
+   * Quote: shippingKrw is the sum of each seller's fee; totalKrw is after coupons, shipping and
+   * points; couponIds are the ones it was computed with.
+   */
   public record CheckoutPreview(
-      long itemsKrw, long discountKrw, long totalKrw, long pointsKrw, List<UUID> couponIds) {}
+      long itemsKrw,
+      long discountKrw,
+      long shippingKrw,
+      long totalKrw,
+      long pointsKrw,
+      List<UUID> couponIds) {}
 
   /** toss is the Toss SDK requestPayment params; the client pays with them, the server confirms. */
   public record CheckoutOrder(
@@ -96,13 +104,41 @@ public final class OrderDtos {
       int sellerCount,
       Instant createdAt) {}
 
+  /** A-17 order detail for staff: totals, seller groups with shipment, and payment receipts. */
+  public record AdminOrderDetail(
+      UUID id,
+      String orderNo,
+      String status,
+      long itemsKrw,
+      long discountKrw,
+      long shippingKrw,
+      long totalKrw,
+      UUID buyerId,
+      Instant createdAt,
+      Instant paidAt,
+      List<AdminSellerOrderItem> sellers,
+      List<com.kovil.payment.api.PaymentReceipt> payments) {}
+
+  public record AdminSellerOrderItem(
+      UUID id,
+      long sellerId,
+      String status,
+      String carrierCode,
+      String trackingNo,
+      Instant shippedAt) {}
+
   /** One invoice-monitor row: a seller order matching one anomaly category. */
   public record TrackingAnomalyItem(
       UUID sellerOrderId,
       String orderNo,
       long sellerId,
+      /** Seller profile public id: the key for the seller detail and its phone reveal. */
+      UUID sellerPublicId,
       String status,
       String trackingNo,
       TrackingAnomalyType type,
       Instant since) {}
+
+  /** Buyer cancel request awaiting the seller's approve or reject. */
+  public record CancelRequest(UUID id, UUID orderId, String reasonCode, Instant requestedAt) {}
 }

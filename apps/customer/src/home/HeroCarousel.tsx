@@ -61,6 +61,6 @@ const styles = StyleSheet.create({
   slide: { height: SLIDE_HEIGHT, justifyContent: "flex-end", overflow: "hidden" },
   copy: { padding: space.lg, gap: space.sm },
   dots: { flexDirection: "row", justifyContent: "center", gap: space.xs },
-  dot: { width: DOT_SIZE, height: DOT_SIZE, borderRadius: DOT_SIZE / 2, backgroundColor: color.glassBorder },
+  dot: { width: DOT_SIZE, height: DOT_SIZE, borderRadius: DOT_SIZE / 2, backgroundColor: color.line },
   dotOn: { backgroundColor: color.action.bg },
 });

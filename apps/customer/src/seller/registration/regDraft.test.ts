@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as api from "../wizard/sellerApi";
-import { emptyRegDraft, isCreatable, parseTags, saveRegDraft, submitRegistration, toAttributes, type RegDraft } from "./regDraft";
+import { cosmeticErrors, emptyRegDraft, isCreatable, parseTags, saveRegDraft, submitRegistration, toAttributes, type RegDraft } from "./regDraft";
 
 vi.mock("../wizard/sellerApi", () => ({
   createSellerDraft: vi.fn(async () => ({ id: "p-1", status: "DRAFT", reviewNote: null, version: "1" })),
@@ -68,5 +68,60 @@ describe("toAttributes and isCreatable", () => {
     expect(isCreatable(full)).toBe(true);
     expect(isCreatable({ ...full, priceKrw: 0 })).toBe(false);
     expect(isCreatable({ ...full, brand: "  " })).toBe(false);
+  });
+});
+
+const beauty: RegDraft = {
+  ...full,
+  categorySlug: "beauty",
+  cosmetic: {
+    ingredients: " 정제수, 글리세린 ", expiryPeriod: "개봉 후 24개월", manufacturer: "코스맥스(주)",
+    distributor: "데르마와이", volume: "4g", manufactureInfo: "",
+  },
+  skinTypes: ["dry"],
+};
+
+describe("cosmetics labels (S-12)", () => {
+  it("lists every empty required label for the beauty category", () => {
+    expect(cosmeticErrors({ ...beauty, cosmetic: { ...beauty.cosmetic, ingredients: " ", volume: "" } }))
+      .toEqual(["cosmetic.ingredients", "cosmetic.volume"]);
+  });
+
+  it("has no errors once the required labels are filled, and optional ones may stay empty", () => {
+    expect(cosmeticErrors(beauty)).toEqual([]);
+  });
+
+  it("never asks for cosmetics labels outside the beauty category", () => {
+    expect(cosmeticErrors({ ...full, categorySlug: "clothes" })).toEqual([]);
+  });
+
+  it("maps the filled labels to server attribute keys, trimmed, and skips empty optional ones", () => {
+    expect(toAttributes(beauty)).toEqual({
+      tags: ["boxy"],
+      style: ["minimal"],
+      ingredients: "정제수, 글리세린",
+      expiry_period: "개봉 후 24개월",
+      manufacturer: "코스맥스(주)",
+      distributor: "데르마와이",
+      volume: "4g",
+      skin_type: ["dry"],
+    });
+  });
+
+  it("omits cosmetics keys for a non-cosmetic category even if the step was filled earlier", () => {
+    expect(toAttributes({ ...beauty, categorySlug: "clothes" })).toEqual({ style: ["minimal"], tags: ["boxy"] });
+  });
+});
+
+describe("display attributes (S-11)", () => {
+  it("stores the age group and materials under the server keys", () => {
+    const d = { ...full, exposure: { ...emptyRegDraft.exposure, ageGroup: ["twenties"], material: ["wool"] } };
+    expect(toAttributes(d)).toEqual({ age_group: ["twenties"], materials: ["wool"], tags: ["boxy"] });
+  });
+
+  it("does not send the size chart or colour as attributes", () => {
+    const d = { ...full, sizeChart: [{ size: "55", chestCm: 50, lengthCm: 60 }], colorCode: "navy", colorName: "Navy" };
+    expect(Object.keys(toAttributes(d))).not.toContain("sizeChart");
+    expect(Object.keys(toAttributes(d))).not.toContain("color");
   });
 });
