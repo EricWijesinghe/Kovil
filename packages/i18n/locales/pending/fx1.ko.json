@@ -15,7 +15,7 @@
       "title": "받은편지함을 확인해 주세요",
       "body": "{email}(으)로 링크를 보냈어요. 링크를 눌러 가입을 완료하세요.",
       "resend": "메일 다시 보내기",
-      "resendIn": "{seconds}초 후 재발송",
+      "resendIn": "{time} 후 재발송",
       "changeEmail": "이메일 변경"
     },
     "age": {

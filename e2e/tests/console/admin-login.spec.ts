@@ -15,8 +15,15 @@ const cors = (route: Route, status: number, json: unknown) =>
 
 // Staff login: email, then the second-factor prompt. Backend calls are mocked so the spec runs without the API.
 test.describe("admin login", () => {
-  test("first visit opens in Korean (design P4-2)", async ({ page }) => {
+  test("first visit opens in English (owner rule: English default UI)", async ({ page }) => {
     await page.route("**/v1/admin/me", (route) => cors(route, 401, { code: "UNAUTHENTICATED" }));
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: "Sign in to the console" })).toBeVisible({ timeout: 15_000 });
+  });
+
+  test("a stored Korean choice keeps the console in Korean", async ({ page }) => {
+    await page.route("**/v1/admin/me", (route) => cors(route, 401, { code: "UNAUTHENTICATED" }));
+    await page.addInitScript(() => localStorage.setItem("kovil.locale.v1", "ko"));
     await page.goto("/");
     await expect(page.getByRole("heading", { name: "콘솔 로그인" })).toBeVisible({ timeout: 15_000 });
   });
@@ -26,8 +33,6 @@ test.describe("admin login", () => {
     await page.route("**/v1/admin/auth/challenge", (route) =>
       cors(route, 200, { challengeId: "challenge-1", passkey: null, totpAllowed: true }),
     );
-    // Pin English for this flow; the default is Korean.
-    await page.addInitScript(() => localStorage.setItem("kovil.locale.v1", "en"));
 
     await page.goto("/");
     // The session query resolves after first paint in the built app; allow it to settle before asserting.

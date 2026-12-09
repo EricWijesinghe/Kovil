@@ -62,7 +62,7 @@ test.describe("flow 10 · step 6: admin overdue seller chats", () => {
   test("step 6 · Admin: seller unresponsive chats (overdue)", async ({ page }) => {
     // Overdue seller-chat list is the console "Chat escalations" screen (/chat/escalations); the API is mocked.
     await page.route("**/v1/admin/me", (route) =>
-      cors(route, 200, { id: "staff-1", email: "ops@kovil.example", role: "STAFF" }),
+      cors(route, 200, { id: "staff-1", displayName: "Ops", roles: ["STAFF"], mfaEnrolled: true }),
     );
     await page.route("**/v1/me/permissions", (route) =>
       cors(route, 200, { permissions: ["chat:escalation:read"] }),
@@ -79,8 +79,6 @@ test.describe("flow 10 · step 6: admin overdue seller chats", () => {
         },
       ]),
     );
-    // Console defaults to Korean (design P4-2); this step asserts English copy.
-    await page.addInitScript(() => localStorage.setItem("kovil.locale.v1", "en"));
     await page.goto("/chat/escalations");
     await expect(page.getByRole("heading", { name: "Chat escalations" })).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText("Escalated", { exact: true }).first()).toBeVisible();
