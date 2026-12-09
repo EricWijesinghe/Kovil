@@ -44,11 +44,15 @@ jobs:
           role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }} # read-only plan role
           aws-region: ${{ vars.AWS_REGION || 'ap-northeast-2' }}
           role-session-name: kovil-plan-${{ matrix.env }}
-      - name: Owner values for prod (gitignored file, from secret)
-        if: steps.present.outputs.present == 'true' && matrix.env == 'prod'
-        env: { PROD_LOCAL_TFVARS: "${{ secrets.PROD_LOCAL_TFVARS }}" }
+      - name: Owner values for prod and stg (gitignored files, from secrets)
+        if: steps.present.outputs.present == 'true' && (matrix.env == 'prod' || matrix.env == 'stg')
+        env:
+          PROD_LOCAL_TFVARS: "${{ secrets.PROD_LOCAL_TFVARS }}"
+          STG_LOCAL_TFVARS: "${{ secrets.STG_LOCAL_TFVARS }}"
         run: |
-          echo "$PROD_LOCAL_TFVARS" > prod.local.tfvars
+          set -euo pipefail
+          if [ "${{ matrix.env }}" = "stg" ]; then v="$STG_LOCAL_TFVARS"; else v="$PROD_LOCAL_TFVARS"; fi
+          [ -z "$v" ] || printf '%s\n' "$v" > "${{ matrix.env }}.local.tfvars"
       - name: Init and plan
         if: steps.present.outputs.present == 'true'
         run: |

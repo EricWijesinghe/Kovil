@@ -35,7 +35,7 @@ export function DiffPreview({ entries, specOf, busy, scheduledAt, onConfirm, onC
   };
 
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="diff-title" onKeyDown={escape} className="rounded-3xl bg-white p-5 shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
+    <div role="dialog" aria-modal="true" aria-labelledby="diff-title" onKeyDown={escape} className="rounded-3xl bg-white p-5 ">
       <h2 id="diff-title" className="text-lg font-semibold text-[#1D1D1F]">{t("cc.diff.title")}</h2>
       <form onSubmit={submit} className="mt-3 flex flex-col gap-3">
         <ul className="flex flex-col gap-2">

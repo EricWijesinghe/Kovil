@@ -16,7 +16,8 @@
       "IMAGE_THEFT": "Image taken from someone else",
       "PRICING_ERROR": "Pricing error",
       "OTHER": "Other"
-    }
+    },
+    "openOrders": "Orders in progress: {count}"
   },
   "seller": {
     "product": {
