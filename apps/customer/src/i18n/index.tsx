@@ -44,6 +44,8 @@ import signupEn from "@kovil/i18n/locales/pending/c1-signup-terms-verify.en.json
 import optionsShareChatEn from "@kovil/i18n/locales/pending/c29-31-options-share-chat.en.json";
 import optionsShareChatKo from "@kovil/i18n/locales/pending/c29-31-options-share-chat.ko.json";
 import signupKo from "@kovil/i18n/locales/pending/c1-signup-terms-verify.ko.json";
+import signupConsentEn from "@kovil/i18n/locales/pending/c1-signup-consent-resume.en.json";
+import signupConsentKo from "@kovil/i18n/locales/pending/c1-signup-consent-resume.ko.json";
 
 /** Deep-merges locale files so a pending file can add keys under a shared namespace (e.g. `auth`). */
 function flattenAll(parts: Record<string, unknown>[]): Dict {
@@ -58,6 +60,7 @@ const BUILTIN: Partial<Record<Locale, Dict>> = {
     searchEn,
     quizEn,
     signupEn,
+    signupConsentEn,
     authEn,
     sellerShellEn,
     pointsModelEn,
@@ -80,6 +83,7 @@ const BUILTIN: Partial<Record<Locale, Dict>> = {
     searchKo,
     quizKo,
     signupKo,
+    signupConsentKo,
     authKo,
     sellerShellKo,
     pointsModelKo,
