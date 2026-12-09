@@ -66,7 +66,7 @@ export function LoginPage() {
         </div>
         <label className="mb-6 flex flex-col gap-1.5 text-sm">
           <span className="font-medium text-ink">{t("cn.language")}</span>
-          <select className="glass min-h-11 px-3 text-ink" value={locale} onChange={(e) => pickLocale(e.target.value)}>
+          <select className="ctl text-ink" value={locale} onChange={(e) => pickLocale(e.target.value)}>
             {LOCALES.map((code) => (
               <option key={code} value={code}>{new Intl.DisplayNames([code], { type: "language" }).of(code) ?? code}</option>
             ))}

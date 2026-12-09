@@ -71,7 +71,7 @@ function CouponCreateForm({ onCreated }: { onCreated: (c: CreatedCoupon) => void
         <Field label={t("promo.admin.code")} value={form.code} onChange={set("code")} />
         <label className="flex flex-col gap-1.5 text-sm">
           <span className="font-medium text-ink">{t("promo.admin.funding")}</span>
-          <select className="glass min-h-11 px-3 text-ink" value={form.funding} onChange={set("funding")}>
+          <select className="ctl text-ink" value={form.funding} onChange={set("funding")}>
             <option value="PLATFORM">PLATFORM</option>
             <option value="SELLER">SELLER</option>
           </select>
@@ -79,7 +79,7 @@ function CouponCreateForm({ onCreated }: { onCreated: (c: CreatedCoupon) => void
         {form.funding === "SELLER" ? <Field label={t("promo.admin.sellerUserId")} value={form.sellerUserId} onChange={set("sellerUserId")} /> : null}
         <label className="flex flex-col gap-1.5 text-sm">
           <span className="font-medium text-ink">{t("promo.admin.kind")}</span>
-          <select className="glass min-h-11 px-3 text-ink" value={form.kind} onChange={set("kind")}>
+          <select className="ctl text-ink" value={form.kind} onChange={set("kind")}>
             <option value="FIXED">FIXED</option>
             <option value="PERCENT">PERCENT</option>
           </select>

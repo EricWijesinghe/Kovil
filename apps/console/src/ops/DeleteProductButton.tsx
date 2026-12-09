@@ -42,7 +42,7 @@ export function DeleteProductButton({ productId }: { productId: string }) {
     );
   }
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby={`delete-${productId}`} className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+    <div role="dialog" aria-modal="true" aria-labelledby={`delete-${productId}`} className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <div className="glass flex w-full max-w-md flex-col gap-3 bg-white p-5">
         <h3 id={`delete-${productId}`} className="font-medium">{t("productDelete.title")}</h3>
         <p className="text-sm text-danger">{t("productDelete.warning")}</p>
