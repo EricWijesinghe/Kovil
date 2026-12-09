@@ -32,6 +32,10 @@ export interface Order extends OrderSummary {
   discountKrw: number;
   shippingKrw: number;
   paidAt?: string | null;
+  /** Set once the order is cancelled; the refund notice shows the time and the card approval number. */
+  cancelledAt?: string | null;
+  refundApprovalNo?: string | null;
+  cancelRequest?: { status: "PENDING" | "APPROVED" | "REJECTED"; requestedAt: string } | null;
   cancelReason?: string | null;
   sellers: Array<{ sellerId: string; status: SellerOrderStatus; items: OrderItem[]; shipment: Shipment | null; shipDelayed?: boolean }>;
 }
