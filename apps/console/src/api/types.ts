@@ -119,7 +119,7 @@ export interface AdminUserDto {
   status: UserStatus;
 }
 
-export type UserStatus = "ACTIVE" | "LOCKED" | "DELETED";
+export type UserStatus = "ACTIVE" | "SUSPENDED" | "LOCKED" | "DELETED";
 
 /** View model: `role` is the highest granted role (screens gate on one role). */
 export interface AdminUser {

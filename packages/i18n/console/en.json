@@ -34,6 +34,12 @@
     "sellerNotice": "On save, sellers in this scope get a notice and AlimTalk."
   },
   "dash.asOf": "As of {time}",
+  "lookup.sanctionKind.WARN": "Warning",
+  "lookup.sanctionKind.LISTING_REMOVAL": "Listing removal",
+  "lookup.sanctionKind.SELLING_SUSPENSION": "Selling suspension",
+  "lookup.sanctionKind.ACCOUNT_SUSPENSION": "Account suspension",
+  "lookup.sanctionStatus.ACTIVE": "Active",
+  "lookup.sanctionStatus.LIFTED": "Lifted",
   "chatDeadline.navLabel": "Chat escalations",
   "chatDeadline.title": "Chat escalations",
   "chatDeadline.subtitle": "Chats where the seller did not reply within 24 business hours. Kovil support joins these.",

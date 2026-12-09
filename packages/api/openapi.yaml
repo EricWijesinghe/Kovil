@@ -1302,16 +1302,17 @@ paths:
   /v1/admin/users:
     get:
       operationId: listUsers
-      summary: Users search; phone masked (last 4 only)
-      x-permission: user:read
+      summary: Console accounts (roles ADMIN, DEVELOPER, STAFF); name and phone masked, email not returned
+      x-roles: [ADMIN, DEVELOPER]
       tags:
       - admin
       parameters:
       - name: q
         in: query
-        description: Exact match on email or phone via blind index
+        description: Name fragment (at least 2 characters when given)
         schema:
           type: string
+          minLength: 2
           maxLength: 255
       - $ref: '#/components/parameters/Cursor'
       - $ref: '#/components/parameters/Limit'
@@ -5817,7 +5818,12 @@ paths:
   /v1/admin/users/search:
     get:
       operationId: searchSupportUsers
-      summary: Search users by id, name or masked phone for support lookup
+      summary: Support search by public id, exact email or phone (blind index), or name fragment; masked
+      x-permission: admin:support:read
+      x-roles: [ADMIN, DEVELOPER, STAFF]
+      description: At least 2 characters; rate-limited per caller (30 per minute); 20 hits per page at most.
+      tags:
+      - admin
       parameters:
       - name: q
         in: query
@@ -5825,22 +5831,50 @@ paths:
         schema:
           type: string
           minLength: 2
+          maxLength: 255
+      - $ref: '#/components/parameters/Cursor'
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 20
       responses:
         '200':
-          description: Matching users with masked phone
+          description: One page of masked hits
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSearchPage'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
   /v1/admin/users/{id}/support-view:
     get:
       operationId: getSupportUserView
-      summary: Support view of a user (orders, tickets, sanctions, consents); PII masked
+      summary: Support view of a user (orders, tickets, sanctions, consents); PII masked; every call is audit-logged
+      x-permission: admin:support:read
+      x-roles: [ADMIN, DEVELOPER, STAFF]
       parameters:
       - name: id
         in: path
         required: true
         schema:
-          type: string
+          $ref: '#/components/schemas/Id'
       responses:
         '200':
           description: Support user view
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportUserView'
+        '404':
+          $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
   /v1/admin/users/{id}/pii-reveal:
     post:
       operationId: revealSupportUserPii
@@ -8103,6 +8137,7 @@ components:
           type: string
           enum:
           - ACTIVE
+          - SUSPENDED
           - LOCKED
           - DELETED
     AdminUserPage:
@@ -8116,6 +8151,178 @@ components:
             type: array
             items:
               $ref: '#/components/schemas/AdminUserItem'
+    UserSearchHit:
+      type: object
+      required:
+      - id
+      - displayName
+      - phoneMasked
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        displayName:
+          type: string
+          description: Masked (first letter of each word)
+        phoneMasked:
+          type:
+          - string
+          - 'null'
+          description: Last 4 digits only
+    UserSearchPage:
+      allOf:
+      - $ref: '#/components/schemas/CursorPageInfo'
+      - type: object
+        required:
+        - items
+        properties:
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/UserSearchHit'
+    SupportUserView:
+      type: object
+      required:
+      - id
+      - displayName
+      - roles
+      - status
+      - orders
+      - tickets
+      - sanctions
+      - consents
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        displayName:
+          type: string
+          description: Masked
+        phoneMasked:
+          type:
+          - string
+          - 'null'
+        emailMasked:
+          type:
+          - string
+          - 'null'
+          description: First letter of the local part and of the domain, plus the top-level domain
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+        status:
+          type: string
+          enum:
+          - ACTIVE
+          - SUSPENDED
+          - LOCKED
+          - DELETED
+        orders:
+          type: array
+          maxItems: 10
+          items:
+            $ref: '#/components/schemas/SupportOrder'
+        tickets:
+          type: array
+          maxItems: 10
+          items:
+            $ref: '#/components/schemas/SupportTicket'
+        sanctions:
+          type: array
+          maxItems: 10
+          items:
+            $ref: '#/components/schemas/SupportSanction'
+        consents:
+          type: array
+          description: Latest record per consent kind
+          items:
+            $ref: '#/components/schemas/SupportConsent'
+    SupportOrder:
+      type: object
+      required:
+      - id
+      - status
+      - totalKrw
+      - placedAt
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        status:
+          type: string
+        totalKrw:
+          type: integer
+          format: int64
+        placedAt:
+          type: string
+          format: date-time
+    SupportTicket:
+      type: object
+      required:
+      - id
+      - subject
+      - status
+      - updatedAt
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        subject:
+          type: string
+          maxLength: 80
+        status:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+    SupportSanction:
+      type: object
+      required:
+      - id
+      - type
+      - status
+      - reason
+      - issuedAt
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        type:
+          type: string
+          enum:
+          - WARN
+          - LISTING_REMOVAL
+          - SELLING_SUSPENSION
+          - ACCOUNT_SUSPENSION
+        status:
+          type: string
+          enum:
+          - ACTIVE
+          - LIFTED
+        reason:
+          type: string
+        issuedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+    SupportConsent:
+      type: object
+      required:
+      - purpose
+      - granted
+      - recordedAt
+      properties:
+        purpose:
+          type: string
+          enum:
+          - TERMS
+          - PRIVACY
+          - MARKETING
+        granted:
+          type: boolean
+        recordedAt:
+          type: string
+          format: date-time
     UserStatusUpdate:
       type: object
       required:
