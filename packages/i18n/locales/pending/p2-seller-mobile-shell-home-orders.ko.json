@@ -34,6 +34,7 @@
         "shipped": "발송 완료"
       },
       "confirm": "주문 확인",
+      "confirmCount": "주문 확인 ({count})",
       "confirming": "확인 중...",
       "selected": "{count}건 선택",
       "select": "주문 {id} 선택",
@@ -47,7 +48,8 @@
         "DELIVERED": "배송 완료",
         "CANCELLED": "취소",
         "PENDING_PAYMENT": "입금 대기"
-      }
+      },
+      "shipBy": "{date}까지 발송"
     },
     "load": {
       "failed": "불러오지 못했어요. 연결을 확인해 주세요.",

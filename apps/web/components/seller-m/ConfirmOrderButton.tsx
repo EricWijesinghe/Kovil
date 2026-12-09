@@ -43,7 +43,9 @@ export function ConfirmOrderButton({ locale, orderIds, onConfirmed, confirm = co
         </p>
       ) : null}
       <button type="button" className="k-seller-confirm" disabled={disabled} onClick={() => void run()}>
-        {busy ? sellerT(locale, "seller.orders.confirming") : sellerT(locale, "seller.orders.confirm")}
+        {busy
+          ? sellerT(locale, "seller.orders.confirming")
+          : sellerT(locale, "seller.orders.confirmCount", { count: orderIds.length })}
       </button>
     </div>
   );

@@ -43,3 +43,4 @@ GoogleService-Info.plist
 
 # Plans written by scripts/deploy-first-time.sh
 *.tfplan
+*.tsbuildinfo

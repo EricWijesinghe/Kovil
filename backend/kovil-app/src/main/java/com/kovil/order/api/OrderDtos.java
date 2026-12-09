@@ -54,7 +54,13 @@ public final class OrderDtos {
   public record Shipment(String carrierCode, String trackingNo, Instant shippedAt) {}
 
   public record SellerOrder(
-      UUID id, String status, long subtotalKrw, List<OrderItem> items, Shipment shipment) {}
+      UUID id,
+      String status,
+      long subtotalKrw,
+      List<OrderItem> items,
+      Shipment shipment,
+      /** Dispatch deadline (2 business days after payment); null before payment. */
+      Instant dueAt) {}
 
   public record Order(
       UUID id,

@@ -22,8 +22,7 @@ export function SellerOrders({ locale }: { locale: string }) {
   const [tab, setTab] = useState<TabKey>("new");
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
 
-  const load = useCallback(() => {
-    setState({ status: "loading" });
+  const fetchOrders = useCallback(() => {
     listSellerOrders().then(
       (page) => setState({ status: "ready", orders: page.items }),
       () => setState({ status: "failed" }),
@@ -31,10 +30,15 @@ export function SellerOrders({ locale }: { locale: string }) {
   }, []);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    fetchOrders();
+  }, [fetchOrders]);
 
-  const orders = state.status === "ready" ? state.orders : [];
+  const retry = useCallback(() => {
+    setState({ status: "loading" });
+    fetchOrders();
+  }, [fetchOrders]);
+
+  const orders = useMemo(() => (state.status === "ready" ? state.orders : []), [state]);
   const visible = useMemo(() => {
     const statuses = TABS.find((t) => t.key === tab)?.statuses ?? null;
     return statuses ? orders.filter((o) => statuses.includes(o.status)) : orders;
@@ -65,7 +69,7 @@ export function SellerOrders({ locale }: { locale: string }) {
     return (
       <div className="k-seller-state" role="alert">
         <p>{sellerT(locale, "seller.load.failed")}</p>
-        <button type="button" className="k-seller-retry" onClick={load}>
+        <button type="button" className="k-seller-retry" onClick={retry}>
           {sellerT(locale, "seller.load.retry")}
         </button>
       </div>

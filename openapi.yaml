@@ -8615,6 +8615,11 @@ components:
           oneOf:
           - $ref: '#/components/schemas/Shipment'
           - type: 'null'
+        dueAt:
+          description: Dispatch deadline (2 business days after payment); null before payment.
+          type: string
+          format: date-time
+          nullable: true
     SellerOrderPage:
       allOf:
       - $ref: '#/components/schemas/CursorPageInfo'

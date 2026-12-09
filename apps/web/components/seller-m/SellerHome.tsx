@@ -47,20 +47,24 @@ const todayLabel = (locale: string): string =>
 export function SellerHome({ locale }: { locale: string }) {
   const [state, setState] = useState<HomeState>({ status: "loading" });
 
-  const load = useCallback(() => {
-    setState({ status: "loading" });
+  const fetchHome = useCallback(() => {
     loadHome().then(setState, () => setState({ status: "failed" }));
   }, []);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    fetchHome();
+  }, [fetchHome]);
+
+  const retry = useCallback(() => {
+    setState({ status: "loading" });
+    fetchHome();
+  }, [fetchHome]);
 
   if (state.status === "failed") {
     return (
       <div className="k-seller-state" role="alert">
         <p>{sellerT(locale, "seller.load.failed")}</p>
-        <button type="button" className="k-seller-retry" onClick={load}>
+        <button type="button" className="k-seller-retry" onClick={retry}>
           {sellerT(locale, "seller.load.retry")}
         </button>
       </div>

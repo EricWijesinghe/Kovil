@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ConfirmOrderButton } from "./ConfirmOrderButton";
 import { NumberCard } from "./NumberCard";
+import { OrderRow } from "./OrderRow";
 
 afterEach(cleanup);
 
@@ -34,7 +35,7 @@ describe("NumberCard", () => {
 describe("ConfirmOrderButton", () => {
   it("is disabled when no order is selected", () => {
     render(<ConfirmOrderButton locale="en" orderIds={[]} onConfirmed={() => {}} confirm={vi.fn()} />);
-    expect((screen.getByRole("button", { name: "Confirm order" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: /^Confirm order/ }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it("confirms each selected order and reports the confirmed ids", async () => {
@@ -42,7 +43,8 @@ describe("ConfirmOrderButton", () => {
     const onConfirmed = vi.fn();
     render(<ConfirmOrderButton locale="en" orderIds={["a", "b"]} onConfirmed={onConfirmed} confirm={confirm} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Confirm order" }));
+    expect(screen.getByRole("button", { name: "Confirm order (2)" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Confirm order (2)" }));
 
     await waitFor(() => expect(onConfirmed).toHaveBeenCalledWith(["a", "b"]));
     expect(confirm.mock.calls.map((c) => c[0])).toEqual(["a", "b"]);
@@ -53,9 +55,34 @@ describe("ConfirmOrderButton", () => {
     const onConfirmed = vi.fn();
     render(<ConfirmOrderButton locale="en" orderIds={["a", "b"]} onConfirmed={onConfirmed} confirm={confirm} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Confirm order" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Confirm order/ }));
 
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("Could not confirm"));
     expect(onConfirmed).toHaveBeenCalledWith(["a"]);
+  });
+});
+
+describe("OrderRow", () => {
+  const base = { id: "11111111-1", status: "PREPARING" as const, subtotalKrw: 64400, items: [], shipment: null };
+
+  it("shows the dispatch deadline for an unshipped order", () => {
+    render(
+      <ul>
+        <OrderRow locale="en" order={{ ...base, dueAt: "2026-12-10T09:00:00Z" }} />
+      </ul>,
+    );
+    expect(screen.getByText(/^Ship by /)).toBeTruthy();
+  });
+
+  it("hides the deadline once tracking is entered", () => {
+    render(
+      <ul>
+        <OrderRow
+          locale="en"
+          order={{ ...base, dueAt: "2026-12-10T09:00:00Z", shipment: { carrierCode: "CJ", trackingNo: "1", shippedAt: "2026-12-09T00:00:00Z" } }}
+        />
+      </ul>,
+    );
+    expect(screen.queryByText(/^Ship by /)).toBeNull();
   });
 });

@@ -23,6 +23,8 @@ export type SellerOrder = {
   subtotalKrw: number;
   items: SellerOrderItem[];
   shipment: { carrierCode: string; trackingNo: string; shippedAt: string } | null;
+  /** Dispatch deadline (ISO); null before payment. */
+  dueAt: string | null;
 };
 
 export type CursorPage<T> = { items: T[]; nextCursor: string | null };
