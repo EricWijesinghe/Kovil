@@ -65,9 +65,12 @@ const lookup = (dict: Dict, key: string): string | undefined => {
   return typeof value === "string" ? value : undefined;
 };
 
-/** ICU-lite: replaces {name} placeholders; missing args are left visible to expose bugs. */
+/** ICU-lite: replaces {name} and {{name}} placeholders (shared locale files use both); missing args stay visible. */
 export const format = (template: string, args: Record<string, string | number> = {}): string =>
-  template.replace(/\{(\w+)\}/g, (match, name: string) => (name in args ? String(args[name]) : match));
+  template.replace(/\{\{(\w+)\}\}|\{(\w+)\}/g, (match, doubled: string | undefined, single: string | undefined) => {
+    const name = doubled ?? single ?? "";
+    return name in args ? String(args[name]) : match;
+  });
 
 export function translate(locale: string, key: string, args?: Record<string, string | number>): string {
   const raw = lookup(DICTS[locale] ?? {}, key) ?? lookup(DICTS.en ?? {}, key) ?? key;
