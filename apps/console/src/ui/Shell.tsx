@@ -17,9 +17,9 @@ const NAV = [
   { key: "sellerApplications", icon: "user", to: "/seller-applications", label: "ops.apps.title" },
   { key: "orders", icon: "box", to: "/orders", label: "o.orders" },
   { key: "returns", icon: "refund", to: "/returns", label: "ret.title" },
-  { key: "ads", icon: "mega", to: "/ads/campaigns", label: "gr.nav.ads" },
   { key: "cms", icon: "page", to: "/cms/pages", label: "gr.nav.cms" },
   { key: "payouts", icon: "bank", to: "/payouts", label: "pay.title" },
+  { key: "fees", icon: "bank", to: "/fees", label: "fees.title" },
   { key: "finance", icon: "chart", to: "/finance", label: "fin.title" },
   { key: "funnel", icon: "filter", to: "/funnel", label: "an.title" },
   { key: "languages", icon: "doc", to: "/languages", label: "lang.title" },
@@ -30,6 +30,7 @@ const NAV = [
   { key: "recon", icon: "swap", to: "/recon-breaks", label: "recon.title" },
   { key: "flags", icon: "flag", to: "/flags", label: "flags.nav" },
   { key: "deals", icon: "percent", to: "/deals", label: "dealAdmin.title" },
+  { key: "reco", icon: "filter", to: "/reco", label: "recoAdmin.title" },
   { key: "support", icon: "chat", to: "/support", label: "support.queue.title" },
   { key: "fraud", icon: "warn", to: "/fraud", label: "fraud.title" },
   { key: "opsBrief", icon: "mail", to: "/ops/brief", label: "ops.brief" },
@@ -59,10 +60,10 @@ export function Shell({ me }: { me: Me }) {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-50 glass p-2">
         {t("cn.skip")}
       </a>
-      <aside className="m-3 flex flex-col gap-3 rounded-2xl bg-console-side p-3 text-console-side-text shadow-lg md:sticky md:top-3 md:h-[calc(100dvh-1.5rem)] md:w-60 md:shrink-0">
+      <aside className="m-3 flex flex-col gap-3 rounded-2xl bg-console-side p-3 text-console-side-text  md:sticky md:top-3 md:h-[calc(100dvh-1.5rem)] md:w-60 md:shrink-0">
         <div className="flex items-center gap-2.5 border-b border-hairline px-2 pb-3 pt-1">
-          <span aria-hidden="true" className="grid size-8 place-items-center rounded-xl bg-action text-sm font-bold text-white">K</span>
-          <span className="text-base font-semibold tracking-tight text-ink">KOVIL</span>
+          <span aria-hidden="true" className="grid size-8 place-items-center rounded-xl bg-console-side-active text-sm font-bold text-white">K</span>
+          <span className="text-base font-semibold tracking-tight text-console-side-text">KOVIL</span>
           <AdminChip />
           {__DEMO__ ? <Badge label="Demo" tone="saffron" /> : null}
         </div>
@@ -78,7 +79,7 @@ export function Shell({ me }: { me: Me }) {
         </nav>
         <div className="flex items-center justify-between gap-2 border-t border-hairline pt-3">
           <div className="min-w-0">
-            <p className="truncate text-sm font-medium text-ink">{me.displayName}</p>
+            <p className="truncate text-sm font-medium text-console-side-text">{me.displayName}</p>
             <p className="text-xs">{t(`roles.${me.role}`)}</p>
             <p className="text-[11px] text-console-side-muted">{t("legal.copyright")}</p>
           </div>

@@ -48,7 +48,7 @@ body {
   margin: 0;
   min-height: 100dvh;
   font-family: "Pretendard Variable", system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans Arabic", "Noto Sans", sans-serif;
-  background: var(--k-color-page);
+  background: var(--k-color-light-bg);
   color: var(--k-color-text);
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
@@ -113,15 +113,15 @@ a {
 }
 
 .k-glass {
-  background: var(--k-color-glass);
+  background: var(--k-color-light-bg);
   border: 1px solid var(--k-color-glassBorder);
   border-radius: var(--k-radius-lg);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.9),
     0 1px 2px rgb(0 0 0 / 0.04),
     0 8px 24px -12px rgb(0 0 0 / 0.1);
-  -webkit-backdrop-filter: blur(var(--k-blur-glass)) saturate(140%);
-  backdrop-filter: blur(var(--k-blur-glass)) saturate(140%);
+  -webkit-backdrop-filter: blur(0px) saturate(140%);
+  backdrop-filter: blur(0px) saturate(140%);
 }
 
 @supports not (backdrop-filter: blur(1px)) {
@@ -150,7 +150,7 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid var(--k-color-teal);
+  outline: 3px solid var(--k-color-trust-bg);
   outline-offset: 2px;
 }
 
@@ -170,7 +170,7 @@ a {
   border: 0;
   border-radius: 0;
   border-block-end: 1px solid var(--k-color-glassBorder);
-  background: var(--k-color-glass);
+  background: var(--k-color-light-bg);
   box-shadow: none;
   position: sticky;
   inset-block-start: 0;
@@ -221,7 +221,7 @@ html[data-scrolled="true"] .k-header {
 
 .k-nav-link:hover {
   color: var(--k-color-text);
-  background: var(--k-color-glass);
+  background: var(--k-color-light-bg);
 }
 
 /* Shared blocks */
@@ -252,7 +252,7 @@ html[data-scrolled="true"] .k-header {
 .k-sparkle {
   padding: 0.3rem 0.75rem;
   border-radius: var(--k-radius-pill);
-  background: var(--k-color-sparkle-bg);
+  background: var(--k-color-warning-bg);
   color: var(--k-color-sparkle-onBg);
 }
 
@@ -302,8 +302,8 @@ html[data-scrolled="true"] .k-header {
     inset 0 1px 0 rgb(255 255 255 / 0.95),
     inset 0 0 0 1px rgb(255 255 255 / 0.45),
     0 24px 60px -28px rgb(37 99 235 / 0.4);
-  -webkit-backdrop-filter: blur(calc(var(--k-blur-glass) * 1.5)) saturate(180%);
-  backdrop-filter: blur(calc(var(--k-blur-glass) * 1.5)) saturate(180%);
+  -webkit-backdrop-filter: blur(calc(0px * 1.5)) saturate(180%);
+  backdrop-filter: blur(calc(0px * 1.5)) saturate(180%);
   overflow: hidden;
 }
 
@@ -548,8 +548,8 @@ html[data-scrolled="true"] .k-header {
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.95),
     0 10px 28px -18px rgb(37 99 235 / 0.35);
-  -webkit-backdrop-filter: blur(var(--k-blur-glass)) saturate(160%);
-  backdrop-filter: blur(var(--k-blur-glass)) saturate(160%);
+  -webkit-backdrop-filter: blur(0px) saturate(160%);
+  backdrop-filter: blur(0px) saturate(160%);
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -587,7 +587,7 @@ html[data-scrolled="true"] .k-header {
   overflow: hidden;
   border-radius: var(--k-radius-md);
   aspect-ratio: 4 / 5;
-  background: var(--k-color-paper);
+  background: var(--k-color-light-paper);
 }
 
 .k-card-media img {
@@ -656,7 +656,7 @@ html[data-scrolled="true"] .k-header {
   padding-inline: 1rem;
   border-radius: var(--k-radius-pill);
   border: 1px solid var(--k-color-glassBorder);
-  background: var(--k-color-glass);
+  background: var(--k-color-light-bg);
   color: var(--k-color-textDim);
   text-decoration: none;
   font-size: 0.9375rem;
@@ -800,7 +800,7 @@ html[data-scrolled="true"] .k-header {
   padding-inline: 0.75rem;
   border-radius: var(--k-radius-md);
   border: 1px solid var(--k-color-glassBorder);
-  background: var(--k-color-glass);
+  background: var(--k-color-light-bg);
   font-weight: 600;
   font-size: 0.9375rem;
 }
@@ -947,32 +947,8 @@ html[data-scrolled="true"] .k-header {
   align-items: center;
   gap: 0.5rem 1rem;
   border-radius: var(--k-radius-lg);
-  background: var(--k-color-solidGlass);
+  background: var(--k-color-light-bg);
   border-color: var(--k-color-solidGlassBorder);
-}
-
-/* Shared-link bar for mobile web only; desktop visitors never see it. */
-.k-open-app {
-  display: none;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-  margin: 0.75rem clamp(1rem, 3vw, 2rem) 0;
-  padding: 0.75rem 1rem;
-  border-radius: var(--k-radius-lg);
-  background: var(--k-color-solidGlass);
-  border-color: var(--k-color-solidGlassBorder);
-}
-
-@media (max-width: 860px) {
-  .k-open-app {
-    display: flex;
-  }
-}
-
-.k-open-app p {
-  margin: 0;
-  font-size: 0.9375rem;
 }
 
 .k-consent h2 {
@@ -1165,7 +1141,7 @@ html[dir="rtl"] .k-tile-arrow {
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  background: linear-gradient(180deg, var(--k-color-aurora-mid1) 0%, var(--k-color-page) 45%, var(--k-color-sky-wash2) 100%);
+  background: linear-gradient(180deg, var(--k-color-light-paper) 0%, var(--k-color-light-bg) 45%, var(--k-color-surface-calm-bg) 100%);
 }
 
 .k-aqua-blob {
@@ -1182,7 +1158,7 @@ html[dir="rtl"] .k-tile-arrow {
   inset-inline-start: -10vmax;
   width: 50vmax;
   height: 50vmax;
-  background: var(--k-color-blob-sky);
+  background: var(--k-color-light-bg);
 }
 
 .k-aqua-blob:nth-child(2) {
@@ -1190,7 +1166,7 @@ html[dir="rtl"] .k-tile-arrow {
   inset-inline-end: -12vmax;
   width: 42vmax;
   height: 42vmax;
-  background: var(--k-color-blob-periwinkle);
+  background: var(--k-color-light-bg);
   animation-duration: 22s;
   animation-delay: -6s;
 }
@@ -1200,7 +1176,7 @@ html[dir="rtl"] .k-tile-arrow {
   inset-inline-start: 18vw;
   width: 44vmax;
   height: 44vmax;
-  background: var(--k-color-blob-mint);
+  background: var(--k-color-light-bg);
   animation-duration: 26s;
   animation-delay: -12s;
 }
@@ -1210,7 +1186,7 @@ html[dir="rtl"] .k-tile-arrow {
   inset-inline-end: 6vw;
   width: 24vmax;
   height: 24vmax;
-  background: var(--k-color-blob-sun);
+  background: var(--k-color-light-bg);
   opacity: 0.6;
   animation-duration: 20s;
   animation-delay: -3s;
@@ -1268,7 +1244,7 @@ html[dir="rtl"] .k-tile-arrow {
 .k-skeleton {
   display: block;
   border-radius: var(--k-radius-md);
-  background: linear-gradient(90deg, var(--k-color-paper) 25%, #ffffff 50%, var(--k-color-paper) 75%);
+  background: linear-gradient(90deg, var(--k-color-light-paper) 25%, #ffffff 50%, var(--k-color-light-paper) 75%);
   background-size: 200% 100%;
   animation: k-shimmer 1.4s linear infinite;
 }
@@ -1384,8 +1360,10 @@ html[dir="rtl"] .k-tile-arrow {
 }
 
 /* Mobile-web open-in-app banner (C-01): mobile only, pinned under the header. */
-.k-pwa-banner {
+.k-pwa-banner,
+.k-add-home {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   margin: 8px 16px;
@@ -1393,6 +1371,12 @@ html[dir="rtl"] .k-tile-arrow {
   border-radius: 16px;
   background: var(--k-color-glassStrong);
   color: var(--k-color-text);
+}
+.k-add-home ol {
+  flex-basis: 100%;
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: 13px;
 }
 .k-pwa-banner p {
   flex: 1;
@@ -1411,7 +1395,7 @@ html[dir="rtl"] .k-tile-arrow {
   padding: 8px 14px;
   border-radius: 999px;
   background: var(--k-color-text);
-  color: var(--k-color-page);
+  color: var(--k-color-light-bg);
   font-weight: 600;
   text-decoration: none;
 }
@@ -1526,7 +1510,7 @@ html[dir="rtl"] .k-tile-arrow {
   margin-inline-start: 0.5rem;
   padding: 0.125rem 0.5rem;
   border-radius: var(--k-radius-pill);
-  background: var(--k-color-sparkle-bg);
+  background: var(--k-color-warning-bg);
   color: var(--k-color-sparkle-onBg);
   font-size: 0.75rem;
   font-weight: 600;
@@ -1586,7 +1570,7 @@ html[dir="rtl"] .k-tile-arrow {
   gap: 0.25rem;
   padding: 0.75rem 1rem;
   border-radius: var(--k-radius-lg);
-  background: var(--k-color-solidGlass);
+  background: var(--k-color-light-bg);
   color: var(--k-color-text);
 }
 

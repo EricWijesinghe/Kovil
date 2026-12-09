@@ -1,6 +1,6 @@
 import { apiRequest } from "./client";
 import type {
-  Cart, CheckoutOrder, Consent, CursorPage, NotificationPreferences, NotifyChannels, Order, OrderSummary,
+  Cart, CheckoutOrder, Consent, CursorPage, NotificationPreferences, NotificationPreferencesPatch, Order, OrderSummary,
   PaymentConfirmResult, ResumableCheckout, SellerOrder, SellerOrderStatus, Shipment,
 } from "./commerceTypes";
 
@@ -14,6 +14,10 @@ export const getCart = (token: string, locale?: string) => apiRequest<Cart>("/v1
 /** PUT is idempotent, so no Idempotency-Key. Returns the server cart after the change. */
 export const setCartQty = (token: string, skuId: string, qty: number) =>
   apiRequest<Cart>(`/v1/cart/items/${encodeURIComponent(skuId)}`, { method: "PUT", token, body: { qty } });
+
+/** Sign-in merge of guest lines. Server keeps the larger qty per sku, so a replay is a no-op. */
+export const mergeGuestCart = (token: string, items: { skuId: string; qty: number }[]) =>
+  apiRequest<Cart>("/v1/cart/merge", { method: "POST", token, body: { items } });
 
 export const removeCartItem = (token: string, skuId: string) =>
   apiRequest<Cart>(`/v1/cart/items/${encodeURIComponent(skuId)}`, { method: "DELETE", token });
@@ -57,10 +61,14 @@ export const getNotificationPreferences = (token: string) =>
 
 export const updateNotificationPreferences = (
   token: string,
-  patch: { serviceChannels?: NotifyChannels; marketingChannels?: NotifyChannels },
+  patch: NotificationPreferencesPatch,
 ) => apiRequest<NotificationPreferences>("/v1/me/notification-preferences", { method: "PATCH", token, body: patch });
 
 export const listMyConsents = (token: string) => apiRequest<{ items: Consent[] }>("/v1/me/consents", auth(token));
 
 export const setMarketingConsent = (token: string, granted: boolean, version: string) =>
   apiRequest<Consent>("/v1/me/consents/marketing", { method: "PUT", token, body: { granted, version } });
+
+/** Name is the only profile field the API accepts today (PATCH /v1/me, MeUpdate). */
+export const updateMyName = (token: string, name: string) =>
+  apiRequest<{ id: string; name: string; locale: string; roles: string[] }>("/v1/me", { method: "PATCH", token, body: { name } });

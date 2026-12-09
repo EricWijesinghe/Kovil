@@ -18,5 +18,11 @@
       "RELEASED": "정산 완료",
       "REVERSED": "취소됨"
     }
+  },
+  "sellerCoupons": {
+    "settlement": {
+      "column": "판매자 쿠폰 할인",
+      "tooltip": "판매자가 부담한 쿠폰 할인액으로, 정산금에서 차감됩니다."
+    }
   }
 }

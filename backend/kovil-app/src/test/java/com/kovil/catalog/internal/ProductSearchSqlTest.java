@@ -49,4 +49,32 @@ class ProductSearchSqlTest {
 
     assertThat(ProductSearchSql.sortValue(q)).isEqualTo("0");
   }
+
+  @Test
+  void popularSortUsesSalesCounterWhenEnabledAndLegacyCountOtherwise() {
+    ProductQuery q =
+        new ProductQuery(null, null, null, null, null, null, ProductSort.POPULAR, "ko");
+
+    assertThat(ProductSearchSql.sortValue(q, null, true)).contains("product_sales_count");
+    assertThat(ProductSearchSql.sortValue(q, null, true)).doesNotContain("order_lines");
+    assertThat(ProductSearchSql.sortValue(q, null, false)).contains("order_lines");
+    assertThat(ProductSearchSql.sortValue(q)).isEqualTo(ProductSearchSql.sortValue(q, null, false));
+  }
+
+  @Test
+  void facetViewOnlyForCategoryScopeWithoutTextOrAttributes() {
+    ProductQuery plain =
+        new ProductQuery(7L, null, null, null, null, null, ProductSort.NEWEST, "ko");
+    ProductQuery withSize =
+        new ProductQuery(7L, null, null, "M", null, null, ProductSort.NEWEST, "ko");
+    ProductQuery withText =
+        new ProductQuery(null, "hoodie", null, null, null, null, ProductSort.RELEVANCE, "ko");
+    ProductQuery withPrice =
+        new ProductQuery(null, null, null, null, 1000L, null, ProductSort.NEWEST, "ko");
+
+    assertThat(ProductSearchSql.isCategoryScopeOnly(plain)).isTrue();
+    assertThat(ProductSearchSql.isCategoryScopeOnly(withSize)).isFalse();
+    assertThat(ProductSearchSql.isCategoryScopeOnly(withText)).isFalse();
+    assertThat(ProductSearchSql.isCategoryScopeOnly(withPrice)).isFalse();
+  }
 }

@@ -22,7 +22,7 @@ export const getSellerProductOptions = (token: string, id: string) =>
   apiRequest<SellerProductOptions>(`/v1/seller/products/${enc(id)}`, { token });
 
 /** Per-option stock write; sold out is stock 0 (see soldOut.ts). */
-export const setSellerOptionStock = (token: string, productId: string, variantId: string, stock: number) =>
+export const setSellerOptionStock = (token: string | undefined, productId: string, variantId: string, stock: number) =>
   apiRequest<SellerProductOptions>(`/v1/seller/products/${enc(productId)}/stock`, {
     method: "PATCH",
     token,

@@ -15,7 +15,8 @@ final class InboxLinks {
 
   static InboxKind kindFor(TemplateKey key) {
     return switch (key) {
-      case MARKETING_NOTICE, WISHLIST_PRICE_DROP -> InboxKind.DEAL;
+      case MARKETING_NOTICE, WISHLIST_PRICE_DROP, RESTOCK_ALERT -> InboxKind.DEAL;
+      case REFUND_COMPLETED -> InboxKind.REFUND;
       default -> InboxKind.ORDER;
     };
   }
@@ -25,7 +26,13 @@ final class InboxLinks {
     if (key == TemplateKey.MARKETING_NOTICE) {
       return HOME;
     }
+    if (key == TemplateKey.PRODUCT_TAKEN_DOWN) {
+      return "/(seller)/products/deleted/" + variables.get("productId");
+    }
     if (key == TemplateKey.WISHLIST_PRICE_DROP) {
+      return InboxDealLink.forDeal(variables.get("productId"), variables.get("percent"));
+    }
+    if (key == TemplateKey.RESTOCK_ALERT) {
       return PRODUCT + variables.get("productId");
     }
     return orderNo == null ? ORDERS : ORDERS + "/" + orderNo;

@@ -6,14 +6,15 @@ import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
 import org.springframework.http.HttpStatus;
 
-/** Message text rules: trimmed, non-blank, at most MAX_BODY_LENGTH chars. */
+/** Message text rules: trimmed, at most MAX_BODY_LENGTH chars, non-blank unless it has photos. */
 final class ChatMessageBody {
 
   private ChatMessageBody() {}
 
-  static String normalize(String raw) {
+  /** A photo-only message (C-33) may have an empty body; text-only messages may not. */
+  static String normalize(String raw, boolean hasPhotos) {
     String body = raw == null ? "" : raw.strip();
-    if (body.isEmpty()) {
+    if (body.isEmpty() && !hasPhotos) {
       throw invalid("Message is empty");
     }
     if (body.length() > MAX_BODY_LENGTH) {

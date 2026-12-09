@@ -86,6 +86,12 @@ class PaymentApiImpl implements PaymentApi {
   }
 
   @Override
+  @Transactional(readOnly = true)
+  public List<PaymentReceipt> receiptsForStaff(UUID orderId) {
+    return repository.receipts(orderId);
+  }
+
+  @Override
   @Transactional
   public void cancelForOrder(UUID orderId, String reason) {
     cancelForOrder(orderId, reason, null);

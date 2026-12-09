@@ -1,5 +1,6 @@
 import { color } from "@kovil/ui";
 import { Redirect, Stack, useSegments } from "expo-router";
+import { SellerShell } from "../../src/seller/shell/SellerShell";
 import { useSession } from "../../src/session/SessionProvider";
 
 /**
@@ -12,5 +13,9 @@ export default function SellerLayout() {
   const segments = useSegments();
   const applicantStatus = segments[segments.length - 1] === "status" || segments.includes("onboarding") || segments.includes("payout-account");
   if (!hasRole("SELLER") && !applicantStatus) return <Redirect href="/(shop)/(tabs)/profile" />;
-  return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.light.bg } }} />;
+  return (
+    <SellerShell segments={segments}>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.light.bg } }} />
+    </SellerShell>
+  );
 }

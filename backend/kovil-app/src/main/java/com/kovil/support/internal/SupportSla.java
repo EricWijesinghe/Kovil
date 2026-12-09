@@ -15,7 +15,7 @@ record SupportSla(Duration firstResponse, Duration resolution) {
 
   static SupportSla forCategory(SupportCategory category) {
     return switch (category) {
-      case ORDER, DELIVERY, RETURN_EXCHANGE, PAYMENT -> URGENT;
+      case ORDER, DELIVERY, RETURN_EXCHANGE, PAYMENT, SELLER_NO_RESPONSE -> URGENT;
       case PRODUCT, ACCOUNT, OTHER -> STANDARD;
     };
   }

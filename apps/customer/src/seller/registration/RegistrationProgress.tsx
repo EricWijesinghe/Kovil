@@ -13,7 +13,7 @@ export function RegistrationProgress({ steps, current, onJump }: { steps: readon
         const active = i === current;
         const jumpable = canJumpTo(i, current, steps.length);
         return (
-          <Press key={s.id} accessibilityRole="tab" accessibilityState={{ selected: active, disabled: !jumpable }}
+          <Press key={s.id} accessibilityRole="tab" accessibilityState={{ selected: active, disabled: !jumpable }} disabled={!jumpable}
             accessibilityLabel={t(s.labelKey)} onPress={jumpable ? () => onJump(i) : undefined} style={styles.step}>
             <Txt variant={active ? "bodyLg" : "caption"} dim={!active}>{`${i + 1}. ${t(s.labelKey)}`}</Txt>
           </Press>

@@ -1,10 +1,10 @@
 import { test } from "@playwright/test";
 
 // Flow 11 · Seller onboarding → product registration → immediate exposure. Source: proto-flows.en.md, steps 1-13.
-// Seller screens live in the Expo app apps/customer (seller tabs, products/wizard); no Playwright target exists.
+// Seller screens live in the Expo app apps/customer (seller tabs, products/wizard); not in demo export yet.
 // Route paths and copy inside fixme bodies are placeholders: confirm them when the screen lands.
 
-const SELLER_REASON = "Seller center is Expo-only (apps/customer/(seller)); no Playwright target";
+const SELLER_REASON = "Seller center is in apps/customer (/(seller)); not in demo export yet";
 
 test.describe("flow 11: seller onboarding, product registration, immediate exposure", () => {
   test("step 1 · Seller application form", async ({ page }) => {

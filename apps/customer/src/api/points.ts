@@ -2,7 +2,10 @@ import { apiRequest } from "./client";
 
 // Shapes follow the F15-03 pending OpenAPI fragment (docs/openapi-pending/F15-03.yaml).
 export type PointsTier = "BRONZE" | "SILVER" | "GOLD";
-export type PointsKind = "EARN_PURCHASE" | "EARN_CHECKIN" | "SPEND_CHECKOUT" | "EXPIRE";
+/** Every kind the backend writes to points_journal (LoyaltyLedger). */
+export type PointsKind =
+  | "EARN_PURCHASE" | "EARN_CHECKIN" | "EARN_REFERRAL" | "EARN_PRICE_PROTECTION"
+  | "EARN_REVIEW" | "EARN_OOTD" | "EARN_COMMENT" | "SPEND_CHECKOUT" | "EXPIRE";
 
 export interface PointsBalance {
   balance: number;
