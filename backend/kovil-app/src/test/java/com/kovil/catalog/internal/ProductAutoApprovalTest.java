@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 class ProductAutoApprovalTest {
 
   private static final ProductCheckInput INPUT =
-      new ProductCheckInput("Linen shirt", "Soft", "Kovil");
+      new ProductCheckInput("Linen shirt", "Soft", "Kovil", 0L, 0L);
 
   @Test
   void noRulesMeansAutoApproved() {
@@ -46,7 +46,7 @@ class ProductAutoApprovalTest {
   void prohibitedWordRuleBlocksAutoApprovalWhenWired() {
     ProductAutoApproval approval = new ProductAutoApproval(List.of(new ProhibitedWordRule()));
 
-    assertThat(approval.firstViolation(new ProductCheckInput("Miracle cure serum", "", "")))
+    assertThat(approval.firstViolation(new ProductCheckInput("Miracle cure serum", "", "", 0L, 0L)))
         .contains(ProhibitedWordRule.CODE);
     assertThat(approval.firstViolation(INPUT)).isEmpty();
   }

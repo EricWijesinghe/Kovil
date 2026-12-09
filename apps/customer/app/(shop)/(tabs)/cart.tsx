@@ -1,8 +1,12 @@
-import { Button, Empty, Failed, Glass, GlassCard, Press, Price, Screen, Txt, color, formatKrw, radius, space } from "@kovil/ui";
+import { Button, Empty, Failed, GlassCard, Press, Screen, Txt, color, formatKrw } from "@kovil/ui";
 import { router } from "expo-router";
+import { useState } from "react";
 import { View } from "react-native";
+import { CartOptionSheet } from "../../../src/cart/CartOptionSheet";
+import { CartSellerGroup } from "../../../src/cart/CartSellerGroup";
 import { useCart } from "../../../src/cart/CartProvider";
-import { shippingFee, type CartLine } from "../../../src/cart/math";
+import { type CartLine } from "../../../src/cart/math";
+import { groupCart, liveLines, pruneSelection, toggleSelectAll } from "../../../src/cart/selection";
 import { RecentRail } from "../../../src/recent/RecentRail";
 import { useSession } from "../../../src/session/SessionProvider";
 import { useT } from "../../../src/i18n";
@@ -11,49 +15,80 @@ import { signInHref } from "../../../src/auth/signInHref";
 /** Guest cart is allowed; the account is only required at checkout (6A, FR-CUS-009/010). */
 export default function CartScreen() {
   const { t } = useT();
-  const { lines, total, failed, setQuantity, reload } = useCart();
+  const { lines, sellers, failed, setQuantity, changeOption, reload } = useCart();
   const { me } = useSession();
-  const shipping = shippingFee(total);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [editing, setEditing] = useState<CartLine | null>(null);
+  if (failed) return <Screen><Failed text={t("order.errorGeneric")} retryLabel={t("c.retry")} onRetry={() => void reload()} /></Screen>;
+  if (lines.length === 0) return <Screen><Empty icon="bag" text={t("shop.emptyCart")} /><RecentRail /></Screen>;
+
+  const chosen = pruneSelection(selected, lines);
+  const live = liveLines(lines);
+  const liveCount = live.reduce((n, l) => n + l.qty, 0);
+  const itemsKrw = live.reduce((n, l) => n + l.unitKrw * l.qty, 0);
+  const groups = groupCart(lines, sellers);
+  const shipping = groups.reduce((n, g) => n + (g.shippingKrw ?? 0), 0);
+  const hasSoldOut = lines.some((l) => l.soldOut);
+  const canCheckout = liveCount > 0 && !hasSoldOut;
+  const onQty = (key: string, qty: number) => void setQuantity(key, qty);
+  const remove = (key: string) => void setQuantity(key, 0);
+  const deleteSelected = () => {
+    setSelected([]);
+    void Promise.all(chosen.map((key) => setQuantity(key, 0)));
+  };
   const checkout = () => {
     if (!me) router.push(signInHref("/(shop)/(tabs)/cart"));
     else router.push("/(shop)/checkout");
   };
-  if (failed) return <Screen><Failed text={t("order.errorGeneric")} retryLabel={t("c.retry")} onRetry={() => void reload()} /></Screen>;
-  if (lines.length === 0) return <Screen><Empty icon="bag" text={t("shop.emptyCart")} /><RecentRail /></Screen>;
+
   return (
     <Screen>
-      <Txt variant="title">{t("shop.cart")}</Txt>
-      {lines.map((l) => <LineRow key={l.key} line={l} onQty={(q) => void setQuantity(l.key, q)} />)}
-      <GlassCard>
-        <Row label={t("shop.subtotal")} value={formatKrw(total)} />
-        <Row label={t("shop.shipping")} value={shipping === 0 ? t("shop.freeShipping") : formatKrw(shipping)} tone={shipping === 0 ? color.savings.text : undefined} />
-        <Row label={t("shop.total")} value={formatKrw(total + shipping)} strong />
-        <Txt variant="caption" faint>{t("shop.freeShippingNote", { amount: formatKrw(50000) })}</Txt>
-      </GlassCard>
-      <Button label={me ? t("order.checkout") : t("shop.signInToCheckout")} onPress={checkout} />
-    </Screen>
-  );
-}
-
-function LineRow({ line, onQty }: { line: CartLine; onQty: (q: number) => void }) {
-  const { t } = useT();
-  return (
-    <Glass radius={radius.lg} style={{ padding: space.md, gap: space.sm }}>
-      <Txt numberOfLines={2}>{line.title}</Txt>
-      <Txt variant="caption" dim>{line.variantLabel}</Txt>
+      <Txt variant="title">{t("cart.title", { count: lines.reduce((n, l) => n + l.qty, 0) })}</Txt>
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
-          <Press onPress={() => onQty(line.qty - 1)} accessibilityLabel={t("shop.decrease")} accessibilityRole="button" haptic={false}>
-            <Txt variant="bodyLg" style={{ minWidth: 36, textAlign: "center" }}>−</Txt>
-          </Press>
-          <Txt variant="bodyLg" accessibilityLabel={t("shop.qty", { count: line.qty })}>{line.qty}</Txt>
-          <Press onPress={() => onQty(line.qty + 1)} accessibilityLabel={t("shop.increase")} accessibilityRole="button" haptic={false} disabled={line.qty >= line.stock}>
-            <Txt variant="bodyLg" tone={line.qty >= line.stock ? color.textFaint : color.text} style={{ minWidth: 36, textAlign: "center" }}>+</Txt>
-          </Press>
-        </View>
-        <Price krw={line.unitKrw * line.qty} />
+        <Press onPress={() => setSelected(toggleSelectAll(chosen, lines))} accessibilityRole="checkbox" accessibilityState={{ checked: chosen.length > 0 }} haptic={false}>
+          <Txt variant="body">{t("cart.selectAll", { selected: chosen.length, total: live.length })}</Txt>
+        </Press>
+        <Press onPress={deleteSelected} accessibilityRole="button" accessibilityState={{ disabled: chosen.length === 0 }} disabled={chosen.length === 0} haptic={false}>
+          <Txt variant="caption" tone={chosen.length === 0 ? color.textFaint : color.danger}>{t("cart.deleteSelected")}</Txt>
+        </Press>
       </View>
-    </Glass>
+      {groups.map((g) => (
+        <CartSellerGroup
+          key={g.id}
+          name={g.name}
+          subtotalKrw={g.subtotalKrw}
+          shippingKrw={g.shippingKrw}
+          freeShippingMinKrw={g.freeShippingMinKrw}
+          lines={g.lines}
+          selected={chosen}
+          onToggle={(key) => setSelected(chosen.includes(key) ? chosen.filter((k) => k !== key) : [...chosen, key])}
+          onQty={onQty}
+          onRemove={remove}
+          onOption={setEditing}
+        />
+      ))}
+      <GlassCard>
+        <Row label={t("cart.itemsCount", { count: liveCount })} value={formatKrw(itemsKrw)} />
+        <Row label={t("shop.shipping")} value={shipping === 0 ? t("shop.freeShipping") : formatKrw(shipping)} tone={shipping === 0 ? color.savings.text : undefined} />
+        <Row label={t("cart.estimatedTotal")} value={formatKrw(itemsKrw + shipping)} strong />
+      </GlassCard>
+      {editing ? (
+        <CartOptionSheet
+          line={editing}
+          onClose={() => setEditing(null)}
+          onChoose={(next) => {
+            void changeOption(editing, next);
+            setEditing(null);
+          }}
+        />
+      ) : null}
+      {hasSoldOut ? <Txt variant="caption" tone={color.danger}>{t("cart.removeSoldOutFirst")}</Txt> : null}
+      <Button
+        label={me ? t("cart.checkoutCount", { count: liveCount }) : t("shop.signInToCheckout")}
+        disabled={me ? !canCheckout : false}
+        onPress={checkout}
+      />
+    </Screen>
   );
 }
 

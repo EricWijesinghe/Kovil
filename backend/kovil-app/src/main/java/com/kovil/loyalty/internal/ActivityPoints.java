@@ -51,9 +51,20 @@ class ActivityPoints {
   /** Claws back the review's earn when deleted within the window; later deletes keep the points. */
   @Transactional
   public boolean reclaimReview(long userId, UUID orderId, long productId, Instant now) {
-    String key = reviewKey(orderId, productId);
+    return reclaimWithin(userId, LoyaltyLedger.EARN_REVIEW, reviewKey(orderId, productId), now);
+  }
+
+  /**
+   * An OOTD post removed (deleted or auto-hidden) within the window gives its points back (C-66).
+   */
+  @Transactional
+  public boolean reclaimOotd(long userId, UUID postId, Instant now) {
+    return reclaimWithin(userId, LoyaltyLedger.EARN_OOTD, ootdKey(postId), now);
+  }
+
+  private boolean reclaimWithin(long userId, String kind, String key, Instant now) {
     return queries
-        .earnedJournal(userId, LoyaltyLedger.EARN_REVIEW, key)
+        .earnedJournal(userId, kind, key)
         .filter(
             earned -> {
               Instant end = earned.createdAt().plus(Duration.ofDays(props.reclaimWindowDays()));
@@ -77,11 +88,15 @@ class ActivityPoints {
   }
 
   @Transactional
-  public boolean earnOotd(long userId, long postId) {
-    return ledger.earn(userId, LoyaltyLedger.EARN_OOTD, "ootd:" + postId, props.ootdPoints());
+  public boolean earnOotd(long userId, UUID postId) {
+    return ledger.earn(userId, LoyaltyLedger.EARN_OOTD, ootdKey(postId), props.ootdPoints());
   }
 
   static String reviewKey(UUID orderId, long productId) {
     return "review:" + orderId + ":" + productId;
+  }
+
+  static String ootdKey(UUID postId) {
+    return "ootd:" + postId;
   }
 }
