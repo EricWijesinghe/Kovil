@@ -48,7 +48,8 @@ public class PreferenceService {
     Preferences next =
         new Preferences(
             merge(current.service(), nullToEmpty(patch.serviceChannels())),
-            merge(current.marketing(), marketing));
+            merge(current.marketing(), marketing),
+            mergeTopics(current.topics(), patch));
     preferences.save(userId, next);
     return view(userId, next);
   }
@@ -75,6 +76,8 @@ public class PreferenceService {
         toDto(prefs.service()),
         toDto(prefs.marketing()),
         consents.marketingGranted(userId),
+        prefs.topics().chat(),
+        prefs.topics().community(),
         new QuietHours(NotifyDtos.QUIET_START, NotifyDtos.QUIET_END, NotifyDtos.QUIET_APPLIES_TO));
   }
 
@@ -83,6 +86,13 @@ public class PreferenceService {
         Objects.requireNonNullElse(patch.push(), current.push()),
         Objects.requireNonNullElse(patch.sms(), current.sms()),
         Objects.requireNonNullElse(patch.email(), current.email()));
+  }
+
+  static Preferences.Topics mergeTopics(
+      Preferences.Topics current, NotificationPreferencesPatch patch) {
+    return new Preferences.Topics(
+        Objects.requireNonNullElse(patch.chatEnabled(), current.chat()),
+        Objects.requireNonNullElse(patch.communityEnabled(), current.community()));
   }
 
   private static NotifyChannels nullToEmpty(NotifyChannels channels) {
