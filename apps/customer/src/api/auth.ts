@@ -66,3 +66,18 @@ export async function requestPasswordReset(email: string): Promise<void> {
   if (USE_MOCK) return;
   await apiRequest<void>("/v1/auth/password/reset", { method: "POST", body: { email } });
 }
+
+/** Null kakaoClientId while the control center has Kakao login dormant. */
+export interface SignInOptions {
+  kakaoClientId: string | null;
+}
+
+export async function getSignInOptions(): Promise<SignInOptions> {
+  if (USE_MOCK) return { kakaoClientId: null };
+  return apiRequest<SignInOptions>("/v1/auth/sign-in-options");
+}
+
+export async function signInWithKakao(code: string, redirectUri: string): Promise<Session> {
+  if (USE_MOCK) return mockSession("kakao-user");
+  return apiRequest<Session>("/v1/auth/kakao/sign-in", { method: "POST", body: { code, redirectUri } });
+}
