@@ -1316,17 +1316,16 @@ paths:
   /v1/admin/users:
     get:
       operationId: listUsers
-      summary: Users search; phone masked (last 4 only)
-      x-permission: user:read
+      summary: Console accounts (roles ADMIN, DEVELOPER, STAFF); name and phone masked, email not returned
+      x-roles: [ADMIN, DEVELOPER]
       tags:
       - admin
       parameters:
       - name: q
         in: query
-        description: Exact match on email or phone via blind index
+        description: Name fragment (at least 2 characters when given; enforced by the server)
         schema:
           type: string
-          maxLength: 255
       - $ref: '#/components/parameters/Cursor'
       - $ref: '#/components/parameters/Limit'
       responses:
@@ -5989,7 +5988,12 @@ paths:
   /v1/admin/users/search:
     get:
       operationId: searchSupportUsers
-      summary: Search users by id, name or masked phone for support lookup
+      summary: Support search by public id, exact email or phone (blind index), or name fragment; masked
+      x-permission: admin:support:read
+      x-roles: [ADMIN, DEVELOPER, STAFF]
+      description: At least 2 characters; rate-limited per caller (30 per minute); 20 hits per page at most.
+      tags:
+      - admin
       parameters:
       - name: q
         in: query
@@ -5997,13 +6001,32 @@ paths:
         schema:
           type: string
           minLength: 2
+      - $ref: '#/components/parameters/Cursor'
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 20
       responses:
         '200':
-          description: Matching users with masked phone
+          description: One page of masked hits
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSearchPage'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
   /v1/admin/users/{id}/support-view:
     get:
       operationId: getSupportUserView
-      summary: Support view of a user (orders, tickets, sanctions, consents); PII masked
+      summary: Support view of a user (orders, tickets, sanctions, consents); PII masked; every call is audit-logged
+      x-permission: admin:support:read
+      x-roles: [ADMIN, DEVELOPER, STAFF]
       parameters:
       - name: id
         in: path
@@ -6013,6 +6036,14 @@ paths:
       responses:
         '200':
           description: Support user view
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportUserView'
+        '404':
+          $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
   /v1/admin/users/{id}/pii-reveal:
     post:
       operationId: revealSupportUserPii
@@ -6160,6 +6191,175 @@ paths:
           $ref: '#/components/responses/Problem'
         '404':
           $ref: '#/components/responses/NotFound'
+  /v1/seller/products/{id}/translations/{lang}:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: lang
+      in: path
+      required: true
+      schema:
+        type: string
+        enum: [en]
+    get:
+      operationId: getSellerProductTranslation
+      summary: Korean source, machine text and seller edit of the product title and description
+      x-permission: seller:product:write (own rows only)
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Translation view
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TranslationView'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      operationId: editSellerProductTranslation
+      summary: Seller edit of the translated title or description; a blank value reverts to the machine text
+      x-permission: seller:product:write (own rows only)
+      tags:
+      - seller
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TranslationPatch'
+      responses:
+        '200':
+          description: Updated translation view
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TranslationView'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/seller/products/{id}/image-translations/{lang}:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: lang
+      in: path
+      required: true
+      schema:
+        type: string
+        enum: [en]
+    get:
+      operationId: listSellerImageTranslations
+      summary: Original and translated image per product image, with status (TRANSLATED, UNAVAILABLE = needs check, SKIPPED)
+      x-permission: seller:product:write (own rows only)
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Image translations in sort order
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ImageTranslation'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/seller/products/{id}/image-translations/{lang}/{imageId}/retranslate:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: lang
+      in: path
+      required: true
+      schema:
+        type: string
+        enum: [en]
+    - name: imageId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    post:
+      operationId: retranslateSellerProductImage
+      summary: Translate the image again, bypassing the saved result
+      x-permission: seller:product:write (own rows only)
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Image translation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImageTranslation'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/seller/products/{id}/image-translations/{lang}/{imageId}/skip:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: lang
+      in: path
+      required: true
+      schema:
+        type: string
+        enum: [en]
+    - name: imageId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    post:
+      operationId: skipSellerProductImageTranslation
+      summary: Do not translate this image; the buyer sees the original
+      x-permission: seller:product:write (own rows only)
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Image translation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImageTranslation'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/size-conversions/tops:
+    get:
+      operationId: listSizeConversionTops
+      summary: Korean top sizes to US, EU, UK and JP reference ranges (for reference only)
+      security: []
+      tags:
+      - catalog
+      responses:
+        '200':
+          description: Reference table
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SizeConversionRow'
   /v1/bundles/{id}:
     get:
       summary: Get a LIVE newcomer kit with contents and derived stock
@@ -7275,6 +7475,11 @@ components:
           uniqueItems: true
           items:
             $ref: '#/components/schemas/Role'
+        nationality:
+          type:
+          - string
+          - 'null'
+          description: Optional declared nationality (ISO 3166-1 alpha-2); null when unset. Set with PUT /v1/me/nationality.
     MeUpdate:
       type: object
       additionalProperties: false
@@ -7928,6 +8133,74 @@ components:
           items:
             type: string
             format: uri
+    ColorChoice:
+      type: object
+      description: Standard colour link. Both null clears the colour; a free name needs a standard code.
+      additionalProperties: false
+      properties:
+        code:
+          type: [string, 'null']
+          enum: [black, white, grey, navy, beige, brown, red, pink, blue, green, yellow, ivory, null]
+        name:
+          type: [string, 'null']
+          maxLength: 40
+    TranslationPatch:
+      type: object
+      additionalProperties: false
+      properties:
+        title:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 10000
+    TranslationView:
+      type: object
+      required: [lang, titleSource, titleAuto, titleEdited, descriptionSource, descriptionAuto, descriptionEdited]
+      properties:
+        lang:
+          type: string
+        titleSource:
+          type: string
+        titleAuto:
+          type: [string, 'null']
+        titleEdited:
+          type: [string, 'null']
+        descriptionSource:
+          type: [string, 'null']
+        descriptionAuto:
+          type: [string, 'null']
+        descriptionEdited:
+          type: [string, 'null']
+    ImageTranslation:
+      type: object
+      required: [imageId, sourceUrl]
+      properties:
+        imageId:
+          type: integer
+          format: int64
+        sourceUrl:
+          type: string
+        translatedUrl:
+          type: [string, 'null']
+        status:
+          type: [string, 'null']
+          enum: [TRANSLATED, UNAVAILABLE, SKIPPED, null]
+          description: TRANSLATED done, UNAVAILABLE needs check, SKIPPED not translated, null not yet translated
+    SizeConversionRow:
+      type: object
+      required: [kr, us, eu, uk, jp]
+      properties:
+        kr:
+          type: string
+        us:
+          type: string
+        eu:
+          type: string
+        uk:
+          type: string
+        jp:
+          type: string
     SellerProductPatch:
       type: object
       additionalProperties: false
@@ -7944,6 +8217,25 @@ components:
           $ref: '#/components/schemas/Money'
         compareAtKrw:
           $ref: '#/components/schemas/Money'
+        brand:
+          type: string
+          maxLength: 100
+        fit:
+          $ref: '#/components/schemas/Fit'
+        sizeChart:
+          type: array
+          maxItems: 50
+          items:
+            $ref: '#/components/schemas/SizeRow'
+        images:
+          type: array
+          maxItems: 20
+          description: Replaces the image list (absolute URLs, in order).
+          items:
+            type: string
+            format: uri
+        color:
+          $ref: '#/components/schemas/ColorChoice'
         variants:
           type: array
           maxItems: 200
@@ -8289,6 +8581,11 @@ components:
           - string
           - 'null'
           description: Last 4 digits only; never the full number
+        emailMasked:
+          type:
+          - string
+          - 'null'
+          description: First character and domain only; never the full address
         roles:
           type: array
           items:
@@ -8297,8 +8594,22 @@ components:
           type: string
           enum:
           - ACTIVE
+          - SUSPENDED
           - LOCKED
           - DELETED
+        twoFactorEnabled:
+          type: boolean
+          description: TOTP enrolled and confirmed
+        lastAction:
+          type:
+          - string
+          - 'null'
+          description: Latest audit action of this account within 90 days
+        lastActionAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
     AdminUserPage:
       allOf:
       - $ref: '#/components/schemas/CursorPageInfo'
@@ -8310,6 +8621,194 @@ components:
             type: array
             items:
               $ref: '#/components/schemas/AdminUserItem'
+    UserSearchHit:
+      type: object
+      required:
+      - id
+      - displayName
+      - phoneMasked
+      - emailMasked
+      - orderCount
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        displayName:
+          type: string
+          description: Masked (first letter of each word)
+        phoneMasked:
+          type:
+          - string
+          - 'null'
+          description: Last 4 digits only
+        emailMasked:
+          type:
+          - string
+          - 'null'
+          description: First character and domain only
+        joinedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        orderCount:
+          type: integer
+          minimum: 0
+          description: Orders placed by this member
+    UserSearchPage:
+      allOf:
+      - $ref: '#/components/schemas/CursorPageInfo'
+      - type: object
+        required:
+        - items
+        properties:
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/UserSearchHit'
+    SupportUserView:
+      type: object
+      required:
+      - id
+      - displayName
+      - roles
+      - status
+      - orders
+      - tickets
+      - sanctions
+      - consents
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        displayName:
+          type: string
+          description: Masked
+        phoneMasked:
+          type:
+          - string
+          - 'null'
+        emailMasked:
+          type:
+          - string
+          - 'null'
+          description: First letter of the local part and of the domain, plus the top-level domain
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+        status:
+          type: string
+          enum:
+          - ACTIVE
+          - SUSPENDED
+          - LOCKED
+          - DELETED
+        orders:
+          type: array
+          maxItems: 10
+          items:
+            $ref: '#/components/schemas/SupportOrder'
+        tickets:
+          type: array
+          maxItems: 10
+          items:
+            $ref: '#/components/schemas/SupportTicket'
+        sanctions:
+          type: array
+          maxItems: 10
+          items:
+            $ref: '#/components/schemas/SupportSanction'
+        consents:
+          type: array
+          description: Latest record per consent kind
+          items:
+            $ref: '#/components/schemas/SupportConsent'
+    SupportOrder:
+      type: object
+      required:
+      - id
+      - status
+      - totalKrw
+      - placedAt
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        status:
+          type: string
+        totalKrw:
+          type: integer
+          format: int64
+        placedAt:
+          type: string
+          format: date-time
+    SupportTicket:
+      type: object
+      required:
+      - id
+      - subject
+      - status
+      - updatedAt
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        subject:
+          type: string
+          maxLength: 80
+        status:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+    SupportSanction:
+      type: object
+      required:
+      - id
+      - type
+      - status
+      - reason
+      - issuedAt
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        type:
+          type: string
+          enum:
+          - WARN
+          - LISTING_REMOVAL
+          - SELLING_SUSPENSION
+          - ACCOUNT_SUSPENSION
+        status:
+          type: string
+          enum:
+          - ACTIVE
+          - LIFTED
+        reason:
+          type: string
+        issuedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+    SupportConsent:
+      type: object
+      required:
+      - purpose
+      - granted
+      - recordedAt
+      properties:
+        purpose:
+          type: string
+          enum:
+          - TERMS
+          - PRIVACY
+          - MARKETING
+        granted:
+          type: boolean
+        recordedAt:
+          type: string
+          format: date-time
     UserStatusUpdate:
       type: object
       required:
@@ -11195,6 +11694,8 @@ components:
         status: {type: string, enum: [APPROVED, CANCELED]}
         cardReceiptUrl: {type: [string, "null"]}
         cashReceiptUrl: {type: [string, "null"]}
+        cardBrand: {type: [string, "null"], maxLength: 32}
+        cardLast4: {type: [string, "null"], pattern: "^[0-9]{4}$"}
     FitProfileRequest:
       type: object
       required: [bodyOptIn]

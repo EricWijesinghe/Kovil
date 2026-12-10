@@ -1,9 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { COLOR_STANDARD, matchColorCode, mergeSizeRows, missingMeasurements, sizeMeasureErrors, toInches, TOP_SIZE_REFERENCE } from "./sizeMeasure";
+import { COLOR_STANDARD, colorErrors, conversionFor, matchColorCode, mergeSizeRows, missingMeasurements, sizeMeasureErrors, toInches } from "./sizeMeasure";
 
-describe("size conversion table", () => {
-  it("maps a Korean top size to US, EU, UK and JP references", () => {
-    expect(TOP_SIZE_REFERENCE["66"]).toEqual({ us: "8", eu: "36", uk: "10", jp: "9" });
+const TABLE = [
+  { kr: "44", us: "0–2", eu: "32–34", uk: "4–6", jp: "5–7" },
+  { kr: "66", us: "8–10", eu: "38–40", uk: "10–12", jp: "11–13" },
+];
+
+describe("size conversion lookup", () => {
+  it("finds the server reference row for a Korean size, ranges included", () => {
+    expect(conversionFor("44", TABLE)).toEqual(TABLE[0]);
+    expect(conversionFor(" 66 ", TABLE)?.us).toBe("8–10");
+  });
+
+  it("has no reference for FREE or an unknown size", () => {
+    expect(conversionFor("FREE", TABLE)).toBeUndefined();
+    expect(conversionFor("99", [])).toBeUndefined();
   });
 
   it("converts cm to inches rounded to one decimal", () => {
@@ -48,5 +59,11 @@ describe("colour mapping", () => {
 
   it("keeps the standard list in sync with the backend enum size", () => {
     expect(COLOR_STANDARD).toHaveLength(12);
+  });
+
+  it("blocks an unlinked free colour name and passes once it is linked or blank", () => {
+    expect(colorErrors("", "크림")).toEqual(["colorUnlinked"]);
+    expect(colorErrors("ivory", "크림")).toEqual([]);
+    expect(colorErrors("", "")).toEqual([]);
   });
 });

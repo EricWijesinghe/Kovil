@@ -4,6 +4,7 @@ import com.kovil.shared.error.ProblemException;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.security.Permissions;
 import com.kovil.shared.security.StepUpVerifier;
+import com.kovil.system.FeeRefusalAudit;
 import com.kovil.system.SettingHistory;
 import com.kovil.system.SettingSave;
 import com.kovil.system.SettingSaveResult;
@@ -49,10 +50,13 @@ class SettingsController {
 
   private final SettingsService service;
   private final SettingScheduleService schedules;
+  private final FeeKeyGate feeGate;
 
-  SettingsController(SettingsService service, SettingScheduleService schedules) {
+  SettingsController(
+      SettingsService service, SettingScheduleService schedules, FeeRefusalAudit refusals) {
     this.service = service;
     this.schedules = schedules;
+    this.feeGate = new FeeKeyGate(service, refusals);
   }
 
   @GetMapping
@@ -82,6 +86,7 @@ class SettingsController {
       @PathVariable String key,
       @RequestHeader(value = StepUpVerifier.HEADER, required = false) String stepUpToken,
       @RequestBody SettingUpdate body) {
+    feeGate.check(authentication, key, stepUpToken);
     if (body.value() == null) {
       throw new ProblemException(
           HttpStatus.BAD_REQUEST, SettingsService.VALIDATION, "value required (null resets)");
@@ -103,6 +108,9 @@ class SettingsController {
       @PathVariable String group,
       @RequestHeader(value = StepUpVerifier.HEADER, required = false) String stepUpToken,
       @RequestBody SettingSave body) {
+    if (body.changes() != null) {
+      body.changes().keySet().forEach(key -> feeGate.check(authentication, key, stepUpToken));
+    }
     SettingSaveResult result = service.save(Actor.from(authentication), group, body, stepUpToken);
     return SaveResponse.respond(result);
   }
@@ -115,6 +123,7 @@ class SettingsController {
       @PathVariable String key,
       @RequestParam int to,
       @RequestHeader(value = StepUpVerifier.HEADER, required = false) String stepUpToken) {
+    feeGate.check(authentication, key, stepUpToken);
     SettingSaveResult result = service.rollback(Actor.from(authentication), key, to, stepUpToken);
     return SaveResponse.respond(result);
   }
@@ -122,11 +131,14 @@ class SettingsController {
   @PostMapping("/schedule")
   @PreAuthorize(WRITE)
   ResponseEntity<ScheduleResponse> schedule(
-      Authentication authentication, @RequestBody ScheduleCreate body) {
+      Authentication authentication,
+      @RequestHeader(value = StepUpVerifier.HEADER, required = false) String stepUpToken,
+      @RequestBody ScheduleCreate body) {
     if (body.key() == null || body.value() == null || body.applyAt() == null) {
       throw new ProblemException(
           HttpStatus.BAD_REQUEST, SettingsService.VALIDATION, "key, value, applyAt required");
     }
+    feeGate.check(authentication, body.key(), stepUpToken);
     SettingSchedule row =
         schedules.create(Actor.from(authentication), body.key(), body.value(), body.applyAt());
     return ResponseEntity.status(HttpStatus.CREATED).body(ScheduleResponse.of(row));
