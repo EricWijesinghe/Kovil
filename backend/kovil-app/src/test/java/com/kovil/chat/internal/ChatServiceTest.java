@@ -3,6 +3,7 @@ package com.kovil.chat.internal;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -15,9 +16,11 @@ import com.kovil.audit.AuditWriter;
 import com.kovil.chat.api.ChatDtos;
 import com.kovil.chat.api.ChatDtos.ChatPhotoView;
 import com.kovil.chat.api.ChatDtos.MessageView;
-import com.kovil.chat.api.ChatEvents.AdminJoinedChat;
 import com.kovil.media.api.MediaApi;
 import com.kovil.media.api.MediaPurpose;
+import com.kovil.notify.api.NotifyApi;
+import com.kovil.notify.api.NotifyCategory;
+import com.kovil.notify.api.TemplateKey;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.security.Role;
 import com.kovil.shared.web.ApiException;
@@ -46,8 +49,10 @@ class ChatServiceTest {
   private MediaApi media;
   private TranslationApi translations;
   private ChatService service;
-  private ApplicationEventPublisher events;
-  private AuditWriter audit;
+
+  private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
+  private final AuditWriter audit = mock(AuditWriter.class);
+  private final NotifyApi notify = mock(NotifyApi.class);
   private static final Actor STAFF = new Actor(99L, Set.of(Role.STAFF));
 
   @BeforeEach
@@ -55,16 +60,14 @@ class ChatServiceTest {
     repo = mock(ChatRepository.class);
     media = mock(MediaApi.class);
     translations = mock(TranslationApi.class);
-    events = mock(ApplicationEventPublisher.class);
-    audit = mock(AuditWriter.class);
-    service = new ChatService(repo, events, media, translations, audit);
+    service = new ChatService(repo, events, media, translations, audit, notify);
     when(repo.findThread(threadId))
         .thenReturn(Optional.of(new ChatThread(threadId, BUYER, SELLER)));
-    when(repo.insertMessage(any(), any(), anyLong(), any())).thenReturn(AT);
+    when(repo.insertMessage(any(), any(), anyLong(), any(), anyBoolean())).thenReturn(AT);
   }
 
   private MessageView sellerReply(String body) {
-    return new MessageView(UUID.randomUUID(), threadId, SELLER, body, null, List.of(), false, AT);
+    return new MessageView(UUID.randomUUID(), threadId, SELLER, body, null, List.of(), AT, false);
   }
 
   @Test
@@ -87,7 +90,7 @@ class ChatServiceTest {
   @Test
   void sellerReadsBuyerMessageInKorean() {
     MessageView fromBuyer =
-        new MessageView(UUID.randomUUID(), threadId, BUYER, EN_TEXT, null, List.of(), false, AT);
+        new MessageView(UUID.randomUUID(), threadId, BUYER, EN_TEXT, null, List.of(), AT, false);
     when(repo.listMessages(threadId, ChatService.MESSAGE_LIMIT))
         .thenReturn(List.of(fromBuyer, sellerReply(KO_TEXT)));
     when(translations.translate(EN_TEXT, "ko"))
@@ -163,7 +166,7 @@ class ChatServiceTest {
   void ownMessagesAreNeverTranslated() {
     MessageView mine =
         new MessageView(
-            UUID.randomUUID(), threadId, BUYER, "Is it in stock?", null, List.of(), false, AT);
+            UUID.randomUUID(), threadId, BUYER, "Is it in stock?", null, List.of(), AT, false);
     when(repo.listMessages(threadId, ChatService.MESSAGE_LIMIT)).thenReturn(List.of(mine));
 
     MessageView shown = service.listMessages(BUYER, threadId, "en").getFirst();
@@ -199,7 +202,7 @@ class ChatServiceTest {
   void emptyMessageWithoutPhotosIsRejected() {
     assertThatThrownBy(() -> service.send(BUYER, threadId, "  ", null))
         .isInstanceOf(ApiException.class);
-    verify(repo, never()).insertMessage(any(), any(), anyLong(), any());
+    verify(repo, never()).insertMessage(any(), any(), anyLong(), any(), anyBoolean());
   }
 
   @Test
@@ -215,39 +218,69 @@ class ChatServiceTest {
 
     assertThatThrownBy(() -> service.send(BUYER, threadId, "hi", List.of(photo)))
         .isInstanceOf(ApiException.class);
-    verify(repo, never()).insertMessage(any(), any(), anyLong(), any());
+    verify(repo, never()).insertMessage(any(), any(), anyLong(), any(), anyBoolean());
   }
 
   @Test
-  void firstAdminPostJoinsTheThreadAndTellsTheSeller() {
-    when(repo.hasAdminMessage(threadId)).thenReturn(false);
-    when(repo.insertAdminMessage(any(), any(), anyLong(), any())).thenReturn(AT);
+  void anyAppLocaleIsPassedToTranslation() {
+    when(repo.listMessages(threadId, ChatService.MESSAGE_LIMIT))
+        .thenReturn(List.of(sellerReply(EN_TEXT)));
+    when(translations.translate(EN_TEXT, "ja"))
+        .thenReturn(new TranslationResult("黒は12月12日に再入荷します。", Outcome.TRANSLATED));
 
-    MessageView sent = service.sendAsAdmin(STAFF, threadId, "We are looking into it.");
+    MessageView shown = service.listMessages(BUYER, threadId, "ja").getFirst();
+
+    assertThat(shown.body()).isEqualTo("黒は12月12日に再入荷します。");
+    verify(translations).translate(EN_TEXT, "ja");
+  }
+
+  @Test
+  void adminReplyNeedsAnEscalatedThread() {
+    when(repo.isDelayed(threadId)).thenReturn(false);
+
+    assertThatThrownBy(() -> service.adminReply(STAFF, threadId, "Hello from Kovil"))
+        .isInstanceOf(ApiException.class);
+    verify(repo, never()).insertMessage(any(), any(), anyLong(), any(), anyBoolean());
+  }
+
+  @Test
+  void adminReplyIsStoredAsAdminAndShownAsAdmin() {
+    when(repo.isDelayed(threadId)).thenReturn(true);
+
+    MessageView sent = service.adminReply(STAFF, threadId, "  We are looking into it.  ");
 
     assertThat(sent.fromAdmin()).isTrue();
-    verify(events).publishEvent(new AdminJoinedChat(threadId, SELLER, 99L, AT));
+    assertThat(sent.body()).isEqualTo("We are looking into it.");
+    assertThat(sent.senderId()).isEqualTo(99L);
+    verify(repo).insertMessage(sent.id(), threadId, 99L, "We are looking into it.", true);
+    verify(notify)
+        .enqueue(
+            eq(SELLER), eq(NotifyCategory.SERVICE), eq(TemplateKey.SELLER_ADMIN_JOINED), any());
     verify(audit).append(any(AuditEvent.class));
   }
 
   @Test
-  void laterAdminPostsDoNotRepeatTheJoinEvent() {
+  void laterAdminRepliesDoNotRepeatTheJoinNotice() {
+    when(repo.isDelayed(threadId)).thenReturn(true);
     when(repo.hasAdminMessage(threadId)).thenReturn(true);
-    when(repo.insertAdminMessage(any(), any(), anyLong(), any())).thenReturn(AT);
 
-    service.sendAsAdmin(STAFF, threadId, "Update: refund issued.");
+    service.adminReply(STAFF, threadId, "Update: refund issued.");
 
-    verify(events, never()).publishEvent(any(AdminJoinedChat.class));
+    verify(notify, never()).enqueue(anyLong(), any(), eq(TemplateKey.SELLER_ADMIN_JOINED), any());
+    verify(audit).append(any(AuditEvent.class));
   }
 
   @Test
-  void adminCannotPostIntoAThreadThatDoesNotExist() {
-    UUID missing = UUID.randomUUID();
-    when(repo.findThread(missing)).thenReturn(Optional.empty());
+  void adminListingIsRawAndNeedsAnEscalatedThread() {
+    MessageView row =
+        new MessageView(UUID.randomUUID(), threadId, SELLER, KO_TEXT, null, List.of(), AT, false);
+    when(repo.isDelayed(threadId)).thenReturn(true);
+    when(repo.listMessages(threadId, ChatService.MESSAGE_LIMIT)).thenReturn(List.of(row));
 
-    assertThatThrownBy(() -> service.sendAsAdmin(STAFF, missing, "hello"))
-        .isInstanceOf(ApiException.class);
-    verify(repo, never()).insertAdminMessage(any(), any(), anyLong(), any());
-    verify(audit, never()).append(any());
+    MessageView shown = service.listEscalatedMessages(threadId).getFirst();
+
+    assertThat(shown.body()).isEqualTo(KO_TEXT);
+    assertThat(shown.originalBody()).isNull();
+    verify(translations, never()).translate(any(), any());
   }
 }

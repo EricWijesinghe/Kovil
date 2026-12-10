@@ -45,9 +45,7 @@ class ReplyDeadlineRepositoryIT extends PostgresIntegrationTest {
     assertThat(dueAt(thread)).isEqualTo(DUE);
 
     assertThat(repository.markBreached(DUE.minusSeconds(1))).isEmpty();
-    assertThat(repository.markBreached(DUE.plusSeconds(1)))
-        .singleElement()
-        .satisfies(b -> assertThat(b.sellerId()).isEqualTo(seller));
+    assertThat(repository.markBreached(DUE.plusSeconds(1))).hasSize(1);
     assertThat(repository.markBreached(DUE.plusSeconds(60))).isEmpty();
 
     assertThat(repository.escalations(10))

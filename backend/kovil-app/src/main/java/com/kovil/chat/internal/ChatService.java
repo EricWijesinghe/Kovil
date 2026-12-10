@@ -6,11 +6,13 @@ import com.kovil.chat.api.ChatDtos.ChatPhotoView;
 import com.kovil.chat.api.ChatDtos.MessageView;
 import com.kovil.chat.api.ChatDtos.OpenThreadRequest;
 import com.kovil.chat.api.ChatDtos.ThreadView;
-import com.kovil.chat.api.ChatEvents.AdminJoinedChat;
 import com.kovil.chat.api.ChatEvents.MessageSent;
 import com.kovil.chat.api.ChatEvents.ThreadOpened;
 import com.kovil.media.api.MediaApi;
 import com.kovil.media.api.MediaPurpose;
+import com.kovil.notify.api.NotifyApi;
+import com.kovil.notify.api.NotifyCategory;
+import com.kovil.notify.api.TemplateKey;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.web.ApiException;
@@ -43,25 +45,32 @@ public class ChatService {
   /** Real user ids are positive, so a staff reader never counts as a message sender. */
   static final long STAFF_READER_ID = 0L;
 
-  static final Set<String> READER_LOCALES = Set.of("en", "ko");
+  /** ADR-029: the 21 app locales. Chat text is translated for any of them. */
+  static final Set<String> READER_LOCALES =
+      Set.of(
+          "en", "ko", "ne", "bn", "si", "ru", "uz", "ur", "hi", "zh-Hans", "vi", "th", "id", "tl",
+          "km", "my", "mn", "ja", "kk", "ky", "ar");
 
   private final ChatRepository repo;
   private final ApplicationEventPublisher events;
   private final MediaApi media;
   private final TranslationApi translations;
   private final AuditWriter audit;
+  private final NotifyApi notify;
 
   ChatService(
       ChatRepository repo,
       ApplicationEventPublisher events,
       MediaApi media,
       TranslationApi translations,
-      AuditWriter audit) {
+      AuditWriter audit,
+      NotifyApi notify) {
+    this.audit = audit;
+    this.notify = notify;
     this.repo = repo;
     this.events = events;
     this.media = media;
     this.translations = translations;
-    this.audit = audit;
   }
 
   /** C-32: the newest-message preview is translated for the reader, like the bubbles. */
@@ -137,12 +146,74 @@ public class ChatService {
       media.requireReadyOwned(senderId, MediaPurpose.CHAT, photoIds);
     }
     UUID messageId = Ids.newUuidV7();
-    Instant sentAt = repo.insertMessage(messageId, threadId, senderId, body);
+    Instant sentAt = repo.insertMessage(messageId, threadId, senderId, body, false);
     repo.insertPhotos(messageId, photoIds);
     events.publishEvent(
         new MessageSent(threadId, messageId, senderId, thread.counterpartOf(senderId), sentAt));
     return new MessageView(
-        messageId, threadId, senderId, body, null, photoViews(photoIds), false, sentAt);
+        messageId, threadId, senderId, body, null, photoViews(photoIds), sentAt, false);
+  }
+
+  /** C-34: the admin sees the raw thread (no translation) once the sweep escalated it. */
+  @Transactional(readOnly = true)
+  public List<MessageView> listEscalatedMessages(UUID threadId) {
+    requireEscalated(threadId);
+    List<MessageView> rows = repo.listMessages(threadId, MESSAGE_LIMIT);
+    Map<UUID, List<ChatPhotoView>> photos =
+        photosByMessage(rows.stream().map(MessageView::id).toList());
+    return rows.stream()
+        .map(
+            row ->
+                new MessageView(
+                    row.id(),
+                    row.threadId(),
+                    row.senderId(),
+                    row.body(),
+                    null,
+                    photos.getOrDefault(row.id(), List.of()),
+                    row.createdAt(),
+                    row.fromAdmin()))
+        .toList();
+  }
+
+  /**
+   * C-34: admin reply in an escalated thread, shown as the black admin bubble. No MessageSent
+   * event: the reply clock tracks seller replies only, so an admin message must not start one.
+   */
+  @Transactional
+  public MessageView adminReply(Actor actor, UUID threadId, String rawBody) {
+    long adminId = actor.userId();
+    requireEscalated(threadId);
+    ChatThread thread = repo.findThread(threadId).orElseThrow(ChatService::notFound);
+    String body = ChatMessageBody.normalize(rawBody, false);
+    boolean firstJoin = !repo.hasAdminMessage(threadId);
+    UUID messageId = Ids.newUuidV7();
+    Instant sentAt = repo.insertMessage(messageId, threadId, adminId, body, true);
+    if (firstJoin) {
+      // S-30: the seller is told Kovil support joined the thread.
+      notify.enqueue(
+          thread.sellerId(),
+          NotifyCategory.SERVICE,
+          TemplateKey.SELLER_ADMIN_JOINED,
+          Map.of("threadId", threadId.toString()));
+    }
+    audit.append(
+        new AuditEvent(
+            adminId,
+            actor.highestRole().orElse(null),
+            "chat.admin.message",
+            "chat_thread",
+            threadId.toString(),
+            null,
+            null,
+            "{\"messageId\":\"" + messageId + "\"}"));
+    return new MessageView(messageId, threadId, adminId, body, null, List.of(), sentAt, true);
+  }
+
+  private void requireEscalated(UUID threadId) {
+    if (!repo.isDelayed(threadId)) {
+      throw notFound();
+    }
   }
 
   /** Photos per message with signed URLs; one media lookup for the whole page. */
@@ -179,8 +250,8 @@ public class ChatService {
           row.body(),
           null,
           rowPhotos,
-          row.fromAdmin(),
-          row.createdAt());
+          row.createdAt(),
+          row.fromAdmin());
     }
     String shown = translatedOrOriginal(row.body(), locale);
     boolean translated = !shown.equals(row.body());
@@ -191,8 +262,8 @@ public class ChatService {
         translated ? shown : row.body(),
         translated ? row.body() : null,
         rowPhotos,
-        row.fromAdmin(),
-        row.createdAt());
+        row.createdAt(),
+        row.fromAdmin());
   }
 
   private ThreadView withPreview(ThreadView thread, long readerId, String locale) {
@@ -220,35 +291,6 @@ public class ChatService {
         result.outcome() == TranslationResult.Outcome.TRANSLATED
             || result.outcome() == TranslationResult.Outcome.CACHED;
     return translated ? result.text() : body;
-  }
-
-  /**
-   * Kovil support posts into a thread it joined (S-30, A-15): flagged from_admin so both apps show
-   * the Kovil Support label, and audit-logged. The first post tells the seller support joined.
-   * Admin posts do not start the seller reply clock.
-   */
-  @Transactional
-  public MessageView sendAsAdmin(Actor actor, UUID threadId, String rawBody) {
-    long adminId = actor.userId();
-    ChatThread thread = repo.findThread(threadId).orElseThrow(ChatService::notFound);
-    String body = ChatMessageBody.normalize(rawBody, false);
-    boolean firstJoin = !repo.hasAdminMessage(threadId);
-    UUID messageId = Ids.newUuidV7();
-    Instant sentAt = repo.insertAdminMessage(messageId, threadId, adminId, body);
-    if (firstJoin) {
-      events.publishEvent(new AdminJoinedChat(threadId, thread.sellerId(), adminId, sentAt));
-    }
-    audit.append(
-        new AuditEvent(
-            adminId,
-            actor.highestRole().orElse(null),
-            "chat.admin.message",
-            "chat_thread",
-            threadId.toString(),
-            null,
-            null,
-            "{\"messageId\":\"" + messageId + "\"}"));
-    return new MessageView(messageId, threadId, adminId, body, null, List.of(), true, sentAt);
   }
 
   @Transactional

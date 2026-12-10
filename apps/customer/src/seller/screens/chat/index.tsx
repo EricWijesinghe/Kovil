@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { listChatMessages, sendChatMessage, type ChatMessageView } from "../../../api/sellerChat";
-import { DEMO, USE_MOCK } from "../../../api/config";
 import { useT } from "../../../i18n";
 import { useSession } from "../../../session/SessionProvider";
 import { useSellerStrings } from "../../sellerStrings";
@@ -30,10 +29,6 @@ export default function SellerChatScreen() {
 
   const load = () => {
     if (!token) return;
-    if (USE_MOCK && !DEMO) {
-      setState({ status: "ready", items: [] });
-      return;
-    }
     setState({ status: "loading" });
     listChatMessages(token, threadId, SELLER_CHAT_LANG)
       .then((items) => setState({ status: "ready", items }))

@@ -1,6 +1,6 @@
 package com.kovil.chat.api;
 
-import com.kovil.chat.api.ChatDtos.AdminMessageRequest;
+import com.kovil.chat.api.ChatDtos.AdminReplyRequest;
 import com.kovil.chat.api.ChatDtos.MessageView;
 import com.kovil.chat.internal.ChatService;
 import com.kovil.chat.internal.ReplyDeadlineService;
@@ -21,9 +21,9 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Staff chat oversight: the overdue-reply queue (C-34), history of any thread or order for join and
- * claim mediation (A-15, A-16), and the one path for staff to post into a joined thread (S-30).
- * Staff posts are flagged from_admin, shown as Kovil Support in both apps, and audit-logged.
+ * Staff chat oversight: the overdue-reply queue (C-34), the admin join (read and reply inside an
+ * escalated thread only, C-34) and read-only history of any thread or order for claim mediation
+ * (A-15, A-16).
  */
 @RestController
 @RequestMapping("/v1/admin/chat")
@@ -55,15 +55,14 @@ public class ChatEscalationController {
     return chat.adminMessages(threadId, lang);
   }
 
-  /** Post into the joined thread as Kovil Support; same permission as the join view. */
   @PostMapping("/escalations/{threadId}/messages")
   @ResponseStatus(HttpStatus.CREATED)
-  @PreAuthorize(READ)
-  public MessageView post(
+  @PreAuthorize("hasAuthority('" + ChatPermissions.ADMIN_WRITE + "')")
+  public MessageView reply(
       Authentication authentication,
       @PathVariable("threadId") UUID threadId,
-      @Valid @RequestBody AdminMessageRequest request) {
-    return chat.sendAsAdmin(Actor.from(authentication), threadId, request.body());
+      @Valid @RequestBody AdminReplyRequest request) {
+    return chat.adminReply(Actor.from(authentication), threadId, request.body());
   }
 
   /** Claim history: every thread on the order, same translation rule as the join view. */

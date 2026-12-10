@@ -16,6 +16,7 @@
   "chat.room.seeOriginal": "See original",
   "chat.room.hideOriginal": "Hide original",
   "chat.room.originalLabel": "Original",
+  "chat.room.adminLabel": "Kovil",
   "chat.room.composeLabel": "Message",
   "chat.room.composePlaceholder": "Type a message",
   "chat.room.send": "Send"

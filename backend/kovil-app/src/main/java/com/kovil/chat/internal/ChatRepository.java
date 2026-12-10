@@ -125,8 +125,8 @@ class ChatRepository {
   List<MessageView> listMessages(UUID threadId, int limit) {
     return jdbc.sql(
             """
-            SELECT id, thread_id, sender_id, body, from_admin, created_at FROM (
-              SELECT id, thread_id, sender_id, body, from_admin, created_at, seq FROM chat_message
+            SELECT id, thread_id, sender_id, body, created_at, from_admin FROM (
+              SELECT id, thread_id, sender_id, body, created_at, from_admin, seq FROM chat_message
               WHERE thread_id = :threadId ORDER BY seq DESC LIMIT :limit) newest
             ORDER BY seq
             """)
@@ -141,8 +141,8 @@ class ChatRepository {
                     rs.getString("body"),
                     null,
                     List.of(),
-                    rs.getBoolean("from_admin"),
-                    toInstant(rs.getTimestamp("created_at"))))
+                    toInstant(rs.getTimestamp("created_at")),
+                    rs.getBoolean("from_admin")))
         .list();
   }
 
@@ -183,16 +183,6 @@ class ChatRepository {
     }
   }
 
-  /** Inserts the message and bumps the thread's last_message_at in the same statement set. */
-  Instant insertMessage(UUID messageId, UUID threadId, long senderId, String body) {
-    return insert(messageId, threadId, senderId, body, false);
-  }
-
-  /** Kovil staff post in a thread they joined. Shown with the Kovil Support label. */
-  Instant insertAdminMessage(UUID messageId, UUID threadId, long adminId, String body) {
-    return insert(messageId, threadId, adminId, body, true);
-  }
-
   boolean hasAdminMessage(UUID threadId) {
     return Boolean.TRUE.equals(
         jdbc.sql(
@@ -202,17 +192,19 @@ class ChatRepository {
             .single());
   }
 
-  private Instant insert(UUID messageId, UUID threadId, long senderId, String body, boolean admin) {
+  /** Inserts the message and bumps the thread's last_message_at in the same statement set. */
+  Instant insertMessage(
+      UUID messageId, UUID threadId, long senderId, String body, boolean fromAdmin) {
     jdbc.sql(
             """
             INSERT INTO chat_message (id, thread_id, sender_id, body, from_admin)
-            VALUES (:id, :threadId, :senderId, :body, :admin)
+            VALUES (:id, :threadId, :senderId, :body, :fromAdmin)
             """)
         .param("id", messageId)
         .param("threadId", threadId)
         .param("senderId", senderId)
         .param("body", body)
-        .param("admin", admin)
+        .param("fromAdmin", fromAdmin)
         .update();
     Timestamp sentAt =
         jdbc.sql(
@@ -253,6 +245,15 @@ class ChatRepository {
     return jdbc.sql("SELECT EXISTS (SELECT 1 FROM products WHERE id = :p AND seller_id = :s)")
         .param("p", productId)
         .param("s", sellerId)
+        .query(Boolean.class)
+        .single();
+  }
+
+  /** C-34: admin may only join a thread the reply-deadline sweep has escalated. */
+  boolean isDelayed(UUID threadId) {
+    return jdbc.sql(
+            "SELECT EXISTS (SELECT 1 FROM chat_thread WHERE id = :t AND delayed_at IS NOT NULL)")
+        .param("t", threadId)
         .query(Boolean.class)
         .single();
   }

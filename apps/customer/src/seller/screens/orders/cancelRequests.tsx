@@ -2,7 +2,6 @@ import { Button, Empty, Failed, Field, GlassCard, ListSkeleton, Screen, Txt, col
 import { useEffect, useState } from "react";
 import { approveSellerCancelRequest, listSellerCancelRequests, rejectSellerCancelRequest } from "../../../api/commerce";
 import type { SellerCancelRequest } from "../../../api/commerceTypes";
-import { DEMO, USE_MOCK } from "../../../api/config";
 import { useT } from "../../../i18n";
 import { useSession } from "../../../session/SessionProvider";
 import { useSellerStrings } from "../../sellerStrings";
@@ -23,10 +22,6 @@ export default function SellerCancelRequests() {
 
   const load = () => {
     if (!token) return;
-    if (USE_MOCK && !DEMO) {
-      setState({ status: "ready", items: [] });
-      return;
-    }
     listSellerCancelRequests(token)
       .then((items) => setState({ status: "ready", items }))
       .catch(() => setState({ status: "error" }));

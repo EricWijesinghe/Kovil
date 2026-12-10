@@ -2,24 +2,28 @@ package com.kovil.chat.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.kovil.chat.api.BusinessCalendar;
 import com.kovil.chat.api.ChatEvents.MessageSent;
-import com.kovil.chat.api.ChatEvents.ReplyDeadlineBreached;
+import com.kovil.notify.api.NotifyApi;
+import com.kovil.notify.api.NotifyCategory;
+import com.kovil.notify.api.TemplateKey;
 import java.time.Instant;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.context.ApplicationEventPublisher;
 
 class ReplyDeadlineServiceTest {
 
@@ -32,13 +36,13 @@ class ReplyDeadlineServiceTest {
 
   private ReplyDeadlineRepository repo;
   private ReplyDeadlineService service;
-  private ApplicationEventPublisher events;
+  private NotifyApi notify;
 
   @BeforeEach
   void setUp() {
     repo = mock(ReplyDeadlineRepository.class);
-    events = mock(ApplicationEventPublisher.class);
-    service = new ReplyDeadlineService(repo, CALENDAR, events, 24);
+    notify = mock(NotifyApi.class);
+    service = new ReplyDeadlineService(repo, CALENDAR, 24, notify);
   }
 
   @Test
@@ -59,13 +63,35 @@ class ReplyDeadlineServiceTest {
   @Test
   void sweepReportsHowManyThreadsBreached() {
     Instant now = Instant.parse("2026-12-10T00:00:00Z");
-    when(repo.markBreached(now))
-        .thenReturn(
-            List.of(
-                new ReplyDeadlineRepository.Breach(UUID.randomUUID(), 1L),
-                new ReplyDeadlineRepository.Breach(UUID.randomUUID(), 2L),
-                new ReplyDeadlineRepository.Breach(UUID.randomUUID(), 3L)));
+    when(repo.markBreached(now)).thenReturn(List.of(breach(BUYER), breach(BUYER), breach(7L)));
     assertThat(service.escalateBreaches(now)).isEqualTo(3);
-    verify(events, times(3)).publishEvent(any(ReplyDeadlineBreached.class));
+  }
+
+  @Test
+  void breachNotifiesEachBuyerWithServiceNotice() {
+    Instant now = Instant.parse("2026-12-10T00:00:00Z");
+    when(repo.markBreached(now)).thenReturn(List.of(breach(BUYER), breach(7L)));
+
+    service.escalateBreaches(now);
+
+    verify(notify, times(2))
+        .enqueue(
+            eq(SELLER), eq(NotifyCategory.SERVICE), eq(TemplateKey.SELLER_REPLY_OVERDUE), any());
+
+    verify(notify).enqueue(BUYER, NotifyCategory.SERVICE, TemplateKey.CHAT_ESCALATED, Map.of());
+    verify(notify).enqueue(7L, NotifyCategory.SERVICE, TemplateKey.CHAT_ESCALATED, Map.of());
+  }
+
+  @Test
+  void noBreachNoNotice() {
+    Instant now = Instant.parse("2026-12-10T00:00:00Z");
+    when(repo.markBreached(now)).thenReturn(List.of());
+
+    assertThat(service.escalateBreaches(now)).isZero();
+    verify(notify, never()).enqueue(anyLong(), any(), any(), any());
+  }
+
+  private static ReplyDeadlineRepository.Breach breach(long buyerId) {
+    return new ReplyDeadlineRepository.Breach(THREAD, buyerId, SELLER);
   }
 }

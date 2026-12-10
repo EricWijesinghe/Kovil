@@ -4,11 +4,13 @@ import com.kovil.chat.api.BusinessCalendar;
 import com.kovil.chat.api.BusinessHours;
 import com.kovil.chat.api.ChatEscalationView;
 import com.kovil.chat.api.ChatEvents.MessageSent;
-import com.kovil.chat.api.ChatEvents.ReplyDeadlineBreached;
+import com.kovil.notify.api.NotifyApi;
+import com.kovil.notify.api.NotifyCategory;
+import com.kovil.notify.api.TemplateKey;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,18 +26,18 @@ public class ReplyDeadlineService {
 
   private final ReplyDeadlineRepository repo;
   private final BusinessCalendar calendar;
-  private final ApplicationEventPublisher events;
   private final long responseBusinessHours;
+  private final NotifyApi notify;
 
   ReplyDeadlineService(
       ReplyDeadlineRepository repo,
       BusinessCalendar calendar,
-      ApplicationEventPublisher events,
-      @Value("${kovil.chat.deadline.response-business-hours:24}") long responseBusinessHours) {
+      @Value("${kovil.chat.deadline.response-business-hours:24}") long responseBusinessHours,
+      NotifyApi notify) {
     this.repo = repo;
     this.calendar = calendar;
-    this.events = events;
     this.responseBusinessHours = responseBusinessHours;
+    this.notify = notify;
   }
 
   /** Runs inside the sending transaction, so the clock and the message commit together. */
@@ -45,12 +47,19 @@ public class ReplyDeadlineService {
     repo.applyMessage(event.threadId(), event.senderId(), dueAt);
   }
 
-  /** Scheduled sweep. Returns the number of threads newly marked delayed. */
+  /** Scheduled sweep. Marks breaches and tells each buyer. Returns the number newly delayed. */
   @Transactional
   public int escalateBreaches(Instant now) {
     List<ReplyDeadlineRepository.Breach> breaches = repo.markBreached(now);
     for (ReplyDeadlineRepository.Breach breach : breaches) {
-      events.publishEvent(new ReplyDeadlineBreached(breach.threadId(), breach.sellerId(), now));
+      notify.enqueue(
+          breach.buyerId(), NotifyCategory.SERVICE, TemplateKey.CHAT_ESCALATED, Map.of());
+      // S-31: the seller is told the reply window ran out.
+      notify.enqueue(
+          breach.sellerId(),
+          NotifyCategory.SERVICE,
+          TemplateKey.SELLER_REPLY_OVERDUE,
+          Map.of("threadId", breach.threadId().toString()));
     }
     return breaches.size();
   }

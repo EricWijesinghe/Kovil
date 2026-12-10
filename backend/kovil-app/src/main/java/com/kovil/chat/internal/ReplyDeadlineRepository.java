@@ -39,18 +39,23 @@ class ReplyDeadlineRepository {
   }
 
   /** One thread whose seller reply clock just ran out. */
-  record Breach(UUID threadId, long sellerId) {}
+  record Breach(UUID threadId, long buyerId, long sellerId) {}
 
-  /** Marks every running clock whose due time has passed. Returns the threads newly breached. */
+  /** Marks every running clock whose due time has passed. Returns each new breach. */
   List<Breach> markBreached(Instant now) {
     return jdbc.sql(
             """
             UPDATE chat_thread SET delayed_at = :now
             WHERE reply_due_at <= :now AND delayed_at IS NULL
-            RETURNING id, seller_id
+            RETURNING id, buyer_id, seller_id
             """)
         .param("now", Timestamp.from(now))
-        .query((rs, n) -> new Breach(rs.getObject("id", UUID.class), rs.getLong("seller_id")))
+        .query(
+            (rs, n) ->
+                new Breach(
+                    rs.getObject("id", UUID.class),
+                    rs.getLong("buyer_id"),
+                    rs.getLong("seller_id")))
         .list();
   }
 

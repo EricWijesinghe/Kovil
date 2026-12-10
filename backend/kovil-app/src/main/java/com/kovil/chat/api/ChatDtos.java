@@ -24,8 +24,6 @@ public final class ChatDtos {
   public record OpenThreadRequest(@NotNull Long sellerId, Long productId, UUID orderId) {}
 
   /** Text, photos, or both. The service rejects a message with neither. */
-  public record AdminMessageRequest(@NotBlank @Size(max = MAX_BODY_LENGTH) String body) {}
-
   public record SendMessageRequest(
       @Size(max = MAX_BODY_LENGTH) String body, @Size(max = MAX_PHOTOS) List<UUID> photoIds) {}
 
@@ -61,7 +59,9 @@ public final class ChatDtos {
       String body,
       String originalBody,
       List<ChatPhotoView> photos,
-      /** Posted by Kovil staff after joining the thread. The UI shows the Kovil Support label. */
-      boolean fromAdmin,
-      Instant createdAt) {}
+      Instant createdAt,
+      boolean fromAdmin) {}
+
+  /** C-34: Kovil admin reply in an escalated thread. Text only. */
+  public record AdminReplyRequest(@NotBlank @Size(max = MAX_BODY_LENGTH) String body) {}
 }

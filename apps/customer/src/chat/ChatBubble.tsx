@@ -1,9 +1,8 @@
 import { Image } from "expo-image";
-import { Badge, color, GlassCard, Press, space, Txt } from "@kovil/ui";
+import { color, GlassCard, Press, space, Txt } from "@kovil/ui";
 import { StyleSheet, View } from "react-native";
 import type { ChatMessageView } from "../api/sellerChat";
 import { useT } from "../i18n";
-import { ADMIN_LABEL_KEY, isAdminMessage } from "../seller/chat";
 
 /** Speech bubble: own messages black on the right, the other party grey on the left (C-32). */
 export function ChatBubble({ message, mine, showOriginal, onToggleOriginal }: {
@@ -11,10 +10,15 @@ export function ChatBubble({ message, mine, showOriginal, onToggleOriginal }: {
 }) {
   const { t } = useT();
   const translated = message.originalBody !== null;
+  const admin = message.fromAdmin;
   return (
     <View style={[styles.row, mine ? styles.end : styles.start]}>
       <View style={[styles.bubble, mine ? styles.mine : styles.theirs]}>
-        {isAdminMessage(message) ? <Badge label={t(ADMIN_LABEL_KEY)} /> : null}
+        {admin ? (
+          <View style={styles.adminLabel} accessibilityRole="text">
+            <Txt variant="caption" style={styles.onMine}>{t("chat.room.adminLabel")}</Txt>
+          </View>
+        ) : null}
         {message.photos.map((p) => p.url ? (
           <Image key={p.mediaId} source={{ uri: p.url }} style={styles.photo} contentFit="cover" accessibilityLabel={t("buyerChat.photoAlt")} />
         ) : null)}
@@ -43,5 +47,6 @@ const styles = StyleSheet.create({
   mine: { backgroundColor: color.action.bg },
   theirs: { backgroundColor: color.surface.calm.bg },
   onMine: { color: color.action.onBg },
+  adminLabel: { alignSelf: "flex-start", backgroundColor: color.action.bg, borderRadius: 4, paddingHorizontal: space.xs, paddingVertical: 2 },
   photo: { width: 160, height: 160, borderRadius: 8 },
 });
