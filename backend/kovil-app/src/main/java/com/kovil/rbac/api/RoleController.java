@@ -48,7 +48,13 @@ class RoleController {
   @PreAuthorize(GRANT)
   void replace(Authentication authentication, @PathVariable UUID id, @RequestBody RoleGrant body) {
     Role next = RequestParams.required(body.role(), "role required");
-    Optional<StaffPreset> preset = parsePreset(body.staffPreset());
+    Optional<StaffPreset> preset;
+    try {
+      preset = StaffPreset.parse(body.staffPreset());
+    } catch (IllegalArgumentException e) {
+      throw new ApiException(
+          HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED, "unknown staffPreset");
+    }
     if (preset.isPresent() && next != Role.STAFF) {
       throw new ApiException(
           HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED, "staffPreset needs role STAFF");
@@ -65,13 +71,4 @@ class RoleController {
 
   /** staffPreset is optional: REVIEW or CS, only with role STAFF. Absent clears the preset. */
   record RoleGrant(Role role, String staffPreset) {}
-
-  private static Optional<StaffPreset> parsePreset(String value) {
-    try {
-      return StaffPreset.parse(value);
-    } catch (IllegalArgumentException e) {
-      throw new ApiException(
-          HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED, "unknown staffPreset");
-    }
-  }
 }
