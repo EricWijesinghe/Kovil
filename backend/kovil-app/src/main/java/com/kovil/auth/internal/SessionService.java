@@ -69,7 +69,7 @@ public class SessionService {
   AuthDtos.Session startEnrollment(UserAccount user, ClientInfo info) {
     String access = tokens.issueEnrollment(user.publicId(), Ids.newUuidV7());
     events.record(user.id(), LoginEvents.Method.EMAIL_OTP, LoginEvents.Outcome.SUCCESS, info);
-    return new AuthDtos.Session(access, null, UserDtos.toMe(user));
+    return new AuthDtos.Session(access, null, UserDtos.toMe(user, null));
   }
 
   public AuthDtos.Session refresh(String raw, ClientInfo info) {
