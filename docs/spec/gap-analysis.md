@@ -125,6 +125,8 @@ No issue yet: the spec does not define the figure, so no implementation is inven
 |---|---|---|---|---|
 | A-DASH-01 | S | Admin dashboard help-request card sub-line "판매자 거절 이의 N" (seller rejection objections): no appeal or objection data model exists in the schema | none (needs product decision) | design-screens a-dash (prototype a-dash KPI "도움 요청 클레임") |
 
+Resolved in PR #789: A-PAYFEE-01 (PG 계약 요율 column). The Toss contract rate is a non-secret setting `fees.pg.tossContractRateBp` (basis points as digits, empty = not set), written through `PUT /v1/admin/fee-policies/pg-contract-rate` (FEE_POLICY_MANAGE + step-up; audited by the settings writer). The 결제수수료 table shows it on every payment-method row, or "-" when not set. Open: the prototype shows a rate per payment method; one Toss rate cannot fill three rows without a per-method key.
+
 ## Conflicts and resolutions
 
 Each conflict is resolved in docs/00-decisions.md (ADR-064 to ADR-086; ADR-055 to ADR-061 already cover commission, admin roles, seller 2FA, shipping fees, chat ownership, solution channel, ads).

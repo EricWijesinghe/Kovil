@@ -14,9 +14,21 @@ class AdminBundleMatrixTest {
 
   private final Map<Role, Set<String>> grants = MigrationSeeds.grants();
 
+  /**
+   * V10224: FINANCE may also propose and approve payouts and refunds (maker-checker stays
+   * server-side).
+   */
   @Test
-  void financeBundleHoldsOnlyFinanceAccess() {
-    assertThat(grants.get(Role.FINANCE)).containsExactly(FINANCE_ACCESS);
+  void financeBundleHoldsFinanceAccessAndSettlementAuthority() {
+    assertThat(grants.get(Role.FINANCE))
+        .containsExactlyInAnyOrder(
+            FINANCE_ACCESS,
+            "payout:propose",
+            "payout:approve",
+            "finance:payment:read",
+            "finance:payment:refund",
+            "finance:refund:read",
+            "finance:settlement:read");
   }
 
   @Test

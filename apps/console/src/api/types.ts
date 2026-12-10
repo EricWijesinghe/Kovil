@@ -366,6 +366,9 @@ export type FeeVersion = {
 export type PaymentFeeMethod = "OVERSEAS_CARD" | "DOMESTIC_CARD" | "BANK_TRANSFER";
 
 /** Payment-method (PG charge) version (A-09). */
+/** PG contract rate in bp from the settings registry; null when not set. */
+export type PgContractRate = { rateBp: number | null };
+
 export type PaymentFee = {
   id: string;
   method: PaymentFeeMethod;

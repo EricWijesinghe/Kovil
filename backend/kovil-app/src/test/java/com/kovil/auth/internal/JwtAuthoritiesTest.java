@@ -69,6 +69,14 @@ class JwtAuthoritiesTest {
   }
 
   @Test
+  void financeProposesAndApprovesPayoutsButCannotWriteCriticalSettings() {
+    Set<String> auth = authoritiesFor("FINANCE");
+
+    assertThat(auth).contains("ROLE_FINANCE", "payout:propose", "payout:approve");
+    assertThat(auth).doesNotContain("setting:critical:write");
+  }
+
+  @Test
   void developerHoldsCriticalSettingWrite() {
     assertThat(authoritiesFor("DEVELOPER")).contains("setting:critical:write");
   }
