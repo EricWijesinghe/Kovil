@@ -152,17 +152,27 @@ class OrderRepository {
   }
 
   /** Buyer cancel request awaiting the seller's decision. */
-  record CancelRequestRow(UUID id, UUID orderId, String reasonCode, Instant requestedAt) {}
+  /** shipped: the seller's group (or any of its lines) already carries a tracking number. */
+  record CancelRequestRow(
+      UUID id, UUID orderId, String reasonCode, Instant requestedAt, boolean shipped) {}
 
   private static final String CANCEL_REQUEST_COLUMNS =
-      "r.id, r.order_id, r.reason_code, r.requested_at";
+      "r.id, r.order_id, r.reason_code, r.requested_at,"
+          + " (so.tracking_no IS NOT NULL OR EXISTS (SELECT 1 FROM order_lines ol"
+          + "   WHERE ol.seller_order_id = so.id AND ol.tracking_no IS NOT NULL)) AS shipped";
+
+  /** The requesting seller's group on the request's order. */
+  private static final String CANCEL_REQUEST_FROM =
+      " FROM order_cancel_request r JOIN seller_orders so"
+          + " ON so.order_id = r.order_id AND so.seller_id = :seller";
 
   private static CancelRequestRow cancelRequestRow(ResultSet rs, int n) throws SQLException {
     return new CancelRequestRow(
         rs.getObject("id", UUID.class),
         rs.getObject("order_id", UUID.class),
         rs.getString("reason_code"),
-        rs.getTimestamp("requested_at").toInstant());
+        rs.getTimestamp("requested_at").toInstant(),
+        rs.getBoolean("shipped"));
   }
 
   boolean hasPendingCancelRequest(UUID orderId) {
@@ -190,9 +200,8 @@ class OrderRepository {
     return jdbc.sql(
             "SELECT "
                 + CANCEL_REQUEST_COLUMNS
-                + " FROM order_cancel_request r WHERE r.id = :id AND r.status = 'PENDING'"
-                + " AND EXISTS (SELECT 1 FROM seller_orders so"
-                + "   WHERE so.order_id = r.order_id AND so.seller_id = :seller)"
+                + CANCEL_REQUEST_FROM
+                + " WHERE r.id = :id AND r.status = 'PENDING'"
                 + " FOR UPDATE OF r")
         .param("id", id)
         .param("seller", sellerId)
@@ -205,12 +214,25 @@ class OrderRepository {
     return jdbc.sql(
             "SELECT "
                 + CANCEL_REQUEST_COLUMNS
-                + " FROM order_cancel_request r WHERE r.status = 'PENDING'"
-                + " AND EXISTS (SELECT 1 FROM seller_orders so"
-                + "   WHERE so.order_id = r.order_id AND so.seller_id = :seller)"
+                + CANCEL_REQUEST_FROM
+                + " WHERE r.status = 'PENDING'"
                 + " ORDER BY r.requested_at, r.id LIMIT 100")
         .param("seller", sellerId)
         .query(OrderRepository::cancelRequestRow)
+        .list();
+  }
+
+  /** Every tracking number the seller's group on this order shipped under (group or per line). */
+  List<String> sellerTrackingNos(UUID orderId, long sellerId) {
+    return jdbc.sql(
+            "SELECT so.tracking_no FROM seller_orders so"
+                + " WHERE so.order_id = :o AND so.seller_id = :seller AND so.tracking_no IS NOT NULL"
+                + " UNION SELECT ol.tracking_no FROM order_lines ol"
+                + " JOIN seller_orders so ON so.id = ol.seller_order_id"
+                + " WHERE so.order_id = :o AND so.seller_id = :seller AND ol.tracking_no IS NOT NULL")
+        .param("o", orderId)
+        .param("seller", sellerId)
+        .query(String.class)
         .list();
   }
 
