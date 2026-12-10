@@ -15,6 +15,7 @@ import cancelRefundEn from "@kovil/i18n/locales/pending/c2-orders-t6-cancel-refu
 import sellerShellEn from "@kovil/i18n/locales/pending/seller-pc-shell.en.json";
 import sellerBarcodeEn from "@kovil/i18n/locales/pending/p2-seller-mobile-barcode-soldout-quickreg.en.json";
 import couponsEn from "@kovil/i18n/locales/pending/p2-growth-coupons.en.json";
+import categoryEn from "@kovil/i18n/locales/pending/c1-browse-pdp-03-category-sort-filter.en.json";
 import searchEn from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.en.json";
 import pointsModelEn from "@kovil/i18n/locales/pending/c3-points-model-mismatch.en.json";
 import chatUiEn from "@kovil/i18n/locales/pending/chat-ui-translated.en.json";
@@ -24,6 +25,7 @@ import addrNotifySettingsEn from "@kovil/i18n/locales/pending/c70-72-addresses-n
 
 import authEn from "@kovil/i18n/locales/pending/fx1.en.json";
 import quizEn from "@kovil/i18n/locales/pending/onboarding.en.json";
+import homeFeedEn from "@kovil/i18n/locales/pending/c1-browse-pdp-01-home-feed.en.json";
 import signupEn from "@kovil/i18n/locales/pending/c1-signup-terms-verify.en.json";
 import optionsShareChatEn from "@kovil/i18n/locales/pending/c29-31-options-share-chat.en.json";
 import signupConsentEn from "@kovil/i18n/locales/pending/c1-signup-consent-resume.en.json";
@@ -38,6 +40,8 @@ export const BUILTIN: Partial<Record<Locale, Dict>> = {
   en: flattenAll([
     en,
     c14SurveyPushEn,
+    categoryEn,
+    homeFeedEn,
     pendingEn,
     cancelRefundEn,
     couponsEn,
@@ -86,6 +90,8 @@ const bundle = (parts: Part[]): Part => async () => ({
 const KO_PARTS: Part[] = [
   () => import("@kovil/i18n/locales/ko.json"),
   () => import("@kovil/i18n/locales/pending/c14-c15-survey-push.ko.json"),
+  () => import("@kovil/i18n/locales/pending/c1-browse-pdp-03-category-sort-filter.ko.json"),
+  () => import("@kovil/i18n/locales/pending/c1-browse-pdp-01-home-feed.ko.json"),
   () => import("@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.ko.json"),
   () => import("@kovil/i18n/locales/pending/c2-orders-t6-cancel-refund-e2e.ko.json"),
   () => import("@kovil/i18n/locales/pending/p2-growth-coupons.ko.json"),

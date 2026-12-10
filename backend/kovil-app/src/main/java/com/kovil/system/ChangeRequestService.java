@@ -6,12 +6,14 @@ import com.kovil.shared.error.ProblemException;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.security.StepUpVerifier;
+import com.kovil.system.registry.SettingCatalog;
 import com.kovil.system.registry.SettingRegistry;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
@@ -26,6 +28,7 @@ public class ChangeRequestService {
   static final int MAX_PAGE = 100;
   static final String REQUESTED = "setting.critical.change_requested";
   static final String APPLIED = "setting.critical.applied";
+  static final String FEE_REFUSED = "setting.critical.fee_refused";
   private static final String TARGET_TYPE = "change_request";
 
   private final Clock clock;
@@ -36,6 +39,7 @@ public class ChangeRequestService {
   private final AuditWriter audit;
   private final StepUpVerifier stepUp;
   private final IntegrationSecrets secrets;
+  private final com.kovil.rbac.RolePermissionService rolePermissions;
 
   ChangeRequestService(
       Clock clock,
@@ -45,7 +49,8 @@ public class ChangeRequestService {
       SettingRegistry registry,
       AuditWriter audit,
       StepUpVerifier stepUp,
-      IntegrationSecrets secrets) {
+      IntegrationSecrets secrets,
+      com.kovil.rbac.RolePermissionService rolePermissions) {
     this.clock = clock;
     this.changes = changes;
     this.settings = settings;
@@ -54,6 +59,7 @@ public class ChangeRequestService {
     this.audit = audit;
     this.stepUp = stepUp;
     this.secrets = secrets;
+    this.rolePermissions = rolePermissions;
   }
 
   @Transactional(readOnly = true)
@@ -92,11 +98,27 @@ public class ChangeRequestService {
     return changes.find(id).orElseThrow();
   }
 
-  @Transactional
+  /**
+   * Refusal for a fee-managed change; the refusal audit row commits with it, so it does not roll
+   * back.
+   */
+  static final class FeeAuthorityRefused extends ProblemException {
+    FeeAuthorityRefused(String key) {
+      super(
+          HttpStatus.FORBIDDEN, ProblemException.AUTH_FORBIDDEN, key + ": fee authority required");
+    }
+  }
+
+  @Transactional(noRollbackFor = FeeAuthorityRefused.class)
   public ChangeRequest apply(Actor actor, UUID id, String stepUpToken) {
     CriticalGuard.require(actor, stepUp, stepUpToken);
     ChangeRequest cr =
         changes.find(id).orElseThrow(() -> ProblemException.notFound("change request not found"));
+    String needed = SettingCatalog.FEE_MANAGED.get(cr.settingKey());
+    if (needed != null && !rolePermissions.permissionsFor(actor.roles()).contains(needed)) {
+      audit.append(event(actor, FEE_REFUSED, id, null, null));
+      throw new FeeAuthorityRefused(cr.settingKey());
+    }
     if (!"PENDING".equals(cr.status())) {
       throw ProblemException.conflict(ProblemException.ILLEGAL_TRANSITION, "change is not pending");
     }

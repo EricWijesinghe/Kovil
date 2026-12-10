@@ -124,6 +124,13 @@ No issue yet: the spec does not define the figure, so no implementation is inven
 | ID | Size | Gap | Issue | Spec / design ref |
 |---|---|---|---|---|
 | A-DASH-01 | S | Admin dashboard help-request card sub-line "판매자 거절 이의 N" (seller rejection objections): no appeal or objection data model exists in the schema | none (needs product decision) | design-screens a-dash (prototype a-dash KPI "도움 요청 클레임") |
+| A-ORD-01 | M | Card brand and last 4 on order payment | resolved: V10366 stores Toss issuerCode-derived brand and last 4 at approval (no full or masked number); old rows show "—" | design-screens a-order-search drawer (결제 카드사 •• 1234); spec-en-2 A-17 |
+| A-ORD-02 | S | Admin re-send of cancel certificate from order drawer | resolved: existing POST /v1/admin/refunds/{paymentId}/resend-certificate (audited, finance refund read) is wired to the drawer button | design-screens a-order-search (취소 확인서 재발송) |
+| A-ORD-03 | S | Order search list: product title and payment method columns; list DTO carries buyer id and seller count only, no member name | none (needs product decision on list fields) | design-screens a-order-search table; spec-en-2 A-17 |
+| A-ORD-04 | S | Invoice monitor: seller display name and carrier code per row; anomaly DTO carries seller id and tracking number only | none | design-screens a-invoice table |
+| A-ORD-05 | S | openapi.yaml has no admin order detail or anomaly endpoints; AdminOrderDetail and TrackingAnomalyItem shapes are hand-typed in apps/console/src/api/types.ts | none (contract doc debt) | packages/api/openapi.yaml |
+
+Resolved in PR #789: A-PAYFEE-01 (PG 계약 요율 column). The Toss contract rate is a non-secret setting `fees.pg.tossContractRateBp` (basis points as digits, empty = not set), written through `PUT /v1/admin/fee-policies/pg-contract-rate` (FEE_POLICY_MANAGE + step-up; audited by the settings writer). The 결제수수료 table shows it on every payment-method row, or "-" when not set. Open: the prototype shows a rate per payment method; one Toss rate cannot fill three rows without a per-method key.
 
 ## Conflicts and resolutions
 

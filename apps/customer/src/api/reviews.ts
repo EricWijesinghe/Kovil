@@ -1,20 +1,15 @@
 import { apiRequest } from "./client";
 import type { CursorPage } from "./commerceTypes";
-import { USE_MOCK } from "./config";
 import type { ReportRequest, ReviewRequest, ReviewSummary, ReviewView } from "./reviewTypes";
 
-const EMPTY_SUMMARY: ReviewSummary = { averageRating: null, count: 0, fit: { small: 0, trueToSize: 0, large: 0 } };
 const pageQuery = (cursor?: string) => `?limit=20${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`;
 const reviewPath = (id: string) => `/v1/reviews/${encodeURIComponent(id)}`;
 
-// shortcut: mock mode (no EXPO_PUBLIC_API_URL, dev only) returns empty reviews and no writes, so the UI renders its empty state.
 export async function listProductReviews(productId: string, cursor?: string, locale?: string): Promise<CursorPage<ReviewView>> {
-  if (USE_MOCK) return { items: [], nextCursor: null };
   return apiRequest<CursorPage<ReviewView>>(`/v1/products/${encodeURIComponent(productId)}/reviews${pageQuery(cursor)}`, { locale });
 }
 
 export async function getProductReviewSummary(productId: string, locale?: string): Promise<ReviewSummary> {
-  if (USE_MOCK) return EMPTY_SUMMARY;
   return apiRequest<ReviewSummary>(`/v1/products/${encodeURIComponent(productId)}/review-summary`, { locale });
 }
 

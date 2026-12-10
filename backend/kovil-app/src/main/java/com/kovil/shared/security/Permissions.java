@@ -11,6 +11,10 @@ public final class Permissions {
   public static final String FLAG_READ = "flag:read";
   public static final String FLAG_WRITE = "flag:write";
   public static final String PII_REVEAL = "support:pii:reveal";
+
+  /** Staff support: search users and open the support view (seeded for STAFF). */
+  public static final String ADMIN_SUPPORT_READ = "admin:support:read";
+
   public static final String SELLER_PRODUCTS_WRITE = "seller:products:write";
   public static final String SELLER_ORDERS_WRITE = "seller:orders:write";
   public static final String SELLER_CS_WRITE = "seller:cs:write";

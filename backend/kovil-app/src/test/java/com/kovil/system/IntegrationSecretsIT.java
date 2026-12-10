@@ -83,7 +83,8 @@ class IntegrationSecretsIT extends PostgresIntegrationTest {
             registry,
             writer,
             FRESH,
-            secrets);
+            secrets,
+            mock(com.kovil.rbac.RolePermissionService.class));
   }
 
   @Test
