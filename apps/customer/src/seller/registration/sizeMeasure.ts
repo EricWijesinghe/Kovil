@@ -1,16 +1,8 @@
-import type { SizeRow } from "../wizard/sellerApi";
+import type { SizeConversionRow, SizeRow } from "../wizard/sellerApi";
 
-/**
- * Mirrors backend catalog SizeConversion.TOPS (KR top size to US/EU/UK/JP). Reference only.
- * shortcut: copy of the backend table, move to a shared API response when the table grows.
- */
-export const TOP_SIZE_REFERENCE: Record<string, { us: string; eu: string; uk: string; jp: string }> = {
-  "44": { us: "0–2", eu: "32–34", uk: "4–6", jp: "5–7" },
-  "55": { us: "4", eu: "34", uk: "6", jp: "7" },
-  "66": { us: "8", eu: "36", uk: "10", jp: "9" },
-  "77": { us: "12", eu: "38", uk: "14", jp: "11" },
-  "88": { us: "14", eu: "40", uk: "16", jp: "13" },
-};
+/** Reference conversion for one Korean size, from the server table (GET /v1/size-conversions/tops). */
+export const conversionFor = (size: string, table: readonly SizeConversionRow[]): SizeConversionRow | undefined =>
+  table.find((row) => row.kr === size.trim());
 
 export const CM_PER_INCH = 2.54;
 
@@ -67,4 +59,9 @@ export function missingMeasurements(rows: SizeRow[]): MissingCell[] {
 export function sizeMeasureErrors(rows: SizeRow[]): string[] {
   if (rows.length === 0) return ["sizeRequired"];
   return missingMeasurements(rows).length > 0 ? ["measurementRequired"] : [];
+}
+
+/** s-reg-2: a free colour name must be linked to a standard colour before the step can advance. */
+export function colorErrors(colorCode: string, colorName: string): string[] {
+  return colorName.trim() !== "" && colorCode === "" ? ["colorUnlinked"] : [];
 }

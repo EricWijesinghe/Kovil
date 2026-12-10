@@ -3,7 +3,7 @@ import { buildVariants, photoErrors, variantErrors, type VariantAxes } from "../
 import type { SizeRow } from "../wizard/sellerApi";
 import {
   createSellerDraft, putSellerProductAttributes, submitSellerProduct, updateSellerProduct,
-  type SellerProductDraft, type SellerProductPatch,
+  type ColorChoice, type SellerProductDraft, type SellerProductPatch,
 } from "../wizard/sellerApi";
 
 /** Exposure attribute groups from s-reg-6. Stored as the product's attributes object. */
@@ -44,8 +44,6 @@ export interface RegDraft {
   skinTypes: string[];
   /** s-reg-3: Korean sizes with cm measurements (saved with the draft PATCH and create). */
   sizeChart: SizeRow[];
-  /** s-reg-5: seller's own English name; empty means machine translation. */
-  titleEn: string;
   /** Standard colour code (empty when the free name matches none) and the seller's free name. */
   colorCode: string;
   colorName: string;
@@ -67,7 +65,7 @@ export const emptyCosmetic: Record<CosmeticKey, string> = {
 
 export const emptyRegDraft: RegDraft = {
   title: "", priceKrw: 0, description: "", categoryId: "", categorySlug: "", brand: "", fit: "regular",
-  exposure: emptyExposure, tags: [], cosmetic: emptyCosmetic, skinTypes: [], sizeChart: [], titleEn: "", colorCode: "", colorName: "",
+  exposure: emptyExposure, tags: [], cosmetic: emptyCosmetic, skinTypes: [], sizeChart: [], colorCode: "", colorName: "",
   photos: [], sizes: [], colors: [], stock: {},
 };
 
@@ -92,6 +90,10 @@ export const parseTags = (raw: string): string[] => raw.split(",").map((s) => s.
 export const isCreatable = (d: RegDraft): boolean =>
   d.title.trim() !== "" && d.brand.trim() !== "" && d.categoryId !== "" && d.priceKrw > 0;
 
+/** Colour link payload. An unlinked free name is not sent (the step blocks advance until it is linked). */
+export const toColorChoice = (d: RegDraft): ColorChoice =>
+  d.colorCode !== "" ? { code: d.colorCode, name: d.colorName.trim() || null } : { code: null, name: null };
+
 /** PATCH body. Options are sent only when present: the server replaces the whole list. */
 const toPatch = (d: RegDraft): SellerProductPatch => {
   const variants = buildVariants(d);
@@ -104,7 +106,7 @@ const toPatch = (d: RegDraft): SellerProductPatch => {
     description: d.description,
     images: d.photos,
     sizeChart: d.sizeChart,
-    titleEn: d.titleEn.trim(),
+    color: toColorChoice(d),
     ...(variants.length > 0 ? { variants } : {}),
   };
 };

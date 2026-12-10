@@ -1,5 +1,6 @@
 package com.kovil.catalog.internal;
 
+import com.kovil.catalog.api.CatalogDtos.ColorChoice;
 import com.kovil.catalog.api.CatalogDtos.PricePatch;
 import com.kovil.catalog.api.CatalogDtos.ProductDraft;
 import com.kovil.catalog.api.CatalogDtos.ProductPatch;
@@ -33,6 +34,7 @@ public class ProductSellerService {
   private final ProductCategorizer categorizer;
   private final InventoryApi inventory;
   private final ProductAutoApproval autoApproval;
+  private final ProductTranslationService translations;
 
   ProductSellerService(
       ProductRepository products,
@@ -42,7 +44,8 @@ public class ProductSellerService {
       ApplicationEventPublisher events,
       ProductCategorizer categorizer,
       InventoryApi inventory,
-      ProductAutoApproval autoApproval) {
+      ProductAutoApproval autoApproval,
+      ProductTranslationService translations) {
     this.products = products;
     this.queries = queries;
     this.views = views;
@@ -51,6 +54,7 @@ public class ProductSellerService {
     this.categorizer = categorizer;
     this.inventory = inventory;
     this.autoApproval = autoApproval;
+    this.translations = translations;
   }
 
   @Transactional
@@ -66,7 +70,7 @@ public class ProductSellerService {
     products.replaceVariants(id, draft.variants());
     products.replaceSizeChart(id, orEmpty(draft.sizeChart()));
     products.replaceImages(id, orEmpty(draft.images()));
-    events.publishEvent(new ProductDraftSaved(publicId));
+    translations.translateSaved(publicId);
     return views.sellerProduct(reload(publicId));
   }
 
@@ -101,13 +105,13 @@ public class ProductSellerService {
     if (patch.sizeChart() != null) {
       products.replaceSizeChart(row.id(), patch.sizeChart());
     }
+    if (patch.color() != null) {
+      products.updateColor(row.id(), colorCode(patch.color()), colorName(patch.color()));
+    }
     if (patch.images() != null) {
       products.replaceImages(row.id(), patch.images());
     }
-    if (patch.titleEn() != null) {
-      products.setEnglishTitle(row.id(), patch.titleEn().strip());
-    }
-    events.publishEvent(new ProductDraftSaved(publicId));
+    translations.translateSaved(publicId);
     return views.sellerProduct(reload(publicId));
   }
 
@@ -240,6 +244,15 @@ public class ProductSellerService {
         row.originCountry(),
         p.priceKrw() != null ? p.priceKrw() : row.priceKrw(),
         p.compareAtKrw() != null ? p.compareAtKrw() : row.compareAtKrw());
+  }
+
+  /** A cleared choice (no code) stores NULL; a linked choice keeps its standard code. */
+  private static String colorCode(ColorChoice c) {
+    return c.code();
+  }
+
+  private static String colorName(ColorChoice c) {
+    return c.name() == null || c.name().isBlank() ? null : c.name().trim();
   }
 
   private static <T> List<T> orEmpty(List<T> values) {

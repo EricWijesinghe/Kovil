@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { listMyOrders } from "../../../src/api/commerce";
 import type { OrderSummary } from "../../../src/api/commerceTypes";
-import { USE_MOCK } from "../../../src/api/config";
 import { useT } from "../../../src/i18n";
 import { useSession } from "../../../src/session/SessionProvider";
 
@@ -19,10 +18,6 @@ export default function OrdersScreen() {
 
   useEffect(() => {
     if (!token) return;
-    if (USE_MOCK) {
-      setState({ status: "ready", items: [] });
-      return;
-    }
     listMyOrders(token)
       .then((page) => setState({ status: "ready", items: page.items }))
       .catch(() => setState({ status: "error" }));

@@ -237,6 +237,14 @@ class ProductRepository {
     }
   }
 
+  void updateColor(long productId, String code, String name) {
+    jdbc.sql("UPDATE products SET color_code = :code, color_name = :name WHERE id = :id")
+        .param("id", productId)
+        .param("code", code)
+        .param("name", name)
+        .update();
+  }
+
   void replaceSizeChart(long productId, List<SizeRow> chart) {
     jdbc.sql("DELETE FROM size_chart WHERE product_id = :id").param("id", productId).update();
     int sort = 0;
@@ -255,26 +263,6 @@ class ProductRepository {
           .param("sort", sort++)
           .update();
     }
-  }
-
-  /**
-   * Seller's own English title (s-reg-5). Blank clears it and the flag, so auto-translation runs
-   * again.
-   */
-  void setEnglishTitle(long productId, String title) {
-    String sql =
-        title.isEmpty()
-            ? "UPDATE products SET translations = translations #- '{en,title}' #- '{en,titleManual}'"
-                + " WHERE id = :id"
-            : """
-              UPDATE products SET translations = jsonb_set(jsonb_set(
-                jsonb_set(coalesce(translations, CAST('{}' AS jsonb)), '{en}',
-                  coalesce(translations -> 'en', CAST('{}' AS jsonb)), true),
-                '{en,title}', to_jsonb(CAST(:title AS text)), true),
-                '{en,titleManual}', CAST('true' AS jsonb), true)
-              WHERE id = :id
-              """;
-    jdbc.sql(sql).param("id", productId).param("title", title).update();
   }
 
   void replaceImages(long productId, List<String> urls) {

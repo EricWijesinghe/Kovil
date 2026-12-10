@@ -3,7 +3,6 @@ import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { getSellerProductOptions, setSellerOptionStock, type SellerOption, type SellerProductOptions } from "../../../api/sellerMobile";
-import { USE_MOCK } from "../../../api/config";
 import { useT } from "../../../i18n";
 import { useSession } from "../../../session/SessionProvider";
 import { isSoldOut, stockForToggle } from "../../soldOut";
@@ -19,7 +18,7 @@ export default function ProductOptionsScreen() {
   const [pending, setPending] = useState<string | null>(null);
 
   const load = () => {
-    if (!token || USE_MOCK) return;
+    if (!token) return;
     setState({ status: "loading" });
     getSellerProductOptions(token, id)
       .then((product) => setState({ status: "ready", product }))

@@ -1,8 +1,9 @@
-import { Chip, Field, GlassCard, Txt, space } from "@kovil/ui";
+import { Chip, Field, GlassCard, Txt, color, space } from "@kovil/ui";
+import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useT } from "../../i18n";
-import type { SizeRow } from "../wizard/sellerApi";
-import { COLOR_STANDARD, matchColorCode, MEASURE_FIELDS, mergeSizeRows, missingMeasurements, TOP_SIZE_REFERENCE, toInches, type MeasureField } from "./sizeMeasure";
+import { getSizeConversions, type SizeConversionRow, type SizeRow } from "../wizard/sellerApi";
+import { COLOR_STANDARD, conversionFor, matchColorCode, MEASURE_FIELDS, mergeSizeRows, missingMeasurements, toInches, type MeasureField } from "./sizeMeasure";
 import type { RegStepProps } from "./stepProps";
 
 const cmValue = (n: number | undefined): string => (n === undefined ? "" : String(n));
@@ -17,18 +18,39 @@ const FIELD_LABEL: Record<MeasureField, string> = {
   sleeveCm: "seller.reg.size.sleeve",
 };
 
-/** s-reg-2 and s-reg-3: Korean sizes, US/EU/UK/JP preview, four required cm measurements, standard colour. */
+/** Loads the server conversion table once. A failed load is reported, never hidden. */
+function useSizeConversions(): { table: SizeConversionRow[]; failed: boolean } {
+  const [state, setState] = useState<{ table: SizeConversionRow[]; failed: boolean }>({ table: [], failed: false });
+  useEffect(() => {
+    let live = true;
+    getSizeConversions()
+      .then((table) => live && setState({ table, failed: false }))
+      .catch(() => live && setState({ table: [], failed: true }));
+    return () => {
+      live = false;
+    };
+  }, []);
+  return state;
+}
+
+/** s-reg-2 and s-reg-3: Korean sizes, four required cm measurements, US/EU/UK/JP preview, standard colour link (stock lives on the options step). */
 export function SizeMeasureRegStep({ draft, set }: RegStepProps) {
   const { t } = useT();
+  const { table, failed } = useSizeConversions();
   const rows = draft.sizeChart;
   const missing = new Set(missingMeasurements(rows).map((m) => `${m.row}.${m.field}`));
   const sizesText = rows.map((r) => r.size).join(", ");
+  const colourUnlinked = draft.colorName.trim() !== "" && draft.colorCode === "";
 
   const setRow = (index: number, patch: Partial<Record<MeasureField, number | undefined>>) =>
     set("sizeChart", rows.map((r, i) => (i === index ? ({ ...r, ...patch } as SizeRow) : r)));
-  const setColour = (name: string) => {
+  const setColourName = (name: string) => {
     set("colorName", name);
     set("colorCode", matchColorCode(name) ?? "");
+  };
+  const linkColour = (code: string, en: string) => {
+    set("colorCode", code);
+    if (draft.colorName.trim() === "") set("colorName", en);
   };
 
   return (
@@ -48,11 +70,12 @@ export function SizeMeasureRegStep({ draft, set }: RegStepProps) {
       {rows.length > 0 ? (
         <View style={{ gap: space.xs }}>
           <Txt variant="caption" dim>{t("seller.reg.size.previewTitle")}</Txt>
+          {failed ? <Txt variant="caption" tone={color.danger}>{t("seller.reg.size.conversionFailed")}</Txt> : null}
           <View style={styles.row}>
             {["KR", "US", "EU", "UK", "JP"].map((h) => <Txt key={h} variant="caption" dim>{h}</Txt>)}
           </View>
           {rows.map((r, i) => {
-            const ref = TOP_SIZE_REFERENCE[r.size];
+            const ref = conversionFor(r.size, table);
             return (
               <View key={`p-${r.size}-${i}`} style={styles.row}>
                 <Txt variant="caption">{r.size}</Txt>
@@ -74,10 +97,11 @@ export function SizeMeasureRegStep({ draft, set }: RegStepProps) {
       <View style={styles.chips}>
         {COLOR_STANDARD.map((c) => (
           <Chip key={c.code} label={t(`seller.reg.color.${c.code}`)} selected={draft.colorCode === c.code}
-            onPress={() => { set("colorCode", c.code); set("colorName", c.en); }} />
+            onPress={() => linkColour(c.code, c.en)} />
         ))}
       </View>
-      <Field label={t("seller.reg.color.freeName")} value={draft.colorName} onChangeText={setColour} />
+      <Field label={t("seller.reg.color.freeName")} value={draft.colorName} onChangeText={setColourName}
+        error={colourUnlinked ? t("seller.reg.color.unlinked") : undefined} />
     </GlassCard>
   );
 }

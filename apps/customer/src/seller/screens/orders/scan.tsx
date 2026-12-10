@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { markSellerOrderShipped } from "../../../api/commerce";
 import { undoSellerShipment } from "../../../api/sellerMobile";
-import { USE_MOCK } from "../../../api/config";
 import { useT } from "../../../i18n";
 import { useSession } from "../../../session/SessionProvider";
 import { COURIER_CODES, isUndoOpen, isValidTrackingNumber, undoSecondsLeft, vibrateTick } from "../../tracking";
@@ -43,7 +42,7 @@ export default function ScanTrackingScreen() {
     setBusy(true);
     setError(null);
     try {
-      if (!USE_MOCK) await markSellerOrderShipped(token, orderId, { carrierCode, trackingNo: trackingNo.trim() });
+      await markSellerOrderShipped(token, orderId, { carrierCode, trackingNo: trackingNo.trim() });
       vibrateTick();
       setUndone(false);
       setShippedAt(Date.now());
@@ -59,7 +58,7 @@ export default function ScanTrackingScreen() {
     if (!token) return;
     setBusy(true);
     try {
-      if (!USE_MOCK) await undoSellerShipment(token, orderId);
+      await undoSellerShipment(token, orderId);
       setUndone(true);
     } catch {
       setError(t("barcode.errorUndo"));

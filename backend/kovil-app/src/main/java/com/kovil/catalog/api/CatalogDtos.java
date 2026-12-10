@@ -189,8 +189,14 @@ public final class CatalogDtos {
       List<String> images) {}
 
   /**
-   * Draft edit. Null sizeChart or images keep the saved ones; titleEn null keeps the English title,
-   * blank clears the seller override so the machine translation is used again.
+   * Standard colour choice. Null code with null name clears the colour; a free name needs a code
+   * (the link to a standard colour), so an unlinked name is rejected.
+   */
+  public record ColorChoice(String code, String name) {}
+
+  /**
+   * Draft edit. Null fields keep the current value; a non-null sizeChart, color or images replaces
+   * it.
    */
   public record ProductPatch(
       String title,
@@ -199,8 +205,34 @@ public final class CatalogDtos {
       Long compareAtKrw,
       List<VariantDraft> variants,
       List<SizeRow> sizeChart,
-      String titleEn,
+      ColorChoice color,
       List<String> images) {}
+
+  /**
+   * Seller edit of one language's product text. Null keeps; blank reverts that field to machine
+   * text.
+   */
+  public record TranslationPatch(String title, String description) {}
+
+  /** Seller's view of one language: Korean source, machine text and seller edit per field. */
+  public record TranslationView(
+      String lang,
+      String titleSource,
+      String titleAuto,
+      String titleEdited,
+      String descriptionSource,
+      String descriptionAuto,
+      String descriptionEdited) {}
+
+  /**
+   * Image translation status: TRANSLATED (done), UNAVAILABLE (needs check), SKIPPED, or null (not
+   * yet).
+   */
+  public record ImageTranslation(
+      long imageId, String sourceUrl, String translatedUrl, String status) {}
+
+  /** Korean size to US/EU/UK/JP reference range (for reference only). */
+  public record SizeConversionRow(String kr, String us, String eu, String uk, String jp) {}
 
   /** Price edit on a live product. Null fields keep the current value. */
   public record PricePatch(Long priceKrw, Long compareAtKrw) {}

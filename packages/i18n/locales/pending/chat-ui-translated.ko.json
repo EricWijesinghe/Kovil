@@ -16,6 +16,7 @@
   "chat.room.seeOriginal": "원문 보기",
   "chat.room.hideOriginal": "원문 숨기기",
   "chat.room.originalLabel": "원문",
+  "chat.room.adminLabel": "코빌",
   "chat.room.composeLabel": "메시지",
   "chat.room.composePlaceholder": "메시지를 입력하세요",
   "chat.room.send": "보내기"
