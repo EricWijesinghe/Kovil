@@ -382,6 +382,13 @@ abstract class MoneyFlowSupport extends PostgresIntegrationTest {
             .id();
     // Approval snapshots the seller's return address, so the store must have one (C-57).
     jdbc.sql(
+            "INSERT INTO seller_profiles (user_id, public_id, shop_name, status)"
+                + " VALUES (:s, :pub, :shop, 'APPROVED') ON CONFLICT (user_id) DO NOTHING")
+        .param("s", seller)
+        .param("pub", UUID.randomUUID())
+        .param("shop", "it-shop-" + seller)
+        .update();
+    jdbc.sql(
             "INSERT INTO seller_store_settings (user_id, return_address) VALUES (:s, :a)"
                 + " ON CONFLICT (user_id) DO UPDATE SET return_address = EXCLUDED.return_address")
         .param("s", seller)
