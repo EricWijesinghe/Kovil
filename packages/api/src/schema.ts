@@ -805,7 +805,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Users search; phone masked (last 4 only) */
+        /** Console accounts (roles ADMIN, DEVELOPER, STAFF); name and phone masked, email not returned */
         get: operations["listUsers"];
         put?: never;
         post?: never;
@@ -4007,7 +4007,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Search users by id, name or masked phone for support lookup */
+        /**
+         * Support search by public id, exact email or phone (blind index), or name fragment; masked
+         * @description At least 2 characters; rate-limited per caller (30 per minute); 20 hits per page at most.
+         */
         get: operations["searchSupportUsers"];
         put?: never;
         post?: never;
@@ -4024,7 +4027,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Support view of a user (orders, tickets, sanctions, consents); PII masked */
+        /** Support view of a user (orders, tickets, sanctions, consents); PII masked; every call is audit-logged */
         get: operations["getSupportUserView"];
         put?: never;
         post?: never;
@@ -5214,12 +5217,86 @@ export interface components {
             displayName: string;
             /** @description Last 4 digits only; never the full number */
             phoneMasked: string | null;
+            /** @description First character and domain only; never the full address */
+            emailMasked?: string | null;
             roles: components["schemas"]["Role"][];
             /** @enum {string} */
-            status: "ACTIVE" | "LOCKED" | "DELETED";
+            status: "ACTIVE" | "SUSPENDED" | "LOCKED" | "DELETED";
+            /** @description TOTP enrolled and confirmed */
+            twoFactorEnabled?: boolean;
+            /** @description Latest audit action of this account within 90 days */
+            lastAction?: string | null;
+            /** Format: date-time */
+            lastActionAt?: string | null;
         };
         AdminUserPage: components["schemas"]["CursorPageInfo"] & {
             items: components["schemas"]["AdminUserItem"][];
+        };
+        UserSearchHit: {
+            id: components["schemas"]["Id"];
+            /** @description Masked (first letter of each word) */
+            displayName: string;
+            /** @description Last 4 digits only */
+            phoneMasked: string | null;
+            /** @description First character and domain only */
+            emailMasked: string | null;
+            /** Format: date-time */
+            joinedAt?: string | null;
+            /** @description Orders placed by this member */
+            orderCount: number;
+        };
+        UserSearchPage: components["schemas"]["CursorPageInfo"] & {
+            items: components["schemas"]["UserSearchHit"][];
+        };
+        SupportUserView: {
+            id: components["schemas"]["Id"];
+            /** @description Masked */
+            displayName: string;
+            phoneMasked?: string | null;
+            /** @description First letter of the local part and of the domain, plus the top-level domain */
+            emailMasked?: string | null;
+            roles: components["schemas"]["Role"][];
+            /** @enum {string} */
+            status: "ACTIVE" | "SUSPENDED" | "LOCKED" | "DELETED";
+            orders: components["schemas"]["SupportOrder"][];
+            tickets: components["schemas"]["SupportTicket"][];
+            sanctions: components["schemas"]["SupportSanction"][];
+            /** @description Latest record per consent kind */
+            consents: components["schemas"]["SupportConsent"][];
+        };
+        SupportOrder: {
+            id: components["schemas"]["Id"];
+            status: string;
+            /** Format: int64 */
+            totalKrw: number;
+            /** Format: date-time */
+            placedAt: string;
+        };
+        SupportTicket: {
+            id: components["schemas"]["Id"];
+            subject: string;
+            status: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        SupportSanction: {
+            id: components["schemas"]["Id"];
+            /** @enum {string} */
+            type: "WARN" | "LISTING_REMOVAL" | "SELLING_SUSPENSION" | "ACCOUNT_SUSPENSION";
+            /** @enum {string} */
+            status: "ACTIVE" | "LIFTED";
+            reason: string;
+            /** Format: date-time */
+            issuedAt: string;
+            /** Format: date-time */
+            expiresAt?: string | null;
+        };
+        SupportConsent: {
+            /** @enum {string} */
+            purpose: "TERMS" | "PRIVACY" | "MARKETING";
+            granted: boolean;
+            /** Format: date-time */
+            recordedAt: string;
         };
         UserStatusUpdate: {
             /** @enum {string} */
@@ -8537,7 +8614,7 @@ export interface operations {
     listUsers: {
         parameters: {
             query?: {
-                /** @description Exact match on email or phone via blind index */
+                /** @description Name fragment (at least 2 characters when given; enforced by the server) */
                 q?: string;
                 /** @description Opaque cursor from the previous page's nextCursor. */
                 cursor?: components["parameters"]["Cursor"];
@@ -14476,6 +14553,9 @@ export interface operations {
         parameters: {
             query: {
                 q: string;
+                /** @description Opaque cursor from the previous page's nextCursor. */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: number;
             };
             header?: never;
             path?: never;
@@ -14483,13 +14563,18 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Matching users with masked phone */
+            /** @description One page of masked hits */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["UserSearchPage"];
+                };
             };
+            400: components["responses"]["Problem"];
+            429: components["responses"]["Problem"];
+            default: components["responses"]["Problem"];
         };
     };
     getSupportUserView: {
@@ -14508,8 +14593,12 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["SupportUserView"];
+                };
             };
+            404: components["responses"]["Problem"];
+            default: components["responses"]["Problem"];
         };
     };
     revealSupportUserPii: {
