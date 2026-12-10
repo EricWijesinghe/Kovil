@@ -131,6 +131,18 @@ public class UserAccounts {
     return repository.findEncryptedContactsById(userId).map(column).map(cipher::decrypt);
   }
 
+  /** Declared nationality, or empty when unset. Read by the owner's own profile only. */
+  public Optional<String> nationalityOf(UUID publicId) {
+    return repository.nationalityOf(publicId);
+  }
+
+  /** Sets or clears (null or blank) the declared nationality. Validates the ISO code. */
+  @Transactional
+  public void updateNationality(UUID publicId, String rawCode) {
+    String code = Nationality.normalize(rawCode);
+    repository.updateNationality(require(publicId).id(), code);
+  }
+
   @Transactional
   public UserAccount updateLocale(UUID publicId, String locale) {
     UserAccount current = require(publicId);

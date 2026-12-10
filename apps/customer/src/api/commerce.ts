@@ -116,6 +116,14 @@ export const setMarketingConsent = (token: string, granted: boolean, version: st
 export const getMyAccount = (token: string) =>
   apiRequest<{ signUpMethod: "KAKAO" | "EMAIL" | "PHONE"; maskedPhone: string | null }>("/v1/me/account", auth(token));
 
+/** Current profile including the optional nationality (login sessions do not carry it). */
+export const getMe = (token: string) =>
+  apiRequest<{ id: string; name: string; locale: string; roles: string[]; nationality: string | null }>("/v1/me", auth(token));
+
+/** Optional nationality for the profile; null clears it (PUT /v1/me/nationality). */
+export const setMyNationality = (token: string, nationality: string | null) =>
+  apiRequest<{ id: string; name: string; locale: string; roles: string[]; nationality: string | null }>("/v1/me/nationality", { method: "PUT", token, body: { nationality } });
+
 /** Name is the only profile field the API accepts today (PATCH /v1/me, MeUpdate). */
 export const updateMyName = (token: string, name: string) =>
   apiRequest<{ id: string; name: string; locale: string; roles: string[] }>("/v1/me", { method: "PATCH", token, body: { name } });
