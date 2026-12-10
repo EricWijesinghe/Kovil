@@ -1,6 +1,9 @@
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { api } from "../api/instance";
+import { ReportedProductsTab, reportedProductsQuery } from "../trust/ReportedProductsTab";
+import { groupOpenProductReports } from "../trust/trustRules";
 import type { ReviewItem, SizeReference } from "../api/types";
 import { Gate } from "../ui/Gate";
 import { CursorList } from "../ui/CursorList";
@@ -10,17 +13,28 @@ import { t } from "../i18n/useT";
 import { formatKrw } from "../i18n/format";
 import { isIsoDay, seoulToday } from "../ops/todayRules";
 
-type TodayTab = "registered" | "edited";
-const TODAY_TABS: TodayTab[] = ["registered", "edited"];
+type TodayTab = "registered" | "edited" | "reported";
+const TODAY_TABS: TodayTab[] = ["registered", "edited", "reported"];
 
 /** Products registered (or edited) on one Seoul day. Prototype a-today: tabs, date picker, card grid with size conversions and delete. */
 export function TodayProductsScreen() {
   return <Gate min="STAFF">{() => <TodayProducts />}</Gate>;
 }
 
+/** Tab label plus a real count where the data exists: registered today (dashboard KPI) and open product reports. */
+function useTabCounts(): Partial<Record<TodayTab, number | undefined>> {
+  const dash = useQuery({ queryKey: ["dashboard"], queryFn: () => api.dashboard() });
+  const reported = useQuery(reportedProductsQuery);
+  return {
+    registered: dash.data?.kpis.productsToday,
+    reported: reported.data ? groupOpenProductReports(reported.data).length : undefined,
+  };
+}
+
 function TodayProducts() {
   const [day, setDay] = useState(() => seoulToday());
   const [tab, setTab] = useState<TodayTab>("registered");
+  const counts = useTabCounts();
   return (
     <>
       <PageTitle>{t("today.title")}</PageTitle>
@@ -28,8 +42,20 @@ function TodayProducts() {
         label={t("today.title")}
         value={tab}
         onChange={setTab}
-        items={TODAY_TABS.map((k) => ({ key: k, text: t(`today.tab.${k}`) }))}
+        items={TODAY_TABS.map((k) => {
+          const label = k === "reported" ? t("review.tabReported") : t(`today.tab.${k}`);
+          const count = counts[k];
+          return { key: k, text: count === undefined ? label : `${label} ${count}` };
+        })}
       />
+      {tab === "reported" ? <ReportedProductsTab /> : <TodayList day={day} setDay={setDay} tab={tab} />}
+    </>
+  );
+}
+
+function TodayList({ day, setDay, tab }: { day: string; setDay: (day: string) => void; tab: "registered" | "edited" }) {
+  return (
+    <>
       <div className="mb-4 flex flex-wrap items-center gap-3 text-sm">
         <label className="flex items-center gap-2">
           {t("today.dateLabel")}
@@ -85,7 +111,7 @@ function TodayCard({ item }: { item: ReviewItem }) {
           ))}
         </ul>
       ) : null}
-      {item.status !== "TAKEN_DOWN" ? <DeleteProductButton productId={item.id} /> : null}
+      {item.status !== "TAKEN_DOWN" ? <DeleteProductButton productId={item.id} title={item.title} seller={item.shopName} /> : null}
     </Panel>
   );
 }
