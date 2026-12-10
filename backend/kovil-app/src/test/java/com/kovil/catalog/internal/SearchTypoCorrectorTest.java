@@ -2,6 +2,7 @@ package com.kovil.catalog.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class SearchTypoCorrectorTest {
@@ -9,6 +10,12 @@ class SearchTypoCorrectorTest {
   @Test
   void fixesOneLetterSlipInAVocabularyWord() {
     assertThat(SearchTypoCorrector.correct("cardigen")).isEqualTo("cardigan");
+  }
+
+  @Test
+  void fixesWordsOutsideTheTermTableUsingCatalogTitleWords() {
+    assertThat(SearchTypoCorrector.correct("lineh", List.of("linen"))).isEqualTo("linen");
+    assertThat(SearchTypoCorrector.correct("lineh")).isNull();
   }
 
   @Test

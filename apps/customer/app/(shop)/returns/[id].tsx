@@ -3,6 +3,8 @@ import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { getMyReturn, type ReturnView } from "../../../src/api/returns";
 import { ClaimRejectedPanel } from "../../../src/returns/ClaimRejectedPanel";
+import { ReturnAddressCard } from "../../../src/returns/ReturnAddressCard";
+import { exchangeShipmentOf } from "../../../src/returns/approvedTerms";
 import { useT } from "../../../src/i18n";
 import { useSession } from "../../../src/session/SessionProvider";
 
@@ -34,19 +36,14 @@ export default function ReturnDetailScreen() {
       {token && r.status === "REJECTED" ? (
         <ClaimRejectedPanel token={token} item={r} onUpdated={(item) => setState({ status: "ready", item })} />
       ) : null}
-      {r.status === "APPROVED" ? (
-        <GlassCard>
-          <Txt variant="caption" dim>{t("claim.approved.title")}</Txt>
-          <Txt>{t("claim.approved.body")}</Txt>
-        </GlassCard>
-      ) : null}
+      <ReturnAddressCard item={r} />
       <GlassCard>
         <Txt variant="caption" dim>{t("returns.detail.reason")}</Txt>
         <Txt>{t(`returns.reason.${r.reasonCode}`)} · {t("returns.qty")} {r.qty}</Txt>
         <Txt variant="caption" dim>{t("returns.detail.requested")}: {r.requestedAt.slice(0, 10)}</Txt>
       </GlassCard>
       <GlassCard>
-        <Txt variant="caption" dim>{t("returns.detail.pickup")}</Txt>
+        <Txt variant="caption" dim>{t(exchangeShipmentOf(r) ? "claim.exchangeShipped.title" : "returns.detail.pickup")}</Txt>
         <Txt>
           {r.pickupCarrier && r.pickupTrackingNo
             ? t("order.tracking", { carrier: r.pickupCarrier, trackingNo: r.pickupTrackingNo })

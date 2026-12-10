@@ -1,7 +1,6 @@
 {
   "buyerChat": {
     "attach": "Attach photo",
-    "attachUnavailable": "Photos can't be attached on this device yet",
     "photoAlt": "Chat photo",
     "escalated": "No reply in 24 business hours. Kovil is contacting the seller.",
     "escalatedPreview": "Kovil is contacting the seller",

@@ -5,17 +5,28 @@ import { useT } from "../i18n";
 import { EMPTY_FILTERS, type SearchFilters } from "../search/searchFilters";
 import { PRICE_BANDS } from "./categoryQuery";
 
+export interface SheetCategory {
+  id: string;
+  name: string;
+}
+
 interface Props {
   visible: boolean;
   filters: SearchFilters;
   sizes: FacetCount[];
   colors: FacetCount[];
+  categories: SheetCategory[];
+  categoryId: string | undefined;
+  mySize: string | null;
+  resultCount: number;
   onChange: (next: SearchFilters) => void;
+  onPickCategory: (id: string) => void;
   onClose: () => void;
 }
 
-/** Filter sheet for a category list. Size and colour options come from the server facets; changes apply at once. */
-export function CategoryFilterSheet({ visible, filters, sizes, colors, onChange, onClose }: Props) {
+/** Filter sheet: category, my size, price, size, colour and free shipping. Changes apply at once; Done shows the result count. */
+export function CategoryFilterSheet(props: Props) {
+  const { visible, filters, sizes, colors, categories, categoryId, mySize, resultCount, onChange, onPickCategory, onClose } = props;
   const { t } = useT();
   const pick = (key: "size" | "color", value: string) =>
     onChange({ ...filters, [key]: filters[key] === value ? undefined : value });
@@ -23,6 +34,25 @@ export function CategoryFilterSheet({ visible, filters, sizes, colors, onChange,
     <GlassSheet visible={visible} onClose={onClose}>
       <View style={styles.sheet}>
         <Txt variant="title">{t("category.filter.title")}</Txt>
+        {categories.length > 0 ? (
+          <>
+            <Txt variant="caption" dim>
+              {t("category.filter.category")}
+            </Txt>
+            <View style={styles.wrap}>
+              {categories.map((c) => (
+                <Chip key={c.id} label={c.name} selected={categoryId === c.id} onPress={() => onPickCategory(c.id)} />
+              ))}
+            </View>
+          </>
+        ) : null}
+        {mySize ? (
+          <Chip
+            label={`${t("category.filter.mySize")} · ${mySize}`}
+            selected={filters.size === mySize}
+            onPress={() => onChange({ ...filters, size: filters.size === mySize ? undefined : mySize })}
+          />
+        ) : null}
         <Txt variant="caption" dim>
           {t("category.filter.size")}
         </Txt>
@@ -80,9 +110,9 @@ export function CategoryFilterSheet({ visible, filters, sizes, colors, onChange,
           <Button
             label={t("category.filter.reset")}
             kind="glass"
-            onPress={() => onChange({ ...EMPTY_FILTERS, q: filters.q, sort: filters.sort })}
+            onPress={() => onChange({ ...EMPTY_FILTERS, q: filters.q, sort: filters.sort, size: mySize ?? undefined })}
           />
-          <Button label={t("category.filter.done")} onPress={onClose} />
+          <Button label={t("category.filter.showResults", { count: resultCount })} onPress={onClose} />
         </View>
       </View>
     </GlassSheet>

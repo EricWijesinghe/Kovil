@@ -9,10 +9,9 @@ const BUNDLE_ID = "com.kovilstyle.app";
 const GOOGLE_IOS_CLIENT_ID = process.env.GOOGLE_IOS_CLIENT_ID ?? "";
 const GOOGLE_IOS_URL_SCHEME = GOOGLE_IOS_CLIENT_ID ? GOOGLE_IOS_CLIENT_ID.split(".").reverse().join(".") : "";
 
-// Demo fixtures (EXPO_PUBLIC_DEMO=1) must never reach a store build: fail the config load instead.
-if (process.env.EXPO_PUBLIC_DEMO === "1" && (process.env.EAS_BUILD_PROFILE === "production" || process.env.KOVIL_RELEASE === "1")) {
-  throw new Error("EXPO_PUBLIC_DEMO=1 is not allowed in release builds");
-}
+// A release build without the API URL fails the config load instead of shipping an app that cannot reach its API.
+const RELEASE = process.env.EAS_BUILD_PROFILE?.startsWith("production") === true || process.env.KOVIL_RELEASE === "1";
+if (RELEASE && !process.env.EXPO_PUBLIC_API_URL) throw new Error("EXPO_PUBLIC_API_URL is required in release builds");
 
 // Local file only if it exists: CI reads this config before EAS injects the file env vars.
 const googleFile = (envName: string, fallback: string): { googleServicesFile?: string } => {
@@ -68,8 +67,7 @@ const config: ExpoConfig = {
     "expo-apple-authentication",
     ["expo-splash-screen", { image: "./assets/splash.png", imageWidth: 220, backgroundColor: "#111111" }],
   ],
-  // KOVIL_DEMO_BASE serves the demo export under a Pages sub-path (e.g. /Kovil/app); unset = root.
-  experiments: { typedRoutes: false, ...(process.env.KOVIL_DEMO_BASE ? { baseUrl: process.env.KOVIL_DEMO_BASE } : {}) },
+  experiments: { typedRoutes: false },
   extra: { router: {}, eas: { projectId: "5c3837a8-2cc1-419a-a29e-a57308350c69" } },
 };
 

@@ -50,6 +50,18 @@ class FeedRankerTest {
   }
 
   @Test
+  void configuredExploreEveryMovesExplorationTiles() {
+    List<Candidate> pool = new java.util.ArrayList<>();
+    for (long i = 1; i <= 9; i++) pool.add(item(i, i, 10, 1, i <= 4 ? 1 : 0));
+
+    List<Pick> ranked = FeedRanker.rank(pool, new RecoWeights(0.4, 0.2, 0.2, 0.2, 3, 7));
+
+    assertThat(ranked.get(2).exploration()).isTrue();
+    assertThat(ranked.get(5).exploration()).isTrue();
+    assertThat(ranked.get(4).exploration()).isFalse();
+  }
+
+  @Test
   void neverMoreThanTwoConsecutiveItemsFromOneSellerWhenAlternativesExist() {
     List<Candidate> pool = new java.util.ArrayList<>();
     for (long i = 1; i <= 6; i++) pool.add(item(i, 1, 50 - i, 1, 0));

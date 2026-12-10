@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canDecidePayout, needsStepUp, reportDateParam, STEP_UP_THRESHOLD_KRW } from "./payoutRules";
+import { canDecidePayout, canProposePayoutBatch, needsStepUp, reportDateParam, STEP_UP_THRESHOLD_KRW } from "./payoutRules";
 
 describe("canDecidePayout", () => {
   it("lets ADMIN decide a PROPOSED payout only", () => {
@@ -9,6 +9,19 @@ describe("canDecidePayout", () => {
 
   it("denies STAFF even on PROPOSED payouts", () => {
     expect(canDecidePayout({ status: "PROPOSED" }, "STAFF")).toBe(false);
+  });
+
+  it("lets FINANCE approve or reject PROPOSED payouts (maker-checker is enforced by the server)", () => {
+    expect(canDecidePayout({ status: "PROPOSED" }, "FINANCE")).toBe(true);
+    expect(canDecidePayout({ status: "APPROVED" }, "FINANCE")).toBe(false);
+  });
+});
+
+describe("canProposePayoutBatch", () => {
+  it("lets FINANCE and ADMIN propose a batch, STAFF cannot", () => {
+    expect(canProposePayoutBatch("FINANCE")).toBe(true);
+    expect(canProposePayoutBatch("ADMIN")).toBe(true);
+    expect(canProposePayoutBatch("STAFF")).toBe(false);
   });
 });
 

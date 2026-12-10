@@ -1,4 +1,4 @@
-import { CONSOLE_DEFAULT_LOCALE, LOCALES, directionFor, format, initialLocale, resolveLocale, translate } from "./index";
+import { CONSOLE_DEFAULT_LOCALE, LOCALES, directionFor, ensureLocale, format, initialLocale, resolveLocale, translate } from "./index";
 
 describe("i18n", () => {
   it("merges console-only overlay keys without dropping shared ones", () => {
@@ -58,9 +58,10 @@ describe("i18n", () => {
     expect(format("{n} items, {x}", { n: 3 })).toBe("3 items, {x}");
   });
 
-  it("resolves flat dotted keys (en/ko) and nested keys (other locales)", () => {
+  it("resolves flat dotted keys (en/ko) and nested keys (other locales)", async () => {
     expect(translate("en", "dash.ordersToday")).toBe("Orders today");
     expect(translate("ko", "dash.ordersToday")).toBe("오늘 주문");
+    await ensureLocale("ar");
     expect(translate("ar", "dash.ordersToday")).toBe("طلبات اليوم");
   });
 
