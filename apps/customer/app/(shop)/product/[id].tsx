@@ -176,14 +176,17 @@ export default function ProductScreen() {
             {p.brand}
           </Txt>
           <Txt variant="title">{showOriginal ? (p.originalTitle ?? p.title) : p.title}</Txt>
-          <Price krw={p.priceKrw} compareAtKrw={p.compareAtKrw} size="display" />
-          <Txt variant="caption" dim>{t("payment.notice.productKrw")}</Txt>
-          <Button
-            label={t("coupon.product.button")}
-            kind="glass"
-            icon="ticket-outline"
-            onPress={() => setCouponsOpen(true)}
-          />
+          {/* Prototype v1.3 price row: price left, compact outline Coupon right. */}
+          <View style={styles.priceRow}>
+            <View style={styles.priceText}>
+              <Price krw={p.priceKrw} compareAtKrw={p.compareAtKrw} size="display" />
+              <Txt variant="caption" dim>{t("payment.notice.productKrw")}</Txt>
+            </View>
+            <Press onPress={() => setCouponsOpen(true)} accessibilityRole="button" accessibilityLabel={t("coupon.product.button")} style={styles.coupon}>
+              <Ionicons name="ticket-outline" size={16} color={color.text} />
+              <Txt variant="caption" tone={color.text}>{t("coupon.product.button")}</Txt>
+            </Press>
+          </View>
           <SellerBlock seller={p.seller} storeId={storeId} token={token ?? null} />
           <FitSummary productId={p.id} locale={locale} />
           <SizeRecommendationBadge productId={p.id} locale={locale} />
@@ -258,6 +261,18 @@ export default function ProductScreen() {
 }
 
 const styles = StyleSheet.create({
+  priceRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.md },
+  priceText: { flex: 1, gap: space.xs },
+  coupon: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.xs,
+    minHeight: 36,
+    paddingHorizontal: space.md,
+    borderRadius: 99,
+    borderWidth: 1,
+    borderColor: color.text,
+  },
   header: { flexDirection: "row", justifyContent: "space-between" },
   round: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
 });
