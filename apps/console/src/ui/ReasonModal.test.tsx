@@ -60,8 +60,8 @@ describe("ReasonModal", () => {
         presets={[{ label: "Missing documents", text: "Upload the bank copy." }]}
       />,
     ));
-    const preset = [...host.querySelectorAll("button")].find((b) => b.textContent === "Missing documents") as HTMLButtonElement;
-    act(() => preset.click());
+    const preset = host.querySelector<HTMLInputElement>('input[type="radio"]');
+    act(() => preset?.click());
     const confirm = [...host.querySelectorAll("button")].find((b) => b.textContent === "Reject") as HTMLButtonElement;
     expect(confirm.disabled).toBe(false);
     act(() => confirm.click());

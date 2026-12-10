@@ -10,10 +10,8 @@ import {
 } from "react";
 import { getCart, mergeGuestCart, removeCartItem, setCartQty } from "../api/commerce";
 import type { Cart, CartSeller } from "../api/commerceTypes";
-import { DEMO, USE_MOCK } from "../api/config";
 import { useSession } from "../session/SessionProvider";
 import { addLine, cartCount, cartTotal, setQty, swapVariant, type CartLine } from "./math";
-import { demoCartLines, demoCartSellers } from "../mock/demoCart";
 import { toCartLines, toMergeItems } from "./serverCart";
 
 type AddItem = Parameters<typeof addLine>[1];
@@ -40,19 +38,17 @@ const CartCtx = createContext<CartApi | null>(null);
 /** Signed-in cart lives on the server (ADR-004 cart, §9.3); guests keep a local cart until the account is needed. */
 export function CartProvider({ children }: { children: ReactNode }) {
   const { token } = useSession();
-  const [lines, setLines] = useState<CartLine[]>(() => (DEMO ? demoCartLines() : []));
-  const [serverSellers, setServerSellers] = useState<CartSeller[]>([]);
-  // Demo has no server cart: derive seller groups from the demo lines so checkout shows each seller identity.
-  const sellers = useMemo(() => (DEMO ? demoCartSellers(lines) : serverSellers), [lines, serverSellers]);
+  const [lines, setLines] = useState<CartLine[]>([]);
+  const [sellers, setSellers] = useState<CartSeller[]>([]);
   const [failed, setFailed] = useState(false);
   const [mergedCount, setMergedCount] = useState(0);
-  const remote = token !== undefined && !USE_MOCK;
+  const remote = token !== undefined;
 
   const applyServer = useCallback(async (run: () => Promise<Cart>) => {
     try {
       const cart = await run();
       setLines(toCartLines(cart));
-      setServerSellers(cart.sellers);
+      setSellers(cart.sellers);
       setFailed(false);
     } catch {
       setFailed(true);

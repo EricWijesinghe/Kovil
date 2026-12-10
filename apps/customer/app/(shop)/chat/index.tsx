@@ -86,5 +86,5 @@ const styles = StyleSheet.create({
   avatar: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: color.surface.calm.bg },
   body: { flex: 1, gap: space.xs },
   meta: { alignItems: "flex-end", gap: space.xs },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: color.brand.bg },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: color.action.bg },
 });

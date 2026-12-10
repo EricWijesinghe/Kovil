@@ -29,8 +29,21 @@ export interface DeliveryNote {
   entranceCode: string | null;
 }
 
-export const createCheckout = (token: string, addressId: string, idempotencyKey: string, couponIds: string[] = [], points = 0, deliveryNote?: DeliveryNote) =>
-  apiRequest<CheckoutOrder>("/v1/orders", { method: "POST", token, body: { addressId, couponIds, points, deliveryNote: deliveryNote ?? null }, idempotencyKey });
+/** Buy-now line: a SKU public id and quantity. The server prices it; the cart is not touched. */
+export interface BuyNowItem {
+  skuId: string;
+  qty: number;
+}
+
+/** Without items, checks out the server cart; with items (buy-now), only those lines. */
+export const createCheckout = (token: string, addressId: string, idempotencyKey: string, couponIds: string[] = [], points = 0, deliveryNote?: DeliveryNote, items: BuyNowItem[] = []) =>
+  apiRequest<CheckoutOrder>("/v1/orders", {
+    method: "POST",
+    token,
+    body: { addressId, couponIds, points, deliveryNote: deliveryNote ?? null, ...(items.length > 0 ? { items } : {}) },
+    idempotencyKey,
+  });
+
 
 /** Unpaid orders whose payment can still be reopened (resume banner). */
 export const listResumableCheckouts = (token: string) =>

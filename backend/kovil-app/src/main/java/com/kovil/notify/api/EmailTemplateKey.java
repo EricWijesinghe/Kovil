@@ -51,6 +51,7 @@ public enum EmailTemplateKey {
           REFUND_COMPLETED,
           SHIPPING_DELAYED,
           EXCHANGE_SHIPPED,
+          CHAT_ESCALATED,
           RESTOCK_ALERT,
           SELLER_NEW_ORDER,
           FEE_RATE_NOTICE,

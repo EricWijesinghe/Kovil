@@ -27,6 +27,10 @@ public final class ErrorCode {
   public static final String RATE_LIMITED = "RATE_LIMITED";
   public static final String SERVICE_UNAVAILABLE = "SERVICE_UNAVAILABLE";
   public static final String NOT_FOUND = "NOT_FOUND";
+
+  /** Too many unpaid orders open at once; pay or wait for the 15-minute holds to lapse. */
+  public static final String UNPAID_ORDER_LIMIT = "UNPAID_ORDER_LIMIT";
+
   public static final String NOT_IMPLEMENTED = "NOT_IMPLEMENTED";
   public static final String FEATURE_DISABLED = "FEATURE_DISABLED";
   public static final String PASSKEY_INVALID = "PASSKEY_INVALID";

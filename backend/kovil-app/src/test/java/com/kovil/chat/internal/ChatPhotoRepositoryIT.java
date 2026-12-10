@@ -44,7 +44,7 @@ class ChatPhotoRepositoryIT extends PostgresIntegrationTest {
     UUID message = UUID.randomUUID();
     List<UUID> media = List.of(seedMedia(buyer), seedMedia(buyer));
 
-    repository.insertMessage(message, thread, buyer, "");
+    repository.insertMessage(message, thread, buyer, "", false);
     repository.insertPhotos(message, media);
 
     assertThat(repository.photoIds(List.of(message))).isEqualTo(Map.of(message, media));
@@ -58,8 +58,8 @@ class ChatPhotoRepositoryIT extends PostgresIntegrationTest {
     long buyer = seedUser();
     long seller = seedUser();
     UUID thread = seedThread(buyer, seller);
-    repository.insertMessage(UUID.randomUUID(), thread, buyer, "older");
-    repository.insertMessage(UUID.randomUUID(), thread, seller, "newest");
+    repository.insertMessage(UUID.randomUUID(), thread, buyer, "older", false);
+    repository.insertMessage(UUID.randomUUID(), thread, seller, "newest", false);
 
     var view = repository.findView(thread, buyer).orElseThrow();
 
