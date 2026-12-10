@@ -81,29 +81,36 @@ class CommunityRepository {
         .list();
   }
 
-  /** Every post the viewer wrote, any moderation status. */
-  List<PostRow> listMine(long viewer, long afterId, int limit) {
+  /** Every post the viewer wrote, any moderation status. A null kind means every kind. */
+  List<PostRow> listMine(long viewer, String kind, long afterId, int limit) {
     return jdbc.sql(
             POST_SELECT
                 + """
                  WHERE p.author_id = :viewer AND p.id < :after
+                   AND (CAST(:kind AS TEXT) IS NULL OR p.kind = :kind)
                  ORDER BY p.id DESC
                  LIMIT :limit
                 """)
         .param("viewer", viewer)
+        .param("kind", kind)
         .param("after", afterId)
         .param("limit", limit)
         .query(this::postRow)
         .list();
   }
 
-  /** Visible posts, plus the author's own hidden ones so they can see moderation on them. */
+  /**
+   * Visible posts, plus the author's own hidden ones so they can see moderation on them. Posts by
+   * an author the viewer blocked are hidden, so a shared link does not bypass the block (C-65).
+   */
   Optional<PostRow> findPost(long viewer, UUID publicId) {
     return jdbc.sql(
             POST_SELECT
                 + """
                  WHERE p.public_id = :pid
                    AND (p.status = 'VISIBLE' OR (p.status = 'HIDDEN' AND p.author_id = :viewer))
+                   AND NOT EXISTS (SELECT 1 FROM community_block b
+                                    WHERE b.blocker_id = :viewer AND b.blocked_id = p.author_id)
                 """)
         .param("viewer", viewer)
         .param("pid", publicId)

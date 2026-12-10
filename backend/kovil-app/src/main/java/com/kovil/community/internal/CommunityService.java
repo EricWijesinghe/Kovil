@@ -121,10 +121,11 @@ public class CommunityService implements CommunityApi {
 
   /** The caller's own posts, hidden ones included, so moderation on them is visible. */
   @Transactional(readOnly = true)
-  public CursorPage<PostView> listMine(long viewerId, String cursor, Integer limit) {
+  public CursorPage<PostView> listMine(long viewerId, String kind, String cursor, Integer limit) {
     int size = Limit.clamp(limit);
+    String k = RequestParams.blankToNull(kind) == null ? null : kindOf(kind);
     List<PostRow> rows =
-        repo.listMine(viewerId, CommunityErrors.afterId(cursor, Long.MAX_VALUE), size + 1);
+        repo.listMine(viewerId, k, CommunityErrors.afterId(cursor, Long.MAX_VALUE), size + 1);
     CursorPage<PostRow> page = CursorPage.of(rows, size, r -> String.valueOf(r.id()));
     return new CursorPage<>(toViews(viewerId, page.items(), null), page.nextCursor());
   }

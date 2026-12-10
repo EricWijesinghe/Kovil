@@ -18,8 +18,19 @@
     "loadFailed": "상품을 불러오지 못했습니다."
   },
   "productDelete": {
-    "memoExample": "다른 판매자의 상품 사진을 무단으로 사용했습니다. 본인이 직접 촬영한 사진으로 다시 등록해 주세요.",
-    "warning": "상품이 즉시 노출에서 사라집니다. 진행 중인 주문은 유지됩니다."
+    "title": "상품 삭제",
+    "submit": "삭제",
+    "reason": "사유 (필수)",
+    "memo": "판매자에게 보낼 메모",
+    "reasons": {
+      "FALSE_CLAIM": "허위·과장",
+      "MISSING_LABEL": "필수 표시 누락",
+      "PROHIBITED_ITEM": "판매 금지 품목",
+      "IMAGE_THEFT": "타인 이미지 도용",
+      "PRICING_ERROR": "가격 오류",
+      "OTHER": "기타 (직접 입력)"
+    },
+    "warning": "즉시 소비자 화면에서 사라지고 판매자에게 알림톡이 가요. 진행 중인 주문은 그대로 처리돼요."
   },
   "fees": {
     "col": {

@@ -69,8 +69,8 @@ export const listPosts = (
   });
 
 /** The caller's own posts, including hidden ones so moderation is visible. */
-export const listMyPosts = (token: string, cursor?: string | null) =>
-  apiRequest<CursorPage<CommunityPost>>(`/v1/community/posts/mine${query({ cursor })}`, { token });
+export const listMyPosts = (token: string, cursor?: string | null, kind?: PostKind | null) =>
+  apiRequest<CursorPage<CommunityPost>>(`/v1/community/posts/mine${query({ kind, cursor })}`, { token });
 
 export const getPost = (token: string | null, id: string, lang?: string) =>
   apiRequest<CommunityPost>(`${postPath(id)}${query({ lang })}`, { token: token ?? undefined });
