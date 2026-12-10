@@ -117,19 +117,27 @@ export interface AdminUserDto {
   id: string;
   displayName: string;
   phoneMasked: string | null;
+  emailMasked: string | null;
   roles: Role[];
   status: UserStatus;
+  twoFactorEnabled?: boolean;
+  lastAction?: string | null;
+  lastActionAt?: string | null;
 }
 
-export type UserStatus = "ACTIVE" | "LOCKED" | "DELETED";
+export type UserStatus = "ACTIVE" | "SUSPENDED" | "LOCKED" | "DELETED";
 
 /** View model: `role` is the highest granted role (screens gate on one role). */
 export interface AdminUser {
   id: string;
   displayName: string;
   phoneMasked: string | null;
+  emailMasked: string | null;
   role: Role;
   status: UserStatus;
+  twoFactorEnabled: boolean;
+  lastAction: string | null;
+  lastActionAt: string | null;
 }
 
 /** Contract SystemSetting. `value` is any JSON value. */

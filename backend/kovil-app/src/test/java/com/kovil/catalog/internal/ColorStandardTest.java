@@ -14,6 +14,13 @@ class ColorStandardTest {
   }
 
   @Test
+  void looksUpStandardColourByExactCodeOnly() {
+    assertThat(ColorStandard.fromCode("ivory")).contains(ColorStandard.IVORY);
+    assertThat(ColorStandard.fromCode("Ivory")).isEmpty();
+    assertThat(ColorStandard.fromCode("크림")).isEmpty();
+  }
+
+  @Test
   void unknownOrBlankNameHasNoStandardCode() {
     assertThat(ColorStandard.matchFreeName("sunset orange")).isEmpty();
     assertThat(ColorStandard.matchFreeName("   ")).isEmpty();

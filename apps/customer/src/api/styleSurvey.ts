@@ -1,5 +1,4 @@
 import { apiRequest } from "./client";
-import { USE_MOCK } from "./config";
 
 // Shapes follow the survey module (GET/POST /v1/me/style-survey).
 export interface StyleSurveyAnswers {
@@ -22,11 +21,7 @@ export interface StyleSurveySubmitResult {
 }
 
 export const getStyleSurvey = (token: string) =>
-  USE_MOCK
-    ? Promise.resolve<StyleSurveyStatus>({ completed: false, answers: null })
-    : apiRequest<StyleSurveyStatus>("/v1/me/style-survey", { token });
+  apiRequest<StyleSurveyStatus>("/v1/me/style-survey", { token });
 
 export const submitStyleSurvey = (token: string, body: StyleSurveyAnswers) =>
-  USE_MOCK
-    ? Promise.resolve<StyleSurveySubmitResult>({ couponIssued: true })
-    : apiRequest<StyleSurveySubmitResult>("/v1/me/style-survey", { method: "POST", token, body });
+  apiRequest<StyleSurveySubmitResult>("/v1/me/style-survey", { method: "POST", token, body });
