@@ -8,6 +8,8 @@ import com.kovil.settlement.api.FeePolicyDtos.FeeChangeResult;
 import com.kovil.settlement.api.FeePolicyDtos.FeeVersionView;
 import com.kovil.settlement.api.FeePolicyDtos.PaymentFeeChangeRequest;
 import com.kovil.settlement.api.FeePolicyDtos.PaymentFeeView;
+import com.kovil.settlement.api.FeePolicyDtos.PgContractRateChangeRequest;
+import com.kovil.settlement.api.FeePolicyDtos.PgContractRateView;
 import com.kovil.settlement.internal.FeePolicyAdminService;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.security.StepUpVerifier;
@@ -18,6 +20,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -68,5 +71,20 @@ public class AdminFeePolicyController {
       @RequestHeader(value = StepUpVerifier.HEADER, required = false) String stepUpToken,
       @Valid @RequestBody PaymentFeeChangeRequest request) {
     return fees.changePaymentFee(Actor.from(authentication), request, stepUpToken);
+  }
+
+  @GetMapping("/pg-contract-rate")
+  @PreAuthorize(READ)
+  public PgContractRateView pgContractRate() {
+    return fees.pgContractRate();
+  }
+
+  @PutMapping("/pg-contract-rate")
+  @PreAuthorize(MANAGE)
+  public PgContractRateView changePgContractRate(
+      Authentication authentication,
+      @RequestHeader(value = StepUpVerifier.HEADER, required = false) String stepUpToken,
+      @Valid @RequestBody PgContractRateChangeRequest request) {
+    return fees.changePgContractRate(Actor.from(authentication), request, stepUpToken);
   }
 }

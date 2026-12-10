@@ -8,6 +8,6 @@ KOVIL customer app: Expo SDK 58, Expo Router (ADR-011), one app with `(shop)`, `
 - `app/(auth)`: password, email OTP (foreigners), phone OTP (KR mobile). Calls `src/api/auth.ts`.
 - `app/(seller)`: redirects unless the session has the `SELLER` role. Dashboard, product list, create form with variants.
 
-Data: `EXPO_PUBLIC_API_URL` selects the real API. Unset means mock data (`src/mock`).
+Data: always the real API at `EXPO_PUBLIC_API_URL` (dev: the stg API URL). Release builds fail at config load without it.
 
 Scripts: `pnpm start`, `pnpm test` (Vitest, pure logic), `pnpm typecheck`.

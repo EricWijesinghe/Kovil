@@ -13,6 +13,7 @@ import com.kovil.payment.api.RefundAccount;
 import com.kovil.shared.idempotency.IdempotencyOutcome;
 import com.kovil.shared.idempotency.IdempotencyService;
 import com.kovil.shared.idempotency.IdempotentReplies;
+import com.kovil.shared.ratelimit.RateLimiter;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.web.CursorPage;
 import java.util.List;
@@ -43,16 +44,19 @@ public class OrderController {
   private final OrderService orders;
   private final IdempotencyService idempotency;
   private final ObjectMapper json;
+  private final RateLimiter limiter;
 
   public OrderController(
       CheckoutService checkout,
       OrderService orders,
       IdempotencyService idempotency,
-      ObjectMapper json) {
+      ObjectMapper json,
+      RateLimiter limiter) {
     this.checkout = checkout;
     this.orders = orders;
     this.idempotency = idempotency;
     this.json = json;
+    this.limiter = limiter;
   }
 
   @PostMapping
@@ -64,7 +68,18 @@ public class OrderController {
     long buyer = Actor.from(authentication).userId();
     List<UUID> coupons = Objects.requireNonNullElse(request.couponIds(), List.of());
     long points = Objects.requireNonNullElse(request.points(), 0L);
-    String body = request.addressId() + "|" + coupons + "|" + points + "|" + request.deliveryNote();
+    limiter.consume(String.valueOf(buyer), OrderRateLimits.PLACE);
+    List<OrderDtos.BuyNowLine> items = BuyNowItems.from(request.items());
+    String body =
+        request.addressId()
+            + "|"
+            + coupons
+            + "|"
+            + points
+            + "|"
+            + request.deliveryNote()
+            + "|"
+            + items;
     IdempotencyOutcome outcome =
         idempotency.run(
             buyer,
@@ -75,8 +90,16 @@ public class OrderController {
                 IdempotentReplies.stored(
                     json,
                     HttpStatus.CREATED,
-                    checkout.create(
-                        buyer, request.addressId(), coupons, points, request.deliveryNote())));
+                    items.isEmpty()
+                        ? checkout.create(
+                            buyer, request.addressId(), coupons, points, request.deliveryNote())
+                        : checkout.createBuyNow(
+                            buyer,
+                            request.addressId(),
+                            coupons,
+                            points,
+                            request.deliveryNote(),
+                            items)));
     return IdempotentReplies.replay(outcome.response());
   }
 
@@ -84,10 +107,13 @@ public class OrderController {
   @PreAuthorize(PLACE)
   public CheckoutPreview preview(
       Authentication authentication, @RequestBody CheckoutPreviewRequest request) {
-    return checkout.preview(
-        Actor.from(authentication).userId(),
-        request.couponIds(),
-        Objects.requireNonNullElse(request.points(), 0L));
+    long buyer = Actor.from(authentication).userId();
+    limiter.consume(String.valueOf(buyer), OrderRateLimits.PREVIEW);
+    long points = Objects.requireNonNullElse(request.points(), 0L);
+    List<OrderDtos.BuyNowLine> items = BuyNowItems.from(request.items());
+    return items.isEmpty()
+        ? checkout.preview(buyer, request.couponIds(), points)
+        : checkout.previewBuyNow(buyer, request.couponIds(), points, items);
   }
 
   @GetMapping

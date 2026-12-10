@@ -12,6 +12,8 @@ export interface ChatMessageView {
   /** Photos in display order (C-33); url is a short-lived signed GET, null while not READY. */
   photos: ChatPhotoView[];
   createdAt: string;
+  /** Kovil admin reply in an escalated thread (C-34): shown with the black Kovil label. */
+  fromAdmin: boolean;
 }
 
 export interface ChatPhotoView {

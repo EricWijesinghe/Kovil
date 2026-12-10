@@ -1,13 +1,13 @@
 import type { ReactNode } from "react";
 import { t } from "../i18n/useT";
-import type { SanctionView } from "../api/trust";
-import type { LookupConsent, LookupOrder, LookupTicket } from "../api/userLookup";
+
+import type { LookupConsent, LookupOrder, LookupSanction, LookupTicket } from "../api/userLookup";
 import { Badge, Muted } from "../ui/primitives";
 
 interface Props {
   orders: LookupOrder[];
   tickets: LookupTicket[];
-  sanctions: SanctionView[];
+  sanctions: LookupSanction[];
   consents: LookupConsent[];
 }
 
@@ -34,8 +34,8 @@ export function SupportSections({ orders, tickets, sanctions, consents }: Props)
       <Section title={t("lookup.sanctions")} empty={sanctions.length === 0}>
         {sanctions.map((s) => (
           <li key={s.id} className="flex justify-between gap-2 text-sm">
-            <span>{t(`trust.sanctionType.${s.type}`)} · {s.reason}</span>
-            <Badge label={t(`trust.sanctionStatus.${s.status}`)} />
+            <span>{t(`lookup.sanctionKind.${s.type}`)} · {s.reason}</span>
+            <Badge label={t(`lookup.sanctionStatus.${s.status}`)} />
           </li>
         ))}
       </Section>

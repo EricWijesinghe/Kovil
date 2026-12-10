@@ -1,5 +1,10 @@
 {
   "feed": {
     "discover": "발견"
+  },
+  "home": {
+    "surveyBand": {
+      "body": "1분 스타일 설문에 응하면 환영 쿠폰을 드려요"
+    }
   }
 }
