@@ -1,9 +1,15 @@
 import { createRootRoute, createRoute, createRouter, Navigate, Outlet } from "@tanstack/react-router";
 import { useAuth } from "./auth";
+import { useT } from "./i18n";
+import { isSeller } from "./session";
+import { decideSellerGate } from "./termsRules";
+import { useTermsConsent, toConsentState } from "./useTermsConsent";
 import { ChatScreen, ClaimApproveScreen, ClaimRejectScreen, ClaimScreen, ReturnConfirmScreen } from "./screens/chat/ChatScreens";
 import { LoginScreen } from "./screens/Login";
 import { OrdersRoute } from "./screens/OrdersRoute";
 import { PlaceholderScreen } from "./screens/Placeholder";
+import { TermsScreen } from "./screens/Terms";
+import { TermsStatus } from "./screens/TermsParts";
 import { TodayScreen } from "./screens/Today";
 import { SalesScreen } from "./settlement/SalesScreen";
 import { SettleScreen } from "./settlement/SettleScreen";
@@ -13,10 +19,22 @@ const rootRoute = createRootRoute({ component: Outlet });
 
 const loginRoute = createRoute({ getParentRoute: () => rootRoute, path: "/login", component: LoginScreen });
 
-/** Every seller screen sits under the shell, which redirects anyone without a seller session to /login. */
+const termsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/terms", component: TermsScreen });
+
+/** Every seller screen sits under the shell: no session goes to /login; an unaccepted seller goes to /terms before anything else. */
 function ProtectedShell() {
   const { session } = useAuth();
+  const { t } = useT();
+  const consent = useTermsConsent();
   if (session === null) return <Navigate to="/login" />;
+  const gate = decideSellerGate({ access: isSeller(session) ? "seller" : "applicant", consent: toConsentState(consent) });
+  if (gate === "terms") return <Navigate to="/terms" />;
+  // Applicants have no status page in the seller app (sign-in already refuses non-sellers); send them back to login.
+  if (gate === "apply") return <Navigate to="/login" />;
+  if (gate === "wait") return <TermsStatus message={t("terms.loading")} />;
+  if (gate === "error") {
+    return <TermsStatus message={t("terms.loadError")} action={{ label: t("terms.retry"), onClick: () => void consent.refetch() }} />;
+  }
   return (
     <SellerShell>
       <Outlet />
@@ -62,6 +80,7 @@ const claimConfirmRoute = createRoute({
 
 const routeTree = rootRoute.addChildren([
   loginRoute,
+  termsRoute,
   shellRoute.addChildren([
     todayRoute,
     ordersRoute,

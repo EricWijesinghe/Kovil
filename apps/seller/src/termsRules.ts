@@ -1,0 +1,68 @@
+import { SellerApiError } from "./apiError";
+
+/** openapi SellerTermsConsent: current terms version and whether the caller has accepted it. */
+export interface SellerTermsConsent {
+  readonly termsVersion: string;
+  readonly accepted: boolean;
+}
+
+/** Fails closed: any body that does not match the contract shape yields null. */
+export function parseSellerTermsConsent(body: unknown): SellerTermsConsent | null {
+  if (typeof body !== "object" || body === null) return null;
+  const record = body as Record<string, unknown>;
+  if (typeof record.termsVersion !== "string" || typeof record.accepted !== "boolean") return null;
+  return { termsVersion: record.termsVersion, accepted: record.accepted };
+}
+
+/** 401/403 on the consent GET means the session is no longer valid, not that the terms request failed. */
+export function isAuthFailure(error: unknown): boolean {
+  return error instanceof SellerApiError && (error.status === 401 || error.status === 403);
+}
+
+/** Consent query state as the shell sees it; `loading` covers both pending and not-yet-fetched. */
+export type ConsentState =
+  | { readonly status: "loading" }
+  | { readonly status: "error" }
+  | { readonly status: "ready"; readonly accepted: boolean };
+
+export type SellerGate = "wait" | "error" | "terms" | "apply" | "open";
+
+export interface GateInput {
+  readonly access: "seller" | "applicant";
+  readonly consent: ConsentState;
+}
+
+/** Applicants go to the application status page; sellers must accept terms before any other seller screen. */
+export function decideSellerGate({ access, consent }: GateInput): SellerGate {
+  if (access === "applicant") return "apply";
+  if (consent.status === "loading") return "wait";
+  if (consent.status === "error") return "error";
+  return consent.accepted ? "open" : "terms";
+}
+
+export const TERMS_ROWS = [
+  { key: "sellerTerms", required: true },
+  { key: "feeNotice", required: true },
+  { key: "personalData", required: true },
+  { key: "marketing", required: false },
+] as const;
+
+export type TermsRowKey = (typeof TERMS_ROWS)[number]["key"];
+export type TermsChecks = Readonly<Record<TermsRowKey, boolean>>;
+
+export const EMPTY_CHECKS: TermsChecks = {
+  sellerTerms: false,
+  feeNotice: false,
+  personalData: false,
+  marketing: false,
+};
+
+/** Returns a new checks object; the previous one is never mutated. */
+export function toggleCheck(checks: TermsChecks, key: TermsRowKey): TermsChecks {
+  return { ...checks, [key]: !checks[key] };
+}
+
+/** Optional rows never block the start button. */
+export function requiredChecked(checks: TermsChecks): boolean {
+  return TERMS_ROWS.every((row) => !row.required || checks[row.key]);
+}
