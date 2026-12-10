@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
   REASON_MAX,
+  REJECT_PRESET_IDS,
   REJECT_PRESET_KEYS,
   awaitsReturn,
   canCopyPickup,
   canDecide,
   canInspect,
   canShipExchange,
+  canSubmitReject,
   validateExchangeShipment,
   validateInspectionNote,
   validateRejectReason,
@@ -70,6 +72,15 @@ describe("exchange shipment", () => {
 });
 
 describe("reject reason presets", () => {
+  it("lists the four prototype presets", () => {
+    expect(REJECT_PRESET_IDS).toEqual(["wear", "tag", "window", "other"]);
+  });
+
+  it("enables reject only once a valid reason is present", () => {
+    expect(canSubmitReject("")).toBe(false);
+    expect(canSubmitReject("Signs of wear")).toBe(true);
+  });
+
   it("offers the four standard reasons, each a valid reject reason once translated", () => {
     expect(REJECT_PRESET_KEYS).toHaveLength(4);
     expect(new Set(REJECT_PRESET_KEYS).size).toBe(4);

@@ -23,6 +23,10 @@ export interface ReturnView {
   /** EXCHANGE only, set once the replacement has shipped. */
   exchangeCarrier?: string | null;
   exchangeTrackingNo?: string | null;
+  /** Set once status is REJECTED. */
+  rejectReason: string | null;
+  /** Set when the buyer asked Kovil for help with a rejection. */
+  helpRequestedAt: string | null;
   /** Buyer's free-text note on the claim (S-27). */
   reasonNote: string;
 }

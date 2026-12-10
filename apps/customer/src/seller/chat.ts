@@ -4,12 +4,8 @@ export const CHAT_BODY_MAX = 2000;
 export const QUICK_REPLY_MAX = 500;
 export const QUICK_REPLY_LIMIT = 20;
 
-/** Frequent seller replies shown as chips above the composer (screen Seller mobile chat thread). */
-export const FREQUENT_REPLY_KEYS = [
-  "sellerChat.frequent.shipToday",
-  "sellerChat.frequent.checkOption",
-  "sellerChat.frequent.thanks",
-] as const;
+/** Frequent seller replies (prototype s-chat chips). Each id maps to sellerChat.chip.<id> and sellerChat.reply.<id>. */
+export const FREQUENT_REPLY_IDS = ["restock", "measure", "shipping", "exchange"] as const;
 
 /** Returns an i18n key when the reply cannot be sent; null when valid. Blank replies never reach the API. */
 export function validateReplyBody(body: string): string | null {
@@ -22,6 +18,12 @@ export function validateReplyBody(body: string): string | null {
 /** Kovil admin messages carry a black label so the seller and buyer can tell them apart (S-30). */
 export const ADMIN_LABEL_KEY = "chat.adminLabel";
 export const isAdminMessage = (message: Pick<ChatMessageView, "fromAdmin">): boolean => message.fromAdmin === true;
+
+/** Adds a frequent reply after what the seller already typed, so a chip never erases the draft. */
+export function appendReply(draft: string, reply: string): string {
+  const kept = draft.trimEnd();
+  return kept.length === 0 ? reply : `${kept}\n${reply}`;
+}
 
 /** Returns an i18n key when a saved reply cannot be stored; null when valid. */
 export function validateQuickReply(body: string, savedCount: number): string | null {
