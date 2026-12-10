@@ -2674,9 +2674,7 @@
     "previewTitle": "Seller notice preview (sent automatically)",
     "changedBy": "by admin #{id}",
     "changedOn": "changed {date}",
-    "orderRate": "Orders keep the rate in effect when they were placed.",
-    "payNote": "Buyers pay no extra amount. Overseas card is always charged separately.",
-    "payDeduct": "Deducted from seller settlement by payment method."
+    "payNote": "Buyers pay no extra amount. Deducted from seller settlement by payment method."
   },
   "productDelete": {
     "open": "Delete",

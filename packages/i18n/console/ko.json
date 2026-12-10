@@ -24,6 +24,8 @@
   "fees": {
     "col": {
       "category": "카테고리",
+      "method": "결제수단",
+      "pgRate": "PG 계약 요율",
       "current": "현재 요율",
       "next": "새 요율",
       "date": "적용일",

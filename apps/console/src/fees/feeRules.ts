@@ -25,6 +25,9 @@ export const percentToBp = (input: string, maxBp: number): number | null => {
 
 export const bpToPercent = (bp: number): string => String(bp / 100);
 
+/** PG contract rate cell: the rate when set, "-" when not set (never an invented value). */
+export const pgRateText = (bp: number | null): string => (bp === null ? "-" : `${bpToPercent(bp)} %`);
+
 export const isIncrease = (currentBp: number, nextBp: number): boolean => nextBp > currentBp;
 
 /** Earliest date an increase may take effect: KST calendar day of `now` plus the notice window. */

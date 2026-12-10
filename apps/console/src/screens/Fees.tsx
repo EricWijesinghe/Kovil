@@ -20,6 +20,7 @@ const MAX_PAYMENT_BP = 1000;
 const PAYMENT_METHODS: readonly PaymentFeeMethod[] = ["OVERSEAS_CARD", "DOMESTIC_CARD", "BANK_TRANSFER"];
 const COMMISSION_KEY = ["fee-commission"];
 const PAYMENT_KEY = ["fee-payment-methods"];
+const PG_RATE_KEY = ["fee-pg-contract-rate"];
 
 type Tab = "commission" | "payment" | "history";
 
@@ -131,10 +132,13 @@ function PaymentPanel() {
   const { prompt, modal } = useStepUp();
   const edit = useLineDrafts();
   const q = useQuery({ queryKey: PAYMENT_KEY, queryFn: () => api.feePaymentMethods() });
-  if (q.isPending) return <Loading label={t("c.loading")} />;
+  const pg = useQuery({ queryKey: PG_RATE_KEY, queryFn: () => api.feePgContractRate() });
+  if (q.isPending || pg.isPending) return <Loading label={t("c.loading")} />;
   if (q.isError) return <Failed message={errorMessage(q.error)} retryLabel={t("c.retry")} onRetry={() => void q.refetch()} />;
+  if (pg.isError) return <Failed message={errorMessage(pg.error)} retryLabel={t("c.retry")} onRetry={() => void pg.refetch()} />;
 
   const data = asRows<PaymentFee>(q.data);
+  const pgRateBp = pg.data?.rateBp ?? null;
   const lines: FeeLine[] = PAYMENT_METHODS.map((method) => ({
     key: method,
     label: t(`fees.method.${method}`),
@@ -142,13 +146,13 @@ function PaymentPanel() {
       .filter((r) => r.method === method)
       .map((r) => ({ categoryId: null, rateBp: r.rateBp, effectiveFrom: r.effectiveFrom, pending: r.pending })),
     fallbackBp: null,
+    pgRateBp,
     maxBp: MAX_PAYMENT_BP,
     save: async (bp, effectiveFrom) => {
       await withStepUp((token) => api.changePaymentFee({ method, rateBp: bp, effectiveFrom }, token), prompt, api.stepUp);
       await qc.invalidateQueries({ queryKey: PAYMENT_KEY });
     },
   }));
-  // PG 계약 요율 column intentionally not rendered: gap A-PAYFEE-01 (docs/spec/gap-analysis.md); no PG rate source exists.
   const now = new Date();
   const ready = lines.filter((line) => planLine(line, edit.drafts[line.key] ?? EMPTY_DRAFT, now).canSave);
   const openConfirms = () => ready.forEach((line) => edit.patch(line.key, { confirming: true }));
@@ -156,10 +160,9 @@ function PaymentPanel() {
   return (
     <>
       {data.length === 0 ? <EmptyState label={t("fees.empty")} /> : null}
-      <FeeLines lines={lines} currentHead={t("fees.col.charged")} edit={edit} />
-      <small className="mt-2 block text-dim">{t("fees.payNote")} {t("fees.payDeduct")}</small>
+      <FeeLines lines={lines} currentHead={t("fees.col.charged")} payment={{ categoryHead: t("fees.col.method"), pgHead: t("fees.col.pgRate") }} edit={edit} />
+      <small className="mt-2 block text-dim">{t("fees.payNote")}</small>
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <small className="text-dim">{t("fees.orderRate")}</small>
         <span className="flex-1" />
         <Button disabled={ready.length === 0} onClick={openConfirms}>{t("fees.save")}</Button>
       </div>

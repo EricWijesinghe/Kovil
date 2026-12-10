@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EMPTY_DRAFT, planLine, type FeeLine } from "./FeeLines";
+import { pgRateText } from "../fees/feeRules";
 
 const NOW = new Date("2027-01-01T03:00:00Z");
 const line = (overrides: Partial<FeeLine> = {}): FeeLine => ({
@@ -38,5 +39,12 @@ describe("planLine", () => {
     const plan = planLine(line({ fallbackBp: null }), { ...EMPTY_DRAFT, input: "1" }, NOW);
     expect(plan.known).toBe(false);
     expect(plan.canSave).toBe(false);
+  });
+});
+
+describe("pgRateText", () => {
+  it("shows the PG contract rate when set and a dash when not set", () => {
+    expect(pgRateText(320)).toBe("3.2 %");
+    expect(pgRateText(null)).toBe("-");
   });
 });

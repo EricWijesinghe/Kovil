@@ -3,6 +3,7 @@ import { errorMessage } from "../api/errors";
 import {
   bpToPercent,
   currentBpOf,
+  pgRateText,
   dateIsValid,
   earliestIncreaseDate,
   effectiveFromParam,
@@ -20,6 +21,8 @@ export type FeeLine = {
   rows: FeeHistoryRow[];
   /** Rate a line without its own version uses (the default rate); null when none exists. */
   fallbackBp: number | null;
+  /** PG contract rate shown in the PG column; null renders "-". Only payment-method lines set it. */
+  pgRateBp?: number | null;
   maxBp: number;
   save: (nextBp: number, effectiveFrom?: string) => Promise<unknown>;
 };
@@ -57,24 +60,28 @@ export function useLineDrafts(): LineDrafts {
   return { drafts, patch };
 }
 
-export function FeeLines({ lines, currentHead, edit }: { lines: FeeLine[]; currentHead: string; edit: LineDrafts }) {
+/** Payment-method table heads. Set only on the 결제수수료 tab: no per-row status or save, the bottom bar saves. */
+export type PaymentHeads = { categoryHead: string; pgHead: string };
+
+export function FeeLines({ lines, currentHead, payment, edit }: { lines: FeeLine[]; currentHead: string; payment?: PaymentHeads; edit: LineDrafts }) {
   const now = new Date();
   return (
     <Panel className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
           <tr className="text-left text-dim">
-            <th scope="col">{t("fees.col.category")}</th>
+            <th scope="col">{payment?.categoryHead ?? t("fees.col.category")}</th>
+            {payment ? <th scope="col" className="text-right">{payment.pgHead}</th> : null}
             <th scope="col" className="text-right">{currentHead}</th>
             <th scope="col" className="text-right">{t("fees.col.next")}</th>
             <th scope="col">{t("fees.col.date")}</th>
-            <th scope="col">{t("fees.col.status")}</th>
-            <th scope="col" />
+            {payment ? null : <th scope="col">{t("fees.col.status")}</th>}
+            {payment ? null : <th scope="col" />}
           </tr>
         </thead>
         <tbody>
           {lines.map((line) => (
-            <FeeLineRow key={line.key} line={line} now={now} edit={edit} />
+            <FeeLineRow key={line.key} line={line} now={now} edit={edit} payment={Boolean(payment)} />
           ))}
         </tbody>
       </table>
@@ -82,7 +89,7 @@ export function FeeLines({ lines, currentHead, edit }: { lines: FeeLine[]; curre
   );
 }
 
-function FeeLineRow({ line, now, edit }: { line: FeeLine; now: Date; edit: LineDrafts }) {
+function FeeLineRow({ line, now, edit, payment }: { line: FeeLine; now: Date; edit: LineDrafts; payment: boolean }) {
   const draft = edit.drafts[line.key] ?? EMPTY_DRAFT;
   const plan = planLine(line, draft, now);
   const [busy, setBusy] = useState(false);
@@ -106,6 +113,7 @@ function FeeLineRow({ line, now, edit }: { line: FeeLine; now: Date; edit: LineD
     <>
       <tr className="align-middle">
         <td className="min-w-40 font-medium">{line.label}</td>
+        {payment ? <td className="text-right tabular-nums">{pgRateText(line.pgRateBp ?? null)}</td> : null}
         <td className="text-right tabular-nums">{plan.known ? `${bpToPercent(plan.current)} %` : "—"}</td>
         <td className="text-right">
           <input
@@ -117,8 +125,9 @@ function FeeLineRow({ line, now, edit }: { line: FeeLine; now: Date; edit: LineD
             value={draft.input}
             disabled={Boolean(plan.pending)}
             onChange={(e) => edit.patch(line.key, { input: e.target.value })}
-            className="w-24 rounded bg-black/[0.05] p-2 tabular-nums"
+            className="w-24 rounded border border-dashed border-black/25 bg-transparent p-2 text-right tabular-nums"
           />
+          <span className="ms-1 text-dim">%</span>
         </td>
         <td>
           {plan.increase ? (
@@ -131,19 +140,23 @@ function FeeLineRow({ line, now, edit }: { line: FeeLine; now: Date; edit: LineD
               className="rounded bg-black/[0.05] p-2"
             />
           ) : (
-            <span className="text-dim">{t("fees.now")}</span>
+            <span className="text-dim">{plan.nextBp === null || plan.nextBp === plan.current ? "—" : t("fees.now")}</span>
           )}
         </td>
-        <td>
-          {plan.pending ? <Badge label={t("fees.pending", { percent: bpToPercent(plan.pending.rateBp), date: plan.pending.effectiveFrom.slice(0, 10) })} /> : <Badge label={t("fees.active")} />}
-        </td>
-        <td>
-          <Button disabled={!plan.canSave || busy} onClick={() => edit.patch(line.key, { confirming: true })}>{t("fees.save")}</Button>
-        </td>
+        {payment ? null : (
+          <td>
+            {plan.pending ? <Badge label={t("fees.pending", { percent: bpToPercent(plan.pending.rateBp), date: plan.pending.effectiveFrom.slice(0, 10) })} /> : <Badge label={t("fees.active")} />}
+          </td>
+        )}
+        {payment ? null : (
+          <td>
+            <Button disabled={!plan.canSave || busy} onClick={() => edit.patch(line.key, { confirming: true })}>{t("fees.save")}</Button>
+          </td>
+        )}
       </tr>
       {draft.confirming && plan.nextBp !== null ? (
         <tr>
-          <td colSpan={6}>
+          <td colSpan={payment ? 5 : 6}>
             <div className="flex flex-wrap items-center gap-3">
               <p className="text-sm">
                 {t("fees.notice", {
