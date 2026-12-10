@@ -103,6 +103,7 @@ public final class SettingCatalog {
           integer("catalog.max_variants", 100, 1, 500),
           bool("catalog.require_size_chart", false),
           integer("catalog.auto_hide_oos_days", 0, 0, 365).dir(UP),
+          integer("catalog.feed_explore_every", 5, 2, 20).in("catalog"),
           integer("catalog.category_tree_version", 1, 1, 1_000_000)
               .crit()
               .readOnly()
