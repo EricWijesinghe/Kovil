@@ -87,18 +87,18 @@ export async function getJson<T>(path: string): Promise<T | null> {
 }
 
 // Demo catalogue only when no API origin is set and the site is not production (visual QA, previews).
-const useDemoCatalog = (): boolean => !isApiConfigured() && !isProduction();
+const isDemoCatalog = (): boolean => !isApiConfigured() && !isProduction();
 
 export const getProduct = async (id: string): Promise<Product | null> =>
-  useDemoCatalog() ? demoProduct(id) : getJson<Product>(`/v1/products/${encodeURIComponent(id)}`);
+  isDemoCatalog() ? demoProduct(id) : getJson<Product>(`/v1/products/${encodeURIComponent(id)}`);
 
 export const getCategoryProducts = async (slug: string): Promise<Page<ProductSummary> | null> =>
-  useDemoCatalog()
+  isDemoCatalog()
     ? { items: demoCategoryProducts(slug), nextCursor: null }
     : getJson<Page<ProductSummary>>(`/v1/categories/${encodeURIComponent(slug)}/products?limit=50`);
 
 export const getProductList = async (): Promise<Page<ProductSummary> | null> =>
-  useDemoCatalog() ? { items: demoProducts(), nextCursor: null } : getJson<Page<ProductSummary>>("/v1/products?limit=48");
+  isDemoCatalog() ? { items: demoProducts(), nextCursor: null } : getJson<Page<ProductSummary>>("/v1/products?limit=48");
 
 /** Walks every live product page and keeps ids in one sitemap shard; memory stays at ~1/shards of the catalogue. */
 // shortcut: full cursor walk per shard request; swap for an API sitemap feed or count endpoint at millions of SKUs
