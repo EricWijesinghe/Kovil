@@ -67,6 +67,7 @@ class DiscretionaryRefundServiceTest {
         "착용 흔적",
         helpRequestedAt,
         null,
+        null,
         null);
   }
 

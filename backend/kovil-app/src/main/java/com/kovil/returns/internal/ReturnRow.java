@@ -29,4 +29,5 @@ record ReturnRow(
     String rejectReason,
     Instant helpRequestedAt,
     String returnAddress,
-    Long returnFeeKrw) {}
+    Long returnFeeKrw,
+    String reasonNote) {}

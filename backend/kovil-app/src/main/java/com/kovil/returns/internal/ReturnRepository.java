@@ -25,7 +25,7 @@ class ReturnRepository {
       r.reason_code, r.qty, r.exchange_sku_id, r.status, r.pickup_carrier_code,
       r.pickup_tracking_no, r.refund_amount_krw, r.replacement_line_id, r.requested_at,
       r.refund_account_enc, r.reject_reason, r.help_requested_at, r.return_address,
-      r.return_fee_krw
+      r.return_fee_krw, r.reason_note
       """;
 
   private final JdbcClient jdbc;
@@ -314,7 +314,8 @@ class ReturnRepository {
         rs.getString("reject_reason"),
         instant(rs, "help_requested_at"),
         rs.getString("return_address"),
-        rs.getObject("return_fee_krw", Long.class));
+        rs.getObject("return_fee_krw", Long.class),
+        rs.getString("reason_note"));
   }
 
   /** Sets the help request once; a repeated request keeps the first timestamp. */

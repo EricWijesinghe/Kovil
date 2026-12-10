@@ -29,6 +29,7 @@ final class ReturnViews {
             ? null
             : BusinessDays.helpEscalationDue(r.helpRequestedAt(), BusinessDays.NO_HOLIDAYS),
         r.returnAddress(),
-        r.returnFeeKrw());
+        r.returnFeeKrw(),
+        r.reasonNote());
   }
 }

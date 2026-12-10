@@ -56,7 +56,9 @@ public final class ReturnDtos {
       /** Seller's return address snapshot, set once the claim is approved. Korean original. */
       String returnAddress,
       /** Return shipping fee the buyer pays (KRW), set once the claim is approved. */
-      Long returnFeeKrw) {}
+      Long returnFeeKrw,
+      /** Buyer free-text note that came with the claim (max 500 chars). */
+      String reasonNote) {}
 
   /**
    * A-16 discretionary (직권) refund on a help-requested claim; finance approves before money moves.
