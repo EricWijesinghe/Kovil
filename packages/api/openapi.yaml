@@ -8181,6 +8181,13 @@ components:
           maxItems: 50
           items:
             $ref: '#/components/schemas/SizeRow'
+        images:
+          type: array
+          maxItems: 20
+          description: Replaces the image list (absolute URLs, in order).
+          items:
+            type: string
+            format: uri
         color:
           $ref: '#/components/schemas/ColorChoice'
         variants:
