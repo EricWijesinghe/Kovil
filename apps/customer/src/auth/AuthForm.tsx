@@ -4,13 +4,14 @@ import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { ApiError } from "../api/client";
 import type { Session } from "../api/types";
-import { getSignInOptions, requestEmailOtp, requestPhoneOtp, signInWithPassword, signUpWithPassword, verifyOtp } from "../api/auth";
+import { getSignInOptions, NO_PROVIDERS, requestEmailOtp, requestPhoneOtp, signInWithIdToken, signInWithPassword, signUpWithPassword, verifyOtp, type SignInOptions } from "../api/auth";
 import { useT } from "../i18n";
 import { useSession } from "../session/SessionProvider";
 import { TurnstileHost } from "../turnstile";
 import { AgeBlock } from "./AgeBlock";
 import { isPasswordFieldError, isTakenCode, takenAction, type TakenCode } from "./authErrors";
 import { SocialSignIn } from "./SocialSignIn";
+import { appleIdToken } from "./providerTokens";
 import { ForgotPassword } from "./ForgotPassword";
 import { PasswordRules } from "./PasswordRules";
 import { TermsChecklist } from "./TermsChecklist";
@@ -44,12 +45,12 @@ export function AuthForm({ intent, returnTo }: { intent: Intent; returnTo?: stri
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | undefined>(undefined);
-  const [kakaoClientId, setKakaoClientId] = useState<string | null>(null);
+  const [providers, setProviders] = useState<SignInOptions>(NO_PROVIDERS);
 
   // Dormant by default: a failed options call leaves Kakao hidden rather than blocking sign-in.
   useEffect(() => {
     if (intent !== "in") return;
-    getSignInOptions().then((o) => setKakaoClientId(o.kakaoClientId)).catch(() => setKakaoClientId(null));
+    getSignInOptions().then(setProviders).catch(() => setProviders(NO_PROVIDERS));
   }, [intent]);
 
   const run = async (fn: () => Promise<void>) => {
@@ -76,6 +77,14 @@ export function AuthForm({ intent, returnTo }: { intent: Intent; returnTo?: stri
       await requestPhoneOtp(phone);
     }
     setSent(true);
+  });
+
+  // A cancelled provider sheet returns no session and leaves the form as it was.
+  const socialSignIn = (fn: () => Promise<Session | undefined>) => run(async () => {
+    const session = await fn();
+    if (!session) return;
+    start(session);
+    router.replace(safeReturnTo(returnTo) as never);
   });
 
   const signIn = (fn: () => Promise<Session>) => run(async () => {
@@ -123,7 +132,17 @@ export function AuthForm({ intent, returnTo }: { intent: Intent; returnTo?: stri
   return (
     <GlassCard strong style={{ padding: space.xl }}>
       <Txt variant="title">{title}</Txt>
-      {intent === "in" ? <SocialSignIn kakaoClientId={kakaoClientId} onEmail={() => setMethod("password")} /> : null}
+      {intent === "in" ? (
+        <SocialSignIn
+          providers={providers}
+          onGoogleToken={(token) => socialSignIn(() => signInWithIdToken("google", token))}
+          onApple={() => socialSignIn(async () => {
+            const token = await appleIdToken();
+            return token ? signInWithIdToken("apple", token) : undefined;
+          })}
+          onEmail={() => setMethod("password")}
+        />
+      ) : null}
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
         {(["password", "emailOtp", "phoneOtp"] as const).map((m) => (
           <Chip key={m} label={t(`auth.method.${m}`)} selected={method === m} onPress={() => { setMethod(m); setSent(false); clearErrors(); }} />

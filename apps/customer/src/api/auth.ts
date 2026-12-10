@@ -78,12 +78,33 @@ export async function resendVerificationEmail(token: string | undefined): Promis
 }
 
 /** Null kakaoClientId while the control center has Kakao login dormant. */
+/**
+ * Null means that provider (or that platform's Google client) is dormant; its button stays hidden.
+ * Google has one OAuth client per platform: iOS, Android and web (Google does not allow a custom scheme).
+ */
 export interface SignInOptions {
   kakaoClientId: string | null;
+  googleIosClientId: string | null;
+  googleAndroidClientId: string | null;
+  googleWebClientId: string | null;
+  appleClientId: string | null;
 }
+
+export const NO_PROVIDERS: SignInOptions = {
+  kakaoClientId: null,
+  googleIosClientId: null,
+  googleAndroidClientId: null,
+  googleWebClientId: null,
+  appleClientId: null,
+};
 
 export async function getSignInOptions(): Promise<SignInOptions> {
   return apiRequest<SignInOptions>("/v1/auth/sign-in-options");
+}
+
+/** Google and Apple: the provider's ID token is verified server-side (#686). */
+export async function signInWithIdToken(provider: "google" | "apple", idToken: string): Promise<Session> {
+  return apiRequest<Session>(`/v1/auth/${provider}/sign-in`, { method: "POST", body: { idToken } });
 }
 
 export async function signInWithKakao(code: string, redirectUri: string): Promise<Session> {

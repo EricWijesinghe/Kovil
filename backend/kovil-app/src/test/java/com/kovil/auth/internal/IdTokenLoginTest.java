@@ -12,6 +12,7 @@ import com.kovil.shared.ratelimit.RateLimiter;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
 import com.kovil.system.api.IntegrationCredentials;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -45,7 +46,7 @@ class IdTokenLoginTest {
   void dormantWhenVendorDisabledEvenWithClientIdStored() {
     IdTokenLogin login = login(false, CLIENT_ID);
 
-    assertThat(login.clientId()).isEmpty();
+    assertThat(login.clientIds()).isEmpty();
     assertThatThrownBy(() -> login.signIn("x", INFO))
         .isInstanceOfSatisfying(
             ApiException.class, e -> assertThat(e.code()).isEqualTo(ErrorCode.SERVICE_UNAVAILABLE));
@@ -54,7 +55,7 @@ class IdTokenLoginTest {
 
   @Test
   void dormantWhenClientIdBlank() {
-    assertThat(login(true, " ").clientId()).isEmpty();
+    assertThat(login(true, " ").clientIds()).isEmpty();
   }
 
   @Test
@@ -145,7 +146,7 @@ class IdTokenLoginTest {
         "APPLE",
         LoginEvents.Method.APPLE_OIDC,
         "apple_login",
-        "integrations.apple_login.client_id",
+        List.of("integrations.apple_login.client_id"),
         credentials,
         new SocialIdTokenVerifier(jwks.jwksUri(), Set.of(ISSUER)),
         accounts,
