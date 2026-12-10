@@ -2283,6 +2283,9 @@
     }
   },
   "cc": {
+    "key": {
+      "catalog.feed_explore_every": "탐험 칸 간격: 피드에서 N번째마다 탐험 칸"
+    },
     "badge": {
       "critical": "중요",
       "dangerDown": "위험: 낮추기",

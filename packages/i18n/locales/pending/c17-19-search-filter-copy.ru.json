@@ -1,0 +1,48 @@
+{
+  "shop": {
+    "search": {
+      "recent": "Недавние",
+      "noRecent": "Пока нет недавних запросов",
+      "clear": "Очистить",
+      "popular": "Популярное в Kovil",
+      "correctedFor": "Показаны результаты для «{query}»",
+      "insteadOf": "Искать «{query}»",
+      "noResultsTitle": "Нет результатов",
+      "noResultsBody": "Попробуйте меньше слов или спросите у знатоков.",
+      "similar": "Похожие товары",
+      "askCommunity": "Спросить сообщество",
+      "askTitle": "Спросить сообщество",
+      "askPlaceholder": "Спросите о размере, образе или посадке",
+      "askSubmit": "Отправить вопрос",
+      "askError": "Не удалось отправить вопрос. Попробуйте снова."
+    }
+  },
+  "searchResults": {
+    "didYouMean": "Вы имели в виду «{query}»?"
+  },
+  "searchEmpty": {
+    "similar": "Похожие товары",
+    "askCommunity": "Спросить сообщество"
+  },
+  "category": {
+    "filter": {
+      "title": "Фильтр",
+      "size": "Размер",
+      "color": "Цвет",
+      "reset": "Сбросить",
+      "done": "Готово",
+      "category": "Категория",
+      "mySize": "Мой размер",
+      "price": "Цена",
+      "showResults": "Показать товары: {count}"
+    }
+  },
+  "home": {
+    "surveyBand": {
+      "body": "Пройдите минутный опрос о стиле и получите купон"
+    }
+  },
+  "feed": {
+    "discover": "Открыть"
+  }
+}

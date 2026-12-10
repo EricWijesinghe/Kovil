@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EMPTY_FILTERS, activeFilterCount, rememberSearch, toQuery } from "./searchFilters";
+import { EMPTY_FILTERS, activeFilterCount, rememberSearch, toQuery, withMySize } from "./searchFilters";
 
 describe("toQuery", () => {
   it("omits defaults and sends cursor and facets only when given", () => {
@@ -45,5 +45,24 @@ describe("price and review filters", () => {
 
   it("sends the REVIEWS sort like any non-default sort", () => {
     expect(toQuery({ ...EMPTY_FILTERS, sort: "REVIEWS" })).toBe("limit=40&sort=REVIEWS");
+  });
+});
+
+describe("price, category and My size filters", () => {
+  it("sends price bounds and category only when set", () => {
+    expect(toQuery({ ...EMPTY_FILTERS, minPriceKrw: 30000, maxPriceKrw: 50000, categoryId: "c-9" })).toBe(
+      "limit=40&categoryId=c-9&minPriceKrw=30000&maxPriceKrw=50000",
+    );
+    expect(toQuery({ ...EMPTY_FILTERS, minPriceKrw: 100000 })).toBe("limit=40&minPriceKrw=100000");
+  });
+
+  it("counts price and category as narrowing filters", () => {
+    expect(activeFilterCount({ ...EMPTY_FILTERS, minPriceKrw: 100000, categoryId: "c-9" })).toBe(2);
+  });
+
+  it("applies the survey size as default My size only when no size is chosen", () => {
+    expect(withMySize(EMPTY_FILTERS, "M").size).toBe("M");
+    expect(withMySize({ ...EMPTY_FILTERS, size: "L" }, "M").size).toBe("L");
+    expect(withMySize(EMPTY_FILTERS, null).size).toBeUndefined();
   });
 });

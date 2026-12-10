@@ -131,7 +131,7 @@ public class ProductSellerService {
     }
     ProductPatch asPatch =
         new ProductPatch(
-            null, null, patch.priceKrw(), patch.compareAtKrw(), null, null, null, null);
+            null, null, patch.priceKrw(), patch.compareAtKrw(), null, null, null, null, null, null);
     ProductDraftValidator.validatePatch(asPatch, row.priceKrw(), row.compareAtKrw());
     products.updateFields(row.id(), merge(row, asPatch), row.categoryId());
     publishPriceChange(row, asPatch);
@@ -251,8 +251,8 @@ public class ProductSellerService {
     return new ProductRepository.ProductRowInput(
         p.title() != null ? p.title() : row.title(),
         p.description() != null ? p.description() : row.description(),
-        row.brand(),
-        row.fit(),
+        p.brand() != null ? p.brand() : row.brand(),
+        p.fit() != null ? p.fit() : row.fit(),
         row.originCountry(),
         p.priceKrw() != null ? p.priceKrw() : row.priceKrw(),
         p.compareAtKrw() != null ? p.compareAtKrw() : row.compareAtKrw());
