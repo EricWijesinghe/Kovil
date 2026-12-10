@@ -2,16 +2,23 @@ package com.kovil.chat.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.kovil.chat.api.BusinessCalendar;
 import com.kovil.chat.api.ChatEvents.MessageSent;
+import com.kovil.notify.api.NotifyApi;
+import com.kovil.notify.api.NotifyCategory;
+import com.kovil.notify.api.TemplateKey;
 import java.time.Instant;
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,11 +35,13 @@ class ReplyDeadlineServiceTest {
 
   private ReplyDeadlineRepository repo;
   private ReplyDeadlineService service;
+  private NotifyApi notify;
 
   @BeforeEach
   void setUp() {
     repo = mock(ReplyDeadlineRepository.class);
-    service = new ReplyDeadlineService(repo, CALENDAR, 24);
+    notify = mock(NotifyApi.class);
+    service = new ReplyDeadlineService(repo, CALENDAR, 24, notify);
   }
 
   @Test
@@ -53,7 +62,27 @@ class ReplyDeadlineServiceTest {
   @Test
   void sweepReportsHowManyThreadsBreached() {
     Instant now = Instant.parse("2026-12-10T00:00:00Z");
-    when(repo.markBreached(now)).thenReturn(3);
+    when(repo.markBreached(now)).thenReturn(List.of(BUYER, BUYER, 7L));
     assertThat(service.escalateBreaches(now)).isEqualTo(3);
+  }
+
+  @Test
+  void breachNotifiesEachBuyerWithServiceNotice() {
+    Instant now = Instant.parse("2026-12-10T00:00:00Z");
+    when(repo.markBreached(now)).thenReturn(List.of(BUYER, 7L));
+
+    service.escalateBreaches(now);
+
+    verify(notify).enqueue(BUYER, NotifyCategory.SERVICE, TemplateKey.CHAT_ESCALATED, Map.of());
+    verify(notify).enqueue(7L, NotifyCategory.SERVICE, TemplateKey.CHAT_ESCALATED, Map.of());
+  }
+
+  @Test
+  void noBreachNoNotice() {
+    Instant now = Instant.parse("2026-12-10T00:00:00Z");
+    when(repo.markBreached(now)).thenReturn(List.of());
+
+    assertThat(service.escalateBreaches(now)).isZero();
+    verify(notify, never()).enqueue(anyLong(), any(), any(), any());
   }
 }

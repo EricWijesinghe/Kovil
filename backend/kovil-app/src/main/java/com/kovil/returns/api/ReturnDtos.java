@@ -53,6 +53,10 @@ public final class ReturnDtos {
       Instant helpRequestedAt,
       /** Business-day escalation deadline once help is requested (BusinessDays, 10 days). */
       Instant helpEscalationDueAt,
+      /** Seller's return address snapshot, set once the claim is approved. Korean original. */
+      String returnAddress,
+      /** Return shipping fee the buyer pays (KRW), set once the claim is approved. */
+      Long returnFeeKrw,
       /** Buyer free-text note that came with the claim (max 500 chars). */
       String reasonNote) {}
 

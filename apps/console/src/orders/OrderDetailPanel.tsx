@@ -1,99 +1,89 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { api } from "../api/instance";
 import { errorMessage } from "../api/errors";
+import type { AdminOrderDetail, PaymentRefunds } from "../api/types";
 import { formatDateTime, formatKrw } from "../i18n/format";
 import { t } from "../i18n/useT";
-import { Badge, Button, Failed, Loading, Muted, Panel } from "../ui/primitives";
+import { Badge, Button, Failed, Loading } from "../ui/primitives";
+import { DASH, SM_OUTLINE, cancelInfo, certifiablePaymentId, cardLabel, formatRateBp } from "./orderDrawerRules";
+import { Kv, OrderTimeline } from "./OrderDrawerParts";
 
-/** A-17/A-18 order detail: status history, payment receipts with refund approvals, seller shipment groups and totals. */
+/** A-18 order detail drawer: right-side panel with payment, fee rates stored at order time, cancel info and status timeline. */
 export function OrderDetailPanel({ orderId, onClose }: { orderId: string; onClose: () => void }) {
   const q = useQuery({ queryKey: ["order-detail", orderId], queryFn: () => api.orderDetail(orderId) });
-  const refunds = useQuery({ queryKey: ["order-payments", orderId], queryFn: () => api.orderPayments(orderId) });
-  if (q.isPending) return <Loading label={t("c.loading")} />;
-  if (q.isError) return <Failed message={errorMessage(q.error)} retryLabel={t("c.retry")} onRetry={() => void q.refetch()} />;
-  const o = q.data;
+  const payments = useQuery({ queryKey: ["order-payments", orderId], queryFn: () => api.orderPayments(orderId) });
   return (
-    <Panel className="flex flex-col gap-4" strong>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-base font-semibold tabular-nums">{t("ao.detail.title", { orderNo: o.orderNo })}</h2>
-        <span className="flex items-center gap-2">
-          <Badge label={t(`order.status.${o.status}`)} />
-          <Button variant="ghost" onClick={onClose}>{t("ao.detail.close")}</Button>
-        </span>
+    <>
+      <div aria-hidden="true" onClick={onClose} className="fixed inset-0 z-30 bg-black/30" />
+    <aside role="dialog" aria-label={t("ao.detail.drawer")} className="fixed inset-y-0 right-0 z-40 flex w-full max-w-md flex-col gap-5 overflow-y-auto border-l border-hairline bg-white p-6">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-lg font-semibold tabular-nums">{q.data?.orderNo ?? ""}</h2>
+        <Button variant="ghost" onClick={onClose}>{t("ao.detail.close")}</Button>
       </div>
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4">
-        <Kv label={t("ao.detail.items")} value={formatKrw(o.itemsKrw)} />
-        <Kv label={t("ao.detail.discount")} value={formatKrw(o.discountKrw)} />
-        <Kv label={t("ao.detail.shipping")} value={formatKrw(o.shippingKrw)} />
-        <Kv label={t("ao.detail.total")} value={formatKrw(o.totalKrw)} />
-        <Kv label={t("ao.detail.buyer")} value={o.buyerId ?? t("ao.none")} />
-        <Kv label={t("ao.detail.createdAt")} value={o.createdAt.slice(0, 16)} />
-        <Kv label={t("ao.detail.paidAt")} value={o.paidAt ? o.paidAt.slice(0, 16) : t("ao.none")} />
-      </dl>
-      <section className="flex flex-col gap-1">
-        <h3 className="text-sm font-medium text-dim">{t("ao.detail.history")}</h3>
-        {o.history.length === 0 ? <Muted>{t("ao.detail.noHistory")}</Muted> : null}
-        <ol className="flex flex-col gap-1 text-sm">
-          {o.history.map((h) => (
-            <li key={`${h.status}-${h.at}`} className="tabular-nums">
-              {t(`order.status.${h.status}`)} · {formatDateTime(h.at)}
-            </li>
-          ))}
-        </ol>
-      </section>
-      <section className="flex flex-col gap-2">
-        <h3 className="text-sm font-medium text-dim">{t("ao.detail.sellers")}</h3>
-        {o.sellers.length === 0 ? <Muted>{t("ao.detail.noSellers")}</Muted> : null}
-        {o.sellers.map((s) => (
-          <div key={s.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-            <span>
-              <span className="font-medium">{t("ao.seller")} {s.sellerId}</span>
-              <span className="block text-dim">{t("ao.detail.carrier")}: {s.carrierCode ?? t("ao.none")} · {t("ao.detail.tracking")}: {s.trackingNo ?? t("ao.none")}</span>
-            </span>
-            <Badge label={t(`order.status.${s.status}`)} />
-          </div>
-        ))}
-      </section>
-      <section className="flex flex-col gap-2">
-        <h3 className="text-sm font-medium text-dim">{t("ao.detail.payments")}</h3>
-        {o.payments.length === 0 ? <Muted>{t("ao.detail.noPayments")}</Muted> : null}
-        {o.payments.map((p) => (
-          <div key={p.paymentId} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-            <span>
-              {p.method} · <span className="tabular-nums">{formatKrw(p.amountKrw)}</span>
-              {p.approvedAt ? <span className="block text-dim">{p.approvedAt.slice(0, 16)}</span> : null}
-            </span>
-            <span className="flex items-center gap-2">
-              {p.cardReceiptUrl ? <a href={p.cardReceiptUrl} target="_blank" rel="noreferrer" className="text-action-text">{t("ao.detail.receiptCard")}</a> : null}
-              {p.cashReceiptUrl ? <a href={p.cashReceiptUrl} target="_blank" rel="noreferrer" className="text-action-text">{t("ao.detail.receiptCash")}</a> : null}
-              <Badge label={p.status} />
-            </span>
-          </div>
-        ))}
-        {refunds.isError ? <Failed message={errorMessage(refunds.error)} retryLabel={t("c.retry")} onRetry={() => void refunds.refetch()} /> : null}
-        {(refunds.data ?? []).map((p) => (
-          <div key={`refunds-${p.paymentId}`} className="flex flex-col gap-1 text-sm">
-            <span className="tabular-nums">
-              {p.overseasCard ? t("fin.refunds.overseas") : t("fin.refunds.domestic")} · {formatKrw(p.refundedKrw)} / {formatKrw(p.amountKrw)} · {p.status}
-            </span>
-            {p.canceledAt ? <span className="text-dim">{t("fin.refunds.canceledAt")}: {formatDateTime(p.canceledAt)}</span> : null}
-            {p.refunds.map((r) => (
-              <span key={r.refundId} className="tabular-nums">
-                {formatKrw(r.amountKrw)} · {t("fin.refunds.approvalNo")}: {r.approvalNo ?? t("fin.refunds.noApprovalNo")}
-              </span>
-            ))}
-          </div>
-        ))}
-      </section>
-    </Panel>
+      {q.isPending ? <Loading label={t("c.loading")} /> : null}
+      {q.isError ? <Failed message={errorMessage(q.error)} retryLabel={t("c.retry")} onRetry={() => void q.refetch()} /> : null}
+      {q.data ? (
+        <DrawerBody
+          order={q.data}
+          payments={payments.data ?? []}
+          paymentsError={payments.isError ? errorMessage(payments.error) : null}
+          onRetryPayments={() => void payments.refetch()}
+        />
+      ) : null}
+    </aside>
+    </>
   );
 }
 
-function Kv({ label, value }: { label: string; value: string }) {
+function DrawerBody({
+  order,
+  payments,
+  paymentsError,
+  onRetryPayments,
+}: {
+  order: AdminOrderDetail;
+  payments: PaymentRefunds[];
+  paymentsError: string | null;
+  onRetryPayments: () => void;
+}) {
+  const cancel = cancelInfo(payments);
+  const paid = order.payments[0];
+  const certPaymentId = certifiablePaymentId(payments);
+  const resend = useMutation<void, Error, string>({ mutationFn: (id) => api.resendCertificate(id) });
+  const sendCertificate = () => {
+    if (certPaymentId !== null) resend.mutate(certPaymentId);
+  };
+  const rates = order.sellers.length === 0
+    ? DASH
+    : order.sellers.map((s) => t("ao.detail.rateLine", { sale: formatRateBp(s.commissionRateBp), pg: formatRateBp(s.pgFeeRateBp) })).join(" / ");
   return (
-    <div>
-      <dt className="text-dim">{label}</dt>
-      <dd className="tabular-nums">{value}</dd>
-    </div>
+    <>
+      <Badge label={t(`order.status.${order.status}`)} tone={order.status === "CANCELLED" ? "danger" : "neutral"} />
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+        <Kv label={t("ao.detail.payment")} value={paid ? `${paid.method} · ${formatKrw(paid.amountKrw)}` : DASH} />
+        <Kv label={t("ao.detail.card")} value={paid ? cardLabel(paid.cardBrand, paid.cardLast4) : DASH} />
+        <Kv label={t("ao.detail.couponDiscount")} value={formatKrw(order.discountKrw)} />
+        <Kv label={t("ao.detail.buyer")} value={order.buyerId ? `${order.buyerId.slice(0, 8)}…` : DASH} />
+        <Kv label={t("ao.detail.rates")} value={rates} />
+        <Kv label={t("ao.detail.canceledAt")} value={cancel.canceledAt ? formatDateTime(cancel.canceledAt) : DASH} />
+        <Kv label={t("ao.detail.approvalNo")} value={cancel.approvalNo ?? DASH} />
+      </dl>
+      {paymentsError ? <Failed message={paymentsError} retryLabel={t("c.retry")} onRetry={onRetryPayments} /> : null}
+      <OrderTimeline history={order.history} />
+      {resend.isSuccess ? <p role="status" className="text-sm">{t("ao.detail.resent")}</p> : null}
+      {resend.isError ? <Failed message={errorMessage(resend.error)} retryLabel={t("c.retry")} onRetry={sendCertificate} /> : null}
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          disabled={certPaymentId === null || resend.isPending}
+          onClick={sendCertificate}
+          className={`${SM_OUTLINE} disabled:opacity-50`}
+        >
+          {t("ao.detail.resendCertificate")}
+        </button>
+        <Link to="/chat/escalations" className={SM_OUTLINE}>{t("ao.detail.viewChat")}</Link>
+      </div>
+    </>
   );
 }
