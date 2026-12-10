@@ -25,13 +25,13 @@ test.describe("Flow 5: instant cancel and overseas card refund notice", () => {
   );
 
   test("step 2 order detail · Paid shows Cancel order before the seller confirms", async ({ page }) => {
-    // Seller still PREPARING, so the instant cancel is open (the default order fixture has shipped).
-    await openSignedIn(page, ORDER_PATH, orderAt("PREPARING"));
+    // Seller has not started packing (PAID), so the instant cancel is open; PREPARING needs the seller's approval.
+    await openSignedIn(page, ORDER_PATH, orderAt("PAID"));
     await expect(page.getByRole("button", { name: "Cancel order", exact: true })).toBeVisible();
   });
 
   test("step 3 instant cancel confirmation sheet shows the refund amount and reason picker", async ({ page }) => {
-    await openSignedIn(page, ORDER_PATH, orderAt("PREPARING"));
+    await openSignedIn(page, ORDER_PATH, orderAt("PAID"));
     await page.getByRole("button", { name: "Cancel order", exact: true }).click();
     await expect(page.getByText(/Refund to your card/)).toBeVisible();
     await expect(page.getByText("Changed my mind", { exact: true })).toBeVisible();
