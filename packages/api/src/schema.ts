@@ -6672,6 +6672,8 @@ export interface components {
             status: "APPROVED" | "CANCELED";
             cardReceiptUrl?: string | null;
             cashReceiptUrl?: string | null;
+            cardBrand?: string | null;
+            cardLast4?: string | null;
         };
         FitProfileRequest: {
             bodyOptIn: boolean;

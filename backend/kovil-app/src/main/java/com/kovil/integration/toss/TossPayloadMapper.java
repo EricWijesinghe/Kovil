@@ -9,6 +9,8 @@ import tools.jackson.databind.JsonNode;
 /** Maps Toss JSON to the payment port model. Unknown Toss method labels map to null. */
 final class TossPayloadMapper {
 
+  private static final int CARD_BRAND_MAX = 32;
+
   private TossPayloadMapper() {}
 
   static GatewayPayment toPayment(JsonNode node) {
@@ -24,7 +26,9 @@ final class TossPayloadMapper {
         virtualAccount(node),
         nonEmpty(node.path("receipt").path("url").asString()),
         nonEmpty(node.path("cashReceipt").path("receiptUrl").asString()),
-        cancelApprovalNo(node));
+        cancelApprovalNo(node),
+        cardBrand(node),
+        cardLast4(node));
   }
 
   /**
@@ -37,6 +41,24 @@ final class TossPayloadMapper {
       return null;
     }
     return nonEmpty(cancels.get(cancels.size() - 1).path("transactionKey").asString());
+  }
+
+  /**
+   * Card company as Toss sends it. Only the brand is kept; null when absent or implausibly long.
+   */
+  static String cardBrand(JsonNode node) {
+    String company = node.path("card").path("company").asString();
+    return company.isEmpty() || company.length() > CARD_BRAND_MAX ? null : company;
+  }
+
+  /** Last four digits of the masked card number. Null unless the tail is exactly four digits. */
+  static String cardLast4(JsonNode node) {
+    String number = node.path("card").path("number").asString();
+    if (number.length() < 4) {
+      return null;
+    }
+    String tail = number.substring(number.length() - 4);
+    return tail.chars().allMatch(c -> c >= '0' && c <= '9') ? tail : null;
   }
 
   private static String nonEmpty(String value) {

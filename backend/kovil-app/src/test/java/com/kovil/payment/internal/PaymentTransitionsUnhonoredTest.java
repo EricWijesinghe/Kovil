@@ -34,7 +34,18 @@ class PaymentTransitionsUnhonoredTest {
 
   private GatewayPayment approved(long amount) {
     return new GatewayPayment(
-        "pk_late", intent.orderId(), "DONE", amount, "CARD", Instant.EPOCH, null, null, null, null);
+        "pk_late",
+        intent.orderId(),
+        "DONE",
+        amount,
+        "CARD",
+        Instant.EPOCH,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null);
   }
 
   @Test
