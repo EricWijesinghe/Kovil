@@ -269,6 +269,21 @@ class PaymentRepository {
         .update();
   }
 
+  /** Stores card brand and last four digits; a null value keeps the stored one. */
+  void attachCard(UUID paymentId, String cardBrand, String cardLast4) {
+    jdbc.sql(
+            """
+            UPDATE payment
+            SET card_brand = COALESCE(:brand, card_brand),
+                card_last4 = COALESCE(:last4, card_last4)
+            WHERE id = :id
+            """)
+        .param("id", paymentId)
+        .param("brand", cardBrand)
+        .param("last4", cardLast4)
+        .update();
+  }
+
   boolean intentOwnedBy(UUID orderId, long buyerId) {
     return jdbc.sql(
             "SELECT EXISTS (SELECT 1 FROM payment_intent WHERE order_id = :o AND buyer_id = :b)")
@@ -283,7 +298,7 @@ class PaymentRepository {
     return jdbc.sql(
             """
             SELECT p.id, p.method, p.amount_krw, p.approved_at, p.status,
-                   p.receipt_url, p.cash_receipt_url
+                   p.receipt_url, p.cash_receipt_url, p.card_brand, p.card_last4
             FROM payment p JOIN payment_intent i ON i.id = p.intent_id
             WHERE i.order_id = :o
             ORDER BY p.created_at
@@ -300,7 +315,9 @@ class PaymentRepository {
                         : rs.getTimestamp("approved_at").toInstant(),
                     rs.getString("status"),
                     rs.getString("receipt_url"),
-                    rs.getString("cash_receipt_url")))
+                    rs.getString("cash_receipt_url"),
+                    rs.getString("card_brand"),
+                    rs.getString("card_last4")))
         .list();
   }
 

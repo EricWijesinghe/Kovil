@@ -11705,6 +11705,8 @@ components:
         status: {type: string, enum: [APPROVED, CANCELED]}
         cardReceiptUrl: {type: [string, "null"]}
         cashReceiptUrl: {type: [string, "null"]}
+        cardBrand: {type: [string, "null"], maxLength: 32}
+        cardLast4: {type: [string, "null"], pattern: "^[0-9]{4}$"}
     FitProfileRequest:
       type: object
       required: [bodyOptIn]
