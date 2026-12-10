@@ -116,6 +116,8 @@ Totals: 98 gaps; MVP 76, 2nd phase 12, 3rd phase 10.
 | ADM-20 | M-L (1 wk) | Shared reward admin: settings, suspicious list, automatic hold and clawback with warning | #375 | spec-en-4 4.5.2, A3-06..A3-08; design-p3 5 |
 | ADM-21 | L (2 wk) | Live shopping admin: approvals, prohibited-word alert, force end, live commission | #376 | spec-en-4 4.5.3, A3-09..A3-12; design-p3 5 |
 | ADM-22 | S (1d) | Prediction model metrics on admin (CTR, purchase conversion, ROAS) | #377 | spec-en-4 4.4 Admin Recommendation row; design-p3 5 Referrals |
+| ADM-23 | M (2-3d) | Settlement per-seller weekly breakdown (판매자, 건수, 보류) and 지급 처리 seller count (N곳): weekly API is totals only, screen shows the week total row and "—" | #TBD | spec-en-2 A-19; prototype a-settle |
+| ADM-24 | M (2d) | Refunds list without an order filter (recent cancellations) and 10-business-day flag per row: refund API needs an order id; help-request cell shows the PG check result only after the check | #TBD | spec-en-2 A-18; prototype a-refunds |
 
 ## Known gaps without a definition
 
