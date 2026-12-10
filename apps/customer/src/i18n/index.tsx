@@ -13,7 +13,6 @@ import wired5En from "@kovil/i18n/locales/pending/c1-checkout-overseas-card-firs
 import pendingEn from "@kovil/i18n/locales/pending/c2-orders-t1-receipt-email.en.json";
 import cancelRefundEn from "@kovil/i18n/locales/pending/c2-orders-t6-cancel-refund-e2e.en.json";
 import sellerShellEn from "@kovil/i18n/locales/pending/seller-pc-shell.en.json";
-import sellerClaimEn from "@kovil/i18n/locales/pending/seller-claim-review.en.json";
 import sellerBarcodeEn from "@kovil/i18n/locales/pending/p2-seller-mobile-barcode-soldout-quickreg.en.json";
 import couponsEn from "@kovil/i18n/locales/pending/p2-growth-coupons.en.json";
 import searchEn from "@kovil/i18n/locales/pending/c1-search-empty-and-typo.en.json";
@@ -60,7 +59,6 @@ export const BUILTIN: Partial<Record<Locale, Dict>> = {
     wired3En,
     wired4En,
     wired5En,
-    sellerClaimEn,
     sellerBarcodeEn,
   ]),
 };
@@ -72,6 +70,7 @@ const DEFERRED: Record<"en", (() => Promise<LocaleModule>)[]> = {
     () => import("@kovil/i18n/locales/pending/c39-41-checkout-payment.en.json"),
     () => import("@kovil/i18n/locales/pending/p2-growth-seller-coupons.en.json"),
     () => import("@kovil/i18n/locales/pending/p2-seller-solution-integration.en.json"),
+    () => import("@kovil/i18n/locales/pending/seller-sales-notices.en.json"),
   ],
 };
 const loadDeferred = (locale: "en") =>
@@ -96,7 +95,6 @@ const KO_PARTS: Part[] = [
   () => import("@kovil/i18n/locales/pending/c1-signup-consent-resume.ko.json"),
   () => import("@kovil/i18n/locales/pending/fx1.ko.json"),
   () => import("@kovil/i18n/locales/pending/seller-pc-shell.ko.json"),
-  () => import("@kovil/i18n/locales/pending/seller-claim-review.ko.json"),
   () => import("@kovil/i18n/locales/pending/p2-seller-mobile-barcode-soldout-quickreg.ko.json"),
   () => import("@kovil/i18n/locales/pending/c3-points-model-mismatch.ko.json"),
   () => import("@kovil/i18n/locales/pending/chat-ui-translated.ko.json"),
@@ -113,6 +111,7 @@ const KO_PARTS: Part[] = [
   () => import("@kovil/i18n/locales/pending/c39-41-checkout-payment.ko.json"),
   () => import("@kovil/i18n/locales/pending/p2-growth-seller-coupons.ko.json"),
   () => import("@kovil/i18n/locales/pending/p2-seller-solution-integration.ko.json"),
+  () => import("@kovil/i18n/locales/pending/seller-sales-notices.ko.json"),
 ];
 
 // Other locales load on demand; each dynamic import becomes its own chunk.
