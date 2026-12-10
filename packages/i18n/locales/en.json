@@ -865,7 +865,9 @@
     "runReport": "Run report",
     "paymentsKrw": "Payments",
     "pgClearingKrw": "PG clearing posted",
-    "unbalanced": "Unbalanced journals (must be 0)"
+    "unbalanced": "Unbalanced journals (must be 0)",
+    "proposeBatch": "Create payout batch",
+    "batchCreated": "Batch created: {count} payout(s) proposed. Another admin or finance user must approve each one."
   },
   "gr": {
     "status": {

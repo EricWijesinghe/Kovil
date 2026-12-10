@@ -865,7 +865,9 @@
     "runReport": "보고서 실행",
     "paymentsKrw": "결제 금액",
     "pgClearingKrw": "PG 정산 반영액",
-    "unbalanced": "불균형 분개 (0이어야 함)"
+    "unbalanced": "불균형 분개 (0이어야 함)",
+    "proposeBatch": "지급 묶음 만들기",
+    "batchCreated": "지급 묶음 생성: 지급 {count}건 제안됨. 각 건은 다른 관리자 또는 재무 담당자가 승인해야 합니다."
   },
   "gr": {
     "status": {
