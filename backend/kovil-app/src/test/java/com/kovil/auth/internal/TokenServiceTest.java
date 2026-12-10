@@ -68,7 +68,7 @@ class TokenServiceTest {
     assertThat(jwt.getAudience()).containsExactly("CUSTOMER");
     assertThat(Duration.between(jwt.getIssuedAt(), jwt.getExpiresAt()))
         .isEqualTo(Duration.ofMinutes(10));
-    assertThat(SecurityConfig.authorities(jwt, mock(RolePermissionService.class)))
+    assertThat(SecurityConfig.authorities(jwt, mock(RolePermissionService.class), 1L))
         .extracting(a -> a.getAuthority())
         .containsExactly("SCOPE_mfa_enroll");
   }
