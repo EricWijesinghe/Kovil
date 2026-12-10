@@ -23,6 +23,7 @@ const TodayProductsScreen = lazyScreen(() => import("./screens/TodayProducts"), 
 const SellersScreen = lazyScreen(() => import("./screens/Sellers"), "SellersScreen");
 const SellerDetailScreen = lazyScreen(() => import("./screens/SellerDetail"), "SellerDetailScreen");
 const OrdersScreen = lazyScreen(() => import("./screens/Orders"), "OrdersScreen");
+const OrderSearchScreen = lazyScreen(() => import("./screens/OrderSearch"), "OrderSearchScreen");
 const PointsScreen = lazyScreen(() => import("./screens/Points"), "PointsScreen");
 const CommunityScreen = lazyScreen(() => import("./screens/Community"), "CommunityScreen");
 const UsersScreen = lazyScreen(() => import("./screens/Users"), "UsersScreen");
@@ -102,6 +103,11 @@ const settingsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/set
 const settingsIntegrationsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/settings/integrations", component: IntegrationsScreen, beforeLoad: screenGuard("settings") });
 const settingsCategoryRoute = createRoute({ getParentRoute: () => rootRoute, path: "/settings/$group", component: SettingsCategoryScreen, validateSearch: keySearch, beforeLoad: screenGuard("settings") });
 
+/** Order search takes an optional `?q=` from the invoice monitor search bar. */
+const orderSearchParams = (search: Record<string, unknown>): { q?: string } =>
+  typeof search.q === "string" ? { q: search.q } : {};
+const orderSearchRoute = createRoute({ getParentRoute: () => rootRoute, path: "/orders/search", component: OrderSearchScreen, validateSearch: orderSearchParams, beforeLoad: screenGuard("orders") });
+
 const routeTree = rootRoute.addChildren([
   route("/", DashboardScreen, "dashboard"),
   route("/review", ReviewQueueScreen, "review"),
@@ -111,6 +117,7 @@ const routeTree = rootRoute.addChildren([
   route("/sellers", SellersScreen, "sellers"),
   route("/sellers/$id", SellerDetailScreen, "sellers"),
   route("/orders", OrdersScreen, "orders"),
+  orderSearchRoute,
   route("/points", PointsScreen, "points"),
   route("/community", CommunityScreen, "community"),
   route("/review-reports", ReviewReportsScreen, "reviewReports"),

@@ -153,13 +153,19 @@ public final class OrderDtos {
   /** One status moment of an order, from the order and seller-order timestamps. */
   public record StatusMoment(String status, Instant at) {}
 
+  /**
+   * One seller group for staff. commissionRateBp and pgFeeRateBp are the take rates snapshotted on
+   * the settlement line (basis points); null until the settlement line exists.
+   */
   public record AdminSellerOrderItem(
       UUID id,
       long sellerId,
       String status,
       String carrierCode,
       String trackingNo,
-      Instant shippedAt) {}
+      Instant shippedAt,
+      Integer commissionRateBp,
+      Integer pgFeeRateBp) {}
 
   /** One invoice-monitor row: a seller order matching one anomaly category. */
   public record TrackingAnomalyItem(

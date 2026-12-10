@@ -1,0 +1,48 @@
+{
+  "shop": {
+    "search": {
+      "recent": "最近",
+      "noRecent": "最近の検索はまだありません",
+      "clear": "クリア",
+      "popular": "Kovilの人気",
+      "correctedFor": "\"{query}\"の検索結果を表示中",
+      "insteadOf": "代わりに{query}で検索",
+      "noResultsTitle": "結果がありません",
+      "noResultsBody": "言葉を減らすか、詳しい人に聞いてみてください。",
+      "similar": "類似アイテム",
+      "askCommunity": "コミュニティに質問",
+      "askTitle": "コミュニティに質問",
+      "askPlaceholder": "サイズ・スタイリング・フィットについて質問",
+      "askSubmit": "質問を投稿",
+      "askError": "質問を投稿できませんでした。もう一度お試しください。"
+    }
+  },
+  "searchResults": {
+    "didYouMean": "{query}をお探しですか？"
+  },
+  "searchEmpty": {
+    "similar": "類似商品",
+    "askCommunity": "コミュニティに質問"
+  },
+  "category": {
+    "filter": {
+      "title": "フィルター",
+      "size": "サイズ",
+      "color": "カラー",
+      "reset": "リセット",
+      "done": "完了",
+      "category": "カテゴリー",
+      "mySize": "マイサイズ",
+      "price": "価格",
+      "showResults": "{count}件の商品を見る"
+    }
+  },
+  "home": {
+    "surveyBand": {
+      "body": "1分のスタイルアンケートに答えて、ウェルカムクーポンを受け取ろう"
+    }
+  },
+  "feed": {
+    "discover": "Discover"
+  }
+}
