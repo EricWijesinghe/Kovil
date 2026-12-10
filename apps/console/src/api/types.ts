@@ -117,19 +117,27 @@ export interface AdminUserDto {
   id: string;
   displayName: string;
   phoneMasked: string | null;
+  emailMasked: string | null;
   roles: Role[];
   status: UserStatus;
+  twoFactorEnabled?: boolean;
+  lastAction?: string | null;
+  lastActionAt?: string | null;
 }
 
-export type UserStatus = "ACTIVE" | "LOCKED" | "DELETED";
+export type UserStatus = "ACTIVE" | "SUSPENDED" | "LOCKED" | "DELETED";
 
 /** View model: `role` is the highest granted role (screens gate on one role). */
 export interface AdminUser {
   id: string;
   displayName: string;
   phoneMasked: string | null;
+  emailMasked: string | null;
   role: Role;
   status: UserStatus;
+  twoFactorEnabled: boolean;
+  lastAction: string | null;
+  lastActionAt: string | null;
 }
 
 /** Contract SystemSetting. `value` is any JSON value. */
@@ -358,6 +366,9 @@ export type FeeVersion = {
 export type PaymentFeeMethod = "OVERSEAS_CARD" | "DOMESTIC_CARD" | "BANK_TRANSFER";
 
 /** Payment-method (PG charge) version (A-09). */
+/** PG contract rate in bp from the settings registry; null when not set. */
+export type PgContractRate = { rateBp: number | null };
+
 export type PaymentFee = {
   id: string;
   method: PaymentFeeMethod;

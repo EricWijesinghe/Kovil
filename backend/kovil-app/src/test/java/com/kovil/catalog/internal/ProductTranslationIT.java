@@ -1,8 +1,12 @@
 package com.kovil.catalog.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.kovil.catalog.api.CatalogDtos;
+import com.kovil.catalog.api.CatalogDtos.ImageTranslation;
+import com.kovil.catalog.api.CatalogDtos.TranslationView;
+import com.kovil.shared.web.ApiException;
 import com.kovil.testing.PostgresIntegrationTest;
 import com.kovil.translation.api.TranslationApi;
 import com.kovil.translation.api.TranslationResult;
@@ -108,6 +112,94 @@ class ProductTranslationIT extends PostgresIntegrationTest {
     service(TranslationStub.fake()).translateImages(product, "en");
 
     assertThat(repo().detailImages(product, "en").get(0).translatedUrl()).isNull();
+  }
+
+  @Test
+  void sellerEditWinsOverMachineTextUntilReverted() {
+    UUID pid = UUID.randomUUID();
+    long product = insertProduct(pid, "울 코트", "따뜻한 코트");
+    ProductTranslationService service = service(TranslationStub.fake());
+    service.translateField(product, "en", "title", "울 코트");
+    service.saveEdit(product, "en", "title", "Wool coat, edited");
+
+    service.translateField(product, "en", "title", "울 코트 v2");
+
+    assertThat(repo().detailCore(pid, "en").orElseThrow().title()).isEqualTo("Wool coat, edited");
+    TranslationView view = service.view(product, "en");
+    assertThat(view.titleAuto()).isEqualTo("[en] 울 코트 v2");
+    assertThat(view.titleEdited()).isEqualTo("Wool coat, edited");
+    assertThat(view.titleSource()).isEqualTo("울 코트");
+
+    service.saveEdit(product, "en", "title", null);
+
+    assertThat(repo().detailCore(pid, "en").orElseThrow().title()).isEqualTo("[en] 울 코트 v2");
+    assertThat(service.view(product, "en").titleEdited()).isNull();
+  }
+
+  @Test
+  void unchangedImageReusesSavedResultAndSkipIsKept() {
+    UUID pid = UUID.randomUUID();
+    long product = insertProduct(pid, "울 코트", "따뜻한 코트");
+    insertImage(product, "https://cdn.example/o3.jpg");
+    CountingImages api = new CountingImages("https://cdn.example/o3-en.jpg");
+    ProductTranslationService service = service(api);
+
+    service.translateImages(product, "en");
+    service.translateImages(product, "en");
+    assertThat(api.imageCalls).isEqualTo(1);
+
+    long image = imageId(product);
+    assertThat(service.skipImage(product, image, "en").status()).isEqualTo("SKIPPED");
+    service.translateImages(product, "en");
+    assertThat(api.imageCalls).isEqualTo(1);
+    assertThat(repo().detailImages(product, "en").get(0).translatedUrl()).isNull();
+  }
+
+  @Test
+  void retranslateBypassesSavedResultAndOtherProductsImagesAreNotOwned() {
+    UUID pid = UUID.randomUUID();
+    long product = insertProduct(pid, "울 코트", "따뜻한 코트");
+    insertImage(product, "https://cdn.example/o4.jpg");
+    CountingImages api = new CountingImages("https://cdn.example/o4-en.jpg");
+    ProductTranslationService service = service(api);
+    service.translateImages(product, "en");
+    long image = imageId(product);
+
+    ImageTranslation again = service.retranslateImage(product, image, "en");
+
+    assertThat(api.imageCalls).isEqualTo(2);
+    assertThat(again.status()).isEqualTo("TRANSLATED");
+    long other = insertProduct(UUID.randomUUID(), "다른 상품", "설명");
+    assertThatThrownBy(() -> service.retranslateImage(other, image, "en"))
+        .isInstanceOf(ApiException.class);
+  }
+
+  private static long imageId(long product) {
+    return jdbc.sql("SELECT id FROM product_images WHERE product_id = :p")
+        .param("p", product)
+        .query(Long.class)
+        .single();
+  }
+
+  /** Counts provider image calls; the text port is a pass-through. */
+  private static final class CountingImages implements TranslationApi {
+    private final String translated;
+    private int imageCalls;
+
+    CountingImages(String translated) {
+      this.translated = translated;
+    }
+
+    @Override
+    public TranslationResult translate(String text, String targetLocale) {
+      return new TranslationResult(text, Outcome.UNCHANGED);
+    }
+
+    @Override
+    public Optional<String> translateImage(String imageUrl, String targetLocale) {
+      imageCalls++;
+      return Optional.of(translated);
+    }
   }
 
   @Test
