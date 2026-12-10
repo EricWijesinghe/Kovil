@@ -61,9 +61,9 @@ Slice keys match the build slices in this document's header table (section "Buil
 | C-45 | Payment complete screen, push, email | c-order-done, c-email-receipt | `checkout/success.tsx`; no email receipt | Partial | #384, #321 | c2-orders-claims-refunds |
 | C-46 | Instant cancel right after payment | c-order-paid, c-cancel-sheet, c-cancel-done | Cancel API done (#84); UI missing | Partial | #385 | c2-orders-claims-refunds |
 | C-47 | Cancel request after preparation | c-order-preparing, c-cancel-requested | Partial | Partial | #385, #240 | c2-orders-claims-refunds |
-| C-48 | Shipping notice, tracking lookup | c-order-shipped, c-tracking, c-exchange-shipped, c-notif | `orders/[id].tsx`; tracking partial | Partial | #298 | c2-orders-claims-refunds |
-| C-49 | Shipping delay notice | c-order-delayed, c-notif | None | Missing | #298, #321 | c2-orders-claims-refunds |
-| C-50 | Sold-out immediate refund, coupon and point restore | c-order-soldout, c-notif | Missing | Missing | #293, #333 | c2-orders-claims-refunds |
+| C-48 | Shipping notice, tracking lookup | c-order-shipped, c-tracking, c-exchange-shipped, c-notif | `orders/[id].tsx` (Track, Ask seller); `orders/tracking.tsx` with scan place and time; exchange waybill on `returns/[id].tsx`; push names the carrier | Done | #298 | c2-orders-claims-refunds |
+| C-49 | Shipping delay notice | c-order-delayed, c-notif | `ShipDelayJob` flags groups past the dispatch deadline once and sends SHIPPING_DELAYED; delay banner with Ask seller and Request cancel | Done | #298, #321 | c2-orders-claims-refunds |
+| C-50 | Sold-out immediate refund, coupon and point restore | c-order-soldout, c-notif | Single-seller sold-out refunds in full, coupons +7 days, buyer notice, similar items; seller sold-out button. Multi-seller and virtual-account sold-out still refused | Partial | #293, #333 | c2-orders-claims-refunds |
 | C-51 | Overseas refund time, period, certificate | c-cancel-done, c-refund-missing, c-order-soldout | Missing | Missing | #294, #217 | c2-orders-claims-refunds |
 | C-52 | Delivered, purchase confirmation | c-order-delivered, c-confirm-sheet, c-notif | Purchase confirm (#87, closed); review-points guidance missing | Partial | #317, #290 | c2-orders-claims-refunds |
 | C-53 | Auto-confirm after 7 days | c-order-delivered | Timer (#87 closed); verify 7-day rule | Partial | #87 (closed), #298 | c2-orders-claims-refunds |

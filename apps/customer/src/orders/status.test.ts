@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addBusinessDays, businessDaysBetween, cancelMode, cancelRequestPending, canStartClaim, DISPATCH_BUSINESS_DAYS, isSoldOut, paidPhase, shipmentLabel } from "./status";
+import { addBusinessDays, businessDaysBetween, cancelMode, cancelRequestPending, canStartClaim, DISPATCH_BUSINESS_DAYS, isShipDelayed, isSoldOut, paidPhase, shipmentLabel } from "./status";
 import type { Order, Shipment } from "../api/commerceTypes";
 
 const order = (status: Order["status"], sellerStatus: Order["sellers"][number]["status"]): Pick<Order, "status" | "sellers"> => ({
@@ -40,13 +40,23 @@ describe("paidPhase", () => {
   });
 });
 
+describe("isShipDelayed", () => {
+  it("is true only for an unshipped split the buyer was told about", () => {
+    expect(isShipDelayed({ status: "PAID", shipDelayed: true })).toBe(true);
+    expect(isShipDelayed({ status: "PREPARING", shipDelayed: true })).toBe(true);
+    expect(isShipDelayed({ status: "PAID", shipDelayed: false })).toBe(false);
+    expect(isShipDelayed({ status: "SHIPPED", shipDelayed: true })).toBe(false);
+  });
+});
+
 describe("shipmentLabel", () => {
   it("falls back to not-shipped when no shipment", () => {
     expect(shipmentLabel(null, (k) => k)).toBe("order.notShipped");
   });
   it("passes carrier and tracking as args", () => {
     const s: Shipment = { carrierCode: "cj", trackingNo: "1234-5678", shippedAt: "2026-01-01T00:00:00Z" };
-    expect(shipmentLabel(s, (k, a) => `${k}:${a?.carrier}:${a?.trackingNo}`)).toBe("order.tracking:cj:1234-5678");
+    const t = (k: string, a?: Record<string, string | number>) => (k.startsWith("notify.tracking.carrier.") ? "CJ Logistics" : `${k}:${a?.carrier}:${a?.trackingNo}`);
+    expect(shipmentLabel(s, t)).toBe("order.tracking:CJ Logistics:1234-5678");
   });
 });
 

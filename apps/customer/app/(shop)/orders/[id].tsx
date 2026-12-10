@@ -9,7 +9,9 @@ import { useSession } from "../../../src/session/SessionProvider";
 import { OrderTimeline } from "../../../src/shipping/OrderTimeline";
 import { ReturnEntryButton } from "../../../src/returns/ReturnEntryButton";
 import { ReviewEntryButton } from "../../../src/reviews/ReviewEntryButton";
-import { cancelMode, cancelRequestPending, canStartClaim, isSoldOut, paidPhase, shipmentLabel } from "../../../src/orders/status";
+import { cancelMode, cancelRequestPending, canStartClaim, isShipDelayed, isSoldOut, paidPhase, shipmentLabel } from "../../../src/orders/status";
+import { AskSellerButton } from "../../../src/orders/AskSellerButton";
+import { ShipDelayNotice } from "../../../src/orders/ShipDelayNotice";
 import { RefundDoneNotice } from "../../../src/orders/RefundDoneNotice";
 import { SoldOutNotice } from "../../../src/orders/SoldOutNotice";
 import { PurchaseConfirmButton } from "../../../src/purchase/PurchaseConfirmButton";
@@ -68,10 +70,10 @@ export default function OrderDetailScreen() {
         </GlassCard>
       ) : null}
       {order.sellers.map((s) => (
-        <GlassCard key={s.sellerId}>
-          <Txt variant="caption" dim>
-            {t(`order.sellerStatus.${s.status}`)}
-          </Txt>
+        <Fragment key={s.sellerId}>
+          {isShipDelayed(s) ? <ShipDelayNotice token={token} sellerId={s.sellerId} onRequestCancel={() => setCancelOpen(true)} /> : null}
+          <GlassCard>
+          <Txt variant="caption" dim>{t(`order.sellerStatus.${s.status}`)}</Txt>
           {s.items.map((i) => (
             <Fragment key={i.id}>
               <Txt>{i.productTitle} · {i.size} / {i.color} × {i.qty} · {formatKrw(i.lineTotalKrw)}</Txt>
@@ -79,10 +81,15 @@ export default function OrderDetailScreen() {
               <ReviewEntryButton token={token} productId={i.productId} />
             </Fragment>
           ))}
-          <Txt variant="caption" dim>
-            {shipmentLabel(s.shipment, t)}
-          </Txt>
-        </GlassCard>
+          <Txt variant="caption" dim>{shipmentLabel(s.shipment, t)}</Txt>
+          {s.shipment ? (
+            <>
+              <Button label={t("order.track")} kind="glass" onPress={() => router.push({ pathname: "/(shop)/orders/tracking", params: { id: order.id } })} />
+              <AskSellerButton token={token} sellerId={s.sellerId} />
+            </>
+          ) : null}
+          </GlassCard>
+        </Fragment>
       ))}
       <GlassCard strong>
         <Txt>

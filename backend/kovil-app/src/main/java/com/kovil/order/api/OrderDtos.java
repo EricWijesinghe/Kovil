@@ -97,8 +97,14 @@ public final class OrderDtos {
   public record Shipment(
       String carrierCode, String trackingNo, Instant shippedAt, Instant deliveredAt) {}
 
+  /** {@code shipDelayed}: the dispatch deadline passed and the buyer was told. */
   public record SellerOrder(
-      UUID id, String status, long subtotalKrw, List<OrderItem> items, Shipment shipment) {}
+      UUID id,
+      String status,
+      long subtotalKrw,
+      List<OrderItem> items,
+      Shipment shipment,
+      boolean shipDelayed) {}
 
   public record Order(
       UUID id,

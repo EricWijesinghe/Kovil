@@ -23,7 +23,7 @@ export function ReturnCard({ row, onChanged }: { row: ReturnView; onChanged: () 
       {canCopyPickup(row) ? <ReturnPickupCopy id={row.id} /> : null}
       {awaitsReturn(row) ? <Txt accessibilityRole="text">{t("sellerOps.claim.awaitingReturn")}</Txt> : null}
       {awaitsReturn(row) && row.pickupTrackingNo ? <Txt>{t("sellerOps.claim.returnTracking", { number: row.pickupTrackingNo })}</Txt> : null}
-      {canInspect(row) ? <InspectionActions id={row.id} onChanged={onChanged} /> : null}
+      {canInspect(row) ? <InspectionActions id={row.id} exchange={row.kind === "EXCHANGE"} onChanged={onChanged} /> : null}
     </GlassCard>
   );
 }

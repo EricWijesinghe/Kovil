@@ -67,7 +67,13 @@ class OrderViews {
         s.shippedAt() == null
             ? null
             : new Shipment(s.carrierCode(), s.trackingNo(), s.shippedAt(), s.deliveredAt());
-    return new SellerOrder(s.id(), s.status().name(), s.subtotalKrw(), items, shipment);
+    return new SellerOrder(
+        s.id(),
+        s.status().name(),
+        s.subtotalKrw(),
+        items,
+        shipment,
+        s.shipDelayNotifiedAt() != null);
   }
 
   private static OrderItem item(LineRow l) {

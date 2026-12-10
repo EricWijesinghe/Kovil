@@ -21,6 +21,7 @@ export function validateShipment(d: ShipmentDraft): Partial<Record<keyof Shipmen
 export const canMarkPreparing = (o: Pick<SellerOrder, "status">): boolean => o.status === "PAID";
 export const canMarkShipped = (o: Pick<SellerOrder, "status">): boolean => o.status === "PAID" || o.status === "PREPARING";
 
+
 /** An item can ship on its own waybill once the group is PREPARING and the item has no waybill yet. */
 export const canMarkItemShipped = (o: Pick<SellerOrder, "status">, item: Pick<OrderItem, "shipment">): boolean =>
   o.status === "PREPARING" && item.shipment === null;

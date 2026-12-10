@@ -12,9 +12,11 @@ record ReturnUpdate(
     String pickupTrackingNo,
     String inspectionNote,
     Long refundAmountKrw,
-    UUID replacementLineId) {
+    UUID replacementLineId,
+    CarrierCode exchangeCarrier,
+    String exchangeTrackingNo) {
 
   static ReturnUpdate to(ReturnStatus status) {
-    return new ReturnUpdate(status, null, null, null, null, null, null);
+    return new ReturnUpdate(status, null, null, null, null, null, null, null, null);
   }
 }

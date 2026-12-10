@@ -5714,6 +5714,8 @@ export interface components {
             subtotalKrw: components["schemas"]["Money"];
             items: components["schemas"]["OrderItem"][];
             shipment: components["schemas"]["Shipment"] | null;
+            /** @description The dispatch deadline passed with no tracking number; the buyer was told. */
+            shipDelayed?: boolean;
         };
         SellerOrderPage: components["schemas"]["CursorPageInfo"] & {
             items: components["schemas"]["SellerOrder"][];
@@ -6052,6 +6054,8 @@ export interface components {
             replacementLineId?: string | null;
             pickupCarrier?: components["schemas"]["CarrierCode"] | null;
             pickupTrackingNo?: string | null;
+            exchangeCarrier?: components["schemas"]["CarrierCode"] | null;
+            exchangeTrackingNo?: string | null;
             /** Format: date-time */
             requestedAt: string;
             /**
@@ -6082,6 +6086,10 @@ export interface components {
         InspectionRequest: {
             passed: boolean;
             note?: string;
+            /** @description Replacement item's carrier; required when an EXCHANGE passes. */
+            exchangeCarrier?: components["schemas"]["CarrierCode"] | null;
+            /** @description Replacement item's tracking number; required when an EXCHANGE passes. */
+            exchangeTrackingNo?: string | null;
         };
         ShipmentView: {
             /** Format: uuid */
@@ -6091,6 +6099,15 @@ export interface components {
             status: components["schemas"]["ShipmentStatus"];
             /** Format: date-time */
             deliveredAt?: string | null;
+            /** @description Tracking steps, oldest first. */
+            events?: components["schemas"]["ShipmentEvent"][];
+        };
+        ShipmentEvent: {
+            status: components["schemas"]["ShipmentStatus"];
+            /** Format: date-time */
+            occurredAt: string;
+            /** @description Scan place as the carrier reports it, null when unknown. */
+            location?: string | null;
         };
         ReviewRequest: {
             rating: number;

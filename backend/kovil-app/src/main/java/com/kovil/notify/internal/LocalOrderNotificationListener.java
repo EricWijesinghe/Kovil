@@ -1,8 +1,10 @@
 package com.kovil.notify.internal;
 
 import com.kovil.order.api.OrderDelivered;
+import com.kovil.order.api.OrderEvents.OrderCancelled;
 import com.kovil.order.api.OrderEvents.OrderPlaced;
 import com.kovil.order.api.OrderEvents.OrderShipped;
+import com.kovil.order.api.OrderEvents.ShipmentDelayed;
 import com.kovil.payment.api.PaymentEvents.PaymentConfirmed;
 import com.kovil.payment.api.PaymentEvents.RefundCompleted;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -46,5 +48,15 @@ class LocalOrderNotificationListener {
   @EventListener
   void onRefundCompleted(RefundCompleted event) {
     notices.onRefundCompleted(event);
+  }
+
+  @EventListener
+  void onShipmentDelayed(ShipmentDelayed event) {
+    notices.onShipmentDelayed(event);
+  }
+
+  @EventListener
+  void onOrderCancelled(OrderCancelled event) {
+    notices.onOrderCancelled(event);
   }
 }

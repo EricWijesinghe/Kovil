@@ -22,9 +22,23 @@ class TemplateCatalogTest {
   void unknownLocaleFallsBackToEnglish() {
     TemplateCatalog.Rendered text =
         TemplateCatalog.render(
-            TemplateKey.ORDER_SHIPPED, "ja", Map.of("orderNo", "X", "trackingNo", "T1"));
+            TemplateKey.ORDER_SHIPPED,
+            "ja",
+            Map.of("orderNo", "X", "carrier", "CJ Logistics", "trackingNo", "T1"));
 
-    assertThat(text.body()).isEqualTo("Order X, tracking T1");
+    assertThat(text.body()).isEqualTo("Order X, CJ Logistics tracking T1");
+  }
+
+  @Test
+  void soldOutAndDelayNoticesHaveKoreanAndEnglishCopy() {
+    Map<String, String> vars = Map.of("orderNo", "X");
+
+    assertThat(TemplateCatalog.render(TemplateKey.SOLD_OUT_CANCELLED, "ko", vars).title())
+        .contains("품절");
+    assertThat(TemplateCatalog.render(TemplateKey.SOLD_OUT_CANCELLED, "en", vars).title())
+        .contains("Sold out");
+    assertThat(TemplateCatalog.render(TemplateKey.SHIPPING_DELAYED, "en", vars).body())
+        .contains("Order X");
   }
 
   @Test

@@ -53,6 +53,9 @@ public final class ReturnDtos {
       Instant helpRequestedAt,
       /** Business-day escalation deadline once help is requested (BusinessDays, 10 days). */
       Instant helpEscalationDueAt,
+      /** Outbound waybill of the replacement item, set once an EXCHANGE passes inspection. */
+      CarrierCode exchangeCarrier,
+      String exchangeTrackingNo,
       /** Buyer free-text note that came with the claim (max 500 chars). */
       String reasonNote) {}
 
@@ -91,5 +94,13 @@ public final class ReturnDtos {
       @NotNull CarrierCode carrier,
       @NotBlank @Pattern(regexp = "^[A-Za-z0-9-]{4,40}$") String trackingNo) {}
 
-  public record InspectionRequest(boolean passed, @Size(max = 500) String note) {}
+  /**
+   * exchangeCarrier and exchangeTrackingNo are the replacement item's waybill; required when an
+   * EXCHANGE passes inspection, ignored otherwise.
+   */
+  public record InspectionRequest(
+      boolean passed,
+      @Size(max = 500) String note,
+      CarrierCode exchangeCarrier,
+      @Pattern(regexp = "^[A-Za-z0-9-]{4,40}$") String exchangeTrackingNo) {}
 }

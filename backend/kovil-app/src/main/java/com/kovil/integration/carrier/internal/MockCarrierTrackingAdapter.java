@@ -35,6 +35,6 @@ class MockCarrierTrackingAdapter implements CarrierTrackingPort {
   public TrackingSnapshot track(CarrierCode carrier, String trackingNo) {
     CarrierStatus status =
         trackingNo.endsWith(DELIVERED_SUFFIX) ? CarrierStatus.DELIVERED : CarrierStatus.IN_TRANSIT;
-    return new TrackingSnapshot(status, clock.instant());
+    return new TrackingSnapshot(status, clock.instant(), null);
   }
 }

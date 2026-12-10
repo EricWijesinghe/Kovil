@@ -1,4 +1,5 @@
 import type { Order, Shipment } from "../api/commerceTypes";
+import { carrierName } from "../shipping/carriers";
 
 export type CancelMode = "instant" | "request" | null;
 
@@ -24,9 +25,14 @@ export function paidPhase(order: Pick<Order, "status" | "sellers">): "paid" | "p
   return order.sellers.every((s) => s.status === "PAID") ? "paid" : null;
 }
 
-/** Tracking line for a seller split; the key is resolved by the caller's i18n function. */
+/** Tracking line for a seller split, with the English carrier name. */
 export function shipmentLabel(shipment: Shipment | null, t: (key: string, args?: Record<string, string | number>) => string): string {
-  return shipment ? t("order.tracking", { carrier: shipment.carrierCode, trackingNo: shipment.trackingNo }) : t("order.notShipped");
+  return shipment ? t("order.tracking", { carrier: carrierName(shipment.carrierCode, t), trackingNo: shipment.trackingNo }) : t("order.notShipped");
+}
+
+/** A paid seller split past its dispatch deadline with no tracking: buyer was told, cancel and chat are offered. */
+export function isShipDelayed(seller: { status: string; shipDelayed?: boolean }): boolean {
+  return seller.shipDelayed === true && (seller.status === "PAID" || seller.status === "PREPARING");
 }
 
 /** Problem-with-order entry: paid orders (pre-ship) and any delivered seller split. Eligibility is re-checked on the return screen. */

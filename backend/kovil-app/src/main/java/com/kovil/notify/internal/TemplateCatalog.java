@@ -55,7 +55,8 @@ final class TemplateCatalog {
     map.put(
         TemplateKey.PAYMENT_CONFIRMED, new Template("결제가 완료되었습니다", "주문 {orderNo} 결제 금액 {amount}원"));
     map.put(
-        TemplateKey.ORDER_SHIPPED, new Template("상품이 발송되었습니다", "주문 {orderNo} 운송장 {trackingNo}"));
+        TemplateKey.ORDER_SHIPPED,
+        new Template("상품이 발송되었습니다", "주문 {orderNo} {carrier} 운송장 {trackingNo}"));
     map.put(TemplateKey.ORDER_DELIVERED, new Template("배송이 완료되었습니다", "주문 {orderNo} 배송이 완료되었습니다"));
     map.put(
         TemplateKey.PURCHASE_AUTO_CONFIRMED,
@@ -74,7 +75,10 @@ final class TemplateCatalog {
         new Template("배송이 지연되고 있습니다", "주문 {orderNo}의 발송이 지연되고 있습니다. 채팅으로 판매자에게 문의할 수 있습니다"));
     map.put(
         TemplateKey.EXCHANGE_SHIPPED,
-        new Template("교환 상품이 발송되었습니다", "교환 주문 {orderNo} 운송장 {trackingNo}"));
+        new Template("교환 상품이 발송되었습니다", "교환 주문 {orderNo} {carrier} 운송장 {trackingNo}"));
+    map.put(
+        TemplateKey.SOLD_OUT_CANCELLED,
+        new Template("품절로 주문이 취소되었습니다", "주문 {orderNo} 전액 환불되었습니다. 쿠폰은 7일 연장, 포인트는 복구되었습니다"));
     map.put(
         TemplateKey.QNA_ANSWERED,
         new Template("문의에 답변이 달렸습니다", "{productTitle} 상품 문의에 판매자가 답변했습니다"));
@@ -120,7 +124,7 @@ final class TemplateCatalog {
         new Template("Payment confirmed", "Order {orderNo}: {amount} KRW paid"));
     map.put(
         TemplateKey.ORDER_SHIPPED,
-        new Template("Your order has shipped", "Order {orderNo}, tracking {trackingNo}"));
+        new Template("Your order has shipped", "Order {orderNo}, {carrier} tracking {trackingNo}"));
     map.put(
         TemplateKey.ORDER_DELIVERED,
         new Template("Your order was delivered", "Order {orderNo} has been delivered"));
@@ -152,7 +156,13 @@ final class TemplateCatalog {
     map.put(
         TemplateKey.EXCHANGE_SHIPPED,
         new Template(
-            "Your exchange item has shipped", "Exchange order {orderNo}, tracking {trackingNo}"));
+            "Your exchange item has shipped",
+            "Exchange order {orderNo}, {carrier} tracking {trackingNo}"));
+    map.put(
+        TemplateKey.SOLD_OUT_CANCELLED,
+        new Template(
+            "Sold out: your order was cancelled",
+            "Order {orderNo} is fully refunded. Your coupon is extended 7 days and points are restored"));
     map.put(
         TemplateKey.QNA_ANSWERED,
         new Template(

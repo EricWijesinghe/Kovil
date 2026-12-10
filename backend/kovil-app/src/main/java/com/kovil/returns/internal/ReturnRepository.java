@@ -24,7 +24,8 @@ class ReturnRepository {
       r.id, r.order_id, r.seller_order_id, r.order_line_id, r.buyer_id, r.seller_id, r.kind,
       r.reason_code, r.qty, r.exchange_sku_id, r.status, r.pickup_carrier_code,
       r.pickup_tracking_no, r.refund_amount_krw, r.replacement_line_id, r.requested_at,
-      r.refund_account_enc, r.reject_reason, r.help_requested_at, r.reason_note
+      r.refund_account_enc, r.reject_reason, r.help_requested_at,
+      r.exchange_carrier_code, r.exchange_tracking_no, r.reason_note
       """;
 
   private final JdbcClient jdbc;
@@ -227,6 +228,8 @@ class ReturnRepository {
               inspection_note = COALESCE(:note, inspection_note),
               refund_amount_krw = COALESCE(:refund, refund_amount_krw),
               replacement_line_id = COALESCE(:replacement, replacement_line_id),
+              exchange_carrier_code = COALESCE(:exchangeCarrier, exchange_carrier_code),
+              exchange_tracking_no = COALESCE(:exchangeTracking, exchange_tracking_no),
               updated_at = now(), version = version + 1
             WHERE id = :id
             """)
@@ -238,6 +241,8 @@ class ReturnRepository {
         .param("note", u.inspectionNote())
         .param("refund", u.refundAmountKrw())
         .param("replacement", u.replacementLineId())
+        .param("exchangeCarrier", u.exchangeCarrier() == null ? null : u.exchangeCarrier().name())
+        .param("exchangeTracking", u.exchangeTrackingNo())
         .update();
   }
 
@@ -288,6 +293,7 @@ class ReturnRepository {
 
   static ReturnRow map(ResultSet rs, int rowNum) throws SQLException {
     String carrier = rs.getString("pickup_carrier_code");
+    String exchangeCarrier = rs.getString("exchange_carrier_code");
     return new ReturnRow(
         rs.getObject("id", UUID.class),
         rs.getObject("order_id", UUID.class),
@@ -308,6 +314,8 @@ class ReturnRepository {
         rs.getBytes("refund_account_enc"),
         rs.getString("reject_reason"),
         instant(rs, "help_requested_at"),
+        exchangeCarrier == null ? null : CarrierCode.valueOf(exchangeCarrier),
+        rs.getString("exchange_tracking_no"),
         rs.getString("reason_note"));
   }
 

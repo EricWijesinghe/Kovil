@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { REASON_MAX, REJECT_PRESET_IDS, REJECT_PRESET_KEYS, awaitsReturn, canCopyPickup, canDecide, canInspect, canSubmitReject, validateInspectionNote, validateRejectReason } from "./returns";
+import { REASON_MAX, REJECT_PRESET_IDS, REJECT_PRESET_KEYS, awaitsReturn, canCopyPickup, canDecide, canInspect, canSubmitReject, validateExchangeWaybill, validateInspectionNote, validateRejectReason } from "./returns";
 
 describe("return decisions", () => {
   it("allows approve/reject only while REQUESTED", () => {
@@ -39,6 +39,14 @@ describe("validateRejectReason", () => {
 describe("validateInspectionNote", () => {
   it("treats an empty note as valid", () => {
     expect(validateInspectionNote("")).toBeNull();
+  });
+});
+
+describe("exchange waybill", () => {
+  it("needs a carrier and a valid tracking number", () => {
+    expect(validateExchangeWaybill("CJ_LOGISTICS", "6893-1204")).toBeNull();
+    expect(validateExchangeWaybill("", "6893-1204")).toBe("sellerOps.returns.exchangeWaybillRequired");
+    expect(validateExchangeWaybill("CJ_LOGISTICS", "bad!")).toBe("sellerOps.returns.exchangeWaybillRequired");
   });
 });
 

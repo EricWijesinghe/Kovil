@@ -13,6 +13,14 @@ export const canCopyPickup = (r: Pick<ReturnView, "status">): boolean =>
 /** Inspection runs once the seller has received the goods back. */
 export const canInspect = (r: Pick<ReturnView, "status">): boolean => r.status === "RECEIVED";
 
+/** Waybill pattern the shipping API accepts (same as the server's tracking number rule). */
+const WAYBILL = /^[A-Za-z0-9-]{4,40}$/;
+
+/** A passed EXCHANGE needs the replacement waybill; returns the i18n key of the first problem, or null. */
+export function validateExchangeWaybill(carrier: string, trackingNo: string): string | null {
+  return carrier.trim() !== "" && WAYBILL.test(trackingNo.trim()) ? null : "sellerOps.returns.exchangeWaybillRequired";
+}
+
 /** Returns an i18n key when the reject reason is unusable; null when valid. */
 export function validateRejectReason(reason: string): string | null {
   const v = reason.trim();

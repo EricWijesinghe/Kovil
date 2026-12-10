@@ -12,6 +12,7 @@ import com.kovil.order.api.OrderDtos.CancelRequest;
 import com.kovil.order.api.OrderDtos.Order;
 import com.kovil.order.api.OrderDtos.OrderSummary;
 import com.kovil.order.api.OrderDtos.StatusMoment;
+import com.kovil.order.api.OrderEvents;
 import com.kovil.order.api.OrderEvents.OrderCancelled;
 import com.kovil.order.internal.OrderRepository.CancelRequestRow;
 import com.kovil.order.internal.OrderRows.OrderRow;
@@ -44,7 +45,7 @@ public class OrderService {
 
   static final String DEFAULT_REASON = "BUYER_CANCELLED";
   static final String TIMEOUT_REASON = "PAYMENT_TIMEOUT";
-  static final String SOLD_OUT_REASON = "SELLER_SOLD_OUT";
+  static final String SOLD_OUT_REASON = OrderEvents.SOLD_OUT_REASON;
   private static final Pattern REASON_CODE = Pattern.compile("^[A-Z_]{1,40}$");
 
   private final OrderRepository repo;

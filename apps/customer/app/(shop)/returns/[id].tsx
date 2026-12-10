@@ -1,8 +1,10 @@
-import { Badge, Failed, GlassCard, Loading, Screen, Txt, formatKrw } from "@kovil/ui";
-import { useLocalSearchParams } from "expo-router";
+import { Badge, Button, Failed, GlassCard, Loading, Screen, Txt, formatKrw } from "@kovil/ui";
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { getMyReturn, type ReturnView } from "../../../src/api/returns";
 import { ClaimRejectedPanel } from "../../../src/returns/ClaimRejectedPanel";
+import { AskSellerButton } from "../../../src/orders/AskSellerButton";
+import { carrierKo, carrierName } from "../../../src/shipping/carriers";
 import { useT } from "../../../src/i18n";
 import { useSession } from "../../../src/session/SessionProvider";
 
@@ -49,10 +51,20 @@ export default function ReturnDetailScreen() {
         <Txt variant="caption" dim>{t("returns.detail.pickup")}</Txt>
         <Txt>
           {r.pickupCarrier && r.pickupTrackingNo
-            ? t("order.tracking", { carrier: r.pickupCarrier, trackingNo: r.pickupTrackingNo })
+            ? t("order.tracking", { carrier: carrierName(r.pickupCarrier, t), trackingNo: r.pickupTrackingNo })
             : t("returns.detail.pickupNone")}
         </Txt>
       </GlassCard>
+      {r.kind === "EXCHANGE" && r.exchangeCarrier && r.exchangeTrackingNo ? (
+        <GlassCard>
+          <Txt variant="bodyLg">{t("returns.exchange.shippedTitle")}</Txt>
+          <Txt variant="caption" dim>{t("returns.exchange.shippedBody")}</Txt>
+          <Txt>{t("notify.tracking.waybill", { carrier: carrierName(r.exchangeCarrier, t), trackingNo: r.exchangeTrackingNo })}</Txt>
+          {carrierKo(r.exchangeCarrier) ? <Txt variant="caption" dim>{carrierKo(r.exchangeCarrier)}</Txt> : null}
+          <Button label={t("returns.exchange.track")} kind="glass" onPress={() => router.push({ pathname: "/(shop)/orders/tracking", params: { id: r.orderId } })} />
+          <AskSellerButton token={token} sellerId={r.sellerId} />
+        </GlassCard>
+      ) : null}
       {r.refundAmountKrw !== null ? (
         <GlassCard strong>
           <Txt>{t("returns.detail.refund")}: {formatKrw(r.refundAmountKrw)}</Txt>
