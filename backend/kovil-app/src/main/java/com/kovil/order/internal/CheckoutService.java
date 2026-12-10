@@ -7,6 +7,7 @@ import com.kovil.cart.api.CartLine;
 import com.kovil.catalog.api.CatalogSkuApi;
 import com.kovil.catalog.api.SkuSnapshot;
 import com.kovil.inventory.api.InventoryApi;
+import com.kovil.order.api.OrderDtos.BuyNowLine;
 import com.kovil.order.api.OrderDtos.CheckoutOrder;
 import com.kovil.order.api.OrderDtos.CheckoutPreview;
 import com.kovil.order.api.OrderDtos.DeliveryNote;
@@ -25,6 +26,7 @@ import com.kovil.seller.api.SellerShippingFees;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
+import com.kovil.system.api.SettingValues;
 import com.kovil.timedeal.api.TimeDealApi;
 import java.time.Clock;
 import java.time.Duration;
@@ -47,7 +49,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class CheckoutService {
 
-  static final Duration HOLD_TTL = Duration.ofMinutes(15);
+  static final String UNPAID_TTL_KEY = "orders.unpaidTtlMinutes";
   static final int RESUME_LIMIT = 10;
   private static final String ORDER_NAME_SEPARATOR = " 외 ";
 
@@ -62,6 +64,7 @@ public class CheckoutService {
   private final PointsRedemptionRule loyalty;
   private final SellerShippingFees sellerShipping;
   private final Clock clock;
+  private final SettingValues settings;
 
   CheckoutService(
       CartApi cart,
@@ -74,7 +77,9 @@ public class CheckoutService {
       PaymentApi payments,
       PointsRedemptionRule loyalty,
       SellerShippingFees sellerShipping,
-      Clock clock) {
+      Clock clock,
+      SettingValues settings) {
+    this.settings = settings;
     this.loyalty = loyalty;
     this.sellerShipping = sellerShipping;
     this.payments = payments;
@@ -93,23 +98,52 @@ public class CheckoutService {
     return create(buyerId, addressId, couponIds, points, null);
   }
 
+  /** Cart checkout with the buyer's delivery memo. */
   @Transactional
   public CheckoutOrder create(
       long buyerId, UUID addressId, List<UUID> couponIds, long points, DeliveryNote note) {
-    if (addressId == null) {
-      throw new ApiException(
-          HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.VALIDATION_FAILED, "addressId is required");
-    }
-    if (points < 0) {
-      throw new ApiException(
-          HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.VALIDATION_FAILED, "points must be >= 0");
-    }
-    List<CartLine> lines = checkoutLines(buyerId);
+    requireAddressAndPoints(addressId, points);
+    requireOpenOrderRoom(buyerId);
+    return place(buyerId, addressId, couponIds, points, note, checkoutLines(buyerId), true);
+  }
+
+  /** Buy-now without a delivery memo. */
+  @Transactional
+  public CheckoutOrder createBuyNow(
+      long buyerId, UUID addressId, List<UUID> couponIds, long points, List<BuyNowLine> items) {
+    return createBuyNow(buyerId, addressId, couponIds, points, null, items);
+  }
+
+  /**
+   * Buy-now: checks out only the given lines, priced from the catalog like a cart. The server cart
+   * is neither read nor cleared, so the buyer's cart survives the order.
+   */
+  @Transactional
+  public CheckoutOrder createBuyNow(
+      long buyerId,
+      UUID addressId,
+      List<UUID> couponIds,
+      long points,
+      DeliveryNote note,
+      List<BuyNowLine> items) {
+    requireAddressAndPoints(addressId, points);
+    requireOpenOrderRoom(buyerId);
+    return place(buyerId, addressId, couponIds, points, note, buyNowLines(items), false);
+  }
+
+  private CheckoutOrder place(
+      long buyerId,
+      UUID addressId,
+      List<UUID> couponIds,
+      long points,
+      DeliveryNote note,
+      List<CartLine> lines,
+      boolean fromCart) {
     Map<Long, SkuSnapshot> skus = skusOf(lines);
     Map<Long, Long> deals = timeDeals.activeDealPrices(buyerId, skus.keySet());
     PricedCart priced = CheckoutPricing.price(lines, CheckoutPricing.withDealPrices(skus, deals));
     UUID orderId = Ids.newUuidV7();
-    Instant expires = clock.instant().plus(HOLD_TTL);
+    Instant expires = clock.instant().plus(holdTtl());
     inventory.hold(orderId, qtyBySku(lines), expires);
     // Reserve only the deal-priced SKUs: a lost quota fails checkout, never underprices it.
     timeDeals.reserve(orderId, buyerId, dealQty(lines, deals));
@@ -136,7 +170,9 @@ public class CheckoutService {
         expires,
         DeliveryMemo.render(note));
     writeGroups(orderId, priced);
-    cart.clear(buyerId);
+    if (fromCart) {
+      cart.clear(buyerId);
+    }
     String name = orderName(priced);
     // Throws when Toss is dormant, so the transaction rolls back: stock, coupons and cart stay as
     // they were.
@@ -151,11 +187,20 @@ public class CheckoutService {
    */
   @Transactional(readOnly = true)
   public CheckoutPreview preview(long buyerId, List<UUID> couponIds, long points) {
-    if (points < 0) {
-      throw new ApiException(
-          HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.VALIDATION_FAILED, "points must be >= 0");
-    }
-    List<CartLine> lines = checkoutLines(buyerId);
+    requirePoints(points);
+    return quote(buyerId, couponIds, points, checkoutLines(buyerId));
+  }
+
+  /** Buy-now quote: same rules as {@link #preview}, for the given lines only. */
+  @Transactional(readOnly = true)
+  public CheckoutPreview previewBuyNow(
+      long buyerId, List<UUID> couponIds, long points, List<BuyNowLine> items) {
+    requirePoints(points);
+    return quote(buyerId, couponIds, points, buyNowLines(items));
+  }
+
+  private CheckoutPreview quote(
+      long buyerId, List<UUID> couponIds, long points, List<CartLine> lines) {
     PricedCart priced = CheckoutPricing.price(lines, pricedSkus(buyerId, lines));
     List<PromoApi.Line> promoCart = promoLines(priced);
     List<UUID> chosen =
@@ -198,7 +243,7 @@ public class CheckoutService {
     }
     List<CartLine> lines = orderLines(orderId);
     PricedCart priced = CheckoutPricing.price(lines, pricedSkus(buyerId, lines));
-    Instant until = clock.instant().plus(HOLD_TTL);
+    Instant until = clock.instant().plus(holdTtl());
     // Renews the live hold: a lapsed or released hold throws OUT_OF_STOCK and rolls the re-check
     // back.
     inventory.renewHold(orderId, qtyBySku(lines), until);
@@ -237,6 +282,91 @@ public class CheckoutService {
                                     "Item is no longer sold")),
                     line.qty()))
         .toList();
+  }
+
+  private static void requireAddressAndPoints(UUID addressId, long points) {
+    if (addressId == null) {
+      throw new ApiException(
+          HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.VALIDATION_FAILED, "addressId is required");
+    }
+    requirePoints(points);
+  }
+
+  static final String MAX_OPEN_PER_USER_KEY = "orders.maxOpenPerUser";
+
+  /** Stock hold for an unpaid order, from the owner-tunable setting (default 15 minutes). */
+  private Duration holdTtl() {
+    return Duration.ofMinutes(settings.resolveLong(UNPAID_TTL_KEY));
+  }
+
+  /**
+   * Caps unpaid orders per buyer (setting orders.maxOpenPerUser). The per-buyer advisory lock is
+   * held until commit, so concurrent checkouts count one at a time. Lapsed holds do not count: the
+   * expiry job releases their stock and moves them to CANCELLED.
+   */
+  private void requireOpenOrderRoom(long buyerId) {
+    repo.lockBuyerCheckout(buyerId);
+    long max = settings.resolveLong(MAX_OPEN_PER_USER_KEY);
+    if (repo.countOpenPending(buyerId, clock.instant()) >= max) {
+      throw new ApiException(
+          HttpStatus.CONFLICT,
+          ErrorCode.UNPAID_ORDER_LIMIT,
+          "You have " + max + " unpaid orders. Pay for one or wait for its hold to expire.");
+    }
+  }
+
+  private static void requirePoints(long points) {
+    if (points < 0) {
+      throw new ApiException(
+          HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.VALIDATION_FAILED, "points must be >= 0");
+    }
+  }
+
+  /**
+   * Same per-line limit as the cart (CartService.MAX_QTY); a buy-now order is bounded in lines too.
+   */
+  static final int BUY_NOW_MAX_QTY = 99;
+
+  static final int BUY_NOW_MAX_LINES = 20;
+
+  /**
+   * Resolves buy-now lines to internal SKUs. Quantities are bounded and duplicates merged. A SKU
+   * that is unknown or not purchasable is NOT_FOUND, as in the cart. Stock is checked by the hold.
+   */
+  List<CartLine> buyNowLines(List<BuyNowLine> items) {
+    if (items.size() > BUY_NOW_MAX_LINES) {
+      throw new ApiException(
+          HttpStatus.UNPROCESSABLE_CONTENT,
+          ErrorCode.VALIDATION_FAILED,
+          "at most " + BUY_NOW_MAX_LINES + " items");
+    }
+    Map<Long, Integer> qty = new LinkedHashMap<>();
+    for (BuyNowLine item : items) {
+      if (item == null || item.skuId() == null) {
+        throw new ApiException(
+            HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.VALIDATION_FAILED, "skuId is required");
+      }
+      if (item.qty() < 1 || item.qty() > BUY_NOW_MAX_QTY) {
+        throw new ApiException(
+            HttpStatus.UNPROCESSABLE_CONTENT,
+            ErrorCode.VALIDATION_FAILED,
+            "qty must be between 1 and " + BUY_NOW_MAX_QTY);
+      }
+      SkuSnapshot sku =
+          catalog
+              .findByPublicId(item.skuId())
+              .filter(SkuSnapshot::purchasable)
+              .orElseThrow(
+                  () -> new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Not found"));
+      int total = qty.merge(sku.skuId(), item.qty(), Integer::sum);
+      if (total > BUY_NOW_MAX_QTY) {
+        throw new ApiException(
+            HttpStatus.UNPROCESSABLE_CONTENT,
+            ErrorCode.VALIDATION_FAILED,
+            "qty must be between 1 and " + BUY_NOW_MAX_QTY);
+      }
+    }
+    return qty.entrySet().stream().map(e -> new CartLine(e.getKey(), e.getValue())).toList();
   }
 
   private List<CartLine> checkoutLines(long buyerId) {

@@ -34,7 +34,9 @@ class OrderRepository {
 
   private static final String SELLER_COLUMNS =
       "so.id, so.order_id, so.seller_id, so.status, so.subtotal_krw, so.carrier_code,"
-          + " so.tracking_no, so.shipped_at";
+          + " so.tracking_no, so.shipped_at,"
+          + " (SELECT max(sh.delivered_at) FROM shipment sh WHERE sh.seller_order_id = so.id)"
+          + " AS delivered_at";
 
   private final JdbcClient jdbc;
 
@@ -112,6 +114,14 @@ class OrderRepository {
         .update();
   }
 
+  Optional<Instant> cancelledAt(UUID id) {
+    return jdbc.sql("SELECT o.cancelled_at FROM orders o WHERE o.id = :id")
+        .param("id", id)
+        .query((rs, n) -> instant(rs, "cancelled_at"))
+        .optional()
+        .flatMap(Optional::ofNullable);
+  }
+
   Optional<String> cancelReason(UUID id) {
     return jdbc.sql("SELECT o.cancel_reason FROM orders o WHERE o.id = :id")
         .param("id", id)
@@ -145,17 +155,27 @@ class OrderRepository {
   }
 
   /** Buyer cancel request awaiting the seller's decision. */
-  record CancelRequestRow(UUID id, UUID orderId, String reasonCode, Instant requestedAt) {}
+  /** shipped: the seller's group (or any of its lines) already carries a tracking number. */
+  record CancelRequestRow(
+      UUID id, UUID orderId, String reasonCode, Instant requestedAt, boolean shipped) {}
 
   private static final String CANCEL_REQUEST_COLUMNS =
-      "r.id, r.order_id, r.reason_code, r.requested_at";
+      "r.id, r.order_id, r.reason_code, r.requested_at,"
+          + " (so.tracking_no IS NOT NULL OR EXISTS (SELECT 1 FROM order_lines ol"
+          + "   WHERE ol.seller_order_id = so.id AND ol.tracking_no IS NOT NULL)) AS shipped";
+
+  /** The requesting seller's group on the request's order. */
+  private static final String CANCEL_REQUEST_FROM =
+      " FROM order_cancel_request r JOIN seller_orders so"
+          + " ON so.order_id = r.order_id AND so.seller_id = :seller";
 
   private static CancelRequestRow cancelRequestRow(ResultSet rs, int n) throws SQLException {
     return new CancelRequestRow(
         rs.getObject("id", UUID.class),
         rs.getObject("order_id", UUID.class),
         rs.getString("reason_code"),
-        rs.getTimestamp("requested_at").toInstant());
+        rs.getTimestamp("requested_at").toInstant(),
+        rs.getBoolean("shipped"));
   }
 
   boolean hasPendingCancelRequest(UUID orderId) {
@@ -183,9 +203,8 @@ class OrderRepository {
     return jdbc.sql(
             "SELECT "
                 + CANCEL_REQUEST_COLUMNS
-                + " FROM order_cancel_request r WHERE r.id = :id AND r.status = 'PENDING'"
-                + " AND EXISTS (SELECT 1 FROM seller_orders so"
-                + "   WHERE so.order_id = r.order_id AND so.seller_id = :seller)"
+                + CANCEL_REQUEST_FROM
+                + " WHERE r.id = :id AND r.status = 'PENDING'"
                 + " FOR UPDATE OF r")
         .param("id", id)
         .param("seller", sellerId)
@@ -198,12 +217,25 @@ class OrderRepository {
     return jdbc.sql(
             "SELECT "
                 + CANCEL_REQUEST_COLUMNS
-                + " FROM order_cancel_request r WHERE r.status = 'PENDING'"
-                + " AND EXISTS (SELECT 1 FROM seller_orders so"
-                + "   WHERE so.order_id = r.order_id AND so.seller_id = :seller)"
+                + CANCEL_REQUEST_FROM
+                + " WHERE r.status = 'PENDING'"
                 + " ORDER BY r.requested_at, r.id LIMIT 100")
         .param("seller", sellerId)
         .query(OrderRepository::cancelRequestRow)
+        .list();
+  }
+
+  /** Every tracking number the seller's group on this order shipped under (group or per line). */
+  List<String> sellerTrackingNos(UUID orderId, long sellerId) {
+    return jdbc.sql(
+            "SELECT so.tracking_no FROM seller_orders so"
+                + " WHERE so.order_id = :o AND so.seller_id = :seller AND so.tracking_no IS NOT NULL"
+                + " UNION SELECT ol.tracking_no FROM order_lines ol"
+                + " JOIN seller_orders so ON so.id = ol.seller_order_id"
+                + " WHERE so.order_id = :o AND so.seller_id = :seller AND ol.tracking_no IS NOT NULL")
+        .param("o", orderId)
+        .param("seller", sellerId)
+        .query(String.class)
         .list();
   }
 
@@ -406,6 +438,28 @@ class OrderRepository {
   }
 
   /** Unpaid orders whose reservation is still live: candidates for resuming payment. */
+  /**
+   * Serialises checkouts per buyer for the rest of the transaction, so the open-order count below
+   * cannot be raced past its limit by two concurrent requests.
+   */
+  void lockBuyerCheckout(long buyerId) {
+    jdbc.sql("SELECT 1 FROM (SELECT pg_advisory_xact_lock(:b)) AS l")
+        .param("b", buyerId)
+        .query(Integer.class)
+        .single();
+  }
+
+  /** Unpaid orders whose hold has not lapsed yet: the ones that still block stock. */
+  long countOpenPending(long buyerId, Instant now) {
+    return jdbc.sql(
+            "SELECT count(*) FROM orders WHERE buyer_id = :buyer AND status = 'PENDING_PAYMENT'"
+                + " AND reservation_expires_at > :now")
+        .param("buyer", buyerId)
+        .param("now", Timestamp.from(now))
+        .query(Long.class)
+        .single();
+  }
+
   List<OrderRow> pendingForBuyer(long buyerId, Instant now, int limit) {
     return jdbc.sql(
             "SELECT "
@@ -554,7 +608,8 @@ class OrderRepository {
         rs.getLong("subtotal_krw"),
         rs.getString("carrier_code"),
         rs.getString("tracking_no"),
-        instant(rs, "shipped_at"));
+        instant(rs, "shipped_at"),
+        instant(rs, "delivered_at"));
   }
 
   private static Instant instant(ResultSet rs, String column) throws SQLException {

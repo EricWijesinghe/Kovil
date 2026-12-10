@@ -136,9 +136,11 @@ jobs:
       - name: Wait for ci and codeql on this commit
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }} # no checkout here: without it gh cannot resolve the repo and every lookup came back empty
           SHA: ${{ github.sha }}
         run: |
           set -u
+          gh run list --workflow ci.yml --limit 1 >/dev/null  # fail fast if gh cannot query this repo
           for wf in ci.yml codeql.yml; do
             result=""
             for _ in $(seq 1 360); do  # up to 2h: the shared runner queue can be long

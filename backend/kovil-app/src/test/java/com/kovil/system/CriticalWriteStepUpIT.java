@@ -91,7 +91,8 @@ class CriticalWriteStepUpIT extends PostgresIntegrationTest {
             new SettingRegistry(new MockEnvironment()),
             writer,
             stepUp,
-            mock(IntegrationSecrets.class));
+            mock(IntegrationSecrets.class),
+            mock(com.kovil.rbac.RolePermissionService.class));
     JsonNode value = json("9");
     tx.executeWithoutResult(s -> service.request(actor, CRITICAL_KEY, value, null, "tok"));
   }

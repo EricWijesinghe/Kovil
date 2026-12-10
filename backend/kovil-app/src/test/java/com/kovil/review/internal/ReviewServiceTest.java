@@ -80,7 +80,15 @@ class ReviewServiceTest {
   void foreignPhotoIsRejectedBeforeAnyLookup() {
     ReviewRequest foreign =
         new ReviewRequest(
-            4, FitFeedback.SMALL, null, null, false, "t", "b", List.of("reviews/1/aaaaaaaa.jpg"));
+            4,
+            FitFeedback.SMALL,
+            null,
+            null,
+            false,
+            "t",
+            "b",
+            List.of("reviews/1/aaaaaaaa.jpg"),
+            null);
 
     assertThatThrownBy(() -> service.create(USER, PRODUCT, foreign))
         .isInstanceOf(ApiException.class);
@@ -88,6 +96,7 @@ class ReviewServiceTest {
   }
 
   private static ReviewRequest request() {
-    return new ReviewRequest(5, FitFeedback.TRUE_TO_SIZE, null, null, false, "t", "b", List.of());
+    return new ReviewRequest(
+        5, FitFeedback.TRUE_TO_SIZE, null, null, false, "t", "b", List.of(), null);
   }
 }

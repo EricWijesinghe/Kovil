@@ -1,17 +1,25 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
-import { api } from "../api/instance";
+import { api, emailCodeApi } from "../api/instance";
 import type { LoginChallenge } from "../api/types";
 import { errorMessage } from "../api/errors";
-import { LOCALES } from "../i18n";
+import { ensureLocale, LOCALES } from "../i18n";
 import { LOCALE, setConsoleLocale, t } from "../i18n/useT";
 import { AdminChip } from "../ui/AdminChip";
 import { Button, Field, Muted, Panel } from "../ui/primitives";
 import { KovilWordmark } from "../ui/KovilWordmark";
+import { EmailCodeStep } from "./EmailCodeStep";
+import { EnrollmentStep } from "./EnrollmentStep";
+import { TurnstileField } from "./Turnstile";
 import { getPasskeyAssertion } from "./webauthn";
 import { COPYRIGHT_NOTICE } from "@kovil/config/copyright";
 
-type Step = { kind: "email" } | { kind: "mfa"; challenge: LoginChallenge; useTotp: boolean };
+// "enroll" holds the enrollment-only token in React state (memory) only; it is never adopted as the staff session.
+type Step =
+  | { kind: "email" }
+  | { kind: "mfa"; challenge: LoginChallenge; useTotp: boolean }
+  | { kind: "code" }
+  | { kind: "enroll"; token: string };
 
 export function LoginPage() {
   const qc = useQueryClient();
@@ -19,11 +27,16 @@ export function LoginPage() {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [error, setError] = useState<string>();
+  const [notice, setNotice] = useState<string>();
+  const [turnstile, setTurnstile] = useState<string | null>(null);
+  const [widgetKey, setWidgetKey] = useState(0);
   const [busy, setBusy] = useState(false);
   const [locale, setLocale] = useState(LOCALE);
   const pickLocale = (next: string) => {
-    setConsoleLocale(next);
-    setLocale(next);
+    void ensureLocale(next).then(() => {
+      setConsoleLocale(next);
+      setLocale(next);
+    });
   };
 
   const run = async (fn: () => Promise<unknown>, failText?: string) => {
@@ -41,8 +54,12 @@ export function LoginPage() {
 
   const submitEmail = (e: FormEvent) => {
     e.preventDefault();
+    if (!turnstile) return;
+    const token = turnstile;
+    setTurnstile(null);
+    setWidgetKey((k) => k + 1);
     void run(async () => {
-      const challenge = await api.challenge(email.trim());
+      const challenge = await api.challenge(email.trim(), token);
       setStep({ kind: "mfa", challenge, useTotp: challenge.passkey === null });
     });
   };
@@ -56,6 +73,13 @@ export function LoginPage() {
 
   const totp = (challenge: LoginChallenge) =>
     run(() => api.totpVerify(challenge.challengeId, code.trim()), t("cn.invalidCode"));
+
+  const backToEmail = (message?: string) => {
+    if (step.kind === "enroll") void emailCodeApi.logout(step.token).catch(() => undefined);
+    setError(undefined);
+    setNotice(message);
+    setStep({ kind: "email" });
+  };
 
   return (
     <main className="console-canvas flex min-h-dvh items-center justify-center p-6">
@@ -75,12 +99,23 @@ export function LoginPage() {
         </label>
         <Panel strong>
           <h2 className="mb-5 text-lg font-semibold">{t("cn.signIn")}</h2>
+          {notice ? <p role="status" className="mb-4 text-sm text-ink">{notice}</p> : null}
           {step.kind === "email" ? (
             <form onSubmit={submitEmail} className="flex flex-col gap-4">
               <Field label={t("cn.email")} type="email" autoComplete="username" required placeholder={t("cn.emailPlaceholder")}
                 value={email} onChange={(e) => setEmail(e.target.value)} />
-              <Button type="submit" disabled={busy || !email.trim()}>{t("cn.next")}</Button>
+              <TurnstileField key={widgetKey} onToken={setTurnstile} />
+              <Button type="submit" disabled={busy || !email.trim() || !turnstile}>{t("cn.next")}</Button>
+              <button type="button" className="self-start text-sm text-dim underline"
+                onClick={() => { setNotice(undefined); setError(undefined); setStep({ kind: "code" }); }}>
+                {t("devSignIn.emailCodeLink")}
+              </button>
             </form>
+          ) : step.kind === "code" ? (
+            <EmailCodeStep email={email} onEmail={setEmail} onEnroll={(token) => setStep({ kind: "enroll", token })}
+              onGranted={() => backToEmail(t("devSignIn.granted"))} onBack={() => backToEmail()} />
+          ) : step.kind === "enroll" ? (
+            <EnrollmentStep token={step.token} onDone={() => backToEmail(t("devSignIn.enrolled"))} onCancel={() => backToEmail()} />
           ) : (
             <MfaStep
               challenge={step.challenge} useTotp={step.useTotp} code={code} busy={busy}

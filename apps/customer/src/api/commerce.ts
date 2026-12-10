@@ -1,8 +1,9 @@
 import { apiRequest } from "./client";
 import type {
   Cart, CheckoutOrder, Consent, CursorPage, NotificationPreferences, NotificationPreferencesPatch, Order, OrderSummary,
-  PaymentConfirmResult, ResumableCheckout, SellerOrder, SellerOrderStatus, Shipment,
+  PaymentConfirmResult, ResumableCheckout, SellerCancelRequest, SellerOrder, SellerOrderStatus, Shipment,
 } from "./commerceTypes";
+import type { SoldOutReason } from "../seller/orderActions";
 
 /** Client-generated Idempotency-Key for money and order POSTs (stored >= 15 days server-side). */
 export const newIdempotencyKey = (): string => globalThis.crypto.randomUUID();
@@ -28,8 +29,21 @@ export interface DeliveryNote {
   entranceCode: string | null;
 }
 
-export const createCheckout = (token: string, addressId: string, idempotencyKey: string, couponIds: string[] = [], points = 0, deliveryNote?: DeliveryNote) =>
-  apiRequest<CheckoutOrder>("/v1/orders", { method: "POST", token, body: { addressId, couponIds, points, deliveryNote: deliveryNote ?? null }, idempotencyKey });
+/** Buy-now line: a SKU public id and quantity. The server prices it; the cart is not touched. */
+export interface BuyNowItem {
+  skuId: string;
+  qty: number;
+}
+
+/** Without items, checks out the server cart; with items (buy-now), only those lines. */
+export const createCheckout = (token: string, addressId: string, idempotencyKey: string, couponIds: string[] = [], points = 0, deliveryNote?: DeliveryNote, items: BuyNowItem[] = []) =>
+  apiRequest<CheckoutOrder>("/v1/orders", {
+    method: "POST",
+    token,
+    body: { addressId, couponIds, points, deliveryNote: deliveryNote ?? null, ...(items.length > 0 ? { items } : {}) },
+    idempotencyKey,
+  });
+
 
 /** Unpaid orders whose payment can still be reopened (resume banner). */
 export const listResumableCheckouts = (token: string) =>
@@ -68,6 +82,20 @@ export const markSellerOrderPreparing = (token: string, id: string) =>
 export const markSellerOrderShipped = (token: string, id: string, shipment: Pick<Shipment, "carrierCode" | "trackingNo">) =>
   apiRequest<SellerOrder>(`/v1/seller/orders/${encodeURIComponent(id)}/shipment`, { method: "POST", token, body: shipment });
 
+export const markSellerOrderSoldOut = (token: string, id: string, reasonCode: SoldOutReason) =>
+  apiRequest<SellerOrder>(`/v1/seller/orders/${encodeURIComponent(id)}/sold-out`, { method: "POST", token, body: { reasonCode } });
+
+export const listSellerCancelRequests = (token: string) =>
+  apiRequest<SellerCancelRequest[]>("/v1/seller/orders/cancel-requests", auth(token));
+
+/** Approve by cancel-request id: full refund; the server answers 409 once the order has shipped. */
+export const approveSellerCancelRequest = (token: string, requestId: string) =>
+  apiRequest<void>(`/v1/seller/orders/cancel-requests/${encodeURIComponent(requestId)}/approve`, { method: "POST", token });
+
+/** Reject only after shipment, with the tracking number on record (S-24); 409 before shipment, 422 on mismatch. */
+export const rejectSellerCancelRequest = (token: string, requestId: string, trackingNo: string) =>
+  apiRequest<void>(`/v1/seller/orders/cancel-requests/${encodeURIComponent(requestId)}/reject`, { method: "POST", token, body: { trackingNo } });
+
 export const markSellerOrderItemShipped = (token: string, orderId: string, itemId: string, shipment: Pick<Shipment, "carrierCode" | "trackingNo">) =>
   apiRequest<SellerOrder>(`/v1/seller/orders/${encodeURIComponent(orderId)}/items/${encodeURIComponent(itemId)}/shipment`, { method: "POST", token, body: shipment });
 
@@ -83,6 +111,14 @@ export const listMyConsents = (token: string) => apiRequest<{ items: Consent[] }
 
 export const setMarketingConsent = (token: string, granted: boolean, version: string) =>
   apiRequest<Consent>("/v1/me/consents/marketing", { method: "PUT", token, body: { granted, version } });
+
+/** Current profile including the optional nationality (login sessions do not carry it). */
+export const getMe = (token: string) =>
+  apiRequest<{ id: string; name: string; locale: string; roles: string[]; nationality: string | null }>("/v1/me", auth(token));
+
+/** Optional nationality for the profile; null clears it (PUT /v1/me/nationality). */
+export const setMyNationality = (token: string, nationality: string | null) =>
+  apiRequest<{ id: string; name: string; locale: string; roles: string[]; nationality: string | null }>("/v1/me/nationality", { method: "PUT", token, body: { nationality } });
 
 /** Name is the only profile field the API accepts today (PATCH /v1/me, MeUpdate). */
 export const updateMyName = (token: string, name: string) =>
