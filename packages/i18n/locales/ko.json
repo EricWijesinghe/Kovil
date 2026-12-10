@@ -107,7 +107,8 @@
     "linkValue": "카테고리 슬러그 / 검색어 / 상품 ID",
     "registeredOn": "등록일",
     "noneOnDate": "이 날짜에 등록된 상품이 없습니다.",
-    "today": "오늘"
+    "today": "오늘",
+    "marketing": "마케팅 · 광고 타일"
   },
   "st": {
     "PROPOSED": "제안됨",
@@ -212,7 +213,18 @@
     "statusActive": "활성",
     "statusSuspended": "정지",
     "userSearch": "이름 또는 전화번호 검색",
-    "more": "더 보기"
+    "more": "더 보기",
+    "campaignNew": "새 캠페인",
+    "campaignBudget": "예산 (원)",
+    "campaignStart": "시작",
+    "campaignEnd": "종료",
+    "campaignHtml": "마케팅 HTML (HTML + CSS만)",
+    "campaignHtmlHint": "게시 시 스크립트, iframe, 이벤트 속성은 제거돼요.",
+    "campaignPreview": "미리보기 (샌드박스, 별도 출처)",
+    "campaignSave": "초안 저장",
+    "campaignActive": "진행 중",
+    "campaignEnded": "종료됨",
+    "campaignTitle": "제목"
   },
   "w": {
     "skip": "본문으로 건너뛰기",
@@ -314,6 +326,15 @@
         "reset": "초기화"
       },
       "loadMore": "더 보기"
+    },
+    "campaign": {
+      "sponsored": "광고",
+      "frameTitle": "{title}"
+    },
+    "openApp": {
+      "title": "KOVIL 앱에서 보기",
+      "open": "앱에서 열기",
+      "close": "나중에"
     }
   },
   "guest": {
@@ -469,7 +490,8 @@
     "address": "주소",
     "contact": "연락처",
     "forReference": "인치 값은 참고용입니다.",
-    "bannerSlot": "캠페인 배너"
+    "bannerSlot": "캠페인 배너",
+    "sponsoredLabel": "광고"
   },
   "auth": {
     "signIn": "로그인",
@@ -849,7 +871,10 @@
     "status": {
       "DRAFT": "초안",
       "PUBLISHED": "게시됨",
-      "ARCHIVED": "보관됨"
+      "ARCHIVED": "보관됨",
+      "ACTIVE": "진행 중",
+      "PAUSED": "일시정지",
+      "ENDED": "종료"
     },
     "cms": {
       "title": "제목",
@@ -891,10 +916,115 @@
       "seoTitle": "SEO 제목은 최대 70자입니다",
       "seoDescription": "SEO 설명은 최대 160자입니다",
       "publishAt": "게시 시각이 올바른 날짜가 아닙니다",
-      "bodyBlocks": "본문은 최대 100개 블록입니다"
+      "bodyBlocks": "본문은 최대 100개 블록입니다",
+      "name": "캠페인 이름을 입력하세요 (최대 120자)",
+      "owner": "소유자 ID를 입력하세요",
+      "budget": "예산은 1원 이상이어야 합니다",
+      "bid": "최대 입찰가는 1원 이상이어야 합니다",
+      "partner": "파트너 ID가 필요합니다",
+      "cpaCap": "CPA 상한은 1원 이상이어야 합니다",
+      "schedule": "종료는 시작 이후여야 합니다",
+      "variant": "변형: 영문, 숫자, _ 또는 - (최대 16자)",
+      "headline": "제목은 필수입니다 (최대 60자)",
+      "cta": "버튼 문구는 최대 20자입니다",
+      "imageUrl": "이미지 URL은 https여야 합니다",
+      "ctaUrl": "버튼 URL은 https여야 합니다",
+      "htmlScript": "스크립트와 javascript: 링크는 허용되지 않습니다",
+      "htmlFrame": "iframe 및 내장 객체는 허용되지 않습니다",
+      "htmlHandler": "인라인 이벤트 핸들러(on*)는 허용되지 않습니다",
+      "htmlSize": "HTML은 200KB 이하여야 합니다"
     },
     "nav": {
-      "cms": "콘텐츠"
+      "cms": "콘텐츠",
+      "ads": "광고"
+    },
+    "ads": {
+      "title": "광고 캠페인",
+      "empty": "아직 캠페인이 없습니다."
+    },
+    "campaign": {
+      "new": "새 캠페인",
+      "detail": "캠페인",
+      "status": "상태",
+      "name": "캠페인 이름",
+      "owner": "소유자 유형",
+      "ownerId": "소유자 ID",
+      "partnerId": "파트너 ID (파트너 및 CPA 필수)",
+      "pricing": "과금 방식",
+      "bid": "CPC 최대 입찰가(원)",
+      "cpaCap": "CPA 상한(원)",
+      "budget": "예산(원)",
+      "pacing": "노출 속도",
+      "start": "시작",
+      "end": "종료",
+      "save": "캠페인 만들기"
+    },
+    "owner": {
+      "STAFF": "직원",
+      "SELLER": "판매자",
+      "PARTNER": "파트너"
+    },
+    "pricing": {
+      "CPC": "클릭당 과금",
+      "FIXED": "고정(노출당)",
+      "CPA": "전환당 과금"
+    },
+    "pacing": {
+      "EVEN": "균등 배분",
+      "ASAP": "가능한 빨리"
+    },
+    "flight": {
+      "title": "노출 위치",
+      "hint": "각 플라이트는 이 캠페인을 한 위치에 배치합니다.",
+      "placement": "위치",
+      "locales": "언어",
+      "localesHint": "쉼표로 구분, 비우면 모든 언어",
+      "weight": "가중치 (1-1000)",
+      "add": "노출 위치 추가",
+      "added": "이번 세션에서 {count}개 추가됨"
+    },
+    "placement": {
+      "HOME_BANNER": "홈 배너",
+      "CATEGORY_BANNER": "카테고리 배너",
+      "SEARCH_BANNER": "검색 배너",
+      "CAMPAIGN_LANDING": "캠페인 랜딩",
+      "SELLER_PROMOTION": "판매자 프로모션",
+      "SPONSORED_PRODUCT": "스폰서 상품",
+      "SPONSORED_CATEGORY": "스폰서 카테고리"
+    },
+    "creative": {
+      "title": "크리에이티브",
+      "new": "새 크리에이티브",
+      "empty": "아직 크리에이티브가 없습니다.",
+      "kind": "크리에이티브 유형",
+      "block": "블록",
+      "html": "HTML",
+      "variant": "변형 (A/B 라벨)",
+      "locale": "언어",
+      "headline": "제목 (최대 60자)",
+      "cta": "버튼 문구 (최대 20자)",
+      "imageUrl": "이미지 URL (https)",
+      "ctaUrl": "버튼 URL (https)",
+      "save": "심사 요청",
+      "previewTitle": "크리에이티브 미리보기 (샌드박스, 스크립트 없음)"
+    },
+    "review": {
+      "REVIEW": "심사 중",
+      "APPROVED": "승인됨",
+      "REJECTED": "반려됨",
+      "approve": "승인",
+      "reject": "반려"
+    },
+    "ab": {
+      "title": "A/B 결과",
+      "empty": "아직 변형 결과가 없습니다.",
+      "caption": "A/B 변형 결과",
+      "variant": "변형",
+      "impressions": "노출",
+      "clicks": "클릭",
+      "ctr": "CTR",
+      "cvr": "CVR",
+      "cpa": "CPA"
     }
   },
   "ops": {
@@ -1268,7 +1398,14 @@
       "rejectReason": "거절 사유",
       "inspectionNote": "검수 메모 (선택)",
       "inspectPassed": "검수 합격",
-      "inspectFailed": "검수 불합격"
+      "inspectFailed": "검수 불합격",
+      "rejectPreset": {
+        "wornTrace": "착용 흔적이 있습니다",
+        "tagRemoved": "택이 제거되었습니다",
+        "windowPassed": "반품 기한(수령 후 7일)이 지났습니다",
+        "other": "기타 사유"
+      },
+      "rejectHelpNotice": "구매자는 코빌에 도움을 요청할 수 있습니다. 요청하면 관리자가 채팅에 참여해 판단합니다."
     },
     "reviews": {
       "title": "리뷰",
@@ -1285,6 +1422,15 @@
       "replyRequired": "답글을 입력하세요",
       "replyTooLong": "답글은 1000자 이하여야 합니다",
       "actionFailed": "저장하지 못했습니다. 다시 시도하세요."
+    },
+    "claim": {
+      "note": "구매자 메모",
+      "returnTracking": "반품 송장번호 {number}",
+      "summary": "클레임 요약",
+      "reason": "사유",
+      "resolution": "요청 처리",
+      "quantity": "수량",
+      "awaitingReturn": "승인되었습니다. 구매자의 반품 발송을 기다리는 중입니다."
     }
   },
   "ret": {
@@ -1883,7 +2029,9 @@
       "conversion": "전환율",
       "payoutPending": "정산 대기",
       "payoutSent": "지급 완료",
-      "questions": "답변 대기 문의"
+      "questions": "답변 대기 문의",
+      "adSpend": "광고비",
+      "adSpendSoon": "광고 플랫폼 출시 후 제공"
     },
     "ship": {
       "title": "출고 대기",
@@ -2210,7 +2358,8 @@
       "ops": "점검 및 기능 차단",
       "app": "앱 버전",
       "integrations": "연동",
-      "data": "데이터, 개인정보, 관측"
+      "data": "데이터, 개인정보, 관측",
+      "ads": "광고"
     },
     "index": {
       "nav": "설정 카테고리"
@@ -3034,7 +3183,8 @@
         "invoiceMissing": "송장 미입력",
         "chatAwaitingReply": "답장 대기 채팅",
         "claims": "클레임",
-        "cancelRequests": "취소 요청"
+        "cancelRequests": "취소 요청",
+        "inquiries": "미답변 문의"
       },
       "loading": "불러오는 중이에요.",
       "loadError": "정보를 불러오지 못했어요.",
@@ -3046,7 +3196,17 @@
       "notices": {
         "title": "알림",
         "empty": "알림 기능은 아직 연결되지 않았어요."
-      }
+      },
+      "subtitle": "최근 주문 {count}건",
+      "pending": "처리 필요",
+      "ordersTitle": "주문",
+      "colOrderNo": "주문번호",
+      "colStatus": "상태",
+      "colTotal": "판매금액(원)",
+      "colDate": "주문일",
+      "colItems": "상품",
+      "empty": "아직 주문이 없어요.",
+      "more": "더 보기"
     },
     "status": {
       "PENDING_PAYMENT": "결제 대기",
@@ -3318,5 +3478,37 @@
   "purchase.sheetWarn": "구매확정 후에는 교환과 반품을 할 수 없어요.",
   "purchase.reviewPoints": "구매확정 후 리뷰를 쓰면 적립: 20자 이상 100P, 사진 포함 500P, OOTD 1000P.",
   "purchase.notYet": "아직이요",
-  "purchase.confirmAction": "구매확정"
+  "purchase.confirmAction": "구매확정",
+  "launchAd": {
+    "label": "광고",
+    "hideToday": "오늘 하루 보지 않기",
+    "skip": "건너뛰기",
+    "skipIn": "{seconds}초 후 건너뛰기"
+  },
+  "sellerChat": {
+    "quickReplies": {
+      "title": "자주 쓰는 답변",
+      "empty": "저장된 답변이 없습니다. 답변을 작성한 뒤 '답변 저장'을 눌러 주세요.",
+      "save": "입력 내용을 답변으로 저장",
+      "remove": "삭제",
+      "errors": {
+        "required": "저장할 답변을 입력해 주세요.",
+        "tooLong": "저장 답변은 500자까지 가능합니다.",
+        "limit": "답변은 최대 20개까지 저장할 수 있습니다. 하나를 삭제한 뒤 추가해 주세요."
+      }
+    },
+    "title": "채팅",
+    "empty": "아직 메시지가 없습니다.",
+    "composeLabel": "구매자에게 답장",
+    "send": "보내기",
+    "frequent": {
+      "shipToday": "오늘 발송할 예정입니다.",
+      "checkOption": "원하시는 옵션을 확인해 주시겠어요?",
+      "thanks": "주문해 주셔서 감사합니다."
+    },
+    "errors": {
+      "bodyRequired": "답장을 입력한 뒤 보내 주세요.",
+      "bodyTooLong": "답장은 2000자까지 보낼 수 있습니다."
+    }
+  }
 }

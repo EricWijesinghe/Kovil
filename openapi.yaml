@@ -8713,6 +8713,10 @@ components:
           - 'null'
           format: date-time
           description: Business-day escalation deadline after a help request
+        reasonNote:
+          type: string
+          maxLength: 500
+          description: Buyer free-text note submitted with the claim
     PickupRequest:
       type: object
       required:
