@@ -1,6 +1,7 @@
 package com.kovil.bundle.internal;
 
 import com.kovil.bundle.api.BundleDtos.ComponentLine;
+import com.kovil.trust.api.ExposureBlock;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
@@ -43,14 +44,21 @@ class BundleRepository {
   }
 
   /** LIVE bundles for one need. Oldest first so the hub order is stable. */
+  static String liveByNeedSql() {
+    return "SELECT "
+        + BUNDLE_COLUMNS
+        + " FROM bundle WHERE need_slug = :need AND status = 'LIVE'"
+        // A bundle is hidden when any component product belongs to a blocked seller.
+        + " AND NOT EXISTS (SELECT 1 FROM bundle_component bc"
+        + " JOIN product_variant v ON v.id = bc.sku_id JOIN products p ON p.id = v.product_id"
+        + " WHERE bc.bundle_id = bundle.id AND NOT ("
+        + ExposureBlock.sellerNotBlocked("p")
+        + "))"
+        + " ORDER BY id";
+  }
+
   List<BundleRow> liveByNeed(String needSlug) {
-    return jdbc.sql(
-            "SELECT "
-                + BUNDLE_COLUMNS
-                + " FROM bundle WHERE need_slug = :need AND status = 'LIVE' ORDER BY id")
-        .param("need", needSlug)
-        .query((rs, n) -> mapBundle(rs))
-        .list();
+    return jdbc.sql(liveByNeedSql()).param("need", needSlug).query((rs, n) -> mapBundle(rs)).list();
   }
 
   Optional<SkuRow> sku(UUID skuPublicId) {
