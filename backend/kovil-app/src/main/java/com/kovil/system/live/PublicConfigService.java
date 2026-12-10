@@ -10,6 +10,7 @@ import java.time.Instant;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -30,10 +31,17 @@ public class PublicConfigService {
   private final FeatureFlagService flags;
   private final EpochStore store;
   private final Clock clock;
+  private final String turnstileSiteKey;
   private final Map<LiveAudience, Snapshot> cache = new ConcurrentHashMap<>();
 
   PublicConfigService(
-      SettingsService settings, FeatureFlagService flags, EpochStore store, Clock clock) {
+      SettingsService settings,
+      FeatureFlagService flags,
+      EpochStore store,
+      Clock clock,
+      @Value("${kovil.turnstile.site-key:}") String turnstileSiteKey) {
+    this.turnstileSiteKey =
+        turnstileSiteKey == null || turnstileSiteKey.isBlank() ? null : turnstileSiteKey.trim();
     this.settings = settings;
     this.flags = flags;
     this.store = store;
@@ -66,7 +74,7 @@ public class PublicConfigService {
     for (String key : audience.flagKeys()) {
       flags.find(key).ifPresent(flag -> flagValues.put(key, flag.enabled()));
     }
-    PublicConfigDoc doc = new PublicConfigDoc(version, values, flagValues);
+    PublicConfigDoc doc = new PublicConfigDoc(version, values, flagValues, turnstileSiteKey);
     String json = JsonMapper.shared().writeValueAsString(doc);
     return new Snapshot(doc, etagOf(json), version, clock.instant());
   }

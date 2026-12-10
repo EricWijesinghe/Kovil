@@ -24,7 +24,10 @@ Read-only checks. The sign-in path is not yet usable end to end. Do not start th
    - Passkey: `/v1/auth/passkeys/*` works for any signed-in user, but only when `KOVIL_PASSKEY_ENABLED=true`, which is off in prod. No customer UI calls it.
    - Result: a new owner account cannot enroll an authenticator before it holds a staff role. That role needs DEVELOPER, which needs MFA.
 
-Owner decision needed on blocker 3: enable passkeys in prod with a customer-reachable enrollment screen, or add a bootstrap-only TOTP enrollment route for an OTP-verified account.
+Backend fixes (PR `feat(auth): developer first sign-in enrollment and turnstile site key`):
+
+- Blocker 1 (backend half): `GET /v1/config/public` now returns `turnstileSiteKey` from env `KOVIL_TURNSTILE_SITE_KEY` (public value). Set it in the prod task definition; while blank, the API logs a startup WARN and clients cannot get a Turnstile token. Clients still need the widget.
+- Blocker 3: email-code verify with the setup code, on the owner account with no TOTP or passkey and no DEVELOPER yet, returns an enrollment-only session (`refreshToken` null, access token `scope=mfa_enroll`, 10 minutes). It may call only `POST /v1/admin/mfa/totp/setup`, `POST /v1/admin/mfa/totp/confirm` and `POST /v1/auth/logout`; everything else is 403. Audited as `role.bootstrap_enrollment_session`. In step 2, use TOTP with this session.
 
 ## Steps (once the blockers are closed)
 
