@@ -44,7 +44,7 @@ public final class SettingCatalog {
           integer("otp.maxPerHour", 5, 1, 1000).crit().dir(UP),
           json("otp.allowedCountryCodes", "[82]").crit().dir(UP),
           integer("otp.globalMaxPerHour", 3000, 1, 100_000).crit().dir(UP),
-          integer("orders.unpaidTtlMinutes", 30, 5, 1440).crit().dir(DOWN),
+          integer("orders.unpaidTtlMinutes", 15, 5, 1440).crit().dir(DOWN),
           integer("orders.maxOpenPerUser", 3, 1, 100).crit().dir(UP),
           integer("orders.auto_confirm_days", 7, 0, 90),
           integer("pricing.reference_window_days", 30, 1, 365),

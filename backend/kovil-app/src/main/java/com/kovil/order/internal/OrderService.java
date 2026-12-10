@@ -27,6 +27,7 @@ import com.kovil.timedeal.api.TimeDealApi;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import org.springframework.context.ApplicationEventPublisher;
@@ -113,6 +114,13 @@ public class OrderService {
     return CursorPage.of(rows, size, a -> a.id().toString());
   }
 
+  private static Integer rateOrNull(OrderRepository.FeeRates rates, boolean commission) {
+    if (rates == null) {
+      return null;
+    }
+    return commission ? rates.commissionRateBp() : rates.pgFeeRateBp();
+  }
+
   /** A-17 detail panel: totals, seller groups with shipment, and payment receipts. */
   @Transactional(readOnly = true)
   public AdminOrderDetail adminDetail(UUID orderId) {
@@ -120,6 +128,7 @@ public class OrderService {
         repo.findOrder(orderId)
             .orElseThrow(
                 () -> new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Not found"));
+    Map<UUID, OrderRepository.FeeRates> rates = repo.settlementRates(orderId);
     List<AdminSellerOrderItem> sellers =
         repo.sellerOrders(orderId).stream()
             .map(
@@ -130,7 +139,9 @@ public class OrderService {
                         s.status().name(),
                         s.carrierCode(),
                         s.trackingNo(),
-                        s.shippedAt()))
+                        s.shippedAt(),
+                        rateOrNull(rates.get(s.id()), true),
+                        rateOrNull(rates.get(s.id()), false)))
             .toList();
     return new AdminOrderDetail(
         order.id(),
