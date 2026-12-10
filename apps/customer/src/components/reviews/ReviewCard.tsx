@@ -1,8 +1,9 @@
-import { Chip, GlassCard, Press, Txt, space } from "@kovil/ui";
+import { Chip, GlassCard, Press, Txt, color, space } from "@kovil/ui";
 import { Image } from "expo-image";
 import { View } from "react-native";
 import type { ReviewView } from "../../api/reviewTypes";
 import { useT } from "../../i18n";
+import { reviewInfoLines } from "../../reviews/reviewInfo";
 import { RatingStars } from "./RatingStars";
 
 /** One published review: stars, fit answer, opt-in body metrics, text, photos, seller reply, helpful vote, report. */
@@ -10,14 +11,12 @@ export function ReviewCard({ review, helpful, onHelpful, onReport }: {
   review: ReviewView; helpful: boolean; onHelpful: () => void; onReport: () => void;
 }) {
   const { t, locale } = useT();
-  const metrics = review.heightCm !== null || review.weightKg !== null
-    ? t("reviews.bodyInfo", { height: review.heightCm ?? "-", weight: review.weightKg ?? "-" })
-    : null;
   return (
     <GlassCard>
       <RatingStars rating={review.rating} />
       {review.fit ? <Txt variant="caption" dim>{t("reviews.fitTitle")}: {t(`reviews.fit.${review.fit}`)}</Txt> : null}
-      {metrics ? <Txt variant="caption" faint>{metrics}</Txt> : null}
+      {reviewInfoLines(review, t).map((line) => <Txt key={line} variant="caption" faint>{line}</Txt>)}
+      {review.pointsRewarded ? <Txt variant="caption" tone={color.success}>{t("reviews.pointsRewarded")}</Txt> : null}
       {review.title ? <Txt variant="bodyLg">{review.title}</Txt> : null}
       <Txt variant="body">{review.body}</Txt>
       {/* shortcut: mediaKeys are used directly as image URIs; no media URL contract yet. */}

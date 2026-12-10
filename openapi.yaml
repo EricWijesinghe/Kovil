@@ -3289,6 +3289,87 @@ paths:
             text/csv:
               schema:
                 type: string
+  /v1/seller/settlements/fee-notices:
+    get:
+      operationId: listFeeNotices
+      summary: Published commission and payment fee rate changes (increases announced 30 days ahead; cuts apply at once)
+      tags:
+      - settlement
+      x-permission: seller:balance:read
+      responses:
+        '200':
+          description: Changes effective now or published in the last 90 days, newest effective date first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [kind, rateBp, effectiveFrom, publishedAt]
+                  properties:
+                    kind:
+                      type: string
+                      enum: [SALES, PAYMENT]
+                    categoryId:
+                      type: integer
+                      format: int64
+                      nullable: true
+                    categoryName:
+                      type: string
+                      nullable: true
+                    method:
+                      type: string
+                      enum: [OVERSEAS_CARD, DOMESTIC_CARD, BANK_TRANSFER]
+                      nullable: true
+                    previousRateBp:
+                      type: integer
+                      nullable: true
+                    rateBp:
+                      type: integer
+                    effectiveFrom:
+                      type: string
+                      format: date-time
+                    publishedAt:
+                      type: string
+                      format: date-time
+  /v1/seller/warnings:
+    get:
+      operationId: getSellerWarnings
+      summary: Caller's sold-out warnings, the 3-warning exposure rule and the active 14-day block (S-31)
+      tags:
+      - seller
+      x-permission: seller:profile:read (SELLER, own rows only)
+      responses:
+        '200':
+          description: Cumulative warning count, threshold, block length, active block end and newest-first history
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [count, threshold, blockDays, history]
+                properties:
+                  count:
+                    type: integer
+                  threshold:
+                    type: integer
+                  blockDays:
+                    type: integer
+                  exposureBlockedUntil:
+                    type: string
+                    format: date-time
+                    nullable: true
+                  history:
+                    type: array
+                    items:
+                      type: object
+                      required: [kind, createdAt]
+                      properties:
+                        kind:
+                          type: string
+                          enum: [SOLD_OUT_WARNING, EXPOSURE_BLOCK]
+                        createdAt:
+                          type: string
+                          format: date-time
   /v1/seller/payouts:
     get:
       operationId: listMyPayouts
@@ -8713,6 +8794,10 @@ components:
           - 'null'
           format: date-time
           description: Business-day escalation deadline after a help request
+        reasonNote:
+          type: string
+          maxLength: 500
+          description: Buyer free-text note submitted with the claim
     PickupRequest:
       type: object
       required:

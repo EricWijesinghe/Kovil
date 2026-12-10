@@ -3,7 +3,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import type { FitSize } from "../../api/reviewTypes";
 import { useT } from "../../i18n";
-import { BODY_MAX, TITLE_MAX, type ReviewDraft } from "../../reviews/draft";
+import { BODY_MAX, TITLE_MAX, USUAL_SIZE_MAX, type ReviewDraft } from "../../reviews/draft";
 import { RatingPicker } from "./RatingPicker";
 
 const FITS: FitSize[] = ["SMALL", "TRUE_TO_SIZE", "LARGE"];
@@ -44,6 +44,7 @@ export function ReviewForm({ initial, editing, onSubmit, onDelete }: {
         <>
           <Field label={t("reviews.heightLabel")} keyboardType="number-pad" value={d.heightCm} onChangeText={(heightCm) => patch({ heightCm })} />
           <Field label={t("reviews.weightLabel")} keyboardType="number-pad" value={d.weightKg} onChangeText={(weightKg) => patch({ weightKg })} />
+          <Field label={t("reviews.usualSizeLabel")} value={d.usualSize} maxLength={USUAL_SIZE_MAX} onChangeText={(usualSize) => patch({ usualSize })} />
         </>
       ) : null}
       {error ? <Txt variant="caption" tone={color.danger}>{t(error)}</Txt> : null}

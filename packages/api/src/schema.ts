@@ -5207,6 +5207,8 @@ export interface components {
             id: components["schemas"]["Id"];
             size: string;
             color: string;
+            /** @description Standard colour list code (black, navy, ...) when the free colour name maps to one; null otherwise */
+            colorCode?: string | null;
             stock: number;
         };
         SizeReference: {
@@ -5271,6 +5273,17 @@ export interface components {
              * @description Price at which the fee becomes free; null when the seller offers none
              */
             freeShippingMinKrw?: number | null;
+            cosmetics?: components["schemas"]["Cosmetics"];
+        };
+        /** @description Cosmetics labelling (beauty tree products with labelling attributes only) */
+        Cosmetics: {
+            /** @description Full ingredient list in the request locale (translated when available) */
+            ingredients?: string;
+            /** @description Korean original full ingredient list */
+            originalIngredients: string;
+            /** @description Expiry after opening as the seller labelled it (expiry_period attribute) */
+            expiryPeriod?: string | null;
+            manufacturer?: string | null;
         };
         SellerProductDraft: {
             title: string;
@@ -6063,6 +6076,8 @@ export interface components {
             title?: string;
             body?: string;
             mediaKeys?: string[];
+            /** @description Reviewer's usual size for the category. Kept only with bodyOptIn. */
+            usualSize?: string | null;
         };
         ReviewView: {
             /** Format: uuid */
@@ -6087,6 +6102,9 @@ export interface components {
             createdAt?: string;
             /** Format: date-time */
             updatedAt?: string;
+            usualSize?: string | null;
+            /** @description True when loyalty granted points for this review. */
+            pointsRewarded?: boolean;
         };
         ReviewSummary: {
             /** @description One decimal place */
@@ -6994,7 +7012,7 @@ export interface components {
         AttributeSpec: {
             key: string;
             /** @enum {string} */
-            valueType: "TEXT" | "DATE" | "BOOL" | "ENUM" | "TEXT_LIST" | "COUNTRY";
+            valueType: "TEXT" | "LONG_TEXT" | "DATE" | "BOOL" | "ENUM" | "TEXT_LIST" | "COUNTRY";
             enumValues: string[];
             required: boolean;
             legalBasis?: string | null;

@@ -13,11 +13,10 @@ export function useSellerStrings(): boolean {
     void Promise.all([
       import("@kovil/i18n/locales/pending/p2-seller-soldout-cancel-chat.en.json"),
       import("@kovil/i18n/locales/pending/p2-seller-soldout-cancel-chat.ko.json"),
-      import("@kovil/i18n/locales/pending/p2-seller-mobile-chat-claims.en.json"),
-      import("@kovil/i18n/locales/pending/p2-seller-mobile-chat-claims.ko.json"),
-    ]).then(([soldEn, soldKo, chatEn, chatKo]) => {
+    ]).then(([soldEn, soldKo]) => {
       if (!live) return;
-      addMessages([soldEn.default, chatEn.default], [soldKo.default, chatKo.default]);
+      // chat-claims strings now live in the main locale files
+      addMessages([soldEn.default], [soldKo.default]);
       setReady(true);
     });
     return () => {

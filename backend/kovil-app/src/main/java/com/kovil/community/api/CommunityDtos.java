@@ -44,6 +44,8 @@ public final class CommunityDtos {
       String translatedFrom,
       String authorCountry,
       boolean picked,
+      /** The author's text, only when body is a translation (the viewer can toggle back). */
+      String originalBody,
       boolean pinned) {}
 
   public record CommentView(
