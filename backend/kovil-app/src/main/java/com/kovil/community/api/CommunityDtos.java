@@ -43,7 +43,9 @@ public final class CommunityDtos {
       Instant createdAt,
       String translatedFrom,
       String authorCountry,
-      boolean picked) {}
+      boolean picked,
+      /** The author's text, only when body is a translation (the viewer can toggle back). */
+      String originalBody) {}
 
   public record CommentView(
       UUID id,
