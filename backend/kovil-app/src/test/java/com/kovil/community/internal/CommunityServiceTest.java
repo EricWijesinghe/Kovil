@@ -3,7 +3,6 @@ package com.kovil.community.internal;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
@@ -64,15 +63,13 @@ class CommunityServiceTest {
     NewPost request = new NewPost("OOTD", null, "Winter look", null, List.of(), "en");
 
     assertThatThrownBy(() -> service.createPost(AUTHOR, request)).hasMessageContaining("photo");
-    verify(repo, never())
-        .insertPost(anyLong(), any(), any(), any(), any(), any(), any(), any(), anyBoolean());
+    verify(repo, never()).insertPost(anyLong(), any(), any(), any(), any(), any(), any());
   }
 
   @Test
   void photoMustBeAReadyUploadOfTheAuthorForCommunity() {
     NewPost request = new NewPost("OOTD", null, "Winter look", PHOTO, List.of(), "en");
-    when(repo.insertPost(anyLong(), any(), any(), any(), any(), any(), any(), any(), anyBoolean()))
-        .thenReturn(POST_ID);
+    when(repo.insertPost(anyLong(), any(), any(), any(), any(), any(), any())).thenReturn(POST_ID);
 
     service.createPost(AUTHOR, request);
 
@@ -82,8 +79,7 @@ class CommunityServiceTest {
   @Test
   void ootdTagOfAVerifiedPurchaseEarnsTheRewardOnce() {
     NewPost request = new NewPost("OOTD", null, "Winter look", PHOTO, List.of(BOUGHT), "en");
-    when(repo.insertPost(anyLong(), any(), any(), any(), any(), any(), any(), any(), anyBoolean()))
-        .thenReturn(POST_ID);
+    when(repo.insertPost(anyLong(), any(), any(), any(), any(), any(), any())).thenReturn(POST_ID);
     when(repo.liveProductIds(List.of(BOUGHT))).thenReturn(List.of(11L));
     when(purchases.findDeliveredPurchase(AUTHOR, BOUGHT))
         .thenReturn(Optional.of(new DeliveredPurchase(UUID.randomUUID(), UUID.randomUUID())));
@@ -97,8 +93,7 @@ class CommunityServiceTest {
   @Test
   void ootdWithoutVerifiedPurchaseEarnsNothing() {
     NewPost request = new NewPost("OOTD", null, "Thrifted", PHOTO, List.of(), "en");
-    when(repo.insertPost(anyLong(), any(), any(), any(), any(), any(), any(), any(), anyBoolean()))
-        .thenReturn(POST_ID);
+    when(repo.insertPost(anyLong(), any(), any(), any(), any(), any(), any())).thenReturn(POST_ID);
 
     assertThat(service.createPost(AUTHOR, request).pointsEarned()).isZero();
     verify(loyalty, never()).ootdReward(anyLong(), any());
@@ -143,8 +138,7 @@ class CommunityServiceTest {
   @Test
   void unverifiedTagIsStoredButEarnsNothing() {
     NewPost request = new NewPost("OOTD", null, "Thrifted", PHOTO, List.of(BOUGHT), "en");
-    when(repo.insertPost(anyLong(), any(), any(), any(), any(), any(), any(), any(), anyBoolean()))
-        .thenReturn(POST_ID);
+    when(repo.insertPost(anyLong(), any(), any(), any(), any(), any(), any())).thenReturn(POST_ID);
     when(repo.liveProductIds(List.of(BOUGHT))).thenReturn(List.of(11L));
     when(purchases.findDeliveredPurchase(AUTHOR, BOUGHT)).thenReturn(Optional.empty());
 
@@ -159,8 +153,7 @@ class CommunityServiceTest {
     when(repo.liveProductIds(List.of(BOUGHT))).thenReturn(List.of());
 
     assertThatThrownBy(() -> service.createPost(AUTHOR, request)).hasMessageContaining("live");
-    verify(repo, never())
-        .insertPost(anyLong(), any(), any(), any(), any(), any(), any(), any(), anyBoolean());
+    verify(repo, never()).insertPost(anyLong(), any(), any(), any(), any(), any(), any());
   }
 
   @Test

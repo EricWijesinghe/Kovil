@@ -21,7 +21,7 @@ class CommunityRepository {
       """
       SELECT p.id, p.public_id, p.author_id, p.kind, p.topic, p.author_locale,
              u.display_name AS author_name, u.country_code AS author_country, p.picked, p.body,
-             p.photo_media_id, p.like_count, p.comment_count, p.created_at, p.is_pinned,
+             p.photo_media_id, p.like_count, p.comment_count, p.created_at,
              EXISTS (SELECT 1 FROM community_like l WHERE l.post_id = p.id AND l.user_id = :viewer) AS liked,
              EXISTS (SELECT 1 FROM community_save s WHERE s.post_id = p.id AND s.user_id = :viewer) AS saved
         FROM community_post p
@@ -43,7 +43,6 @@ class CommunityRepository {
             POST_SELECT
                 + """
                  WHERE p.status = 'VISIBLE' AND p.kind = :kind AND p.id < :after
-                   AND NOT p.is_pinned
                    AND (CAST(:topic AS TEXT) IS NULL OR p.topic = :topic)
                    AND NOT EXISTS (SELECT 1 FROM community_block b
                                     WHERE b.blocker_id = :viewer AND b.blocked_id = p.author_id)
@@ -57,55 +56,6 @@ class CommunityRepository {
         .param("limit", limit)
         .query(this::postRow)
         .list();
-  }
-
-  /** Pinned operator posts for the first feed page. Same visibility and topic rules as the feed. */
-  List<PostRow> listPinned(long viewer, String kind, String topic, int limit) {
-    return jdbc.sql(
-            POST_SELECT
-                + """
-                 WHERE p.status = 'VISIBLE' AND p.is_pinned AND p.kind = :kind
-                   AND (CAST(:topic AS TEXT) IS NULL OR p.topic = :topic)
-                   AND NOT EXISTS (SELECT 1 FROM community_block b
-                                    WHERE b.blocker_id = :viewer AND b.blocked_id = p.author_id)
-                 ORDER BY p.id DESC
-                 LIMIT :limit
-                """)
-        .param("viewer", viewer)
-        .param("kind", kind)
-        .param("topic", topic)
-        .param("limit", limit)
-        .query(this::postRow)
-        .list();
-  }
-
-  /** Operator seed posts, any status except deleted, newest first. */
-  List<PostRow> listOperator(long viewer, long afterId, int limit) {
-    return jdbc.sql(
-            POST_SELECT
-                + """
-                 WHERE p.author_kind = 'KOVIL' AND p.status <> 'DELETED' AND p.id < :after
-                 ORDER BY p.id DESC
-                 LIMIT :limit
-                """)
-        .param("viewer", viewer)
-        .param("after", afterId)
-        .param("limit", limit)
-        .query(this::postRow)
-        .list();
-  }
-
-  /** Sets the pin on an operator post. Returns false for unknown or non-operator posts. */
-  boolean setPinned(UUID publicId, boolean pinned) {
-    return jdbc.sql(
-                """
-            UPDATE community_post SET is_pinned = :pinned, updated_at = now()
-             WHERE public_id = :pid AND author_kind = 'KOVIL' AND status <> 'DELETED'
-            """)
-            .param("pinned", pinned)
-            .param("pid", publicId)
-            .update()
-        > 0;
   }
 
   /**
@@ -185,8 +135,7 @@ class CommunityRepository {
         rs.getLong("comment_count"),
         rs.getBoolean("liked"),
         rs.getBoolean("saved"),
-        rs.getTimestamp("created_at").toInstant(),
-        rs.getBoolean("is_pinned"));
+        rs.getTimestamp("created_at").toInstant());
   }
 
   List<ProductTagRow> productTags(List<Long> postIds) {
@@ -227,20 +176,15 @@ class CommunityRepository {
       String authorLocale,
       String body,
       UUID photoMediaId,
-      UUID publicId,
-      String authorKind,
-      boolean pinned) {
+      UUID publicId) {
     return jdbc.sql(
             """
-            INSERT INTO community_post (public_id, author_id, kind, topic, author_locale, body, photo_media_id,
-                                        author_kind, is_pinned)
-            VALUES (:pid, :author, :kind, :topic, :locale, :body, :photo, :authorKind, :pinned)
+            INSERT INTO community_post (public_id, author_id, kind, topic, author_locale, body, photo_media_id)
+            VALUES (:pid, :author, :kind, :topic, :locale, :body, :photo)
             RETURNING id
             """)
         .param("pid", publicId)
         .param("author", authorId)
-        .param("authorKind", authorKind)
-        .param("pinned", pinned)
         .param("kind", kind)
         .param("topic", topic)
         .param("locale", authorLocale)

@@ -68,7 +68,6 @@ class SecurityConfig {
   /** Anonymous read-only routes (catalog, CMS). GET only, so writes stay authenticated. */
   static final String[] PUBLIC_GET_ROUTES = {
     "/v1/categories",
-    "/v1/notices",
     "/v1/categories/*/products",
     "/v1/products",
     "/v1/products/*",

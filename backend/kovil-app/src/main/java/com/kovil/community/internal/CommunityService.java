@@ -14,7 +14,6 @@ import com.kovil.community.api.CommunityDtos.NewPost;
 import com.kovil.community.api.CommunityDtos.PostView;
 import com.kovil.community.api.CommunityDtos.ProductTag;
 import com.kovil.community.api.CommunityDtos.PurchasedProduct;
-import com.kovil.community.api.CommunityDtos.SeedPost;
 import com.kovil.community.api.CommunityEvents;
 import com.kovil.community.api.CommunityRewards;
 import com.kovil.community.api.CommunityRewards.CommentReward;
@@ -55,9 +54,6 @@ public class CommunityService implements CommunityApi {
   static final RateRule WRITE_RULE = new RateRule("community.write", 60, Duration.ofHours(1));
   static final int MAX_TAGS = 5;
   static final int MAX_POST_BODY = 2000;
-  static final int MAX_PINNED_ON_FEED = 5;
-  static final String AUTHOR_USER = "USER";
-  static final String AUTHOR_KOVIL = "KOVIL";
   static final int MAX_COMMENT_BODY = 1000;
 
   private final CommunityRepository repo;
@@ -105,43 +101,10 @@ public class CommunityService implements CommunityApi {
     String k = kindOf(kind);
     String t = topicFilter(k, topic);
     int size = Limit.clamp(limit);
-    List<PostRow> pinned =
-        cursor == null ? repo.listPinned(viewerId, k, t, MAX_PINNED_ON_FEED) : List.of();
     List<PostRow> rows =
         repo.listPosts(viewerId, k, t, CommunityErrors.afterId(cursor, Long.MAX_VALUE), size + 1);
     CursorPage<PostRow> page = CursorPage.of(rows, size, r -> String.valueOf(r.id()));
-    List<PostRow> items = new ArrayList<>(pinned);
-    items.addAll(page.items());
-    return new CursorPage<>(toViews(viewerId, items, localeOf(lang)), page.nextCursor());
-  }
-
-  /** Operator seed posts, newest first, for the console. */
-  @Transactional(readOnly = true)
-  public CursorPage<PostView> listOperatorPosts(long viewerId, String cursor, Integer limit) {
-    int size = Limit.clamp(limit);
-    List<PostRow> rows =
-        repo.listOperator(viewerId, CommunityErrors.afterId(cursor, Long.MAX_VALUE), size + 1);
-    CursorPage<PostRow> page = CursorPage.of(rows, size, r -> String.valueOf(r.id()));
-    return new CursorPage<>(toViews(viewerId, page.items(), null), page.nextCursor());
-  }
-
-  /** Creates an operator (Kovil account) post. No rate limit: operators are staff, not users. */
-  @Transactional
-  public UUID createOperatorPost(long operatorId, SeedPost request) {
-    return publish(
-            operatorId,
-            new NewPost(
-                request.kind(), null, request.body(), null, request.productIds(), request.lang()),
-            AUTHOR_KOVIL,
-            request.pinned())
-        .id();
-  }
-
-  @Transactional
-  public void setOperatorPinned(UUID postId, boolean pinned) {
-    if (!repo.setPinned(postId, pinned)) {
-      throw CommunityErrors.postNotFound();
-    }
+    return new CursorPage<>(toViews(viewerId, page.items(), localeOf(lang)), page.nextCursor());
   }
 
   @Override
@@ -179,14 +142,10 @@ public class CommunityService implements CommunityApi {
   public CreatedPost createPost(long authorId, NewPost request) {
     requireCanPost(authorId);
     rateLimiter.consume(String.valueOf(authorId), WRITE_RULE);
-    return publish(authorId, request, AUTHOR_USER, false);
-  }
-
-  private CreatedPost publish(long authorId, NewPost request, String authorKind, boolean pinned) {
     String kind = kindOf(request.kind());
     String body = cleanText(request.body(), MAX_POST_BODY);
     UUID photo = request.photoMediaId();
-    if (KIND_OOTD.equals(kind) && photo == null && AUTHOR_USER.equals(authorKind)) {
+    if (KIND_OOTD.equals(kind) && photo == null) {
       throw CommunityErrors.invalid("An OOTD post needs a photo");
     }
     if (photo != null) {
@@ -203,24 +162,11 @@ public class CommunityService implements CommunityApi {
     }
     UUID publicId = Ids.newUuidV7();
     long postId =
-        repo.insertPost(
-            authorId,
-            kind,
-            topic,
-            localeOf(request.lang()),
-            body,
-            photo,
-            publicId,
-            authorKind,
-            pinned);
+        repo.insertPost(authorId, kind, topic, localeOf(request.lang()), body, photo, publicId);
     for (long productId : liveIds) {
       repo.insertPostProduct(postId, productId);
     }
-    // Operator seed posts never earn member points.
-    long points =
-        KIND_OOTD.equals(kind) && AUTHOR_USER.equals(authorKind)
-            ? rewardOotd(authorId, publicId, tagIds)
-            : 0L;
+    long points = KIND_OOTD.equals(kind) ? rewardOotd(authorId, publicId, tagIds) : 0L;
     return new CreatedPost(publicId, points);
   }
 
@@ -425,8 +371,7 @@ public class CommunityService implements CommunityApi {
                   text.translatedFrom(),
                   r.authorCountry(),
                   r.picked(),
-                  text.translatedFrom() == null ? null : r.body(),
-                  r.pinned());
+                  text.translatedFrom() == null ? null : r.body());
             })
         .toList();
   }

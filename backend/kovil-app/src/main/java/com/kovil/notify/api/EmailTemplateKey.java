@@ -54,7 +54,6 @@ public enum EmailTemplateKey {
           CHAT_ESCALATED,
           RESTOCK_ALERT,
           SELLER_NEW_ORDER,
-          SELLER_NOTICE,
           FEE_RATE_NOTICE,
           PURCHASE_AUTO_CONFIRMED ->
           Optional.empty();

@@ -53,8 +53,6 @@ const OpsBriefScreen = lazyScreen(() => import("./screens/OpsBrief"), "OpsBriefS
 const TrustQueueScreen = lazyScreen(() => import("./trust/TrustQueueScreen"), "TrustQueueScreen");
 const TakedownQueueScreen = lazyScreen(() => import("./trust/TakedownQueueScreen"), "TakedownQueueScreen");
 const MediaModerationScreen = lazyScreen(() => import("./media/MediaModerationScreen"), "MediaModerationScreen");
-const SeedPostsScreen = lazyScreen(() => import("./community/SeedPostsScreen"), "SeedPostsScreen");
-const NoticesScreen = lazyScreen(() => import("./notices/NoticesScreen"), "NoticesScreen");
 const UserLookupScreen = lazyScreen(() => import("./userLookup/UserLookupScreen"), "UserLookupScreen");
 const IntegrationsScreen = lazyScreen(() => import("./settings/integrations/IntegrationsScreen"), "IntegrationsScreen");
 const ChatEscalationScreen = lazyScreen(() => import("./chat/ChatEscalationScreen"), "ChatEscalationScreen");
@@ -145,8 +143,6 @@ const routeTree = rootRoute.addChildren([
   route("/trust/takedowns", TakedownQueueScreen, "takedowns"),
   route("/media/moderation", MediaModerationScreen, "media"),
   route("/user-lookup", UserLookupScreen, "userLookup"),
-  route("/community/seed", SeedPostsScreen, "communitySeed"),
-  route("/notices", NoticesScreen, "notices"),
   route("/chat/escalations", ChatEscalationScreen, "chatEscalations"),
   route("/chat/escalations/$threadId", ChatThreadScreen, "chatJoin"),
   route("/claims/$id", ClaimScreen, "claims"),

@@ -2225,12 +2225,6 @@
     "revealReason": "Reveal reason (required, audited)",
     "revealNoPermission": "Only admins can reveal contact details.",
     "hide": "Hide",
-    "memberNo": "Member no.",
-    "name": "Name",
-    "joined": "Joined",
-    "actions": "Actions",
-    "viewDetail": "View details",
-    "noEmail": "No email",
     "revealLog": "Reveal log",
     "revealLogEmpty": "No reveals for this member.",
     "revealLogNotice": "Each reveal is logged with your name, the time and the reason.",
@@ -3622,36 +3616,5 @@
       "bodyRequired": "Write a reply before sending.",
       "bodyTooLong": "Replies can be up to 2000 characters."
     }
-  },
-  "seed": {
-    "title": "Community seed posts",
-    "kind": "Kind",
-    "body": "Body (write in English; it is translated for each reader)",
-    "translateNote": "Posts are machine-translated into each reader's language.",
-    "products": "Tag products",
-    "productsHint": "Live product IDs, separated by commas or spaces",
-    "pinOnPublish": "Pin when published",
-    "publish": "Publish",
-    "listTitle": "Operator posts",
-    "empty": "No operator posts yet.",
-    "productCount": "{count} products tagged",
-    "pinned": "Pinned",
-    "pin": "Pin",
-    "unpin": "Unpin"
-  },
-  "notice": {
-    "title": "Notices",
-    "audience": "Notice audience",
-    "consumer": "Consumer notices",
-    "seller": "Seller notices",
-    "noticeTitle": "Title",
-    "body": "Body",
-    "inApp": "Send to in-app inbox",
-    "translatePreview": "Translation preview",
-    "previewUnavailable": "Not available yet",
-    "publish": "Publish",
-    "empty": "No notices published yet.",
-    "inAppOn": "In-app inbox",
-    "inAppOff": "No inbox message"
   }
 }

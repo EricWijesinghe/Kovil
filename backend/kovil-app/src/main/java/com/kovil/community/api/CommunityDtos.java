@@ -45,8 +45,7 @@ public final class CommunityDtos {
       String authorCountry,
       boolean picked,
       /** The author's text, only when body is a translation (the viewer can toggle back). */
-      String originalBody,
-      boolean pinned) {}
+      String originalBody) {}
 
   public record CommentView(
       UUID id,
@@ -69,20 +68,11 @@ public final class CommunityDtos {
       List<UUID> productIds,
       String lang) {}
 
-  /** Operator (Kovil account) seed post. Stored with author_kind KOVIL, optionally pinned. */
-  public record SeedPost(
-      String kind, String body, String lang, List<UUID> productIds, boolean pinned) {}
-
-  public record PinRequest(boolean pinned) {}
-
   public record EditPost(String body) {}
 
   public record NewComment(String body, String lang) {}
 
   public record ReportRequest(String reason) {}
-
-  /** Id of a created operator seed post. */
-  public record CreatedId(UUID id) {}
 
   /** pointsEarned is what the verified purchase tags were credited with; 0 when none qualified. */
   public record CreatedPost(UUID id, long pointsEarned) {}

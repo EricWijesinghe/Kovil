@@ -72,8 +72,6 @@ export const SCREEN_MIN_ROLE = {
   media: "STAFF",
   userLookup: "STAFF",
   chatEscalations: "STAFF",
-  communitySeed: "ADMIN",
-  notices: "ADMIN",
   security: "STAFF",
   chatJoin: "STAFF",
   claims: "STAFF",

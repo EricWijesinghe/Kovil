@@ -36,7 +36,7 @@ class CommunityRepositorySqlIT extends PostgresIntegrationTest {
     long author = user();
     long viewer = user();
     UUID post = UUID.randomUUID();
-    repo.insertPost(author, "OOTD", null, "en", "look", null, post, "USER", false);
+    repo.insertPost(author, "OOTD", null, "en", "look", null, post);
     jdbc.sql("INSERT INTO community_block (blocker_id, blocked_id) VALUES (:v, :a)")
         .param("v", viewer)
         .param("a", author)
@@ -49,9 +49,8 @@ class CommunityRepositorySqlIT extends PostgresIntegrationTest {
   @Test
   void mineFiltersByKindOrReturnsAllKinds() {
     long author = user();
-    repo.insertPost(author, "OOTD", null, "en", "look", null, UUID.randomUUID(), "USER", false);
-    repo.insertPost(
-        author, "QUESTION", "SIZE", "en", "size?", null, UUID.randomUUID(), "USER", false);
+    repo.insertPost(author, "OOTD", null, "en", "look", null, UUID.randomUUID());
+    repo.insertPost(author, "QUESTION", "SIZE", "en", "size?", null, UUID.randomUUID());
 
     assertThat(repo.listMine(author, "QUESTION", Long.MAX_VALUE, 10))
         .extracting(CommunityRows.PostRow::kind)
