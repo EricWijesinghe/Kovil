@@ -2139,6 +2139,114 @@ paths:
                 $ref: '#/components/schemas/Problem'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/seller/orders/{id}/sold-out:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    post:
+      operationId: markSellerOrderSoldOut
+      summary: Sold-out cancel of a PAID or PREPARING seller order, full immediate refund
+      description: Records the sold-out event for the seller's 30-day sold-out rate.
+      x-permission: seller:order:write (own rows only)
+      tags:
+      - seller
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SoldOutRequest'
+      responses:
+        '200':
+          description: Updated seller order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SellerOrder'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          description: Invalid transition (ORDER_STATE_CONFLICT)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/orders/cancel-requests:
+    get:
+      operationId: listSellerCancelRequests
+      summary: Pending buyer cancel requests on the seller's orders
+      x-permission: seller:order:read (own rows only)
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Pending requests, oldest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SellerCancelRequest'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/orders/cancel-requests/{id}/approve:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    post:
+      operationId: approveSellerCancelRequest
+      summary: Approve a buyer cancel request with a full refund (before shipment only)
+      x-permission: seller:order:write (own rows only)
+      tags:
+      - seller
+      responses:
+        '204':
+          description: Approved; the order is cancelled and refunded
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          description: Already shipped, or a multi-seller order (ORDER_STATE_CONFLICT)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/orders/cancel-requests/{id}/reject:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    post:
+      operationId: rejectSellerCancelRequest
+      summary: Reject a buyer cancel request (S-24) - only after shipment, with the tracking number on record
+      description: The buyer then goes the return route. Before shipment the seller can only approve.
+      x-permission: seller:order:write (own rows only)
+      tags:
+      - seller
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelRejectRequest'
+      responses:
+        '204':
+          description: Rejected
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          description: Not shipped yet, approve instead (ORDER_STATE_CONFLICT)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: trackingNo missing or not the one on record (VALIDATION_FAILED)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
   /v1/seller/orders/{id}/shipment:
     parameters:
     - $ref: '#/components/parameters/Id'
@@ -4837,6 +4945,20 @@ paths:
                 type: array
                 items: {$ref: "#/components/schemas/PaymentReceipt"}
         "404": {description: Order not found for this buyer}
+  /v1/orders/{orderId}/cancel-certificate:
+    get:
+      operationId: getMyCancelCertificate
+      summary: Cancellation certificate (PDF) of the latest completed refund of the buyer's order
+      tags: [orders, payments]
+      parameters:
+        - {name: orderId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        "200":
+          description: One-page PDF
+          content:
+            application/pdf:
+              schema: {type: string, format: binary}
+        "404": {description: "Order not found for this buyer, or nothing refunded yet"}
   /v1/orders/{orderId}/statement:
     get:
       operationId: getMyOrderStatement
@@ -9178,6 +9300,11 @@ components:
         shippedAt:
           type: string
           format: date-time
+        deliveredAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
     SellerOrder:
       type: object
       required:
@@ -9226,6 +9353,48 @@ components:
         trackingNo:
           type: string
           pattern: ^[A-Za-z0-9-]{4,40}$
+    SoldOutRequest:
+      type: object
+      required:
+      - reasonCode
+      additionalProperties: false
+      properties:
+        reasonCode:
+          type: string
+          enum:
+          - OUT_OF_STOCK
+          - RESTOCK_DELAY
+          - DEFECT_FOUND
+          - OTHER
+    SellerCancelRequest:
+      type: object
+      required:
+      - id
+      - orderId
+      - reasonCode
+      - requestedAt
+      - shipped
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        orderId:
+          $ref: '#/components/schemas/Id'
+        reasonCode:
+          type: string
+        requestedAt:
+          type: string
+          format: date-time
+        shipped:
+          type: boolean
+          description: The seller already shipped; the request can then only be rejected (S-24), not approved.
+    CancelRejectRequest:
+      type: object
+      required:
+      - trackingNo
+      properties:
+        trackingNo:
+          type: string
+          maxLength: 64
     Order:
       type: object
       required:
@@ -9262,6 +9431,16 @@ components:
           - string
           - 'null'
           format: date-time
+        cancelledAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        refundApprovalNo:
+          type:
+          - string
+          - 'null'
+          description: Card company cancel approval number; null until the PG reports it
         sellers:
           type: array
           items:

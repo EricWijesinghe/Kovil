@@ -16,7 +16,10 @@ import static org.mockito.Mockito.when;
 
 import com.kovil.community.api.CommunityDtos.PostView;
 import com.kovil.community.api.CommunityDtos.SeedPost;
+import com.kovil.community.api.CommunityRewards;
 import com.kovil.community.internal.CommunityRows.PostRow;
+import com.kovil.media.api.MediaApi;
+import com.kovil.review.api.ReviewPurchasePort;
 import com.kovil.shared.ratelimit.RateLimiter;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.CursorCodec;
@@ -38,7 +41,10 @@ class CommunitySeedPostsTest {
           mock(CommunityModerationRepository.class),
           rateLimiter,
           mock(TranslationApi.class),
-          mock(ApplicationEventPublisher.class));
+          mock(ApplicationEventPublisher.class),
+          mock(MediaApi.class),
+          mock(CommunityRewards.class),
+          mock(ReviewPurchasePort.class));
 
   @Test
   void operatorPostIsStoredAsKovilAuthorPinnedAndSkipsRateLimit() {
@@ -100,8 +106,10 @@ class CommunitySeedPostsTest {
         null,
         null,
         "Kovil",
+        null,
+        false,
         "body",
-        "k.jpg",
+        null,
         0L,
         0L,
         false,

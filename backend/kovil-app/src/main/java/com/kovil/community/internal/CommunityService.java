@@ -7,17 +7,27 @@ import static com.kovil.community.api.CommunityDtos.TOPICS;
 
 import com.kovil.community.api.CommunityApi;
 import com.kovil.community.api.CommunityDtos.CommentView;
+import com.kovil.community.api.CommunityDtos.CreatedComment;
+import com.kovil.community.api.CommunityDtos.CreatedPost;
 import com.kovil.community.api.CommunityDtos.NewComment;
 import com.kovil.community.api.CommunityDtos.NewPost;
 import com.kovil.community.api.CommunityDtos.PostView;
 import com.kovil.community.api.CommunityDtos.ProductTag;
+import com.kovil.community.api.CommunityDtos.PurchasedProduct;
 import com.kovil.community.api.CommunityDtos.SeedPost;
 import com.kovil.community.api.CommunityEvents;
+import com.kovil.community.api.CommunityRewards;
+import com.kovil.community.api.CommunityRewards.CommentReward;
 import com.kovil.community.internal.CommunityRows.CommentRef;
 import com.kovil.community.internal.CommunityRows.CommentRow;
 import com.kovil.community.internal.CommunityRows.PostRef;
 import com.kovil.community.internal.CommunityRows.PostRow;
 import com.kovil.community.internal.CommunityRows.ProductTagRow;
+import com.kovil.media.api.MediaApi;
+import com.kovil.media.api.MediaPurpose;
+import com.kovil.media.api.MediaView;
+import com.kovil.review.api.ReviewPurchasePort;
+import com.kovil.review.api.ReviewPurchasePort.DeliveredProduct;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.ratelimit.RateLimiter;
 import com.kovil.shared.ratelimit.RateRule;
@@ -32,6 +42,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -54,18 +65,37 @@ public class CommunityService implements CommunityApi {
   private final RateLimiter rateLimiter;
   private final TranslationApi translation;
   private final ApplicationEventPublisher events;
+  private final MediaApi media;
+  private final CommunityRewards rewards;
+  private final ReviewPurchasePort purchases;
 
   CommunityService(
       CommunityRepository repo,
       CommunityModerationRepository moderation,
       RateLimiter rateLimiter,
       TranslationApi translation,
-      ApplicationEventPublisher events) {
+      ApplicationEventPublisher events,
+      MediaApi media,
+      CommunityRewards rewards,
+      ReviewPurchasePort purchases) {
     this.repo = repo;
     this.moderation = moderation;
     this.rateLimiter = rateLimiter;
     this.translation = translation;
     this.events = events;
+    this.media = media;
+    this.rewards = rewards;
+    this.purchases = purchases;
+  }
+
+  /** Verified purchases the member may tag; the picker lists these first as points-eligible. */
+  @Transactional(readOnly = true)
+  public List<PurchasedProduct> tagCandidates(long viewerId) {
+    return purchases.deliveredProducts(viewerId).stream().map(CommunityService::candidate).toList();
+  }
+
+  private static PurchasedProduct candidate(DeliveredProduct p) {
+    return new PurchasedProduct(p.productId(), p.title(), p.priceKrw(), p.deliveredAt());
   }
 
   @Override
@@ -99,11 +129,12 @@ public class CommunityService implements CommunityApi {
   @Transactional
   public UUID createOperatorPost(long operatorId, SeedPost request) {
     return publish(
-        operatorId,
-        new NewPost(
-            request.kind(), null, request.body(), null, request.productIds(), request.lang()),
-        AUTHOR_KOVIL,
-        request.pinned());
+            operatorId,
+            new NewPost(
+                request.kind(), null, request.body(), null, request.productIds(), request.lang()),
+            AUTHOR_KOVIL,
+            request.pinned())
+        .id();
   }
 
   @Transactional
@@ -115,10 +146,11 @@ public class CommunityService implements CommunityApi {
 
   /** The caller's own posts, hidden ones included, so moderation on them is visible. */
   @Transactional(readOnly = true)
-  public CursorPage<PostView> listMine(long viewerId, String cursor, Integer limit) {
+  public CursorPage<PostView> listMine(long viewerId, String kind, String cursor, Integer limit) {
     int size = Limit.clamp(limit);
+    String k = RequestParams.blankToNull(kind) == null ? null : kindOf(kind);
     List<PostRow> rows =
-        repo.listMine(viewerId, CommunityErrors.afterId(cursor, Long.MAX_VALUE), size + 1);
+        repo.listMine(viewerId, k, CommunityErrors.afterId(cursor, Long.MAX_VALUE), size + 1);
     CursorPage<PostRow> page = CursorPage.of(rows, size, r -> String.valueOf(r.id()));
     return new CursorPage<>(toViews(viewerId, page.items(), null), page.nextCursor());
   }
@@ -132,18 +164,21 @@ public class CommunityService implements CommunityApi {
 
   @Override
   @Transactional
-  public UUID createPost(long authorId, NewPost request) {
+  public CreatedPost createPost(long authorId, NewPost request) {
     requireCanPost(authorId);
     rateLimiter.consume(String.valueOf(authorId), WRITE_RULE);
     return publish(authorId, request, AUTHOR_USER, false);
   }
 
-  private UUID publish(long authorId, NewPost request, String authorKind, boolean pinned) {
+  private CreatedPost publish(long authorId, NewPost request, String authorKind, boolean pinned) {
     String kind = kindOf(request.kind());
     String body = cleanText(request.body(), MAX_POST_BODY);
-    String photo = RequestParams.blankToNull(request.photoKey());
+    UUID photo = request.photoMediaId();
     if (KIND_OOTD.equals(kind) && photo == null && AUTHOR_USER.equals(authorKind)) {
       throw CommunityErrors.invalid("An OOTD post needs a photo");
+    }
+    if (photo != null) {
+      media.requireReadyOwned(authorId, MediaPurpose.COMMUNITY, List.of(photo));
     }
     String topic = KIND_QUESTION.equals(kind) ? topicOf(request.topic()) : null;
     if (!KIND_QUESTION.equals(kind) && RequestParams.blankToNull(request.topic()) != null) {
@@ -169,7 +204,21 @@ public class CommunityService implements CommunityApi {
     for (long productId : liveIds) {
       repo.insertPostProduct(postId, productId);
     }
-    return publicId;
+    // Operator seed posts never earn member points.
+    long points =
+        KIND_OOTD.equals(kind) && AUTHOR_USER.equals(authorKind)
+            ? rewardOotd(authorId, publicId, tagIds)
+            : 0L;
+    return new CreatedPost(publicId, points);
+  }
+
+  /**
+   * A post tagging a verified purchase earns the OOTD reward once; unverified tags earn nothing.
+   */
+  private long rewardOotd(long authorId, UUID postId, List<UUID> tagIds) {
+    boolean verified =
+        tagIds.stream().anyMatch(t -> purchases.findDeliveredPurchase(authorId, t).isPresent());
+    return verified ? rewards.ootdReward(authorId, postId) : 0L;
   }
 
   @Override
@@ -216,15 +265,21 @@ public class CommunityService implements CommunityApi {
 
   @Override
   @Transactional
-  public UUID addComment(long authorId, UUID postId, NewComment request) {
+  public CreatedComment addComment(long authorId, UUID postId, NewComment request) {
     requireCanPost(authorId);
     rateLimiter.consume(String.valueOf(authorId), WRITE_RULE);
     PostRef post = visiblePost(postId);
     String body = cleanText(request.body(), MAX_COMMENT_BODY);
     UUID publicId = Ids.newUuidV7();
-    repo.insertComment(post.id(), authorId, localeOf(request.lang()), body, publicId);
+    long commentId =
+        repo.insertComment(post.id(), authorId, localeOf(request.lang()), body, publicId);
     repo.bumpCommentCount(post.id(), 1);
-    return publicId;
+    CommentReward reward =
+        post.authorId() == authorId
+            ? new CommentReward(0L, 0L, 0L)
+            : rewards.commentReward(authorId, commentId);
+    return new CreatedComment(
+        publicId, reward.pointsEarned(), reward.pointsToday(), reward.dailyCapPoints());
   }
 
   @Override
@@ -336,6 +391,7 @@ public class CommunityService implements CommunityApi {
       tags.computeIfAbsent(t.postId(), k -> new ArrayList<>())
           .add(new ProductTag(t.productId(), t.title(), t.priceKrw()));
     }
+    Map<UUID, String> photos = photoUrls(rows);
     return rows.stream()
         .map(
             r -> {
@@ -346,7 +402,7 @@ public class CommunityService implements CommunityApi {
                   r.topic(),
                   nameOf(r.authorName()),
                   text.body(),
-                  r.photoKey(),
+                  photos.get(r.photoMediaId()),
                   tags.getOrDefault(r.id(), List.of()),
                   r.likeCount(),
                   r.commentCount(),
@@ -355,9 +411,22 @@ public class CommunityService implements CommunityApi {
                   r.authorId() == viewerId,
                   r.createdAt(),
                   text.translatedFrom(),
+                  r.authorCountry(),
+                  r.picked(),
                   r.pinned());
             })
         .toList();
+  }
+
+  /** CDN medium variant per ready public photo; unready or private photos have no URL. */
+  private Map<UUID, String> photoUrls(List<PostRow> rows) {
+    List<UUID> photoIds =
+        rows.stream().map(PostRow::photoMediaId).filter(Objects::nonNull).distinct().toList();
+    Map<UUID, String> urls = new HashMap<>();
+    for (MediaView view : media.publicViews(photoIds)) {
+      urls.put(view.id(), view.mediumUrl());
+    }
+    return urls;
   }
 
   /** A body as the viewer should read it: translated when the author wrote in another language. */

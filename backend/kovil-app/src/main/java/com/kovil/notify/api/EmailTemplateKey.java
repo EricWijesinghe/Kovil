@@ -53,7 +53,8 @@ public enum EmailTemplateKey {
           EXCHANGE_SHIPPED,
           RESTOCK_ALERT,
           SELLER_NEW_ORDER,
-          SELLER_NOTICE ->
+          SELLER_NOTICE,
+          PURCHASE_AUTO_CONFIRMED ->
           Optional.empty();
     };
   }

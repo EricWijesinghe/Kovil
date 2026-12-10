@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Button, GlassSheet, Press, Txt, color, space } from "@kovil/ui";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { View } from "react-native";
 import { useT } from "../i18n";
 import type { ReportReason } from "./communityApi";
@@ -15,20 +15,23 @@ export function PostReportSheet({ visible, onClose, onSubmit }: {
   const [block, setBlock] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    if (visible) { setReason(null); setBlock(false); }
-  }, [visible]);
+  /** Clears the choices on every close so the next open starts blank. */
+  const close = () => {
+    setReason(null);
+    setBlock(false);
+    onClose();
+  };
 
   const submit = async () => {
     if (!reason) return;
     setBusy(true);
     await onSubmit(reason, block);
     setBusy(false);
-    onClose();
+    close();
   };
 
   return (
-    <GlassSheet visible={visible} onClose={onClose}>
+    <GlassSheet visible={visible} onClose={close}>
       <Txt variant="title">{t("community.report.title")}</Txt>
       {REPORT_REASONS.map((r) => (
         <Press key={r} accessibilityRole="radio" accessibilityState={{ selected: reason === r }} accessibilityLabel={t(`community.report.reasons.${r}`)} onPress={() => setReason(r)}>
@@ -46,7 +49,7 @@ export function PostReportSheet({ visible, onClose, onSubmit }: {
       </Press>
       {reason ? null : <Txt variant="caption" dim>{t("community.report.needReason")}</Txt>}
       <View style={{ flexDirection: "row", gap: space.sm }}>
-        <Button label={t("community.report.cancel")} kind="glass" onPress={onClose} />
+        <Button label={t("community.report.cancel")} kind="glass" onPress={close} />
         <Button label={t("community.report.submit")} disabled={!reason} busy={busy} onPress={() => void submit()} />
       </View>
     </GlassSheet>

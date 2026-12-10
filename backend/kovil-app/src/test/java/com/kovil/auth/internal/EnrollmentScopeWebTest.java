@@ -60,6 +60,7 @@ class EnrollmentScopeWebTest {
   @MockitoBean private UserAccounts accounts;
   @MockitoBean private RolePermissionService perms;
   @MockitoBean private PiiRevealService piiReveal;
+  @MockitoBean private com.kovil.user.api.SupportLookupService supportLookup;
   @MockitoBean private StaffMfaService mfa;
   @MockitoBean private PasswordAuthService passwords;
   @MockitoBean private OtpLoginService otp;

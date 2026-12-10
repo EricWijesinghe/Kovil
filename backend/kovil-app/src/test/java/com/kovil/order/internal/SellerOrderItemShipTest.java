@@ -44,12 +44,18 @@ class SellerOrderItemShipTest {
   private final OrderService orders = mock(OrderService.class);
   private final SellerOrderService service =
       new SellerOrderService(
-          repo, mock(OrderViews.class), events, orders, mock(CourierAddressPort.class));
+          repo,
+          mock(OrderViews.class),
+          events,
+          orders,
+          mock(CourierAddressPort.class),
+          mock(com.kovil.seller.api.SellerSoldOutRecorder.class));
 
   private void givenGroup(OrderState status) {
     when(repo.lockSellerOrder(GROUP, SELLER))
         .thenReturn(
-            Optional.of(new SellerOrderRow(GROUP, ORDER, SELLER, status, 100L, null, null, null)));
+            Optional.of(
+                new SellerOrderRow(GROUP, ORDER, SELLER, status, 100L, null, null, null, null)));
     when(repo.packingKey(GROUP)).thenReturn(Optional.of(new PackingKey(BUYER, ADDRESS)));
     when(repo.trackingOwners(any(), any(), any())).thenReturn(List.of());
     when(repo.findOrder(ORDER))
@@ -117,7 +123,7 @@ class SellerOrderItemShipTest {
         .thenReturn(
             Optional.of(
                 new SellerOrderRow(
-                    GROUP, ORDER, SELLER, SHIPPED, 100L, null, null, Instant.now())));
+                    GROUP, ORDER, SELLER, SHIPPED, 100L, null, null, Instant.now(), null)));
 
     assertThatThrownBy(() -> service.undoShipment(SELLER, GROUP, Instant.now()))
         .isInstanceOf(ApiException.class);
