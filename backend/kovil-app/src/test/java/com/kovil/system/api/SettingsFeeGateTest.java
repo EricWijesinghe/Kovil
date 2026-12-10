@@ -12,6 +12,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.kovil.shared.error.ProblemException;
+import com.kovil.system.FeeRefusalAudit;
 import com.kovil.system.Setting;
 import com.kovil.system.SettingSave;
 import com.kovil.system.SettingScheduleService;
@@ -37,7 +38,8 @@ class SettingsFeeGateTest {
 
   private final SettingsService service = mock(SettingsService.class);
   private final SettingsController controller =
-      new SettingsController(service, mock(SettingScheduleService.class));
+      new SettingsController(
+          service, mock(SettingScheduleService.class), mock(FeeRefusalAudit.class));
 
   private static Authentication auth(String... authorities) {
     return new UsernamePasswordAuthenticationToken(

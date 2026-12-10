@@ -1,0 +1,79 @@
+package com.kovil.system.api;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
+
+import com.kovil.audit.AuditRepository;
+import com.kovil.audit.AuditWriter;
+import com.kovil.shared.error.ProblemException;
+import com.kovil.system.FeeRefusalAudit;
+import com.kovil.system.SettingScheduleService;
+import com.kovil.system.SettingsService;
+import com.kovil.system.api.AdminSystemDtos.SettingUpdate;
+import com.kovil.system.registry.SettingJson;
+import com.kovil.testing.PostgresIntegrationTest;
+import java.time.Clock;
+import java.util.List;
+import javax.sql.DataSource;
+import org.flywaydb.core.Flyway;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+
+/**
+ * Needs Docker (CI). A generic write refused for a setting:write-only caller leaves its audit row.
+ */
+class FeeRefusalAuditIT extends PostgresIntegrationTest {
+
+  private static final String KEY = "fees.pg.tossContractRateBp";
+
+  private static JdbcClient jdbc;
+  private static SettingsController controller;
+
+  @BeforeAll
+  static void setUp() {
+    Flyway.configure()
+        .dataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword())
+        .locations("classpath:db/migration")
+        .load()
+        .migrate();
+    DataSource ds =
+        new DriverManagerDataSource(
+            POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
+    jdbc = JdbcClient.create(ds);
+    FeeRefusalAudit refusals =
+        new FeeRefusalAudit(
+            new AuditWriter(new AuditRepository(jdbc), Clock.systemUTC()),
+            new DataSourceTransactionManager(ds));
+    controller =
+        new SettingsController(
+            mock(SettingsService.class), mock(SettingScheduleService.class), refusals);
+  }
+
+  @Test
+  void settingWriteOnlyRefusalCommitsItsAuditRow() {
+    long before = auditCount();
+    Authentication caller =
+        new UsernamePasswordAuthenticationToken(
+            "1", null, List.of(new SimpleGrantedAuthority("setting:write")));
+
+    assertThatThrownBy(
+            () -> controller.update(caller, KEY, null, new SettingUpdate(SettingJson.of("30"))))
+        .isInstanceOf(ProblemException.class);
+    assertThat(auditCount()).isEqualTo(before + 1);
+  }
+
+  private static long auditCount() {
+    return jdbc.sql("SELECT COUNT(*) FROM audit_log WHERE action = :a AND target = :t")
+        .param("a", FeeRefusalAudit.ACTION)
+        .param("t", KEY)
+        .query(Long.class)
+        .single();
+  }
+}

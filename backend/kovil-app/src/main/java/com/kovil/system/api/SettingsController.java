@@ -4,6 +4,7 @@ import com.kovil.shared.error.ProblemException;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.security.Permissions;
 import com.kovil.shared.security.StepUpVerifier;
+import com.kovil.system.FeeRefusalAudit;
 import com.kovil.system.SettingHistory;
 import com.kovil.system.SettingSave;
 import com.kovil.system.SettingSaveResult;
@@ -51,10 +52,11 @@ class SettingsController {
   private final SettingScheduleService schedules;
   private final FeeKeyGate feeGate;
 
-  SettingsController(SettingsService service, SettingScheduleService schedules) {
+  SettingsController(
+      SettingsService service, SettingScheduleService schedules, FeeRefusalAudit refusals) {
     this.service = service;
     this.schedules = schedules;
-    this.feeGate = new FeeKeyGate(service);
+    this.feeGate = new FeeKeyGate(service, refusals);
   }
 
   @GetMapping
