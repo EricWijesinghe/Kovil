@@ -40,4 +40,12 @@ export function validateInspectionNote(note: string): string | null {
   return note.trim().length > NOTE_MAX ? "sellerOps.errors.noteTooLong" : null;
 }
 
+/** Reject reasons offered as quick picks; each fills the reason field and stays editable. */
+export const REJECT_PRESET_KEYS = [
+  "sellerOps.returns.rejectPreset.wornTrace",
+  "sellerOps.returns.rejectPreset.tagRemoved",
+  "sellerOps.returns.rejectPreset.windowPassed",
+  "sellerOps.returns.rejectPreset.other",
+] as const;
+
 export const statusKey = (s: ReturnStatus): string => `sellerOps.returns.status.${s}`;

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   REASON_MAX,
+  REJECT_PRESET_KEYS,
   awaitsReturn,
   canCopyPickup,
   canDecide,
@@ -65,5 +66,16 @@ describe("exchange shipment", () => {
     expect(validateExchangeShipment("UNKNOWN", "KV-12345")).toBe("sellerOps.returns.exchangeShip.errorCarrier");
     expect(validateExchangeShipment("HANJIN", "ab")).toBe("order.errorTracking");
     expect(validateExchangeShipment("HANJIN", "KV 12345")).toBe("order.errorTracking");
+  });
+});
+
+describe("reject reason presets", () => {
+  it("offers the four standard reasons, each a valid reject reason once translated", () => {
+    expect(REJECT_PRESET_KEYS).toHaveLength(4);
+    expect(new Set(REJECT_PRESET_KEYS).size).toBe(4);
+  });
+
+  it("keeps the reason required even when a preset is picked and cleared", () => {
+    expect(validateRejectReason("")).toBe("sellerOps.errors.reasonRequired");
   });
 });

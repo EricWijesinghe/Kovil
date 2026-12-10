@@ -55,7 +55,9 @@ public final class ReturnDtos {
       Instant helpEscalationDueAt,
       /** EXCHANGE only: replacement shipment, set when the seller ships it. */
       CarrierCode exchangeCarrier,
-      String exchangeTrackingNo) {}
+      String exchangeTrackingNo,
+      /** Buyer free-text note that came with the claim (max 500 chars). */
+      String reasonNote) {}
 
   /**
    * A-16 discretionary (직권) refund on a help-requested claim; finance approves before money moves.

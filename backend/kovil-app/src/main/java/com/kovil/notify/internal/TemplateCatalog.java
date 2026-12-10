@@ -48,6 +48,9 @@ final class TemplateCatalog {
     map.put(TemplateKey.ORDER_PLACED, new Template("주문이 접수되었습니다", "주문번호 {orderNo}"));
     map.put(
         TemplateKey.SELLER_NEW_ORDER, new Template("새 주문이 들어왔습니다", "주문 {orderNo} 주문 확인이 필요합니다"));
+    map.put(
+        TemplateKey.FEE_RATE_NOTICE,
+        new Template("수수료 변경 예고", "{date}부터 수수료율이 {rate}로 변경됩니다. 그 전 주문은 기존 수수료율로 정산됩니다"));
     map.put(TemplateKey.ORDER_RECEIPT, new Template("결제 영수증", "주문 {orderNo} 결제 영수증입니다 ({method})"));
     map.put(
         TemplateKey.SELLER_ADMIN_JOINED,
@@ -114,6 +117,11 @@ final class TemplateCatalog {
     map.put(
         TemplateKey.SELLER_NEW_ORDER,
         new Template("New order", "Order {orderNo} is waiting for your confirmation"));
+    map.put(
+        TemplateKey.FEE_RATE_NOTICE,
+        new Template(
+            "Commission rate change notice",
+            "The fee rate changes to {rate} from {date}. Orders placed before that date keep the current rate"));
     map.put(
         TemplateKey.ORDER_RECEIPT,
         new Template("Payment receipt", "Receipt for order {orderNo}, paid by {method}"));

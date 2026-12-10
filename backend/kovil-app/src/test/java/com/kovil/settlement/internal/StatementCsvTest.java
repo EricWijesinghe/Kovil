@@ -30,7 +30,10 @@ class StatementCsvTest {
             1_000L,
             400,
             150,
-            0L);
+            0L,
+            null,
+            null,
+            "DOMESTIC_CARD");
     SettlementStatementView view =
         new SettlementStatementView(
             LocalDate.of(2026, 12, 1),

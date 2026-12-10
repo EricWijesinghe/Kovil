@@ -17,9 +17,11 @@ export function ReturnCard({ row, onChanged }: { row: ReturnView; onChanged: () 
       <Txt>{t("sellerOps.claim.reason")}: {t(`sellerOps.returns.reason.${row.reasonCode}`)}</Txt>
       <Txt>{t("sellerOps.claim.resolution")}: {t(`sellerOps.returns.kind.${row.kind}`)}</Txt>
       <Txt>{t("sellerOps.claim.quantity")}: {row.qty}</Txt>
+      {row.reasonNote ? <Txt>{t("sellerOps.claim.note")}: {row.reasonNote}</Txt> : null}
       {canDecide(row) ? <ReturnDecision id={row.id} onChanged={onChanged} /> : null}
       {canCopyPickup(row) ? <ReturnPickupCopy id={row.id} /> : null}
       {awaitsReturn(row) ? <Txt accessibilityRole="text">{t("sellerOps.claim.awaitingReturn")}</Txt> : null}
+      {awaitsReturn(row) && row.pickupTrackingNo ? <Txt>{t("sellerOps.claim.returnTracking", { number: row.pickupTrackingNo })}</Txt> : null}
       {canInspect(row) && row.kind === "RETURN" ? <Txt accessibilityRole="text">{t("sellerOps.returns.autoRefundNotice")}</Txt> : null}
       {canInspect(row) ? <InspectionActions id={row.id} kind={row.kind} onChanged={onChanged} /> : null}
       {canShipExchange(row) ? <ExchangeShipmentForm id={row.id} onChanged={onChanged} /> : null}

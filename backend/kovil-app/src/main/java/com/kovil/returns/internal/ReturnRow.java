@@ -30,4 +30,5 @@ record ReturnRow(
     Instant helpRequestedAt,
     Instant receivedAt,
     CarrierCode exchangeCarrier,
-    String exchangeTrackingNo) {}
+    String exchangeTrackingNo,
+    String reasonNote) {}

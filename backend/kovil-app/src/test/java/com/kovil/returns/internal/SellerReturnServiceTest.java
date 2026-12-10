@@ -152,6 +152,7 @@ class SellerReturnServiceTest {
         null,
         receivedAt,
         null,
+        null,
         null);
   }
 }

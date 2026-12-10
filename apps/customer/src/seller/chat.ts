@@ -1,6 +1,8 @@
 import type { ChatMessageView } from "../api/sellerChat";
 
 export const CHAT_BODY_MAX = 2000;
+export const QUICK_REPLY_MAX = 500;
+export const QUICK_REPLY_LIMIT = 20;
 
 /** Frequent seller replies shown as chips above the composer (screen Seller mobile chat thread). */
 export const FREQUENT_REPLY_KEYS = [
@@ -20,6 +22,15 @@ export function validateReplyBody(body: string): string | null {
 /** Kovil admin messages carry a black label so the seller and buyer can tell them apart (S-30). */
 export const ADMIN_LABEL_KEY = "chat.adminLabel";
 export const isAdminMessage = (message: Pick<ChatMessageView, "fromAdmin">): boolean => message.fromAdmin === true;
+
+/** Returns an i18n key when a saved reply cannot be stored; null when valid. */
+export function validateQuickReply(body: string, savedCount: number): string | null {
+  const v = body.trim();
+  if (v.length === 0) return "sellerChat.quickReplies.errors.required";
+  if (v.length > QUICK_REPLY_MAX) return "sellerChat.quickReplies.errors.tooLong";
+  if (savedCount >= QUICK_REPLY_LIMIT) return "sellerChat.quickReplies.errors.limit";
+  return null;
+}
 
 /** Speech-bubble side: the seller's own messages sit on the right, buyer messages on the left. */
 export const bubbleSide = (message: Pick<ChatMessageView, "senderId">, sellerId: string): "own" | "other" =>

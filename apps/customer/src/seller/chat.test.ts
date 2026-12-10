@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ADMIN_LABEL_KEY, CHAT_BODY_MAX, SELLER_CHAT_LANG, bubbleSide, bubbleText, isAdminMessage, validateReplyBody } from "./chat";
+import { ADMIN_LABEL_KEY, CHAT_BODY_MAX, QUICK_REPLY_LIMIT, QUICK_REPLY_MAX, SELLER_CHAT_LANG, bubbleSide, bubbleText, isAdminMessage, validateQuickReply, validateReplyBody } from "./chat";
 
 describe("validateReplyBody", () => {
   it("blocks blank and whitespace-only replies", () => {
@@ -26,6 +26,22 @@ describe("admin messages", () => {
     expect(isAdminMessage({ fromAdmin: false })).toBe(false);
     expect(isAdminMessage({})).toBe(false);
     expect(ADMIN_LABEL_KEY).toBe("chat.adminLabel");
+  });
+});
+
+describe("validateQuickReply", () => {
+  it("blocks blank saved replies", () => {
+    expect(validateQuickReply("  ", 0)).toBe("sellerChat.quickReplies.errors.required");
+  });
+
+  it("accepts a reply at the cap and flags one over it", () => {
+    expect(validateQuickReply("a".repeat(QUICK_REPLY_MAX), 0)).toBeNull();
+    expect(validateQuickReply("a".repeat(QUICK_REPLY_MAX + 1), 0)).toBe("sellerChat.quickReplies.errors.tooLong");
+  });
+
+  it("refuses a new reply once the seller has the maximum saved", () => {
+    expect(validateQuickReply("hi", QUICK_REPLY_LIMIT - 1)).toBeNull();
+    expect(validateQuickReply("hi", QUICK_REPLY_LIMIT)).toBe("sellerChat.quickReplies.errors.limit");
   });
 });
 
