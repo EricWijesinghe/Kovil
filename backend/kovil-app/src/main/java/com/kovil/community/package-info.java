@@ -6,7 +6,8 @@
       "media :: api",
       "review :: api",
       "audit",
-      "user :: api"
+      "user :: api",
+      "trust :: api"
     })
 package com.kovil.community;
 

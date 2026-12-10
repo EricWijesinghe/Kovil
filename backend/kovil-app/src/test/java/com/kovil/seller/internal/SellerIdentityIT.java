@@ -11,6 +11,7 @@ import com.kovil.shared.crypto.CryptoProperties;
 import com.kovil.shared.crypto.FieldCipher;
 import com.kovil.shared.crypto.LocalDataKeyProvider;
 import com.kovil.testing.PostgresIntegrationTest;
+import com.kovil.trust.api.TrustStatus;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.concurrent.atomic.AtomicLong;
@@ -49,7 +50,13 @@ class SellerIdentityIT extends PostgresIntegrationTest {
     crypto =
         new SellerCrypto(new FieldCipher(new LocalDataKeyProvider(props)), new BlindIndex(props));
     repo = new SellerRepository(jdbc);
-    service = new SellerService(repo, crypto, event -> {}, mock(StoreSettingsRepository.class));
+    service =
+        new SellerService(
+            repo,
+            crypto,
+            event -> {},
+            mock(TrustStatus.class),
+            mock(StoreSettingsRepository.class));
   }
 
   @Test

@@ -89,10 +89,9 @@ function Adjust({ memberId, onDone }: { memberId: string; onDone: () => void }) 
       {grant.isError ? <p role="alert" className="text-sm text-danger">{errorMessage(grant.error)}</p> : null}
       {reclaim.isError ? <p role="alert" className="text-sm text-danger">{errorMessage(reclaim.error)}</p> : null}
       {reclaiming ? (
-        <ReasonModal
-          title={t("pts.reclaim.title")}
-          body={t("pts.reclaim.body", { points: amount })}
-          confirmLabel={t("pts.adjust.reclaim")}
+        <ReclaimModal
+          memberId={memberId}
+          points={amount}
           onConfirm={(reason) => {
             setReclaiming(false);
             reclaim.mutate(reason);
@@ -101,6 +100,20 @@ function Adjust({ memberId, onDone }: { memberId: string; onDone: () => void }) 
         />
       ) : null}
     </div>
+  );
+}
+
+/** Danger confirm for a manual reclaim. The target post line is omitted: adjustments carry no post reference. */
+function ReclaimModal({ memberId, points, onConfirm, onCancel }: { memberId: string; points: number; onConfirm: (reason: string) => void; onCancel: () => void }) {
+  return (
+    <ReasonModal
+      title={t("pts.reclaim.title", { member: memberId })}
+      danger
+      summary={<Field label={t("pts.reclaim.points")} value={`${points.toLocaleString()} ${t("pts.unit")}`} readOnly />}
+      confirmLabel={t("pts.adjust.reclaim")}
+      onConfirm={onConfirm}
+      onCancel={onCancel}
+    />
   );
 }
 

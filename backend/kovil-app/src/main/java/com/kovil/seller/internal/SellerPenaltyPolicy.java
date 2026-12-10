@@ -45,6 +45,14 @@ final class SellerPenaltyPolicy {
     return !warnedInWindow && soldOutRateExceeded(soldOutCancels, orders);
   }
 
+  /** Mean first-reply time in hours, one decimal; null when there were no replies. */
+  static Double averageResponseHours(double totalSeconds, long replies) {
+    if (replies <= 0) {
+      return null;
+    }
+    return Math.round(totalSeconds * 10.0 / replies / 3600.0) / 10.0;
+  }
+
   /** part / whole as a percent rounded to one decimal; 0 when whole is not positive. */
   static double ratePercent(long part, long whole) {
     if (whole <= 0) {
@@ -56,6 +64,17 @@ final class SellerPenaltyPolicy {
   /** True when this warning brings the cumulative total to the exposure-block threshold. */
   static boolean exposureBlockDue(long warningsIncludingNew) {
     return warningsIncludingNew >= WARNINGS_BEFORE_EXPOSURE_BLOCK;
+  }
+
+  /**
+   * True when the order missed its ship-by deadline: still unshipped past it, or shipped after it.
+   * Shortcut: a seller-side view of the invoice deadline, no separate dispatch rule.
+   */
+  static boolean lateDispatch(Instant deadline, Instant shippedAt, Instant now) {
+    if (shippedAt == null) {
+      return !now.isBefore(deadline);
+    }
+    return shippedAt.isAfter(deadline);
   }
 
   static Instant exposureBlockedUntil(Instant now) {

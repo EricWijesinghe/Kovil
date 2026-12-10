@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { t } from "../i18n/useT";
 import { Button, Muted, Panel, TextArea } from "./primitives";
 
@@ -22,8 +23,12 @@ export interface ReasonPreset {
 
 export interface ReasonModalProps {
   title: string;
-  body: string;
+  body?: string;
   confirmLabel: string;
+  /** Red title for destructive actions (prototype danger modal). */
+  danger?: boolean;
+  /** Extra read-only rows above the reason field, e.g. the amount being reclaimed. */
+  summary?: ReactNode;
   presets?: readonly ReasonPreset[];
   onConfirm: (reason: string) => void;
   onCancel: () => void;
@@ -33,7 +38,7 @@ export interface ReasonModalProps {
  * Shared confirm dialog for dangerous admin actions. Confirm stays disabled until a reason is typed.
  * Focus is trapped inside the dialog, Escape cancels, and focus returns to the opener on close.
  */
-export function ReasonModal({ title, body, confirmLabel, presets = [], onConfirm, onCancel }: ReasonModalProps) {
+export function ReasonModal({ title, body, confirmLabel, danger = false, summary, presets = [], onConfirm, onCancel }: ReasonModalProps) {
   const [reason, setReason] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
   const dialogRef = useRef<HTMLFormElement>(null);
@@ -63,7 +68,8 @@ export function ReasonModal({ title, body, confirmLabel, presets = [], onConfirm
     if (ready) onConfirm(reason.trim());
   };
 
-  return (
+  // Portal to body: the route wrapper carries a transform, which would otherwise clip the fixed overlay.
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4  fade-in motion-reduce:animate-none">
       <form
         ref={dialogRef}
@@ -75,8 +81,9 @@ export function ReasonModal({ title, body, confirmLabel, presets = [], onConfirm
         className="pop-in motion-reduce:animate-none w-full max-w-sm"
       >
         <Panel strong className="flex flex-col gap-3">
-          <h2 id={titleId} className="text-lg font-semibold">{title}</h2>
-          <Muted>{body}</Muted>
+          <h2 id={titleId} className={`text-lg font-semibold ${danger ? "text-danger" : ""}`}>{title}</h2>
+          {body ? <Muted>{body}</Muted> : null}
+          {summary}
           {presets.length > 0 ? (
             <div role="radiogroup" aria-label={title} className="flex flex-col">
               {presets.map((p) => (
@@ -111,6 +118,7 @@ export function ReasonModal({ title, body, confirmLabel, presets = [], onConfirm
           </div>
         </Panel>
       </form>
-    </div>
+    </div>,
+    document.body,
   );
 }

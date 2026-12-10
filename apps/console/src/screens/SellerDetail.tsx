@@ -5,9 +5,8 @@ import { hasPermission } from "../api/permissions";
 import { usePermissions } from "../auth/usePermissions";
 import { errorMessage } from "../api/errors";
 import { Gate } from "../ui/Gate";
-import { Failed, Loading, Panel, PageTitle } from "../ui/primitives";
+import { Failed, Loading, PageTitle } from "../ui/primitives";
 import { t } from "../i18n/useT";
-import { KycBlock } from "./SellerApplications";
 import { ContactPanel, MetricsPanel } from "./SellerMetricsPanels";
 import { SellerSanctionPanel } from "./SellerSanctionPanel";
 
@@ -33,14 +32,17 @@ function SellerDetailBody() {
       <PageTitle>{seller.shopName}</PageTitle>
       <div className="grid gap-4 lg:grid-cols-2">
         <ContactPanel contact={seller.contact} />
-        <Panel className="flex flex-col gap-3">
-          <KycBlock kyc={seller.kyc} />
-        </Panel>
+        {canSanction ? (
+          <SellerSanctionPanel
+            targetUserId={seller.userPublicId}
+            shopName={seller.shopName}
+            openOrders={metrics.data?.openOrders ?? null}
+          />
+        ) : null}
       </div>
       <div className="mt-6">
         <MetricsPanel query={metrics} />
       </div>
-      {canSanction ? <div className="mt-6"><SellerSanctionPanel targetUserId={seller.userPublicId} /></div> : null}
     </>
   );
 }

@@ -105,6 +105,22 @@ class TrustSanctionRepository {
         > 0;
   }
 
+  /** Latest expiry among in-force sanctions of one kind on a user; empty when none is in force. */
+  Optional<Instant> latestActiveExpiry(long userId, SanctionKind kind, Instant now) {
+    return jdbc.sql(
+            """
+            SELECT MAX(expires_at) FROM trust_sanction
+            WHERE status = 'ACTIVE' AND subject_type = 'USER' AND subject_user_id = :subject
+              AND kind = :kind AND expires_at > :now
+            """)
+        .param("subject", userId)
+        .param("kind", kind.name())
+        .param("now", Timestamp.from(now))
+        .query(Timestamp.class)
+        .optional()
+        .map(Timestamp::toInstant);
+  }
+
   /** True when the product has an in-force sanction of one of the kinds (subject PRODUCT). */
   boolean productActive(long productId, List<SanctionKind> kinds, Instant now) {
     return count(

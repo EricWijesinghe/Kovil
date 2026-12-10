@@ -3,7 +3,9 @@ package com.kovil.trust.internal;
 import com.kovil.trust.api.SanctionKind;
 import com.kovil.trust.api.TrustStatus;
 import java.time.Clock;
+import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,6 +39,12 @@ public class TrustStatusService implements TrustStatus {
   @Transactional(readOnly = true)
   public boolean sellingSuspended(long sellerId) {
     return sanctions.accountActive(sellerId, SELL_BLOCK, clock.instant());
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public Optional<Instant> exposureBlockedUntil(long sellerId) {
+    return sanctions.latestActiveExpiry(sellerId, SanctionKind.EXPOSURE_BLOCK, clock.instant());
   }
 
   @Override
