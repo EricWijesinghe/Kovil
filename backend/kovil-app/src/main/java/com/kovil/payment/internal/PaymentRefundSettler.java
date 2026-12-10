@@ -2,6 +2,7 @@ package com.kovil.payment.internal;
 
 import com.kovil.audit.AuditEvent;
 import com.kovil.audit.AuditWriter;
+import com.kovil.payment.api.GatewayPayment;
 import com.kovil.payment.api.PaymentEvents.RefundCompleted;
 import com.kovil.payment.api.PaymentGateway;
 import com.kovil.payment.api.PaymentGatewayUnavailableException;
@@ -87,13 +88,15 @@ class PaymentRefundSettler {
       return;
     }
     PendingRefund refund = found.get();
+    GatewayPayment result;
     try {
-      gateway.cancel(
-          refund.tossPaymentKey(),
-          refund.reason(),
-          refund.amountKrw(),
-          refund.id(),
-          RefundAccountCodec.open(cipher, refund.accountEnc()));
+      result =
+          gateway.cancel(
+              refund.tossPaymentKey(),
+              refund.reason(),
+              refund.amountKrw(),
+              refund.id(),
+              RefundAccountCodec.open(cipher, refund.accountEnc()));
     } catch (PaymentRejectedException e) {
       tx.executeWithoutResult(s -> giveUp(refund, e.getMessage()));
       return;
@@ -101,11 +104,12 @@ class PaymentRefundSettler {
       LOG.warn("refund {} left pending: provider unavailable", refund.id());
       return;
     }
-    tx.executeWithoutResult(s -> finish(refund));
+    String approvalNo = result == null ? null : result.cancelApprovalNo();
+    tx.executeWithoutResult(s -> finish(refund, approvalNo));
   }
 
-  private void finish(PendingRefund refund) {
-    repository.markRefundDone(refund.id());
+  private void finish(PendingRefund refund, String approvalNo) {
+    repository.markRefundDone(refund.id(), approvalNo);
     repository.markFullyCanceled(refund.paymentId());
     events.publishEvent(
         new RefundCompleted(refund.id(), refund.paymentId(), refund.buyerId(), refund.amountKrw()));

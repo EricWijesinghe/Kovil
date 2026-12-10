@@ -52,7 +52,9 @@ public final class ReturnDtos {
       String rejectReason,
       Instant helpRequestedAt,
       /** Business-day escalation deadline once help is requested (BusinessDays, 10 days). */
-      Instant helpEscalationDueAt) {}
+      Instant helpEscalationDueAt,
+      /** Buyer free-text note that came with the claim (max 500 chars). */
+      String reasonNote) {}
 
   /**
    * A-16 discretionary (직권) refund on a help-requested claim; finance approves before money moves.
