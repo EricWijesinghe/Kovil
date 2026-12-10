@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeAll, describe, expect, it, afterEach } from "vitest";
 import { cleanup, renderUi } from "../settings/__tests__/framework/harness";
 import type { ClaimApi, ReturnClaim } from "./claimApi";
+import { t } from "../i18n/useT";
 import { ClaimSidePanel } from "./ClaimSidePanel";
 
 const BASE: ReturnClaim = {
@@ -18,6 +19,8 @@ const BASE: ReturnClaim = {
   rejectReason: "wear",
   helpRequestedAt: null,
   helpEscalationDueAt: null,
+  photoCount: 2,
+  buyerNameMasked: "홍**",
 };
 
 beforeAll(() => {
@@ -42,7 +45,24 @@ describe("ClaimSidePanel", () => {
     expect(buttonWith(renderPanel({ ...BASE, refundAmountKrw: null }), "bg-danger").disabled).toBe(true);
   });
 
-  it("keeps the ask-seller action disabled until its endpoint exists", () => {
-    expect(buttonWith(renderPanel(BASE), "border-[#cccccc]").disabled).toBe(true);
+  it("asks the seller for an opinion through the audited endpoint", async () => {
+    const calls: string[] = [];
+    const api = { askSellerOpinion: async (id: string) => void calls.push(id) } as unknown as ClaimApi;
+    const host = renderUi(
+      <QueryClientProvider client={new QueryClient()}>
+        <ClaimSidePanel api={api} claim={BASE} />
+      </QueryClientProvider>,
+    );
+    const ask = [...host.querySelectorAll("button")].find((b) => b.textContent === t("claim.judge.askSeller")) as HTMLButtonElement;
+    expect(ask.disabled).toBe(false);
+    ask.click();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(calls).toEqual([BASE.id]);
+  });
+
+  it("shows the masked buyer and photo count from the claim", () => {
+    const host = renderPanel(BASE);
+    expect(host.textContent).toContain("홍**");
+    expect(host.textContent).toContain("2");
   });
 });
