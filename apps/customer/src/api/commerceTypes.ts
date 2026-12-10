@@ -38,7 +38,12 @@ export interface Order extends OrderSummary {
   refundApprovalNo?: string | null;
   cancelRequest?: { status: "PENDING" | "APPROVED" | "REJECTED"; requestedAt: string } | null;
   cancelReason?: string | null;
-  sellers: Array<{ sellerId: string; status: SellerOrderStatus; items: OrderItem[]; shipment: Shipment | null }>;
+  sellers: Array<{
+    sellerId: string;
+    status: SellerOrderStatus;
+    items: OrderItem[];
+    shipment: Shipment | null;
+  }>;
 }
 
 export interface NotifyChannels {

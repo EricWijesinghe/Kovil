@@ -52,7 +52,8 @@ public enum EmailTemplateKey {
           SHIPPING_DELAYED,
           EXCHANGE_SHIPPED,
           RESTOCK_ALERT,
-          SELLER_NEW_ORDER ->
+          SELLER_NEW_ORDER,
+          PURCHASE_AUTO_CONFIRMED ->
           Optional.empty();
     };
   }

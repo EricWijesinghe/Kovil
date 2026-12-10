@@ -814,7 +814,25 @@
     "errorCarrier": "Use 2–32 lowercase letters, digits or underscores.",
     "errorTracking": "Use 4–40 letters, digits or hyphens.",
     "sellerCount": "{count} seller(s)",
-    "payAmount": "Pay {amount}"
+    "payAmount": "Pay {amount}",
+    "soldOut": {
+      "title": "Sorry, this item sold out",
+      "body": "The seller cancelled this order. You've been fully refunded.",
+      "refunded": "Refunded {amount} to your original payment method",
+      "cancelNo": "Cancel no. {orderNo}",
+      "eta": "Usually 3–10 business days to show on your card statement."
+    },
+    "refund": {
+      "missingTitle": "Don't see the refund?",
+      "missingSub": "Kovil cancelled order {orderNo}. Your bank is processing the refund.",
+      "stepWait": "Wait 3–10 business days",
+      "stepWaitDays": "Business day {days} of {total}.",
+      "stepBank": "Ask your bank with these details",
+      "stepBankDetail": "Order {orderNo} · {amount}",
+      "stepHelp": "Still nothing after 10 business days?",
+      "getHelp": "Request help from Kovil",
+      "helpLocked": "Available after {days} business days."
+    }
   },
   "pay": {
     "title": "Payouts",
@@ -3267,5 +3285,20 @@
       "proposed": "{count} payouts proposed.",
       "payoutLinked": "Payout batch {batch} is linked to this week."
     }
-  }
+  },
+  "c2.cancel.doneAt": "Cancelled {time}",
+  "c2.cancel.approvalNo": "Approval no. {approvalNo}",
+  "c2.cancel.approvalPending": "The approval number appears here once your card company reports the cancel.",
+  "c2.cancel.approvalPendingShort": "Pending",
+  "c2.cancel.certificate": "Cancellation certificate (PDF)",
+  "c2.cancel.certificateError": "Could not download the certificate. Try again.",
+  "order.soldOut.couponExtension": "Coupons used on this order get {days} more days to use.",
+  "order.soldOut.pointsRestored": "Points used on this order are back in your balance.",
+  "order.soldOut.similar": "Similar items in stock",
+  "order.delivered.on": "Delivered {date}",
+  "purchase.autoConfirmOn": "Auto-confirms on {date}",
+  "purchase.sheetWarn": "After you confirm, exchanges and returns are not possible.",
+  "purchase.reviewPoints": "Write a review after confirming: 100P for 20+ characters, 500P with photos, 1000P for an OOTD post.",
+  "purchase.notYet": "Not yet",
+  "purchase.confirmAction": "Confirm"
 }
