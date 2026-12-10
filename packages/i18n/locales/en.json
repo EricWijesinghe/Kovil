@@ -3012,23 +3012,25 @@
     },
     "today": {
       "title": "Today's to-do",
-      "subtitle": "{count} orders in the last page",
       "kpi": {
         "newOrders": "New orders",
-        "shipDue": "Shipping due",
-        "inquiries": "Unanswered inquiries"
+        "shipDue": "Ship due soon",
+        "invoiceMissing": "Tracking missing",
+        "chatAwaitingReply": "Chats awaiting reply",
+        "claims": "Claims",
+        "cancelRequests": "Cancel requests"
       },
-      "pending": "Pending",
-      "ordersTitle": "Orders",
-      "colOrderNo": "Order no.",
-      "colStatus": "Status",
-      "colTotal": "Sales (KRW)",
-      "colDate": "Ordered",
-      "colItems": "Items",
-      "empty": "No orders yet.",
-      "loadError": "Could not load orders.",
+      "loading": "Loading.",
+      "loadError": "Could not load your to-do counts.",
       "retry": "Retry",
-      "more": "Load more"
+      "deadline": {
+        "title": "Ship due soon",
+        "empty": "Ship deadlines are not provided yet, so orders cannot be listed here."
+      },
+      "notices": {
+        "title": "Notices",
+        "empty": "Notifications are not connected yet."
+      }
     },
     "status": {
       "PENDING_PAYMENT": "Awaiting payment",

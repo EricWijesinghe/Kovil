@@ -3012,23 +3012,25 @@
     },
     "today": {
       "title": "오늘 할 일",
-      "subtitle": "최근 주문 {count}건",
       "kpi": {
         "newOrders": "신규 주문",
-        "shipDue": "발송 대기",
-        "inquiries": "미답변 문의"
+        "shipDue": "발송 기한 임박",
+        "invoiceMissing": "송장 미입력",
+        "chatAwaitingReply": "답장 대기 채팅",
+        "claims": "클레임",
+        "cancelRequests": "취소 요청"
       },
-      "pending": "처리 필요",
-      "ordersTitle": "주문",
-      "colOrderNo": "주문번호",
-      "colStatus": "상태",
-      "colTotal": "판매금액(원)",
-      "colDate": "주문일",
-      "colItems": "상품",
-      "empty": "아직 주문이 없어요.",
-      "loadError": "주문을 불러오지 못했어요.",
+      "loading": "불러오는 중이에요.",
+      "loadError": "정보를 불러오지 못했어요.",
       "retry": "다시 시도",
-      "more": "더 보기"
+      "deadline": {
+        "title": "발송 기한 임박",
+        "empty": "발송 기한 정보가 아직 제공되지 않아 주문 목록을 표시할 수 없어요."
+      },
+      "notices": {
+        "title": "알림",
+        "empty": "알림 기능은 아직 연결되지 않았어요."
+      }
     },
     "status": {
       "PENDING_PAYMENT": "결제 대기",
