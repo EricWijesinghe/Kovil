@@ -10,11 +10,13 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.kovil.catalog.api.CatalogDtos.SizeRow;
 import com.kovil.catalog.api.ProductApproved;
 import com.kovil.catalog.api.ProductValidationRule;
 import com.kovil.inventory.api.InventoryApi;
 import com.kovil.seller.api.SellerApi;
 import com.kovil.shared.web.ApiException;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -91,6 +93,23 @@ class ProductSubmitAutoCheckTest {
         mock(InventoryApi.class),
         new ProductAutoApproval(rules),
         mock(ProductTranslationService.class));
+  }
+
+  @Test
+  void submitRefusesMeasurementsMissingShoulderOrSleeve() {
+    ProductSellerService service = service(List.of(input -> Optional.empty()));
+    stubDraft();
+    when(products.sizeChart(42L))
+        .thenReturn(List.of(new SizeRow("55", dec("56"), null, dec("58"), dec("48"), null)));
+
+    assertThatThrownBy(() -> service.submit(SELLER, PUBLIC_ID))
+        .isInstanceOfSatisfying(
+            ApiException.class, e -> assertThat(e.getMessage()).contains("sizeChart"));
+    verify(products, never()).setStatus(anyLong(), any(), any(), any());
+  }
+
+  private static BigDecimal dec(String v) {
+    return new BigDecimal(v);
   }
 
   private void stubDraft() {

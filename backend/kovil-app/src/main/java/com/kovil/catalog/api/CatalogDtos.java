@@ -104,7 +104,13 @@ public final class CatalogDtos {
   /** colorCode is the standard list code for a recognised colour name, null for free names. */
   public record Variant(UUID id, String size, String color, String colorCode, int stock) {}
 
-  public record SizeRow(String size, BigDecimal chestCm, BigDecimal waistCm, BigDecimal lengthCm) {}
+  public record SizeRow(
+      String size,
+      BigDecimal chestCm,
+      BigDecimal waistCm,
+      BigDecimal lengthCm,
+      BigDecimal shoulderCm,
+      BigDecimal sleeveCm) {}
 
   /** Reference size in the other systems for a Korean size; shown as "for reference". */
   public record SizeReference(String size, String us, String eu, String uk, String jp) {}
@@ -188,7 +194,10 @@ public final class CatalogDtos {
    */
   public record ColorChoice(String code, String name) {}
 
-  /** Null fields keep the current value; a non-null sizeChart or color replaces it. */
+  /**
+   * Draft edit. Null fields keep the current value; a non-null sizeChart, color or images replaces
+   * it.
+   */
   public record ProductPatch(
       String title,
       String description,

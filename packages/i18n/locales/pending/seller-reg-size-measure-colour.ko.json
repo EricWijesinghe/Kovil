@@ -10,7 +10,9 @@
         "length": "총장 (cm)",
         "previewTitle": "사이즈 환산 미리보기",
         "noReference": "환산 기준 없음",
-        "referenceOnly": "환산 사이즈는 참고용이에요."
+        "referenceOnly": "환산 사이즈는 참고용이에요.",
+        "shoulder": "어깨 (cm)",
+        "sleeve": "소매 (cm)"
       },
       "color": {
         "label": "색상 (표준 목록)",
@@ -30,7 +32,7 @@
       },
       "error": {
         "sizeRequired": "사이즈를 한 개 이상 입력해 주세요.",
-        "measurementRequired": "모든 사이즈의 가슴단면과 총장을 입력해 주세요."
+        "measurementRequired": "모든 사이즈의 가슴단면, 총장, 어깨, 소매를 적어 주세요."
       }
     }
   }

@@ -3735,6 +3735,45 @@ paths:
           $ref: '#/components/responses/Problem'
         '403':
           $ref: '#/components/responses/Problem'
+  /v1/seller/store:
+    get:
+      operationId: getStoreSettings
+      summary: My store settings (S-05)
+      x-permission: seller:store:read
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Store settings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoreSettings'
+        default:
+          $ref: '#/components/responses/Problem'
+    put:
+      operationId: updateStoreSettings
+      summary: Replace my store settings (full replacement; intro is re-translated only when changed)
+      x-permission: seller:store:manage
+      tags:
+      - seller
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreSettingsDraft'
+      responses:
+        '200':
+          description: Saved settings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoreSettings'
+        '400':
+          $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
   /v1/seller/payout-account:
     get:
       operationId: getPayoutAccount
@@ -7963,6 +8002,74 @@ components:
         lengthCm:
           type: number
           minimum: 0
+        shoulderCm:
+          type: number
+          minimum: 0
+        sleeveCm:
+          type: number
+          minimum: 0
+    StoreSettingsDraft:
+      type: object
+      additionalProperties: false
+      properties:
+        introKo:
+          type: string
+          maxLength: 2000
+        shippingFeeKrw:
+          $ref: '#/components/schemas/Money'
+        freeShippingMinKrw:
+          type: [integer, 'null']
+          format: int64
+          minimum: 1
+          maximum: 10000000
+        returnAddress:
+          type: string
+          maxLength: 300
+        returnFeeKrw:
+          $ref: '#/components/schemas/Money'
+        alimtalkPhone:
+          type: string
+          description: Korean mobile number; spaces and hyphens are stripped. Empty means none.
+        dispatchDeadlineDays:
+          type: integer
+          minimum: 1
+          maximum: 7
+          default: 2
+          description: Ship-by deadline in business days after payment (발송 기한).
+    StoreSettings:
+      type: object
+      required:
+      - introKo
+      - introEn
+      - shippingFeeKrw
+      - returnAddress
+      - returnFeeKrw
+      - alimtalkPhone
+      - dispatchDeadlineDays
+      properties:
+        introKo:
+          type: string
+        introEn:
+          type: string
+          description: Empty when the translation provider is dormant; show introKo then.
+        shippingFeeKrw:
+          $ref: '#/components/schemas/Money'
+        freeShippingMinKrw:
+          type: [integer, 'null']
+          format: int64
+        returnAddress:
+          type: string
+        returnFeeKrw:
+          $ref: '#/components/schemas/Money'
+        alimtalkPhone:
+          type: string
+        dispatchDeadlineDays:
+          type: integer
+          minimum: 1
+          maximum: 7
+        updatedAt:
+          type: [string, 'null']
+          format: date-time
     SellerIdentity:
       type: object
       required:

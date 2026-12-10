@@ -62,9 +62,10 @@ class ProductOptionsIT extends PostgresIntegrationTest {
     repo.replaceSizeChart(
         product,
         List.of(
-            new SizeRow("55", new BigDecimal("56"), null, new BigDecimal("58")),
-            new SizeRow("66", new BigDecimal("58"), null, new BigDecimal("60"))));
-    repo.replaceSizeChart(product, List.of(new SizeRow("77", new BigDecimal("60"), null, null)));
+            new SizeRow("55", new BigDecimal("56"), null, new BigDecimal("58"), null, null),
+            new SizeRow("66", new BigDecimal("58"), null, new BigDecimal("60"), null, null)));
+    repo.replaceSizeChart(
+        product, List.of(new SizeRow("77", new BigDecimal("60"), null, null, null, null)));
 
     assertThat(repo.sizeChart(product)).extracting(SizeRow::size).containsExactly("77");
   }
