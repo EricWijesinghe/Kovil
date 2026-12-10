@@ -1,5 +1,6 @@
 import { SellerApiError, sellerRequest } from "../api";
 import type { SellerSession } from "../session";
+import { toRequest } from "./applicationRules";
 
 /** Mirrors SellerDtos.ApplicationView. */
 export type ApplicationStatus = "REQUESTED" | "VERIFYING" | "APPROVED" | "REJECTED";
@@ -35,16 +36,6 @@ export interface ApplicationRequest {
   readonly contact: string;
   readonly address: { readonly road: string; readonly detail: string | null; readonly postalCode: string };
 }
-
-export const toRequest = (f: ApplicationForm): ApplicationRequest => ({
-  businessType: f.businessType,
-  displayName: f.displayName.trim(),
-  regNo: f.regNo.replace(/-/g, ""),
-  salesRegNo: f.salesRegNo.trim() === "" ? null : f.salesRegNo.trim(),
-  representative: f.representative.trim(),
-  contact: f.contact.trim(),
-  address: { road: f.road.trim(), detail: f.detail.trim() === "" ? null : f.detail.trim(), postalCode: f.postalCode },
-});
 
 /** The applicant's own application, or null when none exists yet (the server answers 404). */
 export async function getMyApplication(session: SellerSession): Promise<ApplicationView | null> {

@@ -1,4 +1,4 @@
-import type { ApplicationForm, ApplicationStatus } from "./applicationApi";
+import type { ApplicationForm, ApplicationRequest, ApplicationStatus } from "./applicationApi";
 
 export const BUSINESS_TYPES = ["INDIVIDUAL", "CORP"] as const;
 
@@ -37,3 +37,14 @@ export function applicantView(status: ApplicationStatus | null): ApplicantView {
   if (status === "REJECTED") return "rejected";
   return "pending";
 }
+
+/** Flat form to the nested request body. Pure, so the rules tests need no API client. */
+export const toRequest = (f: ApplicationForm): ApplicationRequest => ({
+  businessType: f.businessType,
+  displayName: f.displayName.trim(),
+  regNo: f.regNo.replace(/-/g, ""),
+  salesRegNo: f.salesRegNo.trim() === "" ? null : f.salesRegNo.trim(),
+  representative: f.representative.trim(),
+  contact: f.contact.trim(),
+  address: { road: f.road.trim(), detail: f.detail.trim() === "" ? null : f.detail.trim(), postalCode: f.postalCode },
+});

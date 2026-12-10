@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ApplicationForm } from "./applicationApi";
-import { applicantView, validateApplicationDraft } from "./applicationRules";
-import { toRequest } from "./applicationApi";
+import { applicantView, toRequest, validateApplicationDraft } from "./applicationRules";
 
 const form: ApplicationForm = {
   businessType: "CORP",
