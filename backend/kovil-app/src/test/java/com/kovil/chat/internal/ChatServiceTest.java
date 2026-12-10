@@ -77,7 +77,7 @@ class ChatServiceTest {
   @Test
   void sellerReadsBuyerMessageInKorean() {
     MessageView fromBuyer =
-        new MessageView(UUID.randomUUID(), threadId, BUYER, EN_TEXT, null, List.of(), AT);
+        new MessageView(UUID.randomUUID(), threadId, BUYER, EN_TEXT, null, List.of(), AT, false);
     when(repo.listMessages(threadId, ChatService.MESSAGE_LIMIT))
         .thenReturn(List.of(fromBuyer, sellerReply(KO_TEXT)));
     when(translations.translate(EN_TEXT, "ko"))
