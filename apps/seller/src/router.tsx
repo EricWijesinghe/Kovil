@@ -13,6 +13,10 @@ import { SettleScreen } from "./settlement/SettleScreen";
 import { DeletedProductsScreen } from "./screens/products/DeletedProductsScreen";
 import { DiscountScreen } from "./screens/products/DiscountScreen";
 import { ProductListScreen } from "./screens/products/ProductListScreen";
+import { BasicInfoStep } from "./screens/products/registration/BasicInfoStep";
+import { OptionsStep } from "./screens/products/registration/OptionsStep";
+import { PendingStepScreen, RegistrationRoute } from "./screens/products/registration/RegistrationLayout";
+import { StepThreeScreen } from "./screens/products/registration/StepThreeScreen";
 import { SellerShell } from "./ui/SellerShell";
 
 const rootRoute = createRootRoute({ component: Outlet });
@@ -60,6 +64,13 @@ const deletedProductsRoute = createRoute({ getParentRoute: () => shellRoute, pat
 
 const discountRoute = createRoute({ getParentRoute: () => shellRoute, path: "/products/$productId/discount", component: DiscountScreen });
 
+/** Product registration (prototype s-reg-*). The pathless layout keeps the in-memory draft across steps. */
+const registrationRoute = createRoute({ getParentRoute: () => shellRoute, id: "registration", component: RegistrationRoute });
+const regBasicRoute = createRoute({ getParentRoute: () => registrationRoute, path: "/products/new", component: BasicInfoStep });
+const regOptionsRoute = createRoute({ getParentRoute: () => registrationRoute, path: "/products/new/2", component: OptionsStep });
+const regMeasureRoute = createRoute({ getParentRoute: () => registrationRoute, path: "/products/new/3", component: StepThreeScreen });
+const regPendingRoute = createRoute({ getParentRoute: () => registrationRoute, path: "/products/new/4", component: PendingStepScreen });
+
 /** Chat and claims share one workspace; the claim steps are sub-paths of the thread (prototype s-claim*, s-return-confirm). */
 const chatRoute = createRoute({ getParentRoute: () => shellRoute, path: "/chat", component: ChatScreen });
 const chatThreadRoute = createRoute({ getParentRoute: () => shellRoute, path: "/chat/$threadId", component: ChatScreen });
@@ -99,6 +110,7 @@ const routeTree = rootRoute.addChildren([
     claimRejectRoute,
     claimApproveRoute,
     claimConfirmRoute,
+    registrationRoute.addChildren([regBasicRoute, regOptionsRoute, regMeasureRoute, regPendingRoute]),
   ]),
 ]);
 

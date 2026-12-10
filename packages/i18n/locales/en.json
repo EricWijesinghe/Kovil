@@ -365,6 +365,7 @@
     "browse": "Browse",
     "cart": "Cart",
     "account": "Account",
+    "tabMy": "My",
     "searchLabel": "Search",
     "searchPlaceholder": "Search clothes, brands",
     "close": "Close",
@@ -490,7 +491,6 @@
     "contact": "Contact",
     "forReference": "Inch values are for reference.",
     "bannerSlot": "Campaign banner",
-    "tabMy": "My",
     "sponsoredLabel": "Sponsored"
   },
   "auth": {
@@ -772,11 +772,23 @@
     "checkout": "Checkout",
     "address": "Delivery address",
     "addressPlaceholder": "Address book picker arrives with the address feature. Checkout stays closed until an address is selected.",
+    "memo": {
+      "title": "Note for the courier",
+      "note": "Shown to the courier in Korean on the waybill.",
+      "LEAVE_AT_DOOR": "Leave at door",
+      "LEAVE_WITH_SECURITY": "Leave with security office",
+      "TEXT_INSTEAD_OF_CALL": "Text instead of call",
+      "CALL_BEFORE_DELIVERY": "Call before delivery",
+      "entrance": "Building entrance password (optional)",
+      "entranceInvalid": "Use up to 20 letters, digits, * or #",
+      "detailWarning": "Delivery address detail has letters. Change it to numbers only before ordering."
+    },
     "selectAddress": "Select address (coming soon)",
     "paying": "Opening payment…",
     "payNow": "Pay now",
+    "bankAppNotice": "Your bank app may ask you to verify the payment.",
+    "mailOrderIntermediary": "Kovil is a mail-order sales intermediary; the seller is responsible for the goods.",
     "checkoutError": "Checkout could not start. Check your cart and try again.",
-    "unpaidLimit": "You already have the maximum number of unpaid orders. Pay for one, or wait for its 15-minute hold to expire.",
     "nativePaymentPending": "In-app payment is not available yet. Please pay from the web for now.",
     "paymentsSettingUp": "Payments are being set up. Please try again later.",
     "confirming": "Confirming your payment…",
@@ -786,8 +798,6 @@
     "errorGeneric": "Something went wrong. Please try again.",
     "list": "My orders",
     "empty": "No orders yet.",
-    "emptyHint": "Your first order gets 20% off.",
-    "startShopping": "Start shopping",
     "openDetail": "Open order {orderNo}",
     "status": {
       "CREATED": "Awaiting payment",
@@ -826,19 +836,6 @@
     "errorCarrier": "Use 2–32 lowercase letters, digits or underscores.",
     "errorTracking": "Use 4–40 letters, digits or hyphens.",
     "sellerCount": "{count} seller(s)",
-    "memo": {
-      "title": "Note for the courier",
-      "note": "Shown to the courier in Korean on the waybill.",
-      "LEAVE_AT_DOOR": "Leave at door",
-      "LEAVE_WITH_SECURITY": "Leave with security office",
-      "TEXT_INSTEAD_OF_CALL": "Text instead of call",
-      "CALL_BEFORE_DELIVERY": "Call before delivery",
-      "entrance": "Building entrance password (optional)",
-      "entranceInvalid": "Use up to 20 letters, digits, * or #",
-      "detailWarning": "Delivery address detail has letters. Change it to numbers only before ordering."
-    },
-    "bankAppNotice": "Your bank app may ask you to verify the payment.",
-    "mailOrderIntermediary": "Kovil is a mail-order sales intermediary; the seller is responsible for the goods.",
     "payAmount": "Pay {amount}",
     "soldOut": {
       "title": "Sorry, this item sold out",
@@ -857,7 +854,10 @@
       "stepHelp": "Still nothing after 10 business days?",
       "getHelp": "Request help from Kovil",
       "helpLocked": "Available after {days} business days."
-    }
+    },
+    "unpaidLimit": "You already have the maximum number of unpaid orders. Pay for one, or wait for its 15-minute hold to expire.",
+    "emptyHint": "Your first order gets 20% off.",
+    "startShopping": "Start shopping"
   },
   "pay": {
     "title": "Payouts",
@@ -1178,6 +1178,7 @@
     "openDetail": "Open {kind} request",
     "requestTitle": "Request return or exchange",
     "quoteTitle": "Refund breakdown",
+    "refundProRata": "Refunds are proportional to the amount you paid. Coupons are not returned.",
     "quoteGross": "Returned items",
     "quoteRecovery": "Coupon discount no longer applied",
     "quoteWithdrawn": "The coupon no longer applies to the rest of this order.",
@@ -1254,8 +1255,7 @@
       "RETURN_NOT_ELIGIBLE": "This item cannot be returned.",
       "RETURN_ALREADY_OPEN": "A request for this item is already open.",
       "generic": "The request could not be sent. Try again."
-    },
-    "refundProRata": "Refunds are proportional to the amount you paid. Coupons are not returned."
+    }
   },
   "reviews": {
     "title": "Reviews",
@@ -2295,9 +2295,6 @@
     }
   },
   "cc": {
-    "key": {
-      "catalog.feed_explore_every": "Exploration tile: every Nth feed slot"
-    },
     "badge": {
       "critical": "Critical",
       "dangerDown": "Dangerous: lowering",
@@ -2489,6 +2486,9 @@
         "ILLEGAL_TRANSITION": "This change request is no longer pending.",
         "STEP_UP_REQUIRED": "Re-authentication is required for this change."
       }
+    },
+    "key": {
+      "catalog.feed_explore_every": "Exploration tile: every Nth feed slot"
     }
   },
   "dash.ordersToday": "Orders today",
@@ -2667,15 +2667,15 @@
       "title": "Account",
       "name": "Name",
       "nameRequired": "Enter your name.",
-      "nationality": "Nationality (optional)",
-      "nationalityUnset": "Not set",
-      "nationalityHint": "Optional. Support staff can see this in member records.",
       "save": "Save",
       "saved": "Saved.",
       "error": "Couldn't save. Try again.",
       "privacy": "Privacy, consent and data export",
       "withdraw": "Leave the platform",
-      "addresses": "Addresses"
+      "addresses": "Addresses",
+      "nationality": "Nationality (optional)",
+      "nationalityUnset": "Not set",
+      "nationalityHint": "Optional. Support staff can see this in member records."
     },
     "addresses": {
       "title": "Addresses",
@@ -2906,15 +2906,16 @@
     "historyEmpty": "No rate versions yet.",
     "scheduled": "(scheduled)",
     "col": {
-      "charged": "Charged now",
       "item": "Item",
       "change": "Change",
-      "effective": "Effective"
+      "effective": "Effective",
+      "charged": "Charged now"
     },
     "previewTitle": "Seller notice preview (sent automatically)",
     "changedBy": "by admin #{id}",
     "changedOn": "changed {date}",
-    "payNote": "Buyers pay no extra amount. Deducted from seller settlement by payment method."
+    "payNote": "Buyers pay no extra amount. Deducted from seller settlement by payment method.",
+    "payDeduct": "Deducted from seller settlement by payment method."
   },
   "productDelete": {
     "open": "Delete",
@@ -3259,74 +3260,21 @@
       }
     },
     "status": {
-      "PENDING": "Payment pending",
+      "PENDING_PAYMENT": "Awaiting payment",
       "PAID": "Paid",
       "PREPARING": "Preparing",
       "SHIPPED": "Shipped",
       "DELIVERED": "Delivered",
       "CONFIRMED": "Confirmed",
-      "RETURNED": "Returned",
-      "SETTLED": "Settled",
+      "CANCELLED": "Cancelled",
       "UNKNOWN": "Other",
-      "PENDING_PAYMENT": "Awaiting payment",
-      "CANCELLED": "Cancelled"
+      "PENDING": "Payment pending",
+      "RETURNED": "Returned",
+      "SETTLED": "Settled"
     },
     "placeholder": {
       "title": "Coming soon",
       "body": "This screen is part of the next seller center release."
-    },
-    "orders": {
-      "tabs": {
-        "paid": "Paid",
-        "invoice": "Preparing",
-        "shipped": "Shipped",
-        "delivered": "Delivered",
-        "cancels": "Cancel requests"
-      },
-      "colSelect": "Select",
-      "colOrderNo": "Order",
-      "colItems": "Items / option",
-      "colQty": "Qty",
-      "colAmount": "Amount (KRW)",
-      "colStatus": "Status",
-      "colTracking": "Tracking",
-      "noTracking": "-",
-      "selectRow": "Select order {id}",
-      "soldOut": "Sold-out cancel",
-      "soldOutTitle": "Cancel as sold out",
-      "soldOutBody": "Cancel {count} selected order(s) as sold out. Buyers get a full refund right away, and used coupons and points are restored.",
-      "soldOutConfirm": "Cancel as sold out",
-      "close": "Close",
-      "confirm": "Confirm orders ({count})",
-      "loadError": "Could not load orders.",
-      "retry": "Retry",
-      "empty": "No orders here.",
-      "more": "Load more"
-    },
-    "invoice": {
-      "save": "Save tracking ({count})",
-      "empty": "No orders in preparation.",
-      "colCarrier": "Carrier code",
-      "colTracking": "Tracking no.",
-      "colResult": "Result",
-      "invalid": {
-        "carrier": "Carrier code: lowercase letters, digits or _, 2-32 characters",
-        "tracking": "Tracking no.: letters, digits or hyphens, 4-40 characters"
-      },
-      "rejected": "Not saved · {code}"
-    },
-    "cancels": {
-      "loadError": "Could not load cancel requests.",
-      "empty": "No cancel requests to handle.",
-      "colRequestedAt": "Requested",
-      "colReason": "Reason code",
-      "approve": "Approve (refund)",
-      "reject": "Reject"
-    },
-    "batch": {
-      "done": "{count} done.",
-      "failed": "{count} could not be processed.",
-      "rowError": "Order {id} · {code}"
     },
     "chat": {
       "title": "Chat & claims",
@@ -3586,6 +3534,130 @@
       "colCommission": "Commission",
       "colPgFee": "Payment fee",
       "colNet": "Net"
+    },
+    "registration": {
+      "title": "Register product",
+      "stepsLabel": "Registration steps",
+      "steps": {
+        "basic": "Basic info",
+        "options": "Options",
+        "measure": "Measurements",
+        "labelling": "Required labels",
+        "images": "Images",
+        "translate": "Translation",
+        "exposure": "Listing info"
+      },
+      "footer": {
+        "prev": "Back",
+        "next": "Next"
+      },
+      "categoryError": "Could not load categories.",
+      "attributeError": "Could not load required labels.",
+      "basic": {
+        "titleLabel": "Product name",
+        "titlePlaceholder": "e.g. (Restock) Boxy short wool jacket",
+        "titleHelp": "Translated to English on save",
+        "brandLabel": "Brand",
+        "categoryLabel": "Category",
+        "categoryPlaceholder": "Choose a category",
+        "descriptionLabel": "Description",
+        "problem": {
+          "title": "Enter a product name.",
+          "titleTooLong": "Product name must be 200 characters or fewer.",
+          "descriptionTooLong": "Description must be 10,000 characters or fewer.",
+          "category": "Choose a category.",
+          "brandTooLong": "Brand must be 100 characters or fewer."
+        }
+      },
+      "options": {
+        "title": "Options (size · colour · stock)",
+        "help": "Enter sizes as Korean sizes, e.g. 55, 66, FREE",
+        "size": "Size",
+        "color": "Colour",
+        "stock": "Stock",
+        "add": "Add option",
+        "remove": "Remove",
+        "problem": {
+          "empty": "Add at least one option.",
+          "size": "Enter a size (16 characters or fewer).",
+          "color": "Enter a colour (32 characters or fewer).",
+          "stock": "Stock must be a whole number of 0 or more.",
+          "duplicate": "The same size and colour appear twice."
+        }
+      },
+      "measure": {
+        "title": "Measurements (cm)",
+        "help": "Enter chest and length for every size. Shown to buyers in cm.",
+        "noSizes": "Add sizes in the options step first.",
+        "chest": "Chest",
+        "waist": "Waist",
+        "length": "Length",
+        "missing": "Sizes missing measurements: {sizes}. Chest and length are required."
+      },
+      "labelling": {
+        "title": "Required labels (cosmetics)",
+        "help": "Labels this category requires. You cannot continue while a required field is blank.",
+        "missing": "{count} required field(s) still blank.",
+        "choose": "Choose",
+        "bool": {
+          "true": "Yes",
+          "false": "No"
+        }
+      },
+      "pending": "The image step opens in the next PR."
+    },
+    "orders": {
+      "tabs": {
+        "paid": "Paid",
+        "invoice": "Preparing",
+        "shipped": "Shipped",
+        "delivered": "Delivered",
+        "cancels": "Cancel requests"
+      },
+      "colSelect": "Select",
+      "colOrderNo": "Order",
+      "colItems": "Items / option",
+      "colQty": "Qty",
+      "colAmount": "Amount (KRW)",
+      "colStatus": "Status",
+      "colTracking": "Tracking",
+      "noTracking": "-",
+      "selectRow": "Select order {id}",
+      "soldOut": "Sold-out cancel",
+      "soldOutTitle": "Cancel as sold out",
+      "soldOutBody": "Cancel {count} selected order(s) as sold out. Buyers get a full refund right away, and used coupons and points are restored.",
+      "soldOutConfirm": "Cancel as sold out",
+      "close": "Close",
+      "confirm": "Confirm orders ({count})",
+      "loadError": "Could not load orders.",
+      "retry": "Retry",
+      "empty": "No orders here.",
+      "more": "Load more"
+    },
+    "invoice": {
+      "save": "Save tracking ({count})",
+      "empty": "No orders in preparation.",
+      "colCarrier": "Carrier code",
+      "colTracking": "Tracking no.",
+      "colResult": "Result",
+      "invalid": {
+        "carrier": "Carrier code: lowercase letters, digits or _, 2-32 characters",
+        "tracking": "Tracking no.: letters, digits or hyphens, 4-40 characters"
+      },
+      "rejected": "Not saved · {code}"
+    },
+    "cancels": {
+      "loadError": "Could not load cancel requests.",
+      "empty": "No cancel requests to handle.",
+      "colRequestedAt": "Requested",
+      "colReason": "Reason code",
+      "approve": "Approve (refund)",
+      "reject": "Reject"
+    },
+    "batch": {
+      "done": "{count} done.",
+      "failed": "{count} could not be processed.",
+      "rowError": "Order {id} · {code}"
     },
     "apply": {
       "title": "Seller application",
