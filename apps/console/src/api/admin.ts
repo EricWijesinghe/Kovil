@@ -8,7 +8,7 @@ import type {
   AdminOrderDetail, AdminOrderItem, ExceptionRefundBody, Me, PgCancelCheck, Page, PaymentExceptionRow, PaymentRefunds, Payout, VirtualAccountRow, PayoutStatus, ReconciliationReport, WeeklyStatement, ReviewDetail, ReviewItem, SellerItem, SettingItem,
   PasskeyRegistrationOptions, RecoveryCodes, StaffSession, TotpSetup,
   TrackingAnomalyItem, TrackingAnomalyType,
-  FeeChangeResult, FeeVersion, PaymentFee, PaymentFeeMethod,
+  FeeChangeResult, FeeVersion, PaymentFee, PaymentFeeMethod, PgContractRate,
 } from "./types";
 
 /** Order search filters; empty values are dropped from the query string. */
@@ -21,7 +21,17 @@ export type OrderSearch = {
 };
 
 const toMe = (m: AdminMeDto): Me => ({ id: m.id, displayName: m.displayName, role: primaryRole(m.roles ?? []), mfaEnrolled: m.mfaEnrolled });
-const toUser = (u: AdminUserDto): AdminUser => ({ id: u.id, displayName: u.displayName, phoneMasked: u.phoneMasked, role: primaryRole(u.roles ?? []), status: u.status });
+const toUser = (u: AdminUserDto): AdminUser => ({
+  id: u.id,
+  displayName: u.displayName,
+  phoneMasked: u.phoneMasked,
+  emailMasked: u.emailMasked ?? null,
+  role: primaryRole(u.roles ?? []),
+  status: u.status,
+  twoFactorEnabled: u.twoFactorEnabled ?? false,
+  lastAction: u.lastAction ?? null,
+  lastActionAt: u.lastActionAt ?? null,
+});
 const toIso = (date: string | undefined): string | undefined => (date ? new Date(date).toISOString() : undefined);
 
 /** Critical keys answer 202 with a ChangeRequest; non-critical answer 200 with a SystemSetting. */
@@ -36,7 +46,8 @@ const adopt = (session: StaffSession): StaffSession => {
 
 export const createAdminApi = (api: ApiClient) => ({
   me: () => api.get<AdminMeDto>("/v1/admin/me").then(toMe),
-  challenge: (email: string) => api.send<LoginChallenge>("POST", "/v1/admin/auth/challenge", { email }),
+  challenge: (email: string, turnstileToken: string) =>
+    api.send<LoginChallenge>("POST", "/v1/admin/auth/challenge", { email, turnstileToken }),
   passkeyVerify: (challengeId: string, credential: unknown) =>
     api.send<StaffSession>("POST", "/v1/admin/auth/passkey", { challengeId, credential }).then(adopt),
   totpVerify: (challengeId: string, code: string) =>
@@ -99,6 +110,7 @@ export const createAdminApi = (api: ApiClient) => ({
   changeCommissionFee: (body: { categoryId: number | null; rateBp: number; effectiveFrom?: string | undefined }, stepUpToken?: string) =>
     api.send<FeeChangeResult>("POST", "/v1/admin/fee-policies/commission", body, stepUpHeaders(stepUpToken)),
   feePaymentMethods: () => api.get<PaymentFee[]>("/v1/admin/fee-policies/payment-methods"),
+  feePgContractRate: () => api.get<PgContractRate>("/v1/admin/fee-policies/pg-contract-rate"),
   changePaymentFee: (body: { method: PaymentFeeMethod; rateBp: number; effectiveFrom?: string | undefined }, stepUpToken?: string) =>
     api.send<FeeChangeResult>("POST", "/v1/admin/fee-policies/payment-methods", body, stepUpHeaders(stepUpToken)),
   proposePayoutBatch: () => api.send<{ batchId: string; proposed: number }>("POST", "/v1/admin/payouts/batches"),

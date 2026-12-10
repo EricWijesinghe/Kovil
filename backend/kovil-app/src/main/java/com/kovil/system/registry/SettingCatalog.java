@@ -44,7 +44,7 @@ public final class SettingCatalog {
           integer("otp.maxPerHour", 5, 1, 1000).crit().dir(UP),
           json("otp.allowedCountryCodes", "[82]").crit().dir(UP),
           integer("otp.globalMaxPerHour", 3000, 1, 100_000).crit().dir(UP),
-          integer("orders.unpaidTtlMinutes", 30, 5, 1440).crit().dir(DOWN),
+          integer("orders.unpaidTtlMinutes", 15, 5, 1440).crit().dir(DOWN),
           integer("orders.maxOpenPerUser", 3, 1, 100).crit().dir(UP),
           integer("orders.auto_confirm_days", 7, 0, 90),
           integer("pricing.reference_window_days", 30, 1, 365),
@@ -270,6 +270,9 @@ public final class SettingCatalog {
           text("integrations.google_login.client_id", "", 128).crit(),
           bool("integrations.apple_login.enabled", false).crit(),
           text("integrations.apple_login.client_id", "", 128).crit(),
+          // PG contract rate in basis points as digits; "" = not set (fee screen shows "-").
+          // Non-secret. Preferred write path: fee-policy endpoint (FEE_POLICY_MANAGE).
+          text("fees.pg.tossContractRateBp", "", 4).in("integrations").pattern("^$|^[0-9]{1,4}$"),
 
           // 2.19 retention, privacy, observability
           integer("data.retention.logs_days", 90, 7, 730).crit().dir(UP),
@@ -328,6 +331,13 @@ public final class SettingCatalog {
           2,
           "ip_reuse_high",
           5);
+
+  /**
+   * Keys whose every write also needs this fee authority and a fresh step-up (fee endpoint is the
+   * primary path).
+   */
+  public static final java.util.Map<String, String> FEE_MANAGED =
+      java.util.Map.of("fees.pg.tossContractRateBp", "settlement:fee:manage");
 
   public static final List<SettingSpec> ALL =
       java.util.stream.Stream.concat(DEFS.stream(), families().stream()).map(Def::build).toList();

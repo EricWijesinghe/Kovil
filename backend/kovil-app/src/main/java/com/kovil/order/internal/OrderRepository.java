@@ -14,8 +14,10 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -288,6 +290,28 @@ class OrderRepository {
         .list();
   }
 
+  /**
+   * Take rates snapshotted on each seller settlement line of the order, keyed by seller order id.
+   */
+  Map<UUID, FeeRates> settlementRates(UUID orderId) {
+    return jdbc
+        .sql(
+            "SELECT seller_order_id, commission_rate_bp, pg_fee_rate_bp FROM seller_settlement"
+                + " WHERE order_id = :oid AND commission_rate_bp IS NOT NULL")
+        .param("oid", orderId)
+        .query(
+            (rs, n) ->
+                Map.entry(
+                    rs.getObject("seller_order_id", UUID.class),
+                    new FeeRates(rs.getInt("commission_rate_bp"), rs.getInt("pg_fee_rate_bp"))))
+        .list()
+        .stream()
+        .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+  }
+
+  /** Basis-point take rates of one seller settlement line. */
+  record FeeRates(int commissionRateBp, int pgFeeRateBp) {}
+
   Optional<SellerOrderRow> lockSellerOrder(UUID id, long sellerId) {
     return jdbc.sql(
             "SELECT "
@@ -448,6 +472,28 @@ class OrderRepository {
   }
 
   /** Unpaid orders whose reservation is still live: candidates for resuming payment. */
+  /**
+   * Serialises checkouts per buyer for the rest of the transaction, so the open-order count below
+   * cannot be raced past its limit by two concurrent requests.
+   */
+  void lockBuyerCheckout(long buyerId) {
+    jdbc.sql("SELECT 1 FROM (SELECT pg_advisory_xact_lock(:b)) AS l")
+        .param("b", buyerId)
+        .query(Integer.class)
+        .single();
+  }
+
+  /** Unpaid orders whose hold has not lapsed yet: the ones that still block stock. */
+  long countOpenPending(long buyerId, Instant now) {
+    return jdbc.sql(
+            "SELECT count(*) FROM orders WHERE buyer_id = :buyer AND status = 'PENDING_PAYMENT'"
+                + " AND reservation_expires_at > :now")
+        .param("buyer", buyerId)
+        .param("now", Timestamp.from(now))
+        .query(Long.class)
+        .single();
+  }
+
   List<OrderRow> pendingForBuyer(long buyerId, Instant now, int limit) {
     return jdbc.sql(
             "SELECT "
