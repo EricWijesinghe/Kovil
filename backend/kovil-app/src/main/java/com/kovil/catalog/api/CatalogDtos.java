@@ -132,6 +132,7 @@ public final class CatalogDtos {
       String originalDescription,
       List<String> originalImages,
       boolean originalAvailable,
+      String modelInfo,
       Cosmetics cosmetics) {}
 
   /**
@@ -162,6 +163,7 @@ public final class CatalogDtos {
       String version,
       Instant updatedAt,
       String takedownReason,
+      String modelInfo,
       Instant createdAt,
       Instant takenDownAt,
       long openOrderCount,
@@ -180,7 +182,8 @@ public final class CatalogDtos {
       String originCountry,
       List<VariantDraft> variants,
       List<SizeRow> sizeChart,
-      List<String> images) {}
+      List<String> images,
+      String modelInfo) {}
 
   /**
    * Standard colour choice. Null code with null name clears the colour; a free name needs a code
@@ -199,7 +202,8 @@ public final class CatalogDtos {
       ColorChoice color,
       List<String> images,
       String brand,
-      String fit) {}
+      String fit,
+      String modelInfo) {}
 
   /**
    * Seller edit of one language's product text. Null keeps; blank reverts that field to machine

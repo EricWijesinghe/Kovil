@@ -131,6 +131,7 @@ export default function CheckoutScreen() {
         <SellerCheckoutBlock key={seller.sellerId} seller={seller} />
       ))}
       <DeliveryMemoBlock codes={memo.codes} entrance={memo.entrance} onChange={(next) => { idemKey.current = newIdempotencyKey(); setMemo(next); }} />
+      <Txt variant="caption" faint>{t("shop.intermediary")}</Txt>
       <Press onPress={() => setCouponSheetOpen(true)} accessibilityRole="button" accessibilityLabel={t("promo.checkout.applyTitle")}>
         <GlassCard>
           <Row

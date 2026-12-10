@@ -33,6 +33,7 @@ export interface SellerProductDraft {
   variants: { size: string; color: string; stock: number }[];
   sizeChart?: SizeRow[];
   images?: string[];
+  modelInfo?: string;
 }
 
 export interface SellerProductRef {
@@ -82,6 +83,8 @@ export interface SellerProductPatch {
   variants?: { size: string; color: string; stock: number }[];
   sizeChart?: SizeRow[];
   images?: string[];
+  /** Empty string clears it. */
+  modelInfo?: string;
   color?: ColorChoice;
 }
 

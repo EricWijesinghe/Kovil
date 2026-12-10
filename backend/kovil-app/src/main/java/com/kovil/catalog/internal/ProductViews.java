@@ -51,6 +51,7 @@ class ProductViews {
         String.valueOf(r.version()),
         r.updatedAt(),
         r.takedownReason(),
+        r.modelInfo(),
         r.createdAt(),
         r.takenDownAt(),
         r.status() == ProductStatus.TAKEN_DOWN ? products.openSellerOrderCount(r.id()) : 0L,

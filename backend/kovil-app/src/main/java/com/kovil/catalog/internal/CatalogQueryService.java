@@ -144,6 +144,7 @@ public class CatalogQueryService {
         core.originalDescription(),
         images.stream().map(CatalogQueryRepository.ImageView::url).toList(),
         core.textTranslated() || imagesTranslated,
+        core.modelInfo(),
         core.cosmetics());
   }
 

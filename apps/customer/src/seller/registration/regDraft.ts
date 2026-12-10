@@ -44,6 +44,8 @@ export interface RegDraft {
   skinTypes: string[];
   /** s-reg-3: Korean sizes with cm measurements (saved with the draft PATCH and create). */
   sizeChart: SizeRow[];
+  /** Model height and worn size, shown on the product page while there are no reviews. */
+  modelInfo: string;
   /** Standard colour code (empty when the free name matches none) and the seller's free name. */
   colorCode: string;
   colorName: string;
@@ -65,7 +67,7 @@ export const emptyCosmetic: Record<CosmeticKey, string> = {
 
 export const emptyRegDraft: RegDraft = {
   title: "", priceKrw: 0, description: "", categoryId: "", categorySlug: "", brand: "", fit: "regular",
-  exposure: emptyExposure, tags: [], cosmetic: emptyCosmetic, skinTypes: [], sizeChart: [], colorCode: "", colorName: "",
+  exposure: emptyExposure, tags: [], cosmetic: emptyCosmetic, skinTypes: [], sizeChart: [], modelInfo: "", colorCode: "", colorName: "",
   photos: [], sizes: [], colors: [], stock: {},
 };
 
@@ -106,6 +108,7 @@ const toPatch = (d: RegDraft): SellerProductPatch => {
     description: d.description,
     images: d.photos,
     sizeChart: d.sizeChart,
+    modelInfo: d.modelInfo.trim(),
     color: toColorChoice(d),
     ...(variants.length > 0 ? { variants } : {}),
   };
@@ -137,6 +140,7 @@ export async function saveRegDraft(token: string | undefined, productId: string 
   const body: SellerProductDraft = {
     title: d.title.trim(), brand: d.brand.trim(), categoryId: d.categoryId, priceKrw: d.priceKrw,
     fit: d.fit, description: d.description, variants: buildVariants(d), sizeChart: d.sizeChart, images: d.photos,
+    ...(d.modelInfo.trim() ? { modelInfo: d.modelInfo.trim() } : {}),
   };
   return (await createSellerDraft(token, body, idempotencyKey)).id;
 }

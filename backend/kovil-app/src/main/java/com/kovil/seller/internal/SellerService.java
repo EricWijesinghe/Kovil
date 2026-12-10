@@ -19,6 +19,7 @@ import com.kovil.seller.api.SellerDtos.SellerQualityMetrics;
 import com.kovil.seller.api.SellerDtos.WarningEntry;
 import com.kovil.seller.api.SellerIdentityView;
 import com.kovil.seller.api.SellerRequestSubmitted;
+import com.kovil.seller.api.SellerStoreDtos.StoreSettingsView;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.web.CursorCodec;
 import com.kovil.shared.web.CursorPage;
@@ -49,12 +50,17 @@ public class SellerService implements SellerApi {
   private final SellerRepository repo;
   private final SellerCrypto crypto;
   private final ApplicationEventPublisher events;
+  private final StoreSettingsRepository store;
 
   public SellerService(
-      SellerRepository repo, SellerCrypto crypto, ApplicationEventPublisher events) {
+      SellerRepository repo,
+      SellerCrypto crypto,
+      ApplicationEventPublisher events,
+      StoreSettingsRepository store) {
     this.repo = repo;
     this.crypto = crypto;
     this.events = events;
+    this.store = store;
   }
 
   @Override
@@ -271,6 +277,7 @@ public class SellerService implements SellerApi {
         sales,
         mask(regNo),
         crypto.open(p.identity().contact()),
+        store.find(p.userId()).map(StoreSettingsView::alimtalkPhone).orElse(""),
         address(p.identity()));
   }
 

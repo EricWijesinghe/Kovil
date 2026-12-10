@@ -48,7 +48,7 @@ class SellerIdentityIT extends PostgresIntegrationTest {
     crypto =
         new SellerCrypto(new FieldCipher(new LocalDataKeyProvider(props)), new BlindIndex(props));
     repo = new SellerRepository(jdbc);
-    service = new SellerService(repo, crypto, event -> {});
+    service = new SellerService(repo, crypto, event -> {}, new StoreSettingsRepository(jdbc));
   }
 
   @Test

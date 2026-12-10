@@ -10,4 +10,5 @@ public record SellerIdentityView(
     String mailOrderNo,
     String businessNo,
     String contact,
+    String phone,
     String address) {}

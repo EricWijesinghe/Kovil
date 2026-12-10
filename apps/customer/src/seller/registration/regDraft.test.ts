@@ -40,6 +40,14 @@ describe("saveRegDraft", () => {
     expect(api.updateSellerProduct).toHaveBeenCalledTimes(1);
     expect(api.createSellerDraft).not.toHaveBeenCalled();
   });
+
+  it("sends the trimmed model info on create and PATCH (zero-review product page)", async () => {
+    const d = { ...full, modelInfo: " 182cm, wears L " };
+    await saveRegDraft("tok", null, d, "k");
+    expect(api.createSellerDraft).toHaveBeenCalledWith("tok", expect.objectContaining({ modelInfo: "182cm, wears L" }), "k");
+    await saveRegDraft("tok", "p-1", d, "k");
+    expect(api.updateSellerProduct).toHaveBeenCalledWith("tok", "p-1", expect.objectContaining({ modelInfo: "182cm, wears L" }));
+  });
 });
 
 describe("submitRegistration", () => {

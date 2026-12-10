@@ -76,7 +76,7 @@ class ProductSellerServiceBrandFitTest {
   }
 
   private static ProductPatch patch(String brand, String fit) {
-    return new ProductPatch(null, null, null, null, null, null, null, null, brand, fit);
+    return new ProductPatch(null, null, null, null, null, null, null, null, brand, fit, null);
   }
 
   private static ProductRow row(UUID publicId) {
@@ -98,6 +98,7 @@ class ProductSellerServiceBrandFitTest {
         "ko",
         null,
         Instant.EPOCH,
+        null,
         null,
         Instant.EPOCH,
         null);

@@ -40,6 +40,9 @@ import { HeartButton } from "../../../src/likes/HeartButton";
 import { StockAlertButton } from "../../../src/likes/StockAlertButton";
 import { ProductGallery } from "../../../src/product/ProductGallery";
 import { SellerBlock } from "../../../src/product/SellerBlock";
+import { ZeroReviewSpecs } from "../../../src/product/ZeroReviewSpecs";
+import { SellerInfoRow } from "../../../src/product/SellerInfoRow";
+import { MeasurementNote } from "../../../src/product/MeasurementNote";
 import { StickyBuyBar } from "../../../src/product/StickyBuyBar";
 import { signInHref } from "../../../src/auth/signInHref";
 import { ProductBadges } from "../../../src/product/ProductBadges";
@@ -211,6 +214,7 @@ export default function ProductScreen() {
           </Txt>
           {!canBuy ? <StockAlertButton productId={p.id} token={token} /> : null}
           <SizeChartSheet rows={p.sizeChart} refs={p.sizeReference} />
+          <MeasurementNote sizeChart={p.sizeChart} />
         </GlassCard>
         <GlassSheet visible={optionOpen} onClose={() => setOptionOpen(false)}>
           <VariantPicker
@@ -230,12 +234,14 @@ export default function ProductScreen() {
           showOriginal={showOriginal}
           onToggleOriginal={() => setShowOriginal((v) => !v)}
         />
+        <ZeroReviewSpecs productId={p.id} locale={locale} sizeChart={p.sizeChart} modelInfo={p.modelInfo} />
         <ReviewsSection productId={p.id} />
         <QnaSection productId={p.id} />
         <YouMayAlsoLike productId={p.id} locale={locale} onOpen={(pid) => router.push(`/product/${pid}`)} />
         <Txt variant="caption" dim>
           {t("shop.fitLabel")}: {t(`shop.fit.${p.fit}`)}
         </Txt>
+        <SellerInfoRow seller={p.seller} />
       </Screen>
       <ProductCouponSheet
         visible={couponsOpen}

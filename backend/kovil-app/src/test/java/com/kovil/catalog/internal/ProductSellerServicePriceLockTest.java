@@ -62,6 +62,7 @@ class ProductSellerServicePriceLockTest {
         null,
         Instant.EPOCH,
         null,
+        null,
         Instant.EPOCH,
         null);
   }
