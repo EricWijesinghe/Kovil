@@ -47,7 +47,7 @@ import { ProductDetails } from "../../../src/product/ProductDetails";
 import { ShareSheet } from "../../../src/share/ShareSheet";
 import { WEB_ORIGIN, buildShareUrl } from "../../../src/share/shareUrl";
 
-// Buy bar: 8pt rhythm, one-line shipping copy, flat dock (~72px) plus safe area and 40px breathing room.
+// Buy bar: 8pt rhythm, one-line shipping copy, ~72px pill plus 16px dock inset and 40px breathing room.
 const BUY_BAR_CLEARANCE = 128;
 import { stockState } from "../../../src/product/stock";
 
@@ -124,6 +124,13 @@ export default function ProductScreen() {
     setTimeout(() => setAdded(false), ADDED_MS);
   };
 
+  /** Buy now: checks out this variant alone via the checkout screen; the server cart is not touched. */
+  const buyNow = () => {
+    if (!variant) return;
+    const href = `/(shop)/checkout?buyNowSku=${encodeURIComponent(variant.id)}&buyNowQty=1`;
+    router.push((token ? href : signInHref(href)) as never);
+  };
+
   // The referral code is optional: a failed lookup shares the plain product link.
   const openShare = () => {
     setShareOpen(true);
@@ -180,6 +187,13 @@ export default function ProductScreen() {
           <SellerBlock seller={p.seller} storeId={storeId} token={token ?? null} />
           <FitSummary productId={p.id} locale={locale} />
           <SizeRecommendationBadge productId={p.id} locale={locale} />
+          <Button
+            kind="glass"
+            label={added ? t("shop.added") : t("shop.addToCart")}
+            onPress={add}
+            disabled={!canBuy}
+          />
+          <HeartButton productId={p.id} token={token} soldOut={allSoldOut} />
         </GlassCard>
         <GlassCard>
           <Button
@@ -233,10 +247,10 @@ export default function ProductScreen() {
         priceKrw={p.priceKrw}
         compareAtKrw={p.compareAtKrw}
         shippingKrw={p.shippingKrw}
-        state={{ canBuy, added, soldOut: !canBuy }}
-        onAdd={add}
+        state={{ canBuy }}
+        onBuyNow={buyNow}
         heart={<HeartButton productId={p.id} token={token} soldOut={allSoldOut} />}
-        onAsk={() => router.push(token ? `/(shop)/qna/ask/${p.id}` : signInHref(`/(shop)/qna/ask/${p.id}`))}
+        onAsk={() => router.push((token ? `/(shop)/qna/ask/${p.id}` : signInHref(`/(shop)/qna/ask/${p.id}`)) as never)}
       />
       <Toast message={toast} onDone={hideToast} action={{ label: t("shop.viewCart"), onPress: () => router.push("/(shop)/(tabs)/cart") }} />
     </View>

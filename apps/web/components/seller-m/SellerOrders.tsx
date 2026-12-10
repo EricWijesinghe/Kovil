@@ -8,6 +8,8 @@ import { listAllSellerOrders, type SellerOrder } from "@/lib/seller/mobile/api";
 import { filterOrders, formatDeadline, ORDER_TABS, type OrderTabKey } from "@/lib/seller/mobile/orders";
 import { isUnshipped } from "@/lib/seller/mobile/today";
 import { ConfirmOrderButton } from "./ConfirmOrderButton";
+import { SellerCancelRequests } from "./SellerCancelRequests";
+import { SellerOrderActions } from "./SellerOrderActions";
 
 type ListState =
   | { status: "loading" }
@@ -57,6 +59,12 @@ export function SellerOrders({ locale, initialTab = "new" }: { locale: Locale; i
     });
   }
 
+  function onOrderChanged(updated: SellerOrder) {
+    setState((prev) =>
+      prev.status === "ready" ? { status: "ready", orders: prev.orders.map((o) => (o.id === updated.id ? updated : o)) } : prev,
+    );
+  }
+
   function onConfirmed(ids: string[]) {
     const done = new Set(ids);
     setState((prev) =>
@@ -89,6 +97,7 @@ export function SellerOrders({ locale, initialTab = "new" }: { locale: Locale; i
         placeholder={t(locale, "seller.orders.search")}
         aria-label={t(locale, "seller.orders.search")}
       />
+      <SellerCancelRequests locale={locale} />
       <div className="k-seller-tabs-status" role="tablist">
         {ORDER_TABS.map((item) => (
           <button
@@ -151,6 +160,7 @@ export function SellerOrders({ locale, initialTab = "new" }: { locale: Locale; i
                 ) : null}
               </span>
               <span className="k-seller-row-amount">{formatKrw(order.subtotalKrw, locale)}</span>
+              <SellerOrderActions locale={locale} order={order} onChanged={onOrderChanged} />
             </li>
           );
         })}

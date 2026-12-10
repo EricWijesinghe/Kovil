@@ -12,6 +12,8 @@ export interface ChatMessageView {
   /** Photos in display order (C-33); url is a short-lived signed GET, null while not READY. */
   photos: ChatPhotoView[];
   createdAt: string;
+  /** Kovil admin reply in an escalated thread (C-34): shown with the black Kovil label. */
+  fromAdmin: boolean;
 }
 
 export interface ChatPhotoView {
@@ -58,3 +60,19 @@ export const sendChatMessage = (token: string | undefined, threadId: string, bod
 /** Opens (or re-opens) the buyer-seller thread; an order id ties the thread to that order (claim chat, C-31). */
 export const openChatThread = (token: string | undefined, sellerId: number, productId?: number, orderId?: string) =>
   apiRequest<ChatThreadView>("/v1/chat/threads", { method: "POST", body: { sellerId, productId, orderId }, ...auth(token) });
+
+// Mirrors openapi.yaml QuickReplyView (S-26): the seller's saved replies, owner-scoped.
+export interface QuickReplyView {
+  id: string;
+  body: string;
+  createdAt: string;
+}
+
+export const listQuickReplies = (token: string | undefined) =>
+  apiRequest<QuickReplyView[]>("/v1/seller/quick-replies", auth(token));
+
+export const addQuickReply = (token: string | undefined, body: string) =>
+  apiRequest<QuickReplyView>("/v1/seller/quick-replies", { method: "POST", body: { body }, ...auth(token) });
+
+export const deleteQuickReply = (token: string | undefined, id: string) =>
+  apiRequest<void>(`/v1/seller/quick-replies/${enc(id)}`, { method: "DELETE", ...auth(token) });

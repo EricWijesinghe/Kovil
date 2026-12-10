@@ -10,6 +10,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.kovil.audit.AuditWriter;
+import com.kovil.payment.api.GatewayPayment;
 import com.kovil.payment.api.PaymentGateway;
 import com.kovil.payment.api.PaymentGatewayUnavailableException;
 import com.kovil.payment.api.PaymentRejectedException;
@@ -60,7 +61,32 @@ class PaymentRefundSettlerTest {
     settler.settle(REFUND);
 
     verify(gateway).cancel("pk_1", "RETURN", 10_000L, REFUND, null);
-    verify(repository).markRefundDone(REFUND);
+    verify(repository).markRefundDone(REFUND, null);
+  }
+
+  @Test
+  void settledRefundKeepsThePgCancelApprovalNo() {
+    pendingRefund();
+    when(gateway.cancel("pk_1", "RETURN", 10_000L, REFUND, null))
+        .thenReturn(
+            new GatewayPayment(
+                "pk_1",
+                UUID.randomUUID(),
+                "DONE",
+                10_000L,
+                "CARD",
+                null,
+                null,
+                null,
+                null,
+                null,
+                "APV-42",
+                null,
+                null));
+
+    settler.settle(REFUND);
+
+    verify(repository).markRefundDone(REFUND, "APV-42");
   }
 
   @Test
@@ -72,7 +98,7 @@ class PaymentRefundSettlerTest {
 
     settler.settle(REFUND);
 
-    verify(repository, never()).markRefundDone(any());
+    verify(repository, never()).markRefundDone(any(), any());
     verify(repository, never()).failRefund(any(), any(), any(long.class));
   }
 
@@ -87,7 +113,7 @@ class PaymentRefundSettlerTest {
     settler.settle(REFUND);
 
     verify(repository).failRefund(REFUND, PAYMENT, 10_000L);
-    verify(repository, never()).markRefundDone(any());
+    verify(repository, never()).markRefundDone(any(), any());
   }
 
   @Test

@@ -74,7 +74,8 @@ class CheckoutShippingTest {
             mock(PaymentApi.class),
             mock(PointsRedemptionRule.class),
             shipping,
-            Clock.fixed(NOW, ZoneOffset.UTC));
+            Clock.fixed(NOW, ZoneOffset.UTC),
+            limit -> 3L);
   }
 
   @Test

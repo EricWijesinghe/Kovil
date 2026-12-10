@@ -7,11 +7,11 @@ export type TodayCounts = {
   trackingMissing: number;
   chats: number;
   claims: number;
-  cancelRequests: number | null;
+  cancelRequests: number;
   deletedProducts: number;
 };
 
-export type TodayInputs = { claims: number; chats: number; deletedProducts: number };
+export type TodayInputs = { claims: number; chats: number; deletedProducts: number; cancelRequests: number };
 
 export const DEADLINE_WINDOW_MS = 24 * 60 * 60 * 1000;
 
@@ -42,7 +42,7 @@ export function countToday(orders: readonly SellerOrder[], inputs: TodayInputs, 
     trackingMissing: orders.filter((o) => o.status === "PREPARING" && o.shipment === null).length,
     chats: inputs.chats,
     claims: inputs.claims,
-    cancelRequests: null,
+    cancelRequests: inputs.cancelRequests,
     deletedProducts: inputs.deletedProducts,
   };
 }

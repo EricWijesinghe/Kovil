@@ -62,6 +62,16 @@ public class SessionService {
     return session;
   }
 
+  /**
+   * ADR-063 bootstrap: a short access token scoped to TOTP enrollment and logout. No refresh token
+   * is issued, so it cannot be renewed; the sid names no family.
+   */
+  AuthDtos.Session startEnrollment(UserAccount user, ClientInfo info) {
+    String access = tokens.issueEnrollment(user.publicId(), Ids.newUuidV7());
+    events.record(user.id(), LoginEvents.Method.EMAIL_OTP, LoginEvents.Outcome.SUCCESS, info);
+    return new AuthDtos.Session(access, null, UserDtos.toMe(user, null));
+  }
+
   public AuthDtos.Session refresh(String raw, ClientInfo info) {
     return rotate(raw, info, null);
   }
@@ -89,7 +99,7 @@ public class SessionService {
     String access =
         tokens.issueAccess(user.publicId(), roles(user), rotated.family(), rotated.audience());
     events.record(user.id(), LoginEvents.Method.REFRESH, LoginEvents.Outcome.SUCCESS, info);
-    return new AuthDtos.Session(access, rotated.nextToken(), UserDtos.toMe(user));
+    return new AuthDtos.Session(access, rotated.nextToken(), UserDtos.toMe(user, null));
   }
 
   public void logout(UUID sessionId) {
@@ -105,7 +115,7 @@ public class SessionService {
       UserAccount user, UUID family, Audience audience, ClientInfo info) {
     String access = tokens.issueAccess(user.publicId(), roles(user), family, audience);
     String refresh = refreshTokens.issue(user.id(), family, audience, info);
-    return new AuthDtos.Session(access, refresh, UserDtos.toMe(user));
+    return new AuthDtos.Session(access, refresh, UserDtos.toMe(user, null));
   }
 
   private static List<Role> roles(UserAccount user) {

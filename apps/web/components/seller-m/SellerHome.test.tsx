@@ -9,6 +9,7 @@ const api = vi.hoisted(() => ({
   listSellerThreads: vi.fn(),
   countSellerReturns: vi.fn(),
   listAllSellerProducts: vi.fn(),
+  listSellerCancelRequests: vi.fn(() => Promise.resolve([])),
 }));
 vi.mock("@/lib/seller/mobile/api", () => api);
 
@@ -61,7 +62,7 @@ describe("SellerHome", () => {
     );
     expect(screen.getByRole("link", { name: "Chats awaiting reply: 1" }).getAttribute("href")).toBe("/en/chat");
     expect(screen.getByLabelText("Claims: 1")).toBeTruthy();
-    expect(screen.getByLabelText("Cancellation requests: Not available yet")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Cancellation requests: 0" }).getAttribute("href")).toBe("/en/seller/orders");
     expect(screen.getByLabelText("Deleted products: 1")).toBeTruthy();
   });
 

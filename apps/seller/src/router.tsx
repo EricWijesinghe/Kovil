@@ -2,8 +2,11 @@ import { createRootRoute, createRoute, createRouter, Navigate, Outlet } from "@t
 import { useAuth } from "./auth";
 import { ChatScreen, ClaimApproveScreen, ClaimRejectScreen, ClaimScreen, ReturnConfirmScreen } from "./screens/chat/ChatScreens";
 import { LoginScreen } from "./screens/Login";
+import { OrdersRoute } from "./screens/OrdersRoute";
 import { PlaceholderScreen } from "./screens/Placeholder";
 import { TodayScreen } from "./screens/Today";
+import { SalesScreen } from "./settlement/SalesScreen";
+import { SettleScreen } from "./settlement/SettleScreen";
 import { SellerShell } from "./ui/SellerShell";
 
 const rootRoute = createRootRoute({ component: Outlet });
@@ -25,11 +28,17 @@ const shellRoute = createRoute({ getParentRoute: () => rootRoute, id: "shell", c
 
 const todayRoute = createRoute({ getParentRoute: () => shellRoute, path: "/", component: TodayScreen });
 
+const salesRoute = createRoute({ getParentRoute: () => shellRoute, path: "/sales", component: SalesScreen });
+
+const settleRoute = createRoute({ getParentRoute: () => shellRoute, path: "/settle", component: SettleScreen });
+
 const placeholderRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: "/soon/$section",
   component: PlaceholderScreen,
 });
+
+const ordersRoute = createRoute({ getParentRoute: () => shellRoute, path: "/orders/$tab", component: OrdersRoute });
 
 /** Chat and claims share one workspace; the claim steps are sub-paths of the thread (prototype s-claim*, s-return-confirm). */
 const chatRoute = createRoute({ getParentRoute: () => shellRoute, path: "/chat", component: ChatScreen });
@@ -55,6 +64,9 @@ const routeTree = rootRoute.addChildren([
   loginRoute,
   shellRoute.addChildren([
     todayRoute,
+    ordersRoute,
+    salesRoute,
+    settleRoute,
     placeholderRoute,
     chatRoute,
     chatThreadRoute,

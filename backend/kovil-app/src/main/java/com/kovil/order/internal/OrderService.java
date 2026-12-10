@@ -11,6 +11,7 @@ import com.kovil.order.api.OrderDtos.AdminSellerOrderItem;
 import com.kovil.order.api.OrderDtos.CancelRequest;
 import com.kovil.order.api.OrderDtos.Order;
 import com.kovil.order.api.OrderDtos.OrderSummary;
+import com.kovil.order.api.OrderDtos.StatusMoment;
 import com.kovil.order.api.OrderEvents.OrderCancelled;
 import com.kovil.order.internal.OrderRepository.CancelRequestRow;
 import com.kovil.order.internal.OrderRows.OrderRow;
@@ -26,6 +27,7 @@ import com.kovil.timedeal.api.TimeDealApi;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import org.springframework.context.ApplicationEventPublisher;
@@ -112,6 +114,13 @@ public class OrderService {
     return CursorPage.of(rows, size, a -> a.id().toString());
   }
 
+  private static Integer rateOrNull(OrderRepository.FeeRates rates, boolean commission) {
+    if (rates == null) {
+      return null;
+    }
+    return commission ? rates.commissionRateBp() : rates.pgFeeRateBp();
+  }
+
   /** A-17 detail panel: totals, seller groups with shipment, and payment receipts. */
   @Transactional(readOnly = true)
   public AdminOrderDetail adminDetail(UUID orderId) {
@@ -119,6 +128,7 @@ public class OrderService {
         repo.findOrder(orderId)
             .orElseThrow(
                 () -> new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Not found"));
+    Map<UUID, OrderRepository.FeeRates> rates = repo.settlementRates(orderId);
     List<AdminSellerOrderItem> sellers =
         repo.sellerOrders(orderId).stream()
             .map(
@@ -129,7 +139,9 @@ public class OrderService {
                         s.status().name(),
                         s.carrierCode(),
                         s.trackingNo(),
-                        s.shippedAt()))
+                        s.shippedAt(),
+                        rateOrNull(rates.get(s.id()), true),
+                        rateOrNull(rates.get(s.id()), false)))
             .toList();
     return new AdminOrderDetail(
         order.id(),
@@ -143,7 +155,8 @@ public class OrderService {
         order.createdAt(),
         order.paidAt(),
         sellers,
-        payments.receiptsForStaff(orderId));
+        payments.receiptsForStaff(orderId),
+        repo.historyRows(orderId).stream().map(h -> new StatusMoment(h.status(), h.at())).toList());
   }
 
   /** Blank search terms are ignored; a present term must match the pattern (no broad scans). */
@@ -216,15 +229,38 @@ public class OrderService {
     repo.decideCancelRequest(request.id(), "APPROVED");
   }
 
+  /**
+   * Spec S-24: a cancel request can be rejected only after the seller shipped, and only by typing
+   * the tracking number on record (the buyer then goes the return route). Before shipment the
+   * seller can only approve.
+   */
   @Transactional
-  public void rejectCancelRequest(long sellerId, UUID requestId) {
-    repo.decideCancelRequest(pendingRequest(sellerId, requestId).id(), "REJECTED");
+  public void rejectCancelRequest(long sellerId, UUID requestId, String trackingNo) {
+    CancelRequestRow request = pendingRequest(sellerId, requestId);
+    List<String> shipped = repo.sellerTrackingNos(request.orderId(), sellerId);
+    if (shipped.isEmpty()) {
+      throw new ApiException(
+          HttpStatus.CONFLICT,
+          ErrorCode.ORDER_STATE_CONFLICT,
+          "A cancel request can only be rejected after shipment; approve it instead");
+    }
+    String typed = trackingNo == null ? "" : trackingNo.trim();
+    if (shipped.stream().noneMatch(t -> t.equalsIgnoreCase(typed))) {
+      throw new ApiException(
+          HttpStatus.UNPROCESSABLE_CONTENT,
+          ErrorCode.VALIDATION_FAILED,
+          "trackingNo must match the tracking number on record");
+    }
+    repo.decideCancelRequest(request.id(), "REJECTED");
   }
 
   @Transactional(readOnly = true)
   public List<CancelRequest> pendingCancelRequests(long sellerId) {
     return repo.pendingCancelRequests(sellerId).stream()
-        .map(r -> new CancelRequest(r.id(), r.orderId(), r.reasonCode(), r.requestedAt()))
+        .map(
+            r ->
+                new CancelRequest(
+                    r.id(), r.orderId(), r.reasonCode(), r.requestedAt(), r.shipped()))
         .toList();
   }
 

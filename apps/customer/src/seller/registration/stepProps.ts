@@ -6,6 +6,8 @@ export type RegDraftSetter = <K extends keyof RegDraft>(key: K, value: RegDraft[
 export interface RegStepProps {
   draft: RegDraft;
   set: RegDraftSetter;
+  /** Server product id once the draft exists; null until the first save creates it. */
+  productId: string | null;
 }
 
 /** Add or remove one value from a multi-select list. Returns a new array. */

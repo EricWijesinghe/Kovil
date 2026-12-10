@@ -46,13 +46,17 @@ public enum EmailTemplateKey {
           REFUND_CERTIFICATE,
           PRODUCT_TAKEN_DOWN,
           COMMISSION_CHANGED,
+          PAYMENT_FEE_CHANGED,
           VIRTUAL_ACCOUNT_REMINDER,
           REFUND_COMPLETED,
           SHIPPING_DELAYED,
           EXCHANGE_SHIPPED,
+          CHAT_ESCALATED,
           RESTOCK_ALERT,
           SELLER_NEW_ORDER,
-          SELLER_SHIP_DEADLINE ->
+          SELLER_SHIP_DEADLINE,
+          FEE_RATE_NOTICE,
+          PURCHASE_AUTO_CONFIRMED ->
           Optional.empty();
     };
   }

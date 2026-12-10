@@ -20,7 +20,7 @@ const order = (
   shipDeadlineAt: options.deadline === undefined ? "2026-12-09T20:00:00Z" : options.deadline,
 });
 
-const none = { claims: 0, chats: 0, deletedProducts: 0 };
+const none = { claims: 0, chats: 0, deletedProducts: 0, cancelRequests: 0 };
 
 describe("countToday", () => {
   it("counts paid orders as new and preparing orders without a tracking number as missing", () => {
@@ -48,14 +48,14 @@ describe("countToday", () => {
     expect(counts.shipDeadline).toBe(2);
   });
 
-  it("passes chats, deleted products and claims through and keeps cancel requests unwired", () => {
-    expect(countToday([], { claims: 4, chats: 2, deletedProducts: 1 }, NOW)).toEqual({
+  it("passes chats, deleted products and claims through and cancel requests", () => {
+    expect(countToday([], { claims: 4, chats: 2, deletedProducts: 1, cancelRequests: 3 }, NOW)).toEqual({
       newOrders: 0,
       shipDeadline: 0,
       trackingMissing: 0,
       chats: 2,
       claims: 4,
-      cancelRequests: null,
+      cancelRequests: 3,
       deletedProducts: 1,
     });
   });

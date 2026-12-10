@@ -7,6 +7,7 @@ import {
   countSellerReturns,
   listAllSellerOrders,
   listAllSellerProducts,
+  listSellerCancelRequests,
   listSellerThreads,
   type SellerOrder,
 } from "@/lib/seller/mobile/api";
@@ -26,7 +27,7 @@ const CARDS: readonly CardDef[] = [
   { key: "trackingMissing", tone: "action", path: "/seller/orders?tab=preparing" },
   { key: "chats", tone: "action", path: "/chat" },
   { key: "claims", tone: "action" },
-  { key: "cancelRequests", tone: "action" },
+  { key: "cancelRequests", tone: "action", path: "/seller/orders" },
   { key: "deletedProducts", tone: "warning" },
 ];
 
@@ -34,11 +35,12 @@ const DEADLINE_LIMIT = 5;
 const RECENT_LIMIT = 5;
 
 async function loadHome(): Promise<Ready> {
-  const [orders, threads, claims, products] = await Promise.all([
+  const [orders, threads, claims, products, cancelRequests] = await Promise.all([
     listAllSellerOrders(),
     listSellerThreads(),
     countSellerReturns("REQUESTED"),
     listAllSellerProducts(),
+    listSellerCancelRequests(),
   ]);
   const counts = countToday(
     orders,
@@ -46,6 +48,7 @@ async function loadHome(): Promise<Ready> {
       claims,
       chats: countChatsAwaitingReply(threads),
       deletedProducts: products.filter((p) => p.status === "TAKEN_DOWN").length,
+      cancelRequests: cancelRequests.length,
     },
     Date.now(),
   );

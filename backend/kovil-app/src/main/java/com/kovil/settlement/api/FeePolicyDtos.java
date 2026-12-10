@@ -25,13 +25,22 @@ public final class FeePolicyDtos {
       int rateBp,
       int pgPassThroughBp,
       Instant effectiveFrom,
-      boolean pending) {}
+      boolean pending,
+      Long changedBy,
+      Instant changedAt) {}
 
   public record CommissionChangeRequest(
       Long categoryId, @Min(0) @Max(MAX_COMMISSION_BP) int rateBp, Instant effectiveFrom) {}
 
   public record PaymentFeeView(
-      UUID id, String method, int version, int rateBp, Instant effectiveFrom, boolean pending) {}
+      UUID id,
+      String method,
+      int version,
+      int rateBp,
+      Instant effectiveFrom,
+      boolean pending,
+      Long changedBy,
+      Instant changedAt) {}
 
   public record PaymentFeeChangeRequest(
       @NotBlank @Pattern(regexp = PAYMENT_METHODS) String method,
@@ -39,4 +48,10 @@ public final class FeePolicyDtos {
       Instant effectiveFrom) {}
 
   public record FeeChangeResult(UUID id, int version, Instant effectiveFrom) {}
+
+  /** PG contract rate in basis points; null when not set (shown as "-"). */
+  public record PgContractRateView(Integer rateBp) {}
+
+  /** Null clears the rate back to not set. */
+  public record PgContractRateChangeRequest(@Min(0) @Max(MAX_PAYMENT_BP) Integer rateBp) {}
 }

@@ -96,8 +96,10 @@ export interface AdminOrderDetail {
   buyerId: string | null;
   createdAt: string;
   paidAt: string | null;
-  sellers: { id: string; sellerId: number; status: string; carrierCode: string | null; trackingNo: string | null; shippedAt: string | null }[];
-  payments: { paymentId: string; method: string; amountKrw: number; approvedAt: string | null; status: string; cardReceiptUrl: string | null; cashReceiptUrl: string | null }[];
+  sellers: { id: string; sellerId: number; status: string; carrierCode: string | null; trackingNo: string | null; shippedAt: string | null; commissionRateBp: number | null; pgFeeRateBp: number | null }[];
+  payments: { paymentId: string; method: string; amountKrw: number; approvedAt: string | null; status: string; cardReceiptUrl: string | null; cashReceiptUrl: string | null; cardBrand: string | null; cardLast4: string | null }[];
+  /** Status moments from the order and seller-order timestamps, oldest first. */
+  history: { status: string; at: string }[];
 }
 
 
@@ -115,19 +117,27 @@ export interface AdminUserDto {
   id: string;
   displayName: string;
   phoneMasked: string | null;
+  emailMasked: string | null;
   roles: Role[];
   status: UserStatus;
+  twoFactorEnabled?: boolean;
+  lastAction?: string | null;
+  lastActionAt?: string | null;
 }
 
-export type UserStatus = "ACTIVE" | "LOCKED" | "DELETED";
+export type UserStatus = "ACTIVE" | "SUSPENDED" | "LOCKED" | "DELETED";
 
 /** View model: `role` is the highest granted role (screens gate on one role). */
 export interface AdminUser {
   id: string;
   displayName: string;
   phoneMasked: string | null;
+  emailMasked: string | null;
   role: Role;
   status: UserStatus;
+  twoFactorEnabled: boolean;
+  lastAction: string | null;
+  lastActionAt: string | null;
 }
 
 /** Contract SystemSetting. `value` is any JSON value. */
@@ -171,6 +181,22 @@ export interface AdminDashboard {
     trackingAnomalies: number;
     reportedPosts: number;
     sellerApplications: number;
+    productsToday: number;
+    productsTouchedToday: number;
+    productsReviewedPct: number;
+    autoHiddenPosts: number;
+    trackingMissingEntry: number;
+    trackingNotCollected: number;
+    trackingOther: number;
+  };
+  commerce: {
+    sales: { date: string; totalKrw: number }[];
+    domesticCardPct: number;
+    overseasCardPct: number;
+    transferPct: number;
+    signups: { date: string; newCustomers: number }[];
+    surveyCompletePct: number;
+    firstPurchasePct: number;
   };
   trend: {
     date: string;
@@ -287,15 +313,32 @@ export interface ExceptionRefundBody {
   refundAccount?: { bankCode: string; accountNumber: string; holderName: string };
 }
 
+/** Mirrors SettlementDtos.WeeklyStatement. commissionKrw = sales + payment commission. */
 export interface WeeklyStatement {
   weekStart: string;
   weekEnd: string;
   paymentKrw: number;
   refundKrw: number;
   commissionKrw: number;
+  salesCommissionKrw: number;
+  paymentCommissionKrw: number;
+  couponPointKrw: number;
+  statementKrw: number;
   sellerPayableKrw: number;
   payoutKrw: number;
   netPayableKrw: number;
+  payoutBatchId: string | null;
+  /** false for a live figure that has not been saved for the week yet. */
+  persisted: boolean;
+}
+
+/** Mirrors AdminRefundDtos.PgCancelCheck. pgStatus is null unless the PG was asked. */
+export interface PgCancelCheck {
+  paymentId: string;
+  businessDaysElapsed: number;
+  eligible: boolean;
+  pgStatus: string | null;
+  refundedKrw: number;
 }
 
 export interface ReconciliationReport {
@@ -316,11 +359,16 @@ export type FeeVersion = {
   pgPassThroughBp: number;
   effectiveFrom: string;
   pending: boolean;
+  changedBy: number | null;
+  changedAt: string | null;
 };
 
 export type PaymentFeeMethod = "OVERSEAS_CARD" | "DOMESTIC_CARD" | "BANK_TRANSFER";
 
 /** Payment-method (PG charge) version (A-09). */
+/** PG contract rate in bp from the settings registry; null when not set. */
+export type PgContractRate = { rateBp: number | null };
+
 export type PaymentFee = {
   id: string;
   method: PaymentFeeMethod;
@@ -328,6 +376,8 @@ export type PaymentFee = {
   rateBp: number;
   effectiveFrom: string;
   pending: boolean;
+  changedBy: number | null;
+  changedAt: string | null;
 };
 
 export type FeeChangeResult = { id: string; version: number; effectiveFrom: string };

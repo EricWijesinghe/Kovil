@@ -101,7 +101,8 @@ public final class CatalogDtos {
       boolean isNew,
       boolean isBest) {}
 
-  public record Variant(UUID id, String size, String color, int stock) {}
+  /** colorCode is the standard list code for a recognised colour name, null for free names. */
+  public record Variant(UUID id, String size, String color, String colorCode, int stock) {}
 
   public record SizeRow(String size, BigDecimal chestCm, BigDecimal waistCm, BigDecimal lengthCm) {}
 
@@ -130,7 +131,15 @@ public final class CatalogDtos {
       String originalTitle,
       String originalDescription,
       List<String> originalImages,
-      boolean originalAvailable) {}
+      boolean originalAvailable,
+      Cosmetics cosmetics) {}
+
+  /**
+   * Cosmetics labelling (C-27). Ingredients are the translated list when the buyer's language has
+   * one, else the Korean original; originalIngredients is always the Korean text.
+   */
+  public record Cosmetics(
+      String ingredients, String originalIngredients, String expiryPeriod, String manufacturer) {}
 
   /** The open period discount on a product (scheduled or active), shown in the seller list. */
   public record DiscountSummary(int percent, Instant endsAt) {}
@@ -173,6 +182,13 @@ public final class CatalogDtos {
       List<SizeRow> sizeChart,
       List<String> images) {}
 
+  /**
+   * Standard colour choice. Null code with null name clears the colour; a free name needs a code
+   * (the link to a standard colour), so an unlinked name is rejected.
+   */
+  public record ColorChoice(String code, String name) {}
+
+  /** Null fields keep the current value; a non-null sizeChart or color replaces it. */
   public record ProductPatch(
       String title,
       String description,
@@ -180,7 +196,36 @@ public final class CatalogDtos {
       Long compareAtKrw,
       List<VariantDraft> variants,
       List<SizeRow> sizeChart,
-      List<String> images) {}
+      ColorChoice color,
+      List<String> images,
+      String brand,
+      String fit) {}
+
+  /**
+   * Seller edit of one language's product text. Null keeps; blank reverts that field to machine
+   * text.
+   */
+  public record TranslationPatch(String title, String description) {}
+
+  /** Seller's view of one language: Korean source, machine text and seller edit per field. */
+  public record TranslationView(
+      String lang,
+      String titleSource,
+      String titleAuto,
+      String titleEdited,
+      String descriptionSource,
+      String descriptionAuto,
+      String descriptionEdited) {}
+
+  /**
+   * Image translation status: TRANSLATED (done), UNAVAILABLE (needs check), SKIPPED, or null (not
+   * yet).
+   */
+  public record ImageTranslation(
+      long imageId, String sourceUrl, String translatedUrl, String status) {}
+
+  /** Korean size to US/EU/UK/JP reference range (for reference only). */
+  public record SizeConversionRow(String kr, String us, String eu, String uk, String jp) {}
 
   /** Price edit on a live product. Null fields keep the current value. */
   public record PricePatch(Long priceKrw, Long compareAtKrw) {}

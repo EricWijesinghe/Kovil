@@ -2,6 +2,7 @@ package com.kovil.order.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
@@ -12,7 +13,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.kovil.inventory.api.InventoryApi;
+import com.kovil.order.api.OrderDtos.AdminSellerOrderItem;
 import com.kovil.order.internal.OrderRows.OrderRow;
+import com.kovil.order.internal.OrderRows.SellerOrderRow;
 import com.kovil.payment.api.PaymentApi;
 import com.kovil.promo.api.PromoApi;
 import com.kovil.shared.web.ApiException;
@@ -21,6 +24,7 @@ import com.kovil.timedeal.api.TimeDealApi;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -103,5 +107,38 @@ class AdminOrderSearchTest {
     assertThat(detail.buyerId()).isEqualTo(buyerPublic);
     assertThat(detail.orderNo()).isEqualTo("ORD-1");
     assertThat(detail.payments()).isEmpty();
+  }
+
+  @Test
+  void detailCarriesSettlementRatesPerSellerGroup() {
+    UUID id = UUID.randomUUID();
+    UUID rated = UUID.randomUUID();
+    UUID unrated = UUID.randomUUID();
+    when(repo.findOrder(id)).thenReturn(Optional.of(orderRow(id)));
+    when(repo.sellerOrders(id))
+        .thenReturn(
+            List.of(
+                new SellerOrderRow(
+                    rated, id, 3L, OrderState.PAID, 10_000L, null, null, null, null, null, null),
+                new SellerOrderRow(
+                    unrated,
+                    id,
+                    4L,
+                    OrderState.PAID,
+                    10_000L,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null)));
+    when(repo.settlementRates(id))
+        .thenReturn(Map.of(rated, new OrderRepository.FeeRates(300, 340)));
+
+    var detail = service.adminDetail(id);
+
+    assertThat(detail.sellers())
+        .extracting(AdminSellerOrderItem::commissionRateBp, AdminSellerOrderItem::pgFeeRateBp)
+        .containsExactly(tuple(300, 340), tuple(null, null));
   }
 }

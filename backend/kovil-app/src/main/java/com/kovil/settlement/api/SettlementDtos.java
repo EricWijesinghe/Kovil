@@ -41,7 +41,26 @@ public final class SettlementDtos {
       long refundedPayableKrw,
       int commissionRateBp,
       int pgFeeRateBp,
-      long sellerCouponDiscountKrw) {}
+      long sellerCouponDiscountKrw,
+      Instant releaseAt,
+      Instant releasedAt,
+      String paymentMethod) {}
+
+  /**
+   * One published rate change (version above the opening rate). Rates are basis points. Sales fee
+   * changes carry categoryId and categoryName (English, slug fallback); payment fee changes carry
+   * method (OVERSEAS_CARD, DOMESTIC_CARD, BANK_TRANSFER). previousRateBp is null when the category
+   * or method has no earlier version.
+   */
+  public record FeeNoticeView(
+      String kind,
+      Long categoryId,
+      String categoryName,
+      String method,
+      Integer previousRateBp,
+      int rateBp,
+      Instant effectiveFrom,
+      Instant publishedAt) {}
 
   /**
    * expectedKrw: remaining payable of non-reversed lines (purchase-confirmed, not yet released plus
@@ -86,13 +105,25 @@ public final class SettlementDtos {
    * Weekly statement, Monday to Monday (Asia/Seoul), summed from the ledger. netPayableKrw is the
    * seller payable still owed after proposed payouts.
    */
+  /**
+   * Weekly statement. commissionKrw is the total platform fee (sales plus payment commission).
+   * statementKrw = paymentKrw - salesCommissionKrw - paymentCommissionKrw + couponPointKrw.
+   * persisted is false for a live figure not yet saved; payoutBatchId is set once a payout is
+   * proposed.
+   */
   public record WeeklyStatement(
       LocalDate weekStart,
       LocalDate weekEnd,
       long paymentKrw,
       long refundKrw,
       long commissionKrw,
+      long salesCommissionKrw,
+      long paymentCommissionKrw,
+      long couponPointKrw,
+      long statementKrw,
       long sellerPayableKrw,
       long payoutKrw,
-      long netPayableKrw) {}
+      long netPayableKrw,
+      UUID payoutBatchId,
+      boolean persisted) {}
 }

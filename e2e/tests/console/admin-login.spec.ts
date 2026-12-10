@@ -15,21 +15,32 @@ const cors = (route: Route, status: number, json: unknown) =>
 
 // Staff login: email, then the second-factor prompt. Backend calls are mocked so the spec runs without the API.
 test.describe("admin login", () => {
-  test("first visit opens in English (owner rule: English default UI)", async ({ page }) => {
+  test("first visit opens in Korean (planner design fix: console defaults to ko)", async ({ page }) => {
     await page.route("**/v1/admin/me", (route) => cors(route, 401, { code: "UNAUTHENTICATED" }));
-    await page.goto("/");
-    await expect(page.getByRole("heading", { name: "Sign in to the console" })).toBeVisible({ timeout: 15_000 });
-  });
-
-  test("a stored Korean choice keeps the console in Korean", async ({ page }) => {
-    await page.route("**/v1/admin/me", (route) => cors(route, 401, { code: "UNAUTHENTICATED" }));
-    await page.addInitScript(() => localStorage.setItem("kovil.locale.v1", "ko"));
     await page.goto("/");
     await expect(page.getByRole("heading", { name: "콘솔 로그인" })).toBeVisible({ timeout: 15_000 });
   });
 
+  test("a stored English choice keeps the console in English", async ({ page }) => {
+    await page.route("**/v1/admin/me", (route) => cors(route, 401, { code: "UNAUTHENTICATED" }));
+    await page.addInitScript(() => localStorage.setItem("kovil.locale.v1", "en"));
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: "Sign in to the console" })).toBeVisible({ timeout: 15_000 });
+  });
+
   test("signed-out staff reach the email step, then the 2FA prompt", async ({ page }) => {
     await page.route("**/v1/admin/me", (route) => cors(route, 401, { code: "UNAUTHENTICATED" }));
+    await page.addInitScript(() => localStorage.setItem("kovil.locale.v1", "en"));
+    // Turnstile: public config carries the site key; the Cloudflare script is stubbed to answer at once.
+    await page.route("**/v1/config/public**", (route) =>
+      cors(route, 200, { version: 1, settings: {}, flags: {}, turnstileSiteKey: "1x00000000000000000000AA" }),
+    );
+    await page.route("https://challenges.cloudflare.com/**", (route) =>
+      route.fulfill({
+        contentType: "text/javascript",
+        body: "window.turnstile={render:function(el,o){setTimeout(function(){o.callback('e2e-token')});return 'w'},remove:function(){}};",
+      }),
+    );
     await page.route("**/v1/admin/auth/challenge", (route) =>
       cors(route, 200, { challengeId: "challenge-1", passkey: null, totpAllowed: true }),
     );
