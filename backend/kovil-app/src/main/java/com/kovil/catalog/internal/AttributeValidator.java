@@ -15,6 +15,7 @@ final class AttributeValidator {
 
   private static final Pattern COUNTRY = Pattern.compile("[A-Z]{2}");
   private static final int MAX_TEXT = 500;
+  private static final int MAX_LONG_TEXT = 5000;
   private static final int MAX_LIST = 50;
 
   private AttributeValidator() {}
@@ -50,6 +51,7 @@ final class AttributeValidator {
   static boolean fits(AttributeSpec spec, Object value) {
     return switch (spec.valueType()) {
       case "TEXT" -> value instanceof String s && !s.isBlank() && s.length() <= MAX_TEXT;
+      case "LONG_TEXT" -> value instanceof String s && !s.isBlank() && s.length() <= MAX_LONG_TEXT;
       case "DATE" -> value instanceof String s && isDate(s);
       case "BOOL" -> value instanceof Boolean;
       case "ENUM" -> value instanceof String s && spec.enumValues().contains(s);

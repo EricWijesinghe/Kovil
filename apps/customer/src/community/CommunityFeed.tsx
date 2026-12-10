@@ -53,7 +53,7 @@ export function CommunityFeed({ token }: { token: string | null }) {
 }
 
 /** Two columns of 4:5 photo cards. Posts without a usable photo show a neutral tile. */
-function OotdGrid({ posts }: { posts: CommunityPost[] }) {
+export function OotdGrid({ posts }: { posts: CommunityPost[] }) {
   const { t } = useT();
   const router = useRouter();
   return (
