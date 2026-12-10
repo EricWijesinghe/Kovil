@@ -9,7 +9,9 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -172,17 +174,38 @@ class ProductRepository {
         .optional();
   }
 
-  List<ProductRow> pageBySeller(long sellerUserId, long afterId, int limit) {
+  /** {@code status} null returns every status; otherwise only rows in that status. */
+  List<ProductRow> pageBySeller(long sellerUserId, ProductStatus status, long afterId, int limit) {
+    String statusFilter = status == null ? "" : " AND p.status = :status";
+    JdbcClient.StatementSpec stmt =
+        jdbc.sql(
+                "SELECT "
+                    + ROW_COLUMNS
+                    + " FROM products p WHERE p.seller_id = :seller AND p.id > :after"
+                    + statusFilter
+                    + " ORDER BY p.id LIMIT :limit")
+            .param("seller", sellerUserId)
+            .param("after", afterId)
+            .param("limit", limit);
+    if (status != null) {
+      stmt = stmt.param("status", status.name());
+    }
+    return stmt.query((rs, n) -> mapRow(rs)).list();
+  }
+
+  /** Product count per status for the seller's list tabs; statuses with no rows are absent. */
+  Map<ProductStatus, Long> countBySellerStatus(long sellerUserId) {
     return jdbc.sql(
-            "SELECT "
-                + ROW_COLUMNS
-                + " FROM products p WHERE p.seller_id = :seller AND p.id > :after"
-                + " ORDER BY p.id LIMIT :limit")
+            "SELECT p.status, COUNT(*) AS n FROM products p WHERE p.seller_id = :seller GROUP BY p.status")
         .param("seller", sellerUserId)
-        .param("after", afterId)
-        .param("limit", limit)
-        .query((rs, n) -> mapRow(rs))
-        .list();
+        .query(
+            rs -> {
+              Map<ProductStatus, Long> counts = new EnumMap<>(ProductStatus.class);
+              while (rs.next()) {
+                counts.put(ProductStatus.valueOf(rs.getString("status")), rs.getLong("n"));
+              }
+              return counts;
+            });
   }
 
   Optional<ProductRow> findOwned(UUID publicId, long sellerUserId) {

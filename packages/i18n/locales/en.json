@@ -3227,27 +3227,16 @@
     },
     "today": {
       "title": "Today's to-do",
+      "subtitle": "{count} orders in the last page",
       "kpi": {
         "newOrders": "New orders",
         "shipDue": "Ship due soon",
+        "inquiries": "Unanswered inquiries",
         "invoiceMissing": "Tracking missing",
         "chatAwaitingReply": "Chats awaiting reply",
         "claims": "Claims",
-        "cancelRequests": "Cancel requests",
-        "inquiries": "Unanswered inquiries"
+        "cancelRequests": "Cancel requests"
       },
-      "loading": "Loading.",
-      "loadError": "Could not load your to-do counts.",
-      "retry": "Retry",
-      "deadline": {
-        "title": "Ship due soon",
-        "empty": "Ship deadlines are not provided yet, so orders cannot be listed here."
-      },
-      "notices": {
-        "title": "Notices",
-        "empty": "Notifications are not connected yet."
-      },
-      "subtitle": "{count} orders in the last page",
       "pending": "Pending",
       "ordersTitle": "Orders",
       "colOrderNo": "Order no.",
@@ -3256,7 +3245,18 @@
       "colDate": "Ordered",
       "colItems": "Items",
       "empty": "No orders yet.",
-      "more": "Load more"
+      "loadError": "Could not load your to-do counts.",
+      "retry": "Retry",
+      "more": "Load more",
+      "loading": "Loading.",
+      "deadline": {
+        "title": "Ship due soon",
+        "empty": "Ship deadlines are not provided yet, so orders cannot be listed here."
+      },
+      "notices": {
+        "title": "Notices",
+        "empty": "Notifications are not connected yet."
+      }
     },
     "status": {
       "PENDING": "Payment pending",
@@ -3448,6 +3448,90 @@
       "outcome": {
         "exchange": "The replacement has been added to the order.",
         "refund": "Refund of {amount} KRW requested."
+      }
+    },
+    "common": {
+      "save": "Save",
+      "cancel": "Cancel",
+      "retry": "Retry",
+      "loading": "Loading",
+      "more": "More"
+    },
+    "products": {
+      "title": "Products",
+      "tabsLabel": "Product status tabs",
+      "tab": {
+        "ALL": "All",
+        "LIVE": "On sale",
+        "PAUSED": "Paused",
+        "TAKEN_DOWN": "Removed"
+      },
+      "colProduct": "Product",
+      "colPrice": "Price",
+      "colDiscount": "Discount",
+      "colStock": "Stock",
+      "colStatus": "Status",
+      "status": {
+        "DRAFT": "Draft",
+        "PENDING_REVIEW": "In review",
+        "REJECTED": "Rejected",
+        "LIVE": "On sale",
+        "PAUSED": "Paused",
+        "DELISTED": "Ended",
+        "TAKEN_DOWN": "Removed"
+      },
+      "stopSale": "Pause sale",
+      "resumeSale": "Resume",
+      "discount": "Discount",
+      "numberInvalid": "Enter a whole number.",
+      "saveError": "Could not save. Please try again.",
+      "loadError": "Could not load products.",
+      "empty": "You have no products yet."
+    },
+    "deleted": {
+      "title": "Removed products",
+      "subtitle": "Products removed by an admin, with the reason. Open orders are still fulfilled.",
+      "loadError": "Could not load removed products.",
+      "empty": "No removed products.",
+      "colProduct": "Product",
+      "colDate": "Removed",
+      "colReason": "Reason",
+      "colOpenOrders": "Open orders",
+      "reason": {
+        "FALSE_CLAIM": "False claim",
+        "MISSING_LABEL": "Missing label",
+        "PROHIBITED_ITEM": "Prohibited item",
+        "IMAGE_THEFT": "Image theft",
+        "PRICING_ERROR": "Pricing error",
+        "OTHER": "Other"
+      }
+    },
+    "discount": {
+      "title": "Period discount",
+      "loadError": "Could not load discounts.",
+      "price": "Price ₩{price}",
+      "newTitle": "New period discount",
+      "listTitle": "Discount history",
+      "percent": "Discount (%)",
+      "percentHint": "Whole number, 1 to 90",
+      "startsAt": "Start",
+      "endsAt": "End",
+      "prePrice": "Price before discount (last sale price, fixed)",
+      "discountedPrice": "Discounted price",
+      "submit": "Start discount",
+      "saveError": "Could not save the discount. Please try again.",
+      "err": {
+        "percent": "Enter a whole number from 1 to 90.",
+        "period": "The end must be after the start.",
+        "ended": "The end time has passed."
+      },
+      "empty": "No discount history yet.",
+      "cancel": "Cancel discount",
+      "status": {
+        "SCHEDULED": "Scheduled",
+        "ACTIVE": "Active",
+        "ENDED": "Ended",
+        "CANCELLED": "Cancelled"
       }
     },
     "settlement": {

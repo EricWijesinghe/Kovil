@@ -3227,27 +3227,16 @@
     },
     "today": {
       "title": "오늘 할 일",
+      "subtitle": "최근 주문 {count}건",
       "kpi": {
         "newOrders": "신규 주문",
         "shipDue": "발송 기한 임박",
+        "inquiries": "미답변 문의",
         "invoiceMissing": "송장 미입력",
         "chatAwaitingReply": "답장 대기 채팅",
         "claims": "클레임",
-        "cancelRequests": "취소 요청",
-        "inquiries": "미답변 문의"
+        "cancelRequests": "취소 요청"
       },
-      "loading": "불러오는 중이에요.",
-      "loadError": "정보를 불러오지 못했어요.",
-      "retry": "다시 시도",
-      "deadline": {
-        "title": "발송 기한 임박",
-        "empty": "발송 기한 정보가 아직 제공되지 않아 주문 목록을 표시할 수 없어요."
-      },
-      "notices": {
-        "title": "알림",
-        "empty": "알림 기능은 아직 연결되지 않았어요."
-      },
-      "subtitle": "최근 주문 {count}건",
       "pending": "처리 필요",
       "ordersTitle": "주문",
       "colOrderNo": "주문번호",
@@ -3256,7 +3245,18 @@
       "colDate": "주문일",
       "colItems": "상품",
       "empty": "아직 주문이 없어요.",
-      "more": "더 보기"
+      "loadError": "정보를 불러오지 못했어요.",
+      "retry": "다시 시도",
+      "more": "더 보기",
+      "loading": "불러오는 중이에요.",
+      "deadline": {
+        "title": "발송 기한 임박",
+        "empty": "발송 기한 정보가 아직 제공되지 않아 주문 목록을 표시할 수 없어요."
+      },
+      "notices": {
+        "title": "알림",
+        "empty": "알림 기능은 아직 연결되지 않았어요."
+      }
     },
     "status": {
       "PENDING": "결제 대기",
@@ -3448,6 +3448,90 @@
       "outcome": {
         "exchange": "교환품이 주문에 추가됐어요.",
         "refund": "환불 {amount}원 처리를 요청했어요."
+      }
+    },
+    "common": {
+      "save": "저장",
+      "cancel": "취소",
+      "retry": "다시 시도",
+      "loading": "불러오는 중이에요",
+      "more": "더 보기"
+    },
+    "products": {
+      "title": "상품",
+      "tabsLabel": "상품 상태 탭",
+      "tab": {
+        "ALL": "전체",
+        "LIVE": "판매중",
+        "PAUSED": "판매중지",
+        "TAKEN_DOWN": "삭제됨"
+      },
+      "colProduct": "상품",
+      "colPrice": "판매가",
+      "colDiscount": "할인",
+      "colStock": "재고",
+      "colStatus": "상태",
+      "status": {
+        "DRAFT": "임시저장",
+        "PENDING_REVIEW": "심사 중",
+        "REJECTED": "반려",
+        "LIVE": "판매중",
+        "PAUSED": "판매중지",
+        "DELISTED": "판매 종료",
+        "TAKEN_DOWN": "삭제됨"
+      },
+      "stopSale": "판매 중지",
+      "resumeSale": "재개",
+      "discount": "할인",
+      "numberInvalid": "숫자만 입력해 주세요.",
+      "saveError": "저장하지 못했어요. 다시 시도해 주세요.",
+      "loadError": "상품을 불러오지 못했어요.",
+      "empty": "아직 등록한 상품이 없어요."
+    },
+    "deleted": {
+      "title": "삭제된 상품",
+      "subtitle": "관리자가 삭제한 상품과 사유예요. 진행 중 주문은 그대로 처리해요.",
+      "loadError": "삭제된 상품을 불러오지 못했어요.",
+      "empty": "삭제된 상품이 없어요.",
+      "colProduct": "상품",
+      "colDate": "삭제일",
+      "colReason": "사유",
+      "colOpenOrders": "진행 중 주문",
+      "reason": {
+        "FALSE_CLAIM": "허위 표시",
+        "MISSING_LABEL": "필수 표시 누락",
+        "PROHIBITED_ITEM": "금지 상품",
+        "IMAGE_THEFT": "이미지 도용",
+        "PRICING_ERROR": "가격 오류",
+        "OTHER": "기타"
+      }
+    },
+    "discount": {
+      "title": "기간 할인",
+      "loadError": "할인 정보를 불러오지 못했어요.",
+      "price": "판매가 ₩{price}",
+      "newTitle": "새 기간 할인",
+      "listTitle": "할인 기록",
+      "percent": "할인율 (%)",
+      "percentHint": "1~90 사이 정수",
+      "startsAt": "시작",
+      "endsAt": "종료",
+      "prePrice": "할인 전 가격 (직전 판매가 고정)",
+      "discountedPrice": "할인가",
+      "submit": "할인 시작",
+      "saveError": "할인을 저장하지 못했어요. 다시 시도해 주세요.",
+      "err": {
+        "percent": "할인율은 1~90 사이 정수로 넣어 주세요.",
+        "period": "종료 시각은 시작 시각 뒤여야 해요.",
+        "ended": "종료 시각이 지났어요."
+      },
+      "empty": "아직 할인 기록이 없어요.",
+      "cancel": "할인 취소",
+      "status": {
+        "SCHEDULED": "예정",
+        "ACTIVE": "진행 중",
+        "ENDED": "종료",
+        "CANCELLED": "취소됨"
       }
     },
     "settlement": {
