@@ -174,6 +174,10 @@ export default function ProductScreen() {
           <FxPriceLines krw={p.priceKrw} detail />
           {p.cosmetic ? <Txt variant="caption" dim>{t("pdp.cosmeticNoReturn")}</Txt> : null}
           <Txt variant="caption" dim>{t("payment.notice.productKrw")}</Txt>
+          <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+            <Txt variant="caption" dim>{t("payment.productLabel")}</Txt>
+            <Txt variant="caption">{t("payment.productRow")}</Txt>
+          </View>
           <Button
             label={t("coupon.product.button")}
             kind="glass"
