@@ -86,13 +86,15 @@ export interface SellerQualityMetrics {
   avgResponseHours: number | null;
   /** Unfinished seller orders (paid, preparing, shipped). */
   openOrders: number;
+  /** Window orders that missed the ship-by deadline (shipped late or still unshipped). */
+  lateDispatches: number;
   warningCount: number;
   warningLimit: number;
   exposureBlockedUntil: string | null;
   warnings: SellerWarning[];
 }
 
-export type SellerSanctionKind = "WARN" | "SELLING_SUSPENSION" | "ACCOUNT_SUSPENSION";
+export type SellerSanctionKind = "WARN" | "EXPOSURE_BLOCK" | "SELLING_SUSPENSION" | "ACCOUNT_SUSPENSION";
 
 /** Mirrors TrustDtos.SanctionRequest; reason is required (max 500). */
 export interface SellerSanctionBody {

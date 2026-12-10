@@ -50,7 +50,7 @@ describe("ReasonModal", () => {
     return { onConfirm, onCancel };
   };
 
-  const confirmButton = () => [...host.querySelectorAll("button")].find((b) => b.textContent === "Suspend") as HTMLButtonElement;
+  const confirmButton = () => [...document.querySelectorAll("button")].find((b) => b.textContent === "Suspend") as HTMLButtonElement;
 
   it("fills the reason from a preset and confirms with it", () => {
     const onConfirm = vi.fn();
@@ -75,20 +75,20 @@ describe("ReasonModal", () => {
 
   it("enables confirm once a reason is typed and passes the trimmed reason", () => {
     const { onConfirm } = render();
-    const textarea = host.querySelector("textarea") as HTMLTextAreaElement;
+    const textarea = document.querySelector("textarea") as HTMLTextAreaElement;
     act(() => {
       const setValue = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!;
       setValue.call(textarea, "  Chargeback risk  ");
       textarea.dispatchEvent(new Event("input", { bubbles: true }));
     });
     expect(confirmButton().disabled).toBe(false);
-    act(() => host.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
+    act(() => document.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
     expect(onConfirm).toHaveBeenCalledWith("Chargeback risk");
   });
 
   it("cancels on Escape", () => {
     const { onCancel } = render();
-    act(() => host.querySelector("form")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+    act(() => document.querySelector("form")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
     expect(onCancel).toHaveBeenCalledTimes(1);
   });
 });

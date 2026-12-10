@@ -101,7 +101,7 @@ function metricTiles(m: SellerQualityMetrics): MetricTile[] {
     },
     {
       label: t("ops.sellers.metrics.lateDispatch"),
-      value: DASH,
+      value: t("ops.sellers.metrics.lateDispatchCount", { count: m.lateDispatches }),
       sub: t("ops.sellers.metrics.lateDispatchSub"),
       tone: "",
     },

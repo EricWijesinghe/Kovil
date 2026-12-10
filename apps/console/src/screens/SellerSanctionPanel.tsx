@@ -8,14 +8,18 @@ import { Button, Muted, Panel } from "../ui/primitives";
 
 interface SanctionAction {
   kind: SellerSanctionKind;
+  /** Red confirm modal. */
   danger: boolean;
+  /** Solid red button; otherwise an outline button. */
+  solid: boolean;
 }
 
-/** Prototype order: 경고 (outline), then the red suspensions. Each one opens a confirm with a reason. */
+/** Prototype order: 경고, 노출 제한 (outline), then the red suspensions. Each one opens a confirm with a reason. */
 const ACTIONS: readonly SanctionAction[] = [
-  { kind: "WARN", danger: false },
-  { kind: "SELLING_SUSPENSION", danger: true },
-  { kind: "ACCOUNT_SUSPENSION", danger: true },
+  { kind: "WARN", danger: false, solid: false },
+  { kind: "EXPOSURE_BLOCK", danger: true, solid: false },
+  { kind: "SELLING_SUSPENSION", danger: true, solid: true },
+  { kind: "ACCOUNT_SUSPENSION", danger: true, solid: true },
 ];
 
 interface SellerSanctionPanelProps {
@@ -46,7 +50,7 @@ export function SellerSanctionPanel({ targetUserId, shopName, openOrders }: Sell
         {ACTIONS.map((a) => (
           <Button
             key={a.kind}
-            variant={a.danger ? "danger" : "ghost"}
+            variant={a.solid ? "danger" : "ghost"}
             disabled={m.isPending}
             onClick={() => setPending(a.kind)}
           >

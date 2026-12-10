@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { t } from "../i18n/useT";
 import { Button, Muted, Panel, TextArea } from "./primitives";
 
@@ -67,7 +68,8 @@ export function ReasonModal({ title, body, confirmLabel, danger = false, summary
     if (ready) onConfirm(reason.trim());
   };
 
-  return (
+  // Portal to body: the route wrapper carries a transform, which would otherwise clip the fixed overlay.
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4  fade-in motion-reduce:animate-none">
       <form
         ref={dialogRef}
@@ -116,6 +118,7 @@ export function ReasonModal({ title, body, confirmLabel, danger = false, summary
           </div>
         </Panel>
       </form>
-    </div>
+    </div>,
+    document.body,
   );
 }

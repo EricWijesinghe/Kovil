@@ -42,6 +42,22 @@ describe("SellerSanctionPanel", () => {
     expect(dialogButton("Suspend selling")?.disabled).toBe(true);
   });
 
+  it("limits new listings for 14 days through a red reason dialog", async () => {
+    const host = mount();
+    act(() => button(host, "Limit new listings (14 days)").click());
+    expect(document.querySelector('[role="dialog"]')?.textContent).toContain("Limit new listings · Dear Min");
+    const textarea = document.querySelector<HTMLTextAreaElement>('[role="dialog"] textarea');
+    if (!textarea) throw new Error("no reason field");
+    typeInto(textarea, "Repeated sold-out cancels");
+    act(() => dialogButton("Limit new listings (14 days)")?.click());
+    await vi.waitFor(() => expect(issue).toHaveBeenCalledWith({
+      subjectType: "USER",
+      targetPublicId: "user-1",
+      kind: "EXPOSURE_BLOCK",
+      reason: "Repeated sold-out cancels",
+    }));
+  });
+
   it("issues the chosen sanction with the trimmed reason", async () => {
     const host = mount();
     act(() => button(host, "Suspend account").click());
