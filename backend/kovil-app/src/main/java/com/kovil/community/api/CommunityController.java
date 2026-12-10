@@ -3,15 +3,18 @@ package com.kovil.community.api;
 import static com.kovil.community.api.CommunityPermissions.viewerOf;
 
 import com.kovil.community.api.CommunityDtos.CommentView;
-import com.kovil.community.api.CommunityDtos.CreatedId;
+import com.kovil.community.api.CommunityDtos.CreatedComment;
+import com.kovil.community.api.CommunityDtos.CreatedPost;
 import com.kovil.community.api.CommunityDtos.EditPost;
 import com.kovil.community.api.CommunityDtos.NewComment;
 import com.kovil.community.api.CommunityDtos.NewPost;
 import com.kovil.community.api.CommunityDtos.PostView;
+import com.kovil.community.api.CommunityDtos.PurchasedProduct;
 import com.kovil.community.api.CommunityDtos.ReportRequest;
 import com.kovil.community.internal.CommunityService;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.web.CursorPage;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -61,12 +64,18 @@ public class CommunityController {
     return service.listMine(viewerOf(authentication), kind, cursor, limit);
   }
 
+  @GetMapping("/tag-candidates")
+  @PreAuthorize("hasAuthority('" + CommunityPermissions.WRITE + "')")
+  public List<PurchasedProduct> tagCandidates(Authentication authentication) {
+    return service.tagCandidates(Actor.from(authentication).userId());
+  }
+
   @PostMapping("/posts")
   @PreAuthorize("hasAuthority('" + CommunityPermissions.WRITE + "')")
-  public ResponseEntity<CreatedId> create(
+  public ResponseEntity<CreatedPost> create(
       Authentication authentication, @RequestBody NewPost request) {
-    UUID id = service.createPost(Actor.from(authentication).userId(), request);
-    return ResponseEntity.status(HttpStatus.CREATED).body(new CreatedId(id));
+    CreatedPost created = service.createPost(Actor.from(authentication).userId(), request);
+    return ResponseEntity.status(HttpStatus.CREATED).body(created);
   }
 
   @GetMapping("/posts/{postId}")
@@ -158,10 +167,11 @@ public class CommunityController {
 
   @PostMapping("/posts/{postId}/comments")
   @PreAuthorize("hasAuthority('" + CommunityPermissions.WRITE + "')")
-  public ResponseEntity<CreatedId> comment(
+  public ResponseEntity<CreatedComment> comment(
       Authentication authentication, @PathVariable UUID postId, @RequestBody NewComment request) {
-    UUID id = service.addComment(Actor.from(authentication).userId(), postId, request);
-    return ResponseEntity.status(HttpStatus.CREATED).body(new CreatedId(id));
+    CreatedComment created =
+        service.addComment(Actor.from(authentication).userId(), postId, request);
+    return ResponseEntity.status(HttpStatus.CREATED).body(created);
   }
 
   @DeleteMapping("/comments/{commentId}")

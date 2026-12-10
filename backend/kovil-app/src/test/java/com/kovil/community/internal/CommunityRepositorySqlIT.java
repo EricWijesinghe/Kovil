@@ -49,14 +49,7 @@ class CommunityRepositorySqlIT extends PostgresIntegrationTest {
   @Test
   void mineFiltersByKindOrReturnsAllKinds() {
     long author = user();
-    repo.insertPost(
-        author,
-        "OOTD",
-        null,
-        "en",
-        "look",
-        "00000000-0000-0000-0000-000000000001",
-        UUID.randomUUID());
+    repo.insertPost(author, "OOTD", null, "en", "look", null, UUID.randomUUID());
     repo.insertPost(author, "QUESTION", "SIZE", "en", "size?", null, UUID.randomUUID());
 
     assertThat(repo.listMine(author, "QUESTION", Long.MAX_VALUE, 10))

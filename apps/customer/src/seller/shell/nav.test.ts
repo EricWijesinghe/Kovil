@@ -51,7 +51,7 @@ describe("activeSellerNavPath", () => {
   });
 
   it("returns null for a route outside the nav", () => {
-    expect(activeSellerNavPath([SELLER, "chat", "t1"])).toBeNull();
+    expect(activeSellerNavPath([SELLER, "unknown-route", "t1"])).toBeNull();
   });
 });
 

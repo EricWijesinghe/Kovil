@@ -7,11 +7,11 @@ package com.kovil.media.api;
 public enum MediaPurpose {
   PRODUCT("product/", true),
   REVIEW("review/", true),
+  COMMUNITY("community/", true),
   RETURN("return/", false),
   SELLER_DOC("seller-doc/", false),
   SUPPORT("support/", false),
-  CHAT("chat/", false),
-  COMMUNITY("community/", true);
+  CHAT("chat/", false);
 
   private final String prefix;
   private final boolean publicVariants;
