@@ -16,7 +16,7 @@ export function BasicInfoStep() {
   const { t } = useT();
   const { session } = useAuth();
   const navigate = useNavigate();
-  const { draft, setBasic } = useRegistration();
+  const { draft, update: updateDraft } = useRegistration();
   const [form, setForm] = useState<RegBasic>(draft.basic);
   const [attempted, setAttempted] = useState(false);
 
@@ -40,7 +40,7 @@ export function BasicInfoStep() {
   const next = () => {
     setAttempted(true);
     if (problem !== null) return;
-    setBasic(form);
+    updateDraft({ basic: form });
     void navigate({ to: "/products/new/2" });
   };
 

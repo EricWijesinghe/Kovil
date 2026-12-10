@@ -76,13 +76,3 @@ export function RegPage({ step, labelling = false, children }: { readonly step: 
     </PageFrame>
   );
 }
-
-/** Temporary stop for /products/new/4 until the image step lands in the next PR. */
-export function PendingStepScreen() {
-  const { t } = useT();
-  return (
-    <RegPage step={3}>
-      <p className="text-sm text-dim">{t("registration.pending")}</p>
-    </RegPage>
-  );
-}

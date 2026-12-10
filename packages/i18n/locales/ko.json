@@ -3604,6 +3604,65 @@
           "false": "아니요"
         }
       },
+      "images": {
+        "title": "상품 이미지",
+        "help": "사진은 최대 {max}장, JPG·PNG·WebP, 장당 20MB 이하예요. 첫 장이 대표 이미지예요.",
+        "uploading": "업로드 중",
+        "ready": "완료",
+        "failed": "올리지 못했어요",
+        "add": "+ 사진 추가",
+        "remove": "삭제",
+        "problem": {
+          "type": "JPG, PNG, WebP 파일만 올릴 수 있어요.",
+          "size": "20MB 이하 파일만 올릴 수 있어요."
+        },
+        "translationLater": "이미지 속 글자 번역은 상품을 저장한 뒤에 만들어져요. 지금은 원본만 보여요."
+      },
+      "titleStep": {
+        "title": "상품명 · 번역 미리보기",
+        "help": "저장하면 영어 제목이 자동으로 만들어져요.",
+        "note": "영어 번역문은 저장 후 상품 정보에서 확인할 수 있어요."
+      },
+      "exposure": {
+        "title": "노출 정보",
+        "price": "판매가 (원)",
+        "compareAt": "정가 (원)",
+        "compareAtHelp": "비워 두면 할인 표시가 없어요.",
+        "fit": "핏",
+        "fitLabel": {
+          "slim": "슬림",
+          "regular": "레귤러",
+          "relaxed": "릴랙스",
+          "oversized": "오버사이즈"
+        },
+        "choose": "선택하세요",
+        "origin": "원산지 (국가 코드)",
+        "originHelp": "예: KR. 비워 둘 수 있어요.",
+        "stock": "옵션별 재고 (수정은 옵션 단계에서)",
+        "editOptions": "옵션 수정",
+        "problem": {
+          "price": "판매가는 1원 이상의 정수로 입력해 주세요.",
+          "compareAt": "정가는 판매가 이상이어야 해요.",
+          "fit": "핏을 골라 주세요.",
+          "originCountry": "국가 코드 두 글자(예: KR)로 입력해 주세요."
+        }
+      },
+      "submit": {
+        "action": "등록 요청",
+        "busy": "등록 중...",
+        "illegal": "지금은 이 상태에서 등록할 수 없어요.",
+        "validation": "입력값을 다시 확인해 주세요.",
+        "generic": "등록하지 못했어요. 다시 시도해 주세요."
+      },
+      "submitted": {
+        "title": "등록 결과",
+        "reviewTitle": "등록을 요청했어요. 심사 중이에요",
+        "reviewBody": "{title} 상품을 심사하고 있어요.",
+        "failedTitle": "등록할 수 없어요",
+        "statusLine": "현재 상태: {status}",
+        "loadError": "등록 결과를 불러오지 못했어요.",
+        "toList": "상품 목록으로"
+      },
       "pending": "이미지 단계는 다음 PR에서 열려요."
     },
     "orders": {

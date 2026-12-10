@@ -3604,6 +3604,65 @@
           "false": "No"
         }
       },
+      "images": {
+        "title": "Product images",
+        "help": "Up to {max} photos, JPG, PNG or WebP, 20MB or less each. The first is the cover.",
+        "uploading": "Uploading",
+        "ready": "Ready",
+        "failed": "Upload failed",
+        "add": "+ Add photos",
+        "remove": "Remove",
+        "problem": {
+          "type": "Only JPG, PNG or WebP files can be uploaded.",
+          "size": "Files must be 20MB or less."
+        },
+        "translationLater": "Text in images is translated after the product is saved. Only the originals are shown for now."
+      },
+      "titleStep": {
+        "title": "Product name · translation preview",
+        "help": "An English title is generated when you save.",
+        "note": "You can see the English text on the product page after saving."
+      },
+      "exposure": {
+        "title": "Listing info",
+        "price": "Price (KRW)",
+        "compareAt": "Compare-at price (KRW)",
+        "compareAtHelp": "Leave blank for no discount display.",
+        "fit": "Fit",
+        "fitLabel": {
+          "slim": "Slim",
+          "regular": "Regular",
+          "relaxed": "Relaxed",
+          "oversized": "Oversized"
+        },
+        "choose": "Choose",
+        "origin": "Country of origin (code)",
+        "originHelp": "For example KR. Optional.",
+        "stock": "Stock per option (edit in the options step)",
+        "editOptions": "Edit options",
+        "problem": {
+          "price": "Enter a whole price of 1 KRW or more.",
+          "compareAt": "Compare-at price must be at least the price.",
+          "fit": "Choose a fit.",
+          "originCountry": "Enter a two-letter country code, for example KR."
+        }
+      },
+      "submit": {
+        "action": "Submit for review",
+        "busy": "Submitting...",
+        "illegal": "The product cannot be registered in its current state.",
+        "validation": "Check the entered values.",
+        "generic": "Registration failed. Please try again."
+      },
+      "submitted": {
+        "title": "Registration result",
+        "reviewTitle": "Submitted. Under review",
+        "reviewBody": "{title} is being reviewed.",
+        "failedTitle": "Could not register",
+        "statusLine": "Current status: {status}",
+        "loadError": "Could not load the result.",
+        "toList": "Back to products"
+      },
       "pending": "The image step opens in the next PR."
     },
     "orders": {

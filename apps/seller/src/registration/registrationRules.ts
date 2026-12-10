@@ -1,3 +1,5 @@
+import { SellerApiError } from "../apiError";
+import type { ProductStatus } from "../productApi";
 import type { CategoryNode } from "./registrationApi";
 
 export interface LeafCategory {
@@ -120,4 +122,17 @@ function isWholeInRange(raw: string, max: number): boolean {
   if (!/^\d+$/.test(trimmed)) return false;
   const value = Number(trimmed);
   return Number.isSafeInteger(value) && value <= max;
+}
+
+/** Result of a submitted draft, read from the server status only. Review and live count as accepted; anything else needs fixing. */
+export function registrationOutcome(status: ProductStatus): "review" | "failed" {
+  return status === "PENDING_REVIEW" || status === "LIVE" ? "review" : "failed";
+}
+
+/** i18n suffix for a failed registration call. Unknown codes fall back to the generic message. */
+export function submitErrorKey(error: unknown): "illegal" | "validation" | "generic" {
+  if (!(error instanceof SellerApiError)) return "generic";
+  if (error.code === "ILLEGAL_TRANSITION") return "illegal";
+  if (error.code === "VALIDATION_FAILED") return "validation";
+  return "generic";
 }

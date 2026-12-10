@@ -12,7 +12,7 @@ import { RegFooter, RegPage } from "./RegistrationLayout";
 export function LabellingStep({ specs }: { readonly specs: readonly AttributeSpec[] }) {
   const { t, locale } = useT();
   const navigate = useNavigate();
-  const { draft, setAttributes } = useRegistration();
+  const { draft, update: updateDraft } = useRegistration();
   const [values, setValues] = useState<Readonly<Record<string, string>>>(draft.attributes);
 
   const missing = missingRequiredAttributes(specs, values);
@@ -20,7 +20,7 @@ export function LabellingStep({ specs }: { readonly specs: readonly AttributeSpe
 
   const next = () => {
     if (missing.length > 0) return;
-    setAttributes(values);
+    updateDraft({ attributes: values });
     void navigate({ to: "/products/new/4" });
   };
 
