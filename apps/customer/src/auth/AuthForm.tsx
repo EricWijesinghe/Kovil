@@ -7,6 +7,7 @@ import type { Session } from "../api/types";
 import { getSignInOptions, requestEmailOtp, requestPhoneOtp, signInWithPassword, signUpWithPassword, verifyOtp } from "../api/auth";
 import { useT } from "../i18n";
 import { useSession } from "../session/SessionProvider";
+import { TurnstileHost } from "../turnstile";
 import { AgeBlock } from "./AgeBlock";
 import { isPasswordFieldError, isTakenCode, takenAction, type TakenCode } from "./authErrors";
 import { SocialSignIn } from "./SocialSignIn";
@@ -151,6 +152,7 @@ export function AuthForm({ intent, returnTo }: { intent: Intent; returnTo?: stri
       ) : (
         <Button label={t("auth.sendCode")} onPress={sendCode} busy={busy} />
       )}
+      <TurnstileHost />
     </GlassCard>
   );
 }
