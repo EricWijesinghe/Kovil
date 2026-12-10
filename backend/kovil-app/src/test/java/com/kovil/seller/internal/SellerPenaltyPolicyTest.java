@@ -10,13 +10,20 @@ class SellerPenaltyPolicyTest {
   private static final Instant NOW = Instant.parse("2026-12-08T00:00:00Z");
 
   @Test
-  void rateAtExactlyFivePercentDoesNotWarn() {
-    assertThat(SellerPenaltyPolicy.soldOutRateExceeded(5, 100)).isFalse();
+  void rateAtExactlyTenPercentDoesNotWarn() {
+    assertThat(SellerPenaltyPolicy.soldOutRateExceeded(10, 100)).isFalse();
   }
 
   @Test
-  void rateAboveFivePercentWarns() {
-    assertThat(SellerPenaltyPolicy.soldOutRateExceeded(6, 100)).isTrue();
+  void rateAboveTenPercentWarns() {
+    assertThat(SellerPenaltyPolicy.soldOutRateExceeded(11, 100)).isTrue();
+  }
+
+  @Test
+  void warningIsDueOnceWithinTheWindow() {
+    assertThat(SellerPenaltyPolicy.warningDue(11, 100, false)).isTrue();
+    assertThat(SellerPenaltyPolicy.warningDue(11, 100, true)).isFalse();
+    assertThat(SellerPenaltyPolicy.warningDue(10, 100, false)).isFalse();
   }
 
   @Test

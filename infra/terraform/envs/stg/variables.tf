@@ -62,3 +62,12 @@ variable "monthly_budget_usd" {
 variable "alert_emails" {
   type = list(string)
 }
+
+variable "turnstile_site_key" {
+  type        = string
+  description = "Cloudflare Turnstile public site key (not secret). Passed by the workflows from the TURNSTILE_SITE_KEY repo variable."
+  validation {
+    condition     = trimspace(var.turnstile_site_key) != ""
+    error_message = "turnstile_site_key must be set (TF_VAR_turnstile_site_key from vars.TURNSTILE_SITE_KEY)."
+  }
+}

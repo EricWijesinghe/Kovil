@@ -173,6 +173,10 @@ export default function ProductScreen() {
           <Txt variant="title">{showOriginal ? (p.originalTitle ?? p.title) : p.title}</Txt>
           <Price krw={p.priceKrw} compareAtKrw={p.compareAtKrw} size="display" />
           <Txt variant="caption" dim>{t("payment.notice.productKrw")}</Txt>
+          <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+            <Txt variant="caption" dim>{t("payment.productLabel")}</Txt>
+            <Txt variant="caption">{t("payment.productRow")}</Txt>
+          </View>
           <Button
             label={t("coupon.product.button")}
             kind="glass"

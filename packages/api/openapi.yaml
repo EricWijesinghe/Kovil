@@ -286,10 +286,24 @@ paths:
     post:
       operationId: verifyOtp
       summary: Verify an email or phone OTP and issue a session
-      description: Sixth attempt on a code returns 429 OTP_LOCKED. Codes are HMAC-hashed at rest.
+      description: >-
+        Sixth attempt on a code returns 429 OTP_LOCKED. Codes are HMAC-hashed at rest.
+        ADR-063 owner bootstrap: with a matching X-Developer-Bootstrap-Token, the configured owner
+        email, no DEVELOPER yet and no TOTP or passkey on the account, the 200 Session is
+        enrollment-only: refreshToken is null and the access token carries scope=mfa_enroll and
+        expires in 10 minutes. It is accepted only by POST /v1/admin/mfa/totp/setup,
+        POST /v1/admin/mfa/totp/confirm and POST /v1/auth/logout; every other route returns 403.
+        Once TOTP is confirmed, the same request grants DEVELOPER and returns 403 AUTH_FORBIDDEN.
       tags:
       - auth
       security: []
+      parameters:
+      - name: X-Developer-Bootstrap-Token
+        in: header
+        required: false
+        description: One-time owner setup code (ADR-063). Ignored unless the server is armed.
+        schema:
+          type: string
       requestBody:
         required: true
         content:
@@ -2119,6 +2133,114 @@ paths:
           $ref: '#/components/responses/Problem'
         '409':
           description: Invalid transition (SELLER_ORDER_INVALID_TRANSITION)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/orders/{id}/sold-out:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    post:
+      operationId: markSellerOrderSoldOut
+      summary: Sold-out cancel of a PAID or PREPARING seller order, full immediate refund
+      description: Records the sold-out event for the seller's 30-day sold-out rate.
+      x-permission: seller:order:write (own rows only)
+      tags:
+      - seller
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SoldOutRequest'
+      responses:
+        '200':
+          description: Updated seller order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SellerOrder'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          description: Invalid transition (ORDER_STATE_CONFLICT)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/orders/cancel-requests:
+    get:
+      operationId: listSellerCancelRequests
+      summary: Pending buyer cancel requests on the seller's orders
+      x-permission: seller:order:read (own rows only)
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Pending requests, oldest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SellerCancelRequest'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/orders/cancel-requests/{id}/approve:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    post:
+      operationId: approveSellerCancelRequest
+      summary: Approve a buyer cancel request with a full refund (before shipment only)
+      x-permission: seller:order:write (own rows only)
+      tags:
+      - seller
+      responses:
+        '204':
+          description: Approved; the order is cancelled and refunded
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          description: Already shipped, or a multi-seller order (ORDER_STATE_CONFLICT)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/orders/cancel-requests/{id}/reject:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    post:
+      operationId: rejectSellerCancelRequest
+      summary: Reject a buyer cancel request (S-24) - only after shipment, with the tracking number on record
+      description: The buyer then goes the return route. Before shipment the seller can only approve.
+      x-permission: seller:order:write (own rows only)
+      tags:
+      - seller
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelRejectRequest'
+      responses:
+        '204':
+          description: Rejected
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          description: Not shipped yet, approve instead (ORDER_STATE_CONFLICT)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: trackingNo missing or not the one on record (VALIDATION_FAILED)
           content:
             application/problem+json:
               schema:
@@ -8779,6 +8901,48 @@ components:
         trackingNo:
           type: string
           pattern: ^[A-Za-z0-9-]{4,40}$
+    SoldOutRequest:
+      type: object
+      required:
+      - reasonCode
+      additionalProperties: false
+      properties:
+        reasonCode:
+          type: string
+          enum:
+          - OUT_OF_STOCK
+          - RESTOCK_DELAY
+          - DEFECT_FOUND
+          - OTHER
+    SellerCancelRequest:
+      type: object
+      required:
+      - id
+      - orderId
+      - reasonCode
+      - requestedAt
+      - shipped
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        orderId:
+          $ref: '#/components/schemas/Id'
+        reasonCode:
+          type: string
+        requestedAt:
+          type: string
+          format: date-time
+        shipped:
+          type: boolean
+          description: The seller already shipped; the request can then only be rejected (S-24), not approved.
+    CancelRejectRequest:
+      type: object
+      required:
+      - trackingNo
+      properties:
+        trackingNo:
+          type: string
+          maxLength: 64
     Order:
       type: object
       required:
@@ -11758,6 +11922,11 @@ components:
           type: object
           additionalProperties:
             type: boolean
+        turnstileSiteKey:
+          type:
+          - string
+          - 'null'
+          description: Public Cloudflare Turnstile site key for the bot-check widget. Null when unset.
     LiveEvent:
       type: object
       required:

@@ -5,6 +5,9 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.kovil.community.api.CommunityRewards;
+import com.kovil.media.api.MediaApi;
+import com.kovil.review.api.ReviewPurchasePort;
 import com.kovil.shared.ratelimit.RateLimiter;
 import com.kovil.shared.web.CursorPage;
 import com.kovil.translation.api.TranslationApi;
@@ -25,7 +28,10 @@ class CommunityOotdServiceTest {
           mock(CommunityModerationRepository.class),
           mock(RateLimiter.class),
           mock(TranslationApi.class),
-          mock(ApplicationEventPublisher.class));
+          mock(ApplicationEventPublisher.class),
+          mock(MediaApi.class),
+          mock(CommunityRewards.class),
+          mock(ReviewPurchasePort.class));
 
   @Test
   void pageReturnsLimitItemsAndCursorWhenOneMoreExists() {
@@ -58,8 +64,10 @@ class CommunityOotdServiceTest {
         null,
         null,
         "Ann",
+        null,
+        false,
         "look",
-        "k.jpg",
+        null,
         0L,
         0L,
         false,

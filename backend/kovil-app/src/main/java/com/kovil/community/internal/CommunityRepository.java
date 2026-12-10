@@ -20,8 +20,8 @@ class CommunityRepository {
   private static final String POST_SELECT =
       """
       SELECT p.id, p.public_id, p.author_id, p.kind, p.topic, p.author_locale,
-             u.display_name AS author_name, p.body,
-             p.photo_key, p.like_count, p.comment_count, p.created_at,
+             u.display_name AS author_name, u.country_code AS author_country, p.picked, p.body,
+             p.photo_media_id, p.like_count, p.comment_count, p.created_at,
              EXISTS (SELECT 1 FROM community_like l WHERE l.post_id = p.id AND l.user_id = :viewer) AS liked,
              EXISTS (SELECT 1 FROM community_save s WHERE s.post_id = p.id AND s.user_id = :viewer) AS saved
         FROM community_post p
@@ -120,8 +120,10 @@ class CommunityRepository {
         rs.getString("topic"),
         rs.getString("author_locale"),
         rs.getString("author_name"),
+        rs.getString("author_country"),
+        rs.getBoolean("picked"),
         rs.getString("body"),
-        rs.getString("photo_key"),
+        rs.getObject("photo_media_id", UUID.class),
         rs.getLong("like_count"),
         rs.getLong("comment_count"),
         rs.getBoolean("liked"),
@@ -166,11 +168,11 @@ class CommunityRepository {
       String topic,
       String authorLocale,
       String body,
-      String photoKey,
+      UUID photoMediaId,
       UUID publicId) {
     return jdbc.sql(
             """
-            INSERT INTO community_post (public_id, author_id, kind, topic, author_locale, body, photo_key)
+            INSERT INTO community_post (public_id, author_id, kind, topic, author_locale, body, photo_media_id)
             VALUES (:pid, :author, :kind, :topic, :locale, :body, :photo)
             RETURNING id
             """)
@@ -180,7 +182,7 @@ class CommunityRepository {
         .param("topic", topic)
         .param("locale", authorLocale)
         .param("body", body)
-        .param("photo", photoKey)
+        .param("photo", photoMediaId)
         .query(Long.class)
         .single();
   }
