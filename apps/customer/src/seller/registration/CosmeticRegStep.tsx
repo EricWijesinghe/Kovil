@@ -1,7 +1,7 @@
 import { Chip, Field, GlassCard, Txt, space } from "@kovil/ui";
 import { StyleSheet, View } from "react-native";
 import { useT } from "../../i18n";
-import { COSMETIC_KEYS, COSMETIC_REQUIRED, SKIN_TYPES } from "./regDraft";
+import { COSMETIC_KEYS, COSMETIC_REQUIRED, SKIN_TYPES, cosmeticMissing } from "./regDraft";
 import { toggleValue, type RegStepProps } from "./stepProps";
 
 /** s-reg-cosmetic: full ingredients, expiry, manufacturer, responsible seller, volume (required). */
@@ -15,6 +15,7 @@ export function CosmeticRegStep({ draft, set }: RegStepProps) {
           key={key}
           label={`${t(`seller.reg.cosmetic.field.${key}`)}${COSMETIC_REQUIRED.includes(key) ? " *" : ""}`}
           value={draft.cosmetic[key]}
+          error={cosmeticMissing(draft, key) ? t(`seller.reg.error.cosmetic.${key}`) : undefined}
           onChangeText={(v) => setField(key, v)}
         />
       ))}

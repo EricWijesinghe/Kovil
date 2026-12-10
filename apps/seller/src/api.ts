@@ -1,16 +1,8 @@
 import { API_BASE } from "./config";
+import { SellerApiError } from "./apiError";
 import type { SellerSession } from "./session";
 
-/** RFC 9457 problem details; `code` is the stable machine identifier. */
-export class SellerApiError extends Error {
-  constructor(
-    readonly status: number,
-    readonly code: string,
-  ) {
-    super(code);
-    this.name = "SellerApiError";
-  }
-}
+export { SellerApiError };
 
 export interface CursorPage<T> {
   readonly items: readonly T[];
@@ -25,29 +17,120 @@ export interface SellerOrderItem {
   readonly lineTotalKrw: number;
 }
 
+/** openapi SellerOrderStatus. Seller orders have no cancelled state; cancels show up as cancel requests. */
+export type SellerOrderStatus = "PENDING" | "PAID" | "PREPARING" | "SHIPPED" | "DELIVERED" | "CONFIRMED" | "RETURNED" | "SETTLED";
+
+export interface SellerShipment {
+  readonly carrierCode: string;
+  readonly trackingNo: string;
+  readonly shippedAt: string;
+}
+
 export interface SellerOrder {
   readonly id: string;
   readonly status: string;
   readonly subtotalKrw: number;
   readonly items: readonly SellerOrderItem[];
+  readonly shipment: SellerShipment | null;
+}
+
+/** Backend GET /v1/seller/orders/cancel-requests item (pending buyer cancel on one seller group). */
+export interface SellerCancelRequest {
+  readonly id: string;
+  readonly orderId: string;
+  readonly reasonCode: string;
+  readonly requestedAt: string;
+}
+
+export interface ShipmentInput {
+  readonly carrierCode: string;
+  readonly trackingNo: string;
 }
 
 export async function signIn(email: string, password: string): Promise<SellerSession> {
   return request<SellerSession>("/v1/auth/password/sign-in", { method: "POST", body: { email, password } });
 }
 
-export async function listSellerOrders(session: SellerSession, cursor?: string): Promise<CursorPage<SellerOrder>> {
-  const query = cursor ? `?cursor=${encodeURIComponent(cursor)}` : "";
-  return request<CursorPage<SellerOrder>>(`/v1/seller/orders${query}`, { token: session.accessToken });
+export interface SellerOrderQuery {
+  readonly cursor?: string | undefined;
+  readonly status?: SellerOrderStatus | undefined;
 }
 
-interface RequestInit {
-  readonly method?: "GET" | "POST";
+/** Builds `?cursor=…&status=…` from the set parameters only. */
+export function orderListPath(query: SellerOrderQuery): string {
+  const params = new URLSearchParams();
+  if (query.cursor) params.set("cursor", query.cursor);
+  if (query.status) params.set("status", query.status);
+  const qs = params.toString();
+  return qs ? `/v1/seller/orders?${qs}` : "/v1/seller/orders";
+}
+
+export function listSellerOrders(session: SellerSession, query: SellerOrderQuery = {}): Promise<CursorPage<SellerOrder>> {
+  return sellerRequest<CursorPage<SellerOrder>>(session, orderListPath(query));
+}
+
+export function markSellerOrderPreparing(session: SellerSession, id: string): Promise<SellerOrder> {
+  return sellerRequest<SellerOrder>(session, `/v1/seller/orders/${id}/preparing`, { method: "POST" });
+}
+
+export function markSellerOrderShipped(session: SellerSession, id: string, input: ShipmentInput): Promise<SellerOrder> {
+  return sellerRequest<SellerOrder>(session, `/v1/seller/orders/${id}/shipment`, { method: "POST", body: input });
+}
+
+export function markSellerOrderSoldOut(session: SellerSession, id: string): Promise<SellerOrder> {
+  return sellerRequest<SellerOrder>(session, `/v1/seller/orders/${id}/sold-out`, { method: "POST" });
+}
+
+export function listSellerCancelRequests(session: SellerSession): Promise<readonly SellerCancelRequest[]> {
+  return sellerRequest<readonly SellerCancelRequest[]>(session, "/v1/seller/orders/cancel-requests");
+}
+
+export function approveSellerCancelRequest(session: SellerSession, id: string): Promise<void> {
+  return sellerRequest<void>(session, `/v1/seller/orders/cancel-requests/${id}/approve`, { method: "POST" });
+}
+
+export function rejectSellerCancelRequest(session: SellerSession, id: string): Promise<void> {
+  return sellerRequest<void>(session, `/v1/seller/orders/cancel-requests/${id}/reject`, { method: "POST" });
+}
+
+/** GET /v1/seller/dashboard/summary (backend PR #756). Counts only; the ship deadline is not stored, so there is no due-soon list. */
+export interface SellerDashboardSummary {
+  readonly newOrders: number;
+  readonly shipDue: number;
+  readonly invoiceMissing: number;
+  readonly cancelRequests: number;
+  readonly claims: number;
+  readonly chatAwaitingReply: number;
+}
+
+export function getSellerDashboardSummary(session: SellerSession): Promise<SellerDashboardSummary> {
+  return sellerRequest<SellerDashboardSummary>(session, "/v1/seller/dashboard/summary");
+}
+
+export interface RequestInit {
+  readonly method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   readonly body?: unknown;
   readonly token?: string;
 }
 
+/** Authenticated seller call. Every seller screen goes through here so token and error handling stay in one place. */
+export function sellerRequest<T>(session: SellerSession, path: string, init: Omit<RequestInit, "token"> = {}): Promise<T> {
+  return request<T>(path, { ...init, token: session.accessToken });
+}
+
+/** Authenticated file download (CSV statements). Returns the body as a Blob; errors use the same problem codes. */
+export async function sellerDownload(session: SellerSession, path: string): Promise<Blob> {
+  const res = await send(path, { token: session.accessToken });
+  return res.blob();
+}
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const res = await send(path, init);
+  if (res.status === 204) return undefined as T;
+  return (await res.json()) as T;
+}
+
+async function send(path: string, init: RequestInit): Promise<Response> {
   const res = await fetch(`${API_BASE}${path}`, {
     method: init.method ?? "GET",
     headers: {
@@ -61,5 +144,5 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     const problem = (await res.json().catch(() => ({}))) as { code?: unknown };
     throw new SellerApiError(res.status, typeof problem.code === "string" ? problem.code : `HTTP_${res.status}`);
   }
-  return (await res.json()) as T;
+  return res;
 }

@@ -11,13 +11,13 @@ permissions:
   contents: read
 
 concurrency:
-  # One run per ref: a newer push supersedes older runs (keeps the shared runner queue short).
-  group: codeql-${{ github.ref }}
+  # PRs: newer push supersedes. main: one run per commit, never cancelled (build.yml ci-gate waits on it).
+  group: codeql-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
   cancel-in-progress: true
 
 jobs:
   analyze:
-    runs-on: ${{ vars.KOVIL_RUNNER && !github.event.pull_request.head.repo.fork && vars.KOVIL_RUNNER || 'ubuntu-24.04' }}
+    runs-on: ${{ github.event_name == 'pull_request' && vars.KOVIL_RUNNER && !github.event.pull_request.head.repo.fork && vars.KOVIL_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 60
     permissions:
       contents: read

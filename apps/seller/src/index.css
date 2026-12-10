@@ -76,7 +76,7 @@ html {
   --color-console-side-muted: #555555;
   --color-console-side-hover: rgb(17 17 17 / 0.05);
   --color-console-side-active: #ff3e8a;
-  --color-admin-chip: #f04438;
+  --color-admin-chip: #d92d20;
   --ease-apple: cubic-bezier(0.32, 0.72, 0, 1);
   /* Slight overshoot for toast pop-in; settles without bounce on reduced motion. */
   --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
@@ -94,21 +94,21 @@ html {
     outline: 2px solid var(--color-brand);
     outline-offset: 2px;
   }
-  /* Hairline tables: no zebra, quiet headers, 1px rules. */
+  /* Prototype .t table: grey header band, 13px body, 10px/12px cells, 1px #f0f0f0 row rules. */
   th {
-    color: var(--color-faint);
-    font-size: 0.75rem;
-    font-weight: 500;
+    background: #f4f4f5;
+    color: #555555;
+    font-size: 0.8125rem;
+    font-weight: 600;
     text-align: start;
-    padding-block: 0.5rem;
-    border-bottom: 1px solid var(--color-hairline);
+    white-space: nowrap;
+    padding: 0.625rem 0.75rem;
   }
   td {
-    border-bottom: 1px solid var(--color-hairline);
-    padding-block: 0.625rem;
-  }
-  tbody tr:last-child td {
-    border-bottom: 0;
+    border-top: 1px solid #f0f0f0;
+    font-size: 0.8125rem;
+    vertical-align: middle;
+    padding: 0.625rem 0.75rem;
   }
 }
 

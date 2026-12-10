@@ -1,20 +1,27 @@
 package com.kovil.settlement.internal;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.kovil.audit.AuditWriter;
 import com.kovil.settlement.api.FeePolicyDtos.PaymentFeeChangeRequest;
+import com.kovil.settlement.api.FeePolicyDtos.PgContractRateChangeRequest;
+import com.kovil.settlement.api.PaymentFeeChanged;
 import com.kovil.shared.error.ProblemException;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.security.Role;
 import com.kovil.shared.security.StepUpVerifier;
+import com.kovil.system.SettingsService;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -34,6 +41,7 @@ class FeePolicyAdminServiceTest {
   private final FeePolicyRepository policies = mock(FeePolicyRepository.class);
   private final StepUpVerifier stepUp = mock(StepUpVerifier.class);
   private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
+  private final SettingsService settings = mock(SettingsService.class);
   private final FeePolicyAdminService service =
       new FeePolicyAdminService(
           repository,
@@ -41,7 +49,8 @@ class FeePolicyAdminServiceTest {
           mock(AuditWriter.class),
           Clock.fixed(NOW, ZoneOffset.UTC),
           stepUp,
-          events);
+          events,
+          settings);
 
   @Test
   void paymentFeeChangeWithoutStepUpIsRejectedBeforeAnyWrite() {
@@ -53,7 +62,9 @@ class FeePolicyAdminServiceTest {
     // Act / Assert
     assertThatThrownBy(() -> service.changePaymentFee(ADMIN, request, null))
         .isInstanceOf(ProblemException.class);
-    verify(repository, never()).insertPayment(any(), anyInt(), anyString(), anyInt(), any());
+    verify(repository, never())
+        .insertPayment(any(), anyInt(), anyString(), anyInt(), any(), anyLong(), any());
+    verify(events, never()).publishEvent(any());
   }
 
   @Test
@@ -68,6 +79,59 @@ class FeePolicyAdminServiceTest {
     service.changePaymentFee(ADMIN, request, "token");
 
     // Assert
-    verify(repository).insertPayment(any(UUID.class), anyInt(), anyString(), anyInt(), any());
+    Instant effective = NOW; // a decrease applies immediately
+    verify(repository)
+        .insertPayment(
+            any(UUID.class), eq(2), eq("OVERSEAS_CARD"), eq(220), eq(effective), eq(1L), eq(NOW));
+    verify(events).publishEvent(new PaymentFeeChanged("OVERSEAS_CARD", 220, effective));
+  }
+
+  @Test
+  void pgRateWithoutStepUpIsRejectedBeforeAnyWrite() {
+    // Arrange
+    when(stepUp.consume(any(), any())).thenReturn(false);
+
+    // Act / Assert
+    assertThatThrownBy(
+            () -> service.changePgContractRate(ADMIN, new PgContractRateChangeRequest(30), null))
+        .isInstanceOf(ProblemException.class);
+    verifyNoInteractions(settings);
+  }
+
+  @Test
+  void pgRateWriteStoresDigitsThroughSettingsRegistry() {
+    // Arrange
+    when(stepUp.consume(any(), any())).thenReturn(true);
+
+    // Act
+    var view = service.changePgContractRate(ADMIN, new PgContractRateChangeRequest(30), "token");
+
+    // Assert
+    assertThat(view.rateBp()).isEqualTo(30);
+    verify(settings).setText(ADMIN, "fees.pg.tossContractRateBp", "30");
+  }
+
+  @Test
+  void pgRateNullClearsToNotSet() {
+    // Arrange
+    when(stepUp.consume(any(), any())).thenReturn(true);
+
+    // Act
+    var view = service.changePgContractRate(ADMIN, new PgContractRateChangeRequest(null), "token");
+
+    // Assert
+    assertThat(view.rateBp()).isNull();
+    verify(settings).setText(ADMIN, "fees.pg.tossContractRateBp", "");
+  }
+
+  @Test
+  void pgRateReadMapsStoredTextToNullableRate() {
+    // Arrange
+    when(settings.resolveText("fees.pg.tossContractRateBp")).thenReturn("");
+    assertThat(service.pgContractRate().rateBp()).isNull();
+
+    // Act / Assert
+    when(settings.resolveText("fees.pg.tossContractRateBp")).thenReturn("30");
+    assertThat(service.pgContractRate().rateBp()).isEqualTo(30);
   }
 }

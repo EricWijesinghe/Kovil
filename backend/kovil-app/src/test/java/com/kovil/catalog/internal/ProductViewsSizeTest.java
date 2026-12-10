@@ -18,8 +18,8 @@ class ProductViewsSizeTest {
 
     assertThat(out)
         .containsExactly(
-            new SizeReference("55", "4", "34", "6", "7"),
-            new SizeReference("66", "8", "36", "10", "9"));
+            new SizeReference("55", "4–6", "36", "8", "9"),
+            new SizeReference("66", "8–10", "38–40", "10–12", "11–13"));
   }
 
   @Test
@@ -29,6 +29,6 @@ class ProductViewsSizeTest {
   }
 
   private static Variant variant(String size, String color) {
-    return new Variant(UUID.randomUUID(), size, color, 1);
+    return new Variant(UUID.randomUUID(), size, color, null, 1);
   }
 }

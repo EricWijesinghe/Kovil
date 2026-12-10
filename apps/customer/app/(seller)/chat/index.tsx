@@ -1,3 +1,3 @@
 import { lazyScreen } from "../../../src/seller/lazyScreen";
 
-export default lazyScreen(() => import("../../../src/seller/screens/chat/ThreadList"));
+export default lazyScreen(() => import("../../../src/seller/screens/chat/threads"));

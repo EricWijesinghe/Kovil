@@ -1,5 +1,6 @@
 package com.kovil.catalog.internal;
 
+import com.kovil.catalog.api.CatalogDtos.ColorChoice;
 import com.kovil.catalog.api.CatalogDtos.PricePatch;
 import com.kovil.catalog.api.CatalogDtos.ProductDraft;
 import com.kovil.catalog.api.CatalogDtos.ProductPatch;
@@ -14,7 +15,6 @@ import com.kovil.seller.api.SellerApi;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.web.CursorPage;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -34,6 +34,7 @@ public class ProductSellerService {
   private final ProductCategorizer categorizer;
   private final InventoryApi inventory;
   private final ProductAutoApproval autoApproval;
+  private final ProductTranslationService translations;
 
   ProductSellerService(
       ProductRepository products,
@@ -43,7 +44,8 @@ public class ProductSellerService {
       ApplicationEventPublisher events,
       ProductCategorizer categorizer,
       InventoryApi inventory,
-      ProductAutoApproval autoApproval) {
+      ProductAutoApproval autoApproval,
+      ProductTranslationService translations) {
     this.products = products;
     this.queries = queries;
     this.views = views;
@@ -52,6 +54,7 @@ public class ProductSellerService {
     this.categorizer = categorizer;
     this.inventory = inventory;
     this.autoApproval = autoApproval;
+    this.translations = translations;
   }
 
   @Transactional
@@ -67,6 +70,7 @@ public class ProductSellerService {
     products.replaceVariants(id, draft.variants());
     products.replaceSizeChart(id, orEmpty(draft.sizeChart()));
     products.replaceImages(id, orEmpty(draft.images()));
+    translations.translateSaved(publicId);
     return views.sellerProduct(reload(publicId));
   }
 
@@ -98,6 +102,16 @@ public class ProductSellerService {
     if (patch.variants() != null) {
       products.replaceVariants(row.id(), patch.variants());
     }
+    if (patch.sizeChart() != null) {
+      products.replaceSizeChart(row.id(), patch.sizeChart());
+    }
+    if (patch.color() != null) {
+      products.updateColor(row.id(), colorCode(patch.color()), colorName(patch.color()));
+    }
+    if (patch.images() != null) {
+      products.replaceImages(row.id(), patch.images());
+    }
+    translations.translateSaved(publicId);
     return views.sellerProduct(reload(publicId));
   }
 
@@ -112,7 +126,8 @@ public class ProductSellerService {
       throw CatalogErrors.conflict("PRICE_LOCKED", "Price is locked by an open period discount");
     }
     ProductPatch asPatch =
-        new ProductPatch(null, null, patch.priceKrw(), patch.compareAtKrw(), null);
+        new ProductPatch(
+            null, null, patch.priceKrw(), patch.compareAtKrw(), null, null, null, null, null, null);
     ProductDraftValidator.validatePatch(asPatch, row.priceKrw(), row.compareAtKrw());
     products.updateFields(row.id(), merge(row, asPatch), row.categoryId());
     publishPriceChange(row, asPatch);
@@ -181,12 +196,12 @@ public class ProductSellerService {
   public SellerProduct submit(long sellerUserId, UUID publicId) {
     ProductRow row = owned(publicId, sellerUserId);
     ProductStatus next = row.status().moveTo(ProductStatus.PENDING_REVIEW);
-    Optional<String> violation =
-        autoApproval.firstViolation(
+    List<String> violations =
+        autoApproval.violations(
             new ProductCheckInput(
                 row.title(), row.description(), row.brand(), row.id(), row.categoryId()));
-    if (violation.isPresent()) {
-      throw CatalogErrors.autoCheckFailed(violation.get());
+    if (!violations.isEmpty()) {
+      throw CatalogErrors.autoCheckFailed(String.join(",", violations));
     }
     products.setStatus(row.id(), next.moveTo(ProductStatus.LIVE), null, null);
     events.publishEvent(new ProductApproved(publicId, sellerUserId));
@@ -223,11 +238,20 @@ public class ProductSellerService {
     return new ProductRepository.ProductRowInput(
         p.title() != null ? p.title() : row.title(),
         p.description() != null ? p.description() : row.description(),
-        row.brand(),
-        row.fit(),
+        p.brand() != null ? p.brand() : row.brand(),
+        p.fit() != null ? p.fit() : row.fit(),
         row.originCountry(),
         p.priceKrw() != null ? p.priceKrw() : row.priceKrw(),
         p.compareAtKrw() != null ? p.compareAtKrw() : row.compareAtKrw());
+  }
+
+  /** A cleared choice (no code) stores NULL; a linked choice keeps its standard code. */
+  private static String colorCode(ColorChoice c) {
+    return c.code();
+  }
+
+  private static String colorName(ColorChoice c) {
+    return c.name() == null || c.name().isBlank() ? null : c.name().trim();
   }
 
   private static <T> List<T> orEmpty(List<T> values) {

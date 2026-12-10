@@ -6,7 +6,9 @@ import com.kovil.shared.security.Role;
 import com.kovil.shared.security.StepUpVerifier;
 import com.kovil.system.SettingSaveResult.Entry;
 import com.kovil.system.SettingSaveResult.Outcome;
+import com.kovil.system.api.SettingValues;
 import com.kovil.system.registry.ResolvedSetting;
+import com.kovil.system.registry.SettingCatalog;
 import com.kovil.system.registry.SettingRegistry;
 import com.kovil.system.registry.SettingSpec;
 import java.util.ArrayList;
@@ -25,7 +27,7 @@ import tools.jackson.databind.JsonNode;
  * requests; the rest apply in the same transaction with their history and audit rows.
  */
 @Service
-public class SettingsService {
+public class SettingsService implements SettingValues {
 
   public static final String VALIDATION = "VALIDATION_FAILED";
   private static final int HISTORY_PAGE = 100;
@@ -88,6 +90,7 @@ public class SettingsService {
     return resolve(key).value().asDouble();
   }
 
+  @Override
   public long resolveLong(String key) {
     return resolve(key).value().asLong();
   }
@@ -115,6 +118,32 @@ public class SettingsService {
   public List<SettingHistory> history(String key, int limit) {
     requireSpec(key);
     return history.list(key, Math.max(1, Math.min(HISTORY_PAGE, limit)));
+  }
+
+  /**
+   * Generic writes to a fee-managed key need a fresh step-up, the same as the dedicated fee
+   * endpoint.
+   */
+  public void requireFeeStepUp(Actor actor, String key, String stepUpToken) {
+    if (SettingCatalog.FEE_MANAGED.containsKey(key) && !stepUp.consume(actor, stepUpToken)) {
+      throw new ProblemException(
+          HttpStatus.PRECONDITION_FAILED,
+          ProblemException.STEP_UP_REQUIRED,
+          "step-up required to change " + key);
+    }
+  }
+
+  /** Text write for a setting owned by another slice (for example the PG contract rate). */
+  @Transactional
+  public void setText(Actor actor, String key, String text) {
+    if (!SettingCatalog.FEE_MANAGED.containsKey(key)) {
+      throw validation("setText is only for fee-managed keys: " + key);
+    }
+    UpdateOutcome outcome =
+        update(actor, key, com.kovil.system.registry.SettingJson.of(text), null);
+    if (outcome instanceof UpdateOutcome.Requested) {
+      throw new IllegalStateException("fee-managed write unexpectedly queued: " + key);
+    }
   }
 
   /** Single-key write, kept for PUT /{key}. Reports whether it applied or was queued. */

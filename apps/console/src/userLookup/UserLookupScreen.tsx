@@ -6,7 +6,7 @@ import { env } from "../api/instance";
 import { createUserLookupApi } from "../api/userLookup";
 import { t } from "../i18n/useT";
 import { Gate } from "../ui/Gate";
-import { Badge, Button, Failed, Field, Loading, Muted, PageTitle, Panel } from "../ui/primitives";
+import { Button, Failed, Field, Loading, Muted, PageTitle, Panel } from "../ui/primitives";
 import { RevealPanel } from "./RevealPanel";
 import { SupportSections } from "./SupportSections";
 
@@ -23,7 +23,8 @@ function UserLookupView() {
   const [selected, setSelected] = useState<string | null>(null);
   const search = useQuery({
     queryKey: ["user-search", q],
-    queryFn: () => lookupApi.search(q ?? ""),
+    // The server refuses fewer than two characters; do not ask for them.
+    queryFn: () => (q !== null && q.trim().length >= 2 ? lookupApi.search(q) : Promise.resolve({ items: [], nextCursor: null })),
     enabled: q !== null,
   });
 
@@ -42,17 +43,39 @@ function UserLookupView() {
       </form>
       {q !== null && search.isPending ? <Loading label={t("c.loading")} /> : null}
       {search.isError ? <Failed message={errorMessage(search.error)} retryLabel={t("c.retry")} onRetry={() => void search.refetch()} /> : null}
-      {search.data?.length === 0 ? <Muted>{t("lookup.empty")}</Muted> : null}
-      <ul className="flex flex-col gap-2">
-        {(search.data ?? []).map((u) => (
-          <li key={u.id}>
-            <Button variant="ghost" className="flex w-full justify-between" aria-pressed={selected === u.id} onClick={() => setSelected(u.id)}>
-              <span>{u.displayName}</span>
-              <Badge label={u.phoneMasked ?? t("lookup.noPhone")} />
-            </Button>
-          </li>
-        ))}
-      </ul>
+      {search.data?.items.length === 0 ? <Muted>{t("lookup.empty")}</Muted> : null}
+      {(search.data?.items.length ?? 0) > 0 ? (
+        <Panel className="overflow-x-auto p-0">
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr>
+                <th scope="col">{t("lookup.col.id")}</th>
+                <th scope="col">{t("lookup.col.name")}</th>
+                <th scope="col">{t("lookup.email")}</th>
+                <th scope="col">{t("lookup.phone")}</th>
+                <th scope="col">{t("lookup.col.joined")}</th>
+                <th scope="col">{t("lookup.orders")}</th>
+                <th scope="col" />
+              </tr>
+            </thead>
+            <tbody>
+              {search.data?.items.map((u) => (
+                <tr key={u.id} aria-selected={selected === u.id}>
+                  <td className="tabular-nums">{u.id.slice(0, 8)}</td>
+                  <td>{u.displayName}</td>
+                  <td className="tabular-nums">{u.emailMasked ?? "—"}</td>
+                  <td className="tabular-nums">{u.phoneMasked ?? t("lookup.noPhone")}</td>
+                  <td className="tabular-nums">{u.joinedAt?.slice(0, 10) ?? "—"}</td>
+                  <td className="tabular-nums">{u.orderCount}</td>
+                  <td>
+                    <Button variant="ghost" aria-pressed={selected === u.id} onClick={() => setSelected(u.id)}>{t("lookup.viewPersonal")}</Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Panel>
+      ) : null}
       {selected ? <UserDetail key={selected} id={selected} /> : null}
     </>
   );

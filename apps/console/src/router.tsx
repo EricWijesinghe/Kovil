@@ -1,5 +1,5 @@
-import type { ReactElement } from "react";
-import { createRootRoute, createRoute, createRouter, redirect } from "@tanstack/react-router";
+import { lazy, type ComponentType } from "react";
+import { createRootRoute, createRoute, createRouter, redirect, type RouteComponent } from "@tanstack/react-router";
 import { QueryClient } from "@tanstack/react-query";
 import { Shell } from "./ui/Shell";
 import { sessionQueryOptions, useSessionQuery } from "./auth/useSession";
@@ -7,50 +7,57 @@ import { isConsoleRole, type ScreenKey } from "./auth/policy";
 import { loadPermissions } from "./auth/usePermissions";
 import { SCREEN_PERMISSION, screenAllowed } from "./auth/routeGuard";
 import { errorMessage } from "./api/errors";
-import { Failed } from "./ui/primitives";
+import { Failed, Loading } from "./ui/primitives";
 import { LoginPage } from "./auth/LoginPage";
-import { Loading } from "./ui/primitives";
 import { t } from "./i18n/useT";
-import { DashboardScreen } from "./screens/Dashboard";
-import { SecurityScreen } from "./screens/Security";
-import { ReviewQueueScreen, ReviewDetailScreen } from "./screens/Review";
-import { TodayProductsScreen } from "./screens/TodayProducts";
-import { SellersScreen } from "./screens/Sellers";
-import { SellerDetailScreen } from "./screens/SellerDetail";
-import { OrdersScreen } from "./screens/Orders";
-import { PointsScreen } from "./screens/Points";
-import { CommunityScreen } from "./screens/Community";
-import { UsersScreen } from "./screens/Users";
-import { AdminAccountsScreen } from "./screens/AdminAccounts";
-import { AuditScreen } from "./screens/Audit";
-import { SettingsCategoryScreen, SettingsScreen } from "./screens/Settings";
-import { HealthScreen } from "./screens/Health";
-import { PayoutsScreen } from "./screens/Payouts";
-import { FinanceScreen } from "./screens/Finance";
-import { FeesScreen } from "./screens/Fees";
-import { ReviewReportsScreen } from "./screens/ReviewReports";
-import { SellerApplicationsScreen } from "./screens/SellerApplications";
-import { ReturnsScreen } from "./screens/Returns";
-import { DealManagerScreen } from "./deals/DealManagerScreen";
-import { RecoSettingsScreen } from "./reco/RecoSettingsScreen";
-import { SupportQueueScreen } from "./support/SupportQueueScreen";
-import { CmsPagesScreen } from "./screens/cms/CmsPagesScreen";
-import { CmsPageEditorScreen } from "./screens/cms/CmsPageEditorScreen";
-import { FunnelScreen } from "./screens/analytics/FunnelScreen";
-import { LanguagesScreen } from "./screens/analytics/LanguagesScreen";
-import { ReconBreaksScreen } from "./screens/ReconBreaks";
-import { FlagsScreen } from "./screens/Flags";
-import { CouponAdminScreen } from "./promo/CouponAdminScreen";
-import { FraudReviewScreen } from "./screens/FraudReview";
-import { OpsBriefScreen } from "./screens/OpsBrief";
-import { TrustQueueScreen } from "./trust/TrustQueueScreen";
-import { TakedownQueueScreen } from "./trust/TakedownQueueScreen";
-import { MediaModerationScreen } from "./media/MediaModerationScreen";
-import { UserLookupScreen } from "./userLookup/UserLookupScreen";
-import { IntegrationsScreen } from "./settings/integrations/IntegrationsScreen";
-import { ChatEscalationScreen } from "./chat/ChatEscalationScreen";
-import { ChatThreadScreen } from "./chat/ChatThreadScreen";
-import { ClaimScreen } from "./claims/ClaimScreen";
+
+/** Route-level code split: each screen loads as its own chunk; named exports map to `default` for React.lazy. */
+const lazyScreen = <M extends object, K extends keyof M>(load: () => Promise<M>, name: K) =>
+  lazy(() => load().then((m) => ({ default: m[name] as ComponentType })));
+
+const DashboardScreen = lazyScreen(() => import("./screens/Dashboard"), "DashboardScreen");
+const SecurityScreen = lazyScreen(() => import("./screens/Security"), "SecurityScreen");
+const ReviewQueueScreen = lazyScreen(() => import("./screens/Review"), "ReviewQueueScreen");
+const ReviewDetailScreen = lazyScreen(() => import("./screens/Review"), "ReviewDetailScreen");
+const TodayProductsScreen = lazyScreen(() => import("./screens/TodayProducts"), "TodayProductsScreen");
+const SellersScreen = lazyScreen(() => import("./screens/Sellers"), "SellersScreen");
+const SellerDetailScreen = lazyScreen(() => import("./screens/SellerDetail"), "SellerDetailScreen");
+const OrdersScreen = lazyScreen(() => import("./screens/Orders"), "OrdersScreen");
+const OrderSearchScreen = lazyScreen(() => import("./screens/OrderSearch"), "OrderSearchScreen");
+const PointsScreen = lazyScreen(() => import("./screens/Points"), "PointsScreen");
+const CommunityScreen = lazyScreen(() => import("./screens/Community"), "CommunityScreen");
+const UsersScreen = lazyScreen(() => import("./screens/Users"), "UsersScreen");
+const AdminAccountsScreen = lazyScreen(() => import("./screens/AdminAccounts"), "AdminAccountsScreen");
+const AuditScreen = lazyScreen(() => import("./screens/Audit"), "AuditScreen");
+const SettingsCategoryScreen = lazyScreen(() => import("./screens/Settings"), "SettingsCategoryScreen");
+const SettingsScreen = lazyScreen(() => import("./screens/Settings"), "SettingsScreen");
+const HealthScreen = lazyScreen(() => import("./screens/Health"), "HealthScreen");
+const PayoutsScreen = lazyScreen(() => import("./screens/Payouts"), "PayoutsScreen");
+const FinanceScreen = lazyScreen(() => import("./screens/Finance"), "FinanceScreen");
+const FeesScreen = lazyScreen(() => import("./screens/Fees"), "FeesScreen");
+const ReviewReportsScreen = lazyScreen(() => import("./screens/ReviewReports"), "ReviewReportsScreen");
+const SellerApplicationsScreen = lazyScreen(() => import("./screens/SellerApplications"), "SellerApplicationsScreen");
+const ReturnsScreen = lazyScreen(() => import("./screens/Returns"), "ReturnsScreen");
+const DealManagerScreen = lazyScreen(() => import("./deals/DealManagerScreen"), "DealManagerScreen");
+const RecoSettingsScreen = lazyScreen(() => import("./reco/RecoSettingsScreen"), "RecoSettingsScreen");
+const SupportQueueScreen = lazyScreen(() => import("./support/SupportQueueScreen"), "SupportQueueScreen");
+const CmsPagesScreen = lazyScreen(() => import("./screens/cms/CmsPagesScreen"), "CmsPagesScreen");
+const CmsPageEditorScreen = lazyScreen(() => import("./screens/cms/CmsPageEditorScreen"), "CmsPageEditorScreen");
+const FunnelScreen = lazyScreen(() => import("./screens/analytics/FunnelScreen"), "FunnelScreen");
+const LanguagesScreen = lazyScreen(() => import("./screens/analytics/LanguagesScreen"), "LanguagesScreen");
+const ReconBreaksScreen = lazyScreen(() => import("./screens/ReconBreaks"), "ReconBreaksScreen");
+const FlagsScreen = lazyScreen(() => import("./screens/Flags"), "FlagsScreen");
+const CouponAdminScreen = lazyScreen(() => import("./promo/CouponAdminScreen"), "CouponAdminScreen");
+const FraudReviewScreen = lazyScreen(() => import("./screens/FraudReview"), "FraudReviewScreen");
+const OpsBriefScreen = lazyScreen(() => import("./screens/OpsBrief"), "OpsBriefScreen");
+const TrustQueueScreen = lazyScreen(() => import("./trust/TrustQueueScreen"), "TrustQueueScreen");
+const TakedownQueueScreen = lazyScreen(() => import("./trust/TakedownQueueScreen"), "TakedownQueueScreen");
+const MediaModerationScreen = lazyScreen(() => import("./media/MediaModerationScreen"), "MediaModerationScreen");
+const UserLookupScreen = lazyScreen(() => import("./userLookup/UserLookupScreen"), "UserLookupScreen");
+const IntegrationsScreen = lazyScreen(() => import("./settings/integrations/IntegrationsScreen"), "IntegrationsScreen");
+const ChatEscalationScreen = lazyScreen(() => import("./chat/ChatEscalationScreen"), "ChatEscalationScreen");
+const ChatThreadScreen = lazyScreen(() => import("./chat/ChatThreadScreen"), "ChatThreadScreen");
+const ClaimScreen = lazyScreen(() => import("./claims/ClaimScreen"), "ClaimScreen");
 
 function Root() {
   const session = useSessionQuery();
@@ -82,7 +89,7 @@ const screenGuard = (key: ScreenKey) => async () => {
   if (!screenAllowed(key, me.role, perms)) throw redirect({ to: "/" });
 };
 
-const route = <P extends string>(path: P, component: () => ReactElement, key: ScreenKey) =>
+const route = <P extends string>(path: P, component: RouteComponent, key: ScreenKey) =>
   createRoute({ getParentRoute: () => rootRoute, path, component, beforeLoad: screenGuard(key) });
 
 /** Search params carry `?key=` deep links from the health page and the Ctrl+K palette. */
@@ -94,6 +101,11 @@ const settingsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/set
 const settingsIntegrationsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/settings/integrations", component: IntegrationsScreen, beforeLoad: screenGuard("settings") });
 const settingsCategoryRoute = createRoute({ getParentRoute: () => rootRoute, path: "/settings/$group", component: SettingsCategoryScreen, validateSearch: keySearch, beforeLoad: screenGuard("settings") });
 
+/** Order search takes an optional `?q=` from the invoice monitor search bar. */
+const orderSearchParams = (search: Record<string, unknown>): { q?: string } =>
+  typeof search.q === "string" ? { q: search.q } : {};
+const orderSearchRoute = createRoute({ getParentRoute: () => rootRoute, path: "/orders/search", component: OrderSearchScreen, validateSearch: orderSearchParams, beforeLoad: screenGuard("orders") });
+
 const routeTree = rootRoute.addChildren([
   route("/", DashboardScreen, "dashboard"),
   route("/review", ReviewQueueScreen, "review"),
@@ -103,6 +115,7 @@ const routeTree = rootRoute.addChildren([
   route("/sellers", SellersScreen, "sellers"),
   route("/sellers/$id", SellerDetailScreen, "sellers"),
   route("/orders", OrdersScreen, "orders"),
+  orderSearchRoute,
   route("/points", PointsScreen, "points"),
   route("/community", CommunityScreen, "community"),
   route("/review-reports", ReviewReportsScreen, "reviewReports"),

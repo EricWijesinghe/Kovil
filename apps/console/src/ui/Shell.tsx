@@ -1,13 +1,15 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { api } from "../api/instance";
 import type { Me } from "../api/types";
 import { LOCALE, setConsoleLocale, t } from "../i18n/useT";
 import { AdminChip } from "./AdminChip";
 import { KovilWordmark } from "./KovilWordmark";
 import { Icon } from "./icons";
+import { Loading } from "./primitives";
 import { visibleNav } from "./navItems";
+import { COPYRIGHT_NOTICE } from "@kovil/config/copyright";
 
 export function Shell({ me }: { me: Me }) {
   const qc = useQueryClient();
@@ -47,6 +49,7 @@ export function Shell({ me }: { me: Me }) {
           <div className="min-w-0">
             <p className="truncate text-sm font-medium text-console-side-text">{me.displayName}</p>
             <p className="text-xs text-console-side-muted">{t(`roles.${me.role}`)}</p>
+            <p className="text-[11px] text-console-side-muted">{COPYRIGHT_NOTICE}</p>
           </div>
           <div className="flex items-center justify-between gap-2">
             <button type="button" aria-label={t("cn.switchLanguage")} onClick={toggleLocale}
@@ -61,7 +64,9 @@ export function Shell({ me }: { me: Me }) {
       <main id="main" className="min-w-0 flex-1 px-4 pb-10 pt-2 md:px-7 md:py-[22px]">
         <div className="mx-auto max-w-7xl">
           <div key={`${pathname}:${locale}`} className="route-enter stagger">
-            <Outlet />
+            <Suspense fallback={<Loading label={t("c.loading")} />}>
+              <Outlet />
+            </Suspense>
           </div>
         </div>
       </main>

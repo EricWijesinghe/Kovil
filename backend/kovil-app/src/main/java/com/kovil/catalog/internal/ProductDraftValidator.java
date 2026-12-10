@@ -1,5 +1,6 @@
 package com.kovil.catalog.internal;
 
+import com.kovil.catalog.api.CatalogDtos.ColorChoice;
 import com.kovil.catalog.api.CatalogDtos.ProductDraft;
 import com.kovil.catalog.api.CatalogDtos.ProductPatch;
 import com.kovil.catalog.api.CatalogDtos.SizeRow;
@@ -15,14 +16,15 @@ import java.util.UUID;
 final class ProductDraftValidator {
 
   private static final Set<String> FITS = Set.of("slim", "regular", "relaxed", "oversized");
-  private static final int MAX_TITLE = 200;
-  private static final int MAX_DESCRIPTION = 10_000;
+  static final int MAX_TITLE = 200;
+  static final int MAX_DESCRIPTION = 10_000;
   private static final int MAX_BRAND = 100;
   private static final int MAX_VARIANTS = 200;
   private static final int MAX_SIZE_CHART = 50;
   private static final int MAX_IMAGES = 20;
   private static final int MAX_SIZE = 16;
   private static final int MAX_COLOR = 32;
+  private static final int MAX_COLOR_NAME = 40;
   private static final int MAX_STOCK = 1_000_000;
   private static final int MAX_URL = 2048;
 
@@ -39,7 +41,7 @@ final class ProductDraftValidator {
     require(d.fit() != null && FITS.contains(d.fit()), "fit");
     require(d.originCountry() == null || d.originCountry().matches("[A-Z]{2}"), "originCountry");
     validatePrice(d.priceKrw(), d.compareAtKrw());
-    validateVariants(d.variants());
+    validateDraftVariants(d.variants());
     validateSizeChart(d.sizeChart());
     validateImages(d.images());
   }
@@ -53,12 +55,31 @@ final class ProductDraftValidator {
       requireText(p.title(), MAX_TITLE, "title");
     }
     optionalText(p.description(), MAX_DESCRIPTION, "description");
+    optionalText(p.brand(), MAX_BRAND, "brand");
+    require(p.fit() == null || FITS.contains(p.fit()), "fit");
     long price = p.priceKrw() != null ? p.priceKrw() : currentPrice;
     Long compare = p.compareAtKrw() != null ? p.compareAtKrw() : currentCompare;
     validatePrice(price, compare);
+    validateSizeChart(p.sizeChart());
+    validateImages(p.images());
     if (p.variants() != null) {
       validateVariants(p.variants());
     }
+    if (p.sizeChart() != null) {
+      validateSizeChart(p.sizeChart());
+    }
+    validateColor(p.color());
+  }
+
+  /**
+   * Null or a cleared choice passes; a code must be a standard colour; a free name needs its link.
+   */
+  static void validateColor(ColorChoice c) {
+    if (c == null || (c.code() == null && (c.name() == null || c.name().isBlank()))) {
+      return;
+    }
+    require(c.code() != null && ColorStandard.fromCode(c.code()).isPresent(), "color.code");
+    require(c.name() == null || c.name().length() <= MAX_COLOR_NAME, "color.name");
   }
 
   /** Each option id appears once; stock is bounded like a draft variant. */
@@ -75,6 +96,14 @@ final class ProductDraftValidator {
   static void validatePrice(long price, Long compare) {
     require(price > 0, "priceKrw");
     require(compare == null || compare >= price, "compareAtKrw");
+  }
+
+  /** A draft may start without options; the submit check requires at least one (S-13). */
+  static void validateDraftVariants(List<VariantDraft> variants) {
+    require(variants != null, "variants");
+    if (!variants.isEmpty()) {
+      validateVariants(variants);
+    }
   }
 
   static void validateVariants(List<VariantDraft> variants) {

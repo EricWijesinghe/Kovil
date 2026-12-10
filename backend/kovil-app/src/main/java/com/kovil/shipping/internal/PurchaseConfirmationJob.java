@@ -1,12 +1,15 @@
 package com.kovil.shipping.internal;
 
+import com.kovil.order.api.PurchaseAutoConfirmed;
 import com.kovil.shared.scheduling.HeartbeatJob;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,15 +26,18 @@ public class PurchaseConfirmationJob {
   private static final Logger LOG = LoggerFactory.getLogger(PurchaseConfirmationJob.class);
 
   private final PurchaseConfirmer confirmer;
+  private final ApplicationEventPublisher events;
   private final Clock clock;
   private final int autoConfirmDays;
 
   PurchaseConfirmationJob(
       PurchaseConfirmer confirmer,
+      ApplicationEventPublisher events,
       Clock clock,
       @Value("${kovil.shipping.auto-confirm-days:" + ShippingPolicy.DEFAULT_AUTO_CONFIRM_DAYS + "}")
           int autoConfirmDays) {
     this.confirmer = confirmer;
+    this.events = events;
     this.clock = clock;
     this.autoConfirmDays = autoConfirmDays;
   }
@@ -41,7 +47,13 @@ public class PurchaseConfirmationJob {
   @Transactional
   public int confirmDue() {
     Instant now = clock.instant();
-    int count = confirmer.confirm(null, now.minus(Duration.ofDays(autoConfirmDays)), now).size();
+    List<ShipmentRepository.ConfirmedRef> confirmed =
+        confirmer.confirm(null, now.minus(Duration.ofDays(autoConfirmDays)), now);
+    confirmed.forEach(
+        c ->
+            events.publishEvent(
+                new PurchaseAutoConfirmed(c.orderId(), c.sellerOrderId(), c.buyerId())));
+    int count = confirmed.size();
     if (count > 0) {
       LOG.info("auto-confirmed {} seller orders", count);
     }

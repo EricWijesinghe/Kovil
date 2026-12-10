@@ -7,9 +7,9 @@ import { withStepUp } from "../auth/stepUp";
 import { formatKrw } from "../i18n/format";
 import { t } from "../i18n/useT";
 import { Gate } from "../ui/Gate";
-import { Badge, Button, Failed, Field, Loading, PageTitle, Panel, EmptyState } from "../ui/primitives";
+import { Badge, Button, Failed, Field, Loading, PageTitle, Panel, EmptyState, TabBar } from "../ui/primitives";
 import { useSession } from "../auth/useSession";
-import { canDecidePayout, needsStepUp, PAYOUT_STATUSES, reportDateParam } from "../payouts/payoutRules";
+import { canDecidePayout, canProposePayoutBatch, needsStepUp, PAYOUT_STATUSES, reportDateParam } from "../payouts/payoutRules";
 import type { Payout, PayoutStatus } from "../api/types";
 
 export function PayoutsScreen() {
@@ -24,6 +24,7 @@ function PayoutsView() {
   const [status, setStatus] = useState<PayoutStatus>("PROPOSED");
   const [busyId, setBusyId] = useState<string>();
   const [error, setError] = useState<string>();
+  const [notice, setNotice] = useState<string>();
   const q = useQuery({ queryKey: ["payouts", status], queryFn: () => api.payouts(status) });
   const { prompt, modal } = useStepUp();
 
@@ -41,17 +42,27 @@ function PayoutsView() {
     }
   };
 
+  const proposeBatch = async () => {
+    setError(undefined);
+    setNotice(undefined);
+    try {
+      const result = await api.proposePayoutBatch();
+      setNotice(t("pay.batchCreated", { count: result.proposed }));
+      await qc.invalidateQueries({ queryKey: ["payouts"] });
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+  };
+
   return (
     <>
       <PageTitle>{t("pay.title")}</PageTitle>
       {modal}
-      <div role="tablist" className="mb-4 flex flex-wrap gap-2">
-        {PAYOUT_STATUSES.map((s) => (
-          <Button key={s} role="tab" variant={s === status ? "primary" : "ghost"} aria-selected={s === status} onClick={() => setStatus(s)}>
-            {t(`st.${s}`)}
-          </Button>
-        ))}
-      </div>
+      {me && canProposePayoutBatch(me.role) ? (
+        <Button className="mb-4" onClick={() => void proposeBatch()}>{t("pay.proposeBatch")}</Button>
+      ) : null}
+      {notice ? <p role="status" className="mb-3 text-sm">{notice}</p> : null}
+      <TabBar label={t("pay.title")} value={status} onChange={setStatus} items={PAYOUT_STATUSES.map((s) => ({ key: s, text: t(`st.${s}`) }))} />
       {error ? <p role="alert" className="mb-3 text-sm text-danger">{error}</p> : null}
       {q.isPending ? <Loading label={t("c.loading")} /> : null}
       {q.isError ? <Failed message={errorMessage(q.error)} retryLabel={t("c.retry")} onRetry={() => void q.refetch()} /> : null}

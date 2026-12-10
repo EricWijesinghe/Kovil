@@ -1,12 +1,13 @@
 import { Button, Glass, GlassCard, Press, Screen, Txt, color, formatKrw, radius, space } from "@kovil/ui";
 import { useEffect, useRef, useState } from "react";
 import { Platform, View } from "react-native";
+import { useLocalSearchParams } from "expo-router";
 import { createCheckout, newIdempotencyKey } from "../../src/api/commerce";
 import { listMyCoupons, previewCheckout, type CheckoutPreview, type WalletCoupon } from "../../src/api/coupons";
 import { getPointsBalance, type PointsBalance } from "../../src/api/points";
 import { useCart } from "../../src/cart/CartProvider";
 import { CouponSheet } from "../../src/coupons/CouponSheet";
-import { discountLines, pickBestCombo, usableCoupons } from "../../src/coupons/couponMath";
+import { pickBestCombo, usableCoupons } from "../../src/coupons/couponMath";
 import { useT } from "../../src/i18n";
 import { requestTossPayment } from "../../src/payment/toss";
 import { checkoutErrorKey } from "../../src/payment/checkoutError";
@@ -14,19 +15,31 @@ import { paymentNotice, toSelection, type PayMethodCode } from "../../src/paymen
 import { PaymentMethodPicker } from "../../src/components/PaymentMethodPicker";
 import { PaymentNotice } from "../../src/components/PaymentNotice";
 import { listPaymentMethods, rememberPaymentMethod, type CheckoutMethodList } from "../../src/api/paymentMethods";
-import { checkoutShipping, payableBeforePoints, summaryTotal } from "../../src/checkout/checkoutMath";
+import { checkoutDiscountRows, type SummaryDiscountKey, checkoutShipping, payableBeforePoints, summaryTotal } from "../../src/checkout/checkoutMath";
 import { SellerCheckoutBlock } from "../../src/checkout/SellerCheckoutBlock";
 import { PointsInputBlock } from "../../src/checkout/PointsInputBlock";
 import { redeemError } from "../../src/checkout/pointsMath";
 import { AddressPicker } from "../../src/components/AddressPicker";
+import { DeliveryMemoBlock } from "../../src/checkout/DeliveryMemoBlock";
+import { toDeliveryNote, type MemoChip } from "../../src/checkout/deliveryMemo";
+import { hasLatin } from "../../src/address/validate";
 import { useSession } from "../../src/session/SessionProvider";
+import { parseBuyNow } from "../../src/checkout/buyNow";
 
-/** Checkout: pays for the server-priced cart shipped to the selected address-book entry. */
+/** Checkout: pays for the server-priced cart, or for one PDP item in buy-now mode, shipped to the selected address. */
 export default function CheckoutScreen() {
   const { t } = useT();
   const { token } = useSession();
-  const { lines, sellers, total } = useCart();
+  const { lines, sellers, total: cartTotal } = useCart();
+  const params = useLocalSearchParams<{ buyNowSku?: string; buyNowQty?: string }>();
+  // Buy now checks out only the PDP item; the cart is neither read nor changed (server side too).
+  const buyNowItems = parseBuyNow(params.buyNowSku, params.buyNowQty);
+  const buyNow = buyNowItems !== null;
+  const hasItems = buyNow || lines.length > 0;
+  const sellerList = buyNow ? [] : sellers;
   const [addressId, setAddressId] = useState<string | undefined>(undefined);
+  const [detailHasLetters, setDetailHasLetters] = useState(false);
+  const [memo, setMemo] = useState<{ codes: MemoChip[]; entrance: string }>({ codes: [], entrance: "" });
   const [busy, setBusy] = useState(false);
   const [methodList, setMethodList] = useState<CheckoutMethodList | null>(null);
   const [selection, setSelection] = useState<PayMethodCode | null>(null);
@@ -41,7 +54,8 @@ export default function CheckoutScreen() {
   // One key per checkout attempt: a double tap or retry reuses it. Changing coupons starts a new attempt.
   const idemKey = useRef(newIdempotencyKey());
   // Server preview is what gets charged; the cart's per-seller quotes cover the moment before it loads.
-  const shipping = preview?.shippingKrw ?? checkoutShipping(sellers);
+  const total = buyNow ? (preview?.itemsKrw ?? 0) : cartTotal;
+  const shipping = preview?.shippingKrw ?? checkoutShipping(sellerList);
   const notice = paymentNotice(selection);
   const discount = preview?.discountKrw ?? 0;
   const pointsApplied = preview?.pointsKrw ?? 0;
@@ -69,20 +83,18 @@ export default function CheckoutScreen() {
   const bestIds = pickBestCombo(usable, total);
   const bestApplied =
     manualIds === null || (bestIds.length > 0 && bestIds.length === couponIds.length && bestIds.every((id) => couponIds.includes(id)));
-  // Split rows need the server split; without it, show one unsplit coupon discount row.
-  const rows: { key: keyof typeof DISCOUNT_LABEL; krw: number }[] = preview && preview.sellerDiscountKrw !== undefined && preview.platformDiscountKrw !== undefined
-    ? discountLines({ sellerKrw: preview.sellerDiscountKrw, platformKrw: preview.platformDiscountKrw, pointsKrw: pointsApplied })
-    : [
-        ...(discount > 0 ? [{ key: "total" as const, krw: discount }] : []),
-        ...(pointsApplied > 0 ? [{ key: "points" as const, krw: pointsApplied }] : []),
-      ];
+  // Split rows need the server split; without it, one unsplit coupon row plus points.
+  const rows = checkoutDiscountRows(preview);
 
+  const buyNowKey = buyNowItems ? `${buyNowItems[0]?.skuId}:${buyNowItems[0]?.qty}` : "";
   useEffect(() => {
-    if (!token || lines.length === 0) return;
-    previewCheckout(token, manualIds, validPoints)
+    if (!token || !hasItems) return;
+    previewCheckout(token, manualIds, validPoints, buyNowItems ?? [])
       .then(setPreview)
       .catch(() => setPreview(null));
-  }, [token, manualIds, validPoints, lines.length]);
+    // buyNowItems is derived from buyNowKey; the key is the dependency.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token, manualIds, validPoints, hasItems, buyNowKey]);
 
   const changeCoupons = (next: string[]) => {
     idemKey.current = newIdempotencyKey();
@@ -95,11 +107,11 @@ export default function CheckoutScreen() {
   };
 
   const pay = async () => {
-    if (!token || !addressId || lines.length === 0 || !selection) return;
+    if (!token || !addressId || !hasItems || !selection || detailHasLetters) return;
     setBusy(true);
     setError(null);
     try {
-      const checkout = await createCheckout(token, addressId, idemKey.current, couponIds, validPoints);
+      const checkout = await createCheckout(token, addressId, idemKey.current, couponIds, validPoints, toDeliveryNote(memo.codes, memo.entrance), buyNowItems ?? []);
       await rememberPaymentMethod(token, selection);
       await requestTossPayment(checkout.toss, Platform.OS, toSelection(selection));
     } catch (e) {
@@ -113,10 +125,12 @@ export default function CheckoutScreen() {
     <Screen>
       <Txt variant="title" accessibilityRole="header">{t("order.checkout")}</Txt>
       <Txt variant="bodyLg">{t("order.address")}</Txt>
-      {token ? <AddressPicker token={token} selectedId={addressId} onSelect={(a) => setAddressId(a.id)} /> : null}
-      {sellers.map((seller) => (
+      {token ? <AddressPicker token={token} selectedId={addressId} onSelect={(a) => { setAddressId(a.id); setDetailHasLetters(hasLatin(a.detail)); }} /> : null}
+      {detailHasLetters ? <Txt tone={color.danger} accessibilityRole="alert">{t("order.memo.detailWarning")}</Txt> : null}
+      {sellerList.map((seller) => (
         <SellerCheckoutBlock key={seller.sellerId} seller={seller} />
       ))}
+      <DeliveryMemoBlock codes={memo.codes} entrance={memo.entrance} onChange={(next) => { idemKey.current = newIdempotencyKey(); setMemo(next); }} />
       <Press onPress={() => setCouponSheetOpen(true)} accessibilityRole="button" accessibilityLabel={t("promo.checkout.applyTitle")}>
         <GlassCard>
           <Row
@@ -159,10 +173,10 @@ export default function CheckoutScreen() {
       <Txt variant="caption" dim>{t("order.mailOrderIntermediary")}</Txt>
       <Txt variant="caption" dim>{t("order.bankAppNotice")}</Txt>
       <Button
-        label={busy ? t("order.paying") : t("order.payNow")}
+        label={busy ? t("order.paying") : t("order.payAmount", { amount: formatKrw(finalTotal) })}
         kind="pay"
         busy={busy}
-        disabled={!addressId || lines.length === 0 || !selection || validPoints !== points}
+        disabled={!addressId || !hasItems || !selection || validPoints !== points || detailHasLetters}
         onPress={() => void pay()}
       />
     </Screen>
@@ -170,12 +184,12 @@ export default function CheckoutScreen() {
 }
 
 /** Discount row labels in fixed order: store coupon, Kovil coupon, points; `total` is the unsplit fallback. */
-const DISCOUNT_LABEL = {
+const DISCOUNT_LABEL: Record<SummaryDiscountKey, string> = {
   seller: "promo.checkout.storeCoupon",
   platform: "promo.checkout.kovilCoupon",
   points: "promo.checkout.points",
-  total: "promo.checkout.discount",
-} as const;
+  total: "promo.checkout.couponLine",
+};
 
 function Row({ label, value, strong, tone }: { label: string; value: string; strong?: boolean; tone?: string | undefined }) {
   return (

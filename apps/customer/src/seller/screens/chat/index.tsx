@@ -4,39 +4,44 @@ import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { listChatMessages, sendChatMessage, type ChatMessageView } from "../../../api/sellerChat";
-import { DEMO, USE_MOCK } from "../../../api/config";
 import { useT } from "../../../i18n";
 import { useSession } from "../../../session/SessionProvider";
-import { FREQUENT_REPLY_IDS, appendReply, bubbleSide, validateReplyBody } from "../../chat";
+import { useSellerStrings } from "../../sellerStrings";
+import { FREQUENT_REPLY_IDS, SELLER_CHAT_LANG, appendReply, bubbleSide, bubbleText, validateReplyBody } from "../../chat";
 import { QuickReplies } from "../../QuickReplies";
 import { actionBarPaddingBottom } from "../../motion";
 import { useSellerAction } from "../../useSellerAction";
 
 type State = { status: "loading" } | { status: "error" } | { status: "ready"; items: ChatMessageView[] };
 
-/** Seller chat thread on mobile: buyer and seller bubbles, frequent-reply chips above the composer. */
+/** Seller chat thread on mobile: Korean bubbles with an original-text toggle, frequent-reply chips above the composer. */
 export default function SellerChatScreen() {
-  const { t, locale } = useT();
+  const { t } = useT();
   const { token, me } = useSession();
   const { threadId = "" } = useLocalSearchParams<{ threadId: string }>();
   const [state, setState] = useState<State>({ status: "loading" });
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [originals, setOriginals] = useState<ReadonlySet<string>>(new Set());
   const { busy, failed, run } = useSellerAction(() => undefined);
   const insets = useSafeAreaInsets();
+  const strings = useSellerStrings();
 
   const load = () => {
     if (!token) return;
-    if (USE_MOCK && !DEMO) {
-      setState({ status: "ready", items: [] });
-      return;
-    }
     setState({ status: "loading" });
-    listChatMessages(token, threadId, locale)
+    listChatMessages(token, threadId, SELLER_CHAT_LANG)
       .then((items) => setState({ status: "ready", items }))
       .catch(() => setState({ status: "error" }));
   };
-  useEffect(load, [token, threadId, locale]);
+  useEffect(load, [token, threadId]);
+
+  const toggleOriginal = (id: string) =>
+    setOriginals((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
 
   const send = () => {
     const problem = validateReplyBody(draft);
@@ -49,19 +54,25 @@ export default function SellerChatScreen() {
     });
   };
 
-  if (state.status === "loading") return <Screen><ListSkeleton /></Screen>;
+  if (state.status === "loading" || !strings) return <Screen><ListSkeleton /></Screen>;
   if (state.status === "error") return <Screen><Failed text={t("order.errorGeneric")} retryLabel={t("c.retry")} onRetry={load} /></Screen>;
   return (
     <Screen>
       <Txt variant="title">{t("sellerChat.title")}</Txt>
       {state.items.length === 0 ? <Empty text={t("sellerChat.empty")} /> : null}
-      {state.items.map((m) => (
-        <View key={m.id} style={{ alignSelf: bubbleSide(m, me?.id ?? "") === "own" ? "flex-end" : "flex-start" }}>
-          <GlassCard>
-            <Txt>{m.body}</Txt>
-          </GlassCard>
-        </View>
-      ))}
+      {state.items.map((m) => {
+        const showOriginal = originals.has(m.id);
+        return (
+          <View key={m.id} style={{ alignSelf: bubbleSide(m, me?.id ?? "") === "own" ? "flex-end" : "flex-start" }}>
+            <GlassCard>
+              <Txt>{bubbleText(m, showOriginal)}</Txt>
+              {m.originalBody ? (
+                <Button label={t(showOriginal ? "sellerChat.showTranslated" : "sellerChat.showOriginal")} kind="glass" onPress={() => toggleOriginal(m.id)} />
+              ) : null}
+            </GlassCard>
+          </View>
+        );
+      })}
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         {FREQUENT_REPLY_IDS.map((id) => (
           <Chip key={id} label={t(`sellerChat.chip.${id}`)} onPress={() => setDraft((d) => appendReply(d, t(`sellerChat.reply.${id}`)))} />

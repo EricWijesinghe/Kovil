@@ -74,7 +74,8 @@ class CheckoutShippingTest {
             mock(PaymentApi.class),
             mock(PointsRedemptionRule.class),
             shipping,
-            Clock.fixed(NOW, ZoneOffset.UTC));
+            Clock.fixed(NOW, ZoneOffset.UTC),
+            limit -> 3L);
   }
 
   @Test
@@ -103,6 +104,7 @@ class CheckoutShippingTest {
             eq(3_000L),
             eq(0L),
             eq(93_000L),
+            any(),
             any());
     verify(repo).insertSellerOrder(any(), any(), eq(SELLER_A), eq(30_000L));
     verify(repo).insertSellerOrder(any(), any(), eq(SELLER_B), eq(60_000L));

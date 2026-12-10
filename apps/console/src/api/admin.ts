@@ -5,10 +5,10 @@ import type { ProductTakedownReason } from "../ops/productDeleteRules";
 import { stepUpHeaders, type StepUpIssued } from "../auth/stepUp";
 import type {
   AdminDashboard, AdminMeDto, AdminUser, AdminUserDto, AuditEntry, ChangeRequest, LoginChallenge,
-  AdminOrderDetail, AdminOrderItem, ExceptionRefundBody, Me, Page, PaymentExceptionRow, PaymentRefunds, Payout, VirtualAccountRow, PayoutStatus, ReconciliationReport, WeeklyStatement, ReviewDetail, ReviewItem, SellerItem, SettingItem,
+  AdminOrderDetail, AdminOrderItem, ExceptionRefundBody, Me, PgCancelCheck, Page, PaymentExceptionRow, PaymentRefunds, Payout, VirtualAccountRow, PayoutStatus, ReconciliationReport, WeeklyStatement, ReviewDetail, ReviewItem, SellerItem, SettingItem,
   PasskeyRegistrationOptions, RecoveryCodes, StaffSession, TotpSetup,
   TrackingAnomalyItem, TrackingAnomalyType,
-  FeeChangeResult, FeeVersion, PaymentFee, PaymentFeeMethod,
+  FeeChangeResult, FeeVersion, PaymentFee, PaymentFeeMethod, PgContractRate,
 } from "./types";
 
 /** Order search filters; empty values are dropped from the query string. */
@@ -16,11 +16,22 @@ export type OrderSearch = {
   orderNo?: string;
   trackingNo?: string;
   sellerId?: string;
+  /** Buyer public id (member search). */
   buyerId?: string;
 };
 
 const toMe = (m: AdminMeDto): Me => ({ id: m.id, displayName: m.displayName, role: primaryRole(m.roles ?? []), mfaEnrolled: m.mfaEnrolled });
-const toUser = (u: AdminUserDto): AdminUser => ({ id: u.id, displayName: u.displayName, phoneMasked: u.phoneMasked, role: primaryRole(u.roles ?? []), status: u.status });
+const toUser = (u: AdminUserDto): AdminUser => ({
+  id: u.id,
+  displayName: u.displayName,
+  phoneMasked: u.phoneMasked,
+  emailMasked: u.emailMasked ?? null,
+  role: primaryRole(u.roles ?? []),
+  status: u.status,
+  twoFactorEnabled: u.twoFactorEnabled ?? false,
+  lastAction: u.lastAction ?? null,
+  lastActionAt: u.lastActionAt ?? null,
+});
 const toIso = (date: string | undefined): string | undefined => (date ? new Date(date).toISOString() : undefined);
 
 /** Critical keys answer 202 with a ChangeRequest; non-critical answer 200 with a SystemSetting. */
@@ -35,7 +46,8 @@ const adopt = (session: StaffSession): StaffSession => {
 
 export const createAdminApi = (api: ApiClient) => ({
   me: () => api.get<AdminMeDto>("/v1/admin/me").then(toMe),
-  challenge: (email: string) => api.send<LoginChallenge>("POST", "/v1/admin/auth/challenge", { email }),
+  challenge: (email: string, turnstileToken: string) =>
+    api.send<LoginChallenge>("POST", "/v1/admin/auth/challenge", { email, turnstileToken }),
   passkeyVerify: (challengeId: string, credential: unknown) =>
     api.send<StaffSession>("POST", "/v1/admin/auth/passkey", { challengeId, credential }).then(adopt),
   totpVerify: (challengeId: string, code: string) =>
@@ -69,6 +81,7 @@ export const createAdminApi = (api: ApiClient) => ({
   orderDetail: (id: string) => api.get<AdminOrderDetail>(`/v1/admin/orders/${id}`),
   anomalies: (type?: TrackingAnomalyType) => api.get<TrackingAnomalyItem[]>("/v1/admin/orders/anomalies", { type }),
   anomalyCounts: () => api.get<Record<TrackingAnomalyType, number>>("/v1/admin/orders/anomalies/counts"),
+  orderPayments: (orderId: string) => api.get<PaymentRefunds[]>(`/v1/admin/orders/${orderId}/payments`),
 
   users: (q: string, cursor?: string) =>
     api.get<Page<AdminUserDto>>("/v1/admin/users", { q, cursor }).then((p) => ({ ...p, items: p.items.map(toUser) })),
@@ -97,6 +110,7 @@ export const createAdminApi = (api: ApiClient) => ({
   changeCommissionFee: (body: { categoryId: number | null; rateBp: number; effectiveFrom?: string | undefined }, stepUpToken?: string) =>
     api.send<FeeChangeResult>("POST", "/v1/admin/fee-policies/commission", body, stepUpHeaders(stepUpToken)),
   feePaymentMethods: () => api.get<PaymentFee[]>("/v1/admin/fee-policies/payment-methods"),
+  feePgContractRate: () => api.get<PgContractRate>("/v1/admin/fee-policies/pg-contract-rate"),
   changePaymentFee: (body: { method: PaymentFeeMethod; rateBp: number; effectiveFrom?: string | undefined }, stepUpToken?: string) =>
     api.send<FeeChangeResult>("POST", "/v1/admin/fee-policies/payment-methods", body, stepUpHeaders(stepUpToken)),
   proposePayoutBatch: () => api.send<{ batchId: string; proposed: number }>("POST", "/v1/admin/payouts/batches"),
@@ -105,11 +119,16 @@ export const createAdminApi = (api: ApiClient) => ({
     api.get<PaymentRefunds[]>("/v1/admin/refunds", { orderId, overseasOnly: String(overseasOnly) }),
   resendCertificate: (paymentId: string) =>
     api.send<void>("POST", `/v1/admin/refunds/${paymentId}/resend-certificate`),
+  pgCancelCheck: (paymentId: string) => api.get<PgCancelCheck>(`/v1/admin/refunds/${paymentId}/pg-check`),
   virtualAccounts: (status: string) => api.get<VirtualAccountRow[]>("/v1/admin/payments/virtual-accounts", { status }),
   paymentExceptions: (status: string) => api.get<PaymentExceptionRow[]>("/v1/admin/payments/exceptions", { status }),
   refundException: (id: string, body: ExceptionRefundBody, stepUpToken?: string) =>
     api.send<void>("POST", `/v1/admin/payments/exceptions/${id}/refund`, body, stepUpHeaders(stepUpToken)),
   weeklyStatement: (date?: string) => api.get<WeeklyStatement>("/v1/admin/settlement/weekly", { date }),
+  saveWeeklyStatement: (date: string) =>
+    api.send<WeeklyStatement>("POST", `/v1/admin/settlement/weekly?date=${encodeURIComponent(date)}`),
+  proposeWeeklyPayout: (weekStart: string) =>
+    api.send<{ batchId: string; proposed: number }>("POST", `/v1/admin/settlement/weekly/${weekStart}/payout-batch`),
 
   settings: () => api.get<SettingItem[]>("/v1/admin/settings"),
   saveSetting: (key: string, value: string, stepUpToken?: string) =>

@@ -1,10 +1,12 @@
 // ADR-029: en and ko are canonical; other locales fall back to en. Keys live in packages/i18n/locales.
 type Dict = Record<string, unknown>;
 
-const modules = import.meta.glob<Dict>(
-  ["../../../../packages/i18n/locales/*.json", "../../../../packages/i18n/locales/pending/*.{en,ko}.json"],
+// en and ko (canonical, plus their pending batches) ship eagerly; the other locales are lazy chunks (see ensureLocale).
+const eagerModules = import.meta.glob<Dict>(
+  ["../../../../packages/i18n/locales/{en,ko}.json", "../../../../packages/i18n/locales/pending/*.{en,ko}.json"],
   { import: "default", eager: true },
 );
+const lazyModules = import.meta.glob<Dict>("../../../../packages/i18n/locales/*.json", { import: "default" });
 
 // Console-only keys (review, delete, fee table) live in packages/i18n/console so the customer bundle does not ship them.
 const overlays = import.meta.glob<Dict>("../../../../packages/i18n/console/*.json", { import: "default", eager: true });
@@ -26,35 +28,45 @@ const mergeDict = (base: Dict, overlay: Dict): Dict =>
 const OVERLAYS: Record<string, Dict> = Object.fromEntries(Object.entries(overlays).map(([path, dict]) => [fileName(path), dict]));
 
 // Pending en/ko batches (feature keys) merge into their locale; otherwise those keys would show raw (P0-1).
-const BASES: Record<string, Dict> = {};
-for (const [path, dict] of Object.entries(modules)) {
-  const file = fileName(path);
-  const name = path.includes("/pending/") ? file.split(".").pop()! : file;
-  if (path.includes("/pending/") && name !== "en" && name !== "ko") continue;
-  BASES[name] = mergeDict(BASES[name] ?? {}, dict);
+const PENDING: Record<string, Dict> = {};
+for (const [path, dict] of Object.entries(eagerModules)) {
+  if (path.includes("/pending/")) PENDING[fileName(path).split(".").pop()!] = mergeDict(PENDING[fileName(path).split(".").pop()!] ?? {}, dict);
 }
 
-const DICTS: Record<string, Dict> = Object.fromEntries(
-  Object.entries(BASES).map(([name, dict]) => [name, OVERLAYS[name] ? mergeDict(dict, OVERLAYS[name]) : dict]),
-);
+const buildDict = (name: string, base: Dict): Dict => {
+  const withPending = mergeDict(base, PENDING[name] ?? {});
+  return OVERLAYS[name] ? mergeDict(withPending, OVERLAYS[name]) : withPending;
+};
+
+const DICTS: Record<string, Dict> = {};
+for (const [path, dict] of Object.entries(eagerModules)) {
+  if (!path.includes("/pending/")) DICTS[fileName(path)] = buildDict(fileName(path), dict);
+}
 
 const RTL = new Set(["ar", "ur"]);
 
 export const LOCALE_STORAGE_KEY = "kovil.locale.v1";
 /** All 21 shipped locales (ADR-029), sorted for a stable switcher order. */
-export const LOCALES: readonly string[] = Object.keys(DICTS).sort();
+export const LOCALES: readonly string[] = Object.keys(lazyModules).map((path) => fileName(path)).sort();
+
+/** Loads a non-en/ko dictionary chunk; callers await it before switching, so t() never sees a missing locale. */
+export const ensureLocale = async (locale: string): Promise<void> => {
+  const load = lazyModules[`../../../../packages/i18n/locales/${locale}.json`];
+  if (DICTS[locale] || !load) return;
+  DICTS[locale] = buildDict(locale, await load());
+};
 
 export const resolveLocale = (requested: string | undefined): string => {
   const base = (requested ?? "en").split("-")[0] ?? "en";
-  return DICTS[requested ?? ""] ? (requested as string) : DICTS[base] ? base : "en";
+  return LOCALES.includes(requested ?? "") ? (requested as string) : LOCALES.includes(base) ? base : "en";
 };
 
-/** Owner rule: English is the default UI on every surface; Korean only on explicit choice. */
-export const CONSOLE_DEFAULT_LOCALE = "en";
+/** Planner design fix: the staff console opens in Korean on first visit; English stays one switch away. */
+export const CONSOLE_DEFAULT_LOCALE = "ko";
 
 /** First visit or unknown stored tag: the given fallback (en by default, never the browser language). */
 export const initialLocale = (stored: string | null | undefined, fallback = "en"): string =>
-  stored !== null && stored !== undefined && DICTS[stored] ? stored : fallback;
+  stored !== null && stored !== undefined && LOCALES.includes(stored) ? stored : fallback;
 
 export const directionFor = (locale: string): "ltr" | "rtl" => (RTL.has(locale.split("-")[0] ?? "") ? "rtl" : "ltr");
 
@@ -65,9 +77,12 @@ const lookup = (dict: Dict, key: string): string | undefined => {
   return typeof value === "string" ? value : undefined;
 };
 
-/** ICU-lite: replaces {name} placeholders; missing args are left visible to expose bugs. */
+/** ICU-lite: replaces {name} and {{name}} placeholders (shared locale files use both); missing args stay visible. */
 export const format = (template: string, args: Record<string, string | number> = {}): string =>
-  template.replace(/\{(\w+)\}/g, (match, name: string) => (name in args ? String(args[name]) : match));
+  template.replace(/\{\{(\w+)\}\}|\{(\w+)\}/g, (match, doubled: string | undefined, single: string | undefined) => {
+    const name = doubled ?? single ?? "";
+    return name in args ? String(args[name]) : match;
+  });
 
 export function translate(locale: string, key: string, args?: Record<string, string | number>): string {
   const raw = lookup(DICTS[locale] ?? {}, key) ?? lookup(DICTS.en ?? {}, key) ?? key;

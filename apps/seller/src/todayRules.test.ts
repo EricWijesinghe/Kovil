@@ -1,23 +1,48 @@
 import { describe, expect, it } from "vitest";
-import type { SellerOrder } from "./api";
-import { statusKey, summarizeToday } from "./todayRules";
+import type { SellerDashboardSummary } from "./api";
+import { kpiCards, navBadgeCount, statusKey } from "./todayRules";
 
-const order = (status: string): SellerOrder => ({ id: status, status, subtotalKrw: 0, items: [] });
+const summary: SellerDashboardSummary = {
+  newOrders: 7,
+  shipDue: 3,
+  invoiceMissing: 5,
+  cancelRequests: 1,
+  claims: 2,
+  chatAwaitingReply: 4,
+};
 
-describe("summarizeToday", () => {
-  it("counts paid orders as new and paid or preparing as ship-due", () => {
-    const orders = [order("PAID"), order("PREPARING"), order("SHIPPED"), order("PAID")];
-
-    expect(summarizeToday(orders)).toEqual({ newOrders: 2, shipDue: 3 });
+describe("kpiCards", () => {
+  it("follows the prototype order and maps each summary count", () => {
+    expect(kpiCards(summary).map((c) => [c.key, c.value])).toEqual([
+      ["newOrders", 7],
+      ["shipDue", 3],
+      ["invoiceMissing", 5],
+      ["chatAwaitingReply", 4],
+      ["claims", 2],
+      ["cancelRequests", 1],
+    ]);
   });
 
-  it("returns zeros for an empty feed", () => {
-    expect(summarizeToday([])).toEqual({ newOrders: 0, shipDue: 0 });
+  it("marks deadline and reply-waiting cards with their tones", () => {
+    const tones = kpiCards(summary).map((c) => c.tone);
+    expect(tones).toEqual(["pink", "amber", "default", "pink", "default", "default"]);
+  });
+});
+
+describe("navBadgeCount", () => {
+  it("uses invoice-missing for orders and chat-awaiting-reply for chat", () => {
+    expect(navBadgeCount(summary, "orders")).toBe(5);
+    expect(navBadgeCount(summary, "chat")).toBe(4);
+  });
+
+  it("hides zero counts and a summary that has not loaded yet", () => {
+    expect(navBadgeCount({ ...summary, invoiceMissing: 0 }, "orders")).toBeNull();
+    expect(navBadgeCount(undefined, "chat")).toBeNull();
   });
 });
 
 describe("statusKey", () => {
-  it("passes known statuses through and hides unknown enum names", () => {
+  it("passes API statuses through and hides unknown enum names", () => {
     expect(statusKey("SHIPPED")).toBe("SHIPPED");
     expect(statusKey("SOMETHING_NEW")).toBe("UNKNOWN");
   });

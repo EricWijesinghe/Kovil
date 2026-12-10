@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { BROWSE_PATH, CHECKOUT_PATH, FLOW_USE, SEARCH_PATH, openDemo } from "./flow-helpers";
+import { BROWSE_PATH, CHECKOUT_PATH, FLOW_USE, PRODUCT_PATH, SEARCH_PATH, openApp, openSignedIn } from "./flow-helpers";
 
-// Core purchase: browse -> product -> cart -> checkout -> Toss card widget (handoff). Demo export, mock data.
+// Core purchase: browse -> product -> cart -> checkout -> Toss card widget (handoff). Real customer build, API answered from fixtures/api.
 // The Toss SDK script is stubbed so the spec ends at requestPayment with the server order's amount and orderId.
 
 test.use(FLOW_USE);
@@ -21,24 +21,25 @@ test("browse, product, cart, checkout and Toss handoff", async ({ page }) => {
     route.fulfill({ contentType: "application/javascript", body: TOSS_STUB }),
   );
 
-  await openDemo(page, BROWSE_PATH);
+  await openApp(page, BROWSE_PATH);
   await expect(page.getByRole("tab", { name: "Women" })).toBeVisible();
 
-  await openDemo(page, SEARCH_PATH);
+  await openApp(page, SEARCH_PATH);
   await page.getByRole("searchbox").fill("linen");
   await page.keyboard.press("Enter");
   await page.getByRole("button", { name: /Washed Linen Shirt/ }).first().click();
-  await expect(page).toHaveURL(/\/product\/p-linen-shirt/);
+  await expect(page).toHaveURL(new RegExp(`${PRODUCT_PATH}$`));
   await expect(page.getByText("Washed Linen Shirt").first()).toBeVisible();
   await expect(page.getByText(/Sold by/).first()).toBeVisible();
   await page.getByRole("button", { name: "Add to cart" }).click();
 
-  await openDemo(page, CHECKOUT_PATH);
+  // The guest cart lives in memory; checkout signs in and reads the server cart (fixtures/api/v1/cart).
+  await openSignedIn(page, CHECKOUT_PATH);
   await expect(page.getByRole("heading", { name: "Checkout" })).toBeVisible();
   await expect(page.getByText(/Sold by/).first()).toBeVisible();
   await expect(page.getByText("Shipping").first()).toBeVisible();
 
-  const pay = page.getByRole("button", { name: "Pay now" });
+  const pay = page.getByRole("button", { name: /^Pay ₩[0-9,]+$/ });
   await expect(pay).toBeEnabled();
   await pay.click();
 
@@ -46,8 +47,8 @@ test("browse, product, cart, checkout and Toss handoff", async ({ page }) => {
   await page.waitForFunction(() => (window as unknown as { __tossRequest?: unknown }).__tossRequest !== undefined);
   const request = await page.evaluate(() => (window as unknown as { __tossRequest: Record<string, unknown> }).__tossRequest);
   expect(request).toMatchObject({
-    clientKey: "test_ck_demo",
-    orderId: "demo-order-0001",
+    clientKey: "test_ck_e2e",
+    orderId: "KV-E2E-0001",
     amount: { currency: "KRW", value: expect.any(Number) },
   });
 });

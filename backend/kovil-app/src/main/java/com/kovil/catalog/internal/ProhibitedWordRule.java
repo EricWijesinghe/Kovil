@@ -7,12 +7,19 @@ import java.util.Locale;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
 
-/** Rejects registrations whose text makes a prohibited claim (case-insensitive substring). */
+/**
+ * Rejects registrations whose text makes a prohibited claim. Reports {@code
+ * PROHIBITED_WORD:<term>}.
+ */
 @Component
 class ProhibitedWordRule implements ProductValidationRule {
 
-  /** shortcut: fixed starter list, move to config once the policy team owns the list. */
-  static final List<String> PROHIBITED = List.of("guaranteed cure", "miracle cure", "완치", "기적의 효과");
+  /**
+   * shortcut: fixed starter list, move to config once the policy team owns the list. The last entry
+   * is the exaggerated-claim example from the registration prototype (s-reg-done).
+   */
+  static final List<String> PROHIBITED =
+      List.of("guaranteed cure", "miracle cure", "완치", "기적의 효과", "100% 캐시미어 효과");
 
   static final String CODE = "PROHIBITED_WORD";
 
@@ -25,7 +32,7 @@ class ProhibitedWordRule implements ProductValidationRule {
                 nullToEmpty(input.description()),
                 nullToEmpty(input.brand()))
             .toLowerCase(Locale.ROOT);
-    return PROHIBITED.stream().anyMatch(text::contains) ? Optional.of(CODE) : Optional.empty();
+    return PROHIBITED.stream().filter(text::contains).findFirst().map(word -> CODE + ":" + word);
   }
 
   private static String nullToEmpty(String value) {

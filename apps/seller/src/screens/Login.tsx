@@ -2,6 +2,8 @@ import { useState, type FormEvent } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useAuth } from "../auth";
 import { useT } from "../i18n";
+import { Button } from "../ui/Button";
+import { Logo } from "../ui/Logo";
 
 export function LoginScreen() {
   const { t } = useT();
@@ -29,23 +31,24 @@ export function LoginScreen() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-white p-8">
       <form onSubmit={onSubmit} className="flex w-[360px] flex-col gap-4">
+        <Logo />
         <h1 className="text-xl font-bold">{t("login.title")}</h1>
         <label className="flex flex-col gap-1 text-sm">
           {t("login.email")}
-          <input className="h-11 rounded-lg border border-neutral-300 px-3" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <input className="h-10 rounded-[10px] border border-[#dddddd] bg-canvas px-3 text-sm" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </label>
         <label className="flex flex-col gap-1 text-sm">
           {t("login.password")}
-          <input className="h-11 rounded-lg border border-neutral-300 px-3" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <input className="h-10 rounded-[10px] border border-[#dddddd] bg-canvas px-3 text-sm" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         </label>
         {error !== null && (
           <p role="alert" className="text-sm text-red-600">
             {error}
           </p>
         )}
-        <button type="submit" disabled={busy} className="h-[50px] rounded-xl bg-neutral-900 font-bold text-white disabled:opacity-50">
+        <Button type="submit" variant="primary" size="block" disabled={busy}>
           {t("login.submit")}
-        </button>
+        </Button>
       </form>
     </div>
   );
