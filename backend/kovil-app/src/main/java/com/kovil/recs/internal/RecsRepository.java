@@ -4,6 +4,7 @@ import com.kovil.recs.api.RecsDtos.RelatedItem;
 import com.kovil.recs.internal.RelatedRanker.Pair;
 import com.kovil.recs.internal.RelatedRanker.Pick;
 import com.kovil.recs.internal.RelatedRanker.Product;
+import com.kovil.trust.api.ExposureBlock;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -110,13 +111,17 @@ class RecsRepository {
     }
   }
 
+  static final String STORED_RELATED_SQL =
+      "SELECT "
+          + ITEM_COLUMNS
+          + ", r.source FROM product_related r"
+          + " JOIN products p ON p.id = r.related_product_id"
+          + " WHERE r.product_id = :pid AND p.status = 'LIVE' AND "
+          + ExposureBlock.sellerNotBlocked("p")
+          + " ORDER BY r.rank LIMIT :limit";
+
   List<RelatedItem> storedRelated(long productId, String lang, int limit) {
-    return jdbc.sql(
-            "SELECT "
-                + ITEM_COLUMNS
-                + ", r.source FROM product_related r"
-                + " JOIN products p ON p.id = r.related_product_id"
-                + " WHERE r.product_id = :pid AND p.status = 'LIVE' ORDER BY r.rank LIMIT :limit")
+    return jdbc.sql(STORED_RELATED_SQL)
         .param("lang", lang)
         .param("pid", productId)
         .param("limit", limit)
@@ -124,16 +129,19 @@ class RecsRepository {
         .list();
   }
 
+  static final String CATEGORY_BESTSELLERS_SQL =
+      "SELECT "
+          + ITEM_COLUMNS
+          + " FROM products p"
+          + " WHERE p.category_id = (SELECT category_id FROM products WHERE id = :pid)"
+          + " AND p.id <> :pid AND p.status = 'LIVE' AND "
+          + ExposureBlock.sellerNotBlocked("p")
+          + " ORDER BY (SELECT coalesce(sum(ol.qty), 0) FROM order_lines ol"
+          + " JOIN product_variant v ON v.id = ol.sku_id WHERE v.product_id = p.id) DESC,"
+          + " p.id DESC LIMIT :limit";
+
   List<RelatedItem> categoryBestsellers(long productId, String lang, int limit) {
-    return jdbc.sql(
-            "SELECT "
-                + ITEM_COLUMNS
-                + " FROM products p"
-                + " WHERE p.category_id = (SELECT category_id FROM products WHERE id = :pid)"
-                + " AND p.id <> :pid AND p.status = 'LIVE'"
-                + " ORDER BY (SELECT coalesce(sum(ol.qty), 0) FROM order_lines ol"
-                + " JOIN product_variant v ON v.id = ol.sku_id WHERE v.product_id = p.id) DESC,"
-                + " p.id DESC LIMIT :limit")
+    return jdbc.sql(CATEGORY_BESTSELLERS_SQL)
         .param("lang", lang)
         .param("pid", productId)
         .param("limit", limit)

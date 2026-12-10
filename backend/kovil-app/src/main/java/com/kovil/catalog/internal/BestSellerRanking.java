@@ -1,5 +1,6 @@
 package com.kovil.catalog.internal;
 
+import com.kovil.trust.api.ExposureBlock;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -16,7 +17,7 @@ class BestSellerRanking {
   static final int TOP_N = 10;
   static final int WINDOW_DAYS = 30;
 
-  private static final String RANK_SQL =
+  static final String RANK_SQL =
       """
       INSERT INTO product_best_seller (product_id, category_id, rank_no, sold_qty, computed_at)
       SELECT product_id, category_id, rn, sold_qty, now() FROM (
@@ -30,7 +31,7 @@ class BestSellerRanking {
           WHERE o.paid_at >= :since AND o.status NOT IN ('PENDING_PAYMENT','CANCELLED','REFUNDED')
           GROUP BY v.product_id
         ) s
-        JOIN products p ON p.id = s.product_id AND p.status = 'LIVE'
+        JOIN products p ON p.id = s.product_id AND p.status = 'LIVE' AND %s
       ) ranked
       WHERE rn <= :topN
       """;
@@ -45,7 +46,7 @@ class BestSellerRanking {
   @Transactional
   int rebuild(Instant now) {
     jdbc.sql("DELETE FROM product_best_seller").update();
-    return jdbc.sql(RANK_SQL)
+    return jdbc.sql(RANK_SQL.formatted(ExposureBlock.sellerNotBlocked("p")))
         .param("since", Timestamp.from(now.minus(WINDOW_DAYS, ChronoUnit.DAYS)))
         .param("topN", TOP_N)
         .update();
