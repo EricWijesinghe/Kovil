@@ -66,6 +66,11 @@ export const sessionAs = (roles: string[]): ApiOverrides => ({
   },
 });
 
+const TURNSTILE_STUB = `window.turnstile = {
+  render: (el, options) => { setTimeout(() => options.callback("e2e-turnstile-token")); return "e2e-widget"; },
+  remove: () => {},
+};`;
+
 /** The app's own "Sign in" copy for a locale (packages/i18n), so signed-in captures work in every language. */
 function signInLabel(locale: string): string {
   const file = new URL(`../../../packages/i18n/locales/${locale}.json`, import.meta.url);
@@ -77,6 +82,10 @@ function signInLabel(locale: string): string {
  * form with returnTo, answered by the stubbed sign-in call. Navigate inside the app afterwards (page.goto drops it).
  */
 export async function openSignedIn(page: Page, path: string, overrides?: ApiOverrides, locale = "en"): Promise<void> {
+  // Sign-in is bot-checked (Cloudflare Turnstile, site key from config/public): the widget script is stubbed to pass.
+  await page.route("https://challenges.cloudflare.com/**", (route) =>
+    route.fulfill({ contentType: "application/javascript", body: TURNSTILE_STUB }),
+  );
   await openApp(page, `/sign-in?returnTo=${encodeURIComponent(path)}`, overrides);
   await page.locator('input[type="email"]').fill("buyer@example.invalid");
   await page.locator('input[type="password"]').fill("test-password-1");
