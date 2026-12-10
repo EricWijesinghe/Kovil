@@ -18,8 +18,19 @@
     "loadFailed": "Could not load the product."
   },
   "productDelete": {
-    "memoExample": "Photos copied from another seller's listing. Please upload your own photos.",
-    "warning": "The product disappears from the storefront at once. Orders in progress are kept."
+    "title": "Delete product",
+    "submit": "Delete",
+    "reason": "Reason (required)",
+    "memo": "Memo for the seller",
+    "reasons": {
+      "FALSE_CLAIM": "False or exaggerated claims",
+      "MISSING_LABEL": "Missing required labels",
+      "PROHIBITED_ITEM": "Prohibited item",
+      "IMAGE_THEFT": "Stolen images from others",
+      "PRICING_ERROR": "Pricing error",
+      "OTHER": "Other (type a reason)"
+    },
+    "warning": "It disappears from the storefront at once and the seller gets an AlimTalk. Orders in progress are still processed."
   },
   "fees": {
     "col": {
@@ -27,8 +38,11 @@
       "current": "Current rate",
       "next": "New rate",
       "date": "Effective",
-      "status": "Status"
+      "status": "Status",
+      "change": "Change"
     },
+    "confirmTitle": "Save fee change",
+    "noticePreview": "Seller notice and alert preview",
     "empty": "No fee rates are set yet. Set the default rate below.",
     "active": "Active",
     "sellerNotice": "On save, sellers in this scope get a notice and AlimTalk."
@@ -46,6 +60,9 @@
   "dash.signups.title": "Daily sign-ups (14 days)",
   "dash.signups.count": "{count} people",
   "dash.signups.funnel": "Style survey {survey}% · first purchase {purchase}%",
+  "today.tab.registered": "Registered today",
+  "today.tab.edited": "Edited",
+  "pts.totals.expiredReclaimed": "Expired and reclaimed",
   "chatDeadline.navLabel": "Chat escalations",
   "chatDeadline.title": "Chat escalations",
   "chatDeadline.subtitle": "Chats where the seller did not reply within 24 business hours. Kovil support joins these.",

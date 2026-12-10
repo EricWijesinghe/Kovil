@@ -1,10 +1,13 @@
 package com.kovil.settlement.internal;
 
 import com.kovil.settlement.api.SellerSettlementQuery;
+import com.kovil.settlement.api.SettlementDtos.FeeNoticeView;
 import com.kovil.settlement.api.SettlementDtos.SettlementStatementView;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +22,12 @@ class SellerSettlementQueries implements SellerSettlementQuery {
 
   SellerSettlementQueries(SettlementStatementRepository statements) {
     this.statements = statements;
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public List<FeeNoticeView> feeNotices(Instant now) {
+    return statements.feeNotices(now);
   }
 
   @Override

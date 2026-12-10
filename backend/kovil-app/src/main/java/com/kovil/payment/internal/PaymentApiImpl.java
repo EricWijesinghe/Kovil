@@ -1,5 +1,6 @@
 package com.kovil.payment.internal;
 
+import com.kovil.payment.api.CancellationCertificate;
 import com.kovil.payment.api.PaymentApi;
 import com.kovil.payment.api.PaymentReceipt;
 import com.kovil.payment.api.RefundAccount;
@@ -15,6 +16,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
@@ -83,6 +85,21 @@ class PaymentApiImpl implements PaymentApi {
       throw new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Not found");
     }
     return repository.receipts(orderId);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public Optional<CancellationCertificate> cancellationCertificate(long buyerId, UUID orderId) {
+    if (!repository.intentOwnedBy(orderId, buyerId)) {
+      throw new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Not found");
+    }
+    return repository.cancellationCertificate(orderId);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public Optional<CancellationCertificate> latestCancellation(UUID orderId) {
+    return repository.cancellationCertificate(orderId);
   }
 
   @Override

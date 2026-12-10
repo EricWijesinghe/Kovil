@@ -1,12 +1,27 @@
-import { Button, Txt, color } from "@kovil/ui";
-import { Alert } from "react-native";
+import { Button, GlassSheet, Txt, color, space } from "@kovil/ui";
+import { router } from "expo-router";
 import { useState } from "react";
+import { View } from "react-native";
 import { useT } from "../i18n";
 import { confirmMyPurchase } from "./api";
 
-/** 구매확정 for one order. Asks first because it is final and starts the settlement release. */
-export function PurchaseConfirmButton({ token, orderId, onConfirmed }: { token: string | undefined; orderId: string; onConfirmed: () => void }) {
+/**
+ * 구매확정 for one order (c-confirm-sheet). Final: returns and exchanges end here, and the seller payout
+ * is released. On success the buyer is taken to the review screen (C-60 points).
+ */
+export function PurchaseConfirmButton({
+  token,
+  orderId,
+  productId,
+  onConfirmed,
+}: {
+  token: string | undefined;
+  orderId: string;
+  productId: string | undefined;
+  onConfirmed: () => void;
+}) {
   const { t } = useT();
+  const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -16,7 +31,9 @@ export function PurchaseConfirmButton({ token, orderId, onConfirmed }: { token: 
     setFailed(false);
     try {
       await confirmMyPurchase(token, orderId);
+      setOpen(false);
       onConfirmed();
+      if (productId) router.push({ pathname: "/(shop)/review/[productId]", params: { productId } });
     } catch {
       setFailed(true);
     } finally {
@@ -24,16 +41,28 @@ export function PurchaseConfirmButton({ token, orderId, onConfirmed }: { token: 
     }
   };
 
-  const ask = () =>
-    Alert.alert(t("purchase.confirmTitle"), t("purchase.confirmBody"), [
-      { text: t("purchase.cancel"), style: "cancel" },
-      { text: t("purchase.confirm"), onPress: () => void run() },
-    ]);
-
   return (
     <>
-      <Button label={t("purchase.confirm")} kind="primary" busy={busy} onPress={ask} />
-      {failed ? <Txt variant="caption" tone={color.urgency.text} accessibilityLiveRegion="polite">{t("purchase.confirmError")}</Txt> : null}
+      <Button label={t("purchase.confirm")} kind="primary" onPress={() => setOpen(true)} />
+      {failed ? (
+        <Txt variant="caption" tone={color.urgency.text} accessibilityLiveRegion="polite">
+          {t("purchase.confirmError")}
+        </Txt>
+      ) : null}
+      <GlassSheet visible={open} onClose={() => setOpen(false)}>
+        <Txt variant="title">{t("purchase.confirmTitle")}</Txt>
+        <Txt variant="caption" dim>
+          {t("purchase.confirmBody")}
+        </Txt>
+        <Txt variant="bodyLg">{t("purchase.sheetWarn")}</Txt>
+        <Txt variant="caption" dim>
+          {t("purchase.reviewPoints")}
+        </Txt>
+        <View style={{ gap: space.sm }}>
+          <Button label={t("purchase.notYet")} kind="glass" onPress={() => setOpen(false)} />
+          <Button label={t("purchase.confirmAction")} kind="primary" busy={busy} onPress={() => void run()} />
+        </View>
+      </GlassSheet>
     </>
   );
 }

@@ -65,7 +65,8 @@ class DiscretionaryRefundServiceTest {
         NOW,
         null,
         "착용 흔적",
-        helpRequestedAt);
+        helpRequestedAt,
+        null);
   }
 
   private DiscretionaryRefundView view(String status, long requestedBy) {
