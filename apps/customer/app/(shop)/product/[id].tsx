@@ -41,12 +41,15 @@ import { StockAlertButton } from "../../../src/likes/StockAlertButton";
 import { ProductGallery } from "../../../src/product/ProductGallery";
 import { SellerBlock } from "../../../src/product/SellerBlock";
 import { StickyBuyBar } from "../../../src/product/StickyBuyBar";
+import { signInHref } from "../../../src/auth/signInHref";
 import { ProductBadges } from "../../../src/product/ProductBadges";
 import { ProductDetails } from "../../../src/product/ProductDetails";
+import { CosmeticsSection } from "../../../src/product/CosmeticsSection";
+import { TaggedOotd } from "../../../src/product/TaggedOotd";
 import { ShareSheet } from "../../../src/share/ShareSheet";
 import { WEB_ORIGIN, buildShareUrl } from "../../../src/share/shareUrl";
 
-// Buy bar: 8pt rhythm, one-line shipping copy, ~72px pill plus 16px dock inset and 40px breathing room.
+// Buy bar: 8pt rhythm, one-line shipping copy, flat dock (~72px) plus safe area and 40px breathing room.
 const BUY_BAR_CLEARANCE = 128;
 import { stockState } from "../../../src/product/stock";
 
@@ -170,6 +173,10 @@ export default function ProductScreen() {
           <Txt variant="title">{showOriginal ? (p.originalTitle ?? p.title) : p.title}</Txt>
           <Price krw={p.priceKrw} compareAtKrw={p.compareAtKrw} size="display" />
           <Txt variant="caption" dim>{t("payment.notice.productKrw")}</Txt>
+          <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+            <Txt variant="caption" dim>{t("payment.productLabel")}</Txt>
+            <Txt variant="caption">{t("payment.productRow")}</Txt>
+          </View>
           <Button
             label={t("coupon.product.button")}
             kind="glass"
@@ -179,7 +186,6 @@ export default function ProductScreen() {
           <SellerBlock seller={p.seller} storeId={storeId} token={token ?? null} />
           <FitSummary productId={p.id} locale={locale} />
           <SizeRecommendationBadge productId={p.id} locale={locale} />
-          <HeartButton productId={p.id} token={token} soldOut={allSoldOut} />
         </GlassCard>
         <GlassCard>
           <Button
@@ -216,7 +222,9 @@ export default function ProductScreen() {
           showOriginal={showOriginal}
           onToggleOriginal={() => setShowOriginal((v) => !v)}
         />
+        {p.cosmetics ? <CosmeticsSection block={p.cosmetics} /> : null}
         <ReviewsSection productId={p.id} />
+        <TaggedOotd productId={p.id} />
         <QnaSection productId={p.id} />
         <YouMayAlsoLike productId={p.id} locale={locale} onOpen={(pid) => router.push(`/product/${pid}`)} />
         <Txt variant="caption" dim>
@@ -235,6 +243,8 @@ export default function ProductScreen() {
         shippingKrw={p.shippingKrw}
         state={{ canBuy, added, soldOut: !canBuy }}
         onAdd={add}
+        heart={<HeartButton productId={p.id} token={token} soldOut={allSoldOut} />}
+        onAsk={() => router.push(token ? `/(shop)/qna/ask/${p.id}` : signInHref(`/(shop)/qna/ask/${p.id}`))}
       />
       <Toast message={toast} onDone={hideToast} action={{ label: t("shop.viewCart"), onPress: () => router.push("/(shop)/(tabs)/cart") }} />
     </View>

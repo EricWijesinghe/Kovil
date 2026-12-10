@@ -3,12 +3,14 @@
     "reg": {
       "title": "Add product",
       "saveDraft": "Save draft",
-      "submit": "Submit for review",
+      "submit": "Register",
       "step": {
         "basics": "Basics",
         "categoryBrand": "Category & brand",
         "exposure": "Display & attributes",
-        "cosmetic": "Cosmetics labels"
+        "cosmetic": "Cosmetics labels",
+        "photos": "Photos",
+        "options": "Options"
       },
       "basics": {
         "title": "Product name",
@@ -71,12 +73,14 @@
             "knit": "Knit"
           }
         },
-        "tags": "Tags (comma separated)"
+        "tags": "Tags (comma separated)",
+        "tagsHelp": "Also matches English search terms."
       },
       "done": {
         "title": "Registered. Now on sale",
         "body": "It passed the automatic check and is visible to shoppers now.",
-        "toProducts": "Go to products"
+        "toProducts": "Go to products",
+        "viewConsumer": "View consumer page"
       },
       "error": {
         "titleRequired": "Enter a product name.",
@@ -90,7 +94,14 @@
           "manufacturer": "Enter the manufacturer.",
           "distributor": "Enter the responsible seller.",
           "volume": "Enter the volume."
-        }
+        },
+        "photosRequired": "Add at least one representative photo.",
+        "photoInvalid": "Photo links must be https addresses, up to the limit.",
+        "variantsRequired": "Add at least one size and one colour.",
+        "duplicateAxis": "Each size and colour can appear once.",
+        "axisLabelInvalid": "Size and colour labels must be filled in and short enough.",
+        "variantsTooMany": "Too many option combinations (200 at most).",
+        "stockInvalid": "Stock must be a whole number from 0 up."
       },
       "cosmetic": {
         "field": {
@@ -112,9 +123,11 @@
       "rejected": {
         "title": "We could not register this product",
         "labelMissing": "Required label missing: {field}",
-        "prohibited": "The name or description contains a prohibited claim.",
+        "prohibited": "The name or description contains a prohibited claim: \"{word}\".",
         "generic": "The automatic check did not pass. Check the required items.",
-        "fix": "Fix it"
+        "fix": "Fix it",
+        "missingVariant": "Add at least one size or colour option.",
+        "missingImage": "Add at least one representative photo."
       }
     }
   }

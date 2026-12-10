@@ -6,7 +6,7 @@ import { GuestSignupBand } from "../../../src/auth/GuestSignupBand";
 import { signInHref } from "../../../src/auth/signInHref";
 import { useT } from "../../../src/i18n";
 import { MenuRow } from "../../../src/profile/MenuRow";
-import { ProfileCounters } from "../../../src/profile/ProfileCounters";
+import { MyStats } from "../../../src/mypage/MyStats";
 import { useSession } from "../../../src/session/SessionProvider";
 
 // The sheet and its currency rows load on first tap, keeping the eager home bundle under budget.
@@ -33,11 +33,11 @@ export default function ProfileScreen() {
   return (
     <Screen>
       <Txt variant="title">{t("shop.tabMy")}</Txt>
+      {me && token ? <MyStats token={token} /> : null}
       {me ? (
         <>
           <View style={styles.head}>
             <Txt variant="bodyLg">{me.name}</Txt>
-            {token ? <ProfileCounters token={token} /> : null}
           </View>
           {hasRole("SELLER") ? (
             <MenuRow icon="storefront-outline" label={t("shop.sellerMode")} onPress={() => router.push("/(seller)/dashboard")} />

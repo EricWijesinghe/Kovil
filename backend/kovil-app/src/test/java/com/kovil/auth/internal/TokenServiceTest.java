@@ -56,6 +56,24 @@ class TokenServiceTest {
   }
 
   @Test
+  void enrollmentTokenIsCustomerOnlyScopedAndShort() throws Exception {
+    Fixture f = new Fixture();
+    UUID user = UUID.randomUUID();
+
+    Jwt jwt = f.decoder.decode(f.tokens.issueEnrollment(user, UUID.randomUUID()));
+
+    assertThat(jwt.getSubject()).isEqualTo(user.toString());
+    assertThat(jwt.getClaimAsString("scope")).isEqualTo("mfa_enroll");
+    assertThat(jwt.getClaimAsStringList("roles")).containsExactly("CUSTOMER");
+    assertThat(jwt.getAudience()).containsExactly("CUSTOMER");
+    assertThat(Duration.between(jwt.getIssuedAt(), jwt.getExpiresAt()))
+        .isEqualTo(Duration.ofMinutes(10));
+    assertThat(SecurityConfig.authorities(jwt, mock(RolePermissionService.class)))
+        .extracting(a -> a.getAuthority())
+        .containsExactly("SCOPE_mfa_enroll");
+  }
+
+  @Test
   void tokenFromAnotherKeyIsRejected() throws Exception {
     Fixture f = new Fixture();
     Fixture other = new Fixture();

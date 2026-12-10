@@ -1,0 +1,88 @@
+import { API_BASE } from "./config";
+import { SellerApiError } from "./apiError";
+import type { SellerSession } from "./session";
+
+export { SellerApiError };
+
+export interface CursorPage<T> {
+  readonly items: readonly T[];
+  readonly nextCursor: string | null;
+}
+
+export interface SellerOrderItem {
+  readonly productTitle: string;
+  readonly size: string;
+  readonly color: string;
+  readonly qty: number;
+  readonly lineTotalKrw: number;
+}
+
+export interface SellerOrder {
+  readonly id: string;
+  readonly status: string;
+  readonly subtotalKrw: number;
+  readonly items: readonly SellerOrderItem[];
+}
+
+export async function signIn(email: string, password: string): Promise<SellerSession> {
+  return request<SellerSession>("/v1/auth/password/sign-in", { method: "POST", body: { email, password } });
+}
+
+export async function listSellerOrders(session: SellerSession, cursor?: string): Promise<CursorPage<SellerOrder>> {
+  const query = cursor ? `?cursor=${encodeURIComponent(cursor)}` : "";
+  return request<CursorPage<SellerOrder>>(`/v1/seller/orders${query}`, { token: session.accessToken });
+}
+
+/** GET /v1/seller/dashboard/summary (backend PR #756). Counts only; the ship deadline is not stored, so there is no due-soon list. */
+export interface SellerDashboardSummary {
+  readonly newOrders: number;
+  readonly shipDue: number;
+  readonly invoiceMissing: number;
+  readonly cancelRequests: number;
+  readonly claims: number;
+  readonly chatAwaitingReply: number;
+}
+
+export function getSellerDashboardSummary(session: SellerSession): Promise<SellerDashboardSummary> {
+  return sellerRequest<SellerDashboardSummary>(session, "/v1/seller/dashboard/summary");
+}
+
+export interface RequestInit {
+  readonly method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+  readonly body?: unknown;
+  readonly token?: string;
+}
+
+/** Authenticated seller call. Every seller screen goes through here so token and error handling stay in one place. */
+export function sellerRequest<T>(session: SellerSession, path: string, init: Omit<RequestInit, "token"> = {}): Promise<T> {
+  return request<T>(path, { ...init, token: session.accessToken });
+}
+
+/** Authenticated file download (CSV statements). Returns the body as a Blob; errors use the same problem codes. */
+export async function sellerDownload(session: SellerSession, path: string): Promise<Blob> {
+  const res = await send(path, { token: session.accessToken });
+  return res.blob();
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const res = await send(path, init);
+  if (res.status === 204) return undefined as T;
+  return (await res.json()) as T;
+}
+
+async function send(path: string, init: RequestInit): Promise<Response> {
+  const res = await fetch(`${API_BASE}${path}`, {
+    method: init.method ?? "GET",
+    headers: {
+      Accept: "application/json",
+      ...(init.body === undefined ? {} : { "Content-Type": "application/json" }),
+      ...(init.token ? { Authorization: `Bearer ${init.token}` } : {}),
+    },
+    ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
+  });
+  if (!res.ok) {
+    const problem = (await res.json().catch(() => ({}))) as { code?: unknown };
+    throw new SellerApiError(res.status, typeof problem.code === "string" ? problem.code : `HTTP_${res.status}`);
+  }
+  return res;
+}

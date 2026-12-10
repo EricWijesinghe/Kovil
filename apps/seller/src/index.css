@@ -1,0 +1,228 @@
+@import "tailwindcss";
+
+html {
+  color-scheme: light;
+}
+
+/* Pretendard Variable, self-hosted (SIL OFL, see public/fonts/PRETENDARD-OFL.txt). Same subsets as apps/web. */
+@font-face {
+  font-family: "Pretendard Variable";
+  src: url("/fonts/pretendard-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20A9, U+20AC, U+2122, U+2190-2199, U+2212;
+}
+
+@font-face {
+  font-family: "Pretendard Variable";
+  src: url("/fonts/pretendard-ext.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+AC00-D7A3;
+}
+
+/* Logo wordmark fonts, self-hosted (SIL OFL, see public/fonts/OFL-*.txt). No fallback on purpose: a missing font must show up. */
+@font-face {
+  font-family: "Poppins";
+  src: url("/fonts/Poppins-ExtraBold.woff2") format("woff2");
+  font-weight: 800;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Montserrat";
+  src: url("/fonts/Montserrat-Black.woff2") format("woff2");
+  font-weight: 900;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Pretendard Variable";
+  src: url("/fonts/pretendard-ks.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+3131-318E, U+AC00-D7A3;
+}
+
+/* Kovil console tokens, light-first (ADR-030 rev.3). Mirrors packages/ui/tokens.json roles. */
+@theme {
+  --color-ink: #111111;
+  --color-dim: #555555;
+  --color-faint: #6b6b6b;
+  --color-canvas: #ffffff;
+  --color-sky: #f4f4f5;
+  --color-hairline: rgb(17 17 17 / 0.08);
+  --color-action: #111111;
+  --color-action-text: #111111;
+  --color-saffron: #ffc9dd;
+  --color-sparkle: #ffc9dd;
+  --color-success: #027a48;
+  --color-danger: #c81e16;
+  --color-urgency: #c81e16;
+  --color-urgency-text: #b42318;
+  --color-trust: #111111;
+  --color-trust-text: #111111;
+  --color-brand: #ff3e8a;
+  /* Seller sidebar (prototype .side). Admin uses #1F1F1F and is not this app. */
+  --color-side: #111111;
+  --color-rule: #eeeeee;
+  /* Prototype .main background; white cards and the top bar sit on it. */
+  --color-page: #fafafa;
+  --font-wordmark: "Poppins";
+  --font-wordmark-sub: "Montserrat";
+  /* Admin sidebar: white with black text; active item uses the Kovil Pink selection token (ADR-030 rev.7). */
+  --color-console-side: #ffffff;
+  --color-console-side-text: #111111;
+  --color-console-side-muted: #555555;
+  --color-console-side-hover: rgb(17 17 17 / 0.05);
+  --color-console-side-active: #ff3e8a;
+  --color-admin-chip: #d92d20;
+  --ease-apple: cubic-bezier(0.32, 0.72, 0, 1);
+  /* Slight overshoot for toast pop-in; settles without bounce on reduced motion. */
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --font-sans: Pretendard Variable, Pretendard, -apple-system, system-ui, "Apple SD Gothic Neo", "Segoe UI", "Noto Sans KR", sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    min-height: 100dvh;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+  /* Prototype .t table: grey header band, 13px body, 10px/12px cells, 1px #f0f0f0 row rules. */
+  th {
+    background: #f4f4f5;
+    color: #555555;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-align: start;
+    white-space: nowrap;
+    padding: 0.625rem 0.75rem;
+  }
+  td {
+    border-top: 1px solid #f0f0f0;
+    font-size: 0.8125rem;
+    vertical-align: middle;
+    padding: 0.625rem 0.75rem;
+  }
+}
+
+@layer components {
+  /* Toast: spring pop-in (scale + fade). Reduced motion: fade only. */
+  .toast-enter {
+    animation: toast-pop 360ms var(--ease-spring) both;
+  }
+  /* Skeleton shimmer for loading placeholders. */
+  .skeleton {
+    border-radius: 0.5rem;
+    background: linear-gradient(90deg, #ececf0 25%, #f8f8fa 37%, #ececf0 63%);
+    background-size: 400% 100%;
+    animation: shimmer 1.4s ease-in-out infinite;
+  }
+  /* Route and staggered entrances; durations shared with reduced-motion override. */
+  .route-enter {
+    animation: route-in 200ms var(--ease-apple) both;
+  }
+  .stagger > :nth-child(-n + 8) {
+    animation: route-in 320ms var(--ease-apple) both;
+    animation-delay: calc(var(--stagger-step, 0) * 40ms);
+  }
+  .stagger > :nth-child(1) { --stagger-step: 0; }
+  .stagger > :nth-child(2) { --stagger-step: 1; }
+  .stagger > :nth-child(3) { --stagger-step: 2; }
+  .stagger > :nth-child(4) { --stagger-step: 3; }
+  .stagger > :nth-child(5) { --stagger-step: 4; }
+  .stagger > :nth-child(6) { --stagger-step: 5; }
+  .stagger > :nth-child(7) { --stagger-step: 6; }
+  .stagger > :nth-child(8) { --stagger-step: 7; }
+  .fade-in {
+    animation: fade-in 200ms var(--ease-apple) both;
+  }
+  .pop-in {
+    animation: pop-in 240ms var(--ease-apple) both;
+  }
+  .row {
+    border-bottom: 1px solid var(--color-hairline);
+  }
+  .row:last-child {
+    border-bottom: 0;
+  }
+}
+
+@keyframes route-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+
+/* Reduce motion: entrances, shimmer and transitions collapse to instant fades. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .route-enter,
+  .stagger > * {
+    animation-name: fade-in !important;
+  }
+}
+
+@keyframes toast-pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-enter {
+    animation: toast-fade 150ms ease-out both;
+  }
+}
+
+@keyframes toast-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

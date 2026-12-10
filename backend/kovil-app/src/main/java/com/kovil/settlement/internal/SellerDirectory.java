@@ -44,6 +44,14 @@ class SellerDirectory {
         .optional();
   }
 
+  /** Every approved seller, for fee change notices. */
+  List<Long> approvedSellerIds() {
+    return jdbc.sql(
+            "SELECT user_id FROM seller_profiles WHERE status = 'APPROVED' ORDER BY user_id")
+        .query(Long.class)
+        .list();
+  }
+
   /** Approved sellers that have a payout account, oldest first, for one weekly batch. */
   List<Long> batchCandidates(int limit) {
     return jdbc.sql(
