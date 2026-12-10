@@ -3541,7 +3541,36 @@
       "reapply": "Apply again",
       "approvedTitle": "Your shop is approved",
       "approvedBody": "The seller terms screen is not ready yet.",
-      "start": "Start in the seller center"
+      "start": "Start in the seller center",
+      "documents": {
+        "title": "Business documents",
+        "body": "Upload your business registration certificate and mail-order sales registration. We need them for review.",
+        "hint": "PDF, JPG or PNG · up to 20 MB",
+        "choose": "Choose file",
+        "slot": {
+          "BUSINESS_REG": "Business registration certificate",
+          "SALES_REG": "Mail-order sales registration"
+        },
+        "uploading": "Uploading {percent}%",
+        "processing": "Checking the file.",
+        "attached": "Uploaded",
+        "replace": "Replace",
+        "complete": "All documents are uploaded.",
+        "remaining": "{count} left to upload.",
+        "err": {
+          "type": "Only PDF, JPG and PNG files can be uploaded.",
+          "size": "Only files up to 20 MB can be uploaded.",
+          "empty": "Empty files cannot be uploaded.",
+          "network": "Upload failed because of a network problem. Please try again.",
+          "timeout": "Checking the file is taking too long. Please try again shortly.",
+          "rejected": "This file cannot be used. Please upload a different file.",
+          "NO_OPEN_APPLICATION": "There is no open application.",
+          "VALIDATION_FAILED": "Check the file type and size.",
+          "AUTH_FORBIDDEN": "You cannot upload documents right now.",
+          "RATE_LIMITED": "Too many attempts. Please try again shortly.",
+          "generic": "Could not upload the file. Please try again."
+        }
+      }
     }
   },
   "communityMod": {
