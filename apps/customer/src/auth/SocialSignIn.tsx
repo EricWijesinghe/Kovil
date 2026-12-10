@@ -6,6 +6,23 @@ import type { SignInOptions } from "../api/auth";
 import { useT } from "../i18n";
 import { appleAvailable, googleClientIdFor } from "./providerTokens";
 
+/**
+ * The Google hook throws when the running platform has no client id, so it lives in a child that only
+ * mounts when that client is configured (sign-in options return null for unset platforms).
+ */
+function GoogleButton({ providers, onToken }: { providers: SignInOptions; onToken: (idToken: string) => void }) {
+  const { t } = useT();
+  const [, response, promptGoogle] = Google.useIdTokenAuthRequest(googleRequestConfig(providers));
+  // Each Google result is handled once, even though the callback identity changes every render.
+  const handled = useRef<unknown>(null);
+  useEffect(() => {
+    if (!response || response === handled.current) return;
+    handled.current = response;
+    if (response.type === "success" && response.params.id_token) onToken(response.params.id_token);
+  }, [response, onToken]);
+  return <Button label={t("auth.social.google")} kind="glass" onPress={() => void promptGoogle()} />;
+}
+
 /** Only configured platform clients are passed; the provider picks the one for the running platform. */
 function googleRequestConfig(o: SignInOptions): Parameters<typeof Google.useIdTokenAuthRequest>[0] {
   return {
@@ -34,14 +51,6 @@ export function SocialSignIn({ providers, onGoogleToken, onApple, onEmail }: Soc
   const { t } = useT();
   const googleClientId = googleClientIdFor(providers);
   const [appleReady, setAppleReady] = useState(false);
-  const [, googleResponse, promptGoogle] = Google.useIdTokenAuthRequest(googleRequestConfig(providers));
-  // Each Google result is handled once, even though the callback identity changes every render.
-  const handled = useRef<unknown>(null);
-  useEffect(() => {
-    if (!googleResponse || googleResponse === handled.current) return;
-    handled.current = googleResponse;
-    if (googleResponse.type === "success" && googleResponse.params.id_token) onGoogleToken(googleResponse.params.id_token);
-  }, [googleResponse, onGoogleToken]);
   useEffect(() => {
     if (!providers.appleClientId) return;
     void appleAvailable().then(setAppleReady).catch(() => setAppleReady(false));
@@ -53,7 +62,7 @@ export function SocialSignIn({ providers, onGoogleToken, onApple, onEmail }: Soc
   };
   return (
     <View style={{ gap: space.sm }}>
-      {googleClientId ? <Button label={t("auth.social.google")} kind="glass" disabled={!googleClientId} onPress={() => void promptGoogle()} /> : null}
+      {googleClientId ? <GoogleButton providers={providers} onToken={onGoogleToken} /> : null}
       {providers.kakaoClientId ? <Button label={t("auth.social.kakao")} kind="glass" onPress={openKakao} /> : null}
       {providers.appleClientId && appleReady ? <Button label={t("auth.social.apple")} kind="glass" onPress={onApple} /> : null}
       <Button label={t("auth.social.email")} kind="glass" onPress={onEmail} />
