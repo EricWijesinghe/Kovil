@@ -8,20 +8,30 @@ import { useStepUp } from "../auth/StepUpModal";
 import { withStepUp, stepUpHeaders } from "../auth/stepUp";
 import { useSession } from "../auth/useSession";
 import { t } from "../i18n/useT";
-import { canRevealPii, hasText } from "../trust/trustRules";
-import { Button, Failed, Muted, TextArea } from "../ui/primitives";
+import { canRevealPii } from "../trust/trustRules";
+import { ReasonModal, type ReasonPreset } from "../ui/ReasonModal";
+import { Button, Failed, Muted } from "../ui/primitives";
 
 const client = createApiClient(env, navigator.language);
 const lookupApi = createUserLookupApi(client);
 const adminApi = createAdminApi(client);
 
+/** Reason presets: the English text is what the audit log stores; the label is localized. */
+const revealPresets = (): ReasonPreset[] =>
+  [
+    { label: "lookup.reason.delivery", text: "Delivery inquiry" },
+    { label: "lookup.reason.payment", text: "Payment or refund check" },
+    { label: "lookup.reason.legal", text: "Law enforcement request" },
+    { label: "lookup.reason.other", text: "Other" },
+  ].map((p) => ({ label: t(p.label), text: p.text }));
+
 /**
- * Masked by default. Reveal needs ADMIN in the UI and support:pii:reveal on the server,
- * plus a step-up code and a written reason that the server stores with the audit event.
+ * Masked by default. Reveal needs ADMIN in the UI and support:pii:reveal on the server, plus a
+ * step-up code and a reason that the server stores with the audit event.
  */
 export function RevealPanel({ userId }: { userId: string }) {
   const me = useSession();
-  const [reason, setReason] = useState("");
+  const [open, setOpen] = useState(false);
   const [revealed, setRevealed] = useState<RevealedContact | null>(null);
   const [error, setError] = useState<string>();
   const { prompt, modal } = useStepUp();
@@ -29,12 +39,11 @@ export function RevealPanel({ userId }: { userId: string }) {
   if (me === undefined || me === null) return null;
   if (!canRevealPii(me.role)) return <Muted>{t("lookup.revealNoPermission")}</Muted>;
 
-  const reveal = async () => {
+  const reveal = async (reason: string) => {
     setError(undefined);
+    setOpen(false);
     try {
-      const body = reason.trim();
-      setRevealed(await withStepUp((token) => lookupApi.reveal(userId, body, stepUpHeaders(token)), prompt, adminApi.stepUp));
-      setReason("");
+      setRevealed(await withStepUp((token) => lookupApi.reveal(userId, reason, stepUpHeaders(token)), prompt, adminApi.stepUp));
     } catch (e) {
       setError(errorMessage(e));
     }
@@ -55,12 +64,20 @@ export function RevealPanel({ userId }: { userId: string }) {
         <Button variant="ghost" onClick={() => setRevealed(null)}>{t("lookup.hide")}</Button>
       ) : (
         <>
-          <TextArea label={t("lookup.revealReason")} value={reason} onChange={(e) => setReason(e.target.value)} />
-          <Button variant="danger" disabled={!hasText(reason)} onClick={() => void reveal()}>
-            {t("lookup.reveal")}
-          </Button>
+          <Muted>{t("lookup.revealLogNotice")}</Muted>
+          <Button variant="danger" onClick={() => setOpen(true)}>{t("lookup.reveal")}</Button>
         </>
       )}
+      {open ? (
+        <ReasonModal
+          title={t("lookup.reveal")}
+          body={t("lookup.revealLogNotice")}
+          confirmLabel={t("lookup.revealConfirm")}
+          presets={revealPresets()}
+          onConfirm={(reason) => void reveal(reason)}
+          onCancel={() => setOpen(false)}
+        />
+      ) : null}
       {error ? <Failed message={error} retryLabel={t("c.retry")} onRetry={() => setError(undefined)} /> : null}
     </section>
   );

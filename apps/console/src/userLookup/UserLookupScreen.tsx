@@ -7,8 +7,10 @@ import { createUserLookupApi } from "../api/userLookup";
 import { t } from "../i18n/useT";
 import { Gate } from "../ui/Gate";
 import { Button, Failed, Field, Loading, Muted, PageTitle, Panel } from "../ui/primitives";
+import { RevealLog } from "./RevealLog";
 import { RevealPanel } from "./RevealPanel";
 import { SupportSections } from "./SupportSections";
+import { WithdrawControl } from "./WithdrawControl";
 
 const lookupApi = createUserLookupApi(createApiClient(env, navigator.language));
 const MIN_QUERY_LENGTH = 2;
@@ -98,6 +100,8 @@ function UserDetail({ id }: { id: string }) {
         <dd>{u.status} · {u.roles.join(", ")}</dd>
       </dl>
       <RevealPanel userId={id} />
+      <RevealLog userId={id} />
+      <WithdrawControl userId={id} />
       <SupportSections orders={u.orders} tickets={u.tickets} sanctions={u.sanctions} consents={u.consents} />
     </Panel>
   );

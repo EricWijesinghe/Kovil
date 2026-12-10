@@ -2224,7 +2224,21 @@
     "reveal": "Reveal contact",
     "revealReason": "Reveal reason (required, audited)",
     "revealNoPermission": "Only admins can reveal contact details.",
-    "hide": "Hide"
+    "hide": "Hide",
+    "revealLog": "Reveal log",
+    "revealLogEmpty": "No reveals for this member.",
+    "revealLogNotice": "Each reveal is logged with your name, the time and the reason.",
+    "revealConfirm": "Reveal",
+    "reason": {
+      "delivery": "Delivery inquiry",
+      "payment": "Payment or refund check",
+      "legal": "Law enforcement request",
+      "other": "Other"
+    },
+    "withdraw": "Withdraw member",
+    "withdrawWarning": "Withdrawal disables this account. Confirm to continue.",
+    "withdrawConfirm": "Confirm withdrawal",
+    "cancel": "Cancel"
   },
   "privacy": {
     "title": "Privacy center",

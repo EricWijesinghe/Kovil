@@ -2224,7 +2224,21 @@
     "reveal": "연락처 보기",
     "revealReason": "열람 사유 (필수, 감사 기록)",
     "revealNoPermission": "연락처 열람은 관리자만 가능합니다.",
-    "hide": "숨기기"
+    "hide": "숨기기",
+    "revealLog": "열람 기록",
+    "revealLogEmpty": "이 회원의 열람 기록이 없습니다.",
+    "revealLogNotice": "열람 기록에 이름·시각·사유가 남아요.",
+    "revealConfirm": "열람",
+    "reason": {
+      "delivery": "배송 문의 응대",
+      "payment": "결제·환불 확인",
+      "legal": "수사기관 요청",
+      "other": "기타"
+    },
+    "withdraw": "탈퇴 처리",
+    "withdrawWarning": "탈퇴 처리하면 이 계정을 사용할 수 없습니다. 계속하려면 확인을 누르세요.",
+    "withdrawConfirm": "탈퇴 확인",
+    "cancel": "취소"
   },
   "privacy": {
     "title": "개인정보 센터",
