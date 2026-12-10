@@ -439,6 +439,28 @@ class OrderRepository {
   }
 
   /** Unpaid orders whose reservation is still live: candidates for resuming payment. */
+  /**
+   * Serialises checkouts per buyer for the rest of the transaction, so the open-order count below
+   * cannot be raced past its limit by two concurrent requests.
+   */
+  void lockBuyerCheckout(long buyerId) {
+    jdbc.sql("SELECT 1 FROM (SELECT pg_advisory_xact_lock(:b)) AS l")
+        .param("b", buyerId)
+        .query(Integer.class)
+        .single();
+  }
+
+  /** Unpaid orders whose hold has not lapsed yet: the ones that still block stock. */
+  long countOpenPending(long buyerId, Instant now) {
+    return jdbc.sql(
+            "SELECT count(*) FROM orders WHERE buyer_id = :buyer AND status = 'PENDING_PAYMENT'"
+                + " AND reservation_expires_at > :now")
+        .param("buyer", buyerId)
+        .param("now", Timestamp.from(now))
+        .query(Long.class)
+        .single();
+  }
+
   List<OrderRow> pendingForBuyer(long buyerId, Instant now, int limit) {
     return jdbc.sql(
             "SELECT "

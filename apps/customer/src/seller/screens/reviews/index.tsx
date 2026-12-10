@@ -1,7 +1,6 @@
 import { Empty, Failed, listEntering, Screen, Txt, ListSkeleton } from "@kovil/ui";
 import { useEffect, useState } from "react";
 import Animated, { useReducedMotion } from "react-native-reanimated";
-import { USE_MOCK } from "../../../api/config";
 import type { ReviewView } from "../../../api/sellerOps";
 import { useT } from "../../../i18n";
 import { ReviewCard } from "../../ReviewCard";
@@ -19,10 +18,6 @@ export default function SellerReviewsScreen() {
 
   const load = () => {
     if (!token) return;
-    if (USE_MOCK) {
-      setState({ status: "ready", items: [] });
-      return;
-    }
     setState({ status: "loading" });
     listMyProductReviews(token)
       .then((items) => setState({ status: "ready", items }))

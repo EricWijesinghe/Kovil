@@ -148,6 +148,20 @@ public class UserRepository {
         .update();
   }
 
+  public void updateNationality(long userId, String nationalityCode) {
+    jdbc.sql("UPDATE users SET nationality_code = :code, updated_at = now() WHERE id = :id")
+        .param("code", nationalityCode)
+        .param("id", userId)
+        .update();
+  }
+
+  public Optional<String> nationalityOf(UUID publicId) {
+    return jdbc.sql("SELECT nationality_code FROM users WHERE public_id = :p")
+        .param("p", publicId)
+        .query(String.class)
+        .optional();
+  }
+
   public void updateLocale(long userId, String locale) {
     jdbc.sql("UPDATE users SET locale = :locale, updated_at = now() WHERE id = :id")
         .param("locale", locale)
