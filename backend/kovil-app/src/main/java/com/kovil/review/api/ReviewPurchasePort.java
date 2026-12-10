@@ -1,9 +1,11 @@
 package com.kovil.review.api;
 
+import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Verified-purchase check. Implemented by the order module over its own tables. */
+/** Verified-purchase checks. Implemented by the order module over its own tables. */
 public interface ReviewPurchasePort {
 
   /**
@@ -12,5 +14,10 @@ public interface ReviewPurchasePort {
    */
   Optional<DeliveredPurchase> findDeliveredPurchase(long buyerId, UUID productPublicId);
 
+  /** Products the buyer has a DELIVERED or PURCHASE_CONFIRMED line for, newest delivery first. */
+  List<DeliveredProduct> deliveredProducts(long buyerId);
+
   record DeliveredPurchase(UUID orderId, UUID sellerOrderId) {}
+
+  record DeliveredProduct(UUID productId, String title, long priceKrw, Instant deliveredAt) {}
 }
