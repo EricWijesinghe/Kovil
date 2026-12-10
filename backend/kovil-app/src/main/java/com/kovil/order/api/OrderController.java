@@ -15,9 +15,7 @@ import com.kovil.shared.idempotency.IdempotencyService;
 import com.kovil.shared.idempotency.IdempotentReplies;
 import com.kovil.shared.ratelimit.RateLimiter;
 import com.kovil.shared.security.Actor;
-import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.CursorPage;
-import com.kovil.shared.web.ErrorCode;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -61,23 +59,6 @@ public class OrderController {
     this.limiter = limiter;
   }
 
-  /**
-   * Absent items means cart checkout. An explicit empty list is refused: a buy-now client that
-   * built an empty list by mistake must not fall through to checking out the whole cart.
-   */
-  private static List<OrderDtos.BuyNowLine> buyNowItems(List<OrderDtos.BuyNowLine> items) {
-    if (items == null) {
-      return List.of();
-    }
-    if (items.isEmpty()) {
-      throw new ApiException(
-          HttpStatus.UNPROCESSABLE_CONTENT,
-          ErrorCode.VALIDATION_FAILED,
-          "items must not be empty; omit items to check out the cart");
-    }
-    return items;
-  }
-
   @PostMapping
   @PreAuthorize(PLACE)
   public ResponseEntity<String> checkout(
@@ -88,7 +69,7 @@ public class OrderController {
     List<UUID> coupons = Objects.requireNonNullElse(request.couponIds(), List.of());
     long points = Objects.requireNonNullElse(request.points(), 0L);
     limiter.consume(String.valueOf(buyer), OrderRateLimits.PLACE);
-    List<OrderDtos.BuyNowLine> items = buyNowItems(request.items());
+    List<OrderDtos.BuyNowLine> items = BuyNowItems.from(request.items());
     String body =
         request.addressId()
             + "|"
@@ -129,7 +110,7 @@ public class OrderController {
     long buyer = Actor.from(authentication).userId();
     limiter.consume(String.valueOf(buyer), OrderRateLimits.PREVIEW);
     long points = Objects.requireNonNullElse(request.points(), 0L);
-    List<OrderDtos.BuyNowLine> items = buyNowItems(request.items());
+    List<OrderDtos.BuyNowLine> items = BuyNowItems.from(request.items());
     return items.isEmpty()
         ? checkout.preview(buyer, request.couponIds(), points)
         : checkout.previewBuyNow(buyer, request.couponIds(), points, items);
