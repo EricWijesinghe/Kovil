@@ -1,4 +1,4 @@
-import { Button, Empty, Failed, GlassCard, Press, Screen, Txt, color, formatKrw } from "@kovil/ui";
+import { Button, Failed, GlassCard, Press, Screen, Txt, color, formatKrw, space } from "@kovil/ui";
 import { router } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
@@ -20,7 +20,18 @@ export default function CartScreen() {
   const [selected, setSelected] = useState<string[]>([]);
   const [editing, setEditing] = useState<CartLine | null>(null);
   if (failed) return <Screen><Failed text={t("order.errorGeneric")} retryLabel={t("c.retry")} onRetry={() => void reload()} /></Screen>;
-  if (lines.length === 0) return <Screen><Empty icon="bag" text={t("shop.emptyCart")} /><RecentRail /></Screen>;
+  // Prototype v1.3 c-cart-empty: centred text and a black Keep shopping action, then recently viewed.
+  if (lines.length === 0) {
+    return (
+      <Screen>
+        <View style={{ alignItems: "center", gap: space.md, paddingVertical: space.xxl }}>
+          <Txt variant="bodyLg">{t("shop.emptyCart")}</Txt>
+          <Button label={t("recent.keepShopping")} onPress={() => router.replace("/(shop)/(tabs)")} />
+        </View>
+        <RecentRail />
+      </Screen>
+    );
+  }
 
   const chosen = pruneSelection(selected, lines);
   const live = liveLines(lines);
