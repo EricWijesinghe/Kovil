@@ -87,7 +87,7 @@ class FeeRefusalAuditIT extends PostgresIntegrationTest {
 
   private static RefusalRow latestRefusal() {
     return jdbc.sql(
-            "SELECT actor_id, target, action FROM audit_log WHERE action = :a AND target = :t"
+            "SELECT actor_id, target_id AS target, action FROM audit_log WHERE action = :a AND target_id = :t"
                 + " ORDER BY id DESC LIMIT 1")
         .param("a", FeeRefusalAudit.ACTION)
         .param("t", KEY)
@@ -99,7 +99,7 @@ class FeeRefusalAuditIT extends PostgresIntegrationTest {
   }
 
   private static long auditCount() {
-    return jdbc.sql("SELECT COUNT(*) FROM audit_log WHERE action = :a AND target = :t")
+    return jdbc.sql("SELECT COUNT(*) FROM audit_log WHERE action = :a AND target_id = :t")
         .param("a", FeeRefusalAudit.ACTION)
         .param("t", KEY)
         .query(Long.class)

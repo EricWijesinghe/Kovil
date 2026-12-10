@@ -118,7 +118,7 @@ class FeeScheduledRefusalIT extends PostgresIntegrationTest {
   }
 
   private static long refusalCount() {
-    return jdbc.sql("SELECT COUNT(*) FROM audit_log WHERE action = :a AND target = :t")
+    return jdbc.sql("SELECT COUNT(*) FROM audit_log WHERE action = :a AND target_id = :t")
         .param("a", "settings.schedule.refused")
         .param("t", KEY)
         .query(Long.class)
