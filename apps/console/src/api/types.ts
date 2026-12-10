@@ -97,7 +97,7 @@ export interface AdminOrderDetail {
   createdAt: string;
   paidAt: string | null;
   sellers: { id: string; sellerId: number; status: string; carrierCode: string | null; trackingNo: string | null; shippedAt: string | null; commissionRateBp: number | null; pgFeeRateBp: number | null }[];
-  payments: { paymentId: string; method: string; amountKrw: number; approvedAt: string | null; status: string; cardReceiptUrl: string | null; cashReceiptUrl: string | null }[];
+  payments: { paymentId: string; method: string; amountKrw: number; approvedAt: string | null; status: string; cardReceiptUrl: string | null; cashReceiptUrl: string | null; cardBrand: string | null; cardLast4: string | null }[];
   /** Status moments from the order and seller-order timestamps, oldest first. */
   history: { status: string; at: string }[];
 }

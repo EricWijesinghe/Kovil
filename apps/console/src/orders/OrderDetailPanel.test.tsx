@@ -5,7 +5,7 @@ import type { AdminOrderDetail, PaymentRefunds } from "../api/types";
 import { cleanup, renderUi } from "../settings/__tests__/framework/harness";
 import { OrderDetailPanel } from "./OrderDetailPanel";
 
-const mockApi = vi.hoisted(() => ({ orderDetail: vi.fn(), orderPayments: vi.fn(), orders: vi.fn(), anomalies: vi.fn() }));
+const mockApi = vi.hoisted(() => ({ orderDetail: vi.fn(), orderPayments: vi.fn(), orders: vi.fn(), anomalies: vi.fn(), resendCertificate: vi.fn() }));
 
 vi.mock("../api/instance", () => ({ api: mockApi, client: {} }));
 vi.mock("@tanstack/react-router", () => ({
@@ -26,7 +26,9 @@ const detail: AdminOrderDetail = {
   createdAt: "2026-12-01T00:00:00Z",
   paidAt: "2026-12-01T01:00:00Z",
   sellers: [],
-  payments: [],
+  payments: [
+    { paymentId: "pay-1", method: "CARD", amountKrw: 50_000, approvedAt: "2026-12-01T01:00:00Z", status: "CANCELED", cardReceiptUrl: null, cashReceiptUrl: null, cardBrand: "Visa", cardLast4: "1234" },
+  ],
   history: [
     { status: "PAID", at: "2026-12-01T01:00:00Z" },
     { status: "CANCELLED", at: "2026-12-02T01:00:00Z" },
@@ -60,6 +62,7 @@ describe("OrderDetailPanel", () => {
   beforeEach(() => {
     mockApi.orderDetail.mockResolvedValue(detail);
     mockApi.orderPayments.mockResolvedValue(payments);
+    mockApi.resendCertificate.mockReset();
   });
   afterEach(() => cleanup());
 
@@ -75,6 +78,29 @@ describe("OrderDetailPanel", () => {
     expect(host.textContent).toContain("Paid");
     expect(host.textContent).toContain("Approval no.");
     expect(host.textContent).toContain("Canceled at");
+    expect(host.textContent).toContain("Visa •• 1234");
+  });
+
+  it("resends the cancel certificate of the refunded payment and confirms", async () => {
+    mockApi.resendCertificate.mockResolvedValue(undefined);
+    const host = renderUi(withClient(<OrderDetailPanel orderId="ord-1" onClose={() => undefined} />));
+    await flush();
+
+    const button = [...host.querySelectorAll("button")].find((b) => b.textContent?.includes("Resend cancel certificate"));
+    act(() => button?.click());
+    await flush();
+
+    expect(mockApi.resendCertificate).toHaveBeenCalledWith("pay-1");
+    expect(host.textContent).toContain("Cancel certificate resent.");
+  });
+
+  it("disables the resend button when no payment has a refund", async () => {
+    mockApi.orderPayments.mockResolvedValue([{ ...payments[0], refunds: [] }]);
+    const host = renderUi(withClient(<OrderDetailPanel orderId="ord-1" onClose={() => undefined} />));
+    await flush();
+
+    const button = [...host.querySelectorAll("button")].find((b) => b.textContent?.includes("Resend cancel certificate"));
+    expect(button?.disabled).toBe(true);
   });
 
   it("calls back when closed", async () => {

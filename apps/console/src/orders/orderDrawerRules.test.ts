@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PaymentRefunds } from "../api/types";
-import { DASH, cancelInfo, formatRateBp, isOverDeadline, timelineNewestFirst } from "./orderDrawerRules";
+import { DASH, cardLabel, certifiablePaymentId, cancelInfo, formatRateBp, isOverDeadline, timelineNewestFirst } from "./orderDrawerRules";
 
 const payment = (over: Partial<PaymentRefunds>): PaymentRefunds => ({
   paymentId: "p",
@@ -52,5 +52,17 @@ describe("orderDrawerRules", () => {
     const sorted = timelineNewestFirst(history);
     expect(sorted[0]?.status).toBe("CANCELLED");
     expect(history[0]?.status).toBe("PAID");
+  });
+
+  it("labels the card by brand and last four, dash when the last four is unknown", () => {
+    expect(cardLabel("Visa", "1234")).toBe("Visa •• 1234");
+    expect(cardLabel(null, "1234")).toBe(`${DASH} •• 1234`);
+    expect(cardLabel("Visa", null)).toBe(DASH);
+  });
+
+  it("picks the latest refunded payment for the certificate, none when nothing was refunded", () => {
+    const refund = { refundId: "r", amountKrw: 1, createdAt: "2026-12-01T00:00:00Z", approvalNo: null };
+    expect(certifiablePaymentId([payment({ paymentId: "a", refunds: [refund] }), payment({ paymentId: "b", refunds: [refund] }), payment({ paymentId: "c" })])).toBe("b");
+    expect(certifiablePaymentId([payment({ paymentId: "a" })])).toBeNull();
   });
 });

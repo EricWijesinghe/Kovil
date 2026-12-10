@@ -98,10 +98,10 @@
   "chatDeadline.waiting": "{hours}시간 대기",
   "chatDeadline.delayedAt": "지연 {time}",
   "ao.tab.all": "전체 주문",
-  "ao.tab.MISSING_ENTRY": "송장 미입력",
-  "ao.tab.NOT_COLLECTED_48H": "집하 미확인 (48시간)",
-  "ao.tab.DELIVERED_NO_COLLECTION": "집하 없이 배송 완료",
-  "ao.tab.DUPLICATE_TRACKING": "송장 중복",
+  "ao.tab.MISSING_ENTRY": "미입력",
+  "ao.tab.NOT_COLLECTED_48H": "미집하 48h",
+  "ao.tab.DELIVERED_NO_COLLECTION": "집하 없는 배송완료",
+  "ao.tab.DUPLICATE_TRACKING": "중복 송장",
   "ao.type.MISSING_ENTRY": "발송 기한이 지났는데 송장이 없음",
   "ao.type.NOT_COLLECTED_48H": "송장 입력 후 48시간 동안 집하 기록 없음",
   "ao.type.DELIVERED_NO_COLLECTION": "집하 기록 없이 배송 완료",
@@ -237,6 +237,6 @@
   "ao.detail.canceledAt": "취소 일시",
   "ao.detail.approvalNo": "승인번호",
   "ao.detail.resendCertificate": "취소 확인서 재발송",
-  "ao.detail.resendUnavailable": "관리자 재발송 기능이 아직 없어요",
+  "ao.detail.resent": "취소 확인서를 재발송했어요.",
   "ao.detail.viewChat": "채팅 보기"
 }

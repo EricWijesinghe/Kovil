@@ -99,8 +99,8 @@
   "chatDeadline.delayedAt": "Breached {time}",
   "ao.tab.all": "All orders",
   "ao.tab.MISSING_ENTRY": "Not entered",
-  "ao.tab.NOT_COLLECTED_48H": "Not collected (48h)",
-  "ao.tab.DELIVERED_NO_COLLECTION": "Delivered without collection",
+  "ao.tab.NOT_COLLECTED_48H": "Not collected 48h",
+  "ao.tab.DELIVERED_NO_COLLECTION": "Delivered, no pickup",
   "ao.tab.DUPLICATE_TRACKING": "Duplicate tracking",
   "ao.type.MISSING_ENTRY": "Tracking number missing past dispatch deadline",
   "ao.type.NOT_COLLECTED_48H": "No carrier collection 48 hours after invoice entry",
@@ -237,6 +237,6 @@
   "ao.detail.canceledAt": "Canceled at",
   "ao.detail.approvalNo": "Approval no.",
   "ao.detail.resendCertificate": "Resend cancel certificate",
-  "ao.detail.resendUnavailable": "No admin resend action yet",
+  "ao.detail.resent": "Cancel certificate resent.",
   "ao.detail.viewChat": "View chat"
 }

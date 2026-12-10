@@ -21,3 +21,11 @@ export const cancelInfo = (payments: readonly PaymentRefunds[]): { canceledAt: s
 /** Status moments newest first; index 0 is the current step. Does not mutate input. */
 export const timelineNewestFirst = <T extends { at: string }>(history: readonly T[]): T[] =>
   [...history].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+
+/** Card for the drawer: "Visa •• 1234". No last four means no card line (DASH). Brand is optional. */
+export const cardLabel = (brand: string | null, last4: string | null): string =>
+  last4 === null ? DASH : `${brand ?? DASH} •• ${last4}`;
+
+/** Payment whose cancel certificate the drawer resends: the latest one with a refund, or null. */
+export const certifiablePaymentId = (payments: readonly PaymentRefunds[]): string | null =>
+  payments.filter((p) => p.refunds.length > 0).at(-1)?.paymentId ?? null;
