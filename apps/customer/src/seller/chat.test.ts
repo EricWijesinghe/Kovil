@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHAT_BODY_MAX, QUICK_REPLY_LIMIT, QUICK_REPLY_MAX, bubbleSide, validateQuickReply, validateReplyBody } from "./chat";
+import { CHAT_BODY_MAX, QUICK_REPLY_LIMIT, QUICK_REPLY_MAX, SELLER_CHAT_LANG, bubbleSide, bubbleText, validateQuickReply, validateReplyBody } from "./chat";
 
 describe("validateReplyBody", () => {
   it("blocks blank and whitespace-only replies", () => {
@@ -33,5 +33,21 @@ describe("validateQuickReply", () => {
   it("refuses a new reply once the seller has the maximum saved", () => {
     expect(validateQuickReply("hi", QUICK_REPLY_LIMIT - 1)).toBeNull();
     expect(validateQuickReply("hi", QUICK_REPLY_LIMIT)).toBe("sellerChat.quickReplies.errors.limit");
+  });
+});
+
+describe("seller chat language", () => {
+  it("reads buyer messages in Korean", () => {
+    expect(SELLER_CHAT_LANG).toBe("ko");
+  });
+
+  it("shows the translation unless the original is toggled on", () => {
+    const translated = { body: "배송은 오늘 출발해요.", originalBody: "We ship today." };
+    expect(bubbleText(translated, false)).toBe("배송은 오늘 출발해요.");
+    expect(bubbleText(translated, true)).toBe("We ship today.");
+  });
+
+  it("falls back to the body when there is no translation", () => {
+    expect(bubbleText({ body: "Hi", originalBody: null }, true)).toBe("Hi");
   });
 });

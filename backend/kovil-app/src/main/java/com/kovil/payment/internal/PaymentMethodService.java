@@ -19,6 +19,8 @@ public class PaymentMethodService {
   /** Phase 2 gate: virtual account stays out of the MVP picker until this flag is turned on. */
   static final String VIRTUAL_ACCOUNT_FLAG = "payment.virtual_account";
 
+  private static final String OVERSEAS_CARD = "OVERSEAS_CARD";
+
   private static final String BANK_TRANSFER = "BANK_TRANSFER";
 
   private final PaymentMethodRepository methods;
@@ -56,11 +58,18 @@ public class PaymentMethodService {
         VIRTUAL_ACCOUNT_FLAG, new FlagSubject(String.valueOf(buyerId), Set.of(), null));
   }
 
-  /** Last-used method when it is still enabled, else the first enabled method, else null. */
+  /**
+   * Last-used method when it is still enabled, else the overseas card (C-41 default), else the
+   * first enabled method, else null.
+   */
   static String preselect(List<MethodOption> options, String lastUsed) {
     if (lastUsed != null && options.stream().anyMatch(o -> o.method().equals(lastUsed))) {
       return lastUsed;
     }
-    return options.isEmpty() ? null : options.get(0).method();
+    return options.stream()
+        .map(MethodOption::method)
+        .filter(OVERSEAS_CARD::equals)
+        .findFirst()
+        .orElse(options.isEmpty() ? null : options.get(0).method());
   }
 }
