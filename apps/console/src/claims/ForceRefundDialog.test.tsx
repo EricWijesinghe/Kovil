@@ -19,6 +19,8 @@ const CLAIM: ReturnClaim = {
   rejectReason: "wear",
   helpRequestedAt: "2026-12-02T01:00:00Z",
   helpEscalationDueAt: null,
+  photoCount: null,
+  buyerNameMasked: null,
 };
 
 const requestMock = vi.fn();

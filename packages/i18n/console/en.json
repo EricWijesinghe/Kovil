@@ -240,7 +240,6 @@
   "claim.conv.header": "Order {orderId}",
   "claim.conv.compose": "Send as admin (translated to both languages)",
   "claim.conv.send": "Send",
-  "claim.conv.notConnected": "Not connected yet.",
   "claim.judge.title": "Decision",
   "claim.judge.askSeller": "Ask seller for opinion",
   "claim.judge.refund": "Request discretionary refund",
@@ -252,5 +251,11 @@
   "claim.refund.note": "The request goes to the finance approver.",
   "claim.refund.confirm": "Request approval",
   "chatDeadline.col.claim": "Claim",
-  "claim.pickOne": "Pick a claim on the left."
+  "claim.pickOne": "Pick a claim on the left.",
+  "claim.conv.staffLabel": "KOVIL Customer Care",
+  "claim.conv.noThread": "No chat is linked to this order, so you cannot reply.",
+  "claim.q.buyer": "Buyer",
+  "claim.q.inquiry": "Inquiry time",
+  "claim.judge.askSent": "The seller has been asked for an opinion.",
+  "claim.judge.askFailed": "Could not send the opinion request. Try again."
 }

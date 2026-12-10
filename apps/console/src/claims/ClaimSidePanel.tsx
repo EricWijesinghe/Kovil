@@ -1,3 +1,4 @@
+import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { formatKrw } from "../i18n/format";
 import { t } from "../i18n/useT";
@@ -10,6 +11,7 @@ import { KvRow } from "./KvRow";
 export function ClaimSidePanel({ api, claim }: { api: ClaimApi; claim: ReturnClaim }) {
   const [refundOpen, setRefundOpen] = useState(false);
   const [sent, setSent] = useState(false);
+  const askSeller = useMutation({ mutationFn: () => api.askSellerOpinion(claim.id) });
   const canRefund = claim.refundAmountKrw !== null;
   return (
     <div className="flex flex-col gap-4">
@@ -17,7 +19,9 @@ export function ClaimSidePanel({ api, claim }: { api: ClaimApi; claim: ReturnCla
         <h2 className="font-medium">{t("claim.questionnaire.title")}</h2>
         <KvRow label={t("claim.q.order")} value={claim.orderId.slice(0, 8)} />
         <KvRow label={t("claim.q.kind")} value={t(`claim.kind.${claim.kind}`)} />
-        <KvRow label={t("claim.q.photos")} value="—" />
+        <KvRow label={t("claim.q.buyer")} value={claim.buyerNameMasked ?? t("claim.q.none")} />
+        <KvRow label={t("claim.q.inquiry")} value={claim.requestedAt.slice(0, 16)} />
+        <KvRow label={t("claim.q.photos")} value={claim.photoCount === null ? "—" : String(claim.photoCount)} />
         <KvRow label={t("claim.q.reason")} value={t(`claim.reason.${claim.reasonCode}`)} />
         <KvRow label={t("claim.q.qty")} value={String(claim.qty)} />
         <KvRow label={t("claim.q.refund")} value={canRefund ? formatKrw(claim.refundAmountKrw ?? 0) : t("claim.q.none")} />
@@ -28,7 +32,11 @@ export function ClaimSidePanel({ api, claim }: { api: ClaimApi; claim: ReturnCla
       </Panel>
       <Panel className="flex flex-col gap-3">
         <h2 className="font-medium">{t("claim.judge.title")}</h2>
-        <Button variant="ghost" disabled className="w-full">{t("claim.judge.askSeller")}</Button>
+        <Button variant="ghost" className="w-full" disabled={askSeller.isPending || askSeller.isSuccess} onClick={() => askSeller.mutate()}>
+          {t("claim.judge.askSeller")}
+        </Button>
+        {askSeller.isSuccess ? <p role="status" className="text-sm text-success">{t("claim.judge.askSent")}</p> : null}
+        {askSeller.isError ? <p role="alert" className="text-sm text-danger">{t("claim.judge.askFailed")}</p> : null}
         <Button variant="danger" className="w-full" disabled={!canRefund} onClick={() => setRefundOpen(true)}>
           {t("claim.judge.refund")}
         </Button>

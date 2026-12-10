@@ -62,7 +62,7 @@ public class ChatEscalationController {
       Authentication authentication,
       @PathVariable("threadId") UUID threadId,
       @Valid @RequestBody AdminReplyRequest request) {
-    return chat.adminReply(Actor.from(authentication).userId(), threadId, request.body());
+    return chat.adminReply(Actor.from(authentication), threadId, request.body());
   }
 
   /** Claim history: every thread on the order, same translation rule as the join view. */

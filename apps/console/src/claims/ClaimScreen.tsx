@@ -34,7 +34,7 @@ function ClaimView() {
       <PageTitle>{t("claim.title")}</PageTitle>
       <div className="grid gap-4 lg:grid-cols-[260px_minmax(0,1fr)_300px]">
         <ClaimQueue query={queue} selectedId={id} />
-        <ClaimConversation claim={claim} history={history} />
+        <ClaimConversation claim={claim} history={history} chatApi={chatApi} />
         {claim.data ? <ClaimSidePanel key={claim.data.id} api={claimApi} claim={claim.data} /> : null}
       </div>
     </>

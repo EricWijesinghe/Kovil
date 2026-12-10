@@ -26,13 +26,14 @@ class ChatRepository {
                WHERE m.thread_id = t.id AND m.sender_id <> :userId
                  AND m.seq > COALESCE(r.last_read_seq, 0)) AS unread,
              CASE WHEN t.buyer_id = :userId THEN sp.shop_name ELSE bu.display_name END AS counterpart_name,
-             last.body AS last_body, last.sender_id AS last_sender_id
+             last.body AS last_body,
+             CASE WHEN last.from_admin THEN 0 ELSE last.sender_id END AS last_sender_id
       FROM chat_thread t
       LEFT JOIN chat_read r ON r.thread_id = t.id AND r.user_id = :userId
       LEFT JOIN seller_profiles sp ON sp.user_id = t.seller_id
       JOIN users bu ON bu.id = t.buyer_id
       LEFT JOIN LATERAL (
-        SELECT m.body, m.sender_id FROM chat_message m
+        SELECT m.body, m.sender_id, m.from_admin FROM chat_message m
         WHERE m.thread_id = t.id ORDER BY m.seq DESC LIMIT 1) last ON true
       WHERE (t.buyer_id = :userId OR t.seller_id = :userId)
       """;
