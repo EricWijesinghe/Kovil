@@ -786,6 +786,8 @@
     "errorGeneric": "Something went wrong. Please try again.",
     "list": "My orders",
     "empty": "No orders yet.",
+    "emptyHint": "Your first order gets 20% off.",
+    "startShopping": "Start shopping",
     "openDetail": "Open order {orderNo}",
     "status": {
       "CREATED": "Awaiting payment",
