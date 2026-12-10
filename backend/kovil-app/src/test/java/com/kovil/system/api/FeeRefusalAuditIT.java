@@ -33,6 +33,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 class FeeRefusalAuditIT extends PostgresIntegrationTest {
 
   private static final String KEY = "fees.pg.tossContractRateBp";
+  private static final long ACTOR_ID = 1L;
 
   private static JdbcClient jdbc;
   private static SettingsController controller;
@@ -63,7 +64,7 @@ class FeeRefusalAuditIT extends PostgresIntegrationTest {
     long before = auditCount();
     Authentication caller =
         new UsernamePasswordAuthenticationToken(
-            "1", null, List.of(new SimpleGrantedAuthority("setting:write")));
+            ACTOR_ID + "", null, List.of(new SimpleGrantedAuthority("setting:write")));
 
     // The outer transaction rolls back, so the refusal row must have committed on its own.
     new TransactionTemplate(txManager)
@@ -77,6 +78,24 @@ class FeeRefusalAuditIT extends PostgresIntegrationTest {
               status.setRollbackOnly();
             });
     assertThat(auditCount()).isEqualTo(before + 1);
+    assertThat(latestRefusal().actorId()).isEqualTo(ACTOR_ID);
+    assertThat(latestRefusal().target()).isEqualTo(KEY);
+    assertThat(latestRefusal().action()).isEqualTo(FeeRefusalAudit.ACTION);
+  }
+
+  private record RefusalRow(long actorId, String target, String action) {}
+
+  private static RefusalRow latestRefusal() {
+    return jdbc.sql(
+            "SELECT actor_id, target, action FROM audit_log WHERE action = :a AND target = :t"
+                + " ORDER BY id DESC LIMIT 1")
+        .param("a", FeeRefusalAudit.ACTION)
+        .param("t", KEY)
+        .query(
+            (rs, n) ->
+                new RefusalRow(
+                    rs.getLong("actor_id"), rs.getString("target"), rs.getString("action")))
+        .single();
   }
 
   private static long auditCount() {
