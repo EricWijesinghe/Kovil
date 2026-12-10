@@ -94,6 +94,11 @@ export function RecoEditor({ saved }: { saved: RecoWeightsView }) {
             onChange={(v) => setForm({ ...form, newExposureDays: v })}
           />
         </div>
+        <div className="mt-3 grid grid-cols-2 gap-3">
+          {/* shortcut: same-seller spacing and the popularity cap are not stored by the backend yet; shown as a dash until the reco settings contract gains them (gap-analysis). */}
+          <ReadOnlyField label={t("recoAdmin.sameSeller")} hint={t("recoAdmin.sameSellerHint")} />
+          <ReadOnlyField label={t("recoAdmin.popularityCap")} hint={t("recoAdmin.popularityCapHint")} />
+        </div>
         <Muted>{t("recoAdmin.fixedRules")}</Muted>
         {problems.length > 0 ? (
           <Muted>{problems.map((k) => t(`recoAdmin.errors.${k}`)).join(", ")}</Muted>
@@ -119,7 +124,10 @@ export function RecoEditor({ saved }: { saved: RecoWeightsView }) {
 /** Sample tiles from the live feed; the Discover pill follows the draft ratio (1 of every N slots). */
 function PreviewPanel({ every }: { every: number }) {
   const preview = useQuery({ queryKey: PREVIEW_KEY, queryFn: () => recoApi.preview(), retry: false });
-  const tiles: (RecoPreviewItem | undefined)[] = Array.from({ length: PREVIEW_LIMIT }, (_, i) => preview.data?.[i]);
+  const tiles: (RecoPreviewItem | undefined)[] = Array.from(
+    { length: PREVIEW_LIMIT },
+    (_, i) => preview.data?.[i],
+  );
   const ratioValid = isIntIn(every, EXPLORE_RANGE);
   return (
     <>
@@ -127,7 +135,9 @@ function PreviewPanel({ every }: { every: number }) {
       <div className="mt-3 grid grid-cols-3 gap-2">
         {tiles.map((item, i) => (
           <div key={i} className="relative aspect-square overflow-hidden rounded-lg bg-sky">
-            {item?.thumbnailUrl ? <img src={item.thumbnailUrl} alt={item.title} className="size-full object-cover" /> : null}
+            {item?.thumbnailUrl ? (
+              <img src={item.thumbnailUrl} alt={item.title} className="size-full object-cover" />
+            ) : null}
             {ratioValid && (i + 1) % every === 0 ? (
               <span className="absolute left-1 top-1 rounded bg-ink px-1.5 py-0.5 text-[10px] font-medium text-white">
                 {t("recoAdmin.discover")}
@@ -140,6 +150,16 @@ function PreviewPanel({ every }: { every: number }) {
       <Muted>{t("shop.empty")}</Muted>
       <Muted>{t("recoAdmin.previewNote", { every })}</Muted>
     </>
+  );
+}
+
+function ReadOnlyField({ label, hint }: { label: string; hint: string }) {
+  return (
+    <div className="flex flex-col gap-1 text-sm text-ink">
+      {label}
+      <span className="rounded-lg border border-hairline bg-black/[0.03] px-3 py-2 text-dim">—</span>
+      <span className="text-xs text-dim">{hint}</span>
+    </div>
   );
 }
 

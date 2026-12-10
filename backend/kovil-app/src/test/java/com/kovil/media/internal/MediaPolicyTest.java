@@ -21,6 +21,7 @@ class MediaPolicyTest {
 
   private static final Actor CUSTOMER = new Actor(1L, EnumSet.of(Role.CUSTOMER));
   private static final Actor SELLER = new Actor(2L, EnumSet.of(Role.SELLER));
+  private static final Actor STAFF_ACTOR = new Actor(3L, EnumSet.of(Role.STAFF));
   private static final UUID ID = UUID.fromString("0190a000-0000-7000-8000-000000000001");
 
   @Test
@@ -46,6 +47,21 @@ class MediaPolicyTest {
     assertThatThrownBy(() -> MediaPolicy.requireUpload(CUSTOMER, request))
         .isInstanceOfSatisfying(
             ApiException.class, e -> assertThat(e.status()).isEqualTo(HttpStatus.FORBIDDEN));
+  }
+
+  @Test
+  void customerCannotUploadCommunityPhotos() {
+    UploadRequest request = new UploadRequest(MediaPurpose.COMMUNITY, "image/jpeg", 1024);
+    assertThatThrownBy(() -> MediaPolicy.requireUpload(CUSTOMER, request))
+        .isInstanceOfSatisfying(
+            ApiException.class, e -> assertThat(e.status()).isEqualTo(HttpStatus.FORBIDDEN));
+  }
+
+  @Test
+  void staffUploadsCommunityPhotos() {
+    UploadRequest request = new UploadRequest(MediaPurpose.COMMUNITY, "image/jpeg", 1024);
+    assertThatCode(() -> MediaPolicy.requireUpload(STAFF_ACTOR, request))
+        .doesNotThrowAnyException();
   }
 
   @Test

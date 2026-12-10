@@ -19,6 +19,7 @@ export const NAV = [
   { key: "community", icon: "chat", to: "/community", label: "cmod.title" },
   { key: "sellerApplications", icon: "user", to: "/seller-applications", label: "ops.apps.title" },
   { key: "cms", icon: "page", to: "/cms/pages", label: "gr.nav.cms" },
+  { key: "notices", icon: "mail", to: "/notices", label: "notice.title" },
   { key: "finance", icon: "chart", to: "/finance", label: "fin.title" },
   { key: "funnel", icon: "filter", to: "/funnel", label: "an.title" },
   { key: "languages", icon: "doc", to: "/languages", label: "lang.title" },

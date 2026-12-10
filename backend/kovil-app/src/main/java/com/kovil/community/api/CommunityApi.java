@@ -27,6 +27,12 @@ public interface CommunityApi {
 
   CreatedPost createPost(long authorId, NewPost request);
 
+  /**
+   * Operator posts only: the caller has already checked that the photo was uploaded by the staff
+   * member publishing it, because the operator account does not own that upload.
+   */
+  CreatedPost createOperatorPost(long operatorId, NewPost request);
+
   void editPost(long authorId, UUID postId, String body);
 
   void deletePost(long authorId, UUID postId);
