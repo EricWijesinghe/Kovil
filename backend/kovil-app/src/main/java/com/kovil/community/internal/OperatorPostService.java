@@ -11,6 +11,7 @@ import com.kovil.media.api.MediaApi;
 import com.kovil.media.api.MediaPurpose;
 import com.kovil.media.api.MediaView;
 import com.kovil.shared.security.Actor;
+import com.kovil.user.api.SystemAccounts;
 import com.kovil.user.api.UserAccounts;
 import java.util.List;
 import java.util.UUID;
@@ -23,9 +24,6 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class OperatorPostService {
-
-  /** Fixed by migration V10296__kovil_operator_account.sql. */
-  static final UUID OPERATOR_PUBLIC_ID = UUID.fromString("c0ffee00-0000-4000-8000-000000000001");
 
   /**
    * shortcut: operator copy is always English (the auto-translation source), add a request field
@@ -101,7 +99,7 @@ public class OperatorPostService {
   }
 
   private long operatorUserId() {
-    return accounts.require(OPERATOR_PUBLIC_ID).id();
+    return accounts.require(SystemAccounts.KOVIL_OPERATOR_PUBLIC_ID).id();
   }
 
   private void record(Actor actor, String action, UUID postId, boolean pinned) {

@@ -6,6 +6,7 @@ import com.kovil.content.api.NoticeDtos.CustomerNotice;
 import com.kovil.content.api.NoticeDtos.NoticeRequest;
 import com.kovil.content.api.NoticeDtos.NoticeView;
 import com.kovil.content.api.NoticeDtos.TranslationPreview;
+import com.kovil.integration.solapi.api.SolapiAlimtalkStatus;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.ratelimit.RateLimiter;
 import com.kovil.shared.ratelimit.RateRule;
@@ -38,16 +39,19 @@ public class NoticeService {
   private final TranslationApi translation;
   private final AuditWriter audit;
   private final RateLimiter rateLimiter;
+  private final SolapiAlimtalkStatus alimtalk;
 
   public NoticeService(
       NoticeRepository notices,
       TranslationApi translation,
       AuditWriter audit,
-      RateLimiter rateLimiter) {
+      RateLimiter rateLimiter,
+      SolapiAlimtalkStatus alimtalk) {
     this.notices = notices;
     this.translation = translation;
     this.audit = audit;
     this.rateLimiter = rateLimiter;
+    this.alimtalk = alimtalk;
   }
 
   @Transactional
@@ -74,7 +78,27 @@ public class NoticeService {
                 + "\",\"inboxCopy\":"
                 + request.inboxCopy()
                 + "}"));
+    recordAlimtalk(actor, id);
     return id;
+  }
+
+  /**
+   * AlimTalk is sent only when SOLAPI is configured. The gateway needs a recipient per message and
+   * no recipient source exists yet (fan-out is a gap), so publish records the state and sends
+   * nothing. Never fails the publish.
+   */
+  private void recordAlimtalk(Actor actor, UUID id) {
+    String state = alimtalk.configured() ? "CONFIGURED_NO_RECIPIENT_SOURCE" : "DORMANT";
+    audit.append(
+        new AuditEvent(
+            actor.userId(),
+            actor.highestRole().orElse(null),
+            "content.notice.alimtalk",
+            "admin_notice",
+            id.toString(),
+            null,
+            null,
+            "{\"state\":\"" + state + "\"}"));
   }
 
   @Transactional(readOnly = true)

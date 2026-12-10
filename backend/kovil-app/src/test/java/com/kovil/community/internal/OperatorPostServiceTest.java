@@ -33,7 +33,8 @@ import org.junit.jupiter.api.Test;
 class OperatorPostServiceTest {
 
   private static final Actor STAFF = new Actor(1L, Set.of(Role.STAFF));
-  private static final UUID OPERATOR_ACCOUNT = OperatorPostService.OPERATOR_PUBLIC_ID;
+  private static final UUID OPERATOR_ACCOUNT =
+      com.kovil.user.api.SystemAccounts.KOVIL_OPERATOR_PUBLIC_ID;
   private static final UUID POST = UUID.fromString("0190a000-0000-7000-8000-000000000002");
   private static final UUID PRODUCT = UUID.fromString("0190a000-0000-7000-8000-000000000003");
 
