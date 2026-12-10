@@ -8596,7 +8596,7 @@ export interface operations {
     listUsers: {
         parameters: {
             query?: {
-                /** @description Name fragment (at least 2 characters when given) */
+                /** @description Name fragment (at least 2 characters when given; enforced by the server) */
                 q?: string;
                 /** @description Opaque cursor from the previous page's nextCursor. */
                 cursor?: components["parameters"]["Cursor"];
@@ -14564,7 +14564,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: components["schemas"]["Id"];
+                id: string;
             };
             cookie?: never;
         };

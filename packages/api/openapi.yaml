@@ -1323,11 +1323,9 @@ paths:
       parameters:
       - name: q
         in: query
-        description: Name fragment (at least 2 characters when given)
+        description: Name fragment (at least 2 characters when given; enforced by the server)
         schema:
           type: string
-          minLength: 2
-          maxLength: 255
       - $ref: '#/components/parameters/Cursor'
       - $ref: '#/components/parameters/Limit'
       responses:
@@ -5999,7 +5997,7 @@ paths:
         in: path
         required: true
         schema:
-          $ref: '#/components/schemas/Id'
+          type: string
       responses:
         '200':
           description: Support user view
