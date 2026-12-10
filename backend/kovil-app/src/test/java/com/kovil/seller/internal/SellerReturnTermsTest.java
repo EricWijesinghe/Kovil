@@ -18,7 +18,7 @@ class SellerReturnTermsTest {
     StoreSettingsRepository store = mock(StoreSettingsRepository.class);
     when(store.find(anyLong()))
         .thenReturn(
-            Optional.of(new StoreSettingsView("", "", 0L, null, "서울 중구 1", 2_500L, "", null)));
+            Optional.of(new StoreSettingsView("", "", 0L, null, "서울 중구 1", 2_500L, "", 2, null)));
     SellerService service =
         new SellerService(
             mock(SellerRepository.class),
