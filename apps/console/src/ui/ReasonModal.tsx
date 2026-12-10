@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { t } from "../i18n/useT";
 import { Button, Muted, Panel, TextArea } from "./primitives";
 
-const FOCUSABLE = 'button:not([disabled]), textarea:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])';
+export const FOCUSABLE = 'button:not([disabled]), textarea:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])';
 
 /** A dangerous action needs a non-blank reason before it can be confirmed (issue 378). */
 export const canConfirmReason = (reason: string): boolean => reason.trim().length > 0;

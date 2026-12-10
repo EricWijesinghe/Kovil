@@ -98,6 +98,8 @@ export interface AdminOrderDetail {
   paidAt: string | null;
   sellers: { id: string; sellerId: number; status: string; carrierCode: string | null; trackingNo: string | null; shippedAt: string | null }[];
   payments: { paymentId: string; method: string; amountKrw: number; approvedAt: string | null; status: string; cardReceiptUrl: string | null; cashReceiptUrl: string | null }[];
+  /** Status moments from the order and seller-order timestamps, oldest first. */
+  history: { status: string; at: string }[];
 }
 
 
@@ -303,15 +305,32 @@ export interface ExceptionRefundBody {
   refundAccount?: { bankCode: string; accountNumber: string; holderName: string };
 }
 
+/** Mirrors SettlementDtos.WeeklyStatement. commissionKrw = sales + payment commission. */
 export interface WeeklyStatement {
   weekStart: string;
   weekEnd: string;
   paymentKrw: number;
   refundKrw: number;
   commissionKrw: number;
+  salesCommissionKrw: number;
+  paymentCommissionKrw: number;
+  couponPointKrw: number;
+  statementKrw: number;
   sellerPayableKrw: number;
   payoutKrw: number;
   netPayableKrw: number;
+  payoutBatchId: string | null;
+  /** false for a live figure that has not been saved for the week yet. */
+  persisted: boolean;
+}
+
+/** Mirrors AdminRefundDtos.PgCancelCheck. pgStatus is null unless the PG was asked. */
+export interface PgCancelCheck {
+  paymentId: string;
+  businessDaysElapsed: number;
+  eligible: boolean;
+  pgStatus: string | null;
+  refundedKrw: number;
 }
 
 export interface ReconciliationReport {

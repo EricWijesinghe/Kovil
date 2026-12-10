@@ -44,7 +44,12 @@ class SellerOrderItemShipTest {
   private final OrderService orders = mock(OrderService.class);
   private final SellerOrderService service =
       new SellerOrderService(
-          repo, mock(OrderViews.class), events, orders, mock(CourierAddressPort.class));
+          repo,
+          mock(OrderViews.class),
+          events,
+          orders,
+          mock(CourierAddressPort.class),
+          mock(com.kovil.seller.api.SellerSoldOutRecorder.class));
 
   private void givenGroup(OrderState status) {
     when(repo.lockSellerOrder(GROUP, SELLER))
