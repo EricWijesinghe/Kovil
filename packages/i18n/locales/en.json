@@ -1088,6 +1088,8 @@
         "salesReg": "Mail-order sales no.",
         "salesRegNone": "Not provided",
         "docs": "Documents",
+        "openDoc": "Open document",
+        "noFile": "No file uploaded",
         "docType": {
           "BUSINESS_REG": "Business registration",
           "SALES_REG": "Mail-order sales registration",
@@ -2567,6 +2569,14 @@
     },
     "requestedTitle": "Leave request received",
     "requestedBody": "Requested on {date}. Your products stay hidden until the request is processed.",
+    "completedTitle": "Leave request completed",
+    "completedBody": "Completed on {date}. Your products stay hidden.",
+    "confirm": {
+      "title": "Leave the platform?",
+      "body": "Your products become invisible to shoppers as soon as you request. Admin processes the request after orders, claims and settlements are complete.",
+      "yes": "Yes, request to leave",
+      "no": "Not now"
+    },
     "submit": "Request to leave",
     "loadFailed": "Could not load the leave status.",
     "retry": "Try again",

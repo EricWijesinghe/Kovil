@@ -41,8 +41,9 @@ public final class SellerDtos {
 
   /**
    * One KYC document: type BUSINESS_REG | SALES_REG | EKYC_L2, status derived from seller state.
+   * previewUrl is a short-lived signed GET for the uploaded file, null when nothing was uploaded.
    */
-  public record KycDocument(String type, String status) {}
+  public record KycDocument(String type, String status, String previewUrl) {}
 
   /** level = tier (L0 applicant, L1, L2); bizRegNoMasked shows only the last three characters. */
   public record KycSummary(

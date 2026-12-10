@@ -1,4 +1,34 @@
 {
+  "sellerWithdraw": {
+    "title": "退出平台",
+    "checkTitle": "退出前检查",
+    "checkHint": "以下事项全部完成后即可申请退出。提交申请后，您的商品将立即对买家隐藏。",
+    "clear": "暂无未完成事项。您现在即可申请退出。",
+    "blockers": {
+      "orders": "{count} 笔未完成订单",
+      "claims": "{count} 件未处理售后",
+      "settlementHolds": "{count} 笔结算冻结"
+    },
+    "requestedTitle": "已收到退出申请",
+    "requestedBody": "申请时间：{date}。申请处理完成前，您的商品将保持隐藏。",
+    "completedTitle": "退出申请已完成",
+    "completedBody": "处理时间：{date}。您的商品保持隐藏。",
+    "submit": "申请退出",
+    "loadFailed": "无法加载退出状态。",
+    "retry": "重试",
+    "errors": {
+      "blocked": "仍有未完成的订单、售后或结算，请先处理。",
+      "alreadyRequested": "已存在未完成的退出申请。",
+      "failed": "无法提交申请，请重试。"
+    },
+    "confirm": {
+      "title": "确定退出平台吗？",
+      "body": "提交申请后，您的商品将立即对买家隐藏。订单、售后和结算全部完成后，管理员将处理该申请。",
+      "yes": "是，申请退出",
+      "no": "暂不"
+    }
+  }
+,
   "c": {
     "tagline": "生活所需，村里价。",
     "search": "搜索服装、食品、USIM…",

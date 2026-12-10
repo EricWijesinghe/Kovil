@@ -1,4 +1,34 @@
 {
+  "sellerWithdraw": {
+    "title": "Rời khỏi nền tảng",
+    "checkTitle": "Kiểm tra trước khi rời",
+    "checkHint": "Bạn chỉ có thể yêu cầu rời khi tất cả các mục dưới đây đã hoàn tất. Sản phẩm sẽ ẩn với người mua ngay khi bạn gửi yêu cầu.",
+    "clear": "Không còn mục nào đang mở. Bạn có thể yêu cầu rời ngay bây giờ.",
+    "blockers": {
+      "orders": "{count} đơn hàng đang mở",
+      "claims": "{count} khiếu nại đang mở",
+      "settlementHolds": "{count} khoản giữ thanh toán"
+    },
+    "requestedTitle": "Đã nhận yêu cầu rời nền tảng",
+    "requestedBody": "Đã yêu cầu vào {date}. Sản phẩm của bạn vẫn ẩn cho đến khi yêu cầu được xử lý.",
+    "completedTitle": "Yêu cầu rời nền tảng đã hoàn tất",
+    "completedBody": "Đã xử lý vào {date}. Sản phẩm của bạn vẫn ẩn.",
+    "submit": "Yêu cầu rời nền tảng",
+    "loadFailed": "Không thể tải trạng thái rời nền tảng.",
+    "retry": "Thử lại",
+    "errors": {
+      "blocked": "Vẫn còn đơn hàng, khiếu nại hoặc thanh toán đang mở. Vui lòng hoàn tất trước.",
+      "alreadyRequested": "Đã có yêu cầu rời nền tảng đang mở.",
+      "failed": "Không thể gửi yêu cầu. Vui lòng thử lại."
+    },
+    "confirm": {
+      "title": "Rời khỏi nền tảng?",
+      "body": "Sản phẩm của bạn sẽ ẩn với người mua ngay khi bạn gửi yêu cầu. Quản trị viên sẽ xử lý yêu cầu sau khi đơn hàng, khiếu nại và thanh toán hoàn tất.",
+      "yes": "Có, yêu cầu rời nền tảng",
+      "no": "Để sau"
+    }
+  }
+,
   "c": {
     "tagline": "Mọi thứ bạn cần, với giá làng quê.",
     "search": "Tìm quần áo, thực phẩm, USIM…",

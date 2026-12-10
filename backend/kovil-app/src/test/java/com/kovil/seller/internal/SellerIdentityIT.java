@@ -48,7 +48,13 @@ class SellerIdentityIT extends PostgresIntegrationTest {
     crypto =
         new SellerCrypto(new FieldCipher(new LocalDataKeyProvider(props)), new BlindIndex(props));
     repo = new SellerRepository(jdbc);
-    service = new SellerService(repo, crypto, event -> {});
+    service =
+        new SellerService(
+            repo,
+            crypto,
+            event -> {},
+            org.mockito.Mockito.mock(com.kovil.audit.AuditWriter.class),
+            org.mockito.Mockito.mock(com.kovil.media.api.MediaApi.class));
   }
 
   @Test

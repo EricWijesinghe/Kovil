@@ -11,5 +11,7 @@ export const SERVICE_WORKER = {
     skipWaiting: true,
     clientsClaim: true,
     cleanupOutdatedCaches: true,
+    // The main chunk passed workbox's 2 MiB default; above it the shell is silently not precached and the build fails.
+    maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
   },
 } satisfies Partial<VitePWAOptions>;

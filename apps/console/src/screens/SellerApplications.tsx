@@ -2,6 +2,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { opsApi, type KycSummary, type SellerApplication } from "../api/ops";
 import { errorMessage } from "../api/errors";
+import { hasPermission } from "../api/permissions";
+import { usePermissions } from "../auth/usePermissions";
 import { Gate } from "../ui/Gate";
 import { CursorList } from "../ui/CursorList";
 import { ReasonModal, type ReasonPreset } from "../ui/ReasonModal";
@@ -11,19 +13,26 @@ import { REJECT_REASON_PRESET_KEYS } from "../ops/opsRules";
 
 const APPLICATIONS_KEY = ["ops-seller-applications"];
 
+/** Approve and reject need seller:kyc:review; the server enforces it too, this only hides the buttons. */
+export const REVIEW_PERMISSION = "seller:kyc:review";
+
 export function SellerApplicationsScreen() {
+  return <Gate min="STAFF">{() => <ApplicationsPage />}</Gate>;
+}
+
+function ApplicationsPage() {
+  const perms = usePermissions(true);
+  const canReview = hasPermission(perms.data, REVIEW_PERMISSION);
   return (
-    <Gate min="STAFF">{() => (
-      <>
-        <PageTitle>{t("ops.apps.title")}</PageTitle>
-        <CursorList
-          queryKey={APPLICATIONS_KEY}
-          fetchPage={(cursor) => opsApi.sellerApplications(cursor)}
-          emptyLabel={t("ops.apps.empty")}
-          renderItem={(app) => <ApplicationRow app={app} />}
-        />
-      </>
-    )}</Gate>
+    <>
+      <PageTitle>{t("ops.apps.title")}</PageTitle>
+      <CursorList
+        queryKey={APPLICATIONS_KEY}
+        fetchPage={(cursor) => opsApi.sellerApplications(cursor)}
+        emptyLabel={t("ops.apps.empty")}
+        renderItem={(app) => <ApplicationRow app={app} canReview={canReview} />}
+      />
+    </>
   );
 }
 
@@ -34,7 +43,7 @@ function rejectPresets(): ReasonPreset[] {
   }));
 }
 
-function ApplicationRow({ app }: { app: SellerApplication }) {
+export function ApplicationRow({ app, canReview }: { app: SellerApplication; canReview: boolean }) {
   const qc = useQueryClient();
   const [rejecting, setRejecting] = useState(false);
   const m = useMutation({
@@ -53,10 +62,12 @@ function ApplicationRow({ app }: { app: SellerApplication }) {
       {app.reviewNote ? <Muted>{app.reviewNote}</Muted> : null}
       <KycBlock kyc={app.kyc} />
       {m.isError ? <p role="alert" className="text-sm text-danger">{errorMessage(m.error)}</p> : null}
-      <div className="flex flex-wrap gap-2">
-        <Button disabled={busy} onClick={() => m.mutate(() => opsApi.approveApplication(app.id))}>{t("ops.apps.approve")}</Button>
-        <Button variant="danger" disabled={busy} onClick={() => setRejecting(true)}>{t("ops.apps.reject")}</Button>
-      </div>
+      {canReview ? (
+        <div className="flex flex-wrap gap-2">
+          <Button disabled={busy} onClick={() => m.mutate(() => opsApi.approveApplication(app.id))}>{t("ops.apps.approve")}</Button>
+          <Button variant="danger" disabled={busy} onClick={() => setRejecting(true)}>{t("ops.apps.reject")}</Button>
+        </div>
+      ) : null}
       {rejecting ? (
         <ReasonModal
           title={t("ops.apps.rejectTitle")}
@@ -86,8 +97,15 @@ export function KycBlock({ kyc }: { kyc: KycSummary }) {
       <dt className="text-dim">{t("ops.apps.kyc.docs")}</dt>
       <dd className="flex flex-col gap-0.5">
         {kyc.documents.map((d) => (
-          <span key={d.type}>
+          <span key={d.type} className="flex flex-wrap items-center gap-2">
             {t(`ops.apps.kyc.docType.${d.type}`)}: {t(`ops.apps.kyc.docStatus.${d.status}`)}
+            {d.previewUrl ? (
+              <a href={d.previewUrl} target="_blank" rel="noopener noreferrer" className="underline">
+                {t("ops.apps.kyc.openDoc")}
+              </a>
+            ) : d.type !== "EKYC_L2" ? (
+              <Muted>{t("ops.apps.kyc.noFile")}</Muted>
+            ) : null}
           </span>
         ))}
       </dd>

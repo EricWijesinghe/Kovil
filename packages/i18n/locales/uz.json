@@ -1,4 +1,34 @@
 {
+  "sellerWithdraw": {
+    "title": "Platformadan chiqish",
+    "checkTitle": "Chiqishdan oldin tekshiruv",
+    "checkHint": "Bularning barchasi yakunlangandan keyin chiqish so'rovini yuborishingiz mumkin. So'rov yuborilishi bilanoq mahsulotlaringiz xaridorlarga ko'rinmaydi.",
+    "clear": "Ochiq narsa yo'q. Hozir chiqish so'rovini yuborishingiz mumkin.",
+    "blockers": {
+      "orders": "{count} ta ochiq buyurtma",
+      "claims": "{count} ta ochiq da'vo",
+      "settlementHolds": "{count} ta hisob-kitob ushlanmasi"
+    },
+    "requestedTitle": "Chiqish so'rovi qabul qilindi",
+    "requestedBody": "{date} kuni so'rov yuborildi. So'rov ko'rib chiqilguncha mahsulotlaringiz yashirin qoladi.",
+    "completedTitle": "Chiqish so'rovi yakunlandi",
+    "completedBody": "{date} kuni ko'rib chiqildi. Mahsulotlaringiz yashirin qoladi.",
+    "submit": "Chiqish so'rovi",
+    "loadFailed": "Chiqish holatini yuklab bo'lmadi.",
+    "retry": "Qayta urinish",
+    "errors": {
+      "blocked": "Ayrim buyurtmalar, da'volar yoki hisob-kitoblar hali ochiq. Avval ularni yakunlang.",
+      "alreadyRequested": "Chiqish so'rovi allaqachon ochiq.",
+      "failed": "So'rovni yuborib bo'lmadi. Qayta urinib ko'ring."
+    },
+    "confirm": {
+      "title": "Platformadan chiqasizmi?",
+      "body": "So'rov yuborilishi bilanoq mahsulotlaringiz xaridorlarga ko'rinmaydi. Buyurtmalar, da'volar va hisob-kitoblar yakunlangach, administrator so'rovni ko'rib chiqadi.",
+      "yes": "Ha, chiqish so'rovini yuborish",
+      "no": "Hozir emas"
+    }
+  }
+,
   "c": {
     "tagline": "Kerakli hamma narsa — qishloq narxlarida.",
     "search": "Kiyim, oziq-ovqat, USIM qidirish…",

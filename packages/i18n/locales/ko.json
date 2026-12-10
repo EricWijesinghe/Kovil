@@ -1088,6 +1088,8 @@
         "salesReg": "통신판매업 신고번호",
         "salesRegNone": "미제출",
         "docs": "서류",
+        "openDoc": "서류 열기",
+        "noFile": "업로드된 파일 없음",
         "docType": {
           "BUSINESS_REG": "사업자등록",
           "SALES_REG": "통신판매업 신고",
@@ -2567,6 +2569,14 @@
     },
     "requestedTitle": "탈점 신청이 접수됐어요",
     "requestedBody": "{date}에 신청했어요. 처리가 끝날 때까지 상품은 계속 비노출 상태예요.",
+    "completedTitle": "탈점 처리 완료",
+    "completedBody": "{date}에 처리됐어요. 상품은 계속 비노출 상태예요.",
+    "confirm": {
+      "title": "플랫폼을 떠나시겠어요?",
+      "body": "신청하는 순간 모든 상품이 소비자에게 보이지 않아요. 주문, 클레임, 정산이 모두 끝나면 관리자가 신청을 처리해요.",
+      "yes": "네, 탈점을 신청할게요",
+      "no": "지금은 아니에요"
+    },
     "submit": "탈점 신청",
     "loadFailed": "탈점 상태를 불러오지 못했어요.",
     "retry": "다시 시도",

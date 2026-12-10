@@ -1,4 +1,34 @@
 {
+  "sellerWithdraw": {
+    "title": "Umalis sa platform",
+    "checkTitle": "Suriin bago umalis",
+    "checkHint": "Maaari kang humiling na umalis kapag tapos na ang lahat ng ito. Agad na hindi makikita ng mga mamimili ang iyong mga produkto sa oras na humiling ka.",
+    "clear": "Walang nakabinbin. Maaari ka nang humiling na umalis ngayon.",
+    "blockers": {
+      "orders": "{count} bukas na order",
+      "claims": "{count} bukas na claim",
+      "settlementHolds": "{count} settlement hold"
+    },
+    "requestedTitle": "Natanggap ang kahilingan na umalis",
+    "requestedBody": "Hiniling noong {date}. Mananatiling nakatago ang iyong mga produkto hanggang maproseso ang kahilingan.",
+    "completedTitle": "Natapos ang kahilingan na umalis",
+    "completedBody": "Naproseso noong {date}. Mananatiling nakatago ang iyong mga produkto.",
+    "submit": "Humiling na umalis",
+    "loadFailed": "Hindi na-load ang status ng pag-alis.",
+    "retry": "Subukan muli",
+    "errors": {
+      "blocked": "May natitira pang mga order, claim, o settlement. Tapusin muna ang mga ito.",
+      "alreadyRequested": "Bukas na ang kahilingan na umalis.",
+      "failed": "Hindi naipadala ang kahilingan. Subukan muli."
+    },
+    "confirm": {
+      "title": "Umalis sa platform?",
+      "body": "Agad na hindi makikita ng mga mamimili ang iyong mga produkto sa oras na humiling ka. Poproseso ang admin ng kahilingan kapag tapos na ang mga order, claim, at settlement.",
+      "yes": "Oo, humiling na umalis",
+      "no": "Huwag muna"
+    }
+  }
+,
   "c": {
     "tagline": "Lahat ng kailangan mo, sa presyong Village.",
     "search": "Maghanap ng damit, pagkain, USIM…",
