@@ -17,8 +17,11 @@ import com.kovil.shared.security.Role;
 import com.kovil.shared.web.ApiException;
 import com.kovil.translation.api.TranslationApi;
 import com.kovil.translation.api.TranslationResult;
+import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
 
 class NoticeServiceTest {
 
@@ -63,5 +66,22 @@ class NoticeServiceTest {
   void listClampsLimit() {
     service.list("SELLER", 500);
     verify(notices).list(eq("SELLER"), eq(100));
+  }
+
+  @Test
+  void customerNoticeMissingOrNotConsumerIsNotFound() {
+    UUID id = UUID.randomUUID();
+    when(notices.consumerNotice(id)).thenReturn(Optional.empty());
+
+    assertThatThrownBy(() -> service.consumerNotice(id))
+        .isInstanceOfSatisfying(
+            ApiException.class, e -> assertThat(e.status()).isEqualTo(HttpStatus.NOT_FOUND));
+  }
+
+  @Test
+  void customerListClampsTheLimit() {
+    service.consumerNotices(500);
+
+    verify(notices).consumerNotices(100);
   }
 }

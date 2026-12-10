@@ -20,6 +20,9 @@ public final class NoticeDtos {
   public record NoticeView(
       UUID id, String audience, String title, boolean inboxCopy, Instant createdAt) {}
 
+  /** Customer app view: the published Korean text, newest first. */
+  public record CustomerNotice(UUID id, String title, String body, Instant createdAt) {}
+
   public record TranslationRequest(
       @NotBlank @Size(max = 5000) String text, @NotBlank String locale) {}
 

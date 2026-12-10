@@ -2,6 +2,7 @@ package com.kovil.content;
 
 import com.kovil.audit.AuditEvent;
 import com.kovil.audit.AuditWriter;
+import com.kovil.content.api.NoticeDtos.CustomerNotice;
 import com.kovil.content.api.NoticeDtos.NoticeRequest;
 import com.kovil.content.api.NoticeDtos.NoticeView;
 import com.kovil.content.api.NoticeDtos.TranslationPreview;
@@ -83,6 +84,20 @@ public class NoticeService {
           HttpStatus.UNPROCESSABLE_CONTENT, ErrorCode.VALIDATION_FAILED, "Unknown audience");
     }
     return notices.list(audience, limit == null ? DEFAULT_LIST : Math.clamp(limit, 1, 100));
+  }
+
+  /** Customer app notice list. Read state is not tracked: the list is the inbox. */
+  @Transactional(readOnly = true)
+  public List<CustomerNotice> consumerNotices(Integer limit) {
+    return notices.consumerNotices(limit == null ? DEFAULT_LIST : Math.clamp(limit, 1, 100));
+  }
+
+  @Transactional(readOnly = true)
+  public CustomerNotice consumerNotice(UUID id) {
+    return notices
+        .consumerNotice(id)
+        .orElseThrow(
+            () -> new ApiException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, "Notice not found"));
   }
 
   /**

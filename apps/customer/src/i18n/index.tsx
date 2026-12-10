@@ -22,6 +22,7 @@ import chatUiEn from "@kovil/i18n/locales/pending/chat-ui-translated.en.json";
 import buyerChatEn from "@kovil/i18n/locales/pending/c32-buyer-chat.en.json";
 import languageFirstEn from "@kovil/i18n/locales/pending/i18n-english-default-locales.en.json";
 import addrNotifySettingsEn from "@kovil/i18n/locales/pending/c70-72-addresses-notify-settings.en.json";
+import noticesEn from "@kovil/i18n/locales/pending/c-notices.en.json";
 
 import authEn from "@kovil/i18n/locales/pending/fx1.en.json";
 import quizEn from "@kovil/i18n/locales/pending/onboarding.en.json";
@@ -55,6 +56,7 @@ export const BUILTIN: Partial<Record<Locale, Dict>> = {
     optionsShareChatEn,
     languageFirstEn,
     addrNotifySettingsEn,
+    noticesEn,
     wired0En,
     wired1En,
     wired2En,
@@ -115,6 +117,7 @@ const KO_PARTS: Part[] = [
   () => import("@kovil/i18n/locales/pending/p2-growth-seller-coupons.ko.json"),
   () => import("@kovil/i18n/locales/pending/p2-seller-solution-integration.ko.json"),
   () => import("@kovil/i18n/locales/pending/seller-sales-notices.ko.json"),
+  () => import("@kovil/i18n/locales/pending/c-notices.ko.json"),
 ];
 
 // Other locales load on demand; each dynamic import becomes its own chunk.
