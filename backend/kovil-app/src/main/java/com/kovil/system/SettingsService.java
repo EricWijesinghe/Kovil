@@ -134,6 +134,9 @@ public class SettingsService {
   /** Text write for a setting owned by another slice (for example the PG contract rate). */
   @Transactional
   public void setText(Actor actor, String key, String text) {
+    if (!SettingCatalog.FEE_MANAGED.containsKey(key)) {
+      throw validation("setText is only for fee-managed keys: " + key);
+    }
     update(actor, key, com.kovil.system.registry.SettingJson.of(text), null);
   }
 

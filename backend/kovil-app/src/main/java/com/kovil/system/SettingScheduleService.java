@@ -14,11 +14,13 @@ import com.kovil.system.registry.SettingSpec;
 import com.kovil.system.registry.SettingValidator;
 import com.kovil.user.api.UserAccount;
 import com.kovil.user.api.UserAccounts;
+import com.kovil.user.api.UserStatus;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -185,7 +187,11 @@ public class SettingScheduleService {
    * scheduling.
    */
   private boolean creatorHoldsFeeAuthority(SettingSchedule due) {
-    Set<Role> roles = users.findById(due.createdBy()).map(UserAccount::roles).orElse(Set.of());
+    Optional<UserAccount> creator = users.findById(due.createdBy());
+    if (creator.map(UserAccount::status).orElse(null) != UserStatus.ACTIVE) {
+      return false;
+    }
+    Set<Role> roles = creator.get().roles();
     return rolePermissions
         .permissionsFor(roles)
         .contains(SettingCatalog.FEE_MANAGED.get(due.key()));

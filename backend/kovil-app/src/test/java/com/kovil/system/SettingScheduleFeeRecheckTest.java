@@ -103,6 +103,22 @@ class SettingScheduleFeeRecheckTest {
   }
 
   @Test
+  void suspendedCreatorIsRefusedEvenWithFeeRole() {
+    givenDueFeeChange();
+    when(users.findById(CREATOR))
+        .thenReturn(
+            Optional.of(
+                new UserAccount(
+                    CREATOR, UUID.randomUUID(), "n", "ko", UserStatus.LOCKED, Set.of(Role.ADMIN))));
+    when(rolePermissions.permissionsFor(any())).thenReturn(Set.of(FEE));
+
+    service.applyOne(id, NOW);
+
+    verify(writer, never()).write(anyLong(), any(), any());
+    verify(schedules).markFailed(eq(id), anyString());
+  }
+
+  @Test
   void heldFeeAuthorityAppliesTheChange() {
     givenDueFeeChange();
     when(rolePermissions.permissionsFor(any())).thenReturn(Set.of(FEE));
