@@ -5,12 +5,13 @@ import { api } from "../api/instance";
 import { errorMessage } from "../api/errors";
 import { Gate } from "../ui/Gate";
 import { Button, Failed, Loading, Panel, PageTitle } from "../ui/primitives";
-import { t } from "../i18n/useT";
+import { LOCALE, t } from "../i18n/useT";
 import { settingsApi } from "../settings/api/instance";
 import { dashboardLayoutApi } from "../dashboard/layoutApi";
 import { AnomalySummary } from "../dashboard/AnomalySummary";
 import { resolveLayout, type WidgetSpec } from "../dashboard/widgetRegistry";
 import { AlertTiles } from "../dashboard/AlertTiles";
+import { CommerceCharts } from "../dashboard/CommerceCharts";
 import { TrendChart } from "../dashboard/TrendChart";
 
 export function DashboardScreen() {
@@ -43,13 +44,20 @@ function Dashboard() {
   return (
     <>
       <PageTitle>{t("o.dashboard")}</PageTitle>
+      <p className="-mt-3 mb-4 text-[13px] text-dim">{t("dash.asOf", { time: asOfLabel(q.dataUpdatedAt) })}</p>
       <h2 className="mb-3 text-sm font-medium text-dim">{t("cn.kpiTitle")}</h2>
       <AlertTiles
         kpis={q.data.kpis}
-        chats={visibleIds.has("chats.overdue")}
-        claims={visibleIds.has("claims.mediation")}
-        invoices={visibleIds.has("tracking.anomalies")}
+        visible={{
+          products: visibleIds.has("products.today"),
+          chats: visibleIds.has("chats.overdue"),
+          claims: visibleIds.has("claims.mediation"),
+          invoices: visibleIds.has("tracking.anomalies"),
+        }}
       />
+      <div className="mt-4">
+        <CommerceCharts commerce={q.data.commerce} />
+      </div>
       <Panel className="mt-4 flex flex-col gap-3 p-5">
         <h2 className="text-sm font-medium text-dim">{t("dash.trend.title")}</h2>
         <TrendChart trend={q.data.trend} />
@@ -80,6 +88,17 @@ function Dashboard() {
       </ul>
     </>
   );
+}
+
+/** Prototype .psub "12월 8일 (화) 15:40 기준": the time the figures were fetched. */
+function asOfLabel(ms: number): string {
+  return new Intl.DateTimeFormat(LOCALE === "ko" ? "ko-KR" : "en-US", {
+    month: "numeric",
+    day: "numeric",
+    weekday: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(ms));
 }
 
 function WidgetCard({

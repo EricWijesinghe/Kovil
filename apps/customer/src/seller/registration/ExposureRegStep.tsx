@@ -36,7 +36,10 @@ export function ExposureRegStep({ draft, set }: RegStepProps) {
           </View>
         </View>
       ))}
-      <Field label={t("seller.reg.exposure.tags")} value={tagText} autoCapitalize="none" onChangeText={onTags} />
+      <View style={{ gap: space.xs }}>
+        <Field label={t("seller.reg.exposure.tags")} value={tagText} autoCapitalize="none" onChangeText={onTags} />
+        <Txt variant="caption" dim>{t("seller.reg.exposure.tagsHelp")}</Txt>
+      </View>
     </GlassCard>
   );
 }

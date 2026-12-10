@@ -101,7 +101,8 @@ public final class CatalogDtos {
       boolean isNew,
       boolean isBest) {}
 
-  public record Variant(UUID id, String size, String color, int stock) {}
+  /** colorCode is the standard list code for a recognised colour name, null for free names. */
+  public record Variant(UUID id, String size, String color, String colorCode, int stock) {}
 
   public record SizeRow(String size, BigDecimal chestCm, BigDecimal waistCm, BigDecimal lengthCm) {}
 
@@ -130,7 +131,15 @@ public final class CatalogDtos {
       String originalTitle,
       String originalDescription,
       List<String> originalImages,
-      boolean originalAvailable) {}
+      boolean originalAvailable,
+      Cosmetics cosmetics) {}
+
+  /**
+   * Cosmetics labelling (C-27). Ingredients are the translated list when the buyer's language has
+   * one, else the Korean original; originalIngredients is always the Korean text.
+   */
+  public record Cosmetics(
+      String ingredients, String originalIngredients, String expiryPeriod, String manufacturer) {}
 
   /** The open period discount on a product (scheduled or active), shown in the seller list. */
   public record DiscountSummary(int percent, Instant endsAt) {}
@@ -178,7 +187,9 @@ public final class CatalogDtos {
       String description,
       Long priceKrw,
       Long compareAtKrw,
-      List<VariantDraft> variants) {}
+      List<VariantDraft> variants,
+      List<SizeRow> sizeChart,
+      List<String> images) {}
 
   /** Price edit on a live product. Null fields keep the current value. */
   public record PricePatch(Long priceKrw, Long compareAtKrw) {}
