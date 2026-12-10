@@ -1,5 +1,7 @@
 import en from "@kovil/i18n/locales/pending/p2-seller-mobile-shell-home-orders.en.json";
 import ko from "@kovil/i18n/locales/pending/p2-seller-mobile-shell-home-orders.ko.json";
+import soldOutCancelEn from "@kovil/i18n/locales/pending/p2-seller-soldout-cancel-chat.en.json";
+import soldOutCancelKo from "@kovil/i18n/locales/pending/p2-seller-soldout-cancel-chat.ko.json";
 
 type Tree = { [key: string]: string | Tree };
 
@@ -10,8 +12,8 @@ const flatten = (tree: Tree, prefix = ""): Record<string, string> =>
   }, {});
 
 const MESSAGES: Record<"en" | "ko", Record<string, string>> = {
-  en: flatten(en as Tree),
-  ko: flatten(ko as Tree),
+  en: flatten({ ...(en as Tree), ...(soldOutCancelEn as Tree) }),
+  ko: flatten({ ...(ko as Tree), ...(soldOutCancelKo as Tree) }),
 };
 
 /** Seller mobile copy. English is the default; Korean is selectable (company rule). */

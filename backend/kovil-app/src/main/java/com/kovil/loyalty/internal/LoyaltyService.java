@@ -1,5 +1,6 @@
 package com.kovil.loyalty.internal;
 
+import com.kovil.community.api.CommunityRewards.CommentReward;
 import com.kovil.loyalty.api.LoyaltyApi;
 import com.kovil.loyalty.api.LoyaltyApi.PointsReversal;
 import com.kovil.loyalty.api.LoyaltyDtos.BalanceView;
@@ -20,13 +21,16 @@ public class LoyaltyService implements LoyaltyApi, PointsRedemptionRule {
   private final Clock clock;
   private final LoyaltyReversals reversals;
   private final PointsPolicyStore policy;
+  private final ActivityPoints activity;
 
   LoyaltyService(
       LoyaltyLedger ledger,
       LoyaltyQueryRepository queries,
       Clock clock,
       LoyaltyReversals reversals,
-      PointsPolicyStore policy) {
+      PointsPolicyStore policy,
+      ActivityPoints activity) {
+    this.activity = activity;
     this.reversals = reversals;
     this.ledger = ledger;
     this.queries = queries;
@@ -79,5 +83,18 @@ public class LoyaltyService implements LoyaltyApi, PointsRedemptionRule {
   public List<HistoryItem> history(long userId, int limit) {
     ledger.expireDue(userId);
     return queries.history(userId, limit);
+  }
+
+  @Transactional
+  public long earnOotd(long buyerId, UUID postId) {
+    return activity.earnOotd(buyerId, postId) ? policy.current().ootdPoints() : 0L;
+  }
+
+  @Transactional
+  public CommentReward earnComment(long userId, long commentId) {
+    PointsPolicy p = policy.current();
+    long granted = activity.earnComment(userId, commentId) ? p.commentPoints() : 0L;
+    long today = activity.commentsEarnedToday(userId) * p.commentPoints();
+    return new CommentReward(granted, today, p.commentDailyMax() * p.commentPoints());
   }
 }
