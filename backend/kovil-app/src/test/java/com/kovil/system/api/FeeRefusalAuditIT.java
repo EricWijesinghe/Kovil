@@ -25,6 +25,7 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Needs Docker (CI). A generic write refused for a setting:write-only caller leaves its audit row.
@@ -35,6 +36,7 @@ class FeeRefusalAuditIT extends PostgresIntegrationTest {
 
   private static JdbcClient jdbc;
   private static SettingsController controller;
+  private static DataSourceTransactionManager txManager;
 
   @BeforeAll
   static void setUp() {
@@ -47,10 +49,10 @@ class FeeRefusalAuditIT extends PostgresIntegrationTest {
         new DriverManagerDataSource(
             POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
     jdbc = JdbcClient.create(ds);
+    txManager = new DataSourceTransactionManager(ds);
     FeeRefusalAudit refusals =
         new FeeRefusalAudit(
-            new AuditWriter(new AuditRepository(jdbc), Clock.systemUTC()),
-            new DataSourceTransactionManager(ds));
+            new AuditWriter(new AuditRepository(jdbc), Clock.systemUTC()), txManager);
     controller =
         new SettingsController(
             mock(SettingsService.class), mock(SettingScheduleService.class), refusals);
@@ -63,9 +65,17 @@ class FeeRefusalAuditIT extends PostgresIntegrationTest {
         new UsernamePasswordAuthenticationToken(
             "1", null, List.of(new SimpleGrantedAuthority("setting:write")));
 
-    assertThatThrownBy(
-            () -> controller.update(caller, KEY, null, new SettingUpdate(SettingJson.of("30"))))
-        .isInstanceOf(ProblemException.class);
+    // The outer transaction rolls back, so the refusal row must have committed on its own.
+    new TransactionTemplate(txManager)
+        .executeWithoutResult(
+            status -> {
+              assertThatThrownBy(
+                      () ->
+                          controller.update(
+                              caller, KEY, null, new SettingUpdate(SettingJson.of("30"))))
+                  .isInstanceOf(ProblemException.class);
+              status.setRollbackOnly();
+            });
     assertThat(auditCount()).isEqualTo(before + 1);
   }
 
