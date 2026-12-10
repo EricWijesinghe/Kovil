@@ -1438,6 +1438,18 @@
       "resolution": "Requested resolution",
       "quantity": "Quantity",
       "awaitingReturn": "Approved. Waiting for the buyer to ship the item back."
+    },
+    "reject": {
+      "quickReasons": "Quick reasons",
+      "preset": {
+        "wear": "Signs of wear",
+        "tag": "Tag removed",
+        "window": "Return window passed",
+        "other": "Other"
+      },
+      "helpNotice": "The buyer can ask Kovil for help with this decision.",
+      "helpRequested": "The buyer asked Kovil for help.",
+      "rejectedBy": "Rejection reason"
     }
   },
   "ret": {
@@ -3617,6 +3629,22 @@
     "errors": {
       "bodyRequired": "Write a reply before sending.",
       "bodyTooLong": "Replies can be up to 2000 characters."
+    },
+    "listTitle": "Chats",
+    "listEmpty": "No chats yet.",
+    "open": "Open chat",
+    "unread": "{count} unread",
+    "chip": {
+      "restock": "Restock schedule",
+      "measure": "Measurement guide",
+      "shipping": "Shipping schedule",
+      "exchange": "Exchange method"
+    },
+    "reply": {
+      "restock": "We will tell you the restock date as soon as it is confirmed.",
+      "measure": "Measurements are taken flat, in cm, from the item itself.",
+      "shipping": "Orders ship within 1 business day after payment is confirmed.",
+      "exchange": "To exchange, request it from your order page and ship the item back with the return label."
     }
   }
 }

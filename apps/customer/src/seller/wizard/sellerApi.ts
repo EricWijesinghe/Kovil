@@ -18,6 +18,8 @@ export interface SizeRow {
   chestCm?: number;
   waistCm?: number;
   lengthCm?: number;
+  shoulderCm?: number;
+  sleeveCm?: number;
 }
 
 /** Mirrors openapi.yaml SellerProductDraft. Title is the ko value; no en/price-per-variant fields exist yet. */

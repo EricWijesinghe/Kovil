@@ -19,6 +19,7 @@ import com.kovil.seller.api.SellerDtos.SellerQualityMetrics;
 import com.kovil.seller.api.SellerDtos.WarningEntry;
 import com.kovil.seller.api.SellerIdentityView;
 import com.kovil.seller.api.SellerRequestSubmitted;
+import com.kovil.seller.api.SellerReturnTerms;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.time.DispatchDeadline;
 import com.kovil.shared.web.CursorCodec;
@@ -52,16 +53,19 @@ public class SellerService implements SellerApi {
   private final SellerCrypto crypto;
   private final ApplicationEventPublisher events;
   private final TrustStatus trust;
+  private final StoreSettingsRepository store;
 
   public SellerService(
       SellerRepository repo,
       SellerCrypto crypto,
       ApplicationEventPublisher events,
-      TrustStatus trust) {
+      TrustStatus trust,
+      StoreSettingsRepository store) {
     this.repo = repo;
     this.crypto = crypto;
     this.events = events;
     this.trust = trust;
+    this.store = store;
   }
 
   @Override
@@ -72,6 +76,11 @@ public class SellerService implements SellerApi {
   @Override
   public Optional<String> shopNameOf(long userId) {
     return repo.findProfileByUser(userId).map(ProfileRow::shopName);
+  }
+
+  @Override
+  public Optional<SellerReturnTerms> returnTermsOf(long userId) {
+    return store.find(userId).map(s -> new SellerReturnTerms(s.returnAddress(), s.returnFeeKrw()));
   }
 
   @Override

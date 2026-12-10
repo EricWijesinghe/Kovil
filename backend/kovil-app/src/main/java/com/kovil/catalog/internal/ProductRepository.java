@@ -250,13 +250,16 @@ class ProductRepository {
     int sort = 0;
     for (SizeRow row : chart) {
       jdbc.sql(
-              "INSERT INTO size_chart (product_id, size, chest_cm, waist_cm, length_cm, sort)"
-                  + " VALUES (:id, :size, :chest, :waist, :length, :sort)")
+              "INSERT INTO size_chart (product_id, size, chest_cm, waist_cm, length_cm, shoulder_cm,"
+                  + " sleeve_cm, sort) VALUES (:id, :size, :chest, :waist, :length, :shoulder,"
+                  + " :sleeve, :sort)")
           .param("id", productId)
           .param("size", row.size())
           .param("chest", row.chestCm())
           .param("waist", row.waistCm())
           .param("length", row.lengthCm())
+          .param("shoulder", row.shoulderCm())
+          .param("sleeve", row.sleeveCm())
           .param("sort", sort++)
           .update();
     }
@@ -292,7 +295,8 @@ class ProductRepository {
 
   List<SizeRow> sizeChart(long productId) {
     return jdbc.sql(
-            "SELECT size, chest_cm, waist_cm, length_cm FROM size_chart WHERE product_id = :id"
+            "SELECT size, chest_cm, waist_cm, length_cm, shoulder_cm, sleeve_cm FROM size_chart"
+                + " WHERE product_id = :id"
                 + " ORDER BY sort")
         .param("id", productId)
         .query(
@@ -301,7 +305,9 @@ class ProductRepository {
                     rs.getString("size"),
                     rs.getBigDecimal("chest_cm"),
                     rs.getBigDecimal("waist_cm"),
-                    rs.getBigDecimal("length_cm")))
+                    rs.getBigDecimal("length_cm"),
+                    rs.getBigDecimal("shoulder_cm"),
+                    rs.getBigDecimal("sleeve_cm")))
         .list();
   }
 

@@ -1438,6 +1438,18 @@
       "resolution": "요청 처리",
       "quantity": "수량",
       "awaitingReturn": "승인되었습니다. 구매자의 반품 발송을 기다리는 중입니다."
+    },
+    "reject": {
+      "quickReasons": "빠른 사유",
+      "preset": {
+        "wear": "착용 흔적",
+        "tag": "택 제거",
+        "window": "반품 기한 지남",
+        "other": "기타"
+      },
+      "helpNotice": "구매자는 이 결정에 대해 Kovil에 도움을 요청할 수 있습니다.",
+      "helpRequested": "구매자가 Kovil에 도움을 요청했습니다.",
+      "rejectedBy": "거절 사유"
     }
   },
   "ret": {
@@ -3617,6 +3629,22 @@
     "errors": {
       "bodyRequired": "답장을 입력한 뒤 보내 주세요.",
       "bodyTooLong": "답장은 2000자까지 보낼 수 있습니다."
+    },
+    "listTitle": "채팅",
+    "listEmpty": "채팅이 없습니다.",
+    "open": "채팅 열기",
+    "unread": "읽지 않음 {count}",
+    "chip": {
+      "restock": "재입고 일정 안내",
+      "measure": "실측 안내",
+      "shipping": "발송 일정",
+      "exchange": "교환 방법"
+    },
+    "reply": {
+      "restock": "재입고 일정이 확정되면 바로 안내해 드리겠습니다.",
+      "measure": "실측은 상품을 평평하게 놓고 cm 단위로 측정한 값입니다.",
+      "shipping": "결제 확인 후 영업일 기준 1일 이내에 발송됩니다.",
+      "exchange": "교환은 주문 페이지에서 신청한 뒤 반품 송장으로 상품을 보내 주세요."
     }
   }
 }
