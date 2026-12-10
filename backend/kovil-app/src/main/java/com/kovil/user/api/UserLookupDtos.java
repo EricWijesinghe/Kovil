@@ -23,14 +23,15 @@ public final class UserLookupDtos {
       String lastAction,
       Instant lastActionAt) {}
 
-  /** Support search hit: masked contacts, join time and order count. */
+  /** Support search hit: masked contacts, join time, order count, nationality code (or null). */
   public record UserSearchHit(
       UUID id,
       String displayName,
       String phoneMasked,
       String emailMasked,
       Instant joinedAt,
-      long orderCount) {}
+      long orderCount,
+      String nationalityCode) {}
 
   /** Support view of one account. */
   public record SupportUserView(

@@ -83,7 +83,8 @@ class UserLookupServiceTest {
                 new UserLookupRepository.NameRow(
                     7L, USER, "Mia Tran", new byte[] {1}, new byte[] {2})));
     when(lookup.memberStats(7L))
-        .thenReturn(new UserLookupRepository.MemberStats(Instant.parse("2026-12-08T00:00:00Z"), 4));
+        .thenReturn(
+            new UserLookupRepository.MemberStats(Instant.parse("2026-12-08T00:00:00Z"), 4, "KR"));
     when(cipher.decrypt(any()))
         .thenAnswer(
             inv -> ((byte[]) inv.getArgument(0))[0] == 1 ? "+821012345678" : "mia@gmail.com");
@@ -96,6 +97,23 @@ class UserLookupServiceTest {
     assertThat(hit.phoneMasked()).isEqualTo("+********5678");
     assertThat(hit.emailMasked()).isEqualTo("m***@g***.com");
     assertThat(hit.orderCount()).isEqualTo(4);
+    assertThat(hit.nationalityCode()).isEqualTo("KR");
+  }
+
+  @Test
+  void nameSearchLeavesNationalityNullWhenUnset() {
+    when(lookup.searchNames(anyString(), any(Long.class), any(Integer.class)))
+        .thenReturn(
+            List.of(
+                new UserLookupRepository.NameRow(
+                    7L, USER, "Mia Tran", new byte[] {1}, new byte[] {2})));
+    when(lookup.memberStats(7L))
+        .thenReturn(
+            new UserLookupRepository.MemberStats(Instant.parse("2026-12-08T00:00:00Z"), 0, null));
+
+    var page = service.search(STAFF, "mia", null, 20);
+
+    assertThat(page.items().get(0).nationalityCode()).isNull();
   }
 
   @Test

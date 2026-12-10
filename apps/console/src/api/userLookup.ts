@@ -48,6 +48,7 @@ export interface UserSearchHit {
   emailMasked: string | null;
   joinedAt: string | null;
   orderCount: number;
+  nationalityCode: string | null;
 }
 
 /** Backend trust SanctionKind names and the ACTIVE or LIFTED status; shown in the support view. */

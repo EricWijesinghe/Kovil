@@ -5455,6 +5455,8 @@ export interface components {
             joinedAt?: string | null;
             /** @description Orders placed by this member */
             orderCount: number;
+            /** @description Declared nationality (ISO 3166-1 alpha-2); null when unset */
+            nationalityCode?: string | null;
         };
         UserSearchPage: components["schemas"]["CursorPageInfo"] & {
             items: components["schemas"]["UserSearchHit"][];

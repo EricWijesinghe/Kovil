@@ -8782,6 +8782,11 @@ components:
           type: integer
           minimum: 0
           description: Orders placed by this member
+        nationalityCode:
+          type:
+          - string
+          - 'null'
+          description: Declared nationality (ISO 3166-1 alpha-2); null when unset
     UserSearchPage:
       allOf:
       - $ref: '#/components/schemas/CursorPageInfo'
