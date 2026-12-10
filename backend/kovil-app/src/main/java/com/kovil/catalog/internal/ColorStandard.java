@@ -44,6 +44,11 @@ enum ColorStandard {
     return nameKo;
   }
 
+  /** Standard code for a free colour name, or null when the name is not on the standard list. */
+  static String codeOf(String freeName) {
+    return matchFreeName(freeName).map(ColorStandard::code).orElse(null);
+  }
+
   /**
    * Matches a free colour name against the code, English name or Korean name (case and edge spaces
    * ignored).

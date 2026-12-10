@@ -34,7 +34,9 @@ class OrderRepository {
 
   private static final String SELLER_COLUMNS =
       "so.id, so.order_id, so.seller_id, so.status, so.subtotal_krw, so.carrier_code,"
-          + " so.tracking_no, so.shipped_at";
+          + " so.tracking_no, so.shipped_at,"
+          + " (SELECT max(sh.delivered_at) FROM shipment sh WHERE sh.seller_order_id = so.id)"
+          + " AS delivered_at";
 
   private final JdbcClient jdbc;
 
@@ -120,6 +122,14 @@ class OrderRepository {
         .param("buyer", buyerId)
         .query(Boolean.class)
         .single();
+  }
+
+  Optional<Instant> cancelledAt(UUID id) {
+    return jdbc.sql("SELECT o.cancelled_at FROM orders o WHERE o.id = :id")
+        .param("id", id)
+        .query((rs, n) -> instant(rs, "cancelled_at"))
+        .optional()
+        .flatMap(Optional::ofNullable);
   }
 
   Optional<String> cancelReason(UUID id) {
@@ -586,7 +596,8 @@ class OrderRepository {
         rs.getLong("subtotal_krw"),
         rs.getString("carrier_code"),
         rs.getString("tracking_no"),
-        instant(rs, "shipped_at"));
+        instant(rs, "shipped_at"),
+        instant(rs, "delivered_at"));
   }
 
   private static Instant instant(ResultSet rs, String column) throws SQLException {

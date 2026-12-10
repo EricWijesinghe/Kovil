@@ -105,6 +105,19 @@ class ActivityPointsTest {
   }
 
   @Test
+  void dailyCommentCountRestartsAtKstMidnight() {
+    Clock justAfterKstMidnight =
+        Clock.fixed(Instant.parse("2026-01-01T15:00:00Z"), java.time.ZoneOffset.UTC);
+    when(queries.journalCountSince(eq(USER), eq(LoyaltyLedger.EARN_COMMENT), any())).thenReturn(0L);
+    when(ledger.earn(eq(USER), eq(LoyaltyLedger.EARN_COMMENT), eq("comment:56"), eq(10L)))
+        .thenReturn(true);
+
+    assertThat(activity(justAfterKstMidnight).earnComment(USER, 56L)).isTrue();
+    verify(queries)
+        .journalCountSince(USER, LoyaltyLedger.EARN_COMMENT, Instant.parse("2026-01-01T15:00:00Z"));
+  }
+
+  @Test
   void commentUnderTheCapEarnsTenPoints() {
     Clock clock = Clock.fixed(Instant.parse("2026-01-01T03:00:00Z"), java.time.ZoneOffset.UTC);
     when(queries.journalCountSince(eq(USER), eq(LoyaltyLedger.EARN_COMMENT), any())).thenReturn(9L);

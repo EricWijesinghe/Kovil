@@ -1,0 +1,75 @@
+{
+  "sellerSales": {
+    "title": "매출",
+    "tabs": { "sales": "매출", "settlement": "정산" },
+    "granularity": { "day": "일", "week": "주", "month": "월" },
+    "loadFailed": "매출을 불러오지 못했습니다.",
+    "retry": "다시 시도",
+    "empty": "이 기간에는 매출이 없어요.",
+    "kpi": {
+      "gmv": "결제금액",
+      "vsPrevious": "직전 기간 대비 {pct}%",
+      "noComparison": "직전 기간 매출이 없어요",
+      "orders": "주문",
+      "averageOrder": "객단가"
+    },
+    "chart": {
+      "title": "기간별 결제금액",
+      "aria": "결제금액 막대그래프, 합계 {total}"
+    }
+  },
+  "sellerSettlement": {
+    "next": "다음 정산",
+    "nextOn": "{date} · {count}건",
+    "nextNone": "정산 예정 건이 없어요",
+    "footnote": "판매금액 = 상품가 + 배송비 (쿠폰·포인트 할인 전). 할인분은 코빌이 보전해요. 취소·환불 건은 판매수수료가 없어요.",
+    "lines": {
+      "releaseOn": "{date} 정산 예정",
+      "releasedOn": "{date} 지급 완료"
+    },
+    "method": {
+      "OVERSEAS_CARD": "해외카드",
+      "DOMESTIC_CARD": "국내 카드",
+      "BANK_TRANSFER": "계좌이체"
+    }
+  },
+  "sellerNotices": {
+    "title": "공지",
+    "loadFailed": "공지를 불러오지 못했습니다.",
+    "retry": "다시 시도",
+    "fee": {
+      "title": "수수료 변경 공지",
+      "empty": "예고된 수수료 변경이 없어요.",
+      "allCategories": "전체 카테고리",
+      "sales": {
+        "INCREASE": "[수수료] {target} 판매수수료 {before} → {after}, {date}부터",
+        "DECREASE": "[수수료] {target} 판매수수료 인하 {before} → {after}, {date}부터 적용",
+        "UNCHANGED": "{target} 판매수수료 {before}"
+      },
+      "payment": {
+        "INCREASE": "[결제] {target} 결제수수료 {before} → {after}, {date}부터",
+        "DECREASE": "[결제] {target} 결제수수료 인하 {before} → {after}, {date}부터 적용",
+        "UNCHANGED": "{target} 결제수수료 {before}"
+      },
+      "method": {
+        "OVERSEAS_CARD": "해외카드",
+        "DOMESTIC_CARD": "국내 카드",
+        "BANK_TRANSFER": "계좌이체"
+      },
+      "published": "{date} 공지",
+      "keepsOldRate": "{date} 이전에 들어온 주문은 {before}로 정산돼요."
+    },
+    "warnings": {
+      "title": "경고 내역",
+      "meter": "경고 {count} / {threshold}회",
+      "rule": "경고 {threshold}회 누적 시 신규 상품 노출이 {days}일간 제한돼요.",
+      "blocked": "{date}까지 신규 상품 노출이 제한돼 있어요",
+      "history": "경고 기록",
+      "empty": "경고가 없어요.",
+      "kind": {
+        "SOLD_OUT_WARNING": "품절률 5% 초과",
+        "EXPOSURE_BLOCK": "신규 상품 노출 제한"
+      }
+    }
+  }
+}

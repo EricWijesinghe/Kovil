@@ -77,4 +77,13 @@ class PromoServiceTest {
         false,
         List.of());
   }
+
+  @Test
+  void ordinaryReleaseReleasesRedemptions() {
+    UUID order = UUID.randomUUID();
+
+    service.release(order);
+
+    verify(repo).releaseRedemptions(order, NOW);
+  }
 }

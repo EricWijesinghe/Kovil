@@ -25,7 +25,10 @@ import org.springframework.transaction.annotation.Transactional;
 public class PromoService implements PromoApi {
 
   static final int MAX_COUPONS_PER_ORDER = 2;
+
+  /** Sold-out returns give an ended coupon this long a fresh window (c-order-soldout). */
   static final String STACKING_SETTING = "coupon.stacking_mode";
+
   static final String ALLOW_DUPLICATES = "ALLOW_DUPLICATES";
 
   /** Wallet list cap; soonest-expiring first, so a capped list still shows what expires next. */

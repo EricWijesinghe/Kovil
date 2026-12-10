@@ -45,7 +45,6 @@ export default function BuyerChatRoomScreen() {
   useEffect(load, [load]);
 
   const attach = () => {
-    if (!PICK_PHOTOS) return;
     PICK_PHOTOS(MAX_CHAT_PHOTOS - photos.length)
       .then((picked) => setPhotos((prev) => [...prev, ...picked].slice(0, MAX_CHAT_PHOTOS)))
       .catch(() => setError("buyerChat.errors.pickFailed"));
@@ -96,7 +95,7 @@ export default function BuyerChatRoomScreen() {
       </ScrollView>
       <PendingPhotos files={photos} />
       <ChatComposer draft={draft} photoCount={photos.length} error={error} busy={busy}
-        canAttach={PICK_PHOTOS !== undefined && photos.length < MAX_CHAT_PHOTOS}
+        canAttach={photos.length < MAX_CHAT_PHOTOS}
         onChange={(v) => { setDraft(v); setError(null); }} onAttach={attach} onSend={() => void send()} />
     </Screen>
   );
