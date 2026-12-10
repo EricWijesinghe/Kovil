@@ -21,6 +21,10 @@ final class MediaPolicy {
   static final long MAX_DOCUMENT_BYTES = 20L * 1024 * 1024;
   private static final Set<Role> SELLER_SIDE =
       EnumSet.of(Role.DEVELOPER, Role.ADMIN, Role.STAFF, Role.SELLER);
+
+  /** Community photos are published by staff only; members cannot put media on the public CDN. */
+  private static final Set<Role> STAFF = EnumSet.of(Role.DEVELOPER, Role.ADMIN, Role.STAFF);
+
   private static final int MAGIC_LENGTH = 12;
   private static final byte[] PNG_MAGIC = {(byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A};
   private static final String QUARANTINE = "quarantine/";
@@ -57,6 +61,10 @@ final class MediaPolicy {
         && actor.roles().stream().noneMatch(SELLER_SIDE::contains)) {
       throw new ApiException(
           HttpStatus.FORBIDDEN, ErrorCode.AUTH_FORBIDDEN, "seller role required");
+    }
+    if (request.purpose() == MediaPurpose.COMMUNITY
+        && actor.roles().stream().noneMatch(STAFF::contains)) {
+      throw new ApiException(HttpStatus.FORBIDDEN, ErrorCode.AUTH_FORBIDDEN, "staff role required");
     }
   }
 

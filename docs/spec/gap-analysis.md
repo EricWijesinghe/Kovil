@@ -134,11 +134,11 @@ No issue yet: the spec does not define the figure, so no implementation is inven
 | A-DASH-01 | S    | Admin dashboard help-request card sub-line "판매자 거절 이의 N" (seller rejection objections): no appeal or objection data model exists in the schema | none (needs product decision) | design-screens a-dash (prototype a-dash KPI "도움 요청 클레임") |
 
 | A-COM-01 | S | Moderation list shows post date only: per-report reasons, report date, reporter country and reclaimable points are not exposed (points need a loyalty read API) | none | spec-en-3 2.14 bullet 3; design-screens a-community |
-| A-COM-02 | S | Admin delete reclaims OOTD points only inside the 30-day window (admin hide reclaims without it); spec does not say which applies to admin delete | none (needs product decision) | spec-en-3 2.14 bullet 3; spec-en-2 A-13 |
-| A-SEED-01 | M | Operator account not provisioned: seed posts need `kovil.community.operator-account` (public id of the Kovil account); create answers 503 until set | none (owner to create the account) | spec-en-2 A-21 |
-| A-SEED-02 | S | OOTD seed posts need a photo (member rule); the seed form has no upload, so text-only OOTD is rejected | none (needs upload on seed form or product decision) | spec-en-2 A-21 |
+| A-COM-02 | S | RESOLVED: Admin delete reclaims OOTD points only inside the points window (reclaim_window_days, default 30); admin hide reclaims without the window. Tests: LoyaltyListenersPostRemovedTest, ActivityPointsTest. | none (needs product decision) | spec-en-3 2.14 bullet 3; spec-en-2 A-13 |
+| A-SEED-01 | M | RESOLVED: KOVIL operator account seeded by V10296 (SUSPENDED, no identity, no role); config requirement removed. | none (owner to create the account) | spec-en-2 A-21 |
+| A-SEED-02 | S | RESOLVED: Seed form uploads a COMMUNITY photo (V10297); OOTD publish needs a moderator-approved photo. | none (needs upload on seed form or product decision) | spec-en-2 A-21 |
 | A-SEED-03 | S | Pinned operator posts are stored but the consumer feed does not order them first | none | spec-en-2 A-21 |
-| A-NOT-01 | M | Admin notices are saved only: no consumer app display, no inbox delivery for the inbox flag, no seller AlimTalk | none (A2-14, A2-15 cover delivery) | spec-en-2 A-23; design-screens a-notices |
+| A-NOT-01 | M | RESOLVED: Consumer notice list and detail (GET /v1/notices, /v1/notices/{id}) and customer app screens. Still OPEN: AlimTalk fan-out to recipients is not built (SOLAPI channel stays dormant until configured); seller notice inbox not built (SELLER rows exist, no seller read endpoint or screen). | none (A2-14, A2-15 cover delivery) | spec-en-2 A-23; design-screens a-notices |
 | A-NOT-02 | S | Notice translations are previewed, not stored: apps cannot read a per-locale notice yet | none | spec-en-2 A-23 |
 | A-RECO-01 | S | Same-seller spacing and popularity cap are not stored in reco settings (shown as a dash) | none (needs product values) | spec-en-3 2.12; design-screens a-reco |
 | A-RECO-02 | S | Reco preview CTR (7 days) not measured: no feed impression or click events | none (ADM-22 covers metrics) | spec-en-4 4.4 |

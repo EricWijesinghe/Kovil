@@ -6,7 +6,7 @@ import { errorMessage } from "../../api/errors";
 import { ReasonModal } from "../../ui/ReasonModal";
 import { Button } from "../../ui/primitives";
 import { t } from "../../i18n/useT";
-import { maskMemberId } from "./communityRules";
+import { maskMemberId, shortDate } from "./communityRules";
 
 type Pending =
   | { kind: "delete"; post: ReportedPost }
@@ -61,7 +61,7 @@ export function ReportTable({ rows, canSanction }: { rows: ReportedPost[]; canSa
                 onClick={() => setSelectedId(post.postId)}
                 className={`cursor-pointer border-t border-hairline ${post.postId === selectedId ? "bg-black/[0.04]" : ""}`}
               >
-                <td className="px-4 py-3 tabular-nums text-dim">{post.createdAt.slice(0, 10)}</td>
+                <td className="px-4 py-3 tabular-nums text-dim">{shortDate(post.createdAt)}</td>
                 <td className="max-w-xs truncate px-4 py-3 text-ink">
                   {t(`cmod.kind.${post.kind}`)} · {post.bodyPreview}
                 </td>

@@ -6,6 +6,8 @@ import { errorMessage } from "../../api/errors";
 import { Button, Field, Muted, Panel, TextArea } from "../../ui/primitives";
 import { t } from "../../i18n/useT";
 import { canPublishSeed, parseProductIds } from "./communityRules";
+import { readSeedPhoto, uploadSeedPhoto, type SeedPhoto } from "./seedPhoto";
+import { client } from "../../api/instance";
 
 export const PINNED_KEY = ["community-operator-pinned"];
 
@@ -25,16 +27,27 @@ function SeedForm() {
   const [body, setBody] = useState("");
   const [productText, setProductText] = useState("");
   const [pinned, setPinned] = useState(true);
+  const [photo, setPhoto] = useState<SeedPhoto | null>(null);
   const productIds = parseProductIds(productText);
+  const upload = useMutation({
+    mutationFn: (file: File) => uploadSeedPhoto(client, file),
+    onSuccess: setPhoto,
+  });
+  const recheck = useMutation({
+    mutationFn: (id: string) => readSeedPhoto(client, id),
+    onSuccess: setPhoto,
+  });
   const publish = useMutation({
     mutationFn: (draft: OperatorPostDraft) => communityApi.createOperatorPost(draft),
     onSuccess: () => {
       setBody("");
       setProductText("");
+      setPhoto(null);
       void qc.invalidateQueries({ queryKey: PINNED_KEY });
     },
   });
-  const canPublish = canPublishSeed(body, productIds) && !publish.isPending;
+  const photoApproved = photo?.moderationStatus === "APPROVED";
+  const canPublish = canPublishSeed({ kind, body, productIds, photoApproved }) && !publish.isPending;
   return (
     <Panel className="flex flex-col gap-3">
       <p className="font-medium text-ink">{t("cmod.seed.newPost")}</p>
@@ -49,8 +62,35 @@ function SeedForm() {
           <option value="QUESTION">{t("cmod.kind.QUESTION")}</option>
         </select>
       </label>
+      <label className="flex flex-col gap-1 text-sm text-ink">
+        {t("cmod.seed.photo")}
+        <input
+          type="file"
+          accept="image/*"
+          disabled={upload.isPending}
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) upload.mutate(file);
+          }}
+          className="text-sm text-ink"
+        />
+      </label>
+      <Muted>{t("cmod.seed.photoHint")}</Muted>
+      {upload.isPending ? <Muted>{t("cmod.seed.photoUploading")}</Muted> : null}
+      {photo ? <Muted>{photoStatusLabel(photo)}</Muted> : null}
+      {photo ? (
+        <div className="flex justify-end">
+          <Button variant="ghost" className="h-8 px-3 text-xs" disabled={recheck.isPending} onClick={() => recheck.mutate(photo.id)}>
+            {t("cmod.seed.photoCheck")}
+          </Button>
+        </div>
+      ) : null}
+      {upload.isError ? (
+        <p role="alert" className="text-sm text-danger">
+          {errorMessage(upload.error)}
+        </p>
+      ) : null}
       <TextArea label={t("cmod.seed.body")} rows={4} value={body} onChange={(e) => setBody(e.target.value)} />
-      <Muted>{t("cmod.seed.bodyHint")}</Muted>
       <Field
         label={t("cmod.seed.products")}
         hint={productIds === null ? t("cmod.seed.productsInvalid") : t("cmod.seed.productsHint")}
@@ -66,16 +106,25 @@ function SeedForm() {
           {errorMessage(publish.error)}
         </p>
       ) : null}
-      <div className="flex justify-end">
+      <div className="flex justify-start">
         <Button
           disabled={!canPublish}
-          onClick={() => productIds && publish.mutate({ kind, body: body.trim(), productIds, pinned })}
+          onClick={() =>
+            productIds && publish.mutate({ kind, body: body.trim(), productIds, photoMediaId: photo?.id ?? null, pinned })
+          }
         >
           {t("cmod.seed.publish")}
         </Button>
       </div>
     </Panel>
   );
+}
+
+/** Upload state in words: the owner must wait for a moderator before the photo can be published. */
+function photoStatusLabel(photo: SeedPhoto): string {
+  if (photo.status === "REJECTED" || photo.moderationStatus === "REJECTED") return t("cmod.seed.photoRejected");
+  if (photo.moderationStatus === "APPROVED") return t("cmod.seed.photoApproved");
+  return t("cmod.seed.photoPending");
 }
 
 function PinnedPanel() {

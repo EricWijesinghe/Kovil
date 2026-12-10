@@ -25,6 +25,8 @@ export interface OperatorPostDraft {
   kind: "OOTD" | "QUESTION";
   body: string;
   productIds: string[];
+  /** Approved COMMUNITY upload; required for OOTD. */
+  photoMediaId: string | null;
   pinned: boolean;
 }
 

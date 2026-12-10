@@ -3163,8 +3163,8 @@
     "hide": "숨김",
     "restore": "복원",
     "delete": "삭제",
-    "restrict7": "7일 게시 제한",
-    "suspend": "게시 정지",
+    "restrict7": "작성자 글쓰기 제한 (7일)",
+    "suspend": "작성자 정지",
     "sanction": {
       "POSTING_RESTRICTED": {
         "title": "7일 게시 제한",
@@ -3177,7 +3177,7 @@
         "confirm": "정지"
       }
     },
-    "title": "커뮤니티 운영",
+    "title": "커뮤니티",
     "empty": "신고되었거나 숨김 처리된 게시물이 없습니다"
   },
   "sellerCenter": {

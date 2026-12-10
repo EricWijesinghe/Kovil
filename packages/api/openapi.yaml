@@ -2962,6 +2962,11 @@ paths:
                   items:
                     type: string
                     format: uuid
+                photoMediaId:
+                  type: string
+                  format: uuid
+                  nullable: true
+                  description: Approved COMMUNITY upload by the caller (media:upload). Required for OOTD.
                 pinned:
                   type: boolean
       responses:
@@ -2975,8 +2980,51 @@ paths:
                   postId:
                     type: string
                     format: uuid
-        '503':
-          description: Operator account is not configured
+  /v1/notices:
+    get:
+      operationId: noticeList
+      summary: Published consumer notices, newest first (customer app; no read state)
+      tags:
+      - content
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+      responses:
+        '200':
+          description: Notices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CustomerNotice"
+  /v1/notices/{id}:
+    get:
+      operationId: noticeGet
+      summary: One published consumer notice
+      tags:
+      - content
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Notice
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerNotice"
+        '404':
+          description: Notice not found
   /v1/admin/community/operator-posts/pinned:
     get:
       operationId: adminCommunityOperatorPinned
@@ -7608,6 +7656,24 @@ components:
         issuedAt: {type: string, format: date-time}
         expiresAt: {type: [string, "null"], format: date-time}
         appealNote: {type: [string, "null"]}
+    CustomerNotice:
+      type: object
+      required:
+      - id
+      - title
+      - body
+      - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        body:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
     TakedownNoticeView:
       type: object
       required: [id, listingId, status, receivedAt]

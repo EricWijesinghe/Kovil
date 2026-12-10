@@ -38,7 +38,7 @@ describe("createCommunityApi", () => {
   it("creates, pins and unpins operator posts", async () => {
     const { client, send } = fakeClient();
     const api = createCommunityApi(client);
-    const draft = { kind: "QUESTION" as const, body: "Size guide", productIds: [POST], pinned: true };
+    const draft = { kind: "QUESTION" as const, body: "Size guide", productIds: [POST], photoMediaId: null, pinned: true };
 
     await api.createOperatorPost(draft);
     await api.pinOperatorPost(POST);

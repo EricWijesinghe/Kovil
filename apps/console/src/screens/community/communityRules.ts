@@ -22,5 +22,17 @@ export function parseProductIds(input: string): string[] | null {
   return ids.every((id) => UUID_RE.test(id)) ? ids : null;
 }
 
-export const canPublishSeed = (body: string, productIds: string[] | null): boolean =>
-  body.trim().length > 0 && productIds !== null;
+/** OOTD seed posts need an approved photo; questions do not. */
+export const canPublishSeed = (draft: {
+  kind: "OOTD" | "QUESTION";
+  body: string;
+  productIds: string[] | null;
+  photoApproved: boolean;
+}): boolean =>
+  draft.body.trim().length > 0 && draft.productIds !== null && (draft.kind !== "OOTD" || draft.photoApproved);
+
+/** Report list date as M/D, from the ISO timestamp's calendar date. */
+export const shortDate = (iso: string): string => {
+  const [, month, day] = iso.slice(0, 10).split("-");
+  return `${Number(month)}/${Number(day)}`;
+};

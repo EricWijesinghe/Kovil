@@ -7,23 +7,25 @@ import com.kovil.community.api.CommunityAdminDtos.OperatorPostView;
 import com.kovil.community.api.CommunityApi;
 import com.kovil.community.api.CommunityDtos.NewPost;
 import com.kovil.community.internal.CommunityRows.PostRef;
+import com.kovil.media.api.MediaApi;
+import com.kovil.media.api.MediaPurpose;
+import com.kovil.media.api.MediaView;
 import com.kovil.shared.security.Actor;
-import com.kovil.shared.web.ApiException;
-import com.kovil.shared.web.ErrorCode;
 import com.kovil.user.api.UserAccounts;
 import java.util.List;
 import java.util.UUID;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Seed posts written by the Kovil operator account (A-21). Creation reuses the member post rules
- * (kind, product tags, rate limit); the operator account id comes from configuration.
+ * Seed posts written by the KOVIL operator account (A-21). Creation reuses the member post rules
+ * (kind, product tags, rate limit). The account is seeded by migration V10296 and is not a login.
  */
 @Service
 public class OperatorPostService {
+
+  /** Fixed by migration V10296__kovil_operator_account.sql. */
+  static final UUID OPERATOR_PUBLIC_ID = UUID.fromString("c0ffee00-0000-4000-8000-000000000001");
 
   /**
    * shortcut: operator copy is always English (the auto-translation source), add a request field
@@ -36,7 +38,7 @@ public class OperatorPostService {
   private final OperatorPostRepository operator;
   private final UserAccounts accounts;
   private final AuditWriter audit;
-  private final UUID operatorPublicId;
+  private final MediaApi media;
 
   OperatorPostService(
       CommunityApi community,
@@ -44,22 +46,23 @@ public class OperatorPostService {
       OperatorPostRepository operator,
       UserAccounts accounts,
       AuditWriter audit,
-      @Value("${kovil.community.operator-account:}") String operatorAccount) {
-    this.operatorPublicId = parseOperatorAccount(operatorAccount);
+      MediaApi media) {
     this.community = community;
     this.posts = posts;
     this.operator = operator;
     this.accounts = accounts;
     this.audit = audit;
+    this.media = media;
   }
 
   @Transactional
   public UUID create(Actor actor, OperatorPostRequest request) {
     List<UUID> productIds = request.productIds() == null ? List.of() : request.productIds();
+    String photoKey = photoKey(actor.userId(), request.photoMediaId());
     UUID postId =
         community.createPost(
             operatorUserId(),
-            new NewPost(request.kind(), null, request.body(), null, productIds, OPERATOR_LANG));
+            new NewPost(request.kind(), null, request.body(), photoKey, productIds, OPERATOR_LANG));
     PostRef post = posts.postRef(postId).orElseThrow(CommunityErrors::postNotFound);
     operator.markOperator(post.id(), request.pinned());
     record(actor, "community.operator_post.create", postId, request.pinned());
@@ -81,19 +84,24 @@ public class OperatorPostService {
     return operator.pinned(limit);
   }
 
-  /** Blank means not configured; a malformed id fails at startup rather than on first write. */
-  private static UUID parseOperatorAccount(String configured) {
-    return configured == null || configured.isBlank() ? null : UUID.fromString(configured.strip());
+  /**
+   * The staff member's own approved COMMUNITY upload becomes the post's public photo URL. Foreign,
+   * unready or unapproved media is rejected by the media module.
+   */
+  private String photoKey(long uploaderId, UUID mediaId) {
+    if (mediaId == null) {
+      return null;
+    }
+    media.requireReadyOwned(uploaderId, MediaPurpose.COMMUNITY, List.of(mediaId));
+    return media.publicViews(List.of(mediaId)).stream()
+        .filter(view -> view.id().equals(mediaId))
+        .findFirst()
+        .map(MediaView::largeUrl)
+        .orElseThrow(() -> CommunityErrors.notFound("Photo is not ready"));
   }
 
   private long operatorUserId() {
-    if (operatorPublicId == null) {
-      throw new ApiException(
-          HttpStatus.SERVICE_UNAVAILABLE,
-          ErrorCode.SERVICE_UNAVAILABLE,
-          "Operator account is not configured");
-    }
-    return accounts.require(operatorPublicId).id();
+    return accounts.require(OPERATOR_PUBLIC_ID).id();
   }
 
   private void record(Actor actor, String action, UUID postId, boolean pinned) {

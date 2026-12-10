@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canPublishSeed, maskMemberId, parseProductIds, splitByStatus } from "./communityRules";
+import { canPublishSeed, maskMemberId, parseProductIds, shortDate, splitByStatus } from "./communityRules";
 import type { ReportedPost } from "../../api/community";
 
 const ID = "0190a000-0000-7000-8000-00000000abcd";
@@ -32,8 +32,15 @@ describe("community rules", () => {
   });
 
   it("requires a body and valid product ids to publish", () => {
-    expect(canPublishSeed("  ", [])).toBe(false);
-    expect(canPublishSeed("hi", null)).toBe(false);
-    expect(canPublishSeed("hi", [])).toBe(true);
+    const base = { kind: "QUESTION" as const, body: "hi", productIds: [], photoApproved: false };
+    expect(canPublishSeed({ ...base, body: "  " })).toBe(false);
+    expect(canPublishSeed({ ...base, productIds: null })).toBe(false);
+    expect(canPublishSeed(base)).toBe(true);
+    expect(canPublishSeed({ ...base, kind: "OOTD" })).toBe(false);
+    expect(canPublishSeed({ ...base, kind: "OOTD", photoApproved: true })).toBe(true);
+  });
+
+  it("shows report dates as M/D", () => {
+    expect(shortDate("2026-12-08T03:12:00Z")).toBe("12/8");
   });
 });

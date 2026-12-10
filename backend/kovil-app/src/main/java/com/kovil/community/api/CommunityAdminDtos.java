@@ -43,6 +43,8 @@ public final class CommunityAdminDtos {
        * more.
        */
       @Size(max = 20) List<@NotNull UUID> productIds,
+      /** Optional approved COMMUNITY upload by the caller; required for OOTD. */
+      UUID photoMediaId,
       boolean pinned) {}
 
   public record OperatorPostCreated(UUID postId) {}

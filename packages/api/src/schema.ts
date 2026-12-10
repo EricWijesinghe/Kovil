@@ -1729,6 +1729,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/notices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Published consumer notices, newest first (customer app; no read state) */
+        get: operations["noticeList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/notices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One published consumer notice */
+        get: operations["noticeGet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/community/operator-posts/pinned": {
         parameters: {
             query?: never;
@@ -5041,6 +5075,14 @@ export interface components {
             /** Format: date-time */
             expiresAt: string | null;
             appealNote: string | null;
+        };
+        CustomerNotice: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            body: string;
+            /** Format: date-time */
+            createdAt: string;
         };
         TakedownNoticeView: {
             /** Format: uuid */
@@ -10653,6 +10695,11 @@ export interface operations {
                     kind: "OOTD" | "QUESTION";
                     body: string;
                     productIds?: string[];
+                    /**
+                     * Format: uuid
+                     * @description Approved COMMUNITY upload by the caller (media:upload). Required for OOTD.
+                     */
+                    photoMediaId?: string | null;
                     pinned?: boolean;
                 };
             };
@@ -10670,8 +10717,52 @@ export interface operations {
                     };
                 };
             };
-            /** @description Operator account is not configured */
-            503: {
+        };
+    };
+    noticeList: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Notices */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerNotice"][];
+                };
+            };
+        };
+    };
+    noticeGet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Notice */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerNotice"];
+                };
+            };
+            /** @description Notice not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

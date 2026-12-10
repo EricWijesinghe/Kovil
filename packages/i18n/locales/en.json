@@ -3163,8 +3163,8 @@
     "hide": "Hide",
     "restore": "Restore",
     "delete": "Delete",
-    "restrict7": "Restrict posting 7 days",
-    "suspend": "Suspend posting",
+    "restrict7": "Restrict author posting (7 days)",
+    "suspend": "Suspend author",
     "sanction": {
       "POSTING_RESTRICTED": {
         "title": "Restrict posting for 7 days",
@@ -3177,7 +3177,7 @@
         "confirm": "Suspend"
       }
     },
-    "title": "Community moderation",
+    "title": "Community",
     "empty": "No reported or hidden posts"
   },
   "sellerCenter": {

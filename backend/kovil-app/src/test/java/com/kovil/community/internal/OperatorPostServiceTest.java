@@ -16,6 +16,9 @@ import com.kovil.community.api.CommunityAdminDtos.OperatorPostRequest;
 import com.kovil.community.api.CommunityApi;
 import com.kovil.community.api.CommunityDtos.NewPost;
 import com.kovil.community.internal.CommunityRows.PostRef;
+import com.kovil.media.api.MediaApi;
+import com.kovil.media.api.MediaPurpose;
+import com.kovil.media.api.MediaView;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.security.Role;
 import com.kovil.shared.web.ApiException;
@@ -30,7 +33,7 @@ import org.junit.jupiter.api.Test;
 class OperatorPostServiceTest {
 
   private static final Actor STAFF = new Actor(1L, Set.of(Role.STAFF));
-  private static final UUID OPERATOR = UUID.fromString("0190a000-0000-7000-8000-000000000001");
+  private static final UUID OPERATOR_ACCOUNT = OperatorPostService.OPERATOR_PUBLIC_ID;
   private static final UUID POST = UUID.fromString("0190a000-0000-7000-8000-000000000002");
   private static final UUID PRODUCT = UUID.fromString("0190a000-0000-7000-8000-000000000003");
 
@@ -40,20 +43,22 @@ class OperatorPostServiceTest {
   private final UserAccounts accounts = mock(UserAccounts.class);
   private final AuditWriter audit = mock(AuditWriter.class);
 
-  private OperatorPostService service(String operatorAccount) {
-    return new OperatorPostService(community, posts, operator, accounts, audit, operatorAccount);
+  private final MediaApi media = mock(MediaApi.class);
+
+  private OperatorPostService service() {
+    return new OperatorPostService(community, posts, operator, accounts, audit, media);
   }
 
   @Test
   void createPostsAsOperatorAndPinsWhenAsked() {
-    when(accounts.require(OPERATOR))
-        .thenReturn(new UserAccount(9L, OPERATOR, "Kovil", "ko", null, null));
+    when(accounts.require(OPERATOR_ACCOUNT))
+        .thenReturn(new UserAccount(9L, OPERATOR_ACCOUNT, "KOVIL", "ko", null, null));
     when(community.createPost(anyLong(), any(NewPost.class))).thenReturn(POST);
     when(posts.postRef(POST)).thenReturn(Optional.of(new PostRef(5L, 9L, "VISIBLE")));
     OperatorPostRequest request =
-        new OperatorPostRequest("OOTD", "How to layer for -10C", List.of(PRODUCT), true);
+        new OperatorPostRequest("OOTD", "How to layer for -10C", List.of(PRODUCT), null, true);
 
-    UUID created = service(OPERATOR.toString()).create(STAFF, request);
+    UUID created = service().create(STAFF, request);
 
     assertThat(created).isEqualTo(POST);
     verify(community)
@@ -64,12 +69,41 @@ class OperatorPostServiceTest {
   }
 
   @Test
-  void createFailsWhenOperatorAccountIsNotConfigured() {
-    OperatorPostRequest request = new OperatorPostRequest("QUESTION", "Hi", null, false);
+  void createUsesTheApprovedPhotoAsPublicUrl() {
+    UUID photo = UUID.fromString("0190a000-0000-7000-8000-000000000004");
+    when(accounts.require(OPERATOR_ACCOUNT))
+        .thenReturn(new UserAccount(9L, OPERATOR_ACCOUNT, "KOVIL", "ko", null, null));
+    when(media.publicViews(List.of(photo)))
+        .thenReturn(
+            List.of(
+                new MediaView(
+                    photo,
+                    MediaPurpose.COMMUNITY,
+                    "https://cdn.test/t.webp",
+                    "https://cdn.test/m.webp",
+                    "https://cdn.test/l.webp")));
+    when(community.createPost(anyLong(), any(NewPost.class))).thenReturn(POST);
+    when(posts.postRef(POST)).thenReturn(Optional.of(new PostRef(5L, 9L, "VISIBLE")));
 
-    assertThatThrownBy(() -> service("").create(STAFF, request))
+    service().create(STAFF, new OperatorPostRequest("OOTD", "Layers", null, photo, false));
+
+    verify(media).requireReadyOwned(1L, MediaPurpose.COMMUNITY, List.of(photo));
+    verify(community)
+        .createPost(
+            9L, new NewPost("OOTD", null, "Layers", "https://cdn.test/l.webp", List.of(), "en"));
+  }
+
+  @Test
+  void createRejectsAPhotoThatIsNotPublicYet() {
+    UUID photo = UUID.fromString("0190a000-0000-7000-8000-000000000004");
+    when(accounts.require(OPERATOR_ACCOUNT))
+        .thenReturn(new UserAccount(9L, OPERATOR_ACCOUNT, "KOVIL", "ko", null, null));
+    when(media.publicViews(List.of(photo))).thenReturn(List.of());
+    OperatorPostRequest request = new OperatorPostRequest("OOTD", "Layers", null, photo, false);
+
+    assertThatThrownBy(() -> service().create(STAFF, request))
         .isInstanceOf(ApiException.class)
-        .hasMessage("Operator account is not configured");
+        .hasMessage("Photo is not ready");
     verify(community, never()).createPost(anyLong(), any());
   }
 
@@ -78,7 +112,7 @@ class OperatorPostServiceTest {
     when(posts.postRef(POST)).thenReturn(Optional.of(new PostRef(5L, 9L, "VISIBLE")));
     when(operator.setPinned(eq(5L), eq(false))).thenReturn(0);
 
-    assertThatThrownBy(() -> service(OPERATOR.toString()).setPinned(STAFF, POST, false))
+    assertThatThrownBy(() -> service().setPinned(STAFF, POST, false))
         .isInstanceOf(ApiException.class)
         .hasMessage("Operator post not found");
   }
@@ -88,7 +122,7 @@ class OperatorPostServiceTest {
     when(posts.postRef(POST)).thenReturn(Optional.of(new PostRef(5L, 9L, "VISIBLE")));
     when(operator.setPinned(5L, true)).thenReturn(1);
 
-    service(OPERATOR.toString()).setPinned(STAFF, POST, true);
+    service().setPinned(STAFF, POST, true);
 
     verify(audit).append(any(AuditEvent.class));
   }
