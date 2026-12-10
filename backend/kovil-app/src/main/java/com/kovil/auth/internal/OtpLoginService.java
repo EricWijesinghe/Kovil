@@ -73,6 +73,10 @@ public class OtpLoginService {
             ErrorCode.AUTH_FORBIDDEN,
             "DEVELOPER granted. Sign in again with your passkey or TOTP.");
       }
+      if (bootstrap.enrollmentEligible(user, LoginEvents.Method.EMAIL_OTP, bootstrapToken)) {
+        // Owner has no MFA yet: a 10-minute session usable only for TOTP enrollment and logout.
+        return sessions.startEnrollment(user, info);
+      }
       return start(user, LoginEvents.Method.EMAIL_OTP, info);
     }
     otp.verify(OtpChannel.PHONE, req.phone(), req.code());
