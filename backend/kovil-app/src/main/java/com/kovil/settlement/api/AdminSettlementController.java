@@ -7,6 +7,7 @@ import static com.kovil.settlement.api.SettlementPermissions.RECONCILE;
 
 import com.kovil.settlement.api.SettlementDtos.BatchView;
 import com.kovil.settlement.api.SettlementDtos.ReconciliationReport;
+import com.kovil.settlement.api.SettlementDtos.WeeklySellers;
 import com.kovil.settlement.api.SettlementDtos.WeeklyStatement;
 import com.kovil.settlement.internal.ReconciliationService;
 import com.kovil.settlement.internal.WeeklyStatementService;
@@ -50,6 +51,14 @@ public class AdminSettlementController {
   public ReconciliationReport reconciliation(
       @RequestParam(value = "date", required = false) LocalDate date) {
     return reconciliation.report(date == null ? LocalDate.now(clock.withZone(KST)) : date);
+  }
+
+  /** Read-only per-seller rows of the weekly statement (no payout is proposed here). */
+  @GetMapping("/weekly/sellers")
+  @PreAuthorize("hasAuthority('" + FINANCE_SETTLEMENT_READ + "')")
+  public WeeklySellers weeklySellers(
+      @RequestParam(value = "date", required = false) LocalDate date) {
+    return weekly.sellers(date == null ? LocalDate.now(clock.withZone(KST)) : date);
   }
 
   /** Weekly statement (Monday to Monday, Asia/Seoul) containing {@code date}; default this week. */

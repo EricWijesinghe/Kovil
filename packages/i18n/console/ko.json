@@ -177,5 +177,6 @@
   "finance.settle.col.salesFee": "판매수수료",
   "finance.settle.col.paymentFee": "결제수수료",
   "finance.settle.col.hold": "보류",
-  "finance.settle.col.payout": "지급액"
+  "finance.settle.col.payout": "지급액",
+  "finance.settle.payCount": "지급 처리 ({count}곳)"
 }

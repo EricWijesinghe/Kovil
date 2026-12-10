@@ -177,5 +177,6 @@
   "finance.settle.col.salesFee": "Sales commission",
   "finance.settle.col.paymentFee": "Payment fee",
   "finance.settle.col.hold": "Held",
-  "finance.settle.col.payout": "Payable"
+  "finance.settle.col.payout": "Payable",
+  "finance.settle.payCount": "Pay out ({count} sellers)"
 }

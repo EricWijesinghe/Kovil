@@ -107,4 +107,21 @@ public final class SettlementDtos {
       long netPayableKrw,
       UUID payoutBatchId,
       boolean persisted) {}
+
+  /**
+   * One seller's week (read-only, live from the ledger and released seller lines). payableKrw is
+   * the seller payable released in the week; it sums to the statement's sellerPayableKrw across
+   * sellers.
+   */
+  public record WeeklySellerRow(
+      long sellerId,
+      long lineCount,
+      long grossKrw,
+      long commissionKrw,
+      long pgFeeKrw,
+      long payableKrw) {}
+
+  /** Per-seller rows for a week. sellerCount counts rows with a payable above zero. */
+  public record WeeklySellers(
+      LocalDate weekStart, int sellerCount, List<WeeklySellerRow> sellers) {}
 }
