@@ -4947,6 +4947,8 @@ export interface components {
             name: string;
             locale: components["schemas"]["Lang"];
             roles: components["schemas"]["Role"][];
+            /** @description Optional declared nationality (ISO 3166-1 alpha-2); null when unset. Set with PUT /v1/me/nationality. */
+            nationality?: string | null;
         };
         MeUpdate: {
             name?: string;
