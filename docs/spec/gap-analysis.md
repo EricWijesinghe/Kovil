@@ -124,7 +124,7 @@ No issue yet: the spec does not define the figure, so no implementation is inven
 | ID | Size | Gap | Issue | Spec / design ref |
 |---|---|---|---|---|
 | A-DASH-01 | S | Admin dashboard help-request card sub-line "판매자 거절 이의 N" (seller rejection objections): no appeal or objection data model exists in the schema | none (needs product decision) | design-screens a-dash (prototype a-dash KPI "도움 요청 클레임") |
-| A-ORD-01 | M | Card brand and last 4 on order payment | resolved: V10358 stores Toss issuerCode-derived brand and last 4 at approval (no full or masked number); old rows show "—" | design-screens a-order-search drawer (결제 카드사 •• 1234); spec-en-2 A-17 |
+| A-ORD-01 | M | Card brand and last 4 on order payment | resolved: V10366 stores Toss issuerCode-derived brand and last 4 at approval (no full or masked number); old rows show "—" | design-screens a-order-search drawer (결제 카드사 •• 1234); spec-en-2 A-17 |
 | A-ORD-02 | S | Admin re-send of cancel certificate from order drawer | resolved: existing POST /v1/admin/refunds/{paymentId}/resend-certificate (audited, finance refund read) is wired to the drawer button | design-screens a-order-search (취소 확인서 재발송) |
 | A-ORD-03 | S | Order search list: product title and payment method columns; list DTO carries buyer id and seller count only, no member name | none (needs product decision on list fields) | design-screens a-order-search table; spec-en-2 A-17 |
 | A-ORD-04 | S | Invoice monitor: seller display name and carrier code per row; anomaly DTO carries seller id and tracking number only | none | design-screens a-invoice table |
