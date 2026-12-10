@@ -7985,9 +7985,10 @@ components:
           - REQUESTED
           - COMPLETED
         requestedAt:
-          type: string
+          type:
+          - string
+          - 'null'
           format: date-time
-          nullable: true
         openOrders:
           type: integer
           format: int64
@@ -10698,9 +10699,10 @@ components:
           type: string
           description: BUSINESS_REG PENDING_REVIEW|VERIFIED|REJECTED; SALES_REG SUBMITTED|NOT_PROVIDED; EKYC_L2 NOT_STARTED|PENDING|APPROVED|REJECTED
         previewUrl:
-          type: string
+          type:
+          - string
+          - 'null'
           format: uri
-          nullable: true
           description: Short-lived signed GET of the uploaded document (staff with seller:kyc:review only); null when nothing was uploaded
     KycSummary:
       type: object
