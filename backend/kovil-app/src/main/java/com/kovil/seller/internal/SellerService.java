@@ -5,7 +5,6 @@ import static com.kovil.seller.internal.SellerApplicationStatus.REJECTED;
 import static com.kovil.seller.internal.SellerApplicationStatus.REQUESTED;
 import static com.kovil.seller.internal.SellerApplicationStatus.VERIFYING;
 
-import com.kovil.order.api.ShipBy;
 import com.kovil.seller.api.SellerApi;
 import com.kovil.seller.api.SellerApproved;
 import com.kovil.seller.api.SellerDtos.AdminApplicationView;
@@ -21,6 +20,7 @@ import com.kovil.seller.api.SellerDtos.WarningEntry;
 import com.kovil.seller.api.SellerIdentityView;
 import com.kovil.seller.api.SellerRequestSubmitted;
 import com.kovil.shared.id.Ids;
+import com.kovil.shared.time.DispatchDeadline;
 import com.kovil.shared.web.CursorCodec;
 import com.kovil.shared.web.CursorPage;
 import com.kovil.trust.api.TrustStatus;
@@ -190,7 +190,7 @@ public class SellerService implements SellerApi {
             .filter(
                 d ->
                     SellerPenaltyPolicy.lateDispatch(
-                        ShipBy.deadline(d.paidAt()), d.shippedAt(), now))
+                        DispatchDeadline.of(d.paidAt()), d.shippedAt(), now))
             .count();
     List<WarningEntry> warnings =
         repo.recentWarnings(p.userId(), WARNING_HISTORY_LIMIT).stream()
