@@ -5240,6 +5240,8 @@ export interface components {
             priceKrw?: components["schemas"]["Money"];
             compareAtKrw?: components["schemas"]["Money"];
             sizeChart?: components["schemas"]["SizeRow"][];
+            /** @description Replaces the image list (absolute URLs, in order). */
+            images?: string[];
             color?: components["schemas"]["ColorChoice"];
             variants?: {
                 size: string;
