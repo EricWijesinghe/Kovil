@@ -66,6 +66,7 @@ class ReviewValidatorTest {
 
   private static ReviewRequest request(
       boolean optIn, Integer height, Integer weight, List<String> media) {
-    return new ReviewRequest(5, FitFeedback.TRUE_TO_SIZE, height, weight, optIn, "t", "b", media);
+    return new ReviewRequest(
+        5, FitFeedback.TRUE_TO_SIZE, height, weight, optIn, "t", "b", media, null);
   }
 }
