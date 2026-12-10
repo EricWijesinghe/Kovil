@@ -33,4 +33,12 @@ class TemplateCatalogTest {
     assertThat(TemplateCatalog.language(" ")).isEqualTo(TemplateCatalog.FALLBACK_LANGUAGE);
     assertThat(TemplateCatalog.language(null)).isEqualTo(TemplateCatalog.FALLBACK_LANGUAGE);
   }
+
+  @Test
+  void everyTemplateKeyHasKoreanAndEnglishCopy() {
+    for (TemplateKey key : TemplateKey.values()) {
+      assertThat(TemplateCatalog.render(key, "ko", Map.of()).title()).as(key + " ko").isNotBlank();
+      assertThat(TemplateCatalog.render(key, "en", Map.of()).title()).as(key + " en").isNotBlank();
+    }
+  }
 }

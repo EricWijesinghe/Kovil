@@ -12,6 +12,7 @@ import java.util.Set;
 final class BusinessDays {
 
   static final int HELP_ESCALATION_DAYS = 10;
+  static final int AUTO_REFUND_BUSINESS_DAYS = 3;
   // shortcut: no KR holidays loaded, upgrade to a holiday calendar before launch
   static final Set<LocalDate> NO_HOLIDAYS = Set.of();
   static final ZoneId KST = ZoneId.of("Asia/Seoul");
@@ -40,5 +41,12 @@ final class BusinessDays {
   static Instant helpEscalationDue(Instant helpRequestedAt, Set<LocalDate> holidays) {
     LocalDate start = helpRequestedAt.atZone(KST).toLocalDate();
     return addBusinessDays(start, HELP_ESCALATION_DAYS, holidays).atStartOfDay(KST).toInstant();
+  }
+
+  /** Auto refund is due from the start of the KST day 3 business days after receipt. */
+  static boolean autoRefundDue(Instant receivedAt, Instant now, Set<LocalDate> holidays) {
+    LocalDate start = receivedAt.atZone(KST).toLocalDate();
+    LocalDate due = addBusinessDays(start, AUTO_REFUND_BUSINESS_DAYS, holidays);
+    return !now.isBefore(due.atStartOfDay(KST).toInstant());
   }
 }

@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -62,16 +63,20 @@ class ReplyDeadlineServiceTest {
   @Test
   void sweepReportsHowManyThreadsBreached() {
     Instant now = Instant.parse("2026-12-10T00:00:00Z");
-    when(repo.markBreached(now)).thenReturn(List.of(BUYER, BUYER, 7L));
+    when(repo.markBreached(now)).thenReturn(List.of(breach(BUYER), breach(BUYER), breach(7L)));
     assertThat(service.escalateBreaches(now)).isEqualTo(3);
   }
 
   @Test
   void breachNotifiesEachBuyerWithServiceNotice() {
     Instant now = Instant.parse("2026-12-10T00:00:00Z");
-    when(repo.markBreached(now)).thenReturn(List.of(BUYER, 7L));
+    when(repo.markBreached(now)).thenReturn(List.of(breach(BUYER), breach(7L)));
 
     service.escalateBreaches(now);
+
+    verify(notify, times(2))
+        .enqueue(
+            eq(SELLER), eq(NotifyCategory.SERVICE), eq(TemplateKey.SELLER_REPLY_OVERDUE), any());
 
     verify(notify).enqueue(BUYER, NotifyCategory.SERVICE, TemplateKey.CHAT_ESCALATED, Map.of());
     verify(notify).enqueue(7L, NotifyCategory.SERVICE, TemplateKey.CHAT_ESCALATED, Map.of());
@@ -84,5 +89,9 @@ class ReplyDeadlineServiceTest {
 
     assertThat(service.escalateBreaches(now)).isZero();
     verify(notify, never()).enqueue(anyLong(), any(), any(), any());
+  }
+
+  private static ReplyDeadlineRepository.Breach breach(long buyerId) {
+    return new ReplyDeadlineRepository.Breach(THREAD, buyerId, SELLER);
   }
 }

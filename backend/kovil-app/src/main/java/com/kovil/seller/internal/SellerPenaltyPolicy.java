@@ -16,6 +16,9 @@ final class SellerPenaltyPolicy {
 
   static final Duration SOLD_OUT_WINDOW = Duration.ofDays(30);
 
+  /** Commission increases are announced this far ahead of the effective date. */
+  static final Duration COMMISSION_NOTICE_LEAD = Duration.ofDays(30);
+
   static final int PERCENT = 100;
 
   /** Cumulative warnings that restrict new product exposure. */
@@ -60,5 +63,10 @@ final class SellerPenaltyPolicy {
 
   static Instant exposureBlockedUntil(Instant now) {
     return now.plus(EXPOSURE_BLOCK_WINDOW);
+  }
+
+  /** True when the effective date is at least 30 days after the notice (S-34). */
+  static boolean commissionNoticeLeadMet(Instant now, Instant effectiveAt) {
+    return !effectiveAt.isBefore(now.plus(COMMISSION_NOTICE_LEAD));
   }
 }

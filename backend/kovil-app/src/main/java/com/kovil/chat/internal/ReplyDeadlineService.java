@@ -50,11 +50,18 @@ public class ReplyDeadlineService {
   /** Scheduled sweep. Marks breaches and tells each buyer. Returns the number newly delayed. */
   @Transactional
   public int escalateBreaches(Instant now) {
-    List<Long> buyers = repo.markBreached(now);
-    buyers.forEach(
-        buyerId ->
-            notify.enqueue(buyerId, NotifyCategory.SERVICE, TemplateKey.CHAT_ESCALATED, Map.of()));
-    return buyers.size();
+    List<ReplyDeadlineRepository.Breach> breaches = repo.markBreached(now);
+    for (ReplyDeadlineRepository.Breach breach : breaches) {
+      notify.enqueue(
+          breach.buyerId(), NotifyCategory.SERVICE, TemplateKey.CHAT_ESCALATED, Map.of());
+      // S-31: the seller is told the reply window ran out.
+      notify.enqueue(
+          breach.sellerId(),
+          NotifyCategory.SERVICE,
+          TemplateKey.SELLER_REPLY_OVERDUE,
+          Map.of("threadId", breach.threadId().toString()));
+    }
+    return breaches.size();
   }
 
   @Transactional(readOnly = true)

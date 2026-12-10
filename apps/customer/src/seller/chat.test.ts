@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHAT_BODY_MAX, FREQUENT_REPLY_IDS, QUICK_REPLY_LIMIT, QUICK_REPLY_MAX, SELLER_CHAT_LANG, appendReply, bubbleSide, bubbleText, validateQuickReply, validateReplyBody } from "./chat";
+import { ADMIN_LABEL_KEY, CHAT_BODY_MAX, FREQUENT_REPLY_IDS, QUICK_REPLY_LIMIT, QUICK_REPLY_MAX, SELLER_CHAT_LANG, appendReply, bubbleSide, bubbleText, isAdminMessage, validateQuickReply, validateReplyBody } from "./chat";
 
 describe("validateReplyBody", () => {
   it("blocks blank and whitespace-only replies", () => {
@@ -34,6 +34,15 @@ describe("bubbleSide", () => {
   it("puts the seller's own messages on the right and buyer messages on the left", () => {
     expect(bubbleSide({ senderId: 7 }, "7")).toBe("own");
     expect(bubbleSide({ senderId: 3 }, "7")).toBe("other");
+  });
+});
+
+describe("admin messages", () => {
+  it("labels only messages posted by a Kovil admin", () => {
+    expect(isAdminMessage({ fromAdmin: true })).toBe(true);
+    expect(isAdminMessage({ fromAdmin: false })).toBe(false);
+    expect(isAdminMessage({})).toBe(false);
+    expect(ADMIN_LABEL_KEY).toBe("chat.adminLabel");
   });
 });
 

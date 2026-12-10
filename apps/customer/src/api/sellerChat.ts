@@ -9,6 +9,8 @@ export interface ChatMessageView {
   body: string;
   /** Source text when body is a translation; null otherwise. */
   originalBody: string | null;
+  /** Posted by a Kovil admin after joining the thread (S-30 / C-34); shown with the admin label. */
+  fromAdmin?: boolean;
   /** Photos in display order (C-33); url is a short-lived signed GET, null while not READY. */
   photos: ChatPhotoView[];
   createdAt: string;

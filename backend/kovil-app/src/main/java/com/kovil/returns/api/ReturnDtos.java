@@ -53,6 +53,9 @@ public final class ReturnDtos {
       Instant helpRequestedAt,
       /** Business-day escalation deadline once help is requested (BusinessDays, 10 days). */
       Instant helpEscalationDueAt,
+      /** EXCHANGE only: replacement shipment, set when the seller ships it. */
+      CarrierCode exchangeCarrier,
+      String exchangeTrackingNo,
       /** Buyer free-text note that came with the claim (max 500 chars). */
       String reasonNote) {}
 
@@ -92,4 +95,9 @@ public final class ReturnDtos {
       @NotBlank @Pattern(regexp = "^[A-Za-z0-9-]{4,40}$") String trackingNo) {}
 
   public record InspectionRequest(boolean passed, @Size(max = 500) String note) {}
+
+  /** Seller ships the EXCHANGE replacement after a passed inspection. */
+  public record ExchangeShipmentRequest(
+      @NotNull CarrierCode carrier,
+      @NotBlank @Pattern(regexp = "^[A-Za-z0-9-]{4,40}$") String trackingNo) {}
 }

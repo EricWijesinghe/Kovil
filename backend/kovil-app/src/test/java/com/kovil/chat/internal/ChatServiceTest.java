@@ -11,11 +11,18 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.kovil.audit.AuditEvent;
+import com.kovil.audit.AuditWriter;
 import com.kovil.chat.api.ChatDtos;
 import com.kovil.chat.api.ChatDtos.ChatPhotoView;
 import com.kovil.chat.api.ChatDtos.MessageView;
 import com.kovil.media.api.MediaApi;
 import com.kovil.media.api.MediaPurpose;
+import com.kovil.notify.api.NotifyApi;
+import com.kovil.notify.api.NotifyCategory;
+import com.kovil.notify.api.TemplateKey;
+import com.kovil.shared.security.Actor;
+import com.kovil.shared.security.Role;
 import com.kovil.shared.web.ApiException;
 import com.kovil.translation.api.TranslationApi;
 import com.kovil.translation.api.TranslationResult;
@@ -23,6 +30,7 @@ import com.kovil.translation.api.TranslationResult.Outcome;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -42,12 +50,17 @@ class ChatServiceTest {
   private TranslationApi translations;
   private ChatService service;
 
+  private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
+  private final AuditWriter audit = mock(AuditWriter.class);
+  private final NotifyApi notify = mock(NotifyApi.class);
+  private static final Actor STAFF = new Actor(99L, Set.of(Role.STAFF));
+
   @BeforeEach
   void setUp() {
     repo = mock(ChatRepository.class);
     media = mock(MediaApi.class);
     translations = mock(TranslationApi.class);
-    service = new ChatService(repo, mock(ApplicationEventPublisher.class), media, translations);
+    service = new ChatService(repo, events, media, translations, audit, notify);
     when(repo.findThread(threadId))
         .thenReturn(Optional.of(new ChatThread(threadId, BUYER, SELLER)));
     when(repo.insertMessage(any(), any(), anyLong(), any(), anyBoolean())).thenReturn(AT);
@@ -225,7 +238,7 @@ class ChatServiceTest {
   void adminReplyNeedsAnEscalatedThread() {
     when(repo.isDelayed(threadId)).thenReturn(false);
 
-    assertThatThrownBy(() -> service.adminReply(99L, threadId, "Hello from Kovil"))
+    assertThatThrownBy(() -> service.adminReply(STAFF, threadId, "Hello from Kovil"))
         .isInstanceOf(ApiException.class);
     verify(repo, never()).insertMessage(any(), any(), anyLong(), any(), anyBoolean());
   }
@@ -234,12 +247,27 @@ class ChatServiceTest {
   void adminReplyIsStoredAsAdminAndShownAsAdmin() {
     when(repo.isDelayed(threadId)).thenReturn(true);
 
-    MessageView sent = service.adminReply(99L, threadId, "  We are looking into it.  ");
+    MessageView sent = service.adminReply(STAFF, threadId, "  We are looking into it.  ");
 
     assertThat(sent.fromAdmin()).isTrue();
     assertThat(sent.body()).isEqualTo("We are looking into it.");
     assertThat(sent.senderId()).isEqualTo(99L);
     verify(repo).insertMessage(sent.id(), threadId, 99L, "We are looking into it.", true);
+    verify(notify)
+        .enqueue(
+            eq(SELLER), eq(NotifyCategory.SERVICE), eq(TemplateKey.SELLER_ADMIN_JOINED), any());
+    verify(audit).append(any(AuditEvent.class));
+  }
+
+  @Test
+  void laterAdminRepliesDoNotRepeatTheJoinNotice() {
+    when(repo.isDelayed(threadId)).thenReturn(true);
+    when(repo.hasAdminMessage(threadId)).thenReturn(true);
+
+    service.adminReply(STAFF, threadId, "Update: refund issued.");
+
+    verify(notify, never()).enqueue(anyLong(), any(), eq(TemplateKey.SELLER_ADMIN_JOINED), any());
+    verify(audit).append(any(AuditEvent.class));
   }
 
   @Test

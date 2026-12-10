@@ -5,6 +5,8 @@ import { StyleSheet, View } from "react-native";
 import { useT } from "../../i18n";
 import { useSession } from "../../session/SessionProvider";
 import { useAsyncData, type AsyncState } from "../money/useAsyncData";
+import { getPenaltyStatus } from "../penalties/penaltiesApi";
+import { WarningAlert } from "../penalties/WarningAlert";
 import { KpiGrid } from "./KpiGrid";
 import { SalesChart, type SalesChartState } from "./SalesChart";
 import { ShipQueue } from "./ShipQueue";
@@ -19,6 +21,7 @@ export default function SellerDashboardScreen() {
   const [days, setDays] = useState<RangeDays>(7);
   const fetcher = useMemo(() => (tok: string) => loadDashboard(tok, days), [days]);
   const { state, reload } = useAsyncData(fetcher, token);
+  const penalty = useAsyncData(getPenaltyStatus, token);
 
   return (
     <Screen>
@@ -28,6 +31,7 @@ export default function SellerDashboardScreen() {
           <Button key={d} label={t("sellerDash.range", { days: d })} kind={d === days ? "primary" : "glass"} onPress={() => setDays(d)} />
         ))}
       </View>
+      {penalty.state.status === "ready" ? <WarningAlert status={penalty.state.data} /> : null}
       <SalesChart state={salesState(state, reload)} />
       {state.status === "ready" ? (
         <>

@@ -1,4 +1,4 @@
-import { Button, Chip, Empty, Failed, Field, GlassCard, ListSkeleton, Screen, space, Txt, color } from "@kovil/ui";
+import { Badge, Button, Chip, Empty, Failed, Field, GlassCard, ListSkeleton, Screen, space, Txt, color } from "@kovil/ui";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
@@ -7,7 +7,7 @@ import { listChatMessages, sendChatMessage, type ChatMessageView } from "../../.
 import { useT } from "../../../i18n";
 import { useSession } from "../../../session/SessionProvider";
 import { useSellerStrings } from "../../sellerStrings";
-import { FREQUENT_REPLY_IDS, SELLER_CHAT_LANG, appendReply, bubbleSide, bubbleText, validateReplyBody } from "../../chat";
+import { ADMIN_LABEL_KEY, FREQUENT_REPLY_IDS, SELLER_CHAT_LANG, appendReply, bubbleSide, bubbleText, isAdminMessage, validateReplyBody } from "../../chat";
 import { QuickReplies } from "../../QuickReplies";
 import { actionBarPaddingBottom } from "../../motion";
 import { useSellerAction } from "../../useSellerAction";
@@ -65,6 +65,7 @@ export default function SellerChatScreen() {
         return (
           <View key={m.id} style={{ alignSelf: bubbleSide(m, me?.id ?? "") === "own" ? "flex-end" : "flex-start" }}>
             <GlassCard>
+              {isAdminMessage(m) ? <Badge label={t(ADMIN_LABEL_KEY)} /> : null}
               <Txt>{bubbleText(m, showOriginal)}</Txt>
               {m.originalBody ? (
                 <Button label={t(showOriginal ? "sellerChat.showTranslated" : "sellerChat.showOriginal")} kind="glass" onPress={() => toggleOriginal(m.id)} />

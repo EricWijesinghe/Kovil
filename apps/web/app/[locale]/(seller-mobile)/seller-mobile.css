@@ -247,3 +247,11 @@ body:has(.k-seller-m) .k-consent {
 .k-seller-tab[aria-disabled="true"] {
   opacity: 0.5;
 }
+
+/* Warning alert on home and notices (S-31): black text on white, no color beyond the pink rule. */
+.k-seller-alert {
+  border: 1px solid var(--k-color-text);
+  border-radius: 6px;
+  padding: 12px;
+  margin: 12px 0;
+}

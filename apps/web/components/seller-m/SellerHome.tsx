@@ -4,17 +4,20 @@ import { useCallback, useEffect, useState } from "react";
 import { formatKrw } from "@/lib/price";
 import {
   countSellerReturns,
+  getSellerPenalties,
   getSellerSettlement,
   listSellerCancelRequests,
   listSellerOrders,
   type SellerOrder,
+  type SellerPenaltyStatus,
 } from "@/lib/seller/mobile/api";
 import { sellerT } from "@/lib/seller/mobile/i18n";
+import { penaltyAlert } from "@/lib/seller/mobile/penalty";
 import { countToday, type TodayCounts } from "@/lib/seller/mobile/today";
 import { NumberCard, type CardTone } from "./NumberCard";
 import { OrderRow } from "./OrderRow";
 
-type Ready = { status: "ready"; counts: TodayCounts; recent: SellerOrder[]; expectedKrw: number };
+type Ready = { status: "ready"; counts: TodayCounts; recent: SellerOrder[]; expectedKrw: number; penalty: SellerPenaltyStatus };
 type HomeState = { status: "loading" } | { status: "failed" } | Ready;
 
 const CARDS: readonly { key: keyof TodayCounts; tone: CardTone; path: string }[] = [
@@ -29,17 +32,19 @@ const CARDS: readonly { key: keyof TodayCounts; tone: CardTone; path: string }[]
 const RECENT_LIMIT = 5;
 
 async function loadHome(): Promise<Ready> {
-  const [page, claims, settlement, cancelRequests] = await Promise.all([
+  const [page, claims, settlement, cancelRequests, penalty] = await Promise.all([
     listSellerOrders(),
     countSellerReturns("REQUESTED"),
     getSellerSettlement(),
     listSellerCancelRequests(),
+    getSellerPenalties(),
   ]);
   return {
     status: "ready",
     counts: countToday(page.items, claims, cancelRequests.length),
     recent: page.items.slice(0, RECENT_LIMIT),
     expectedKrw: settlement.expectedKrw,
+    penalty,
   };
 }
 
@@ -92,6 +97,16 @@ export function SellerHome({ locale }: { locale: string }) {
           {sellerT(locale, "seller.home.settlement", { amount: formatKrw(state.expectedKrw, locale) })}
         </p>
       </header>
+
+      {(() => {
+        const alert = penaltyAlert(state.penalty);
+        return alert ? (
+          <div className="k-seller-alert" role="alert">
+            <p>{sellerT(locale, alert.key, { count: alert.count, limit: alert.limit })}</p>
+            <a href={`/${locale}/seller/notices`}>{sellerT(locale, "seller.notices.title")}</a>
+          </div>
+        ) : null;
+      })()}
 
       <div className="k-seller-cards" role="list" aria-label={sellerT(locale, "seller.home.cardsAria")}>
         {CARDS.map((card) => (

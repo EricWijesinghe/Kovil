@@ -28,4 +28,7 @@ record ReturnRow(
     byte[] refundAccountEnc,
     String rejectReason,
     Instant helpRequestedAt,
+    Instant receivedAt,
+    CarrierCode exchangeCarrier,
+    String exchangeTrackingNo,
     String reasonNote) {}

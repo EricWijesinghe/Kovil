@@ -15,6 +15,10 @@ export function validateReplyBody(body: string): string | null {
   return null;
 }
 
+/** Kovil admin messages carry a black label so the seller and buyer can tell them apart (S-30). */
+export const ADMIN_LABEL_KEY = "chat.adminLabel";
+export const isAdminMessage = (message: Pick<ChatMessageView, "fromAdmin">): boolean => message.fromAdmin === true;
+
 /** Adds a frequent reply after what the seller already typed, so a chip never erases the draft. */
 export function appendReply(draft: string, reply: string): string {
   const kept = draft.trimEnd();

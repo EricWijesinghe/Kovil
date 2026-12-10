@@ -52,6 +52,20 @@
     "load": {
       "failed": "Could not load. Check your connection.",
       "retry": "Retry"
+    },
+    "notices": {
+      "title": "Notices and warnings",
+      "warningAlert": "Sold-out warning: {count} of {limit} before new products are restricted",
+      "blockAlert": "New products are restricted for 14 days after {count} warnings",
+      "notices": "Notices",
+      "noNotices": "No notices yet",
+      "commission": "Commission rate changes to {rate}% on {date}",
+      "history": "Warning history",
+      "noHistory": "No warnings so far",
+      "penalty": {
+        "SOLD_OUT_WARNING": "Sold-out warning",
+        "EXPOSURE_BLOCK": "New product exposure restricted"
+      }
     }
   }
 }

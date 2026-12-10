@@ -2,7 +2,7 @@ import { apiRequest } from "./client";
 
 // Mirrors openapi.yaml ReturnView / ReviewView (seller returns + review replies).
 export type ReturnStatus =
-  | "REQUESTED" | "REJECTED" | "APPROVED" | "PICKUP_SCHEDULED" | "RECEIVED" | "COMPLETED" | "INSPECTION_FAILED";
+  | "REQUESTED" | "REJECTED" | "APPROVED" | "PICKUP_SCHEDULED" | "RECEIVED" | "INSPECTION_PASSED" | "COMPLETED" | "INSPECTION_FAILED";
 export type ReturnKind = "RETURN" | "EXCHANGE";
 export type ReturnReason = "SIZE_MISMATCH" | "DEFECTIVE" | "WRONG_ITEM" | "NOT_AS_DESCRIBED" | "CHANGED_MIND";
 
@@ -20,6 +20,9 @@ export interface ReturnView {
   pickupCarrier: string | null;
   pickupTrackingNo: string | null;
   requestedAt: string;
+  /** EXCHANGE only, set once the replacement has shipped. */
+  exchangeCarrier?: string | null;
+  exchangeTrackingNo?: string | null;
   /** Set once status is REJECTED. */
   rejectReason: string | null;
   /** Set when the buyer asked Kovil for help with a rejection. */
@@ -64,6 +67,10 @@ export const approveReturn = (token: string | undefined, id: string) =>
 
 export const rejectReturn = (token: string | undefined, id: string, reason: string) =>
   apiRequest<ReturnView>(`/v1/seller/returns/${enc(id)}/reject`, { method: "POST", body: { reason }, ...auth(token) });
+
+/** Replacement shipment for a passed EXCHANGE. Carrier is a CarrierCode name (CJ_LOGISTICS, ...). */
+export const shipExchangeReturn = (token: string | undefined, id: string, input: { carrier: string; trackingNo: string }) =>
+  apiRequest<ReturnView>(`/v1/seller/returns/${enc(id)}/exchange-shipment`, { method: "POST", body: input, ...auth(token) });
 
 export const inspectReturn = (token: string | undefined, id: string, input: { passed: boolean; note?: string | undefined }) =>
   apiRequest<ReturnView>(`/v1/seller/returns/${enc(id)}/inspection`, { method: "POST", body: input, ...auth(token) });

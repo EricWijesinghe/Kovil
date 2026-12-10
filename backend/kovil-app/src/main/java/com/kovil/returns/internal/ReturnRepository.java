@@ -24,7 +24,8 @@ class ReturnRepository {
       r.id, r.order_id, r.seller_order_id, r.order_line_id, r.buyer_id, r.seller_id, r.kind,
       r.reason_code, r.qty, r.exchange_sku_id, r.status, r.pickup_carrier_code,
       r.pickup_tracking_no, r.refund_amount_krw, r.replacement_line_id, r.requested_at,
-      r.refund_account_enc, r.reject_reason, r.help_requested_at, r.reason_note
+      r.refund_account_enc, r.reject_reason, r.help_requested_at, r.received_at,
+      r.exchange_carrier_code, r.exchange_tracking_no, r.reason_note
       """;
 
   private final JdbcClient jdbc;
@@ -171,6 +172,15 @@ class ReturnRepository {
         .optional();
   }
 
+  /** Row lock by id for the scheduled auto refund, which has no seller scope. */
+  Optional<ReturnRow> lockById(UUID id) {
+    return jdbc.sql(
+            "SELECT " + RETURN_COLUMNS + " FROM return_request r WHERE r.id = :id FOR UPDATE")
+        .param("id", id)
+        .query(ReturnRepository::map)
+        .optional();
+  }
+
   List<ReturnRow> listForSeller(long sellerId, ReturnStatus status, int limit) {
     return jdbc.sql(
             """
@@ -288,6 +298,7 @@ class ReturnRepository {
 
   static ReturnRow map(ResultSet rs, int rowNum) throws SQLException {
     String carrier = rs.getString("pickup_carrier_code");
+    String exchangeCarrier = rs.getString("exchange_carrier_code");
     return new ReturnRow(
         rs.getObject("id", UUID.class),
         rs.getObject("order_id", UUID.class),
@@ -308,7 +319,50 @@ class ReturnRepository {
         rs.getBytes("refund_account_enc"),
         rs.getString("reject_reason"),
         instant(rs, "help_requested_at"),
+        instant(rs, "received_at"),
+        exchangeCarrier == null ? null : CarrierCode.valueOf(exchangeCarrier),
+        rs.getString("exchange_tracking_no"),
         rs.getString("reason_note"));
+  }
+
+  void markReceived(UUID id, Instant at) {
+    jdbc.sql(
+            """
+            UPDATE return_request SET status = 'RECEIVED', received_at = :at,
+              updated_at = now(), version = version + 1
+            WHERE id = :id
+            """)
+        .param("id", id)
+        .param("at", Timestamp.from(at))
+        .update();
+  }
+
+  void setExchangeShipment(UUID id, CarrierCode carrier, String trackingNo) {
+    jdbc.sql(
+            """
+            UPDATE return_request SET exchange_carrier_code = :carrier,
+              exchange_tracking_no = :tracking, updated_at = now(), version = version + 1
+            WHERE id = :id
+            """)
+        .param("id", id)
+        .param("carrier", carrier.name())
+        .param("tracking", trackingNo)
+        .update();
+  }
+
+  /** RETURN rows the seller received but has not decided on, received before the cutoff. */
+  List<UUID> unconfirmedReturnsReceivedBefore(Instant cutoff, int limit) {
+    return jdbc.sql(
+            """
+            SELECT id FROM return_request
+            WHERE status = 'RECEIVED' AND kind = 'RETURN' AND received_at <= :cutoff
+            ORDER BY received_at, id
+            LIMIT :limit
+            """)
+        .param("cutoff", Timestamp.from(cutoff))
+        .param("limit", limit)
+        .query((rs, n) -> rs.getObject("id", UUID.class))
+        .list();
   }
 
   /** Sets the help request once; a repeated request keeps the first timestamp. */

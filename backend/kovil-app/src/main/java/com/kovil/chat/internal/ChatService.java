@@ -1,5 +1,7 @@
 package com.kovil.chat.internal;
 
+import com.kovil.audit.AuditEvent;
+import com.kovil.audit.AuditWriter;
 import com.kovil.chat.api.ChatDtos.ChatPhotoView;
 import com.kovil.chat.api.ChatDtos.MessageView;
 import com.kovil.chat.api.ChatDtos.OpenThreadRequest;
@@ -8,7 +10,11 @@ import com.kovil.chat.api.ChatEvents.MessageSent;
 import com.kovil.chat.api.ChatEvents.ThreadOpened;
 import com.kovil.media.api.MediaApi;
 import com.kovil.media.api.MediaPurpose;
+import com.kovil.notify.api.NotifyApi;
+import com.kovil.notify.api.NotifyCategory;
+import com.kovil.notify.api.TemplateKey;
 import com.kovil.shared.id.Ids;
+import com.kovil.shared.security.Actor;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
 import com.kovil.translation.api.TranslationApi;
@@ -49,12 +55,18 @@ public class ChatService {
   private final ApplicationEventPublisher events;
   private final MediaApi media;
   private final TranslationApi translations;
+  private final AuditWriter audit;
+  private final NotifyApi notify;
 
   ChatService(
       ChatRepository repo,
       ApplicationEventPublisher events,
       MediaApi media,
-      TranslationApi translations) {
+      TranslationApi translations,
+      AuditWriter audit,
+      NotifyApi notify) {
+    this.audit = audit;
+    this.notify = notify;
     this.repo = repo;
     this.events = events;
     this.media = media;
@@ -169,11 +181,32 @@ public class ChatService {
    * event: the reply clock tracks seller replies only, so an admin message must not start one.
    */
   @Transactional
-  public MessageView adminReply(long adminId, UUID threadId, String rawBody) {
+  public MessageView adminReply(Actor actor, UUID threadId, String rawBody) {
+    long adminId = actor.userId();
     requireEscalated(threadId);
+    ChatThread thread = repo.findThread(threadId).orElseThrow(ChatService::notFound);
     String body = ChatMessageBody.normalize(rawBody, false);
+    boolean firstJoin = !repo.hasAdminMessage(threadId);
     UUID messageId = Ids.newUuidV7();
     Instant sentAt = repo.insertMessage(messageId, threadId, adminId, body, true);
+    if (firstJoin) {
+      // S-30: the seller is told Kovil support joined the thread.
+      notify.enqueue(
+          thread.sellerId(),
+          NotifyCategory.SERVICE,
+          TemplateKey.SELLER_ADMIN_JOINED,
+          Map.of("threadId", threadId.toString()));
+    }
+    audit.append(
+        new AuditEvent(
+            adminId,
+            actor.highestRole().orElse(null),
+            "chat.admin.message",
+            "chat_thread",
+            threadId.toString(),
+            null,
+            null,
+            "{\"messageId\":\"" + messageId + "\"}"));
     return new MessageView(messageId, threadId, adminId, body, null, List.of(), sentAt, true);
   }
 

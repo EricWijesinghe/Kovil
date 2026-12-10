@@ -53,6 +53,15 @@ final class TemplateCatalog {
         new Template("수수료 변경 예고", "{date}부터 수수료율이 {rate}로 변경됩니다. 그 전 주문은 기존 수수료율로 정산됩니다"));
     map.put(TemplateKey.ORDER_RECEIPT, new Template("결제 영수증", "주문 {orderNo} 결제 영수증입니다 ({method})"));
     map.put(
+        TemplateKey.SELLER_ADMIN_JOINED,
+        new Template("코빌 관리자가 채팅에 참여했습니다", "채팅방 {threadId}에 코빌 관리자가 참여했습니다"));
+    map.put(
+        TemplateKey.SELLER_WARNING,
+        new Template("판매자 경고가 접수되었습니다", "품절률 기준 초과로 경고 {warningCount}회가 누적되었습니다"));
+    map.put(
+        TemplateKey.SELLER_COMMISSION_NOTICE,
+        new Template("수수료율 변경 안내", "{effectiveDate}부터 판매 수수료율이 {rate}%로 변경됩니다"));
+    map.put(
         TemplateKey.PAYMENT_CONFIRMED, new Template("결제가 완료되었습니다", "주문 {orderNo} 결제 금액 {amount}원"));
     map.put(
         TemplateKey.ORDER_SHIPPED, new Template("상품이 발송되었습니다", "주문 {orderNo} 운송장 {trackingNo}"));
@@ -90,6 +99,9 @@ final class TemplateCatalog {
         TemplateKey.PRODUCT_TAKEN_DOWN,
         new Template(
             "[코빌] 상품 삭제 안내", "「{productTitle}」 상품이 삭제되었습니다. 사유: {reasonKo}. 고쳐서 다시 등록할 수 있어요"));
+    map.put(
+        TemplateKey.SELLER_REPLY_OVERDUE,
+        new Template("채팅 답변 기한이 지났습니다", "구매자 채팅에 영업일 24시간 안에 답변해 주세요"));
     map.put(
         TemplateKey.COMMISSION_CHANGED,
         new Template("[코빌] 판매 수수료 변경 안내", "판매 수수료가 {rate}%로 변경됩니다. 적용일: {effectiveFrom}"));
@@ -150,6 +162,21 @@ final class TemplateCatalog {
             "Your order shipment is delayed",
             "Order {orderNo} has not shipped yet. You can message the seller in chat"));
     map.put(
+        TemplateKey.SELLER_ADMIN_JOINED,
+        new Template(
+            "A Coville Admin joined your chat",
+            "Chat {threadId}: a Coville Admin is now in the thread"));
+    map.put(
+        TemplateKey.SELLER_WARNING,
+        new Template(
+            "Seller warning issued",
+            "Sold-out rate exceeded the limit. Cumulative warnings: {warningCount}"));
+    map.put(
+        TemplateKey.SELLER_COMMISSION_NOTICE,
+        new Template(
+            "Commission rate change notice",
+            "Seller commission changes to {rate}% from {effectiveDate}"));
+    map.put(
         TemplateKey.EXCHANGE_SHIPPED,
         new Template(
             "Your exchange item has shipped", "Exchange order {orderNo}, tracking {trackingNo}"));
@@ -176,6 +203,11 @@ final class TemplateCatalog {
         new Template(
             "[Kovil] Product removed",
             "\"{productTitle}\" was removed. Reason: {reasonEn}. You can fix it and register again"));
+    map.put(
+        TemplateKey.SELLER_REPLY_OVERDUE,
+        new Template(
+            "Chat reply overdue",
+            "A buyer is waiting. Reply within 24 business hours to keep your standing"));
     map.put(
         TemplateKey.COMMISSION_CHANGED,
         new Template(

@@ -183,6 +183,15 @@ class ChatRepository {
     }
   }
 
+  boolean hasAdminMessage(UUID threadId) {
+    return Boolean.TRUE.equals(
+        jdbc.sql(
+                "SELECT EXISTS (SELECT 1 FROM chat_message WHERE thread_id = :threadId AND from_admin)")
+            .param("threadId", threadId)
+            .query(Boolean.class)
+            .single());
+  }
+
   /** Inserts the message and bumps the thread's last_message_at in the same statement set. */
   Instant insertMessage(
       UUID messageId, UUID threadId, long senderId, String body, boolean fromAdmin) {

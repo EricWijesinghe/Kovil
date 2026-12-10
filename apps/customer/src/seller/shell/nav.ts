@@ -24,6 +24,7 @@ export const SELLER_NAV: readonly SellerNavGroup[] = [
     items: [
       { path: "", labelKey: "seller.dashboard" },
       { path: "dashboard", labelKey: "sellerDash.title" },
+      { path: "notices", labelKey: "sellerNotices.title" },
     ],
   },
   {

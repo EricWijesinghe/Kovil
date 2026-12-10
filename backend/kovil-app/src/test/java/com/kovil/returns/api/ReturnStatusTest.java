@@ -47,4 +47,12 @@ class ReturnStatusTest {
     assertThat(ReturnStatus.REJECTED.isOpen()).isFalse();
     assertThat(ReturnStatus.COMPLETED.isOpen()).isFalse();
   }
+
+  @Test
+  void exchangeWaitsForShipmentAfterPassedInspection() {
+    assertThat(ReturnStatus.RECEIVED.canMoveTo(ReturnStatus.INSPECTION_PASSED)).isTrue();
+    assertThat(ReturnStatus.INSPECTION_PASSED.canMoveTo(ReturnStatus.COMPLETED)).isTrue();
+    assertThat(ReturnStatus.INSPECTION_PASSED.canMoveTo(ReturnStatus.INSPECTION_FAILED)).isFalse();
+    assertThat(ReturnStatus.INSPECTION_PASSED.isOpen()).isTrue();
+  }
 }

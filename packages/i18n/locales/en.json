@@ -1397,7 +1397,8 @@
         "PICKUP_SCHEDULED": "Pickup scheduled",
         "RECEIVED": "Received",
         "COMPLETED": "Completed",
-        "INSPECTION_FAILED": "Inspection failed"
+        "INSPECTION_FAILED": "Inspection failed",
+        "INSPECTION_PASSED": "Passed, awaiting exchange"
       },
       "refund": "Refund {amount} KRW",
       "approve": "Approve",
@@ -1412,7 +1413,12 @@
         "windowPassed": "The return window (7 days after delivery) has passed",
         "other": "Other reason"
       },
-      "rejectHelpNotice": "The buyer can ask Kovil for help. If they do, an admin joins the chat to decide."
+      "rejectHelpNotice": "The buyer can ask Kovil for help. If they do, an admin joins the chat to decide.",
+      "inspectPassedExchange": "Passed. Ship the exchange item",
+      "exchangeShip": {
+        "errorCarrier": "Choose a courier"
+      },
+      "autoRefundNotice": "Auto refund 3 business days after arrival if unconfirmed"
     },
     "reviews": {
       "title": "Reviews",
@@ -3630,5 +3636,20 @@
       "shipping": "Orders ship within 1 business day after payment is confirmed.",
       "exchange": "To exchange, request it from your order page and ship the item back with the return label."
     }
-  }
+  },
+  "sellerNotices": {
+    "title": "Notices & warnings",
+    "warningAlert": "Sold-out warning {count}/{limit}",
+    "blockAlert": "New products restricted for 14 days ({count} warnings)",
+    "notices": "Notices",
+    "noNotices": "No notices",
+    "commission": "Commission {rate}% from {date}",
+    "history": "Warning history",
+    "noHistory": "No warnings",
+    "penalty": {
+      "SOLD_OUT_WARNING": "Sold-out warning",
+      "EXPOSURE_BLOCK": "Exposure restricted"
+    }
+  },
+  "chat.adminLabel": "KOVIL Support"
 }
