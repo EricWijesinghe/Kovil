@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { api } from "../api/instance";
 import { errorMessage } from "../api/errors";
@@ -22,6 +22,7 @@ import {
   isIncrease,
   percentToBp,
   pgRateText,
+  readyLineKeys,
   type FeeHistoryRow,
 } from "../fees/feeRules";
 
@@ -153,6 +154,10 @@ function PaymentPanel() {
   const { prompt, modal } = useStepUp();
   const q = useQuery({ queryKey: PAYMENT_KEY, queryFn: () => api.feePaymentMethods() });
   const pg = useQuery({ queryKey: PG_RATE_KEY, queryFn: () => api.feePgContractRate() });
+  const [ready, setReady] = useState<Record<string, boolean>>({});
+  const [openRequest, setOpenRequest] = useState<OpenRequest | undefined>(undefined);
+  const reportReady = useCallback((key: string, ok: boolean) => setReady((prev) => (prev[key] === ok ? prev : { ...prev, [key]: ok })), []);
+  const readyKeys = readyLineKeys(ready, PAYMENT_METHODS);
   if (q.isPending || pg.isPending) return <Loading label={t("c.loading")} />;
   if (q.isError) return <Failed message={errorMessage(q.error)} retryLabel={t("c.retry")} onRetry={() => void q.refetch()} />;
   if (pg.isError) return <Failed message={errorMessage(pg.error)} retryLabel={t("c.retry")} onRetry={() => void pg.refetch()} />;
@@ -177,14 +182,39 @@ function PaymentPanel() {
   return (
     <>
       {data.length === 0 ? <EmptyState label={t("fees.empty")} /> : null}
-      <FeeLines lines={lines} payment />
+      <FeeLines lines={lines} payment onReadyChange={reportReady} openRequest={openRequest} />
       <small className="mt-2 block text-dim">{t("fees.payNote")}</small>
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <span className="flex-1" />
+        <Button
+          disabled={readyKeys.length === 0}
+          onClick={() => {
+            const key = readyKeys[0];
+            if (key !== undefined) setOpenRequest((prev) => ({ key, n: (prev?.n ?? 0) + 1 }));
+          }}
+        >
+          {t("fees.save")}
+        </Button>
+      </div>
       {modal}
     </>
   );
 }
 
-function FeeLines({ lines, payment = false }: { lines: FeeLine[]; payment?: boolean }) {
+/** Opens the confirm of one row on request; the nonce makes each click a fresh request. */
+type OpenRequest = { key: string; n: number };
+
+function FeeLines({
+  lines,
+  payment = false,
+  onReadyChange,
+  openRequest,
+}: {
+  lines: FeeLine[];
+  payment?: boolean;
+  onReadyChange?: ((key: string, ready: boolean) => void) | undefined;
+  openRequest?: OpenRequest | undefined;
+}) {
   const now = new Date();
   return (
     <Panel className="overflow-x-auto">
@@ -202,7 +232,7 @@ function FeeLines({ lines, payment = false }: { lines: FeeLine[]; payment?: bool
         </thead>
         <tbody>
           {lines.map((line) => (
-            <FeeLineRow key={line.key} line={line} now={now} payment={payment} />
+            <FeeLineRow key={line.key} line={line} now={now} payment={payment} onReadyChange={onReadyChange} openRequest={openRequest} />
           ))}
         </tbody>
       </table>
@@ -210,18 +240,42 @@ function FeeLines({ lines, payment = false }: { lines: FeeLine[]; payment?: bool
   );
 }
 
-function FeeLineRow({ line, now, payment }: { line: FeeLine; now: Date; payment: boolean }) {
+function FeeLineRow({
+  line,
+  now,
+  payment,
+  onReadyChange,
+  openRequest,
+}: {
+  line: FeeLine;
+  now: Date;
+  payment: boolean;
+  onReadyChange?: ((key: string, ready: boolean) => void) | undefined;
+  openRequest?: OpenRequest | undefined;
+}) {
   const known = line.rows.some((r) => !r.pending) || line.fallbackBp !== null;
   const current = currentBpOf(line.rows, line.fallbackBp ?? 0);
   const pending = line.rows.find((r) => r.pending);
   const [input, setInput] = useState("");
   const [date, setDate] = useState("");
   const [confirming, setConfirming] = useState(false);
+  const handled = useRef(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const nextBp = percentToBp(input, line.maxBp);
   const increase = nextBp !== null && known && isIncrease(current, nextBp);
   const canSave = known && nextBp !== null && nextBp !== current && !pending && dateIsValid(current, nextBp, date, now);
+
+  useEffect(() => {
+    onReadyChange?.(line.key, canSave);
+  }, [line.key, canSave, onReadyChange]);
+
+  useEffect(() => {
+    if (openRequest && openRequest.key === line.key && openRequest.n !== handled.current && canSave) {
+      handled.current = openRequest.n;
+      setConfirming(true);
+    }
+  }, [openRequest, line.key, canSave]);
 
   const submit = async () => {
     if (nextBp === null) return;

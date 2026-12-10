@@ -25,6 +25,10 @@ export const percentToBp = (input: string, maxBp: number): number | null => {
 
 export const bpToPercent = (bp: number): string => String(bp / 100);
 
+/** Keys of the lines that report a ready change, in table order. */
+export const readyLineKeys = (ready: Readonly<Record<string, boolean>>, order: readonly string[]): string[] =>
+  order.filter((key) => ready[key] === true);
+
 /** PG contract rate cell: the rate when set, "-" when not set (never an invented value). */
 export const pgRateText = (bp: number | null): string => (bp === null ? "-" : `${bpToPercent(bp)} %`);
 
