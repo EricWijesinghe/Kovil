@@ -8,10 +8,12 @@ import com.kovil.address.api.CourierAddressPort.CourierAddress;
 import com.kovil.order.api.OrderDtos.CancelRequest;
 import com.kovil.order.api.OrderDtos.SellerOrder;
 import com.kovil.order.api.OrderDtos.ShipmentRequest;
+import com.kovil.order.api.OrderDtos.SoldOutRequest;
 import com.kovil.order.api.OrderEvents.OrderShipped;
 import com.kovil.order.internal.OrderRows.LabelRow;
 import com.kovil.order.internal.OrderRows.LineStatus;
 import com.kovil.order.internal.OrderRows.SellerOrderRow;
+import com.kovil.seller.api.SellerSoldOutRecorder;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.CursorPage;
 import com.kovil.shared.web.ErrorCode;
@@ -36,18 +38,21 @@ public class SellerOrderService {
   private final ApplicationEventPublisher events;
   private final OrderService orders;
   private final CourierAddressPort addresses;
+  private final SellerSoldOutRecorder soldOutRecorder;
 
   SellerOrderService(
       OrderRepository repo,
       OrderViews views,
       ApplicationEventPublisher events,
       OrderService orders,
-      CourierAddressPort addresses) {
+      CourierAddressPort addresses,
+      SellerSoldOutRecorder soldOutRecorder) {
     this.repo = repo;
     this.views = views;
     this.events = events;
     this.orders = orders;
     this.addresses = addresses;
+    this.soldOutRecorder = soldOutRecorder;
   }
 
   @Transactional(readOnly = true)
@@ -69,9 +74,11 @@ public class SellerOrderService {
 
   /** Sold out: the shared cancel path refunds in full and restores coupon and points. */
   @Transactional
-  public SellerOrder markSoldOut(long sellerId, UUID id) {
+  public SellerOrder markSoldOut(long sellerId, UUID id, SoldOutRequest request) {
+    String reason = SoldOutReasons.require(request == null ? null : request.reasonCode());
     SellerOrderRow group = lock(sellerId, id);
     orders.cancelSoldOut(group.orderId());
+    soldOutRecorder.record(sellerId, id, reason);
     return views.sellerView(reload(sellerId, id));
   }
 
@@ -198,8 +205,8 @@ public class SellerOrderService {
   }
 
   @Transactional
-  public void rejectCancelRequest(long sellerId, UUID requestId) {
-    orders.rejectCancelRequest(sellerId, requestId);
+  public void rejectCancelRequest(long sellerId, UUID requestId, String trackingNo) {
+    orders.rejectCancelRequest(sellerId, requestId, trackingNo);
   }
 
   @Transactional(readOnly = true)

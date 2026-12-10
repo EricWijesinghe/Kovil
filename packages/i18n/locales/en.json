@@ -1424,8 +1424,11 @@
       "refundStep1": "1. Once the cancel or refund is approved, we cancel right away.",
       "refundStep2": "2. Your bank posts the refund within 3–10 business days.",
       "refundStep3": "3. Still not shown after 10 business days? Contact us with the cancel receipt.",
-      "receipt": "We send a cancellation receipt with the approval number."
-    }
+      "receipt": "We send a cancellation receipt with the approval number.",
+      "refundDays": "Refunds take 3–10 business days to reach your card."
+    },
+    "productLabel": "Payment",
+    "productRow": "Visa, Master, JCB, UnionPay OK"
   },
   "points": {
     "title": "Points",
@@ -1444,7 +1447,10 @@
     "kind.EARN_PURCHASE": "Purchase reward",
     "kind.EARN_CHECKIN": "Daily check-in",
     "kind.SPEND_CHECKOUT": "Used at checkout",
-    "kind.EXPIRE": "Expired"
+    "kind.EXPIRE": "Expired",
+    "redeem": {
+      "apply": "Apply"
+    }
   },
   "promo": {
     "wallet": {
@@ -1468,7 +1474,8 @@
       "none": "No coupon",
       "discount": "Coupon discount",
       "total": "Total",
-      "invalid": "This coupon can't be used with this order."
+      "invalid": "This coupon can't be used with this order.",
+      "couponLine": "Coupon"
     },
     "errors": {
       "COUPON_INVALID": "This coupon is not available.",
@@ -2585,12 +2592,24 @@
       "question": "Ask a question",
       "ootdTitle": "New OOTD",
       "questionTitle": "New question",
-      "ootdReward": "Earn 1,000P when your post is published.",
+      "ootdReward": "Tag a Kovil item you bought to earn 1,000P.",
       "placeholder": "Share your look, fit or question",
-      "submit": "Post"
+      "submit": "Post",
+      "photo": "Photo",
+      "photoRequired": "Add a photo to post an OOTD.",
+      "tags": "Tagged items",
+      "addTag": "+ Add",
+      "tagCount": "{count} of 5 items tagged",
+      "photoAdd": "Add photo",
+      "photoChange": "Change photo",
+      "photoAdded": "Photo added.",
+      "photoFailed": "The photo did not upload. Try again."
     },
     "post": {
-      "title": "Post"
+      "title": "Post",
+      "earned": "Posted! {points} added to your points",
+      "tagged": "Tagged items",
+      "shop": "Shop"
     },
     "like": "Like · {count}",
     "unlike": "Liked · {count}",
@@ -2598,7 +2617,12 @@
     "unsave": "Saved",
     "comment": {
       "placeholder": "Add a comment",
-      "send": "Comment"
+      "placeholderPoints": "Add a comment · +{points}",
+      "send": "Comment",
+      "earned": "+{points} · Today {today} of {cap}.",
+      "capped": "Comment posted. You've reached today's {cap} limit, so more comments today won't earn points.",
+      "posted": "Comment posted.",
+      "placeholderAnswer": "Answer · +{points}"
     },
     "report": {
       "open": "Report",
@@ -2638,7 +2662,19 @@
     "questionNote": "Shown to everyone in their language. Answers are translated too.",
     "answers": "{count} answers",
     "translated": "Translated",
-    "translatedFrom": "Translated from {lang}"
+    "translatedFrom": "Translated from {lang}",
+    "tag": {
+      "bought": "Bought and confirmed · earns points",
+      "points": "Earns points",
+      "none": "No confirmed purchases yet.",
+      "search": "Other Kovil items (no points)",
+      "searchPlaceholder": "Search any Kovil item",
+      "searchAction": "Search",
+      "add": "Tag",
+      "remove": "Remove tag",
+      "max": "You can tag up to {count} items."
+    },
+    "pick": "PICK"
   },
   "adminAccounts": {
     "title": "Admin accounts",
@@ -3169,6 +3205,59 @@
         "exchange": "The replacement has been added to the order.",
         "refund": "Refund of {amount} KRW requested."
       }
+    },
+    "settlement": {
+      "title": "Sales & settlement",
+      "tabSales": "Sales",
+      "tabSettle": "Settlement"
+    },
+    "sales": {
+      "granularity": "Granularity",
+      "window": "{from} to {to}",
+      "loadError": "Could not load sales.",
+      "retry": "Try again",
+      "loading": "Loading.",
+      "empty": "No paid orders in this period.",
+      "chartTitle": "Daily paid amount",
+      "footnote": "Paid amount is before coupon and point discounts. Views and conversion are product detail views.",
+      "kpi": {
+        "gmv": "Paid amount",
+        "orders": "Orders",
+        "aov": "Avg. order {value}",
+        "views": "Product views",
+        "conversion": "Conversion {value}%"
+      }
+    },
+    "settle": {
+      "period": "Period",
+      "period30": "Last 30 days",
+      "period90": "Last 90 days",
+      "downloadCsv": "Download statement",
+      "csvError": "Could not download the statement.",
+      "loadError": "Could not load settlement.",
+      "retry": "Try again",
+      "loading": "Loading.",
+      "linesTitle": "Commission by order",
+      "linesEmpty": "No settled orders in this period.",
+      "footnote": "Net = sales − commission − payment fee − refund deduction. Rates are those at order time. Coupon and point discounts are covered by Kovil.",
+      "payoutsTitle": "Payouts",
+      "payoutsEmpty": "No payouts yet.",
+      "payoutPaid": "Paid",
+      "payoutPending": "Scheduled",
+      "kpi": {
+        "scheduled": "Scheduled",
+        "scheduledNote": "Waiting after purchase confirmation",
+        "completed": "Settled",
+        "completedNote": "Confirmed in this period",
+        "paidOut": "Total paid out"
+      },
+      "colOrder": "Order no.",
+      "colDate": "Order date",
+      "colStatus": "Status",
+      "colGross": "Sales",
+      "colCommission": "Commission",
+      "colPgFee": "Payment fee",
+      "colNet": "Net"
     }
   },
   "communityMod": {
