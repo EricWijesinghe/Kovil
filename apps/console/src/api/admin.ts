@@ -8,7 +8,7 @@ import type {
   AdminOrderDetail, AdminOrderItem, ExceptionRefundBody, Me, PgCancelCheck, Page, PaymentExceptionRow, PaymentRefunds, Payout, VirtualAccountRow, PayoutStatus, ReconciliationReport, WeeklyStatement, ReviewDetail, ReviewItem, SellerItem, SettingItem,
   PasskeyRegistrationOptions, RecoveryCodes, StaffSession, TotpSetup,
   TrackingAnomalyItem, TrackingAnomalyType,
-  FeeChangeResult, FeeVersion, PaymentFee, PaymentFeeMethod,
+  FeeChangeResult, FeeVersion, PaymentFee, PaymentFeeMethod, PgContractRate,
 } from "./types";
 
 /** Order search filters; empty values are dropped from the query string. */
@@ -110,6 +110,7 @@ export const createAdminApi = (api: ApiClient) => ({
   changeCommissionFee: (body: { categoryId: number | null; rateBp: number; effectiveFrom?: string | undefined }, stepUpToken?: string) =>
     api.send<FeeChangeResult>("POST", "/v1/admin/fee-policies/commission", body, stepUpHeaders(stepUpToken)),
   feePaymentMethods: () => api.get<PaymentFee[]>("/v1/admin/fee-policies/payment-methods"),
+  feePgContractRate: () => api.get<PgContractRate>("/v1/admin/fee-policies/pg-contract-rate"),
   changePaymentFee: (body: { method: PaymentFeeMethod; rateBp: number; effectiveFrom?: string | undefined }, stepUpToken?: string) =>
     api.send<FeeChangeResult>("POST", "/v1/admin/fee-policies/payment-methods", body, stepUpHeaders(stepUpToken)),
   proposePayoutBatch: () => api.send<{ batchId: string; proposed: number }>("POST", "/v1/admin/payouts/batches"),

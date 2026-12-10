@@ -35,6 +35,8 @@
   "fees": {
     "col": {
       "category": "Category",
+      "method": "Payment method",
+      "pgRate": "PG contract rate",
       "current": "Current rate",
       "next": "New rate",
       "date": "Effective",
