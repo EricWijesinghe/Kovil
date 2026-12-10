@@ -25,6 +25,8 @@ export interface ReturnView {
   rejectReason: string | null;
   helpRequestedAt: string | null;
   helpEscalationDueAt: string | null;
+  returnAddress: string | null;
+  returnFeeKrw: number | null;
 }
 
 export interface ReturnRequestCreate {

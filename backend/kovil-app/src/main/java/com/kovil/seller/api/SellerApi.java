@@ -17,4 +17,9 @@ public interface SellerApi {
    * Seller identity fields shown on product pages (E-Commerce Act art. 20), masked where required.
    */
   Optional<SellerIdentityView> identityOf(long userId);
+
+  /**
+   * Return address and fee from the seller's store settings. Empty when the store is not set up.
+   */
+  Optional<SellerReturnTerms> returnTermsOf(long userId);
 }

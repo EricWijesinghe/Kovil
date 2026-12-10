@@ -10277,6 +10277,17 @@ components:
           - 'null'
           format: date-time
           description: Business-day escalation deadline after a help request
+        returnAddress:
+          type:
+          - string
+          - 'null'
+          description: Seller return address (Korean original), set once APPROVED
+        returnFeeKrw:
+          type:
+          - integer
+          - 'null'
+          format: int64
+          description: Return shipping fee in KRW, set once APPROVED
     ReturnPickupInfo:
       type: object
       required:

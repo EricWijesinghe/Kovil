@@ -6068,6 +6068,13 @@ export interface components {
              * @description Business-day escalation deadline after a help request
              */
             helpEscalationDueAt?: string | null;
+            /** @description Seller return address (Korean original), set once APPROVED */
+            returnAddress?: string | null;
+            /**
+             * Format: int64
+             * @description Return shipping fee in KRW, set once APPROVED
+             */
+            returnFeeKrw?: number | null;
         };
         ReturnPickupInfo: {
             /** @description Korean text to paste into the courier collection form */
