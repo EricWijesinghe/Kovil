@@ -7,6 +7,7 @@ import com.kovil.referral.api.ReferralEvents;
 import com.kovil.review.api.ReviewEvents;
 import com.kovil.shipping.api.PurchaseConfirmed;
 import java.time.Clock;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
@@ -20,6 +21,7 @@ class LoyaltyListeners {
   private final ActivityPoints activity;
   private final LoyaltyPointsProperties props;
   private final Clock clock;
+  private final ApplicationEventPublisher events;
 
   LoyaltyListeners(
       OrderPointsService orderPoints,
@@ -27,7 +29,9 @@ class LoyaltyListeners {
       LoyaltyService loyalty,
       ActivityPoints activity,
       LoyaltyPointsProperties props,
-      Clock clock) {
+      Clock clock,
+      ApplicationEventPublisher events) {
+    this.events = events;
     this.orderPoints = orderPoints;
     this.ledger = ledger;
     this.loyalty = loyalty;
@@ -38,8 +42,15 @@ class LoyaltyListeners {
 
   @EventListener
   void onReviewPublished(ReviewEvents.ReviewPublished event) {
-    activity.earnReview(
-        event.userId(), event.orderId(), event.productId(), event.withPhoto(), event.bodyLength());
+    if (activity.earnReview(
+        event.userId(),
+        event.orderId(),
+        event.productId(),
+        event.withPhoto(),
+        event.bodyLength())) {
+      events.publishEvent(
+          new ReviewEvents.ReviewRewarded(event.userId(), event.orderId(), event.productId()));
+    }
   }
 
   @EventListener

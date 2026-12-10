@@ -1,5 +1,6 @@
 package com.kovil.payment.internal;
 
+import com.kovil.payment.api.CancellationCertificate;
 import com.kovil.payment.api.PaymentReceipt;
 import com.kovil.payment.api.VirtualAccount;
 import java.sql.Timestamp;
@@ -457,13 +458,35 @@ class PaymentRepository {
         .optional();
   }
 
-  boolean markRefundDone(UUID refundId) {
+  boolean markRefundDone(UUID refundId, String cancelApprovalNo) {
     return jdbc.sql(
-                "UPDATE payment_refund SET status = 'DONE', settled_at = now(), lease_until = NULL"
+                "UPDATE payment_refund SET status = 'DONE', settled_at = now(), lease_until = NULL,"
+                    + " cancel_approval_no = COALESCE(:approval, cancel_approval_no)"
                     + " WHERE id = :id AND status = 'PENDING'")
             .param("id", refundId)
+            .param("approval", cancelApprovalNo)
             .update()
         == 1;
+  }
+
+  /** Latest completed refund of the order, or empty while nothing has been refunded. */
+  Optional<CancellationCertificate> cancellationCertificate(UUID orderId) {
+    return jdbc.sql(
+            "SELECT i.order_id, r.amount_krw, r.settled_at, r.cancel_approval_no"
+                + " FROM payment_refund r"
+                + " JOIN payment p ON p.id = r.payment_id"
+                + " JOIN payment_intent i ON i.id = p.intent_id"
+                + " WHERE i.order_id = :o AND r.status = 'DONE'"
+                + " ORDER BY r.settled_at DESC LIMIT 1")
+        .param("o", orderId)
+        .query(
+            (rs, n) ->
+                new CancellationCertificate(
+                    rs.getObject("order_id", UUID.class),
+                    rs.getLong("amount_krw"),
+                    rs.getTimestamp("settled_at").toInstant(),
+                    rs.getString("cancel_approval_no")))
+        .optional();
   }
 
   /**

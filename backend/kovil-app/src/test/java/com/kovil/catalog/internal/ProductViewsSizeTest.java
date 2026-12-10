@@ -29,6 +29,6 @@ class ProductViewsSizeTest {
   }
 
   private static Variant variant(String size, String color) {
-    return new Variant(UUID.randomUUID(), size, color, 1);
+    return new Variant(UUID.randomUUID(), size, color, null, 1);
   }
 }

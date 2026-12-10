@@ -1,6 +1,8 @@
 import type { ChatMessageView } from "../api/sellerChat";
 
 export const CHAT_BODY_MAX = 2000;
+export const QUICK_REPLY_MAX = 500;
+export const QUICK_REPLY_LIMIT = 20;
 
 /** Frequent seller replies shown as chips above the composer (screen Seller mobile chat thread). */
 export const FREQUENT_REPLY_KEYS = [
@@ -14,6 +16,15 @@ export function validateReplyBody(body: string): string | null {
   const v = body.trim();
   if (v.length === 0) return "sellerChat.errors.bodyRequired";
   if (v.length > CHAT_BODY_MAX) return "sellerChat.errors.bodyTooLong";
+  return null;
+}
+
+/** Returns an i18n key when a saved reply cannot be stored; null when valid. */
+export function validateQuickReply(body: string, savedCount: number): string | null {
+  const v = body.trim();
+  if (v.length === 0) return "sellerChat.quickReplies.errors.required";
+  if (v.length > QUICK_REPLY_MAX) return "sellerChat.quickReplies.errors.tooLong";
+  if (savedCount >= QUICK_REPLY_LIMIT) return "sellerChat.quickReplies.errors.limit";
   return null;
 }
 
