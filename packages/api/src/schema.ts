@@ -2107,6 +2107,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/seller/terms/consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Current seller terms version and whether I have accepted it (post-approval first login) */
+        get: operations["getSellerTermsConsent"];
+        put?: never;
+        /** Accept the current seller terms. Idempotent; repeat calls are no-ops. */
+        post: operations["acceptSellerTermsConsent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/seller/payout-account": {
         parameters: {
             query?: never;
@@ -5157,6 +5175,20 @@ export interface components {
             lengthCm?: number;
             shoulderCm?: number;
             sleeveCm?: number;
+        };
+        SellerTermsConsent: {
+            /**
+             * @description Current seller terms version (single source in the backend)
+             * @example 2026-12-seller-v1
+             */
+            termsVersion: string;
+            accepted: boolean;
+        };
+        SellerTermsConsentDraft: {
+            /** @description Must equal the current version, otherwise 400 VALIDATION_FAILED */
+            termsVersion: string;
+            /** @description Required items (seller terms, fee notice, personal-data entrustment) must be agreed; false gives 400 VALIDATION_FAILED */
+            requiredAccepted: boolean;
         };
         StoreSettingsDraft: {
             introKo?: string;
@@ -11269,6 +11301,51 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["StoreSettings"];
                 };
+            };
+            400: components["responses"]["Problem"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getSellerTermsConsent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Current version and acceptance state */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerTermsConsent"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    acceptSellerTermsConsent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SellerTermsConsentDraft"];
+            };
+        };
+        responses: {
+            /** @description Consent recorded */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             400: components["responses"]["Problem"];
             default: components["responses"]["Problem"];

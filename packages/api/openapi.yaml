@@ -3774,6 +3774,41 @@ paths:
           $ref: '#/components/responses/Problem'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/seller/terms/consent:
+    get:
+      operationId: getSellerTermsConsent
+      summary: Current seller terms version and whether I have accepted it (post-approval first login)
+      x-permission: self (any authenticated role, applicants included)
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Current version and acceptance state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SellerTermsConsent'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: acceptSellerTermsConsent
+      summary: Accept the current seller terms. Idempotent; repeat calls are no-ops.
+      x-permission: self (any authenticated role, applicants included)
+      tags:
+      - seller
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SellerTermsConsentDraft'
+      responses:
+        '204':
+          description: Consent recorded
+        '400':
+          $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
   /v1/seller/payout-account:
     get:
       operationId: getPayoutAccount
@@ -8008,6 +8043,28 @@ components:
         sleeveCm:
           type: number
           minimum: 0
+    SellerTermsConsent:
+      type: object
+      required: [termsVersion, accepted]
+      additionalProperties: false
+      properties:
+        termsVersion:
+          type: string
+          description: Current seller terms version (single source in the backend)
+          example: 2026-12-seller-v1
+        accepted:
+          type: boolean
+    SellerTermsConsentDraft:
+      type: object
+      required: [termsVersion, requiredAccepted]
+      additionalProperties: false
+      properties:
+        termsVersion:
+          type: string
+          description: Must equal the current version, otherwise 400 VALIDATION_FAILED
+        requiredAccepted:
+          type: boolean
+          description: Required items (seller terms, fee notice, personal-data entrustment) must be agreed; false gives 400 VALIDATION_FAILED
     StoreSettingsDraft:
       type: object
       additionalProperties: false
