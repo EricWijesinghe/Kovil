@@ -29,11 +29,17 @@ public class InboxService implements InboxApi {
   private final InboxRepository inbox;
   private final ConsentRegistry consents;
   private final ProductPhotoApi photos;
+  private final KindPreferenceService kinds;
 
-  InboxService(InboxRepository inbox, ConsentRegistry consents, ProductPhotoApi photos) {
+  InboxService(
+      InboxRepository inbox,
+      ConsentRegistry consents,
+      ProductPhotoApi photos,
+      KindPreferenceService kinds) {
     this.inbox = inbox;
     this.consents = consents;
     this.photos = photos;
+    this.kinds = kinds;
   }
 
   @Override
@@ -41,6 +47,9 @@ public class InboxService implements InboxApi {
   public boolean post(InboxPost post) {
     if (post.kind().category() == NotifyCategory.MARKETING
         && !consents.marketingGranted(post.userId())) {
+      return false;
+    }
+    if (!kinds.enabled(post.userId(), post.kind())) {
       return false;
     }
     inbox.insert(

@@ -1,7 +1,8 @@
 import { apiRequest } from "./client";
 import type {
-  Cart, CheckoutOrder, Consent, CursorPage, NotificationPreferences, NotificationPreferencesPatch, Order, OrderSummary,
-  PaymentConfirmResult, ResumableCheckout, SellerCancelRequest, SellerOrder, SellerOrderStatus, Shipment,
+  Cart, CheckoutOrder, Consent, CursorPage, InboxKind, KindPreference, NotificationPreferences,
+  NotificationPreferencesPatch, Order, OrderSummary, PaymentConfirmResult, ResumableCheckout, SellerCancelRequest,
+  SellerOrder, SellerOrderStatus, Shipment,
 } from "./commerceTypes";
 import type { SoldOutReason } from "../seller/orderActions";
 
@@ -29,8 +30,21 @@ export interface DeliveryNote {
   entranceCode: string | null;
 }
 
-export const createCheckout = (token: string, addressId: string, idempotencyKey: string, couponIds: string[] = [], points = 0, deliveryNote?: DeliveryNote) =>
-  apiRequest<CheckoutOrder>("/v1/orders", { method: "POST", token, body: { addressId, couponIds, points, deliveryNote: deliveryNote ?? null }, idempotencyKey });
+/** Buy-now line: a SKU public id and quantity. The server prices it; the cart is not touched. */
+export interface BuyNowItem {
+  skuId: string;
+  qty: number;
+}
+
+/** Without items, checks out the server cart; with items (buy-now), only those lines. */
+export const createCheckout = (token: string, addressId: string, idempotencyKey: string, couponIds: string[] = [], points = 0, deliveryNote?: DeliveryNote, items: BuyNowItem[] = []) =>
+  apiRequest<CheckoutOrder>("/v1/orders", {
+    method: "POST",
+    token,
+    body: { addressId, couponIds, points, deliveryNote: deliveryNote ?? null, ...(items.length > 0 ? { items } : {}) },
+    idempotencyKey,
+  });
+
 
 /** Unpaid orders whose payment can still be reopened (resume banner). */
 export const listResumableCheckouts = (token: string) =>
@@ -94,10 +108,24 @@ export const updateNotificationPreferences = (
   patch: NotificationPreferencesPatch,
 ) => apiRequest<NotificationPreferences>("/v1/me/notification-preferences", { method: "PATCH", token, body: patch });
 
+export const listNotificationKinds = (token: string) =>
+  apiRequest<{ items: KindPreference[] }>("/v1/me/notification-kinds", auth(token));
+
+export const setNotificationKind = (token: string, kind: InboxKind, enabled: boolean) =>
+  apiRequest<KindPreference>(`/v1/me/notification-kinds/${kind}`, { method: "PUT", token, body: { enabled } });
+
 export const listMyConsents = (token: string) => apiRequest<{ items: Consent[] }>("/v1/me/consents", auth(token));
 
 export const setMarketingConsent = (token: string, granted: boolean, version: string) =>
   apiRequest<Consent>("/v1/me/consents/marketing", { method: "PUT", token, body: { granted, version } });
+
+/** Current profile including the optional nationality (login sessions do not carry it). */
+export const getMe = (token: string) =>
+  apiRequest<{ id: string; name: string; locale: string; roles: string[]; nationality: string | null }>("/v1/me", auth(token));
+
+/** Optional nationality for the profile; null clears it (PUT /v1/me/nationality). */
+export const setMyNationality = (token: string, nationality: string | null) =>
+  apiRequest<{ id: string; name: string; locale: string; roles: string[]; nationality: string | null }>("/v1/me/nationality", { method: "PUT", token, body: { nationality } });
 
 /** Name is the only profile field the API accepts today (PATCH /v1/me, MeUpdate). */
 export const updateMyName = (token: string, name: string) =>

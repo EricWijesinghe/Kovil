@@ -1,0 +1,48 @@
+{
+  "shop": {
+    "search": {
+      "recent": "Саяхан",
+      "noRecent": "Саяхан хайлт алга байна",
+      "clear": "Цэвэрлэх",
+      "popular": "Kovil-д түгээмэл",
+      "correctedFor": "\"{query}\"-н үр дүнг харуулж байна",
+      "insteadOf": "Оронд нь {query} хайх",
+      "noResultsTitle": "Үр дүн алга",
+      "noResultsBody": "Үгийг цөөлж үзнэ үү, эсвэл мэдэх хүнээс асуугаарай.",
+      "similar": "Ижил төстэй бараа",
+      "askCommunity": "Нийгэмлэгээс асуух",
+      "askTitle": "Нийгэмлэгээс асуух",
+      "askPlaceholder": "Хэмжээ, загварлалт, таарах байдлын талаар асуух",
+      "askSubmit": "Асуулт илгээх",
+      "askError": "Асуултаа илгээж чадсангүй. Дахин оролдоно уу."
+    }
+  },
+  "searchResults": {
+    "didYouMean": "Та {query} хайсан уу?"
+  },
+  "searchEmpty": {
+    "similar": "Ижил төстэй бүтээгдэхүүн",
+    "askCommunity": "Нийгэмлэгээс асуух"
+  },
+  "category": {
+    "filter": {
+      "title": "Шүүлт",
+      "size": "Хэмжээ",
+      "color": "Өнгө",
+      "reset": "Шинэчлэх",
+      "done": "Дууслаа",
+      "category": "Ангилал",
+      "mySize": "Миний хэмжээ",
+      "price": "Үнэ",
+      "showResults": "{count} бараа харах"
+    }
+  },
+  "home": {
+    "surveyBand": {
+      "body": "1 минутын загварын судалгаа өгч, тавтай морилсон купон аваарай"
+    }
+  },
+  "feed": {
+    "discover": "Нээх"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "sellerStore": {
+    "title": "Store settings",
+    "loadFailed": "Could not load store settings.",
+    "retry": "Try again",
+    "save": "Save store settings",
+    "saved": "Store settings saved.",
+    "intro": {
+      "title": "Store introduction",
+      "label": "Introduction (Korean)",
+      "preview": "English preview (buyers see this)",
+      "empty": "The English copy appears after translation. Korean is shown for now."
+    },
+    "shipping": {
+      "title": "Shipping",
+      "fee": "Shipping fee (KRW)",
+      "threshold": "Free shipping from (KRW, blank for none)",
+      "thresholdHint": "Orders at or above this subtotal ship free."
+    },
+    "returns": {
+      "title": "Return address and fee",
+      "address": "Return address",
+      "fee": "Return shipping fee (KRW)"
+    },
+    "dispatch": {
+      "title": "Ship-by deadline",
+      "days": "{days} business days",
+      "hint": "Counted from payment confirmation."
+    },
+    "alimtalk": {
+      "title": "AlimTalk number",
+      "phone": "Mobile number for order alerts",
+      "hint": "Korean mobile number. Spaces and hyphens are removed."
+    },
+    "settlement": {
+      "title": "Settlement account",
+      "hint": "Settlement goes to the account on the payout screen. Only the owner can change it.",
+      "open": "Open payout account"
+    },
+    "errors": {
+      "introTooLong": "The introduction must be 2000 characters or fewer.",
+      "addressTooLong": "The return address must be 300 characters or fewer.",
+      "feeInvalid": "The shipping fee must be between 0 and 100,000 KRW.",
+      "returnFeeInvalid": "The return fee must be between 0 and 100,000 KRW.",
+      "thresholdInvalid": "The free-shipping threshold must be between 1 and 10,000,000 KRW.",
+      "dispatchInvalid": "Choose a ship-by deadline from 1 to 7 business days.",
+      "phoneInvalid": "Enter a Korean mobile number, for example 010-1234-5678.",
+      "saveFailed": "Could not save the store settings. Try again."
+    }
+  }
+}

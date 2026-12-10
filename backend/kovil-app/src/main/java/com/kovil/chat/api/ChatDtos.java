@@ -1,5 +1,6 @@
 package com.kovil.chat.api;
 
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
@@ -58,5 +59,9 @@ public final class ChatDtos {
       String body,
       String originalBody,
       List<ChatPhotoView> photos,
-      Instant createdAt) {}
+      Instant createdAt,
+      boolean fromAdmin) {}
+
+  /** C-34: Kovil admin reply in an escalated thread. Text only. */
+  public record AdminReplyRequest(@NotBlank @Size(max = MAX_BODY_LENGTH) String body) {}
 }
