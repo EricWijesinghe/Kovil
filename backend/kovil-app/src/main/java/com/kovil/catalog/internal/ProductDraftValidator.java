@@ -25,6 +25,7 @@ final class ProductDraftValidator {
   private static final int MAX_COLOR = 32;
   private static final int MAX_STOCK = 1_000_000;
   private static final int MAX_URL = 2048;
+  private static final int MAX_SHELF_LIFE = 120;
 
   private ProductDraftValidator() {}
 
@@ -42,6 +43,14 @@ final class ProductDraftValidator {
     validateDraftVariants(d.variants());
     validateSizeChart(d.sizeChart());
     validateImages(d.images());
+    validateCosmetics(d.shelfLifeMonths(), d.responsibleSeller());
+  }
+
+  private static void validateCosmetics(Integer shelfLifeMonths, String responsibleSeller) {
+    require(
+        shelfLifeMonths == null || (shelfLifeMonths >= 0 && shelfLifeMonths <= MAX_SHELF_LIFE),
+        "shelfLifeMonths");
+    optionalText(responsibleSeller, MAX_BRAND, "responsibleSeller");
   }
 
   /** Merges a patch over the current values, then re-checks the merged price pair and variants. */

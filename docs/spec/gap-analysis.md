@@ -52,7 +52,7 @@ Totals: 98 gaps; MVP 76, 2nd phase 12, 3rd phase 10.
 | SC-02 | M | Admin 'products registered today' list + delete with reason | #331 | spec-en-2 A-05, S-14; design-mvp sec 7 |
 | SC-03 | M | Seller 'Today's tasks' home | #332 | spec-en-2 S-17, 2.7 Today's tasks; design-mvp sec 6 |
 | SC-04 | L | Sold-out cancellation with instant refund | #333 | spec-en-3 2.13 Sold-out refunds; spec-en-2 S-23 |
-| SC-05 | L | Sold-out rate, warnings and exposure restriction (seller penalties) | #334 | spec-en-3 2.13 (5% / 3 warnings / 14 days); spec-en-2 S-31, A-04 |
+| SC-05 | L | Sold-out rate, warnings and exposure restriction (seller penalties) | #334 | spec-en-3 2.13 (10% / 3 warnings / 14 days; was 5%); spec-en-2 S-31, A-04 |
 | SC-06 | M | Mandatory invoice gate (tracking-API verify, duplicate block) | #335 | spec-en-3 2.13 Order status + invoice monitoring; spec-en-2 S-20, S-21 |
 | SC-07 | M | Dispatch deadline, invoice monitoring and collection checks | #336 | spec-en-3 2.13 invoice monitoring; spec-en-2 S-05, S-22 |
 | SC-08 | M | Bulk invoice entry (Excel) | #337 | spec-en-2 S-20; spec-en-1 seller tasks |

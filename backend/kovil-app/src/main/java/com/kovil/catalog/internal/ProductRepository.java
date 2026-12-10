@@ -254,6 +254,16 @@ class ProductRepository {
     }
   }
 
+  /** Cosmetics-only fields; null leaves the column empty. */
+  void setCosmetics(long productId, Integer shelfLifeMonths, String responsibleSeller) {
+    jdbc.sql(
+            "UPDATE products SET shelf_life_months = :shelf, responsible_seller = :seller WHERE id = :id")
+        .param("id", productId)
+        .param("shelf", shelfLifeMonths)
+        .param("seller", responsibleSeller)
+        .update();
+  }
+
   void replaceImages(long productId, List<String> urls) {
     jdbc.sql("DELETE FROM product_images WHERE product_id = :id").param("id", productId).update();
     int sort = 0;

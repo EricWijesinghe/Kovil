@@ -180,7 +180,15 @@ public final class CatalogDtos {
       String originCountry,
       List<VariantDraft> variants,
       List<SizeRow> sizeChart,
-      List<String> images) {}
+      List<String> images,
+      Integer shelfLifeMonths,
+      String responsibleSeller) {}
+
+  /** One failed spreadsheet cell; {@code row} is the 1-based spreadsheet row. */
+  public record BulkRowError(int row, String field, String message) {}
+
+  /** Bulk upload outcome: nothing is created unless {@code errors} is empty. */
+  public record BulkUploadResult(List<UUID> created, List<BulkRowError> errors) {}
 
   public record ProductPatch(
       String title,

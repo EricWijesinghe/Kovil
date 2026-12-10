@@ -832,6 +832,58 @@ paths:
                 $ref: '#/components/schemas/Problem'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/seller/products/bulk/template:
+    get:
+      operationId: downloadSellerProductTemplate
+      summary: Excel template (.xlsx) for bulk product registration
+      x-permission: seller:product:write
+      tags:
+      - seller
+      responses:
+        '200':
+          description: Workbook with the product sheet and a guide sheet
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        default:
+          $ref: '#/components/responses/Problem'
+  /v1/seller/products/bulk:
+    post:
+      operationId: uploadSellerProductBulk
+      summary: Bulk-create DRAFT products from a filled template; all-or-nothing
+      x-permission: seller:product:write
+      tags:
+      - seller
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+              - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: .xlsx workbook, max 1 MB
+      responses:
+        '201':
+          description: All rows valid; DRAFT products created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkUploadResult'
+        '422':
+          description: One or more rows invalid; nothing created (errors listed)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkUploadResult'
+        default:
+          $ref: '#/components/responses/Problem'
   /v1/seller/products/{id}/submit:
     parameters:
     - $ref: '#/components/parameters/Id'
@@ -7892,6 +7944,41 @@ components:
           items:
             type: string
             format: uri
+        shelfLifeMonths:
+          type: integer
+          minimum: 0
+          maximum: 120
+          description: Cosmetics only. Minimum remaining shelf life at sale, in months.
+        responsibleSeller:
+          type: string
+          maxLength: 100
+          description: Cosmetics only. Responsible seller (책임판매업자).
+    BulkUploadResult:
+      type: object
+      required:
+      - created
+      - errors
+      properties:
+        created:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+        errors:
+          type: array
+          items:
+            type: object
+            required:
+            - row
+            - field
+            - message
+            properties:
+              row:
+                type: integer
+                description: 1-based spreadsheet row
+              field:
+                type: string
+              message:
+                type: string
     SellerProductPatch:
       type: object
       additionalProperties: false
