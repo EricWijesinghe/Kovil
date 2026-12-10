@@ -1,3 +1,24 @@
+import { SellerApiError } from "./apiError";
+
+/** openapi SellerTermsConsent: current terms version and whether the caller has accepted it. */
+export interface SellerTermsConsent {
+  readonly termsVersion: string;
+  readonly accepted: boolean;
+}
+
+/** Fails closed: any body that does not match the contract shape yields null. */
+export function parseSellerTermsConsent(body: unknown): SellerTermsConsent | null {
+  if (typeof body !== "object" || body === null) return null;
+  const record = body as Record<string, unknown>;
+  if (typeof record.termsVersion !== "string" || typeof record.accepted !== "boolean") return null;
+  return { termsVersion: record.termsVersion, accepted: record.accepted };
+}
+
+/** 401/403 on the consent GET means the session is no longer valid, not that the terms request failed. */
+export function isAuthFailure(error: unknown): boolean {
+  return error instanceof SellerApiError && (error.status === 401 || error.status === 403);
+}
+
 /** Consent query state as the shell sees it; `loading` covers both pending and not-yet-fetched. */
 export type ConsentState =
   | { readonly status: "loading" }

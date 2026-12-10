@@ -1,19 +1,25 @@
+import { useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { acceptSellerTermsConsent, getSellerTermsConsent, type SellerTermsConsent } from "./api";
+import { acceptSellerTermsConsent, getSellerTermsConsent } from "./api";
 import { useAuth } from "./auth";
 import { isSeller, type SellerSession } from "./session";
-import type { ConsentState } from "./termsRules";
+import { isAuthFailure, type ConsentState, type SellerTermsConsent } from "./termsRules";
 
 const consentKey = (session: SellerSession | null) => ["seller", "terms", "consent", session?.me.id] as const;
 
-/** Only sellers have terms to accept; the query stays disabled for applicants. */
+/** Only sellers have terms to accept; the query stays disabled for applicants. A 401/403 ends the session. */
 export function useTermsConsent() {
-  const { session } = useAuth();
-  return useQuery({
+  const { session, signOut } = useAuth();
+  const query = useQuery({
     queryKey: consentKey(session),
     queryFn: () => getSellerTermsConsent(session!),
     enabled: session !== null && isSeller(session),
   });
+  const authFailed = isAuthFailure(query.error);
+  useEffect(() => {
+    if (authFailed) signOut();
+  }, [authFailed, signOut]);
+  return query;
 }
 
 /** Maps the query result onto the gate input; pending and not-yet-fetched both count as loading. */

@@ -1,6 +1,7 @@
 import { API_BASE } from "./config";
 import { SellerApiError } from "./apiError";
 import type { SellerSession } from "./session";
+import { parseSellerTermsConsent, type SellerTermsConsent } from "./termsRules";
 
 export { SellerApiError };
 
@@ -107,14 +108,12 @@ export function getSellerDashboardSummary(session: SellerSession): Promise<Selle
   return sellerRequest<SellerDashboardSummary>(session, "/v1/seller/dashboard/summary");
 }
 
-/** openapi SellerTermsConsent: current terms version and whether the caller has accepted it. */
-export interface SellerTermsConsent {
-  readonly termsVersion: string;
-  readonly accepted: boolean;
-}
+export type { SellerTermsConsent } from "./termsRules";
 
-export function getSellerTermsConsent(session: SellerSession): Promise<SellerTermsConsent> {
-  return sellerRequest<SellerTermsConsent>(session, "/v1/seller/terms/consent");
+export async function getSellerTermsConsent(session: SellerSession): Promise<SellerTermsConsent> {
+  const parsed = parseSellerTermsConsent(await sellerRequest<unknown>(session, "/v1/seller/terms/consent"));
+  if (parsed === null) throw new Error("INVALID_TERMS_CONSENT");
+  return parsed;
 }
 
 /** Stale version or requiredAccepted=false is refused with 400 VALIDATION_FAILED; repeat calls are no-ops. */

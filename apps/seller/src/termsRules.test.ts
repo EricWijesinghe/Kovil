@@ -1,5 +1,32 @@
 import { describe, expect, it } from "vitest";
-import { EMPTY_CHECKS, decideSellerGate, requiredChecked, toggleCheck } from "./termsRules";
+import { SellerApiError } from "./apiError";
+import { EMPTY_CHECKS, decideSellerGate, isAuthFailure, parseSellerTermsConsent, requiredChecked, toggleCheck } from "./termsRules";
+
+describe("parseSellerTermsConsent", () => {
+  it("accepts a body that matches the contract", () => {
+    expect(parseSellerTermsConsent({ termsVersion: "2026-12-seller-v1", accepted: false })).toEqual({
+      termsVersion: "2026-12-seller-v1",
+      accepted: false,
+    });
+  });
+
+  it("fails closed on null, missing fields, or wrong types", () => {
+    expect(parseSellerTermsConsent(null)).toBeNull();
+    expect(parseSellerTermsConsent({ termsVersion: "v1" })).toBeNull();
+    expect(parseSellerTermsConsent({ termsVersion: "v1", accepted: "true" })).toBeNull();
+    expect(parseSellerTermsConsent({ termsVersion: 1, accepted: true })).toBeNull();
+  });
+});
+
+describe("isAuthFailure", () => {
+  it("is true only for 401 and 403 API errors", () => {
+    expect(isAuthFailure(new SellerApiError(401, "UNAUTHORIZED"))).toBe(true);
+    expect(isAuthFailure(new SellerApiError(403, "FORBIDDEN"))).toBe(true);
+    expect(isAuthFailure(new SellerApiError(500, "INTERNAL"))).toBe(false);
+    expect(isAuthFailure(new Error("network"))).toBe(false);
+    expect(isAuthFailure(null)).toBe(false);
+  });
+});
 
 describe("decideSellerGate", () => {
   it("sends applicants to the status page regardless of consent", () => {
