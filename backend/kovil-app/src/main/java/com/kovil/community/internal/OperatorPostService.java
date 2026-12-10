@@ -20,7 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Seed posts written by the KOVIL operator account (A-21). Creation reuses the member post rules
- * (kind, product tags, rate limit). The account is seeded by migration V10296 and is not a login.
+ * (kind, product tags, rate limit). The account is seeded by migration V10359 and is not a login.
  */
 @Service
 public class OperatorPostService {
