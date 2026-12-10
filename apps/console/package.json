@@ -9,7 +9,6 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "build:demo": "VITE_DEMO=1 VITE_API_BASE_URL=https://demo.invalid vite build --mode demo",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "lint": "eslint ."

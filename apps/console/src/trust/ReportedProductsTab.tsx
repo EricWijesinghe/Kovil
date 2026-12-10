@@ -1,31 +1,34 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
 import { api } from "../api/instance";
 import { errorMessage } from "../api/errors";
 import { t } from "../i18n/useT";
-import { localDay, PRODUCT_TAKEDOWN_REASONS, type ProductTakedownReason } from "../ops/productDeleteRules";
-import { Button, Failed, Loading, Muted, TextArea } from "../ui/primitives";
-import { canRemoveProduct, groupOpenProductReports, type ProductReportGroup } from "./trustRules";
+import { localDay } from "../ops/productDeleteRules";
+import { DeleteProductButton } from "../ops/DeleteProductButton";
+import { Button, Failed, Loading, Muted } from "../ui/primitives";
+import { groupOpenProductReports, type ProductReportGroup } from "./trustRules";
 import { trustApi } from "./trustApi";
+
+/** Open product reports; shared by the tab and its count on the products screen. */
+export const reportedProductsQuery = { queryKey: ["trust-reports"], queryFn: () => trustApi.reports() } as const;
 
 /** "Reported products" tab of the products screen: open product reports, grouped per product. */
 export function ReportedProductsTab() {
-  const q = useQuery({ queryKey: ["trust-reports"], queryFn: () => trustApi.reports() });
+  const q = useQuery(reportedProductsQuery);
   if (q.isPending) return <Loading label={t("c.loading")} />;
   if (q.isError) return <Failed message={errorMessage(q.error)} retryLabel={t("c.retry")} onRetry={() => void q.refetch()} />;
   const groups = groupOpenProductReports(q.data);
   if (groups.length === 0) return <Muted>{t("review.reportedEmpty")}</Muted>;
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto rounded-xl border border-hairline bg-white">
       <table className="w-full text-sm">
-        <thead>
-          <tr className="text-left text-dim">
-            <th scope="col">{t("review.reportedAt")}</th>
-            <th scope="col">{t("review.product")}</th>
-            <th scope="col">{t("review.seller")}</th>
-            <th scope="col">{t("review.reasons")}</th>
-            <th scope="col">{t("review.reportCount")}</th>
-            <th scope="col">{t("review.decide")}</th>
+        <thead className="bg-black/[0.03] text-left text-dim">
+          <tr>
+            <th scope="col" className="px-4 py-3 font-medium">{t("review.reportedAt")}</th>
+            <th scope="col" className="px-4 py-3 font-medium">{t("review.product")}</th>
+            <th scope="col" className="px-4 py-3 font-medium">{t("review.seller")}</th>
+            <th scope="col" className="px-4 py-3 font-medium">{t("review.reasons")}</th>
+            <th scope="col" className="px-4 py-3 text-right font-medium">{t("review.reportCount")}</th>
+            <th scope="col" className="px-4 py-3"><span className="sr-only">{t("review.decide")}</span></th>
           </tr>
         </thead>
         <tbody>
@@ -38,52 +41,40 @@ export function ReportedProductsTab() {
   );
 }
 
+/** Keep clears the open reports (DISMISS); delete opens the audited takedown modal. */
 function ReportedProductRow({ group }: { group: ProductReportGroup }) {
   const qc = useQueryClient();
-  const [takedownReason, setTakedownReason] = useState<ProductTakedownReason | "">("");
-  const [note, setNote] = useState("");
   const product = useQuery({ queryKey: ["review", group.targetPublicId], queryFn: () => api.reviewDetail(group.targetPublicId) });
-  const decide = useMutation({
-    mutationFn: async (action: "keep" | "remove") => {
-      for (const id of group.reportIds) {
-        if (action === "keep") await trustApi.decideReport(id, { decision: "DISMISS" });
-        else await trustApi.decideReport(id, { decision: "ACTION", kind: "LISTING_REMOVAL", reason: note.trim(), takedownReason });
-      }
+  const keep = useMutation({
+    mutationFn: async () => {
+      for (const id of group.reportIds) await trustApi.decideReport(id, { decision: "DISMISS" });
     },
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: ["trust-reports"] });
-      await qc.invalidateQueries({ queryKey: ["review"] });
       await qc.invalidateQueries({ queryKey: ["kpis"] });
     },
   });
   const p = product.data;
+  const title = p?.title ?? (product.isError ? t("review.loadFailed") : group.targetPublicId.slice(0, 8));
+  const seller = p?.shopName ?? "—";
   return (
-    <tr className="align-top">
-      <td className="tabular-nums">{localDay(new Date(group.firstReportedAt))}</td>
-      <td>
-        <div className="flex items-center gap-2">
-          {p?.images[0] ? <img src={p.images[0]} alt="" loading="lazy" className="size-12 rounded object-cover" /> : null}
-          <span>{p?.title ?? (product.isError ? t("review.loadFailed") : group.targetPublicId.slice(0, 8))}</span>
+    <tr className="border-t border-hairline align-middle">
+      <td className="px-4 py-3 tabular-nums">{localDay(new Date(group.firstReportedAt))}</td>
+      <td className="px-4 py-3">
+        <div className="flex items-center gap-3">
+          {p?.images[0] ? <img src={p.images[0]} alt="" loading="lazy" className="size-12 rounded object-cover" /> : <span className="size-12 rounded bg-black/[0.05]" />}
+          <span>{title}</span>
         </div>
       </td>
-      <td>{p?.shopName ?? ""}</td>
-      <td>{group.reasons.map((r) => t(`trust.reasonCode.${r}`)).join(", ")}</td>
-      <td className="tabular-nums">{group.reportIds.length}</td>
-      <td>
-        <div className="flex flex-col gap-2">
-          <select aria-label={t("review.takedownReason")} value={takedownReason} onChange={(e) => setTakedownReason(e.target.value as ProductTakedownReason | "")} className="rounded bg-black/[0.05] p-2">
-            <option value="">—</option>
-            {PRODUCT_TAKEDOWN_REASONS.map((r) => <option key={r} value={r}>{t(`productDelete.reasons.${r}`)}</option>)}
-          </select>
-          <TextArea label={t("review.note")} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
-          <div className="flex flex-wrap gap-2">
-            <Button variant="ghost" disabled={decide.isPending} onClick={() => decide.mutate("keep")}>{t("review.keep")}</Button>
-            <Button variant="danger" disabled={decide.isPending || !canRemoveProduct(takedownReason, note)} onClick={() => decide.mutate("remove")}>
-              {t("review.remove")}
-            </Button>
-          </div>
-          {decide.isError ? <Failed message={errorMessage(decide.error)} retryLabel={t("c.retry")} onRetry={() => decide.reset()} /> : null}
+      <td className="px-4 py-3">{seller}</td>
+      <td className="px-4 py-3">{group.reasons.map((r) => t(`trust.reasonCode.${r}`)).join(", ")}</td>
+      <td className="px-4 py-3 text-right tabular-nums">{group.reportIds.length}</td>
+      <td className="px-4 py-3">
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button variant="ghost" className="h-8 px-3" disabled={keep.isPending} onClick={() => keep.mutate()}>{t("review.keep")}</Button>
+          <DeleteProductButton className="h-8 px-3" productId={group.targetPublicId} title={p?.title} seller={p?.shopName} />
         </div>
+        {keep.isError ? <Failed message={errorMessage(keep.error)} retryLabel={t("c.retry")} onRetry={() => keep.reset()} /> : null}
       </td>
     </tr>
   );

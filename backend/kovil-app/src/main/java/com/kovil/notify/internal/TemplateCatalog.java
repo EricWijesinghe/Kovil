@@ -48,12 +48,18 @@ final class TemplateCatalog {
     map.put(TemplateKey.ORDER_PLACED, new Template("주문이 접수되었습니다", "주문번호 {orderNo}"));
     map.put(
         TemplateKey.SELLER_NEW_ORDER, new Template("새 주문이 들어왔습니다", "주문 {orderNo} 주문 확인이 필요합니다"));
+    map.put(
+        TemplateKey.FEE_RATE_NOTICE,
+        new Template("수수료 변경 예고", "{date}부터 수수료율이 {rate}로 변경됩니다. 그 전 주문은 기존 수수료율로 정산됩니다"));
     map.put(TemplateKey.ORDER_RECEIPT, new Template("결제 영수증", "주문 {orderNo} 결제 영수증입니다 ({method})"));
     map.put(
         TemplateKey.PAYMENT_CONFIRMED, new Template("결제가 완료되었습니다", "주문 {orderNo} 결제 금액 {amount}원"));
     map.put(
         TemplateKey.ORDER_SHIPPED, new Template("상품이 발송되었습니다", "주문 {orderNo} 운송장 {trackingNo}"));
     map.put(TemplateKey.ORDER_DELIVERED, new Template("배송이 완료되었습니다", "주문 {orderNo} 배송이 완료되었습니다"));
+    map.put(
+        TemplateKey.PURCHASE_AUTO_CONFIRMED,
+        new Template("구매가 자동 확정되었습니다", "주문 {orderNo} 구매가 자동 확정되었습니다. 교환·반품은 어렵습니다"));
     map.put(
         TemplateKey.PRICE_PROTECTION_AVAILABLE,
         new Template("가격이 내려갔습니다", "구매하신 상품 {productId}의 가격이 내려갔습니다. 차액을 적립금으로 받으실 수 있습니다"));
@@ -85,6 +91,11 @@ final class TemplateCatalog {
     map.put(
         TemplateKey.COMMISSION_CHANGED,
         new Template("[코빌] 판매 수수료 변경 안내", "판매 수수료가 {rate}%로 변경됩니다. 적용일: {effectiveFrom}"));
+    map.put(
+        TemplateKey.PAYMENT_FEE_CHANGED,
+        new Template(
+            "[코빌] 결제 수수료 변경 안내",
+            "{method} 결제 수수료가 {rate}%로 변경됩니다. 적용일: {effectiveFrom}. 적용일 이전 주문은 기존 요율로 정산돼요"));
     return Map.copyOf(map);
   }
 
@@ -94,6 +105,11 @@ final class TemplateCatalog {
     map.put(
         TemplateKey.SELLER_NEW_ORDER,
         new Template("New order", "Order {orderNo} is waiting for your confirmation"));
+    map.put(
+        TemplateKey.FEE_RATE_NOTICE,
+        new Template(
+            "Commission rate change notice",
+            "The fee rate changes to {rate} from {date}. Orders placed before that date keep the current rate"));
     map.put(
         TemplateKey.ORDER_RECEIPT,
         new Template("Payment receipt", "Receipt for order {orderNo}, paid by {method}"));
@@ -106,6 +122,11 @@ final class TemplateCatalog {
     map.put(
         TemplateKey.ORDER_DELIVERED,
         new Template("Your order was delivered", "Order {orderNo} has been delivered"));
+    map.put(
+        TemplateKey.PURCHASE_AUTO_CONFIRMED,
+        new Template(
+            "Your purchase was confirmed",
+            "Order {orderNo} was confirmed automatically 7 days after delivery. Exchanges and returns are no longer possible"));
     map.put(
         TemplateKey.PRICE_PROTECTION_AVAILABLE,
         new Template(
@@ -154,6 +175,11 @@ final class TemplateCatalog {
         new Template(
             "[Kovil] Sales commission change",
             "Your sales commission changes to {rate}%. Effective: {effectiveFrom}"));
+    map.put(
+        TemplateKey.PAYMENT_FEE_CHANGED,
+        new Template(
+            "[Kovil] Payment fee change",
+            "The {method} payment fee changes to {rate}%. Effective: {effectiveFrom}. Orders before that date keep the previous rate."));
     return Map.copyOf(map);
   }
 }

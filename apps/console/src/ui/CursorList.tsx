@@ -10,10 +10,12 @@ interface Props<T> {
   fetchPage: (cursor: string | undefined) => Promise<Page<T>>;
   renderItem: (item: T) => ReactNode;
   emptyLabel: string;
+  /** Container classes; default is a single column. */
+  listClassName?: string;
 }
 
 /** Cursor-paginated list (ADR-004: ?cursor=&limit=). */
-export function CursorList<T>({ queryKey, fetchPage, renderItem, emptyLabel }: Props<T>) {
+export function CursorList<T>({ queryKey, fetchPage, renderItem, emptyLabel, listClassName = "flex flex-col gap-3" }: Props<T>) {
   const q = useInfiniteQuery({
     queryKey,
     queryFn: ({ pageParam }) => fetchPage(pageParam),
@@ -37,7 +39,7 @@ export function CursorList<T>({ queryKey, fetchPage, renderItem, emptyLabel }: P
     );
   }
   return (
-    <div className="flex flex-col gap-3">
+    <div className={listClassName}>
       {loaded.map((item, i) => (
         <div key={i}>{renderItem(item)}</div>
       ))}

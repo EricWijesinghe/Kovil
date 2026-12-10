@@ -1,6 +1,5 @@
 import type { ConsoleEnv } from "../config/env";
 import { getAccessToken, renewAccessToken } from "../auth/staffToken";
-import { transport } from "./transport";
 
 /** RFC 9457 problem details. `code` is the stable machine identifier. */
 export class ApiError extends Error {
@@ -38,7 +37,7 @@ const canRenew = (path: string): boolean => !path.startsWith("/v1/admin/auth/");
  * Bearer access token from memory on every call; `credentials: include` carries the HttpOnly refresh
  * cookie for renewal. A 401 on a session route renews once and retries. Idempotency keys are added by the caller for money routes.
  */
-export function createApiClient(env: Pick<ConsoleEnv, "apiBase">, lang: string, fetchFn: typeof fetch = transport): ApiClient {
+export function createApiClient(env: Pick<ConsoleEnv, "apiBase">, lang: string, fetchFn: typeof fetch = fetch): ApiClient {
   const send = (method: string, path: string, body?: unknown, extra?: Record<string, string>) => {
     const token = getAccessToken();
     return fetchFn(`${env.apiBase}${path}`, {

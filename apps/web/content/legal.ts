@@ -105,8 +105,8 @@ const PRIVACY: LegalDoc = {
 };
 
 const REFUND: LegalDoc = {
-  version: "2026.12-v1",
-  effectiveDate: "2026-12-08",
+  version: "2026.12-v2",
+  effectiveDate: "2026-12-09",
   title: { ko: "청약철회 · 환불 정책", en: "Withdrawal and Refund Policy" },
   blocks: {
     ko: [
@@ -116,6 +116,7 @@ const REFUND: LegalDoc = {
       p("이용자의 책임으로 상품이 훼손되거나 사용·착용하여 재판매가 어려운 경우, 시간이 지나 재판매가 곤란한 경우, 맞춤 제작 상품 등은 법령에 따라 철회가 제한될 수 있습니다."),
       h("3. 환불 절차"),
       p("철회 또는 환불은 주문 상세에서 신청합니다. 환불은 결제 수단별 결제대행사의 정책에 따라 처리됩니다."),
+      p("환불 금액은 실제 결제 금액에 비례해 계산되며, 쿠폰은 환불되지 않습니다."),
       h("4. 판매자 정책"),
       p("판매자가 별도로 정한 반품·교환 조건이 있으면 상품 상세에 표시되며, 법령에 반하는 조건은 적용되지 않습니다."),
       h("5. 회사의 역할"),
@@ -130,6 +131,7 @@ const REFUND: LegalDoc = {
       p("Withdrawal may be limited where the product is damaged or used by you, cannot be resold, or is custom-made, as provided by law."),
       h("3. Refund process"),
       p("Request withdrawal or refund from order details. Refunds follow the policy of the payment provider for your payment method."),
+      p("Refunds are proportional to the amount you paid. Coupons are not returned."),
       h("4. Seller policy"),
       p("Seller return or exchange terms are shown on the product page. Terms that conflict with law do not apply."),
       h("5. Role of the Company"),

@@ -21,7 +21,7 @@ CSP is enforced, not report-only. It allows `'unsafe-inline'` for script and sty
 
 ## API (Spring)
 
-- CORS: exact-origin allowlist `kovil.cors.allowed-origins` (default: kovilstyle.com, www., app., console.). No wildcard, no credentials. Covered by `CorsAllowlistTest`.
+- CORS: exact-origin allowlist `kovil.cors.allowed-origins` (default: kovilstyle.com, www., app., console., seller.). No wildcard, no credentials. Covered by `CorsAllowlistTest`.
 - Auth is bearer JWT, CSRF disabled, session STATELESS, no auth cookies set. Cookie flags (`Secure`, `HttpOnly`, `SameSite`) therefore have no surface today; re-check if a cookie flow is added.
 - Actuator: only `health` (with probes) is exposed. `env`, `metrics` and the rest are not exposed and not anonymous (`PublicRoutesTest`).
 - Rate limiting in app: auth, OTP, refresh, step-up, and others via `RateLimiter`. Payments and orders have no app-level limiter; the edge rules above are the current control.

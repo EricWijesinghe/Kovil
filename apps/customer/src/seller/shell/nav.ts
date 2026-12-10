@@ -47,12 +47,14 @@ export const SELLER_NAV: readonly SellerNavGroup[] = [
     titleKey: "sellerShell.group.orders",
     items: [
       { path: "orders", labelKey: "order.sellerOrders" },
+      { path: "orders/cancel-requests", labelKey: "sellerCancel.title" },
       { path: "returns", labelKey: "sellerOps.returns.title" },
     ],
   },
   {
     titleKey: "sellerShell.group.chatClaims",
     items: [
+      { path: "chat", labelKey: "sellerChat.threads" },
       { path: "qna", labelKey: "qna.title" },
       { path: "reviews", labelKey: "sellerOps.reviews.title" },
     ],
@@ -60,8 +62,10 @@ export const SELLER_NAV: readonly SellerNavGroup[] = [
   {
     titleKey: "sellerShell.group.revenue",
     items: [
+      { path: "money/sales", labelKey: "sellerSales.title" },
       { path: "money", labelKey: "sellerMoney.title" },
       { path: "money/status", labelKey: "sellerMoney.openStatus" },
+      { path: "notices", labelKey: "sellerNotices.title" },
     ],
   },
 ];

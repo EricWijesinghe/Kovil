@@ -1,0 +1,35 @@
+{
+  "body": {
+    "items": [
+      {
+        "id": "01938a00-0000-7000-8000-0000000000c1",
+        "slug": "women",
+        "name": "Women",
+        "icon": null,
+        "children": []
+      },
+      {
+        "id": "01938a00-0000-7000-8000-0000000000c2",
+        "slug": "outer",
+        "name": "Outer",
+        "icon": null,
+        "children": [
+          {
+            "id": "01938a00-0000-7000-8000-0000000000c3",
+            "slug": "coats",
+            "name": "Coats",
+            "icon": null,
+            "children": []
+          },
+          {
+            "id": "01938a00-0000-7000-8000-0000000000c4",
+            "slug": "jackets",
+            "name": "Jackets",
+            "icon": null,
+            "children": []
+          }
+        ]
+      }
+    ]
+  }
+}

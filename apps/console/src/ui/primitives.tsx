@@ -24,9 +24,11 @@ export function Button({
   variant = "primary",
   className = "",
   ...rest
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "danger" | "ghost" | "trust" }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "danger" | "ghost" | "trust" | "accent" }) {
   const look = {
     primary: "bg-action text-white hover:brightness-125",
+    /** Pink is reserved for coupon, discount and pay actions (owner rule). */
+    accent: "bg-brand text-white hover:brightness-110",
     danger: "bg-danger text-white hover:brightness-110",
     trust: "bg-trust text-white hover:brightness-125",
     ghost: "border border-[#cccccc] bg-white text-ink hover:bg-black/[0.03]",
@@ -65,6 +67,20 @@ export function PageTitle({ children, aside }: { children: ReactNode; aside?: Re
       <h1 className="text-xl font-semibold leading-tight tracking-tight">{children}</h1>
       {aside}
     </header>
+  );
+}
+
+/** Prototype .ptb underline tabs: the active tab gets a 2px ink rule; no fills. */
+export function TabBar<K extends string>({ label, items, value, onChange }: { label: string; items: readonly { key: K; text: string }[]; value: K; onChange: (key: K) => void }) {
+  return (
+    <div role="tablist" aria-label={label} className="mb-4 flex flex-wrap gap-1 border-b border-[#e5e5e5]">
+      {items.map((item) => (
+        <button key={item.key} type="button" role="tab" aria-selected={item.key === value} onClick={() => onChange(item.key)}
+          className={`-mb-px border-b-2 px-3.5 py-2.5 text-sm ${item.key === value ? "border-ink font-bold text-ink" : "border-transparent text-[#777777]"}`}>
+          {item.text}
+        </button>
+      ))}
+    </div>
   );
 }
 

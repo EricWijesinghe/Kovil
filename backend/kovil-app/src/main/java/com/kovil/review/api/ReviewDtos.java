@@ -54,10 +54,14 @@ public final class ReviewDtos {
       boolean bodyOptIn,
       @Size(max = 100) String title,
       @Size(max = 2000) String body,
-      @Size(max = 5) List<@NotBlank @Size(max = 300) String> mediaKeys) {
+      @Size(max = 5) List<@NotBlank @Size(max = 300) String> mediaKeys,
+      /** Reviewer's usual size for the product's category, snapshot from the fit profile. */
+      @Size(max = 20) String usualSize) {
 
     public ReviewRequest {
       mediaKeys = mediaKeys == null ? List.of() : List.copyOf(mediaKeys);
+      // Usual size is body info like height and weight: kept only with the opt-in.
+      usualSize = bodyOptIn && usualSize != null && !usualSize.isBlank() ? usualSize.strip() : null;
     }
   }
 
@@ -76,7 +80,9 @@ public final class ReviewDtos {
       String sellerReply,
       Instant sellerReplyAt,
       Instant createdAt,
-      Instant updatedAt) {}
+      Instant updatedAt,
+      String usualSize,
+      boolean pointsRewarded) {}
 
   public record FitDistribution(long small, long trueToSize, long large) {}
 

@@ -36,6 +36,17 @@ export function validateCouponForm(f: CouponForm): string[] {
   return errors;
 }
 
+const MS_PER_DAY = 86_400_000;
+
+/** Relative validity (A-11 "issued + 30 days"): end = start + days, as a datetime-local value. */
+export function endsAtFromStart(startsAt: string, days: number): string {
+  const start = new Date(startsAt);
+  if (Number.isNaN(start.getTime())) return "";
+  const end = new Date(start.getTime() + days * MS_PER_DAY);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${end.getFullYear()}-${pad(end.getMonth() + 1)}-${pad(end.getDate())}T${pad(end.getHours())}:${pad(end.getMinutes())}`;
+}
+
 /** Converts a validated form to the API body. Blank optional fields are omitted, not sent as 0. */
 export function toCreateRequest(f: CouponForm): CreateCouponRequest {
   const body: CreateCouponRequest = {

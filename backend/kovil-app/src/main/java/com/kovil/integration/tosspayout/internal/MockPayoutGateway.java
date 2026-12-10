@@ -1,10 +1,10 @@
 package com.kovil.integration.tosspayout.internal;
 
 import com.kovil.settlement.api.PayoutGateway;
+import com.kovil.shared.config.NonProdAdapters;
 import java.util.UUID;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.env.Environment;
-import org.springframework.core.env.Profiles;
 import org.springframework.stereotype.Component;
 
 /**
@@ -16,9 +16,7 @@ import org.springframework.stereotype.Component;
 class MockPayoutGateway implements PayoutGateway {
 
   MockPayoutGateway(Environment environment) {
-    if (environment.acceptsProfiles(Profiles.of("prod"))) {
-      throw new IllegalStateException("mock payout provider is not allowed in prod");
-    }
+    NonProdAdapters.refuseInProd(environment, "mock payout provider");
   }
 
   @Override
