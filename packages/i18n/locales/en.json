@@ -3225,6 +3225,26 @@
       "error": "Email or password is incorrect.",
       "notSeller": "This account does not have a seller role."
     },
+    "terms": {
+      "title": "Your seller account is approved",
+      "subtitle": "Agree to the terms to start listing products right away.",
+      "rows": {
+        "sellerTerms": "[Required] Seller terms of use",
+        "feeNotice": "[Required] Fee notice: sales commission 3% per category; payment fees at actual PG cost per payment method (overseas cards 3.4% · domestic cards 2.2% · bank transfer 1.5%)",
+        "personalData": "[Required] Consent to entrust personal data processing",
+        "marketing": "[Optional] Receive seller education and promotion emails"
+      },
+      "viewTerms": "View",
+      "viewUnavailable": "The full terms text is not available yet.",
+      "requiredHint": "Agree to all required items to continue.",
+      "start": "Agree and start",
+      "saveError": "We could not save your consent. Please try again.",
+      "alreadyAccepted": "You have already agreed to the terms.",
+      "goToday": "Go to today's tasks",
+      "loading": "Loading your terms status.",
+      "loadError": "We could not load your terms status.",
+      "retry": "Try again"
+    },
     "today": {
       "title": "Today's to-do",
       "kpi": {

@@ -107,6 +107,24 @@ export function getSellerDashboardSummary(session: SellerSession): Promise<Selle
   return sellerRequest<SellerDashboardSummary>(session, "/v1/seller/dashboard/summary");
 }
 
+/** openapi SellerTermsConsent: current terms version and whether the caller has accepted it. */
+export interface SellerTermsConsent {
+  readonly termsVersion: string;
+  readonly accepted: boolean;
+}
+
+export function getSellerTermsConsent(session: SellerSession): Promise<SellerTermsConsent> {
+  return sellerRequest<SellerTermsConsent>(session, "/v1/seller/terms/consent");
+}
+
+/** Stale version or requiredAccepted=false is refused with 400 VALIDATION_FAILED; repeat calls are no-ops. */
+export function acceptSellerTermsConsent(session: SellerSession, termsVersion: string): Promise<void> {
+  return sellerRequest<void>(session, "/v1/seller/terms/consent", {
+    method: "POST",
+    body: { termsVersion, requiredAccepted: true },
+  });
+}
+
 export interface RequestInit {
   readonly method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   readonly body?: unknown;
