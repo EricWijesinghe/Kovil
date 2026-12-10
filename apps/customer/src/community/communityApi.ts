@@ -18,6 +18,8 @@ export interface CommunityPost {
   body: string;
   /** Author language when the body was machine-translated for the viewer, otherwise null. */
   translatedFrom: string | null;
+  /** The author's text when body is a translation; null otherwise. */
+  originalBody: string | null;
   photoUrl: string | null;
   products: ProductTag[];
   likeCount: number;
@@ -50,6 +52,10 @@ const query = (pairs: Record<string, string | null | undefined>) => {
   return qs ? `?${qs}` : "";
 };
 
+/** OOTD posts tagged with a product, for the product detail page. Guests pass a null token. `lang` is the reader's language for translation. */
+export const listProductOotd = (productId: string, token: string | null, lang?: string, cursor?: string | null) =>
+  apiRequest<CursorPage<CommunityPost>>(`/v1/community/products/${encodeURIComponent(productId)}/ootd${query({ lang, cursor })}`, { token: token ?? undefined });
+
 /** Guests pass a null token: the feed is public, writes are not. `lang` is the reader's language for translation. */
 export const listPosts = (
   token: string | null,
@@ -63,8 +69,8 @@ export const listPosts = (
   });
 
 /** The caller's own posts, including hidden ones so moderation is visible. */
-export const listMyPosts = (token: string, cursor?: string | null) =>
-  apiRequest<CursorPage<CommunityPost>>(`/v1/community/posts/mine${query({ cursor })}`, { token });
+export const listMyPosts = (token: string, cursor?: string | null, kind?: PostKind | null) =>
+  apiRequest<CursorPage<CommunityPost>>(`/v1/community/posts/mine${query({ kind, cursor })}`, { token });
 
 export const getPost = (token: string | null, id: string, lang?: string) =>
   apiRequest<CommunityPost>(`${postPath(id)}${query({ lang })}`, { token: token ?? undefined });

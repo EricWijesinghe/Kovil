@@ -26,7 +26,7 @@ import org.springframework.transaction.event.TransactionalEventListener;
  * translate is cleared, so the reader falls back to the Korean original.
  *
  * <p>Generic per field: cosmetics ingredients reuse {@link #translateField} with their own field
- * name.
+ * name ("ingredients").
  */
 @Service
 public class ProductTranslationService {
@@ -79,6 +79,7 @@ public class ProductTranslationService {
         translateField(src.id(), lang, "title", src.title());
       }
       translateField(src.id(), lang, "description", src.description());
+      translateField(src.id(), lang, "ingredients", src.ingredients());
       translateImages(src.id(), lang);
     }
   }
@@ -129,7 +130,7 @@ public class ProductTranslationService {
   private Optional<Source> findSource(UUID publicId) {
     return jdbc.sql(
             """
-            SELECT id, title, description, source_locale,
+            SELECT id, title, description, source_locale, attrs ->> 'ingredients' AS ingredients,
               coalesce((translations -> 'en' ->> 'titleManual')::boolean, false) AS en_title_manual
             FROM products WHERE public_id = :pid
             """)
@@ -141,6 +142,7 @@ public class ProductTranslationService {
                     rs.getString("title"),
                     rs.getString("description"),
                     rs.getString("source_locale"),
+                    rs.getString("ingredients"),
                     rs.getBoolean("en_title_manual")))
         .optional();
   }
@@ -195,8 +197,16 @@ public class ProductTranslationService {
         .update();
   }
 
+  /**
+   * ingredients is the cosmetics full list from the labelling attributes; null for other products.
+   */
   record Source(
-      long id, String title, String description, String sourceLocale, boolean englishTitleManual) {}
+      long id,
+      String title,
+      String description,
+      String sourceLocale,
+      String ingredients,
+      boolean englishTitleManual) {}
 
   record Image(long id, String url) {}
 }
