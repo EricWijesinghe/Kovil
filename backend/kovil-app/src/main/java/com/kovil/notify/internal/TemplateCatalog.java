@@ -88,6 +88,8 @@ final class TemplateCatalog {
         TemplateKey.REFUND_CERTIFICATE,
         new Template("취소 확인서가 재발송되었습니다", "주문 {orderNo} 취소 승인번호 {approvalNo}, 환불 금액 {amount}원"));
     map.put(
+        TemplateKey.CHAT_ESCALATED, new Template("판매자 답변이 늦어지고 있어요", "채팅 문의를 코빌이 판매자에게 확인하고 있어요"));
+    map.put(
         TemplateKey.PRODUCT_TAKEN_DOWN,
         new Template(
             "[코빌] 상품 삭제 안내", "「{productTitle}」 상품이 삭제되었습니다. 사유: {reasonKo}. 고쳐서 다시 등록할 수 있어요"));
@@ -173,6 +175,10 @@ final class TemplateCatalog {
         new Template(
             "Shipping deadline tomorrow",
             "Order {orderNo} must ship by tomorrow. Enter the tracking number in the seller center"));
+    map.put(
+        TemplateKey.CHAT_ESCALATED,
+        new Template(
+            "The seller has not replied yet", "Kovil is contacting the seller about your chat"));
     map.put(
         TemplateKey.PRODUCT_TAKEN_DOWN,
         new Template(

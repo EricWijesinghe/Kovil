@@ -805,7 +805,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Users search; phone masked (last 4 only) */
+        /** Console accounts (roles ADMIN, DEVELOPER, STAFF); name and phone masked, email not returned */
         get: operations["listUsers"];
         put?: never;
         post?: never;
@@ -4027,7 +4027,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Search users by id, name or masked phone for support lookup */
+        /**
+         * Support search by public id, exact email or phone (blind index), or name fragment; masked
+         * @description At least 2 characters; rate-limited per caller (30 per minute); 20 hits per page at most.
+         */
         get: operations["searchSupportUsers"];
         put?: never;
         post?: never;
@@ -4044,7 +4047,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Support view of a user (orders, tickets, sanctions, consents); PII masked */
+        /** Support view of a user (orders, tickets, sanctions, consents); PII masked; every call is audit-logged */
         get: operations["getSupportUserView"];
         put?: never;
         post?: never;
@@ -4132,6 +4135,106 @@ export interface paths {
         get?: never;
         /** Replace the attributes of a seller product after schema validation */
         put: operations["putSellerProductAttributes"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/products/{id}/translations/{lang}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                lang: "en";
+            };
+            cookie?: never;
+        };
+        /** Korean source, machine text and seller edit of the product title and description */
+        get: operations["getSellerProductTranslation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Seller edit of the translated title or description; a blank value reverts to the machine text */
+        patch: operations["editSellerProductTranslation"];
+        trace?: never;
+    };
+    "/v1/seller/products/{id}/image-translations/{lang}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                lang: "en";
+            };
+            cookie?: never;
+        };
+        /** Original and translated image per product image, with status (TRANSLATED, UNAVAILABLE = needs check, SKIPPED) */
+        get: operations["listSellerImageTranslations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/products/{id}/image-translations/{lang}/{imageId}/retranslate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                lang: "en";
+                imageId: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Translate the image again, bypassing the saved result */
+        post: operations["retranslateSellerProductImage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/products/{id}/image-translations/{lang}/{imageId}/skip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                lang: "en";
+                imageId: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Do not translate this image; the buyer sees the original */
+        post: operations["skipSellerProductImageTranslation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/size-conversions/tops": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Korean top sizes to US, EU, UK and JP reference ranges (for reference only) */
+        get: operations["listSizeConversionTops"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -4864,6 +4967,8 @@ export interface components {
             name: string;
             locale: components["schemas"]["Lang"];
             roles: components["schemas"]["Role"][];
+            /** @description Optional declared nationality (ISO 3166-1 alpha-2); null when unset. Set with PUT /v1/me/nationality. */
+            nationality?: string | null;
         };
         MeUpdate: {
             name?: string;
@@ -5017,6 +5122,8 @@ export interface components {
             id: components["schemas"]["Id"];
             size: string;
             color: string;
+            /** @description Standard colour list code (black, navy, ...) when the free colour name maps to one; null otherwise */
+            colorCode?: string | null;
             stock: number;
         };
         SizeReference: {
@@ -5081,6 +5188,17 @@ export interface components {
              * @description Price at which the fee becomes free; null when the seller offers none
              */
             freeShippingMinKrw?: number | null;
+            cosmetics?: components["schemas"]["Cosmetics"];
+        };
+        /** @description Cosmetics labelling (beauty tree products with labelling attributes only) */
+        Cosmetics: {
+            /** @description Full ingredient list in the request locale (translated when available) */
+            ingredients?: string;
+            /** @description Korean original full ingredient list */
+            originalIngredients: string;
+            /** @description Expiry after opening as the seller labelled it (expiry_period attribute) */
+            expiryPeriod?: string | null;
+            manufacturer?: string | null;
         };
         SellerProductDraft: {
             title: string;
@@ -5099,11 +5217,52 @@ export interface components {
             sizeChart?: components["schemas"]["SizeRow"][];
             images?: string[];
         };
+        /** @description Standard colour link. Both null clears the colour; a free name needs a standard code. */
+        ColorChoice: {
+            /** @enum {string|null} */
+            code?: "black" | "white" | "grey" | "navy" | "beige" | "brown" | "red" | "pink" | "blue" | "green" | "yellow" | "ivory" | null;
+            name?: string | null;
+        };
+        TranslationPatch: {
+            title?: string;
+            description?: string;
+        };
+        TranslationView: {
+            lang: string;
+            titleSource: string;
+            titleAuto: string | null;
+            titleEdited: string | null;
+            descriptionSource: string | null;
+            descriptionAuto: string | null;
+            descriptionEdited: string | null;
+        };
+        ImageTranslation: {
+            /** Format: int64 */
+            imageId: number;
+            sourceUrl: string;
+            translatedUrl?: string | null;
+            /**
+             * @description TRANSLATED done, UNAVAILABLE needs check, SKIPPED not translated, null not yet translated
+             * @enum {string|null}
+             */
+            status?: "TRANSLATED" | "UNAVAILABLE" | "SKIPPED" | null;
+        };
+        SizeConversionRow: {
+            kr: string;
+            us: string;
+            eu: string;
+            uk: string;
+            jp: string;
+        };
         SellerProductPatch: {
             title?: string;
             description?: string;
             priceKrw?: components["schemas"]["Money"];
             compareAtKrw?: components["schemas"]["Money"];
+            sizeChart?: components["schemas"]["SizeRow"][];
+            /** @description Replaces the image list (absolute URLs, in order). */
+            images?: string[];
+            color?: components["schemas"]["ColorChoice"];
             variants?: {
                 size: string;
                 color: string;
@@ -5221,12 +5380,86 @@ export interface components {
             displayName: string;
             /** @description Last 4 digits only; never the full number */
             phoneMasked: string | null;
+            /** @description First character and domain only; never the full address */
+            emailMasked?: string | null;
             roles: components["schemas"]["Role"][];
             /** @enum {string} */
-            status: "ACTIVE" | "LOCKED" | "DELETED";
+            status: "ACTIVE" | "SUSPENDED" | "LOCKED" | "DELETED";
+            /** @description TOTP enrolled and confirmed */
+            twoFactorEnabled?: boolean;
+            /** @description Latest audit action of this account within 90 days */
+            lastAction?: string | null;
+            /** Format: date-time */
+            lastActionAt?: string | null;
         };
         AdminUserPage: components["schemas"]["CursorPageInfo"] & {
             items: components["schemas"]["AdminUserItem"][];
+        };
+        UserSearchHit: {
+            id: components["schemas"]["Id"];
+            /** @description Masked (first letter of each word) */
+            displayName: string;
+            /** @description Last 4 digits only */
+            phoneMasked: string | null;
+            /** @description First character and domain only */
+            emailMasked: string | null;
+            /** Format: date-time */
+            joinedAt?: string | null;
+            /** @description Orders placed by this member */
+            orderCount: number;
+        };
+        UserSearchPage: components["schemas"]["CursorPageInfo"] & {
+            items: components["schemas"]["UserSearchHit"][];
+        };
+        SupportUserView: {
+            id: components["schemas"]["Id"];
+            /** @description Masked */
+            displayName: string;
+            phoneMasked?: string | null;
+            /** @description First letter of the local part and of the domain, plus the top-level domain */
+            emailMasked?: string | null;
+            roles: components["schemas"]["Role"][];
+            /** @enum {string} */
+            status: "ACTIVE" | "SUSPENDED" | "LOCKED" | "DELETED";
+            orders: components["schemas"]["SupportOrder"][];
+            tickets: components["schemas"]["SupportTicket"][];
+            sanctions: components["schemas"]["SupportSanction"][];
+            /** @description Latest record per consent kind */
+            consents: components["schemas"]["SupportConsent"][];
+        };
+        SupportOrder: {
+            id: components["schemas"]["Id"];
+            status: string;
+            /** Format: int64 */
+            totalKrw: number;
+            /** Format: date-time */
+            placedAt: string;
+        };
+        SupportTicket: {
+            id: components["schemas"]["Id"];
+            subject: string;
+            status: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        SupportSanction: {
+            id: components["schemas"]["Id"];
+            /** @enum {string} */
+            type: "WARN" | "LISTING_REMOVAL" | "SELLING_SUSPENSION" | "ACCOUNT_SUSPENSION";
+            /** @enum {string} */
+            status: "ACTIVE" | "LIFTED";
+            reason: string;
+            /** Format: date-time */
+            issuedAt: string;
+            /** Format: date-time */
+            expiresAt?: string | null;
+        };
+        SupportConsent: {
+            /** @enum {string} */
+            purpose: "TERMS" | "PRIVACY" | "MARKETING";
+            granted: boolean;
+            /** Format: date-time */
+            recordedAt: string;
         };
         UserStatusUpdate: {
             /** @enum {string} */
@@ -5886,6 +6119,8 @@ export interface components {
             title?: string;
             body?: string;
             mediaKeys?: string[];
+            /** @description Reviewer's usual size for the category. Kept only with bodyOptIn. */
+            usualSize?: string | null;
         };
         ReviewView: {
             /** Format: uuid */
@@ -5910,6 +6145,9 @@ export interface components {
             createdAt?: string;
             /** Format: date-time */
             updatedAt?: string;
+            usualSize?: string | null;
+            /** @description True when loyalty granted points for this review. */
+            pointsRewarded?: boolean;
         };
         ReviewSummary: {
             /** @description One decimal place */
@@ -6817,7 +7055,7 @@ export interface components {
         AttributeSpec: {
             key: string;
             /** @enum {string} */
-            valueType: "TEXT" | "DATE" | "BOOL" | "ENUM" | "TEXT_LIST" | "COUNTRY";
+            valueType: "TEXT" | "LONG_TEXT" | "DATE" | "BOOL" | "ENUM" | "TEXT_LIST" | "COUNTRY";
             enumValues: string[];
             required: boolean;
             legalBasis?: string | null;
@@ -8552,7 +8790,7 @@ export interface operations {
     listUsers: {
         parameters: {
             query?: {
-                /** @description Exact match on email or phone via blind index */
+                /** @description Name fragment (at least 2 characters when given; enforced by the server) */
                 q?: string;
                 /** @description Opaque cursor from the previous page's nextCursor. */
                 cursor?: components["parameters"]["Cursor"];
@@ -14517,6 +14755,9 @@ export interface operations {
         parameters: {
             query: {
                 q: string;
+                /** @description Opaque cursor from the previous page's nextCursor. */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: number;
             };
             header?: never;
             path?: never;
@@ -14524,13 +14765,18 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Matching users with masked phone */
+            /** @description One page of masked hits */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["UserSearchPage"];
+                };
             };
+            400: components["responses"]["Problem"];
+            429: components["responses"]["Problem"];
+            default: components["responses"]["Problem"];
         };
     };
     getSupportUserView: {
@@ -14549,8 +14795,12 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["SupportUserView"];
+                };
             };
+            404: components["responses"]["Problem"];
+            default: components["responses"]["Problem"];
         };
     };
     revealSupportUserPii: {
@@ -14684,6 +14934,153 @@ export interface operations {
             };
             400: components["responses"]["Problem"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    getSellerProductTranslation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                lang: "en";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Translation view */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranslationView"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    editSellerProductTranslation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                lang: "en";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TranslationPatch"];
+            };
+        };
+        responses: {
+            /** @description Updated translation view */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranslationView"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listSellerImageTranslations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                lang: "en";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Image translations in sort order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImageTranslation"][];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    retranslateSellerProductImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                lang: "en";
+                imageId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Image translation */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImageTranslation"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    skipSellerProductImageTranslation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                lang: "en";
+                imageId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Image translation */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImageTranslation"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listSizeConversionTops: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Reference table */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SizeConversionRow"][];
+                };
+            };
         };
     };
     getBundle: {

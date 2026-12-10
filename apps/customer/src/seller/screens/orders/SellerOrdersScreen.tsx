@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 import { importSellerShipments, listMySellerOrders, markSellerOrderPreparing, markSellerOrderShipped, markSellerOrderSoldOut } from "../../../api/commerce";
 import type { SellerOrder, ShipmentImportRow } from "../../../api/commerceTypes";
-import { DEMO, USE_MOCK } from "../../../api/config";
 import { useT } from "../../../i18n";
 import { useSession } from "../../../session/SessionProvider";
 import { useSellerStrings } from "../../sellerStrings";
@@ -24,11 +23,6 @@ export function SellerOrdersScreen() {
 
   const load = () => {
     if (!token) return;
-    // Demo serves seller fixtures through the API client; only the non-demo mock stays empty.
-    if (USE_MOCK && !DEMO) {
-      setState({ status: "ready", items: [] });
-      return;
-    }
     setState({ status: "loading" });
     listMySellerOrders(token)
       .then((page) => setState({ status: "ready", items: page.items }))

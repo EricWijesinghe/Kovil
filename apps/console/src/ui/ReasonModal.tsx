@@ -35,6 +35,7 @@ export interface ReasonModalProps {
  */
 export function ReasonModal({ title, body, confirmLabel, presets = [], onConfirm, onCancel }: ReasonModalProps) {
   const [reason, setReason] = useState("");
+  const [selected, setSelected] = useState<string | null>(null);
   const dialogRef = useRef<HTMLFormElement>(null);
   const titleId = useId();
   const ready = canConfirmReason(reason);
@@ -77,9 +78,21 @@ export function ReasonModal({ title, body, confirmLabel, presets = [], onConfirm
           <h2 id={titleId} className="text-lg font-semibold">{title}</h2>
           <Muted>{body}</Muted>
           {presets.length > 0 ? (
-            <div className="flex flex-wrap gap-2">
+            <div role="radiogroup" aria-label={title} className="flex flex-col">
               {presets.map((p) => (
-                <Button key={p.label} type="button" variant="ghost" onClick={() => setReason(p.text)}>{p.label}</Button>
+                <label key={p.label} className="flex cursor-pointer items-center gap-3 border-b border-hairline py-3 text-sm last:border-b-0">
+                  <input
+                    type="radio"
+                    name={`${titleId}-preset`}
+                    checked={selected === p.label}
+                    onChange={() => {
+                      setSelected(p.label);
+                      setReason(p.text);
+                    }}
+                    className="h-4 w-4 accent-black"
+                  />
+                  {p.label}
+                </label>
               ))}
             </div>
           ) : null}

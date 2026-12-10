@@ -74,7 +74,7 @@ class ProductDraftValidatorTest {
     assertThatThrownBy(
             () ->
                 ProductDraftValidator.validatePatch(
-                    new ProductPatch(null, null, null, null, null, null, List.of("ftp://x")),
+                    new ProductPatch(null, null, null, null, null, null, null, List.of("ftp://x")),
                     1_000L,
                     null))
         .isInstanceOf(ApiException.class);
@@ -82,6 +82,7 @@ class ProductDraftValidatorTest {
             () ->
                 ProductDraftValidator.validatePatch(
                     new ProductPatch(
+                        null,
                         null,
                         null,
                         null,

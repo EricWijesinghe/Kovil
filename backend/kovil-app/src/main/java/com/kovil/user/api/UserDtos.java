@@ -15,7 +15,10 @@ public final class UserDtos {
 
   private UserDtos() {}
 
-  public record Me(UUID id, String name, String locale, List<Role> roles) {}
+  /** nationality is the declared ISO alpha-2 code, null when unset. */
+  public record Me(UUID id, String name, String locale, List<Role> roles, String nationality) {}
+
+  public record NationalityUpdate(@Size(max = 8) String nationality) {}
 
   public record MeUpdate(@NotBlank @Size(max = 100) String name) {}
 
@@ -29,11 +32,12 @@ public final class UserDtos {
 
   public record ContactReveal(String email, String phone) {}
 
-  public static Me toMe(UserAccount account) {
+  public static Me toMe(UserAccount account, String nationality) {
     return new Me(
         account.publicId(),
         account.displayName(),
         account.locale(),
-        account.roles().stream().sorted().toList());
+        account.roles().stream().sorted().toList(),
+        nationality);
   }
 }

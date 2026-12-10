@@ -108,7 +108,7 @@ export function sparklineSvg(values: number[], stroke: string, width = 240, heig
   ].join("");
 }
 
-/** Data URI for expo-image, same pattern as src/mock/art.ts. */
+/** Data URI for expo-image. */
 export const sparklineUri = (values: number[], stroke: string): string =>
   `data:image/svg+xml;charset=utf-8,${encodeURIComponent(sparklineSvg(values, stroke))}`;
 

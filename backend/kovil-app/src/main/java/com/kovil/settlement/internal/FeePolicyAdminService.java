@@ -8,10 +8,13 @@ import com.kovil.settlement.api.FeePolicyDtos.FeeChangeResult;
 import com.kovil.settlement.api.FeePolicyDtos.FeeVersionView;
 import com.kovil.settlement.api.FeePolicyDtos.PaymentFeeChangeRequest;
 import com.kovil.settlement.api.FeePolicyDtos.PaymentFeeView;
+import com.kovil.settlement.api.FeePolicyDtos.PgContractRateChangeRequest;
+import com.kovil.settlement.api.FeePolicyDtos.PgContractRateView;
 import com.kovil.settlement.api.PaymentFeeChanged;
 import com.kovil.shared.error.ProblemException;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.security.StepUpVerifier;
+import com.kovil.system.SettingsService;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
@@ -29,6 +32,7 @@ public class FeePolicyAdminService {
   private static final String PAYMENT_CHANGED = "fee_policy.payment.changed";
   private static final String TARGET_COMMISSION = "fee_policy";
   private static final String TARGET_PAYMENT = "payment_method_fee_policy";
+  static final String PG_RATE_KEY = "fees.pg.tossContractRateBp";
 
   private final FeePolicyAdminRepository repository;
   private final FeePolicyRepository policies;
@@ -36,6 +40,7 @@ public class FeePolicyAdminService {
   private final Clock clock;
   private final StepUpVerifier stepUp;
   private final ApplicationEventPublisher events;
+  private final SettingsService settings;
 
   FeePolicyAdminService(
       FeePolicyAdminRepository repository,
@@ -43,7 +48,9 @@ public class FeePolicyAdminService {
       AuditWriter audit,
       Clock clock,
       StepUpVerifier stepUp,
-      ApplicationEventPublisher events) {
+      ApplicationEventPublisher events,
+      SettingsService settings) {
+    this.settings = settings;
     this.stepUp = stepUp;
     this.repository = repository;
     this.policies = policies;
@@ -118,6 +125,25 @@ public class FeePolicyAdminService {
     audit.append(auditEvent(actor, PAYMENT_CHANGED, TARGET_PAYMENT, id));
     events.publishEvent(new PaymentFeeChanged(method, request.rateBp(), effectiveFrom));
     return new FeeChangeResult(id, version, effectiveFrom);
+  }
+
+  /** PG contract rate lives in the settings registry (audited there); null request clears it. */
+  public PgContractRateView pgContractRate() {
+    return new PgContractRateView(parseRate(settings.resolveText(PG_RATE_KEY)));
+  }
+
+  @Transactional
+  public PgContractRateView changePgContractRate(
+      Actor actor, PgContractRateChangeRequest request, String stepUpToken) {
+    requireStepUp(actor, stepUpToken);
+    Integer rateBp = request.rateBp();
+    String stored = rateBp == null ? "" : rateBp.toString();
+    settings.setText(actor, PG_RATE_KEY, stored);
+    return new PgContractRateView(rateBp);
+  }
+
+  private static Integer parseRate(String stored) {
+    return stored.isEmpty() ? null : Integer.valueOf(stored);
   }
 
   private void requireStepUp(Actor actor, String stepUpToken) {
