@@ -13,6 +13,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.ApplicationEventPublisher;
 
 /** Admin delete reclaims OOTD points only inside the policy window; admin hide does not. */
 class LoyaltyListenersPostRemovedTest {
@@ -25,7 +26,8 @@ class LoyaltyListenersPostRemovedTest {
 
   private LoyaltyListeners listeners(Instant now) {
     Clock clock = Clock.fixed(now, ZoneOffset.UTC);
-    return new LoyaltyListeners(null, null, null, activity, null, clock);
+    return new LoyaltyListeners(
+        null, null, null, activity, null, clock, mock(ApplicationEventPublisher.class));
   }
 
   @Test

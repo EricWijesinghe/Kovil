@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -14,14 +15,15 @@ import com.kovil.audit.AuditEvent;
 import com.kovil.audit.AuditWriter;
 import com.kovil.community.api.CommunityAdminDtos.OperatorPostRequest;
 import com.kovil.community.api.CommunityApi;
+import com.kovil.community.api.CommunityDtos.CreatedPost;
 import com.kovil.community.api.CommunityDtos.NewPost;
 import com.kovil.community.internal.CommunityRows.PostRef;
 import com.kovil.media.api.MediaApi;
 import com.kovil.media.api.MediaPurpose;
-import com.kovil.media.api.MediaView;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.security.Role;
 import com.kovil.shared.web.ApiException;
+import com.kovil.shared.web.ErrorCode;
 import com.kovil.user.api.UserAccount;
 import com.kovil.user.api.UserAccounts;
 import java.util.List;
@@ -29,6 +31,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
 
 class OperatorPostServiceTest {
 
@@ -54,7 +57,8 @@ class OperatorPostServiceTest {
   void createPostsAsOperatorAndPinsWhenAsked() {
     when(accounts.require(OPERATOR_ACCOUNT))
         .thenReturn(new UserAccount(9L, OPERATOR_ACCOUNT, "KOVIL", "ko", null, null));
-    when(community.createPost(anyLong(), any(NewPost.class))).thenReturn(POST);
+    when(community.createOperatorPost(anyLong(), any(NewPost.class)))
+        .thenReturn(new CreatedPost(POST, 0L));
     when(posts.postRef(POST)).thenReturn(Optional.of(new PostRef(5L, 9L, "VISIBLE")));
     OperatorPostRequest request =
         new OperatorPostRequest("OOTD", "How to layer for -10C", List.of(PRODUCT), null, true);
@@ -63,49 +67,42 @@ class OperatorPostServiceTest {
 
     assertThat(created).isEqualTo(POST);
     verify(community)
-        .createPost(
+        .createOperatorPost(
             9L, new NewPost("OOTD", null, "How to layer for -10C", null, List.of(PRODUCT), "en"));
     verify(operator).markOperator(5L, true);
     verify(audit).append(any(AuditEvent.class));
   }
 
   @Test
-  void createUsesTheApprovedPhotoAsPublicUrl() {
+  void createPublishesTheStaffMembersOwnReadyPhoto() {
     UUID photo = UUID.fromString("0190a000-0000-7000-8000-000000000004");
     when(accounts.require(OPERATOR_ACCOUNT))
         .thenReturn(new UserAccount(9L, OPERATOR_ACCOUNT, "KOVIL", "ko", null, null));
-    when(media.publicViews(List.of(photo)))
-        .thenReturn(
-            List.of(
-                new MediaView(
-                    photo,
-                    MediaPurpose.COMMUNITY,
-                    "https://cdn.test/t.webp",
-                    "https://cdn.test/m.webp",
-                    "https://cdn.test/l.webp")));
-    when(community.createPost(anyLong(), any(NewPost.class))).thenReturn(POST);
+    when(community.createOperatorPost(anyLong(), any(NewPost.class)))
+        .thenReturn(new CreatedPost(POST, 0L));
     when(posts.postRef(POST)).thenReturn(Optional.of(new PostRef(5L, 9L, "VISIBLE")));
 
     service().create(STAFF, new OperatorPostRequest("OOTD", "Layers", null, photo, false));
 
     verify(media).requireReadyOwned(1L, MediaPurpose.COMMUNITY, List.of(photo));
     verify(community)
-        .createPost(
-            9L, new NewPost("OOTD", null, "Layers", "https://cdn.test/l.webp", List.of(), "en"));
+        .createOperatorPost(9L, new NewPost("OOTD", null, "Layers", photo, List.of(), "en"));
   }
 
   @Test
-  void createRejectsAPhotoThatIsNotPublicYet() {
+  void createRefusesAPhotoUploadedByAnotherStaffMember() {
     UUID photo = UUID.fromString("0190a000-0000-7000-8000-000000000004");
     when(accounts.require(OPERATOR_ACCOUNT))
         .thenReturn(new UserAccount(9L, OPERATOR_ACCOUNT, "KOVIL", "ko", null, null));
-    when(media.publicViews(List.of(photo))).thenReturn(List.of());
+    doThrow(new ApiException(HttpStatus.BAD_REQUEST, ErrorCode.AUTH_FORBIDDEN, "not owned"))
+        .when(media)
+        .requireReadyOwned(1L, MediaPurpose.COMMUNITY, List.of(photo));
     OperatorPostRequest request = new OperatorPostRequest("OOTD", "Layers", null, photo, false);
 
     assertThatThrownBy(() -> service().create(STAFF, request))
         .isInstanceOf(ApiException.class)
-        .hasMessage("Photo is not ready");
-    verify(community, never()).createPost(anyLong(), any());
+        .hasMessage("not owned");
+    verify(community, never()).createOperatorPost(anyLong(), any());
   }
 
   @Test

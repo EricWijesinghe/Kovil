@@ -9,7 +9,6 @@ import com.kovil.community.api.CommunityDtos.NewPost;
 import com.kovil.community.internal.CommunityRows.PostRef;
 import com.kovil.media.api.MediaApi;
 import com.kovil.media.api.MediaPurpose;
-import com.kovil.media.api.MediaView;
 import com.kovil.shared.security.Actor;
 import com.kovil.user.api.SystemAccounts;
 import com.kovil.user.api.UserAccounts;
@@ -56,11 +55,17 @@ public class OperatorPostService {
   @Transactional
   public UUID create(Actor actor, OperatorPostRequest request) {
     List<UUID> productIds = request.productIds() == null ? List.of() : request.productIds();
-    String photoKey = photoKey(actor.userId(), request.photoMediaId());
+    UUID photo = request.photoMediaId();
+    if (photo != null) {
+      // Only the publishing staff member's own ready COMMUNITY upload may become the photo.
+      media.requireReadyOwned(actor.userId(), MediaPurpose.COMMUNITY, List.of(photo));
+    }
     UUID postId =
-        community.createPost(
-            operatorUserId(),
-            new NewPost(request.kind(), null, request.body(), photoKey, productIds, OPERATOR_LANG));
+        community
+            .createOperatorPost(
+                operatorUserId(),
+                new NewPost(request.kind(), null, request.body(), photo, productIds, OPERATOR_LANG))
+            .id();
     PostRef post = posts.postRef(postId).orElseThrow(CommunityErrors::postNotFound);
     operator.markOperator(post.id(), request.pinned());
     record(actor, "community.operator_post.create", postId, request.pinned());
@@ -80,22 +85,6 @@ public class OperatorPostService {
   @Transactional(readOnly = true)
   public List<OperatorPostView> pinned(int limit) {
     return operator.pinned(limit);
-  }
-
-  /**
-   * The staff member's own approved COMMUNITY upload becomes the post's public photo URL. Foreign,
-   * unready or unapproved media is rejected by the media module.
-   */
-  private String photoKey(long uploaderId, UUID mediaId) {
-    if (mediaId == null) {
-      return null;
-    }
-    media.requireReadyOwned(uploaderId, MediaPurpose.COMMUNITY, List.of(mediaId));
-    return media.publicViews(List.of(mediaId)).stream()
-        .filter(view -> view.id().equals(mediaId))
-        .findFirst()
-        .map(MediaView::largeUrl)
-        .orElseThrow(() -> CommunityErrors.notFound("Photo is not ready"));
   }
 
   private long operatorUserId() {
