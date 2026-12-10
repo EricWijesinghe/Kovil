@@ -58,6 +58,7 @@ const IntegrationsScreen = lazyScreen(() => import("./settings/integrations/Inte
 const ChatEscalationScreen = lazyScreen(() => import("./chat/ChatEscalationScreen"), "ChatEscalationScreen");
 const ChatThreadScreen = lazyScreen(() => import("./chat/ChatThreadScreen"), "ChatThreadScreen");
 const ClaimScreen = lazyScreen(() => import("./claims/ClaimScreen"), "ClaimScreen");
+const NoticesScreen = lazyScreen(() => import("./screens/Notices"), "NoticesScreen");
 
 function Root() {
   const session = useSessionQuery();
@@ -65,7 +66,11 @@ function Root() {
     return (
       <main className="console-canvas flex min-h-dvh items-center justify-center p-6">
         <div className="w-full max-w-sm">
-          <Failed message={errorMessage(session.error)} retryLabel={t("c.retry")} onRetry={() => void session.refetch()} />
+          <Failed
+            message={errorMessage(session.error)}
+            retryLabel={t("c.retry")}
+            onRetry={() => void session.refetch()}
+          />
         </div>
       </main>
     );
@@ -96,10 +101,27 @@ const route = <P extends string>(path: P, component: RouteComponent, key: Screen
 const keySearch = (search: Record<string, unknown>): { key?: string } =>
   typeof search.key === "string" ? { key: search.key } : {};
 
-const settingsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/settings", component: SettingsScreen, validateSearch: keySearch, beforeLoad: screenGuard("settings") });
+const settingsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/settings",
+  component: SettingsScreen,
+  validateSearch: keySearch,
+  beforeLoad: screenGuard("settings"),
+});
 // Static path, listed before the dynamic `/settings/$group` so it wins.
-const settingsIntegrationsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/settings/integrations", component: IntegrationsScreen, beforeLoad: screenGuard("settings") });
-const settingsCategoryRoute = createRoute({ getParentRoute: () => rootRoute, path: "/settings/$group", component: SettingsCategoryScreen, validateSearch: keySearch, beforeLoad: screenGuard("settings") });
+const settingsIntegrationsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/settings/integrations",
+  component: IntegrationsScreen,
+  beforeLoad: screenGuard("settings"),
+});
+const settingsCategoryRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/settings/$group",
+  component: SettingsCategoryScreen,
+  validateSearch: keySearch,
+  beforeLoad: screenGuard("settings"),
+});
 
 /** Order search takes an optional `?q=` from the invoice monitor search bar. */
 const orderSearchParams = (search: Record<string, unknown>): { q?: string } =>
@@ -136,6 +158,7 @@ const routeTree = rootRoute.addChildren([
   route("/flags", FlagsScreen, "flags"),
   route("/deals", DealManagerScreen, "deals"),
   route("/reco", RecoSettingsScreen, "reco"),
+  route("/notices", NoticesScreen, "notices"),
   route("/support", SupportQueueScreen, "support"),
   route("/fraud", FraudReviewScreen, "fraud"),
   route("/ops/brief", OpsBriefScreen, "opsBrief"),

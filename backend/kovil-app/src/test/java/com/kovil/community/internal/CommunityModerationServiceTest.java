@@ -25,6 +25,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.context.ApplicationEventPublisher;
 
 class CommunityModerationServiceTest {
@@ -74,10 +75,39 @@ class CommunityModerationServiceTest {
   }
 
   @Test
+  void deleteReasonIsEscapedInTheAuditDetail() {
+    when(posts.postRef(POST)).thenReturn(Optional.of(new PostRef(5L, 9L, "VISIBLE")));
+    ArgumentCaptor<AuditEvent> captured = ArgumentCaptor.forClass(AuditEvent.class);
+
+    service.delete(STAFF, POST, "say \"hi\"\\\n\u0001");
+
+    verify(audit).append(captured.capture());
+    assertThat(captured.getValue().after())
+        .isEqualTo("{\"status\":\"DELETED\",\"reason\":\"say \\\"hi\\\"\\\\\\u000a\\u0001\"}");
+  }
+
+  @Test
+  void keepClearsReportsOnVisiblePosts() {
+    when(posts.postRef(POST)).thenReturn(Optional.of(new PostRef(5L, 9L, "VISIBLE")));
+
+    service.keep(STAFF, POST);
+
+    verify(moderation).resetReports(5L);
+    verify(audit).append(any(AuditEvent.class));
+  }
+
+  @Test
+  void keepRejectsHiddenPosts() {
+    when(posts.postRef(POST)).thenReturn(Optional.of(new PostRef(5L, 9L, "HIDDEN")));
+
+    assertThatThrownBy(() -> service.keep(STAFF, POST)).isInstanceOf(ApiException.class);
+  }
+
+  @Test
   void deletedPostsAreNotFoundForStaff() {
     when(posts.postRef(POST)).thenReturn(Optional.of(new PostRef(5L, 9L, "DELETED")));
 
-    assertThatThrownBy(() -> service.delete(STAFF, POST)).isInstanceOf(ApiException.class);
+    assertThatThrownBy(() -> service.delete(STAFF, POST, null)).isInstanceOf(ApiException.class);
   }
 
   @Test

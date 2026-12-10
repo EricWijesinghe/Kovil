@@ -2890,6 +2890,254 @@ paths:
       responses:
         '204':
           description: Updated
+  /v1/admin/community/posts/{postId}/keep:
+    parameters:
+    - name: postId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    post:
+      operationId: adminCommunityKeep
+      summary: Keep a reported visible post and clear its reports (needs community:moderate)
+      tags:
+      - community-admin
+      responses:
+        '204':
+          description: Kept
+  /v1/admin/community/posts/{postId}/delete:
+    parameters:
+    - name: postId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    post:
+      operationId: adminCommunityDelete
+      summary: Delete a post and reclaim its points inside the window (needs community:moderate)
+      tags:
+      - community-admin
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+                  maxLength: 500
+      responses:
+        '204':
+          description: Deleted
+  /v1/admin/community/operator-posts:
+    post:
+      operationId: adminCommunityOperatorPostCreate
+      summary: Write a Kovil operator post, optionally pinned (needs community:moderate)
+      tags:
+      - community-admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - kind
+              - body
+              properties:
+                kind:
+                  type: string
+                  enum:
+                  - OOTD
+                  - QUESTION
+                body:
+                  type: string
+                  maxLength: 2000
+                productIds:
+                  type: array
+                  maxItems: 20
+                  items:
+                    type: string
+                    format: uuid
+                pinned:
+                  type: boolean
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  postId:
+                    type: string
+                    format: uuid
+        '503':
+          description: Operator account is not configured
+  /v1/admin/community/operator-posts/pinned:
+    get:
+      operationId: adminCommunityOperatorPinned
+      summary: Pinned operator posts, newest pin first (needs community:moderate)
+      tags:
+      - community-admin
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+      responses:
+        '200':
+          description: Pinned operator posts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    postId:
+                      type: string
+                      format: uuid
+                    body:
+                      type: string
+                    likeCount:
+                      type: integer
+                    pinnedAt:
+                      type: string
+                      format: date-time
+  /v1/admin/community/operator-posts/{postId}/pin:
+    parameters:
+    - name: postId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    post:
+      operationId: adminCommunityOperatorPin
+      summary: Pin an operator post (needs community:moderate)
+      tags:
+      - community-admin
+      responses:
+        '204':
+          description: Pinned
+  /v1/admin/community/operator-posts/{postId}/unpin:
+    parameters:
+    - name: postId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    post:
+      operationId: adminCommunityOperatorUnpin
+      summary: Unpin an operator post (needs community:moderate)
+      tags:
+      - community-admin
+      responses:
+        '204':
+          description: Unpinned
+  /v1/admin/notices:
+    get:
+      operationId: adminNoticeList
+      summary: List notices for one audience (needs content:publish)
+      tags:
+      - content-admin
+      parameters:
+      - name: audience
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - CONSUMER
+          - SELLER
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+      responses:
+        '200':
+          description: Notices, newest first
+    post:
+      operationId: adminNoticePublish
+      summary: Publish a Korean notice (needs content:publish)
+      tags:
+      - content-admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - audience
+              - title
+              - body
+              properties:
+                audience:
+                  type: string
+                  enum:
+                  - CONSUMER
+                  - SELLER
+                title:
+                  type: string
+                  maxLength: 200
+                body:
+                  type: string
+                  maxLength: 5000
+                inboxCopy:
+                  type: boolean
+      responses:
+        '201':
+          description: Created
+  /v1/admin/notices/translation-preview:
+    post:
+      operationId: adminNoticeTranslationPreview
+      summary: Translate a notice draft for preview (needs content:publish)
+      tags:
+      - content-admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - text
+              - locale
+              properties:
+                text:
+                  type: string
+                  maxLength: 5000
+                locale:
+                  type: string
+                  enum:
+                  - en
+                  - vi
+                  - zh-Hans
+                  - ja
+      responses:
+        '200':
+          description: Translated text
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  text:
+                    type: string
+                  fallback:
+                    type: boolean
   /v1/orders/{orderId}/returns:
     parameters:
     - name: orderId

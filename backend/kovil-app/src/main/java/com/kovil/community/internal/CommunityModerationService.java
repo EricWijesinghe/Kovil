@@ -70,12 +70,24 @@ public class CommunityModerationService {
     record(actor, "community.post.restore", postId, "VISIBLE");
   }
 
+  /** Keeps a reported post visible and clears its report count. */
   @Transactional
-  public void delete(Actor actor, UUID postId) {
+  public void keep(Actor actor, UUID postId) {
+    PostRef post = livePost(postId);
+    if (!"VISIBLE".equals(post.status())) {
+      throw CommunityErrors.invalid("Only visible posts can be kept");
+    }
+    moderation.resetReports(post.id());
+    record(actor, "community.post.keep", postId, "VISIBLE");
+  }
+
+  /** Deletes the post; the reason, when given, goes to the audit row with the status. */
+  @Transactional
+  public void delete(Actor actor, UUID postId, String reason) {
     PostRef post = livePost(postId);
     posts.setStatus(post.id(), "DELETED");
     events.publishEvent(new CommunityEvents.PostRemoved(post.authorId(), postId, "DELETED"));
-    record(actor, "community.post.delete", postId, "DELETED");
+    record(actor, "community.post.delete", postId, "DELETED", reason);
   }
 
   @Transactional
@@ -125,6 +137,14 @@ public class CommunityModerationService {
   }
 
   private void record(Actor actor, String action, UUID postId, String status) {
+    record(actor, action, postId, status, null);
+  }
+
+  private void record(Actor actor, String action, UUID postId, String status, String reason) {
+    String detail =
+        reason == null
+            ? "{\"status\":\"" + status + "\"}"
+            : "{\"status\":\"" + status + "\",\"reason\":\"" + jsonEscape(reason) + "\"}";
     audit.append(
         new AuditEvent(
             actor.userId(),
@@ -134,6 +154,21 @@ public class CommunityModerationService {
             postId.toString(),
             null,
             null,
-            "{\"status\":\"" + status + "\"}"));
+            detail));
+  }
+
+  /** Escapes a free-text reason for a JSON string: quotes, backslashes and control characters. */
+  private static String jsonEscape(String text) {
+    StringBuilder out = new StringBuilder(text.length());
+    for (char c : text.toCharArray()) {
+      if (c == '"' || c == '\\') {
+        out.append('\\').append(c);
+      } else if (c < 0x20) {
+        out.append(String.format("\\u%04x", (int) c));
+      } else {
+        out.append(c);
+      }
+    }
+    return out.toString();
   }
 }
