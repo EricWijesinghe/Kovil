@@ -1,5 +1,6 @@
 package com.kovil.catalog.internal;
 
+import com.kovil.catalog.api.CatalogDtos;
 import com.kovil.catalog.api.CatalogDtos.ProductSummary;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
@@ -137,11 +138,20 @@ class CatalogQueryRepository {
               coalesce(p.translations #>> ARRAY[:lang,'description'], p.description) AS description,
               p.title AS original_title, p.description AS original_description,
               (p.translations #>> ARRAY[:lang,'title'] IS NOT NULL
-                OR p.translations #>> ARRAY[:lang,'description'] IS NOT NULL) AS text_translated,
+                OR p.translations #>> ARRAY[:lang,'description'] IS NOT NULL
+                OR p.translations #>> ARRAY[:lang,'ingredients'] IS NOT NULL) AS text_translated,
               p.brand, p.price_krw, p.compare_at_krw, p.fit, p.origin_country, p.created_at,
               coalesce(c.names ->> :lang, c.names ->> 'en', c.names ->> 'ko', c.slug) AS category,
-              c.slug = 'beauty' AS cosmetic,
-              EXISTS (SELECT 1 FROM product_best_seller b WHERE b.product_id = p.id) AS is_best
+              EXISTS (SELECT 1 FROM product_best_seller b WHERE b.product_id = p.id) AS is_best,
+              EXISTS (WITH RECURSIVE anc AS (
+                        SELECT id, parent_id, slug FROM categories WHERE id = p.category_id
+                        UNION ALL
+                        SELECT a.id, a.parent_id, a.slug FROM categories a JOIN anc ON a.id = anc.parent_id)
+                      SELECT 1 FROM anc WHERE slug = 'beauty') AS is_cosmetics,
+              coalesce(p.translations #>> ARRAY[:lang,'ingredients'], p.attrs ->> 'ingredients') AS ingredients,
+              p.attrs ->> 'ingredients' AS original_ingredients,
+              p.attrs ->> 'expiry_period' AS expiry_period,
+              p.attrs ->> 'manufacturer' AS manufacturer
             FROM products p JOIN categories c ON c.id = p.category_id
             WHERE p.public_id = :pid AND p.status = 'LIVE'
             """)
@@ -254,7 +264,20 @@ class CatalogQueryRepository {
         rs.getString("origin_country"),
         rs.getTimestamp("created_at").toInstant(),
         rs.getBoolean("is_best"),
-        rs.getBoolean("cosmetic"));
+        rs.getBoolean("is_cosmetics"),
+        cosmetics(rs));
+  }
+
+  /** Cosmetics block only for beauty-tree products that carry the labelling attributes. */
+  private static CatalogDtos.Cosmetics cosmetics(ResultSet rs) throws SQLException {
+    if (!rs.getBoolean("is_cosmetics") || rs.getString("original_ingredients") == null) {
+      return null;
+    }
+    return new CatalogDtos.Cosmetics(
+        rs.getString("ingredients"),
+        rs.getString("original_ingredients"),
+        rs.getString("expiry_period"),
+        rs.getString("manufacturer"));
   }
 
   record SummaryRow(
@@ -294,5 +317,6 @@ class CatalogQueryRepository {
       String originCountry,
       Instant createdAt,
       boolean best,
-      boolean cosmetic) {}
+      boolean cosmetic,
+      CatalogDtos.Cosmetics cosmetics) {}
 }

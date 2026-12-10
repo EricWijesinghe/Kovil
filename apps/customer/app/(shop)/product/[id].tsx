@@ -45,6 +45,8 @@ import { signInHref } from "../../../src/auth/signInHref";
 import { ProductBadges } from "../../../src/product/ProductBadges";
 import { ProductDetails } from "../../../src/product/ProductDetails";
 import { FxPriceLines } from "../../../src/fx/FxPriceLines";
+import { CosmeticsSection } from "../../../src/product/CosmeticsSection";
+import { TaggedOotd } from "../../../src/product/TaggedOotd";
 import { ShareSheet } from "../../../src/share/ShareSheet";
 import { WEB_ORIGIN, buildShareUrl } from "../../../src/share/shareUrl";
 
@@ -223,7 +225,9 @@ export default function ProductScreen() {
           showOriginal={showOriginal}
           onToggleOriginal={() => setShowOriginal((v) => !v)}
         />
+        {p.cosmetics ? <CosmeticsSection block={p.cosmetics} /> : null}
         <ReviewsSection productId={p.id} />
+        <TaggedOotd productId={p.id} />
         <QnaSection productId={p.id} />
         <YouMayAlsoLike productId={p.id} locale={locale} onOpen={(pid) => router.push(`/product/${pid}`)} />
         <Txt variant="caption" dim>
