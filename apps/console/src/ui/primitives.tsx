@@ -24,9 +24,11 @@ export function Button({
   variant = "primary",
   className = "",
   ...rest
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "danger" | "ghost" | "trust" }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "danger" | "ghost" | "trust" | "accent" }) {
   const look = {
     primary: "bg-action text-white hover:brightness-125",
+    /** Pink is reserved for coupon, discount and pay actions (owner rule). */
+    accent: "bg-brand text-white hover:brightness-110",
     danger: "bg-danger text-white hover:brightness-110",
     trust: "bg-trust text-white hover:brightness-125",
     ghost: "border border-[#cccccc] bg-white text-ink hover:bg-black/[0.03]",
