@@ -196,6 +196,7 @@ public class ProductSellerService {
   public SellerProduct submit(long sellerUserId, UUID publicId) {
     ProductRow row = owned(publicId, sellerUserId);
     ProductStatus next = row.status().moveTo(ProductStatus.PENDING_REVIEW);
+    ProductDraftValidator.requireMeasurements(products.sizeChart(row.id()));
     List<String> violations =
         autoApproval.violations(
             new ProductCheckInput(

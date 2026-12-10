@@ -55,7 +55,7 @@ class ProductDraftPatchValidationTest {
 
   @Test
   void negativeMeasurementInSizeChartIsRejected() {
-    List<SizeRow> chart = List.of(new SizeRow("55", new BigDecimal("-1"), null, null));
+    List<SizeRow> chart = List.of(new SizeRow("55", new BigDecimal("-1"), null, null, null, null));
     assertThatThrownBy(() -> ProductDraftValidator.validatePatch(patch(chart, null), 1000L, null))
         .isInstanceOf(ApiException.class);
   }

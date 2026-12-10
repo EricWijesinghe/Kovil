@@ -79,3 +79,13 @@ export interface CursorPage<T> {
   items: T[];
   nextCursor: string | null;
 }
+
+/** Inbox kinds that a user can switch off. Mirrors notify InboxKind. */
+export type InboxKind =
+  | "ORDER" | "QNA_ANSWER" | "DEAL" | "FOLLOWED_SHOP"
+  | "CHAT" | "COMMUNITY_COMMENT" | "POINTS_EARNED" | "POINTS_EXPIRING" | "REFUND";
+
+export interface KindPreference {
+  kind: InboxKind;
+  enabled: boolean;
+}

@@ -75,6 +75,7 @@ const DEFERRED: Record<"en", (() => Promise<LocaleModule>)[]> = {
     () => import("@kovil/i18n/locales/pending/p2-growth-seller-coupons.en.json"),
     () => import("@kovil/i18n/locales/pending/p2-seller-solution-integration.en.json"),
     () => import("@kovil/i18n/locales/pending/seller-sales-notices.en.json"),
+    () => import("@kovil/i18n/locales/pending/seller-store.en.json"),
   ],
 };
 const loadDeferred = (locale: "en") =>
@@ -118,6 +119,7 @@ const KO_PARTS: Part[] = [
   () => import("@kovil/i18n/locales/pending/p2-seller-solution-integration.ko.json"),
   () => import("@kovil/i18n/locales/pending/seller-sales-notices.ko.json"),
   () => import("@kovil/i18n/locales/pending/c-notices.ko.json"),
+  () => import("@kovil/i18n/locales/pending/seller-store.ko.json"),
 ];
 
 // Other locales load on demand; each dynamic import becomes its own chunk.

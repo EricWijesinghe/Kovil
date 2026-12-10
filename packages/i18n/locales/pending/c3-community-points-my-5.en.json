@@ -1,0 +1,14 @@
+{
+  "notify.kind.title": "Notification types",
+  "notify.kind.explain": "Choose which kinds of updates reach you. Turning one off stops new items of that kind.",
+  "notify.kind.orders.title": "Orders and shipping",
+  "notify.kind.orders.explain": "Payment, shipping, delivery and refunds",
+  "notify.kind.chat.title": "Chat",
+  "notify.kind.chat.explain": "Seller and Kovil replies",
+  "notify.kind.community.title": "Community",
+  "notify.kind.community.explain": "Comments, likes and answers",
+  "notify.kind.points.title": "Points",
+  "notify.kind.points.explain": "Points earned and points about to expire",
+  "notify.kind.deals.title": "Deals",
+  "notify.kind.deals.explain": "Wishlist price drops and coupons (needs marketing consent)"
+}
