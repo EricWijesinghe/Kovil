@@ -1,4 +1,5 @@
 import { sellerRequest } from "../api";
+import type { SellerProduct } from "../productApi";
 import type { SellerSession } from "../session";
 import type { RegAttributeSpec } from "./registrationRules";
 
@@ -23,6 +24,14 @@ export interface AttributeSchema {
   readonly attributes: readonly AttributeSpec[];
 }
 
+/** Mirrors SizeRow (cm). */
+export interface SizeRow {
+  readonly size: string;
+  readonly chestCm: number;
+  readonly waistCm?: number;
+  readonly lengthCm: number;
+}
+
 /** Category tree in the given locale ("ko" or "en"); the list is public, the call still carries the seller token. */
 export async function listCategoryTree(session: SellerSession, lang: string): Promise<readonly CategoryNode[]> {
   const page = await sellerRequest<{ readonly items: readonly CategoryNode[] }>(session, `/v1/categories?lang=${lang}`);
@@ -31,4 +40,21 @@ export async function listCategoryTree(session: SellerSession, lang: string): Pr
 
 export function getAttributeSchema(session: SellerSession, slug: string): Promise<AttributeSchema> {
   return sellerRequest<AttributeSchema>(session, `/v1/categories/${encodeURIComponent(slug)}/attribute-schema`);
+}
+
+export function createSellerProduct(session: SellerSession, body: unknown): Promise<SellerProduct> {
+  return sellerRequest<SellerProduct>(session, "/v1/seller/products", { method: "POST", body });
+}
+
+/** The body is the raw attribute map (no wrapper); the server validates it against the category schema. */
+export function putSellerProductAttributes(session: SellerSession, id: string, attributes: Record<string, string | boolean>): Promise<unknown> {
+  return sellerRequest<unknown>(session, `/v1/seller/products/${encodeURIComponent(id)}/attributes`, { method: "PUT", body: attributes });
+}
+
+export function submitSellerProduct(session: SellerSession, id: string): Promise<SellerProduct> {
+  return sellerRequest<SellerProduct>(session, `/v1/seller/products/${encodeURIComponent(id)}/submit`, { method: "POST" });
+}
+
+export function getSellerProductForResult(session: SellerSession, id: string): Promise<SellerProduct> {
+  return sellerRequest<SellerProduct>(session, `/v1/seller/products/${encodeURIComponent(id)}`);
 }

@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { SellerApiError } from "../apiError";
 import {
   EMPTY_BASIC,
   basicProblem,
   leafCategories,
   missingRequiredAttributes,
   parseCm,
+  registrationOutcome,
+  submitErrorKey,
   sizesMissingMeasure,
   uniqueSizes,
   variantProblem,
@@ -111,5 +114,23 @@ describe("leafCategories", () => {
   ];
   it("returns only leaves with a full path label", () => {
     expect(leafCategories(tree)).toEqual([{ id: "3", slug: "jacket", label: "여성 › 아우터 › 자켓" }]);
+  });
+});
+
+describe("registrationOutcome", () => {
+  it("treats review and live as accepted, everything else as failed", () => {
+    expect(registrationOutcome("PENDING_REVIEW")).toBe("review");
+    expect(registrationOutcome("LIVE")).toBe("review");
+    expect(registrationOutcome("REJECTED")).toBe("failed");
+    expect(registrationOutcome("DRAFT")).toBe("failed");
+  });
+});
+
+describe("submitErrorKey", () => {
+  it("maps known problem codes and falls back for anything else", () => {
+    expect(submitErrorKey(new SellerApiError(409, "ILLEGAL_TRANSITION"))).toBe("illegal");
+    expect(submitErrorKey(new SellerApiError(400, "VALIDATION_FAILED"))).toBe("validation");
+    expect(submitErrorKey(new SellerApiError(500, "INTERNAL"))).toBe("generic");
+    expect(submitErrorKey(new Error("network"))).toBe("generic");
   });
 });
