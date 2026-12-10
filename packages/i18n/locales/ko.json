@@ -3541,7 +3541,36 @@
       "reapply": "다시 신청하기",
       "approvedTitle": "입점이 승인됐어요",
       "approvedBody": "판매자 약관 동의 화면은 아직 준비 중이에요.",
-      "start": "판매자 센터 시작하기"
+      "start": "판매자 센터 시작하기",
+      "documents": {
+        "title": "입점 서류",
+        "body": "사업자등록증과 통신판매업 신고증을 올려 주세요. 심사에 필요해요.",
+        "hint": "PDF, JPG, PNG 파일 · 20MB 이하",
+        "choose": "파일 선택",
+        "slot": {
+          "BUSINESS_REG": "사업자등록증",
+          "SALES_REG": "통신판매업 신고증"
+        },
+        "uploading": "올리는 중이에요 {percent}%",
+        "processing": "파일을 확인하는 중이에요.",
+        "attached": "올렸어요",
+        "replace": "다시 올리기",
+        "complete": "서류를 모두 올렸어요.",
+        "remaining": "{count}개 남았어요.",
+        "err": {
+          "type": "PDF, JPG, PNG 파일만 올릴 수 있어요.",
+          "size": "20MB 이하 파일만 올릴 수 있어요.",
+          "empty": "빈 파일은 올릴 수 없어요.",
+          "network": "네트워크 문제로 올리지 못했어요. 다시 시도해 주세요.",
+          "timeout": "파일 확인이 오래 걸려요. 잠시 후 다시 시도해 주세요.",
+          "rejected": "이 파일은 사용할 수 없어요. 다른 파일을 올려 주세요.",
+          "NO_OPEN_APPLICATION": "진행 중인 신청이 없어요.",
+          "VALIDATION_FAILED": "파일 형식이나 크기를 확인해 주세요.",
+          "AUTH_FORBIDDEN": "지금은 서류를 올릴 수 없어요.",
+          "RATE_LIMITED": "잠시 후 다시 시도해 주세요.",
+          "generic": "올리지 못했어요. 다시 시도해 주세요."
+        }
+      }
     }
   },
   "communityMod": {
