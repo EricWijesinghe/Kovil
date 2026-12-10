@@ -1302,8 +1302,12 @@
       "alreadyReviewed": "You have already reviewed this product.",
       "alreadyReported": "You have already reported this review.",
       "rateLimited": "Too many attempts. Try again later.",
-      "generic": "Something went wrong. Please try again."
-    }
+      "generic": "Something went wrong. Please try again.",
+      "usualSize": "Keep your usual size under 20 characters"
+    },
+    "usualSize": "Usual size {size}",
+    "usualSizeLabel": "Your usual size",
+    "pointsRewarded": "Point-rewarded review"
   },
   "sellerMoney": {
     "title": "Settlement",
@@ -2997,6 +3001,28 @@
     "chip": {
       "translated": "Translated · See original",
       "original": "Original · See English"
+    },
+    "color": {
+      "black": "Black",
+      "white": "White",
+      "grey": "Grey",
+      "navy": "Navy",
+      "beige": "Beige",
+      "brown": "Brown",
+      "red": "Red",
+      "pink": "Pink",
+      "blue": "Blue",
+      "green": "Green",
+      "yellow": "Yellow",
+      "ivory": "Ivory"
+    },
+    "cosmetics": {
+      "title": "Full ingredients",
+      "expiry": "Expiry after opening",
+      "manufacturer": "Manufacturer"
+    },
+    "ootd": {
+      "title": "OOTD wearing this item"
     }
   },
   "dash.kpi.delayedReplyChats": "Delayed-reply chats",

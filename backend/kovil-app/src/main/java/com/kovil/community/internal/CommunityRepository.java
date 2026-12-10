@@ -58,6 +58,29 @@ class CommunityRepository {
         .list();
   }
 
+  /**
+   * Visible OOTD posts tagged with one product (public id), newest first, keyset on the post id.
+   */
+  List<PostRow> listOotdForProduct(long viewer, UUID productPublicId, long afterId, int limit) {
+    return jdbc.sql(
+            POST_SELECT
+                + """
+                 JOIN community_post_product cpp ON cpp.post_id = p.id
+                 JOIN products pr ON pr.id = cpp.product_id
+                 WHERE pr.public_id = :pid AND p.status = 'VISIBLE' AND p.kind = 'OOTD' AND p.id < :after
+                   AND NOT EXISTS (SELECT 1 FROM community_block b
+                                    WHERE b.blocker_id = :viewer AND b.blocked_id = p.author_id)
+                 ORDER BY p.id DESC
+                 LIMIT :limit
+                """)
+        .param("viewer", viewer)
+        .param("pid", productPublicId)
+        .param("after", afterId)
+        .param("limit", limit)
+        .query(this::postRow)
+        .list();
+  }
+
   /** Every post the viewer wrote, any moderation status. A null kind means every kind. */
   List<PostRow> listMine(long viewer, String kind, long afterId, int limit) {
     return jdbc.sql(
