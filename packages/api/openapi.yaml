@@ -5493,7 +5493,7 @@ paths:
               required: [purpose, contentType, contentLength]
               properties:
                 purpose: {type: string, enum: [PRODUCT, REVIEW, RETURN, SELLER_DOC, SUPPORT]}
-                contentType: {type: string, enum: [image/jpeg, image/png, image/webp]}
+                contentType: {type: string, enum: [image/jpeg, image/png, image/webp, application/pdf]}
                 contentLength: {type: integer, minimum: 1, maximum: 20971520}
       responses:
         "201":
