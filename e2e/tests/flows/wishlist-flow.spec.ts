@@ -19,7 +19,8 @@ test("c-wishlist · count and on-sale header, sale price and sold-out card", asy
 
 test("c-my · profile shows the wishlist counter", async ({ page }) => {
   await openSignedIn(page, "/profile");
-  await expect(page.getByRole("button", { name: /^Wishlist, 3$/ })).toBeVisible();
+  // First "Wishlist" button is the counter tile (count from fixtures/api/v1/me/likes/count); the second is the menu row.
+  await expect(page.getByRole("button", { name: "Wishlist", exact: true }).first()).toContainText("3");
 });
 
 test("c-notif · notification inbox opens with its title", async ({ page }) => {

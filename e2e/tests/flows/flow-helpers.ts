@@ -21,15 +21,18 @@ export const SIGN_UP_PATH = "/sign-up";
 // Order id of fixtures/api/v1/orders/{id}/GET.json (seller SHIPPED with a tracking number).
 export const ORDER_PATH = "/orders/01938a00-0000-7000-8000-0000000000f2";
 
-/** The order fixture with its seller at another status: PREPARING (instant cancel open) or DELIVERED (confirm open). */
-export function orderAt(status: "PREPARING" | "DELIVERED"): ApiOverrides {
+/**
+ * The order fixture with its seller at another status: PAID (not packed, instant cancel open), PREPARING
+ * (packing, cancel needs the seller's approval) or DELIVERED (confirm open).
+ */
+export function orderAt(status: "PAID" | "PREPARING" | "DELIVERED"): ApiOverrides {
   const order = fixture("GET /v1/orders/{id}");
   const body = order.body as { sellers: { status: string; shipment: unknown }[] };
-  body.sellers = body.sellers.map((seller) => ({ ...seller, status, shipment: status === "PREPARING" ? null : seller.shipment }));
+  body.sellers = body.sellers.map((seller) => ({ ...seller, status, shipment: status === "DELIVERED" ? seller.shipment : null }));
   const shipments = fixture("GET /v1/orders/{id}/shipments");
   const list = shipments.body as { status: string; deliveredAt: string | null }[];
   shipments.body =
-    status === "PREPARING" ? [] : list.map((s) => ({ ...s, status, deliveredAt: "2026-12-05T14:00:00+09:00" }));
+    status !== "DELIVERED" ? [] : list.map((s) => ({ ...s, status, deliveredAt: "2026-12-05T14:00:00+09:00" }));
   return { "GET /v1/orders/{id}": order, "GET /v1/orders/{id}/shipments": shipments };
 }
 
