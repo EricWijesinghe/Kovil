@@ -2,7 +2,7 @@ import type { SellerOrder } from "../../api/commerceTypes";
 import type { Payout } from "../../api/sellerMoney";
 import type { Product } from "../../api/types";
 import type { SellerDay } from "./dashboardApi";
-import { canMarkShipped } from "../shipment";
+import { canMarkShipped, deadlineState } from "../shipment";
 
 export const LOW_STOCK_THRESHOLD = 3;
 export const RANGE_DAYS = [7, 30] as const;
@@ -54,6 +54,17 @@ export function payoutTotals(payouts: Payout[]): { pendingKrw: number; sentKrw: 
 
 /** Orders waiting on the seller: paid or preparing, still shippable. */
 export const shipQueue = (orders: SellerOrder[]): SellerOrder[] => orders.filter((o) => canMarkShipped(o));
+
+/** Ship-queue orders due within a day (soon) or already past their dispatch deadline (overdue). */
+export function deadlineCounts(orders: SellerOrder[], nowMs: number): { soon: number; overdue: number } {
+  const counts = { soon: 0, overdue: 0 };
+  for (const o of shipQueue(orders)) {
+    const state = deadlineState(o.shipDueAt ?? null, nowMs);
+    if (state === "soon") counts.soon += 1;
+    if (state === "overdue") counts.overdue += 1;
+  }
+  return counts;
+}
 
 export interface LowStockRow {
   productId: string;

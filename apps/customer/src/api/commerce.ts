@@ -1,7 +1,7 @@
 import { apiRequest } from "./client";
 import type {
   Cart, CheckoutOrder, Consent, CursorPage, NotificationPreferences, NotificationPreferencesPatch, Order, OrderSummary,
-  PaymentConfirmResult, ResumableCheckout, SellerCancelRequest, SellerOrder, SellerOrderStatus, Shipment,
+  PaymentConfirmResult, ResumableCheckout, SellerCancelRequest, SellerOrder, SellerOrderStatus, Shipment, ShipmentImportRow,
 } from "./commerceTypes";
 import type { SoldOutReason } from "../seller/orderActions";
 
@@ -81,6 +81,10 @@ export const markSellerOrderPreparing = (token: string, id: string) =>
 
 export const markSellerOrderShipped = (token: string, id: string, shipment: Pick<Shipment, "carrierCode" | "trackingNo">) =>
   apiRequest<SellerOrder>(`/v1/seller/orders/${encodeURIComponent(id)}/shipment`, { method: "POST", token, body: shipment });
+
+/** Bulk waybill entry from courier CSV text; returns one outcome per data row. */
+export const importSellerShipments = (token: string, csv: string) =>
+  apiRequest<{ rows: ShipmentImportRow[] }>("/v1/seller/orders/shipments/import", { method: "POST", token, body: { csv } });
 
 export const markSellerOrderSoldOut = (token: string, id: string, reasonCode: SoldOutReason) =>
   apiRequest<SellerOrder>(`/v1/seller/orders/${encodeURIComponent(id)}/sold-out`, { method: "POST", token, body: { reasonCode } });

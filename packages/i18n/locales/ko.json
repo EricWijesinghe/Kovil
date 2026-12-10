@@ -855,7 +855,15 @@
       "stepHelp": "10영업일이 지나도 환불이 없나요?",
       "getHelp": "코빌에 도움 요청",
       "helpLocked": "영업일 {days}일 이후에 이용할 수 있어요."
-    }
+    },
+    "bulkTitle": "송장번호 일괄 입력",
+    "bulkHelp": "주문 한 건당 한 줄: 판매자주문번호,택배사코드,송장번호 (엑셀을 CSV로 저장한 파일도 됩니다). 줄마다 따로 저장되거나 거절됩니다.",
+    "bulkCsv": "CSV 행",
+    "bulkSubmit": "송장번호 저장",
+    "bulkSaved": "{row}번째 행: 저장됨 ({orderId})",
+    "bulkRefused": "{row}번째 행: 저장 안 됨. {reason}",
+    "deadlineSoon": "내일까지 발송",
+    "deadlineOverdue": "발송 기한 초과"
   },
   "pay": {
     "title": "정산 지급",
@@ -2049,7 +2057,8 @@
       "carrier": "택배사 코드",
       "tracking": "운송장 번호",
       "ship": "출고 완료",
-      "failed": "주문을 변경하지 못했습니다. 다시 시도해 주세요."
+      "failed": "주문을 변경하지 못했습니다. 다시 시도해 주세요.",
+      "deadlineSummary": "내일까지 발송 {soon}건 · 발송 기한 초과 {overdue}건"
     },
     "stock": {
       "title": "재고 부족",

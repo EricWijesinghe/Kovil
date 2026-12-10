@@ -10,6 +10,8 @@ import com.kovil.order.api.OrderDtos.SellerOrder;
 import com.kovil.order.api.OrderDtos.ShipmentRequest;
 import com.kovil.order.api.OrderDtos.SoldOutRequest;
 import com.kovil.order.api.OrderEvents.OrderShipped;
+import com.kovil.order.api.TrackingNumberCheck;
+import com.kovil.order.api.TrackingNumberCheck.TrackingLookup;
 import com.kovil.order.internal.OrderRows.LabelRow;
 import com.kovil.order.internal.OrderRows.LineStatus;
 import com.kovil.order.internal.OrderRows.SellerOrderRow;
@@ -38,6 +40,7 @@ public class SellerOrderService {
   private final ApplicationEventPublisher events;
   private final OrderService orders;
   private final CourierAddressPort addresses;
+  private final TrackingNumberCheck tracking;
   private final SellerSoldOutRecorder soldOutRecorder;
 
   SellerOrderService(
@@ -46,12 +49,14 @@ public class SellerOrderService {
       ApplicationEventPublisher events,
       OrderService orders,
       CourierAddressPort addresses,
+      TrackingNumberCheck tracking,
       SellerSoldOutRecorder soldOutRecorder) {
     this.repo = repo;
     this.views = views;
     this.events = events;
     this.orders = orders;
     this.addresses = addresses;
+    this.tracking = tracking;
     this.soldOutRecorder = soldOutRecorder;
   }
 
@@ -87,6 +92,7 @@ public class SellerOrderService {
   public SellerOrder markShipped(long sellerId, UUID id, ShipmentRequest request) {
     String carrier = carrierOf(request);
     String tracking = trackingOf(request);
+    requireKnownTracking(carrier, tracking);
     SellerOrderRow group = lock(sellerId, id);
     group.status().moveTo(SHIPPED);
     checkPacking(id, carrier, tracking);
@@ -104,6 +110,7 @@ public class SellerOrderService {
   public SellerOrder markItemShipped(long sellerId, UUID id, UUID lineId, ShipmentRequest request) {
     String carrier = carrierOf(request);
     String tracking = trackingOf(request);
+    requireKnownTracking(carrier, tracking);
     SellerOrderRow group = lock(sellerId, id);
     lineStatus(id, lineId).moveTo(SHIPPED);
     checkPacking(id, carrier, tracking);
@@ -184,6 +191,29 @@ public class SellerOrderService {
     repo.clearShipment(id);
     syncOrder(group.orderId());
     return views.sellerView(reload(sellerId, id));
+  }
+
+  /** Refuses a waybill the carrier does not know, or when the carrier lookup itself fails. */
+  private void requireKnownTracking(String carrier, String trackingNo) {
+    TrackingLookup lookup = tracking.lookup(carrier, trackingNo);
+    switch (lookup) {
+      case FOUND -> {}
+      case UNSUPPORTED_CARRIER ->
+          throw new ApiException(
+              HttpStatus.UNPROCESSABLE_CONTENT,
+              ErrorCode.VALIDATION_FAILED,
+              "carrierCode is not a supported courier");
+      case NOT_FOUND ->
+          throw new ApiException(
+              HttpStatus.UNPROCESSABLE_CONTENT,
+              ErrorCode.VALIDATION_FAILED,
+              "Tracking number not found in the carrier's tracking");
+      case UNAVAILABLE ->
+          throw new ApiException(
+              HttpStatus.SERVICE_UNAVAILABLE,
+              ErrorCode.SERVICE_UNAVAILABLE,
+              "Carrier tracking is unavailable, try again later");
+    }
   }
 
   private SellerOrderRow lock(long sellerId, UUID id) {

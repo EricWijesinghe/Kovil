@@ -97,8 +97,14 @@ public final class OrderDtos {
   public record Shipment(
       String carrierCode, String trackingNo, Instant shippedAt, Instant deliveredAt) {}
 
+  /** shipDueAt is the dispatch deadline while the group still awaits its tracking number. */
   public record SellerOrder(
-      UUID id, String status, long subtotalKrw, List<OrderItem> items, Shipment shipment) {}
+      UUID id,
+      String status,
+      long subtotalKrw,
+      List<OrderItem> items,
+      Shipment shipment,
+      Instant shipDueAt) {}
 
   public record Order(
       UUID id,
@@ -121,6 +127,14 @@ public final class OrderDtos {
   public record OrderCancelRequest(String reasonCode, RefundAccountBody refundAccount) {}
 
   public record ShipmentRequest(String carrierCode, String trackingNo) {}
+
+  /** Raw courier CSV text; see ShipmentImport for the columns. */
+  public record ShipmentImportRequest(String csv) {}
+
+  /** One refused or saved row, numbered from 1 in data order (header excluded). */
+  public record ShipmentImportRow(int row, String sellerOrderId, boolean saved, String reason) {}
+
+  public record ShipmentImportResult(List<ShipmentImportRow> rows) {}
 
   /** Sold-out reason picked by the seller; must be one of SoldOutReasons. */
   public record SoldOutRequest(String reasonCode) {}

@@ -38,7 +38,8 @@ class OrderRepository {
       "so.id, so.order_id, so.seller_id, so.status, so.subtotal_krw, so.carrier_code,"
           + " so.tracking_no, so.shipped_at,"
           + " (SELECT max(sh.delivered_at) FROM shipment sh WHERE sh.seller_order_id = so.id)"
-          + " AS delivered_at";
+          + " AS delivered_at,"
+          + " (SELECT o.paid_at FROM orders o WHERE o.id = so.order_id) AS paid_at";
 
   private final JdbcClient jdbc;
 
@@ -633,7 +634,8 @@ class OrderRepository {
         rs.getString("carrier_code"),
         rs.getString("tracking_no"),
         instant(rs, "shipped_at"),
-        instant(rs, "delivered_at"));
+        instant(rs, "delivered_at"),
+        instant(rs, "paid_at"));
   }
 
   private static Instant instant(ResultSet rs, String column) throws SQLException {
