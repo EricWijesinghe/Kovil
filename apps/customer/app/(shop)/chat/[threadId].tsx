@@ -23,7 +23,7 @@ export default function BuyerChatRoomScreen() {
   const { t, locale } = useT();
   const { token, me } = useSession();
   const { threadId = "" } = useLocalSearchParams<{ threadId: string }>();
-  const lang = locale === "ko" ? "ko" : "en";
+  const lang = locale;
   const [state, setState] = useState<RoomState>({ status: "loading" });
   const [draft, setDraft] = useState("");
   const [photos, setPhotos] = useState<PickedFile[]>([]);

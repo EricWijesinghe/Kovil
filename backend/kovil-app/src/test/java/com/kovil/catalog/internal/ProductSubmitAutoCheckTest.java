@@ -89,7 +89,8 @@ class ProductSubmitAutoCheckTest {
         events,
         categorizer,
         mock(InventoryApi.class),
-        new ProductAutoApproval(rules));
+        new ProductAutoApproval(rules),
+        mock(ProductTranslationService.class));
   }
 
   private void stubDraft() {

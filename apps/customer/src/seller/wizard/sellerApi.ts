@@ -56,6 +56,21 @@ export const getSellerProduct = (token: string | undefined, id: string) =>
 export const submitSellerProduct = (token: string | undefined, id: string) =>
   apiRequest<SellerProductRef>(`/v1/seller/products/${encodeURIComponent(id)}/submit`, { method: "POST", token });
 
+/** Standard colour link. Both null clears the colour; a free name needs its standard code. */
+export interface ColorChoice {
+  code: string | null;
+  name: string | null;
+}
+
+/** Mirrors openapi.yaml SizeConversionRow (reference ranges, for reference only). */
+export interface SizeConversionRow {
+  kr: string;
+  us: string;
+  eu: string;
+  uk: string;
+  jp: string;
+}
+
 /** Partial edit of a DRAFT or REJECTED product (LIVE edits go through review). */
 export interface SellerProductPatch {
   title?: string;
@@ -70,6 +85,7 @@ export interface SellerProductPatch {
   images?: string[];
   /** Empty string clears it. */
   modelInfo?: string;
+  color?: ColorChoice;
 }
 
 export const updateSellerProduct = (token: string | undefined, id: string, body: SellerProductPatch) =>
@@ -78,3 +94,43 @@ export const updateSellerProduct = (token: string | undefined, id: string, body:
 /** Replaces the exposure attributes (style, season, tags...) after server schema validation. */
 export const putSellerProductAttributes = (token: string | undefined, id: string, attributes: Record<string, unknown>) =>
   apiRequest<unknown>(`/v1/seller/products/${encodeURIComponent(id)}/attributes`, { method: "PUT", token, body: { attributes } });
+
+/** Public reference table: Korean top sizes to US, EU, UK, JP ranges. */
+export const getSizeConversions = () =>
+  apiRequest<SizeConversionRow[]>("/v1/size-conversions/tops", {});
+
+/** Seller translation review. lang is "en" in the MVP. */
+export interface TranslationView {
+  lang: string;
+  titleSource: string;
+  titleAuto: string | null;
+  titleEdited: string | null;
+  descriptionSource: string | null;
+  descriptionAuto: string | null;
+  descriptionEdited: string | null;
+}
+
+export interface ImageTranslation {
+  imageId: number;
+  sourceUrl: string;
+  translatedUrl: string | null;
+  status: "TRANSLATED" | "UNAVAILABLE" | "SKIPPED" | null;
+}
+
+const productPath = (id: string) => `/v1/seller/products/${encodeURIComponent(id)}`;
+
+export const getProductTranslation = (token: string | undefined, id: string, lang: string) =>
+  apiRequest<TranslationView>(`${productPath(id)}/translations/${lang}`, { token });
+
+/** Blank title or description reverts that field to the machine text. */
+export const editProductTranslation = (token: string | undefined, id: string, lang: string, body: { title?: string; description?: string }) =>
+  apiRequest<TranslationView>(`${productPath(id)}/translations/${lang}`, { method: "PATCH", token, body });
+
+export const listImageTranslations = (token: string | undefined, id: string, lang: string) =>
+  apiRequest<ImageTranslation[]>(`${productPath(id)}/image-translations/${lang}`, { token });
+
+export const retranslateImage = (token: string | undefined, id: string, lang: string, imageId: number) =>
+  apiRequest<ImageTranslation>(`${productPath(id)}/image-translations/${lang}/${imageId}/retranslate`, { method: "POST", token });
+
+export const skipImageTranslation = (token: string | undefined, id: string, lang: string, imageId: number) =>
+  apiRequest<ImageTranslation>(`${productPath(id)}/image-translations/${lang}/${imageId}/skip`, { method: "POST", token });

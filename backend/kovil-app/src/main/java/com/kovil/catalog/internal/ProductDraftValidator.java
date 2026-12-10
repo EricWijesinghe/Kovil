@@ -1,5 +1,6 @@
 package com.kovil.catalog.internal;
 
+import com.kovil.catalog.api.CatalogDtos.ColorChoice;
 import com.kovil.catalog.api.CatalogDtos.ProductDraft;
 import com.kovil.catalog.api.CatalogDtos.ProductPatch;
 import com.kovil.catalog.api.CatalogDtos.SizeRow;
@@ -15,14 +16,15 @@ import java.util.UUID;
 final class ProductDraftValidator {
 
   private static final Set<String> FITS = Set.of("slim", "regular", "relaxed", "oversized");
-  private static final int MAX_TITLE = 200;
-  private static final int MAX_DESCRIPTION = 10_000;
+  static final int MAX_TITLE = 200;
+  static final int MAX_DESCRIPTION = 10_000;
   private static final int MAX_BRAND = 100;
   private static final int MAX_VARIANTS = 200;
   private static final int MAX_SIZE_CHART = 50;
   private static final int MAX_IMAGES = 20;
   private static final int MAX_SIZE = 16;
   private static final int MAX_COLOR = 32;
+  private static final int MAX_COLOR_NAME = 40;
   private static final int MAX_STOCK = 1_000_000;
   private static final int MAX_URL = 2048;
   private static final int MAX_MODEL_INFO = 500;
@@ -56,6 +58,8 @@ final class ProductDraftValidator {
     }
     optionalText(p.description(), MAX_DESCRIPTION, "description");
     optionalText(p.modelInfo(), MAX_MODEL_INFO, "modelInfo");
+    optionalText(p.brand(), MAX_BRAND, "brand");
+    require(p.fit() == null || FITS.contains(p.fit()), "fit");
     long price = p.priceKrw() != null ? p.priceKrw() : currentPrice;
     Long compare = p.compareAtKrw() != null ? p.compareAtKrw() : currentCompare;
     validatePrice(price, compare);
@@ -64,6 +68,21 @@ final class ProductDraftValidator {
     if (p.variants() != null) {
       validateVariants(p.variants());
     }
+    if (p.sizeChart() != null) {
+      validateSizeChart(p.sizeChart());
+    }
+    validateColor(p.color());
+  }
+
+  /**
+   * Null or a cleared choice passes; a code must be a standard colour; a free name needs its link.
+   */
+  static void validateColor(ColorChoice c) {
+    if (c == null || (c.code() == null && (c.name() == null || c.name().isBlank()))) {
+      return;
+    }
+    require(c.code() != null && ColorStandard.fromCode(c.code()).isPresent(), "color.code");
+    require(c.name() == null || c.name().length() <= MAX_COLOR_NAME, "color.name");
   }
 
   /** Each option id appears once; stock is bounded like a draft variant. */

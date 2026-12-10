@@ -76,6 +76,7 @@ class ProductSellerServicePriceLockTest {
         mock(ApplicationEventPublisher.class),
         mock(ProductCategorizer.class),
         mock(InventoryApi.class),
-        mock(ProductAutoApproval.class));
+        mock(ProductAutoApproval.class),
+        mock(ProductTranslationService.class));
   }
 }

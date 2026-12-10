@@ -42,9 +42,14 @@ export function RegistrationWizard() {
       import("@kovil/i18n/locales/pending/seller-reg-wizard-shell.ko.json"),
       import("@kovil/i18n/locales/pending/seller-reg-size-measure-colour.en.json"),
       import("@kovil/i18n/locales/pending/seller-reg-size-measure-colour.ko.json"),
-    ]).then(([wizardEn, wizardKo, sizeEn, sizeKo]) => {
+      import("@kovil/i18n/locales/pending/seller-reg-translation-images.en.json"),
+      import("@kovil/i18n/locales/pending/seller-reg-translation-images.ko.json"),
+    ]).then(([wizardEn, wizardKo, sizeEn, sizeKo, trEn, trKo]) => {
       if (!live) return;
-      addMessages([wizardEn.default, sizeEn.default], [wizardKo.default, sizeKo.default]);
+      addMessages(
+        [wizardEn.default, sizeEn.default, trEn.default],
+        [wizardKo.default, sizeKo.default, trKo.default],
+      );
       setStrings(true);
     });
     return () => {
@@ -120,7 +125,7 @@ export function RegistrationWizard() {
   return (
     <View style={{ gap: space.lg }}>
       <RegistrationProgress steps={steps} current={index} onJump={setIndex} />
-      <current.Component draft={draft} set={set} />
+      <current.Component draft={draft} set={set} productId={productId} />
       {pending.map((e) => <Txt key={e} variant="caption" tone={color.danger}>{t(`seller.reg.error.${e}`)}</Txt>)}
       {failed ? <Txt variant="caption" tone={color.danger}>{t("seller.reg.error.saveFailed")}</Txt> : null}
       <View style={styles.nav}>

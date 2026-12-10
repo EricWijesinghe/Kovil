@@ -39,7 +39,11 @@ public class ChatService {
   /** Real user ids are positive, so a staff reader never counts as a message sender. */
   static final long STAFF_READER_ID = 0L;
 
-  static final Set<String> READER_LOCALES = Set.of("en", "ko");
+  /** ADR-029: the 21 app locales. Chat text is translated for any of them. */
+  static final Set<String> READER_LOCALES =
+      Set.of(
+          "en", "ko", "ne", "bn", "si", "ru", "uz", "ur", "hi", "zh-Hans", "vi", "th", "id", "tl",
+          "km", "my", "mn", "ja", "kk", "ky", "ar");
 
   private final ChatRepository repo;
   private final ApplicationEventPublisher events;
@@ -130,11 +134,53 @@ public class ChatService {
       media.requireReadyOwned(senderId, MediaPurpose.CHAT, photoIds);
     }
     UUID messageId = Ids.newUuidV7();
-    Instant sentAt = repo.insertMessage(messageId, threadId, senderId, body);
+    Instant sentAt = repo.insertMessage(messageId, threadId, senderId, body, false);
     repo.insertPhotos(messageId, photoIds);
     events.publishEvent(
         new MessageSent(threadId, messageId, senderId, thread.counterpartOf(senderId), sentAt));
-    return new MessageView(messageId, threadId, senderId, body, null, photoViews(photoIds), sentAt);
+    return new MessageView(
+        messageId, threadId, senderId, body, null, photoViews(photoIds), sentAt, false);
+  }
+
+  /** C-34: the admin sees the raw thread (no translation) once the sweep escalated it. */
+  @Transactional(readOnly = true)
+  public List<MessageView> listEscalatedMessages(UUID threadId) {
+    requireEscalated(threadId);
+    List<MessageView> rows = repo.listMessages(threadId, MESSAGE_LIMIT);
+    Map<UUID, List<ChatPhotoView>> photos =
+        photosByMessage(rows.stream().map(MessageView::id).toList());
+    return rows.stream()
+        .map(
+            row ->
+                new MessageView(
+                    row.id(),
+                    row.threadId(),
+                    row.senderId(),
+                    row.body(),
+                    null,
+                    photos.getOrDefault(row.id(), List.of()),
+                    row.createdAt(),
+                    row.fromAdmin()))
+        .toList();
+  }
+
+  /**
+   * C-34: admin reply in an escalated thread, shown as the black admin bubble. No MessageSent
+   * event: the reply clock tracks seller replies only, so an admin message must not start one.
+   */
+  @Transactional
+  public MessageView adminReply(long adminId, UUID threadId, String rawBody) {
+    requireEscalated(threadId);
+    String body = ChatMessageBody.normalize(rawBody, false);
+    UUID messageId = Ids.newUuidV7();
+    Instant sentAt = repo.insertMessage(messageId, threadId, adminId, body, true);
+    return new MessageView(messageId, threadId, adminId, body, null, List.of(), sentAt, true);
+  }
+
+  private void requireEscalated(UUID threadId) {
+    if (!repo.isDelayed(threadId)) {
+      throw notFound();
+    }
   }
 
   /** Photos per message with signed URLs; one media lookup for the whole page. */
@@ -165,7 +211,14 @@ public class ChatService {
     List<ChatPhotoView> rowPhotos = photos.getOrDefault(row.id(), List.of());
     if (row.senderId() == readerId || row.body().isEmpty()) {
       return new MessageView(
-          row.id(), row.threadId(), row.senderId(), row.body(), null, rowPhotos, row.createdAt());
+          row.id(),
+          row.threadId(),
+          row.senderId(),
+          row.body(),
+          null,
+          rowPhotos,
+          row.createdAt(),
+          row.fromAdmin());
     }
     String shown = translatedOrOriginal(row.body(), locale);
     boolean translated = !shown.equals(row.body());
@@ -176,7 +229,8 @@ public class ChatService {
         translated ? shown : row.body(),
         translated ? row.body() : null,
         rowPhotos,
-        row.createdAt());
+        row.createdAt(),
+        row.fromAdmin());
   }
 
   private ThreadView withPreview(ThreadView thread, long readerId, String locale) {

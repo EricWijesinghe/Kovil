@@ -11,15 +11,33 @@ public final class OrderDtos {
 
   private OrderDtos() {}
 
-  /** points is whole KRW of loyalty points to spend; null or 0 spends none. */
+  /**
+   * One line of a buy-now order: a purchasable SKU by public id and a quantity. The server prices
+   * it from the catalog; no client price is accepted.
+   */
+  public record BuyNowLine(UUID skuId, int qty) {}
+
+  /**
+   * points is whole KRW of loyalty points to spend; null or 0 spends none. A non-empty items list
+   * is buy-now mode: those lines are checked out and the server cart is left untouched.
+   */
   public record CheckoutRequest(
-      UUID addressId, List<UUID> couponIds, Long points, DeliveryNote deliveryNote) {
+      UUID addressId,
+      List<UUID> couponIds,
+      Long points,
+      DeliveryNote deliveryNote,
+      List<BuyNowLine> items) {
     public CheckoutRequest(UUID addressId) {
-      this(addressId, List.of(), 0L, null);
+      this(addressId, List.of(), 0L, null, List.of());
     }
 
     public CheckoutRequest(UUID addressId, List<UUID> couponIds, Long points) {
-      this(addressId, couponIds, points, null);
+      this(addressId, couponIds, points, null, List.of());
+    }
+
+    public CheckoutRequest(
+        UUID addressId, List<UUID> couponIds, Long points, DeliveryNote deliveryNote) {
+      this(addressId, couponIds, points, deliveryNote, List.of());
     }
   }
 
@@ -33,7 +51,11 @@ public final class OrderDtos {
    * Quote request. Null couponIds auto-selects the largest-discount combination; an explicit list
    * (possibly empty) is used as sent. Null or 0 points spends none.
    */
-  public record CheckoutPreviewRequest(List<UUID> couponIds, Long points) {}
+  public record CheckoutPreviewRequest(List<UUID> couponIds, Long points, List<BuyNowLine> items) {
+    public CheckoutPreviewRequest(List<UUID> couponIds, Long points) {
+      this(couponIds, points, List.of());
+    }
+  }
 
   /**
    * Quote: shippingKrw is the sum of each seller's fee; totalKrw is after coupons, shipping and
@@ -131,13 +153,19 @@ public final class OrderDtos {
   /** One status moment of an order, from the order and seller-order timestamps. */
   public record StatusMoment(String status, Instant at) {}
 
+  /**
+   * One seller group for staff. commissionRateBp and pgFeeRateBp are the take rates snapshotted on
+   * the settlement line (basis points); null until the settlement line exists.
+   */
   public record AdminSellerOrderItem(
       UUID id,
       long sellerId,
       String status,
       String carrierCode,
       String trackingNo,
-      Instant shippedAt) {}
+      Instant shippedAt,
+      Integer commissionRateBp,
+      Integer pgFeeRateBp) {}
 
   /** One invoice-monitor row: a seller order matching one anomaly category. */
   public record TrackingAnomalyItem(

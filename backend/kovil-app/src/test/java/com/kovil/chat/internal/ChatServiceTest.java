@@ -3,6 +3,7 @@ package com.kovil.chat.internal;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -49,11 +50,11 @@ class ChatServiceTest {
     service = new ChatService(repo, mock(ApplicationEventPublisher.class), media, translations);
     when(repo.findThread(threadId))
         .thenReturn(Optional.of(new ChatThread(threadId, BUYER, SELLER)));
-    when(repo.insertMessage(any(), any(), anyLong(), any())).thenReturn(AT);
+    when(repo.insertMessage(any(), any(), anyLong(), any(), anyBoolean())).thenReturn(AT);
   }
 
   private MessageView sellerReply(String body) {
-    return new MessageView(UUID.randomUUID(), threadId, SELLER, body, null, List.of(), AT);
+    return new MessageView(UUID.randomUUID(), threadId, SELLER, body, null, List.of(), AT, false);
   }
 
   @Test
@@ -76,7 +77,7 @@ class ChatServiceTest {
   @Test
   void sellerReadsBuyerMessageInKorean() {
     MessageView fromBuyer =
-        new MessageView(UUID.randomUUID(), threadId, BUYER, EN_TEXT, null, List.of(), AT);
+        new MessageView(UUID.randomUUID(), threadId, BUYER, EN_TEXT, null, List.of(), AT, false);
     when(repo.listMessages(threadId, ChatService.MESSAGE_LIMIT))
         .thenReturn(List.of(fromBuyer, sellerReply(KO_TEXT)));
     when(translations.translate(EN_TEXT, "ko"))
@@ -151,7 +152,8 @@ class ChatServiceTest {
   @Test
   void ownMessagesAreNeverTranslated() {
     MessageView mine =
-        new MessageView(UUID.randomUUID(), threadId, BUYER, "Is it in stock?", null, List.of(), AT);
+        new MessageView(
+            UUID.randomUUID(), threadId, BUYER, "Is it in stock?", null, List.of(), AT, false);
     when(repo.listMessages(threadId, ChatService.MESSAGE_LIMIT)).thenReturn(List.of(mine));
 
     MessageView shown = service.listMessages(BUYER, threadId, "en").getFirst();
@@ -187,7 +189,7 @@ class ChatServiceTest {
   void emptyMessageWithoutPhotosIsRejected() {
     assertThatThrownBy(() -> service.send(BUYER, threadId, "  ", null))
         .isInstanceOf(ApiException.class);
-    verify(repo, never()).insertMessage(any(), any(), anyLong(), any());
+    verify(repo, never()).insertMessage(any(), any(), anyLong(), any(), anyBoolean());
   }
 
   @Test
@@ -203,6 +205,54 @@ class ChatServiceTest {
 
     assertThatThrownBy(() -> service.send(BUYER, threadId, "hi", List.of(photo)))
         .isInstanceOf(ApiException.class);
-    verify(repo, never()).insertMessage(any(), any(), anyLong(), any());
+    verify(repo, never()).insertMessage(any(), any(), anyLong(), any(), anyBoolean());
+  }
+
+  @Test
+  void anyAppLocaleIsPassedToTranslation() {
+    when(repo.listMessages(threadId, ChatService.MESSAGE_LIMIT))
+        .thenReturn(List.of(sellerReply(EN_TEXT)));
+    when(translations.translate(EN_TEXT, "ja"))
+        .thenReturn(new TranslationResult("黒は12月12日に再入荷します。", Outcome.TRANSLATED));
+
+    MessageView shown = service.listMessages(BUYER, threadId, "ja").getFirst();
+
+    assertThat(shown.body()).isEqualTo("黒は12月12日に再入荷します。");
+    verify(translations).translate(EN_TEXT, "ja");
+  }
+
+  @Test
+  void adminReplyNeedsAnEscalatedThread() {
+    when(repo.isDelayed(threadId)).thenReturn(false);
+
+    assertThatThrownBy(() -> service.adminReply(99L, threadId, "Hello from Kovil"))
+        .isInstanceOf(ApiException.class);
+    verify(repo, never()).insertMessage(any(), any(), anyLong(), any(), anyBoolean());
+  }
+
+  @Test
+  void adminReplyIsStoredAsAdminAndShownAsAdmin() {
+    when(repo.isDelayed(threadId)).thenReturn(true);
+
+    MessageView sent = service.adminReply(99L, threadId, "  We are looking into it.  ");
+
+    assertThat(sent.fromAdmin()).isTrue();
+    assertThat(sent.body()).isEqualTo("We are looking into it.");
+    assertThat(sent.senderId()).isEqualTo(99L);
+    verify(repo).insertMessage(sent.id(), threadId, 99L, "We are looking into it.", true);
+  }
+
+  @Test
+  void adminListingIsRawAndNeedsAnEscalatedThread() {
+    MessageView row =
+        new MessageView(UUID.randomUUID(), threadId, SELLER, KO_TEXT, null, List.of(), AT, false);
+    when(repo.isDelayed(threadId)).thenReturn(true);
+    when(repo.listMessages(threadId, ChatService.MESSAGE_LIMIT)).thenReturn(List.of(row));
+
+    MessageView shown = service.listEscalatedMessages(threadId).getFirst();
+
+    assertThat(shown.body()).isEqualTo(KO_TEXT);
+    assertThat(shown.originalBody()).isNull();
+    verify(translations, never()).translate(any(), any());
   }
 }

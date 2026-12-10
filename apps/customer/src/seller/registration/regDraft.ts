@@ -3,7 +3,7 @@ import { buildVariants, photoErrors, variantErrors, type VariantAxes } from "../
 import type { SizeRow } from "../wizard/sellerApi";
 import {
   createSellerDraft, putSellerProductAttributes, submitSellerProduct, updateSellerProduct,
-  type SellerProductDraft, type SellerProductPatch,
+  type ColorChoice, type SellerProductDraft, type SellerProductPatch,
 } from "../wizard/sellerApi";
 
 /** Exposure attribute groups from s-reg-6. Stored as the product's attributes object. */
@@ -92,6 +92,10 @@ export const parseTags = (raw: string): string[] => raw.split(",").map((s) => s.
 export const isCreatable = (d: RegDraft): boolean =>
   d.title.trim() !== "" && d.brand.trim() !== "" && d.categoryId !== "" && d.priceKrw > 0;
 
+/** Colour link payload. An unlinked free name is not sent (the step blocks advance until it is linked). */
+export const toColorChoice = (d: RegDraft): ColorChoice =>
+  d.colorCode !== "" ? { code: d.colorCode, name: d.colorName.trim() || null } : { code: null, name: null };
+
 /** PATCH body. Options are sent only when present: the server replaces the whole list. */
 const toPatch = (d: RegDraft): SellerProductPatch => {
   const variants = buildVariants(d);
@@ -105,6 +109,7 @@ const toPatch = (d: RegDraft): SellerProductPatch => {
     images: d.photos,
     sizeChart: d.sizeChart,
     modelInfo: d.modelInfo.trim(),
+    color: toColorChoice(d),
     ...(variants.length > 0 ? { variants } : {}),
   };
 };

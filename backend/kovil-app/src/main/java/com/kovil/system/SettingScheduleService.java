@@ -1,17 +1,26 @@
 package com.kovil.system;
 
+import com.kovil.audit.AuditEvent;
+import com.kovil.audit.AuditWriter;
+import com.kovil.rbac.RolePermissionService;
 import com.kovil.shared.error.ProblemException;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.security.Actor;
+import com.kovil.shared.security.Role;
+import com.kovil.system.registry.SettingCatalog;
 import com.kovil.system.registry.SettingJson;
 import com.kovil.system.registry.SettingRegistry;
 import com.kovil.system.registry.SettingSpec;
 import com.kovil.system.registry.SettingValidator;
+import com.kovil.user.api.UserAccount;
+import com.kovil.user.api.UserAccounts;
+import com.kovil.user.api.UserStatus;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -43,6 +52,9 @@ public class SettingScheduleService {
   private final SettingRules rules;
   private final SettingWriter writer;
   private final ChangeRequestService changes;
+  private final AuditWriter audit;
+  private final RolePermissionService rolePermissions;
+  private final UserAccounts users;
   private final TransactionTemplate tx;
 
   SettingScheduleService(
@@ -54,6 +66,9 @@ public class SettingScheduleService {
       SettingRules rules,
       SettingWriter writer,
       ChangeRequestService changes,
+      AuditWriter audit,
+      RolePermissionService rolePermissions,
+      UserAccounts users,
       PlatformTransactionManager txManager) {
     this.clock = clock;
     this.schedules = schedules;
@@ -63,6 +78,9 @@ public class SettingScheduleService {
     this.rules = rules;
     this.writer = writer;
     this.changes = changes;
+    this.audit = audit;
+    this.rolePermissions = rolePermissions;
+    this.users = users;
     this.tx = new TransactionTemplate(txManager);
   }
 
@@ -135,6 +153,20 @@ public class SettingScheduleService {
   }
 
   private void applyChange(SettingSchedule due, SettingChange change, Instant now) {
+    if (SettingCatalog.FEE_MANAGED.containsKey(due.key()) && !creatorHoldsFeeAuthority(due)) {
+      audit.append(
+          new AuditEvent(
+              due.createdBy(),
+              null,
+              "settings.schedule.refused",
+              SettingWriter.TARGET_TYPE,
+              due.key(),
+              null,
+              null,
+              null));
+      schedules.markFailed(due.id(), "fee authority missing at apply");
+      return;
+    }
     if (change.critical() || change.dangerous()) {
       if (changes.hasPending(due.key())) {
         schedules.markFailed(due.id(), "change already pending");
@@ -148,6 +180,21 @@ public class SettingScheduleService {
     String reason = "scheduled:" + due.createdBy();
     writer.write(due.createdBy(), null, SettingsService.toWrite(change, reason, null));
     schedules.markApplied(due.id(), now, null);
+  }
+
+  /**
+   * Re-checks the creator's current roles: the fee authority may have been revoked since
+   * scheduling.
+   */
+  private boolean creatorHoldsFeeAuthority(SettingSchedule due) {
+    Optional<UserAccount> creator = users.findById(due.createdBy());
+    if (creator.map(UserAccount::status).orElse(null) != UserStatus.ACTIVE) {
+      return false;
+    }
+    Set<Role> roles = creator.get().roles();
+    return rolePermissions
+        .permissionsFor(roles)
+        .contains(SettingCatalog.FEE_MANAGED.get(due.key()));
   }
 
   private static void validateValue(SettingSpec spec, JsonNode value) {
