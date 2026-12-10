@@ -54,3 +54,5 @@ POST /v1/seller/returns/{id}/reject added the new `ARRIVED_LATE` enum value to t
 POST /v1/seller-applications added the new required request property `contactPhone`
 POST /v1/seller-applications the request property `salesRegNo` became required
 POST /v1/seller-applications the `salesRegNo` request property's minLength was set to `1`
+# C-27 cosmetics labelling: additive LONG_TEXT enum value on the attribute-schema response. Customer app renders unknown value types as plain text, so older builds show full ingredients without breaking (accepted risk).
+GET /v1/categories/{slug}/attribute-schema added the new `LONG_TEXT` enum value to the `attributes/items/valueType` response property for the response status `200`

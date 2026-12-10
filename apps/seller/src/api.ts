@@ -33,6 +33,20 @@ export async function listSellerOrders(session: SellerSession, cursor?: string):
   return request<CursorPage<SellerOrder>>(`/v1/seller/orders${query}`, { token: session.accessToken });
 }
 
+/** GET /v1/seller/dashboard/summary (backend PR #756). Counts only; the ship deadline is not stored, so there is no due-soon list. */
+export interface SellerDashboardSummary {
+  readonly newOrders: number;
+  readonly shipDue: number;
+  readonly invoiceMissing: number;
+  readonly cancelRequests: number;
+  readonly claims: number;
+  readonly chatAwaitingReply: number;
+}
+
+export function getSellerDashboardSummary(session: SellerSession): Promise<SellerDashboardSummary> {
+  return sellerRequest<SellerDashboardSummary>(session, "/v1/seller/dashboard/summary");
+}
+
 export interface RequestInit {
   readonly method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   readonly body?: unknown;

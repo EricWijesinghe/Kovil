@@ -13,5 +13,8 @@ public final class LoyaltyDtos {
 
   public record HistoryItem(UUID id, String kind, long points, Instant createdAt) {}
 
+  /** Earn amounts and reclaim window the app shows next to community actions (C-64, C-66). */
+  public record PointsPolicy(long ootdPoints, long commentPoints, int reclaimWindowDays) {}
+
   public record CheckinView(String date, long pointsEarned, long balance) {}
 }

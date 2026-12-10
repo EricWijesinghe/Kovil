@@ -2,6 +2,7 @@ import type { FitSize, ReviewRequest } from "../api/reviewTypes";
 
 export const TITLE_MAX = 100;
 export const BODY_MAX = 2000;
+export const USUAL_SIZE_MAX = 20;
 const HEIGHT_RANGE = [100, 250] as const;
 const WEIGHT_RANGE = [25, 300] as const;
 
@@ -12,6 +13,7 @@ export interface ReviewDraft {
   body: string;
   heightCm: string;
   weightKg: string;
+  usualSize: string;
   bodyOptIn: boolean;
 }
 
@@ -41,11 +43,13 @@ export function toReviewRequest(d: ReviewDraft): DraftResult {
   const heightCm = parseOptional(d.heightCm, HEIGHT_RANGE);
   const weightKg = parseOptional(d.weightKg, WEIGHT_RANGE);
   if (heightCm === null || weightKg === null) return { ok: false, errorKey: "reviews.err.bodyRange" };
-  return { ok: true, value: { ...base, heightCm, weightKg } };
+  const usualSize = d.usualSize.trim() || undefined;
+  if (usualSize !== undefined && usualSize.length > USUAL_SIZE_MAX) return { ok: false, errorKey: "reviews.err.usualSize" };
+  return { ok: true, value: { ...base, heightCm, weightKg, usualSize } };
 }
 
 /** Form state from an existing review (edit) or blank (new). */
-export function initialDraft(r?: { rating: number; fit: FitSize | null; title: string | null; body: string; heightCm: number | null; weightKg: number | null }): ReviewDraft {
+export function initialDraft(r?: { rating: number; fit: FitSize | null; title: string | null; body: string; heightCm: number | null; weightKg: number | null; usualSize?: string | null }): ReviewDraft {
   return {
     rating: r?.rating ?? 0,
     fit: r?.fit ?? undefined,
@@ -53,6 +57,7 @@ export function initialDraft(r?: { rating: number; fit: FitSize | null; title: s
     body: r?.body ?? "",
     heightCm: r?.heightCm?.toString() ?? "",
     weightKg: r?.weightKg?.toString() ?? "",
+    usualSize: r?.usualSize ?? "",
     bodyOptIn: r !== undefined && (r.heightCm !== null || r.weightKg !== null),
   };
 }

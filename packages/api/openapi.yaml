@@ -7674,6 +7674,9 @@ components:
           type: string
         color:
           type: string
+        colorCode:
+          type: [string, "null"]
+          description: Standard colour list code (black, navy, ...) when the free colour name maps to one; null otherwise
         stock:
           type: integer
           minimum: 0
@@ -7821,6 +7824,25 @@ components:
           description: Price at which the fee becomes free; null when the seller offers none
           type: [integer, 'null']
           format: int64
+        cosmetics:
+          $ref: '#/components/schemas/Cosmetics'
+    Cosmetics:
+      type: object
+      description: Cosmetics labelling (beauty tree products with labelling attributes only)
+      required:
+      - originalIngredients
+      properties:
+        ingredients:
+          type: string
+          description: Full ingredient list in the request locale (translated when available)
+        originalIngredients:
+          type: string
+          description: Korean original full ingredient list
+        expiryPeriod:
+          type: [string, "null"]
+          description: Expiry after opening as the seller labelled it (expiry_period attribute)
+        manufacturer:
+          type: [string, "null"]
     SellerProductDraft:
       type: object
       required:
@@ -9838,6 +9860,12 @@ components:
           items:
             type: string
             maxLength: 300
+        usualSize:
+          description: Reviewer's usual size for the category. Kept only with bodyOptIn.
+          type:
+          - string
+          - 'null'
+          maxLength: 20
     ReviewView:
       type: object
       properties:
@@ -9898,6 +9926,13 @@ components:
         updatedAt:
           type: string
           format: date-time
+        usualSize:
+          type:
+          - string
+          - 'null'
+        pointsRewarded:
+          description: True when loyalty granted points for this review.
+          type: boolean
     ReviewSummary:
       type: object
       properties:
@@ -11537,6 +11572,7 @@ components:
           type: string
           enum:
           - TEXT
+          - LONG_TEXT
           - DATE
           - BOOL
           - ENUM

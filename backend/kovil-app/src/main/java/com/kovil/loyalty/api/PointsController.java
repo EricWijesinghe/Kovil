@@ -3,6 +3,7 @@ package com.kovil.loyalty.api;
 import com.kovil.loyalty.api.LoyaltyDtos.BalanceView;
 import com.kovil.loyalty.api.LoyaltyDtos.CheckinView;
 import com.kovil.loyalty.api.LoyaltyDtos.HistoryItem;
+import com.kovil.loyalty.api.LoyaltyDtos.PointsPolicy;
 import com.kovil.loyalty.internal.CheckinService;
 import com.kovil.loyalty.internal.LoyaltyService;
 import com.kovil.shared.security.Actor;
@@ -39,6 +40,12 @@ public class PointsController {
   @PreAuthorize(READ_AUTHORITY)
   public BalanceView balance(Authentication authentication) {
     return loyalty.balance(Actor.from(authentication).userId());
+  }
+
+  @GetMapping("/policy")
+  @PreAuthorize(READ_AUTHORITY)
+  public PointsPolicy policy() {
+    return loyalty.policy();
   }
 
   @GetMapping("/history")
