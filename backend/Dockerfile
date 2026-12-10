@@ -15,7 +15,7 @@ FROM ${IMAGE_PREFIX}eclipse-temurin:21-jdk@sha256:c861c938f5ca89b5f2c22ac53d1dc2
 ADD --chmod=0644 https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem /ca/rds-global-bundle.pem
 
 # Distroless: no shell, no package manager, non-root user. Health is probed by the ALB and ECS, not Docker HEALTHCHECK (no shell or curl here).
-FROM gcr.io/distroless/java21-debian13:latest@sha256:e5ddc8b22604bf842e43e0e3cc6694da4c3440714749121f024e2ee1d1808539
+FROM gcr.io/distroless/java21-debian13:latest@sha256:29750d2a367acdc928604e0e188e7ca8025ee29b0e6d19eae15a72e4e43dc8fe
 WORKDIR /app
 COPY --from=rds-ca --chmod=0644 /ca/rds-global-bundle.pem /etc/ssl/certs/rds-global-bundle.pem
 COPY --from=build --chown=65532:65532 /src/kovil-app/build/libs/kovil-app.jar /app/kovil-app.jar
