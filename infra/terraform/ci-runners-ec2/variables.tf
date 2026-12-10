@@ -50,5 +50,5 @@ variable "runner_sha256" {
 
 variable "on_demand_base_capacity" {
   type    = number
-  default = 22 # all on-demand: spot reclaims replace runners, and new runners do not self-register yet
+  default = 0 # fleet parked at 0 (see runner_count)
 }
