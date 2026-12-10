@@ -13,7 +13,7 @@ export function ChatComposer({ draft, photoCount, error, busy, canAttach, onChan
     <View style={styles.wrap}>
       <View style={styles.row}>
         <Press onPress={onAttach} disabled={!canAttach} accessibilityRole="button"
-          accessibilityLabel={canAttach ? t("buyerChat.attach") : t("buyerChat.attachUnavailable")} style={styles.attach}>
+          accessibilityLabel={t("buyerChat.attach")} style={styles.attach}>
           <Icon name="plus" size={20} color={canAttach ? color.text : color.textFaint} />
           {photoCount > 0 ? <Txt variant="caption">{`${photoCount}/${MAX_CHAT_PHOTOS}`}</Txt> : null}
         </Press>

@@ -365,7 +365,6 @@
     "browse": "Browse",
     "cart": "Cart",
     "account": "Account",
-    "tabMy": "My",
     "searchLabel": "Search",
     "searchPlaceholder": "Search clothes, brands",
     "close": "Close",
@@ -491,6 +490,7 @@
     "contact": "Contact",
     "forReference": "Inch values are for reference.",
     "bannerSlot": "Campaign banner",
+    "tabMy": "My",
     "sponsoredLabel": "Sponsored"
   },
   "auth": {
@@ -772,23 +772,11 @@
     "checkout": "Checkout",
     "address": "Delivery address",
     "addressPlaceholder": "Address book picker arrives with the address feature. Checkout stays closed until an address is selected.",
-    "memo": {
-      "title": "Note for the courier",
-      "note": "Shown to the courier in Korean on the waybill.",
-      "LEAVE_AT_DOOR": "Leave at door",
-      "LEAVE_WITH_SECURITY": "Leave with security office",
-      "TEXT_INSTEAD_OF_CALL": "Text instead of call",
-      "CALL_BEFORE_DELIVERY": "Call before delivery",
-      "entrance": "Building entrance password (optional)",
-      "entranceInvalid": "Use up to 20 letters, digits, * or #",
-      "detailWarning": "Delivery address detail has letters. Change it to numbers only before ordering."
-    },
     "selectAddress": "Select address (coming soon)",
     "paying": "Opening payment…",
     "payNow": "Pay now",
-    "bankAppNotice": "Your bank app may ask you to verify the payment.",
-    "mailOrderIntermediary": "Kovil is a mail-order sales intermediary; the seller is responsible for the goods.",
     "checkoutError": "Checkout could not start. Check your cart and try again.",
+    "unpaidLimit": "You already have the maximum number of unpaid orders. Pay for one, or wait for its 15-minute hold to expire.",
     "nativePaymentPending": "In-app payment is not available yet. Please pay from the web for now.",
     "paymentsSettingUp": "Payments are being set up. Please try again later.",
     "confirming": "Confirming your payment…",
@@ -836,6 +824,19 @@
     "errorCarrier": "Use 2–32 lowercase letters, digits or underscores.",
     "errorTracking": "Use 4–40 letters, digits or hyphens.",
     "sellerCount": "{count} seller(s)",
+    "memo": {
+      "title": "Note for the courier",
+      "note": "Shown to the courier in Korean on the waybill.",
+      "LEAVE_AT_DOOR": "Leave at door",
+      "LEAVE_WITH_SECURITY": "Leave with security office",
+      "TEXT_INSTEAD_OF_CALL": "Text instead of call",
+      "CALL_BEFORE_DELIVERY": "Call before delivery",
+      "entrance": "Building entrance password (optional)",
+      "entranceInvalid": "Use up to 20 letters, digits, * or #",
+      "detailWarning": "Delivery address detail has letters. Change it to numbers only before ordering."
+    },
+    "bankAppNotice": "Your bank app may ask you to verify the payment.",
+    "mailOrderIntermediary": "Kovil is a mail-order sales intermediary; the seller is responsible for the goods.",
     "payAmount": "Pay {amount}",
     "soldOut": {
       "title": "Sorry, this item sold out",
@@ -865,7 +866,9 @@
     "runReport": "Run report",
     "paymentsKrw": "Payments",
     "pgClearingKrw": "PG clearing posted",
-    "unbalanced": "Unbalanced journals (must be 0)"
+    "unbalanced": "Unbalanced journals (must be 0)",
+    "proposeBatch": "Create payout batch",
+    "batchCreated": "Batch created: {count} payout(s) proposed. Another admin or finance user must approve each one."
   },
   "gr": {
     "status": {
@@ -1177,7 +1180,6 @@
     "openDetail": "Open {kind} request",
     "requestTitle": "Request return or exchange",
     "quoteTitle": "Refund breakdown",
-    "refundProRata": "Refunds are proportional to the amount you paid. Coupons are not returned.",
     "quoteGross": "Returned items",
     "quoteRecovery": "Coupon discount no longer applied",
     "quoteWithdrawn": "The coupon no longer applies to the rest of this order.",
@@ -1254,7 +1256,8 @@
       "RETURN_NOT_ELIGIBLE": "This item cannot be returned.",
       "RETURN_ALREADY_OPEN": "A request for this item is already open.",
       "generic": "The request could not be sent. Try again."
-    }
+    },
+    "refundProRata": "Refunds are proportional to the amount you paid. Coupons are not returned."
   },
   "reviews": {
     "title": "Reviews",
@@ -1994,7 +1997,8 @@
     "privacy": "Privacy Policy",
     "refund": "Withdrawal and refunds",
     "youth": "Youth Protection Policy",
-    "business": "Business information"
+    "business": "Business information",
+    "copyright": "© 2026 Eric Wijesinghe <EricWijesinghe@hotmail.com>. All rights reserved."
   },
   "newcomer": {
     "hub": {
@@ -2662,6 +2666,9 @@
       "title": "Account",
       "name": "Name",
       "nameRequired": "Enter your name.",
+      "nationality": "Nationality (optional)",
+      "nationalityUnset": "Not set",
+      "nationalityHint": "Optional. Support staff can see this in member records.",
       "save": "Save",
       "saved": "Saved.",
       "error": "Couldn't save. Try again.",
@@ -2755,8 +2762,8 @@
     "unsave": "Saved",
     "comment": {
       "placeholder": "Add a comment",
-      "placeholderPoints": "Add a comment · +{points}",
       "send": "Comment",
+      "placeholderPoints": "Add a comment · +{points}",
       "earned": "+{points} · Today {today} of {cap}.",
       "capped": "Comment posted. You've reached today's {cap} limit, so more comments today won't earn points.",
       "posted": "Comment posted.",
@@ -2873,7 +2880,7 @@
     "tab": {
       "commission": "Sales commission",
       "payment": "Payment fee",
-      "history": "Rate history"
+      "history": "Change history"
     },
     "defaultRate": "Default (all categories)",
     "categoryLabel": "Category #{id}",
@@ -2898,6 +2905,7 @@
     "historyEmpty": "No rate versions yet.",
     "scheduled": "(scheduled)",
     "col": {
+      "charged": "Charged now",
       "item": "Item",
       "change": "Change",
       "effective": "Effective"
@@ -2905,8 +2913,7 @@
     "previewTitle": "Seller notice preview (sent automatically)",
     "changedBy": "by admin #{id}",
     "changedOn": "changed {date}",
-    "payNote": "Buyers pay no extra amount. Overseas card is always charged separately.",
-    "payDeduct": "Deducted from seller settlement by payment method."
+    "payNote": "Buyers pay no extra amount. Deducted from seller settlement by payment method."
   },
   "productDelete": {
     "open": "Delete",
@@ -3251,18 +3258,74 @@
       "more": "Load more"
     },
     "status": {
-      "PENDING_PAYMENT": "Awaiting payment",
+      "PENDING": "Payment pending",
       "PAID": "Paid",
       "PREPARING": "Preparing",
       "SHIPPED": "Shipped",
       "DELIVERED": "Delivered",
       "CONFIRMED": "Confirmed",
-      "CANCELLED": "Cancelled",
-      "UNKNOWN": "Other"
+      "RETURNED": "Returned",
+      "SETTLED": "Settled",
+      "UNKNOWN": "Other",
+      "PENDING_PAYMENT": "Awaiting payment",
+      "CANCELLED": "Cancelled"
     },
     "placeholder": {
       "title": "Coming soon",
       "body": "This screen is part of the next seller center release."
+    },
+    "orders": {
+      "tabs": {
+        "paid": "Paid",
+        "invoice": "Preparing",
+        "shipped": "Shipped",
+        "delivered": "Delivered",
+        "cancels": "Cancel requests"
+      },
+      "colSelect": "Select",
+      "colOrderNo": "Order",
+      "colItems": "Items / option",
+      "colQty": "Qty",
+      "colAmount": "Amount (KRW)",
+      "colStatus": "Status",
+      "colTracking": "Tracking",
+      "noTracking": "-",
+      "selectRow": "Select order {id}",
+      "soldOut": "Sold-out cancel",
+      "soldOutTitle": "Cancel as sold out",
+      "soldOutBody": "Cancel {count} selected order(s) as sold out. Buyers get a full refund right away, and used coupons and points are restored.",
+      "soldOutConfirm": "Cancel as sold out",
+      "close": "Close",
+      "confirm": "Confirm orders ({count})",
+      "loadError": "Could not load orders.",
+      "retry": "Retry",
+      "empty": "No orders here.",
+      "more": "Load more"
+    },
+    "invoice": {
+      "save": "Save tracking ({count})",
+      "empty": "No orders in preparation.",
+      "colCarrier": "Carrier code",
+      "colTracking": "Tracking no.",
+      "colResult": "Result",
+      "invalid": {
+        "carrier": "Carrier code: lowercase letters, digits or _, 2-32 characters",
+        "tracking": "Tracking no.: letters, digits or hyphens, 4-40 characters"
+      },
+      "rejected": "Not saved · {code}"
+    },
+    "cancels": {
+      "loadError": "Could not load cancel requests.",
+      "empty": "No cancel requests to handle.",
+      "colRequestedAt": "Requested",
+      "colReason": "Reason code",
+      "approve": "Approve (refund)",
+      "reject": "Reject"
+    },
+    "batch": {
+      "done": "{count} done.",
+      "failed": "{count} could not be processed.",
+      "rowError": "Order {id} · {code}"
     },
     "chat": {
       "title": "Chat & claims",
