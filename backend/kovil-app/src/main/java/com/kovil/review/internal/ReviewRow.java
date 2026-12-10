@@ -30,12 +30,15 @@ record ReviewRow(
     String sellerReply,
     Instant sellerReplyAt,
     Instant createdAt,
-    Instant updatedAt) {
+    Instant updatedAt,
+    String usualSize,
+    boolean pointsRewarded) {
 
   static final String COLUMNS =
       "r.id, r.public_id, p.public_id AS product_public_id, r.product_id, r.user_id, r.rating,"
           + " r.order_id, r.fit, r.height_enc, r.weight_enc, r.title, r.body, r.status, r.helpful_count,"
-          + " r.seller_reply, r.seller_reply_at, r.created_at, r.updated_at";
+          + " r.seller_reply, r.seller_reply_at, r.created_at, r.updated_at,"
+          + " r.usual_size, r.points_rewarded";
 
   static final String FROM = " FROM review r JOIN products p ON p.id = r.product_id";
 
@@ -59,7 +62,9 @@ record ReviewRow(
         rs.getString("seller_reply"),
         instant(rs, "seller_reply_at"),
         instant(rs, "created_at"),
-        instant(rs, "updated_at"));
+        instant(rs, "updated_at"),
+        rs.getString("usual_size"),
+        rs.getBoolean("points_rewarded"));
   }
 
   ReviewView toView(List<String> mediaKeys) {
@@ -78,7 +83,9 @@ record ReviewRow(
         sellerReply,
         sellerReplyAt,
         createdAt,
-        updatedAt);
+        updatedAt,
+        usualSize,
+        pointsRewarded);
   }
 
   private static Instant instant(ResultSet rs, String column) throws SQLException {

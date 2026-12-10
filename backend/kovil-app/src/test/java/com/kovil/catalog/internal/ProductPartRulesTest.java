@@ -28,7 +28,7 @@ class ProductPartRulesTest {
   @Test
   void productWithOptionsPassesOptionRule() {
     when(products.variants(anyLong()))
-        .thenReturn(List.of(new Variant(UUID.randomUUID(), "M", "black", 3)));
+        .thenReturn(List.of(new Variant(UUID.randomUUID(), "M", "black", null, 3)));
 
     assertThat(new VariantRequiredRule(products).violation(INPUT)).isEmpty();
   }

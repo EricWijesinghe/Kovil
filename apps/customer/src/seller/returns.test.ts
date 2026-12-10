@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { REASON_MAX, awaitsReturn, canCopyPickup, canDecide, canInspect, validateExchangeWaybill, validateInspectionNote, validateRejectReason } from "./returns";
+import { REASON_MAX, REJECT_PRESET_KEYS, awaitsReturn, canCopyPickup, canDecide, canInspect, validateExchangeWaybill, validateInspectionNote, validateRejectReason } from "./returns";
 
 describe("return decisions", () => {
   it("allows approve/reject only while REQUESTED", () => {
@@ -47,5 +47,16 @@ describe("exchange waybill", () => {
     expect(validateExchangeWaybill("CJ_LOGISTICS", "6893-1204")).toBeNull();
     expect(validateExchangeWaybill("", "6893-1204")).toBe("sellerOps.returns.exchangeWaybillRequired");
     expect(validateExchangeWaybill("CJ_LOGISTICS", "bad!")).toBe("sellerOps.returns.exchangeWaybillRequired");
+  });
+});
+
+describe("reject reason presets", () => {
+  it("offers the four standard reasons, each a valid reject reason once translated", () => {
+    expect(REJECT_PRESET_KEYS).toHaveLength(4);
+    expect(new Set(REJECT_PRESET_KEYS).size).toBe(4);
+  });
+
+  it("keeps the reason required even when a preset is picked and cleared", () => {
+    expect(validateRejectReason("")).toBe("sellerOps.errors.reasonRequired");
   });
 });

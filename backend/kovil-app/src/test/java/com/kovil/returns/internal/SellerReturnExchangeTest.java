@@ -122,6 +122,7 @@ class SellerReturnExchangeTest {
             null,
             null,
             null,
+            null,
             null);
     when(repo.lockForSeller(eq(returnId), eq(SELLER))).thenReturn(Optional.of(row));
     when(repo.insertReplacementLine(any(), anyLong(), anyInt())).thenReturn(UUID.randomUUID());

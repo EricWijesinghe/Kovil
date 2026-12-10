@@ -29,4 +29,5 @@ record ReturnRow(
     String rejectReason,
     Instant helpRequestedAt,
     CarrierCode exchangeCarrier,
-    String exchangeTrackingNo) {}
+    String exchangeTrackingNo,
+    String reasonNote) {}

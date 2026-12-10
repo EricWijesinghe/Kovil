@@ -39,7 +39,8 @@ final class OrderRows {
       String carrierCode,
       String trackingNo,
       Instant shippedAt,
-      Instant shipDelayNotifiedAt) {}
+      Instant shipDelayNotifiedAt,
+      Instant deliveredAt) {}
 
   record LineRow(
       UUID id,

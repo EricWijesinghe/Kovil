@@ -15,13 +15,18 @@ import { ShipDelayNotice } from "../../../src/orders/ShipDelayNotice";
 import { RefundDoneNotice } from "../../../src/orders/RefundDoneNotice";
 import { SoldOutNotice } from "../../../src/orders/SoldOutNotice";
 import { PurchaseConfirmButton } from "../../../src/purchase/PurchaseConfirmButton";
+import { autoConfirmAt, formatDay, latestDeliveredAt } from "../../../src/orders/refundModel";
 import { ReceiptLinks } from "../../../src/purchase/ReceiptLinks";
+
+function firstProductId(order: Order): string | undefined {
+  return order.sellers.flatMap((s) => s.items)[0]?.productId;
+}
 
 type State = { status: "loading" } | { status: "error" } | { status: "ready"; order: Order };
 
 /** Order detail with per-seller split, shipment info and pre-shipment cancel (FR-CUS-016). */
 export default function OrderDetailScreen() {
-  const { t } = useT();
+  const { t, locale } = useT();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { token } = useSession();
   const [state, setState] = useState<State>({ status: "loading" });
@@ -36,10 +41,21 @@ export default function OrderDetailScreen() {
   };
   useEffect(load, [token, id]);
 
-  if (state.status === "loading") return <Screen><Loading /></Screen>;
-  if (state.status === "error") return <Screen><Failed text={t("order.errorGeneric")} retryLabel={t("c.retry")} onRetry={load} /></Screen>;
+  if (state.status === "loading")
+    return (
+      <Screen>
+        <Loading />
+      </Screen>
+    );
+  if (state.status === "error")
+    return (
+      <Screen>
+        <Failed text={t("order.errorGeneric")} retryLabel={t("c.retry")} onRetry={load} />
+      </Screen>
+    );
   const { order } = state;
   const phase = paidPhase(order);
+  const deliveredAt = latestDeliveredAt(order);
   const mode = cancelMode(order);
   const requestPending = cancelRequestPending(order);
   return (
@@ -48,7 +64,9 @@ export default function OrderDetailScreen() {
       <Badge label={t(`order.status.${order.status}`)} />
       {phase ? (
         <GlassCard>
-          <Txt variant="caption" dim>{t(phase === "paid" ? "orderState.paidHint" : "orderState.preparingHint")}</Txt>
+          <Txt variant="caption" dim>
+            {t(phase === "paid" ? "orderState.paidHint" : "orderState.preparingHint")}
+          </Txt>
         </GlassCard>
       ) : null}
       {order.sellers.map((s) => (
@@ -74,10 +92,18 @@ export default function OrderDetailScreen() {
         </Fragment>
       ))}
       <GlassCard strong>
-        <Txt>{t("order.total")}: {formatKrw(order.totalKrw)}</Txt>
+        <Txt>
+          {t("order.total")}: {formatKrw(order.totalKrw)}
+        </Txt>
       </GlassCard>
       {isSoldOut(order) ? (
-        <SoldOutNotice order={order} onRefundHelp={() => router.push({ pathname: "/(shop)/orders/refund-missing", params: { id: order.id } })} />
+        <SoldOutNotice
+          order={order}
+          onRefundHelp={() =>
+            router.push({ pathname: "/(shop)/orders/refund-missing", params: { id: order.id } })
+          }
+          onOpenProduct={(productId) => router.push(`/product/${productId}`)}
+        />
       ) : null}
       {order.status === "REFUNDED" ? <RefundDoneNotice order={order} /> : null}
       {requestPending ? (
@@ -110,8 +136,22 @@ export default function OrderDetailScreen() {
       ) : null}
       {order.sellers.some((s) => s.status === "DELIVERED") ? (
         <>
-          <Txt variant="caption" dim>{t("purchase.autoConfirmNotice")}</Txt>
-          <PurchaseConfirmButton token={token} orderId={order.id} onConfirmed={load} />
+          {deliveredAt ? (
+            <>
+              <Txt variant="caption" dim>
+                {t("order.delivered.on", { date: formatDay(deliveredAt, locale) })}
+              </Txt>
+              <Txt variant="caption" dim>
+                {t("purchase.autoConfirmOn", { date: formatDay(autoConfirmAt(deliveredAt), locale) })}
+              </Txt>
+            </>
+          ) : null}
+          <PurchaseConfirmButton
+            token={token}
+            orderId={order.id}
+            productId={firstProductId(order)}
+            onConfirmed={load}
+          />
         </>
       ) : null}
       <ReceiptLinks token={token} orderId={order.id} />
