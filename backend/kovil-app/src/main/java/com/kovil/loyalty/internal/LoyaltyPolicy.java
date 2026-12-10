@@ -11,6 +11,10 @@ final class LoyaltyPolicy {
   static final long MAX_SPEND_BP = 5_000L;
 
   static final long CHECKIN_REWARD = 10L;
+
+  /** Window for the "expiring soon" amount on the points screen. */
+  static final int EXPIRY_NOTICE_DAYS = 30;
+
   static final int TIER_WINDOW_MONTHS = 6;
   static final int EXPIRY_BATCH = 200;
   static final ZoneId CHECKIN_ZONE = ZoneId.of("Asia/Seoul");

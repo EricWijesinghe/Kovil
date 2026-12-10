@@ -18,6 +18,23 @@ export function usableCoupons(coupons: WalletCoupon[], now: Date): WalletCoupon[
   return coupons.filter((c) => c.status === "ACTIVE" && new Date(c.endsAt).getTime() > now.getTime());
 }
 
+export type WalletState = "AVAILABLE" | "USED" | "EXPIRED";
+export const WALLET_STATES: WalletState[] = ["AVAILABLE", "USED", "EXPIRED"];
+
+/** State chips (prototype c-coupons): available = not used, not expired, and still before its end date. */
+export function filterByState(coupons: WalletCoupon[], state: WalletState, now: Date): WalletCoupon[] {
+  if (state === "USED") return coupons.filter((c) => c.status === "USED");
+  if (state === "EXPIRED") return coupons.filter((c) => c.status === "EXPIRED");
+  return coupons.filter((c) => c.status !== "USED" && c.status !== "EXPIRED" && new Date(c.endsAt).getTime() > now.getTime());
+}
+
+const CLAIM_ERROR_KEYS = new Set(["COUPON_INVALID", "COUPON_NOT_APPLICABLE"]);
+
+/** i18n key for a failed claim. Codes without their own copy get the generic message, never a raw code. */
+export function claimErrorKey(code: string | undefined): string {
+  return code && CLAIM_ERROR_KEYS.has(code) ? `promo.errors.${code}` : "promo.errors.GENERIC";
+}
+
 /**
  * Toggles a coupon in the selection. Picking a coupon replaces any already selected coupon with
  * the same funding (one platform and one seller coupon per order, matching the server rule).

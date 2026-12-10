@@ -35,6 +35,7 @@ export default function ProfileScreen() {
           {hasRole("SELLER") ? (
             <MenuRow icon="storefront-outline" label={t("shop.sellerMode")} onPress={() => router.push("/(seller)/dashboard")} />
           ) : null}
+          <MenuRow icon="receipt-outline" label={t("order.list")} onPress={() => router.push("/(shop)/orders")} />
           <MenuRow icon="person-outline" label={t("mypage.profile.account")} onPress={() => router.push("/(shop)/account")} />
           <MenuRow icon="location-outline" label={t("mypage.profile.addresses")} onPress={() => router.push("/(shop)/account/addresses")} />
           <MenuRow icon="document-text-outline" label={t("mypage.profile.posts")} onPress={() => router.push("/(shop)/my-posts")} />

@@ -855,6 +855,25 @@
       "stepHelp": "10영업일이 지나도 환불이 없나요?",
       "getHelp": "코빌에 도움 요청",
       "helpLocked": "영업일 {days}일 이후에 이용할 수 있어요."
+    },
+    "filter": {
+      "ALL": "전체",
+      "PAID": "결제 완료",
+      "PREPARING": "준비 중",
+      "SHIPPED": "배송 중",
+      "DELIVERED": "배송 완료",
+      "CANCELLED": "취소"
+    },
+    "filterLabel": "주문 상태별 보기",
+    "startShopping": "쇼핑 시작하기",
+    "firstOrderHint": "첫 주문에는 환영 쿠폰을 쓸 수 있어요.",
+    "askSeller": "판매자에게 문의",
+    "breakdown": {
+      "items": "상품금액",
+      "shipping": "배송비",
+      "coupon": "쿠폰",
+      "points": "포인트",
+      "paid": "결제 금액"
     }
   },
   "pay": {
@@ -1563,7 +1582,19 @@
     "kind.EXPIRE": "기간 만료",
     "redeem": {
       "apply": "적용"
-    }
+    },
+    "kind": {
+      "REVERSE_EARN": "포인트 회수",
+      "RESTORE_SPEND": "포인트 복구"
+    },
+    "filter": {
+      "ALL": "전체",
+      "EARNED": "적립",
+      "USED": "사용",
+      "RECOVERED": "회수",
+      "EXPIRED": "소멸"
+    },
+    "expiring30": "{points}P가 30일 안에 소멸돼요"
   },
   "promo": {
     "wallet": {
@@ -1578,7 +1609,21 @@
       "percentOff": "{{percent}}% 할인",
       "sellerFunded": "판매자 쿠폰",
       "platformFunded": "플랫폼 쿠폰",
-      "expiringSoon": "{{days}}일 안에 만료되는 쿠폰이 {{count}}장 있습니다. 만료 전에 사용하세요."
+      "expiringSoon": "{{days}}일 안에 만료되는 쿠폰이 {{count}}장 있습니다. 만료 전에 사용하세요.",
+      "stateTabs": {
+        "available": "사용 가능",
+        "used": "사용 완료",
+        "expired": "기간 만료"
+      },
+      "tabs": {
+        "all": "전체",
+        "kovil": "KOVIL",
+        "store": "스토어"
+      },
+      "issuerKovil": "KOVIL 쿠폰",
+      "issuerStore": "스토어 쿠폰",
+      "dDay": "D-{days}",
+      "use": "사용하기"
     },
     "checkout": {
       "applyTitle": "쿠폰",
@@ -1592,7 +1637,8 @@
     },
     "errors": {
       "COUPON_INVALID": "사용할 수 없는 쿠폰입니다.",
-      "COUPON_NOT_APPLICABLE": "이 상품에는 적용되지 않는 쿠폰입니다."
+      "COUPON_NOT_APPLICABLE": "이 상품에는 적용되지 않는 쿠폰입니다.",
+      "GENERIC": "쿠폰을 추가하지 못했어요. 다시 시도해 주세요."
     },
     "admin": {
       "title": "쿠폰",
@@ -3598,6 +3644,11 @@
     "errors": {
       "bodyRequired": "답장을 입력한 뒤 보내 주세요.",
       "bodyTooLong": "답장은 2000자까지 보낼 수 있습니다."
+    }
+  },
+  "c2": {
+    "cancel": {
+      "restoreNotice": "이 주문에 쓴 쿠폰은 돌려드리고, 사용한 포인트는 복구해요."
     }
   }
 }

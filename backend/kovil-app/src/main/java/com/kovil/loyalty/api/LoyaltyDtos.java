@@ -8,8 +8,14 @@ public final class LoyaltyDtos {
 
   private LoyaltyDtos() {}
 
+  /** expiringWithin30Days: open points whose lot lapses in the next 30 days (C-68). */
   public record BalanceView(
-      long balance, String tier, int earnRateBp, long maxSpendBp, boolean checkedInToday) {}
+      long balance,
+      String tier,
+      int earnRateBp,
+      long maxSpendBp,
+      boolean checkedInToday,
+      long expiringWithin30Days) {}
 
   public record HistoryItem(UUID id, String kind, long points, Instant createdAt) {}
 

@@ -74,6 +74,7 @@ export function CancelSheet({ visible, mode, order, token, onClose, onChanged }:
             ))}
           </View>
           <Txt variant="caption" dim>{t(isRequest ? "c2.cancel.requestLine" : "c2.cancel.refundLine", { amount: formatKrw(order.totalKrw) })}</Txt>
+          <Txt variant="caption" dim>{t("c2.cancel.restoreNotice")}</Txt>
           {failed ? <Txt variant="caption" tone={color.danger}>{t("c2.cancel.error")}</Txt> : null}
           <Button label={t("c2.cancel.keep")} kind="glass" onPress={close} />
           <Button

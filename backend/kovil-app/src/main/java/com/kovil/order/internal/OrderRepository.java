@@ -114,6 +114,13 @@ class OrderRepository {
         .update();
   }
 
+  long pointsKrw(UUID id) {
+    return jdbc.sql("SELECT points_krw FROM orders WHERE id = :id")
+        .param("id", id)
+        .query(Long.class)
+        .single();
+  }
+
   Optional<Instant> cancelledAt(UUID id) {
     return jdbc.sql("SELECT o.cancelled_at FROM orders o WHERE o.id = :id")
         .param("id", id)
@@ -473,11 +480,12 @@ class OrderRepository {
         .list();
   }
 
-  List<OrderRow> buyerOrders(long buyerId, UUID after, int limit) {
+  List<OrderRow> buyerOrders(long buyerId, UUID after, int limit, OrderListFilter filter) {
     return jdbc.sql(
             "SELECT "
                 + ORDER_COLUMNS
                 + " FROM orders o WHERE o.buyer_id = :buyer"
+                + filter.predicate()
                 + " AND (CAST(:after AS UUID) IS NULL OR (o.created_at, o.id) < (SELECT created_at, id"
                 + " FROM orders WHERE id = :after)) ORDER BY o.created_at DESC, o.id DESC LIMIT :limit")
         .param("buyer", buyerId)

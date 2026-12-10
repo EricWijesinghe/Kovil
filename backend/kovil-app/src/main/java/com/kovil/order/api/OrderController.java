@@ -121,8 +121,9 @@ public class OrderController {
   public CursorPage<OrderSummary> list(
       Authentication authentication,
       @RequestParam(required = false) String cursor,
-      @RequestParam(required = false) Integer limit) {
-    return orders.list(Actor.from(authentication).userId(), cursor, limit);
+      @RequestParam(required = false) Integer limit,
+      @RequestParam(required = false) String status) {
+    return orders.list(Actor.from(authentication).userId(), cursor, limit, status);
   }
 
   /** Unpaid orders the buyer can pay now (resume banner). */

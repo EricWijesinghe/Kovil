@@ -15,7 +15,8 @@ export interface WalletCoupon {
   capKrw: number | null;
   minSpendKrw: number;
   endsAt: string;
-  status: "ACTIVE" | "PAUSED";
+  /** USED once the buyer spent the per-user allowance, EXPIRED after the end date. */
+  status: "ACTIVE" | "PAUSED" | "USED" | "EXPIRED";
   /** Store name for seller coupons; null for Kovil-funded coupons. */
   issuerName?: string | null;
 }

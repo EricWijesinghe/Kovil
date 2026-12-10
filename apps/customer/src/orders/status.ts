@@ -34,6 +34,19 @@ export function canStartClaim(order: Pick<Order, "status" | "sellers">): boolean
   return order.status === "PAID" || order.sellers.some((s) => s.status === "DELIVERED");
 }
 
+export interface PriceRow { key: "items" | "shipping" | "coupon" | "points"; krw: number }
+
+/** Detail price rows: items and shipping always, coupon and points only when used. Discounts are negative. */
+export function priceRows(order: Pick<Order, "itemsKrw" | "discountKrw" | "pointsKrw" | "shippingKrw">): PriceRow[] {
+  const rows: PriceRow[] = [
+    { key: "items", krw: order.itemsKrw },
+    { key: "shipping", krw: order.shippingKrw },
+    { key: "coupon", krw: -order.discountKrw },
+    { key: "points", krw: -order.pointsKrw },
+  ];
+  return rows.filter((r) => r.key === "items" || r.key === "shipping" || r.krw !== 0);
+}
+
 /** Reason the seller sent with a sold-out cancel (backend OrderService.SOLD_OUT_REASON). */
 export const SOLD_OUT_REASON = "SELLER_SOLD_OUT";
 

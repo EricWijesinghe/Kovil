@@ -855,6 +855,25 @@
       "stepHelp": "Still nothing after 10 business days?",
       "getHelp": "Request help from Kovil",
       "helpLocked": "Available after {days} business days."
+    },
+    "filter": {
+      "ALL": "All",
+      "PAID": "Paid",
+      "PREPARING": "Preparing",
+      "SHIPPED": "Shipped",
+      "DELIVERED": "Delivered",
+      "CANCELLED": "Cancelled"
+    },
+    "filterLabel": "Filter orders by status",
+    "startShopping": "Start shopping",
+    "firstOrderHint": "Your first order can use a welcome coupon.",
+    "askSeller": "Ask seller",
+    "breakdown": {
+      "items": "Items",
+      "shipping": "Shipping",
+      "coupon": "Coupon",
+      "points": "Points",
+      "paid": "Paid"
     }
   },
   "pay": {
@@ -1563,7 +1582,19 @@
     "kind.EXPIRE": "Expired",
     "redeem": {
       "apply": "Apply"
-    }
+    },
+    "kind": {
+      "REVERSE_EARN": "Points reclaimed",
+      "RESTORE_SPEND": "Points restored"
+    },
+    "filter": {
+      "ALL": "All",
+      "EARNED": "Earned",
+      "USED": "Used",
+      "RECOVERED": "Recovered",
+      "EXPIRED": "Expired"
+    },
+    "expiring30": "{points} P expires within 30 days"
   },
   "promo": {
     "wallet": {
@@ -1578,7 +1609,21 @@
       "percentOff": "{{percent}}% off",
       "sellerFunded": "Seller coupon",
       "platformFunded": "Platform coupon",
-      "expiringSoon": "{{count}} coupon(s) expire within {{days}} days. Use them before they lapse."
+      "expiringSoon": "{{count}} coupon(s) expire within {{days}} days. Use them before they lapse.",
+      "stateTabs": {
+        "available": "Available",
+        "used": "Used",
+        "expired": "Expired"
+      },
+      "tabs": {
+        "all": "All",
+        "kovil": "KOVIL",
+        "store": "Store"
+      },
+      "issuerKovil": "KOVIL coupon",
+      "issuerStore": "Store coupon",
+      "dDay": "D-{days}",
+      "use": "Use"
     },
     "checkout": {
       "applyTitle": "Coupons",
@@ -1592,7 +1637,8 @@
     },
     "errors": {
       "COUPON_INVALID": "This coupon is not available.",
-      "COUPON_NOT_APPLICABLE": "This coupon does not apply to these items."
+      "COUPON_NOT_APPLICABLE": "This coupon does not apply to these items.",
+      "GENERIC": "Could not add this coupon. Please try again."
     },
     "admin": {
       "title": "Coupons",
@@ -3598,6 +3644,11 @@
     "errors": {
       "bodyRequired": "Write a reply before sending.",
       "bodyTooLong": "Replies can be up to 2000 characters."
+    }
+  },
+  "c2": {
+    "cancel": {
+      "restoreNotice": "Coupons used on this order are returned, and points used are restored."
     }
   }
 }
