@@ -1,6 +1,7 @@
 import { Button, Glass, GlassCard, Press, Screen, Txt, color, formatKrw, radius, space } from "@kovil/ui";
 import { useEffect, useRef, useState } from "react";
-import { Platform, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLocalSearchParams } from "expo-router";
 import { createCheckout, newIdempotencyKey } from "../../src/api/commerce";
 import { listMyCoupons, previewCheckout, type CheckoutPreview, type WalletCoupon } from "../../src/api/coupons";
@@ -29,6 +30,7 @@ import { parseBuyNow } from "../../src/checkout/buyNow";
 /** Checkout: pays for the server-priced cart, or for one PDP item in buy-now mode, shipped to the selected address. */
 export default function CheckoutScreen() {
   const { t } = useT();
+  const insets = useSafeAreaInsets();
   const { token } = useSession();
   const { lines, sellers, total: cartTotal } = useCart();
   const params = useLocalSearchParams<{ buyNowSku?: string; buyNowQty?: string }>();
@@ -122,7 +124,8 @@ export default function CheckoutScreen() {
   };
 
   return (
-    <Screen>
+    <View style={styles.root}>
+    <Screen bottomInset={PAY_BAR_CLEARANCE}>
       <Txt variant="title" accessibilityRole="header">{t("order.checkout")}</Txt>
       <Txt variant="bodyLg">{t("order.address")}</Txt>
       {token ? <AddressPicker token={token} selectedId={addressId} onSelect={(a) => { setAddressId(a.id); setDetailHasLetters(hasLatin(a.detail)); }} /> : null}
@@ -172,6 +175,9 @@ export default function CheckoutScreen() {
       {error ? <Txt tone={color.danger} accessibilityRole="alert">{error}</Txt> : null}
       <Txt variant="caption" dim>{t("order.mailOrderIntermediary")}</Txt>
       <Txt variant="caption" dim>{t("order.bankAppNotice")}</Txt>
+    </Screen>
+    {/* Prototype v1.3 payBar: pink Pay on a white dock, always reachable above the safe area. */}
+    <View style={[styles.dock, { paddingBottom: Math.max(insets.bottom, space.md) }]}>
       <Button
         label={busy ? t("order.paying") : t("order.payAmount", { amount: formatKrw(finalTotal) })}
         kind="pay"
@@ -179,7 +185,8 @@ export default function CheckoutScreen() {
         disabled={!addressId || !hasItems || !selection || validPoints !== points || detailHasLetters}
         onPress={() => void pay()}
       />
-    </Screen>
+    </View>
+    </View>
   );
 }
 
@@ -199,3 +206,21 @@ function Row({ label, value, strong, tone }: { label: string; value: string; str
     </View>
   );
 }
+
+// Room for the pay dock: its button plus padding and safe area, so the last row is never hidden.
+const PAY_BAR_CLEARANCE = 96;
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+  dock: {
+    position: "absolute",
+    start: 0,
+    end: 0,
+    bottom: 0,
+    paddingHorizontal: space.lg,
+    paddingTop: space.sm,
+    backgroundColor: color.light.bg,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: color.line,
+  },
+});

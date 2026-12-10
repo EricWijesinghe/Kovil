@@ -786,6 +786,8 @@
     "errorGeneric": "문제가 발생했습니다. 다시 시도해 주세요.",
     "list": "내 주문",
     "empty": "아직 주문이 없습니다.",
+    "emptyHint": "첫 주문에 20% 할인이 적용돼요.",
+    "startShopping": "쇼핑 시작하기",
     "openDetail": "주문 {orderNo} 열기",
     "status": {
       "CREATED": "결제 대기",
