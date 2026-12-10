@@ -15,7 +15,7 @@ const NAV: readonly { readonly key: string; readonly to: string; readonly icon: 
   { key: "chat", to: "/chat", icon: "chat", badge: "chat" },
   { key: "settlement", to: "/sales", icon: "chart" },
   { key: "store", to: "/soon/store", icon: "store" },
-  { key: "notices", to: "/soon/notices", icon: "mega" },
+  { key: "notices", to: "/notices", icon: "mega" },
 ];
 
 const LINK_BASE = "flex items-center gap-2.5 rounded-lg p-2.5 text-sm text-[#bbbbbb] hover:bg-white/[0.07] hover:text-white";

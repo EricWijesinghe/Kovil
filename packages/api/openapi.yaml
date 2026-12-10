@@ -4278,6 +4278,68 @@ paths:
           $ref: '#/components/responses/Problem'
         '403':
           $ref: '#/components/responses/Problem'
+  /v1/seller/notices:
+    get:
+      tags:
+      - seller
+      operationId: getSellerNotices
+      x-permission: seller:store:read (SELLER, own rows only)
+      summary: Seller 공지 feed - upcoming fee changes (platform-wide) and the caller's own WARN sanctions with the exposure-block threshold
+      responses:
+        '200':
+          description: SellerNotices
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [feeChanges, warnings, warningCount, exposureBlockThreshold]
+                properties:
+                  feeChanges:
+                    type: array
+                    description: fee_policy rows with effective_from in the future, soonest first (max 20)
+                    items:
+                      type: object
+                      required: [rateBp, pgPassThroughBp, effectiveFrom]
+                      properties:
+                        categoryId:
+                          type: integer
+                          format: int64
+                          nullable: true
+                          description: null for the platform-wide default
+                        rateBp:
+                          type: integer
+                        pgPassThroughBp:
+                          type: integer
+                        effectiveFrom:
+                          type: string
+                          format: date-time
+                  warnings:
+                    type: array
+                    description: newest first (max 50)
+                    items:
+                      type: object
+                      required: [id, reason, status, createdAt]
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        reason:
+                          type: string
+                        status:
+                          type: string
+                          enum: [ACTIVE, LIFTED]
+                        createdAt:
+                          type: string
+                          format: date-time
+                  warningCount:
+                    type: integer
+                    format: int64
+                    description: cumulative WARN sanctions
+                  exposureBlockThreshold:
+                    type: integer
+                    description: warningCount at which new product exposure is restricted for 14 days
+        '403':
+          $ref: '#/components/responses/Problem'
   /v1/admin/analytics/funnel:
     get:
       tags:

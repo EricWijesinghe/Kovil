@@ -3503,6 +3503,26 @@
       "colPgFee": "결제수수료",
       "colNet": "정산액"
     },
+    "notices": {
+      "title": "공지",
+      "loadError": "공지를 불러오지 못했어요.",
+      "retry": "다시 시도",
+      "loading": "불러오는 중이에요.",
+      "empty": "등록된 공지가 없어요.",
+      "listTitle": "공지 · 수수료 변경 예고",
+      "warningsTitle": "경고 내역",
+      "feeTitle": "[수수료] {date}부터 판매수수료 {rate}%",
+      "feeScopeAll": "전체 카테고리",
+      "feeScopeCategory": "카테고리 #{id}",
+      "feePgNote": "결제수수료 기준 {rate}%",
+      "meterNote": "{threshold}회 누적 시 신규 상품 노출 14일 제한 · {remaining}회 남음",
+      "warningsEmpty": "경고 내역이 없어요.",
+      "colDate": "일자",
+      "colReason": "사유",
+      "colState": "상태",
+      "stateActive": "적용 중",
+      "stateLifted": "해제"
+    },
     "apply": {
       "title": "입점 신청",
       "businessTitle": "사업자 정보",

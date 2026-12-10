@@ -3503,6 +3503,26 @@
       "colPgFee": "Payment fee",
       "colNet": "Net"
     },
+    "notices": {
+      "title": "Notices",
+      "loadError": "Could not load notices.",
+      "retry": "Try again",
+      "loading": "Loading.",
+      "empty": "No notices yet.",
+      "listTitle": "Notices · upcoming fee changes",
+      "warningsTitle": "Warning history",
+      "feeTitle": "[Fees] Sales commission {rate}% from {date}",
+      "feeScopeAll": "All categories",
+      "feeScopeCategory": "Category #{id}",
+      "feePgNote": "Payment fee basis {rate}%",
+      "meterNote": "At {threshold} warnings, new products are hidden for 14 days · {remaining} left",
+      "warningsEmpty": "No warnings.",
+      "colDate": "Date",
+      "colReason": "Reason",
+      "colState": "Status",
+      "stateActive": "Active",
+      "stateLifted": "Lifted"
+    },
     "apply": {
       "title": "Seller application",
       "businessTitle": "Business information",

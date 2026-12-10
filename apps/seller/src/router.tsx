@@ -6,6 +6,7 @@ import { LoginScreen } from "./screens/Login";
 import { OrdersRoute } from "./screens/OrdersRoute";
 import { ApplyScreen } from "./onboarding/ApplyScreen";
 import { ApplyStatusScreen } from "./onboarding/ApplyStatusScreen";
+import { NoticesScreen } from "./notices/NoticesScreen";
 import { PlaceholderScreen } from "./screens/Placeholder";
 import { TodayScreen } from "./screens/Today";
 import { SalesScreen } from "./settlement/SalesScreen";
@@ -50,6 +51,7 @@ const ordersRoute = createRoute({ getParentRoute: () => shellRoute, path: "/orde
 // 입점 (onboarding) sits outside the protected shell: applicants have no seller role yet.
 const applyRoute = createRoute({ getParentRoute: () => rootRoute, path: "/apply", component: ApplyScreen });
 const applyStatusRoute = createRoute({ getParentRoute: () => rootRoute, path: "/apply/status", component: ApplyStatusScreen });
+const noticesRoute = createRoute({ getParentRoute: () => shellRoute, path: "/notices", component: NoticesScreen });
 
 /** Chat and claims share one workspace; the claim steps are sub-paths of the thread (prototype s-claim*, s-return-confirm). */
 const chatRoute = createRoute({ getParentRoute: () => shellRoute, path: "/chat", component: ChatScreen });
@@ -78,8 +80,10 @@ const routeTree = rootRoute.addChildren([
   shellRoute.addChildren([
     todayRoute,
     ordersRoute,
+    noticesRoute,
     salesRoute,
     settleRoute,
+    noticesRoute,
     placeholderRoute,
     chatRoute,
     chatThreadRoute,
