@@ -161,6 +161,8 @@ class AdminReturnServiceTest {
         null,
         "착용 흔적",
         Instant.parse("2026-12-09T02:00:00Z"),
+        null,
+        null,
         null);
   }
 }
