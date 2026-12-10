@@ -3,7 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { api } from "../api/instance";
 import { errorMessage } from "../api/errors";
-import type { WeeklyStatement } from "../api/types";
+import type { WeeklySellerRow, WeeklyStatement } from "../api/types";
 import { formatKrw } from "../i18n/format";
 import { t } from "../i18n/useT";
 import { Gate } from "../ui/Gate";
@@ -33,7 +33,7 @@ function SettlementView() {
   );
 }
 
-/** A-19: the week's settlement. Totals are for the whole week; per-seller rows need a seller breakdown endpoint (gap). */
+/** A-19: the week's settlement. Totals and per-seller rows are read-only; the payout goes through the proposal action. */
 export function WeeklySettlementPanel() {
   const qc = useQueryClient();
   const [weekStart, setWeekStart] = useState(() => recentWeekStarts(new Date(), WEEK_OPTIONS)[0] ?? "");
@@ -43,6 +43,7 @@ export function WeeklySettlementPanel() {
     mutationFn: (d: string) => api.saveWeeklyStatement(d),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["weekly-statement"] }),
   });
+  const sellers = useQuery({ queryKey: ["weekly-sellers", weekStart], queryFn: () => api.weeklySellers(weekStart), enabled: weekStart !== "" });
   const payout = useMutation({
     mutationFn: (start: string) => api.proposeWeeklyPayout(start),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["weekly-statement"] }),
@@ -60,13 +61,15 @@ export function WeeklySettlementPanel() {
           <Button variant="ghost" disabled={save.isPending} onClick={() => save.mutate(s.weekStart)}>{t("finance.settle.create")}</Button>
         ) : null}
         {s && canProposeWeeklyPayout(s) ? (
-          <Button disabled={payout.isPending} onClick={() => payout.mutate(s.weekStart)}>{t("finance.settle.pay")}</Button>
+          <Button disabled={payout.isPending || sellers.isPending} onClick={() => payout.mutate(s.weekStart)}>
+            {sellers.data ? t("finance.settle.payCount", { count: sellers.data.sellerCount }) : t("finance.settle.pay")}
+          </Button>
         ) : null}
       </div>
       {q.isFetching ? <Loading label={t("c.loading")} /> : null}
       {q.isError ? <Failed message={errorMessage(q.error)} retryLabel={t("c.retry")} onRetry={() => void q.refetch()} /> : null}
       {s && statementIsEmpty(s) ? <EmptyState label={t("fin.statement.empty")} /> : null}
-      {s && !statementIsEmpty(s) ? <SettlementTable s={s} /> : null}
+      {s && !statementIsEmpty(s) ? <SettlementTable s={s} sellers={sellers.data?.sellers ?? []} /> : null}
       {payout.isSuccess ? <p role="status" className="mt-2 text-sm">{t("fin.statement.proposed", { count: payout.data.proposed })}</p> : null}
       {save.isError ? <Failed message={errorMessage(save.error)} retryLabel={t("c.retry")} onRetry={() => save.reset()} /> : null}
       {payout.isError ? <Failed message={errorMessage(payout.error)} retryLabel={t("c.retry")} onRetry={() => payout.reset()} /> : null}
@@ -75,8 +78,8 @@ export function WeeklySettlementPanel() {
   );
 }
 
-/** Fees are shown negative. The hold column and seller count are not in the weekly payload, so they show "—". */
-function SettlementTable({ s }: { s: WeeklyStatement }) {
+/** Fees are shown negative. The hold column is not in the weekly payload, so it shows "—". */
+function SettlementTable({ s, sellers }: { s: WeeklyStatement; sellers: WeeklySellerRow[] }) {
   return (
     <Panel className="overflow-x-auto p-0">
       <table className="w-full border-collapse text-left">
@@ -101,6 +104,17 @@ function SettlementTable({ s }: { s: WeeklyStatement }) {
             <td className={`${CELL} text-right`}>—</td>
             <td className={`${CELL} text-right text-action-text`}>{formatKrw(s.sellerPayableKrw)}</td>
           </tr>
+          {sellers.map((r) => (
+            <tr key={r.sellerId} className="border-t border-black/5">
+              <td className={CELL}>#{r.sellerId}</td>
+              <td className={`${CELL} text-right`}>{r.lineCount.toLocaleString()}</td>
+              <td className={`${CELL} text-right`}>{formatKrw(r.grossKrw)}</td>
+              <td className={`${CELL} text-right`}>−{formatKrw(r.commissionKrw)}</td>
+              <td className={`${CELL} text-right`}>−{formatKrw(r.pgFeeKrw)}</td>
+              <td className={`${CELL} text-right`}>—</td>
+              <td className={`${CELL} text-right text-action-text`}>{formatKrw(r.payableKrw)}</td>
+            </tr>
+          ))}
         </tbody>
       </table>
     </Panel>

@@ -5,8 +5,11 @@ import static com.kovil.settlement.internal.LedgerAccounts.PG_CLEARING;
 import static com.kovil.settlement.internal.LedgerAccounts.PLATFORM_FEE_REVENUE;
 
 import com.kovil.settlement.api.SettlementDtos.BatchView;
+import com.kovil.settlement.api.SettlementDtos.WeeklySellerRow;
+import com.kovil.settlement.api.SettlementDtos.WeeklySellers;
 import com.kovil.settlement.api.SettlementDtos.WeeklyStatement;
 import com.kovil.settlement.internal.WeeklyStatementRepository.LedgerSum;
+import com.kovil.settlement.internal.WeeklyStatementRepository.SellerLines;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
@@ -16,8 +19,11 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.temporal.TemporalAdjusters;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -62,6 +68,55 @@ public class WeeklyStatementService {
   public WeeklyStatement weekOf(LocalDate anyDay) {
     LocalDate start = mondayOf(anyDay);
     return repository.find(start).orElseGet(() -> live(start));
+  }
+
+  /**
+   * Read-only per-seller rows for the Monday-to-Monday week that contains {@code anyDay}. Payable
+   * comes from the seller payable postings (sums to the statement's sellerPayableKrw); line count,
+   * gross and fees come from the seller lines released in the same window.
+   */
+  @Transactional(readOnly = true)
+  public WeeklySellers sellers(LocalDate anyDay) {
+    LocalDate start = mondayOf(anyDay);
+    Instant from = start.atStartOfDay(KST).toInstant();
+    Instant to = start.plusWeeks(1).atStartOfDay(KST).toInstant();
+    List<SellerLines> lines = repository.sellerLinesReleasedBetween(from, to);
+    List<LedgerSum> postings = repository.sellerPayablePostedBetween(from, to, RELEASE_EVENTS);
+    return merge(start, lines, payableBySeller(postings));
+  }
+
+  /** Seller payables are credits, so the payable is the negated net posting per seller. */
+  static Map<Long, Long> payableBySeller(List<LedgerSum> postings) {
+    Map<Long, Long> payable = new HashMap<>();
+    for (LedgerSum posting : postings) {
+      long sellerId =
+          Long.parseLong(
+              posting.account().substring(LedgerAccounts.SELLER_PAYABLE_PREFIX.length()));
+      payable.merge(sellerId, -posting.amountKrw(), Long::sum);
+    }
+    return payable;
+  }
+
+  static WeeklySellers merge(
+      LocalDate weekStart, List<SellerLines> lines, Map<Long, Long> payableBySeller) {
+    Map<Long, SellerLines> byId = new HashMap<>();
+    lines.forEach(l -> byId.put(l.sellerId(), l));
+    TreeSet<Long> ids = new TreeSet<>(byId.keySet());
+    ids.addAll(payableBySeller.keySet());
+    List<WeeklySellerRow> rows =
+        ids.stream()
+            .map(id -> sellerRow(id, byId.get(id), payableBySeller.getOrDefault(id, 0L)))
+            .toList();
+    int payees = (int) rows.stream().filter(r -> r.payableKrw() > 0).count();
+    return new WeeklySellers(weekStart, payees, rows);
+  }
+
+  private static WeeklySellerRow sellerRow(long id, SellerLines line, long payable) {
+    if (line == null) {
+      return new WeeklySellerRow(id, 0, 0, 0, 0, payable);
+    }
+    return new WeeklySellerRow(
+        id, line.lineCount(), line.grossKrw(), line.commissionKrw(), line.pgFeeKrw(), payable);
   }
 
   /** Saves the week's statement once. A week already saved is returned as it is. */
