@@ -86,6 +86,7 @@
   "adminAccounts.history.col.target": "대상",
   "lookup.col.id": "회원번호",
   "lookup.col.name": "이름",
+  "lookup.col.nationality": "국가",
   "lookup.col.joined": "가입",
   "lookup.viewPersonal": "개인정보 보기",
   "chatDeadline.navLabel": "채팅 에스컬레이션",

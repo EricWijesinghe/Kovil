@@ -86,6 +86,7 @@
   "adminAccounts.history.col.target": "Target",
   "lookup.col.id": "Member ID",
   "lookup.col.name": "Name",
+  "lookup.col.nationality": "Nationality",
   "lookup.col.joined": "Joined",
   "lookup.viewPersonal": "View personal info",
   "chatDeadline.navLabel": "Chat escalations",

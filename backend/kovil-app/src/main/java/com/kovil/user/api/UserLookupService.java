@@ -245,7 +245,8 @@ public class UserLookupService {
         UserMasking.maskPhone(decrypt(phoneEnc)),
         UserMasking.maskEmail(decrypt(emailEnc)),
         stats.joinedAt(),
-        stats.orderCount());
+        stats.orderCount(),
+        stats.nationalityCode());
   }
 
   private String decrypt(byte[] envelope) {
