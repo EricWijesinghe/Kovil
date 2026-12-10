@@ -176,6 +176,7 @@ public class SellerService implements SellerApi {
     ProfileRow p = repo.findProfileByPublicId(publicId).orElseThrow(SellerErrors::notFound);
     Instant since = Instant.now().minus(QUALITY_WINDOW);
     SellerRepository.QualityCounts counts = repo.qualityCounts(p.userId(), since);
+    SellerRepository.ResponseTotals responses = repo.responseTotals(p.userId(), since);
     List<WarningEntry> warnings =
         repo.recentWarnings(p.userId(), WARNING_HISTORY_LIMIT).stream()
             .map(w -> new WarningEntry(w.kind(), w.createdAt()))
@@ -187,6 +188,8 @@ public class SellerService implements SellerApi {
         counts.orders(),
         SellerPenaltyPolicy.ratePercent(counts.claims(), counts.orders()),
         counts.claims(),
+        SellerPenaltyPolicy.averageResponseHours(responses.totalSeconds(), responses.replies()),
+        counts.openOrders(),
         repo.warningCount(p.userId()),
         SellerPenaltyPolicy.WARNINGS_BEFORE_EXPOSURE_BLOCK,
         repo.exposureBlockedUntil(p.userId()).orElse(null),

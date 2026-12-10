@@ -45,6 +45,14 @@ final class SellerPenaltyPolicy {
     return !warnedInWindow && soldOutRateExceeded(soldOutCancels, orders);
   }
 
+  /** Mean first-reply time in hours, one decimal; null when there were no replies. */
+  static Double averageResponseHours(double totalSeconds, long replies) {
+    if (replies <= 0) {
+      return null;
+    }
+    return Math.round(totalSeconds * 10.0 / replies / 3600.0) / 10.0;
+  }
+
   /** part / whole as a percent rounded to one decimal; 0 when whole is not positive. */
   static double ratePercent(long part, long whole) {
     if (whole <= 0) {

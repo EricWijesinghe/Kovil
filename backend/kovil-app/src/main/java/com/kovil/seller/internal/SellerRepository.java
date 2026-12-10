@@ -182,7 +182,10 @@ class SellerRepository {
   }
 
   /** Seller-scoped counts over one window. Sold-out cancels are single-seller orders only. */
-  record QualityCounts(long orders, long soldOutCancels, long claims) {}
+  record QualityCounts(long orders, long soldOutCancels, long claims, long openOrders) {}
+
+  /** Sum of seller reply gaps (seconds) and how many replies they cover, in one window. */
+  record ResponseTotals(double totalSeconds, long replies) {}
 
   record WarningRow(String kind, Instant createdAt) {}
 
@@ -194,13 +197,37 @@ class SellerRepository {
                 + " WHERE so.seller_id = :uid AND so.created_at >= :since"
                 + " AND o.cancel_reason = 'SELLER_SOLD_OUT') AS sold_out,"
                 + " (SELECT count(*) FROM return_request r WHERE r.seller_id = :uid"
-                + " AND r.requested_at >= :since) AS claims")
+                + " AND r.requested_at >= :since) AS claims,"
+                + " (SELECT count(*) FROM seller_orders so WHERE so.seller_id = :uid"
+                + " AND so.status IN ('PAID','PREPARING','SHIPPED')) AS open_orders")
         .param("uid", userId)
         .param("since", Timestamp.from(since))
         .query(
             (rs, n) ->
                 new QualityCounts(
-                    rs.getLong("orders"), rs.getLong("sold_out"), rs.getLong("claims")))
+                    rs.getLong("orders"),
+                    rs.getLong("sold_out"),
+                    rs.getLong("claims"),
+                    rs.getLong("open_orders")))
+        .single();
+  }
+
+  /**
+   * Wall-clock gap from the latest buyer message to the seller's next message in the same thread. A
+   * seller message that follows another seller message, or opens the window, is not counted.
+   */
+  ResponseTotals responseTotals(long userId, Instant since) {
+    return jdbc.sql(
+            "SELECT COALESCE(SUM(gap), 0) AS total_seconds, COUNT(gap) AS replies FROM ("
+                + " SELECT EXTRACT(EPOCH FROM (m.created_at - LAG(m.created_at) OVER w)) AS gap,"
+                + " m.sender_id, LAG(m.sender_id) OVER w AS prev_sender"
+                + " FROM chat_message m JOIN chat_thread t ON t.id = m.thread_id"
+                + " WHERE t.seller_id = :uid AND m.created_at >= :since"
+                + " WINDOW w AS (PARTITION BY m.thread_id ORDER BY m.seq)) x"
+                + " WHERE x.sender_id = :uid AND x.prev_sender <> :uid")
+        .param("uid", userId)
+        .param("since", Timestamp.from(since))
+        .query((rs, n) -> new ResponseTotals(rs.getDouble("total_seconds"), rs.getLong("replies")))
         .single();
   }
 

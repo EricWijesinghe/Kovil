@@ -65,7 +65,9 @@ public final class SellerDtos {
 
   /**
    * Last-30-day quality metrics. Percent fields are rounded to one decimal. warningCount is
-   * cumulative; exposureBlockedUntil is null when no exposure block is active.
+   * cumulative; exposureBlockedUntil is null when no exposure block is active. avgResponseHours is
+   * null when the seller sent no reply in the window. openOrders counts unfinished seller orders
+   * (paid, preparing, shipped), not window-bound.
    */
   public record SellerQualityMetrics(
       double soldOutRatePercent,
@@ -74,6 +76,8 @@ public final class SellerDtos {
       long orders,
       double claimRatePercent,
       long claims,
+      Double avgResponseHours,
+      long openOrders,
       int warningCount,
       int warningLimit,
       Instant exposureBlockedUntil,
