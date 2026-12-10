@@ -19,6 +19,7 @@ import { ResumeBanner } from "../../../src/checkout/ResumeBanner";
 import { CategoryChips } from "../../../src/home/CategoryChips";
 import { DiscoveryList } from "../../../src/home/DiscoveryList";
 import { HeroCarousel } from "../../../src/home/HeroCarousel";
+import { SurveyBand } from "../../../src/home/SurveyBand";
 import { Rail } from "../../../src/home/Rail";
 import { RecentRail } from "../../../src/recent/RecentRail";
 import { newArrivals, trending, UNDER_KRW, underPrice } from "../../../src/home/rails";
@@ -69,6 +70,7 @@ export default function HomeScreen() {
           <Txt dim>{t("shop.searchPlaceholder")}</Txt>
         </Glass>
       </Press>
+      <SurveyBand />
       <ResumeBanner />
       <HeroCarousel images={feed.items.slice(0, 2).map((p) => p.thumbnailUrl)} onFallbackPress={openBrowse} />
       <Txt variant="bodyLg" style={styles.heading}>

@@ -136,11 +136,12 @@ html {
     animation: shimmer 1.4s ease-in-out infinite;
   }
   /* Route and staggered entrances; durations shared with reduced-motion override. */
+  /* backwards, not both: a forwards fill keeps transform: none, which traps position: fixed drawers. */
   .route-enter {
-    animation: route-in 200ms var(--ease-apple) both;
+    animation: route-in 200ms var(--ease-apple) backwards;
   }
   .stagger > :nth-child(-n + 8) {
-    animation: route-in 320ms var(--ease-apple) both;
+    animation: route-in 320ms var(--ease-apple) backwards;
     animation-delay: calc(var(--stagger-step, 0) * 40ms);
   }
   .stagger > :nth-child(1) { --stagger-step: 0; }

@@ -14,8 +14,10 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -277,6 +279,28 @@ class OrderRepository {
         .query(OrderRepository::sellerRow)
         .list();
   }
+
+  /**
+   * Take rates snapshotted on each seller settlement line of the order, keyed by seller order id.
+   */
+  Map<UUID, FeeRates> settlementRates(UUID orderId) {
+    return jdbc
+        .sql(
+            "SELECT seller_order_id, commission_rate_bp, pg_fee_rate_bp FROM seller_settlement"
+                + " WHERE order_id = :oid AND commission_rate_bp IS NOT NULL")
+        .param("oid", orderId)
+        .query(
+            (rs, n) ->
+                Map.entry(
+                    rs.getObject("seller_order_id", UUID.class),
+                    new FeeRates(rs.getInt("commission_rate_bp"), rs.getInt("pg_fee_rate_bp"))))
+        .list()
+        .stream()
+        .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+  }
+
+  /** Basis-point take rates of one seller settlement line. */
+  record FeeRates(int commissionRateBp, int pgFeeRateBp) {}
 
   Optional<SellerOrderRow> lockSellerOrder(UUID id, long sellerId) {
     return jdbc.sql(
