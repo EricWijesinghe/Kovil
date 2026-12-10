@@ -72,7 +72,8 @@ public final class OrderDtos {
       String status,
       Shipment shipment) {}
 
-  public record Shipment(String carrierCode, String trackingNo, Instant shippedAt) {}
+  public record Shipment(
+      String carrierCode, String trackingNo, Instant shippedAt, Instant deliveredAt) {}
 
   /** shipDueAt is the dispatch deadline while the group still awaits its tracking number. */
   public record SellerOrder(
@@ -94,7 +95,9 @@ public final class OrderDtos {
       Instant createdAt,
       Instant paidAt,
       List<SellerOrder> sellers,
-      String cancelReason) {}
+      String cancelReason,
+      Instant cancelledAt,
+      String refundApprovalNo) {}
 
   public record OrderSummary(
       UUID id, String orderNo, String status, long totalKrw, Instant createdAt) {}
@@ -110,6 +113,9 @@ public final class OrderDtos {
   public record ShipmentImportRow(int row, String sellerOrderId, boolean saved, String reason) {}
 
   public record ShipmentImportResult(List<ShipmentImportRow> rows) {}
+
+  /** Sold-out reason picked by the seller; must be one of SoldOutReasons. */
+  public record SoldOutRequest(String reasonCode) {}
 
   public record AdminOrderItem(
       UUID id,
@@ -133,7 +139,11 @@ public final class OrderDtos {
       Instant createdAt,
       Instant paidAt,
       List<AdminSellerOrderItem> sellers,
-      List<com.kovil.payment.api.PaymentReceipt> payments) {}
+      List<com.kovil.payment.api.PaymentReceipt> payments,
+      List<StatusMoment> history) {}
+
+  /** One status moment of an order, from the order and seller-order timestamps. */
+  public record StatusMoment(String status, Instant at) {}
 
   public record AdminSellerOrderItem(
       UUID id,
@@ -156,5 +166,10 @@ public final class OrderDtos {
       Instant since) {}
 
   /** Buyer cancel request awaiting the seller's approve or reject. */
-  public record CancelRequest(UUID id, UUID orderId, String reasonCode, Instant requestedAt) {}
+  /** shipped: the seller already shipped, so the request can be rejected (S-24), not approved. */
+  public record CancelRequest(
+      UUID id, UUID orderId, String reasonCode, Instant requestedAt, boolean shipped) {}
+
+  /** Rejecting a shipped order's cancel request needs the tracking number on record (S-24). */
+  public record CancelRejectRequest(String trackingNo) {}
 }

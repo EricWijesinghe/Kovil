@@ -4,6 +4,8 @@ import { ChatScreen, ClaimApproveScreen, ClaimRejectScreen, ClaimScreen, ReturnC
 import { LoginScreen } from "./screens/Login";
 import { PlaceholderScreen } from "./screens/Placeholder";
 import { TodayScreen } from "./screens/Today";
+import { SalesScreen } from "./settlement/SalesScreen";
+import { SettleScreen } from "./settlement/SettleScreen";
 import { SellerShell } from "./ui/SellerShell";
 
 const rootRoute = createRootRoute({ component: Outlet });
@@ -24,6 +26,10 @@ function ProtectedShell() {
 const shellRoute = createRoute({ getParentRoute: () => rootRoute, id: "shell", component: ProtectedShell });
 
 const todayRoute = createRoute({ getParentRoute: () => shellRoute, path: "/", component: TodayScreen });
+
+const salesRoute = createRoute({ getParentRoute: () => shellRoute, path: "/sales", component: SalesScreen });
+
+const settleRoute = createRoute({ getParentRoute: () => shellRoute, path: "/settle", component: SettleScreen });
 
 const placeholderRoute = createRoute({
   getParentRoute: () => shellRoute,
@@ -55,6 +61,8 @@ const routeTree = rootRoute.addChildren([
   loginRoute,
   shellRoute.addChildren([
     todayRoute,
+    salesRoute,
+    settleRoute,
     placeholderRoute,
     chatRoute,
     chatThreadRoute,

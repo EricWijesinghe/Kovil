@@ -8,6 +8,8 @@ import com.kovil.order.api.OrderDtos.Shipment;
 import com.kovil.order.internal.OrderRows.LineRow;
 import com.kovil.order.internal.OrderRows.OrderRow;
 import com.kovil.order.internal.OrderRows.SellerOrderRow;
+import com.kovil.payment.api.CancellationCertificate;
+import com.kovil.payment.api.PaymentApi;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.CursorCodec;
 import com.kovil.shared.web.ErrorCode;
@@ -22,15 +24,19 @@ import org.springframework.stereotype.Component;
 class OrderViews {
 
   private final OrderRepository repo;
+  private final PaymentApi payments;
 
-  OrderViews(OrderRepository repo) {
+  OrderViews(OrderRepository repo, PaymentApi payments) {
     this.repo = repo;
+    this.payments = payments;
   }
 
   Order detail(OrderRow o) {
     List<LineRow> lines = repo.lines(o.id());
     List<SellerOrder> sellers =
         repo.sellerOrders(o.id()).stream().map(s -> seller(s, lines)).toList();
+    String approvalNo =
+        payments.latestCancellation(o.id()).map(CancellationCertificate::approvalNo).orElse(null);
     return new Order(
         o.id(),
         o.orderNo(),
@@ -42,7 +48,9 @@ class OrderViews {
         o.createdAt(),
         o.paidAt(),
         sellers,
-        repo.cancelReason(o.id()).orElse(null));
+        repo.cancelReason(o.id()).orElse(null),
+        repo.cancelledAt(o.id()).orElse(null),
+        approvalNo);
   }
 
   SellerOrder sellerView(SellerOrderRow s) {
@@ -57,7 +65,9 @@ class OrderViews {
     List<OrderItem> items =
         lines.stream().filter(l -> l.sellerOrderId().equals(s.id())).map(OrderViews::item).toList();
     Shipment shipment =
-        s.shippedAt() == null ? null : new Shipment(s.carrierCode(), s.trackingNo(), s.shippedAt());
+        s.shippedAt() == null
+            ? null
+            : new Shipment(s.carrierCode(), s.trackingNo(), s.shippedAt(), s.deliveredAt());
     Instant shipDueAt = ShipDeadline.dueAt(s.status(), s.paidAt());
     return new SellerOrder(s.id(), s.status().name(), s.subtotalKrw(), items, shipment, shipDueAt);
   }
@@ -76,7 +86,7 @@ class OrderViews {
         l.status().name(),
         l.shippedAt() == null
             ? null
-            : new Shipment(l.carrierCode(), l.trackingNo(), l.shippedAt()));
+            : new Shipment(l.carrierCode(), l.trackingNo(), l.shippedAt(), null));
   }
 
   /** Decodes a keyset cursor (the last row's UUID). Malformed input is a 422, not a 500. */

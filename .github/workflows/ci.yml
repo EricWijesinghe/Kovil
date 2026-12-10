@@ -229,7 +229,9 @@ jobs:
         if: github.event_name == 'pull_request' && steps.base.outputs.present == 'true'
         uses: oasdiff/oasdiff-action/breaking@4f50425ca28af94d3ece0bd23d5a59bc321eacd8 # v0.2.4
         with:
-          base: origin/${{ github.base_ref }}:packages/api/openapi.yaml
+          # First parent of the PR merge commit = main as the merge ref was built, so endpoints that other PRs add
+          # to main while this run waits in the queue are not reported as removed by this PR.
+          base: HEAD^1:packages/api/openapi.yaml
           revision: HEAD:packages/api/openapi.yaml
           fail-on: ERR
           err-ignore: packages/api/oasdiff-ignore.txt

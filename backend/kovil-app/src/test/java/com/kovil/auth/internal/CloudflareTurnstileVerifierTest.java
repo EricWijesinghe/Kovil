@@ -92,7 +92,7 @@ class CloudflareTurnstileVerifierTest {
 
   private CloudflareTurnstileVerifier verifier(String secret) {
     String url = "http://127.0.0.1:" + server.getAddress().getPort() + "/siteverify";
-    return new CloudflareTurnstileVerifier(secret, url, new ObjectMapper());
+    return new CloudflareTurnstileVerifier(secret, url, "site-key", new ObjectMapper());
   }
 
   private static void assertRejected(Runnable call) {

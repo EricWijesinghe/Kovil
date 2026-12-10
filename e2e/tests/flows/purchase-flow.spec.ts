@@ -39,7 +39,7 @@ test("browse, product, cart, checkout and Toss handoff", async ({ page }) => {
   await expect(page.getByText(/Sold by/).first()).toBeVisible();
   await expect(page.getByText("Shipping").first()).toBeVisible();
 
-  const pay = page.getByRole("button", { name: "Pay now" });
+  const pay = page.getByRole("button", { name: /^Pay ₩[0-9,]+$/ });
   await expect(pay).toBeEnabled();
   await pay.click();
 

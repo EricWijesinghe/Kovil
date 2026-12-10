@@ -29,27 +29,32 @@ describe("DeleteProductButton", () => {
     act(() => {
       root.render(
         <QueryClientProvider client={new QueryClient({ defaultOptions: { mutations: { retry: false } } })}>
-          <DeleteProductButton productId="p-1" />
+          <DeleteProductButton productId="p-1" title="무드 니트 베스트" seller="디어민" />
         </QueryClientProvider>,
       );
     });
 
   const openDialog = () => act(() => host.querySelector("button")?.click());
-  const setField = (el: HTMLSelectElement | HTMLTextAreaElement, value: string) => {
-    const proto = el instanceof HTMLSelectElement ? HTMLSelectElement.prototype : HTMLTextAreaElement.prototype;
-    Object.getOwnPropertyDescriptor(proto, "value")?.set?.call(el, value);
-    el.dispatchEvent(new Event(el instanceof HTMLSelectElement ? "change" : "input", { bubbles: true }));
+  const radio = (value: string) => document.body.querySelector(`input[type="radio"][value="${value}"]`) as HTMLInputElement;
+  const pick = (value: string) => act(() => radio(value).click());
+  const memo = () => document.body.querySelector("textarea") as HTMLTextAreaElement;
+  const setMemo = (value: string) => {
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set?.call(memo(), value);
+    act(() => {
+      memo().dispatchEvent(new Event("input", { bubbles: true }));
+    });
   };
-  const submit = () => host.querySelectorAll("button").item(host.querySelectorAll("button").length - 1);
-  const memo = () => host.querySelector("textarea") as HTMLTextAreaElement;
-  const select = () => host.querySelector("select") as HTMLSelectElement;
+  const submit = () => [...document.body.querySelectorAll("button")].at(-1) as HTMLButtonElement;
 
-  it("opens a modal dialog with the memo prefilled and submit disabled until a reason is chosen", () => {
+  it("opens the modal with title, subtitle and six radio reasons, and keeps delete disabled until one is chosen", () => {
     render();
     openDialog();
 
-    expect(host.querySelector('[role="dialog"][aria-modal="true"]')).not.toBeNull();
-    expect(memo().value).not.toBe("");
+    expect(document.body.querySelector('[role="dialog"][aria-modal="true"]')).not.toBeNull();
+    expect(document.body.querySelector("h3")?.textContent).toBe("Delete product");
+    expect(document.body.textContent).toContain("무드 니트 베스트 · 디어민 · p-1");
+    expect(document.body.querySelectorAll('input[type="radio"]')).toHaveLength(6);
+    expect(radio("PRICING_ERROR").checked).toBe(false);
     expect(submit().disabled).toBe(true);
   });
 
@@ -57,7 +62,7 @@ describe("DeleteProductButton", () => {
     render();
     openDialog();
 
-    act(() => setField(select(), "IMAGE_THEFT"));
+    pick("IMAGE_THEFT");
     expect(submit().disabled).toBe(false);
     await act(async () => submit().click());
 
@@ -67,10 +72,8 @@ describe("DeleteProductButton", () => {
   it("requires a memo when the reason is Other", () => {
     render();
     openDialog();
-    act(() => {
-      setField(select(), "OTHER");
-      setField(memo(), "");
-    });
+    pick("OTHER");
+    setMemo("");
 
     expect(submit().disabled).toBe(true);
   });

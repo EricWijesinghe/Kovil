@@ -9,7 +9,7 @@ export interface PickedFile {
 }
 
 /** Upload purposes this client uses; the API enforces ownership and READY state per purpose. */
-export type MediaPurpose = "CHAT" | "RETURN" | "SELLER_DOC";
+export type MediaPurpose = "CHAT" | "RETURN" | "SELLER_DOC" | "COMMUNITY";
 
 /** Mirrors openapi.yaml MediaUploadTicket. */
 interface UploadTicket {
