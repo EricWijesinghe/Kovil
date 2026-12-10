@@ -7256,6 +7256,63 @@ paths:
                 $ref: '#/components/schemas/Problem'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/feed/home:
+    get:
+      operationId: getHomeFeed
+      summary: Ranked home feed (guest and member). Public; a signed-in member also gets preference ranking.
+      tags:
+      - catalog
+      security: []
+      parameters:
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+            description: Offset cursor returned as nextCursor; omit for the first page.
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 40
+        - name: lang
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Feed page
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, nextCursor]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, title, brand, priceKrw, thumbnailUrl, isNew, isBest, source]
+                      properties:
+                        id: { type: string, format: uuid }
+                        title: { type: string }
+                        brand: { type: string }
+                        priceKrw: { type: integer, format: int64 }
+                        compareAtKrw: { type: [integer, "null"], format: int64 }
+                        thumbnailUrl: { type: [string, "null"] }
+                        isNew: { type: boolean }
+                        isBest: { type: boolean }
+                        source: { type: string, enum: [RANKED, EXPLORATION] }
+                  nextCursor:
+                    type: [string, "null"]
+        "400":
+          description: Malformed cursor
+        default:
+          $ref: '#/components/responses/Problem'
 components:
   securitySchemes:
     bearerAuth:
