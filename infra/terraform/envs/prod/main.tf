@@ -92,6 +92,7 @@ module "api" {
   cache_enabled              = true
   image                      = var.api_image
   desired_count              = var.api_desired_count
+  autoscaling_min            = var.api_desired_count
   cpu                        = var.api_cpu
   memory                     = var.api_memory
   certificate_arn            = local.has_domain ? module.edge_cloudflare[0].certificate_arn : null
