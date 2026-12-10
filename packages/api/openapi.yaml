@@ -618,6 +618,22 @@ paths:
                 $ref: '#/components/schemas/Me'
         default:
           $ref: '#/components/responses/Problem'
+  /v1/me/account:
+    get:
+      operationId: getMyAccount
+      summary: Sign-up method and masked phone for the account screen (own account only)
+      x-permission: self (authenticated)
+      tags:
+      - me
+      responses:
+        '200':
+          description: Account details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountProfile'
+        default:
+          $ref: '#/components/responses/Problem'
   /v1/me/roles:
     get:
       operationId: getMyRoles
@@ -8343,14 +8359,32 @@ components:
             type: array
             items:
               $ref: '#/components/schemas/SellerProduct'
+    AccountProfile:
+      type: object
+      required:
+      - signUpMethod
+      - maskedPhone
+      additionalProperties: false
+      properties:
+        signUpMethod:
+          type: string
+          enum:
+          - KAKAO
+          - EMAIL
+          - PHONE
+        maskedPhone:
+          type: [string, "null"]
+          description: Only the last four digits are shown; null when no phone is on file
     SellerApplicationDraft:
       type: object
       required:
       - businessType
       - displayName
       - regNo
+      - salesRegNo
       - representative
       - contact
+      - contactPhone
       - address
       additionalProperties: false
       properties:
@@ -8369,14 +8403,24 @@ components:
           description: 사업자등록번호, encrypted at rest (ADR-039)
         salesRegNo:
           type: string
+          minLength: 1
           maxLength: 40
-          description: 통신판매업 신고번호 (may be empty until issued)
+          description: 통신판매업 신고번호 (mail-order report number, required on the application per service plan S-01)
         representative:
           type: string
           maxLength: 100
         contact:
           type: string
           maxLength: 255
+          description: Contact person email
+        contactPhone:
+          type: string
+          pattern: '^\+?[0-9][0-9 -]{6,19}$'
+          description: Contact person phone, encrypted at rest
+        integrationSolution:
+          type: string
+          maxLength: 100
+          description: Integrated management solution in use (input for phase-2 integration)
         address:
           type: object
           required:

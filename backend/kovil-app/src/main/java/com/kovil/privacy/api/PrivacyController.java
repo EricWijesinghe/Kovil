@@ -106,6 +106,7 @@ public class PrivacyController {
       @RequestHeader(value = StepUpVerifier.HEADER, required = false) String stepUpToken,
       @Valid @RequestBody DeletionRequest body) {
     long userId = accounts.require(Principals.publicId(jwt)).id();
+    deletion.assertDeletable(userId);
     if (!stepUp.consume(new Actor(userId, Set.of()), stepUpToken)) {
       throw new ProblemException(
           HttpStatus.PRECONDITION_FAILED, ProblemException.STEP_UP_REQUIRED, "step-up required");

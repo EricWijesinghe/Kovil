@@ -351,6 +351,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sign-up method and masked phone for the account screen (own account only) */
+        get: operations["getMyAccount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me/roles": {
         parameters: {
             query?: never;
@@ -5293,16 +5310,27 @@ export interface components {
         SellerProductPage: components["schemas"]["CursorPageInfo"] & {
             items: components["schemas"]["SellerProduct"][];
         };
+        AccountProfile: {
+            /** @enum {string} */
+            signUpMethod: "KAKAO" | "EMAIL" | "PHONE";
+            /** @description Only the last four digits are shown; null when no phone is on file */
+            maskedPhone: string | null;
+        };
         SellerApplicationDraft: {
             /** @enum {string} */
             businessType: "INDIVIDUAL" | "CORP";
             displayName: string;
             /** @description 사업자등록번호, encrypted at rest (ADR-039) */
             regNo: string;
-            /** @description 통신판매업 신고번호 (may be empty until issued) */
-            salesRegNo?: string;
+            /** @description 통신판매업 신고번호 (mail-order report number, required on the application per service plan S-01) */
+            salesRegNo: string;
             representative: string;
+            /** @description Contact person email */
             contact: string;
+            /** @description Contact person phone, encrypted at rest */
+            contactPhone: string;
+            /** @description Integrated management solution in use (input for phase-2 integration) */
+            integrationSolution?: string;
             address: {
                 road: string;
                 detail?: string;
@@ -7954,6 +7982,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Me"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getMyAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Account details */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountProfile"];
                 };
             };
             default: components["responses"]["Problem"];

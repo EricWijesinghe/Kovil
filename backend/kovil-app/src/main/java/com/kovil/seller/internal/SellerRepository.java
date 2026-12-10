@@ -15,7 +15,8 @@ class SellerRepository {
   private static final String APP_COLUMNS =
       "a.id, a.public_id, a.status, a.review_note, a.submitted_at, a.updated_at, a.user_id,"
           + " a.display_name, a.business_type, a.reg_no_enc, a.reg_no_bidx, a.sales_reg_no_enc,"
-          + " a.representative_enc, a.contact_enc, a.road_enc, a.detail_enc, a.postal_enc";
+          + " a.representative_enc, a.contact_enc, a.road_enc, a.detail_enc, a.postal_enc,"
+          + " a.contact_phone_enc, a.integration_solution";
 
   private static final String PROFILE_SELECT =
       "SELECT user_id, public_id, shop_name, business_type, reg_no_enc, sales_reg_no_enc, kyc_status,"
@@ -33,8 +34,9 @@ class SellerRepository {
             """
             INSERT INTO seller_application (public_id, user_id, display_name, business_type,
               reg_no_enc, reg_no_bidx, sales_reg_no_enc, representative_enc, contact_enc,
-              road_enc, detail_enc, postal_enc)
-            VALUES (:pid, :uid, :name, :type, :reg, :bidx, :sales, :rep, :contact, :road, :detail, :postal)
+              road_enc, detail_enc, postal_enc, contact_phone_enc, integration_solution)
+            VALUES (:pid, :uid, :name, :type, :reg, :bidx, :sales, :rep, :contact, :road, :detail, :postal,
+              :phone, :solution)
             RETURNING id
             """)
         .param("pid", f.publicId())
@@ -49,6 +51,8 @@ class SellerRepository {
         .param("road", f.identity().road())
         .param("detail", f.identity().detail())
         .param("postal", f.identity().postal())
+        .param("phone", f.contactPhoneEnc())
+        .param("solution", f.integrationSolution())
         .query(Long.class)
         .single();
   }
@@ -282,7 +286,9 @@ class SellerRepository {
             rs.getBytes("reg_no_enc"),
             rs.getString("reg_no_bidx"),
             rs.getBytes("sales_reg_no_enc"),
-            identity);
+            identity,
+            rs.getBytes("contact_phone_enc"),
+            rs.getString("integration_solution"));
     return new ApplicationRow(
         rs.getLong("id"),
         rs.getObject("public_id", UUID.class),

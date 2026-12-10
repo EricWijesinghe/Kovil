@@ -631,7 +631,9 @@
       },
       "displayName": "Store name",
       "regNo": "Business registration number (10 digits)",
-      "salesRegNo": "Mail-order sales registration number (optional until issued)",
+      "salesRegNo": "Mail-order sales registration number (required)",
+      "contactPhone": "Contact person phone",
+      "integrationSolution": "Integrated management solution in use (optional)",
       "representative": "Representative name",
       "contact": "Contact email",
       "postalCode": "Postal code",
@@ -650,8 +652,8 @@
       "openStatus": "Open status",
       "status": {
         "NONE": "No application yet",
-        "REQUESTED": "Application received",
-        "VERIFYING": "Under verification",
+        "REQUESTED": "Under review",
+        "VERIFYING": "Under review",
         "APPROVED": "Approved",
         "REJECTED": "Rejected"
       },
@@ -663,7 +665,16 @@
         "contactRequired": "Enter a contact.",
         "roadRequired": "Enter the road address.",
         "postalCodeInvalid": "Enter a 5-digit postal code.",
-        "applyFailed": "Could not submit the application. Try again."
+        "applyFailed": "Could not submit the application. Try again.",
+        "salesRegNoRequired": "Enter the mail-order sales registration number.",
+        "contactPhoneInvalid": "Check the contact phone number.",
+        "integrationSolutionTooLong": "Up to 100 characters.",
+        "documentsRequired": "Upload the business registration and mail-order certificates to continue.",
+        "bankRequired": "Add a settlement bank account to continue."
+      },
+      "done": {
+        "title": "Application complete",
+        "notice": "Review usually takes a few business days. We will send the result by AlimTalk."
       }
     },
     "product": {
@@ -2661,7 +2672,13 @@
       "error": "Couldn't save. Try again.",
       "privacy": "Privacy, consent and data export",
       "withdraw": "Leave the platform",
-      "addresses": "Addresses"
+      "addresses": "Addresses",
+      "signUpMethod": "Sign-up method",
+      "signUp": { "KAKAO": "Kakao", "EMAIL": "Email", "PHONE": "Phone number" },
+      "phone": "Phone",
+      "phoneNone": "No phone number on file",
+      "loadFailed": "Couldn't load your account details.",
+      "retry": "Try again"
     },
     "addresses": {
       "title": "Addresses",
@@ -2681,6 +2698,10 @@
       "lossPoints": "{points} points",
       "lossCoupons": "{count} unused coupons",
       "lossNone": "You have no points or coupons to lose.",
+      "expiringPoints": "{points} points expire within 30 days",
+      "expiringCoupons": "{count} coupons expire within 30 days",
+      "viewOrders": "View orders",
+      "viewClaims": "View returns and exchanges",
       "error": "Couldn't check your account. Try again."
     },
     "settings": {

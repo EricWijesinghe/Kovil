@@ -14,6 +14,8 @@ final class SellerDraftValidator {
   private static final int MAX_NAME = 100;
   private static final int MAX_SALES_REG = 40;
   private static final int MAX_CONTACT = 255;
+  private static final int MAX_INTEGRATION = 100;
+  private static final String PHONE_PATTERN = "\\+?[0-9][0-9 -]{6,19}";
   private static final int MAX_ROAD = 200;
 
   private SellerDraftValidator() {}
@@ -27,11 +29,21 @@ final class SellerDraftValidator {
         "businessType");
     requireText(draft.displayName(), MAX_NAME, "displayName");
     require(RegNoValidator.isValid(draft.regNo()), "regNo");
-    if (draft.salesRegNo() != null) {
-      require(draft.salesRegNo().length() <= MAX_SALES_REG, "salesRegNo");
-    }
+    // Mail-order report number is required: the KB card review cannot start without it (service
+    // plan S-01).
+    require(
+        draft.salesRegNo() != null
+            && !draft.salesRegNo().isBlank()
+            && draft.salesRegNo().trim().length() <= MAX_SALES_REG,
+        "salesRegNo");
     requireText(draft.representative(), MAX_NAME, "representative");
     requireText(draft.contact(), MAX_CONTACT, "contact");
+    require(
+        draft.contactPhone() != null && draft.contactPhone().trim().matches(PHONE_PATTERN),
+        "contactPhone");
+    if (draft.integrationSolution() != null) {
+      require(draft.integrationSolution().length() <= MAX_INTEGRATION, "integrationSolution");
+    }
     validateAddress(draft.address());
   }
 

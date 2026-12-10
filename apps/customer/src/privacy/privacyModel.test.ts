@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { pendingRequired, requiredDocumentIds, webPageFor } from "./privacyModel";
-import type { ConsentStatus } from "./privacyApi";
+import { hasLoss, pendingRequired, requiredDocumentIds, webPageFor } from "./privacyModel";
+import type { ConsentStatus, DeletionBlockers } from "./privacyApi";
 
 const status: ConsentStatus = {
   reconsentRequired: true,
@@ -25,5 +25,20 @@ describe("privacy model", () => {
     expect(webPageFor("TERMS")).toBe("terms");
     expect(webPageFor("PRIVACY_POLICY")).toBe("privacy");
     expect(webPageFor("MARKETING")).toBeNull();
+  });
+});
+
+describe("hasLoss", () => {
+  const base: DeletionBlockers = {
+    openOrders: 0, openClaims: 0, pointsBalance: 0, couponCount: 0, expiringPoints: 0, expiringCoupons: 0, blocked: false,
+  };
+
+  it("is false when there are no points and no coupons", () => {
+    expect(hasLoss(base)).toBe(false);
+  });
+
+  it("is true when points or coupons would be forfeited", () => {
+    expect(hasLoss({ ...base, pointsBalance: 120 })).toBe(true);
+    expect(hasLoss({ ...base, couponCount: 1 })).toBe(true);
   });
 });

@@ -71,6 +71,9 @@ export interface DeletionBlockers {
   openClaims: number;
   pointsBalance: number;
   couponCount: number;
+  /** Points and coupons that lapse within 30 days (already part of the totals above). */
+  expiringPoints: number;
+  expiringCoupons: number;
   blocked: boolean;
 }
 

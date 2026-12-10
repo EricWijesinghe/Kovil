@@ -50,5 +50,9 @@ POST /v1/seller/returns/{id}/inspection added the new `ARRIVED_LATE` enum value 
 POST /v1/seller/returns/{id}/pickup added the new `ARRIVED_LATE` enum value to the `reasonCode` response property for the response status `200`
 POST /v1/seller/returns/{id}/receive added the new `ARRIVED_LATE` enum value to the `reasonCode` response property for the response status `200`
 POST /v1/seller/returns/{id}/reject added the new `ARRIVED_LATE` enum value to the `reasonCode` response property for the response status `200`
+# S-01 seller application (#656): mail-order report number and contact phone are mandatory per service plan S-01. Pre-launch (no released seller app build sends the old body); the customer wizard sends both in the same release.
+POST /v1/seller-applications added the new required request property `contactPhone`
+POST /v1/seller-applications the request property `salesRegNo` became required
+POST /v1/seller-applications the `salesRegNo` request property's minLength was set to `1`
 # C-27 cosmetics labelling: additive LONG_TEXT enum value on the attribute-schema response. Customer app renders unknown value types as plain text, so older builds show full ingredients without breaking (accepted risk).
 GET /v1/categories/{slug}/attribute-schema added the new `LONG_TEXT` enum value to the `attributes/items/valueType` response property for the response status `200`

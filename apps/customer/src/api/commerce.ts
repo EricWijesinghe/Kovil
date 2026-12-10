@@ -112,6 +112,10 @@ export const listMyConsents = (token: string) => apiRequest<{ items: Consent[] }
 export const setMarketingConsent = (token: string, granted: boolean, version: string) =>
   apiRequest<Consent>("/v1/me/consents/marketing", { method: "PUT", token, body: { granted, version } });
 
+/** Sign-up method and masked phone for the account screen (GET /v1/me/account). */
+export const getMyAccount = (token: string) =>
+  apiRequest<{ signUpMethod: "KAKAO" | "EMAIL" | "PHONE"; maskedPhone: string | null }>("/v1/me/account", auth(token));
+
 /** Current profile including the optional nationality (login sessions do not carry it). */
 export const getMe = (token: string) =>
   apiRequest<{ id: string; name: string; locale: string; roles: string[]; nationality: string | null }>("/v1/me", auth(token));
