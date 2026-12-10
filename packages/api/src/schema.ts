@@ -5239,6 +5239,8 @@ export interface components {
             description?: string;
             priceKrw?: components["schemas"]["Money"];
             compareAtKrw?: components["schemas"]["Money"];
+            brand?: string;
+            fit?: components["schemas"]["Fit"];
             sizeChart?: components["schemas"]["SizeRow"][];
             /** @description Replaces the image list (absolute URLs, in order). */
             images?: string[];
