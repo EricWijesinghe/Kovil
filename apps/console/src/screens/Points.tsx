@@ -55,18 +55,21 @@ function Totals() {
   const q = useQuery({ queryKey: TOTALS_KEY, queryFn: () => pointsApi.totals() });
   if (q.isPending) return <Loading label={t("c.loading")} />;
   if (q.isError) return <Failed message={errorMessage(q.error)} retryLabel={t("c.retry")} onRetry={() => void q.refetch()} />;
+  // Prototype a-points: issued, used, and expired plus reclaimed ("소멸·회수").
   const cells: Array<[string, number]> = [
     [t("pts.totals.issued"), q.data.issued],
     [t("pts.totals.used"), q.data.used],
-    [t("pts.totals.expired"), q.data.expired],
-    [t("pts.totals.reclaimed"), q.data.reclaimed],
+    [t("pts.totals.expiredReclaimed"), q.data.expired + q.data.reclaimed],
   ];
   return (
-    <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
+    <dl className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
       {cells.map(([label, value]) => (
-        <Panel key={label}>
-          <dt className="text-sm text-dim">{label}</dt>
-          <dd className="text-xl font-semibold tabular-nums">{value.toLocaleString()} {t("pts.unit")}</dd>
+        <Panel key={label} className="p-4">
+          <dt className="text-[13px] text-dim">{label}</dt>
+          <dd className="mt-1 text-[28px] leading-[1.2] font-bold tabular-nums">
+            {value.toLocaleString()}
+            <span className="ms-1 text-base font-medium">{t("pts.unit")}</span>
+          </dd>
         </Panel>
       ))}
     </dl>
