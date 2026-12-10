@@ -2,6 +2,7 @@
 export const ROLES = ["CUSTOMER", "SELLER", "STAFF", "FINANCE", "ADMIN", "DEVELOPER"] as const;
 export type Role = (typeof ROLES)[number];
 
+/** Mirrors the backend Role order: DEVELOPER > ADMIN > FINANCE > STAFF. */
 export const ROLE_RANK: Record<Role, number> = { CUSTOMER: 0, SELLER: 1, STAFF: 2, FINANCE: 3, ADMIN: 4, DEVELOPER: 5 };
 
 /** Roles allowed into the console at all. */
@@ -51,7 +52,7 @@ export const SCREEN_MIN_ROLE = {
   returns: "STAFF",
   payouts: "STAFF",
   fees: "ADMIN",
-  finance: "ADMIN",
+  finance: "FINANCE",
   funnel: "STAFF",
   languages: "STAFF",
   coupons: "ADMIN",

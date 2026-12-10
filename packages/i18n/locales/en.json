@@ -2622,6 +2622,7 @@
     "CUSTOMER": "Customer",
     "SELLER": "Seller",
     "STAFF": "Staff",
+    "FINANCE": "Finance",
     "ADMIN": "Owner",
     "DEVELOPER": "Developer / Super User"
   },

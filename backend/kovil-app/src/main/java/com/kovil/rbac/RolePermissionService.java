@@ -5,6 +5,8 @@ import com.github.benmanes.caffeine.cache.LoadingCache;
 import com.kovil.shared.security.Role;
 import java.time.Duration;
 import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -22,10 +24,17 @@ public class RolePermissionService {
 
   private final JdbcClient jdbc;
   private final LoadingCache<Role, Set<String>> grants;
+  private final RoleRepository roleRows;
+  private final LoadingCache<Long, Optional<StaffPreset>> presets;
 
-  RolePermissionService(JdbcClient jdbc) {
+  RolePermissionService(JdbcClient jdbc, RoleRepository roles) {
     this.jdbc = jdbc;
+    this.roleRows = roles;
     this.grants = Caffeine.newBuilder().expireAfterWrite(TTL).build(this::load);
+    this.presets =
+        Caffeine.newBuilder()
+            .expireAfterWrite(TTL)
+            .build(id -> roles.presetOf(id).flatMap(StaffPreset::parse));
   }
 
   /** Union of the permissions granted to any of the given roles. */
@@ -33,6 +42,24 @@ public class RolePermissionService {
     return roles.stream()
         .flatMap(role -> grants.get(role).stream())
         .collect(Collectors.toUnmodifiableSet());
+  }
+
+  /**
+   * Permissions for a user. A STAFF account with a preset holds the preset's set instead of the
+   * STAFF grants; the account's other roles are unaffected.
+   */
+  public Set<String> permissionsFor(Collection<Role> held, long userId) {
+    if (!held.contains(Role.STAFF)) {
+      return permissionsFor(held);
+    }
+    List<Role> others = held.stream().filter(r -> r != Role.STAFF).toList();
+    return StaffPreset.effective(
+        presets.get(userId), grants.get(Role.STAFF), permissionsFor(others));
+  }
+
+  /** Drops this node's cached preset. Other nodes pick a change up within the 30 s TTL. */
+  void evictPreset(long userId) {
+    presets.invalidate(userId);
   }
 
   private Set<String> load(Role role) {

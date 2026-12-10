@@ -178,7 +178,7 @@ class EnrollmentScopeWebTest {
             .claim("sid", UUID.randomUUID().toString())
             .claim("scope", "mfa_enroll")
             .build();
-    return jwt().jwt(token).authorities(SecurityConfig.authorities(token, perms));
+    return jwt().jwt(token).authorities(SecurityConfig.authorities(token, perms, 1L));
   }
 
   private static RequestPostProcessor role(String role) {

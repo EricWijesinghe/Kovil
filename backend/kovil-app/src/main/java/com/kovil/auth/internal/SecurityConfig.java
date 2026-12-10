@@ -207,7 +207,8 @@ class SecurityConfig {
    * ROLE_* per role claim, plus every permission those roles hold (ADR-018). An enrollment-only
    * token gets {@link #ENROLL_AUTHORITY} and nothing else.
    */
-  static Collection<GrantedAuthority> authorities(Jwt jwt, RolePermissionService perms) {
+  static Collection<GrantedAuthority> authorities(
+      Jwt jwt, RolePermissionService perms, long userId) {
     if (TokenService.ENROLL_SCOPE.equals(jwt.getClaimAsString(TokenService.SCOPE_CLAIM))) {
       return List.of(new SimpleGrantedAuthority(ENROLL_AUTHORITY));
     }
@@ -220,7 +221,7 @@ class SecurityConfig {
     for (Role role : roles) {
       out.add(new SimpleGrantedAuthority("ROLE_" + role.name()));
     }
-    for (String permission : perms.permissionsFor(roles)) {
+    for (String permission : perms.permissionsFor(roles, userId)) {
       out.add(new SimpleGrantedAuthority(permission));
     }
     return out;

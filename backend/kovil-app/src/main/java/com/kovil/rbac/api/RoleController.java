@@ -1,10 +1,14 @@
 package com.kovil.rbac.api;
 
 import com.kovil.rbac.RoleService;
+import com.kovil.rbac.StaffPreset;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.security.Permissions;
 import com.kovil.shared.security.Role;
+import com.kovil.shared.web.ApiException;
+import com.kovil.shared.web.ErrorCode;
 import com.kovil.shared.web.RequestParams;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -43,8 +47,19 @@ class RoleController {
   @ResponseStatus(HttpStatus.NO_CONTENT)
   @PreAuthorize(GRANT)
   void replace(Authentication authentication, @PathVariable UUID id, @RequestBody RoleGrant body) {
-    service.replace(
-        Actor.from(authentication), id, RequestParams.required(body.role(), "role required"));
+    Role next = RequestParams.required(body.role(), "role required");
+    Optional<StaffPreset> preset;
+    try {
+      preset = StaffPreset.parse(body.staffPreset());
+    } catch (IllegalArgumentException e) {
+      throw new ApiException(
+          HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED, "unknown staffPreset");
+    }
+    if (preset.isPresent() && next != Role.STAFF) {
+      throw new ApiException(
+          HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED, "staffPreset needs role STAFF");
+    }
+    service.replace(Actor.from(authentication), id, next, preset);
   }
 
   @DeleteMapping("/roles/{role}")
@@ -54,5 +69,6 @@ class RoleController {
     service.revoke(Actor.from(authentication), id, role);
   }
 
-  record RoleGrant(Role role) {}
+  /** staffPreset is optional: REVIEW or CS, only with role STAFF. Absent clears the preset. */
+  record RoleGrant(Role role, String staffPreset) {}
 }

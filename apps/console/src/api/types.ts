@@ -123,6 +123,7 @@ export interface AdminUserDto {
   twoFactorEnabled?: boolean;
   lastAction?: string | null;
   lastActionAt?: string | null;
+  staffPreset?: "REVIEW" | "CS" | null;
 }
 
 export type UserStatus = "ACTIVE" | "SUSPENDED" | "LOCKED" | "DELETED";
@@ -138,6 +139,8 @@ export interface AdminUser {
   twoFactorEnabled: boolean;
   lastAction: string | null;
   lastActionAt: string | null;
+  /** Staff permission preset (검수 = REVIEW, CS = CS); null unless the account is STAFF with one. */
+  staffPreset: "REVIEW" | "CS" | null;
 }
 
 /** Contract SystemSetting. `value` is any JSON value. */

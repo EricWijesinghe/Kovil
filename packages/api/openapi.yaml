@@ -8738,6 +8738,15 @@ components:
           - string
           - 'null'
           format: date-time
+        staffPreset:
+          type:
+          - string
+          - 'null'
+          enum:
+          - REVIEW
+          - CS
+          - null
+          description: Staff permission preset (검수 = REVIEW, CS = CS); null when unset or not STAFF
     AdminUserPage:
       allOf:
       - $ref: '#/components/schemas/CursorPageInfo'
