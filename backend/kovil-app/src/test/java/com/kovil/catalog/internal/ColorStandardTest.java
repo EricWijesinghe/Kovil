@@ -26,4 +26,10 @@ class ColorStandardTest {
     assertThat(ColorStandard.matchFreeName("   ")).isEmpty();
     assertThat(ColorStandard.matchFreeName(null)).isEmpty();
   }
+
+  @Test
+  void codeOfReturnsStandardCodeOrNull() {
+    assertThat(ColorStandard.codeOf("네이비")).isEqualTo("navy");
+    assertThat(ColorStandard.codeOf("sunset orange")).isNull();
+  }
 }

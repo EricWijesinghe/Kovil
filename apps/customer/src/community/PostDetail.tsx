@@ -4,15 +4,17 @@ import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { ApiError } from "../api/client";
+import { TranslationChip } from "../components/TranslationChip";
 import { useT } from "../i18n";
 import { addComment, getPost, listComments, reportPost, setAuthorBlocked, setLiked, setSaved, type CommentView, type CommunityPost, type ProductTag, type ReportReason } from "./communityApi";
 import { PostReportSheet } from "./PostReportSheet";
 import { languageName } from "./communityOptions";
+import { postBodyOf } from "./communityView";
 import { COMMENT_REWARD_POINTS, commentNotice, formatPoints } from "./ootdRules";
 import { MAX_COMMENT_CHARS, validateBody } from "./postDraft";
 import { signInHref } from "../auth/signInHref";
 
-/** Post detail: photo, body, tagged products, comments. Guests read; like, save and comment route to sign-in. */
+/** Post detail: photo, body (translated, original on toggle), tagged products, comments. Guests read; like, save and comment route to sign-in. */
 export function PostDetail({ id, token, earned }: { id: string; token: string | null; earned?: number | undefined }) {
   const { t, locale } = useT();
   const router = useRouter();
@@ -25,6 +27,7 @@ export function PostDetail({ id, token, earned }: { id: string; token: string | 
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [reportOpen, setReportOpen] = useState(false);
+  const [showOriginal, setShowOriginal] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -91,7 +94,8 @@ export function PostDetail({ id, token, earned }: { id: string; token: string | 
         {post.photoUrl ? <Image source={{ uri: post.photoUrl }} style={{ width: "100%", aspectRatio: 4 / 5, borderRadius: 12 }} contentFit="cover" /> : null}
         <Txt variant="caption" dim>{post.authorCountry ? `${post.authorCountry} · ` : ""}{post.authorName || t("community.author.unknown")}</Txt>
         {post.translatedFrom ? <Txt variant="caption" dim>{t("community.translatedFrom", { lang: languageName(post.translatedFrom) })}</Txt> : null}
-        <Txt variant="bodyLg">{post.body}</Txt>
+        <Txt variant="bodyLg">{postBodyOf(post, showOriginal)}</Txt>
+        {post.originalBody !== null ? <TranslationChip showOriginal={showOriginal} onToggle={() => setShowOriginal((v) => !v)} /> : null}
       </GlassCard>
       {post.products.length > 0 ? <TaggedProducts products={post.products} /> : null}
       <View style={{ flexDirection: "row", gap: space.sm, alignItems: "center" }}>

@@ -84,6 +84,11 @@ export interface SettlementLine {
   pgFeeRateBp: number;
   /** Read-only: seller coupon discount applied to this order (S2-12). */
   sellerCouponDiscountKrw: number;
+  /** Scheduled settlement day (release_at); null once the order is no longer pending. */
+  releaseAt: string | null;
+  releasedAt: string | null;
+  /** OVERSEAS_CARD, DOMESTIC_CARD or BANK_TRANSFER; null when no payment row exists. */
+  paymentMethod: string | null;
 }
 
 export interface SettlementStatement {
@@ -103,3 +108,33 @@ export const getSettlementStatement = (token: string) =>
 
 export const listMyPayouts = (token: string) =>
   apiRequest<Payout[]>("/v1/seller/payouts", { token });
+
+export type FeeKind = "SALES" | "PAYMENT";
+
+/** Published fee-rate change (S-34). Rates are basis points; categoryName is null for payment fees. */
+export interface FeeNotice {
+  kind: FeeKind;
+  categoryId: number | null;
+  categoryName: string | null;
+  method: string | null;
+  previousRateBp: number | null;
+  rateBp: number;
+  effectiveFrom: string;
+  publishedAt: string;
+}
+
+export type WarningKind = "SOLD_OUT_WARNING" | "EXPOSURE_BLOCK";
+
+export interface SellerWarnings {
+  count: number;
+  threshold: number;
+  blockDays: number;
+  exposureBlockedUntil: string | null;
+  history: { kind: WarningKind; createdAt: string }[];
+}
+
+export const getFeeNotices = (token: string) =>
+  apiRequest<FeeNotice[]>("/v1/seller/settlements/fee-notices", { token });
+
+export const getSellerWarnings = (token: string) =>
+  apiRequest<SellerWarnings>("/v1/seller/warnings", { token });

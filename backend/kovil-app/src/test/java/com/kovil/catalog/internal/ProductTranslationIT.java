@@ -3,6 +3,7 @@ package com.kovil.catalog.internal;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.kovil.catalog.api.CatalogDtos;
 import com.kovil.catalog.api.CatalogDtos.ImageTranslation;
 import com.kovil.catalog.api.CatalogDtos.TranslationView;
 import com.kovil.shared.web.ApiException;
@@ -92,7 +93,8 @@ class ProductTranslationIT extends PostgresIntegrationTest {
     long product = insertProduct(pid, "울 코트", "따뜻한 코트");
 
     service(TranslationStub.fake())
-        .translateProduct(new ProductTranslationService.Source(product, "울 코트", "따뜻한 코트", "ko"));
+        .translateProduct(
+            new ProductTranslationService.Source(product, "울 코트", "따뜻한 코트", "ko", null));
 
     for (String lang : ProductTranslationService.TARGET_LOCALES) {
       assertThat(repo().detailCore(pid, lang).orElseThrow().title())
@@ -198,6 +200,40 @@ class ProductTranslationIT extends PostgresIntegrationTest {
       imageCalls++;
       return Optional.of(translated);
     }
+  }
+
+  @Test
+  void cosmeticsIngredientsTranslatedWithOriginalAndLabelFields() {
+    UUID pid = UUID.randomUUID();
+    long product = insertProduct(pid, "립밤", "보습");
+    long beauty =
+        jdbc.sql("SELECT id FROM categories WHERE slug = 'beauty'").query(Long.class).single();
+    jdbc.sql("UPDATE products SET category_id = :c, attrs = CAST(:a AS jsonb) WHERE id = :id")
+        .param("c", beauty)
+        .param(
+            "a",
+            "{\"ingredients\":\"정제수, 글리세린\",\"expiry_period\":\"12M\",\"manufacturer\":\"코빌\"}")
+        .param("id", product)
+        .update();
+    assertThat(
+            service(TranslationStub.fake())
+                .translateField(product, "en", "ingredients", "정제수, 글리세린"))
+        .isTrue();
+
+    CatalogDtos.Cosmetics cosmetics = repo().detailCore(pid, "en").orElseThrow().cosmetics();
+
+    assertThat(cosmetics.ingredients()).isEqualTo("[en] 정제수, 글리세린");
+    assertThat(cosmetics.originalIngredients()).isEqualTo("정제수, 글리세린");
+    assertThat(cosmetics.expiryPeriod()).isEqualTo("12M");
+    assertThat(cosmetics.manufacturer()).isEqualTo("코빌");
+  }
+
+  @Test
+  void nonCosmeticsProductHasNoCosmeticsBlock() {
+    UUID pid = UUID.randomUUID();
+    insertProduct(pid, "울 코트", "따뜻한 코트");
+
+    assertThat(repo().detailCore(pid, "en").orElseThrow().cosmetics()).isNull();
   }
 
   private static ProductTranslationService service(TranslationApi api) {
