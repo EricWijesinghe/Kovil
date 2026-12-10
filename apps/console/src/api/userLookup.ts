@@ -45,7 +45,6 @@ export interface RevealedContact {
 export interface UserSearchHit {
   id: string;
   displayName: string;
-  emailMasked: string | null;
   phoneMasked: string | null;
   emailMasked: string | null;
   joinedAt: string | null;
