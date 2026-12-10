@@ -21,7 +21,6 @@ import com.kovil.system.registry.SettingSpec.Applies;
 import com.kovil.system.registry.SettingSpec.DangerDirection;
 import java.time.Instant;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -48,19 +47,14 @@ class SettingsController {
   private static final String WRITE = "hasAuthority('" + Permissions.SETTING_WRITE + "')";
   private static final int DEFAULT_HISTORY = 50;
 
-  /**
-   * Keys that also need a fee authority on every generic write path (the fee endpoint checks it
-   * too).
-   */
-  private static final Map<String, String> FEE_MANAGED =
-      Map.of("fees.pg.tossContractRateBp", "settlement:fee:manage");
-
   private final SettingsService service;
   private final SettingScheduleService schedules;
+  private final FeeKeyGate feeGate;
 
   SettingsController(SettingsService service, SettingScheduleService schedules) {
     this.service = service;
     this.schedules = schedules;
+    this.feeGate = new FeeKeyGate(service);
   }
 
   @GetMapping
@@ -90,7 +84,7 @@ class SettingsController {
       @PathVariable String key,
       @RequestHeader(value = StepUpVerifier.HEADER, required = false) String stepUpToken,
       @RequestBody SettingUpdate body) {
-    requireFeeAuthority(authentication, key);
+    feeGate.check(authentication, key, stepUpToken);
     if (body.value() == null) {
       throw new ProblemException(
           HttpStatus.BAD_REQUEST, SettingsService.VALIDATION, "value required (null resets)");
@@ -113,7 +107,7 @@ class SettingsController {
       @RequestHeader(value = StepUpVerifier.HEADER, required = false) String stepUpToken,
       @RequestBody SettingSave body) {
     if (body.changes() != null) {
-      body.changes().keySet().forEach(key -> requireFeeAuthority(authentication, key));
+      body.changes().keySet().forEach(key -> feeGate.check(authentication, key, stepUpToken));
     }
     SettingSaveResult result = service.save(Actor.from(authentication), group, body, stepUpToken);
     return SaveResponse.respond(result);
@@ -127,7 +121,7 @@ class SettingsController {
       @PathVariable String key,
       @RequestParam int to,
       @RequestHeader(value = StepUpVerifier.HEADER, required = false) String stepUpToken) {
-    requireFeeAuthority(authentication, key);
+    feeGate.check(authentication, key, stepUpToken);
     SettingSaveResult result = service.rollback(Actor.from(authentication), key, to, stepUpToken);
     return SaveResponse.respond(result);
   }
@@ -135,12 +129,14 @@ class SettingsController {
   @PostMapping("/schedule")
   @PreAuthorize(WRITE)
   ResponseEntity<ScheduleResponse> schedule(
-      Authentication authentication, @RequestBody ScheduleCreate body) {
+      Authentication authentication,
+      @RequestHeader(value = StepUpVerifier.HEADER, required = false) String stepUpToken,
+      @RequestBody ScheduleCreate body) {
     if (body.key() == null || body.value() == null || body.applyAt() == null) {
       throw new ProblemException(
           HttpStatus.BAD_REQUEST, SettingsService.VALIDATION, "key, value, applyAt required");
     }
-    requireFeeAuthority(authentication, body.key());
+    feeGate.check(authentication, body.key(), stepUpToken);
     SettingSchedule row =
         schedules.create(Actor.from(authentication), body.key(), body.value(), body.applyAt());
     return ResponseEntity.status(HttpStatus.CREATED).body(ScheduleResponse.of(row));
@@ -156,22 +152,6 @@ class SettingsController {
   @PreAuthorize(WRITE)
   ScheduleResponse cancel(Authentication authentication, @PathVariable UUID id) {
     return ScheduleResponse.of(schedules.cancel(Actor.from(authentication), id));
-  }
-
-  /**
-   * Fee-managed keys are refused with no write and no audit row unless the caller holds the fee
-   * authority.
-   */
-  private static void requireFeeAuthority(Authentication authentication, String key) {
-    String needed = FEE_MANAGED.get(key);
-    if (needed == null) {
-      return;
-    }
-    boolean held =
-        authentication.getAuthorities().stream().anyMatch(a -> needed.equals(a.getAuthority()));
-    if (!held) {
-      throw ProblemException.forbidden(key + ": requires " + needed);
-    }
   }
 
   record SaveResponse(boolean dryRun, List<ChangeResponse> changes) {

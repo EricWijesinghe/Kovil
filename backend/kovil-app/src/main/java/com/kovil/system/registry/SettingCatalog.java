@@ -318,6 +318,13 @@ public final class SettingCatalog {
           "ip_reuse_high",
           5);
 
+  /**
+   * Keys whose every write also needs this fee authority and a fresh step-up (fee endpoint is the
+   * primary path).
+   */
+  public static final java.util.Map<String, String> FEE_MANAGED =
+      java.util.Map.of("fees.pg.tossContractRateBp", "settlement:fee:manage");
+
   public static final List<SettingSpec> ALL =
       java.util.stream.Stream.concat(DEFS.stream(), families().stream()).map(Def::build).toList();
 

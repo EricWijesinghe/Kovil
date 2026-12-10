@@ -3,6 +3,8 @@ package com.kovil.system.api;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -71,6 +73,7 @@ class SettingsFeeGateTest {
 
     controller.update(fee, KEY, null, new SettingUpdate(SettingJson.of("30")));
 
+    verify(service).requireFeeStepUp(any(), eq(KEY), isNull());
     verify(service).update(any(), anyString(), any(), any());
     verify(service, never()).save(any(), any(), any(), any());
   }

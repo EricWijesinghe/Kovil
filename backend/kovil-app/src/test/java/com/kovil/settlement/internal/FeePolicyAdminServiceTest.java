@@ -22,7 +22,6 @@ import com.kovil.shared.security.Actor;
 import com.kovil.shared.security.Role;
 import com.kovil.shared.security.StepUpVerifier;
 import com.kovil.system.SettingsService;
-import com.kovil.system.registry.SettingJson;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -109,7 +108,7 @@ class FeePolicyAdminServiceTest {
 
     // Assert
     assertThat(view.rateBp()).isEqualTo(30);
-    verify(settings).update(ADMIN, "fees.pg.tossContractRateBp", SettingJson.of("30"), null);
+    verify(settings).setText(ADMIN, "fees.pg.tossContractRateBp", "30");
   }
 
   @Test
@@ -122,7 +121,7 @@ class FeePolicyAdminServiceTest {
 
     // Assert
     assertThat(view.rateBp()).isNull();
-    verify(settings).update(ADMIN, "fees.pg.tossContractRateBp", SettingJson.of(""), null);
+    verify(settings).setText(ADMIN, "fees.pg.tossContractRateBp", "");
   }
 
   @Test

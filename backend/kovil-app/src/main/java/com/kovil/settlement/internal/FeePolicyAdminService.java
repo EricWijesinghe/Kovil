@@ -15,8 +15,6 @@ import com.kovil.shared.error.ProblemException;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.security.StepUpVerifier;
 import com.kovil.system.SettingsService;
-import com.kovil.system.UpdateOutcome;
-import com.kovil.system.registry.SettingJson;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
@@ -140,10 +138,7 @@ public class FeePolicyAdminService {
     requireStepUp(actor, stepUpToken);
     Integer rateBp = request.rateBp();
     String stored = rateBp == null ? "" : rateBp.toString();
-    UpdateOutcome outcome = settings.update(actor, PG_RATE_KEY, SettingJson.of(stored), null);
-    if (outcome instanceof UpdateOutcome.Requested) {
-      throw new IllegalStateException("PG rate write unexpectedly queued as change request");
-    }
+    settings.setText(actor, PG_RATE_KEY, stored);
     return new PgContractRateView(rateBp);
   }
 
