@@ -100,7 +100,8 @@ class MediaRepository {
         .list();
   }
 
-  void markReady(UUID id, int width, int height, Instant now) {
+  /** Width and height are null for originals that are not images (PDF documents). */
+  void markReady(UUID id, Integer width, Integer height, Instant now) {
     jdbc.sql(
             """
             UPDATE media_asset SET status = 'READY', moderation_status = 'APPROVED',
