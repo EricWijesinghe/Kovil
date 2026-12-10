@@ -47,6 +47,9 @@ final class TemplateCatalog {
     EnumMap<TemplateKey, Template> map = new EnumMap<>(TemplateKey.class);
     map.put(TemplateKey.ORDER_PLACED, new Template("주문이 접수되었습니다", "주문번호 {orderNo}"));
     map.put(
+        TemplateKey.RETURN_OPINION_REQUESTED,
+        new Template("교환·반품 의견 요청", "주문 {orderNo} 건에 대한 의견을 회신해 주세요"));
+    map.put(
         TemplateKey.SELLER_NEW_ORDER, new Template("새 주문이 들어왔습니다", "주문 {orderNo} 주문 확인이 필요합니다"));
     map.put(
         TemplateKey.FEE_RATE_NOTICE,
@@ -104,6 +107,10 @@ final class TemplateCatalog {
   private static Map<TemplateKey, Template> english() {
     EnumMap<TemplateKey, Template> map = new EnumMap<>(TemplateKey.class);
     map.put(TemplateKey.ORDER_PLACED, new Template("Order received", "Order {orderNo}"));
+    map.put(
+        TemplateKey.RETURN_OPINION_REQUESTED,
+        new Template(
+            "Return opinion requested", "Please reply with your opinion on order {orderNo}"));
     map.put(
         TemplateKey.SELLER_NEW_ORDER,
         new Template("New order", "Order {orderNo} is waiting for your confirmation"));

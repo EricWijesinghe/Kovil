@@ -1,5 +1,7 @@
 package com.kovil.chat.internal;
 
+import com.kovil.audit.AuditEvent;
+import com.kovil.audit.AuditWriter;
 import com.kovil.chat.api.ChatDtos.ChatPhotoView;
 import com.kovil.chat.api.ChatDtos.MessageView;
 import com.kovil.chat.api.ChatDtos.OpenThreadRequest;
@@ -9,6 +11,7 @@ import com.kovil.chat.api.ChatEvents.ThreadOpened;
 import com.kovil.media.api.MediaApi;
 import com.kovil.media.api.MediaPurpose;
 import com.kovil.shared.id.Ids;
+import com.kovil.shared.security.Actor;
 import com.kovil.shared.web.ApiException;
 import com.kovil.shared.web.ErrorCode;
 import com.kovil.translation.api.TranslationApi;
@@ -40,6 +43,8 @@ public class ChatService {
   static final long STAFF_READER_ID = 0L;
 
   /** ADR-029: the 21 app locales. Chat text is translated for any of them. */
+  static final String ADMIN_REPLY_ACTION = "CHAT_ADMIN_REPLY";
+
   static final Set<String> READER_LOCALES =
       Set.of(
           "en", "ko", "ne", "bn", "si", "ru", "uz", "ur", "hi", "zh-Hans", "vi", "th", "id", "tl",
@@ -49,16 +54,19 @@ public class ChatService {
   private final ApplicationEventPublisher events;
   private final MediaApi media;
   private final TranslationApi translations;
+  private final AuditWriter audit;
 
   ChatService(
       ChatRepository repo,
       ApplicationEventPublisher events,
       MediaApi media,
-      TranslationApi translations) {
+      TranslationApi translations,
+      AuditWriter audit) {
     this.repo = repo;
     this.events = events;
     this.media = media;
     this.translations = translations;
+    this.audit = audit;
   }
 
   /** C-32: the newest-message preview is translated for the reader, like the bubbles. */
@@ -165,16 +173,27 @@ public class ChatService {
   }
 
   /**
-   * C-34: admin reply in an escalated thread, shown as the black admin bubble. No MessageSent
-   * event: the reply clock tracks seller replies only, so an admin message must not start one.
+   * C-34 admin reply in an escalated thread, shown as the black admin bubble. No MessageSent event:
+   * the reply clock tracks seller replies only. Audited with the message (A-16).
    */
   @Transactional
-  public MessageView adminReply(long adminId, UUID threadId, String rawBody) {
+  public MessageView adminReply(Actor actor, UUID threadId, String rawBody) {
     requireEscalated(threadId);
     String body = ChatMessageBody.normalize(rawBody, false);
     UUID messageId = Ids.newUuidV7();
-    Instant sentAt = repo.insertMessage(messageId, threadId, adminId, body, true);
-    return new MessageView(messageId, threadId, adminId, body, null, List.of(), sentAt, true);
+    Instant sentAt = repo.insertMessage(messageId, threadId, actor.userId(), body, true);
+    audit.append(
+        new AuditEvent(
+            actor.userId(),
+            actor.highestRole().orElse(null),
+            ADMIN_REPLY_ACTION,
+            "chat_thread",
+            threadId.toString(),
+            null,
+            null,
+            "{\"messageId\":\"" + messageId + "\"}"));
+    return new MessageView(
+        messageId, threadId, actor.userId(), body, null, List.of(), sentAt, true);
   }
 
   private void requireEscalated(UUID threadId) {
@@ -209,11 +228,14 @@ public class ChatService {
   private MessageView readerView(
       MessageView row, long readerId, String locale, Map<UUID, List<ChatPhotoView>> photos) {
     List<ChatPhotoView> rowPhotos = photos.getOrDefault(row.id(), List.of());
+    // A staff reply never shows the staff member's id to a participant (KOVIL 고객센터 label only).
+    long shownSender =
+        row.fromAdmin() && readerId != STAFF_READER_ID ? STAFF_READER_ID : row.senderId();
     if (row.senderId() == readerId || row.body().isEmpty()) {
       return new MessageView(
           row.id(),
           row.threadId(),
-          row.senderId(),
+          shownSender,
           row.body(),
           null,
           rowPhotos,
@@ -225,7 +247,7 @@ public class ChatService {
     return new MessageView(
         row.id(),
         row.threadId(),
-        row.senderId(),
+        shownSender,
         translated ? shown : row.body(),
         translated ? row.body() : null,
         rowPhotos,

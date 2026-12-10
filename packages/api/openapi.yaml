@@ -2388,6 +2388,32 @@ paths:
           $ref: '#/components/responses/Problem'
         '404':
           $ref: '#/components/responses/Problem'
+  /v1/admin/returns/{id}/seller-opinion:
+    post:
+      operationId: requestSellerOpinion
+      summary: Ask the seller for an opinion on a claim (notifies the seller; audited)
+      tags:
+      - admin
+      - returns
+      x-permission: admin:return:mediate
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Seller notified
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
   /v1/admin/orders:
     get:
       operationId: listAdminOrders
@@ -10395,6 +10421,16 @@ components:
           - 'null'
           format: int64
           description: Return shipping fee in KRW, set once APPROVED
+        photoCount:
+          type:
+          - integer
+          - 'null'
+          description: Claim photos. Set on the detail view only.
+        buyerNameMasked:
+          type:
+          - string
+          - 'null'
+          description: Buyer display name with all but the first character masked. Detail view only.
     ReturnPickupInfo:
       type: object
       required:

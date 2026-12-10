@@ -17,6 +17,7 @@ const TRANSLATED: ChatMessage = {
   originalBody: "12월 12일 재입고 예정이에요.",
   photos: [],
   createdAt: "2026-12-08T01:00:00Z",
+  fromAdmin: false,
 };
 
 describe("ChatHistory", () => {

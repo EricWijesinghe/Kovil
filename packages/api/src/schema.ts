@@ -1439,6 +1439,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/returns/{id}/seller-opinion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask the seller for an opinion on a claim (notifies the seller; audited) */
+        post: operations["requestSellerOpinion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/orders": {
         parameters: {
             query?: never;
@@ -6124,6 +6141,10 @@ export interface components {
              * @description Return shipping fee in KRW, set once APPROVED
              */
             returnFeeKrw?: number | null;
+            /** @description Claim photos. Set on the detail view only. */
+            photoCount?: number | null;
+            /** @description Buyer display name with all but the first character masked. Detail view only. */
+            buyerNameMasked?: string | null;
         };
         ReturnPickupInfo: {
             /** @description Korean text to paste into the courier collection form */
@@ -10014,6 +10035,29 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ReturnView"];
                 };
+            };
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+        };
+    };
+    requestSellerOpinion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Seller notified */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             401: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
