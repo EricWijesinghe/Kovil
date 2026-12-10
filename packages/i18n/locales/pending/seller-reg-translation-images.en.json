@@ -1,0 +1,45 @@
+{
+  "seller": {
+    "reg": {
+      "step": {
+        "imageTranslation": "Detail images",
+        "translationPreview": "Translation preview"
+      },
+      "size": {
+        "stock": "Stock",
+        "conversionFailed": "Size conversion could not be loaded. Try again later."
+      },
+      "color": {
+        "unlinked": "Link this colour name to a standard colour to continue."
+      },
+      "error": {
+        "colorUnlinked": "Link every free colour name to a standard colour."
+      },
+      "image": {
+        "saveFirst": "Save the basic info first to translate detail images.",
+        "intro": "Text in detail images is translated. Check the result beside the original.",
+        "original": "Original",
+        "translated": "Translated (English)",
+        "done": "Done",
+        "needsCheck": "Needs check",
+        "skipped": "Not translated",
+        "pending": "Not translated yet",
+        "retranslate": "Re-translate",
+        "skip": "Do not translate",
+        "failed": "The image could not be updated. Try again.",
+        "reuseNote": "An unchanged image keeps its saved translation and is not translated again."
+      },
+      "translation": {
+        "saveFirst": "Save the basic info first to preview the translation.",
+        "korean": "Product name (Korean)",
+        "auto": "English, auto-translated",
+        "edited": "English, my edit",
+        "shown": "Buyers see",
+        "revert": "Use auto translation",
+        "save": "Save English name",
+        "descriptionPreview": "Description preview (English)",
+        "failed": "The translation could not be saved. Try again."
+      }
+    }
+  }
+}

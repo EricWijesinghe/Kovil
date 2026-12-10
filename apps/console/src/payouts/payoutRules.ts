@@ -6,9 +6,14 @@ export const STEP_UP_THRESHOLD_KRW = 5_000_000;
 
 export const PAYOUT_STATUSES: readonly PayoutStatus[] = ["PROPOSED", "APPROVED", "SENT", "FAILED", "REJECTED"];
 
-/** Only ADMIN decides, and only proposals are decidable (server: ILLEGAL_TRANSITION otherwise). */
+const PAYOUT_DECIDERS: readonly Role[] = ["ADMIN", "FINANCE"];
+
+/** ADMIN or FINANCE decide, and only proposals are decidable (server: ILLEGAL_TRANSITION otherwise). */
 export const canDecidePayout = (payout: Pick<Payout, "status">, role: Role): boolean =>
-  payout.status === "PROPOSED" && role === "ADMIN";
+  payout.status === "PROPOSED" && PAYOUT_DECIDERS.includes(role);
+
+/** Batch proposal (weekly settlement run). Proposer and approver must differ; the server checks that. */
+export const canProposePayoutBatch = (role: Role): boolean => PAYOUT_DECIDERS.includes(role);
 
 export const needsStepUp = (amountKrw: number): boolean => amountKrw > STEP_UP_THRESHOLD_KRW;
 

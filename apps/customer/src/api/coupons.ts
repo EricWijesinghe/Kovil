@@ -1,4 +1,5 @@
 import { apiRequest } from "./client";
+import type { BuyNowItem } from "./commerce";
 
 export type CouponFunding = "PLATFORM" | "SELLER";
 export type CouponKind = "FIXED" | "PERCENT";
@@ -56,8 +57,12 @@ export const claimCoupon = (token: string, code: string) =>
  * Read-only checkout quote. couponIds null lets the server pick the largest-discount combination
  * (at most one platform, one seller); points are whole P, 0 spends none.
  */
-export const previewCheckout = (token: string, couponIds: string[] | null, points = 0) =>
-  apiRequest<CheckoutPreview>("/v1/orders/preview", { method: "POST", token, body: { couponIds, points } });
+export const previewCheckout = (token: string, couponIds: string[] | null, points = 0, items: BuyNowItem[] = []) =>
+  apiRequest<CheckoutPreview>("/v1/orders/preview", {
+    method: "POST",
+    token,
+    body: items.length > 0 ? { couponIds, points, items } : { couponIds, points },
+  });
 
 // shortcut: p2-growth-1 endpoints (product coupons, claim by id, store follow) are not merged yet; stubs return empty
 // results so the UI shows its empty states. Replace the bodies with apiRequest calls when the endpoints land.
