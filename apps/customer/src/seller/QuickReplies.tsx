@@ -2,7 +2,6 @@ import { Button, Chip, Txt, color, space } from "@kovil/ui";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { addQuickReply, deleteQuickReply, listQuickReplies, type QuickReplyView } from "../api/sellerChat";
-import { DEMO, USE_MOCK } from "../api/config";
 import { useT } from "../i18n";
 import { useSession } from "../session/SessionProvider";
 import { validateQuickReply } from "./chat";
@@ -17,7 +16,7 @@ export function QuickReplies({ draft, onPick }: { draft: string; onPick: (body: 
   const { busy, failed, run } = useSellerAction(() => undefined);
 
   useEffect(() => {
-    if (!token || (USE_MOCK && !DEMO)) return;
+    if (!token) return;
     listQuickReplies(token)
       .then(setItems)
       .catch(() => setError("sellerOps.errors.actionFailed"));

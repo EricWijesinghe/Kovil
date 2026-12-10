@@ -5,13 +5,15 @@ import com.kovil.shared.security.Permissions;
 import com.kovil.shared.security.Principals;
 import com.kovil.shared.security.Role;
 import com.kovil.shared.security.StepUpVerifier;
-import com.kovil.user.api.SupportLookupDtos.SupportUserView;
-import com.kovil.user.api.SupportLookupDtos.UserSearchHit;
+import com.kovil.shared.web.CursorPage;
+import com.kovil.shared.web.Limit;
 import com.kovil.user.api.UserDtos.ContactReveal;
 import com.kovil.user.api.UserDtos.PiiRevealRequest;
 import com.kovil.user.api.UserDtos.UserStatusUpdate;
+import com.kovil.user.api.UserLookupDtos.AdminUserDto;
+import com.kovil.user.api.UserLookupDtos.SupportUserView;
+import com.kovil.user.api.UserLookupDtos.UserSearchHit;
 import jakarta.validation.Valid;
-import java.util.List;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -34,32 +36,55 @@ public class AdminUserController {
 
   private static final String PII_REVEAL = "hasAuthority('" + Permissions.PII_REVEAL + "')";
 
-  private static final String SUPPORT_READ = "hasAnyRole('DEVELOPER','ADMIN','STAFF')";
+  /** Staff roles only, and the support permission: a customer never gets support data. */
+  private static final String SUPPORT_READ =
+      "hasAnyRole('ADMIN','DEVELOPER','STAFF') and hasAuthority('"
+          + Permissions.ADMIN_SUPPORT_READ
+          + "')";
 
   private final UserAccounts accounts;
   private final PiiRevealService piiReveal;
-  private final SupportLookupService support;
+
+  private final UserLookupService lookup;
 
   public AdminUserController(
-      UserAccounts accounts, PiiRevealService piiReveal, SupportLookupService support) {
+      UserAccounts accounts, PiiRevealService piiReveal, UserLookupService lookup) {
     this.accounts = accounts;
     this.piiReveal = piiReveal;
-    this.support = support;
+    this.lookup = lookup;
   }
 
-  /** Masked member search for support. Name substring, or exact email or E.164 phone. */
+  /** Masked console accounts (ADMIN and DEVELOPER). */
+  @GetMapping
+  @PreAuthorize("hasAnyRole('ADMIN','DEVELOPER')")
+  public CursorPage<AdminUserDto> accounts(
+      @RequestParam(required = false) String q,
+      @RequestParam(required = false) String cursor,
+      @RequestParam(required = false) Integer limit) {
+    return lookup.staffAccounts(q, cursor, Limit.clamp(limit));
+  }
+
+  /**
+   * Support search by id, exact email or phone, or name. Masked; at least two characters;
+   * rate-limited.
+   */
   @GetMapping("/search")
   @PreAuthorize(SUPPORT_READ)
-  public List<UserSearchHit> search(
-      @RequestParam(defaultValue = "") String q, @RequestParam(defaultValue = "20") int limit) {
-    return support.search(q, limit);
+  public CursorPage<UserSearchHit> search(
+      @RequestParam(required = false) String q,
+      @RequestParam(required = false) String cursor,
+      @RequestParam(required = false) Integer limit,
+      Authentication authentication) {
+    return lookup.search(Actor.from(authentication), q, cursor, Limit.clamp(limit));
   }
 
-  /** Masked support view: contacts, roles, recent orders, tickets, sanctions and consents. */
+  /**
+   * Masked profile with recent orders, tickets, sanctions and consents. Every call is audit-logged.
+   */
   @GetMapping("/{id}/support-view")
   @PreAuthorize(SUPPORT_READ)
-  public SupportUserView supportView(@PathVariable UUID id) {
-    return support.view(id);
+  public SupportUserView supportView(@PathVariable UUID id, Authentication authentication) {
+    return lookup.supportView(Actor.from(authentication), id);
   }
 
   @PatchMapping("/{id}/status")

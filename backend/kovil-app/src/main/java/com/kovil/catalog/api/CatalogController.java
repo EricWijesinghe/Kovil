@@ -4,7 +4,10 @@ import com.kovil.catalog.api.CatalogDtos.CategoryList;
 import com.kovil.catalog.api.CatalogDtos.ListRequest;
 import com.kovil.catalog.api.CatalogDtos.ProductDetail;
 import com.kovil.catalog.api.CatalogDtos.ProductListPage;
+import com.kovil.catalog.api.CatalogDtos.SizeConversionRow;
 import com.kovil.catalog.internal.CatalogQueryService;
+import com.kovil.catalog.internal.SizeConversion;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
@@ -25,6 +28,13 @@ public class CatalogController {
 
   public CatalogController(CatalogQueryService service) {
     this.service = service;
+  }
+
+  /** Korean top size to US/EU/UK/JP reference ranges, for the seller preview and the size chart. */
+  @GetMapping("/size-conversions/tops")
+  @PreAuthorize("permitAll()")
+  public List<SizeConversionRow> sizeConversionTops() {
+    return SizeConversion.tops();
   }
 
   @GetMapping("/categories")

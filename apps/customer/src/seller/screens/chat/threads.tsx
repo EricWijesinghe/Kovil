@@ -3,7 +3,6 @@ import { router } from "expo-router";
 import { Pressable } from "react-native";
 import { useEffect, useState } from "react";
 import { listChatThreads, type ChatThreadView } from "../../../api/sellerChat";
-import { DEMO, USE_MOCK } from "../../../api/config";
 import { useT } from "../../../i18n";
 import { useSession } from "../../../session/SessionProvider";
 import { useSellerStrings } from "../../sellerStrings";
@@ -20,10 +19,6 @@ export default function SellerChatThreadsScreen() {
 
   const load = () => {
     if (!token) return;
-    if (USE_MOCK && !DEMO) {
-      setState({ status: "ready", items: [] });
-      return;
-    }
     setState({ status: "loading" });
     listChatThreads(token, SELLER_CHAT_LANG)
       .then((items) => setState({ status: "ready", items }))

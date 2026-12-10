@@ -166,11 +166,11 @@ public class UserAccounts {
     return email.trim().toLowerCase(Locale.ROOT);
   }
 
-  String emailIndex(String email) {
+  private String emailIndex(String email) {
     return blindIndex.of(EMAIL_DOMAIN, normalizeEmail(email));
   }
 
-  String phoneIndex(String phone) {
+  private String phoneIndex(String phone) {
     return blindIndex.of(PHONE_DOMAIN, phone);
   }
 

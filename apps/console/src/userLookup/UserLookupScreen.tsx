@@ -3,7 +3,7 @@ import { useState, type FormEvent } from "react";
 import { createApiClient } from "../api/client";
 import { errorMessage } from "../api/errors";
 import { env } from "../api/instance";
-import { createUserLookupApi, type UserSearchHit } from "../api/userLookup";
+import { createUserLookupApi } from "../api/userLookup";
 import { t } from "../i18n/useT";
 import { Gate } from "../ui/Gate";
 import { Button, Failed, Field, Loading, Muted, PageTitle, Panel } from "../ui/primitives";
@@ -25,7 +25,8 @@ function UserLookupView() {
   const [selected, setSelected] = useState<string | null>(null);
   const search = useQuery({
     queryKey: ["user-search", q],
-    queryFn: () => lookupApi.search(q ?? ""),
+    // The server refuses fewer than two characters; do not ask for them.
+    queryFn: () => (q !== null && q.trim().length >= 2 ? lookupApi.search(q) : Promise.resolve({ items: [], nextCursor: null })),
     enabled: q !== null,
   });
 
@@ -44,48 +45,41 @@ function UserLookupView() {
       </form>
       {q !== null && search.isPending ? <Loading label={t("c.loading")} /> : null}
       {search.isError ? <Failed message={errorMessage(search.error)} retryLabel={t("c.retry")} onRetry={() => void search.refetch()} /> : null}
-      {search.data?.length === 0 ? <Muted>{t("lookup.empty")}</Muted> : null}
-      {search.data && search.data.length > 0 ? <MemberTable hits={search.data} selected={selected} onSelect={setSelected} /> : null}
+      {search.data?.items.length === 0 ? <Muted>{t("lookup.empty")}</Muted> : null}
+      {(search.data?.items.length ?? 0) > 0 ? (
+        <Panel className="overflow-x-auto p-0">
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr>
+                <th scope="col">{t("lookup.col.id")}</th>
+                <th scope="col">{t("lookup.col.name")}</th>
+                <th scope="col">{t("lookup.email")}</th>
+                <th scope="col">{t("lookup.phone")}</th>
+                <th scope="col">{t("lookup.col.joined")}</th>
+                <th scope="col">{t("lookup.orders")}</th>
+                <th scope="col" />
+              </tr>
+            </thead>
+            <tbody>
+              {search.data?.items.map((u) => (
+                <tr key={u.id} aria-selected={selected === u.id}>
+                  <td className="tabular-nums">{u.id.slice(0, 8)}</td>
+                  <td>{u.displayName}</td>
+                  <td className="tabular-nums">{u.emailMasked ?? "—"}</td>
+                  <td className="tabular-nums">{u.phoneMasked ?? t("lookup.noPhone")}</td>
+                  <td className="tabular-nums">{u.joinedAt?.slice(0, 10) ?? "—"}</td>
+                  <td className="tabular-nums">{u.orderCount}</td>
+                  <td>
+                    <Button variant="ghost" aria-pressed={selected === u.id} onClick={() => setSelected(u.id)}>{t("lookup.viewPersonal")}</Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Panel>
+      ) : null}
       {selected ? <UserDetail key={selected} id={selected} /> : null}
     </>
-  );
-}
-
-/** Masked member rows. Only the reveal button in a row can open the unmasked view, through the reveal flow. */
-function MemberTable({ hits, selected, onSelect }: { hits: UserSearchHit[]; selected: string | null; onSelect: (id: string) => void }) {
-  return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-start text-sm tabular-nums">
-        <thead className="text-dim">
-          <tr>
-            <th className="p-2 text-start font-medium">{t("lookup.memberNo")}</th>
-            <th className="p-2 text-start font-medium">{t("lookup.name")}</th>
-            <th className="p-2 text-start font-medium">{t("lookup.email")}</th>
-            <th className="p-2 text-start font-medium">{t("lookup.phone")}</th>
-            <th className="p-2 text-start font-medium">{t("lookup.joined")}</th>
-            <th className="p-2 text-end font-medium">{t("lookup.orders")}</th>
-            <th className="p-2"><span className="sr-only">{t("lookup.actions")}</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          {hits.map((u) => (
-            <tr key={u.id} className="border-t border-hairline">
-              <td className="p-2">{u.id.slice(0, 8)}</td>
-              <td className="p-2">{u.displayName}</td>
-              <td className="p-2">{u.emailMasked ?? t("lookup.noEmail")}</td>
-              <td className="p-2">{u.phoneMasked ?? t("lookup.noPhone")}</td>
-              <td className="p-2">{u.joinedAt.slice(0, 10)}</td>
-              <td className="p-2 text-end">{u.orderCount}</td>
-              <td className="p-2 text-end">
-                <Button variant="ghost" aria-pressed={selected === u.id} onClick={() => onSelect(u.id)}>
-                  {t("lookup.viewDetail")}
-                </Button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
   );
 }
 
