@@ -55,6 +55,7 @@ locals {
     KOVIL_CORS_ALLOWED_ORIGINS  = join(",", [for h in var.web_hostnames : "https://${h}"])
     KOVIL_CHECKOUT_APP_BASE_URL = "https://${var.web_hostnames.app}"
     KOVIL_CHECKOUT_API_BASE_URL = "https://${var.api_hostname}"
+    KOVIL_TURNSTILE_SITE_KEY    = var.turnstile_site_key
   }
 
   # Fake or test values only. Created out of band in Secrets Manager under kovil/stg/* (see docs/ops/stg-testing.md).

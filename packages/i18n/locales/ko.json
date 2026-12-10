@@ -1366,8 +1366,11 @@
       "refundStep1": "1. 취소·환불이 승인되면 즉시 취소 처리돼요.",
       "refundStep2": "2. 카드사에서 3–10영업일 안에 환불이 반영돼요.",
       "refundStep3": "3. 10영업일이 지나도 안 보이면 취소 영수증과 함께 문의해 주세요.",
-      "receipt": "승인번호가 담긴 취소 영수증을 보내 드려요."
-    }
+      "receipt": "승인번호가 담긴 취소 영수증을 보내 드려요.",
+      "refundDays": "환불은 영업일 기준 3~10일 후 카드로 돌아와요."
+    },
+    "productLabel": "결제수단",
+    "productRow": "Visa, Master, JCB, UnionPay 해외카드 결제 가능"
   },
   "points": {
     "title": "적립금",
@@ -1386,7 +1389,10 @@
     "kind.EARN_PURCHASE": "구매 적립",
     "kind.EARN_CHECKIN": "출석 적립",
     "kind.SPEND_CHECKOUT": "주문 사용",
-    "kind.EXPIRE": "기간 만료"
+    "kind.EXPIRE": "기간 만료",
+    "redeem": {
+      "apply": "적용"
+    }
   },
   "promo": {
     "wallet": {
@@ -1410,7 +1416,8 @@
       "none": "쿠폰 사용 안 함",
       "discount": "쿠폰 할인",
       "total": "결제 금액",
-      "invalid": "이 주문에는 사용할 수 없는 쿠폰입니다."
+      "invalid": "이 주문에는 사용할 수 없는 쿠폰입니다.",
+      "couponLine": "쿠폰"
     },
     "errors": {
       "COUPON_INVALID": "사용할 수 없는 쿠폰입니다.",
@@ -1996,7 +2003,14 @@
     },
     "deleteProduct": "상품 삭제",
     "suspendUser": "계정 정지",
-    "keepReport": "유지 (신고 기각)"
+    "keepReport": "유지 (신고 기각)",
+    "sanctionKind": {
+      "WARN": "경고",
+      "LISTING_REMOVAL": "상품 삭제",
+      "SELLING_SUSPENSION": "판매 정지",
+      "ACCOUNT_SUSPENSION": "계정 정지",
+      "POSTING_RESTRICTION": "게시글 작성 제한"
+    }
   },
   "media": {
     "title": "이미지 검수",
@@ -2520,12 +2534,24 @@
       "question": "질문하기",
       "ootdTitle": "새 OOTD",
       "questionTitle": "새 질문",
-      "ootdReward": "게시물이 등록되면 1,000P를 받아요.",
+      "ootdReward": "코빌에서 산 상품을 태그하면 1,000P를 받아요.",
       "placeholder": "착장, 핏 또는 질문을 공유해 주세요",
-      "submit": "게시"
+      "submit": "게시",
+      "photo": "사진",
+      "photoRequired": "OOTD를 올리려면 사진을 추가해 주세요.",
+      "tags": "태그한 상품",
+      "addTag": "+ 추가",
+      "tagCount": "상품 {count}/5개 태그",
+      "photoAdd": "사진 추가",
+      "photoChange": "사진 바꾸기",
+      "photoAdded": "사진을 추가했어요.",
+      "photoFailed": "사진을 올리지 못했어요. 다시 시도해 주세요."
     },
     "post": {
-      "title": "게시글"
+      "title": "게시글",
+      "earned": "게시했어요! {points}가 포인트에 적립됐어요",
+      "tagged": "태그한 상품",
+      "shop": "상품 보기"
     },
     "like": "좋아요 · {count}",
     "unlike": "좋아요 취소 · {count}",
@@ -2533,7 +2559,12 @@
     "unsave": "저장됨",
     "comment": {
       "placeholder": "댓글 달기",
-      "send": "댓글"
+      "placeholderPoints": "댓글 달기 · +{points}",
+      "send": "댓글",
+      "earned": "+{points} · 오늘 {today} / {cap}",
+      "capped": "댓글을 달았어요. 오늘 {cap} 한도에 도달해 오늘 이후 댓글은 포인트가 없어요.",
+      "posted": "댓글을 달았어요.",
+      "placeholderAnswer": "답변 달기 · +{points}"
     },
     "report": {
       "open": "신고",
@@ -2573,7 +2604,19 @@
     "questionNote": "모든 사람에게 자기 언어로 보여요. 답변도 번역돼요.",
     "answers": "답변 {count}개",
     "translated": "번역됨",
-    "translatedFrom": "{lang}에서 번역됨"
+    "translatedFrom": "{lang}에서 번역됨",
+    "tag": {
+      "bought": "구매 확정된 상품 · 포인트 적립",
+      "points": "포인트 적립",
+      "none": "아직 구매 확정된 상품이 없어요.",
+      "search": "다른 코빌 상품 (포인트 없음)",
+      "searchPlaceholder": "코빌 상품 검색",
+      "searchAction": "검색",
+      "add": "태그",
+      "remove": "태그 해제",
+      "max": "상품은 최대 {count}개까지 태그할 수 있어요."
+    },
+    "pick": "PICK"
   },
   "adminAccounts": {
     "title": "관리자 계정",
@@ -2811,7 +2854,17 @@
     "none": "없음",
     "anomalyEmpty": "이 항목에 이상 건이 없습니다",
     "elapsed": "{hours}시간",
-    "sellerDetail": "판매자 상세"
+    "sellerDetail": "판매자 상세",
+    "buyerId": "회원 ID",
+    "detail": {
+      "open": "상세",
+      "title": "주문 상세",
+      "close": "닫기",
+      "history": "상태 이력",
+      "noHistory": "아직 상태 변경이 없습니다.",
+      "payments": "결제 및 환불",
+      "noPayments": "이 주문의 결제가 없습니다."
+    }
   },
   "pts": {
     "title": "포인트",
@@ -3094,6 +3147,125 @@
         "exchange": "교환품이 주문에 추가됐어요.",
         "refund": "환불 {amount}원 처리를 요청했어요."
       }
+    },
+    "settlement": {
+      "title": "매출·정산",
+      "tabSales": "매출",
+      "tabSettle": "정산"
+    },
+    "sales": {
+      "granularity": "집계 단위",
+      "window": "{from} ~ {to}",
+      "loadError": "매출 데이터를 불러오지 못했어요.",
+      "retry": "다시 시도",
+      "loading": "불러오는 중이에요.",
+      "empty": "이 기간에 결제된 주문이 없어요.",
+      "chartTitle": "일별 결제금액",
+      "footnote": "결제금액은 쿠폰·포인트 할인 전 금액이에요. 조회수·전환율은 상품 상세 조회 기준이에요.",
+      "kpi": {
+        "gmv": "결제금액",
+        "orders": "주문",
+        "aov": "객단가 {value}",
+        "views": "상품 조회",
+        "conversion": "전환율 {value}%"
+      }
+    },
+    "settle": {
+      "period": "조회 기간",
+      "period30": "최근 30일",
+      "period90": "최근 90일",
+      "downloadCsv": "정산서 다운로드",
+      "csvError": "정산서를 내려받지 못했어요.",
+      "loadError": "정산 데이터를 불러오지 못했어요.",
+      "retry": "다시 시도",
+      "loading": "불러오는 중이에요.",
+      "linesTitle": "주문별 수수료",
+      "linesEmpty": "이 기간에 정산된 주문이 없어요.",
+      "footnote": "정산액 = 판매금액 − 판매수수료 − 결제수수료 − 환불 차감. 수수료율은 주문 시점 요율이에요. 쿠폰·포인트 할인분은 코빌이 보전해요.",
+      "payoutsTitle": "지급 내역",
+      "payoutsEmpty": "아직 지급 내역이 없어요.",
+      "payoutPaid": "지급 완료",
+      "payoutPending": "지급 예정",
+      "kpi": {
+        "scheduled": "정산 예정",
+        "scheduledNote": "구매확정 후 정산 대기",
+        "completed": "정산 완료",
+        "completedNote": "기간 내 정산 확정",
+        "paidOut": "지급 완료 누적"
+      },
+      "colOrder": "주문번호",
+      "colDate": "주문일",
+      "colStatus": "상태",
+      "colGross": "판매금액",
+      "colCommission": "판매수수료",
+      "colPgFee": "결제수수료",
+      "colNet": "정산액"
+    }
+  },
+  "communityMod": {
+    "title": "커뮤니티 운영",
+    "empty": "신고된 게시글이 없습니다.",
+    "reports": "신고 {count}건",
+    "kind": {
+      "OOTD": "OOTD",
+      "QUESTION": "질문"
+    },
+    "status": {
+      "VISIBLE": "공개",
+      "HIDDEN": "숨김",
+      "DELETED": "삭제됨"
+    },
+    "hide": "게시글 숨기기",
+    "delete": "게시글 삭제",
+    "sanction": {
+      "title": "작성자 제재",
+      "kind": "제재",
+      "reason": "사유 (필수)",
+      "submit": "제재 적용"
+    }
+  },
+  "fin": {
+    "title": "재무",
+    "resent": "취소 확인서 재발송을 요청했습니다.",
+    "refunds": {
+      "title": "환불 조회",
+      "orderId": "주문 ID",
+      "overseasOnly": "해외 카드만",
+      "search": "조회",
+      "empty": "이 주문의 결제 내역이 없습니다.",
+      "overseas": "해외 카드",
+      "domestic": "국내 카드",
+      "approvalNo": "취소 승인번호",
+      "resend": "취소 확인서 재발송",
+      "noApprovalNo": "PG사가 아직 보고하지 않음",
+      "canceledAt": "취소 승인 시각",
+      "notCanceled": "취소되지 않음",
+      "pgCheck": {
+        "run": "PG 취소 기록 확인",
+        "result": "PG 상태: {status}",
+        "tooEarly": "영업일 {days}/{required}일이 지났습니다. PG 확인은 {required}영업일 후 가능합니다."
+      }
+    },
+    "statement": {
+      "title": "주간 정산명세서",
+      "date": "주 내 임의의 날짜 (월~일, KST)",
+      "run": "명세서 생성",
+      "payment": "결제 금액",
+      "refund": "환불",
+      "payable": "판매자 정산금",
+      "payout": "지급 신청액",
+      "net": "지급 예정 잔액",
+      "salesCommission": "판매 수수료",
+      "paymentCommission": "결제 수수료",
+      "couponPoint": "쿠폰·포인트 부담분",
+      "statement": "정산 금액",
+      "saved": "저장됨",
+      "notSaved": "실시간 집계, 저장 전",
+      "empty": "이번 주 확정 주문이 없습니다.",
+      "save": "정산서 저장",
+      "proposePayout": "지급 배치 제안",
+      "proposed": "지급 {count}건을 제안했습니다.",
+      "payoutLinked": "지급 배치 {batch}가 이 주에 연결되었습니다."
     }
   }
 }

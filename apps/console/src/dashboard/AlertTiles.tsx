@@ -4,24 +4,39 @@ import { t } from "../i18n/useT";
 import { Panel } from "../ui/primitives";
 
 type Kpis = AdminDashboard["kpis"];
+type Visible = { products: boolean; chats: boolean; claims: boolean; invoices: boolean };
 
-/** Exception counts (A-14, A-15, A-16) from GET /v1/admin/dashboard. Each tile shows only when its widget is visible to the caller. */
-export function AlertTiles({ kpis, chats, claims, invoices }: { kpis: Kpis; chats: boolean; claims: boolean; invoices: boolean }) {
+/** Prototype a-dash .kgrid: one card per open-work KPI. Each card links to its list; a card shows only when its widget is visible. */
+export function AlertTiles({ kpis, visible }: { kpis: Kpis; visible: Visible }) {
   return (
-    <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-3">
-      {chats ? <CountTile label={t("dash.chatsOverdue")} to="/chat/escalations" count={kpis.delayedReplyChats} /> : null}
-      {claims ? <CountTile label={t("dash.claimMediation")} to="/chat/escalations" count={kpis.helpRequests} /> : null}
-      {invoices ? <CountTile label={t("dash.trackingAnomalies")} to="/orders" count={kpis.trackingAnomalies} /> : null}
+    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-6">
+      {visible.products ? (
+        <Tile label={t("dash.kpi.productsToday")} to="/review" count={kpis.productsToday}
+          sub={t("dash.kpi.productsTodaySub", { touched: kpis.productsTouchedToday, pct: kpis.productsReviewedPct })} />
+      ) : null}
+      {visible.chats ? (
+        <Tile label={t("dash.chatsOverdue")} to="/chat/escalations" count={kpis.delayedReplyChats} sub={t("dash.kpi.chatsOverdueSub")} />
+      ) : null}
+      {visible.claims ? (
+        <Tile label={t("dash.claimMediation")} to="/support" count={kpis.helpRequests} />
+      ) : null}
+      {visible.invoices ? (
+        <Tile label={t("dash.trackingAnomalies")} to="/orders" count={kpis.trackingAnomalies}
+          sub={t("dash.kpi.trackingSub", { missing: kpis.trackingMissingEntry, notCollected: kpis.trackingNotCollected, other: kpis.trackingOther })} />
+      ) : null}
+      <Tile label={t("dash.kpi.reportedPosts")} to="/community" count={kpis.reportedPosts} sub={t("dash.kpi.autoHiddenSub", { count: kpis.autoHiddenPosts })} />
+      <Tile label={t("dash.kpi.sellerApplications")} to="/seller-applications" count={kpis.sellerApplications} />
     </div>
   );
 }
 
-function CountTile({ label, to, count }: { label: string; to: "/chat/escalations" | "/orders"; count: number }) {
+function Tile({ label, to, count, sub }: { label: string; to: string; count: number; sub?: string }) {
   return (
     <Link to={to} className="block">
-      <Panel className="flex flex-col p-4 hover:border-ink">
+      <Panel className="flex h-full flex-col p-4 hover:border-ink">
         <span className="text-[13px] text-dim">{label}</span>
         <b className="mt-1 block text-[28px] leading-[1.2] font-bold tabular-nums">{count.toLocaleString()}</b>
+        {sub ? <small className="mt-1 text-xs text-faint">{sub}</small> : null}
       </Panel>
     </Link>
   );

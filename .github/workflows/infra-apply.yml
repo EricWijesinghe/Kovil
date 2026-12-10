@@ -78,6 +78,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           RUNNING_DIGEST: ${{ steps.image.outputs.api_image }}
+          TF_VAR_turnstile_site_key: ${{ vars.TURNSTILE_SITE_KEY }}
         run: |
           set -euo pipefail
           extra=()
