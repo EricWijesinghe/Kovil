@@ -5,7 +5,9 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.kovil.order.api.TrackingAnomalyApi;
+import com.kovil.order.api.TrackingAnomalyType;
 import com.kovil.testing.PostgresIntegrationTest;
+import java.util.Map;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.flywaydb.core.Flyway;
@@ -34,6 +36,7 @@ class AdminDashboardServiceIT extends PostgresIntegrationTest {
     JdbcClient jdbc = JdbcClient.create(ds);
     TrackingAnomalyApi anomalies = mock(TrackingAnomalyApi.class);
     when(anomalies.flaggedOrderCount()).thenReturn(3L);
+    when(anomalies.itemCountsByType()).thenReturn(Map.of(TrackingAnomalyType.MISSING_ENTRY, 2L));
     service = new AdminDashboardService(jdbc, anomalies);
     baseline = service.view();
     long buyer = newUser(jdbc);
@@ -51,6 +54,13 @@ class AdminDashboardServiceIT extends PostgresIntegrationTest {
         .param("id", UUID.randomUUID())
         .param("user", buyer)
         .update();
+    jdbc.sql(
+            """
+            INSERT INTO community_post (author_id, kind, body, status)
+            VALUES (:author, 'OOTD', 'hidden by reports', 'HIDDEN')
+            """)
+        .param("author", buyer)
+        .update();
   }
 
   @Test
@@ -67,6 +77,32 @@ class AdminDashboardServiceIT extends PostgresIntegrationTest {
     assertThat(view.trend().get(last).helpRequests() - baseline.trend().get(last).helpRequests())
         .isEqualTo(1);
     assertThat(view.trend().get(0).helpRequests()).isZero();
+  }
+
+  @Test
+  void reportsItemsByCategoryHiddenPostsAndNewCustomers() {
+    AdminDashboard view = service.view();
+    AdminDashboard.Kpis kpis = view.kpis();
+
+    assertThat(kpis.trackingMissingEntry()).isEqualTo(2);
+    assertThat(kpis.trackingNotCollected()).isZero();
+    assertThat(kpis.trackingOther()).isZero();
+    assertThat(kpis.autoHiddenPosts() - baseline.kpis().autoHiddenPosts()).isEqualTo(1);
+    assertThat(kpis.productsReviewedPct()).isBetween(0, 100);
+    assertThat(kpis.productsTouchedToday()).isGreaterThanOrEqualTo(kpis.productsToday());
+
+    AdminDashboard.Commerce commerce = view.commerce();
+    assertThat(commerce.sales()).hasSize(AdminDashboardService.TREND_DAYS);
+    assertThat(commerce.signups()).hasSize(AdminDashboardService.TREND_DAYS);
+    int last = commerce.signups().size() - 1;
+    assertThat(
+            commerce.signups().get(last).newCustomers()
+                - baseline.commerce().signups().get(last).newCustomers())
+        .isEqualTo(2);
+    assertThat(commerce.domesticCardPct() + commerce.overseasCardPct() + commerce.transferPct())
+        .isBetween(0, 300);
+    assertThat(commerce.surveyCompletePct()).isBetween(0, 100);
+    assertThat(commerce.firstPurchasePct()).isBetween(0, 100);
   }
 
   private static long newUser(JdbcClient jdbc) {

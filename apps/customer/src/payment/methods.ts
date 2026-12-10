@@ -62,11 +62,13 @@ export const paymentNotice = (code: PayMethodCode | null): PayNotice | null => {
   }
 };
 
-/** Overseas-card notice lines (C-41): the KRW charge always; refund and 3-D Secure detail once expanded. */
-export const overseasNoticeKeys = (expanded: boolean): string[] =>
-  expanded
-    ? ["payment.notice.krwCharge", "payment.notice.krwRefund", "payment.notice.threeDs"]
-    : ["payment.notice.krwCharge"];
+/** Overseas-card notice lines (C-41): KRW charge, KRW refund and refund days always; 3-D Secure detail once expanded. */
+export const overseasNoticeKeys = (expanded: boolean): string[] => [
+  "payment.notice.krwCharge",
+  "payment.notice.krwRefund",
+  "payment.notice.refundDays",
+  ...(expanded ? ["payment.notice.threeDs"] : []),
+];
 
 /** Checkout order: overseas card first (top-left), then Korean card, bank transfer, easy pays, PayPal. */
 const METHOD_ORDER: readonly PayMethodCode[] = [

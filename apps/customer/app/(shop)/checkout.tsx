@@ -8,7 +8,7 @@ import { listMyCoupons, previewCheckout, type CheckoutPreview, type WalletCoupon
 import { getPointsBalance, type PointsBalance } from "../../src/api/points";
 import { useCart } from "../../src/cart/CartProvider";
 import { CouponSheet } from "../../src/coupons/CouponSheet";
-import { discountLines, pickBestCombo, usableCoupons } from "../../src/coupons/couponMath";
+import { pickBestCombo, usableCoupons } from "../../src/coupons/couponMath";
 import { useT } from "../../src/i18n";
 import { requestTossPayment } from "../../src/payment/toss";
 import { checkoutErrorKey } from "../../src/payment/checkoutError";
@@ -18,7 +18,7 @@ import { PaymentNotice } from "../../src/components/PaymentNotice";
 import { BankPicker } from "../../src/components/BankPicker";
 import { KoreanCardGuide } from "../../src/checkout/KoreanCardGuide";
 import { listPaymentMethods, rememberPaymentMethod, type CheckoutMethodList } from "../../src/api/paymentMethods";
-import { checkoutShipping, payableBeforePoints, summaryTotal } from "../../src/checkout/checkoutMath";
+import { checkoutDiscountRows, type SummaryDiscountKey, checkoutShipping, payableBeforePoints, summaryTotal } from "../../src/checkout/checkoutMath";
 import { SellerCheckoutBlock } from "../../src/checkout/SellerCheckoutBlock";
 import { PointsInputBlock } from "../../src/checkout/PointsInputBlock";
 import { redeemError } from "../../src/checkout/pointsMath";
@@ -84,13 +84,8 @@ export default function CheckoutScreen() {
   const bestIds = pickBestCombo(usable, total);
   const bestApplied =
     manualIds === null || (bestIds.length > 0 && bestIds.length === couponIds.length && bestIds.every((id) => couponIds.includes(id)));
-  // Split rows need the server split; without it, show one unsplit coupon discount row.
-  const rows: { key: keyof typeof DISCOUNT_LABEL; krw: number }[] = preview && preview.sellerDiscountKrw !== undefined && preview.platformDiscountKrw !== undefined
-    ? discountLines({ sellerKrw: preview.sellerDiscountKrw, platformKrw: preview.platformDiscountKrw, pointsKrw: pointsApplied })
-    : [
-        ...(discount > 0 ? [{ key: "total" as const, krw: discount }] : []),
-        ...(pointsApplied > 0 ? [{ key: "points" as const, krw: pointsApplied }] : []),
-      ];
+  // Split rows need the server split; without it, one unsplit coupon row plus points.
+  const rows = checkoutDiscountRows(preview);
 
   useEffect(() => {
     if (!token || lines.length === 0) return;
@@ -208,7 +203,7 @@ export default function CheckoutScreen() {
       <Txt variant="caption" dim>{t("order.mailOrderIntermediary")}</Txt>
       <Txt variant="caption" dim>{t("order.bankAppNotice")}</Txt>
       <Button
-        label={busy ? t("order.paying") : t("order.payNow")}
+        label={busy ? t("order.paying") : t("order.payAmount", { amount: formatKrw(finalTotal) })}
         kind="pay"
         busy={busy}
         disabled={!addressId || lines.length === 0 || !selection || validPoints !== points || bankMissing || detailHasLetters}
@@ -219,12 +214,12 @@ export default function CheckoutScreen() {
 }
 
 /** Discount row labels in fixed order: store coupon, Kovil coupon, points; `total` is the unsplit fallback. */
-const DISCOUNT_LABEL = {
+const DISCOUNT_LABEL: Record<SummaryDiscountKey, string> = {
   seller: "promo.checkout.storeCoupon",
   platform: "promo.checkout.kovilCoupon",
   points: "promo.checkout.points",
-  total: "promo.checkout.discount",
-} as const;
+  total: "promo.checkout.couponLine",
+};
 
 function Row({ label, value, strong, tone }: { label: string; value: string; strong?: boolean; tone?: string | undefined }) {
   return (
