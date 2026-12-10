@@ -69,6 +69,27 @@ class ChatServiceTest {
     assertThat(shown.originalBody()).isEqualTo(KO_TEXT);
   }
 
+  /**
+   * A seller reads buyer English in Korean (spec S-25): translated to ko, the seller's own text is
+   * not.
+   */
+  @Test
+  void sellerReadsBuyerMessageInKorean() {
+    MessageView fromBuyer =
+        new MessageView(UUID.randomUUID(), threadId, BUYER, EN_TEXT, null, List.of(), AT);
+    when(repo.listMessages(threadId, ChatService.MESSAGE_LIMIT))
+        .thenReturn(List.of(fromBuyer, sellerReply(KO_TEXT)));
+    when(translations.translate(EN_TEXT, "ko"))
+        .thenReturn(new TranslationResult(KO_TEXT, Outcome.TRANSLATED));
+
+    List<MessageView> shown = service.listMessages(SELLER, threadId, "ko");
+
+    assertThat(shown.getFirst().body()).isEqualTo(KO_TEXT);
+    assertThat(shown.getFirst().originalBody()).isEqualTo(EN_TEXT);
+    assertThat(shown.get(1).originalBody()).isNull();
+    verify(translations, never()).translate(KO_TEXT, "ko");
+  }
+
   @Test
   void providerFailureShowsOriginalWithoutOriginalField() {
     MessageView reply = sellerReply(KO_TEXT);

@@ -13,6 +13,7 @@ locals {
     # cache-cdn load gate passes on staging; the app falls back to the database and local buckets either way.
     VALKEY_HOST                = module.cache.primary_endpoint_address
     KOVIL_SCALE_VALKEY_ENABLED = "false"
+    KOVIL_TURNSTILE_SITE_KEY   = var.turnstile_site_key
   }
   db_secret_arns = {
     DATABASE_PASSWORD = "${module.db.master_user_secret_arn}:password::"

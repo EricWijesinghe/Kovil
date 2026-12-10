@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 class LoyaltyRedeemTest {
 
   private final PointsPolicyStore policy = mock(PointsPolicyStore.class);
-  private final LoyaltyService loyalty = new LoyaltyService(null, null, null, null, policy);
+  private final LoyaltyService loyalty = new LoyaltyService(null, null, null, null, policy, null);
 
   LoyaltyRedeemTest() {
     when(policy.current()).thenReturn(PointsPolicyTest.DEFAULTS);

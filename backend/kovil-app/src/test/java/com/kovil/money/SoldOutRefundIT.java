@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.kovil.order.api.OrderDtos.CheckoutOrder;
 import com.kovil.order.api.OrderDtos.ShipmentRequest;
+import com.kovil.order.api.OrderDtos.SoldOutRequest;
 import com.kovil.order.internal.CheckoutService;
 import com.kovil.order.internal.SellerOrderService;
 import com.kovil.shared.web.ApiException;
@@ -33,9 +34,11 @@ class SoldOutRefundIT extends MoneyFlowSupport {
     payAndAwaitPaid(buyer, orderId, order.amountKrw(), "pk_money_soldout_1");
     assertThat(captured(orderId)).isEqualTo(order.amountKrw());
 
-    sellerOrderService.markSoldOut(seller, sellerOrderId(orderId, seller));
+    sellerOrderService.markSoldOut(
+        seller, sellerOrderId(orderId, seller), new SoldOutRequest("OUT_OF_STOCK"));
 
     assertThat(orderStatus(orderId)).isEqualTo("CANCELLED");
+    assertThat(soldOutEvents(seller)).isEqualTo(1L);
     assertThat(tossCancels())
         .singleElement()
         .satisfies(c -> assertThat(c.amountKrw()).isEqualTo(captured(orderId)));
@@ -61,11 +64,21 @@ class SoldOutRefundIT extends MoneyFlowSupport {
     sellerOrderService.markShipped(
         seller, sellerOrderId(orderId, seller), new ShipmentRequest("CJ_LOGISTICS", "1234-5678"));
 
-    assertThatThrownBy(() -> sellerOrderService.markSoldOut(seller, sellerOrderId(orderId, seller)))
+    assertThatThrownBy(
+            () ->
+                sellerOrderService.markSoldOut(
+                    seller, sellerOrderId(orderId, seller), new SoldOutRequest("OUT_OF_STOCK")))
         .isInstanceOf(ApiException.class);
 
     assertThat(orderStatus(orderId)).isEqualTo("SHIPPED");
     assertThat(tossCancels()).isEmpty();
+  }
+
+  private long soldOutEvents(long seller) {
+    return jdbc.sql("SELECT COUNT(*) FROM seller_sold_out_event WHERE seller_user_id = :s")
+        .param("s", seller)
+        .query(Long.class)
+        .single();
   }
 
   private long couponRedeemedCount(UUID coupon) {
