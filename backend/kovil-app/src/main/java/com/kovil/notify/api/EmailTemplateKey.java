@@ -56,7 +56,8 @@ public enum EmailTemplateKey {
           SELLER_ADMIN_JOINED,
           SELLER_WARNING,
           SELLER_COMMISSION_NOTICE,
-          SELLER_REPLY_OVERDUE ->
+          SELLER_REPLY_OVERDUE,
+          PURCHASE_AUTO_CONFIRMED ->
           Optional.empty();
     };
   }

@@ -64,6 +64,9 @@ final class TemplateCatalog {
         TemplateKey.ORDER_SHIPPED, new Template("상품이 발송되었습니다", "주문 {orderNo} 운송장 {trackingNo}"));
     map.put(TemplateKey.ORDER_DELIVERED, new Template("배송이 완료되었습니다", "주문 {orderNo} 배송이 완료되었습니다"));
     map.put(
+        TemplateKey.PURCHASE_AUTO_CONFIRMED,
+        new Template("구매가 자동 확정되었습니다", "주문 {orderNo} 구매가 자동 확정되었습니다. 교환·반품은 어렵습니다"));
+    map.put(
         TemplateKey.PRICE_PROTECTION_AVAILABLE,
         new Template("가격이 내려갔습니다", "구매하신 상품 {productId}의 가격이 내려갔습니다. 차액을 적립금으로 받으실 수 있습니다"));
     map.put(
@@ -123,6 +126,11 @@ final class TemplateCatalog {
     map.put(
         TemplateKey.ORDER_DELIVERED,
         new Template("Your order was delivered", "Order {orderNo} has been delivered"));
+    map.put(
+        TemplateKey.PURCHASE_AUTO_CONFIRMED,
+        new Template(
+            "Your purchase was confirmed",
+            "Order {orderNo} was confirmed automatically 7 days after delivery. Exchanges and returns are no longer possible"));
     map.put(
         TemplateKey.PRICE_PROTECTION_AVAILABLE,
         new Template(
