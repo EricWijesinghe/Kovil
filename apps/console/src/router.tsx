@@ -27,6 +27,7 @@ import { SettingsCategoryScreen, SettingsScreen } from "./screens/Settings";
 import { HealthScreen } from "./screens/Health";
 import { PayoutsScreen } from "./screens/Payouts";
 import { FinanceScreen } from "./screens/Finance";
+import { SettlementScreen } from "./screens/Settlement";
 import { FeesScreen } from "./screens/Fees";
 import { ReviewReportsScreen } from "./screens/ReviewReports";
 import { SellerApplicationsScreen } from "./screens/SellerApplications";
@@ -85,9 +86,15 @@ const screenGuard = (key: ScreenKey) => async () => {
 const route = <P extends string>(path: P, component: () => ReactElement, key: ScreenKey) =>
   createRoute({ getParentRoute: () => rootRoute, path, component, beforeLoad: screenGuard(key) });
 
+/** `?tab=` deep link for the finance screen (discretionary approvals). */
+const tabSearch = (search: Record<string, unknown>): { tab?: string } =>
+  typeof search.tab === "string" ? { tab: search.tab } : {};
+
 /** Search params carry `?key=` deep links from the health page and the Ctrl+K palette. */
 const keySearch = (search: Record<string, unknown>): { key?: string } =>
   typeof search.key === "string" ? { key: search.key } : {};
+
+const financeRoute = createRoute({ getParentRoute: () => rootRoute, path: "/finance", component: FinanceScreen, validateSearch: tabSearch, beforeLoad: screenGuard("finance") });
 
 const settingsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/settings", component: SettingsScreen, validateSearch: keySearch, beforeLoad: screenGuard("settings") });
 // Static path, listed before the dynamic `/settings/$group` so it wins.
@@ -111,7 +118,8 @@ const routeTree = rootRoute.addChildren([
   route("/cms/pages", CmsPagesScreen, "cms"),
   route("/cms/pages/$id", CmsPageEditorScreen, "cms"),
   route("/payouts", PayoutsScreen, "payouts"),
-  route("/finance", FinanceScreen, "finance"),
+  financeRoute,
+  route("/settlement", SettlementScreen, "finance"),
   route("/fees", FeesScreen, "fees"),
   route("/funnel", FunnelScreen, "funnel"),
   route("/languages", LanguagesScreen, "languages"),

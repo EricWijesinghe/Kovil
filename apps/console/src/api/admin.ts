@@ -5,7 +5,7 @@ import type { ProductTakedownReason } from "../ops/productDeleteRules";
 import { stepUpHeaders, type StepUpIssued } from "../auth/stepUp";
 import type {
   AdminDashboard, AdminMeDto, AdminUser, AdminUserDto, AuditEntry, ChangeRequest, LoginChallenge,
-  AdminOrderDetail, AdminOrderItem, ExceptionRefundBody, Me, PgCancelCheck, Page, PaymentExceptionRow, PaymentRefunds, Payout, VirtualAccountRow, PayoutStatus, ReconciliationReport, WeeklyStatement, ReviewDetail, ReviewItem, SellerItem, SettingItem,
+  AdminOrderDetail, AdminOrderItem, ExceptionRefundBody, Me, PgCancelCheck, Page, PaymentExceptionRow, PaymentRefunds, Payout, VirtualAccountRow, PayoutStatus, ReconciliationReport, WeeklySellers, WeeklyStatement, ReviewDetail, ReviewItem, SellerItem, SettingItem,
   PasskeyRegistrationOptions, RecoveryCodes, StaffSession, TotpSetup,
   TrackingAnomalyItem, TrackingAnomalyType,
   FeeChangeResult, FeeVersion, PaymentFee, PaymentFeeMethod,
@@ -113,6 +113,7 @@ export const createAdminApi = (api: ApiClient) => ({
   refundException: (id: string, body: ExceptionRefundBody, stepUpToken?: string) =>
     api.send<void>("POST", `/v1/admin/payments/exceptions/${id}/refund`, body, stepUpHeaders(stepUpToken)),
   weeklyStatement: (date?: string) => api.get<WeeklyStatement>("/v1/admin/settlement/weekly", { date }),
+  weeklySellers: (date: string) => api.get<WeeklySellers>("/v1/admin/settlement/weekly/sellers", { date }),
   saveWeeklyStatement: (date: string) =>
     api.send<WeeklyStatement>("POST", `/v1/admin/settlement/weekly?date=${encodeURIComponent(date)}`),
   proposeWeeklyPayout: (weekStart: string) =>

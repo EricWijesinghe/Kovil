@@ -324,6 +324,23 @@ export interface WeeklyStatement {
   persisted: boolean;
 }
 
+/** Mirrors SettlementDtos.WeeklySellerRow. Read-only; the payout itself goes through the batch path. */
+export interface WeeklySellerRow {
+  sellerId: number;
+  lineCount: number;
+  grossKrw: number;
+  commissionKrw: number;
+  pgFeeKrw: number;
+  payableKrw: number;
+}
+
+/** Mirrors SettlementDtos.WeeklySellers. sellerCount counts sellers with a payable above zero. */
+export interface WeeklySellers {
+  weekStart: string;
+  sellerCount: number;
+  sellers: WeeklySellerRow[];
+}
+
 /** Mirrors AdminRefundDtos.PgCancelCheck. pgStatus is null unless the PG was asked. */
 export interface PgCancelCheck {
   paymentId: string;
