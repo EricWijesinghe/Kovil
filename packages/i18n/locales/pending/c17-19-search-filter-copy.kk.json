@@ -1,0 +1,48 @@
+{
+  "shop": {
+    "search": {
+      "recent": "Соңғы",
+      "noRecent": "Соңғы іздеулер әзірге жоқ",
+      "clear": "Тазалау",
+      "popular": "Kovil-де танымал",
+      "correctedFor": "\"{query}\" бойынша нәтижелер көрсетілуде",
+      "insteadOf": "Орнына {query} іздеу",
+      "noResultsTitle": "Нәтиже жоқ",
+      "noResultsBody": "Сөздерді азайтып көріңіз немесе білетіндерден сұраңыз.",
+      "similar": "Ұқсас тауарлар",
+      "askCommunity": "Қауымдастыққа сұрау",
+      "askTitle": "Қауымдастыққа сұрау",
+      "askPlaceholder": "Өлшем, стиль немесе пішін туралы сұраңыз",
+      "askSubmit": "Сұрақ жіберу",
+      "askError": "Сұрағыңызды жіберу мүмкін болмады. Қайталап көріңіз."
+    }
+  },
+  "searchResults": {
+    "didYouMean": "{query} іздедіңіз бе?"
+  },
+  "searchEmpty": {
+    "similar": "Ұқсас өнімдер",
+    "askCommunity": "Қауымдастыққа сұрау"
+  },
+  "category": {
+    "filter": {
+      "title": "Сүзгі",
+      "size": "Өлшем",
+      "color": "Түс",
+      "reset": "Қалпына келтіру",
+      "done": "Дайын",
+      "category": "Санат",
+      "mySize": "Менің өлшемім",
+      "price": "Бағасы",
+      "showResults": "{count} тауарды көру"
+    }
+  },
+  "home": {
+    "surveyBand": {
+      "body": "1 минуттық стиль сауалнамасын толтырып, сәлемдесу купонын алыңыз"
+    }
+  },
+  "feed": {
+    "discover": "Табу"
+  }
+}
