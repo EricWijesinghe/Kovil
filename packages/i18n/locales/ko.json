@@ -1302,8 +1302,12 @@
       "alreadyReviewed": "이미 이 상품에 리뷰를 작성했습니다.",
       "alreadyReported": "이미 신고한 리뷰입니다.",
       "rateLimited": "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.",
-      "generic": "문제가 발생했습니다. 다시 시도해 주세요."
-    }
+      "generic": "문제가 발생했습니다. 다시 시도해 주세요.",
+      "usualSize": "평소 사이즈는 20자 이내로 입력해 주세요"
+    },
+    "usualSize": "평소 사이즈 {size}",
+    "usualSizeLabel": "평소 사이즈",
+    "pointsRewarded": "포인트 적립 리뷰"
   },
   "sellerMoney": {
     "title": "정산",
@@ -2991,6 +2995,28 @@
     "chip": {
       "translated": "번역됨 · 원문 보기",
       "original": "원문 · 영어로 보기"
+    },
+    "color": {
+      "black": "블랙",
+      "white": "화이트",
+      "grey": "그레이",
+      "navy": "네이비",
+      "beige": "베이지",
+      "brown": "브라운",
+      "red": "레드",
+      "pink": "핑크",
+      "blue": "블루",
+      "green": "그린",
+      "yellow": "옐로우",
+      "ivory": "아이보리"
+    },
+    "cosmetics": {
+      "title": "전성분",
+      "expiry": "사용기한 (개봉 후)",
+      "manufacturer": "제조업자"
+    },
+    "ootd": {
+      "title": "이 상품을 착용한 OOTD"
     }
   },
   "dash.kpi.delayedReplyChats": "답변 지연 채팅",

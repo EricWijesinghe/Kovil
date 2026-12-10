@@ -107,6 +107,18 @@ public class CommunityService implements CommunityApi {
     return new CursorPage<>(toViews(viewerId, page.items(), localeOf(lang)), page.nextCursor());
   }
 
+  @Override
+  @Transactional(readOnly = true)
+  public CursorPage<PostView> listOotdForProduct(
+      long viewerId, UUID productId, String lang, String cursor, Integer limit) {
+    int size = Limit.clamp(limit);
+    List<PostRow> rows =
+        repo.listOotdForProduct(
+            viewerId, productId, CommunityErrors.afterId(cursor, Long.MAX_VALUE), size + 1);
+    CursorPage<PostRow> page = CursorPage.of(rows, size, r -> String.valueOf(r.id()));
+    return new CursorPage<>(toViews(viewerId, page.items(), localeOf(lang)), page.nextCursor());
+  }
+
   /** The caller's own posts, hidden ones included, so moderation on them is visible. */
   @Transactional(readOnly = true)
   public CursorPage<PostView> listMine(long viewerId, String kind, String cursor, Integer limit) {
@@ -358,7 +370,8 @@ public class CommunityService implements CommunityApi {
                   r.createdAt(),
                   text.translatedFrom(),
                   r.authorCountry(),
-                  r.picked());
+                  r.picked(),
+                  text.translatedFrom() == null ? null : r.body());
             })
         .toList();
   }
