@@ -31,6 +31,7 @@ class ProductSellerWithdrawalGuardTest {
           mock(ProductCategorizer.class),
           mock(InventoryApi.class),
           mock(ProductAutoApproval.class),
+          mock(ProductTranslationService.class),
           withdrawals);
 
   @Test

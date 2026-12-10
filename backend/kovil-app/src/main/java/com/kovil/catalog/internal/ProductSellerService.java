@@ -1,5 +1,6 @@
 package com.kovil.catalog.internal;
 
+import com.kovil.catalog.api.CatalogDtos.ColorChoice;
 import com.kovil.catalog.api.CatalogDtos.PricePatch;
 import com.kovil.catalog.api.CatalogDtos.ProductDraft;
 import com.kovil.catalog.api.CatalogDtos.ProductPatch;
@@ -34,6 +35,7 @@ public class ProductSellerService {
   private final ProductCategorizer categorizer;
   private final InventoryApi inventory;
   private final ProductAutoApproval autoApproval;
+  private final ProductTranslationService translations;
   private final SellerWithdrawalApi withdrawals;
 
   ProductSellerService(
@@ -45,6 +47,7 @@ public class ProductSellerService {
       ProductCategorizer categorizer,
       InventoryApi inventory,
       ProductAutoApproval autoApproval,
+      ProductTranslationService translations,
       SellerWithdrawalApi withdrawals) {
     this.products = products;
     this.queries = queries;
@@ -54,6 +57,7 @@ public class ProductSellerService {
     this.categorizer = categorizer;
     this.inventory = inventory;
     this.autoApproval = autoApproval;
+    this.translations = translations;
     this.withdrawals = withdrawals;
   }
 
@@ -70,6 +74,7 @@ public class ProductSellerService {
     products.replaceVariants(id, draft.variants());
     products.replaceSizeChart(id, orEmpty(draft.sizeChart()));
     products.replaceImages(id, orEmpty(draft.images()));
+    translations.translateSaved(publicId);
     return views.sellerProduct(reload(publicId));
   }
 
@@ -104,9 +109,13 @@ public class ProductSellerService {
     if (patch.sizeChart() != null) {
       products.replaceSizeChart(row.id(), patch.sizeChart());
     }
+    if (patch.color() != null) {
+      products.updateColor(row.id(), colorCode(patch.color()), colorName(patch.color()));
+    }
     if (patch.images() != null) {
       products.replaceImages(row.id(), patch.images());
     }
+    translations.translateSaved(publicId);
     return views.sellerProduct(reload(publicId));
   }
 
@@ -121,7 +130,8 @@ public class ProductSellerService {
       throw CatalogErrors.conflict("PRICE_LOCKED", "Price is locked by an open period discount");
     }
     ProductPatch asPatch =
-        new ProductPatch(null, null, patch.priceKrw(), patch.compareAtKrw(), null, null, null);
+        new ProductPatch(
+            null, null, patch.priceKrw(), patch.compareAtKrw(), null, null, null, null);
     ProductDraftValidator.validatePatch(asPatch, row.priceKrw(), row.compareAtKrw());
     products.updateFields(row.id(), merge(row, asPatch), row.categoryId());
     publishPriceChange(row, asPatch);
@@ -246,6 +256,15 @@ public class ProductSellerService {
         row.originCountry(),
         p.priceKrw() != null ? p.priceKrw() : row.priceKrw(),
         p.compareAtKrw() != null ? p.compareAtKrw() : row.compareAtKrw());
+  }
+
+  /** A cleared choice (no code) stores NULL; a linked choice keeps its standard code. */
+  private static String colorCode(ColorChoice c) {
+    return c.code();
+  }
+
+  private static String colorName(ColorChoice c) {
+    return c.name() == null || c.name().isBlank() ? null : c.name().trim();
   }
 
   private static <T> List<T> orEmpty(List<T> values) {

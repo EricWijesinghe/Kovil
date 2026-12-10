@@ -91,6 +91,7 @@ class ProductSubmitAutoCheckTest {
         categorizer,
         mock(InventoryApi.class),
         new ProductAutoApproval(rules),
+        mock(ProductTranslationService.class),
         mock(SellerWithdrawalApi.class));
   }
 

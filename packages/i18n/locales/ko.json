@@ -365,7 +365,6 @@
     "browse": "둘러보기",
     "cart": "장바구니",
     "account": "계정",
-    "tabMy": "마이",
     "searchLabel": "검색",
     "searchPlaceholder": "옷, 브랜드 검색",
     "close": "닫기",
@@ -491,6 +490,7 @@
     "contact": "연락처",
     "forReference": "인치 값은 참고용입니다.",
     "bannerSlot": "캠페인 배너",
+    "tabMy": "마이",
     "sponsoredLabel": "광고"
   },
   "auth": {
@@ -772,22 +772,9 @@
     "checkout": "결제하기",
     "address": "배송지",
     "addressPlaceholder": "배송지 선택은 주소 기능과 함께 제공됩니다. 배송지를 고르기 전까지 결제할 수 없습니다.",
-    "memo": {
-      "title": "택배 기사님께 전할 메모",
-      "note": "송장에 한국어로 찍혀 기사님께 전달됩니다.",
-      "LEAVE_AT_DOOR": "문 앞에 놓아 주세요",
-      "LEAVE_WITH_SECURITY": "경비실에 맡겨 주세요",
-      "TEXT_INSTEAD_OF_CALL": "전화 대신 문자 주세요",
-      "CALL_BEFORE_DELIVERY": "배송 전에 전화 주세요",
-      "entrance": "공동현관 비밀번호 (선택)",
-      "entranceInvalid": "영문, 숫자, *, # 을 20자 이내로 입력해 주세요",
-      "detailWarning": "배송지 상세주소에 영문이 있습니다. 주문 전에 숫자만 입력하도록 수정해 주세요."
-    },
     "selectAddress": "배송지 선택 (준비 중)",
     "paying": "결제창을 여는 중…",
     "payNow": "결제하기",
-    "bankAppNotice": "은행 앱에서 결제 인증을 요청할 수 있습니다.",
-    "mailOrderIntermediary": "Kovil은 통신판매중개자이며, 상품에 대한 책임은 판매자에게 있습니다.",
     "checkoutError": "결제를 시작하지 못했습니다. 장바구니를 확인하고 다시 시도해 주세요.",
     "nativePaymentPending": "앱 내 결제는 아직 지원되지 않습니다. 웹에서 결제해 주세요.",
     "paymentsSettingUp": "결제 준비 중입니다. 잠시 후 다시 시도해 주세요.",
@@ -836,6 +823,19 @@
     "errorCarrier": "영소문자, 숫자, 밑줄 2~32자로 입력해 주세요.",
     "errorTracking": "영문, 숫자, 하이픈 4~40자로 입력해 주세요.",
     "sellerCount": "판매자 {count}곳",
+    "memo": {
+      "title": "택배 기사님께 전할 메모",
+      "note": "송장에 한국어로 찍혀 기사님께 전달됩니다.",
+      "LEAVE_AT_DOOR": "문 앞에 놓아 주세요",
+      "LEAVE_WITH_SECURITY": "경비실에 맡겨 주세요",
+      "TEXT_INSTEAD_OF_CALL": "전화 대신 문자 주세요",
+      "CALL_BEFORE_DELIVERY": "배송 전에 전화 주세요",
+      "entrance": "공동현관 비밀번호 (선택)",
+      "entranceInvalid": "영문, 숫자, *, # 을 20자 이내로 입력해 주세요",
+      "detailWarning": "배송지 상세주소에 영문이 있습니다. 주문 전에 숫자만 입력하도록 수정해 주세요."
+    },
+    "bankAppNotice": "은행 앱에서 결제 인증을 요청할 수 있습니다.",
+    "mailOrderIntermediary": "Kovil은 통신판매중개자이며, 상품에 대한 책임은 판매자에게 있습니다.",
     "payAmount": "{amount} 결제하기",
     "soldOut": {
       "title": "죄송합니다, 이 상품은 품절되었어요",
@@ -1175,7 +1175,6 @@
     "openDetail": "{kind} 신청 열기",
     "requestTitle": "반품 또는 교환 신청",
     "quoteTitle": "환불 내역",
-    "refundProRata": "환불은 실제 결제 금액에 비례해 계산됩니다. 쿠폰은 환불되지 않습니다.",
     "quoteGross": "반품 상품 금액",
     "quoteRecovery": "적용되지 않는 쿠폰 할인",
     "quoteWithdrawn": "이 주문의 나머지 상품에는 쿠폰이 더 이상 적용되지 않습니다.",
@@ -1252,7 +1251,8 @@
       "RETURN_NOT_ELIGIBLE": "이 상품은 반품할 수 없습니다.",
       "RETURN_ALREADY_OPEN": "이 상품에 대한 신청이 이미 진행 중입니다.",
       "generic": "신청을 보낼 수 없습니다. 다시 시도해 주세요."
-    }
+    },
+    "refundProRata": "환불은 실제 결제 금액에 비례해 계산됩니다. 쿠폰은 환불되지 않습니다."
   },
   "reviews": {
     "title": "리뷰",
@@ -1992,7 +1992,8 @@
     "privacy": "개인정보처리방침",
     "refund": "청약철회·환불 정책",
     "youth": "청소년보호정책",
-    "business": "사업자 정보"
+    "business": "사업자 정보",
+    "copyright": "© 2026 Eric Wijesinghe <EricWijesinghe@hotmail.com>. All rights reserved."
   },
   "newcomer": {
     "hub": {
@@ -2749,8 +2750,8 @@
     "unsave": "저장됨",
     "comment": {
       "placeholder": "댓글 달기",
-      "placeholderPoints": "댓글 달기 · +{points}",
       "send": "댓글",
+      "placeholderPoints": "댓글 달기 · +{points}",
       "earned": "+{points} · 오늘 {today} / {cap}",
       "capped": "댓글을 달았어요. 오늘 {cap} 한도에 도달해 오늘 이후 댓글은 포인트가 없어요.",
       "posted": "댓글을 달았어요.",
@@ -2867,7 +2868,7 @@
     "tab": {
       "commission": "판매수수료",
       "payment": "결제수수료",
-      "history": "요율 이력"
+      "history": "변경 이력"
     },
     "defaultRate": "기본 (전체 카테고리)",
     "categoryLabel": "카테고리 #{id}",
@@ -2892,6 +2893,7 @@
     "historyEmpty": "아직 변경 이력이 없어요.",
     "scheduled": "(예정)",
     "col": {
+      "charged": "현재 부과",
       "item": "항목",
       "change": "변경",
       "effective": "적용일"
@@ -2899,8 +2901,7 @@
     "previewTitle": "판매자 공지 미리보기 (자동 발송)",
     "changedBy": "변경 관리자 #{id}",
     "changedOn": "변경일 {date}",
-    "payNote": "구매자에게는 추가 금액이 없어요. 해외카드는 항상 별도 부과돼요.",
-    "payDeduct": "판매자 정산에서 결제수단별로 빠져요."
+    "payNote": "구매자에게는 추가 금액이 없어요. 판매자 정산에서 결제수단별로 빠져요."
   },
   "productDelete": {
     "open": "삭제",
@@ -3245,18 +3246,74 @@
       "more": "더 보기"
     },
     "status": {
-      "PENDING_PAYMENT": "결제 대기",
+      "PENDING": "결제 대기",
       "PAID": "결제 완료",
       "PREPARING": "배송 준비",
       "SHIPPED": "배송 중",
       "DELIVERED": "배송 완료",
       "CONFIRMED": "구매 확정",
-      "CANCELLED": "취소",
-      "UNKNOWN": "기타"
+      "RETURNED": "반품",
+      "SETTLED": "정산 완료",
+      "UNKNOWN": "기타",
+      "PENDING_PAYMENT": "결제 대기",
+      "CANCELLED": "취소"
     },
     "placeholder": {
       "title": "준비 중",
       "body": "이 화면은 다음 판매자 센터 배포에 포함돼요."
+    },
+    "orders": {
+      "tabs": {
+        "paid": "결제 완료",
+        "invoice": "배송 준비",
+        "shipped": "배송 중",
+        "delivered": "배송 완료",
+        "cancels": "취소 요청"
+      },
+      "colSelect": "선택",
+      "colOrderNo": "주문번호",
+      "colItems": "상품 / 옵션",
+      "colQty": "수량",
+      "colAmount": "판매금액(원)",
+      "colStatus": "상태",
+      "colTracking": "송장",
+      "noTracking": "-",
+      "selectRow": "주문 {id} 선택",
+      "soldOut": "품절 취소",
+      "soldOutTitle": "품절 취소",
+      "soldOutBody": "선택한 {count}건을 품절 취소해요. 구매자에게 즉시 전액 환불되고 사용한 쿠폰·포인트도 돌려줘요.",
+      "soldOutConfirm": "품절 취소하기",
+      "close": "닫기",
+      "confirm": "주문 확인 ({count})",
+      "loadError": "주문을 불러오지 못했어요.",
+      "retry": "다시 시도",
+      "empty": "해당하는 주문이 없어요.",
+      "more": "더 보기"
+    },
+    "invoice": {
+      "save": "송장 저장 ({count})",
+      "empty": "배송 준비 중인 주문이 없어요.",
+      "colCarrier": "택배사 코드",
+      "colTracking": "송장번호",
+      "colResult": "결과",
+      "invalid": {
+        "carrier": "택배사 코드는 영문 소문자·숫자·밑줄 2~32자예요",
+        "tracking": "송장번호는 영문·숫자·하이픈 4~40자예요"
+      },
+      "rejected": "저장되지 않았어요 · {code}"
+    },
+    "cancels": {
+      "loadError": "취소 요청을 불러오지 못했어요.",
+      "empty": "처리할 취소 요청이 없어요.",
+      "colRequestedAt": "요청 시각",
+      "colReason": "사유 코드",
+      "approve": "승인 (환불)",
+      "reject": "거절"
+    },
+    "batch": {
+      "done": "{count}건 처리했어요.",
+      "failed": "{count}건을 처리하지 못했어요.",
+      "rowError": "주문 {id} · {code}"
     },
     "chat": {
       "title": "채팅·클레임",

@@ -2,6 +2,7 @@ import { createRootRoute, createRoute, createRouter, Navigate, Outlet } from "@t
 import { useAuth } from "./auth";
 import { ChatScreen, ClaimApproveScreen, ClaimRejectScreen, ClaimScreen, ReturnConfirmScreen } from "./screens/chat/ChatScreens";
 import { LoginScreen } from "./screens/Login";
+import { OrdersRoute } from "./screens/OrdersRoute";
 import { PlaceholderScreen } from "./screens/Placeholder";
 import { TodayScreen } from "./screens/Today";
 import { SalesScreen } from "./settlement/SalesScreen";
@@ -37,6 +38,8 @@ const placeholderRoute = createRoute({
   component: PlaceholderScreen,
 });
 
+const ordersRoute = createRoute({ getParentRoute: () => shellRoute, path: "/orders/$tab", component: OrdersRoute });
+
 /** Chat and claims share one workspace; the claim steps are sub-paths of the thread (prototype s-claim*, s-return-confirm). */
 const chatRoute = createRoute({ getParentRoute: () => shellRoute, path: "/chat", component: ChatScreen });
 const chatThreadRoute = createRoute({ getParentRoute: () => shellRoute, path: "/chat/$threadId", component: ChatScreen });
@@ -61,6 +64,7 @@ const routeTree = rootRoute.addChildren([
   loginRoute,
   shellRoute.addChildren([
     todayRoute,
+    ordersRoute,
     salesRoute,
     settleRoute,
     placeholderRoute,

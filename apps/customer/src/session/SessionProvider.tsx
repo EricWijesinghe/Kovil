@@ -1,9 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { refreshSession } from "../api/auth";
 import { ApiError } from "../api/client";
-import { DEMO, USE_MOCK } from "../api/config";
 import type { Me, Role, Session } from "../api/types";
-import { DEMO_SESSION } from "../mock/demoSession";
 import { refreshStore } from "./refreshStore";
 import { restoreSession } from "./restore";
 
@@ -20,9 +18,9 @@ const SessionCtx = createContext<SessionApi | null>(null);
 
 /** Signed-in user in memory; the refresh token persists (P0-8) so a reload restores the session. */
 export function SessionProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session | null>(() => (DEMO ? DEMO_SESSION : null));
-  // Dev mock and demo never restore; a real build waits for the stored token before routes can redirect guests.
-  const [ready, setReady] = useState(DEMO || USE_MOCK);
+  const [session, setSession] = useState<Session | null>(null);
+  // Wait for the stored token before routes can redirect guests.
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     if (ready) return;

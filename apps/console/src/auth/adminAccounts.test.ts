@@ -5,8 +5,12 @@ const user = (over: Partial<AdminUser>): AdminUser => ({
   id: "2",
   displayName: "Kim",
   phoneMasked: null,
+  emailMasked: null,
   role: "CUSTOMER",
   status: "ACTIVE",
+  twoFactorEnabled: false,
+  lastAction: null,
+  lastActionAt: null,
   ...over,
 });
 const me = (role: Me["role"], id = "1"): Me => ({ id, displayName: "Me", role, mfaEnrolled: true });
