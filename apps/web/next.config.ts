@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import { contentSecurityPolicy, securityHeaders } from "./config/security";
 import { isProduction } from "./lib/seo";
+import { bridgeCsp } from "./lib/turnstileBridge";
 
 const env = {
   api: process.env.NEXT_PUBLIC_API_BASE_URL ?? "",
@@ -30,6 +31,14 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Content-Type", value: "application/json" }],
       })),
       ...nonProd,
+      // Last rule wins: the native-app Turnstile bridge needs Cloudflare script and frame, and is never cached.
+      {
+        source: "/:locale/turnstile",
+        headers: [
+          { key: "Content-Security-Policy", value: bridgeCsp(env.api) },
+          { key: "Cache-Control", value: "no-store" },
+        ],
+      },
     ];
   },
 };

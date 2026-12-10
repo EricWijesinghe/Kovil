@@ -20,6 +20,13 @@ export default function ProfileScreen() {
   const { me, token, hasRole, end } = useSession();
   const [picking, setPicking] = useState(false);
   const legal = () => router.push("/(shop)/settings/legal");
+  // Newcomer kit and USIM/eSIM left Home (prototype v1.3); My keeps them reachable.
+  const entries = (
+    <>
+      <MenuRow icon="gift-outline" label={t("newcomer.hub.title")} onPress={() => router.push("/newcomer")} />
+      <MenuRow icon="phone-portrait-outline" label={t("telecom.title")} onPress={() => router.push("/telecom")} />
+    </>
+  );
   const language = (
     <MenuRow icon="globe-outline" label={t("shop.language")} value={t(`shop.localeName.${locale}`)} onPress={() => setPicking(true)} />
   );
@@ -51,6 +58,7 @@ export default function ProfileScreen() {
           <MenuRow icon="help-circle-outline" label={t("support.helpTitle")} onPress={() => router.push("/(shop)/support")} />
           <MenuRow icon="settings-outline" label={t("mypage.profile.settings")} onPress={() => router.push("/(shop)/settings")} />
           <MenuRow icon="document-outline" label={t("legal.title")} onPress={legal} />
+          {entries}
           {language}
           <MenuRow icon="log-out-outline" label={t("shop.signOut")} onPress={end} />
         </>
@@ -59,6 +67,7 @@ export default function ProfileScreen() {
           <Txt dim>{t("shop.signInPrompt")}</Txt>
           <Button label={t("shop.signIn")} onPress={() => router.push(signInHref("/(shop)/(tabs)/profile"))} />
           <GuestSignupBand />
+          {entries}
           <MenuRow icon="document-outline" label={t("legal.title")} onPress={legal} />
           {language}
         </>
