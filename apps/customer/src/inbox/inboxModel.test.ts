@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { KIND_ICON, appendPage, badgeLabel, markAllItemsRead, markItemRead, safeRoute, type InboxItem } from "./inboxModel";
+import {
+  KIND_ICON,
+  appendPage,
+  badgeLabel,
+  markAllItemsRead,
+  markItemRead,
+  safeRoute,
+  type InboxItem,
+} from "./inboxModel";
 
 describe("KIND_ICON", () => {
   it("gives every inbox family a line icon", () => {
@@ -13,7 +21,14 @@ describe("KIND_ICON", () => {
 });
 
 const item = (id: string, read = false): InboxItem => ({
-  id, kind: "ORDER", category: "SERVICE", title: id, body: "", deepLink: null, createdAt: "2026-12-07T00:00:00Z", read,
+  id,
+  kind: "ORDER",
+  category: "SERVICE",
+  title: id,
+  body: "",
+  deepLink: null,
+  createdAt: "2026-12-07T00:00:00Z",
+  read,
 });
 
 describe("badgeLabel", () => {
@@ -31,6 +46,9 @@ describe("safeRoute", () => {
     expect(safeRoute("https://evil.test")).toBeNull();
     expect(safeRoute("//evil.test")).toBeNull();
     expect(safeRoute(null)).toBeNull();
+    // Order notices carry the order id (notify InboxLinks); the app's /orders/[id] route takes it.
+    const orderId = "0190a000-0000-7000-8000-000000000001";
+    expect(safeRoute(`/orders/${orderId}`)).toBe(`/orders/${orderId}`);
   });
 });
 

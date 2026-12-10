@@ -80,7 +80,7 @@ class ReviewRepositoryTest extends PostgresIntegrationTest {
                 product,
                 user,
                 order,
-                new ReviewRequest(5, FitFeedback.SMALL, 172, 66, true, "t", "b", List.of()))
+                new ReviewRequest(5, FitFeedback.SMALL, 172, 66, true, "t", "b", List.of(), null))
             .orElseThrow();
 
     ReviewRow row = reviews.findById(id).orElseThrow();
@@ -151,7 +151,7 @@ class ReviewRepositoryTest extends PostgresIntegrationTest {
         user,
         order,
         new ReviewRequest(
-            rating, FitFeedback.TRUE_TO_SIZE, null, null, false, "t", "b", List.of()));
+            rating, FitFeedback.TRUE_TO_SIZE, null, null, false, "t", "b", List.of(), null));
   }
 
   /** Review rows reference orders; a bare order row is enough for these tests. */

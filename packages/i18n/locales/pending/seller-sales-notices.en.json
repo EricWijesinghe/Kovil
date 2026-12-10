@@ -1,0 +1,75 @@
+{
+  "sellerSales": {
+    "title": "Sales",
+    "tabs": { "sales": "Sales", "settlement": "Settlement" },
+    "granularity": { "day": "Daily", "week": "Weekly", "month": "Monthly" },
+    "loadFailed": "Could not load sales.",
+    "retry": "Try again",
+    "empty": "No sales in this period.",
+    "kpi": {
+      "gmv": "Payment amount",
+      "vsPrevious": "{pct}% vs previous period",
+      "noComparison": "No sales in the previous period",
+      "orders": "Orders",
+      "averageOrder": "Average order"
+    },
+    "chart": {
+      "title": "Payment amount by period",
+      "aria": "Payment amount bars, total {total}"
+    }
+  },
+  "sellerSettlement": {
+    "next": "Next settlement",
+    "nextOn": "{date} · {count} orders",
+    "nextNone": "Nothing pending",
+    "footnote": "Sales amount = product price + shipping fee, before coupon and point discounts. Kovil covers those discounts. Cancelled and refunded orders carry no sales fee.",
+    "lines": {
+      "releaseOn": "Settles {date}",
+      "releasedOn": "Paid {date}"
+    },
+    "method": {
+      "OVERSEAS_CARD": "Overseas card",
+      "DOMESTIC_CARD": "Domestic card",
+      "BANK_TRANSFER": "Bank transfer"
+    }
+  },
+  "sellerNotices": {
+    "title": "Notices",
+    "loadFailed": "Could not load notices.",
+    "retry": "Try again",
+    "fee": {
+      "title": "Fee change notices",
+      "empty": "No fee changes announced.",
+      "allCategories": "All categories",
+      "sales": {
+        "INCREASE": "[Fee] {target} sales fee {before} → {after} from {date}",
+        "DECREASE": "[Fee] {target} sales fee cut {before} → {after}, applied from {date}",
+        "UNCHANGED": "{target} sales fee {before}"
+      },
+      "payment": {
+        "INCREASE": "[Payment] {target} fee {before} → {after} from {date}",
+        "DECREASE": "[Payment] {target} fee cut {before} → {after}, applied from {date}",
+        "UNCHANGED": "{target} fee {before}"
+      },
+      "method": {
+        "OVERSEAS_CARD": "Overseas card",
+        "DOMESTIC_CARD": "Domestic card",
+        "BANK_TRANSFER": "Bank transfer"
+      },
+      "published": "Published {date}",
+      "keepsOldRate": "Orders placed before {date} are settled at {before}."
+    },
+    "warnings": {
+      "title": "Warnings",
+      "meter": "{count} / {threshold} warnings",
+      "rule": "At {threshold} cumulative warnings, new product exposure is limited for {days} days.",
+      "blocked": "New product exposure limited until {date}",
+      "history": "Warning history",
+      "empty": "No warnings.",
+      "kind": {
+        "SOLD_OUT_WARNING": "Sold-out rate above 5%",
+        "EXPOSURE_BLOCK": "New product exposure limited"
+      }
+    }
+  }
+}

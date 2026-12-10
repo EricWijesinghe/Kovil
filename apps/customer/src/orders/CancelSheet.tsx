@@ -1,9 +1,12 @@
 import { Button, Chip, GlassSheet, Txt, color, formatKrw, space } from "@kovil/ui";
+import { router } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 import { cancelMyOrder, requestMyOrderCancel } from "../api/commerce";
 import type { Order } from "../api/commerceTypes";
 import { useT } from "../i18n";
+import { CertificateButton } from "./CertificateButton";
+import { formatStamp } from "./refundModel";
 import type { CancelMode } from "./status";
 
 const REASONS = ["CHANGE_OF_MIND", "WRONG_OPTION", "FOUND_BETTER_PRICE", "OTHER"] as const;
@@ -54,7 +57,7 @@ export function CancelSheet({ visible, mode, order, token, onClose, onChanged }:
 
   return (
     <GlassSheet visible={visible} onClose={close}>
-      {outcome?.kind === "done" ? <DoneNotice order={outcome.order} onDone={close} /> : null}
+      {outcome?.kind === "done" ? <DoneNotice order={outcome.order} token={token} onDone={close} /> : null}
       {outcome?.kind === "requested" ? (
         <>
           <Txt variant="title">{t("c2.cancel.requestedTitle")}</Txt>
@@ -86,23 +89,30 @@ export function CancelSheet({ visible, mode, order, token, onClose, onChanged }:
   );
 }
 
-/** Cancel complete notice (c-cancel-done, C-46/C-51/C-59): time, KRW refund, approval no., timing, FX note, certificate. */
-function DoneNotice({ order, onDone }: { order: Order; onDone: () => void }) {
-  const { t } = useT();
+/** Cancel complete notice (c-cancel-done, C-46/C-51/C-59): time, KRW refund, approval no., timing, FX note, certificate, refund-missing link. */
+function DoneNotice({ order, token, onDone }: { order: Order; token: string; onDone: () => void }) {
+  const { t, locale } = useT();
+  const openRefundMissing = () => {
+    onDone();
+    router.push({ pathname: "/(shop)/orders/refund-missing", params: { id: order.id } });
+  };
   return (
     <>
       <Txt variant="title">{t("c2.cancel.doneTitle")}</Txt>
       <Txt variant="headline">{formatKrw(order.totalKrw)}</Txt>
       {order.cancelledAt ? (
-        <Txt variant="caption" dim>{t("c2.cancel.cancelledAt", { time: new Date(order.cancelledAt).toLocaleString() })}</Txt>
+        <Txt variant="caption" dim>{t("c2.cancel.doneAt", { time: formatStamp(order.cancelledAt, locale) })}</Txt>
       ) : null}
       <Txt variant="caption" dim>{t("c2.cancel.cancelNo", { orderNo: order.orderNo })}</Txt>
-      {order.refundApprovalNo ? (
-        <Txt variant="caption" dim>{t("c2.cancel.approvalNo", { approvalNo: order.refundApprovalNo })}</Txt>
-      ) : null}
+      <Txt variant="caption" dim>
+        {order.refundApprovalNo ? t("c2.cancel.approvalNo", { approvalNo: order.refundApprovalNo }) : t("c2.cancel.approvalPending")}
+      </Txt>
       <Txt variant="caption" dim>{t("c2.cancel.refundNotice")}</Txt>
       <Txt variant="caption" dim>{t("c2.cancel.fxNote")}</Txt>
-      <Txt variant="caption" dim>{t("c2.cancel.certificate")}</Txt>
+      <View style={{ gap: space.sm }}>
+        <CertificateButton token={token} orderId={order.id} />
+        <Button label={t("order.refund.missingLink")} kind="glass" onPress={openRefundMissing} />
+      </View>
       <Button label={t("c2.cancel.done")} onPress={onDone} />
     </>
   );
