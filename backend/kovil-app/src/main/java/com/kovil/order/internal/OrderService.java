@@ -11,6 +11,7 @@ import com.kovil.order.api.OrderDtos.AdminSellerOrderItem;
 import com.kovil.order.api.OrderDtos.CancelRequest;
 import com.kovil.order.api.OrderDtos.Order;
 import com.kovil.order.api.OrderDtos.OrderSummary;
+import com.kovil.order.api.OrderDtos.StatusMoment;
 import com.kovil.order.api.OrderEvents.OrderCancelled;
 import com.kovil.order.internal.OrderRepository.CancelRequestRow;
 import com.kovil.order.internal.OrderRows.OrderRow;
@@ -143,7 +144,8 @@ public class OrderService {
         order.createdAt(),
         order.paidAt(),
         sellers,
-        payments.receiptsForStaff(orderId));
+        payments.receiptsForStaff(orderId),
+        repo.historyRows(orderId).stream().map(h -> new StatusMoment(h.status(), h.at())).toList());
   }
 
   /** Blank search terms are ignored; a present term must match the pattern (no broad scans). */

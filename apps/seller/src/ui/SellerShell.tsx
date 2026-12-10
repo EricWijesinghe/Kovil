@@ -10,8 +10,8 @@ const NAV: readonly { readonly key: string; readonly to: string; readonly icon: 
   { key: "today", to: "/", icon: "grid" },
   { key: "products", to: "/soon/products", icon: "tag" },
   { key: "orders", to: "/soon/orders", icon: "box" },
-  { key: "chat", to: "/soon/chat", icon: "chat" },
-  { key: "settlement", to: "/soon/settlement", icon: "chart" },
+  { key: "chat", to: "/chat", icon: "chat" },
+  { key: "settlement", to: "/sales", icon: "chart" },
   { key: "store", to: "/soon/store", icon: "store" },
   { key: "notices", to: "/soon/notices", icon: "mega" },
 ];

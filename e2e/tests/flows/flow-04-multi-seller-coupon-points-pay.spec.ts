@@ -34,7 +34,7 @@ test.fixme("step 03 · c-checkout-multi · checkout pays several sellers at once
   await openSignedIn(page, CHECKOUT_PATH);
   await expect(page.getByRole("heading", { name: "Checkout" })).toBeVisible();
   await expect(page.getByText("Shipping").first()).toBeVisible();
-  await expect(page.getByRole("button", { name: "Pay now" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Pay ₩[0-9,]+$/ })).toBeVisible();
 });
 
 // fixme: not on main: getByRole('button', { name: 'Change address' }) missing in the customer build
@@ -85,13 +85,13 @@ test.fixme("step 09 · c-checkout-pts-applied · points applied reduce the final
   await page.getByRole("textbox", { name: "Points" }).fill("1000");
   await page.getByRole("button", { name: "Apply points" }).click();
   await expect(page.getByText("Points applied")).toBeVisible();
-  await expect(page.getByRole("button", { name: /Pay now/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Pay ₩[0-9,]+$/ })).toBeVisible();
 });
 
 // fixme: overseas card 3DS payment window is rendered by the PG (cross-origin); no in-app screen to assert.
 test.fixme("step 10 · c-pay-3ds · overseas card payment window shows 3DS notice", async ({ page }) => {
   await openSignedIn(page, CHECKOUT_PATH);
-  await page.getByRole("button", { name: /Pay now/ }).click();
+  await page.getByRole("button", { name: /^Pay ₩[0-9,]+$/ }).click();
   await expect(page.getByText("3DS verification")).toBeVisible();
 });
 
