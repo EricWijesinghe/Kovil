@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { api } from "../api/instance";
 import { errorMessage } from "../api/errors";
@@ -7,20 +8,12 @@ import { withStepUp } from "../auth/stepUp";
 import type { FeeVersion, PaymentFee, PaymentFeeMethod } from "../api/types";
 import { t } from "../i18n/useT";
 import { Gate } from "../ui/Gate";
-import { Badge, Button, EmptyState, Failed, Field, Loading, Muted, PageTitle, Panel, TabBar } from "../ui/primitives";
+import { Button, EmptyState, Failed, Field, Loading, Muted, PageTitle, Panel, TabBar } from "../ui/primitives";
+import { bpToPercent, type FeeHistoryRow } from "../fees/feeRules";
+import { EMPTY_DRAFT, FeeLines, planLine, useLineDrafts, type FeeLine } from "./FeeLines";
 
 /** Guard: a non-array payload is treated as no rows, never iterated (no `.map`/`.filter` on a non-array). */
 const asRows = <T,>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
-import {
-  bpToPercent,
-  currentBpOf,
-  dateIsValid,
-  earliestIncreaseDate,
-  effectiveFromParam,
-  isIncrease,
-  percentToBp,
-  type FeeHistoryRow,
-} from "../fees/feeRules";
 
 const MAX_COMMISSION_BP = 3000;
 const MAX_PAYMENT_BP = 1000;
@@ -30,23 +23,13 @@ const PAYMENT_KEY = ["fee-payment-methods"];
 
 type Tab = "commission" | "payment" | "history";
 
-/** One editable fee line: a category, or a payment method. */
-type FeeLine = {
-  key: string;
-  label: string;
-  rows: FeeHistoryRow[];
-  /** Rate a line without its own version uses (the default rate); null when none exists. */
-  fallbackBp: number | null;
-  maxBp: number;
-  save: (nextBp: number, effectiveFrom?: string) => Promise<unknown>;
-};
-
 export function FeesScreen() {
   return <Gate min="ADMIN">{() => <FeesView />}</Gate>;
 }
 
 function FeesView() {
-  const [tab, setTab] = useState<Tab>("commission");
+  const requested = (useSearch({ strict: false }) as { tab?: string }).tab;
+  const [tab, setTab] = useState<Tab>(requested === "payment" ? "payment" : "commission");
   return (
     <>
       <PageTitle>{t("fees.title")}</PageTitle>
@@ -65,6 +48,7 @@ const rowsFor = (data: FeeVersion[], categoryId: number | null): FeeHistoryRow[]
 function CommissionPanel() {
   const qc = useQueryClient();
   const { prompt } = useStepUp();
+  const edit = useLineDrafts();
   const q = useQuery({ queryKey: COMMISSION_KEY, queryFn: () => api.feeCommission() });
   const [extra, setExtra] = useState<number[]>([]);
   const [newId, setNewId] = useState("");
@@ -96,7 +80,7 @@ function CommissionPanel() {
   return (
     <>
       {data.length === 0 ? <EmptyState label={t("fees.empty")} /> : null}
-      <FeeLines lines={lines} />
+      <FeeLines lines={lines} currentHead={t("fees.col.current")} edit={edit} />
       <Panel className="mt-4 flex flex-wrap items-end gap-3">
         <Field label={t("fees.categoryId")} inputMode="numeric" value={newId} onChange={(e) => setNewId(e.target.value)} />
         <Button variant="ghost" onClick={addCategory}>{t("fees.addCategory")}</Button>
@@ -145,6 +129,7 @@ const categoryName = (slug: string | null, id: number): string => (slug ? t(`sho
 function PaymentPanel() {
   const qc = useQueryClient();
   const { prompt, modal } = useStepUp();
+  const edit = useLineDrafts();
   const q = useQuery({ queryKey: PAYMENT_KEY, queryFn: () => api.feePaymentMethods() });
   if (q.isPending) return <Loading label={t("c.loading")} />;
   if (q.isError) return <Failed message={errorMessage(q.error)} retryLabel={t("c.retry")} onRetry={() => void q.refetch()} />;
@@ -163,129 +148,22 @@ function PaymentPanel() {
       await qc.invalidateQueries({ queryKey: PAYMENT_KEY });
     },
   }));
+  // PG 계약 요율 column intentionally not rendered: gap A-PAYFEE-01 (docs/spec/gap-analysis.md); no PG rate source exists.
+  const now = new Date();
+  const ready = lines.filter((line) => planLine(line, edit.drafts[line.key] ?? EMPTY_DRAFT, now).canSave);
+  const openConfirms = () => ready.forEach((line) => edit.patch(line.key, { confirming: true }));
 
   return (
     <>
       {data.length === 0 ? <EmptyState label={t("fees.empty")} /> : null}
-      <FeeLines lines={lines} />
+      <FeeLines lines={lines} currentHead={t("fees.col.charged")} edit={edit} />
+      <small className="mt-2 block text-dim">{t("fees.payNote")} {t("fees.payDeduct")}</small>
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <small className="text-dim">{t("fees.orderRate")}</small>
+        <span className="flex-1" />
+        <Button disabled={ready.length === 0} onClick={openConfirms}>{t("fees.save")}</Button>
+      </div>
       {modal}
-    </>
-  );
-}
-
-function FeeLines({ lines }: { lines: FeeLine[] }) {
-  const now = new Date();
-  return (
-    <Panel className="overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="text-left text-dim">
-            <th scope="col">{t("fees.col.category")}</th>
-            <th scope="col" className="text-right">{t("fees.col.current")}</th>
-            <th scope="col" className="text-right">{t("fees.col.next")}</th>
-            <th scope="col">{t("fees.col.date")}</th>
-            <th scope="col">{t("fees.col.status")}</th>
-            <th scope="col" />
-          </tr>
-        </thead>
-        <tbody>
-          {lines.map((line) => (
-            <FeeLineRow key={line.key} line={line} now={now} />
-          ))}
-        </tbody>
-      </table>
-    </Panel>
-  );
-}
-
-function FeeLineRow({ line, now }: { line: FeeLine; now: Date }) {
-  const known = line.rows.some((r) => !r.pending) || line.fallbackBp !== null;
-  const current = currentBpOf(line.rows, line.fallbackBp ?? 0);
-  const pending = line.rows.find((r) => r.pending);
-  const [input, setInput] = useState("");
-  const [date, setDate] = useState("");
-  const [confirming, setConfirming] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string>();
-  const nextBp = percentToBp(input, line.maxBp);
-  const increase = nextBp !== null && known && isIncrease(current, nextBp);
-  const canSave = known && nextBp !== null && nextBp !== current && !pending && dateIsValid(current, nextBp, date, now);
-
-  const submit = async () => {
-    if (nextBp === null) return;
-    setBusy(true);
-    setError(undefined);
-    try {
-      await line.save(nextBp, increase ? effectiveFromParam(date) : undefined);
-      setInput("");
-      setDate("");
-      setConfirming(false);
-    } catch (e) {
-      setError(errorMessage(e));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <>
-      <tr className="align-middle">
-        <td className="min-w-40 font-medium">{line.label}</td>
-        <td className="text-right tabular-nums">{known ? `${bpToPercent(current)} %` : "—"}</td>
-        <td className="text-right">
-          <input
-            type="number"
-            inputMode="decimal"
-            min={0}
-            step={0.1}
-            aria-label={t("fees.newRate")}
-            value={input}
-            disabled={Boolean(pending)}
-            onChange={(e) => setInput(e.target.value)}
-            className="w-24 rounded bg-black/[0.05] p-2 tabular-nums"
-          />
-        </td>
-        <td>
-          {increase ? (
-            <input
-              type="date"
-              aria-label={t("fees.effectiveDate")}
-              min={earliestIncreaseDate(now)}
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              className="rounded bg-black/[0.05] p-2"
-            />
-          ) : (
-            <span className="text-dim">{t("fees.now")}</span>
-          )}
-        </td>
-        <td>
-          {pending ? <Badge label={t("fees.pending", { percent: bpToPercent(pending.rateBp), date: pending.effectiveFrom.slice(0, 10) })} /> : <Badge label={t("fees.active")} />}
-        </td>
-        <td>
-          <Button disabled={!canSave || busy} onClick={() => setConfirming(true)}>{t("fees.save")}</Button>
-        </td>
-      </tr>
-      {confirming && nextBp !== null ? (
-        <tr>
-          <td colSpan={6}>
-            <div className="flex flex-wrap items-center gap-3">
-              <p className="text-sm">
-                {t("fees.notice", {
-                  name: line.label,
-                  from: bpToPercent(current),
-                  to: bpToPercent(nextBp),
-                  date: increase ? date : t("fees.now"),
-                })}
-              </p>
-              <p className="text-sm text-dim">{t("fees.sellerNotice")}</p>
-              <Button variant="ghost" onClick={() => setConfirming(false)}>{t("fees.cancel")}</Button>
-              <Button variant="trust" disabled={busy} onClick={() => void submit()}>{t("fees.confirm")}</Button>
-            </div>
-            {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
-          </td>
-        </tr>
-      ) : null}
     </>
   );
 }

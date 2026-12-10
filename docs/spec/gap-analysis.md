@@ -124,6 +124,7 @@ No issue yet: the spec does not define the figure, so no implementation is inven
 | ID | Size | Gap | Issue | Spec / design ref |
 |---|---|---|---|---|
 | A-DASH-01 | S | Admin dashboard help-request card sub-line "판매자 거절 이의 N" (seller rejection objections): no appeal or objection data model exists in the schema | none (needs product decision) | design-screens a-dash (prototype a-dash KPI "도움 요청 클레임") |
+| A-PAYFEE-01 | S | Payment-fee screen "PG 계약 요율" column (contract rate per payment method): no PG contract-rate field exists in the fee model or spec, so the column is hidden and no rate is shown | none (needs product/finance decision on source of PG rates) | design-screens a-payfee prototype (js/admin.js def a-payfee) |
 
 ## Conflicts and resolutions
 
