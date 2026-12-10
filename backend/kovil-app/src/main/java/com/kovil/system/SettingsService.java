@@ -137,7 +137,11 @@ public class SettingsService {
     if (!SettingCatalog.FEE_MANAGED.containsKey(key)) {
       throw validation("setText is only for fee-managed keys: " + key);
     }
-    update(actor, key, com.kovil.system.registry.SettingJson.of(text), null);
+    UpdateOutcome outcome =
+        update(actor, key, com.kovil.system.registry.SettingJson.of(text), null);
+    if (outcome instanceof UpdateOutcome.Requested) {
+      throw new IllegalStateException("fee-managed write unexpectedly queued: " + key);
+    }
   }
 
   /** Single-key write, kept for PUT /{key}. Reports whether it applied or was queued. */
