@@ -66,7 +66,7 @@ export function shippingDisplay(
   };
 }
 
-/** Groups lines by seller. Without server sellers (demo or guest), one flat group holds every line. */
+/** Groups lines by seller. Without server sellers (guest), one flat group holds every line. */
 export function groupCart(lines: readonly CartLine[], sellers: readonly SellerGroupInput[]): CartGroup[] {
   if (sellers.length === 0) {
     return [{ id: "all", subtotalKrw: lines.reduce((sum, l) => sum + l.unitKrw * l.qty, 0), lines: [...lines] }];

@@ -2,7 +2,6 @@ import { Empty, Failed, listEntering, Screen, Txt, ListSkeleton } from "@kovil/u
 import { useEffect, useState } from "react";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 import { listSellerReturns, type ReturnView } from "../../../api/sellerOps";
-import { DEMO, USE_MOCK } from "../../../api/config";
 import { useT } from "../../../i18n";
 import { ReturnCard } from "../../ReturnCard";
 import { useSession } from "../../../session/SessionProvider";
@@ -18,10 +17,6 @@ export default function SellerReturnsScreen() {
 
   const load = () => {
     if (!token) return;
-    if (USE_MOCK && !DEMO) {
-      setState({ status: "ready", items: [] });
-      return;
-    }
     setState({ status: "loading" });
     listSellerReturns(token)
       .then((items) => setState({ status: "ready", items }))
