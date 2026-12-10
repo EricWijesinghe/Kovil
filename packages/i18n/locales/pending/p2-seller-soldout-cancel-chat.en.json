@@ -1,0 +1,33 @@
+{
+  "sellerSoldOut": {
+    "notice": "The buyer is refunded in full right away, and the coupon and points are restored. This is recorded in your sold-out rate.",
+    "confirm": "Cancel as sold out",
+    "reason": {
+      "OUT_OF_STOCK": "Out of stock",
+      "RESTOCK_DELAY": "Restock delayed",
+      "DEFECT_FOUND": "Defect found",
+      "OTHER": "Other"
+    }
+  },
+  "sellerCancel": {
+    "title": "Cancel requests",
+    "open": "Cancel requests",
+    "empty": "No cancel requests.",
+    "requested": "Cancel requested",
+    "approve": "Approve and refund",
+    "reject": "Reject request",
+    "approveHelp": "Before shipping you can only approve: the buyer is refunded in full.",
+    "rejectHelp": "Rejecting is only possible after shipping. Enter the tracking number on record to reject; the buyer can then request a return.",
+    "errorTracking": "The tracking number must match the one on record.",
+    "trackingNo": "Tracking number"
+  },
+  "sellerChat": {
+    "threads": "Chats",
+    "threadsEmpty": "No buyer chats yet.",
+    "threadEmpty": "No messages yet.",
+    "unknownBuyer": "Buyer",
+    "unread": "{count} unread",
+    "showOriginal": "Show original",
+    "showTranslated": "Show translation"
+  }
+}

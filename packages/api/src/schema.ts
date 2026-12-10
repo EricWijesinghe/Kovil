@@ -1317,6 +1317,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/seller/orders/{id}/sold-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sold-out cancel of a PAID or PREPARING seller order, full immediate refund
+         * @description Records the sold-out event for the seller's 30-day sold-out rate.
+         */
+        post: operations["markSellerOrderSoldOut"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/orders/cancel-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pending buyer cancel requests on the seller's orders */
+        get: operations["listSellerCancelRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/orders/cancel-requests/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve a buyer cancel request with a full refund (before shipment only) */
+        post: operations["approveSellerCancelRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/seller/orders/cancel-requests/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reject a buyer cancel request (S-24) - only after shipment, with the tracking number on record
+         * @description The buyer then goes the return route. Before shipment the seller can only approve.
+         */
+        post: operations["rejectSellerCancelRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/seller/orders/{id}/shipment": {
         parameters: {
             query?: never;
@@ -5419,6 +5499,22 @@ export interface components {
             carrierCode: string;
             trackingNo: string;
         };
+        SoldOutRequest: {
+            /** @enum {string} */
+            reasonCode: "OUT_OF_STOCK" | "RESTOCK_DELAY" | "DEFECT_FOUND" | "OTHER";
+        };
+        SellerCancelRequest: {
+            id: components["schemas"]["Id"];
+            orderId: components["schemas"]["Id"];
+            reasonCode: string;
+            /** Format: date-time */
+            requestedAt: string;
+            /** @description The seller already shipped; the request can then only be rejected (S-24), not approved. */
+            shipped: boolean;
+        };
+        CancelRejectRequest: {
+            trackingNo: string;
+        };
         Order: {
             id: components["schemas"]["Id"];
             orderNo: string;
@@ -9425,6 +9521,139 @@ export interface operations {
             404: components["responses"]["Problem"];
             /** @description Invalid transition (SELLER_ORDER_INVALID_TRANSITION) */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    markSellerOrderSoldOut: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SoldOutRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated seller order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerOrder"];
+                };
+            };
+            404: components["responses"]["Problem"];
+            /** @description Invalid transition (ORDER_STATE_CONFLICT) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listSellerCancelRequests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Pending requests, oldest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerCancelRequest"][];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    approveSellerCancelRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Approved; the order is cancelled and refunded */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["Problem"];
+            /** @description Already shipped, or a multi-seller order (ORDER_STATE_CONFLICT) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    rejectSellerCancelRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelRejectRequest"];
+            };
+        };
+        responses: {
+            /** @description Rejected */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["Problem"];
+            /** @description Not shipped yet, approve instead (ORDER_STATE_CONFLICT) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description trackingNo missing or not the one on record (VALIDATION_FAILED) */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

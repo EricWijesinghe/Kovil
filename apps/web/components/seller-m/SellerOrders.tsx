@@ -5,6 +5,8 @@ import { formatKrw } from "@/lib/price";
 import { listSellerOrders, type SellerOrder, type SellerOrderStatus } from "@/lib/seller/mobile/api";
 import { sellerT } from "@/lib/seller/mobile/i18n";
 import { ConfirmOrderButton } from "./ConfirmOrderButton";
+import { SellerCancelRequests } from "./SellerCancelRequests";
+import { SellerOrderActions } from "./SellerOrderActions";
 
 type TabKey = "all" | "new" | "preparing" | "shipped";
 const TABS: readonly { key: TabKey; statuses: readonly SellerOrderStatus[] | null }[] = [
@@ -22,19 +24,25 @@ export function SellerOrders({ locale }: { locale: string }) {
   const [tab, setTab] = useState<TabKey>("new");
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
 
+  const fetchOrders = useCallback(
+    () =>
+      listSellerOrders().then(
+        (page) => setState({ status: "ready", orders: page.items }),
+        () => setState({ status: "failed" }),
+      ),
+    [],
+  );
+
   const load = useCallback(() => {
     setState({ status: "loading" });
-    listSellerOrders().then(
-      (page) => setState({ status: "ready", orders: page.items }),
-      () => setState({ status: "failed" }),
-    );
-  }, []);
+    void fetchOrders();
+  }, [fetchOrders]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    void fetchOrders();
+  }, [fetchOrders]);
 
-  const orders = state.status === "ready" ? state.orders : [];
+  const orders = useMemo(() => (state.status === "ready" ? state.orders : []), [state]);
   const visible = useMemo(() => {
     const statuses = TABS.find((t) => t.key === tab)?.statuses ?? null;
     return statuses ? orders.filter((o) => statuses.includes(o.status)) : orders;
@@ -49,6 +57,12 @@ export function SellerOrders({ locale }: { locale: string }) {
       else next.add(id);
       return next;
     });
+  }
+
+  function onOrderChanged(updated: SellerOrder) {
+    setState((prev) =>
+      prev.status === "ready" ? { status: "ready", orders: prev.orders.map((o) => (o.id === updated.id ? updated : o)) } : prev,
+    );
   }
 
   function onConfirmed(ids: string[]) {
@@ -75,6 +89,7 @@ export function SellerOrders({ locale }: { locale: string }) {
   return (
     <section className="k-seller-orders">
       <h1>{sellerT(locale, "seller.orders.title")}</h1>
+      <SellerCancelRequests locale={locale} />
       <div className="k-seller-tabs-status" role="tablist">
         {TABS.map((t) => (
           <button
@@ -118,6 +133,7 @@ export function SellerOrders({ locale }: { locale: string }) {
                 <small>{sellerT(locale, `seller.orders.status.${order.status}`)}</small>
               </span>
               <span className="k-seller-row-amount">{formatKrw(order.subtotalKrw, locale)}</span>
+              <SellerOrderActions locale={locale} order={order} onChanged={onOrderChanged} />
             </li>
           );
         })}

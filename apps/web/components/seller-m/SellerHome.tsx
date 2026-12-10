@@ -2,7 +2,13 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { formatKrw } from "@/lib/price";
-import { countSellerReturns, getSellerSettlement, listSellerOrders, type SellerOrder } from "@/lib/seller/mobile/api";
+import {
+  countSellerReturns,
+  getSellerSettlement,
+  listSellerCancelRequests,
+  listSellerOrders,
+  type SellerOrder,
+} from "@/lib/seller/mobile/api";
 import { sellerT } from "@/lib/seller/mobile/i18n";
 import { countToday, type TodayCounts } from "@/lib/seller/mobile/today";
 import { NumberCard, type CardTone } from "./NumberCard";
@@ -17,20 +23,21 @@ const CARDS: readonly { key: keyof TodayCounts; tone: CardTone; path: string }[]
   { key: "trackingMissing", tone: "action", path: "/seller/orders" },
   { key: "chats", tone: "action", path: "/seller/chat" },
   { key: "claims", tone: "action", path: "/seller" },
-  { key: "cancelRequests", tone: "action", path: "/seller" },
+  { key: "cancelRequests", tone: "action", path: "/seller/orders" },
 ];
 
 const RECENT_LIMIT = 5;
 
 async function loadHome(): Promise<Ready> {
-  const [page, claims, settlement] = await Promise.all([
+  const [page, claims, settlement, cancelRequests] = await Promise.all([
     listSellerOrders(),
     countSellerReturns("REQUESTED"),
     getSellerSettlement(),
+    listSellerCancelRequests(),
   ]);
   return {
     status: "ready",
-    counts: countToday(page.items, claims),
+    counts: countToday(page.items, claims, cancelRequests.length),
     recent: page.items.slice(0, RECENT_LIMIT),
     expectedKrw: settlement.expectedKrw,
   };
@@ -47,14 +54,19 @@ const todayLabel = (locale: string): string =>
 export function SellerHome({ locale }: { locale: string }) {
   const [state, setState] = useState<HomeState>({ status: "loading" });
 
+  const fetchHome = useCallback(
+    () => loadHome().then(setState, () => setState({ status: "failed" })),
+    [],
+  );
+
   const load = useCallback(() => {
     setState({ status: "loading" });
-    loadHome().then(setState, () => setState({ status: "failed" }));
-  }, []);
+    void fetchHome();
+  }, [fetchHome]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    void fetchHome();
+  }, [fetchHome]);
 
   if (state.status === "failed") {
     return (
