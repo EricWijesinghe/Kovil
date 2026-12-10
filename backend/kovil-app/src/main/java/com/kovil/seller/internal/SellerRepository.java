@@ -231,6 +231,28 @@ class SellerRepository {
         .single();
   }
 
+  /** Paid-order dispatch facts for the window: payment time and ship time (null until shipped). */
+  record DispatchRow(Instant paidAt, Instant shippedAt) {}
+
+  /** Live seller orders in the window that were paid, used for the late-dispatch count. */
+  List<DispatchRow> dispatchRows(long userId, Instant since) {
+    return jdbc.sql(
+            "SELECT o.paid_at, so.shipped_at FROM seller_orders so"
+                + " JOIN orders o ON o.id = so.order_id"
+                + " WHERE so.seller_id = :uid AND so.created_at >= :since AND o.paid_at IS NOT NULL"
+                + " AND so.status IN ('PAID','PREPARING','SHIPPED','DELIVERED','PURCHASE_CONFIRMED')")
+        .param("uid", userId)
+        .param("since", Timestamp.from(since))
+        .query(
+            (rs, n) ->
+                new DispatchRow(
+                    rs.getTimestamp("paid_at").toInstant(),
+                    rs.getTimestamp("shipped_at") == null
+                        ? null
+                        : rs.getTimestamp("shipped_at").toInstant()))
+        .list();
+  }
+
   /** Newest first, sold-out warnings only. */
   List<WarningRow> recentWarnings(long userId, int limit) {
     return jdbc.sql(

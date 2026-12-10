@@ -25,6 +25,21 @@ class TrustPolicyTest {
   }
 
   @Test
+  void exposureBlockAppliesToUsersOnly() {
+    TrustPolicy.requireKindFits(SubjectType.USER, SanctionKind.EXPOSURE_BLOCK);
+    assertThatThrownBy(
+            () -> TrustPolicy.requireKindFits(SubjectType.PRODUCT, SanctionKind.EXPOSURE_BLOCK))
+        .isInstanceOf(ApiException.class);
+  }
+
+  @Test
+  void exposureBlockExpiresFourteenDaysAfterIssue() {
+    assertThat(TrustPolicy.fixedExpiry(SanctionKind.EXPOSURE_BLOCK, NOW))
+        .isEqualTo(NOW.plus(Duration.ofDays(14)));
+    assertThat(TrustPolicy.fixedExpiry(SanctionKind.ACCOUNT_SUSPENSION, NOW)).isNull();
+  }
+
+  @Test
   void accountSuspensionDoesNotApplyToProducts() {
     assertThatThrownBy(
             () -> TrustPolicy.requireKindFits(SubjectType.PRODUCT, SanctionKind.ACCOUNT_SUSPENSION))

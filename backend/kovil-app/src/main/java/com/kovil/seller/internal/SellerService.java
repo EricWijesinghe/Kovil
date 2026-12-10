@@ -5,6 +5,7 @@ import static com.kovil.seller.internal.SellerApplicationStatus.REJECTED;
 import static com.kovil.seller.internal.SellerApplicationStatus.REQUESTED;
 import static com.kovil.seller.internal.SellerApplicationStatus.VERIFYING;
 
+import com.kovil.order.api.ShipBy;
 import com.kovil.seller.api.SellerApi;
 import com.kovil.seller.api.SellerApproved;
 import com.kovil.seller.api.SellerDtos.AdminApplicationView;
@@ -22,6 +23,7 @@ import com.kovil.seller.api.SellerRequestSubmitted;
 import com.kovil.shared.id.Ids;
 import com.kovil.shared.web.CursorCodec;
 import com.kovil.shared.web.CursorPage;
+import com.kovil.trust.api.TrustStatus;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -49,12 +51,17 @@ public class SellerService implements SellerApi {
   private final SellerRepository repo;
   private final SellerCrypto crypto;
   private final ApplicationEventPublisher events;
+  private final TrustStatus trust;
 
   public SellerService(
-      SellerRepository repo, SellerCrypto crypto, ApplicationEventPublisher events) {
+      SellerRepository repo,
+      SellerCrypto crypto,
+      ApplicationEventPublisher events,
+      TrustStatus trust) {
     this.repo = repo;
     this.crypto = crypto;
     this.events = events;
+    this.trust = trust;
   }
 
   @Override
@@ -177,6 +184,14 @@ public class SellerService implements SellerApi {
     Instant since = Instant.now().minus(QUALITY_WINDOW);
     SellerRepository.QualityCounts counts = repo.qualityCounts(p.userId(), since);
     SellerRepository.ResponseTotals responses = repo.responseTotals(p.userId(), since);
+    Instant now = Instant.now();
+    long late =
+        repo.dispatchRows(p.userId(), since).stream()
+            .filter(
+                d ->
+                    SellerPenaltyPolicy.lateDispatch(
+                        ShipBy.deadline(d.paidAt()), d.shippedAt(), now))
+            .count();
     List<WarningEntry> warnings =
         repo.recentWarnings(p.userId(), WARNING_HISTORY_LIMIT).stream()
             .map(w -> new WarningEntry(w.kind(), w.createdAt()))
@@ -190,10 +205,19 @@ public class SellerService implements SellerApi {
         counts.claims(),
         SellerPenaltyPolicy.averageResponseHours(responses.totalSeconds(), responses.replies()),
         counts.openOrders(),
+        late,
         repo.warningCount(p.userId()),
         SellerPenaltyPolicy.WARNINGS_BEFORE_EXPOSURE_BLOCK,
-        repo.exposureBlockedUntil(p.userId()).orElse(null),
+        latestExposureBlock(p.userId()),
         warnings);
+  }
+
+  /** Later of the automatic warning-ledger block and a manual trust EXPOSURE_BLOCK. */
+  private Instant latestExposureBlock(long userId) {
+    return Stream.of(repo.exposureBlockedUntil(userId), trust.exposureBlockedUntil(userId))
+        .flatMap(Optional::stream)
+        .max(Instant::compareTo)
+        .orElse(null);
   }
 
   private AdminApplicationView adminApplicationView(ApplicationRow r) {

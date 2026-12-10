@@ -10,7 +10,7 @@ import java.util.EnumSet;
 import java.util.List;
 
 /** Pure invoice-monitor rules (spec 2.13 / A-14). Each rule is a separate predicate. */
-final class TrackingAnomaly {
+public final class TrackingAnomaly {
 
   /** Spec S-05: invoice entry is due 2 business days after payment (KST, weekends skipped). */
   static final int DISPATCH_BUSINESS_DAYS = 2;
@@ -63,7 +63,7 @@ final class TrackingAnomaly {
    * The instant the invoice is due: the same KST time of day, {@link #DISPATCH_BUSINESS_DAYS}
    * weekdays later.
    */
-  static Instant dispatchDeadline(Instant paidAt) {
+  public static Instant dispatchDeadline(Instant paidAt) {
     var paid = paidAt.atZone(BUSINESS_ZONE);
     LocalDate day = paid.toLocalDate();
     for (int added = 0; added < DISPATCH_BUSINESS_DAYS; ) {

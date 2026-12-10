@@ -66,6 +66,17 @@ final class SellerPenaltyPolicy {
     return warningsIncludingNew >= WARNINGS_BEFORE_EXPOSURE_BLOCK;
   }
 
+  /**
+   * True when the order missed its ship-by deadline: still unshipped past it, or shipped after it.
+   * Shortcut: a seller-side view of the invoice deadline, no separate dispatch rule.
+   */
+  static boolean lateDispatch(Instant deadline, Instant shippedAt, Instant now) {
+    if (shippedAt == null) {
+      return !now.isBefore(deadline);
+    }
+    return shippedAt.isAfter(deadline);
+  }
+
   static Instant exposureBlockedUntil(Instant now) {
     return now.plus(EXPOSURE_BLOCK_WINDOW);
   }
