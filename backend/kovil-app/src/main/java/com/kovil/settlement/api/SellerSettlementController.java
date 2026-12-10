@@ -2,6 +2,7 @@ package com.kovil.settlement.api;
 
 import static com.kovil.settlement.api.SettlementPermissions.BALANCE_READ;
 
+import com.kovil.settlement.api.SettlementDtos.FeeNoticeView;
 import com.kovil.settlement.api.SettlementDtos.SettlementStatementView;
 import com.kovil.settlement.internal.StatementCsv;
 import com.kovil.settlement.internal.StatementPeriod;
@@ -9,6 +10,7 @@ import com.kovil.shared.security.Actor;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.List;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -45,6 +47,15 @@ public class SellerSettlementController {
     StatementPeriod period = StatementPeriod.resolve(from, to, clock);
     return query.statement(
         Actor.from(authentication).userId(), period.from(), period.to(), LINE_LIMIT);
+  }
+
+  /**
+   * Upcoming and recent commission or payment fee changes, for the seller notices screen (S-34).
+   */
+  @GetMapping("/fee-notices")
+  @PreAuthorize("hasAuthority('" + BALANCE_READ + "')")
+  public List<FeeNoticeView> feeNotices() {
+    return query.feeNotices(clock.instant());
   }
 
   @GetMapping("/statement.csv")

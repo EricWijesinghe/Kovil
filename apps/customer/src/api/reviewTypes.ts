@@ -18,6 +18,10 @@ export interface ReviewView {
   sellerReplyAt: string | null;
   createdAt: string;
   updatedAt: string;
+  /** Reviewer's usual size; only present with the body opt-in. */
+  usualSize: string | null;
+  /** True when loyalty granted points for this review (Point-rewarded review label). */
+  pointsRewarded: boolean;
 }
 
 export interface ReviewRequest {
@@ -29,6 +33,7 @@ export interface ReviewRequest {
   title?: string | undefined;
   body?: string | undefined;
   mediaKeys?: string[] | undefined;
+  usualSize?: string | undefined;
 }
 
 export interface ReviewSummary {

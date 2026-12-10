@@ -2830,6 +2830,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/orders/{orderId}/cancel-certificate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cancellation certificate (PDF) of the latest completed refund of the buyer's order */
+        get: operations["getMyCancelCertificate"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/orders/{orderId}/statement": {
         parameters: {
             query?: never;
@@ -4999,6 +5016,8 @@ export interface components {
             id: components["schemas"]["Id"];
             size: string;
             color: string;
+            /** @description Standard colour list code (black, navy, ...) when the free colour name maps to one; null otherwise */
+            colorCode?: string | null;
             stock: number;
         };
         SizeReference: {
@@ -5063,6 +5082,17 @@ export interface components {
              * @description Price at which the fee becomes free; null when the seller offers none
              */
             freeShippingMinKrw?: number | null;
+            cosmetics?: components["schemas"]["Cosmetics"];
+        };
+        /** @description Cosmetics labelling (beauty tree products with labelling attributes only) */
+        Cosmetics: {
+            /** @description Full ingredient list in the request locale (translated when available) */
+            ingredients?: string;
+            /** @description Korean original full ingredient list */
+            originalIngredients: string;
+            /** @description Expiry after opening as the seller labelled it (expiry_period attribute) */
+            expiryPeriod?: string | null;
+            manufacturer?: string | null;
         };
         SellerProductDraft: {
             title: string;
@@ -5455,6 +5485,8 @@ export interface components {
             trackingNo: string;
             /** Format: date-time */
             shippedAt: string;
+            /** Format: date-time */
+            deliveredAt?: string | null;
         };
         SellerOrder: {
             id: components["schemas"]["Id"];
@@ -5499,6 +5531,10 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             paidAt?: string | null;
+            /** Format: date-time */
+            cancelledAt?: string | null;
+            /** @description Card company cancel approval number; null until the PG reports it */
+            refundApprovalNo?: string | null;
             sellers: components["schemas"]["SellerOrder"][];
         };
         OrderSummary: {
@@ -5849,6 +5885,8 @@ export interface components {
             title?: string;
             body?: string;
             mediaKeys?: string[];
+            /** @description Reviewer's usual size for the category. Kept only with bodyOptIn. */
+            usualSize?: string | null;
         };
         ReviewView: {
             /** Format: uuid */
@@ -5873,6 +5911,9 @@ export interface components {
             createdAt?: string;
             /** Format: date-time */
             updatedAt?: string;
+            usualSize?: string | null;
+            /** @description True when loyalty granted points for this review. */
+            pointsRewarded?: boolean;
         };
         ReviewSummary: {
             /** @description One decimal place */
@@ -6786,7 +6827,7 @@ export interface components {
         AttributeSpec: {
             key: string;
             /** @enum {string} */
-            valueType: "TEXT" | "DATE" | "BOOL" | "ENUM" | "TEXT_LIST" | "COUNTRY";
+            valueType: "TEXT" | "LONG_TEXT" | "DATE" | "BOOL" | "ENUM" | "TEXT_LIST" | "COUNTRY";
             enumValues: string[];
             required: boolean;
             legalBasis?: string | null;
@@ -12194,6 +12235,35 @@ export interface operations {
                 };
             };
             /** @description Order not found for this buyer */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getMyCancelCertificate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One-page PDF */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description Order not found for this buyer, or nothing refunded yet */
             404: {
                 headers: {
                     [name: string]: unknown;

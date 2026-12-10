@@ -90,9 +90,9 @@ class ReviewRepository {
             """
             INSERT INTO review (public_id, product_id, user_id, order_id, rating, fit,
                                 height_enc, weight_enc, height_band, weight_band,
-                                body_opt_in, title, body)
+                                body_opt_in, title, body, usual_size)
             VALUES (:pid, :product, :uid, :order, :rating, :fit, :height, :weight,
-                    :heightBand, :weightBand, :optIn, :title, :body)
+                    :heightBand, :weightBand, :optIn, :title, :body, :usualSize)
             ON CONFLICT (product_id, user_id) DO NOTHING
             RETURNING id\
             """)
@@ -109,6 +109,7 @@ class ReviewRepository {
         .param("optIn", r.bodyOptIn())
         .param("title", r.title())
         .param("body", r.body() == null ? "" : r.body())
+        .param("usualSize", r.usualSize())
         .query(Long.class)
         .optional();
   }
@@ -120,7 +121,7 @@ class ReviewRepository {
                    weight_enc = :weight, height_band = :heightBand, weight_band = :weightBand,
                    height_cm = NULL, weight_kg = NULL,
                    body_opt_in = :optIn, title = :title, body = :body,
-                   updated_at = now()
+                   usual_size = :usualSize, updated_at = now()
              WHERE id = :id\
             """)
         .param("id", id)
@@ -133,6 +134,21 @@ class ReviewRepository {
         .param("optIn", r.bodyOptIn())
         .param("title", r.title())
         .param("body", r.body() == null ? "" : r.body())
+        .param("usualSize", r.usualSize())
+        .update();
+  }
+
+  /**
+   * Set when loyalty grants this review's earn; the earn is keyed by (order, product) like the
+   * review.
+   */
+  void markPointsRewarded(long userId, UUID orderId, long productId) {
+    jdbc.sql(
+            "UPDATE review SET points_rewarded = true WHERE user_id = :uid AND order_id = :order"
+                + " AND product_id = :product")
+        .param("uid", userId)
+        .param("order", orderId)
+        .param("product", productId)
         .update();
   }
 

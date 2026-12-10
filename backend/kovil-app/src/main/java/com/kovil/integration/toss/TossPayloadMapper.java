@@ -23,7 +23,20 @@ final class TossPayloadMapper {
         easyPayProvider(node),
         virtualAccount(node),
         nonEmpty(node.path("receipt").path("url").asString()),
-        nonEmpty(node.path("cashReceipt").path("receiptUrl").asString()));
+        nonEmpty(node.path("cashReceipt").path("receiptUrl").asString()),
+        cancelApprovalNo(node));
+  }
+
+  /**
+   * Approval number of the latest cancel on the payment, null before any cancel. shortcut: Toss
+   * cancelTransactionKey stands in for the approval no. until a sandbox cancel confirms the field.
+   */
+  static String cancelApprovalNo(JsonNode node) {
+    JsonNode cancels = node.path("cancels");
+    if (!cancels.isArray() || cancels.isEmpty()) {
+      return null;
+    }
+    return nonEmpty(cancels.get(cancels.size() - 1).path("transactionKey").asString());
   }
 
   private static String nonEmpty(String value) {
