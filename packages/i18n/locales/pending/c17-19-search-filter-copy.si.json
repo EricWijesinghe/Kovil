@@ -1,0 +1,48 @@
+{
+  "shop": {
+    "search": {
+      "recent": "මෑත",
+      "noRecent": "තවම මෑත සෙවීම් නැත",
+      "clear": "මකන්න",
+      "popular": "Kovil හි ජනප්‍රිය",
+      "correctedFor": "\"{query}\" සඳහා ප්‍රතිඵල පෙන්වයි",
+      "insteadOf": "ඒ වෙනුවට {query} සොයන්න",
+      "noResultsTitle": "ප්‍රතිඵල නැත",
+      "noResultsBody": "වචන අඩුවෙන් උත්සාහ කරන්න, නැතහොත් දන්නා අයගෙන් අසන්න.",
+      "similar": "සමාන භාණ්ඩ",
+      "askCommunity": "ප්‍රජාවෙන් අසන්න",
+      "askTitle": "ප්‍රජාවෙන් අසන්න",
+      "askPlaceholder": "ප්‍රමාණය, ඇඳුම් ගැලපීම හෝ ෆිට් ගැන අසන්න",
+      "askSubmit": "ප්‍රශ්නය පළ කරන්න",
+      "askError": "ඔබේ ප්‍රශ්නය පළ කළ නොහැකි විය. නැවත උත්සාහ කරන්න."
+    }
+  },
+  "searchResults": {
+    "didYouMean": "ඔබ {query} සොයනවාද?"
+  },
+  "searchEmpty": {
+    "similar": "සමාන නිෂ්පාදන",
+    "askCommunity": "ප්‍රජාවෙන් අසන්න"
+  },
+  "category": {
+    "filter": {
+      "title": "පෙරහන",
+      "size": "ප්‍රමාණය",
+      "color": "වර්ණය",
+      "reset": "යළි සකසන්න",
+      "done": "නිමයි",
+      "category": "ප්‍රවර්ගය",
+      "mySize": "මගේ ප්‍රමාණය",
+      "price": "මිල",
+      "showResults": "භාණ්ඩ {count} බලන්න"
+    }
+  },
+  "home": {
+    "surveyBand": {
+      "body": "මිනිත්තු 1ක විලාසිතා සමීක්ෂණය කර සාදරයෙන් කූපනය ලබාගන්න"
+    }
+  },
+  "feed": {
+    "discover": "සොයාගන්න"
+  }
+}
