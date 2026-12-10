@@ -69,7 +69,7 @@ export default function CheckoutResumeScreen() {
 
   if (guided) {
     return (
-      <Screen calm>
+      <Screen>
         <KoreanCardGuide busy={busy} onContinue={() => void payGuided(guided)} onBack={() => setGuided(null)} />
         {error ? <Txt tone={color.danger} accessibilityRole="alert">{error}</Txt> : null}
       </Screen>

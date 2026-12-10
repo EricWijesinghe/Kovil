@@ -154,7 +154,7 @@ export default function CheckoutScreen() {
 
   if (guide) {
     return (
-      <Screen calm>
+      <Screen>
         <KoreanCardGuide busy={busy} onContinue={() => void continueGuide()} onBack={() => setGuide(null)} />
         {error ? <Txt tone={color.danger} accessibilityRole="alert">{error}</Txt> : null}
       </Screen>
