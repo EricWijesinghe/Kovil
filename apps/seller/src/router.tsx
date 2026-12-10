@@ -1,8 +1,11 @@
 import { createRootRoute, createRoute, createRouter, Navigate, Outlet } from "@tanstack/react-router";
 import { useAuth } from "./auth";
+import { shellAccess } from "./session";
 import { ChatScreen, ClaimApproveScreen, ClaimRejectScreen, ClaimScreen, ReturnConfirmScreen } from "./screens/chat/ChatScreens";
 import { LoginScreen } from "./screens/Login";
 import { OrdersRoute } from "./screens/OrdersRoute";
+import { ApplyScreen } from "./onboarding/ApplyScreen";
+import { ApplyStatusScreen } from "./onboarding/ApplyStatusScreen";
 import { PlaceholderScreen } from "./screens/Placeholder";
 import { TodayScreen } from "./screens/Today";
 import { SalesScreen } from "./settlement/SalesScreen";
@@ -13,10 +16,15 @@ const rootRoute = createRootRoute({ component: Outlet });
 
 const loginRoute = createRoute({ getParentRoute: () => rootRoute, path: "/login", component: LoginScreen });
 
-/** Every seller screen sits under the shell, which redirects anyone without a seller session to /login. */
+/**
+ * Every seller screen sits under the shell. No session goes to /login; a signed-in applicant without the
+ * SELLER role goes to their 입점 status instead, so applicants can sign in and apply.
+ */
 function ProtectedShell() {
   const { session } = useAuth();
-  if (session === null) return <Navigate to="/login" />;
+  const access = shellAccess(session);
+  if (access === "login") return <Navigate to="/login" />;
+  if (access === "applicant") return <Navigate to="/apply/status" />;
   return (
     <SellerShell>
       <Outlet />
@@ -39,6 +47,9 @@ const placeholderRoute = createRoute({
 });
 
 const ordersRoute = createRoute({ getParentRoute: () => shellRoute, path: "/orders/$tab", component: OrdersRoute });
+// 입점 (onboarding) sits outside the protected shell: applicants have no seller role yet.
+const applyRoute = createRoute({ getParentRoute: () => rootRoute, path: "/apply", component: ApplyScreen });
+const applyStatusRoute = createRoute({ getParentRoute: () => rootRoute, path: "/apply/status", component: ApplyStatusScreen });
 
 /** Chat and claims share one workspace; the claim steps are sub-paths of the thread (prototype s-claim*, s-return-confirm). */
 const chatRoute = createRoute({ getParentRoute: () => shellRoute, path: "/chat", component: ChatScreen });
@@ -62,6 +73,8 @@ const claimConfirmRoute = createRoute({
 
 const routeTree = rootRoute.addChildren([
   loginRoute,
+  applyRoute,
+  applyStatusRoute,
   shellRoute.addChildren([
     todayRoute,
     ordersRoute,
