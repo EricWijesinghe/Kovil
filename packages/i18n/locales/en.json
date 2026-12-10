@@ -2480,7 +2480,14 @@
       "deleteTitle": "Delete this post?",
       "deleteBody": "Deleting a post within 30 days of earning points takes those points back.",
       "deleteConfirm": "Delete",
-      "failed": "Something went wrong. Try again."
+      "failed": "Something went wrong. Try again.",
+      "filter": {
+        "all": "All",
+        "ootd": "OOTD",
+        "questions": "Questions"
+      },
+      "earned": "{points}P earned",
+      "deleteBodyPoints": "You earned {points}P for this post {days} days ago. Deleting it within {window} days takes the {points}P back."
     },
     "account": {
       "title": "Account",
@@ -2563,7 +2570,9 @@
       "photoAdd": "Add photo",
       "photoChange": "Change photo",
       "photoAdded": "Photo added.",
-      "photoFailed": "The photo did not upload. Try again."
+      "photoFailed": "The photo did not upload. Try again.",
+      "submitQuestion": "Post question",
+      "addPhoto": "Add photo"
     },
     "post": {
       "title": "Post",
@@ -2598,7 +2607,8 @@
       "blockAuthor": "Also block this author. You won't see their posts or comments.",
       "submit": "Report",
       "cancel": "Cancel",
-      "needReason": "Choose a reason first."
+      "needReason": "Choose a reason first.",
+      "more": "More"
     },
     "block": {
       "open": "Block author",
@@ -2609,7 +2619,8 @@
       "tooLong": "Text is too long.",
       "action": "Something went wrong. Try again.",
       "rate": "Too many comments right now. Try later.",
-      "banned": "This text cannot be posted."
+      "banned": "This text cannot be posted.",
+      "photo": "The photo could not be uploaded. Try again."
     },
     "topics": {
       "all": "All",
@@ -2634,7 +2645,12 @@
       "remove": "Remove tag",
       "max": "You can tag up to {count} items."
     },
-    "pick": "PICK"
+    "pick": "PICK",
+    "answer": {
+      "placeholder": "Write an answer",
+      "send": "Post answer",
+      "reward": "Answer · +{points}P"
+    }
   },
   "adminAccounts": {
     "title": "Admin accounts",

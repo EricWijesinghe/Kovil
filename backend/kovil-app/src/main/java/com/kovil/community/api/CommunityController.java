@@ -58,9 +58,10 @@ public class CommunityController {
   @PreAuthorize("isAuthenticated()")
   public CursorPage<PostView> mine(
       Authentication authentication,
+      @RequestParam(required = false) String kind,
       @RequestParam(required = false) String cursor,
       @RequestParam(required = false) Integer limit) {
-    return service.listMine(viewerOf(authentication), cursor, limit);
+    return service.listMine(viewerOf(authentication), kind, cursor, limit);
   }
 
   @GetMapping("/tag-candidates")
