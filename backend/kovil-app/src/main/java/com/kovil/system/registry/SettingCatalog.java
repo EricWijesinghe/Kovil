@@ -256,6 +256,9 @@ public final class SettingCatalog {
           text("integrations.google_login.client_id", "", 128).crit(),
           bool("integrations.apple_login.enabled", false).crit(),
           text("integrations.apple_login.client_id", "", 128).crit(),
+          // PG contract rate in basis points as digits; "" = not set (fee screen shows "-").
+          // Non-secret. Preferred write path: fee-policy endpoint (FEE_POLICY_MANAGE).
+          text("fees.pg.tossContractRateBp", "", 4).in("integrations").pattern("^$|^[0-9]{1,4}$"),
 
           // 2.19 retention, privacy, observability
           integer("data.retention.logs_days", 90, 7, 730).crit().dir(UP),
