@@ -97,6 +97,9 @@ public final class OrderDtos {
 
   public record ShipmentRequest(String carrierCode, String trackingNo) {}
 
+  /** Sold-out reason picked by the seller; must be one of SoldOutReasons. */
+  public record SoldOutRequest(String reasonCode) {}
+
   public record AdminOrderItem(
       UUID id,
       String orderNo,
@@ -119,7 +122,11 @@ public final class OrderDtos {
       Instant createdAt,
       Instant paidAt,
       List<AdminSellerOrderItem> sellers,
-      List<com.kovil.payment.api.PaymentReceipt> payments) {}
+      List<com.kovil.payment.api.PaymentReceipt> payments,
+      List<StatusMoment> history) {}
+
+  /** One status moment of an order, from the order and seller-order timestamps. */
+  public record StatusMoment(String status, Instant at) {}
 
   public record AdminSellerOrderItem(
       UUID id,
@@ -142,5 +149,10 @@ public final class OrderDtos {
       Instant since) {}
 
   /** Buyer cancel request awaiting the seller's approve or reject. */
-  public record CancelRequest(UUID id, UUID orderId, String reasonCode, Instant requestedAt) {}
+  /** shipped: the seller already shipped, so the request can be rejected (S-24), not approved. */
+  public record CancelRequest(
+      UUID id, UUID orderId, String reasonCode, Instant requestedAt, boolean shipped) {}
+
+  /** Rejecting a shipped order's cancel request needs the tracking number on record (S-24). */
+  public record CancelRejectRequest(String trackingNo) {}
 }

@@ -1,6 +1,7 @@
 package com.kovil.order.internal;
 
 import com.kovil.review.api.ReviewPurchasePort;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -26,6 +27,22 @@ class OrderReviewPurchase implements ReviewPurchasePort {
        LIMIT 1\
       """;
 
+  private static final String DELIVERED_PRODUCTS =
+      """
+      SELECT p.public_id, p.title, p.price_krw, MAX(so.delivered_at) AS delivered_at
+        FROM orders o
+        JOIN seller_orders so ON so.order_id = o.id
+        JOIN order_lines ol ON ol.seller_order_id = so.id
+        JOIN product_variant pv ON pv.id = ol.sku_id
+        JOIN products p ON p.id = pv.product_id
+       WHERE o.buyer_id = :buyer
+         AND so.status IN ('DELIVERED', 'PURCHASE_CONFIRMED')
+         AND so.delivered_at IS NOT NULL
+       GROUP BY p.id, p.public_id, p.title, p.price_krw
+       ORDER BY delivered_at DESC
+       LIMIT 50\
+      """;
+
   private final JdbcClient jdbc;
 
   OrderReviewPurchase(JdbcClient jdbc) {
@@ -43,5 +60,19 @@ class OrderReviewPurchase implements ReviewPurchasePort {
                     rs.getObject("order_id", UUID.class),
                     rs.getObject("seller_order_id", UUID.class)))
         .optional();
+  }
+
+  @Override
+  public List<DeliveredProduct> deliveredProducts(long buyerId) {
+    return jdbc.sql(DELIVERED_PRODUCTS)
+        .param("buyer", buyerId)
+        .query(
+            (rs, n) ->
+                new DeliveredProduct(
+                    rs.getObject("public_id", UUID.class),
+                    rs.getString("title"),
+                    rs.getLong("price_krw"),
+                    rs.getTimestamp("delivered_at").toInstant()))
+        .list();
   }
 }

@@ -25,6 +25,10 @@ export type SellerOrder = {
   shipment: { carrierCode: string; trackingNo: string; shippedAt: string } | null;
 };
 
+/** A buyer's pending cancel request on one of the seller's orders (GET /v1/seller/orders/cancel-requests). */
+/** shipped: the seller already shipped, so the request can only be rejected (S-24), not approved. */
+export type SellerCancelRequest = { id: string; orderId: string; reasonCode: string; requestedAt: string; shipped: boolean };
+
 export type CursorPage<T> = { items: T[]; nextCursor: string | null };
 
 export type SettlementStatement = { expectedKrw: number };
@@ -39,7 +43,7 @@ export class SellerApiError extends Error {
 async function sellerFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(`${apiBase()}${path}`, { ...init, credentials: "include", cache: "no-store" });
   if (!res.ok) throw new SellerApiError(res.status, path);
-  return (await res.json()) as T;
+  return (res.status === 204 ? undefined : await res.json()) as T;
 }
 
 export const listSellerOrders = (limit = 50): Promise<CursorPage<SellerOrder>> =>
@@ -48,6 +52,29 @@ export const listSellerOrders = (limit = 50): Promise<CursorPage<SellerOrder>> =
 /** Confirm order = move a paid group to PREPARING (seller order state machine). */
 export const confirmSellerOrder = (id: string): Promise<SellerOrder> =>
   sellerFetch(`/v1/seller/orders/${encodeURIComponent(id)}/preparing`, { method: "POST" });
+
+/** Sold-out cancel: full refund now, recorded in the seller's sold-out rate (S-23). */
+export const soldOutSellerOrder = (id: string, reasonCode: string): Promise<SellerOrder> =>
+  sellerFetch(`/v1/seller/orders/${encodeURIComponent(id)}/sold-out`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ reasonCode }),
+  });
+
+export const listSellerCancelRequests = (): Promise<SellerCancelRequest[]> =>
+  sellerFetch("/v1/seller/orders/cancel-requests");
+
+/** Approve a buyer cancel request with a full refund; the server refuses once the order has shipped (S-24). */
+export const approveSellerCancelRequest = (requestId: string): Promise<void> =>
+  sellerFetch(`/v1/seller/orders/cancel-requests/${encodeURIComponent(requestId)}/approve`, { method: "POST" });
+
+/** Reject a buyer cancel request: only after shipment, with the tracking number on record (S-24). */
+export const rejectSellerCancelRequest = (requestId: string, trackingNo: string): Promise<void> =>
+  sellerFetch(`/v1/seller/orders/cancel-requests/${encodeURIComponent(requestId)}/reject`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ trackingNo }),
+  });
 
 export const countSellerReturns = async (status: "REQUESTED"): Promise<number> => {
   const rows = await sellerFetch<unknown[]>(`/v1/seller/returns?status=${status}`);

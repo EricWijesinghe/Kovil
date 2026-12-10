@@ -55,14 +55,19 @@ describe("pgFeePercent", () => {
 });
 
 describe("overseasNoticeKeys", () => {
-  it("shows only the KRW charge until the notice is expanded", () => {
-    expect(overseasNoticeKeys(false)).toEqual(["payment.notice.krwCharge"]);
+  it("always shows the KRW charge, KRW refund and refund-days lines, before expansion", () => {
+    expect(overseasNoticeKeys(false)).toEqual([
+      "payment.notice.krwCharge",
+      "payment.notice.krwRefund",
+      "payment.notice.refundDays",
+    ]);
   });
 
-  it("adds the refund and 3-D Secure detail when expanded", () => {
+  it("adds the 3-D Secure detail when expanded", () => {
     expect(overseasNoticeKeys(true)).toEqual([
       "payment.notice.krwCharge",
       "payment.notice.krwRefund",
+      "payment.notice.refundDays",
       "payment.notice.threeDs",
     ]);
   });

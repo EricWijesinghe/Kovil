@@ -24,3 +24,10 @@ export const isAdminMessage = (message: Pick<ChatMessageView, "fromAdmin">): boo
 /** Speech-bubble side: the seller's own messages sit on the right, buyer messages on the left. */
 export const bubbleSide = (message: Pick<ChatMessageView, "senderId">, sellerId: string): "own" | "other" =>
   String(message.senderId) === sellerId ? "own" : "other";
+
+/** Sellers read buyer chat in Korean (spec S-25); the backend translates into this reader locale. */
+export const SELLER_CHAT_LANG = "ko";
+
+/** Text for one bubble: the translation by default, the source text when the seller toggles it. */
+export const bubbleText = (message: Pick<ChatMessageView, "body" | "originalBody">, showOriginal: boolean): string =>
+  showOriginal && message.originalBody ? message.originalBody : message.body;

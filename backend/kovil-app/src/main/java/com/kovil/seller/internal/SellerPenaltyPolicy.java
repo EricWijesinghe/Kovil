@@ -10,12 +10,11 @@ import java.time.Instant;
 final class SellerPenaltyPolicy {
 
   /**
-   * Sold-out cancellations above this share of orders in the window raise a warning (report: 10%).
+   * Sold-out cancellations above this share of orders in the window raise a warning (report 판-03).
    */
   static final int SOLD_OUT_PERCENT_LIMIT = 10;
 
-  /** Rolling window for the sold-out rate and the one-warning-per-window rule. */
-  static final Duration RATE_WINDOW = Duration.ofDays(30);
+  static final Duration SOLD_OUT_WINDOW = Duration.ofDays(30);
 
   /** Commission increases are announced this far ahead of the effective date. */
   static final Duration COMMISSION_NOTICE_LEAD = Duration.ofDays(30);
@@ -30,15 +29,23 @@ final class SellerPenaltyPolicy {
   private SellerPenaltyPolicy() {}
 
   /**
-   * True when sold-out cancellations strictly exceed 5% of orders. Integer math avoids float
-   * rounding at the boundary. Shortcut: caller supplies the 30-day counts, the daily job owns the
-   * window.
+   * True when sold-out cancellations strictly exceed 10% of orders. Integer math avoids float
+   * rounding at the boundary. Caller supplies the 30-day counts.
    */
   static boolean soldOutRateExceeded(long soldOutCancels, long orders) {
     if (orders <= 0 || soldOutCancels <= 0) {
       return false;
     }
     return soldOutCancels * PERCENT > orders * SOLD_OUT_PERCENT_LIMIT;
+  }
+
+  /**
+   * A warning is due when the rate is breached and no warning was issued inside the window, so one
+   * breach yields one warning per 30 days. shortcut: per-day dedupe, upgrade to per-event if ops
+   * asks.
+   */
+  static boolean warningDue(long soldOutCancels, long orders, boolean warnedInWindow) {
+    return !warnedInWindow && soldOutRateExceeded(soldOutCancels, orders);
   }
 
   /** part / whole as a percent rounded to one decimal; 0 when whole is not positive. */

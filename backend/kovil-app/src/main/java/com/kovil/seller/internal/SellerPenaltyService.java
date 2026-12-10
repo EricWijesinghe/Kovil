@@ -1,6 +1,6 @@
 package com.kovil.seller.internal;
 
-import static com.kovil.seller.internal.SellerPenaltyPolicy.RATE_WINDOW;
+import static com.kovil.seller.internal.SellerPenaltyPolicy.SOLD_OUT_WINDOW;
 
 import com.kovil.seller.api.SellerNoticeDtos.NoticeView;
 import com.kovil.seller.api.SellerNoticeDtos.PenaltyEntry;
@@ -43,7 +43,7 @@ public class SellerPenaltyService {
   /** Daily sweep. Returns how many warnings were issued. One warning per seller per window. */
   @Transactional
   public int evaluate(Instant now) {
-    Instant windowStart = now.minus(RATE_WINDOW);
+    Instant windowStart = now.minus(SOLD_OUT_WINDOW);
     int issued = 0;
     for (SellerPenaltyRepository.SoldOutRate rate : repo.soldOutRates(windowStart)) {
       boolean breached = SellerPenaltyPolicy.soldOutRateExceeded(rate.soldOut(), rate.orders());

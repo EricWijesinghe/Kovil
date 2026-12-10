@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ADMIN_LABEL_KEY, CHAT_BODY_MAX, bubbleSide, isAdminMessage, validateReplyBody } from "./chat";
+import { ADMIN_LABEL_KEY, CHAT_BODY_MAX, SELLER_CHAT_LANG, bubbleSide, bubbleText, isAdminMessage, validateReplyBody } from "./chat";
 
 describe("validateReplyBody", () => {
   it("blocks blank and whitespace-only replies", () => {
@@ -26,5 +26,21 @@ describe("admin messages", () => {
     expect(isAdminMessage({ fromAdmin: false })).toBe(false);
     expect(isAdminMessage({})).toBe(false);
     expect(ADMIN_LABEL_KEY).toBe("chat.adminLabel");
+  });
+});
+
+describe("seller chat language", () => {
+  it("reads buyer messages in Korean", () => {
+    expect(SELLER_CHAT_LANG).toBe("ko");
+  });
+
+  it("shows the translation unless the original is toggled on", () => {
+    const translated = { body: "배송은 오늘 출발해요.", originalBody: "We ship today." };
+    expect(bubbleText(translated, false)).toBe("배송은 오늘 출발해요.");
+    expect(bubbleText(translated, true)).toBe("We ship today.");
+  });
+
+  it("falls back to the body when there is no translation", () => {
+    expect(bubbleText({ body: "Hi", originalBody: null }, true)).toBe("Hi");
   });
 });
