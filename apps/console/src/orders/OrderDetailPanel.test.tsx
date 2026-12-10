@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, type ReactElement } from "react";
+import { act, type ReactElement, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AdminOrderDetail, PaymentRefunds } from "../api/types";
 import { cleanup, renderUi } from "../settings/__tests__/framework/harness";
@@ -8,6 +8,9 @@ import { OrderDetailPanel } from "./OrderDetailPanel";
 const mockApi = vi.hoisted(() => ({ orderDetail: vi.fn(), orderPayments: vi.fn(), orders: vi.fn(), anomalies: vi.fn() }));
 
 vi.mock("../api/instance", () => ({ api: mockApi, client: {} }));
+vi.mock("@tanstack/react-router", () => ({
+  Link: ({ children, to: _to, ...rest }: { children: ReactNode; to: string; className?: string }) => <a {...rest}>{children}</a>,
+}));
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -67,11 +70,11 @@ describe("OrderDetailPanel", () => {
     expect(mockApi.orderDetail).toHaveBeenCalledWith("ord-1");
     expect(mockApi.orderPayments).toHaveBeenCalledWith("ord-1");
     expect(host.textContent).toContain("KV-1001");
-    expect(host.textContent).toContain("buyer-public-1");
-    expect(host.textContent).toContain("Status history");
+    expect(host.textContent).toContain("buyer-pu…");
+    expect(host.textContent).not.toContain("buyer-public-1");
     expect(host.textContent).toContain("Paid");
-    expect(host.textContent).toContain("Cancel approval no.: Not reported by the PG yet");
-    expect(host.textContent).toContain("Cancel approved at");
+    expect(host.textContent).toContain("Approval no.");
+    expect(host.textContent).toContain("Canceled at");
   });
 
   it("calls back when closed", async () => {
