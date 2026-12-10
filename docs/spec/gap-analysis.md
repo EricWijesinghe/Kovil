@@ -117,6 +117,14 @@ Totals: 98 gaps; MVP 76, 2nd phase 12, 3rd phase 10.
 | ADM-21 | L (2 wk) | Live shopping admin: approvals, prohibited-word alert, force end, live commission | #376 | spec-en-4 4.5.3, A3-09..A3-12; design-p3 5 |
 | ADM-22 | S (1d) | Prediction model metrics on admin (CTR, purchase conversion, ROAS) | #377 | spec-en-4 4.4 Admin Recommendation row; design-p3 5 Referrals |
 
+## Known gaps without a definition
+
+No issue yet: the spec does not define the figure, so no implementation is invented.
+
+| ID | Size | Gap | Issue | Spec / design ref |
+|---|---|---|---|---|
+| A-DASH-01 | S | Admin dashboard help-request card sub-line "판매자 거절 이의 N" (seller rejection objections): no appeal or objection data model exists in the schema | none (needs product decision) | design-screens a-dash (prototype a-dash KPI "도움 요청 클레임") |
+
 ## Conflicts and resolutions
 
 Each conflict is resolved in docs/00-decisions.md (ADR-064 to ADR-086; ADR-055 to ADR-061 already cover commission, admin roles, seller 2FA, shipping fees, chat ownership, solution channel, ads).
@@ -149,3 +157,12 @@ Each conflict is resolved in docs/00-decisions.md (ADR-064 to ADR-086; ADR-055 t
 | Seller and admin 2FA, Finance PC-only, mfa flag | ADR-056, ADR-057 |
 | Shipping fees, return fault | ADR-058 |
 | Solution channel and ads | ADR-060, ADR-061 |
+
+## Admin console (prototype v1.3, a-* screens)
+
+Not defined in the prototype or in docs/spec; left open, not invented.
+
+| ID | Gap | Prototype ref |
+|---|---|---|
+| A-MEMBERS-01 | Member country is not stored (users.locale is a UI language, not a country); needs a product definition (shipping address country, or phone country code) | a-members 국가 column |
+| A-PAYFEE-01 | PG contract rate per payment method is not stored; the contract rate (Toss, unverified per ADR-032) is owner-gated | a-payfee PG 계약 요율 column |
