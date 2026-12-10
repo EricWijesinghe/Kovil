@@ -3,7 +3,7 @@ import { useState, type FormEvent } from "react";
 import { api } from "../api/instance";
 import type { LoginChallenge } from "../api/types";
 import { errorMessage } from "../api/errors";
-import { LOCALES } from "../i18n";
+import { ensureLocale, LOCALES } from "../i18n";
 import { LOCALE, setConsoleLocale, t } from "../i18n/useT";
 import { AdminChip } from "../ui/AdminChip";
 import { Button, Field, Muted, Panel } from "../ui/primitives";
@@ -22,8 +22,10 @@ export function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [locale, setLocale] = useState(LOCALE);
   const pickLocale = (next: string) => {
-    setConsoleLocale(next);
-    setLocale(next);
+    void ensureLocale(next).then(() => {
+      setConsoleLocale(next);
+      setLocale(next);
+    });
   };
 
   const run = async (fn: () => Promise<unknown>, failText?: string) => {
