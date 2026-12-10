@@ -836,7 +836,25 @@
     "errorCarrier": "Use 2–32 lowercase letters, digits or underscores.",
     "errorTracking": "Use 4–40 letters, digits or hyphens.",
     "sellerCount": "{count} seller(s)",
-    "payAmount": "Pay {amount}"
+    "payAmount": "Pay {amount}",
+    "soldOut": {
+      "title": "Sorry, this item sold out",
+      "body": "The seller cancelled this order. You've been fully refunded.",
+      "refunded": "Refunded {amount} to your original payment method",
+      "cancelNo": "Cancel no. {orderNo}",
+      "eta": "Usually 3–10 business days to show on your card statement."
+    },
+    "refund": {
+      "missingTitle": "Don't see the refund?",
+      "missingSub": "Kovil cancelled order {orderNo}. Your bank is processing the refund.",
+      "stepWait": "Wait 3–10 business days",
+      "stepWaitDays": "Business day {days} of {total}.",
+      "stepBank": "Ask your bank with these details",
+      "stepBankDetail": "Order {orderNo} · {amount}",
+      "stepHelp": "Still nothing after 10 business days?",
+      "getHelp": "Request help from Kovil",
+      "helpLocked": "Available after {days} business days."
+    }
   },
   "pay": {
     "title": "Payouts",
@@ -2611,7 +2629,14 @@
       "deleteTitle": "Delete this post?",
       "deleteBody": "Deleting a post within 30 days of earning points takes those points back.",
       "deleteConfirm": "Delete",
-      "failed": "Something went wrong. Try again."
+      "failed": "Something went wrong. Try again.",
+      "filter": {
+        "all": "All",
+        "ootd": "OOTD",
+        "questions": "Questions"
+      },
+      "earned": "{points}P earned",
+      "deleteBodyPoints": "You earned {points}P for this post {days} days ago. Deleting it within {window} days takes the {points}P back."
     },
     "account": {
       "title": "Account",
@@ -2694,7 +2719,9 @@
       "photoAdd": "Add photo",
       "photoChange": "Change photo",
       "photoAdded": "Photo added.",
-      "photoFailed": "The photo did not upload. Try again."
+      "photoFailed": "The photo did not upload. Try again.",
+      "submitQuestion": "Post question",
+      "addPhoto": "Add photo"
     },
     "post": {
       "title": "Post",
@@ -2729,7 +2756,8 @@
       "blockAuthor": "Also block this author. You won't see their posts or comments.",
       "submit": "Report",
       "cancel": "Cancel",
-      "needReason": "Choose a reason first."
+      "needReason": "Choose a reason first.",
+      "more": "More"
     },
     "block": {
       "open": "Block author",
@@ -2740,7 +2768,8 @@
       "tooLong": "Text is too long.",
       "action": "Something went wrong. Try again.",
       "rate": "Too many comments right now. Try later.",
-      "banned": "This text cannot be posted."
+      "banned": "This text cannot be posted.",
+      "photo": "The photo could not be uploaded. Try again."
     },
     "topics": {
       "all": "All",
@@ -2765,7 +2794,12 @@
       "remove": "Remove tag",
       "max": "You can tag up to {count} items."
     },
-    "pick": "PICK"
+    "pick": "PICK",
+    "answer": {
+      "placeholder": "Write an answer",
+      "send": "Post answer",
+      "reward": "Answer · +{points}P"
+    }
   },
   "adminAccounts": {
     "title": "Admin accounts",
@@ -3143,12 +3177,27 @@
     },
     "today": {
       "title": "Today's to-do",
-      "subtitle": "{count} orders in the last page",
       "kpi": {
         "newOrders": "New orders",
-        "shipDue": "Shipping due",
+        "shipDue": "Ship due soon",
+        "invoiceMissing": "Tracking missing",
+        "chatAwaitingReply": "Chats awaiting reply",
+        "claims": "Claims",
+        "cancelRequests": "Cancel requests",
         "inquiries": "Unanswered inquiries"
       },
+      "loading": "Loading.",
+      "loadError": "Could not load your to-do counts.",
+      "retry": "Retry",
+      "deadline": {
+        "title": "Ship due soon",
+        "empty": "Ship deadlines are not provided yet, so orders cannot be listed here."
+      },
+      "notices": {
+        "title": "Notices",
+        "empty": "Notifications are not connected yet."
+      },
+      "subtitle": "{count} orders in the last page",
       "pending": "Pending",
       "ordersTitle": "Orders",
       "colOrderNo": "Order no.",
@@ -3157,8 +3206,6 @@
       "colDate": "Ordered",
       "colItems": "Items",
       "empty": "No orders yet.",
-      "loadError": "Could not load orders.",
-      "retry": "Retry",
       "more": "Load more"
     },
     "status": {
@@ -3417,6 +3464,21 @@
       "payoutLinked": "Payout batch {batch} is linked to this week."
     }
   },
+  "c2.cancel.doneAt": "Cancelled {time}",
+  "c2.cancel.approvalNo": "Approval no. {approvalNo}",
+  "c2.cancel.approvalPending": "The approval number appears here once your card company reports the cancel.",
+  "c2.cancel.approvalPendingShort": "Pending",
+  "c2.cancel.certificate": "Cancellation certificate (PDF)",
+  "c2.cancel.certificateError": "Could not download the certificate. Try again.",
+  "order.soldOut.couponExtension": "Coupons used on this order get {days} more days to use.",
+  "order.soldOut.pointsRestored": "Points used on this order are back in your balance.",
+  "order.soldOut.similar": "Similar items in stock",
+  "order.delivered.on": "Delivered {date}",
+  "purchase.autoConfirmOn": "Auto-confirms on {date}",
+  "purchase.sheetWarn": "After you confirm, exchanges and returns are not possible.",
+  "purchase.reviewPoints": "Write a review after confirming: 100P for 20+ characters, 500P with photos, 1000P for an OOTD post.",
+  "purchase.notYet": "Not yet",
+  "purchase.confirmAction": "Confirm",
   "launchAd": {
     "label": "Ad",
     "hideToday": "Don't show today",
