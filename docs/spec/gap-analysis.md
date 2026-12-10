@@ -157,3 +157,12 @@ Each conflict is resolved in docs/00-decisions.md (ADR-064 to ADR-086; ADR-055 t
 | Seller and admin 2FA, Finance PC-only, mfa flag | ADR-056, ADR-057 |
 | Shipping fees, return fault | ADR-058 |
 | Solution channel and ads | ADR-060, ADR-061 |
+
+## Admin console (prototype v1.3, a-* screens)
+
+Not defined in the prototype or in docs/spec; left open, not invented.
+
+| ID | Gap | Prototype ref |
+|---|---|---|
+| A-MEMBERS-01 | Member country is not stored (users.locale is a UI language, not a country); needs a product definition (shipping address country, or phone country code) | a-members 국가 column |
+| A-PAYFEE-01 | PG contract rate per payment method is not stored; the contract rate (Toss, unverified per ADR-032) is owner-gated | a-payfee PG 계약 요율 column |

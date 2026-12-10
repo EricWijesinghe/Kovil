@@ -44,7 +44,19 @@ export function sellerRequest<T>(session: SellerSession, path: string, init: Omi
   return request<T>(path, { ...init, token: session.accessToken });
 }
 
+/** Authenticated file download (CSV statements). Returns the body as a Blob; errors use the same problem codes. */
+export async function sellerDownload(session: SellerSession, path: string): Promise<Blob> {
+  const res = await send(path, { token: session.accessToken });
+  return res.blob();
+}
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const res = await send(path, init);
+  if (res.status === 204) return undefined as T;
+  return (await res.json()) as T;
+}
+
+async function send(path: string, init: RequestInit): Promise<Response> {
   const res = await fetch(`${API_BASE}${path}`, {
     method: init.method ?? "GET",
     headers: {
@@ -58,6 +70,5 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     const problem = (await res.json().catch(() => ({}))) as { code?: unknown };
     throw new SellerApiError(res.status, typeof problem.code === "string" ? problem.code : `HTTP_${res.status}`);
   }
-  if (res.status === 204) return undefined as T;
-  return (await res.json()) as T;
+  return res;
 }
