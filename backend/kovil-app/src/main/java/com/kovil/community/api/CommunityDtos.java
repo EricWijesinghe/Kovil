@@ -33,7 +33,7 @@ public final class CommunityDtos {
       String topic,
       String authorName,
       String body,
-      String photoKey,
+      String photoUrl,
       List<ProductTag> products,
       long likeCount,
       long commentCount,
@@ -41,7 +41,9 @@ public final class CommunityDtos {
       boolean savedByMe,
       boolean mine,
       Instant createdAt,
-      String translatedFrom) {}
+      String translatedFrom,
+      String authorCountry,
+      boolean picked) {}
 
   public record CommentView(
       UUID id,
@@ -51,12 +53,16 @@ public final class CommunityDtos {
       Instant createdAt,
       String translatedFrom) {}
 
+  /** A confirmed purchase the member can tag; tagging one earns the OOTD reward. */
+  public record PurchasedProduct(
+      UUID productId, String title, long priceKrw, Instant deliveredAt) {}
+
   /** {@code lang} is the author's UI language (2-letter), stored for auto-translation. */
   public record NewPost(
       String kind,
       String topic,
       String body,
-      String photoKey,
+      UUID photoMediaId,
       List<UUID> productIds,
       String lang) {}
 
@@ -66,5 +72,12 @@ public final class CommunityDtos {
 
   public record ReportRequest(String reason) {}
 
-  public record CreatedId(UUID id) {}
+  /** pointsEarned is what the verified purchase tags were credited with; 0 when none qualified. */
+  public record CreatedPost(UUID id, long pointsEarned) {}
+
+  /**
+   * pointsEarned is 0 when the daily comment cap was reached or the post is the author's own.
+   * pointsToday and dailyCapPoints are the author's comment points today, for the limit notice.
+   */
+  public record CreatedComment(UUID id, long pointsEarned, long pointsToday, long dailyCapPoints) {}
 }

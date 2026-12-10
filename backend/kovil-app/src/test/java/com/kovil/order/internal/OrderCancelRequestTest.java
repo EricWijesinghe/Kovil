@@ -2,6 +2,7 @@ package com.kovil.order.internal;
 
 import static com.kovil.order.internal.OrderState.PAID;
 import static com.kovil.order.internal.OrderState.PREPARING;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -28,6 +29,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.http.HttpStatus;
 
 class OrderCancelRequestTest {
 
@@ -88,7 +90,8 @@ class OrderCancelRequestTest {
     stubOrder(PREPARING, List.of(group(PREPARING)));
     when(repo.lockPendingCancelRequest(requestId, SELLER))
         .thenReturn(
-            Optional.of(new CancelRequestRow(requestId, orderId, "CHANGED_MIND", Instant.now())));
+            Optional.of(
+                new CancelRequestRow(requestId, orderId, "CHANGED_MIND", Instant.now(), false)));
 
     service.approveCancelRequest(SELLER, requestId);
 
@@ -98,16 +101,48 @@ class OrderCancelRequestTest {
   }
 
   @Test
-  void sellerRejectionKeepsOrderAndDoesNotRefund() {
-    UUID requestId = UUID.randomUUID();
-    when(repo.lockPendingCancelRequest(requestId, SELLER))
-        .thenReturn(
-            Optional.of(new CancelRequestRow(requestId, orderId, "CHANGED_MIND", Instant.now())));
+  void sellerRejectionAfterShipmentWithMatchingTrackingKeepsOrderAndDoesNotRefund() {
+    UUID requestId = stubPendingRequest(true);
+    when(repo.sellerTrackingNos(orderId, SELLER)).thenReturn(List.of("CJ123456789"));
 
-    service.rejectCancelRequest(SELLER, requestId);
+    service.rejectCancelRequest(SELLER, requestId, " cj123456789 ");
 
     verify(repo).decideCancelRequest(requestId, "REJECTED");
     verify(payments, never()).cancelForOrder(any(), any(), any());
+  }
+
+  @Test
+  void rejectionBeforeShipmentIsAConflict() {
+    UUID requestId = stubPendingRequest(false);
+    when(repo.sellerTrackingNos(orderId, SELLER)).thenReturn(List.of());
+
+    assertThatThrownBy(() -> service.rejectCancelRequest(SELLER, requestId, "CJ123456789"))
+        .isInstanceOfSatisfying(
+            ApiException.class, e -> assertThat(e.status()).isEqualTo(HttpStatus.CONFLICT));
+    verify(repo, never()).decideCancelRequest(any(), any());
+  }
+
+  @Test
+  void rejectionNeedsTheTrackingNumberOnRecord() {
+    UUID requestId = stubPendingRequest(true);
+    when(repo.sellerTrackingNos(orderId, SELLER)).thenReturn(List.of("CJ123456789"));
+
+    for (String typed : new String[] {null, " ", "CJ000"}) {
+      assertThatThrownBy(() -> service.rejectCancelRequest(SELLER, requestId, typed))
+          .isInstanceOfSatisfying(
+              ApiException.class,
+              e -> assertThat(e.status()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT));
+    }
+    verify(repo, never()).decideCancelRequest(any(), any());
+  }
+
+  private UUID stubPendingRequest(boolean shipped) {
+    UUID requestId = UUID.randomUUID();
+    when(repo.lockPendingCancelRequest(requestId, SELLER))
+        .thenReturn(
+            Optional.of(
+                new CancelRequestRow(requestId, orderId, "CHANGED_MIND", Instant.now(), shipped)));
+    return requestId;
   }
 
   @Test
@@ -142,6 +177,6 @@ class OrderCancelRequestTest {
 
   private SellerOrderRow group(OrderState status) {
     return new SellerOrderRow(
-        UUID.randomUUID(), orderId, SELLER, status, 10_000L, null, null, null);
+        UUID.randomUUID(), orderId, SELLER, status, 10_000L, null, null, null, null);
   }
 }

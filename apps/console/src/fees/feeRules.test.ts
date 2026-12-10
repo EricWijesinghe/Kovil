@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bpToPercent, currentBpOf, dateIsValid, earliestIncreaseDate, percentToBp } from "./feeRules";
+import { bpToPercent, currentBpOf, dateIsValid, earliestIncreaseDate, percentToBp, pgRateText } from "./feeRules";
 
 const NOW = new Date("2027-01-01T03:00:00Z");
 
@@ -53,5 +53,12 @@ describe("dateIsValid", () => {
 describe("bpToPercent", () => {
   it("renders bp as a percent string", () => {
     expect(bpToPercent(250)).toBe("2.5");
+  });
+});
+
+describe("pgRateText", () => {
+  it("shows the PG contract rate when set and a dash when not set", () => {
+    expect(pgRateText(320)).toBe("3.2 %");
+    expect(pgRateText(null)).toBe("-");
   });
 });

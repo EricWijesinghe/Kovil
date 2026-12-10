@@ -102,7 +102,7 @@ function CouponCreateForm({ onCreated }: { onCreated: (c: CreatedCoupon) => void
       {errors.length > 0 ? <Muted>{errors.map((k) => t(`promo.admin.error.${k}`)).join(", ")}</Muted> : null}
       {create.isError ? <Muted>{errorMessage(create.error)}</Muted> : null}
       <div className="mt-3">
-        <Button onClick={submit} disabled={create.isPending}>{t("promo.admin.create")}</Button>
+        <Button variant="accent" onClick={submit} disabled={create.isPending}>{t("promo.admin.create")}</Button>
       </div>
     </Panel>
   );
@@ -137,7 +137,7 @@ function CouponRow({ coupon }: { coupon: CouponView }) {
       </div>
       <div className="mt-3 flex flex-wrap items-end gap-3">
         <Field label={t("promo.admin.userIds")} value={userIds} onChange={(e) => setUserIds(e.target.value)} />
-        <Button variant="ghost" disabled={ids === null || issue.isPending} onClick={() => ids && issue.mutate(ids)}>
+        <Button variant="accent" disabled={ids === null || issue.isPending} onClick={() => ids && issue.mutate(ids)}>
           {t("promo.admin.issue")}
         </Button>
       </div>
