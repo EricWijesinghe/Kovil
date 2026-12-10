@@ -3,9 +3,11 @@ package com.kovil.order.api;
 import static com.kovil.order.api.OrderPermissions.SELLER_ORDER_READ;
 import static com.kovil.order.api.OrderPermissions.SELLER_ORDER_WRITE;
 
+import com.kovil.order.api.OrderDtos.CancelRejectRequest;
 import com.kovil.order.api.OrderDtos.CancelRequest;
 import com.kovil.order.api.OrderDtos.SellerOrder;
 import com.kovil.order.api.OrderDtos.ShipmentRequest;
+import com.kovil.order.api.OrderDtos.SoldOutRequest;
 import com.kovil.order.internal.SellerOrderService;
 import com.kovil.shared.security.Actor;
 import com.kovil.shared.web.CursorPage;
@@ -70,8 +72,11 @@ public class SellerOrderController {
 
   @PostMapping("/{id}/sold-out")
   @PreAuthorize(WRITE)
-  public SellerOrder soldOut(Authentication authentication, @PathVariable UUID id) {
-    return service.markSoldOut(Actor.from(authentication).userId(), id);
+  public SellerOrder soldOut(
+      Authentication authentication,
+      @PathVariable UUID id,
+      @RequestBody(required = false) SoldOutRequest request) {
+    return service.markSoldOut(Actor.from(authentication).userId(), id, request);
   }
 
   @PostMapping("/{id}/shipment")
@@ -79,6 +84,17 @@ public class SellerOrderController {
   public SellerOrder shipped(
       Authentication authentication, @PathVariable UUID id, @RequestBody ShipmentRequest request) {
     return service.markShipped(Actor.from(authentication).userId(), id, request);
+  }
+
+  /** One line ships on its own waybill; the group turns SHIPPED once all its lines have shipped. */
+  @PostMapping("/{id}/items/{lineId}/shipment")
+  @PreAuthorize(WRITE)
+  public SellerOrder itemShipped(
+      Authentication authentication,
+      @PathVariable UUID id,
+      @PathVariable UUID lineId,
+      @RequestBody ShipmentRequest request) {
+    return service.markItemShipped(Actor.from(authentication).userId(), id, lineId, request);
   }
 
   @GetMapping("/cancel-requests")
@@ -95,11 +111,15 @@ public class SellerOrderController {
     service.approveCancelRequest(Actor.from(authentication).userId(), id);
   }
 
+  /** Reject only after shipment, with the tracking number on record (S-24); 409/422 otherwise. */
   @PostMapping("/cancel-requests/{id}/reject")
   @PreAuthorize(WRITE)
   @ResponseStatus(HttpStatus.NO_CONTENT)
-  public void rejectCancel(Authentication authentication, @PathVariable UUID id) {
-    service.rejectCancelRequest(Actor.from(authentication).userId(), id);
+  public void rejectCancel(
+      Authentication authentication,
+      @PathVariable UUID id,
+      @RequestBody CancelRejectRequest request) {
+    service.rejectCancelRequest(Actor.from(authentication).userId(), id, request.trackingNo());
   }
 
   /** Undo a tracking entry; the service rejects it once the 30-minute window has closed. */

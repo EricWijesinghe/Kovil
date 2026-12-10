@@ -12,11 +12,22 @@ public final class OrderDtos {
   private OrderDtos() {}
 
   /** points is whole KRW of loyalty points to spend; null or 0 spends none. */
-  public record CheckoutRequest(UUID addressId, List<UUID> couponIds, Long points) {
+  public record CheckoutRequest(
+      UUID addressId, List<UUID> couponIds, Long points, DeliveryNote deliveryNote) {
     public CheckoutRequest(UUID addressId) {
-      this(addressId, List.of(), 0L);
+      this(addressId, List.of(), 0L, null);
+    }
+
+    public CheckoutRequest(UUID addressId, List<UUID> couponIds, Long points) {
+      this(addressId, couponIds, points, null);
     }
   }
+
+  /**
+   * Delivery memo as the buyer picked it: English chip codes (LEAVE_AT_DOOR, ...) and the building
+   * entrance code. The server renders it to Korean for the courier.
+   */
+  public record DeliveryNote(List<String> memoCodes, String entranceCode) {}
 
   /**
    * Quote request. Null couponIds auto-selects the largest-discount combination; an explicit list
@@ -57,9 +68,12 @@ public final class OrderDtos {
       String color,
       int qty,
       long unitPriceKrw,
-      long lineTotalKrw) {}
+      long lineTotalKrw,
+      String status,
+      Shipment shipment) {}
 
-  public record Shipment(String carrierCode, String trackingNo, Instant shippedAt) {}
+  public record Shipment(
+      String carrierCode, String trackingNo, Instant shippedAt, Instant deliveredAt) {}
 
   public record SellerOrder(
       UUID id, String status, long subtotalKrw, List<OrderItem> items, Shipment shipment) {}
@@ -75,7 +89,9 @@ public final class OrderDtos {
       Instant createdAt,
       Instant paidAt,
       List<SellerOrder> sellers,
-      String cancelReason) {}
+      String cancelReason,
+      Instant cancelledAt,
+      String refundApprovalNo) {}
 
   public record OrderSummary(
       UUID id, String orderNo, String status, long totalKrw, Instant createdAt) {}
@@ -83,6 +99,9 @@ public final class OrderDtos {
   public record OrderCancelRequest(String reasonCode, RefundAccountBody refundAccount) {}
 
   public record ShipmentRequest(String carrierCode, String trackingNo) {}
+
+  /** Sold-out reason picked by the seller; must be one of SoldOutReasons. */
+  public record SoldOutRequest(String reasonCode) {}
 
   public record AdminOrderItem(
       UUID id,
@@ -106,7 +125,11 @@ public final class OrderDtos {
       Instant createdAt,
       Instant paidAt,
       List<AdminSellerOrderItem> sellers,
-      List<com.kovil.payment.api.PaymentReceipt> payments) {}
+      List<com.kovil.payment.api.PaymentReceipt> payments,
+      List<StatusMoment> history) {}
+
+  /** One status moment of an order, from the order and seller-order timestamps. */
+  public record StatusMoment(String status, Instant at) {}
 
   public record AdminSellerOrderItem(
       UUID id,
@@ -129,5 +152,10 @@ public final class OrderDtos {
       Instant since) {}
 
   /** Buyer cancel request awaiting the seller's approve or reject. */
-  public record CancelRequest(UUID id, UUID orderId, String reasonCode, Instant requestedAt) {}
+  /** shipped: the seller already shipped, so the request can be rejected (S-24), not approved. */
+  public record CancelRequest(
+      UUID id, UUID orderId, String reasonCode, Instant requestedAt, boolean shipped) {}
+
+  /** Rejecting a shipped order's cancel request needs the tracking number on record (S-24). */
+  public record CancelRejectRequest(String trackingNo) {}
 }

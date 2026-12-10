@@ -119,13 +119,18 @@ class ShipmentRepository {
   /** Order and buyer of a seller order that just became DELIVERED. */
   record DeliveredOrder(UUID orderId, long buyerId) {}
 
-  /** Moves a SHIPPED seller order to DELIVERED. @return the order when the row changed */
+  /**
+   * Moves a SHIPPED seller order to DELIVERED once all its waybills are. @return the order when the
+   * row changed
+   */
   Optional<DeliveredOrder> markSellerOrderDelivered(UUID sellerOrderId, Instant deliveredAt) {
     return jdbc.sql(
             """
             UPDATE seller_orders
             SET status = 'DELIVERED', delivered_at = :at, updated_at = now(), version = version + 1
             WHERE id = :id AND status = 'SHIPPED'
+              AND NOT EXISTS (SELECT 1 FROM shipment s
+                WHERE s.seller_order_id = seller_orders.id AND s.status <> 'DELIVERED')
             RETURNING order_id, (SELECT buyer_id FROM orders WHERE orders.id = seller_orders.order_id) AS buyer_id
             """)
         .param("id", sellerOrderId)
@@ -200,7 +205,8 @@ class ShipmentRepository {
                 updated_at = now(), version = so.version + 1
             FROM due
             WHERE so.id = due.id
-            RETURNING so.id, so.order_id
+            RETURNING so.id, so.order_id,
+                (SELECT o.buyer_id FROM orders o WHERE o.id = so.order_id) AS buyer_id
             """)
         .param("order", orderId)
         .param("cutoff", cutoff == null ? null : Timestamp.from(cutoff))
@@ -209,11 +215,13 @@ class ShipmentRepository {
         .query(
             (rs, n) ->
                 new ConfirmedRef(
-                    rs.getObject("id", UUID.class), rs.getObject("order_id", UUID.class)))
+                    rs.getObject("id", UUID.class),
+                    rs.getObject("order_id", UUID.class),
+                    rs.getLong("buyer_id")))
         .list();
   }
 
   record SellerOrderRef(UUID orderId, String status) {}
 
-  record ConfirmedRef(UUID sellerOrderId, UUID orderId) {}
+  record ConfirmedRef(UUID sellerOrderId, UUID orderId, long buyerId) {}
 }

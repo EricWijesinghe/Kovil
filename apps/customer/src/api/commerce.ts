@@ -1,8 +1,9 @@
 import { apiRequest } from "./client";
 import type {
   Cart, CheckoutOrder, Consent, CursorPage, NotificationPreferences, NotificationPreferencesPatch, Order, OrderSummary,
-  PaymentConfirmResult, ResumableCheckout, SellerOrder, SellerOrderStatus, Shipment,
+  PaymentConfirmResult, ResumableCheckout, SellerCancelRequest, SellerOrder, SellerOrderStatus, Shipment,
 } from "./commerceTypes";
+import type { SoldOutReason } from "../seller/orderActions";
 
 /** Client-generated Idempotency-Key for money and order POSTs (stored >= 15 days server-side). */
 export const newIdempotencyKey = (): string => globalThis.crypto.randomUUID();
@@ -22,8 +23,14 @@ export const mergeGuestCart = (token: string, items: { skuId: string; qty: numbe
 export const removeCartItem = (token: string, skuId: string) =>
   apiRequest<Cart>(`/v1/cart/items/${encodeURIComponent(skuId)}`, { method: "DELETE", token });
 
-export const createCheckout = (token: string, addressId: string, idempotencyKey: string, couponIds: string[] = [], points = 0) =>
-  apiRequest<CheckoutOrder>("/v1/orders", { method: "POST", token, body: { addressId, couponIds, points }, idempotencyKey });
+/** English memo chip codes plus the building entrance code; the server renders Korean for the courier. */
+export interface DeliveryNote {
+  memoCodes: string[];
+  entranceCode: string | null;
+}
+
+export const createCheckout = (token: string, addressId: string, idempotencyKey: string, couponIds: string[] = [], points = 0, deliveryNote?: DeliveryNote) =>
+  apiRequest<CheckoutOrder>("/v1/orders", { method: "POST", token, body: { addressId, couponIds, points, deliveryNote: deliveryNote ?? null }, idempotencyKey });
 
 /** Unpaid orders whose payment can still be reopened (resume banner). */
 export const listResumableCheckouts = (token: string) =>
@@ -43,6 +50,12 @@ export const cancelMyOrder = (token: string, id: string, reasonCode: string) =>
     method: "POST", token, body: { reasonCode }, idempotencyKey: newIdempotencyKey(),
   });
 
+/** Seller-approved cancel after preparation starts (C-47). Same endpoint: the server files a request once any seller is PREPARING. */
+export const requestMyOrderCancel = (token: string, id: string, reasonCode: string) =>
+  apiRequest<Order>(`/v1/orders/${encodeURIComponent(id)}/cancel`, {
+    method: "POST", token, body: { reasonCode }, idempotencyKey: newIdempotencyKey(),
+  });
+
 /** Called from the Toss success redirect. The server re-checks the amount against the order before approval. */
 export const confirmPayment = (token: string, input: { paymentKey: string; orderId: string; amount: number }) =>
   apiRequest<PaymentConfirmResult>("/v1/payments/confirm", { method: "POST", token, body: input, idempotencyKey: newIdempotencyKey() });
@@ -55,6 +68,23 @@ export const markSellerOrderPreparing = (token: string, id: string) =>
 
 export const markSellerOrderShipped = (token: string, id: string, shipment: Pick<Shipment, "carrierCode" | "trackingNo">) =>
   apiRequest<SellerOrder>(`/v1/seller/orders/${encodeURIComponent(id)}/shipment`, { method: "POST", token, body: shipment });
+
+export const markSellerOrderSoldOut = (token: string, id: string, reasonCode: SoldOutReason) =>
+  apiRequest<SellerOrder>(`/v1/seller/orders/${encodeURIComponent(id)}/sold-out`, { method: "POST", token, body: { reasonCode } });
+
+export const listSellerCancelRequests = (token: string) =>
+  apiRequest<SellerCancelRequest[]>("/v1/seller/orders/cancel-requests", auth(token));
+
+/** Approve by cancel-request id: full refund; the server answers 409 once the order has shipped. */
+export const approveSellerCancelRequest = (token: string, requestId: string) =>
+  apiRequest<void>(`/v1/seller/orders/cancel-requests/${encodeURIComponent(requestId)}/approve`, { method: "POST", token });
+
+/** Reject only after shipment, with the tracking number on record (S-24); 409 before shipment, 422 on mismatch. */
+export const rejectSellerCancelRequest = (token: string, requestId: string, trackingNo: string) =>
+  apiRequest<void>(`/v1/seller/orders/cancel-requests/${encodeURIComponent(requestId)}/reject`, { method: "POST", token, body: { trackingNo } });
+
+export const markSellerOrderItemShipped = (token: string, orderId: string, itemId: string, shipment: Pick<Shipment, "carrierCode" | "trackingNo">) =>
+  apiRequest<SellerOrder>(`/v1/seller/orders/${encodeURIComponent(orderId)}/items/${encodeURIComponent(itemId)}/shipment`, { method: "POST", token, body: shipment });
 
 export const getNotificationPreferences = (token: string) =>
   apiRequest<NotificationPreferences>("/v1/me/notification-preferences", auth(token));

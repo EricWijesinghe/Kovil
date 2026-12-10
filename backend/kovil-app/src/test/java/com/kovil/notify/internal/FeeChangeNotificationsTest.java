@@ -12,6 +12,7 @@ import com.kovil.notify.api.NotifyApi;
 import com.kovil.notify.api.NotifyCategory;
 import com.kovil.notify.api.TemplateKey;
 import com.kovil.settlement.api.CommissionChanged;
+import com.kovil.settlement.api.PaymentFeeChanged;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -59,5 +60,19 @@ class FeeChangeNotificationsTest {
             NotifyCategory.SERVICE,
             TemplateKey.COMMISSION_CHANGED,
             Map.of("rate", "10.0", "effectiveFrom", EFFECTIVE.toString()));
+  }
+
+  @Test
+  void paymentFeeChangeNoticesEverySellerWithLiveProducts() {
+    when(jdbc.sql(anyString()).query(Long.class).list()).thenReturn(List.of(7L));
+
+    listener.onPaymentFeeChanged(new PaymentFeeChanged("CARD", 330, EFFECTIVE));
+
+    verify(notify)
+        .enqueue(
+            7L,
+            NotifyCategory.SERVICE,
+            TemplateKey.PAYMENT_FEE_CHANGED,
+            Map.of("method", "CARD", "rate", "3.3", "effectiveFrom", EFFECTIVE.toString()));
   }
 }

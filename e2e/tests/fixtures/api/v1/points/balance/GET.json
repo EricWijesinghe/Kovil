@@ -1,0 +1,9 @@
+{
+  "body": {
+    "balance": 0,
+    "tier": "BRONZE",
+    "earnRateBp": 100,
+    "maxSpendBp": 5000,
+    "checkedInToday": false
+  }
+}

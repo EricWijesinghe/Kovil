@@ -19,14 +19,8 @@ class ProductAutoApproval {
     this.rules = List.copyOf(rules);
   }
 
-  /** Empty when every rule passes; otherwise the first violation code. */
-  Optional<String> firstViolation(ProductCheckInput input) {
-    for (ProductValidationRule rule : rules) {
-      Optional<String> violation = rule.violation(input);
-      if (violation.isPresent()) {
-        return violation;
-      }
-    }
-    return Optional.empty();
+  /** Every failing rule's code, in rule order (S-13 lists all reasons). Empty when all pass. */
+  List<String> violations(ProductCheckInput input) {
+    return rules.stream().map(rule -> rule.violation(input)).flatMap(Optional::stream).toList();
   }
 }

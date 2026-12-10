@@ -1,13 +1,15 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { api } from "../api/instance";
 import { errorMessage } from "../api/errors";
 import { useStepUp } from "../auth/StepUpModal";
 import { withStepUp } from "../auth/stepUp";
 import type { FeeVersion, PaymentFee, PaymentFeeMethod } from "../api/types";
 import { t } from "../i18n/useT";
+import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { Gate } from "../ui/Gate";
-import { Badge, Button, EmptyState, Failed, Field, Loading, Muted, PageTitle, Panel } from "../ui/primitives";
+import { Badge, Button, EmptyState, Failed, Field, Loading, Muted, PageTitle, Panel, TabBar } from "../ui/primitives";
 
 /** Guard: a non-array payload is treated as no rows, never iterated (no `.map`/`.filter` on a non-array). */
 const asRows = <T,>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
@@ -50,14 +52,8 @@ function FeesView() {
   return (
     <>
       <PageTitle>{t("fees.title")}</PageTitle>
-      <div role="tablist" className="mb-4 flex flex-wrap gap-1 border-b border-[#e5e5e5]">
-        {(["commission", "payment", "history"] as const).map((k) => (
-          <button key={k} type="button" role="tab" aria-selected={k === tab} onClick={() => setTab(k)}
-            className={`-mb-px border-b-2 px-3.5 py-2.5 text-sm ${k === tab ? "border-ink font-bold text-ink" : "border-transparent text-[#777777]"}`}>
-            {t(`fees.tab.${k}`)}
-          </button>
-        ))}
-      </div>
+      <TabBar label={t("fees.title")} value={tab} onChange={setTab}
+        items={(["commission", "payment", "history"] as const).map((k) => ({ key: k, text: t(`fees.tab.${k}`) }))} />
       {tab === "commission" ? <CommissionPanel /> : null}
       {tab === "payment" ? <PaymentPanel /> : null}
       {tab === "history" ? <HistoryTab /> : null}
@@ -127,6 +123,8 @@ function HistoryTab() {
           rateBp: r.rateBp,
           effectiveFrom: r.effectiveFrom,
           pending: r.pending,
+          changedBy: r.changedBy,
+          changedAt: r.changedAt,
         })),
         ...asRows<PaymentFee>(payment.data).map((r) => ({
           key: `p-${r.id}`,
@@ -135,6 +133,8 @@ function HistoryTab() {
           rateBp: r.rateBp,
           effectiveFrom: r.effectiveFrom,
           pending: r.pending,
+          changedBy: r.changedBy,
+          changedAt: r.changedAt,
         })),
       ]}
     />
@@ -268,31 +268,51 @@ function FeeLineRow({ line, now }: { line: FeeLine; now: Date }) {
           <Button disabled={!canSave || busy} onClick={() => setConfirming(true)}>{t("fees.save")}</Button>
         </td>
       </tr>
-      {confirming && nextBp !== null ? (
-        <tr>
-          <td colSpan={6}>
-            <div className="flex flex-wrap items-center gap-3">
-              <p className="text-sm">
-                {t("fees.notice", {
-                  name: line.label,
-                  from: bpToPercent(current),
-                  to: bpToPercent(nextBp),
-                  date: increase ? date : t("fees.now"),
-                })}
-              </p>
+      {confirming && nextBp !== null
+        ? createPortal(
+            <ConfirmDialog title={t("fees.confirmTitle")} confirmLabel={t("fees.confirm")} busy={busy} onConfirm={() => void submit()} onCancel={() => setConfirming(false)}>
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-dim">
+                    <th scope="col">{t("fees.col.category")}</th>
+                    <th scope="col">{t("fees.col.change")}</th>
+                    <th scope="col">{t("fees.col.date")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>{line.label}</td>
+                    <td className="tabular-nums">{bpToPercent(current)} % → {bpToPercent(nextBp)} %</td>
+                    <td>{increase ? date : t("fees.now")}</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div className="rounded-lg bg-danger/5 p-3 text-sm">
+                <p className="font-semibold">{t("fees.noticePreview")}</p>
+                <p className="mt-1">
+                  {t("fees.notice", { name: line.label, from: bpToPercent(current), to: bpToPercent(nextBp), date: increase ? date : t("fees.now") })}
+                </p>
+              </div>
               <p className="text-sm text-dim">{t("fees.sellerNotice")}</p>
-              <Button variant="ghost" onClick={() => setConfirming(false)}>{t("fees.cancel")}</Button>
-              <Button variant="trust" disabled={busy} onClick={() => void submit()}>{t("fees.confirm")}</Button>
-            </div>
-            {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
-          </td>
-        </tr>
-      ) : null}
+              {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
+            </ConfirmDialog>,
+            document.body,
+          )
+        : null}
     </>
   );
 }
 
-type HistoryItem = { key: string; label: string; version: number; rateBp: number; effectiveFrom: string; pending: boolean };
+type HistoryItem = {
+  key: string;
+  label: string;
+  version: number;
+  rateBp: number;
+  effectiveFrom: string;
+  pending: boolean;
+  changedBy: number | null;
+  changedAt: string | null;
+};
 
 function HistoryPanel({ items }: { items: HistoryItem[] }) {
   return (
@@ -304,6 +324,8 @@ function HistoryPanel({ items }: { items: HistoryItem[] }) {
           <li key={h.key}>
             {h.label} · v{h.version} · {bpToPercent(h.rateBp)} % · {h.effectiveFrom.slice(0, 10)}
             {h.pending ? <span className="ms-2">{t("fees.scheduled")}</span> : null}
+            {h.changedBy !== null ? <span className="ms-2">{t("fees.changedBy", { id: h.changedBy })}</span> : null}
+            {h.changedAt !== null ? <span className="ms-2">{t("fees.changedOn", { date: h.changedAt.slice(0, 10) })}</span> : null}
           </li>
         ))}
       </ul>

@@ -11,6 +11,7 @@ import com.kovil.order.api.OrderDtos.AdminSellerOrderItem;
 import com.kovil.order.api.OrderDtos.CancelRequest;
 import com.kovil.order.api.OrderDtos.Order;
 import com.kovil.order.api.OrderDtos.OrderSummary;
+import com.kovil.order.api.OrderDtos.StatusMoment;
 import com.kovil.order.api.OrderEvents.OrderCancelled;
 import com.kovil.order.internal.OrderRepository.CancelRequestRow;
 import com.kovil.order.internal.OrderRows.OrderRow;
@@ -143,7 +144,8 @@ public class OrderService {
         order.createdAt(),
         order.paidAt(),
         sellers,
-        payments.receiptsForStaff(orderId));
+        payments.receiptsForStaff(orderId),
+        repo.historyRows(orderId).stream().map(h -> new StatusMoment(h.status(), h.at())).toList());
   }
 
   /** Blank search terms are ignored; a present term must match the pattern (no broad scans). */
@@ -216,15 +218,38 @@ public class OrderService {
     repo.decideCancelRequest(request.id(), "APPROVED");
   }
 
+  /**
+   * Spec S-24: a cancel request can be rejected only after the seller shipped, and only by typing
+   * the tracking number on record (the buyer then goes the return route). Before shipment the
+   * seller can only approve.
+   */
   @Transactional
-  public void rejectCancelRequest(long sellerId, UUID requestId) {
-    repo.decideCancelRequest(pendingRequest(sellerId, requestId).id(), "REJECTED");
+  public void rejectCancelRequest(long sellerId, UUID requestId, String trackingNo) {
+    CancelRequestRow request = pendingRequest(sellerId, requestId);
+    List<String> shipped = repo.sellerTrackingNos(request.orderId(), sellerId);
+    if (shipped.isEmpty()) {
+      throw new ApiException(
+          HttpStatus.CONFLICT,
+          ErrorCode.ORDER_STATE_CONFLICT,
+          "A cancel request can only be rejected after shipment; approve it instead");
+    }
+    String typed = trackingNo == null ? "" : trackingNo.trim();
+    if (shipped.stream().noneMatch(t -> t.equalsIgnoreCase(typed))) {
+      throw new ApiException(
+          HttpStatus.UNPROCESSABLE_CONTENT,
+          ErrorCode.VALIDATION_FAILED,
+          "trackingNo must match the tracking number on record");
+    }
+    repo.decideCancelRequest(request.id(), "REJECTED");
   }
 
   @Transactional(readOnly = true)
   public List<CancelRequest> pendingCancelRequests(long sellerId) {
     return repo.pendingCancelRequests(sellerId).stream()
-        .map(r -> new CancelRequest(r.id(), r.orderId(), r.reasonCode(), r.requestedAt()))
+        .map(
+            r ->
+                new CancelRequest(
+                    r.id(), r.orderId(), r.reasonCode(), r.requestedAt(), r.shipped()))
         .toList();
   }
 

@@ -36,7 +36,7 @@ export default function NewReturnScreen() {
 
   /** Picks and uploads evidence (RETURN purpose); ids are kept only once every upload is READY (C-33). */
   const attachPhotos = async () => {
-    if (!PICK_PHOTOS || !token) return;
+    if (!token) return;
     const room = MAX_CLAIM_PHOTOS - draft.photoMediaIds.length;
     setUploading(true);
     try {
@@ -197,6 +197,7 @@ export default function NewReturnScreen() {
           {quote.points.spendRestoreKrw > 0 ? <Txt>{t("returns.quotePointsRestore")} · {formatKrw(quote.points.spendRestoreKrw)}</Txt> : null}
           {quote.shippingKrw > 0 ? <Txt>{t("returns.quoteShipping")} · -{formatKrw(quote.shippingKrw)}</Txt> : null}
           <Txt variant="title">{t("returns.quoteRefund")} · {formatKrw(quote.refundKrw)}</Txt>
+          <Txt variant="caption" dim>{t("returns.refundProRata")}</Txt>
         </GlassCard>
       ) : null}
       {error ? <Txt variant="caption" tone={color.danger}>{error}</Txt> : null}
@@ -216,7 +217,7 @@ export default function NewReturnScreen() {
         onChange={change} onBack={() => setStepIndex(Math.max(0, index - 1))}
         onNext={() => setStepIndex(index + 1)} onCancel={() => router.back()} onHelp={() => void askSeller()}
         resolutionReady={resolutionReady} resolution={resolution} outcome={outcome}
-        canAttachPhotos={PICK_PHOTOS !== undefined && !uploading} onAttachPhotos={() => void attachPhotos()}
+        canAttachPhotos={!uploading} onAttachPhotos={() => void attachPhotos()}
         onRemovePhoto={removePhoto} />
     </Screen>
   );

@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import type { ExpoConfig } from "expo/config";
+import { COPYRIGHT_NOTICE } from "@kovil/config/copyright";
 
 // Bundle ids and scheme per ADR-044 (store release). Universal/App Links domain comes from env, never hardcoded.
 const LINK_DOMAIN = process.env.KOVIL_LINK_DOMAIN ?? "";
@@ -45,6 +46,7 @@ const config: ExpoConfig = {
     ...(LINK_DOMAIN ? { associatedDomains: [`applinks:${LINK_DOMAIN}`] } : {}),
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
+      NSHumanReadableCopyright: COPYRIGHT_NOTICE,
       // Google's iOS OAuth client redirects to its reversed client id scheme (set in CI from GOOGLE_IOS_CLIENT_ID).
       ...(GOOGLE_IOS_URL_SCHEME ? { CFBundleURLTypes: [{ CFBundleURLSchemes: [GOOGLE_IOS_URL_SCHEME] }] } : {}),
     },

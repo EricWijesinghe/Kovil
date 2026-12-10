@@ -26,19 +26,19 @@ test.describe("flow 10: inquiry chat, 24h no reply, admin escalation", () => {
   });
 
   test("step 2 · Inquiry chat room (translated), product card pinned", async ({ page }) => {
-    test.fixme(true, "Buyer chat room is in apps/customer ( qna/inbox); not in demo export yet");
+    test.fixme(true, "Buyer chat room is in apps/customer ( qna/inbox); not covered by these flows yet");
     await page.getByRole("region", { name: "Product" }).waitFor();
     await page.getByRole("button", { name: "Show original" }).first().waitFor();
   });
 
   test("step 3 · View original message", async ({ page }) => {
-    test.fixme(true, "Buyer chat original-message toggle is in apps/customer; not in demo export yet");
+    test.fixme(true, "Buyer chat original-message toggle is in apps/customer; not covered by these flows yet");
     await page.getByRole("button", { name: "Show original" }).first().click();
     await page.getByText("Original").first().waitFor();
   });
 
   test("step 4 · Seller inquiry chat (reply in Korean, buyer text translated)", async ({ page }) => {
-    test.fixme(true, "Seller center chat is in apps/customer ( seller tabs); not in demo export yet");
+    test.fixme(true, "Seller center chat is in apps/customer ( seller tabs); not covered by these flows yet");
     await page.getByRole("textbox", { name: "Reply" }).fill("Thank you for your question");
     await page.getByRole("button", { name: "Send" }).click();
   });
@@ -79,6 +79,7 @@ test.describe("flow 10 · step 6: admin overdue seller chats", () => {
         },
       ]),
     );
+    await page.addInitScript(() => localStorage.setItem("kovil.locale.v1", "en"));
     await page.goto("/chat/escalations");
     await expect(page.getByRole("heading", { name: "Chat escalations" })).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText("Escalated", { exact: true }).first()).toBeVisible();
