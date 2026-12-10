@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clearSession, isSeller, loadSession, saveSession, SESSION_KEY, type SellerSession } from "./session";
+import { clearSession, isSeller, loadSession, saveSession, SESSION_KEY, shellAccess, type SellerSession } from "./session";
 
 const session: SellerSession = {
   accessToken: "t",
@@ -46,5 +46,14 @@ describe("seller session", () => {
     expect(isSeller(session)).toBe(true);
     expect(isSeller(customer)).toBe(false);
     expect(isSeller(null)).toBe(false);
+  });
+});
+
+describe("shellAccess", () => {
+  it("sends no session to login, an applicant to status, and a seller into the shell", () => {
+    const applicant = { ...session, me: { ...session.me, roles: ["CUSTOMER"] } };
+    expect(shellAccess(null)).toBe("login");
+    expect(shellAccess(applicant)).toBe("applicant");
+    expect(shellAccess(session)).toBe("seller");
   });
 });

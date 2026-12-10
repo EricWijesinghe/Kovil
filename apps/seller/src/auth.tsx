@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { signIn as requestSignIn } from "./api";
-import { clearSession, isSeller, loadSession, saveSession, type SellerSession } from "./session";
+import { clearSession, loadSession, saveSession, type SellerSession } from "./session";
 
 interface AuthValue {
   readonly session: SellerSession | null;
@@ -15,7 +15,6 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
 
   const signIn = useCallback(async (email: string, password: string) => {
     const next = await requestSignIn(email, password);
-    if (!isSeller(next)) throw new Error("NOT_SELLER");
     saveSession(next);
     setSession(next);
   }, []);

@@ -21,8 +21,8 @@ export function LoginScreen() {
     try {
       await signIn(email, password);
       await navigate({ to: "/" });
-    } catch (caught) {
-      setError(caught instanceof Error && caught.message === "NOT_SELLER" ? t("login.notSeller") : t("login.error"));
+    } catch {
+      setError(t("login.error"));
     } finally {
       setBusy(false);
     }
